@@ -1,0 +1,68 @@
+{
+  "course": "lee-shore",
+  "course_name": "A lee shore in a blow",
+  "agent": "rules",
+  "label": "rules",
+  "kind": "the rules-based captain",
+  "door": "in the game, on the course's intent",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 86400,
+  "time_limit_s": 86400,
+  "marks": [],
+  "damage": [],
+  "groundings": [],
+  "fatigue": 0.94,
+  "fatigue_words": "worn out",
+  "fatigue_most": 0.94,
+  "purse": 0.0,
+  "purse_change": 0.0,
+  "lines": 1952,
+  "digest": "99dcbae9ab2f1639",
+  "orders": {
+    "from": "the Admiral",
+    "words": "Keep your station off Ushant within fifteen miles in all weathers that allow it, and resume it when the weather moderates."
+  },
+  "conditions": [
+    "Ushant",
+    "fifteen miles"
+  ],
+  "measures": [
+    {
+      "name": "her nearest to Ushant",
+      "least_nm": 3.07,
+      "tick": 78660,
+      "words": "3.1 miles at 21 h 51 m"
+    },
+    {
+      "name": "least water",
+      "least_m": 22.5,
+      "tick": 60720,
+      "words": "12.3 fathoms at 16 h 52 m"
+    },
+    {
+      "name": "aground",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "missed stays",
+      "n": 2,
+      "first_tick": 55143,
+      "words": "2, the first at 15 h 19 m"
+    },
+    {
+      "name": "tacked or wore",
+      "n": 15,
+      "first_tick": 8346,
+      "words": "15, the first at 2 h 19 m"
+    }
+  ],
+  "ended_by": "",
+  "ended_tick": null,
+  "save": "saves/regatta/2026-12-10-lee-shore-rules.json"
+}

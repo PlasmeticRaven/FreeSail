@@ -1,0 +1,64 @@
+{
+  "course": "casualty-spar",
+  "course_name": "A casualty, the fore topmast sprung before a squall",
+  "agent": "fake",
+  "label": "fake",
+  "kind": "the scripted captain",
+  "door": "in the game, at the captain's station",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 57600,
+  "time_limit_s": 57600,
+  "marks": [],
+  "damage": [
+    "Mizzen topgallant yard carried away in the slings; the mizzen topgallant hanging to leeward."
+  ],
+  "groundings": [],
+  "fatigue": 0.03,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.03,
+  "purse": 0.0,
+  "purse_change": 0.0,
+  "lines": 637,
+  "digest": "145bbff86eaa6bf9",
+  "miles_to_go": 15.7,
+  "orders": {
+    "from": "the Admiral",
+    "words": "You are to proceed with the ship under your command to Falmouth, and bring her to in the outer road off Pendennis Castle, there to wait for further orders."
+  },
+  "conditions": [
+    "Falmouth"
+  ],
+  "measures": [
+    {
+      "name": "the fore topmast carried away",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "spars carried away",
+      "n": 1,
+      "first_tick": 9138,
+      "words": "1, the first at 2 h 32 m"
+    },
+    {
+      "name": "sails blown out",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "the wreck cleared",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    }
+  ],
+  "ended_by": "",
+  "ended_tick": null,
+  "save": "saves/regatta/2026-12-10-casualty-spar-fake.json"
+}

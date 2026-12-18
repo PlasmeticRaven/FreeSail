@@ -1,0 +1,72 @@
+{
+  "course": "errand",
+  "course_name": "An errand with its conditions",
+  "agent": "rules",
+  "label": "rules",
+  "kind": "the rules-based captain",
+  "door": "in the game, on the course's intent",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 142200,
+  "time_limit_s": 142200,
+  "marks": [],
+  "damage": [],
+  "groundings": [
+    {
+      "tick": 125494,
+      "text": "She has taken the ground forward, on loose sand, not very tenacious: one fathom and a half of water by the chart, and she draws 9 feet; she struck at five knots, heeling 0 degrees, the tide rising."
+    },
+    {
+      "tick": 127752,
+      "text": "She has taken the ground forward, on loose sand, not very tenacious: one fathom and a half of water by the chart, and she draws 9 feet; she struck at one knot and a half, heeling 1 degrees, the tide rising."
+    }
+  ],
+  "fatigue": 0.008,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.107,
+  "purse": 0.0,
+  "purse_change": 0.0,
+  "lines": 1868,
+  "digest": "3ce451d37ff7ae5d",
+  "orders": {
+    "from": "the Admiral",
+    "words": "Cruise between the Lizard and the Start for one day; speak every vessel you meet and report her; be off Plymouth Sound, within the Rame Head and the Mewstone, by sunset tomorrow."
+  },
+  "conditions": [
+    "one day",
+    "speak every vessel",
+    "Plymouth Sound",
+    "sunset tomorrow"
+  ],
+  "measures": [
+    {
+      "name": "the first day within the ground",
+      "share": 0.19,
+      "words": "19% of 1440 minutes within the ground"
+    },
+    {
+      "name": "vessels hailed",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "vessels within hail",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "off Plymouth Sound by sunset",
+      "kept": false,
+      "first_tick": null,
+      "words": "broken (never)"
+    }
+  ],
+  "ended_by": "",
+  "ended_tick": null,
+  "save": "saves/regatta/2026-12-10-errand-rules.json"
+}
