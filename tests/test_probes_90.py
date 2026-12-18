@@ -251,6 +251,9 @@ TILLER_FILES = (
 # `towed` on both, until the owner's B-1 (2026-12-05) started every ship's boat aboard: her two
 # files dropped it, and the row is empty again.
 TARTANES = frozenset({"tartane", "coastguard-tartane"})
+# The polacre's two files (package 90, her builder): her whole lateens dipping (A1a); a wheel, no
+# `helm` key. Old: no row carried a file of hers, `dipping` the tartane's two alone.
+POLACRES = frozenset({"polacre", "polacre-of-war"})
 KEY_CARRIERS: dict[str, frozenset[str]] = {
     # a ship's own sweeps, or a fit's: step A7's, carried by the King's xebec's file and her five
     # fits (package 90, her builder; old: none)
@@ -258,8 +261,8 @@ KEY_CARRIERS: dict[str, frozenset[str]] = {
     "towed": frozenset(),  # a boat starting in tow (A4; read once at the start since B-1): none
     "helm": frozenset(TILLER_FILES),  # the hull's helm: step A3, the six, and the tartane's two
     # a whole lateen dipped: the lateen hulls' files, after stage 0L (the xebec's two with the
-    # tartane's, package 90, her builder; old: the tartane's)
-    "dipping": TARTANES | {"xebec", "merchant-xebec"},
+    # tartane's and the polacre's, package 90, her builder; old: the tartane's and the polacre's)
+    "dipping": TARTANES | POLACRES | {"xebec", "merchant-xebec"},
 }
 
 
@@ -507,19 +510,21 @@ def _module(path: Path):
 
 # The modules a builder has filled since stage 0, each writing its own files
 # (tests/test_profile.py's `MODULE_FILES` holds what it writes): the tartane's, writing
-# `tartane.yaml` and `coastguard-tartane.yaml`, the Diana's and the Concepción's (package 90,
-# each by her builder). Old: none, the five stubs; then the Diana's alone; the Concepción's with
-# hers (`FILLED`) and the tartane's apart (`BUILT_MODULES`, the package's branch at a9e75eef);
-# the xebec's, writing `xebec.yaml` and `merchant-xebec.yaml`, by her builder
-FILLED = ("tartane", "diana", "concepcion", "xebec")
+# `tartane.yaml` and `coastguard-tartane.yaml`, the polacre's, writing `polacre.yaml` and
+# `polacre-of-war.yaml`, the Diana's and the Concepción's (package 90, each by her builder), and
+# the xebec's, writing `xebec.yaml` and `merchant-xebec.yaml`, by her builder. Old: none, the five
+# stubs; then the Diana's alone; the Concepción's with hers (`FILLED`) and the tartane's apart
+# (`BUILT_MODULES`, the package's branch at a9e75eef); then those three; then the polacre's
+FILLED = ("tartane", "polacre", "diana", "concepcion", "xebec")
 
 
 def test_the_five_modules_follow_the_four_and_each_stub_writes_nothing(tmp_path):
     """Stage 0 (Plan-Package90.md §5.1 item 1): the five modules named after package 75's four,
     each a docstring and a `build` writing nothing until its builder fills it; a filled one
     (`FILLED`) has a `build` and is held by tests/test_profile.py's hook test. Old: all five
-    stubs; the Diana's filled since her builder's file, the Concepción's since hers and the
-    tartane's since hers (her `build` asserted alone, the Diana's and the Concepción's skipped)."""
+    stubs; the Diana's filled since her builder's file, the Concepción's since hers, the
+    tartane's since hers (her `build` asserted alone, the Diana's and the Concepción's skipped)
+    and the polacre's since hers."""
     gen = _module(ROOT / "tools" / "gen_ships.py")
     assert gen.SHIP_MODULES == (
         "indefatigable",

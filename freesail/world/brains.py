@@ -830,7 +830,9 @@ class FarCaptain(Judgement):
         self._enter("on passage")
 
     def _nearest_stranger(self, p: Perception) -> dict[str, Any] | None:
-        items = self._unspoken(p)
+        # package 136 (the lead's item 6): a man of war in doubt of a force that would
+        # overmatch her is not the stranger she closes
+        items = [s for s in self._unspoken(p) if not self._doubt_overmatching(s, p)]
         if not items:
             return None
         return min(items, key=lambda s: s.get("estimate_m") or math.inf)

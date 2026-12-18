@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 00:30 UTC (THE TRUE SUN IN THE VIEW RULED: once a game minute, on the minute, altitude to a tenth of a degree, BEARING TO A WHOLE DEGREE; the same rule for the moon and the stars; the side-by-side check in step 3's pictures). Nudge number: 237.
+Latest note: 2026-12-18, 19:52 UTC (the readers at the lead's gate, by the owner's word: one by default, two for a hash of the shared core and for a mended test; a builder's own independent reader counts as one of the two where its findings are in the report and taken. The sails' keys keep their two; the view's steps one a side as before). Nudge number: 284.

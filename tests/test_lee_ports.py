@@ -52,6 +52,7 @@ SEVENTY_FOUR = "data/ships/seventy-four.yaml"  # package 75, B7
 COASTGUARD = "data/ships/coastguard-tartane.yaml"  # package 90, the tartane's builder
 DIANA = "data/ships/corvette-20.yaml"  # package 90, her builder
 CONCEPCION = "data/ships/three-decker.yaml"  # package 90, her builder
+POLACRE_OF_WAR = "data/ships/polacre-of-war.yaml"  # package 90, her builder
 XEBEC = "data/ships/xebec.yaml"  # package 90, her builder
 LAUNCH = "data/ships/boat-launch-31.yaml"
 # A real checkpoint of a cutter with her guns cast loose, written by the commit before package
@@ -1664,6 +1665,14 @@ LOWEST_LEE_PORT = (
     # five more of her lee lower tier within the next degree (her truth 7-737,
     # tests/test_concepcion.py). Old: no row, ten files
     (CONCEPCION, "concepcion 1797", "lower", 11.33, 6),
+    # package 90, the polacre's builder: the polacre of war's San Josef fit of 1800, her lowest
+    # lee port with a gun in it her No. 4 of the waist's six (x -0.76, a long 4-pounder, its
+    # height 1.12 m over her water: her deck 0.70 m and the sill 0.40 above it, the trader's hull
+    # floating 0.28 m lighter with no cargo, the owner's P-6), shut at 12.80 degrees of heel
+    # alone, ports 3 and 5 within the next degree, measured by the truth's helpers on her file
+    # (2026-12-10). Old: 8.36 degrees, the height 0.84 m on her deck of 0.42, her file laden as
+    # the trader; before her builder no row. The trader's default fit is unarmed, so no row of hers
+    (POLACRE_OF_WAR, "spanish navy 1800", "upper", 12.80, 3),
     # package 90, the xebec's builder: her midship port, No. 5 of her nine from forward (x 0.51,
     # sill 1.52 m, half-breadth 4.17 m), shut at 16.94 degrees of heel alone, her ports 4 and 6
     # within the next degree; measured by the truth's helpers on her file (2026-12-11). Her

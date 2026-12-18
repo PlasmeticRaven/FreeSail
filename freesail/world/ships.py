@@ -320,6 +320,26 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
         "rig": "a xebec",
         "what": "a xebec, deep laden",
     },
+    # package 90 (docs/design/Design-Ship-Polacre.md §9): the polacre, the Mediterranean trader
+    # under a lateen fore, a square pole main and a lateen mizen, and the armed trader of her own
+    # file; the Spanish navy's polacre of war of the same hull in a file of her own (one class in
+    # two roles). The tops make out a polacre at the rig's distance by her pole masts with no tops
+    # and her raked lateen fore (JUDGEMENT on the words, Pol-D §9); the plain row first
+    "polacre": {
+        "file": "data/ships/polacre.yaml",
+        "rig": "a polacre",
+        "what": "a polacre, a Mediterranean trader, deep laden",
+    },
+    "armed polacre": {
+        "file": "data/ships/polacre.yaml",
+        "rig": "a polacre",
+        "what": "a polacre, an armed trader, three ports a side",
+    },
+    "polacre of war": {
+        "file": "data/ships/polacre-of-war.yaml",
+        "rig": "a polacre",
+        "what": "a polacre of war, five ports a side and chase guns in her bow",
+    },
     # package 90 (docs/design/Design-Ship-Diana.md §8): the corvette Diana, the Danish light
     # frigate of 1804 in the Spanish navy to 1832. The tops make out a ship at her rig's distance,
     # a frigate's class until made out (JUDGEMENT, held as designed by the lead's nudge 32: her
@@ -464,6 +484,20 @@ _DESCRIPTION_WORDS = {
     "privateer xebec": "privateer xebec",
     "a merchant xebec": "merchant xebec",
     "merchant xebec": "merchant xebec",
+    # package 90 (Design-Ship-Polacre.md §9): her rig's word, the Italian ("polacca"), the Spanish
+    # ("polacra") and James's "polacre-ship"; the armed trader's and the polacre of war's
+    "a polacre": "polacre",
+    "polacre": "polacre",
+    "a polacca": "polacre",
+    "polacca": "polacre",
+    "a polacra": "polacre",
+    "polacra": "polacre",
+    "a polacre-ship": "polacre",
+    "polacre-ship": "polacre",
+    "an armed polacre": "armed polacre",
+    "armed polacre": "armed polacre",
+    "a polacre of war": "polacre of war",
+    "polacre of war": "polacre of war",
     # package 90 (Design-Ship-Diana.md §8.2): the corvette's words and the ship-sloop's; never "a
     # sloop of war" (the brig-sloop's), "a light frigate" or "a frigate", which would rank her a
     # frigate made out
@@ -492,10 +526,14 @@ _DESCRIPTION_WORDS = {
 def description_key(words: str) -> str | None:
     """The description a scenario's words name ('a merchant brig', 'brig-sloop'); None
     for words that name none."""
-    key = " ".join(str(words).lower().replace("_", " ").split())
-    if key in DESCRIPTIONS:
-        return key
-    found = _DESCRIPTION_WORDS.get(key)
+    # a hyphen and a space alike, in the words and in the tables (the lead's nudge 263: "polacre
+    # ship" was no description where her file has "polacre-ship"; "brig sloop" likewise)
+    key = " ".join(str(words).lower().replace("_", " ").replace("-", " ").split())
+    rows = {k.replace("-", " "): k for k in DESCRIPTIONS}
+    said = {k.replace("-", " "): v for k, v in _DESCRIPTION_WORDS.items()}
+    if key in rows:
+        return rows[key]
+    found = said.get(key)
     if found is not None:
         return found
     # the description's own words after what qualifies them (package 68; the cold review
@@ -506,10 +544,10 @@ def description_key(words: str) -> str | None:
     parts = key.removeprefix("a ").removeprefix("an ").removeprefix("the ").split()
     for n in range(len(parts), 0, -1):
         tail = " ".join(parts[-n:])
-        if tail in DESCRIPTIONS:
-            return tail
-        if tail in _DESCRIPTION_WORDS:
-            return _DESCRIPTION_WORDS[tail]
+        if tail in rows:
+            return rows[tail]
+        if tail in said:
+            return said[tail]
     return None
 
 

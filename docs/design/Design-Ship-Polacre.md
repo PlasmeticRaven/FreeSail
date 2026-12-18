@@ -376,6 +376,10 @@ keel_m (the keel's lower edge, inclined by Chapman's drag; rule; the forefoot's 
 the main breadth (the lower height of breadth; rule amidships, judged at the ends):
   [1.93, 0.10] hb 3.76 (Steel's "a few inches" taken as 4 in); lifted to about 1.2 at x +11
   (the hawse holes, under the deck forward) and 1.7 at x -12 (a little above the wing transom)
+wales_m (the wale; judged, added 2026-12-12 on the owner's P-8): on the main breadth at each of
+  its stations, its lower edge 0.04 m under it, 0.30 m deep (the tartane's band at its middle,
+  0.26 m in hers on Chapman's Pl. LVII No. 16, carried by the breadths); its top 0.02 m under
+  the stern chase ports' sill at x -12.0, on both files. Old: none filed, no depth read
 decks_m.upper (the deck at side; 0.42 computed, the rest judged):
   [-4.0, 0.50], [0, 0.42], [6, 0.70], [12.4, 1.80];
   the raised quarterdeck from x -4.0 aft, 0.75 m above the main deck: [-4.0, 1.25], [-12.6, 1.60]

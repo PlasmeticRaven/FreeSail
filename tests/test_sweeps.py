@@ -1,0 +1,91 @@
+"""Package 90, the lead's nudge 180 (X5): a ship's sweeps, known to the order grammar and refused
+in words.
+
+`out sweeps` and `in sweeps`, with their synonyms (`data/vocabulary.yaml`), are orders the ship
+knows (`orders/sweeps.py`). Working the sweeps is step A7's, so each is refused as the game
+refuses a thing a ship holds and cannot yet work, naming what she carries; a ship that files none
+is told she carries none, a boat that she pulls her oars. Nothing of hers changes.
+
+Her shape is `tests/test_lateen_gale.py`'s (`xebec_shape_doc`): the xebec probe with sixteen
+sweeps, three men to each, on her file and her fit, as the xebec's own file has them.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from rig_fixtures import write_ship
+
+from freesail.api.session import make_world
+from freesail.core.world import Scenario
+from freesail.orders.vocabulary import load_vocabulary
+from tests.test_lateen_gale import xebec_shape_doc
+
+VOCAB = load_vocabulary()
+OUT_FORMS = ("out sweeps", *VOCAB.verbs["out sweeps"].synonyms)
+IN_FORMS = ("in sweeps", *VOCAB.verbs["in sweeps"].synonyms)
+NOT_YET = (
+    "working them is not yet in the game, and in a calm she lies at her drift as any sailing "
+    "ship does."
+)
+CARRIED = "sixteen sweeps, three men to each"
+
+
+def _world(path):
+    return make_world(7, path, Scenario(wind_from_deg=0.0, wind_speed_kn=1.0))
+
+
+@pytest.fixture(scope="module")
+def shape_file(tmp_path_factory) -> Path:
+    return write_ship(xebec_shape_doc(), tmp_path_factory.mktemp("xebec-shape"), "xebec-shape")
+
+
+def test_the_grammar_knows_the_sweeps_orders_by_the_forms_the_practice_takes():
+    """The forms: `out sweeps` and `in sweeps`, and the nudge's own words among their synonyms."""
+    assert {"out the sweeps", "man the sweeps", "get out the sweeps", "sweep her"} <= set(OUT_FORMS)
+    assert {"in the sweeps", "lay in the sweeps"} <= set(IN_FORMS)
+
+
+@pytest.mark.parametrize("order", OUT_FORMS + IN_FORMS)
+def test_a_ship_with_sweeps_is_refused_them_in_words_naming_them(shape_file, order):
+    """The truth of X5's words: each form refused, saying what she carries and that working them
+    is not yet in the game; the refusal its one line, and no work begun."""
+    world = _world(shape_file)
+    n0 = len(world.log.all())
+    result = world.submit(order)
+    assert result.kind == "order.rejected"
+    if order in IN_FORMS:
+        said = f"Her {CARRIED}, are inboard: {NOT_YET}"
+    else:
+        said = f"She carries {CARRIED}, but {NOT_YET}"
+    assert result.text == f"Order not carried out ('{order}'): {said}"
+    world.run(30)
+    assert [e.kind for e in world.log.all()[n0:] if e.kind != "clock.bell"] == ["order.rejected"]
+
+
+def test_a_fit_that_ships_no_sweeps_says_so(tmp_path):
+    """Her file with sweeps, her fit with none: she carries none as she is fitted."""
+    doc = xebec_shape_doc()
+    for fit in doc["armament"]["fits"].values():
+        del fit["sweeps"]
+    fit_name = next(iter(doc["armament"]["fits"]))
+    result = _world(write_ship(doc, tmp_path, "no-sweeps")).submit("out sweeps")
+    assert result.text == (
+        "Order not carried out ('out sweeps'): She carries no sweeps as she is fitted: her fit "
+        f"'{fit_name}' lists none."
+    )
+
+
+@pytest.mark.parametrize("path", sorted(Path("data/ships").glob("*.yaml")), ids=lambda p: p.stem)
+def test_every_committed_ship_says_she_carries_none(path):
+    """The truth of 'carries none': no committed file lists sweeps, and each says so; a boat that
+    she pulls her oars."""
+    world = _world(path)
+    result = world.submit("out sweeps")
+    assert result.kind == "order.rejected"
+    if getattr(world.ship.spec, "oars", None) is not None:
+        said = "She carries no sweeps: a boat pulls her oars ('give way')."
+    else:
+        said = "She carries no sweeps: her file lists none."
+    assert result.text == f"Order not carried out ('out sweeps'): {said}"

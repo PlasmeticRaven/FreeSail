@@ -1,14 +1,23 @@
 name: checks
 
-# The checks on every push of code. Kept cheap on purpose (2026-09-28: the first form
-# of this file ran the whole suite twice, on two Pythons, on every push, documentation
-# included, and used up the account's free Actions minutes in a day):
+# The checks on a push of code. Kept cheap on purpose (2026-09-28: the first form of this
+# file ran the whole suite twice, on two Pythons, on every push, documentation included,
+# and used up the account's free Actions minutes in a day; 2026-12-17, "the checks
+# trimmed", on the owner's word: the account runs twenty jobs at once, forty-nine were
+# queued, and seventeen of the twenty running were this file's):
 #   - a push that changes only documentation runs nothing;
+#   - a push to the lead's scratch branches (`claude/trial`, `claude/trial-*`) runs
+#     nothing: the lead dispatches what a staged package needs, and one dispatch of the
+#     whole suite covers it (whole-suite.yml, its Windows fast tier);
 #   - one Python (3.11, the owner's);
 #   - the fast tier only (package 32c: `pytest` alone leaves out the tests marked slow,
 #     the days sailed and replayed and the long truths; tests/conftest.py says which);
 #     the whole suite, `--slow`, runs in the gate release workflow and at a package's end;
-#   - on Linux and on Windows, the owner's platform, with UTF-8 as the owner runs it;
+#   - on Linux always. On Windows, the owner's platform, as well: on a push to the trunk
+#     (`claude/dreamy-darwin-d77nty`), to `gates/**` and to any branch that is not a
+#     builder's `claude/**`; on a pull request; and when this file is dispatched by hand
+#     with `windows` ticked, which a builder does once, on the hash it is about to name.
+#     A builder's own push to its `claude/**` branch is checked on Linux alone;
 #   - the suite on all the runner's cores (pytest-xdist), each module-scoped fixture on
 #     one worker (`--dist loadgroup`);
 #   - in three shards on each system (package 128, step 2: one job took two to three
@@ -16,14 +25,24 @@ name: checks
 #     FREESAIL_SHARD, tests/timings.csv), each shard's dearest tests first; the lint once,
 #     in the first Linux shard; the skipped tests named (`-rs`), a test past an hour ended
 #     as a failure (`--timeout 3600`, pytest-timeout; by a thread on Windows, which ends
-#     the worker, and there the shard ends with it, `--max-worker-restart 0`: xdist's
-#     replacement worker under `--dist loadgroup` waits for ever), and each shard's junit
-#     file kept as an artifact;
+#     the worker), a worker that dies not replaced, on either system (`--max-worker-restart
+#     0`, package 128, step 3: xdist's replacement worker under `--dist loadgroup` is given
+#     work already done and waits for ever, so the shard ends with the test named as
+#     failed), and each shard's junit file kept as an artifact;
 #   - a newer push to the same branch cancels the run of the older one, every job.
+# The three shards of one system are one job definition, fast-tier.yml, called here for
+# each system and by whole-suite.yml for Windows: one definition, so the two cannot drift.
 # The gate release workflow runs the whole suite on the gate commit.
 
 on:
   push:
+    # every branch but the lead's scratch branches; and every tag, as before (a filter on
+    # branches alone would stop a pushed tag from starting the checks)
+    branches-ignore:
+      - "claude/trial"
+      - "claude/trial-*"
+    tags:
+      - "**"
     paths-ignore:
       - "docs/**"
       - "**.md"
@@ -35,13 +54,19 @@ on:
       - "**.md"
       - ".gitignore"
       - ".mcp.json"
-  # "Run workflow" in the Actions tab, with the box ticked, runs the whole suite on both
-  # platforms: the recorded passages are pinned on Linux, and the fold-in of m5c-c
-  # found the merchant passage two lines and two ticks apart on the owner's Windows
-  # machine (docs/dev/TuningNotes.md, "the fold-in of m5c-c"); this is how the two are
-  # compared without a gate.
+  # "Run workflow" in the Actions tab. `windows` ticked adds the Windows shards: how a
+  # builder has its hash checked on the owner's platform before naming it. `slow` ticked
+  # runs the whole suite rather than the fast tier; both ticked, the whole suite on both
+  # platforms: the recorded passages are pinned on Linux, and the fold-in of m5c-c found
+  # the merchant passage two lines and two ticks apart on the owner's Windows machine
+  # (docs/dev/TuningNotes.md, "the fold-in of m5c-c"); this is how the two are compared
+  # without a gate.
   workflow_dispatch:
     inputs:
+      windows:
+        description: "Also run the shards on Windows"
+        type: boolean
+        default: false
       slow:
         description: "The whole suite (--slow) rather than the fast tier"
         type: boolean
@@ -52,42 +77,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: ${{ inputs.slow && 'whole suite' || 'fast tier' }}, shard ${{ matrix.shard }} of 3 (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        shard: [0, 1, 2]
-    runs-on: ${{ matrix.os }}
-    env:
-      PYTHONUTF8: "1"
-      FREESAIL_SHARD: ${{ matrix.shard }}/3
-    defaults:
-      run:
-        # bash on both: Git for Windows' bash is on the Windows runner. `python` there is
-        # setup-python's 3.11 (the `py` launcher is not on the runner's path).
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: python -m pip install -e ".[dev,server]"
-      - name: Lint (once, in the first Linux shard)
-        if: runner.os == 'Linux' && matrix.shard == 0
-        run: |
-          python -m ruff check .
-          python -m ruff format --check .
-      - name: The fast tier, this shard (the whole suite when asked for)
-        run: >-
-          python -m pytest -n auto --dist loadgroup ${{ inputs.slow && '--slow' || '' }}
-          -rfEs --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}
-          --junitxml junit-shard-${{ matrix.shard }}.xml
-      - name: The shard's junit file
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: junit-${{ matrix.os }}-shard-${{ matrix.shard }}
-          path: junit-shard-${{ matrix.shard }}.xml
-          if-no-files-found: warn
+  linux:
+    name: linux
+    uses: ./.github/workflows/fast-tier.yml
+    with:
+      os: ubuntu-latest
+      lint: true
+      slow: ${{ inputs.slow || false }}
+
+  windows:
+    name: windows
+    # not on a builder's own push to its `claude/**` branch (the trunk is a `claude/**`
+    # branch by its name and is checked on both)
+    if: >-
+      github.event_name == 'pull_request'
+      || (github.event_name == 'workflow_dispatch' && inputs.windows)
+      || (github.event_name == 'push'
+          && (github.ref == 'refs/heads/claude/dreamy-darwin-d77nty'
+              || !startsWith(github.ref, 'refs/heads/claude/')))
+    uses: ./.github/workflows/fast-tier.yml
+    with:
+      os: windows-latest
+      lint: false
+      slow: ${{ inputs.slow || false }}

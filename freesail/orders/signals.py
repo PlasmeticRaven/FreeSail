@@ -755,9 +755,12 @@ def _haul_down_colours(world: Any, locker: Any, tick: int) -> Result:
 # -- the signals -----------------------------------------------------------------------------
 
 
-def _start_hoist(world: Any, locker: Any, hoist: Any, hoists: int, words: str) -> str:
+def _start_hoist(
+    world: Any, locker: Any, hoist: Any, hoists: int, words: str, evolution: str = "make_signal"
+) -> str:
     """The evolution that makes it: the hands at the halyards; the hoist breaks out at the
-    end of its minute (`MakeSignalScript` sets the tick when the work begins)."""
+    end of its minute (`MakeSignalScript` sets the tick when the work begins). The reply to the
+    private signal is `answer_private_signal`'s (package 136): at once, behind no work."""
     from freesail.world import signals as S
 
     ship = world.ship
@@ -771,7 +774,7 @@ def _start_hoist(world: Any, locker: Any, hoist: Any, hoists: int, words: str) -
     try:
         text = runner.start(
             ship,
-            "make_signal",
+            evolution,
             None,
             {"hoists": int(hoists), "hoist_key": hoist.key, "words": words},
         )
@@ -1025,7 +1028,9 @@ def _private(
         to = str(last["by"])
     hoist = S.make_private(locker, books, table, light, S.own_id(world), tick, reply=reply, to=to)
     what = "the private signal's reply" if reply else "the private signal"
-    line = _start_hoist(world, locker, hoist, 1, what)
+    line = _start_hoist(
+        world, locker, hoist, 1, what, "answer_private_signal" if reply else "make_signal"
+    )
     text = f"{line.rstrip('.')} ({hoist.shown}; the table for {_month_words(world)})."
     return (
         "signal.ordered",
