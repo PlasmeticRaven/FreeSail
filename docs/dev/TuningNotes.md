@@ -45469,6 +45469,23 @@ draws her when a snapshot comes, when the window is resized and when the view is
 slowest single turn measured was 26.5 ms fixed (the three-decker in light airs) and 53.8 ms lit
 (the 74 in light airs).
 
+## Package 138: a saved game with stations aboard replays to its own end (its second pass; 2026-12-11)
+
+One pin moved, a pin of words, not of a measure; the lead's item 6 at the gate asked for it.
+`tests/test_replay.py`, `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs`,
+the loader's line for another build's save replayed by its stations' acts:
+
+| | Old | New |
+|---|---|---|
+| The line begins | `It was replayed by its stations' acts, since there is no ` | `Its stations were replayed as they played, each order and word at its moment, since there is no ` |
+| It holds | `whatever this build's sampling would ask` | `only where this build's rules differ` |
+
+The reason: the old line listed every station's transcript by a hull's id and spoke in the
+program's words (acts, inputs, sampling). The new line says what was done in a line a player
+reads, and keeps the one thing the old line promised that is true of the load: the log may
+differ only where this build's rules differ. The test's other checks (the road, the digest
+equal to the play's) are unchanged. No measure moved.
+
 
 ## Package 90, faults 79 to 81 and their words: one hash on the trunk (the lead's nudge 172, 2026-12-10)
 Owed by the engine at once, by the lead's note at `b37b133a`. Each fault is mended at its cause, and the same cause is sought elsewhere. Truths: `tests/test_anchor_words.py`, 23 cases.
@@ -46056,6 +46073,17 @@ test. It was shown failing, then the file was put back byte for byte.
   the canvas's new frame back to show it, in this browser with no graphics card. The renderer
   on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
   left open.
+
+## Package 138: a saved game with stations aboard replays to its own end (its third pass, after the gate; 2026-12-12)
+
+Two pins of words moved, both in `tests/test_replay.py`, both of the loader's sentence for another build's save that it replays; the lead's B4 at the gate (07:16 UTC, 12 December) asked for it: that sentence led with "since there is no checkpoint beside the save", and said of the log that it "may differ ... only where this build's rules differ", which no check can hold a save without marks to. What is known is now said once, the builds' marks last. No measure moved.
+
+| Test | Old | New |
+|---|---|---|
+| `test_another_builds_game_with_a_station_aboard_is_not_replayed_unless_asked`, a save of another build with no station | `["The save was written by another build (m5c-c/another, rules 0123456789abcdef); this is <build>, rules <here>.", "It was replayed from its journal under this build's rules, since there is no checkpoint beside the save: the log may differ from the one that was watched."]` | `["It was written by another build, and is replayed from its orders under this one's rules (written by m5c-c/another, rules 0123456789abcdef; this is <build>, rules <here>)."]` (the save is of this build's making, restamped, so it holds its log's marks and the check speaks if it parts; a save with none is told so after it by the sentence of the lead's B6 of 01:50 UTC, 12 December, "This save was made before its log was marked along its length, ...". Why it was replayed, which the old words carried ("since there is no checkpoint beside the save"), is held by `report.checkpoint == replay.NO_CHECKPOINT`, added to the test) |
+| `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs` | `words[1]` begins "Its stations were replayed as they played, each order and word at its moment, since there is no " and holds "only where this build's rules differ" | `words[0]` begins "It was written by another build, and is replayed from its orders under this one's rules, its stations as they played, each order and word at its moment (written by ", and no word says "rules differ" |
+
+The test's other checks (the road, the digest equal to the play's, the refusal of a save from before package 42) are unchanged. The refusals of a whole load keep their words; a refused load to a tick no longer speaks of a checkpoint it never reads (B3), and no test of the trunk's pinned that one.
 
 ## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
