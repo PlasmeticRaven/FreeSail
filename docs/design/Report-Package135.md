@@ -1,3 +1,81 @@
+# Package 135, hash B named: steps 4 and 5 on step 3b, their parts under the settings (report)
+
+The pilot's builder, 18 December 2026, for the lead. Hash B (steps 4 and 5: the guns' rounds and
+the night signals, and her flags as cloth) was built and reported as safe copies on step 3. By
+nudge 269 each hash is built on the last, so B now stands on step 3b (9859d64b). It is named by
+that nudge's rules: lint, and the tests it adds or touches, run and reported. Its earlier report,
+below step 3b's and step 3's, stands where this one does not speak.
+
+## In a line
+
+**Named at this report's commit, on f43fab18,** hash B merged with step 3b.
+- **B's parts come under step 3b's settings,** as the plan has each later step do: the guns'
+  flashes, their smoke and the flags as cloth.
+- **Lint passes,** and B's tests and every file the merge touches pass, in a browser too.
+- **The known truths pass but one, truth 7-284,** which counts CPython 3.11's instructions; the
+  trunk fails it alike on this machine's Python, 3.13.
+
+## 0. The hash
+
+- **`pkg-135-rounds`:** acc2e362 (B's earlier report, the safe copies), then **f43fab18**, the
+  merge of step 3b; this report is the commit after it.
+- Through step 3b it holds step 3 (77117259) and the trunk at 2dcb5725. The trunk has moved
+  since in documents alone, so it is not merged again here.
+- **The rules' fingerprint**, each by its own function: eb69bfd1abb07f8d at f43fab18 (B's
+  8af11dba220d34df at acc2e362; step 3b's 6dcd499ad85b6c64).
+
+## 1. What met in the merge
+
+- **`client/app.js`:** both sides gave the page's test hooks a member: B its flags check
+  (`flagsDrawn`), step 3b the table as read (`parts`). The check is kept whole and the hooks hold
+  both.
+- **B's parts under the settings** (`readSettings`): the guns' flashes (switch `flash`), their
+  smoke (`smoke`) and the flags as cloth (`cloth`) read their setting where the address has no
+  switch, as step 3's parts do. An address switch wins for that page; with neither, on.
+- **`FreeSailApp.drawnParts()`** gives a test each built part as the page holds it. B's parts
+  are not in the render options the frame test watches.
+- **The settings' page tests** (`tests/test_ship_gl_frame.py`) count B's three among the parts
+  built (`PARTS_BUILT`):
+  - set off with step 3's, they are held off;
+  - switched both ways, `&smoke=1` over its setting off and `&flash=0` over its setting on, the
+    switch wins;
+  - where only the parts not yet built are set off (the ships, the coast, the seaway), they stay
+    on.
+- **This report's file** conflicted: step 3b's and step 3's reports first, then B's earlier
+  report, each whole.
+- Nothing else met: the engine part of B (the guns' fired ticks served, a signal's guns fired by
+  the game) merged by itself with step 3 and the trunk it holds.
+
+## 2. Runs
+
+On f43fab18, with its tree on the path (`freesail.__file__` printed), four workers:
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree.
+- **B's own tests and those the merge touches, fast and slow (`--slow`), in a browser:**
+  - B's own files: the parity, the cloth, the rounds, the signal guns and the payload test by
+    value;
+  - the frame and `tests/test_ship_gl.py`, the harbour's and the settings' (carried fault 145:
+    the cloud's fast tier has no browser);
+  - the signals', the flags' and the captain trials'.
+  - 301 tests: 301 passed, none skipped.
+- **The known truths,** for B's guns and signals:
+  - the fast part: 626 tests, 625 passed;
+  - their slow tests of the signals, the guns, the salutes and the colours: 11, all passed.
+- **The one failure, truth 7-284, is the trunk's, not B's.**
+  - Its bounds are now counts of CPython 3.11's instructions and calls, and it says: "on another
+    Python they are to be measured again, not carried over".
+  - This machine runs Python 3.13. Run alone three times each, it fails on the trunk at 2dcb5725,
+    on step 3b and on hash B alike: `(3, 13) == (3, 11)`.
+  - Neither B nor step 3b touches the tide.
+
+## 3. Where the steps stand
+
+- **Step 3 (hash A)** at 77117259 is with the lead's two readers (nudge 277).
+- **Step 3b (hash A2)** is named at 9859d64b (`pkg-135-settings`).
+- **Hash B** is named here.
+- **Next, hash C:** step 6 (the ships in sight) is built, to be merged onto this hash; step 7 (the
+  coast on the chart's heights) is to build.
+- **Then D:** steps 8 and 9, and step 9's whole run, expected on 21 December, a forecast.
+
 # Package 135, step 3b named: the harbour's visual settings, each part of the view on or off
 
 The pilot's builder, 18 December 2026, for the lead. The plan's step 3b (hash A2), by the lead's
