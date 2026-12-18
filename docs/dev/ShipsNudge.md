@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 19:03 UTC (the true sun is already the owner's ruling, V-g40: item 3 of nudge 280 is closed by it and not put to the owner again. The precision that ruling left to the lead is ruled: as step 3 serves it; the viewer changes nothing; listed as a known consequence with the reader's figures). Nudge number: 281.
+Latest note: 2026-12-18, 19:11 UTC (the sails' keys are received at 41f40619 and staged: shared core, so the cloud's whole run on my stage, shared in ONE run with package 128's three hashes in about an hour, or alone if those are late. Truth 45's salt is ruled: accepted as built. Two readers as slots free). Nudge number: 282.
