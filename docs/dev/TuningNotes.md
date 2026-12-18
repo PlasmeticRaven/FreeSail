@@ -47162,3 +47162,30 @@ Built on the words' hash after `3e8f82e8`. Her two files measured in scratch wit
 - `test_lateen_whole.py::test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so` (three seeds): the warning with its clause.
 - `test_lateen_whole.py::test_where_she_has_not_paid_off_to_the_course_the_line_gives_her_head`: "four points" for "44°".
 - `test_captain_trials.py`'s `TRIAL_STATION_GALE_LINES` and `TRIAL_STATION_GALE_DIGEST`: 1749 to 1750, 6e199c2f176f357e to 8ac90700552d60f1.
+
+
+## Package 90, the words' hash with the trunk merged at `465cf6da` (her two files on it), 2026-12-18
+The trunk merged clean at `06fb7c7f`: the polacre (`74665df1`), the road (package 134), the seats and the coast. Her two files on the tree, her own truths on the gale's refusal are put in (7-744 the trader, 7-745 the polacre of war: refused at the ninth `reduce sail`, she stands under the mainsail, the main topsail close reefed and the mizen topsail, `reef the mainsail` named and carried out in 348 and 350 s, then `take in the mizen topsail`), and the every-file check reaches twenty-four and passes.
+
+**Two guards that her files made untrue, mended by naming them** (the rule of the guards: a ship's builder whose file a rule reaches names it): `test_lateen_gale.py`'s guard of the rule of more than one mast (nudge 182), renamed `test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the_ones_named` (its old name, "..._no_committed_ship_is_reached_...", untrue with her two on the trunk; no ship in the new one), reaching her two; and nudge 259's (f) guard in `test_rig_words.py`, her two files' main yards named by their mast and every other file as it was.
+
+**Today's twenty-four** (anchoring, the orders, clearing for action), the trunk `465cf6da` beside this hash: 384 records, 256 the same and 128 moved in words alone, every snapshot, tick and kind the same. Her two files move as nudge 259 and nudge 263 intend: "Wind aft. Squared the main yards; ..." for "... the head yards; ..."; "Brace up the after yards for the starboard tack, the main yards abox." and "...; right the helm, brace round the main yards." for "... the head yards abox" and "brace round the head yards, set the spanker"; "Veered to seventy-three fathoms." for "...; brail up the spanker."; and her waits said as they are ("'Set the fore staysail' will follow the same work, which waits for hands.", "'Heave to' will follow 'brace the main yard', which waits for hands."). The other files' records move as the notes above give.
+
+**The fifteen pinned long days**, the trunk `465cf6da` beside this hash: seven the same; eight moved in words alone but the station gale's one line more (1,750 for 1,749, the refusal said at 38935): the 34 lines gained are 17 waits said as they are (nudge 259 (b)), 10 gale refusals saying what stands and the order that serves (nudge 263) and 7 anchorings with no brail (nudge 259 (f)). The merchant passage and the fake captain's, 3,151 and 3,163 lines on the trunk since the road, move as before by their five lines each.
+
+### Pins moved, old beside new
+
+The slow tier on the merged hash (`d5cdc9cc`; shard 0 of three, 356 passed, 8 failed; shard 1, 345 passed, 3 failed, the same polacre pin) found eight pins that this hash's words move and that its commits had not moved. They should have moved with nudge 259's commit (`92daa36f`), whose long days were measured but whose slow tier was not run whole. Each pin is measured below on the long days (`trunk 465cf6da` beside this hash), and every line moved is one of nudge 259's (b) or (f) or nudge 263's:
+
+| Pin | Trunk `465cf6da` | This hash | The lines moved, every other line, tick and kind the same |
+|---|---|---|---|
+| `test_known_truths.py`, `GATE_5C_MERCHANT_DIGEST` | 3,151 lines; `9af0040e9721e5bb` | 3,151; `a21b864fecdc4cfd` | three waits "..., which waits for hands." for "..., which the hands are still at." (16381, 16573, 57629); two veers without "; brail up the spanker." (100662, 115979: the topsail schooner has no driver) |
+| `test_known_truths.py`, `GATE_6A_FAKE_CAPTAIN_DIGEST` | 3,163; `9753920965f6a76c` | 3,163; `88a0a82aba8c2504` | the merchant passage's five, at the same ticks |
+| `test_known_truths.py`, `GATE_5C_CRUISE_DIGEST` (and truth 77's table) | 2,274; `3072cf0b83a8bee2` | 2,274; `13272069d20d01bd` | one wait (115208): "... behind 'wear ship', which waits its turn, and the same work, which the hands are still at." for "... behind 'wear ship' and the same work, which the hands are still at." |
+| `test_known_truths.py`, `GATE_6A_INTENT_DIGEST` | 2,111; `bf2abd9170d3c4b6` | 2,111; `1aa44ec619c3f289` | three waits (60441, 85648, 95383); one veer without the brail (110353) |
+| `test_known_truths.py`, `GATE_5B_SCHOONER_DIGEST` | 791; `12b707c5f095cb57` | 791; `9fe33b6f0b5c5f79` | three waits (52201, 54001, 56720); one veer without the brail (57323) |
+| `test_captain_trials.py`, `TRIAL_STATION_STRANGER_DIGEST` | 819; `77e6037f2107c3f8` | 819; `6b96bcc15e720789` | one wait (69863): "... behind 'wear ship', which the hands are still at, and the same work, which waits for hands." |
+| `test_captain_trials.py`, `TRIAL_TRADE_THICK_DIGEST` | 431; `2a7827a0c5c7f9f1` | 431; `44af0558b35bb389` | one veer without the brail (12918: the schooner has no driver) |
+| `test_polacre.py`, truth 7-724's warning at "ready about" (`tack ship` from a fresh breeze, 17, 20 and 25 kn as failed, and 22 with them, both her files) | "The wind 17 knots, a fresh breeze: she may miss stays in it, and missing them she most often comes round by the stern." | "... by the stern; 'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on the bad hand." (`LEAVE_LATEENS_SAID`) | the order given shifts her lateens, so the order that leaves them is named (nudge 263). Her own measure, `TACK_S`, bears it out: left, she comes round sooner in each wind of a fresh breeze (17 kn 373 s for 542, and 357 for 415 on the polacre of war; 25 kn 265 for 631, 250 for 473). `tack ship and leave the lateens` is warned as before |
+
+Truths 77 and 78 read the cruise's and the merchant's digests and move with them.

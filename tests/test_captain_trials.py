@@ -116,7 +116,14 @@ TRIAL_STATION_STRANGER_LINES = 819  # 818 at package 133 (796 at 84 step 6; 787 
 # the French form, which the frigate's table has no reply to: item 5), and the lookout's "The
 # brig right ahead stands towards us." at 9,720 (item 3); every other line, tick and figure the
 # same (TuningNotes, Package 136, pass 2)
-TRIAL_STATION_STRANGER_DIGEST = "77e6037f2107c3f8"  # (c1d54413006885aa at SW-4)
+TRIAL_STATION_STRANGER_DIGEST = (
+    # (c1d54413006885aa at SW-4); package 90, the waits said as they are (the lead's nudge
+    # 259, item (b)), words alone: the wait at 69863 is "... behind 'wear ship', which the
+    # hands are still at, and the same work, which waits for hands." for "... behind 'wear
+    # ship' and the same work, which the hands are still at."; the 819 lines, every tick
+    # and kind the same: was 77e6037f2107c3f8 on the trunk `465cf6da`
+    "6b96bcc15e720789"
+)
 
 
 @pytest.fixture(scope="module")
@@ -569,7 +576,11 @@ TRIAL_TRADE_THICK_DIGEST = (
     # tick the same; was 87ddf99e007efcde
     # package 136, pass 2: was 254ad5d9aa78d1ce; the lookout's two lines above, every other line,
     # tick and figure the same (TuningNotes, Package 136, pass 2)
-    "2a7827a0c5c7f9f1"
+    # package 90, no driver named where she has none (the lead's nudge 259, item (f)), words
+    # alone: the veer at 12918 is "Veered to sixty-five fathoms.", without "; brail up the
+    # spanker.", the schooner having none; the 431 lines, every tick and kind the same: was
+    # 2a7827a0c5c7f9f1 on the trunk `465cf6da`
+    "44af0558b35bb389"
 )
 
 
