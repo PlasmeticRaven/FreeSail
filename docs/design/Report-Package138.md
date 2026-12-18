@@ -647,3 +647,33 @@ The trunk is merged at 21cb4e84 (package 136 at a0a79b6c and the heights' step 1
 - 19 are admitted already: Battery, Booms, Cordage, Damage, HealthState, HullState, Magazine, Morale, Musketry, Oars, PlayerSeat, Practice, Prisoners, Quarters, Routine, Runner, SailRoom, StrainState, WaterState. The signals' Locker, the orders' NounTable and the crew are admitted under their own modules.
 - One (`ground_tackle._Reading`) is put in and taken out within one call, and no checkpoint holds it.
 - **One more is missing, and is not admitted here: `freesail.combat.boarding.Fight`**, the fight on deck, one object in both ships' `extra`. It is kept there when the fight is over, so from the first boarding no checkpoint of that game is read either. Shown: a frigate laid aboard a French frigate, grappled, boarders away, ten minutes (as `tests/test_fight.py` lays one). Its checkpoint is refused by the name, and `trial_copy` gives nothing. Admitted, the name is not enough: the checkpoint is then read, but rebinding the World (`replay._rebind`) fails on the boarded ship's hull (`AttributeError: played_under`, from `Hull.__getattr__`), where the same two ships laid alongside with no boarding read back whole. That is larger than a name, a census entry and a test, so I stopped there, as the ruling asks. The lead has the reproduction; nothing of it is in this commit.
+
+### 11.12 The tiers on the commit named (18 December 2026)
+
+The commit named is the one that adds this section to d96d47da, and it changes nothing else. d96d47da is 70a6f960 (carried fault 123, section 11.11) with the trunk at 5cec621a merged in. The merge had two conflicts, both additions side by side, and both sides were kept whole: `docs/dev/TuningNotes.md` (this package's section and the trunk's) and `tests/conftest.py` (this package's slow tests and package 147's). Every run below used Python 3.11.18. Lint (`ruff check .`, `ruff format --check .`) is clean on d96d47da.
+
+**On d96d47da, both tiers whole.**
+
+| Run | Passed | xfailed | Failed | Time |
+|---|---|---|---|---|
+| fast 0/4 | 3327 | 0 | 0 | 3391 s |
+| fast 1/4 | 2558 | 1 | 0 | 3327 s |
+| fast 2/4 | 2543 | 0 | 0 | 3212 s |
+| fast 3/4 | 2360 | 0 | 0 | 3270 s |
+| **fast, whole** | **10788** | **1** | **0** | |
+| slow 0/8 | 1375 | 2 | 0 | 4164 s |
+| slow 1/8 | 1492 | 4 | 0 | 4888 s |
+| slow 2/8 | 2181 | 2 | 0 | 5437 s |
+| slow 3/8 | 1298 | 0 | 1 (a known flaky test, below) | 6075 s |
+| slow 4/8 | 1321 | 1 | 0 | 5452 s |
+| slow 5/8, in two halves | 633 + 647 | 1 | 0 | 2225 s + 5259 s |
+| slow 6/8 | 1497 | 0 | 0 | 6261 s |
+| slow 7/8, in two halves | 645 + 636 | 0 | 0 | 2794 s + 2483 s |
+| **slow, whole** | **11725** | **10** | **1** | |
+
+- **Shards 5 and 7 of the slow tier.** Shard 5 was stopped at the container's two-hour limit for one run, at about 95%. I ran it again in two halves. The halves are its own 1281 tests, listed as `FREESAIL_SHARD=5/8` collects them and dealt in two by their measured seconds; together they are the shard, each test once, and they share no test with shard 7. Shard 7 was run the same way from the start.
+- **The one failure** is "a continued stand-by shows since when" in `tests/test_mcp_server.py`, which is on the brief's list of known flaky tests. The call waited "a second" by the wall clock where the test pins "0 seconds", under two shards' load on four cores. Run alone five times on d96d47da, with a slow shard running beside it, it passed twice and failed three times, each failure the same. It passed in both tiers on 70a6f960. It is not mended.
+
+**On 70a6f960 (the same code before the merge), both tiers whole:** fast 5018 + 5665 passed, 1 xfailed, none failed (7167 s, 7133 s). Slow, in eight shards: 11557 passed, 10 xfailed, none failed. Shards 4 and 5 were run again after the container restarted under them.
+
+**The trunk since.** While these tiers ran, the trunk moved on to 6943e905 (18 December, 12:57 UTC), with code: the polacre, packages 134, 135, 147 and 128's fingerprint test. It touches `freesail/agents/harness.py`, `tests/test_replay.py`, `tests/test_known_truths.py` and `tests/conftest.py`, which this package touches too. A trial merge (`git merge-tree`) has no conflict. It is not merged here: a merge would need both tiers again, about nine hours on this container, and the trunk moved twice in the nine hours these took. The lead rules whether to gate this commit or to have the merge and the tiers again.
