@@ -30,7 +30,7 @@ A gate has four parts:
 The test suite is in two tiers. The **fast tier** is everything but the tests that sail a whole day or replay one, and the few truths that run long; the **slow tier** is those (they are marked `slow` in `tests/conftest.py`, which says how they were chosen).
 
 - `py -m pytest -n auto` runs the fast tier on all the machine's cores, in a few minutes (`python -m pytest` on Linux or a Mac, as in the commands below). Its last line says how many slow tests it left out.
-- `py -m pytest -n auto --slow` runs the whole suite, both tiers. This is what a package runs before it is finished. The gate release runs it as `--slow -m "not pace"` and then `--slow -m pace` without `-n`: the five pace measurements (truth 51 and its kin, marked `pace` by `tests/conftest.py`) read the machine's load when they share it with the other workers' days, so they run alone, last; a run under `-n` that fails only them has measured the load, and they are re-run alone before anything is concluded.
+- `py -m pytest -n auto --slow` runs the whole suite, both tiers. Until 18 December 2026 this was what a package ran before it was finished; what a package runs now is in "What gates a merge, a night and a gate" below. The gate release runs it as `--slow -m "not pace"` and then `--slow -m pace` without `-n`: the five pace measurements (truth 51 and its kin, marked `pace` by `tests/conftest.py`) read the machine's load when they share it with the other workers' days, so they run alone, last; a run under `-n` that fails only them has measured the load, and they are re-run alone before anything is concluded.
 - `py -m pytest -n auto -m slow` runs the slow tier alone, and a test named by `-k` or by its node id (`file.py::test_name`) runs whichever tier it is in.
 
 **The suite counted once.** `--slow -m "not pace"` holds every fast test as well as every slow one, so the fast tier followed by that command sails the fast tests twice. Four commands, each for one purpose (the counts are the trunk's on 18 December 2026, when `-m pace` chose sixteen tests):
@@ -45,6 +45,18 @@ The test suite is in two tiers. The **fast tier** is everything but the tests th
 Prefer the one pass. The third command stands for it only beside a whole, passing fast run of the same commit with the same dependencies, interpreter, system and settings; a tree changed since (a merge of the trunk is a change), or another system, wants its own run. The cloud's whole run makes the one pass, dealt over six shards, with the Windows fast tier beside it.
 
 Every push of code runs the fast tier on GitHub's machines, on Linux and on Windows. The days the slow tests sail are each built once a run, on one core (`--dist loadgroup`, set in `pyproject.toml`), however many cores there are.
+
+## What gates a merge, a night and a gate
+
+From 18 December 2026, by the owner's word ("Adopt stage 1"; the whole of it is in `docs/dev/CarriedForward-M7.md`). Before it, every merge to the trunk waited on the whole suite, twice: the builder's own and the cloud's.
+
+1. **A builder, before naming a hash:** lint and format; the tests it added or changed; the slow tests that test the code it changed, named in its report with their outcomes; and its push check (the fast tier on Linux) green on the named hash. It does not run the slow tier whole.
+2. **The lead's gate, before a merge:** the hash staged on the trunk; lint; a collection of the staged tree; the fast tier on Linux and on Windows on the staged tree (the `checks` workflow dispatched on the scratch branch with `windows` ticked: six jobs); the package's own slow tests run on the stage by a reader; and the readers as before (no merge on one reading). The whole suite does not run before the merge.
+3. **Every night, on the trunk:** the whole suite on both systems with the pace tests, dispatched by the lead at a quiet hour until the workflow has a schedule for it. Its result is read when it ends. A failure that is not a known load-sensitive test is a fault: it is placed with the builder whose merge brought it, and **nothing else merges until it is mended or its merge reverted.** Each such failure is written in `docs/dev/NightlyRuns.md`.
+4. **Every gate cut for the owner:** the whole suite on both systems and the pace tests, green, as before. The owner never plays a build the whole suite has not passed.
+5. **A whole run before the merge is kept where the whole suite is what the hash touches** (the suite's own machinery: `tests/conftest.py`'s lists and shards, the workflows), **and for the view at its step 9**, by the owner's own word of the same day.
+
+No test is skipped, set aside or weakened by this: every test runs every night and before every gate. What changed is which tests a merge waits for.
 
 ## Why a zip and not git
 
