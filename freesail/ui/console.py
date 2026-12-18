@@ -477,6 +477,7 @@ class Console:
             world, PACE_LOCKSTEP if lockstep else PACE_FREE if free_running else PACE_RULE
         )
         self.desk: Any = None  # the agent API's stations, with --agents-port
+        self.painter: Any = None  # the pictures' painter, with --agents-port (package 135)
         self.running = False
         # resolved when a console is made, not when the module is imported: a stream
         # taken at import may be one since closed (a test's capture, say)
@@ -822,6 +823,10 @@ class Console:
         self.world = replay_mod.replay(data, ship_factory, road=report.road)
         if self.desk is not None:
             self.desk.mark(self.world)  # its default saver (package 117)
+        if self.painter is not None:
+            from freesail.agents import pictures
+
+            pictures.set_painter(self.world, self.painter)  # the pictures go with it
         self._attach()
         self.pace = Pace(self.world, self.pace.rule)
         restore_python_rules(self.world, data)  # attached, so its lines are printed
@@ -912,6 +917,13 @@ class Console:
             options["saves_dir"] = saves_dir
         router = agent_routes(self.lock, lambda: self.world, **options)
         self.desk = router.desk  # type: ignore[attr-defined]
+        # the pictures (package 135, step 2): the server's own painter draws a station's chart
+        # and ship's view from her own ship here too, where there is no page to ask
+        from freesail.agents import pictures
+        from freesail.ui.painter import Painter
+
+        self.painter = Painter()
+        pictures.set_painter(self.world, self.painter)
         app = FastAPI(title="FreeSail agents")
         app.include_router(router)
         # the doors' own rule (package 115, part A): no web page seats a station here either
@@ -921,6 +933,13 @@ class Console:
         server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning"))
         threading.Thread(target=server.run, daemon=True).start()
         return server
+
+    def close(self) -> None:
+        """The console's own leaving: the painter's browser stopped with it (the lead's nudge
+        258: `--agents-port` made a painter the console never closed)."""
+        if self.painter is not None:
+            self.painter.close()
+            self.painter = None
 
     def _clock_thread(self) -> None:
         period = 0.1
@@ -1258,12 +1277,15 @@ def main(argv: list[str] | None = None) -> int:
             "(docs/agents/Harness.md)"
             + ("; the clock waits for it (--lockstep)." if args.lockstep else ".")
         )
-    if sys.stdin.isatty():
-        console.run_interactive()
-    else:
-        q: queue.Queue[str] = queue.Queue()
-        threading.Thread(target=_stdin_reader, args=(q,), daemon=True).start()
-        console.loop(q)
+    try:
+        if sys.stdin.isatty():
+            console.run_interactive()
+        else:
+            q: queue.Queue[str] = queue.Queue()
+            threading.Thread(target=_stdin_reader, args=(q,), daemon=True).start()
+            console.loop(q)
+    finally:
+        console.close()
     return 0
 
 

@@ -928,19 +928,24 @@ class Harbour:
         except (ChartError, KeyError) as e:
             raise HarbourError(f"There is no chart of '{region}' ({e}).", 404) from None
         south, north, west, east = chart.bounds
-        coast = []
-        for line in chart.coast_lines():
-            kept: list[list[float]] = []
-            for lon, lat in line:
-                if (
-                    kept
-                    and abs(lon - kept[-1][0]) < COAST_STEP_DEG
-                    and abs(lat - kept[-1][1]) < COAST_STEP_DEG
-                ):
-                    continue
-                kept.append([round(lon, 4), round(lat, 4)])
-            if len(kept) >= 2:
-                coast.append(kept)
+
+        def thinned(lines: list[list[list[float]]]) -> list[list[list[float]]]:
+            kept_lines = []
+            for line in lines:
+                kept: list[list[float]] = []
+                for lon, lat in line:
+                    if (
+                        kept
+                        and abs(lon - kept[-1][0]) < COAST_STEP_DEG
+                        and abs(lat - kept[-1][1]) < COAST_STEP_DEG
+                    ):
+                        continue
+                    kept.append([round(lon, 4), round(lat, 4)])
+                if len(kept) >= 2:
+                    kept_lines.append(kept)
+            return kept_lines
+
+        coast = thinned(chart.coast_lines())
         out = {
             "region": region,
             "title": chart.spec.get("title", region) if hasattr(chart, "spec") else region,
