@@ -1559,3 +1559,35 @@ Held, as §38 says, on the engine's follow-up.
 3. Run her changed tests and her slow set again.
 4. Merge the trunk last.
 5. Name.
+
+## 2026-12-18, evening: the lead's nudge 290
+
+### 42. Finished steps, then held
+
+- **§39.5, the bound: accepted** as a change in how the test protects, not what. Both figures sit
+  beside it in `tests/test_lateen_whole.py` and in her record, the tuning notes.
+- **§39.6, one rule for every ship** (253d86f0). `GAINS_NOTHING_M` is 0.5 m for every case of the
+  fill-away belayed and given again (old: `{"xebec": 0.5}`, the polacre's case unbounded).
+  - The fault the test exists for, the second order begun at once, is caught on every case by time
+    and by the waiting line.
+  - What moves is the least gain of her ground in the second run that fails each case. Measured,
+    seed 7:
+
+| Case | Her gain | Old: fails from | New: fails from |
+|---|---|---|---|
+| The polacre, hove to in 12 kn | 0.20 m behind | 0.202 m | 0.702 m (planted: 0.701 passes, 0.703 fails) |
+| The xebec probe, in her air of 3.89 kn | 0.15 m behind | 0.146 m | 0.646 m |
+| The xebec probe, in 2.00 kn | 0.18 m ahead | fails as built | 0.321 m |
+
+  - **The tartane has no case in this test.** Her probe has no fore lateen to shift, so the polacre's
+    is the only other ship's case it changes. A tartane case added later takes the same rule.
+  - Its three cases pass.
+- **§38.7, the engine's words on her,** go into the one follow-up on `…/pkg-90-words-lateen`, as the
+  coordinating session has sent them. I am not named before it.
+- **Rule 1's browser plans,** her two drawings changing what the page is served:
+  `tests/test_browser_probe.py` with its slow tests, run here with Chromium. **13 pass, none
+  skipped, none fail** (4 min 13 s). With the three browser files of §41, which gave 122 passed,
+  none skipped, the browser's runs are done.
+- **The cloud:** the check on 43e25715 is cancelled, moot beside 253d86f0's, which runs now.
+
+**Held** on the engine's follow-up, as §41 says.
