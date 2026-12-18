@@ -23,7 +23,41 @@ The lead read one job of three by eye and counted eleven fast tests skipped for 
 
 ## Shown on a runner
 
-RUNNER_FIGURES
+Run 50365353632: the push check's workflow started by hand on this branch at c237f0e2 with Windows on. All six shards green: 11,104 cases on each system, none failed.
+
+**The hulls' base.** The fetch's step took 2 to 3 seconds on every shard of both systems. The six hulls' files' 290 cases ran on each system, none skipped, none failed: the eight that skipped on every cloud run before ran and passed on both.
+
+**The skips, as the closing job printed them.** Windows (the job on a runner):
+
+```
+the fast tier, whole: 11104 tests chosen; 11104 cases in 3 junit file(s)
+18 skipped on win32, by file and reason:
+     3  tests.test_downloads: the trial's launcher is bash
+    15  tests.test_outside_door: the stub is a script with a shebang, which this platform does not run
+every test chosen was run, once, and no other
+```
+
+Linux (the same command, run here on the three Linux shards' junit files of that run, because the runner's job did not get so far: see below):
+
+```
+the fast tier, whole: 11104 tests chosen; 11104 cases in 3 junit file(s)
+0 skipped on linux, by file and reason:
+every test chosen was run, once, and no other
+```
+
+So the lead's 38 on Linux are none (thirty for want of a browser, eight for want of the base commit, all running now), and the 56 on Windows are 18, each of them on the list.
+
+**The Linux closing job on the runner failed before it began**: its checkout could not reach the repository ("Failed to connect to github.com port 443", then "RPC failed ... bad pack header", three tries), so no step of this hash ran in it. The failed job was asked to run again; its reading is in the message that names the hash, or follows it.
+
+**Other seconds of the run**, for the count's report beside its own: the count's step 27 to 42 s on Linux and 33 to 76 s on Windows; the Windows closing job 217 s, its collection and reading 137 s; the shards' tests' steps 2,227 to 3,895 s on Linux and 2,178 to 4,403 s on Windows (the deal is uneven on both: the timing table wants its refresh).
+
+## What of the count's hash this one changed underneath
+
+For a reader of the difference: `tools/test_census.py`: the two names written into the tool (`MEANT_SKIPS_ON_WINDOWS`) are gone, and in their place `MEANT_SKIPS` (the list's path), `meant_skips`, `_module_and_names`, `_meant` reading the list, `skips_by_file_and_reason`, and in `cmd_ran` the table and the closing job's failure; `browser_skips` lets by what the list says, as it let by the two names, and its log line names the list. `tests/test_browser_skips.py`: the test of the two names is rewritten for the list (the list whole; no line for want of a browser; the files still carry the marks). `tests/test_ran.py`: two tests added (the table by file and reason; a real run with one skip nobody listed). `tests/test_workflows.py`: `THE_HULLS_BASE` and its place in three jobs (the steps after it one place later), one new test (the commit fetched is the hulls' one base). The three workflows: one step each. Nothing else of the count's is touched.
+
+## Not in this hash, by the lead's word of 19:19 (named as it stands)
+
+The lead's rulings of 18:55 on the list go in the next small hash with the reader's four findings on the count, since a change to the list would have started this check again: the outside door's line by its twelve functions' names and not `*` (so that a thirteenth skipping by the same words fails); each line's why saying what would end it; the rule written at the list's head that no line is added without the owner's word, and held as far as a test can, with "nor for want of the base commit" beside "nor for want of a browser".
 
 ## Open
 
