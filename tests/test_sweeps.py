@@ -77,14 +77,31 @@ def test_a_fit_that_ships_no_sweeps_says_so(tmp_path):
     )
 
 
+# The committed files that list sweeps, and what each says to `out sweeps` until they are worked
+# (step A7): the xebec's, sixteen (package 90, her builder, her files on the tree; old: none). Her
+# trader, on the same hull, lists none.
+CARRIES_SWEEPS = {
+    "xebec": (
+        "She carries sixteen sweeps, three men to each, but working them is not yet in the game, "
+        "and in a calm she lies at her drift as any sailing ship does."
+    ),
+}
+
+
 @pytest.mark.parametrize("path", sorted(Path("data/ships").glob("*.yaml")), ids=lambda p: p.stem)
-def test_every_committed_ship_says_she_carries_none(path):
-    """The truth of 'carries none': no committed file lists sweeps, and each says so; a boat that
-    she pulls her oars."""
+def test_every_committed_ship_says_what_sweeps_she_carries(path):
+    """The truth of 'carries none': every committed file that lists no sweeps says so, a boat that
+    she pulls her oars; and a file that lists them (`CARRIES_SWEEPS`, the xebec's) says what she
+    carries and that working them is not yet in the game. Renamed when her two files reached the
+    tree (her builder; old: "test_every_committed_ship_says_she_carries_none", untrue with hers on
+    it)."""
     world = _world(path)
     result = world.submit("out sweeps")
     assert result.kind == "order.rejected"
-    if getattr(world.ship.spec, "oars", None) is not None:
+    assert (world.ship.spec.sweeps is not None) == (path.stem in CARRIES_SWEEPS), path
+    if path.stem in CARRIES_SWEEPS:
+        said = CARRIES_SWEEPS[path.stem]
+    elif getattr(world.ship.spec, "oars", None) is not None:
         said = "She carries no sweeps: a boat pulls her oars ('give way')."
     else:
         said = "She carries no sweeps: her file lists none."

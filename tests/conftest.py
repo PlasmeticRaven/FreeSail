@@ -1330,11 +1330,12 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
         "_is_carried_out",
         # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
-        # reaches no committed ship, and each says she carries no sweeps
-        "test_lateen_gale.py::test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef",
+        # reaches the xebec's two of the committed ships, and each says what sweeps she carries
+        # (renamed with her files on the tree, her builder)
+        "test_lateen_gale.py::test_the_committed_ships_of_whole_lateens_with_no_reef_are_the_xebecs",
         "test_lateen_gale.py::test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the"
         "_ones_named",
-        "test_sweeps.py::test_every_committed_ship_says_she_carries_none",
+        "test_sweeps.py::test_every_committed_ship_says_what_sweeps_she_carries",
     }
 )
 
