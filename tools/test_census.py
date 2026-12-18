@@ -52,6 +52,7 @@ import argparse
 import ast
 import csv
 import datetime as _dt
+import glob
 import json
 import os
 import platform
@@ -1727,6 +1728,107 @@ def cmd_browser_skips(args) -> None:
     print(f"no test skipped in the files that want a browser ({', '.join(stems)})")
 
 
+# What each tier's run is to choose, in pytest's own words (the workflows' commands hold the
+# same words; tests/test_workflows.py holds both).
+TIERS = {
+    "fast": [],
+    "whole": ["--slow"],
+    "slow": ["--slow", "-m", "not pace"],
+    "pace": ["--slow", "-m", "pace"],
+}
+
+
+def collect_chosen(tier: str, shard: str, only: list[str]) -> dict[str, str]:
+    """The tests a run of `tier` is to run, each id with its xdist group: collected here, in
+    this process, by the tier's own words and nothing else. The project's `addopts` are set
+    aside (`-o addopts=`) and `PYTEST_ADDOPTS` is taken out of the environment, so that a
+    word written into either (`--collect-only`, `-k`, `--ignore`, `--deselect`) narrows the
+    run and not this collection, and the two then differ. `shard` is `FREESAIL_SHARD`'s
+    value, or "" for the whole tier."""
+    rec = _Recorder()
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    before = {k: os.environ.pop(k, None) for k in ("FREESAIL_SHARD", "PYTEST_ADDOPTS")}
+    if shard:
+        os.environ["FREESAIL_SHARD"] = shard
+    try:
+        code = pytest.main(
+            ["--collect-only", "-qq", "-o", "addopts=", "-p", "no:cacheprovider"]
+            + TIERS[tier]
+            + only,
+            plugins=[rec],
+        )
+    finally:
+        os.environ.pop("FREESAIL_SHARD", None)
+        for k, v in before.items():
+            if v is not None:
+                os.environ[k] = v
+    if code not in (0, 5):
+        raise SystemExit(f"collection failed ({code})")
+    return {r["nodeid"]: r["xdist_group"] for r in rec.rows}
+
+
+def ran_against_chosen(
+    chosen: dict[str, str], junit: list[str]
+) -> tuple[list[str], list[str], list[str], int]:
+    """(chosen and not run, run and not chosen, run in more than one file, cases in all).
+    A test named twice in one file is one test (pytest writes a second case for a test
+    whose teardown fails after its call did); a test in two files was run on two machines."""
+    files_of: dict[str, set[str]] = {}
+    cases = 0
+    for path in junit:
+        for nid, _outcome, _msg, _t in _junit_cases([path], chosen):
+            cases += 1
+            files_of.setdefault(nid, set()).add(path)
+    missing = sorted(set(chosen) - set(files_of))
+    extra = sorted(set(files_of) - set(chosen))
+    twice = sorted(n for n, fs in files_of.items() if len(fs) > 1)
+    return missing, extra, twice, cases
+
+
+def cmd_ran(args) -> None:
+    """Fail unless the junit files hold the tests the tier's own collection chooses: every
+    one, no other, none on two machines, and at least one (the lead's ask of 2026-12-18,
+    carried fault 140's last road: a word in the project's own options that stops tests
+    running stops the guards too, and a run of nothing is green). For one shard's file
+    (`FREESAIL_SHARD` in the environment, as the job has it) or, with `--together`, for all
+    the shards' files against the whole tier."""
+    os.chdir(ROOT)
+    files = [f for pattern in args.junit for f in sorted(glob.glob(pattern)) or [pattern]]
+    absent = [f for f in files if not Path(f).is_file()]
+    if absent:
+        raise SystemExit(f"no junit file: {', '.join(absent)} (the tests' step wrote none)")
+    shard = "" if args.together else os.environ.get("FREESAIL_SHARD", "").strip()
+    chosen = collect_chosen(args.tier, shard, args.only or [])
+    missing, extra, twice, cases = ran_against_chosen(chosen, files)
+    what = f"the {args.tier} tier" + (f", shard {shard}" if shard else ", whole")
+    if args.only:
+        what += f", {' '.join(args.only)}"
+    print(f"{what}: {len(chosen)} tests chosen; {cases} cases in {len(files)} junit file(s)")
+    bad = False
+    if not chosen:
+        bad = True
+        print("the collection chose no test: nothing is held by a run of nothing")
+    if cases == 0:
+        bad = True
+        print("the junit file holds no case: no test was run")
+    for name, ids in (
+        ("chosen and not run", missing),
+        ("run and not chosen", extra),
+        ("run on more than one machine", twice),
+    ):
+        if ids:
+            bad = True
+            print(f"{len(ids)} {name}:")
+            for nid in ids[:20]:
+                print(f"  {nid}")
+            if len(ids) > 20:
+                print(f"  ... and {len(ids) - 20} more")
+    if bad:
+        raise SystemExit(1)
+    print("every test chosen was run, once, and no other")
+
+
 def cmd_timings(args) -> None:
     """Write tests/timings.csv from the junit files of a run (the six shards' artifacts of a
     whole-suite run, or a run here): each test's seconds by its timing key. A test still
@@ -1936,6 +2038,12 @@ def main(argv: list[str] | None = None) -> None:
     )
     tm.set_defaults(fn=cmd_timings)
 
+    rn = sub.add_parser("ran")
+    rn.add_argument("--junit", nargs="+", required=True)
+    rn.add_argument("--tier", choices=sorted(TIERS), required=True)
+    rn.add_argument("--together", action="store_true")
+    rn.add_argument("--only", nargs="*")
+    rn.set_defaults(fn=cmd_ran)
     bs = sub.add_parser("browser-skips")
     bs.add_argument("--junit", nargs="+", required=True)
     bs.set_defaults(fn=cmd_browser_skips)

@@ -23,10 +23,21 @@ name: whole suite
 #     on Windows too (`windows`): they run both tiers there, and the fast tier would run
 #     twice.
 # Linux by default (the recorded passages are pinned on Linux); Windows as well when
-# asked, for the owner's platform (package 69 has the five cross-platform pins). Once a
-# week, on the schedule, the shards and the pace tests on Windows alone: informative, a
-# gate of nothing (package 128, step 2; the slow tier had not run on Windows since
-# 2026-10-23). A schedule runs on the repository's default branch, the trunk.
+# asked, for the owner's platform (package 69 has the five cross-platform pins). Every
+# night, on the schedule (05:17 UTC), the shards and the pace tests on both systems, on
+# the trunk alone: a schedule runs on the repository's default branch, the trunk. It is
+# the run that holds the pace of merging since the owner's word of 2026-12-18 ("Stage 1
+# with guard": a merge is gated by less than the whole suite, and the whole suite runs
+# every night; docs/gates/README.md), and it replaces the Saturday run on Windows alone
+# (package 128, step 2). The Windows slow shards run both tiers there, so the fast tier's
+# Windows job is not run beside them; the lint and the browser plans' own job are a
+# dispatch's (every shard has a browser, and a push is linted).
+# A night is not skipped when the trunk has not moved since the last green night: that
+# wants the last green night's commit asked of the API and five trees compared in a job
+# of its own that every other job then waits on, more than a line or two, and is left out.
+# Each test job then says, outside pytest, that it ran the tests its own collection
+# chooses (`tools/test_census.py ran`), and a closing job that the shards together are the
+# tier whole, each test in one shard (the head of fast-tier.yml's step says why).
 # In every test job: the skipped tests named in the log (`-rs`), and a test that runs past
 # an hour ended as a failure (`--timeout 3600`, pytest-timeout; by a thread on Windows,
 # which has no alarm signal), where a test that waits for ever held its worker to the
@@ -57,9 +68,9 @@ on:
         type: boolean
         default: true
   schedule:
-    - cron: "41 2 * * 6" # Saturdays, 02:41 UTC: Windows alone
+    - cron: "17 5 * * *" # every night, 05:17 UTC: the trunk, both systems
 
-# The weekly run has a group of its own, so that it never cancels a run dispatched on the
+# The nightly run has a group of its own, so that it never cancels a run dispatched on the
 # trunk at a merge, nor is cancelled by one.
 concurrency:
   group: whole-suite-${{ github.ref }}-${{ github.event_name }}
@@ -104,7 +115,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'schedule' && fromJSON('["windows-latest"]') || inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
+        os: ${{ (github.event_name == 'schedule' || inputs.windows) && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
         shard: [0, 1, 2, 3, 4, 5]
     runs-on: ${{ matrix.os }}
     env:
@@ -142,6 +153,11 @@ jobs:
         # skips in the test files that name Playwright, whatever the skips' words: none
         # of those files skips a test on a shard with a browser.
         run: python tools/test_census.py browser-skips --junit junit-shard-${{ matrix.shard }}.xml
+      - name: The shard ran the tests its own collection chooses, every one and no other
+        # as the fast tier's shards do (fast-tier.yml says why): outside pytest, so that a
+        # run of nothing, or of less, is not green
+        if: always()
+        run: python tools/test_census.py ran --tier slow --junit junit-shard-${{ matrix.shard }}.xml
       - name: The shard's junit file
         if: always()
         uses: actions/upload-artifact@v4
@@ -149,6 +165,37 @@ jobs:
           name: junit-${{ matrix.os }}-shard-${{ matrix.shard }}
           path: junit-shard-${{ matrix.shard }}.xml
           if-no-files-found: warn
+
+  together:
+    # The six shards together are the suite whole (without the pace tests): every test of
+    # one whole collection of this tree in exactly one shard's junit file, on each system.
+    name: slow tier, every test in one shard (${{ matrix.os }})
+    needs: slow
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ (github.event_name == 'schedule' || inputs.windows) && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev,server]"
+      - name: The six shards' junit files
+        uses: actions/download-artifact@v4
+        with:
+          pattern: junit-${{ matrix.os }}-shard-*
+          path: junit
+          merge-multiple: true
+      - name: Every test of the tier in one shard's file, none in two, none in none
+        run: python tools/test_census.py ran --together --tier slow --junit "junit/junit-shard-*.xml"
 
   browser:
     # The browser plans (the lead, 2026-11-13). The runners have Playwright the package and
@@ -176,8 +223,11 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - name: The browser plans, none skipped
         run: |
-          python -m pytest --slow -m "not pace" -rfEs -p no:cacheprovider --timeout 3600 tests/test_browser_probe.py | tee browser.txt
+          python -m pytest --slow -m "not pace" -rfEs -p no:cacheprovider --timeout 3600 --junitxml junit-browser.xml tests/test_browser_probe.py | tee browser.txt
           if grep -q "SKIPPED" browser.txt; then echo "a browser plan was skipped"; exit 1; fi
+      - name: The browser plans were run, every one and no other
+        if: always()
+        run: python tools/test_census.py ran --tier slow --only tests/test_browser_probe.py --junit junit-browser.xml
 
   pace:
     # informative, not gating: the floors are the build machine's (truth 51), and a shared
@@ -190,7 +240,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'schedule' && fromJSON('["windows-latest"]') || inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
+        os: ${{ (github.event_name == 'schedule' || inputs.windows) && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: "1"
@@ -207,3 +257,7 @@ jobs:
         run: >-
           python -m pytest --slow -m pace -rfEs -p no:cacheprovider
           --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
+          --junitxml junit-pace.xml
+      - name: The pace tests were run, every one and no other
+        if: always()
+        run: python tools/test_census.py ran --tier pace --junit junit-pace.xml

@@ -70,6 +70,14 @@ PACE = (
     "python -m pytest --slow -m pace -rfEs -p no:cacheprovider --timeout 3600 "
     "--max-worker-restart 0"
 )
+PACE_JUNIT = " --junitxml junit-pace.xml"
+# The step outside pytest that every test job ends its tests with (the lead's ask of
+# 2026-12-18): the junit file holds the tests the tier's own collection chooses, every one
+# and no other, and at least one. What the tool does is held in tests/test_ran.py.
+COUNTED = "python tools/test_census.py ran --tier {tier} --junit {junit}"
+TOGETHER = (
+    'python tools/test_census.py ran --together --tier {tier} --junit "junit/junit-shard-*.xml"'
+)
 BY_A_THREAD = " --timeout-method thread"
 JUNIT = " --junitxml junit-shard-{shard}.xml"
 SYSTEMS = (("Linux", ""), ("Windows", BY_A_THREAD))
@@ -111,7 +119,9 @@ def _is_the_slow_tier(run: str) -> bool:
 
 
 def _is_the_pace_tests(run: str) -> bool:
-    return all(_as_run(run, system=system) == PACE + thread for system, thread in SYSTEMS)
+    return all(
+        _as_run(run, system=system) == PACE + thread + PACE_JUNIT for system, thread in SYSTEMS
+    )
 
 
 # The steps every test job begins with, each whole: the reader's of 2026-12-18 gave a step
@@ -125,11 +135,42 @@ SETUP = [
 A_BROWSER = {"run": "python -m playwright install --with-deps chromium"}
 BASH = {"run": {"shell": "bash"}}
 THREAD_ON_WINDOWS = "${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}"
+# both systems on the schedule (the nightly, the owner's word of 2026-12-18) and when asked
 SYSTEMS_BY_THE_EVENT = (
-    "${{ github.event_name == 'schedule' && fromJSON('[\"windows-latest\"]') || "
-    'inputs.windows && fromJSON(\'["ubuntu-24.04", "windows-latest"]\') || '
+    "${{ (github.event_name == 'schedule' || inputs.windows) && "
+    'fromJSON(\'["ubuntu-24.04", "windows-latest"]\') || '
     "fromJSON('[\"ubuntu-24.04\"]') }}"
 )
+
+
+def _is_counted(step: dict, tier_when: dict, junit: str) -> bool:
+    """The step that counts a job's tests: run whatever came before it, its failure the
+    job's, its command the tool's for the job's tier and the job's own junit file."""
+    return (
+        set(step) == {"name", "if", "run"}
+        and step["if"] == "always()"
+        and all(
+            _as_run(step["run"], system=system, shard=shard, **inputs)
+            == COUNTED.format(tier=tier, junit=junit.format(shard=shard))
+            for system, _ in SYSTEMS
+            for shard in (0, 3)
+            for tier, inputs in tier_when.items()
+        )
+    )
+
+
+def _together(job: dict, needs: str, on: str, artifacts: str) -> None:
+    """A closing job: after the shards, unless the run was cancelled, on the shards' own
+    system, their junit files fetched and the whole tier asked of them together."""
+    assert job["needs"] == needs and job["if"] == "${{ !cancelled() }}"
+    assert job["runs-on"] == on and job["env"] == {"PYTHONUTF8": "1"} and job["defaults"] == BASH
+    assert "continue-on-error" not in job
+    assert job["steps"][:3] == SETUP and len(job["steps"]) == 5
+    fetch = job["steps"][3]
+    assert set(fetch) == {"name", "uses", "with"}
+    assert fetch["uses"] == "actions/download-artifact@v4"
+    assert fetch["with"] == {"pattern": artifacts, "path": "junit", "merge-multiple": True}
+    assert set(job["steps"][4]) == {"name", "run"}
 
 
 def _the_tests_step(job: dict) -> dict:
@@ -220,7 +261,8 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
     assert whole["windows-fast"]["with"] == {"os": "windows-latest", "artifact": "junit-fast"}
     fast = _workflow("fast-tier.yml")
     assert set(fast["on"]) == {"workflow_call"}  # started by a call and by nothing else
-    (job,) = fast["jobs"].values()
+    assert set(fast["jobs"]) == {"test", "together"}
+    job = fast["jobs"]["test"]
     assert job["strategy"] == {"fail-fast": False, "matrix": {"shard": [0, 1, 2]}}
     assert job["runs-on"] == "${{ inputs.os }}"
     assert job["env"] == {"PYTHONUTF8": "1", "FREESAIL_SHARD": "${{ matrix.shard }}/3"}
@@ -258,9 +300,24 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
     # the job is these things and no other, and each step before and after the tests whole:
     # a step is not known by its name (the reader's)
     assert set(job) == {"name", "strategy", "runs-on", "env", "defaults", "steps"}
-    assert job["steps"][:3] == SETUP and len(job["steps"]) == 6
+    assert job["steps"][:3] == SETUP and len(job["steps"]) == 7
     assert set(job["steps"][3]) == {"name", "if", "run"}
-    assert job["steps"][5] == {
+    # the tests counted outside pytest, in every shard, whatever the tests' step did
+    tiers = {"fast": {"slow": False}, "whole": {"slow": True}}
+    assert _is_counted(job["steps"][5], tiers, "junit-shard-{shard}.xml")
+    for changed in (" || true", " --only tests/test_one_arithmetic.py", " --together"):
+        step = dict(job["steps"][5], run=job["steps"][5]["run"] + changed)
+        assert not _is_counted(step, tiers, "junit-shard-{shard}.xml"), changed
+    # and the three shards together the tier whole, on each system it is called for
+    closing = fast["jobs"]["together"]
+    _together(
+        closing, "test", "${{ inputs.os }}", "${{ inputs.artifact }}-${{ inputs.os }}-shard-*"
+    )
+    assert set(closing) == {"name", "needs", "if", "runs-on", "env", "defaults", "steps"}
+    for slow_asked, tier in ((False, "fast"), (True, "whole")):
+        said = _as_run(closing["steps"][4]["run"], system="Linux", slow=slow_asked)
+        assert said == TOGETHER.format(tier=tier)
+    assert job["steps"][6] == {
         "name": "The shard's junit file",
         "if": "always()",
         "uses": "actions/upload-artifact@v4",
@@ -277,9 +334,10 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
         'python -m pip install -e ".[dev,server]"',
         "Lint (once, in the first shard of the system asked to)",
         "The fast tier, this shard (the whole suite when asked for)",
+        "The shard ran the tests its own collection chooses, every one and no other",
         "The shard's junit file",
     ]
-    lint, test, junit = job["steps"][3], job["steps"][4], job["steps"][5]
+    lint, test, junit = job["steps"][3], job["steps"][4], job["steps"][6]
     assert lint["if"] == "inputs.lint && matrix.shard == 0"
     assert lint["run"].split() == "python -m ruff check . python -m ruff format --check .".split()
     assert "if" not in test  # the tests run in every shard, whatever came before
@@ -312,7 +370,15 @@ def test_the_whole_suite_runs_the_windows_fast_tier_at_a_dispatch_unless_switche
     # what was there is untouched: the slow shards' Windows switch, off by default, the
     # schedule, and the six shards' systems by the event
     assert asked["windows"]["type"] == "boolean" and asked["windows"]["default"] is False
-    assert whole["on"]["schedule"] == [{"cron": "41 2 * * 6"}]
+    # every night at 05:17 UTC (the owner's word of 2026-12-18; the Saturday run before it),
+    # and nothing else on a schedule
+    assert whole["on"]["schedule"] == [{"cron": "17 5 * * *"}]
+    # in a group of its own: a night neither cancels a dispatch on the trunk nor is
+    # cancelled by one (the event's name is in the group's)
+    assert whole["concurrency"] == {
+        "group": "whole-suite-${{ github.ref }}-${{ github.event_name }}",
+        "cancel-in-progress": True,
+    }
     slow = whole["jobs"]["slow"]
     assert slow["strategy"]["matrix"]["shard"] == [0, 1, 2, 3, 4, 5]
     assert slow["strategy"]["matrix"]["os"] == SYSTEMS_BY_THE_EVENT
@@ -327,7 +393,7 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
     whole = _workflow("whole-suite.yml")
     assert whole["env"] == {"SHARDS": "6"}
     jobs = whole["jobs"]
-    assert set(jobs) == {"lint", "windows-fast", "slow", "browser", "pace"}
+    assert set(jobs) == {"lint", "windows-fast", "slow", "together", "browser", "pace"}
     slow, pace, browser = jobs["slow"], jobs["pace"], jobs["browser"]
 
     tests = _the_tests_step(slow)
@@ -366,9 +432,30 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
         "python -m playwright install --with-deps chromium",
         "The slow tier, this shard, without the pace tests",
         "No test of the shard skipped in the files that want a browser",
+        "The shard ran the tests its own collection chooses, every one and no other",
         "The shard's junit file",
     ]
-    guard, junit = slow["steps"][5], slow["steps"][6]
+    guard, junit = slow["steps"][5], slow["steps"][7]
+    assert len(slow["steps"]) == 8
+    assert _is_counted(slow["steps"][6], {"slow": {}}, "junit-shard-{shard}.xml")
+    for changed in (" || true", " --only tests/test_one_arithmetic.py"):
+        step = dict(slow["steps"][6], run=slow["steps"][6]["run"] + changed)
+        assert not _is_counted(step, {"slow": {}}, "junit-shard-{shard}.xml"), changed
+    # the six together the tier whole, on each system the shards ran on
+    closing = jobs["together"]
+    _together(closing, "slow", "${{ matrix.os }}", "junit-${{ matrix.os }}-shard-*")
+    assert set(closing) == {
+        "name",
+        "needs",
+        "if",
+        "strategy",
+        "runs-on",
+        "env",
+        "defaults",
+        "steps",
+    }
+    assert closing["strategy"] == {"fail-fast": False, "matrix": {"os": SYSTEMS_BY_THE_EVENT}}
+    assert closing["steps"][4]["run"] == TOGETHER.format(tier="slow")
     assert guard["if"] == "always() && hashFiles('junit-shard-*.xml') != ''"
     assert _as_run(guard["run"], system="Linux", shard=4) == (
         "python tools/test_census.py browser-skips --junit junit-shard-4.xml"
@@ -390,7 +477,7 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
     tests = _the_tests_step(pace)
     assert set(tests) == {"name", "run"}
     assert _is_the_pace_tests(tests["run"])
-    assert " ".join(tests["run"].split()) == f"{PACE} {THREAD_ON_WINDOWS}"
+    assert " ".join(tests["run"].split()) == f"{PACE} {THREAD_ON_WINDOWS}{PACE_JUNIT}"
     assert set(pace) == {
         "name",
         "needs",
@@ -402,7 +489,8 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
         "defaults",
         "steps",
     }
-    assert pace["steps"][:3] == SETUP and len(pace["steps"]) == 4
+    assert pace["steps"][:3] == SETUP and len(pace["steps"]) == 5
+    assert _is_counted(pace["steps"][4], {"pace": {}}, "junit-pace.xml")
     assert pace["needs"] == "slow" and pace["if"] == "always()"
     assert pace["strategy"] == {"fail-fast": False, "matrix": {"os": SYSTEMS_BY_THE_EVENT}}
     assert pace["runs-on"] == "${{ matrix.os }}" and pace["defaults"] == BASH
@@ -420,10 +508,16 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
     assert browser["defaults"] == BASH and browser["runs-on"] == "ubuntu-24.04"
     assert browser["if"] == "github.event_name != 'schedule'"
     assert browser["steps"][:3] == SETUP and browser["steps"][3] == A_BROWSER
-    assert len(browser["steps"]) == 5
+    assert len(browser["steps"]) == 6
+    counted = browser["steps"][5]
+    assert set(counted) == {"name", "if", "run"} and counted["if"] == "always()"
+    assert counted["run"] == (
+        "python tools/test_census.py ran --tier slow --only tests/test_browser_probe.py "
+        "--junit junit-browser.xml"
+    )
     assert [" ".join(line.split()) for line in tests["run"].strip().splitlines()] == [
         'python -m pytest --slow -m "not pace" -rfEs -p no:cacheprovider --timeout 3600 '
-        "tests/test_browser_probe.py | tee browser.txt",
+        "--junitxml junit-browser.xml tests/test_browser_probe.py | tee browser.txt",
         'if grep -q "SKIPPED" browser.txt; then echo "a browser plan was skipped"; exit 1; fi',
     ]
 
