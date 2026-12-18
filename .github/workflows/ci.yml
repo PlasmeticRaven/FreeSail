@@ -25,9 +25,10 @@ name: checks
 #     FREESAIL_SHARD, tests/timings.csv), each shard's dearest tests first; the lint once,
 #     in the first Linux shard; the skipped tests named (`-rs`), a test past an hour ended
 #     as a failure (`--timeout 3600`, pytest-timeout; by a thread on Windows, which ends
-#     the worker, and there the shard ends with it, `--max-worker-restart 0`: xdist's
-#     replacement worker under `--dist loadgroup` waits for ever), and each shard's junit
-#     file kept as an artifact;
+#     the worker), a worker that dies not replaced, on either system (`--max-worker-restart
+#     0`, package 128, step 3: xdist's replacement worker under `--dist loadgroup` is given
+#     work already done and waits for ever, so the shard ends with the test named as
+#     failed), and each shard's junit file kept as an artifact;
 #   - a newer push to the same branch cancels the run of the older one, every job.
 # The three shards of one system are one job definition, fast-tier.yml, called here for
 # each system and by whole-suite.yml for Windows: one definition, so the two cannot drift.

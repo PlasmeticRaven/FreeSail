@@ -3,17 +3,19 @@ owner's wardroom run of gate m6a, item 11: "ship view and chart reported nonfunc
 showing a white image", and the model captain's "returned only its catalogue line to me and
 no picture at all").
 
-The game's own server is started on a local port, its page opened in the Chromium that
-Playwright finds (the pre-installed browser; no download is ever made here), and a station
-seated twice: through the API door against the fake Messages API server
-(`tests/messages_api.py`), and through the MCP bridge's own in-process client. Each asks
-`chart` and `ship_view`, and the test proves **at the far end** (the request body the fake
-API received; the MCP result's content) that an image block arrived whose PNG decodes to the
-size the tool said and is not blank: the pixels' standard deviation above a floor and dark
-strokes present (the coast's ink, the hull and the spars). The first turn; the next, when the
-model journals what it saw and the pictures are still sent (package 45c: a picture goes back
-by the model's hand only); and the one after it shelves them with a note, whose stub must
-keep the note and the time the picture was open.
+The game's own server is started on a local port, and its own painter draws in the Chromium
+that Playwright finds (the pre-installed browser; no download is ever made here). No page of
+the game is opened (package 135, step 2: the pictures were the open page's before, which
+painted the hull it followed; the server's painter draws each station's own ship, and the
+socket carries no request for a picture). A station is seated twice: through the API door
+against the fake Messages API server (`tests/messages_api.py`), and through the MCP bridge's
+own in-process client. Each asks `chart` and `ship_view`, and the test proves **at the far
+end** (the request body the fake API received; the MCP result's content) that an image block
+arrived whose PNG decodes to the size the tool said and is not blank: the pixels' standard
+deviation above a floor and dark strokes present (the coast's ink, the hull and the spars).
+The first turn; the next, when the model journals what it saw and the pictures are still
+sent (package 45c: a picture goes back by the model's hand only); and the one after it
+shelves them with a note, whose stub must keep the note and the time the picture was open.
 
 Skipped cleanly where Playwright, its browser or Pillow (which decodes the PNG) is missing.
 """
@@ -43,6 +45,7 @@ from messages_api import MODEL, MessagesServer, fake_store  # noqa: E402
 
 from freesail.agents import api, consent  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
+from freesail.agents import pictures as P  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.ui.server import Driver, create_app  # noqa: E402
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world  # noqa: E402
@@ -75,9 +78,13 @@ def _free_port() -> int:
         return int(s.getsockname()[1])
 
 
+EASEL_WAIT_S = 60.0  # this file's game alone: see `LiveGame.__init__`
+
+
 class LiveGame:
     """The browser game served by uvicorn in a thread of this process, on a free port, the
-    frigate in pilot water off Falmouth (the chart drawn, the coast in view)."""
+    frigate in pilot water off Falmouth (the chart drawn, the coast in view). Every message
+    the server sends a page is kept (`sent`), though no page is open."""
 
     def __init__(self, tmp_path: Path, scenario: str = "data/scenarios/lesson-falmouth.yaml"):
         import uvicorn
@@ -87,6 +94,8 @@ class LiveGame:
         begin(self.world, sf)
         self.world.run(600)
         self.driver = Driver(self.world, compression=60.0)
+        self.sent: list[dict[str, Any]] = []
+        self.driver.add_listener(lambda m: self.sent.append(dict(m)))
         self.records = tmp_path / "consent"
         self.saves = tmp_path / "saves"
         self.app = create_app(
@@ -95,6 +104,17 @@ class LiveGame:
             consent_records=self.records,
             saves_dir=self.saves,
         )
+        # Package 128, step 3: the game gives an open page five real seconds to draw and
+        # post a picture (`pictures.PAINT_WAIT_S`: "a page that is open but not drawing, a
+        # tab in the background"), and says so in words in the picture's place. A headless
+        # page beside four busy workers did not always draw in five, and both tests of this
+        # file then failed on "one image" (the tartane's gate and the ships' engine's run,
+        # under load; passing alone). These tests are of the pictures, not of the five
+        # seconds: this game's easel waits a minute, so that a page that draws is waited
+        # for, and a page that never does still fails each test, by the easel's own words.
+        easel = P.painter_of(self.world)
+        assert easel is not None and easel.wait_s == P.PAINT_WAIT_S
+        easel.wait_s = EASEL_WAIT_S
         self.port = _free_port()
         self.url = f"http://127.0.0.1:{self.port}"
         config = uvicorn.Config(self.app, host="127.0.0.1", port=self.port, log_level="warning")
@@ -149,27 +169,39 @@ def chromium_path() -> str | None:
 
 
 @pytest.fixture(scope="module")
-def page(game):
-    """The game's page open in Chromium, connected and with its chart fetched."""
+def painter(game):
+    """The server's own painter (package 135, step 2), where its browser can be started here:
+    Playwright's Chromium as the painter finds it (`chromium_path` first), else skipped. No
+    page of the game is opened."""
+    from freesail.ui.painter import Chromium
+
+    painter = game.app.state.painter
+    assert isinstance(painter.canvas, Chromium)
     try:
         pw = sync_api.sync_playwright().start()
     except Exception as e:  # noqa: BLE001
         pytest.skip(f"Playwright could not start: {e}")
     try:
-        browser = pw.chromium.launch(headless=True, executable_path=chromium_path())
-    except Exception as e:  # noqa: BLE001
-        pw.stop()
-        pytest.skip(f"no browser for Playwright here: {e}")
-    try:
-        pg = browser.new_page(viewport={"width": 1280, "height": 900})
-        with pg.expect_response(lambda r: r.url.endswith("/api/chart"), timeout=30_000):
-            pg.goto(game.url + "/")
-        pg.wait_for_function("document.getElementById('status').textContent === 'connected'")
-        pg.wait_for_timeout(500)  # the coast drawn at the next frame
-        yield pg
-    finally:
+        browser, which = painter.canvas._launch(pw)
+        if browser is None:
+            pytest.skip(f"no browser for the painter here (tried {which})")
         browser.close()
+    finally:
         pw.stop()
+    return painter
+
+
+def drawn_for_the_station(game: LiveGame, painter: Any) -> None:
+    """Each picture the station was shown was drawn from her own ship, with no pencil, and the
+    socket to the pages carried no request for one (package 135, step 2)."""
+    note = [n for e in game.harness.transcript for n in e.get("shown", [])]
+    assert note
+    for n in note:
+        record = painter.record(n["id"])
+        assert record is not None and record["hull"] == game.world.own.id, record
+        assert record["name"] == game.world.ship.name and record["marks"] == 0, record
+        assert painter.get(n["id"]).station == "watcher"
+    assert not [m for m in game.sent if m.get("type") == "picture"]
 
 
 # ---------------------------------------------------------------------------
@@ -231,7 +263,7 @@ def _call(name: str, **args: Any) -> dict:
 
 
 def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_says_what_it_saw(
-    monkeypatch, tmp_path, game: LiveGame, page
+    monkeypatch, tmp_path, game: LiveGame, painter
 ):
     """The first turn asks `chart` and `ship_view`: the next request carries two image
     blocks, each a PNG of the size the tool said, not blank. The model journals what it
@@ -262,6 +294,14 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
         {"content": [_call("stand_by", until="a glass")]},
     ]
     got: dict[str, Any] = {"out": io.StringIO()}
+    # Package 128, step 3 (line 7): the two tests of this file share one live game, and a
+    # station taken again keeps its record of what it was shown. This test read "the chart
+    # this model was shown" as the first chart in that whole record; run after the bridge's
+    # test it found the bridge's chart, drawn a minute of the game's clock earlier, and
+    # failed three tries in four ("put back at ... (08:12)" where it looked for 08:11). What
+    # this door's model was shown is what the record gained after this door sat down.
+    with game.driver.lock:
+        shown_before = len(game.harness.transcript) if game.harness is not None else 0
     with MessagesServer(KEY, replies) as srv:
 
         def run() -> None:
@@ -306,12 +346,14 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
         assert len(images) == 1, f"{what}: {text_of(res['content'])[:300]}"
         assert images[0]["source"]["media_type"] == "image/png"
         words = text_of(res["content"])
-        note = [n for e in game.harness.transcript for n in e.get("shown", [])]
+        note = [n for e in game.harness.transcript[shown_before:] for n in e.get("shown", [])]
+        assert sorted(n["view"] == "chart" for n in note) == [False, True], note  # this door's two
         pic = next(n for n in note if (n["view"] == "chart") == (what == "the chart"))
         data = base64.standard_b64decode(images[0]["source"]["data"])
         measured[what] = must_be_a_picture(data, pic["width"], pic["height"], what)
         assert f"{pic['width']} by {pic['height']} pixels" in words
     print("the pictures through the API door:", measured)
+    drawn_for_the_station(game, painter)
     # the journal's turn: both pictures are still in the conversation (none went back by
     # itself)
     kept = [
@@ -359,7 +401,7 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
 
 
 def test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_not_blank(
-    tmp_path, game: LiveGame, page
+    tmp_path, game: LiveGame, painter
 ):
     anyio = pytest.importorskip("anyio")
     pytest.importorskip("mcp")
@@ -410,6 +452,7 @@ def test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_
             assert f"{w} by {h} pixels" in words, words
             measured[what] = must_be_a_picture(data, w, h, what)
         print("the pictures through the MCP bridge:", measured)
+        drawn_for_the_station(game, painter)
     finally:
         with game.driver.lock:
             if game.harness is not None:

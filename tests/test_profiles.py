@@ -846,6 +846,14 @@ SAME_HULL_BY_INTENT = {
         "thirty-four, one class in two roles as the brig and the merchant brig are (her design's "
         "question 5, the owner's answer as picked, 2026-11-18)."
     ),
+    # package 90 (Design-Ship-Polacre.md §17.1, taken as recommended by the owner on 2026-11-19,
+    # Decisions-Package90-2026-11.md Part E): the polacre of war a second file of the same hull,
+    # one class in two roles as the tartane's two are
+    frozenset(("polacre", "polacre-of-war")): (
+        "Two files of one hull, since a ship's company belongs to her file and not to a fit: the "
+        "trader's sixteen and the polacre of war's seventy-one, one class in two roles as the "
+        "tartane's two are (her design's §17.1, taken as recommended, 2026-11-19)."
+    ),
 }
 PAIR_BOX_PX = 100.0
 # Judgement, re-set after the owner's first sheet, old beside new (§5.6).

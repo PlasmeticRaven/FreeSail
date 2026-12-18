@@ -706,7 +706,7 @@
       if (Math.abs(dot(sp.d, plane)) / pn > ABACK_ALONG) continue; // through the sail, not along it
       near.push(sp);
     }
-    if (!near.length) return false;
+    if (!near.length) return { moved: false, holds: [] }; // one shape (nudge 215, item 5)
     // the belly's way at a point, square to the mast, added into `way`
     function bellyInto(way, sp, i0, j0) {
       var D = sub(g[i0][j0], c[i0][j0]), Dd = dot(D, sp.d);

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from own_page import PageClient
+from own_page import PageClient, receive_json
 
 from freesail.api import queries
 from freesail.api.session import make_world
@@ -284,7 +284,7 @@ def test_post_order_and_driver(client):
 
 def test_websocket_streams_events_and_snapshots(client):
     with client.websocket_connect("/ws") as ws:
-        hello = ws.receive_json()
+        hello = receive_json(ws)
         assert hello["type"] == "hello"
         assert hello["ship"]["spars"]
         assert hello["snapshot"]["tick"] == 0
@@ -293,7 +293,7 @@ def test_websocket_streams_events_and_snapshots(client):
         client.post("/api/order", json={"text": "set the jib"})
         kinds = []
         for _ in range(4):
-            m = ws.receive_json()
+            m = receive_json(ws)
             if m["type"] == "event":
                 kinds.append(m["event"]["kind"])
             if m["type"] == "snapshot":
@@ -302,12 +302,14 @@ def test_websocket_streams_events_and_snapshots(client):
 
         client.post("/api/driver", json={"action": "tick", "value": 3})
         ticks = []
-        while True:
-            m = ws.receive_json()
+        for _ in range(30):  # four messages today, a snapshot a second
+            m = receive_json(ws)
             if m["type"] == "snapshot":
                 ticks.append(m["snapshot"]["tick"])
                 if m["snapshot"]["tick"] == 3 and not m["snapshot"]["driver"]["running"]:
                     break
+        else:
+            raise AssertionError(f"no snapshot of tick 3 at rest in 30 messages: {ticks}")
         assert ticks[:3] == [1, 2, 3]  # every tick at 1x
 
         # the socket carries the game to the page and takes nothing from it (package 115,
@@ -317,7 +319,7 @@ def test_websocket_streams_events_and_snapshots(client):
         client.post("/api/order", json={"text": "set the fore topsail"})
         seen = False
         for _ in range(6):
-            m = ws.receive_json()
+            m = receive_json(ws)
             if m["type"] == "event" and "fore topsail" in m["event"]["text"]:
                 seen = True
                 break
@@ -727,6 +729,66 @@ RING = {"kind": "ring", "points": [{"lat": 49.97, "lon": -5.18}], "radius_m": 18
 NOTE = {"kind": "note", "points": [{"lat": 49.96, "lon": -5.15}], "text": "  the Manacles?  "}
 
 
+def test_truth_7_841_a_picture_not_drawn_within_the_wait_is_answered_in_words_in_its_place():
+    """Truth 7-841 (package 128, step 3; the lead's word of 11 December): a picture that is
+    not drawn within the wait the game gives it is answered in words in the picture's place,
+    and that wait is five seconds (`pictures.PAINT_WAIT_S`). No test held the wait: a copy of
+    the game with it at half a millisecond passed the suite.
+
+    Restated at the merge of package 135's second step, which took the easel away: a picture
+    was drawn by the game's open page and waited for there ("The open page did not send its
+    picture within 5 seconds"); it is drawn now by the server's own painter in a browser of
+    its own (`freesail.ui.painter.Painter`), and the wait is the one the painter hands its
+    canvas. Held here with a canvas of the test's own, which keeps the wait it is given, so
+    that no machine's five seconds are spent or judged: the painter waits five seconds and
+    no other figure; what the canvas says of a picture it did not draw is given in the
+    picture's place, word for word; and a canvas that draws is given the same wait and its
+    picture is the answer. (What the real browser says when its page stops answering is its
+    own and held in tests/test_painter.py, with a wait of that test's.)"""
+    from messages_api import Canvas, png
+
+    from freesail.agents import pictures as P
+    from freesail.ui.painter import Painter
+
+    assert P.PAINT_WAIT_S == 5.0
+    waits: list[float] = []
+    late = "The painter's page did not draw it in time (said by this test's canvas)"
+
+    class Late:
+        """A canvas that never draws within the wait, and says so."""
+
+        def wants_chart(self, key: str) -> bool:
+            return False
+
+        def draw(self, request, wait_s: float) -> str:
+            waits.append(wait_s)
+            return late
+
+        def close(self) -> None:
+            pass
+
+    class Draws(Canvas):
+        def draw(self, request, wait_s: float):
+            waits.append(wait_s)
+            return super().draw(request, wait_s)
+
+    driver = Driver(world_for(SHIPS[0]))
+    painter = Painter(canvas=Late())
+    assert painter.wait_s == 5.0  # the game's own figure, when none is given
+    P.set_painter(driver.world, painter)
+    with driver.lock:
+        said = P.paint(driver.world, P.SHIP, "90")
+    assert said == late and waits == [5.0]
+    assert painter._kept == {}  # nothing is kept of a picture not drawn
+    # a canvas that draws: the same five seconds handed to it, and the picture the answer
+    painter.canvas = Draws(6, 5)
+    with driver.lock:
+        picture = P.paint(driver.world, P.SHIP, "90")
+    assert waits == [5.0, 5.0]
+    assert isinstance(picture, P.Picture) and picture.view == P.SHIP
+    assert picture.data == png(6, 5) and painter.get(picture.id) is picture
+
+
 def test_the_marks_are_laid_listed_and_rubbed_out():
     """A line, a ring and a note go to the server, come back with their ids on the hello
     and on the socket, and are rubbed out one by one or all together; nothing of them is in
@@ -735,12 +797,15 @@ def test_the_marks_are_laid_listed_and_rubbed_out():
     digest = world.log.digest()
     with PageClient(create_app(Driver(world))) as client:
         with client.websocket_connect("/ws") as ws:
-            assert ws.receive_json()["marks"] == []
+            assert receive_json(ws)["marks"] == []
             first = client.post("/api/marks", json=LINE).json()
             assert first["id"] == "m1" and first["points"] == LINE["points"]
-            pushed = ws.receive_json()
-            while pushed["type"] != "marks":
-                pushed = ws.receive_json()
+            for _ in range(200):
+                pushed = receive_json(ws)
+                if pushed["type"] == "marks":
+                    break
+            else:
+                raise AssertionError("the marks were not pushed in 200 messages")
             assert [m["id"] for m in pushed["marks"]] == ["m1"]
         assert client.post("/api/marks", json=RING).json()["radius_m"] == 1852.0
         assert client.post("/api/marks", json=NOTE).json()["text"] == "the Manacles?"
@@ -748,7 +813,7 @@ def test_the_marks_are_laid_listed_and_rubbed_out():
         assert [m["kind"] for m in marks] == ["line", "ring", "note"]
         assert [m["id"] for m in marks] == ["m1", "m2", "m3"]
         with client.websocket_connect("/ws") as ws:
-            assert [m["id"] for m in ws.receive_json()["marks"]] == ["m1", "m2", "m3"]
+            assert [m["id"] for m in receive_json(ws)["marks"]] == ["m1", "m2", "m3"]
         snap = client.get("/api/state").json()
         assert "chart_marks" not in snap and "Manacles" not in json.dumps(snap)
         assert client.delete("/api/marks/m2").json()["marks"][1]["id"] == "m3"
