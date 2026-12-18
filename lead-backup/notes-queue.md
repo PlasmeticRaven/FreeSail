@@ -1900,3 +1900,8 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - FAULT 139 failed a THIRD time: run 279 Linux slow shard 5 (2 failed, 2,012 passed; the same two picture tests). Three of four executions since 10:30. Measured here under six busy loops: call 16-19 s (setup 21-26 s), 3 of 3 pass. NUDGE 268 (trunk 35bbd56f): the mend asked as a small hash of its own NOW. NEXT NUDGE 269.
 - Run 279: slow shards 1, 2, 4 still running at 12:23. 2135 attempt 2 (Linux shard 0) running.
 - Branch heads 12:23: pkg-128-step3 266483b7 (11:59, the sixth merge in progress, not named); pkg-128-gaps e68d6266; xebec-words 199ead2b (11:15); polacre-clew 9c43b6ea; 148 45450b85; codex/consultant d22bbf41 (Report 1).
+
+== 18 Dec 12:46 UTC ==
+- 128 step 3 (addd9a2b): N1 and N2 both PASS WITH FINDINGS, no must. Sent to its builder by trigger trig_014vEgkewjRyQNLjdQeQ52FY (created 12:42, fired 12:44). Waits on the sixth merge's hash (266483b7 on its branch, not named). Gaps branch claude/pkg-128-gaps at e68d6266 (not named).
+- Trunk check 2135 on fd628e0d: attempt 2 of Linux fast shard 0 FAILED AGAIN on tests/test_pictures.py's two tests (fault 139) alone. Re-run spent (one re-run rule). Five other jobs green. Fault 139's mend asked of the ships session at nudge 268 (12:26); no branch claude/pkg-135-f139 yet at 12:45.
+- Run 279 (fingerprint piece, trial-3): slow shards 0, 1, 3 green; shard 5 and Windows fast shard 1 failed on fault 139 alone; shards 2 and 4 running at 12:45.
