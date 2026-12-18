@@ -398,13 +398,22 @@ def test_her_lateens_and_her_mizen_topsail_are_cut_as_her_report_says(built):
     assert spars["bowsprit"].length_m == pytest.approx(8.01, abs=0.01)
 
 
-def test_her_fore_lateens_clew_led_aft_seven_metres_along_her_deck(built):
-    """The owner's P-5 (2026-12-10, "Lead it aft now"): Pol-D §4.3's "the clew aft", her fore
-    lateen's clew on her deck 7 m abaft the foot of the fore mast (JUDGEMENT on the 7 m), the
-    sail 141 m² and her plain sail 366 m² (old: the clew at the foot of the mast, the tartane's
-    reading of Forfait, the sail 64 m² and plain sail 289 m²). Forfait's figure for the
-    Caméléon's sail is context only, never hers. Its clew stands on her deck in both files, the
-    deck's height there by her profile's deck line."""
+# Her fore lateen's clew on her rail (the owner's P-9, 2026-12-18), measured: 7.57 m abaft the foot
+# of the fore mast, 2.15 m above the trader's water and 2.43 m above the polacre of war's (old,
+# P-5: on her deck 7 m abaft, 0.57 m and 0.85 m)
+FORE_CLEW_AFT = 7.57
+FORE_CLEW_ABOVE_WATER = {"polacre": 2.15, "polacre-of-war": 2.43}
+
+
+def test_her_fore_lateens_clew_on_her_rail_led_aft_as_far_as_holds_her_sails_area(built):
+    """The owner's P-5 (2026-12-10, "Lead it aft now") and P-9 (2026-12-18): Pol-D §4.3's "the
+    clew aft", her fore lateen's clew on her rail at its place, as the xebec's clews are, and as
+    far aft as holds the area P-5's clew gave it on her deck 7 m abaft the foot of the fore mast
+    (JUDGEMENT on the rule): 7.57 m abaft, the sail 141 m² and her plain sail 366 m² as before.
+    Old (P-5): on her deck 7 m abaft, 1.6 m under her rail; before it at the foot of the mast,
+    the tartane's reading of Forfait, the sail 64 m² and plain sail 289 m². Forfait's figure for
+    the Caméléon's sail is context only, never hers. Its clew stands on her rail in both files,
+    the rail's height there by her profile's rail line."""
     _, stderr = built
     for w, path in zip(("polacre", "polacre-of-war"), FILES, strict=True):
         (mast,) = _report(stderr, f"{w}: the fore mast at x")
@@ -412,14 +421,15 @@ def test_her_fore_lateens_clew_led_aft_seven_metres_along_her_deck(built):
         (fore,) = _report(stderr, f"{w}: the fore lateen ")
         clew = re.findall(r"\(([-0-9.]+), ([-0-9.]+)\)", fore.split("above her water", 1)[1])[-1]
         clew_x, clew_z = (float(v) for v in clew)
-        assert foot_x - clew_x == pytest.approx(7.0, abs=0.01), fore
+        assert foot_x - clew_x == pytest.approx(FORE_CLEW_AFT, abs=0.01), fore
+        assert clew_z == pytest.approx(FORE_CLEW_ABOVE_WATER[w], abs=0.01), fore
         spec = load_spec(path)
-        deck = dict(spec.hull.profile.decks_m)["upper"]
+        rail = list(spec.hull.profile.rail_m)
         (x0, z0), (x1, z1) = next(
-            (a, b) for a, b in zip(deck, deck[1:], strict=False) if a[0] <= clew_x <= b[0]
+            (a, b) for a, b in zip(rail, rail[1:], strict=False) if a[0] <= clew_x <= b[0]
         )
-        on_deck = z0 + (z1 - z0) * (clew_x - x0) / (x1 - x0)
-        assert clew_z == pytest.approx(on_deck, abs=0.01), fore
+        on_rail = z0 + (z1 - z0) * (clew_x - x0) / (x1 - x0)
+        assert clew_z == pytest.approx(on_rail, abs=0.01), fore
         sails = {s.id: s for s in spec.sails}
         assert sails["fore.lateen"].area_m2 == 141.0
         (plain,) = _report(stderr, f"{w}: plain sail as filed")
@@ -689,24 +699,67 @@ def test_the_lookout_names_the_nearest_sail_made_out_a_polacre_by_her_rig():
 
 def test_her_polar_as_measured_beside_the_merchant_brigs():
     """Pol-D §10: her polar on her files (`polar_of`, plain sail), recorded beside the merchant
-    brig's, the brig of her size her design compares her with. Measured (2026-12-10, her fore
-    lateen's clew led aft, the owner's P-5), in 15 kn: the trader 0.6 kn at 40 degrees, 2.5 at
-    50, 3.7 at 60, 6.1 abeam, 6.0 at 120 and 5.2 at 150, against the brig's 0.1, 2.6, 4.3, 7.8,
-    7.5 and 6.3; the polacre of war, the lighter (P-6), 0.7, 2.5, 3.8, 6.2, 6.1 and 5.3, never
-    the slower. Old (the clew at the foot of the mast, her plain sail 289 m2, one polar for the
-    two files): 0.0, 1.4, 3.0, 5.4, 5.5 and 4.9. She is the slower from 50 degrees off, by her
+    brig's, the brig of her size her design compares her with. Measured (2026-12-18, her fore
+    lateen's clew on her rail, the owner's P-9), in 15 kn: the trader 1.0 kn at 40 degrees, 2.5
+    at 50, 3.8 at 60, 6.1 abeam, 6.0 at 120 and 5.2 at 150, against the brig's 0.1, 2.6, 4.3,
+    7.8, 7.5 and 6.3; the polacre of war, the lighter (P-6), 1.0, 2.5, 3.8, 6.2, 6.1 and 5.3,
+    never the slower. Old (2026-12-10, its clew on her deck, P-5): the trader 0.6, 2.5, 3.7,
+    6.1, 6.0 and 5.2, the polacre of war 0.7, 2.5, 3.8, 6.2, 6.1 and 5.3; before it (the clew at
+    the foot of the mast, her plain sail 289 m2, one polar for the two files): 0.0, 1.4, 3.0,
+    5.4, 5.5 and 4.9. She is the slower from 50 degrees off, by her
     plain sail of 366 m2 on 322 t against the brig's 766 on 413; at 40 she makes the more way.
     P2, her point nearer the wind, waits on A8's tuning of the lateen row, as the tartane's 7-682
     does: not pinned here."""
     p, war, brig = polar_of(HER), polar_of(WAR), polar_of(BRIG)
     angles = (40, 50, 60, 90, 120, 150)
     at15 = {a: round(p.speed_kn(float(a), 15.0), 1) for a in angles}
-    assert at15 == {40: 0.6, 50: 2.5, 60: 3.7, 90: 6.1, 120: 6.0, 150: 5.2}
+    assert at15 == {40: 1.0, 50: 2.5, 60: 3.8, 90: 6.1, 120: 6.0, 150: 5.2}
     war15 = {a: round(war.speed_kn(float(a), 15.0), 1) for a in angles}
-    assert war15 == {40: 0.7, 50: 2.5, 60: 3.8, 90: 6.2, 120: 6.1, 150: 5.3}
+    assert war15 == {40: 1.0, 50: 2.5, 60: 3.8, 90: 6.2, 120: 6.1, 150: 5.3}
     assert all(p.speed_kn(float(a), 15.0) <= war.speed_kn(float(a), 15.0) for a in angles)
     assert all(p.speed_kn(float(a), 15.0) < brig.speed_kn(float(a), 15.0) for a in (50, 90, 150))
     assert p.speed_kn(40.0, 15.0) > brig.speed_kn(40.0, 15.0)
+
+
+# Her heel under plain sail abeam (the lead's second reader, M1 of nudge 265: her GM moved from
+# 1.06 to 1.60 passed the fast tier, caught by the slow heave-to guard alone), in 15 and 25 kn,
+# degrees, by the engine's own balance (`physics.hull.equilibrium_heel`) at the polar's speed.
+# Measured with her fore lateen's clew on her rail (the owner's P-9), its centre 0.52 m higher:
+# old, its clew on her deck (P-5), the trader 3.68 and 9.62, the polacre of war 4.33 and 11.25.
+# With her GM at 1.60 the trader heels 2.48 and 6.51.
+HEEL_ABEAM = {HER: (3.74, 9.77), WAR: (4.39, 11.39)}
+
+
+def _heel_under_plain_sail(path: str, off_deg: float, wind_kn: float) -> float:
+    """Her heel in degrees under plain sail at `off_deg` in `wind_kn`, steady: the polar's
+    balanced speed there (`world.ships._balanced_speed_ms`, the sails trimmed as `trim sails`
+    trims them), her sails' forces at it, and the heel the engine balances them at, found again
+    with that heel (which takes from the sails' press) until it stands."""
+    import random
+
+    from freesail.physics.hull import equilibrium_heel
+    from freesail.physics.sails import compute_sail_forces
+    from freesail.physics.wind import Wind, WindParams
+    from freesail.world.ships import _balanced_speed_ms, _rigged_for_plain_sail
+
+    ship = _rigged_for_plain_sail(path)
+    wind = Wind(WindParams.from_nautical(off_deg, wind_kn, 0.0, 0.0), random.Random(0))
+    for _ in range(12):
+        _balanced_speed_ms(ship, off_deg, wind_kn)
+        f = compute_sail_forces(ship, wind)
+        ship.dyn.heel = equilibrium_heel(ship.hull, f.heel_moment_nm, f.side_n)
+    return math.degrees(abs(ship.dyn.heel))
+
+
+@pytest.mark.parametrize("path", list(HEEL_ABEAM), ids=["polacre", "polacre-of-war"])
+def test_her_heel_under_plain_sail_abeam_in_a_moderate_breeze_and_a_strong_one(path):
+    """Her heel under plain sail with the wind abeam, by her GM, her displacement, her draught
+    and her sails' areas and heights as filed (the lead's reader's M1): a few degrees in 15 kn
+    and under ten on the trader in 25 kn, the polacre of war the more for floating lighter at the
+    same GM (P-6); pinned to 0.05 degrees, so that a wrong GM or a sail's centre moved shows in the
+    fast tier. Measured: see `HEEL_ABEAM`, old beside new."""
+    got = tuple(round(_heel_under_plain_sail(path, 90.0, kn), 2) for kn in (15.0, 25.0))
+    assert got == pytest.approx(HEEL_ABEAM[path], abs=0.05), got
 
 
 # ---------------------------------------------------------------------------
