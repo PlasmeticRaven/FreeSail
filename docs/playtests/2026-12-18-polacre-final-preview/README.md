@@ -8,14 +8,15 @@ began at seed 7, the wind N at 12 kn, heading WNW (292°), from rest with all sa
 **How they were taken.** The ship's own view (the plain view, the game's default), drawn by the
 game's page in a headless browser at 1600 × 1000 and twice that density, its element saved
 whole. Every order was given at the page's order line in its own words; no state was set by
-hand. The caption in each is the view's own: her name, the side she is seen from and her heel.
+hand. Each state's orders are listed with its pictures. The caption in each is the view's own:
+her name, the side she is seen from and her heel.
 
 ## The trader, *San Antonio* (`data/ships/polacre.yaml`)
 
 Under plain sail, trimmed by `trim sails`, full and by on the starboard tack at 3.8 kn:
 
 1. `01-plain-sail-leeward-beam.jpg`: from her lee beam. Her wale (the owner's P-8) runs along
-   her side above the ports.
+   her side below the ports.
 2. `02-plain-sail-leeward-quarter.jpg`: from 135° off her bow.
 3. `03-plain-sail-astern.jpg` and `04-plain-sail-ahead.jpg`: right astern and right ahead.
 4. `05-plain-sail-lee-bow.jpg`: from 45° off her bow; the fore's rake and her great lateen.
@@ -29,8 +30,9 @@ Her own states, each given by its order:
 6. `08-main-topsail-en-paquet.jpg` and `09-en-paquet-lee-bow.jpg`: after `take in the main
    topsail`: "Lowered the main topsail down onto the yard below and clewed it up there."
 7. `10-lateens-on-the-bad-hand-leeward-beam.jpg` and `11-bad-hand-leeward-quarter.jpg`: after
-   `tack ship and leave the lateens`: "Tacked; braced up on the larboard tack, heading ENE (72°),
-   the lateens on their masts."
+   `set plain sail` and `trim sails` again (her main topsail and course set once more after
+   picture 09), then `tack ship and leave the lateens`: "Tacked; braced up on the larboard tack,
+   heading ENE (72°), the lateens on their masts."
 8. `12-furled-leeward-beam.jpg` and `13-furled-lee-bow.jpg`: after `furl all`: her lateen yards
    along their masts with their sails furled on them.
 

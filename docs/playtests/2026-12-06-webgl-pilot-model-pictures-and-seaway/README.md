@@ -1,9 +1,8 @@
 # The WebGL pilot: the model's pictures (f) and the seaway (h), on the owner's machine (6 December 2026)
 
-Both were looked at on the coordinating machine, on the owner's own card (`ANGLE (NVIDIA, NVIDIA
-GeForce RTX 4090 Direct3D11)`, a device pixel ratio of 1). The pilot's branch,
-`claude/pkg-90-webgl-pilot`, is never to be merged. The scenarios and the launcher are scratch
-files, never committed.
+Both were looked at on the coordinating machine, on the owner's own card, at a device pixel ratio
+of 1. The pilot's branch, `claude/pkg-90-webgl-pilot`, is never to be merged. The scenarios
+and the launcher are scratch files, never committed.
 
 ## 1. The model captain's picture at the pilot's standard (experiment (f), at 1368120a)
 
@@ -33,8 +32,8 @@ picture made. The viewer's software card took 650 to 950 ms for the same.
   twice too large, cropped to its top-left corner (`pictures/2-...`). The next pictures in the
   same pose were right (`pictures/3-...`). Two fresh reloads, one with the picture taken at
   once, did not bring it back.
-- **The caption runs off the frame's right edge** at the quarter facings (pictures 1 and 4 of
-  the sheet).
+- **The caption runs off the frame's right edge** at the quarter facings: pictures 1, 3 and 4 of
+  the sheet (picture 1 taken from 48°, not 45°).
 - **The rocket's burst sits at the frame's top edge,** over the caption and partly out of the
   frame.
 - **The dusk picture at 19:51 reads as dark as the night at 21:56.**
