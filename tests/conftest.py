@@ -929,6 +929,18 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_action",
         "test_friend_and_foe_136.py::test_truth_7_899_false_colours_kept_out_of_hail_stay_in_doubt"
         "_and_nobody_fires",
+        # package 90, the wear's yards at her limit and its own end (the lead's nudge 249): the
+        # seventy-four's wear of today's twenty-two in 25 kn, from a settle of 3,900 s (10.6 s) and
+        # 2,000 s more (7.4 and 8.6 s, on four loaded cores), 2026-12-12
+        "test_tack_reading.py::test_the_seventy_fours_wear_at_her_limit_leaves_her_yards_and_names"
+        "_the_order_that_braces_them",
+        "test_tack_reading.py::test_the_seventy_fours_wear_ending_with_sternway_is_told_how_she_lies",
+        # package 90, the order a wear given up at her limit names (the lead's nudges 250 and 251):
+        # each half of her limit's rule alone, the hermaphrodite brig off Groix road (5.4 and 5.9
+        # s), and the brig in irons in 20 and 25 kn (6.0 and 6.7 s), alone, 2026-12-12
+        "test_tack_reading.py::test_each_half_of_the_wears_limit_rule_holds_alone",
+        "test_tack_reading.py::test_the_brig_in_irons_at_her_wears_limit_is_told_the_order_that"
+        "_serves_her",
     }
 )
 
@@ -1113,6 +1125,11 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_other_sail_does",
         "test_yard_level.py::test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and"
         "_no_other",
+        # package 90, the tack read by her build (the lead's nudge 177, item 2): no committed file
+        # is read so on the trunk; her hash names hers (renamed, the lead's nudge 204: "..._and_for
+        # _no_committed_ship_file" before)
+        "test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_the_committed"
+        "_files_named",
     }
 )
 
