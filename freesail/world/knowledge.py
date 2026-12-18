@@ -520,6 +520,7 @@ NOT_KINDS: frozenset[str] = frozenset(
         "vocabulary",
         "business",
         "freesail",  # a module's dotted name
+        "agents",  # a setting's name of a launched session (package 148), no line of the log
     }
 )
 
