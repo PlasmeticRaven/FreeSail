@@ -17,7 +17,8 @@ light"): the WebGL view's frame and light in the page, as the pilot drew them.
   on a page opened with `?view=webgl` (step 1b).
 - **The clock's audit** (V-g18): the sun drawn stands still while the clock is held, and while
   it runs it is drawn between the suns served and never past the last (the lead's ruling,
-  nudge 237).
+  nudge 237); and the page's own loop draws it between the snapshots, counted while each
+  snapshot stands (the reader's nudge 279).
 
 Skipped cleanly where Playwright, its browser, Pillow or WebGL2 is missing.
 """
@@ -71,12 +72,30 @@ WATCH = """() => {
       served: window.FreeSailApp.state.snapshot.sun,
       heading: window.FreeSailApp.state.snapshot.ship.heading,
       tick: window.FreeSailApp.state.snapshot.tick,
+      frames: window.__frames || 0,
     });
     return made;
   };
 }"""
 
+# the browser's own animation frames counted, so that the frames the page's loop draws can be
+# weighed against the frames it had to draw in, whatever the machine's pace
+ANIMATION_FRAMES = """() => {
+  window.__frames = 0;
+  (function count() { window.__frames++; requestAnimationFrame(count); })();
+}"""
+
 LAST = "() => window.__seen[window.__seen.length - 1]"
+
+# the orbit's zoom last drawn as a wheel event leaves the page: heard on the document, after the
+# canvas's own handler, in the same dispatch
+WHEEL_DRAWN = """() => {
+  window.__wheelDrawn = null;
+  document.addEventListener("wheel", () => {
+    const s = window.__seen[window.__seen.length - 1];
+    window.__wheelDrawn = s && s.orbit ? s.orbit.zoom : NaN;
+  }, {passive: true});
+}"""
 
 # the view drawn now and read in the same task, before the browser composites it
 EDGES = """() => {
@@ -319,18 +338,19 @@ def test_the_orbits_controls_are_on_the_panel_and_its_eye_is_moved_by_the_pointe
         assert math.degrees(turned) == pytest.approx(100 * ORBIT_TURN_DEG, abs=1e-6)
         assert dragged["orbit"]["tilt"] > home["orbit"]["tilt"]
         assert pg.is_hidden("#ship-orbit-words")
-        # the wheel
+        # the wheel: its frame drawn in the wheel's own handling, read as the event leaves the
+        # page (the reader's nudge 279: a frame drawn any later, by the machine's clock or by the
+        # page's, fails it; docs/dev/TuningNotes.md)
+        pg.evaluate(WHEEL_DRAWN)
         pg.mouse.move(cx, cy)
         pg.mouse.wheel(0, 100)
-        # until the wheel's frame is drawn: a tripwire, not a measure of speed (it was fifty
-        # milliseconds; the same kind as carried fault 139's)
-        pg.wait_for_function(
-            "z => window.__seen[window.__seen.length - 1].orbit.zoom !== z",
-            arg=dragged["orbit"]["zoom"],
-            timeout=30_000,
-        )
-        wheeled = pg.evaluate(LAST)
+        # until the wheel has reached the page: a tripwire, not a measure of speed (the same kind
+        # as carried fault 139's)
+        pg.wait_for_function("() => window.__wheelDrawn !== null", timeout=30_000)
         k = math.exp(100 * ORBIT_ZOOM_STEP)
+        drawn_in_handling = pg.evaluate("() => window.__wheelDrawn")
+        assert drawn_in_handling == pytest.approx(dragged["orbit"]["zoom"] * k, rel=1e-6)
+        wheeled = pg.evaluate(LAST)
         assert wheeled["orbit"]["zoom"] == pytest.approx(dragged["orbit"]["zoom"] * k, rel=1e-6)
         # the double-click: home to her lee side
         pg.mouse.dblclick(cx, cy)
@@ -416,12 +436,36 @@ def _within(v: float, ends: list[float], turn: bool) -> bool:
     return min(ends) - 1e-6 <= v <= max(ends) + 1e-6
 
 
+def _standing(seen: list[dict]) -> list[tuple[int, int]]:
+    """Each snapshot that stood whole in `seen` (neither the first, whose start may be missed,
+    nor the last, which stands on past it): the frames the page's loop drew while it stood (its
+    frames less the one drawn as it was taken), and the browser's animation frames in that time
+    (from its first frame to the next snapshot's)."""
+    groups: list[list[dict]] = []
+    for s in seen:
+        if not groups or s["tick"] != groups[-1][0]["tick"]:
+            groups.append([])
+        groups[-1].append(s)
+    return [
+        (len(g) - 1, nxt[0]["frames"] - g[0]["frames"])
+        for g, nxt in zip(groups[1:-1], groups[2:], strict=True)
+    ]
+
+
+LOOP_FRAMES_LEAST = 3  # the loop's frames while each of two whole snapshots stood, at least
+LOOP_SHARE_LEAST = 0.5  # the share of the browser's animation frames the loop drew in, at least
+
+
 def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_browser, tmp_path):
     """The clock's audit for step 3 (the pilot's V-g18, as a test): the one thing that moves on
     the game's clock is the sun as it eases. Held, every frame draws the same sun, to the bit.
     Running at sixty times, a game minute a second, every sun drawn lies between the suns the
     game served it from, and never past the last served (the lead's ruling, nudge 237); and it
-    moves."""
+    moves. The page's own loop draws it between the snapshots, not the snapshots alone: while
+    each of two whole snapshots stood it drew three frames or more, and over the whole snapshots
+    it drew in half the browser's animation frames or more, whatever the machine's pace (the
+    reader's nudge 279: the loop gone, slowed to a frame every three seconds, or stopping after
+    one frame, fails it; docs/dev/TuningNotes.md)."""
     game = LiveGame(tmp_path)
     try:
         game.driver.hold()
@@ -432,15 +476,18 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
             pg.wait_for_timeout(100)
         held = pg.evaluate("() => window.__seen.map(s => s.light)")
         assert held and all(h == held[0] for h in held)
+        pg.evaluate(ANIMATION_FRAMES)
         pg.evaluate("() => { window.__seen = []; }")
         game.driver.go()
         # four seconds, four game minutes, and on until the page has drawn more than twenty
-        # frames, within a minute: a tripwire against a page that draws none, not a measure of
-        # its speed (it drew 19 in the four seconds on a loaded machine; the same kind as carried
-        # fault 139's, docs/dev/TuningNotes.md)
+        # frames over four snapshots, within a minute: a tripwire against a page that draws none,
+        # not a measure of its speed (it drew 19 in the four seconds on a loaded machine; the
+        # same kind as carried fault 139's, docs/dev/TuningNotes.md)
+        enough = """() => window.__seen.length > 20
+                     && new Set(window.__seen.map(s => s.tick)).size >= 4"""
         t0 = time.monotonic()
         time.sleep(4.0)
-        while pg.evaluate("() => window.__seen.length") <= 20 and time.monotonic() - t0 < 60.0:
+        while not pg.evaluate(enough) and time.monotonic() - t0 < 60.0:
             time.sleep(0.25)
         game.driver.hold()
         seen = pg.evaluate("() => window.__seen")
@@ -458,6 +505,11 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
     assert len(served) >= 2, "the clock ran three game minutes: the sun served anew"
     drawn = {round(_altitude(s), 6) for s in seen} | {round(_bearing(s), 6) for s in seen}
     assert len(drawn) > len(served) + 2, "eased between, not stepped"
+    # the page's own loop, counted while single snapshots stood
+    standing = _standing(seen)
+    assert sum(loop >= LOOP_FRAMES_LEAST for loop, _ in standing) >= 2, standing
+    loop, passed = sum(x for x, _ in standing), sum(y for _, y in standing)
+    assert loop >= LOOP_SHARE_LEAST * passed, standing
 
 
 # The harbour's view table (step 3b): each part step 3 built, set off in the settings file and

@@ -47464,3 +47464,61 @@ log written out line by line.
 Against the trunk, the merged log is the trunk's with step 3's colours line added: "The colours
 hauled down at sunset." (50976). Against step 3, it is step 3's with the tide patch's moves (61
 lines out, 59 in, as the trunk's notes above describe them). Nothing else differs.
+
+## Package 135, step 3's frame test: the loop counted, the wheel in its handling (2026-12-18)
+
+The page reader's must (the lead's nudge 279, rule 6 of `docs/gates/README.md`): the two waits
+of 640b2848 (above) gave up catches. Frames come from two places: the snapshots, and the page's
+own loop between them, and the waits were satisfied by the snapshots alone. Mended in
+`tests/test_ship_gl_frame.py`. Both waits stay as tripwires; what they guard is now counted in
+the page's terms, not timed by the machine's clock.
+- **The sun as the clock runs.** The page's animation frames are counted, and each frame drawn
+  carries the count. For each snapshot that stood whole in the record, the test counts the frames
+  the loop drew while it stood (its frames less the one drawn as it was taken). It also counts
+  the browser's animation frames in that time. While each of two whole snapshots stood the loop
+  must draw three frames or more. Over the whole snapshots it must draw in half the animation
+  frames or more. The tripwire runs four seconds and on until more than twenty frames are drawn
+  over four snapshots, within a minute.
+- **The wheel's frame** is read on the document as the wheel event leaves the page, after the
+  canvas's own handler, in the same dispatch: it must be the wheel's. The wait for the event to
+  reach the page stays, thirty seconds.
+
+Measured on hash C (aa5e3cc4, the cloth on, so the loop runs while the clock does), from a
+scratch test, not committed. Each figure is the loop's frames while each whole snapshot stood,
+then the loop's frames over the browser's animation frames:
+
+| The page | Load (4 cores) | Per snapshot | Loop over animation frames |
+|---|---|---|---|
+| as built | 0.6 to 0.7 | 13 to 23 | 75/75 and 84/84, 1.00 |
+| as built | 9.9 to 11.7 | 19 to 32 | 55/55, 64/64, 65/65, 1.00 |
+| the loop gone (`clothFrame` returns at once) | 1.0 | 1 each | 5/330, 0.02 |
+| the loop slowed to a frame every 3 s | 1.0 | 1 or 2 | 7/314, 0.02 |
+| the loop stopping after one frame | 1.6 | 2 each | 10/297, 0.03 |
+
+The healthy page's loop draws in every animation frame at either load: the browser's frames slow
+with the machine, and the loop's with them. The one frame per snapshot left with the loop gone
+is the action's frame after the snapshot.
+
+The plants, against three forms of the two tests: the first (before 640b2848: twenty frames in
+four seconds, the wheel read after fifty milliseconds), 640b2848's, and the mended:
+
+| The page | First | 640b2848 | Mended |
+|---|---|---|---|
+| as built | passes | passes | passes |
+| the loop gone | fails | passes | fails |
+| the loop slowed to a frame every 3 s | fails | passes | fails |
+| the loop stopping after one frame | fails | passes | fails |
+| the wheel's frame drawn 5 s late (`setTimeout`) | fails | passes | fails |
+
+- **What lateness of the wheel's frame the test catches, old beside new:**
+  - the first form, a frame later than fifty milliseconds of the machine's clock (with the read's
+    own round trip);
+  - 640b2848's, later than thirty seconds;
+  - the mended form, any frame not drawn in the wheel's own handling: put off by a timer of any
+    length, or to the next animation frame. The page draws the wheel's frame in its handler, as
+    built, and no machine's pace enters.
+- **The sun as the clock runs:** the mended form fails the three loop plants because the loop
+  drew in 2 to 3 per cent of the animation frames. Four snapshots took 4 to 5 s at a load of 0.6
+  and some 8 s at 10 to 12.
+- **Runs:** the two mended tests passed three times of three at a load of 13 (twelve busy
+  processes on four cores). The file passed whole (below, with hash C's runs).
