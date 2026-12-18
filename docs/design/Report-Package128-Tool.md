@@ -26,7 +26,7 @@ The tool's own collection shares with the run everything but the two kinds of op
 
 ## Changed copies
 
-`docs/dev/census/step3/changed-copies-tool.tsv`: twenty-two: nine of the first form (eight killed; the one that survives is the deadline three times late, said above) nine after the builder's reader, each a fault the reader planted or named, all killed; and four after the lead's reader, all killed.
+`docs/dev/census/step3/changed-copies-tool.tsv`: twenty-six: nine of the first form (eight killed; the one that survives is the deadline three times late, said above) nine after the builder's reader, each a fault the reader planted or named, all killed; four after the lead's reader, all killed; and four of the limits' list, all killed.
 
 ## A reader other than the builder (the skips' hash and this one's first form, together)
 
@@ -44,6 +44,18 @@ An independent reader read the difference from the count's hash to this one's fi
 - **An options file under `tests/` narrowed a run that names a path, and its count, together** (should): the tool looked at the root alone. It walks the tree now and refuses any of the six options files or any `conftest.py` but the tests' own, wherever it lies (hidden folders and `node_modules`, `build`, `dist`, `venv`, `__pycache__` are not part of the suite and are not looked into).
 - **The mays**: the list's head says that a line lets by every parametrised case of its function, a case added later among them; a line with no words for its reason is refused by the tool; stale lines, above.
 - Four more changed copies, all killed: the walk below the root gone; a second conftest let by; a line with no words read; a stale line left in the list.
+
+## The long passage inside its limit on both systems (the lead, 22:26, after run 285)
+
+**What happened.** On the whole run that carried the count (50387033336), Windows slow shard 0: `tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]` met the cloud's hour (`--timeout 3600`) at 62 minutes. On Windows the limit is kept by a thread, which ends the worker's process; with no worker replaced the shard ended, 2,599 of its tests not run, and the count's step said so and failed the job. The same test passed on Linux in 2,484 s. Its siblings ran 1.6 to 1.7 times Linux's time on that Windows runner, so it wants about seventy minutes there and could never finish inside the hour.
+
+**The mend, the lead's first choice.** The hour stays the limit of every test but those on a short list with their own limit and the reason for each: `LONG_LIMITS_S` in `tests/conftest.py`, in the manner of its other lists, never a mark in a test's file. **Old beside new: the long passage under the rules captain, one hour, now two hours; every other test, one hour, unchanged.** No skip, no mark that it may fail, nothing of "twice the same" dropped. The limit reaches the test as the timeout plugin's own mark, which the run's `--timeout` does not override. Shown on a small file of two tests under two workers with a limit of one second by a thread: the test given its own limit ran past the second and passed, the other was ended with its worker.
+
+**Held.** The list's entries must name a test collected (the guard on the conftest's lists refuses the collection otherwise, as for its other lists). A test holds the list whole (one test, two hours); each entry a case by its whole name, its limit above the hour and no more than four; no test file marks a limit of its own; and, at a real collection of the trials' file read by a plugin of the test's own, the long passage under the rules carries 7200 and its sibling under the scripted fake carries none. Four changed copies, all killed.
+
+**What the test spends its time on** (for the measured costs; nothing of it rewritten): it sails Falmouth to Lisbon under the rules captain, about 186 hours of the game, and then sails the whole of it a second time to compare the two line for line. It is the dearest test of the suite. The promise is "every situation runs to its end, twice the same"; whether a shorter passage keeps it is the owner's stage 2: the second sailing is the promise's own form, so the saving would come from a shorter passage, not from sailing once.
+
+**Why no worker is replaced (`--max-worker-restart 0`), and whether one crash need take a shard.** It was set to nought on both systems because, on this suite under `--dist loadgroup`, a replaced worker was given work already done and the run waited for ever, to the job's six hours (package 128, step 2 on Windows; step 3 on Linux). Tried again here on a small file (two workers, grouped tests, a limit by a thread): with nought the fallen test is named failed and the rest of the run is not run, as on run 285; with one, the fallen test is named failed, **is run a second time on the other worker** (and ends that one too), and the other tests run; the run did not hang. So a small number would let a night tell more, at the cost of the fallen test run twice (for the long passage, a second hour and a second worker) and with the hang of the real suite not yet tried again. Left at nought in this hash: with the long passage on the limits' list the one known case is gone, and a change of that number wants a whole run of its own to show the hang does not come back. The count's step fails the job either way.
 
 ## The timing table
 

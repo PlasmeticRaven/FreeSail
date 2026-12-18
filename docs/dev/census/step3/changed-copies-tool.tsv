@@ -21,3 +21,7 @@ options files below the root not looked for	tools/test_census.py	KILLED (1 faile
 a second conftest let by	tools/test_census.py	KILLED (1 failed)	after the lead's reader
 a line with no words read	tools/test_census.py	KILLED (1 failed)	after the lead's reader
 a stale line left in the list	tests/skips-meant.tsv	KILLED (1 failed)	after the lead's reader
+the long test's own limit not given to it	tests/conftest.py	KILLED (1 failed)	the limits' list
+the long test's limit an hour again	tests/conftest.py	KILLED (1 failed)	the limits' list
+every case of the function given the limit	tests/conftest.py	KILLED (1 failed)	the limits' list
+a limit marked in a test's own file	tests/test_one_arithmetic.py	KILLED (1 failed)	the limits' list

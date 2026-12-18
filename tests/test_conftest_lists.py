@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ast
 import importlib
+import os
 import re
 from functools import cache
 from pathlib import Path
@@ -141,3 +142,60 @@ def test_every_day_fixture_is_a_fixture_its_file_defines():
         if name not in _fixtures(file)
     }
     assert missing == set(), sorted(missing)
+
+
+def test_the_tests_with_a_limit_of_their_own_are_named_whole_and_given_it(tmp_path):
+    """The cloud ends a test at an hour (`--timeout 3600`), and on Windows that ends its
+    worker and the shard (run 50387033336: the long passage at 62 minutes, 2,599 tests not
+    run). The tests with a longer limit are a list in conftest.py with the reason for each,
+    never a mark in a test's file: each entry a whole node id that its file defines, its
+    limit above the hour and no more than four; and the limit reaches the test as the
+    timeout's own mark, which the run's `--timeout` does not override."""
+    import subprocess
+    import sys
+
+    conftest = importlib.import_module("tests.conftest")
+    limits = conftest.LONG_LIMITS_S
+    long_passage = (
+        "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same"
+        "[long-passage-rules]"
+    )
+    assert limits == {long_passage: 7200.0}  # the list whole: one test, two hours
+    for entry, limit in limits.items():
+        node = NODE.match(entry)
+        assert node is not None and node["name"] in _defined(node["file"]), entry
+        assert node["params"], entry  # a case by name, not a function's every case
+        assert 3600.0 < limit <= 4 * 3600.0, (entry, limit)
+    assert conftest.long_limit_s("tests/" + long_passage) == 7200.0
+    assert conftest.long_limit_s("tests/" + long_passage.replace("rules", "fake")) is None
+    # no test file gives itself a limit: the list is the one place
+    marked = [
+        file.name
+        for file in sorted(TESTS.glob("test_*.py"))
+        if "mark.timeout" in file.read_text(encoding="utf-8") and file.name != Path(__file__).name
+    ]
+    assert marked == [], marked
+    # the mark as the run has it, read by a plugin of this test's own at a real collection
+    (tmp_path / "limits_shown.py").write_text(
+        "def pytest_collection_finish(session):\n"
+        "    for item in session.items:\n"
+        "        mark = item.get_closest_marker('timeout')\n"
+        "        print('LIMIT', item.nodeid, mark.args[0] if mark else None)\n",
+        encoding="utf-8",
+    )
+    shown = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"]
+        + ["-p", "limits_shown", "--slow", "--timeout", "3600", "-k", "long-passage"]
+        + ["tests/test_trials_144.py"],
+        cwd=str(TESTS.parent),
+        env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    lines = sorted(ln for ln in shown.stdout.splitlines() if ln.startswith("LIMIT "))
+    assert lines == [
+        f"LIMIT tests/{long_passage.replace('rules', 'fake')} None",
+        f"LIMIT tests/{long_passage} 7200.0",
+    ], shown.stdout[-2000:]
