@@ -222,7 +222,7 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
         if other is not None:
             # her people's words for her (the lead's nudge 290): a name they have had, else
             # as their lookout makes her out
-            said = boats._called_hull(world, hull, other)
+            said = boats._called_hull(world, hull, other, rest)
             mark = {"hull": str(other.id), "name": f"the {said}"}
             name = f"the {said}"
         else:
@@ -237,7 +237,7 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
                     "by her name or as the lookout names her ('the brig on the larboard "
                     "quarter'), a point or a position."
                 )
-            said = boats.called(world, hull, v)
+            said = boats.called(world, hull, v, rest)
             mark = {"vessel": str(v.id), "name": f"the {said}"}
             name = f"the {said}"
     oars.pulling_for = mark

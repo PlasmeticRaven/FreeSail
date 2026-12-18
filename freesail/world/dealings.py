@@ -4188,11 +4188,6 @@ def _named(world: Any, target: Any, said: str = "") -> str:
     reader's finding 3: "The launch away for the X" of a brig made out and never spoken): by her
     name where the order named her by it (`said`) or the deck has had it, else as her lookout
     makes her out (`boats.called`)."""
-    import re
+    from freesail.world.boats import _called_hull
 
-    from freesail.world.boats import _called_hull, hull_name_of
-
-    name = hull_name_of(target).removeprefix("the ")
-    if said and name and re.search(rf"(?<![\w]){re.escape(name.lower())}(?![\w])", said.lower()):
-        return name
-    return _called_hull(world, world, target)
+    return _called_hull(world, world, target, said)

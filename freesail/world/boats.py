@@ -762,7 +762,7 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     mark: dict[str, Any] = {"hull": str(target.id), "alongside": True}
     # her people's words for her (nudge 290): another ship by a name they have had, else as
     # their lookout makes her out
-    said = _called_hull(world, hull, target) if other is not None else hull_name_of(target)
+    said = _called_hull(world, hull, target, words) if other is not None else hull_name_of(target)
     mark["name"] = f"the {said.removeprefix('the ')}"
     if other is not None:
         mark["board"] = True
@@ -1495,13 +1495,17 @@ def hull_name_of(hull: Any) -> str:
     return str(getattr(getattr(hull, "ship", None), "name", "") or getattr(hull, "id", "") or "")
 
 
-def called(world: Any, boat: Any, vessel: Any) -> str:
+def called(world: Any, boat: Any, vessel: Any, said: str = "") -> str:
     """How a deck's people (a boat's, or a ship's: `boat` is the deck) name another ship in
     their words, without the article (the lead's nudge 290): the deck's own ship, or the ship
     a boat is of, by her name; another by her name where the deck, or a boat's ship, has it
     (`lookout.name_had`: a hail, the private signal, a consort's pendant); else as the deck's
     lookout, or her ship's, makes her out ('merchant brig', 'brig', 'sail'), never by a name
-    nobody aboard has had nor by her id."""
+    nobody aboard has had nor by her id. Where the order itself named her by her name (`said`,
+    its words: the game takes a ship's own name, package 95, and the door lets through only a
+    name had), her name."""
+    import re
+
     from freesail.world.lookout import name_had
 
     root = _root(world)
@@ -1512,6 +1516,9 @@ def called(world: Any, boat: Any, vessel: Any) -> str:
         return hull_name_of(boat).removeprefix("the ")
     if ship_hull is not None and str(getattr(ship_hull, "id", "")) == vid:
         return hull_name_of(ship_hull).removeprefix("the ")
+    bare = name.removeprefix("the ")
+    if said and bare and re.search(rf"(?<![\w]){re.escape(bare.lower())}(?![\w])", said.lower()):
+        return bare
     decks = [h for h in (boat, ship_hull) if h is not None]
     if name and any(name_had(h, vessel, str(getattr(h, "id", "") or "")) for h in decks):
         return name.removeprefix("the ")
@@ -1529,10 +1536,10 @@ def called(world: Any, boat: Any, vessel: Any) -> str:
     return "sail"
 
 
-def _called_hull(world: Any, boat: Any, hull: Any) -> str:
+def _called_hull(world: Any, boat: Any, hull: Any, said: str = "") -> str:
     """`called` for another hull (her vessel's words), her name for a hull of no vessel."""
     vessel = getattr(hull, "vessel", None)
-    return called(world, boat, vessel) if vessel is not None else hull_name_of(hull)
+    return called(world, boat, vessel, said) if vessel is not None else hull_name_of(hull)
 
 
 def _root(world: Any) -> Any:
