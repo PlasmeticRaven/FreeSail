@@ -237,17 +237,135 @@ def order(world: Any, text: str, actor: str, said: str | None, routine: bool) ->
     frames = _frames(world)
     assert frames is not None
     _sync(world)  # the stations' state as it stands when the order is given
-    _entry(
-        world,
-        frames[-1].station,
-        "order",
-        {"order": text, "actor": actor, "said": said, "routine": bool(routine)},
-    )
+    payload: dict[str, Any] = {
+        "order": text,
+        "actor": actor,
+        "said": said,
+        "routine": bool(routine),
+    }
+    _entry(world, frames[-1].station, "order", payload)
     frames.append(_Frame(frames[-1].station, False))
     try:
-        return world.submit(text, actor=actor, said=said, routine=routine)
+        e = world.submit(text, actor=actor, said=said, routine=routine)
     finally:
         frames.pop()
+    # whether play refused it (carried fault 148): a replay that refuses an order play
+    # carried out has parted from the play there, and says so
+    payload["refused"] = getattr(e, "kind", "") == REFUSED
+    return e
+
+
+# An order's event where it is refused (`World.submit`).
+REFUSED = "order.rejected"
+
+
+def _held_station(world: Any, station: str) -> bool:
+    """Whether a harness of the game holds `station` now, on any of its hulls."""
+    from freesail.agents.harness import harnesses_of
+    from freesail.world.hulls import world_of
+
+    return any(
+        str(getattr(getattr(h, "station", None), "name", "")) == station
+        for _hull, h in harnesses_of(world_of(world))
+    )
+
+
+def _proper(world: Any, lowered: str) -> str:
+    """A ship's name as the game writes it, from a visitor's key's lower-case words."""
+    from freesail.world.hulls import world_of
+
+    game = world_of(world)
+    for hull in (game.__dict__.get("hulls") or {}).values():
+        name = str(getattr(getattr(hull, "ship", None), "name", "") or "")
+        if name.lower() == lowered or str(getattr(hull, "id", "")) == lowered:
+            return name or lowered
+    return lowered.title()
+
+
+def _hull_id_named(world: Any, lowered: str) -> str:
+    from freesail.world.hulls import world_of
+
+    for hid, hull in (world_of(world).__dict__.get("hulls") or {}).items():
+        name = str(getattr(getattr(hull, "ship", None), "name", "") or "")
+        if name.lower() == lowered or str(hid) == lowered:
+            return str(hid)
+    return ""
+
+
+def _not_held(world: Any, entry: dict[str, Any], station: str) -> None:
+    """An act of a station no harness of the replayed game holds (carried fault 148): the
+    replay has parted from the play before it, since in play a harness held the station
+    when it acted. Not carried out as if it did (a visitor's orders given aboard a ship he
+    never came to were journaled as a player's, and the next load gave them twice), and said
+    once a station: the parting, and the refused order of his own station that kept him from
+    it, where the replay refused one (on the owner's v3.1-1 the Lynx's boat, beyond a boat's
+    pull under this build's rule, so her captain and her officer were never aboard)."""
+    from freesail.agents.harness import note_parting
+    from freesail.world.hulls import world_of
+
+    game = world_of(world)
+    told = game.__dict__.setdefault("_not_held_told", set())
+    if station in told:
+        return
+    told.add(station)
+    tick = int(entry.get("tick") or 0)
+    ship = str(entry.get("ship") or "")
+    if ", of the " in station and ", aboard the " in station:
+        home_station, _, rest = station.partition(", of the ")
+        of, _, aboard = rest.rpartition(", aboard the ")
+        home_id = _hull_id_named(world, of)
+        why = (
+            f"it was never aboard the {_proper(world, aboard)} in the replay, and what it did "
+            "there as a visitor is not replayed"
+        )
+        refused = [
+            r
+            for r in game.__dict__.get("_refused_acts") or []
+            if r["station"] == home_station and r["ship"] == home_id and r["tick"] <= tick
+        ]
+        if refused:
+            r = refused[-1]
+            why += (
+                f"; its order at tick {r['tick']}, '{r['order']}', was refused in the replay: "
+                f"{r['words']}"
+            )
+        note_parting(world, tick, why, home_station, home_id, sure=True)
+        return
+    note_parting(
+        world,
+        tick,
+        "it held no station in the replay when it acted, and what it did is not replayed",
+        station,
+        ship,
+        sure=True,
+    )
+
+
+def _given_order(world: Any, entry: dict[str, Any], station: str, e: Any) -> None:
+    """What a replay's order from an act came to (carried fault 148): a refusal kept for the
+    words of a parting it leads to, and said as a parting itself where play carried it out."""
+    from freesail.agents.harness import note_parting
+    from freesail.world.hulls import world_of
+
+    if getattr(e, "kind", "") != REFUSED:
+        return
+    d = entry["order"]
+    tick = int(entry.get("tick") or 0)
+    ship = str(entry.get("ship") or "")
+    words = str(getattr(e, "text", "") or "")
+    words = words.split("): ", 1)[1] if words.startswith("Order not carried out (") else words
+    world_of(world).__dict__.setdefault("_refused_acts", []).append(
+        {"tick": tick, "station": station, "ship": ship, "order": d["order"], "words": words}
+    )
+    if d.get("refused") is False:
+        note_parting(
+            world,
+            tick,
+            f"its order '{d['order']}', carried out in play, was refused in the replay: {words}",
+            station,
+            ship,
+            sure=True,
+        )
 
 
 def note(world: Any, station: str, entry: Any) -> None:
@@ -445,6 +563,9 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
             h = build(world, entry["seated"])
         apply_state(h, entry["seated"]["state"])
         return
+    if any(k in entry for k in ("order", "line", "state")) and not _held_station(world, station):
+        _not_held(world, entry, station)
+        return
     if "line" in entry:
         d = entry["line"]
         world.record(
@@ -458,7 +579,8 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
         return
     if "order" in entry:
         d = entry["order"]
-        world.submit(d["order"], actor=d["actor"], said=d.get("said"), routine=d.get("routine"))
+        e = world.submit(d["order"], actor=d["actor"], said=d.get("said"), routine=d.get("routine"))
+        _given_order(world, entry, station, e)
         return
     if "note" in entry:
         from freesail.agents.journal import journal_of
@@ -479,6 +601,22 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
                 ),
                 None,
             )
+            if journal is None:
+                # his harness on another hull of the game: a replay that parted before he came
+                # aboard (carried fault 148, the lead's may: on v3.1-1 the Lynx's captain's
+                # notes, his harness never aboard the Indefatigable in the replay, were written
+                # in a new journal of hers and said as "The Indefatigable's captain"'s)
+                from freesail.agents.harness import harnesses_of
+                from freesail.world.hulls import world_of
+
+                journal = next(
+                    (
+                        h.journal
+                        for _hull, h in harnesses_of(world_of(world))
+                        if getattr(getattr(h, "journal", None), "station", None) == station
+                    ),
+                    None,
+                )
         if journal is None:
             journal = journal_of(world, station)
         journal.append(world, d["text"], kind=d["kind"], by=d.get("by") or "")

@@ -1856,7 +1856,8 @@ def test_truth_7_997_a_a_game_loaded_and_saved_again_loads_again_as_the_same_gam
     twice. A game with two visitors aboard, in the old form and in today's, of this build
     and of another: loaded, saved again and loaded again, it is the game that was played,
     line for line, its inputs the play's (no station's order among them), and the second
-    load says the builds the game was played under. Another build's game in today's form
+    load says the builds the game was played under; saved again a second time, the same.
+    Another build's game in today's form
     saved again lost its builds and was replayed by transcripts its stations, driven by
     their acts, never kept: its visitors and its brig's stations said and did nothing."""
     world, data = visited
@@ -1881,6 +1882,12 @@ def test_truth_7_997_a_a_game_loaded_and_saved_again_loads_again_as_the_same_gam
     if build == "another":
         assert "The save is this build's" not in said
         assert "played in part under another (m7, rules 0000aaaa1111bbbb)" in said, said
+    # and saved again a second time (the lead's case 3): the same game once more
+    third = replay.save_to_file(reloaded, tmp_path / "third.json", checkpoint=False)
+    assert json.loads(third.read_text())["builds"] == saved["builds"]
+    last, report = replay.load_report(third, ship_factory)
+    assert lines(last) == lines(world) and last.inputs == world.inputs, report.words
+    assert not any("parted" in w for w in report.words), report.words
 
 
 def test_truth_7_997_b_an_order_a_replay_gives_by_a_stations_act_is_never_a_players_input():
@@ -1948,3 +1955,62 @@ def test_truth_7_997_d_a_replay_by_acts_that_parts_does_not_say_it_gave_the_log_
     clean.write_text(json.dumps(_as_form(data, "old", "this")))
     _, report = replay.load_report(clean, ship_factory)
     assert any(w.endswith("which give the log as it was played.") for w in report.words)
+
+
+@pytest.mark.parametrize("kept", ["kept", "old"])
+def test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_and_keeps(
+    visited, kept, monkeypatch, tmp_path
+):
+    """Carried fault 148, as the lead's third probe found it on v3.1-1: under this build's
+    rule the Lynx's boat was beyond a boat's pull and her captain's order to send it was
+    refused, where in play it was carried out; her captain and her officer were never aboard
+    the Indefatigable in the replay, and their acts there were given all the same, their
+    orders journaled as a player's. Here the same, the boat's pull made a tenth of a mile
+    for the load (the brig six cables off): the replay says where it parted and why in the
+    game's own words, does not carry out the acts of stations nobody holds, and saved again
+    and loaded again it is the first load's game line for line. A save of this build keeps
+    whether play refused each order (`kept`), and the parting is said at the refused order;
+    one from before, its log unmarked as the owner's was (`old`), is told it where the first
+    visitor's act finds no station, with the refused order that kept him from her."""
+    from freesail.world import movement
+
+    world, data = visited
+    d = _as_form(data, "old", "another")
+    if kept == "old":
+        # as the owner's v3.1-1: whether play refused an order not kept, and the log unmarked
+        for a in d["station_acts"]:
+            (a.get("order") or {}).pop("refused", None)
+        for block in [d, *d.get("hulls", []), *d.get("hull_logs", [])]:
+            for key in ("log_marks", "log_ticks", "log_end"):
+                block.pop(key, None)
+    first = tmp_path / "first.json"
+    first.write_text(json.dumps(d))
+    monkeypatch.setattr(movement, "BOAT_BETWEEN_NM", 0.1)
+    loaded, report = replay.load_report(first, ship_factory)
+    assert lines(loaded) != lines(world)
+    sent = next(a for a in data["station_acts"] if "send the boat" in str(a.get("order")))
+    came = next(
+        a["tick"] for a in data["station_acts"] if str(a["station"]).endswith("aboard the amazon")
+    )
+    said = [w for w in report.words if w.startswith("Its replay parted")]
+    assert len(said) == 1, report.words
+    if kept == "kept":
+        assert f"tick {sent['tick']}: the X's captain's order 'send the boat" in said[0], said
+        assert "carried out in play, was refused in the replay: The Amazon is" in said[0]
+    else:
+        assert f"tick {came}: the X's captain was never aboard the Amazon in the replay" in said[0]
+        assert f"its order at tick {sent['tick']}, 'send the boat" in said[0], said
+    assert "beyond a boat's pull (0.1 mile)" in said[0]
+    assert "its stations as they played" not in " ".join(report.words)
+    # no visitor's act carried out, and none journaled as a player's
+    assert not any(str(i.get("actor", "")).endswith("aboard the amazon") for i in loaded.inputs)
+    # the visiting captain's notes in his own journal, his harness at home in the replay, and
+    # no journal of the frigate's "captain" made for them (the lead's may: on v3.1-1 they
+    # were said as "The Indefatigable's captain: ... none written in play")
+    assert "captain" not in loaded.agent_journals, sorted(loaded.agent_journals)
+    assert not any("The Amazon's captain" in w for w in report.words), report.words
+    again = replay.save_to_file(loaded, tmp_path / "again.json", checkpoint=False)
+    reloaded, report2 = replay.load_report(again, ship_factory)
+    assert lines(reloaded) == lines(loaded)
+    assert reloaded.inputs == loaded.inputs
+    assert [w for w in report2.words if w.startswith("Its replay parted")] == said

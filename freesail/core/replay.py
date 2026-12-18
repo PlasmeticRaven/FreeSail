@@ -507,6 +507,8 @@ def replay(
     world.__dict__.pop("_placing", None)
     world.__dict__.pop("_replaying", None)
     world.__dict__.pop("_slept", None)
+    world.__dict__.pop("_not_held_told", None)
+    world.__dict__.pop("_refused_acts", None)
     if check_to is not None:
         world.__dict__["_checked"] = checked
     # the game's replies kept with their places from its start, or not, as the save's were;
@@ -736,7 +738,15 @@ class _Pickler(pickle.Pickler):
             state["chart"] = None
             state.pop("load_report", None)  # how this run was loaded is not the game's state
             # nor where its replay parted, nor a replay's hand (package 138)
-            for key in ("replay_partings", "_placing", "_replaying", "_slept", "_checked"):
+            for key in (
+                "replay_partings",
+                "_placing",
+                "_replaying",
+                "_slept",
+                "_checked",
+                "_not_held_told",
+                "_refused_acts",
+            ):
                 state.pop(key, None)
             state["_acts_frames"] = []  # the stations acting now (package 42), none at rest
             return _new, (cls,), state
@@ -1193,6 +1203,10 @@ BY_ACTS_WORDS = (
     "replayed by its stations' acts"
 )
 BY_ACTS_AS_PLAYED = ", which give the log as it was played."
+# ...and another build's save replayed by its acts, said so where it held, and by its acts
+# alone where it parted (carried fault 148: two stations did not play as they played)
+AS_THEY_PLAYED = ", its stations as they played, each order and word at its moment"
+BY_THEIR_ACTS = ", by its stations' acts"
 
 
 def placed_words(data: dict[str, Any], road: str, same: bool = True) -> list[str]:
@@ -1681,6 +1695,26 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
     unmarked = not marked(data) and not (whole and isinstance(data.get("log_end"), dict))
     if unmarked:
         out.append(UNMARKED_WORDS)
+    sure = sorted((f for f in noted if f.get("sure")), key=lambda f: int(f["tick"]))
+    first_by = min(p[0][1] for p in parts) if parts else None
+    if sure and (first_by is None or int(sure[0]["tick"]) <= first_by):
+        # a parting the replay knows of itself (carried fault 148), at or before any the
+        # log's marks show, whatever the marks: said at its tick, with what it is in the
+        # game's own words
+        t = int(sure[0]["tick"])
+        out.append(
+            f"Its replay parted from the game as it was played at {stamp_at(data, t)}, tick "
+            f"{t}: {_noted_why(logs, sure[0]).rstrip('.')}. From there it is another game's "
+            "from the same "
+            "beginning."
+        )
+        out += missing
+        before = [n for n in notes if int(n["tick"]) < t]
+        if before:
+            out += _notes_words(
+                data, world, before, f"was the play's until {stamp_at(data, t)}, tick {t}"
+            )
+        return out
     if parts or missing:
         span = (0, end)
         if parts:
@@ -1831,9 +1865,13 @@ def after_replay_words(
     out = [w for w in placed_words(data, report.road, report.same_build) if w not in report.words]
     parting = parting_words(data, world, until_tick)
     if any(w.startswith("Its replay parted") for w in parting):
-        # the road said alone where the replay parted (carried fault 148, item 4)
+        # the road said alone where the replay parted (carried fault 148, item 4; and for
+        # another build's save, its stations were not all "as they played")
         played, alone = BY_ACTS_WORDS + BY_ACTS_AS_PLAYED, BY_ACTS_WORDS + "."
-        report.words[:] = [alone if w == played else w for w in report.words]
+        report.words[:] = [
+            (alone if w == played else w).replace(AS_THEY_PLAYED, BY_THEIR_ACTS)
+            for w in report.words
+        ]
         out = [alone if w == played else w for w in out]
     out += parting
     return out + followed_log_words(world, until_tick, int(data["end_tick"]))
@@ -1883,7 +1921,7 @@ def check_replay(
     # (carried fault 148: such a save of another build's game, its stations' transcripts
     # empty, was replayed by them, and its stations said and did nothing)
     acts = bool(agent_records(data)) and acts_whole(data)
-    road = ", its stations as they played, each order and word at its moment" if acts else ""
+    road = AS_THEY_PLAYED if acts else ""
     if same_build(stamp):
         replayed = [wrote, f"It is replayed from its orders under this build's rules{road}."]
     else:
