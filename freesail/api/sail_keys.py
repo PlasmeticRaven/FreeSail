@@ -93,11 +93,19 @@ def key_of(world: Any, vessel_id: str, tick: int | None = None, observer: str | 
     return KEY_PREFIX + digest.hexdigest()[:KEY_HEX]
 
 
+_TOKEN_SPLIT = re.compile(r"([:/#])")
+# the fields of a mapping that names a vessel by her id (`vessel`) where her name is written
+# beside it: the stations table's row of another hull ('lookout of Renard', and its line)
+_NAMED_FIELDS = ("ship", "name", "station", "line", "words")
+
+
 def served(world: Any, value: Any, tick: int | None = None) -> Any:
     """`value` as a page or a station is served it: every string that is a vessel's id, or a
-    token of one (`lark:300:1`), and every key of a mapping that is one, named by her key to
-    the observing hull at `tick` (a log line's own tick; now, by default). A copy; the game's
-    own value is not changed."""
+    token of one (`lark:300:1`, a station's `renard/lookout`), and every key of a mapping that
+    is one, named by her key to the observing hull at `tick` (a log line's own tick; now, by
+    default); and a mapping that names a vessel by her id (`vessel`) gives her name beside it
+    (`ship`, `name`) as her key where the deck has not had it (the stations table's row of
+    another hull: nudge 287, (a)). A copy; the game's own value is not changed."""
     ids = vessel_ids(world)
     if not ids:
         return value
@@ -112,13 +120,25 @@ def served(world: Any, value: Any, tick: int | None = None) -> Any:
         if isinstance(v, str):
             if v in ids:
                 return key(v)
-            if ":" in v and any(t in ids for t in v.split(":")):
-                return ":".join(key(t) if t in ids else t for t in v.split(":"))
+            if ":" in v or "/" in v or "#" in v:
+                parts = _TOKEN_SPLIT.split(v)
+                if any(t in ids for t in parts):
+                    return "".join(key(t) if t in ids else t for t in parts)
             return v
         if isinstance(v, dict):
-            return {
+            out = {
                 (key(k) if isinstance(k, str) and k in ids else k): walk(x) for k, x in v.items()
             }
+            vid = v.get("vessel")
+            if isinstance(vid, str) and vid in ids:
+                vessel = _vessel(world, vid)
+                name = str(getattr(vessel, "name", "") or "")
+                if vessel is not None and name and not name_known(world, vessel):
+                    said = re.compile(rf"(?<![\w]){re.escape(name)}(?![\w])")
+                    for field in _NAMED_FIELDS:
+                        if isinstance(out.get(field), str):
+                            out[field] = said.sub(key(vid), out[field])
+            return out
         if isinstance(v, (list, tuple)):
             return [walk(x) for x in v]
         return v
@@ -126,17 +146,25 @@ def served(world: Any, value: Any, tick: int | None = None) -> Any:
     return walk(value)
 
 
+def _vessel(world: Any, vid: str) -> Any:
+    vessels = getattr(_root(world), "vessels", None)
+    return vessels.get(vid) if vessels is not None and hasattr(vessels, "get") else None
+
+
 def in_sight_by_key(world: Any, key: str) -> Any:
-    """The vessel in sight of the observing hull that `key` names now, or None."""
+    """The vessel in sight of the observing hull that `key` names now, or None: None too
+    where two answer to it (eight hex digits may meet; the lead's nudge 287, (d)), so that an
+    order naming it is refused as any name nothing answers to and never given to the first."""
     lookout = getattr(world, "lookout", None)
     vessels = getattr(_root(world), "vessels", None)
     if lookout is None or vessels is None:
         return None
-    for fid in getattr(lookout, "_sails_seen", None) or {}:
-        vid = fid.removeprefix("sail:")
-        if key_of(world, vid) == key:
-            return vessels.get(vid)
-    return None
+    found = [
+        fid.removeprefix("sail:")
+        for fid in getattr(lookout, "_sails_seen", None) or {}
+        if key_of(world, fid.removeprefix("sail:")) == key
+    ]
+    return vessels.get(found[0]) if len(found) == 1 else None
 
 
 def name_known(world: Any, vessel: Any) -> bool:

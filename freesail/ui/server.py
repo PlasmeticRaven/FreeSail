@@ -1108,7 +1108,9 @@ def agent_routes(lock: Any, world: Callable[[], World], **desk_options: Any) -> 
     @router.get("/api/agents")
     def api_agents() -> JSONResponse:
         with lock:
-            return JSONResponse({"stations": desk.stations()})
+            # each vessel by her key, the rows of another hull's stations too (nudge 287, (a))
+            rows = sail_keys.served(desk.world(), desk.stations())
+            return JSONResponse({"stations": rows})
 
     @router.post("/api/agents/{station}")
     def api_station(station: str, body: dict[str, Any]) -> JSONResponse:
