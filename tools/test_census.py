@@ -1685,11 +1685,38 @@ def browser_files(tests_dir: Path) -> list[str]:
     )
 
 
-def browser_skips(junit: Path, stems: list[str]) -> list[tuple[str, str]]:
+# Skips in a browser test's file that are not for want of a browser and are meant, each
+# by its test's function and its exact words, on Windows alone (package 128, carried fault
+# 145: the first fast tier with a browser on Windows, run 50346758103, met them). The
+# downloads' two tests of the smoke trial drive a bash launcher, which Windows has not;
+# their file names Playwright for another test's sake. Any other skip in such a file, and
+# these under other words or on another system, fails the shard as before.
+MEANT_SKIPS_ON_WINDOWS = {
+    (
+        "tests.test_downloads",
+        "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons",
+    ): "the trial's launcher is bash",
+    (
+        "tests.test_downloads",
+        "test_truth_7_807_the_smoke_test_never_drives_a_game_not_its_own",
+    ): "the trial's launcher is bash",
+}
+
+
+def _meant(case, why: str, system: str) -> bool:
+    key = ((case.get("classname") or "").split("@")[0], (case.get("name") or "").split("[")[0])
+    return system == "win32" and MEANT_SKIPS_ON_WINDOWS.get(key) == why
+
+
+def browser_skips(
+    junit: Path, stems: list[str], system: str = sys.platform, meant: list | None = None
+) -> list[tuple[str, str]]:
     """Every case of a junit file that was skipped in one of the browser tests' files, by
     its name and the skip's words: whatever the words are (a skip worded anew, a module
     skipped whole at its import). An expected failure is not a skip. On the cloud's shards,
-    which install a browser, these files skip nothing, so the count wanted is none."""
+    which install a browser, these files skip nothing, so the count wanted is none; but
+    for the skips meant on Windows (`MEANT_SKIPS_ON_WINDOWS`), which are put in `meant`
+    where a list is given, and not returned."""
     import xml.etree.ElementTree as ET
 
     out = []
@@ -1702,7 +1729,12 @@ def browser_skips(junit: Path, stems: list[str]) -> list[tuple[str, str]]:
         where = (case.get("classname") or case.get("name") or "").split("@")[0]
         if any(part in stems for part in re.split(r"[.:/\\]+", where)):
             name = f"{case.get('classname') or ''}::{case.get('name') or ''}".strip(":")
-            out.append((name, (skipped.get("message") or "")[:200]))
+            why = skipped.get("message") or ""
+            if _meant(case, why, system):
+                if meant is not None:
+                    meant.append((name, why))
+                continue
+            out.append((name, why[:200]))
     return out
 
 
@@ -1713,7 +1745,10 @@ def cmd_browser_skips(args) -> None:
     stems = browser_files(ROOT / "tests")
     if not stems:
         raise SystemExit("no test file names Playwright: the guard has nothing to guard")
-    found = [row for j in args.junit for row in browser_skips(Path(j), stems)]
+    meant: list[tuple[str, str]] = []
+    found = [row for j in args.junit for row in browser_skips(Path(j), stems, meant=meant)]
+    for name, why in meant:
+        print(f"skipped as meant on Windows, not for want of a browser: {name}: {why}")
     for name, why in found:
         print(f"skipped in a browser test's file: {name}: {why}")
     if found:

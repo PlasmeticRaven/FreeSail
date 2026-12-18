@@ -640,6 +640,6 @@ def test_every_run_is_given_the_same_two_words_by_the_projects_own_options():
     # tests' own, which could leave tests out of the run and of the count alike
     others = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml", "tox.ini", "setup.cfg")
     assert not [name for name in (*others, "conftest.py") if (root / name).exists()]
-    assert [str(p.relative_to(root)) for p in root.glob("tests/**/conftest.py")] == [
+    assert [p.relative_to(root).as_posix() for p in root.glob("tests/**/conftest.py")] == [
         "tests/conftest.py"
     ]

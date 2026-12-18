@@ -7,6 +7,7 @@ WebGL2"), or a module skipped whole at its import, passed it in silence (the lea
 from __future__ import annotations
 
 import importlib.util
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -86,6 +87,50 @@ def test_a_skip_in_a_browser_tests_file_is_found_whatever_its_words(tmp_path):
         junit = _junit(tmp_path / "one.xml", [*CLEAN, (cls, name, SKIP.format(words))])
         found = tool.browser_skips(junit, stems)
         assert len(found) == 1 and found[0][1] == words, (cls, name)
+
+
+def test_the_skips_meant_on_windows_are_two_tests_by_their_words_and_there_alone(tmp_path):
+    """Carried fault 145: the downloads' two tests of the smoke trial drive a bash launcher
+    and skip on Windows by their own mark; their file names Playwright. They are let by on
+    Windows, by their function and their exact words, and named; nothing else is, and they
+    are not on another system or under other words."""
+    tool = _tool()
+    stems = tool.browser_files(ROOT / "tests")
+    words = "the trial's launcher is bash"
+    assert set(tool.MEANT_SKIPS_ON_WINDOWS.values()) == {words}
+    assert sorted(name for _, name in tool.MEANT_SKIPS_ON_WINDOWS) == [
+        "test_truth_7_807_the_smoke_test_never_drives_a_game_not_its_own",
+        "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons",
+    ]
+    # the marks are in the file as the list has them: the two tests, skipped on Windows
+    source = (ROOT / "tests" / "test_downloads.py").read_text(encoding="utf-8")
+    mark = f'@pytest.mark.skipif(sys.platform.startswith("win"), reason="{words}")\n'
+    marked = [re.search(r"^def (\w+)", after, re.M).group(1) for after in source.split(mark)[1:]]
+    assert sorted(marked) == sorted(name for _, name in tool.MEANT_SKIPS_ON_WINDOWS)
+    one = "test_truth_7_807_the_smoke_test_never_drives_a_game_not_its_own[begun after the look]"
+    two = "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons"
+    file = _junit(
+        tmp_path / "windows.xml",
+        [
+            *CLEAN,
+            ("tests.test_downloads", one, SKIP.format(words)),
+            ("tests.test_downloads", two, SKIP.format(words)),
+        ],
+    )
+    meant: list = []
+    assert tool.browser_skips(file, stems, system="win32", meant=meant) == []
+    assert [name for name, _ in meant] == [
+        f"tests.test_downloads::{one}",
+        f"tests.test_downloads::{two}",
+    ]
+    assert len(tool.browser_skips(file, stems, system="linux")) == 2  # not on Linux
+    for cls, name, why in (
+        ("tests.test_downloads", two, "no browser for Playwright here"),  # other words
+        ("tests.test_downloads", "test_another_of_the_file", words),  # another test
+        ("tests.test_harbour", two, words),  # another file
+    ):
+        other = _junit(tmp_path / "other.xml", [*CLEAN, (cls, name, SKIP.format(why))])
+        assert len(tool.browser_skips(other, stems, system="win32")) == 1, (cls, name, why)
 
 
 def test_the_guard_as_the_workflow_runs_it_passes_a_clean_file_and_fails_a_skip(tmp_path):

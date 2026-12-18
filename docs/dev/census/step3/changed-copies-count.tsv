@@ -36,3 +36,6 @@ a hidden options file at the root (.pytest.ini)	.pytest.ini	KILLED (1 failed)	af
 fast no browser	.github/workflows/fast-tier.yml	KILLED (1 failed)	carried fault 145
 fast browser guard never	.github/workflows/fast-tier.yml	KILLED (1 failed)	carried fault 145
 fast browser guard an echo	.github/workflows/fast-tier.yml	KILLED (1 failed)	carried fault 145
+meant on every system	tools/test_census.py	KILLED (1 failed)	the skips meant on Windows
+meant whatever the words	tools/test_census.py	KILLED (1 failed)	the skips meant on Windows
+meant any test of the file	tools/test_census.py	KILLED (1 failed)	the skips meant on Windows
