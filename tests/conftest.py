@@ -1098,12 +1098,12 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 90, the words' follow-up (the lead's nudges 286 and 287), each over the suite's
         # five seconds on three loaded workers, 2026-12-18: the brig on the gale's road hove to
         # (8.8 s); the tartanes' tack shifted and left in 17 kn and put about in 15 (11.9 and
-        # 10.8 s); the xebec's shape weighed in Carrick Road (10.5 s)
+        # 10.8 s); the xebec's shape weighed in Groix road (about ten seconds)
         "test_shorten_sail_refusal.py::test_reader_3_hove_to_the_sail_she_lies_by_is_kept_and_said",
         "test_tack_reading.py::test_xebec_1_the_tack_that_will_be_slow_is_told_at_ready_about_by"
         "_its_cause",
-        "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_cast_by_her"
-        "_helm",
+        "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"
+        "_under_her_lateens",
     }
 )
 

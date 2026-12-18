@@ -239,51 +239,36 @@ def set_storm_staysails(
     return "evolution.started", text, data
 
 
-def no_storm_staysails(ship: Ship, vocab: Vocabulary) -> str:
-    """`set the storm staysails` refused where she carries none: what her sail room holds in
-    their stead, and the order that serves (the lead's nudges 286 and 287, the xebec's finding 4:
-    refused four times in her gale day, "She carries no storm staysails in her sail room", with
-    her small lateens lying unbent in it). Her storm canvas that is bent in a sail's place (the
-    file's `in_place_of`: the xebec's small lateens, each in its large one's) is named while it
-    lies in her sail room with a spare there to bend in its place (the shift's own reading of her
-    stores, `ShiftScript._choose`), fore and aft, and the shift of the largest for its large one,
-    where its large one is bent and whole and the grammar takes the order for the two: `shift the
-    mainsail for the small mainsail`, which unbends the one and sways the other aloft, and given
-    next is carried out. A ship with no such canvas, or none in the room to bend, is told as
-    before, and one with it all bent already is told so. Old, for every ship: "She carries
-    no storm staysails in her sail room." """
-    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
-
-    spares = [
-        ship.sails[sid]
-        for sid in ship.groups.get("storm canvas") or []
-        if sid in ship.sails and getattr(ship.sails[sid], "in_place_of", None)
-    ]
-    if not spares:
-        return "She carries no storm staysails in her sail room."
-    # what lies in her sail room to bend: an unbent sail of her storm canvas with a spare in the
-    # room that fits its place (`SailRoom.fitting`, the shift's own reading: `ShiftScript._choose`),
-    # fore and aft
+def in_place_spares(ship: Ship, sails: list[Sail]) -> list[Sail]:
+    """Of these sails, those unbent that are bent in a bent sail's place (the file's
+    `in_place_of`, or the bending's own rule, `scripts._in_each_others_place`) with a spare in her
+    sail room to bend there (`SailRoom.fitting`, the shift's own reading: `ShiftScript._choose`),
+    fore and aft: the xebec's small lateens, each in its large one's place."""
     stores = sail_room(ship)
-    room = sorted(
-        (sl for sl in spares if sl.state is SailState.UNBENT and stores.fitting(sl.id)),
+    return sorted(
+        (
+            sl
+            for sl in sails
+            if sl.state is SailState.UNBENT
+            and _in_its_place(ship, sl) is not None
+            and stores.fitting(sl.id)
+        ),
         key=lambda sl: -sl.x_m,
     )
-    if not room:
-        if all(sl.state is not SailState.UNBENT for sl in spares):
-            names = errors.join_names([f"the {part_name(ship, sl.id)}" for sl in spares], "and")
-            return (
-                f"She carries no storm staysails, and her storm canvas, {names}, is bent already."
-            )
-        return "She carries no storm staysails in her sail room."
-    names = errors.join_names([f"the {part_name(ship, sl.id)}" for sl in room], "and")
-    held = (
-        f"She carries no storm staysails; her sail room holds {names}, each bent in its large "
-        "one's place"
-    )
-    for spare in sorted(room, key=lambda sl: -sl.area_m2):
-        large = ship.sails.get(spare.in_place_of)
-        if large is None or large.state in (SailState.UNBENT, SailState.BLOWN_OUT) or large.wrecked:
+
+
+def shift_that_serves(ship: Ship, spares: list[Sail], vocab: Vocabulary) -> str | None:
+    """The shift of the largest of these spares for the sail bent in its place, as said in her own
+    names (`shift the mainsail for the small mainsail`), where that sail is whole and the grammar
+    takes the order for the two and her sail room holds one to bend (`SailRoom.choose`): an order
+    that given next is carried out, unbending the one and swaying the other aloft. None where none
+    serves."""
+    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+    stores = sail_room(ship)
+    for spare in sorted(spares, key=lambda sl: -sl.area_m2):
+        large = _in_its_place(ship, spare)
+        if large is None or large.state is SailState.BLOWN_OUT or large.wrecked:
             continue
         line = f"shift the {part_name(ship, large.id)} for the {part_name(ship, spare.id)}"
         try:
@@ -291,8 +276,46 @@ def no_storm_staysails(ship: Ship, vocab: Vocabulary) -> str:
         except OrderError:
             continue
         if order.verb == "shift" and stores.choose(spare.id) is not None:
-            return f"{held}: '{line}' shifts it."
-    return f"{held}."
+            return line
+    return None
+
+
+def sail_room_words(ship: Ship, spares: list[Sail], vocab: Vocabulary) -> str:
+    """What she has to bend in place of what is bent, and the order that serves
+    (`in_place_spares`, `shift_that_serves`): "her sail room holds the small foresail, the small
+    mainsail and the small mizen, each bent in its large one's place: 'shift the mainsail for the
+    small mainsail' shifts it"."""
+    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+    names = errors.join_names([f"the {part_name(ship, sl.id)}" for sl in spares], "and")
+    held = f"her sail room holds {names}, each bent in its large one's place"
+    line = shift_that_serves(ship, spares, vocab)
+    return f"{held}: '{line}' shifts it" if line else held
+
+
+def no_storm_staysails(ship: Ship, vocab: Vocabulary) -> str:
+    """`set the storm staysails` refused where she carries none: what her sail room holds in
+    their stead, and the order that serves (the lead's nudges 286 and 287, the xebec's finding 4:
+    refused four times in her gale day, "She carries no storm staysails in her sail room", with
+    her small lateens lying unbent in it). Her storm canvas bent in a sail's place, with a spare in
+    the room to bend (`in_place_spares`), is named fore and aft, and the shift of the largest for
+    its large one (`shift_that_serves`), which given next is carried out. A ship with no such
+    canvas, or none in the room to bend, is told as before, and one with it all bent already is
+    told so. Old, for every ship: "She carries no storm staysails in her sail room." """
+    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+    canvas = [
+        ship.sails[sid]
+        for sid in ship.groups.get("storm canvas") or []
+        if sid in ship.sails and getattr(ship.sails[sid], "in_place_of", None)
+    ]
+    room = in_place_spares(ship, canvas)
+    if room:
+        return f"She carries no storm staysails; {sail_room_words(ship, room, vocab)}."
+    if canvas and all(sl.state is not SailState.UNBENT for sl in canvas):
+        names = errors.join_names([f"the {part_name(ship, sl.id)}" for sl in canvas], "and")
+        return f"She carries no storm staysails, and her storm canvas, {names}, is bent already."
+    return "She carries no storm staysails in her sail room."
 
 
 def _work_on(ship: Ship, sail_id: str) -> bool:
@@ -602,9 +625,28 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
         name = _name(ship, lateens[0])
         raise OrderError(
             f"Could not shorten sail: the {name} is the last sail she has set, and 'shorten sail' "
-            f"leaves it on her; 'take in the {name}' takes it in."
+            f"leaves it on her{_storm_canvas_offered(ship)}; 'take in the {name}' takes it in."
         )
     return []
+
+
+def _storm_canvas_offered(ship: Ship) -> str:
+    """At her last lateen, the storm canvas she carries in its stead, offered before the order
+    that leaves her under bare poles: "; her sail room holds the small foresail, the small
+    mainsail and the small mizen, each bent in its large one's place: 'shift the mainsail for the
+    small mainsail' shifts it" (`sail_room_words`), which given next is carried out; "" where her
+    storm canvas has nothing in the sail room to bend (the lead's nudge 290, the xebec's §38.7:
+    "the gale's road leads her to bare poles and never offers her the storm canvas she carries").
+    """
+    canvas = [
+        ship.sails[sid]
+        for sid in ship.groups.get("storm canvas") or []
+        if sid in ship.sails and getattr(ship.sails[sid], "in_place_of", None)
+    ]
+    room = in_place_spares(ship, canvas)
+    if not room:
+        return ""
+    return f"; {sail_room_words(ship, room, load_vocabulary())}"
 
 
 def shorten_sail_lines(ship: Ship, true_wind_kn: float | None) -> list[str]:

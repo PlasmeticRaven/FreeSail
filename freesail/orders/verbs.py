@@ -471,6 +471,9 @@ def _sail_evolution(
         reasons = [r for r in checks.values() if r]
         if len(reasons) == 1:
             raise OrderError(reasons[0][0].upper() + reasons[0][1:].rstrip(".") + ".")
+        said = _all_in_place(ship, verb, sails)
+        if said:
+            raise OrderError(said)
         raise OrderError(f"Nothing done: {errors.sentence_list(reasons)}.")
     runner = runner_of(ship)
     to_start = [sail for sail in sails if not checks[sail.id]]
@@ -754,6 +757,44 @@ def _countermand_the_taking_in(
     return runner.belay(ship, taking)
 
 
+def _all_in_place(ship: Ship, verb: str, sails: list[Sail]) -> str | None:
+    """A set of sails every one unbent with another bent in its place (`storm.in_place_spares`),
+    refused in one line: what her sail room holds and the shift that serves
+    (`storm.sail_room_words`). Before, `set the storm canvas` on the xebec said "... is unbent;
+    there is no sail on the yard. Bend one first" of each of her three small lateens in one line,
+    and `bend` is refused there (the lead's nudge 290)."""
+    from freesail.orders import storm
+
+    if verb != "set" or len(sails) < 2:
+        return None
+    spares = storm.in_place_spares(ship, sails)
+    if len(spares) != len(sails):
+        return None
+    words = storm.sail_room_words(ship, spares, load_vocabulary())
+    return f"None of them is bent: {words}."
+
+
+def _bent_in_its_place(ship: Ship, sail: Sail, vocab: Vocabulary) -> str | None:
+    """An unbent sail with another bent in its place (`storm.in_place_spares`: the xebec's small
+    lateens, each in its large one's), refused a set in words that say so and name the shift that
+    serves (`storm.shift_that_serves`), which given next is carried out: "the main small lateen is
+    unbent, in the sail room, with the main lateen bent in its place; 'shift the mainsail for the
+    small mainsail' shifts it". Before, "... is unbent; there is no sail on the yard. Bend one
+    first", and `bend` is refused there (the lead's nudge 290, the xebec's §38.7). None for every
+    other unbent sail."""
+    from freesail.orders import storm
+
+    if not storm.in_place_spares(ship, [sail]):
+        return None
+    large = storm._in_its_place(ship, sail)
+    if large is None:
+        return None
+    said = f"{resolve.the(ship, sail.id)} is unbent, in the sail room, with "
+    said += f"{resolve.the(ship, large.id)} bent in its place"
+    line = storm.shift_that_serves(ship, [sail], vocab)
+    return f"{said}; '{line}' shifts it" if line else said
+
+
 def _sail_check(
     ship: Ship, sail: Sail, verb: str, order: Order, mapping: dict[str, str], vocab: Vocabulary
 ) -> str | None:
@@ -778,6 +819,9 @@ def _sail_check(
     if sail.state is SailState.BLOWN_OUT and verb not in SAIL_SCRIPT_VERBS:
         return f"{name} is blown out and there is no sail to {verb}; shift it for a new one"
     if sail.state is SailState.UNBENT and verb not in SAIL_SCRIPT_VERBS:
+        spare = _bent_in_its_place(ship, sail, vocab) if verb == "set" else None
+        if spare is not None:
+            return spare
         return f"{name} is unbent; there is no sail on the yard. Bend one first"
     if verb == "scandalise":
         if sail.cls != "gaff":

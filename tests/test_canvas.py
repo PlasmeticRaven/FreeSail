@@ -24,6 +24,7 @@ from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.evolutions import Runner
 from freesail.evolutions.trim import set_sheet_angle
+from freesail.orders import storm
 from freesail.physics import strain as S
 from freesail.physics.sails import compute_sail_forces
 from freesail.physics.strain import apply_strain, strain_state
@@ -527,7 +528,16 @@ def test_every_new_sail_loads_bends_sets_and_takes_in(path):
     for sid in new:
         sail = ship.sails[sid]
         assert sail.state is SailState.UNBENT and sail.canvas_no is not None
-        with pytest.raises(OrderError, match="is unbent; there is no sail on the yard"):
+        # a sail with its working sail bent in its place is refused naming the shift that serves
+        # (the lead's nudge 290: `verbs._bent_in_its_place`); old, as every other, "... is unbent;
+        # there is no sail on the yard. Bend one first", where `bend` is refused
+        below = (
+            r"is unbent, in the sail room, with the .+ bent in its place; 'shift the .+ for the "
+            r".+' shifts it"
+            if storm.in_place_spares(ship, [sail])
+            else "is unbent; there is no sail on the yard"
+        )
+        with pytest.raises(OrderError, match=below):
             orders.handle(ship, f"set the {runner_name(ship, sid)}")
         bend_in_place(runner, ship, wind, sid)
         if sail.cls == "studding":
