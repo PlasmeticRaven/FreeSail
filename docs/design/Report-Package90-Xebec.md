@@ -1591,3 +1591,14 @@ Held, as §38 says, on the engine's follow-up.
 - **The cloud:** the check on 43e25715 is cancelled, moot beside 253d86f0's, which runs now.
 
 **Held** on the engine's follow-up, as §41 says.
+
+**The push check on 253d86f0: green** (run 50387766658, the fast tier on Linux, three shards:
+3,562, 3,374 and 4,379 passed; one xfailed, `test_agents`' decision 60). Windows is skipped on a
+push, as the workflow has it. Its 38 skips, read on every shard and counted by file and reason:
+- **30, "no browser for Playwright here"** (carried fault 145): `tests/test_harbour.py` 13,
+  `tests/test_ship_gl.py` 8 and `tests/test_page_keys.py` 9. Those three files run here with
+  Chromium: 122 pass, none skipped (§41).
+- **8, the hull tests' base commit f5be9110 not in the cloud's shallow checkout:**
+  `tests/test_hull_brig.py` 2, `_cutter` 1, `_frigate` 1, `_lugger` 1, `_schooner` 2 and `_smack`
+  1. Her hash touches none of those hulls. Here, with the commit present, those six files pass
+  whole: 177 pass, none skipped.
