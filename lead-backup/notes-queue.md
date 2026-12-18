@@ -2025,3 +2025,6 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - I told the owner at 16:49 I would bring the documents in under my own commit message: TELL THE OWNER I sent it back instead, and why.
 - CHECK 2159 at 16:52: green Linux 1, Windows 0, Windows 1; running Linux 0, Linux 2, Windows 2. TRUNK 2163: six running.
 - 148's code reader at 16:51: 15 plants; uncaught so far P4, P7b, P8b, P8c, P10 (trying test_mcp_server + test_harbour + test_knowledge fast). Expect findings.
+
+== 18 Dec, written 16:54 UTC ==
+- OWNER (16:53): "Card may stand" (asked: "May the name of your graphics card stand in that playtest record, or should it stay out?"). Recorded in CarriedForward (beside the corsair entry) and sent as NUDGE 274 (trunk e74c87e0): the documents hash now mends TWO things (commit subject; wale below the ports). NEXT NUDGE 275.
