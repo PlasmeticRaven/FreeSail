@@ -47158,3 +47158,32 @@ Branch `claude/pkg-142`, from the trunk at 30f89cf0. The moved pin and the chang
 | `freesail/core/checkpoint_names.py` (truth 7-606's list; written by `tools/checkpoint_names.py --write`, never by hand) | 336 names (30f89cf0) | 337: `("freesail.combat.boarding", "Fight")`, the one line of the file's diff; the tool run with `--jobs 4` (922 s), the loader as strict as before | the census given a boarding (`boarding_world`), whose checkpoint holds the fight on deck, plain data now (the two ships by their ids) |
 | truth 7-606's census cases (`tests/test_known_truths.py`, `_census_cases`) | the kept saves, each scenario at ten minutes, a fight, a port, the far world, the wardroom, a practice, a boat away and a shot hole plugged | the same, and `a-boarding` (`census_of_boarding`) and `the-everyday-orders` (`census_of_orders`) | the boarding above, and the everyday orders (the well sounded, cleared for action, hove to and filled away, the colours struck), which give five of the extra stores' register's rows their world |
 | `tests/test_fight.py::test_cast_off_is_refused_while_her_boarders_are_on_our_deck` | `assert f is not None and f.defender is w.ship` | `assert f is not None and B.side_of(f, w.ship, w) == "defender"` | the `Fight` holds no ship: which side a ship is on is asked of `side_of`, by the attacker's id; the same assertion, of the same ship |
+
+A cast ordered while she comes to an anchor waits its turn behind the anchoring ("'Heave the lead' will follow 'come to anchor'"), and does not delay the let-go. But the anchoring does wait behind a cast already in hand when the `when` fires, as before: at seed 7, tick 212351, "'Come to anchor' will follow 'heave the lead', which the hands are still at.", a wait of 14 s (11 s at seed 3, 2 s at seed 1, as in the four seeds' list above). *Corrected on the lead's list of 18 December, 10:28 (the road's reader): this paragraph first said the anchoring does not wait behind the book's own casts.*
+  - the anchoring ordered once, by a cast under seventeen fathoms no more than a minute old (in these built cases, 20 s). *Corrected on the lead's list of 18 December, 10:28: the sailed anchoring reads an older cast, since the lead goes every two minutes: 106 s old at seed 7, 109 s at seed 3, 118 s at seed 1 and 35 s at seed 11 (the four seeds' list above: the cast's tick against the order's). The sailed test asserts only that the cast came after all hands were called. This line first read as if the minute held of the passage too;*
+## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC, and the ruling of 16:28 UTC)
+
+**The fault.** `Planner.legs_for` sailed a destination port's from-sea track whole, wherever she lay. The crewed stranger of `tests/test_ports.py` lies in Carrick Road, bound for Falmouth. So does the Fly of `tests/test_ship_changed.py`. Both were planned out past Pendennis Point and back.
+
+**The rule as ruled (A, arrived where she lies).** A ship bound for a port, given no departure, that has arrived is planned the anchorage alone and comes to an anchor where she lies. "Arrived" has two conditions:
+- she is within the anchorage leg's own `reached_nm`, 0.5 nm (`Planner._port_track`);
+- she floats on her swinging circle with `BERTH_UNDER_KEEL_M` at the lowest tide (`regimes.floats_on_her_circle`), by her own figures.
+
+Without figures the plan is the trunk's. No new number is introduced.
+- **Code:** `freesail/world/captains.py` (`legs_for`'s `figures`, `Planner.arrived`, `Planner._anchorage_leg`, `Captain._plan`, `Captain._passage`, `Captain._berth_figures`) and `freesail/world/brains.py` (`FarCaptain._plan`, `FarCaptain._berth_figures`).
+- **B is dropped.** On the B tree (`3f1a709e`) the Fly sailed a clear leg and struck the Lugo rock at 1141 by her own delayed wear. That is a fault in the captains' sailing in pilot water, reported and not mended (report, section 3).
+
+**Old beside new** (the report, section 7):
+- **The shipped runs:** 66 runs (49 scenarios and 17 regatta courses), 328 calls and 252 distinct plans. Every call was made with her figures, and none changed. They are identical run for run to the B rule's measure.
+- **The test-built worlds:** recorded as far as the lead's stop of 21:02. The changed calls are the Fly where she lies (five files), the stranger, and the trader at Torbay's anchorage (truth 7.790, whose plan is set by hand after; no assertion moves).
+- **The recorder did not cover the rest; the cloud's whole run does.**
+- **No pinned day or passage moved.**
+
+**Carried fault 147** (the report, section 3): the order to wear is held in the queue, 33 s behind 'heave the lead' and then 271 s behind the trim's bracing, short-handed. The wear's own run was 54 s.
+
+**Moments moved in tests, old beside new (the reasons are in the report, section 6):**
+- `test_ship_changed`, the Fly's take-up: 1140 under A, 2100 on the trunk. Her weigh is begun at 2041 under A, 2597 on the trunk. The test is unchanged.
+- `test_ship_changed`, the third boat: the take-up is at 1200 under A, 2160 on the trunk. The launch is "four cables off" under A, "a mile off" on the trunk. The launch is now found before the take-up, and every assertion is kept.
+- `test_ports`, the stranger: 1.40 nm from the quay under A, 1.15 nm on the trunk. Her boat is back at 11:44:01 under A, 11:37:01 on the trunk. The ruling (a) edit of 10:37 is kept.
+
+These are for the lead's reader to pass.

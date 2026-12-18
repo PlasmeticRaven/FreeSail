@@ -144,6 +144,14 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # player's ship boarded (18 s) and two far hulls fighting, followed three ways (38 s)
         "test_boarding_checkpoint.py::test_truth_7_908_f_boarded_by_the_hull_the_drivers_follow_the_sides_hold",
         "test_boarding_checkpoint.py::test_truth_7_908_g_two_far_hulls_fight_as_on_the_trunk_whichever_the_drivers_follow",
+        # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
+        # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
+        *(
+            "test_captains.py::test_fault_135_a_brig_where_the_fly_lies_comes_to_an_anchor_"
+            f"where_she_lies[{w}]"
+            for w in ("225.0", "135.0", "0.0")
+        ),
+        "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
         # package 138: the strike between two ticks, an hour and forty minutes of the first
         # action played and loaded (34 s)
         "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",

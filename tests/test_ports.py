@@ -2288,6 +2288,14 @@ def test_a_crewed_stranger_in_carrick_road_deals_with_the_port_by_her_own_boat()
     assert w.readings.words("boat") == "the launch at the booms"
     # her captain ashore at full detail, found at the quay with the world's people there
     cap = crew.people.captain
+    # fault 135: she now anchors where she lay, in Carrick Road, and her boat is back inside
+    # the noon sight's window; before, her plan sailed her six minutes toward the sea and
+    # she anchored nearer the quay. Her captain goes ashore once he is no longer at the
+    # sight (a captain at anchor held by the sight is carried fault 138)
+    for _ in range(60):
+        if not cap.occupied:
+            break
+        w.run(60)
     e = crew.submit("go ashore")
     assert e.kind != "order.rejected", e.text
     for _ in range(240):
