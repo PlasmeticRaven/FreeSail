@@ -301,6 +301,26 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
         "rig": "a tartane",
         "what": "a King's tartane, armed, a guarda-costa",
     },
+    # package 90 (docs/design/Design-Ship-Polacre.md §9): the polacre, the Mediterranean trader
+    # under a lateen fore, a square pole main and a lateen mizen, and the armed trader of her own
+    # file; the Spanish navy's polacre of war of the same hull in a file of her own (one class in
+    # two roles). The tops make out a polacre at the rig's distance by her pole masts with no tops
+    # and her raked lateen fore (JUDGEMENT on the words, Pol-D §9); the plain row first
+    "polacre": {
+        "file": "data/ships/polacre.yaml",
+        "rig": "a polacre",
+        "what": "a polacre, a Mediterranean trader, deep laden",
+    },
+    "armed polacre": {
+        "file": "data/ships/polacre.yaml",
+        "rig": "a polacre",
+        "what": "a polacre, an armed trader, three ports a side",
+    },
+    "polacre of war": {
+        "file": "data/ships/polacre-of-war.yaml",
+        "rig": "a polacre",
+        "what": "a polacre of war, five ports a side and chase guns in her bow",
+    },
     # package 90 (docs/design/Design-Ship-Diana.md §8): the corvette Diana, the Danish light
     # frigate of 1804 in the Spanish navy to 1832. The tops make out a ship at her rig's distance,
     # a frigate's class until made out (JUDGEMENT, held as designed by the lead's nudge 32: her
@@ -431,6 +451,20 @@ _DESCRIPTION_WORDS = {
     "garda-costa": "guarda-costa tartane",
     "a guarda-costa tartane": "guarda-costa tartane",
     "guarda-costa tartane": "guarda-costa tartane",
+    # package 90 (Design-Ship-Polacre.md §9): her rig's word, the Italian ("polacca"), the Spanish
+    # ("polacra") and James's "polacre-ship"; the armed trader's and the polacre of war's
+    "a polacre": "polacre",
+    "polacre": "polacre",
+    "a polacca": "polacre",
+    "polacca": "polacre",
+    "a polacra": "polacre",
+    "polacra": "polacre",
+    "a polacre-ship": "polacre",
+    "polacre-ship": "polacre",
+    "an armed polacre": "armed polacre",
+    "armed polacre": "armed polacre",
+    "a polacre of war": "polacre of war",
+    "polacre of war": "polacre of war",
     # package 90 (Design-Ship-Diana.md §8.2): the corvette's words and the ship-sloop's; never "a
     # sloop of war" (the brig-sloop's), "a light frigate" or "a frigate", which would rank her a
     # frigate made out
