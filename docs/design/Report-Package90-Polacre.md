@@ -1955,3 +1955,78 @@ alone, both files by it; every other committed file is byte for byte. Old beside
 
 **Next:** her tiers, with the slow tier and `every_hull`; then the trunk merged, the report, and
 her hash named.
+
+## 27. 2026-12-18: P-9's gate under stage 1, and her hash
+
+Nudge 270 (the owner's "Adopt stage 1"; `docs/gates/README.md`, "What gates a merge, a night and
+a gate") came while her tiers ran. Her fast tier had run whole. Her whole slow tier, begun at
+13:00, was stopped at 13:35 by its word, with nothing read from it. What rule 1 asks of a builder
+is below.
+
+### 27.1 Lint and format
+
+`ruff check` and `ruff format --check` on her generator, her module and the heave-to guard:
+clean. The hash's difference from the trunk holds no CR, and no line of the three is over 100
+characters.
+
+### 27.2 The tests added or changed, and her slow tests
+
+On 9c43b6ea (P-9 before the trunk's merge), on four workers, `--dist loadgroup`:
+- **Her fast tier whole** (11:26 to 13:00, six chunks): 10,998 passed, 1 xfailed, none failed.
+  The xfail is the trunk's own mark (`test_agents`, decision 60).
+- **Her module** (`tests/test_polacre.py`, `--slow`, 117 tests: 24 fast, 93 slow): all passed.
+  Among them are the tests P-9 added or changed: the clew on her rail and its area, M1's heel
+  abeam for each file, the polar's pins, the heave-to alone, truth 12's road, her 32 roads of the
+  heave-to's table by night, and her tack table (truth 7-724's 28 rows, her odds and her wear).
+- **The every-hull tests that take her in** (`--slow -m every_hull`, 222 of 1,688): all passed.
+  - 144 are her own rows of tests run file by file: the trader's 74 and the polacre of war's 70.
+    The heave-to guard's two records, printed again for P-9, are among them.
+  - 78 run over every file at once, or by port or by case.
+  - The other 1,466 are rows of other files alone, and were not run.
+- **The slow tests that name her outside those:** the sails held by her masts
+  (`tests/test_ship_gl.py`, both files): passed.
+- **The slow tests that read every file without the every-hull mark**, found by reading the slow
+  tests' code: truth 7-590 (the ranges audit's known list, her rows in it), the range audit's
+  quick loader over every file, and truth 27 with the files' ratings (P-9 moves two of her
+  ratings; truth 27 sails another ship's royals): 3 passed.
+- In all, 344 passed and none failed.
+
+On 71e2a387, the trunk merged: the same, with the heave-to guard's file whole (24 files). 366
+passed, none failed.
+
+### 27.3 The trunk merged
+
+- The trunk at 1d6dd421 is merged at 71e2a387 with no conflict: nothing it changed since fd628e0d
+  is a file of hers.
+- Its code touches no figure of hers: the rules' fingerprint leaves out the heights' tiles
+  (package 147), and the coast's truths are renumbered in `tests/conftest.py` and in their tests.
+- On the merged tree:
+  - `gen_ships` writes 24 of 24 byte for byte;
+  - under `data/`, only her two files differ from the trunk;
+  - both load under `-W error`, and `check_viewer_guns` is clean.
+
+### 27.4 What the hash touches (rule 5)
+
+- It touches her generator, her two files, her module and her two records in
+  `tests/test_heave_to_guard.py`, printed again with the test's code unchanged. It also touches
+  her section of `docs/dev/TuningNotes.md` and this report.
+- As I read it, nothing of the shared core is touched: not time, the world's shared state, the
+  physics, saves or replay, a fixture shared across files, `tests/conftest.py`, a marker, a
+  workflow or a dependency.
+- Her effects end at the tests that load her files, which are those of §27.2. The heave-to guard
+  is a guard by its name: it holds each file's heave-to, and judges no test. The lead decides
+  from the staged difference.
+
+### 27.5 The push check
+
+Run 50308157023 (`checks`: the fast tier on Linux, three shards) on 71e2a387, started by the
+merge's push at 13:46 and queued on a full cloud at 13:55. It is let run, not cancelled.
+
+### 27.6 Her name
+
+**Held on the push check.** She is named here when run 50308157023 is green.
+
+**P-9 is to be 71e2a387** on `claude/pkg-90-polacre-clew`: her fore lateen's clew on her rail by
+rule, with S1 and M1, on the trunk at 1d6dd421. Every figure that moved is old beside new in her
+TuningNotes section and in §26.2; the merge moved none. The commits after it touch this report
+alone.
