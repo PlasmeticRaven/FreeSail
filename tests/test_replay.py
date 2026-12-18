@@ -268,11 +268,15 @@ def test_a_save_and_its_checkpoint_carry_the_builds_stamp(tmp_path):
     assert world_mod.build_words(stamp) == f"{world_mod.BUILD_NAME}, rules {stamp['rules']}"
 
 
-def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings(tmp_path):
-    """Item 1's set: every `freesail/**/*.py` and every data file but the chart's tiles, in
-    path order, CR LF made LF; nothing of the caches. Worked once a process and well
-    under a tenth of a second (measured: three hundredths on the owner's machine)."""
-    import time
+def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings(
+    tmp_path, monkeypatch
+):
+    """Item 1's set: every `freesail/**/*.py` and every data file but the chart's tiles and
+    its heights' tiles (package 147: the manifest that lists each with its SHA-256 is read),
+    in path order, CR LF made LF; nothing of the caches. Worked once a process, by one read of
+    each of those files and of no other (it was timed, "well under a tenth of a second",
+    three hundredths on the owner's machine: the files read are counted now)."""
+    from pathlib import Path
 
     from freesail.core import world as world_mod
 
@@ -280,19 +284,23 @@ def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings
     (root / "freesail" / "core").mkdir(parents=True)
     (root / "freesail" / "__pycache__").mkdir()
     (root / "data" / "charts" / "tiles" / "3").mkdir(parents=True)
+    (root / "data" / "charts" / "heights" / "1s").mkdir(parents=True)
     (root / "freesail" / "core" / "a.py").write_bytes(b"x = 1\ny = 2\n")
     (root / "freesail" / "b.py").write_bytes(b"z = 3\n")
     (root / "data" / "v.yaml").write_bytes(b"verbs:\n  haul: 1\n")
     (root / "data" / "charts" / "manifest.yaml").write_bytes(b"tiles: [t]\n")
     (root / "data" / "charts" / "tiles" / "3" / "t.npz").write_bytes(b"\x00\x01")
+    (root / "data" / "charts" / "heights" / "1s" / "h.npz").write_bytes(b"\x04\x05")
+    (root / "data" / "charts" / "heights" / "LICENCE.md").write_bytes(b"the notice\n")
     first = world_mod.fingerprint_of(root)
     assert len(first) == 16
     # a Windows checkout: the same files with CR LF
     (root / "freesail" / "core" / "a.py").write_bytes(b"x = 1\r\ny = 2\r\n")
     (root / "data" / "v.yaml").write_bytes(b"verbs:\r\n  haul: 1\r\n")
     assert world_mod.fingerprint_of(root) == first
-    # the tiles and the caches are not in it
+    # the tiles, the heights' tiles and the caches are not in it
     (root / "data" / "charts" / "tiles" / "3" / "t.npz").write_bytes(b"\x02\x03")
+    (root / "data" / "charts" / "heights" / "1s" / "h.npz").write_bytes(b"\x06\x07")
     (root / "freesail" / "__pycache__" / "a.py").write_bytes(b"cached = 1\n")
     (root / "freesail" / "notes.txt").write_bytes(b"not code\n")
     assert world_mod.fingerprint_of(root) == first
@@ -303,14 +311,50 @@ def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings
     (root / "data" / "charts" / "manifest.yaml").write_bytes(b"tiles: [u]\n")
     third = world_mod.fingerprint_of(root)
     assert third not in (first, second)
+    # the heights' notice is data like any other: in it
+    (root / "data" / "charts" / "heights" / "LICENCE.md").write_bytes(b"the notice, amended\n")
+    fourth = world_mod.fingerprint_of(root)
+    assert fourth not in (first, second, third)
+    third = fourth
     (root / "freesail" / "b.py").rename(root / "freesail" / "c.py")
     assert world_mod.fingerprint_of(root) not in (first, second, third)
-    # this tree's own, timed afresh
+    # this tree's own, worked afresh, and what it costs counted in the files it reads
+    # (package 128, step 3, line 5: it was timed, under half a second, and failed on the
+    # cloud's busy runners on both systems on 3 December): every rule and every data file
+    # once, no tile of the chart nor of its heights and nothing of the caches; and worked
+    # once a process. Package 147 (the heights' tiles out, the lead's 2026-12-18, 06:34): 825
+    # files and 29,291,850 bytes read on the trunk at 3f57d99b, 744 and 22,846,734 after (the
+    # 81 tiles out, 6,445,443 bytes; their notice stays in)
     kept = world_mod.rules_fingerprint()
-    world_mod._BUILD_RULES = None
-    t0 = time.perf_counter()
+    here = Path(world_mod.__file__).resolve().parents[2]
+    tiles = here / "data" / "charts" / "tiles"
+    heights = here / "data" / "charts" / "heights"
+    rules = {p for p in (here / "freesail").rglob("*.py") if "__pycache__" not in p.parts}
+    data = {
+        p
+        for p in (here / "data").rglob("*")
+        if p.is_file()
+        and tiles not in p.parents
+        and not (heights in p.parents and p.suffix == ".npz")
+    }
+    assert len(rules) > 100 and len(data) > 100 and any(tiles.rglob("*.npz"))
+    assert any(heights.rglob("*.npz")) and (heights / "LICENCE.md") in data
+    read: list[tuple[Path, int]] = []
+    plain = Path.read_bytes
+
+    def counted(self: Path) -> bytes:
+        got = plain(self)
+        read.append((self.resolve(), len(got)))
+        return got
+
+    monkeypatch.setattr(Path, "read_bytes", counted)
+    monkeypatch.setattr(world_mod, "_BUILD_RULES", None)
     assert world_mod.rules_fingerprint() == kept
-    assert time.perf_counter() - t0 < 0.5
+    assert sorted(p for p, _ in read) == sorted(rules | data)  # each once, and no other
+    # the tiles are some four hundred megabytes; the rules and the data, twenty
+    assert sum(n for _, n in read) < 64_000_000
+    read.clear()
+    assert world_mod.rules_fingerprint() == kept and not read  # kept, not worked again
 
 
 def test_a_save_is_loaded_to_an_earlier_tick_and_goes_on_from_there(tmp_path):

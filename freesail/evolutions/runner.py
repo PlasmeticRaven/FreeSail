@@ -101,6 +101,8 @@ from freesail.evolutions import expr, registry
 from freesail.evolutions import trim as yard_trim
 from freesail.evolutions.scripts import (
     BRACED_WITH_THE_SAIL,
+    CANVAS_WAIT_LIMIT_S,
+    CANVAS_WAITED_S,
     HANDED_ON,
     HELD_TO_PAY_OFF,
     HELM_MANOEUVRES,
@@ -110,6 +112,7 @@ from freesail.evolutions.scripts import (
     Script,
     _world_of,
     brace_for_the_course,
+    canvas_work,
     has_whole_lateen,
     helm_lost,
     helm_words,
@@ -503,6 +506,37 @@ class Runner:
 
     # -- the contract --------------------------------------------------------
 
+    def refusal(
+        self, ship: Ship, evolution_id: str, subject_id: str, params: dict[str, Any] | None = None
+    ) -> str | None:
+        """The words `start` would refuse this order in before queueing or beginning it (no such
+        work, it does not apply here, or the hands it names are too few for it, `_check_party`),
+        or None; nothing is started, counted or said. Read by an order that starts other work for
+        it first (a heave-to's lying-to canvas, `orders.verbs`; the lead's nudge 188), so that
+        nothing is left started for an order refused."""
+        evo = registry.get(evolution_id)
+        if evo is None:
+            return f"There is no such evolution as '{evolution_id}'."
+        try:
+            subject, sid = self._resolve_subject(ship, subject_id)
+            self._check_applies(evo, subject, sid, ship)
+            merged = dict(evo.params)
+            merged.update(params or {})
+            inst = Instance(evo=evo, subject=subject, subject_id=sid, params=merged)
+            if evo.script is not None:
+                script_cls = SCRIPTS.get(evo.script)
+                if script_cls is None:
+                    return f"'{evolution_id}' names an unknown script '{evo.script}'."
+                inst.script = script_cls(ship, merged, self._timing(ship, evo))
+            if self._crew(ship) is not None:
+                inst.want = hands.CrewRequest.from_mapping(self._crew_line_of(ship, inst))
+                self._check_party(ship, inst)
+        except OrderError as e:
+            return str(e)
+        except hands.CrewRequestError as e:
+            return f"{evolution_id}: {e}"
+        return None
+
     def start(
         self,
         ship: Ship,
@@ -733,6 +767,7 @@ class Runner:
             else:
                 self._tick_steps(ship, inst, dt)
         self._start_waiting(ship)
+        self._canvas_waits(ship, dt)
         if "hove_to" in ship.extra or "lying_to.hands" in ship.extra:
             # lying to, the watch tends the helm and the sheets (package 37f)
             keep_lying_to(ship, dt, wind, self)
@@ -1343,7 +1378,10 @@ class Runner:
             inst.script.begin(self._format_context(inst))
             self._note(ship, inst, inst.evo.on_start)
             return True
-        if not inst.params.get("log_group"):  # the order's own line said it for the group
+        # the order's own line said it: for the group, or a heave-to's for the reefs of her
+        # lying-to canvas and the sails it sets (`scripts.canvas_work`; the lead's nudges 188
+        # and 224)
+        if not inst.params.get("log_group") and not canvas_work(inst.params):
             self._note(ship, inst, inst.evo.on_start)
         self._enter_next_step(ship, inst)
         return True
@@ -1817,8 +1855,9 @@ class Runner:
             brace_for_the_course(ship, self)
 
     def _fail(self, ship: Ship, inst: Instance, reason: str) -> None:
+        left = self._lateens_handed_on(ship, inst)
         self._remove(ship, inst)
-        self._note(ship, inst, inst.evo.on_fail, reason=reason)
+        self._note(ship, inst, inst.evo.on_fail, reason=reason, left=left)
         key = inst.params.get("log_group")
         if key:
             self._group_done(ship, inst, key)
@@ -1829,6 +1868,31 @@ class Runner:
             from freesail.orders.navigation import course_tack_missed
 
             course_tack_missed(ship, inst.params)
+
+    def _lateens_handed_on(self, ship: Ship, inst: Instance) -> str:
+        """A manoeuvre given up with a whole lateen's change in hand (package 90, the lead's nudge
+        181; the xebec's report §19): each yard whose change is begun is handed on to be finished
+        in its time and each not yet begun left on its mast, as a belay leaves them
+        (`LateenChange.belay`, `Script.handed_on`, `_hand_on`), and the words of how they are
+        left (`LateenChange.belay_words`) returned for the line that gives it up, so that nudge
+        46's rule, no sail left in its gear without a line that names it, holds however the work
+        ends. Before, a wear given up by its limit with its change begun removed the work and
+        left the yard in its gear, unsaid, for the rest of the day. The script's own `belayed`
+        is not called: on the work it serves beside the lateens it lets go a capstan's pawl,
+        rigs in a boom or frees a boat, none of which a give-up asks. "" with no change in hand,
+        and for all other work, as before."""
+        script = inst.script
+        lateens = getattr(script, "lateen_change", None) if script is not None else None
+        if inst.waiting or lateens is None or lateens.done:
+            return ""
+        left = lateens.belay_words()
+        lateens.belay()
+        aloft = getattr(script, "aloft", False)
+        for evolution_id, subject_id, params in script.handed_on(
+            self._last_factor * self._crew_factor(inst, aloft)
+        ):
+            self._hand_on(ship, inst, evolution_id, subject_id, params)
+        return left
 
     def _refused(self, ship: Ship, inst: Instance, reason: str) -> None:
         """Work that waited its turn and could not begin when it came (a precondition
@@ -2007,6 +2071,59 @@ class Runner:
             "brace_deg": {sid: round(d, 1) for sid, d in done},
         }
         ship.note(outcome.severity, outcome.kind, text, None, data)
+
+    def _canvas_waits(self, ship: Ship, dt: float) -> None:
+        """A heave-to's own work for her lying-to canvas (`canvas_work`) waiting for hands, the
+        heave-to behind it: its time waited counted, and past the heave-to's own limit
+        (`CANVAS_WAIT_LIMIT_S`) it is belayed and said, and the heave-to lays her to under what she
+        has, or is refused in its own words where a sail it lays aback is not set (the lead's nudge
+        233, A5: the wait was never said and had no limit, nor the heave-to's behind it). Its wait
+        is counted from its own turn: not while hands are at the work it waits its turn behind
+        (`_waits_its_turn`)."""
+        for inst in list(self.instances):
+            if not (canvas_work(inst.params) and inst.waiting and not inst.paused):
+                continue
+            if inst.waiting_for != WAITING_FOR_HANDS or self._waits_its_turn(ship, inst):
+                continue
+            waited = float(inst.params.get(CANVAS_WAITED_S, 0.0)) + dt
+            inst.params[CANVAS_WAITED_S] = waited
+            if waited < CANVAS_WAIT_LIMIT_S:
+                continue
+            doing = self._doing(inst)
+            self._remove(ship, inst)
+            ship.note(
+                "notable",
+                "evolution.belayed",
+                f"Belayed {doing}: no hands have come for it in ten minutes, and 'heave to' lays "
+                "her to under what she has.",
+                inst.subject_id,
+                {"evolution": inst.evo.id, "subject": inst.subject_id, "canvas": True},
+            )
+
+    def _waits_its_turn(self, ship: Ship, inst: Instance) -> bool:
+        """Whether hands are at work this work waits its turn behind: work given before the order
+        that gave it (her weighing, which a heave-to given as she weighs waits behind), or that
+        order's other work, which its line says is done "in turn". Work held (paused) is in no
+        one's way. Counted from the order, the trader's reef of her main topsail (her file at
+        `e9ea7836`, sixteen hands), given 30 s after she was aweigh in 20 and 25 kn, was belayed
+        at the limit while her hands were still catting and fishing the anchor, and her foresail's
+        in 15 kn while they set and close-reefed her main topsail in turn before it; she lay to
+        with each unreefed."""
+        crew = self._crew(ship)
+        if crew is None:
+            return False
+        first = min(
+            (o.order for o in self.instances if inst.given is not None and o.given == inst.given),
+            default=inst.order,
+        )
+        ahead = {
+            o.inst_id
+            for o in self.instances
+            if o is not inst
+            and not o.paused
+            and (o.order < first or (inst.given is not None and o.given == inst.given))
+        }
+        return bool(ahead) and any(s.at in ahead for s in crew.sailors)
 
     def _remove(self, ship: Ship, inst: Instance) -> None:
         if inst in self.instances:
@@ -2306,7 +2423,12 @@ class Runner:
                 else:
                     inst.wait_line = self._waiting_line(ship, inst, got)
                 data = self._hands_data(inst, got)
-                ship.note(severity, "evolution.waiting", inst.wait_line, inst.subject_id, data)
+                if not (canvas_work(inst.params) and self._at_its_order(inst)):
+                    # a reef of a heave-to's lying-to canvas, or a sail it sets, waiting at the
+                    # order waits its turn for hands inside it, as its line at the order says (the
+                    # lead's nudges 188 and 224); waiting after it, said as any work's wait is (the
+                    # lead's nudge 233, A5: never said before)
+                    ship.note(severity, "evolution.waiting", inst.wait_line, inst.subject_id, data)
             return False
         if inst.evo.id in HELM_MANOEUVRES and self._to_the_conn(ship, crew, inst):
             # the hands of the work held by the post's going to the conn are the manoeuvre's
@@ -2341,6 +2463,11 @@ class Runner:
             self._after_all_hands(ship, inst)
             inst.held_up = False
         return True
+
+    def _at_its_order(self, inst: Instance) -> bool:
+        """Whether the order that started the work is being carried out now (`giving`): the
+        order's own line says what happens to it then."""
+        return inst.given is not None and inst.given == self._giving
 
     def _spar_work_in_hand(self) -> list[Instance]:
         """The work on a spar carried away going on with its hands (`SPAR_WORK_BELAYED`)."""
@@ -2828,7 +2955,12 @@ class Runner:
     # -- log text ----------------------------------------------------------------------
 
     def _note(
-        self, ship: Ship, inst: Instance, outcome: registry.Outcome, reason: str = ""
+        self,
+        ship: Ship,
+        inst: Instance,
+        outcome: registry.Outcome,
+        reason: str = "",
+        left: str = "",
     ) -> None:
         reason = reason.rstrip(".")  # the templates end "{reason}." themselves
         template = outcome.log
@@ -2839,6 +2971,10 @@ class Runner:
         data: dict[str, Any] = {"evolution": inst.evo.id, "subject": inst.subject_id}
         if reason:
             data["reason"] = reason
+        if left:
+            # the lateens a manoeuvre given up left in hand, named (`_lateens_handed_on`)
+            text = f"{text.rstrip('.')}; {left}."
+            data["lateens_left"] = left
         if inst.script is not None:
             data.update(inst.script.data())
         severity = outcome.severity
