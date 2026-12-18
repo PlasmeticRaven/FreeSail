@@ -1,0 +1,229 @@
+"""Package 135, step 7 (docs/design/Plan-Package135-Steps.md, "Step 7: the coast"): the coast in
+sight served for the WebGL view (`freesail/api/viewer_coast.py`, `GET /api/coast`).
+
+- **At its true place from her:** land of the chart's heights served where it truly lies from
+  her, in metres north and east, at the height the chart's reader gives it; and moved by her
+  own run when she moves.
+- **Against the pilot's piece:** the heights served off Cartagena beside the pilot's own piece
+  of coast (`tests/fixtures/coast-cartagena-pilot.json`, its licence beside it: the WebGL
+  pilot's `client/coast-cartagena.json`, the plan's comparison, not the game's source).
+- **The stand-in** where the chart has land and no layer is built, and none where it has water.
+- **The payload:** no latitude or longitude, no step in degrees, and no named point of the land.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from freesail.api import viewer_coast as V
+from freesail.api.session import make_world
+from freesail.core.world import Scenario
+from freesail.world.geo import Position, bearing_and_distance
+
+ROOT = Path(__file__).resolve().parents[1]
+PILOT_PIECE = ROOT / "tests" / "fixtures" / "coast-cartagena-pilot.json"
+OFF_CARTAGENA = (37.572, -0.982)  # in the harbour's approach, Galeras and Navidad near
+
+
+def _world(lat: float, lon: float, region: str = "mediterranean-west"):
+    scenario = Scenario(
+        wind_speed_kn=12.0, region=region, position={"lat_deg": lat, "lon_deg": lon}
+    )
+    return make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), scenario)
+
+
+def _rings(served: dict) -> list[dict]:
+    out = []
+    for r in served["rings"]:
+        n = r["n"]
+        kinds = np.frombuffer(base64.b64decode(r["kinds"]), np.uint8).reshape(n, n)
+        dm = np.frombuffer(base64.b64decode(r["heights_dm"]), "<u2").reshape(n, n)
+        out.append({**r, "kind": kinds & 0x7F, "inside": kinds >= 0x80, "h": dm / 10.0})
+    return out
+
+
+def _cell(ring: dict, north: float, east: float) -> tuple[int, int] | None:
+    i = math.floor((north + ring["half_m"]) / ring["cell_m"])
+    j = math.floor((east + ring["half_m"]) / ring["cell_m"])
+    return (i, j) if 0 <= i < ring["n"] and 0 <= j < ring["n"] else None
+
+
+def _offset(own: Position, p: Position) -> tuple[float, float]:
+    bearing, dist = bearing_and_distance(own, p)
+    b = math.radians(bearing)
+    return dist * math.cos(b), dist * math.sin(b)
+
+
+@pytest.fixture(scope="module")
+def cartagena():
+    w = _world(*OFF_CARTAGENA)
+    return w, V.coast_view(w)
+
+
+def test_the_land_served_lies_where_it_truly_lies_from_her_at_the_readers_height(cartagena):
+    """Each held sample of the near ring's 1" layer within it, found by its true bearing and
+    distance from her (`geo`), falls in a cell served as land, at the height the chart's reader
+    gives that point to within the near cell's own slope; and none is served as water."""
+    w, served = cartagena
+    near = _rings(served)[0]
+    assert near["cell_m"] == V.RINGS[0][1]
+    chart, own = w.chart, w.position
+    rng = np.random.default_rng(1805)
+    checked, off = 0, []
+    for _ in range(4000):
+        n, e = rng.uniform(-0.95, 0.95, 2) * near["half_m"]
+        p = Position(
+            own.lat_deg + n / V.M_PER_DEG,
+            own.lon_deg + e / (V.M_PER_DEG * math.cos(math.radians(own.lat_deg))),
+        )
+        h = chart.land_height_at(p)
+        if h is None or math.isnan(h) or h < 20.0:
+            continue
+        tn, te = _offset(own, p)
+        ij = _cell(near, tn, te)
+        assert ij is not None
+        if near["kind"][ij] in (V.BUILT, V.BETWEEN_TIDES):
+            off.append(abs(near["h"][ij] - h))
+        checked += 1
+    assert checked > 300
+    # a point within half a sample of a cliff's foot may fall in a cell whose nearest sample is
+    # the sea's (measured: 1 of 649 points, a 21 m point at a cliff's edge)
+    assert len(off) >= 0.99 * checked, (len(off), checked)
+    # the cell holds the nearest 1" sample's height, at most half a cell's run from the point
+    # (measured: 2.86 m in the median, 10.3 m at the 95th percentile, 18.9 m at most)
+    assert np.median(off) < 6.0 and np.percentile(off, 95) < 30.0, (np.median(off), max(off))
+
+
+def test_the_surface_moves_by_her_own_run_when_she_moves():
+    """Read again from 500 m north of where she was, the same land is served 500 m further
+    south: the surface is in her frame, and carried by nothing but where she truly is."""
+    a = _world(*OFF_CARTAGENA)
+    b = _world(OFF_CARTAGENA[0] + 500.0 / V.M_PER_DEG, OFF_CARTAGENA[1])
+    ra, rb = _rings(V.coast_view(a))[0], _rings(V.coast_view(b))[0]
+    shift = round(500.0 / ra["cell_m"])
+    land_a = ra["h"][shift:, :] * (ra["kind"][shift:, :] == V.BUILT)
+    land_b = rb["h"][:-shift, :] * (rb["kind"][:-shift, :] == V.BUILT)
+    both = (land_a > 20) & (land_b > 20)
+    assert both.sum() > 1000
+    assert np.median(np.abs(land_a[both] - land_b[both])) < 3.0
+
+
+def test_the_heights_served_against_the_pilots_piece(cartagena):
+    """The pilot's own piece off Cartagena (its 3" grid, SRTM's surface as the pilot cut it) and
+    the heights served from the chart's layers: at each of the piece's land points within the
+    middle ring, the served cell is land, and the heights agree in the median and the large."""
+    w, served = cartagena
+    piece = json.loads(PILOT_PIECE.read_text(encoding="utf-8"))
+    rings = _rings(served)
+    own = w.position
+    box, step, rows, cols = piece["box"], piece["step_deg"], piece["rows"], piece["cols"]
+    heights = piece["heights"]
+    land, diffs = 0, []
+    for r in range(0, rows, 2):
+        for c in range(0, cols, 2):
+            h = heights[r * cols + c]
+            if h < 30.0:
+                continue
+            p = Position(box["south"] + r * step, box["west"] + c * step)
+            tn, te = _offset(own, p)
+            ring = next(x for x in rings if abs(tn) < x["half_m"] and abs(te) < x["half_m"])
+            ij = _cell(ring, tn, te)
+            assert ring["kind"][ij] != V.NONE, (tn, te, h)
+            land += 1
+            diffs.append(ring["h"][ij] - h)
+    assert land > 400
+    # measured: 1,599 points, 6.4 m apart in the median and 26.3 m at the 90th percentile; the
+    # far ring's cells keep their highest sample, so a summit's cell stands above the piece's
+    d = np.abs(np.array(diffs))
+    assert np.median(d) < 15.0 and np.percentile(d, 90) < 60.0, (np.median(d), np.percentile(d, 90))
+
+
+def test_a_stand_in_where_the_chart_has_land_and_no_layer_and_none_where_it_has_water(cartagena):
+    """Outside the built pieces the chart's land is served as the stand-in, a low shore with the
+    sighted features' rises; inside them none. Each stand-in cell's middle is the chart's land
+    and stands outside every built box; a cell served as nothing within reach is water there."""
+    w, served = cartagena
+    chart, own = w.chart, w.position
+    far = _rings(served)[-1]
+    stand = np.argwhere((far["kind"] == V.STAND_IN) & ~far["inside"])
+    assert len(stand) > 1000
+    kx = V.M_PER_DEG * math.cos(math.radians(own.lat_deg))
+    built = V._layer(chart, "2").boxes
+
+    def centre(i: int, j: int) -> Position:
+        n = (i + 0.5) * far["cell_m"] - far["half_m"]
+        e = (j + 0.5) * far["cell_m"] - far["half_m"]
+        return Position(own.lat_deg + n / V.M_PER_DEG, own.lon_deg + e / kx)
+
+    sub = V.RINGS[-1][3]
+
+    def samples(i: int, j: int) -> list[Position]:
+        """The cell's own samples, as the stand-in was read from them."""
+        c = centre(i, j)
+        step = far["cell_m"] / sub
+        return [
+            Position(
+                c.lat_deg + ((a + 0.5) * step - far["cell_m"] / 2) / V.M_PER_DEG,
+                c.lon_deg + ((b + 0.5) * step - far["cell_m"] / 2) / kx,
+            )
+            for a in range(sub)
+            for b in range(sub)
+        ]
+
+    def land(p: Position) -> bool:
+        e = chart.elevation_at(p)
+        return e is not None and e >= 0.0
+
+    rng = np.random.default_rng(7)
+    for i, j in stand[rng.choice(len(stand), 150, replace=False)]:
+        p = centre(int(i), int(j))
+        assert not any(
+            b["south"] <= p.lat_deg <= b["north"] and b["west"] <= p.lon_deg <= b["east"]
+            for b in built
+        )
+        assert any(land(q) for q in samples(int(i), int(j))), (i, j)
+    # a cell served as nothing, within the lookout's horizon, is water at all its samples
+    n_m = (np.arange(far["n"]) + 0.5) * far["cell_m"] - far["half_m"]
+    near_enough = np.hypot(n_m[:, None], n_m[None, :]) < 15_000.0
+    water = np.argwhere((far["kind"] == V.NONE) & near_enough & ~far["inside"])
+    picked = water[rng.choice(len(water), 150, replace=False)]
+    wet = [not any(land(q) for q in samples(int(i), int(j))) for i, j in picked]
+    assert np.mean(wet) > 0.97, np.mean(wet)
+    # a sighted feature's rise stands in the stand-in at its height, Cabezo de Roldán's 483 m
+    roldan = chart.features["cabezo-de-roldan"]
+    tn, te = _offset(own, Position(roldan.lat_deg, roldan.lon_deg))
+    ring = next(x for x in _rings(served) if abs(tn) < x["half_m"] and abs(te) < x["half_m"])
+    i, j = _cell(ring, tn, te)
+    top = ring["h"][max(0, i - 1) : i + 2, max(0, j - 1) : j + 2].max()
+    assert top > 300.0
+
+
+def test_the_coast_served_names_no_place_and_no_degree(cartagena):
+    """The payload test for the coast: its fields are the rings' metres, counts and arrays and
+    the tick; no latitude or longitude, no step in degrees, no name or id of the chart's
+    features, and no box."""
+    w, served = cartagena
+    assert set(served) == {"tick", "rings"}
+    for r in served["rings"]:
+        assert set(r) == {"half_m", "cell_m", "n", "kinds", "heights_dm"}
+        for k in ("half_m", "cell_m"):
+            assert r[k] in {x[0] for x in V.RINGS} | {x[1] for x in V.RINGS} or k == "half_m"
+    text = json.dumps(served)
+    for word in ("lat", "lon", "deg", "box", "south", "north", "west", "east", "name"):
+        assert f'"{word}' not in text
+    for f in w.chart.features.values():
+        if f.id and len(f.id) > 4:
+            assert f'"{f.id}"' not in text and f.name not in text.replace(" ", "")
+
+
+def test_no_coast_on_the_endless_plane():
+    w = make_world(
+        7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario(wind_speed_kn=12.0)
+    )
+    assert V.coast_view(w) is None

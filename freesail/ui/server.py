@@ -122,7 +122,7 @@ from fastapi.staticfiles import StaticFiles
 
 from freesail import units
 from freesail.agents.agent import DIRECTOR
-from freesail.api import queries, viewer_ships
+from freesail.api import queries, viewer_coast, viewer_ships
 from freesail.core import replay as replay_mod
 from freesail.core.events import (
     Event,
@@ -1517,6 +1517,17 @@ def create_app(
             if drawing is None:
                 raise HTTPException(status_code=404, detail="No such sail in sight.")
             return JSONResponse(drawing)
+
+    @app.get("/api/coast")
+    def api_coast() -> JSONResponse:
+        """The coast in sight from her (package 135, step 7): heights on grids in metres north and
+        east of her, an unnamed surface as far as it is in sight, read from the chart's layers
+        (`viewer_coast`); her place taken under the lock, the reading made outside it."""
+        with driver.lock:
+            asked = viewer_coast.what_is_asked(driver.world)
+        if asked is None:
+            raise HTTPException(status_code=404, detail="This world has no coast to draw.")
+        return JSONResponse(viewer_coast.coast_from(*asked))
 
     @app.get("/api/state")
     def api_state() -> JSONResponse:

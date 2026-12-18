@@ -780,3 +780,35 @@ def test_the_harbours_view_table_names_each_part_on_or_off_and_no_place(tmp_path
     served = json.dumps(got)
     assert str(tmp_path) not in served and "/" not in served and "\\" not in served
     assert set(got) == {"parts", "hull_light"}
+
+
+def test_the_coast_route_serves_metres_from_her_and_nothing_of_the_globe():
+    """Package 135, step 7: the coast the page reads (`GET /api/coast`), by value through the
+    game's own app off Cartagena: the rings' metres, counts and arrays and the tick, nothing
+    else; no latitude or longitude, no degree, no name or id of the chart's features. On the
+    endless plane there is no coast to serve."""
+    import json
+
+    from freesail.api import viewer_coast
+
+    scenario = Scenario(
+        wind_speed_kn=12.0,
+        region="mediterranean-west",
+        position={"lat_deg": 37.572, "lon_deg": -0.982},
+    )
+    world = make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), scenario)
+    with PageClient(create_app(Driver(world))) as client:
+        got = client.get("/api/coast")
+    assert got.status_code == 200
+    served = got.json()
+    assert served == viewer_coast.coast_view(world)
+    assert set(served) == {"tick", "rings"} and served["rings"]
+    for ring in served["rings"]:
+        assert set(ring) == {"half_m", "cell_m", "n", "kinds", "heights_dm"}
+    text = json.dumps(served)
+    assert not re.search(r'"(lat|lon|deg|box|south|north|west|east|name|id)', text)
+    for f in world.chart.features.values():
+        assert f'"{f.id}"' not in text
+    plane = make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario())
+    with PageClient(create_app(Driver(plane))) as client:
+        assert client.get("/api/coast").status_code == 404
