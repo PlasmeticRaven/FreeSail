@@ -46681,3 +46681,16 @@ New: the guard of each of today's files' heave-to (`tests/test_heave_to_guard.py
 
 ### The guard of today's files (A6)
 `tests/test_heave_to_guard.py` holds each of today's twenty-two files' heave-to at one wind. Each file is settled in 15 kn by day on truth 7-722's road (seed 7, all hands called, plain sail braced sharp up on the starboard tack, half an hour run and ten minutes more trimmed every two), then `heave to` and fifteen minutes run. The guard holds every line with its tick from the order, the count of each kind, her hove-to record, and her way and head at the end, written out as states and counts and not as a digest. It was written out by a scratch harness that runs each file as above, and was read file by file before it was committed. Generated on the hash's tree, on its base `55622aea` and on the trunk `70dd81c0`, the three are byte for byte the same. A file held and gone fails; a file added since is not held (her two, when they land, are her own builder's to hold). A change that says another rig's "Hove to" ten seconds late fails here.
+
+## Package 90, the heave-to's line at her limit in a seaman's words (the lead's nudge 259), 2026-12-18
+The line a heave-to's limit gives where her rig will not lie to (`HeaveToScript._out_of_band_words`) said "in her band", which is the measure's word and not a seaman's, and it had a colon of its own after "Could not heave to: ". It now says she will not lie to on her tack, and how she lies, joined by "and": one colon. Nothing else in the line moves: how she lies (`band_lies_words`), the sail left aback, the helm and the order that serves are as they were.
+
+### Pins moved, old beside new
+`tests/test_lying_to_canvas.py`, four lines (the watch's own line, "out of her lie", is not this one and does not move):
+- `test_lying_to_under_more_than_her_canvas_her_watch_names_heave_to_which_takes_her_reefs_in`, which reads the head of the line: "Could not heave to: she will not lie to in her band on the starboard tack:" before; "Could not heave to: she will not lie to on the starboard tack, and " now.
+- `AS_SHE_WEIGHS` (`test_a_heave_to_given_as_she_weighs_sets_her_canvas_and_says_truly_how_she_lies`), 8 kn: "... she will not lie to in her band on the starboard tack: she has fallen off, her head seven points from the wind; ..." before; "... she will not lie to on the starboard tack, and has fallen off, her head seven points from the wind; ..." now.
+- `AS_SHE_WEIGHS`, 25 kn: "... in her band on the starboard tack: she has come up, her head six points from the wind, forereaching at two knots and a half; ..." before; "... on the starboard tack, and has come up, her head six points from the wind, forereaching at two knots and a half; ..." now.
+- `test_in_the_wind_she_was_settled_in_she_is_never_said_hove_to_and_the_limit_says_how`: "... in her band on the starboard tack: she lies with her head five points from the wind, forereaching at a knot and a half; ..." before; "... on the starboard tack, and lies with her head five points from the wind, forereaching at a knot and a half; ..." now.
+
+### Checked
+The heave-to's files on this tree (`test_heave_to_guard`, `test_lying_to_canvas`, `test_lateen_whole`, `test_anchor_words`): the fast tier 674 passed and the slow tier (not pace) 82 passed, the guard's 22 files among them, none failed or skipped.
