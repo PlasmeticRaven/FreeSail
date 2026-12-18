@@ -114,7 +114,8 @@
     if (info) {
       var cap = el("text", { class: "caption", x: x0 + margin * 0.4, y: y0 + margin * 0.6 }, svg);
       cap.setAttribute("font-size", (0.035 * h).toFixed(2));
-      cap.textContent = info.name + "  ·  viewed from " + info.facingWords + "  ·  heel " + info.heelWords;
+      // no heel in degrees where none is given: a man in her boat reads no instrument (nudge 260)
+      cap.textContent = info.name + "  ·  viewed from " + info.facingWords + (info.heelWords ? "  ·  heel " + info.heelWords : "");
     }
   }
 
