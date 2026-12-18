@@ -149,4 +149,20 @@ Two cases more: `a-boarding` (`census_of_boarding`) and `the-everyday-orders` (`
 
 ## 5. What was run, and on which tree
 
-(Filled at the end.)
+Python 3.11.18, this container's four cores, other runs beside each (the load average 5 to 12). The lead's gate (15:28 and 15:40): lint, the tests added or changed, the slow tests of what the change touches, the push check; not both tiers whole.
+
+- **Lint**, on 7c338d5d: `ruff check .` and `ruff format --check .` clean.
+- **The gate's run, on 053a9b4f** (a clean worktree; `-n 4 --slow -m "not pace"`): the boarding truths (`tests/test_boarding_checkpoint.py`, 7-908 e, f, g), the guard (`tests/test_extra_stores.py`, both halves: eleven worlds), `test_conftest_lists`, the fights' own (`test_fight`, `test_far_action`, `test_between_hulls`), the files that read a ship's stores back through a checkpoint (`test_ports`, `test_ships`, `test_take_up_at_anchor`), the replay's and the checkpoint's (`test_replay`, `test_checkpoint`, `test_replies_placed`), and the truths 7-606 (the census, with its boarding and orders cases), 7-605, 7-607, 7-139, 7-180, 7-181, 7-325, 7-354, 7-355, 7-358, 7-359, 7-368, 7-384, 7-628, 7-631 (the fights' and the checkpoints' truths): **367 passed**, 40 min.
+- **The same files on 6e23ae0b**: 365 passed, 1 failed, the replay's fingerprint test (`fingerprint_of` read twice gave two hashes): I was editing `freesail/combat/boarding.py` in that tree while it ran, and the test fingerprints the code. Alone, after, four runs passed; on 053a9b4f, in a tree nobody edited, it passed in the gate's run.
+- **On 7c338d5d** (053a9b4f and the second reader's shoulds: the lookup through `world_of`, 7-908 e's ids, 7-908 g's name, the report): the boarding truths, `test_fight` and `test_conftest_lists` (21 passed); `test_far_action`, `test_between_hulls` and the guard's fast half (34 passed). Not run again on it: the slow half, the census, the replay's and the ports' files (run on 053a9b4f; the change between is the lookup's import and the tests named).
+- **The census**: `tools/checkpoint_names.py --write --jobs 4` once, on the mend of the `Fight` (922 s); the `Fight`'s fields have not changed since, and truth 7-606 passes on 053a9b4f.
+- **Plants and surveys**: section 3.2 (the fast half, each caught), 3.3 (the slow half's gone-store check, caught; the line trace of the twelve named worlds), section 2 (truths 7-908 f and g failing on 6e23ae0b, passing on the trunk and the mend).
+- **Left out**: both tiers whole (the lead's rule); the scenarios' and the passages' truths that board nobody.
+- **The push check**: on 7c338d5d, said in the message that names the hash.
+
+## 6. The readers
+
+Two readers, neither of them me, each in a worktree of their own.
+
+- **Of 6e23ae0b**: two musts and five shoulds. The musts: the fight lost its sides with the drivers following one of its ships (section 2), and the scan missed `braced_for_helm` (section 3.4); both mended in 053a9b4f. The shoulds: the slow half could not see a store in the hull state's `extra`; rows named a world that does not run their store (section 3.3); the ratchet counted rows and not which; 7-908 e checked the sides with `side_of` and failed on the bare trunk at its own helper; the report's and the comments' figures out of step. All taken in 053a9b4f.
+- **Of 053a9b4f**: no musts. It ran truths 7-908 f and g on 6e23ae0b (failing), 053a9b4f (passing) and the trunk (every pinned figure the trunk's), an observed world with no player's ship followed three ways (the same on the mend and the trunk), and `--played` on the orders and the captive worlds (every row named for them played). Its shoulds, taken in 7c338d5d: 7-908 e's sides still came through `side_of` by the readings (the ids now checked apart); the lookup re-made `world_of` (used now); 7-908 g's name said "alike" where its pins differ by the ship followed (renamed); a sleeping hull left to the old road (said in section 2, a residual as on the trunk); the scan's further misses (listed in section 3.4); the wanting count risen against its own rule (said in section 3.1).
