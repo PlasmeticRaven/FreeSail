@@ -649,6 +649,9 @@ def test_her_rounds_are_served_as_her_batterys_with_no_place():
     world = scenario_world("encounter")
     snap = queries.snapshot(world)
     assert snap["rounds"] == [] and not [g for g in snap["guns"] if "last_fired_tick" in g]
+    # a signal's gun is fired only from a gun cast loose and empty (the lead's nudge 288)
+    for g in world.ship.guns.values():
+        g.cast_loose, g.loaded = True, None
     tick = world.clock.tick
     up = Hoist(
         book="night",
