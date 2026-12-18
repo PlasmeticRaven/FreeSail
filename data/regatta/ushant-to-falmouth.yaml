@@ -27,6 +27,11 @@ scenario: data/scenarios/gate-5b-passage.yaml
 seed: 7
 start_orders: [set plain sail]
 standing_orders: []
+# what every agent is given at the gun (package 144: until then a seat was told no finish)
+from: the Admiral
+orders: >-
+  You are to proceed with the ship under your command to Falmouth, and bring her to in the
+  outer road off Pendennis Castle, there to wait for further orders.
 finish: {at: falmouth-outer-road, radius_nm: 1.5}
 time_limit_hours: 30
 marks: []
