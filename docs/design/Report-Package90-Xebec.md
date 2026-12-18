@@ -1523,3 +1523,39 @@ and the engine's follow-up (`…/pkg-90-words-lateen`).
 - **The cloud:** the run on 0bc8591e is cancelled, moot beside 9322189d's.
 
 Held, as §38 says, on the engine's follow-up.
+
+### 41. Rule 1's runs: her slow tests and the browser's files (43e25715)
+
+- **Her slow set, 239 node ids** (`--slow`, four workers): 236 pass and 3 fail on 9322189d. The 239 are:
+  - the every-hull tests over her files or every file (225);
+  - the berths' search at each of the 12 region ports, which reads every hull;
+  - her two cases in the heave-to guard.
+- **The three failures were the words hash's own guards over every file,** written before her
+  files were on its tree. Each now reads her two (43e25715; old beside new in the tuning notes):
+  - **`tests/test_lateen_gale.py`:** "no committed ship is a ship of whole lateens with no reef".
+    She is that ship, the shape the gale's lateen lines were written for. The test is renamed
+    `test_the_committed_ships_of_whole_lateens_with_no_reef_are_the_xebecs`, with
+    `UNREEFED_LATEEN_FILES`, and reads each file both ways.
+  - **`tests/test_lateen_gale.py`, `REACHED_BY_MORE_THAN_ONE_MAST`:** her two beside the
+    polacre's. Her fore and main lateens are forward of her mizen.
+  - **`tests/test_sweeps.py`:** "every committed ship says she carries none", where the King's
+    xebec carries sixteen and says so in the words hash's words. The test is renamed
+    `test_every_committed_ship_says_what_sweeps_she_carries`, with `CARRIES_SWEEPS`, and fails a
+    file that lists sweeps and isn't in the table.
+  - The two renames move their entries in `tests/conftest.py`'s `EVERY_HULL_TESTS`, as nudge 286
+    allows for her hash.
+  - With them, the three pass (31 with `tests/test_conftest_lists.py`).
+  - What each protects for every other file is unchanged, and each now reads her files as well.
+    They are mended tests, for the second reader's planted faults.
+- **The browser's three files,** run here with Chromium, both tiers, two workers, skips reported:
+  `tests/test_ship_gl.py`, `tests/test_harbour.py` and `tests/test_page_keys.py`. **122 pass,
+  none skipped, none fail.**
+- **The cloud:** the runs on 0bc8591e and 9322189d are cancelled, each moot beside the next. The
+  push check runs on 43e25715.
+
+**Held** on the engine's follow-up (`…/pkg-90-words-lateen`). When it is named:
+1. Merge it.
+2. Sail her gale day and read her words again, measuring what moves old beside new.
+3. Run her changed tests and her slow set again.
+4. Merge the trunk last.
+5. Name.
