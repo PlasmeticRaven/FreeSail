@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 16:53 UTC (the owner, asked, answers "Card may stand": the playtest record keeps the name of the owner's graphics card; of nudge 273's three things two remain for the documents hash, the commit's subject and the polacre's wale below her ports). Nudge number: 274.
+Latest note: 2026-12-18, 16:57 UTC (THE DOCUMENTS ARE MERGED: 2261c4a3 at 9abc0ed7, the third cutting, the card named as the owner allowed; the proposal stands as a proposal, no number given. P-9 still waits only on check 2159). Nudge number: 275.
