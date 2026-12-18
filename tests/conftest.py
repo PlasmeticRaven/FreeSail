@@ -128,6 +128,11 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 147, step 2: channel-west's level 2 every cell, and its six ports' pieces
+        # every 1" sample, against the chart's own land above the highest tide
+        "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
+        "test_heights.py::test_truth_7_974_every_sample_of_channel_wests_ports_is_held_exactly_where_the_chart_has_land",
+        "test_heights.py::test_truth_7_955b_on_channel_west_no_reader_but_the_heights_reads_the_layer",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)
@@ -886,6 +891,33 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # 2026-11-28
         "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
         "_called_if_too_few",
+        # package 90, the polacre (the lead's nudge 177): her handling truths, each a settle of
+        # 1,800 s and its evolution, every parameter (2.6 to 3.5 s a row alone, the paquet's
+        # three ships 10.3 s, with two other runs beside on four cores), 2026-12-10
+        "test_polacre.py::test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within"
+        "_truth_12s_band",
+        # her own heave-to by her way (the lead's nudge 202): a settle of 1,800 s and `heave to`
+        # alone to ten minutes past "Hove to", in eighteen winds and files (2.5 to 6.6 s a row on
+        # four workers), 2026-12-11
+        "test_polacre.py::test_truth_7_722_heave_to_alone_she_is_said_hove_to_inside_truth_12s"
+        "_band_and_lies_there",
+        # her heave-to on the heave-to's own table (the lead's nudges 232 to 234): sixteen roads by
+        # night on both files, each settled forty minutes, hove to and a quarter hour run (3.5 to
+        # 9.2 s a row on four workers, 42 s in all), 2026-12-18
+        "test_polacre.py::test_truth_7_722_from_every_road_of_her_table_she_is_hove_to_in_her_band"
+        "_by_night",
+        "test_polacre.py::test_truth_7_723_amener_en_paquet_her_upper_sails_lowered_onto_the"
+        "_lower_yard_the_sooner",
+        "test_polacre.py::test_truth_7_724_she_wears_her_lateens_shifted_with_the_wind_aft_or_left"
+        "_on_the_bad_hand",
+        # her tack (the lead's nudges 226 and 231): her settle and `tack ship` in seven winds, two
+        # orders and both files (2.7 to 6.0 s a row on four workers); and her odds, ten tacks of
+        # her table a row, each with its settle of 900 s or 2,400 s (13 s on the polacre of war,
+        # 46 to 49 s on the trader), 2026-12-12
+        "test_polacre.py::test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the"
+        "_stern_from_one",
+        "test_polacre.py::test_truth_7_724_her_odds_either_side_of_a_fresh_breeze_few_or_none_left"
+        "_on_the_old_tack",
         # package 136, friend and foe (the lead's word of 11 December, 14:28): the truths that
         # sail a challenge, a chase, a hail or an action, from a minute to two hours of the
         # game's time (5.1 to 72.5 s each on four workers beside a scenario's run, measured on
@@ -955,6 +987,26 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_tack_reading.py::test_each_half_of_the_wears_limit_rule_holds_alone",
         "test_tack_reading.py::test_the_brig_in_irons_at_her_wears_limit_is_told_the_order_that"
         "_serves_her",
+        # package 90, the heave-to with the trunk merged (the lead's nudge 221): the polacre probe
+        # from her anchor in Groix road, weighed and hove to, in 8, 15 and 25 kn (5.9 to 8.9 s
+        # each on three workers), 2026-12-11; renamed by the lead's nudge 232, rules 1 and 3, as
+        # she sets her canvas and is told truly how she lies
+        "test_lying_to_canvas.py::test_a_heave_to_given_as_she_weighs_sets_her_canvas_and_says"
+        "_truly_how_she_lies",
+        # package 90, the heave-to's rule 1 across the polacre probe's table (the lead's nudge
+        # 232): sixteen roads by night, each settled forty minutes and then hove to (3.2 to 4.9 s
+        # each, 69 s in all, alone on four loaded cores), 2026-12-11
+        "test_lying_to_canvas.py::test_rule_1_on_every_road_of_her_table_hove_to_is_said_in_her"
+        "_band_and_out_of_it_an_order",
+        # package 90, the guard of each of today's files' heave-to (the lead's nudge 233, A6):
+        # each settled forty minutes in 15 kn and hove to for fifteen (3.0 to 7.0 s each, about
+        # 90 s in all, alone on four loaded cores), 2026-12-11; run with `every_hull`
+        "test_heave_to_guard.py::test_each_of_todays_files_heave_to_is_said_as_it_was",
+        # package 90, the heave-to's canvas wait counted from its own turn (the lead's nudge 233,
+        # A5): the polacre probe from her anchor in Groix road in 15 kn (8.5 s alone on four
+        # loaded cores), 2026-12-11
+        "test_lying_to_canvas.py::test_her_canvas_reef_given_as_she_weighs_counts_its_wait_from"
+        "_its_own_turn",
     }
 )
 
@@ -967,8 +1019,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file",
         "test_anchor_words.py::test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail"
         "_and_the_wind",
-        "test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_two_tartanes"
-        "_lateens",
+        "test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_whole"
+        "_lateens_named_here",
         "test_bellerophon.py::test_her_and_the_64s_lee_helm_lying_a_try_is_their_files_alone",
         "test_bellerophon.py::test_only_the_two_deckers_carry_the_numbering_key_and_every_other"
         "_gun_is_as_it_was",
@@ -986,6 +1038,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_driver.py::test_on_every_file_the_one_place_rule_is_the_rule_it_was",
         "test_gale.py::test_make_all_sail_lists_the_square_sail_only_where_she_has_one",
         "test_gale.py::test_the_gale_list_names_the_square_sail_only_where_she_has_one",
+        "test_heave_to_guard.py::test_each_of_todays_files_heave_to_is_said_as_it_was",
         "test_helm_kind.py::test_the_tiller_files_steer_by_a_tiller_with_a_note_and_the_rest_by"
         "_the_wheel",
         "test_hull_form.py::test_every_ships_spec_round_trips_its_pickle_with_the_shape_keys_its"
@@ -1020,21 +1073,21 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_warnings_keep_their_rule",
         "test_lateen_whole.py::test_no_ship_of_today_carries_a_whole_lateen_so_none_is_all_lateen",
         "test_lateen_whole.py::test_no_whole_lateen_is_ever_a_driver_hove_to",
-        "test_lateen_whole.py::test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and"
-        "_no_other",
+        "test_lateen_whole.py::test_each_committed_files_whole_lateens_are_its_row_and_no_other",
         "test_lateen_whole.py::test_the_practices_row_is_in_no_sample_of_a_ship_with_no_whole"
         "_lateen",
         "test_lateen_whole.py::test_the_rows_not_to_be_had_are_counted_as_at_the_trunk_on_a_ship"
         "_with_no_lateen",
         "test_lateen_whole.py::test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole"
         "_lateen_casts",
+        "test_lying_to_canvas.py::test_the_rule_reaches_the_polacre_alone",
         "test_magazine.py::test_the_eight_files_keep_their_charges_as_filed_and_the_new_ships"
         "_take_the_table",
         "test_mends_75.py::test_every_ship_files_own_hands_name_numbered_work_and_are_refused_in"
         "_words",
         "test_neufchatel.py::test_her_row_sails_by_her_first_role_and_no_other_row_moves",
         "test_neufchatel.py::test_only_she_has_a_boomless_gaff_sail_beside_a_course",
-        "test_pole_mast.py::test_the_smacks_main_and_the_tartanes_are_the_committed_poles",
+        "test_pole_mast.py::test_each_committed_files_poles_and_the_sails_on_them_are_its_row",
         "test_probes_90.py::test_each_stage_0_key_is_carried_by_exactly_the_files_of_its_row",
         "test_profile.py::test_a_descriptions_fit_and_roles_are_its_files_and_absent_where_it"
         "_gives_none",

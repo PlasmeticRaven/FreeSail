@@ -127,6 +127,7 @@ ALLOWED_LICENCES: dict[str, str] = {
     "Copernicus-DEM-GLO-30-F": (
         "Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open"
     ),
+    "public-domain-by-age": "out of copyright by their age",
 }
 
 SOURCES: dict[str, dict[str, Any]] = {
@@ -136,7 +137,8 @@ SOURCES: dict[str, dict[str, Any]] = {
         "licence_text": "docs/references/licences/gebco-terms-of-use.md",
         "attribution": (
             "GEBCO Compilation Group (2025) GEBCO 2025 Grid "
-            "(doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29)"
+            "(doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29), placed in the public domain "
+            "by GEBCO's terms of use; not to be used for navigation."
         ),
         "datum": "mean sea level",
         "home": "https://www.gebco.net/data-products/gridded-bathymetry-data/gebco2025-grid",
@@ -191,13 +193,99 @@ SOURCES: dict[str, dict[str, Any]] = {
             "and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; "
             "all rights reserved. The organisations in charge of the Copernicus programme by "
             "law or by delegation do not incur any liability for any use of the Copernicus "
-            "WorldDEM-30."
+            "WorldDEM-30. Used under the Licence for Copernicus DEM instance COP-DEM-GLO-30-F "
+            "Global 30m Full, Free & Open; changed here: held only on the chart's land above "
+            "the highest tide, raised to the chart's datum and the modern works taken out "
+            "near the ports."
         ),
         "datum": "the EGM2008 geoid (raised to the chart's datum by the build)",
         "home": "https://registry.opendata.aws/copernicus-dem/",
         "used_for": ["the land's heights layer (tools/build_heights.py), for the view"],
     },
+    # package 147, step 2 (the lead's list of 2026-12-12, e): the tide's own sources, held
+    # by hand in data/tides and fetched by neither tool, which give the highest tide the
+    # heights are held above and the raise to the chart's datum; and the period works the
+    # features and overrides are transcribed from. `held` says where each is kept, in place
+    # of a fetch.
+    "ticon": {
+        "name": "TICON: TIdal CONstants based on GESLA sea-level records",
+        "licence": "CC-BY-4.0",
+        "licence_text": "docs/references/licences/cc-by-4.0.txt",
+        "attribution": (
+            "Piccioni, G., Dettmering, D., Bosch, W. and Seitz, F. (2019): TICON: TIdal "
+            "CONstants based on GESLA sea-level records from globally located tide gauges, "
+            "PANGAEA, https://doi.org/10.1594/PANGAEA.896587, licensed under the Creative "
+            "Commons Attribution 4.0 International licence (CC BY 4.0, "
+            "https://creativecommons.org/licenses/by/4.0/); changed here: selected gauges' "
+            "constants interpolated between the gauges."
+        ),
+        "datum": "the gauge's mean level",
+        "home": "https://doi.org/10.1594/PANGAEA.896587",
+        "used_for": [
+            "the tide (data/tides/constituents.yaml): the highest tide the heights are held "
+            "above, and the raise to the chart's datum"
+        ],
+        "held": "held by hand in data/tides/constituents.yaml (read 2026-10-01 and after)",
+    },
+    "shom_ram": {
+        "name": "Shom, Références Altimétriques Maritimes (RAM), 2025 edition",
+        "licence": "Licence-Ouverte-2.0",
+        "licence_text": "docs/references/licences/licence-ouverte-2.0.md",
+        "attribution": (
+            "Shom, Références Altimétriques Maritimes (RAM), 2025 edition, Licence Ouverte "
+            "2.0; changed here: the French gauges' mean levels taken for the tide."
+        ),
+        "datum": "chart datum (zéro hydrographique)",
+        "home": "https://www.data.gouv.fr/fr/datasets/references-altimetriques-maritimes-ram/",
+        "used_for": ["the French gauges' mean levels in data/tides/constituents.yaml"],
+        "held": "held by hand in data/tides/constituents.yaml (read 2026-10-09 and 2026-10-10)",
+    },
+    "period_charts_and_pilots": {
+        "name": "The period charts and pilots the features and overrides are transcribed from",
+        "licence": "public-domain-by-age",
+        "licence_text": "docs/references/licences/period-works.md",
+        "attribution": (
+            "The period features and patches are transcribed from the charts and pilots "
+            "named in data/charts/features and data/charts/overrides, out of copyright by "
+            "their age; their scans are not distributed here."
+        ),
+        "datum": "each work's own, as each patch says",
+        "home": "docs/references/Charts.md",
+        "used_for": ["the features (data/charts/features)", "the patches (data/charts/overrides)"],
+        "held": "transcribed by hand into data/charts/features and data/charts/overrides",
+    },
 }
+
+# The sources the attribution block names, in its order (the manifest's `attribution`)
+ATTRIBUTED = (
+    "gebco_2025",
+    "emodnet_dtm_2024",
+    "copernicus_dem_glo30",
+    "ticon",
+    "shom_ram",
+    "period_charts_and_pilots",
+)
+
+
+def source_record(sid: str, fetched: list[dict[str, Any]], status: str | None = None) -> dict:
+    """A source's entry in the manifest: its words from `SOURCES`, its fetches, and its
+    status (where it is held, for a source neither tool fetches). Both tools write every
+    source through this, so a source's words are the same whichever tool wrote last."""
+    s = SOURCES[sid]
+    if status is None:
+        status = s.get("held") or ("fetched" if fetched else "not fetched in this build")
+    return {
+        "name": s["name"],
+        "licence": s["licence"],
+        "licence_name": ALLOWED_LICENCES[s["licence"]],
+        "licence_text": s["licence_text"],
+        "attribution": s["attribution"],
+        "datum": s["datum"],
+        "home": s["home"],
+        "used_for": s["used_for"],
+        "fetched": fetched,
+        "status": status,
+    }
 
 
 # The manifest's head, the words above its YAML: what it is, and what its `build_hash` is
@@ -218,15 +306,8 @@ def attribution_text() -> str:
     chart's data are made from, the period sources, and (package 147) the land's height
     model's notice and the liability sentence its licence requires in the notice the data
     go out under."""
-    return (
-        "Chart data built from open sources, not for navigation. "
-        + " ".join(
-            SOURCES[sid]["attribution"]
-            for sid in ("gebco_2025", "emodnet_dtm_2024", "copernicus_dem_glo30")
-        )
-        + " The period features and patches are transcribed from the charts and pilots "
-        "named in data/charts/features and data/charts/overrides, whose scans are not "
-        "distributed here."
+    return "Chart data built from open sources, not for navigation. " + " ".join(
+        SOURCES[sid]["attribution"] for sid in ATTRIBUTED
     )
 
 
@@ -3006,23 +3087,12 @@ class Build:
             if fetched:
                 fetched = carried + fetched
                 carried = []
-            status = (
+            status = s.get("held") or (
                 "fetched"
                 if fetched
                 else ("fetched in an earlier build" if carried else "not fetched in this build")
             )
-            sources[sid] = {
-                "name": s["name"],
-                "licence": s["licence"],
-                "licence_name": ALLOWED_LICENCES[s["licence"]],
-                "licence_text": s["licence_text"],
-                "attribution": s["attribution"],
-                "datum": s["datum"],
-                "home": s["home"],
-                "used_for": s["used_for"],
-                "fetched": carried + fetched,
-                "status": status,
-            }
+            sources[sid] = source_record(sid, carried + fetched, status)
         hand = sorted((CHARTS_DIR / "features").glob("*.yaml")) + sorted(
             (CHARTS_DIR / "overrides").glob("*/*.yaml")
         )
