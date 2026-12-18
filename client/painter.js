@@ -69,7 +69,7 @@
   /** The ship's view as a picture: the viewer's drawing of `drawing` in `snap`'s state at
    *  `facing` (degrees from the bow; null or undefined for abeam to leeward), on SHIP_PX.
    *  A promise of {canvas, span: "", ms}. */
-  function shipPicture(drawing, snap, facing, words) {
+  function shipPicture(drawing, snap, facing, words, fromBoat) {
     if (!drawing || !snap) return Promise.reject(new Error("the viewer has no ship drawn yet"));
     var rad = facing === null || facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(facing);
     var w = SHIP_PX[0], h = SHIP_PX[1];
@@ -87,14 +87,17 @@
     off.setAttribute("height", h);
     holder.appendChild(off);
     document.body.appendChild(holder);
-    var sky, text;
+    var sky, text, caption = "";
     try {
       var scene = P.project(P.buildSkeleton(drawing, snap), rad, snap.ship.heel);
       root.ShipView.render(off, scene, {
         name: drawing.name,
         facingWords: words || facingWords(rad),
-        heelWords: U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
+        // from a boat, her as a man in her boat sees her, with no instrument's figure (nudge 260)
+        heelWords: fromBoat ? "" : U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
       });
+      var cap = off.querySelector("text.caption");
+      caption = cap ? cap.textContent : "";
       sky = getComputedStyle(off).backgroundColor;
       // the page's styles written into the picture, which an image does not read
       Array.prototype.forEach.call(off.querySelectorAll("*"), function (node) {
@@ -118,7 +121,7 @@
         ctx.fillStyle = sky && sky !== "rgba(0, 0, 0, 0)" ? sky : "#dfe7ea";
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
-        ok({ canvas: c, span: "", ms: now() - t0 });
+        ok({ canvas: c, span: "", ms: now() - t0, caption: caption });
       };
       img.onerror = function () { no(new Error("the ship's view did not draw")); };
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text);
@@ -157,7 +160,7 @@
         made = Promise.reject(e);
       }
     } else {
-      made = shipPicture(req.ship, snap, req.facing, req.facing_words);
+      made = shipPicture(req.ship, snap, req.facing, req.facing_words, req.from_boat);
     }
     return made.then(function (got) {
       var c = fitted(got.canvas, req.max_px);
@@ -175,6 +178,7 @@
           // the map calls its own view "the page's view"; the painter's has none, and is fitted
           span: req.view === "chart" && !req.span ? "fitted to her track" : got.span,
           marks: req.view === "chart" ? seaMap.marks.length : 0,
+          caption: got.caption || "",
         },
       };
     });
