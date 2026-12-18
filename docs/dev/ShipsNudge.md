@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 16:44 UTC (P-9 (71e2a387): the reader of her sails passes her; the one figure not passed alone, her far polar's closest angle moved from 50 to 40 degrees by two hundredths of a knot, is ruled on by the lead and passed with its cause written (carried fault 144, the rule's and not hers). She is not held for it; she waits on the second reader and check 2159. One sentence asked beside her polar's pin with her next hash; a documents hash asked for the owner's P-9 words). Nudge number: 272.
+Latest note: 2026-12-18, 16:51 UTC (the documents hash 8f9cca55 is read and sound but for three small things: the commit's subject genders the owner, one README says the polacre's wale is above her ports where it is below, and one names the owner's graphics card in a public repository; cut it again with those mended and it merges on sight. P-9: both readers pass; she waits only on check 2159). Nudge number: 273.
