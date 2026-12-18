@@ -1,3 +1,87 @@
+# Carried fault 139: the reader's plants, and the upper bounds kept (report)
+
+The pilot's builder, 18 December 2026, for the lead and the hash's reader, after nudge 269. The
+reader's first question was the three bounds changed in `tests/test_painter.py`: plant each
+against the old test and the new, to show that what each old bound caught is still caught. The
+report below this one stands where this one does not speak.
+
+## In a line
+
+It was not all still caught. The first mend (86cc2d5e, in 3ac7eda5) dropped three upper bounds
+and, with them, the three plants that only add time. The bounds are back, each far past the
+machine's speed: the new test catches all seven plants the old one caught. Tests only. The hash
+is this branch's head: the trunk merged at df12365a, last.
+
+## 1. Planted, old beside new
+
+Each fault was planted in the painter's canvas (`freesail/ui/painter.py`) by a scratch plugin,
+not committed. The wedged page's test in `tests/test_painter.py` (`test_a_painters_page_that_...`)
+was run against each plant three ways:
+- **old:** on the trunk at 35bbd56f;
+- **first mend:** as 3ac7eda5 named it;
+- **now:** as this hash has it.
+
+Unplanted, each passed: the new one three times of three.
+
+| Planted | Old | First mend | Now |
+|---|---|---|---|
+| the page's own bound past the tool's wait (`PAGE_BOUND` 1.2) | caught: the wedged words | caught | caught |
+| the page's own bound gone | caught: the wedged words | caught | caught |
+| the tool answers 0.7 s after the page has failed it | caught: `< 1.0` | **missed** | caught: `< 3.0` |
+| the tool waits a held page out | caught: the page's late picture | caught | caught |
+| the wedged words 2.5 s after the tool's wait | caught: `< 3.0` | **missed** | caught: `< 3.0` |
+| a wedged browser handed the next picture all the same | caught: the page's picture | caught | caught |
+| every refusal after the wedge 0.3 s late | caught: `< 0.1` | **missed** | caught: `< 0.25` |
+
+## 2. The three times now
+
+- **A paint never resolved,** cut off by the page's own bound inside the tool's wait.
+  - The tool's wait is now 3 s, so the page's bound is 2.4 s.
+  - It asserts `2.3 <= t < 3.0`: 0.6 s past the page's bound, where the old had 0.2 s past
+    0.8 s.
+  - Measured 2.404 to 2.406 s. The overhead over the page's bound was up to 60 ms at a load of
+    17 to 18 (section 3 of the report below): the margin is ten times that.
+  - The test takes 1.6 s longer.
+- **A page held three seconds,** refused after the tool's one second: `0.9 < t < 3.0` as before.
+  - That is 2 s past its wait. Measured 1.000 to 1.003 s here, and up to 1.024 s at load 17 to
+    18.
+- **Every picture after the wedge,** refused at once.
+  - No job reaches the page: its queue stays empty, a check the old test had not.
+  - The refusal comes in under 0.25 s (it was 0.1 s). Measured 0.000 s here and at load 17 to 18.
+- `docs/dev/TuningNotes.md`, "Carried fault 139", has the plants and the measures.
+
+## 3. Runs
+
+On 87643d2c, with its tree on the path:
+- `tests/test_painter.py` and `tests/test_pictures.py`, fast and slow (`--slow`), four workers:
+  12 passed.
+- The plants (section 1).
+- `ruff check` and `ruff format --check` pass.
+
+Then the trunk merged at df12365a as the last act: package 147's heights' tiles out of the
+rules' fingerprint (`freesail/core/world.py`), its tests, and the owner's notes. Nothing of it
+meets this hash's files. On the merged tree:
+- `tests/test_replay.py`, `tests/test_heights.py`, `tests/test_coast.py` and the two files above,
+  fast and slow, four workers: 102 passed.
+- The rules' fingerprint is the trunk's new stamp, 4500447425947e23: this hash moves nothing of
+  it.
+
+## 4. Step 3, and step 9's whole run (nudge 269 asked)
+
+- **Step 3 stands merged on my branch, not yet named.**
+  - It has merged this hash's first naming (3ac7eda5) and, with it, the trunk at 6943e905.
+  - The station gale and Ushant under her lee were sailed again on it, old beside new. Both are
+    the trunk's day with step 3's colours line, as at the last two merges.
+  - The merchant passage's three pins, moved by both sides, are measured: 3153 lines, digest
+    4ff726816de47480; the fake captain's 3765b77fc3728c71.
+  - It takes this hash's second naming next, then the trunk, its own tests, and is named. That
+    is today, under nudge 269's rules: lint and the tests it adds or touches.
+- **Then A2 (step 3b), B, C and D,** each built on the last:
+  - B's steps 4 and 5 and C's step 6 are built;
+  - step 3b, step 7 and D's steps 8 and 9 are to build.
+- **Step 9's whole run:** not before 20 December. I expect it on 21 December, said with the
+  doubt a forecast of building three steps carries.
+
 # Carried fault 139: the pictures test's wait for the door, a hash of its own (report)
 
 The pilot's builder, 18 December 2026, for the lead. The orders are the lead's nudges 267 and 268,
