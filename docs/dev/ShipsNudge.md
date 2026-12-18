@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 08:38 UTC (THE SEATS' STEP IS MERGED: 1a5f2f18 at f46c7148; the trunk is 3f57d99b. The polacre's second reader passes her, no must: she waits on the cloud's run 277 alone; three small things for her builder in the P-9 hash (the polacre of war's era note gives the trader's draught; a fast truth on her heel). "Mizzen" and "mizen" are closed by the owner's word: both stand. The words' hash noted). Nudge number: 265.
+Latest note: 2026-12-18, 10:31 UTC (THE POLACRE IS MERGED: b103ede6 at 74665df1; the trunk is fd628e0d. P-9 has its go on that trunk, as routed, with S1, M1 and her report's two counts. The words' hash now meets her two files when it merges the trunk. Bona's road merged the same hour: its lines are in the tuning notes, conftest and the known truths). Nudge number: 266.
