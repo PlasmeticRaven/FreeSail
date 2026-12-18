@@ -2028,3 +2028,9 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 
 == 18 Dec, written 16:54 UTC ==
 - OWNER (16:53): "Card may stand" (asked: "May the name of your graphics card stand in that playtest record, or should it stay out?"). Recorded in CarriedForward (beside the corsair entry) and sent as NUDGE 274 (trunk e74c87e0): the documents hash now mends TWO things (commit subject; wale below the ports). NEXT NUDGE 275.
+
+== 18 Dec, written 16:58 UTC ==
+- PACKAGE 90's DOCUMENTS MERGED: 2261c4a3 (claude/pkg-90-docs-3, the THIRD cutting; a424f3e7 the second, card left out, crossed nudge 274) at 9abc0ed7; record + row 90 + NUDGE 275 at 66f92507 (pushed 16:58). Merged tree = hash's tree 08bcf207. Docs push started NO cloud run (2163 still running). NEXT NUDGE 276.
+- The proposal docs/design/Proposal-ChannelMerchantmenAndPackets.md is on the trunk AS A PROPOSAL (six hulls after package 90; no number; the owner's to raise).
+- The ships session's builder owes, with the polacre's next hash: the sentence beside the polar's pin (fault 144) + the heave-to guard's old inner figures.
+- CHECKS at 16:58: 2159 green Linux 1, Windows 0, Windows 1; running Linux 0, Linux 2, Windows 2. 2163 six running.
