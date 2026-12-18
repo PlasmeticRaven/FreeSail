@@ -259,9 +259,9 @@ def boat_world():
 def plugs_world():
     """A frigate holed below her wale as a round shot holes her (`combat.hits`: the hole in
     her damage keeper's list), and `plug the shot holes` given: the carpenter opens his
-    store of plugs (`ShotPlugs`, kept in the ship's `extra`) and plugs it, twenty minutes
-    (carried fault 123: the store was in no checkpoint of the census, and a checkpoint of a
-    ship that had plugged a hole could not be read)."""
+    store of plugs (`ShotPlugs`, kept in the ship's `extra`) and plugs it; twenty-five
+    minutes in all (carried fault 123: the store was in no checkpoint of the census, and a
+    checkpoint of a ship that had plugged a hole could not be read)."""
     from freesail.api.session import make_world
     from freesail.combat.hits import damage_of, shot_diameter_m
     from freesail.core.world import Scenario
