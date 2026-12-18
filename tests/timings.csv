@@ -8412,7 +8412,7 @@ seconds,key
 0.00,tests/test_server.py::test_the_server_takes_the_ease_on_station_flag
 1.11,tests/test_server.py::test_the_ship_papers_are_the_librarys_papers_topic_and_nothing_waits[world=0]
 0.57,tests/test_server.py::test_the_ship_papers_are_the_librarys_papers_topic_and_nothing_waits[world=1]
-1.02,tests/test_server.py::test_truth_7_841_a_page_that_never_posts_its_picture_is_answered_in_words_after_the_wait
+1.02,tests/test_server.py::test_truth_7_841_a_picture_not_drawn_within_the_wait_is_answered_in_words_in_its_place
 0.67,tests/test_server.py::test_websocket_streams_events_and_snapshots[world=0]
 0.28,tests/test_server.py::test_websocket_streams_events_and_snapshots[world=1]
 6.69,tests/test_service.py::test_the_captains_role_answers_next_for_every_role

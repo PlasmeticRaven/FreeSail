@@ -28,3 +28,7 @@ door-stop-leaves-a-gone-door-unread	freesail/ui/harbour.py	a stop asked of a doo
 seat-door-never-stopped-after-its-grace (the third reader's)	freesail/ui/harbour.py	a released seat's door that outlives its grace is left running	tests/test_harbour.py -k outlives_its_grace	KILLED	1 failed
 door-gone-closed-without-waiting-for-her-reader (the fifth reader's)	freesail/ui/harbour.py	the stop of a gone door closes her without the reader's wait	tests/test_harbour.py -k closing_line_is_last	KILLED	1 failed: the closing line before her last words
 door-gone-waits-for-her-reader-for-ever (the fifth reader's)	freesail/ui/harbour.py	the stop of a gone door waits for her reader with no bound	tests/test_harbour.py -k "gone_and_not_read_out or finds_it_gone"	KILLED	2 failed: the reader no longer held when the stop returns (it passed, slowly, before that was asserted)
+painter-waits-half-a-millisecond	freesail/agents/pictures.py	`PAINT_WAIT_S = 0.0005`	tests/test_server.py -k truth_7_841	KILLED	1 failed
+painter-hands-its-canvas-another-wait	freesail/ui/painter.py	the canvas is given sixty seconds, not the painter's wait	tests/test_server.py -k truth_7_841	KILLED	1 failed
+painter-own-figure-not-the-games	freesail/ui/painter.py	the painter's wait thirty seconds when none is given	tests/test_server.py -k truth_7_841	KILLED	1 failed: 30.0 == 5.0
+painter-swallows-the-canvas-words	freesail/ui/painter.py	what the canvas says of a picture not drawn replaced by other words	tests/test_server.py -k truth_7_841	KILLED	1 failed
