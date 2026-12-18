@@ -47142,22 +47142,29 @@ No constant is moved. The tide's modulus of a complex number (`abs(z)`, which is
 - The states and the anchored tick (12,850) unmoved. No other pin moved at the merge.
 - On Windows, `GATE_6A_INTENT_LINES_WINDOWS` (`tests/test_known_truths.py`, the schooner on an intent alone): 2,127 before package 136, 2,130 with it, as whole-suite run 50137689627 read it (Linux 2,108 to 2,111 by package 136's own pin): the lookout's three lines.
 
-## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC)
+## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC, and the ruling of 16:28 UTC)
 
-**The fault.** `Planner.legs_for` sailed a destination port's from-sea track whole wherever she lay. The crewed stranger of `tests/test_ports.py`, lying in Carrick Road bound for Falmouth, was planned out past Pendennis Point to the Lizard's point and back.
+**The fault.** `Planner.legs_for` sailed a destination port's from-sea track whole, wherever she lay. The crewed stranger of `tests/test_ports.py` lies in Carrick Road, bound for Falmouth. So does the Fly of `tests/test_ship_changed.py`. Both were planned out past Pendennis Point and back.
 
-**The rule** (`freesail/world/captains.py`, `_within_port` and `_ahead_of`). A ship within her destination port's own reach (`reach_nm`) of its anchorage, and given no departure, joins the arrival (from-sea track, outer road, inner track) at its first mark no farther from the anchorage than she lies. The marks before it are behind her, and the anchorage never is. Outside the reach, or with `departing`, the plan is as before. No new number: the reach and the marks' distances are the port's own. For Falmouth the outer road lies 1.80 miles from Carrick Road, within the two-mile reach.
+**The rule as ruled (A, arrived where she lies).** A ship bound for a port, given no departure, that has arrived is planned the anchorage alone and comes to an anchor where she lies. "Arrived" has two conditions:
+- she is within the anchorage leg's own `reached_nm`, 0.5 nm (`Planner._port_track`);
+- she floats on her swinging circle with `BERTH_UNDER_KEEL_M` at the lowest tide (`regimes.floats_on_her_circle`), by her own figures.
 
-**Old beside new.** Every `legs_for` call in all 49 shipped scenarios and all 17 regatta courses was measured, six hours each (or a course's limit), with the trunk's plan computed beside the new at each call. There were 66 runs, 35 of which call the planner: 328 calls and 252 distinct plans. **No plan changes, and no pin moves.** Re-measured on the tree merged with the trunk at `c6edf0d5`, the figures are the same, run for run. The tests run on the hash are those of stage 1 (`docs/gates/README.md`), listed in the report's section 5.
+Without figures the plan is the trunk's. No new number is introduced.
+- **Code:** `freesail/world/captains.py` (`legs_for`'s `figures`, `Planner.arrived`, `Planner._anchorage_leg`, `Captain._plan`, `Captain._passage`, `Captain._berth_figures`) and `freesail/world/brains.py` (`FarCaptain._plan`, `FarCaptain._berth_figures`).
+- **B is dropped.** On the B tree (`3f1a709e`) the Fly sailed a clear leg and struck the Lugo rock at 1141 by her own delayed wear. That is a fault in the captains' sailing in pilot water, reported and not mended (report, section 3).
 
-**The truths** (`tests/test_captains.py`, `test_fault_135_*`, seven cases):
-- The stranger's plan is Carrick Road alone.
-- The rule's edge: 1.95 miles out, the road and in; 2.05 miles, the track whole.
-- Between the road and the anchorage, the anchorage alone.
-- A quarter mile short of the Goulet's last mark, that mark and the Bay of Brest.
-- A mile outside the outer road, unchanged.
-- With `departing`, unchanged.
+**Old beside new** (the report, section 7):
+- **The shipped runs:** 66 runs (49 scenarios and 17 regatta courses), 328 calls and 252 distinct plans. Every call was made with her figures, and none changed. They are identical run for run to the B rule's measure.
+- **The test-built worlds:** recorded as far as the lead's stop of 21:02. The changed calls are the Fly where she lies (five files), the stranger, and the trader at Torbay's anchorage (truth 7.790, whose plan is set by hand after; no assertion moves).
+- **The recorder did not cover the rest; the cloud's whole run does.**
+- **No pinned day or passage moved.**
 
-The four new-rule cases fail on the trunk's planner.
+**Carried fault 147** (the report, section 3): the order to wear is held in the queue, 33 s behind 'heave the lead' and then 271 s behind the trim's bracing, short-handed. The wear's own run was 54 s.
 
-**The stranger's test, moved by the lead's ruling (18 December, 10:37 UTC).** On the trunk she steered six minutes toward the sea, anchored 1.15 miles from the quay, and her boat was back at 11:37:01. With the mend she anchors in Carrick Road, 1.40 miles from the quay, and her boat is back at 11:44:01, inside the noon sight, which refuses her captain's `go ashore` (carried fault 138). The test now gives `go ashore` once her captain is no longer at the sight. It waits on the state and keeps every assertion. It is passed by the lead's reader, not by me.
+**Moments moved in tests, old beside new (the reasons are in the report, section 6):**
+- `test_ship_changed`, the Fly's take-up: 1140 under A, 2100 on the trunk. Her weigh is begun at 2041 under A, 2597 on the trunk. The test is unchanged.
+- `test_ship_changed`, the third boat: the take-up is at 1200 under A, 2160 on the trunk. The launch is "four cables off" under A, "a mile off" on the trunk. The launch is now found before the take-up, and every assertion is kept.
+- `test_ports`, the stranger: 1.40 nm from the quay under A, 1.15 nm on the trunk. Her boat is back at 11:44:01 under A, 11:37:01 on the trunk. The ruling (a) edit of 10:37 is kept.
+
+These are for the lead's reader to pass.
