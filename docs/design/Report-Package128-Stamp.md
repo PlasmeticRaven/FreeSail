@@ -41,8 +41,10 @@ save's stamp and is the owner's to rule.
 - **What the manifest records today (corrected; the first form of these lines was wrong).**
   `data/charts/manifest.yaml` lists every height tile: under
   `regions.<region>.heights.tiles.<layer>`, each with its name, its place, the cells held, its
-  byte count and its SHA-256; 81 tiles listed. (The depth tiles, `data/charts/tiles/`, left out
-  of the fingerprint, are listed with a byte count and a least depth and no digest.) The
+  byte count and its SHA-256; 81 tiles listed. (The regions' depth tiles, `data/charts/tiles/`, left out
+  of the fingerprint, are listed with a byte count and a least depth and no digest; the
+  corridors' 66 tiles, under `corridors.<corridor>.tiles`, do carry a SHA-256 each: the
+  lead's reader, 2026-12-18.) The
   manifest itself is in the fingerprint.
 - **So the heights could stand in through the manifest now.** A height tile changed in any
   byte changes its digest in the manifest, if the manifest is rebuilt with it, and the stamp
