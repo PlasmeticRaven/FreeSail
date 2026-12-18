@@ -367,8 +367,12 @@ class Door:
             return list(self.lines)[start:], self.count
 
     def say(self, text: str) -> None:
-        if not self.running or self.proc.stdin is None:
+        if not self.running:
             raise HarbourError(f"The {self.words()} is not running.", 409)
+        if self.proc.stdin is None:
+            # a session started with nothing to read (a command-line agent's): said so,
+            # and not that it does not run
+            raise HarbourError(f"The {self.words()} takes no line from the harbour.", 409)
         self._add(f"owner> {text}")
         try:
             self.proc.stdin.write(text + "\n")
@@ -1801,7 +1805,11 @@ class Harbour:
                 out["consent_question"] = conv.model_words
             if out["state"] == "running":
                 status = (
-                    "starting"
+                    # her process is gone and she is not yet read out: not said to be
+                    # released (or anything else of a session) while her state says running
+                    "ending"
+                    if not door.running
+                    else "starting"
                     if seat is None
                     else "released"
                     if seat.released

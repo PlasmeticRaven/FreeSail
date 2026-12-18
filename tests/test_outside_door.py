@@ -1,4 +1,5 @@
-"""The seat through a command-line agent, mended (package 148; truths 7-980 to 7-989 and 7-996).
+"""The seat through a command-line agent, mended (package 148; truths 7-980 to 7-989 and 7-996; and the tests
+that followed the readers of 45450b85, at the end).
 
 The harbour starts a session of another maker's command-line agent for one station, with
 the game's MCP bridge as the one tool server the launch configures (`freesail/agents/codex.py`,
@@ -1055,3 +1056,237 @@ def test_truth_7_996_a_game_played_and_saved_leaves_no_picture_of_itself_on_the_
     assert sorted(p.name for p in tmp_path.rglob("*") if p.is_file())  # the game did write
     assert pictures_under(tmp_path) == set()
     assert pictures_under(REPOSITORY) - before == set()
+
+
+# ---------------------------------------------------------------------------
+# The readers' findings on 45450b85 (the lead's list of 18 December 2026): rules that
+# held and were pinned by no test, and two things served that were not true
+# ---------------------------------------------------------------------------
+
+# A stub whose sign-in answer is read anew, each time it is asked, from a file beside it:
+# "in" while the file is there, "out" when it is gone.
+CHANGING_STUB = """#!{python}
+import pathlib, sys, time
+if sys.argv[1:3] == ["login", "status"]:
+    signed_in = pathlib.Path({mark!r}).exists()
+    print("Logged in using ChatGPT" if signed_in else "Not logged in")
+    raise SystemExit(0 if signed_in else 1)
+print("the stub is started", flush=True)
+time.sleep(3600)
+"""
+
+
+def test_the_sign_in_is_asked_before_every_session_and_an_old_answer_is_never_used_again(seated):
+    """The program's sign-in is asked before every session and not once for the harbour:
+    a first session is started while the program is signed in; the program is signed out;
+    the second session is refused in words and nothing is started. The same for a
+    director's seat: its second seat, given after the signing out, starts no session and
+    the director is told why."""
+    s = seated(enabled=True)
+    mark = s.tmp / "signed-in"
+    mark.write_text("", encoding="utf-8")
+    Path(s.stub).write_text(
+        CHANGING_STUB.format(python=sys.executable, mark=str(mark)), encoding="utf-8"
+    )
+    s.grant()
+    g, doors = s.g, "/api/harbour/doors"
+    first = g.http.post(doors, json={"door": "codex", "station": "watcher"})
+    assert first.status_code == 200, first.text
+    assert len(s.doors()) == 1
+    assert g.http.post(f"{doors}/{first.json()['id']}/stop", json={}).status_code == 200
+    mark.unlink()  # the program is signed out between the two sessions
+    second = g.http.post(doors, json={"door": "codex", "station": "watcher"})
+    assert second.status_code != 200 and "Sign Codex CLI in to ChatGPT" in second.text
+    assert len(s.doors()) == 1 and not s.doors()[0].running
+    # and signed in again, the third is started: the refusal was no answer kept either
+    mark.write_text("", encoding="utf-8")
+    third = g.http.post(doors, json={"door": "codex", "station": "watcher"})
+    assert third.status_code == 200, third.text
+    assert g.http.post(f"{doors}/{third.json()['id']}/stop", json={}).status_code == 200
+    # a director's seats: the first while signed in, the second after the signing out
+    told = seat_a_director(g)
+    assert director.direct(
+        g.world, f"seat: {MODEL} as watcher for 20 samples via codex"
+    ).startswith("Done")
+    s.harbour.tend_seats()
+    s.harbour.tend_seats()
+    by_director = [d for d in s.doors() if d.by]
+    assert len(by_director) == 1 and by_director[0].running
+    mark.unlink()
+    assert director.direct(g.world, "unseat: watcher, the watch is relieved").startswith("Done")
+    assert director.direct(
+        g.world, f"seat: {MODEL} as watcher for 20 samples via codex"
+    ).startswith("Done")
+    s.harbour.tend_seats()
+    s.harbour.tend_seats()
+    assert len([d for d in s.doors() if d.by]) == 1  # no second session for the seats
+    assert [n for n in told() if "No door was started" in n and "Sign Codex CLI in" in n]
+
+
+def test_a_directors_seat_whose_model_has_no_consent_on_record_is_refused_at_the_desk(seated):
+    """A director's seat is given only to a model with consent on record, and the desk
+    holds the same rule when the session comes: with the record gone between the seat's
+    giving and the session's joining, the desk refuses in words that send the model to a
+    regular door for the consent step, admits nobody under the seat, and starts no
+    consent conversation in the seat's name."""
+    s = seated(enabled=True)
+    s.grant()
+    g = s.g
+    order = f"seat: {MODEL} as watcher for 20 samples via codex"
+    assert director.direct(g.world, order).startswith("Done")
+    s.harbour.tend_seats()
+    (door,) = s.doors()
+    args = bridge_args_of(door.argv)
+    records = list((s.tmp / "consent").glob("*.md"))
+    assert records
+    for record in records:
+        record.unlink()
+    bridge = g.bridge(MODEL, wait=0, mcp_seat=1, mcp_game=value_of(args, "--mcp-game"))
+
+    async def start(c):
+        return MS.text(await c.call_tool("get_brief", {}))
+
+    said = MS.session(bridge, start)
+    assert "No station is offered" in said
+    assert "o consent is on record for them. Complete the consent step at a regular" in said
+    assert g.driver.desk.seats == {}  # nobody seated, nobody in a consent conversation
+    assert "admitted" not in director_seats(g.world)["own/watcher"]
+    assert g.world.agents.get("watcher") is None or g.world.agents["watcher"].agent.released
+
+
+def test_a_fixed_setting_that_does_not_read_as_written_stops_the_launch(monkeypatch):
+    """Every setting of the launch is read back before it goes on the command line, the
+    fixed ones with the rest: one that does not read as TOML (which the program would take
+    as a literal string and say nothing) stops the launch in words that name it, and no
+    command line is returned."""
+    root = Path(__file__).resolve().parents[1]
+    good = codex.seat_command("agent", root, "http://localhost:1", "watcher", "", MODEL)
+    assert "approval_policy" in overrides_of(good)
+    fixed = dict(codex.CONFINING_OVERRIDES)
+    for key, unreadable in (
+        ("approval_policy", "never"),  # a string without its quotes
+        ("agents.enabled", "False"),  # another language's boolean
+        ("web_search", '"disabled'),  # a string never closed
+    ):
+        monkeypatch.setattr(codex, "CONFINING_OVERRIDES", {**fixed, key: unreadable})
+        with pytest.raises(ValueError, match="does not read as written") as refused:
+            codex.seat_command("agent", root, "http://localhost:1", "watcher", "", MODEL)
+        assert key in str(refused.value)
+
+
+def test_the_settings_of_the_door_are_text_and_anything_else_is_refused_in_words(tmp_path):
+    """The door's two settings (the model and the program's path) are text: a number, a
+    list or nothing at all in their place is refused in words when the settings are
+    checked, and never carried to a launch; text is kept, with the blanks at its ends
+    taken off."""
+    for name in ("model", "executable"):
+        for wrong in (7, ["a", "b"], None, {"a": 1}, True):
+            config = settings_mod.load_settings(tmp_path / "absent.yaml")
+            config["doors"]["codex"][name] = wrong
+            with pytest.raises(settings_mod.SettingsError, match="must be text"):
+                settings_mod.check_settings(config)
+    config = settings_mod.load_settings(tmp_path / "absent.yaml")
+    config["doors"]["codex"] = {"model": f"  {MODEL} ", "executable": " /somewhere/agent  "}
+    kept = settings_mod.check_settings(config)["doors"]["codex"]
+    assert kept == {"model": MODEL, "executable": "/somewhere/agent"}
+
+
+def test_a_line_sent_to_a_directors_seats_session_is_answered_truly(seated):
+    """A director's seat's session is started with nothing to read from the harbour, and
+    the page shows no field for it. A line sent to it all the same (the harbour's own
+    request, made by hand) is refused in words that say so: not that the session "is not
+    running", which it is."""
+    s = seated(enabled=True)
+    s.grant()
+    g = s.g
+    order = f"seat: {MODEL} as watcher for 20 samples via codex"
+    assert director.direct(g.world, order).startswith("Done")
+    s.harbour.tend_seats()
+    (door,) = s.doors()
+    assert door.running and door.proc.stdin is None
+    answer = g.http.post(f"/api/harbour/doors/{door.id}/say", json={"text": "a word"})
+    assert answer.status_code == 409
+    assert "takes no line from the harbour" in answer.text
+    assert "not running" not in answer.text and door.running
+    assert not [line for line in door.output()[0] if "a word" in line]
+
+
+# What the mends changed for the doors that were there before, each held by a test of
+# its own (the lead's list, item 8). No door's program is started: where one would be, the
+# harbour's own `Door` or `start_door` is put aside for something that refuses.
+
+
+def api_model_in_the_settings(s: Seated) -> None:
+    config = settings_mod.load_settings(s.harbour.settings_path)
+    config["doors"]["api"]["model"] = MODEL
+    settings_mod.save_settings(config, s.harbour.settings_path)
+
+
+def test_a_released_station_reads_stopped_in_the_harbour_whatever_door_held_it(seated):
+    """A station the game has released is nobody's, and the harbour's table says so with
+    the phase "stopped" for every door, not for a command-line agent's alone: here a
+    bridge joined by hand, stationed and then stood down by the captain."""
+    s = seated(enabled=False)
+    s.grant()
+    g = s.g
+
+    async def brief(c):
+        return MS.text(await c.call_tool("get_brief", {}))
+
+    MS.session(g.bridge(MODEL, wait=0), brief)
+    (held,) = s.harbour.stations()
+    assert held["door"] == "mcp" and held["phase"] == "station"
+    with g.driver.lock:
+        g.world.submit("stand down the watcher")
+    (after,) = s.harbour.stations()
+    assert "released" in after["line"] and after["phase"] == "stopped"
+
+
+def test_a_directors_api_seat_whose_start_fails_in_any_way_is_told_once_and_not_tried_again(
+    seated,
+):
+    """A director's seat through the API door whose start meets anything at all (not only
+    the harbour's own refusal in words) is told to the director once, in words, and is
+    never started for again at the next tending: the clock's thread does not die of it."""
+    s = seated(enabled=False)
+    s.grant()
+    api_model_in_the_settings(s)
+    g = s.g
+    told = seat_a_director(g)
+    tried: list[str] = []
+
+    def refuses(kind: str, *a: Any, **kw: Any):
+        tried.append(kind)
+        raise RuntimeError("the platform said no")
+
+    s.harbour.start_door = refuses  # type: ignore[method-assign]
+    assert director.direct(g.world, f"seat: {MODEL} as watcher for 20 samples").startswith("Done")
+    s.harbour.tend_seats()
+    s.harbour.tend_seats()
+    s.harbour.tend_seats()
+    assert tried == ["api"]
+    (notice,) = [n for n in told() if "No door was started" in n]
+    assert "the platform said no" in notice and "held as a record" in notice
+    assert "own/watcher" in director_seats(g.world)
+
+
+def test_a_value_the_platform_will_not_carry_is_said_in_words_for_the_other_doors_too(
+    seated, monkeypatch
+):
+    """A door's launch that the platform refuses for a value it cannot carry (a ValueError:
+    a NUL in an argument) is said in words by the harbour for the API door and the local
+    runner as for a command-line agent's session, and no door is listed for it."""
+    s = seated(enabled=False)
+    s.grant()
+    api_model_in_the_settings(s)
+    g = s.g
+
+    def refuses(*a: Any, **kw: Any):
+        raise ValueError("embedded null byte")
+
+    monkeypatch.setattr(harbour_mod, "Door", refuses)
+    for kind in ("api", "local"):
+        answer = g.http.post("/api/harbour/doors", json={"door": kind, "station": "watcher"})
+        assert answer.status_code == 400, (kind, answer.text)
+        assert "The door could not be started: embedded null byte" in answer.text
+    assert s.doors() == []
