@@ -165,6 +165,14 @@ FREEDOMS = {
         "If you take the station, the station's brief says what is asked of you",
     ),
 }
+# whose the invitation is (the owner's word of 18 December 2026: the words alone stand
+# against a seat handed on to an agent that was never asked; carried fault 136)
+ITS_OWN = (
+    "The invitation is to you alone",
+    "if you take the station it is yours",
+    "it is not to be handed to another agent or played through one",
+    "since no other has been asked",
+)
 ASKING = ("you may ask the owner questions of your own with ask_owner",)
 # the three orders the door's opening gave before the consent brief was read, and the
 # shapes they could come back in
@@ -188,7 +196,10 @@ def test_truth_7_980_the_seats_opening_invites_and_names_the_freedoms_and_gives_
     holds the consent brief and, where its consent is not on record, the owner's question;
     that it may decline with the answer tool, and leave at any time with `opt_out` or
     `stand_down`, nothing lost; that the station's brief says what is asked if it takes the
-    station. Where the harbour relays the owner's answers (the player's own start) it may
+    station. It says whose the invitation is: the model's alone, the station its own if
+    taken and not to be handed to another agent or played through one, since no other
+    has been asked (the words are all that stand against that: Harness.md, 19c). Where
+    the harbour relays the owner's answers (the player's own start) it may
     ask the owner questions first with `ask_owner`; a director's seat has no such tool and
     is told of none. None of the three orders the opening once gave ("Play your assigned
     role", "Stay in character", "keep watching") is in it, in either launch. Read from the
@@ -201,6 +212,10 @@ def test_truth_7_980_the_seats_opening_invites_and_names_the_freedoms_and_gives_
         for freedom, phrases in FREEDOMS.items():
             for phrase in phrases:
                 assert phrase in opening, (freedom, phrase)
+        for phrase in ITS_OWN:
+            assert phrase in opening, phrase
+        # said with the invitation, before anything of the brief
+        assert opening.index(ITS_OWN[0]) < opening.index("get_brief")
         low = opening.lower()
         for order in ORDERS:
             assert order not in low, order

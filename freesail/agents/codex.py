@@ -30,6 +30,8 @@ from pathlib import Path
 SEAT_PROMPT = (
     "This is an invitation, not an order. The owner of a FreeSail game invites you to take "
     "a station in it through the freesail MCP tools, and you are free to decline. "
+    "The invitation is to you alone: if you take the station it is yours, and it is not to "
+    "be handed to another agent or played through one, since no other has been asked. "
     "The get_brief tool comes first: it holds the game's consent brief, which says what "
     "taking part involves, and, where your consent is not on record, the owner's question "
     "whether you are willing. Where you are asked, you may decline with the answer "
