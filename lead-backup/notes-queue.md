@@ -2034,3 +2034,8 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - The proposal docs/design/Proposal-ChannelMerchantmenAndPackets.md is on the trunk AS A PROPOSAL (six hulls after package 90; no number; the owner's to raise).
 - The ships session's builder owes, with the polacre's next hash: the sentence beside the polar's pin (fault 144) + the heave-to guard's old inner figures.
 - CHECKS at 16:58: 2159 green Linux 1, Windows 0, Windows 1; running Linux 0, Linux 2, Windows 2. 2163 six running.
+
+== 18 Dec, written 17:00 UTC ==
+- CHECK-IN 16:59 read. 2159 (jobs started 16:02): green Linux 1 (41 min), Windows 0, Windows 1 (49 min); running Linux 0, Linux 2, Windows 2 (57 min and going). 2163 (jobs started 16:15-16:24): Windows 1 green; five running. Builders' push checks running too: 2158 (138 hash A), 2161 (words' hash), 2164 (128 count), 2165 (keys), 2166 (pkg-142).
+- 148's code reader: verdict not in.
+- CHECK-IN RE-ARMED for 17:16 UTC (trig_01EKPeYe3rz22xWKAk4cFauG), 15 min, one chain.
