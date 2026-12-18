@@ -320,9 +320,12 @@ def test_her_flags_are_drawn_under_every_combination_of_the_parts(gl_browser, gl
     masthead, each drawn in some pixel of the view under every combination of the light, the
     orbit, the flashes, the smoke, the cloth, the press and the shadows wherever its camera's
     view alone shows it; and the page held draws the cloth the same from one moment to the
-    next."""
+    next. The coast (step 7) is waited for first: it comes from its own ask, after the page's
+    first frame, and is drawn once when it does."""
     pg = open_page(gl_browser, gl_game, "?view=webgl", width=800, height=600)
     try:
+        pg.wait_for_function("() => window.FreeSailApp.coastDrawn() !== null", timeout=60_000)
+        pg.evaluate("() => window.FreeSailApp.drawShip()")
         first = pg.evaluate(CANVAS)
         pg.wait_for_timeout(600)
         assert pg.evaluate(CANVAS) == first, "the cloth moved while the clock was held"
