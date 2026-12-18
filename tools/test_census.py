@@ -52,6 +52,7 @@ import argparse
 import ast
 import csv
 import datetime as _dt
+import glob
 import json
 import os
 import platform
@@ -1676,11 +1677,226 @@ def read_timings(path: Path = TIMINGS) -> dict[str, float]:
     return out
 
 
+def browser_files(tests_dir: Path) -> list[str]:
+    """The test files that name Playwright, by their stems: the files whose tests want a
+    browser, found by reading and not by a list kept by hand."""
+    return sorted(
+        f.stem for f in tests_dir.glob("test_*.py") if "playwright" in f.read_text("utf-8").lower()
+    )
+
+
+# Skips in a browser test's file that are not for want of a browser and are meant, each
+# by its test's function and its exact words, on Windows alone (package 128, carried fault
+# 145: the first fast tier with a browser on Windows, run 50346758103, met them). The
+# downloads' two tests of the smoke trial drive a bash launcher, which Windows has not;
+# their file names Playwright for another test's sake. Any other skip in such a file, and
+# these under other words or on another system, fails the shard as before.
+MEANT_SKIPS_ON_WINDOWS = {
+    (
+        "tests.test_downloads",
+        "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons",
+    ): "the trial's launcher is bash",
+    (
+        "tests.test_downloads",
+        "test_truth_7_807_the_smoke_test_never_drives_a_game_not_its_own",
+    ): "the trial's launcher is bash",
+}
+
+
+def _meant(case, why: str, system: str) -> bool:
+    key = ((case.get("classname") or "").split("@")[0], (case.get("name") or "").split("[")[0])
+    return system == "win32" and MEANT_SKIPS_ON_WINDOWS.get(key) == why
+
+
+def browser_skips(
+    junit: Path, stems: list[str], system: str = sys.platform, meant: list | None = None
+) -> list[tuple[str, str]]:
+    """Every case of a junit file that was skipped in one of the browser tests' files, by
+    its name and the skip's words: whatever the words are (a skip worded anew, a module
+    skipped whole at its import). An expected failure is not a skip. On the cloud's shards,
+    which install a browser, these files skip nothing, so the count wanted is none; but
+    for the skips meant on Windows (`MEANT_SKIPS_ON_WINDOWS`), which are put in `meant`
+    where a list is given, and not returned."""
+    import xml.etree.ElementTree as ET
+
+    out = []
+    for case in ET.parse(junit).getroot().iter("testcase"):
+        skipped = case.find("skipped")
+        if skipped is None or skipped.get("type") == "pytest.xfail":
+            continue
+        # a test's class name is its module's dotted name (with the group's suffix after
+        # an @); a module skipped whole has no class name and its dotted name as its name
+        where = (case.get("classname") or case.get("name") or "").split("@")[0]
+        if any(part in stems for part in re.split(r"[.:/\\]+", where)):
+            name = f"{case.get('classname') or ''}::{case.get('name') or ''}".strip(":")
+            why = skipped.get("message") or ""
+            if _meant(case, why, system):
+                if meant is not None:
+                    meant.append((name, why))
+                continue
+            out.append((name, why[:200]))
+    return out
+
+
+def cmd_browser_skips(args) -> None:
+    """Fail if a junit file shows any test skipped in a file that wants a browser (the
+    whole-suite workflow's guard, package 128, step 3): by the count of skips in those
+    files, not by the skips' words."""
+    stems = browser_files(ROOT / "tests")
+    if not stems:
+        raise SystemExit("no test file names Playwright: the guard has nothing to guard")
+    meant: list[tuple[str, str]] = []
+    found = [row for j in args.junit for row in browser_skips(Path(j), stems, meant=meant)]
+    for name, why in meant:
+        print(f"skipped as meant on Windows, not for want of a browser: {name}: {why}")
+    for name, why in found:
+        print(f"skipped in a browser test's file: {name}: {why}")
+    if found:
+        raise SystemExit(
+            f"{len(found)} skipped in the files that want a browser, each named above with "
+            f"the skip's words. Any skip in a test file that names Playwright ({stems}) "
+            "fails the shard, whatever its reason: a test that wants a browser must run "
+            "here, and a test that skips for a reason of its own (a package not installed, "
+            "a tool not found) belongs in a file that names no browser: move it there, or "
+            "make what it wants present on the shard."
+        )
+    print(f"no test skipped in the files that want a browser ({', '.join(stems)})")
+
+
+# What each tier's run is to choose, in pytest's own words (the workflows' commands hold the
+# same words; tests/test_workflows.py holds both).
+TIERS = {
+    "fast": [],
+    "whole": ["--slow"],
+    "slow": ["--slow", "-m", "not pace"],
+    "pace": ["--slow", "-m", "pace"],
+}
+
+
+def collect_chosen(tier: str, shard: str, only: list[str]) -> dict[str, str]:
+    """The tests a run of `tier` is to run, each id with its xdist group: collected here, in
+    this process, by the tier's own words and nothing else. The project's `addopts` are set
+    aside (`-o addopts=`) and `PYTEST_ADDOPTS` and `PYTEST_PLUGINS` are taken out of the
+    environment, so that a
+    word written into either (`--collect-only`, `-k`, `--ignore`, `--deselect`) narrows the
+    run and not this collection, and the two then differ. `shard` is `FREESAIL_SHARD`'s
+    value, or "" for the whole tier."""
+    rec = _Recorder()
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    aside = ("FREESAIL_SHARD", "PYTEST_ADDOPTS", "PYTEST_PLUGINS")
+    before = {k: os.environ.pop(k, None) for k in aside}
+    if shard:
+        os.environ["FREESAIL_SHARD"] = shard
+    try:
+        code = pytest.main(
+            ["--collect-only", "-qq", "-o", "addopts=", "-p", "no:cacheprovider"]
+            + TIERS[tier]
+            + only,
+            plugins=[rec],
+        )
+    finally:
+        os.environ.pop("FREESAIL_SHARD", None)
+        for k, v in before.items():
+            if v is not None:
+                os.environ[k] = v
+    if code not in (0, 5):
+        raise SystemExit(f"collection failed ({code})")
+    return {r["nodeid"]: r["xdist_group"] for r in rec.rows}
+
+
+def ran_against_chosen(
+    chosen: dict[str, str], junit: list[str]
+) -> tuple[list[str], list[str], list[str], int]:
+    """(chosen and not run, run and not chosen, run in more than one file, cases in all).
+    A test named twice in one file is one test (pytest writes a second case for a test
+    whose teardown fails after its call did); a test in two files was run on two machines."""
+    files_of: dict[str, set[str]] = {}
+    cases = 0
+    for path in junit:
+        for nid, _outcome, _msg, _t in _junit_cases([path], chosen):
+            cases += 1
+            files_of.setdefault(nid, set()).add(path)
+    missing = sorted(set(chosen) - set(files_of))
+    extra = sorted(set(files_of) - set(chosen))
+    twice = sorted(n for n, fs in files_of.items() if len(fs) > 1)
+    return missing, extra, twice, cases
+
+
+def junit_tests_said(junit: list[str]) -> int:
+    """The tests each file says of itself that it ran (`<testsuite tests="...">`), summed."""
+    return sum(
+        int(suite.get("tests") or 0)
+        for path in junit
+        for suite in ET.parse(path).getroot().iter("testsuite")
+    )
+
+
+def cmd_ran(args) -> None:
+    """Fail unless the junit files hold the tests the tier's own collection chooses: every
+    one, no other, none on two machines, and at least one (the lead's ask of 2026-12-18,
+    carried fault 140's last road: a word in the project's own options that stops tests
+    running stops the guards too, and a run of nothing is green). For one shard's file
+    (`FREESAIL_SHARD` in the environment, as the job has it) or, with `--together`, for all
+    the shards' files against the whole tier."""
+    # the files as named from where the tool was called, before it goes to the root
+    files = [
+        str(Path(f).resolve())
+        for pattern in args.junit
+        for f in sorted(glob.glob(pattern)) or [pattern]
+    ]
+    os.chdir(ROOT)
+    absent = [f for f in files if not Path(f).is_file()]
+    if absent:
+        raise SystemExit(f"no junit file: {', '.join(absent)} (the tests' step wrote none)")
+    shard = "" if args.together else os.environ.get("FREESAIL_SHARD", "").strip()
+    chosen = collect_chosen(args.tier, shard, args.only or [])
+    missing, extra, twice, cases = ran_against_chosen(chosen, files)
+    what = f"the {args.tier} tier" + (f", shard {shard}" if shard else ", whole")
+    if args.only:
+        what += f", {' '.join(args.only)}"
+    print(f"{what}: {len(chosen)} tests chosen; {cases} cases in {len(files)} junit file(s)")
+    bad = False
+    if not chosen:
+        bad = True
+        print("the collection chose no test: nothing is held by a run of nothing")
+    if cases == 0:
+        bad = True
+        print("the junit file holds no case: no test was run")
+    said = junit_tests_said(files)
+    if said != cases:
+        # `--setup-only` and `--setup-plan` write a case for every test and run none: the
+        # file's own count of tests run then says 0 beside its cases (the reader's)
+        bad = True
+        print(
+            f"the junit file's own count of tests run is {said} beside its {cases} cases: "
+            "cases were written for tests that were not run"
+        )
+    for name, ids in (
+        ("chosen and not run", missing),
+        ("run and not chosen", extra),
+        ("run on more than one machine", twice),
+    ):
+        if ids:
+            bad = True
+            print(f"{len(ids)} {name}:")
+            for nid in ids[:20]:
+                print(f"  {nid}")
+            if len(ids) > 20:
+                print(f"  ... and {len(ids) - 20} more")
+    if bad:
+        raise SystemExit(1)
+    print("every test chosen was run, once, and no other")
+
+
 def cmd_timings(args) -> None:
     """Write tests/timings.csv from the junit files of a run (the six shards' artifacts of a
     whole-suite run, or a run here): each test's seconds by its timing key. A test still
     collected but in none of the files keeps the seconds the table had for it; a test no
-    longer collected leaves the table. Later files win where two time the same test."""
+    longer collected leaves the table. Later files win where two time the same test.
+    With `--untimed-only` the files give seconds only to tests the table has no row for:
+    for a run on another machine than the table's (a builder's, between two whole runs of
+    the cloud), so that its seconds are not mixed into rows the cloud measured."""
     os.chdir(ROOT)
     rows = collect_inventory()
     key_of = {r["nodeid"]: r["timing_key"] for r in rows}
@@ -1692,10 +1908,12 @@ def cmd_timings(args) -> None:
     unknown = 0
     group_of = {r["nodeid"]: r["xdist_group"] for r in rows}
     for nid, _outcome, _msg, t in _junit_cases(args.junit, group_of):
-        if nid in key_of:
-            secs[key_of[nid]] = t
-        else:
+        if nid not in key_of:
             unknown += 1
+        elif args.untimed_only and key_of[nid] in old:
+            continue  # the table's own seconds are kept: these files time only the untimed
+        else:
+            secs[key_of[nid]] = t
     kept = 0
     for key in set(key_of.values()):
         if key not in secs and key in old:
@@ -1873,7 +2091,22 @@ def main(argv: list[str] | None = None) -> None:
     tm.add_argument("--junit", nargs="+", required=True)
     tm.add_argument("--what", default="", help="the run: workflow run, shards, machine")
     tm.add_argument("--out", default=str(TIMINGS))
+    tm.add_argument(
+        "--untimed-only",
+        action="store_true",
+        help="give seconds only to tests the table has no row for",
+    )
     tm.set_defaults(fn=cmd_timings)
+
+    rn = sub.add_parser("ran")
+    rn.add_argument("--junit", nargs="+", required=True)
+    rn.add_argument("--tier", choices=sorted(TIERS), required=True)
+    rn.add_argument("--together", action="store_true")
+    rn.add_argument("--only", nargs="*")
+    rn.set_defaults(fn=cmd_ran)
+    bs = sub.add_parser("browser-skips")
+    bs.add_argument("--junit", nargs="+", required=True)
+    bs.set_defaults(fn=cmd_browser_skips)
 
     cp = sub.add_parser("compare")
     cp.add_argument("--label", required=True)

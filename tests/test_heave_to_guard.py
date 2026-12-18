@@ -724,7 +724,11 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
         "off_deg": 64.1,
     },
     # the polacre's two files (her builder's merge of the heave-to, 2026-12-18): printed by her
-    # builder's scratch harness with this module's own `heave_to_record`, and read line by line
+    # builder's scratch harness with this module's own `heave_to_record`, and read line by line.
+    # Printed again with her fore lateen's clew on her rail (the owner's P-9, 2026-12-18), every
+    # line the same: the trader's every tick as before, "Hove to" at 860 s, her way at the end
+    # 0.97 kn (0.98); the polacre of war's first two steps at 79 s (78), each after them a second
+    # or two later, "Hove to" at 695 s (693), her watch's mizen sheet kept 206 s (208)
     "polacre": {
         "lines": (
             (0, "order.accepted", "Order: heave to."),
@@ -786,10 +790,10 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
             "sheets_set": True,
             "sign": 1.0,
             "watch": "larboard",
-            "way_kn": 1.3044,
+            "way_kn": 1.3037,
             "yards": ("main.yard", "main.topsail.yard", "main.topgallant.yard"),
         },
-        "way_kn": 0.98,
+        "way_kn": 0.97,
         "off_deg": 52.3,
     },
     "polacre-of-war": {
@@ -802,30 +806,30 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
                 "lying-to canvas; she is laid to when they are done, her main staysail set.",
             ),
             (
-                78,
+                79,
                 "evolution.step",
                 "Settled the main topsail halyards and clewed down; hauled out the reef tackles.",
             ),
-            (78, "evolution.step", "Eased the foresail sheet and brailed it in."),
-            (273, "evolution.step", "Laid out and passed the earings of the main topsail."),
-            (389, "evolution.step", "Tied the points along the reef band of the foresail."),
-            (390, "sail.reefed", "Reefed the main topsail; now set, 3 reefs."),
-            (466, "sail.reefed", "Reefed the foresail; now set, 1 reef."),
-            (466, "evolution.step", "Hauled up the courses."),
+            (79, "evolution.step", "Eased the foresail sheet and brailed it in."),
+            (275, "evolution.step", "Laid out and passed the earings of the main topsail."),
+            (391, "evolution.step", "Tied the points along the reef band of the foresail."),
+            (392, "sail.reefed", "Reefed the main topsail; now set, 3 reefs."),
+            (468, "sail.reefed", "Reefed the foresail; now set, 1 reef."),
+            (468, "evolution.step", "Hauled up the courses."),
             (
-                466,
+                468,
                 "evolution.step",
                 "Braced the main topsail aback; hauled aft the head sheets; helm a-lee.",
             ),
             (
-                466,
+                468,
                 "evolution.step",
                 "Set the main staysail, its sheet flat aft; eased the foresail sheet and hauled "
                 "aft the mizen sheet to lie to.",
             ),
-            (466, "evolution.started", "Hands to the after braces; heave to."),
+            (468, "evolution.started", "Hands to the after braces; heave to."),
             (
-                693,
+                695,
                 "ship.hove_to",
                 "Hove to on the starboard tack, main topsail close reefed to the mast, foresail "
                 "reefed, main staysail set, helm a-lee.",
@@ -845,14 +849,14 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
             "canvas": ("main.topsail", "fore.lateen", "main.staysail"),
             "full_s": 0.0,
             "hands_asked_s": 1.0,
-            "kept_s": 208.0,
+            "kept_s": 206.0,
             "round_s": 0.0,
             "said_watch": "Forenoon watch",
             "sheets": 0.0,
             "sheets_set": True,
             "sign": 1.0,
             "watch": "larboard",
-            "way_kn": 0.6784,
+            "way_kn": 0.6793,
             "yards": ("main.yard", "main.topsail.yard", "main.topgallant.yard"),
         },
         "way_kn": 0.54,

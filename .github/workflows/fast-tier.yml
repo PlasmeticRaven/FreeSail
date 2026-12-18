@@ -48,6 +48,11 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,server]"
+      # A browser on every shard, as the whole suite's shards have (package 128; carried
+      # fault 145, the lead's of 2026-12-18): without one eleven fast tests of the harbour's
+      # page and of the ship's view skipped here on each system, aloud and failing nothing,
+      # and the fast tier is what gates a merge.
+      - run: python -m playwright install --with-deps chromium
       - name: Lint (once, in the first shard of the system asked to)
         if: inputs.lint && matrix.shard == 0
         run: |
@@ -56,8 +61,23 @@ jobs:
       - name: The fast tier, this shard (the whole suite when asked for)
         run: >-
           python -m pytest -n auto --dist loadgroup ${{ inputs.slow && '--slow' || '' }}
-          -rfEs --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}
+          -rfEs --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
           --junitxml junit-shard-${{ matrix.shard }}.xml
+      - name: No test of the shard skipped in the files that want a browser
+        # also when the tests' step failed, so that a red shard still names its skips; if
+        # the install above breaks, the skips must not come back unseen
+        if: always() && hashFiles('junit-shard-*.xml') != ''
+        run: python tools/test_census.py browser-skips --junit junit-shard-${{ matrix.shard }}.xml
+      - name: The shard ran the tests its own collection chooses, every one and no other
+        # A run of nothing is green: `--collect-only`, a `-k` or an `--ignore` in the
+        # project's own options or in the environment stops the tests and the guards with
+        # them, and nothing inside pytest can say so. This step is outside it: the tool
+        # collects the tier's tests itself, the options set aside, and the junit file must
+        # hold those tests and no other, and at least one (package 128, carried fault 140).
+        # After a failed tests' step too, and not on a cancelled run (a push overtaken by
+        # the next would spend a collection for nothing).
+        if: ${{ !cancelled() }}
+        run: python tools/test_census.py ran --tier ${{ inputs.slow && 'whole' || 'fast' }} --junit junit-shard-${{ matrix.shard }}.xml
       - name: The shard's junit file
         if: always()
         uses: actions/upload-artifact@v4
@@ -65,3 +85,31 @@ jobs:
           name: ${{ inputs.artifact }}-${{ inputs.os }}-shard-${{ matrix.shard }}
           path: junit-shard-${{ matrix.shard }}.xml
           if-no-files-found: warn
+
+  together:
+    # The three shards together are the tier whole: every test of one whole collection of
+    # this tree in exactly one shard's junit file. A shard checks itself against its own
+    # share; only here is it seen that the shares are the whole and that none overlap.
+    name: ${{ inputs.slow && 'whole suite' || 'fast tier' }}, every test in one shard (${{ inputs.os }})
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ${{ inputs.os }}
+    env:
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev,server]"
+      - name: The three shards' junit files
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ inputs.artifact }}-${{ inputs.os }}-shard-*
+          path: junit
+          merge-multiple: true
+      - name: Every test of the tier in one shard's file, none in two, none in none
+        run: python tools/test_census.py ran --together --tier ${{ inputs.slow && 'whole' || 'fast' }} --junit "junit/junit-shard-*.xml"

@@ -4972,14 +4972,19 @@ class Captain(Judgement):
         the doctrine's depth; the colours struck when the water gains past the share with
         an enemy at hand; the repairs by the doctrine's priority (in action the leak first,
         then the rigging that keeps him sailing; after it the rigging whole)."""
-        from freesail.combat.boarding import fight_of
+        from freesail.combat.boarding import fight_of, side_of
         from freesail.combat.small_arms import musketry_of
 
         world = self.world
         ship = world.ship
         tick = p.tick
         f = fight_of(ship)
-        if f is not None and not f.over and f.defender is ship and not musketry_of(ship).repelling:
+        if (
+            f is not None
+            and not f.over
+            and side_of(f, ship, world) == "defender"
+            and not musketry_of(ship).repelling
+        ):
             self.give("repel boarders", why="her boarders on our deck")
         water = getattr(world, "water", None)
         st = water.state if water is not None else None

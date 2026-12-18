@@ -1,0 +1,246 @@
+"""The count outside pytest (`python tools/test_census.py ran`; package 128, the lead's ask of
+2026-12-18, carried fault 140's last road). A word in the project's own options or in the
+environment that stops tests running (`--collect-only`), or narrows them (`-k`, `--ignore`),
+stops or narrows every guard too, and such a run is green; the tool collects the tier's
+tests itself with those options set aside, and a junit file must hold those tests, every
+one and no other. Held here: what it compares, by files written for the purpose, and the
+whole road once, by real runs of one small file."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOL = ROOT / "tools" / "test_census.py"
+sys.path.insert(0, str(ROOT / "tools"))
+import test_census as census  # noqa: E402
+
+ONE = "tests/test_one_arithmetic.py"
+
+
+def _junit(path: Path, cases: list[tuple[str, str]], ran: int | None = None) -> str:
+    body = "".join(f'<testcase classname="{c}" name="{n}" time="0.1"/>' for c, n in cases)
+    tests = len(set(cases)) if ran is None else ran
+    path.write_text(
+        f'<testsuites><testsuite name="pytest" tests="{tests}">{body}</testsuite></testsuites>'
+    )
+    return str(path)
+
+
+def test_the_files_are_held_to_the_tests_chosen_every_one_once_and_no_other(tmp_path):
+    chosen = {
+        "tests/test_a.py::test_one": "",
+        "tests/test_a.py::test_two[x-1]": "",
+        "tests/test_b.py::test_of_a_day": "test_b.py::day",  # run under its group's name
+    }
+    a = ("tests.test_a", "test_one")
+    b = ("tests.test_a", "test_two[x-1]")
+    # as pytest's junit file spells an id that ends "@test_b.py::day": split at every "::"
+    c = ("tests.test_b.test_of_a_day@test_b.py", "day")
+    whole = _junit(tmp_path / "whole.xml", [a, b, c])
+    assert census.ran_against_chosen(chosen, [whole]) == ([], [], [], 3)
+    # a test left out, by whatever road
+    less = _junit(tmp_path / "less.xml", [a, c])
+    assert census.ran_against_chosen(chosen, [less]) == (
+        ["tests/test_a.py::test_two[x-1]"],
+        [],
+        [],
+        2,
+    )
+    # nothing run at all
+    none = _junit(tmp_path / "none.xml", [])
+    assert census.ran_against_chosen(chosen, [none]) == (sorted(chosen), [], [], 0)
+    # a test the collection did not choose
+    more = _junit(tmp_path / "more.xml", [a, b, c, ("tests.test_z", "test_other")])
+    assert census.ran_against_chosen(chosen, [more])[1] == ["tests.test_z::test_other"]
+    # the shards together: each test in one file; one in two files was run twice
+    first, second = _junit(tmp_path / "s0.xml", [a, b]), _junit(tmp_path / "s1.xml", [c])
+    assert census.ran_against_chosen(chosen, [first, second]) == ([], [], [], 3)
+    again = _junit(tmp_path / "s2.xml", [b, c])
+    assert census.ran_against_chosen(chosen, [first, again])[2] == [
+        "tests/test_a.py::test_two[x-1]"
+    ]
+    # twice in one file is one test (a second case for a teardown that failed)
+    doubled = _junit(tmp_path / "doubled.xml", [a, a, b, c])
+    assert census.ran_against_chosen(chosen, [doubled]) == ([], [], [], 4)
+    # what the files say of themselves that they ran, summed
+    assert census.junit_tests_said([first, second]) == 3
+    assert census.junit_tests_said([_junit(tmp_path / "plan.xml", [a, b, c], ran=0)]) == 0
+
+
+def test_each_tier_is_chosen_by_the_words_its_workflow_runs_it_with():
+    assert census.TIERS == {
+        "fast": [],
+        "whole": ["--slow"],
+        "slow": ["--slow", "-m", "not pace"],
+        "pace": ["--slow", "-m", "pace"],
+    }
+
+
+def test_the_tools_own_collection_sets_the_options_aside(monkeypatch):
+    """What the count stands on: the tool's collection is given the tier's words and reads
+    neither the project's `addopts` nor `PYTEST_ADDOPTS`, whatever they hold, and puts the
+    environment back as it found it."""
+    seen: dict = {}
+
+    def main(args, plugins):
+        seen["args"] = list(args)
+        seen["env"] = {k: os.environ.get(k) for k in ("PYTEST_ADDOPTS", "FREESAIL_SHARD")}
+        seen["plugins"] = os.environ.get("PYTEST_PLUGINS")
+        return 0
+
+    monkeypatch.setattr(census.pytest, "main", main)
+    monkeypatch.setenv("PYTEST_ADDOPTS", "--collect-only -k nothing")
+    monkeypatch.setenv("FREESAIL_SHARD", "5/6")
+    monkeypatch.setenv("PYTEST_PLUGINS", "a_plugin_that_would_be_loaded")
+    assert census.collect_chosen("slow", "2/6", [ONE]) == {}
+    assert seen["args"] == [
+        "--collect-only",
+        "-qq",
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+        "--slow",
+        "-m",
+        "not pace",
+        ONE,
+    ]
+    assert seen["env"] == {"PYTEST_ADDOPTS": None, "FREESAIL_SHARD": "2/6"}
+    assert os.environ["PYTEST_ADDOPTS"] == "--collect-only -k nothing"
+    assert os.environ["FREESAIL_SHARD"] == "5/6"
+    assert seen["plugins"] is None
+    assert os.environ["PYTEST_PLUGINS"] == "a_plugin_that_would_be_loaded"
+    census.collect_chosen("fast", "", [])
+    assert seen["env"] == {"PYTEST_ADDOPTS": None, "FREESAIL_SHARD": None}  # the whole tier
+
+
+def _run(junit: Path, *words: str, env: dict | None = None) -> subprocess.CompletedProcess:
+    """One small file run as a job runs its tests, in a process of its own."""
+    return subprocess.run(
+        [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "--junitxml", str(junit)]
+        + list(words)
+        + [ONE],
+        cwd=str(ROOT),
+        env={**_clean(), **(env or {})},
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+
+
+def _clean() -> dict:
+    return {k: v for k, v in os.environ.items() if k not in ("PYTEST_ADDOPTS", "FREESAIL_SHARD")}
+
+
+def _counted(junit: Path, env: dict | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(TOOL), "ran", "--tier", "fast", "--only", ONE, "--junit", str(junit)],
+        cwd=str(ROOT),
+        env={**_clean(), **(env or {})},
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+
+
+@pytest.mark.parametrize(
+    ("road", "words", "env", "says"),
+    [
+        ("the run as it should be", [], {}, None),
+        (
+            "--collect-only in the environment's options",
+            [],
+            {"PYTEST_ADDOPTS": "--collect-only"},
+            "no test was run",
+        ),
+        (
+            "--collect-only in the project's options",
+            ["-o", "addopts=-q --dist loadgroup --collect-only"],
+            {},
+            "no test was run",
+        ),
+        (
+            "a -k that matches nothing, in the environment's options",
+            [],
+            {"PYTEST_ADDOPTS": "-k no_test_is_named_so"},
+            "no test was run",
+        ),
+        (
+            "--setup-only in the environment's options: a case for each test, none run",
+            [],
+            {"PYTEST_ADDOPTS": "--setup-only"},
+            "cases were written for tests that were not run",
+        ),
+        (
+            "--setup-plan in the project's options",
+            ["-o", "addopts=-q --dist loadgroup --setup-plan"],
+            {},
+            "cases were written for tests that were not run",
+        ),
+        (
+            "a --deselect of one test, in the environment's options",
+            [],
+            {"PYTEST_ADDOPTS": "--deselect " + ONE + "::test_truth_7_840_NAME"},
+            "1 chosen and not run",
+        ),
+        (
+            "a --deselect of one test, in the project's options",
+            ["-o", "addopts=-q --deselect " + ONE + "::test_truth_7_840_NAME"],
+            {},
+            "1 chosen and not run",
+        ),
+    ],
+    ids=lambda v: v if isinstance(v, str) and " " in v and len(v) < 80 else None,
+)
+def test_a_run_of_nothing_or_of_less_is_green_and_the_count_is_not(
+    tmp_path, road, words, env, says
+):
+    """The whole road: a real run of one small file, by each road that leaves tests out, is
+    green by pytest's own exit, and the count of its junit file fails it and says why; the
+    run as it should be passes the count. The count is taken with the same environment the
+    run had, as the job's next step has it."""
+    names = sorted(census.collect_chosen("fast", "", [ONE]))
+    assert len(names) >= 2, names
+    words = [w.replace(ONE + "::test_truth_7_840_NAME", names[0]) for w in words]
+    env = {k: v.replace(ONE + "::test_truth_7_840_NAME", names[0]) for k, v in env.items()}
+    junit = tmp_path / "junit.xml"
+    ran = _run(junit, *words, env=env)
+    assert ran.returncode in (0, 5), ran.stdout[-2000:]  # green, or "no tests ran"
+    counted = _counted(junit, env=env)
+    if says is None:
+        assert counted.returncode == 0, counted.stdout[-2000:]
+        assert "every test chosen was run, once, and no other" in counted.stdout
+    else:
+        assert counted.returncode != 0, (road, counted.stdout[-2000:])
+        assert says in counted.stdout, (road, counted.stdout[-2000:])
+
+
+def test_the_files_are_found_from_where_the_tool_is_called(tmp_path):
+    """A junit file named from another directory than the root is the file there (the
+    reader's: the tool went to the root first and said no file was written)."""
+    junit = tmp_path / "junit.xml"
+    assert _run(junit).returncode == 0
+    counted = subprocess.run(
+        [sys.executable, str(TOOL), "ran", "--tier", "fast", "--only", ONE, "--junit", junit.name],
+        cwd=str(tmp_path),
+        env=_clean(),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    assert counted.returncode == 0, counted.stdout[-2000:] + counted.stderr[-2000:]
+
+
+def test_a_junit_file_that_was_never_written_fails_the_count(tmp_path):
+    counted = _counted(tmp_path / "none.xml")
+    assert counted.returncode != 0
+    assert "no junit file" in (counted.stdout + counted.stderr)
