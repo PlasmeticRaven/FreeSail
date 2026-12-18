@@ -871,6 +871,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # four workers), 2026-12-11
         "test_polacre.py::test_truth_7_722_heave_to_alone_she_is_said_hove_to_inside_truth_12s"
         "_band_and_lies_there",
+        # her heave-to on the heave-to's own table (the lead's nudges 232 to 234): sixteen roads by
+        # night on both files, each settled forty minutes, hove to and a quarter hour run (3.5 to
+        # 9.2 s a row on four workers, 42 s in all), 2026-12-18
+        "test_polacre.py::test_truth_7_722_from_every_road_of_her_table_she_is_hove_to_in_her_band"
+        "_by_night",
         "test_polacre.py::test_truth_7_723_amener_en_paquet_her_upper_sails_lowered_onto_the"
         "_lower_yard_the_sooner",
         "test_polacre.py::test_truth_7_724_she_wears_her_lateens_shifted_with_the_wind_aft_or_left"

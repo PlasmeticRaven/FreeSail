@@ -1543,3 +1543,57 @@ Under 17 kn she tacks by her build; from 17 kn she takes the trunk's tack and is
 
 **Next:** wait for the heave-to (2df623fa) to be named; then merge it, measure 7-722 again, run
 both tiers whole and `every_hull`, and write the testing report last.
+
+## 23. 2026-12-18: the heave-to merged (bdd22157); 7-722 pinned by the heave-to's own measure
+
+### 23.1 The merge
+
+- One merge commit of the heave-to at 04d4aac4, with the trunk at 1e587c36 in it. Pushed, run
+  cancelled.
+- Conflicts in two documents, conftest and two guards. Both sides kept.
+  - In the notes, no line is lost and no heading doubled. A stray `=========` line there came from
+    git's virtual base (there are two merge bases), not from either branch.
+  - Conftest has her slow rows and the heave-to's, with the renamed row once.
+  - The only lines lost are her two guards' old wording, rewritten into the heave-to's shape.
+- `gen_ships`: 24 of 24 byte for byte. Her two files load under `-W error`, and
+  `check_viewer_guns` is clean.
+
+### 23.2 7-722, measured again and pinned
+
+- **Her own road, 18 rows:** "Hove to" is said in her band, and she lies in truth 12's band for
+  the quarter hour after (was ten minutes), never told.
+  - In 9.5 to 10.9 kn she is said hove to 52 to 82 s sooner: 144 to 148 s on the trader, 136 to
+    138 s on the polacre of war. Those 8 rows were out of their sixth.
+  - In 8 kn: 134 and 128 s (old 141 and 151). From 12 kn, 38 to 40 s later: 797 to 1,058 s and
+    641 to 868 s.
+  - Every row is re-pinned to its measure, old beside new. Over the quarter hour, at most 1.36
+    kn and 46.2° to 59.6° off.
+- **Truth 12's road, 6 rows:** they passed as they were. They gain the heave-to's check: "Hove
+  to" said once, in the band a quarter hour from the line, never told. The docstring's figures
+  are re-measured, old beside new.
+- **The heave-to's table on her files, new:** by night, close-hauled, abeam, on the quarter and
+  dead aft, in 8, 12, 15 and 25 kn, both files: 32 of 32 in. Said 129 to 2,811 s from the
+  order, at 0.40 to 1.40 kn and 51.3° to 57.4° off; over the quarter hour after, at most 1.55 kn
+  and 45.9° to 62.2°. In the slow tier, 3.5 to 9.2 s a row on four workers.
+
+### 23.3 Her files beside the twenty-two
+
+`tests/test_heave_to_guard.py` holds her two files the way it holds the others, in 15 kn by day:
+the trader "Hove to" at 860 s, the polacre of war at 693 s. Its docstrings say so, old beside new.
+Her own row from 04:00 gives the same seconds.
+
+### 23.4 Two guards in the heave-to's shape
+
+- The lateens the heave-to reaches: forward of the yards laid to the mast, her fore lateen; abaft
+  them, her mizen lateen; in her two files and no other.
+- The sails that keep their side: the engine's new name, over her rows.
+
+### 23.5 Run
+
+- `--slow` on her 7-722 rows: 24 passed. The road rows: 32 passed.
+- The guard's two rows of hers: passed.
+- Her fast tier: 22 passed, with 93 slow rows left out.
+- Ruff clean; no CR; no Python line over 100 characters.
+
+**Next:** merge the trunk once more if it has moved. Then both tiers whole on that hash,
+`every_hull`, the pinned long days beside the trunk's, and the testing report last.

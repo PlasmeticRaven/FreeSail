@@ -45130,6 +45130,38 @@ Every other row ends 63° to 82° off, "braced up on the larboard tack", as befo
 - No second, count or seed moved. Her odds' rows and her wear's rows are unchanged; her four wears in 15 kn end at their pinned seconds, "Wore ship; braced sharp up on the larboard tack", short of the wear's limit.
 - `test_every_evolutions_want_against_her_watches_is_listed`: old 115 evolutions, new 116. Package 136's `answer_private_signal` wants no hands and is enough on both files; the all-hands 28 and the trader's 28 short stand.
 
+### The heave-to merged (04d4aac4, the trunk at 1e587c36 in it) at bdd22157: truth 7-722 by the heave-to's own measure (2026-12-18)
+
+One merge commit, both sides kept. In these notes the heave-to's sections stand in its order with hers after the one it follows; no line is lost and no heading is doubled. The engine's report is the heave-to's (ours differed only in blank lines). Two guards take the heave-to's shape with her files' rows (below).
+
+**Her own road** (`test_truth_7_722_heave_to_alone_she_is_said_hove_to_inside_truth_12s_band_and_lies_there`, seed 7, her settle from 04:00): every row is now read as the heave-to's own table reads her. "Hove to" is said in her band (under 1.5 kn, 45° to 65° off), and she lies in truth 12's band for the quarter hour after (was ten minutes), never told. The step's line names her mizen sheet. The seconds from the order to "Hove to", pinned a sixth either way:
+
+| wind | the trader, old | new | the polacre of war, old | new |
+|---|---|---|---|---|
+| 8 kn | 141 | 134 | 151 | 128 |
+| 9.5 kn | 196 | 144 | 205 | 136 |
+| 10 kn | 205 | 146 | 212 | 137 |
+| 10.5 kn | 211 | 147 | 217 | 138 |
+| 10.9 kn | 215 | 148 | 220 | 138 |
+| 12 kn | 759 | 797 | 602 | 641 |
+| 15 kn | 821 | 860 | 653 | 693 |
+| 20 kn | 917 | 957 | 737 | 777 |
+| 25 kn | 1,018 | 1,058 | 828 | 868 |
+
+- In 9.5 to 10.9 kn she is said hove to 52 to 82 s sooner, and in 8 kn 7 and 23 s sooner. Under the canvas's line she is said at 0.78 to 1.00 kn, where by her way alone it was 1.32 to 1.43 kn. From the line, 38 to 40 s later, at 1.22 to 1.36 kn.
+- Over the quarter hour after the line: at most 1.36 kn, 46.2° to 59.6° off. Not one row is out of 45° to 65° for a second, nor told.
+- Eight rows moved out of their sixth (9.5 to 10.9 kn, both files), and every row is pinned to its new measure.
+
+**Truth 12's road** (`test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within_truth_12s_band`): its own reading is unchanged (at +300 s, and ten minutes after), and it gains the heave-to's: "Hove to" said once, and from the line a quarter hour in the band, never told. Said at 134, 241 and 291 s on the trader in 8, 15 and 25 kn, and 128, 227 and 282 s on the polacre of war. Its figures moved: at +300 s the trader 0.85 → 0.37 kn in 8 kn, 0.99 → 1.03 in 15 and 1.30 → 1.32 in 25; the polacre of war 0.97 → 0.43, 0.97 → 0.99 and 1.32 → 1.33.
+
+**The heave-to's table on her files** (`test_truth_7_722_from_every_road_of_her_table_she_is_hove_to_in_her_band_by_night`, new, slow): the engine's own settle and band (`tests/test_lying_to_canvas.py`), by night, close-hauled, abeam, on the quarter and dead aft, in 8, 12, 15 and 25 kn, both files. All 32 are in. "Hove to" is said 129 to 2,811 s from the order (the trader abeam in 25 kn the longest), at 0.40 to 1.40 kn and 51.3° to 57.4° off. Over the quarter hour after, she is at most 1.55 kn and 45.9° to 62.2° off. The engine's table had her in on all sixteen at e9ea7836. Old: no row (the lead's nudge 227, "wait").
+
+**Her two files beside the twenty-two** (`tests/test_heave_to_guard.py`): held as the guard holds the others, with its own `heave_to_record`, 15 kn by day. The trader: her canvas's reefs in at 620 s, "Hove to" at 860 s, 0.98 kn and 52.3° off at the end. The polacre of war: reefs in at 466 s, "Hove to" at 693 s. The guard's 10:00 gives the same seconds as her own row's 04:00 in 15 kn. Old: her files not held there, by its docstring her builder's own.
+
+**Two guards in the heave-to's shape**, each with her files' rows:
+- `test_the_rule_reaches_the_polacre_alone` reads every committed file both ways. Forward of the yards laid to the mast, her fore lateen in her two files; abaft them, her mizen lateen in the same two. Old: forward only, her fore lateen; the heave-to's own form, on a tree without her files, none.
+- The guard of the sails that keep their side takes the engine's name (`..._are_the_whole_lateens_named_here`, as asked) over her body, which names her two files' fore lateen and mizen. No pin moves.
+
 ## Package 136: friend and foe, and the fight's small words (the owner's notes 13, 14, 22 and 25 of 10 December; 2026-12-10 and 11)
 
 The rule, the truths and every measure are in `docs/design/Report-Package136.md`. This section records what moved: the figures the package adds, and every old pin that differs from the trunk (88b5477), old beside new, with its reason and its reader.
