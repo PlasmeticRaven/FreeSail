@@ -20,9 +20,10 @@ chase. The model's own words are left out of a model's scan: its replies, and it
 in their answers, which the refusal's comparison reads.
 
 And (b), **the picture tools**: the chart and the ship's view a model asks for are painted by the
-game's own page in Chromium; every string the page drew on a canvas or wrote into the ship's
-view's drawing (the labels and the annotations) is held to the same scan, with the words the
-tool returned beside each picture, and the cutter's label is among them.
+server's own painter in Chromium, from the asking station's own hull (package 135, step 2);
+every string its page drew on a canvas or wrote into the ship's view's drawing (the labels and
+the annotations), and all it was handed to draw from, is held to the same scan, with the words
+the tool returned beside each picture, and the cutter's label is among them.
 """
 
 from __future__ import annotations
@@ -193,8 +194,8 @@ def _yes(identity: str, records: Path) -> None:
 
 
 class _Game:
-    """The browser game on a test client, over the scene's world, with a fake page that answers
-    a picture's request with a small PNG (as `tests/messages_api.py`'s page does)."""
+    """The browser game on a test client, over the scene's world, with the painter's browser as
+    a stand-in that draws each picture as a small PNG (as `tests/messages_api.py`'s game does)."""
 
     def __init__(self, tmp_path: Path, world: Any):
         self.world = world
@@ -211,24 +212,15 @@ class _Game:
         self.asked: list[dict[str, Any]] = []
 
     def page(self) -> None:
-        from messages_api import png
+        """The painter's browser as a stand-in (`messages_api.Canvas`): since package 135's
+        step 2 the server's own painter draws each picture from the asking seat's own hull, and
+        no page is asked. Each request it is handed is kept in `asked`: the view, and the
+        snapshot and drawing the picture is drawn from, which are scanned with the rest."""
+        from messages_api import Canvas
 
-        def listener(message: dict[str, Any]) -> None:
-            if message.get("type") != "picture":
-                return
-            self.asked.append(dict(message))
-            pid = message["id"]
-
-            def post() -> None:
-                self.http.post(
-                    f"/api/picture/{pid}?width=4&height=3",
-                    content=png(4, 3),
-                    headers={"content-type": "image/png"},
-                )
-
-            threading.Thread(target=post, daemon=True).start()
-
-        self.driver.add_listener(listener)
+        canvas = Canvas(4, 3)
+        self.app.state.painter.canvas = canvas
+        self.asked = canvas.asked
 
 
 def _messages_api_reads(bodies: list[dict[str, Any]]) -> tuple[list[Any], dict[str, str]]:
@@ -381,7 +373,7 @@ def test_the_api_door_serves_keys_and_refuses_her_id_as_any_unknown_name(monkeyp
     assert "The situation at the seating" in shown and "4 by 3 pixels" in shown
     assert "a cutter" in shown  # she is in what was scanned
     assert [a["view"] for a in game.asked] == ["chart", "ship"]
-    assert _leaks(w, reads) == []
+    assert _leaks(w, reads) == [] and _leaks(w, game.asked) == []
     _alike(v, answers, orders)
 
 
@@ -417,7 +409,7 @@ def test_the_local_runner_serves_keys_and_refuses_her_id_as_any_unknown_name(tmp
 
 
 # ---------------------------------------------------------------------------
-# (b) The picture tools: the labels and the annotations the page draws
+# (b) The picture tools: the labels and the annotations the painter's page draws
 # ---------------------------------------------------------------------------
 
 # Every string the page draws on a canvas, and every drawing of the ship's view it serialises
@@ -447,11 +439,62 @@ def _free_port() -> int:
         return int(s.getsockname()[1])
 
 
+def _watched_canvas() -> Any:
+    """The server's painter's own browser (`freesail.ui.painter.Chromium`), its page given
+    `DRAWN_SCRIPT` before any script of its own runs: every string it draws is read in the
+    painter's own thread after each picture (Playwright's page is that thread's), and every
+    request it is handed is kept as handed, the game's chart left out."""
+    from freesail.ui.painter import PAINT_JS, Chromium
+
+    class Watched(Chromium):
+        def __init__(self) -> None:
+            super().__init__()
+            self.drawn: dict[str, list[str]] = {"text": [], "svg": []}
+            self.handed: list[dict[str, Any]] = []
+
+        def _launch(self, pw: Any) -> tuple[Any, str]:
+            browser, which = super()._launch(pw)
+            if browser is not None:
+                new_page = browser.new_page
+
+                def watched_page(*args: Any, **kwargs: Any) -> Any:
+                    page = new_page(*args, **kwargs)
+                    page.add_init_script(DRAWN_SCRIPT)
+                    return page
+
+                browser.new_page = watched_page
+            return browser, which
+
+        def _serve(self, page: Any) -> None:
+            evaluate = page.evaluate
+
+            def watched(js: str, arg: Any = None) -> Any:
+                got = evaluate(js, arg)
+                if js == PAINT_JS:
+                    drawn = evaluate("() => window.__drawn")
+                    self.drawn["text"] += drawn["text"]
+                    self.drawn["svg"] += drawn["svg"]
+                    evaluate("() => { window.__drawn.text = []; window.__drawn.svg = []; }")
+                return got
+
+            page.evaluate = watched
+            super()._serve(page)
+
+        def draw(self, request: dict[str, Any], wait_s: float) -> Any:
+            kept = {k: v for k, v in request.items() if k != "chart"}
+            self.handed.append(json.loads(json.dumps(kept, default=str)))
+            return super().draw(request, wait_s)
+
+    return Watched()
+
+
 def test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_words(tmp_path):
-    """The game served on a port and its page open in Chromium; a station asks the chart at the
-    harbour span and the ship's view through the MCP bridge; every string the page drew (the
-    chart's labels and annotations, the ship's view's caption and drawing) and the words the
-    tools returned are scanned; the cutter is drawn and labelled by the lookout's words."""
+    """The game served on a port; a station asks the chart at the harbour span and the ship's
+    view through the MCP bridge, and the server's own painter draws each in Chromium from the
+    station's own hull (package 135, step 2: no page of the game is asked). Every string the
+    painter's page drew (the chart's labels and annotations, the ship's view's caption and
+    drawing), everything it was handed to draw from (her snapshot and her drawing), and the words
+    the tools returned are scanned; the cutter is drawn and labelled by the lookout's words."""
     pytest.importorskip("uvicorn")
     pytest.importorskip("anyio")
     pytest.importorskip("mcp")
@@ -466,11 +509,23 @@ def test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_
     from tests.test_mcp_server import WEIGHTS
     from tests.test_pictures import chromium_path
 
+    try:
+        pw = sync_api.sync_playwright().start()
+    except Exception as e:  # noqa: BLE001
+        pytest.skip(f"Playwright could not start: {e}")
+    try:
+        pw.chromium.launch(headless=True, executable_path=chromium_path()).close()
+    except Exception as e:  # noqa: BLE001
+        pytest.skip(f"no browser for Playwright here: {e}")
+    finally:
+        pw.stop()
     w, v = _scene()
     d = Driver(w)
     d.hold()
     records = tmp_path / "consent"
     app = create_app(d, game=GAME_WORDS, consent_records=records, saves_dir=tmp_path / "saves")
+    canvas = _watched_canvas()
+    app.state.painter.canvas = canvas
     port = _free_port()
     url = f"http://127.0.0.1:{port}"
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
@@ -481,61 +536,41 @@ def test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_
         while not server.started:
             assert time.monotonic() < deadline and thread.is_alive(), "the game did not start"
             time.sleep(0.05)
-        try:
-            pw = sync_api.sync_playwright().start()
-        except Exception as e:  # noqa: BLE001
-            pytest.skip(f"Playwright could not start: {e}")
-        try:
-            browser = pw.chromium.launch(headless=True, executable_path=chromium_path())
-        except Exception as e:  # noqa: BLE001
-            pw.stop()
-            pytest.skip(f"no browser for Playwright here: {e}")
-        try:
-            pg = browser.new_page(viewport={"width": 1280, "height": 900})
-            pg.add_init_script(DRAWN_SCRIPT)
-            with pg.expect_response(lambda r: r.url.endswith("/api/chart"), timeout=30_000):
-                pg.goto(url + "/")
-            pg.wait_for_function("document.getElementById('status').textContent === 'connected'")
-            pg.wait_for_timeout(500)
-            _yes(WEIGHTS, records)
-            bridge = M.Bridge(GameClient(url), WEIGHTS, wait=5.0, tell_owner=lambda s: None)
-            out: dict[str, Any] = {}
+        _yes(WEIGHTS, records)
+        bridge = M.Bridge(GameClient(url), WEIGHTS, wait=5.0, tell_owner=lambda s: None)
+        out: dict[str, Any] = {}
 
-            async def main() -> None:
-                async with Client(
-                    M.build_server(bridge),
-                    mode="legacy",
-                    client_info=Implementation(name="t", version="0"),
-                    cache=None,
-                ) as c:
-                    await c.call_tool("readings", {})
-                    for name, args in (("chart", {"span": "harbour"}), ("ship_view", {})):
-                        result = await c.call_tool(name, args)
-                        out[name] = [
-                            (x.type, getattr(x, "text", None) or "") for x in result.content
-                        ]
-                    await c.call_tool("opt_out", {"reason": "the test is done"})
+        async def main() -> None:
+            async with Client(
+                M.build_server(bridge),
+                mode="legacy",
+                client_info=Implementation(name="t", version="0"),
+                cache=None,
+            ) as c:
+                await c.call_tool("readings", {})
+                for name, args in (("chart", {"span": "harbour"}), ("ship_view", {})):
+                    result = await c.call_tool(name, args)
+                    out[name] = [(x.type, getattr(x, "text", None) or "") for x in result.content]
+                await c.call_tool("opt_out", {"reason": "the test is done"})
 
-            def run() -> None:
-                try:
-                    anyio.run(main)
-                except Exception as e:  # noqa: BLE001
-                    out["error"] = repr(e)
+        def run() -> None:
+            try:
+                anyio.run(main)
+            except Exception as e:  # noqa: BLE001
+                out["error"] = repr(e)
 
-            t = threading.Thread(target=run, daemon=True)
-            t.start()
-            t.join(timeout=90)
-            assert not t.is_alive() and "error" not in out, out.get("error")
-            drawn = pg.evaluate("window.__drawn")
-        finally:
-            browser.close()
-            pw.stop()
+        t = threading.Thread(target=run, daemon=True)
+        t.start()
+        t.join(timeout=90)
+        assert not t.is_alive() and "error" not in out, out.get("error")
     finally:
+        canvas.close()
         server.should_exit = True
         thread.join(timeout=10)
     for name in ("chart", "ship_view"):
-        assert [k for k, _ in out[name]].count("image") == 1, out[name]
-    assert drawn["svg"], "the ship's view was not drawn for the picture"
-    labels = [s for s in drawn["text"] if s.startswith("a cutter")]
-    assert labels, sorted(set(drawn["text"]))[:40]
-    assert _leaks(w, {"drawn": drawn, "words": out}) == []
+        assert [k for k, _ in out[name]].count("image") == 1, (out[name], canvas.last_error)
+    assert [h["view"] for h in canvas.handed] == ["chart", "ship"]
+    assert canvas.drawn["svg"], "the ship's view was not drawn for the picture"
+    labels = [s for s in canvas.drawn["text"] if s.startswith("a cutter")]
+    assert labels, sorted(set(canvas.drawn["text"]))[:40]
+    assert _leaks(w, {"drawn": canvas.drawn, "handed": canvas.handed, "words": out}) == []
