@@ -6276,3 +6276,5 @@ Finding 6's docstring and guard are mended there too. Finding 1 is a regression 
 **The follow-up's branch is `claude/pkg-90-words-lateen`**, cut from `b9e0762d`. Its report sections will go on that branch, in this file.
 
 **The commit that holds these findings** is the one that adds this section to `claude/pkg-90-xebec-words`. The one after it names its hash.
+
+The findings above are held by `c376d0d1` on `claude/pkg-90-xebec-words` (the commit before this line's).
