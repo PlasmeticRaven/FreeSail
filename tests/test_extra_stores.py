@@ -7,14 +7,14 @@ every place the code stores into an `extra` and what holds it; these tests keep 
 
 - The fast half (`test_every_store_into_an_extra_is_in_the_register`) reads the code's
   syntax (`tools/extra_stores.py`) and fails on a store the register has no row for, on a
-  row whose store is gone, and when the count of rows still wanting a world, or held as a
-  known fault, is not the count the register pins: that debt may only shrink, and is
-  always in sight.
+  row whose store is gone, and when the rows still wanting a world, or held as a known
+  fault, are not the rows the register pins by name and by count: that debt may only
+  shrink, and is always in sight.
 - The slow half (`test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back`)
   plays each world the register names, checkpoints it, reads it back and sails both on:
-  every hull's log the play's, and each store the register gives that world held by one
-  of its ships at the checkpoint, so that a row cannot name a world that does not play its
-  store.
+  every hull's log the play's, each store the register gives that world held by one of
+  its ships at the checkpoint (in her `extra` or an `extra` held in it), and no store the
+  register says is taken out within its call held there.
 """
 
 from __future__ import annotations
@@ -49,21 +49,24 @@ def test_every_store_into_an_extra_is_in_the_register():
     for (module, key), (holds, what) in R.REGISTER.items():
         assert holds in (R.WORLD, R.GONE, R.WANTING, R.FAULT, R.EMPTY), (module, key, holds)
         assert what, (module, key)  # every row says its world, its place, or what it wants
-    wanting = sum(1 for holds, _ in R.REGISTER.values() if holds == R.WANTING)
-    assert wanting <= R.WANTING_A_WORLD, (
-        f"{wanting} rows want a world, more than the {R.WANTING_A_WORLD} the register "
-        "allows: a new store names the census world that plays it (or the place that takes "
-        "it out within its call); it is never added as wanting."
+    wanting = {row for row, (holds, _) in R.REGISTER.items() if holds == R.WANTING}
+    assert wanting <= R.WANTING_ROWS, (
+        f"Rows want a world that the register's pinned debt does not name: "
+        f"{sorted(wanting - R.WANTING_ROWS)}. A new store names the census world that plays "
+        "it (or the place that takes it out within its call); it is never added as wanting."
     )
-    assert wanting == R.WANTING_A_WORLD, (
-        f"{wanting} rows want a world, fewer than the {R.WANTING_A_WORLD} pinned: lower "
-        "WANTING_A_WORLD to it, so that the debt stays as small as it has become."
+    assert len(R.WANTING_ROWS) == R.WANTING_A_WORLD, (len(R.WANTING_ROWS), R.WANTING_A_WORLD)
+    assert wanting == R.WANTING_ROWS, (
+        f"{len(wanting)} rows want a world, fewer than the {R.WANTING_A_WORLD} pinned: take "
+        f"{sorted(R.WANTING_ROWS - wanting)} out of WANTING_ROWS and lower WANTING_A_WORLD "
+        "to match, so that the debt stays as small as it has become."
     )
-    faults = sum(1 for holds, _ in R.REGISTER.values() if holds == R.FAULT)
-    assert faults <= R.KNOWN_FAULTS, (faults, R.KNOWN_FAULTS)
-    assert faults == R.KNOWN_FAULTS, (
-        f"{faults} rows are known faults, fewer than the {R.KNOWN_FAULTS} pinned: lower "
-        "KNOWN_FAULTS to it."
+    faults = {row for row, (holds, _) in R.REGISTER.items() if holds == R.FAULT}
+    assert faults <= R.FAULT_ROWS, sorted(faults - R.FAULT_ROWS)
+    assert len(R.FAULT_ROWS) == R.KNOWN_FAULTS, (len(R.FAULT_ROWS), R.KNOWN_FAULTS)
+    assert faults == R.FAULT_ROWS, (
+        f"Known faults mended: take {sorted(R.FAULT_ROWS - faults)} out of FAULT_ROWS and "
+        "lower KNOWN_FAULTS to match."
     )
 
 
@@ -82,6 +85,21 @@ def _ships(world: Any) -> list[Any]:
         ship = getattr(hull, "ship", None)
         if ship is not None and all(ship is not s for s in out):
             out.append(ship)
+    return out
+
+
+def _held(world: Any) -> set[str]:
+    """The keys every ship of the world holds in her `extra`, and in an `extra` held in
+    it (the hull state's, `ship.extra["hull"].extra`, which the helm's and the evolutions'
+    stores write into)."""
+    out: set[str] = set()
+    for ship in _ships(world):
+        extra = ship.extra or {}
+        out |= set(extra)
+        for value in extra.values():
+            inner = getattr(value, "extra", None)
+            if isinstance(inner, dict):
+                out |= set(inner)
     return out
 
 
@@ -107,7 +125,7 @@ def test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back(name, 
 
     job = next(j for j in C.jobs(C.RUN_S) if C.job_name(j) == name)
     world = C.job_world(job)
-    held = {k for ship in _ships(world) for k in (ship.extra or {})}
+    held = _held(world)
     rows = sorted(
         (module, key)
         for (module, key), (holds, what) in R.REGISTER.items()
@@ -115,6 +133,16 @@ def test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back(name, 
     )
     missing = [(m, k) for m, k in rows if X.key_value(m, k) not in held]
     assert not missing, f"{name} holds none of these stores at its checkpoint: {missing}"
+    # a store said to be taken out within its call is held by no world's checkpoint (a
+    # key another row writes too is that row's to show)
+    others = {X.key_value(m, k) for (m, k), (h, _) in R.REGISTER.items() if h != R.GONE}
+    gone = {
+        (m, k): X.key_value(m, k)
+        for (m, k), (holds, _) in R.REGISTER.items()
+        if holds == R.GONE and X.key_value(m, k) not in others
+    }
+    kept = sorted(row for row, key in gone.items() if key is not None and key in held)
+    assert not kept, f"{name} holds stores the register says are taken out: {kept}"
     path = replay.write_checkpoint(world, tmp_path / "census.checkpoint")
     _, again = replay.read_checkpoint(path)
     assert _digests(again) == _digests(world)

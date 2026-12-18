@@ -2,6 +2,7 @@
 
     python tools/extra_stores.py          # the places with no row in the register
     python tools/extra_stores.py --all    # every place, as the scan finds it
+    python tools/extra_stores.py --played "orders"   # the rows a census world's lines play
 
 A ship's `extra` (`ship.graph.Ship.extra`) is the store every system keeps its state in,
 and a checkpoint (`freesail/core/replay.py`) is a pickle of the World with every ship's
@@ -18,8 +19,12 @@ forms:
 - `X.extra.setdefault(key, ...)`, `X.extra.update({...})`, `X.extra.__setitem__(...)`;
 - the same through a name the function binds to an `extra` (`ex = ship.extra`, `ex =
   ship.extra or {}`, `ex = getattr(ship, "extra", None)`);
+- the same through a name bound by a tuple (`ex, n = ship.extra, 1`) or a loop over
+  extras (`for ex in (a.extra, b.extra)`), and in a function nested in the one that binds
+  it;
 - the same into a dict a function is handed under the name `extra` or `ex` (its
-  parameter), wherever it was taken from;
+  parameter), wherever it was taken from, or under any name by a call in its own module
+  that hands it an `extra` or a name bound to one (`_brace_up(ship, runner, st.extra)`);
 - the whole `extra` given (`X.extra = {...}`, `X.extra |= {...}`).
 
 A key is said as the code writes it: a string by its words, a name (a module's constant)
@@ -97,9 +102,130 @@ def _key(node: ast.AST) -> str:
     return f"<{ast.unparse(node)}>"
 
 
+def _bound(body: list[ast.AST], extra: object) -> set[str]:
+    """The names a function binds to an `extra` in its own body (not in the functions
+    nested in it): by assignment, a tuple's place, a walrus, a loop over extras; `extra`
+    tells whether a name already known holds one (`ex2 = ex`)."""
+    names: set[str] = set()
+
+    def holds(v: ast.AST) -> bool:
+        return _holds_extra(v) or (isinstance(v, ast.Name) and extra(v.id))  # type: ignore[operator]
+
+    def pair(target: ast.AST, value: ast.AST) -> None:
+        if isinstance(target, ast.Name) and holds(value):
+            names.add(target.id)
+        elif isinstance(target, (ast.Tuple, ast.List)) and isinstance(value, (ast.Tuple, ast.List)):
+            for t, v in zip(target.elts, value.elts, strict=False):
+                pair(t, v)
+
+    for sub in body:
+        if isinstance(sub, ast.Assign):
+            for t in sub.targets:
+                pair(t, sub.value)
+        elif isinstance(sub, ast.AnnAssign) and sub.value is not None:
+            pair(sub.target, sub.value)
+        elif isinstance(sub, ast.NamedExpr):
+            pair(sub.target, sub.value)
+        elif isinstance(sub, (ast.For, ast.AsyncFor, ast.comprehension)):
+            it = sub.iter
+            if isinstance(it, (ast.Tuple, ast.List, ast.Set)) and any(holds(e) for e in it.elts):
+                if isinstance(sub.target, ast.Name):
+                    names.add(sub.target.id)
+    return names
+
+
+_BINDS = (ast.Assign, ast.AnnAssign, ast.NamedExpr, ast.For, ast.AsyncFor)
+
+
+def _split(
+    tree: ast.AST,
+) -> tuple[list[ast.AST], dict[ast.AST, list[ast.AST]], dict[ast.AST, ast.AST]]:
+    """In one walk: the module's functions, each before the functions nested in it; the
+    nodes of each function's own body (not those of a function or class nested in it); and
+    the function each nested function is nested in."""
+    fns: list[ast.AST] = []
+    body: dict[ast.AST, list[ast.AST]] = {}
+    outer: dict[ast.AST, ast.AST] = {}
+    todo: list[tuple[ast.AST, ast.AST | None]] = [(tree, None)]
+    while todo:
+        node, owner = todo.pop()
+        for child in ast.iter_child_nodes(node):
+            if owner is not None:
+                body[owner].append(child)
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fns.append(child)
+                body[child] = []
+                if owner is not None:
+                    outer[child] = owner
+                todo.append((child, child))
+            elif isinstance(child, (ast.ClassDef, ast.Lambda)):
+                todo.append((child, None if isinstance(child, ast.ClassDef) else owner))
+            else:
+                todo.append((child, owner))
+    return fns, body, outer
+
+
+def _params(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
+    return [a.arg for a in [*fn.args.posonlyargs, *fn.args.args]]
+
+
+def _aliases(tree: ast.AST) -> dict[ast.AST, set[str]]:
+    """Each function's names for an `extra`, its enclosing functions' with them: bound in
+    it, handed under `extra` or `ex`, or handed an `extra` by a call in the module, until
+    no call hands one more."""
+    fns, body, outer = _split(tree)
+    by_name: dict[str, list[ast.AST]] = {}
+    for fn in fns:
+        by_name.setdefault(fn.name, []).append(fn)
+    binds = {fn: [n for n in body[fn] if isinstance(n, (*_BINDS, ast.comprehension))] for fn in fns}
+    calls = {fn: [n for n in body[fn] if isinstance(n, ast.Call)] for fn in fns}
+    handed: dict[ast.AST, set[str]] = {
+        fn: {a for a in [*_params(fn), *(a.arg for a in fn.args.kwonlyargs)] if a in HANDED}
+        for fn in fns
+    }
+    known: dict[ast.AST, set[str]] = {}
+    while True:
+        for fn in fns:  # parents before the functions nested in them (`ast.walk`'s order)
+            up = known.get(outer[fn], set()) if fn in outer else set()
+            names = set(up) | handed[fn]
+            while True:  # a name bound to a name already known (`ex2 = ex`)
+                more = _bound(binds[fn], lambda n, names=names: n in names) - names
+                if not more:
+                    break
+                names |= more
+            known[fn] = names
+        grown = False
+        for fn in fns:
+            for sub in calls[fn]:
+                f = sub.func
+                name = (
+                    f.id
+                    if isinstance(f, ast.Name)
+                    else f.attr
+                    if isinstance(f, ast.Attribute)
+                    else ""
+                )
+                for callee in by_name.get(name, []):
+                    params = _params(callee)
+                    if params and params[0] in ("self", "cls") and isinstance(f, ast.Attribute):
+                        params = params[1:]
+                    given = list(zip(params, sub.args, strict=False))
+                    given += [(kw.arg, kw.value) for kw in sub.keywords if kw.arg]
+                    for param, value in given:
+                        if _holds_extra(value) or (
+                            isinstance(value, ast.Name) and value.id in known[fn]
+                        ):
+                            if param not in handed[callee]:
+                                handed[callee].add(param)
+                                grown = True
+        if not grown:
+            return known
+
+
 class _Scan(ast.NodeVisitor):
-    def __init__(self, module: str) -> None:
+    def __init__(self, module: str, known: dict[ast.AST, set[str]] | None = None) -> None:
         self.module = module
+        self.known = known or {}
         self.stack: list[str] = []
         self.aliases: list[set[str]] = [set()]
         self.places: list[Place] = []
@@ -108,20 +234,7 @@ class _Scan(ast.NodeVisitor):
 
     def _function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         self.stack.append(node.name)
-        names = {
-            a.arg
-            for a in [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs]
-            if a.arg in HANDED
-        }
-        for sub in ast.walk(node):
-            if isinstance(sub, ast.Assign) and _holds_extra(sub.value):
-                names |= {t.id for t in sub.targets if isinstance(t, ast.Name)}
-            if isinstance(sub, ast.AnnAssign) and sub.value is not None:
-                if _holds_extra(sub.value) and isinstance(sub.target, ast.Name):
-                    names.add(sub.target.id)
-            if isinstance(sub, ast.NamedExpr) and _holds_extra(sub.value):
-                names.add(sub.target.id)
-        self.aliases.append(names)
+        self.aliases.append(self.known.get(node, set()))
         self.generic_visit(node)
         self.aliases.pop()
         self.stack.pop()
@@ -198,8 +311,9 @@ def scan(root: Path = PACKAGE) -> list[Place]:
         text = path.read_text(encoding="utf-8")
         if not words.search(text):
             continue
-        s = _Scan(_module_name(path))
-        s.visit(ast.parse(text, str(path)))
+        tree = ast.parse(text, str(path))
+        s = _Scan(_module_name(path), _aliases(tree))
+        s.visit(tree)
         out += sorted(s.places, key=lambda p: p.line)
     return out
 
@@ -246,6 +360,45 @@ def _named(value: object, dotted: str) -> object:
     return value
 
 
+def played(name: str) -> set[tuple[str, str]]:
+    """The rows whose store lines the census world `name` runs as it is made
+    (`tools/checkpoint_names.job_world`): the register's claim that a world plays a row,
+    shown by tracing the lines of the functions that hold a store (about four times the
+    world's own time, so a survey, not a test)."""
+    import threading
+
+    import checkpoint_names as C
+
+    lines: dict[tuple[str, str], dict[int, tuple[str, str]]] = {}
+    for p in scan():
+        path = str(ROOT / Path(*p.module.split(".")).with_suffix(".py"))
+        fn = p.function.split(".")[-1] if p.function else "<module>"
+        lines.setdefault((path, fn), {})[p.line] = p.row
+    hit: set[tuple[str, str]] = set()
+
+    def calls(frame, event, arg):  # noqa: ANN001, ANN202
+        mine = lines.get((frame.f_code.co_filename, frame.f_code.co_name))
+        if mine is None:
+            return None
+
+        def each(frame, event, arg):  # noqa: ANN001, ANN202
+            if event == "line" and frame.f_lineno in mine:
+                hit.add(mine[frame.f_lineno])
+            return each
+
+        return each
+
+    job = next(j for j in C.jobs(C.RUN_S) if C.job_name(j) == name)
+    sys.settrace(calls)
+    threading.settrace(calls)
+    try:
+        C.job_world(job)
+    finally:
+        sys.settrace(None)
+        threading.settrace(None)  # type: ignore[arg-type]
+    return hit
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
@@ -253,7 +406,17 @@ def main(argv: list[str] | None = None) -> int:
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--all", action="store_true", help="every place, not only the new")
+    ap.add_argument("--played", metavar="WORLD", help="the rows a census world's lines play")
     args = ap.parse_args(argv)
+    if args.played:
+        sys.path.insert(0, str(ROOT / "tools"))
+        hit = played(args.played)
+        for row, (holds, what) in sorted(REGISTER.items()):
+            named = holds == "world" and what == args.played
+            if named or row in hit:
+                mark = "played" if row in hit else "NOT PLAYED"
+                print(f"{row[0]} {row[1]}: {mark}{' (named here)' if named else ''}")
+        return 0
     found = rows(scan())
     for row, places in found.items():
         if args.all or row not in REGISTER:

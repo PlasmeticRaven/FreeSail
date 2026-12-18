@@ -236,7 +236,21 @@ def cast_off(world: Any) -> str:
     return "The grapnels are cast off: the ships are free of each other."
 
 
+def _hull_by_id(world: Any, ship_id: str) -> Any:
+    """The hull kept whole by her id, from the game's one World (its `hulls`), whichever
+    hull is current or followed: a hull's view of the sea (`HullView`) lacks her own body,
+    so a fight looked up there loses the side the drivers follow (carried fault 142)."""
+    d = getattr(world, "__dict__", None) or {}
+    game = d.get("world") or world  # a hull's World, or the World itself
+    hulls = (getattr(game, "__dict__", None) or {}).get("hulls") or {}
+    hull = hulls.get(ship_id)
+    return hull if hull is not None and getattr(hull, "shape", "full") == "full" else None
+
+
 def _other_body(world: Any, other_id: str) -> Any:
+    hull = _hull_by_id(world, other_id)
+    if hull is not None:
+        return hull.ship
     from freesail.combat.action import _body_of
 
     try:
@@ -246,7 +260,9 @@ def _other_body(world: Any, other_id: str) -> Any:
 
 
 def _other_world(world: Any, other_id: str) -> Any:
-
+    hull = _hull_by_id(world, other_id)
+    if hull is not None:
+        return hull
     parent = getattr(world, "parent", None)
     sea = parent.vessels if parent is not None else getattr(world, "vessels", None)
     v = sea.get(other_id) if sea is not None else None

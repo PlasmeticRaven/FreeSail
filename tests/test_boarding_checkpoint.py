@@ -34,8 +34,8 @@ def digests(world: Any) -> dict[str, str]:
 
 
 def fight_state(world: Any) -> tuple[Any, ...]:
-    """The fight as both ships hold it: its count and its sides by id, and whether the
-    two ships hold one fight."""
+    """The fight as both ships hold it: its count, its sides by id and as each ship's
+    reading says them, and whether the two ships hold one fight."""
     f = B.fight_of(world.ship)
     assert f is not None
     hers = next(h.ship for hid, h in world.__dict__["hulls"].items() if hid == f.defender_id)
@@ -47,8 +47,10 @@ def fight_state(world: Any) -> tuple[Any, ...]:
         f.over,
         f.lost_attack,
         f.lost_defence,
-        B.side_of(f, world.ship, world),
-        B.side_of(f, hers, world),
+        # the sides as each ship's reading says them (not `side_of`, which reads them: the
+        # truths 7-908 f and g below hold it to the trunk's, whose fight held both ships)
+        B.describe(world, world.ship)["fight"]["side"],
+        B.describe(world, hers)["fight"]["side"],
     )
 
 
@@ -79,3 +81,123 @@ def test_truth_7_908_e_a_boarded_ships_checkpoint_is_read_back_mid_fight_and_aft
     f = B.fight_of(world.ship)
     assert f is not None and f.over, (f.round, f.over)
     read_back_and_sail_on(world, tmp_path / "after.checkpoint")
+
+
+# -- truths 7-908 f and g: the sides whichever hull the drivers follow ---------------------
+#
+# The fight finds its two ships by their ids. A hull's view of the sea (`HullView`) lacks
+# her own body, so a fight looked up there while the drivers followed one of its ships lost
+# that side: it took both ships for the defender, or crashed (the reader of carried fault
+# 142). The figures pinned below are the trunk's at 30f89cf0, whose fight held both Ships
+# and so could not lose a side: the same scene on the same seed must come out the same.
+
+
+def _scene(far: bool) -> tuple[Any, Any, Any]:
+    """The frigate, and a French frigate crewed with her company at quarters; with `far`,
+    a British frigate crewed ten metres off the French one's beam, both two kilometres off
+    the player's, and without, the player's ship ten metres off. Returns the World, the
+    French frigate's hull and her neighbour's (the player's own without `far`)."""
+    import math
+    from datetime import datetime
+
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+    from freesail.world import crews
+    from freesail.world.geo import destination
+    from freesail.world.ships import vessel_from_spec
+
+    world = make_world(
+        7,
+        str(ROOT / "data" / "ships" / "frigate-36.yaml"),
+        Scenario(
+            start_time=datetime(1805, 6, 12, 10, 0),
+            wind_from_deg=270.0,
+            wind_speed_kn=12.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 49.8, "lon_deg": -5.3},
+            region="channel-west",
+            ports=["falmouth", "plymouth", "brest"],
+            nation="britain",
+            ship_heading_deg=180.0,
+            ship_speed_kn=0.0,
+        ),
+    )
+    if not far:
+        world.submit("beat to quarters")
+        world.run(5)
+    heading = math.degrees(float(world.ship.heading))
+    first = destination(world.position, heading + 90.0, 2000.0 if far else 10.0)
+    ships = [("Medusa", "france", first)]
+    if far:
+        ships.append(("Sparrow", "britain", destination(first, heading + 90.0, 10.0)))
+    hulls = []
+    for name, nation, at in ships:
+        world.vessels.serial += 1
+        spec = {
+            "description": "frigate",
+            "name": name,
+            "nation": nation,
+            "position": at,
+            "goal": "bound for 48 30 N 5 18 W",
+            "intent": "bound for 48 30 N 5 18 W",
+        }
+        vessel = vessel_from_spec(world, spec, world.vessels.serial)
+        vessel.plan = [("lie_to", math.inf)]
+        vessel.sail_state = "lying to"
+        world.vessels.add(vessel)
+        hull = crews.promote(world, vessel)
+        hull.captain.state = "engaging"
+        hull.ship.dyn.heading = float(world.ship.heading)
+        hull.captain.aside = True
+        hull.submit("beat to quarters")
+        hulls.append(hull)
+    if not far:
+        world.submit("hold your fire")
+    world.run(65)
+    side = "starboard" if far else "port"
+    for order, then in (
+        (f"engage her to {side}", 0),
+        ("grapple her", 0),
+        ("serve out the small arms", 400),
+        ("boarders away", 60),
+    ):
+        hulls[0].submit(order)
+        world.run(then)
+    return world, hulls[0], hulls[1] if far else world.players
+
+
+def _sides(world: Any, attacker: Any, defender: Any) -> tuple[str, str]:
+    return (
+        B.describe(world, attacker.ship)["fight"]["side"],
+        B.describe(world, defender.ship)["fight"]["side"],
+    )
+
+
+def test_truth_7_908_f_boarded_by_the_hull_the_drivers_follow_the_sides_hold():
+    world, medusa, ours = _scene(far=False)
+    f = B.fight_of(ours.ship)
+    assert f is not None and (f.attacker_id, f.defender_id) == (medusa.id, ours.id)
+    world.follow("Medusa")
+    assert _sides(world, medusa, ours) == ("attacker", "defender")
+    # the word given in the followed hull, hers: her boarders recalled, the fight repulsed
+    said = world.submit("cast off the grapnels")
+    assert said.kind == "ship.cast_off", said.text
+    assert said.text.startswith("The boarders are recalled over the side"), said.text
+    world.run(300)
+    assert (f.round, f.over, f.lost_attack, f.lost_defence) == (1, "repulsed", 17, 4)
+
+
+def test_truth_7_908_g_two_far_hulls_fight_alike_whichever_the_drivers_follow():
+    pins = {None: (5, "carried", 29, 42), "Medusa": (5, "carried", 32, 44)}
+    pins["Sparrow"] = (7, "carried", 44, 53)
+    for follow, pinned in pins.items():
+        world, medusa, sparrow = _scene(far=True)
+        f = B.fight_of(medusa.ship)
+        assert f is not None and (f.attacker_id, f.defender_id) == (medusa.id, sparrow.id)
+        if follow is not None:
+            world.follow(follow)
+        assert _sides(world, medusa, sparrow) == ("attacker", "defender"), follow
+        world.run(600)
+        assert (f.round, f.over, f.lost_attack, f.lost_defence) == pinned, follow
+        assert _sides(world, medusa, sparrow) == ("attacker", "defender"), follow
