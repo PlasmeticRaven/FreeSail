@@ -165,7 +165,7 @@
   // SCENE_EYE_M beyond her middle, the air hazing what lies beyond her. They cast no shadow (step
   // 12's), nor are they lit by her lanterns. Its address switch: `&ships=0` none drawn (the pilot's
   // key e is not carried, nudge 206).
-  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true };
+  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
   var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn as before.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
@@ -198,6 +198,7 @@
     glView.cloth = on("cloth");
     glView.ships = on("ships");
     glView.coast = on("coast");
+    glView.sea = on("sea");
   }
 
   /** Each part's setting, from the harbour's view table (step 3b), where the address has no
@@ -220,6 +221,8 @@
     if (!params.has("ships")) glView.ships = parts.ships !== false;
     // hash C's second part (step 7): the coast
     if (!params.has("coast")) glView.coast = parts.coast !== false;
+    // hash D's part (step 8): the seaway
+    if (!params.has("sea")) glView.sea = parts.seaway !== false;
   }
 
   function sunOf(text) {
@@ -251,15 +254,31 @@
    *  moment within it), signal}, kept from one snapshot to the next as served so that its smoke
    *  is read once; those no longer served let go. */
   function servedRounds(snap) {
-    return servedRoundsOf(roundsKept, snap.rounds || []);
+    return servedRoundsOf(roundsKept, snap.rounds || [], function (f) {
+      // step 8: with the order to fire on the roll in force and the sea drawn, a round of her
+      // battery's is drawn at her next roll of that name on its side (V-g29; the lead's ruling
+      // (A)), worked from the served state alone; a signal's gun is fired when it is fired
+      var sw = glView.on && glView.sea ? seawayNow(snap) : null, which = rollOrderOf(sw);
+      if (!sw || !which || f.signal) return;
+      var r = root.ShipGL.nextRoll(sw, f.tick, sideOf(f.gun), which);
+      if (r === null) return;
+      f.base = f.tick;
+      f.tick = r;
+      f.rolled = which;
+    });
   }
 
-  /** Rounds as served, kept in `kept` (hers, or a ship in sight's, step 6). */
-  function servedRoundsOf(kept, rounds) {
+  /** Rounds as served, kept in `kept` (hers, or a ship in sight's, step 6); each new one placed
+   *  by `place` where it is given. */
+  function servedRoundsOf(kept, rounds, place) {
     var out = [], seen = {};
     rounds.forEach(function (r) {
       var id = [r.gun, r.tick, r.moment || 0, r.signal ? 1 : 0].join("|");
-      var f = kept[id] || (kept[id] = { gun: r.gun, tick: r.tick + (r.moment || 0), signal: !!r.signal });
+      var f = kept[id];
+      if (!f) {
+        f = kept[id] = { gun: r.gun, tick: r.tick + (r.moment || 0), signal: !!r.signal };
+        if (place) place(f);
+      }
       seen[id] = true;
       out.push(f);
     });
@@ -267,6 +286,53 @@
       if (!seen[id]) delete kept[id];
     });
     return out;
+  }
+
+  // The seaway (step 8, the pilot's experiment (h), the owner's V-g27 and V-g29): the served sea's
+  // waves (`snap.seaway`, `ShipGL.seawayOf`) run in the orbit's sea, and she and each ship in
+  // sight roll and heave on them by each one's response (`ShipGL.seawayAt`, `ridingAt`), her
+  // heavier rolls and her heave the engine's, on the game's clock; her heave is drawn where the
+  // water's surface is (the orbit's sea). Her pitch is not drawn. `&sea=` (the key v not
+  // carried, nudge 206), and the seaway's part of the harbour's view table.
+  var seaView = { sw: null, served: null, heading: null, speed: null };
+
+  /** The page's seaway, made anew only as the served sea, her heading or her speed change. */
+  function seawayNow(snap) {
+    var ship = snap && snap.ship;
+    if (!ship || typeof ship.heading !== "number" || !root.ShipGL) return null;
+    var speed = ((ship.speed_through_water || 0) * 1852) / 3600;
+    if (seaView.served !== snap.seaway || seaView.heading !== ship.heading || seaView.speed !== speed) {
+      seaView.served = snap.seaway;
+      seaView.heading = ship.heading;
+      seaView.speed = speed;
+      seaView.sw = root.ShipGL.seawayOf(snap.seaway, ship.heading, speed);
+    }
+    return seaView.sw;
+  }
+
+  /** The order to fire on the roll ("up", "down" or null), as served with the sea. */
+  function rollOrderOf(sw) {
+    return (sw && sw.served.roll_doctrine) || null;
+  }
+
+  /** A gun's side: 1 starboard, -1 larboard (her graph's, else its id's word). */
+  function sideOf(gunId) {
+    var g = ((state.ship && state.ship.guns) || []).filter(function (x) {
+      return x.id === gunId;
+    })[0];
+    var side = g && g.side ? g.side : String(gunId).indexOf("larboard") >= 0 ? "larboard" : "starboard";
+    return side === "larboard" ? -1 : 1;
+  }
+
+  /** The ships in sight riding the seaway `sw` at `t`: copies, each one's roll added to her heel
+   *  and, where the water's surface is drawn (`heaving`: the orbit's sea), her heave as her
+   *  height. */
+  function ridden(sw, others, t, heaving) {
+    return others.map(function (o) {
+      var s = o.served || {};
+      var r = root.ShipGL.ridingAt(sw, { at: o.at, heading: o.heading, rollS: s.roll_period_s, lengthM: s.length_m, speed: 0 }, t);
+      return Object.assign({}, o, { heel: (o.heel || 0) + r.roll, at: [o.at[0], o.at[1], heaving ? r.heave : o.at[2] || 0] });
+    });
   }
 
   /** Whether a round's flash (or, with the smoke, its smoke) is yet to come or alive at `t`. */
@@ -720,7 +786,7 @@
     if (!glView.on || !snap) return;
     var t = gameNow(snap);
     var easing = !glView.sun && sunEasing(glView.clothAt === null ? t : glView.clothAt);
-    if (!easing && !glView.roundsAlive && !glView.nightAlive && !glView.cloth) return;
+    if (!easing && !glView.roundsAlive && !glView.nightAlive && !glView.cloth && !glView.seaDrawn) return;
     if (state.action.raf === null && t !== glView.clothAt) drawShip();
     // held, and drawn at the held tick: nothing moves until the next snapshot starts it again
     if (!(state.driver || {}).running && t >= snap.tick && glView.clothAt === t) return;
@@ -830,7 +896,12 @@
     glView.night = night;
     glView.nightAlive = night.alive;
     glView.roundsAlive = roundsAliveAt(rounds.concat(theirs), t);
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, {
+    // step 8: the seaway, her roll on her served heel, and the ships in sight riding it
+    var sw = glView.sea ? seawayNow(snap) : null;
+    var sea = sw ? root.ShipGL.seawayAt(sw, t) : null;
+    if (sw && others.length) others = ridden(sw, others, t, !!orbit);
+    glView.seaDrawn = !!sea;
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel + (sea ? sea.roll : 0), {
       mesh: mesh,
       pxRatio: dpr,
       light: glView.light ? sunVector(snap) : null,
@@ -848,6 +919,8 @@
       eye: !orbit && (others.length || coast) ? SCENE_EYE_M : 0,
       hull: glView.hull,
       aback: glView.aback,
+      heave: sea && orbit ? sea.heave : 0,
+      waves: sea && orbit ? sea.waves : null,
     });
     glView.othersDrawn = others.map(function (o) {
       return o.key;
@@ -1057,7 +1130,7 @@
     // the WebGL's rounds and night signals (step 4) drawn as the game's clock moves while any is
     // alive, and her flags' cloth (step 5) as it moves (`clothFrame` leaves them to this frame
     // while it runs)
-    var glMoving = gl && t !== glView.clothAt && (glView.roundsAlive || glView.nightAlive || glView.cloth);
+    var glMoving = gl && t !== glView.clothAt && (glView.roundsAlive || glView.nightAlive || glView.cloth || glView.seaDrawn);
     if (moving || A.wasMoving || glMoving) drawShip(moving ? e.moving : null);
     A.wasMoving = moving;
     // where the WebGL draws the flashes or the smoke, the SVG's are left out
@@ -1845,6 +1918,14 @@
       var d = coastSeen.drawn;
       return d ? { tick: d.served.tick, rings: d.served.rings.length, turn: d.turn, at: d.at.slice() } : null;
     },
+    /** Her rounds as the WebGL view holds them (steps 4 and 8), for the tests: each one's gun,
+     *  its drawn tick, its served moment where the named roll moved it, and the roll's name. */
+    roundsDrawn: function () {
+      return Object.keys(roundsKept).map(function (k) {
+        var f = roundsKept[k];
+        return { gun: f.gun, tick: f.tick, base: f.base === undefined ? null : f.base, rolled: f.rolled || null };
+      });
+    },
     drawnParts: function () {
       return {
         light: glView.light,
@@ -1855,6 +1936,7 @@
         cloth: glView.cloth,
         ships: glView.ships,
         coast: glView.coast,
+        sea: glView.sea,
       };
     },
   };

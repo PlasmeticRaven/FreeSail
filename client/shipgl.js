@@ -2573,8 +2573,17 @@
         gl.uniform3fv(gl.getUniformLocation(os, "uSunCol"), L.sunCol);
       }
       shadowUniforms(gl, os, sh);
-      // the seaway's waves (step 8), none yet: the flat water
-      gl.uniform1i(gl.getUniformLocation(os, "uWaveN"), 0);
+      // the seaway's waves (step 8), and the water's depth written for her waterline
+      var wv = view.waves;
+      gl.uniform1i(gl.getUniformLocation(os, "uWaveN"), wv ? wv.n : 0);
+      if (wv) {
+        gl.uniform4fv(gl.getUniformLocation(os, "uWave"), wv.w);
+        gl.uniform1fv(gl.getUniformLocation(os, "uWavePh"), wv.ph);
+        gl.uniform1f(gl.getUniformLocation(os, "uPxAng"), (2 * Math.tan(ORBIT_FOV / 2)) / H);
+        gl.uniform1f(gl.getUniformLocation(os, "uWaveHigh"), wv.high);
+        gl.uniform1f(gl.getUniformLocation(os, "uFoam"), smooth(WHITECAP_MS, WHITECAP_FULL_MS, view.wind));
+        gl.uniform2f(gl.getUniformLocation(os, "uClipS"), o.clip[0], o.clip[1]);
+      }
       gl.uniform1i(gl.getUniformLocation(os, "uFlashN"), flashAt.length / 4);
       if (flashAt.length) {
         gl.uniform4fv(gl.getUniformLocation(os, "uFlashes"), flashAt);
@@ -3239,6 +3248,199 @@
     return out;
   }
 
+  // -- the seaway (step 8: the pilot's experiment (h), the owner's V-g27, V-g29 and V-g36) ------
+  // The sea drawn from the game's own, as served (`snap.seaway`, `freesail/api/viewer_sea.py`):
+  // each train a sum of regular deep-water waves, each wave served by its phase at her middle,
+  // modulo a turn, with its constants: its frequency over its train's peak (`c`), its bearing off
+  // the train's (`d`), and its height for a train a metre high (`a1`). Between snapshots the page
+  // carries each train on from the served tick by the server's own rule (`trainsAt`;
+  // `viewer_sea.carried`), by her way through the water as served (`way`), so that each snapshot
+  // meets the page where it has come to (V-g36): the waves ride the water. Her roll is the waves'
+  // slope across her through her natural roll as a driven oscillator (her roll period served,
+  // ROLL_DAMPING the engine's), each wave at the frequency she meets it; her heave the water's
+  // height under her middle, each wave by the engine's length rule (PITCH_WAVE_LENGTHS); both
+  // scaled so that their heavier swings (MOTION_GAIN times their significant) are the engine's
+  // served roll and heave. The ships in sight ride the same water at their places. Judgement
+  // throughout, the engine holding no more than a height, a period and a bearing a train.
+  var SEA_NODES = [-0.906179845938664, -0.5384693101056831, 0, 0.5384693101056831, 0.906179845938664];
+  var SEA_WEIGHTS = [0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665, 0.2369268850561891];
+  var ROLL_DAMPING = 0.2, MOTION_GAIN = 1.27, PITCH_WAVE_LENGTHS = 2.0;
+  // a roll named for the guns (V-g29) is a swing past level that goes on to this share of her
+  // significant roll (judgement: the shorter sea's wavering about level is no roll to a gun
+  // captain)
+  var ROLL_NAMED_SHARE = 0.3;
+
+  /** The seaway for the served sea (`served`, the snapshot's `seaway`) about her on `heading`
+   *  (radians true) at `speed` through the water (m/s), or null with no sea to draw: a train is
+   *  drawn while its target is above 2 cm or its height, easing away, above 2 mm. */
+  function seawayOf(served, heading, speed) {
+    if (!served || !served.trains) return null;
+    var trains = served.trains;
+    var waves = (served.waves || []).filter(function (wv) {
+      var tr = trains[wv.train];
+      return tr && (tr.m_to > 0.02 || tr.m > 0.002) && tr.period_s > 0;
+    });
+    if (!waves.length) return null;
+    var M = served.motion || {};
+    return { served: served, waves: waves, tick: served.tick, heading: heading, speed: speed || 0, way: served.way || [0, 0], motion: M, rollS: M.roll_period_s || 8, lengthM: served.length_m };
+  }
+
+  /** Each train of the seaway `sw` carried on from the served tick to game time `t` (s), by the
+   *  server's own rule: its height (`m`), period and bearing (`from`) eased toward their targets
+   *  by e = exp(-(t - tick) / ease_s); its peak frequency summed over the time (`omega`), in
+   *  closed form; and its square summed along her way through the water, along the train's
+   *  bearing and across it (`p`, `q`), over the five points; each from nought at the tick. */
+  function trainsAt(sw, t) {
+    var tau = t - sw.tick, vn = sw.way[0], ve = sw.way[1], out = {};
+    Object.keys(sw.served.trains).forEach(function (name) {
+      var tr = sw.served.trains[name], E = tr.ease_s || 1, e = Math.exp(-tau / E);
+      var T = tr.period_to || tr.period_s, D = tr.period_s - T;
+      var turn = Math.atan2(Math.sin(tr.from_to - tr.from), Math.cos(tr.from_to - tr.from));
+      var omega = ((2 * Math.PI) / T) * (tau + E * Math.log((T + D * e) / (T + D)));
+      var p = 0, q = 0;
+      for (var j = 0; j < SEA_NODES.length; j++) {
+        var x = (tau * (1 + SEA_NODES[j])) / 2, es = Math.exp(-x / E), wp = (2 * Math.PI) / (T + D * es), f = tr.from + turn * (1 - es);
+        var k = ((SEA_WEIGHTS[j] * tau) / 2) * wp * wp;
+        p += k * (Math.cos(f) * vn + Math.sin(f) * ve);
+        q += k * (Math.cos(f) * ve - Math.sin(f) * vn);
+      }
+      out[name] = { m: tr.m_to + (tr.m - tr.m_to) * e, period_s: T + D * e, from: tr.from + turn * (1 - e), omega: omega, p: p, q: q };
+    });
+    return out;
+  }
+
+  /** Her motion's served values carried on from the served tick to game time `t`, by the same
+   *  rule as the trains. */
+  function motionServedAt(sw, t) {
+    var M = sw.motion, e = Math.exp(-(t - sw.tick) / (M.ease_s || 1)), out = {};
+    ["roll_deg", "heave_m", "roll_period_s"].forEach(function (name) {
+      var to = M[name + "_to"] === undefined ? M[name] : M[name + "_to"];
+      out[name] = to + ((M[name] || 0) - to) * e;
+    });
+    return out;
+  }
+
+  /** The seaway `sw` at game time `t`: its trains carried on and each wave as they make it: its
+   *  height `a`, number `k`, frequency `w`, bearing in her axes (`dh`, against her heading at the
+   *  snapshot), and phase at her middle `ph` (the served less its time and its run since); with
+   *  her response to them and the scales of her motion. The last asked is kept. */
+  function stateAt(sw, t) {
+    if (sw.state && sw.state.t === t) return sw.state;
+    var trains = trainsAt(sw, t), served = motionServedAt(sw, t);
+    var waves = sw.waves.map(function (wv) {
+      var tr = trains[wv.train], wp = (2 * Math.PI) / tr.period_s, w = wv.c * wp;
+      var rel = tr.from + Math.PI + wv.d - sw.heading;
+      var ph = (wv.ph - ((wv.c * wv.c) / G_MS2) * (Math.cos(wv.d) * tr.p + Math.sin(wv.d) * tr.q) - wv.c * tr.omega) % (2 * Math.PI);
+      return { a: wv.a1 * tr.m, a1: wv.a1, train: wv.train, k: (w * w) / G_MS2, w: w, dh: [Math.cos(rel), Math.sin(rel)], ph: ph < 0 ? ph + 2 * Math.PI : ph };
+    });
+    var rollS = served.roll_period_s || 8;
+    var her = responseOf(waves, { turn: 0, rollS: rollS, lengthM: sw.lengthM, speed: sw.speed });
+    var sig = sigOf(her, trains), rollRad = (served.roll_deg * Math.PI) / 180;
+    sw.state = { t: t, trains: trains, waves: waves, her: her, rollS: rollS, rollRad: rollRad };
+    sw.state.rollScale = sig.roll > 1e-9 ? rollRad / (MOTION_GAIN * sig.roll) : 0;
+    sw.state.heaveScale = sig.heave > 1e-9 ? served.heave_m / (MOTION_GAIN * sig.heave) : 0;
+    return sw.state;
+  }
+
+  /** A body's response to each wave (`a1`, `k`, `w`, `dh` in her axes, `train`) at her turn
+   *  `body.turn` (its heading less hers), by its roll period, length and speed (m/s): per wave,
+   *  its slope across it to its roll (gain and lag) and its height to its heave, for its train a
+   *  metre high; and each train's share of the roll's and the heave's variance at that height. */
+  function responseOf(waves, body) {
+    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {};
+    waves.forEach(function (wv) {
+      var dx = wv.dh[0], dy = wv.dh[1];
+      var across = -dx * Math.sin(turn) + dy * Math.cos(turn), ahead = dx * Math.cos(turn) + dy * Math.sin(turn);
+      var we = wv.w - wv.k * (body.speed || 0) * ahead, r = Math.abs(we) / wn;
+      var gain = 1 / Math.sqrt((1 - r * r) * (1 - r * r) + 4 * ROLL_DAMPING * ROLL_DAMPING * r * r);
+      var lag = (we < 0 ? -1 : 1) * Math.atan2(2 * ROLL_DAMPING * r, 1 - r * r);
+      var share = Math.min(1, (2 * Math.PI) / wv.k / (PITCH_WAVE_LENGTHS * (body.lengthM || 40)));
+      var roll = wv.a1 * wv.k * across * gain, heave = wv.a1 * share;
+      vr[wv.train] = (vr[wv.train] || 0) + (roll * roll) / 2;
+      vh[wv.train] = (vh[wv.train] || 0) + (heave * heave) / 2;
+      out.push({ roll: roll, lag: lag, heave: heave });
+    });
+    return { waves: out, vr: vr, vh: vh };
+  }
+
+  /** Significant roll and heave by the response `rs` at the trains' heights `trains`. */
+  function sigOf(rs, trains) {
+    var vr = 0, vh = 0;
+    Object.keys(rs.vr).forEach(function (name) {
+      var m = trains[name] ? trains[name].m : 0;
+      vr += m * m * rs.vr[name];
+      vh += m * m * rs.vh[name];
+    });
+    return { roll: 2 * Math.sqrt(vr), heave: 2 * Math.sqrt(vh) };
+  }
+
+  /** A body's roll (radians, to starboard), heave (m) and roll's rate in the seaway `sw` as it is
+   *  at `st`, by its response `rs` at its place `at` (metres in her axes); at her scale. */
+  function motionAt(sw, rs, at, st) {
+    var roll = 0, heave = 0, rate = 0;
+    rs.waves.forEach(function (x, i) {
+      var wv = st.waves[i], m = st.trains[wv.train].m;
+      var th = wv.ph + wv.k * (wv.dh[0] * at[0] + wv.dh[1] * at[1]);
+      var we = wv.w - wv.k * sw.speed * wv.dh[0];
+      roll += m * x.roll * Math.sin(th + x.lag);
+      rate -= m * x.roll * Math.cos(th + x.lag) * we;
+      heave += m * x.heave * Math.cos(th);
+    });
+    return { roll: roll * st.rollScale, heave: heave * st.heaveScale, rate: rate * st.rollScale };
+  }
+
+  /** Her own roll and heave and the roll's rate at game time `t`. */
+  function herAt(sw, t) {
+    var st = stateAt(sw, t);
+    return motionAt(sw, st.her, [0, 0], st);
+  }
+
+  /** The seaway at game time `t`: the waves for the orbit's sea ([dx, dy, k, a] in her axes and
+   *  each one's phase at her middle), and her roll, its rate and her heave. */
+  function seawayAt(sw, t) {
+    var st = stateAt(sw, t), m = motionAt(sw, st.her, [0, 0], st);
+    var waves = [], phases = [], high = 0;
+    st.waves.forEach(function (wv) {
+      waves.push(wv.dh[0], wv.dh[1], wv.k, wv.a);
+      phases.push(wv.ph);
+      high += wv.a;
+    });
+    m.waves = { n: st.waves.length, w: waves, ph: phases, high: high };
+    return m;
+  }
+
+  /** A ship in sight's roll and heave on the same water at game time `t`: `o` with `at`,
+   *  `heading` (hers less the followed ship's), `rollS`, `lengthM` and `speed`; at her scale. */
+  function ridingAt(sw, o, t) {
+    var st = stateAt(sw, t);
+    var rs = responseOf(st.waves, { turn: o.heading || 0, rollS: o.rollS, lengthM: o.lengthM, speed: o.speed });
+    return motionAt(sw, rs, o.at, st);
+  }
+
+  /** The next named roll after `t0` (V-g29): the moment her `side` (1 starboard, -1 larboard)
+   *  passes level going down ("down") or up ("up") in a roll, a swing that goes on to
+   *  ROLL_NAMED_SHARE of her significant roll at least; within one and a half of her roll periods,
+   *  or null. */
+  function nextRoll(sw, t0, side, which) {
+    var sign = which === "up" ? -1 : 1, step = 0.05, st0 = stateAt(sw, t0), rollS = st0.rollS, end = t0 + 1.5 * rollS;
+    var least = (ROLL_NAMED_SHARE * st0.rollRad) / MOTION_GAIN, at = null, most = 0;
+    var prev = side * herAt(sw, t0).roll;
+    for (var t = t0 + step; t <= end + rollS / 2; t += step) {
+      var r = side * herAt(sw, t).roll;
+      if (at !== null) {
+        if (sign * r <= 0) at = null;
+        else if ((most = Math.max(most, sign * r)) >= least) return at;
+      }
+      if (at === null && t <= end && sign * prev <= 0 && sign * r > 0) {
+        at = t - step + (step * -prev) / (r - prev || 1e-9);
+        most = sign * r;
+        if (most >= least) return at;
+      }
+      prev = r;
+    }
+    return null;
+  }
+
   // -- the coast (step 7: the pilot's coast experiment, served in her frame) -------------------
   // The land's colour (the pilot's, judgement) and the stand-in's, a shade hazier and drawn flat,
   // so that it reads as land without relief (the plan's section 2); the earth's radius and the
@@ -3537,6 +3739,10 @@
       mesh.__shadowId = mesh.__shadowId || ++shadowSerial;
       shadow.key = [mesh.__shadowId, heel, light.sun.join(","), cloth ? c.clothMoves || 0 : -1, shadow.px].join("|");
     }
+    // the seaway (step 8): her heave as her height, and the waves in the orbit's sea
+    v.heave = opts.mode ? 0 : opts.heave || 0;
+    v.waves = orbit && !opts.mode ? opts.waves || null : null;
+    v.wind = opts.wind || 0;
     v.mode = opts.mode || 0;
     v.pxRatio = opts.pxRatio || 1;
     v.light = light;
@@ -3659,6 +3865,12 @@
     lanternsOf: lanternsOf,
     intoHers: intoHers,
     coastMeshOf: coastMeshOf,
+    seawayOf: seawayOf,
+    seawayAt: seawayAt,
+    ridingAt: ridingAt,
+    nextRoll: nextRoll,
+    herAt: herAt,
+    stateAt: stateAt,
     spanOf: spanOf,
     ruledTriangles: ruledTriangles,
     nightShow: nightShow,
