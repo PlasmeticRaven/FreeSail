@@ -1,3 +1,298 @@
+# Package 135, step 3 named: its tiers and mends, fault 139, the trunk at df12365a (report)
+
+The pilot's builder, 18 December 2026, for the lead. The orders are the coordinating session's,
+after nudges 257, 261 and 265, and since: 267 and 268 (carried fault 139) and 269 (the owner's
+exception for the view).
+- Nudge 265 asked whether step 3's tiers had finished. They had, at 06:00 on 7fc11fc6 (section
+  1).
+- Nudge 269 asked where step 3 stands: this is it, named. By the owner's exception it waits on no
+  slow tier and no cloud run: lint and the tests it adds or touches, run and reported (section 6).
+- Step 9's whole run: section 10.
+
+The reports below this one stand where it does not speak.
+
+## In a line
+
+**Named at this report's commit, on 46335b24,** by nudge 269's rules: lint, and the tests it
+adds or touches.
+- It holds the trunk at df12365a, through carried fault 139's hash.
+- Its own tests pass, fast, slow and in Chromium, but two of truth 51's pace floors. The trunk
+  fails those two on this machine alike (section 6).
+- **Two merges met it, both measured:**
+  - the merchant passage's three pins, moved by step 3's colours and by package 134's let-go;
+  - the station gale and Ushant under her lee, the trunk's day with step 3's colours line.
+- **The frame test** asked for twenty frames in four seconds; it now waits for them.
+
+## 0. The hash
+
+- **`pkg-135-frame`, step 3's hash: its head, this report's commit on 46335b24.** In order, from
+  the branch's last report (a650c65e):
+  - **dac34114:** the dressing mend (section 2), found by the tiers;
+  - **b21f6918:** the trunk merged at cc672108;
+  - **d868379e:** the trunk merged at a50438d5;
+  - **640b2848:** step 3's frame test's two waits, the same kind as fault 139 (section 5);
+  - **1b4b885f:** carried fault 139's hash merged at 3ac7eda5, and with it the trunk at
+    6943e905;
+  - **46335b24:** fault 139's hash merged again at adb72715, and with it the trunk at df12365a.
+    Step 3 takes fault 139 by these merges, in place of a copy of its own (section 5).
+- **The trunk since a50438d5** brought:
+  - the polacre, her two files, and her heave-to's limit in a seaman's words;
+  - package 134's road (the merchant passage's let-go and Bona's lead);
+  - package 147's heights' tiles out of the rules' fingerprint;
+  - the gate guide and the owner's words, nudge 269's exception among them.
+- **The rules' fingerprint** (`core.world.fingerprint_of`, on each hash's `freesail` and `data`).
+  The heights' tiles left it at 2886be3d, so the hashes before df12365a counted them:
+
+| Hash | What it is | Fingerprint |
+|---|---|---|
+| 46335b24 | step 3, named | a2c52a4d0d839baa |
+| df12365a | the trunk | 4500447425947e23 |
+| d868379e | step 3 with the trunk at a50438d5 | aaaa31922fb73dc5 |
+| a50438d5 | the trunk then | 5e0cc78d60d3ffca |
+| b21f6918 | step 3 with the trunk at cc672108 | 82e56d6d0f70ba3b |
+| dac34114 | the dressing mend | 775d1e9b700d1bce |
+| 7fc11fc6 | where the tiers ran | a9b641329046f560 |
+
+- **Conflicts, merge by merge:**
+  - **cc672108, two:** `docs/dev/TuningNotes.md` (the trunk's sections first, then step 3's,
+    then the merge's own), and the station gale's digest in `tests/test_captain_trials.py` (both
+    sides' comments, the trunk's first, and a line of the merge with the figure measured).
+  - **a50438d5, two, in prose:** this report (step 2's sections above step 3's, each whole) and
+    `docs/dev/TuningNotes.md`. `tests/conftest.py` merged by itself.
+  - **3ac7eda5 (the trunk at 6943e905), two:**
+    - `docs/dev/TuningNotes.md`, as before;
+    - `tests/test_known_truths.py`'s three pins of the merchant passage, which step 3's colours
+      by the hour and package 134's let-go both moved, each measured (section 4).
+  - **adb72715 (the trunk at df12365a), one, in prose:** `docs/dev/TuningNotes.md`, fault 139's
+    rewritten paragraph in the place of its first.
+  - `freesail/core/world.py` merged by itself: the trunk's change is to the fingerprint's comment
+    and its file list, step 3's elsewhere.
+  - No code file was resolved by hand. The three pins are tests, their figures measured.
+
+## 1. Step 3's tiers on 7fc11fc6
+
+Run as step 2's were: the fast tier in chunks of 13 files; the slow tier file by file; every test
+that opens Chromium; the long-day recorder where the pinned days are. The machine restarted near
+23:56 on 17 December, in the fast tier's sixth chunk; the driver began again by its markers, and
+that chunk was run again whole. The tiers ended at 06:00 on 18 December.
+
+| Tier | Tests | Passed | Failed | Xfailed |
+|---|---|---|---|---|
+| Fast | 10,684 | 10,680 | 3 | 1 |
+| Slow (`--slow -m slow`) | 928 | 919 | 0 | 9 |
+| Chromium's (`--slow`) | 77 | 77 | 0 | 0 |
+
+- **Two of the three are one fault of step 3's own,** mended at the cause in dac34114 (section 2):
+  `tests/test_flag_drawings.py`'s dressing kept until undress, sunset or the colours down; and
+  truth 7-504, the same rule.
+- **The third is a timing under load: truth 7-284,** "the blend adds a membership and not a gauge".
+  - It times two calls in one process and asks the second under 1.25 times the first.
+  - It measured 0.0267 s against 0.0200 s on four workers beside step 2's pass.
+  - Alone on 7fc11fc6 it passed three times of three.
+  - Step 3 does not touch `freesail/world/tide.py`.
+- **The pace floors (truth 51's) passed** in this slow tier, all five.
+- **The xfails are the trunk's own,** each with its reason in the test:
+  - in the fast tier, decision 60's;
+  - in the slow tier, package 37p's; truths 3, 11 and 18; the owner's rulings on truths 24, 26,
+    28 and 31; and package 65's on truth 7b-100.
+
+## 2. The dressing at sunset with her colours down by the hour
+
+- **Found by the tiers.** With her colours hauled down by the sun, two things went wrong:
+  - the dressing came down at sunset in the words for colours hauled down by order;
+  - 'dress ship' by night was refused for her colours before the night.
+- **Mended at the cause, in dac34114:**
+  - `freesail/world/flags.py`, `dressing_tick`: where her colours are down by the hour alone
+    (`signals.down_by_the_hour`), the dressing comes down in the sunset's words;
+  - `freesail/orders/signals.py`, `_dress`: the night is checked before the colours.
+- `tests/test_flag_drawings.py`, `tests/test_flags.py`, `tests/test_signals.py` and the dressing's
+  truths 7-503 to 7-506 pass; on the named hash, section 6. No pin moved.
+
+## 3. The trunk merged: the gale and Ushant under her lee, sailed again
+
+- **How measured, not worked out by reading.** At each merge, each day was sailed whole on its
+  trunk and on the merged tree. Each run had its own tree on the path (`freesail.__file__`
+  printed), and every log was written out line by line: its tick, kind, words and data.
+- **Every run passes at the pins in its tree.** The trunk at cc672108, a50438d5 and 6943e905 sails
+  both days byte for byte the same, and so does step 3 merged with each (b21f6918, d868379e, and
+  1b4b885f's tree).
+- **Each day is the trunk's with step 3's colours line added,** and step 3's with the trunk's wear
+  words. Nothing else differs, in words, tick or data.
+- The merge at df12365a brings no rule: the fingerprint's file list alone.
+
+| The pin | Step 3 | The trunk (cc672108 to 6943e905) | Merged (b21f6918 to 1b4b885f) |
+|---|---|---|---|
+| the station gale, lines and digest | 1750, f3142a6028431da4 | 1749, ae39c66eeca93425 | 1750, eee052c5279e5ab0 |
+| Ushant under her lee, lines (its digest not asserted) | 1592, f2bcbafd225aaca0 | 1591, c8bc661526e3ea55 | 1592, 8d683f0dbe140dbf |
+
+| The day | Step 3's line (tick) | The trunk's line (tick) |
+|---|---|---|
+| the station gale | "The colours hauled down at sunset." (57582) | the wear's "; she has sternway yet." (36704) |
+| Ushant under her lee | "The colours hauled down at sunset." (57651) | the wear's "; she has sternway yet." (8346) |
+
+## 4. Whether anything else met
+
+### At cc672108 and at a50438d5
+
+As the last report said:
+- the trunk's `Desk.trial` and step 2's `Desk.picture` are different methods, neither reading
+  what the other sets;
+- `tests/conftest.py` holds each side's own entries;
+- the trunk's wear and heave-to and step 3's colours, lights and sun call none of each other's
+  functions;
+- the heights and the coast are read by nothing of step 3's (step 7's);
+- step 2's pass (a man in a boat, the painter's guard and wedge) meets step 3's sun, lights and
+  colours nowhere: they go to the WebGL view's payload, which the painter does not draw.
+
+### At acaa7d02 (in 3ac7eda5): the merchant passage, three pins
+
+Step 3's colours by the hour and package 134's let-go both moved three pins of
+`tests/test_known_truths.py`. The three tests were sailed whole on the trunk (acaa7d02), on step 3
+(d868379e) and on the merged tree, each log written out line by line.
+
+| The pin | Step 3 | The trunk | Merged |
+|---|---|---|---|
+| `GATE_5C_MERCHANT_LINES` | 3146 | 3151 | 3153 |
+| `GATE_5C_MERCHANT_DIGEST` | e8321fad7e412b0a | 9af0040e9721e5bb | 4ff726816de47480 |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (3165 lines: the merchant's and twelve) | 7787a32ea862fa9e | 9753920965f6a76c | 3765b77fc3728c71 |
+
+- **Against the trunk,** each merged log is the trunk's with step 3's two colours lines added:
+  "The colours hauled down at sunset." (54259) and "The colours hoisted at sunrise." (82722).
+- **Against step 3,** it is step 3's with package 134's let-go:
+  - seven lines: its entry at tick 0 (two); its three holds at 16260, 109980 and 112800; its use
+    at 100560 and its wait at 100561;
+  - and the belay at 101524 in its words ("Belayed coming to anchor and heaving the lead").
+- Nothing else differs, in words, tick or data. Truth 77's log of the other scenario is step 3's
+  line for line.
+- **The rest of what the trunk brought meets step 3 nowhere else:**
+  - The polacre's rows (`ships.DESCRIPTIONS`, `captains.SIZE_RANK`, `lookout._RIG_WORDS`) are read
+    for her alone.
+  - The heave-to's new words are said only outside a rig's band.
+  - Package 134's two scenarios' books are those scenarios' alone.
+  - Step 3's colours, lights and sun are every ship's: a polacre's colours come down at sunset as
+    a frigate's do. `tests/test_polacre.py` is in the run of section 6.
+
+### At df12365a (in adb72715)
+
+The fingerprint's file list and its comment (`freesail/core/world.py`), with `tests/test_replay.py`,
+`tests/test_heights.py` and `tests/test_coast.py`. Step 3's change to the same file is elsewhere in
+it: the sun the World keeps for the minute.
+
+## 5. Carried fault 139, and the same kind in step 3's own test
+
+- **Fault 139 is its own hash** (`pkg-135-f139`, adb72715), with its report and the reader's
+  plants. Step 3 takes it by merge.
+- **The same kind in step 3's frame test** (`tests/test_ship_gl_frame.py`), found on d868379e's
+  slow run beside fault 139's measures.
+  - **The sun as the clock runs** ran the clock four seconds by the machine's clock and then asked
+    for more than twenty frames drawn. The page drew 19 (`assert 19 > 20`).
+    - It now runs the clock four seconds and on until more than twenty frames are drawn, within a
+      minute: a tripwire, the assertion the same.
+    - A page just opened drew 4 to 7 frames in its first four seconds, and its twenty-first after
+      6.4 to 8.1 s, at a load of 10 to 12 on four cores (a scratch test, not committed).
+  - **The orbit's wheel** waited fifty milliseconds before it read the frame. It now waits for the
+    frame, within thirty seconds.
+    - The wheel's handler draws it at once.
+    - 0.34 to 0.48 s passed from the wheel's call to the frame read, at the same load.
+  - The file's thirteen tests passed three times of three at a load of 13 to 14.
+  - `docs/dev/TuningNotes.md`, "Package 135, step 3: its frame test's two waits".
+
+## 6. Runs
+
+### On d868379e, before nudge 269
+
+- **What the merge with a50438d5 could touch, fast, 90 files** (step 3's own 27, and every file
+  that reaches what that merge brought): 3,848 tests; 3,847 passed, 1 xfailed (decision 60's).
+- **Their slow tests, file by file,** until nudge 269 stopped them. They are not run whole, and
+  the run is not owed under the exception.
+  - 42 files finished: 328 tests, 327 passed, and 1 failed: the frame test of section 5, mended.
+  - The known truths' slow file was stopped at 9 passed, when the trunk moved; `test_trials_144`'s
+    was stopped at 43 of 55 passed, by nudge 269.
+
+### On 46335b24, under nudge 269: lint and the tests step 3 adds or touches
+
+With its tree on the path (`freesail.__file__` printed), four workers, beside the sails' keys'
+own runs:
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree.
+- **The tests step 3 adds or touches, fast:** step 3's own 27 files, with the heights' and the
+  coast's (the trunk's, merged in): 1,772 tests, 1,772 passed.
+- **Their slow tests, file by file** (`--slow -m slow`): 536 tests; 526 passed, 8 xfailed (the
+  trunk's own, as in section 1), and 2 failed: two of truth 51's pace floors (below).
+- **Every test that opens Chromium** (`--slow`): 80 passed. Among them are the browser's three
+  in `tests/test_harbour.py` and eight in `tests/test_ship_gl.py` that the cloud's fast tier
+  skips (carried fault 145; the lead's nudge 276).
+- **The payload test by value** (`tests/test_view_payload.py`) is among step 3's own, fast and
+  slow: it passed.
+- **The two pace floors,** the gate's day with the region loaded and truth 7-159's convoy of six
+  at far detail, failed on the slow run, at 493 and 477 ticks a second against 500. They were
+  run again alone on a quiet machine (load 1.0 to 1.3), the trunk at df12365a and step 3 at
+  46335b24 in turn, three rounds:
+
+| Round | The trunk (df12365a) | Step 3 (46335b24) |
+|---|---|---|
+| 1 | 457, 472: both fail | one passes; 456 |
+| 2 | 495, 482: both fail | 493, 486: both fail |
+| 3 | 460, 466: both fail | 466, 466: both fail |
+
+  The trunk fails both floors on this machine as step 3 does, and step 3 sails them as fast as the
+  trunk, round by round: the floors measure the machine today, not step 3. On 7fc11fc6 (section 1)
+  all five passed. Truth 51's other three floors passed in this run.
+
+
+## 7. A seat's picture by night
+
+`docs/design/pictures/package135-step3/s3-night-a-seats-ship-view-at-2332.webp` shows the frigate
+at 23:32, in the first watch, with the wind west at 14 kn, off the western Channel.
+- **How taken.** A captain's seat was seated through the desk and asked for `ship_view` (135° from
+  the bow) through its tool. The server's own painter drew it in Chromium.
+- **The sky is the plain view's fixed pale one,** as step 2's report said: the painter draws the
+  plain view, and step 3's sun is the WebGL view's alone.
+- **Nothing is built for it here,** by nudge 261: step 9 draws a seat's picture by the WebGL view
+  and tests its night there.
+- **Its chart at the same tick** is drawn as by day, as a chart is.
+- **Taken on b21f6918; on d868379e it came out byte for byte the same,** view and chart.
+- Nothing it draws has changed since. Between d868379e and 46335b24 no file moves under `client/`,
+  `freesail/ui`, `freesail/agents` or `freesail/api`, and the engine's changes are the polacre's,
+  the heave-to's words outside a band, and the fingerprint.
+
+## 8. The trunk's two clock tests
+
+- **`test_replay`'s fingerprint test** is no longer timed (package 128, fc7ecf7b). It passed on
+  d868379e and on 46335b24 (section 6).
+- **`test_mcp_server`'s held call's first progress note**
+  (`test_a_held_call_sends_progress_until_the_turn_opens`, slow) passed on d868379e's slow run, and
+  on 46335b24 in `tests/test_mcp_server.py`'s slow tests: passed.
+
+## 9. Files
+
+- **The mends:**
+  - `freesail/world/flags.py` and `freesail/orders/signals.py` (dac34114), both in step 3's row;
+  - `tests/test_ship_gl_frame.py` (640b2848), step 3's own test.
+- **The merges' hand:**
+  - `tests/test_captain_trials.py` (the gale's digest, at cc672108);
+  - `tests/test_known_truths.py` (the merchant passage's three pins, at 3ac7eda5);
+  - `docs/dev/TuningNotes.md` and this report.
+- This report and its picture are the commit after the merges. Every other file is as git merged
+  it.
+
+## 10. Where step 3 stands, and step 9's whole run (nudge 269)
+
+- **Step 3 (hash A) stands named on its branch, at this report's commit.**
+- **A2 (step 3b), the harbour's visual settings,** is next, built on step 3.
+- **Then:**
+  - B (steps 4 and 5): built, to be merged onto A2;
+  - C: step 6 built; step 7, the coast on the chart's heights, to build;
+  - D: steps 8 and 9, to build.
+- **Step 9's whole run:** not before 20 December. I expect it on 21 December, said with the doubt
+  a forecast of building four steps carries.
+- **The sails' keys hash (fault 127), gated as before:** its tiers on 2223ad9c began at 13:17.
+
+## 11. Noted for later (n265)
+
+The polacre's fore lateen is drawn full-size when she is hove to, though the game has it reefed.
+That goes with the bows (V-g48) in the view's small hash, now both ships are on the trunk. Her
+Spanish colours, drawn as a plain red flag, go to step 5's flags as cloth.
+
 # Carried fault 139: the reader's plants, and the upper bounds kept (report)
 
 The pilot's builder, 18 December 2026, for the lead and the hash's reader, after nudge 269. The
