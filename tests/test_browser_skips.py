@@ -99,25 +99,14 @@ def test_the_skips_meant_are_the_lists_by_their_words_and_their_system_alone(tmp
     tool = _tool()
     stems = tool.browser_files(ROOT / "tests")
     words = "the trial's launcher is bash"
-    shebang = "the stub is a script with a shebang, which this platform does not run"
-    # the list, whole: fourteen lines, Windows' alone: the downloads' two, and the outside
-    # door's twelve by name, which are the tests that take its stand-in (the lead's ruling
-    # of 2026-12-18: by name, so that a thirteenth skipping by the same words fails)
-    import ast
-
-    door = ast.parse((ROOT / "tests" / "test_outside_door.py").read_text(encoding="utf-8"))
-    stood_in = [
-        f.name
-        for f in door.body
-        if isinstance(f, ast.FunctionDef)
-        and f.name.startswith("test_")
-        and any(a.arg == "seated" for a in f.args.args)
-    ]
-    assert len(stood_in) == 12
+    # the list, whole: two lines, Windows' alone, the downloads' two. (The outside door's
+    # twelve were here until package 148's follow-up gave its stand-in a launcher Windows
+    # can start: struck in the hash that merged it in, as the list's rule has it; this
+    # pinned set is what refuses a line left stale.)
     assert tool.meant_skips() == {
         ("win32", "tests.test_downloads", f"test_truth_7_807_the_smoke_test_{rest}", words)
         for rest in ("touches_nothing_of_a_persons", "never_drives_a_game_not_its_own")
-    } | {("win32", "tests.test_outside_door", name, shebang) for name in stood_in}
+    }
     # the rule at the list's head, as far as a test can hold it: no line for want of a
     # browser or of the commit the hulls' tests read; each by a function's name; each
     # saying why and what would end it; and the rule itself written there
@@ -129,26 +118,30 @@ def test_the_skips_meant_are_the_lists_by_their_words_and_their_system_alone(tmp
     assert "NO LINE IS ADDED\n# WITHOUT THE OWNER'S WORD" in text
     assert "No line may be a skip for want of a browser, or\n# for want of the commit" in text
     assert "never a whole file" in text and "what would end it" in text
+    assert "every parametrised case" in text
     lines = [ln.split("\t") for ln in text.splitlines() if ln and ln[0] != "#"][1:]
-    assert len(lines) == 14 and all(len(ln) == 5 and "ends" in ln[4] for ln in lines)
-    # a line for a whole file is refused by the tool that reads the list
-    whole_file = tmp_path / "skips.tsv"
-    whole_file.write_text(
-        "system\tfile\tfunction\treason\twhy\n"
-        f"win32\ttests/test_outside_door.py\t*\t{shebang}\tany of the file; ends never\n",
+    assert len(lines) == 2 and all(len(ln) == 5 and "ends" in ln[4] for ln in lines)
+    # a line for a whole file, or with no words, is refused by the tool that reads the list
+    made = tmp_path / "skips.tsv"
+    head = "system\tfile\tfunction\treason\twhy\n"
+    for function, reason in (("*", words), ("test_one", ""), ("test_one", "  ")):
+        made.write_text(
+            head + f"win32\ttests/test_downloads.py\t{function}\t{reason}\tany; ends never\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(AssertionError):
+            tool.meant_skips(made)
+    made.write_text(
+        head + f"win32\ttests/test_downloads.py\ttest_one\t{words}\tany; ends never\n",
         encoding="utf-8",
     )
-    with pytest.raises(AssertionError):
-        tool.meant_skips(whole_file)
+    assert len(tool.meant_skips(made)) == 1  # and a good line is read
     # the marks are in the file as the list has them: the two tests, skipped on Windows
     source = (ROOT / "tests" / "test_downloads.py").read_text(encoding="utf-8")
     mark = f'@pytest.mark.skipif(sys.platform.startswith("win"), reason="{words}")\n'
     marked = [re.search(r"^def (\w+)", after, re.M).group(1) for after in source.split(mark)[1:]]
     assert sorted(marked) == sorted(
         f for _, m, f, _ in tool.meant_skips() if m == "tests.test_downloads"
-    )
-    assert f'pytest.skip("{shebang}")' in (ROOT / "tests" / "test_outside_door.py").read_text(
-        encoding="utf-8"
     )
     one = "test_truth_7_807_the_smoke_test_never_drives_a_game_not_its_own[begun after the look]"
     two = "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons"

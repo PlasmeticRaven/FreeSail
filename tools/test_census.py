@@ -1702,6 +1702,7 @@ def meant_skips(path: Path = MEANT_SKIPS) -> set[tuple[str, str, str, str]]:
         # by a function's name, never a whole file: another test of the file skipping by
         # the same words is not meant (the lead's ruling of 2026-12-18)
         assert re.fullmatch(r"test_\w+", function), ln
+        assert reason.strip(), ln  # a skip's words, never none
         out.add((system, re.sub(r"\.py$", "", file).replace("/", "."), function, reason))
     return out
 
@@ -1886,6 +1887,8 @@ def junit_tests_said(junit: list[str]) -> int:
 # The files pytest reads its options from before `pyproject.toml`, or beside it.
 OPTIONS_FILES = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml", "tox.ini", "setup.cfg")
 OPTIONS_KEYS = {"addopts", "markers", "testpaths"}
+# folders that are no part of the suite's tree: another's packages, what a build leaves
+OUTSIDE_THE_SUITE = {"node_modules", "__pycache__", "build", "dist", "venv"}
 
 
 def options_that_hide(root: Path = ROOT) -> list[str]:
@@ -1901,6 +1904,20 @@ def options_that_hide(root: Path = ROOT) -> list[str]:
     found = [
         f"{name} at the root" for name in (*OPTIONS_FILES, "conftest.py") if (root / name).exists()
     ]
+    # and anywhere below: pytest reads an options file beside a path a run names (the
+    # browser plans' job names its file, and so does a builder's run of one file), and a
+    # conftest of any folder of tests (the lead's reader, 2026-12-18: `tests/pytest.ini`
+    # narrowed a run of one file and its count alike). The one conftest is the tests' own.
+    for folder, folders, files in os.walk(root):
+        folders[:] = [d for d in folders if d[0] != "." and d not in OUTSIDE_THE_SUITE]
+        if Path(folder) == root:
+            continue
+        where = Path(folder).relative_to(root).as_posix()
+        found += [
+            f"{where}/{name}"
+            for name in (*OPTIONS_FILES, "conftest.py")
+            if name in files and f"{where}/{name}" != "tests/conftest.py"
+        ]
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     pytest_table = project.get("tool", {}).get("pytest", {})
     found += [

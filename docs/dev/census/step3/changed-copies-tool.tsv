@@ -17,3 +17,7 @@ P19 the group's suffix not cut	tools/test_census.py	KILLED (1 failed)	after the 
 a method of a class let by	tools/test_census.py	KILLED (1 failed)	after the reader
 a narrowed testpaths let by	tools/test_census.py	KILLED (1 failed)	after the reader
 P10 the rule's second sentence gone from the list's head	tests/skips-meant.tsv	KILLED (1 failed)	after the reader
+options files below the root not looked for	tools/test_census.py	KILLED (1 failed)	after the lead's reader
+a second conftest let by	tools/test_census.py	KILLED (1 failed)	after the lead's reader
+a line with no words read	tools/test_census.py	KILLED (1 failed)	after the lead's reader
+a stale line left in the list	tests/skips-meant.tsv	KILLED (1 failed)	after the lead's reader

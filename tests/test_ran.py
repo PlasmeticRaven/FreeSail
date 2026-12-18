@@ -128,24 +128,6 @@ def test_the_skips_are_counted_by_file_and_reason_and_each_is_meant_or_not(tmp_p
         ("tests.test_downloads", bash, 1, True),
         ("tests.test_harbour", none, 1, False),
     ]
-    # the outside door's twelve are meant by name: a thirteenth test of the file skipping
-    # by the same words is not (the lead's ruling of 2026-12-18)
-    shebang = "the stub is a script with a shebang, which this platform does not run"
-    door = "test_truth_7_989_the_harbours_list_of_doors_names_all_it_starts"
-    listed = _skipping(tmp_path / "d0.xml", [("tests.test_outside_door", door, shebang)])
-    more = _skipping(
-        tmp_path / "d1.xml",
-        [
-            ("tests.test_outside_door", door, shebang),
-            ("tests.test_outside_door", "test_a_thirteenth_of_the_file", shebang),
-        ],
-    )
-    assert census.skips_by_file_and_reason([listed], system="win32") == [
-        ("tests.test_outside_door", shebang, 1, True)
-    ]
-    assert census.skips_by_file_and_reason([more], system="win32") == [
-        ("tests.test_outside_door", shebang, 2, False)
-    ]
     # by the function and the words to the letter, and of a plain function alone: the
     # words with more after them, a method of that name in a class, are not meant; the
     # same test in an xdist group, spelt with its function before the "@", is; a skip
@@ -305,6 +287,29 @@ def test_the_count_is_refused_where_options_at_the_root_could_hide_tests(tmp_pat
         good + "[tool.pytest.other]\nkey = 1\n", encoding="utf-8"
     )
     assert census.options_that_hide(tmp_path) == ["[tool.pytest] other in pyproject.toml"]
+    # and below the root: an options file beside a path a run names, or a second conftest
+    # (the lead's reader: `tests/pytest.ini` narrowed a run of one file and its count
+    # alike); the tests' own conftest is the one that may be, and folders that are no
+    # part of the suite are not looked into
+    (tmp_path / "pyproject.toml").write_text(good, encoding="utf-8")
+    for folder in ("tests", "tests/deeper", "tools"):
+        (tmp_path / folder).mkdir(parents=True, exist_ok=True)
+    (tmp_path / "tests" / "conftest.py").write_text("", encoding="utf-8")
+    assert census.options_that_hide(tmp_path) == []
+    for where in (
+        "tests/pytest.ini",
+        "tests/deeper/conftest.py",
+        "tools/tox.ini",
+        "tests/.pytest.toml",
+    ):
+        (tmp_path / where).write_text("", encoding="utf-8")
+        assert census.options_that_hide(tmp_path) == [where], where
+        (tmp_path / where).unlink()
+    (tmp_path / "node_modules" / "a").mkdir(parents=True)
+    (tmp_path / "node_modules" / "a" / "setup.cfg").write_text("", encoding="utf-8")
+    (tmp_path / ".hidden").mkdir()
+    (tmp_path / ".hidden" / "pytest.ini").write_text("", encoding="utf-8")
+    assert census.options_that_hide(tmp_path) == []
     # and the count stops there, before it collects or reads a file
     monkeypatch.setattr(census, "options_that_hide", lambda: ["pytest.ini at the root"])
     monkeypatch.setattr(census, "collect_chosen", lambda *a: pytest.fail("it collected"))

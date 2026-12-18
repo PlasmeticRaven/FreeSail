@@ -4,9 +4,9 @@ A small hash on the skips' hash (branch `claude/pkg-128-tool`, built on 362eea90
 
 ## The list of meant skips, as the lead ruled (18:55)
 
-- **By name, never a whole file.** The outside door's line was `*`; it is twelve lines now, the twelve tests of `tests/test_outside_door.py` that take its stand-in (fifteen cases with their parameters). A thirteenth test of that file skipping by the same words fails the closing job; the tool refuses to read a list with a `*`. On the run's own Windows files (50365353632) the eighteen skips are still all meant.
+- **By name, never a whole file.** The outside door's line was `*`; it became the twelve tests of `tests/test_outside_door.py` that took its stand-in, by name, and the tool refuses to read a list with a `*`. (Those twelve are struck again in this same hash: see the lead's reader, below. The list is the downloads' two.)
 - **Each line says why and what would end it**; the downloads' two say what was found (not a limit of the system: a stand-in that is a bash script).
-- **The rule at the list's head**: no line is added without the owner's word; none for want of a browser or of the commit the hulls' tests read; a line may be struck by anyone whose hash makes the test run. A test holds what a test can: the list whole, fourteen lines; the door's twelve names are exactly the functions of the file that take the stand-in; no reason that is a browser's or the base commit's; every why says what ends it; the rule's words stand at the head. That nobody adds a line without the owner's word is a reader's to hold.
+- **The rule at the list's head**: no line is added without the owner's word; none for want of a browser or of the commit the hulls' tests read; a line may be struck by anyone whose hash makes the test run. A test holds what a test can: the list whole, two lines; no reason that is a browser's or the base commit's; every why says what ends it; the rule's words stand at the head. That nobody adds a line without the owner's word is a reader's to hold.
 
 ## The lead's reader's four on the count (19:19)
 
@@ -26,7 +26,7 @@ The tool's own collection shares with the run everything but the two kinds of op
 
 ## Changed copies
 
-`docs/dev/census/step3/changed-copies-tool.tsv`: eighteen: nine of the first form (eight killed; the one that survives is the deadline three times late, said above) and nine after the reader, each a fault the reader planted or named, all killed.
+`docs/dev/census/step3/changed-copies-tool.tsv`: twenty-two: nine of the first form (eight killed; the one that survives is the deadline three times late, said above) nine after the builder's reader, each a fault the reader planted or named, all killed; and four after the lead's reader, all killed.
 
 ## A reader other than the builder (the skips' hash and this one's first form, together)
 
@@ -37,6 +37,13 @@ An independent reader read the difference from the count's hash to this one's fi
 - **A method of a class with a listed function's name was let by** (should, latent: the suite has no class of tests): the function is now matched to a plain function of a file of `tests/` alone, or to the same in an xdist group.
 - The closing job's words now name the tests whose skip was not meant (ten at most a reason), and print the reason whole.
 - Noted, not changed: a skip in the browser plans' own job or in the pace job prints and fails nothing by this road (the browser plans' job fails on a skipped plan by its own line; the pace job is informative); a `pytest.ini` under `tests/` is not looked for (pytest reads it only where paths are given, as the two `--only` counts give them); a module skipped whole is written by pytest as "collection skipped", its reason lost, and can never be listed.
+
+## The lead's reader (on a799c3a7): one must, one should, three mays
+
+- **The trunk moved under the list, and the list's own check caught it** (must; the merge's, not the code's): package 148's follow-up merged at 21:29 with a stand-in Windows can start, so the outside door's twelve lines were stale the evening they were written: their own "what ends it" had happened. The trunk is merged in (29570331; no conflict; the whole suite collects), **the twelve are struck, and the list is two lines**: the downloads' two. The test's pinned set is those two; it is the pinned set that refuses a stale line (the tool itself does not know a line is stale: said here, as the reader's third may asks).
+- **An options file under `tests/` narrowed a run that names a path, and its count, together** (should): the tool looked at the root alone. It walks the tree now and refuses any of the six options files or any `conftest.py` but the tests' own, wherever it lies (hidden folders and `node_modules`, `build`, `dist`, `venv`, `__pycache__` are not part of the suite and are not looked into).
+- **The mays**: the list's head says that a line lets by every parametrised case of its function, a case added later among them; a line with no words for its reason is refused by the tool; stale lines, above.
+- Four more changed copies, all killed: the walk below the root gone; a second conftest let by; a line with no words read; a stale line left in the list.
 
 ## The timing table
 
