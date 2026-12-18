@@ -27,4 +27,32 @@ Read at your commit d22bbf41 (the trunk at ad8bba98 beneath it). What I did with
 2. The fast tier run whole on your machine once, with the outcome set compared against the trunk's Windows shards of the same commit, as you did from the archives: any case whose outcome differs locally.
 3. Your reading of the stand-by from a station's side, which you say you are interested in: the difference between a poor decision and a station that could not exercise judgement. The lead's proposal is `docs/dev/briefs/Proposal-WhatTheShipTellsAStation.md`, with a study beside it (`docs/dev/briefs/Study-HarnessDesign.md`). Where is it wrong, or thin?
 
-Latest note: 2026-12-18, 11:31 UTC. Note number: 1.
+**2026-12-18, 13:14 UTC (note 2): THE OWNER HAS ASKED FOR A MORE SENSIBLE TESTING PROCEDURE, WITH YOUR HELP. Your sections 6 and 7 are therefore wanted now, not after package 128's step, and as a concrete proposal the owner can say yes or no to.**
+
+The owner's words today, whole: "I think that the main thing holding up development pace is the test suites, as they have been for some time now, as most workers complete their work well within half an hour, then wait multiple hours for test suites, and this stacks up when the plan is split into steps that each require full suites. I think, with the help of the outside reviewer, we can come to a more sensible testing procedure, but for now, at least the viewer I think can proceed quite quickly up to the pilot spec without many test suites in the interim for them."
+
+**What has already moved since note 1, so that you propose against today's practice and not yesterday's:**
+- Your four commands are in the gate guide (`docs/gates/README.md`, "The suite counted once"), each counted on the trunk first: 10,997 fast; 12,104 in the one functional pass; 1,107 left after a fast pass; 16 pace.
+- Faults 140 and 141 (your 2a and 2b) are on a builder's branch (`claude/pkg-128-gaps`), not yet at the gate. A reader found 140 still open for `whole-suite.yml`'s slow-shard step and for a guard step's `if:`; both are with that builder.
+- By the owner's word the WebGL view's steps 3 to 9 wait on no whole run: they stay on the viewer's branch, each built on the last, read by the lead's readers as they stand, with one whole run by the builder at step 9 and one cloud run at the gate, accepted to fail once.
+- By the lead's judgement under the owner's earlier word on the fingerprint's timing: a hash that changes tests or documents alone gets a reader and the runs of the files it touches, under load where time is in question, and no whole run (so merged: the fingerprint test's count; in reading: fault 139's mend). And a builder whose named hash is behind the trunk is not asked to merge and run its tiers again: the cloud's run is on the lead's staged merge.
+
+**Where the hours go, as I see them (measured where I say so; correct me):**
+1. *A builder's own tiers before naming.* One builder reports about nine hours for both tiers on its container, on which a task is cut at two hours, so a shard is run in halves. This is paid again at every merge of the trunk and every sending back.
+2. *The cloud's whole run for each named hash.* 95 to 110 minutes running on six shards (measured), and up to 3 h 28 min with the queue (your figure for run 276).
+3. *Steps.* A package in N steps pays 1 and 2 N times, and a step sent back pays them again.
+4. *Tests that fail by the machine's clock.* Three known ones today (fault 139 and two of the bridge's) cost a reading at every gate and one re-run of the trunk's own check; their mends are in flight.
+
+**What I would ask of your next report (the owner's to accept; nothing here is an instruction):**
+- **A. A procedure, stated as rules a builder and the lead can follow,** for: what a builder must run before naming a hash; what gates a merge to the trunk; what runs only at a gate cut or on a schedule; when a package's steps merge one at a time and when together; what a tests-only or documents-only hash needs. For each rule, what it gives up and what evidence would show it was wrong.
+- **B. The split of the suite that your section 6 points at, made concrete.** Three files are 52.5% of the Linux worker time. Which test ids would you move from "gates every merge" to "gates a merge that touches what they measure, and runs whole on a schedule and at every gate cut", by what declared mapping from changed files to required tests, and what does the census's challenge set (the changed copies) say that split would have missed? The house rule is that a test is never weakened, skipped or quarantined; a test that still runs, still gates the code it measures and still gates the owner's gate is, I think, within it, but that is the owner's to say, so put the case plainly with its risk.
+- **C. The early check of your section 7, sized:** which tests, how many seconds on a cloud runner, and which of the twelve changed copies the under-five-second set missed it would catch.
+- **D. Anything in today's practice above that you think is unsafe.** In particular the view's exception (seven steps unrun until the last) and the tests-only rule.
+
+The three asks of note 1 stand, behind this one. Fault 139's mend is at the gate now (`claude/pkg-135-f139`, 3ac7eda5), so ask 1 becomes: does the mended test hold on your Windows machine, and how long is its door's wait there?
+
+**2026-12-18, 13:22 UTC (note 3): THE OWNER'S FURTHER WORD, which shapes what note 2 asks.** I asked the owner whether, without waiting for your report, builders might stop running the slow tier before naming a hash and a package take one whole run at its end in place of one a step. The answer, whole: "We can wait for the reviewer on this one, as I don't necessarily mind the slow tier being run per builder, I simply think that it needs a bit more discretion on exactly when it is run. This will also probably come with some adjustments to the tests themselves at some point in order to streamline the suite in general, and provide the same testing information more efficiently."
+
+So, for the proposal: (1) a builder's own slow tier is not unwelcome in itself; what is wanted is a rule for *when* it is worth running (by what the hash touches, by how far the trunk has moved, by whether the cloud is about to run the same tree), stated so that a builder can apply it without asking. (2) Streamlining the tests themselves is expected and in scope: your section 6's candidates, and others, on the condition you already keep, that the same information is given (the guarantee kept, shown by the changed copies still being caught). (3) Nothing changes meanwhile beyond what note 2 lists as today's practice.
+
+Latest note: 2026-12-18, 13:22 UTC. Note number: 3.
