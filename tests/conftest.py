@@ -162,6 +162,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_replies_placed.py::test_truth_7_905_e_the_directors_log_keeps_a_seats_admission_in_the_replay",
         # 7-902, two doors in one tick (5.3 to 6.4 s a case)
         "test_replies_placed.py::test_truth_7_902_replies_come_back_in_the_doors_order_after_the_inputs_before_them",
+        # carried fault 148: two visitors aboard, played (16 s, once for the module) and
+        # loaded, saved again and loaded again in each form and build (16 to 18 s a case);
+        # a parting by the acts said (17 s)
+        "test_replies_placed.py::test_truth_7_997_a_a_game_loaded_and_saved_again_loads_again_as_the_same_game",
+        "test_replies_placed.py::test_truth_7_997_d_a_replay_by_acts_that_parts_does_not_say_it_gave_the_log_as_played",
         # package 147, step 2: channel-west's level 2 every cell, and its six ports' pieces
         # every 1" sample, against the chart's own land above the highest tide
         "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
@@ -1519,8 +1524,9 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 # ---------------------------------------------------------------------------
 
 # Two things the game keeps for the life of the process and never empties: the stations'
-# actors (`core.events.STATION_ACTORS`, which decides whether a line is kept, which words a
-# refusal gives and whether an order is a station's act) and the readings' state by a
+# actors (`core.events.STATION_ACTORS`, which decides whether a line is kept and whose
+# order a line names; whether an order is a station's act is the game's own World's since
+# carried fault 148, `World.is_station`) and the readings' state by a
 # world's id (`world.reports._STATE_CACHE_BY_ID`). Each test begins with them as the game's
 # imports left them, with only what its own module's module-scoped fixtures (its day, its
 # passage) added in building their worlds: they are put back at each module's start and

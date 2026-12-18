@@ -157,7 +157,22 @@ def act_target_of(world: Any, entry: dict[str, Any]) -> Any:
     return target_of(world, entry)
 
 
+def known(world: Any, station: str) -> None:
+    """A station of the game by its acts (carried fault 148): its actor among the stations
+    its World knows (`World.is_station`), as its act is journaled in play and as a replay
+    gives it, so that what the station orders is its own and never a player's input, whether
+    or not a harness holds that station in the replay when its order comes."""
+    if not station:
+        return
+    from freesail.core.events import station_actor
+    from freesail.core.world import station_titles
+    from freesail.world.hulls import world_of
+
+    station_titles(world_of(world)).add(station_actor(station))
+
+
 def _entry(world: Any, station: str, kind: str, payload: Any) -> None:
+    known(world, station)
     entry = {
         "tick": world.clock.tick,
         "after_inputs": len(world.inputs),
@@ -423,6 +438,7 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
     its `seated` entry on the world the act names (`harness.driven_station`)."""
     station = str(entry.get("station") or "")
     world = act_target_of(world, entry)  # the hull the act is hers (package 84, step 8)
+    known(world, station)
     if "seated" in entry:
         h = world.agents.get(station)
         if h is None:

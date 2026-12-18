@@ -1764,3 +1764,187 @@ def test_truth_7_908_d_an_autosave_from_another_hulls_context_reads_back(tmp_pat
     world.run(300)
     again.run(300)
     assert digests(again) == digests(world)
+
+
+# ---------------------------------------------------------------------------
+# Carried fault 148: a game loaded and saved again is the same game
+# ---------------------------------------------------------------------------
+
+ANOTHER_BUILD = {"name": "m7", "rules": "0000aaaa1111bbbb"}
+
+
+def two_visitors() -> tuple[Any, Any]:
+    """The brig's captain and her officer of the watch, each a fake's station, go aboard the
+    frigate in one boat at the captain's word (the owner's save v3.1-1 at 27680: the Lynx's
+    captain and Mr Baker), and each speaks there as a visitor; then ten minutes more."""
+    from tests.test_between_hulls import _brig_alongside, _run_until
+
+    w, b, hull = _brig_alongside()
+    frigate = w.ship.name
+    cap = hull.people.captain
+    state: dict[str, Any] = {"c": 0, "o": 0, "officer": None}
+
+    def captains(last: dict[str, Any], turns: Any) -> Reply:
+        off = state["officer"]
+        if "tool_results" in last or off is None:
+            return Reply()
+        if state["c"] == 0:
+            state["c"] = 1
+            order = f"send the boat to the {frigate} with the captain and {off.name}"
+            return Reply(calls=(call("submit_order", text=order),))
+        if state["c"] == 1 and cap.hull == w.own.id:
+            state["c"] = 2
+            return Reply(calls=(call("submit_order", text="say a fine morning aboard, sir"),))
+        if state["c"] == 2:
+            state["c"] = 3
+            return Reply(calls=(call("submit_order", text="say we are ready to go home"),))
+        return Reply(text="Nothing more.")
+
+    def officers(last: dict[str, Any], turns: Any) -> Reply:
+        off = state["officer"]
+        if "tool_results" in last or off is None or state["o"] or off.hull != w.own.id:
+            return Reply()
+        state["o"] = 1
+        return Reply(calls=(call("submit_order", text="say the brig lies quiet, sir"),))
+
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    for station, act, name in (
+        (captain(policy, 3600, world=hull), captains, "the fake"),
+        (officer(policy, world=hull), officers, "the fake officer"),
+    ):
+        h = Harness(hull, station, Fake([act], loop=True))
+        h.model_name, h.door = name, "runner"
+        h.start()
+    state["officer"] = hull.stations.holder("officer of the watch")
+    _run_until(w, lambda: state["c"] >= 3 and state["o"] >= 1, 3.0)
+    w.run(600)
+    return w, b
+
+
+@pytest.fixture(scope="module")
+def visited() -> tuple[Any, dict[str, Any]]:
+    world, brig = two_visitors()
+    visitors = {
+        "captain, of the x, aboard the amazon",
+        "officer of the watch, of the x, aboard the amazon",
+    }
+    assert visitors <= set(world.agents), sorted(world.agents)
+    data = json.loads(json.dumps(world.save()))
+    said = [a for a in data["station_acts"] if a.get("station") in visitors and "order" in a]
+    assert len(said) == 3, said  # each visitor's `say` aboard her, an act and no input
+    assert not any(str(i.get("actor", "")).endswith("aboard the amazon") for i in data["inputs"])
+    return world, data
+
+
+def _as_form(data: dict[str, Any], form: str, build: str) -> dict[str, Any]:
+    d = json.loads(json.dumps(data))
+    if form == "old":  # from before each reply was kept in its place (the owner's saves)
+        d.pop("replies_placed", None)
+    if build == "another":
+        d["build"] = dict(ANOTHER_BUILD)
+        d["builds"] = [dict(ANOTHER_BUILD)]
+    return d
+
+
+@pytest.mark.parametrize("build", ["this", "another"])
+@pytest.mark.parametrize("form", ["old", "today"])
+def test_truth_7_997_a_a_game_loaded_and_saved_again_loads_again_as_the_same_game(
+    visited, form, build, tmp_path
+):
+    """Carried fault 148: the owner's v3.1-1, loaded and saved again by this build, parted
+    on its next load where a visiting station first spoke, every visitor's order given
+    twice. A game with two visitors aboard, in the old form and in today's, of this build
+    and of another: loaded, saved again and loaded again, it is the game that was played,
+    line for line, its inputs the play's (no station's order among them), and the second
+    load says the builds the game was played under. Another build's game in today's form
+    saved again lost its builds and was replayed by transcripts its stations, driven by
+    their acts, never kept: its visitors and its brig's stations said and did nothing."""
+    world, data = visited
+    first = tmp_path / "first.json"
+    first.write_text(json.dumps(_as_form(data, form, build)))
+    loaded, report = replay.load_report(first, ship_factory)
+    assert lines(loaded) == lines(world), (form, build)
+    again = replay.save_to_file(loaded, tmp_path / "again.json", checkpoint=False)
+    saved = json.loads(again.read_text())
+    assert saved["inputs"] == data["inputs"]
+    assert len(saved["station_acts"]) == len(data["station_acts"])
+    if build == "another":
+        assert saved["builds"] == [ANOTHER_BUILD, build_stamp()]
+    else:
+        assert saved["builds"] == [build_stamp()]
+    reloaded, report = replay.load_report(again, ship_factory)
+    assert report.road == replay.BY_ACTS or (form, build) == ("today", "this"), report.road
+    assert lines(reloaded) == lines(world), (form, build, report.words)
+    assert reloaded.inputs == world.inputs
+    said = " ".join(report.words)
+    assert "parted" not in said, report.words
+    if build == "another":
+        assert "The save is this build's" not in said
+        assert "played in part under another (m7, rules 0000aaaa1111bbbb)" in said, said
+
+
+def test_truth_7_997_b_an_order_a_replay_gives_by_a_stations_act_is_never_a_players_input():
+    """Carried fault 148's mechanism: whether an order is a station's was asked of a set kept
+    for the whole process, filled as a Station is built; a replay that gives a station's
+    order by its act before any Station of that name is built (on v3.1-1, the visitors')
+    journaled it as a player's input beside the act, and the next load gave it twice. The
+    act itself says whose it is: the order is the station's, and no input."""
+    from freesail.core import acts
+    from freesail.core.events import STATION_ACTORS
+
+    world = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    station = "carpenter's mate, of the nonesuch, aboard the amazon"  # built by no game
+    actor = f"the {station}"
+    assert actor not in STATION_ACTORS
+    before = list(world.inputs)
+    entry = {
+        "tick": 0,
+        "after_inputs": len(before),
+        "station": station,
+        "order": {"order": "say all is well below", "actor": actor, "said": None},
+    }
+    acts.give(world, entry, lambda w, seated: None)
+    assert world.inputs == before
+    assert world.is_station(actor)
+
+
+def test_truth_7_997_c_a_station_of_one_game_is_not_another_games():
+    """The set kept for the whole process decided a fact of one game: a station built for
+    one World made the same actor's order a station's in every other World of the process.
+    Now each World answers for its own stations: the officer's harness on the first makes
+    his order on the second, which has none, an input there like any other."""
+    first = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    second = make_world(8, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    seat(first, officer(EVERY, world=first), "the fake officer")
+    actor = "the officer of the watch"
+    assert first.is_station(actor) and not second.is_station(actor)
+    second.submit("set the topsails", actor=actor)
+    assert second.inputs[-1]["actor"] == actor and second.inputs[-1]["order"] == "set the topsails"
+
+
+def test_truth_7_997_d_a_replay_by_acts_that_parts_does_not_say_it_gave_the_log_as_played(
+    visited, tmp_path
+):
+    """Carried fault 148, item 4: on a load that parted, the loader said the save "was
+    replayed by its stations' acts, which give the log as it was played", and in the next
+    sentence that its replay parted. Where it parts the road is said alone."""
+    world, data = visited
+    d = _as_form(data, "old", "this")
+    act = next(a for a in d["station_acts"] if "order" in a and a["station"].startswith("officer"))
+    act["order"]["order"] = "say the brig lies at single anchor, sir"
+    path = tmp_path / "changed.json"
+    path.write_text(json.dumps(d))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert lines(loaded) != lines(world)
+    said = " ".join(report.words)
+    assert "Its replay parted" in said, report.words
+    assert "which give the log as it was played" not in said
+    assert (
+        "This save is from before each station's reply was kept in its place, so it was "
+        "replayed by its stations' acts." in report.words
+    )
+    # the same save unchanged says it whole, as before
+    clean = tmp_path / "clean.json"
+    clean.write_text(json.dumps(_as_form(data, "old", "this")))
+    _, report = replay.load_report(clean, ship_factory)
+    assert any(w.endswith("which give the log as it was played.") for w in report.words)

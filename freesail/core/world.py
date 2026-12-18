@@ -20,7 +20,7 @@ from freesail import units
 from freesail.core import acts
 from freesail.core.clock import TICK_SECONDS as TICK_S
 from freesail.core.clock import Clock
-from freesail.core.events import STATION_ACTORS, Event, Log, Severity
+from freesail.core.events import Event, Log, Severity, station_actor
 from freesail.core.rng import Rng
 from freesail.core.sun import DAY, DEFAULT_LATITUDE_DEG, Sun
 from freesail.physics.wind import AIR_MASSES, Wind, WindParams, WindRecord
@@ -440,6 +440,23 @@ STANDING_ACTOR_PREFIX = "standing order "
 # `freesail.world.captains.ACTOR_PREFIX`): a rule's order, like a firing's, not journaled.
 CAPTAIN_RULE_PREFIX = "captain's rule "
 RULE_ACTOR_PREFIXES = (STANDING_ACTOR_PREFIX, CAPTAIN_RULE_PREFIX)
+
+
+def station_titles(game: Any) -> set[str]:
+    """The stations of a game by their actors ("the officer of the watch"), kept on its
+    World (`World.is_station`): every station its acts name, and every station a harness of
+    it holds, added as each is met. A World of a checkpoint from before has none, and is
+    given those its acts name."""
+    known = game.__dict__.get("_station_titles")
+    if known is None:
+        known = {
+            station_actor(str(a["station"]))
+            for a in (getattr(game, "station_acts", None) or [])
+            if a.get("station")
+        }
+        game.__dict__["_station_titles"] = known
+    return known
+
 
 # The answers to an order that are the asker's alone and never a line of the log (package
 # 40b): the master's slate, which an officer works his own reckoning from. `submit` hands
@@ -2224,6 +2241,28 @@ class World:
 
     # -- orders --------------------------------------------------------------
 
+    def is_station(self, actor: str) -> bool:
+        """Whether `actor` is a station's of this game (package 138, carried fault 148): one
+        a harness of any of its hulls holds or has held, or one its stations' acts name (in
+        play as they are journaled, in a replay as they are given). The game's own fact,
+        asked of the World the order is given to: before it a set kept for the whole process
+        (`events.STATION_ACTORS`) decided, which held a station any game of the process had
+        built and none a replay gave orders for by its acts before it built it, and a game
+        loaded from an older save and saved again journaled a visitor's every order as a
+        player's input beside his act, and gave it twice at the next load."""
+        from freesail.agents.harness import harnesses_of
+        from freesail.world.hulls import world_of
+
+        game = world_of(self)
+        known = station_titles(game)
+        if actor in known:
+            return True
+        for _hull, h in harnesses_of(game):
+            title = getattr(getattr(h, "station", None), "title", None)
+            if title:
+                known.add(str(title))
+        return actor in known
+
     def submit(
         self, text: str, actor: str = "captain", said: str | None = None, routine: bool = False
     ) -> Event:
@@ -2235,7 +2274,7 @@ class World:
             from freesail.world.crews import submit_far
 
             text = " ".join(text.split())
-            if actor in STATION_ACTORS and acts.capturing(self):
+            if acts.capturing(self) and self.is_station(actor):
                 # a station's order on a sleeping hull, journaled as its act (package 42)
                 # before the plan layer takes it, so that a replay gives it to her again
                 # (package 84, step 8: before this the far road passed the journal by)
@@ -2259,7 +2298,7 @@ class World:
         as the book's listing) is answered in the log and not journaled either.
         """
         text = " ".join(text.split())
-        if actor in STATION_ACTORS and acts.capturing(self):
+        if acts.capturing(self) and self.is_station(actor):
             # a station's order, journaled as its act and then given (package 42)
             return acts.order(self, text, actor, said, routine)
         # a firing's order, or a rules-based captain's judgement (package 40): logged as
@@ -2269,7 +2308,7 @@ class World:
         # `World.submit` with the station's actor and refused by the same grammar, but not
         # journaled, since its replies are its harness's transcript and a replay gives
         # them again at their ticks (spec M4 §11; `freesail.agents.harness`)
-        station = actor in STATION_ACTORS
+        station = not standing and self.is_station(actor)
         if not standing and not station:
             entry: dict[str, Any] = {"tick": self.clock.tick, "actor": actor, "order": text}
             if not self.is_followed:

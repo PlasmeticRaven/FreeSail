@@ -271,6 +271,14 @@ def replay(
     # the entries made from outside the loop handed over at their places (package 138)
     placing = Placing() if road == BY_TRANSCRIPT and replies_placed(data) else None
     world = build_world(data, ship_factory, road, placing)
+    # the builds the game was played under, this one joining them as it takes the game up,
+    # as a checkpoint's load does (`_rebind`): a replay began a new list of this build alone,
+    # and a game of another build loaded and saved again was taken for this build's own, its
+    # stations replayed by transcripts their driven harnesses never kept (carried fault 148)
+    lineage = played_under(data)
+    if not lineage or lineage[-1] != build_stamp():
+        lineage.append(build_stamp())
+    world.played_under = lineage
     # the world orders' outcomes in play, which a seat's consent is read from in a replay
     # rather than from the records on this machine (package 67: a seat held under records
     # kept elsewhere, `--consent-records`, was refused in the replay and the log diverged)
@@ -1176,6 +1184,17 @@ def stamp_at(data: dict[str, Any], tick: int) -> str:
     return units.time_stamp(start + timedelta(seconds=int(tick)))
 
 
+# The road of a save from before each station's reply was kept in its place, said of a load
+# whose replay held to the play (`placed_words`); where the replay parts, its first
+# sentence says the road alone and does not claim what the next denies (carried fault 148,
+# its item 4: "which give the log as it was played", then "Its replay parted").
+BY_ACTS_WORDS = (
+    "This save is from before each station's reply was kept in its place, so it was "
+    "replayed by its stations' acts"
+)
+BY_ACTS_AS_PLAYED = ", which give the log as it was played."
+
+
 def placed_words(data: dict[str, Any], road: str, same: bool = True) -> list[str]:
     """The loader's words for a save with a station in it whose replies were not kept with
     their places (package 138): replayed by its stations' acts where they are whole in it,
@@ -1186,11 +1205,7 @@ def placed_words(data: dict[str, Any], road: str, same: bool = True) -> list[str
     if road == BY_ACTS:
         if not same:
             return [TAKEN_UP_WORDS]
-        return [
-            "This save is from before each station's reply was kept in its place, so it was "
-            "replayed by its stations' acts, which give the log as it was played.",
-            TAKEN_UP_WORDS,
-        ]
+        return [BY_ACTS_WORDS + BY_ACTS_AS_PLAYED, TAKEN_UP_WORDS]
     first = first_reply_tick(data)
     if first is None:
         return []
@@ -1814,7 +1829,13 @@ def after_replay_words(
     without its replies' places, the words of `placed_words` where the rule's words have
     not said them (another build's save replayed as asked); and where it parted."""
     out = [w for w in placed_words(data, report.road, report.same_build) if w not in report.words]
-    out += parting_words(data, world, until_tick)
+    parting = parting_words(data, world, until_tick)
+    if any(w.startswith("Its replay parted") for w in parting):
+        # the road said alone where the replay parted (carried fault 148, item 4)
+        played, alone = BY_ACTS_WORDS + BY_ACTS_AS_PLAYED, BY_ACTS_WORDS + "."
+        report.words[:] = [alone if w == played else w for w in report.words]
+        out = [alone if w == played else w for w in out]
+    out += parting
     return out + followed_log_words(world, until_tick, int(data["end_tick"]))
 
 
@@ -1849,7 +1870,7 @@ def check_replay(
     if same_build(stamp):
         wrote = (
             f"The save was written by this build ({here}), but the game in it was played in "
-            f"part under another ({build_words(others[0])}) and taken up from its checkpoint."
+            f"part under another ({build_words(others[0])}) and taken up by this one."
         )
     else:
         wrote = f"The save was written by another build ({build_words(stamp)}); this is {here}."
@@ -1857,7 +1878,11 @@ def check_replay(
     # last for whoever reports a fault (package 138, its third pass, the lead's B4: "since
     # there is no checkpoint beside the save" led, and "the log may differ only where this
     # build's rules differ" was said of a log no check could hold it to)
-    acts = bool(report.transcripts) and acts_whole(data)
+    # by its acts wherever a station's acts are whole in it, its transcripts kept or not: a
+    # game replayed by its acts and saved again keeps none, its harnesses driven by the acts
+    # (carried fault 148: such a save of another build's game, its stations' transcripts
+    # empty, was replayed by them, and its stations said and did nothing)
+    acts = bool(agent_records(data)) and acts_whole(data)
     road = ", its stations as they played, each order and word at its moment" if acts else ""
     if same_build(stamp):
         replayed = [wrote, f"It is replayed from its orders under this build's rules{road}."]
@@ -1870,16 +1895,16 @@ def check_replay(
         UNTIL_WHY.format(tick=r"\d+"), why
     ):
         replayed.append(f"Its checkpoint was not used: {why}.")
-    if not report.transcripts:
+    if not report.transcripts and not acts:
         report.words = replayed
         return report
-    held = _transcript_words(report.transcripts, data)
     if acts:
         # its stations' acts are inputs (package 42, spec M6 §14): replayed by them, each
         # at its tick whatever this build's sampling would ask
         report.road = BY_ACTS
         report.words = replayed + placed_words(data, report.road, report.same_build)
         return report
+    held = _transcript_words(report.transcripts, data)
     differs = (
         f"It holds {held}, and a replay under this build's rules would not be the game that "
         "was played: a station's orders are not in the journal, and its recorded replies are "
