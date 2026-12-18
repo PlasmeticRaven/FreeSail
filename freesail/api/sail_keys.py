@@ -140,9 +140,11 @@ def in_sight_by_key(world: Any, key: str) -> Any:
 
 
 def name_known(world: Any, vessel: Any) -> bool:
-    """Whether the deck of the observing hull has her name: the lookout knows her by it while
-    she is in sight (package 95), or her own words made out say it (a pilot's cutter made out
-    is her port's), or she is a consort of this ship (of her squadron, or under her orders)."""
+    """Whether the deck of the observing hull has her name, by the lookout's own rule
+    (`lookout.name_had`: a hail, the private signal, a consort's pendant, or her words made out
+    saying it); a boat's people have what their ship's deck has (the lead's nudge 290: a
+    launch four cables from a brig she has made out knows her for a merchant brig, and by her
+    name only where her ship's deck had it)."""
     from freesail.world import lookout as L
 
     if "far" in (
@@ -152,17 +154,19 @@ def name_known(world: Any, vessel: Any) -> bool:
         # a hull sailing in the far shape: her lookout does not look, and the door has no
         # deck's knowledge to judge a name by; it goes to the game as before (her id does not)
         return True
-    look = getattr(world, "lookout", None)
-    fid = f"sail:{vessel.id}"
-    if look is not None and look.ident_name(fid) == vessel.name:
+    observer = observer_of(world)
+    if L.name_had(world, vessel, observer):
         return True
-    known = str((getattr(look, "_sail_known", None) or {}).get(fid) or "")
-    if vessel.name and vessel.name.lower() in known.lower():
-        return True
-    try:
-        return bool(L._consort(world, vessel, observer_of(world)))
-    except Exception:  # noqa: BLE001 - a world with no squadron to be a consort of
-        return False
+    ship = _boats_ship(world, observer)
+    return ship is not None and L.name_had(ship, vessel, str(getattr(ship, "id", "") or ""))
+
+
+def _boats_ship(world: Any, observer: str) -> Any:
+    """The hull of the ship whose boat the observing hull is, or None."""
+    from freesail.world.boats import ship_of
+
+    hull = (getattr(_root(world), "hulls", None) or {}).get(observer)
+    return ship_of(_root(world), hull) if hull is not None else None
 
 
 def _norm(words: str) -> str:
@@ -245,4 +249,6 @@ def _unknown_sail(world: Any, words: str) -> str:
         except Exception:  # noqa: BLE001 - no heading read: the words alone
             heading = 0.0
         return str(look.sail_refusal(words, heading, world))
-    return f"Nothing in sight answers to {words!r}; the strangers are listed."
+    from freesail.world.lookout import quoted_words
+
+    return f"Nothing in sight answers to {quoted_words(words)!r}."

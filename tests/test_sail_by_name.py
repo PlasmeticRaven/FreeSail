@@ -177,7 +177,8 @@ def test_two_sails_answering_alike_give_the_closer_and_none_is_refused_with_the_
     # a clause that leaves no sail is refused, the strangers' own words given
     e = world.submit("make out the brig right astern")
     assert e.kind == "order.rejected", e.text
-    assert "Nothing in sight answers to 'the brig right astern'; the strangers: " in e.text
+    # one quoted form (the lead's nudge 290, `lookout.quoted_words`): was "'the brig right astern'"
+    assert "Nothing in sight answers to 'brig right astern'; the strangers: " in e.text
     assert "a brig-sloop of war on the starboard bow, bearing NE" in e.text
     e = world.submit("hail the sail bearing W: what ship is that?")
     assert e.kind == "order.rejected", e.text
@@ -251,7 +252,14 @@ def test_the_manned_boat_pulls_for_the_sail_by_the_lookouts_words():
     w = two_brigs_by()
     assert w.submit("go to the launch").kind == "person.aboard"
     e = w.submit("pull for the brig bearing W")
-    assert e.kind == "boat.oars" and "Nancy" in e.text, e.text
+    # her people name her as they make her out, never by a name they have not had (the lead's
+    # nudge 290); which brig she pulls for is read from the coxswain's mark, the Nancy's id
+    # (was: "Nancy" in the words)
+    from freesail.physics.oars import oars_of
+
+    mark = oars_of(w.hulls[w.followed].ship).pulling_for
+    assert e.kind == "boat.oars" and "the merchant brig" in e.text, e.text
+    assert mark.get("vessel") == w.vessels.find("Nancy").id and "Nancy" not in e.text, mark
     e = w.submit("pull for the brig bearing N")
     assert e.kind == "order.rejected" and "as the lookout names her" in e.text, e.text
 
