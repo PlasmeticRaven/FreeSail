@@ -1636,3 +1636,236 @@ On be983df1, which differs from 3a761e24 only by the trunk's work and the band w
 - `every_hull` and the base's fast tier (04d4aac4), for the comparison test by test, follow.
 
 **Next:** her testing report, with the tiers' figures, and her name.
+
+## 25. Her testing report (the owner's form: Plan-Package90 §8.0, the bilander's §13.1)
+
+Her hash: **3a761e24** on `claude/pkg-90-polacre`: the trunk at 1b2f4da6, with the heave-to on it,
+and the band words (41361f99) merged into her work (§24). Every figure below was measured at seed 7
+on be983df1, the same work before those merges, unless a row says otherwise. On 3a761e24 her module,
+the heave-to's tests and its guard pass with no pin moved. Her two files are the trader *San
+Antonio* (`data/ships/polacre.yaml`, sixteen men) and the polacre of war *Angel de la Guarda*
+(`data/ships/polacre-of-war.yaml`, seventy-one).
+
+### 25.1 What a player meets today, and the order that serves
+
+- **Tacking.** Under a fresh breeze (17 kn on the wind her people feel) she comes through by the
+  head. `tack ship` shifts both lateens round their masts in stays, and the end says "Tacked".
+  - From a fresh breeze, at "ready about" she is told: "The wind 20 knots, a fresh breeze: she
+    may miss stays in it, and missing them she most often comes round by the stern." She then
+    misses stays and comes round by the stern: "Missed stays and wore round".
+  - At the fresh breeze's own edge the polacre of war may hang in stays about one tack in twenty;
+    under it she stays, above it she is brought round by the stern (the lead's line, nudge 231).
+  - The trader can end a tack fallen off, and the line says so: 79° off with two knots in 8 kn,
+    82° with five knots in 20 kn. In 17 kn she ends 170° off: "she lies before the wind, the wind
+    on her larboard quarter".
+  - **The order that serves for speed:** `tack ship and leave the lateens`. In 15 kn it is done
+    in 181 s on the trader where `tack ship` takes 476 s, and in 166 s against 369 s on the
+    polacre of war. Her lateens are then left against their masts on the bad hand, and the line
+    says "the lateens on their masts".
+- **Wearing.** `wear ship` always serves. In 15 kn it takes 489 s on the trader and 492 s on the
+  polacre of war, with both lateens shifted once the wind is aft. `wear ship and leave the
+  lateens` takes the same seconds and leaves both lateens on the bad hand.
+- **Heaving to: `heave to` alone serves**, from every road of her table (the four rules of
+  nudges 232 to 234).
+  - "Hove to" is said only once she lies in her band: under 1.5 kn and 45° to 65° off, a minute
+    together.
+  - Under a moderate breeze (11 kn) she is laid to with her main topsail to the mast: "Hove to on
+    the starboard tack, main topsail to the mast, helm a-lee."
+  - From a moderate breeze the one order close-reefs her main topsail, reefs her fore lateen and
+    sets her main staysail first, and says so at once: "Hove to on the starboard tack, main
+    topsail close reefed to the mast, foresail reefed, main staysail set, helm a-lee."
+  - Her fore lateen's sheet is eased and her mizen lateen's hauled aft as she is laid to, and her
+    watch works the mizen sheet while she lies.
+  - **As she weighs**, given `heave to` 30 s after she is aweigh, the order sets her furled fore
+    lateen and mizen itself, in turn behind the weighing. In 8, 15 and 25 kn both files lie to in
+    her band for the quarter hour after, said hove to 737 to 1,984 s from the order. (The case
+    nudge 224 ruled, in which she lay to without her fore lateen, is gone: rule 3 sets it.)
+  - **With her watch alone**, by night in 10.9 kn: said hove to at 234 s on the trader and 139 s
+    on the polacre of war, at 0.78 and 0.77 kn, in her band the quarter hour after. Under the old
+    heave-to the trader there read 1.93 kn at 300 s and was said hove to at 399 s.
+  - **With little or no sail**, the heave-to is refused in words that name the order that serves:
+    "No sail is set on the main topsail to lay aback: 'set the main topsail' sets it."
+  - **Carried, not mended:** an order to take sail in, given before `heave to` and still waiting
+    behind her watch's trims, is not read by the heave-to (the engine's finds (a), (b), (e) and
+    (g); the trader in 25 kn by night). Its later words are true; the line at the order is not.
+    The order that serves: let the first order's work begin before `heave to` is given.
+- **Her upper sails.** `take in` on her main topgallant and main topsail lowers them onto the yard
+  below "en paquet" and clews them up there. In 12 kn both are in the gear 116 s from the order on
+  the trader and 73 s on the polacre of war, where the merchant brig takes 264 s.
+- **In a gale: `reduce sail` never touches a lateen**, though her fore lateen, 141 m², is her
+  largest sail. In 35 kn on both files the first three orders reef her main topsail to one, two
+  and three reefs (the first also hauls down her jib), and the fourth is refused. **The order that
+  serves: `take in the fore lateen`.** It brails the sail up to its yard 135 to 170 s after the
+  order, and she comes up and carries about two knots. The list is the vocabulary's and the
+  engine's, not her file's.
+
+### 25.2 The basics
+
+**Her particulars against their sources** (truth 7-720, P1; `tests/test_polacre.py`):
+
+| Clause | Figure | Band | Source |
+|---|---|---|---|
+| Length on deck, breadth | 25.08 m, 7.52 m | as filed | *Angel de la Guarda*'s row, Winfield et al. 2023 pp. 1083-1086 |
+| Company and guns of 1818 (the polacre of war) | 71; two bronze 12-pounders and eight 8-pounders | exact | the same row |
+| Company (the trader) | 16 | exact (JUDGEMENT within 12 to 20) | Pol-D decision 12 |
+| Waterline | 24.9 m | exact (JUDGEMENT, ±0.3 m) | Pol-D §2.1; PP §3.2 |
+| Draught | 3.42 m (the trader); 3.14 m (the polacre of war, 0.28 m higher) | exact | Chapman 1781's pinks (PP §3.2); the owner's P-6 |
+| Displacement | 321.5 t (the trader); 279.4 t (the polacre of war) | 0.1 t of Chapman's block 0.52, depth to the rabbet 3.09 m, sea 1.03, keel 3%; the war load term by term | PP §3.3; P-6 |
+| Yards, shares of her length | fore lateen yard 0.915, mizen lateen yard 0.466, main yard 0.482, main topsail yard 0.360, main topgallant yard 0.230, mizen topsail yard 0.240 | 5 mm | Forfait 1788, Table IV column 3 and Table 1 (PP §5.2) |
+| Rakes | the fore 7.1° forward (18 lignes a pied), the main 4° aft, the mizen 6.3° aft (16 lignes) | exact | Forfait; the main's JUDGEMENT |
+| The main | 4 1/5 breadths heel to truck, its heel 2.0 m under the water on the keel's drag | 1 cm | Forfait p. 133 |
+| The bowsprit | 1.366 breadths whole (10.27 m), its heel against the fore mast | its outboard under the whole | Forfait |
+
+**Her polar beside the merchant brig's** (plain sail, 15 kn; `polar_of`):
+
+| Off the wind | 40° | 50° | 60° | 90° | 120° | 150° |
+|---|---|---|---|---|---|---|
+| The trader | 0.6 | 2.5 | 3.7 | 6.1 | 6.0 | 5.2 |
+| The polacre of war | 0.7 | 2.5 | 3.8 | 6.2 | 6.1 | 5.3 |
+| The merchant brig | 0.1 | 2.6 | 4.3 | 7.8 | 7.5 | 6.3 |
+
+She is the slower from 50° off: her plain sail is 366 m² on 322 t, against the brig's 766 m² on
+413 t. At 40° she makes the more way. P2, her point nearer the wind, waits on A8's tuning of the
+lateen row, and is not pinned.
+
+**Her tack, wear and heave-to at seed 7** (her settle: all hands, plain sail braced sharp up on
+the starboard tack, 40 minutes from 04:00). Seconds from the order:
+
+| Part | The trader | The polacre of war |
+|---|---|---|
+| **`tack ship`, 15 kn:** "Ready about", helm a-lee | 1 | 1 |
+| Mainsail haul | 41 | 42 |
+| She hangs in stays; her head through the wind | — | 65; 87 |
+| Draw jib | 96 | 97 |
+| Her lateens shifted | the foresail 97 to 345, then the mizen 345 to 476 | both from 98: the mizen at 225, the foresail at 347 |
+| "Tacked" | 476 | 369 |
+| **`tack ship and leave the lateens`, 15 kn:** "Tacked" | 181 (mainsail haul 41, draw 96) | 166 (hangs at 65, through at 87) |
+| **`tack ship`, 20 kn:** told at "ready about" | 1 | 1 |
+| Main-topsail haul; let go and haul | 33; 93 | 33; 92 |
+| Her lateens shifted | the foresail 154 to 426, the mizen 426 to 568 | both from 154: the mizen at 291, the foresail at 430 |
+| "Missed stays and wore round" | 568, fallen off 82° with five knots | 430 |
+| **`wear ship`, 15 kn:** up helm | 1 | 1 |
+| Wind aft; head yards squared | 63 | 63 |
+| Her lateens shifted | the foresail 63 to 309, the mizen 309 to 438 | both from 63: the mizen at 188, the foresail at 310 |
+| "Wore ship" | 489 (489 with them left) | 492 (492 with them left) |
+| **`heave to`, 15 kn:** the one order said | 1 | 1 |
+| Her main topsail close-reefed | 78 to 388 | 78 to 390 |
+| Her fore lateen reefed | 427 to 620 | 78 to 466, beside the topsail |
+| Courses hauled up, main topsail aback, main staysail set, fore sheet eased, mizen sheet hauled aft | 620 | 466 |
+| "Hove to" | 860 | 693 |
+
+**The work particular to her:**
+- **En paquet** (truth 7-723): above.
+- **Her tack and wear with both lateens changed, and with them left** (truth 7-724): above, and
+  pinned in seven winds on both files. Her odds in 15 and 17 kn are pinned on ten seeds, and her
+  forty-seed table is in `docs/dev/TuningNotes.md`.
+- **Hove to with her mizen set** (truth 7-722): her own road in nine winds, truth 12's road, and
+  the heave-to's table, 32 of 32 in her band.
+- **A pole mast lost** (truth 7-725): her main carried away takes every yard and sail on it.
+
+**Her drawn hull beside the filed** (`freesail/ship/form.py`, through the generator):
+
+| | Drawn displacement | Filed | Drawn depth at the greatest section | Filed draught | Cw | Cm to the rabbet |
+|---|---|---|---|---|---|---|
+| The trader | 322 t | 322 t | 3.39 m | 3.42 m | 0.804 (Chapman's 0.80) | 0.769 (0.77) |
+| The polacre of war | 279 t | 279 t | 3.11 m | 3.14 m | 0.777 at her own line | 0.769 |
+
+Every port's sill is on the drawn side within 2 cm.
+
+**Taken as judgement** (each marked JUDGEMENT in `tools/ships/polacre.py`, 159 in all). The chief:
+- **The hull:**
+  - Chapman's pinks as her kind;
+  - her waterline 24.9 m;
+  - the exponents of her lines;
+  - the floor's rise and the bilge;
+  - 0.20 m of tumblehome;
+  - her main breadth lifted at the ends;
+  - the sheer and its step at the quarterdeck;
+  - the beak, 4.2 m beyond the stem head;
+  - a square stern, its transom and round-up;
+  - her ports' places, sills and size;
+  - her wale (the owner's P-8);
+  - her GM the laden trader's;
+  - her centre of lateral resistance, 1.0 m before the middle.
+- **The rig:**
+  - the main's rake;
+  - the masts' heels;
+  - the lateen yards' angle and their halves;
+  - her fore lateen's clew led aft (the owner's P-5);
+  - the mizen's outrigger;
+  - brace limits by the merchant brig;
+  - the bowsprit's steeve and heel;
+  - every rope's size.
+- **The war load (P-6):**
+  - her hold as the merchant brig's share;
+  - 2.0 kg a man a day;
+  - carriages a quarter of their pieces;
+  - no ballast beyond her stores and guns.
+- **Her people:**
+  - the trader's sixteen and their stations;
+  - her names;
+  - the trader's short 6-pounders.
+- **Her helm:** a wheel; her rudder brought from the merchant brig's.
+
+### 25.3 Pictures (the coordinating session's to take)
+
+At 800 × 600 in the built-in pane and 960 × 720 for the sheets, on her hash:
+- abeam to leeward, on the quarter, ahead and astern, furled and under plain sail;
+- her own states:
+  - from ahead, the fore's rake and her lateen;
+  - hove to, her main topsail to the mast and her mizen hauled aft;
+  - her main's upper sails lowered en paquet;
+  - her lateens on the bad hand;
+  - her wale (the owner's P-8);
+- beside the merchant brig at one scale, and her hull alone beside the brig's, with her rung
+  letters under it;
+- heeled 10°, seen from windward.
+
+### 25.4 Her open questions
+
+1. **P2, her point nearer the wind:** waits on A8's tuning of the lateen row.
+2. **The corsair's fit** (fourteen 4-pounders, 80 men; James vol. 3 p. 160): held in her module.
+   It waits on N2's `corsair` role.
+3. **Her GM light:** no light ship's GM of a pink is read; the laden trader's stands.
+4. **Her plan:** no plan of a polacre was found, so her hull is by rule (P-0). The Biblioteca
+   Virtual de Defensa is to be searched again.
+5. **The bows** are the viewer's, after both ships join (the owner's V-g48).
+6. **The heave-to's carried finds** (a), (b), (e) and (g): an order waiting behind work is not
+   read by the heave-to. Mending it reaches every ship.
+7. **`reduce sail` and the lateens:** no `shorten sail` touches a lateen.
+8. **The 2 of 40 at 17 kn** on the polacre of war: accepted and recorded (nudge 231).
+9. **Found for the tartane's builder:** her wale's note says 0.16 m, while her line is 0.26 m deep
+   amidships (§21.1).
+
+### 25.5 Her gate
+
+On be983df1, chunk by chunk on four workers, `--dist loadgroup`:
+- **Her fast tier:** 10,925 passed, 1 xfailed, none failed (01:49 to 03:10). The xfail is the
+  trunk's own mark (`test_agents`, an empty reply at an urgent event).
+- **Her slow tier** (`--slow -m slow`): 1,021 passed, 9 xfailed, none failed (03:10 to 05:31).
+  The nine are the trunk's own marks (the frigate's bowline sweeps and lying a-try, truths 7b-100,
+  11 and 18, and backing and filling); her work adds no mark.
+- **`every_hull`** (`--slow -m every_hull`): 1,688 passed, none failed (05:31 to 05:42). Of them
+  76 rows are the trader's and 70 the polacre of war's.
+- **The pinned long days are the trunk's:** her work moves no `GATE_*` or `TRIAL_*` pin, and the
+  trunk has not moved them since 04d4aac4. Her slow tier's 70 rows of gates, passages and trials
+  passed: gate 5b's 753 lines, the schooner's passage's 791, the thick passage's 474, the merchant
+  passage's 3,144 and the fake captain's beside it, each with its digest.
+- **Beside the base (04d4aac4), test by test:** its fast tier, run the same way, 10,733 passed and
+  1 xfailed (05:42 to 07:06).
+  - Of the 10,710 tests both runs hold, **none changed its outcome**.
+  - 24 are the base's alone and 216 hers alone, all passed. The 24 are the guards that name the
+    committed files, held in her run under the names they took for her files (plan §10.4): the
+    pole masts' 22 rows, the whole lateens' guard and the twenty-two files' guard, which reads
+    twenty-four. The other 192 are her rows.
+  - The trunk's two clock tests, `tests/test_replay.py`'s fingerprint and
+    `tests/test_mcp_server.py`'s held call with its progress, passed in both, with the rest of
+    their files (20 and 29 rows).
+- **On 3a761e24** (§24.2): her module, the heave-to's tests and its guard, `--slow`, 877 passed.
+
+### 25.6 Her name
+
+**The polacre is 3a761e24** on `claude/pkg-90-polacre`: her two files, *San Antonio* and *Angel
+de la Guarda*, and her rows, on the trunk at 1b2f4da6 with the heave-to in it and the band words
+merged. Her 7-722 is measured on it (§24.2), and "in her band" is mended with her. Every tier
+above is whole, with no failure. The commits after it on her branch touch this report alone.
