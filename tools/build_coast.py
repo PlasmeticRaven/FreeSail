@@ -1,23 +1,20 @@
 """The coast as drawn (package 147, step 3): every region's lines derived from its own built
 depth tiles, so that what the page draws is what the game's readers hold.
 
-Three things are written for a region, beside its depth tiles and never into them:
+One thing is written for a region, beside its depth tiles and never into them:
+`coast/<region>.geojson`, the datum's line (`Chart.coast_lines()`, as before): the edge of the
+ground standing above the chart's datum. It is traced half a step of the tiles' unit above
+nought (0.05 m), so that a cell of exactly nought is water, as the readers hold it, and the
+crossings of two shores can never meet at its centre; every saddle (two land corners across
+a diagonal) is resolved to the water; inside the region's harbour patches the line is traced
+from level 3 (0.5"), elsewhere from level 2 (3"); and the simplification (about 30 m at
+level 2, 10 m at level 3) never lays a chord across water the tiles join on both sides of
+it, nor lets two lines (or two parts of one) cross or touch.
 
-- `coast/<region>.geojson`, the datum's line (`Chart.coast_lines()`, as before): the edge of
-  the ground standing above the chart's datum. It is traced half a step of the tiles' unit
-  above nought (0.05 m), so that a cell of exactly nought is water, as the readers hold it,
-  and the crossings of two shores can never meet at its centre; every saddle (two land
-  corners across a diagonal) is resolved to the water; inside the region's harbour patches
-  the line is traced from level 3 (0.5"), elsewhere from level 2 (3"); and the
-  simplification (about 30 m at level 2, 10 m at level 3) never lays a chord across water
-  the tiles join on both sides of it.
-- `coast/<region>.shore.geojson`, the shore at the world's highest tide (the mean level and
-  the sum of the tide's amplitudes, a tenth more: `build_heights.highest_tide_grid`, the
-  line above which the heights layer holds its land): the land a seaman sees at high water.
-- `coast/<region>.drying.geojson`, the drying ground between the two (above the datum and
-  under the highest tide) as closed rings, to be filled by the even-odd rule; a ring closes
-  along the edge of the tiles it was traced from, so a fill drawn region by region and level
-  by level meets without a seam, and its rings are not lines to stroke.
+The shore at high water and the drying ground beside it are not drawn here: drawn from the
+depth tiles they paint real land as drying wherever the tiles' land stands under the highest
+tide (the Île de Batz awash at high water), and they wait on the land beneath them being
+honest (the lead's ruling of 2026-12-18, 03:09; 2380f350 holds what was built for them).
 
 The tile a level's line is traced from is the region's own (`tiles` in the manifest); a tile
 another region lists is read for its values at the edge and not drawn over (the seam), and
@@ -63,11 +60,9 @@ CROSSING_MARGIN = 0.25
 # about 30 m at level 2 (as before) and 10 m at level 3
 TOLERANCE_DEG = {2: 0.0003, 3: 0.0001}
 # A chord passes over open water when a point of it lies in a square of the grid whose four
-# cells are all water a tenth of a metre (a step of the tiles' unit) or more below its line:
-# flats at nought, water by the rule but holding none, are not open water; its points every
-# tenth of a cell
+# cells are all water by the rule (at or under nought: a cell of 0.0 m is water, as the line
+# itself holds it; the lead's list of 2026-12-18, should 4); its points every tenth of a cell
 CROSS_STEP_CELLS = 0.1
-CROSS_DEPTH_M = 0.1
 # the coordinates as written are rounded to 1e-5 degrees (about a metre): twice that about a
 # point is read with it
 CROSS_SLACK_DEG = 2e-5
@@ -83,7 +78,6 @@ class Block:
     lats: np.ndarray
     lons: np.ndarray
     own: np.ndarray
-    tide: np.ndarray | None = None
 
     @property
     def cell_deg(self) -> float:
@@ -169,24 +163,11 @@ def _clusters(corners: list[tuple[int, int]], span: float) -> list[list[tuple[in
     return sorted(out)
 
 
-def _tide(block: Block) -> np.ndarray:
-    """The highest tide above the chart's datum at every cell (the heights' own figure)."""
-    import build_heights as bh
-
-    box = {
-        "south": float(block.lats[0]),
-        "north": float(block.lats[-1]),
-        "west": float(block.lons[0]),
-        "east": float(block.lons[-1]),
-    }
-    grid = bh.highest_tide_grid(box)
-    return np.asarray(grid.sample(block.lats, block.lons), dtype=np.float32)
-
-
 def open_water(field: np.ndarray) -> np.ndarray:
-    """The cells of open water for a line whose own level is nought in `field`: known, and a
-    tenth of a metre below it or more (the hair's half step besides)."""
-    return np.isfinite(field) & (field <= -(CROSS_DEPTH_M + HAIR_M))
+    """The cells of open water for a line whose own level is nought in `field` (the tiles'
+    values less the hair): known, and under the line, which on the tiles' tenths of a metre
+    is every cell at or under nought."""
+    return np.isfinite(field) & (field < 0.0)
 
 
 def crossing_mask(block: Block, wet: np.ndarray, pts: np.ndarray) -> np.ndarray:
@@ -255,7 +236,7 @@ def _simplify_dry(block: Block, wet: np.ndarray, line: np.ndarray, tol: float) -
     return line[keep]
 
 
-def _lines(block: Block, field: np.ndarray, kind: str) -> list[dict[str, Any]]:
+def _lines(block: Block, field: np.ndarray) -> list[dict[str, Any]]:
     """The nought contour of `field` over the block, the segments whose middle lies in the
     region's own cells, chained and simplified dry."""
     segs = bc.contour_segments(field, block.lats, block.lons, CROSSING_MARGIN)
@@ -278,8 +259,6 @@ def _lines(block: Block, field: np.ndarray, kind: str) -> list[dict[str, Any]]:
         raw.append(line)
         coords = [[float(x), float(y)] for x, y in kept]
         props = {"source": "emodnet_dtm_2024", "level": block.level}
-        if kind != "datum":
-            props["line"] = kind
         out.append(
             {
                 "type": "Feature",
@@ -287,44 +266,12 @@ def _lines(block: Block, field: np.ndarray, kind: str) -> list[dict[str, Any]]:
                 "properties": props,
             }
         )
-    # a simplified line that meets another (a chord laid across a neighbour) is drawn as
-    # traced, unsimplified: traced lines keep a quarter cell from every centre and cannot meet
+    # a simplified line that meets or touches another, or itself (a chord laid across a
+    # neighbour, or through one of its own vertices), is drawn as traced, unsimplified:
+    # traced lines keep a quarter cell from every centre and cannot meet
     met = {i for _, pair in _meetings(out) for i in pair}
     for i in met:
         out[i]["geometry"]["coordinates"] = [[float(x), float(y)] for x, y in raw[i]]
-    return out
-
-
-def _rings(block: Block) -> list[dict[str, Any]]:
-    """The drying ground of the region's own cells as closed rings (even-odd)."""
-    v, tide = block.values, block.tide
-    band = np.minimum(v - HAIR_M, tide - v)
-    band = np.where(block.own & np.isfinite(band), band, -1.0).astype(np.float32)
-    padded = np.full((band.shape[0] + 2, band.shape[1] + 2), -1.0, dtype=np.float32)
-    padded[1:-1, 1:-1] = band
-    c = block.cell_deg
-    lats = np.concatenate([[block.lats[0] - c], block.lats, [block.lats[-1] + c]])
-    lons = np.concatenate([[block.lons[0] - c], block.lons, [block.lons[-1] + c]])
-    segs = bc.contour_segments(padded, lats, lons, CROSSING_MARGIN)
-    out = []
-    tol = TOLERANCE_DEG[block.level]
-    for ring in bc.chain_segments(segs):
-        if len(ring) < 4:
-            continue
-        scale = math.cos(math.radians(float(ring[:, 1].mean())))
-        kept = bc.simplify(np.column_stack([ring[:, 0] * scale, ring[:, 1]]), tol)
-        if len(kept) < 4:
-            continue
-        coords = [[round(float(x / scale), 5), round(float(y), 5)] for x, y in kept]
-        if coords[0] != coords[-1]:
-            coords.append(coords[0])
-        out.append(
-            {
-                "type": "Feature",
-                "geometry": {"type": "LineString", "coordinates": coords},
-                "properties": {"level": block.level, "fill": "drying"},
-            }
-        )
     return out
 
 
@@ -392,46 +339,32 @@ def region_blocks(spec: dict[str, Any]) -> list[Block]:
     return blocks
 
 
-def draw_region(spec: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    """A region's three collections: the datum's line, the high-water shore, the drying."""
-    datum: list[dict[str, Any]] = []
-    shore: list[dict[str, Any]] = []
-    drying: list[dict[str, Any]] = []
+def draw_region(spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """A region's datum line: level 2's and its harbours' level 3's."""
+    out: list[dict[str, Any]] = []
     for block in region_blocks(spec):
-        block.tide = _tide(block)
-        datum += _lines(block, block.values - HAIR_M, "datum")
-        shore += _lines(block, block.values - block.tide, "high water")
-        drying += _rings(block)
-    return {"datum": datum, "shore": shore, "drying": drying}
+        out += _lines(block, block.values - HAIR_M)
+    return out
 
 
-def paths(region: str) -> dict[str, str]:
-    return {
-        "datum": f"coast/{region}.geojson",
-        "shore": f"coast/{region}.shore.geojson",
-        "drying": f"coast/{region}.drying.geojson",
-    }
+def path(region: str) -> str:
+    return f"coast/{region}.geojson"
 
 
 def write_region(region: str, spec: dict[str, Any], log: list[str] | None = None) -> dict[str, Any]:
-    """Draw and write a region's three files; their sizes and counts."""
+    """Draw and write a region's line; its size and counts."""
     drawn = draw_region(spec)
-    figures: dict[str, Any] = {}
-    for key, rel in paths(region).items():
-        path = bc.CHARTS_DIR / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps(
-                {"type": "FeatureCollection", "features": drawn[key]}, separators=(",", ":")
-            ),
-            encoding="utf-8",
-        )
-        points = sum(len(f["geometry"]["coordinates"]) for f in drawn[key])
-        figures[key] = {"pieces": len(drawn[key]), "points": points, "bytes": path.stat().st_size}
-        if log is not None:
-            size = path.stat().st_size
-            log.append(f"  {region} {key}: {len(drawn[key])} pieces, {points} points, {size:,} B")
-    return figures
+    where = bc.CHARTS_DIR / path(region)
+    where.parent.mkdir(parents=True, exist_ok=True)
+    where.write_text(
+        json.dumps({"type": "FeatureCollection", "features": drawn}, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    points = sum(len(f["geometry"]["coordinates"]) for f in drawn)
+    size = where.stat().st_size
+    if log is not None:
+        log.append(f"  {region}: {len(drawn)} lines, {points} points, {size:,} B")
+    return {"pieces": len(drawn), "points": points, "bytes": size}
 
 
 def crossings(
@@ -441,7 +374,7 @@ def crossings(
     level) of every such chord. `features`: the lines to judge (the written file's when
     not given)."""
     if features is None:
-        doc = json.loads((bc.CHARTS_DIR / paths(region)["datum"]).read_text(encoding="utf-8"))
+        doc = json.loads((bc.CHARTS_DIR / path(region)).read_text(encoding="utf-8"))
         features = doc["features"]
     blocks = region_blocks(spec)
     wets = {id(block): open_water(block.values - HAIR_M) for block in blocks}
@@ -471,47 +404,76 @@ def crossings(
 
 
 def meetings(features: list[dict[str, Any]]) -> list[tuple[float, float]]:
-    """Where two drawn lines (or two parts of one, not neighbours) share a point or cross:
-    (lat, lon) of each. A drawn coast that meets itself closes the water between."""
+    """Where two drawn lines (or two parts of one, not neighbours) share a point, cross, or
+    touch (a vertex lying on another's chord): (lat, lon) of each. A drawn coast that meets
+    itself closes the water between."""
     return sorted({where for where, _ in _meetings(features)})
 
 
 def _meetings(features: list[dict[str, Any]]) -> list[tuple[tuple[float, float], tuple[int, int]]]:
-    """Each meeting's place and the two lines' indices."""
-    segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    """Each meeting's place and the two lines' indices. The coordinates are read in whole
+    hundred-thousandths of a degree, as written, so that a touch is found exactly."""
+    segs: list[tuple[tuple[int, int], tuple[int, int]]] = []
     owner: list[tuple[int, int, int, bool]] = []
     for li, f in enumerate(features):
-        c = [tuple(p) for p in f["geometry"]["coordinates"]]
+        c = [(round(p[0] * 1e5), round(p[1] * 1e5)) for p in f["geometry"]["coordinates"]]
         closed = len(c) > 2 and c[0] == c[-1]
         for k in range(len(c) - 1):
             segs.append((c[k], c[k + 1]))
             owner.append((li, k, len(c) - 1, closed))
-    cell = 0.002
+    cell = 200  # 0.002 degrees
     grid: dict[tuple[int, int], list[int]] = {}
     for i, (a, b) in enumerate(segs):
-        for gx in range(math.floor(min(a[0], b[0]) / cell), math.floor(max(a[0], b[0]) / cell) + 1):
-            for gy in range(
-                math.floor(min(a[1], b[1]) / cell), math.floor(max(a[1], b[1]) / cell) + 1
-            ):
+        for gx in range(min(a[0], b[0]) // cell, max(a[0], b[0]) // cell + 1):
+            for gy in range(min(a[1], b[1]) // cell, max(a[1], b[1]) // cell + 1):
                 grid.setdefault((gx, gy), []).append(i)
 
-    def side(p: tuple[float, float], q: tuple[float, float], r: tuple[float, float]) -> float:
+    def side(p: tuple[int, int], q: tuple[int, int], r: tuple[int, int]) -> int:
         return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
 
+    def on(p: tuple[int, int], q: tuple[int, int], r: tuple[int, int]) -> bool:
+        """r on the chord pq, given the three in a line."""
+        return min(p[0], q[0]) <= r[0] <= max(p[0], q[0]) and min(p[1], q[1]) <= r[1] <= max(
+            p[1], q[1]
+        )
+
     out: list[tuple[tuple[float, float], tuple[int, int]]] = []
+    seen: set[tuple[int, int]] = set()
     for ids in grid.values():
         for x in range(len(ids)):
             for y in range(x + 1, len(ids)):
                 i, j = ids[x], ids[y]
+                if (i, j) in seen:
+                    continue
+                seen.add((i, j))
                 (li, ki, ni, ci), (lj, kj, _, _) = owner[i], owner[j]
                 if li == lj and (abs(ki - kj) <= 1 or (ci and {ki, kj} == {0, ni - 1})):
                     continue
                 p, q = segs[i]
-                r, t = segs[j]
-                shared = p in (r, t) or q in (r, t)
-                cross = side(p, q, r) * side(p, q, t) < 0 and side(r, t, p) * side(r, t, q) < 0
-                if shared or cross:
-                    out.append(((round(p[1], 5), round(p[0], 5)), (li, lj)))
+                r, s = segs[j]
+                d1, d2, d3, d4 = side(p, q, r), side(p, q, s), side(r, s, p), side(r, s, q)
+                # a vertex on the other's chord (a shared point among them), else a crossing
+                touch = next(
+                    (
+                        v
+                        for d, a, b, v in (
+                            (d1, p, q, r),
+                            (d2, p, q, s),
+                            (d3, r, s, p),
+                            (d4, r, s, q),
+                        )
+                        if d == 0 and on(a, b, v)
+                    ),
+                    None,
+                )
+                if touch is not None:
+                    where = (touch[1] / 1e5, touch[0] / 1e5)
+                elif d1 * d2 < 0 and d3 * d4 < 0:
+                    k = d3 / (d3 - d4)
+                    where = ((p[1] + (q[1] - p[1]) * k) / 1e5, (p[0] + (q[0] - p[0]) * k) / 1e5)
+                else:
+                    continue
+                out.append(((round(where[0], 5), round(where[1], 5)), (li, lj)))
     return out
 
 
@@ -544,9 +506,8 @@ def main(argv: list[str] | None = None) -> int:
     for region in regions:
         spec = manifest["regions"][region]
         write_region(region, spec, log)
-        for key, rel in paths(region).items():
-            spec["coast" if key == "datum" else key] = rel
-        print("\n".join(log[-3:]), flush=True)
+        spec["coast"] = path(region)
+        print(log[-1], flush=True)
     (bc.CHARTS_DIR / "manifest.yaml").write_text(
         head + yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True, width=100),
         encoding="utf-8",

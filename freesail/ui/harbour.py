@@ -891,10 +891,6 @@ class Harbour:
             "title": chart.spec.get("title", region) if hasattr(chart, "spec") else region,
             "bounds": {"south": south, "north": north, "west": west, "east": east},
             "coast": coast,
-            # the shore at high water and the drying ground (package 147, step 3), beside
-            # the coast, which stays the datum's line
-            "shore": thinned(chart.shore_lines()),
-            "drying": thinned(chart.drying_rings()),
             "ports": [p for p in self.ports() if p["region"] == region],
         }
         self._charts[region] = out

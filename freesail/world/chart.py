@@ -1459,10 +1459,6 @@ class Chart:
         self.index_cell_deg = 0.25
         self.index: dict[str, list[str]] = {}
         self.coast_paths: list[Path] = []
-        # the shore at the world's highest tide and the drying ground between it and the
-        # datum's line (package 147, step 3), beside the coast and read by their own names
-        self.shore_paths: list[Path] = []
-        self.drying_paths: list[Path] = []
         for r in self.regions:
             rspec = self.region_specs[r]
             fpath = root / rspec["features"]
@@ -1495,10 +1491,6 @@ class Chart:
                         self.index.setdefault(self._cell_key(f.lat_deg, f.lon_deg), []).append(f.id)
             if rspec.get("coast"):
                 self.coast_paths.append(root / rspec["coast"])
-            if rspec.get("shore"):
-                self.shore_paths.append(root / rspec["shore"])
-            if rspec.get("drying"):
-                self.drying_paths.append(root / rspec["drying"])
         # the features taller than the search's reach (package 39e: the Peak of Pico),
         # looked for at every look beside the index's
         self.tall: list[Feature] = [f for f in self.features.values() if f.height > SEARCH_HEIGHT_M]
@@ -2544,24 +2536,8 @@ class Chart:
         in the chart's order (package 38); the corridor draws no coast. It is the datum's
         line: the edge of the ground above the chart's datum, the low-water line of the
         drying ground (package 147, step 3)."""
-        return self._lines(self.coast_paths)
-
-    def shore_lines(self) -> list[list[list[float]]]:
-        """The shore at the world's highest tide as polylines of [lon, lat] (package 147,
-        step 3): the land a seaman sees at high water, above which the heights layer holds
-        its ground. Where no ground dries it runs with the coast's line."""
-        return self._lines(self.shore_paths)
-
-    def drying_rings(self) -> list[list[list[float]]]:
-        """The drying ground (above the chart's datum, under the highest tide) as closed
-        rings of [lon, lat], to be filled by the even-odd rule and not stroked: a ring
-        closes along the edge of the tiles it was traced from (package 147, step 3)."""
-        return self._lines(self.drying_paths)
-
-    @staticmethod
-    def _lines(paths: list[Path]) -> list[list[list[float]]]:
         out: list[list[list[float]]] = []
-        for path in paths:
+        for path in self.coast_paths:
             if not path.exists():
                 continue
             doc = json.loads(path.read_text(encoding="utf-8"))

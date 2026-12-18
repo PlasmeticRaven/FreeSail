@@ -34,10 +34,9 @@ that are built. The steps of a region's build, as the study lists them:
 4. **Derive** the distance-to-shore field (a chamfer transform of the land mask at levels
    2 and 3), a per-tile minimum depth, and the 0.25° feature index.
 5. **Write** the tiles, then the coast as drawn from the tiles just written
-   (`tools/build_coast.py`, package 147, step 3: the datum's line, the high-water shore and
-   the drying ground), the manifest with the attribution block (sent to the page in
-   `/api/chart`'s answer, for the game's credits section, not yet built: the lead's fault
-   98), and a report.
+   (`tools/build_coast.py`, package 147, step 3: the datum's line), the manifest with the
+   attribution block (sent to the page in `/api/chart`'s answer, for the game's credits
+   section, not yet built: the lead's fault 98), and a report.
 
 The tiles are `tiles/<level>/<south_sec>_<west_sec>.npz`, named by their south-west
 corner in integer arc-seconds (an integer at every level, since a tile's span is 512
@@ -2368,15 +2367,14 @@ class Build:
             )
         out["tiles"]["3"] = level3
         # the coast as drawn, from the tiles just written (package 147, step 3,
-        # `tools/build_coast.py`): the datum's line, the high-water shore and the drying
+        # `tools/build_coast.py`): the datum's line
         import build_coast
 
         lines: list[str] = []
         build_coast.write_region(region, out, lines)
         for line in lines:
             self.log(line)
-        for key, rel in build_coast.paths(region).items():
-            out["coast" if key == "datum" else key] = rel
+        out["coast"] = build_coast.path(region)
         # the index
         index_path = CHARTS_DIR / "features" / f"{region}.index.json"
         index_path.parent.mkdir(parents=True, exist_ok=True)

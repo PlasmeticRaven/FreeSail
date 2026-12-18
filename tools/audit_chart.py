@@ -577,6 +577,7 @@ def check_coast(audit: Audit, chart: Chart) -> None:
     lv2 = next((lv for lv in chart.levels if lv.level == 2), None)
     if lv2 is None:
         return
+    lv3 = next((lv for lv in chart.levels if lv.level == 3), None)
     import json
 
     ends: list[tuple[float, float, str]] = []
@@ -637,12 +638,30 @@ def check_coast(audit: Audit, chart: Chart) -> None:
             s, w = lv2.corner_of_cell(int(math.floor(row)), int(math.floor(col)))
             owners.add(region_of_tile.get(f"{s}_{w}", region))
         across = sorted(owners - {region})
-        key = f"b-coast:{region}" + (f"/{across[0]}" if across else "")
+        # an end at the edge of a harbour patch's level-3 tiles is keyed by the tile it abuts
+        # (package 147, step 3, the lead's list of 2026-12-18, should 6): a gap there is owned
+        # by its place, and a gap opened anywhere else in the region is a finding of its own
+        seam = sorted(
+            {
+                "{}_{}".format(
+                    *lv3.corner_of_cell(*(int(math.floor(x)) for x in lv3.global_cell(a, b)))
+                )
+                for a, b in about
+                if lv3 is not None and lv3.has(a, b)
+            }
+        )
+        key = (
+            f"b-coast:{region}"
+            + (f"/{across[0]}" if across else "")
+            + (f"@{seam[0]}" if seam else "")
+        )
         groups[key].append((0.0, lat, lon))
     for key, cells in sorted(groups.items()):
-        region = key.split(":", 1)[1].split("/")[0]
-        across = key.split("/")[1] if "/" in key else ""
+        region = key.split(":", 1)[1].split("/")[0].split("@")[0]
+        across = key.split("/")[1].split("@")[0] if "/" in key else ""
         where = f"across the seam with {across}" if across else f"within {region}'s tiles"
+        if "@" in key:
+            where += f", at the edge of the level-3 tile {key.split('@')[1]}"
         audit.add(
             Finding(
                 "b",

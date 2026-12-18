@@ -2438,3 +2438,87 @@ Not read by any recorded test: Brest's two patches, the Rance's mouth and the re
 Solidor, the approach to the Charente, the water east of Puntales, the water east of the Green
 Island. Package 134's stored runs (the road) are its own and were not recorded here; the lead
 has asked its builder which of them anchor in these waters.
+
+## Step 3, mended (the lead's list of 2026-12-18, 03:09), on the trunk merged at a007f11d
+
+Both readers passed the datum's line; the shore and the drying ground came out of the step,
+and four shoulds were asked in the same commit. One commit on the trunk merged once.
+
+**Must 1, the shore and the drying ground: taken out, code and all.** They were true to the
+tiles and untrue to the ground (the Île de Batz painted awash). Taken out: their drawing in
+`tools/build_coast.py` (the tide grid, the shore's contour and the rings), `Chart.shore_lines`
+and `Chart.drying_rings`, `/api/chart`'s and the harbour page's `"shore"` and `"drying"`, the
+manifest's 48 keys and the 48 files (15,690,526 bytes). I took the code out rather than
+leave it switched off: unread code drifts, and 2380f350 holds it whole for its return. What
+is served is the coast alone, as before step 3: 24 files, 6,928,429 bytes (6,422,733 before
+step 3, 6,799,358 at 2380f350). When they come back is for 2b's note to propose.
+
+**Must 2, a level lost whole.** Truth 7-981 now counts each region's lines AND its rings at
+level 2 and at level 3 apart, each within a tenth of the count as built and two at the least
+(`LINES` in `tests/test_coast.py`). biscay-south's 64 level-3 lines among its 495 lost whole
+now fail it, as would the Azores', the Strait's and Madeira's.
+
+**Should 4, the guard at 0.0 m.** The chords' guard now judges open water as the line does:
+every cell at or under nought (`open_water`: under the line's own level, on the tiles' tenths
+of a metre). The old drawing (2380f350's files) judged by the new guard: 5,618 chords over a
+square of four such cells over the chart (my count reads a chord as soon as any point of it,
+every tenth of a cell, lies in such a square beyond a metre's rounding, so it is wider than
+the reader's 1,486 reaching a quarter cell in). Redrawn: 0 in every region. The points go
+from 256,289 to 262,656.
+
+**Should 5, the line that touches itself.** The meetings test missed a vertex lying on
+another chord: Larache's level-3 line whose vertex at 35.18906 N 6.17243 W lies on its own
+chord four on. It is now exact (the coordinates read in whole hundred-thousandths of a
+degree, as written) and counts a crossing, a shared point and a touch, and it gives the
+meeting's own place. The old drawing judged so: 4 meetings within a level (Larache 2,
+Mogador 2) and 90 at the level seam; redrawn, 0 within a level and 88 at the seam (held at
+100 or fewer by 7-980). A line that meets or touches is drawn as traced, as before.
+
+| region | chords over water, old → new | meetings within a level | at the seam | points |
+|---|---|---|---|---|
+| channel-west | 401 → 0 | 0 → 0 | 13 → 11 | 26,640 → 27,090 |
+| channel-mid | 333 → 0 | 0 → 0 | 3 → 3 | 12,932 → 13,318 |
+| biscay-north | 425 → 0 | 0 → 0 | 9 → 10 | 12,561 → 13,049 |
+| biscay-south | 155 → 0 | 0 → 0 | 5 → 5 | 15,147 → 15,327 |
+| portugal | 322 → 0 | 0 → 0 | 7 → 7 | 27,599 → 27,606 |
+| madeira | 21 → 0 | 0 → 0 | 3 → 3 | 2,014 → 2,038 |
+| canaries | 88 → 0 | 0 → 0 | 2 → 2 | 9,569 → 9,667 |
+| salvages | 0 → 0 | 0 → 0 | 0 → 0 | 248 → 248 |
+| azores | 72 → 0 | 0 → 0 | 0 → 0 | 6,119 → 6,211 |
+| strait | 30 → 0 | 0 → 0 | 2 → 2 | 2,566 → 2,600 |
+| channel-east | 611 → 0 | 0 → 0 | 3 → 3 | 10,096 → 10,812 |
+| mediterranean-west | 289 → 0 | 0 → 0 | 1 → 1 | 11,657 → 12,001 |
+| balearics | 221 → 0 | 0 → 0 | 5 → 5 | 10,967 → 11,230 |
+| gulf-of-lion | 340 → 0 | 0 → 0 | 5 → 7 | 9,392 → 9,817 |
+| ligurian-sea | 246 → 0 | 0 → 0 | 5 → 5 | 17,583 → 17,860 |
+| tyrrhenian | 401 → 0 | 0 → 0 | 2 → 2 | 16,290 → 16,779 |
+| catalan-coast | 49 → 0 | 0 → 0 | 1 → 1 | 2,236 → 2,287 |
+| sardinian-sea | 353 → 0 | 0 → 0 | 5 → 4 | 13,144 → 9,048 |
+| tunis-coast | 460 → 0 | 0 → 0 | 2 → 3 | 10,410 → 10,941 |
+| sicily | 553 → 0 | 0 → 0 | 11 → 10 | 18,303 → 18,933 |
+| morocco-larache | 33 → 0 | 2 → 0 | 1 → 1 | 2,264 → 4,237 |
+| morocco-sallee | 94 → 0 | 0 → 0 | 5 → 3 | 9,821 → 9,934 |
+| morocco-mogador | 53 → 0 | 2 → 0 | 0 → 0 | 4,247 → 7,056 |
+| morocco-noun | 68 → 0 | 0 → 0 | 0 → 0 | 4,484 → 4,567 |
+| **every region** | **5,618 → 0** | **4 → 0** | **90 → 88** | **256,289 → 262,656** |
+
+The lines and the rings by region and level are the same counts as at 2380f350 (the chaining
+is the guard's and the meetings' to change, not the tracing's). Sardinian sea's points fall:
+lines that met before were drawn as traced, and with the guard's chords kept short they meet
+no more, so they are simplified; Larache's and Mogador's rise, the touching lines now drawn
+as traced.
+
+**Should 6, the audit keyed by place.** A level-2 end at the edge of a harbour patch's level-3
+tiles is keyed by the tile it abuts (`b-coast:<region>@<tile>`, with `/<across>` where it
+meets another region's tile): the seven entries by region are nine by tile, each with its
+count (Vigo twice, Ferrol, Las Palmas, the west edge of Falmouth's patch, Hyères 2, Leghorn,
+Vigo across the seam twice, the Aeolian islands across the seam 2). A gap opened anywhere
+else in the region is a finding of its own, and the audit fails on it.
+
+**Should 7.** Truth 7-983: every region names its coast file, it is on disk, and nothing else
+lies in the coast's folder (no region unlisted, no shore or drying file). Truth 7-982 (the
+two layers served) went out with them; its number is not reused.
+
+**May follow, not done:** a one-cell rule for the guard (the guard is blind to a passage one
+cell wide; 2b's note will say whether it is worth its cost); a parse-once of the coast for
+`/api/chart`; the constant −6.5 m block over Recouvrance, the depth tiles' and 2b-ii's.

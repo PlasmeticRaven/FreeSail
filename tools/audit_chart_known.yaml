@@ -178,39 +178,49 @@ known:
   reason: the piece of the Tyrrhenian's tiles west of 8 E between 40.56 and 40.99 N, which no region's bounds hold; the tide region asinara-west since package 111 (the lead's ruling), its tide Porto Torres's and Carloforte's, its level still the eleven's
   owner: package 79d
   most: 163840
-- key: b-coast:biscay-south
+- key: b-coast:biscay-south@152160_-31808
   place: 42°20.2′N 8°49.0′W
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
+  reason: level 2's line ends at the edge of the level-3 tile named in the key (Vigo, biscay-south's patch), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
   owner: package 147
-  most: 2
-- key: b-coast:canaries
+  most: 1
+- key: b-coast:biscay-south@156256_-29760
+  place: 43°24.3′N 8°12.7′W
+  reason: level 2's line ends at the edge of the level-3 tile named in the key (Ferrol, biscay-south's patch), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
+  owner: package 147
+  most: 1
+- key: b-coast:canaries@100960_-55616
   place: 28°02.7′N 15°24.6′W
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
+  reason: level 2's line ends at the edge of the level-3 tile named in the key (Las Palmas, the Canaries' patch), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
   owner: package 147
   most: 1
-- key: b-coast:channel-west
+- key: b-coast:channel-west@180064_-19008
   place: 50°03.3′N 5°16.8′W
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
+  reason: level 2's line ends at the edge of the level-3 tile named in the key (the west edge of Falmouth's patch, channel-west's), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
   owner: package 147
   most: 1
-- key: b-coast:gulf-of-lion
+- key: b-coast:gulf-of-lion@154976_22464
   place: 43°07.2′N 6°16.4′E
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
+  reason: level 2's line ends at the edge of the level-3 tile named in the key (Hyères, the gulf of Lion's patch), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
   owner: package 147
   most: 2
-- key: b-coast:ligurian-sea
+- key: b-coast:ligurian-sea@156768_36800
   place: 43°37.0′N 10°17.5′E
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
+  reason: level 2's line ends at the edge of the level-3 tile named in the key (Leghorn, the Ligurian sea's patch), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
   owner: package 147
   most: 1
-- key: b-coast:portugal/biscay-south
+- key: b-coast:portugal/biscay-south@151904_-31296
   place: 42°16.0′N 8°40.5′W
-  reason: portugal's level-2 line ends at the edge of biscay-south's level-3 tiles at Vigo, where biscay-south's coast is traced from level 3 and holds the shore more than a cell and a half of level 2 from where portugal's level 2 held it
+  reason: level 2's line ends at the edge of the level-3 tile named in the key (Vigo across the seam, portugal's level-2 line at biscay-south's tile), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
   owner: package 147
-  most: 2
-- key: b-coast:tyrrhenian/sicily
+  most: 1
+- key: b-coast:portugal/biscay-south@151904_-31552
+  place: 42°16.0′N 8°45.0′W
+  reason: level 2's line ends at the edge of the level-3 tile named in the key (Vigo across the seam, portugal's level-2 line at biscay-south's tile), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
+  owner: package 147
+  most: 1
+- key: b-coast:tyrrhenian/sicily@138080_53696
   place: 38°25.6′N 14°57.6′E
-  reason: the Tyrrhenian's level-2 line ends at the edge of Sicily's level-3 tiles, where Sicily's coast is traced from level 3 and holds the shore more than a cell and a half of level 2 from where the Tyrrhenian's level 2 held it
+  reason: level 2's line ends at the edge of the level-3 tile named in the key (the Aeolian islands across the seam, the Tyrrhenian's level-2 line at Sicily's tile), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
   owner: package 147
   most: 2
 - key: c-level:azores
