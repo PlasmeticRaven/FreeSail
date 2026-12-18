@@ -111,7 +111,7 @@ The ruling: the maker's and the product's names stay where they select the door 
 
 **The four failing tests pass**, and the tiers are in section 10.
 
-**Each new truth fails with its mend taken out.** For each row the file was changed as said, the truth run, and the file put back byte for byte (`git status` clean of them after). Forty-four changed copies, every one fails (the forty first; the last four after the reader's findings, section 11):
+**Each new truth fails with its mend taken out.** For each row the file was changed as said, the truth run, and the file put back byte for byte (`git status` clean of them after). Forty-eight changed copies, every one fails. The whole table was run again on the final tree of this report (18 December 2026), after the mends of sections 11 to 14; the last four rows are of that day:
 
 | Truth | The changed copy | The truth |
 |---|---|---|
@@ -158,6 +158,10 @@ The ruling: the maker's and the product's names stay where they select the door 
 | 7-988 | `get_brief` listed by every bridge | fails |
 | 7-988 | the launched bridge's instructions told to every bridge | fails |
 | 7-989 | the harbour's list of doors two again | fails |
+| 7-980 | the sentence that the station is the model's own taken out of the opening | fails |
+| 7-996 | the picture the page posts also kept in a file beside the game (no picture's suffix; found by its first bytes) | fails |
+| (a test, no truth's number) | the launcher's reading-back of its settings no longer refuses | fails |
+| (a test, no truth's number) | the exit code no longer told to the director | fails |
 
 **The other doors are as on the trunk.** By the trunk's own tests, untouched: against d25ecbf7 the four trunk test files this branch touches have **no line removed or changed**, only lines added (`git diff d25ecbf7 -- <file>`: `tests/test_director.py` 0 removed, `tests/test_harbour.py` 0, `tests/test_mcp_server.py` 0, `tests/test_token_doors.py` 0).
 
@@ -226,7 +230,20 @@ The model at the seat has no shell and no file tool (if the switches hold), so i
 
 Interpreter: **Python 3.11.18** (`/usr/bin/python3.11`) in an environment of its own, made for this work with `pip install -e ".[dev,server]"`: pytest 9.2.0, pytest-xdist 3.9.0, ruff 0.15.8, mcp 2.3.0, Playwright 1.66.0 with the machine's Chromium. The machine's own default interpreter is 3.13 and was not used for anything reported.
 
-(The tiers' counts are entered below when both have passed whole; see the section's end.)
+**The tree the gate is asked on is measured once, and its figures are not in this file.** The lead's word of 18 December 2026 is one measured tree: both tiers run once on the final tree, merged with the trunk as it then stood, and that hash named. A file cannot hold the figures of a run on the tree that holds it, so the counts and times of that run, shard by shard, are in the message that names the hash to the lead (which begins "From package 148:") and in the lead's record of it. Every reported run: `python -m pytest -n 4 -q -p no:cacheprovider` for the fast tier, the same with `--slow -m "slow and not pace"` for the slow tier, in shards (`FREESAIL_SHARD=i/n`), each shard on the tree as committed with nothing uncommitted, its hash written at the head of its log. Lint on the same tree: `ruff check .` and `ruff format --check .`, both clean.
+
+**Earlier trees, for the record (none of them the reported one):**
+
+| Tree | What ran | Result |
+|---|---|---|
+| 8994b1fd (the door before the mends) | the four named tests; `tests/test_knowledge.py`'s one test | fail, as the brief says; the fifth fails there too (section 2) |
+| 6ed09d7 | fast tier, shard 0 of 2 | 5,025 tests, 1 failure (the fifth test, mended in 289ff4c), 3 skipped |
+| 289ff4c (the trunk at ca1546c) | fast tier whole, 2 shards | 10,698 tests, none failing, 9 skipped; 37 minutes a shard |
+| 289ff4c | slow tier whole, 4 shards | 867 tests, none failing, 9 skipped; 28 to 44 minutes a shard |
+| 6a9f9f2e (the trunk at e95f9e32, which brought code) | fast tier whole, 4 shards; slow tier, shard 0 of 6 | none failing; stopped there when the lead's notes brought changes to the code |
+| ab4b9c95 | started, stopped | the owner's decision changed the seat's words |
+
+Two restarts of this session's machine and one time limit cut shards short on the way; a shard that was cut was run again whole, and no shard's result is counted twice. The table of changed copies (section 5) was run whole on the final code of the door (11a2e283 and the two rows added after it), before the last merge of the trunk.
 
 ## 11. The independent reader, and what was mended on its findings
 
@@ -274,7 +291,7 @@ The lead sent what the door's author's session and the owner's machine reported 
 The lead relayed a live audit from the owner's machine, made by the session that wrote the door: the door's own arguments, a throw-away game, the tools read from the session's first request, with and without the six `--disable` switches. Data about a tool on one build; this session ran nothing. The raw text is with the lead. What was done with each of the lead's six points:
 
 1. **The six switches are load-bearing; the seat has no command tool on that build; it does not have the bridge's tools alone.** Entered in `Harness.md` 19c in those words: with the switches the agent is offered twenty-three tools of its program's own beside the bridge's nineteen and none that runs a command; without them the command tool and about a hundred app tools appear. Truth 7-981 already fails if any one of the six is lost; its reason is now a measured one. Section 12's "(a)" stands: no served word claims the bridge's tools alone.
-2. **The image viewer reads a picture under the game's folder.** The rule is written where a later builder meets it (`Harness.md` 19c): nothing a station must not know is written under the game's folder as an image. **A truth for it is proposed, not built**, for two reasons: the numbers given to this package (7-980 to 7-989) are all in use, and a cheap honest form needs a ruling on what it reads. The form I would build: after a short game played through the harbour in a scratch root (start, a few steps, a save, a stop), no file under that root has an image's suffix or an image's first bytes, read by the test from the disk. It would not see a picture some later code writes elsewhere under the repository; a second half could read the source for image writers outside `tools/` and the tests. Say which, and give it a number.
+2. **The image viewer reads a picture under the game's folder.** The rule is written where a later builder meets it (`Harness.md` 19c): nothing a station must not know is written under the game's folder as an image. **Truth 7-996 pins it**, on the lead's word and in the form proposed (`test_truth_7_996_a_game_played_and_saved_leaves_no_picture_of_itself_on_the_disk`, fast tier, four seconds): a station held through the bridge asks for the chart and the ship's view, which the page draws and the game hands on as pictures; the game is saved to a file and handed down; afterwards no file in the folders the game wrote to is a picture by its name or its first bytes, the repository holds no picture it did not hold before, and neither save holds the picture inside it. What it does not see: a picture written by a path the test does not play (the truth plays the chart and the ship's view, the two pictures the game handles today). The lead extended this package's numbers by 7-996 to 7-999 for it; 7-997 to 7-999 are not used.
 3. **Whether the file patcher can write** was not shown by this audit; the probe of section 14 showed it refused, on that build.
 4. **The collaboration tools, and a second agent that was never asked.** Built: nothing. Proposed, in the order I would take them:
    - *A feature to try disabling on the owner's machine* (named, not added): the six tools are offered though `multi_agent` and `multi_agent_v2` read false, so another name governs them. From the listing's names I cannot tell which; the question for the owner's session is which feature, switched off, removes the `collaboration.*` tools from the first request. If one does, it joins the six in `DISABLED_FEATURES` and truth 7-981's set, and this is closed at the root.
@@ -314,3 +331,15 @@ A third probe on the owner's machine (the same build, the door's own command wit
 - *No other command-line door exists* on this branch or the trunk: the only door at which the harbour starts a command-line agent, and the only opening words the game gives a session, are this one's. So there is no second opening to give the sentence to; a chat client's first words are the owner's own (the prompts `Harness.md` suggests for them say nothing of handing on, and are not changed here).
 
 **4. What this report claims.** Nowhere that a seat through this door is confined to its station or to the model asked. On the one build probed, by three live probes relayed through the lead: no command tool with the six switches; no writing by the file patcher; pictures under the game's folder can be opened; another agent can be started and is offered the bridge's tools. Open: whether the child's calls are answered; one connection or two; what the event stream shows; which switch, if any, removes the six tools.
+
+## 15. Numbers, and what is not built
+
+**The truths' numbers.** This package's are 7-980 to 7-989 and, by the lead's extension of 18 December 2026, 7-996 (7-997 to 7-999 given and not used). On the day of this report the trunk also held three truths of the chart's coast step under 7-980, 7-981 and 7-983 (`tests/test_coast.py`), a collision the lead has ruled: those numbers are this package's, the chart's session renumbers its three to 7-990, 7-991 and 7-993 in its next hash, and nothing was renumbered or touched here.
+
+**Not built, and why, in one place:**
+
+- *The check for a build that accepts `-c` and ignores it* (section 12, B2): it needs the form of the program's own answers, and built blind it would pass what it should refuse or refuse every seat.
+- *The check of a session's tool list from its event stream* (section 13, point 6): it needs the stream's form and a ruling on the pane.
+- *Anything that prevents or notices a station handed on* (section 14): by the owner's word the words alone stand for now; it is a known possible shortcoming, carried fault 136.
+- *Item 11's mend* (a process group or job object for a child that does not read its input; section 7) and *item 12's proposal* (section 8), as before.
+

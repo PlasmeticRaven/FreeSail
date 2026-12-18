@@ -1,4 +1,4 @@
-"""The seat through a command-line agent, mended (package 148; truths 7-980 to 7-989).
+"""The seat through a command-line agent, mended (package 148; truths 7-980 to 7-989 and 7-996).
 
 The harbour starts a session of another maker's command-line agent for one station, with
 the game's MCP bridge as the one tool server the launch configures (`freesail/agents/codex.py`,
@@ -12,6 +12,7 @@ that chose its answer.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import sys
@@ -165,8 +166,10 @@ FREEDOMS = {
         "If you take the station, the station's brief says what is asked of you",
     ),
 }
-# whose the invitation is (the owner's word of 18 December 2026: the words alone stand
-# against a seat handed on to an agent that was never asked; carried fault 136)
+# whose the invitation is: the one limit the opening names beside its freedoms. The
+# owner's word of 18 December 2026, asked whether the package should wait until a seat
+# cannot hand its station to another agent: "Don't hold package 148, let's use the words
+# only for now, and list it as a known possible shortcoming." (carried fault 136)
 ITS_OWN = (
     "The invitation is to you alone",
     "if you take the station it is yours",
@@ -965,3 +968,86 @@ def test_a_program_that_refuses_what_it_is_started_with_seats_nobody_and_its_exi
     assert len(s.doors()) == 1 and not door.running  # no second session for the seat
     door._reader.join(timeout=30)
     assert "error: unexpected argument found" in door.lines  # in the harbour's pane
+
+
+# ---------------------------------------------------------------------------
+# 7-996: nothing of a game in play is written to the disk as a picture
+# ---------------------------------------------------------------------------
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+PICTURE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tif", ".tiff", ".svg"}
+PICTURE_STARTS = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8", b"BM", b"II*\x00", b"MM\x00*")
+NOT_THE_GAMES = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules"}
+
+
+def pictures_under(root: Path) -> set[str]:
+    """Every file under a folder that is a picture by its name or by its first bytes, read
+    from the disk: this file's own reading, which asks nothing of the game."""
+    found: set[str] = set()
+    for folder, folders, files in os.walk(root):
+        folders[:] = [f for f in folders if f not in NOT_THE_GAMES]
+        for name in files:
+            path = Path(folder) / name
+            try:
+                with open(path, "rb") as f:
+                    start = f.read(12)
+            except OSError:
+                continue  # gone while it was read: some other test's scratch file
+            webp = start[:4] == b"RIFF" and start[8:12] == b"WEBP"
+            if path.suffix.lower() in PICTURE_SUFFIXES or webp or start.startswith(PICTURE_STARTS):
+                found.add(str(path))
+    return found
+
+
+def test_truth_7_996_a_game_played_and_saved_leaves_no_picture_of_itself_on_the_disk(tmp_path):
+    """Package 148 (truth 7-996; the lead's word of 18 December 2026). The program a seat's
+    session runs in offers its agent a tool that opens a picture by its path, and was seen
+    to open one under the game's folder (Harness.md, 19c). So nothing a station must not
+    know may lie there as a picture. Here a station is held through the bridge, asks for
+    the chart and the ship's view (which the open page draws and the game hands on as
+    pictures, so pictures did pass through the game), the game is saved to a file and
+    handed down as a download, and the station stands down. Afterwards no file in the
+    folders the game wrote to (its saves, its consent records) is a picture, by name or by
+    first bytes, and the repository holds no picture it did not hold before."""
+    from messages_api import png
+
+    before = pictures_under(REPOSITORY)
+    g = MS.Game(tmp_path)
+    MS.yes_on_record(tmp_path / "consent")
+
+    def page(message: dict[str, Any]) -> None:
+        if message.get("type") != "picture":
+            return
+        pid = message["id"]
+        threading.Thread(
+            target=lambda: g.http.post(
+                f"/api/picture/{pid}?width=6&height=5",
+                content=png(6, 5),
+                headers={"content-type": "image/png"},
+            ),
+            daemon=True,
+        ).start()
+
+    g.driver.add_listener(page)
+    bridge = g.bridge()
+
+    async def play(c):
+        await c.call_tool("readings", {})
+        chart = await c.call_tool("chart", {})
+        ship = await c.call_tool("ship_view", {"facing": "90"})
+        return chart, ship
+
+    for shown in MS.session(bridge, play):
+        assert [c for c in shown.content if c.type == "image"], MS.text(shown)
+    kept = tmp_path / "saves" / "kept.json"
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    saved = g.http.post("/api/driver", json={"action": "save", "value": str(kept)})
+    assert saved.status_code == 200 and kept.exists(), saved.text
+    down = g.http.get("/api/save")
+    assert down.status_code == 200
+    # and the save holds no picture inside it either: the transcript keeps a note of each
+    drawn = base64.b64encode(png(6, 5)).decode("ascii")
+    assert drawn not in kept.read_text(encoding="utf-8") and drawn not in down.text
+    assert sorted(p.name for p in tmp_path.rglob("*") if p.is_file())  # the game did write
+    assert pictures_under(tmp_path) == set()
+    assert pictures_under(REPOSITORY) - before == set()
