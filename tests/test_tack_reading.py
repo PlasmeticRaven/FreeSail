@@ -680,6 +680,52 @@ def test_the_brig_in_irons_at_her_wears_limit_is_told_the_order_that_serves_her(
     assert abs(_off(left)) < 50.0 and left.ship.dyn.u < 0.0
 
 
+def test_the_bilander_in_irons_at_her_wears_limit_is_told_to_box_her_off_for_her_settee():
+    """The order read from her settee (`come_round_way_out`: a settee set with head yards, `box her
+    off`), pinned on the committed bilander (the lead's nudge 255: taken out, nothing failed). By
+    the wind on the larboard tack in 20 kn (seed 7, the wind from the north steady, her head ENE
+    at 5 kn), `set plain sail` and `trim sails` every 120 s after 240 s, to 600 s; `wear ship`,
+    her limit made 400 s. She comes round and lies in irons on the starboard tack, 58 degrees off
+    with 1.15 kn of sternway, her main settee set. `box her off` hauls it up with her after sails
+    and braces her head yards abox, and has her 75.7 degrees off at 3.99 kn 600 s on. With the
+    settee's rule taken out her jibs all in name `set the jibs`, which leaves her in irons, 55.6
+    degrees off with 1.15 kn of sternway 600 s on; so the line is pinned with what each does."""
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=20.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=67.5,
+        ship_speed_kn=5.0,
+    )
+    world = make_world(7, "data/ships/bilander.yaml", scenario)
+    world.submit("set plain sail")
+    for i in range(600):
+        if i % 120 == 0 and i > 240:
+            world.submit("trim sails")
+        world.tick()
+    n0 = len(world.log.all())
+    assert world.submit("wear ship").kind == "order.accepted"
+    world.tick()
+    wear = _wear_of(world)
+    wear.timing = {**wear.timing, "wear_timeout_s": 400.0}
+    took, ends = _until_the_end(world, n0, 1000)
+    assert [e.text for e in ends] == [
+        "Could not wear: she came round and lies 58° off the wind in irons, with a knot and a "
+        "quarter of sternway. 'Box her off' pays her head off and fills her."
+    ]
+    assert world.clock.tick == 1355 and world.ship.dyn.tack == "starboard"
+    assert [sl.id for sl in scripts.settees(world.ship)] == ["main.settee"]
+    jibs = _restore(replay.checkpoint_bytes(world))
+    assert world.submit("box her off").kind == "order.accepted"
+    world.run(600)
+    assert _off(world) == pytest.approx(75.7, abs=0.5)
+    assert units.ms_to_knots(world.ship.dyn.u) == pytest.approx(3.99, abs=0.05)
+    assert jibs.submit("set the jibs").kind == "order.accepted"
+    jibs.run(600)
+    assert _off(jibs) == pytest.approx(55.6, abs=0.5) and jibs.ship.dyn.u < 0.0
+
+
 def test_a_boat_come_round_and_not_come_to_at_her_limit_is_told_to_set_her_lug():
     """The lead's nudge 251, item 4: the five boats of today's twenty-two in 15 and 25 kn were told
     at 4801 that "'Box her off' brings her to the wind on this tack and fills her", an order
