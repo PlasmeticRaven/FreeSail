@@ -198,6 +198,26 @@
     glView.ships = on("ships");
   }
 
+  /** Each part's setting, from the harbour's view table (step 3b), where the address has no
+   *  switch for it: an address switch wins over the setting for that page, and with neither a
+   *  part is on. The whole table is kept (`glView.parts`): each later step reads its own part
+   *  there, and a part not yet built is read and changes nothing. */
+  function readSettings(params, view) {
+    var parts = (view && view.parts) || {};
+    glView.parts = parts;
+    if (!params.has("light")) glView.light = parts.light !== false;
+    if (!params.has("shadow")) glView.shadow = parts.shadows !== false;
+    if (!params.has("aback")) glView.aback = parts.held_sails !== false;
+    if (!params.has("hull")) glView.hull = view && view.hull_light === "smooth" ? "smooth" : "flat";
+    if (!params.has("lanterns") && parts.lanterns === false) glView.lanterns = null;
+    // hash B's parts (steps 4 and 5): the guns' flashes, their smoke, the flags as cloth
+    if (!params.has("flash")) glView.flash = parts.flashes !== false;
+    if (!params.has("smoke")) glView.smoke = parts.smoke !== false;
+    if (!params.has("cloth")) glView.cloth = parts.cloth !== false;
+    // hash C's part (step 6): the ships in sight
+    if (!params.has("ships")) glView.ships = parts.ships !== false;
+  }
+
   function sunOf(text) {
     var n = String(text || "").split(",").map(Number);
     if (n.length < 2 || isNaN(n[0]) || isNaN(n[1])) return null;
@@ -1436,6 +1456,15 @@
     // package 135: the WebGL view, behind its switch; the key g live only where it was given
     glView.on = glView.key = params.get("view") === "webgl";
     readSwitches(params);
+    // the harbour's view table (step 3b), read when the page opens, under the address switches
+    fetch("/api/harbour/view")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (view) {
+        if (!view) return;
+        readSettings(params, view);
+        drawShip();
+      })
+      .catch(function () { /* no table: every part on, as before */ });
     // the panel head's controls (step 3): the fixed view and back, and the orbit's lock
     $("btn-view-eye").addEventListener("click", function () {
       glView.orbit = !glView.orbit;
@@ -1726,6 +1755,28 @@
     return (glView.othersDrawn || []).slice();
   }
 
-  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture, take: onSnapshot, flagsDrawn: flagsDrawn, shipsDrawn: shipsDrawn };
+  // `parts`: the harbour's view table as this page read it (step 3b), null until it has
+  root.FreeSailApp = {
+    init: init,
+    state: state,
+    drawShip: drawShip,
+    picture: picture,
+    take: onSnapshot,
+    flagsDrawn: flagsDrawn,
+    shipsDrawn: shipsDrawn,
+    parts: function () { return glView.parts || null; },
+    // each built part on or off as this page holds it, its switch and its setting read
+    drawnParts: function () {
+      return {
+        light: glView.light,
+        shadow: glView.shadow,
+        aback: glView.aback,
+        flash: glView.flash,
+        smoke: glView.smoke,
+        cloth: glView.cloth,
+        ships: glView.ships,
+      };
+    },
+  };
   document.addEventListener("DOMContentLoaded", init);
 })(window);

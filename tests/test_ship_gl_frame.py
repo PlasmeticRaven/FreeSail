@@ -27,6 +27,7 @@ from __future__ import annotations
 import base64
 import math
 import time
+from typing import Any
 
 import numpy as np
 import pytest
@@ -321,7 +322,13 @@ def test_the_orbits_controls_are_on_the_panel_and_its_eye_is_moved_by_the_pointe
         # the wheel
         pg.mouse.move(cx, cy)
         pg.mouse.wheel(0, 100)
-        pg.wait_for_timeout(50)
+        # until the wheel's frame is drawn: a tripwire, not a measure of speed (it was fifty
+        # milliseconds; the same kind as carried fault 139's)
+        pg.wait_for_function(
+            "z => window.__seen[window.__seen.length - 1].orbit.zoom !== z",
+            arg=dragged["orbit"]["zoom"],
+            timeout=30_000,
+        )
         wheeled = pg.evaluate(LAST)
         k = math.exp(100 * ORBIT_ZOOM_STEP)
         assert wheeled["orbit"]["zoom"] == pytest.approx(dragged["orbit"]["zoom"] * k, rel=1e-6)
@@ -427,7 +434,14 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
         assert held and all(h == held[0] for h in held)
         pg.evaluate("() => { window.__seen = []; }")
         game.driver.go()
+        # four seconds, four game minutes, and on until the page has drawn more than twenty
+        # frames, within a minute: a tripwire against a page that draws none, not a measure of
+        # its speed (it drew 19 in the four seconds on a loaded machine; the same kind as carried
+        # fault 139's, docs/dev/TuningNotes.md)
+        t0 = time.monotonic()
         time.sleep(4.0)
+        while pg.evaluate("() => window.__seen.length") <= 20 and time.monotonic() - t0 < 60.0:
+            time.sleep(0.25)
         game.driver.hold()
         seen = pg.evaluate("() => window.__seen")
         pg.close()
@@ -444,3 +458,132 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
     assert len(served) >= 2, "the clock ran three game minutes: the sun served anew"
     drawn = {round(_altitude(s), 6) for s in seen} | {round(_bearing(s), 6) for s in seen}
     assert len(drawn) > len(served) + 2, "eased between, not stepped"
+
+
+# The harbour's view table (step 3b): each part step 3 built, set off in the settings file and
+# read by the page when it opens, under the address switches. Each later step adds its part to
+# `PARTS_BUILT` and to these tests.
+PARTS_BUILT = ("light", "shadows", "lanterns", "held_sails", "flashes", "smoke", "cloth", "ships")
+# hashes B's and C's parts (steps 4, 5 and 6) as the page holds them, by their switches' names
+B_PARTS = ("flash", "smoke", "cloth", "ships")
+SETTINGS_READ = "() => window.FreeSailApp.parts() !== null"
+
+
+def _view_settings(tmp_path: Any, monkeypatch: Any, view: dict[str, Any]) -> None:
+    """The player's settings file with this view table, for the game's harbour to serve."""
+    from freesail import settings as S
+
+    path = tmp_path / "player" / "settings.yaml"
+    S.save_settings({"view": view}, path)
+    monkeypatch.setenv("FREESAIL_SETTINGS", str(path))
+
+
+def _drawn(gl_browser: Any, gl_game: Any, query: str = "") -> dict[str, Any]:
+    """What the page draws with the view table read: the light, the shadows, her lanterns when
+    she shows a stern lantern, the hull's light and the press, and the table it read."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl" + query)
+    try:
+        pg.wait_for_function(SETTINGS_READ, timeout=30_000)
+        pg.evaluate(WATCH)
+        opts = pg.evaluate(MESH_OPTS)
+        last = pg.evaluate(LAST)
+        lit = pg.evaluate(PLANT_LIGHTS, ["stern lantern"])[0]
+        assert not pg.errors
+        return {
+            "light": last["light"] is not None,
+            "shadow": last["shadow"],
+            "lanterns": lit["lanterns"],
+            "hull": last["hullLight"],
+            "aback": opts[-1]["aback"],
+            "parts": pg.evaluate("() => window.FreeSailApp.parts()"),
+            "b": {
+                k: v
+                for k, v in pg.evaluate("() => window.FreeSailApp.drawnParts()").items()
+                if k in B_PARTS
+            },
+        }
+    finally:
+        pg.close()
+
+
+def test_each_part_step_3_built_is_drawn_as_its_setting_says(
+    gl_browser, gl_game, tmp_path, monkeypatch
+):
+    """Step 3b: the light, the shadows, her lanterns and the press set off in the harbour's
+    settings, and the hull's light smooth, are drawn so on a page opened with no switch for
+    them; with no settings file every part is on and the light flat, as before."""
+    monkeypatch.setenv("FREESAIL_SETTINGS", str(tmp_path / "none" / "settings.yaml"))
+    assert _drawn(gl_browser, gl_game) == {
+        "light": True,
+        "shadow": True,
+        "lanterns": "stern lantern",
+        "hull": "flat",
+        "aback": True,
+        "parts": {
+            "light": True,
+            "shadows": True,
+            "lanterns": True,
+            "flashes": True,
+            "smoke": True,
+            "cloth": True,
+            "held_sails": True,
+            "ships": True,
+            "coast": True,
+            "seaway": True,
+        },
+        "b": {"flash": True, "smoke": True, "cloth": True, "ships": True},
+    }
+    _view_settings(
+        tmp_path, monkeypatch, {**dict.fromkeys(PARTS_BUILT, False), "hull_light": "smooth"}
+    )
+    got = _drawn(gl_browser, gl_game)
+    assert {k: got[k] for k in ("light", "shadow", "lanterns", "hull", "aback")} == {
+        "light": False,
+        "shadow": False,
+        "lanterns": None,
+        "hull": "smooth",
+        "aback": False,
+    }
+    assert got["b"] == {"flash": False, "smoke": False, "cloth": False, "ships": False}
+
+
+def test_an_address_switch_wins_over_the_setting_on_over_off_and_off_over_on(
+    gl_browser, gl_game, tmp_path, monkeypatch
+):
+    """An address switch wins over the setting for that page (nudge 208, the third
+    condition): the light set off is drawn with `&light=1`, the shadows set on are not drawn with
+    `&shadow=0`; her lanterns set off show with `&lanterns=stern`; the smooth light set is flat
+    with `&hull=flat`."""
+    _view_settings(
+        tmp_path,
+        monkeypatch,
+        {"light": False, "lanterns": False, "smoke": False, "hull_light": "smooth"},
+    )
+    got = _drawn(gl_browser, gl_game, "&light=1&shadow=0&lanterns=stern&hull=flat&smoke=1&flash=0")
+    assert got["b"] == {"flash": False, "smoke": True, "cloth": True, "ships": True}
+    assert (got["light"], got["shadow"], got["lanterns"], got["hull"]) == (
+        True,
+        False,
+        "stern lantern",
+        "flat",
+    )
+
+
+def test_a_setting_for_a_part_not_yet_built_is_read_and_changes_nothing(
+    gl_browser, gl_game, tmp_path, monkeypatch
+):
+    """The parts later steps build (the coast and the seaway; hashes B and C have built the
+    flashes, the smoke, the flags as cloth and the ships in sight) set off are read by the page,
+    and nothing it draws changes (nudge 208)."""
+    later = ["coast", "seaway"]
+    _view_settings(tmp_path, monkeypatch, dict.fromkeys(later, False))
+    got = _drawn(gl_browser, gl_game)
+    assert [p for p, on in got["parts"].items() if not on] == later
+    assert got["b"] == {"flash": True, "smoke": True, "cloth": True, "ships": True}
+    assert {k: got[k] for k in ("light", "shadow", "lanterns", "hull", "aback")} == {
+        "light": True,
+        "shadow": True,
+        "lanterns": "stern lantern",
+        "hull": "flat",
+        "aback": True,
+    }

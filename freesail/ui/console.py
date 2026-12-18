@@ -821,6 +821,8 @@ class Console:
         from freesail.api.session import ship_factory
 
         self.world = replay_mod.replay(data, ship_factory, road=report.road)
+        # where the replay parted from the play, said here as at every load (package 138)
+        report.words += replay_mod.after_replay_words(data, report, self.world)
         if self.desk is not None:
             self.desk.mark(self.world)  # its default saver (package 117)
         if self.painter is not None:
@@ -933,6 +935,13 @@ class Console:
         server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning"))
         threading.Thread(target=server.run, daemon=True).start()
         return server
+
+    def close(self) -> None:
+        """The console's own leaving: the painter's browser stopped with it (the lead's nudge
+        258: `--agents-port` made a painter the console never closed)."""
+        if self.painter is not None:
+            self.painter.close()
+            self.painter = None
 
     def _clock_thread(self) -> None:
         period = 0.1
@@ -1270,12 +1279,15 @@ def main(argv: list[str] | None = None) -> int:
             "(docs/agents/Harness.md)"
             + ("; the clock waits for it (--lockstep)." if args.lockstep else ".")
         )
-    if sys.stdin.isatty():
-        console.run_interactive()
-    else:
-        q: queue.Queue[str] = queue.Queue()
-        threading.Thread(target=_stdin_reader, args=(q,), daemon=True).start()
-        console.loop(q)
+    try:
+        if sys.stdin.isatty():
+            console.run_interactive()
+        else:
+            q: queue.Queue[str] = queue.Queue()
+            threading.Thread(target=_stdin_reader, args=(q,), daemon=True).start()
+            console.loop(q)
+    finally:
+        console.close()
     return 0
 
 

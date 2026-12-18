@@ -27,6 +27,7 @@ pytest.importorskip("fastapi")
 from messages_api import Canvas  # noqa: E402
 from own_page import PageClient  # noqa: E402
 
+from freesail import units  # noqa: E402
 from freesail.agents import consent  # noqa: E402
 from freesail.agents.remote import DeskError  # noqa: E402
 from freesail.api import queries  # noqa: E402
@@ -85,6 +86,163 @@ def _seat_and_ask(desk: Any, ship: str) -> tuple[str, dict[str, str]]:
     ids = {r["name"]: r["result"]["picture"]["id"] for r in results}
     assert set(ids) == {"chart", "ship_view"}, results
     return seat["key"], ids
+
+
+# The chart's answer to a man in a boat (the lead's nudge 260): where it is kept, and nothing
+# of a chart: no picture, no readings.
+BOAT_CHART_WORDS = (
+    "The chart is in the cabin and the gunroom, and at the binnacle on deck; you are in the boat. "
+    "It is kept aboard, and none is drawn in a boat."
+)
+
+
+def _in_a_boat(going: bool) -> tuple[Any, Any, Any, Canvas]:
+    """The brig's captain seated (a quiet model) and in a boat a minute after the order: his own
+    boat going to the frigate, or, made her visitor at once (`movement.put_aboard`), her boat
+    bringing him home (`come aboard`)."""
+    from freesail.agents import pictures as P
+    from freesail.agents import tools as T
+    from freesail.agents.model import Reply
+    from freesail.ui.painter import Painter
+    from freesail.world import movement as M
+    from tests.test_between_hulls import _run_until, _seat
+
+    w, _b, hull = _brig_alongside()
+    h = _seat(hull, lambda last, turns: Reply())
+    captain = hull.people.captain
+    canvas = Canvas(5, 4)
+    P.set_painter(w, Painter(canvas))
+    if going:
+        order = f"send the boat to the {w.ship.name} with the captain"
+    else:
+        M.put_aboard(w, captain, w.own)
+        assert h.visiting
+        order = "come aboard"
+    T.call(h.world, h.station.name, "submit_order", {"text": order})
+    _run_until(w, lambda: captain.where == "boat" and captain.hull is None, 0.5)
+    assert h.visiting is not going
+    return w, h, captain, canvas
+
+
+@pytest.mark.parametrize("going", [True, False], ids=["going", "coming"])
+def test_a_man_in_a_boat_is_handed_nothing_of_a_chart_and_no_instruments_figure(going):
+    """The lead's nudge 260, item 3, in the fast tier: the brig's captain in his own boat going
+    to the frigate, and in hers coming home. The chart is refused in words alone: where it is
+    kept, and that none is drawn in a boat; no picture, no readings (on 38b0d626 the host's
+    reckoning, heading and lookout came with it). The ship's view is the ship whose boat he is
+    in, drawn as a man in her boat sees her: no readings beside it, and the painter told to
+    leave the heel in degrees out of the caption."""
+    from freesail.agents import pictures as P
+    from freesail.agents import tools as T
+
+    w, h, _captain, canvas = _in_a_boat(going)
+    try:
+        chart = T.call(h.world, h.station.name, "chart", {})
+        assert chart == BOAT_CHART_WORDS, chart
+        assert not canvas.asked
+        view = T.call(h.world, h.station.name, "ship_view", {})
+        assert "picture" in view and view["readings"] == {}, view
+        (asked,) = canvas.asked
+        assert asked["view"] == "ship" and asked.get("from_boat") is True
+        assert asked["snapshot"]["ship"]["name"] == ("X" if going else w.ship.name)
+    finally:
+        P.set_painter(w, None)
+
+
+def test_two_hulls_stations_each_drawn_her_own_and_refused_the_others(tmp_path):
+    """The fast tier's guard (the lead's nudge 258, item 2): the frigate's captain and a
+    brig's, each through the desk against the stand-in canvas, ask the chart and the ship's
+    view. Every request is the asking hull's own (her id, her ship, her own reckoning), and
+    each picture is given to the station that asked it and refused to the other in the words
+    for one never made. The slow tests below hold three hulls, the pencil, the socket and the
+    real browser."""
+    w, b, hull = _brig_alongside()
+    driver = Driver(w)
+    canvas = Canvas(5, 4)
+    create_app(driver, consent_records=_consent(tmp_path), saves_dir=tmp_path / "s", canvas=canvas)
+    hulls = {"": (w.own, w.own.id, w.ship.name), "X": (hull, b.id, "X")}
+    reckonings: dict[str, dict[str, Any]] = {}
+    seats: dict[str, tuple[str, dict[str, str]]] = {}
+    for ship, (h, _hid, _name) in hulls.items():
+        with driver.lock, w.as_hull(h):
+            reckonings[ship] = queries.reckoning_block(w) or {}
+        seats[ship] = _seat_and_ask(driver.desk, ship)
+    assert reckonings[""]["track"] != reckonings["X"]["track"]
+    assert [(a["view"], a["hull"]) for a in canvas.asked] == [
+        (view, hulls[ship][1]) for ship in hulls for view in ("chart", "ship")
+    ]
+    for a in canvas.asked:
+        ship = "" if a["hull"] == w.own.id else "X"
+        assert a["snapshot"]["ship"]["name"] == hulls[ship][2]
+        got, want = a["snapshot"]["reckoning"], reckonings[ship]
+        assert (got["lat_deg"], got["lon_deg"], got["track"]) == (
+            want["lat_deg"],
+            want["lon_deg"],
+            want["track"],
+        )
+        if a["view"] == "ship":
+            assert a["ship"]["name"] == hulls[ship][2]
+    stamp = units.time_stamp(w.clock.ship_time)  # the clock has not moved since they were asked
+    for ship, (_key, ids) in seats.items():
+        for pid in ids.values():
+            for other, (other_key, _ids) in seats.items():
+                if other == ship:
+                    pic = driver.desk.picture("captain", pid, other_key, other or None)
+                    assert (pic.hull, pic.station) == (hulls[ship][1], "captain")
+                    assert pic.stamp == stamp, (pic.stamp, stamp)  # stamped at its own tick
+                    continue
+                with pytest.raises(DeskError) as refused:
+                    driver.desk.picture("captain", pid, other_key, other or None)
+                assert refused.value.status == 404
+                assert refused.value.words == f"The game holds no picture '{pid}'."
+
+
+def test_the_painters_browser_is_closed_with_the_server_and_with_the_console(tmp_path, monkeypatch):
+    """The lead's nudge 258, a should: the painter's browser stopped with what started it. The
+    server's own (`create_app`) closes it when the server stops; the console's, made by
+    `--agents-port`, when the console leaves (it never did)."""
+    import io
+
+    from fastapi.testclient import TestClient
+
+    from freesail.core.world import Scenario, World
+    from freesail.ui import console as C
+    from freesail.ui import painter as painter_mod
+
+    w = World(seed=7, scenario=Scenario(gustiness=0.0, variability=0.0))
+    canvas = Canvas()
+    app = create_app(
+        Driver(w), consent_records=_consent(tmp_path), saves_dir=tmp_path / "s", canvas=canvas
+    )
+    with TestClient(app):
+        assert canvas.closed == 0
+    assert canvas.closed == 1
+    # the console's: its agents' port and a script that quits at once
+    made: list[Canvas] = []
+
+    def stand_in(*_a: Any, **_k: Any) -> Canvas:
+        made.append(Canvas())
+        return made[-1]
+
+    monkeypatch.setattr(painter_mod, "Chromium", stand_in)
+    monkeypatch.setattr("sys.stdin", io.StringIO("quit\n"))
+    started: list[Any] = []
+    monkeypatch.setattr(
+        C.Console, "serve_agents", lambda self, *a, **k: started.append(self) or _agents(self)
+    )
+    out = io.StringIO()
+    monkeypatch.setattr("sys.stdout", out)
+    assert C.main(["--agents-port", "1"]) == 0
+    assert started and made and made[0].closed == 1
+
+
+def _agents(console: Any) -> None:
+    """The console's agents' painter, made as `serve_agents` makes it, with no server."""
+    from freesail.agents import pictures
+    from freesail.ui.painter import Painter
+
+    console.painter = Painter()
+    pictures.set_painter(console.world, console.painter)
 
 
 def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
@@ -238,5 +396,217 @@ def test_the_real_painter_draws_two_hulls_stations_with_no_page_open(tmp_path):
                 must_be_a_picture(pic.data, pic.width, pic.height, what)
         assert [m["text"] for m in w.chart_marks] == [PENCIL_WORDS]
         assert not [m for m in sent if m.get("type") == "picture"]
+        # from her boat (nudge 260): her caption with no heel in degrees; from her deck, with it
+        from freesail.agents.pictures import SHIP, Seat
+
+        stamp = units.time_stamp(w.clock.ship_time)
+        captions = {}
+        for afloat in (False, True):
+            seat = Seat(brig.crew, brig.id, "captain", afloat)
+            with driver.lock:
+                pic = painter.paint_for(w, seat, SHIP, "90", stamp)
+            assert not isinstance(pic, str), pic
+            captions[afloat] = painter.record(pic.id)["caption"]
+        assert captions[False].startswith("X  ·  viewed from the starboard beam  ·  heel ")
+        assert captions[True] == "X  ·  viewed from the starboard beam", captions
     finally:
         painter.close()
+
+
+def test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the_boats_own_ship():
+    """The lead's nudges 258 and 260: the brig's captain, seated, rowed to the frigate in his own
+    boat and home in hers. In a boat he is on neither ship: asked in either boat, the chart is
+    refused in words alone, nothing of a chart and no readings, and none is drawn; the ship's
+    view is of the ship whose boat he is in (the knowledge rule's "she is seen from the deck or
+    the boat"), his own going and hers coming, with no instrument's figure. Aboard the frigate he
+    is her visitor, and on her quarterdeck her chart is to hand. Before nudge 258 the way home
+    drew him the frigate's chart and ship the whole way (his voice there found nobody while he
+    was in her boat, so he was read on her quarterdeck), and the way out his own ship's chart."""
+    from freesail.agents import pictures as P
+    from freesail.agents import tools as T
+    from freesail.ui.painter import Painter
+    from tests.test_between_hulls import _run_until, _seat, _stages
+
+    w, b, hull = _brig_alongside()
+    stage, act = _stages(w.ship.name)
+    h = _seat(hull, act)
+    captain = hull.people.captain
+    canvas = Canvas(5, 4)
+    P.set_painter(w, Painter(canvas))
+
+    def asked(where: str) -> tuple[Any, Any, list[tuple[str, str]]]:
+        n = len(canvas.asked)
+        chart = T.call(h.world, h.station.name, "chart", {})
+        view = T.call(h.world, h.station.name, "ship_view", {})
+        drawn = [(a["view"], a["snapshot"]["ship"]["name"]) for a in canvas.asked[n:]]
+        return chart, view, drawn
+
+    try:
+        _run_until(w, lambda: hull.dealings.boat.away, 0.5)  # out, in his own boat
+        assert captain.where == "boat" and not h.visiting
+        chart, view, drawn = asked("out")
+        assert chart == BOAT_CHART_WORDS, chart
+        assert "picture" in view and drawn == [("ship", "X")], (view, drawn)
+        assert view["readings"] == {} and canvas.asked[-1].get("from_boat") is True
+        _run_until(w, lambda: captain.hull == w.own.id, 1.0)  # aboard the frigate, her visitor
+        chart, view, drawn = asked("aboard")
+        assert drawn == [("chart", w.ship.name), ("ship", w.ship.name)], drawn
+        # home in the frigate's boat
+        _run_until(w, lambda: captain.hull is None and captain.where == "boat", 1.5)
+        assert h.visiting
+        chart, view, drawn = asked("home")
+        assert chart == BOAT_CHART_WORDS, chart
+        assert "picture" in view and drawn == [("ship", w.ship.name)], (view, drawn)
+        assert view["readings"] == {} and canvas.asked[-1].get("from_boat") is True
+    finally:
+        P.set_painter(w, None)
+
+
+# The painter's page as a stand-in (nudge 258, item 3, and the hardening): its own files, the
+# real `painter.html` with its content policy, and a `painter.js` whose paint answers by the
+# request's view: drawn at once, never resolved, a page whose thread is held past the tool's
+# wait, or one that tries to reach outside its files.
+STUB_PAINTER_JS = """
+(function (root) {
+  "use strict";
+  var DOT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN"
+    + "kYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  function drawn(record) {
+    return { png: DOT, width: 1, height: 1, record: record || {} };
+  }
+  function tried(url) {
+    return fetch(url).then(function () { return "reached"; }, function () { return "refused"; });
+  }
+  root.FreeSailPainter = {
+    ready: false,
+    start: function () { root.FreeSailPainter.ready = true; },
+    setChart: function () {},
+    paint: function (req) {
+      if (req.view === "hang") return new Promise(function () {});
+      if (req.view === "loop") {
+        // the page's thread held past the tool's wait (three seconds), then let go
+        var end = Date.now() + 3000;
+        while (Date.now() < end) {}
+        return Promise.resolve(drawn({ view: "late" }));
+      }
+      if (req.view === "reach") {
+        return Promise.all([tried("http://127.0.0.1:9/x"), tried("https://example.invalid/")])
+          .then(function (got) { return drawn({ fetched: got }); });
+      }
+      return Promise.resolve(drawn({ view: req.view }));
+    },
+  };
+})(window);
+"""
+
+
+def test_a_painters_page_that_never_answers_is_bounded_and_one_wedged_is_refused_at_once(
+    tmp_path,
+):
+    """The lead's nudge 258, item 3, in the pre-installed Chromium: a paint that never resolves
+    is cut off by the page's own bound inside the tool's wait, in words that hand over nothing
+    of the browser's own, and the browser draws the next; a page that never returns (its
+    thread held) is refused after the tool's wait, and every picture after it refused at once
+    in the same words, never waiting its full time again. Its page reaches nothing outside its
+    own files (the hardening). Skipped where Playwright or a browser for it is missing."""
+    import shutil
+    import time
+
+    pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
+    from freesail.ui import painter as painter_mod
+
+    client = tmp_path / "client"
+    client.mkdir()
+    for name in painter_mod.PAGE_FILES:
+        if name != "painter.js":
+            shutil.copy(painter_mod.CLIENT_DIR / name, client / name)
+    (client / "painter.js").write_text(STUB_PAINTER_JS, encoding="utf-8")
+    canvas = painter_mod.Chromium(client_dir=client)
+    try:
+        first = canvas.draw({"view": "ok"}, 5.0)
+        if isinstance(first, str) and "could not be started" in first:
+            pytest.skip(f"no browser for the painter here ({canvas.last_error[:120]})")
+        assert isinstance(first, dict) and first["record"] == {"view": "ok"}, first
+        # Each time below is a claim with a margin far past the machine's speed (carried fault
+        # 139, the lead's nudge 268; measured and planted in docs/dev/TuningNotes.md).
+        # never resolved: cut off by the page's bound (2.4 s of the tool's 3 s), inside the
+        # tool's wait (the page's failure, not the wedged words), the browser free for the next
+        t0 = time.monotonic()
+        hung = canvas.draw({"view": "hang"}, 3.0)
+        assert hung == "The painter could not draw it: its page failed to draw this picture"
+        assert 2.3 <= time.monotonic() - t0 < 3.0 and "in time" in canvas.last_error
+        assert isinstance(canvas.draw({"view": "ok"}, 5.0), dict)
+        # reaching outside its files: refused, by its content policy or by its browser
+        reach = canvas.draw({"view": "reach"}, 5.0)
+        assert isinstance(reach, dict) and reach["record"]["fetched"] == ["refused", "refused"]
+        # wedged: refused after the tool's whole wait (1 s), and not after the page's three
+        # seconds (the wedged words, not the page's late picture), then at once: nothing more is
+        # handed to the page, and the refusal comes in a quarter of a second
+        t0 = time.monotonic()
+        wedged = canvas.draw({"view": "loop"}, 1.0)
+        assert wedged == painter_mod.WEDGED_WORDS.format(wait=1.0), wedged
+        assert 0.9 < time.monotonic() - t0 < 3.0
+        t0 = time.monotonic()
+        assert canvas.draw({"view": "ok"}, 5.0) == wedged
+        assert canvas._jobs.empty() and time.monotonic() - t0 < 0.25
+    finally:
+        canvas.close()
+
+
+def test_the_painters_page_asks_for_its_own_files_alone():
+    """The hardening (nudge 258): its browser lets through the page's own files and refuses
+    every other request, of the game's folder or not; the page says the same in its policy."""
+    from freesail.ui import painter as painter_mod
+
+    root = painter_mod.CLIENT_DIR
+    for name in painter_mod.PAGE_FILES:
+        assert (root / name).exists(), name
+        assert painter_mod.page_file_asked((root / name).as_uri(), root), name
+    for url in (
+        (root / "index.html").as_uri(),
+        (root / "app.js").as_uri(),
+        (root.parent / "README.md").as_uri(),
+        "http://127.0.0.1:8000/api/state",
+        "https://example.invalid/",
+        (root / "painter.html").as_uri().replace("painter.html", "../painter.html"),
+    ):
+        assert not painter_mod.page_file_asked(url, root), url
+    page = (root / "painter.html").read_text(encoding="utf-8")
+    assert "Content-Security-Policy" in page and "default-src 'none'" in page
+    assert "connect-src 'none'" in page
+
+
+def test_the_words_a_model_is_given_are_its_own_seat_s():
+    """The lead's nudge 258, the words to a model: a span not known is refused with the chart
+    fitted to her track, not "the view the page shows" (no page draws a seat's picture); and
+    a seat aboard a hull sailing at far detail is told why her ship is not drawn in words for
+    one aboard her, not the onlooker's "not seen closely enough"."""
+    from freesail.agents import pictures as P
+    from freesail.ui.painter import Painter
+    from freesail.world import crews as K
+    from tests.test_far_hail import hove_to_world
+
+    with pytest.raises(ValueError) as refused:
+        P.span_of("a mile")
+    assert "fitted to her track" in str(refused.value) and "page" not in str(refused.value)
+    w = hove_to_world()
+    for words in (
+        'ship: a merchant brig "Anna" of Britain at 49 45 N 5 30 W, bound for Falmouth',
+        'ship "Anna": intent bound for Falmouth',
+        'ship "Anna": order heave to for a watch',
+    ):
+        assert w.world_order(words).data.get("result") == "done", words
+    w.run(61)
+    vessel, hull = K.station_world(w, "Anna")
+    assert vessel.crew.shape == "far" and hull.own.awake is False
+    canvas = Canvas()
+    P.set_painter(w, Painter(canvas))
+    try:
+        said = P.paint(hull, P.SHIP, station="captain")
+    finally:
+        P.set_painter(w, None)
+    assert said == (
+        "She is not drawn: her hull sails at far detail, where her sails are kept by her plan "
+        "and not as each is set; the readings say what she carries"
+    )
+    assert "closely enough" not in said and canvas.asked == []

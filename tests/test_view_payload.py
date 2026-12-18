@@ -724,3 +724,33 @@ def test_a_seated_stations_lines_hold_no_marks_true_distance_or_bearing(tmp_path
     found = told_by_tick(answer, truths, "answer", world.clock.tick)
     found += told_by_tick(turns, truths, "turns", world.clock.tick)
     assert found == []
+
+
+def test_the_harbours_view_table_names_each_part_on_or_off_and_no_place(tmp_path, monkeypatch):
+    """Package 135, step 3b: the route the page reads when it opens (`GET /api/harbour/view`),
+    by value. Its fields are each part's name, on or off, and the hull's light in its word: no
+    place, no path and no other setting of the file (the lead's nudge 208, the second
+    condition), though the file names places."""
+    import json
+
+    from freesail import settings as S
+    from freesail.core.world import World
+
+    path = tmp_path / "player" / "settings.yaml"
+    S.save_settings(
+        {
+            "view": {"smoke": False, "hull_light": "smooth"},
+            "places": {"saves": str(tmp_path / "the-saves")},
+        },
+        path,
+    )
+    monkeypatch.setenv("FREESAIL_SETTINGS", str(path))
+    with PageClient(create_app(Driver(World(seed=1805, scenario=Scenario())))) as client:
+        got = client.get("/api/harbour/view").json()
+    assert got == {
+        "parts": {**dict.fromkeys(S.VIEW_PARTS, True), "smoke": False},
+        "hull_light": "smooth",
+    }
+    served = json.dumps(got)
+    assert str(tmp_path) not in served and "/" not in served and "\\" not in served
+    assert set(got) == {"parts", "hull_light"}

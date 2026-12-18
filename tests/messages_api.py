@@ -372,6 +372,7 @@ class Canvas:
         self.width = width
         self.height = height
         self.asked: list[dict[str, Any]] = []
+        self.closed = 0  # how many times it was closed (the lead's nudge 258)
 
     def wants_chart(self, key: str) -> bool:
         return False
@@ -389,7 +390,7 @@ class Canvas:
         }
 
     def close(self) -> None:
-        pass
+        self.closed += 1
 
 
 class Game:
