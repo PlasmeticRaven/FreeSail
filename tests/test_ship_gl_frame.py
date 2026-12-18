@@ -39,6 +39,8 @@ PIL_Image = pytest.importorskip("PIL.Image", reason="Pillow decodes the pictures
 from test_pictures import LiveGame  # noqa: E402
 from test_ship_gl import chromium, decode, held_game, open_page  # noqa: E402
 
+TWO_FRAMES = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+
 
 @pytest.fixture(scope="module")
 def gl_browser():
@@ -773,7 +775,9 @@ def test_the_coast_is_drawn_where_it_was_read_and_carried_by_her_own_way(gl_brow
     try:
         off.evaluate(COAST_WATCH)
         off.evaluate("() => window.FreeSailApp.drawShip()")
-        off.wait_for_timeout(500)
+        # not a fixed wait (the lead's nudge 292, should): the coast is asked within a draw, so
+        # two frames drawn after it are the later effect any ask would have come before
+        off.evaluate(TWO_FRAMES)
         assert off.evaluate("() => window.__coast") == [None]
         assert off.evaluate("() => window.FreeSailApp.coastDrawn()") is None
         asked = off.evaluate("() => window.__asked")

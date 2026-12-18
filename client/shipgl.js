@@ -3444,7 +3444,9 @@
   // -- the coast (step 7: the pilot's coast experiment, served in her frame) -------------------
   // The land's colour (the pilot's, judgement) and the stand-in's, a shade hazier and drawn flat,
   // so that it reads as land without relief (the plan's section 2); the earth's radius and the
-  // navigator's refraction, on whose curve far things lie while the coast is drawn (`uCurve`).
+  // navigator's refraction, on whose curve every far thing lies (`uCurve`): a ship in sight goes
+  // hull down on the open sea as beside a coast (the lead's nudge 292, must 2; the pilot set it
+  // only with its coast, the pilot being the floor and not the ceiling).
   var LAND_COLOUR = [0.6, 0.56, 0.44, 1], STAND_IN_COLOUR = [0.66, 0.65, 0.6, 1];
   var EARTH_R_M = 6371000, REFRACTION = 0.13;
   var COAST_KIND = 0x7f, COAST_INSIDE = 0x80, COAST_STAND_IN = 3;
@@ -3656,8 +3658,9 @@
       return { parts: [uploaded(c, o.mesh.hull), uploaded(c, o.mesh.rest)], heel: o.heel || 0, turn: o.heading || 0, at: at };
     });
     // the coast (step 7, the pilot's: `opts.coast`, {served, turn, at, mesh}), its part on the
-    // card while it is drawn and let go when it is not, its span taken into the depths', and far
-    // things laid on the earth's curve while it is
+    // card while it is drawn and let go when it is not, its span taken into the depths'; and every
+    // far thing on the earth's curve whenever a ship in sight or the coast is drawn (her own
+    // length droops a fraction of a millimetre on it, so with her alone it is left out)
     var coast = !opts.mode && opts.coast && opts.coast.served ? (opts.coast.mesh = opts.coast.mesh || coastMeshOf(opts.coast.served)) : null;
     if (c.coast && c.coast !== coast && !opts.mode) {
       var on = c.coast.part.__on;
@@ -3665,7 +3668,7 @@
       c.coast.part.__on = null;
     }
     if (!opts.mode) c.coast = coast;
-    v.curve = 0;
+    v.curve = !opts.mode && (coast || v.others.length) ? (1 - REFRACTION) / (2 * EARTH_R_M) : 0;
     var coastReach = 0;
     if (coast) {
       var coastAt = [opts.coast.at[0], opts.coast.at[1], 0];
@@ -3673,7 +3676,6 @@
       var csp = spanOf({ frame: coast.frame }, facing, 0, opts.coast.turn, coastAt);
       v.span = [Math.min(v.span[0], csp[0] - 1), Math.max(v.span[1], csp[1] + 1)];
       coastReach = Math.hypot(coastAt[0], coastAt[1]) + coast.reach * Math.SQRT2;
-      v.curve = (1 - REFRACTION) / (2 * EARTH_R_M);
     }
     var reach = Math.max(Math.abs(v.span[0]), Math.abs(v.span[1]), coastReach);
     // the smoke's puffs (step 4), taken into the depth's span and the orbit's reach
@@ -3757,7 +3759,7 @@
     if (opts.finish) c.gl.finish();
     var t3 = now();
     c.last = { skeleton: skeleton, view: v, drawn: ++c.drawn };
-    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], mesh: mesh, light: light, shadow: !!shadow, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
+    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], curve: v.curve, mesh: mesh, light: light, shadow: !!shadow, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
   }
 
   /** A framebuffer of `w` by `h` with a colour and a depth of its own, kept on the context by

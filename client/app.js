@@ -478,12 +478,36 @@
   var SHIPS_MAX = 4, SHIPS_LINES_M = 1500, SHIPS_FLAGS_M = 4000, SHIPS_CLOTH_M = 1000, SCENE_EYE_M = 400;
   // each one's drawing by her key, asked once; her skeleton and mesh kept while what is served of
   // her is the same; her rounds kept as served, so that each one's smoke is read once
-  var shipsSeen = { graphs: {}, getting: {}, kept: {}, rounds: {} };
+  var shipsSeen = { graphs: {}, getting: {}, kept: {}, rounds: {}, tries: {} };
 
-  /** Each ship in sight's drawing asked of the server once, by her key, while she is served. */
+  // An ask that fails (an answer not ok, or none) is asked again only after a back-off, doubling
+  // from ASK_BACK_MS to ASK_BACK_MAX_MS, and at most ASK_TRIES times in all (the lead's nudge
+  // 292, must 1: the coast's ask answered 500 was made 78 times in five seconds, and a ship's
+  // drawing answered 404 on every frame while she was served, each ask taking the game's lock).
+  // Judgement: a game restarting answers within a few seconds; one that has not in a minute and
+  // more of asks is not going to by the page asking harder.
+  var ASK_BACK_MS = 1000, ASK_BACK_MAX_MS = 16000, ASK_TRIES = 6;
+
+  /** Whether an ask may be made now: never failed, or failed fewer than ASK_TRIES times and its
+   *  back-off run out. */
+  function askable(tries, now) {
+    return !tries.failed || (tries.failed < ASK_TRIES && now >= tries.after);
+  }
+
+  /** An ask failed: counted, and the next held back by the doubled wait. */
+  function askFailed(tries, now) {
+    tries.failed = (tries.failed || 0) + 1;
+    tries.after = now + Math.min(ASK_BACK_MAX_MS, ASK_BACK_MS * Math.pow(2, tries.failed - 1));
+  }
+
+  /** Each ship in sight's drawing asked of the server once, by her key, while she is served;
+   *  a failed ask asked again only as `askable` allows. */
   function askGraphs(snap) {
+    var now = Date.now();
     (snap.ships || []).forEach(function (s) {
       if (shipsSeen.graphs[s.key] || shipsSeen.getting[s.key]) return;
+      var tries = shipsSeen.tries[s.key] || (shipsSeen.tries[s.key] = {});
+      if (!askable(tries, now)) return;
       shipsSeen.getting[s.key] = true;
       fetch("/api/sail/" + encodeURIComponent(s.key))
         .then(function (r) {
@@ -491,12 +515,13 @@
         })
         .then(function (graph) {
           shipsSeen.getting[s.key] = false;
-          if (!graph) return;
+          if (!graph) return askFailed(tries, Date.now());
           shipsSeen.graphs[s.key] = graph;
           if (glView.on) drawShip();
         })
         .catch(function () {
           shipsSeen.getting[s.key] = false;
+          askFailed(tries, Date.now());
         });
     });
   }
@@ -509,7 +534,7 @@
   // a quarter of the near ring's cells' width is 6 m, and a stream of a knot carries her 15 m in
   // the time).
   var COAST_ASK_M = 150, COAST_ASK_S = 30;
-  var coastSeen = { drawn: null, asking: false, none: false, run: [0, 0], runs: {}, tick: null };
+  var coastSeen = { drawn: null, asking: false, none: false, run: [0, 0], runs: {}, tick: null, tries: {} };
 
   /** Her run through the water since the last snapshot taken, added to the page's sum and kept
    *  by tick, so that a surface read at a tick is carried from that tick. */
@@ -539,7 +564,7 @@
     var d = C.drawn;
     var since = d ? [C.run[0] - d.from[0], C.run[1] - d.from[1]] : null;
     var stale = !d || Math.hypot(since[0], since[1]) > COAST_ASK_M || snap.tick - d.served.tick > COAST_ASK_S;
-    if (stale && !C.asking) {
+    if (stale && !C.asking && askable(C.tries, Date.now())) {
       C.asking = true;
       fetch("/api/coast")
         .then(function (r) {
@@ -548,13 +573,15 @@
         })
         .then(function (served) {
           C.asking = false;
-          if (!served) return;
+          if (!served) return C.none ? null : askFailed(C.tries, Date.now());
+          C.tries = {};
           var from = C.runs[served.tick] || C.run;
           C.drawn = { served: served, from: from.slice(), mesh: null, turn: 0, at: [0, 0] };
           if (glView.on) drawShip();
         })
         .catch(function () {
           C.asking = false;
+          askFailed(C.tries, Date.now());
         });
     }
     if (!d) return null;
@@ -1926,6 +1953,8 @@
         return { gun: f.gun, tick: f.tick, base: f.base === undefined ? null : f.base, rolled: f.rolled || null };
       });
     },
+    /** The asks' back-off and bound (nudge 292, must 1), for the tests. */
+    asking: { askable: askable, askFailed: askFailed, tries: ASK_TRIES, firstMs: ASK_BACK_MS },
     drawnParts: function () {
       return {
         light: glView.light,

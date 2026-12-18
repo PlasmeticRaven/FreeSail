@@ -29,6 +29,8 @@ from test_ship_gl_depth import _sails_set  # noqa: E402
 
 ENCOUNTER = "data/scenarios/encounter.yaml"
 
+TWO_FRAMES = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+
 
 @pytest.fixture(scope="module")
 def gl_browser():
@@ -171,8 +173,158 @@ def test_the_page_draws_each_ship_served_by_her_drawing_asked_by_her_key(gl_brow
         pg.close()
     pg = open_page(gl_browser, gl_game, "?view=webgl&ships=0", width=1000, height=700)
     try:
-        pg.wait_for_timeout(1500)
+        # not a fixed wait (the lead's nudge 292, should): the snapshot serving the ships taken,
+        # and two frames drawn after it, in which any ship served would be drawn
+        pg.wait_for_function("(FreeSailApp.state.snapshot.ships || []).length > 0")
+        pg.evaluate(TWO_FRAMES)
         assert pg.evaluate("FreeSailApp.shipsDrawn()") == []
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
+FAILING_ASKS = """(() => {
+  // every ask of the coast answered 500 and of a ship's drawing 404, each counted with its time
+  const real = window.fetch;
+  window.__asks = { coast: [], sail: {} };
+  window.fetch = function (url) {
+    const u = String(url);
+    if (u.startsWith("/api/coast")) {
+      window.__asks.coast.push(Date.now());
+      return Promise.resolve(new Response("{}", { status: 500 }));
+    }
+    if (u.startsWith("/api/sail/")) {
+      (window.__asks.sail[u] = window.__asks.sail[u] || []).push(Date.now());
+      return Promise.resolve(new Response("{}", { status: 404 }));
+    }
+    return real.apply(this, arguments);
+  };
+})();"""
+
+
+def test_a_failing_ask_is_asked_again_only_after_a_back_off_and_at_most_a_bound(
+    gl_browser, gl_game
+):
+    """The lead's nudge 292, must 1: the coast's ask answered 500 was made 78 times in five
+    seconds with the game running, and a ship's drawing answered 404 was asked on every frame
+    while she was served, each ask taking the game's lock. Counted over six seconds with the
+    game running, each is asked at the back-off's pace (one second, doubling); and the bound
+    (`ASK_TRIES`) holds: once failed so often, never asked again."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", width=900, height=600, init=FAILING_ASKS)
+    try:
+        gl_game.driver.go()
+        pg.wait_for_timeout(6000)
+        gl_game.driver.hold()
+        asks = pg.evaluate("window.__asks")
+        first = pg.evaluate("FreeSailApp.asking.firstMs")
+        coast = asks["coast"]
+        assert 1 <= len(coast) <= 4, len(coast)
+        gaps = [b - a for a, b in zip(coast, coast[1:], strict=False)]
+        assert all(g >= 0.9 * first * 2**i for i, g in enumerate(gaps)), gaps
+        assert asks["sail"], "the encounter serves sails in sight, each asked for her drawing"
+        for url, times in asks["sail"].items():
+            assert 1 <= len(times) <= 4, (url, len(times))
+        bound = pg.evaluate(
+            """() => {
+              const A = FreeSailApp.asking, t = {};
+              let now = 0, asked = 0;
+              for (let i = 0; i < 100; i++, now += 60000) {
+                if (A.askable(t, now)) { asked++; A.askFailed(t, now); }
+              }
+              return { asked: asked, tries: A.tries };
+            }"""
+        )
+        assert bound["asked"] == bound["tries"], bound
+        assert not pg.errors
+    finally:
+        gl_game.driver.hold()
+        pg.close()
+
+
+CURVED = """(d) => {
+  const P = window.Projection, G = window.ShipGL, cv = document.getElementById('gl');
+  const her = P.buildSkeleton(d.her.graph, d.her.snap);
+  const sk = P.buildSkeleton(d.other.graph, d.other.snap);
+  const base = { pxRatio: 1, finish: true, light: d.sun, shadow: false, eye: 400 };
+  const alone = G.render(cv, her, 0, 0, base);
+  const other = { key: 'sail-far', skeleton: sk, heel: 0, heading: 0.3, at: d.at };
+  const far = G.render(cv, her, 0, 0, Object.assign({}, base, { others: [other] }));
+  G.render(cv, her, 0, 0, base);
+  return { alone: alone.curve, far: far.curve };
+}"""
+
+
+def test_a_far_ship_goes_hull_down_on_the_open_sea_with_no_coast_drawn(gl_harness):
+    """The lead's nudge 292, must 2: the earth's curve was set only while a coast was drawn (the
+    pilot's lines), so on the open sea a far ship stood whole on the horizon and every ship sank at
+    once when a coast came in sight. With a ship in sight and no coast the curve is the
+    navigator's, and a cutter fifteen kilometres off is laid lower than her own deck stands."""
+    d = {
+        "her": _sails_set("frigate-36.yaml", True),
+        "other": _sails_set("cutter.yaml", True),
+        "at": [15000.0, 2000.0, 0.0],
+        "sun": _sun(200.0, 40.0),
+    }
+    got = gl_harness.evaluate(CURVED, d)
+    want = (1.0 - 0.13) / (2.0 * 6_371_000.0)
+    assert got["alone"] == 0 and abs(got["far"] - want) < 1e-15, got
+    drop = (d["at"][0] ** 2 + d["at"][1] ** 2) * got["far"]
+    deck = d["other"]["graph"]["hull"]["deck_height_m"]
+    assert drop > deck, (drop, deck)
+    assert not gl_harness.errors
+
+
+OTHERS_DRAWN = """() => new Promise((done) => {
+  // the ships the next frame draws, as handed to the WebGL: each one's key, place and heading
+  const G = window.ShipGL, real = G.render;
+  G.render = function (c, sk, facing, heel, o) {
+    const got = (o.others || []).map((x) => ({key: x.key, at: x.at, heading: x.heading}));
+    if (got.length) { G.render = real; done(got); }
+    return real.apply(this, arguments);
+  };
+  window.FreeSailApp.drawShip();
+})"""
+
+
+def test_each_ship_is_drawn_at_her_true_bearing_range_and_heading_from_her(gl_browser, gl_game):
+    """The lead's nudge 292, should: nothing pinned where a ship is drawn (a ship mirrored, at
+    twice her range or ninety degrees off her heading each passed, the test asking only that
+    pixels change). From the scene's own objects, each ship the WebGL is handed, by her key:
+    the side she lies on, her range and her heading relative to ours, against the game's truth
+    worked here from the two positions."""
+    import math as m
+
+    from freesail.api import viewer_ships
+    from freesail.world.geo import bearing_and_distance
+
+    pg = open_page(gl_browser, gl_game, "?view=webgl", width=900, height=600)
+    try:
+        pg.wait_for_function("(FreeSailApp.state.snapshot.ships || []).length > 0")
+        pg.wait_for_function(
+            "(n) => FreeSailApp.shipsDrawn().length === n",
+            arg=len(pg.evaluate("FreeSailApp.state.snapshot.ships")),
+            timeout=30000,
+        )
+        drawn = pg.evaluate(OTHERS_DRAWN)
+        w = gl_game.world
+        with gl_game.driver.lock:
+            own, ours = w.position, float(w.readings["heading"])
+            for d in drawn:
+                v = w.vessels.get(viewer_ships._vessel_of_key(w, d["key"]))
+                hull = getattr(v, "crew", None)
+                pos = hull.position if hull is not None and hull.awake else v.position
+                bearing, dist = bearing_and_distance(own, pos)
+                rel = m.radians(bearing) - ours
+                side = m.copysign(1.0, m.sin(rel))
+                assert m.copysign(1.0, d["at"][1]) == side, (d, bearing)  # not mirrored
+                assert abs(m.hypot(d["at"][0], d["at"][1]) - dist) < 1.0, (d, dist)  # her range
+                theirs = (
+                    float(hull.readings["heading"])
+                    if hull is not None and hull.awake
+                    else m.radians(v.heading_deg)
+                )
+                off = (d["heading"] - (theirs - ours) + m.pi) % (2 * m.pi) - m.pi
+                assert abs(off) < 1e-6, (d, theirs, ours)  # her heading relative to ours
         assert not pg.errors
     finally:
         pg.close()
