@@ -7,10 +7,12 @@ docs/design/ships-design/pages-liebre.md and pages-zaz4270.md; docs/design/Plan-
 Her truths (Xeb-D §15's X1 to X9) are written here under their letters where they hold on the tree
 as it stands, each a state: X1, her particulars against their sources; X2, a point nearer the wind
 than the brig, read on the polar; X4, her tack and wear with her three lateens changed, her times
-in bands; X8, her rank once made out; X9's part that is hers, her two files the only new ones. The
-others wait, in her design's §15 and her report (docs/design/Report-Package90-Xebec.md): X3
-(before the wind) and X6 (the gale's small lateens) on A8, X5 (her sweeps) on A7, X7 (her labour)
-in part, and X8's distances on the lookout's words.
+in bands; X8, her rank once made out; X9's part that is hers, her two files the only new ones; and
+X6's part the words hash brought, the gale's reduction taking in her lateens and its refusal at
+her last one naming the order that serves (truths 7-1020 and 7-1021). The others wait, in her
+design's §15 and her report (docs/design/Report-Package90-Xebec.md): X3 (before the wind) and the
+rest of X6 (the gale's small lateens) on A8, X5 (her sweeps) on A7, X7 (her labour) in part, and
+X8's distances on the lookout's words.
 """
 
 from __future__ import annotations
@@ -514,3 +516,43 @@ def test_her_heave_to_is_refused_in_words():
         "sail to bring her to."
     ]
     assert not [e for e in w.log if e.tick >= t0 and e.kind == "ship.hove_to"]
+
+
+# ---------------------------------------------------------------------------
+# Truths 7-1020 and 7-1021: the gale's refusal on her own two files (carried fault 137)
+# ---------------------------------------------------------------------------
+
+# The refusal at her last lateen, on the gale's road of `tests/test_shorten_sail_refusal.py`
+XEBEC_LAST_SAIL = (
+    "Order not carried out ('reduce sail'): Could not shorten sail: the mizzen lateen is the last "
+    "sail she has set, and 'shorten sail' leaves it on her; 'take in the mizzen lateen' takes it "
+    "in."
+)
+
+
+@pytest.mark.parametrize("path", [HER, TRADER], ids=["xebec", "merchant-xebec"])
+def test_truth_7_1020_7_1021_each_xebec_is_told_her_last_lateen_and_the_order_that_serves(path):
+    """Truths 7-1020 (the King's) and 7-1021 (the trader), her own two files, as the polacre's
+    7-744 and 7-745: in 35 knots the gale's reduction takes in her main lateen and then her fore
+    lateen, the main first and never her last sail (the lead's nudge 180, X6), her heel 20 degrees
+    and then 9 to 10; the third `reduce sail` is refused with her mizen lateen standing. The
+    refusal says it is the last sail she has set and that `shorten sail` leaves it on her, and
+    names `take in the mizzen lateen`; given next, it is carried out (measured, 152 s and 128 s),
+    and the refusal after it says that nothing in her is left for it. Before the words hash, on the
+    same road, the first `reduce sail` was refused with her three lateens standing and nothing
+    named: "Could not shorten sail: there is nothing in this ship it applies to." (carried fault
+    137, as her report's §20 met it on her gale day)."""
+    from tests.test_shorten_sail_refusal import REFUSED, _in_the_gale, _named_serves
+
+    world, refused = _in_the_gale(ROOT / path)
+    assert refused == XEBEC_LAST_SAIL, refused
+    assert [sid for sid, sl in world.ship.sails.items() if sl.is_set] == ["mizzen.lateen"]
+    taken_in = [e.text for e in world.log.all() if e.kind == "sail.taken_in"]
+    assert taken_in == [
+        "Took in the mainsail; brailed up to its yard.",
+        "Took in the foresail; brailed up to its yard.",
+    ]
+    assert _named_serves(world, refused) == "take in the mizzen lateen"
+    world.run(120)
+    after = world.submit("reduce sail")
+    assert after.text == REFUSED + "there is nothing in this ship it applies to.", after.text
