@@ -283,6 +283,87 @@ def _exit_code_words(code: int | None) -> str:
     return f" (exit code {code}: its program may have refused what it was started with)"
 
 
+class _Job:
+    """On Windows, the job a command-line agent's session is put in when it starts, so
+    that what the session's program starts can be ended with it (package 148): a child of
+    a process in a job is in the job. Made with leave to break away, so that a program
+    which starts something outside any job on purpose is not refused by the platform; such
+    a child is then not the job's and is not ended. Anything here that the platform
+    refuses leaves the session as it was before there was a job: started, and stopped by
+    its own process alone."""
+
+    def __init__(self, pid: int):
+        import ctypes
+        from ctypes import wintypes
+
+        self.handle = None
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+        self._k32 = k32
+        k32.CreateJobObjectW.restype = wintypes.HANDLE
+        k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k32.AssignProcessToJobObject.restype = wintypes.BOOL
+        k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        k32.TerminateJobObject.restype = wintypes.BOOL
+        k32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        k32.SetInformationJobObject.restype = wintypes.BOOL
+        k32.SetInformationJobObject.argtypes = [
+            wintypes.HANDLE,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            wintypes.DWORD,
+        ]
+        k32.CloseHandle.restype = wintypes.BOOL
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+
+        class Basic(ctypes.Structure):
+            _fields_ = [
+                ("PerProcessUserTimeLimit", ctypes.c_int64),
+                ("PerJobUserTimeLimit", ctypes.c_int64),
+                ("LimitFlags", wintypes.DWORD),
+                ("MinimumWorkingSetSize", ctypes.c_size_t),
+                ("MaximumWorkingSetSize", ctypes.c_size_t),
+                ("ActiveProcessLimit", wintypes.DWORD),
+                ("Affinity", ctypes.c_size_t),
+                ("PriorityClass", wintypes.DWORD),
+                ("SchedulingClass", wintypes.DWORD),
+            ]
+
+        class Extended(ctypes.Structure):
+            _fields_ = [
+                ("BasicLimitInformation", Basic),
+                ("IoInfo", ctypes.c_uint64 * 6),
+                ("ProcessMemoryLimit", ctypes.c_size_t),
+                ("JobMemoryLimit", ctypes.c_size_t),
+                ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                ("PeakJobMemoryUsed", ctypes.c_size_t),
+            ]
+
+        job = k32.CreateJobObjectW(None, None)
+        if not job:
+            return
+        limits = Extended()
+        limits.BasicLimitInformation.LimitFlags = 0x00000800  # leave to break away
+        # 9: the extended limits; 0x0101: leave to end the process and to put it in a job
+        ok = k32.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits))
+        process = k32.OpenProcess(0x0101, False, pid) if ok else None
+        if process:
+            ok = k32.AssignProcessToJobObject(job, process)
+            k32.CloseHandle(process)
+        if not (ok and process):
+            k32.CloseHandle(job)
+            return
+        self.handle = job
+
+    def end(self) -> None:
+        """Every process still in the job ended, and the job let go."""
+        if self.handle is not None:
+            self._k32.TerminateJobObject(self.handle, 1)
+            self._k32.CloseHandle(self.handle)
+            self.handle = None
+
+
 class Door:
     """The API door or the local runner, started with its own command line as a subprocess
     of the server (package 59, item 3): its output kept for the harbour's pane, a line
@@ -324,6 +405,12 @@ class Door:
         kw: dict[str, Any] = {}
         if sys.platform.startswith("win"):
             kw["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        elif kind == "codex":
+            # a command-line agent's session leads a group of its own, so that what its
+            # program starts can be ended with it (`_end_group`); the server stops its
+            # doors as it closes, so the terminal's Ctrl-C still ends the session
+            kw["process_group"] = 0
+        self._job: _Job | None = None
         self.proc = subprocess.Popen(
             self.argv,
             cwd=str(cwd),
@@ -337,6 +424,9 @@ class Door:
             env=env,
             **kw,
         )
+        if kind == "codex" and sys.platform.startswith("win"):
+            with contextlib.suppress(Exception):  # no job: the session as before one
+                self._job = _Job(self.proc.pid)
         self._reader = threading.Thread(target=self._read, daemon=True)
         self._reader.start()
 
@@ -422,9 +512,33 @@ class Door:
         except OSError as e:
             raise HarbourError(f"The {self.words()} took no line ({e}).", 409) from None
 
+    def _end_group(self) -> None:
+        """What a command-line agent's program started and left running, ended: asked at
+        every stop of its session, also of one whose own process has gone already (a
+        station released, the program ended of itself). Elsewhere than Windows the
+        session's process group, which a child that made a group or a session of its own
+        has left; on Windows the session's job (`_Job`). The other doors are the game's
+        own programs and start nothing: they are as they were."""
+        if self.kind != "codex":
+            return
+        if sys.platform.startswith("win"):
+            if self._job is not None:
+                with contextlib.suppress(Exception):
+                    self._job.end()
+            return
+        with contextlib.suppress(OSError):
+            os.killpg(self.proc.pid, signal.SIGKILL)
+
     def stop(self) -> None:
         """The door's own Ctrl-C where the platform has one (it releases its station and
-        says so), else ended; either way within `STOP_WAIT_S`."""
+        says so), else ended; either way within `STOP_WAIT_S`. A command-line agent's
+        session is stopped with whatever its program started (`_end_group`)."""
+        try:
+            self._stop()
+        finally:
+            self._end_group()
+
+    def _stop(self) -> None:
         if not self.running:
             # gone of herself: nothing to stop, and she is not marked stopped. But a stop
             # asked of a door not yet read out (her reader behind, or held by something
@@ -440,6 +554,8 @@ class Door:
         with contextlib.suppress(OSError, ValueError):
             if sys.platform.startswith("win"):
                 self.proc.terminate()
+            elif self.kind == "codex":
+                os.killpg(self.proc.pid, signal.SIGINT)  # the session and what it started
             else:
                 self.proc.send_signal(signal.SIGINT)
         try:
@@ -1526,8 +1642,13 @@ class Harbour:
             import freesail.agents.mcp_server  # noqa: F401
         except ImportError as e:
             raise HarbourError(f"The game's MCP bridge cannot be started here ({e}).") from None
+        # the environment the harbour has, less the keys of the game's other doors (the
+        # session is not theirs to hold) and less what would put the session on a key
+        # of its own maker's and not on the owner's sign-in; nothing else is taken out
+        from freesail.agents import api
+
         env = dict(os.environ)
-        for name in codex.WITHHELD_ENV:
+        for name in (*api.OTHER_DOORS_KEY_ENV, *codex.WITHHELD_ENV):
             env.pop(name, None)
         if not codex.signed_in_to_chatgpt(cli, env):
             raise HarbourError("Sign Codex CLI in to ChatGPT before seating a Codex model.")

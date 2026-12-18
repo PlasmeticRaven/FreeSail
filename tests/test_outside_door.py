@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import socket
 import sys
 import threading
 import tomllib
@@ -30,7 +31,7 @@ pytest.importorskip("fastapi")
 import test_mcp_server as MS  # noqa: E402
 
 from freesail import settings as settings_mod  # noqa: E402
-from freesail.agents import codex, consent, director  # noqa: E402
+from freesail.agents import api, codex, consent, director  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.ui import harbour as harbour_mod  # noqa: E402
@@ -74,9 +75,33 @@ def write_stub(folder: Path, name: str, source: str) -> str:
     maker = scripts.ScriptMaker(str(written), str(folder), add_launchers=True)
     maker.executable = sys.executable
     maker.clobber = True
-    (made,) = maker.make(f"{name}.py")
+    made = make_launcher(maker, f"{name}.py")
     assert made.lower().endswith(".exe"), made
     return made
+
+
+def make_launcher(maker: Any, script: str) -> str:
+    """The launcher the installer's tool makes for a script; where the tool carries none
+    for this interpreter's kind of machine (it says so in a ValueError of its own words),
+    the test is skipped with the reason, as it is where the tool is absent. Anything else
+    the tool raises is a failure."""
+    try:
+        (made,) = maker.make(script)
+    except ValueError as e:
+        if "Unable to find resource" not in str(e):
+            raise
+        pytest.skip(f"the installer's tool has no launcher for this kind of machine ({e})")
+    return made
+
+
+# The names of the environment in which a door of the game's own reads a key, written out
+# here and not read from the code: what a session of the outside program is started without.
+OTHER_DOORS_KEYS = (
+    "FREESAIL_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "FREESAIL_OPENROUTER_KEY",
+    "OPENROUTER_API_KEY",
+)
 
 
 def stub_agent(tmp_path: Path, signed_in: bool = True) -> str:
@@ -353,6 +378,8 @@ def test_truth_7_981_every_switch_that_confines_the_seat_is_on_its_command_line(
     assert M.WAIT_CEILING_MAX_S == WAIT_S and TOOL_TIMEOUT_S - WAIT_S == 30
     # the variables of the agent's maker that would put the session on a key
     assert set(codex.WITHHELD_ENV) == {"OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"}
+    # and the one list of the names in which the game's other doors read a key
+    assert set(api.OTHER_DOORS_KEY_ENV) == set(OTHER_DOORS_KEYS)
 
 
 # ---------------------------------------------------------------------------
@@ -1353,3 +1380,147 @@ def test_a_players_session_gone_and_not_yet_read_out_is_not_said_to_be_a_session
     after = g.http.get(path).json()
     assert after["state"] == "ended" and after["code"] == 2
     assert "ending" not in str(after.get("words", ""))
+
+
+# ---------------------------------------------------------------------------
+# The last small hash: the stand-in's launcher, the session's own processes, its environment
+# ---------------------------------------------------------------------------
+
+
+def test_where_the_tool_has_no_launcher_for_the_machine_the_stand_in_is_skipped_in_words():
+    """The installer's tool carries a launcher for some kinds of machine and not for
+    every one. Where it has none it says so; the test that needs the stand-in is then
+    skipped with that reason, and is not an error. Any other refusal of the tool's is not
+    hidden."""
+
+    class NoLauncher:
+        def make(self, script: str) -> list[str]:
+            raise ValueError("Unable to find resource t64-arm.exe in package distlib")
+
+    class Broken:
+        def make(self, script: str) -> list[str]:
+            raise ValueError("The shebang is not decodable from utf-8")
+
+    class Makes:
+        def make(self, script: str) -> list[str]:
+            return [script.replace(".py", ".exe")]
+
+    with pytest.raises(pytest.skip.Exception) as skipped:
+        make_launcher(NoLauncher(), "stub-agent.py")
+    assert "no launcher for this kind of machine" in str(skipped.value)
+    assert "t64-arm.exe" in str(skipped.value)
+    with pytest.raises(ValueError, match="shebang"):
+        make_launcher(Broken(), "stub-agent.py")
+    assert make_launcher(Makes(), "stub-agent.py") == "stub-agent.exe"
+
+
+# A stand-in that starts a program of its own, as a command-line agent starts its tools
+# and its bridge. The child holds a line open to the test and does nothing else, so the
+# test knows the moment it is gone: the line closes. `stays` whether the stand-in itself
+# goes on running or ends at once and leaves its child behind.
+PARENT_STUB = """import subprocess, sys, time
+if sys.argv[1:3] == ["login", "status"]:
+    print("Logged in using ChatGPT")
+    raise SystemExit(0)
+child = "import socket, time; s = socket.create_connection(('127.0.0.1', {port})); time.sleep(3600)"
+subprocess.Popen(
+    [sys.executable, "-c", child],
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+)
+print("the stub has started a program of its own", flush=True)
+if {stays}:
+    time.sleep(3600)
+"""
+LINE_WAIT_S = 60.0
+
+
+@pytest.mark.parametrize("stays", [True, False], ids=["stopped", "ended of itself"])
+def test_a_session_stopped_leaves_nothing_its_program_started_running(seated, stays):
+    """A command-line agent starts programs of its own. When its session is stopped from
+    the harbour, nothing it started is left running: neither where the session's program
+    was running still, nor where it had ended of itself (as it does when the game releases
+    its station) and left its child behind. The child here holds a line to the test and
+    the test reads that line closed; it is not asked of the code under test whether the
+    child is gone."""
+    s = seated(enabled=False)
+    g, doors = s.g, "/api/harbour/doors"
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(LINE_WAIT_S)
+        s.restub(PARENT_STUB.format(port=listener.getsockname()[1], stays=stays))
+        started = g.http.post(doors, json={"door": "codex", "station": "watcher"})
+        assert started.status_code == 200, started.text
+        (door,) = s.doors()
+        line, _ = listener.accept()  # the child lives, and holds its line
+        with line:
+            line.settimeout(LINE_WAIT_S)
+            if not stays:
+                assert door.proc.wait(timeout=LINE_WAIT_S) == 0
+            stopped = g.http.post(f"{doors}/{started.json()['id']}/stop", json={})
+            assert stopped.status_code == 200, stopped.text
+            try:
+                left = line.recv(1)
+            except ConnectionError:
+                left = b""  # the line broken and not closed: the child is gone as well
+            assert left == b""
+    assert not door.running
+
+
+def test_a_session_is_started_without_the_keys_of_the_games_other_doors_and_with_all_else(
+    seated,
+):
+    """The outside program's session is started with the environment the harbour has,
+    less the names in which the game's other doors read a key (they are not the
+    session's to hold) and less the three of the program's own maker that would put the
+    session on a key and not on the owner's sign-in, as before. Nothing else is taken
+    out: every other variable the harbour has reaches the session with its value, a
+    variable of another maker's that is no key of a door among them, and the sign-in is
+    asked of the program with the same environment."""
+    s = seated(enabled=False)
+    g = s.g
+    maker_keys = ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL")
+    stays = {
+        "FREESAIL_TEST_MARK": "kept",
+        "ANTHROPIC_LOG": "info",
+        "ANTHROPIC_BASE_URL": "http://127.0.0.1:9",
+        "OPENAI_ORG_ID": "an-organisation",
+        "CODEX_HOME": str(s.tmp / "codex-home"),
+        "HTTPS_PROXY_FOR_THE_TEST": "http://127.0.0.1:9",
+    }
+    for name in (*OTHER_DOORS_KEYS, *maker_keys):
+        s.monkeypatch.setenv(name, "not-a-key-only-a-test")
+    for name, value in stays.items():
+        s.monkeypatch.setenv(name, value)
+    had = dict(os.environ)
+    asked: list[dict[str, str]] = []
+    real_check = codex.signed_in_to_chatgpt
+
+    def check(cli: str, env: dict[str, str]) -> bool:
+        asked.append(dict(env))
+        return real_check(cli, env)
+
+    s.monkeypatch.setattr(codex, "signed_in_to_chatgpt", check)
+    given: list[dict[str, str]] = []
+    real_door = harbour_mod.Door
+
+    def recording(*a: Any, **kw: Any):
+        given.append(dict(kw["env"]))
+        return real_door(*a, **kw)
+
+    s.monkeypatch.setattr(harbour_mod, "Door", recording)
+    started = g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
+    assert started.status_code == 200, started.text
+    (env,) = given
+    (at_sign_in,) = asked
+    taken = set(OTHER_DOORS_KEYS) | set(maker_keys)
+    assert set(had) - set(env) == taken
+    assert set(had) - set(at_sign_in) == taken
+    for name, value in had.items():
+        if name not in taken and name != "PYTHONPATH":
+            assert env[name] == value, name
+    assert {k: env[k] for k in stays} == stays
+    # what the harbour adds for its own bridge, and nothing more
+    assert set(env) - set(had) <= {"PYTHONUTF8", "PYTHONUNBUFFERED", "PYTHONPATH"}
