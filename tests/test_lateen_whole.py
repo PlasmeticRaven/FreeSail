@@ -2773,17 +2773,18 @@ def _filled_and_ground(
 
 
 # "Gains nothing" by ground, in metres in the half hour: the road of a fill-away belayed and given
-# again is not ahead of the plain order's by more than this (the lead's nudge 235, JUDGEMENT; old:
-# not ahead at all). The xebec's measures, seed 7: 0.15 m behind in her air of 3.89 knots, and
-# 0.18 m ahead in 2.00 knots, both run below; the polacre's own measure (0.2 m behind) needs none,
-# so she takes none. The fault the test is for, the second order begun at once, was 55 m ahead on
-# the xebec and 544 m on the polacre when it was found; on today's tree, planted (the xebec's
+# again is not ahead of the plain order's by more than this, one rule for every ship's case (the
+# lead's nudges 235 and 290, JUDGEMENT; old: the xebec's alone, from nudge 235, and before it not
+# ahead at all). The fault the test is for, the second order begun at once, was 55 m ahead on the
+# xebec and 544 m on the polacre when it was found; on today's tree, planted (the xebec's
 # independent reader, 2026-12-18), it is caught on every case by time (`again_t >= plain_t`: 47 to
 # 76 s against 217 to 231) and by the waiting line, and by ground on the polacre alone (98.5 m
-# ahead; the xebec 23.5 m behind). The bound's edge, planted by a shift of her ground in the second
-# run: the xebec's case fails from 0.646 m, the case in 2 knots from 0.321 m (the old check failed
-# the first from 0.146 m, and the second as built).
-GAINS_NOTHING_M = {"xebec": 0.5}
+# ahead; the xebec 23.5 m behind). What the bound moves is the least gain of her ground in the
+# second run that fails each case, measured, seed 7 (each case's own gain, then old, then new):
+# the polacre 0.20 m behind, 0.202 m to 0.702; the xebec in her air of 3.89 knots 0.15 m behind,
+# 0.146 m to 0.646; the xebec in 2.00 knots 0.18 m ahead, failing as built to 0.321. No case of
+# the tartane's is here: her probe has no fore lateen to shift; one added takes the same rule.
+GAINS_NOTHING_M = 0.5
 
 
 @pytest.mark.parametrize(
@@ -2810,7 +2811,7 @@ def test_a_fill_away_belayed_and_given_again_waits_behind_the_work_handed_on_and
     plain_t, plain_y, _ = _filled_and_ground(_from(settled), False, probe, knots)
     again_t, again_y, events = _filled_and_ground(_from(settled), True, probe, knots)
     assert again_t >= plain_t, (plain_t, again_t)
-    assert again_y <= plain_y + GAINS_NOTHING_M.get(probe, 0.0), (plain_y, again_y)
+    assert again_y <= plain_y + GAINS_NOTHING_M, (plain_y, again_y)
     lines = [(e.kind, e.text) for e in events]
     waits = "'Fill away' will follow 'shift the foresail', which the hands are still at."
     assert ("evolution.waiting", waits) in lines, lines

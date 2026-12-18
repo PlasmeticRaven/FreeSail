@@ -44860,6 +44860,15 @@ The polacre joined the trunk first, so her branch keeps both sides' rows in ever
   - `tests/test_lateen_gale.py`, `REACHED_BY_MORE_THAN_ONE_MAST`: her two files beside the polacre's, her fore and main lateens forward of her mizen (old: the polacre's two).
   - `tests/test_sweeps.py`: `test_every_committed_ship_says_what_sweeps_she_carries` with `CARRIES_SWEEPS`, the King's xebec's sixteen and the words that say working them is not yet in the game (old: `test_every_committed_ship_says_she_carries_none`, untrue with hers on it). A file that lists sweeps and is not in the table fails, and so does one in it that lists none. Her trader lists none and says so.
   - The two renames go with their entries in `tests/conftest.py`'s `EVERY_HULL_TESTS` (neither has a row in `tests/timings.csv`).
+- **`GAINS_NOTHING_M`, one rule for every ship** (the lead's nudge 290): 0.5 m for every case of the fill-away belayed and given again (old: `{"xebec": 0.5}`, the xebec's cases alone, the polacre's unbounded). Accepted as a change in how the test protects, not what: the fault it exists for, the second order begun at once, is caught twice over on every case, by time and by the waiting line. What moves is the least gain of her ground in the second run that fails each case, measured on today's tree, seed 7 (each case's gain, then old, then new):
+
+  | Case | Her gain | Old: fails from | New: fails from |
+  |---|---|---|---|
+  | The polacre, hove to in 12 kn | 0.20 m behind | 0.202 m | 0.702 m (planted: 0.701 passes, 0.703 fails) |
+  | The xebec probe, in her air of 3.89 kn | 0.15 m behind | 0.146 m | 0.646 m |
+  | The xebec probe, in 2.00 kn | 0.18 m ahead | fails as built | 0.321 m |
+
+  The tartane has no case in this test (her probe has no fore lateen to shift); one added takes the same rule. A tolerance of the game's, not the machine's: the lead tells the owner.
 
 ## Package 90, the polacre (2026-12-10)
 Her module, `tools/ships/polacre.py`, writes `data/ships/polacre.yaml` (the trader *San Antonio*, sixteen) and `data/ships/polacre-of-war.yaml` (*Angel de la Guarda*, seventy-one), one hull and one rig in two files (Pol-D; her report, `docs/design/Report-Package90-Polacre.md`). Every figure below is measured on her files at seed 7, by the wind on the starboard tack under plain sail, all hands called, unless it says otherwise. Every other ship file stays byte for byte (`python tools/gen_ships.py` into scratch, `cmp`).
