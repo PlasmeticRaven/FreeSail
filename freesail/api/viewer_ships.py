@@ -14,7 +14,8 @@ What is served of each, the nearest first:
   id: a vessel's id is often her name (the naval cruise's `lark`), and her name is served only
   as the lookout has made it out (`name`, the reading's own), with her `made_out` level;
 - what the deck can see of her (`snap`, in the snapshot's own shape): her sails and spars, her
-  guns and the rounds they fired, her shot holes, the apparent wind at her; her lines within
+  guns as an eye sees them (housed or run out, never loaded nor their count: nudge 291) and the
+  rounds she fires as they are fired, her shot holes, the apparent wind at her; her lines within
   `LINES_M` and her flags within `FLAGS_M` (the pilot's distances, the lead's nudge 203); her
   lights and her night signals as she shows them, with neither their book nor their meaning
   (the lead's ruling 8: reading a signal is a station's work with its book);
@@ -41,6 +42,9 @@ from freesail.api import queries, viewer_flags, viewer_guns
 SHIPS_SERVED = 4  # the pilot page's SHIPS_MAX: the nearest four are drawn, and served
 LINES_M = 1_500.0  # her lines within this (the pilot's distance, nudge 203)
 FLAGS_M = 4_000.0  # her flags and hoists within this (the pilot's distance, nudge 203)
+# her shot holes within this, as her lines are (the lead's nudge 291, should (a): her state by
+# distance; a hole a foot across is not seen from a mile and more, judgement)
+HOLES_M = LINES_M
 
 _KEYS: weakref.WeakKeyDictionary[Any, dict[str, str]] = weakref.WeakKeyDictionary()
 _COPIES: weakref.WeakKeyDictionary[Any, _Copies] = weakref.WeakKeyDictionary()
@@ -158,8 +162,31 @@ def _rig(ship: Any, state_of: Any, near: bool) -> dict[str, Any]:
     }
 
 
+# What an eye sees of another ship's guns (the lead's nudge 291, must 3): each gun housed, run out
+# or cast loose, its port shut by the sea, a pivot's training; never whether it is loaded, how
+# many rounds it has fired, nor the tick of its last: those are her gunner's books. A round she
+# fires is seen as it is fired: her rounds of the last half minute, each its gun, its tick and its
+# moment, and not whether it was a signal's (a blank and a shotted round look alike).
+SEEN_GUN_FIELDS = ("id", "state", "shut", "train_deg")
+SEEN_ROUND_FIELDS = ("gun", "tick", "moment")
+
+
+def _seen_guns(snap: dict[str, Any]) -> dict[str, Any]:
+    """Her guns and rounds as an eye sees them (`SEEN_GUN_FIELDS`, `SEEN_ROUND_FIELDS`)."""
+    snap["guns"] = [{k: g[k] for k in SEEN_GUN_FIELDS if k in g} for g in snap.get("guns", [])]
+    snap["rounds"] = [
+        {k: r[k] for k in SEEN_ROUND_FIELDS if k in r} for r in snap.get("rounds", [])
+    ]
+    return snap
+
+
 def _seen(world: Any, ship: Any, snap: dict[str, Any], range_m: float) -> dict[str, Any]:
-    """Her flags within `FLAGS_M`, and her lights and night signals, as she shows them."""
+    """Her flags within `FLAGS_M`, and her lights and night signals, as she shows them; her guns
+    and rounds as an eye sees them (`_seen_guns`)."""
+    _seen_guns(snap)
+    if range_m > HOLES_M:
+        # her shot holes, and whether plugged, only within the near band (should (a))
+        snap["damage"] = {"holes": []}
     near = range_m <= FLAGS_M
     snap["flags"] = viewer_flags.flags(world, ship) if near else []
     snap["hoists"] = viewer_flags.hoists(world, ship) if near else []
@@ -239,10 +266,31 @@ class _Copies:
             },
         }
         out.update(_rig(ship, queries._sail_state, range_m <= LINES_M))
+        _guns_as_made_out(world, vessel, ship)
         out["guns"] = viewer_guns.snapshot_guns(ship.guns.values(), ())
         out["rounds"] = []
         out["damage"] = {"holes": []}
         return _seen(world, ship, out, range_m)
+
+
+def _guns_as_made_out(world: Any, vessel: Any, ship: Any) -> None:
+    """A far ship's copy's guns as the lookout has made them out (the lead's nudge 291, should
+    (b): the copy showed them housed after the lookout said she ran them out): run out on the
+    side she shows us once he has said so (`Lookout._making_ready`), else housed."""
+    from freesail.world.geo import bearing_and_distance
+
+    said = (getattr(getattr(world, "lookout", None), "_ready_said", None) or {}).get(
+        f"sail:{vessel.id}"
+    ) or {}
+    out = said.get("guns") is True
+    side = None
+    if out and getattr(world, "position", None) is not None:
+        to_us, _d = bearing_and_distance(vessel.position, world.position)
+        off = (to_us - float(vessel.heading_deg) + 180.0) % 360.0 - 180.0
+        side = "starboard" if off > 0 else "larboard"
+    for g in ship.guns.values():
+        shown = out and getattr(g, "side", None) in (side, None)
+        g.cast_loose = g.run_out = shown
 
 
 def _copies(world: Any) -> _Copies:
@@ -307,9 +355,30 @@ def ships(world: Any) -> list[dict[str, Any]]:
     return out
 
 
+# The fields of her drawing, exactly (the lead's nudge 291, must 1): her parts and their sizes in
+# her own frame and nothing that names her. Her name is served only as the lookout has made it
+# out, in the snapshot's `ships` (`name`); a far ship's copy carries her ship file's name, which
+# is no name of hers at all (the naval cruise's Lark served as "Sherbourne").
+DRAWING_FIELDS = frozenset(
+    {"rig", "hull", "spars", "sails", "lines", "groups", "aliases", "guns", "ports", "boats"}
+)
+DRAWN_BOAT_FIELDS = frozenset({"id", "towed", "length_m"})
+
+
+def drawing(ship: Any) -> dict[str, Any]:
+    """Her drawing as a page is served it: `queries.ship_graph` with her name left out, and her
+    boats by their part and length alone (a boat's name is her ship's: "the Renard's launch")."""
+    graph = {k: v for k, v in queries.ship_graph(ship).items() if k in DRAWING_FIELDS}
+    if "boats" in graph:
+        graph["boats"] = [
+            {k: v for k, v in b.items() if k in DRAWN_BOAT_FIELDS} for b in graph["boats"]
+        ]
+    return graph
+
+
 def graph_of(world: Any, key: str) -> dict[str, Any] | None:
-    """Her drawing (`queries.ship_graph`) by the key this World serves her under, only while she
-    is in sight; None for any other key."""
+    """Her drawing (`drawing`) by the key this World serves her under, only while she is in
+    sight; None for any other key."""
     vid = _vessel_of_key(world, key)
     if vid is None:
         return None
@@ -319,5 +388,5 @@ def graph_of(world: Any, key: str) -> dict[str, Any] | None:
         hull = getattr(vessel, "crew", None)
         awake = hull is not None and getattr(hull, "awake", False)
         ship = hull.ship if awake else _copies(world).ship_of(vessel)
-        return queries.ship_graph(ship) if ship is not None else None
+        return drawing(ship) if ship is not None else None
     return None

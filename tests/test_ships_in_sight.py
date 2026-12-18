@@ -71,6 +71,13 @@ def test_a_ship_in_sight_is_served_where_she_truly_lies_from_her_under_a_key_of_
     graph = viewer_ships.graph_of(w, s["key"])
     assert graph is not None and graph["sails"]
     assert viewer_ships.graph_of(w, "sail-00000000") is None
+    # her drawing names her not at all, by the exact set of its fields (the lead's nudge 291,
+    # must 1: it served "Renard", and a far ship's copy her file's name): a field added later is
+    # this test changed, and seen at a gate
+    assert set(graph) == viewer_ships.DRAWING_FIELDS - ({"boats"} - set(graph)), sorted(graph)
+    assert all(set(b) == viewer_ships.DRAWN_BOAT_FIELDS for b in graph.get("boats", []))
+    drawn = " ".join(_strings(graph)).lower()
+    assert "renard" not in drawn and v.id.lower() not in drawn
     # the snapshot carries the same
     snap = queries.snapshot(w)
     assert [x["key"] for x in snap["ships"]] == [s["key"]]
@@ -157,3 +164,64 @@ def test_none_are_served_on_the_plane():
     w = make_world(7, "data/ships/frigate-36.yaml", Scenario())
     w.run(10)
     assert viewer_ships.ships(w) == [] and queries.snapshot(w)["ships"] == []
+
+
+def test_her_guns_are_served_as_an_eye_sees_them_and_her_rounds_as_they_are_fired():
+    """The lead's nudge 291, must 3: another ship's guns were served with whether each was loaded,
+    its rounds fired and the tick of its last, at any range in sight (the Renard at 1,389 m, 9 of
+    14 loaded). An eye sees a gun housed or run out and its port; a round as it is fired. Near
+    (her hull awake) and far (her copy) alike; and the rounds' own fields."""
+    for cables in (6.0, 30.0):
+        w, _v = _with_a_cutter(cables)
+        w.run(60)
+        (s,) = viewer_ships.ships(w)
+        guns = s["snap"]["guns"]
+        assert guns and all(set(g) <= set(viewer_ships.SEEN_GUN_FIELDS) for g in guns), guns[0]
+        assert all("state" in g for g in guns)
+        assert all(set(r) == set(viewer_ships.SEEN_ROUND_FIELDS) for r in s["snap"]["rounds"])
+    books = {
+        "guns": [
+            {
+                "id": "g1",
+                "state": "run out",
+                "loaded": True,
+                "shut": False,
+                "fired": 3,
+                "last_fired_tick": 90,
+            }
+        ],
+        "rounds": [{"gun": "g1", "tick": 90, "moment": 0.25, "signal": True}],
+    }
+    seen = viewer_ships._seen_guns(books)
+    assert seen["guns"] == [{"id": "g1", "state": "run out", "shut": False}]
+    assert seen["rounds"] == [{"gun": "g1", "tick": 90, "moment": 0.25}]
+
+
+def test_a_far_ships_guns_are_drawn_as_the_lookout_has_made_them_out():
+    """Should (b): a far ship's copy showed her guns housed even after the lookout said she ran
+    them out. The copy follows what he has made out (`Lookout._making_ready`'s record): run out
+    on the side she shows us once he has said so, housed before."""
+    w, v = _with_a_cutter(30.0)
+    w.run(60)
+    (s,) = viewer_ships.ships(w)
+    assert v.crew is None and all(g["state"] == "secured" for g in s["snap"]["guns"])
+    said = w.lookout.__dict__.setdefault("_ready_said", {})
+    said.setdefault(f"sail:{v.id}", {})["guns"] = True
+    (s,) = viewer_ships.ships(w)
+    states = [g["state"] for g in s["snap"]["guns"]]
+    assert "run out" in states and "secured" in states, states  # the side she shows us alone
+    said[f"sail:{v.id}"]["guns"] = False
+    (s,) = viewer_ships.ships(w)
+    assert all(g["state"] == "secured" for g in s["snap"]["guns"])
+
+
+def test_her_shot_holes_are_served_only_within_the_near_band():
+    """Should (a): her state by distance, as her lines and flags already are: her shot holes only
+    within `HOLES_M`."""
+    for cables, near in ((6.0, True), (18.0, False)):
+        w, v = _with_a_cutter(cables)
+        w.run(60)
+        snap = {"damage": {"holes": [{"at": [1.0, 2.0, 3.0], "plugged": False}]}, "guns": []}
+        ship = viewer_ships._copies(w).ship_of(v)
+        seen = viewer_ships._seen(w, ship, snap, (6.0 if near else 18.0) * 185.2)
+        assert bool(seen["damage"]["holes"]) is near
