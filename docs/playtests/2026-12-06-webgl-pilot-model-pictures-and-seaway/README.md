@@ -1,8 +1,9 @@
 # The WebGL pilot: the model's pictures (f) and the seaway (h), on the owner's machine (6 December 2026)
 
-Both were looked at on the coordinating machine, on the owner's own card, at a device pixel ratio
-of 1. The pilot's branch, `claude/pkg-90-webgl-pilot`, is never to be merged. The scenarios
-and the launcher are scratch files, never committed.
+Both were looked at on the coordinating machine, on the owner's own card (`ANGLE (NVIDIA, NVIDIA
+GeForce RTX 4090 Direct3D11)`, a device pixel ratio of 1). The pilot's branch,
+`claude/pkg-90-webgl-pilot`, is never to be merged. The scenarios and the launcher are scratch
+files, never committed.
 
 ## 1. The model captain's picture at the pilot's standard (experiment (f), at 1368120a)
 
