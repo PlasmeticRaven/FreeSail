@@ -1,7 +1,7 @@
 """The seat through a command-line agent, mended (package 148; truths 7-980 to 7-989).
 
 The harbour starts a session of another maker's command-line agent for one station, with
-the game's MCP bridge as its only tool server (`freesail/agents/codex.py`,
+the game's MCP bridge as the one tool server the launch configures (`freesail/agents/codex.py`,
 `docs/agents/Harness.md` section 19c). **No test here starts that program or reaches a
 network**: the program is a stub written by this file, a script that answers the sign-in
 check in the words the launcher looks for and then waits to be stopped. What a seat is
@@ -220,8 +220,9 @@ def test_truth_7_980_the_seats_opening_invites_and_names_the_freedoms_and_gives_
 # The whole set the launch relies on, written here apart from the launcher: a seat's
 # session is one ephemeral, non-interactive run that reads none of the owner's own
 # configuration, in a read-only sandbox, asks no approval, has no shell, hooks, plugins,
-# apps or agents of its own, searches no web, is held to the owner's sign-in, and has one
-# tool server, the game's, whose tools alone are approved.
+# apps or agents of its own, searches no web, is held to the owner's sign-in, and is
+# configured with one tool server, the game's, the one whose tools are approved. (What the
+# program still offers a session beyond these is not known here: Harness.md, 19c.)
 SUBCOMMAND = "exec"
 BARE = ["--ephemeral", "--skip-git-repo-check", "--ignore-user-config"]
 VALUED = {"--sandbox": "read-only", "--color": "never"}
@@ -875,3 +876,77 @@ def test_the_argv_a_seat_is_started_with_is_what_the_launcher_built_and_json_is_
     (door,) = s.doors()
     raw = next(a for a in door.argv if a.startswith("mcp_servers.freesail.args="))
     assert json.loads(raw.partition("=")[2]) == bridge_args_of(door.argv)
+
+
+# ---------------------------------------------------------------------------
+# What the program's own listing brought (the lead's note of 18 December 2026): the
+# settings are given by a switch the program reads as TOML and, failing that, takes as
+# a literal string in silence; and a program that refuses a switch ends at once.
+# ---------------------------------------------------------------------------
+
+
+def test_a_value_the_settings_cannot_carry_is_refused_and_never_handed_over_to_be_misread(
+    tmp_path,
+):
+    """The program reads a setting given on its command line as TOML and, where that
+    fails, takes the text as a literal string without a word. So the launcher reads back
+    every string and list it writes, and a name that would not come back as it went (here
+    a character TOML's strings do not carry, which JSON writes bare) is refused in words:
+    no command line is built for it. The harbour refuses such a name before this, at the
+    control; this is the launcher's own guard, for a caller that is not the harbour."""
+    for where in ("station", "ship", "model"):
+        names = {"station": "watcher", "ship": "", "model": MODEL} | {where: "look\x7fout"}
+        with pytest.raises(ValueError, match="a character the session's settings cannot carry"):
+            codex.seat_command(
+                "agent",
+                tmp_path,
+                "http://localhost:8000",
+                names["station"],
+                names["ship"],
+                names["model"],
+            )
+    # and the text refused is one TOML does not read, so the silence was there to fall into
+    with pytest.raises(tomllib.TOMLDecodeError):
+        tomllib.loads('v = "look\x7fout"')
+
+
+REFUSING_STUB = """#!{python}
+import sys
+if sys.argv[1:3] == ["login", "status"]:
+    print("Logged in using ChatGPT")
+    raise SystemExit(0)
+print("error: unexpected argument found", flush=True)
+raise SystemExit(2)
+"""
+
+
+def test_a_program_that_refuses_what_it_is_started_with_seats_nobody_and_its_exit_is_told(
+    seated,
+):
+    """A build of the program that refuses a switch or a setting of the launch ends at
+    once with a code of its own. Nobody is seated by it: the seat is held and not
+    admitted, the session's door is given up, and the director is told in words that the
+    session ended, with the code, and that the program may have refused what it was
+    started with; what the program said is in the harbour's pane. No second session is
+    started for the same seat."""
+    s = seated(enabled=True)
+    Path(s.stub).write_text(REFUSING_STUB.format(python=sys.executable), encoding="utf-8")
+    s.grant()
+    g = s.g
+    told = seat_a_director(g)
+    assert director.direct(
+        g.world, f"seat: {MODEL} as watcher for 20 samples via codex"
+    ).startswith("Done")
+    s.harbour.tend_seats()
+    (door,) = s.doors()
+    assert door.proc.wait(timeout=30) == 2
+    s.harbour.tend_seats()
+    (notice,) = [n for n in told() if "ended" in n]
+    assert "The session started for MCP seat 1 ended (exit code 2: its program may have " in notice
+    assert "refused what it was started with). Its status and output are in the harbour." in notice
+    held = director_seats(g.world)["own/watcher"]
+    assert "admitted" not in held
+    s.harbour.tend_seats()
+    assert len(s.doors()) == 1 and not door.running  # no second session for the seat
+    door._reader.join(timeout=30)
+    assert "error: unexpected argument found" in door.lines  # in the harbour's pane

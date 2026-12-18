@@ -265,6 +265,18 @@ def _no_control_characters(what: str, name: str) -> None:
         )
 
 
+def _exit_code_words(code: int | None) -> str:
+    """How a session's program ended, for the director's word of it: its exit code, and for
+    any code but 0 that the program may have refused what it was started with (a program
+    that refuses a switch or a setting ends at once with such a code, the seat never
+    taken)."""
+    if code is None:
+        return ""
+    if code == 0:
+        return " (exit code 0)"
+    return f" (exit code {code}: its program may have refused what it was started with)"
+
+
 class Door:
     """The API door or the local runner, started with its own command line as a subprocess
     of the server (package 59, item 3): its output kept for the harbour's pane, a line
@@ -1600,7 +1612,8 @@ class Harbour:
                         self.seat_doors[key] = None, number
                         self._tell_director(
                             world,
-                            f"The session started for MCP seat {door.seat_number} ended. "
+                            f"The session started for MCP seat {door.seat_number} ended"
+                            f"{_exit_code_words(door.proc.returncode)}. "
                             "Its status and output are in the harbour.",
                         )
                     continue

@@ -1,6 +1,7 @@
 """A seat through a command-line agent: one private session of the agent's own program,
-started by the harbour for one station, with the game's MCP bridge as its only tool server
-(package 148; `docs/agents/Harness.md`, section 19c).
+started by the harbour for one station, with the game's MCP bridge as the one tool server
+the launch configures (package 148; `docs/agents/Harness.md`, section 19c). What tools the
+program itself still offers such a session is not known to this project: see that section.
 
 The program is another maker's command-line agent, signed in on the owner's own account.
 Its name, its flags, its feature names and its configuration keys are this file's and no
@@ -19,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 # The seat's opening words (truth 7-980). The project invites a model to a station and
@@ -112,6 +114,24 @@ def signed_in_to_chatgpt(cli: str, env: dict[str, str]) -> bool:
     return result.returncode == 0 and SIGNED_IN_WORDS in result.stdout
 
 
+def _as_toml(value: str | list[str]) -> str:
+    """A string or a list of strings as the program is to read it. The program reads a
+    setting given on its command line as TOML and, where that fails, takes the text as a
+    literal string and says nothing: so a value written here is read back here, and one
+    that would not come back as it went (a character TOML's strings do not carry) is
+    refused rather than handed over to be misread."""
+    text = json.dumps(value, ensure_ascii=False)
+    try:
+        back = tomllib.loads(f"v = {text}")["v"]
+    except tomllib.TOMLDecodeError:
+        back = None
+    if back != value:
+        raise ValueError(
+            "a name or a path of this launch holds a character the session's settings cannot carry"
+        )
+    return text
+
+
 def seat_command(
     cli: str,
     root: Path,
@@ -147,9 +167,9 @@ def seat_command(
         bridge_args.append(f"--harbour-mcp={harbour_mcp}")
     overrides = {
         **CONFINING_OVERRIDES,
-        "mcp_servers.freesail.command": json.dumps(sys.executable, ensure_ascii=False),
-        "mcp_servers.freesail.cwd": json.dumps(str(root), ensure_ascii=False),
-        "mcp_servers.freesail.args": json.dumps(bridge_args, ensure_ascii=False),
+        "mcp_servers.freesail.command": _as_toml(sys.executable),
+        "mcp_servers.freesail.cwd": _as_toml(str(root)),
+        "mcp_servers.freesail.args": _as_toml(bridge_args),
         "mcp_servers.freesail.required": "true",
         "mcp_servers.freesail.tool_timeout_sec": f"{tool_timeout:g}",
         "mcp_servers.freesail.default_tools_approval_mode": '"approve"',
