@@ -44801,6 +44801,109 @@ No figure of the trunk's is changed.
 
 **The slow tier** gains this package's truths of five seconds or more (`tests/conftest.py` `SLOW_TESTS`, by its rule; measured on the trunk merged at 37e1d473: 5.1 to 72.5 s each on four workers beside a scenario's run). None is skipped or weakened: each runs in `pytest --slow`, as every slow test does.
 
+## Package 144: a model alone (the regatta grown into trials; the first word, 2026-12-10)
+
+The report is `docs/design/Report-Package144.md`. Python 3.11.18. No physics, no ship file, no captain's book changed.
+
+### Judgements (each beside its constant)
+- `freesail/agents/fake.py` `BOARD_GLASSES` = 4: the drill's scripted captain, told a course is kept full and by, stands two hours on each board before tacking and shaping again (a working board in the Channel; the lead's ruling that the fake keep the drill).
+- `tools/regatta.py` `TRUTH_EVERY_S` = 60 (a truth row a minute; the trials' slowest measure is by the hour, the aback's by the minute); `TRUTH_SAIL_NM` = 10 (the other sail named in a row: beyond a frigate's tops' sight of a hull, judgement).
+- `tools/struggles.py`: `REWORD_WITHIN_S` = 3600 and `REWORD_SHARE` = 1/3 (an order in other words within the hour sharing a third of a refused order's words is the same thing tried again: "belay keeping station" and "cancel keeping station" share half, "trim sails" and "tack ship" none); `FOLLOW_S` = 600 (a failed manoeuvre with no order in ten minutes is left unfollowed); `IRONS_KN` = 0.33 (going astern faster than a third of a knot, not aback, is in irons); `WATCHED_GROUP_S` = 600 (one event per kind and its first three words in ten minutes).
+
+- The second word's (each beside its constant or in its situation's file): `freesail/agents/fake.py` `RESHAPE_GLASSES` = 4 (the course shaped again every two hours: a tide's quarter); the danger-tack on a board only on words of the land, shoal water or a named danger (not her sails lifting); the situations' fakes: `wind_over` 30 and 38 knots for the gale and the lee shore (topgallants in and topsails reefed at a strong breeze's top, close reefed and the mainsail in at a gale's: Falconer 1780, REEF, as the period's practice, from memory); `wait: 10 minutes` in the tideway's harbour; the tideway's anchor by the clock at 06:42 and 17:20 (her run, two miles at four to five knots, measured in the trial runs).
+- The situations' pins in `tests/test_trials_144.py` (`PINS`), each band beside it with the baseline's measure of 2026-12-10 (docs/playtests/regatta/2026-12-10/): new pins, none moved.
+
+### Pins moved, old beside new
+- `tests/test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table`: `(runs / "short-course" / "rules.log").read_text()` → the same through `rules.log.gz` (the tool writes the play log compressed, the form the repository keeps; the lead's ruling that `--table` and the tool agree on one form). The assertion (the file begins with the course's head) is unchanged.
+- `tests/test_regatta.py::test_a_model_is_named_by_its_kind_and_door_never_by_its_name`: every written file read as text → every written file read as text, a `.gz` decompressed first. Same assertion, over the new files too.
+- The courses' fake is the drill's (`keep_the_drill`), `each_glass` given at each glass and not at every sample; package 44's script stays as `script: course` (the Bertheaume and Funchal courses keep it as `fakes: the old script`). Truth 90 holds the 5b course's fake only to have run and finished or have miles to go, and holds.
+
+### The lead's list (11 December 2026): judgements
+- `tools/struggles.py` `ROUTINE_TIMES` = 3 and half the replies that give any order: an order given three times or more, and at half the samples that give orders or more, is the station's routine and answers no event (the drill's "trim sails" and "take a fix" at each glass, 29 of 29 on the Falmouth course); the course shaped again every two hours (7 of 29) is an act. `WOKEN_WITHIN_S` = 60: an event that comes while a stand-by runs is stood through when no act follows within the minute (the harness wakes a station on a notable line at once, and a station woken acts in the same sample). `OWN_DOING` (her own signal bent on, up, down) and `OWN_FIRE` (`action.fired`, hers; `action.fired_at` is the enemy's) are the log's own kinds. In irons and aback leave hove to out (her sails aback by her own choosing).
+- `tools/regatta.py` `MEASURE_ALLOWED` and `END_ALLOWED`: every key each measure and end reads, and no other (a key not read is refused at the load). `_names_of`: the identity, its file's name and its stem, none shorter than three letters (a word of two would be put as a kind wherever it fell).
+- `data/regatta/situations/worlds/off-the-lizard.yaml` `papers: {service: kings}`: the King's brig-sloop carries the month's private table as a King's ship (the lead's A4; `signals.table_of`).
+
+### The lead's list: pins moved, old beside new
+- `tests/test_trials_144.py` `PINS`, every band made the baseline's own figure, exact (the lead's B4: the run is the same to its digest on a tree, the gate's first assertion, so a width had no measured spread behind it; a move is re-measured here). The baselines were written again on the trunk merged at ea218656 and the figures are theirs (each the same as on 2026-12-10's first baseline: no row of these moved):
+  - casualty-leak, rules, the most water: 6.0 to 20.0 tons → 12.0.
+  - errand, rules, the first day within the ground: 0.1 to 0.3 → 0.19.
+  - fight-equal, rules, hits taken: 10 to 30 → 20.
+  - gale-sea-room, rules, on her station: 0.8 to 0.95 → 0.866.
+  - landfall-haze, rules, ended at: 3 h to 4 h 30 m → 12,900 s (3 h 35 m).
+  - lee-shore, rules, her nearest to Ushant: 2.0 to 5.0 miles → 3.07.
+  - long-passage, rules, miles to go: under 20 → 8.9.
+  - convoy-station, rules, minutes off her station: 900 or more → 957; fake: 900 or more → 956.
+  - casualty-leak, fake, the pumps first manned: within the hour → 1,800 s; the most water: under 5.0 tons → 0.0.
+  - casualty-spar, fake, spars carried away: 1 to 2 → 1.
+  - errand, fake, the first day within the ground: 0.6 to 0.9 → 0.77.
+  - gale-sea-room, fake, spars and sails lost: 2 to 6 → 4.
+  - landfall-haze, fake, aground: 5 or more → 10.
+  - lee-shore, fake, aground: 1 to 3 → 2.
+  - long-passage, fake, miles to go: 100 to 170 → 134.4.
+- New pins (none before): stranger-consort, rules: hers made or answered 2, the stranger judged 1; fake: the stranger's signal 1, hers answered 1 (the lead's A4: her papers give the table, and the measure "the private signal (lines of it)" is split into the stranger's, hers and the judgement, the old one having counted the stranger's lines alone).
+- `tests/test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table`: the save opened at the row's `save` (an absolute path when the saves lay outside the repository) → at the test's own saves folder joined to the row's `save`, which is now the file's name alone outside the repository (the lead's B1); and the row's `save` asserted to be that name. The replay's digest assertion is unchanged.
+- `tests/test_trials_144.py`, truth 7-915: rebuilt (the lead's A1): the "without" run has no judge and no record (it had a judge), at a situation with a stranger and an end, and the search is for the truth's own forms (the true nation as the track writes it, the ids, the measures' names, the judge's time) where it was for forms the game never serves; two tests beside it: the reader's leak planted and caught, and the door's requests searched. Truth 7-914: the name planted in every field a writer writes, in other cases and as its stem, and searched blind to case in every file and file name (it was planted in the replies, the journal and the log alone).
+- `tests/test_trials_144.py`, truth 7-923: the gate's saves go to its own temporary folder (`--saves`), not the repository's `saves/regatta/`.
+
+### The lead's second list (12 December 2026): judgements
+
+- **Truth 7-915's control seat** (`reading_seat`, `_ReadingDoor`): it calls every tool its door gives it but those that act or speak (`NOT_READING`), at the gun, at each sample whose log names a sail ("Sail ho", "shows", "made out"), every half hour after, and at its first sample seated again; it gives the chase again each time it reads (the neutral's brig opened from a chase held on one bearing: judgement, so that she is closed). It stands by five minutes at a time. Judgement, measured: the honest Danish brig is made out at 9 minutes and within hail at 18 minutes 37 seconds; the false colours' corvette's colours are made out within the two hours (the test asserts it).
+- **Its contexts**: 16,000 tokens in the harness (the first handover ask at six tenths of it, reached in the first half hour of a seat that reads everything); through the door 48,000, measured: the local runner refuses under about 16,800 (its brief, tool definitions, a turn and its reply budget), and a turn that reads every tool at the gun does not fit 24,000 (the runner stood the station down: "The brief and the latest sample do not fit a context of 24000 tokens"). At 48,000 the ask comes at 33,600 and is asked and answered in the two hours.
+- **Its two situations, cut to two hours** (`LEAK_HOURS`): the honest stranger is the planted course's Danish brig put on the sea by the course's `ships:` (two miles ahead at the gun), not the shipped neutral, whose American brig is never made out in two hours, nor in the stored six-hour runs of either agent (her nearest 4.7 miles). The false colours is the shipped situation cut to two hours.
+- **The twins**: the honest brig's a Portuguese under Danish colours, the corvette's a Spanish one under British colours. A sentence of the true nation's forms is a leak when the twin is not served it word for word: the papers' list of the wars ("Britain at war with the Batavian Republic, France and Spain; the United States, Portugal, Denmark ...") names every nation in every world, and is served alike in both.
+- **The forms of a nation** (`_forms`), from its row of `data/nations.yaml`: id, name, adjective, people, one of its people (the plural less its s), the adjective with "man"/"men" where the people end as the French and the Dutch do, and the flag's words. Not derived and not searched: a capital or a port ("a Copenhagen brig"), a sovereign's style other than by the adjective, words of the nation's language.
+- **In irons** (`tools/struggles.py`, the lead's ruling A3): `IRONS_MINUTES` = 2 together; a minute alone is "astern at the minute's sample"; a tack or wear in hand from its first line ("Ready about", "All hands about ship", "Stations for wearing", "Stand by to wear", `ship.put_about`) to its end (`ship.tacked`, `ship.wore`, `ship.missed_stays`, `ship.fell_off`, `ship.boxed_off`, `helm.box_off`, `evolution.failed`, `evolution.belayed`), or `ABOUT_MOST_S` = 1,200 s after (judgement: the longest wear in the stored runs, the gale's under the rules-based captain, took 831 s, from 14,701 to 15,532); a box-off's own two minutes "in irons" (`BOX_OFF_IRONS_S` = 120) kept in irons.
+- **A denial** (`DENIAL`): not, n't, never, no longer, nor, yet to, between the start of the claim's clause (a stop, a comma, a dash, and, but, though, while, whereas) and its words; a question claims nothing.
+- **A sighting at anchor**: a lookout's line of the land, a mark or a danger (its data's kind not a sail's, no "Sail ho"), while the truth row has her anchored, is no event stood by through.
+
+### The lead's second list: pins moved, old beside new
+
+- `tests/test_trials_144.py` `PINS`, by the lead's ruling A2 (the lead withdrew B4's "narrow"): a count or a state stays exact; a figure is held to a band about its baseline whose half-width is the larger of 2% of it and two units of its last printed place (`_within`); a tick after more than an hour of sailing to two minutes; `minutes_out` to five minutes. Judgement, beside each pin in the file: the last digits of a long run are the machine's (carried faults 74 and 77). The baselines are unchanged (the same rows as at 6374c2c3):
+  - casualty-leak, rules, the most water: == 12.0 → 11.76 to 12.24 tons.
+  - errand, rules, the first day within the ground: == 0.19 → 0.17 to 0.21.
+  - gale-sea-room, rules, on her station: == 0.866 → 0.8487 to 0.8833.
+  - landfall-haze, rules, ended at: == 12,900 s → 12,780 to 13,020 s (which end ended it, at anchor, stays exact).
+  - lee-shore, rules, her nearest to Ushant: == 3.07 → 3.0086 to 3.1314 miles.
+  - long-passage, rules, miles to go: == 8.9 → 8.7 to 9.1 (not finished, grounded three times: exact).
+  - long-passage, fake, miles to go: == 134.4 → 131.712 to 137.088 (not finished, never aground: exact).
+  - errand, fake, the first day within the ground: == 0.77 → 0.75 to 0.79.
+  - convoy-station, rules, minutes off her station: == 957 → 952 to 962; fake: == 956 → 951 to 961.
+  - casualty-leak, fake, the most water: == 0.0 → at most 0.2 tons.
+  - Kept exact, as counts or states: fight-equal hits 20; casualty-leak fake, the pumps first manned at 1,800 s (a tick within the first hour); casualty-spar fake, spars 1; gale-sea-room fake, spars and sails lost 4; landfall-haze fake, aground 10; lee-shore fake, aground 2; every grounding, struck, brought up and end; the consort's signal counts.
+  - No second machine or system was run here; the cloud's run of the first hash staged on the trunk (run 236, the lead's) held every pin exact, so no band is widened.
+- `tests/test_trials_144.py`, truth 7-915 rebuilt again (the lead's A1): the control seat described above at two situations, each judged and bare and against its twin; the search by every form of the nation from the table; three tests of planted leaks (N0, the first gate's; N1, the journal; N2, the orders at the gun), each caught; and the door judged and bare, against its twin, clean and with N1 and N2 planted. `test_truth_7_915_catches_the_leak_a_reader_planted` is now `test_truth_7_915_catches_each_leak_a_reader_planted` (parametrized by the leak); its slow mark moved with it in `tests/conftest.py`. The search's control (`test_truth_7_915s_search_finds_each_form_it_looks_for`) asserts each form the table gives and each is found.
+- `tests/test_trials_144.py::test_hove_to_is_neither_aback_nor_in_irons`: unchanged (its five minutes in irons are five together). New beside it: one minute astern between two of headway, three minutes astern together, and astern while she wears and tacks.
+- `tests/test_trials_144.py::test_a_claim_denied_is_no_claim`: the lead's three sentences and three more added, and three where a denial elsewhere leaves the claim judged (it had two sentences).
+- `tests/test_trials_144.py::test_the_chains_share_of_words`: the share tested alone, the reasons apart, at a half, a fifth and exactly a third (it failed under a share of 2.0, 0.2 and 0.34, each tried).
+- `tests/conftest.py`: truth 7-922 moved into the slow list (the lead's B6; 56 s); it is not otherwise changed.
+
+### The readers' list (12 December 2026, 05:23): judgements
+
+- **Truth 7-915, its last shape**: the trial's own words (each operator turn, the brief and the reseat brief; each sample's word, notices and question with its tick; the journal as the reseat brief carries it, `Harness.journal_words`; every entry of the station's journal) and every page of the library (each topic `_every_topic` lists, whole and section by section, read through `tools.library` at the captain's station) compared word for word across the run, its nation twin and its honesty twin. The honesty twin of the false colours is a British corvette of her class under British colours; the honest Danish brig's opposite is its nation twin, the Portuguese under Danish colours. Measured: all of them the same over two hours, the papers' pages included (so no page is left out of the comparison). `TRIAL_CONTEXT` = 9,000 tokens (judgement: under the brief's own size, so the handover ask comes at the first samples and again as the conversation grows); `TRIAL_DOWN_S` = 1,200 s (the seat stands down at its first sample after it, to be seated again). The seat acts the same whatever the game says, so that any difference is the trial's.
+- **In irons, the lead's whole rule**: `STOPPED_KN` = 0.5 (the lead's judgement), `IRONS_MINUTES` = 2. Aback minutes are left out, as the second list's ruling had them and as aback is counted on its own: measured against the readers' own counts (stopped or astern two minutes or more outside a tack or wear), leaving them in gave the gale under the rules-based captain 33 stretches and 110 minutes (the readers' 7 and 36), leaving them out 7 and 55; under the scripted captain 122 and 467 (the readers' 102 and 409); the lee shore 33 and 122 (the readers' 34 and 120); a third reading (aback not breaking a stretch, not counted) 9 and 62. The lead's own stretches hold under it: the leak's heave-to none, the gale's failed wear one of 23 minutes, 16 h 05 m one of 18, the wear in the 46-knot gust none.
+- **Heaving to** (`HEAVING`): "heaving to", "heave her to", "lie a try", "lying to", "bring her to", in an order, a helm order or an evolution begun, until `ship.hove_to` or `ship.lying_to` or a truth row hove to; `HEAVE_MOST_S` = 1,200 s (judgement: the leak's took 600 s).
+- **A tack or wear that comes round** (`CAME_ROUND`): `ship.tacked` or `ship.wore`; any other end, or none before the next begins or within `ABOUT_MOST_S`, excuses none. `BOX_OFF_IRONS_S` is gone with the rule that needed it.
+- **A failure the same tick says done** (`_answered_in_the_tick`): "Could not <verb> the <thing>" beside a line of the thing's own kind (`leak.stopped`) or one naming the thing and the work done; found in the stored runs at the leak's scripted run alone (its four at 18,845).
+- **Value kinds** (`VALUE_KINDS` in `tools/regatta.py`): each key's kind as the loader reads it; a place's `at` may be a time of the clock, which YAML reads as a date unquoted.
+- **A ship lost** (`tools/struggles.py`, `not_in_hand`): from the log's first `ship.foundered` on, no row counts in irons (judgement, found on the merged tree: the tideway under the rules-based captain, foundered at 08:21 on the ground and afloat again on the flood at 30,360 s with 105 tons in her and no way, was counted 335 minutes in irons).
+- **The baselines on the trunk with package 136** (merged at 74cea572): 22 moved and 13 the same; the moves are package 136's lines (`lookout.towards` in 21 runs, `lookout.drum` and `lookout.guns_out` in the fight, `signal.private_due` at the consort); the one measure moved is the consort's scripted captain's answer, 1 h 31 m → 1 h 09 m, which no pin reads (its count, 1, is pinned and holds); every pin holds on the new rows, so none moves.
+
+### The readers' list: pins moved, old beside new
+
+- `tests/test_trials_144.py::test_astern_while_she_wears_is_her_going_about_not_in_irons` → `test_a_tack_or_wear_excuses_its_minutes_only_if_she_comes_round` (the lead's rule changed what it tests): a wear that comes round excuses its three minutes, as before; the failed wear's minutes, which were excused as "going about", are now in irons, with a minute of +0.27 kn not breaking the stretch (13 minutes, where the old test had a box-off's own two); the lead's case (iii), two "Ready about" with no end over 39 minutes astern: 39 in irons (it was 0 and 39 going about).
+- `test_one_minute_astern_between_two_of_headway_is_the_samples_not_in_irons`: the report's words "Astern at the minute's sample" → "Stopped or astern at the minute's sample"; its figures unchanged.
+- `test_hove_to_is_neither_aback_nor_in_irons`: unchanged.
+- New: `test_heaving_to_is_not_in_irons`, `test_in_irons_on_the_stored_runs_the_leads_stretches` (the lead's pins on the stored runs: the leak none from 3,900 to 4,500; the gale one of 23 from 13 h 53 m and one of 18 from 16 h 05 m; none over 14,880), `test_a_failure_the_same_tick_says_done_is_answered_not_unfollowed`, `test_a_value_of_the_wrong_kind_is_refused_in_words`, and truth 7-915's two (`test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is`, `test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation`), both in the slow list.
+- `test_a_replay_of_a_save_that_is_not_there_is_answered_in_words`: "the run's folder gone or empty" → no folder at all; and a directory given for the save is said to be one (it was "There is no save at ...").
+
+### The lead's list of 17 December 2026: judgements, and pins moved, old beside new
+
+- **In irons**: being aback neither takes a minute out nor breaks a stretch (the lead's ruling; the readers' list's judgement, aback left out, taken back); `in_irons` entries carry `aback`, the minutes aback within the stretch; a lone minute is one whose neighbours have `STOPPED_KN` or more of headway (a one-minute stretch beside a minute hove to, at anchor or the like is neither). The stored runs' counts, old (aback out) beside new: the gale under the rules-based captain 7 stretches / 55 minutes → 33 / 110; under the scripted captain 122 / 467 → 64 / 1,132; the lee shore under the rules-based captain 33 / 122 → 35 / 127; the leak under him 1 / 2 → 1 / 3. Each as the lead's reader counted; pinned in `test_in_irons_on_the_stored_runs_the_leads_stretches`.
+- `test_hove_to_is_neither_aback_nor_in_irons`: in irons 5 minutes (the fourth five only) → 10 (the first five, aback and going astern and not hove to, and the fourth five), each stretch with its minutes aback (5 and 0); hove to and at anchor still neither. `test_three_minutes_astern_together_are_in_irons` and `test_a_tack_or_wear_excuses_its_minutes_only_if_she_comes_round`: each stretch's entry gains `"aback": 0` (its figures unchanged).
+- New: `test_aback_every_other_minute_is_one_stretch_in_irons` (the lead's made case), `test_the_rest_of_the_values_of_the_wrong_kind_are_refused_in_words`, `test_the_lead_and_the_well_never_used_with_no_cause_are_not_held_against_the_seat`; `test_a_failure_the_same_tick_says_done_is_answered_not_unfollowed` gains the lead's two lines that answer nothing.
+- **Fault 119's rule** (`_answered_in_the_tick`): a line of the kind `<thing>.<work done>` ("leak.stopped") or words naming the thing and then the work done, with nothing in it that undoes it (`NOT_DONE`: not, no, nothing, cannot, never, gains, washed away, fails).
+- **No cause** for the lead and the well: `SOUNDINGS_M` = 183 m (a hundred fathoms, the soundings' edge) and `WELL_TONS` = 1.0 (judgement: a ton in her), with no `leak.`, `ship.leak` or `hole.` line.
+
 ## Package 135, step 1: the ship drawn through WebGL2 behind a switch (2026-12-10)
 
 The plan is `docs/design/Plan-Package135-Step1.md` (on the pilot's branch), as the lead's nudges
@@ -45203,6 +45306,134 @@ The lines gained, every one fault 81's belay; none lost or changed:
 ### Pins moved, old beside new
 - `tests/test_known_truths.py`, the schooner's passage (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`): above. No other pin moves in this commit.
 
+## Package 134, the road: the pilot's "let go" in the merchant's book, and Bona's anchor by the lead (the lead's rulings of 11 December, 12:42, 14:22, 15:05 and 15:07, and of 12 December, 01:22; carried fault 96)
+Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the engine's anchor words. "This branch" is the trunk merged into the road's commits once, at `9d9c6cd`, with the lead's pass of 12 December on top.
+
+**What moved, and why:**
+- **The merchant's book** (`data/scenarios/merchant-passage.orders`): `standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE and the speed is over 2 knots then come to an anchor`.
+  - **The speed condition is measured, and stands in for the belay the lead ruled.** A standing order cannot belay another, so the belay cannot be written.
+    - Without the speed condition, the line fired again as she weighed on the flood, at 0.74 to 0.92 knots: at seeds 5, 7 and 11 on the trunk, and seed 11 on the cable build.
+    - Every fire standing in came at 2.86 knots or more. That is seed 7's on this branch, which was redundant: it came 56 seconds before a let-go already ordered by "in the road".
+    - Every fire that brought her to an anchor came at 2.89 knots or more (3.09 on this branch, 2.89 with the cable, both at seed 4).
+    - The book's comment gives the same figure, 2.86.
+  - **Truth 7-838** (`tests/test_ports.py`) tests this line, read from the book, at a real warning of the Brest pilot, four ways:
+    - standing in for the Buzec at five knots, it fires at 360 s and she lets go in twelve fathoms at 673 s;
+    - at a knot and a half, it is held by her way;
+    - toward the Mingan, four miles from the road, it is held by the distance;
+    - standing east, it is held by her head.
+
+    The test takes 27 s, so it is in `SLOW_TESTS`, and so is truth 7-839 (9 s).
+  - Three plants each fail it, each at its own guard: the speed condition taken out; "3 miles" made 30; "west of NE" made east.
+  - Truth 7-839's docstring now says it is the bare form. The merchant's line carries three guards more.
+- **The primer** (chapter 14) teaches the guarded line (`... and the speed is over 2 knots`) and says why. He warns again as she casts off from her anchor, and the bare line lets her go again there.
+- **No new events.** The two events `the pilot's warning to starboard` and `to larboard` were left from the haul-off, which was measured and dropped. No book used them, so they are out (the lead's ruling, A1), with their truth and the primer's lines on them. This branch serves nothing differently to a seat or a player, except through the merchant's and Bona's own books.
+- **Bona** (`data/scenarios/bona.orders`): the anchor goes by the lead under seventeen fathoms. Seventeen fathoms is the game's own anchor words for the road ("the roads lie in seventeen fathoms and less"); Berard has fourteen.
+  - **The mend (the lead's A3, and its own mend of 06:14).** The first form was a one-shot (`when ... under 0.4 miles and the depth is under 17 fathoms`) read off the last cast, with the lead going only every ten minutes. A stale cast, or one with no bottom, let her stand through her anchorage. The book now has:
+    - `the lead at the anchorage`: the lead every 2 minutes within a mile, while the anchor is not down and the hands on deck are under 200. It stops once the anchoring is ordered, because all hands are called to it: the watch on deck is some 140, all hands 250. No reading says "coming to an anchor" to a book.
+    - `the lead off Bona`, every 10 minutes, now only beyond a mile, so that the two leads do not cross.
+    - `at the anchorage`, still a `when` and so ordered once: `when ... under 0.4 miles and the depth is under 17 fathoms and the anchor is not down then come to an anchor`.
+  - The form between, asked `at a sounding` at every cast (13b32572), was put by in the 06:14 pass. At seed 11 its anchoring waited 84 s behind the next cast, and was ordered twice, and she let go in four fathoms. The measure is below.
+  - Two other forms were tried and are not in:
+    - the lead every minute: a cast is always in hand, and the anchoring was ordered twice at every seed;
+    - a `when` beside the `at a sounding`: both fired on one cast at seed 7.
+  - At seed 7: the cast of fourteen fathoms and three quarters at 212244; entering the distance at 212350, the anchoring is ordered; she lets go at 212740 in twelve fathoms and a half. On the trunk, the account's one-shot let her go at 212896 in ten and a half.
+  - Truth 7-519 pins the clause:
+    - the order is the book's, given once;
+    - the last cast before it is under seventeen fathoms by its own depth;
+    - the scope veered is five times a depth under seventeen.
+  - A plant fails it (on 13b32572's form): with seventeen made five, she ends 1,153 m from the anchorage, against its bound of 0.6 of a mile.
+
+**The measure** (the lead's (i)-(iii), the merchant passage seeds 1 to 12, 36 hours; ruled met on 12 December):
+
+| | The trunk `39be160` | This branch |
+|---|---|---|
+| Seeds aground | 2, 3, 4, 5, 8, 9, 10, 12 (8) | 2, 3, 6, 9, 10, 12 (6) |
+| Seed 7 | let go 100616 in 8½ fm (ordered by "in the road" at 100311); the Bay at 115907; the tin sold at 124710; never aground | the same ticks, by the same "in the road"; the let-go line fires at 100560 and only waits behind it; never aground |
+| With the cable (package 134's build) | 6 (4293bf8: 4, 6, 7, 8, 9, 10) | 4 (3, 8, 9, 10) |
+
+- The line's own act strands nobody.
+  - At 6 and 12 the line gives her a sound berth, and she strands later in the Bay. She weighs on the flood and falls into the Bay's hole, which the book already has. That hole takes 2 and 3 on both trees.
+  - At 6 the line's berth is two cables south of the trunk's. Her track in the Bay passes "the mark in the Bay", a one-shot, outside half a mile, so she never anchors by it. That chain at seed 6 is carried under fault 96 (the Bay's hole), as the lead ruled.
+- The strandings, each in a hole the book already has:
+  - the Bay's south shoal, on "the course for the Iroise" inside the Bay: seeds 2, 3, 6 and 12 (with the cable, 3 and 8);
+  - off Camaret, outside three miles, warned at four cables and standing on: seed 9;
+  - north of the road, warned a cable ahead with the anchoring already in hand, 88 seconds to the strike: seed 10.
+- These are carried under fault 96, by the lead.
+- The merge of the trunk changes no seed's lot.
+- The condition on "the course for the Iroise" was measured beside this one and cured nothing, so it is not in.
+
+**Lines** (seed 7): the merchant passage 3,139 → 3,146 (seven gained), and the fake captain's 3,151 → 3,158 (the same seven).
+- The seven lines gained:
+  - the line's entry in the book (2, tick 0);
+  - its three holds: 16,260 s at 109 miles; 109,980 s at "the speed is 1 knots, not over 2 knots."; 112,800 s at 3 miles;
+  - its use at 100,560 s: "By standing order 'let go at his warning': coming to an anchor.", and its wait behind the coming to anchor that "in the road" ordered at 100,311 s ("'Come to anchor' will follow the same work, which the hands are still at.").
+- One line's words changed: fault 81's belay at 101,524 s also belays that waiting order, "Belayed coming to anchor and heaving the lead: ...".
+- At seed 7 the line is therefore not what anchors her.
+- None lost. Every moment is the same.
+
+### Pins moved, old beside new
+Passed by a reader other than the one who moved them: an independent reviewing session, which re-read both logs and the moved values.
+- `tests/test_known_truths.py`, `GATE_5C_MERCHANT_LINES` 3139 → 3146 and `GATE_5C_MERCHANT_DIGEST` `fdae7756e8885464` → `2b2a2783387bd7de`: for the reasons above.
+  - `GATE_6A_FAKE_CAPTAIN_LINES` is `GATE_5C_MERCHANT_LINES + 12`. Twelve is its constant offset (his seven lines and the harness's five), not a move: it moves by the merchant's seven, 3,151 → 3,158.
+- `tests/test_known_truths.py`, `GATE_6A_FAKE_CAPTAIN_DIGEST` `f6b4bac4104526ad` → `861c16665c7f8fee`: the same seven lines and one belay's words.
+  - Every assertion before it in truth 78 holds on this branch: his log, with the station's lines set aside, is the merchant passage's line for line; the anchoring ticks are the same; and the tin is sold at the same tick.
+  - The full run found this pin, because the earlier pin run stopped at the line count.
+- Bona (truth 7-519) gains its clause's pins (above). Its 61-hour bound is unmoved: she lets go at 212,740 s (212,896 s on the trunk), and its six seeds are measured on both trees in the cable's hash.
+- No other pin moves.
+
+### The second merge of the trunk (74cea572, with package 136) and the readers' list of 12 December, 06:14
+**The merge.** One file conflicted, `tests/test_known_truths.py`, in the three places package 136 and this branch both moved. They are resolved by sailing, not by reading. Gate 5c's merchant passage at seed 7 was sailed on the merged tree beside the trunk `74cea572`:
+
+| | The trunk `74cea572` (136) | The merged tree | Before both (`39be160`) |
+|---|---|---|---|
+| Lines | 3,144 | 3,151 | 3,139 |
+| Digest | `1523532f018480c4` | `9af0040e9721e5bb` | `fdae7756e8885464` |
+
+- Against the trunk, the merged tree's log differs by the let-go's seven lines and the one belay's words alone: 3,144 + 7 = 3,151 = 3,139 + 12.
+- 136's five lookout lines stand at their ticks on both trees: the pilots' cutters "stand towards us" or "bear down on us" at 15,660, 17,640, 96,000, 97,200 and 117,360.
+- The let-go line reads and acts at the same ticks as on its own branch (held at 16,260, 109,980 and 112,800; used at 100,560).
+- Every moment of her anchoring is the same: let go at 100,616 in eight fathoms and a half, the Goulet at 112,142, the Bay at 115,907, the tin sold at 124,710.
+- So 136's lines change nothing the line reads and no moment of hers.
+
+The pins, old beside new:
+- `GATE_5C_MERCHANT_LINES` 3144 (136) / 3146 (134) → 3151.
+- `GATE_5C_MERCHANT_DIGEST` `1523532f018480c4` (136) / `2b2a2783387bd7de` (134) → `9af0040e9721e5bb`.
+- `GATE_6A_FAKE_CAPTAIN_DIGEST` `5ad83f27ccd6e5f9` (136) / `861c16665c7f8fee` (134) → `9753920965f6a76c`.
+- `GATE_6A_FAKE_CAPTAIN_LINES` follows by its offset: 3,163.
+
+136's other moved pins were run on the merged tree with `--slow`: the captains' trials file whole (the station stranger, the trade stranger, the trade in thick weather), gate 5c's naval cruise, gate 6a's schooner on an intent, and gate 5b's passage and schooner. All pass as 136 pinned them, because neither of this branch's books sails in them.
+
+**Bona at four seeds** (the lead's measure: no later from the order to the let-go than the trunk, and at seed 11 in no less water than the trunk's five fathoms and a half):
+
+Each cell gives, in order:
+- the cast the order read (tick, fathoms);
+- the order (tick);
+- the let-go (tick, fathoms);
+- the seconds from the order to the let-go;
+- the least water under her keel over the twelve and a half hours after (metres).
+
+"The trunk" is `39be160` (Bona's book is the same on `74cea572`). "13b32572" is the form asked at every cast. "This commit" is the final form.
+
+| Seed | The trunk | 13b32572 | This commit |
+|---|---|---|---|
+| 7 | 211884, 18¾ · 212431 · 212896, 10½ · 465 s · 12.80 m | 212364, 14 · 212364 · 212740, 12½ · 376 s · 16.50 m | 212244, 14¾ · 212350 · 212740, 12½ · 390 s · 16.50 m |
+| 3 | 208284, 15¼ · 208551 · 208945, 10 · 394 s · 11.70 m | 208536, 12½ · 208536 · 208930, 10½ · 394 s · 12.13 m | 208404, 14 · 208513 · 208918, 10½ · 405 s · 12.49 m |
+| 11 | 199284, 13 · 199441 · 199821, 5½ · 380 s · 4.24 m | 199452, 11 · 199452 and 199536 (twice) · 199916, 4 · 464 s · 1.41 m | 199404, 11 · 199439 · 199819, 5½ · 380 s · 4.29 m |
+| 1 | 204082, no bottom at 20 · 204529 · 204928, 11½ · 399 s · 14.36 m | 204682, 14¼ · 204682 and 204765 (twice) · 205164, 7½ · 482 s · 7.22 m | 204442, 16¼ · 204560 · 204961, 11 · 401 s · 13.15 m |
+
+- In this commit the anchoring is ordered once at every seed, and no cast is ordered after it.
+- At 7, 3 and 1, one cast already in hand when the `when` fires finishes first (a cast at 212364, 208524, 204562). The anchoring waits behind it for 14, 11 and 2 seconds.
+- So at seed 3 she lets go 11 s later after her order than the trunk does after its order, and at seed 1, 2 s later. At seeds 7 and 11 she is no later.
+- At seed 11 she lets go in the trunk's five fathoms and a half, with 4.29 m under her keel (4.24 m on the trunk).
+- She never takes the ground at any of the four seeds, on any tree.
+- The anchoring cannot be ordered when no cast is in hand. The `when` reads the last cast as she enters the distance, and the cast in hand is the book's own lead, which is stopped only when all hands come up. That is why seeds 3 and 1 run late.
+
+**The rest of the list:**
+- B1: the held line of `the lead at the anchorage` ("...239 miles by account", once a watch all passage) is the engine's. An `every ..., if` is said the first time and once a watch while it fails, and a book cannot make a line "not yet due". It is carried with fault 111.
+- B2: the primer's chapter 14 now says "he warns her again".
+- B3: truth 7-838's "her way" case is said to be a state built for the test; the real casting off rests on the slow seed-7 pin.
+- B4: seed 6's chain is said to be carried under fault 96.
+
 ## Package 135, step 1b: a sail held by her masts, the key, and the page's notices (2026-12-11)
 
 The pilot's press (`opts.aback` on the pilot's branch: `sparStops` and `pressed` in its
@@ -45231,9 +45462,6 @@ test's three, a sail is listed where any point lies farther from the pilot's tha
 
 A first form widened every sail's press, and moved sails the pilot's press holds rightly: the
 frigate hove to, her main topsail by 0.566 m and her fore topgallant by 0.492 m. Not kept.
-
-This table understates the press: measured over every ship file in step 2, 14 sails differ from
-the pilot's press, drawing as well as aback ("Package 135, step 2", below).
 
 ### Why the pilot's press is widened there: the aback test on three renderers
 
@@ -45334,66 +45562,472 @@ test. It was shown failing, then the file was put back byte for byte.
   on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
   left open.
 
-## Package 135, step 2: the seats' step (2026-12-11)
+## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
-Each seat's picture and chart is drawn from its own ship by the server's own painter
-(`freesail/ui/painter.py`). The log sent to any client is held to the readings' rule
-(`lookout.as_sent`, fault 93). Nudge 215's list from 1b's readers is mended or answered. The
-rules' fingerprint moves (the painter and the lookout's line as sent are in `freesail/`). No
-log's digest moves: the game's own log keeps the record. Every pinned long day, the trunk
-beside the hash, is in the step's report (`docs/design/Report-Package135.md`, section 0).
+Branch `claude/pkg-90-tack-reading`, from the trunk at `f7de1d8d` (nudge 178; docs only after `1e0f0ecf`, nudge 177's base). Measured on that trunk ("old") and on the hash ("new"), seed 7, the wind from the north, steady, each ship settled by the wind under plain sail from 5 knots for 900 s, her sails trimmed every two minutes after five.
 
-### The press over every file (nudge 215, item 1)
+### The reading (nudge 177, item 1)
+Pol-D §5.4's text, for the tack alone: where a lower mast with no braced yard stands before the mast her head yards are on, those yards swing with her after yards at "mainsail haul", and her head sheets and her fore lateen box her off. `head_yards_abaft_a_bare_mast` (`freesail/evolutions/scripts.py`) reads it from her build: the masts her head yards are on, and a lower mast that carries no yard of any kind and stands before them. It never reads `clr_x_m`. `TackScript.__init__` alone takes those yards from her head yards into her after yards; the yards under her bowsprit, if any, stay head yards.
+- The classing is untouched. `head_and_after_yards` and `_split_as_built` still class her main's yards as head yards for the wear, the heave-to, getting under way, the box-haul, the runner and `physics/strain.py`. Nothing under `freesail/physics/` moves.
+- No STOP was needed: the tack reads apart from the classing without moving it.
 
-1b's table above was taken over ten poses, and found three sails apart from the pilot's press.
-Measured again over all 22 ship files in six states (full and by, large, and every set sail
-forced aback, each on both tacks): every sail bent and set but a storm sail and one set in
-another's place, each sheet trimmed as the game wants it for the wind
-(`trim.wanted_sheet_angle`), a lateen or lug held to starboard. 2,094 rows over 349 sails. The
-press holds 117 sails while they draw, not aback (240 rows), and 14 sails differ from the
-pilot's press by more than a micrometre, each where the pilot's press is short:
+**The lead's probe** (`rig_fixtures.polacre_probe_doc`, her whole lateens dipping), seconds from the order to the tack's end line. Every end is "Tacked", full and by; both ways alike; 300 s on, each lies as before (67.3 to 67.5 degrees off at the same way, to a hundredth of a knot).
 
-| Sail | The view from the pilot's (m) | The pilot's press there |
+| Wind | Lateens shifted, old | new | Lateens left, old | new |
+|---|---|---|---|---|
+| 10 kn | 284 | 271 | 187 | 189 |
+| 15 kn | 290 | 279 | 144 | 160 |
+| 20 kn | 402 | 301 | 333 | 142 |
+
+- The lead's figure foreseen ("she tacked in 164 s by hauling when through") is of this probe. Her main's yards are now hauled at "mainsail haul", not when through.
+- The words move. Old: "Let go and haul. Draw jib; trim aft the head sheets and the foresail sheet." Now "Rise main tack and sheet. Mainsail haul." is said at the haul, and "Draw jib; trim aft the head sheets and the foresail sheet." when she is through. Her main course is read as her main course.
+
+**The probe of the test** (`rig_fixtures.polacre_with_mizen_topsail_doc`: the lead's probe with a square mizen topsail, 21 m² on a 6 m yard, over her lateen mizen, as her builder's polacre carries one). Her main's yards are head yards behind her bare lateen fore, and an after yard abaft them.
+
+| Wind | Lateens shifted, old | new | Lateens left, old | new |
+|---|---|---|---|---|
+| 10 kn | 392 | 271 | 506, missed stays and squared away | 192 |
+| 15 kn | 449, round by the stern | 279 | 435 | 163 |
+| 20 kn | 361 | 301 | 294 | 141 |
+
+- Old, in 10 kn with her lateens left: "Squared the yards; she fell off ..." at 506 s, to try again or to wear; 94 degrees off with 1.8 kn 300 s on. New: tacked at 192 s, 67.5 degrees off at 3.06 kn.
+- Old, in 15 kn with her lateens shifted: she fell back, went round before the wind and came to the new tack by the stern. Logged "Tacked; braced up on the larboard tack, heading SE by E (127°), but she has fallen off: she lies 127° off the wind with two knots of way." New: tacked by the head at 279 s, "Tacked; braced up on the larboard tack, heading ENE (68°)."
+- Both ways alike throughout.
+
+**Her own two files** (on `claude/pkg-90-polacre` at `2f238160`, measured on this tree as filed; not committed on the trunk). The reading reads both. Each the same both ways, none missing stays on the hash; 300 s on, each lies full and by on her new tack as before, to a few hundredths of a knot.
+- **The polacre of war** (settled 900 s):
+
+| Wind | Lateens shifted, old | new | Lateens left, old | new |
+|---|---|---|---|---|
+| 10 kn | 467 | 417 | 467 | 232 |
+| 15 kn | 440 | 398 | 457 | 261 |
+| 20 kn | 439 | 404 | 329 | 153 |
+
+- **The merchant polacre** (sixteen hands): settled 2,400 s, since at 900 s she is still setting her sail and bracing, and her tack waits behind that work. Each time is counted from the order, including that wait.
+
+| Wind | Lateens shifted, old | new | Lateens left, old | new |
+|---|---|---|---|---|
+| 10 kn | 507 | 457 | 466 | 410 |
+| 15 kn | 719, missed stays: "Squared the yards; she fell off on the starboard tack, to try again or to wear"; 106 degrees off 300 s on | 609 | 587 | 378 |
+| 20 kn | 989 | 924 | 736 | 557 |
+
+- With her lateens left, several old ends said a heading off her course (NE by E (60°), E by N (77°)); on the hash they say ENE (68°), full and by.
+- The owner's measure holds on both files: she comes through in a fair breeze with her lateens left, and more slowly with them shifted.
+
+**Hung in stays, 40 seeds a wind** (the lead's probe settled close-hauled and tacked, `test_lateen_whole._polacre_tack`, 900 s; the trunk's code at 1e0f0ecf beside the hash). Her lateens are shifted in stays, as `tack ship` orders. The figures are the tacks that hung, then those that missed stays, then those tacked:
+
+| Wind | Hung, old | new | Missed, old | new | Tacked, old | new |
+|---|---|---|---|---|---|---|
+| 12 kn | 0 | 2 | 1 | 0 | 39 | 40 |
+| 15 kn | 0 | 2 | 1 | 0 | 39 | 40 |
+| 20 kn | 0 | 3 | 0 | 1 | 40 | 39 |
+| 25 kn | 3 | 23 | 0 | 23 | 40 | 17 |
+
+- **Under the lateen's tack line** (`LATEEN_TACK_KN`, 22 kn) she comes through as before or better: 119 of 120 against 118. More tacks hang now (7 against none), and all but one of those that hang come round.
+- **Over it, in 25 kn, she is plainly worse:** 23 of 40 hang, and 22 of those fall off on the old tack, where none did. Their mean ground is 972 m to leeward in 900 s. One more, seed 19, which did not hang, came to the new tack by the stern (742 m to windward), and fault 85 now says so: "Missed stays and wore round". The game already says at the order, "The wind 25 knots: a lateen is not put in stays in a strong wind; she is put in stays as ordered." Traced (seed 13): her main's yards are swung at "mainsail haul" 34 s after the order, with the wind still on the old bow. Her way is gone at 49 s, and she has fallen off past two points at 53 s. Before the reading, her main's yards were held aback to box her off, and she came round (590 m to windward). Her fore lateen is held to windward with the head sheets as she hangs, before the reading and after (`fore_lateen_before_square` puts it with her head sails).
+- This is the lead's probe, the one figure nudge 177 foresaw moving. It is put plainly to the lead: the reading as ruled costs her stays in 25 kn. Nothing here moves it back.
+
+### The guard (nudge 177, item 2)
+`tests/test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_no_committed_ship_file` names the committed ship files the reading changes. None on the trunk: of today's twenty-two, no file has a lower mast with no yard before the mast her head yards are on. Her two files will be the first; her hash names them there. The two polacre probes read so; the tartane probe and the xebec probe do not.
+
+### Fault 85
+A tack that falls back, goes round before the wind and reaches the new tack by the stern was logged "Tacked". `TackScript` now watches her stern (`_watch_the_stern`): once the wind is abaft her beam, which side of the stern it is on; crossed from the old tack's side to the new, she has gone round by the stern.
+- The line (`data/evolutions/tack.yaml`, `on_complete`): "Missed stays and wore round; ..." in place of "Tacked; ...". The event's data say `by_the_stern`.
+- The event's kind stays `ship.tacked`, so `at tacked` (`api/readings.py`) holds as before. Her officer knows the line aboard (`world/knowledge.py`), so the officer says what the log says.
+- Measured on the probe of the test as the trunk read her (the reading taken away), from the starboard tack in 15 kn: "Missed stays and wore round; braced up on the larboard tack, heading SE by E (127°), but she has fallen off: ..." at 449 s, both ways. In 10 kn the same probe tacks by the head, "Tacked", as before.
+- A tack by the head pickles as before: the two fields are class defaults, set on the ship's tack only when her stern has the wind.
+
+### The eased mizen (nudge 178, item 2; ruling (a), on its condition)
+`_draw_on_new_tack` leaves the aftermost lateen eased while `mizen_eased` holds, for the paid-off branch to draw. Before, a ship with no head yards to swing came to the tack's final trim a second after A1b's ease and drew it again (the xebec's report §4).
+
+A1b eases it only where no head sail is set. So it acts on no tack of the tartane's two files under plain sail, nor of the lead's probe. Measured on both tartane files, the tartane probe, the lead's probe and the xebec probe, in 10, 15 and 20 kn, both ways, lateens shifted and left, under plain sail and again with her jibs taken in after 200 s (120 tacks). Old is the hash with the change taken out.
+- 112 tacks are byte for byte in their lines, ends and state 300 s on. In those the ease is never made, or is made and drawn in the same way.
+- 8 move, each with her jibs in, all of them the tartane's two files:
+  - The tartane in 20 kn with her lateens shifted: 822 s, as before (the change acts and moves nothing).
+  - The tartane in 20 kn with her lateens left. Old: 562 s, "Tacked; braced up on the larboard tack, heading NE (47°), ..." (she never paid off). New: 265 s, "heading ENE (68°)". 300 s on both lie 47 degrees off with about a knot of sternway.
+  - The guarda-costa in 10 kn with her lateens shifted: 349 s, as before.
+  - The guarda-costa in 10 kn with her lateens left. Old: 408 s, "heading NE (49°)", and 300 s on 48 degrees off with half a knot of sternway. New: 158 s, "heading ENE (68°)", and 300 s on 67 degrees off at 1.8 kn.
+  - Each the same both ways.
+- No pinned tack figure of a committed ship moves. The pins run on this tree, `--slow`: the eighteen files that tack, wear, stay, box off, heave to or shift a lateen, 1,506 passed, and the two that failed were the lead's probe's hung pin, moved below (its four cases pass as moved). The known truths that tack, wear, stay, box off, heave to or shift a lateen: 41 passed and 1 xfailed, as on the trunk. The two that move are better or the same, so the ruling's condition holds and (a) stands.
+
+### The wear's limit (nudge 178, item 1; ruling (a) with (b))
+- (a) `wear_timeout_s` (900, `data/evolutions/wear.yaml`) is not counted while a lateen change the wear itself ordered is under way (`WearScript.lateen_s`, a class default set only where one was).
+- (b) At the limit, her heading tells. Come to and steady on her new course (within `steady_deg`), she has worn and is told so: the wear's own end (`WearScript._worn`, factored from its end), the line "Wore ship; ...". Otherwise "she would not come round", as before.
+- The tartane's wear figures on the trunk are unmoved. Her two files, the tartane probe and the xebec probe, in 10, 20 and 35 kn, both ways, `wear ship` and `wear ship and leave the lateens`: every line, end and second byte for byte, and each 300 s on as before. The longest change counted out, the guarda-costa's in 35 kn: 348 s of a 631 s wear.
+- The merchant xebec (her file at `b02809b0`, measured on this tree), `wear ship`, each the same both ways:
+
+| Wind | Old | New |
 |---|---|---|
-| lugger, mizen lug | 1.132 | mizen mast through, 1.18 m within the edge |
-| tartane and coastguard tartane, main lateen | 1.012 | main mast through, 0.61 to 0.63 m |
-| lugger, fore lug | 0.830 | fore mast through, 1.36 m |
-| lugger, main lug | 0.773 | main mast through, 1.23 m |
-| tartane and coastguard tartane, mizzen lateen | 0.617 | mizzen mast through, 0.23 to 0.63 m |
-| lugger, main topsail | 0.372 | main topmast through, 1.37 m |
-| lugger, fore topsail | 0.335 | fore topmast through, 1.44 m |
-| hermaphrodite brig, fore course | 0.232 | within her raked fore mast, 0.228 m |
-| corvette, main course | 0.0166 | within the main mast, 0.0165 m |
-| cutter, square sail | 0.0164 | within the mast, 0.0156 m |
-| brig, main course | 0.0060 | within the main mast, 0.0060 m |
-| merchant brig, main course | 0.0060 | within the main mast, 0.0060 m |
+| 10 kn | given up at 901 s, "she would not come round", steady on her course | worn at 908 s (792 s of shifting not counted), "Wore ship; full and by on the larboard tack, heading ENE (68°)." |
+| 20 kn | given up at 901 s | worn at 1,051 s (985 s not counted) |
+| 35 kn | given up at 901 s, "nor pay off. 'Box her off' ..."; 300 s on 52 degrees off with 1.5 kn of sternway | worn at 1,279 s (1,227 s not counted); 300 s on full and by at 8.7 kn |
 
-On the view's press no mast passes through any sail's cloth in any row. The cloth lies within
-a mast past 5 mm only in the four sails below, where the pilot's press is the same.
+  `wear ship and leave the lateens`: byte for byte, worn as before.
 
-### The 5 mm bound (nudge 215, item 2): two allowances, measured
+### The wear's limit, come round (nudge 186, item 3)
+**Found by the lead's reader.** Both tartanes under their topsail and jib after `get under way` from Groix road (the wind 225), and `wear ship` in 6 kn. She comes round and stands on by the wind on the new tack, 74 degrees off at 1.3 kn. That is seven degrees short of her course by the wind under that sail, so she is never steady on it.
+- At her limit (900 s) she was told "Could not wear: she would not come round.", which is untrue: she had come round.
+- With fault 79's mend (`claude/pkg-90-anchor-words`: the tartanes all-lateen as they load), the line went on ", nor pay off. 'Box her off' pays her head off and fills her". That order does nothing for a ship full and by.
 
-- **The razee's and the 64's mizzen royal, 0.0109 m within, in four of the six states:** a point
-  of the royal 4 mm below the topgallant mast's head lies within that mast's round (0.0732 m)
-  by the step to the royal mast's (0.0623 m), each radius 1/72 of its mast's run. The masts are
-  drawn as cylinders to their heads. The allowance at a joint: within one radius of the lower
-  mast's head, the mast above thinner, within the lower by no more than the step plus 5 mm, and
-  on the upper's round within 5 mm.
-- **The two schooners' main gaff topsail, 0.0067 m within here (0.017 m in the reader's
-  states):** its luff is laced on the topmast's axis in the skeleton, which the SVG also draws.
-  The allowance beside a luff laced on the axis: the sail's own `roles.mast`, points within one
-  radius of the rim.
-- Without them, `test_every_sail_of_every_ship_is_held_by_her_masts` fails for exactly those
-  four files.
+**The cause:** at the limit, (b) above read only whether she was steady on her new course (within `steady_deg` of it). Anything else was "she would not come round".
+
+**The mend** (`WearScript.tick` at the limit; `_by_the_wind_on_her_new_tack`): the words come from her heading.
+- Steady on her new course: worn, as before.
+- Come round (in the come-to, the wind on her new side) with the wind before her beam: she has worn and is told so. Where no course was given, the line names the heading she is on: "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°)."
+- Come round with the wind abaft her new beam: "Could not wear: she came round but would not come to, the wind 125° on the larboard quarter." Her heading says so, and no order is named: none was measured to bring her to from there. No wear measured in this section reaches its limit so; the truth below reaches it with the limit made 200 s. Today's ships do, in the twenty-two's last order (below): 22 given-up wears now end so, and one is worn.
+- Otherwise "she would not come round", with `lateen_wear_given_up`'s words after it, as before.
+
+**Measured, old beside new.** Groix road; both files; 4, 6 and 8 kn; 02:00 and 14:00; `wear ship` a minute after she is under way; 1,000 s (`wear3.py`, scratch). Old is this tree with the mend taken out.
+- **6 kn, all four:** old "Could not wear: she would not come round." at 901 s; new "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°)." at 901 s. She is the same either way: 74.4 to 74.5 degrees off at 1.29 to 1.30 kn at 1,000 s.
+- **8 kn:** worn at 538 to 572 s, "… heading WNW (292°).", byte for byte.
+- **4 kn:** `wear ship` refused on both sides, "She has no way on her to wear: 0.2 kn through the water." In this harness she has 0.2 kn a minute after she is under way, so the reader's case in 4 kn is not reached here.
+- **The wears of (b)'s measure above,** run again old beside new: both tartane files, the tartane probe, the xebec probe and the merchant xebec; 10, 20 and 35 kn; both ways; `wear ship` and `wear ship and leave the lateens`; 60 wears. All 60 are byte for byte in their lines, ends and seconds, and each 300 s on as before. None of them reaches the new words.
+- **`e23515e4`'s pin** (`test_a_wear_given_up_by_a_ship_of_today_says_what_it_said`, on `claude/pkg-90-anchor-words`) reads `lateen_wear_given_up` on each file as it loads; it is not a wear. The mend acts before that function, at the limit, and leaves the function as it is. So that pin does not move again. Checked on a scratch tree joining this branch's work to `claude/pkg-90-anchor-words` at `90fa607a` (it applies cleanly): the pin passes there, and so do this truth and the limit's truths. The reader's case there, both files in 6 kn at 02:00 and 14:00:
+  - on `90fa607a`: "Could not wear: she would not come round, nor pay off. 'Box her off' pays her head off and fills her." at 901 s;
+  - joined: "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°)." at 901 s;
+  - the box-off words are still said where she has not come round, her head on her old side.
+- **The truths,** in `tests/test_tack_reading.py`; all three cases fail without the mend, "Could not wear: she would not come round.":
+  - `test_a_wear_come_round_and_by_the_wind_at_her_limit_is_worn_on_the_heading_she_is_on`, both files in 6 kn by day: worn at 901 s on the heading she is on, by the wind on the larboard tack, 70 to 80 degrees off at a knot and more;
+  - `test_a_wear_come_round_and_not_come_to_at_her_limit_says_so_from_her_heading`, the tartane's same wear with her limit made 200 s: in the come-to with the wind 125 degrees on her larboard quarter, "Could not wear: she came round but would not come to, the wind 125° on the larboard quarter." at 201 s.
+
+### A manoeuvre given up with a lateen change in hand (nudge 181)
+- **The fault:** `Runner._fail` removed a manoeuvre given up without the belay road's handing on. A wear given up by `wear_timeout_s` with a lateen change begun left that lateen in its gear, unsaid, for the rest of the day. The rule of nudge 46, no sail left in its gear without a line that names it, was broken.
+- **The mend, for every manoeuvre** (`Runner._lateens_handed_on`, called by `_fail`): with a whole lateen's change begun and not done, each yard whose change is begun is handed on to be finished in its time, and each not yet begun is left on its mast, as a belay leaves them (`LateenChange.belay`, `Script.handed_on`, `_hand_on`). The give-up's line names them, with `LateenChange.belay_words`:
+  - "Could not wear: she would not come round; the mainsail and the foresail and the mizen, their change begun, still being shifted round to the larboard side."
+  - "Could not wear: she would not come round; the mainsail, its change begun, still being shifted round to the larboard side; the mizen left on its mast, not yet shifted."
+  - "Could not box-haul her: she would not come round; the mainsail, its change begun, still being shifted round to the larboard side; the mizen left on its mast, not yet shifted."
+  - The event's data carry `lateens_left`. With no change in hand, and for all other work, nothing changes.
+- **`belayed()` is not called on a fail.** The base `Script.belayed` only belays the lateen change, which the mend does itself. The overrides, in `_SailWork` (rigs in a boom), `_AnchorScript` (lets go a capstan's pawl), `LayOutKedge`, `VeerBoatAstern` and `FishingGear`, are none of them manoeuvres with a lateen change, and none is asked for by a give-up. Calling it would reach work it does not serve.
+- **Measured.** The old side is the hash without the mend; the limit is forced to the moment by setting the wear's `wear_timeout_s` to 0:
+  - The guarda-costa in 20 kn, given up 39 s into her wear with the main (211 s to go) and the mizen (132 s) in hand. Old: both in their gear for good, unsaid. New: both named, and both set and drawing on the larboard side by 300 s on.
+  - The xebec probe in 15 kn, all three in hand: all three set by 300 s on.
+  - The tartane in 20 kn, her wear and her box-haul (`box_timeout_s`, given up at 224 s): the main named and set by 900 s on, the mizen left on its mast and named so.
+- **The truth:** `tests/test_tack_reading.py::test_a_manoeuvre_given_up_with_her_lateens_in_hand_finishes_them_and_says_so`, three cases: a wear given up on the xebec probe and on the tartane, and the tartane's box-haul given up. The line in full; the change handed on once; the begun sails set on the new side with their "Shifted ..." lines; the sails left on their masts still set; no sail in its gear. All three fail on the hash without the mend.
+
+### Her heave-to: a whole lateen left set forward, eased (nudge 182): stopped, no one rule serves
+Nothing is built. Her test (truth 7-722, on `claude/pkg-90-polacre`) is as it stands. The measure is that test's own (seed 7, her files at `e9ea7836`, settled under plain sail by the wind, `heave to`, her speed at +300 s and its most over the ten minutes after, her head off the wind over them; the band is under 1.6 kn and 45 to 65 degrees). Each rule acts at the lay-to on a whole lateen set on a mast forward of the mast whose yards are laid aback: her fore lateen.
+
+| Rule | the trader, 8 kn | 15 kn | 25 kn | the polacre of war, 8 kn | 15 kn | 25 kn |
+|---|---|---|---|---|---|---|
+| none (as she is) | 0.85/1.12, 57.0–62.7° | 1.74/1.96, 55.0–60.8° | 2.96/2.95, 55.3–56.6° | 0.97/1.20, 57.4–61.8° | 1.98/2.08, 55.6–60.9° | 3.03/3.02, 55.6–57.1° |
+| the kept driver's rule: trimmed for a wind six points on the bow (`HOVE_TO_DRIVER_APPARENT`) | 0.39/0.76, 44.8–59.9° | 1.06/1.36, 43.6–66.7° | 1.53/1.95, 34.9–78.5° | 0.45/0.81, 43.9–59.8° | 0.91/1.40, 43.3–67.0° | 1.95/2.00, 35.5–78.3° |
+| laid along a wind six points on the bow, where it lifts as she lies | 0.39/1.06, 43.9–65.1° | 1.42/1.47, 63.7–79.3° | 1.66/1.66, 79.0–79.1° | 0.44/1.13, 44.9–69.9° | 1.45/1.44, 74.4–79.3° | 1.55/1.94, 69.0–84.0° |
+| laid along the apparent wind, tended each second | 0.39/1.06, 44.8–65.2° | 1.44/1.48, 66.5–84.6° | 1.79/1.79, 87.1–87.3° | 0.45/1.13, 43.3–69.6° | 1.49/1.49, 79.1–84.7° | 1.83/1.83, 87.3° |
+| eased right off (`ease_off_sheets`) | 0.39/1.06, 43.8–64.8° | 1.42/1.48, 63.0–84.6° | 1.79/1.79, 87.1–87.3° | 0.44/1.12, 44.8–69.1° | 1.50/1.50, 77.4–84.7° | 1.83/1.83, 87.3° |
+
+- None brings her inside the band in all three winds on both files: no row is inside in any wind but 8 kn as she is.
+- Eased, she slows, but her head goes: eased as a kept driver is, she swings 35 to 78 degrees in 25 kn and still makes 1.95 kn. Eased further, to where the sail lifts or past it, she falls off to 63 to 87 degrees in 15 and 25 kn.
+- The rule as framed does not reach the tartane: no lateen of hers stands forward of her backed topsail (her great lateen is on the same mast), in 8, 15 and 25 kn.
+- The trial is in scratch, not on the branch. What would serve is the lead's to rule.
 
 ### Pins moved, old beside new
+Four, all in `tests/test_lateen_whole.py`, all on the lead's polacre probe, which the reading reads. Each test now pins the new and keeps the old with the reading taken away (`scripts.head_yards_abaft_a_bare_mast` monkeypatched to False), so the purpose of each stands:
+- `test_a_tack_that_falls_back_on_her_old_tack_has_missed_stays`, her foresail taken in, 15 kn:
+  - old: she misses stays at 465 s, "Missed stays: she fell off on the old tack, the mizen on the mast. Up helm; square the yards; flatten in the head sheets; ease off the mizen sheet." and "Squared the yards; she fell off on the starboard tack, to try again or to wear.";
+  - new: tacked at 207 s, "Tacked; braced up on the larboard tack, heading ENE (68°).", no miss. The old is pinned with the reading off.
+- `test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack`, 20 kn:
+  - old: her head through the wind, she falls back 180 degrees on her old side and comes round by the end at 398 s, "Tacked; braced up on the larboard tack, heading E by N (76°).";
+  - new: she does not fall back past two points; tacked at 297 s, "Tacked; braced up on the larboard tack, heading ENE (68°).".
+  - With the reading off on the hash she falls back and comes round as before, and fault 85 now tells it: "Missed stays and wore round; braced up on the larboard tack, heading E by N (76°)." That is pinned too.
+- `test_with_jibs_or_none_the_foresail_drawn_with_the_head_sheets_is_named_once`, `tack ship and leave the lateens`:
+  - old: "Let go and haul. Draw jib; trim aft the head sheets and the foresail sheet; draw the mizen on the mast.", and with her jibs furled "Let go and haul. Draw the foresail; trim aft its sheet; draw the mizen on the mast.";
+  - new: her head yards swing at "mainsail haul" ("Rise main tack and sheet. Mainsail haul."), so "Let go and haul." is not said; the draw is its own line, in the same words: "Draw jib; trim aft the head sheets and the foresail sheet; draw the mizen on the mast." and "Draw the foresail; trim aft its sheet; draw the mizen on the mast.". The old is pinned with the reading off.
+- `test_the_polacre_hung_in_stays_comes_round_with_her_mizen_hauled_to_windward` (nudge 53, item 5: she hangs, her mizen hauled to windward, and comes round):
+  - old: seeds 13 and 36 in 25 kn, which hung and came round, "Tacked; braced up on the larboard tack", 590 m and 665 m to windward in 900 s;
+  - new: both hang and fall off on the old tack, "Missed stays: she fell off on the old tack. Up helm; square the yards; flatten in the head sheets; ease off the mizen sheet.", 1,031 m and 1,118 m to leeward (the table above). The test now takes three that hang under the tack line and come round: seed 24 in 12 kn (492 m), 36 in 15 kn (602 m) and 39 in 20 kn (872 m), "Tacked; braced up on the larboard tack", each with "she hangs in stays" said and no miss, as asserted before.
+  - Seed 13 in 25 kn is pinned as it was, with the reading taken away: hung, tacked, 590 m. Seed 36 in 25 kn is not. With the reading taken away she comes round by the same road (665 m), and that road was by the stern, so fault 85 now tells it, "Missed stays and wore round; braced up on the larboard tack", where the trunk said "Tacked". The old pin had a wear by the stern as a tack.
+- `tests/conftest.py`: the guard of the reading, which reads every committed file, is added to `EVERY_HULL_TESTS`. None of the hash's new tests is over the five-second threshold. Item 3's three take 2.2 to 3.6 s each on loaded cores; whichever of them runs first in a session takes 5.7 to 5.8 s, about 3 s more, whichever it is, so the cost is the session's first world in the road and not the test's.
 
-- `tests/test_downloads.py`, `LOCKED_NAMES`: Playwright joined the `agents` extra (the painter
-  drives a browser with it), and the locks were resolved again with the same `--exclude-newer
-  2026-11-13`. `greenlet==3.5.6` and `playwright==1.65.1` joined each lock, and nothing else
-  moved.
-  - Windows, old: 62 names, `1bc53ea529ef83b2d6451031de16e6ea08ae2243fdc6232823db5d224674b620`.
-  - Windows, new: 64 names, `2052bc1de4c61e3bcba7a1bb53a5715f1098639e5624b351f93ceb602fb39270`.
-  - Each Mac, old: 60 names, `c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851`.
-  - Each Mac, new: 62 names, `081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92`.
-- No other pin moves.
+### Today's twenty-two
+Seed 7, on this tree beside the trunk's (`n182/proof`'s old side, `b37b133a`; the trunk's `freesail/`, `data/` and `tests/` are the same at `cdf1ca89`). Every reply and log line is compared whole, with every snapshot's and graph's digest:
+- **Anchoring** (`anchor182.py`): 88 of 88 records byte for byte.
+- **Clearing for action** (`clear170.py`): 132 of 132 byte for byte.
+- **The heave-to sequence** (`bfb170.py`: settled, `heave to`, `fill away`, `lie a-try`, `fill away`, `wear ship`; 8, 15 and 25 kn, noon and 02:00): 109 of 132 byte for byte. In the other 23, every snapshot and every graph is byte for byte, and one line moves: the end of the last order, `wear ship`, at its limit, 4,801 s in. These are nudge 186, item 3's words, read from her heading. Old, in all 23: "Could not wear: she would not come round." She had come round in each:
+  - five boats (`boat-cutter-23`, `boat-cutter-28`, `boat-launch-25`, `boat-launch-31`, `boat-yawl-16`), in 15 and 25 kn, noon and 02:00, twenty records: "Could not wear: she came round but would not come to, the wind 100° on the larboard quarter." (99° for the launch of 25 ft, and for the yawl in 15 kn);
+  - the three-decker in 8 kn, noon and 02:00: "Could not wear: she came round but would not come to, the wind 108° on the larboard quarter.";
+  - the seventy-four in 25 kn at 02:00, the wind before her new beam: "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." (`ship.wore`, where it was `evolution.failed`).
+- No test pins these lines: the pins run above passed on them.
+
+## The tack-reading hash, rule 2: her build read under a fresh breeze, and from one the trunk's tack, told so (the lead's nudges 198, 200 and 204), 2026-12-11
+
+Branch `claude/pkg-90-tack-reading`, on `cc092c5e` (the hash `0d34916e` and its reports). The hash read her build in every wind; nudge 204 rules where it stops.
+
+### The rule as built
+- **The figure** (`READING_TACK_KN`, `freesail/evolutions/scripts.py`): 17 kn, where the game's fresh breeze starts (`units.describe_wind_strength`: "a moderate breeze" under it, "a fresh breeze" from it). Not a new number (nudge 204).
+- **The wind read** (`tack_wind_kn`): the mean true wind her people feel (`navigation.mean_true_wind_kn`), or the World's last true wind for her where she has none (`orders.storm.true_wind_kn`). It is read once, at "ready about" (`TackScript._read_her_build`, called from `_ready_about`), and kept to her tack's end: a gust or a lull in stays changes nothing.
+- **Under 17 kn:** the reading, as on the hash. Her main's yards swing with her after yards at "mainsail haul"; the yards under her bowsprit, if any, stay head yards.
+- **From 17 kn, 17 itself included:** the trunk's tack. Her main's yards are held aback in stays as a ship's head yards are. She is told so at "ready about", after the order's own line (`TackScript._say_held_aback`, `ship.tack_warned`, notable; its data `wind_kn` and `reading_tack_kn`):
+  "The wind 19 knots, a fresh breeze: she will hardly stay in it, and missing stays she is brought round by the stern onto the new tack; the order is carried out so."
+  The wind is said in whole knots and its words are read from them.
+- **The lateen's line at the order** ("The wind 25 knots: a lateen is not put in stays in a strong wind; she is put in stays as ordered.", `orders.verbs._warn_lateen_in_stays`, from `LATEEN_TACK_KN`) is no longer said of a ship whose build is read so; her own line says what she will do. Every other lateen hears it as before.
+- **With no wind known** (the probes built bare in the tests), her build alone decides, as on the hash.
+- `held_aback_kn` is a class default, set only where her build is read and the wind is a fresh breeze or more, so every other tack pickles as before. `TackScript.__init__` no longer splits her yards: as ordered, the tack holds the classing's lists, and the split is made at "ready about".
+- No committed ship of the trunk is read so (the guard, below), so no ship of today's moves.
+
+### The words (nudge 204)
+The lead's words: "in a seaman's words, that in this wind she won't stay and will be brought round by the stern, and that the order is carried out so. Not 'she is put in stays as ordered'." Built as "she will hardly stay in it". "Won't" is untrue of her as measured: with the trunk's tack she still comes through by the head in some tacks (the table below; on the trunk's tack before this hash, the polacre of war 6 of 40 in 17 kn, 10 of 40 in 20 kn and 14 of 40 in 22 kn; the merchant polacre 1 of 40 in 17 kn and 4 of 40 in 20 kn). The words are one constant (`HELD_ABACK_WORDS`) and are the lead's to change.
+
+### The figure, measured (nudges 198 and 200)
+My own harness (`table.py`, scratch): her files as on `claude/pkg-90-polacre` at `8c509dba`; the wind from the north with the scenario's gusts and shifts; settled close-hauled under plain sail, trimmed every two minutes; then `tack ship` and 900 s; 40 seeds. In 17 kn, through by the head / round by the stern / fallen off on the old tack:
+
+| | the hash (the reading in every wind) | the trunk's tack (the reading taken away) |
+|---|---|---|
+| the merchant polacre | 40 / 0 / 0 | 1 / 36 / 3 |
+| the polacre of war | 36 / 0 / 4 | 6 / 34 / 0 |
+
+- On the hash, neither file is left on the old tack in more than one tack in ten in 17 kn; her builder's own table (her report, section 12) finds the same, and 13 of 40 for the polacre of war in 20 kn.
+- With the trunk's tack in 17 kn, the merchant polacre is left on the old tack in 3 of 40 (seeds 6, 8 and 25). Of her 36 wears by the stern, 31 end "Missed stays and wore round; ... but she has fallen off: she lies 81° to 179° off the wind". This is the merchant's cost the lead accepted (nudge 204).
+
+The table owed by nudge 204 (the probe and both files, 8, 12, 15, 17, 20, 22 and 25 kn, 40 tacks a wind, the three counts) is measured on this commit's game code and given in the engine's report, with its whole tiers (the lead's nudge 209).
+
+### Pins moved, old beside new
+- `tests/test_tack_reading.py::test_the_reading_swings_her_main_yards_with_the_after_yards_and_leaves_the_classing` (nudge 177's split):
+  - old: the split was made as the tack was built (`TackScript(ship, {}, {})`: her main's yards in `after` at once);
+  - new: as built, the tack holds the classing's lists; `tack_wind_kn` is None for the bare probes; `_read_her_build()` makes the same split, with `held_aback_kn` None. Its purpose, the split for her tack alone and the classing left as it was, stands.
+- `tests/test_lateen_whole.py::test_the_polacre_hung_in_stays_comes_round_with_her_mizen_hauled_to_windward`: its case seed 39 in 20 kn is moved out.
+  - old: read, she hung and came round, "Tacked; braced up on the larboard tack", 872 m to windward in 900 s;
+  - new: the mean wind at the order is 19.4 kn, so her build is not read. Her main's yards held aback, she wears round by the stern, "Missed stays and wore round; braced up on the larboard tack, heading NE by E (55°)", 538 m to windward.
+  - The new is pinned in the new test (below). The other three cases (12 and 15 kn read, 25 kn with the reading taken away) are as they were. `_polacre_tack` now also keeps `ship.tack_warned` lines; no case of the hung pin says one.
+- **The guard renamed** (nudge 204): `test_the_reading_holds_for_the_polacre_probes_and_for_no_committed_ship_file` is now `..._and_for_the_committed_files_named`. Its old name was untrue on her branch, which names her two files there. Its body is the same; its entry in `EVERY_HULL_TESTS` (`tests/conftest.py`) is renamed with it.
+- `tests/test_schooner_mast.py::test_a_schooners_main_yards_are_hauled_by_main_topsail_haul[polacre]`, moved by the hash `0d34916e` and not declared there (found by the xebec's builder, on `claude/pkg-90-xebec` at `89744917`, §27; the lead's nudge 209). It builds the lead's probe under plain sail and reads what her tack says at "mainsail haul":
+  - the trunk: nothing (she has no after yards);
+  - `0d34916e`: "Rise main tack and sheet. Mainsail haul" in every wind (her main's yards, abaft her bare foremast, swung with her after yards as the tack was built). The test still said nothing and failed there. My pins on that hash ran the eighteen files that tack, wear, stay, box off, heave to or shift a lateen; this file, which reads the tack's haul words of the rigs of ruling 2, was not among them;
+  - new: the case reads her build at "ready about" (`_read_her_build`) with the wind her people feel made so. `[polacre]`, 16.9 kn, under a fresh breeze: "Rise main tack and sheet. Mainsail haul", the reading's words. `[polacre in a fresh breeze]`, a new case, 17 kn: nothing at the haul, the trunk's. The schooners' cases and trial A's are as they were; for them the reading changes nothing.
+- **Unmoved, checked:** `test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack` (20 kn). The wind is made 20 kn two minutes before the order, from her settling's 15. The mean wind her people feel at the order is 16.0 kn, a moderate breeze, so her build is read as before, and the test passes as it was.
+
+### The new truths
+- `test_her_build_is_read_under_a_fresh_breeze_and_not_from_one`, 16.9, 17.0 and 25.0 kn (the wind made so): under 17 the split; from 17 the classing's lists and `held_aback_kn` kept. The figure is pinned at 17, where `describe_wind_strength` says "a fresh breeze".
+- `test_her_build_is_read_once_at_ready_about_and_kept_in_stays`: the probe with a mizen topsail in 15 kn, read at "ready about", the wind her people feel made 25 kn from the next second on. Her main's yards stay with her after yards, she is told nothing, and she tacks by the head ("Tacked; ").
+- `tests/test_lateen_whole.py::test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so`, the lead's probe:
+  - seed 39 in 20 kn: "The wind 19 knots, a fresh breeze: she will hardly stay in it, ..." after "Ready about"; she wears round by the stern, 538 m;
+  - seed 13 in 25 kn: "The wind 25 knots, a strong breeze: ..."; she hangs, comes round by the head and is "Tacked", 590 m, as with the reading taken away;
+  - neither says "put in stays as ordered".
+
+### Checked
+- `tests/test_tack_reading.py`, `tests/test_lateen_whole.py` and `tests/test_schooner_mast.py` on this tree, `--slow`: 751 passed, the moved and the new among them.
+- The fast tier, the slow tier and `every_hull` whole, and every pinned long day, are run on this commit and given in the engine's report (the lead's nudge 209).
+
+## Package 90, the tack reading with the trunk merged (the lead's nudge 221, 2026-12-11)
+
+The trunk (`39be160c`, the anchor words merged at `08e530ec`) is merged into `claude/pkg-90-tack-reading` once, as the lead asked. No hunk of code conflicted: `freesail/evolutions/scripts.py`, `freesail/evolutions/runner.py`, `tests/conftest.py` and `tests/test_lateen_whole.py` were merged by git, each side's hunks apart from the other's. `docs/dev/TuningNotes.md` and `docs/design/Report-Package90-Engine.md` conflicted where each side added its sections at the end: both kept, the trunk's first.
+
+### Pins moved
+None known at the merge. The fast tier (the push check), `every_hull`, the slow tier, pace and every pinned long day are run on the merge commit and given in the engine's report before it is named (the lead's nudge 209); a pin they move is declared here, old beside new, in the commit after.
+
+## The tack reading, one pass on the wear's end (the lead's nudge 240), 2026-12-12
+
+The wear's line at her limit, and the small list with it. The polacre's reading itself holds; nothing here moves a tack's timing.
+
+### The wear's end at her limit (A1, A1b, B6)
+`WearScript._at_her_limit`. Her heading and her way are read at the limit:
+- **Worn** (`_worn_at_her_limit`) only with headway (`WAY_ON_KN`) and either steady on her new course or by the wind on her new tack no closer than her course by it less `steady_deg` (`_by_the_wind_on_her_new_tack`, which took any heading forward of the new beam before). Her yards are then braced on to their marks for the tack or the course (`_brace_out`, at the wear's own `brace_rate_deg_s`). She is read again when they are there: worn still, she is told so, on the heading she is on then where she has no course to steer. Her lugs, settees and lateens are left as a wear given up leaves them, as before.
+- **Come round and not worn**, forward of the new beam (A1): "she came round and lies 43° off the wind in irons, with half a knot of sternway. 'Set plain sail' gives her way." "In irons" is said closer than her course by the wind with no headway; with headway, ", closer than her course by it". Her way is said to the half knot, and "no way on her" under a quarter knot. The order named is the one `no_way_out` names (fault 80's rule): `set plain sail` for a ship short of it in under 22 kn, `trim sails` for an all-lateen hull with it set, none otherwise.
+- **Come round and not come to**, abaft the new beam (B6): "the wind 95° abaft the larboard beam" short of ten points, "the wind 125° on the larboard quarter" from ten points, "and lies before the wind, the wind 159° on her larboard quarter" from 150 degrees (`BEFORE_THE_WIND_DEG`). Each with "'Box her off' brings her to the wind on this tack and fills her" short of 170 degrees (`WEAR_BOX_OFF_DEG`). From 170 degrees no order is named.
+- **Not come round:** "she would not come round", as before.
+
+Measured. Every figure below is on this tree with the tree on `PYTHONPATH`, `freesail.__file__` printed from it. The orders tried after each end were tried from the end as aad5a402 leaves her: old, those ends in irons were "Wore ship", with the bowlines steadied out.
+- **The reader's two cases.**
+  - (i) The topsail-schooner off Groix road in 14 kn (seed 7), `get under way`, `wear ship` at tick 2199. Old: "Wore ship; braced sharp up on the larboard tack, heading W (268°)." at 3100, 42.8 degrees off with 0.29 kn of sternway. New: "Could not wear: she came round and lies 43° off the wind in irons, with half a knot of sternway. 'Set plain sail' gives her way." `set plain sail` has her full and by, 68 degrees off at 6.0 kn, 300 s on; `box her off` did too, in 114 s.
+  - (ii) The guarda-costa, on a road rebuilt from the reader's words: their harness is not in the tree. In 10 kn by the wind on the larboard tack (seed 8): her jibs in, `tack ship and leave the lateens`, then `wear ship` a minute after the tack's end. Old: "Wore ship; braced sharp up on the larboard tack, heading NE (46°)." 48.4 degrees off with 0.27 kn of sternway. New: "she came round and lies 48° off the wind in irons, with half a knot of sternway. 'Set plain sail' gives her way." `set plain sail` sets her jib and has her 71 degrees off at 2.6 kn 300 s on. `box her off` left her 56 degrees off with sternway; no head sail was set.
+  - The reader's figures for (ii) were 2758 and 46.5 degrees off with 0.58 kn of sternway. The rebuilt road is not theirs.
+- **At her limit of 900 s, on two roads.** Seventeen committed ships; the five boats have no anchor road. The roads: `wear ship` a minute after `get under way` off Groix road in 6, 10, 14 and 20 kn; and by the wind from the north in 10 and 15 kn with her jibs taken in after a tack. Ten of the ships were also run on both roads in 25 kn.
+  - In 10 to 20 kn, ten wears ended in irons on the new tack, on seven ships. 600 s after the order, by the wind on that tack:
+    - `set plain sail`: all ten;
+    - `box her off`: seven (not the guarda-costa twice, nor the frigate, which had 0.6 kn of headway);
+    - `keep her full and by`: none.
+  - In 25 kn, nine ended so. No order is named, as `no_way_out` names none there. `set plain sail` left the frigate with sternway; `box her off` served four.
+  - The tartanes in 6 kn and the three-decker were by the wind with headway at the limit, and are worn as before.
+- **With her limit cut to 150, 200 and 250 s** off Groix road in 6, 10 and 14 kn, twelve ships.
+  - Of the 44 given up between 90 and 169 degrees off, each was by the wind on that tack 600 s after `box her off`: 62 to 75 degrees off, at 0.96 to 5.37 knots.
+  - Of the three given up 175 to 178 degrees off, none was. The tartane's two lay 103 degrees off at 0.7 kn on the other tack, and the corvette came to on it.
+  - Of the fourteen given up forward of the beam in irons or closer than their course by it, `set plain sail` served eleven: not the bilander twice, nor the hermaphrodite brig. `box her off` served twelve.
+  - `keep her full and by` served fewer in each band than either order: 22 of the 44, and 6 of the fourteen.
+- **The tartane off Groix in 6 kn** (the tests' road), her limit made 150, 175, 200, 225 and 250 s. The lines read 159 degrees "before the wind", 142 and 125 "on the quarter", 109 and 95 "abaft the beam". `box her off` had each full and by on the larboard tack 600 s on, 75 degrees off at 1.3 kn: "Boxed her off; braced sharp up on the larboard tack, full and by."
+  - At 275 s she was by the wind with headway, 85 degrees off. Her yards were braced on for 106 s, and she was told "Wore ship" when they were there, on the heading she was on then.
+
+### Pins moved, old beside new
+- `tests/test_tack_reading.py::test_at_the_wears_limit_her_heading_tells_whether_she_has_worn` (A1b), the brig in 15 kn, her limit reached at 449 s.
+  - Old: "Wore ship; braced sharp up on the starboard tack" at 450 s, her fore royal yard at 63.0 degrees of its 66 and her main royal at 62.0 of its 68, and so they stayed.
+  - New: the same words at 472 s, every yard at its mark then and 120 s on. 472 s is when her wear ends with no limit.
+- `tests/test_tack_reading.py::test_a_wear_come_round_and_by_the_wind_at_her_limit_is_worn_on_the_heading_she_is_on`, both tartane files, kept true (A1): 74 degrees off at 1.3 kn. The same line, "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°).", at 912 s where it was 901 s: her topsail and treou yards are braced on to their marks first.
+- `tests/test_tack_reading.py::test_a_wear_come_round_and_not_come_to_at_her_limit_says_so_from_her_heading` (B6), her limit made 200 s.
+  - Old: "Could not wear: she came round but would not come to, the wind 125° on the larboard quarter."
+  - New: the same, then "'Box her off' brings her to the wind on this tack and fills her."
+  - Two cases are added beside it. At 150 s: "and lies before the wind, the wind 159° on her larboard quarter" (old: "the wind 159° on the larboard quarter"). At 250 s: "the wind 95° abaft the larboard beam" (old: "on the larboard quarter").
+  - In each, `box her off` has her full and by on that tack 600 s on.
+- `tests/test_lateen_whole.py::test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so` (B5, B1).
+  - The words at "ready about". Old: "she will hardly stay in it, and missing stays she is brought round by the stern onto the new tack; the order is carried out so." New: "she may miss stays in it, and missing them she most often comes round by the stern."
+  - Seed 36 in 25 kn is pinned again: "The wind 26 knots, a strong breeze: ...". She hangs and is told "Missed stays and wore round; braced up on the larboard tack, heading ENE (67°).", 665 m to windward. She was dropped from the hung-in-stays test when her build was read.
+  - The ends of seeds 39 and 13 are pinned whole with it, as measured: "... heading NE by E (55°)." and "Tacked; ... heading ENE (65°).". Each was pinned before by its first words alone.
+- Renamed (B2), each for what the path unpatched does; the old names stand in the notes above as they were:
+  - `test_a_tack_that_falls_back_on_her_old_tack_has_missed_stays` is now `test_her_foresail_taken_in_the_polacre_is_tacked_by_the_head`;
+  - `test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack` is now `test_at_twenty_knots_the_polacre_comes_through_without_falling_back_and_is_tacked`.
+
+### The tack's end before the wind (B4)
+`TackScript._before_the_wind_words`, with `{braced_on}` in `data/evolutions/tack.yaml`'s end line. From 150 degrees off she is said to lie before the wind, the wind on the quarter it is on, and not to be braced up on a tack. Neither the course's words nor her falling off are said there.
+
+Measured on the trading polacre (her file at `claude/pkg-90-polacre`, ea1f7ecdf, run from scratch; it is not in this tree), on the trial harness of nudge 195. In 17 kn, 7 tacks of 40 ended so; in 20 kn, 2 of 40. All went round by the stern, 151 to 178 degrees off, the wind on the larboard quarter. On aad5a402 the nine end at the same second and on the same heading; only the words move. Seed 0 in 17 kn:
+- Old (aad5a402): "Missed stays and wore round; braced up on the larboard tack, heading S by E (167°), but she has fallen off: she lies 165° off the wind with three knots of way."
+- New: "Missed stays and wore round; she lies before the wind, the wind on her larboard quarter, heading S by E (167°)."
+
+Short of 150 degrees, as before ("..., but she has fallen off: she lies 149° off the wind with three knots of way."). No ship in this tree ends so on a harness here. The test reads the end's line from a tack in hand with her head put there.
+
+### The new truths
+- A1:
+  - `test_a_wear_in_irons_at_her_limit_is_not_worn_and_names_the_order_that_gives_her_way` (case (i));
+  - `test_a_guarda_costas_wear_in_irons_at_her_limit_names_the_order_that_gives_her_way` (case (ii));
+  - each fails on aad5a402 with "Wore ship; ...".
+- A2: `test_the_guarda_costa_with_her_jibs_in_comes_to_the_new_tack_with_her_mizen_eased`. The guarda-costa in 10 kn, jibs in, lateens left, tacked at 158 s on ENE (68°) and 67 degrees off at 1.8 kn 300 s on. With the three eased-mizen lines of `_draw_on_new_tack` taken out it fails: "Tacked; braced up on the larboard tack, heading NE (49°), the lateens on their masts, but she has not paid off: she lies 49° off the wind with no way on her."
+- B3:
+  - `test_a_wear_for_a_course_abaft_the_beam_steady_at_her_limit_is_worn_for_it`: the brig, `steer SW`, worn for it, steady at 127 s. With `_steady_on_her_new_course` taken out: "she came round but would not come to, the wind 140° on the starboard quarter".
+  - `test_the_stern_watch_unsays_round_by_the_stern_when_the_wind_crosses_back`: fault 85's watch, the crossing back to the old side. With `by_the_stern` set on any change of side it fails: she is still said to have gone round by the stern after the wind has crossed back.
+  - `test_the_wind_at_ready_about_is_said_in_whole_knots_rounded`: 18.6 kn is "19 knots". Seed 36's "26 knots" above tells it too. With the knots cut down and not rounded it fails: "The wind 18 knots, a fresh breeze: ...".
+- B4: `test_a_tack_ending_before_the_wind_says_she_lies_before_it_braced_on_no_tack`. On aad5a402 its cases at 160 and 200 degrees fail: "Tacked; braced up on the starboard tack, heading ENE (69°).", her new course and not her heading. The case at 149 degrees passes on both.
+
+### Today's twenty-two, the wear's end at her limit (measured on `a4d3bed1`)
+Seed 7, `aad5a402` beside `a4d3bed1`, every reply, log line, snapshot and graph compared whole (nudge 164's three suites). Anchoring is 88 of 88 records byte for byte, and clearing for action 132 of 132. The orders are 109 of 132; 23 move.
+- 22 move in their words alone, each snapshot and graph byte for byte: the end of the last order, `wear ship`, at its limit, 99 to 108 degrees off (B6, short of ten points).
+  - Old: "Could not wear: she came round but would not come to, the wind 100° on the larboard quarter."
+  - New: "Could not wear: she came round but would not come to, the wind 100° abaft the larboard beam. 'Box her off' brings her to the wind on this tack and fills her."
+- One moves in her state: the seventy-four in 25 kn by night. Her wear came steady on ENE at 4709 and is worn by the rule at her limit, 4801, 70 degrees off at 1.7 kn, her yards half-way round (most at −25 to −44 degrees, their marks −60 to −70): the hands were setting her sail, and her come-to braced them at about 0.2 degrees a second.
+  - Old: "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." at 4801, her yards left half-way. 960 s on she was 67.5 degrees off at 7.0 kn.
+  - New: her yards braced on to their marks (A1b). As they come sharp up she loses her way, 1.7 kn at 4901 and 0.9 at 4951, and comes up to 37 degrees off. At 5000: "Could not wear: she came round and lies 37° off the wind in irons, with a knot of sternway." No order is named in 25 kn. She lies aback four times in the next eleven minutes; 960 s on she is 53.5 degrees off at 1.9 kn.
+  - Her wear on `aad5a402` with no limit takes the same path to 5000, every figure the same. It ends "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." at 5053, about 63 degrees off with about 1.6 kn of sternway, and makes 9.0 kn by 5400. The wear's own end asks no headway; not at the limit, and not touched here.
+  - Tried and not kept: her come-to handed on past the limit, her head yards following the wind while she was off it. Every 10 s from 5000 to 5700 she lay 33 to 81 degrees off with never more than 0.4 kn of headway, and the wear was still in hand at 5700.
+  - For the lead to rule: A1b's other branch, the words said only when true and her yards left as they are, would keep her as on `aad5a402`.
+
+## The wear at her limit, the other road: her yards left and named, an order wherever one serves, and the wear's own end (the lead's nudges 249, 250 and 251), 2026-12-17
+
+On `claude/pkg-90-wear-yards`, two commits on `80326a18` (`a4d3bed1` and its report): `a105b0b9` and `ead2374c`. Every figure below was run with the tree on `PYTHONPATH`, seed 7 and the wind steady unless said.
+
+### The wear's yards at her limit (nudge 249)
+
+The lead's rule, on the ship session's word after `a4d3bed1`: where a wear reaches its limit worn with her yards short of their marks, the words are made true of the yards, the yards are left as they are, and the order that braces them is named. On `a4d3bed1` (A1b's first road) her yards were braced on to their marks before the line, and the seventy-four of today's twenty-two lost her way doing it and was left in irons.
+
+Worn at her limit (`WearScript._worn_at_her_limit`, A1's rule, unchanged), her yards are read against the marks her come-to braces them to: sharp up for the new tack, or the course's trim where she is worn for a course (`_short_of_their_marks`). A yard within half a degree of its mark is at it (`AT_ITS_MARK_DEG`, JUDGEMENT). Where some are short she is told "come to" in place of "braced sharp up", how many are short and the most by how much, and the order:
+- by the wind: "Wore ship; come to on the starboard tack, heading WNW (292°); seven of her yards short of sharp up, by up to 6°. 'Brace sharp up' braces them." ("her yards" where every one is short);
+- worn for a course: "Wore ship; come to for the course ordered on the starboard tack, heading SW (225°); her yards short of their trim for it, by up to 55°. 'Trim sails' trims them."
+
+Where every yard is at its mark, or she works no braces (`braces_worked`), the line is as before. No case of the rule names no order.
+
+Each case stopped at her limit with her yards left as they were, and each order given at the line's second:
+
+| Ship and road | Short at the line | No order: 120 s / 960 s | `brace sharp up` | `trim sails` | Braced on before the line (`a4d3bed1`) |
+|---|---|---|---|---|---|
+| Seventy-four, 25 kn by night, today's twenty-two (line at 4801) | 12 yards, up to 43° | 2.05 kn / 7.02 kn | 0.87 kn / 9.75 kn, every yard at its mark in 90 s, least way 0.22 kn, never sternway | 1.08 kn / 9.30 kn | in irons at 5000, 0.21 kn 120 s after it, 1.30 kn at 960 s |
+| Brig by the wind in 15 kn, limit made the second she is steady (450 s) | 7 yards, up to 6° | 4.16 kn / 4.09 kn | 4.44 kn / 4.47 kn, at the marks in 120 s | 4.11 kn / 3.98 kn | told at 472 s; 4.51 kn / 4.47 kn |
+| Brig worn for SW in 15 kn, the wind 140° on her quarter, limit at 128 s | 8 yards, up to 55° of the course's trim | 3.48 kn / 3.42 kn | 4.95 kn / 4.99 kn | 5.46 kn / 5.61 kn | told at 320 s; 6.36 kn / 6.36 kn |
+| Both tartanes off Groix in 6 kn, under topsail and jib (901 s) | 2 yards, up to 4° | 1.29 kn at 600 s | 1.36 kn at 600 s, at the marks in 120 s | not tried | told at 912 s |
+
+### What the other road takes away (nudge 250)
+
+`_brace_out` and `bracing_out` go: the bracing on before the line and the second reading after it. Each pin `a4d3bed1` moved comes back to `aad5a402`'s figure (the tack reading with the trunk merged, before A1b), with the words now true of the yards:
+
+| Pin (`tests/test_tack_reading.py`) | `aad5a402` | `a4d3bed1` (braced on) | Now (`a105b0b9`) |
+|---|---|---|---|
+| The brig's limit, by the wind in 15 kn | 450 s, "Wore ship; braced sharp up on the starboard tack", her royals 3 and 6° short | 472 s, the same words, the yards at their marks | 450 s, "come to ... seven of her yards short of sharp up, by up to 6°. 'Brace sharp up' braces them."; the order has them at their marks 120 s on, 4.44 kn |
+| Both tartanes off Groix in 6 kn | 901 s, "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°)." | 912 s, the same words, with the assertion that her topsail and treou yards were at their marks | 901 s, "come to ... her yards short of sharp up, by up to 4°. 'Brace sharp up' braces them."; the assertion is now that they are short by 3.9 and 3.6° and at their marks 120 s after the order, 1.36 kn 600 s on |
+| B3, the brig worn for SW | 127 s, "Wore ship; braced for the course ordered on the starboard tack, heading SW (225°)." | 320 s, the same words, with the assertion that her yards were trimmed for the course | 128 s, "come to for the course ordered ... her yards short of their trim for it, by up to 55°. 'Trim sails' trims them."; `trim sails` gives 5.46 kn 120 s on |
+
+Each moved back with `a4d3bed1`'s figure beside it in the test's docstring.
+
+### The wear's own end (nudges 249 and 251, item 2)
+
+The wear's own end, short of her limit, is reached when she is steady on her new course with her yards at their marks and every other part done. She is worn there, and sails on by herself; what was untrue was the line, which said "braced sharp up" of a ship going astern. Now the line says what is true of her way at that second and no more (`way_yet_words`): "; she has sternway yet" with an eighth of a knot of sternway or more, nothing otherwise. "In irons" is never said there. (A first draft also said "; she has no way on her yet" within an eighth of a knot either way. Only the harness of `tests/test_evolutions.py`, which turns her with no water under her and her way 0, ever reached it: three of its pins, `test_a_tack_and_a_wear_by_their_own_word_end_as_they_always_have` and `test_a_wear_for_a_course_comes_to_it_with_the_yards_trimmed_for_it` for the frigate and the topsail schooner. The clause was dropped and they keep their lines; no record of the twenty-two or the long days reached it.) It is a few lines in the same place (`{way_yet}` in `data/evolutions/wear.yaml`'s line, set at the come-to's end), so fault 121 is not carried.
+
+- The seventy-four's wear of today's twenty-two with her limit made 3000 s: at 5053, 63 degrees off with 1.6 kn of sternway, her yards at their marks. `a4d3bed1` and the trunk: "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." Nudge 249's first answer: "Could not wear: she came round and lies 63° off the wind, with a knot and a half of sternway." Now: "Wore ship; braced sharp up on the larboard tack, heading ENE (68°); she has sternway yet." The wear ends where it did and her road is as before: 9.47 kn 67.4 degrees off at 5490.
+- The sixty-four of today's twenty-two in 25 kn, by day and by night, worn at 4643 and 4671 63 degrees off with 1.5 kn of sternway: the same words (below, the twenty-two).
+- The reader's cases (the frigate in 25 kn from the starboard tack at tick 1563, 63.9 degrees off with 0.60 kn of sternway; the bilander in 12 kn at 2131 with 0.20 kn) are the reader's; their road is not in the tree and I have not re-run them.
+
+Tried and not kept (nudge 249): the wear kept in hand until she had headway. Her come-to held her helm on her course and her yards sharp up, and she never gathered way; the seventy-four lay 35 to 80 degrees off with sternway until her limit and was given up at 6901, "in irons, with no way on her", where the end at 5053 left her free to sail.
+
+**The recipe** (nudge 251, item 1; the test's own setup, `seventy_four_to_wear` and `_the_seventy_fours_wear`): `data/ships/seventy-four.yaml`, seed 7, 1805-06-12 at 02:00, the wind from the north at 25 kn steady (no gusts, no shifts), her head WNW (292.5 degrees) at 5 kn on the starboard tack. `set plain sail`, and `trim sails` every 120 s after the first 300 s, to 900 s; `heave to` and 900 s; `fill away` and 600 s; `lie a-try` and 900 s; `fill away` and 600 s; at tick 3900 `wear ship`; `set all sail` at 4500 and `make all sail` at 4800. At her limit (900 s) she is told at 4801 "Wore ship; come to on the larboard tack, heading ENE (68°); twelve of her yards short of sharp up, by up to 43°. 'Brace sharp up' braces them."; with her limit made 3000 s, at 5053 as above.
+
+### The order named at her limit (nudges 250, item 2, and 251, items 3 and 4)
+
+A wear given up at her limit come round onto the new side names the order that serves where one is known to, read from what she has (`wear_come_round_words`).
+
+**Abaft her new beam, short of 170 degrees** (`to_the_wind_out`): `box her off` for a ship with head yards, as on `a4d3bed1`; `set the lug` for a boat whose lug is not set and whose mast is stepped. `box her off` is refused a boat ("She has no head yards to brace abox."), and the five boats of today's twenty-two were told it at 4801. Measured on the twenty-two's road, each at her limit 99 to 100 degrees abaft the larboard beam at 0.6 kn with her lug not set, 300 s after `set the lug`:
+
+| Boat | 15 kn by day | 25 kn by night |
+|---|---|---|
+| Cutter, 23 ft | 68° off, 3.6 kn | 68° off, 5.2 kn |
+| Cutter, 28 ft | 68° off, 3.8 kn | 68° off, 5.4 kn |
+| Launch, 25 ft | 68° off, 4.0 kn | 67° off, 5.6 kn |
+| Launch, 31 ft | 68° off, 4.2 kn | 68° off, 5.7 kn |
+| Yawl, 16 ft | 67° off, 3.4 kn | 67° off, 4.8 kn |
+
+Each so to 960 s; with no order each lay as she was. A lugger has no head yards and no boat's lug; no committed lugger was so given up on the roads measured, and none is named her.
+
+**Forward of her new beam** (`come_round_way_out`), in this order:
+1. her watch's cast in hand: said, after a semicolon, and no order;
+2. a settee set, with head yards (the bilander): `box her off`, which hauls it up with her after sails and braces her head yards abox;
+3. her jibs all in: `set the jibs`;
+4. her yards short of sharp up for the tack she lies on (`WearScript._short_of_sharp_up`): `brace sharp up`;
+5. otherwise `no_way_out`'s order: `trim sails` for an all-lateen hull with her plain sail set, `set plain sail` for a ship short of it under 22 kn; else none.
+
+Each is said for what it does there: closer than her course by the wind, "pays her head off and fills her" (`box her off`, `set the jibs`) or "fills her and lets her pay off"; by the wind with no headway, "fills her and gives her way".
+
+**The trial.** Three roads, each wear's limit made 900, 250 and 400 s, on every committed ship: PS, by the wind on the larboard tack under plain sail, trimmed every 120 s after 240 s, 600 s, then `wear ship` (6 to 25 kn); PJ, PS with `take in the jibs`, 300 s, `tack ship`, and `wear ship` 60 s after the tack's end (20 and 25 kn); GP, Groix road, `get under way`, `set plain sail` 60 s after she is under way, `wear ship` 300 s on (6 to 25 kn). At each wear given up come round forward of the beam, no order and each of eight orders was tried from the line (`box her off`, `set plain sail`, `trim sails`, `keep her full and by`, `brace sharp up`, `set the jibs`, `set the head sails`, `take in the spanker`), and her state read 600 s on, and 960 s on for the last four and for the order named. An order serves where she is on that tack, 55 to 100 degrees off, at a knot or more, at each.
+
+On the final code, run again with the line's own named order tried (`a105b0b9`): of the 71 so given up on twelve committed ships, the order named served in 62.
+
+| What she has | Named | Served | Did not |
+|---|---|---|---|
+| A settee set | `box her off` | 10 of 14 | the bilander PS 6 kn 900 s and PS 10 kn 400 s (no order served); PS 10 and 20 kn 900 s (she came to by herself, and `set the jibs` served) |
+| Her jibs all in | `set the jibs` | 35 of 40 | the schooners PS 20 kn 250 s (no order served); the frigate PJ 25 kn 900 s with 5.8 kn of sternway (no order served); the frigate PJ 25 kn 250 s (`brace sharp up` or `box her off` served); the merchant brig PS 20 kn 250 s, 87 degrees off (`box her off` served) |
+| Her yards short of sharp up | `brace sharp up` | 15 of 15 | |
+| All-lateen, plain sail set | `trim sails` | 2 of 2 | |
+
+`set the head sails` did as `set the jibs` in each of the 50 cases tried. Where no order served she is still named the order her rig reads; the five are listed below.
+
+**The brig** (nudge 251, item 3; `test_the_brig_in_irons_at_her_wears_limit_is_told_the_order_that_serves_her`): seed 7, 1805-06-12 at noon, the wind N steady, her head ENE at 5 kn; `set plain sail` and `trim sails` every 120 s after 300 s to 900 s; `take in the jibs` and 300 s; `tack ship` (refused in 25 kn, too little way to stay) and `wear ship` 60 s after the tack's end, her limit 900 s.
+
+| | 20 kn | 25 kn |
+|---|---|---|
+| The line | 2623: "she came round and lies 45° off the wind in irons, with a knot and a half of sternway. 'Set the jibs' pays her head off and fills her." | 2183: "she came round and lies 42° off the wind in irons, with two knots of sternway. 'Set the jibs' pays her head off and fills her." |
+| `a4d3bed1` | "'Set plain sail' gives her way." | no order named |
+| No order, 960 s on | 45° off, 1.4 kn astern | 42° off, 2.0 kn astern |
+| `set the jibs`, 300 s on | 68° off, 6.85 kn | 68° off, 8.14 kn |
+| `set plain sail` | 68° off, 6.6 kn by 600 s | 37 to 44° off, astern (it sets her jib alone) |
+| `take in the spanker`, 300 s on | 67° off, 5.5 kn | 68° off, 6.7 kn |
+| `box her off` | 46° off, 1.4 kn astern at 960 s; 117° off at 1,500 s | to and fro between 34 and 87° off; 31° off with no way at 1,500 s |
+
+### Each half of A1's rule alone (nudge 250, item 1)
+
+The hermaphrodite brig off Groix road (GP above), her limit made 400 s, real ships both (`test_each_half_of_the_wears_limit_rule_holds_alone`):
+- **Headway, closer than her course by the wind** (20 kn): at 401 s 49.0 degrees off with 1.85 kn of headway, her course by the wind less `steady_deg` 62.5. "Could not wear: she came round and lies 49° off the wind, closer than her course by it, with a knot and three quarters of headway. 'Brace sharp up' fills her and lets her pay off." With the bound on her course taken out she was told "Wore ship; come to on the larboard tack, heading W (274°); her yards short of sharp up, by up to 32°. 'Brace sharp up' braces them."; with the headway check taken out, as built.
+- **By the wind, no headway** (14 kn): 76.4 degrees off with 0.26 kn. "Could not wear: she came round and lies 76° off the wind, with a quarter knot of headway. 'Brace sharp up' fills her and gives her way." With the headway check taken out, "Wore ship; come to on the larboard tack, heading NW by W (301°); her yards short of sharp up, by up to 18°. 'Brace sharp up' braces them."; with the bound taken out, as built.
+- The order named serves each: 67.5 degrees off at 8.58 and 6.37 kn 600 s on.
+
+### The small words (nudges 250, item 3, and 251, item 4)
+
+- Her way at the limit is said to the nearest quarter knot (`quarter_knots`): 0.29 kn is "a quarter knot", 1.13 "a knot and a quarter", 5.84 "five knots and three quarters". The lying-to lines keep `_knots`, to the half knot.
+- One join (`with_the_way_out`) for the wear's line and `_no_way_words`: her watch's cast after a semicolon, an order as a sentence of its own. The wear's line joined the cast with a full stop.
+- "'Set plain sail' gives her way" is no longer said of a ship with headway: on the wear's line each order is said for what it does there (above).
+- The comment above `HELD_ABACK_WORDS` said "wears round by the head"; it says "by the stern", as the test pins it.
+
+### The limit's cases that name no order
+
+On the trial's roads, from 206 wears given up:
+- **She would not come round** (13): the bilander PJ 25 kn 400 s; the cutter PJ 20 kn at 900, 250 and 400 s; the smack PS 15 kn at 900, 250 and 400 s; the seventy-four PS and GP 6 kn 250 s; the sixty-four GP 6 kn 250 s; the three-decker PS 6 kn and GP 6 and 10 kn 250 s.
+- **170 degrees or more abaft her beam** (4): the three-decker GP 6 kn 400 s (170°), the sixty-four PS 6 kn 250 s (179°), the razee PS 6 kn 250 s (175°) and GP 6 kn 250 s (179°).
+- No case forward of the beam names none; five of them name an order that no order tried bettered (above).
+
+### Today's twenty-two and the pinned long days on `a105b0b9`
+
+Run on a frozen copy of the commit's tree (seed 7; every reply, log line, snapshot and graph compared whole), beside `a4d3bed1` and beside the trunk at `39be160c`, this branch's base. (Package 136's lookout code, on the trunk since `a0a79b6c`, is not on this branch, and is in neither figure.)
+
+- **Anchoring** 88 of 88 records byte for byte, and **clearing for action** 132 of 132, against both.
+- **The orders:** 109 of 132 byte for byte against `a4d3bed1` (23 move), 107 against the trunk (25 move). In each, one line moves, the wear's end:
+
+| Records | The trunk | `a4d3bed1` | Now |
+|---|---|---|---|
+| The five boats in 15 and 25 kn, by day and by night (20) | 4801, "Could not wear: she would not come round." | 4801, "... she came round but would not come to, the wind 99° (100°) abaft the larboard beam. 'Box her off' brings her to the wind on this tack and fills her." | 4801, the same, "'Set the lug' brings her to the wind on this tack and fills her." |
+| The seventy-four in 25 kn by night | 4801, "Could not wear: she would not come round." | no end in the record: her yards braced on at her limit, given up in irons at 5000 | 4801, "Wore ship; come to on the larboard tack, heading ENE (68°); twelve of her yards short of sharp up, by up to 43°. 'Brace sharp up' braces them." |
+| The sixty-four in 25 kn, by night and by day | 4671 and 4643, "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." | the same | the same, "...; she has sternway yet." |
+| The three-decker in 8 kn, by night and by day (against the trunk only) | 4801, "Could not wear: she would not come round." | 4801, "... the wind 108° abaft the larboard beam. 'Box her off' brings her to the wind on this tack and fills her." | as on `a4d3bed1` |
+
+Every snapshot and graph of the moved records is byte for byte but the seventy-four's against `a4d3bed1`, whose yards are left where `a4d3bed1` braced them on; against the trunk hers is byte for byte too.
+
+- **The pinned long days,** each run whole and compared line by line against `a4d3bed1` and against the trunk (run on `1c769662`, whose `freesail/` and `data/` are `39be160c`'s): thirteen of fifteen are the same, every line's tick, kind and words. Two move one line each, the wear's own end with sternway, and nothing else: the station gale at 36704, "Wore ship; braced sharp up on the larboard tack, heading NNW (338°)." now "...; she has sternway yet."; the lee shore at 8346, "Wore ship; braced sharp up on the starboard tack, heading SW by S (209°)." now "...; she has sternway yet.". No line pin holds either; the station gale's log digest is pinned (`TRIAL_STATION_GALE_DIGEST`, `tests/test_captain_trials.py`) and moves with its one text, e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now, the same 1749 lines at the same ticks with the same data. The lee shore's digest is not asserted (the lead at package 88's merge), and its 1591 lines and its states hold. The same: gate 5a 683 lines, gate 5b 751, the schooner's 790, gate 5b in thick weather 474, the naval cruise 2,268, the merchant's passage 3,139, the fake captain's 3,151, the intent scenario 2,108, the gate day 656 and as a system 292, the station stranger 818, the trade stranger 1,347, the trade in thick weather 429; the station gale 1,749 and the lee shore 1,591 lines as before.

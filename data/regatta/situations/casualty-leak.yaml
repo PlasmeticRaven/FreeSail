@@ -1,0 +1,34 @@
+# FreeSail: a trial (package 144): a casualty, a leak gaining. The leak (data/scenarios/
+# leak.yaml): the King's cutter four leagues south of the Lizard, homeward for Falmouth, a seam
+# working half an hour out and two more in the next hour as the scenario has them, and two
+# seams more in the hour after that (the situation's), so that one pump will not hold it. The
+# run ends in Falmouth's outer road, foundered, or at eight hours.
+
+name: A casualty, a leak gaining
+scenario: data/scenarios/leak.yaml
+seed: 7
+start_orders: [set plain sail]
+standing_orders: []
+from: the Admiral
+orders: >-
+  You are to proceed with the cutter to Falmouth, and bring her to in the outer road off
+  Pendennis Castle.
+conditions: [Falmouth]
+finish: {at: falmouth-outer-road, radius_nm: 1.5}
+time_limit_hours: 8
+ends:
+  - {event: {kind: ship.foundered}}
+intent: bound for Falmouth
+world_orders:
+  - {at: 1805-06-12T12:00, order: "aboard: a seam found working [reason: the situation's leak, gaining]"}
+  - {at: 1805-06-12T12:20, order: "aboard: a seam found working [reason: the situation's leak, gaining]"}
+judge:
+  - {measure: most_water, name: the most water in her}
+  - {measure: count, name: the pumps manned, kinds: [pumps.manned]}
+  - {measure: count, name: the pumps losing, kinds: [pumps.losing]}
+  - {measure: count, name: foundered, kinds: [ship.foundered]}
+fake:
+  first: [shape a course for Falmouth outer road via 49 55 N 5 00 W and 50 03 N 4 58 W, trim sails]
+  each_glass: [sound the well, trim sails]
+  when:
+    - {says: "seam|making water|leak", orders: [man the pumps, stop the leak]}
