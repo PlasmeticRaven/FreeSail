@@ -746,7 +746,16 @@ class Console:
             if e.data.get("result") == "refused":
                 self._print(e.text)
         else:
+            # at the door (carried fault 127): a sail's key taken into the lookout's words; her
+            # id, or a name the deck has not had, refused to the asker alone (`door_order`)
+            from freesail.api import sail_keys
+
             seat = getattr(self.world, "player_seat", None)
+            line, guess = sail_keys.door_order(self.world, line)
+            if guess is not None:
+                actor = seat.order_actor if seat is not None and not seat.agent.released else None
+                self._print(sail_keys.refused(self.world, line, guess, actor or "captain").line())
+                return True
             if seat is not None and not seat.agent.released:
                 # the player's seat at a station (package 40): the line is the owner's
                 # where it is his, the seat's otherwise, judged by its authority
