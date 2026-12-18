@@ -2581,14 +2581,17 @@ GATE_5A_SEA_TICKS = {
 # the well's order gone from the starter book, and its two held lines with it (2026-10-21)
 # package 127: one dire warning added (623 before), the states unmoved
 # package 133 (27a, above): 683 lines (624 before)
-GATE_5A_DAY_LINES = 683  # 624 before package 133 (625 at 57; 620 at 45c, 621 at 45)
+# package 135, step 3: 685 lines for 683, her colours hauled down at sunset (56986) and hoisted
+# at sunrise (85195) by the lead's ruling 3; every other line the same (TuningNotes, step 3)
+GATE_5A_DAY_LINES = 685  # 683 before package 135 step 3 (624 before 133; 625 at 57; 620 at 45c)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
 # the same, proved by bisection (the base head 93a15ee5 gives 1680cb1391720dd8; TuningNotes)
 # package 127, words alone, the states unmoved: was 0325e18ce782b58b
 # (the trim's words (1680cb1391720dd8 before))
 # package 133 (27a, above; a day of other minutes): was b08d96950c77baac
-GATE_5A_DAY_DIGEST = "1ff738c8bf48ed2d"
+# package 135, step 3 (her colours by the hour, the two lines above): was 1ff738c8bf48ed2d
+GATE_5A_DAY_DIGEST = "e51b6cee436d8eae"
 
 
 def the_gate_day_under_systems(until: int = GATE_5A_DAY_TICKS, saves=GATE_5A_DAY_SAVES):
@@ -3055,7 +3058,14 @@ GATE_5B_PILOT_ABOARD_TICK = 55980  # the pilot aboard, a minute after (package 1
 # Falmouth pilot's cutter coming to her, "The cutter right ahead stands towards us." (55,440)
 # and, the pilot aboard, "The Falmouth pilot's cutter right astern bears down on us." (56,640);
 # every other line, tick and figure the same (751 before; TuningNotes, Package 136, pass 2)
-GATE_5B_LINES = 753
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 752, the colours hauled down at sunset (58060), the sun's own lines; every other line
+# the same (751 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 754 (step 3's 752, the trunk's 753): the trunk's day line for line with step 3's colours
+# line added (down 58060), and step 3's with package 136's its two lookout lines; every other line,
+# tick and figure the same.
+GATE_5B_LINES = 754
 # decision 45, the pilot's news: 750b3c658d6973c3 before; package 37p (9a0c4168d6987405 before)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
@@ -3066,7 +3076,13 @@ GATE_5B_DIGEST = (
     # words; 9a1f2802ba7c6533 before, the well, 2026-10-21); package 90, fault 81's belay
     # (above): was 642140ecfe415383; package 136, pass 2, the two lines above: was
     # d3792881deae512b
-    "6a9b0a33e23385b7"
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (58060); every other line the same: was
+    # d3792881deae512b
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: 462777cb2aaf14fe, the same day (step 3's 37f536d64462baa6, the trunk's
+    # 6a9b0a33e23385b7).
+    "462777cb2aaf14fe"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -3134,7 +3150,14 @@ GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58224  # brought up (58213 before package 37p
 # (55,440), the Falmouth pilot's cutter coming to her; every other line, tick and figure the same
 # (790 before; 788 before that (127: 21 turn-waits, 1 fill-away, 766 before; the well, 768 at 56,
 # 763 at 45))
-GATE_5B_SCHOONER_LINES = 791
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 791, the colours hauled down at sunset (58060), the sun's own lines; every other line
+# the same (790 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 792 (step 3's 791, the trunk's 791): the trunk's day line for line with step 3's colours
+# line added (down 58060), and step 3's with package 136's its one lookout line; every other line,
+# tick and figure the same.
+GATE_5B_SCHOONER_LINES = 792
 # decision 45, the pilot's news: 70018ada5004a81e before; package 37p (d6031efa9808a2b1 before)
 # package 58a, the recurring lines: a trim waiting for hands or the lead's cast said again in
 # the same words is routine, not notable; every tick and line the same (TuningNotes, 58a)
@@ -3157,7 +3180,13 @@ GATE_5B_SCHOONER_DIGEST = (
     # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2; package 90, fault 81's
     # two belays (above): was 636d72442bc90ccf; package 136, pass 2, the lookout's line
     # (above): was bdb723da75ff6a69
-    "12b707c5f095cb57"
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (58060); every other line the same: was
+    # bdb723da75ff6a69
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: d0a0c74f5501b439, the same day (step 3's 7016a563d1e34f31, the trunk's
+    # 12b707c5f095cb57).
+    "d0a0c74f5501b439"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4260,8 +4289,15 @@ GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the 
 # abeam to starboard bears down on us." (9600), "The cutter on the larboard quarter stands
 # towards us." (15480), "The cutter right ahead bears down on us." (90480) and "The brig right
 # ahead bears down on us." (107160)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 2272, the colours hauled down at sunset (50841, 137238) and hoisted at sunrise
+# (79271, 165777), the sun's own lines; every other line the same (2268 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 2278 (step 3's 2272, the trunk's 2274): the trunk's day line for line with step 3's colours
+# lines added (down 50841, 137238; up 79271, 165777), and step 3's with package 136's its six
+# lookout lines; every other line, tick and figure the same.
 GATE_5C_CRUISE_LINES = (
-    2274  # 2268 at 127: 26 turn-waits (2242 before); package 56, the glass (2225 at package 57)
+    2278  # 2268 at 127: 26 turn-waits (2242 before); package 56, the glass (2225 at package 57)
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4286,7 +4322,13 @@ GATE_5C_CRUISE_DIGEST = (
     # 96ed44410bfc8e9c
     # package 136, pass 2: the lookout's six lines above (GATE_5C_CRUISE_LINES's), every other
     # line, tick and figure the same: was 2d6f7f84bed551da
-    "3072cf0b83a8bee2"
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (50841, 137238) and hoisted at sunrise
+    # (79271, 165777); every other line the same: was 2d6f7f84bed551da
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: feb705e62627619f, the same day (step 3's fd440ab13c88234a, the trunk's
+    # 3072cf0b83a8bee2).
+    "feb705e62627619f"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4427,6 +4469,13 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # Brest pilot's cutter right ahead stands towards us." (96000), "The Brest pilot's cutter
 # right astern bears down on us." (97200) and "The cutter abeam to starboard bears down on us."
 # (117360)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 3141, the colours hauled down at sunset (54259) and hoisted at sunrise (82722), the
+# sun's own lines; every other line the same (3139 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 3146 (step 3's 3141, the trunk's 3144): the trunk's day line for line with step 3's colours
+# lines added (down 54259; up 82722), and step 3's with package 136's its five lookout lines; every
+# other line, tick and figure the same.
 # package 134 (carried fault 96), the pilot's let-go: seven lines more, its entry in the book
 # (2 at tick 0), its three holds (16260 "...109 miles by account...", 109980 "...the speed is 1
 # knots, not over 2 knots." and 112800 "...3 miles by account...") and its use at 100560 (2:
@@ -4438,7 +4487,11 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # the two together, sailed on the merged tree (the trunk 74cea572 with the road): 3151, the
 # trunk's 3144 and the let-go's seven; against the trunk the log differs by the let-go's seven
 # lines and the belay's words alone, and 136's five lines stand at their ticks
-GATE_5C_MERCHANT_LINES = 3151  # 134 and 136 (3144 at 136, 3146 at 134, 3139 at 90 faults 79-81)
+# package 135, step 3, merged with the trunk at acaa7d02 (package 134's let-go in it), sailed
+# again on the merged tree: 3153, the trunk's 3151 with step 3's colours lines added (down
+# 54259; up 82722), and step 3's 3146 with the let-go's seven lines and the belay's words; every
+# other line, tick and figure the same.
+GATE_5C_MERCHANT_LINES = 3153  # step 3 with 134 and 136 (3151 at 134 and 136, 3146 at step 3)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4467,10 +4520,19 @@ GATE_5C_MERCHANT_DIGEST = (
     # the 3,134 lines' words, every tick and every kind the same: was a0147facde00afaa
     # package 136, pass 2: the lookout's five lines (GATE_5C_MERCHANT_LINES's), every other
     # line, tick and figure the same: was fdae7756e8885464
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (54259) and hoisted at sunrise (82722);
+    # every other line the same: was fdae7756e8885464
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: e8321fad7e412b0a, the same day (step 3's af2743b60faff292, the trunk's
+    # 1523532f018480c4).
     # package 134, the pilot's let-go (GATE_5C_MERCHANT_LINES's seven lines and one belay's
     # words), every moment the same: 2b2a2783387bd7de on its own branch
     # the two together (GATE_5C_MERCHANT_LINES's): was 1523532f018480c4 on the trunk at 136
-    "9af0040e9721e5bb"
+    # package 135, step 3, merged with the trunk at acaa7d02 (package 134's let-go in it), sailed
+    # again on the merged tree: 4ff726816de47480, the same day (step 3's e8321fad7e412b0a, the
+    # trunk's 9af0040e9721e5bb).
+    "4ff726816de47480"
 )
 
 
@@ -4962,7 +5024,14 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 136, pass 2 (item 3, the lookout's line of a sail standing towards us): 2111 for 2108,
 # three lines more and none other moved: "The cutter on the larboard bow stands towards us."
 # (17220, 107820) and "The Falmouth pilot's cutter abeam to starboard bears down on us." (19260)
-GATE_6A_INTENT_LINES = 2111  # 2108 at 65 step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 2110, the colours hauled down at sunset (54277) and hoisted at sunrise (82776), the
+# sun's own lines; every other line the same (2108 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 2113 (step 3's 2110, the trunk's 2111): the trunk's day line for line with step 3's colours
+# lines added (down 54277; up 82776), and step 3's with package 136's its three lookout lines; every
+# other line, tick and figure the same.
+GATE_6A_INTENT_LINES = 2113  # 2108 at 65 step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -4988,7 +5057,13 @@ GATE_6A_INTENT_DIGEST = (
     # 75517a6246a755f4
     # package 136, pass 2: the lookout's three lines (GATE_6A_INTENT_LINES's), every other line,
     # tick and figure the same: was de33d6ed41f12624
-    "bf2abd9170d3c4b6"
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (54277) and hoisted at sunrise (82776);
+    # every other line the same: was de33d6ed41f12624
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: c67b8d961428b7ef, the same day (step 3's a9852f60ae096994, the trunk's
+    # bf2abd9170d3c4b6).
+    "c67b8d961428b7ef"
 )
 
 
@@ -5235,11 +5310,24 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # package 136, pass 2: the merchant passage's five lines of the lookout, as
     # GATE_5C_MERCHANT_DIGEST's, every other line, tick and figure the same: was
     # f6b4bac4104526ad
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (54259) and hoisted at sunrise (82722);
+    # every other line the same: was f6b4bac4104526ad
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: 7787a32ea862fa9e, 3158 lines (step 3's 0759b38cdc3c2bea and 3153, the trunk's
+    # 5ad83f27ccd6e5f9 and 3156): the trunk's day line for line with step 3's colours lines added
+    # (down 54259; up 82722), and step 3's with package 136's five lookout lines; every other line,
+    # tick and figure the same.
     # package 134, the pilot's let-go: the merchant passage's seven lines and one belay's
     # words, as GATE_5C_MERCHANT_DIGEST's (her log, the station's lines aside, is the book's
     # line for line): 861c16665c7f8fee on its own branch
     # the two together (GATE_5C_MERCHANT_DIGEST's): was 5ad83f27ccd6e5f9 on the trunk at 136
-    "9753920965f6a76c"
+    # package 135, step 3, merged with the trunk at acaa7d02 (package 134's let-go in it), sailed
+    # again on the merged tree: 3765b77fc3728c71, 3165 lines (step 3's 7787a32ea862fa9e and 3158,
+    # the trunk's 9753920965f6a76c and 3163): the trunk's day with step 3's colours lines added
+    # (down 54259; up 82722), and step 3's with the let-go's seven lines and the belay's words;
+    # every other line, tick and figure the same.
+    "3765b77fc3728c71"
 )
 
 
@@ -11594,11 +11682,12 @@ def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_r
     14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
     the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
     guarda-costa tartane's 14.53, the Diana's 18.50, the Concepción's lower deck's 11.33 and the
-    polacre of war's 12.80 degrees (±0.05; the guarda-costa's and the Diana's since package 90's
-    files, the Concepción's since hers, the polacre of war's since hers: 8.36 while her file was
-    laden as the trader, 12.80 floating lighter, the owner's P-6). With no roll, no port
-    of that deck shut half a degree below that heel, and that port shut a degree above it, with
-    4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6 and 3 of the deck's lee ports; with a
+    polacre of war's 12.80 and the xebec's 16.94 degrees (±0.05; the guarda-costa's and the
+    Diana's since package 90's files, the Concepción's since hers, the polacre of war's since
+    hers: 8.36 while her file was laden as the trader, 12.80 floating lighter, the owner's P-6;
+    the xebec's since hers). With no roll, no port of that deck shut half a degree below that
+    heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6, 3 and 3
+    of the deck's lee ports; with a
     roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's
     amplitude, by the same counts. Her weather side open throughout; upright with no roll, every
     port open again once the minute's hold has run (the lead's ruling of 2026-11-06; at once
@@ -11681,9 +11770,10 @@ def test_truth_7_190_covers_every_armed_file():
     B7; old: eight files), the guarda-costa tartane (package 90, the tartane's builder), the
     Diana (package 90, her builder; old: nine files) and the Concepción (package 90, her
     builder; old: ten files, then eleven with the Concepción's or the guarda-costa tartane's);
-    and the thirteenth, the polacre of war (package 90, her builder; old: twelve files); the
-    bilander's guns are her armed fit's, not her default (unarmed), and the tartane trader and
-    the polacre trader have none. Drafted in
+    and the thirteenth, the polacre of war (package 90, her builder; old: twelve files); and the
+    fourteenth, the xebec (package 90, her builder; old: thirteen files); the bilander's guns are
+    her armed fit's, not her default (unarmed), and the tartane trader, the polacre trader and
+    the merchant xebec have none. Drafted in
     `tests/test_lee_ports.py` and moved here at Phase 5, as above."""
     from freesail.combat import ports
     from freesail.ship.loader import load_ship
@@ -11696,8 +11786,8 @@ def test_truth_7_190_covers_every_armed_file():
     }
     assert armed == {row[0] for row in LOWEST_LEE_PORT}
     # old: 9 before the Diana's file, 10 with it, 11 with the Concepción's or the guarda-costa
-    # tartane's, 12 with both, before the polacre of war's
-    assert len(armed) == 13
+    # tartane's, 12 with both, before the polacre of war's; 13 before the xebec's
+    assert len(armed) == 14
 
 
 def test_truth_7_191_an_indiaman_holds_her_colours_through_a_merchantmans_striking_broadside():
@@ -22314,9 +22404,12 @@ def test_truth_7_609_another_device_opens_the_printed_address_and_not_the_machin
     with TestClient(app, base_url="http://192.0.2.1:8000", client=device) as other:
         assert other.get("/harbour").status_code == 403
         assert other.get("/api/state").status_code == 403
+        # the view's table, as every reading (package 135, step 3b; the A2 reader's nudge 283)
+        assert other.get("/api/harbour/view").status_code == 403
         page = other.get(f"/harbour?page={mark}")
         assert page.status_code == 200 and mark in page.text
         assert other.get("/api/harbour/state").status_code == 200  # the cookie kept it
+        assert other.get("/api/harbour/view").status_code == 200
         own = {"x-freesail-page": mark, "origin": "http://192.0.2.1:8000"}
         for route, body in (
             ("/api/harbour/settings", {"settings": {}}),
@@ -22427,6 +22520,9 @@ def _census_cases():
     cases += [pytest.param("boat", None, 0, (), id="a-boat-away-under-oars-and-sail")]
     # package 138, carried fault 123: a shot hole plugged
     cases += [pytest.param("plugs", None, 0, (), id="a-shot-hole-plugged")]
+    # carried fault 142: a boarding, the fight on deck
+    cases += [pytest.param("boarding", None, 0, (), id="a-boarding")]
+    cases += [pytest.param("orders", None, 0, (), id="the-everyday-orders")]
     cases += [pytest.param("kin", None, 0, (), id="the-list-holds-its-kin")]
     return cases
 
@@ -22435,15 +22531,15 @@ def _census_cases():
 def test_truth_7_606_every_checkpoint_of_the_games_own_holds_only_names_the_list_admits(
     kind, path, run_s, orders
 ):
-    """Package 115, part B, item 1: the loader's list is exact and made from what the
-    game's own checkpoints hold. Each checkpoint of the census (`tools/checkpoint_names.py`:
+    """Package 115, part B, item 1: the loader's list is exact and made from what the game's
+    own checkpoints hold. Each checkpoint of the census (`tools/checkpoint_names.py`:
     every scenario begun as the harbour begins it and run ten minutes, the kept saves, a
-    fight with the guns cast loose and fired, a port, the far world, the wardroom with its
-    stations seated, a practice, a boat away and a shot hole plugged) is read with every
-    name
-    it calls recorded, and every name is one the list admits; a class new to a checkpoint
-    fails here until it is added to the list on purpose, by the tool. `getattr` is admitted
-    only for the bound methods the older checkpoints hold, each by its class and name."""
+    fight with the guns cast loose and fired, a port, the far world, the wardroom with
+    its stations seated, a practice, a boat away, a shot hole plugged, a boarding and
+    the everyday orders) is read with every name it calls recorded, and every name is
+    one the list admits; a class new to a checkpoint fails here until it is added to the
+    list on purpose, by the tool. `getattr` is admitted only for the bound methods the
+    older checkpoints hold, each by its class and name."""
     import checkpoint_names as C
 
     from freesail.core.checkpoint_names import ADMITTED
@@ -22452,6 +22548,10 @@ def test_truth_7_606_every_checkpoint_of_the_games_own_holds_only_names_the_list
         names = C.census_of_boat()
     elif kind == "plugs":
         names = C.census_of_plugs()
+    elif kind == "boarding":
+        names = C.census_of_boarding()
+    elif kind == "orders":
+        names = C.census_of_orders()
     elif kind == "practice":
         names = C.census_of_practice()
     elif kind == "kin":
@@ -23630,15 +23730,18 @@ _MUSTERED_BEFORE_119 = {
 # watched by turns. The Concepción's (package 90, her builder): 398 and 398. The tartane's
 # (package 90, the tartane's builder): the trader 4 and 3, the boy to the starboard (her bill
 # mended at the lead's nudge 41), the guarda-costa 15 and 14. The polacre's (package 90, her
-# builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. Old:
-# none.
+# builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. The
+# xebec's (package 90, her builder): the King's 49 and 49, the trader's 8 and 7, her afterguard
+# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers.
 _MUSTERED_AFTER_119 = {
     "coastguard-tartane.yaml": (15, 14),
     "corvette-20.yaml": (71, 70),
+    "merchant-xebec.yaml": (8, 7),
     "polacre-of-war.yaml": (31, 31),
     "polacre.yaml": (6, 6),
     "tartane.yaml": (4, 3),
     "three-decker.yaml": (398, 398),
+    "xebec.yaml": (49, 49),
 }
 
 
@@ -23678,7 +23781,8 @@ def test_truth_7_700_every_ship_files_two_watches_are_equal_or_one_apart():
     old: the Diana's alone), and the tartane trader's seven 4 and 3 and the guarda-costa's 29 15
     and 14 (package 90; old: the Diana's alone, then with the Concepción's), and the polacre
     trader's twelve 6 and 6 and the polacre of war's 62 31 and 31 (package 90; old: the four
-    before them)."""
+    before them), and the xebec's 98 in her watches 49 and 49 and her trader's 15 8 and 7
+    (package 90; old: the six before them)."""
     import glob
 
     from freesail.crew.model import Watch

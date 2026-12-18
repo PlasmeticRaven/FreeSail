@@ -227,3 +227,73 @@ def test_the_frigate_carries_the_same_sun(tmp_path):
 
     copy = replay.replay(replay.load_file(path), ship_factory)
     assert sun_events(copy) == sun_events(w)
+
+
+# The sun's place against the almanac (package 135, step 3; the game reader's nudge 280: the
+# served altitude planted two degrees high passed every test, since each compared the game with
+# itself). The figures are the U.S. Naval Observatory's, its Astronomical Applications
+# Department's "Celestial Navigation Data for Assumed Position and Time" (aa.usno.navy.mil, its
+# data service, version 4.0.1, asked on 18 December 2026): the Sun's computed altitude Hc and
+# its true azimuth Zn, of its centre, with no correction for refraction, semi-diameter or
+# parallax, as the game's are. Each is for a date, an hour of UT and a place in the game's
+# waters, by sea and season: (date, UT, degrees north, degrees east, Hc, Zn). The ship's clock
+# keeps the mean time of her start meridian (`core.sun`), four minutes later than UT for each
+# degree east; the longitudes are whole minutes of time, so that the hour is the served minute.
+USNO_SUN = [
+    ("1805-06-01", "08:00", 50.0, 0.0, 36.2400, 98.6480),  # the Channel: the plane's default
+    ("1805-06-01", "16:30", 50.0, 0.0, 30.6259, 268.4925),
+    ("1805-12-21", "10:00", 50.75, -1.0, 11.0308, 151.6076),  # off Spithead at midwinter
+    ("1805-03-21", "14:00", 37.6, -1.0, 45.0125, 220.1979),  # off Cartagena at the equinox
+    ("1805-10-21", "11:30", 36.2, -6.25, 42.2276, 166.7538),  # off Cape Trafalgar
+    ("1805-09-15", "07:00", 40.75, 14.25, 24.8101, 108.4945),  # the Bay of Naples
+    ("1805-07-04", "13:00", 60.0, 5.0, 50.5907, 208.2428),  # the North Sea, at sixty north
+    ("1805-01-15", "15:00", 18.0, -76.75, 38.4738, 137.9374),  # off Port Royal, Jamaica
+]
+# Spencer's series (NOAA, `core.sun`) against these eight, measured: within 0.25 degrees in
+# altitude and 0.41 in bearing as worked, and 0.27 and 0.50 as served after its rounding (to a
+# tenth of a degree and a whole one). The bounds keep a margin over those and catch a sun a
+# degree out in either.
+SUN_ALTITUDE_WITHIN_DEG = 0.35
+SUN_BEARING_WITHIN_DEG = 0.5
+SERVED_ALTITUDE_WITHIN_DEG = 0.35
+SERVED_BEARING_WITHIN_DEG = 1.0
+
+
+def _turn(deg: float) -> float:
+    return (deg + 180.0) % 360.0 - 180.0
+
+
+def _clock(day: str, ut: str, east_deg: float) -> datetime:
+    return datetime.fromisoformat(f"{day}T{ut}") + timedelta(minutes=4.0 * east_deg)
+
+
+@pytest.mark.parametrize(
+    ("day", "ut", "north", "east", "hc", "zn"), USNO_SUN, ids=[f"{c[0]} {c[1]}" for c in USNO_SUN]
+)
+def test_the_suns_altitude_and_bearing_worked_and_served_are_the_almanacs(
+    day, ut, north, east, hc, zn
+):
+    """The sun's altitude (`Sun.elevation_deg`) and true bearing (`Sun.azimuth_deg`) at a ship
+    on her start meridian, and the two as served to the view (`Sun.served`), each within its
+    bound of the USNO's figures above."""
+    sun, when = Sun(north), _clock(day, ut, east)
+    assert abs(sun.elevation_deg(when) - hc) <= SUN_ALTITUDE_WITHIN_DEG
+    assert abs(_turn(sun.azimuth_deg(when) - zn)) <= SUN_BEARING_WITHIN_DEG
+    bearing, altitude = sun.served(when)
+    assert abs(altitude - hc) <= SERVED_ALTITUDE_WITHIN_DEG
+    assert abs(_turn(bearing - zn)) <= SERVED_BEARING_WITHIN_DEG
+
+
+def test_the_sun_the_snapshot_serves_on_the_plane_is_the_almanacs():
+    """The sun the view is served (`snapshot.sun`), the game's whole road to it, on the plane at
+    the Channel's latitude at the two hours of 1 June 1805 above, against the USNO's figures:
+    not the game's own working compared with itself."""
+    from freesail.api import queries
+
+    for day, ut, north, east, hc, zn in USNO_SUN[:2]:
+        assert (north, east) == (50.0, 0.0)
+        scenario = Scenario(wind_speed_kn=12.0, start_time=_clock(day, ut, east))
+        w = make_world(7, FRIGATE, scenario)
+        sun = queries.snapshot(w)["sun"]
+        assert abs(sun["altitude_deg"] - hc) <= SERVED_ALTITUDE_WITHIN_DEG, (ut, sun)
+        assert abs(_turn(sun["bearing_deg"] - zn)) <= SERVED_BEARING_WITHIN_DEG, (ut, sun)

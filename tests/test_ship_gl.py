@@ -19,7 +19,8 @@ stylesheet gives them, and what the page does with no WebGL2 or with its context
 - **Dashes**: a sail blown out is drawn dashed as the stylesheet has it (3 on, 2 off), and its
   outline covered at that share in the figures' pass.
 - **A context lost** is drawn by the SVG with a note, and the canvas taken up again when the
-  browser gives it back; **a browser that gives no WebGL2** draws the SVG with a note.
+  browser gives it back; **a browser that gives no WebGL2** draws the SVG with a note, and so
+  does **a view that will not start** (a program the card will not compile), in its own words.
 - **Her hull kept** from one snapshot's mesh to the next (`ShipGL.meshOf`).
 - **A sail aback held by her masts** (step 1b): the frigate hove to by the game, the
   hermaphrodite brig's yards square to a wind on her bow, the tartane's two lateens aback; no
@@ -83,9 +84,10 @@ CAPTION_LEAST_PX = 9.0  # client/app.js's, the smallest the band's words are fit
 # ---------------------------------------------------------------------------
 
 
-@pytest.fixture(scope="module")
-def gl_browser():
-    """The suite's Chromium (the pre-installed browser; no download is made)."""
+def chromium():
+    """The suite's Chromium (the pre-installed browser; no download is made), started and
+    closed: a generator for a module's fixture (tests/test_ship_gl_frame.py has its own, since
+    the conftest keys the slow tier by the file that defines a fixture)."""
     try:
         pw = sync_api.sync_playwright().start()
     except Exception as e:  # noqa: BLE001
@@ -102,16 +104,27 @@ def gl_browser():
         pw.stop()
 
 
-@pytest.fixture(scope="module")
-def gl_game(tmp_path_factory):
+def held_game(where):
     """The browser game served (tests/test_pictures.py's: the frigate in pilot water off
-    Falmouth), held, so that her picture stands still while it is read."""
-    g = LiveGame(tmp_path_factory.mktemp("ship-gl"))
+    Falmouth), held, so that her picture stands still while it is read; closed after."""
+    g = LiveGame(where)
     try:
         g.driver.hold()
         yield g
     finally:
         g.close()
+
+
+@pytest.fixture(scope="module")
+def gl_browser():
+    """The suite's Chromium."""
+    yield from chromium()
+
+
+@pytest.fixture(scope="module")
+def gl_game(tmp_path_factory):
+    """The browser game served and held."""
+    yield from held_game(tmp_path_factory.mktemp("ship-gl"))
 
 
 def open_page(browser, game, query="", width=1280, height=900, init=None):
@@ -341,7 +354,7 @@ DRAW = """(d) => {
   let mesh = null;
   d.facings.forEach(deg => {
     const made = G.render(cv, sk, deg * Math.PI / 180, 0.1,
-      {mesh, light: d.sun, pxRatio: 1, finish: true});
+      {mesh, light: d.sun, pxRatio: 1, finish: true, hull: d.hull});
     mesh = made.mesh;
     out.push({png: cv.toDataURL('image/png'), deg: made.light.deg, shadow: made.shadow,
               amb: made.light.amb, sky: made.light.skyRgb});
@@ -358,11 +371,18 @@ def _frigate() -> dict:
     return _sails_set("frigate-36.yaml", True)
 
 
+# her hull's two lights, each light test run under both (step 3; the owner's V-g46, nudge 205):
+# the pilot's, flat by figure, the default, and step 1's, smooth across her stations
+HULL_LIGHTS = ("flat", "smooth")
+
+
+@pytest.mark.parametrize("hull", HULL_LIGHTS)
 @pytest.mark.parametrize("pose", sorted(POSES))
-def test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record(gl_harness, pose):
+def test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record(gl_harness, pose, hull):
     data = POSES[pose][0]()
-    days = gl_harness.evaluate(DRAW, dict(data, facings=list(FACINGS_DEG), sun=DAY_SUN))
-    nights = gl_harness.evaluate(DRAW, dict(data, facings=list(FACINGS_DEG), sun=NIGHT_SUN))
+    day_d = dict(data, facings=list(FACINGS_DEG), sun=DAY_SUN, hull=hull)
+    days = gl_harness.evaluate(DRAW, day_d)
+    nights = gl_harness.evaluate(DRAW, dict(day_d, sun=NIGHT_SUN))
     for deg, day, night in zip(FACINGS_DEG, days, nights, strict=True):
         what = f"{pose} from {deg} degrees"
         assert day["deg"] == pytest.approx(35.0, abs=0.01) and day["shadow"] is True
@@ -602,8 +622,65 @@ def test_a_browser_with_no_webgl2_draws_the_svg(gl_browser, gl_game):
         pg.close()
 
 
+# one shader's source spoiled before the card compiles it (the third, the outlines' vertices),
+# as a card that will not compile one of the view's programs; and the console's errors kept
+SHADER_SPOILED = """
+(() => {
+  window.__consoleErrors = [];
+  const said = console.error.bind(console);
+  console.error = function () {
+    window.__consoleErrors.push(Array.from(arguments).join(' '));
+    return said.apply(null, arguments);
+  };
+  const given = WebGL2RenderingContext.prototype.shaderSource;
+  let n = 0;
+  WebGL2RenderingContext.prototype.shaderSource = function (sh, src) {
+    n++;
+    return given.call(this, sh, n === 3 ? src + '\\nthis does not compile;' : src);
+  };
+})();
+"""
+FAILED_WORDS = (
+    "The new view of the ship would not start in this browser, so she is drawn as before."
+)
+
+
+def test_a_view_that_will_not_start_draws_the_svg_and_says_so(gl_browser, gl_game):
+    """A program the browser's card will not compile stops the view's start, not the page (the
+    page reader's nudge 279: it threw, and the panel was left blank and silent with the orbit's
+    words and both its controls showing, a page error at each snapshot). The SVG draws her, the
+    panel says so in plain words, the orbit's words and controls are put away, and the view is
+    not tried again; the card's reason is told on the console once, and no error reaches the
+    page, though snapshots come."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", init=SHADER_SPOILED)
+    try:
+        drawn = pg.evaluate(DRAWN)
+        assert not drawn["canvas"] and not drawn["band"]
+        assert drawn["figures"] > 100 and drawn["svgCaption"] == 1
+        assert pg.evaluate(NOTICE) == FAILED_WORDS
+        assert pg.evaluate("() => document.getElementById('ship-orbit-words').hidden")
+        hidden = (
+            "() => ['btn-view-eye', 'btn-view-lock'].map(i => document.getElementById(i).hidden)"
+        )
+        assert pg.evaluate(hidden) == [True, True]
+        assert not pg.evaluate(LOG_SAYS, "WebGL")
+        assert pg.evaluate(TRIED) == {"meshOf": 0, "render": 0}
+        for _ in range(3):
+            pg.evaluate(
+                """() => { const A = window.FreeSailApp;
+                           A.take(JSON.parse(JSON.stringify(A.state.snapshot))); }"""
+            )
+        assert pg.evaluate(DRAWN)["figures"] > 100 and pg.evaluate(NOTICE) == FAILED_WORDS
+        said = pg.evaluate("() => window.__consoleErrors")
+        start = "The new view of the ship failed to start: "
+        assert len(said) == 1 and said[0].startswith(start) and len(said[0]) > len(start), said
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
 # ---------------------------------------------------------------------------
-# The sun's stand-in reads no true place (step 1b, by value)
+# The sun drawn is the sun served, and reads no true place (steps 1b and 3, by value)
 # ---------------------------------------------------------------------------
 
 # the light the page hands the view (`render`'s `light`) as the snapshot stands, with a true
@@ -627,29 +704,34 @@ PLANTED = """() => {
   snap.position = {lat_deg: lat, lon_deg: lon};
   snap.truth = {x: s.x, y: s.y, lat_deg: lat, lon_deg: lon};
   A.drawShip();
-  // her reckoning moved twenty degrees: the sun the page works from it moves
+  // her reckoning moved twenty degrees: the sun drawn is the served, and stays
   if (rk) rk.lat_deg += 20;
   A.drawShip();
   G.render = real;
   A.state.snapshot = kept;
   A.drawShip();
-  return {seen, reckoned: !!rk};
+  return {seen, reckoned: !!rk, sun: kept.sun, heading: kept.ship.heading};
 }"""
 
 
-def test_a_true_place_planted_in_the_snapshot_does_not_move_the_sun(gl_browser, gl_game):
-    """The sun's stand-in (app.js, `sunStandIn`) works from her reckoning and the ship's clock
-    alone: a true place planted in the snapshot, on the plane and on the sphere, leaves the
-    light the page hands the view as it was, to the bit; her reckoning moved, it moves. (The true
-    guard is the server's, which sends no true place: tests/test_view_payload.py.)"""
+def test_the_sun_drawn_is_the_sun_served_and_no_true_place_moves_it(gl_browser, gl_game):
+    """The page draws the sun the game serves (`snap.sun`, step 3), turned by her served
+    heading, and nothing else: on a fresh page the served sun at once, in her own axes, to the
+    bit; a true place planted in the snapshot, on the plane and on the sphere, and her
+    reckoning moved, leave the light the page hands the view as it was. (Step 1b's stand-in,
+    worked from her reckoning, is gone; the true guard is the server's, which sends no true
+    place: tests/test_view_payload.py.)"""
     pg = open_page(gl_browser, gl_game, "?view=webgl")
     try:
         got = pg.evaluate(PLANTED)
         assert got["reckoned"], "the game served gives her no reckoning"
         before, planted, moved = got["seen"]
-        assert before is not None and planted == before
-        assert moved is not None
-        assert max(abs(a - b) for a, b in zip(moved, before, strict=True)) > 0.05
+        sun, heading = got["sun"], got["heading"]
+        rel = math.radians(sun["bearing_deg"]) - heading
+        alt = math.radians(sun["altitude_deg"])
+        served = [math.cos(rel) * math.cos(alt), math.sin(rel) * math.cos(alt), math.sin(alt)]
+        assert before == pytest.approx(served, abs=1e-12)
+        assert planted == before and moved == before
         assert not pg.errors
     finally:
         pg.close()

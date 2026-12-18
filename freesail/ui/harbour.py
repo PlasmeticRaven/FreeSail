@@ -36,6 +36,7 @@ Routes (`harbour_routes`):
                                            -> the game
     GET  /api/harbour/settings             the settings and where they are kept
     POST /api/harbour/settings             {settings} -> kept (no key, truth 7b-110)
+    GET  /api/harbour/view                 the view's table alone, for the game's page
     POST /api/harbour/desktop              {stations: [...], ship?, write?} -> the entries
                                            and the client's file as it would be; written
                                            only with write: true
@@ -412,7 +413,9 @@ class Door:
             # before she is read out, when her pane still reads "running"
             raise HarbourError(f"The {self.words()} has ended.", 409)
         if self.proc.stdin is None:
-            raise HarbourError(f"The {self.words()} is not running.", 409)
+            # a session started with nothing to read (a command-line agent's): said so,
+            # and not that it does not run
+            raise HarbourError(f"The {self.words()} takes no line from the harbour.", 409)
         self._add(f"owner> {text}")
         try:
             self.proc.stdin.write(text + "\n")
@@ -1861,7 +1864,11 @@ class Harbour:
                 out["consent_question"] = conv.model_words
             if out["state"] == "running":
                 status = (
-                    "starting"
+                    # her process is gone and she is not yet read out: not said to be
+                    # released (or anything else of a session) while her state says running
+                    "ending"
+                    if not door.running
+                    else "starting"
                     if seat is None
                     else "released"
                     if seat.released
@@ -2382,6 +2389,13 @@ def harbour_routes(h: Harbour) -> APIRouter:
                 },
             }
         )
+
+    @router.get("/api/harbour/view")
+    def api_view() -> JSONResponse:
+        """The view's table alone, for the game's page (package 135, step 3b): each part on or
+        off, and the hull's light. It names no place and no other setting."""
+        s, _error = h.settings_or_defaults()
+        return JSONResponse(settings_mod.view_table(s))
 
     @router.post("/api/harbour/settings")
     def api_settings_save(body: dict[str, Any]) -> JSONResponse:

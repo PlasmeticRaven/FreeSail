@@ -181,6 +181,10 @@ COASTGUARD_TARTANE = "data/ships/coastguard-tartane.yaml"
 TARTANES = (TARTANE, COASTGUARD_TARTANE)
 DIANA = "data/ships/corvette-20.yaml"  # package 90: the corvette Diana
 CONCEPCION = "data/ships/three-decker.yaml"  # package 90: the three-decker Concepción
+# package 90, the xebec (her builder): the King's and the trader, one hull in two files
+XEBEC = "data/ships/xebec.yaml"
+MERCHANT_XEBEC = "data/ships/merchant-xebec.yaml"
+XEBECS = (XEBEC, MERCHANT_XEBEC)
 # package 90, the polacre (her builder): the trader and the polacre of war, one hull in two files
 POLACRE = "data/ships/polacre.yaml"
 POLACRE_OF_WAR = "data/ships/polacre-of-war.yaml"
@@ -1380,6 +1384,11 @@ BOWSPRIT_DRAWN = {
     # measured on her files (2026-11-20)
     TARTANE: (0.902, 0.0),
     COASTGUARD_TARTANE: (0.902, 0.0),
+    # package 90, the xebec: her boomkin, level, laid on her beak's top (`LEVEL_ROOT_M`), from
+    # x +16.27 to +25.82, 25.820 against B5.1's 25.751, measured on her files (2026-12-10) and by
+    # the viewer (its report, nudge 178, item 3)
+    XEBEC: (0.069, 0.0),
+    MERCHANT_XEBEC: (0.069, 0.0),
     # package 90, the polacre (measured on her files, 2026-12-10; the lead's nudge 182, item 2): a
     # named stand-in, held where the drawn spar is rooted, on her stem head at x +12.75, 3.85 m over
     # the trader's water (4.13 the polacre of war's), its 8.01 m up to her end's 4.42 (4.70), 4.08
@@ -1414,6 +1423,17 @@ LEVEL_ROOT_M = {
     # 3.67, 0.82 m above her sheet's
     TARTANE: (2.85, 3.67, 2.85),
     COASTGUARD_TARTANE: (2.85, 3.67, 2.85),
+    # package 90, the xebec (measured on her files, 2026-12-10; the lead's nudge 179): her
+    # boomkin's root 2.09 m, at her beak's tip, where the drawn spar is rooted (`levelRoot`, the
+    # head's top). Her sheet steeves the spar about 5 degrees along a beak whose upper edge rises
+    # from 1.50 m at the stem to 2.09 at its tip (pages-liebre.md §5.1; the tip's height her
+    # file's JUDGEMENT by the slope), and the old view draws it level at the tip: the sheet's
+    # height there, 2.09, not her file's end, 1.79 (the beak's mean height), nor the stem's 1.50,
+    # neither being where the drawn spar is. Her rail at the stem, 3.70, the old root, her stem
+    # head's post standing 0.15 m over it. Her bow drawn as her sheet has it waits on fault 86
+    # (package 135). Old: no row
+    XEBEC: (2.09, 3.70, 2.09),
+    MERCHANT_XEBEC: (2.09, 3.70, 2.09),
 }
 # The files whose bowsprit rises from the stem head and is one piece, with no jib-boom: each head
 # sail cut from her file's corners and tacked on the bowsprit, no farther out than its drawn end
@@ -1774,6 +1794,11 @@ BAND_UNDRAWN = {DIANA}
 # lugger's; the trader, no war tartane, files no ports, so no band (the guarda-costa's four a side
 # make hers)
 SHARP_STERNED = set(TARTANES)
+# The xebec (package 90): *Liebre*'s profile draws her stern raked about 29 degrees with no gallery,
+# her railed platform over it (pages-liebre.md §5, the stern's row, measured); a profile shows no
+# transom's face, so no stern light is read and none is filed (JUDGEMENT, Xeb-D §3.2). Her files
+# file a raked square stern with no `galleries_m` and no `lights_m`, as the brig's has none
+UNGALLERIED_XEBECS = set(XEBECS)
 # The polacre (package 90): the owner's reading of Monleón's print gives her a stepped sheer at a
 # raised quarterdeck and leaves her stern undescribed (Design-Ship-Polacre.md §17.1), and no source
 # reads a quarter gallery or a stern light on her; her files file a square stern (JUDGEMENT, its
@@ -1786,8 +1811,13 @@ RIGHTLY_WITHOUT = {
     | LIT_WITH_NO_GALLERY
     | SHARP_STERNED
     | UNGALLERIED_POLACRES
+    | UNGALLERIED_XEBECS
     | set(BOATS),
-    "light": NO_GALLERY_OR_LIGHT | SHARP_STERNED | UNGALLERIED_POLACRES | set(BOATS),
+    "light": NO_GALLERY_OR_LIGHT
+    | SHARP_STERNED
+    | UNGALLERIED_POLACRES
+    | UNGALLERIED_XEBECS
+    | set(BOATS),
     "head": {CUTTER, LUGGER, SMACK} | set(BOATS),
     "transom": {LUGGER, BILANDER} | SHARP_STERNED,
     "wale": {SCHOONER, PRIVATEER} | WALE_UNREAD,
@@ -2743,6 +2773,10 @@ TIERS_IN_THE_SIDE = {
     # four a side are cut in her waist bulwark, each port's middle under her rail
     TARTANE: set(),
     COASTGUARD_TARTANE: {"upper"},
+    # package 90, the xebec (measured on her files, 2026-12-10): her nine ports a side cut in her
+    # side, each port's middle under her rail; the trader's profile is the King's, her ports cut
+    XEBEC: {"upper"},
+    MERCHANT_XEBEC: {"upper"},
     # package 90, the polacre (measured on her files, 2026-12-10): one hull pierced for every fit,
     # her waist's ports and her quarterdeck's cut in her side, each port's middle 0.87 and 1.00 m
     # under her rail, the trader's shut and empty
@@ -2802,6 +2836,10 @@ CHORD_OFF_THE_SIDE_M = {
     # files (2026-11-20)
     TARTANE: 0.032,
     COASTGUARD_TARTANE: 0.032,
+    # package 90, the xebec, her port band's fore end at x 10.20, where her bow begins to turn in:
+    # measured on her files (2026-12-10), the trader's the King's, one hull
+    XEBEC: 0.109,
+    MERCHANT_XEBEC: 0.109,
     # package 90, the polacre: old, her two port bands and no wale, 0.0002 m (measured on her
     # files, 2026-12-10); new, her wale (the owner's P-8) at its after end, x -12.0 where her side
     # turns in to the transom, 0.0356 m on the trader and 0.0312 on the polacre of war, her port
@@ -4735,8 +4773,9 @@ BOOM_SAIL = {
 # tartane's two whole lateens, her square sails and her jib (package 90), none on a boom
 # (Design-Ship-Tartane.md §4); and the polacre's two whole lateens, her square sails and her head
 # sails (package 90), none on a boom, her mizen lateen's sheet through the end of a short boom over
-# her transom, an outrigger as the tartane's, filed as no spar (Design-Ship-Polacre.md §4.4)
-NO_BOOM = {LUGGER, BILANDER, CONCEPCION, *TARTANES, *POLACRES}
+# her transom, an outrigger as the tartane's, filed as no spar (Design-Ship-Polacre.md §4.4); and
+# the xebec's three whole lateens (package 90), none on a boom (Design-Ship-Xebec.md §4.2)
+NO_BOOM = {LUGGER, BILANDER, CONCEPCION, *TARTANES, *POLACRES, *XEBECS}
 # Across those states the frame itself is one on every file but the smack's: the top of it there
 # is her gaff's peak as that stands sheeted, 0.09 m higher at 85 degrees heeled 0.3 rad. A gaff's,
 # and no boom's, and as before her lines: recorded.
@@ -5411,7 +5450,9 @@ def test_her_headsails_sheets_lead_to_her_drawn_side_abaft_the_fore_mast(tmp_pat
         for s in ship.sails.values()
         if s.cls == "jibheaded" and s.x_m > fore_x and s.state is not SailState.UNBENT
     }
-    assert heads
+    assert bool(heads) == (path not in NO_HEAD_SAIL), path
+    if not heads:
+        return
     for sid in heads:
         ship.sails[sid].state = SailState.SET
     awa = math.radians(60.0) * (1.0 if tack == "starboard" else -1.0)
@@ -6259,6 +6300,18 @@ LINES_ON_THE_RAIL.update(
         for tartane in TARTANES
     }
 )
+# package 90, the xebec (measured on her files, 2026-12-10, on both tacks): her three whole
+# lateens' one sheet each, hauled aft and to leeward (Lescallier p. 379), the mizen's to her
+# platform's end; she has no head sail and no braced yard
+LINES_ON_THE_RAIL.update(
+    {xebec: {"fore.lateen.sheet", "main.lateen.sheet", "mizzen.lateen.sheet"} for xebec in XEBECS}
+)
+# The files with no head sail and no stay to the stem, so that no head sail's sheet leads aft and
+# no weather sheet comes across her: the xebec's (package 90), her fore lateen tacked on her beak's
+# boomkin in place of a bowsprit and head sails (Design-Ship-Xebec.md §1, row 6), her masts held
+# by their column shrouds alone, cast off as each yard is changed round its mast (Lescallier pp.
+# 377-378), each lateen's one sheet to leeward (measured on her files, 2026-12-10)
+NO_HEAD_SAIL = set(XEBECS)
 # package 90, the polacre (measured on her files, 2026-12-10, on both tacks): her two whole
 # lateens' one sheet each, the mizen's through the end of her short boom over the transom; her
 # three head sails' sheets; her main course's; her mizen topsail's, no square yard under it; and the
@@ -6300,6 +6353,9 @@ STEM_TACKED = {
     # the berthelot's end (Design-Ship-Tartane.md §4.3), as the 64's
     TARTANE: set(),
     COASTGUARD_TARTANE: set(),
+    # package 90, the xebec: no stay to her stem (`NO_HEAD_SAIL`)
+    XEBEC: set(),
+    MERCHANT_XEBEC: set(),
     # package 90, the polacre: her three head sails and her storm staysail cut from her file's
     # corners, their tacks on her bowsprit as her corners put them, as the 64's
     POLACRE: set(),
@@ -6563,7 +6619,7 @@ def test_a_stay_to_the_stem_lands_on_the_stem_head_and_its_sails_foot_stands_ove
     head = [hx, 0.0, min(hz, interp(profile["rail_m"], hx))]
     fore = max((s for s in graph["spars"] if s["class"] == "mast"), key=lambda s: s["x_m"])
     stays = [ln["id"] for ln in graph["lines"] if ln["class"] == "stay" and ln["of"] == fore["id"]]
-    assert stays
+    assert bool(stays) == (path not in NO_HEAD_SAIL), path
     for stay in stays:
         assert got["stays"][stay]["foot"] == pytest.approx(head, abs=1e-9), stay
     tops = rail_tops(graph["hull"])
@@ -6741,7 +6797,7 @@ def test_a_sheet_that_comes_across_her_is_drawn_at_the_depth_of_its_far_end(tmp_
                 flagged: sk.figures.filter(f => f.sortFar).map(f => f.id)};
         """,
     )
-    assert got["across"]
+    assert bool(got["across"]) == (path not in NO_HEAD_SAIL), path
     assert sorted(got["flagged"]) == sorted(got["across"])
     for line in got["out"]:
         want = max(line["ends"]) if line["id"] in got["across"] else sum(line["ends"]) / 2.0
@@ -6828,7 +6884,9 @@ def test_with_no_profile_a_sheet_across_her_keeps_its_middles_depth(tmp_path, ca
                 flagged: sk.figures.filter(f => f.sortFar).map(f => f.id)};
         """,
     )
-    assert bool(got["across"]) == (case in WITHOUT_PROFILE)
+    assert bool(got["across"]) == (
+        case in WITHOUT_PROFILE and case.removesuffix(BARE) not in NO_HEAD_SAIL
+    )
     assert not got["flagged"]
 
 
