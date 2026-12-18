@@ -271,8 +271,9 @@ def test_a_save_and_its_checkpoint_carry_the_builds_stamp(tmp_path):
 def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings(
     tmp_path, monkeypatch
 ):
-    """Item 1's set: every `freesail/**/*.py` and every data file but the chart's tiles, in
-    path order, CR LF made LF; nothing of the caches. Worked once a process, by one read of
+    """Item 1's set: every `freesail/**/*.py` and every data file but the chart's tiles and
+    its heights' tiles (package 147: the manifest that lists each with its SHA-256 is read),
+    in path order, CR LF made LF; nothing of the caches. Worked once a process, by one read of
     each of those files and of no other (it was timed, "well under a tenth of a second",
     three hundredths on the owner's machine: the files read are counted now)."""
     from pathlib import Path
@@ -283,19 +284,23 @@ def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings
     (root / "freesail" / "core").mkdir(parents=True)
     (root / "freesail" / "__pycache__").mkdir()
     (root / "data" / "charts" / "tiles" / "3").mkdir(parents=True)
+    (root / "data" / "charts" / "heights" / "1s").mkdir(parents=True)
     (root / "freesail" / "core" / "a.py").write_bytes(b"x = 1\ny = 2\n")
     (root / "freesail" / "b.py").write_bytes(b"z = 3\n")
     (root / "data" / "v.yaml").write_bytes(b"verbs:\n  haul: 1\n")
     (root / "data" / "charts" / "manifest.yaml").write_bytes(b"tiles: [t]\n")
     (root / "data" / "charts" / "tiles" / "3" / "t.npz").write_bytes(b"\x00\x01")
+    (root / "data" / "charts" / "heights" / "1s" / "h.npz").write_bytes(b"\x04\x05")
+    (root / "data" / "charts" / "heights" / "LICENCE.md").write_bytes(b"the notice\n")
     first = world_mod.fingerprint_of(root)
     assert len(first) == 16
     # a Windows checkout: the same files with CR LF
     (root / "freesail" / "core" / "a.py").write_bytes(b"x = 1\r\ny = 2\r\n")
     (root / "data" / "v.yaml").write_bytes(b"verbs:\r\n  haul: 1\r\n")
     assert world_mod.fingerprint_of(root) == first
-    # the tiles and the caches are not in it
+    # the tiles, the heights' tiles and the caches are not in it
     (root / "data" / "charts" / "tiles" / "3" / "t.npz").write_bytes(b"\x02\x03")
+    (root / "data" / "charts" / "heights" / "1s" / "h.npz").write_bytes(b"\x06\x07")
     (root / "freesail" / "__pycache__" / "a.py").write_bytes(b"cached = 1\n")
     (root / "freesail" / "notes.txt").write_bytes(b"not code\n")
     assert world_mod.fingerprint_of(root) == first
@@ -306,18 +311,34 @@ def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings
     (root / "data" / "charts" / "manifest.yaml").write_bytes(b"tiles: [u]\n")
     third = world_mod.fingerprint_of(root)
     assert third not in (first, second)
+    # the heights' notice is data like any other: in it
+    (root / "data" / "charts" / "heights" / "LICENCE.md").write_bytes(b"the notice, amended\n")
+    fourth = world_mod.fingerprint_of(root)
+    assert fourth not in (first, second, third)
+    third = fourth
     (root / "freesail" / "b.py").rename(root / "freesail" / "c.py")
     assert world_mod.fingerprint_of(root) not in (first, second, third)
     # this tree's own, worked afresh, and what it costs counted in the files it reads
     # (package 128, step 3, line 5: it was timed, under half a second, and failed on the
     # cloud's busy runners on both systems on 3 December): every rule and every data file
-    # once, no tile of the chart and nothing of the caches; and worked once a process
+    # once, no tile of the chart nor of its heights and nothing of the caches; and worked
+    # once a process. Package 147 (the heights' tiles out, the lead's 2026-12-18, 06:34): 825
+    # files and 29,291,850 bytes read on the trunk at 3f57d99b, 744 and 22,846,734 after (the
+    # 81 tiles out, 6,445,443 bytes; their notice stays in)
     kept = world_mod.rules_fingerprint()
     here = Path(world_mod.__file__).resolve().parents[2]
     tiles = here / "data" / "charts" / "tiles"
+    heights = here / "data" / "charts" / "heights"
     rules = {p for p in (here / "freesail").rglob("*.py") if "__pycache__" not in p.parts}
-    data = {p for p in (here / "data").rglob("*") if p.is_file() and tiles not in p.parents}
+    data = {
+        p
+        for p in (here / "data").rglob("*")
+        if p.is_file()
+        and tiles not in p.parents
+        and not (heights in p.parents and p.suffix == ".npz")
+    }
     assert len(rules) > 100 and len(data) > 100 and any(tiles.rglob("*.npz"))
+    assert any(heights.rglob("*.npz")) and (heights / "LICENCE.md") in data
     read: list[tuple[Path, int]] = []
     plain = Path.read_bytes
 
@@ -444,11 +465,11 @@ def test_another_builds_game_with_a_station_aboard_is_not_replayed_unless_asked(
     _restamp(plain, OTHER_BUILD)
     world, report = replay.load_report(plain)
     assert report.how == "replay" and not report.same_build and report.transcripts == {}
+    assert report.checkpoint == replay.NO_CHECKPOINT  # why it was replayed, held as before
     assert report.words == [
-        "The save was written by another build (m5c-c/another, rules 0123456789abcdef); "
-        f"this is {BUILD_NAME}, rules {here}.",
-        "It was replayed from its journal under this build's rules, since there is no "
-        "checkpoint beside the save: the log may differ from the one that was watched.",
+        "It was written by another build, and is replayed from its orders under this one's "
+        f"rules (written by m5c-c/another, rules 0123456789abcdef; this is {BUILD_NAME}, rules "
+        f"{here}).",
     ]
     # a station aboard: refused, for another build's stamp and for none
     original = _watched_game()
@@ -636,8 +657,12 @@ def _stood_down_by_the_door(driver_line: bool = False) -> World:
     h.start()
     h.deliver(Reply("", (ToolCall("stand_by", {"until": "one bell"}),)))
     assert h.agent.standing_by
-    while h.open_sample is None:
+    for _ in range(20_000):
+        if h.open_sample is not None:
+            break
         world.tick()
+    else:
+        raise AssertionError("no sample opened in 20000 ticks")
     if driver_line:
         world.record_driver("routine", "driver.compression", "The compression eased.")
     h.door_act("stand_down", "the model server could not be used", "the local runner")
@@ -791,8 +816,15 @@ def test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs
     loaded, report = replay.load_report(path, ship_factory)
     assert report.how == "replay" and report.road == replay.BY_ACTS
     assert loaded.log.digest() == world.log.digest()
-    assert report.words[1].startswith("It was replayed by its stations' acts, since there is no ")
-    assert "whatever this build's sampling would ask" in report.words[1]
+    # the road said in a player's words (package 138, its second pass, the lead's item 6;
+    # before: "It was replayed by its stations' acts, since there is no ..." and "whatever
+    # this build's sampling would ask"); its third pass, the lead's B4: what is known said
+    # once, the builds' marks last, and no bound set on a log no check holds it to
+    assert report.words[0].startswith(
+        "It was written by another build, and is replayed from its orders under this one's "
+        "rules, its stations as they played, each order and word at its moment (written by "
+    )
+    assert "rules differ" not in " ".join(report.words)
     # a save from before package 42 is refused as before, and says why
     _restamp(path, OTHER_BUILD, before_42=True)
     import pytest

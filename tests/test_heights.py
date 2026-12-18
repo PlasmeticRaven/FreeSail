@@ -1882,3 +1882,41 @@ def test_truth_7_977_every_heights_tile_holds_its_count_and_its_mean(manifest):
     for name, (count, mean) in TILES_BY_VALUE.items():
         assert seen[name][0] == count, (name, seen[name][0])
         assert abs(seen[name][1] - mean) <= 0.01, (name, seen[name][1])
+
+
+def test_truth_7_1004_a_height_tile_moves_the_stamp_by_its_line_in_the_manifest(tmp_path, manifest):
+    """The heights' tiles out of the rules' fingerprint (the lead's 2026-12-18, 06:34): the
+    fingerprint no longer reads them, so a tile changed by one byte, with the manifest
+    rebuilt (its bytes and SHA-256 written again, as `write_manifest` writes them), moves the
+    stamp by the manifest's line; a tile changed WITHOUT the manifest rebuilt is refused by
+    the chart's reader, its bytes and SHA-256 checked against the manifest's (7-965). Here
+    on a tree of one rule, the manifest's entry for one of channel-west's real tiles and that
+    tile."""
+    from freesail.core import world as world_mod
+
+    bh = _tool("build_heights")
+    spec = manifest["regions"][CW]["heights"]
+    entry = dict(spec["tiles"]["1s"][0])
+    src = CHARTS / "heights" / "1s" / f"{entry['name']}.npz"
+    assert entry["sha256"] == bh.sha256_of(src) and entry["bytes"] == src.stat().st_size
+    root = tmp_path / "tree"
+    (root / "freesail").mkdir(parents=True)
+    (root / "freesail" / "rules.py").write_bytes(b"x = 1\n")
+    tile = root / "data" / "charts" / "heights" / "1s" / f"{entry['name']}.npz"
+    tile.parent.mkdir(parents=True)
+    tile.write_bytes(src.read_bytes())
+    listed = root / "data" / "charts" / "manifest.yaml"
+
+    def write(e: dict) -> None:
+        doc = {"regions": {CW: {"heights": {"tiles": {"1s": [e]}}}}}
+        listed.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+
+    write(entry)
+    first = world_mod.fingerprint_of(root)
+    raw = bytearray(tile.read_bytes())
+    raw[len(raw) // 2] ^= 0x01
+    tile.write_bytes(bytes(raw))
+    assert world_mod.fingerprint_of(root) == first  # the tile is not read
+    assert bh.sha256_of(tile) != entry["sha256"]  # and 7-965's reader refuses it so
+    write({**entry, "bytes": tile.stat().st_size, "sha256": bh.sha256_of(tile)})
+    assert world_mod.fingerprint_of(root) != first  # the manifest rebuilt moves the stamp

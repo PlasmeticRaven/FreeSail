@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 10:31 UTC (THE POLACRE IS MERGED: b103ede6 at 74665df1; the trunk is fd628e0d. P-9 has its go on that trunk, as routed, with S1, M1 and her report's two counts. The words' hash now meets her two files when it merges the trunk. Bona's road merged the same hour: its lines are in the tuning notes, conftest and the known truths). Nudge number: 266.
+Latest note: 2026-12-18, 16:01 UTC (CARRIED FAULT 139 IS MENDED ON THE TRUNK, merged at dbe47bb1: a failure of the two picture tests is a failure again from now. P-9 (71e2a387) is received, staged on a rehearsal of the tree it will join, and on the cloud's fast tier with package 148 (check 2159); her moved figures go to the reader of her sails). Nudge number: 271.
