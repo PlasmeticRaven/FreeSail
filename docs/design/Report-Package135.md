@@ -167,6 +167,17 @@ fast test of a world does.
   holds it, strangers by id on this trunk until the keys' hash, and never leaves the server's
   browser.
 
+- **The pale sky at night is not step 3's sun, for a seat's picture.** That was the answer given
+  to the lead's question, and a measure says otherwise. The painter draws the plain view
+  (`shipview.js`, in `painter.html`), whose sky is the stylesheet's one colour. Step 3's sun
+  reaches the WebGL view alone (`shipgl.js`), and step 3 changes nothing of the plain view.
+  - **Measured** on step 3 with the trunk merged (a trial merge, 9d4e91ec with 50c07e4d): a
+    captain's seat asks the ship's view at 23:32 and is drawn her under the day's pale sky. The
+    chart has no hour, and reads true by night.
+  - **To draw a seat's ship by the hour** wants either the plain view's sky by the served sun,
+    or the painter drawing the WebGL view: the lead's to rule. Nothing is built. Step 3's report
+    will show the picture.
+
 ## 6. The runs
 
 Every run below had the tree on the path (`freesail.__file__` printed from it), beside step 3's
