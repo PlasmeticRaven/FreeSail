@@ -231,3 +231,35 @@ def test_escape_in_the_charts_own_field_puts_its_tool_down(page, tool):
     put = _seen(page)
     assert put["active"] == ["#btn-map-marks"] and not put["laying"]
     assert page.input_value(field) == ("rlonm" if tool == "note" else "2")
+
+
+SHIP_DRAWN = """() => ({
+  canvas: !document.getElementById('ship-gl').hidden,
+  band: !document.getElementById('ship-caption').hidden,
+  figures: document.querySelectorAll('#ship-view g.rig > *').length,
+  svgCaption: document.querySelectorAll('#ship-view text.caption').length,
+})"""
+
+
+@pytest.mark.parametrize("where", ["the chart", "nothing"])
+def test_g_on_the_plain_page_leaves_her_drawn_by_the_svg(page, where):
+    """The WebGL view is behind its switch, `?view=webgl` on the page's address (package 135,
+    step 1), and its key g is live only on a page opened with it (step 1b): on the plain page g
+    leaves her drawn by the SVG, the canvas hidden and the caption in the view, and she is drawn
+    so again when the view is turned. The switch's own test, with the page opened both ways, is
+    in the slow tier (tests/test_ship_gl.py); this is its plain page in the fast tier (nudge
+    226)."""
+    drawn = page.evaluate(SHIP_DRAWN)
+    assert not drawn["canvas"] and not drawn["band"]
+    assert drawn["figures"] > 100 and drawn["svgCaption"] == 1
+    before = _seen(page)
+    _away_from_the_boxes(page, where)
+    page.keyboard.press("g")
+    assert page.evaluate(SHIP_DRAWN) == drawn and _seen(page) == before
+    page.keyboard.press("]")  # her view drawn anew, a point round
+    turned = page.evaluate(SHIP_DRAWN)
+    assert not turned["canvas"] and not turned["band"]
+    assert turned["figures"] > 100 and turned["svgCaption"] == 1
+    page.keyboard.press("g")
+    page.keyboard.press("\\")  # and back to her lee side
+    assert page.evaluate(SHIP_DRAWN) == drawn and _seen(page) == before
