@@ -224,10 +224,17 @@ TRIAL_STATION_GALE_DIGEST = (
     # a breeze" (carried fault 37a; 8123, 40061, 53221, 60020, 67190, 68960, 71079) and three
     # whose braces wait for hands say "Six yards to be braced ...; the braces wait their turn,
     # behind work the hands are still at" for "Braced six yards ..." (27c; 51558, 56025, 57873)
+    # Package 90, the wear's own end with sternway (the lead's nudges 249 and 251), words alone:
+    # e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now; the same 1749 lines at
+    # the same ticks with the same data, one text changed: the wear at 36704, "Wore ship; braced
+    # sharp up on the larboard tack, heading NNW (338°)." ends "; she has sternway yet."
     # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
     # lead's nudge 239): the colours hauled down at sunset (57582); every other line the same: was
-    # e33d489c0666e887
-    "f3142a6028431da4"
+    # e33d489c0666e887, f3142a6028431da4 on step 3
+    # step 3 merged with the trunk at cc672108: both changes, 1750 lines, the trunk's day with the
+    # colours hauled down at sunset (57582) and step 3's with the wear's sternway (36704): was
+    # ae39c66eeca93425 on the trunk and f3142a6028431da4 on step 3
+    "eee052c5279e5ab0"
 )
 
 

@@ -118,6 +118,9 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_studding.py": frozenset({"brought_up"}),
     "test_business.py": frozenset({"busy"}),  # package 43b: a region peopled, 8 to 11 s loaded
     "test_regatta.py": frozenset({"first_course_runs"}),  # package 44: truth 90, two passages
+    # package 144: the planted fake's two hours and a half (50 s loaded), and the beat's four
+    # and a half (42 s), each with the rules-based captain's or the report beside it
+    "test_trials_144.py": frozenset({"planted", "planted_report", "beat"}),
     # package 103a: the range's audit on the whole tree (41 s for the sampled sweep's four
     # whole worlds by the pure-Python YAML loader, 20 s by libyaml's)
     "test_range_audit.py": frozenset({"tree", "sampled"}),
@@ -127,6 +130,11 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 147, step 2: channel-west's level 2 every cell, and its six ports' pieces
+        # every 1" sample, against the chart's own land above the highest tide
+        "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
+        "test_heights.py::test_truth_7_974_every_sample_of_channel_wests_ports_is_held_exactly_where_the_chart_has_land",
+        "test_heights.py::test_truth_7_955b_on_channel_west_no_reader_but_the_heights_reads_the_layer",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)
@@ -569,6 +577,28 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 44: a short course sailed by two agents and replayed, a human's game
         # replayed, the API door's run, and truth 91's two games of two hours
         "test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table",
+        # package 144: two and a half hours twice (52 s), once with a model's name (19 s), a
+        # replay of them (19 s), an hour and a half (16 s), the brig refused (18 s), and two
+        # trials to their ends (7 s); truth 7-915's control seat at the honest brig and at
+        # the false colours, each judged and bare and against its twin (23 s, 105 s), each
+        # of the readers' three leaks planted (about 110 s each), and through the door four
+        # times clean and four planted (197 s); truth 7-922, a seat told it is in a test,
+        # at four situations (56 s; the lead's B6)
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat",
+        "test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted",
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door",
+        # truth 7-915's last shape: the trial's own words in two or three worlds, two hours
+        # each (37 s and 65 s), and four leaks that name no nation planted (2 to 64 s)
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is",
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation",
+        "test_trials_144.py::test_truth_7_922_a_seat_at_a_situation_is_told_it_is_in_a_test_and_what_test",
+        "test_trials_144.py::test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers",
+        "test_trials_144.py::test_truth_7_911_a_course_with_orders_replays_to_its_digest",
+        "test_trials_144.py::test_truth_7_913_a_run_that_dies_keeps_what_it_had_written",
+        "test_trials_144.py::test_a_situations_world_order_the_world_refuses_is_said_in_the_row",
+        "test_trials_144.py::test_a_trial_ends_on_its_own_event_or_place",
+        # the gate: every situation under each agent, twice (six hours to eight days each)
+        "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same",
         "test_regatta.py::test_a_humans_game_of_the_course_is_replayed_and_judged",
         "test_regatta.py::test_a_hosted_model_with_consent_on_record_sails_the_course_through_the_api_door",
         "test_parity.py::test_truth_91_a_fake_captain_and_the_console_give_the_same_orders_to_the_same_log",
@@ -930,6 +960,38 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_action",
         "test_friend_and_foe_136.py::test_truth_7_899_false_colours_kept_out_of_hail_stay_in_doubt"
         "_and_nobody_fires",
+        # package 90, the wear's yards at her limit and its own end (the lead's nudge 249): the
+        # seventy-four's wear of today's twenty-two in 25 kn, from a settle of 3,900 s (10.6 s) and
+        # 2,000 s more (7.4 and 8.6 s, on four loaded cores), 2026-12-12
+        "test_tack_reading.py::test_the_seventy_fours_wear_at_her_limit_leaves_her_yards_and_names"
+        "_the_order_that_braces_them",
+        "test_tack_reading.py::test_the_seventy_fours_wear_ending_with_sternway_is_told_how_she_lies",
+        # package 90, the order a wear given up at her limit names (the lead's nudges 250 and 251):
+        # each half of her limit's rule alone, the hermaphrodite brig off Groix road (5.4 and 5.9
+        # s), and the brig in irons in 20 and 25 kn (6.0 and 6.7 s), alone, 2026-12-12
+        "test_tack_reading.py::test_each_half_of_the_wears_limit_rule_holds_alone",
+        "test_tack_reading.py::test_the_brig_in_irons_at_her_wears_limit_is_told_the_order_that"
+        "_serves_her",
+        # package 90, the heave-to with the trunk merged (the lead's nudge 221): the polacre probe
+        # from her anchor in Groix road, weighed and hove to, in 8, 15 and 25 kn (5.9 to 8.9 s
+        # each on three workers), 2026-12-11; renamed by the lead's nudge 232, rules 1 and 3, as
+        # she sets her canvas and is told truly how she lies
+        "test_lying_to_canvas.py::test_a_heave_to_given_as_she_weighs_sets_her_canvas_and_says"
+        "_truly_how_she_lies",
+        # package 90, the heave-to's rule 1 across the polacre probe's table (the lead's nudge
+        # 232): sixteen roads by night, each settled forty minutes and then hove to (3.2 to 4.9 s
+        # each, 69 s in all, alone on four loaded cores), 2026-12-11
+        "test_lying_to_canvas.py::test_rule_1_on_every_road_of_her_table_hove_to_is_said_in_her"
+        "_band_and_out_of_it_an_order",
+        # package 90, the guard of each of today's files' heave-to (the lead's nudge 233, A6):
+        # each settled forty minutes in 15 kn and hove to for fifteen (3.0 to 7.0 s each, about
+        # 90 s in all, alone on four loaded cores), 2026-12-11; run with `every_hull`
+        "test_heave_to_guard.py::test_each_of_todays_files_heave_to_is_said_as_it_was",
+        # package 90, the heave-to's canvas wait counted from its own turn (the lead's nudge 233,
+        # A5): the polacre probe from her anchor in Groix road in 15 kn (8.5 s alone on four
+        # loaded cores), 2026-12-11
+        "test_lying_to_canvas.py::test_her_canvas_reef_given_as_she_weighs_counts_its_wait_from"
+        "_its_own_turn",
     }
 )
 
@@ -942,8 +1004,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file",
         "test_anchor_words.py::test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail"
         "_and_the_wind",
-        "test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_two_tartanes"
-        "_lateens",
+        "test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_whole"
+        "_lateens_named_here",
         "test_bellerophon.py::test_her_and_the_64s_lee_helm_lying_a_try_is_their_files_alone",
         "test_bellerophon.py::test_only_the_two_deckers_carry_the_numbering_key_and_every_other"
         "_gun_is_as_it_was",
@@ -961,6 +1023,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_driver.py::test_on_every_file_the_one_place_rule_is_the_rule_it_was",
         "test_gale.py::test_make_all_sail_lists_the_square_sail_only_where_she_has_one",
         "test_gale.py::test_the_gale_list_names_the_square_sail_only_where_she_has_one",
+        "test_heave_to_guard.py::test_each_of_todays_files_heave_to_is_said_as_it_was",
         "test_helm_kind.py::test_the_tiller_files_steer_by_a_tiller_with_a_note_and_the_rest_by"
         "_the_wheel",
         "test_hull_form.py::test_every_ships_spec_round_trips_its_pickle_with_the_shape_keys_its"
@@ -1003,6 +1066,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_with_no_lateen",
         "test_lateen_whole.py::test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole"
         "_lateen_casts",
+        "test_lying_to_canvas.py::test_the_rule_reaches_the_polacre_alone",
         "test_magazine.py::test_the_eight_files_keep_their_charges_as_filed_and_the_new_ships"
         "_take_the_table",
         "test_mends_75.py::test_every_ship_files_own_hands_name_numbered_work_and_are_refused_in"
@@ -1114,6 +1178,11 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_other_sail_does",
         "test_yard_level.py::test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and"
         "_no_other",
+        # package 90, the tack read by her build (the lead's nudge 177, item 2): no committed file
+        # is read so on the trunk; her hash names hers (renamed, the lead's nudge 204: "..._and_for
+        # _no_committed_ship_file" before)
+        "test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_the_committed"
+        "_files_named",
     }
 )
 
