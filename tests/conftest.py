@@ -133,11 +133,24 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
         "test_heights.py::test_truth_7_974_every_sample_of_channel_wests_ports_is_held_exactly_where_the_chart_has_land",
         "test_heights.py::test_truth_7_955b_on_channel_west_no_reader_but_the_heights_reads_the_layer",
+        # package 147, step 3: every region's drawn coast against its own tiles
+        "test_coast.py::test_truth_7_980_no_drawn_line_crosses_open_water_or_meets_another_in_any_region",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)
         "test_ship_gl.py::test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record",
         "test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure",
+        # package 135, step 2: every ship file's sails held by her masts in six states (nudge
+        # 215, items 2 to 4: 0.2 to 12.2 s a file, the 22 files in two minutes)
+        "test_ship_gl.py::test_every_sail_of_every_ship_is_held_by_her_masts",
+        # package 135, step 2: the server's painter, three hulls' stations against a stand-in
+        # for its browser, and two hulls' in the real one (8.2 to 8.5 s each under load)
+        "test_painter.py::test_each_hulls_station_painted_from_her_own_hull_and_given_its_own",
+        "test_painter.py::test_the_real_painter_draws_two_hulls_stations_with_no_page_open",
+        # package 135, step 2's pass (nudge 258): the brig's captain rowed to the frigate and
+        # home, his tools asked in each boat (11.2 s beside step 3's tiers on four workers)
+        "test_painter.py::test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the"
+        "_boats_own_ship",
         # package 133: the kept jib's two hours (a razee's and a brig's, a module's fixtures)
         "test_handling_133.py::test_truth_7_815_a_kept_jibs_take_in_does_not_wait_behind_lie_a_try",
         "test_handling_133.py::test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given",
@@ -557,6 +570,16 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_ports.py::test_a_fast_ship_is_hailed_to_shorten_sail_and_the_boat_keeps_company_until_she_does",
         "test_ports.py::test_hail_the_pilot_hails_his_boat_in_sight_and_takes_him",
         "test_ports.py::test_the_pilot_is_put_off_at_the_anchor_and_the_pilotage_paid_once",
+        # package 134: the pilot's let-go, its bare form (25 minutes, 9 s) and the merchant
+        # passage's own line at four warnings (27 s)
+        "test_ports.py::test_truth_7_838_the_merchants_let_go_fires_standing_in_and_holds_otherwise",
+        "test_ports.py::test_truth_7_839_at_the_pilots_warning_she_comes_to_an_anchor_before_she_strikes",
+        # package 134: Bona's anchoring built, standing in, four cases (some 7 s each)
+        "test_known_truths.py::test_truth_7_519_bona_anchors_by_her_book_once_in_good_water"
+        "_however_her_hands_stand",
+        # and the reader's run sailed: seed 7, all hands called at 211530 (some 7 minutes)
+        "test_known_truths.py::test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called"
+        "_before_the_mile",
         # package 43b: the owner's wardroom save replayed to the Goulet, twice
         "test_ports.py::test_the_pilot_allows_for_the_set_before_his_turn_in_the_goulet_on_the_flood[113000]",
         "test_ports.py::test_the_pilot_allows_for_the_set_before_his_turn_in_the_goulet_on_the_flood[114000]",
@@ -896,6 +919,33 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # 2026-11-28
         "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
         "_called_if_too_few",
+        # package 90, the polacre (the lead's nudge 177): her handling truths, each a settle of
+        # 1,800 s and its evolution, every parameter (2.6 to 3.5 s a row alone, the paquet's
+        # three ships 10.3 s, with two other runs beside on four cores), 2026-12-10
+        "test_polacre.py::test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within"
+        "_truth_12s_band",
+        # her own heave-to by her way (the lead's nudge 202): a settle of 1,800 s and `heave to`
+        # alone to ten minutes past "Hove to", in eighteen winds and files (2.5 to 6.6 s a row on
+        # four workers), 2026-12-11
+        "test_polacre.py::test_truth_7_722_heave_to_alone_she_is_said_hove_to_inside_truth_12s"
+        "_band_and_lies_there",
+        # her heave-to on the heave-to's own table (the lead's nudges 232 to 234): sixteen roads by
+        # night on both files, each settled forty minutes, hove to and a quarter hour run (3.5 to
+        # 9.2 s a row on four workers, 42 s in all), 2026-12-18
+        "test_polacre.py::test_truth_7_722_from_every_road_of_her_table_she_is_hove_to_in_her_band"
+        "_by_night",
+        "test_polacre.py::test_truth_7_723_amener_en_paquet_her_upper_sails_lowered_onto_the"
+        "_lower_yard_the_sooner",
+        "test_polacre.py::test_truth_7_724_she_wears_her_lateens_shifted_with_the_wind_aft_or_left"
+        "_on_the_bad_hand",
+        # her tack (the lead's nudges 226 and 231): her settle and `tack ship` in seven winds, two
+        # orders and both files (2.7 to 6.0 s a row on four workers); and her odds, ten tacks of
+        # her table a row, each with its settle of 900 s or 2,400 s (13 s on the polacre of war,
+        # 46 to 49 s on the trader), 2026-12-12
+        "test_polacre.py::test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the"
+        "_stern_from_one",
+        "test_polacre.py::test_truth_7_724_her_odds_either_side_of_a_fresh_breeze_few_or_none_left"
+        "_on_the_old_tack",
         # package 136, friend and foe (the lead's word of 11 December, 14:28): the truths that
         # sail a challenge, a chase, a hail or an action, from a minute to two hours of the
         # game's time (5.1 to 72.5 s each on four workers beside a scenario's run, measured on
@@ -1075,8 +1125,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_warnings_keep_their_rule",
         "test_lateen_whole.py::test_no_ship_of_today_carries_a_whole_lateen_so_none_is_all_lateen",
         "test_lateen_whole.py::test_no_whole_lateen_is_ever_a_driver_hove_to",
-        "test_lateen_whole.py::test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and"
-        "_no_other",
+        "test_lateen_whole.py::test_each_committed_files_whole_lateens_are_its_row_and_no_other",
         "test_lateen_whole.py::test_the_practices_row_is_in_no_sample_of_a_ship_with_no_whole"
         "_lateen",
         "test_lateen_whole.py::test_the_rows_not_to_be_had_are_counted_as_at_the_trunk_on_a_ship"
@@ -1090,7 +1139,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_words",
         "test_neufchatel.py::test_her_row_sails_by_her_first_role_and_no_other_row_moves",
         "test_neufchatel.py::test_only_she_has_a_boomless_gaff_sail_beside_a_course",
-        "test_pole_mast.py::test_the_smacks_main_and_the_tartanes_are_the_committed_poles",
+        "test_pole_mast.py::test_each_committed_files_poles_and_the_sails_on_them_are_its_row",
         "test_probes_90.py::test_each_stage_0_key_is_carried_by_exactly_the_files_of_its_row",
         "test_profile.py::test_a_descriptions_fit_and_roles_are_its_files_and_absent_where_it"
         "_gives_none",

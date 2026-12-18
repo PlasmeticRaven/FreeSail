@@ -128,15 +128,23 @@ def _hove_to(world) -> int:
 
 def test_the_rule_reaches_the_polacre_alone(probe_file):
     """No committed ship has a whole lateen forward of the yards she lays to the mast
-    (`scripts.lateens_forward_of`), so that every committed ship heaves to as before; the polacre
-    probe's fore lateen is reached, and her mizen lateen abaft them (`scripts.lateens_abaft_of`).
-    The brig the probe is rigged from is not reached. Before, the body read the brig alone and
-    never the probe its docstring named (the lead's nudge 233)."""
+    (`scripts.lateens_forward_of`) but the polacre's two files, her fore lateen before her square
+    pole main, so that every other committed ship heaves to as before; nor abaft them
+    (`scripts.lateens_abaft_of`) but her mizen lateen in the same two. The polacre probe's fore
+    lateen is reached, and her mizen lateen abaft them. The brig the probe is rigged from is not
+    reached. Before, the body read the brig alone and never the probe its docstring named (the
+    lead's nudge 233). Old, before her two files: no committed file reached by either (measured on
+    her branch with the heave-to merged, 2026-12-18)."""
+    forward, abaft = {}, {}
     for path in sorted((ROOT / "data" / "ships").glob("*.yaml")):
         ship = load_ship(str(path))
         yards = scripts.yards_to_back(ship)
-        assert scripts.lateens_forward_of(ship, yards) == [], path.name
-        assert scripts.lateens_abaft_of(ship, yards) == [], path.name
+        if ahead := scripts.lateens_forward_of(ship, yards):
+            forward[path.name] = [sl.id for sl in ahead]
+        if aft := scripts.lateens_abaft_of(ship, yards):
+            abaft[path.name] = [sl.id for sl in aft]
+    assert forward == {"polacre-of-war.yaml": ["fore.lateen"], "polacre.yaml": ["fore.lateen"]}
+    assert abaft == {"polacre-of-war.yaml": ["mizzen.lateen"], "polacre.yaml": ["mizzen.lateen"]}
     brig = load_ship(str(ROOT / "data" / "ships" / "brig.yaml"))
     assert scripts.lateens_forward_of(brig, scripts.yards_to_back(brig)) == []
     probe = load_ship(str(probe_file))

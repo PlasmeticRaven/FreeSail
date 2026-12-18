@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 04:51 UTC (THE HEAVE-TO IS MERGED: 7d516fe3 at 1269fbd5; the polacre is next, "in her band" mended with her. THE SEATS' third hash 242df545: both readers pass; it merges on the cloud's run 271. Channel-west's heights are on the trunk (2ec4cad3). The chart's coast as drawn went back once: the shore and drying layers come out of it, nothing new for the page to draw yet. The night sky waits for step 9: agreed. Two clock tests of the trunk's own named). Nudge number: 261.
+Latest note: 2026-12-18, 10:31 UTC (THE POLACRE IS MERGED: b103ede6 at 74665df1; the trunk is fd628e0d. P-9 has its go on that trunk, as routed, with S1, M1 and her report's two counts. The words' hash now meets her two files when it merges the trunk. Bona's road merged the same hour: its lines are in the tuning notes, conftest and the known truths). Nudge number: 266.
