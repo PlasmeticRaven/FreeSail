@@ -6225,3 +6225,54 @@ No tick and no kind of event moved.
 **For the lead to carry:** the brig's `jib.stay` is filed `of: fore.topmast` alone and her `flying_jib.stay` `of: fore.topgallant_mast`, so carrying away the jib-boom leaves both stays and the jib standing. The mend is the generator's (`tools/gen_ships.py`), not mine to make by hand.
 
 Ship session: the words hash is named, so the xebec's builder can be woken.
+
+## The independent reader's findings on the words hash `b9e0762d`, checked and taken (nudges 284 to 286) (2026-12-18, 20:19 UTC)
+
+**The reader.** It was started at 19:56 on `b9e0762d`, against the trunk `c3acc1d4`. It was given the code, the project's rules for a reader, and four questions: correctness in every case that can be reached, the shared core, the tests and their pins, and the words the player reads. It was given neither my report nor my conclusions. It read the difference, ran eight probes and the tests it needed in a worktree of its own, and did not run the slow digest days. I ran its probes again myself on `b9e0762d`. What each shows is below, with my verdict.
+
+**Findings, most severe first:**
+1. **`shorten sail` is refused, untruly, while loose canvas is aloft** (`freesail/orders/storm.py`, `own_reduction_spent` and `beyond_the_list`). **Confirmed.** Both count a sail as standing only when it is set. Canvas that is loosed, sheeted or goose-winged counts neither as work left nor as sail standing, though the order's own list takes it in.
+   - The brig with her topsails close reefed, her courses furled and her topgallants loosed (or sheeted, or goose-winged): `shorten sail` is refused with "nothing of its own is left to take in or reef, and she stands under the fore topsail close reefed and the main topsail close reefed; 'take in the fore topsail' takes it in." Without the new check, as on the trunk, the same order clews up both topgallants.
+   - With her main topsail goose-winged by the game's own order and her spanker close reefed, she is told she stands "under the spanker close reefed alone, her last sail".
+   - A sheet parted in a blow leaves its sail loosed (`physics/strain.py`), so this is met in play just where the refusal speaks. **It is a regression in fault 137's mend: an order the trunk carried out is refused.**
+2. **The refusal names an order already in hand.** **Confirmed.** The work in hand is read only when two or more sails stand; under one sail and on the lateens' road it is not.
+   - The cutter under her mainsail alone, given `take in the mainsail` and then `shorten sail`, is told "'take in the mainsail' takes it in". The same happens with a xebec-shaped ship's mizzen lateen.
+   - The xebec shape under her three lateens in 30 kn: `reduce sail` given three times in three ticks is accepted each time and names the main lateen each time ("'Take in the mainsail' will follow the same work, which the hands are still at"). The next lateen is never chosen.
+3. **Hove to, the refusal names the topsail she lies by** (`storm.py`: the docstring says "the one she lies under kept", but the choice goes by area alone). **Confirmed.** The brig on the test's gale road, then `heave to`, then `reduce sail`: the first refusal names the fore topsail and the second "'take in the main topsail' takes it in". Given next, that order is carried out and her heave-to is ended. The refusal does not say so.
+4. **A square rig with her fore yards shot away is told `set plain sail` up to 34 kn** (`no_way_out`, `freesail/evolutions/scripts.py`, fault 94's rule in this hash). **Confirmed by reading.** The rule counts the masts that still carry working yards (`_masts_with_yards`). A brig with every fore yard shot away, or a frigate with her fore and mizzen yards shot away, therefore falls under the fore-and-afters' 34 kn rule. That rule was measured only on fore-and-afters as built. Whether `set plain sail` gives such a ship way between 25 and 34 kn is unmeasured, and the trunk named nothing there. The reader's two lesser points beside it are unmeasured too: the smack and the lugger fall inside a rule they were not shown to lie under, and the schooners heel near their beam ends at 34 to 35 kn, measured with no gusts.
+5. **`shorten_sail_lines` raises where its docstring says it never does.** **Confirmed.** With one whole lateen set, `shorten_sail_lines(ship, 30)` and `shortening_plan(..., refuse=False)` both raise the last lateen's refusal. No caller in the game reaches it today.
+6. **Minor, read only:**
+   - A file with a `sweeps:` section, `number: 0` and no fits would be told "her fit '' lists none". No committed file has one.
+   - A guard in `tests/test_lateen_gale.py` would still pass if the polacres lost their lateens. It is a new test, so not a loosening.
+   - A docstring in `test_nudge_259_a…` claims a case that the test does not assert.
+
+**What the reader found sound:**
+- the runner's wait clauses, old checkpoints without `clauses` among them;
+- the class and driver words, and the course's risen mast;
+- the wear's aback rule and its rows, and the band check;
+- the sweeps verbs;
+- `description_key`: no collision that conflicts. Words once refused now resolve, so no scenario that loads changes.
+
+Every moved pin has its old value beside the new, in the test and in `docs/dev/TuningNotes.md`; it checked all nine digests. No skip, xfail or empty parametrize was added, and the tartane's wear test is tighter than it was, not looser. Old checkpoints load and run on.
+
+**The shared core: the reader names more than I did.** Besides the list names and the `clauses` key, this hash touches more shared state:
+- a polacre's `ship.extra["hove_to"]`, which moves with the tick "Hove to" is said, by her way;
+- `HeaveToScript`, which gains two fields with class defaults (`off_was`, `swinging`);
+- a watch line's log data, which gains `band: False` and so feeds the digests;
+- the grammar, which gains two verbs at level 1;
+- a test helper shared by two files (`xebec_shape_doc`).
+
+The reader reads each as safe. Old checkpoints unpickle and run on. A replay of an older game can differ in words and in a polacre's heave-to ticks, which the build stamp and the replay check already catch. My list in the naming report was too short. These touches are the hash's own and are shared core by rule 5, and I should have named them; the lead's ruling of nudge 285 stands on them too.
+
+**Taken.** By nudge 286, `b9e0762d` is untouched and rides tonight's whole run as it stands, and the xebec's four findings go into a follow-up hash of mine cut from it. The reader's findings 1 to 5 are this hash's own and lie in the same code (`storm.py` and `scripts.py`), so I take them into that same follow-up hash. Each will be mended at its cause, tested, and moved old beside new where anything moves:
+1. Canvas loosed, sheeted or goose-winged counts as standing and as work for `shorten sail`.
+2. The work in hand is read on every road, and a repeated `reduce sail` chooses the next sail.
+3. Hove to, the sail she lies by is kept, or the refusal says what taking it in ends.
+4. Fault 94's rule reads her rig as built, or the case of a ship with masts shot away is measured.
+5. The lines alone never raise.
+
+Finding 6's docstring and guard are mended there too. Finding 1 is a regression against the trunk. Whether it holds `b9e0762d` back from tonight's run is the lead's to rule; I have left `b9e0762d` as it is.
+
+**The follow-up's branch is `claude/pkg-90-words-lateen`**, cut from `b9e0762d`. Its report sections will go on that branch, in this file.
+
+**The commit that holds these findings** is the one that adds this section to `claude/pkg-90-xebec-words`. The one after it names its hash.
