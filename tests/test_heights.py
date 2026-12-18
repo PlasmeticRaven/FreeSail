@@ -390,8 +390,6 @@ def _ask_point(chart, p):
         "coast_at": chart.coast_at(p),
         "coast_distance": chart.coast_distance(p),
         "coast_lines": len(chart.coast_lines()),
-        "shore_lines": len(chart.shore_lines()),
-        "drying_rings": len(chart.drying_rings()),
         "coast_trend": chart.coast_trend(p, 2000.0),
         "contains": chart.contains(p),
         "contour_point": chart.contour_point(p, 10.0, 2.0, 1500.0),

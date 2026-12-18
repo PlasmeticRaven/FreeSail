@@ -45335,6 +45335,9 @@ test's three, a sail is listed where any point lies farther from the pilot's tha
 A first form widened every sail's press, and moved sails the pilot's press holds rightly: the
 frigate hove to, her main topsail by 0.566 m and her fore topgallant by 0.492 m. Not kept.
 
+This table understates the press: measured over every ship file in step 2, 14 sails differ from
+the pilot's press, drawing as well as aback ("Package 135, step 2", below).
+
 ### Why the pilot's press is widened there: the aback test on three renderers
 
 `test_a_sail_aback_is_held_by_her_masts` (tests/test_ship_gl.py). For each sail the game has
@@ -45903,3 +45906,67 @@ Run on a frozen copy of the commit's tree (seed 7; every reply, log line, snapsh
 Every snapshot and graph of the moved records is byte for byte but the seventy-four's against `a4d3bed1`, whose yards are left where `a4d3bed1` braced them on; against the trunk hers is byte for byte too.
 
 - **The pinned long days,** each run whole and compared line by line against `a4d3bed1` and against the trunk (run on `1c769662`, whose `freesail/` and `data/` are `39be160c`'s): thirteen of fifteen are the same, every line's tick, kind and words. Two move one line each, the wear's own end with sternway, and nothing else: the station gale at 36704, "Wore ship; braced sharp up on the larboard tack, heading NNW (338°)." now "...; she has sternway yet."; the lee shore at 8346, "Wore ship; braced sharp up on the starboard tack, heading SW by S (209°)." now "...; she has sternway yet.". No line pin holds either; the station gale's log digest is pinned (`TRIAL_STATION_GALE_DIGEST`, `tests/test_captain_trials.py`) and moves with its one text, e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now, the same 1749 lines at the same ticks with the same data. The lee shore's digest is not asserted (the lead at package 88's merge), and its 1591 lines and its states hold. The same: gate 5a 683 lines, gate 5b 751, the schooner's 790, gate 5b in thick weather 474, the naval cruise 2,268, the merchant's passage 3,139, the fake captain's 3,151, the intent scenario 2,108, the gate day 656 and as a system 292, the station stranger 818, the trade stranger 1,347, the trade in thick weather 429; the station gale 1,749 and the lee shore 1,591 lines as before.
+
+## Package 135, step 2: the seats' step (2026-12-11)
+
+Each seat's picture and chart is drawn from its own ship by the server's own painter
+(`freesail/ui/painter.py`). The log sent to any client is held to the readings' rule
+(`lookout.as_sent`, fault 93). Nudge 215's list from 1b's readers is mended or answered. The
+rules' fingerprint moves (the painter and the lookout's line as sent are in `freesail/`). No
+log's digest moves: the game's own log keeps the record. Every pinned long day, the trunk
+beside the hash, is in the step's report (`docs/design/Report-Package135.md`, section 0).
+
+### The press over every file (nudge 215, item 1)
+
+1b's table above was taken over ten poses, and found three sails apart from the pilot's press.
+Measured again over all 22 ship files in six states (full and by, large, and every set sail
+forced aback, each on both tacks): every sail bent and set but a storm sail and one set in
+another's place, each sheet trimmed as the game wants it for the wind
+(`trim.wanted_sheet_angle`), a lateen or lug held to starboard. 2,094 rows over 349 sails. The
+press holds 117 sails while they draw, not aback (240 rows), and 14 sails differ from the
+pilot's press by more than a micrometre, each where the pilot's press is short:
+
+| Sail | The view from the pilot's (m) | The pilot's press there |
+|---|---|---|
+| lugger, mizen lug | 1.132 | mizen mast through, 1.18 m within the edge |
+| tartane and coastguard tartane, main lateen | 1.012 | main mast through, 0.61 to 0.63 m |
+| lugger, fore lug | 0.830 | fore mast through, 1.36 m |
+| lugger, main lug | 0.773 | main mast through, 1.23 m |
+| tartane and coastguard tartane, mizzen lateen | 0.617 | mizzen mast through, 0.23 to 0.63 m |
+| lugger, main topsail | 0.372 | main topmast through, 1.37 m |
+| lugger, fore topsail | 0.335 | fore topmast through, 1.44 m |
+| hermaphrodite brig, fore course | 0.232 | within her raked fore mast, 0.228 m |
+| corvette, main course | 0.0166 | within the main mast, 0.0165 m |
+| cutter, square sail | 0.0164 | within the mast, 0.0156 m |
+| brig, main course | 0.0060 | within the main mast, 0.0060 m |
+| merchant brig, main course | 0.0060 | within the main mast, 0.0060 m |
+
+On the view's press no mast passes through any sail's cloth in any row. The cloth lies within
+a mast past 5 mm only in the four sails below, where the pilot's press is the same.
+
+### The 5 mm bound (nudge 215, item 2): two allowances, measured
+
+- **The razee's and the 64's mizzen royal, 0.0109 m within, in four of the six states:** a point
+  of the royal 4 mm below the topgallant mast's head lies within that mast's round (0.0732 m)
+  by the step to the royal mast's (0.0623 m), each radius 1/72 of its mast's run. The masts are
+  drawn as cylinders to their heads. The allowance at a joint: within one radius of the lower
+  mast's head, the mast above thinner, within the lower by no more than the step plus 5 mm, and
+  on the upper's round within 5 mm.
+- **The two schooners' main gaff topsail, 0.0067 m within here (0.017 m in the reader's
+  states):** its luff is laced on the topmast's axis in the skeleton, which the SVG also draws.
+  The allowance beside a luff laced on the axis: the sail's own `roles.mast`, points within one
+  radius of the rim.
+- Without them, `test_every_sail_of_every_ship_is_held_by_her_masts` fails for exactly those
+  four files.
+
+### Pins moved, old beside new
+
+- `tests/test_downloads.py`, `LOCKED_NAMES`: Playwright joined the `agents` extra (the painter
+  drives a browser with it), and the locks were resolved again with the same `--exclude-newer
+  2026-11-13`. `greenlet==3.5.6` and `playwright==1.65.1` joined each lock, and nothing else
+  moved.
+  - Windows, old: 62 names, `1bc53ea529ef83b2d6451031de16e6ea08ae2243fdc6232823db5d224674b620`.
+  - Windows, new: 64 names, `2052bc1de4c61e3bcba7a1bb53a5715f1098639e5624b351f93ceb602fb39270`.
+  - Each Mac, old: 60 names, `c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851`.
+  - Each Mac, new: 62 names, `081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92`.
+- No other pin moves.

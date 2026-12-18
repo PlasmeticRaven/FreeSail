@@ -580,20 +580,18 @@ def check_coast(audit: Audit, chart: Chart) -> None:
     import json
 
     ends: list[tuple[float, float, str]] = []
-    # a level-2 line may end where a harbour's level-3 line takes the coast on (package
-    # 147, step 3): every level's ends are met against, level 2's alone are reported
-    level2: list[bool] = []
     for region, path in zip(chart.regions, chart.coast_paths, strict=False):
         if not path.exists():
             continue
         doc = json.loads(path.read_text(encoding="utf-8"))
         for f in doc.get("features") or []:
+            if int((f.get("properties") or {}).get("level", 2)) != 2:
+                continue
             coords = f["geometry"]["coordinates"]
             if len(coords) < 2 or coords[0] == coords[-1]:
                 continue  # a ring closes on itself
             for lon, lat in (coords[0], coords[-1]):
                 ends.append((float(lat), float(lon), region))
-                level2.append(int((f.get("properties") or {}).get("level", 2)) == 2)
     if not ends:
         return
     cell = lv2.cell_sec / 3600.0
@@ -623,8 +621,6 @@ def check_coast(audit: Audit, chart: Chart) -> None:
             region_of_tile.setdefault(str(t["name"]), r)
     groups: dict[str, list[tuple[float, float, float]]] = defaultdict(list)
     for i in np.nonzero(~met)[0]:
-        if not level2[int(i)]:
-            continue
         lat, lon, region = ends[int(i)]
         about = [
             (lat + dy * 2 * cell, lon + dx * 2 * cell) for dy in (-1, 0, 1) for dx in (-1, 0, 1)

@@ -178,41 +178,21 @@ known:
   reason: the piece of the Tyrrhenian's tiles west of 8 E between 40.56 and 40.99 N, which no region's bounds hold; the tide region asinara-west since package 111 (the lead's ruling), its tide Porto Torres's and Carloforte's, its level still the eleven's
   owner: package 79d
   most: 163840
-- key: b-coast:biscay-south
-  place: 42°20.2′N 8°49.0′W
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
-  owner: package 147
-  most: 2
-- key: b-coast:canaries
-  place: 28°02.7′N 15°24.6′W
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
-  owner: package 147
+- key: b-coast:channel-west/channel-mid
+  place: 48°42.9′N 2°56.0′W
+  reason: each region's coast is drawn from its own block's field; the two miss each other by a cell or two at the seam column
+  owner: package 39a
   most: 1
-- key: b-coast:channel-west
-  place: 50°03.3′N 5°16.8′W
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
-  owner: package 147
+- key: b-coast:ligurian-sea/tyrrhenian
+  place: 40°59.2′N 8°15.5′E
+  reason: each region's coast is drawn from its own block's field; the two miss each other by about 150 m at the Ligurian sea's south row edge
+  owner: package 79d
   most: 1
-- key: b-coast:gulf-of-lion
-  place: 43°07.2′N 6°16.4′E
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
-  owner: package 147
-  most: 2
-- key: b-coast:ligurian-sea
-  place: 43°37.0′N 10°17.5′E
-  reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
-  owner: package 147
+- key: b-coast:tyrrhenian/ligurian-sea
+  place: 40°59.2′N 8°15.4′E
+  reason: 'the other end of the same miss: the Tyrrhenian''s line at the Ligurian sea''s south row edge meets none of the Ligurian sea''s'
+  owner: package 79d
   most: 1
-- key: b-coast:portugal/biscay-south
-  place: 42°16.0′N 8°40.5′W
-  reason: portugal's level-2 line ends at the edge of biscay-south's level-3 tiles at Vigo, where biscay-south's coast is traced from level 3 and holds the shore more than a cell and a half of level 2 from where portugal's level 2 held it
-  owner: package 147
-  most: 2
-- key: b-coast:tyrrhenian/sicily
-  place: 38°25.6′N 14°57.6′E
-  reason: the Tyrrhenian's level-2 line ends at the edge of Sicily's level-3 tiles, where Sicily's coast is traced from level 3 and holds the shore more than a cell and a half of level 2 from where the Tyrrhenian's level 2 held it
-  owner: package 147
-  most: 2
 - key: c-level:azores
   place: 37°40.5′N 24°31.5′W
   reason: 'no island gauge has its mean level read; the level is the eleven''s (Le Conquet''s and St Mary''s, 3.2 to 3.98 m), as package 39e found: a research mend'

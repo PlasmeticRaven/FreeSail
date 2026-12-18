@@ -868,33 +868,24 @@ class Harbour:
         except (ChartError, KeyError) as e:
             raise HarbourError(f"There is no chart of '{region}' ({e}).", 404) from None
         south, north, west, east = chart.bounds
-
-        def thinned(lines: list[list[list[float]]]) -> list[list[list[float]]]:
-            kept_lines = []
-            for line in lines:
-                kept: list[list[float]] = []
-                for lon, lat in line:
-                    if (
-                        kept
-                        and abs(lon - kept[-1][0]) < COAST_STEP_DEG
-                        and abs(lat - kept[-1][1]) < COAST_STEP_DEG
-                    ):
-                        continue
-                    kept.append([round(lon, 4), round(lat, 4)])
-                if len(kept) >= 2:
-                    kept_lines.append(kept)
-            return kept_lines
-
-        coast = thinned(chart.coast_lines())
+        coast = []
+        for line in chart.coast_lines():
+            kept: list[list[float]] = []
+            for lon, lat in line:
+                if (
+                    kept
+                    and abs(lon - kept[-1][0]) < COAST_STEP_DEG
+                    and abs(lat - kept[-1][1]) < COAST_STEP_DEG
+                ):
+                    continue
+                kept.append([round(lon, 4), round(lat, 4)])
+            if len(kept) >= 2:
+                coast.append(kept)
         out = {
             "region": region,
             "title": chart.spec.get("title", region) if hasattr(chart, "spec") else region,
             "bounds": {"south": south, "north": north, "west": west, "east": east},
             "coast": coast,
-            # the shore at high water and the drying ground (package 147, step 3), beside
-            # the coast, which stays the datum's line
-            "shore": thinned(chart.shore_lines()),
-            "drying": thinned(chart.drying_rings()),
             "ports": [p for p in self.ports() if p["region"] == region],
         }
         self._charts[region] = out
