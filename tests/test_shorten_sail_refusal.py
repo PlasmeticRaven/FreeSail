@@ -191,3 +191,32 @@ def test_a_description_is_read_alike_with_a_hyphen_or_a_space():
     assert description_key("brig sloop") == description_key("brig-sloop") == "brig-sloop"
     assert description_key("a brig sloop") == "brig-sloop"
     assert description_key("the frigate") == "frigate"
+
+
+POLACRE_REFUSED = (
+    BEYOND + "the mainsail, the main topsail close reefed and the mizen topsail; 'reef the "
+    "mainsail' reefs it."
+)
+
+
+@pytest.mark.parametrize("name", ["polacre", "polacre-of-war"])
+def test_truth_7_744_7_745_each_polacre_is_told_what_stands_once_her_lateens_are_in(name):
+    """Truths 7-744 (the trader) and 7-745 (the polacre of war), her own two files: in 35 knots the
+    gale's reduction reefs her main topsail close and takes in her fore lateen and then her mizen
+    (nudge 182), and the ninth `reduce sail` is refused. The refusal says she stands under her
+    mainsail, her main topsail close reefed and her mizen topsail, and names `reef the mainsail`;
+    given next, it reefs her main course (measured, 348 and 350 s), and the refusal after it names
+    `take in the mizen topsail`. On the polacre's stage, without the gale's lateen rule, the
+    reader's fifth was refused with her 141 square metre fore lateen standing and nothing named
+    (the lead's nudge 263)."""
+    world, refused = _in_the_gale(ROOT / "data" / "ships" / f"{name}.yaml")
+    assert refused == POLACRE_REFUSED, refused
+    assert not world.ship.sails["fore.lateen"].is_set
+    assert _named_serves(world, refused) == "reef the mainsail"
+    world.run(120)
+    after = world.submit("reduce sail").text
+    assert after == (
+        BEYOND + "the mainsail close reefed, the main topsail close reefed and the mizen topsail; "
+        "'take in the mizen topsail' takes it in."
+    ), after
+    assert _named_serves(world, after) == "take in the mizen topsail"

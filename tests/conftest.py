@@ -1059,6 +1059,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_rises_her_main_tack",
         "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
         "_is_carried_out",
+        # her own two files' truths 7-744 and 7-745 on the gale's road (about nine seconds each)
+        "test_shorten_sail_refusal.py::test_truth_7_744_7_745_each_polacre_is_told_what_stands_once"
+        "_her_lateens_are_in",
     }
 )
 
