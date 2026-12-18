@@ -39,11 +39,11 @@ FALMOUTH = ROOT / "tests" / "browser_plans" / "scenarios" / "frigate-falmouth.ya
 SALT = "00112233445566778899aabbccddeeff"
 
 
-def _brig_off_the_launch() -> tuple[Any, Driver, Any]:
+def _brig_off_the_launch(to_the_boat: bool = True) -> tuple[Any, Driver, Any]:
     """The plan's own scene: the frigate at anchor in Falmouth, the merchant brig X put on the
     sea four cables off and hove to, the player down into the launch and her lookout's first
     look at the minute's turn (a hull made in play looks first before her sea is hers: see the
-    report), all at the page's door."""
+    report), all at the page's door; or the frigate's deck with the boat at the booms."""
     sf = load_scenario(FALMOUTH)
     w = make_scenario_world(sf)
     begin(w, sf)
@@ -60,7 +60,8 @@ def _brig_off_the_launch() -> tuple[Any, Driver, Any]:
     w.run(61)
     assert d.submit('world: ship "X": order heave to for a watch').kind == "world.order"
     w.run(60)
-    assert d.submit("go to the boat").kind == "person.aboard"
+    if to_the_boat:
+        assert d.submit("go to the boat").kind == "person.aboard"
     w.run(60)
     return w, d, w.vessels.find("X")
 
@@ -195,3 +196,99 @@ def test_a_ship_given_the_player_in_play_is_his_to_name():
     assert name_had(w, v, sail_keys.observer_of(w)) and sail_keys.name_known(w, v)
     _given, guess = sail_keys.door_order(w, "make out the Fly")
     assert guess is None
+
+
+def _served_names(sent: list[dict[str, Any]], words: tuple[str, ...]) -> list[str]:
+    from tests.test_sail_keys import _strings, _word
+
+    rx = [_word(w) for w in words]
+    return [t for m in sent for _p, t in _strings(m) if any(r.search(t) for r in rx)]
+
+
+def test_the_boat_sent_to_a_brig_never_spoken_names_her_as_the_deck_makes_her_out():
+    """My reader's finding 3: `send the boat to the brig with the master` answered "The launch
+    away for the X with Mr Harvey", and her lines said "alongside the X" and "Mr Harvey went
+    aboard the X", of a brig made out and never spoken. Every line served, and the reading of the
+    boat, name her as the deck makes her out, through the whole errand."""
+    w, d, x = _brig_off_the_launch(to_the_boat=False)
+    assert not sail_keys.name_known(w, x)
+    sent: list[dict[str, Any]] = []
+    d.add_listener(sent.append)
+    e = d.submit("send the boat to the brig with the master")
+    assert e.kind != "order.rejected", e.text
+    readings = []
+    for _ in range(40):
+        d.tick(30)
+        readings.append(d.submit("the boat").text)
+    told = " ".join(str(m) for m in sent)
+    assert "away for the merchant brig" in told and "alongside the merchant brig" in told
+    assert "went aboard the merchant brig" in told
+    assert any("merchant brig" in r for r in readings), readings[:3]
+    assert _served_names(sent, ("X", x.id)) == [] and "X" not in e.text
+    assert not [r for r in readings if " X" in r or x.id in r], readings[:3]
+
+
+def test_a_brig_with_no_captain_of_her_own_is_refused_in_her_peoples_words():
+    """My reader's finding 4: from the launch, `come alongside the brig` of a brig with no
+    captain of her own answered in the owner's words, her name and all ("Nancy has no captain of
+    her own to be seated for ..."). Refused as her people name her."""
+    from tests.test_brains import put
+
+    w = world_at(49.5, -5.5)
+    w.__dict__["sail_salt"] = SALT
+    w.run(60)
+    off = destination(w.position, 180.0, 4.0 * units.CABLE)
+    v = put(
+        w,
+        "merchant brig",
+        "britain",
+        {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg},
+        "bound for Falmouth",
+        name="Nancy",
+    )
+    w.run(120)
+    d = Driver(w)
+    d.hold()
+    d.submit("heave to")
+    assert d.submit("go to the boat").kind == "person.aboard"
+    w.run(90)
+    e = d.submit("come alongside the brig")
+    assert e.kind == "order.rejected" and "Nancy" not in e.text and v.id not in e.text, e.text
+    assert "The merchant brig has no captain of her own to receive a visitor" in e.text, e.text
+
+
+def test_a_name_had_is_a_whole_word_of_what_is_made_out_and_the_players_own():
+    """My reader's findings 7 and 8: a brig named the Ant, made out as "a merchant brig", was
+    counted as named ("merch-ant"); and a ship given the player would have been named to another
+    hull's station. A whole word; and the player's decks alone."""
+    from freesail.world.command import give
+    from freesail.world.knowledge import players_person
+    from tests.test_brains import put
+
+    w = world_at(49.5, -5.5)
+    w.run(60)
+    off = destination(w.position, 180.0, 4.0 * units.CABLE)
+    v = put(
+        w,
+        "merchant brig",
+        "britain",
+        {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg},
+        "bound for Falmouth",
+        intent="bound for Falmouth",
+        name="Ant",
+    )
+    w.run(120)
+    assert "merchant" in w.lookout._sail_known[f"sail:{v.id}"]
+    assert not name_had(w, v, sail_keys.observer_of(w)) and not sail_keys.name_known(w, v)
+    give(w, v, players_person(w), by="the director")
+    assert name_had(w, v, sail_keys.observer_of(w))
+    assert not name_had(w, v, "some-other-hull")
+
+
+def test_where_am_i_while_pulling_for_the_brig_names_her_as_her_people_do():
+    """My reader's finding 9: `where am I` said "pulling for the ship" while she pulled for the
+    brig; it says what she pulls for, as her people name her."""
+    _w, d, _x = _brig_off_the_launch()
+    assert d.submit("come alongside the brig").kind == "boat.alongside"
+    here = d.submit("where am I").text
+    assert "pulling for the merchant brig" in here and "X" not in here, here

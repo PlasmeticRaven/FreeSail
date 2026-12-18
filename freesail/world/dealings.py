@@ -3340,7 +3340,7 @@ class Dealings:
         before they are put aboard; `loads`, the loads still to go (hands, persons), each
         carried by the same two stages as she is back, until none is left."""
         from freesail.orders.errors import OrderError
-        from freesail.world.movement import BOAT_BETWEEN_NM, hull_name
+        from freesail.world.movement import BOAT_BETWEEN_NM
 
         world = self.world
         boat = self.boat_spec()
@@ -3350,7 +3350,7 @@ class Dealings:
             raise OrderError(f"{boat.name[:1].upper()}{boat.name[1:]} is away already.")
         if target is None or getattr(target, "position", None) is None or world.position is None:
             raise OrderError("The other ship is not on this sea within a boat's pull.")
-        her = hull_name(target)
+        her = _named(world, target)
         if str(getattr(target, "id", "")) == str(self.hull_id):
             raise OrderError("The boat is sent to another ship, not to her own.")
         metres = bearing_and_distance(world.position, target.position)[1]
@@ -3438,10 +3438,9 @@ class Dealings:
         """One trip of the boat to another hull and back (`send_boat_to`, and each load after
         the first): her state, and her two jobs at the boat's pace (hoisted out, the pull,
         five minutes alongside, the pull back, hoisted in). Returns (alongside, back) ticks."""
-        from freesail.world.movement import hull_name
 
         now = int(self.world.clock.tick)
-        her = hull_name(target)
+        her = _named(self.world, target)
         pull_s = int(metres / units.knots_to_ms(BOAT_PACE_KN))
         alongside_at = now + boat_out_s(boat) + pull_s
         back_at = alongside_at + 300 + pull_s + boat_in_s(boat)  # five minutes alongside her
@@ -3520,7 +3519,7 @@ class Dealings:
                 if moving:
                     self._loads_stand_down()
                 return
-            her = hull_name(target)
+            her = _named(world, target)
             self.boat.phase = f"alongside the {her}"
             self._record(
                 Severity.ROUTINE,
@@ -4176,3 +4175,12 @@ def _ordinal_words(n: int) -> str:
     from freesail.agents.agent import ordinal_words
 
     return ordinal_words(n)
+
+
+def _named(world: Any, target: Any) -> str:
+    """Another ship as this ship's people name her in the boat's lines (the lead's nudge 290; my
+    reader's finding 3: "The launch away for the X" of a brig made out and never spoken): her
+    name where the deck has had it, else as her lookout makes her out (`boats.called`)."""
+    from freesail.world.boats import _called_hull
+
+    return _called_hull(world, world, target)

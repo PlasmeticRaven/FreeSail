@@ -1106,7 +1106,8 @@ ABOARD_HELP = (
     "the ship the player is aboard, by her name (package 82, item 2): the drivers follow her "
     "hull from the start, his orders are hers and he is her captain at the prompt (or at "
     "--seat's station of hers); his own ship is left as she lies, under her rules captain "
-    "by her intent where the scenario gives one; 'follow \"the ship\"' brings him home"
+    "by her intent where the scenario gives one; 'follow \"the ship\"' brings him home "
+    "(a trial's run, with --follow: the drivers' follow is out of normal play)"
 )
 
 

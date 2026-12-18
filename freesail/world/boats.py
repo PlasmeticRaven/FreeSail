@@ -804,6 +804,20 @@ def _other_ship(world: Any, hull: Any, ship_hull: Any, words: str) -> Any:
             # order's refusal named every ship on the sea)
             heading = float(getattr(hull.ship, "heading", 0.0) or 0.0)
             raise OrderError(look.sail_refusal(key, heading, hull)) from None
+        # a ship found and no going aboard her (no captain of her own to keep a hull): said
+        # as her people name her, never in the owner's words that name her (my reader's
+        # finding 4: "Nancy has no captain of her own ...")
+        vessels = getattr(root, "vessels", None)
+        found = vessels.find(key) if vessels is not None else None
+        if found is None:
+            from freesail.world.lookout import vessel_in_sight
+
+            found = vessel_in_sight(root, key)
+        if found is not None:
+            raise OrderError(
+                f"The {called(world, hull, found)} has no captain of her own to receive a "
+                "visitor; there is no going aboard her."
+            ) from None
         raise OrderError(str(e).rstrip(".") + ".") from None
     if other is root:
         other = root.players
@@ -1482,17 +1496,20 @@ def hull_name_of(hull: Any) -> str:
 
 
 def called(world: Any, boat: Any, vessel: Any) -> str:
-    """How a boat's people name another ship in their words, without the article (the lead's
-    nudge 290): her own ship by her name; another by her name where the boat's deck, or her
-    ship's, has it (`lookout.name_had`: a hail, the private signal, a consort's pendant); else
-    as the boat's lookout, or her ship's, makes her out ('merchant brig', 'brig', 'sail'),
-    never by a name nobody in her has had nor by her id."""
+    """How a deck's people (a boat's, or a ship's: `boat` is the deck) name another ship in
+    their words, without the article (the lead's nudge 290): the deck's own ship, or the ship
+    a boat is of, by her name; another by her name where the deck, or a boat's ship, has it
+    (`lookout.name_had`: a hail, the private signal, a consort's pendant); else as the deck's
+    lookout, or her ship's, makes her out ('merchant brig', 'brig', 'sail'), never by a name
+    nobody aboard has had nor by her id."""
     from freesail.world.lookout import name_had
 
     root = _root(world)
     ship_hull = ship_of(root, boat)
     vid = str(getattr(vessel, "id", "") or "")
     name = str(getattr(vessel, "name", "") or "")
+    if str(getattr(boat, "id", "") or "") == vid:
+        return hull_name_of(boat).removeprefix("the ")
     if ship_hull is not None and str(getattr(ship_hull, "id", "")) == vid:
         return hull_name_of(ship_hull).removeprefix("the ")
     decks = [h for h in (boat, ship_hull) if h is not None]

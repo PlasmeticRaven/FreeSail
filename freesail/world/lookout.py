@@ -2201,9 +2201,9 @@ def name_had(world: Any, vessel: Any, own: str) -> bool:
     if look is not None and look.ident_name(fid) == name:
         return True
     known = str((getattr(look, "_sail_known", None) or {}).get(fid) or "")
-    if name.lower() in known.lower():
-        return True
-    if _given_the_player(world, vessel):
+    if re.search(rf"(?<![\w]){re.escape(name.lower())}(?![\w])", known.lower()):
+        return True  # a word of what is made out (the Ant is not in "a merchant brig")
+    if _given_the_player(world, vessel, own):
         return True
     try:
         return bool(_consort(world, vessel, own))
@@ -2211,19 +2211,23 @@ def name_had(world: Any, vessel: Any, own: str) -> bool:
         return False
 
 
-def _given_the_player(world: Any, vessel: Any) -> bool:
+def _given_the_player(world: Any, vessel: Any, own: str = "") -> bool:
     """Whether she is a ship given the player's person in play (the director's appointment
     names her to him: "Captain Bowen is appointed to the merchant brig Fly"; `command.give`),
-    so that `come alongside the Fly` is his to say (chapter 14)."""
+    so that `come alongside the Fly` is his to say (chapter 14): his own decks' alone (his
+    ship's, the hull or the boat he is in), never another hull's station's."""
     try:
         from freesail.world.command import given_to
+        from freesail.world.hulls import own_id, players_id
         from freesail.world.knowledge import players_person
 
         person = players_person(world)
         given = given_to(world, str(vessel.id))
+        his = {own_id(), players_id(world), str(getattr(person, "hull", "") or "")}
     except Exception:  # noqa: BLE001 - a world with no people or no record of ships given
         return False
-    return bool(given) and person is not None and given == str(getattr(person, "name", ""))
+    mine = not own or own in his
+    return mine and bool(given) and person is not None and given == str(getattr(person, "name", ""))
 
 
 def named_words(name: str, words: str) -> str:
