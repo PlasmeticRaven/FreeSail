@@ -437,7 +437,13 @@ def test_a_wear_come_round_and_not_come_to_at_her_limit_says_so_from_her_heading
     1.3 kn, "Boxed her off; braced sharp up on the larboard tack, full and by." (it was named
     nowhere before). The bands: "on the quarter" from ten points to fourteen, "abaft the beam"
     short of it (with her limit made 250 s, 95 degrees off; told "on the larboard quarter"
-    before), and from 150 degrees she lies before the wind (150 s, 159 degrees off)."""
+    before), and from 150 degrees she lies before the wind (150 s, 159 degrees off).
+
+    Moved again (the lead's nudge 255, item 2): her yards short of sharp up for the larboard tack,
+    `brace sharp up` is named for `box her off` ("'Box her off' brings her to the wind ..."
+    before), and it serves as `box her off` did: 74.4 degrees off at 1.35 kn 600 s on in each
+    case (`box her off` 75.4 to 75.5 at 1.34 to 1.35; left alone 80 to 92 degrees off at 0.5 to
+    0.6 kn)."""
     world = _under_way_off_groix_in_6_kn("data/ships/tartane.yaml")
     n0 = len(world.log.all())
     assert world.submit("wear ship").kind == "order.accepted"
@@ -446,18 +452,18 @@ def test_a_wear_come_round_and_not_come_to_at_her_limit_says_so_from_her_heading
     wear.timing = {**wear.timing, "wear_timeout_s": limit}
     took, ends = _until_the_end(world, n0, 1000)
     assert [e.text for e in ends] == [
-        f"Could not wear: she came round but would not come to, {lies}. 'Box her off' brings her "
-        "to the wind on this tack and fills her."
+        f"Could not wear: she came round but would not come to, {lies}. 'Brace sharp up' brings "
+        "her to the wind on this tack and fills her."
     ]
     assert 1 + took == pytest.approx(limit + 1, abs=2)
     assert wear.phase == "come_to" and world.ship.dyn.tack == "larboard"
     n1 = len(world.log.all())
-    assert world.submit("box her off").kind == "order.accepted"
+    assert world.submit("brace sharp up").kind == "order.accepted"
     world.run(600)
     said = [e.text for e in world.log.all()[n1:]]
-    assert "Boxed her off; braced sharp up on the larboard tack, full and by." in said, said
-    assert world.ship.dyn.tack == "larboard" and 70.0 <= -_off(world) <= 80.0
-    assert units.ms_to_knots(world.ship.dyn.u) >= 1.0
+    assert "Braced the main topsail yard; 64° from square." in said, said
+    assert world.ship.dyn.tack == "larboard" and -_off(world) == pytest.approx(74.4, abs=0.5)
+    assert units.ms_to_knots(world.ship.dyn.u) == pytest.approx(1.35, abs=0.05)
 
 
 def test_a_wear_in_irons_at_her_limit_is_not_worn_and_names_the_order_that_gives_her_way():
@@ -726,6 +732,183 @@ def test_the_bilander_in_irons_at_her_wears_limit_is_told_to_box_her_off_for_her
     assert _off(jibs) == pytest.approx(55.6, abs=0.5) and jibs.ship.dyn.u < 0.0
 
 
+def _given_up_on_the_brig_road(
+    name: str, kn: float, hour: int, jibs_in: bool, limit: float
+) -> tuple[World, list]:
+    """The brig test's road (seed 7, 1805-06-12 at `hour`, the wind from the north steady, her
+    head ENE at 5 kn): `set plain sail` and `trim sails` every 120 s after 300 s, to 900 s;
+    `take in the jibs` where `jibs_in`; 300 s; `tack ship` and `wear ship` 60 s after the tack's
+    end, her limit made `limit`. The world at the wear's end, and its line."""
+    from datetime import datetime
+
+    scenario = Scenario(
+        start_time=datetime(1805, 6, 12, hour, 0),
+        wind_from_deg=0.0,
+        wind_speed_kn=kn,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=67.5,
+        ship_speed_kn=5.0,
+    )
+    world = make_world(7, f"data/ships/{name}.yaml", scenario)
+    world.submit("set plain sail")
+    for i in range(900):
+        if i % 120 == 0 and i > 300:
+            world.submit("trim sails")
+        world.tick()
+    if jibs_in:
+        world.submit("take in the jibs")
+    world.run(300)
+    n0 = len(world.log.all())
+    assert world.submit("tack ship").kind == "order.accepted"
+    took, ends = _until_the_end(world, n0, 1500)
+    assert [e.kind for e in ends] == ["ship.tacked"], [e.text for e in ends]
+    world.run(60)
+    n0 = len(world.log.all())
+    assert world.submit("wear ship").kind == "order.accepted"
+    world.tick()
+    wear = _wear_of(world)
+    wear.timing = {**wear.timing, "wear_timeout_s": limit}
+    took, ends = _until_the_end(world, n0, 1500)
+    return world, ends
+
+
+def _lies(world: World) -> tuple[float, float, str]:
+    """Her angle off the wind (degrees, on her larboard side less than nought), her way (knots)
+    and her tack."""
+    return _off(world), units.ms_to_knots(world.ship.dyn.u), world.ship.dyn.tack
+
+
+def test_the_brig_in_irons_under_her_plain_sail_is_told_to_take_in_her_spanker():
+    """The lead's nudge 255, item 1: the brig under her plain sail, in irons at her wear's limit,
+    reached the chooser's last row and was told no order ("lies 40° off the wind in irons, with
+    a knot and three quarters of sternway.", 20 kn by day at 1,812). With her spanker set and no
+    other row, `take in the spanker` is named: by night in 15 kn, her limit 900 s, she lies 43
+    degrees off at 2619 with 1.3 kn of sternway and so lies 960 s on left alone, and taking it in
+    has her 67.5 degrees off at 4.2 kn 600 s on; `set the jibs`, `brace sharp up` and `box her
+    off` each leave her in irons or off and on it."""
+    world, ends = _given_up_on_the_brig_road("brig", 15.0, 2, False, 900.0)
+    assert [e.text for e in ends] == [
+        "Could not wear: she came round and lies 43° off the wind in irons, with a knot and a "
+        "quarter of sternway. 'Take in the spanker' fills her and lets her pay off."
+    ]
+    assert world.clock.tick == 2619
+    alone = _restore(replay.checkpoint_bytes(world))
+    assert world.submit("take in the spanker").kind == "order.accepted"
+    world.run(600)
+    off, way, tack = _lies(world)
+    assert tack == "larboard" and off == pytest.approx(-67.5, abs=0.5)
+    assert way == pytest.approx(4.2, abs=0.05)
+    alone.run(960)
+    off, way, tack = _lies(alone)
+    assert tack == "larboard" and off == pytest.approx(-43.4, abs=0.5) and way < 0.0
+
+
+def test_a_wear_given_up_abaft_the_beam_is_told_to_brace_sharp_up_and_comes_to_on_her_tack():
+    """The lead's nudge 255, item 2: "'Box her off' brings her to the wind on this tack" was
+    untrue of the corvette in 25 kn, 113 degrees on her quarter, and of the sixty-four in 20 kn at
+    162: each came to 67.5 degrees off on the tack she came from. Her yards short of sharp up for
+    the tack she lies on, `brace sharp up` is named and does what its words say: the corvette by
+    night in 20 kn, her jibs set and her limit 250 s, given up at 1746 with the wind 113 degrees on
+    her larboard quarter, braced sharp up is 67.5 degrees off on the larboard tack at 6.63 kn 600
+    s on; boxed off, she is 67.5 degrees off on the starboard tack."""
+    world, ends = _given_up_on_the_brig_road("corvette-20", 20.0, 2, False, 250.0)
+    assert [e.text for e in ends] == [
+        "Could not wear: she came round but would not come to, the wind 113° on the larboard "
+        "quarter. 'Brace sharp up' brings her to the wind on this tack and fills her."
+    ]
+    assert world.clock.tick == 1746
+    boxed = _restore(replay.checkpoint_bytes(world))
+    assert world.submit("brace sharp up").kind == "order.accepted"
+    world.run(600)
+    off, way, tack = _lies(world)
+    assert tack == "larboard" and off == pytest.approx(-67.5, abs=0.5)
+    assert way == pytest.approx(6.63, abs=0.05)
+    assert boxed.submit("box her off").kind == "order.accepted"
+    boxed.run(600)
+    off, way, tack = _lies(boxed)
+    assert tack == "starboard" and off == pytest.approx(67.5, abs=0.5)
+
+
+@pytest.mark.parametrize(
+    "kn, hour, limit, tick, line, named, other",
+    [
+        (
+            25.0,
+            12,
+            250.0,
+            1710,
+            "Could not wear: she came round and lies 84° off the wind, with three quarters of a "
+            "knot of sternway, eight of her yards still braced for the starboard tack. 'Brace "
+            "sharp up' fills her and gives her way.",
+            ("brace sharp up", 7.44),
+            ("set the jibs", -159.9),
+        ),
+        (
+            20.0,
+            2,
+            900.0,
+            2634,
+            "Could not wear: she came round and lies 31° off the wind in irons, with a knot and a "
+            "quarter of sternway. 'Set the jibs' pays her head off and fills her.",
+            ("set the jibs", 6.6),
+            ("brace sharp up", -47.8),
+        ),
+    ],
+    ids=["her-yards-braced-for-the-other-tack", "her-yards-short-of-it"],
+)
+def test_the_frigate_with_her_jibs_in_and_her_yards_short_is_told_the_row_that_serves(
+    kn, hour, limit, tick, line, named, other
+):
+    """The lead's nudge 255, item 3: the chooser's rows `set the jibs` (her jibs all in) and
+    `brace sharp up` (her yards short of sharp up) were in an order nothing pinned, and the
+    frigate with her jibs in, in 25 kn at 1,710, was told to set them, fell off to 154 degrees, and
+    only `brace sharp up` served. Pinned on that frigate, who has both: where any of her yards is
+    `ABACK_FROM_MARK_DEG` or more from sharp up for the tack she lies on, braced for the other,
+    `brace sharp up` comes first (25 kn by day: 67.5 degrees off at 7.44 kn 960 s on, and set
+    the jibs leaves her 160 degrees off); short of it, `set the jibs` (20 kn by night: 67.5
+    degrees off at 6.6 kn, and braced she lies in irons)."""
+    world, ends = _given_up_on_the_brig_road("frigate-36", kn, hour, True, limit)
+    assert [e.text for e in ends] == [line]
+    assert world.clock.tick == tick
+    tried = _restore(replay.checkpoint_bytes(world))
+    assert world.submit(named[0]).kind == "order.accepted"
+    world.run(960)
+    off, way, tack = _lies(world)
+    assert tack == "larboard" and off == pytest.approx(-67.5, abs=0.5)
+    assert way == pytest.approx(named[1], abs=0.05)
+    assert tried.submit(other[0]).kind == "order.accepted"
+    tried.run(960)
+    off, way, tack = _lies(tried)
+    assert off == pytest.approx(other[1], abs=0.5)
+
+
+def test_a_wear_beam_on_with_her_yards_braced_for_the_other_tack_is_not_worn():
+    """The lead's nudge 255, item 5: the sixty-four lying beam-on at 1.6 kn, her yards 103 degrees
+    from their marks, was told "Wore ship; come to on the larboard tack": true of her tack and
+    heading, generous in "wore". With a yard `ABACK_FROM_MARK_DEG` or more from sharp up for the
+    tack she lies on she has not worn (`_worn_at_her_limit`): in 25 kn by day, her jibs in and her
+    limit 250 s, at 1700 she is 89 degrees off with 1.6 kn of headway and eight yards braced for
+    the starboard tack; left alone she falls off to 149 degrees 960 s on, and `brace sharp up`
+    has her 67.5 degrees off at 7.41 kn."""
+    world, ends = _given_up_on_the_brig_road("sixty-four", 25.0, 12, True, 250.0)
+    assert [e.text for e in ends] == [
+        "Could not wear: she came round and lies 89° off the wind, with a knot and three quarters "
+        "of headway, eight of her yards still braced for the starboard tack. 'Brace sharp up' "
+        "fills her and gives her way."
+    ]
+    assert world.clock.tick == 1700
+    alone = _restore(replay.checkpoint_bytes(world))
+    assert world.submit("brace sharp up").kind == "order.accepted"
+    world.run(960)
+    off, way, tack = _lies(world)
+    assert tack == "larboard" and off == pytest.approx(-67.5, abs=0.5)
+    assert way == pytest.approx(7.41, abs=0.05)
+    alone.run(960)
+    off, way, tack = _lies(alone)
+    assert tack == "larboard" and off == pytest.approx(-149.3, abs=0.5)
+
+
 def test_a_boat_come_round_and_not_come_to_at_her_limit_is_told_to_set_her_lug():
     """The lead's nudge 251, item 4: the five boats of today's twenty-two in 15 and 25 kn were told
     at 4801 that "'Box her off' brings her to the wind on this tack and fills her", an order
@@ -947,6 +1130,95 @@ def test_a_wears_own_end_with_sternway_yet_says_so(u_kn, said):
     as before: `test_evolutions.py`'s harness, which turns her with no water under her, her way 0,
     keeps its lines."""
     assert scripts.way_yet_words(u_kn) == said
+
+
+@pytest.mark.parametrize(
+    "short, of, most, for_the_course, said",
+    [
+        (1, 1, 12, False, "; her yard short of sharp up, by 12°. 'Brace sharp up' braces it"),
+        (1, 1, 30, True, "; her yard short of its trim for it, by 30°. 'Trim sails' trims it"),
+        (
+            1,
+            11,
+            1,
+            False,
+            "; one of her yards short of sharp up, by up to 1°. 'Brace sharp up' braces them",
+        ),
+        (
+            7,
+            7,
+            6,
+            False,
+            "; her yards short of sharp up, by up to 6°. 'Brace sharp up' braces them",
+        ),
+        (
+            7,
+            12,
+            6,
+            True,
+            "; seven of her yards short of their trim for it, by up to 6°. 'Trim sails' trims them",
+        ),
+    ],
+)
+def test_the_yards_left_short_at_her_limit_are_said_of_one_yard_and_of_many(
+    short, of, most, for_the_course, said
+):
+    """The lead's nudge 255, item 5: of a ship whose one braced yard is short "one of her yards"
+    was said (`yards_short_words`); it is "her yard", by how much, and the order "braces it"."""
+    assert scripts.yards_short_words(short, of, most, for_the_course) == said
+
+
+@pytest.mark.parametrize(
+    "off, way_kn, braced_for_the_old_tack, worn",
+    [
+        (76.0, 1.85, False, True),
+        (49.0, 1.85, False, False),
+        (76.0, 0.26, False, False),
+        (49.0, 0.26, False, False),
+        (76.0, 1.85, True, False),
+    ],
+    ids=[
+        "by-the-wind-with-headway",
+        "closer-than-her-course",
+        "no-headway",
+        "neither",
+        "her-yards-braced-for-the-old-tack",
+    ],
+)
+def test_each_half_of_the_wears_limit_rule_on_its_own_reading(
+    off, way_kn, braced_for_the_old_tack, worn
+):
+    """The lead's nudge 255, item 5: each half of A1's rule (`_worn_at_her_limit`) pinned in the
+    fast tier, as `test_each_half_of_the_wears_limit_rule_holds_alone` pins it on her road in
+    the slow: the hermaphrodite brig's wear come to on her new side, her heading off her new
+    course, read at the figures that test measured (49 and 76 degrees off; 1.85 and 0.26 kn), her
+    yards braced sharp up for the new tack. With headway and no closer than her course by the
+    wind she has worn; closer than it, or with no headway, she has not, whichever half is taken
+    out. Nor has she with her yards still braced for the tack she came from (item 5: the
+    sixty-four beam-on at 1.6 kn, her yards 103 degrees from their marks, "Wore ship")."""
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=14.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=67.5,
+        ship_speed_kn=5.0,
+    )
+    world = make_world(7, "data/ships/hermaphrodite-brig.yaml", scenario)
+    assert world.submit("wear ship").kind == "order.accepted"
+    world.tick()
+    wear = _wear_of(world)
+    ch = scripts.close_hauled_true_angle(world.ship)
+    assert units.rad_to_deg(ch) - 5.0 == pytest.approx(62.5, abs=0.5)  # her course by the wind
+    wear.phase = "come_to"
+    wear.new_course = world.ship.dyn.heading + 30.0 * DEG  # her heading 30 degrees off it
+    for yard in wear.after + wear.head:
+        sharp_up = -wear.sign * yard.brace_limit  # for her new tack
+        yard.brace_angle = -sharp_up if braced_for_the_old_tack else sharp_up
+    world.ship.dyn.u = units.knots_to_ms(way_kn)
+    rel = -wear.sign * off * DEG  # the wind on her new side
+    assert not wear._steady_on_her_new_course()
+    assert wear._worn_at_her_limit(rel, ch) is worn
 
 
 def test_what_gives_her_way_is_joined_to_her_line_one_way():
