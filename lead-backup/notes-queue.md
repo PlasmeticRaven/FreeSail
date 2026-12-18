@@ -2230,3 +2230,5 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - Code facts read: pace rule (Pace.rate; open_samples) holds at 1x, setting untouched; "ease on station" option moves the setting (_ease_for_station); urgent _ease moves the setting. lookout.py: signal read NOTABLE, signal.seen ROUTINE.
 - TRUNK CHECK 2198 still QUEUED at 21:38 behind builders' checks (2194 pkg-128-tool, 2196 xebec, 2197 pkg-134-inport f93bb29d) + run 285's twelve shards.
 - Readers out: V2 on C's page only.
+- 21:39: V2 on C's page = PASS WITH FINDINGS (no must; 4 should, 4 may). NUDGE 292 SENT (trunk e4cba45e): two MUSTS of mine before step 9 (back-off for a failing ask: 78 asks in 5 s; the earth's curve always, not only with a coast); one placement test; the stand-in shore off Falmouth "a flat grey bar": TELL THE OWNER; two pictures asked. NEXT NUDGE 293. ALL READERS IN; none out. Worktrees wt135B, wt135C, wtkeys, wt138a no longer held for a reader.
+- ASKED OF THE OWNER 21:40: agree the twelve scenes of Brief-Package139-Floor.md and say whether to launch it on Fable.
