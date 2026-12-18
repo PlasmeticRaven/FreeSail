@@ -42,8 +42,7 @@ SWITCH = "FREESAIL_CODEX_SEATS"
 # The stub: the sign-in check answered as a signed-in program answers it (or not), and any
 # other command line kept waiting until the harbour stops it. It reads nothing and asks
 # nothing of any network.
-STUB = """#!{python}
-import sys, time
+STUB = """import sys, time
 if sys.argv[1:3] == ["login", "status"]:
     print({words!r})
     raise SystemExit({code})
@@ -52,15 +51,41 @@ time.sleep(3600)
 """
 
 
-def stub_agent(tmp_path: Path, signed_in: bool = True) -> str:
-    path = tmp_path / ("stub-agent" if signed_in else "stub-agent-signed-out")
-    words = "Logged in using ChatGPT" if signed_in else "Not logged in"
-    path.write_text(
-        STUB.format(python=sys.executable, words=words, code=0 if signed_in else 1),
-        encoding="utf-8",
+def write_stub(folder: Path, name: str, source: str) -> str:
+    """The stand-in for the agent's program, as something this platform starts by its
+    path alone. Elsewhere than Windows a script with the interpreter on its first line.
+    On Windows the launcher takes a native executable and nothing else, so the stand-in
+    is one: the small launcher that the packaging tools put before a console script
+    (the installer's own maker of them, here from the test's own folder), which starts
+    this interpreter on the script it carries. No rule of the launcher is loosened for
+    it."""
+    if os.name != "nt":
+        path = folder / name
+        path.write_text(f"#!{sys.executable}\n{source}", encoding="utf-8")
+        path.chmod(0o755)
+        return str(path)
+    scripts = pytest.importorskip(
+        "pip._vendor.distlib.scripts",
+        reason="the stand-in's launcher is made by the installer's own tool, not found here",
     )
-    path.chmod(0o755)
-    return str(path)
+    written = folder / "stub-sources"
+    written.mkdir(exist_ok=True)
+    (written / f"{name}.py").write_text(f"#!python\n{source}", encoding="utf-8")
+    maker = scripts.ScriptMaker(str(written), str(folder), add_launchers=True)
+    maker.executable = sys.executable
+    maker.clobber = True
+    (made,) = maker.make(f"{name}.py")
+    assert made.lower().endswith(".exe"), made
+    return made
+
+
+def stub_agent(tmp_path: Path, signed_in: bool = True) -> str:
+    words = "Logged in using ChatGPT" if signed_in else "Not logged in"
+    return write_stub(
+        tmp_path,
+        "stub-agent" if signed_in else "stub-agent-signed-out",
+        STUB.format(words=words, code=0 if signed_in else 1),
+    )
 
 
 class Seated:
@@ -85,6 +110,10 @@ class Seated:
         # the readiness asked where the test stands, so that no test waits on a thread
         self.harbour.off_the_clock = lambda fn: fn()
 
+    def restub(self, source: str) -> None:
+        """The stand-in written anew, before anything has started it."""
+        assert write_stub(self.tmp, Path(self.stub).stem, source) == self.stub
+
     def enable(self) -> None:
         self.monkeypatch.setenv(SWITCH, "1")  # put back when the test ends
 
@@ -105,8 +134,6 @@ class Seated:
 
 @pytest.fixture
 def seated(tmp_path, monkeypatch):
-    if os.name == "nt":
-        pytest.skip("the stub is a script with a shebang, which this platform does not run")
     made: list[Seated] = []
 
     def make(**kw: Any) -> Seated:
@@ -933,8 +960,7 @@ def test_a_value_the_settings_cannot_carry_is_refused_and_never_handed_over_to_b
         tomllib.loads('v = "look\x7fout"')
 
 
-REFUSING_STUB = """#!{python}
-import sys
+REFUSING_STUB = """import sys
 if sys.argv[1:3] == ["login", "status"]:
     print("Logged in using ChatGPT")
     raise SystemExit(0)
@@ -953,7 +979,7 @@ def test_a_program_that_refuses_what_it_is_started_with_seats_nobody_and_its_exi
     started with; what the program said is in the harbour's pane. No second session is
     started for the same seat."""
     s = seated(enabled=True)
-    Path(s.stub).write_text(REFUSING_STUB.format(python=sys.executable), encoding="utf-8")
+    s.restub(REFUSING_STUB)
     s.grant()
     g = s.g
     told = seat_a_director(g)
@@ -1065,8 +1091,7 @@ def test_truth_7_996_a_game_played_and_saved_leaves_no_picture_of_itself_on_the_
 
 # A stub whose sign-in answer is read anew, each time it is asked, from a file beside it:
 # "in" while the file is there, "out" when it is gone.
-CHANGING_STUB = """#!{python}
-import pathlib, sys, time
+CHANGING_STUB = """import pathlib, sys, time
 if sys.argv[1:3] == ["login", "status"]:
     signed_in = pathlib.Path({mark!r}).exists()
     print("Logged in using ChatGPT" if signed_in else "Not logged in")
@@ -1085,9 +1110,7 @@ def test_the_sign_in_is_asked_before_every_session_and_an_old_answer_is_never_us
     s = seated(enabled=True)
     mark = s.tmp / "signed-in"
     mark.write_text("", encoding="utf-8")
-    Path(s.stub).write_text(
-        CHANGING_STUB.format(python=sys.executable, mark=str(mark)), encoding="utf-8"
-    )
+    s.restub(CHANGING_STUB.format(mark=str(mark)))
     s.grant()
     g, doors = s.g, "/api/harbour/doors"
     first = g.http.post(doors, json={"door": "codex", "station": "watcher"})
@@ -1290,3 +1313,43 @@ def test_a_value_the_platform_will_not_carry_is_said_in_words_for_the_other_door
         assert answer.status_code == 400, (kind, answer.text)
         assert "The door could not be started: embedded null byte" in answer.text
     assert s.doors() == []
+
+
+def test_a_players_session_gone_and_not_yet_read_out_is_not_said_to_be_a_session_still(
+    seated, monkeypatch
+):
+    """A session whose process has gone is shown "running" until the harbour has its exit
+    code and its last line (the read-out, held here). In that moment the pane's words
+    for a player's session said what a living session's say ("starting", "released",
+    "seated") beside it. They say "ending" there; once read out, the pane says ended."""
+    s = seated(enabled=False)
+    s.restub(REFUSING_STUB)
+    held = threading.Event()
+
+    class HeldDoor(harbour_mod.Door):
+        def _read(self) -> None:
+            held.wait(30)
+            super()._read()
+
+        def _now(self) -> float:
+            return 0.0
+
+    monkeypatch.setattr(harbour_mod, "Door", HeldDoor)
+    g, doors = s.g, "/api/harbour/doors"
+    started = g.http.post(doors, json={"door": "codex", "station": "watcher"})
+    assert started.status_code == 200, started.text
+    (door,) = s.doors()
+    path = f"{doors}/{started.json()['id']}"
+    try:
+        assert door.proc.wait(timeout=30) == 2
+        shown = g.http.get(path).json()
+        assert shown["state"] == "running" and not door.running
+        assert shown["words"].endswith(": ending.")
+        for living in ("starting", "released", "seated", "consent"):
+            assert living not in shown["words"]
+    finally:
+        held.set()
+        door._reader.join(timeout=30)
+    after = g.http.get(path).json()
+    assert after["state"] == "ended" and after["code"] == 2
+    assert "ending" not in str(after.get("words", ""))
