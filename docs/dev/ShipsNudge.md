@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 18:40 UTC (A CORRECTION to nudge 276: thirty fast tests skip on the cloud's fast tier for want of a browser, not eleven, in THREE files: tests/test_ship_gl.py, tests/test_harbour.py and tests/test_page_keys.py; the interim rule names all three. The view's A2 (9859d64b) is with a reader; B (c72bc06d) goes to step 3's two readers as each finishes. The trunk's check 2172 is green on all six jobs). Nudge number: 278.
+Latest note: 2026-12-18, 19:52 UTC (the readers at the lead's gate, by the owner's word: one by default, two for a hash of the shared core and for a mended test; a builder's own independent reader counts as one of the two where its findings are in the report and taken. The sails' keys keep their two; the view's steps one a side as before). Nudge number: 284.
