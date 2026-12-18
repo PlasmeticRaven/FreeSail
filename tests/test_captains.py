@@ -199,6 +199,132 @@ def test_the_planner_joins_the_ports_tracks_and_the_common_track_by_the_iroise()
 # -- the captain holds the ship on an intent alone ---------------------------------------
 
 
+# -- fault 135: a ship already within her destination port ----------------------------
+
+CARRICK_BRIG = Position(50 + 9.5 / 60, -(5 + 2.5 / 60))  # test_ports' stranger, 50 09.5 N 5 02.5 W
+
+
+def _nm(a: Position, b: Position) -> float:
+    from freesail import units
+    from freesail.world.geo import bearing_and_distance
+
+    return bearing_and_distance(a, b)[1] / units.NAUTICAL_MILE
+
+
+def _falmouth_plan(at: Position, departing: str = ""):
+    w = world_at(at.lat_deg, at.lon_deg)
+    port = w.dealings.ports["falmouth"]
+    intent = C.read_intent(w, "bound for Falmouth")
+    return port, C.Planner(w).legs_for(intent, at, departing)
+
+
+FALMOUTH_FROM_SEA = ["49 52 N 5 06 W", "50 00 N 4 57 W", "Falmouth outer road", "Carrick Road"]
+
+
+def test_fault_135_a_ship_lying_in_carrick_road_bound_for_falmouth_plans_no_leg_to_seaward():
+    """Fault 135 (the chart session, 18 December): test_ports' crewed stranger lies in the
+    west side of Carrick Road bound for Falmouth, and the trunk's planner sailed her out
+    past Pendennis Point to the Lizard's point and back by the outer road. Within the port's
+    own reach of its anchorage she does not go to sea to come in: no leg of her plan lies
+    farther from the anchorage than she does, so none to seaward of where she lies, and she
+    comes to in Carrick Road. Asserted on her legs alone, so that it holds on a chart where
+    the point is land."""
+    port, legs = _falmouth_plan(CARRICK_BRIG)
+    here = _nm(CARRICK_BRIG, port.anchorage.position)
+    assert here <= port.reach_nm
+    assert [(lg.words, lg.kind) for lg in legs] == [("Carrick Road", "anchorage")]
+    for lg in legs:
+        assert _nm(lg.position, port.anchorage.position) <= here, lg.words
+        assert lg.position.lat_deg >= CARRICK_BRIG.lat_deg - 0.01, lg.words  # never south of her
+
+
+def test_fault_135_a_ship_a_mile_outside_the_outer_road_sails_the_from_sea_track_as_before():
+    """Outside the port's reach of its anchorage the from-sea track is sailed whole, as it
+    always was: a ship a mile to seaward of Falmouth's outer road (on the line from Carrick
+    Road through it) is planned by the Lizard's point and the Manacles' meridian to the road,
+    where the tide is waited for, and in."""
+    from freesail.world.geo import bearing_and_distance
+
+    w = world_at(50.1, -5.0)
+    port = w.dealings.ports["falmouth"]
+    seaward, _ = bearing_and_distance(port.anchorage.position, port.outer_road.position)
+    at = destination(port.outer_road.position, seaward, 1852.0)
+    assert _nm(at, port.anchorage.position) > port.reach_nm
+    _, legs = _falmouth_plan(at)
+    words = [lg.words for lg in legs]
+    assert words[-4:] == FALMOUTH_FROM_SEA
+    assert [lg.kind for lg in legs][-2:] == ["road", "anchorage"]
+
+
+def test_fault_135_a_ship_given_her_departure_is_planned_as_before():
+    """`departing` is untouched: the same ship in Carrick Road, leaving Falmouth for
+    Falmouth, goes out by the port's to-sea track and comes back by its from-sea track
+    whole, as the trunk planned her."""
+    _, legs = _falmouth_plan(CARRICK_BRIG, departing="falmouth")
+    words = [lg.words for lg in legs]
+    assert words[:3] == ["Falmouth outer road", "50 00 N 4 57 W", "49 52 N 5 06 W"]
+    assert [lg.kind for lg in legs][0] == "out"
+    assert words[-4:] == FALMOUTH_FROM_SEA
+
+
+@pytest.mark.parametrize("side", ["within", "without"])
+def test_fault_135_the_edge_of_the_rule_is_the_ports_reach_of_its_anchorage(side):
+    """The rule's edge from both sides, on the line from Carrick Road out through the outer
+    road: a twentieth of a mile within Falmouth's reach (`reach_nm`, two miles) of the
+    anchorage she joins the arrival at its first mark no farther from the anchorage than
+    she lies (here the outer road, a mile and eight tenths in), and the from-sea marks
+    behind her are dropped; a twentieth of a mile beyond it she sails the from-sea track
+    whole."""
+    from freesail.world.geo import bearing_and_distance
+
+    w = world_at(50.1, -5.0)
+    port = w.dealings.ports["falmouth"]
+    seaward, _ = bearing_and_distance(port.anchorage.position, port.outer_road.position)
+    off = port.reach_nm + (-0.05 if side == "within" else 0.05)
+    at = destination(port.anchorage.position, seaward, off * 1852.0)
+    _, legs = _falmouth_plan(at)
+    words = [lg.words for lg in legs]
+    if side == "within":
+        assert words == ["Falmouth outer road", "Carrick Road"]
+        assert [lg.kind for lg in legs] == ["road", "anchorage"]
+    else:
+        assert words[-4:] == FALMOUTH_FROM_SEA
+
+
+def test_fault_135_between_the_outer_road_and_the_anchorage_the_road_is_behind_her():
+    """Within the port and nearer the anchorage than the outer road lies, the road is
+    behind her too: she is planned to the anchorage alone, not back out to the road to wait
+    for a tide she has already carried in."""
+    w = world_at(50.1, -5.0)
+    port = w.dealings.ports["falmouth"]
+    a, r = port.anchorage.position, port.outer_road.position
+    at = Position((a.lat_deg + r.lat_deg) / 2, (a.lon_deg + r.lon_deg) / 2)
+    _, legs = _falmouth_plan(at)
+    assert [(lg.words, lg.kind) for lg in legs] == [("Carrick Road", "anchorage")]
+
+
+def test_fault_135_in_the_goulet_bound_for_brest_she_joins_the_inner_track_where_she_lies():
+    """The inner track too: a ship at the inner end of the Goulet of Brest, a quarter of a
+    mile short of its last mark (48 21 N 4 31.5 W) and within the port's reach of the Bay,
+    bound for Brest, sails that mark and the Bay; the Goulet's marks behind her, the road of
+    Bertheaume and the Iroise are not sailed again."""
+    from freesail.world.geo import bearing_and_distance
+
+    w = world_at(48.34, -4.55)
+    port = w.dealings.ports["brest"]
+    intent = C.read_intent(w, "bound for Brest")
+    inner = C.Planner(w)._port_track(port, "in")
+    last, before = inner[-2], inner[-3]
+    back, _ = bearing_and_distance(last.position, before.position)
+    at = destination(last.position, back, 0.25 * 1852.0)
+    here = _nm(at, port.anchorage.position)
+    assert here <= port.reach_nm < _nm(before.position, port.anchorage.position)
+    legs = C.Planner(w).legs_for(intent, at, "")
+    assert [lg.words for lg in legs] == [last.words, "the Bay of Brest"]
+    assert [lg.kind for lg in legs] == [last.kind, "anchorage"]
+    assert all(_nm(lg.position, port.anchorage.position) <= here for lg in legs)
+
+
 @pytest.fixture(scope="module")
 def under_way():
     """The intent scenario run until she is under way for sea (the tin bought by the

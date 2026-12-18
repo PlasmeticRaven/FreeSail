@@ -45443,7 +45443,7 @@ Each cell gives, in order:
 - `the anchor` reads "at the bows" until the let-go;
 - `the manoeuvre in hand` reads "none" throughout.
 
-The anchoring does not wait behind the book's own casts. A cast ordered while she comes to an anchor waits its turn behind the anchoring ("'Heave the lead' will follow 'come to anchor'"), and the let-go is not delayed. Only a cast already in hand when the `when` fires finishes first, as before.
+A cast ordered while she comes to an anchor waits its turn behind the anchoring ("'Heave the lead' will follow 'come to anchor'"), and does not delay the let-go. But the anchoring does wait behind a cast already in hand when the `when` fires, as before: at seed 7, tick 212351, "'Come to anchor' will follow 'heave the lead', which the hands are still at.", a wait of 14 s (11 s at seed 3, 2 s at seed 1, as in the four seeds' list above). *Corrected on the lead's list of 18 December, 10:28 (the road's reader): this paragraph first said the anchoring does not wait behind the book's own casts.*
 
 **The probe, old beside new** (the cast the order read, the order, the let-go and its water):
 
@@ -45467,7 +45467,7 @@ The anchoring is ordered once at every seed, and she is never aground. During th
 - **The checks, in each case:**
   - never aground;
   - one let-go;
-  - the anchoring ordered once, by a cast under seventeen fathoms no more than a minute old;
+  - the anchoring ordered once, by a cast under seventeen fathoms no more than a minute old (in these built cases, 20 s). *Corrected on the lead's list of 18 December, 10:28: the sailed anchoring reads an older cast, since the lead goes every two minutes: 106 s old at seed 7, 109 s at seed 3, 118 s at seed 1 and 35 s at seed 11 (the four seeds' list above: the cast's tick against the order's). The sailed test asserts only that the cast came after all hands were called. This line first read as if the minute held of the passage too;*
   - let go in seven fathoms or more (her scope five times the depth, 35 fathoms or more).
 - **The plants:**
   - `6b38078a`'s book fails the all-hands case (aground);
@@ -46497,3 +46497,23 @@ a mast past 5 mm only in the four sails below, where the pilot's press is the sa
   - Each Mac, old: 60 names, `c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851`.
   - Each Mac, new: 62 names, `081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92`.
 - No other pin moves.
+
+## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC)
+
+**The fault.** `Planner.legs_for` sailed a destination port's from-sea track whole wherever she lay. The crewed stranger of `tests/test_ports.py`, lying in Carrick Road bound for Falmouth, was planned out past Pendennis Point to the Lizard's point and back.
+
+**The rule** (`freesail/world/captains.py`, `_within_port` and `_ahead_of`). A ship within her destination port's own reach (`reach_nm`) of its anchorage, and given no departure, joins the arrival (from-sea track, outer road, inner track) at its first mark no farther from the anchorage than she lies. The marks before it are behind her, and the anchorage never is. Outside the reach, or with `departing`, the plan is as before. No new number: the reach and the marks' distances are the port's own. For Falmouth the outer road lies 1.80 miles from Carrick Road, within the two-mile reach.
+
+**Old beside new.** Every `legs_for` call in all 49 shipped scenarios and all 17 regatta courses was measured, six hours each (or a course's limit), with the trunk's plan computed beside the new at each call. There were 66 runs, 35 of which call the planner: 328 calls and 252 distinct plans. **No plan changes, and no pin moves**; the tiers were run whole on the hash.
+
+**The truths** (`tests/test_captains.py`, `test_fault_135_*`, seven cases):
+- The stranger's plan is Carrick Road alone.
+- The rule's edge: 1.95 miles out, the road and in; 2.05 miles, the track whole.
+- Between the road and the anchorage, the anchorage alone.
+- A quarter mile short of the Goulet's last mark, that mark and the Bay of Brest.
+- A mile outside the outer road, unchanged.
+- With `departing`, unchanged.
+
+The four new-rule cases fail on the trunk's planner.
+
+**The stranger's test, moved by the lead's ruling (18 December, 10:37 UTC).** On the trunk she steered six minutes toward the sea, anchored 1.15 miles from the quay, and her boat was back at 11:37:01. With the mend she anchors in Carrick Road, 1.40 miles from the quay, and her boat is back at 11:44:01, inside the noon sight, which refuses her captain's `go ashore` (carried fault 138). The test now gives `go ashore` once her captain is no longer at the sight. It waits on the state and keeps every assertion. It is passed by the lead's reader, not by me.

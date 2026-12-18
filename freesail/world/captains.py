@@ -1414,7 +1414,10 @@ class Planner:
     common tracks joined, or the straight line where it keeps clear of the shore and
     the dangers, a headland in the way given an offing); the destination's `from_sea`
     track to its outer road, where the tide is waited for, and its `in` track to the
-    anchorage. A place that is no port is a mark shaped for and reached."""
+    anchorage. A ship already within the port she is bound for (within its reach of the
+    anchorage, and given no departure) joins that arrival at its first mark no farther
+    from the anchorage than she lies, and does not go to sea to come in (fault 135). A
+    place that is no port is a mark shaped for and reached."""
 
     def __init__(self, world: Any) -> None:
         self.world = world
@@ -1624,11 +1627,19 @@ class Planner:
         port_to = self._port(intent.destination)
         if port_to is not None:
             approach = self._port_track(port_to, "from_sea")
-            first = approach[0].position if approach else port_to.outer_road.position
+            inner = self._port_track(port_to, "in")
+            within = port_from is None and self._within_port(port_to, start)
+            if within:
+                approach, inner = self._ahead_of(port_to, start, approach, inner)
+            ahead = approach + inner
+            if within:
+                first = ahead[0].position if ahead else port_to.anchorage.position
+            else:
+                first = approach[0].position if approach else port_to.outer_road.position
             legs += self._via_legs(legs[-1].position if legs else start, intent.via, first)
             legs += self._sea_legs(legs[-1].position if legs else start, first)
             legs += approach
-            if not any(leg.kind == "road" for leg in legs):
+            if not within and not any(leg.kind == "road" for leg in legs):
                 legs.append(
                     Leg(
                         port_to.outer_road.name,
@@ -1638,7 +1649,6 @@ class Planner:
                         port_to.id,
                     )
                 )
-            inner = self._port_track(port_to, "in")
             legs += inner
             if not any(leg.kind == "anchorage" for leg in legs):
                 legs.append(
@@ -1659,6 +1669,38 @@ class Planner:
                 Leg(place[0], place[1], "anchorage" if intent.kind == "home" else "to", 0.5)
             )
         return legs
+
+    @staticmethod
+    def _from_anchorage_nm(port: Any, at: Position) -> float:
+        return bearing_and_distance(at, port.anchorage.position)[1] / units.NAUTICAL_MILE
+
+    def _within_port(self, port: Any, at: Position) -> bool:
+        """Whether a ship lying at `at` is already within the port she is bound for (fault
+        135): within the port's own reach (`Port.reach_nm`, the measure by which a ship at
+        anchor there is in port) of the anchorage her plan ends at. Such a ship does not go
+        to sea to come in; one outside it sails the from-sea track whole, as she always
+        did."""
+        return self._from_anchorage_nm(port, at) <= port.reach_nm
+
+    def _ahead_of(
+        self, port: Any, at: Position, approach: list[Leg], inner: list[Leg]
+    ) -> tuple[list[Leg], list[Leg]]:
+        """The arrival's marks still ahead of a ship within the port (fault 135): she joins
+        the arrival (the from-sea track, the outer road, the inner track) at its first mark
+        lying no farther from the anchorage than she does, and every mark before it is
+        behind her. The anchorage itself is never behind her."""
+        here = self._from_anchorage_nm(port, at)
+        marks = approach + inner
+        k = next(
+            (
+                i
+                for i, leg in enumerate(marks)
+                if self._from_anchorage_nm(port, leg.position) <= here
+            ),
+            len(marks),
+        )
+        n = len(approach)
+        return approach[min(k, n) :], inner[max(k - n, 0) :]
 
     def _via_legs(self, a: Position, via: tuple[str, ...], end: Position) -> list[Leg]:
         """The legs by the intent's marks (package 45), each a `via` leg reached within two
