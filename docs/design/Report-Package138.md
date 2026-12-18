@@ -764,3 +764,20 @@ Five shoulds:
 - the times wanted their machine (said above).
 
 **What I mended after the reader:** the made-up name in `_ship_name` (`_placeholder`); `_home_journal`'s match; the door words; and 7-905 m, o and p. The reader has not read those mends. The plants above were run on them.
+
+### 12.7 What ran on this hash (8b09c46f), and what was left out
+
+Python 3.11.18, in a 3.11 environment of my own, the container's default being newer. Every station in these runs is the scripted fake's.
+
+- Lint (`ruff check`, `ruff format --check`): clean.
+- The tests this hash adds or changes, with the replay's own: `tests/test_replies_placed.py` and `tests/test_replay.py`, 59 passed (9 min 20 s).
+- The slow tests of the replay's direct consumers, in two runs:
+  - `tests/test_checkpoint.py`, `tests/test_console.py`, `tests/test_director.py`: 86 passed (9 min 31 s);
+  - `tests/test_boat_towed.py`, `test_harbour.py`, `test_lee_ports.py`, `test_letters.py`, `test_mends_126.py`, `test_ports.py`, `test_weigh_signals_checkpoint.py`, and truths 85, 7-605 and 7-607 from `tests/test_known_truths.py`: 491 passed (1 h 20 min 51 s).
+- Left out: the census, truth 7-606. This hash changes one docstring in `tools/checkpoint_names.py` and nothing it runs; 7-606's move to 336 is the trunk's, read on 3a9231a9 (§12.5 and TuningNotes). Left out also: both tiers whole, as the lead's gate asks.
+
+**The push check.** The build, the three smoke tests and fast shards 0 and 2 passed. Shard 1 failed twice, the second time on a re-run of that job alone, on the same two tests of `tests/test_pictures.py`:
+- `test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_says_what_it_saw`: "the door did not get there in time". The door had played the fake's fifth reply and not yet its sixth (`stand_by`) when the test's 30 s wait ran out.
+- `test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_not_blank`: the station was still held by the first test's model, which never stood down. It follows from the first.
+
+This hash does not touch the door, the pictures or the bridge. Here the door test passed five times of five alone, and takes 9.6 s and 10.4 s on this hash against 10.5 s and 10.2 s on the trunk (30f89cf0), on the same machine. The test is not on the brief's list of known flaky tests, and I have not mended it: it is reported to the lead as a wall-clock wait that runs out on the check's machine.
