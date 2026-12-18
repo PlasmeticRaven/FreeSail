@@ -2196,7 +2196,7 @@ Crossings: chords of the datum's line over a square of four cells of open water,
 grid each line was traced from. Meetings: two lines (or two parts of one) that share a point
 or cross. At the seam, where a harbour's level-3 line takes the coast on from level 2's, the
 two traces of one shore may cross near the patch's edge: they close no water, and are counted
-apart (87 over the chart; truth 7-980 holds them at 100 or fewer).
+apart (87 over the chart; truth 7-990 holds them at 100 or fewer).
 
 ### Sizes
 
@@ -2247,10 +2247,10 @@ choice, and nothing in the game reads them.
   level 3, which the harbour's patch reads, holds Mount Wise's ground across it (8 to 24 m
   above the datum), so the line drawn there is level 3's and every crossing of the old
   diagonal is a shore of level 3's.
-- **7-980** (slow, 54 s): every region: no crossing, no meeting within a level, the seam's at
+- **7-990** (slow, 54 s): every region: no crossing, no meeting within a level, the seam's at
   100 or fewer.
-- **7-981**: each region's rings within a tenth of the count as built (a band, not a digest).
-- **7-982**: the shore and the drying served by their names in every region; every drying ring
+- **7-991**: each region's rings within a tenth of the count as built (a band, not a digest).
+- **7-992**: the shore and the drying served by their names in every region; every drying ring
   closes; channel-west holds both.
 No tile's bytes changed: every tile's SHA-256 before and after (2,481 under `tiles/`), at the
 gate.
@@ -2453,7 +2453,7 @@ leave it switched off: unread code drifts, and 2380f350 holds it whole for its r
 is served is the coast alone, as before step 3: 24 files, 6,928,429 bytes (6,422,733 before
 step 3, 6,799,358 at 2380f350). When they come back is for 2b's note to propose.
 
-**Must 2, a level lost whole.** Truth 7-981 now counts each region's lines AND its rings at
+**Must 2, a level lost whole.** Truth 7-991 now counts each region's lines AND its rings at
 level 2 and at level 3 apart, each within a tenth of the count as built and two at the least
 (`LINES` in `tests/test_coast.py`). biscay-south's 64 level-3 lines among its 495 lost whole
 now fail it, as would the Azores', the Strait's and Madeira's.
@@ -2472,7 +2472,7 @@ chord four on. It is now exact (the coordinates read in whole hundred-thousandth
 degree, as written) and counts a crossing, a shared point and a touch, and it gives the
 meeting's own place. The old drawing judged so: 4 meetings within a level (Larache 2,
 Mogador 2) and 90 at the level seam; redrawn, 0 within a level and 88 at the seam (held at
-100 or fewer by 7-980). A line that meets or touches is drawn as traced, as before.
+100 or fewer by 7-990). A line that meets or touches is drawn as traced, as before.
 
 | region | chords over water, old → new | meetings within a level | at the seam | points |
 |---|---|---|---|---|
@@ -2515,10 +2515,55 @@ count (Vigo twice, Ferrol, Las Palmas, the west edge of Falmouth's patch, Hyère
 Vigo across the seam twice, the Aeolian islands across the seam 2). A gap opened anywhere
 else in the region is a finding of its own, and the audit fails on it.
 
-**Should 7.** Truth 7-983: every region names its coast file, it is on disk, and nothing else
-lies in the coast's folder (no region unlisted, no shore or drying file). Truth 7-982 (the
+**Should 7.** Truth 7-993: every region names its coast file, it is on disk, and nothing else
+lies in the coast's folder (no region unlisted, no shore or drying file). Truth 7-992 (the
 two layers served) went out with them; its number is not reused.
 
 **May follow, not done:** a one-cell rule for the guard (the guard is blind to a passage one
 cell wide; 2b's note will say whether it is worth its cost); a parse-once of the coast for
 `/api/chart`; the constant −6.5 m block over Recouvrance, the depth tiles' and 2b-ii's.
+
+## The heights' tiles out of the rules' fingerprint (the lead's 2026-12-18, 06:34)
+
+The rules' fingerprint (`freesail/core/world.py`, `fingerprint_of`) read every file under
+`data/` but the depth tiles, so it read all of `data/charts/heights/` on every process start.
+That is 6.4 MB now, and a hundred and more when every coast's heights are built, against
+package 128's bound of 64,000,000 bytes. The manifest already lists every height tile with its
+bytes and its SHA-256, and has since step 1 (3e425556): 81 tiles, each matching its file.
+So the heights' tiles leave the fingerprint as the depth tiles have, and a tile changed still
+moves the stamp, by its line in the manifest.
+
+- **The line**: `fingerprint_of` leaves out `data/charts/heights/**/*.npz`, the tiles the
+  manifest lists. The heights' notice (`data/charts/heights/LICENCE.md`) is data like any
+  other and stays in.
+- **What is read:**
+
+  | | files | bytes |
+  |---|---|---|
+  | before: the trunk at 3f57d99b with this branch merged | 825 | 29,291,850 |
+  | after: this hash | 744 | 22,846,734 |
+
+  The 81 tiles go out, 6,445,443 bytes; world.py's own new lines add 327.
+
+- **The truths:**
+  - `tests/test_replay.py`'s fingerprint test: its set of what is read leaves the heights'
+    tiles out and keeps their notice. Its tree of its own shows a height tile changed
+    leaving the fingerprint as it was, and the notice changed moving it. The bound stays
+    64,000,000 bytes.
+  - **7-1004**: one of channel-west's real tiles, with its manifest entry, in a tree of one
+    rule. One byte changed leaves the fingerprint as it was. The manifest rebuilt (the
+    tile's bytes and SHA-256 written again, as `write_manifest` writes them) moves it.
+  - **7-965** is the other half, as it stands: a tile changed WITHOUT the manifest rebuilt is
+    refused by the chart's reader, a `ChartError` naming the tile, its bytes and SHA-256
+    checked against the manifest's.
+- **Every save's stamp moves once, at this merge**: the fingerprint is of other files. The
+  owner's standing word of 18 December covers it (saves need not outlast a build, for now).
+
+**The renumbering** (the lead's 06:51): step 3's truths in `tests/test_coast.py` are
+renumbered, a renaming alone with no assertion changed. 7-980 → 7-990, 7-981 → 7-991,
+7-983 → 7-993, and 7-982 (kept for the shore's return) → 7-992. The numbers 7-980 to 7-989
+are package 148's. This report's mentions and conftest's slow list are renamed with them.
+
+**With this hash**: 61d34d2e, the drowned ground in every region's harbour boxes
+(`docs/design/Report-Package147-DrownedGround.md`, documents alone), which the lead ruled at
+06:05.
