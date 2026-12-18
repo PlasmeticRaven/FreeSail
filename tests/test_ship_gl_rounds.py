@@ -203,8 +203,10 @@ def test_the_testers_switches_take_out_the_flashes_and_the_smoke(
 # served beside it as the game serves a round (step 4); then the round itself waited for, frame by
 # frame (the lead's nudge 291, page must 1: two animation frames were waited while the held page's
 # clock still eased up to the round's tick, and the flash lives some 5 ms of real time, so a fast
-# machine failed it 3 runs in 11): the SVG's flash and plume where the switches are off, or the
-# WebGL's own flash and smoke where they are on; and the frame after, which draws the same
+# machine failed it 3 runs in 11): frame by frame until the SVG's flash and plume show where the
+# switches are off, or the WebGL's own flash and smoke where they are on (the held page's clock
+# eases on to the round's tick and stops there, the round at its first instant); and the frame
+# after, which draws the same
 FIRED = """async () => {
   const A = window.FreeSailApp, G = window.ShipGL, kept = A.state.snapshot;
   const n = cls => document.querySelectorAll('#ship-view .effects .effect.' + cls).length;

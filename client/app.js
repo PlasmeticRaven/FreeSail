@@ -1165,7 +1165,13 @@
       return !(gl && glView.flash && f.cls === "flash") && !(gl && glView.smoke && f.cls === "plume");
     });
     root.ShipView.renderEffects(svg, P.projectEffects(shown, A.facing, A.heel));
-    if (e.alive) A.raf = requestAnimationFrame(actionFrame);
+    // a round yet to come at the page's clock keeps the frames going until it is drawn: a held
+    // page has no snapshot to start them again, and its clock eases on to the round's tick
+    // (the lead's nudge 291, the page's must 1: the round itself waited for)
+    var pending = (A.firings || []).some(function (f) {
+      return f.tick > t;
+    });
+    if (e.alive || pending) A.raf = requestAnimationFrame(actionFrame);
     else startCloth();
   }
 
