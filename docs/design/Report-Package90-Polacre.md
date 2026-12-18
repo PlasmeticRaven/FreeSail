@@ -1597,3 +1597,42 @@ Her own row from 04:00 gives the same seconds.
 
 **Next:** merge the trunk once more if it has moved. Then both tiers whole on that hash,
 `every_hull`, the pinned long days beside the trunk's, and the testing report last.
+
+## 24. 2026-12-18: the last act's merges (3a761e24); her 7-722 on the trunk with the heave-to in
+
+### 24.1 The merges
+
+- **The trunk at 1b2f4da6** (the heave-to on it at 1269fbd5; the lead's nudge 261), at 39ba6379.
+  One merge base (04d4aac4), merged clean. Only the notes and the conftest lists were changed on
+  both sides: no line of either is lost and no heading doubled.
+- **The band words at 41361f99**, at 3a761e24. One merge base (7d516fe3), merged clean. The notes
+  and the lying-to tests were changed on both sides: no line of either is lost.
+- **No row of hers pinned the old words** "lie to in her band". Her rows read "out of her lie",
+  the canvas line and the prefix "Could not heave to: ". None moved.
+- The trunk changes no ship file, generator or rule of a ship's handling. It changes the agents,
+  the chart's heights and their tests, and nothing it adds enumerates the ship files.
+- Pushed at 3a761e24, with the run cancelled.
+
+### 24.2 On the merged tree (3a761e24)
+
+- `gen_ships`: 24 of 24 byte for byte. Her two files load under `-W error`, and
+  `check_viewer_guns` is clean on both.
+- Ruff clean; no CR. No Python line of hers is over 100 characters; the only longer lines are
+  the trunk's own conftest rows.
+- **`--slow`, 877 passed, none failed** (12 min 53 s on four workers, beside her slow tier):
+  - her module, 115: her 7-722 rows are 6 on truth 12's road, 18 on her own road, and 32 on the
+    heave-to's table;
+  - `tests/test_lying_to_canvas.py`, 38, with the band words' four pins;
+  - the heave-to's guard, 24, her two files among them: "Hove to" at 860 s and 693 s, as pinned;
+  - `tests/test_anchor_words.py`, 44, and `tests/test_lateen_whole.py`, 656.
+- **No pin of hers moved.**
+
+### 24.3 Her tiers
+
+On be983df1, which differs from 3a761e24 only by the trunk's work and the band words:
+- **Her fast tier is whole:** 10,925 passed, 1 xfailed, none failed.
+- **Her slow tier:** its first four chunks of six have passed (675 passed, 9 xfailed, none
+  failed), and the fifth is running.
+- `every_hull` and the base's fast tier (04d4aac4), for the comparison test by test, follow.
+
+**Next:** her testing report, with the tiers' figures, and her name.
