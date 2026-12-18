@@ -40,7 +40,7 @@ An independent reader read the difference from the count's hash to this one's fi
 
 ## The timing table
 
-TIMINGS_FROM_RUN_284
+Not in this hash. The lead asked for the table's refresh from the whole run that carries the count to the trunk; that run had not ended when this hash was named (run 284 was cancelled and run 285 was going), so the refresh follows in a hash of its own, from that run's junit files, with the dearest tests it shows.
 
 ## Open
 
