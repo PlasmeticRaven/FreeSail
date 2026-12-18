@@ -2186,3 +2186,7 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - V1 RESUMED 20:29 on THE VIEW's C GAME SIDE ($S/rev135C/game/VERDICT.md; worktree $S/wt135C at 8f2ed8e3): what is served of another ship field by field; what identifies her; the coast's payload; cost and the lock; saves; the mends of step 3's findings against the plants.
 - CHECK-IN RE-ARMED for 20:55 UTC (trig_01FvycG9FWk4NzLQ71sM2gix). RUN 284 at 20:27: 13 jobs running.
 - READERS RUNNING: R1 (keys saves), V2 (B page), V1 (C game).
+
+== 18 Dec, written after the clock read at 20:40 UTC ==
+- OWNER (20:36): "To me, it feels like things are already flowing far better than recently. More like the pace I remember early on." Answered: the changes are the owner's (stage 1 with guard; one reader default; the view's exception); the watch-points: a shared run is cheaper only while green; the first nightly is still ahead.
+- 128's builder (20:39): the skips' run's Linux closing job, run again after the outage: GREEN (0 skipped on Linux; 18 on Windows, all on the list). ITS NEXT SMALL HASH BUILT, NOT NAMED: claude/pkg-128-tool at 2be17630 (one commit on 362eea90): the list by name (twelve tests of the outside door, fourteen lines, no `*`), `ran` refusing options files at the root, the page's read's deadline (five times late caught, three not), the pace jobs' condition; its own reader is reading the skips' and the tool's difference together (counts as one of two; ONE of mine then). THE TIMING TABLE's REFRESH waits on my word that run 284 has ended. No reply needed now.
