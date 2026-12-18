@@ -2019,14 +2019,32 @@ passed, none failed.
 
 ### 27.5 The push check
 
-Run 50308157023 (`checks`: the fast tier on Linux, three shards) on 71e2a387, started by the
-merge's push at 13:46 and queued on a full cloud at 13:55. It is let run, not cancelled.
+Run 50308157023 (`checks`: the fast tier on Linux, three shards) on 71e2a387 was started by the
+merge's push at 13:46, let run and not cancelled. It waited on a full cloud until 15:01 and ended at
+15:54.
+- **Shard 0:** 3,619 passed and 22 skipped; the lint and the format check are clean. **Shard 2:**
+  3,262 passed, 7 skipped and 1 xfailed.
+- **Shard 1:** 4,079 passed, 8 skipped and 2 failed. The two are carried fault 139's, alone and in
+  its words:
+  - `tests/test_pictures.py::test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_says_what_it_saw`:
+    "the door did not get there in time", the model having been shown its chart and its ship's
+    view;
+  - `test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_not_blank`, after
+    it: "No station is offered in this session", the watcher's station still held by the first.
+- By the lead's ruling on fault 139 (nudge 267), a failure of these two tests alone, in these words,
+  is said and not held against a hash that touches neither the pictures nor the painter. This hash
+  touches neither: its files are listed in §27.4. The mend is not on the trunk yet: nothing has
+  touched `tests/test_pictures.py` or `tests/test_painter.py` since 1d6dd421.
+- The same two passed here: in her fast tier on 9c43b6ea (11.0 s and 1.2 s), and with their file on
+  71e2a387 (20.7 s and 1.0 s). The cloud's jobs were not run again.
 
 ### 27.6 Her name
 
-**Held on the push check.** She is named here when run 50308157023 is green.
-
-**P-9 is to be 71e2a387** on `claude/pkg-90-polacre-clew`: her fore lateen's clew on her rail by
-rule, with S1 and M1, on the trunk at 1d6dd421. Every figure that moved is old beside new in her
-TuningNotes section and in §26.2; the merge moved none. The commits after it touch this report
-alone.
+**P-9 is 71e2a387** on `claude/pkg-90-polacre-clew`: her fore lateen's clew on her rail by rule,
+with S1 and M1, on the trunk at 1d6dd421.
+- Every figure that moved is old beside new in her TuningNotes section and in §26.2; the merge
+  moved none.
+- Her slow tests are named with their outcomes in §27.2, and none failed.
+- Her push check is green but for fault 139's two picture tests, said above and not held, by
+  the lead's ruling.
+- The commits after it touch this report alone.
