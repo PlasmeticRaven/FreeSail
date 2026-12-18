@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 19:52 UTC (the readers at the lead's gate, by the owner's word: one by default, two for a hash of the shared core and for a mended test; a builder's own independent reader counts as one of the two where its findings are in the report and taken. The sails' keys keep their two; the view's steps one a side as before). Nudge number: 284.
+Latest note: 2026-12-18, 21:38 UTC (THE VIEW'S C, THE PAGE: pass with findings; TWO MUSTS before step 9: a failing ask is asked again on every frame, 78 times in five seconds: a back-off; a far ship goes hull down only while a coast is drawn: the earth's curve always. One test of where a ship is drawn, from the scene's own objects. The stand-in shore off Falmouth reads as a flat grey bar: two pictures for the owner with the next report. Package 148's follow-up merged; carried fault 148 written; a brief for the floor of waking written, not launched). Nudge number: 292.
