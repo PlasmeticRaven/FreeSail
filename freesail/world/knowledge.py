@@ -128,6 +128,12 @@ def senses_of_place(place_id: str) -> frozenset[str]:
     return frozenset({ABOARD, DECK})
 
 
+# A man in a boat off the ship (the script's boat on her errand, the pilot's cutter), and the
+# words for where he is (the lead's nudge 258: "in the boat", where they said "aboard")
+BOATS = frozenset({"boat", "cutter"})
+BOAT_WORDS = {"boat": "in the boat", "cutter": "in the pilot cutter"}
+
+
 @dataclass(frozen=True)
 class Senses:
     """What a person perceives where he is: the set of his senses (`tokens`), his spot as
@@ -154,6 +160,8 @@ class Senses:
             return "asleep"
         if self.spot and self.spot[0] == "ashore":
             return "ashore"
+        if self.spot and self.spot[0] in BOATS:
+            return BOAT_WORDS[self.spot[0]]
         if self.place:
             return place_words(self.place)
         return "aboard"
@@ -512,6 +520,7 @@ NOT_KINDS: frozenset[str] = frozenset(
         "vocabulary",
         "business",
         "freesail",  # a module's dotted name
+        "agents",  # a setting's name of a launched session (package 148), no line of the log
     }
 )
 
@@ -1388,10 +1397,14 @@ def walk_words(senses: Senses, places: tuple[str, ...], do: str = "read it") -> 
 
 def thing_here(key: str, senses: Senses) -> bool:
     """Whether a thing of the ship's (`KEPT`) is to be had where he is: everything for the
-    director and under `knowledge: all`; nothing by a sleeper or ashore."""
+    director and under `knowledge: all`; nothing by a sleeper or ashore; no chart in a boat
+    (the lead's nudge 258: a man in a boat is on neither ship, and her chart stays at her
+    binnacle and in her cabin, whichever ship's boat he is in, going or coming)."""
     if senses.everything:
         return True
     if senses.asleep or ASHORE in senses.tokens:
+        return False
+    if key == "chart" and BOATS & senses.tokens:
         return False
     return any(w in senses.tokens for w in KEPT[key])
 

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 07:01 UTC (THE VIEW's HASH B: RULED: a signal made in fog fires the guns its own words say and no shotted gun with them; the order given by itself is untouched; the cartridges are carried fault 120). Nudge number: 248.
+Latest note: 2026-12-18, 17:17 UTC (P-9 IS MERGED: 71e2a387 at 24702e13, package 148 before it at bab34606. Found reading the check: the cloud's fast tier has no browser, so eleven fast tests of the page and of the view skip at every push check and at the merge gate (carried fault 145); until it is mended a builder who changes the page, the view or a ship's drawing runs tests/test_ship_gl.py and tests/test_harbour.py where a browser is). Nudge number: 276.

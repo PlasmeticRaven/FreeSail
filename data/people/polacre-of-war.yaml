@@ -1,0 +1,87 @@
+# FreeSail: the wardroom of the polacre of war Angel de la Guarda (spec M6 §2; package 40; package
+# 90, the polacre's builder, docs/design/Design-Ship-Polacre.md §7.2 and §7.3). Her company as
+# people: the station holders of data/ships/polacre-of-war.yaml, with their rank, their station
+# aboard, their place when nothing calls them elsewhere, and a character outline (a few traits, a
+# line of history and a station brief), as data, in the form of data/people/frigate-36.yaml. Read
+# by freesail/world/people.py, which gives each person their outline and binds the harness's
+# stations to a person by role, and by tools/ships/polacre.py, which draws the posts and the
+# people below into the ship file's `crew.posts` and `crew.people`.
+#
+# The posts are her design's three (Pol-D §7.2), in the brig's form: her commander, an alférez de
+# fragata as the polacras' commanders were where the entries name them (Virgen del Carmen, 1808;
+# Concepción, 1818: Winfield et al. 2023, VesselReferences-2026-11-Spanish.md §12), a second and a
+# pilot (JUDGEMENT on the second and the pilot). Their words are the game's English, as for every
+# ship: the alférez who commands her is "the captain", the pilot "the master". The people drawn
+# are a boy as the captain's messenger and the sergeant of her soldiers.
+#
+# The names are the muster's, drawn under the seed from the spanish list of data/crew/names.yaml
+# (package 90, N1); a scenario names them by `people:` (a role and a name), and her file names
+# none. The outlines are judgement, plain types in the period's words, and name no one.
+#
+# The form of an entry is the frigate-36's file's (role, post, drawn, messenger, rank, station,
+# place, traits, history, brief, note).
+
+ship: data/ships/polacre-of-war.yaml
+
+# The harness's stations (spec M4 §11; M6 §3) bound to a person by role: the captain commands,
+# the first lieutenant has the deck, the pilot keeps the reckoning; the brig's binding.
+stations:
+  captain: captain
+  officer of the watch: first lieutenant
+  master: master
+
+wardroom:
+  - role: captain
+    post: true
+    rank: alférez de fragata, commanding
+    station: the command
+    place: quarterdeck
+    traits: [young for a command, careful of the King's property, quick to see a chance]
+    history: "Out of the Guardias Marinas at Cádiz; a frigate's officer before this command."
+    brief: >-
+      The vessel, her people and her orders are theirs: the convoy or the cruise, the course and
+      the standing orders, the coast's business and the answer for the whole.
+  - role: first lieutenant
+    post: true
+    rank: alférez de navío
+    station: the first lieutenant's
+    place: quarterdeck
+    traits: [plain, hard-working, at home among the hands]
+    history: "Twelve years at sea, most of them in the gunboats and the coast guard of Andalusia."
+    brief: >-
+      The vessel's working and her people under the captain: the watch bill, the stations, the
+      lateens' change and the sail evolutions, and the deck in their watch by the bill.
+  - role: master
+    post: true
+    rank: pilot
+    station: the navigation
+    place: quarterdeck
+    traits: [weathered, distrusts a new chart, reads the sky before the glass]
+    history: "Thirty years in the coasters of the Levant and the King's small craft."
+    brief: >-
+      The reckoning, the sights, the lead and the chart: they work the account, warn the captain
+      of the dangers and shape the course the captain orders; a watch of their own by the bill.
+  - role: boy
+    drawn: {station: afterguard, rating: landsman}
+    messenger: true
+    rank: boy
+    station: the captain's messenger
+    place: quarterdeck
+    traits: [eager, small, sharp-eared]
+    history: "A paje shipped at Cartagena this commission."
+    brief: >-
+      Carries the captain's word about the vessel (pass the word for, send for).
+    note: A paje as the captain's messenger, one of the boys of the afterguard (judgement).
+  # the sergeant of her soldiers, drawn from the twenty-two, so that the muster's twenty-two stand
+  # as they are; the role the game's English for the marines' sergeant
+  - role: sergeant of marines
+    drawn: {station: marines, rating: marine}
+    rank: sergeant of the navy's infantry
+    station: the soldiers
+    place: deck
+    traits: [grey, unhurried, a fine shot]
+    history: "Of the Real Armada's infantry; twenty years' service in the frigates and the xebecs."
+    brief: >-
+      Commands the soldiers: the sentries, the drill at the musket and the great gun, and at
+      quarters the fire by volley within musket shot and the boarders' backbone.
+    note: The sergeant of her soldiers, drawn from the twenty-two; no officer of soldiers in a vessel of her size (judgement).

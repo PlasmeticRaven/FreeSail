@@ -57,6 +57,56 @@ PAGE = "painter.html"
 # Every later picture waits `pictures.PAINT_WAIT_S`.
 START_WAIT_S = 30.0
 
+# The page's own bound on a paint, as a share of the tool's wait (the lead's nudge 258, item 3):
+# a paint that never resolves is cut off in the page before the tool stops waiting, so that the
+# browser's thread is free for the next; only a page that stops answering altogether outlasts
+# it, and then the browser is wedged and every later picture refused at once
+# (`Chromium.draw`). Judgement: four fifths leaves the reply time to cross back.
+PAGE_BOUND = 0.8
+
+# The words for a browser that stopped answering, said for every picture after (nudge 258).
+WEDGED_WORDS = (
+    "The painter's browser stopped answering: a picture asked of it was not drawn in {wait:g} "
+    "seconds, and none is drawn now until the game's server is started again"
+)
+
+# A paint and a chart, each bounded in the page by a timer of its own (nudge 258, item 3).
+PAINT_JS = (
+    "([t, ms]) => Promise.race([window.FreeSailPainter.paint(JSON.parse(t)), new Promise("
+    "(_, no) => setTimeout(() => no(new Error('the page did not draw it in time')), ms))])"
+)
+CHART_JS = (
+    "([t, ms]) => Promise.race([Promise.resolve(window.FreeSailPainter.setChart("
+    "JSON.parse(t))), new Promise((_, no) => setTimeout(() => no(new Error("
+    "'the page did not take the chart in time')), ms))])"
+)
+
+
+def _page_files(client_dir: Path = CLIENT_DIR) -> tuple[str, ...]:
+    """The page and the files it names (its scripts and its stylesheet), read from the page
+    itself so that the list and the page cannot part."""
+    import re
+
+    try:
+        text = (client_dir / PAGE).read_text(encoding="utf-8")
+    except OSError:
+        return (PAGE,)
+    return (PAGE, *re.findall(r'(?:src|href)="([^":/?#]+)"', text))
+
+
+# The page's own files, the only requests its browser lets through (nudge 258, hardening);
+# its content policy (`client/painter.html`) says the same in the page.
+PAGE_FILES: tuple[str, ...] = _page_files()
+
+
+def page_file_asked(url: str, client_dir: Path) -> bool:
+    """Whether a request of the painter's page is for one of its own files (`PAGE_FILES`,
+    from `client_dir`); every other request is refused (the lead's nudge 258)."""
+    root = client_dir.resolve().as_uri().rstrip("/") + "/"
+    url = str(url or "").split("#", 1)[0].split("?", 1)[0]
+    return url.startswith(root) and url[len(root) :] in PAGE_FILES
+
+
 # The browsers tried, in order (the seats' plan, item 3): Playwright's own Chromium, else the
 # machine's Chrome, else its Edge (on every Windows). A browser named to the painter is tried
 # before them (`_named_browsers`), as the tools' and the tests' probes read it.
@@ -109,6 +159,13 @@ class Painter:
         if view == P.SHIP:
             if drawing is None:
                 return "She has no drawing to show (a ship with no ship file)"
+            if getattr(hull, "awake", True) is False:
+                # the seat aboard her, not an onlooker (the lead's nudge 258): her hull sails at
+                # far detail, where her sails are kept by her plan and not worked one by one
+                return (
+                    "She is not drawn: her hull sails at far detail, where her sails are kept by "
+                    "her plan and not as each is set; the readings say what she carries"
+                )
             if drawing.get("undrawn"):
                 return f"She is not drawn: {drawing['undrawn']}"
         request: dict[str, Any] = {
@@ -122,6 +179,9 @@ class Painter:
             "max_px": P.MAX_PX,
             "chart_key": "",
         }
+        if view == P.SHIP and getattr(seat, "afloat", False):
+            # from a boat: her as a man in her boat sees her, no heel in degrees (nudge 260)
+            request["from_boat"] = True
         if view == P.CHART and snap.get("reckoning"):
             key = self._chart_key(world)
             request["chart_key"] = key
@@ -214,6 +274,10 @@ class Chromium:
         self._chart_key = ""  # the chart the page holds
         self.which = ""  # the browser started, in words
         self.chart_s = 0.0  # how long the page took to take the last chart, for a measure
+        # the browser's or the page's own words for the last failure, for the owner and a
+        # developer, never handed to a model (the lead's nudge 258)
+        self.last_error = ""
+        self.refused: list[str] = []  # the requests the page made and was refused, for a test
 
     def wants_chart(self, key: str) -> bool:
         return bool(key) and key != self._chart_key
@@ -234,17 +298,23 @@ class Chromium:
             # the browser's start is (its 3.9 MB took seconds on a loaded machine)
             wait_s = max(wait_s, self.start_wait_s)
         done: Future[Any] = Future()
-        self._jobs.put((request, done))
+        self._jobs.put((request, done, wait_s))
         try:
             return dict(done.result(timeout=wait_s))
         except FutureTimeout:
+            # the page's own bound did not answer either: the browser's thread is held by a
+            # page that stopped answering, and every picture after would wait its full time
+            # behind it, holding the World's lock (the lead's nudge 258, item 3)
             done.cancel()
-            return f"The painter did not draw it within {wait_s:g} seconds"
+            self.last_error = f"no answer from the page in {wait_s:g} s"
+            self._why_not = WEDGED_WORDS.format(wait=wait_s)
+            return self._why_not
         except CancelledError:
             return "The painter stopped before it drew it"
-        except Exception as e:  # noqa: BLE001 - the page's own words, for the tool's
+        except Exception as e:  # noqa: BLE001 - kept for the owner, not handed to a model
             first = str(e).strip().splitlines()[0] if str(e).strip() else type(e).__name__
-            return f"The painter could not draw it ({first[:200]})"
+            self.last_error = first[:500]
+            return "The painter could not draw it: its page failed to draw this picture"
 
     def close(self) -> None:
         with self._lock:
@@ -290,6 +360,8 @@ class Chromium:
                 self._stop(None, pw)
                 return
             page = browser.new_page(viewport={"width": 1280, "height": 900})
+            # nothing but the page's own files (the lead's nudge 258, hardening)
+            page.route("**/*", self._gate)
             page.goto((self.client_dir / PAGE).as_uri())
             page.wait_for_function(
                 "window.FreeSailPainter && window.FreeSailPainter.ready",
@@ -297,7 +369,8 @@ class Chromium:
             )
             self.which = which
         except Exception as e:  # noqa: BLE001 - said once, for every picture after
-            self._why_not = f"The painter's browser could not be started ({str(e)[:200]})"
+            self.last_error = str(e)[:500]
+            self._why_not = "The painter's browser could not be started"
             self._stop(browser, pw)
             return
         finally:
@@ -308,30 +381,35 @@ class Chromium:
             self._why_not = self._why_not or "The painter's browser has stopped"
             self._stop(browser, pw)
 
+    def _gate(self, route: Any) -> None:
+        """Every request of the painter's page refused but its own files (nudge 258)."""
+        url = str(getattr(route.request, "url", "") or "")
+        if page_file_asked(url, self.client_dir):
+            route.continue_()
+            return
+        self.refused.append(url[:200])
+        route.abort()
+
     def _serve(self, page: Any) -> None:
         while True:
             job = self._jobs.get()
             if job is None:
                 return
-            request, done = job
+            request, done, wait_s = job
             if not done.set_running_or_notify_cancel():
                 continue  # its tool stopped waiting
+            # the page's own bound, inside the tool's wait (`PAGE_BOUND`)
+            ms = max(1.0, wait_s * PAGE_BOUND * 1000.0)
             try:
                 chart = request.pop("chart", None)
                 if chart is not None:
                     t0 = time.perf_counter()
                     # as one string the page parses: Playwright's own passing of a value
                     # took seconds over the chart's many points
-                    page.evaluate(
-                        "t => window.FreeSailPainter.setChart(JSON.parse(t))", json.dumps(chart)
-                    )
+                    page.evaluate(CHART_JS, [json.dumps(chart), ms])
                     self.chart_s = time.perf_counter() - t0
                     self._chart_key = str(request.get("chart_key") or "")
-                done.set_result(
-                    page.evaluate(
-                        "t => window.FreeSailPainter.paint(JSON.parse(t))", json.dumps(request)
-                    )
-                )
+                done.set_result(page.evaluate(PAINT_JS, [json.dumps(request), ms]))
             except Exception as e:  # noqa: BLE001 - the tool's words say why
                 done.set_exception(e)
 
