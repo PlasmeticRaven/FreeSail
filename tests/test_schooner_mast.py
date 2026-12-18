@@ -192,7 +192,7 @@ def test_only_the_neufchatel_has_a_yard_or_a_square_sail_on_a_schooners_mast(pat
     assert [pid for pid in ship.parts if ship.on_schooner_mast(pid)] == named
 
 
-def test_the_guard_reads_twenty_four_files_her_three_parts_and_the_brigs_main_yards_among_them():
+def test_the_guard_reads_twenty_six_files_her_three_parts_and_the_brigs_main_yards_among_them():
     """The guard is not empty: the twenty-four files of the tree (the *Neufchatel*'s the sixteenth,
     package 75, B2; the bilander's the seventeenth, B4, her main crossing her dry yard on its lower
     mast, so that the rule names none of hers; the 74's the eighteenth, B7, a ship's three masts;
@@ -207,11 +207,11 @@ def test_the_guard_reads_twenty_four_files_her_three_parts_and_the_brigs_main_ya
     xebec's two, the twenty-fifth and twenty-sixth, package 90, three lateen yards and no square
     yard, so that the rule names none of hers), her three parts named, and the brig's main
     topsail, topgallant and royal yards, which a rule without its lower-yard test would name. Old:
-    twenty-four files before the xebec's two, the name still saying twenty-four (a node id of
-    `tests/conftest.py`'s `EVERY_HULL_TESTS`, kept); twenty-two files with the tartane's two, the
-    name saying twenty-two; twenty files with the Concepción's, the name saying twenty (twenty-one
-    with the tartane's two, before the Concepción's); nineteen files, the name saying nineteen
-    (eighteen before the Diana, seventeen before the 74)."""
+    twenty-four files before the xebec's two, the name saying twenty-four (renamed with its entry
+    in `tests/conftest.py`'s `EVERY_HULL_TESTS`, the lead's nudge 286); twenty-two files with the
+    tartane's two, the name saying twenty-two; twenty files with the Concepción's, the name saying
+    twenty (twenty-one with the tartane's two, before the Concepción's); nineteen files, the name
+    saying nineteen (eighteen before the Diana, seventeen before the 74)."""
     assert len(SHIP_FILES) == 26
     assert set(ON_A_SCHOONERS_MAST) <= {p.stem for p in SHIP_FILES}
     bilander = load_ship(ROOT / "data" / "ships" / "bilander.yaml")

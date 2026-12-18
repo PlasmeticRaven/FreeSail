@@ -730,6 +730,20 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
     # line the same: the trader's every tick as before, "Hove to" at 860 s, her way at the end
     # 0.97 kn (0.98); the polacre of war's first two steps at 79 s (78), each after them a second
     # or two later, "Hove to" at 695 s (693), her watch's mizen sheet kept 206 s (208)
+    "merchant-xebec": {
+        "lines": (
+            (
+                0,
+                "order.rejected",
+                "Order not carried out ('heave to'): She will not lie to under her lateens: there "
+                "is no sail to bring her to.",
+            ),
+        ),
+        "counts": {"order.rejected": 1},
+        "hove_to": None,
+        "way_kn": 6.16,
+        "off_deg": 67.5,
+    },
     "polacre": {
         "lines": (
             (0, "order.accepted", "Order: heave to."),
@@ -1197,6 +1211,20 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
         "way_kn": 2.5,
         "off_deg": 49.1,
     },
+    "xebec": {
+        "lines": (
+            (
+                0,
+                "order.rejected",
+                "Order not carried out ('heave to'): She will not lie to under her lateens: there "
+                "is no sail to bring her to.",
+            ),
+        ),
+        "counts": {"order.rejected": 1},
+        "hove_to": None,
+        "way_kn": 6.14,
+        "off_deg": 67.5,
+    },
 }
 
 
@@ -1205,7 +1233,10 @@ def test_each_of_todays_files_heave_to_is_said_as_it_was(name):
     """Each of today's files, its heave-to's lines, their ticks and the state she is left in, as
     held above. A file held and gone fails; a file added since is not held here, its own truths
     holding it. The polacre's two are held here beside the twenty-two (her builder's merge of the
-    heave-to, 2026-12-18); old: not held here, her own truths alone holding them."""
+    heave-to, 2026-12-18); old: not held here, her own truths alone holding them. And the xebec's
+    two (her builder's merge of the words hash, 2026-12-18), each refused in words, her lateens no
+    sail to bring her to, and left 67.5 degrees off at her way; old: not held here, her own test
+    alone holding the King's (`tests/test_xebec.py`)."""
     assert (ROOT / "data" / "ships" / f"{name}.yaml").exists(), name
     held = HEAVE_TO_LINES[name]
     now = heave_to_record(name)
