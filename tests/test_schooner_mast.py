@@ -193,7 +193,7 @@ def test_only_the_neufchatel_has_a_yard_or_a_square_sail_on_a_schooners_mast(pat
 
 
 def test_the_guard_reads_twenty_six_files_her_three_parts_and_the_brigs_main_yards_among_them():
-    """The guard is not empty: the twenty-four files of the tree (the *Neufchatel*'s the sixteenth,
+    """The guard is not empty: the twenty-six files of the tree (the *Neufchatel*'s the sixteenth,
     package 75, B2; the bilander's the seventeenth, B4, her main crossing her dry yard on its lower
     mast, so that the rule names none of hers; the 74's the eighteenth, B7, a ship's three masts;
     the Diana's the nineteenth, package 90, a ship's three masts, her mizen crossing its dry

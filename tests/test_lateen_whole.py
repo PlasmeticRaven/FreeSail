@@ -165,69 +165,106 @@ def _hove_to_in_her_air(world, probe: str, seconds: int = 400, knots: float | No
     until she lies to and has lain to 218 s (`_lain_to`), any other for `seconds` from the order,
     as before."""
     if probe == "polacre":
-        _lain_to(world)
+        _lain_to(world, knots=knots)
         return
     _eased_to_her_air(world, probe, knots)
     world.submit("heave to")
     world.run(seconds)
 
 
-def _follow_speeds(source: str) -> list[tuple[int, str, bool]]:
-    """Each call `<...>wind.follow(direction, speed)` in a source: its line, its speed's words, and
-    whether the speed is given in metres a second by the units' own function
-    (`units.knots_to_ms(...)`) or is a wind's own `.base_speed`, already in metres a second."""
+def _wind_speeds(source: str) -> list[tuple[int, str, bool]]:
+    """Each speed a source gives a wind: the speed of a call `<...>.follow(direction, speed)`
+    (`Wind.follow`, the one `follow` that takes a second argument; the drivers' `follow` takes
+    one), whatever the wind is called, and the value of an assignment to a wind's `.speed` or
+    `.base_speed`. Its line, its words, and whether it is given in metres a second: by the units'
+    own function (`units.knots_to_ms(...)`, of no speed already in metres a second), or as an
+    expression of a wind's own `.speed` or `.base_speed` that calls nothing."""
+
+    def own(node: ast.AST) -> bool:  # an expression of a wind's own speed, metres a second
+        return any(
+            isinstance(n, ast.Attribute) and n.attr in ("speed", "base_speed")
+            for n in ast.walk(node)
+        )
+
+    def by_units(node: ast.AST) -> bool:
+        return (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and (node.func.value.id, node.func.attr) == ("units", "knots_to_ms")
+            and not any(own(a) for a in node.args)
+        )
+
     out = []
     for node in ast.walk(ast.parse(source)):
-        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+        speed = None
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            if node.func.attr == "follow":
+                speed = node.args[1] if len(node.args) > 1 else None
+                speed = next((k.value for k in node.keywords if k.arg == "speed"), speed)
+        elif isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Attribute)
+            and t.attr in ("speed", "base_speed")
+            and (ast.get_source_segment(source, t.value) or "").endswith("wind")
+            for t in node.targets
+        ):
+            speed = node.value
+        if speed is None:
             continue
-        owner = node.func.value
-        named = owner.id if isinstance(owner, ast.Name) else getattr(owner, "attr", "")
-        if node.func.attr != "follow" or not named.endswith("wind"):
-            continue
-        speed = node.args[1] if len(node.args) > 1 else None
-        speed = next((k.value for k in node.keywords if k.arg == "speed"), speed)
-        words = ast.get_source_segment(source, speed) if speed is not None else ""
-        by_units = (
-            isinstance(speed, ast.Call)
-            and isinstance(speed.func, ast.Attribute)
-            and isinstance(speed.func.value, ast.Name)
-            and (speed.func.value.id, speed.func.attr) == ("units", "knots_to_ms")
-        )
-        own = isinstance(speed, ast.Attribute) and speed.attr == "base_speed"
-        out.append((node.lineno, words or "", by_units or own))
+        words = ast.get_source_segment(source, speed) or ""
+        calls = any(isinstance(n, ast.Call) for n in ast.walk(speed))
+        out.append((node.lineno, words, by_units(speed) or (own(speed) and not calls)))
     return out
 
 
-def test_every_test_hands_wind_follow_its_speed_through_the_units_function():
-    """The lead's nudge 235: `Wind.follow` takes metres a second, and every test file that hands
-    it a speed gives it by `units.knots_to_ms`, or hands back a wind's own `.base_speed`, so that a
-    figure read as knots is never given as metres a second (`LIES_TO_KN` was, 2 knots given as 2
-    m/s). The reading finds that slip, and reads every call in the suite's files."""
-    assert _follow_speeds("wind.follow(wind.base_direction, LIES_TO_KN[probe])") == [
-        (1, "LIES_TO_KN[probe]", False)
+def test_every_test_gives_a_wind_its_speed_through_the_units_function():
+    """The lead's nudge 235: `Wind.follow` takes metres a second, and every test file that gives a
+    wind a speed, by `follow` or by setting its `.speed` or `.base_speed`, gives it by
+    `units.knots_to_ms`, or hands back the wind's own speed, so that a figure read as knots is
+    never given as metres a second (`LIES_TO_KN` was, 2 knots given as 2 m/s; the trunk's
+    `_eased_to_her_air` again, merged). The reading finds that slip by any name of the wind, a
+    speed converted twice, a bare figure set, and reads every Python file under tests/; a file
+    that slips is named with its line (the xebec's independent reader, 2026-12-18; old: a wind
+    named `...wind` alone, calls alone, `tests/*.py` alone, every file shown on a failure)."""
+    flagged = [
+        ("wind.follow(wind.base_direction, LIES_TO_KN[probe])", "LIES_TO_KN[probe]"),
+        ("w.wind.follow(d, 6.0)", "6.0"),
+        ("air = world.wind\nair.follow(d, HER_AIR_KN)", "HER_AIR_KN"),
+        (
+            "wind.follow(d, units.knots_to_ms(wind.base_speed))",
+            "units.knots_to_ms(wind.base_speed)",
+        ),
+        ("w.wind.speed = w.wind.base_speed = 6.0", "6.0"),
     ]
-    assert _follow_speeds("w.wind.follow(d, 6.0)") == [(1, "6.0", False)]
-    assert _follow_speeds("world.wind.follow(d, speed=units.knots_to_ms(6.0))")[0][2]
-    assert _follow_speeds("wind.follow(d, wind.base_speed)")[0][2]
-    assert _follow_speeds("world.follow('the brig')") == []  # the drivers' follow, not a wind's
-    calls = {}
-    for path in sorted(Path(__file__).parent.glob("*.py")):
+    for source, words in flagged:
+        assert [(c[1], c[2]) for c in _wind_speeds(source)] == [(words, False)], source
+    for source in (
+        "world.wind.follow(d, speed=units.knots_to_ms(6.0))",
+        "wind.follow(d, wind.base_speed)",
+        "w.wind.speed = w.wind.base_speed = w.wind.speed * 0.6",
+    ):
+        assert [c[2] for c in _wind_speeds(source)] == [True], source
+    assert _wind_speeds("world.follow('the brig')") == []  # the drivers' follow, not a wind's
+    read = {}
+    here = Path(__file__).parent
+    for path in sorted(here.rglob("*.py")):
         source = path.read_text(encoding="utf-8")
-        if ".follow(" in source:
-            calls[path.name] = _follow_speeds(source)
-    wrong = {name: [c for c in cs if not c[2]] for name, cs in calls.items()}
-    assert not any(wrong.values()), wrong
-    assert sum(len(cs) for cs in calls.values()) >= 15, calls
-    assert len(calls[Path(__file__).name]) >= 4
+        if ".follow(" in source or "speed =" in source:
+            read[path.relative_to(here).as_posix()] = _wind_speeds(source)
+    wrong = {name: bad for name, given in read.items() if (bad := [c for c in given if not c[2]])}
+    assert not wrong, wrong
+    # not blind: today 25 calls and 7 assignments in 16 files, 6 of them in this file
+    assert sum(len(given) for given in read.values()) >= 25, read
+    assert len(read[Path(__file__).name]) >= 4
 
 
-def _lain_to(world, most: int = 1800) -> None:
+def _lain_to(world, most: int = 1800, knots: float | None = None) -> None:
     """The polacre probe: `heave to` in her air (`POLACRE_LIES_TO_KN`), and run until she lies to
     and has lain to 218 s. She is a ship of the lying-to canvas's rule (the lead's nudge 188): in
     12 kn `heave to` takes her canvas in first, her main topsail close reefed. Before nudge 232,
     in the 15 kn she was settled in, she lay to 986 s after the order; before nudge 188, at
     182 s, and a test ran 400 s from the order."""
-    _eased_to_her_air(world, "polacre")
+    _eased_to_her_air(world, "polacre", knots)
     world.submit("heave to")
     for _ in range(most):
         world.tick()
@@ -2737,10 +2774,15 @@ def _filled_and_ground(
 
 # "Gains nothing" by ground, in metres in the half hour: the road of a fill-away belayed and given
 # again is not ahead of the plain order's by more than this (the lead's nudge 235, JUDGEMENT; old:
-# not ahead at all). Made for the faults it guards, the second begun at once, 55 m ahead on the
-# xebec and 544 m on the polacre. The xebec's measures, seed 7: 0.15 m behind in her air of 3.89
-# knots, and 0.18 m ahead in 2.00 knots, both run below. The polacre's own measure needs none, so
-# she takes none (her figure in the test's docstring).
+# not ahead at all). The xebec's measures, seed 7: 0.15 m behind in her air of 3.89 knots, and
+# 0.18 m ahead in 2.00 knots, both run below; the polacre's own measure (0.2 m behind) needs none,
+# so she takes none. The fault the test is for, the second order begun at once, was 55 m ahead on
+# the xebec and 544 m on the polacre when it was found; on today's tree, planted (the xebec's
+# independent reader, 2026-12-18), it is caught on every case by time (`again_t >= plain_t`: 47 to
+# 76 s against 217 to 231) and by the waiting line, and by ground on the polacre alone (98.5 m
+# ahead; the xebec 23.5 m behind). The bound's edge, planted by a shift of her ground in the second
+# run: the xebec's case fails from 0.646 m, the case in 2 knots from 0.321 m (the old check failed
+# the first from 0.146 m, and the second as built).
 GAINS_NOTHING_M = {"xebec": 0.5}
 
 
@@ -2755,11 +2797,13 @@ def test_a_fill_away_belayed_and_given_again_waits_behind_the_work_handed_on_and
     """Nudge 51, item 1, pinned by time and by ground: no manoeuvre begins while a lateen of hers
     is in its gear in work a belay handed on, which holds the ship as the manoeuvre did; it waits
     behind that work and says so, and begins when the yard is set, and gains no more ground than
-    `GAINS_NOTHING_M`. Measured, seed 7: on the polacre "Filled away" at 267 s against the plain
-    order's 257, and 6.6 m less to windward in half an hour (the lead's nudge 235 gives 26 m less
-    on the trunk alone, 0.2 m less on the engine's heave-to hash); on the xebec, hove to in her air
-    (`LIES_TO_KN`, 3.89 knots), 218 s against 217 and 0.15 m less, and in 2.00 knots 228 s against
-    228 and 0.18 m more (in 15 knots, before nudge 132: 198 s against 196, half a metre less).
+    `GAINS_NOTHING_M`. Measured, seed 7: on the polacre, hove to in her air (`POLACRE_LIES_TO_KN`,
+    the lead's nudge 232), "Filled away" at 231 s against the plain order's 231, and 0.2 m less to
+    windward in half an hour (hove to in 15 knots, before: 265 s against 254, and 26 m less; 267
+    against 257 and 6.6 m less on the xebec's branch before the heave-to); on the xebec, hove to in
+    her air (`LIES_TO_KN`, 3.89 knots), 218 s against 217 and 0.15 m less, and in 2.00 knots 228 s
+    against 228 and 0.18 m more (in 15 knots, before nudge 132: 198 s against 196, half a metre
+    less).
     Before, the second began at once: at 49 s and 544 m further on the polacre, at 14 s and 55 m
     on the xebec."""
     settled = {"polacre": polacre, "xebec": xebec}[probe]

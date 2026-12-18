@@ -1676,7 +1676,7 @@ LOWEST_LEE_PORT = (
     # package 90, the xebec's builder: her midship port, No. 5 of her nine from forward (x 0.51,
     # sill 1.52 m, half-breadth 4.17 m), shut at 16.94 degrees of heel alone, her ports 4 and 6
     # within the next degree; measured by the truth's helpers on her file (2026-12-11). Her
-    # trader's default fit is unarmed. Old: no row, twelve files
+    # trader's default fit is unarmed. Old: no row, thirteen files (twelve before the polacre's)
     (XEBEC, "cazador 1759", "upper", 16.94, 3),
 )
 # The razee's three decks with guns in them, as lines of the truth (§15, "Not truths, said";
