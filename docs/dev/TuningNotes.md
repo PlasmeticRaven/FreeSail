@@ -45259,7 +45259,7 @@ Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the 
 - The merge of the trunk changes no seed's lot.
 - The condition on "the course for the Iroise" was measured beside this one and cured nothing, so it is not in.
 
-**Lines** (seed 7): the merchant passage 3,139 → 3,146 (seven gained), and the fake captain's 3,151 → 3,158 (the same seven).
+**Lines** (seed 7): the merchant passage 3,139 → 3,146 (seven gained), and the fake captain's 3,151 → 3,158 (the same seven). These are the branch's own figures before the second merge of the trunk; since it, the merchant passage is 3,151 and the fake captain's 3,163 (below).
 - The seven lines gained:
   - the line's entry in the book (2, tick 0);
   - its three holds: 16,260 s at 109 miles; 109,980 s at "the speed is 1 knots, not over 2 knots."; 112,800 s at 3 miles;
@@ -45271,7 +45271,7 @@ Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the 
 ### Pins moved, old beside new
 Passed by a reader other than the one who moved them: an independent reviewing session, which re-read both logs and the moved values.
 - `tests/test_known_truths.py`, `GATE_5C_MERCHANT_LINES` 3139 → 3146 and `GATE_5C_MERCHANT_DIGEST` `fdae7756e8885464` → `2b2a2783387bd7de`: for the reasons above.
-  - `GATE_6A_FAKE_CAPTAIN_LINES` is `GATE_5C_MERCHANT_LINES + 12`. Twelve is its constant offset (his seven lines and the harness's five), not a move: it moves by the merchant's seven, 3,151 → 3,158.
+  - `GATE_6A_FAKE_CAPTAIN_LINES` is `GATE_5C_MERCHANT_LINES + 12`. Twelve is its constant offset (his seven lines and the harness's five), not a move: it moves by the merchant's seven, 3,151 → 3,158 before the second merge (3,163 since it, below).
 - `tests/test_known_truths.py`, `GATE_6A_FAKE_CAPTAIN_DIGEST` `f6b4bac4104526ad` → `861c16665c7f8fee`: the same seven lines and one belay's words.
   - Every assertion before it in truth 78 holds on this branch: his log, with the station's lines set aside, is the merchant passage's line for line; the anchoring ticks are the same; and the tin is sold at the same tick.
   - The full run found this pin, because the earlier pin run stopped at the line count.
@@ -45330,6 +45330,63 @@ Each cell gives, in order:
 - B2: the primer's chapter 14 now says "he warns her again".
 - B3: truth 7-838's "her way" case is said to be a state built for the test; the real casting off rests on the slow seed-7 pin.
 - B4: seed 6's chain is said to be carried under fault 96.
+
+### Sent back once: Bona's lead stopped by a count of hands (the lead's list of 18 December, 01:00)
+
+**The fault.** `the lead at the anchorage` was guarded by `the hands on deck is under 200`, to stop the lead once the anchoring was ordered. That guard tests all hands on deck for any reason. The reader's probe: Bona's own three anchoring lines, the frigate standing in at four knots from 1.3 miles, `call all hands` at 240 s. No cast was hove inside the mile, the `when` read a stale cast and never fired, and she took the ground at 1,367 s in two fathoms and a half. The trunk's book in the same run lets go at 1,220 s in seven fathoms. The margin was thin the other way too: at seed 7 the all hands called for the anchoring read 202 against the bar.
+
+**The mend: no stop (the lead's road (c)).** The guard is gone. The lead goes every two minutes within the mile until the anchor is down. Nothing under `freesail/` changes. No reading a book can compare tells that the anchoring is ordered or in hand:
+- `the work in hand` says "doing: coming to anchor", but it is a query and cannot be compared;
+- `the anchor` reads "at the bows" until the let-go;
+- `the manoeuvre in hand` reads "none" throughout.
+
+The anchoring does not wait behind the book's own casts. A cast ordered while she comes to an anchor waits its turn behind the anchoring ("'Heave the lead' will follow 'come to anchor'"), and the let-go is not delayed. Only a cast already in hand when the `when` fires finishes first, as before.
+
+**The probe, old beside new** (the cast the order read, the order, the let-go and its water):
+
+| Book | As she comes | All hands called at 240 s |
+|---|---|---|
+| The trunk (`39be160`) | 688, 15 · 880 · 1220, 7 | the same |
+| `13b32572` | 864, 12 · 864 and 952 (twice, at two casts) · 1292, 5½ | the same |
+| `6b38078a` | 808, 12¾ · 828 · 1168, 8 | no cast inside the mile · never ordered · aground at 1367 in 2½ |
+| This commit | 808, 12¾ · 828 · 1168, 8 | the same as she comes |
+
+**Bona at four seeds, this commit.** Every figure is the same as `6b38078a`'s, tick for tick, so the table above stands:
+- seed 7: the cast at 212244 in 14¾ fathoms, the order at 212350, the let-go at 212740 in 12½, 390 s from the order, 16.50 m least under her keel;
+- seed 3: 208404 in 14, 208513, 208918 in 10½, 405 s, 12.49 m;
+- seed 11: 199404 in 11, 199439, 199819 in 5½, 380 s, 4.29 m;
+- seed 1: 204442 in 16¼, 204560, 204961 in 11, 401 s, 13.15 m.
+
+The anchoring is ordered once at every seed, and she is never aground. During the anchoring, `6b38078a`'s guard refused the lead's firings, and this book queues them behind the anchoring instead. Neither casts before the let-go, so the ticks are the same.
+
+**The tests.** `test_truth_7_519_bona_anchors_by_her_book_once_in_good_water_however_her_hands_stand` is built, not sailed: some 7 s a case, four cases, in the slow tier.
+- **The cases:** as she comes; all hands called at 240 s; a company 60 short (all hands 192, under the old bar); and both together.
+- **The checks, in each case:**
+  - never aground;
+  - one let-go;
+  - the anchoring ordered once, by a cast under seventeen fathoms no more than a minute old;
+  - let go in seven fathoms or more (her scope five times the depth, 35 fathoms or more).
+- **The plants:**
+  - `6b38078a`'s book fails the all-hands case (aground);
+  - `13b32572`'s book fails every case (ordered twice), which truth 7-519's sailed run at seed 7 could not catch: that book orders once at seed 7;
+  - the trunk's book has no lead within the mile to read.
+- **The numbers:** all ten numbers 7-830 to 7-839 are already used, so the case is named under truth 7-519, whose anchoring it is.
+
+**The reader's run, sailed** (the lead's second message of 18 December, 01:59). Bona at seed 7 with the player's `call all hands` at 211,530, five minutes before the mile:
+
+| Book | The anchoring |
+|---|---|
+| `6b38078a`'s | the lead held at 211,920 and 212,400 for "252 hands"; no cast inside the mile; never ordered; aground at 214,074, a mile beyond the anchorage |
+| The trunk's | ordered at 212,431; let go at 212,896 in 10½ fathoms |
+| This commit | casts at 211,920 to 212,280; ordered at 212,350 by the cast of 14¾; let go at 212,740 in 12½ fathoms, as without the call; never aground |
+
+`test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile` sails it (some 7 minutes, in the slow tier) and fails on `6b38078a`'s book.
+
+The held line "the hands on deck are 252 hands, fresh, not under 200.", said once in every Bona run, goes with the guard. When the lead stops now, it says "not carried out; the anchor is down, riding by ...", once, and then once a watch while she lies there (fault 111's rule).
+
+**A `when` refused while its condition holds** is never armed again (`standing/runtime.py`, `_tick_when`): it re-arms only after the condition has been false for the dwell and its work has ended. Bona can meet that in one way only. `come to an anchor` is refused for no tackle, at anchor already, aground, no bottom, or ground too deep for three times her cable. None of these can hold inside 0.4 miles where a cast has just read under seventeen fathoms, save aground, which is its own end. Once ordered, the anchoring gives up only when two casts leave her under a fathom beneath her keel (package 43b). At the four seeds the least water was 4.29 m, and no such refusal came. If it came, the `when` would stand disarmed until she left the 0.4 miles or a cast read seventeen fathoms or more.
+
+**Not for this hash, noted for the captains' pass.** The merchant passage's book (lines 144 and 221), falmouth-to-corunna's (line 36) and the nine captain templates' "the anchorage" anchor `at a sounding`, with a lead going beside them: the same shape as 13b32572's book.
 
 ## Package 135, step 1b: a sail held by her masts, the key, and the page's notices (2026-12-11)
 

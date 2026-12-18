@@ -18283,7 +18283,10 @@ def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her
     at 4.5 E and the open Sardinian sea, her landfall the high land of the Seven Capes, Mount
     Edough and Cape de Fer, round Cape de Garde by its offing to the anchorage under the
     Fort Genois, where she anchors on mud mixed with sand (Bérard 1837, p. 131) within two
-    days and a half (at 16:08 on the 22nd at seed 7), without touching ground."""
+    days and a half (at 16:08 on the 22nd at seed 7), without touching ground. Her book's
+    anchoring is ordered once at seed 7 by any of the books tried, so the double order and
+    the stale cast it was mended against are caught by the built cases beside this truth
+    (`test_truth_7_519_bona_anchors_by_her_book_once_in_good_water_however_her_hands_stand`)."""
     from freesail.world.geo import bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
@@ -18322,6 +18325,149 @@ def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her
     assert any("mud mixed with sand" in e.text for e in w.log if e.kind == "sounding")
     seen = {e.text for e in w.log if e.kind == "lookout.sighting"}
     assert any("Seven Capes" in t for t in seen) and any("Cape de Fer" in t for t in seen)
+
+
+def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile():
+    """The reader's run of the road sent back (18 December): Bona at seed 7, the player
+    calling all hands at 211,530, five minutes before she comes within the mile of the
+    anchorage. On 6b38078a's book the lead stopped at 252 hands on deck, no cast was hove
+    inside the mile, the anchoring never fired, and she took the ground at 214,074 a mile
+    beyond the anchorage; the trunk's book let go at 212,896 in ten fathoms and a half. Her
+    book now goes on casting, is ordered once by a fresh cast under seventeen fathoms (at
+    212,350, the cast of fourteen and three quarters), and lets her go at 212,740 in twelve
+    and a half, never aground."""
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    root = Path(__file__).resolve().parents[1]
+    sf = load_scenario(root / "data" / "scenarios" / "bona.yaml")
+    w = make_scenario_world(sf, seed=7)
+    begin(w, sf)
+    while w.clock.tick < 211530:
+        w.run(min(600, 211530 - w.clock.tick))
+    assert w.submit("call all hands").kind == "crew.order"
+    for _ in range(6 * 6):
+        w.run(600)
+        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground") and e.tick > 211530]:
+            break
+    w.run(600)
+    assert not [e for e in w.log if e.kind == "ship.aground"]
+    anchored = [e for e in w.log if e.kind == "ship.anchored" and e.tick > 211530]
+    assert len(anchored) == 1 and anchored[0].tick <= 212896  # no later than the trunk's
+    by_book = [
+        e
+        for e in w.log
+        if e.kind == "order.accepted"
+        and e.text == "By standing order 'at the anchorage': coming to an anchor."
+    ]
+    assert len(by_book) == 1 and by_book[0].tick < anchored[0].tick
+    casts = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick]
+    assert casts[-1].tick > 211884  # a cast hove inside the mile, after all hands came up
+    assert casts[-1].data["depth_m"] < units.fathoms_to_m(17.0)
+    assert anchored[0].data["scope_fathoms"] >= 5 * 10.5  # the trunk's water or better
+    assert not [e for e in w.log if "hands on deck" in e.text and e.kind == "standing.held"]
+    _, off = bearing_and_distance(w.position, w.chart.feature("fort-genois-anchorage").position)
+    assert off < 0.6 * units.NAUTICAL_MILE
+
+
+# Package 134, the road sent back once (the lead's list of 18 December, 01:00): Bona's own
+# anchoring lines from her book, the frigate standing in for the anchorage under the Fort
+# Genois at four knots from a mile and three tenths off, the wind abaft the beam. Built, not
+# sailed: some eight seconds a case where the scenario takes minutes, and with a case for
+# each way a book has gone wrong here. The trunk's book (no cast to the order) let go in
+# seven fathoms at 1,220 s, 13b32572's (`at a sounding`) ordered the anchoring twice and let
+# go in five and a half, and 6b38078a's (the lead stopped by a count of hands) put her ashore
+# in two and a half when all hands were called at 240 s, as a careful captain calls them
+# coming into a road.
+BONA_ANCHORAGE = {"lat_deg": 36.9473, "lon_deg": 7.7901}  # sardinian-sea.yaml's anchorage
+
+
+def _bona_anchoring_lines() -> list[str]:
+    root = Path(__file__).resolve().parents[1]
+    names = ("the lead at the anchorage", "at the anchorage", "the lead off Bona")
+    text = (root / "data" / "scenarios" / "bona.orders").read_text(encoding="utf-8")
+    return [
+        ln.strip()
+        for ln in text.splitlines()
+        if any(ln.startswith(f'standing order "{n}"') for n in names)
+    ]
+
+
+def _bona_standing_in(call_all_hands_at: float | None = None, short_by: int = 0) -> World:
+    import dataclasses
+    import hashlib
+    import random
+
+    from freesail.crew.muster import muster
+    from freesail.crew.routine import Routine
+    from freesail.world.geo import destination
+    from tests.test_ports import world_at
+
+    probe = world_at(BONA_ANCHORAGE, chart="atlantic-east")
+    anchorage = probe.chart.feature("fort-genois-anchorage").position
+    start = destination(anchorage, 60.0, 1.3 * units.NAUTICAL_MILE)
+    where = {"lat_deg": start.lat_deg, "lon_deg": start.lon_deg}
+    w = world_at(where, heading=240.0, speed=4.0, wind=120.0, chart="atlantic-east")
+    if short_by:
+        # a company short by so many waisters (a prize crew and a boat away), mustered afresh
+        spec = w.ship.spec.crew
+        stations = {**spec.stations, "waisters": spec.stations["waisters"] - short_by}
+        short = dataclasses.replace(spec, complement=spec.complement - short_by, stations=stations)
+        digest = hashlib.sha256(f"{w.seed}:muster".encode()).digest()
+        stream = random.Random(int.from_bytes(digest[:8], "big"))
+        w.rng._streams["muster"] = stream
+        crew = muster(short, stream, ship_name=w.ship.name)
+        w.ship.extra["crew"] = crew
+        w.ship.extra["routine"] = Routine(crew, w.clock)
+    lines = _bona_anchoring_lines()
+    assert len(lines) == 3
+    for line in lines:
+        assert w.submit(line).kind == "standing.given", line
+    w.submit("set topsails")
+    w.submit("steer 240")
+    called = False
+    while w.clock.tick < 2400:
+        w.run(30)
+        if call_all_hands_at is not None and not called and w.clock.tick >= call_all_hands_at:
+            assert w.submit("call all hands").kind == "crew.order"
+            called = True
+        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground")]:
+            break
+    return w
+
+
+@pytest.mark.parametrize(
+    ("call_all_hands_at", "short_by"),
+    [(None, 0), (240.0, 0), (None, 60), (240.0, 60)],
+    ids=["as-she-comes", "all-hands-called", "short-company", "short-company-all-hands"],
+)
+def test_truth_7_519_bona_anchors_by_her_book_once_in_good_water_however_her_hands_stand(
+    call_all_hands_at, short_by
+):
+    """Truth 7-519's anchoring, built: her book's three anchoring lines bring her to an
+    anchor standing in, ordered once, by a cast under seventeen fathoms, let go in the trunk's
+    seven fathoms or better and never aground, whether all hands are called before she comes
+    within the mile or not, and with a company sixty short (all hands 192, under the 200 that
+    6b38078a's book read as the anchoring ordered). The lead goes on inside the mile until the
+    anchor is down, so that the cast the anchoring reads is always fresh."""
+    w = _bona_standing_in(call_all_hands_at, short_by)
+    assert not [e for e in w.log if e.kind == "ship.aground"]
+    anchored = [e for e in w.log if e.kind == "ship.anchored"]
+    assert len(anchored) == 1
+    by_book = [
+        e
+        for e in w.log
+        if e.kind == "order.accepted"
+        and e.text == "By standing order 'at the anchorage': coming to an anchor."
+    ]
+    assert len(by_book) == 1 and by_book[0].tick < anchored[0].tick
+    casts = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick]
+    assert casts and casts[-1].data["depth_m"] is not None
+    assert casts[-1].data["depth_m"] < units.fathoms_to_m(17.0)
+    assert by_book[0].tick - casts[-1].tick <= 60  # the cast it was ordered by is fresh
+    # let go in seven fathoms or more: her scope is five times the depth she let go in
+    assert "five times the depth" in anchored[0].text
+    assert anchored[0].data["scope_fathoms"] >= 5 * 7.0
 
 
 # Package 60: a ship bought, and the player's ship changed in play (truths 7-480 onward;
