@@ -45162,6 +45162,78 @@ One merge commit, both sides kept. In these notes the heave-to's sections stand 
 - `test_the_rule_reaches_the_polacre_alone` reads every committed file both ways. Forward of the yards laid to the mast, her fore lateen in her two files; abaft them, her mizen lateen in the same two. Old: forward only, her fore lateen; the heave-to's own form, on a tree without her files, none.
 - The guard of the sails that keep their side takes the engine's name (`..._are_the_whole_lateens_named_here`, as asked) over her body, which names her two files' fore lateen and mizen. No pin moves.
 
+### The owner's P-9 (2026-12-18): her fore lateen's clew on her rail, old beside new
+
+**The rule** (`tools/ships/polacre.py`, `fore_clew_aft_m`): her fore lateen's clew stands on her rail at its place (`rail_at`), as the xebec's clews do. It goes as far aft as holds the area P-5's clew gave the sail on her deck 7 m abaft the foot of the fore mast, found by halving between 7 m and the main mast, as the xebec's `clew_shares` is. JUDGEMENT on the rule; the 7 m stays as the measure of the area (`P5_CLEW_AFT_ON_DECK_M`). Both files by it, through the generator alone; the mizen's clew on the taffrail and the tartane are not touched. Every other committed file is byte for byte.
+
+| | old (P-5, on her deck) | new (P-9, on her rail) |
+|---|---|---|
+| clew abaft the foot of the fore mast | 7.00 m | 7.57 m |
+| clew above the water, the trader / the polacre of war | 0.57 / 0.85 m | 2.15 / 2.43 m |
+| clew as filed (above the datum) | [3.21, 0.15] | [2.64, 1.73] |
+| the sail | 141.4 m² (141 filed) | 141.4 m² (141 filed), held |
+| its centre, the trader | x 8.09, 11.64 m above the water (filed 11.6) | x 7.90, 12.16 m (filed 12.2) |
+| its centre, the polacre of war | x 8.09, 11.92 m (filed 11.9) | x 7.90, 12.44 m (filed 12.4) |
+| clear of the main mast | | 3.74 m |
+| the fore mast's design load, the trader / the polacre of war | 127.3 / 128.3 kN | 128.2 / 129.0 kN |
+| the fore lateen yard's design load | 50.8 / 51.1 kN | 51.4 / 51.6 kN |
+
+The design loads are `gen_ships.design_kn` of the sails each spar carries, the lateen's centre now standing higher in the wind. Her plain sail stays 366 m².
+
+**Her era note** (the lead's reader, S1 of nudge 265): written by her role from her own file's figures. The polacre of war's said "her draught 3.42 m, her waterline 24.9 m", the trader's; it now says 3.14 m and 24.78 m. The trader's is unchanged.
+
+**Her heel under plain sail abeam** (the lead's reader, M1; `test_her_heel_under_plain_sail_abeam_in_a_moderate_breeze_and_a_strong_one`, new, fast): by the engine's own balance (`physics.hull.equilibrium_heel`) at the polar's speed, found again with the heel until it stands, pinned to 0.05°. The trader 3.68° and 9.62° in 15 and 25 kn before, 3.74° and 9.77° now; the polacre of war 4.33° and 11.25° before, 4.39° and 11.39° now. With her GM at 1.60 (the reader's case) the trader heels 2.48° and 6.51°, so the fast tier now fails it.
+
+**Her polar** (`polar_of`, plain sail): at 40° off she makes 0.54, 1.02 and 1.69 kn in 8, 15 and 25 kn (old 0.34, 0.63 and 1.05) on the trader, and 0.55, 1.03 and 1.72 kn (old 0.34, 0.65 and 1.08) on the polacre of war. At 50° to 180° off every figure is 0.00 to 0.03 kn more. Her polar's closest point, the first angle at which she makes a knot in 15 kn, comes from 50° to 40°. Her row in 15 kn: the trader 1.0 kn at 40° (0.6), 2.5 at 50, 3.8 at 60 (3.7), 6.1 abeam, 6.0 at 120 and 5.2 at 150; the polacre of war 1.0 (0.7), 2.5, 3.8, 6.2, 6.1 and 5.3. P2 is still not pinned.
+
+**Her heave-to** (truth 7-722, every row "in" and never told before and after):
+- Her own road, the seconds from the order to "Hove to" (`HEAVE_TO_ALONE_S`, pinned to the new measure):
+
+| wind | the trader, old | new | the polacre of war, old | new |
+|---|---|---|---|---|
+| 8 kn | 134 | 135 | 128 | 129 |
+| 9.5 kn | 144 | 145 | 136 | 136 |
+| 10 kn | 146 | 146 | 137 | 137 |
+| 10.5 kn | 147 | 148 | 138 | 138 |
+| 10.9 kn | 148 | 148 | 138 | 139 |
+| 12 kn | 797 | 798 | 641 | 641 |
+| 15 kn | 860 | 860 | 693 | 695 |
+| 20 kn | 957 | 956 | 777 | 777 |
+| 25 kn | 1,058 | 1,062 | 868 | 868 |
+
+- Her band over the quarter hour from the line: under her canvas her head now swings a little further from the wind, at most 56.4° to 58.8° off in 12 to 25 kn (old 55.9° to 56.0°), and in 8 to 10.9 kn at most 59.1° to 59.3° (old 59.2° to 59.6°). Her way at most 1.34 kn on the trader (1.34) and 1.45 kn on the polacre of war in 25 kn (1.36). Not one row out of 45° to 65° for a second.
+- Truth 12's road: "Hove to" said 135, 241 and 290 s from the order on the trader (134, 241, 291) and 129, 227 and 281 s on the polacre of war (128, 227, 282); over the ten minutes, the trader at most 0.52, 1.02 and 1.34 kn and 51.9° to 59.3°, 52.5° to 56.6° and 54.1° to 58.1° (old 0.54, 1.02, 1.32; 52.0° to 59.6°, 52.5° to 55.9°, 54.1° to 55.9°); the polacre of war 0.54, 0.99 and 1.45 kn and 52.8° to 59.2°, 53.8° to 57.1°, 54.2° to 58.8° (old 0.55, 0.99, 1.33; 52.8° to 59.4°, 53.8° to 56.0°, 54.4° to 55.9°).
+- The heave-to's table on her files, by night: 32 of 32 in, as before. "Hove to" said within 3 s of before on 30 roads; the trader close-hauled in 25 kn 18 s sooner (1,744 s; 1,762) and abeam in 8 kn 15 s later (523 s; 508). At the line 0.40 to 1.43 kn and 51.2° to 58.1° off (0.40 to 1.40, 51.3° to 57.4°); over the quarter hour at most 1.50 kn and 45.9° to 61.8° (1.55, 45.9° to 62.2°).
+- The guard's two records (`tests/test_heave_to_guard.py`): every line the same. The trader's ticks unchanged, "Hove to" at 860 s, her way at the end 0.97 kn (0.98). The polacre of war's first two steps at 79 s (78), each after them a second or two later, "Hove to" at 695 s (693), her watch's mizen sheet kept 206 s (208).
+
+**Her tack** (truth 7-724, seed 7, her settle from 04:00; `TACK_S`, pinned to the new measure), the order to its end in 8, 12, 15, 17, 20, 22 and 25 kn:
+
+| | old | new |
+|---|---|---|
+| the trader, `tack ship` | 450, 459, 476, 542, 568, 592, 631 | 450, 459, 476, 542, 567, 593, 629 |
+| the trader, `... and leave the lateens` | 268, 206, 181, 373, 327, 299, 265 | 268, 206, 182, 368, 318, 294, 266 |
+| the polacre of war, `tack ship` | 390, 361, 369, 415, 430, 448, 473 | 391, 363, 370, 415, 430, 448, 474 |
+| the polacre of war, `... and leave the lateens` | 250, 170, 166, 357, 315, 284, 250 | 249, 168, 166, 361, 311, 282, 250 |
+
+Each end's kind is as before: "Tacked" under 17 kn, "Missed stays and wore round" from it. The trader's fallen-off ends say 78° in 8 kn (79°) and 81° in 20 kn (82°); her 17-kn end lies before the wind, 169.0° off (169.5°). Her wear is unchanged: 489 s and 492 s, her lateens' shifts a second sooner on the trader.
+
+**How often she misses stays** (her forty-seed table, as her report's section 10 takes it: gusts and shifts at the scenario's 0.3, her head 292.5 at 5 kn, `set plain sail`, trimmed every two minutes, `tack ship`; seeds 1 to 40 in each wind). Taken on the trunk before P-9 (fd628e0d) and with it, out of forty:
+
+| wind | the trader: round by the stern, old / new | left on the old tack, old / new | the polacre of war: round by the stern, old / new | left on the old tack, old / new |
+|---|---|---|---|---|
+| 8 kn | 0 / 0 (1 refused for want of way, both) | 0 / 0 | 0 / 0 (1 unended in the quarter hour, both) | 0 / 0 |
+| 12 kn | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 15 kn | 1 / 1 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 17 kn | 23 / 22 | 0 / 0 | 14 / 16 | 2 / 2 |
+| 20 kn | 35 / 36 | 0 / 0 | 32 / 31 | 0 / 0 |
+| 22 kn | 38 / 37 | 0 / 0 | 26 / 26 | 0 / 0 |
+| 25 kn | 38 / 37 | 0 / 1 | 17 / 17 | 1 / 2 |
+
+- Every other tack came through by the head. Six of the trader's 280 tacks and seven of the polacre of war's changed their end, each a seed at the edge of the wind it was read in.
+- One is new: the trader in 25 kn, seed 23, falls off on the old tack ("Missed stays: she fell off on the old tack"), where she never had. The polacre of war's own seed 22 in 25 kn does the same, beside her seed of before. Truth 7-724's odds are pinned in 15 and 17 kn only, and do not move.
+- The table her report gave the lead (nudge 263) was taken on her branch at the tack reading's merge: the trader 24, 35 and 38 round in 17, 20 and 25 kn, the polacre of war 14, 32 and 18 with 2 and 1 left. On the trunk before P-9 the trader's 17 kn is 23 and the polacre of war's 25 kn 17: one seed each between those two trees, not traced further.
+- In a steady wind, as before: every tack at 16 kn comes through by the head (483 s, 379 s), and every tack at 17 and 20 kn misses stays and comes round by the stern (542 and 567 s on the trader, 568 before; 425 and 445 s on the polacre of war), three seeds each.
+
 ## Package 136: friend and foe, and the fight's small words (the owner's notes 13, 14, 22 and 25 of 10 December; 2026-12-10 and 11)
 
 The rule, the truths and every measure are in `docs/design/Report-Package136.md`. This section records what moved: the figures the package adds, and every old pin that differs from the trunk (88b5477), old beside new, with its reason and its reader.
@@ -45468,6 +45540,23 @@ medians. The WebGL view is drawn for each snapshot, not for each frame of the sc
 draws her when a snapshot comes, when the window is resized and when the view is turned. The
 slowest single turn measured was 26.5 ms fixed (the three-decker in light airs) and 53.8 ms lit
 (the 74 in light airs).
+
+## Package 138: a saved game with stations aboard replays to its own end (its second pass; 2026-12-11)
+
+One pin moved, a pin of words, not of a measure; the lead's item 6 at the gate asked for it.
+`tests/test_replay.py`, `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs`,
+the loader's line for another build's save replayed by its stations' acts:
+
+| | Old | New |
+|---|---|---|
+| The line begins | `It was replayed by its stations' acts, since there is no ` | `Its stations were replayed as they played, each order and word at its moment, since there is no ` |
+| It holds | `whatever this build's sampling would ask` | `only where this build's rules differ` |
+
+The reason: the old line listed every station's transcript by a hull's id and spoke in the
+program's words (acts, inputs, sampling). The new line says what was done in a line a player
+reads, and keeps the one thing the old line promised that is true of the load: the log may
+differ only where this build's rules differ. The test's other checks (the road, the digest
+equal to the play's) are unchanged. No measure moved.
 
 
 ## Package 90, faults 79 to 81 and their words: one hash on the trunk (the lead's nudge 172, 2026-12-10)
@@ -46056,6 +46145,17 @@ test. It was shown failing, then the file was put back byte for byte.
   the canvas's new frame back to show it, in this browser with no graphics card. The renderer
   on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
   left open.
+
+## Package 138: a saved game with stations aboard replays to its own end (its third pass, after the gate; 2026-12-12)
+
+Two pins of words moved, both in `tests/test_replay.py`, both of the loader's sentence for another build's save that it replays; the lead's B4 at the gate (07:16 UTC, 12 December) asked for it: that sentence led with "since there is no checkpoint beside the save", and said of the log that it "may differ ... only where this build's rules differ", which no check can hold a save without marks to. What is known is now said once, the builds' marks last. No measure moved.
+
+| Test | Old | New |
+|---|---|---|
+| `test_another_builds_game_with_a_station_aboard_is_not_replayed_unless_asked`, a save of another build with no station | `["The save was written by another build (m5c-c/another, rules 0123456789abcdef); this is <build>, rules <here>.", "It was replayed from its journal under this build's rules, since there is no checkpoint beside the save: the log may differ from the one that was watched."]` | `["It was written by another build, and is replayed from its orders under this one's rules (written by m5c-c/another, rules 0123456789abcdef; this is <build>, rules <here>)."]` (the save is of this build's making, restamped, so it holds its log's marks and the check speaks if it parts; a save with none is told so after it by the sentence of the lead's B6 of 01:50 UTC, 12 December, "This save was made before its log was marked along its length, ...". Why it was replayed, which the old words carried ("since there is no checkpoint beside the save"), is held by `report.checkpoint == replay.NO_CHECKPOINT`, added to the test) |
+| `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs` | `words[1]` begins "Its stations were replayed as they played, each order and word at its moment, since there is no " and holds "only where this build's rules differ" | `words[0]` begins "It was written by another build, and is replayed from its orders under this one's rules, its stations as they played, each order and word at its moment (written by ", and no word says "rules differ" |
+
+The test's other checks (the road, the digest equal to the play's, the refusal of a save from before package 42) are unchanged. The refusals of a whole load keep their words; a refused load to a tick no longer speaks of a checkpoint it never reads (B3), and no test of the trunk's pinned that one.
 
 ## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
@@ -46946,6 +47046,78 @@ The line a heave-to's limit gives where her rig will not lie to (`HeaveToScript.
 ### Checked
 The heave-to's files on this tree (`test_heave_to_guard`, `test_lying_to_canvas`, `test_lateen_whole`, `test_anchor_words`): the fast tier 674 passed and the slow tier (not pace) 82 passed, the guard's 22 files among them, none failed or skipped.
 
+## Carried fault 139: the pictures test's wait for the door (nudges 267 and 268, 2026-12-18)
+
+The trunk's check 2135 and run 279 lost shards to two tests of `tests/test_pictures.py` and
+nothing else. The API door's test waited thirty seconds by the machine's clock for its station's
+stand-by, and the door did not get there in time. The MCP bridge's test after it was refused the
+station the first had left held. Since the seats' step the painter starts its browser on its
+first picture, and that picture sends the page the game's chart: both were inside the thirty
+seconds.
+
+**The mend, in the tests alone.**
+- The module's `painter` fixture has the server's own painter draw the watcher's chart and ship's
+  view, each held to a picture's floors, before any test's timed wait.
+- The door's wait (`DOOR_WAIT_S`) is a tripwire against a hang, not a measure of speed: 120 s.
+- A fixture per test (`watcher_free`) stands the watcher down after each test, passed or failed,
+  and joins the door's thread.
+- `tests/test_painter.py`'s wedged page holds its three times as claims with margins far past
+  the machine's speed, each planted old beside new (below).
+- Nothing the tests assert is loosened.
+
+**Measured, old beside new,** by a scratch plugin that timed each wait (not committed). Three
+rounds; in each the trunk (35bbd56f) and the mend ran at once, four workers each, beside two other
+runs of the builder's. Load is the load average on four cores: 17 to 18.
+
+| What | The trunk | The mend |
+|---|---|---|
+| the door's wait (its bound) | 29.6 to 39.2 s (30 s): failed in two rounds of three | 16.8 to 27.1 s (120 s) |
+| the painter's first picture, browser started and chart sent | 9.5 to 16.0 s, inside the wait | 9.3 to 15.3 s, in the fixture |
+| its browser started, page ready (the painter's own bound, 30 s) | 5.9 to 9.1 s | 4.5 to 8.3 s |
+| the chart sent to the page (the painter's own bound, 30 s) | 3.4 to 7.7 s | 4.7 to 6.7 s |
+| the three tests' files | 2 failed, 19 passed; the same; 21 passed | 21 passed, each round |
+
+A wait that passes its bound runs on while the World's lock is held by a picture being drawn,
+so the trunk's measured more than thirty seconds. The trunk's two failures were the check's, in its
+words. With the painter started first, the door's own part still took up to 27.1 s at this load:
+the station's first turn after its consent and the game's sample before its stand-by. Neither
+is the painter's. Earlier, on package 135's step 3 tree (the same test and painter), the same
+plugin timed those two at 0.5 s and 4.2 s in one worker, and 5.9 to 8.1 s and 4.6 to 5.4 s at a
+load of 13; and the wait at 13.5 to 15.2 s at a load of 6 to 8, and with the painter first, 13.8
+to 17.3 s at 13 to 14.
+
+**The station held, old beside new.** The first test's wait was cut to one second by a scratch
+plugin, so that it failed as on the cloud. On the trunk the bridge's test then failed in the
+check's words: "No station is offered in this session: The station of the watcher is held by
+made-up-model-7, through the API door". With the mend it passed, and the teardown raised nothing.
+
+**The wedged page's three times** (`test_a_painters_page_that_never_answers_...`). Over its own
+time each old bound measured up to 60 ms at load 17 to 18 on the trunk. Each is now a claim with
+a margin far past that:
+- a paint never resolved, cut off by the page's bound inside the tool's wait: was `< 1.0` with
+  the tool's 1 s (0.2 s past the page's 0.8 s); now `2.3 <= t < 3.0` with the tool's 3 s (0.6 s
+  past the page's 2.4 s). Measured 2.404 to 2.406 s.
+- a page held three seconds, refused after the tool's 1 s: `0.9 < t < 3.0` as before (2 s past
+  it). Measured 1.000 to 1.003 s.
+- every picture after, refused at once: was `< 0.1`; now no job reaches the page (its queue
+  stays empty), and `< 0.25`. Measured 0.000 s.
+
+**Planted, old beside new** (the lead's reader, nudge 269). Each fault was planted in the
+painter's canvas by a scratch plugin (not committed) and the test run on the trunk (35bbd56f, the
+old) and on this hash (the new). The new passed three times of three unplanted.
+
+| Planted | The old | The new |
+|---|---|---|
+| the page's own bound past the tool's wait (`PAGE_BOUND` 1.2) | caught: the wedged words | caught: the same |
+| the page's own bound gone | caught: the wedged words | caught: the same |
+| the tool answers 0.7 s after the page has failed it | caught: `< 1.0` | caught: `< 3.0` |
+| the tool waits a held page out | caught: the page's late picture | caught: the same |
+| the wedged words 2.5 s after the tool's wait | caught: `< 3.0` | caught: the same |
+| a wedged browser handed the next picture all the same | caught: the page's picture | caught: the same |
+| every refusal after the wedge 0.3 s late | caught: `< 0.1` | caught: `< 0.25` |
+
+The first mend (86cc2d5e) dropped the upper bounds, and with them the third, fifth and seventh
+plants: so they are back, with margins.
 ## Package 128, step 3, part A: the tide's amplitude by Python's own `hypot`, and the one pin it moved (the owner's leave of 2026-12-10)
 
 No constant is moved. The tide's modulus of a complex number (`abs(z)`, which is the C library's `hypot`) is taken by `math.hypot(z.real, z.imag)` in three places of `freesail/world/tide.py` (`constants_about`, `at` and `_taper`), because glibc 2.39 and 2.43 answer the C function differently in the last place for about one argument in eight, and a long day then parts between two Linux systems (carried fault 74; `docs/dev/census/step3/first-call-that-differs-between-the-linuxes.csv`). Truth 7-840 (`tests/test_one_arithmetic.py`) keeps the game from reaching the C function again; the two `numpy.hypot` lines of `freesail/world/regimes.py` are carried as fault 91 and named there.

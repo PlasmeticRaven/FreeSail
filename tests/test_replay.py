@@ -465,11 +465,11 @@ def test_another_builds_game_with_a_station_aboard_is_not_replayed_unless_asked(
     _restamp(plain, OTHER_BUILD)
     world, report = replay.load_report(plain)
     assert report.how == "replay" and not report.same_build and report.transcripts == {}
+    assert report.checkpoint == replay.NO_CHECKPOINT  # why it was replayed, held as before
     assert report.words == [
-        "The save was written by another build (m5c-c/another, rules 0123456789abcdef); "
-        f"this is {BUILD_NAME}, rules {here}.",
-        "It was replayed from its journal under this build's rules, since there is no "
-        "checkpoint beside the save: the log may differ from the one that was watched.",
+        "It was written by another build, and is replayed from its orders under this one's "
+        f"rules (written by m5c-c/another, rules 0123456789abcdef; this is {BUILD_NAME}, rules "
+        f"{here}).",
     ]
     # a station aboard: refused, for another build's stamp and for none
     original = _watched_game()
@@ -816,8 +816,15 @@ def test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs
     loaded, report = replay.load_report(path, ship_factory)
     assert report.how == "replay" and report.road == replay.BY_ACTS
     assert loaded.log.digest() == world.log.digest()
-    assert report.words[1].startswith("It was replayed by its stations' acts, since there is no ")
-    assert "whatever this build's sampling would ask" in report.words[1]
+    # the road said in a player's words (package 138, its second pass, the lead's item 6;
+    # before: "It was replayed by its stations' acts, since there is no ..." and "whatever
+    # this build's sampling would ask"); its third pass, the lead's B4: what is known said
+    # once, the builds' marks last, and no bound set on a log no check holds it to
+    assert report.words[0].startswith(
+        "It was written by another build, and is replayed from its orders under this one's "
+        "rules, its stations as they played, each order and word at its moment (written by "
+    )
+    assert "rules differ" not in " ".join(report.words)
     # a save from before package 42 is refused as before, and says why
     _restamp(path, OTHER_BUILD, before_42=True)
     import pytest
