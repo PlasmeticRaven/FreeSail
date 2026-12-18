@@ -2199,9 +2199,24 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - CHECK-IN RE-ARMED for 21:27 UTC (trig_01YSuv97y6DNuQBH2GADm29m).
 - READERS RUNNING (four): R1 (keys saves), V2 (B page), V1 (C game), code reader (148 follow-up guard, light).
 
-== 18 Dec 21:07 UTC ==
+== 18 Dec 21:06 UTC ==
 - 134's builder answered (trig_01UdWVmXmy2rstAuVQCsomhA, fired 21:02): STOP the 25 CPU-hour recorded run; name the hash on the recorder's coverage as it stands; A is the mend, B dropped; planner change = SHARED CORE -> rides tomorrow's whole run; then the cable.
 - CARRIED FAULT 147 written (trunk 1b67a536): a rules captain's wear held ~300 s behind "heave the lead"; the Fly strikes the Lugo at tick 1141 on a clear leg (least depth 12.99 m). Not read in code by me yet; builder asked whether it is the queue or the wear begun late. NEXT FREE FAULT 148.
 - Run 285 (50387033336, trial-3) at 21:06: lint + browser plans green; slow shards running. Due ~00:00.
 - Readers out: R1 (keys' saves, PROGRESS 20:57), V2 (view B page, plants running), V1 (view C game, plants running), code reader (148 follow-up guard, k_fast/k_slow running). Door reader a44cf5996a2024716 NEXT on 148f items 2-9 once the code reader frees a slot.
 - Trunk head 1b67a536 (docs only since code 2dcb5725). Last nudge 290.
+
+== 18 Dec 21:25 UTC ==
+- 148 FOLLOW-UP (7aa5becd): code reader PASS WITH FINDINGS (one MAY: pin NOT_KIND_NAMES in the test; D2 hole: an unplaced kind added to the exemption set passes) + door reader PASS WITH FINDINGS (no must/should; MAY 1 Windows stand-in errors not skips where pip has no launcher for the arch; MAY 2 same pin; test_outside_door --slow 38 passed 0 skipped; three served sentences true, no model named; no binary committed; nothing fetched). test_knowledge on stage: 26 fast, 45 with slow. MY browser run from OUTSIDE the repo failed (cwd: "no such ship file") = MY mistake; re-running from the stage root -> $S/rev148f/lead/browser2.txt. MERGE WHEN IT PASSES: rec_148f.py written ($S/rec_148f.py). I add the one-line pin myself with tomorrow's batch (test-only, one reader).
+- R1 KEYS' SAVES: PASS WITH FINDINGS, no must of the keys'. v3.1-1 parts after one re-save (ticks 28077-28120) on trunk with or without keys = 138's. R1 RESUMED 21:20 on 138-A (iii): $S/rev138a/saves/VERDICT.md (v3.1-1 on wt138a; cause; whether this build's own save replays to itself; wtrun2 if time).
+- V1 on C (game): PASS WITH FINDINGS, 3 MUST (drawing serves name; coast by night as by day; strangers id beside true place) + S1-S4. V2 on B (page): PASS WITH FINDINGS, 1 MUST (timing test fails on a QUIET machine 3 of 11), 4 SHOULD, 5 MAY.
+- NUDGE 291 SENT 21:21 (trunk e84c88b9) with all three and my rulings (four musts for C before step 9; one question: is the ships block in a seat's state?). NEXT NUDGE 292.
+- Readers out now: R1 only. V2 next on C's page (not yet started). N1+N2 on 128's skips' difference: can start now (slots free).
+- Run 285 at 21:25: lint + browser plans green, 12 shards running.
+
+== 18 Dec 21:31 UTC ==
+- 148 FOLLOW-UP MERGED: 7aa5becd at 6b90e8fa; record at 422d781a (pushed). Merged tree aee74b00 = stage 66e464ce but three docs. Browser run on stage from its own folder: 70 passed. TRUNK CHECK 2198 (50392319208) on 422d781a: QUEUED at 21:30 -> READ IT AND TELL THE OWNER.
+- 148's builder told (trig_01VtZ9dis81hkwfsCgYotdFM fired 21:31; the first, trig_01RyF7E9VwjzYFdYfqoCeeyF, DISABLED unfired: it would have let the program's own maker's key be taken out): merged; mays; ONE SMALL HASH MORE: pin the set; skip-not-error; processes ended as a group; environment by TAKING OUT the game's other doors' keys only (the program's own maker's variables stay; if in doubt do not build). One reader of mine when named. So I do NOT write the pin myself.
+- OWNER ASKED 21:2x: "Does one of the current packages concern the basic floor of waking a model, like gunfire in visibility, a signal see, etc.?" ANSWER: none in flight; it is PACKAGE 139 "waking and telling" (booked 10 Dec, not launched; stronger tier; scenes agreed with the owner first), restated by note 44 of 17 Dec (every station but the director; guns fired in sight and a signal read notable), third in the week's order; my proposal "what the ship tells a station, and when" was to go before it and is STILL OWED BY ME. PLAN: write a brief for the FLOOR ALONE as a small package (split from 139), scenes for the owner to agree; launch only on the owner's word (tier told: Fable).
+- V2 RESUMED 21:26 on C's page ($S/rev135C/view/VERDICT.md). R1 on 138-A (iii) ($S/rev138a/saves/VERDICT.md). Readers out: R1, V2.
+- wt148f can be removed now (both verdicts in). Harbour tests depend on the folder they are started from: note for 128's builder.
