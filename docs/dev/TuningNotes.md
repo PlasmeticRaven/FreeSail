@@ -47967,3 +47967,204 @@ The trunk's one pin moved by the tide (above, package 128's section) is a pin th
 | `test_captain_trials.py`, `TRIAL_TRADE_THICK_DIGEST` | 429 lines; `ef35633f381e890a` (the tide's patch and package 136) | 429; `a3e04f3c6228d31d` | one veer without the brail (12918: "Veered to sixty-five fathoms." for "Veered to sixty-five fathoms; brail up the spanker.", the schooner having no driver), the line this hash moved at `44af0558b35bb389` (431 lines) before the tide |
 
 The note above on the fifteen days at `465cf6da` read "seven the same; eight moved"; the lee shore moved there too, by its five gale refusals, and it is corrected to six and nine. The 34 lines it gives were counted right.
+
+
+## Package 90, the words' follow-up (`claude/pkg-90-words-lateen`): the reader's findings and the xebec's four (the lead's nudges 285 to 287), 2026-12-18
+
+One hash to replace the words' hash (`b9e0762d`) at the gate. Each finding is mended at its cause, in `freesail/orders/storm.py`, `freesail/evolutions/scripts.py`, `freesail/orders/verbs.py` and `freesail/orders/sweeps.py`. Each is measured before the mend on the words' hash or the xebec's branch (`377815e8`, the words' hash merged with her two files), and after it on this tree or that branch with this hash laid on it.
+
+### The reader's findings (its read of `b9e0762d`)
+
+1. **Canvas aloft that is not set** (`storm.standing`). A sail loosed, sheeted home or goose-winged is canvas she stands under and work left for `shorten sail`, in `own_reduction_spent` and `beyond_the_list` alike, said as it stands (`STATE_WORDS`).
+   - The brig under her topsails close reefed, her courses furled and her topgallants loosed, sheeted or goose-winged:
+     - old: "Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the fore topsail close reefed and the main topsail close reefed; 'take in the fore topsail' takes it in.";
+     - new: "Shorten sail: Hands to the fore topgallant clewlines and buntlines. Hands to the main topgallant clewlines and buntlines. ...", as the trunk says.
+   - Her main topsail goose-winged and close reefed, her spanker close reefed:
+     - old: "... she stands under the spanker close reefed alone, her last sail; 'take in the spanker' takes it in.";
+     - new: "... she stands under the spanker close reefed and the main topsail close reefed and goose-winged; 'take in the main topsail' takes it in.", carried out next.
+2. **An order in hand never named** (`storm._in_hand`, read on every road). Her sails are counted as they will stand when the work in hand is done.
+   - The cutter under her mainsail alone with `take in the mainsail` given:
+     - old: "... alone, her last sail; 'take in the mainsail' takes it in.";
+     - new: "... alone, her last sail; the work given on it is in hand.".
+   - The xebec's shape under her three lateens in 30 kn, `reduce sail` three times in three ticks:
+     - old: the main lateen each time ("'Take in the mainsail' will follow the same work, which the hands are still at");
+     - new: the main lateen, then the fore, then refused, "... she stands under the foresail, the mainsail and the mizen; the work given on the foresail and the mainsail is in hand, and leaves the mizen her last sail.".
+3. **Hove to, the sail she lies by kept** (`storm.lies_by`: the sails on the yards laid aback, her head sail, her lying-to canvas). The brig on the gale's road, then `heave to`: the first refusal names the fore topsail, as before. The second:
+   - old: "'take in the main topsail' takes it in", which given next ended her heave-to;
+   - new: "... she stands under the fore storm staysail, the main storm staysail and the main topsail close reefed, which it leaves on her; she lies to by the main topsail.", and she is hove to still.
+4. **Fault 94's line read by her rig as built** (`scripts.masts_with_yards_as_built`). Measured before the mend, the nudge's 25 to 34 kn and either side, in fault 94's harness by day (`test_anchor_words._settled`; `heave to` 900 s, `fill away` 600, `lie a-try` 900, `fill away`), the line said and `set plain sail` given, 600 s on:
+
+| Ship | Wind (kn) | Old line | Old: `set plain sail`, 600 s on | New line |
+|---|---|---|---|---|
+| the brig, every fore yard shot away | 23, 25 | names `set plain sail` | 0.95 and 1.25 kn of sternway, 57° off | names no order |
+| the brig | 30 | none said | (not given) | none said |
+| the brig | 34 | names `set plain sail` | 1.79 kn of sternway, 18° off | names no order |
+| the brig | 35 | names no order | 1.89 kn of sternway | names no order |
+| the frigate, fore and mizzen yards shot away | 23 | names `set plain sail` | 0.68 kn of sternway, 28° off | names no order |
+| the frigate | 25, 34 | names `set plain sail` | 7.51 and 7.48 kn, 67.5° off | names no order |
+| the frigate | 30 | names `set plain sail` | 0.28 kn of headway, 67° off | names no order |
+| the frigate | 35 | names no order | 9.05 kn | names no order |
+
+   The order did not give the brig way in any of the three winds, nor the frigate in two of four. A square-rigged ship keeps the strong breeze's line (`NO_WAY_PLAIN_SAIL_KN`, the lead's ruling for her), as before fault 94. The fore-and-afters' line is as fault 94 measured it, their truths unmoved. The smack and the lugger, inside the fore-and-afters' rule, lay so in none of fault 94's runs and are left as they were.
+5. **The lines alone never refuse.** `shorten_sail_lines` and `shortening_plan(..., refuse=False)` gave the last lateen's refusal (an `OrderError`); now they give `[]`. The order given still refuses in her last lateen's words.
+6. **Minor.**
+   - `sweeps`: sweeps of none with no fit say "her file lists none", where it was "her fit '' lists none". No file the game loads reaches it (the schema refuses sweeps of none).
+   - The guard of the rule of more than one mast reads its named files as on the trunk with their lateens.
+   - Truth `test_nudge_259_a_told_out_of_her_lie...` asserts the dead-aft case its docstring claimed: told out of her lie, and at midnight "Lying to on the starboard tack, her head five points from the wind; ...".
+
+### The xebec's four (her report, §38.5)
+
+1. **The warning at "ready about", by its cause, the tack that will be slow** (`LATEENS_SHIFTED_WORDS`; `TackScript._read_the_shift`). She is not tacked till her lateens are up on the new side, so the shift is her tack's length. Seed 7, her settle by the wind under plain sail (`test_polacre._settled`), each order, the time to "Tacked" (every tack of both orders came round):
+
+| File | Shifted: 12, 15, 17, 20, 22, 25 kn (s) | Left (s) |
+|---|---|---|
+| the trader xebec | 929, 965, 998, 1,052, 1,092, 1,164 | 333, 271, 248, 234, 224, 153 |
+| the xebec | 445, 450, 456, 470, 482, 514 | 332, 271, 249, 233, 228, 160 |
+| the tartane | 571, 599, 621, 655, 679, 719 | 116, 97, 92, 91, 92, 99 |
+| the coastguard tartane | 348, 360, 372, 389, 402, 423 | 116, 97, 92, 91, 97, 99 |
+| the polacre | 459, 476, 542, 567, 593, 629 | 206, 182, 368, 318, 294, 266 |
+| the polacre of war | 363, 370, 415, 430, 448, 474 | 168, 166, 361, 311, 282, 250 |
+
+   In gusts and shifts of 0.3, seeds 1 to 10, in 17, 20 and 25 kn (the polacre's builder's measure for nudge 263), the four new files' 240 tacks came round, 60 of 60 each. Every tack with her lateens left was sooner than every one shifted on the same file and wind. Medians, shifted against left: the trader xebec 1,006 against 217 s, 1,074 against 227, 1,198 against 196; the xebec 461 against 255, 499 against 260, 591 against 299; the tartane 625 against 93, 661 against 96, 741 against 102; the coastguard tartane 373 against 93, 391 against 91, 427 against 99.
+
+   - **The rule.** Said where the order shifts her whole lateens in stays, her head yards are not held aback, and the wind is a fresh breeze or more (`READING_TACK_KN`, as the polacre's). The polacre's line is as it was: her head yards held aback, it says she may miss stays, and names the order that leaves her lateens.
+   - **The words,** in 17 kn: "The wind 17 knots, a fresh breeze: shifting her lateens round their masts in stays, she is slow to come round; 'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on the bad hand."
+   - **Warned once** (the ruling, package 90, A1c). Over `LATEEN_TACK_KN` an ordered tack is warned at the order. There the order's warning carries the cause and the order that serves, and the tack, marked (`STAYS_WARNED` in its params), says nothing after it.
+     - Old, the xebec probe in 25 kn: "The wind 25 knots: a lateen is not put in stays in a strong wind; she is put in stays as ordered."
+     - New: "... as ordered; shifting her lateens round their masts in stays, she is slow to come round; 'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on the bad hand."
+   - **Before,** the tartanes and the xebecs were told nothing at "ready about" in any wind, and over 22 kn only the order's warning, which named nothing that served.
+2. **Words untrue of her rig.**
+   - **Her head through the wind after she hung in stays** (`TackScript._through_words`):
+     - with jibs, "the head sails aback pay her off", as before (the polacre of war: unmoved);
+     - a lateen held with her head sails is named;
+     - with none, her after sail hauled over to windward is let draw on the new tack, as the tack does there. The xebec in 22 kn: "Her head is through the wind; the mizen is let draw on the new tack.", for "...; the head sails aback pay her off."
+   - **Her weighing**, where her cast hoists nothing: no jib, no topsail, no mainsail on a boom, no boat's lug. Her lateens are furled throughout, on her branch and on her shape, before and after. Old against new:
+     - "...; the sails to be got ready for hoisting on deck, no hand aloft." / "...; no sail to be got ready, no hand aloft: she is cast by her helm." (`UNDER_WAY_START_WORDS_BARE`);
+     - "Stations for making sail! Cast off the gaskets of the jib; the halliards manned on deck." / "No sail is made ready: she has no head sail to cast her by, and is cast by her helm.";
+     - "The cable is up and down. Man the jib halliards!" / "The cable is up and down.";
+     - "Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for the stern-board." / "Helm a-lee for the stern-board.";
+     - "She has paid off; right the helm, draw the jib." / "She has paid off; right the helm.";
+     - "Under way on the starboard tack, under the jib; ..." / "Under way on the starboard tack, under bare poles; ...".
+
+     Her lateens are now hoisted once she has paid off: §38.7 below, item 1.
+3. **`heave to` refused, the order that serves named** (`LATEENS_WILL_NOT_LIE_TO`): "...; 'scud' runs her before the wind instead." `scud` is refused only to a ship lying to, which she cannot be. On her gale's road both files are "Scudding before it, the wind on the starboard quarter" 599 s after it. Old: "She will not lie to under her lateens: there is no sail to bring her to."
+4. **`set the storm staysails` refused, her sail room said** (`storm.no_storm_staysails`):
+   - it names her storm canvas bent in a sail's place (`in_place_of`) with a spare in her sail room, fore and aft (the shift's own reading of her stores);
+   - it names the shift of the largest for its large one, carried out next: "She carries no storm staysails; her sail room holds the small foresail, the small mainsail and the small mizen, each bent in its large one's place: 'shift the mainsail for the small mainsail' shifts it.";
+   - on both her files on her gale's road it unbent the mainsail and bent the small mainsail, furled, in 944 s; it was set at the next order; the refusal then named the fore;
+   - old, for every ship: "She carries no storm staysails in her sail room." The five boats are told so still.
+
+### Pins moved, old beside new
+
+| Pin | The words' hash (`b9e0762d`) | This hash |
+|---|---|---|
+| `test_captain_trials.py`, `TRIAL_STATION_GALE_DIGEST` (the long days, below) | 1,750 lines; `8ac90700552d60f1` | 1,750; `d9d5429cec85c15f`: one text at 25124, the standing order's `shorten sail` refused hove to, "..., which it leaves on her; she lies to by the main topsail." for "...; 'take in the main topsail' takes it in." (the reader's finding 3) |
+| `test_lateen_whole.py`, `test_an_ordered_tack_over_22_knots_is_obeyed_and_warned_once` | "The wind 25 knots: a lateen is not put in stays in a strong wind; she is put in stays as ordered." | "...; she is put in stays as ordered; shifting her lateens round their masts in stays, she is slow to come round; 'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on the bad hand.", warned once as before |
+
+### The xebec's §38.7, her builder's independent reader (the lead's nudge 290: "the engine's order words assume a square rig with head sails")
+
+Each sentence is made to speak from the rig's own facts. Each order it names is given next and carried out. Measured on her branch (`377815e8`) with this hash laid on it, and on her shape here.
+
+1. **`get under way` under her own canvas** (`scripts._cast_lateens`). A ship whose cast hoists nothing (no jib, no topsail, no mainsail on a boom, no boat's lug, no lugger's lugs) is cast by her helm. When she has paid off, her plain sail's whole lateens are hoisted on the lee side, as a lugger's lugs are, and she is said to be under way under them. The xebec's three; never the tartane, who casts by her jib and topsail, nor the polacre, a ship.
+   - Old (b9e0762d): "Under way on the starboard tack, under the jib; ... full and by." with no sail set, 0.69 kn astern, and 600 s on nothing said or set.
+   - On this hash's first commit (855c20a6): the words true, "under bare poles", and still nothing set.
+   - Now, from Groix road, 600 s after "Under way", her two files alike: 0.76 kn and gathering way in 8 kn; 4.85 kn in 12 kn (5.03 kn at 112° off at 25 minutes); 6.07 kn in 15 kn; 8.04 kn in 20 kn. Nothing aback in any.
+   - The cutter in 12 kn, the same road: 4.46 kn at 98° off.
+   - The words: "Stations for making sail! Cast off the gaskets of the foresail and the mainsail and the mizen; the halliards manned on deck.", then "She has paid off; right the helm, hoist away the foresail and the mainsail and the mizen to larboard.", then "Under way on the starboard tack, under the foresail and the mainsail and the mizen; ...".
+   - Her shape, whose lateens are drawn without their corners, is cast and set alike but lies aback with no way in 8, 12 and 15 kn; its truth holds the words alone.
+   - Carrick Road's anchorage stops every ship that casts there (the cutter at 0.2 kn with her head fixed), so it was no road to read her way in.
+   - The closing "full and by" is the fore-and-afters' line; the cutter is said so at 98° off. It is not this hash's, and is left.
+2. **`heave to` and `lie a-try` read what she carries, not what is set** (`scripts.lateens_alone`). With her lateens furled, as `get under way` left her, `heave to` gives the lateens' refusal and names `scud`.
+   - Old: "No head sail is set to haul to windward, nor a topsail to lay aback."
+   - `lie a-try` gives `LATEENS_WILL_NOT_LIE_A_TRY`: "She has no topsail to lie a-try under, nor any sail to bring her to; 'scud' runs her before the wind instead." Old: "She has no topsail to lie a-try under."
+   - Every other rig's words are as they were.
+3. **Her storm canvas.**
+   - **Her own names, plural.** A file group's sails each named alike but for its mast are called by that name's plural, where the plural names nothing else (`resolve._plural_of_alike`): "the lateens" for her plain sail, "the small lateens" for her storm canvas. Both were refused before, "There is no such part as ...".
+   - **`set` of a sail unbent with another bent in its place,** with a spare in the room (`verbs._bent_in_its_place`, kept to `set`):
+     - old: "... is unbent; there is no sail on the yard. Bend one first", where `bend` is refused;
+     - new: "The main small lateen is unbent, in the sail room, with the main lateen bent in its place; 'shift the mainsail for the small mainsail' shifts it."
+   - **Of every sail of a group so** (`verbs._all_in_place`), one line: "None of them is bent: her sail room holds the small foresail, the small mainsail and the small mizen, each bent in its large one's place: 'shift the mainsail for the small mainsail' shifts it." `set the storm canvas` said the old line three times in one.
+   - **The same reading reaches two ships of today,** pinned old beside new below:
+     - the cutter's storm jib: "... 'shift the jib for the storm jib' shifts it";
+     - the frigate's driver in the sail room: "... 'shift the mizzen for the driver' shifts it", carried out in the test.
+   - **A whole lateen's shift in its own words** (`ShiftScript`; `shift_sail.yaml`'s first line from the script's `how_shifted`):
+     - "Stand by to shift the foresail! Brail it up and lower the yard on deck; unbend there.";
+     - "Brailed up the foresail to shift it.";
+     - "Lowered the yard on deck and unbent the foresail.";
+     - "Got up the small foresail (...) and bent it to the yard on deck.".
+
+     Old: "Aloft topmen; lay out, furl and unbend.", "Clewed up ...", "Unbent the ... and lowered it down on deck.", "Swayed aloft ...". Every other sail's are as they were.
+   - **Taken aback in the shift.** Her trader by the wind under plain sail in 15 kn, her foresail shifted:
+     - taken aback at 338 s, with 1.45 kn of sternway until the small foresail was set at 991 s;
+     - `keep her full` given with the order: the same;
+     - `bear away two points` given with the order: full throughout, 4.0 kn at 90° off (6.9 kn in 25 kn), nothing aback;
+     - her mainsail shifted, a lateen set before it: she holds her course, 4.1 kn at 67° off.
+
+     Two mends were tried and set aside:
+     - easing her mizen while the foresail was shifted: still taken aback, later;
+     - easing every lateen abaft it: kept 0.7 kn, but she was said to be taken aback twice;
+     - easing her mizen while the mainsail was shifted bore her away to 112° (3.3 kn), where without it she held her course.
+
+     So the order's first line names the order that serves, where her foremost lateen is shifted with the wind before her beam and no head sail set (`_keep_her_away`): "... With the foresail off she has no sail before her mainsail: 'bear away two points' keeps her full while it is shifted, or she may come up and be taken aback." "May": her shape is not taken aback either way.
+   - **The gale's road offers her storm canvas** (`storm._storm_canvas_offered`). At her last lateen: "... the mizzen lateen is the last sail she has set, and 'shorten sail' leaves it on her; her sail room holds the small foresail, the small mainsail and the small mizen, each bent in its large one's place: 'shift the mainsail for the small mainsail' shifts it; 'take in the mizzen lateen' takes it in." The shift, given next, is carried out: on her two files, the mainsail unbent and the small mainsail bent and furled in 944 s, then set at the next order. Before, the road led her to bare poles and named nothing of her small lateens.
+
+### Pins moved, old beside new (§38.7)
+
+| Pin | Old | New |
+|---|---|---|
+| `test_orders.py`, `test_table[cutter: set the storm jib]` | "storm jib is unbent", "Bend one first" | "storm jib is unbent, in the sail room, with the jib bent in its place; 'shift the jib for the storm jib' shifts it" |
+| `test_driver.py`, `test_the_words_of_the_driver_in_the_sail_room_and_of_plain_sail_with_it_bent` | "The mizzen driver is unbent; there is no sail on the yard. Bend one first."; with the driver bent, plain sail's "the mizzen course is unbent; there is no sail on the yard. Bend one first" | "The mizzen driver is unbent, in the sail room, with the mizzen course bent in its place; 'shift the mizzen for the driver' shifts it." (carried out); "the mizzen course is unbent, in the sail room, with the mizzen driver bent in its place; 'shift the driver for the mizzen' shifts it" |
+| `test_canvas.py`, `test_every_new_sail_loads_bends_sets_and_takes_in`, the storm canvas of the brig, the frigate, the topsail schooner and the cutter bent in a working sail's place | "... is unbent; there is no sail on the yard" | "... is unbent, in the sail room, with the ... bent in its place; 'shift the ... for the ...' shifts it", the shift the test then carries out; every other new sail as before |
+| `test_lateen_gale.py`, the xebec's weighing (this hash's first commit) | "... under bare poles ...", no sail set | under her lateens, hoisted on the lee side once she has paid off |
+
+**Her own pins**, on her branch with this hash laid on it, move with it and are hers to move:
+- the heave-to guard's two lines and `test_her_heave_to_is_refused_in_words`, for `scud` named;
+- her truths 7-1020 and 7-1021's last-lateen refusal, for her storm canvas offered;
+- her weighing's words.
+
+### The fifteen pinned long days, the words' hash (`b9e0762d`, sailed on `d0ecd221`'s code, the same) beside this hash (`96ecd130`)
+
+Thirteen the same. Two moved by one line each, at the same tick, the same line counts: the station gale (1,750) and the lee shore (1,591). At 25124 the standing order 'shorten sail lying to' is refused, hove to under her fore and mizzen storm staysails and her close-reefed main topsail:
+- old: "...; 'take in the main topsail' takes it in.", the topsail she lay by;
+- new: "..., which it leaves on her; she lies to by the main topsail."
+
+The reader's finding 3, met in a long day. The station gale's digest moves (above); the lee shore's is not asserted.
+
+### The follow-up's own independent reader (its read of `96ecd130`), each finding taken
+
+1. **`bend` and `unbend` of any whole lateen raised `AttributeError`.** The shift's first line was put on the sail work that the bend and the unbend share. It is now on the shift alone (`ShiftScript.words`). The tartane's mainsail and the polacre's foresail are unbent and bent again, as on b9e0762d. A truth for each.
+2. **A shift in hand was named again** by the storm canvas's refusals. `storm.shift_that_serves` reads `_in_hand`: with the mainsail's shift given and in hand, the next is named ("'shift the foresail for the small foresail'"), or the line says the shift given is in hand.
+3. **The lugger was named a shift that was then refused:** "There is no sail called the taille vent ...". The shift's own lookup of its sail (`scripts._sail_named`) reads a hyphen and a space alike; given, `shift the mainsail for the taille-vent` is carried out.
+4. **The station gale's digest:** moved above, with the long days.
+5. **"With the foresail off she has no sail before her mizen" was untrue of the polacre and the tartane.** It is said only of a rig of whole lateens alone (`lateens_alone`), measured so, and never at anchor or hove to.
+6. **The order the warning named was a second tack.** Given at "ready about", `tack ship and leave the lateens` queued behind the tack in hand: the tartane tacked at 621 s and then back at 712 s.
+   - The warning now names her practice for stays, which the tack in hand reads: "'leave the lateens in stays', given now, leaves them on the bad hand from this tack on and brings her round as often and sooner".
+   - Given at the warning, seed 7, 17 kn: the tartane is tacked in 92 s with her lateens on their masts (621 s shifted), the polacre in 368 s (542). Each is her measured tack with them left.
+   - Old: "'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on the bad hand".
+7. **The low points:**
+   - The sail room's spares are "to be bent in" a place, and one alone is not "each".
+   - A set's refusal names both sails by her own names, as its order does: the frigate's "The driver is unbent, in the sail room, with the mizzen bent in its place; ...", where it said "The mizzen driver ... the mizzen course".
+   - A blown-out large sail is named for its shift.
+   - A xebec whose small lateens are bent in her large ones' places is got under way under them.
+8. **Tests that proved less than they said:**
+   - `test_canvas.py`'s pin of the set refused with a sail bent in its place matched the two names with wildcards, and read whether to expect it from `storm.in_place_spares`, the code under test. It is now word for word, read from the file's `in_place_of` and her own names, on the six sails it reaches: the frigate's storm mizzen, the topsail schooner's storm trysail and storm jib, the cutter's trysail and storm jib, and the brig's storm trysail ("The storm trysail is unbent, in the sail room, with the spanker bent in its place; 'shift the spanker for the storm trysail' shifts it.").
+   - The shift's words truth (its shape is never taken aback, so its "no aback" holds whatever the line says) and `test_xebec_2_her_head_through_the_wind...` (read at `_through_words`, as no shape here hangs in stays) now say in their docstrings what they prove.
+
+**Pins moved for these, old beside new:**
+- **`test_polacre.py`, `LEAVE_LATEENS_SAID`** (truth 7-724's warning), with **`test_lateen_whole.py`, `LEAVE_LATEENS`**, and **`test_tack_reading.py`'s nudge 263 truth:** from "'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on the bad hand" to "'leave the lateens in stays', given now, leaves them on the bad hand from this tack on and brings her round as often and sooner". Every tick, end and time of the polacre's table is the same; the words alone move.
+- **`test_lateen_whole.py`'s warned-once pin:** the same words, at the order's strong-wind warning.
+- **`test_driver.py`'s two pins:** "The driver is unbent, in the sail room, with the mizzen bent in its place; 'shift the mizzen for the driver' shifts it." and "the mizzen is unbent, in the sail room, with the driver bent in its place; 'shift the driver for the mizzen' shifts it". Those of this hash's second commit were "The mizzen driver ... the mizzen course ..." and "the mizzen course ... the mizzen driver ...".
+- **This hash's own new truths:** "each to be bent in its large one's place" for "each bent in its large one's place", in four; and the xebec's `set the small mainsail`, "The small mainsail is unbent, in the sail room, with the mainsail bent in its place; ..." for "The main small lateen is unbent, in the sail room, with the main lateen bent in its place; ...".
+
+**What the reader confirmed sound:**
+- the xebec weighed under her lateens (4.83 kn at 600 s in 12 kn, both files);
+- `heave to` and `lie a-try` naming `scud`, which she takes;
+- every other named shift on every committed ship carried out;
+- the refusal's `standing`, `_in_hand` and `lies_by` on the brig and the cutter;
+- no order named at anchor;
+- the weighing's words and outcome on all twenty-four ships of today, old against new, the same.
+
+**What it found reaching further than the notes said:**
+- the group `set the storm canvas`'s words for the cutter, the smack, both schooners and the lugger, each now naming its shift (carried out);
+- the resolver's new plurals on the bilander ("topmast staysails", her two);
+- the frigate with her fore and mizzen yards shot away, told no order in 25 and 34 kn where `set plain sail` gave her 7.5 kn: true of the ruling for square rigs, silent where the line had served her.
