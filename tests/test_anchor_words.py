@@ -607,9 +607,9 @@ def test_a_towed_boat_is_not_said_to_ship_water_she_never_takes():
     )
 
 
-def test_the_committed_sails_that_keep_their_side_are_the_two_tartanes_lateens():
-    """`trim.keeps_its_side`'s docstring: the two tartanes' mainsail, mizen and bouffette are
-    whole lateens; no other committed sail is."""
+def test_the_committed_sails_that_keep_their_side_are_the_whole_lateens_named_here():
+    """`trim.keeps_its_side`'s rule, read on every committed file: the sails it finds are the
+    whole lateens named here and no others, so a file that brings one names it here."""
     found = {
         (path, sail.id)
         for path in COMMITTED
