@@ -1,0 +1,67 @@
+name: fast tier
+
+# The fast tier on one system, in its three shards: the one definition of that job, called
+# by ci.yml (Linux on every checked push; Windows where its head says) and by
+# whole-suite.yml (Windows, beside the Linux slow shards, so that one dispatch covers a
+# staged package). Not run by itself: it has no trigger but a call. What each shard does
+# is said at the head of ci.yml.
+
+on:
+  workflow_call:
+    inputs:
+      os:
+        description: "The runner: ubuntu-latest or windows-latest"
+        type: string
+        required: true
+      lint:
+        description: "Run the lint in the first shard"
+        type: boolean
+        default: false
+      slow:
+        description: "The whole suite (--slow) rather than the fast tier"
+        type: boolean
+        default: false
+      artifact:
+        description: "The first word of each shard's junit artifact's name"
+        type: string
+        default: junit
+
+jobs:
+  test:
+    name: ${{ inputs.slow && 'whole suite' || 'fast tier' }}, shard ${{ matrix.shard }} of 3 (${{ inputs.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    runs-on: ${{ inputs.os }}
+    env:
+      PYTHONUTF8: "1"
+      FREESAIL_SHARD: ${{ matrix.shard }}/3
+    defaults:
+      run:
+        # bash on both: Git for Windows' bash is on the Windows runner. `python` there is
+        # setup-python's 3.11 (the `py` launcher is not on the runner's path).
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev,server]"
+      - name: Lint (once, in the first shard of the system asked to)
+        if: inputs.lint && matrix.shard == 0
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+      - name: The fast tier, this shard (the whole suite when asked for)
+        run: >-
+          python -m pytest -n auto --dist loadgroup ${{ inputs.slow && '--slow' || '' }}
+          -rfEs --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}
+          --junitxml junit-shard-${{ matrix.shard }}.xml
+      - name: The shard's junit file
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}-${{ inputs.os }}-shard-${{ matrix.shard }}
+          path: junit-shard-${{ matrix.shard }}.xml
+          if-no-files-found: warn
