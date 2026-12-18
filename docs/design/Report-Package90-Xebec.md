@@ -1421,3 +1421,105 @@ Her other words read well:
 
 **Held** on the engine's follow-up hash. When it is named: merge it, measure what moves of hers
 old beside new, sail her gale day again and read her words again, merge the trunk last, and name.
+
+## 2026-12-18, later: my independent reader's findings, taken; the fast run; more of the engine's words on her
+
+### 39. The reader, and what I took
+
+An independent reader (a separate agent, given the code and none of my conclusions) read
+10a89a66 and 0bc8591e against the trunk c3acc1d4. It planted faults in a worktree of its own and
+made no edit to the branch. Its eleven findings, and what I did with each (9322189d):
+
+1. **The guard can be dodged by an alias, and doesn't read assignments.** Note. **Taken:** the
+   guard now reads every `follow` with a second argument, whatever the wind is called, and every
+   assignment to a wind's `.speed` or `.base_speed`. It counts a double conversion as a slip, and
+   reads every Python file under tests/.
+   - It is renamed `test_every_test_gives_a_wind_its_speed_through_the_units_function` (old:
+     `..._hands_wind_follow_its_speed_...`), with its reading `_wind_speeds` (old:
+     `_follow_speeds`). Neither name is in any of conftest's lists.
+   - The reader's planted alias at `tests/test_lying_to_canvas.py:101` is now read as
+     `(101, 'HER_AIR_KN', False)`.
+   - Today it reads 25 calls and 7 assignments in 16 files, and none slips.
+   - Left open: a speed handed through a variable that is already in metres a second is a false
+     alarm, and a wind reached through a subscript or a call is read only by the call's form.
+     Neither occurs today.
+2. **Its failure hides the offender.** Should mend. **Taken:** a failure names only the files that
+   slip, each with its line.
+3. **Its floor is weak.** Note. **Taken in part:** the floor is 25 of today's 32, and the
+   snippets' self-test is what holds it not blind.
+4. **The mended test's fault figures are history.** Should mend. **Taken:** the fault it exists
+   for, planted on today's tree, is caught on every case by time (`again_t >= plain_t`: 47 to
+   76 s against 217 to 231) and by the waiting line, and by ground on the polacre alone. The
+   xebec is left 23.5 m *behind*, the polacre 98.5 m ahead. The comment and the docstring now say
+   so, beside the 55 and 544 m measured when the test was built.
+5. **The bound's edge, for the lead.** A planted shift of her ground in the second run:
+   - the xebec's case fails from 0.646 m (old check: from 0.146 m);
+   - the case in 2 knots fails from 0.321 m (the old check failed it as built).
+   - **What the bound gives up:** a gain of 0.146 to 0.646 m on the xebec's case. Nothing is given
+     up on the fault the test is for, which time and the waiting line catch.
+   - Under the rule restated on 18 December, a catch given up wants the owner's word. The bound
+     was the lead's JUDGEMENT of nudge 235, before that restatement. **For the lead.**
+6. **The polacre's figures in the docstring are stale.** Should mend. **Taken:** 231 s against
+   231 and 0.2 m less, the reader's measure on this tree (old: 267, 257 and 6.6 m, her branch
+   before the heave-to).
+   - Her margin, 0.2 m, is the size the xebec needed a bound for. She needs none, since hers is
+     *behind*. For the lead.
+7. **Truths 7-1020 and 7-1021 test what they say.** Three planted faults each fail both cases: the
+   fore lateen taken first, the refusal naming nothing, the gale taking her last lateen. The heel
+   and the seconds in the docstring are measured, not asserted.
+8. **The merge drops nothing, and every count is right.** Each file's tests passed. Two stale
+   lines of prose: **taken**, in `tests/test_diana.py` (twenty-six) and `tests/test_lee_ports.py`
+   (thirteen files before her row).
+9. **The air helper's mend is right.** One latent road: `_lain_to` dropped a `knots` given.
+   **Taken:** passed through.
+10. **What a player meets, new:** item 38.7 below. The engine's words, for the lead.
+11. **0bc8591e:** the rename reaches every list, and her guard rows equal `heave_to_record`. One
+    stale line, "the twenty-four files of the tree", in the schooner-mast guard's docstring:
+    **taken**.
+
+After the mends, those four files pass whole: 980 tests.
+
+### 38.7 (added) More of the engine's words on her, found by the reader
+
+I could not message the coordinating session from this session: sessions on the owner's own
+computer refuse it, and opening that up wants the owner in person. So these are here for the lead
+and the engine's follow-up (`…/pkg-90-words-lateen`).
+
+1. **`get under way`** (Groix road, 12 kn), both files: "Under way on the starboard tack, under
+   the jib; … full and by." With **no sail set** and 0.69 kn astern. 600 s later nothing is said
+   and nothing set. Her weighing lines name the jib throughout (finding 2 of 38.5), and this is
+   where they leave her.
+2. **Then `heave to`:** "No head sail is set to haul to windward, nor a topsail to lay aback." It
+   names sails she never has, and no order.
+3. **`lie a-try`:** "She has no topsail to lie a-try under." It names nothing that serves.
+4. **Her storm canvas:**
+   - `set the storm canvas` says "…unbent; there is no sail on the yard. Bend one first" three
+     times in one line.
+   - `bend the fore small lateen` is refused, naming "shift the foresail for the small foresail".
+     That shift works, but in a square rig's words ("Aloft topmen; lay out, furl and unbend",
+     "Clewed up the foresail"), and she was taken aback during it in 15 kn.
+   - "the small lateens" (plural) is not understood.
+   - The gale's road leads her to bare poles and never offers her her storm canvas (findings 3
+     and 4 of 38.5 are its refusals).
+
+### 40. Rule 1's runs so far
+
+- **Lint and format:** ruff clean, and every file formatted. No line of mine is over 100: the seven
+  over it in `tests/test_known_truths.py` are the trunk's, unchanged.
+- **The fast tests of every file her hash changes** (her own and 16 of others), with the range
+  audit's, the polacre's, the tartane's, the heave-to guard's and the tack reading's: on 68ecd2eb,
+  **4,196 pass, and 1 fails:** `test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge`.
+  - It reads "truth 7-284's bounds are counts of CPython 3.11's instructions and calls; on another
+    Python they are to be measured again": this container runs Python 3.13. It is the
+    interpreter's, not her hash's.
+  - The four files the reader's mends touched pass again on 9322189d: 980 tests.
+- **Her slow tests:** her trials have none slow, and no passage of hers is pinned. What takes her
+  in, 239 node ids, runs now:
+  - the every-hull tests over her files or every file (225);
+  - the berths' search at each region's port (12, which reads every hull);
+  - her two cases in the heave-to guard.
+- **The browser's three files** follow, her hash adding two ships' drawings: `tests/test_ship_gl.py`,
+  `tests/test_harbour.py` and `tests/test_page_keys.py`. This container has Chromium.
+- **The cloud:** the run on 0bc8591e is cancelled, moot beside 9322189d's.
+
+Held, as §38 says, on the engine's follow-up.
