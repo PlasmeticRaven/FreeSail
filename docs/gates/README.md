@@ -63,6 +63,8 @@ From 18 December 2026, by the owner's word ("Adopt stage 1"; the whole of it is 
 
 No test is skipped, set aside or weakened by this: every test runs every night and before every gate. What changed is which tests a merge waits for.
 
+**The rule on changing a test** (restated 18 December 2026 with the owner's leave, the older wording "a test is never weakened" being too strong): What a test protects is not given up without the owner's word; how it protects it may change. A test may be mended, replaced by a cheaper one, or moved between the merge's gate and the nightly run, when someone other than the changer has shown by planted faults that everything it caught is still caught. A limit that measures only the machine (a wall-clock margin, a timing) may be widened by the lead's judgement, old and new figure said in the record. A catch given up (some behaviour of the game no longer checked anywhere), a test skipped, or a failure marked as expected, still wants the owner's word, as the three exceptions to date had it.
+
 ## Why a zip and not git
 
 Because the gate is meant to be runnable by anyone with a computer. The zip is exactly the tagged commit; if a fault is found, the tag says which code it was.
