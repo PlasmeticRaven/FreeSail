@@ -88,7 +88,8 @@ def event(kind: str, text: str = "", **data: Any) -> Event:
 
 def code_kinds() -> set[str]:
     """Every dotted string literal in the code that is a kind of log line (the families
-    that are no kind, a file's or a part's name, left out: `knowledge.NOT_KINDS`)."""
+    that are no kind, a file's or a part's name, left out: `knowledge.NOT_KINDS`; and the
+    single names that are none, each by its exact name: `knowledge.NOT_KIND_NAMES`)."""
     pat = re.compile(r'"([a-z_]+\.[a-z_]+)"')
     kinds: set[str] = set()
     for p in (ROOT / "freesail").rglob("*.py"):
@@ -98,6 +99,8 @@ def code_kinds() -> set[str]:
             if k.endswith((".yaml", ".html", ".json", ".py", ".md", ".npy", ".npz")):
                 continue
             if k.split(".", 1)[0] in K.NOT_KINDS:
+                continue
+            if k in K.NOT_KIND_NAMES:  # one name and not its family
                 continue
             kinds.add(k)
     return kinds
@@ -113,6 +116,12 @@ def test_every_kind_the_code_writes_is_placed_or_falls_to_the_deck_by_design():
     assert unplaced == [], f"kinds with no reach, to be placed in knowledge.REACH: {unplaced}"
     assert K.DEFAULT_REACH == "deck"
     assert K.reach_of("newfamily.line") == "deck"
+    # a single name left out is one the code still writes, is placed nowhere, and takes
+    # no other name of its family out with it
+    text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "freesail").rglob("*.py"))
+    for name in K.NOT_KIND_NAMES:
+        assert f'"{name}"' in text, f"{name} is left out of the guard and written nowhere"
+        assert name not in K.REACH and name.split(".", 1)[0] not in K.NOT_KINDS
     # the classes are the design's and no other
     assert set(K.REACH.values()) | set(K.FAMILIES.values()) <= {
         "aboard",

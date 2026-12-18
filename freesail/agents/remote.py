@@ -749,7 +749,8 @@ class Desk:
             if kind and reserved is not None:
                 raise DeskError(
                     403,
-                    f"{why} Complete the consent step at a regular game door before joining "
+                    f"{why[:1].upper()}{why[1:].rstrip('.')}. Complete the consent step at a "
+                    "regular game door before joining "
                     "the director's MCP seat.",
                 )
             if kind:
