@@ -11,6 +11,10 @@ merged hash is named with both hashes' figures.
 of the files both sides changed (114) and every test that opens Chromium (77) pass on the merged
 tree.**
 
+**For the gate (nudge 257, step 2 staged):** take the branch's head with step 2, please. Beyond
+0e7c5565 it holds documents and the trunk's merge alone: step 3's early word on the sun, step 2's
+report, the merge (cb7b957c), this report (79f5d721) and this paragraph.
+
 ## 0. The hash, and both hashes' figures
 
 - **cb7b957c on `pkg-135-seats`:** the merge of 3227ccdb (step 2's report on 0e7c5565, after
