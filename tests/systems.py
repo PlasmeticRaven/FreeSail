@@ -12,7 +12,12 @@ named here.
 Two rules, the lead's of 10 December:
 
 - **A digest of a day is the reference system's, Linux's**, asserted there exactly and
-  not elsewhere (`digest_as_pinned`): a digest holds every float of every line.
+  not elsewhere (`digest_as_pinned`). A digest holds every word and count of every line
+  and every float to nine significant digits (`LogBook.digest`, freesail/core/events.py),
+  not every float whole: floats that part beyond the ninth digit give one digest (the
+  lead's reader, 2026-12-18: the station in a gale sailed on two trees, 301 floats
+  differing by 4.7e-13 at most, one digest). Where the systems part within nine digits,
+  or in a word or a count, the digest differs and does not say in which.
 - **A count or a tick that differs is pinned for each system**, each figure written
   beside the other, measured (`as_pinned`); a system that is neither is held to the span
   of the known figures and no wider.
