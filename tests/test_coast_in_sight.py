@@ -244,3 +244,106 @@ def test_at_a_built_pieces_edge_the_stand_in_meets_the_built_heights():
         assert edge.sum() > 20
         steps.append(float(np.median(np.abs(h[:, :-1] - h[:, 1:])[edge])))
     assert steps[0] < 90.0 and steps[1] < 40.0, steps
+
+
+# ---------------------------------------------------------------------------
+# The lead's nudge 291: by night as the lookout sees land, from her own eye, a stand-in that does
+# not rise with the tide, and nothing served under the horizon
+# ---------------------------------------------------------------------------
+
+
+def _land_cells(served: dict) -> list[tuple[float, float, float]]:
+    """Each served land cell outside the finer ring as (its nearest distance from her, its
+    farthest, its height)."""
+    out = []
+    for r in _rings(served):
+        half, cell = r["half_m"], r["cell_m"]
+        for i, j in np.argwhere((r["kind"] != V.NONE) & ~r["inside"]):
+            n0, e0 = i * cell - half, j * cell - half
+            ns, es = (n0, n0 + cell), (e0, e0 + cell)
+            near_n = 0.0 if ns[0] <= 0.0 <= ns[1] else min(abs(ns[0]), abs(ns[1]))
+            near_e = 0.0 if es[0] <= 0.0 <= es[1] else min(abs(es[0]), abs(es[1]))
+            far = max(math.hypot(n, e) for n in ns for e in es)
+            out.append((math.hypot(near_n, near_e), far, float(r["h"][i, j])))
+    return out
+
+
+def _cartagena_at(hour: int, minute: int = 0):
+    from datetime import datetime
+
+    lat, lon = OFF_CARTAGENA
+    scenario = Scenario(
+        wind_speed_kn=12.0,
+        region="mediterranean-west",
+        position={"lat_deg": lat, "lon_deg": lon},
+        start_time=datetime(1805, 6, 12, hour, minute),
+    )
+    return make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), scenario)
+
+
+def test_by_night_the_coast_is_served_as_the_lookout_sees_land_by_night(monkeypatch):
+    """Must 2: off Cartagena at noon and at half past eleven at night the rings were the same,
+    land out to 13.1 miles, where the lookout raises land by night at a mile (a league under a
+    moon). One rule for both, `chart.land_seen_nm`: the same function, read by the coast (shown
+    by giving that function another figure and the coast following it)."""
+    from freesail.world import chart as C
+
+    day, night = _cartagena_at(12), _cartagena_at(23, 30)
+    assert day.daylight == "day" and night.daylight == "night"
+    farthest_day = max(far for _n, far, _h in _land_cells(V.coast_view(day)))
+    assert farthest_day > 5.0 * 1852.0
+    seen = C.land_seen_nm(V.COAST_REACH_M / 1852.0, "night", night.lookout.moonlit) * 1852.0
+    nearest_night = [n for n, _far, _h in _land_cells(V.coast_view(night))]
+    assert nearest_night and max(nearest_night) <= seen, (max(nearest_night), seen)
+    monkeypatch.setattr(C, "land_seen_nm", lambda limit, daylight, moonlit=False: 0.25)
+    assert all(n <= 0.25 * 1852.0 for n, _f, _h in _land_cells(V.coast_view(day)))
+
+
+def test_the_coast_is_seen_from_her_own_lookouts_eye_and_none_is_served_under_the_horizon(
+    cartagena,
+):
+    """Should (f): the coast was worked from a fixed 25 m eye; it is her lookout's own. Should
+    (d): no land cell is served whose height lies under the horizon from that eye at its nearest
+    point; from a boat's eye (2 m) far more of the low land is under it."""
+    w, _served = cartagena
+    asked = V.what_is_asked(w)
+    assert asked[-1] == w.lookout.height_of_eye_m
+    for eye in (asked[-1], 2.0):
+        served = V.coast_from(*asked[:-1], eye_m=eye)
+        cells = _land_cells(served)
+        under = [(n, h) for n, _f, h in cells if h + 0.05 < float(V._hidden_m(np.array(n), eye))]
+        assert cells and under == [], (eye, under[:3])
+    high = len(_land_cells(V.coast_from(*asked[:-1], eye_m=asked[-1])))
+    low = len(_land_cells(V.coast_from(*asked[:-1], eye_m=2.0)))
+    assert low < high, (low, high)
+
+
+def test_the_stand_in_shore_stands_above_the_datum_whatever_the_tide(cartagena):
+    """Should (c): every stand-in shore cell stood at the tide plus 3.0 m; a shore does not rise
+    with the tide. It stands at `STAND_IN_M` above the chart's datum at low water and high."""
+    w, _served = cartagena
+    chart, lat, lon, _tide, seen, tick, eye = V.what_is_asked(w)
+    low = _rings(V.coast_from(chart, lat, lon, 0.0, seen, tick, eye))
+    high = _rings(V.coast_from(chart, lat, lon, 4.5, seen, tick, eye))
+    stood = 0
+    for a, b in zip(low, high, strict=True):
+        both = (a["kind"] == V.STAND_IN) & (b["kind"] == V.STAND_IN)
+        stood += int(both.sum())
+        assert np.array_equal(a["h"][both], b["h"][both])
+    assert stood > 0
+
+
+def test_asks_made_together_read_the_coast_as_one_ask_does(cartagena, monkeypatch):
+    """Should (e): the coast's block cache was changed outside any lock by asks that can run
+    together (each is read outside the game's lock). Eight asks at once, the cache held to two
+    blocks so that each evicts the others', serve what one ask alone serves, and none fails."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    w, _served = cartagena
+    asked = V.what_is_asked(w)
+    alone = V.coast_from(*asked)
+    monkeypatch.setattr(V, "BLOCKS_KEPT", 2)
+    V._BLOCKS.clear()
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        together = list(pool.map(lambda _i: V.coast_from(*asked), range(8)))
+    assert all(t == alone for t in together)

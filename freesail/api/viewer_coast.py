@@ -28,9 +28,12 @@ Read from the chart's heights (`Chart.land_heights_window`, package 147; nudge 2
   twentieth; the 1" layer through the reader. Both kept in blocks once read: the chart's data
   stand still.
 
-Only what is in sight: within the served visibility, and above the horizon from a lookout's
-eye (`EYE_M`). The stand-in (the plan's section 2, "Where no layer is built"; the lead rules
-it): the chart's land raised `STAND_IN_M` above the tide as a low, even shore, and each sighted
+Only what is in sight: within the served visibility, by night as the lookout sees land by night
+(`chart.land_seen_nm`, the one rule: a mile, a league under a moon; the lead's nudge 291, must
+2), and above the horizon from her lookout's own eye (`Lookout.height_of_eye_m`; `EYE_M` where
+she keeps none). The stand-in (the plan's section 2, "Where no layer is built"; the lead rules
+it): the chart's land raised `STAND_IN_M` above the chart's datum as a low, even shore that
+does not rise with the tide (nudge 291, should (c)), and each sighted
 feature's height (a cape, a hill, an island) raised as a plain rounded rise at its place, no
 name served with it; marked as a stand-in so that the page shades it apart. Nothing of the
 world is changed.
@@ -40,6 +43,7 @@ from __future__ import annotations
 
 import base64
 import math
+import threading
 import weakref
 from collections import OrderedDict
 from typing import Any
@@ -50,11 +54,14 @@ import numpy as np
 # the pilot's 3" piece at 5 miles and the plan's "about a degree a cell"
 RINGS = ((2_000.0, 25.0, "1s", 1), (6_000.0, 100.0, "2", 2), (24_000.0, 400.0, "2", 4))
 COAST_REACH_M = 24_000.0  # no land served beyond this (the pilot served its piece within 60 km)
-EYE_M = 25.0  # a lookout's eye above the water, for the horizon (judgement: a frigate's top)
+EYE_M = 25.0  # a lookout's eye where she keeps no lookout (judgement: a frigate's top)
 EARTH_R_M = 6_371_000.0
 REFRACTION = 0.13  # the navigator's, as the page's curve (`EARTH_R_M`, `REFRACTION`)
 M_PER_DEG = 60.0 * 1852.0
-STAND_IN_M = 3.0  # the stand-in's shore above the tide now (judgement)
+# the stand-in's shore above the chart's datum, fixed: above the high water of springs on the
+# coasts the game sails (Falmouth's 5.3 m the highest; the Mediterranean's tide is a few
+# centimetres), so that no stand-in shore is drawn awash (judgement)
+STAND_IN_M = 6.0
 # the features a lookout sights land by, raised in the stand-in; each a rounded rise of its
 # height, its foot at `RISE_SLOPE` times its height from its place, or its extent if wider
 STAND_IN_KINDS = frozenset({"headland", "hill", "island", "mountain", "peak", "cape", "cliff"})
@@ -69,6 +76,7 @@ INSIDE = 0x80  # a cell within the finer ring's square
 _BLOCKS: weakref.WeakKeyDictionary[Any, OrderedDict[tuple[str, int, int], tuple]] = (
     weakref.WeakKeyDictionary()
 )
+_BLOCKS_LOCK = threading.Lock()
 
 
 def _layer(chart: Any, key: str) -> Any:
@@ -103,16 +111,23 @@ def _read_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...
 
 
 def _block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
-    kept = _BLOCKS.setdefault(chart, OrderedDict())
+    """One block, kept: the cache taken and changed under its own lock, since asks made outside
+    the game's lock run together (the lead's nudge 291, should (e)); a block is read outside it,
+    and two asks reading the same block at once each read the same figures."""
     k = (key, br, bc)
-    got = kept.get(k)
-    if got is None:
-        got = _read_block(chart, key, br, bc) if key == "2" else _reader_block(chart, key, br, bc)
+    with _BLOCKS_LOCK:
+        kept = _BLOCKS.setdefault(chart, OrderedDict())
+        got = kept.get(k)
+        if got is not None:
+            kept.move_to_end(k)
+            return got
+    got = _read_block(chart, key, br, bc) if key == "2" else _reader_block(chart, key, br, bc)
+    with _BLOCKS_LOCK:
+        kept = _BLOCKS.setdefault(chart, OrderedDict())
         kept[k] = got
+        kept.move_to_end(k)
         while len(kept) > BLOCKS_KEPT:
             kept.popitem(last=False)
-    else:
-        kept.move_to_end(k)
     return got
 
 
@@ -151,10 +166,10 @@ def _visibility_m(world: Any) -> float:
     return float(miles) * 1852.0 if miles else COAST_REACH_M
 
 
-def _hidden_m(dist: np.ndarray) -> np.ndarray:
+def _hidden_m(dist: np.ndarray, eye_m: float = EYE_M) -> np.ndarray:
     """How much of a height at `dist` lies below the horizon from the lookout's eye."""
     k = (1.0 - REFRACTION) / (2.0 * EARTH_R_M)
-    horizon = math.sqrt(EYE_M / k)
+    horizon = math.sqrt(max(eye_m, 0.0) / k)
     beyond = np.maximum(dist - horizon, 0.0)
     return beyond * beyond * k
 
@@ -183,28 +198,44 @@ def coast_view(world: Any) -> dict[str, Any] | None:
 
 def what_is_asked(world: Any) -> tuple[Any, ...] | None:
     """What the coast is read from, taken from the World under its lock: the chart, her true
-    place, the tide at her, the served visibility and the tick. The reading itself
-    (`coast_from`) touches nothing of the World, and the game runs on while it is made."""
+    place, the tide at her, how far land is seen now (the served visibility, by night the
+    lookout's own rule, `chart.land_seen_nm`), the tick and her lookout's height of eye. The
+    reading itself (`coast_from`) touches nothing of the World, and the game runs on while it is
+    made."""
+    from freesail.world.chart import land_seen_nm
+
     pos, chart = getattr(world, "position", None), getattr(world, "chart", None)
     if pos is None or chart is None:
         return None
     tide = float(getattr(world, "tide_height_m", 0.0) or 0.0)
+    look = getattr(world, "lookout", None)
+    daylight = str(getattr(world, "daylight", "day") or "day")
+    moonlit = bool(getattr(look, "moonlit", False))
+    seen_nm = land_seen_nm(min(COAST_REACH_M, _visibility_m(world)) / 1852.0, daylight, moonlit)
     return (
         chart,
         float(pos.lat_deg),
         float(pos.lon_deg),
         tide,
-        _visibility_m(world),
+        seen_nm * 1852.0,
         world.clock.tick,
+        float(getattr(look, "height_of_eye_m", EYE_M) or EYE_M),
     )
 
 
 def coast_from(
-    chart: Any, lat0: float, lon0: float, tide: float, visibility_m: float, tick: int
+    chart: Any,
+    lat0: float,
+    lon0: float,
+    tide: float,
+    seen_m: float,
+    tick: int,
+    eye_m: float = EYE_M,
 ) -> dict[str, Any]:
-    """The coast in sight from a place on the chart (`coast_view`)."""
+    """The coast in sight from a place on the chart (`coast_view`): land within `seen_m` (how far
+    land is seen now) above the horizon from an eye `eye_m` above the water."""
     kx = M_PER_DEG * math.cos(math.radians(lat0))
-    reach = min(COAST_REACH_M, visibility_m)
+    reach = min(COAST_REACH_M, seen_m)
     rises = _rises(chart, lat0, lon0, reach)
     one_s = _layer(chart, "1s")
     rings: list[dict[str, Any]] = []
@@ -236,7 +267,7 @@ def coast_from(
                 kind[i, j] = NONE
         stand = kind == STAND_IN
         if stand.any():
-            h = np.full(kind.shape, tide + STAND_IN_M, dtype=np.float32)
+            h = np.full(kind.shape, STAND_IN_M, dtype=np.float32)
             for fn, fe, fh, foot in rises:
                 d = np.hypot(north - fn, east - fe)
                 bump = fh * 0.5 * (1.0 + np.cos(np.pi * np.minimum(d / foot, 1.0)))
@@ -244,7 +275,7 @@ def coast_from(
             h = _met_at_the_edge(h, heights, kind, cell / sub)
             heights[stand] = h[stand]
         dist = np.hypot(north, east)
-        seen = (dist <= reach) & (heights > _hidden_m(dist))
+        seen = (dist <= reach) & (heights > _hidden_m(dist, eye_m))
         kind[~seen] = NONE
         # each cell the highest of its samples, of the finest kind among them
         kind = kind.reshape(n, sub, n, sub)
