@@ -45162,6 +45162,78 @@ One merge commit, both sides kept. In these notes the heave-to's sections stand 
 - `test_the_rule_reaches_the_polacre_alone` reads every committed file both ways. Forward of the yards laid to the mast, her fore lateen in her two files; abaft them, her mizen lateen in the same two. Old: forward only, her fore lateen; the heave-to's own form, on a tree without her files, none.
 - The guard of the sails that keep their side takes the engine's name (`..._are_the_whole_lateens_named_here`, as asked) over her body, which names her two files' fore lateen and mizen. No pin moves.
 
+### The owner's P-9 (2026-12-18): her fore lateen's clew on her rail, old beside new
+
+**The rule** (`tools/ships/polacre.py`, `fore_clew_aft_m`): her fore lateen's clew stands on her rail at its place (`rail_at`), as the xebec's clews do. It goes as far aft as holds the area P-5's clew gave the sail on her deck 7 m abaft the foot of the fore mast, found by halving between 7 m and the main mast, as the xebec's `clew_shares` is. JUDGEMENT on the rule; the 7 m stays as the measure of the area (`P5_CLEW_AFT_ON_DECK_M`). Both files by it, through the generator alone; the mizen's clew on the taffrail and the tartane are not touched. Every other committed file is byte for byte.
+
+| | old (P-5, on her deck) | new (P-9, on her rail) |
+|---|---|---|
+| clew abaft the foot of the fore mast | 7.00 m | 7.57 m |
+| clew above the water, the trader / the polacre of war | 0.57 / 0.85 m | 2.15 / 2.43 m |
+| clew as filed (above the datum) | [3.21, 0.15] | [2.64, 1.73] |
+| the sail | 141.4 m² (141 filed) | 141.4 m² (141 filed), held |
+| its centre, the trader | x 8.09, 11.64 m above the water (filed 11.6) | x 7.90, 12.16 m (filed 12.2) |
+| its centre, the polacre of war | x 8.09, 11.92 m (filed 11.9) | x 7.90, 12.44 m (filed 12.4) |
+| clear of the main mast | | 3.74 m |
+| the fore mast's design load, the trader / the polacre of war | 127.3 / 128.3 kN | 128.2 / 129.0 kN |
+| the fore lateen yard's design load | 50.8 / 51.1 kN | 51.4 / 51.6 kN |
+
+The design loads are `gen_ships.design_kn` of the sails each spar carries, the lateen's centre now standing higher in the wind. Her plain sail stays 366 m².
+
+**Her era note** (the lead's reader, S1 of nudge 265): written by her role from her own file's figures. The polacre of war's said "her draught 3.42 m, her waterline 24.9 m", the trader's; it now says 3.14 m and 24.78 m. The trader's is unchanged.
+
+**Her heel under plain sail abeam** (the lead's reader, M1; `test_her_heel_under_plain_sail_abeam_in_a_moderate_breeze_and_a_strong_one`, new, fast): by the engine's own balance (`physics.hull.equilibrium_heel`) at the polar's speed, found again with the heel until it stands, pinned to 0.05°. The trader 3.68° and 9.62° in 15 and 25 kn before, 3.74° and 9.77° now; the polacre of war 4.33° and 11.25° before, 4.39° and 11.39° now. With her GM at 1.60 (the reader's case) the trader heels 2.48° and 6.51°, so the fast tier now fails it.
+
+**Her polar** (`polar_of`, plain sail): at 40° off she makes 0.54, 1.02 and 1.69 kn in 8, 15 and 25 kn (old 0.34, 0.63 and 1.05) on the trader, and 0.55, 1.03 and 1.72 kn (old 0.34, 0.65 and 1.08) on the polacre of war. At 50° to 180° off every figure is 0.00 to 0.03 kn more. Her polar's closest point, the first angle at which she makes a knot in 15 kn, comes from 50° to 40°. Her row in 15 kn: the trader 1.0 kn at 40° (0.6), 2.5 at 50, 3.8 at 60 (3.7), 6.1 abeam, 6.0 at 120 and 5.2 at 150; the polacre of war 1.0 (0.7), 2.5, 3.8, 6.2, 6.1 and 5.3. P2 is still not pinned.
+
+**Her heave-to** (truth 7-722, every row "in" and never told before and after):
+- Her own road, the seconds from the order to "Hove to" (`HEAVE_TO_ALONE_S`, pinned to the new measure):
+
+| wind | the trader, old | new | the polacre of war, old | new |
+|---|---|---|---|---|
+| 8 kn | 134 | 135 | 128 | 129 |
+| 9.5 kn | 144 | 145 | 136 | 136 |
+| 10 kn | 146 | 146 | 137 | 137 |
+| 10.5 kn | 147 | 148 | 138 | 138 |
+| 10.9 kn | 148 | 148 | 138 | 139 |
+| 12 kn | 797 | 798 | 641 | 641 |
+| 15 kn | 860 | 860 | 693 | 695 |
+| 20 kn | 957 | 956 | 777 | 777 |
+| 25 kn | 1,058 | 1,062 | 868 | 868 |
+
+- Her band over the quarter hour from the line: under her canvas her head now swings a little further from the wind, at most 56.4° to 58.8° off in 12 to 25 kn (old 55.9° to 56.0°), and in 8 to 10.9 kn at most 59.1° to 59.3° (old 59.2° to 59.6°). Her way at most 1.34 kn on the trader (1.34) and 1.45 kn on the polacre of war in 25 kn (1.36). Not one row out of 45° to 65° for a second.
+- Truth 12's road: "Hove to" said 135, 241 and 290 s from the order on the trader (134, 241, 291) and 129, 227 and 281 s on the polacre of war (128, 227, 282); over the ten minutes, the trader at most 0.52, 1.02 and 1.34 kn and 51.9° to 59.3°, 52.5° to 56.6° and 54.1° to 58.1° (old 0.54, 1.02, 1.32; 52.0° to 59.6°, 52.5° to 55.9°, 54.1° to 55.9°); the polacre of war 0.54, 0.99 and 1.45 kn and 52.8° to 59.2°, 53.8° to 57.1°, 54.2° to 58.8° (old 0.55, 0.99, 1.33; 52.8° to 59.4°, 53.8° to 56.0°, 54.4° to 55.9°).
+- The heave-to's table on her files, by night: 32 of 32 in, as before. "Hove to" said within 3 s of before on 30 roads; the trader close-hauled in 25 kn 18 s sooner (1,744 s; 1,762) and abeam in 8 kn 15 s later (523 s; 508). At the line 0.40 to 1.43 kn and 51.2° to 58.1° off (0.40 to 1.40, 51.3° to 57.4°); over the quarter hour at most 1.50 kn and 45.9° to 61.8° (1.55, 45.9° to 62.2°).
+- The guard's two records (`tests/test_heave_to_guard.py`): every line the same. The trader's ticks unchanged, "Hove to" at 860 s, her way at the end 0.97 kn (0.98). The polacre of war's first two steps at 79 s (78), each after them a second or two later, "Hove to" at 695 s (693), her watch's mizen sheet kept 206 s (208).
+
+**Her tack** (truth 7-724, seed 7, her settle from 04:00; `TACK_S`, pinned to the new measure), the order to its end in 8, 12, 15, 17, 20, 22 and 25 kn:
+
+| | old | new |
+|---|---|---|
+| the trader, `tack ship` | 450, 459, 476, 542, 568, 592, 631 | 450, 459, 476, 542, 567, 593, 629 |
+| the trader, `... and leave the lateens` | 268, 206, 181, 373, 327, 299, 265 | 268, 206, 182, 368, 318, 294, 266 |
+| the polacre of war, `tack ship` | 390, 361, 369, 415, 430, 448, 473 | 391, 363, 370, 415, 430, 448, 474 |
+| the polacre of war, `... and leave the lateens` | 250, 170, 166, 357, 315, 284, 250 | 249, 168, 166, 361, 311, 282, 250 |
+
+Each end's kind is as before: "Tacked" under 17 kn, "Missed stays and wore round" from it. The trader's fallen-off ends say 78° in 8 kn (79°) and 81° in 20 kn (82°); her 17-kn end lies before the wind, 169.0° off (169.5°). Her wear is unchanged: 489 s and 492 s, her lateens' shifts a second sooner on the trader.
+
+**How often she misses stays** (her forty-seed table, as her report's section 10 takes it: gusts and shifts at the scenario's 0.3, her head 292.5 at 5 kn, `set plain sail`, trimmed every two minutes, `tack ship`; seeds 1 to 40 in each wind). Taken on the trunk before P-9 (fd628e0d) and with it, out of forty:
+
+| wind | the trader: round by the stern, old / new | left on the old tack, old / new | the polacre of war: round by the stern, old / new | left on the old tack, old / new |
+|---|---|---|---|---|
+| 8 kn | 0 / 0 (1 refused for want of way, both) | 0 / 0 | 0 / 0 (1 unended in the quarter hour, both) | 0 / 0 |
+| 12 kn | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 15 kn | 1 / 1 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 17 kn | 23 / 22 | 0 / 0 | 14 / 16 | 2 / 2 |
+| 20 kn | 35 / 36 | 0 / 0 | 32 / 31 | 0 / 0 |
+| 22 kn | 38 / 37 | 0 / 0 | 26 / 26 | 0 / 0 |
+| 25 kn | 38 / 37 | 0 / 1 | 17 / 17 | 1 / 2 |
+
+- Every other tack came through by the head. Six of the trader's 280 tacks and seven of the polacre of war's changed their end, each a seed at the edge of the wind it was read in.
+- One is new: the trader in 25 kn, seed 23, falls off on the old tack ("Missed stays: she fell off on the old tack"), where she never had. The polacre of war's own seed 22 in 25 kn does the same, beside her seed of before. Truth 7-724's odds are pinned in 15 and 17 kn only, and do not move.
+- The table her report gave the lead (nudge 263) was taken on her branch at the tack reading's merge: the trader 24, 35 and 38 round in 17, 20 and 25 kn, the polacre of war 14, 32 and 18 with 2 and 1 left. On the trunk before P-9 the trader's 17 kn is 23 and the polacre of war's 25 kn 17: one seed each between those two trees, not traced further.
+- In a steady wind, as before: every tack at 16 kn comes through by the head (483 s, 379 s), and every tack at 17 and 20 kn misses stays and comes round by the stern (542 and 567 s on the trader, 568 before; 425 and 445 s on the polacre of war), three seeds each.
+
 ## Package 136: friend and foe, and the fight's small words (the owner's notes 13, 14, 22 and 25 of 10 December; 2026-12-10 and 11)
 
 The rule, the truths and every measure are in `docs/design/Report-Package136.md`. This section records what moved: the figures the package adds, and every old pin that differs from the trunk (88b5477), old beside new, with its reason and its reader.

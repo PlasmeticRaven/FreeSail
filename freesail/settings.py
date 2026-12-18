@@ -40,8 +40,9 @@ SETTINGS_ENV = "FREESAIL_SETTINGS"
 SETTINGS_NAME = "settings.yaml"
 
 # The doors the harbour knows (docs/agents/Harness.md): the desktop client's MCP bridge,
-# the API door and the local runner.
-DOORS = ("desktop", "api", "local")
+# the API door, the local runner and a command-line agent's session (the key `codex`,
+# which the settings file, the page and the world order's 'via codex' all use; package 148).
+DOORS = ("desktop", "api", "local", "codex")
 PACES = ("rule", "lockstep", "free")
 
 DEFAULTS: dict[str, Any] = {
@@ -74,6 +75,7 @@ DEFAULTS: dict[str, Any] = {
             "seat_budget_tokens": "",
         },
         "local": {"endpoint": "http://127.0.0.1:8080", "model": "", "flags": []},
+        "codex": {"model": "", "executable": ""},
     },
 }
 
@@ -354,6 +356,11 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
             raise SettingsError(f"The {door} door's flags are a list of words.")
         if "flags" in out["doors"][door]:
             out["doors"][door]["flags"] = [str(f) for f in flags]
+    for name in ("model", "executable"):
+        value = out["doors"]["codex"].get(name)
+        if not isinstance(value, str):
+            raise SettingsError(f"The Codex {name} must be text.")
+        out["doors"]["codex"][name] = value.strip()
     api = out["doors"].get("api") or {}
     try:
         callable_models(out)
