@@ -9,7 +9,6 @@ files call. The runs that showed them on the runners are named in the package's 
 
 from __future__ import annotations
 
-import fnmatch
 import re
 from pathlib import Path
 
@@ -41,9 +40,22 @@ def _holds(condition: str, event: str, ref: str = "", **inputs: bool) -> bool:
     return bool(eval(words, {"__builtins__": {}}, {"startsWith": str.startswith}))  # noqa: S307
 
 
+def _matches(pattern: str, branch: str) -> bool:
+    """A branch against one of GitHub's filter patterns: `*` is any run of characters but
+    a `/`, `**` any run at all. (Python's `fnmatch` lets `*` cross a `/`, which GitHub
+    does not: `claude/trial-*` takes `claude/trial-3` and not `claude/trial-3/again`. The
+    lead's reader. No builder is to be given a branch named `claude/trial-<anything>`:
+    its pushes would start no check.)"""
+    as_regex = "".join(
+        ".*" if part == "**" else "[^/]*" if part == "*" else re.escape(part)
+        for part in re.split(r"(\*\*|\*)", pattern)
+    )
+    return re.fullmatch(as_regex, branch) is not None
+
+
 def _a_push_is_checked(branch: str) -> bool:
     ignored = _workflow("ci.yml")["on"]["push"]["branches-ignore"]
-    return not any(fnmatch.fnmatchcase(branch, pattern) for pattern in ignored)
+    return not any(_matches(pattern, branch) for pattern in ignored)
 
 
 def test_a_push_to_the_leads_scratch_branches_starts_no_check_and_every_other_branch_does():
@@ -52,6 +64,8 @@ def test_a_push_to_the_leads_scratch_branches_starts_no_check_and_every_other_br
     assert "branches" not in push
     for scratch in ("claude/trial", "claude/trial-3", "claude/trial-136-pass-2"):
         assert not _a_push_is_checked(scratch), scratch
+    assert _matches("claude/trial-*", "claude/trial-5") and _matches("**", "a/b")
+    assert not _matches("claude/trial-*", "claude/trial-5/again")  # `*` crosses no slash
     for checked in (
         TRUNK,
         "gates/5c",
@@ -115,12 +129,38 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
     assert job["env"] == {"PYTHONUTF8": "1", "FREESAIL_SHARD": "${{ matrix.shard }}/3"}
     runs = [step.get("run", "") for step in job["steps"]]
     (tests,) = [run for run in runs if "pytest" in run]
-    assert tests.startswith("python -m pytest -n auto --dist loadgroup ")
-    assert "--timeout 3600" in tests and "--junitxml junit-shard-${{ matrix.shard }}.xml" in tests
-    chosen = tests.split("pytest", 1)[1].split()  # nothing chosen or left out by a flag
-    assert not {"-k", "-m", "--deselect", "--ignore"} & set(chosen)
+    # the shard's whole line, flag for flag, for each system (the lead's reader: a flag
+    # dropped or added passed this test). On both: every core, a fixture's tests on one
+    # worker, the skips and failures named, a test past an hour ended, a worker that dies
+    # not replaced (package 128, step 3: it was Windows' alone), the junit file. On Windows
+    # besides: the hour kept by a thread. The whole suite only when asked.
+    assert " ".join(tests.split()) == (
+        "python -m pytest -n auto --dist loadgroup ${{ inputs.slow && '--slow' || '' }} "
+        "-rfEs --timeout 3600 --max-worker-restart 0 "
+        "${{ runner.os == 'Windows' && '--timeout-method thread' || '' }} "
+        "--junitxml junit-shard-${{ matrix.shard }}.xml"
+    )
+    names = [step.get("name", step.get("uses", step.get("run", ""))) for step in job["steps"]]
+    assert names == [
+        "actions/checkout@v4",
+        "actions/setup-python@v5",
+        'python -m pip install -e ".[dev,server]"',
+        "Lint (once, in the first shard of the system asked to)",
+        "The fast tier, this shard (the whole suite when asked for)",
+        "The shard's junit file",
+    ]
+    lint, test, junit = job["steps"][3], job["steps"][4], job["steps"][5]
+    assert lint["if"] == "inputs.lint && matrix.shard == 0"
+    assert lint["run"].split() == "python -m ruff check . python -m ruff format --check .".split()
+    assert "if" not in test  # the tests run in every shard, whatever came before
+    assert junit["if"] == "always()" and junit["uses"] == "actions/upload-artifact@v4"
+    assert junit["with"]["path"] == "junit-shard-${{ matrix.shard }}.xml"
+    assert junit["with"]["name"] == (
+        "${{ inputs.artifact }}-${{ inputs.os }}-shard-${{ matrix.shard }}"
+    )
     assert not any("continue-on-error" in step for step in job["steps"])
-    assert "continue-on-error" not in job
+    assert "continue-on-error" not in job and "if" not in job
+    assert job["defaults"] == {"run": {"shell": "bash"}}
     # and it is written nowhere else: no other workflow deals the suite in three
     for other in WORKFLOWS.glob("*.yml"):
         if other.name != "fast-tier.yml":
@@ -135,6 +175,10 @@ def test_the_whole_suite_runs_the_windows_fast_tier_at_a_dispatch_unless_switche
     assert _holds(condition, "workflow_dispatch", windows_fast=True)
     assert not _holds(condition, "workflow_dispatch", windows_fast=False)
     assert not _holds(condition, "schedule")  # the Saturday run is as it was
+    # with the slow shards on Windows too, they run both tiers there: the fast tier is
+    # not run a second time
+    assert not _holds(condition, "workflow_dispatch", windows_fast=True, windows=True)
+    assert not _holds(condition, "workflow_dispatch", windows_fast=False, windows=True)
     # what was there is untouched: the slow shards' Windows switch, off by default, the
     # schedule, and the six shards' systems by the event
     assert asked["windows"]["type"] == "boolean" and asked["windows"]["default"] is False

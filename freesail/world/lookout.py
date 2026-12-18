@@ -340,6 +340,7 @@ _RIG_WORDS = {
     "cutter": "cutter",
     "lugger": "lugger",
     "sloop": "sloop",
+    "polacre": "polacre",  # package 90: her rig as the tops make her out, 'a polacre'
 }
 
 
