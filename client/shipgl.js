@@ -2242,10 +2242,14 @@
   /** A context on `canvas` with its programs, kept on the canvas; null where WebGL2 is not given
    *  or the context is lost. A lost context is let go (the browser may give it back only where
    *  its loss is refused, `preventDefault`) and made anew once it is back: every program and every
-   *  mesh's vertices on the card again. */
+   *  mesh's vertices on the card again. A view that fails to start (a program this browser's
+   *  card will not compile or link) is null too, from then on: its reason is kept on the canvas
+   *  (`failed`) and told on the console, never thrown into the page (the page reader's nudge
+   *  279), so that the page draws her as before and says why. */
   function contextOf(canvas, opts) {
     var c = canvas.__shipgl;
     if (c && !c.lost) return c;
+    if (canvas.__shipglFailed) return null;
     if (c && c.gl.isContextLost()) return null;
     if (!canvas.__shipglWatched) {
       canvas.__shipglWatched = true;
@@ -2256,7 +2260,20 @@
     }
     var gl = c ? c.gl : canvas.getContext("webgl2", { antialias: true, premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: !!(opts && opts.preserve) });
     if (!gl || gl.isContextLost()) return null;
-    c = { gl: gl, serial: ++contexts, drawn: 0 };
+    try {
+      c = programsOn(gl);
+    } catch (e) {
+      canvas.__shipglFailed = String((e && e.message) || e) || "a program did not compile";
+      if (root.console) root.console.error("The new view of the ship failed to start: " + canvas.__shipglFailed);
+      return null;
+    }
+    canvas.__shipgl = c;
+    return c;
+  }
+
+  /** The view's programs, buffers and vertex arrays made on `gl`: a context's whole start. */
+  function programsOn(gl) {
+    var c = { gl: gl, serial: ++contexts, drawn: 0 };
     c.fill = compile(gl, FILL_VS, FS);
     c.stroke = compile(gl, STROKE_VS, FS);
     c.rod = compile(gl, ROD_VS, FS.replace("#version 300 es", "#version 300 es\n#define ROD"));
@@ -2314,8 +2331,13 @@
     gl.enableVertexAttribArray(lp);
     gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 12, 0);
     gl.bindVertexArray(null);
-    canvas.__shipgl = c;
     return c;
+  }
+
+  /** Why the view failed to start on `canvas` (the card's own words), or null: it started, or
+   *  was never tried, or the browser gives no WebGL2. */
+  function failed(canvas) {
+    return (canvas && canvas.__shipglFailed) || null;
   }
 
   /** A map of depths, `size` texels square, read by comparison and filtered between texels. */
@@ -3542,6 +3564,7 @@
     boundsOf: boundsOf,
     viewBox: viewBox,
     available: available,
+    failed: failed,
     styleOf: styleOf,
     sunAt: sunAt,
     lightOf: lightOf,

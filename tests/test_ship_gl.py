@@ -19,7 +19,8 @@ stylesheet gives them, and what the page does with no WebGL2 or with its context
 - **Dashes**: a sail blown out is drawn dashed as the stylesheet has it (3 on, 2 off), and its
   outline covered at that share in the figures' pass.
 - **A context lost** is drawn by the SVG with a note, and the canvas taken up again when the
-  browser gives it back; **a browser that gives no WebGL2** draws the SVG with a note.
+  browser gives it back; **a browser that gives no WebGL2** draws the SVG with a note, and so
+  does **a view that will not start** (a program the card will not compile), in its own words.
 - **Her hull kept** from one snapshot's mesh to the next (`ShipGL.meshOf`).
 - **A sail aback held by her masts** (step 1b): the frigate hove to by the game, the
   hermaphrodite brig's yards square to a wind on her bow, the tartane's two lateens aback; no
@@ -616,6 +617,63 @@ def test_a_browser_with_no_webgl2_draws_the_svg(gl_browser, gl_game):
         assert not pg.evaluate(LOG_SAYS, "WebGL")
         assert pg.evaluate(TRIED) == {"meshOf": 0, "render": 0}
         assert pg.evaluate(DRAWN)["figures"] > 100
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
+# one shader's source spoiled before the card compiles it (the third, the outlines' vertices),
+# as a card that will not compile one of the view's programs; and the console's errors kept
+SHADER_SPOILED = """
+(() => {
+  window.__consoleErrors = [];
+  const said = console.error.bind(console);
+  console.error = function () {
+    window.__consoleErrors.push(Array.from(arguments).join(' '));
+    return said.apply(null, arguments);
+  };
+  const given = WebGL2RenderingContext.prototype.shaderSource;
+  let n = 0;
+  WebGL2RenderingContext.prototype.shaderSource = function (sh, src) {
+    n++;
+    return given.call(this, sh, n === 3 ? src + '\\nthis does not compile;' : src);
+  };
+})();
+"""
+FAILED_WORDS = (
+    "The new view of the ship would not start in this browser, so she is drawn as before."
+)
+
+
+def test_a_view_that_will_not_start_draws_the_svg_and_says_so(gl_browser, gl_game):
+    """A program the browser's card will not compile stops the view's start, not the page (the
+    page reader's nudge 279: it threw, and the panel was left blank and silent with the orbit's
+    words and both its controls showing, a page error at each snapshot). The SVG draws her, the
+    panel says so in plain words, the orbit's words and controls are put away, and the view is
+    not tried again; the card's reason is told on the console once, and no error reaches the
+    page, though snapshots come."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", init=SHADER_SPOILED)
+    try:
+        drawn = pg.evaluate(DRAWN)
+        assert not drawn["canvas"] and not drawn["band"]
+        assert drawn["figures"] > 100 and drawn["svgCaption"] == 1
+        assert pg.evaluate(NOTICE) == FAILED_WORDS
+        assert pg.evaluate("() => document.getElementById('ship-orbit-words').hidden")
+        hidden = (
+            "() => ['btn-view-eye', 'btn-view-lock'].map(i => document.getElementById(i).hidden)"
+        )
+        assert pg.evaluate(hidden) == [True, True]
+        assert not pg.evaluate(LOG_SAYS, "WebGL")
+        assert pg.evaluate(TRIED) == {"meshOf": 0, "render": 0}
+        for _ in range(3):
+            pg.evaluate(
+                """() => { const A = window.FreeSailApp;
+                           A.take(JSON.parse(JSON.stringify(A.state.snapshot))); }"""
+            )
+        assert pg.evaluate(DRAWN)["figures"] > 100 and pg.evaluate(NOTICE) == FAILED_WORDS
+        said = pg.evaluate("() => window.__consoleErrors")
+        start = "The new view of the ship failed to start: "
+        assert len(said) == 1 and said[0].startswith(start) and len(said[0]) > len(start), said
         assert not pg.errors
     finally:
         pg.close()

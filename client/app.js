@@ -165,8 +165,9 @@
   // SCENE_EYE_M beyond her middle, the air hazing what lies beyond her. They cast no shadow (step
   // 12's), nor are they lit by her lanterns. Its address switch: `&ships=0` none drawn (the pilot's
   // key e is not carried, nudge 206).
-  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true };
+  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
+  var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn as before.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
   var ORBIT_WORDS = "Drag to turn the view round her and tilt it, the wheel to come nearer or go farther, a double-click for her lee side again.";
   var CAPTION_LEAST_PX = 9; // the caption's smallest size fitted to its band (judgement)
@@ -783,8 +784,10 @@
       return o.key;
     });
     if (!made) {
-      // no WebGL2 here: the SVG from now on, the panel saying so
+      // no WebGL2 here, or the view would not start (a program the browser's card will not
+      // compile, the page reader's nudge 279): the SVG from now on, the panel saying which
       glView.none = true;
+      glView.failed = !!root.ShipGL.failed(canvas);
       band.hidden = true;
       noticeGL();
       viewControls();
@@ -819,13 +822,14 @@
     return true;
   }
 
-  /** The panel's notices: the view asked for and not drawn (the browser gives no WebGL2, or has
-   *  taken its context back for now), and on a line of its own the orbit's words while it
-   *  orbits, until its eye is first moved; each hidden otherwise. */
+  /** The panel's notices: the view asked for and not drawn (the browser gives no WebGL2, or the
+   *  view would not start in it, or it has taken its context back for now), and on a line of its
+   *  own the orbit's words while it orbits, until its eye is first moved; each hidden otherwise. */
   function noticeGL() {
     var box = $("ship-notice"), how = $("ship-orbit-words");
     if (!box) return;
-    var words = glView.on ? (glView.none ? GL_NONE_WORDS : glView.lost ? GL_LOST_WORDS : "") : "";
+    var none = glView.failed ? GL_FAILED_WORDS : GL_NONE_WORDS;
+    var words = glView.on ? (glView.none ? none : glView.lost ? GL_LOST_WORDS : "") : "";
     if (box.textContent !== words) box.textContent = words;
     box.hidden = !words;
     if (!how) return;
