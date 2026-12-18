@@ -40,6 +40,103 @@ def _holds(condition: str, event: str, ref: str = "", **inputs: bool) -> bool:
     return bool(eval(words, {"__builtins__": {}}, {"startsWith": str.startswith}))  # noqa: S307
 
 
+def _as_run(run: str, *, system: str, shard: int = 1, **inputs: bool) -> str:
+    """A step's `run` as the runner is given it on one system for one shard: each
+    `${{ ... }}` worked by its own words (`a && 'x' || ''` gives 'x' or nothing, as GitHub's
+    `&&` and `||` give their operands), and the white space between words made one space,
+    as bash reads a folded line. Whatever else is in the step's text stays in it."""
+
+    def worked(expression: re.Match[str]) -> str:
+        words = " ".join(expression.group(1).split())
+        words = re.sub(r"inputs\.(\w+)", lambda m: repr(bool(inputs.get(m.group(1), False))), words)
+        words = words.replace("runner.os", repr(system)).replace("matrix.shard", repr(shard))
+        words = words.replace("&&", " and ").replace("||", " or ")
+        assert re.fullmatch(r"[\w\s'\"=-]+", words), words  # nothing else is in it
+        return str(eval(words, {"__builtins__": {}}, {}))  # noqa: S307
+
+    return " ".join(re.sub(r"\$\{\{(.*?)\}\}", worked, run).split())
+
+
+# What each test step is to run, word for word, on each system (carried fault 140, the
+# outside reviewer's of 2026-12-18: the trunk's guard looked for words in the command, and
+# a command that ran no test, ` --collect-only` after it, or left a file out,
+# ` --ignore=tests/test_agents.py`, passed all four tests here).
+FAST = "python -m pytest -n auto --dist loadgroup{slow} -rfEs --timeout 3600 --max-worker-restart 0"
+SLOW = (
+    'python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfEs -p no:cacheprovider '
+    "--durations=40 --durations-min=20 --timeout 3600 --max-worker-restart 0"
+)
+PACE = (
+    "python -m pytest --slow -m pace -rfEs -p no:cacheprovider --timeout 3600 "
+    "--max-worker-restart 0"
+)
+BY_A_THREAD = " --timeout-method thread"
+JUNIT = " --junitxml junit-shard-{shard}.xml"
+SYSTEMS = (("Linux", ""), ("Windows", BY_A_THREAD))
+# changed copies of a command, each of which must be refused: no test run, a file left out,
+# a name that matches nothing, one file alone, the first failure ending the shard, the
+# command's failure forgiven
+CHANGED = (
+    " --collect-only",
+    " --co",
+    " --ignore=tests/test_agents.py",
+    " --deselect tests/test_agents.py",
+    " -k nothing_is_named_so",
+    " tests/test_one_arithmetic.py",
+    " -x",
+    " || true",
+    "\nexit 0",
+)
+
+
+def _is_the_fast_tier(run: str) -> bool:
+    return all(
+        _as_run(run, system=system, shard=shard, slow=slow)
+        == FAST.format(slow=" --slow" if slow else "") + thread + JUNIT.format(shard=shard)
+        for system, thread in SYSTEMS
+        for slow in (False, True)
+        for shard in (0, 1, 2)
+    )
+
+
+def _is_the_slow_tier(run: str) -> bool:
+    # the same command whatever the dispatch's switches: they choose systems, not words
+    return all(
+        _as_run(run, system=system, shard=shard, windows=asked, windows_fast=asked)
+        == SLOW + thread + JUNIT.format(shard=shard)
+        for system, thread in SYSTEMS
+        for shard in range(6)
+        for asked in (False, True)
+    )
+
+
+def _is_the_pace_tests(run: str) -> bool:
+    return all(_as_run(run, system=system) == PACE + thread for system, thread in SYSTEMS)
+
+
+# The steps every test job begins with, each whole: the reader's of 2026-12-18 gave a step
+# its old command for a name and another command to run (a line written to `$GITHUB_ENV`
+# that told pytest to run nothing), and a list of the steps' names passed it.
+SETUP = [
+    {"uses": "actions/checkout@v4"},
+    {"uses": "actions/setup-python@v5", "with": {"python-version": "3.11"}},
+    {"run": 'python -m pip install -e ".[dev,server]"'},
+]
+A_BROWSER = {"run": "python -m playwright install --with-deps chromium"}
+BASH = {"run": {"shell": "bash"}}
+THREAD_ON_WINDOWS = "${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}"
+SYSTEMS_BY_THE_EVENT = (
+    "${{ github.event_name == 'schedule' && fromJSON('[\"windows-latest\"]') || "
+    'inputs.windows && fromJSON(\'["ubuntu-24.04", "windows-latest"]\') || '
+    "fromJSON('[\"ubuntu-24.04\"]') }}"
+)
+
+
+def _the_tests_step(job: dict) -> dict:
+    (step,) = [step for step in job["steps"] if "pytest" in step.get("run", "")]
+    return step
+
+
 def _matches(pattern: str, branch: str) -> bool:
     """A branch against one of GitHub's filter patterns: `*` is any run of characters but
     a `/`, `**` any run at all. (Python's `fnmatch` lets `*` cross a `/`, which GitHub
@@ -140,6 +237,39 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
         "${{ runner.os == 'Windows' && '--timeout-method thread' || '' }} "
         "--junitxml junit-shard-${{ matrix.shard }}.xml"
     )
+    # and as the runner is given it, for each system, shard and tier asked: that command and
+    # no word more (carried fault 140)
+    assert _is_the_fast_tier(tests)
+    for changed in CHANGED:
+        assert not _is_the_fast_tier(tests + changed), changed
+        within = tests.replace("--junitxml", changed.strip() + " --junitxml")
+        assert not _is_the_fast_tier(within), changed
+    assert not _is_the_fast_tier(tests.replace(" -n auto", ""))
+    # nothing beside the command gives pytest other words: the step is its name and its
+    # command, and no `env` but the job's two (PYTEST_ADDOPTS would be read from one)
+    assert set(_the_tests_step(job)) == {"name", "run"} and "env" not in fast
+    for caller in (ci["linux"], ci["windows"], whole["windows-fast"]):
+        assert "env" not in caller
+    assert "env" not in _workflow("ci.yml")
+    # the whole suite of the push check only when asked, on both systems
+    asked = "${{ inputs.slow || false }}"
+    assert ci["linux"]["with"] == {"os": "ubuntu-latest", "lint": True, "slow": asked}
+    assert ci["windows"]["with"] == {"os": "windows-latest", "lint": False, "slow": asked}
+    # the job is these things and no other, and each step before and after the tests whole:
+    # a step is not known by its name (the reader's)
+    assert set(job) == {"name", "strategy", "runs-on", "env", "defaults", "steps"}
+    assert job["steps"][:3] == SETUP and len(job["steps"]) == 6
+    assert set(job["steps"][3]) == {"name", "if", "run"}
+    assert job["steps"][5] == {
+        "name": "The shard's junit file",
+        "if": "always()",
+        "uses": "actions/upload-artifact@v4",
+        "with": {
+            "name": "${{ inputs.artifact }}-${{ inputs.os }}-shard-${{ matrix.shard }}",
+            "path": "junit-shard-${{ matrix.shard }}.xml",
+            "if-no-files-found": "warn",
+        },
+    }
     names = [step.get("name", step.get("uses", step.get("run", ""))) for step in job["steps"]]
     assert names == [
         "actions/checkout@v4",
@@ -185,9 +315,114 @@ def test_the_whole_suite_runs_the_windows_fast_tier_at_a_dispatch_unless_switche
     assert whole["on"]["schedule"] == [{"cron": "41 2 * * 6"}]
     slow = whole["jobs"]["slow"]
     assert slow["strategy"]["matrix"]["shard"] == [0, 1, 2, 3, 4, 5]
-    assert slow["strategy"]["matrix"]["os"] == (
-        "${{ github.event_name == 'schedule' && fromJSON('[\"windows-latest\"]') || "
-        'inputs.windows && fromJSON(\'["ubuntu-24.04", "windows-latest"]\') || '
-        "fromJSON('[\"ubuntu-24.04\"]') }}"
-    )
+    assert slow["strategy"]["matrix"]["os"] == SYSTEMS_BY_THE_EVENT
     assert "if" not in slow
+
+
+def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
+    """Carried fault 140, asked of the whole suite too: its slow shards' command, the pace
+    tests' and the browser plans' were held by no test at all (the Windows fast shards are
+    fast-tier.yml's, held above). Each is its whole intended command on each system, and a
+    changed copy that runs no test, or fewer, is refused."""
+    whole = _workflow("whole-suite.yml")
+    assert whole["env"] == {"SHARDS": "6"}
+    jobs = whole["jobs"]
+    assert set(jobs) == {"lint", "windows-fast", "slow", "browser", "pace"}
+    slow, pace, browser = jobs["slow"], jobs["pace"], jobs["browser"]
+
+    tests = _the_tests_step(slow)
+    assert set(tests) == {"name", "run"}  # no `if`, no `env`, no failure forgiven
+    assert _is_the_slow_tier(tests["run"])
+    # and as written: `_as_run` reads `==` as Python does, to the letter, where GitHub's
+    # takes `'LINUX'` for `'Linux'`; the words of the one condition are held here
+    assert " ".join(tests["run"].split()) == (
+        f"{SLOW} {THREAD_ON_WINDOWS} --junitxml junit-shard-${{{{ matrix.shard }}}}.xml"
+    )
+    for changed in CHANGED:
+        assert not _is_the_slow_tier(tests["run"] + changed), changed
+        assert not _is_the_slow_tier(
+            tests["run"].replace("--junitxml", changed.strip() + " --junitxml")
+        ), changed
+    assert not _is_the_slow_tier(tests["run"].replace(" --slow", ""))
+    assert not _is_the_slow_tier(tests["run"].replace('"not pace"', '"pace"'))
+    assert slow["env"] == {"PYTHONUTF8": "1", "FREESAIL_SHARD": "${{ matrix.shard }}/6"}
+    assert slow["defaults"] == BASH
+    assert "continue-on-error" not in slow
+    # every shard of the six on every system asked: no shard left out, none added, none
+    # held back (the reader's `exclude: [{shard: 5}]` passed), and each on its own system
+    assert set(slow) == {"name", "strategy", "runs-on", "env", "defaults", "steps"}
+    assert slow["strategy"] == {
+        "fail-fast": False,
+        "matrix": {"os": SYSTEMS_BY_THE_EVENT, "shard": [0, 1, 2, 3, 4, 5]},
+    }
+    assert slow["runs-on"] == "${{ matrix.os }}"
+    assert slow["steps"][:3] == SETUP and slow["steps"][3] == A_BROWSER
+    assert not any("continue-on-error" in step for step in slow["steps"])
+    names = [step.get("name", step.get("uses", step.get("run", ""))) for step in slow["steps"]]
+    assert names == [
+        "actions/checkout@v4",
+        "actions/setup-python@v5",
+        'python -m pip install -e ".[dev,server]"',
+        "python -m playwright install --with-deps chromium",
+        "The slow tier, this shard, without the pace tests",
+        "No test of the shard skipped in the files that want a browser",
+        "The shard's junit file",
+    ]
+    guard, junit = slow["steps"][5], slow["steps"][6]
+    assert guard["if"] == "always() && hashFiles('junit-shard-*.xml') != ''"
+    assert _as_run(guard["run"], system="Linux", shard=4) == (
+        "python tools/test_census.py browser-skips --junit junit-shard-4.xml"
+    )
+    assert set(guard) == {"name", "if", "run"}
+    assert junit == {
+        "name": "The shard's junit file",
+        "if": "always()",
+        "uses": "actions/upload-artifact@v4",
+        "with": {
+            "name": "junit-${{ matrix.os }}-shard-${{ matrix.shard }}",
+            "path": "junit-shard-${{ matrix.shard }}.xml",
+            "if-no-files-found": "warn",
+        },
+    }
+
+    # the pace tests: informative (the one job whose failure is forgiven, and it says so),
+    # serial, the whole of that mark
+    tests = _the_tests_step(pace)
+    assert set(tests) == {"name", "run"}
+    assert _is_the_pace_tests(tests["run"])
+    assert " ".join(tests["run"].split()) == f"{PACE} {THREAD_ON_WINDOWS}"
+    assert set(pace) == {
+        "name",
+        "needs",
+        "if",
+        "continue-on-error",
+        "strategy",
+        "runs-on",
+        "env",
+        "defaults",
+        "steps",
+    }
+    assert pace["steps"][:3] == SETUP and len(pace["steps"]) == 4
+    assert pace["needs"] == "slow" and pace["if"] == "always()"
+    assert pace["strategy"] == {"fail-fast": False, "matrix": {"os": SYSTEMS_BY_THE_EVENT}}
+    assert pace["runs-on"] == "${{ matrix.os }}" and pace["defaults"] == BASH
+    for changed in CHANGED:
+        assert not _is_the_pace_tests(tests["run"] + changed), changed
+    assert pace["continue-on-error"] is True and pace["env"] == {"PYTHONUTF8": "1"}
+    assert [job for job in jobs if jobs[job].get("continue-on-error")] == ["pace"]
+
+    # the browser plans: the one file, and a plan skipped is a failure
+    tests = _the_tests_step(browser)
+    assert set(tests) == {"name", "run"} and browser["env"] == {"PYTHONUTF8": "1"}
+    # under bash as the runner starts it when it is named (`-eo pipefail`): without the
+    # name a failure before the `| tee` is forgiven (the reader's)
+    assert set(browser) == {"name", "if", "runs-on", "env", "defaults", "steps"}
+    assert browser["defaults"] == BASH and browser["runs-on"] == "ubuntu-24.04"
+    assert browser["if"] == "github.event_name != 'schedule'"
+    assert browser["steps"][:3] == SETUP and browser["steps"][3] == A_BROWSER
+    assert len(browser["steps"]) == 5
+    assert [" ".join(line.split()) for line in tests["run"].strip().splitlines()] == [
+        'python -m pytest --slow -m "not pace" -rfEs -p no:cacheprovider --timeout 3600 '
+        "tests/test_browser_probe.py | tee browser.txt",
+        'if grep -q "SKIPPED" browser.txt; then echo "a browser plan was skipped"; exit 1; fi',
+    ]

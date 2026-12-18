@@ -1,0 +1,36 @@
+changed copy	file changed	guard	verdict	first failure
+fast tier: --collect-only after the command	.github/workflows/fast-tier.yml	the trunk's (0a202e2f)	SURVIVED (0 failed)	
+fast tier: --ignore=tests/test_agents.py after the command	.github/workflows/fast-tier.yml	the trunk's (0a202e2f)	SURVIVED (0 failed)	
+fast tier: --collect-only after the command	.github/workflows/fast-tier.yml	the step's (addd9a2b)	KILLED (1 failed)	E       AssertionError: assert 'python -m py...-collect-only' == 'python -m py....shard }}.xml'
+fast tier: --ignore=tests/test_agents.py after the command	.github/workflows/fast-tier.yml	the step's (addd9a2b)	KILLED (1 failed)	E       AssertionError: assert 'python -m py...est_agents.py' == 'python -m py....shard }}.xml'
+fast tier: --collect-only after the command	.github/workflows/fast-tier.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert 'python -m py...-collect-only' == 'python -m py....shard }}.xml'
+fast tier: --ignore=tests/test_agents.py after the command	.github/workflows/fast-tier.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert 'python -m py...est_agents.py' == 'python -m py....shard }}.xml'
+slow shards: --collect-only after the command	.github/workflows/whole-suite.yml	the step's (addd9a2b)	SURVIVED (0 failed)	
+slow shards: --ignore=tests/test_agents.py after the command	.github/workflows/whole-suite.yml	the step's (addd9a2b)	SURVIVED (0 failed)	
+slow shards: --collect-only after the command	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       assert False
+slow shards: --ignore=tests/test_agents.py after the command	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       assert False
+fast tier: PYTEST_ADDOPTS --collect-only in the step's env	.github/workflows/fast-tier.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert ({'env', 'name', 'run'} == {'name', 'run'}
+fast tier: the command's failure forgiven (|| true)	.github/workflows/fast-tier.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert 'python -m py...}.xml || true' == 'python -m py....shard }}.xml'
+fast tier: the thread's timeout given to Linux, not Windows	.github/workflows/fast-tier.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert 'python -m py....shard }}.xml' == 'python -m py....shard }}.xml'
+fast tier: --co when the whole suite is not asked	.github/workflows/fast-tier.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert 'python -m py....shard }}.xml' == 'python -m py....shard }}.xml'
+slow shards: --slow dropped	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       assert False
+slow shards: the tests' step run in shard 0 alone	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert {'if', 'name', 'run'} == {'name', 'run'}
+slow shards: the tests' step's failure forgiven	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert {'continue-on...'name', 'run'} == {'name', 'run'}
+whole suite: PYTEST_ADDOPTS --collect-only in the workflow's env	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert {'SHARDS': '6...collect-only'} == {'SHARDS': '6'}
+slow shards: the browser guard an echo	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert 'echo python ...t-shard-4.xml' == 'python tools...t-shard-4.xml'
+pace tests: --co after the command	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       assert False
+browser plans: another file run in their place	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       assert ['python -m p...; exit 1; fi'] == ['python -m p...; exit 1; fi']
+browser plans: a skipped plan no failure	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       assert ['python -m p...skipped"; fi'] == ['python -m p...; exit 1; fi']
+the reader's: fast tier, the install step named for its command and writing PYTEST_ADDOPTS to GITHUB_ENV	.github/workflows/fast-tier.yml	this hash's	KILLED (1 failed)	E       assert ([{'uses': 'ac...THUB_ENV"\n'}] == [{'uses': 'ac...ev,server]"'}]
+the reader's: slow shards, the browser's step named for its command and writing PYTEST_ADDOPTS to GITHUB_ENV	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       assert ([{'uses': 'ac...ev,server]"'}] == [{'uses': 'ac...ev,server]"'}]
+the reader's: browser plans, a step added that writes PYTEST_ADDOPTS=--co to GITHUB_ENV	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       assert 6 == 5
+the reader's: slow shards, shard 5 excluded from the matrix	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       assert {'fail-fast':...'shard': 5}]}} == {'fail-fast':... 2, 3, 4, 5]}}
+the reader's: browser plans, the job's bash not named (a failure before the tee forgiven)	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert {'env', 'if',...-on', 'steps'} == {'defaults', ...-on', 'steps'}
+the reader's: slow shards, --co where the system is 'LINUX' (GitHub's == minds no case)	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert 'python -m py....shard }}.xml' == 'python -m py....shard }}.xml'
+the reader's: fast tier, another commit checked out	.github/workflows/fast-tier.yml	this hash's	KILLED (1 failed)	E       assert ([{'uses': 'ac...ev,server]"'}] == [{'uses': 'ac...ev,server]"'}]
+the reader's: slow shards, every shard on Linux whatever was asked	.github/workflows/whole-suite.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert 'ubuntu-24.04' == '${{ matrix.os }}'
+the reader's: the push check's Linux job never the whole suite	.github/workflows/ci.yml	this hash's	KILLED (1 failed)	E       AssertionError: assert {'os': 'ubunt...'slow': False} == {'os': 'ubunt... || false }}'}
+truth 7-885: the flagship holds the Robin in doubt after the two hours	tests/test_friend_and_foe_136.py (the test's copy)	the trunk's (0a202e2f)	SURVIVED (0 failed)	
+truth 7-885: the flagship holds the Robin in doubt after the two hours	tests/test_friend_and_foe_136.py (the test's copy)	this hash's	KILLED (1 failed)	E           AssertionError: ('robin', {'doubt': True})
+truth 7-885: the flagship holds the Lynx in doubt after the two hours	tests/test_friend_and_foe_136.py (the test's copy)	this hash's	KILLED (1 failed)	E           AssertionError: ('lynx', {'doubt': True})
+truth 7-885: the flagship holds the Lynx an enemy after the two hours	tests/test_friend_and_foe_136.py (the test's copy)	this hash's	KILLED (1 failed)	E           AssertionError: ('lynx', {'enemy': True})
