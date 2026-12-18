@@ -1510,7 +1510,17 @@ def class_word(ship: Ship, yards: list[Spar]) -> str:
         return ""
     _head, after = yards_told(ship)
     named = [y for y in yards if not ship.under_bowsprit(y)]
-    return "after " if named and all(y in after for y in named) else "head "
+    if named and all(y in after for y in named):
+        return "after "
+    masts = {m.id: m for y in named for m in [ship.mast_of(y)] if m is not None}
+    if len(masts) == 1 and head_yards_abaft_a_bare_mast(ship, named):
+        # her head list's yards abaft a lower mast built with none (the polacre's main yards
+        # behind her lateen fore) are no head yards in words: named by their mast (the lead's
+        # nudge 259, item (f): "Squared the head yards" and "brace round the head yards" said of
+        # a polacre, who has none)
+        (mast,) = masts
+        return f"{part_name_of(ship, mast).removesuffix(' mast')} "
+    return "head "
 
 
 def braces_manned(ship: Ship) -> str:
@@ -1741,6 +1751,10 @@ def driver_words(ship: Ship, drivers: list) -> str:
     which: a ship whose mizen course is furled is told to brail up the mizen, not a spanker
     she has not got."""
     named = drivers or [sl for sl in after_gaff_sails_all(ship) if sl.state is not SailState.UNBENT]
+    if not named:
+        # no driver bent (a polacre, her mizen a whole lateen): nothing to name, and the line
+        # leaves its driver out (the lead's nudge 259, item (f): "set the spanker" said of her)
+        return ""
     if all(sl.cls == "gaff" for sl in named):
         return "the spanker"
     return names_of_sails(ship, named)
@@ -5355,6 +5369,14 @@ def band_lies_words(ship: Ship, off: float, near: float, off_kn: float) -> str:
     return said
 
 
+def _in_her_band(ship: Ship, off: float, timing: dict[str, float]) -> bool:
+    """Whether her rig lies inside truth 12's band: her head between `near_points` and
+    `HOVE_TO_BAND_FAR` from the wind, and her way through the water under `HOVE_TO_BAND_KN`."""
+    near = float(timing.get("near_points", 4.0)) * POINT
+    way = units.ms_to_knots(ship.dyn.speed)
+    return way < HOVE_TO_BAND_KN and near <= off <= HOVE_TO_BAND_FAR
+
+
 def _say_out_of_band(
     ship: Ship, info: dict[str, Any], dt: float, wind: Wind, timing: dict[str, float]
 ) -> None:
@@ -5371,7 +5393,7 @@ def _say_out_of_band(
     off = lying_off(ship, wind, float(info.get("sign", 1.0)))
     way = units.ms_to_knots(ship.dyn.speed)
     short = way >= HOVE_TO_BAND_KN and lying_to_canvas_short(ship)
-    if short or (way < HOVE_TO_BAND_KN and near <= off <= HOVE_TO_BAND_FAR):
+    if short or _in_her_band(ship, off, timing):
         info.pop("band_out_s", None)
         return
     held = float(info.get("band_out_s", 0.0)) + dt
@@ -5434,18 +5456,30 @@ def keep_lying_to(ship: Ship, dt: float, wind: Wind, runner: Any = None) -> None
     if due:
         sign = float(info.get("sign", 1.0))
         off = lying_off(ship, wind, sign)
-        ship.note(
-            "routine",
-            "ship.lying_to",
-            f"Lying to on the {_tack_name(sign)} tack, her head {_points_off_words(off)} from "
-            f"the wind; the watch tending the helm and the sheets.",
-            ship.name,
-            {
-                "tack": _tack_name(sign),
-                "off_points": round(units.rad_to_points(off), 1),
-                "speed_kn": round(units.ms_to_knots(ship.dyn.u), 1),
-            },
-        )
+        data = {
+            "tack": _tack_name(sign),
+            "off_points": round(units.rad_to_points(off), 1),
+            "speed_kn": round(units.ms_to_knots(ship.dyn.u), 1),
+        }
+        tack = _tack_name(sign)
+        if info.get("band_said") and not _in_her_band(ship, off, timing):
+            # told out of her lie, and out of it still: the watch's line says so, and not "lying
+            # to" (the lead's nudge 259, item (a): "Lying to on the starboard tack, her head one
+            # point and a half from the wind" was said sixteen seconds after she was told she had
+            # come up out of her lie)
+            near = float(timing.get("near_points", 4.0)) * POINT
+            lies = band_lies_words(ship, off, near, float(timing.get("way_off_kn", 1.5)))
+            text = (
+                f"Out of her lie on the {tack} tack: {lies}; the watch tending the helm and the "
+                f"sheets. {BAND_FILL_AWAY}."
+            )
+            data["band"] = False
+        else:
+            text = (
+                f"Lying to on the {tack} tack, her head {_points_off_words(off)} from the wind; "
+                "the watch tending the helm and the sheets."
+            )
+        ship.note("routine", "ship.lying_to", text, ship.name, data)
 
 
 def _say_canvas_short(
@@ -5720,13 +5754,24 @@ LAID_TO_AGAIN = "laid_to_again"
 # (`_lay_to`), she lay inside her band from every road in every wind.
 HOVE_TO_AFTER_LATEEN = units.deg_to_rad(26.0)
 # Her rig is said hove to only inside her band (the lead's nudge 232, rule 1): her way through the
-# water under `way_off_kn` and her head between `near_points` and this from the wind, both held for
-# `HOVE_TO_BAND_HOLD_S`, her watch's own minute (`fill_s`, by which she is told out of it: the same
-# watch on her head as on her way). Truth 12's band, 45 to 65 degrees off and under 1.6 kn
-# (`HOVE_TO_BAND_KN`): out of it a minute once said hove to, she is told so (`_say_out_of_band`).
+# water under `HOVE_TO_BAND_KN` and her head between `near_points` and this from the wind, both held
+# for `HOVE_TO_BAND_HOLD_S`, her watch's own minute (`fill_s`, by which she is told out of it: the
+# same watch on her head as on her way). Truth 12's band, 45 to 65 degrees off and under 1.6 kn:
+# out of it a minute once said hove to, she is told so (`_say_out_of_band`). Her minute is held
+# under `way_off_kn`, a knot and a half, as she comes to, and from the heave-to's limit under this
+# figure, the band's own (the lead's nudge 259, item (c)): at the limit she lay at 1.5 to 1.59 kn
+# inside truth 12's band and was told she would not lie to. Held under this figure from the order,
+# she was said hove to 7 to 55 s sooner on 90 of the 94 roads of her table measured (docs/dev/
+# TuningNotes.md, nudge 259), nearly every tick of her rig's heave-to moved.
 HOVE_TO_BAND_FAR = units.deg_to_rad(65.0)
 HOVE_TO_BAND_KN = 1.6
 HOVE_TO_BAND_HOLD_S = 60.0
+# Her head's swing, read ahead this long at the rate it swings, when her minute in the band is held
+# (`HeaveToScript._swinging_out`; the lead's nudge 259, item (a)): the word waits while it would
+# carry her out of her band, and is said when her head is still or swings back into it. Before,
+# under bare poles in 8 kn she was said hove to as her head came up past 46 degrees at a fifth of a
+# degree a second, and was told out of her lie, come up to three points, a minute later.
+HOVE_TO_BAND_SWING_S = 20.0
 
 
 def lateens_forward_of(ship: Ship, yards: list[Spar]) -> list[Sail]:
@@ -6037,6 +6082,8 @@ class HeaveToScript(Script):
     canvas = False  # laid to under her lying-to canvas (the lead's nudge 188), read as she begins
     by_way = False  # said hove to by her way, her rig in every wind (the lead's nudge 202)
     luffing = False  # her rig's way no longer falling: luffed for it as the watch does (202)
+    off_was: float | None = None  # her head from the wind a tick before (`swinging`)
+    swinging = 0.0  # radians a second her head swings from the wind by, smoothed (nudge 259 (a))
     lateens_awaited_said = False  # its wait for her lateens said (`waits_yet`), set once said
     # read at the order before it gives the sails her rig is laid to under (`orders.verbs`): the
     # topsail it will set counts as one to lay to the mast (`_sets_its_topsail`). Never so when it
@@ -6579,6 +6626,9 @@ class HeaveToScript(Script):
         # the sheets are the evolution's own); and her rig, once her way is no longer falling,
         # luffed a point for each knot she carries, as the watch keeps her (`luffing`)
         self.off = tend_lying_to(self.ship, self.info, dt, wind, self.timing, nearer=self.luffing)
+        if self.off_was is not None and dt > 0.0:
+            self.swinging = 0.9 * self.swinging + 0.1 * (self.off - self.off_was) / dt
+        self.off_was = self.off
         if not swung:
             return
         self.phase = "take_way_off"
@@ -6617,8 +6667,11 @@ class HeaveToScript(Script):
         # so in every wind, unreefed under the canvas's line as well (the lead's nudge 202: said
         # when her way was no longer falling, she was said hove to at 1.62 to 1.87 knots in 9.5 to
         # 10.9 kn, just under `LYING_TO_CANVAS_KN`)
+        # the heave-to's limit: from it her rig's minute is held under her band's own figure
+        limit = self.t >= self.timing_value("way_off_timeout_s", 600.0)
         if self.canvas or self.by_way:
-            way_off = units.ms_to_knots(dyn.speed) < off_kn
+            band_kn = HOVE_TO_BAND_KN if self.by_way and limit else off_kn
+            way_off = units.ms_to_knots(dyn.speed) < band_kn
         else:
             way_off = way < off_kn if lateen else way < off_kn or settled
         # her rig said hove to only inside her band (the lead's nudge 232, rule 1): her head no
@@ -6638,8 +6691,7 @@ class HeaveToScript(Script):
         hold = HOVE_TO_BAND_HOLD_S if self.by_way else self.timing_value("lie_s", 20.0)
         # her rig inside her band at the limit is given the rest of its hold: she is said hove to
         # when it is held, or told how she lies the tick she leaves it
-        limit = self.t >= self.timing_value("way_off_timeout_s", 600.0)
-        if self.quiet_s >= hold:
+        if self.quiet_s >= hold and not (self.by_way and self._swinging_out(near, band_far)):
             self._hove_to()
         elif (limit and not (self.by_way and self.quiet_s > 0.0)) or past:
             if self.by_way:
@@ -6682,6 +6734,12 @@ class HeaveToScript(Script):
                 else:
                     why += f". {HEAVE_TO_WAY_OUT}"
                 self.fail(why)
+
+    def _swinging_out(self, near: float, far: float) -> bool:
+        """Whether her head, at the rate it swings (`swinging`), would be out of her band within
+        `HOVE_TO_BAND_SWING_S`: then the word "Hove to" waits (the lead's nudge 259, item (a))."""
+        ahead = self.off + self.swinging * HOVE_TO_BAND_SWING_S
+        return not near <= ahead <= far
 
     def _out_of_band_words(self, near: float, off_kn: float) -> str:
         """Her rig at the heave-to's limit outside her band (the lead's nudge 232, rule 1): how she
@@ -12043,7 +12101,8 @@ class ComeToAnchorScript(_AnchorScript):
                 for sl in drivers:
                     if sl.is_set:
                         sl.state = SailState.IN_THE_GEAR
-                brail = f"; brail up {driver_words(ship, drivers)}"
+                driver = driver_words(ship, drivers)
+                brail = f"; brail up {driver}" if driver else ""
                 if not drivers and any(sl.settee for sl in after_gaff_sails_all(ship)):
                     # a settee, her after sail, was clewed up aloft with the square sails as
                     # she rounded to (package 75; Ext §5.8): there is no driver to brail up
@@ -13453,7 +13512,8 @@ class GetUnderWayScript(_AnchorScript):
                     self.note(
                         f"{how}; right the helm, draw the jib{main}{brace}."
                         if self.fore_and_aft
-                        else f"{how}; right the helm, brace round the {rounded}yards, set {driver}."
+                        else f"{how}; right the helm, brace round the {rounded}yards"
+                        + (f", set {driver}." if driver else ".")
                     )
                 return
             if self.anchor_phase == "done" and (self.swing is None or self.swing.done):

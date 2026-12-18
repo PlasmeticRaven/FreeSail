@@ -997,6 +997,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_row_that_serves",
         "test_tack_reading.py::test_a_wear_beam_on_with_her_yards_braced_for_the_other_tack_is_not"
         "_worn",
+        # package 90, nudge 259's item (f): the polacre probe with a mizen topsail worn, boxed off,
+        # weighed from Groix road and brought up (9.5 s on four workers beside a sweep on four),
+        # 2026-12-18
+        "test_rig_words.py::test_nudge_259_f_her_wear_weighing_and_anchoring_name_her_main_yards_and"
+        "_no_spanker",
     }
 )
 
@@ -1188,6 +1193,9 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         # _no_committed_ship_file" before)
         "test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_the_committed"
         "_files_named",
+        # package 90, nudge 259's item (f): no committed file's head yards named by their mast
+        "test_rig_words.py::test_nudge_259_f_her_main_yards_behind_a_bare_lateen_fore_are_named_by"
+        "_their_mast",
         # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
         # reaches no committed ship, and each says she carries no sweeps
         "test_lateen_gale.py::test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef",
