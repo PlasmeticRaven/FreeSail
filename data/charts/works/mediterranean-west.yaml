@@ -31,6 +31,16 @@ works:
       of the first box, about 37.580 N 0.925 W), the tanks being a refinery's of the
       twentieth century on the period's open valley. The area is the valley's floor and the
       hillsides about it; the hills keep the model's surface by their relief.
+  - id: escombreras-west-block
+    name: the block west of the tank farm, on the shore road
+    area: {south: 37.5685, north: 37.5725, west: -0.9480, east: -0.9440}
+    reason: >-
+      A building standing to 25.5 m, 14 m over the made ground about it, at 37.5700 to
+      37.5714 N, 0.9450 to 0.9464 W, just west of the tank farm's area (the lead's data
+      reader of 12 December, read on the layer of step 1b); about 150 m across, within the
+      opening's reach. Its own area, and not the tank farm's widened: widened to 37.568 N,
+      that area also took a second mound by the shore at 37.5694 N 0.9267 W, not named by
+      any reader, and is left as it was.
   - id: cartagena-town-roofs
     name: the roofs of the modern town of Cartagena
     area: {south: 37.5955, north: 37.6125, west: -0.995, east: -0.957}
@@ -83,3 +93,13 @@ unmended:
       Where the chart has sea the layer holds nothing, so a quay there is never drawn. A work
       on a hillside, where the opened surface's relief within 150 m passes 30 m, keeps the
       model's surface: the rule cannot tell it from the hill without lowering the hill.
+  - piece: cartagena
+    what: >-
+      The bump at 37.5853 N 0.9997 W, west of the Podadera: a knoll to 35.0 m by the model,
+      15 m over the saddle behind it, on the slope from 42 m down to the water (the lead's
+      data reader of 12 December).
+    why: >-
+      It stands on ground of relief (over 30 m within 150 m), so the rule keeps its top. A
+      trial area drawn about it lowered only its seaward flank, by up to 12.7 m, and left a
+      step where there was none: worse than the bump. It is left as the model has it until
+      a work there is placed by a source, and taken out then by a footprint of its own.
