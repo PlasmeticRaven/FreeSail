@@ -1484,3 +1484,62 @@ under it.
 
 **Next:** this push, its run cancelled. Then the tack reading's new hash and the heave-to's, when
 each is named. Then both tiers whole, `every_hull`, and the testing report last.
+
+## 22. 2026-12-18: the trunk merged (11406063); 7-724 judged again, only words moved
+
+### 22.1 The merge
+
+- One merge commit of the trunk at 50c07e4d (the tack reading's final form, 9a788ca2; package
+  136; the rest). Pushed with its run cancelled.
+- Conflicts in `docs/dev/TuningNotes.md` and `tests/conftest.py`, each resolved keeping both sides.
+  - In the notes, the trunk's sections stand in its order, and her four are placed after the
+    sections they follow on her branch. No line of either side is lost, and no heading is doubled.
+  - In conftest, her slow rows and the trunk's are both kept.
+- The other merged files lose no line of either side beyond those the other side changed. Each
+  `##` heading appears once in the notes and in both reports.
+- `gen_ships`: 24 of 24 files byte for byte. Her two files load under `-W error`, and
+  `check_viewer_guns` is clean.
+
+### 22.2 7-724 against the reading as merged
+
+Under 17 kn she tacks by her build; from 17 kn she takes the trunk's tack and is told so first.
+
+- **Her seed-7 rows (28):** each ends at the same second as before, with the same end and tack,
+  and her lateens on the same sides.
+- **The line at "ready about"**, in every row from 17 kn, is now "The wind N knots, <strength>:
+  she may miss stays in it, and missing them she most often comes round by the stern."
+- **One end lies before the wind:** the trader with her lateens shifted, in 17 kn, at 169.5°
+  off. It now reads "Missed stays and wore round; she lies before the wind, the wind on her
+  larboard quarter, heading S by E (170°)." The old line was "braced up on the larboard tack, ...,
+  but she has fallen off: she lies 170° off the wind with three knots of way". The other 27 rows
+  end 63° to 82° off, "braced up on the larboard tack".
+- **Her forty-seed table:** all 560 records have the same figures as at 76bd40a. The counts,
+  and the seeds left on the old tack, stand as in §20.
+  - Nine ends' words moved: the trader's in 17 kn that end 152.7° to 177.0° off.
+  - None ends that way in 20 kn. The engine's note counts seven and two on its own run of the
+    harness; the cause of the difference is not measured.
+- **Her wear** in 15 kn does not reach its limit. All four rows end at their pinned seconds
+  (489 s on the trader, 492 s on the polacre of war): "Wore ship; braced sharp up on the
+  larboard tack, heading ENE (68°)", with ", the lateens on their masts" where they are left.
+
+### 22.3 Pins moved (`docs/dev/TuningNotes.md`, her section)
+
+- The line at "ready about" is pinned as said (`READY_ABOUT_SAID`). Before, the test read it from
+  the engine's own constant, so a change of words passed unseen.
+- `BEFORE_THE_WIND` pins where each end leaves her: the one row before the wind, braced up on no
+  tack; every other row, "braced up on the larboard tack".
+- No second, count or seed moved.
+- Her evolutions guard counts 116 evolutions where it counted 115: package 136's
+  `answer_private_signal` wants no hands and is enough on both files. No other count moved.
+
+### 22.4 Run
+
+- `--slow` on her module, `test_tack_reading.py`, `test_lateen_whole.py`, `test_anchor_words.py`
+  and `test_lying_to_canvas.py`: 846 passed and 1 failed, the evolutions count (§22.3). Mended
+  and rerun: passed.
+- `--slow -k polacre` on `test_view_geometry.py`, `test_schooner_mast.py`, `test_range_audit.py`
+  and `test_known_truths.py`: 124 passed.
+- Ruff clean; no CR; no Python line over 100 characters.
+
+**Next:** wait for the heave-to (2df623fa) to be named; then merge it, measure 7-722 again, run
+both tiers whole and `every_hull`, and write the testing report last.

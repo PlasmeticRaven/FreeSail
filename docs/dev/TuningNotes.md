@@ -45109,6 +45109,27 @@ The one figure clears the ports on both files: the polacre of war's whole profil
 | `test_her_two_files_are_one_hull_and_one_rig_the_war_file_floating_higher` | her profile's heights, one to a line | her wale's two edges as well, each raised by her rise |
 | `test_her_wale_on_her_breadth_line_runs_through_none_of_her_ports` | no row | new: the figure on both files, and the gaps above |
 
+### The tack reading on the trunk (50c07e4d), merged at 11406063: truth 7-724 judged again (2026-12-18)
+
+Merged as one merge commit (the lead's nudge 257). Both sides are kept: in these notes the trunk's sections stand in its order, with her four placed after the sections they follow on her branch, no line lost and no heading twice; in `tests/conftest.py`, both slow lists. Her build is read under 17 kn and the trunk's tack from it, as before.
+
+**Her seed-7 tack**, 28 rows: each ends at the same second as at 76bd40ae (the table above), with the same end, the same tack and her lateens on the same sides. Only words moved (the lead's nudge 240):
+
+| | old (aad5a402) | new (50c07e4d) |
+|---|---|---|
+| at "ready about", from 17 kn, after the wind's words | "she will hardly stay in it, and missing stays she is brought round by the stern onto the new tack; the order is carried out so." | "she may miss stays in it, and missing them she most often comes round by the stern." |
+| the trader's tack, her lateens shifted, 17 kn, ending 169.5° off | "Missed stays and wore round; braced up on the larboard tack, heading S by E (170°), but she has fallen off: she lies 170° off the wind with three knots of way." | "Missed stays and wore round; she lies before the wind, the wind on her larboard quarter, heading S by E (170°)." |
+
+Every other row ends 63° to 82° off, "braced up on the larboard tack", as before.
+
+**Her forty-seed table**, the same harness: all 560 records have the same figures as at 76bd40ae (the order's wait, the end's second and kind, hung, ground). The counts above stand, and so do the seeds left on the old tack (the polacre of war's 1 and 21 in 17 kn, 2 in 25 kn). Nine ends' words moved: the trader's tacks in 17 kn that end 152.7° to 177.0° off, now said to lie before the wind, the wind on her larboard quarter. None does so in 20 kn. The engine's note (B4) counts seven in 17 kn and two in 20 kn on its own run of the harness; the cause of the difference is not measured.
+
+**Pins moved**, in `test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the_stern_from_one`:
+- The line at "ready about" is pinned as said (`READY_ABOUT_SAID`). Old: read from the engine's `HELD_ABACK_WORDS`, so a change of words passed unseen.
+- Where each end leaves her (`BEFORE_THE_WIND`): the one row before the wind and on no tack, every other "braced up on the larboard tack". Old: not pinned.
+- No second, count or seed moved. Her odds' rows and her wear's rows are unchanged; her four wears in 15 kn end at their pinned seconds, "Wore ship; braced sharp up on the larboard tack", short of the wear's limit.
+- `test_every_evolutions_want_against_her_watches_is_listed`: old 115 evolutions, new 116. Package 136's `answer_private_signal` wants no hands and is enough on both files; the all-hands 28 and the trader's 28 short stand.
+
 ## Package 136: friend and foe, and the fight's small words (the owner's notes 13, 14, 22 and 25 of 10 December; 2026-12-10 and 11)
 
 The rule, the truths and every measure are in `docs/design/Report-Package136.md`. This section records what moved: the figures the package adds, and every old pin that differs from the trunk (88b5477), old beside new, with its reason and its reader.

@@ -543,14 +543,17 @@ def test_her_trader_is_watched_six_a_side_seven_with_the_post():
 
 
 def test_every_evolutions_want_against_her_watches_is_listed():
-    """Package 116 on her files: every evolution of data/evolutions/ (115), its crew line asked of
+    """Package 116 on her files: every evolution of data/evolutions/ (116), its crew line asked of
     her watch on deck alone, through the muster's own request (`crew.hands`), as the Diana's
     table is. The polacre of war's watch of 31 mans every numbered evolution; the trader's six
     are short for 28, as the merchant brig's five are for 21, and her anchor let go by a watch
     too few calls all hands (`let_go_anchor`'s `too_few: all hands`); all hands' work is 28 by
-    the files in both."""
+    the files in both. Old: 115, before package 136's `answer_private_signal` (merged with the
+    trunk at 11406063), which wants no hands and is enough on both files; no other count moved
+    (measured, 2026-12-18)."""
     evos = load_directory()
-    assert len(evos) == 115
+    assert len(evos) == 116
+    assert evos["answer_private_signal"].crew == {"hands": 0}
     for path, short in ((HER, 28), (WAR, 0)):
         spec = load_spec(path)
         by: dict[str, set] = {}
@@ -965,7 +968,7 @@ def test_truth_7_723_amener_en_paquet_her_upper_sails_lowered_onto_the_lower_yar
 # seconds from the order to her tack's end, pinned a sixth either way about the measure (the
 # tartane's rule, JUDGEMENT), in each wind of `TACK_KN`. Under a fresh breeze
 # (`scripts.READING_TACK_KN`, 17 kn) she comes through by the head; from it, 17 itself included,
-# she is told at "ready about" that she will hardly stay, and is brought round by the stern
+# she is told at "ready about" that she may miss stays, and is brought round by the stern
 TACK_KN = (8.0, 12.0, 15.0, 17.0, 20.0, 22.0, 25.0)
 TACK_S = {
     (HER, "tack ship"): (450, 459, 476, 542, 568, 592, 631),
@@ -974,6 +977,18 @@ TACK_S = {
     (WAR, "tack ship and leave the lateens"): (250, 170, 166, 357, 315, 284, 250),
 }
 TACK_ROWS = [(path, order, kn) for (path, order) in TACK_S for kn in TACK_KN]
+# Her line at "ready about" from a fresh breeze, after the wind's words, as said on the trunk at
+# 50c07e4d (the lead's nudge 240, B5: what the tables show and no more). Old (aad5a402, the lead's
+# nudge 204): "she will hardly stay in it, and missing stays she is brought round by the stern onto
+# the new tack; the order is carried out so."
+READY_ABOUT_SAID = (
+    "she may miss stays in it, and missing them she most often comes round by the stern."
+)
+# The rows whose tack ends 150 degrees or more off the wind (`scripts.BEFORE_THE_WIND_DEG`), said
+# to lie before the wind with the wind on that quarter and braced up on no tack (the lead's nudge
+# 240, B4), measured on the trunk merged at 11406063: the trader with her lateens shifted in 17 kn,
+# 169.5 degrees off. Every other row ends 63 to 82 degrees off, "braced up on the larboard tack".
+BEFORE_THE_WIND = {(HER, "tack ship", 17.0): "larboard"}
 
 
 @pytest.mark.parametrize(
@@ -989,21 +1004,25 @@ def test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the_stern
     leeward of their masts or, with "and leave the lateens", left against them on the bad hand.
     Under a fresh breeze (`READING_TACK_KN`) she comes through by the head, her main's yards
     swung with her after yards at "mainsail haul" ("Tacked"). From it she is told at "ready
-    about" what she will do, and missing stays she is brought round by the stern ("Missed stays
-    and wore round", fault 85).
+    about" that she may miss stays (`READY_ABOUT_SAID`), and missing stays she is brought round
+    by the stern ("Missed stays and wore round", fault 85). An end 150 degrees or more off the
+    wind says she lies before it, on no tack (`BEFORE_THE_WIND`).
 
     Measured (seed 7, her settle from the scenario's 04:00), the order to her tack's end, in 8, 12,
     15, 17, 20, 22 and 25 kn: the trader, her lateens shifted, 450, 459, 476, 542, 568, 592 and
     631 s; left, 268, 206, 181, 373, 327, 299 and 265 s; the polacre of war, shifted, 390, 361, 369,
-    415, 430, 448 and 473 s; left, 250, 170, 166, 357, 315, 284 and 250 s. The trader with her
-    lateens shifted is said to have fallen off as her tack ends in 8 kn (79 degrees off, two knots
-    of way), 17 kn (170 degrees, three knots) and 20 kn (82 degrees, five knots); she is on the new
-    tack. Old, her tack not pinned (the engine before the tack reading, 15 kn, her first commit's
+    415, 430, 448 and 473 s; left, 250, 170, 166, 357, 315, 284 and 250 s: each the same on the
+    trunk merged at 11406063 (the lead's nudge 257). The trader with her lateens shifted is said to
+    have fallen off as her tack ends in 8 kn (79 degrees off, two knots of way) and 20 kn (82
+    degrees, five knots); in 17 kn she ends 170 degrees off, "she lies before the wind, the wind on
+    her larboard quarter" (old, at aad5a402: "braced up on the larboard tack, ..., but she has
+    fallen off: she lies 170° off the wind with three knots of way"); she is on the new tack. Old,
+    her tack not pinned (the engine before the tack reading, 15 kn, her first commit's
     notes): the trader missed stays at 533 s with her lateens shifted, and with them left came round
     by the stern, "Tacked" at 457 s; the polacre of war, "Tacked" at 440 s, having fallen back and
     come round before the wind."""
     from freesail import units
-    from freesail.evolutions.scripts import HELD_ABACK_WORDS, READING_TACK_KN
+    from freesail.evolutions.scripts import READING_TACK_KN
 
     w = _settled(path, wind_kn)
     start = w.clock.tick
@@ -1032,7 +1051,13 @@ def test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the_stern
         felt = warned[0].data["wind_kn"]
         assert abs(felt - wind_kn) < 1.0, felt
         strength = units.describe_wind_strength(units.knots_to_ms(round(felt)))
-        assert warned[0].text == f"The wind {round(felt)} knots, {strength}: {HELD_ABACK_WORDS}"
+        assert warned[0].text == f"The wind {round(felt)} knots, {strength}: {READY_ABOUT_SAID}"
+    quarter = BEFORE_THE_WIND.get((path, order, wind_kn))
+    if quarter is not None:
+        said = f"; she lies before the wind, the wind on her {quarter} quarter, heading "
+        assert said in ends[0].text and "braced up" not in ends[0].text, ends[0].text
+    else:
+        assert "; braced up on the larboard tack, heading " in ends[0].text, ends[0].text
     sails = w.ship.sails
     sides = (sails["fore.lateen"].lug_side, sails["mizzen.lateen"].lug_side)
     if order == "tack ship":
