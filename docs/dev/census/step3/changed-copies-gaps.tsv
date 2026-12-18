@@ -44,3 +44,11 @@ the seconds' words: any part of a second a whole one	freesail/agents/mcp_server.
 the seconds' words: the part of a second dropped	freesail/agents/mcp_server.py	this hash's	KILLED (1 failed)	
 the seconds' words: minutes from one minute, not five	freesail/agents/mcp_server.py	this hash's	KILLED (1 failed)	
 the seconds' words: '1 seconds'	freesail/agents/mcp_server.py	this hash's	KILLED (1 failed)	
+release: --collect-only after the suite's command	.github/workflows/release.yml	this hash's	KILLED (1 failed)	
+release: five shards of the six	.github/workflows/release.yml	this hash's	KILLED (1 failed)	
+release: the release not waiting on the suite	.github/workflows/release.yml	this hash's	KILLED (1 failed)	
+release: the suite's step's failure forgiven	.github/workflows/release.yml	this hash's	KILLED (1 failed)	
+the project's options: --collect-only in addopts	pyproject.toml	this hash's	SURVIVED (0 failed)	no test runs under it, this guard among them: a run that reads the options cannot hold them against this word
+the project's options: --ignore=tests/test_agents.py in addopts	pyproject.toml	this hash's	KILLED (1 failed)	
+the project's options: -x in addopts	pyproject.toml	this hash's	KILLED (1 failed)	
+the project's options: testpaths one file	pyproject.toml	this hash's	KILLED (1 failed)	

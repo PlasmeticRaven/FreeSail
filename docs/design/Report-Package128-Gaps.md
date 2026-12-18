@@ -25,7 +25,9 @@ Two gaps an outside reviewer found in the suite on 2026-12-18 and the lead confi
 - *Another commit checked out* (`with: ref:` on the checkout): held by the whole steps.
 - *The push check never the whole suite* (`slow: false` in `ci.yml`'s call, an old gap): each call's `with` is held whole.
 
-**Not held, said plainly.** `release.yml` has a pytest command (the whole suite before a release; its `-rfE` names no skips) that no test reads; it is outside this package's three files, and it is for the lead to say whose it is. `pyproject.toml`'s `addopts` (`-q --dist loadgroup`) is read by every run and is not pinned here. The lint job's steps and the lint step's command on the fast tier are held as they were, not more.
+**The release's workflow and the project's options (the lead's word of 18 December, 13:19: they are this package's to hold).** `release.yml` is read and not changed: the job that runs the suite before a release is held whole (its six shards, its system, its `env`, its four steps, its one-line command), the changed copies refused, and the release waits on it (`needs`), nothing forgiven. `pyproject.toml`'s `addopts` is held at its exact value, `testpaths` at the whole folder, and no other options file stands at the root. Eight changed copies, in the table: seven killed. **One survives and cannot be killed this way:** `--collect-only` written into `addopts` itself. Under it no test runs, this guard among them, so a test that reads the options cannot hold them against that word; the run says "no tests ran" and exits 0. What would catch it is outside pytest: a step of the workflow that counts the junit file's cases, or the run's count read by whoever gates. I have not built that; it is a change to the workflows' steps and is listed open here for the lead.
+
+**Not held, said plainly.** The lint job's steps and the lint step's command on the fast tier are held as they were, not more. The release's other jobs (the lint, the downloads, the release's own steps) are not read here.
 
 ## Fault 141: truth 7-885 promised "none holds another an enemy or in doubt" and asked less
 

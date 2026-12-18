@@ -426,3 +426,54 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
         "tests/test_browser_probe.py | tee browser.txt",
         'if grep -q "SKIPPED" browser.txt; then echo "a browser plan was skipped"; exit 1; fi',
     ]
+
+
+RELEASE = 'python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfE -p no:cacheprovider'
+
+
+def test_a_release_waits_on_the_whole_suite_in_its_six_shards_and_no_other_command():
+    """The gate's release (`release.yml`, read and not changed): the job that runs the suite
+    before a release is held whole, as the other workflows' are (carried fault 140; it was
+    held by nothing), and the release waits on it."""
+    release = _workflow("release.yml")
+    assert "env" not in release and "defaults" not in release
+    checks = release["jobs"]["checks"]
+    assert checks == {
+        "name": "the suite, shard ${{ matrix.shard }} of 6",
+        "strategy": {"fail-fast": False, "matrix": {"shard": [0, 1, 2, 3, 4, 5]}},
+        "runs-on": "ubuntu-24.04",
+        "env": {"PYTHONUTF8": "1", "FREESAIL_SHARD": "${{ matrix.shard }}/6"},
+        "steps": [
+            {"uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"},
+            {
+                "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+                "with": {"python-version": "3.11"},
+            },
+            {"run": 'python -m pip install -e ".[dev,server]"'},
+            {"name": "Both tiers, this shard, without the pace tests", "run": RELEASE},
+        ],
+    }
+    # one line, no `${{ }}` in it, so what is written is what the runner is given; and the
+    # changed copies are refused by the same comparison
+    tests = _the_tests_step(checks)["run"]
+    for changed in CHANGED:
+        assert tests + changed != RELEASE, changed
+    gate = release["jobs"]["release"]
+    assert gate["needs"] == ["lint", "checks", "downloads"]
+    assert "if" not in gate and "continue-on-error" not in gate
+    assert not [job for job in release["jobs"].values() if job.get("continue-on-error")]
+
+
+def test_every_run_is_given_the_same_two_words_by_the_projects_own_options():
+    """`pyproject.toml`'s `addopts` is read by every pytest run, the cloud's and a builder's:
+    a word added there (`--collect-only`, `-k`, `--ignore`) would pass every command held
+    above. Its exact value."""
+    import tomllib
+
+    project = tomllib.loads((WORKFLOWS.parents[1] / "pyproject.toml").read_text("utf-8"))
+    options = project["tool"]["pytest"]["ini_options"]
+    assert options["addopts"] == "-q --dist loadgroup"
+    assert options["testpaths"] == ["tests"]  # the whole folder, and nothing narrower
+    # and no other file of the root gives pytest options over the project's
+    root = WORKFLOWS.parents[1]
+    assert not [name for name in ("pytest.ini", "tox.ini", "setup.cfg") if (root / name).exists()]
