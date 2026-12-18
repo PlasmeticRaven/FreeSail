@@ -4346,7 +4346,7 @@ WAY_OUT_GIVES_WAY = "fills her and gives her way"
 
 
 def spankers_set(ship: Ship) -> list[Sail]:
-    """Her spankers set ("main.spanker", "mizen.spanker"), which `take in the spanker` takes in
+    """Her spankers set ("main.spanker", "mizzen.spanker"), which `take in the spanker` takes in
     (`come_round_way_out`)."""
     return [sl for sl in ship.sails.values() if sl.id.split(".")[-1] == "spanker" and sl.is_set]
 
