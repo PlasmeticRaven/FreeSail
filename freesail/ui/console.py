@@ -934,6 +934,13 @@ class Console:
         threading.Thread(target=server.run, daemon=True).start()
         return server
 
+    def close(self) -> None:
+        """The console's own leaving: the painter's browser stopped with it (the lead's nudge
+        258: `--agents-port` made a painter the console never closed)."""
+        if self.painter is not None:
+            self.painter.close()
+            self.painter = None
+
     def _clock_thread(self) -> None:
         period = 0.1
         owed = 0.0
@@ -1270,12 +1277,15 @@ def main(argv: list[str] | None = None) -> int:
             "(docs/agents/Harness.md)"
             + ("; the clock waits for it (--lockstep)." if args.lockstep else ".")
         )
-    if sys.stdin.isatty():
-        console.run_interactive()
-    else:
-        q: queue.Queue[str] = queue.Queue()
-        threading.Thread(target=_stdin_reader, args=(q,), daemon=True).start()
-        console.loop(q)
+    try:
+        if sys.stdin.isatty():
+            console.run_interactive()
+        else:
+            q: queue.Queue[str] = queue.Queue()
+            threading.Thread(target=_stdin_reader, args=(q,), daemon=True).start()
+            console.loop(q)
+    finally:
+        console.close()
     return 0
 
 

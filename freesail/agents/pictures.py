@@ -307,7 +307,7 @@ def span_of(words: str) -> str:
     raise ValueError(
         f"'{words}' is not a span of the chart: say harbour (two miles across), coast "
         "(twenty), passage (a hundred and fifty) or whole (the chart as built), or nothing "
-        "for the view the page shows."
+        "for the chart fitted to her track."
     )
 
 

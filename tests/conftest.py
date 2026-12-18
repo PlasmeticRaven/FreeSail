@@ -137,6 +137,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # for its browser, and two hulls' in the real one (8.2 to 8.5 s each under load)
         "test_painter.py::test_each_hulls_station_painted_from_her_own_hull_and_given_its_own",
         "test_painter.py::test_the_real_painter_draws_two_hulls_stations_with_no_page_open",
+        # package 135, step 2's pass (nudge 258): the brig's captain rowed to the frigate and
+        # home, his tools asked in each boat (11.2 s beside step 3's tiers on four workers)
+        "test_painter.py::test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the"
+        "_boats_own_ship",
         # package 133: the kept jib's two hours (a razee's and a brig's, a module's fixtures)
         "test_handling_133.py::test_truth_7_815_a_kept_jibs_take_in_does_not_wait_behind_lie_a_try",
         "test_handling_133.py::test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given",

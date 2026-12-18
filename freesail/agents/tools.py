@@ -1489,7 +1489,18 @@ def chart(world: World, station: str, span: str = "") -> Any:
         key = P.span_of(span)
     except ValueError as e:
         return str(e)
-    words = knowledge.thing_elsewhere("chart", _senses_of(world, station))
+    senses = _senses_of(world, station)
+    words = knowledge.thing_elsewhere("chart", senses)
+    if words and knowledge.BOATS & senses.tokens and not senses.asleep:
+        # in a boat, on neither ship (the lead's nudge 258): no chart drawn, the words and the
+        # readings it would have shown, as where no picture can be had
+        every = readings_words(world)
+        shown = {k: every[k] for k in P.CHART_WORDS if k in every}
+        return {
+            "words": f"{words} No chart is drawn in a boat; the readings it would have shown, "
+            "in words, instead.",
+            "readings": shown,
+        }
     if words:
         return words
     return _picture(world, "chart", span=key, station=station)
