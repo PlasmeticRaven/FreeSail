@@ -40,8 +40,10 @@ FOLLOWED_BODY = "at her truth"
 # packages 37b to 37g). The fingerprint of the rules is computed once a process,
 # at the first World made (`rules_fingerprint`), from the game's own code and the data a
 # replay reads: every `freesail/**/*.py` and every file under `data/` but the chart's
-# tiles (`data/charts/tiles/`, binary and large; the manifest that lists them is in), in
-# the order of their paths written with forward slashes from the folder that holds
+# tiles (`data/charts/tiles/`) and its heights' tiles (`data/charts/heights/**/*.npz`,
+# package 147: binary and large, and the manifest that lists each with its bytes and its
+# SHA-256 is in, so a tile changed moves the stamp by its line there), in the order of
+# their paths written with forward slashes from the folder that holds
 # `freesail/` and `data/`; for each the path, a zero byte, the file's bytes with every
 # CR LF made LF (so that a Windows checkout and a Linux one agree), a zero byte; the
 # first sixteen hex digits of the SHA-256 of the whole. `ENGINE_VERSION` and
@@ -65,9 +67,16 @@ def fingerprint_of(root: Any) -> str:
     code = root / "freesail"
     data = root / "data"
     tiles = data / "charts" / "tiles"
+    heights = data / "charts" / "heights"
     files = [p for p in code.rglob("*.py") if "__pycache__" not in p.parts]
     if data.is_dir():
-        files += [p for p in data.rglob("*") if p.is_file() and tiles not in p.parents]
+        files += [
+            p
+            for p in data.rglob("*")
+            if p.is_file()
+            and tiles not in p.parents
+            and not (heights in p.parents and p.suffix == ".npz")
+        ]
     h = hashlib.sha256()
     for name, path in sorted((p.relative_to(root).as_posix(), p) for p in files):
         h.update(name.encode("utf-8") + b"\0")
