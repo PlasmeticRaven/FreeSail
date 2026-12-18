@@ -8,3 +8,12 @@ the rule gone from the list's head	tests/skips-meant.tsv	KILLED (1 failed)
 the pace jobs started on a cancelled run	.github/workflows/whole-suite.yml	KILLED (1 failed)	
 the page's read's deadline five times late	tests/own_page.py	KILLED (1 failed)	
 the page's read's deadline three times late	tests/own_page.py	SURVIVED (0 failed)	by the bound's own measure: one second asked, under five allowed, room for a loaded machine
+P15 only the first file's skips read	tools/test_census.py	KILLED (1 failed)	after the reader
+P1 an expected failure counted as a skip	tools/test_census.py	KILLED (1 failed)	after the reader
+P4 the reason matched by its beginning	tools/test_census.py	KILLED (1 failed)	after the reader
+P3 another table of pytest's ignored	tools/test_census.py	KILLED (1 failed)	after the reader
+P7 a skip with no words not counted	tools/test_census.py	KILLED (1 failed)	after the reader
+P19 the group's suffix not cut	tools/test_census.py	KILLED (1 failed)	after the reader
+a method of a class let by	tools/test_census.py	KILLED (1 failed)	after the reader
+a narrowed testpaths let by	tools/test_census.py	KILLED (1 failed)	after the reader
+P10 the rule's second sentence gone from the list's head	tests/skips-meant.tsv	KILLED (1 failed)	after the reader

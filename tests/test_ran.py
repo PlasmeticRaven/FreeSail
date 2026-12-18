@@ -73,10 +73,16 @@ def test_the_files_are_held_to_the_tests_chosen_every_one_once_and_no_other(tmp_
     assert census.junit_tests_said([_junit(tmp_path / "plan.xml", [a, b, c], ran=0)]) == 0
 
 
-def _skipping(path: Path, cases: list[tuple[str, str, str]]) -> str:
+def _skipping(path: Path, cases: list[tuple[str, str, str | None]]) -> str:
     body = "".join(
         f'<testcase classname="{c}" name="{n}" time="0.1">'
-        + (f'<skipped type="pytest.skip" message="{why}"/>' if why else "")
+        + (
+            ""
+            if why is None
+            else '<skipped type="pytest.xfail" message="expected"/>'
+            if why == "XFAIL"
+            else f'<skipped type="pytest.skip" message="{why}"/>'
+        )
         + "</testcase>"
         for c, n, why in cases
     )
@@ -95,7 +101,8 @@ def test_the_skips_are_counted_by_file_and_reason_and_each_is_meant_or_not(tmp_p
     one = _skipping(
         tmp_path / "s0.xml",
         [
-            ("tests.test_a", "test_one", ""),
+            ("tests.test_a", "test_one", None),
+            ("tests.test_a", "test_expected_to_fail", "XFAIL"),  # not a skip
             ("tests.test_harbour", "test_in_the_browser", none),
             (
                 "tests.test_downloads",
@@ -139,6 +146,25 @@ def test_the_skips_are_counted_by_file_and_reason_and_each_is_meant_or_not(tmp_p
     assert census.skips_by_file_and_reason([more], system="win32") == [
         ("tests.test_outside_door", shebang, 2, False)
     ]
+    # by the function and the words to the letter, and of a plain function alone: the
+    # words with more after them, a method of that name in a class, are not meant; the
+    # same test in an xdist group, spelt with its function before the "@", is; a skip
+    # with no words is counted
+    listed = "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons"
+    for cls, name, why, meant in (
+        ("tests.test_downloads", listed, bash, True),
+        ("tests.test_downloads", listed + "[a-1]", bash, True),
+        (f"tests.test_downloads.{listed}@test_downloads.py", "trial", bash, True),
+        ("tests.test_downloads", listed, bash + ", and more", False),
+        ("tests.test_downloads.TestTrial", listed, bash, False),
+        ("tests.test_downloads", listed + "_again", bash, False),
+        ("tests.test_downloads", listed, "", False),
+        ("", "tests.test_downloads", bash, False),
+    ):
+        file = _skipping(tmp_path / "one.xml", [(cls, name, why)])
+        assert census.skips_by_file_and_reason([file], system="win32") == [
+            ("tests.test_downloads", why, 1, meant)
+        ], (cls, name, why)
     # the same skip on another system is not meant
     assert census.skips_by_file_and_reason([one], system="linux")[0] == (
         "tests.test_downloads",
@@ -182,6 +208,39 @@ def test_the_shards_together_fail_on_a_skip_that_is_not_meant_and_a_shard_alone_
     )
     assert together.returncode != 0
     assert "1 skipped for 1 reasons that are not in tests/skips-meant.tsv" in together.stdout
+    # the skip is found in whichever shard's file it lies, not the first alone: the same
+    # tests as two shards, the skipped one in the second, which is named
+    names = sorted(census.collect_chosen("fast", "", [ONE]))
+    command = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-o", "addopts=-q"]
+    first, second = tmp_path / "junit-shard-a.xml", tmp_path / "junit-shard-b.xml"
+    for junit_file, words in (
+        (first, [ONE, "--deselect", names[-1]]),
+        (second, ["-p", "skipper", names[-1]]),
+    ):
+        ran = subprocess.run(
+            [*command, "--junitxml", str(junit_file), *words],
+            cwd=str(ROOT),
+            env={**_clean(), **env},
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+        assert ran.returncode == 0, ran.stdout[-2000:]
+    both = subprocess.run(
+        [sys.executable, str(TOOL), "ran", "--together", "--tier", "fast", "--only", ONE]
+        + ["--junit", str(first), str(second)],
+        cwd=str(ROOT),
+        env=_clean(),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    assert both.returncode != 0
+    assert "1 skipped for 1 reasons that are not in tests/skips-meant.tsv" in both.stdout
+    assert f"not meant: {names[-1].split('::')[-1]}" in both.stdout
+    assert "chosen and not run" not in both.stdout and "more than one machine" not in both.stdout
     # and with nothing skipped the shards together pass, and say that none was
     clean = tmp_path / "clean.xml"
     assert _run(clean).returncode == 0
@@ -232,6 +291,20 @@ def test_the_count_is_refused_where_options_at_the_root_could_hide_tests(tmp_pat
         '[tool.pytest.ini_options]\naddopts = "-q"\nmarkers = []\n', encoding="utf-8"
     )
     assert census.options_that_hide(tmp_path) == ["no testpaths in pyproject.toml's pytest options"]
+    # the one key whose value narrows the run and the tool's collection alike (the
+    # reader's: a `testpaths` of one file ran one test, and the count said every test
+    # chosen was run): its value is the whole folder or the count is refused
+    (tmp_path / "pyproject.toml").write_text(
+        good.replace('["tests"]', '["tests/test_own_page.py"]'), encoding="utf-8"
+    )
+    assert census.options_that_hide(tmp_path) == [
+        "testpaths is ['tests/test_own_page.py'] in pyproject.toml's pytest options, not ['tests']"
+    ]
+    # and a table of pytest's beside the options' own
+    (tmp_path / "pyproject.toml").write_text(
+        good + "[tool.pytest.other]\nkey = 1\n", encoding="utf-8"
+    )
+    assert census.options_that_hide(tmp_path) == ["[tool.pytest] other in pyproject.toml"]
     # and the count stops there, before it collects or reads a file
     monkeypatch.setattr(census, "options_that_hide", lambda: ["pytest.ini at the root"])
     monkeypatch.setattr(census, "collect_chosen", lambda *a: pytest.fail("it collected"))

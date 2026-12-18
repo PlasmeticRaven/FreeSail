@@ -1692,7 +1692,7 @@ MEANT_SKIPS = ROOT / "tests" / "skips-meant.tsv"
 
 
 def meant_skips(path: Path = MEANT_SKIPS) -> set[tuple[str, str, str, str]]:
-    """(system, module's dotted name, function or "*", the skip's words) of each line."""
+    """(system, module's dotted name, function, the skip's words) of each line."""
     out = set()
     rows = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln and ln[0] != "#"]
     assert rows[0].split("\t") == ["system", "file", "function", "reason", "why"], rows[0]
@@ -1706,20 +1706,28 @@ def meant_skips(path: Path = MEANT_SKIPS) -> set[tuple[str, str, str, str]]:
     return out
 
 
-def _module_and_names(case) -> tuple[str, set[str]]:
-    """A junit case's test file as a dotted name ("tests.test_x"), and the names that may
-    be its function's: a case's class name is its module's, then a class's if it has one,
-    and for an id with "::" in its parameters the function's too (`_junit_addresses`)."""
-    where = (case.get("classname") or case.get("name") or "").split("@")[0]
-    parts = where.split(".")
-    module = ".".join(parts[:2]) if parts[0] == "tests" else parts[0]
-    return module, {(case.get("name") or "").split("[")[0], *(p.split("[")[0] for p in parts[2:])}
+def _module_and_function(case) -> tuple[str, str]:
+    """A junit case's test file as a dotted name ("tests.test_x") and its test's function,
+    or "" for the function where the case is not a plain function of a file of tests/: a
+    method of a class, a module skipped whole, a file in a folder below. A test in an xdist
+    group is spelt with its function at the end of the class name, before the "@" (see
+    `_junit_addresses`); any other with its function as its name."""
+    classname, name = case.get("classname") or "", case.get("name") or ""
+    grouped = "@" in classname
+    parts = classname.split("@")[0].split(".")
+    if grouped:
+        parts, function = parts[:-1], parts[-1]
+    else:
+        function = name.split("@")[0]
+    module = ".".join(parts[:2]) if parts[0] == "tests" else (parts[0] or name.split("@")[0])
+    plain = len(parts) == 2 and parts[0] == "tests"
+    return module, function.split("[")[0] if plain else ""
 
 
 def _meant(case, why: str, system: str, meant: set | None = None) -> bool:
     meant = meant_skips() if meant is None else meant
-    module, names = _module_and_names(case)
-    return any(s == system and m == module and f in names and r == why for s, m, f, r in meant)
+    module, function = _module_and_function(case)
+    return (system, module, function, why) in meant
 
 
 def skips_by_file_and_reason(junit: list[str], system: str = sys.platform):
@@ -1728,16 +1736,27 @@ def skips_by_file_and_reason(junit: list[str], system: str = sys.platform):
     meant = meant_skips()
     count: dict[tuple[str, str], int] = defaultdict(int)
     is_meant: dict[tuple[str, str], bool] = {}
+    unmeant: dict[tuple[str, str], list[str]] = defaultdict(list)
     for path in junit:
         for case in ET.parse(path).getroot().iter("testcase"):
             skipped = case.find("skipped")
             if skipped is None or skipped.get("type") == "pytest.xfail":
                 continue
             why = skipped.get("message") or ""
-            key = (_module_and_names(case)[0], why)
+            key = (_module_and_function(case)[0], why)
             count[key] += 1
-            is_meant[key] = is_meant.get(key, True) and _meant(case, why, system, meant)
+            this = _meant(case, why, system, meant)
+            is_meant[key] = is_meant.get(key, True) and this
+            if not this:
+                unmeant[key].append(case.get("name") or "")
+    UNMEANT_TESTS.clear()
+    UNMEANT_TESTS.update(unmeant)
     return [(m, w, n, is_meant[(m, w)]) for (m, w), n in sorted(count.items())]
+
+
+# the tests of each (file, reason) whose skip was not meant, of the last reading: for the
+# closing job's words, which name them
+UNMEANT_TESTS: dict[tuple[str, str], list[str]] = {}
 
 
 def browser_skips(
@@ -1893,6 +1912,13 @@ def options_that_hide(root: Path = ROOT) -> list[str]:
         f"the key {key} in pyproject.toml's pytest options" for key in sorted(keys - OPTIONS_KEYS)
     ]
     found += [f"no {key} in pyproject.toml's pytest options" for key in sorted(OPTIONS_KEYS - keys)]
+    # and the one key of the three whose value narrows both alike: the tool's collection
+    # sets `addopts` aside and `markers` narrows nothing, but a `testpaths` of one file is
+    # read by the run and by this tool, and the test that pins it is then not collected
+    # (the reader's, 2026-12-18)
+    paths = pytest_table.get("ini_options", {}).get("testpaths")
+    if "testpaths" in keys and paths != ["tests"]:
+        found.append(f"testpaths is {paths!r} in pyproject.toml's pytest options, not ['tests']")
     return found
 
 
@@ -1961,7 +1987,9 @@ def cmd_ran(args) -> None:
     skips = skips_by_file_and_reason(files)
     print(f"{sum(n for _, _, n, _ in skips)} skipped on {sys.platform}, by file and reason:")
     for module, why, n, meant in skips:
-        print(f"  {n:4d}  {module}: {why[:160]}{'' if meant else '   <-- not meant'}")
+        print(f"  {n:4d}  {module}: {why}{'' if meant else '   <-- not meant'}")
+        for test in UNMEANT_TESTS.get((module, why), [])[:10]:
+            print(f"          not meant: {test}")
     unmeant = [(m, w, n) for m, w, n, meant in skips if not meant]
     if unmeant and args.together:
         bad = True

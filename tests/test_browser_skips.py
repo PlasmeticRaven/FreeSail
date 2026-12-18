@@ -127,6 +127,8 @@ def test_the_skips_meant_are_the_lists_by_their_words_and_their_system_alone(tmp
         assert not re.search(r"f5be9110|base commit|git has no|clone|checkout|history", reason)
     text = tool.MEANT_SKIPS.read_text(encoding="utf-8")
     assert "NO LINE IS ADDED\n# WITHOUT THE OWNER'S WORD" in text
+    assert "No line may be a skip for want of a browser, or\n# for want of the commit" in text
+    assert "never a whole file" in text and "what would end it" in text
     lines = [ln.split("\t") for ln in text.splitlines() if ln and ln[0] != "#"][1:]
     assert len(lines) == 14 and all(len(ln) == 5 and "ends" in ln[4] for ln in lines)
     # a line for a whole file is refused by the tool that reads the list
