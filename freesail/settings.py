@@ -430,8 +430,8 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
     unknown_parts = [k for k in view if k not in VIEW_PARTS and k != "hull_light"]
     if unknown_parts:
         raise SettingsError(
-            f"The view has no part {', '.join(map(str, unknown_parts))}; its parts: "
-            f"{', '.join(VIEW_PARTS)}, and the hull's light."
+            f"The view has no part {', '.join(map(str, unknown_parts))}; its parts, as the file "
+            f"names them: {', '.join(VIEW_PARTS)}, and hull_light."
         )
     for part in VIEW_PARTS:
         if not isinstance(view[part], bool):
