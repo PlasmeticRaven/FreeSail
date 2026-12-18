@@ -3663,12 +3663,17 @@ def _warn_lateen_in_stays(ship: Ship) -> None:
     into a wear, and warned once, in words only (package 90, A1c; the lead's ruling; Forfait 1788
     p. 119). A note of the ship's, after the manoeuvre's first line, as `put her about` says its
     choice in a note; `put her about` and the course's judgement wear her there, or say why they
-    tack."""
+    tack. Not said of a ship whose head yards stand abaft a bare foremast (the polacre's,
+    `scripts.head_yards_abaft_a_bare_mast`): her own line at "ready about" says what she will do
+    in a fresh breeze and more (`scripts.READING_TACK_KN`; the lead's nudge 200)."""
     from freesail.orders import navigation
 
     kn = navigation.lateen_strong_wind_kn(ship)
     note = getattr(ship, "note", None)
     if kn is None or not callable(note):
+        return
+    head, _after = scripts.head_and_after_yards(ship)
+    if scripts.head_yards_abaft_a_bare_mast(ship, head):
         return
     note(
         "notable",
@@ -3774,7 +3779,13 @@ def _ship_evolution(
         # (package 36's finding on the merchant passage's book, which gave `heave to`
         # twice: the script's own check came late and left the yards half braced)
         if "hove_to" in ship.extra:
-            raise OrderError("She is hove to already; fill away before heaving to again.")
+            if evo == "heave_to" and scripts.lying_to_canvas_short(ship):
+                # lying to under more than her lying-to canvas in a wind that wants it, which her
+                # watch's line names this order for: she is laid to again under it (the lead's
+                # nudge 188, item 6)
+                params[scripts.LAID_TO_AGAIN] = True
+            else:
+                raise OrderError("She is hove to already; fill away before heaving to again.")
         in_hand = getattr(ship.extra.get("evolutions"), "instances", None) or []
         if any(
             inst.evo.id in ("heave_to", "lie_a_try") and inst.script is not None for inst in in_hand
@@ -3785,12 +3796,22 @@ def _ship_evolution(
     runner = runner_of(ship)
     extra, call = crew_orders.take_hands_from(ship, order, [evo])
     params.update(extra)
+    canvas: tuple[str, list[dict[str, Any]]] = ("", [])
     try:
-        text = runner.start(ship, evo, SHIP_SUBJECT, params)
+        if evo == "heave_to":
+            canvas = _lying_to_canvas_first(ship, runner, vocab, params)
+        # its wait kept from the runner's line only where her lying-to canvas comes first and
+        # one line says the reefs and the heave-to behind them; every other ship's order begins
+        # by the call it always made, so that a runner of the old form
+        # (`start(ship, evolution, subject, params)`) still serves it
+        kept = {"say_wait": False} if canvas[0] else {}
+        text = runner.start(ship, evo, SHIP_SUBJECT, params, **kept)
     except OrderError:
         _settle_call(ship, call, False)
         raise
     _settle_call(ship, call, True)
+    if canvas[0]:
+        text = canvas[0]  # the reefs and the heave-to behind them, in one line
     _drop_course_pending(ship)  # a manoeuvre ordered gives up a course held for want of way
     if evo == "tack" and not course:
         _warn_lateen_in_stays(ship)  # package 90, A1c
@@ -3807,7 +3828,150 @@ def _ship_evolution(
         "verb": order.verb,
         "level": 1,
         "subjects": [SHIP_SUBJECT],
-        "evolutions": [{"evolution": evo, "subject": SHIP_SUBJECT, "params": params}],
+        "evolutions": canvas[1] + [{"evolution": evo, "subject": SHIP_SUBJECT, "params": params}],
         "failed": [],
     }
     return "evolution.started", text, data
+
+
+def _lying_to_canvas_first(
+    ship: Ship, runner: Any, vocab: Vocabulary, params: dict[str, Any]
+) -> tuple[str, list[dict[str, Any]]]:
+    """A heave-to's lying-to canvas, given at the order (`scripts.LYING_TO_CANVAS_KN`; the lead's
+    nudge 188): where she takes it (`scripts.lying_to_canvas_wanted`, decided here and written in
+    the heave-to's params, `scripts.LYING_CANVAS`), the reefs it wants not yet in
+    (`scripts.lying_to_reefs`) are started as their own orders start them, with the hands those
+    would have, marked (`scripts.CANVAS_REEF`) so that the heave-to waits behind them and their
+    start and any wait for hands are said by this one line: "Hands to close-reef the main topsail
+    and reef the foresail, to heave to under her lying-to canvas; she is laid to when they are
+    done, her main staysail set." Her rig's sails it is laid to under that are not standing
+    (`scripts.lying_to_sets`: her main topsail and her fore lateen, furled, in the gear or being
+    taken in) are set first, as their own orders set them, marked (`scripts.CANVAS_SET`), and their
+    reefs given behind them; a sail of them going up already is waited for, and reefed behind it
+    (the lead's nudge 224): "Hands to set and close-reef the main topsail and set and reef the fore
+    lateen in turn, ...", and under the canvas's line "Hands to set the fore lateen, to heave to;
+    she is laid to when it is set." Returns the line and the work started, or "" and none where the
+    heave-to would be refused (as before: nothing is started for it), wants no canvas and nothing
+    set, has its reefs in and its sails standing already (it lays her to at once), or none could be
+    started. A sail's work the runner refuses is said, "The main topsail is not reefed (...): she is
+    laid to under what she has.", in the line or, where none of it started, by itself at the order,
+    where it was dropped unsaid (the lead's nudge 233, A5)."""
+    from freesail.evolutions import registry
+    from freesail.evolutions.runner import part_name  # no cycle at load
+
+    if not scripts.lateens_forward_of(ship, scripts.yards_to_back(ship)):
+        return "", []  # a ship the rule does not reach: her heave-to and its params as before
+    probe = scripts.HeaveToScript(ship, dict(params), {})
+    probe.sets_coming = True  # the topsail it would lay to the mast is set by this order
+    if probe.check({}) is not None or runner.refusal(ship, "heave_to", SHIP_SUBJECT, params):
+        return "", []  # refused as before, and nothing started for it
+    yards = probe.yards
+    wanted = scripts.lying_to_canvas_wanted(ship, yards)
+    params[scripts.LYING_CANVAS] = wanted
+    notes = getattr(ship, "notes", None)
+    at = len(notes) if isinstance(notes, list) else None  # the line goes before the work's own
+    setting: dict[str, str] = vocab.evolutions.get("set", {})
+    reefing: dict[str, str] = vocab.evolutions.get("reef", {})
+    started: list[dict[str, Any]] = []
+    doing: list[str] = []
+    refused: list[str] = []  # the work the runner would not start, and why: said in the line
+
+    def not_started(sail: Sail, done: str, err: OrderError) -> None:
+        """Work of her canvas the runner refused: "the main topsail is not reefed (the main
+        topsail is wrecked)", said in the line, where it was dropped unsaid (the lead's nudge 233,
+        A5)."""
+        why = str(err).strip().rstrip(".")
+        refused.append(f"the {part_name(ship, sail.id)} is not {done} ({why[:1].lower()}{why[1:]})")
+
+    def reef(sail: Sail, n: int) -> str:
+        """Its canvas reef started, behind its setting if that is in hand: the words, or ""."""
+        evo_id = reefing.get(evolution_key(sail, reefing, False, ship))
+        if evo_id is None or n <= 0:
+            return ""
+        marked = {"reefs": n, scripts.CANVAS_REEF: True}
+        try:
+            runner.start(ship, evo_id, sail.id, marked, say_wait=False)
+        except OrderError as err:
+            not_started(sail, "reefed", err)  # she is laid to under what she has, and told so
+            return ""
+        started.append({"evolution": evo_id, "subject": sail.id, "params": marked})
+        close = sail.reef_bands > 1 and sail.reefs + n >= sail.reef_bands
+        return "close-reef" if close else "reef"
+
+    going = {sl.id for sl in scripts.lying_to_going_up(ship, yards)}
+    for sail in scripts.lying_to_sails(ship, yards):
+        name = part_name(ship, sail.id)
+        n = scripts.canvas_reefs_wanted(ship, sail, yards) if wanted else 0
+        if sail in scripts.lying_to_sets(ship, yards):
+            evo_id = setting.get(evolution_key(sail, setting, False, ship))
+            if evo_id is None:
+                continue
+            marked = {scripts.CANVAS_SET: True}
+            try:
+                runner.start(ship, evo_id, sail.id, marked, say_wait=False)
+            except OrderError as err:
+                not_started(sail, "set", err)  # she is laid to under what she has, and told so
+                continue
+            started.append({"evolution": evo_id, "subject": sail.id, "params": marked})
+            how = reef(sail, n)
+            doing.append(f"set and {how} the {name}" if how else f"set the {name}")
+        elif sail.id in going and (how := reef(sail, n)):
+            doing.append(f"{how} the {name} as it is set")
+    for sail, n in scripts.lying_to_reefs(ship, yards) if wanted else ():
+        if any(x["subject"] == sail.id for x in started):
+            continue
+        how = reef(sail, n)
+        if how:
+            doing.append(f"{how} the {part_name(ship, sail.id)}")
+    said = ""
+    if refused:
+        # the heave-to goes on without it, and lays her to under what she has
+        cut = errors.join_names(refused, "and")
+        said = f"{cut[:1].upper()}{cut[1:]}: she is laid to under what she has."
+    if not started:
+        if said:
+            # none of it started: said at the order by itself, the heave-to's own line after it
+            ship.note("notable", "evolution.failed", said, ship.name, {"evolution": "heave_to"})
+        return "", []
+    ids = {x["subject"] for x in started}
+    turn = any(
+        i.waiting
+        for i in getattr(runner, "instances", ())
+        if i.subject_id in ids and scripts.canvas_work(i.params)
+    )
+    hands_to = f"Hands to {errors.join_names(doing, 'and')}{' in turn' if turn else ''}"
+    if wanted:
+        stays = scripts.lying_to_staysails(ship)
+        staysails = errors.join_names([part_name(ship, sl.id) for sl in stays], "and")
+        text = (
+            f"{hands_to}, to heave to under her lying-to canvas; she is laid to when they are "
+            f"done{f', her {staysails} set' if stays else ''}."
+        )
+    else:
+        one = len(started) == 1
+        text = f"{hands_to}, to heave to; she is laid to when {'it is' if one else 'they are'} set."
+    if said:
+        text = f"{text} {said}"
+    # said in the log as the heave-to's own first line is (the World leaves a started order's
+    # line to the runner), before the lines of the reefs' hands
+    outcome = registry.get("heave_to").on_start
+    note = (
+        outcome.severity,
+        outcome.kind,
+        text,
+        ship.name,
+        {
+            "evolution": "heave_to",
+            "reefs": [x["subject"] for x in started if x["params"].get(scripts.CANVAS_REEF)],
+        }
+        | (
+            {"sets": sets}
+            if (sets := [x["subject"] for x in started if x["params"].get(scripts.CANVAS_SET)])
+            else {}
+        ),
+    )
+    if at is not None and isinstance(notes, list) and getattr(ship, "notes", None) is notes:
+        notes.insert(min(at, len(notes)), note)
+    else:
+        ship.note(*note)
+    return text, started
