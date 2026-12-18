@@ -2,8 +2,8 @@
 
 The files under this folder (`1s/`, `2/`) are the Copernicus WorldDEM-30 adapted: the land's height
 model of Copernicus DEM GLO-30 Public, raised to the chart's datum and cut to the chart's own land
-(package 147, `tools/build_heights.py`). They are **not** under the repository's MIT licence. They
-go out under the terms of the licence they were made under, the Copernicus WorldDEM-30 licence
+(package 147, `tools/build_heights.py`). They go out under the terms of the licence they were
+made under, the Copernicus WorldDEM-30 licence
 (COP-DEM-GLO-30-F, Free & Open), read and quoted in
 `docs/references/licences/copernicus-dem-glo-30.md`.
 
@@ -33,5 +33,5 @@ in `/api/chart`'s answer for that section; until it stands, the notice is given 
 manifest and in `docs/references/licences/copernicus-dem-glo-30.md`, beside the data in the
 repository and in every download.
 
-The chart's other data and the code are under their own terms (`docs/references/Charts.md`). The
-question of the code's licence and the content's is the owner's.
+The chart's other sources are under their own terms, each named with its licence in the
+manifest and in `docs/references/Charts.md`.
