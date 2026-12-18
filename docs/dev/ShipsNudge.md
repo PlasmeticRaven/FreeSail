@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 17:35 UTC (the view's step 3 is received at 77117259 and with two readers, one on the game's side and one on the page and its pictures; no cloud run, by the owner's exception; findings come back to mend on the viewer's branch and no step waits on its reading; the forecast of 21 December for step 9's whole run is told to the owner as a forecast; the words' hash is the next thing of package 90 the gate wants). Nudge number: 277.
+Latest note: 2026-12-18, 18:40 UTC (A CORRECTION to nudge 276: thirty fast tests skip on the cloud's fast tier for want of a browser, not eleven, in THREE files: tests/test_ship_gl.py, tests/test_harbour.py and tests/test_page_keys.py; the interim rule names all three. The view's A2 (9859d64b) is with a reader; B (c72bc06d) goes to step 3's two readers as each finishes. The trunk's check 2172 is green on all six jobs). Nudge number: 278.
