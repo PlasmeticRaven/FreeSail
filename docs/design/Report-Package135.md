@@ -1,3 +1,142 @@
+# Package 135, step 3b named: the harbour's visual settings, each part of the view on or off
+
+The pilot's builder, 18 December 2026, for the lead. The plan's step 3b (hash A2), by the lead's
+nudges 205 and 208, built on step 3 (77117259) and named by nudge 269's rules: lint, and the tests
+it adds or touches, run and reported. The reports below this one stand where it does not speak.
+
+## In a line
+
+**Named at this report's commit, on f7b2be97.**
+- **The view's table:** each part on or off, every part on by default, and the hull's light. It
+  is kept by the harbour's own form, served to the page by a route that names no place, and read
+  by the page under its address switches.
+- **Every new test passes, in a browser too**, with step 3's files and the harbour's whole.
+- **The trunk merged at 2dcb5725 met one pin,** the trade in thick weather. It was measured on
+  three trees: 430, the trunk's day with step 3's colours line.
+- **Package 148's harbour merged by itself;** the step's group and route sit beside it.
+
+## 0. The hash
+
+- **`pkg-135-settings`,** step 3b's hash, on step 3's (`pkg-135-frame`, 77117259):
+  - **4471a3b5** merges the trunk at 2dcb5725 (section 1);
+  - **f7b2be97** builds the step (section 2);
+  - this report is the commit after it.
+- **The rules' fingerprint:** 6dcd499ad85b6c64 at f7b2be97; a2c52a4d0d839baa at step 3
+  (77117259) and 557b15d764d59d31 on the trunk at 2dcb5725, each by its own function. The step's
+  code in `freesail/` (the settings' table and the route) moves it..
+
+## 1. The trunk merged at 2dcb5725, before the step
+
+The trunk brought package 128's tide by `math.hypot` (carried fault 74's patch), package 148 (the
+outside agent's door, with its harbour page), the polacre's clew (P-9) and package 138.
+
+- **One pin met: the trade in thick weather** (`tests/test_captain_trials.py`), moved by step 3's
+  colours by the hour and by the tide's patch. It was sailed whole on the trunk, on step 3 and on
+  the merged tree, each log written out line by line.
+
+| The pin | Step 3 | The trunk | Merged |
+|---|---|---|---|
+| `TRIAL_TRADE_THICK_LINES` | 432 | 429 | 430 |
+| `TRIAL_TRADE_THICK_DIGEST` | 5352bffc8784e977 | ef35633f381e890a | 874691eb314a7cdd |
+
+  - Against the trunk, the merged log is the trunk's with step 3's colours line added: "The
+    colours hauled down at sunset." (50976).
+  - Against step 3, it is step 3's with the tide patch's moves: 61 lines out and 59 in, as the
+    trunk's notes give them.
+  - Nothing else differs. Both sides' notes are kept beside the figures, and
+    `docs/dev/TuningNotes.md` has the merge's own section.
+- **`docs/dev/TuningNotes.md`** conflicted in prose: the trunk's sections first, then step 3's.
+- **What met in the harbour (nudge 276 asked):** package 148 changed `client/harbour.html`,
+  `client/harbour.js`, `client/harbour-words.js` and `freesail/ui/harbour.py`. They merged by
+  themselves, and step 3b's group, route and sentences were written onto them.
+  - The step adds a group of its own to the settings tab and a route of its own.
+  - It changes none of package 148's lines.
+  - Its sentences are added to the file package 148 also added to (`harbour-words.js`), which the
+    page's words test holds whole: every control with its sentence.
+
+## 2. The step as built
+
+- **The view's table** (`freesail/settings.py`, `DEFAULTS["view"]`):
+  - an entry for each part drawn: the light, the shadows, her lanterns, the flashes, the smoke,
+    the flags as cloth, the sails held by her masts, the ships in sight, the coast and the
+    seaway (`VIEW_PARTS`), and the hull's light (`HULL_LIGHTS`: flat or smooth);
+  - every part on and the light flat by default, as the owner played the pilot (nudge 205);
+  - each part checked as on or off, the light as one of its two words, and a name that is no part
+    of the view refused, each in words;
+  - a settings file without the table reads as every part on (`view_table`).
+- **The route** (`GET /api/harbour/view`, `freesail/ui/harbour.py`): the view's table alone,
+  each part's name with on or off and the hull's light. It names no place and no other setting:
+  the payload test by value holds it so (section 3).
+- **The harbour's form** (`client/harbour.html`): a group for the new view on the settings tab,
+  a box for each part and a choice for the hull's light. It is read and kept by the form's own
+  `data-set` fields and save, as the form's other settings are; a sentence for each control is
+  in `client/harbour-words.js`.
+- **The page's read** (`client/app.js`, `readSettings`): the table is fetched when the page
+  opens, under the address switches.
+  - A part is drawn as its address switch says; with no switch, as its setting says; with
+    neither, on. An address switch wins over the setting for that page.
+  - The parts step 3 built are the light, the shadows, her lanterns, the sails held by her masts,
+    and the hull's light.
+  - The whole table is kept (`glView.parts`), where each later step reads its own part. A part
+    not yet built is read and changes nothing.
+  - `FreeSailApp.parts()` gives a test the table as the page read it.
+- **Not settings,** as the plan has it: the brackets and the backslash, the orbit's lock, the fixed
+  view and back, the drag, the wheel and the double-click. The view itself joins the table only
+  when the owner switches the default (nudge 206).
+- **Pictures:** none. With every part on, nothing drawn changes.
+
+## 3. Its tests
+
+- `tests/test_settings.py`:
+  - the table's defaults, every part on and the light flat;
+  - a file without the table read as every part on;
+  - a part and the hull's light kept and read back;
+  - a part that is not on or off, a name that is no part, and a third word for the light, each
+    refused in words with nothing written.
+- `tests/test_view_payload.py`: the route by value. Its fields are the parts and the light; no
+  path, place or other setting appears, though the file names a place.
+- `tests/test_ship_gl_frame.py`, in Chromium:
+  - each part step 3 built, set off, drawn off, and the smooth light; with no file, every part on
+    and the light flat;
+  - an address switch winning over the setting, on over off and off over on;
+  - the parts not yet built, set off, read by the page and changing nothing it draws.
+  - `PARTS_BUILT` is the list each later step adds its part to.
+- `tests/test_harbour.py`, in Chromium: two boxes unticked and the smooth light chosen on the
+  settings tab, kept by the form's save, read back from the file and from the route, and shown as
+  kept when the page opens again.
+
+## 4. Runs
+
+On f7b2be97, with its tree on the path (`freesail.__file__` printed), four workers:
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree.
+- **The tests it adds or touches, fast and slow (`--slow`), in a browser:**
+  - the settings, the payload test by value and the frame test;
+  - `tests/test_ship_gl.py` and `tests/test_harbour.py`, which the cloud's fast tier runs without
+    a browser (carried fault 145; nudge 276);
+  - `tests/test_captain_trials.py`, the merge's pin.
+  - 176 tests: 176 passed, none skipped.
+- **Planted:** with the page's read of the table taken out of `client/app.js`, the page's three
+  tests fail, each waiting on a table never read; restored, they pass.
+- The trunk has moved since 2dcb5725 in documents alone (6789fa53, 96a7e011), so it is not merged
+  again here; hash B, next, takes it.
+
+## 5. Files
+
+`freesail/settings.py`, `freesail/ui/harbour.py`, `client/harbour.html`, `client/harbour-words.js`,
+`client/app.js`, `tests/test_settings.py`, `tests/test_view_payload.py`,
+`tests/test_ship_gl_frame.py` and `tests/test_harbour.py`. The plan names all but
+`client/harbour-words.js`, the page's words file, without which the harbour's words test fails for a
+control with no sentence. The merge touches `tests/test_captain_trials.py` and
+`docs/dev/TuningNotes.md`.
+
+## 6. Where the steps stand
+
+- **Step 3 (hash A)** at 77117259 is with the lead's two readers (nudge 277).
+- **Step 3b (hash A2)** stands named here.
+- **Next is hash B** (steps 4 and 5, built): merged onto this hash, its tests run, named.
+- **Then C** (step 6 built, step 7 to build) **and D** (steps 8 and 9).
+- **Step 9's whole run:** expected on 21 December, a forecast.
+
 # Package 135, step 3 named: its tiers and mends, fault 139, the trunk at df12365a (report)
 
 The pilot's builder, 18 December 2026, for the lead. The orders are the coordinating session's,
