@@ -4427,7 +4427,18 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # Brest pilot's cutter right ahead stands towards us." (96000), "The Brest pilot's cutter
 # right astern bears down on us." (97200) and "The cutter abeam to starboard bears down on us."
 # (117360)
-GATE_5C_MERCHANT_LINES = 3144  # 3139 at 90 faults 79-81 (3134 at 98 step 5, 3107 at 65 step 3)
+# package 134 (carried fault 96), the pilot's let-go: seven lines more, its entry in the book
+# (2 at tick 0), its three holds (16260 "...109 miles by account...", 109980 "...the speed is 1
+# knots, not over 2 knots." and 112800 "...3 miles by account...") and its use at 100560 (2:
+# "By standing order 'let go at his warning': coming to an anchor." and its wait behind the
+# coming to anchor that "in the road" ordered at 100311, which lets her go as on the trunk);
+# fault 81's belay at 101524 belays that waiting order too (3146 on its own branch). Every
+# moment the same: the let-go at 100616 in eight fathoms and a half, the Goulet at 112142, the
+# tin sold at 124710
+# the two together, sailed on the merged tree (the trunk 74cea572 with the road): 3151, the
+# trunk's 3144 and the let-go's seven; against the trunk the log differs by the let-go's seven
+# lines and the belay's words alone, and 136's five lines stand at their ticks
+GATE_5C_MERCHANT_LINES = 3151  # 134 and 136 (3144 at 136, 3146 at 134, 3139 at 90 faults 79-81)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4456,7 +4467,10 @@ GATE_5C_MERCHANT_DIGEST = (
     # the 3,134 lines' words, every tick and every kind the same: was a0147facde00afaa
     # package 136, pass 2: the lookout's five lines (GATE_5C_MERCHANT_LINES's), every other
     # line, tick and figure the same: was fdae7756e8885464
-    "1523532f018480c4"
+    # package 134, the pilot's let-go (GATE_5C_MERCHANT_LINES's seven lines and one belay's
+    # words), every moment the same: 2b2a2783387bd7de on its own branch
+    # the two together (GATE_5C_MERCHANT_LINES's): was 1523532f018480c4 on the trunk at 136
+    "9af0040e9721e5bb"
 )
 
 
@@ -5221,7 +5235,11 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # package 136, pass 2: the merchant passage's five lines of the lookout, as
     # GATE_5C_MERCHANT_DIGEST's, every other line, tick and figure the same: was
     # f6b4bac4104526ad
-    "5ad83f27ccd6e5f9"
+    # package 134, the pilot's let-go: the merchant passage's seven lines and one belay's
+    # words, as GATE_5C_MERCHANT_DIGEST's (her log, the station's lines aside, is the book's
+    # line for line): 861c16665c7f8fee on its own branch
+    # the two together (GATE_5C_MERCHANT_DIGEST's): was 5ad83f27ccd6e5f9 on the trunk at 136
+    "9753920965f6a76c"
 )
 
 
@@ -11575,18 +11593,20 @@ def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_r
     digest. Her lowest port with a gun in it, on her drawn hull: the brig's 17.5, the cutter's
     14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
     the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
-    guarda-costa tartane's 14.53, the Diana's 18.50 and the Concepción's lower deck's 11.33
-    degrees (±0.05; the guarda-costa's and the Diana's since package 90's files, the
-    Concepción's since hers). With no roll, no port of that deck shut half a degree below that
-    heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4 and 6 of the
-    deck's lee ports; with a
+    guarda-costa tartane's 14.53, the Diana's 18.50, the Concepción's lower deck's 11.33 and the
+    polacre of war's 12.80 degrees (±0.05; the guarda-costa's and the Diana's since package 90's
+    files, the Concepción's since hers, the polacre of war's since hers: 8.36 while her file was
+    laden as the trader, 12.80 floating lighter, the owner's P-6). With no roll, no port
+    of that deck shut half a degree below that heel, and that port shut a degree above it, with
+    4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6 and 3 of the deck's lee ports; with a
     roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's
     amplitude, by the same counts. Her weather side open throughout; upright with no roll, every
     port open again once the minute's hold has run (the lead's ruling of 2026-11-06; at once
     before it). Measured on the owner's machine, 2026-11-05, at L3; the *Neufchatel*'s line
     2026-11-07, at her landing (B2); the 74's 2026-11-10, at her step 4 (B7) and again at its
     review's re-trace (10.38 to 10.35), her truth 7-195
-    being her step 6's; the guarda-costa tartane's 2026-11-20, at her file (package 90).
+    being her step 6's; the guarda-costa tartane's 2026-11-20, at her file (package 90); the
+    polacre of war's 2026-12-10, at hers (package 90).
     She is built with no fit named, so that the row's fit is her file's
     default (since L3's review: the fit was named, and the line could not fail)."""
     from tests.test_lee_ports import HOLD, ROLL_SET_DEG, _in_a_sea, _open_then_shut
@@ -11656,13 +11676,14 @@ def test_truth_7_190_covers_every_armed_file():
     """7-190 is of every armed file: each file of `data/ships` whose default fit carries a gun
     in a port (`ports.PORT_PLACES`) is a row of `LOWEST_LEE_PORT`, and no row is of a file that
     carries none, so that a ship file added or rearmed is not passed by in silence. Today the
-    twelve: the brig, the cutter, the frigate-36, the merchant brig, the privateer schooner, the
+    thirteen: the brig, the cutter, the frigate-36, the merchant brig, the privateer schooner, the
     razee and the 64 (since L3's review), the *Neufchatel* (package 75, B2), the 74 (package 75,
     B7; old: eight files), the guarda-costa tartane (package 90, the tartane's builder), the
     Diana (package 90, her builder; old: nine files) and the Concepción (package 90, her
     builder; old: ten files, then eleven with the Concepción's or the guarda-costa tartane's);
-    the bilander's guns are her armed fit's, not her default (unarmed), and the tartane trader
-    has none. Drafted in
+    and the thirteenth, the polacre of war (package 90, her builder; old: twelve files); the
+    bilander's guns are her armed fit's, not her default (unarmed), and the tartane trader and
+    the polacre trader have none. Drafted in
     `tests/test_lee_ports.py` and moved here at Phase 5, as above."""
     from freesail.combat import ports
     from freesail.ship.loader import load_ship
@@ -11675,8 +11696,8 @@ def test_truth_7_190_covers_every_armed_file():
     }
     assert armed == {row[0] for row in LOWEST_LEE_PORT}
     # old: 9 before the Diana's file, 10 with it, 11 with the Concepción's or the guarda-costa
-    # tartane's
-    assert len(armed) == 12
+    # tartane's, 12 with both, before the polacre of war's
+    assert len(armed) == 13
 
 
 def test_truth_7_191_an_indiaman_holds_her_colours_through_a_merchantmans_striking_broadside():
@@ -18636,7 +18657,10 @@ def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her
     at 4.5 E and the open Sardinian sea, her landfall the high land of the Seven Capes, Mount
     Edough and Cape de Fer, round Cape de Garde by its offing to the anchorage under the
     Fort Genois, where she anchors on mud mixed with sand (Bérard 1837, p. 131) within two
-    days and a half (at 16:08 on the 22nd at seed 7), without touching ground."""
+    days and a half (at 16:08 on the 22nd at seed 7), without touching ground. Her book's
+    anchoring is ordered once at seed 7 by any of the books tried, so the double order and
+    the stale cast it was mended against are caught by the built cases beside this truth
+    (`test_truth_7_519_bona_anchors_by_her_book_once_in_good_water_however_her_hands_stand`)."""
     from freesail.world.geo import bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
@@ -18654,12 +18678,170 @@ def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her
     anchored = [e for e in w.log if e.kind == "ship.anchored"]
     assert len(anchored) == 2  # off Port Mahon at the start, under the Fort Genois
     assert anchored[1].tick <= 60 * 3600
+    # package 134: the anchor goes by the lead under seventeen fathoms, ordered once (at seed
+    # 7: by the cast of fourteen fathoms and three quarters at 212244, entering the distance at
+    # 212350; let go at 212740 in twelve fathoms and a half, five times the depth veered)
+    by_book = [
+        e
+        for e in w.log
+        if e.kind == "order.accepted"
+        and e.text == "By standing order 'at the anchorage': coming to an anchor."
+    ]
+    assert len(by_book) == 1 and by_book[0].tick < anchored[1].tick
+    cast = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick][-1:]
+    assert cast and cast[0].data["depth_m"] is not None
+    assert cast[0].data["depth_m"] < units.fathoms_to_m(17.0)
+    assert "five times the depth" in anchored[1].text
+    assert anchored[1].data["scope_fathoms"] < 5 * 17.0
     assert {"balearics", "sardinian-sea"} <= regions
     _, off = bearing_and_distance(w.position, w.chart.feature("fort-genois-anchorage").position)
     assert off < 0.6 * units.NAUTICAL_MILE
     assert any("mud mixed with sand" in e.text for e in w.log if e.kind == "sounding")
     seen = {e.text for e in w.log if e.kind == "lookout.sighting"}
     assert any("Seven Capes" in t for t in seen) and any("Cape de Fer" in t for t in seen)
+
+
+def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile():
+    """The reader's run of the road sent back (18 December): Bona at seed 7, the player
+    calling all hands at 211,530, five minutes before she comes within the mile of the
+    anchorage. On 6b38078a's book the lead stopped at 252 hands on deck, no cast was hove
+    inside the mile, the anchoring never fired, and she took the ground at 214,074 a mile
+    beyond the anchorage; the trunk's book let go at 212,896 in ten fathoms and a half. Her
+    book now goes on casting, is ordered once by a fresh cast under seventeen fathoms (at
+    212,350, the cast of fourteen and three quarters), and lets her go at 212,740 in twelve
+    and a half, never aground."""
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    root = Path(__file__).resolve().parents[1]
+    sf = load_scenario(root / "data" / "scenarios" / "bona.yaml")
+    w = make_scenario_world(sf, seed=7)
+    begin(w, sf)
+    while w.clock.tick < 211530:
+        w.run(min(600, 211530 - w.clock.tick))
+    assert w.submit("call all hands").kind == "crew.order"
+    for _ in range(6 * 6):
+        w.run(600)
+        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground") and e.tick > 211530]:
+            break
+    w.run(600)
+    assert not [e for e in w.log if e.kind == "ship.aground"]
+    anchored = [e for e in w.log if e.kind == "ship.anchored" and e.tick > 211530]
+    assert len(anchored) == 1 and anchored[0].tick <= 212896  # no later than the trunk's
+    by_book = [
+        e
+        for e in w.log
+        if e.kind == "order.accepted"
+        and e.text == "By standing order 'at the anchorage': coming to an anchor."
+    ]
+    assert len(by_book) == 1 and by_book[0].tick < anchored[0].tick
+    casts = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick]
+    assert casts[-1].tick > 211884  # a cast hove inside the mile, after all hands came up
+    assert casts[-1].data["depth_m"] < units.fathoms_to_m(17.0)
+    assert anchored[0].data["scope_fathoms"] >= 5 * 10.5  # the trunk's water or better
+    assert not [e for e in w.log if "hands on deck" in e.text and e.kind == "standing.held"]
+    _, off = bearing_and_distance(w.position, w.chart.feature("fort-genois-anchorage").position)
+    assert off < 0.6 * units.NAUTICAL_MILE
+
+
+# Package 134, the road sent back once (the lead's list of 18 December, 01:00): Bona's own
+# anchoring lines from her book, the frigate standing in for the anchorage under the Fort
+# Genois at four knots from a mile and three tenths off, the wind abaft the beam. Built, not
+# sailed: some eight seconds a case where the scenario takes minutes, and with a case for
+# each way a book has gone wrong here. The trunk's book (no cast to the order) let go in
+# seven fathoms at 1,220 s, 13b32572's (`at a sounding`) ordered the anchoring twice and let
+# go in five and a half, and 6b38078a's (the lead stopped by a count of hands) put her ashore
+# in two and a half when all hands were called at 240 s, as a careful captain calls them
+# coming into a road.
+BONA_ANCHORAGE = {"lat_deg": 36.9473, "lon_deg": 7.7901}  # sardinian-sea.yaml's anchorage
+
+
+def _bona_anchoring_lines() -> list[str]:
+    root = Path(__file__).resolve().parents[1]
+    names = ("the lead at the anchorage", "at the anchorage", "the lead off Bona")
+    text = (root / "data" / "scenarios" / "bona.orders").read_text(encoding="utf-8")
+    return [
+        ln.strip()
+        for ln in text.splitlines()
+        if any(ln.startswith(f'standing order "{n}"') for n in names)
+    ]
+
+
+def _bona_standing_in(call_all_hands_at: float | None = None, short_by: int = 0) -> World:
+    import dataclasses
+    import hashlib
+    import random
+
+    from freesail.crew.muster import muster
+    from freesail.crew.routine import Routine
+    from freesail.world.geo import destination
+    from tests.test_ports import world_at
+
+    probe = world_at(BONA_ANCHORAGE, chart="atlantic-east")
+    anchorage = probe.chart.feature("fort-genois-anchorage").position
+    start = destination(anchorage, 60.0, 1.3 * units.NAUTICAL_MILE)
+    where = {"lat_deg": start.lat_deg, "lon_deg": start.lon_deg}
+    w = world_at(where, heading=240.0, speed=4.0, wind=120.0, chart="atlantic-east")
+    if short_by:
+        # a company short by so many waisters (a prize crew and a boat away), mustered afresh
+        spec = w.ship.spec.crew
+        stations = {**spec.stations, "waisters": spec.stations["waisters"] - short_by}
+        short = dataclasses.replace(spec, complement=spec.complement - short_by, stations=stations)
+        digest = hashlib.sha256(f"{w.seed}:muster".encode()).digest()
+        stream = random.Random(int.from_bytes(digest[:8], "big"))
+        w.rng._streams["muster"] = stream
+        crew = muster(short, stream, ship_name=w.ship.name)
+        w.ship.extra["crew"] = crew
+        w.ship.extra["routine"] = Routine(crew, w.clock)
+    lines = _bona_anchoring_lines()
+    assert len(lines) == 3
+    for line in lines:
+        assert w.submit(line).kind == "standing.given", line
+    w.submit("set topsails")
+    w.submit("steer 240")
+    called = False
+    while w.clock.tick < 2400:
+        w.run(30)
+        if call_all_hands_at is not None and not called and w.clock.tick >= call_all_hands_at:
+            assert w.submit("call all hands").kind == "crew.order"
+            called = True
+        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground")]:
+            break
+    return w
+
+
+@pytest.mark.parametrize(
+    ("call_all_hands_at", "short_by"),
+    [(None, 0), (240.0, 0), (None, 60), (240.0, 60)],
+    ids=["as-she-comes", "all-hands-called", "short-company", "short-company-all-hands"],
+)
+def test_truth_7_519_bona_anchors_by_her_book_once_in_good_water_however_her_hands_stand(
+    call_all_hands_at, short_by
+):
+    """Truth 7-519's anchoring, built: her book's three anchoring lines bring her to an
+    anchor standing in, ordered once, by a cast under seventeen fathoms, let go in the trunk's
+    seven fathoms or better and never aground, whether all hands are called before she comes
+    within the mile or not, and with a company sixty short (all hands 192, under the 200 that
+    6b38078a's book read as the anchoring ordered). The lead goes on inside the mile until the
+    anchor is down, so that the cast the anchoring reads is always fresh."""
+    w = _bona_standing_in(call_all_hands_at, short_by)
+    assert not [e for e in w.log if e.kind == "ship.aground"]
+    anchored = [e for e in w.log if e.kind == "ship.anchored"]
+    assert len(anchored) == 1
+    by_book = [
+        e
+        for e in w.log
+        if e.kind == "order.accepted"
+        and e.text == "By standing order 'at the anchorage': coming to an anchor."
+    ]
+    assert len(by_book) == 1 and by_book[0].tick < anchored[0].tick
+    casts = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick]
+    assert casts and casts[-1].data["depth_m"] is not None
+    assert casts[-1].data["depth_m"] < units.fathoms_to_m(17.0)
+    assert by_book[0].tick - casts[-1].tick <= 60  # the cast it was ordered by is fresh
+    # let go in seven fathoms or more: her scope is five times the depth she let go in
+    assert "five times the depth" in anchored[0].text
+    assert anchored[0].data["scope_fathoms"] >= 5 * 7.0
 
 
 # Package 60: a ship bought, and the player's ship changed in play (truths 7-480 onward;
@@ -20495,11 +20677,12 @@ def test_truth_7_590_the_ranges_audit_by_the_readers_road_is_its_known_list():
     """Package 103a, the ratchet: the tree seeded through the game's own readers on a day
     in every year from 1792 to 1825 and on the days either side of every date the data
     names makes the findings of the known list (`tools/range/audit-known.yaml`) and no
-    other: 62 mechanical (60 before the Diana's file, package 90, whose default fit of 1810 is
+    other: 63 mechanical (60 before the Diana's file, package 90, whose default fit of 1810 is
     `v-fit-ahead:corvette-20` as the other hulls' are; 61 until package 116 moved the cruiser's
     prize keys under `thresholds:` and `v-nation-unknown:cruiser.stations` left the list; 61
     before the Concepción's file, package 90, whose default fit of 1797 is
-    `v-fit-ahead:three-decker`; the
+    `v-fit-ahead:three-decker`; 62 before the polacre's two files, package 90, the war file's
+    default fit of 1800 `v-fit-ahead:polacre-of-war`; the
     code's own years and the one finding only a whole world
     makes left to the audit's own test), among them the three wars of June 1805 in force
     before their own beginnings and before the prize court at peace, and 38 that rest on
@@ -20515,8 +20698,8 @@ def test_truth_7_590_the_ranges_audit_by_the_readers_road_is_its_known_list():
     cheap = {k for k, e in known.items() if e.get("sweep") != "full" and k[0] in letters}
     assert audit.keys() == cheap - {"w-block-unread"}
     # 60 before the Diana's file (package 90); 61 before package 116 (the cruiser's keys); 61
-    # before the Concepción's file (package 90)
-    assert len(audit.keys(A.MECHANICAL)) == 62
+    # before the Concepción's file (package 90); 62 before the polacre's two (package 90)
+    assert len(audit.keys(A.MECHANICAL)) == 63
     assert len(audit.keys(A.REFERENCE)) == 38
     for foe in ("france", "spain", "batavian-republic"):
         pair = "+".join(sorted(("britain", foe)))
@@ -23441,10 +23624,14 @@ _MUSTERED_BEFORE_119 = {
 # Diana's (package 90, her builder): 71 and 70, her odd main top, mizzen top and afterguard
 # watched by turns. The Concepción's (package 90, her builder): 398 and 398. The tartane's
 # (package 90, the tartane's builder): the trader 4 and 3, the boy to the starboard (her bill
-# mended at the lead's nudge 41), the guarda-costa 15 and 14. Old: none.
+# mended at the lead's nudge 41), the guarda-costa 15 and 14. The polacre's (package 90, her
+# builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. Old:
+# none.
 _MUSTERED_AFTER_119 = {
     "coastguard-tartane.yaml": (15, 14),
     "corvette-20.yaml": (71, 70),
+    "polacre-of-war.yaml": (31, 31),
+    "polacre.yaml": (6, 6),
     "tartane.yaml": (4, 3),
     "three-decker.yaml": (398, 398),
 }
@@ -23484,7 +23671,9 @@ def test_truth_7_700_every_ship_files_two_watches_are_equal_or_one_apart():
     (`_MUSTERED_AFTER_119`), the Diana's 141 seamen and soldiers 71 and 70 (package 90; old: the
     eighteen files alone, every file of the tree), the Concepción's 796, 398 and 398 (package 90;
     old: the Diana's alone), and the tartane trader's seven 4 and 3 and the guarda-costa's 29 15
-    and 14 (package 90; old: the Diana's alone, then with the Concepción's)."""
+    and 14 (package 90; old: the Diana's alone, then with the Concepción's), and the polacre
+    trader's twelve 6 and 6 and the polacre of war's 62 31 and 31 (package 90; old: the four
+    before them)."""
     import glob
 
     from freesail.crew.model import Watch

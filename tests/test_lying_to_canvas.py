@@ -128,15 +128,23 @@ def _hove_to(world) -> int:
 
 def test_the_rule_reaches_the_polacre_alone(probe_file):
     """No committed ship has a whole lateen forward of the yards she lays to the mast
-    (`scripts.lateens_forward_of`), so that every committed ship heaves to as before; the polacre
-    probe's fore lateen is reached, and her mizen lateen abaft them (`scripts.lateens_abaft_of`).
-    The brig the probe is rigged from is not reached. Before, the body read the brig alone and
-    never the probe its docstring named (the lead's nudge 233)."""
+    (`scripts.lateens_forward_of`) but the polacre's two files, her fore lateen before her square
+    pole main, so that every other committed ship heaves to as before; nor abaft them
+    (`scripts.lateens_abaft_of`) but her mizen lateen in the same two. The polacre probe's fore
+    lateen is reached, and her mizen lateen abaft them. The brig the probe is rigged from is not
+    reached. Before, the body read the brig alone and never the probe its docstring named (the
+    lead's nudge 233). Old, before her two files: no committed file reached by either (measured on
+    her branch with the heave-to merged, 2026-12-18)."""
+    forward, abaft = {}, {}
     for path in sorted((ROOT / "data" / "ships").glob("*.yaml")):
         ship = load_ship(str(path))
         yards = scripts.yards_to_back(ship)
-        assert scripts.lateens_forward_of(ship, yards) == [], path.name
-        assert scripts.lateens_abaft_of(ship, yards) == [], path.name
+        if ahead := scripts.lateens_forward_of(ship, yards):
+            forward[path.name] = [sl.id for sl in ahead]
+        if aft := scripts.lateens_abaft_of(ship, yards):
+            abaft[path.name] = [sl.id for sl in aft]
+    assert forward == {"polacre-of-war.yaml": ["fore.lateen"], "polacre.yaml": ["fore.lateen"]}
+    assert abaft == {"polacre-of-war.yaml": ["mizzen.lateen"], "polacre.yaml": ["mizzen.lateen"]}
     brig = load_ship(str(ROOT / "data" / "ships" / "brig.yaml"))
     assert scripts.lateens_forward_of(brig, scripts.yards_to_back(brig)) == []
     probe = load_ship(str(probe_file))
@@ -403,7 +411,7 @@ def test_lying_to_under_more_than_her_canvas_her_watch_names_heave_to_which_take
     assert not [k for k, _ in said if k == "ship.hove_to"]
     failed = said[-1][1]
     assert failed.startswith(
-        "Could not heave to: she will not lie to in her band on the starboard tack:"
+        "Could not heave to: she will not lie to on the starboard tack, and "
     ), failed
     assert failed.endswith("'Wear ship' fills her on the other tack, and she stands on."), failed
     assert "hove_to" not in ship.extra
@@ -542,9 +550,9 @@ AS_SHE_WEIGHS = {
         "they are set.",
         (
             "evolution.failed",
-            "Could not heave to: she will not lie to in her band on the starboard tack: she has "
-            "fallen off, her head seven points from the wind; the main topsail left aback and the "
-            "helm amidships. 'Wear ship' fills her on the other tack, and she stands on.",
+            "Could not heave to: she will not lie to on the starboard tack, and has fallen off, "
+            "her head seven points from the wind; the main topsail left aback and the helm "
+            "amidships. 'Wear ship' fills her on the other tack, and she stands on.",
         ),
     ),
     15.0: (
@@ -563,10 +571,10 @@ AS_SHE_WEIGHS = {
         "staysail set.",
         (
             "evolution.failed",
-            "Could not heave to: she will not lie to in her band on the starboard tack: she has "
-            "come up, her head six points from the wind, forereaching at two knots and a half; the "
-            "main topsail left aback and the helm amidships. 'Wear ship' fills her on the other "
-            "tack, and she stands on.",
+            "Could not heave to: she will not lie to on the starboard tack, and has come up, her "
+            "head six points from the wind, forereaching at two knots and a half; the main topsail "
+            "left aback and the helm amidships. 'Wear ship' fills her on the other tack, and she "
+            "stands on.",
         ),
     ),
 }
@@ -799,10 +807,10 @@ def test_in_the_wind_she_was_settled_in_she_is_never_said_hove_to_and_the_limit_
     assert not [k for k, _ in said if k == "ship.hove_to"]
     assert said[-1] == (
         "evolution.failed",
-        "Could not heave to: she will not lie to in her band on the starboard tack: she lies with "
-        "her head five points from the wind, forereaching at a knot and a half; the main topsail "
-        "left aback and the helm amidships. 'Wear ship' fills her on the other tack, and she "
-        "stands on.",
+        "Could not heave to: she will not lie to on the starboard tack, and lies with her head "
+        "five points from the wind, forereaching at a knot and a half; the main topsail left "
+        "aback and the helm amidships. 'Wear ship' fills her on the other tack, and she stands "
+        "on.",
     )
     assert round(off / units.rad_to_deg(units.POINT)) == 5, off
     assert round(way * 2.0) / 2.0 == 1.5 and not _in_band(way, off), (way, off)
