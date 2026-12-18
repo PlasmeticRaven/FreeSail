@@ -216,7 +216,14 @@ TRIAL_STATION_GALE_DIGEST = (
     # e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now; the same 1749 lines at
     # the same ticks with the same data, one text changed: the wear at 36704, "Wore ship; braced
     # sharp up on the larboard tack, heading NNW (338°)." ends "; she has sternway yet."
-    "ae39c66eeca93425"
+    # Package 90, the waits said as they are (the lead's nudge 259, item (b)), words alone:
+    # ae39c66eeca93425 on the trunk `1b2f4da6`, 6e199c2f176f357e now; the same 1749 lines at the
+    # same ticks with the same data, three texts of the braces' wait changed: "... behind 'box
+    # off', which the hands are still at." ends "which waits its turn." (51559), "... behind
+    # 'tack ship' and the same work, which the hands are still at." is "... behind 'tack ship',
+    # which the hands are still at, and the same work, which waits for hands." (56026), and
+    # "... behind 'wear ship', which the hands are still at." ends "which waits its turn." (57874)
+    "6e199c2f176f357e"
 )
 
 
