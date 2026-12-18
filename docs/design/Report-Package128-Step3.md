@@ -185,6 +185,17 @@ Ten tests failed there. Test by test, what this step does for each:
 
 All ten are covered: four by the mark, six mended. Each of the six passed on Windows in this step's whole runs before package 136 reached the trunk (48760378357 and 48862071921). With package 136 in, three of them rest on days it moved (the trade stranger, the trade in thick weather, the intent passage). Whole-suite run 50137689627 on 10299967 read them on Windows: the trade stranger and the trade in thick weather passed as pinned; the intent passage's line count had moved by package 136's three lines and is re-pinned (above). In that run the other nine of the ten passed or failed as marked: fault 88's four expected failures on Windows shard 0, the station in a gale, gate 5b's schooner and the harbour's maker green.
 
+## The third merge: "the checks trimmed" and what it met (the trunk at 63869774)
+
+The checks' own change (its report: `Report-Package128-Checks.md`) reached the trunk first, from a branch of its own, and this step met it in the two workflow files, which are this step's on both sides:
+
+- `whole-suite.yml`: this step's browser on each slow shard, its guard step and `--max-worker-restart 0` on both systems, with the checks' Windows fast tier.
+- `ci.yml` is the trunk's; the shards' own line now lives in `fast-tier.yml`, and this step's `--max-worker-restart 0` on both systems is carried into it (the trunk had it on Windows alone).
+
+The lead's reader's four findings on the checks, answered here: (a) the flag carried across, and `tests/test_workflows.py` holds the shards' whole line flag for flag; (b) the test also holds the steps by name and order, the lint's condition, that the tests' step has no condition, and the junit upload's `always()`; (c) the whole suite's Windows fast tier is not run when the slow shards run on Windows too, where they run both tiers; (d) the test's matcher now reads `*` as GitHub does, crossing no slash, and says that no builder is to be given a branch named `claude/trial-<anything>`.
+
+The trunk also brought package 90's tack reading (the station in a gale's digest and the lee shore's one line moved by it) and package 144. Whether the tide's patch moves either of those pins is read from the slow files run on the merged tree; the figures are in the reporting message.
+
 ## What was not done, and what is open
 
 - From the readers, left as it is: a door that ends of itself between `stop()`'s look and its mark is marked stopped (the trunk's own order; under a millisecond wide by the lead's reader's measure). The other two the third reader left are since answered: `say()` to a gone door, and the test of a released door that outlives its grace.
