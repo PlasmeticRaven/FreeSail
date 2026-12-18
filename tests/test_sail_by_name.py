@@ -245,7 +245,10 @@ def test_the_boat_is_sent_to_a_sail_named_as_the_lookout_names_her_and_the_refus
     assert e.kind in ("evolution.started", "order.accepted"), e.text
     assert w.dealings.boat.away, e.text
     started = [x for x in w.log if "alongside her in some" in x.text]
-    assert started and "Lynx" in started[-1].text, [x.text for x in w.log[-3:]]
+    # which brig is read from the errand's own record, the Lynx's id; her people name her as
+    # they make her out, never by a name not had (the lead's nudge 290; was: "Lynx" in the words)
+    assert started and started[-1].data.get("ship") == w.vessels.find("Lynx").id, started
+    assert "the merchant brig" in started[-1].text and "Lynx" not in started[-1].text
 
 
 def test_the_manned_boat_pulls_for_the_sail_by_the_lookouts_words():
