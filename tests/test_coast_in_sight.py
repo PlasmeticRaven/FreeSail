@@ -227,3 +227,20 @@ def test_no_coast_on_the_endless_plane():
         7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario(wind_speed_kn=12.0)
     )
     assert V.coast_view(w) is None
+
+
+def test_at_a_built_pieces_edge_the_stand_in_meets_the_built_heights():
+    """Where a built piece ends on land (Roldán's flank at the west edge of Cartagena's built box),
+    the stand-in rises to meet the built heights over `BLEND_M` and falls back, so that no wall
+    stands at the edge (the plan's section 2). Between a built cell and a stand-in cell beside
+    it, measured from her near that edge: the near ring's median step 58.9 m against 138.7 m
+    with the stand-in left unmet, the middle ring's 14.5 m against 111.0 m."""
+    w = _world(37.585, -1.05)
+    steps = []
+    for r in _rings(V.coast_view(w))[:2]:
+        k, h = r["kind"], r["h"]
+        a, b = k[:, :-1], k[:, 1:]
+        edge = ((a == V.BUILT) & (b == V.STAND_IN)) | ((a == V.STAND_IN) & (b == V.BUILT))
+        assert edge.sum() > 20
+        steps.append(float(np.median(np.abs(h[:, :-1] - h[:, 1:])[edge])))
+    assert steps[0] < 90.0 and steps[1] < 40.0, steps

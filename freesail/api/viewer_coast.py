@@ -59,6 +59,7 @@ STAND_IN_M = 3.0  # the stand-in's shore above the tide now (judgement)
 # height, its foot at `RISE_SLOPE` times its height from its place, or its extent if wider
 STAND_IN_KINDS = frozenset({"headland", "hill", "island", "mountain", "peak", "cape", "cliff"})
 RISE_SLOPE = 4.0
+BLEND_M = 300.0  # the stand-in met at a built piece's edge over this band (judgement)
 BLOCK = 128  # a kept block of a layer, cells a side
 BLOCKS_KEPT = 256
 
@@ -240,6 +241,7 @@ def coast_from(
                 d = np.hypot(north - fn, east - fe)
                 bump = fh * 0.5 * (1.0 + np.cos(np.pi * np.minimum(d / foot, 1.0)))
                 h = np.maximum(h, bump.astype(np.float32))
+            h = _met_at_the_edge(h, heights, kind, cell / sub)
             heights[stand] = h[stand]
         dist = np.hypot(north, east)
         seen = (dist <= reach) & (heights > _hidden_m(dist))
@@ -269,6 +271,30 @@ def coast_from(
         )
         inner = half
     return {"tick": int(tick), "rings": rings}
+
+
+def _met_at_the_edge(
+    stand: np.ndarray, heights: np.ndarray, kind: np.ndarray, spacing: float
+) -> np.ndarray:
+    """The stand-in's heights met at a built piece's edge (the plan's section 2): within
+    `BLEND_M` of built land it rises to the highest built height beside it and falls back to its
+    own over the band, so that no wall stands at the edge. The built heights are never changed."""
+    steps = int(math.ceil(BLEND_M / spacing))
+    near = np.where(kind == BUILT, np.nan_to_num(heights, nan=0.0), -np.inf).astype(np.float32)
+    away = np.where(kind == BUILT, 0.0, np.inf).astype(np.float32)
+    for k in range(1, steps + 1):
+        padded = np.pad(near, 1, constant_values=-np.inf)
+        grown = np.maximum.reduce(
+            [near, padded[:-2, 1:-1], padded[2:, 1:-1], padded[1:-1, :-2], padded[1:-1, 2:]]
+        )
+        reached = np.isinf(away) & np.isfinite(grown)
+        away[reached] = k * spacing
+        near = grown
+    w = np.clip(1.0 - away / BLEND_M, 0.0, 1.0)
+    met = stand + (np.where(np.isfinite(near), near, 0.0) - stand) * w
+    return np.where(np.isfinite(away) & (kind == STAND_IN), np.maximum(stand, met), stand).astype(
+        np.float32
+    )
 
 
 def _near_box(boxes: list[dict[str, float]], lat: float, lon: float, half: float) -> bool:
