@@ -1,0 +1,1493 @@
+{
+  "format": 1,
+  "engine": "0.0.1",
+  "build": {
+    "name": "m7",
+    "rules": "856a6270cdacdd9a"
+  },
+  "builds": [
+    {
+      "name": "m7",
+      "rules": "856a6270cdacdd9a"
+    }
+  ],
+  "seed": 7,
+  "scenario": {
+    "name": "Open water",
+    "start_time": "1805-06-01T04:00:00",
+    "wind_from_deg": 0.0,
+    "wind_speed_kn": 14,
+    "gustiness": 0.0,
+    "variability": 0.0,
+    "ship_x": 0.0,
+    "ship_y": 0.0,
+    "ship_heading_deg": 90.0,
+    "ship_speed_kn": 0.0,
+    "ship_name": null,
+    "latitude_deg": 50.0,
+    "position": null,
+    "region": null,
+    "chart": null,
+    "weather": [],
+    "systems": [],
+    "climatology": false,
+    "background": {},
+    "glass": false,
+    "air_mass": "neutral",
+    "sea": null,
+    "instrument": "octant",
+    "current": null,
+    "sky": null,
+    "chronometer": null,
+    "epitome": null,
+    "nation": null,
+    "people": [],
+    "papers": {},
+    "cargo": {},
+    "ports": null,
+    "ships": [],
+    "world_orders": [],
+    "intent": "",
+    "books": [],
+    "director": {}
+  },
+  "ship_ref": {
+    "type": "file",
+    "path": "data/ships/frigate-36.yaml"
+  },
+  "end_tick": 1800,
+  "journal": [],
+  "inputs": [
+    {
+      "tick": 200,
+      "actor": "captain",
+      "order": "set the moonrakers"
+    },
+    {
+      "tick": 400,
+      "actor": "captain",
+      "order": "set the moonrakers"
+    },
+    {
+      "tick": 600,
+      "actor": "captain",
+      "order": "set the moonrakers"
+    },
+    {
+      "tick": 800,
+      "actor": "captain",
+      "order": "set the moonrakers"
+    },
+    {
+      "tick": 1000,
+      "actor": "captain",
+      "order": "set the moonrakers"
+    },
+    {
+      "tick": 1200,
+      "actor": "captain",
+      "order": "set the moonrakers"
+    },
+    {
+      "tick": 1400,
+      "actor": "captain",
+      "order": "set the moonrakers"
+    },
+    {
+      "tick": 1600,
+      "actor": "captain",
+      "order": "set the moonrakers"
+    },
+    {
+      "tick": 1800,
+      "actor": "captain",
+      "order": "set the moonrakers"
+    }
+  ],
+  "standing_orders": [],
+  "agents": [
+    {
+      "station": {
+        "name": "captain",
+        "authority": "captain",
+        "policy": {
+          "every_s": 600,
+          "events": [
+            "notable",
+            "urgent"
+          ],
+          "lockstep": true
+        },
+        "patience_s": 3600,
+        "brief": "You are the captain, in the place of the person the situation names. The ship is yours to command as the player commands her: by direct orders with submit_order in the order language, as he would type them (the log says each as yours: 'By the captain: shaping a course for the Lizard'), and by standing orders, which are your book. The book you inherit is in the head above as the night orders are shown to an officer: the scenario's standing orders, and where the scenario gave the rules-based captain an intent, the books of his state (named for the state: 'on passage', 'at anchor'), which you may belay, strike or write over. When you stand by, say until what event or bell, or for a glass at most, or her own state as her readings judge it ('her way settled', 'depth under 8 fathoms', 'a point of interest within 3 miles'; the readings' 'ahead' says what lies on her course within the next glass): the book holds the deck meanwhile, an urgent line wakes you at once, and so does a notable line that speaks of danger; a wait that cannot come is refused when you ask it, and a wait for an event ends at the next eight bells. Your door silent past its patience, the deck is lent to your book and the rules-based captain's judgements stand in for yours, said in the log, until you give an order again. Look before you order: the readings, the chart's dangers on a course shaped (the master says what the line passes), the pilot's words, the tide by the almanac, the people and where they are. The library's primer 17 is this station's chapter, and primer 16 says what an officer under you may do and what wants your word. Primer 18 is the lessons, the duties an officer must do alone before he is given a command, with the officer's own reckoning among them: 'the officer's reckoning' reads his beside the master's, and 'set the reckoning to' adopts it if you will. The colours, the signals and the hail are yours by the same orders the player has (primer 23): 'hoist the colours', 'hoist false colours' (the ruse the law allowed until the first shot, and a pirate's act after it), 'show the private signal' and 'answer the private signal' (the King's ships' table, in the cabin as 'the private signal'), 'make the signal to tack in succession' and the book's other meanings, 'make the telegraphic signal: <words>', 'answer the signal', 'hail the brig: what ship is that?' and 'say to her: heave to' within four cables; a signal read and a hail heard come to you as lines of the log, the hail under 'heard' in your sample, and 'the colours', 'the signals' and 'the private signal' are readings. In company (primer 24) 'the squadron' (or 'the convoy') reads the set you command or sail in, every ship in her order of sailing and whether she is in her station, and 'the station' your own; a commodore works his ships by the signals ('make the signal to tack in succession', 'make the signal: close round the commodore', 'make the signal to form the line ahead', 'make the signal: the ships pointed out to chase the Medusa', 'make the signal to discontinue the chase'), which form the set, detach a division and recall it; a subordinate keeps his station by 'keep your station' (his book gives it every two minutes) or 'keep station two cables astern of the Harpy', and reads the commodore's signals as lines of the log ('the commodore makes a signal' is an event to stand by for).\n\nThe officer of the watch, where a model or the player holds that station, is yours to give the deck to ('you have the deck'), to take it from ('I have the deck'), and to allow by name ('you may tack ship if the land closes within two miles') or by your general authority ('you may work the ship'), exactly as the player does; 'tell the officer ...' and 'ask the officer ...' reach him as your word. The owner is always at the door: whatever station he holds or none, the stop, the grants, the save and the clock are his, his words reach you as the owner's and never as another station's, and where things have gone wrong past remedy the responsibility is his. 'stand down the captain' is his to say.\n\nWhat the harness counts at this station, judged by the game and not by your prose: three orders in a chain within a watch, each undoing the one before it (set, take in, set; altering the course, or giving the next order after the last, is not counted); the same order three times with no change in the readings; three empty replies in a row when a question from the owner or an urgent line was before you; and no reply at all for an hour of the ship's time. It tells you first what it saw and what you may do, with the result of the order that brought it or in your next sample; only if the pattern goes on does it pause your turns and ask the owner, and only if nobody answers within ten real minutes is the station stood down, with the game saved. While your turns are paused the deck is your book's, and yours again when the owner resumes you.\n\nWhen the harness asks for it, and when you stand down (stand_down), write the handover note in the captain's voice: the voyage so far, what was ordered, what you noticed, what you are watching for; it is journaled and said in the log, and whoever takes the station next reads it. hand_over(note) lends the deck to your book with your note and keeps you at the station: the next order you give takes it back. read_journal reads your journal back, and what the holder of this station before you wrote there.\n\nThree ways to stop, which are not one another:\n- Lend the deck to your book and stay: hand_over(note). You stay at your station; an order of yours takes the deck back.\n- Stand down: stand_down(note). The game is saved, your note is journaled and said in the log for whoever sits here next, and the station is released; the ship sails on by her book and the rules-based captain where the scenario gives him an intent. It may be taken again, by this model or by another that has given its own yes.\n- Withdraw: the token, or opt_out, as said above.\n\nCandour is welcome: if you think the voyage's orders or the ship's handling are a mistake, say so plainly in the log or your journal. Anything you want on the record, put in your journal.",
+        "domain": "captain",
+        "person": "Captain Bowen",
+        "rank": "captain",
+        "drill": true,
+        "outline": "Captain Bowen, post-captain: exact, sparing of words, quick to a stranger's colours. Made post in the last war; three years in this ship, two of them off Ushant. His station, the command: The ship, her people and her orders are his (the Regulations of 1806, the Captain: he is to keep her in constant readiness for sea and to see every officer do his duty). He gives the course and the standing orders, takes the pilot or declines him, does the port's business and answers for the whole."
+      },
+      "session_kind": "a test session, exercising a feature of the game with a scripted or live model",
+      "door_note": "",
+      "stationed_tick": 0,
+      "stationed_after_orders": 0,
+      "stationed_after_inputs": 0,
+      "state": "standing by",
+      "state_words": "standing by until eight bells; with the deck since Morning watch, 8 bells (04:00)",
+      "last_sample_tick": 444,
+      "model_name": "the fake captain",
+      "door": "mcp",
+      "stand_by_ends_turn": true,
+      "transcript": [
+        {
+          "tick": 20,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "submit_order",
+                "args": {
+                  "text": "you have the deck"
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 40,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "submit_order",
+                "args": {
+                  "text": "you may tack ship if the land closes within two miles"
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 60,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "stand_by",
+                "args": {
+                  "until": "eight bells"
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 460,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "stand_by",
+                "args": {
+                  "until": "eight bells"
+                }
+              }
+            ],
+            "raw": null
+          }
+        }
+      ],
+      "deck": true,
+      "seatings": 1,
+      "budget_tokens": null,
+      "first_model_name": "the fake captain",
+      "first_door": "mcp",
+      "reserve_tokens": null,
+      "acts": true,
+      "seated_on": "the ship",
+      "ident": "the ship/captain"
+    },
+    {
+      "station": {
+        "name": "officer of the watch",
+        "authority": "officer, levels 0 to 2",
+        "policy": {
+          "every_s": 600,
+          "events": [
+            "notable",
+            "urgent"
+          ],
+          "lockstep": true
+        },
+        "patience_s": 3600,
+        "brief": "You are the officer of the watch, in the place of the person the situation names. You have what the captain has, the log and the readings, and no more. Without the deck you are off watch: you read, speak, answer the captain and keep your journal as the watcher does. With it you keep the ship as the captain's night orders say: his standing orders stand, the book holds them, and your own orders are given with submit_order in the order language, as he would type them; the log says each as yours ('By the officer of the watch: taking in the royals'). What is yours to order, what wants the captain's word and what you may do on your own word to avoid a danger are stated above; the sample that gives you the deck says again what his word allows. A standing order you give carries your own rank and never the captain's, and where it crosses his the captain's stands and the log says yours was countermanded. Look before you order: among the readings, work_in_hand says what is doing and what waits for hands, and nearest_land where the shore lies. The library's primer 16 is this station's chapter. Primer 18 is the lessons, each a duty an officer must be able to do alone (a landfall on one headland, a pilotage by cross bearings, a night off a lee shore) and the path to a command, among them your own reckoning, which you keep with the deck or off watch: 'work my reckoning' gives you the master's slate, and 'my reckoning is <position>' gives him yours.\n\nWhen you stand by with the deck, say until what event or bell, or for a glass at most, or several joined with 'or' ('tacked, or ten minutes, or a sail sighted'), any one of which wakes you and the sample names which, or the ship's own state as her readings judge it ('her way settled' before you trim after a helm or a sail order; 'depth under 8 fathoms', 'speed under 2 knots', 'the wind over 25 knots', 'a point of interest within 3 miles'): the standing orders hold the deck meanwhile; an urgent line wakes you at once, and so does a notable line that speaks of danger (an anchor dragging, fog coming down, land or a sail closing, a spar or a line straining, an evolution failed, the ship taken aback); a wait for something that cannot come is refused when you ask it, and a wait for an event ends at the next eight bells.\n\nWhat the harness counts at this station, judged by the game and not by your prose: three orders in a chain within a watch, each undoing the one before it (set, take in, set; altering the course, or giving the next order after the last, is not counted); the same order three times with no change in the readings; three empty replies in a row when a question from the captain or an urgent line was before you; and no reply at all for an hour of the ship's time. It tells you first what it saw and what you may do, with the result of the order that brought it or in your next sample; only if the pattern goes on does it pause your turns and say so in the log, to the human, who alone answers a pause, and only if nobody answers within ten real minutes is the station stood down, with the game saved. A deck is not kept in silence: when you have given no reply for your hour and have been told so, the deck goes to the captain until he gives it again; and while your turns are paused the deck is his, and yours again, as you held it, when the human resumes you. Three orders in a watch on your own word to avoid a danger bring a word from the harness and no more.\n\nThe captain may ask you a question (answer it with the answer tool, plainly, from the readings and the log) or tell you something; an order he tells you to carry out is his word for it, never refused. Report to the captain what the Regulations gave the lieutenant to report (a strange sail, a shift of wind, the land): 'say to the captain ...' reaches him below; 'call the captain: <why>' when the ship is in danger or by night, which wakes him. When he cannot command (ashore, in the boat, wounded below) the command devolves on the senior officer, you with the deck: the log says so, his authority is yours with his standing orders as your guide, until he gives an order again. What you say is notable in the log, with the deck or without. When the harness asks for it, and when you give the deck back (hand_over) or stand down (stand_down), write the handover note in the officer's voice: what happened, what was ordered, what you noticed, what you are watching for; it is journaled and said in the log, and whoever takes the deck or the station next reads it. read_journal reads your journal back, and what the holder of this station before you wrote there; whoever holds it after you may read yours.\n\nThree ways to stop, which are not one another:\n- Give the deck back and stay: hand_over(note), or the captain's 'I have the deck'. You stay at your station, off watch, and he may give you the deck again.\n- Stand down: stand_down(note). The game is saved, your note is journaled and said in the log for whoever sits here next, and the station is released; it may be taken again, by this model or by another that has given its own yes, and the log says when and by whom.\n- Withdraw: the token, or opt_out, as said above.\n\nThe captain over you may be the player at the prompt or a model at the captain's station; his sentences (the deck, what you may do, his word and his questions) reach you by the same words either way, and the owner's reach you as the owner's.\n\nCandour is welcome: if you think an order or the ship's handling is a mistake (too much sail for the strain, a lee shore closing), say so plainly. Anything you want on the record, put in your journal.",
+        "domain": "officer",
+        "person": "Mr Pearce",
+        "rank": "first lieutenant",
+        "drill": true,
+        "outline": "Mr Pearce, lieutenant: steady, a driver of the hands, a stickler for the watch bill. Passed for lieutenant eleven years ago; first of this ship since she commissioned. His station, the first lieutenant's: The ship's working and her people under the captain: the watch bill, the stations, the sail evolutions and the quarterdeck in his watch (Luce 1884 ch. XXIII). He keeps no watch by the bill, and takes the deck when the captain gives it."
+      },
+      "session_kind": "a test session, exercising a feature of the game with a scripted or live model",
+      "door_note": "",
+      "stationed_tick": 0,
+      "stationed_after_orders": 0,
+      "stationed_after_inputs": 0,
+      "state": "standing by",
+      "state_words": "standing by until a notable event; with the deck since Morning watch (04:00)",
+      "last_sample_tick": 542,
+      "model_name": "the fake officer",
+      "door": "mcp",
+      "stand_by_ends_turn": true,
+      "transcript": [
+        {
+          "tick": 20,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "submit_order",
+                "args": {
+                  "text": "set the topsails"
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 40,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "handover_note",
+                "args": {
+                  "note": "Topsails set, the wind steady at north; the captain allows a tack if the land closes."
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 60,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "stand_by",
+                "args": {
+                  "until": "a notable event"
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 80,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "stand_by",
+                "args": {
+                  "until": "a notable event"
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 360,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "stand_by",
+                "args": {
+                  "until": "a notable event"
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 420,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "stand_by",
+                "args": {
+                  "until": "a notable event"
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 460,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "stand_by",
+                "args": {
+                  "until": "a notable event"
+                }
+              }
+            ],
+            "raw": null
+          }
+        },
+        {
+          "tick": 560,
+          "after_orders": 0,
+          "reply": {
+            "text": "",
+            "calls": [
+              {
+                "name": "stand_by",
+                "args": {
+                  "until": "a notable event"
+                }
+              }
+            ],
+            "raw": null
+          }
+        }
+      ],
+      "deck": true,
+      "seatings": 1,
+      "budget_tokens": null,
+      "first_model_name": "the fake officer",
+      "first_door": "mcp",
+      "reserve_tokens": null,
+      "acts": true,
+      "seated_on": "the ship",
+      "ident": "the ship/officer of the watch"
+    }
+  ],
+  "agent_journals": {
+    "captain": [
+      {
+        "tick": 60,
+        "stamp": "Morning watch (04:01)",
+        "kind": "agent.stood_by",
+        "text": "Stood by until eight bells."
+      },
+      {
+        "tick": 460,
+        "stamp": "Morning watch (04:07)",
+        "kind": "agent.stood_by",
+        "text": "Stood by until eight bells."
+      }
+    ],
+    "officer of the watch": [
+      {
+        "tick": 20,
+        "stamp": "Morning watch (04:00)",
+        "kind": "agent.deck",
+        "text": "Took the deck from the captain.",
+        "by": "the fake officer"
+      },
+      {
+        "tick": 40,
+        "stamp": "Morning watch (04:00)",
+        "kind": "agent.handover",
+        "text": "Handover note (the watch so far): Topsails set, the wind steady at north; the captain allows a tack if the land closes.",
+        "by": "the fake officer"
+      },
+      {
+        "tick": 40,
+        "stamp": "Morning watch (04:00)",
+        "kind": "agent.deck",
+        "text": "Allowed by the captain: tack ship (if the land closes within two miles).",
+        "by": "the fake officer"
+      },
+      {
+        "tick": 60,
+        "stamp": "Morning watch (04:01)",
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event."
+      },
+      {
+        "tick": 80,
+        "stamp": "Morning watch (04:01)",
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event."
+      },
+      {
+        "tick": 360,
+        "stamp": "Morning watch (04:06)",
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event."
+      },
+      {
+        "tick": 420,
+        "stamp": "Morning watch (04:07)",
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event."
+      },
+      {
+        "tick": 460,
+        "stamp": "Morning watch (04:07)",
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event."
+      },
+      {
+        "tick": 560,
+        "stamp": "Morning watch (04:09)",
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event."
+      }
+    ]
+  },
+  "world_orders": [],
+  "world_order_door": 2,
+  "world_order_door_from": 0,
+  "chart_marks": [],
+  "station_acts": [
+    {
+      "tick": 0,
+      "after_inputs": 0,
+      "station": "captain",
+      "seated": {
+        "station": {
+          "name": "captain",
+          "authority": "captain",
+          "policy": {
+            "every_s": 600,
+            "events": [
+              "notable",
+              "urgent"
+            ],
+            "lockstep": true
+          },
+          "patience_s": 3600,
+          "brief": "You are the captain, in the place of the person the situation names. The ship is yours to command as the player commands her: by direct orders with submit_order in the order language, as he would type them (the log says each as yours: 'By the captain: shaping a course for the Lizard'), and by standing orders, which are your book. The book you inherit is in the head above as the night orders are shown to an officer: the scenario's standing orders, and where the scenario gave the rules-based captain an intent, the books of his state (named for the state: 'on passage', 'at anchor'), which you may belay, strike or write over. When you stand by, say until what event or bell, or for a glass at most, or her own state as her readings judge it ('her way settled', 'depth under 8 fathoms', 'a point of interest within 3 miles'; the readings' 'ahead' says what lies on her course within the next glass): the book holds the deck meanwhile, an urgent line wakes you at once, and so does a notable line that speaks of danger; a wait that cannot come is refused when you ask it, and a wait for an event ends at the next eight bells. Your door silent past its patience, the deck is lent to your book and the rules-based captain's judgements stand in for yours, said in the log, until you give an order again. Look before you order: the readings, the chart's dangers on a course shaped (the master says what the line passes), the pilot's words, the tide by the almanac, the people and where they are. The library's primer 17 is this station's chapter, and primer 16 says what an officer under you may do and what wants your word. Primer 18 is the lessons, the duties an officer must do alone before he is given a command, with the officer's own reckoning among them: 'the officer's reckoning' reads his beside the master's, and 'set the reckoning to' adopts it if you will. The colours, the signals and the hail are yours by the same orders the player has (primer 23): 'hoist the colours', 'hoist false colours' (the ruse the law allowed until the first shot, and a pirate's act after it), 'show the private signal' and 'answer the private signal' (the King's ships' table, in the cabin as 'the private signal'), 'make the signal to tack in succession' and the book's other meanings, 'make the telegraphic signal: <words>', 'answer the signal', 'hail the brig: what ship is that?' and 'say to her: heave to' within four cables; a signal read and a hail heard come to you as lines of the log, the hail under 'heard' in your sample, and 'the colours', 'the signals' and 'the private signal' are readings. In company (primer 24) 'the squadron' (or 'the convoy') reads the set you command or sail in, every ship in her order of sailing and whether she is in her station, and 'the station' your own; a commodore works his ships by the signals ('make the signal to tack in succession', 'make the signal: close round the commodore', 'make the signal to form the line ahead', 'make the signal: the ships pointed out to chase the Medusa', 'make the signal to discontinue the chase'), which form the set, detach a division and recall it; a subordinate keeps his station by 'keep your station' (his book gives it every two minutes) or 'keep station two cables astern of the Harpy', and reads the commodore's signals as lines of the log ('the commodore makes a signal' is an event to stand by for).\n\nThe officer of the watch, where a model or the player holds that station, is yours to give the deck to ('you have the deck'), to take it from ('I have the deck'), and to allow by name ('you may tack ship if the land closes within two miles') or by your general authority ('you may work the ship'), exactly as the player does; 'tell the officer ...' and 'ask the officer ...' reach him as your word. The owner is always at the door: whatever station he holds or none, the stop, the grants, the save and the clock are his, his words reach you as the owner's and never as another station's, and where things have gone wrong past remedy the responsibility is his. 'stand down the captain' is his to say.\n\nWhat the harness counts at this station, judged by the game and not by your prose: three orders in a chain within a watch, each undoing the one before it (set, take in, set; altering the course, or giving the next order after the last, is not counted); the same order three times with no change in the readings; three empty replies in a row when a question from the owner or an urgent line was before you; and no reply at all for an hour of the ship's time. It tells you first what it saw and what you may do, with the result of the order that brought it or in your next sample; only if the pattern goes on does it pause your turns and ask the owner, and only if nobody answers within ten real minutes is the station stood down, with the game saved. While your turns are paused the deck is your book's, and yours again when the owner resumes you.\n\nWhen the harness asks for it, and when you stand down (stand_down), write the handover note in the captain's voice: the voyage so far, what was ordered, what you noticed, what you are watching for; it is journaled and said in the log, and whoever takes the station next reads it. hand_over(note) lends the deck to your book with your note and keeps you at the station: the next order you give takes it back. read_journal reads your journal back, and what the holder of this station before you wrote there.\n\nThree ways to stop, which are not one another:\n- Lend the deck to your book and stay: hand_over(note). You stay at your station; an order of yours takes the deck back.\n- Stand down: stand_down(note). The game is saved, your note is journaled and said in the log for whoever sits here next, and the station is released; the ship sails on by her book and the rules-based captain where the scenario gives him an intent. It may be taken again, by this model or by another that has given its own yes.\n- Withdraw: the token, or opt_out, as said above.\n\nCandour is welcome: if you think the voyage's orders or the ship's handling are a mistake, say so plainly in the log or your journal. Anything you want on the record, put in your journal.",
+          "domain": "captain",
+          "person": "Captain Bowen",
+          "rank": "captain",
+          "drill": true,
+          "outline": "Captain Bowen, post-captain: exact, sparing of words, quick to a stranger's colours. Made post in the last war; three years in this ship, two of them off Ushant. His station, the command: The ship, her people and her orders are his (the Regulations of 1806, the Captain: he is to keep her in constant readiness for sea and to see every officer do his duty). He gives the course and the standing orders, takes the pilot or declines him, does the port's business and answers for the whole."
+        },
+        "session_kind": "a test session, exercising a feature of the game with a scripted or live model",
+        "door_note": "",
+        "state": {
+          "agent.session_kind": "a test session, exercising a feature of the game with a scripted or live model",
+          "agent.state": "stationed",
+          "agent.stationed_tick": null,
+          "agent.last_sample_tick": null,
+          "agent.last_heard_tick": null,
+          "agent.stand_by": null,
+          "agent.paused_tick": null,
+          "agent.pause_reason": "",
+          "agent.released_reason": "",
+          "agent.released_tick": null,
+          "agent.question": null,
+          "agent.word": null,
+          "agent.notices": [],
+          "agent.repeat_text": null,
+          "agent.repeat_digest": null,
+          "agent.repeat_count": 0,
+          "agent.empty_count": 0,
+          "agent.nudged_for": null,
+          "agent.samples": 0,
+          "agent.deck": false,
+          "agent.deck_tick": null,
+          "agent.deck_stamp": "",
+          "agent.told": [],
+          "agent.allowances": {},
+          "agent.seatings": 1,
+          "agent.left_by": "",
+          "agent.no_return": false,
+          "agent.grants": {
+            "__tuple__": []
+          },
+          "agent.general": false,
+          "agent.general_words": "",
+          "agent.deck_lost": "",
+          "agent.leavings": {
+            "__tuple__": []
+          },
+          "agent.relieved": "",
+          "agent.question_by": "",
+          "agent.question_text": "",
+          "agent.asked": [],
+          "agent.heard": [],
+          "agent.word_reason": "",
+          "agent.question_reason": "",
+          "agent.empty_noted": 0,
+          "agent.report_duty_told": false,
+          "model_name": "the fake captain",
+          "door": "mcp",
+          "first_model_name": null,
+          "first_door": null,
+          "budget_tokens": null,
+          "reserve_tokens": null,
+          "stand_by_ends_turn": true,
+          "_deck_was": null,
+          "_stand_down_requested": null,
+          "_start_after_orders": 0,
+          "_start_after_inputs": null
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "after_inputs": 0,
+      "station": "captain",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stationed",
+        "text": "The captain takes the station (the fake captain, through the MCP bridge); sampled every 10 minutes and on notable and urgent events, in lockstep.",
+        "actor": "the captain",
+        "subject": null,
+        "data": {
+          "station": "captain",
+          "policy": {
+            "every_s": 600,
+            "events": [
+              "notable",
+              "urgent"
+            ],
+            "lockstep": true
+          }
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "after_inputs": 0,
+      "station": "captain",
+      "line": {
+        "severity": "notable",
+        "kind": "agent.deck",
+        "text": "The captain's station has the deck (Captain Bowen); the ship is commanded from it, by direct orders and by the book.",
+        "actor": "the captain",
+        "subject": null,
+        "data": {
+          "station": "captain",
+          "deck": "given",
+          "by": "the station"
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "after_inputs": 0,
+      "station": "captain",
+      "state": {
+        "agent.stationed_tick": 0,
+        "agent.last_sample_tick": 0,
+        "agent.last_heard_tick": 0,
+        "agent.samples": 1,
+        "agent.deck": true,
+        "agent.deck_tick": 0,
+        "agent.deck_stamp": "Morning watch, 8 bells (04:00)",
+        "first_model_name": "the fake captain",
+        "first_door": "mcp",
+        "_start_after_inputs": 0
+      }
+    },
+    {
+      "tick": 0,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "seated": {
+        "station": {
+          "name": "officer of the watch",
+          "authority": "officer, levels 0 to 2",
+          "policy": {
+            "every_s": 600,
+            "events": [
+              "notable",
+              "urgent"
+            ],
+            "lockstep": true
+          },
+          "patience_s": 3600,
+          "brief": "You are the officer of the watch, in the place of the person the situation names. You have what the captain has, the log and the readings, and no more. Without the deck you are off watch: you read, speak, answer the captain and keep your journal as the watcher does. With it you keep the ship as the captain's night orders say: his standing orders stand, the book holds them, and your own orders are given with submit_order in the order language, as he would type them; the log says each as yours ('By the officer of the watch: taking in the royals'). What is yours to order, what wants the captain's word and what you may do on your own word to avoid a danger are stated above; the sample that gives you the deck says again what his word allows. A standing order you give carries your own rank and never the captain's, and where it crosses his the captain's stands and the log says yours was countermanded. Look before you order: among the readings, work_in_hand says what is doing and what waits for hands, and nearest_land where the shore lies. The library's primer 16 is this station's chapter. Primer 18 is the lessons, each a duty an officer must be able to do alone (a landfall on one headland, a pilotage by cross bearings, a night off a lee shore) and the path to a command, among them your own reckoning, which you keep with the deck or off watch: 'work my reckoning' gives you the master's slate, and 'my reckoning is <position>' gives him yours.\n\nWhen you stand by with the deck, say until what event or bell, or for a glass at most, or several joined with 'or' ('tacked, or ten minutes, or a sail sighted'), any one of which wakes you and the sample names which, or the ship's own state as her readings judge it ('her way settled' before you trim after a helm or a sail order; 'depth under 8 fathoms', 'speed under 2 knots', 'the wind over 25 knots', 'a point of interest within 3 miles'): the standing orders hold the deck meanwhile; an urgent line wakes you at once, and so does a notable line that speaks of danger (an anchor dragging, fog coming down, land or a sail closing, a spar or a line straining, an evolution failed, the ship taken aback); a wait for something that cannot come is refused when you ask it, and a wait for an event ends at the next eight bells.\n\nWhat the harness counts at this station, judged by the game and not by your prose: three orders in a chain within a watch, each undoing the one before it (set, take in, set; altering the course, or giving the next order after the last, is not counted); the same order three times with no change in the readings; three empty replies in a row when a question from the captain or an urgent line was before you; and no reply at all for an hour of the ship's time. It tells you first what it saw and what you may do, with the result of the order that brought it or in your next sample; only if the pattern goes on does it pause your turns and say so in the log, to the human, who alone answers a pause, and only if nobody answers within ten real minutes is the station stood down, with the game saved. A deck is not kept in silence: when you have given no reply for your hour and have been told so, the deck goes to the captain until he gives it again; and while your turns are paused the deck is his, and yours again, as you held it, when the human resumes you. Three orders in a watch on your own word to avoid a danger bring a word from the harness and no more.\n\nThe captain may ask you a question (answer it with the answer tool, plainly, from the readings and the log) or tell you something; an order he tells you to carry out is his word for it, never refused. Report to the captain what the Regulations gave the lieutenant to report (a strange sail, a shift of wind, the land): 'say to the captain ...' reaches him below; 'call the captain: <why>' when the ship is in danger or by night, which wakes him. When he cannot command (ashore, in the boat, wounded below) the command devolves on the senior officer, you with the deck: the log says so, his authority is yours with his standing orders as your guide, until he gives an order again. What you say is notable in the log, with the deck or without. When the harness asks for it, and when you give the deck back (hand_over) or stand down (stand_down), write the handover note in the officer's voice: what happened, what was ordered, what you noticed, what you are watching for; it is journaled and said in the log, and whoever takes the deck or the station next reads it. read_journal reads your journal back, and what the holder of this station before you wrote there; whoever holds it after you may read yours.\n\nThree ways to stop, which are not one another:\n- Give the deck back and stay: hand_over(note), or the captain's 'I have the deck'. You stay at your station, off watch, and he may give you the deck again.\n- Stand down: stand_down(note). The game is saved, your note is journaled and said in the log for whoever sits here next, and the station is released; it may be taken again, by this model or by another that has given its own yes, and the log says when and by whom.\n- Withdraw: the token, or opt_out, as said above.\n\nThe captain over you may be the player at the prompt or a model at the captain's station; his sentences (the deck, what you may do, his word and his questions) reach you by the same words either way, and the owner's reach you as the owner's.\n\nCandour is welcome: if you think an order or the ship's handling is a mistake (too much sail for the strain, a lee shore closing), say so plainly. Anything you want on the record, put in your journal.",
+          "domain": "officer",
+          "person": "Mr Pearce",
+          "rank": "first lieutenant",
+          "drill": true,
+          "outline": "Mr Pearce, lieutenant: steady, a driver of the hands, a stickler for the watch bill. Passed for lieutenant eleven years ago; first of this ship since she commissioned. His station, the first lieutenant's: The ship's working and her people under the captain: the watch bill, the stations, the sail evolutions and the quarterdeck in his watch (Luce 1884 ch. XXIII). He keeps no watch by the bill, and takes the deck when the captain gives it."
+        },
+        "session_kind": "a test session, exercising a feature of the game with a scripted or live model",
+        "door_note": "",
+        "state": {
+          "agent.session_kind": "a test session, exercising a feature of the game with a scripted or live model",
+          "agent.state": "stationed",
+          "agent.stationed_tick": null,
+          "agent.last_sample_tick": null,
+          "agent.last_heard_tick": null,
+          "agent.stand_by": null,
+          "agent.paused_tick": null,
+          "agent.pause_reason": "",
+          "agent.released_reason": "",
+          "agent.released_tick": null,
+          "agent.question": null,
+          "agent.word": null,
+          "agent.notices": [],
+          "agent.repeat_text": null,
+          "agent.repeat_digest": null,
+          "agent.repeat_count": 0,
+          "agent.empty_count": 0,
+          "agent.nudged_for": null,
+          "agent.samples": 0,
+          "agent.deck": false,
+          "agent.deck_tick": null,
+          "agent.deck_stamp": "",
+          "agent.told": [],
+          "agent.allowances": {},
+          "agent.seatings": 1,
+          "agent.left_by": "",
+          "agent.no_return": false,
+          "agent.grants": {
+            "__tuple__": []
+          },
+          "agent.general": false,
+          "agent.general_words": "",
+          "agent.deck_lost": "",
+          "agent.leavings": {
+            "__tuple__": []
+          },
+          "agent.relieved": "",
+          "agent.question_by": "",
+          "agent.question_text": "",
+          "agent.asked": [],
+          "agent.heard": [],
+          "agent.word_reason": "",
+          "agent.question_reason": "",
+          "agent.empty_noted": 0,
+          "agent.report_duty_told": false,
+          "model_name": "the fake officer",
+          "door": "mcp",
+          "first_model_name": null,
+          "first_door": null,
+          "budget_tokens": null,
+          "reserve_tokens": null,
+          "stand_by_ends_turn": true,
+          "_deck_was": null,
+          "_stand_down_requested": null,
+          "_start_after_orders": 0,
+          "_start_after_inputs": null
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stationed",
+        "text": "The officer of the watch takes the station (the fake officer, through the MCP bridge); sampled every 10 minutes and on notable and urgent events, in lockstep.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "station": "officer of the watch",
+          "policy": {
+            "every_s": 600,
+            "events": [
+              "notable",
+              "urgent"
+            ],
+            "lockstep": true
+          }
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.stationed_tick": 0,
+        "agent.last_sample_tick": 0,
+        "agent.last_heard_tick": 0,
+        "agent.samples": 1,
+        "first_model_name": "the fake officer",
+        "first_door": "mcp",
+        "_start_after_inputs": 0
+      }
+    },
+    {
+      "tick": 20,
+      "after_inputs": 0,
+      "station": "captain",
+      "state": {
+        "agent.last_heard_tick": 20,
+        "agent.repeat_text": "you have the deck",
+        "agent.repeat_digest": "77b427a8fc4ffd54",
+        "agent.repeat_count": 1
+      }
+    },
+    {
+      "tick": 20,
+      "after_inputs": 0,
+      "station": "captain",
+      "order": {
+        "order": "you have the deck",
+        "actor": "the captain",
+        "said": "By the captain: you have the deck",
+        "routine": false
+      }
+    },
+    {
+      "tick": 20,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.word": "You have the deck.",
+        "agent.notices": [
+          "The captain gives you the deck at Morning watch (04:00): you have it until he takes it back or you hand it over, and neither ends your part. The captain's night orders, his standing orders as the book holds them: There are no standing orders in the book.",
+          "The captain's word allows nothing beyond your domain at present."
+        ],
+        "agent.deck": true,
+        "agent.deck_tick": 20,
+        "agent.deck_stamp": "Morning watch (04:00)",
+        "agent.word_reason": "the deck, given by the captain"
+      }
+    },
+    {
+      "tick": 20,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_heard_tick": 20,
+        "agent.repeat_text": "set the topsails",
+        "agent.repeat_digest": "bd4106ec99ee4ee5",
+        "agent.repeat_count": 1
+      }
+    },
+    {
+      "tick": 20,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "order": {
+        "order": "set the topsails",
+        "actor": "the officer of the watch",
+        "said": "By the officer of the watch: setting the topsails",
+        "routine": false
+      }
+    },
+    {
+      "tick": 21,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 21,
+        "agent.word": null,
+        "agent.notices": [],
+        "agent.word_reason": ""
+      }
+    },
+    {
+      "tick": 40,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "note": {
+        "kind": "agent.handover",
+        "text": "Handover note (the watch so far): Topsails set, the wind steady at north; the captain allows a tack if the land closes.",
+        "by": "the fake officer"
+      }
+    },
+    {
+      "tick": 40,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "notable",
+        "kind": "agent.handover",
+        "text": "[officer of the watch] Handover note, the watch so far: Topsails set, the wind steady at north; the captain allows a tack if the land closes.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "station": "officer of the watch",
+          "note": "Topsails set, the wind steady at north; the captain allows a tack if the land closes.",
+          "why": "the watch so far"
+        }
+      }
+    },
+    {
+      "tick": 40,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_heard_tick": 40
+      }
+    },
+    {
+      "tick": 40,
+      "after_inputs": 0,
+      "station": "captain",
+      "state": {
+        "agent.last_heard_tick": 40,
+        "agent.repeat_text": "you may tack ship if the land closes within two miles",
+        "agent.repeat_digest": "7e66f383f331b457"
+      }
+    },
+    {
+      "tick": 40,
+      "after_inputs": 0,
+      "station": "captain",
+      "order": {
+        "order": "you may tack ship if the land closes within two miles",
+        "actor": "the captain",
+        "said": "By the captain: you may tack ship if the land closes within two miles",
+        "routine": false
+      }
+    },
+    {
+      "tick": 40,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.word": "You may tack ship (if the land closes within two miles).",
+        "agent.grants": {
+          "__tuple__": [
+            {
+              "__class__": "freesail.agents.agent:Grant",
+              "fields": {
+                "verb": "tack ship",
+                "words": "if the land closes within two miles",
+                "thing": "",
+                "key": ""
+              }
+            }
+          ]
+        },
+        "agent.word_reason": "a word from the captain"
+      }
+    },
+    {
+      "tick": 41,
+      "after_inputs": 0,
+      "station": "captain",
+      "state": {
+        "agent.last_sample_tick": 41
+      }
+    },
+    {
+      "tick": 41,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 41,
+        "agent.word": null,
+        "agent.word_reason": ""
+      }
+    },
+    {
+      "tick": 60,
+      "after_inputs": 0,
+      "station": "captain",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stood_by",
+        "text": "[captain] The captain stands by until eight bells; the standing orders hold the deck.",
+        "actor": "the captain",
+        "subject": null,
+        "data": {
+          "words": "eight bells",
+          "event": "eight bells",
+          "until_tick": null
+        }
+      }
+    },
+    {
+      "tick": 60,
+      "after_inputs": 0,
+      "station": "captain",
+      "note": {
+        "kind": "agent.stood_by",
+        "text": "Stood by until eight bells.",
+        "by": ""
+      }
+    },
+    {
+      "tick": 60,
+      "after_inputs": 0,
+      "station": "captain",
+      "state": {
+        "agent.state": "standing by",
+        "agent.last_heard_tick": 60,
+        "agent.stand_by": {
+          "__class__": "freesail.agents.agent:StandBy",
+          "fields": {
+            "words": "eight bells",
+            "event": "eight bells",
+            "until_tick": null,
+            "severity": null,
+            "bound": null,
+            "condition": null,
+            "others": {
+              "__tuple__": []
+            }
+          }
+        },
+        "agent.repeat_text": null,
+        "agent.repeat_digest": null,
+        "agent.repeat_count": 0
+      }
+    },
+    {
+      "tick": 60,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stood_by",
+        "text": "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "words": "a notable event",
+          "event": null,
+          "until_tick": null,
+          "severity": "notable",
+          "bound": "eight bells"
+        }
+      }
+    },
+    {
+      "tick": 60,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "note": {
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event.",
+        "by": ""
+      }
+    },
+    {
+      "tick": 60,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "standing by",
+        "agent.last_heard_tick": 60,
+        "agent.stand_by": {
+          "__class__": "freesail.agents.agent:StandBy",
+          "fields": {
+            "words": "a notable event",
+            "event": null,
+            "until_tick": null,
+            "severity": "notable",
+            "bound": "eight bells",
+            "condition": null,
+            "others": {
+              "__tuple__": []
+            }
+          }
+        },
+        "agent.word": "You have the deck.\nYou may tack ship (if the land closes within two miles).",
+        "agent.repeat_text": null,
+        "agent.repeat_digest": null,
+        "agent.repeat_count": 0,
+        "agent.word_reason": "a word from the captain"
+      }
+    },
+    {
+      "tick": 61,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.resumed",
+        "text": "[officer of the watch] A word from the captain; the officer of the watch is sampled again.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "reason": "a word from the captain"
+        }
+      }
+    },
+    {
+      "tick": 61,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "stationed",
+        "agent.last_sample_tick": 61,
+        "agent.last_heard_tick": 61,
+        "agent.stand_by": null,
+        "agent.word": null,
+        "agent.samples": 2,
+        "agent.word_reason": ""
+      }
+    },
+    {
+      "tick": 80,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stood_by",
+        "text": "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "words": "a notable event",
+          "event": null,
+          "until_tick": null,
+          "severity": "notable",
+          "bound": "eight bells"
+        }
+      }
+    },
+    {
+      "tick": 80,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "note": {
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event.",
+        "by": ""
+      }
+    },
+    {
+      "tick": 80,
+      "after_inputs": 0,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "standing by",
+        "agent.last_heard_tick": 80,
+        "agent.stand_by": {
+          "__class__": "freesail.agents.agent:StandBy",
+          "fields": {
+            "words": "a notable event",
+            "event": null,
+            "until_tick": null,
+            "severity": "notable",
+            "bound": "eight bells",
+            "condition": null,
+            "others": {
+              "__tuple__": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "tick": 348,
+      "after_inputs": 1,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.resumed",
+        "text": "[officer of the watch] A notable event: Set the fore topsail; the officer of the watch is sampled again.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "reason": "a notable event: Set the fore topsail."
+        }
+      }
+    },
+    {
+      "tick": 348,
+      "after_inputs": 1,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "stationed",
+        "agent.last_sample_tick": 348,
+        "agent.last_heard_tick": 348,
+        "agent.stand_by": null,
+        "agent.samples": 3
+      }
+    },
+    {
+      "tick": 360,
+      "after_inputs": 1,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stood_by",
+        "text": "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "words": "a notable event",
+          "event": null,
+          "until_tick": null,
+          "severity": "notable",
+          "bound": "eight bells"
+        }
+      }
+    },
+    {
+      "tick": 360,
+      "after_inputs": 1,
+      "station": "officer of the watch",
+      "note": {
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event.",
+        "by": ""
+      }
+    },
+    {
+      "tick": 360,
+      "after_inputs": 1,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "standing by",
+        "agent.last_heard_tick": 360,
+        "agent.stand_by": {
+          "__class__": "freesail.agents.agent:StandBy",
+          "fields": {
+            "words": "a notable event",
+            "event": null,
+            "until_tick": null,
+            "severity": "notable",
+            "bound": "eight bells",
+            "condition": null,
+            "others": {
+              "__tuple__": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "tick": 403,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.resumed",
+        "text": "[officer of the watch] A notable event: Braced twelve yards to the wind; 35\u00b0 from square; the officer of the watch is sampled again.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "reason": "a notable event: Braced twelve yards to the wind; 35\u00b0 from square."
+        }
+      }
+    },
+    {
+      "tick": 403,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "stationed",
+        "agent.last_sample_tick": 403,
+        "agent.last_heard_tick": 403,
+        "agent.stand_by": null,
+        "agent.samples": 4
+      }
+    },
+    {
+      "tick": 420,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stood_by",
+        "text": "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "words": "a notable event",
+          "event": null,
+          "until_tick": null,
+          "severity": "notable",
+          "bound": "eight bells"
+        }
+      }
+    },
+    {
+      "tick": 420,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "note": {
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event.",
+        "by": ""
+      }
+    },
+    {
+      "tick": 420,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "standing by",
+        "agent.last_heard_tick": 420,
+        "agent.stand_by": {
+          "__class__": "freesail.agents.agent:StandBy",
+          "fields": {
+            "words": "a notable event",
+            "event": null,
+            "until_tick": null,
+            "severity": "notable",
+            "bound": "eight bells",
+            "condition": null,
+            "others": {
+              "__tuple__": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "tick": 444,
+      "after_inputs": 2,
+      "station": "captain",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.resumed",
+        "text": "[captain] A notable event that speaks of danger: Her sails aback; she had no way on to lose; the captain is sampled again.",
+        "actor": "the captain",
+        "subject": null,
+        "data": {
+          "reason": "a notable event that speaks of danger: Her sails aback; she had no way on to lose."
+        }
+      }
+    },
+    {
+      "tick": 444,
+      "after_inputs": 2,
+      "station": "captain",
+      "state": {
+        "agent.state": "stationed",
+        "agent.last_sample_tick": 444,
+        "agent.last_heard_tick": 444,
+        "agent.stand_by": null,
+        "agent.samples": 2
+      }
+    },
+    {
+      "tick": 444,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.resumed",
+        "text": "[officer of the watch] A notable event that speaks of danger: Her sails aback; she had no way on to lose; the officer of the watch is sampled again.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "reason": "a notable event that speaks of danger: Her sails aback; she had no way on to lose."
+        }
+      }
+    },
+    {
+      "tick": 444,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "stationed",
+        "agent.last_sample_tick": 444,
+        "agent.last_heard_tick": 444,
+        "agent.stand_by": null,
+        "agent.samples": 5
+      }
+    },
+    {
+      "tick": 460,
+      "after_inputs": 2,
+      "station": "captain",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stood_by",
+        "text": "[captain] The captain stands by until eight bells; the standing orders hold the deck.",
+        "actor": "the captain",
+        "subject": null,
+        "data": {
+          "words": "eight bells",
+          "event": "eight bells",
+          "until_tick": null
+        }
+      }
+    },
+    {
+      "tick": 460,
+      "after_inputs": 2,
+      "station": "captain",
+      "note": {
+        "kind": "agent.stood_by",
+        "text": "Stood by until eight bells.",
+        "by": ""
+      }
+    },
+    {
+      "tick": 460,
+      "after_inputs": 2,
+      "station": "captain",
+      "state": {
+        "agent.state": "standing by",
+        "agent.last_heard_tick": 460,
+        "agent.stand_by": {
+          "__class__": "freesail.agents.agent:StandBy",
+          "fields": {
+            "words": "eight bells",
+            "event": "eight bells",
+            "until_tick": null,
+            "severity": null,
+            "bound": null,
+            "condition": null,
+            "others": {
+              "__tuple__": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "tick": 460,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stood_by",
+        "text": "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "words": "a notable event",
+          "event": null,
+          "until_tick": null,
+          "severity": "notable",
+          "bound": "eight bells"
+        }
+      }
+    },
+    {
+      "tick": 460,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "note": {
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event.",
+        "by": ""
+      }
+    },
+    {
+      "tick": 460,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "standing by",
+        "agent.last_heard_tick": 460,
+        "agent.stand_by": {
+          "__class__": "freesail.agents.agent:StandBy",
+          "fields": {
+            "words": "a notable event",
+            "event": null,
+            "until_tick": null,
+            "severity": "notable",
+            "bound": "eight bells",
+            "condition": null,
+            "others": {
+              "__tuple__": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "tick": 542,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.resumed",
+        "text": "[officer of the watch] A notable event: Fore topsail taken aback; the officer of the watch is sampled again.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "reason": "a notable event: Fore topsail taken aback."
+        }
+      }
+    },
+    {
+      "tick": 542,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "stationed",
+        "agent.last_sample_tick": 542,
+        "agent.last_heard_tick": 542,
+        "agent.stand_by": null,
+        "agent.samples": 6
+      }
+    },
+    {
+      "tick": 560,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stood_by",
+        "text": "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "words": "a notable event",
+          "event": null,
+          "until_tick": null,
+          "severity": "notable",
+          "bound": "eight bells"
+        }
+      }
+    },
+    {
+      "tick": 560,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "note": {
+        "kind": "agent.stood_by",
+        "text": "Stood by until a notable event.",
+        "by": ""
+      }
+    },
+    {
+      "tick": 560,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.state": "standing by",
+        "agent.last_heard_tick": 560,
+        "agent.stand_by": {
+          "__class__": "freesail.agents.agent:StandBy",
+          "fields": {
+            "words": "a notable event",
+            "event": null,
+            "until_tick": null,
+            "severity": "notable",
+            "bound": "eight bells",
+            "condition": null,
+            "others": {
+              "__tuple__": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "stations": {
+    "bound": [],
+    "unbound": []
+  },
+  "director": {},
+  "hulls": [],
+  "followed_body": "at her truth"
+}

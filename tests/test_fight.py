@@ -121,8 +121,12 @@ def _laid_aboard(description: str = "privateer brig", seed: int = 7):
     w.submit("beat to quarters")
     w.submit("hold your fire")
     w.run(60)
-    while w.clock.ship_time.second != 57:
+    for _ in range(60):
+        if w.clock.ship_time.second == 57:
+            break
         w.run(1)
+    else:
+        raise AssertionError("the clock's seconds never read 57 in a minute")
     heading = math.degrees(float(w.ship.heading))
     v, enemy = _enemy(w, heading + 90.0, 10.0, description=description)
     enemy.ship.dyn.heading = float(w.ship.heading)
