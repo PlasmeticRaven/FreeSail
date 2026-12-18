@@ -527,23 +527,30 @@ def test_a_painters_page_that_never_answers_is_bounded_and_one_wedged_is_refused
         if isinstance(first, str) and "could not be started" in first:
             pytest.skip(f"no browser for the painter here ({canvas.last_error[:120]})")
         assert isinstance(first, dict) and first["record"] == {"view": "ok"}, first
-        # never resolved: cut off by the page's bound, the browser free for the next
+        # The times below are read by what they are, not by how fast the machine is (carried
+        # fault 139, the lead's nudge 268): each upper bound is carried by the words. A tool's
+        # wait that ran out says the wedged words, and a tool that waited out the page's held
+        # thread would hand back the page's late picture.
+        # never resolved: cut off by the page's bound (0.8 s of the tool's 1 s), inside the
+        # tool's wait (the page's failure, not the wedged words), the browser free for the next
         t0 = time.monotonic()
         hung = canvas.draw({"view": "hang"}, 1.0)
         assert hung == "The painter could not draw it: its page failed to draw this picture"
-        assert time.monotonic() - t0 < 1.0 and "in time" in canvas.last_error
+        assert time.monotonic() - t0 >= 0.75 and "in time" in canvas.last_error
         assert isinstance(canvas.draw({"view": "ok"}, 5.0), dict)
         # reaching outside its files: refused, by its content policy or by its browser
         reach = canvas.draw({"view": "reach"}, 5.0)
         assert isinstance(reach, dict) and reach["record"]["fetched"] == ["refused", "refused"]
-        # wedged: refused after the wait, then at once
+        # wedged: refused after the tool's whole wait, and not after the page's three seconds
+        # (the wedged words, not the page's late picture), then at once: nothing more is handed
+        # to the page, so nothing is waited for (and far inside the five seconds it would wait)
         t0 = time.monotonic()
         wedged = canvas.draw({"view": "loop"}, 1.0)
         assert wedged == painter_mod.WEDGED_WORDS.format(wait=1.0), wedged
-        assert 0.9 < time.monotonic() - t0 < 3.0
+        assert time.monotonic() - t0 > 0.9
         t0 = time.monotonic()
         assert canvas.draw({"view": "ok"}, 5.0) == wedged
-        assert time.monotonic() - t0 < 0.1
+        assert canvas._jobs.empty() and time.monotonic() - t0 < 1.0
     finally:
         canvas.close()
 

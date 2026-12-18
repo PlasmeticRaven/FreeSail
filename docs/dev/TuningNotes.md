@@ -46945,3 +46945,59 @@ The line a heave-to's limit gives where her rig will not lie to (`HeaveToScript.
 
 ### Checked
 The heave-to's files on this tree (`test_heave_to_guard`, `test_lying_to_canvas`, `test_lateen_whole`, `test_anchor_words`): the fast tier 674 passed and the slow tier (not pace) 82 passed, the guard's 22 files among them, none failed or skipped.
+
+## Carried fault 139: the pictures test's wait for the door (nudges 267 and 268, 2026-12-18)
+
+The trunk's check 2135 and run 279 lost shards to two tests of `tests/test_pictures.py` and
+nothing else. The API door's test waited thirty seconds by the machine's clock for its station's
+stand-by, and the door did not get there in time. The MCP bridge's test after it was refused the
+station the first had left held. Since the seats' step the painter starts its browser on its
+first picture, and that picture sends the page the game's chart: both were inside the thirty
+seconds.
+
+**The mend, in the tests alone.**
+- The module's `painter` fixture has the server's own painter draw the watcher's chart and ship's
+  view, each held to a picture's floors, before any test's timed wait.
+- The door's wait (`DOOR_WAIT_S`) is a tripwire against a hang, not a measure of speed: 120 s.
+- A fixture per test (`watcher_free`) stands the watcher down after each test, passed or failed,
+  and joins the door's thread.
+- `tests/test_painter.py`'s wedged page reads its three times by what they are; each upper bound
+  is carried by the words (below).
+- Nothing the tests assert is loosened.
+
+**Measured, old beside new,** by a scratch plugin that timed each wait (not committed). Three
+rounds; in each the trunk (35bbd56f) and the mend ran at once, four workers each, beside two other
+runs of the builder's. Load is the load average on four cores: 17 to 18.
+
+| What | The trunk | The mend |
+|---|---|---|
+| the door's wait (its bound) | 29.6 to 39.2 s (30 s): failed in two rounds of three | 16.8 to 27.1 s (120 s) |
+| the painter's first picture, browser started and chart sent | 9.5 to 16.0 s, inside the wait | 9.3 to 15.3 s, in the fixture |
+| its browser started, page ready (the painter's own bound, 30 s) | 5.9 to 9.1 s | 4.5 to 8.3 s |
+| the chart sent to the page (the painter's own bound, 30 s) | 3.4 to 7.7 s | 4.7 to 6.7 s |
+| the three tests' files | 2 failed, 19 passed; the same; 21 passed | 21 passed, each round |
+
+A wait that passes its bound runs on while the World's lock is held by a picture being drawn,
+so the trunk's measured more than thirty seconds. The trunk's two failures were the check's, in its
+words. With the painter started first, the door's own part still took up to 27.1 s at this load:
+the station's first turn after its consent and the game's sample before its stand-by. Neither
+is the painter's. Earlier, on package 135's step 3 tree (the same test and painter), the same
+plugin timed those two at 0.5 s and 4.2 s in one worker, and 5.9 to 8.1 s and 4.6 to 5.4 s at a
+load of 13; and the wait at 13.5 to 15.2 s at a load of 6 to 8, and with the painter first, 13.8
+to 17.3 s at 13 to 14.
+
+**The station held, old beside new.** The first test's wait was cut to one second by a scratch
+plugin, so that it failed as on the cloud. On the trunk the bridge's test then failed in the
+check's words: "No station is offered in this session: The station of the watcher is held by
+made-up-model-7, through the API door". With the mend it passed, and the teardown raised nothing.
+
+**The wedged page's three times** (`test_a_painters_page_that_never_answers_...`), measured at load
+17 to 18 on the trunk, and the same on the mend:
+- a paint never resolved, cut off by the page's bound (0.8 s of the tool's 1 s): 0.808 to 0.860 s.
+  Was `< 1.0`; now `>= 0.75`, that bound having run. The upper bound is in the words: a tool's
+  wait that ran out says the wedged words, not the page's failure.
+- a page held three seconds, refused after the tool's 1 s: 1.000 to 1.024 s. Was `0.9 < t < 3.0`;
+  now `> 0.9`. The upper bound is in the words: a tool that waited the page out would hand back
+  the page's late picture.
+- every picture after, refused at once: 0.000 s. Was `< 0.1`; now no job reaches the page (its
+  queue stays empty), and under 1 s of the 5 s it would wait.
