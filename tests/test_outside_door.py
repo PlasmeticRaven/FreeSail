@@ -1,5 +1,5 @@
-"""The seat through a command-line agent, mended (package 148; truths 7-980 to 7-989 and 7-996; and the tests
-that followed the readers of 45450b85, at the end).
+"""The seat through a command-line agent, mended (package 148; truths 7-980 to 7-989 and
+7-996; and the tests that followed the readers of 45450b85, at the end).
 
 The harbour starts a session of another maker's command-line agent for one station, with
 the game's MCP bridge as the one tool server the launch configures (`freesail/agents/codex.py`,
