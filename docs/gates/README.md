@@ -33,6 +33,17 @@ The test suite is in two tiers. The **fast tier** is everything but the tests th
 - `py -m pytest -n auto --slow` runs the whole suite, both tiers. This is what a package runs before it is finished. The gate release runs it as `--slow -m "not pace"` and then `--slow -m pace` without `-n`: the five pace measurements (truth 51 and its kin, marked `pace` by `tests/conftest.py`) read the machine's load when they share it with the other workers' days, so they run alone, last; a run under `-n` that fails only them has measured the load, and they are re-run alone before anything is concluded.
 - `py -m pytest -n auto -m slow` runs the slow tier alone, and a test named by `-k` or by its node id (`file.py::test_name`) runs whichever tier it is in.
 
+**The suite counted once.** `--slow -m "not pace"` holds every fast test as well as every slow one, so the fast tier followed by that command sails the fast tests twice. Four commands, each for one purpose (the counts are the trunk's on 18 December 2026, when `-m pace` chose sixteen tests):
+
+| What it shows | Command (on four workers) | Tests |
+|---|---|---|
+| The fast tier | `python -m pytest -n 4 -p no:cacheprovider` | 10,997 |
+| Every functional test, in one pass | `python -m pytest -n 4 -p no:cacheprovider --slow -m "not pace"` | 12,104 |
+| What is left after a fast pass | `python -m pytest -n 4 -p no:cacheprovider --slow -m "slow and not pace"` | 1,107 |
+| The pace measurements, alone | `python -m pytest -p no:cacheprovider --slow -m pace` | 16 |
+
+Prefer the one pass. The third command stands for it only beside a whole, passing fast run of the same commit with the same dependencies, interpreter, system and settings; a tree changed since (a merge of the trunk is a change), or another system, wants its own run. The cloud's whole run makes the one pass, dealt over six shards, with the Windows fast tier beside it.
+
 Every push of code runs the fast tier on GitHub's machines, on Linux and on Windows. The days the slow tests sail are each built once a run, on one core (`--dist loadgroup`, set in `pyproject.toml`), however many cores there are.
 
 ## Why a zip and not git
