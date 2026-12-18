@@ -1827,6 +1827,8 @@ regions:
           held: 96582
           bytes: 109962
           sha256: e1679efdcd2faaf494a12737202a38c320c3f462c3b6977bb1c35a378c41b185
+    shore: coast/channel-west.shore.geojson
+    drying: coast/channel-west.drying.geojson
   channel-mid:
     title: The Channel east, Lyme Bay to the Needles, the Channel Islands and St Malo
     bounds:
@@ -2385,6 +2387,8 @@ regions:
       shoal: 1
       tower: 3
       town: 12
+    shore: coast/channel-mid.shore.geojson
+    drying: coast/channel-mid.drying.geojson
   biscay-north:
     title: Biscay north, the Raz de Sein to the Pertuis d'Antioche
     bounds:
@@ -2981,6 +2985,8 @@ regions:
       shoal: 4
       tower: 2
       town: 15
+    shore: coast/biscay-north.shore.geojson
+    drying: coast/biscay-north.drying.geojson
   biscay-south:
     title: Biscay south and Galicia, the Gironde to the Minho
     bounds:
@@ -3879,6 +3885,8 @@ regions:
       shoal: 4
       tower: 1
       town: 20
+    shore: coast/biscay-south.shore.geojson
+    drying: coast/biscay-south.drying.geojson
   portugal:
     title: Portugal and Cadiz, the Minho to the bay of Cadiz
     bounds:
@@ -4615,6 +4623,8 @@ regions:
       shoal: 7
       tower: 5
       town: 23
+    shore: coast/portugal.shore.geojson
+    drying: coast/portugal.drying.geojson
   madeira:
     title: Madeira, Porto Santo and the Desertas
     bounds:
@@ -4811,6 +4821,8 @@ regions:
       place: 2
       rock: 1
       town: 3
+    shore: coast/madeira.shore.geojson
+    drying: coast/madeira.drying.geojson
   canaries:
     title: The Canary Islands
     bounds:
@@ -5266,6 +5278,8 @@ regions:
       road: 8
       tower: 1
       town: 8
+    shore: coast/canaries.shore.geojson
+    drying: coast/canaries.drying.geojson
   salvages:
     title: The Salvages
     bounds:
@@ -5294,6 +5308,8 @@ regions:
     features_by_kind:
       island: 3
       rock: 4
+    shore: coast/salvages.shore.geojson
+    drying: coast/salvages.drying.geojson
   azores:
     title: The Western Islands (the Azores)
     bounds:
@@ -6147,6 +6163,8 @@ regions:
       rock: 1
       shoal: 2
       town: 11
+    shore: coast/azores.shore.geojson
+    drying: coast/azores.drying.geojson
   strait:
     title: The Strait, Cape Trafalgar and Cape Spartel to Gibraltar and Ceuta
     bounds:
@@ -6383,6 +6401,8 @@ regions:
       shoal: 1
       tower: 10
       town: 7
+    shore: coast/strait.shore.geojson
+    drying: coast/strait.drying.geojson
   channel-east:
     title: The Channel east, the Wight and Spithead to the Downs, Dover and Dunkirk
     bounds:
@@ -7183,6 +7203,8 @@ regions:
       shoal: 4
       tower: 3
       town: 26
+    shore: coast/channel-east.shore.geojson
+    drying: coast/channel-east.drying.geojson
   mediterranean-west:
     title: The Mediterranean west, the Strait to Cartagena and Barbary to Oran
     bounds:
@@ -8376,6 +8398,8 @@ regions:
           held: 8238
           bytes: 15129
           sha256: 32ff1622a73c5475d10fbf5505f17bf0662ec083bc8fa64b837d5bc993eca238
+    shore: coast/mediterranean-west.shore.geojson
+    drying: coast/mediterranean-west.drying.geojson
   balearics:
     title: The Balearics, and Barbary from Mostaganem to Algiers
     bounds:
@@ -9348,6 +9372,8 @@ regions:
       tower: 4
       town: 6
       transit: 1
+    shore: coast/balearics.shore.geojson
+    drying: coast/balearics.drying.geojson
   gulf-of-lion:
     title: The Gulf of Lion, the Roussillon and Provence to Nice and Villefranche
     bounds:
@@ -10195,6 +10221,8 @@ regions:
       tower: 4
       town: 16
       transit: 2
+    shore: coast/gulf-of-lion.shore.geojson
+    drying: coast/gulf-of-lion.drying.geojson
   ligurian-sea:
     title: The Ligurian sea, Genoa and Leghorn, Elba, Corsica and the Maddalena
     bounds:
@@ -10813,6 +10841,8 @@ regions:
       shoal: 7
       tower: 7
       town: 19
+    shore: coast/ligurian-sea.shore.geojson
+    drying: coast/ligurian-sea.drying.geojson
   tyrrhenian:
     title: The Tyrrhenian, Sardinia, Civita Vecchia, Gaeta and the bay of Naples
     bounds:
@@ -11825,6 +11855,8 @@ regions:
       shoal: 1
       tower: 5
       town: 22
+    shore: coast/tyrrhenian.shore.geojson
+    drying: coast/tyrrhenian.drying.geojson
   catalan-coast:
     title: The Catalan coast, the Alfaques and the Ebro to Tarragona, Barcelona and Blanes
     bounds:
@@ -12269,6 +12301,8 @@ regions:
       shoal: 2
       tower: 3
       town: 12
+    shore: coast/catalan-coast.shore.geojson
+    drying: coast/catalan-coast.drying.geojson
   sardinian-sea:
     title: The Sardinian sea, and Barbary from Bougie by Collo and Stora to Bona
     bounds:
@@ -12914,6 +12948,8 @@ regions:
       ledge: 2
       light: 1
       town: 5
+    shore: coast/sardinian-sea.shore.geojson
+    drying: coast/sardinian-sea.drying.geojson
   tunis-coast:
     title: The coast of Tunis, La Calle and Tabarka to Bizerta, the Goletta and Cape Bon
     bounds:
@@ -13373,6 +13409,8 @@ regions:
       light: 1
       rock: 1
       town: 4
+    shore: coast/tunis-coast.shore.geojson
+    drying: coast/tunis-coast.drying.geojson
   sicily:
     title: Sicily and Malta, the Faro of Messina, the Sicilian channel and the islands
     bounds:
@@ -14507,6 +14545,8 @@ regions:
       shoal: 8
       tower: 1
       town: 18
+    shore: coast/sicily.shore.geojson
+    drying: coast/sicily.drying.geojson
   morocco-larache:
     title: 'Morocco''s Atlantic coast north: Cape Spartel to Mamora, Arzila and Larache'
     bounds:
@@ -14644,6 +14684,8 @@ regions:
       road: 2
       shoal: 2
       town: 3
+    shore: coast/morocco-larache.shore.geojson
+    drying: coast/morocco-larache.drying.geojson
   morocco-sallee:
     title: 'Morocco''s Atlantic coast: Sallee and Rabat to Cape Cantin and Safi'
     bounds:
@@ -15093,6 +15135,8 @@ regions:
       shoal: 1
       tower: 1
       town: 5
+    shore: coast/morocco-sallee.shore.geojson
+    drying: coast/morocco-sallee.drying.geojson
   morocco-mogador:
     title: 'Morocco''s Atlantic coast: Mogador, Cape Ghir and Santa Cruz of Agadir'
     bounds:
@@ -15269,6 +15313,8 @@ regions:
       ledge: 1
       road: 2
       town: 2
+    shore: coast/morocco-mogador.shore.geojson
+    drying: coast/morocco-mogador.drying.geojson
   morocco-noun:
     title: 'Morocco''s Atlantic coast south: the Sus and the Wad Noun to Cape Juby'
     bounds:
@@ -15422,6 +15468,8 @@ regions:
     feature_count: 1
     features_by_kind:
       place: 1
+    shore: coast/morocco-noun.shore.geojson
+    drying: coast/morocco-noun.drying.geojson
 corridors:
   atlantic-corridor:
     title: 'The corridor: the Western Approaches, Biscay and the Iberian coast to Madeira'

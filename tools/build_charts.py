@@ -33,9 +33,11 @@ that are built. The steps of a region's build, as the study lists them:
    more than `OVERRIDE_TOLERANCE_M`, the place is printed.
 4. **Derive** the distance-to-shore field (a chamfer transform of the land mask at levels
    2 and 3), a per-tile minimum depth, and the 0.25° feature index.
-5. **Write** the tiles, the coast, the manifest with the attribution block (sent to the page
-   in `/api/chart`'s answer, for the game's credits section, not yet built: the lead's
-   fault 98), and a report.
+5. **Write** the tiles, then the coast as drawn from the tiles just written
+   (`tools/build_coast.py`, package 147, step 3: the datum's line, the high-water shore and
+   the drying ground), the manifest with the attribution block (sent to the page in
+   `/api/chart`'s answer, for the game's credits section, not yet built: the lead's fault
+   98), and a report.
 
 The tiles are `tiles/<level>/<south_sec>_<west_sec>.npz`, named by their south-west
 corner in integer arc-seconds (an integer at every level, since a tile's span is 512
@@ -1815,14 +1817,19 @@ def distance_field(land: np.ndarray, cell_ns_m: float, cell_ew_m: float) -> np.n
 
 
 # ---------------------------------------------------------------------------
-# The coast (C §5.2): the zero contour of the elevation as polylines
+# The coast (C §5.2): the zero contour of the elevation as polylines, the marching squares
+# and the chaining that `tools/build_coast.py` draws a region's coast with
 # ---------------------------------------------------------------------------
 
 
-def contour_segments(values: np.ndarray, lats: np.ndarray, lons: np.ndarray) -> np.ndarray:
+def contour_segments(
+    values: np.ndarray, lats: np.ndarray, lons: np.ndarray, margin: float = 0.0
+) -> np.ndarray:
     """The zero contour of a cell-centred field by marching squares with linear
     interpolation: an array of segments (n, 2, 2) as (lon, lat) pairs. Cells with an
-    unknown corner give no segment."""
+    unknown corner give no segment. `margin`: each crossing is kept that fraction of a cell
+    from either cell's centre (package 147, step 3: beside a high bank the crossing falls
+    on the water cell's centre, and two shores either side of one cell of water met)."""
     v = values
     rows, cols = v.shape
     known = ~np.isnan(v)
@@ -1843,7 +1850,7 @@ def contour_segments(values: np.ndarray, lats: np.ndarray, lons: np.ndarray) -> 
         d = v1 - v0
         with np.errstate(divide="ignore", invalid="ignore"):
             t = np.where(d != 0.0, -v0 / d, 0.5)
-        return np.clip(t, 0.0, 1.0)
+        return np.clip(t, margin, 1.0 - margin)
 
     lat0, lat1 = lats[ii], lats[ii + 1]
     lon0, lon1 = lons[jj], lons[jj + 1]
@@ -1853,8 +1860,8 @@ def contour_segments(values: np.ndarray, lats: np.ndarray, lons: np.ndarray) -> 
     top = np.stack([lon0 + cross(vnw, vne) * (lon1 - lon0), lat1], axis=1)
     left = np.stack([lon0, lat0 + cross(vsw, vnw) * (lat1 - lat0)], axis=1)
     edges = {"b": bottom, "r": right, "t": top, "l": left}
-    # marching squares: which edges each case joins (the saddles 5 and 10 split by the
-    # centre's mean, as the usual disambiguation)
+    # marching squares: which edges each case joins (the saddles 5 and 10 below, always
+    # to the water)
     table: dict[int, list[tuple[str, str]]] = {
         1: [("l", "b")],
         2: [("b", "r")],
@@ -1877,23 +1884,21 @@ def contour_segments(values: np.ndarray, lats: np.ndarray, lons: np.ndarray) -> 
             continue
         for e0, e1 in pairs:
             out.append(np.stack([edges[e0][m], edges[e1][m]], axis=1))
-    centre = (vsw + vse + vne + vnw) / 4.0
+    # the saddles (two land corners across a diagonal, two of water across the other) are
+    # resolved to the water, whatever the centre's mean (package 147, step 3): the land
+    # corners are cut off each by its own segment, so the water stays joined and a chart's
+    # drawn coast never closes a passage its tiles hold open (the centre's mean joined the
+    # land at 70 such places in channel-west's harbours alone)
     for k in (5, 10):
         m = c == k
         if not m.any():
             continue
-        high = centre[m] > 0.0
-        if k == 5:  # sw and ne inside
-            first = [("l", "t"), ("b", "r")]
-            second = [("l", "b"), ("t", "r")]
-        else:  # se and nw inside
-            first = [("b", "l"), ("r", "t")]
-            second = [("b", "r"), ("l", "t")]
-        for pairs, sel in ((first, high), (second, ~high)):
-            if not sel.any():
-                continue
-            for e0, e1 in pairs:
-                out.append(np.stack([edges[e0][m][sel], edges[e1][m][sel]], axis=1))
+        if k == 5:  # sw and ne inside: each cut off
+            pairs = [("l", "b"), ("t", "r")]
+        else:  # se and nw inside: each cut off
+            pairs = [("b", "r"), ("l", "t")]
+        for e0, e1 in pairs:
+            out.append(np.stack([edges[e0][m], edges[e1][m]], axis=1))
     return np.concatenate(out, axis=0)
 
 
@@ -2285,7 +2290,6 @@ class Build:
             "overrides": override_records,
             "harbours": recipe["harbours"],
         }
-        coast_lines: list[dict[str, Any]] = []
         # the region's tile lists, and the seam: a tile another region lists is that
         # region's, computed with this block but neither written again nor listed here
         tiles2 = tiles_over(2, b["south"], b["north"], b["west"], b["east"])
@@ -2338,7 +2342,7 @@ class Build:
             g_emod_max,
             g_gebco,
             patches,
-            coast_lines,
+            True,
             region,
             taken=taken,
             fill_level=fill_level,
@@ -2355,7 +2359,7 @@ class Build:
                 g_emod_max,
                 g_gebco,
                 patches,
-                None,
+                False,
                 region,
                 harbour=hname,
                 taken=taken,
@@ -2363,20 +2367,16 @@ class Build:
                 kept_fill=kept_fill,
             )
         out["tiles"]["3"] = level3
-        # the coast
-        coast_path = CHARTS_DIR / "coast" / f"{region}.geojson"
-        coast_path.parent.mkdir(parents=True, exist_ok=True)
-        coast_path.write_text(
-            json.dumps(
-                {"type": "FeatureCollection", "features": coast_lines}, separators=(",", ":")
-            ),
-            encoding="utf-8",
-        )
-        points = sum(len(f["geometry"]["coordinates"]) for f in coast_lines)
-        self.log(
-            f"  coast: {len(coast_lines)} pieces, {points} points, "
-            f"{coast_path.stat().st_size:,} bytes"
-        )
+        # the coast as drawn, from the tiles just written (package 147, step 3,
+        # `tools/build_coast.py`): the datum's line, the high-water shore and the drying
+        import build_coast
+
+        lines: list[str] = []
+        build_coast.write_region(region, out, lines)
+        for line in lines:
+            self.log(line)
+        for key, rel in build_coast.paths(region).items():
+            out["coast" if key == "datum" else key] = rel
         # the index
         index_path = CHARTS_DIR / "features" / f"{region}.index.json"
         index_path.parent.mkdir(parents=True, exist_ok=True)
@@ -2397,7 +2397,7 @@ class Build:
         g_emod_max: Grid,
         g_gebco: Grid,
         patches: list[Patch],
-        coast_lines: list[dict[str, Any]] | None,
+        sweep_fill: bool,
         region: str,
         harbour: str | None = None,
         taken: frozenset[str] | set[str] = frozenset(),
@@ -2441,7 +2441,7 @@ class Build:
             under = under + raise_m
         unknown = np.isnan(elev)
         elev = np.where(unknown, under, elev)
-        if coast_lines is not None:
+        if sweep_fill:
             # the shore swept for GEBCO's fill (spec M5 §33 item 16), once, over the region
             self._sweep_fill(unknown, under, lats, lons)
         shoal = g_emod_max.sample(lats, lons)
@@ -2454,36 +2454,6 @@ class Build:
         t0 = time.time()
         dist = distance_field(land, cell_ns, cell_ew)
         self.log(f"    distance field in {time.time() - t0:.1f} s")
-        if coast_lines is not None:
-            t0 = time.time()
-            segs = contour_segments(elev, lats, lons)
-            if taken and len(segs):
-                # the seam: the coast within another region's tiles is that region's
-                mid = segs.mean(axis=1)  # (lon, lat) of each segment's middle
-                corners = [tile_corner_sec(level, float(lat), float(lon)) for lon, lat in mid]
-                theirs = np.array(
-                    [f"{level}/{tile_name(s, w)}" in taken for s, w in corners], dtype=bool
-                )
-                segs = segs[~theirs]
-            lines = chain_segments(segs)
-            tol = 0.0003  # about 30 m of latitude
-            scale = math.cos(mid_lat)
-            for line in lines:
-                scaled = np.column_stack([line[:, 0] * scale, line[:, 1]])
-                keep = simplify(scaled, tol)
-                if len(keep) < 2:
-                    continue
-                coords = [[round(float(x / scale), 5), round(float(y), 5)] for x, y in keep]
-                coast_lines.append(
-                    {
-                        "type": "Feature",
-                        "geometry": {"type": "LineString", "coordinates": coords},
-                        "properties": {"source": "emodnet_dtm_2024", "level": level},
-                    }
-                )
-            self.log(
-                f"    coast: {len(segs)} segments, {len(lines)} lines in {time.time() - t0:.1f} s"
-            )
         records = []
         dry = 0
         folder = CHARTS_DIR / "tiles" / str(level)
