@@ -11682,11 +11682,12 @@ def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_r
     14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
     the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
     guarda-costa tartane's 14.53, the Diana's 18.50, the Concepción's lower deck's 11.33 and the
-    polacre of war's 12.80 degrees (±0.05; the guarda-costa's and the Diana's since package 90's
-    files, the Concepción's since hers, the polacre of war's since hers: 8.36 while her file was
-    laden as the trader, 12.80 floating lighter, the owner's P-6). With no roll, no port
-    of that deck shut half a degree below that heel, and that port shut a degree above it, with
-    4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6 and 3 of the deck's lee ports; with a
+    polacre of war's 12.80 and the xebec's 16.94 degrees (±0.05; the guarda-costa's and the
+    Diana's since package 90's files, the Concepción's since hers, the polacre of war's since
+    hers: 8.36 while her file was laden as the trader, 12.80 floating lighter, the owner's P-6;
+    the xebec's since hers). With no roll, no port of that deck shut half a degree below that
+    heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6, 3 and 3
+    of the deck's lee ports; with a
     roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's
     amplitude, by the same counts. Her weather side open throughout; upright with no roll, every
     port open again once the minute's hold has run (the lead's ruling of 2026-11-06; at once
@@ -11769,9 +11770,10 @@ def test_truth_7_190_covers_every_armed_file():
     B7; old: eight files), the guarda-costa tartane (package 90, the tartane's builder), the
     Diana (package 90, her builder; old: nine files) and the Concepción (package 90, her
     builder; old: ten files, then eleven with the Concepción's or the guarda-costa tartane's);
-    and the thirteenth, the polacre of war (package 90, her builder; old: twelve files); the
-    bilander's guns are her armed fit's, not her default (unarmed), and the tartane trader and
-    the polacre trader have none. Drafted in
+    and the thirteenth, the polacre of war (package 90, her builder; old: twelve files); and the
+    fourteenth, the xebec (package 90, her builder; old: thirteen files); the bilander's guns are
+    her armed fit's, not her default (unarmed), and the tartane trader, the polacre trader and
+    the merchant xebec have none. Drafted in
     `tests/test_lee_ports.py` and moved here at Phase 5, as above."""
     from freesail.combat import ports
     from freesail.ship.loader import load_ship
@@ -11784,8 +11786,8 @@ def test_truth_7_190_covers_every_armed_file():
     }
     assert armed == {row[0] for row in LOWEST_LEE_PORT}
     # old: 9 before the Diana's file, 10 with it, 11 with the Concepción's or the guarda-costa
-    # tartane's, 12 with both, before the polacre of war's
-    assert len(armed) == 13
+    # tartane's, 12 with both, before the polacre of war's; 13 before the xebec's
+    assert len(armed) == 14
 
 
 def test_truth_7_191_an_indiaman_holds_her_colours_through_a_merchantmans_striking_broadside():
@@ -23728,15 +23730,18 @@ _MUSTERED_BEFORE_119 = {
 # watched by turns. The Concepción's (package 90, her builder): 398 and 398. The tartane's
 # (package 90, the tartane's builder): the trader 4 and 3, the boy to the starboard (her bill
 # mended at the lead's nudge 41), the guarda-costa 15 and 14. The polacre's (package 90, her
-# builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. Old:
-# none.
+# builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. The
+# xebec's (package 90, her builder): the King's 49 and 49, the trader's 8 and 7, her afterguard
+# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers.
 _MUSTERED_AFTER_119 = {
     "coastguard-tartane.yaml": (15, 14),
     "corvette-20.yaml": (71, 70),
+    "merchant-xebec.yaml": (8, 7),
     "polacre-of-war.yaml": (31, 31),
     "polacre.yaml": (6, 6),
     "tartane.yaml": (4, 3),
     "three-decker.yaml": (398, 398),
+    "xebec.yaml": (49, 49),
 }
 
 
@@ -23776,7 +23781,8 @@ def test_truth_7_700_every_ship_files_two_watches_are_equal_or_one_apart():
     old: the Diana's alone), and the tartane trader's seven 4 and 3 and the guarda-costa's 29 15
     and 14 (package 90; old: the Diana's alone, then with the Concepción's), and the polacre
     trader's twelve 6 and 6 and the polacre of war's 62 31 and 31 (package 90; old: the four
-    before them)."""
+    before them), and the xebec's 98 in her watches 49 and 49 and her trader's 15 8 and 7
+    (package 90; old: the six before them)."""
     import glob
 
     from freesail.crew.model import Watch

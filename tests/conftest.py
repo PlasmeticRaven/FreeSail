@@ -972,6 +972,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_brought_up",
         "test_anchor_words.py::test_fault_81_the_boat_veered_before_she_comes_to_waits_till_she"
         "_has_brought_up",
+        # fault 94 (the lead's nudges 196 and 221): the line by her rig, the cutter and the
+        # privateer schooner in today's harness in 24 to 35 kn (4.3 to 6.4 s each on four loaded
+        # cores), 2026-12-11
+        "test_anchor_words.py::test_fault_94_a_fore_and_after_is_told_set_plain_sail_to_a_gale_and"
+        "_it_serves",
         # package 90, the tartane (the lead's nudge 104, item 2): truth 7-695, her watch by night,
         # its road now the game's own orders, which sail her 1,200 s before the night's heave-to
         # (17.7 and 17.9 s alone, 12.5 s on four loaded cores; 7.7 to 8.0 s on the old road),
@@ -1094,6 +1099,33 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # loaded cores), 2026-12-11
         "test_lying_to_canvas.py::test_her_canvas_reef_given_as_she_weighs_counts_its_wait_from"
         "_its_own_turn",
+        # package 90, the wear's limit on seven roads (the lead's nudge 255, items 1, 2, 3 and 5),
+        # each on the brig test's road with a tack first: the brig's spanker, the corvette abaft
+        # the beam, the frigate's two rows and the sixty-four beam-on (6 to 10 s each on two
+        # workers beside a sweep on two), 2026-12-18
+        "test_tack_reading.py::test_the_brig_in_irons_under_her_plain_sail_is_told_to_take_in_her"
+        "_spanker",
+        "test_tack_reading.py::test_a_wear_given_up_abaft_the_beam_is_told_to_brace_sharp_up_and"
+        "_comes_to_on_her_tack",
+        "test_tack_reading.py::test_the_frigate_with_her_jibs_in_and_her_yards_short_is_told_the"
+        "_row_that_serves",
+        "test_tack_reading.py::test_a_wear_beam_on_with_her_yards_braced_for_the_other_tack_is_not"
+        "_worn",
+        # package 90, nudge 259's item (f): the polacre probe with a mizen topsail worn, boxed off,
+        # weighed from Groix road and brought up (9.5 s on four workers beside a sweep on four),
+        # 2026-12-18
+        "test_rig_words.py::test_nudge_259_f_her_wear_weighing_and_anchoring_name_her_main_yards_and"
+        "_no_spanker",
+        # package 90, nudge 263: the polacre probe with a mizen topsail tacked twice in 20 kn (7.0
+        # s alone); and the gale's refusal on every committed file (about ten seconds a file),
+        # 2026-12-18; the second run with `every_hull`
+        "test_tack_reading.py::test_nudge_263_in_a_fresh_breeze_she_is_told_to_leave_her_lateens_and"
+        "_rises_her_main_tack",
+        "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
+        "_is_carried_out",
+        # her own two files' truths 7-744 and 7-745 on the gale's road (about nine seconds each)
+        "test_shorten_sail_refusal.py::test_truth_7_744_7_745_each_polacre_is_told_what_stands_once"
+        "_her_lateens_are_in",
     }
 )
 
@@ -1124,7 +1156,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_and_lid",
         "test_lateen_whole.py::test_a_wear_given_up_by_a_ship_of_today_says_what_it_said",
         "test_probes_90.py::test_the_table_of_carriers_names_committed_files_and_the_four_keys",
-        "test_schooner_mast.py::test_the_guard_reads_twenty_four_files_her_three_parts_and_the"
+        "test_schooner_mast.py::test_the_guard_reads_twenty_six_files_her_three_parts_and_the"
         "_brigs_main_yards_among_them",
         "test_view_action.py::test_a_port_guns_inboard_figures_paint_behind_its_side_and_lid"
         "_from_outboard",
@@ -1322,6 +1354,19 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         # _no_committed_ship_file" before)
         "test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_the_committed"
         "_files_named",
+        # package 90, nudge 259's item (f): no committed file's head yards named by their mast
+        "test_rig_words.py::test_nudge_259_f_her_main_yards_behind_a_bare_lateen_fore_are_named_by"
+        "_their_mast",
+        # package 90, nudge 263: the gale's refusal and its order on every committed file
+        "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
+        "_is_carried_out",
+        # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
+        # reaches the xebec's two of the committed ships, and each says what sweeps she carries
+        # (renamed with her files on the tree, her builder)
+        "test_lateen_gale.py::test_the_committed_ships_of_whole_lateens_with_no_reef_are_the_xebecs",
+        "test_lateen_gale.py::test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the"
+        "_ones_named",
+        "test_sweeps.py::test_every_committed_ship_says_what_sweeps_she_carries",
     }
 )
 

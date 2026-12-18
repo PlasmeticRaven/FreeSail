@@ -32,7 +32,8 @@ from typing import Any
 
 from freesail import units
 from freesail.orders import errors
-from freesail.orders.grammar import Order
+from freesail.orders.grammar import Order, parse
+from freesail.orders.resolve import resolve
 from freesail.orders.vocabulary import Vocabulary, load_vocabulary
 from freesail.ship.graph import Ship
 from freesail.ship.parts import Sail, SailState
@@ -405,18 +406,224 @@ def bowsprit_sail_lines(ship: Ship) -> list[str]:
     return [f"take in the {_name(ship, sl)}" for sl in sorted(sails, key=lambda sl: -sl.x_m)]
 
 
+def whole_lateens_unreefed(ship: Ship) -> bool:
+    """A ship whose plain sail is whole lateens with no reef (the lead's nudge 180, X6): every
+    sail of her `plain sail` a whole lateen (`scripts.is_whole_lateen`) with no reef band. The
+    xebec's three; not the tartane, whose plain sail has her topsail and her jib and whose
+    lateens reef, nor any ship of today. Read from her rig, never from what is set."""
+    from freesail.evolutions.scripts import is_whole_lateen
+
+    plain = [ship.sails[sid] for sid in ship.groups.get("plain sail") or () if sid in ship.sails]
+    return bool(plain) and all(is_whole_lateen(sl) and not sl.reef_bands for sl in plain)
+
+
+def _of_more_than_one_mast(ship: Ship) -> bool:
+    """A ship of more than one mast, as the gale's lateen rule counts them
+    (`lateen_reduction_lines`; the lead's nudge 182: "The tartane, one mast, is outside it"):
+    more than one mast forward of her mizen, her aftermost, so a ship of three masts or more. The
+    tartane, her great lateen on her main mast and a small mizen lateen abaft it, is of one by
+    that count, as the lead counts her, though her file steps two (`scripts.one_masted` counts
+    two). The polacre and the xebec, of three, are of more than one."""
+    return sum(1 for sp in ship.spars.values() if sp.cls == "mast") >= 3
+
+
+def own_reduction_spent(ship: Ship) -> bool:
+    """Nothing of `shorten sail`'s own list left to do (the lead's nudge 182: "no reef, no
+    course"): no line of the vocabulary's list, as this ship takes it (`listed_lines`, with her
+    bowsprit's and her flying topsails' first lines), names a sail of hers set that it would
+    take in, or one set with a reef band left that it would reef. A line naming nothing in her is
+    passed over, as the list passes it. The plan's own lines are read by its caller
+    (`shortening_plan`)."""
+    vocab = load_vocabulary()
+    listed = listed_lines(ship, list(vocab.group_evolutions.get("shorten sail") or ()))
+    for line in bowsprit_sail_lines(ship) + flying_topsail_lines(ship) + listed:
+        try:
+            order = parse(ship, line, vocab)
+            ids = resolve(ship, order.object or "", order.side_word, order.verb).ids
+        except OrderError:
+            continue
+        sails = [ship.sails[i] for i in ids if i in ship.sails]
+        if order.verb == "reef":
+            if any(sl.is_set and not sl.flying and sl.reefs < sl.reef_bands for sl in sails):
+                return False
+        elif any(sl.is_set for sl in sails):
+            return False
+    return True
+
+
+def lateen_reduction_lines(ship: Ship, own: list[str]) -> list[str]:
+    """What `shorten sail` (and `reduce sail`, its synonym) takes in once the gale's reduction
+    has nothing left of its own (no line of its list to do, `own_reduction_spent`, and none of
+    the plan's, `own`: no jib loaded, no course to reef or take in, no storm canvas to set), in a
+    ship of whole lateens with no reef (`whole_lateens_unreefed`; the lead's nudge 180, X6), whose
+    list never has anything for her, or in a ship of more than one mast with whole lateens set
+    beside her square sail (`_of_more_than_one_mast`; the lead's nudge 182): her largest whole
+    lateen set, by its own order, `take in the mainsail` as given alone, which brails it up to
+    its yard; at the next, the next largest; never her last sail. The xebec's main lateen, then
+    her fore; the polacre's fore lateen once her main topsail is close-reefed, then her mizen
+    lateen.
+
+    The xebec was refused the order ("there is nothing in this ship it applies to") while she lay
+    over 40 degrees in 40 knots under her three, and `take in the mainsail` served (her report
+    §15.3); the polacre in 35 knots was refused her fourth `reduce sail` with her main topsail
+    close-reefed and her 141 square metre fore lateen set.
+
+    A whole lateen that is her last sail set is never taken in by it. With it her only sail and
+    no storm canvas to set, nothing of the list applies, and the order is refused in words that
+    name it and its own order (an `OrderError`). With no sail set, or while anything of the
+    gale's own reduction is left, nothing here, as before. The tartane, of one mast forward of her
+    mizen, is outside it, and is as before."""
+    from freesail.evolutions.scripts import is_whole_lateen
+
+    if not (whole_lateens_unreefed(ship) or _of_more_than_one_mast(ship)):
+        return []
+    standing = [sl for sl in ship.sails.values() if sl.is_set]
+    lateens = [sl for sl in standing if is_whole_lateen(sl)]
+    if not lateens or own or not own_reduction_spent(ship):
+        return []
+    if len(standing) >= 2:
+        largest = max(lateens, key=lambda sl: (sl.area_m2, sl.x_m))
+        return [f"take in the {_name(ship, largest)}"]
+    to_set = [sl for sl in storm_staysails(ship) if not sl.is_set]
+    if not to_set:
+        name = _name(ship, lateens[0])
+        raise OrderError(
+            f"Could not shorten sail: the {name} is the last sail she has set, and 'shorten sail' "
+            f"leaves it on her; 'take in the {name}' takes it in."
+        )
+    return []
+
+
 def shorten_sail_lines(ship: Ship, true_wind_kn: float | None) -> list[str]:
     """What `shorten sail` adds to its list (see the module's head): each jib loaded to
     `HEAD_SAIL_IN_RATIO` of its rating or more, outermost first; and over the storm line
     `set the storm staysails`, when she carries any that are not set (`shortening_plan`)."""
-    return shortening_plan(ship, true_wind_kn)[0]
+    return shortening_plan(ship, true_wind_kn, refuse=False)[0]
 
 
-def shortening_plan(ship: Ship, true_wind_kn: float | None) -> tuple[list[str], list[Sail]]:
+def _reefs_words(sail: Sail) -> str:
+    """ " close reefed", " with two reefs in", or nothing: a sail's reefs as said after its name."""
+    from freesail.crew.model import number_words  # local import: the words' home
+
+    if sail.reefs <= 0:
+        return ""
+    if sail.reefs >= sail.reef_bands:
+        return " close reefed"
+    many = "s" if sail.reefs > 1 else ""
+    return f" with {number_words(sail.reefs)} reef{many} in"
+
+
+def _serves(ship: Ship, line: str, sail: Sail) -> bool:
+    """Whether this order, as given, is taken and names this sail alone."""
+    vocab = load_vocabulary()
+    try:
+        order = parse(ship, line, vocab)
+        ids = resolve(ship, order.object or "", order.side_word, order.verb).ids
+    except OrderError:
+        return False
+    return list(ids) == [sail.id]
+
+
+def _sail_going_up(ship: Ship) -> bool:
+    """Whether a setting of sail is in hand or waiting on her: the list's reef of a topsail still
+    going up waits behind its setting, and is taken (`own_reduction_spent` reads only the sails set
+    now), so `shorten sail` is not refused for it (the schooner given it 400 s into `set plain
+    sail` in 20 kn, her fore topsail going up: `tests/test_gale.py`)."""
+    runner = ship.extra.get("evolutions")
+    return any(i.evo.verb == "set" for i in getattr(runner, "instances", None) or ())
+
+
+def beyond_the_list(ship: Ship) -> str | None:
+    """`shorten sail`'s refusal when nothing of its own is left to do and canvas still stands that
+    its list does not reach (the lead's nudge 263, a must): what she stands under, fore and aft
+    with its reefs, and the order that serves, as the heave-to's refusal names its ("No sail is set
+    on the main topsail to lay aback: 'set the main topsail' sets it."). The order is a reef where
+    a sail she stands under has a band left, the largest such (JUDGEMENT: a sail is reefed
+    before it is handed); else the least she stands under, taken in (JUDGEMENT: the lesser sails
+    handed first, the one she lies under kept); never her storm staysails, which the list sets for
+    her to lie under, nor her head sails, which the list judges (package 125, D: a jib her helm
+    needs is kept), and her last sail named as her last; never a sail with work given on it, begun
+    or waiting (the order named next is said given and in hand: the lead's nudge 264, "no refusal
+    names an order that is itself refused" nor one already in hand); only an order the grammar
+    takes for that sail alone, in her own name for it where the grammar takes that. None with
+    nothing set.
+
+    Before, the refusal listed the list's own lines and why each did nothing, and named nothing
+    that stood: the polacre in 35 knots, her fore lateen, main course, mizen topsail and mizen
+    standing and heeled nineteen degrees, was told "Could not shorten sail: 'take in the
+    topgallants': The main topgallant is already furled; 'reef the topsails, one reef': Nothing
+    done: ..."; so the lugger under her three lugs heeled forty-two, the smack, the cutter, the
+    two schooners and the two tartanes (docs/dev/TuningNotes.md, nudge 263)."""
+    standing = [sl for sl in ship.sails.values() if sl.is_set]
+    if not standing:
+        return None
+
+    heads = set(ship.groups.get("headsails") or [])
+
+    def fore_to_aft(sl: Sail) -> tuple[int, float, float]:
+        # her head sails first from forward, then by mast from forward, each from low to high
+        if sl.id in heads:
+            return (0, -sl.x_m, 0.0)
+        mast = ship.mast_of(sl)
+        return (1, -float(getattr(mast, "x_m", sl.x_m) or sl.x_m), sl.centre_height_m)
+
+    def called(sl: Sail) -> str:
+        from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+        return part_name(ship, sl.id)
+
+    def order_for(verb: str, sl: Sail) -> str | None:
+        """The order as said with her own name for the sail, else the grammar's, if it serves."""
+        for name in dict.fromkeys((called(sl), _name(ship, sl))):
+            if _serves(ship, f"{verb} the {name}", sl):
+                return f"{verb} the {name}"
+        return None
+
+    standing.sort(key=fore_to_aft)
+    names = [f"the {called(sl)}{_reefs_words(sl)}" for sl in standing]
+    said = errors.join_names(names, "and", limit=len(names))
+    lead = "Could not shorten sail: nothing of its own is left to take in or reef, and she"
+    if len(standing) == 1:
+        (last,) = standing
+        line = order_for("take in", last)
+        order = f"; '{line}' takes it in" if line else ""
+        return f"{lead} stands under {said} alone, her last sail{order}."
+    stormy = {sl.id for sl in storm_staysails(ship)}
+    # a sail with work given on it already, begun or waiting (its reef, its taking in), is not
+    # named again: the next is, or the work in hand is said
+    runner = ship.extra.get("evolutions")
+    busy = {i.subject_id for i in getattr(runner, "instances", None) or ()}
+    # her head sails are the list's own to judge (package 125, D: a jib her helm cannot do
+    # without is left on her, a loaded one taken in), and are not named here
+    candidates = [
+        sl for sl in standing if sl.id not in stormy and sl.id not in busy and sl.id not in heads
+    ]
+    reefable = [sl for sl in candidates if not sl.flying and sl.reefs < sl.reef_bands]
+    # a reef first, of the largest with a band left; else the least taken in, the lesser sails
+    # handed first and the one she lies under kept
+    tries = [("reef", "reefs it", sl) for sl in sorted(reefable, key=lambda sl: -sl.area_m2)]
+    tries += [
+        ("take in", "takes it in", sl) for sl in sorted(candidates, key=lambda sl: sl.area_m2)
+    ]
+    for verb, does, sail in tries:
+        line = order_for(verb, sail)
+        if line:
+            return f"{lead} stands under {said}; '{line}' {does}."
+    if any(sl.id in busy for sl in standing):
+        return f"{lead} stands under {said}; the work given on them is in hand."
+    return f"{lead} stands under {said}, which it leaves on her."
+
+
+def shortening_plan(
+    ship: Ship, true_wind_kn: float | None, refuse: bool = True
+) -> tuple[list[str], list[Sail]]:
     """`shorten_sail_lines`' lines, and the jibs they leave on her (package 125, D): the
     loaded jibs her helm cannot do without (`loaded_jibs`), less any the storm canvas takes in
     or shifts as it is set (`replaced_by_storm_canvas`), which are taken in by their own line
-    as before; a jib the last `shorten sail` left on her is taken in, loaded or not."""
+    as before; a jib the last `shorten sail` left on her is taken in, loaded or not. Given as the
+    order is (`refuse`), with nothing of the plan's and nothing of the list's own to do and canvas
+    standing, the order is refused in words that say what stands and name the order that serves
+    (`beyond_the_list`; the lead's nudge 263); asked for its lines alone, never."""
     taken, kept = loaded_jibs(ship)
     held = {sl.id for sl in taken}
     taken += [sl for sl in kept_jibs(ship) if sl.id not in held]
@@ -460,7 +667,15 @@ def shortening_plan(ship: Ship, true_wind_kn: float | None) -> tuple[list[str], 
         stormed = replaced_by_storm_canvas(ship)
         taken += [sl for sl in kept if sl.id in stormed]
         kept = [sl for sl in kept if sl.id not in stormed]
-    lines = jib_lines(taken) + after + lying + ([STORM_LINE] if storm_line else [])
+    own = jib_lines(taken) + after + lying + ([STORM_LINE] if storm_line else [])
+    # the lead's nudges 180 (X6) and 182: once nothing of her own is left, her largest whole
+    # lateen set
+    lateens = lateen_reduction_lines(ship, own)
+    lines = jib_lines(taken) + after + lying + lateens + ([STORM_LINE] if storm_line else [])
+    if refuse and not lines and own_reduction_spent(ship) and not _sail_going_up(ship):
+        refusal = beyond_the_list(ship)
+        if refusal is not None:
+            raise OrderError(refusal)
     return lines, kept
 
 
