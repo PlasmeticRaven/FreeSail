@@ -38,20 +38,34 @@ figures of the test's forty runs under load and of its file whole are in the rep
 Asked by the lead; the fingerprint's cover is not touched here, since moving it moves every
 save's stamp and is the owner's to rule.
 
-- **What the manifest records today.** For the depth tiles (`data/charts/tiles/`, left out of
-  the fingerprint), `data/charts/manifest.yaml` lists every tile by name with its byte count and
-  least depth, and the manifest itself is in the fingerprint: a tile added, dropped or of
-  another size moves the stamp. For the heights it records each piece's box, its layers and its
-  figures in sum (cells, cells held, intertidal, at the floor, the highest), and no line for a
-  tile: no name, no byte count, no digest.
-- **So, as recorded today, no.** With the height tiles left out, a tile changed in a way that
-  keeps the piece's sums (a hill moved, two cells exchanged) would not move a save's stamp. They
-  could stand in through the manifest only once the heights' build writes a digest for each
-  tile, or one for each piece's layer, into it. That is a change to `tools/build_heights.py`
-  and to the manifest, the chart builder's.
-- **And whether they should.** My view, given to the lead on 17 December and unchanged: leave
+- **What the manifest records today (corrected; the first form of these lines was wrong).**
+  `data/charts/manifest.yaml` lists every height tile: under
+  `regions.<region>.heights.tiles.<layer>`, each with its name, its place, the cells held, its
+  byte count and its SHA-256; 81 tiles listed. (The depth tiles, `data/charts/tiles/`, left out
+  of the fingerprint, are listed with a byte count and a least depth and no digest.) The
+  manifest itself is in the fingerprint.
+- **So the heights could stand in through the manifest now.** A height tile changed in any
+  byte changes its digest in the manifest, if the manifest is rebuilt with it, and the stamp
+  moves; truth 7-954 holds the list to the files (the lead's word and the chart session's:
+  81 listed, 81 matching; I have read the list and not that truth). Leaving them out of the fingerprint is then
+  safe against a changed tile, and is the owner's and the lead's to rule; the lead has placed it
+  with the chart session as a change of its own.
+- **What these lines first said, and how the reading went wrong.** They said the manifest held
+  for the heights "no line for a tile: no name, no byte count, no digest", and concluded that
+  the heights could not be left out. That was false, and the lead judged on it before the chart
+  session pointed it out. I had read the first lines under one region's `heights:` key (its
+  pieces and their sums), which run for two hundred lines before `tiles:` begins, and took what
+  I had seen for the whole block. I had also counted 242 digests in the file and did not look
+  where they were. The file is data: it should have been loaded and its keys listed (a
+  one-line question: which keys does a height tile's entry hold, and how many are there), not
+  read by its opening lines. A claim that something is absent from a file wants the whole
+  file asked, not a window of it.
+- **And whether they should.** My view, given to the lead on 17 December: leave
   them in. The stamp says "the same build" for a save and errs safely only while everything
   under `data/` that a rule might read is in it. The heights move no ship today; the day a rule
   reads them, nobody will remember to put them back. What leaving them out would save is a
   tenth of a second once a process. (The depth tiles are left out for their four hundred
-  megabytes, and stand in by their manifest's lines.)
+  megabytes, and stand in by their manifest's lines.) That view rested partly on the false reading
+  above. With a digest for every height tile in the manifest the safety argument is met either
+  way, and what remains of mine is only that a rule may one day read them unannounced; the test
+  the lead asks of the chart session's change covers that.
