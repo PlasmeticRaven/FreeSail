@@ -677,3 +677,90 @@ The commit named is the one that adds this section to d96d47da, and it changes n
 **On 70a6f960 (the same code before the merge), both tiers whole:** fast 5018 + 5665 passed, 1 xfailed, none failed (7167 s, 7133 s). Slow, in eight shards: 11557 passed, 10 xfailed, none failed. Shards 4 and 5 were run again after the container restarted under them.
 
 **The trunk since.** While these tiers ran, the trunk moved on to 6943e905 (18 December, 12:57 UTC), with code: the polacre, packages 134, 135, 147 and 128's fingerprint test. It touches `freesail/agents/harness.py`, `tests/test_replay.py`, `tests/test_known_truths.py` and `tests/conftest.py`, which this package touches too. A trial merge (`git merge-tree`) has no conflict. It is not merged here: a merge would need both tiers again, about nine hours on this container, and the trunk moved twice in the nine hours these took. The lead rules whether to gate this commit or to have the merge and the tiers again.
+
+## 12. The follow-ups (the lead, 18 December 2026, 15:28 UTC: "A small hash of follow-ups")
+
+Package 138 merged at 3a9231a9 (the trunk 971364a9). This hash is built from the trunk at 971364a9, on `claude/pkg-138`. Every run here is on Python 3.11.18.
+
+### 12.1 The 7-606 list's move, in `docs/dev/TuningNotes.md`
+
+It is declared old beside new, as the earlier moves of the list were: 335 names before, 336 after, `ShotPlugs` the one line; and the census cases before and after. The lead's code reader at the gate of 18 December is the second reading: the move is the census's new world and nothing else.
+
+### 12.2 A fast pin for each mend only slow truths held
+
+Each pin is a small made state or a game of a minute or less. The slow truths stay as they were. The times are this container's (four cores), one test at a time; the reader measured them about a second less.
+
+| Mend | Held before by | Its fast pin now | Time here |
+|---|---|---|---|
+| B1: the words of a load to a tick inside the span where the log parted, and the span's two boundaries | 7-905 a (slow) | 7-905 o: the 60-tick two-doors game, its reply of tick 20 moved to 22; a load to tick 20, the span's first tick, is said to lie within the span, and one to 35, its end, to have parted | 3.8 s |
+| B2: what the replay noticed, in plain words | 7-905 i (slow) | 7-905 q: a minute and a half, the lookout stood down by his door at 30 and seated again at 60; his standing down placed in the save where the replay never makes it. The sentence pinned whole | 1.5 s |
+| B5: one journal said once, under his own station's name | 7-905 g (slow) | 7-905 p (made state): the Lynx's officer of the watch's journal kept under her own name and under the visitor's key aboard the Indefatigable, said once, under her own name whichever block the save writes first | 0.8 s (all of 7-905 p) |
+| The logs of the hulls a save keeps no block for | 7-905 j (slow) | 7-905 p: `World._hull_logs` on a made World, a hull's log and an empty one, each with her name; each paired with her own hull by `_log_pairs` | as above |
+| The blocks paired by id | 7-905 j (slow) | 7-905 p: the hulls made in another order than the save's blocks; `_hull_pairs` pairs each with the hull of its id | as above |
+
+**Plants.** Each was put in by itself and taken out again. Each failed the named truth:
+- B1 inside the span said to have parted: 7-905 o;
+- the span's first tick said to have parted (`after < until`): 7-905 o;
+- B1's boundary moved to the span's end: 7-905 o;
+- B2's old words, and "in its replay": 7-905 q;
+- the World's own station named with no ship: 7-905 q;
+- one journal said twice (the dedupe taken out): 7-905 p;
+- the visitor's journal not compared at home: 7-905 p;
+- the visitor said first (the sort taken out): 7-905 p;
+- the first of two ships of one name taken for his: 7-905 p;
+- the blocks paired by place: 7-905 p;
+- an empty hull log left out: 7-905 p;
+- a hull log without her name: 7-905 p;
+- a ship's made-up name said ("cutter 1"): 7-905 m.
+
+My reader of this hash (below) found two plants no test caught, the span's first tick and the sort; both are held now.
+
+### 12.3 What a player is told
+
+| | Old | New |
+|---|---|---|
+| (i) A ship the save holds as a hull of her own that the replay never made one of | "The Enterprise came close aboard as a ship of her own, crewed, in the game as it was played, and does not in its replay: the game is not the one played." | Named by the save: "The save keeps a log of the Enterprise, crewed as a ship of her own in the game as it was played; its replay never crewed her: the game is not the one played." Named by the save nowhere: "The save keeps a log of a ship, crewed as a ship of her own in the game as it was played; its replay holds her as a cutter and never crewed her: ..." (what the replay holds her as: her name where she has one of her own, else what she is). Held by the replay nowhere: "The save keeps a log of a ship, ...; its replay never crewed her: ..." |
+| (ii) A door's act the replay could not make | "... that the Amazon's lookout's standing down by its door came where it could not be made" | "... that the Amazon's lookout was stood down by its door in play at that moment, and in the replay could not be" |
+| (ii) A door's act the replay never made | "... standing down by its door was never made" | "... was stood down by its door in play, and in the replay never was" |
+| (ii) The World's own station | "the lookout" (no ship) | "the Amazon's lookout" |
+| A ship made with no name, wherever the loader names one | "the cutter 1" (the program's label) | "a cutter" |
+
+On (i): "came close aboard" said more than the save shows. A ship is crewed within four miles (`CREWED_NM`), and the save keeps only that she was crewed, by her log. Where the save names her nowhere, the replay's name for her is said to be the replay's.
+
+(iii) **One journal, said once, compared under the name the replay holds it by.** The owner's save v3.1-1 said the Lynx's prize master's notes twice. It said them once under his key aboard the Indefatigable, "291 entries differ, of 291", and once as the Lynx's officer of the watch, "80 entries differ, of 291". It said her captain's "350 entries differ, of 350", though the replay held all 350 under the Lynx's own names. The replay has no journal under the visitor's key aboard the Indefatigable (or an empty one), so the two keys were two journals to the dedupe.
+
+Now a visitor's key the replay keeps nothing under is compared with the journal the replay keeps under his station's name in his own ship (`_home_journal`). It is the same object as his own there, so it is said once, under his own station. His captain's, the replay's to the entry, is not said at all.
+
+His ship is read from the key as the key is made (`movement.visitor_name`: her name, else her hull's id, lower-case, its spaces closed up). Where two of the replay's ships answer to it, neither is guessed at, and his notes are said under his key as before.
+
+Where the replay never took him aboard, his notes are said to differ only as his own journal differs. In play it is the same journal under both names, and the visit itself is a parting of the log, which the log's checks say.
+
+This is shown on the made state of 7-905 p, built to the reader's showing, not on the owner's file, which I have not had. With that file I would confirm the words it now gives.
+
+At one tick, what the replay noticed comes before a station's notes that differ (both were at tick 30 in 7-905 q, and the notes came first by their letters).
+
+### 12.4 The plugged-ship world's docstring
+
+`tools/checkpoint_names.py`'s `plugs_world` said "twenty minutes". It runs 1505 ticks, 25 minutes and 5 seconds of ship's time (measured), and now says twenty-five minutes in all.
+
+### 12.5 Pins moved: this package's own
+
+- 7-905 i: the noted whys begin "it was stood down" or "it was seated again", where they began "its standing down" or "its seating again"; and the ship with no name, "The save keeps a log of a ship, crewed as a ship of her own in the game as it was played; its replay never crewed her: the game is not the one played.", where it was "A sail came close aboard ...".
+- 7-905 m: the three namings of (i), each pinned whole, where it had two of the old sentence. It takes about 10 s, and was already over five seconds; it stays where it was, as the lead's note asks.
+
+No pin of the trunk's moved.
+
+### 12.6 The reader of this hash
+
+A reader other than me read the working tree on 971364a9 and planted each mend's removal. Two musts:
+- 7-905 m's third case took its expected name from the replay's vessel, the value the code reads. Any name passed, and the player was told "the cutter 1", the program's label. Now the sentence is pinned whole, and a ship made with no name is said as what she is.
+- B1's first boundary was held by the slow 7-905 a alone. 7-905 o now loads to tick 20 in place of 34. The plant of the end, which 34 was for, is caught at 35.
+
+Five shoulds:
+- the sort that says a visitor under his own station had no test (held now);
+- `_home_journal` took the first ship of the name, and never matched a hull's id or a key's closed spaces (mended and held);
+- "in its replay" read as the station's (now "in the replay");
+- the TuningNotes row named no tree by its hash, nor where the gate's reading is recorded (mended);
+- the times wanted their machine (said above).
+
+**What I mended after the reader:** the made-up name in `_ship_name` (`_placeholder`); `_home_journal`'s match; the door words; and 7-905 m, o and p. The reader has not read those mends. The plants above were run on them.

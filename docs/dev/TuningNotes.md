@@ -46973,3 +46973,12 @@ The line a heave-to's limit gives where her rig will not lie to (`HeaveToScript.
 
 ### Checked
 The heave-to's files on this tree (`test_heave_to_guard`, `test_lying_to_canvas`, `test_lateen_whole`, `test_anchor_words`): the fast tier 674 passed and the slow tier (not pace) 82 passed, the guard's 22 files among them, none failed or skipped.
+
+## Package 138's follow-ups: truth 7-606's list, moved by carried fault 123 (2026-12-18)
+
+Carried fault 123 (a ship's store of shot plugs, in no checkpoint) was mended in package 138 at 70a6f960 and merged with it (3a9231a9, at 239f246b). Its one moved pin is declared here, old beside new, as the earlier moves of the list were. It was measured by the builder and is read by the lead's code reader at the gate of 18 December, whose reading stands as the second: the move is the census's new world and nothing else (recorded in the lead's message to the builder of 18 December, 15:28 UTC, and in package 138's record in `docs/dev/M7-WorkPackages.md`).
+
+| Test | Old | New | Cause | Read by |
+|---|---|---|---|---|
+| `freesail/core/checkpoint_names.py` (truth 7-606's list; written by `tools/checkpoint_names.py --write`, never by hand) | 335 names (70a6f960^, the mend's parent) | 336: `("freesail.evolutions.repair_scripts", "ShotPlugs")`, the one line of the file's diff; the tool run with `--jobs 4` (407 s), the loader as strict as before | the census given a world that plugs a shot hole (`plugs_world`: the frigate holed below her wale and `plug the shot holes` given, twenty-five minutes in all), whose checkpoint holds the store | the lead's code reader (the gate of 18 December): passed, the census's new world and nothing else |
+| truth 7-606's census cases (`tests/test_known_truths.py`, `_census_cases`) | the kept saves, each scenario at ten minutes, a fight, a port, the far world, the wardroom, a practice and a boat away | the same, and `a-shot-hole-plugged` (`census_of_plugs`) | as above | the lead's code reader, as above |
