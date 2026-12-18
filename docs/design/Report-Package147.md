@@ -2254,3 +2254,187 @@ choice, and nothing in the game reads them.
   closes; channel-west holds both.
 No tile's bytes changed: every tile's SHA-256 before and after (2,481 under `tiles/`), at the
 gate.
+
+## Step 4's note: the sheets' soundings to the datum (fault 130), before any tile
+
+Measured and read on 2380f350 (step 3, which holds step 2's mend). No tile, file or pin is
+changed by this note; it is what the lead asked for at 22:04 and 22:08 before step 4 is built.
+
+### The fault and the mend proposed
+
+`load_overrides` (`tools/build_charts.py`) builds a `depth` or `sea` patch at −(d + above),
+where d is the sheet's sounding and `above` the height of the sheet's low water over the
+chart's datum: a sounding taken at that low water lies at `above` − d. So every such patch
+is 2 × `above` too deep. The `drying` kind (h + above) and the `land` kind are right. The
+mend is the sign, `elevation = above − d`, in both branches; nothing else in the build moves.
+
+### The twenty-one patches
+
+| file | patch | sheet's figure | at the sheet's low water | built today | should be | change |
+|---|---|---|---|---|---|---|
+| aix-basque-roads | the road of Aix and the channel toward the Charente, five brasses | 5 brasses (depth) | 8.1 m | 9.1 m | 7.1 m | -2.0 m |
+| aix-basque-roads | the approach to the Charente, three brasses | 3 brasses (depth) | 4.9 m | 5.9 m | 3.9 m | -2.0 m |
+| dartmouth-torbay | the Dart within St Petrox castle, eleven fathoms | 11 fathoms (depth) | 20.1 m | 20.9 m | 19.3 m | -1.6 m |
+| dartmouth-torbay | the Dart abreast of Kingswear and the town, five fathoms | 5 fathoms (depth) | 9.1 m | 9.9 m | 8.3 m | -1.6 m |
+| st-malo | the road of St Malo, four brasses and a half | 4.5 brasses (depth) | 7.3 m | 8.8 m | 5.8 m | -3.0 m |
+| st-malo | the mouth of the Rance off the Pierre de Rance, seven brasses | 7 brasses (depth) | 11.4 m | 12.9 m | 9.9 m | -3.0 m |
+| st-malo | the reach toward Solidor, six brasses | 6 brasses (depth) | 9.7 m | 11.2 m | 8.2 m | -3.0 m |
+| brest-iroise | the commercial port's quays, water before the 1860s | 3 fathoms (sea) | 5.5 m | 6.5 m | 4.5 m | -2.0 m |
+| brest-iroise | the naval port's ground west of the Penfeld, water before its works | 3 fathoms (sea) | 5.5 m | 6.5 m | 4.5 m | -2.0 m |
+| falmouth-helford | the docks' ground, a foreshore before 1860 | 1.5 fathoms (sea) | 2.7 m | 3.3 m | 2.1 m | -1.2 m |
+| falmouth-helford | the inner harbour off the town before the dredging | 2 fathoms (depth) | 3.7 m | 4.3 m | 3.1 m | -1.2 m |
+| plymouth-cawsand | the Sound without the breakwater | 6 fathoms (sea) | 11.0 m | 11.8 m | 10.2 m | -1.6 m |
+| plymouth-cawsand | the Sound's eastern arm without the breakwater | 5 fathoms (sea) | 9.1 m | 9.9 m | 8.3 m | -1.6 m |
+| roscoff | the road of the Isle of Bas, three brasses at low water | 3 brasses (depth) | 4.9 m | 6.2 m | 3.6 m | -2.6 m |
+| roscoff | the channel west of the road, six brasses | 6 brasses (depth) | 9.7 m | 11.0 m | 8.4 m | -2.6 m |
+| scilly | Crow Bar, three feet at low water | 3 feet (depth) | 0.9 m | 1.6 m | 0.2 m | -1.4 m |
+| cadiz-bay | the channel of Puntales, four brazas and two feet | 4.333 brazas (depth) | 7.2 m | 7.6 m | 6.8 m | -0.8 m |
+| cadiz-bay | the water east of the channel toward the Trocadero, four brazas and a half | 4.5 brazas (depth) | 7.5 m | 7.9 m | 7.1 m | -0.8 m |
+| cadiz-bay | the Cabezuela de Poniente before the isthmus, a braza and four feet | 1.667 brazas (depth) | 2.8 m | 3.2 m | 2.4 m | -0.8 m |
+| gibraltar-algeciras | the water east of the Green Island | 4 brazas (depth) | 6.7 m | 7.0 m | 6.4 m | -0.6 m |
+| gibraltar-algeciras | the water before the town and inside the Green Island | 2 brazas (sea) | 3.3 m | 3.6 m | 3.0 m | -0.6 m |
+
+None turns from water to drying or back: the shallowest, Crow Bar, stands 0.2 m under the
+datum when corrected (the tiles hold tenths, so it stays water), and the game's low water of
+springs there is 0.84 m above the datum, so the bar keeps 1.0 m at low water springs where it
+kept 2.4 m.
+
+### `above`, patch by patch: how sure
+
+| file | `above` | what the file says of it | the game's low water of springs there (its lowest in 1805) | sure |
+|---|---|---|---|---|
+| aix-basque-roads | 1.0 m | SHOM's RAM at the Île d'Aix, BMVE 1.00, read from the RAM's layer: VERIFIED | 1.54 m (1.20) | stated in a source, read |
+| st-malo | 1.5 m | SHOM's RAM, BMVE 1.50, as the tide study quotes it (read by the study, not the package) | 1.72 m (1.06) | stated in a source, read at second hand |
+| roscoff | 1.3 m | SHOM's RAM, BMVE 1.30, as the tide study quotes it | 1.41 m (0.93) | stated in a source, read at second hand |
+| brest-iroise | 1.0 m | Brest's BMVE FROM MEMORY, unverified (the RAM not reachable) | 1.34 m (0.97) | from memory |
+| falmouth-helford | 0.6 m | the modern tables' MLWS at Falmouth FROM MEMORY, unverified | 0.95 m (0.65) | from memory |
+| plymouth-cawsand | 0.8 m | Devonport's MLWS FROM MEMORY, unverified | 0.91 m (0.62) | from memory |
+| dartmouth-torbay | 0.8 m | UNVERIFIED: Devonport's figure borrowed, no table for Dartmouth read | 1.12 m (0.86) | borrowed from another port |
+| scilly | 0.7 m | St Mary's MLWS FROM MEMORY, unverified | 0.84 m (0.52) | from memory |
+| cadiz-bay | 0.4 m | Huelva's REDMAR levels (BMVM 0.47 less BMMI 0.07): VERIFIED for Huelva, put for Cadiz by the constants' agreement | 0.20 m (0.00) | judged from a neighbour's source |
+| gibraltar-algeciras | 0.3 m | JUDGEMENT: the gauge's forty amplitudes, M2 + S2 0.44 m, so low water of springs at most 0.34 m over the lowest tide | 3.54 m (3.48): see below | judged |
+
+The game's own tide is the other test of consistency: its low water of springs (the mean
+level less M2 and S2) beside `above` in the table. Where they differ the corrected chart and
+the game's tide together still give the sheet's figure at the game's low water within the
+difference shown.
+
+### The roads, anchorages and berths in a corrected patch
+
+Of the game's 127 port files and every feature of kind `anchorage` or `road` (717 points in
+all), five points lie inside a corrected patch:
+
+| port's point | patch | depth at the datum, today → corrected | at the game's low water of springs / its lowest in 1805 | the period's word on it | the ships the game sends there | holds? |
+|---|---|---|---|---|---|---|
+| Roscoff's anchorage, the road of the Isle of Bas (48.7356 N 4.0160 W, `batz-road`) | the road, 3 brasses | 6.2 → 3.6 m | 5.0 / 4.5 m | Bellin 1764: 3 and 3 in the Chenal de Bas south of the island's middle (the patch); Faden 1793 p. 46: "over-against [the great cove] you may anchor in 4 fathoms at low water"; La Barre 1825: "from three to four fathoms, with sandy bottom"; Norie 1839 p. 148: "frequented only by smugglers and fishermen". No source names a ship of war in it | every ship drawing over 9 ft (the harbour dries); the lugger's scenario lies here | lugger, cutter, brig: yes. Frigate (4.6 m): 0.4 m at low water springs, aground 7 hours of 1805 at the year's lowest tides, under 0.5 m for 170 hours. A 74 (6.46 m): no, aground 1,469 hours of the year (today: 0.67 m at the lowest) |
+| Dartmouth's anchorage, abreast of Kingswear (50.3490 N 3.5712 W) | the Dart abreast of Kingswear, 5 fathoms | 9.9 → 8.3 m | 9.4 / 9.2 m | Imray 1874 p. 69: the river "varies from 10 to 3½ fathoms" abreast the town (the patch's 5 is a judgement within it); White 1835 p. 40: "anchor abreast of Kingswear or Dartmouth", "well adapted for trading vessels in any number", the flaws against it "as a rendezvous for cruizers" | any | yes, to a three-decker (1.2 m at the lowest) |
+| Dartmouth's mooring, the pool off the town (50.3525 N 3.5750 W; the file's 4 fathoms) | the same | 9.9 → 8.3 m | 9.4 / 9.2 m | as above | drawing 14 ft or less | yes |
+| Falmouth's mooring, the harbour off the town (50.1545 N 5.0560 W; the file's 3 fathoms) | the docks' ground, a foreshore, 1½ fathoms (a judgement: "no sounding of this shore was read from a sheet") | 3.3 → 2.1 m | 3.05 / 2.76 m | the port file's pilot: "a small vessel may lie off the town in three fathoms", from Imray 1874 p. 90, whose words are three fathoms at the entrance of the channel to the anchorage "gradually decreasing ... to one fathom at the town of Flushing" (the inner harbour's patch, two fathoms judged from Imray's three at the entrance decreasing to one, lies 159 m away); White 1835 p. 26 (the file's `deep_draught_ft: 15`): frigates of 18 ft pass within the Black Rock at half tide | drawing 15 ft or less | smack, cutter: yes (the cutter 0.15 m at the lowest). Schooner (3.3 m), brig (3.5), corvette (3.78): NO, aground 378, 691 and 1,199 hours of 1805 at low water (today all float) |
+| Cadiz's mooring, the channel of Puntales (36.5130 N 6.2550 W) | Puntales, 4⅓ brazas (Tofiño 1789's least of the line) | 7.6 → 6.8 m | 7.0 / 6.8 m | Tofiño 1789: the line Matagorda to Puntales 6, 6⅙, 6½, 6⅓, 6⅙, 5⅓, 4½, 4⅓, 4⅓ brazas on gravel; the port's directions: "within the shoals anchor where you please in four to seven brazas, ooze, by your draught" | any | a 74: yes (0.34 m at the lowest; under 0.5 m for 98 hours). A three-decker: no, nor today (−0.34 m) |
+| Algeciras's mooring, off the mole (36.1315 N 5.4405 W; the file's 2 fathoms) | before the town, 2 brazas (Tofiño 1786) | 3.6 → 3.0 m | 6.5 / 6.5 m (the game's level, below) | Tofiño 1786: 2, 2½, 3 and 4 close before the town | drawing 10 ft or less | yes; and at a true low water of springs (0.3 m over the datum) 3.3 m, 0.25 m under a 10-ft keel |
+
+FLAGS (the owner's rule: a road holds the draught it really could):
+
+1. **FALMOUTH's MOORING: FLAG.** Corrected, the harbour off the town keeps 3.05 m at the
+   game's low water of springs, and the port file sends every ship of 15 ft or less there: the
+   schooner, the brig and the corvette would lie aground at low water (378 to 1,199 hours of
+   1805), where today all three float. What I see: the mooring's point stands on the docks'
+   foreshore patch (1½ fathoms, a judgement, no sounding read), not on the inner harbour's
+   (2 fathoms, also judged, 159 m off). Imray 1874 p. 90 gives three fathoms at the ENTRANCE of
+   the channel to the anchorage off Falmouth, "gradually decreasing ... to one fathom at the
+   town of Flushing" (the dredging to eighteen feet on p. 89 is the new docks' own harbour and
+   channel); the port file's "three fathoms off the town" reads his entrance as the berth. The
+   sign is the build's fault either way; what is wrong is the point and its limit. What I would
+   do, with your word, in step 4's hash: move the mooring's point onto the inner harbour's patch
+   (3.1 m at the datum corrected, 4.05 m at low water springs, 3.75 m at the year's lowest) and
+   set `deep_draught_ft` to what that holds with half a metre at low water springs, 11 ft: the
+   schooner moors off the town, and the brig and the corvette go to Carrick Road as the frigate
+   does now. Or, unmoved, the limit at 8 ft (the smack and the cutter alone).
+2. **ROSCOFF's ROAD: FLAG, MARGINAL.** Corrected, the road gives Bellin's own three brasses at
+   the game's low water of springs (5.0 m against his 4.9). It holds the lugger, the cutter
+   and the brig as before; the frigate keeps 0.4 m at low water springs and touches for 7 hours
+   of 1805 at the year's lowest tides (under half a metre for 170 hours); a 74 cannot lie there,
+   where today she just could. Faden's "4 fathoms at low water" and La Barre's "three to four"
+   would be 5.5 to 7.3 m: the pilots are a brasse deeper than the sheet (Faden's English is a
+   translation from the French: if his four fathoms are the original's four brasses, 6.5 m; I
+   have not the original to read). I do not read it as a
+   mis-transcription: Bellin's two soundings of 3 were read at full resolution (package 35b) and the patch is
+   drawn on them; the sources differ by a brasse, and no source names a ship of war in the road
+   (Norie 1839: "frequented only by smugglers and fishermen"). What I would do: build it as
+   corrected, and tell the ships session that at Roscoff a frigate lies in the road at the
+   neaps and with care at the springs, and a ship of the line not at all. If you would rather
+   have the pilots' figure, the patch at three brasses and a half (4.4 m at the datum) gives the
+   frigate 1.2 m at low water springs; that would be a change of the patch, not of the sign.
+3. **NO FLAG at Dartmouth** (8.3 m: a three-decker floats at the year's lowest), **at Puntales**
+   (a 74 keeps 0.34 m at the lowest; a three-decker grounds there today as well) **or at
+   Algeciras** (below).
+4. **THE STRAIT's LEVEL, which decides more than step 4 there.** The game's mean level over
+   the bay of Algeciras and Gibraltar (and Tarifa, Ceuta, Tangier, Funchal) is Le Conquet's,
+   3.98 m over the datum, because the Strait's gauges hold no mean level and the blend falls
+   back on the eleven's (`freesail/world/tide.py`, `_blend`): the water there never falls
+   below 3.48 m over the datum, where the gauges' own amplitudes say the lowest tide is at most
+   0.8 m. So every depth in the bay reads some three metres deeper at every hour than its own
+   tide would give, and step 4's 0.6 m is lost in it. This is the audit's booked `c-level`
+   finding (the brief's "water-level question"); I name it because it bears on the owner's
+   rule more than the sign does there. Not step 4's to mend.
+
+### Roads named by a patch whose game point lies outside it (unchanged by step 4)
+
+| game point | its depth today (the modern grid; unchanged by step 4) | the patch that names it | distance |
+|---|---|---|---|
+| the road of Aix (`aix-road`, 46.0014 N 1.1518 W; Rochefort's anchorage) | 6.45 m | the road of Aix and the channel toward the Charente, 5 brasses (9.1 → 7.1) | 872 m outside |
+| the road of St Malo (the port's own point, 48.64532 N 2.03813 W, 4½ fathoms) | 8.30 m | the road of St Malo, 4½ brasses (8.8 → 5.8) | 113 m outside |
+| the road of St Malo (`st-malo-road` feature, 48.6456 N 2.0370 W) | 4.11 m | the same | 196 m outside |
+| the anchorage in the Sound (`plymouth-sound-anchorage`, 50.3420 N 4.1480 W) | 10.82 m | the Sound without the breakwater, 6 fathoms (11.8 → 10.2) | 710 m outside |
+| Crow Sound (`crow-sound`, 49.9400 N 6.2850 W) | 4.45 m | Crow Bar, 3 feet (1.6 → 0.2) | 154 m outside |
+| the Penfeld under the castle (Brest's mooring, 48.3815 N 4.4935 W; the file's 6 fathoms) | 1.38 m | the commercial port's quays, 3 fathoms (6.5 → 4.5) | 296 m outside |
+
+### What pins it, and what sails in it
+
+How measured: a recorder (a pytest plugin in my scratch, measuring only) wrapped the chart's one
+cell reader (`Level.value`, under every depth, elevation and shore reading) and noted, test by
+test, every read of a cell inside one of the twenty-one patches. It ran on 2380f350, `--slow`,
+over the 229 tests that sail any scenario starting within five miles of a patch (picked by
+their fixtures and constants, not by name) and the whole of `test_chart.py`, `test_ports.py`,
+`test_anchor.py` and `test_tow.py`: all passed, 25 minutes on four workers. Sixty-eight tests
+read a corrected cell. The rest of the suite was not recorded; step 4's gate runs both tiers
+whole, and any pin that moves there and is not below is a finding I report as such.
+
+**(a) Pins of the patches' own depths, which move by design (old beside new in step 4):**
+`test_chart.py`: the channel east's roads (St Malo 4½ brasses + 1.5, the Dart 5 fathoms + 0.8),
+Biscay north's Aix (5 brasses + 1.0), Portugal's Puntales and the Cabezuela (+ 0.4), the
+strait's water inside the Green Island (2 brazas + 0.3); `test_ports.py`: the Roscoff patch
+gives the sheet's depths (3 and 6 brasses + 1.3). Each states the wrong sign in its own
+arithmetic and becomes − `above`. `test_the_period_patches_are_in_the_tiles` holds its bands
+(Plymouth 8 to 14 m: 10.2; Falmouth's docks 1 to 5 m: 2.1).
+
+**(b) Long days and truths that sail, anchor or sound in a patch** (reads in brackets); whether
+each moves is measured when it is built:
+- gate 5c's naval cruise, the Sound over the breakwater's patch (1,192): its constants and
+  truth 72's replay digest; truth 7-200, the tender sent to Plymouth (248); truth 7-240 and
+  `test_date_and_war`'s twin, the date in every line (the Sound 3,408, Crow Bar 80, Falmouth's
+  two 122).
+- gate 6a's schooner on an intent, Falmouth's inner harbour (1,166): its constants and replay
+  digest; the same day under the captains (`test_captains`, two under way; `test_captain_trials`,
+  three; truth 7-656, a far ship sent to a position).
+- truth 78, the fake captain's merchant passage, and `test_captain`'s silent and fake captains
+  (Falmouth's two, 4 to 162); truth 7-621, the officer within the hour (Falmouth 244, Crow Bar 80).
+- `test_ports`: the pilot boards a neutral off the Isle of Bas and she anchors in the road (the
+  road 16,335, the channel 3,666); Roscoff hostile, closed by an order (the road 4,368); the
+  pilot joins his track (Aix's road patch, 24). The lugger's own scenario lies in the road of
+  Bas and is sailed by `test_business` alone, which read no patch cell.
+- truth 7-545, no goal square on dry ground (Crow Bar 144, Falmouth 20, the road of Bas 4).
+
+**(c) Reads made when a world is built** (2 to 264 reads, of Crow Bar's cells or Falmouth's
+mooring point): thirty-three tests across the harbour page, the director, the papers, the
+service and the ship's own reading. They read the Crow Bar bank's head and the mooring's depth,
+not a ship's track; whether any line moves will show at the gate.
+
+**(d) Reads of the shore only**, which the sign cannot move (land and water are unchanged): the
+nearest shore by the road of Bas, westward of it and in Carrick Road; every port leg's least
+depth at or under its readings (the Dart 8,678, St Malo 4,100), which is self-consistent.
+
+Not read by any recorded test: Brest's two patches, the Rance's mouth and the reach toward
+Solidor, the approach to the Charente, the water east of Puntales, the water east of the Green
+Island. Package 134's stored runs (the road) are its own and were not recorded here; the lead
+has asked its builder which of them anchor in these waters.
