@@ -45162,6 +45162,78 @@ One merge commit, both sides kept. In these notes the heave-to's sections stand 
 - `test_the_rule_reaches_the_polacre_alone` reads every committed file both ways. Forward of the yards laid to the mast, her fore lateen in her two files; abaft them, her mizen lateen in the same two. Old: forward only, her fore lateen; the heave-to's own form, on a tree without her files, none.
 - The guard of the sails that keep their side takes the engine's name (`..._are_the_whole_lateens_named_here`, as asked) over her body, which names her two files' fore lateen and mizen. No pin moves.
 
+### The owner's P-9 (2026-12-18): her fore lateen's clew on her rail, old beside new
+
+**The rule** (`tools/ships/polacre.py`, `fore_clew_aft_m`): her fore lateen's clew stands on her rail at its place (`rail_at`), as the xebec's clews do. It goes as far aft as holds the area P-5's clew gave the sail on her deck 7 m abaft the foot of the fore mast, found by halving between 7 m and the main mast, as the xebec's `clew_shares` is. JUDGEMENT on the rule; the 7 m stays as the measure of the area (`P5_CLEW_AFT_ON_DECK_M`). Both files by it, through the generator alone; the mizen's clew on the taffrail and the tartane are not touched. Every other committed file is byte for byte.
+
+| | old (P-5, on her deck) | new (P-9, on her rail) |
+|---|---|---|
+| clew abaft the foot of the fore mast | 7.00 m | 7.57 m |
+| clew above the water, the trader / the polacre of war | 0.57 / 0.85 m | 2.15 / 2.43 m |
+| clew as filed (above the datum) | [3.21, 0.15] | [2.64, 1.73] |
+| the sail | 141.4 m² (141 filed) | 141.4 m² (141 filed), held |
+| its centre, the trader | x 8.09, 11.64 m above the water (filed 11.6) | x 7.90, 12.16 m (filed 12.2) |
+| its centre, the polacre of war | x 8.09, 11.92 m (filed 11.9) | x 7.90, 12.44 m (filed 12.4) |
+| clear of the main mast | | 3.74 m |
+| the fore mast's design load, the trader / the polacre of war | 127.3 / 128.3 kN | 128.2 / 129.0 kN |
+| the fore lateen yard's design load | 50.8 / 51.1 kN | 51.4 / 51.6 kN |
+
+The design loads are `gen_ships.design_kn` of the sails each spar carries, the lateen's centre now standing higher in the wind. Her plain sail stays 366 m².
+
+**Her era note** (the lead's reader, S1 of nudge 265): written by her role from her own file's figures. The polacre of war's said "her draught 3.42 m, her waterline 24.9 m", the trader's; it now says 3.14 m and 24.78 m. The trader's is unchanged.
+
+**Her heel under plain sail abeam** (the lead's reader, M1; `test_her_heel_under_plain_sail_abeam_in_a_moderate_breeze_and_a_strong_one`, new, fast): by the engine's own balance (`physics.hull.equilibrium_heel`) at the polar's speed, found again with the heel until it stands, pinned to 0.05°. The trader 3.68° and 9.62° in 15 and 25 kn before, 3.74° and 9.77° now; the polacre of war 4.33° and 11.25° before, 4.39° and 11.39° now. With her GM at 1.60 (the reader's case) the trader heels 2.48° and 6.51°, so the fast tier now fails it.
+
+**Her polar** (`polar_of`, plain sail): at 40° off she makes 0.54, 1.02 and 1.69 kn in 8, 15 and 25 kn (old 0.34, 0.63 and 1.05) on the trader, and 0.55, 1.03 and 1.72 kn (old 0.34, 0.65 and 1.08) on the polacre of war. At 50° to 180° off every figure is 0.00 to 0.03 kn more. Her polar's closest point, the first angle at which she makes a knot in 15 kn, comes from 50° to 40°. Her row in 15 kn: the trader 1.0 kn at 40° (0.6), 2.5 at 50, 3.8 at 60 (3.7), 6.1 abeam, 6.0 at 120 and 5.2 at 150; the polacre of war 1.0 (0.7), 2.5, 3.8, 6.2, 6.1 and 5.3. P2 is still not pinned.
+
+**Her heave-to** (truth 7-722, every row "in" and never told before and after):
+- Her own road, the seconds from the order to "Hove to" (`HEAVE_TO_ALONE_S`, pinned to the new measure):
+
+| wind | the trader, old | new | the polacre of war, old | new |
+|---|---|---|---|---|
+| 8 kn | 134 | 135 | 128 | 129 |
+| 9.5 kn | 144 | 145 | 136 | 136 |
+| 10 kn | 146 | 146 | 137 | 137 |
+| 10.5 kn | 147 | 148 | 138 | 138 |
+| 10.9 kn | 148 | 148 | 138 | 139 |
+| 12 kn | 797 | 798 | 641 | 641 |
+| 15 kn | 860 | 860 | 693 | 695 |
+| 20 kn | 957 | 956 | 777 | 777 |
+| 25 kn | 1,058 | 1,062 | 868 | 868 |
+
+- Her band over the quarter hour from the line: under her canvas her head now swings a little further from the wind, at most 56.4° to 58.8° off in 12 to 25 kn (old 55.9° to 56.0°), and in 8 to 10.9 kn at most 59.1° to 59.3° (old 59.2° to 59.6°). Her way at most 1.34 kn on the trader (1.34) and 1.45 kn on the polacre of war in 25 kn (1.36). Not one row out of 45° to 65° for a second.
+- Truth 12's road: "Hove to" said 135, 241 and 290 s from the order on the trader (134, 241, 291) and 129, 227 and 281 s on the polacre of war (128, 227, 282); over the ten minutes, the trader at most 0.52, 1.02 and 1.34 kn and 51.9° to 59.3°, 52.5° to 56.6° and 54.1° to 58.1° (old 0.54, 1.02, 1.32; 52.0° to 59.6°, 52.5° to 55.9°, 54.1° to 55.9°); the polacre of war 0.54, 0.99 and 1.45 kn and 52.8° to 59.2°, 53.8° to 57.1°, 54.2° to 58.8° (old 0.55, 0.99, 1.33; 52.8° to 59.4°, 53.8° to 56.0°, 54.4° to 55.9°).
+- The heave-to's table on her files, by night: 32 of 32 in, as before. "Hove to" said within 3 s of before on 30 roads; the trader close-hauled in 25 kn 18 s sooner (1,744 s; 1,762) and abeam in 8 kn 15 s later (523 s; 508). At the line 0.40 to 1.43 kn and 51.2° to 58.1° off (0.40 to 1.40, 51.3° to 57.4°); over the quarter hour at most 1.50 kn and 45.9° to 61.8° (1.55, 45.9° to 62.2°).
+- The guard's two records (`tests/test_heave_to_guard.py`): every line the same. The trader's ticks unchanged, "Hove to" at 860 s, her way at the end 0.97 kn (0.98). The polacre of war's first two steps at 79 s (78), each after them a second or two later, "Hove to" at 695 s (693), her watch's mizen sheet kept 206 s (208).
+
+**Her tack** (truth 7-724, seed 7, her settle from 04:00; `TACK_S`, pinned to the new measure), the order to its end in 8, 12, 15, 17, 20, 22 and 25 kn:
+
+| | old | new |
+|---|---|---|
+| the trader, `tack ship` | 450, 459, 476, 542, 568, 592, 631 | 450, 459, 476, 542, 567, 593, 629 |
+| the trader, `... and leave the lateens` | 268, 206, 181, 373, 327, 299, 265 | 268, 206, 182, 368, 318, 294, 266 |
+| the polacre of war, `tack ship` | 390, 361, 369, 415, 430, 448, 473 | 391, 363, 370, 415, 430, 448, 474 |
+| the polacre of war, `... and leave the lateens` | 250, 170, 166, 357, 315, 284, 250 | 249, 168, 166, 361, 311, 282, 250 |
+
+Each end's kind is as before: "Tacked" under 17 kn, "Missed stays and wore round" from it. The trader's fallen-off ends say 78° in 8 kn (79°) and 81° in 20 kn (82°); her 17-kn end lies before the wind, 169.0° off (169.5°). Her wear is unchanged: 489 s and 492 s, her lateens' shifts a second sooner on the trader.
+
+**How often she misses stays** (her forty-seed table, as her report's section 10 takes it: gusts and shifts at the scenario's 0.3, her head 292.5 at 5 kn, `set plain sail`, trimmed every two minutes, `tack ship`; seeds 1 to 40 in each wind). Taken on the trunk before P-9 (fd628e0d) and with it, out of forty:
+
+| wind | the trader: round by the stern, old / new | left on the old tack, old / new | the polacre of war: round by the stern, old / new | left on the old tack, old / new |
+|---|---|---|---|---|
+| 8 kn | 0 / 0 (1 refused for want of way, both) | 0 / 0 | 0 / 0 (1 unended in the quarter hour, both) | 0 / 0 |
+| 12 kn | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 15 kn | 1 / 1 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 17 kn | 23 / 22 | 0 / 0 | 14 / 16 | 2 / 2 |
+| 20 kn | 35 / 36 | 0 / 0 | 32 / 31 | 0 / 0 |
+| 22 kn | 38 / 37 | 0 / 0 | 26 / 26 | 0 / 0 |
+| 25 kn | 38 / 37 | 0 / 1 | 17 / 17 | 1 / 2 |
+
+- Every other tack came through by the head. Six of the trader's 280 tacks and seven of the polacre of war's changed their end, each a seed at the edge of the wind it was read in.
+- One is new: the trader in 25 kn, seed 23, falls off on the old tack ("Missed stays: she fell off on the old tack"), where she never had. The polacre of war's own seed 22 in 25 kn does the same, beside her seed of before. Truth 7-724's odds are pinned in 15 and 17 kn only, and do not move.
+- The table her report gave the lead (nudge 263) was taken on her branch at the tack reading's merge: the trader 24, 35 and 38 round in 17, 20 and 25 kn, the polacre of war 14, 32 and 18 with 2 and 1 left. On the trunk before P-9 the trader's 17 kn is 23 and the polacre of war's 25 kn 17: one seed each between those two trees, not traced further.
+- In a steady wind, as before: every tack at 16 kn comes through by the head (483 s, 379 s), and every tack at 17 and 20 kn misses stays and comes round by the stern (542 and 567 s on the trader, 568 before; 425 and 445 s on the polacre of war), three seeds each.
+
 ## Package 136: friend and foe, and the fight's small words (the owner's notes 13, 14, 22 and 25 of 10 December; 2026-12-10 and 11)
 
 The rule, the truths and every measure are in `docs/design/Report-Package136.md`. This section records what moved: the figures the package adds, and every old pin that differs from the trunk (88b5477), old beside new, with its reason and its reader.
@@ -45469,6 +45541,23 @@ draws her when a snapshot comes, when the window is resized and when the view is
 slowest single turn measured was 26.5 ms fixed (the three-decker in light airs) and 53.8 ms lit
 (the 74 in light airs).
 
+## Package 138: a saved game with stations aboard replays to its own end (its second pass; 2026-12-11)
+
+One pin moved, a pin of words, not of a measure; the lead's item 6 at the gate asked for it.
+`tests/test_replay.py`, `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs`,
+the loader's line for another build's save replayed by its stations' acts:
+
+| | Old | New |
+|---|---|---|
+| The line begins | `It was replayed by its stations' acts, since there is no ` | `Its stations were replayed as they played, each order and word at its moment, since there is no ` |
+| It holds | `whatever this build's sampling would ask` | `only where this build's rules differ` |
+
+The reason: the old line listed every station's transcript by a hull's id and spoke in the
+program's words (acts, inputs, sampling). The new line says what was done in a line a player
+reads, and keeps the one thing the old line promised that is true of the load: the log may
+differ only where this build's rules differ. The test's other checks (the road, the digest
+equal to the play's) are unchanged. No measure moved.
+
 
 ## Package 90, faults 79 to 81 and their words: one hash on the trunk (the lead's nudge 172, 2026-12-10)
 Owed by the engine at once, by the lead's note at `b37b133a`. Each fault is mended at its cause, and the same cause is sought elsewhere. Truths: `tests/test_anchor_words.py`, 23 cases.
@@ -45741,6 +45830,191 @@ The lines gained, every one fault 81's belay; none lost or changed:
 ### Pins moved, old beside new
 - `tests/test_known_truths.py`, the schooner's passage (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`): above. No other pin moves in this commit.
 
+## Package 134, the road: the pilot's "let go" in the merchant's book, and Bona's anchor by the lead (the lead's rulings of 11 December, 12:42, 14:22, 15:05 and 15:07, and of 12 December, 01:22; carried fault 96)
+Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the engine's anchor words. "This branch" is the trunk merged into the road's commits once, at `9d9c6cd`, with the lead's pass of 12 December on top.
+
+**What moved, and why:**
+- **The merchant's book** (`data/scenarios/merchant-passage.orders`): `standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE and the speed is over 2 knots then come to an anchor`.
+  - **The speed condition is measured, and stands in for the belay the lead ruled.** A standing order cannot belay another, so the belay cannot be written.
+    - Without the speed condition, the line fired again as she weighed on the flood, at 0.74 to 0.92 knots: at seeds 5, 7 and 11 on the trunk, and seed 11 on the cable build.
+    - Every fire standing in came at 2.86 knots or more. That is seed 7's on this branch, which was redundant: it came 56 seconds before a let-go already ordered by "in the road".
+    - Every fire that brought her to an anchor came at 2.89 knots or more (3.09 on this branch, 2.89 with the cable, both at seed 4).
+    - The book's comment gives the same figure, 2.86.
+  - **Truth 7-838** (`tests/test_ports.py`) tests this line, read from the book, at a real warning of the Brest pilot, four ways:
+    - standing in for the Buzec at five knots, it fires at 360 s and she lets go in twelve fathoms at 673 s;
+    - at a knot and a half, it is held by her way;
+    - toward the Mingan, four miles from the road, it is held by the distance;
+    - standing east, it is held by her head.
+
+    The test takes 27 s, so it is in `SLOW_TESTS`, and so is truth 7-839 (9 s).
+  - Three plants each fail it, each at its own guard: the speed condition taken out; "3 miles" made 30; "west of NE" made east.
+  - Truth 7-839's docstring now says it is the bare form. The merchant's line carries three guards more.
+- **The primer** (chapter 14) teaches the guarded line (`... and the speed is over 2 knots`) and says why. He warns again as she casts off from her anchor, and the bare line lets her go again there.
+- **No new events.** The two events `the pilot's warning to starboard` and `to larboard` were left from the haul-off, which was measured and dropped. No book used them, so they are out (the lead's ruling, A1), with their truth and the primer's lines on them. This branch serves nothing differently to a seat or a player, except through the merchant's and Bona's own books.
+- **Bona** (`data/scenarios/bona.orders`): the anchor goes by the lead under seventeen fathoms. Seventeen fathoms is the game's own anchor words for the road ("the roads lie in seventeen fathoms and less"); Berard has fourteen.
+  - **The mend (the lead's A3, and its own mend of 06:14).** The first form was a one-shot (`when ... under 0.4 miles and the depth is under 17 fathoms`) read off the last cast, with the lead going only every ten minutes. A stale cast, or one with no bottom, let her stand through her anchorage. The book now has:
+    - `the lead at the anchorage`: the lead every 2 minutes within a mile, while the anchor is not down and the hands on deck are under 200. It stops once the anchoring is ordered, because all hands are called to it: the watch on deck is some 140, all hands 250. No reading says "coming to an anchor" to a book.
+    - `the lead off Bona`, every 10 minutes, now only beyond a mile, so that the two leads do not cross.
+    - `at the anchorage`, still a `when` and so ordered once: `when ... under 0.4 miles and the depth is under 17 fathoms and the anchor is not down then come to an anchor`.
+  - The form between, asked `at a sounding` at every cast (13b32572), was put by in the 06:14 pass. At seed 11 its anchoring waited 84 s behind the next cast, and was ordered twice, and she let go in four fathoms. The measure is below.
+  - Two other forms were tried and are not in:
+    - the lead every minute: a cast is always in hand, and the anchoring was ordered twice at every seed;
+    - a `when` beside the `at a sounding`: both fired on one cast at seed 7.
+  - At seed 7: the cast of fourteen fathoms and three quarters at 212244; entering the distance at 212350, the anchoring is ordered; she lets go at 212740 in twelve fathoms and a half. On the trunk, the account's one-shot let her go at 212896 in ten and a half.
+  - Truth 7-519 pins the clause:
+    - the order is the book's, given once;
+    - the last cast before it is under seventeen fathoms by its own depth;
+    - the scope veered is five times a depth under seventeen.
+  - A plant fails it (on 13b32572's form): with seventeen made five, she ends 1,153 m from the anchorage, against its bound of 0.6 of a mile.
+
+**The measure** (the lead's (i)-(iii), the merchant passage seeds 1 to 12, 36 hours; ruled met on 12 December):
+
+| | The trunk `39be160` | This branch |
+|---|---|---|
+| Seeds aground | 2, 3, 4, 5, 8, 9, 10, 12 (8) | 2, 3, 6, 9, 10, 12 (6) |
+| Seed 7 | let go 100616 in 8½ fm (ordered by "in the road" at 100311); the Bay at 115907; the tin sold at 124710; never aground | the same ticks, by the same "in the road"; the let-go line fires at 100560 and only waits behind it; never aground |
+| With the cable (package 134's build) | 6 (4293bf8: 4, 6, 7, 8, 9, 10) | 4 (3, 8, 9, 10) |
+
+- The line's own act strands nobody.
+  - At 6 and 12 the line gives her a sound berth, and she strands later in the Bay. She weighs on the flood and falls into the Bay's hole, which the book already has. That hole takes 2 and 3 on both trees.
+  - At 6 the line's berth is two cables south of the trunk's. Her track in the Bay passes "the mark in the Bay", a one-shot, outside half a mile, so she never anchors by it. That chain at seed 6 is carried under fault 96 (the Bay's hole), as the lead ruled.
+- The strandings, each in a hole the book already has:
+  - the Bay's south shoal, on "the course for the Iroise" inside the Bay: seeds 2, 3, 6 and 12 (with the cable, 3 and 8);
+  - off Camaret, outside three miles, warned at four cables and standing on: seed 9;
+  - north of the road, warned a cable ahead with the anchoring already in hand, 88 seconds to the strike: seed 10.
+- These are carried under fault 96, by the lead.
+- The merge of the trunk changes no seed's lot.
+- The condition on "the course for the Iroise" was measured beside this one and cured nothing, so it is not in.
+
+**Lines** (seed 7): the merchant passage 3,139 → 3,146 (seven gained), and the fake captain's 3,151 → 3,158 (the same seven). These are the branch's own figures before the second merge of the trunk; since it, the merchant passage is 3,151 and the fake captain's 3,163 (below).
+- The seven lines gained:
+  - the line's entry in the book (2, tick 0);
+  - its three holds: 16,260 s at 109 miles; 109,980 s at "the speed is 1 knots, not over 2 knots."; 112,800 s at 3 miles;
+  - its use at 100,560 s: "By standing order 'let go at his warning': coming to an anchor.", and its wait behind the coming to anchor that "in the road" ordered at 100,311 s ("'Come to anchor' will follow the same work, which the hands are still at.").
+- One line's words changed: fault 81's belay at 101,524 s also belays that waiting order, "Belayed coming to anchor and heaving the lead: ...".
+- At seed 7 the line is therefore not what anchors her.
+- None lost. Every moment is the same.
+
+### Pins moved, old beside new
+Passed by a reader other than the one who moved them: an independent reviewing session, which re-read both logs and the moved values.
+- `tests/test_known_truths.py`, `GATE_5C_MERCHANT_LINES` 3139 → 3146 and `GATE_5C_MERCHANT_DIGEST` `fdae7756e8885464` → `2b2a2783387bd7de`: for the reasons above.
+  - `GATE_6A_FAKE_CAPTAIN_LINES` is `GATE_5C_MERCHANT_LINES + 12`. Twelve is its constant offset (his seven lines and the harness's five), not a move: it moves by the merchant's seven, 3,151 → 3,158 before the second merge (3,163 since it, below).
+- `tests/test_known_truths.py`, `GATE_6A_FAKE_CAPTAIN_DIGEST` `f6b4bac4104526ad` → `861c16665c7f8fee`: the same seven lines and one belay's words.
+  - Every assertion before it in truth 78 holds on this branch: his log, with the station's lines set aside, is the merchant passage's line for line; the anchoring ticks are the same; and the tin is sold at the same tick.
+  - The full run found this pin, because the earlier pin run stopped at the line count.
+- Bona (truth 7-519) gains its clause's pins (above). Its 61-hour bound is unmoved: she lets go at 212,740 s (212,896 s on the trunk), and its six seeds are measured on both trees in the cable's hash.
+- No other pin moves.
+
+### The second merge of the trunk (74cea572, with package 136) and the readers' list of 12 December, 06:14
+**The merge.** One file conflicted, `tests/test_known_truths.py`, in the three places package 136 and this branch both moved. They are resolved by sailing, not by reading. Gate 5c's merchant passage at seed 7 was sailed on the merged tree beside the trunk `74cea572`:
+
+| | The trunk `74cea572` (136) | The merged tree | Before both (`39be160`) |
+|---|---|---|---|
+| Lines | 3,144 | 3,151 | 3,139 |
+| Digest | `1523532f018480c4` | `9af0040e9721e5bb` | `fdae7756e8885464` |
+
+- Against the trunk, the merged tree's log differs by the let-go's seven lines and the one belay's words alone: 3,144 + 7 = 3,151 = 3,139 + 12.
+- 136's five lookout lines stand at their ticks on both trees: the pilots' cutters "stand towards us" or "bear down on us" at 15,660, 17,640, 96,000, 97,200 and 117,360.
+- The let-go line reads and acts at the same ticks as on its own branch (held at 16,260, 109,980 and 112,800; used at 100,560).
+- Every moment of her anchoring is the same: let go at 100,616 in eight fathoms and a half, the Goulet at 112,142, the Bay at 115,907, the tin sold at 124,710.
+- So 136's lines change nothing the line reads and no moment of hers.
+
+The pins, old beside new:
+- `GATE_5C_MERCHANT_LINES` 3144 (136) / 3146 (134) → 3151.
+- `GATE_5C_MERCHANT_DIGEST` `1523532f018480c4` (136) / `2b2a2783387bd7de` (134) → `9af0040e9721e5bb`.
+- `GATE_6A_FAKE_CAPTAIN_DIGEST` `5ad83f27ccd6e5f9` (136) / `861c16665c7f8fee` (134) → `9753920965f6a76c`.
+- `GATE_6A_FAKE_CAPTAIN_LINES` follows by its offset: 3,163.
+
+136's other moved pins were run on the merged tree with `--slow`: the captains' trials file whole (the station stranger, the trade stranger, the trade in thick weather), gate 5c's naval cruise, gate 6a's schooner on an intent, and gate 5b's passage and schooner. All pass as 136 pinned them, because neither of this branch's books sails in them.
+
+**Bona at four seeds** (the lead's measure: no later from the order to the let-go than the trunk, and at seed 11 in no less water than the trunk's five fathoms and a half):
+
+Each cell gives, in order:
+- the cast the order read (tick, fathoms);
+- the order (tick);
+- the let-go (tick, fathoms);
+- the seconds from the order to the let-go;
+- the least water under her keel over the twelve and a half hours after (metres).
+
+"The trunk" is `39be160` (Bona's book is the same on `74cea572`). "13b32572" is the form asked at every cast. "This commit" is the final form.
+
+| Seed | The trunk | 13b32572 | This commit |
+|---|---|---|---|
+| 7 | 211884, 18¾ · 212431 · 212896, 10½ · 465 s · 12.80 m | 212364, 14 · 212364 · 212740, 12½ · 376 s · 16.50 m | 212244, 14¾ · 212350 · 212740, 12½ · 390 s · 16.50 m |
+| 3 | 208284, 15¼ · 208551 · 208945, 10 · 394 s · 11.70 m | 208536, 12½ · 208536 · 208930, 10½ · 394 s · 12.13 m | 208404, 14 · 208513 · 208918, 10½ · 405 s · 12.49 m |
+| 11 | 199284, 13 · 199441 · 199821, 5½ · 380 s · 4.24 m | 199452, 11 · 199452 and 199536 (twice) · 199916, 4 · 464 s · 1.41 m | 199404, 11 · 199439 · 199819, 5½ · 380 s · 4.29 m |
+| 1 | 204082, no bottom at 20 · 204529 · 204928, 11½ · 399 s · 14.36 m | 204682, 14¼ · 204682 and 204765 (twice) · 205164, 7½ · 482 s · 7.22 m | 204442, 16¼ · 204560 · 204961, 11 · 401 s · 13.15 m |
+
+- In this commit the anchoring is ordered once at every seed, and no cast is ordered after it.
+- At 7, 3 and 1, one cast already in hand when the `when` fires finishes first (a cast at 212364, 208524, 204562). The anchoring waits behind it for 14, 11 and 2 seconds.
+- So at seed 3 she lets go 11 s later after her order than the trunk does after its order, and at seed 1, 2 s later. At seeds 7 and 11 she is no later.
+- At seed 11 she lets go in the trunk's five fathoms and a half, with 4.29 m under her keel (4.24 m on the trunk).
+- She never takes the ground at any of the four seeds, on any tree.
+- The anchoring cannot be ordered when no cast is in hand. The `when` reads the last cast as she enters the distance, and the cast in hand is the book's own lead, which is stopped only when all hands come up. That is why seeds 3 and 1 run late.
+
+**The rest of the list:**
+- B1: the held line of `the lead at the anchorage` ("...239 miles by account", once a watch all passage) is the engine's. An `every ..., if` is said the first time and once a watch while it fails, and a book cannot make a line "not yet due". It is carried with fault 111.
+- B2: the primer's chapter 14 now says "he warns her again".
+- B3: truth 7-838's "her way" case is said to be a state built for the test; the real casting off rests on the slow seed-7 pin.
+- B4: seed 6's chain is said to be carried under fault 96.
+
+### Sent back once: Bona's lead stopped by a count of hands (the lead's list of 18 December, 01:00)
+
+**The fault.** `the lead at the anchorage` was guarded by `the hands on deck is under 200`, to stop the lead once the anchoring was ordered. That guard tests all hands on deck for any reason. The reader's probe: Bona's own three anchoring lines, the frigate standing in at four knots from 1.3 miles, `call all hands` at 240 s. No cast was hove inside the mile, the `when` read a stale cast and never fired, and she took the ground at 1,367 s in two fathoms and a half. The trunk's book in the same run lets go at 1,220 s in seven fathoms. The margin was thin the other way too: at seed 7 the all hands called for the anchoring read 202 against the bar.
+
+**The mend: no stop (the lead's road (c)).** The guard is gone. The lead goes every two minutes within the mile until the anchor is down. Nothing under `freesail/` changes. No reading a book can compare tells that the anchoring is ordered or in hand:
+- `the work in hand` says "doing: coming to anchor", but it is a query and cannot be compared;
+- `the anchor` reads "at the bows" until the let-go;
+- `the manoeuvre in hand` reads "none" throughout.
+
+The anchoring does not wait behind the book's own casts. A cast ordered while she comes to an anchor waits its turn behind the anchoring ("'Heave the lead' will follow 'come to anchor'"), and the let-go is not delayed. Only a cast already in hand when the `when` fires finishes first, as before.
+
+**The probe, old beside new** (the cast the order read, the order, the let-go and its water):
+
+| Book | As she comes | All hands called at 240 s |
+|---|---|---|
+| The trunk (`39be160`) | 688, 15 · 880 · 1220, 7 | the same |
+| `13b32572` | 864, 12 · 864 and 952 (twice, at two casts) · 1292, 5½ | the same |
+| `6b38078a` | 808, 12¾ · 828 · 1168, 8 | no cast inside the mile · never ordered · aground at 1367 in 2½ |
+| This commit | 808, 12¾ · 828 · 1168, 8 | the same as she comes |
+
+**Bona at four seeds, this commit.** Every figure is the same as `6b38078a`'s, tick for tick, so the table above stands:
+- seed 7: the cast at 212244 in 14¾ fathoms, the order at 212350, the let-go at 212740 in 12½, 390 s from the order, 16.50 m least under her keel;
+- seed 3: 208404 in 14, 208513, 208918 in 10½, 405 s, 12.49 m;
+- seed 11: 199404 in 11, 199439, 199819 in 5½, 380 s, 4.29 m;
+- seed 1: 204442 in 16¼, 204560, 204961 in 11, 401 s, 13.15 m.
+
+The anchoring is ordered once at every seed, and she is never aground. During the anchoring, `6b38078a`'s guard refused the lead's firings, and this book queues them behind the anchoring instead. Neither casts before the let-go, so the ticks are the same.
+
+**The tests.** `test_truth_7_519_bona_anchors_by_her_book_once_in_good_water_however_her_hands_stand` is built, not sailed: some 7 s a case, four cases, in the slow tier.
+- **The cases:** as she comes; all hands called at 240 s; a company 60 short (all hands 192, under the old bar); and both together.
+- **The checks, in each case:**
+  - never aground;
+  - one let-go;
+  - the anchoring ordered once, by a cast under seventeen fathoms no more than a minute old;
+  - let go in seven fathoms or more (her scope five times the depth, 35 fathoms or more).
+- **The plants:**
+  - `6b38078a`'s book fails the all-hands case (aground);
+  - `13b32572`'s book fails every case (ordered twice), which truth 7-519's sailed run at seed 7 could not catch: that book orders once at seed 7;
+  - the trunk's book has no lead within the mile to read.
+- **The numbers:** all ten numbers 7-830 to 7-839 are already used, so the case is named under truth 7-519, whose anchoring it is.
+
+**The reader's run, sailed** (the lead's second message of 18 December, 01:59). Bona at seed 7 with the player's `call all hands` at 211,530, five minutes before the mile:
+
+| Book | The anchoring |
+|---|---|
+| `6b38078a`'s | the lead held at 211,920 and 212,400 for "252 hands"; no cast inside the mile; never ordered; aground at 214,074, a mile beyond the anchorage |
+| The trunk's | ordered at 212,431; let go at 212,896 in 10½ fathoms |
+| This commit | casts at 211,920 to 212,280; ordered at 212,350 by the cast of 14¾; let go at 212,740 in 12½ fathoms, as without the call; never aground |
+
+`test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile` sails it (some 7 minutes, in the slow tier) and fails on `6b38078a`'s book.
+
+The held line "the hands on deck are 252 hands, fresh, not under 200.", said once in every Bona run, goes with the guard. When the lead stops now, it says "not carried out; the anchor is down, riding by ...", once, and then once a watch while she lies there (fault 111's rule).
+
+**A `when` refused while its condition holds** is never armed again (`standing/runtime.py`, `_tick_when`): it re-arms only after the condition has been false for the dwell and its work has ended. Bona can meet that in one way only. `come to an anchor` is refused for no tackle, at anchor already, aground, no bottom, or ground too deep for three times her cable. None of these can hold inside 0.4 miles where a cast has just read under seventeen fathoms, save aground, which is its own end. Once ordered, the anchoring gives up only when two casts leave her under a fathom beneath her keel (package 43b). At the four seeds the least water was 4.29 m, and no such refusal came. If it came, the `when` would stand disarmed until she left the 0.4 miles or a cast read seventeen fathoms or more.
+
+**Not for this hash, noted for the captains' pass.** The merchant passage's book (lines 144 and 221), falmouth-to-corunna's (line 36) and the nine captain templates' "the anchorage" anchor `at a sounding`, with a lead going beside them: the same shape as 13b32572's book.
+
 ## Package 135, step 1b: a sail held by her masts, the key, and the page's notices (2026-12-11)
 
 The pilot's press (`opts.aback` on the pilot's branch: `sparStops` and `pressed` in its
@@ -45769,6 +46043,9 @@ test's three, a sail is listed where any point lies farther from the pilot's tha
 
 A first form widened every sail's press, and moved sails the pilot's press holds rightly: the
 frigate hove to, her main topsail by 0.566 m and her fore topgallant by 0.492 m. Not kept.
+
+This table understates the press: measured over every ship file in step 2, 14 sails differ from
+the pilot's press, drawing as well as aback ("Package 135, step 2", below).
 
 ### Why the pilot's press is widened there: the aback test on three renderers
 
@@ -45868,6 +46145,17 @@ test. It was shown failing, then the file was put back byte for byte.
   the canvas's new frame back to show it, in this browser with no graphics card. The renderer
   on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
   left open.
+
+## Package 138: a saved game with stations aboard replays to its own end (its third pass, after the gate; 2026-12-12)
+
+Two pins of words moved, both in `tests/test_replay.py`, both of the loader's sentence for another build's save that it replays; the lead's B4 at the gate (07:16 UTC, 12 December) asked for it: that sentence led with "since there is no checkpoint beside the save", and said of the log that it "may differ ... only where this build's rules differ", which no check can hold a save without marks to. What is known is now said once, the builds' marks last. No measure moved.
+
+| Test | Old | New |
+|---|---|---|
+| `test_another_builds_game_with_a_station_aboard_is_not_replayed_unless_asked`, a save of another build with no station | `["The save was written by another build (m5c-c/another, rules 0123456789abcdef); this is <build>, rules <here>.", "It was replayed from its journal under this build's rules, since there is no checkpoint beside the save: the log may differ from the one that was watched."]` | `["It was written by another build, and is replayed from its orders under this one's rules (written by m5c-c/another, rules 0123456789abcdef; this is <build>, rules <here>)."]` (the save is of this build's making, restamped, so it holds its log's marks and the check speaks if it parts; a save with none is told so after it by the sentence of the lead's B6 of 01:50 UTC, 12 December, "This save was made before its log was marked along its length, ...". Why it was replayed, which the old words carried ("since there is no checkpoint beside the save"), is held by `report.checkpoint == replay.NO_CHECKPOINT`, added to the test) |
+| `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs` | `words[1]` begins "Its stations were replayed as they played, each order and word at its moment, since there is no " and holds "only where this build's rules differ" | `words[0]` begins "It was written by another build, and is replayed from its orders under this one's rules, its stations as they played, each order and word at its moment (written by ", and no word says "rules differ" |
+
+The test's other checks (the road, the digest equal to the play's, the refusal of a save from before package 42) are unchanged. The refusals of a whole load keep their words; a refused load to a tick no longer speaks of a checkpoint it never reads (B3), and no test of the trunk's pinned that one.
 
 ## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
@@ -46681,6 +46969,69 @@ New: the guard of each of today's files' heave-to (`tests/test_heave_to_guard.py
 
 ### The guard of today's files (A6)
 `tests/test_heave_to_guard.py` holds each of today's twenty-two files' heave-to at one wind. Each file is settled in 15 kn by day on truth 7-722's road (seed 7, all hands called, plain sail braced sharp up on the starboard tack, half an hour run and ten minutes more trimmed every two), then `heave to` and fifteen minutes run. The guard holds every line with its tick from the order, the count of each kind, her hove-to record, and her way and head at the end, written out as states and counts and not as a digest. It was written out by a scratch harness that runs each file as above, and was read file by file before it was committed. Generated on the hash's tree, on its base `55622aea` and on the trunk `70dd81c0`, the three are byte for byte the same. A file held and gone fails; a file added since is not held (her two, when they land, are her own builder's to hold). A change that says another rig's "Hove to" ten seconds late fails here.
+## Package 135, step 2: the seats' step (2026-12-11)
+
+Each seat's picture and chart is drawn from its own ship by the server's own painter
+(`freesail/ui/painter.py`). The log sent to any client is held to the readings' rule
+(`lookout.as_sent`, fault 93). Nudge 215's list from 1b's readers is mended or answered. The
+rules' fingerprint moves (the painter and the lookout's line as sent are in `freesail/`). No
+log's digest moves: the game's own log keeps the record. Every pinned long day, the trunk
+beside the hash, is in the step's report (`docs/design/Report-Package135.md`, section 0).
+
+### The press over every file (nudge 215, item 1)
+
+1b's table above was taken over ten poses, and found three sails apart from the pilot's press.
+Measured again over all 22 ship files in six states (full and by, large, and every set sail
+forced aback, each on both tacks): every sail bent and set but a storm sail and one set in
+another's place, each sheet trimmed as the game wants it for the wind
+(`trim.wanted_sheet_angle`), a lateen or lug held to starboard. 2,094 rows over 349 sails. The
+press holds 117 sails while they draw, not aback (240 rows), and 14 sails differ from the
+pilot's press by more than a micrometre, each where the pilot's press is short:
+
+| Sail | The view from the pilot's (m) | The pilot's press there |
+|---|---|---|
+| lugger, mizen lug | 1.132 | mizen mast through, 1.18 m within the edge |
+| tartane and coastguard tartane, main lateen | 1.012 | main mast through, 0.61 to 0.63 m |
+| lugger, fore lug | 0.830 | fore mast through, 1.36 m |
+| lugger, main lug | 0.773 | main mast through, 1.23 m |
+| tartane and coastguard tartane, mizzen lateen | 0.617 | mizzen mast through, 0.23 to 0.63 m |
+| lugger, main topsail | 0.372 | main topmast through, 1.37 m |
+| lugger, fore topsail | 0.335 | fore topmast through, 1.44 m |
+| hermaphrodite brig, fore course | 0.232 | within her raked fore mast, 0.228 m |
+| corvette, main course | 0.0166 | within the main mast, 0.0165 m |
+| cutter, square sail | 0.0164 | within the mast, 0.0156 m |
+| brig, main course | 0.0060 | within the main mast, 0.0060 m |
+| merchant brig, main course | 0.0060 | within the main mast, 0.0060 m |
+
+On the view's press no mast passes through any sail's cloth in any row. The cloth lies within
+a mast past 5 mm only in the four sails below, where the pilot's press is the same.
+
+### The 5 mm bound (nudge 215, item 2): two allowances, measured
+
+- **The razee's and the 64's mizzen royal, 0.0109 m within, in four of the six states:** a point
+  of the royal 4 mm below the topgallant mast's head lies within that mast's round (0.0732 m)
+  by the step to the royal mast's (0.0623 m), each radius 1/72 of its mast's run. The masts are
+  drawn as cylinders to their heads. The allowance at a joint: within one radius of the lower
+  mast's head, the mast above thinner, within the lower by no more than the step plus 5 mm, and
+  on the upper's round within 5 mm.
+- **The two schooners' main gaff topsail, 0.0067 m within here (0.017 m in the reader's
+  states):** its luff is laced on the topmast's axis in the skeleton, which the SVG also draws.
+  The allowance beside a luff laced on the axis: the sail's own `roles.mast`, points within one
+  radius of the rim.
+- Without them, `test_every_sail_of_every_ship_is_held_by_her_masts` fails for exactly those
+  four files.
+
+### Pins moved, old beside new
+
+- `tests/test_downloads.py`, `LOCKED_NAMES`: Playwright joined the `agents` extra (the painter
+  drives a browser with it), and the locks were resolved again with the same `--exclude-newer
+  2026-11-13`. `greenlet==3.5.6` and `playwright==1.65.1` joined each lock, and nothing else
+  moved.
+  - Windows, old: 62 names, `1bc53ea529ef83b2d6451031de16e6ea08ae2243fdc6232823db5d224674b620`.
+  - Windows, new: 64 names, `2052bc1de4c61e3bcba7a1bb53a5715f1098639e5624b351f93ceb602fb39270`.
+  - Each Mac, old: 60 names, `c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851`.
+  - Each Mac, new: 62 names, `081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92`.
+- No other pin moves.
 
 ## Package 90, the heave-to's line at her limit in a seaman's words (the lead's nudge 259), 2026-12-18
 The line a heave-to's limit gives where her rig will not lie to (`HeaveToScript._out_of_band_words`) said "in her band", which is the measure's word and not a seaman's, and it had a colon of its own after "Could not heave to: ". It now says she will not lie to on her tack, and how she lies, joined by "and": one colon. Nothing else in the line moves: how she lies (`band_lies_words`), the sail left aback, the helm and the order that serves are as they were.
@@ -46694,3 +47045,99 @@ The line a heave-to's limit gives where her rig will not lie to (`HeaveToScript.
 
 ### Checked
 The heave-to's files on this tree (`test_heave_to_guard`, `test_lying_to_canvas`, `test_lateen_whole`, `test_anchor_words`): the fast tier 674 passed and the slow tier (not pace) 82 passed, the guard's 22 files among them, none failed or skipped.
+
+## Carried fault 139: the pictures test's wait for the door (nudges 267 and 268, 2026-12-18)
+
+The trunk's check 2135 and run 279 lost shards to two tests of `tests/test_pictures.py` and
+nothing else. The API door's test waited thirty seconds by the machine's clock for its station's
+stand-by, and the door did not get there in time. The MCP bridge's test after it was refused the
+station the first had left held. Since the seats' step the painter starts its browser on its
+first picture, and that picture sends the page the game's chart: both were inside the thirty
+seconds.
+
+**The mend, in the tests alone.**
+- The module's `painter` fixture has the server's own painter draw the watcher's chart and ship's
+  view, each held to a picture's floors, before any test's timed wait.
+- The door's wait (`DOOR_WAIT_S`) is a tripwire against a hang, not a measure of speed: 120 s.
+- A fixture per test (`watcher_free`) stands the watcher down after each test, passed or failed,
+  and joins the door's thread.
+- `tests/test_painter.py`'s wedged page holds its three times as claims with margins far past
+  the machine's speed, each planted old beside new (below).
+- Nothing the tests assert is loosened.
+
+**Measured, old beside new,** by a scratch plugin that timed each wait (not committed). Three
+rounds; in each the trunk (35bbd56f) and the mend ran at once, four workers each, beside two other
+runs of the builder's. Load is the load average on four cores: 17 to 18.
+
+| What | The trunk | The mend |
+|---|---|---|
+| the door's wait (its bound) | 29.6 to 39.2 s (30 s): failed in two rounds of three | 16.8 to 27.1 s (120 s) |
+| the painter's first picture, browser started and chart sent | 9.5 to 16.0 s, inside the wait | 9.3 to 15.3 s, in the fixture |
+| its browser started, page ready (the painter's own bound, 30 s) | 5.9 to 9.1 s | 4.5 to 8.3 s |
+| the chart sent to the page (the painter's own bound, 30 s) | 3.4 to 7.7 s | 4.7 to 6.7 s |
+| the three tests' files | 2 failed, 19 passed; the same; 21 passed | 21 passed, each round |
+
+A wait that passes its bound runs on while the World's lock is held by a picture being drawn,
+so the trunk's measured more than thirty seconds. The trunk's two failures were the check's, in its
+words. With the painter started first, the door's own part still took up to 27.1 s at this load:
+the station's first turn after its consent and the game's sample before its stand-by. Neither
+is the painter's. Earlier, on package 135's step 3 tree (the same test and painter), the same
+plugin timed those two at 0.5 s and 4.2 s in one worker, and 5.9 to 8.1 s and 4.6 to 5.4 s at a
+load of 13; and the wait at 13.5 to 15.2 s at a load of 6 to 8, and with the painter first, 13.8
+to 17.3 s at 13 to 14.
+
+**The station held, old beside new.** The first test's wait was cut to one second by a scratch
+plugin, so that it failed as on the cloud. On the trunk the bridge's test then failed in the
+check's words: "No station is offered in this session: The station of the watcher is held by
+made-up-model-7, through the API door". With the mend it passed, and the teardown raised nothing.
+
+**The wedged page's three times** (`test_a_painters_page_that_never_answers_...`). Over its own
+time each old bound measured up to 60 ms at load 17 to 18 on the trunk. Each is now a claim with
+a margin far past that:
+- a paint never resolved, cut off by the page's bound inside the tool's wait: was `< 1.0` with
+  the tool's 1 s (0.2 s past the page's 0.8 s); now `2.3 <= t < 3.0` with the tool's 3 s (0.6 s
+  past the page's 2.4 s). Measured 2.404 to 2.406 s.
+- a page held three seconds, refused after the tool's 1 s: `0.9 < t < 3.0` as before (2 s past
+  it). Measured 1.000 to 1.003 s.
+- every picture after, refused at once: was `< 0.1`; now no job reaches the page (its queue
+  stays empty), and `< 0.25`. Measured 0.000 s.
+
+**Planted, old beside new** (the lead's reader, nudge 269). Each fault was planted in the
+painter's canvas by a scratch plugin (not committed) and the test run on the trunk (35bbd56f, the
+old) and on this hash (the new). The new passed three times of three unplanted.
+
+| Planted | The old | The new |
+|---|---|---|
+| the page's own bound past the tool's wait (`PAGE_BOUND` 1.2) | caught: the wedged words | caught: the same |
+| the page's own bound gone | caught: the wedged words | caught: the same |
+| the tool answers 0.7 s after the page has failed it | caught: `< 1.0` | caught: `< 3.0` |
+| the tool waits a held page out | caught: the page's late picture | caught: the same |
+| the wedged words 2.5 s after the tool's wait | caught: `< 3.0` | caught: the same |
+| a wedged browser handed the next picture all the same | caught: the page's picture | caught: the same |
+| every refusal after the wedge 0.3 s late | caught: `< 0.1` | caught: `< 0.25` |
+
+The first mend (86cc2d5e) dropped the upper bounds, and with them the third, fifth and seventh
+plants: so they are back, with margins.
+## Package 128, step 3, part A: the tide's amplitude by Python's own `hypot`, and the one pin it moved (the owner's leave of 2026-12-10)
+
+No constant is moved. The tide's modulus of a complex number (`abs(z)`, which is the C library's `hypot`) is taken by `math.hypot(z.real, z.imag)` in three places of `freesail/world/tide.py` (`constants_about`, `at` and `_taper`), because glibc 2.39 and 2.43 answer the C function differently in the last place for about one argument in eight, and a long day then parts between two Linux systems (carried fault 74; `docs/dev/census/step3/first-call-that-differs-between-the-linuxes.csv`). Truth 7-840 (`tests/test_one_arithmetic.py`) keeps the game from reaching the C function again; the two `numpy.hypot` lines of `freesail/world/regimes.py` are carried as fault 91 and named there.
+
+### Pins moved, old beside new
+- **The thick-weather trial** (`tests/test_captain_trials.py`), the one pinned day of the whole suite that moves on the reference system (glibc 2.39):
+  - `TRIAL_TRADE_THICK_LINES`: 429 → 427.
+  - its digest: `254ad5d9aa78d1ce` → `4e1d7d2275373371`.
+  - Her states and her anchored tick (12,850) are unmoved. At anchor in the road two changes of her motion are not said (10 for 12: "Pitching into it." at 25,200 s and "Rolling." at 25,620 s). The lines kept do not all stand where they stood, as the step's second reader measured line by line: fourteen lines from 5,585 to 5,746 s fall one or two seconds sooner; a yard reads 36 degrees from square for 35; a sounding reads "fourteen fathoms and a half" on the chart for "fifteen fathoms"; three changes of motion move (21,240 to 21,300, 66,600 to 66,420, 68,160 to 68,100).
+- **Pins now held for each system** (`tests/systems.py`), the Linux figure as it was and the Windows figure measured in the cloud beside it, each exact:
+  - the schooner on an intent alone: in port at 110,340 (Windows 110,400); anchored at 110,305 (110,371); the wait at 109,980 (110,040); brought up at 111,238 (111,302); the prices at 111,300 (111,420); 2,108 lines (2,127).
+  - digests of the station gale, the trade stranger, the thick-weather trial, the intent passage and the octant passage: asserted on Linux as before, and on no other system.
+- No other pin moved: the whole suite but pace, six shards, with the change in.
+
+## Package 128, step 3, part A: the trade in thick weather with package 136 and the tide's patch both in (2026-12-12)
+
+`tests/test_captain_trials.py`, `TRIAL_TRADE_THICK_LINES` and `TRIAL_TRADE_THICK_DIGEST`, at the merge of the trunk at 74cea572:
+
+- old, the tide's patch alone (this step): 427 lines, 4e1d7d2275373371;
+- old, package 136 alone (the trunk): 431 lines, 2a7827a0c5c7f9f1;
+- new, both: 429 lines, ef35633f381e890a: the patch's 427 and package 136's two lookout lines (the Falmouth pilot's cutter, 11,100 and 12,000 s), line for line and nothing else, by the three trees' logs compared.
+- The states and the anchored tick (12,850) unmoved. No other pin moved at the merge.
+- On Windows, `GATE_6A_INTENT_LINES_WINDOWS` (`tests/test_known_truths.py`, the schooner on an intent alone): 2,127 before package 136, 2,130 with it, as whole-suite run 50137689627 read it (Linux 2,108 to 2,111 by package 136's own pin): the lookout's three lines.

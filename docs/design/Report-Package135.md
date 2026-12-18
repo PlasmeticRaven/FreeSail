@@ -1,3 +1,1115 @@
+# Carried fault 139: the reader's plants, and the upper bounds kept (report)
+
+The pilot's builder, 18 December 2026, for the lead and the hash's reader, after nudge 269. The
+reader's first question was the three bounds changed in `tests/test_painter.py`: plant each
+against the old test and the new, to show that what each old bound caught is still caught. The
+report below this one stands where this one does not speak.
+
+## In a line
+
+It was not all still caught. The first mend (86cc2d5e, in 3ac7eda5) dropped three upper bounds
+and, with them, the three plants that only add time. The bounds are back, each far past the
+machine's speed: the new test catches all seven plants the old one caught. Tests only. The hash
+is this branch's head: the trunk merged at df12365a, last.
+
+## 1. Planted, old beside new
+
+Each fault was planted in the painter's canvas (`freesail/ui/painter.py`) by a scratch plugin,
+not committed. The wedged page's test in `tests/test_painter.py` (`test_a_painters_page_that_...`)
+was run against each plant three ways:
+- **old:** on the trunk at 35bbd56f;
+- **first mend:** as 3ac7eda5 named it;
+- **now:** as this hash has it.
+
+Unplanted, each passed: the new one three times of three.
+
+| Planted | Old | First mend | Now |
+|---|---|---|---|
+| the page's own bound past the tool's wait (`PAGE_BOUND` 1.2) | caught: the wedged words | caught | caught |
+| the page's own bound gone | caught: the wedged words | caught | caught |
+| the tool answers 0.7 s after the page has failed it | caught: `< 1.0` | **missed** | caught: `< 3.0` |
+| the tool waits a held page out | caught: the page's late picture | caught | caught |
+| the wedged words 2.5 s after the tool's wait | caught: `< 3.0` | **missed** | caught: `< 3.0` |
+| a wedged browser handed the next picture all the same | caught: the page's picture | caught | caught |
+| every refusal after the wedge 0.3 s late | caught: `< 0.1` | **missed** | caught: `< 0.25` |
+
+## 2. The three times now
+
+- **A paint never resolved,** cut off by the page's own bound inside the tool's wait.
+  - The tool's wait is now 3 s, so the page's bound is 2.4 s.
+  - It asserts `2.3 <= t < 3.0`: 0.6 s past the page's bound, where the old had 0.2 s past
+    0.8 s.
+  - Measured 2.404 to 2.406 s. The overhead over the page's bound was up to 60 ms at a load of
+    17 to 18 (section 3 of the report below): the margin is ten times that.
+  - The test takes 1.6 s longer.
+- **A page held three seconds,** refused after the tool's one second: `0.9 < t < 3.0` as before.
+  - That is 2 s past its wait. Measured 1.000 to 1.003 s here, and up to 1.024 s at load 17 to
+    18.
+- **Every picture after the wedge,** refused at once.
+  - No job reaches the page: its queue stays empty, a check the old test had not.
+  - The refusal comes in under 0.25 s (it was 0.1 s). Measured 0.000 s here and at load 17 to 18.
+- `docs/dev/TuningNotes.md`, "Carried fault 139", has the plants and the measures.
+
+## 3. Runs
+
+On 87643d2c, with its tree on the path:
+- `tests/test_painter.py` and `tests/test_pictures.py`, fast and slow (`--slow`), four workers:
+  12 passed.
+- The plants (section 1).
+- `ruff check` and `ruff format --check` pass.
+
+Then the trunk merged at df12365a as the last act: package 147's heights' tiles out of the
+rules' fingerprint (`freesail/core/world.py`), its tests, and the owner's notes. Nothing of it
+meets this hash's files. On the merged tree:
+- `tests/test_replay.py`, `tests/test_heights.py`, `tests/test_coast.py` and the two files above,
+  fast and slow, four workers: 102 passed.
+- The rules' fingerprint is the trunk's new stamp, 4500447425947e23: this hash moves nothing of
+  it.
+
+## 4. Step 3, and step 9's whole run (nudge 269 asked)
+
+- **Step 3 stands merged on my branch, not yet named.**
+  - It has merged this hash's first naming (3ac7eda5) and, with it, the trunk at 6943e905.
+  - The station gale and Ushant under her lee were sailed again on it, old beside new. Both are
+    the trunk's day with step 3's colours line, as at the last two merges.
+  - The merchant passage's three pins, moved by both sides, are measured: 3153 lines, digest
+    4ff726816de47480; the fake captain's 3765b77fc3728c71.
+  - It takes this hash's second naming next, then the trunk, its own tests, and is named. That
+    is today, under nudge 269's rules: lint and the tests it adds or touches.
+- **Then A2 (step 3b), B, C and D,** each built on the last:
+  - B's steps 4 and 5 and C's step 6 are built;
+  - step 3b, step 7 and D's steps 8 and 9 are to build.
+- **Step 9's whole run:** not before 20 December. I expect it on 21 December, said with the
+  doubt a forecast of building three steps carries.
+
+# Carried fault 139: the pictures test's wait for the door, a hash of its own (report)
+
+The pilot's builder, 18 December 2026, for the lead. The orders are the lead's nudges 267 and 268,
+as the coordinating session passed them on: fault 139's mend now, as a small hash of its own cut
+from the trunk, ahead of step 3; test-only if it can be. It is test-only.
+
+## In a line
+
+Tests only. The painter draws its first chart and ship's view before the door's wait; the wait is a
+tripwire of 120 s; a fixture per test stands the watcher down, passed or failed; and the wedged
+page's three times are read by what they are. At a load of 17 to 18 on four cores the trunk failed
+the two tests in two rounds of three, in the check's words, and the mend passed every round. The
+hash is this branch's head: the trunk merged at 6943e905, last.
+
+## 0. The hash
+
+- **`pkg-135-f139`,** the name nudge 268 offered, so that it can be watched.
+  - Cut from the trunk at 35bbd56f.
+  - 86cc2d5e: the mend, `tests/test_pictures.py`, `tests/test_painter.py` and
+    `docs/dev/TuningNotes.md`.
+  - The commit after it: this report.
+  - Then the trunk merged at 6943e905 as the last act: the gate guide's eleven lines
+    (`docs/gates/README.md`), which no test reads. That merge is the hash named.
+- **Nothing outside `tests/` and the docs.** The rules' fingerprint (`core.world.fingerprint_of`,
+  on `freesail` and `data`) is the trunk's: 8d4500c7fc1b9113 on 35bbd56f and on 86cc2d5e.
+  - The move nudge 268 saw, 8d4500c7 to aaaa3192, was the tree the first mend was written on:
+    step 3's, merged with the trunk at a50438d5 (d868379e). Its code is step 3's: the sun served,
+    her lights and her colours by the hour.
+  - That first mend (8f04d44e, on d868379e) changed `tests/test_pictures.py` and the notes only,
+    and was never pushed. This hash carries the same change to `tests/test_pictures.py`, with
+    the tripwire raised to 120 s by the trunk's measures (section 1).
+  - Step 3 will take this hash by merge, in place of its own copy.
+
+## 1. The painter first, and the wait a tripwire: both
+
+**How measured.** A scratch plugin (not committed) timed every wait by the machine's clock in
+the three files, and the painter's own steps beneath them. Three rounds; in each the trunk
+(35bbd56f) and the mend ran at once, four workers each, beside two runs of mine. Load is the load
+average over five minutes, on four cores: 17 to 18 through all three.
+
+- **The trunk failed as the check did, in two rounds of three:** the API door's test "did not
+  get there in time", then the bridge's "No station is offered in this session". Its wait took
+  29.6 to 39.2 s.
+  - A wait that passes its bound runs on while the World's lock is held by a picture being drawn,
+    so it measured more than its thirty seconds.
+  - Inside it the painter's first picture took 9.5 to 16.0 s: its browser started and the game's
+    chart sent to its page.
+- **The painter is started first.** The module's `painter` fixture has the server's own painter
+  draw the watcher's chart and ship's view, each held to a picture's floors, before any test's
+  timed wait. There it took 9.3 to 15.3 s.
+- **The wait is a tripwire, `DOOR_WAIT_S`, 120 s.**
+  - With the painter first, the wait still took 16.8 to 27.1 s at this load. That is the door's
+    own part, older than the seats' step:
+    - the station's first turn after its consent;
+    - the game's sample before its stand-by.
+  - Earlier, on step 3's tree, the same plugin timed those two parts:
+    - in one worker, 0.5 s and 4.2 s;
+    - at a load of 13, 5.9 to 8.1 s and 4.6 to 5.4 s.
+  - The lead's 16 to 19 s with six busy loops is the same part.
+  - 120 s is 4.4 times the slowest wait measured, and 7.5 times the painter's slowest first
+    picture (16.0 s).
+  - The first mend's 90 s was set at a load of 13 to 14; at 17 to 18 it was only 3.3 times.
+  - The failure keeps its words: "the door did not get there in time".
+- **The mend passed every round:** 21 of 21 in the three files, three times.
+
+## 2. The station stood down after each test: by a fixture per test on the module's game
+
+- **Not in the module fixture's own teardown.** The shared game (`game`, module-scoped) tears
+  down once, after the module's last test: too late for the second.
+- **`watcher_free`, a fixture per test on the shared game:**
+  - after each test, passed or failed, it stands the watcher down if the station is still held;
+  - it joins the door's thread the test handed it (30 s, asserted; measured 0.0 s);
+  - it asserts the station free.
+  - The bridge's test's own `finally`, with the same stand-down, has gone into it: the rule is
+    in one place.
+- **Old beside new.** A scratch plugin cut the first test's wait to one second, so that it failed
+  at the wait as on the cloud.
+  - On the trunk the bridge's test then failed in the check's words: "No station is offered in
+    this session: The station of the watcher is held by made-up-model-7, through the API door".
+  - With the mend it passed, and the teardown raised nothing.
+
+## 3. Every wait by the machine's clock in the three files, and the three bounds named
+
+Measured at load 17 to 18, the trunk beside the mend, three rounds each. "Asserted" means the
+test fails when the bound is passed. Lines are the hash's.
+
+| Where | What it waits for | Bound | The trunk | The mend | Done |
+|---|---|---|---|---|---|
+| `test_pictures.py:118` | the game's server started on its port | 20 s, asserted | 0.49 to 1.13 s | 0.94 to 1.13 s | left |
+| `test_pictures.py:127` | the server's thread at the module's end | 10 s, not asserted | 0.24 to 0.87 s | 0.31 to 0.59 s | left |
+| `test_pictures.py:133`, `DOOR_WAIT_S` | the API door to its station's stand-by | 30 s, then 120 s, asserted | 29.6 to 39.2 s; failed twice | 16.8 to 27.1 s | the tripwire (1) |
+| `test_pictures.py:197` (new) | the painter's first chart and ship's view, in the fixture | the painter's own (below) | 9.5 to 16.0 s for the chart, inside the wait | 9.3 to 15.3 s, and 0.9 to 1.5 s | before the wait (1) |
+| `test_pictures.py:216` (new) | a door's thread after its stand-down | 30 s, asserted | (none) | 0.0 s | new (2) |
+| `test_pictures.py:354` | the API door's thread after its stand-down | 30 s, asserted | 0.0 s, the round it passed | 0.0 s | left |
+| `test_pictures.py:457` | the MCP bridge's four calls in their thread | 90 s, asserted | up to 0.98 s | 1.02 to 1.88 s | left |
+| `test_pictures.py:433` | the bridge's `wait=5.0`, a held call's wait for a turn | 5 s | not reached: no call of the script is held | | left |
+| `test_pictures.py:341` | the door's `poll_wait=0.5` | a poll's interval, no bound | | | left |
+| `test_painter.py:381` | the real painter's two hulls' pictures, through the desk | the painter's own (below) | first 7.3 to 8.4 s, later at most 1.20 s | first 6.8 to 7.5 s, later at most 0.88 s | left |
+| `test_painter.py:413` | the real painter closed, its thread joined | 10 s, not asserted | 0.16 to 0.30 s | 0.10 to 0.27 s | left |
+| `test_painter.py:526` | the stand-in page's first picture, its browser started | 5 s, and 30 s for the start | 3.3 to 5.4 s | 3.4 to 4.5 s | left |
+| `test_painter.py:537` | a paint that never resolves, cut off by the page's bound (0.8 s of the tool's 1 s) | was `< 1.0`; now `>= 0.75` | 0.808 to 0.827 s | 0.81 to 0.86 s | read by what it is |
+| `test_painter.py:548` | a page held three seconds, refused after the tool's 1 s | was `0.9 < t < 3.0`; now `> 0.9` | 1.000 to 1.024 s | 1.004 to 1.024 s | read by what it is |
+| `test_painter.py:552` | every picture after the wedge, refused at once | was `< 0.1`; now no job reaches the page, and `< 1.0` | 0.000 s | 0.000 s | read by what it is |
+| `test_painter.py:555` | the stand-in canvas closed, its thread joined | 10 s, not asserted | 1.97 to 2.20 s | 2.03 to 2.16 s | left |
+
+**The painter's own bounds, which these tests reach** (`freesail/ui/painter.py` and
+`freesail/agents/pictures.py`; the engine's, not the tests'):
+
+| Bound | What it bounds | The trunk | The mend |
+|---|---|---|---|
+| `START_WAIT_S`, 30 s | its browser started and its page ready | 3.3 to 9.1 s | 3.4 to 8.3 s |
+| the same, 30 s | the game's chart sent to the page, once a game | 3.3 to 7.7 s | 2.9 to 6.7 s |
+| `PAINT_WAIT_S`, 5 s | each later picture | at most 1.20 s | at most 1.49 s |
+
+- **`tests/test_view_payload.py` holds no wait by the machine's clock.** Its client is the
+  in-process test client: no thread, no browser, no clock.
+- **The three bounds the other reader named are read by what they are.** Each upper bound is
+  carried by the words, which the test already asserts:
+  - a tool's wait that ran out says the wedged words, not the page's failure;
+  - a tool that waited out the page's held thread would hand back the page's late picture.
+  - So the hang asserts that the page's own bound ran (`>= 0.75`), and the wedge that the tool's
+    whole second was waited (`> 0.9`).
+  - "At once" asserts that no job reached the page (its queue stays empty), and under a fifth of
+    the five seconds it would wait.
+  - None is loosened: each claim is held by what makes it true, and not by how fast the machine
+    is. Over their own seconds, the old bounds measured up to 60 ms.
+- **One to weigh, the engine's and not the tests':** `PAINT_WAIT_S`, five seconds for each later
+  picture.
+  - At load 17 to 18 the slowest picture took 1.49 s: the fixture's ship's view, the first after
+    the chart.
+  - A picture past it marks the browser wedged for the server's life (nudge 258).
+  - It is left; it has not been met here.
+- The painter's start and chart are left: their slowest, 9.1 s and 7.7 s, are under a third of
+  their thirty seconds.
+
+## 4. Runs on the hash
+
+All on 86cc2d5e, with its tree on the path (`freesail.__file__` printed), four workers, beside
+step 3's and hash B's slow runs.
+
+| Run | Tests | Result |
+|---|---|---|
+| the three files and `tests/test_ship_gl.py` (which takes the pictures test's game), fast and slow (`--slow`) | 67 | 67 passed |
+| every test that opens Chromium (`--slow`) | 80 | 80 passed |
+| the three files, three rounds beside the trunk (section 1) | 21 each | 21 passed, each round |
+| the pictures test with its first wait cut to one second (section 2) | 2 | the first failed as cut; the bridge's passed |
+
+- `ruff check` and `ruff format --check` pass on both test files.
+- No harbour or browser test of the base failed on a tree with these files. The trunk's own two
+  pictures tests failed beside it, under the same load (section 1).
+
+## 5. Files
+
+- `tests/test_pictures.py`: the `painter` fixture's first pictures, `DOOR_WAIT_S`, the
+  `watcher_free` fixture, and the bridge's test's stand-down moved into it.
+- `tests/test_painter.py`: the wedged page's three times, read by what they are.
+- `docs/dev/TuningNotes.md`: "Carried fault 139", old beside new.
+- This report, at the head of `docs/design/Report-Package135.md`.
+- The trunk's merge brings `docs/gates/README.md` alone.
+
+## 6. Step 3, where it stands (nudge 265 asked)
+
+- **Its tiers finished** at 06:00 on 7fc11fc6, before nudge 265; its own report will give them.
+- **Merged with the trunk at a50438d5 (d868379e, not yet pushed).**
+  - The station gale and Ushant under her lee were sailed again, old beside new: no pin moved.
+  - The run of what that merge could touch is nearly done: the fast part, 90 files, 3,847
+    passed, 1 xfailed (decision 60's).
+- **Its own test, the same kind as this fault.** Its frame test asked for more than twenty frames
+  drawn in four seconds, and drew 19 on that run. It is mended in step 3's own tree, in the same
+  manner: four seconds and on until twenty-one frames, within a minute.
+- **The trunk since (acaa7d02, now 35bbd56f) meets step 3 in three pins:** the merchant passage's
+  lines and digest, and the fake captain's digest (`tests/test_known_truths.py`).
+  - Step 3's colours by the hour and package 134's let-go both moved them.
+  - Sailed on the trunk, on step 3 and on the merged tree: the merchant passage is 3151 lines on
+    the trunk, 3146 on step 3 and 3153 merged. The fake captain is 3163, 3158 and 3165.
+  - The digests and the lines' classes go in step 3's report.
+- **Step 3 will merge this hash, then the trunk,** and run again what the merges touch: the
+  polacre's and the road's tests, step 3's own, and the known truths.
+  - That is some four to five hours on this machine as it is loaded.
+  - It is to be named this evening, 18 December, unless the trunk moves under it again.
+
+# Package 135, step 2 once more: a man in a boat is on neither ship (report)
+
+The pilot's builder, 18 December 2026, for the lead. The brief is the lead's nudge 260 (trunk
+e95f9e32), as the coordinating session passed it on: the mended hash 38b0d626 back for one narrow
+case in the step's own two tools, the chart and the ship's view, for a man in a boat. The reports
+below this one stand where it does not speak.
+
+## In a line
+
+**The hash named is 242df545:** the mend (48440051, one commit) with the trunk at e95f9e32 merged
+in once. In a boat the chart's refusal hands over nothing of a chart, and the ship's view carries
+no instrument's figure. A fast test of each, on the brig captain's passage both ways, fails on
+38b0d626. On the hash named, the fast set, every test that opens Chromium and the sixteen
+pinned-day tests pass (section 4).
+
+## 0. The hash
+
+- **242df545 on `pkg-135-seats`:** the merge of 48440051 (the mend, one commit on the branch's
+  head 783a046d) with the trunk at e95f9e32 (package 144's trial and the checks trimmed among it).
+  No conflict: `freesail/agents/remote.py` (package 144's trial flag, far from the painter's lines)
+  and `tests/conftest.py` merged by git. This report is the commit after it.
+- **The rules' fingerprint** (`core.world.fingerprint_of`): 7792743db812d78d on the mend,
+  5305fcf2edfa5aa7 on the trunk, a4f34b0b752c6cc9 on the hash named.
+- **The Windows check:** left to the lead's stage, which runs it now; not dispatched from here.
+- **Files:** `freesail/agents/tools.py` (the two tools), `freesail/agents/pictures.py` (the seat
+  in a boat), `freesail/ui/painter.py` (the request from a boat; the wedged painter's words),
+  `client/painter.js` and `client/shipview.js` (the caption without a heel, and its record), and
+  `tests/test_painter.py`.
+
+## 1. The two tools in a boat
+
+- **`chart` in a boat,** going or coming, answers in words alone: "The chart is in the cabin and
+  the gunroom, and at the binnacle on deck; you are in the boat. It is kept aboard, and none is
+  drawn in a boat." No picture, no readings. On 38b0d626 the refusal came with the readings the
+  chart would have shown: the host's reckoning, her heading and her lookout's sails, his own brig
+  among them.
+- **`ship_view` from a boat** draws the ship whose boat he is in, his own going and the host
+  coming, as a man in her boat sees her: her hull, spars, sails, colours, damage and her heel as
+  drawn. Its caption names her and the side she is seen from, with no heel in degrees; no
+  readings come beside it. The painter is told so by the request (`from_boat`), and the
+  plain view leaves the heel out of its caption only where it is given none: the player's page
+  is unchanged.
+- **Carried, and said:** the ship's view is drawn from whatever side he asks, not from where his
+  boat lies.
+- **Not touched** (fault 133, for package 140): everything else served to a man in a boat or a
+  visitor from a ship's deck (`readings`, `state`, `read_log`, "where am i").
+
+## 2. The wedged painter's words
+
+"The painter's browser stopped answering: a picture asked of it was not drawn in 5 seconds, and
+none is drawn now until the game's server is started again". The server's one painter remembers
+the wedge, so the game's server, not the game, must be started again; the tool adds its own ", so
+there is no picture of ...", and the words now hold one "so".
+
+## 3. The tests
+
+- **`test_a_man_in_a_boat_is_handed_nothing_of_a_chart_and_no_instruments_figure`**, fast, twice:
+  - going, in his own boat a minute after `send the boat to the Amazon with the captain`;
+  - coming, made her visitor at once (`movement.put_aboard`) and in her boat a minute after
+    `come aboard`.
+
+  Each asserts the chart's words, and that no chart is asked of the painter. For the ship's view
+  it asserts no readings, the boat's ship drawn and the request from a boat. About 1.9 s each in
+  a warm worker. **Both fail on 38b0d626**, on the chart's readings.
+- **The real painter's test** (slow, in Chromium) now draws the brig's ship's view from her deck
+  and from her boat. From the boat the caption reads "X · viewed from the starboard beam" and no
+  more; from the deck it carries her heel.
+- **The boat's round trip** (slow) holds the same two answers in each boat.
+
+## 4. The runs
+
+Every run below had the tree on the path (`freesail.__file__` printed from it), beside step 3's
+tiers on four workers.
+
+- **On the mend (48440051):** `tests/test_painter.py` whole, with the between hulls', the
+  knowledge's and the lists' files: 66 passed.
+- **On the hash named (242df545):**
+  - the fast set of step 2's pass (twenty-nine files: the knowledge's, the boats', the people's
+    and the places', the harness's, the doors', the server's, the console's, the payload's, the
+    lists', the downloads', the painter's and the between hulls'): 1,599 passed, and the trunk's
+    one strict xfail;
+  - every test that opens Chromium (78): passed;
+  - the sixteen pinned-day tests: all pass at the trunk's own pins.
+- **Before the mend, on 38b0d626:** both fast tests fail, on the chart's readings.
+
+# Package 135, step 2's pass: a man in a boat, the painter's guard and its wedge (report)
+
+The pilot's builder, 18 December 2026, for the lead. The brief is the lead's nudge 258 (trunk
+7d51f29b), as the coordinating session passed it on: step 2, the seats (cb7b957c), back for one
+pass, its three musts, its shoulds, and three things for this report. The reports below this one
+stand where it does not speak.
+
+## In a line
+
+**Each must is built and tested.**
+- **A man in a boat:** drawn no chart, going or coming; he is given the ship's view of the ship
+  whose boat he is in.
+- **The guard:** two hulls against the stand-in canvas, in the fast tier.
+- **A wedged painter:** bounded in its page, and refused at once after its first wedge.
+
+The shoulds are done; the browser's start stays under the World's lock, and why is in section 3.
+**The mended hash is 38b0d626**: the pass (e8248068) with the trunk at 1e587c36 merged in.
+
+## 0. The hash
+
+- **38b0d626 on `pkg-135-seats`**, the mended hash. It is the merge of the pass, e8248068 (one
+  commit on dbfe6bfb: step 2, its report and the trunk at 8315f4a3 merged in), with the trunk at
+  1e587c36, the pass's last act.
+  - One conflict, in `docs/dev/TuningNotes.md`, each side's sections kept whole, the trunk's
+    first.
+  - `tests/conftest.py` was merged by git, each side's own entries.
+  - This report is the commit after it.
+- **The rules' fingerprint** (`core.world.fingerprint_of`; every file of the game's code is in
+  it): bf9761e6f5d43ba0 on the pass, afa27a79f4368bbd on the trunk at 1e587c36, and
+  295fc3a5cb5122e3 on the merged hash. Nothing under `data/` is the pass's.
+- **Files:** `freesail/agents/harness.py` (a visitor's person in the host's boat),
+  `freesail/world/knowledge.py` (no chart in a boat; "in the boat"), `freesail/agents/tools.py`
+  (the chart's words and readings in a boat), `freesail/ui/painter.py` (the bound, the wedge, the
+  words, the gate, a far hull's words), `freesail/agents/pictures.py` (the span's words),
+  `freesail/ui/console.py` (its painter closed), `client/painter.html` (its policy),
+  `tests/test_painter.py`, `tests/messages_api.py` (the stand-in's close counted) and
+  `tests/conftest.py` (the boat's test in `SLOW_TESTS`).
+
+## 1. A man in a boat (item 1)
+
+**What he was drawn, measured** on cb7b957c with the brig's captain seated and rowed to the
+Amazon and back (`tests/test_between_hulls.py`'s round trip):
+
+| Where he is | His senses | The chart drawn | The ship's view drawn |
+| --- | --- | --- | --- |
+| in his own boat, going | in the boat (`boat`, `deck`) | his own ship's | his own ship |
+| aboard the Amazon, her visitor | on her quarterdeck | hers | hers |
+| in her boat, coming home | **on her quarterdeck** | hers | hers |
+| home | on his quarterdeck | his own | his own |
+
+**Two causes.**
+1. **Coming home** his voice in the Amazon found nobody: a visitor's station is held by a person
+   aboard her, and in her boat he is aboard no ship. So his station was read by its own place,
+   her quarterdeck. Mended in the harness (`_line_person`): a visiting station that finds nobody
+   is read by his own station at home, which stands bound to him (package 82). His senses in her
+   boat are now the boat's.
+2. **Going and coming,** the knowledge rule's boat (package 65) gives a man in a boat the
+   deck's eyes ("within a boat's pull of her he sees what her deck does"). The chart is kept on
+   deck (at the binnacle), so the deck's eyes put it in his hands.
+
+**What he is drawn now** (the lead's lean, taken):
+- **No chart in a boat,** whichever ship's boat it is, going or coming. The knowledge rule keeps
+  the chart at her binnacle, in her cabin and her gunroom, and not in a boat (`thing_here`, one
+  line for the chart alone). The tool answers in words, where it is and where he is ("you are in
+  the boat", where it said "aboard"), with the readings the chart would have shown.
+- **The ship's view** is the knowledge rule's, as it stood: "she is seen from the deck or the
+  boat". He is drawn the ship whose boat he is in: his own going, the host coming home. That is
+  what a man in a boat sees beside him; nothing else is drawn for him.
+- **The rest of the rule I leave as it was,** and say so: in a boat the log, the standing orders
+  and the books stay to hand by the deck's eyes, as package 65 has them; the readings the tool
+  gives are the knowledge rule's. Narrowing those is the lead's to rule, and it would move what a
+  station reads in a boat.
+- **No pin moves.** The new words reach only a man in a boat. The sixteen pinned-day tests pass
+  on the merged hash at the trunk's own pins (section 6), and nothing in `docs/dev/TuningNotes.md`
+  is the pass's.
+
+**The test** (`test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the_boats_own_ship`,
+slow at 11 s): the round trip with the stand-in canvas, his chart and his ship's view asked in
+each boat and aboard the Amazon. **It fails on cb7b957c**, on the way out: the chart is drawn.
+
+## 2. The painter's guard in the fast tier (item 2)
+
+`test_two_hulls_stations_each_drawn_her_own_and_refused_the_others`: the frigate's captain and
+the brig's, through the desk, against the stand-in canvas. It asserts:
+- every request is the asking hull's own: her id, her ship's name and drawing, her reckoning and
+  track;
+- each picture is given to the station that asked it, stamped at the tick it was asked;
+- each is refused to the other station in the words for a picture never made.
+
+About 2.5 s in a warm worker; the first test in a process pays the world's first load, as every
+fast test of a world does.
+
+## 3. A wedged painter (item 3)
+
+- **Bounded in the page.** Each paint and each chart is raced against a timer of the page's own
+  (`PAINT_JS`, `CHART_JS`), at four fifths of the tool's wait. A paint that never resolves is cut
+  off there, the tool is told in words, and the browser's thread is free for the next picture.
+- **A page that stops answering altogether** outlasts the bound. The tool's wait runs out, the
+  browser is marked wedged, and every later picture is refused at once in words ("The painter's
+  browser stopped answering ... so no picture is drawn until the game is started again"), never
+  waiting its full time behind it again. I chose refusal over a restart: Playwright's objects
+  cannot be closed from a thread not their own, so a restart would leave the wedged browser
+  running beside the new one.
+- **The browser's start stays under the World's lock.** Starting it at a station's seating, off
+  the lock, is a few lines. But it would start a browser in every test and every game that seats
+  a door with pictures and never asks one. Several suites' apps never run their lifespan, so
+  those browsers would never be closed. It wants those tests given stand-in canvases first; it
+  follows. The start's wait under the lock is bounded (thirty seconds, once a game).
+- **The test,** in Chromium with a stand-in page:
+  `test_a_painters_page_that_never_answers_is_bounded_and_one_wedged_is_refused_at_once`.
+  - a paint that never resolves is answered in under a second;
+  - the next picture is drawn;
+  - a page held three seconds past a one-second wait is refused after one second, and the next
+    picture is refused in under a tenth of a second.
+
+## 4. The shoulds
+
+- **The browser closed:** the server's closes with its lifespan (as it did; now tested). The
+  console's, made by `--agents-port`, was never closed; `Console.close` now closes it, from
+  `main` when the console leaves. Test:
+  `test_the_painters_browser_is_closed_with_the_server_and_with_the_console`.
+- **A picture's stamp:** the guard of section 2 holds each picture's stamp to the clock at its
+  asking.
+- **Words to a model:**
+  - the span's refusal says "or nothing for the chart fitted to her track";
+  - a painter's failure is told as "its page failed to draw this picture", and the browser's own
+    text is kept for the owner (`Chromium.last_error`), not handed over;
+  - a seat aboard a hull at far detail is told her hull sails at far detail and her sails are
+    kept by her plan, not the onlooker's "not seen closely enough".
+
+  Test: `test_the_words_a_model_is_given_are_its_own_seat_s`.
+- **Hardening:**
+  - `client/painter.html` carries a content policy: nothing but its own files, its one inline
+    script by its hash, and the pictures it makes, with no connection;
+  - its browser refuses every request but the page's own seven files (`page_file_asked`).
+
+  Tests: `test_the_painters_page_asks_for_its_own_files_alone`; and in the browser test, a page
+  that tries two addresses has both refused.
+
+## 5. For the lead (no change asked)
+
+- **The three downloads' libraries,** sized from the Python Package Index's own records of the
+  wheels each lock installs for its platform (the interpreters are unchanged):
+
+  | The download | Before Playwright | After | Playwright's wheel |
+  | --- | --- | --- | --- |
+  | Windows x86_64 | 33.7 MB (62 wheels) | 76.7 MB | 42.7 MB |
+  | Mac arm64 | 21.5 MB (60) | 70.6 MB | 48.8 MB |
+  | Mac x86_64 | 26.3 MB (60) | 76.9 MB | 50.3 MB |
+
+  greenlet adds 0.3 MB to each. Unpacked, Mac arm64's Playwright is 164.7 MB, its Node driver
+  147.4 MB of it.
+- **The Mac's driver and quarantine:**
+  - The driver is not unsigned. The wheel's one executable, `playwright/driver/node`, carries a
+    code signature of the Node.js Foundation's Developer ID (HX7739G8FX), read from its Mach-O
+    here and not run.
+  - The download's launcher (`FreeSail.command`) clears the quarantine mark from the Python
+    folders, where the driver lives, before anything runs. So the driver is never assessed as
+    quarantined.
+  - Not tried on a Mac.
+- **Milestone 6's technical specification** still describes `POST /api/picture/{id}`, the
+  page's post that step 2 took away (`docs/TechnicalSpec-M6.md`, line 1008).
+- **No new payload of this step carries a stranger's id to a page or a model.** A picture's note
+  holds its own id, the view, the facing, the stamp and the span. Its words and readings are
+  words. Its drawn labels are the lookout's words (section 7 of the keys' report holds that in a
+  real page). The painter's own request to its own page carries the seat's snapshot as the game
+  holds it, strangers by id on this trunk until the keys' hash, and never leaves the server's
+  browser.
+
+- **The pale sky at night is not step 3's sun, for a seat's picture.** That was the answer given
+  to the lead's question, and a measure says otherwise. The painter draws the plain view
+  (`shipview.js`, in `painter.html`), whose sky is the stylesheet's one colour. Step 3's sun
+  reaches the WebGL view alone (`shipgl.js`), and step 3 changes nothing of the plain view.
+  - **Measured** on step 3 with the trunk merged (a trial merge, 9d4e91ec with 50c07e4d): a
+    captain's seat asks the ship's view at 23:32 and is drawn her under the day's pale sky. The
+    chart has no hour, and reads true by night.
+  - **To draw a seat's ship by the hour** wants either the plain view's sky by the served sun,
+    or the painter drawing the WebGL view: the lead's to rule. Nothing is built. Step 3's report
+    will show the picture.
+
+## 6. The runs
+
+Every run below had the tree on the path (`freesail.__file__` printed from it), beside step 3's
+tiers on four workers.
+
+- **On the pass (e8248068):**
+  - the fast tier of the twenty-seven files nearest it: 1,580 passed, and the trunk's one strict
+    xfail. These are the knowledge's, the boats', the people's and the places' files, the
+    harness's (in `test_agents`), the doors', the server's, the console's, the payload's, the
+    lists' and the downloads'. One failure on the way was mine: the code's scan of log kinds read
+    the page's file names (`map.js`, ...) as kinds. The painter now reads them from the page
+    itself;
+  - `tests/test_painter.py` and `tests/test_between_hulls.py` whole: 16 passed;
+  - every test that opens Chromium, collected again (78, with the wedge's): 78 passed.
+- **On the merged hash (38b0d626):**
+  - the same fast set with `test_painter.py` and `test_between_hulls.py`: 1,597 passed, and the
+    trunk's one strict xfail;
+  - every test that opens Chromium (78): passed;
+  - the sixteen pinned-day tests (the gates' days and passages, the captains' trials with the
+    station gale and the lee shore, truths 77, 78, 7-154 and 7-155): all pass at the trunk's own
+    pins.
+- **Before the pass, on cb7b957c:** the boat's test fails, on the way out (the chart drawn).
+
+# Package 135, step 2 merged with the trunk (report)
+
+The pilot's builder, 17 December 2026, for the lead. The lead's nudge 254: each hash merges the
+trunk on the builder's side as its last act. For step 2, once its tiers were whole on 0e7c5565
+(its report below), the trunk is merged in, what the merge could touch is run again, and the
+merged hash is named with both hashes' figures.
+
+## In a line
+
+**Merged at cb7b957c with the trunk at 8315f4a3, without a conflict; the fast tier of the tests
+of the files both sides changed (114) and every test that opens Chromium (77) pass on the merged
+tree.**
+
+**For the gate (nudge 257, step 2 staged):** take the branch's head with step 2, please. Beyond
+0e7c5565 it holds documents and the trunk's merge alone: step 3's early word on the sun, step 2's
+report, the merge (cb7b957c), this report (79f5d721) and this paragraph.
+
+## 0. The hash, and both hashes' figures
+
+- **cb7b957c on `pkg-135-seats`:** the merge of 3227ccdb (step 2's report on 0e7c5565, after
+  step 3's early word on the sun, 27b51b3c) and the trunk at 8315f4a3. This report is the commit
+  after it.
+
+| | The hash | The rules' fingerprint | Its tiers and long days |
+| --- | --- | --- | --- |
+| Step 2 | 0e7c5565 | dfe98f0968a3a8eb | fast: 10,636 passed, the trunk's one strict xfail; slow: 858, of which 844 passed, 9 xfailed (the trunk's own) and 5 truth 51's pace floors, failed alike on its trunk beside it (four pass alone; 7-159 at 463, the container's figure); browser: 77 passed; 101 long days the trunk's line for line (section 0 of its report) |
+| The trunk | 8315f4a3 | 96d392e93f19597c | the lead's |
+| Merged | cb7b957c | e2e43ebd6e15680a | section 2 |
+
+## 1. Whether anything met
+
+Four files were changed on both sides since 70dd81c0, step 2's base; git merged each without a
+conflict, and each pair of changes is far apart. Read for meeting in meaning, not only in place:
+
+- **`freesail/world/lookout.py`.** On step 2's side, fault 93: `as_sent` takes a lookout line's
+  true distance, and a mark's true bearing, out of the data a client is sent. On the trunk's,
+  package 136's new lines (`lookout.towards`, `lookout.guns_out`) and the private signal's reply:
+  their data hold the sail, her relative bearing and whether she is to windward, and no distance
+  or true bearing, so `as_sent` sends them as they are and nothing of the truth leaks through
+  them. Step 2 touches nothing the trunk's lines are made by.
+- **`pyproject.toml`.** Step 2 moves Playwright into the `agents` extra (the server's painter);
+  the trunk changes the licence's line. Different lines, and the locks (`tests/test_downloads.py`)
+  do not read the licence.
+- **`tests/conftest.py`.** Each side's own entries in `SLOW_TESTS`: step 2's painter and held
+  sails, the trunk's friend and foe. `tests/test_conftest_lists.py` reads every name against its
+  file.
+- **`docs/dev/TuningNotes.md`.** Each side's own sections.
+
+## 2. Run on the merged tree
+
+The tree on the path (`freesail.__file__` printed from it), beside step 3's tiers on four workers:
+
+- the fast tier of the tests of the files both changed: the lookout's, the practice lookout's,
+  package 136's friend and foe, the payload's, the server's, the conftest lists and the
+  downloads' locks: 114 passed, none failed, skipped or xfailed;
+- every test that opens Chromium, the 77 of step 2's tiers (the harbour, the page's keys, the
+  painter, the pictures, the WebGL view and its depth, truth 7-448's page), collected again on
+  the merged tree (the same 77): 77 passed. A first run passed the list to pytest wrongly and
+  collected nothing; it was run again as the tiers run it.
+
+## 3. Files
+
+The merge changes no file beyond what git merged; this report is the only file written by hand.
+
+# Package 135, step 2: the seats' step (report)
+
+The pilot's builder, 11 December 2026, for the lead. The brief is the lead's nudge 226: the seats'
+plan (`docs/design/Plan-Package135-Seats.md` on the package's branch, with fault 93 at its head)
+and the plan of the steps' step 2, with nudge 215's list from 1b's two readers. The earlier
+reports follow this one in the same file, unchanged but for one line in 1b's section 1, which
+points to the corrected table here (nudge 215, item 1).
+
+## 0. The hash and the gate
+
+- **The hash:** 0e7c5565 on `pkg-135-seats`, one commit on the trunk at 70dd81c0. This report
+  is the second commit after it, and nothing else; the first, 27b51b3c, is step 3's early word on
+  the sun, a document alone. The trunk is merged in after this report, as the lead's nudge 254
+  asks (its own report above this one).
+- **It touches the engine, and moves the rules' fingerprint.** `core.world.fingerprint_of`:
+  381903ddecbc68dc on the trunk at 70dd81c0, dfe98f0968a3a8eb on the hash. Its seven files of
+  `freesail/` are the painter (`ui/painter.py`, new; `ui/server.py`, `ui/console.py`), the seat
+  a picture is drawn for (`agents/pictures.py`, `agents/tools.py`, `agents/remote.py`), and the
+  lookout's line as it is sent (`world/lookout.py`). Nothing under `data/` changes.
+- **`git diff --stat 70dd81c0 0e7c5565`:**
+
+  ```
+   client/app.js                         | 160 +++-------------------
+   client/index.html                     |   1 +
+   client/painter.html                   |  20 +++
+   client/painter.js                     | 203 ++++++++++++++++++++++++++++
+   client/shipgl.js                      |   2 +-
+   docs/dev/TuningNotes.md               |  67 ++++++++++
+   freesail/agents/pictures.py           | 131 ++++++++++++------
+   freesail/agents/remote.py             |  12 +-
+   freesail/agents/tools.py              |  52 +++++---
+   freesail/ui/console.py                |  12 ++
+   freesail/ui/painter.py                | 345 ++++++++++++++++++++++++++++++++++++++++++++++++
+   freesail/ui/server.py                 | 158 ++++------------------
+   freesail/world/lookout.py             |  21 ++-
+   pyproject.toml                        |  14 +-
+   tests/conftest.py                     |   7 +
+   tests/messages_api.py                 |  61 ++++++---
+   tests/test_api_door.py                |   8 +-
+   tests/test_downloads.py               |  20 +--
+   tests/test_mcp_server.py              |  59 +++++----
+   tests/test_page_keys.py               |  32 +++++
+   tests/test_painter.py                 | 242 +++++++++++++++++++++++++++++++++
+   tests/test_pictures.py                |  75 +++++++----
+   tests/test_ship_gl.py                 | 225 ++++++++++++++++++++++++++++++-
+   tests/test_view_payload.py            | 220 +++++++++++++++++++++++++++++-
+   tools/bundle/locks/macos-arm64.txt    |  90 +++++++++++++
+   tools/bundle/locks/macos-x86_64.txt   |  90 +++++++++++++
+   tools/bundle/locks/windows-x86_64.txt |  90 +++++++++++++
+   tools/pilot_count.py                  | 190 ++++++++++++++++++++++++++
+  28 files changed, 2176 insertions(+), 431 deletions(-)
+  ```
+
+- **Both tiers whole on the hash:**
+  - the fast tier in seventeen chunks of thirteen files (`-n 4`): 10,636 passed, and the trunk's
+    one strict xfail (`tests/test_agents.py`, decision 60's old rule kept for the record); none
+    failed or skipped;
+  - the slow tier file by file: 858 tests, 844 passed, 9 xfailed (all the trunk's own: truths 3,
+    11, 18, 24, 26, 28, 31 and 7b-100, and the catalogue's backing and filling), and 5 failed:
+    truth 51's five pace floors (`tests/test_known_truths.py`: the passage, the day under the
+    systems, the starter routines, the gate's day with the region loaded, and the convoy of six
+    at far detail). **The same five fail on the trunk at 70dd81c0,** run the same way beside it
+    under the same load (`test_known_truths.py` whole with `--slow`: 898 passed, 8 xfailed, those
+    five failed). **Run again alone on the hash with the machine quiet** (load under one), four
+    of the five pass. Truth 7-159, the convoy of six at far detail, fails at 463 ticks a second
+    against 500, as it has on these containers and on the cloud runner before
+    (`docs/dev/TuningNotes.md`: 481 to 493 here, 476 on the cloud runner at its merge). Step 2
+    changes nothing its ticks run: its one engine file, `world/lookout.py`, gains a function
+    called only when a line is sent to a client. Measured three times each, alternately, on step
+    2's tree and the trunk's under the same load: 465, 427 and 445 on step 2's; 495, 476 and 420
+    on the trunk's. Not re-pinned;
+  - every test that opens Chromium (77): passed.
+- **Every pinned long day, the trunk beside the hash:** a passive recorder kept every log of two
+  hundred lines or more that each test left, by test, on the hash's tiers and on the trunk at
+  70dd81c0 (`test_known_truths.py` and `test_captain_trials.py` whole, `--slow`). Of the 101 tests
+  both recorded, each log is the same on both by its lines and its digest: none moved. Three more
+  were recorded on the hash alone, in files the trunk's run did not take (the captains' run
+  replayed, the lateen's going about belayed, the shipped books).
+- **The push check:** cancelled at each push, as the brief has it; the tiers above are the
+  hash's.
+
+## 1. Each seat's picture and chart from its own ship, by the server's own painter
+
+**The fault, as the plan read it.** The one painter before (`server.Easel`) sent every open
+page a request for a picture, and the page painted the hull it followed from its own state: its
+snapshot, its drawing, its zoom and the player's pencil. A station aboard a consort, a prize or
+an enemy was served the player's chart and the player's ship. A station aboard the followed
+hull got the player's zoom and pencil. A page cannot paint another hull without being sent her
+state, which would tell the player what they do not know. So no page paints for a station.
+
+**The mend** (`freesail/ui/painter.py`, new):
+- `pictures.paint` hands the painter the asking seat (`pictures.Seat`: her hull, as the
+  station's tools read it, and the station).
+- `Painter.paint_for` builds that hull's own snapshot and drawing under `World.as_hull`, in the
+  tool's own thread with the World's lock held. It hands them as data to its canvas.
+- The canvas is `Chromium`, a headless browser of the server's own. It is started on the first
+  picture and kept while the server runs: Playwright's Chromium, else the machine's Chrome,
+  else its Edge.
+- Its page (`client/painter.html`, `client/painter.js`, new) draws them with the game's own code
+  (`map.js`, `projection.js`, `shipview.js`). The page's picture code moved there from
+  `client/app.js`. The chart's data go to that page once a game, as a string.
+- Each picture is kept under its seat, the newest `pictures.KEPT`. `remote.Desk.picture` gives
+  a picture only to the station that asked it: any other station's fetch has the words "The
+  game holds no picture '<id>'." (404), the same as for an id never made.
+- `server.py` loses the Easel and `POST /api/picture/{id}`. No page is ever asked, and the
+  socket carries no request for a picture. `console.py` registers the painter for
+  `--agents-port`. Playwright joins the `agents` extra (`pyproject.toml`).
+
+**What each seat gets** (the plan's item 5):
+- **The player's page:** what it draws today. It is never asked to paint.
+- **A station aboard any hull:** her own chart (her reckoning, track, noons, bearings and
+  soundings, fitted to her track when no span is asked, and no pencil) and her own ship (her
+  rig, sails, heel and damage), with no page open.
+- **A hull that cannot be drawn:** the view is refused in words, and the tool gives the
+  readings. The chart is drawn.
+- **Where no browser can be started:** the words say so, with the readings.
+
+**The tests, new** (`tests/test_painter.py`):
+- `test_each_hulls_station_painted_from_her_own_hull_and_given_its_own` (the plan's new, fast
+  test). It sets a frigate and two brigs, each hull with a station, and a recording canvas.
+  - Each request is painted from the asking hull: her id, her ship's name, her reckoning and
+    her track. A brig's request is never the frigate's.
+  - The player's pencil note is in no request.
+  - After a minute of play, the socket has carried no picture message, no picture's id and no
+    other hull's snapshot.
+  - Each of the three stations fetches its own pictures. Every other station's fetch is
+    refused with the exact words.
+  - It ran 8.2 to 8.5 s under load, past the 5 s line, so `tests/conftest.py` lists it slow.
+    The plan said fast; the browser is not in it, but the three hulls' play is.
+- `test_the_real_painter_draws_two_hulls_stations_with_no_page_open` (the plan's slow test).
+  The real Chromium paints stations aboard two hulls off Falmouth after ten minutes' play.
+  - Each picture's record names her hull and her ship, with no pencil marks.
+  - The chart's centre is her reckoning within 1e-9 of a degree, "fitted to her track".
+  - Each picture passes `test_pictures`' floor of spread and ink. No bytes are pinned.
+  - No picture message goes to a page.
+- **Shown to bite:**
+  - The painter set back to the followed hull (`world.hulls.get(world.followed)`) fails both
+    tests ('Amazon' for 'X').
+  - `Desk.picture` with its refusal undone fails the fast test ("DID NOT RAISE DeskError").
+  - Each file was restored and compared byte for byte.
+
+**The tests moved** (the plan's item 6), each old beside new with its assertions as strong:
+- **`tests/messages_api.py`:** `Game.page()` (a page on the socket that posted a PNG back to
+  `/api/picture`) becomes `Game.painter()` (the painter given `Canvas`, a stand-in browser that
+  draws each request as a PNG of its size and keeps the request). `asked` holds the requests,
+  as before.
+- **`tests/test_api_door.py`:** its two tests call `game.painter()` for `game.page()`. The
+  consent test adds that the request is drawn from the station's own ship (her id and her ship's
+  name). Every assertion before stands.
+- **`tests/test_mcp_server.py`:** the pictures test is renamed "drawn by the server's painter"
+  for "drawn by the open page".
+  - Its "no page open" case becomes the painter's: "No browser could be started to draw it".
+  - It adds that each request is her own hull's and that the picture is kept under the
+    station that asked.
+  - Every assertion on the image blocks and the transcript's notes stands.
+- **`tests/test_pictures.py`:** the `page` fixture (the game's page opened in Chromium, whose
+  chart was fetched) becomes `painter` (the server's own painter, its browser as it finds it,
+  else skipped). No page of the game is opened.
+  - `drawn_for_the_station` adds to both tests that each picture shown was drawn from her own
+    ship with no pencil and kept under the station, and that no picture message was sent.
+  - Every assertion at the far end (the PNG's size, its spread, its ink, the notes and the
+    stubs) stands.
+
+## 2. Fault 93: the log held to the readings' rule
+
+**The mend.** `lookout.as_sent(kind, data)` gives a log line's data as any client is sent it.
+A lookout's sighting line (`lookout.*`, with `seen_as`) loses `distance_m`, and a mark's line
+loses `bearing_deg`. What stays is what its words say: the point, the relative bearing and the
+eye's distance (`estimate`, `estimate_m`). A sail's true bearing stays, as the readings keep it
+(package 37j). Every other line is sent as it is.
+
+`server.event_dict` applies it. Every door that sends the log to a client sends it through
+there: the hello's `log`, each event's message on the socket, `/api/log` and an order's answer.
+The game's own log keeps the record for the director and a developer's tools, so no log's
+digest moves.
+
+**A station's lines: no, not today, and not before this step.** A seated model's lines are
+`tools.log_line`: the tick, the stamp, the severity, the kind, the text, and for an order who
+gave it (`by`). They carry no data. That holds for a sample's lines, its brief and `read_log`.
+The true distance and bearing were never in them, and the words are the lookout's own. The new
+test below proves it by value.
+
+**The payload test by value** (`tests/test_view_payload.py`). Each number anywhere in what is
+sent is judged against the truth the test computes for each tick: every mark in the lookout's
+sight, its true distance and bearing from her. No key's name is trusted.
+- `test_the_log_sent_to_the_page_holds_no_marks_true_distance_or_bearing`: a game off Falmouth
+  on a page's socket for five minutes, with an order given. It walks the hello (its log, its
+  snapshot and its marks), every socket message, `/api/log` and the order's answer.
+- `test_a_marks_line_as_sent_says_what_its_words_say`: each lookout line as sent keeps what its
+  words say and no distance.
+- `test_a_seated_stations_lines_hold_no_marks_true_distance_or_bearing`: a captain's station
+  through the agent API's desk, the clock ticked a tick at a time for five minutes. It walks
+  every turn from the first (its brief and each sample's lines) and the log read by its own
+  `read_log`.
+
+**On today's tree,** the test file put on the trunk at 70dd81c0:
+- `test_the_log_sent_to_the_page_holds_no_marks_true_distance_or_bearing` fails, finding **42
+  true distances and bearings**: 21 in the hello's log and 21 in `/api/log`, each of the two
+  holding 12 true bearings and 9 true distances. On the hash it finds none;
+- the as-sent test fails on the first sighting's `distance_m`;
+- the station's test passes, which is the answer above.
+
+**Shown to bite on the hash:** a station's line given the event's data (`tools.log_line`) fails
+the station's test twice over. Its shape check fails, and with that check taken out, the walk
+by value alone finds 42 truths. Each file was restored and compared.
+
+## 3. Nudge 215's list, item by item
+
+### Item 1: the press over every file, the table corrected
+
+1b's report said the press holds sails aback, and that the drawn cloth differs from the
+pilot's in three sails. Both understate it. Measured over all 22 ship files in six states (full
+and by, large, and every set sail forced aback, each on both tacks), with 2,094 rows over 349
+sails:
+- every sail bent and set but a storm sail and one set in another's place;
+- each sheet trimmed as the game wants it for the wind (`trim.wanted_sheet_angle`);
+- a lateen or lug held to starboard, so on its good hand on one tack and its bad on the other.
+
+**(a) The press holds any sail whose cloth would pass through a mast, not only sails aback.**
+117 sails are held in 240 rows while drawing, not aback. The fore-and-aft among them are the
+bilander's settee, the two tartanes' lateens and the lugger's three lugs and two topsails. The
+reader also saw the frigate's spanker held, wrapping her mizzen mast full and by on the larboard
+tack. **That pose is unmeasured here:** in every state I tried her spanker is not held, and its
+cloth lies 1.04 to 1.12 m off the mast's round. The states tried, so that the reader can name
+theirs:
+- the frigate (`frigate-36.yaml`) as a bare ship from her file, not a game in play: no heel, no
+  sea, every sail bent and set but a storm sail and one set in another's place;
+- each sheet trimmed by `trim.wanted_sheet_angle` for the wind, the spanker lying to leeward;
+- the apparent wind at 30, 35, 40, 45, 50, 60, 75, 90, 110, 130, 150 and 170 degrees, each on
+  the starboard tack and on the larboard;
+- and the six states of the measure (full and by at 60 degrees, large at 150, forced aback at
+  60, each on both tacks).
+
+By symmetry her spanker lies the same on each tack in these states. The reader's pose had
+something these lack: a sheet held, a heel, or the game's own state of her rig.
+
+Each held sail is the pilot's press or better, by the press's own rule. The pilot's press is
+laid first and kept wherever it holds the cloth. It is widened only where it leaves a mast
+through the cloth or the cloth within a mast past 5 mm. Measured, the view's press leaves no
+mast through any sail's cloth in any row. Past 5 mm within a mast it leaves only item 2's four
+sails, where the pilot's press is the same.
+
+**(b) The sails that differ from the pilot's press by more than a micrometre: 14, not 9.** 1b's
+report named three (over its ten poses), and the reader nine (over 22 files in six states of
+their own). Measured here, 14, each where the pilot's press is short. Each sail's figure before
+is beside the new:
+
+| Sail | Now: the view from the pilot's (m) | Before: 1b's report; the reader (m) | States | The pilot's press there |
+|---|---|---|---|---|
+| lugger, mizen lug | 1.132 | not named; not named | large, both tacks | mizen mast through, 1.18 m within the edge |
+| tartane and coastguard tartane, main lateen | 1.012 | 1.022 (the tartane); 1.329 | full and by and aback, starboard | main mast through, 0.61 to 0.63 m |
+| lugger, fore lug | 0.830 | not named; not named | full and by and aback, starboard | fore mast through, 1.36 m |
+| lugger, main lug | 0.773 | not named; not named | large, both tacks | main mast through, 1.23 m |
+| tartane and coastguard tartane, mizzen lateen | 0.617 | 0.617 (the tartane); 0.822 | full and by and aback, starboard | mizzen mast through, 0.23 to 0.63 m; within it 0.020 m aback |
+| lugger, main topsail | 0.372 | not named; not named | full and by and aback, starboard | main topmast through, 1.37 m |
+| lugger, fore topsail | 0.335 | not named; not named | full and by and aback, starboard | fore topmast through, 1.44 m |
+| hermaphrodite brig, fore course | 0.232 | 0.232; 0.232 | full and by and aback, both tacks | within her raked fore mast, 0.228 m |
+| corvette, main course | 0.0166 | not named; 0.0166 | full and by and aback, both tacks | within the main mast, 0.0165 m |
+| cutter, square sail | 0.0164 | not named; 0.0164 | full and by and aback, both tacks | within the mast, 0.0156 m |
+| brig, main course | 0.0060 | not named; 0.0060 | full and by and aback, both tacks | within the main mast, 0.0060 m |
+| merchant brig, main course | 0.0060 | not named; 0.0060 | full and by and aback, both tacks | within the main mast, 0.0060 m |
+
+- **Nine of them are the reader's nine** (the two tartanes' lateens counted as four sails). The
+  tartanes' figures differ from the reader's (1.012 and 0.617 m for 1.329 and 0.822) because
+  the lateens' trim in my states is the game's wanted angle, not the reader's. 1b's own pose,
+  the lateens aback, gave 1.022 and 0.617.
+- **The five more are the lugger's:** its three lugs and two topsails, each held on the bad hand
+  or running, where the pilot's single column cannot follow the raked mast across the cloth.
+- **Five are the 5 mm rule, not a mast through the cloth:** the hermaphrodite brig's fore course
+  (0.228 m within), and the corvette's, the cutter's, the brig's and the merchant brig's
+  courses (6 to 17 mm within).
+
+The 1b section's sentence now points here. The measuring copies of the renderer and the rows
+stay outside the tree; the test that keeps the press is item 4's.
+
+### Item 2: the 5 mm bound: said why it stands, and the four sails brought under the test
+
+Measured on the view's press, both are the same on the pilot's press:
+- **The razee's and the 64's `mizzen.royal`: 0.0109 m within, full and by and aback.** The
+  royal is pressed to its own royal mast's face (radius 0.0623 m). At the royal's foot, 4 mm
+  below the topgallant mast's head, one point lies within the topgallant mast's round (radius
+  0.0732 m). It lies within it by exactly the step between the two radii, each 1/72 of its
+  run. The cause is the radius model, not the press: each mast is drawn as a cylinder to its
+  head, so the thinner mast above steps in at the joint. Mending it is tapering the masts, a
+  drawing change for step 18 (the spars' own diameters), not the press's.
+- **The two schooners' `main.gaff_topsail`: 7 mm within in my states, up to 17 mm in the
+  reader's.** Its luff is laced on the topmast's own axis in the skeleton the SVG also draws
+  (its tack at the axis). The point beside the tack lies within the topmast's round by 7 to 17
+  mm with the trim. Moving the luff to the mast's face would move the SVG's outline too, which
+  this step does not touch.
+
+Both are brought under the widened test with two allowances, each named and narrow:
+- **beside a luff laced on the axis:** only the sail's own `roles.mast`, and only points within
+  one radius of the rim;
+- **at a joint:** only within one radius of the lower mast's head, where the mast above is
+  thinner, by no more than the step plus 5 mm, and on the upper mast's round within 5 mm.
+
+Taking out the two allowances fails the test for exactly the privateer schooner, the razee, the
+64 and the topsail schooner.
+
+### Item 3: each sail's stick from the skeleton, and a sail with no stick fails
+
+`_stick_of` in `tests/test_ship_gl.py` names a sail's stick from the rig:
+- the root of the spar it is bent to or hoisted on (its `mast`, `yard`, `gaff`, `halyard_spar`
+  or `boom` role);
+- else the root of the spar its stay is set up to.
+
+A sail with no stick found fails ("has no stick in her rig"). The old aback test uses it too.
+Over the 22 files no sail lacks one. The cutter's square sail, topsail and topgallant now judge
+against her mast. The spritsails and sprit topsails are judged for a mast through their cloth.
+They have no near mast of their own (the bowsprit runs through their plane), so the rest rule
+for a backed square sail leaves them out.
+
+### Item 4: the held test widened to every ship file
+
+`test_every_sail_of_every_ship_is_held_by_her_masts`, one case for each of the 22 files in the
+six states above, each sail laid once with its triangles. It fails on:
+- a mast through any sail's cloth farther than its radius from the edge;
+- the cloth within its own stick's masts past 5 mm, with item 2's two allowances;
+- a backed square sail on a standing mast that does not rest on it (`RESTS_M`);
+- a sail with no stick.
+
+It runs 0.2 to 12.2 s a file, about two minutes for the 22, so `tests/conftest.py` lists it
+slow. The three poses of 1b's aback test stay in the fast tier.
+
+With the pilot's press alone it fails for exactly the eight files the table names: the brig,
+both tartanes, the corvette, the cutter, the hermaphrodite brig, the lugger and the merchant
+brig. The depth checker judges a held sail on the view's own patch; this test judges the press,
+so the two together still bite.
+
+### Item 5: `pressedBy` returns one shape
+
+It returned `false` where no mast was near. It now returns `{ moved: false, holds: [] }`, the
+shape every caller reads (`client/shipgl.js`, one line).
+
+### Item 6: three small findings of the page, with step 3's
+
+A pressed lateen's stepped shading on her lit side, a broken hairline of mast along a square
+sail's crease, and one point of the frigate's main topsail leech with no word go with step 3's
+small findings, as the list says. The pilot has the first two too. Nothing of them is in this
+hash.
+
+### Item 7: `tools/pilot_count.py` in the tree
+
+It is carried as it stood on the plan's branch. On the hash, against the pilot's 409042f:
+
+| File | Units | As the pilot | Changed | To come | Its own |
+|---|---|---|---|---|---|
+| `client/shipgl.js` | 163 | 62 | 21 | 80 | 26 |
+| `client/app.js` | 112 | 35 | 10 | 67 | 10 |
+
+`shipgl.js` is the lead's count on 1b. `app.js` gives 35 as the pilot and 67 to come, for the
+lead's 44 and 58. Nine of the pilot's units of `app.js` were the picture's code, which this step
+moves to `client/painter.js` (section 1), so the tool counts them to come.
+
+### Item 8: a lateen is never marked aback by the game's own orders
+
+Known. The tartane's pressed lateen is seen in the test's pose (the sails forced aback) and on
+the bad tack. The held test forces it aback in its two aback states, as a pose, not as play.
+
+## 4. The plain page: one fast test of the switch
+
+`test_g_on_the_plain_page_leaves_her_drawn_by_the_svg` (`tests/test_page_keys.py`, in the fast
+tier, two cases: the focus on the chart, and on nothing). On the page opened with no
+`?view=webgl`:
+- g leaves the canvas hidden and no band, and the page as it was;
+- the SVG still draws her (more than 100 figures, its caption once);
+- `]` turns her view a point and she is drawn by the SVG again; g and `\` bring the page back
+  as it was.
+
+It fails with the key bound on the plain page (app.js's guard undone). The plan named
+`tests/test_pictures.py`'s served game for it; the keys page's file already opens the plain page
+in the fast tier, and its fixture is shared, so the test is there.
+
+## 5. Files the plan does not name (the lead decides)
+
+- **`client/index.html`:** one script line. The player's page loads `painter.js`, because the
+  page keeps `FreeSailApp.picture` for a measure of its own, drawn by the same functions.
+- **`tests/conftest.py`:** three entries in `SLOW_TESTS` (item 4's test and the two painter
+  tests).
+- **`tests/test_page_keys.py`:** section 4's test.
+- **`tests/test_ship_gl.py`:** items 2 to 4.
+- **`tools/bundle/locks/*.txt` and `tests/test_downloads.py`:** the locks resolved again with
+  Playwright in the `agents` extra, as the plan's `pyproject.toml` change requires. The pin is
+  moved and declared in the notes (section 7).
+- **`tests/test_known_truths.py`,** left alone: its test at line 22037 posts to
+  `/api/picture`, now gone. It is answered 404 or 405, which it collects, and passes.
+- **`docs/TechnicalSpec-M6.md`,** left alone: it still describes `POST /api/picture`. It
+  wants a line from whoever keeps the spec.
+
+## 6. Where the step differs from the plan
+
+- **The plan's "new, fast" test is slow by the 5 s line** (8.2 to 8.5 s under load), listed in
+  `tests/conftest.py`.
+- **The track on the plane** (a game with no chart): the player's page kept her track from every
+  snapshot it was sent. The painter is sent a snapshot only when a picture is asked, so its
+  track on the plane is the points of the pictures asked. On a chart the track is her
+  reckoning's, whole.
+- **The page's theme no longer reaches a picture.** The painter's page draws in the game's own
+  style.
+- **A machine with no Chromium, Chrome or Edge** (a Mac without Chrome, where Playwright's own
+  browser is not installed) gets words and readings in place of pictures, as a door without
+  images does.
+- **The download grows** by Playwright, about 40 MB, in the `agents` extra.
+
+## 7. Pins moved, and owed
+
+- **`tests/test_downloads.py`, `LOCKED_NAMES`:** each lock gains `greenlet==3.5.6` and
+  `playwright==1.65.1`, resolved again with the same `--exclude-newer 2026-11-13`; nothing
+  else moved. Windows 62 → 64 names (1bc53ea5…b620 → 2052bc1d…9270), each Mac 60 → 62
+  (c367ec6d…c851 → 081833f8…8b92). Declared old beside new in `docs/dev/TuningNotes.md`
+  ("Package 135, step 2").
+- No other pin moves: no long day moved (section 0), so no day's lines or digest is pinned anew.
+
+# Package 135, step 3 begun: the sun's question for the lead, brought early (report)
+
+The pilot's builder, 12 December 2026, for the lead. After nudge 236 the coordinating session
+asked for step 3 to be begun on step 2 while step 2's tiers run, and for the sun's question to be
+brought early, so that it does not wait at the end. This is that question, with the line it asked
+for. Step 2's own report comes when its tiers are whole. Step 2's code is still 0e7c5565; this
+commit changes this file alone.
+
+## In a line
+
+Step 3 is begun on step 2's hash, on a branch of its own not yet pushed. The plan's carry list is
+read against the pilot at 409042f, and the engine's sun is measured below; no code is written
+yet. Seen now that could hold up B, C or D:
+- **B (steps 4 and 5):** step 4 has the game fire a signal's guns and serve each round's moment.
+  Both move the rules' fingerprint, and may move the pinned long days that fire or make signals.
+  They are measured old beside new before the hash. Nothing waits on another session.
+- **C (steps 6 and 7):** step 7 waits on the chart session's second pass (`LandHeights`, at the
+  lead's gate at 3c921dcb) reaching the trunk, and on channel-west's heights for its second
+  trial. Step 6 can be built before both.
+- **D (steps 8 and 9):** step 9 paints with step 2's painter, so it waits on step 2's gate.
+  Step 8 needs no other session.
+- **Every hash:** step 3's own engine part, her colours by the hour, may move pinned long days
+  too. Each is measured old beside new at its hash, as step 2's are.
+
+## The sun's question
+
+**What the plan has** (step 3, "The engine's part", and section 2, "The sun"):
+- the true sun is served: its bearing and altitude from her true place, to a tenth of a degree
+  (nudge 169);
+- the plan proposes, and nobody has yet ruled, that it is served anew once a game minute, on the
+  minute.
+
+**Measured** with the engine's own declination and equation of time (`freesail/core/sun.py`). The
+rates are for ten minutes after sunrise and for local noon:
+
+| Where, and the day | The altitude after sunrise | A tenth of it lasts | The bearing at noon | A tenth of it lasts |
+|---|---|---|---|---|
+| Cartagena (37.6° N), 21 June | 0.17° a minute | 35 s | 0.94° a minute | 6 s |
+| Cartagena, 21 March | 0.20° a minute | 30 s | 0.41° a minute | 15 s |
+| Cartagena, 21 December | 0.17° a minute | 35 s | 0.26° a minute | 23 s |
+| The Channel (50° N), 21 June | 0.13° a minute | 47 s | 0.51° a minute | 12 s |
+| The Channel, 21 December | 0.13° a minute | 48 s | 0.24° a minute | 25 s |
+
+**What it shows:**
+1. **The altitude: once a minute keeps the lead's purpose,** as the plan said.
+   - Served each tick, the tick on which its tenth turns gives the altitude to a fifth of a
+     minute of arc.
+   - Served once a minute, it gives the altitude only to within three minutes of arc, half a
+     tenth either way. That is coarser than her sextant.
+2. **The bearing, which the plan did not weigh: once a minute does not keep it.**
+   - The sun's bearing turns fastest at noon: 0.94° a minute at Cartagena at midsummer.
+   - Two bearings to a tenth, served a minute apart on either side of noon, give the moment of
+     noon to about 3 s by the line between them, however often they are served.
+   - Local noon to 3 s is her longitude to under a minute of arc. No eye takes the sun's bearing
+     so finely.
+3. **Already served, for the weighing:**
+   - The log's "Sunrise." and "Sunset." are recorded on the tick the sun's upper limb crosses
+     the horizon (`freesail/core/world.py`, where the phase crosses). That is a thing seen, at
+     the horizon.
+   - The summary's line gives the day's sunrise and sunset to the minute, worked from her true
+     place. That is the plan's section 10 finding, the lead's to weigh.
+4. **Neither the cadence nor the rounding holds against patience.** Many served values over an
+   hour, fitted to the sun's known path, give her place finer than any one value does. Both only
+   make that work longer. The game's own sights, taken many times and averaged, do the same.
+
+**Proposed** (the lead's and the owner's to rule):
+- **(a) Served anew once a game minute, on the minute, its altitude to a tenth,** as the plan
+  proposed.
+- **(b) Its bearing to a whole degree.**
+  - The drawn sun's disc is half a degree across, and the page eases between the served values.
+    So a bearing within half a degree is not seen against a sea with no mark, nor in her shadows
+    or the glitter (judgement; the step's pictures show it).
+  - A whole degree at noon gives the moment of noon to about 30 s at Cartagena at midsummer, her
+    longitude to about 8 minutes of arc, and less finely elsewhere.
+- **Or (b'): the bearing to a tenth, as ruled,** taking point 2 as what is seen. Then (a) keeps
+  the altitude, and the bearing stays as the lead's rule has it.
+
+**Nothing else of step 3 waits on it.** The page eases between served values either way. The
+test steps the clock a second at a time through a minute and finds the served sun unchanged
+within it, under whichever is ruled.
+
 # Package 135, step 1b: a sail held by her masts, the key, and the page's notices (report)
 
 The pilot's builder, 11 December 2026, for the lead. The brief is the lead's nudge 191 (b) and
@@ -79,7 +1191,8 @@ Beside the pilot's own press, over the depth checker's seven poses and the test'
 drawn cloth is the pilot's to the micrometre everywhere but the brig's fore course (0.232 m) and
 the tartane's two lateens (1.022 and 0.617 m). A first form widened every sail's press and moved
 sails the pilot holds rightly (the frigate hove to: her main topsail by 0.566 m). It was not
-kept.
+kept. Corrected in step 2's report, section 3, item 1: over every ship file the press holds
+sails drawing as well as aback, and 14 sails differ from the pilot's press (nudge 215).
 
 **The test by state:** `test_a_sail_aback_is_held_by_her_masts` in `tests/test_ship_gl.py`, in
 the fast tier (6 s for its three poses). For each sail the game has aback, as the view draws it:

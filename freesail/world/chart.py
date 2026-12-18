@@ -2533,7 +2533,9 @@ class Chart:
 
     def coast_lines(self) -> list[list[list[float]]]:
         """The coast as polylines of [lon, lat], as the build wrote them, every region's
-        in the chart's order (package 38); the corridor draws no coast."""
+        in the chart's order (package 38); the corridor draws no coast. It is the datum's
+        line: the edge of the ground above the chart's datum, the low-water line of the
+        drying ground (package 147, step 3)."""
         out: list[list[list[float]]] = []
         for path in self.coast_paths:
             if not path.exists():

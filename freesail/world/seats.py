@@ -93,7 +93,8 @@ SEAT_FORM = (
 
 _SEAT = re.compile(
     r"^seat:\s*(?P<model>.+?)\s+as\s+(?P<who>.+?)\s+for\s+(?P<n>[\w-]+)\s+"
-    r"(?P<unit>samples?|hours?)(?:\s*,?\s*within\s+(?P<within>.+?))?\s*\.?\s*$",
+    r"(?P<unit>samples?|hours?)(?P<codex>\s+via\s+codex)?"
+    r"(?:\s*,?\s*within\s+(?P<within>.+?))?\s*\.?\s*$",
     re.I,
 )
 _UNSEAT = re.compile(r"^unseat:\s*(?P<who>[^,:]+?)\s*(?:[,:]\s*(?P<note>.+?))?\s*$", re.I)
@@ -413,6 +414,8 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             seat["person"] = target["person"]
     if within is not None:
         seat["within"] = within
+    if m.group("codex"):
+        seat.update(door="codex", number=made + 1)
     seats[key] = seat
     from freesail.world.hulls import world_of
 
@@ -513,6 +516,13 @@ def _held_words(target: dict[str, Any], seat: dict[str, Any]) -> str:
         if within
         else ""
     )
+    if seat.get("door") == "codex":
+        return (
+            f"the director's MCP seat {seat['number']} held for {model} as {target['what']} "
+            f"for {int(n):g} {unit}; the harbour starts a fresh session of a command-line "
+            f"agent for it, and gives it the game's bridge as a tool server. "
+            f"The budget starts at admission{lapse}."
+        )
     return (
         f"the director's seat held for {model} as {target['what']} for {int(n):g} {unit}: "
         f"a model run on the owner's key, each sample a request carrying the conversation "
@@ -655,6 +665,19 @@ def match(world: Any, ship: str, station: str, model: str) -> str | None:
     return None
 
 
+def codex_reservation(world: Any, ship: str, station: str) -> dict[str, Any] | None:
+    """The seat held at this station for a command-line agent's session (`seat: ... via
+    codex`), if any: its door is the harbour's own launch, by the seat's number."""
+    return next(
+        (
+            seat
+            for key, seat in _seats(world).items()
+            if seat.get("door") == "codex" and _where(key, seat) == (ship, station)
+        ),
+        None,
+    )
+
+
 def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
     """A door admitted under the seat: the tick and the station's samples so far, from
     which its budget is counted, kept as an input so that a replay counts the same; the
@@ -678,10 +701,14 @@ def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
 
 def admitted_again(world: Any, entry: dict[str, Any]) -> None:
     """A replay gives the admission again (`core.replay`), as it was."""
-    seat = _seats(world).get(str(entry.get("seat") or ""))
+    key = str(entry.get("seat") or "")
+    seat = _seats(world).get(key)
     if seat is not None:
         seat["admitted"] = world.clock.tick
         seat["samples_at"] = int(entry.get("samples_at") or 0)
+        # the director's log as the play wrote it (package 138, its second pass: the
+        # admission's line was the door's alone, and a replay's log of the director lacked it)
+        _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
 
 
 def _spent(world: Any, seat: dict[str, Any], h: Any) -> bool:
