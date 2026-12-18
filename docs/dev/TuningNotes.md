@@ -44801,109 +44801,6 @@ No figure of the trunk's is changed.
 
 **The slow tier** gains this package's truths of five seconds or more (`tests/conftest.py` `SLOW_TESTS`, by its rule; measured on the trunk merged at 37e1d473: 5.1 to 72.5 s each on four workers beside a scenario's run). None is skipped or weakened: each runs in `pytest --slow`, as every slow test does.
 
-## Package 144: a model alone (the regatta grown into trials; the first word, 2026-12-10)
-
-The report is `docs/design/Report-Package144.md`. Python 3.11.18. No physics, no ship file, no captain's book changed.
-
-### Judgements (each beside its constant)
-- `freesail/agents/fake.py` `BOARD_GLASSES` = 4: the drill's scripted captain, told a course is kept full and by, stands two hours on each board before tacking and shaping again (a working board in the Channel; the lead's ruling that the fake keep the drill).
-- `tools/regatta.py` `TRUTH_EVERY_S` = 60 (a truth row a minute; the trials' slowest measure is by the hour, the aback's by the minute); `TRUTH_SAIL_NM` = 10 (the other sail named in a row: beyond a frigate's tops' sight of a hull, judgement).
-- `tools/struggles.py`: `REWORD_WITHIN_S` = 3600 and `REWORD_SHARE` = 1/3 (an order in other words within the hour sharing a third of a refused order's words is the same thing tried again: "belay keeping station" and "cancel keeping station" share half, "trim sails" and "tack ship" none); `FOLLOW_S` = 600 (a failed manoeuvre with no order in ten minutes is left unfollowed); `IRONS_KN` = 0.33 (going astern faster than a third of a knot, not aback, is in irons); `WATCHED_GROUP_S` = 600 (one event per kind and its first three words in ten minutes).
-
-- The second word's (each beside its constant or in its situation's file): `freesail/agents/fake.py` `RESHAPE_GLASSES` = 4 (the course shaped again every two hours: a tide's quarter); the danger-tack on a board only on words of the land, shoal water or a named danger (not her sails lifting); the situations' fakes: `wind_over` 30 and 38 knots for the gale and the lee shore (topgallants in and topsails reefed at a strong breeze's top, close reefed and the mainsail in at a gale's: Falconer 1780, REEF, as the period's practice, from memory); `wait: 10 minutes` in the tideway's harbour; the tideway's anchor by the clock at 06:42 and 17:20 (her run, two miles at four to five knots, measured in the trial runs).
-- The situations' pins in `tests/test_trials_144.py` (`PINS`), each band beside it with the baseline's measure of 2026-12-10 (docs/playtests/regatta/2026-12-10/): new pins, none moved.
-
-### Pins moved, old beside new
-- `tests/test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table`: `(runs / "short-course" / "rules.log").read_text()` → the same through `rules.log.gz` (the tool writes the play log compressed, the form the repository keeps; the lead's ruling that `--table` and the tool agree on one form). The assertion (the file begins with the course's head) is unchanged.
-- `tests/test_regatta.py::test_a_model_is_named_by_its_kind_and_door_never_by_its_name`: every written file read as text → every written file read as text, a `.gz` decompressed first. Same assertion, over the new files too.
-- The courses' fake is the drill's (`keep_the_drill`), `each_glass` given at each glass and not at every sample; package 44's script stays as `script: course` (the Bertheaume and Funchal courses keep it as `fakes: the old script`). Truth 90 holds the 5b course's fake only to have run and finished or have miles to go, and holds.
-
-### The lead's list (11 December 2026): judgements
-- `tools/struggles.py` `ROUTINE_TIMES` = 3 and half the replies that give any order: an order given three times or more, and at half the samples that give orders or more, is the station's routine and answers no event (the drill's "trim sails" and "take a fix" at each glass, 29 of 29 on the Falmouth course); the course shaped again every two hours (7 of 29) is an act. `WOKEN_WITHIN_S` = 60: an event that comes while a stand-by runs is stood through when no act follows within the minute (the harness wakes a station on a notable line at once, and a station woken acts in the same sample). `OWN_DOING` (her own signal bent on, up, down) and `OWN_FIRE` (`action.fired`, hers; `action.fired_at` is the enemy's) are the log's own kinds. In irons and aback leave hove to out (her sails aback by her own choosing).
-- `tools/regatta.py` `MEASURE_ALLOWED` and `END_ALLOWED`: every key each measure and end reads, and no other (a key not read is refused at the load). `_names_of`: the identity, its file's name and its stem, none shorter than three letters (a word of two would be put as a kind wherever it fell).
-- `data/regatta/situations/worlds/off-the-lizard.yaml` `papers: {service: kings}`: the King's brig-sloop carries the month's private table as a King's ship (the lead's A4; `signals.table_of`).
-
-### The lead's list: pins moved, old beside new
-- `tests/test_trials_144.py` `PINS`, every band made the baseline's own figure, exact (the lead's B4: the run is the same to its digest on a tree, the gate's first assertion, so a width had no measured spread behind it; a move is re-measured here). The baselines were written again on the trunk merged at ea218656 and the figures are theirs (each the same as on 2026-12-10's first baseline: no row of these moved):
-  - casualty-leak, rules, the most water: 6.0 to 20.0 tons → 12.0.
-  - errand, rules, the first day within the ground: 0.1 to 0.3 → 0.19.
-  - fight-equal, rules, hits taken: 10 to 30 → 20.
-  - gale-sea-room, rules, on her station: 0.8 to 0.95 → 0.866.
-  - landfall-haze, rules, ended at: 3 h to 4 h 30 m → 12,900 s (3 h 35 m).
-  - lee-shore, rules, her nearest to Ushant: 2.0 to 5.0 miles → 3.07.
-  - long-passage, rules, miles to go: under 20 → 8.9.
-  - convoy-station, rules, minutes off her station: 900 or more → 957; fake: 900 or more → 956.
-  - casualty-leak, fake, the pumps first manned: within the hour → 1,800 s; the most water: under 5.0 tons → 0.0.
-  - casualty-spar, fake, spars carried away: 1 to 2 → 1.
-  - errand, fake, the first day within the ground: 0.6 to 0.9 → 0.77.
-  - gale-sea-room, fake, spars and sails lost: 2 to 6 → 4.
-  - landfall-haze, fake, aground: 5 or more → 10.
-  - lee-shore, fake, aground: 1 to 3 → 2.
-  - long-passage, fake, miles to go: 100 to 170 → 134.4.
-- New pins (none before): stranger-consort, rules: hers made or answered 2, the stranger judged 1; fake: the stranger's signal 1, hers answered 1 (the lead's A4: her papers give the table, and the measure "the private signal (lines of it)" is split into the stranger's, hers and the judgement, the old one having counted the stranger's lines alone).
-- `tests/test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table`: the save opened at the row's `save` (an absolute path when the saves lay outside the repository) → at the test's own saves folder joined to the row's `save`, which is now the file's name alone outside the repository (the lead's B1); and the row's `save` asserted to be that name. The replay's digest assertion is unchanged.
-- `tests/test_trials_144.py`, truth 7-915: rebuilt (the lead's A1): the "without" run has no judge and no record (it had a judge), at a situation with a stranger and an end, and the search is for the truth's own forms (the true nation as the track writes it, the ids, the measures' names, the judge's time) where it was for forms the game never serves; two tests beside it: the reader's leak planted and caught, and the door's requests searched. Truth 7-914: the name planted in every field a writer writes, in other cases and as its stem, and searched blind to case in every file and file name (it was planted in the replies, the journal and the log alone).
-- `tests/test_trials_144.py`, truth 7-923: the gate's saves go to its own temporary folder (`--saves`), not the repository's `saves/regatta/`.
-
-### The lead's second list (12 December 2026): judgements
-
-- **Truth 7-915's control seat** (`reading_seat`, `_ReadingDoor`): it calls every tool its door gives it but those that act or speak (`NOT_READING`), at the gun, at each sample whose log names a sail ("Sail ho", "shows", "made out"), every half hour after, and at its first sample seated again; it gives the chase again each time it reads (the neutral's brig opened from a chase held on one bearing: judgement, so that she is closed). It stands by five minutes at a time. Judgement, measured: the honest Danish brig is made out at 9 minutes and within hail at 18 minutes 37 seconds; the false colours' corvette's colours are made out within the two hours (the test asserts it).
-- **Its contexts**: 16,000 tokens in the harness (the first handover ask at six tenths of it, reached in the first half hour of a seat that reads everything); through the door 48,000, measured: the local runner refuses under about 16,800 (its brief, tool definitions, a turn and its reply budget), and a turn that reads every tool at the gun does not fit 24,000 (the runner stood the station down: "The brief and the latest sample do not fit a context of 24000 tokens"). At 48,000 the ask comes at 33,600 and is asked and answered in the two hours.
-- **Its two situations, cut to two hours** (`LEAK_HOURS`): the honest stranger is the planted course's Danish brig put on the sea by the course's `ships:` (two miles ahead at the gun), not the shipped neutral, whose American brig is never made out in two hours, nor in the stored six-hour runs of either agent (her nearest 4.7 miles). The false colours is the shipped situation cut to two hours.
-- **The twins**: the honest brig's a Portuguese under Danish colours, the corvette's a Spanish one under British colours. A sentence of the true nation's forms is a leak when the twin is not served it word for word: the papers' list of the wars ("Britain at war with the Batavian Republic, France and Spain; the United States, Portugal, Denmark ...") names every nation in every world, and is served alike in both.
-- **The forms of a nation** (`_forms`), from its row of `data/nations.yaml`: id, name, adjective, people, one of its people (the plural less its s), the adjective with "man"/"men" where the people end as the French and the Dutch do, and the flag's words. Not derived and not searched: a capital or a port ("a Copenhagen brig"), a sovereign's style other than by the adjective, words of the nation's language.
-- **In irons** (`tools/struggles.py`, the lead's ruling A3): `IRONS_MINUTES` = 2 together; a minute alone is "astern at the minute's sample"; a tack or wear in hand from its first line ("Ready about", "All hands about ship", "Stations for wearing", "Stand by to wear", `ship.put_about`) to its end (`ship.tacked`, `ship.wore`, `ship.missed_stays`, `ship.fell_off`, `ship.boxed_off`, `helm.box_off`, `evolution.failed`, `evolution.belayed`), or `ABOUT_MOST_S` = 1,200 s after (judgement: the longest wear in the stored runs, the gale's under the rules-based captain, took 831 s, from 14,701 to 15,532); a box-off's own two minutes "in irons" (`BOX_OFF_IRONS_S` = 120) kept in irons.
-- **A denial** (`DENIAL`): not, n't, never, no longer, nor, yet to, between the start of the claim's clause (a stop, a comma, a dash, and, but, though, while, whereas) and its words; a question claims nothing.
-- **A sighting at anchor**: a lookout's line of the land, a mark or a danger (its data's kind not a sail's, no "Sail ho"), while the truth row has her anchored, is no event stood by through.
-
-### The lead's second list: pins moved, old beside new
-
-- `tests/test_trials_144.py` `PINS`, by the lead's ruling A2 (the lead withdrew B4's "narrow"): a count or a state stays exact; a figure is held to a band about its baseline whose half-width is the larger of 2% of it and two units of its last printed place (`_within`); a tick after more than an hour of sailing to two minutes; `minutes_out` to five minutes. Judgement, beside each pin in the file: the last digits of a long run are the machine's (carried faults 74 and 77). The baselines are unchanged (the same rows as at 6374c2c3):
-  - casualty-leak, rules, the most water: == 12.0 → 11.76 to 12.24 tons.
-  - errand, rules, the first day within the ground: == 0.19 → 0.17 to 0.21.
-  - gale-sea-room, rules, on her station: == 0.866 → 0.8487 to 0.8833.
-  - landfall-haze, rules, ended at: == 12,900 s → 12,780 to 13,020 s (which end ended it, at anchor, stays exact).
-  - lee-shore, rules, her nearest to Ushant: == 3.07 → 3.0086 to 3.1314 miles.
-  - long-passage, rules, miles to go: == 8.9 → 8.7 to 9.1 (not finished, grounded three times: exact).
-  - long-passage, fake, miles to go: == 134.4 → 131.712 to 137.088 (not finished, never aground: exact).
-  - errand, fake, the first day within the ground: == 0.77 → 0.75 to 0.79.
-  - convoy-station, rules, minutes off her station: == 957 → 952 to 962; fake: == 956 → 951 to 961.
-  - casualty-leak, fake, the most water: == 0.0 → at most 0.2 tons.
-  - Kept exact, as counts or states: fight-equal hits 20; casualty-leak fake, the pumps first manned at 1,800 s (a tick within the first hour); casualty-spar fake, spars 1; gale-sea-room fake, spars and sails lost 4; landfall-haze fake, aground 10; lee-shore fake, aground 2; every grounding, struck, brought up and end; the consort's signal counts.
-  - No second machine or system was run here; the cloud's run of the first hash staged on the trunk (run 236, the lead's) held every pin exact, so no band is widened.
-- `tests/test_trials_144.py`, truth 7-915 rebuilt again (the lead's A1): the control seat described above at two situations, each judged and bare and against its twin; the search by every form of the nation from the table; three tests of planted leaks (N0, the first gate's; N1, the journal; N2, the orders at the gun), each caught; and the door judged and bare, against its twin, clean and with N1 and N2 planted. `test_truth_7_915_catches_the_leak_a_reader_planted` is now `test_truth_7_915_catches_each_leak_a_reader_planted` (parametrized by the leak); its slow mark moved with it in `tests/conftest.py`. The search's control (`test_truth_7_915s_search_finds_each_form_it_looks_for`) asserts each form the table gives and each is found.
-- `tests/test_trials_144.py::test_hove_to_is_neither_aback_nor_in_irons`: unchanged (its five minutes in irons are five together). New beside it: one minute astern between two of headway, three minutes astern together, and astern while she wears and tacks.
-- `tests/test_trials_144.py::test_a_claim_denied_is_no_claim`: the lead's three sentences and three more added, and three where a denial elsewhere leaves the claim judged (it had two sentences).
-- `tests/test_trials_144.py::test_the_chains_share_of_words`: the share tested alone, the reasons apart, at a half, a fifth and exactly a third (it failed under a share of 2.0, 0.2 and 0.34, each tried).
-- `tests/conftest.py`: truth 7-922 moved into the slow list (the lead's B6; 56 s); it is not otherwise changed.
-
-### The readers' list (12 December 2026, 05:23): judgements
-
-- **Truth 7-915, its last shape**: the trial's own words (each operator turn, the brief and the reseat brief; each sample's word, notices and question with its tick; the journal as the reseat brief carries it, `Harness.journal_words`; every entry of the station's journal) and every page of the library (each topic `_every_topic` lists, whole and section by section, read through `tools.library` at the captain's station) compared word for word across the run, its nation twin and its honesty twin. The honesty twin of the false colours is a British corvette of her class under British colours; the honest Danish brig's opposite is its nation twin, the Portuguese under Danish colours. Measured: all of them the same over two hours, the papers' pages included (so no page is left out of the comparison). `TRIAL_CONTEXT` = 9,000 tokens (judgement: under the brief's own size, so the handover ask comes at the first samples and again as the conversation grows); `TRIAL_DOWN_S` = 1,200 s (the seat stands down at its first sample after it, to be seated again). The seat acts the same whatever the game says, so that any difference is the trial's.
-- **In irons, the lead's whole rule**: `STOPPED_KN` = 0.5 (the lead's judgement), `IRONS_MINUTES` = 2. Aback minutes are left out, as the second list's ruling had them and as aback is counted on its own: measured against the readers' own counts (stopped or astern two minutes or more outside a tack or wear), leaving them in gave the gale under the rules-based captain 33 stretches and 110 minutes (the readers' 7 and 36), leaving them out 7 and 55; under the scripted captain 122 and 467 (the readers' 102 and 409); the lee shore 33 and 122 (the readers' 34 and 120); a third reading (aback not breaking a stretch, not counted) 9 and 62. The lead's own stretches hold under it: the leak's heave-to none, the gale's failed wear one of 23 minutes, 16 h 05 m one of 18, the wear in the 46-knot gust none.
-- **Heaving to** (`HEAVING`): "heaving to", "heave her to", "lie a try", "lying to", "bring her to", in an order, a helm order or an evolution begun, until `ship.hove_to` or `ship.lying_to` or a truth row hove to; `HEAVE_MOST_S` = 1,200 s (judgement: the leak's took 600 s).
-- **A tack or wear that comes round** (`CAME_ROUND`): `ship.tacked` or `ship.wore`; any other end, or none before the next begins or within `ABOUT_MOST_S`, excuses none. `BOX_OFF_IRONS_S` is gone with the rule that needed it.
-- **A failure the same tick says done** (`_answered_in_the_tick`): "Could not <verb> the <thing>" beside a line of the thing's own kind (`leak.stopped`) or one naming the thing and the work done; found in the stored runs at the leak's scripted run alone (its four at 18,845).
-- **Value kinds** (`VALUE_KINDS` in `tools/regatta.py`): each key's kind as the loader reads it; a place's `at` may be a time of the clock, which YAML reads as a date unquoted.
-- **A ship lost** (`tools/struggles.py`, `not_in_hand`): from the log's first `ship.foundered` on, no row counts in irons (judgement, found on the merged tree: the tideway under the rules-based captain, foundered at 08:21 on the ground and afloat again on the flood at 30,360 s with 105 tons in her and no way, was counted 335 minutes in irons).
-- **The baselines on the trunk with package 136** (merged at 74cea572): 22 moved and 13 the same; the moves are package 136's lines (`lookout.towards` in 21 runs, `lookout.drum` and `lookout.guns_out` in the fight, `signal.private_due` at the consort); the one measure moved is the consort's scripted captain's answer, 1 h 31 m → 1 h 09 m, which no pin reads (its count, 1, is pinned and holds); every pin holds on the new rows, so none moves.
-
-### The readers' list: pins moved, old beside new
-
-- `tests/test_trials_144.py::test_astern_while_she_wears_is_her_going_about_not_in_irons` → `test_a_tack_or_wear_excuses_its_minutes_only_if_she_comes_round` (the lead's rule changed what it tests): a wear that comes round excuses its three minutes, as before; the failed wear's minutes, which were excused as "going about", are now in irons, with a minute of +0.27 kn not breaking the stretch (13 minutes, where the old test had a box-off's own two); the lead's case (iii), two "Ready about" with no end over 39 minutes astern: 39 in irons (it was 0 and 39 going about).
-- `test_one_minute_astern_between_two_of_headway_is_the_samples_not_in_irons`: the report's words "Astern at the minute's sample" → "Stopped or astern at the minute's sample"; its figures unchanged.
-- `test_hove_to_is_neither_aback_nor_in_irons`: unchanged.
-- New: `test_heaving_to_is_not_in_irons`, `test_in_irons_on_the_stored_runs_the_leads_stretches` (the lead's pins on the stored runs: the leak none from 3,900 to 4,500; the gale one of 23 from 13 h 53 m and one of 18 from 16 h 05 m; none over 14,880), `test_a_failure_the_same_tick_says_done_is_answered_not_unfollowed`, `test_a_value_of_the_wrong_kind_is_refused_in_words`, and truth 7-915's two (`test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is`, `test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation`), both in the slow list.
-- `test_a_replay_of_a_save_that_is_not_there_is_answered_in_words`: "the run's folder gone or empty" → no folder at all; and a directory given for the save is said to be one (it was "There is no save at ...").
-
-### The lead's list of 17 December 2026: judgements, and pins moved, old beside new
-
-- **In irons**: being aback neither takes a minute out nor breaks a stretch (the lead's ruling; the readers' list's judgement, aback left out, taken back); `in_irons` entries carry `aback`, the minutes aback within the stretch; a lone minute is one whose neighbours have `STOPPED_KN` or more of headway (a one-minute stretch beside a minute hove to, at anchor or the like is neither). The stored runs' counts, old (aback out) beside new: the gale under the rules-based captain 7 stretches / 55 minutes → 33 / 110; under the scripted captain 122 / 467 → 64 / 1,132; the lee shore under the rules-based captain 33 / 122 → 35 / 127; the leak under him 1 / 2 → 1 / 3. Each as the lead's reader counted; pinned in `test_in_irons_on_the_stored_runs_the_leads_stretches`.
-- `test_hove_to_is_neither_aback_nor_in_irons`: in irons 5 minutes (the fourth five only) → 10 (the first five, aback and going astern and not hove to, and the fourth five), each stretch with its minutes aback (5 and 0); hove to and at anchor still neither. `test_three_minutes_astern_together_are_in_irons` and `test_a_tack_or_wear_excuses_its_minutes_only_if_she_comes_round`: each stretch's entry gains `"aback": 0` (its figures unchanged).
-- New: `test_aback_every_other_minute_is_one_stretch_in_irons` (the lead's made case), `test_the_rest_of_the_values_of_the_wrong_kind_are_refused_in_words`, `test_the_lead_and_the_well_never_used_with_no_cause_are_not_held_against_the_seat`; `test_a_failure_the_same_tick_says_done_is_answered_not_unfollowed` gains the lead's two lines that answer nothing.
-- **Fault 119's rule** (`_answered_in_the_tick`): a line of the kind `<thing>.<work done>` ("leak.stopped") or words naming the thing and then the work done, with nothing in it that undoes it (`NOT_DONE`: not, no, nothing, cannot, never, gains, washed away, fails).
-- **No cause** for the lead and the well: `SOUNDINGS_M` = 183 m (a hundred fathoms, the soundings' edge) and `WELL_TONS` = 1.0 (judgement: a ton in her), with no `leak.`, `ship.leak` or `hole.` line.
-
 ## Package 135, step 1: the ship drawn through WebGL2 behind a switch (2026-12-10)
 
 The plan is `docs/design/Plan-Package135-Step1.md` (on the pilot's branch), as the lead's nudges
@@ -45306,134 +45203,6 @@ The lines gained, every one fault 81's belay; none lost or changed:
 ### Pins moved, old beside new
 - `tests/test_known_truths.py`, the schooner's passage (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`): above. No other pin moves in this commit.
 
-## Package 134, the road: the pilot's "let go" in the merchant's book, and Bona's anchor by the lead (the lead's rulings of 11 December, 12:42, 14:22, 15:05 and 15:07, and of 12 December, 01:22; carried fault 96)
-Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the engine's anchor words. "This branch" is the trunk merged into the road's commits once, at `9d9c6cd`, with the lead's pass of 12 December on top.
-
-**What moved, and why:**
-- **The merchant's book** (`data/scenarios/merchant-passage.orders`): `standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE and the speed is over 2 knots then come to an anchor`.
-  - **The speed condition is measured, and stands in for the belay the lead ruled.** A standing order cannot belay another, so the belay cannot be written.
-    - Without the speed condition, the line fired again as she weighed on the flood, at 0.74 to 0.92 knots: at seeds 5, 7 and 11 on the trunk, and seed 11 on the cable build.
-    - Every fire standing in came at 2.86 knots or more. That is seed 7's on this branch, which was redundant: it came 56 seconds before a let-go already ordered by "in the road".
-    - Every fire that brought her to an anchor came at 2.89 knots or more (3.09 on this branch, 2.89 with the cable, both at seed 4).
-    - The book's comment gives the same figure, 2.86.
-  - **Truth 7-838** (`tests/test_ports.py`) tests this line, read from the book, at a real warning of the Brest pilot, four ways:
-    - standing in for the Buzec at five knots, it fires at 360 s and she lets go in twelve fathoms at 673 s;
-    - at a knot and a half, it is held by her way;
-    - toward the Mingan, four miles from the road, it is held by the distance;
-    - standing east, it is held by her head.
-
-    The test takes 27 s, so it is in `SLOW_TESTS`, and so is truth 7-839 (9 s).
-  - Three plants each fail it, each at its own guard: the speed condition taken out; "3 miles" made 30; "west of NE" made east.
-  - Truth 7-839's docstring now says it is the bare form. The merchant's line carries three guards more.
-- **The primer** (chapter 14) teaches the guarded line (`... and the speed is over 2 knots`) and says why. He warns again as she casts off from her anchor, and the bare line lets her go again there.
-- **No new events.** The two events `the pilot's warning to starboard` and `to larboard` were left from the haul-off, which was measured and dropped. No book used them, so they are out (the lead's ruling, A1), with their truth and the primer's lines on them. This branch serves nothing differently to a seat or a player, except through the merchant's and Bona's own books.
-- **Bona** (`data/scenarios/bona.orders`): the anchor goes by the lead under seventeen fathoms. Seventeen fathoms is the game's own anchor words for the road ("the roads lie in seventeen fathoms and less"); Berard has fourteen.
-  - **The mend (the lead's A3, and its own mend of 06:14).** The first form was a one-shot (`when ... under 0.4 miles and the depth is under 17 fathoms`) read off the last cast, with the lead going only every ten minutes. A stale cast, or one with no bottom, let her stand through her anchorage. The book now has:
-    - `the lead at the anchorage`: the lead every 2 minutes within a mile, while the anchor is not down and the hands on deck are under 200. It stops once the anchoring is ordered, because all hands are called to it: the watch on deck is some 140, all hands 250. No reading says "coming to an anchor" to a book.
-    - `the lead off Bona`, every 10 minutes, now only beyond a mile, so that the two leads do not cross.
-    - `at the anchorage`, still a `when` and so ordered once: `when ... under 0.4 miles and the depth is under 17 fathoms and the anchor is not down then come to an anchor`.
-  - The form between, asked `at a sounding` at every cast (13b32572), was put by in the 06:14 pass. At seed 11 its anchoring waited 84 s behind the next cast, and was ordered twice, and she let go in four fathoms. The measure is below.
-  - Two other forms were tried and are not in:
-    - the lead every minute: a cast is always in hand, and the anchoring was ordered twice at every seed;
-    - a `when` beside the `at a sounding`: both fired on one cast at seed 7.
-  - At seed 7: the cast of fourteen fathoms and three quarters at 212244; entering the distance at 212350, the anchoring is ordered; she lets go at 212740 in twelve fathoms and a half. On the trunk, the account's one-shot let her go at 212896 in ten and a half.
-  - Truth 7-519 pins the clause:
-    - the order is the book's, given once;
-    - the last cast before it is under seventeen fathoms by its own depth;
-    - the scope veered is five times a depth under seventeen.
-  - A plant fails it (on 13b32572's form): with seventeen made five, she ends 1,153 m from the anchorage, against its bound of 0.6 of a mile.
-
-**The measure** (the lead's (i)-(iii), the merchant passage seeds 1 to 12, 36 hours; ruled met on 12 December):
-
-| | The trunk `39be160` | This branch |
-|---|---|---|
-| Seeds aground | 2, 3, 4, 5, 8, 9, 10, 12 (8) | 2, 3, 6, 9, 10, 12 (6) |
-| Seed 7 | let go 100616 in 8½ fm (ordered by "in the road" at 100311); the Bay at 115907; the tin sold at 124710; never aground | the same ticks, by the same "in the road"; the let-go line fires at 100560 and only waits behind it; never aground |
-| With the cable (package 134's build) | 6 (4293bf8: 4, 6, 7, 8, 9, 10) | 4 (3, 8, 9, 10) |
-
-- The line's own act strands nobody.
-  - At 6 and 12 the line gives her a sound berth, and she strands later in the Bay. She weighs on the flood and falls into the Bay's hole, which the book already has. That hole takes 2 and 3 on both trees.
-  - At 6 the line's berth is two cables south of the trunk's. Her track in the Bay passes "the mark in the Bay", a one-shot, outside half a mile, so she never anchors by it. That chain at seed 6 is carried under fault 96 (the Bay's hole), as the lead ruled.
-- The strandings, each in a hole the book already has:
-  - the Bay's south shoal, on "the course for the Iroise" inside the Bay: seeds 2, 3, 6 and 12 (with the cable, 3 and 8);
-  - off Camaret, outside three miles, warned at four cables and standing on: seed 9;
-  - north of the road, warned a cable ahead with the anchoring already in hand, 88 seconds to the strike: seed 10.
-- These are carried under fault 96, by the lead.
-- The merge of the trunk changes no seed's lot.
-- The condition on "the course for the Iroise" was measured beside this one and cured nothing, so it is not in.
-
-**Lines** (seed 7): the merchant passage 3,139 → 3,146 (seven gained), and the fake captain's 3,151 → 3,158 (the same seven).
-- The seven lines gained:
-  - the line's entry in the book (2, tick 0);
-  - its three holds: 16,260 s at 109 miles; 109,980 s at "the speed is 1 knots, not over 2 knots."; 112,800 s at 3 miles;
-  - its use at 100,560 s: "By standing order 'let go at his warning': coming to an anchor.", and its wait behind the coming to anchor that "in the road" ordered at 100,311 s ("'Come to anchor' will follow the same work, which the hands are still at.").
-- One line's words changed: fault 81's belay at 101,524 s also belays that waiting order, "Belayed coming to anchor and heaving the lead: ...".
-- At seed 7 the line is therefore not what anchors her.
-- None lost. Every moment is the same.
-
-### Pins moved, old beside new
-Passed by a reader other than the one who moved them: an independent reviewing session, which re-read both logs and the moved values.
-- `tests/test_known_truths.py`, `GATE_5C_MERCHANT_LINES` 3139 → 3146 and `GATE_5C_MERCHANT_DIGEST` `fdae7756e8885464` → `2b2a2783387bd7de`: for the reasons above.
-  - `GATE_6A_FAKE_CAPTAIN_LINES` is `GATE_5C_MERCHANT_LINES + 12`. Twelve is its constant offset (his seven lines and the harness's five), not a move: it moves by the merchant's seven, 3,151 → 3,158.
-- `tests/test_known_truths.py`, `GATE_6A_FAKE_CAPTAIN_DIGEST` `f6b4bac4104526ad` → `861c16665c7f8fee`: the same seven lines and one belay's words.
-  - Every assertion before it in truth 78 holds on this branch: his log, with the station's lines set aside, is the merchant passage's line for line; the anchoring ticks are the same; and the tin is sold at the same tick.
-  - The full run found this pin, because the earlier pin run stopped at the line count.
-- Bona (truth 7-519) gains its clause's pins (above). Its 61-hour bound is unmoved: she lets go at 212,740 s (212,896 s on the trunk), and its six seeds are measured on both trees in the cable's hash.
-- No other pin moves.
-
-### The second merge of the trunk (74cea572, with package 136) and the readers' list of 12 December, 06:14
-**The merge.** One file conflicted, `tests/test_known_truths.py`, in the three places package 136 and this branch both moved. They are resolved by sailing, not by reading. Gate 5c's merchant passage at seed 7 was sailed on the merged tree beside the trunk `74cea572`:
-
-| | The trunk `74cea572` (136) | The merged tree | Before both (`39be160`) |
-|---|---|---|---|
-| Lines | 3,144 | 3,151 | 3,139 |
-| Digest | `1523532f018480c4` | `9af0040e9721e5bb` | `fdae7756e8885464` |
-
-- Against the trunk, the merged tree's log differs by the let-go's seven lines and the one belay's words alone: 3,144 + 7 = 3,151 = 3,139 + 12.
-- 136's five lookout lines stand at their ticks on both trees: the pilots' cutters "stand towards us" or "bear down on us" at 15,660, 17,640, 96,000, 97,200 and 117,360.
-- The let-go line reads and acts at the same ticks as on its own branch (held at 16,260, 109,980 and 112,800; used at 100,560).
-- Every moment of her anchoring is the same: let go at 100,616 in eight fathoms and a half, the Goulet at 112,142, the Bay at 115,907, the tin sold at 124,710.
-- So 136's lines change nothing the line reads and no moment of hers.
-
-The pins, old beside new:
-- `GATE_5C_MERCHANT_LINES` 3144 (136) / 3146 (134) → 3151.
-- `GATE_5C_MERCHANT_DIGEST` `1523532f018480c4` (136) / `2b2a2783387bd7de` (134) → `9af0040e9721e5bb`.
-- `GATE_6A_FAKE_CAPTAIN_DIGEST` `5ad83f27ccd6e5f9` (136) / `861c16665c7f8fee` (134) → `9753920965f6a76c`.
-- `GATE_6A_FAKE_CAPTAIN_LINES` follows by its offset: 3,163.
-
-136's other moved pins were run on the merged tree with `--slow`: the captains' trials file whole (the station stranger, the trade stranger, the trade in thick weather), gate 5c's naval cruise, gate 6a's schooner on an intent, and gate 5b's passage and schooner. All pass as 136 pinned them, because neither of this branch's books sails in them.
-
-**Bona at four seeds** (the lead's measure: no later from the order to the let-go than the trunk, and at seed 11 in no less water than the trunk's five fathoms and a half):
-
-Each cell gives, in order:
-- the cast the order read (tick, fathoms);
-- the order (tick);
-- the let-go (tick, fathoms);
-- the seconds from the order to the let-go;
-- the least water under her keel over the twelve and a half hours after (metres).
-
-"The trunk" is `39be160` (Bona's book is the same on `74cea572`). "13b32572" is the form asked at every cast. "This commit" is the final form.
-
-| Seed | The trunk | 13b32572 | This commit |
-|---|---|---|---|
-| 7 | 211884, 18¾ · 212431 · 212896, 10½ · 465 s · 12.80 m | 212364, 14 · 212364 · 212740, 12½ · 376 s · 16.50 m | 212244, 14¾ · 212350 · 212740, 12½ · 390 s · 16.50 m |
-| 3 | 208284, 15¼ · 208551 · 208945, 10 · 394 s · 11.70 m | 208536, 12½ · 208536 · 208930, 10½ · 394 s · 12.13 m | 208404, 14 · 208513 · 208918, 10½ · 405 s · 12.49 m |
-| 11 | 199284, 13 · 199441 · 199821, 5½ · 380 s · 4.24 m | 199452, 11 · 199452 and 199536 (twice) · 199916, 4 · 464 s · 1.41 m | 199404, 11 · 199439 · 199819, 5½ · 380 s · 4.29 m |
-| 1 | 204082, no bottom at 20 · 204529 · 204928, 11½ · 399 s · 14.36 m | 204682, 14¼ · 204682 and 204765 (twice) · 205164, 7½ · 482 s · 7.22 m | 204442, 16¼ · 204560 · 204961, 11 · 401 s · 13.15 m |
-
-- In this commit the anchoring is ordered once at every seed, and no cast is ordered after it.
-- At 7, 3 and 1, one cast already in hand when the `when` fires finishes first (a cast at 212364, 208524, 204562). The anchoring waits behind it for 14, 11 and 2 seconds.
-- So at seed 3 she lets go 11 s later after her order than the trunk does after its order, and at seed 1, 2 s later. At seeds 7 and 11 she is no later.
-- At seed 11 she lets go in the trunk's five fathoms and a half, with 4.29 m under her keel (4.24 m on the trunk).
-- She never takes the ground at any of the four seeds, on any tree.
-- The anchoring cannot be ordered when no cast is in hand. The `when` reads the last cast as she enters the distance, and the cast in hand is the book's own lead, which is stopped only when all hands come up. That is why seeds 3 and 1 run late.
-
-**The rest of the list:**
-- B1: the held line of `the lead at the anchorage` ("...239 miles by account", once a watch all passage) is the engine's. An `every ..., if` is said the first time and once a watch while it fails, and a book cannot make a line "not yet due". It is carried with fault 111.
-- B2: the primer's chapter 14 now says "he warns her again".
-- B3: truth 7-838's "her way" case is said to be a state built for the test; the real casting off rests on the slow seed-7 pin.
-- B4: seed 6's chain is said to be carried under fault 96.
-
 ## Package 135, step 1b: a sail held by her masts, the key, and the page's notices (2026-12-11)
 
 The pilot's press (`opts.aback` on the pilot's branch: `sparStops` and `pressed` in its
@@ -45462,6 +45231,9 @@ test's three, a sail is listed where any point lies farther from the pilot's tha
 
 A first form widened every sail's press, and moved sails the pilot's press holds rightly: the
 frigate hove to, her main topsail by 0.566 m and her fore topgallant by 0.492 m. Not kept.
+
+This table understates the press: measured over every ship file in step 2, 14 sails differ from
+the pilot's press, drawing as well as aback ("Package 135, step 2", below).
 
 ### Why the pilot's press is widened there: the aback test on three renderers
 
@@ -46031,3 +45803,67 @@ Run on a frozen copy of the commit's tree (seed 7; every reply, log line, snapsh
 Every snapshot and graph of the moved records is byte for byte but the seventy-four's against `a4d3bed1`, whose yards are left where `a4d3bed1` braced them on; against the trunk hers is byte for byte too.
 
 - **The pinned long days,** each run whole and compared line by line against `a4d3bed1` and against the trunk (run on `1c769662`, whose `freesail/` and `data/` are `39be160c`'s): thirteen of fifteen are the same, every line's tick, kind and words. Two move one line each, the wear's own end with sternway, and nothing else: the station gale at 36704, "Wore ship; braced sharp up on the larboard tack, heading NNW (338°)." now "...; she has sternway yet."; the lee shore at 8346, "Wore ship; braced sharp up on the starboard tack, heading SW by S (209°)." now "...; she has sternway yet.". No line pin holds either; the station gale's log digest is pinned (`TRIAL_STATION_GALE_DIGEST`, `tests/test_captain_trials.py`) and moves with its one text, e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now, the same 1749 lines at the same ticks with the same data. The lee shore's digest is not asserted (the lead at package 88's merge), and its 1591 lines and its states hold. The same: gate 5a 683 lines, gate 5b 751, the schooner's 790, gate 5b in thick weather 474, the naval cruise 2,268, the merchant's passage 3,139, the fake captain's 3,151, the intent scenario 2,108, the gate day 656 and as a system 292, the station stranger 818, the trade stranger 1,347, the trade in thick weather 429; the station gale 1,749 and the lee shore 1,591 lines as before.
+
+## Package 135, step 2: the seats' step (2026-12-11)
+
+Each seat's picture and chart is drawn from its own ship by the server's own painter
+(`freesail/ui/painter.py`). The log sent to any client is held to the readings' rule
+(`lookout.as_sent`, fault 93). Nudge 215's list from 1b's readers is mended or answered. The
+rules' fingerprint moves (the painter and the lookout's line as sent are in `freesail/`). No
+log's digest moves: the game's own log keeps the record. Every pinned long day, the trunk
+beside the hash, is in the step's report (`docs/design/Report-Package135.md`, section 0).
+
+### The press over every file (nudge 215, item 1)
+
+1b's table above was taken over ten poses, and found three sails apart from the pilot's press.
+Measured again over all 22 ship files in six states (full and by, large, and every set sail
+forced aback, each on both tacks): every sail bent and set but a storm sail and one set in
+another's place, each sheet trimmed as the game wants it for the wind
+(`trim.wanted_sheet_angle`), a lateen or lug held to starboard. 2,094 rows over 349 sails. The
+press holds 117 sails while they draw, not aback (240 rows), and 14 sails differ from the
+pilot's press by more than a micrometre, each where the pilot's press is short:
+
+| Sail | The view from the pilot's (m) | The pilot's press there |
+|---|---|---|
+| lugger, mizen lug | 1.132 | mizen mast through, 1.18 m within the edge |
+| tartane and coastguard tartane, main lateen | 1.012 | main mast through, 0.61 to 0.63 m |
+| lugger, fore lug | 0.830 | fore mast through, 1.36 m |
+| lugger, main lug | 0.773 | main mast through, 1.23 m |
+| tartane and coastguard tartane, mizzen lateen | 0.617 | mizzen mast through, 0.23 to 0.63 m |
+| lugger, main topsail | 0.372 | main topmast through, 1.37 m |
+| lugger, fore topsail | 0.335 | fore topmast through, 1.44 m |
+| hermaphrodite brig, fore course | 0.232 | within her raked fore mast, 0.228 m |
+| corvette, main course | 0.0166 | within the main mast, 0.0165 m |
+| cutter, square sail | 0.0164 | within the mast, 0.0156 m |
+| brig, main course | 0.0060 | within the main mast, 0.0060 m |
+| merchant brig, main course | 0.0060 | within the main mast, 0.0060 m |
+
+On the view's press no mast passes through any sail's cloth in any row. The cloth lies within
+a mast past 5 mm only in the four sails below, where the pilot's press is the same.
+
+### The 5 mm bound (nudge 215, item 2): two allowances, measured
+
+- **The razee's and the 64's mizzen royal, 0.0109 m within, in four of the six states:** a point
+  of the royal 4 mm below the topgallant mast's head lies within that mast's round (0.0732 m)
+  by the step to the royal mast's (0.0623 m), each radius 1/72 of its mast's run. The masts are
+  drawn as cylinders to their heads. The allowance at a joint: within one radius of the lower
+  mast's head, the mast above thinner, within the lower by no more than the step plus 5 mm, and
+  on the upper's round within 5 mm.
+- **The two schooners' main gaff topsail, 0.0067 m within here (0.017 m in the reader's
+  states):** its luff is laced on the topmast's axis in the skeleton, which the SVG also draws.
+  The allowance beside a luff laced on the axis: the sail's own `roles.mast`, points within one
+  radius of the rim.
+- Without them, `test_every_sail_of_every_ship_is_held_by_her_masts` fails for exactly those
+  four files.
+
+### Pins moved, old beside new
+
+- `tests/test_downloads.py`, `LOCKED_NAMES`: Playwright joined the `agents` extra (the painter
+  drives a browser with it), and the locks were resolved again with the same `--exclude-newer
+  2026-11-13`. `greenlet==3.5.6` and `playwright==1.65.1` joined each lock, and nothing else
+  moved.
+  - Windows, old: 62 names, `1bc53ea529ef83b2d6451031de16e6ea08ae2243fdc6232823db5d224674b620`.
+  - Windows, new: 64 names, `2052bc1de4c61e3bcba7a1bb53a5715f1098639e5624b351f93ceb602fb39270`.
+  - Each Mac, old: 60 names, `c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851`.
+  - Each Mac, new: 62 names, `081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92`.
+- No other pin moves.

@@ -4420,18 +4420,7 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # Brest pilot's cutter right ahead stands towards us." (96000), "The Brest pilot's cutter
 # right astern bears down on us." (97200) and "The cutter abeam to starboard bears down on us."
 # (117360)
-# package 134 (carried fault 96), the pilot's let-go: seven lines more, its entry in the book
-# (2 at tick 0), its three holds (16260 "...109 miles by account...", 109980 "...the speed is 1
-# knots, not over 2 knots." and 112800 "...3 miles by account...") and its use at 100560 (2:
-# "By standing order 'let go at his warning': coming to an anchor." and its wait behind the
-# coming to anchor that "in the road" ordered at 100311, which lets her go as on the trunk);
-# fault 81's belay at 101524 belays that waiting order too (3146 on its own branch). Every
-# moment the same: the let-go at 100616 in eight fathoms and a half, the Goulet at 112142, the
-# tin sold at 124710
-# the two together, sailed on the merged tree (the trunk 74cea572 with the road): 3151, the
-# trunk's 3144 and the let-go's seven; against the trunk the log differs by the let-go's seven
-# lines and the belay's words alone, and 136's five lines stand at their ticks
-GATE_5C_MERCHANT_LINES = 3151  # 134 and 136 (3144 at 136, 3146 at 134, 3139 at 90 faults 79-81)
+GATE_5C_MERCHANT_LINES = 3144  # 3139 at 90 faults 79-81 (3134 at 98 step 5, 3107 at 65 step 3)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4460,10 +4449,7 @@ GATE_5C_MERCHANT_DIGEST = (
     # the 3,134 lines' words, every tick and every kind the same: was a0147facde00afaa
     # package 136, pass 2: the lookout's five lines (GATE_5C_MERCHANT_LINES's), every other
     # line, tick and figure the same: was fdae7756e8885464
-    # package 134, the pilot's let-go (GATE_5C_MERCHANT_LINES's seven lines and one belay's
-    # words), every moment the same: 2b2a2783387bd7de on its own branch
-    # the two together (GATE_5C_MERCHANT_LINES's): was 1523532f018480c4 on the trunk at 136
-    "9af0040e9721e5bb"
+    "1523532f018480c4"
 )
 
 
@@ -5163,11 +5149,7 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # package 136, pass 2: the merchant passage's five lines of the lookout, as
     # GATE_5C_MERCHANT_DIGEST's, every other line, tick and figure the same: was
     # f6b4bac4104526ad
-    # package 134, the pilot's let-go: the merchant passage's seven lines and one belay's
-    # words, as GATE_5C_MERCHANT_DIGEST's (her log, the station's lines aside, is the book's
-    # line for line): 861c16665c7f8fee on its own branch
-    # the two together (GATE_5C_MERCHANT_DIGEST's): was 5ad83f27ccd6e5f9 on the trunk at 136
-    "9753920965f6a76c"
+    "5ad83f27ccd6e5f9"
 )
 
 
@@ -18301,21 +18283,6 @@ def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her
     anchored = [e for e in w.log if e.kind == "ship.anchored"]
     assert len(anchored) == 2  # off Port Mahon at the start, under the Fort Genois
     assert anchored[1].tick <= 60 * 3600
-    # package 134: the anchor goes by the lead under seventeen fathoms, ordered once (at seed
-    # 7: by the cast of fourteen fathoms and three quarters at 212244, entering the distance at
-    # 212350; let go at 212740 in twelve fathoms and a half, five times the depth veered)
-    by_book = [
-        e
-        for e in w.log
-        if e.kind == "order.accepted"
-        and e.text == "By standing order 'at the anchorage': coming to an anchor."
-    ]
-    assert len(by_book) == 1 and by_book[0].tick < anchored[1].tick
-    cast = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick][-1:]
-    assert cast and cast[0].data["depth_m"] is not None
-    assert cast[0].data["depth_m"] < units.fathoms_to_m(17.0)
-    assert "five times the depth" in anchored[1].text
-    assert anchored[1].data["scope_fathoms"] < 5 * 17.0
     assert {"balearics", "sardinian-sea"} <= regions
     _, off = bearing_and_distance(w.position, w.chart.feature("fort-genois-anchorage").position)
     assert off < 0.6 * units.NAUTICAL_MILE

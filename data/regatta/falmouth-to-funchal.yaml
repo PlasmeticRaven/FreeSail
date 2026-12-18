@@ -22,12 +22,6 @@ seed: 7
 ports: [falmouth, plymouth, brest, corunna, ferrol, lisbon, funchal, porto-santo]
 start_orders: [set plain sail]
 standing_orders: []
-# what every agent is given at the gun (package 144: until then a seat was told no finish)
-from: the owners
-orders: >-
-  You are to proceed with the schooner to Madeira and bring her into Funchal road, passing
-  to the westward of Ushant and to the westward of Cape Finisterre, and giving each a good
-  berth.
 finish: {at: funchal-road, radius_nm: 1.5}
 time_limit_hours: 384
 marks:
@@ -37,11 +31,3 @@ intent: bound for Funchal via Ushant, Finisterre
 fake:
   first: [shape a course for Funchal via 50 00 N 4 57 W and 48 35 N 5 30 W and 42 55 N 9 50 W, trim sails]
   each_glass: [take a bearing of the land, take a fix, trim sails]
-# package 44's script as it was (package 144: the fake above keeps the drill and tacks when
-# told she is kept full and by; this one never shapes again, the fault the ground report
-# showed, kept to be shown)
-fakes:
-  the old script:
-    script: course
-    first: [shape a course for Funchal via 50 00 N 4 57 W and 48 35 N 5 30 W and 42 55 N 9 50 W, trim sails]
-    each_glass: [take a bearing of the land, take a fix, trim sails]
