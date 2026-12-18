@@ -1,0 +1,279 @@
+{
+ "digest": "54b0d06aad11680b47cd818367178dde246b34623a4c36dbb37f55128e770fd0",
+ "lines": [
+  [
+   0,
+   "world.start",
+   "Open water. Wind N, 14 knots, a moderate breeze. Heading E (90\u00b0)."
+  ],
+  [
+   0,
+   "agent.stationed",
+   "The captain takes the station (the fake captain, through the MCP bridge); sampled every 10 minutes and on notable and urgent events, in lockstep."
+  ],
+  [
+   0,
+   "agent.deck",
+   "The captain's station has the deck (Captain Bowen); the ship is commanded from it, by direct orders and by the book."
+  ],
+  [
+   0,
+   "agent.stationed",
+   "The officer of the watch takes the station (the fake officer, through the MCP bridge); sampled every 10 minutes and on notable and urgent events, in lockstep."
+  ],
+  [
+   20,
+   "order.accepted",
+   "By the captain: you have the deck."
+  ],
+  [
+   20,
+   "agent.deck",
+   "Mr Pearce, you have the deck. The officer of the watch has the deck; the captain's standing orders are his night orders."
+  ],
+  [
+   20,
+   "order.accepted",
+   "By the officer of the watch: setting the topsails."
+  ],
+  [
+   21,
+   "evolution.started",
+   "Hands aloft to loose the fore topsail."
+  ],
+  [
+   21,
+   "evolution.started",
+   "Hands aloft to loose the main topsail."
+  ],
+  [
+   21,
+   "evolution.started",
+   "Hands aloft to loose the mizzen topsail."
+  ],
+  [
+   40,
+   "agent.handover",
+   "[officer of the watch] Handover note, the watch so far: Topsails set, the wind steady at north; the captain allows a tack if the land closes."
+  ],
+  [
+   40,
+   "order.accepted",
+   "By the captain: you may tack ship if the land closes within two miles."
+  ],
+  [
+   40,
+   "agent.deck",
+   "The officer of the watch may tack ship (if the land closes within two miles), by the captain's word."
+  ],
+  [
+   60,
+   "agent.stood_by",
+   "[captain] The captain stands by until eight bells; the standing orders hold the deck."
+  ],
+  [
+   60,
+   "agent.stood_by",
+   "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck."
+  ],
+  [
+   61,
+   "agent.resumed",
+   "[officer of the watch] A word from the captain; the officer of the watch is sampled again."
+  ],
+  [
+   80,
+   "agent.stood_by",
+   "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck."
+  ],
+  [
+   129,
+   "evolution.step",
+   "Laid aloft and loosed the fore topsail."
+  ],
+  [
+   129,
+   "evolution.step",
+   "Laid aloft and loosed the main topsail."
+  ],
+  [
+   129,
+   "evolution.step",
+   "Laid aloft and loosed the mizzen topsail."
+  ],
+  [
+   200,
+   "order.rejected",
+   "Order not carried out ('set the moonrakers'): There is no such part as the moonrakers in this ship. ('set' was understood.)"
+  ],
+  [
+   348,
+   "sail.set",
+   "Set the fore topsail."
+  ],
+  [
+   348,
+   "evolution.short_handed",
+   "Only seven hands to the mizzen royal yard; the rest are setting the main topsail and the mizzen topsail, bracing the fore yard, and at other work."
+  ],
+  [
+   348,
+   "evolution.waiting",
+   "Bracing the yards: not hands enough for all at once; the watch takes them in turn."
+  ],
+  [
+   348,
+   "helm.brace_for_course",
+   "Sail is made and she is steered E (90\u00b0): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 95\u00b0 on the larboard beam."
+  ],
+  [
+   348,
+   "sail.set",
+   "Set the main topsail."
+  ],
+  [
+   348,
+   "sail.set",
+   "Set the mizzen topsail."
+  ],
+  [
+   348,
+   "agent.resumed",
+   "[officer of the watch] A notable event: Set the fore topsail; the officer of the watch is sampled again."
+  ],
+  [
+   360,
+   "agent.stood_by",
+   "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck."
+  ],
+  [
+   400,
+   "order.rejected",
+   "Order not carried out ('set the moonrakers'): There is no such part as the moonrakers in this ship. ('set' was understood.)"
+  ],
+  [
+   403,
+   "yard.braced",
+   "Braced twelve yards to the wind; 35\u00b0 from square."
+  ],
+  [
+   403,
+   "agent.resumed",
+   "[officer of the watch] A notable event: Braced twelve yards to the wind; 35\u00b0 from square; the officer of the watch is sampled again."
+  ],
+  [
+   420,
+   "agent.stood_by",
+   "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck."
+  ],
+  [
+   444,
+   "ship.aback",
+   "Her sails aback; she had no way on to lose."
+  ],
+  [
+   444,
+   "agent.resumed",
+   "[captain] A notable event that speaks of danger: Her sails aback; she had no way on to lose; the captain is sampled again."
+  ],
+  [
+   444,
+   "agent.resumed",
+   "[officer of the watch] A notable event that speaks of danger: Her sails aback; she had no way on to lose; the officer of the watch is sampled again."
+  ],
+  [
+   460,
+   "agent.stood_by",
+   "[captain] The captain stands by until eight bells; the standing orders hold the deck."
+  ],
+  [
+   460,
+   "agent.stood_by",
+   "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck."
+  ],
+  [
+   542,
+   "sail.backed",
+   "Fore topsail taken aback."
+  ],
+  [
+   542,
+   "sail.backed",
+   "Main topsail taken aback."
+  ],
+  [
+   542,
+   "sail.backed",
+   "Mizzen topsail taken aback."
+  ],
+  [
+   542,
+   "agent.resumed",
+   "[officer of the watch] A notable event: Fore topsail taken aback; the officer of the watch is sampled again."
+  ],
+  [
+   560,
+   "agent.stood_by",
+   "[officer of the watch] The officer of the watch stands by until a notable event; the standing orders hold the deck."
+  ],
+  [
+   594,
+   "sail.filled",
+   "Mizzen topsail filled again."
+  ],
+  [
+   594,
+   "sail.filled",
+   "Fore topsail filled again."
+  ],
+  [
+   594,
+   "sail.filled",
+   "Main topsail filled again."
+  ],
+  [
+   600,
+   "order.rejected",
+   "Order not carried out ('set the moonrakers'): There is no such part as the moonrakers in this ship. ('set' was understood.)"
+  ],
+  [
+   800,
+   "order.rejected",
+   "Order not carried out ('set the moonrakers'): There is no such part as the moonrakers in this ship. ('set' was understood.)"
+  ],
+  [
+   1000,
+   "order.rejected",
+   "Order not carried out ('set the moonrakers'): There is no such part as the moonrakers in this ship. ('set' was understood.)"
+  ],
+  [
+   1200,
+   "order.rejected",
+   "Order not carried out ('set the moonrakers'): There is no such part as the moonrakers in this ship. ('set' was understood.)"
+  ],
+  [
+   1400,
+   "order.rejected",
+   "Order not carried out ('set the moonrakers'): There is no such part as the moonrakers in this ship. ('set' was understood.)"
+  ],
+  [
+   1600,
+   "order.rejected",
+   "Order not carried out ('set the moonrakers'): There is no such part as the moonrakers in this ship. ('set' was understood.)"
+  ],
+  [
+   1800,
+   "clock.bell",
+   "1 bell."
+  ],
+  [
+   1800,
+   "order.rejected",
+   "Order not carried out ('set the moonrakers'): There is no such part as the moonrakers in this ship. ('set' was understood.)"
+  ]
+ ],
+ "grants": [
+  "tack ship (if the land closes within two miles)"
+ ],
+ "deck": true
+}

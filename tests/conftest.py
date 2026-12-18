@@ -125,19 +125,53 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 103a: the range's audit on the whole tree (41 s for the sampled sweep's four
     # whole worlds by the pure-Python YAML loader, 20 s by libyaml's)
     "test_range_audit.py": frozenset({"tree", "sampled"}),
+    # package 138: truth 7-900's two hours of the first action with three stations, played
+    # and loaded (48 s on four loaded cores)
+    "test_replies_placed.py": frozenset({"gate"}),
 }
 
 # The other tests at or over the threshold: the mean of two whole-suite runs at `-n 4`
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 138: the strike between two ticks, an hour and forty minutes of the first
+        # action played and loaded (34 s)
+        "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
+        # package 138, its second pass: the strike played on to the prize master aboard her,
+        # two hours of the first action, replayed by its acts (70 s)
+        "test_replies_placed.py::test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts",
+        # package 138, its third pass: an hour of each of three shipped scenarios with no
+        # station, played and loaded (87 s in the cloud's run 241, the lead's word C3)
+        "test_replies_placed.py::test_truth_7_907_a_game_with_no_station_replays_as_it_did",
+        # package 138, its third pass, the lead's word of 12 December 07:16 (B8): the truths
+        # over the suite's five seconds by the lead's reader's clock (one process); truth
+        # 7-905 l keeps in the fast tier a short test of the run on past a tick, the world
+        # handed over untouched, the sentence of a save with no marks, and the clock marks
+        # 7-905 h, the quiet watch loaded to three ticks and whole (24.9 s)
+        "test_replies_placed.py::test_truth_7_905_h_a_load_to_a_tick_checks_the_log_on_to_the_saves_next_mark",
+        # 7-905 j, the squadron played and loaded (20.8 s)
+        "test_replies_placed.py::test_truth_7_905_j_each_ships_log_is_read_against_her_own_and_a_followed_ones_too",
+        # 7-906, a save loaded to earlier ticks by either road (20.5 s)
+        "test_replies_placed.py::test_truth_7_906_a_save_loaded_to_an_earlier_tick_is_the_plays_to_it_by_either_road",
+        # 7-905, a whole load's partings (18.6 s)
+        "test_replies_placed.py::test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system",
+        # 7-905 i, a station's notes (16.8 s)
+        "test_replies_placed.py::test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_her_name",
+        # 7-905 b, a follow (15.4 s)
+        "test_replies_placed.py::test_truth_7_905_b_after_a_follow_each_block_is_read_against_its_own_hull",
+        # 7-905 a, loads to a tick and the fallback (9.2 s)
+        "test_replies_placed.py::test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_checked",
+        # 7-905 e, a seat's admission (6.9 s)
+        "test_replies_placed.py::test_truth_7_905_e_the_directors_log_keeps_a_seats_admission_in_the_replay",
+        # 7-902, two doors in one tick (5.3 to 6.4 s a case)
+        "test_replies_placed.py::test_truth_7_902_replies_come_back_in_the_doors_order_after_the_inputs_before_them",
         # package 147, step 2: channel-west's level 2 every cell, and its six ports' pieces
         # every 1" sample, against the chart's own land above the highest tide
         "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
         "test_heights.py::test_truth_7_974_every_sample_of_channel_wests_ports_is_held_exactly_where_the_chart_has_land",
         "test_heights.py::test_truth_7_955b_on_channel_west_no_reader_but_the_heights_reads_the_layer",
         # package 147, step 3: every region's drawn coast against its own tiles
-        "test_coast.py::test_truth_7_980_no_drawn_line_crosses_open_water_or_meets_another_in_any_region",
+        "test_coast.py::test_truth_7_990_no_drawn_line_crosses_open_water_or_meets_another_in_any_region",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)

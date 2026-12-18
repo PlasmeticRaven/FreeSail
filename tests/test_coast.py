@@ -160,7 +160,7 @@ def test_truth_7_979_the_owners_neck_of_bas_is_drawn_open_and_plymouths_follows_
     assert crossed >= 1
 
 
-def test_truth_7_980_no_drawn_line_crosses_open_water_or_meets_another_in_any_region(
+def test_truth_7_990_no_drawn_line_crosses_open_water_or_meets_another_in_any_region(
     coast, manifest
 ):
     """Every region (the owner's ask at the neck, made of the whole chart): no chord of the
@@ -218,7 +218,7 @@ LINES = {
 }
 
 
-def test_truth_7_981_each_regions_lines_and_rings_stand_within_their_band_level_by_level(
+def test_truth_7_991_each_regions_lines_and_rings_stand_within_their_band_level_by_level(
     manifest,
 ):
     """The datum's lines, and those that close on themselves, region by region and level by
@@ -238,7 +238,7 @@ def test_truth_7_981_each_regions_lines_and_rings_stand_within_their_band_level_
         assert {f["properties"]["level"] for f in lines} <= {2, 3}, region
 
 
-def test_truth_7_983_every_coast_file_on_disk_is_a_listed_regions_line_and_no_other_lies_there(
+def test_truth_7_993_every_coast_file_on_disk_is_a_listed_regions_line_and_no_other_lies_there(
     manifest,
 ):
     """The lead's list of 2026-12-18, should 7 (as 7-954 holds the heights): every region
