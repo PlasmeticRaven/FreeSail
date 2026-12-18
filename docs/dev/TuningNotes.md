@@ -47159,6 +47159,29 @@ old) and on this hash (the new). The new passed three times of three unplanted.
 
 The first mend (86cc2d5e) dropped the upper bounds, and with them the third, fifth and seventh
 plants: so they are back, with margins.
+## Package 128, step 3, part A: the tide's amplitude by Python's own `hypot`, and the one pin it moved (the owner's leave of 2026-12-10)
+
+No constant is moved. The tide's modulus of a complex number (`abs(z)`, which is the C library's `hypot`) is taken by `math.hypot(z.real, z.imag)` in three places of `freesail/world/tide.py` (`constants_about`, `at` and `_taper`), because glibc 2.39 and 2.43 answer the C function differently in the last place for about one argument in eight, and a long day then parts between two Linux systems (carried fault 74; `docs/dev/census/step3/first-call-that-differs-between-the-linuxes.csv`). Truth 7-840 (`tests/test_one_arithmetic.py`) keeps the game from reaching the C function again; the two `numpy.hypot` lines of `freesail/world/regimes.py` are carried as fault 91 and named there.
+
+### Pins moved, old beside new
+- **The thick-weather trial** (`tests/test_captain_trials.py`), the one pinned day of the whole suite that moves on the reference system (glibc 2.39):
+  - `TRIAL_TRADE_THICK_LINES`: 429 → 427.
+  - its digest: `254ad5d9aa78d1ce` → `4e1d7d2275373371`.
+  - Her states and her anchored tick (12,850) are unmoved. At anchor in the road two changes of her motion are not said (10 for 12: "Pitching into it." at 25,200 s and "Rolling." at 25,620 s). The lines kept do not all stand where they stood, as the step's second reader measured line by line: fourteen lines from 5,585 to 5,746 s fall one or two seconds sooner; a yard reads 36 degrees from square for 35; a sounding reads "fourteen fathoms and a half" on the chart for "fifteen fathoms"; three changes of motion move (21,240 to 21,300, 66,600 to 66,420, 68,160 to 68,100).
+- **Pins now held for each system** (`tests/systems.py`), the Linux figure as it was and the Windows figure measured in the cloud beside it, each exact:
+  - the schooner on an intent alone: in port at 110,340 (Windows 110,400); anchored at 110,305 (110,371); the wait at 109,980 (110,040); brought up at 111,238 (111,302); the prices at 111,300 (111,420); 2,108 lines (2,127).
+  - digests of the station gale, the trade stranger, the thick-weather trial, the intent passage and the octant passage: asserted on Linux as before, and on no other system.
+- No other pin moved: the whole suite but pace, six shards, with the change in.
+
+## Package 128, step 3, part A: the trade in thick weather with package 136 and the tide's patch both in (2026-12-12)
+
+`tests/test_captain_trials.py`, `TRIAL_TRADE_THICK_LINES` and `TRIAL_TRADE_THICK_DIGEST`, at the merge of the trunk at 74cea572:
+
+- old, the tide's patch alone (this step): 427 lines, 4e1d7d2275373371;
+- old, package 136 alone (the trunk): 431 lines, 2a7827a0c5c7f9f1;
+- new, both: 429 lines, ef35633f381e890a: the patch's 427 and package 136's two lookout lines (the Falmouth pilot's cutter, 11,100 and 12,000 s), line for line and nothing else, by the three trees' logs compared.
+- The states and the anchored tick (12,850) unmoved. No other pin moved at the merge.
+- On Windows, `GATE_6A_INTENT_LINES_WINDOWS` (`tests/test_known_truths.py`, the schooner on an intent alone): 2,127 before package 136, 2,130 with it, as whole-suite run 50137689627 read it (Linux 2,108 to 2,111 by package 136's own pin): the lookout's three lines.
 
 ## Package 90, the words' hash: nudge 259's (a) to (d) and (f) (the lead's nudges 259 and 261), 2026-12-18
 Built on the words' hash with the trunk merged at `1b2f4da6` (the heave-to in it) and the band words (`41361f99`) merged with it, in `2fee49b1`. Her two files are her builder's at `be983df1` (`claude/pkg-90-polacre`), merged in scratch to measure on and never committed here; on the trunk her rig is reached by the polacre probes of `tests/rig_fixtures.py`, and the tests are written on them. "Before" is that scratch tree with (b) alone; "after", with all five. (e) is left as it is, as ruled.
@@ -47272,7 +47295,7 @@ The trunk merged clean at `06fb7c7f`: the polacre (`74665df1`), the road (packag
 
 **Today's twenty-four** (anchoring, the orders, clearing for action), the trunk `465cf6da` beside this hash: 384 records, 256 the same and 128 moved in words alone, every snapshot, tick and kind the same. Her two files move as nudge 259 and nudge 263 intend: "Wind aft. Squared the main yards; ..." for "... the head yards; ..."; "Brace up the after yards for the starboard tack, the main yards abox." and "...; right the helm, brace round the main yards." for "... the head yards abox" and "brace round the head yards, set the spanker"; "Veered to seventy-three fathoms." for "...; brail up the spanker."; and her waits said as they are ("'Set the fore staysail' will follow the same work, which waits for hands.", "'Heave to' will follow 'brace the main yard', which waits for hands."). The other files' records move as the notes above give.
 
-**The fifteen pinned long days**, the trunk `465cf6da` beside this hash: seven the same; eight moved in words alone but the station gale's one line more (1,750 for 1,749, the refusal said at 38935): the 34 lines gained are 17 waits said as they are (nudge 259 (b)), 10 gale refusals saying what stands and the order that serves (nudge 263) and 7 anchorings with no brail (nudge 259 (f)). The merchant passage and the fake captain's, 3,151 and 3,163 lines on the trunk since the road, move as before by their five lines each.
+**The fifteen pinned long days**, the trunk `465cf6da` beside this hash: six the same; nine moved in words alone (the lee shore among them, by its five gale refusals) but the station gale's one line more (1,750 for 1,749, the refusal said at 38935): the 34 lines gained are 17 waits said as they are (nudge 259 (b)), 10 gale refusals saying what stands and the order that serves (nudge 263) and 7 anchorings with no brail (nudge 259 (f)). The merchant passage and the fake captain's, 3,151 and 3,163 lines on the trunk since the road, move as before by their five lines each.
 
 ### Pins moved, old beside new
 
@@ -47290,3 +47313,15 @@ The slow tier on the merged hash (`d5cdc9cc`; shard 0 of three, 356 passed, 8 fa
 | `test_polacre.py`, truth 7-724's warning at "ready about" (`tack ship` from a fresh breeze, 17, 20 and 25 kn as failed, and 22 with them, both her files) | "The wind 17 knots, a fresh breeze: she may miss stays in it, and missing them she most often comes round by the stern." | "... by the stern; 'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on the bad hand." (`LEAVE_LATEENS_SAID`) | the order given shifts her lateens, so the order that leaves them is named (nudge 263). Her own measure, `TACK_S`, bears it out: left, she comes round sooner in each wind of a fresh breeze (17 kn 373 s for 542, and 357 for 415 on the polacre of war; 25 kn 265 for 631, 250 for 473). `tack ship and leave the lateens` is warned as before |
 
 Truths 77 and 78 read the cruise's and the merchant's digests and move with them.
+
+## Package 90, the words' hash with the trunk merged at `42815c28` (package 128's step 3, part A: the tide's amplitude by `hypot`), 2026-12-18
+
+The trunk's one pin moved by the tide (above, package 128's section) is a pin this hash's words also move: the thick-weather trial's digest. Each of the fifteen pinned long days was run whole on the trunk `42815c28` and on the merged tree and compared line by line. Every day's moved lines are the same lines, at the same ticks, as on the trunk `465cf6da` beside this hash before the tide: six days the same, nine moved in words alone, 34 lines gained (17 waits, 10 gale refusals, 7 veers with no brail) and 33 lost. The station gale has its one line more. The other seven pins this hash moved hold their values, since the tide moves none of their days on Linux.
+
+### Pins moved, old beside new
+
+| Pin | Trunk `42815c28` | The merged tree | The lines moved, every other line, tick and kind the same |
+|---|---|---|---|
+| `test_captain_trials.py`, `TRIAL_TRADE_THICK_DIGEST` | 429 lines; `ef35633f381e890a` (the tide's patch and package 136) | 429; `a3e04f3c6228d31d` | one veer without the brail (12918: "Veered to sixty-five fathoms." for "Veered to sixty-five fathoms; brail up the spanker.", the schooner having no driver), the line this hash moved at `44af0558b35bb389` (431 lines) before the tide |
+
+The note above on the fifteen days at `465cf6da` read "seven the same; eight moved"; the lee shore moved there too, by its five gale refusals, and it is corrected to six and nine. The 34 lines it gives were counted right.

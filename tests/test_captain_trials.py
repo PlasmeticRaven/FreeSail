@@ -15,6 +15,7 @@ import pytest
 
 from freesail.core.world import World
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+from tests.systems import digest_as_pinned
 
 TRIALS = "data/scenarios/trials"
 HOURS = 20
@@ -273,7 +274,9 @@ def test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turn
     assert not [e for e in w.log if e.kind == "ship.aground"]
     assert [e.tick for e in w.log if e.kind == "ship.hove_to"]
     assert len(w.log) == TRIAL_STATION_GALE_LINES
-    assert w.log.digest()[:16] == TRIAL_STATION_GALE_DIGEST
+    assert digest_as_pinned(
+        w.log.digest()[:16], TRIAL_STATION_GALE_DIGEST
+    )  # the reference system's
 
 
 # package 37p: lying a-try from 19440 and on passage from 37740 to the end (before,
@@ -488,6 +491,12 @@ def trade_stranger():
     return trial("trial-trade-stranger")
 
 
+# Carried fault 89 as it was (package 128, step 3): on Windows the schooner was fired on at
+# 25,621 s, her captain's hauling-off mark a tenth of a minute of latitude from the
+# reference's at 20,640 s. With the tide's amplitude made by `math.hypot` (carried fault
+# 74's patch) she is not: the step's probe sailed this day on Windows with that arithmetic,
+# and her states, their seconds and her 1,347 lines are Linux's, no gun fired. So the trial
+# stands unmarked on every system, its digest the reference system's alone.
 def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind(trade_stranger):
     """A British schooner bound for Falmouth (the merchant's doctrine by her wardroom
     file's binding, a master commanding, whatever the muster says), a French brig-sloop
@@ -528,7 +537,9 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
     # package 88; beating for it since package 133, her evasion ended at 57840 (as above)
     assert cap.state == "beating" and cap.intent is not None
     assert len(w.log) == TRIAL_TRADE_STRANGER_LINES
-    assert w.log.digest()[:16] == TRIAL_TRADE_STRANGER_DIGEST
+    assert digest_as_pinned(
+        w.log.digest()[:16], TRIAL_TRADE_STRANGER_DIGEST
+    )  # the reference system's
     assert not [e for e in w.log if e.kind == "ship.aground"]  # package 43b: no xfail
 
 
@@ -551,7 +562,27 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at pa
 # package 136, pass 2 (item 3): 431 for 429, the lookout's two lines of the pilot's cutter, "The
 # Falmouth pilot's cutter right ahead bears down on us." (11100) and "... right astern stands
 # towards us." (12000), and none other moved
-TRIAL_TRADE_THICK_LINES = 431  # 429 at 58b (489 at 56, the glass; 482 at 45)
+# package 128, step 3 (the tide's amplitude by `math.hypot`, carried fault 74's patch; the
+# one pinned day of the whole suite it moves on the reference system): 427 lines for 429,
+# the states and the anchored tick unmoved. Two changes of her motion at anchor in the
+# road are not said (motion.change 10 for 12: "Pitching into it." at 25,200 s and
+# "Rolling." at 25,620 s), the tide's height there differing in its last place. The lines
+# kept do not all stand where they stood. As two of the step's readers measured line by
+# line, the second on the tree before package 136 and the fifth on the tree with it (the
+# trunk's log beside the merged one): sixteen lines from 5,585 to 5,746 s fall one or two
+# seconds sooner, and the helm's "steady" among them now stands before the leeway's line
+# at 5,584 where it stood after it; a leeway at 5,464 reads 4 degrees for 5; a yard reads
+# 36 degrees from square for 35; the sounding at 12,170 reads "And a quarter sixteen ...
+# fourteen fathoms and a half" on the chart for "And a half sixteen ... fifteen fathoms";
+# and three changes of motion move (21,240 to 21,300, 66,600 to 66,420, 68,160 to 68,100).
+# The same 427 on Windows with the patch.
+# The two together (measured at the merge of the trunk at 74cea572, the day sailed with both
+# in): 429 lines. Package 136 alone made it 431 for 429 (the lookout's two lines), the tide's
+# patch alone 427 for 429 (the two changes of motion not said); with both, the 427 of the
+# patch and the lookout's two lines at 11,100 and 12,000 s, line for line and nothing else
+# (the logs of the three trees compared). The states and the anchored tick unmoved by
+# either. That it is 429 again is chance: these are not the 429 lines of package 58b.
+TRIAL_TRADE_THICK_LINES = 429  # 431 at package 136 alone, 427 at the tide's patch alone
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -576,11 +607,17 @@ TRIAL_TRADE_THICK_DIGEST = (
     # tick the same; was 87ddf99e007efcde
     # package 136, pass 2: was 254ad5d9aa78d1ce; the lookout's two lines above, every other line,
     # tick and figure the same (TuningNotes, Package 136, pass 2)
+    # package 128, step 3, with it (the trunk at 74cea572 merged): the tide's patch alone gave
+    # 4e1d7d2275373371 (427 lines) and package 136 alone 2a7827a0c5c7f9f1 (431 lines); the day
+    # with both in, the 429 lines above
     # package 90, no driver named where she has none (the lead's nudge 259, item (f)), words
     # alone: the veer at 12918 is "Veered to sixty-five fathoms.", without "; brail up the
     # spanker.", the schooner having none; the 431 lines, every tick and kind the same: was
     # 2a7827a0c5c7f9f1 on the trunk `465cf6da`
-    "44af0558b35bb389"
+    # the two together (package 90's words with the trunk at 42815c28, package 128's tide in):
+    # the same veer at 12918 without the brail, the 429 lines, every tick and kind the same: was
+    # ef35633f381e890a on the trunk `42815c28`, 44af0558b35bb389 on the words hash before it
+    "a3e04f3c6228d31d"
 )
 
 
@@ -602,7 +639,7 @@ def test_in_thick_weather_near_the_land_the_merchant_runs_for_the_road_and_waits
     assert not [e for e in w.log if e.kind == "ship.aground"]
     assert w.captain.state == "in port"  # package 45: the outer road is within Falmouth's reach
     assert len(w.log) == TRIAL_TRADE_THICK_LINES
-    assert w.log.digest()[:16] == TRIAL_TRADE_THICK_DIGEST
+    assert digest_as_pinned(w.log.digest()[:16], TRIAL_TRADE_THICK_DIGEST)  # the reference system's
 
 
 # -- the player's hand (decision 41) ------------------------------------------------------
