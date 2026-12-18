@@ -726,6 +726,32 @@ def test_a_seated_stations_lines_hold_no_marks_true_distance_or_bearing(tmp_path
     assert found == []
 
 
+def test_a_settings_file_with_its_view_left_empty_still_brings_the_harbour_up(
+    tmp_path, monkeypatch
+):
+    """The A2 reader's nudge 283: a settings file with `view:` left empty broke the harbour, its
+    state, settings and view routes failing on an error of the code. Now each comes up: the
+    harbour's state and its settings say what is wrong with the file in words, and the page is
+    served the view's table as every part on."""
+    from freesail import settings as S
+    from freesail.core.world import World
+
+    path = tmp_path / "player" / "settings.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text("game:\n  pace: rule\nview:\n", encoding="utf-8")
+    monkeypatch.setenv("FREESAIL_SETTINGS", str(path))
+    with PageClient(create_app(Driver(World(seed=1805, scenario=Scenario())))) as client:
+        got = {r: client.get(f"/api/harbour/{r}") for r in ("state", "settings", "view")}
+    assert {r: g.status_code for r, g in got.items()} == dict.fromkeys(got, 200)
+    words = (
+        "'view' in the settings is a table, each of its fields on a line of its own under it; "
+        "it was left empty."
+    )
+    assert got["state"].json()["settings"]["error"] == words
+    assert got["settings"].json()["error"] == words
+    assert got["view"].json() == {"parts": dict.fromkeys(S.VIEW_PARTS, True), "hull_light": "flat"}
+
+
 def test_the_harbours_view_table_names_each_part_on_or_off_and_no_place(tmp_path, monkeypatch):
     """Package 135, step 3b: the route the page reads when it opens (`GET /api/harbour/view`),
     by value. Its fields are each part's name, on or off, and the hull's light in its word: no

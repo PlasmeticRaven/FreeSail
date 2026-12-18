@@ -13,6 +13,7 @@ import json
 from pathlib import Path, PureWindowsPath
 
 import pytest
+import yaml
 
 from freesail import settings as S
 
@@ -263,3 +264,43 @@ def test_a_part_that_is_not_on_or_off_or_not_the_views_is_refused_in_words(tmp_p
         S.save_settings({"view": view}, path)
     assert words in str(refused.value)
     assert not path.exists()
+
+
+def _no_table(name: str, how: str) -> str:
+    return (
+        f"'{name}' in the settings is a table, each of its fields on a line of its own under it; "
+        f"it was {how}."
+    )
+
+
+NO_TABLES = [
+    *[(f"{section}:\n", _no_table(section, "left empty")) for section in S.DEFAULTS],
+    *[(f"doors:\n  {door}:\n", _no_table(f"doors.{door}", "left empty")) for door in S.DOORS],
+    ("game:\n  crewed:\n", _no_table("game.crewed", "left empty")),
+    ("game:\n  crewed: 5\n", _no_table("game.crewed", "given as '5'")),
+    ("view: true\n", _no_table("view", "given as true")),
+    ("view: off\n", _no_table("view", "given as false")),
+    ("view: [light]\n", _no_table("view", "given as a list")),
+    ("game: lockstep\n", _no_table("game", "given as 'lockstep'")),
+]
+
+
+@pytest.mark.parametrize(
+    ("text", "words"), NO_TABLES, ids=[" ".join(t.split()) for t, _ in NO_TABLES]
+)
+def test_a_section_left_empty_or_given_as_one_value_is_refused_in_words(tmp_path, text, words):
+    """Each section of the file, each door and the crewed budget is a table of its fields: one
+    left empty (`view:` with nothing under it), or given as a single value or a list, is
+    refused in words when the file is read, as every other mistake is, never raised as an
+    error of the code (the A2 reader's nudge 283: the harbour did not come up); and the same
+    given to be kept writes nothing."""
+    path = tmp_path / "settings.yaml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(S.SettingsError) as refused:
+        S.load_settings(path)
+    assert str(refused.value) == words
+    kept = tmp_path / "kept.yaml"
+    with pytest.raises(S.SettingsError) as refused:
+        S.save_settings(yaml.safe_load(text), kept)
+    assert str(refused.value) == words
+    assert not kept.exists()

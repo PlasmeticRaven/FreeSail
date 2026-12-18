@@ -247,6 +247,35 @@ def _walk(value: Any, where: str = "") -> list[tuple[str, Any]]:
     return out
 
 
+def _given_as(value: Any) -> str:
+    """How a value that should have been a table was given, in words."""
+    if value is None:
+        return "left empty"
+    if isinstance(value, bool):
+        return f"given as {'true' if value else 'false'}"
+    if isinstance(value, list):
+        return "given as a list"
+    return f"given as '{value}'"
+
+
+def _tables(given: Mapping[str, Any], base: Mapping[str, Any], where: str = "") -> None:
+    """Each section of the settings, and each table within one (a door, the crewed budget), is
+    a table of its fields where the defaults have one. One left empty (`view:` with nothing
+    under it), or given as a single value or a list, is refused in words; it is never merged
+    in its table's place (the reader's nudge 283: the harbour did not come up, and the owner
+    edits this file by hand)."""
+    for k, v in given.items():
+        if not isinstance(base.get(k), dict):
+            continue
+        name = f"{where}.{k}" if where else str(k)
+        if not isinstance(v, Mapping):
+            raise SettingsError(
+                f"'{name}' in the settings is a table, each of its fields on a line of its own "
+                f"under it; it was {_given_as(v)}."
+            )
+        _tables(v, base[k], name)
+
+
 def looks_like_a_key(value: Any) -> bool:
     """Whether a value has a credential's shape: a provider's prefix (sk-, ...) or a long
     unbroken token of the kind keys are and a model's name is not."""
@@ -320,8 +349,9 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
     """The settings as kept: the defaults under what was given, every field checked. A
     field named for a key, a value with a key's shape, or a value holding a key the
     credential store has (`keys`), is refused in words (truth 7b-110); so is an unknown
-    pace or door, a compression that is no number, or a place inside the repository for
-    the player's scenarios or the settings' own folders."""
+    pace or door, a compression that is no number, a section or a table within one that is
+    no table, or a place inside the repository for the player's scenarios or the settings'
+    own folders."""
     if not isinstance(data, Mapping):
         raise SettingsError("The settings are a mapping of server, game, places, doors and view.")
     for where, value in _walk(data):
@@ -346,6 +376,7 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
             f"The settings have no section {', '.join(map(str, unknown))}; they are "
             f"{', '.join(DEFAULTS)}."
         )
+    _tables(data, DEFAULTS)
     out = _merge(DEFAULTS, data)
     game = out["game"]
     if game.get("pace") not in PACES:
