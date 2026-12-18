@@ -700,7 +700,7 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
     del next(e for e in d["agents"][0]["transcript"] if e["tick"] == 100)["between"]
     noted = replay.replay(d, ship_factory).__dict__.get("replay_partings") or []
     assert noted and all(
-        n["why"].startswith(("its answer", "its standing down", "its seating again"))
+        n["why"].startswith(("its answer", "it was stood down", "it was seated again"))
         and "turn" not in n["why"]
         and "taken at it" not in n["why"]
         for n in noted
@@ -710,8 +710,8 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
     d = json.loads(json.dumps(data))
     d["hulls"].append({"id": "ghost-20", "agents": [], "agent_journals": {}})
     assert load(d)[1:] == [
-        "A sail came close aboard as a ship of her own, crewed, in the game as it was played, "
-        "and does not in its replay: the game is not the one played."
+        "The save keeps a log of a ship, crewed as a ship of her own in the game as it was "
+        "played; its replay never crewed her: the game is not the one played."
     ]
 
 
@@ -1173,30 +1173,53 @@ def test_truth_7_905_l_a_short_load_to_a_tick_is_checked_on_and_hands_over_the_r
 def test_truth_7_905_m_a_ship_the_replay_holds_but_never_makes_a_hull_is_said_truly(tmp_path):
     """The lead's readers on the owner's cruise: a ship the play made a hull of her own (a
     director's brief at its end), which the replay holds as a vessel at sea and never makes
-    one, was said "not in its replay". Said now: she came close aboard as a ship of her own,
-    crewed, in the play and does not in the replay; named by the save's block, else by the
-    replay's vessel of her id, else "a sail"."""
+    one, was said "not in its replay", and then "came close aboard ... crewed", more than
+    the save shows (a ship is crewed within four miles, and the save keeps only her log).
+    Said now: the save keeps her log, as a ship crewed in the play, and the replay never
+    crewed her; named by the save's block, else its scenario; and where the save names her
+    nowhere, a ship the replay holds as the vessel of her id."""
     world = first_action()
     world.run(30)
     assert "renard" not in (world.__dict__.get("hulls") or {})  # a vessel at sea, no hull
     path = replay.save_to_file(world, tmp_path / "game.json", checkpoint=False)
     data = json.loads(path.read_text())
-    tail = (
-        " came close aboard as a ship of her own, crewed, in the game as it was played, and "
-        "does not in its replay: the game is not the one played."
-    )
-    for block, name in (
-        ({"name": "Enterprise"}, "The Enterprise"),  # the save's own name for her
-        ({}, "The Renard"),  # none in the block: the scenario's and the replay's vessel's
+    tail = "never crewed her: the game is not the one played."
+    for block, scenario, said in (
+        # the save's own name for her
+        (
+            {"name": "Enterprise"},
+            True,
+            "The save keeps a log of the Enterprise, crewed as a ship of her own in the game "
+            f"as it was played; its replay {tail}",
+        ),
+        # none in the block: the scenario's
+        (
+            {},
+            True,
+            "The save keeps a log of the Renard, crewed as a ship of her own in the game as it "
+            f"was played; its replay {tail}",
+        ),
+        # none in the save: the replay's vessel of her id, said to be the replay's
+        (
+            {},
+            False,
+            "The save keeps a log of a ship, crewed as a ship of her own in the game as it was "
+            # her name the replay's own label for a ship made with none ("cutter 1"): said as
+            # what she is
+            f"played; its replay holds her as a cutter and {tail}",
+        ),
     ):
         d = json.loads(json.dumps(data))
         d["hulls"].append({"id": "renard", "agents": [], "agent_journals": {}, **block})
+        if not scenario:
+            ship = next(x for x in d["scenario"]["ships"] if x.get("id") == "renard")
+            assert ship.pop("name") == "Renard"
         changed = tmp_path / "changed.json"
         changed.write_text(json.dumps(d))
         loaded, report = replay.load_report(changed, ship_factory)
         assert loaded.vessels.find("renard") is not None  # the replay holds her
-        assert name + tail in report.words, report.words
-        assert not any("is not in its replay" in w for w in report.words)
+        assert said in report.words, report.words
+        assert not any("came close aboard" in w or "not in its replay" in w for w in report.words)
 
 
 def test_truth_7_905_n_a_refused_load_to_a_tick_speaks_of_no_checkpoint(tmp_path):
@@ -1216,6 +1239,197 @@ def test_truth_7_905_n_a_refused_load_to_a_tick_speaks_of_no_checkpoint(tmp_path
     )
     said = " ".join(words)
     assert "checkpoint" not in said and "package" not in said, words
+
+
+def test_truth_7_905_o_a_load_to_a_tick_inside_the_span_is_said_to_be_inside_it(tmp_path):
+    """The fast tier's hold on the words the slow truth 7-905 a pins (package 138's
+    follow-ups, B1 and its boundary): a load to a tick inside the span where the log parted
+    says the game handed over may be the play's yet, and at the span's end that it has
+    parted."""
+    world = two_doors("a", ticks=60)
+    path = replay.save_to_file(world, tmp_path / "short.json", checkpoint=False)
+    d = json.loads(path.read_text())
+    moved = [e for e in d["agents"][0]["transcript"] if e.get("between")][3]
+    assert moved["tick"] == 20
+    moved["tick"] = 22
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(d))
+    span = (
+        "Its replay parted from the game as it was played between Morning watch (04:00), tick "
+        "20, and Morning watch (04:00), tick 35"
+    )
+    for until in (20,):  # the span's first tick (a mark of the lines): inside it
+        _, report = replay.load_report(changed, ship_factory, until_tick=until)
+        assert (
+            f"{span}, in the Amazon's log. The game is handed over at Morning watch (04:00), "
+            f"tick {until}, within that span: the parting may lie before that moment or after "
+            "it."
+        ) in report.words, (until, report.words)
+    _, report = replay.load_report(changed, ship_factory, until_tick=35)  # its end: parted
+    assert (
+        f"{span}. From there the Amazon's log is another game's from the same beginning."
+    ) in report.words, report.words
+
+
+def test_truth_7_905_q_what_the_replay_noticed_is_said_plainly_with_the_ships_name(tmp_path):
+    """B2's hold in the fast tier: the lookout stood down by his door at tick 30 and seated
+    again at 60; in the save his standing down placed after inputs never given, so that the
+    replay never makes it. Said plainly, and the World's own station named with her ship
+    ("its standing down by its door came where it could not be made" was a riddle, and "the
+    lookout" named no ship)."""
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=22, gustiness=0.0, variability=0.0)
+    )
+    look = seat(world, lookout(EVERY, world=world), "the fake lookout")
+    world.submit("set the topsails")
+    for _ in range(90):
+        world.tick()
+        t = world.clock.tick
+        if t % 10 == 0 and look.open_sample is not None and not look.agent.released:
+            answer([(look, lookout_at_the_masthead())])
+        if t == 30:
+            look.door_act("stand_down", "the door's connection failed", "the MCP door")
+        if t == 60:
+            look.reseat(RemoteModel(), identity="the fake lookout", door="mcp")
+    d = json.loads(json.dumps(world.save()))
+    stood = next(e for e in d["agents"][0]["transcript"] if e.get("door") == "stand_down")
+    assert stood["tick"] == 30
+    stood["after_inputs"] = 10**6
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(d))
+    _, report = replay.load_report(changed, ship_factory)
+    assert report.words[1:] == [
+        "Its replay parted from the game as it was played between Morning watch, 8 bells "
+        "(04:00), tick 0, and Morning watch (04:01), tick 70. From there the Amazon's log is "
+        "another game's from the same beginning.",
+        "In that span the loader first noticed, at Morning watch (04:00), tick 30, that the "
+        "Amazon's lookout was stood down by its door in play, and in the replay never was; the "
+        "parting may have begun before it.",
+    ], report.words
+
+
+class _Made:
+    """A made World or hull: what the loader's readers ask of one, and no more."""
+
+    def __init__(self, name: str = "", **kw: Any) -> None:
+        self.ship = type("Ship", (), {"name": name})()
+        self.__dict__.update(kw)
+
+
+def _journal(station: str, *texts: str) -> Any:
+    from freesail.agents.journal import Journal, JournalEntry
+
+    j = Journal(station)
+    j.entries = [
+        JournalEntry(tick=10 * (k + 1), stamp="", kind="note", text=t) for k, t in enumerate(texts)
+    ]
+    return j
+
+
+def test_truth_7_905_p_one_journal_is_said_once_and_each_block_is_its_own_hulls(tmp_path):
+    """The fast tier's hold on what the slow truths 7-905 g and j pin, on made states
+    (package 138's follow-ups): one person's journal, kept under two names, is said once
+    (B5); a visitor's journal is compared under the name the replay keeps it by (one of the
+    owner's saves said the Lynx's prize master's notes twice, under each name, and her
+    captain's every entry as differing though the replay held them all under the Lynx's
+    own names); each block of a save is read against the hull of its id, whatever the
+    order the World made them in; and the logs of the hulls a save keeps no block for are
+    written, an empty one too, each with her name, and paired with their own hulls."""
+    played = ["Wind backing.", "Sail seen to leeward.", "Hands to quarters."]
+    captain_said = ["Shorten sail.", "Beat to quarters."]
+    # the replay: the Lynx's officer of the watch's journal one entry short of the play's,
+    # her captain's the play's; both kept under their own names in the Lynx alone
+    lynx_officer = _journal("officer of the watch", *played[:2])
+    lynx_captain = _journal("captain", *captain_said)
+    lynx = _Made(
+        "Lynx",
+        agent_journals={"officer of the watch": lynx_officer, "captain": lynx_captain},
+    )
+    indefatigable = _Made("Indefatigable", agent_journals={})
+    other = _Made("Medusa", agent_journals={"officer of the watch": _journal("x", "Other.")})
+    world = _Made("Amazon", agent_journals={}, person_journals={})
+    world.__dict__["hulls"] = {"medusa": other, "indefatigable": indefatigable, "lynx": lynx}
+
+    def entries(texts: list[str]) -> list[dict[str, Any]]:
+        return _journal("", *texts).save()
+
+    visiting = ", of the lynx, aboard the indefatigable"
+    data = {
+        "end_tick": 100,
+        "agent_journals": {},
+        # in the order the save writes them, not the World's
+        "hulls": [
+            {
+                "id": "lynx",
+                "agent_journals": {
+                    "officer of the watch": entries(played),
+                    "captain": entries(captain_said),
+                },
+            },
+            {
+                "id": "indefatigable",
+                "agent_journals": {
+                    "officer of the watch" + visiting: entries(played),
+                    "captain" + visiting: entries(captain_said),
+                },
+            },
+        ],
+    }
+    notes = replay.journal_notes(data, world, 100)
+    assert [(n["ship"], n["station"], n["differ"], n["of"]) for n in notes] == [
+        ("the Lynx", "officer of the watch", 1, 3)
+    ], notes
+    # the same journal under the visitor's key in the replay too: still said once
+    indefatigable.__dict__["agent_journals"] = {"officer of the watch" + visiting: lynx_officer}
+    notes = replay.journal_notes(data, world, 100)
+    assert [(n["ship"], n["station"]) for n in notes] == [("the Lynx", "officer of the watch")]
+    # whichever block the save writes first, he is said under his own station at home
+    swapped = dict(data, hulls=list(reversed(data["hulls"])))
+    notes = replay.journal_notes(swapped, world, 100)
+    assert [(n["ship"], n["station"]) for n in notes] == [("the Lynx", "officer of the watch")]
+    # two of the replay's ships answering to his ship's name: neither is guessed at, and
+    # the visitor's notes are said under his key, as differing
+    indefatigable.__dict__["agent_journals"] = {}
+    world.__dict__["hulls"]["lynx2"] = _Made("LYNX", agent_journals={})
+    two = dict(data, hulls=[*data["hulls"], {"id": "lynx2", "agent_journals": {}}])
+    said = [(n["station"], n["differ"]) for n in replay.journal_notes(two, world, 100)]
+    assert ("officer of the watch" + visiting, 3) in said, said
+    del world.__dict__["hulls"]["lynx2"]
+    # each block read against the hull of its id: the Medusa's, made first, is not the
+    # Lynx's
+    assert [(hid, hull) for hid, _, hull in replay._hull_pairs(data, world)] == [
+        ("", world),
+        ("lynx", lynx),
+        ("indefatigable", indefatigable),
+    ]
+    # the logs of the hulls with no block: the Medusa's, the Lynx's empty one, named, each
+    # paired with her own hull
+    from freesail.core.world import World
+
+    log = two_doors("a", ticks=20).log
+    empty = type(log)()
+    held = _Made(
+        "Amazon",
+        hulls={"medusa": _Made("Medusa", log=log), "sparrow": _Made("Sparrow", log=empty)},
+        clock=type("Clock", (), {"tick": 20})(),
+        _agents_seated_on=lambda hid: False,
+    )
+    kept = World._hull_logs(held)
+    assert [(b["id"], b["name"], b["log_end"]["lines"]) for b in kept] == [
+        ("medusa", "Medusa", len(log)),
+        ("sparrow", "Sparrow", 0),
+    ]
+    data["hull_logs"] = kept
+    sparrow = _Made("Sparrow")
+    world.__dict__["hulls"]["sparrow"] = sparrow
+    pairs = replay._log_pairs(data, world)
+    assert [(hid, hull) for hid, _, hull in pairs] == [
+        ("", world),
+        ("lynx", lynx),
+        ("indefatigable", indefatigable),
+        ("medusa", other),
+        ("sparrow", sparrow),
+    ]
 
 
 def squadron_two_hulls(ticks: int = 250) -> Any:
