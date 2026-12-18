@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 08:38 UTC (THE SEATS' STEP IS MERGED: 1a5f2f18 at f46c7148; the trunk is 3f57d99b. The polacre's second reader passes her, no must: she waits on the cloud's run 277 alone; three small things for her builder in the P-9 hash (the polacre of war's era note gives the trader's draught; a fast truth on her heel). "Mizzen" and "mizen" are closed by the owner's word: both stand. The words' hash noted). Nudge number: 265.
+Latest note: 2026-12-18, 13:33 UTC (WHAT GATES A MERGE IS CHANGED BY THE OWNER'S WORD, "Adopt stage 1": no builder runs the slow tier whole and no hash waits on the cloud's whole run; before naming, lint, the tests changed, the slow tests of the code changed, and the push check green; the whole suite nightly on the trunk and before every gate cut. The view stays as the owner ruled it. Fault 139's new hash adb72715 is staged and with the reader). Nudge number: 270.
