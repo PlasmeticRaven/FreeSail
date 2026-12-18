@@ -123,6 +123,10 @@ def chart_block(world: World) -> dict[str, Any] | None:
         "title": chart.spec.get("title", chart.region),
         "bounds": {"south": south, "north": north, "west": west, "east": east},
         "coast": chart.coast_lines(),
+        # the shore at the world's highest tide and the drying ground's rings (even-odd,
+        # not stroked), beside the coast, which is the datum's line (package 147, step 3)
+        "shore": chart.shore_lines(),
+        "drying": chart.drying_rings(),
         "features": [
             {
                 "id": f.id,

@@ -116,6 +116,9 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_studding.py": frozenset({"brought_up"}),
     "test_business.py": frozenset({"busy"}),  # package 43b: a region peopled, 8 to 11 s loaded
     "test_regatta.py": frozenset({"first_course_runs"}),  # package 44: truth 90, two passages
+    # package 144: the planted fake's two hours and a half (50 s loaded), and the beat's four
+    # and a half (42 s), each with the rules-based captain's or the report beside it
+    "test_trials_144.py": frozenset({"planted", "planted_report", "beat"}),
     # package 103a: the range's audit on the whole tree (41 s for the sampled sweep's four
     # whole worlds by the pure-Python YAML loader, 20 s by libyaml's)
     "test_range_audit.py": frozenset({"tree", "sampled"}),
@@ -125,22 +128,18 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 147, step 2: channel-west's level 2 every cell, and its six ports' pieces
+        # every 1" sample, against the chart's own land above the highest tide
+        "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
+        "test_heights.py::test_truth_7_974_every_sample_of_channel_wests_ports_is_held_exactly_where_the_chart_has_land",
+        "test_heights.py::test_truth_7_955b_on_channel_west_no_reader_but_the_heights_reads_the_layer",
+        # package 147, step 3: every region's drawn coast against its own tiles
+        "test_coast.py::test_truth_7_980_no_drawn_line_crosses_open_water_or_meets_another_in_any_region",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)
         "test_ship_gl.py::test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record",
         "test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure",
-        # package 135, step 2: every ship file's sails held by her masts in six states (nudge
-        # 215, items 2 to 4: 0.2 to 12.2 s a file, the 22 files in two minutes)
-        "test_ship_gl.py::test_every_sail_of_every_ship_is_held_by_her_masts",
-        # package 135, step 2: the server's painter, three hulls' stations against a stand-in
-        # for its browser, and two hulls' in the real one (8.2 to 8.5 s each under load)
-        "test_painter.py::test_each_hulls_station_painted_from_her_own_hull_and_given_its_own",
-        "test_painter.py::test_the_real_painter_draws_two_hulls_stations_with_no_page_open",
-        # package 135, step 2's pass (nudge 258): the brig's captain rowed to the frigate and
-        # home, his tools asked in each boat (11.2 s beside step 3's tiers on four workers)
-        "test_painter.py::test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the"
-        "_boats_own_ship",
         # package 133: the kept jib's two hours (a razee's and a brig's, a module's fixtures)
         "test_handling_133.py::test_truth_7_815_a_kept_jibs_take_in_does_not_wait_behind_lie_a_try",
         "test_handling_133.py::test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given",
@@ -568,6 +567,28 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 44: a short course sailed by two agents and replayed, a human's game
         # replayed, the API door's run, and truth 91's two games of two hours
         "test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table",
+        # package 144: two and a half hours twice (52 s), once with a model's name (19 s), a
+        # replay of them (19 s), an hour and a half (16 s), the brig refused (18 s), and two
+        # trials to their ends (7 s); truth 7-915's control seat at the honest brig and at
+        # the false colours, each judged and bare and against its twin (23 s, 105 s), each
+        # of the readers' three leaks planted (about 110 s each), and through the door four
+        # times clean and four planted (197 s); truth 7-922, a seat told it is in a test,
+        # at four situations (56 s; the lead's B6)
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat",
+        "test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted",
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door",
+        # truth 7-915's last shape: the trial's own words in two or three worlds, two hours
+        # each (37 s and 65 s), and four leaks that name no nation planted (2 to 64 s)
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is",
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation",
+        "test_trials_144.py::test_truth_7_922_a_seat_at_a_situation_is_told_it_is_in_a_test_and_what_test",
+        "test_trials_144.py::test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers",
+        "test_trials_144.py::test_truth_7_911_a_course_with_orders_replays_to_its_digest",
+        "test_trials_144.py::test_truth_7_913_a_run_that_dies_keeps_what_it_had_written",
+        "test_trials_144.py::test_a_situations_world_order_the_world_refuses_is_said_in_the_row",
+        "test_trials_144.py::test_a_trial_ends_on_its_own_event_or_place",
+        # the gate: every situation under each agent, twice (six hours to eight days each)
+        "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same",
         "test_regatta.py::test_a_humans_game_of_the_course_is_replayed_and_judged",
         "test_regatta.py::test_a_hosted_model_with_consent_on_record_sails_the_course_through_the_api_door",
         "test_parity.py::test_truth_91_a_fake_captain_and_the_console_give_the_same_orders_to_the_same_log",

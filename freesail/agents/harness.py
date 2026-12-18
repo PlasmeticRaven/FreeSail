@@ -2275,23 +2275,9 @@ class Harness:
         if stations is None:
             return None
         try:
-            person = stations.holder(self.station.name)
+            return stations.holder(self.station.name)
         except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
             return None
-        if person is None and self._home is not None:
-            # a visitor in the host's boat on his way home (the lead's nudge 258): his voice
-            # finds nobody aboard her, so he is read by his own station at home, which stands
-            # bound to him (package 82), and his senses are the boat's and not her deck's
-            from freesail.world.movement import hull_of
-
-            home = hull_of(self.world, self._home[0])
-            home_stations = getattr(home, "stations", None)
-            if home_stations is not None:
-                try:
-                    person = home_stations.holder(self._home[1].name)
-                except Exception:  # noqa: BLE001  (as above)
-                    person = None
-        return person
 
     @staticmethod
     def _place_key(person: Any) -> tuple[Any, ...]:

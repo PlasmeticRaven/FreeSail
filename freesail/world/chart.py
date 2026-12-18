@@ -1099,9 +1099,14 @@ class LandHeights(NamedTuple):
 
     - water: `~land`;
     - land with a built height: `land & isfinite(heights)`;
-    - the ground between the tides where a layer is built: `land & built & isnan(heights)`
-      (each cell is the layer's own sample, between the datum and the highest tide; its
-      drying height is the depth chart's own);
+    - land where a layer is built and holds no height: `land & built & isnan(heights)`. The
+      layer holds a cell only where the chart's own grid of the layer's step reads ground
+      above the highest tide there (for "1s", the chart at the sample; for "2", level 2's
+      own cell). `land` is the chart's test at the centre, by its finest level, so on a
+      coarser layer such a cell may stand above the tide by the finer level while its own
+      cell is under water (12 of level 2's 116 such cells in Cartagena's piece, the lead's
+      reader of 2026-12-12). The depth chart's own height (`elevation_at`) is the caller's
+      there;
     - land where no layer is built: `land & ~built`."""
 
     heights: np.ndarray
@@ -1454,6 +1459,10 @@ class Chart:
         self.index_cell_deg = 0.25
         self.index: dict[str, list[str]] = {}
         self.coast_paths: list[Path] = []
+        # the shore at the world's highest tide and the drying ground between it and the
+        # datum's line (package 147, step 3), beside the coast and read by their own names
+        self.shore_paths: list[Path] = []
+        self.drying_paths: list[Path] = []
         for r in self.regions:
             rspec = self.region_specs[r]
             fpath = root / rspec["features"]
@@ -1486,6 +1495,10 @@ class Chart:
                         self.index.setdefault(self._cell_key(f.lat_deg, f.lon_deg), []).append(f.id)
             if rspec.get("coast"):
                 self.coast_paths.append(root / rspec["coast"])
+            if rspec.get("shore"):
+                self.shore_paths.append(root / rspec["shore"])
+            if rspec.get("drying"):
+                self.drying_paths.append(root / rspec["drying"])
         # the features taller than the search's reach (package 39e: the Peak of Pico),
         # looked for at every look beside the index's
         self.tall: list[Feature] = [f for f in self.features.values() if f.height > SEARCH_HEIGHT_M]
@@ -1658,10 +1671,13 @@ class Chart:
 
         - water: `land` False, `heights` NaN;
         - land with a built height: `land` True, `heights` the metres the layer holds;
-        - the ground between the tides where the layer is built: `land` and `built` True,
-          `heights` NaN; the cell's centre is the layer's own sample, and that sample is
-          ground between the datum and the highest tide; its drying height is the depth
-          chart's own (`elevation_at`);
+        - land where the layer is built and holds no height: `land` and `built` True,
+          `heights` NaN. The layer holds a cell only where the chart's own grid of the
+          layer's step reads ground above the highest tide (for "1s", the chart at the
+          sample; for "2", level 2's own cell), while `land` is the chart's test at the
+          centre by its finest level; so on level 2 such a cell may stand above the tide by
+          the finer level while its own cell is under water (12 of 116 in Cartagena's
+          piece). The caller takes the depth chart's own height there (`elevation_at`);
         - land where no layer is built: `land` True, `built` False, `heights` NaN.
 
         `land` is the chart's own test at each cell's centre, on this layer's grid: land
@@ -2525,9 +2541,27 @@ class Chart:
 
     def coast_lines(self) -> list[list[list[float]]]:
         """The coast as polylines of [lon, lat], as the build wrote them, every region's
-        in the chart's order (package 38); the corridor draws no coast."""
+        in the chart's order (package 38); the corridor draws no coast. It is the datum's
+        line: the edge of the ground above the chart's datum, the low-water line of the
+        drying ground (package 147, step 3)."""
+        return self._lines(self.coast_paths)
+
+    def shore_lines(self) -> list[list[list[float]]]:
+        """The shore at the world's highest tide as polylines of [lon, lat] (package 147,
+        step 3): the land a seaman sees at high water, above which the heights layer holds
+        its ground. Where no ground dries it runs with the coast's line."""
+        return self._lines(self.shore_paths)
+
+    def drying_rings(self) -> list[list[list[float]]]:
+        """The drying ground (above the chart's datum, under the highest tide) as closed
+        rings of [lon, lat], to be filled by the even-odd rule and not stroked: a ring
+        closes along the edge of the tiles it was traced from (package 147, step 3)."""
+        return self._lines(self.drying_paths)
+
+    @staticmethod
+    def _lines(paths: list[Path]) -> list[list[list[float]]]:
         out: list[list[list[float]]] = []
-        for path in self.coast_paths:
+        for path in paths:
             if not path.exists():
                 continue
             doc = json.loads(path.read_text(encoding="utf-8"))
