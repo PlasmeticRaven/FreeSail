@@ -236,6 +236,271 @@ section 6), `freesail/agents/tools.py`, `freesail/world/lookout.py` (the sightin
 `tests/test_sail_keys.py` and `tests/test_sail_keys_doors.py` (new), and this report. Step 6's
 own keys come from this one place when hash C takes this hash.
 
+# Carried fault 139: the reader's plants, and the upper bounds kept (report)
+
+The pilot's builder, 18 December 2026, for the lead and the hash's reader, after nudge 269. The
+reader's first question was the three bounds changed in `tests/test_painter.py`: plant each
+against the old test and the new, to show that what each old bound caught is still caught. The
+report below this one stands where this one does not speak.
+
+## In a line
+
+It was not all still caught. The first mend (86cc2d5e, in 3ac7eda5) dropped three upper bounds
+and, with them, the three plants that only add time. The bounds are back, each far past the
+machine's speed: the new test catches all seven plants the old one caught. Tests only. The hash
+is this branch's head: the trunk merged at df12365a, last.
+
+## 1. Planted, old beside new
+
+Each fault was planted in the painter's canvas (`freesail/ui/painter.py`) by a scratch plugin,
+not committed. The wedged page's test in `tests/test_painter.py` (`test_a_painters_page_that_...`)
+was run against each plant three ways:
+- **old:** on the trunk at 35bbd56f;
+- **first mend:** as 3ac7eda5 named it;
+- **now:** as this hash has it.
+
+Unplanted, each passed: the new one three times of three.
+
+| Planted | Old | First mend | Now |
+|---|---|---|---|
+| the page's own bound past the tool's wait (`PAGE_BOUND` 1.2) | caught: the wedged words | caught | caught |
+| the page's own bound gone | caught: the wedged words | caught | caught |
+| the tool answers 0.7 s after the page has failed it | caught: `< 1.0` | **missed** | caught: `< 3.0` |
+| the tool waits a held page out | caught: the page's late picture | caught | caught |
+| the wedged words 2.5 s after the tool's wait | caught: `< 3.0` | **missed** | caught: `< 3.0` |
+| a wedged browser handed the next picture all the same | caught: the page's picture | caught | caught |
+| every refusal after the wedge 0.3 s late | caught: `< 0.1` | **missed** | caught: `< 0.25` |
+
+## 2. The three times now
+
+- **A paint never resolved,** cut off by the page's own bound inside the tool's wait.
+  - The tool's wait is now 3 s, so the page's bound is 2.4 s.
+  - It asserts `2.3 <= t < 3.0`: 0.6 s past the page's bound, where the old had 0.2 s past
+    0.8 s.
+  - Measured 2.404 to 2.406 s. The overhead over the page's bound was up to 60 ms at a load of
+    17 to 18 (section 3 of the report below): the margin is ten times that.
+  - The test takes 1.6 s longer.
+- **A page held three seconds,** refused after the tool's one second: `0.9 < t < 3.0` as before.
+  - That is 2 s past its wait. Measured 1.000 to 1.003 s here, and up to 1.024 s at load 17 to
+    18.
+- **Every picture after the wedge,** refused at once.
+  - No job reaches the page: its queue stays empty, a check the old test had not.
+  - The refusal comes in under 0.25 s (it was 0.1 s). Measured 0.000 s here and at load 17 to 18.
+- `docs/dev/TuningNotes.md`, "Carried fault 139", has the plants and the measures.
+
+## 3. Runs
+
+On 87643d2c, with its tree on the path:
+- `tests/test_painter.py` and `tests/test_pictures.py`, fast and slow (`--slow`), four workers:
+  12 passed.
+- The plants (section 1).
+- `ruff check` and `ruff format --check` pass.
+
+Then the trunk merged at df12365a as the last act: package 147's heights' tiles out of the
+rules' fingerprint (`freesail/core/world.py`), its tests, and the owner's notes. Nothing of it
+meets this hash's files. On the merged tree:
+- `tests/test_replay.py`, `tests/test_heights.py`, `tests/test_coast.py` and the two files above,
+  fast and slow, four workers: 102 passed.
+- The rules' fingerprint is the trunk's new stamp, 4500447425947e23: this hash moves nothing of
+  it.
+
+## 4. Step 3, and step 9's whole run (nudge 269 asked)
+
+- **Step 3 stands merged on my branch, not yet named.**
+  - It has merged this hash's first naming (3ac7eda5) and, with it, the trunk at 6943e905.
+  - The station gale and Ushant under her lee were sailed again on it, old beside new. Both are
+    the trunk's day with step 3's colours line, as at the last two merges.
+  - The merchant passage's three pins, moved by both sides, are measured: 3153 lines, digest
+    4ff726816de47480; the fake captain's 3765b77fc3728c71.
+  - It takes this hash's second naming next, then the trunk, its own tests, and is named. That
+    is today, under nudge 269's rules: lint and the tests it adds or touches.
+- **Then A2 (step 3b), B, C and D,** each built on the last:
+  - B's steps 4 and 5 and C's step 6 are built;
+  - step 3b, step 7 and D's steps 8 and 9 are to build.
+- **Step 9's whole run:** not before 20 December. I expect it on 21 December, said with the
+  doubt a forecast of building three steps carries.
+
+# Carried fault 139: the pictures test's wait for the door, a hash of its own (report)
+
+The pilot's builder, 18 December 2026, for the lead. The orders are the lead's nudges 267 and 268,
+as the coordinating session passed them on: fault 139's mend now, as a small hash of its own cut
+from the trunk, ahead of step 3; test-only if it can be. It is test-only.
+
+## In a line
+
+Tests only. The painter draws its first chart and ship's view before the door's wait; the wait is a
+tripwire of 120 s; a fixture per test stands the watcher down, passed or failed; and the wedged
+page's three times are read by what they are. At a load of 17 to 18 on four cores the trunk failed
+the two tests in two rounds of three, in the check's words, and the mend passed every round. The
+hash is this branch's head: the trunk merged at 6943e905, last.
+
+## 0. The hash
+
+- **`pkg-135-f139`,** the name nudge 268 offered, so that it can be watched.
+  - Cut from the trunk at 35bbd56f.
+  - 86cc2d5e: the mend, `tests/test_pictures.py`, `tests/test_painter.py` and
+    `docs/dev/TuningNotes.md`.
+  - The commit after it: this report.
+  - Then the trunk merged at 6943e905 as the last act: the gate guide's eleven lines
+    (`docs/gates/README.md`), which no test reads. That merge is the hash named.
+- **Nothing outside `tests/` and the docs.** The rules' fingerprint (`core.world.fingerprint_of`,
+  on `freesail` and `data`) is the trunk's: 8d4500c7fc1b9113 on 35bbd56f and on 86cc2d5e.
+  - The move nudge 268 saw, 8d4500c7 to aaaa3192, was the tree the first mend was written on:
+    step 3's, merged with the trunk at a50438d5 (d868379e). Its code is step 3's: the sun served,
+    her lights and her colours by the hour.
+  - That first mend (8f04d44e, on d868379e) changed `tests/test_pictures.py` and the notes only,
+    and was never pushed. This hash carries the same change to `tests/test_pictures.py`, with
+    the tripwire raised to 120 s by the trunk's measures (section 1).
+  - Step 3 will take this hash by merge, in place of its own copy.
+
+## 1. The painter first, and the wait a tripwire: both
+
+**How measured.** A scratch plugin (not committed) timed every wait by the machine's clock in
+the three files, and the painter's own steps beneath them. Three rounds; in each the trunk
+(35bbd56f) and the mend ran at once, four workers each, beside two runs of mine. Load is the load
+average over five minutes, on four cores: 17 to 18 through all three.
+
+- **The trunk failed as the check did, in two rounds of three:** the API door's test "did not
+  get there in time", then the bridge's "No station is offered in this session". Its wait took
+  29.6 to 39.2 s.
+  - A wait that passes its bound runs on while the World's lock is held by a picture being drawn,
+    so it measured more than its thirty seconds.
+  - Inside it the painter's first picture took 9.5 to 16.0 s: its browser started and the game's
+    chart sent to its page.
+- **The painter is started first.** The module's `painter` fixture has the server's own painter
+  draw the watcher's chart and ship's view, each held to a picture's floors, before any test's
+  timed wait. There it took 9.3 to 15.3 s.
+- **The wait is a tripwire, `DOOR_WAIT_S`, 120 s.**
+  - With the painter first, the wait still took 16.8 to 27.1 s at this load. That is the door's
+    own part, older than the seats' step:
+    - the station's first turn after its consent;
+    - the game's sample before its stand-by.
+  - Earlier, on step 3's tree, the same plugin timed those two parts:
+    - in one worker, 0.5 s and 4.2 s;
+    - at a load of 13, 5.9 to 8.1 s and 4.6 to 5.4 s.
+  - The lead's 16 to 19 s with six busy loops is the same part.
+  - 120 s is 4.4 times the slowest wait measured, and 7.5 times the painter's slowest first
+    picture (16.0 s).
+  - The first mend's 90 s was set at a load of 13 to 14; at 17 to 18 it was only 3.3 times.
+  - The failure keeps its words: "the door did not get there in time".
+- **The mend passed every round:** 21 of 21 in the three files, three times.
+
+## 2. The station stood down after each test: by a fixture per test on the module's game
+
+- **Not in the module fixture's own teardown.** The shared game (`game`, module-scoped) tears
+  down once, after the module's last test: too late for the second.
+- **`watcher_free`, a fixture per test on the shared game:**
+  - after each test, passed or failed, it stands the watcher down if the station is still held;
+  - it joins the door's thread the test handed it (30 s, asserted; measured 0.0 s);
+  - it asserts the station free.
+  - The bridge's test's own `finally`, with the same stand-down, has gone into it: the rule is
+    in one place.
+- **Old beside new.** A scratch plugin cut the first test's wait to one second, so that it failed
+  at the wait as on the cloud.
+  - On the trunk the bridge's test then failed in the check's words: "No station is offered in
+    this session: The station of the watcher is held by made-up-model-7, through the API door".
+  - With the mend it passed, and the teardown raised nothing.
+
+## 3. Every wait by the machine's clock in the three files, and the three bounds named
+
+Measured at load 17 to 18, the trunk beside the mend, three rounds each. "Asserted" means the
+test fails when the bound is passed. Lines are the hash's.
+
+| Where | What it waits for | Bound | The trunk | The mend | Done |
+|---|---|---|---|---|---|
+| `test_pictures.py:118` | the game's server started on its port | 20 s, asserted | 0.49 to 1.13 s | 0.94 to 1.13 s | left |
+| `test_pictures.py:127` | the server's thread at the module's end | 10 s, not asserted | 0.24 to 0.87 s | 0.31 to 0.59 s | left |
+| `test_pictures.py:133`, `DOOR_WAIT_S` | the API door to its station's stand-by | 30 s, then 120 s, asserted | 29.6 to 39.2 s; failed twice | 16.8 to 27.1 s | the tripwire (1) |
+| `test_pictures.py:197` (new) | the painter's first chart and ship's view, in the fixture | the painter's own (below) | 9.5 to 16.0 s for the chart, inside the wait | 9.3 to 15.3 s, and 0.9 to 1.5 s | before the wait (1) |
+| `test_pictures.py:216` (new) | a door's thread after its stand-down | 30 s, asserted | (none) | 0.0 s | new (2) |
+| `test_pictures.py:354` | the API door's thread after its stand-down | 30 s, asserted | 0.0 s, the round it passed | 0.0 s | left |
+| `test_pictures.py:457` | the MCP bridge's four calls in their thread | 90 s, asserted | up to 0.98 s | 1.02 to 1.88 s | left |
+| `test_pictures.py:433` | the bridge's `wait=5.0`, a held call's wait for a turn | 5 s | not reached: no call of the script is held | | left |
+| `test_pictures.py:341` | the door's `poll_wait=0.5` | a poll's interval, no bound | | | left |
+| `test_painter.py:381` | the real painter's two hulls' pictures, through the desk | the painter's own (below) | first 7.3 to 8.4 s, later at most 1.20 s | first 6.8 to 7.5 s, later at most 0.88 s | left |
+| `test_painter.py:413` | the real painter closed, its thread joined | 10 s, not asserted | 0.16 to 0.30 s | 0.10 to 0.27 s | left |
+| `test_painter.py:526` | the stand-in page's first picture, its browser started | 5 s, and 30 s for the start | 3.3 to 5.4 s | 3.4 to 4.5 s | left |
+| `test_painter.py:537` | a paint that never resolves, cut off by the page's bound (0.8 s of the tool's 1 s) | was `< 1.0`; now `>= 0.75` | 0.808 to 0.827 s | 0.81 to 0.86 s | read by what it is |
+| `test_painter.py:548` | a page held three seconds, refused after the tool's 1 s | was `0.9 < t < 3.0`; now `> 0.9` | 1.000 to 1.024 s | 1.004 to 1.024 s | read by what it is |
+| `test_painter.py:552` | every picture after the wedge, refused at once | was `< 0.1`; now no job reaches the page, and `< 1.0` | 0.000 s | 0.000 s | read by what it is |
+| `test_painter.py:555` | the stand-in canvas closed, its thread joined | 10 s, not asserted | 1.97 to 2.20 s | 2.03 to 2.16 s | left |
+
+**The painter's own bounds, which these tests reach** (`freesail/ui/painter.py` and
+`freesail/agents/pictures.py`; the engine's, not the tests'):
+
+| Bound | What it bounds | The trunk | The mend |
+|---|---|---|---|
+| `START_WAIT_S`, 30 s | its browser started and its page ready | 3.3 to 9.1 s | 3.4 to 8.3 s |
+| the same, 30 s | the game's chart sent to the page, once a game | 3.3 to 7.7 s | 2.9 to 6.7 s |
+| `PAINT_WAIT_S`, 5 s | each later picture | at most 1.20 s | at most 1.49 s |
+
+- **`tests/test_view_payload.py` holds no wait by the machine's clock.** Its client is the
+  in-process test client: no thread, no browser, no clock.
+- **The three bounds the other reader named are read by what they are.** Each upper bound is
+  carried by the words, which the test already asserts:
+  - a tool's wait that ran out says the wedged words, not the page's failure;
+  - a tool that waited out the page's held thread would hand back the page's late picture.
+  - So the hang asserts that the page's own bound ran (`>= 0.75`), and the wedge that the tool's
+    whole second was waited (`> 0.9`).
+  - "At once" asserts that no job reached the page (its queue stays empty), and under a fifth of
+    the five seconds it would wait.
+  - None is loosened: each claim is held by what makes it true, and not by how fast the machine
+    is. Over their own seconds, the old bounds measured up to 60 ms.
+- **One to weigh, the engine's and not the tests':** `PAINT_WAIT_S`, five seconds for each later
+  picture.
+  - At load 17 to 18 the slowest picture took 1.49 s: the fixture's ship's view, the first after
+    the chart.
+  - A picture past it marks the browser wedged for the server's life (nudge 258).
+  - It is left; it has not been met here.
+- The painter's start and chart are left: their slowest, 9.1 s and 7.7 s, are under a third of
+  their thirty seconds.
+
+## 4. Runs on the hash
+
+All on 86cc2d5e, with its tree on the path (`freesail.__file__` printed), four workers, beside
+step 3's and hash B's slow runs.
+
+| Run | Tests | Result |
+|---|---|---|
+| the three files and `tests/test_ship_gl.py` (which takes the pictures test's game), fast and slow (`--slow`) | 67 | 67 passed |
+| every test that opens Chromium (`--slow`) | 80 | 80 passed |
+| the three files, three rounds beside the trunk (section 1) | 21 each | 21 passed, each round |
+| the pictures test with its first wait cut to one second (section 2) | 2 | the first failed as cut; the bridge's passed |
+
+- `ruff check` and `ruff format --check` pass on both test files.
+- No harbour or browser test of the base failed on a tree with these files. The trunk's own two
+  pictures tests failed beside it, under the same load (section 1).
+
+## 5. Files
+
+- `tests/test_pictures.py`: the `painter` fixture's first pictures, `DOOR_WAIT_S`, the
+  `watcher_free` fixture, and the bridge's test's stand-down moved into it.
+- `tests/test_painter.py`: the wedged page's three times, read by what they are.
+- `docs/dev/TuningNotes.md`: "Carried fault 139", old beside new.
+- This report, at the head of `docs/design/Report-Package135.md`.
+- The trunk's merge brings `docs/gates/README.md` alone.
+
+## 6. Step 3, where it stands (nudge 265 asked)
+
+- **Its tiers finished** at 06:00 on 7fc11fc6, before nudge 265; its own report will give them.
+- **Merged with the trunk at a50438d5 (d868379e, not yet pushed).**
+  - The station gale and Ushant under her lee were sailed again, old beside new: no pin moved.
+  - The run of what that merge could touch is nearly done: the fast part, 90 files, 3,847
+    passed, 1 xfailed (decision 60's).
+- **Its own test, the same kind as this fault.** Its frame test asked for more than twenty frames
+  drawn in four seconds, and drew 19 on that run. It is mended in step 3's own tree, in the same
+  manner: four seconds and on until twenty-one frames, within a minute.
+- **The trunk since (acaa7d02, now 35bbd56f) meets step 3 in three pins:** the merchant passage's
+  lines and digest, and the fake captain's digest (`tests/test_known_truths.py`).
+  - Step 3's colours by the hour and package 134's let-go both moved them.
+  - Sailed on the trunk, on step 3 and on the merged tree: the merchant passage is 3151 lines on
+    the trunk, 3146 on step 3 and 3153 merged. The fake captain is 3163, 3158 and 3165.
+  - The digests and the lines' classes go in step 3's report.
+- **Step 3 will merge this hash, then the trunk,** and run again what the merges touch: the
+  polacre's and the road's tests, step 3's own, and the known truths.
+  - That is some four to five hours on this machine as it is loaded.
+  - It is to be named this evening, 18 December, unless the trunk moves under it again.
+
 # Package 135, step 2 once more: a man in a boat is on neither ship (report)
 
 The pilot's builder, 18 December 2026, for the lead. The brief is the lead's nudge 260 (trunk
