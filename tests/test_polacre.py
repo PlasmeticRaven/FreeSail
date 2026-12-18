@@ -847,14 +847,19 @@ def test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within_truth_
     "Hove to" is said in her band (the lead's nudge 232, rule 1), and from the line she lies in
     truth 12's band the quarter hour after, never told, as the heave-to's own measure reads her.
 
-    Measured on her branch with the heave-to merged (bdd22157; seed 7, her settle from the
+    Measured with her fore lateen's clew on her rail (the owner's P-9; seed 7, her settle from the
     scenario's 04:00, as her own row below), her canvas's reefs in after the order, then her speed
     at +300 s from `heave to` and the most and her head off the wind over the ten minutes after:
-    the trader 0.37 kn, at most 0.54, 52.0 to 59.6 degrees in 8 kn; reefed in 620 s, 1.03, 1.02,
-    52.5 to 55.9 in 15; reefed in 768 s, 1.32, 1.32, 54.1 to 55.9 in 25; the polacre of war 0.43,
-    0.55, 52.8 to 59.4 in 8; reefed in 466 s, 0.99, 0.99, 53.8 to 56.0 in 15; reefed in 587 s,
-    1.33, 1.33, 54.4 to 55.9 in 25. "Hove to" said 134, 241 and 291 s from the order on the trader,
-    128, 227 and 282 s on the polacre of war. Old (55622aea): the trader 0.85 kn, at most 1.12,
+    the trader 0.37 kn, at most 0.52, 51.9 to 59.3 degrees in 8 kn; reefed in 620 s, 1.02, 1.02,
+    52.5 to 56.6 in 15; reefed in 773 s, 1.32, 1.34, 54.1 to 58.1 in 25; the polacre of war 0.43,
+    0.54, 52.8 to 59.2 in 8; reefed in 468 s, 0.99, 0.99, 53.8 to 57.1 in 15; reefed in 588 s,
+    1.33, 1.45, 54.2 to 58.8 in 25. "Hove to" said 135, 241 and 290 s from the order on the trader,
+    129, 227 and 281 s on the polacre of war. Before it (the heave-to merged, bdd22157, its clew
+    on her deck): the trader 0.37, 0.54, 52.0 to 59.6 in 8; reefed in 620 s, 1.03, 1.02, 52.5 to
+    55.9 in 15; reefed in 768 s, 1.32, 1.32, 54.1 to 55.9 in 25; the polacre of war 0.43, 0.55,
+    52.8 to 59.4 in 8; reefed in 466 s, 0.99, 0.99, 53.8 to 56.0 in 15; reefed in 587 s, 1.33,
+    1.33, 54.4 to 55.9 in 25; said 134, 241 and 291 s, and 128, 227 and 282 s. Old (55622aea): the
+    trader 0.85 kn, at most 1.12,
     56.8 to 62.5 degrees in 8; 0.99, 0.99, 53.2 to 54.4 in 15; 1.30, 1.30, 53.3 to 54.6 in 25; the
     polacre of war 0.97, 1.20, 57.3 to 61.8 in 8; 0.97, 0.97, 54.1 to 54.7 in 15; 1.32, 1.32, 53.4
     to 54.8 in 25. Older (before her lying-to canvas, unreefed in every wind): the trader 0.43 kn at
@@ -904,29 +909,32 @@ def test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within_truth_
 # 55622aea the hour alone moved the 8-kn rows: from 10:00 her settle gave the engine's 147 s and
 # 150 s, where from 04:00 it gave 141 s and 151 s. The pins are her own measure from 04:00, so the
 # sixth carries none of that difference. With the heave-to merged, in 15 kn the guard's 10:00
-# gives the same seconds as her 04:00 (tests/test_heave_to_guard.py: 860 s and 693 s).
+# gives the same seconds as her 04:00 (tests/test_heave_to_guard.py: 860 s and 695 s).
 # Measured on her branch with the heave-to merged (bdd22157, the lead's rules of nudges 232 to 234:
 # "Hove to" said once she is in her band a minute together, her mizen lateen worked); old beside
 # new in docs/dev/TuningNotes.md, her section. Old (55622aea, said by her way alone): the trader
 # 141, 196, 205, 211, 215, 759, 821, 917 and 1,018 s; the polacre of war 151, 205, 212, 217, 220,
 # 602, 653, 737 and 828 s.
+# Measured again with her fore lateen's clew on her rail (the owner's P-9, 2026-12-18): the rows
+# below. Before it (bdd22157, its clew on her deck): the trader 134, 144, 146, 147, 148, 797, 860,
+# 957 and 1,058 s; the polacre of war 128, 136, 137, 138, 138, 641, 693, 777 and 868 s.
 HEAVE_TO_ALONE_S = {
-    (HER, 8.0): 134,
-    (HER, 9.5): 144,
+    (HER, 8.0): 135,
+    (HER, 9.5): 145,
     (HER, 10.0): 146,
-    (HER, 10.5): 147,
+    (HER, 10.5): 148,
     (HER, 10.9): 148,
-    (HER, 12.0): 797,
+    (HER, 12.0): 798,
     (HER, 15.0): 860,
-    (HER, 20.0): 957,
-    (HER, 25.0): 1058,
-    (WAR, 8.0): 128,
+    (HER, 20.0): 956,
+    (HER, 25.0): 1062,
+    (WAR, 8.0): 129,
     (WAR, 9.5): 136,
     (WAR, 10.0): 137,
     (WAR, 10.5): 138,
-    (WAR, 10.9): 138,
+    (WAR, 10.9): 139,
     (WAR, 12.0): 641,
-    (WAR, 15.0): 693,
+    (WAR, 15.0): 695,
     (WAR, 20.0): 777,
     (WAR, 25.0): 868,
 }
@@ -950,24 +958,35 @@ def test_truth_7_722_heave_to_alone_she_is_said_hove_to_inside_truth_12s_band_an
     topsail and reef her foresail, to heave to under her lying-to canvas, and lays her to under it
     when they are done, her main staysail set, and the line names it (nudge 188).
 
-    Measured on her branch with the heave-to merged (bdd22157; seed 7, her settle from the
-    scenario's 04:00), "Hove to" said from the order, her speed and her head off the wind then, and
-    the most of her speed and her head over the quarter hour from the line: the trader 134 s, 1.00
-    kn, 51.3 degrees, at most 0.99, 46.2 to 59.6 in 8 kn; 144 s, 0.91, 51.6, 0.90, 46.5 to 59.3 in
-    9.5; 146 s, 0.88, 51.7, 0.87, 46.5 to 59.3 in 10; 147 s, 0.86, 51.7, 0.85, 46.5 to 59.2 in 10.5;
-    148 s, 0.83, 51.7, 0.82, 46.5 to 59.2 in 10.9; under her canvas 797 s, 1.23, 54.2, 1.22, 51.3 to
-    56.0 in 12; 860 s, 1.24, 54.6, 1.24, 52.2 to 55.9 in 15; 957 s, 1.27, 54.9, 1.27, 53.4 to 56.0
-    in 20; 1,058 s, 1.34, 54.9, 1.34, 54.1 to 55.9 in 25. The polacre of war 128 s, 0.95, 51.7,
-    0.94, 46.7 to 59.4 in 8; 136 s, 0.85, 51.8, 0.84, 46.8 to 59.2 in 9.5; 137 s, 0.82, 51.8, 0.82,
-    46.8 to 59.2 in 10; 138 s, 0.79, 51.8, 0.79, 46.7 to 59.2 in 10.5; 138 s, 0.78, 51.7, 0.77, 46.7
-    to 59.2 in 10.9; under her canvas 641 s, 1.22, 54.6, 1.21, 52.0 to 56.0 in 12; 693 s, 1.23,
-    55.0, 1.23, 52.9 to 56.0 in 15; 777 s, 1.28, 55.1, 1.27, 53.8 to 56.0 in 20; 868 s, 1.36, 55.1,
-    1.36, 54.4 to 55.9 in 25. Not one is out of 45 to 65 degrees for a second, nor told. Old
-    (55622aea, said by her way alone, ten minutes read from the line): the trader 141 s, 1.39 kn,
+    Measured with her fore lateen's clew on her rail (the owner's P-9, 2026-12-18; seed 7, her
+    settle from the scenario's 04:00), "Hove to" said from the order, her speed and her head off the
+    wind then, and the most of her speed and her head over the quarter hour from the line: the
+    trader 135 s, 0.99 kn, 51.3 degrees, at most 0.99, 46.2 to 59.3 in 8 kn; 145 s, 0.91, 51.6,
+    0.90, 46.5 to 59.1 in 9.5; 146 s, 0.88, 51.6, 0.88, 46.5 to 59.1 in 10; 148 s, 0.85, 51.7, 0.84,
+    46.6 to 59.1 in 10.5; 148 s, 0.83, 51.7, 0.82, 46.5 to 59.1 in 10.9; under her canvas 798 s,
+    1.23, 54.2, 1.22, 51.3 to 56.4 in 12; 860 s, 1.24, 54.6, 1.24, 52.2 to 56.6 in 15; 956 s, 1.27,
+    54.9, 1.27, 53.4 to 57.4 in 20; 1,062 s, 1.34, 54.9, 1.34, 54.1 to 58.0 in 25. The polacre of
+    war 129 s, 0.94, 51.7, 0.93, 46.7 to 59.2 in 8; 136 s, 0.85, 51.8, 0.84, 46.8 to 59.1 in 9.5;
+    137 s, 0.83, 51.8, 0.82, 46.7 to 59.1 in 10; 138 s, 0.79, 51.7, 0.79, 46.7 to 59.1 in 10.5; 139
+    s, 0.77, 51.7, 0.76, 46.7 to 59.1 in 10.9; under her canvas 641 s, 1.22, 54.6, 1.21, 52.0 to
+    56.7 in 12; 695 s, 1.23, 55.0, 1.23, 52.8 to 57.1 in 15; 777 s, 1.27, 55.1, 1.27, 53.8 to 58.1
+    in 20; 868 s, 1.35, 55.0, 1.45, 54.2 to 58.8 in 25. Not one is out of 45 to 65 degrees for a
+    second, nor told. Before it (the heave-to merged, bdd22157, its clew on her deck): the trader
+    134 s, 1.00 kn, 51.3 degrees, at most 0.99, 46.2 to 59.6 in 8 kn; 144 s, 0.91, 51.6, 0.90, 46.5
+    to 59.3 in 9.5; 146 s, 0.88, 51.7, 0.87, 46.5 to 59.3 in 10; 147 s, 0.86, 51.7, 0.85, 46.5 to
+    59.2 in 10.5; 148 s, 0.83, 51.7, 0.82, 46.5 to 59.2 in 10.9; under her canvas 797 s, 1.23, 54.2,
+    1.22, 51.3 to 56.0 in 12; 860 s, 1.24, 54.6, 1.24, 52.2 to 55.9 in 15; 957 s, 1.27, 54.9, 1.27,
+    53.4 to 56.0 in 20; 1,058 s, 1.34, 54.9, 1.34, 54.1 to 55.9 in 25. The polacre of war 128 s,
+    0.95, 51.7, 0.94, 46.7 to 59.4 in 8; 136 s, 0.85, 51.8, 0.84, 46.8 to 59.2 in 9.5; 137 s, 0.82,
+    51.8, 0.82, 46.8 to 59.2 in 10; 138 s, 0.79, 51.8, 0.79, 46.7 to 59.2 in 10.5; 138 s, 0.78,
+    51.7, 0.77, 46.7 to 59.2 in 10.9; under her canvas 641 s, 1.22, 54.6, 1.21, 52.0 to 56.0 in 12;
+    693 s, 1.23, 55.0, 1.23, 52.9 to 56.0 in 15; 777 s, 1.28, 55.1, 1.27, 53.8 to 56.0 in 20; 868 s,
+    1.36, 55.1, 1.36, 54.4 to 55.9 in 25. Old (55622aea, said by her way alone, ten minutes read
+    from the line): the trader 141 s, 1.39 kn,
     54.4 degrees in 8 kn, 196 to 215 s at 1.34 to 1.37 kn in 9.5 to 10.9, 759 to 1,018 s at 1.39 to
     1.43 kn in 12 to 25; the polacre of war 151 s, 205 to 220 s and 602 to 828 s; at most 1.55 kn
     and 49.4 to 62.5 degrees after the line. In 15 kn the heave-to's guard, from 10:00, gives the
-    same seconds as her row from 04:00: 860 s and 693 s (tests/test_heave_to_guard.py)."""
+    same seconds as her row from 04:00: 860 s and 695 s (tests/test_heave_to_guard.py)."""
     from tests.test_known_truths import events, knots, off_wind
 
     w = _settled(path, wind_kn)
@@ -1033,14 +1052,20 @@ def test_truth_7_722_from_every_road_of_her_table_she_is_hove_to_in_her_band_by_
     nudge 232, rule 1), and she lies in it the quarter hour after, not a second out, never told and
     never at the heave-to's limit ("in", the engine's word; its table had her in on all sixteen).
 
-    Measured on her branch with the heave-to merged (bdd22157), "Hove to" said from the order:
-    the trader close-hauled 141, 1,075, 1,137 and 1,762 s in 8, 12, 15 and 25 kn; abeam 508,
-    1,671, 1,847 and 2,811 s; on the quarter 199, 964, 1,012 and 1,181 s; dead aft 244, 991, 1,040
-    and 1,190 s. The polacre of war close-hauled 129, 642, 693 and 870 s; abeam 171, 680, 727 and
-    891 s; on the quarter 194, 682, 718 and 839 s; dead aft 372, 709, 741 and 870 s. At the line
-    0.40 to 1.40 kn and 51.3 to 57.4 degrees off; over the quarter hour after, at most 1.55 kn and
-    45.9 to 62.2 degrees. Her lying-to canvas from 12 kn (`LYING_TO_CANVAS_KN`). Old: no row; her
-    files were read on this table by the engine only, at e9ea7836 (nudge 227: "wait")."""
+    Measured with her fore lateen's clew on her rail (the owner's P-9, 2026-12-18), "Hove to" said
+    from the order: the trader close-hauled 141, 1,076, 1,137 and 1,744 s in 8, 12, 15 and 25 kn;
+    abeam 523, 1,672, 1,847 and 2,811 s; on the quarter 199, 964, 1,011 and 1,180 s; dead aft 244,
+    990, 1,040 and 1,189 s. The polacre of war close-hauled 129, 643, 694 and 870 s; abeam 171,
+    680, 726 and 890 s; on the quarter 194, 681, 718 and 838 s; dead aft 373, 708, 741 and 867 s.
+    At the line 0.40 to 1.43 kn and 51.2 to 58.1 degrees off; over the quarter hour after, at most
+    1.50 kn and 45.9 to 61.8 degrees. Before it (the heave-to merged, bdd22157, its clew on her
+    deck): the trader close-hauled 141, 1,075, 1,137 and 1,762 s; abeam 508, 1,671, 1,847 and
+    2,811 s; on the quarter 199, 964, 1,012 and 1,181 s; dead aft 244, 991, 1,040 and 1,190 s; the
+    polacre of war close-hauled 129, 642, 693 and 870 s; abeam 171, 680, 727 and 891 s; on the
+    quarter 194, 682, 718 and 839 s; dead aft 372, 709, 741 and 870 s; at the line 0.40 to 1.40 kn
+    and 51.3 to 57.4 degrees; over the quarter hour at most 1.55 kn and 45.9 to 62.2 degrees. Her
+    lying-to canvas from 12 kn (`LYING_TO_CANVAS_KN`). Old: no row; her files were read on this
+    table by the engine only, at e9ea7836 (nudge 227: "wait")."""
     from tests.test_lying_to_canvas import LIMIT, _in_band, _lines, _settled_on, _way_and_head
 
     world = _settled_on(ROOT / path, wind_kn, off_deg)
@@ -1122,11 +1147,13 @@ def test_truth_7_723_amener_en_paquet_her_upper_sails_lowered_onto_the_lower_yar
 # (`scripts.READING_TACK_KN`, 17 kn) she comes through by the head; from it, 17 itself included,
 # she is told at "ready about" that she may miss stays, and is brought round by the stern
 TACK_KN = (8.0, 12.0, 15.0, 17.0, 20.0, 22.0, 25.0)
+# Measured again with her fore lateen's clew on her rail (the owner's P-9, 2026-12-18): the rows
+# below; old beside new in the test's docstring.
 TACK_S = {
-    (HER, "tack ship"): (450, 459, 476, 542, 568, 592, 631),
-    (HER, "tack ship and leave the lateens"): (268, 206, 181, 373, 327, 299, 265),
-    (WAR, "tack ship"): (390, 361, 369, 415, 430, 448, 473),
-    (WAR, "tack ship and leave the lateens"): (250, 170, 166, 357, 315, 284, 250),
+    (HER, "tack ship"): (450, 459, 476, 542, 567, 593, 629),
+    (HER, "tack ship and leave the lateens"): (268, 206, 182, 368, 318, 294, 266),
+    (WAR, "tack ship"): (391, 363, 370, 415, 430, 448, 474),
+    (WAR, "tack ship and leave the lateens"): (249, 168, 166, 361, 311, 282, 250),
 }
 TACK_ROWS = [(path, order, kn) for (path, order) in TACK_S for kn in TACK_KN]
 # Her line at "ready about" from a fresh breeze, after the wind's words, as said on the trunk at
@@ -1140,6 +1167,7 @@ READY_ABOUT_SAID = (
 # to lie before the wind with the wind on that quarter and braced up on no tack (the lead's nudge
 # 240, B4), measured on the trunk merged at 11406063: the trader with her lateens shifted in 17 kn,
 # 169.5 degrees off. Every other row ends 63 to 82 degrees off, "braced up on the larboard tack".
+# With her fore lateen's clew on her rail (the owner's P-9): 169.0 degrees, the others 63 to 81.
 BEFORE_THE_WIND = {(HER, "tack ship", 17.0): "larboard"}
 
 
@@ -1160,13 +1188,17 @@ def test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the_stern
     by the stern ("Missed stays and wore round", fault 85). An end 150 degrees or more off the
     wind says she lies before it, on no tack (`BEFORE_THE_WIND`).
 
-    Measured (seed 7, her settle from the scenario's 04:00), the order to her tack's end, in 8, 12,
-    15, 17, 20, 22 and 25 kn: the trader, her lateens shifted, 450, 459, 476, 542, 568, 592 and
-    631 s; left, 268, 206, 181, 373, 327, 299 and 265 s; the polacre of war, shifted, 390, 361, 369,
-    415, 430, 448 and 473 s; left, 250, 170, 166, 357, 315, 284 and 250 s: each the same on the
-    trunk merged at 11406063 (the lead's nudge 257). The trader with her lateens shifted is said to
-    have fallen off as her tack ends in 8 kn (79 degrees off, two knots of way) and 20 kn (82
-    degrees, five knots); in 17 kn she ends 170 degrees off, "she lies before the wind, the wind on
+    Measured with her fore lateen's clew on her rail (the owner's P-9, 2026-12-18; seed 7, her
+    settle from the scenario's 04:00), the order to her tack's end, in 8, 12, 15, 17, 20, 22 and
+    25 kn: the trader, her lateens shifted, 450, 459, 476, 542, 567, 593 and 629 s; left, 268, 206,
+    182, 368, 318, 294 and 266 s; the polacre of war, shifted, 391, 363, 370, 415, 430, 448 and
+    474 s; left, 249, 168, 166, 361, 311, 282 and 250 s. Before it (its clew on her deck, the same
+    on the trunk merged at 11406063, the lead's nudge 257): the trader 450, 459, 476, 542, 568, 592
+    and 631 s, left 268, 206, 181, 373, 327, 299 and 265 s; the polacre of war 390, 361, 369, 415,
+    430, 448 and 473 s, left 250, 170, 166, 357, 315, 284 and 250 s. The trader with her lateens
+    shifted is said to have fallen off as her tack ends in 8 kn (78 degrees off, two knots of way;
+    79 before P-9) and 20 kn (81 degrees, five knots; 82 before); in 17 kn she ends 170 degrees
+    off, "she lies before the wind, the wind on
     her larboard quarter" (old, at aad5a402: "braced up on the larboard tack, ..., but she has
     fallen off: she lies 170° off the wind with three knots of way"); she is on the new tack. Old,
     her tack not pinned (the engine before the tack reading, 15 kn, her first commit's
