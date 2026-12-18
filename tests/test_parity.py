@@ -157,6 +157,11 @@ SNAPSHOT_BLOCKS = {
     "ships": "the reading `strangers` (each sail in sight: her bearing, her distance by "
     "estimation, what is made out of her, her name as the deck has it); her true place within "
     "sight the picture's alone (rule 6)",
+    # package 135, step 8: the seaway as the WebGL view draws it, each wave by its phase at her
+    # middle. The station reads the sea and her motion in words and numbers; the waves' drawn
+    # phases are what the picture alone shows (the lead's rule 6, declared)
+    "seaway": "the readings `sea` and `motion` (each train's height, period and bearing; her "
+    "roll, heave and roll period); the waves' drawn phases the picture's alone (rule 6)",
 }
 
 # The station's tools (`agents.tools.TOOLS`), each with the player's counterpart, or the
