@@ -55,6 +55,7 @@ def gl_game(tmp_path_factory):
 SHAPES = ((1280, 900), (700, 900), (1600, 640))  # the window's: the panel's shapes with it
 ORBIT_TILT_DEG, ORBIT_HOME_ZOOM, ORBIT_TURN_DEG = 4.0, 0.7, 0.4  # client/app.js's
 ORBIT_ZOOM_STEP = 0.0015
+ORBIT_LOW_M = 0.5  # client/shipgl.js's: the orbit's eye's least height above the water
 
 # every render's facing and the options that say what was drawn, and the record it gave
 WATCH = """() => {
@@ -390,6 +391,61 @@ def test_the_orbits_controls_are_on_the_panel_and_its_eye_is_moved_by_the_pointe
         assert [c["hidden"] for c in controls(plain)] == [True, True]
     finally:
         plain.close()
+
+
+# the orbit's eye as the view was last drawn from it, in her axes, metres (z up from the water),
+# and its tilt, radians; and the picture's top and bottom rows' colours
+EYE_DRAWN = """() => {
+  const cv = document.getElementById('ship-gl');
+  window.FreeSailApp.drawShip();
+  const v = cv.__shipgl.last.view, gl = cv.__shipgl.gl;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, row = y => {
+    const px = new Uint8Array(w * 4);
+    gl.readPixels(0, y, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const sum = [0, 0, 0];
+    for (let i = 0; i < w; i++) for (let k = 0; k < 3; k++) sum[k] += px[4 * i + k];
+    return sum.map(x => x / w);
+  };
+  return {eye: v.orbit ? v.orbit.eye : null, tilt: v.orbit ? v.orbit.tilt : null,
+          top: row(h - 1), bottom: row(0)};
+}"""
+
+
+def test_the_orbits_eye_is_never_drawn_under_the_water(gl_browser, gl_game):
+    """A drag upward tilts the orbit's eye down toward the water and no further: however far the
+    drag goes, the eye is held ORBIT_LOW_M above the water, looking up at her, and the sea is
+    drawn below her to the panel's foot (the page reader's nudge 279: planted, the eye went to
+    eighty degrees below, and the panel showed her hull from below, open, against the sky). The
+    page keeps the tilt the eye is held at, so a drag back down moves it at once."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.evaluate(WATCH)
+        pg.evaluate("() => window.FreeSailApp.drawShip()")
+        box = pg.locator("#ship-gl").bounding_box()
+        cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        for up in (50, 200, 800):
+            pg.mouse.move(cx, cy)
+            pg.mouse.down()
+            pg.mouse.move(cx, cy - up, steps=10)
+            pg.mouse.up()
+            drawn = pg.evaluate(EYE_DRAWN)
+            assert drawn["eye"][2] >= ORBIT_LOW_M - 1e-6, (up, drawn["eye"])
+            # the sea at the panel's foot, not the sky
+            apart = sum(abs(a - b) for a, b in zip(drawn["bottom"], drawn["top"], strict=True))
+            assert apart > 10, (up, drawn)
+        held = drawn["tilt"]
+        assert drawn["eye"][2] == pytest.approx(ORBIT_LOW_M, abs=1e-6), "held at the least height"
+        # ten pixels down: the eye rises from where it was held, not from where the drag went
+        pg.mouse.move(cx, cy)
+        pg.mouse.down()
+        pg.mouse.move(cx, cy + 10, steps=2)
+        pg.mouse.up()
+        risen = pg.evaluate(EYE_DRAWN)["tilt"]
+        assert math.degrees(risen - held) == pytest.approx(10 * ORBIT_TURN_DEG, abs=1e-6)
+        assert not pg.errors
+    finally:
+        pg.close()
 
 
 KEYS = [chr(c) for c in range(ord("a"), ord("z") + 1) if chr(c) != "g"]
