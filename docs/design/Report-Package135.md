@@ -1,3 +1,186 @@
+# Package 135, hash D where it stands: step 8, and C's readers' musts before step 9 (safe copy)
+
+The pilot's builder, 18 and 19 December 2026, for the lead. Hash D holds step 8 (the seaway) and
+will hold step 9 (the model's picture at the pilot's standard), on hash C (8f2ed8e3). Step 9 is
+not yet built. Pushed as a safe copy, not named, with the mends nudges 291 and 292 ask of C before
+step 9. The earlier reports below stand where this one does not speak.
+
+## In a line
+
+**A safe copy at this report's commit, on a99e4512** (`pkg-135-sea`); not named.
+- **Step 8 is built:** the seaway served as each wave train's phase at her middle, carried by her
+  way through the water; drawn in the WebGL view, she and each ship in sight riding it, her
+  rounds fired on the named roll. Its pictures s8-1 and s8-2; s8-3 (a down roll) is owed.
+- **C's four musts before step 9 (nudge 291):** three mended here (her drawing names her not;
+  the coast by night is the lookout's one rule; another ship's guns' books out of the payload);
+  the fourth, step 6's ships under the keys' door's key, is at the first merge of the trunk with
+  the keys in. **Until then C is not for a player** (section 2).
+- **C's page's two musts (nudge 292):** a failing ask backed off and bounded; every far ship on
+  the earth's curve. Both with tests that fail when they are taken out.
+- **B's page's must (nudge 291):** the flash test waits for the round itself, and with it a mend
+  of the page: on a held page a round at the last snapshot's tick was never drawn.
+- **Found by a test of should (e):** the game's own chart's tile caches broke under the coast's
+  asks made together; kept under a lock now.
+- **Nudge 288:** a signal's gun fired only from a gun cast loose and empty. **Nudge 289:** three
+  pictures of the stand-in from low by her. **Nudge 292:** the stand-in close in by day and at a
+  landfall's distance, for the owner (section 6).
+- **Runs:** lint and format; the touched files, 170 passed; the browser's files with the
+  frame, rounds, ships and cloth files, 192 passed; the browser plans, 13 of 13 (section 5).
+- **Carried fault 146:** truth 7-284 on Python 3.13 here, said again.
+
+## 0. The hash
+
+`pkg-135-sea`, from hash C's report (8f2ed8e3):
+- **55b884c9** merges the trunk at 21a9bed9.
+- **8cb0641d** step 8's engine part: `freesail/api/viewer_sea.py`, the seaway served
+  (`seaway`: each train's waves as phases at her middle, her motion, her way through the water,
+  her length and the named roll's doctrine), carried by her way through the water and not her
+  run over the ground; `tests/test_seaway.py`.
+- **9ea172fe** step 8's client: the seaway in the WebGL view, she and each ship in sight riding
+  it on the game's clock, her rounds on the named roll.
+- **b944baa8**, **a65c8bc6** a page test of the round on the named roll; the parity table's line;
+  pictures s8-1 and s8-2.
+- **96e7c151** nudge 288: a signal's gun fired only from a gun cast loose and empty.
+- **5b52714d** nudge 289: pictures s7-3, s7-4 and s7-5, the stand-in from low by her.
+- **c5ce26ea** the payload's signal round from guns cast loose and empty (nudge 288's rule; the
+  payload test had fired it from secured guns).
+- **8763d4ff**, **6e29a12e**, **5994d28c**, **f21827a8**, **8ee61e01**, **eddfe3d2** nudges 291
+  and 292 (sections 1 to 4).
+- **a99e4512** the two stand-in pictures for the owner (section 6).
+- This report on top of it.
+
+## 1. C's game side (nudge 291): what is served is what her people could see
+
+- **Must 1, her drawing names her not.** `/api/sail/<key>` served `queries.ship_graph` whole, her
+  name in it (the Renard by name at level 3; a far copy her ship file's name, the Lark and the
+  pilot cutters as "Sherbourne"). Now `viewer_ships.drawing`: the graph's fields by an exact set
+  (`DRAWING_FIELDS`: rig, hull, spars, sails, lines, groups, aliases, guns, ports, boats), her
+  boats by their part and length alone (a boat's name is her ship's). The ships' test reads the
+  drawing by that exact set (`tests/test_ships_in_sight.py`), so a field added later is a test
+  changed.
+- **Must 2, the coast by night.** One rule, `chart.land_seen_nm` (by day as given; at twilight
+  the more of the night's distance and half the day's; at night a mile, a league under a moon):
+  the lookout's sightings call it (the chart's in-sight rule, its figures moved into it, nothing
+  else changed), and the coast's reach calls the same function. Off Cartagena at noon land is
+  served to 13 miles and more; at half past eleven at night none beyond a mile (a league under a
+  moon). A test gives the function another figure and the coast follows it.
+- **Must 3, another ship's guns.** Her guns as an eye sees them (`SEEN_GUN_FIELDS`: housed, run
+  out or cast loose, the port shut, a pivot's training), never loaded, their count fired nor the
+  tick of the last; her rounds as they are fired (gun, tick, moment), not whether a signal's (a
+  blank and a shotted round look alike). Near and far alike.
+- **Must 4, step 6's key.** The ships are served under step 6's own key, random for the World's
+  life, beside the trunk's strangers' ids. They go under the keys' door's key at the first merge
+  of the trunk with the keys in (the keys are named again tonight). **Until then C is not for a
+  player.**
+- **Shoulds:** (a) her shot holes only within the near band (`HOLES_M`, her lines' 1,500 m); (b) a
+  far ship's copy runs out her guns on the side she shows us once the lookout has said so
+  (`Lookout._making_ready`'s record), housed before; (c) the stand-in shore at a fixed height
+  above the chart's datum, 6 m (above the high water of springs on the game's coasts, Falmouth's
+  5.3 m the highest; judgement), not the tide plus three; (d) a test that no land cell is served
+  under the horizon from the eye; (e) the coast's block cache under its own lock; (f) the coast
+  worked from her lookout's own height of eye.
+- **Found by (e)'s test:** eight coast asks at once broke the game's own chart's elevation tiles'
+  order ("list.remove(x): x not in list"): the coast is read outside the game's lock, as step 7
+  built it, and the chart's two tile caches were kept by no lock. They are kept under a module's
+  lock now (a chart in a checkpoint holds none), each tile read from the disk outside it. The
+  game alone, on one thread, keeps the same order as before.
+- **The step-7 tests' hour.** Their scenario's start, four in the morning, is twilight off
+  Cartagena in June, where the reach is now the night's rule's; their fixture is set at noon, and
+  by day their figures are as they were.
+- **Mays not done:** a lost ship served up to 59 s; land hiding a ship; the page never asking for
+  the coast again; the grid on an absolute lattice; the fixture's licence quoted whole (with step
+  9, as ruled).
+- **The question, the `ships` block:** in the page's snapshot alone. A seat reads `state`, the
+  readings and the log through `tools.call` (the bridge, the MCP and API doors): the lookout's
+  words and estimates, never the snapshot. The painter is handed the seat's own snapshot with the
+  block inside the server, to draw the seat's picture; what leaves it is the picture and the
+  tool's words.
+
+## 2. C's page (nudge 292)
+
+- **Must 1, a failing ask.** An ask of the coast or of a ship's drawing that fails (an answer not
+  ok, or none) is asked again only after a back-off doubling from a second to sixteen, and at
+  most six times in all; a coast's 404 still stops its asks at once. A test answers every coast
+  ask 500 and every drawing 404 for six seconds with the game running: at most four asks each,
+  spaced by the back-off, and the bound held over a hundred minutes of failing.
+- **Must 2, the earth's curve.** Set whenever a ship in sight or the coast is drawn, not only with
+  a coast (the pilot's lines); with her alone it is left out (her own length droops a fraction of
+  a millimetre on it). A test reads the scene's curve, the navigator's (1 - 0.13) / 2R, with a
+  cutter 15 km off and no coast, and her drop there, 15.6 m, lower than her deck stands.
+- **Should:** each ship drawn at her true bearing's side, her range (within a metre) and her
+  heading relative to ours, read from what the WebGL is handed against the game's truth worked
+  from the two positions; the two fixed waits (1.5 s, 0.5 s) replaced by a later effect (the
+  snapshot serving the ships taken and two frames after; two frames after the draw that would
+  ask).
+- **May not done:** a drawing let go with her key.
+
+## 3. B's page (nudge 291)
+
+- **Must 1, the flash test.** It waited two animation frames while the held page's clock eased
+  up to the round's tick, and a flash lives 0.15 s of the game's time (2.5 ms of real time at
+  sixty times). It now reads frame by frame until the round itself is drawn: the SVG's flash and
+  plume with the switches off, the WebGL's own with them on. **And a fault of the page it found:**
+  on a held page the action's frames stopped at the first frame, which came before the eased
+  clock reached the round's tick, and no later snapshot started them again, so the round was
+  never drawn. The frames go on now while a round is yet to come. 5 runs of 5 here; with the
+  frames' mend taken out it fails every run.
+- **Ruling 3:** the view's settings say in one sentence that with the flashes or the smoke off
+  the fixed view still shows today's drawn smoke and the orbit none.
+- **Shoulds not done (with step 9):** a round's flash and smoke at its own gun and side; smoke to
+  leeward; smoke's life; a flag streaming to leeward; a night signal gone when hauled down and not
+  at night strength by day. **Mays not done:** a flash drawn two frames at any clock rate.
+
+## 4. Planted faults (each in a tree of its own, one at a time)
+
+| Plant | Caught by |
+|---|---|
+| the coast's reach not the night's rule | the coast by night |
+| the coast from a fixed 25 m eye | her lookout's eye and nothing under the horizon |
+| the stand-in at the tide plus three | the stand-in above the datum |
+| no horizon test | her lookout's eye and nothing under the horizon |
+| her drawing whole, her name in it | the ship in sight served where she truly lies |
+| her guns' books served | her guns as an eye sees them |
+| her shot holes at any range | her shot holes within the near band |
+| a far copy's guns left housed | a far ship's guns as the lookout made them out |
+| the action's frames stopped before a round to come | the flash test, every run |
+
+
+## 5. Runs
+
+All with the tree on the path (`freesail.__file__` printed), on a99e4512's code (eddfe3d2),
+four workers, Python 3.13 here.
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree.
+- **The files the hash touches, fast tier:** the ships in sight, the coast, the payload, the
+  seaway, the signal's guns, the chart, the lookout, the practice lookout, the islands and the
+  parity table: 170 passed.
+- **The browser's files** (rule 1), fast and slow: `tests/test_ship_gl.py`,
+  `tests/test_harbour.py`, `tests/test_page_keys.py`, and the view's frame, rounds, ships and cloth
+  files: 192 passed in 193 s.
+- **The browser plans** (nudge 290's new rule 1, the view's steps among the hashes it covers),
+  `tests/test_browser_probe.py --slow`: 13 passed in 258 s.
+- **The flash test** 5 runs of 5 (section 3).
+- **Not run here:** the fast tier whole and the slow tiers (the hash is a safe copy, step 9 to
+  come); step 9's whole-suite run stays forecast for 21 December.
+- **Carried fault 146:** truth 7-284 on Python 3.13, not among the files run here.
+
+## 6. The stand-in pictures (nudge 292, for the owner)
+
+Asked by nudge 292, for the owner to judge the stand-in by. Off Cabo Tinoso, where the chart has
+land and no layer of heights is built (the coast served there all stand-in but a few cells), by
+day at ten in the morning, in the orbit low by her (tilt 2 degrees, zoom 0.55, the nearest the
+view has to the deck's eye), her heading west so that the land lies beyond her; the stand-in
+shore at its new 6 m above the chart's datum:
+- `docs/design/pictures/package135-step7/s7-6-stand-in-close-in-by-day.webp`, two kilometres
+  off: the shore a low even band, the cape a plain rounded rise at its height, flat-shaded a shade
+  hazier than built land.
+- `docs/design/pictures/package135-step7/s7-7-stand-in-at-a-landfall.webp`, fifteen kilometres
+  off, where a landfall is made: nothing of it is picked out; the low shore and the cape alike are
+  lost in the view's haze at that distance. That is the stand-in's plainest want: at a landfall
+  it shows nothing a seaman would raise.
+- **Off Falmouth, where the reader saw a level grey band,** every cell served is built land (the
+  chart's heights are built there); its flatness is the built heights' seen from her, not the
+  stand-in's, and is for the coast's own measure, not the stand-in's.
+
 # Package 135, hash C named: steps 6 and 7, the ships and the coast, and three readers' mends
 
 The pilot's builder, 18 December 2026, for the lead. Hash C holds step 6 (the ships in sight,
