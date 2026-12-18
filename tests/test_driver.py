@@ -1465,9 +1465,10 @@ def test_the_words_of_the_driver_in_the_sail_room_and_of_plain_sail_with_it_bent
     ship = frigate_with_driver()
     runner = _bare(ship)
     assert _refusal(ship, "set the driver") == (
-        "The mizzen driver is unbent, in the sail room, with the mizzen course bent in its place; "
-        "'shift the mizzen for the driver' shifts it."
-    )
+        "The driver is unbent, in the sail room, with the mizzen bent in its place; 'shift the "
+        "mizzen for the driver' shifts it."
+    )  # her own names, as the order names them (the follow-up's reader: "the mizzen driver ..."
+    # with "'shift the mizzen for the driver'" in one line)
     orders.handle(ship, "shift the mizzen for the driver")
     _run(runner, ship)
     assert ship.sails[DRIVER].state is SailState.FURLED
@@ -1476,8 +1477,8 @@ def test_the_words_of_the_driver_in_the_sail_room_and_of_plain_sail_with_it_bent
     runner = _bare(ship)
     # old: "the mizzen course is unbent; there is no sail on the yard. Bend one first"
     unbent = (
-        "the mizzen course is unbent, in the sail room, with the mizzen driver bent in its place; "
-        "'shift the driver for the mizzen' shifts it"
+        "the mizzen is unbent, in the sail room, with the driver bent in its place; 'shift the "
+        "driver for the mizzen' shifts it"
     )
     for text in ("set plain sail", "make all sail"):
         _kind, words, _data = orders.handle(ship, text)

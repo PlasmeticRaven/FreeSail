@@ -1488,9 +1488,11 @@ def test_nudge_263_in_a_fresh_breeze_she_is_told_to_leave_her_lateens_and_rises_
     said = _fresh_breeze_tack("tack ship", tmp_path / "shift")
     assert (
         "The wind 20 knots, a fresh breeze: she may miss stays in it, and missing them she most "
-        "often comes round by the stern; 'tack ship and leave the lateens' brings her round as "
-        "often and sooner, her lateens left on the bad hand."
+        f"often comes round by the stern; {scripts.LEAVE_LATEENS_SERVES}."
     ) in said, said
+    # moved (the words' follow-up, its reader's finding 6): the practice order that leaves them in
+    # the tack in hand; old, "...; 'tack ship and leave the lateens' brings her round as often and
+    # sooner, her lateens left on the bad hand.", which given then was a second tack
     rise = [x for x in said if x.startswith("Rise ")]
     assert rise and rise[0].startswith("Rise main tack and sheet. Let go and haul."), rise
     assert not [x for x in said if "fore tack" in x], said
@@ -1559,7 +1561,8 @@ def test_xebec_2_her_head_through_the_wind_her_own_canvas_is_named(tmp_path):
     over to windward is let draw on the new tack, as the tack does there, and is said so. Before,
     the xebec, who has no head sail, was told "the head sails aback pay her off" (her tack in 22 kn
     on her builder's branch; on it now, "Her head is through the wind; the mizen is let draw on the
-    new tack.")."""
+    new tack."). Read at the script's own words (`_through_words`), as no shape here hangs in stays;
+    her own files say the line in her tack in 22 kn."""
     from tests.test_known_truths import make
     from tests.test_lateen_gale import xebec_shape_doc
 
@@ -1581,3 +1584,35 @@ def test_xebec_2_her_head_through_the_wind_her_own_canvas_is_named(tmp_path):
                 break
         (tack,) = tacks
         assert tack._through_words() == said, (path, tack.heads, tack.booms)
+
+
+@pytest.mark.parametrize("name", ["tartane", "coastguard-tartane"])
+def test_reader_2_6_the_order_the_warning_names_serves_the_tack_in_hand(name):
+    """The follow-up's reader, its finding 6: the warning at "ready about" names the order that,
+    given next, serves the tack in hand: her practice for stays (`leave the lateens in stays`),
+    which a tack whose lateens have not begun their change reads. The tartane in 17 kn, the order
+    given as she is told: tacked with her lateens on their masts in her measured tack with them
+    left (92 s; 621 s shifted). Before, the line named `tack ship and leave the lateens`, which
+    given then was a second tack: tacked at 621 s and then back onto her old tack at 712 s."""
+    import re
+
+    from tests.test_polacre import _settled
+
+    world = _settled(f"data/ships/{name}.yaml", 17.0)
+    start = world.clock.tick
+    assert world.submit("tack ship").kind == "order.accepted"
+    warned = None
+    for _ in range(5):
+        world.tick()
+        said = [e.text for e in world.log if e.tick > start and e.kind == "ship.tack_warned"]
+        if said:
+            warned = said[0]
+            break
+    assert warned is not None
+    (order,) = re.findall(r"'([^']+)', given now", warned)
+    assert world.submit(order).kind == "ship.lateen_practice"
+    world.run(200)
+    ends = [e for e in world.log if e.tick > start and e.kind in ENDS]
+    assert [e.kind for e in ends] == ["ship.tacked"], [(e.kind, e.text) for e in ends]
+    assert ends[0].text.endswith("the lateens on their masts."), ends[0].text
+    assert abs((ends[0].tick - start) - 92) <= 92 / 6, ends[0].tick - start

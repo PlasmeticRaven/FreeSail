@@ -261,15 +261,21 @@ def shift_that_serves(ship: Ship, spares: list[Sail], vocab: Vocabulary) -> str 
     """The shift of the largest of these spares for the sail bent in its place, as said in her own
     names (`shift the mainsail for the small mainsail`), where that sail is whole and the grammar
     takes the order for the two and her sail room holds one to bend (`SailRoom.choose`): an order
-    that given next is carried out, unbending the one and swaying the other aloft. None where none
+    that given next is carried out, unbending the one and swaying the other aloft. Never one with
+    work given on either sail already, begun or waiting (`_in_hand`; the reader of the words'
+    follow-up, its finding 2: the shift given and in hand was named again, and given again it
+    failed); a blown-out large sail is shifted where it hangs, and is named. None where none
     serves."""
     from freesail.evolutions.runner import part_name  # local import to avoid a cycle
 
     stores = sail_room(ship)
+    busy = _in_hand(ship)
     for spare in sorted(spares, key=lambda sl: -sl.area_m2):
         large = _in_its_place(ship, spare)
-        if large is None or large.state is SailState.BLOWN_OUT or large.wrecked:
+        if large is None or large.wrecked:
             continue
+        if spare.id in busy or large.id in busy:
+            continue  # its shift, or other work on the large one, in hand already
         line = f"shift the {part_name(ship, large.id)} for the {part_name(ship, spare.id)}"
         try:
             order = parse(ship, line, vocab)
@@ -283,14 +289,24 @@ def shift_that_serves(ship: Ship, spares: list[Sail], vocab: Vocabulary) -> str 
 def sail_room_words(ship: Ship, spares: list[Sail], vocab: Vocabulary) -> str:
     """What she has to bend in place of what is bent, and the order that serves
     (`in_place_spares`, `shift_that_serves`): "her sail room holds the small foresail, the small
-    mainsail and the small mizen, each bent in its large one's place: 'shift the mainsail for the
-    small mainsail' shifts it"."""
+    mainsail and the small mizen, each to be bent in its large one's place: 'shift the mainsail
+    for the small mainsail' shifts it"."""
     from freesail.evolutions.runner import part_name  # local import to avoid a cycle
 
     names = errors.join_names([f"the {part_name(ship, sl.id)}" for sl in spares], "and")
-    held = f"her sail room holds {names}, each bent in its large one's place"
+    each = (
+        "each to be bent in its large one's place"
+        if len(spares) > 1
+        else "to be bent in its large one's place"
+    )
+    held = f"her sail room holds {names}, {each}"
     line = shift_that_serves(ship, spares, vocab)
-    return f"{held}: '{line}' shifts it" if line else held
+    if line:
+        return f"{held}: '{line}' shifts it"
+    busy = _in_hand(ship)
+    if any(sl.id in busy or getattr(sl, "in_place_of", None) in busy for sl in spares):
+        return f"{held}; the shift given is in hand"
+    return held
 
 
 def no_storm_staysails(ship: Ship, vocab: Vocabulary) -> str:
@@ -633,11 +649,11 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
 def _storm_canvas_offered(ship: Ship) -> str:
     """At her last lateen, the storm canvas she carries in its stead, offered before the order
     that leaves her under bare poles: "; her sail room holds the small foresail, the small
-    mainsail and the small mizen, each bent in its large one's place: 'shift the mainsail for the
-    small mainsail' shifts it" (`sail_room_words`), which given next is carried out; "" where her
-    storm canvas has nothing in the sail room to bend (the lead's nudge 290, the xebec's §38.7:
-    "the gale's road leads her to bare poles and never offers her the storm canvas she carries").
-    """
+    mainsail and the small mizen, each to be bent in its large one's place: 'shift the mainsail
+    for the small mainsail' shifts it" (`sail_room_words`), which given next is carried out; ""
+    where her storm canvas has nothing in the sail room to bend (the lead's nudge 290, the
+    xebec's §38.7: "the gale's road leads her to bare poles and never offers her the storm canvas
+    she carries")."""
     canvas = [
         ship.sails[sid]
         for sid in ship.groups.get("storm canvas") or []

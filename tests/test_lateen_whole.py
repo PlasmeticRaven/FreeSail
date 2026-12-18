@@ -1403,10 +1403,13 @@ def test_the_polacre_hung_in_stays_comes_round_with_her_mizen_hauled_to_windward
 
 HELD_ABACK = "she may miss stays in it, and missing them she most often comes round by the stern."
 # The order given shifting her lateens in stays, the one that leaves them named after it (the
-# lead's nudge 263, from her builder's measure; `scripts.LEAVE_LATEENS_SERVES`).
+# lead's nudge 263, from her builder's measure; `scripts.LEAVE_LATEENS_SERVES`). Moved (the words'
+# follow-up, its reader's finding 6): the practice order that leaves them in the tack in hand;
+# old, "'tack ship and leave the lateens' brings her round as often and sooner, her lateens left
+# on the bad hand", which given then was a second tack behind the first
 LEAVE_LATEENS = (
-    "'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on "
-    "the bad hand"
+    "'leave the lateens in stays', given now, leaves them on the bad hand from this tack on and "
+    "brings her round as often and sooner"
 )
 
 

@@ -2262,9 +2262,17 @@ HELD_ABACK_WORDS = (
 # as `tack ship` did in 60 of 60, the miss being in stays before her lateens are touched, and
 # came through sooner, a median of 278 to 322 s against 520 to 643 s on the trader and 160 to 343
 # s against 375 to 484 s on the polacre of war, ending to windward of `wear ship` in 60 of 60).
+# Named as the order that serves the tack in hand (the reader of the words' follow-up, its finding
+# 6): her practice for stays, read by a tack in hand whose lateens have not begun their change
+# (`verbs._lateen_practice`), so that given next, at the order's warning or at "ready about", it
+# leaves them in this tack; seed 7 in 17 kn, the tartane tacked in 92 s with it (621 s shifted),
+# the polacre in 368 s (542), each her measured tack with her lateens left. Before, the line named
+# `tack ship and leave the lateens`, which given then was a second tack behind the first: the
+# tartane tacked at 621 s and then back onto her old tack at 712 s. Old: "'tack ship and leave the
+# lateens' brings her round as often and sooner, her lateens left on the bad hand"
 LEAVE_LATEENS_SERVES = (
-    "'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on "
-    "the bad hand"
+    "'leave the lateens in stays', given now, leaves them on the bad hand from this tack on and "
+    "brings her round as often and sooner"
 )
 # The cause of a slow tack where the order shifts her whole lateens round their masts in stays,
 # said before `LEAVE_LATEENS_SERVES` where her head yards are not held aback (the lead's nudges 286
@@ -8081,6 +8089,14 @@ def _sail_named(ship: Ship, value: Any) -> Sail | None:
     for sail in ship.sails.values():
         if part_name(ship, sail.id) == value:
             return sail
+    # a sailor's name as the grammar hands it on, its hyphens read as spaces ("the taille vent" for
+    # the lugger's "taille-vent"): before, `shift the mainsail for the taille-vent` was refused,
+    # "There is no sail called the taille vent ..." (the reader of the words' follow-up, its
+    # finding 3, where a refusal came to name that order)
+    plain = value.replace("-", " ").lower()
+    for sail in ship.sails.values():
+        if part_name(ship, sail.id).replace("-", " ").lower() == plain:
+            return sail
     return None
 
 
@@ -8285,16 +8301,6 @@ class _SailWork(PhasedScript):
     def words(self) -> dict[str, Any]:
         n = spare_sails(self.ship)
         return {
-            # the order's first line by the sail: a whole lateen is shifted with its yard lowered
-            # on deck, never by topmen laid out on it (the lead's nudge 290, the xebec's §38.7)
-            "how_shifted": (
-                (SHIFT_LATEEN_WORDS if self.sail.is_set else SHIFT_LATEEN_IN_WORDS)
-                + self._keep_her_away()
-                if getattr(self, "sail", None) is not None
-                and is_whole_lateen(self.sail)
-                and not self.sail.cut_at_mast
-                else SHIFT_ALOFT_WORDS
-            ),
             "spare_sails": f"{n} spare sail{'s' if n != 1 else ''}",
             "bent": self._name(self.target or self.sail),
             "canvas": self._spare_words(),
@@ -8520,6 +8526,20 @@ class ShiftScript(_SailWork):
             phases = ["take_in", *phases, "set"]
         self.start_phases(phases)
 
+    def words(self) -> dict[str, Any]:
+        """`_SailWork`'s words, and the order's first line by the sail (`how_shifted`): a whole
+        lateen is shifted with its yard lowered on deck, never by topmen laid out on it (the
+        lead's nudge 290, the xebec's §38.7). On the shift alone: the bend and the unbend, which
+        share `_SailWork`, say their own first lines."""
+        said = super().words()
+        sail = getattr(self, "sail", None)
+        if sail is not None and is_whole_lateen(sail) and not sail.cut_at_mast:
+            first = SHIFT_LATEEN_WORDS if sail.is_set else SHIFT_LATEEN_IN_WORDS
+            said["how_shifted"] = first + self._keep_her_away()
+        else:
+            said["how_shifted"] = SHIFT_ALOFT_WORDS
+        return said
+
     def _keep_her_away(self) -> str:
         """Her foremost whole lateen set, to be shifted with the wind before her beam, no head sail
         set and a lateen set abaft it: nothing before her after lateens to hold her head off once
@@ -8537,10 +8557,20 @@ class ShiftScript(_SailWork):
         sail = getattr(self, "sail", None)
         if sail is None or not is_whole_lateen(sail) or sail.cut_at_mast or not sail.is_set:
             return ""
-        if head_sails(self.ship):
+        # a rig of whole lateens alone, measured so (the reader of the words' follow-up, its finding
+        # 5: the polacre's square main and the tartane's topsail and jib stand before her mizen, and
+        # "no sail before her mizen" was untrue of them); never at anchor or hove to, where
+        # `bear away` is not hers to take
+        if not lateens_alone(self.ship) or head_sails(self.ship) or "hove_to" in self.ship.extra:
             return ""
+        tackle = self.ship.extra.get("ground_tackle")
+        if tackle is not None and any(a.down for a in tackle.anchors):
+            return ""
+        standing_ = [
+            sl for sl in self.ship.sails.values() if sl is not sail and sl.is_set and not sl.wrecked
+        ]
         set_lateens = [sl for sl in whole_lateens(self.ship) if sl is not sail]
-        if not set_lateens or any(sl.x_m > sail.x_m for sl in set_lateens):
+        if not set_lateens or any(sl.x_m > sail.x_m for sl in standing_):
             return ""
         rel = abs(units.wrap_pi(self.ship.dyn.apparent_wind_angle))
         if rel >= math.pi / 2:
@@ -13046,14 +13076,28 @@ def _cast_lateens(ship: Ship) -> list[Sail]:
     if _cast_hoisted_words(ship) or _jib(ship) or _boat_lug(ship) or _lugs_all(ship):
         return []
     gone = (SailState.UNBENT, SailState.BLOWN_OUT)
-    return [
-        ship.sails[sid]
-        for sid in ship.groups.get("plain sail") or ()
-        if sid in ship.sails
-        and is_whole_lateen(ship.sails[sid])
-        and ship.sails[sid].state not in gone
-        and not ship.sails[sid].wrecked
-    ]
+    lateens: list[Sail] = []
+    for sid in ship.groups.get("plain sail") or ():
+        sail = ship.sails.get(sid)
+        if sail is not None and sail.state is SailState.UNBENT:
+            # her small lateen bent in its place counts as it (the reader of the words'
+            # follow-up: with her small lateens bent she was got under way under bare poles)
+            sail = next(
+                (
+                    o
+                    for o in ship.sails.values()
+                    if o.state not in gone and _in_each_others_place(o, sail)
+                ),
+                None,
+            )
+        if (
+            sail is not None
+            and is_whole_lateen(sail)
+            and sail.state not in gone
+            and not sail.wrecked
+        ):
+            lateens.append(sail)
+    return lateens
 
 
 def _boat_lug(ship: Ship) -> list[Sail]:

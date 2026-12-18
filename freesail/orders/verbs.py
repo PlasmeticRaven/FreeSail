@@ -789,10 +789,18 @@ def _bent_in_its_place(ship: Ship, sail: Sail, vocab: Vocabulary) -> str | None:
     large = storm._in_its_place(ship, sail)
     if large is None:
         return None
-    said = f"{resolve.the(ship, sail.id)} is unbent, in the sail room, with "
-    said += f"{resolve.the(ship, large.id)} bent in its place"
+    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+    # her own names for the two, as the order names them (the reader of the words' follow-up: "the
+    # fore small lateen ... 'shift the foresail for the small foresail'")
+    said = f"the {part_name(ship, sail.id)} is unbent, in the sail room, with the "
+    said += f"{part_name(ship, large.id)} bent in its place"
     line = storm.shift_that_serves(ship, [sail], vocab)
-    return f"{said}; '{line}' shifts it" if line else said
+    if line:
+        return f"{said}; '{line}' shifts it"
+    if sail.id in storm._in_hand(ship) or large.id in storm._in_hand(ship):
+        return f"{said}; the shift given is in hand"
+    return said
 
 
 def _sail_check(
