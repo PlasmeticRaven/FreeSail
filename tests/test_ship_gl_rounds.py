@@ -199,30 +199,60 @@ def test_the_testers_switches_take_out_the_flashes_and_the_smoke(
         pg.close()
 
 
-# a gun's count moved on between two snapshots, as the page takes them: today's view's round
+# a gun's count moved on between two snapshots, as the page takes them: today's view's round,
+# served beside it as the game serves a round (step 4); then the round itself waited for, frame by
+# frame (the lead's nudge 291, page must 1: two animation frames were waited while the held page's
+# clock still eased up to the round's tick, and the flash lives some 5 ms of real time, so a fast
+# machine failed it 3 runs in 11): the SVG's flash and plume where the switches are off, or the
+# WebGL's own flash and smoke where they are on; and the frame after, which draws the same
 FIRED = """async () => {
-  const A = window.FreeSailApp, kept = A.state.snapshot;
-  const guns = kept.guns.map((g, i) => Object.assign({}, g, {fired: g.fired + (i ? 0 : 1)}));
-  A.take(Object.assign({}, kept, {tick: kept.tick + 1}));
-  A.take(Object.assign({}, kept, {tick: kept.tick + 2, guns: guns}));
-  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const A = window.FreeSailApp, G = window.ShipGL, kept = A.state.snapshot;
   const n = cls => document.querySelectorAll('#ship-view .effects .effect.' + cls).length;
-  return {flash: n('flash'), plume: n('plume')};
+  const gl = {flash: 0, smoke: 0}, real = G.render;
+  G.render = function (c, sk, facing, heel, o) {
+    gl.flash = (o.flashes || []).length;
+    gl.smoke = o.smoke ? o.smoke.rounds.length : 0;
+    return real.apply(this, arguments);
+  };
+  const gun = kept.guns[0].id, tick = kept.tick + 2;
+  const guns = kept.guns.map((g, i) => Object.assign({}, g, {fired: g.fired + (i ? 0 : 1)}));
+  const round = {gun: gun, tick: tick, moment: 0.0, signal: false};
+  A.take(Object.assign({}, kept, {tick: kept.tick + 1}));
+  A.take(Object.assign({}, kept, {tick: tick, guns: guns, rounds: [round]}));
+  const frame = () => new Promise(r => requestAnimationFrame(r));
+  const t0 = performance.now();
+  let met = false, svg = {flash: 0, plume: 0};
+  while (!met && performance.now() - t0 < 15000) {
+    await frame();
+    svg = {flash: Math.max(svg.flash, n('flash')), plume: Math.max(svg.plume, n('plume'))};
+    met = (svg.flash > 0 && svg.plume > 0) || (gl.flash > 0 && gl.smoke > 0);
+  }
+  await frame();
+  svg = {flash: Math.max(svg.flash, n('flash')), plume: Math.max(svg.plume, n('plume'))};
+  G.render = real;
+  return {met: met, svg: {flash: Math.min(svg.flash, 1), plume: Math.min(svg.plume, 1)},
+          gl: {flash: gl.flash > 0, smoke: gl.smoke > 0}};
 }"""
 
 
 @pytest.mark.parametrize(
-    ("query", "svg"),
-    [("", {"flash": 0, "plume": 0}), ("&flash=0&smoke=0", {"flash": 1, "plume": 1})],
+    ("query", "svg", "gl"),
+    [
+        ("", {"flash": 0, "plume": 0}, {"flash": True, "smoke": True}),
+        ("&flash=0&smoke=0", {"flash": 1, "plume": 1}, {"flash": False, "smoke": False}),
+    ],
 )
 def test_the_svgs_flash_and_plume_are_left_out_where_the_webgl_draws_them(
-    gl_browser, gl_game, query, svg
+    gl_browser, gl_game, query, svg, gl
 ):
     """In the fixed view the SVG under the canvas draws the action's layers: a round's flash and
-    plume there are left out where the WebGL draws its own, and drawn with its switches off."""
+    plume there are left out where the WebGL draws its own, and drawn with its switches off;
+    each read once the round itself is drawn (above)."""
     pg = open_page(gl_browser, gl_game, "?view=webgl&orbit=0" + query)
     try:
-        assert pg.evaluate(FIRED) == svg
+        got = pg.evaluate(FIRED)
+        assert got["met"], got
+        assert got["svg"] == svg and got["gl"] == gl, got
         assert not pg.errors
     finally:
         pg.close()
