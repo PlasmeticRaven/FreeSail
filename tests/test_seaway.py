@@ -25,7 +25,7 @@ from freesail.api import queries, viewer_sea
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
-from test_ship_gl import CLIENT, HARNESS, chromium  # noqa: E402
+from test_ship_gl import CLIENT, HARNESS, chromium, held_game, open_page  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -196,3 +196,42 @@ def test_a_round_on_the_named_roll_waits_no_longer_than_the_roll(gl_harness, ser
             assert len(found) >= 15, (side, which, got)
             for g in found:
                 assert g["t"] <= g["r"] <= g["t"] + 2.0 * g["period"], g
+
+
+@pytest.fixture(scope="module")
+def gl_game(tmp_path_factory):
+    """test_ship_gl.py's game, served and held (the frigate off Falmouth, with the sea)."""
+    yield from held_game(tmp_path_factory.mktemp("seaway"))
+
+
+# her snapshot taken again with the order to fire on the down roll and a round of her first
+# starboard gun served at its tick; the rounds as the view then holds them
+ON_THE_ROLL = """() => {
+  const A = window.FreeSailApp, s = JSON.parse(JSON.stringify(A.state.snapshot));
+  const gun = A.state.ship.guns.filter(g => g.side === "starboard")[0].id;
+  s.seaway.roll_doctrine = "down";
+  s.rounds = [{gun: gun, tick: s.tick, moment: 0}];
+  A.take(s);
+  A.drawShip();
+  return {rounds: A.roundsDrawn(), period: s.seaway.motion.roll_period_s, tick: s.tick};
+}"""
+
+
+def test_her_round_is_drawn_on_the_named_roll_alike_on_a_fresh_page(gl_browser, gl_game):
+    """With the order to fire on the down roll served, a round of her battery's is drawn at her
+    next down roll on its side: never before its served moment, no later than the roll's wait,
+    and at the same moment on a second page given the same snapshot (V-g29, the lead's ruling
+    (A)). The game's tick for it is as served."""
+    got = []
+    for _ in range(2):
+        pg = open_page(gl_browser, gl_game, "?view=webgl")
+        try:
+            assert pg.evaluate("() => !!window.FreeSailApp.state.snapshot.seaway")
+            got.append(pg.evaluate(ON_THE_ROLL))
+            assert not pg.errors
+        finally:
+            pg.close()
+    (r,) = got[0]["rounds"]
+    assert r["rolled"] == "down" and r["base"] == got[0]["tick"]
+    assert r["base"] <= r["tick"] <= r["base"] + 2.0 * got[0]["period"], r
+    assert got[1]["rounds"] == got[0]["rounds"]
