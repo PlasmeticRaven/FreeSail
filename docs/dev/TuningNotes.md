@@ -45306,6 +45306,191 @@ The lines gained, every one fault 81's belay; none lost or changed:
 ### Pins moved, old beside new
 - `tests/test_known_truths.py`, the schooner's passage (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`): above. No other pin moves in this commit.
 
+## Package 134, the road: the pilot's "let go" in the merchant's book, and Bona's anchor by the lead (the lead's rulings of 11 December, 12:42, 14:22, 15:05 and 15:07, and of 12 December, 01:22; carried fault 96)
+Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the engine's anchor words. "This branch" is the trunk merged into the road's commits once, at `9d9c6cd`, with the lead's pass of 12 December on top.
+
+**What moved, and why:**
+- **The merchant's book** (`data/scenarios/merchant-passage.orders`): `standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE and the speed is over 2 knots then come to an anchor`.
+  - **The speed condition is measured, and stands in for the belay the lead ruled.** A standing order cannot belay another, so the belay cannot be written.
+    - Without the speed condition, the line fired again as she weighed on the flood, at 0.74 to 0.92 knots: at seeds 5, 7 and 11 on the trunk, and seed 11 on the cable build.
+    - Every fire standing in came at 2.86 knots or more. That is seed 7's on this branch, which was redundant: it came 56 seconds before a let-go already ordered by "in the road".
+    - Every fire that brought her to an anchor came at 2.89 knots or more (3.09 on this branch, 2.89 with the cable, both at seed 4).
+    - The book's comment gives the same figure, 2.86.
+  - **Truth 7-838** (`tests/test_ports.py`) tests this line, read from the book, at a real warning of the Brest pilot, four ways:
+    - standing in for the Buzec at five knots, it fires at 360 s and she lets go in twelve fathoms at 673 s;
+    - at a knot and a half, it is held by her way;
+    - toward the Mingan, four miles from the road, it is held by the distance;
+    - standing east, it is held by her head.
+
+    The test takes 27 s, so it is in `SLOW_TESTS`, and so is truth 7-839 (9 s).
+  - Three plants each fail it, each at its own guard: the speed condition taken out; "3 miles" made 30; "west of NE" made east.
+  - Truth 7-839's docstring now says it is the bare form. The merchant's line carries three guards more.
+- **The primer** (chapter 14) teaches the guarded line (`... and the speed is over 2 knots`) and says why. He warns again as she casts off from her anchor, and the bare line lets her go again there.
+- **No new events.** The two events `the pilot's warning to starboard` and `to larboard` were left from the haul-off, which was measured and dropped. No book used them, so they are out (the lead's ruling, A1), with their truth and the primer's lines on them. This branch serves nothing differently to a seat or a player, except through the merchant's and Bona's own books.
+- **Bona** (`data/scenarios/bona.orders`): the anchor goes by the lead under seventeen fathoms. Seventeen fathoms is the game's own anchor words for the road ("the roads lie in seventeen fathoms and less"); Berard has fourteen.
+  - **The mend (the lead's A3, and its own mend of 06:14).** The first form was a one-shot (`when ... under 0.4 miles and the depth is under 17 fathoms`) read off the last cast, with the lead going only every ten minutes. A stale cast, or one with no bottom, let her stand through her anchorage. The book now has:
+    - `the lead at the anchorage`: the lead every 2 minutes within a mile, while the anchor is not down and the hands on deck are under 200. It stops once the anchoring is ordered, because all hands are called to it: the watch on deck is some 140, all hands 250. No reading says "coming to an anchor" to a book.
+    - `the lead off Bona`, every 10 minutes, now only beyond a mile, so that the two leads do not cross.
+    - `at the anchorage`, still a `when` and so ordered once: `when ... under 0.4 miles and the depth is under 17 fathoms and the anchor is not down then come to an anchor`.
+  - The form between, asked `at a sounding` at every cast (13b32572), was put by in the 06:14 pass. At seed 11 its anchoring waited 84 s behind the next cast, and was ordered twice, and she let go in four fathoms. The measure is below.
+  - Two other forms were tried and are not in:
+    - the lead every minute: a cast is always in hand, and the anchoring was ordered twice at every seed;
+    - a `when` beside the `at a sounding`: both fired on one cast at seed 7.
+  - At seed 7: the cast of fourteen fathoms and three quarters at 212244; entering the distance at 212350, the anchoring is ordered; she lets go at 212740 in twelve fathoms and a half. On the trunk, the account's one-shot let her go at 212896 in ten and a half.
+  - Truth 7-519 pins the clause:
+    - the order is the book's, given once;
+    - the last cast before it is under seventeen fathoms by its own depth;
+    - the scope veered is five times a depth under seventeen.
+  - A plant fails it (on 13b32572's form): with seventeen made five, she ends 1,153 m from the anchorage, against its bound of 0.6 of a mile.
+
+**The measure** (the lead's (i)-(iii), the merchant passage seeds 1 to 12, 36 hours; ruled met on 12 December):
+
+| | The trunk `39be160` | This branch |
+|---|---|---|
+| Seeds aground | 2, 3, 4, 5, 8, 9, 10, 12 (8) | 2, 3, 6, 9, 10, 12 (6) |
+| Seed 7 | let go 100616 in 8½ fm (ordered by "in the road" at 100311); the Bay at 115907; the tin sold at 124710; never aground | the same ticks, by the same "in the road"; the let-go line fires at 100560 and only waits behind it; never aground |
+| With the cable (package 134's build) | 6 (4293bf8: 4, 6, 7, 8, 9, 10) | 4 (3, 8, 9, 10) |
+
+- The line's own act strands nobody.
+  - At 6 and 12 the line gives her a sound berth, and she strands later in the Bay. She weighs on the flood and falls into the Bay's hole, which the book already has. That hole takes 2 and 3 on both trees.
+  - At 6 the line's berth is two cables south of the trunk's. Her track in the Bay passes "the mark in the Bay", a one-shot, outside half a mile, so she never anchors by it. That chain at seed 6 is carried under fault 96 (the Bay's hole), as the lead ruled.
+- The strandings, each in a hole the book already has:
+  - the Bay's south shoal, on "the course for the Iroise" inside the Bay: seeds 2, 3, 6 and 12 (with the cable, 3 and 8);
+  - off Camaret, outside three miles, warned at four cables and standing on: seed 9;
+  - north of the road, warned a cable ahead with the anchoring already in hand, 88 seconds to the strike: seed 10.
+- These are carried under fault 96, by the lead.
+- The merge of the trunk changes no seed's lot.
+- The condition on "the course for the Iroise" was measured beside this one and cured nothing, so it is not in.
+
+**Lines** (seed 7): the merchant passage 3,139 → 3,146 (seven gained), and the fake captain's 3,151 → 3,158 (the same seven). These are the branch's own figures before the second merge of the trunk; since it, the merchant passage is 3,151 and the fake captain's 3,163 (below).
+- The seven lines gained:
+  - the line's entry in the book (2, tick 0);
+  - its three holds: 16,260 s at 109 miles; 109,980 s at "the speed is 1 knots, not over 2 knots."; 112,800 s at 3 miles;
+  - its use at 100,560 s: "By standing order 'let go at his warning': coming to an anchor.", and its wait behind the coming to anchor that "in the road" ordered at 100,311 s ("'Come to anchor' will follow the same work, which the hands are still at.").
+- One line's words changed: fault 81's belay at 101,524 s also belays that waiting order, "Belayed coming to anchor and heaving the lead: ...".
+- At seed 7 the line is therefore not what anchors her.
+- None lost. Every moment is the same.
+
+### Pins moved, old beside new
+Passed by a reader other than the one who moved them: an independent reviewing session, which re-read both logs and the moved values.
+- `tests/test_known_truths.py`, `GATE_5C_MERCHANT_LINES` 3139 → 3146 and `GATE_5C_MERCHANT_DIGEST` `fdae7756e8885464` → `2b2a2783387bd7de`: for the reasons above.
+  - `GATE_6A_FAKE_CAPTAIN_LINES` is `GATE_5C_MERCHANT_LINES + 12`. Twelve is its constant offset (his seven lines and the harness's five), not a move: it moves by the merchant's seven, 3,151 → 3,158 before the second merge (3,163 since it, below).
+- `tests/test_known_truths.py`, `GATE_6A_FAKE_CAPTAIN_DIGEST` `f6b4bac4104526ad` → `861c16665c7f8fee`: the same seven lines and one belay's words.
+  - Every assertion before it in truth 78 holds on this branch: his log, with the station's lines set aside, is the merchant passage's line for line; the anchoring ticks are the same; and the tin is sold at the same tick.
+  - The full run found this pin, because the earlier pin run stopped at the line count.
+- Bona (truth 7-519) gains its clause's pins (above). Its 61-hour bound is unmoved: she lets go at 212,740 s (212,896 s on the trunk), and its six seeds are measured on both trees in the cable's hash.
+- No other pin moves.
+
+### The second merge of the trunk (74cea572, with package 136) and the readers' list of 12 December, 06:14
+**The merge.** One file conflicted, `tests/test_known_truths.py`, in the three places package 136 and this branch both moved. They are resolved by sailing, not by reading. Gate 5c's merchant passage at seed 7 was sailed on the merged tree beside the trunk `74cea572`:
+
+| | The trunk `74cea572` (136) | The merged tree | Before both (`39be160`) |
+|---|---|---|---|
+| Lines | 3,144 | 3,151 | 3,139 |
+| Digest | `1523532f018480c4` | `9af0040e9721e5bb` | `fdae7756e8885464` |
+
+- Against the trunk, the merged tree's log differs by the let-go's seven lines and the one belay's words alone: 3,144 + 7 = 3,151 = 3,139 + 12.
+- 136's five lookout lines stand at their ticks on both trees: the pilots' cutters "stand towards us" or "bear down on us" at 15,660, 17,640, 96,000, 97,200 and 117,360.
+- The let-go line reads and acts at the same ticks as on its own branch (held at 16,260, 109,980 and 112,800; used at 100,560).
+- Every moment of her anchoring is the same: let go at 100,616 in eight fathoms and a half, the Goulet at 112,142, the Bay at 115,907, the tin sold at 124,710.
+- So 136's lines change nothing the line reads and no moment of hers.
+
+The pins, old beside new:
+- `GATE_5C_MERCHANT_LINES` 3144 (136) / 3146 (134) → 3151.
+- `GATE_5C_MERCHANT_DIGEST` `1523532f018480c4` (136) / `2b2a2783387bd7de` (134) → `9af0040e9721e5bb`.
+- `GATE_6A_FAKE_CAPTAIN_DIGEST` `5ad83f27ccd6e5f9` (136) / `861c16665c7f8fee` (134) → `9753920965f6a76c`.
+- `GATE_6A_FAKE_CAPTAIN_LINES` follows by its offset: 3,163.
+
+136's other moved pins were run on the merged tree with `--slow`: the captains' trials file whole (the station stranger, the trade stranger, the trade in thick weather), gate 5c's naval cruise, gate 6a's schooner on an intent, and gate 5b's passage and schooner. All pass as 136 pinned them, because neither of this branch's books sails in them.
+
+**Bona at four seeds** (the lead's measure: no later from the order to the let-go than the trunk, and at seed 11 in no less water than the trunk's five fathoms and a half):
+
+Each cell gives, in order:
+- the cast the order read (tick, fathoms);
+- the order (tick);
+- the let-go (tick, fathoms);
+- the seconds from the order to the let-go;
+- the least water under her keel over the twelve and a half hours after (metres).
+
+"The trunk" is `39be160` (Bona's book is the same on `74cea572`). "13b32572" is the form asked at every cast. "This commit" is the final form.
+
+| Seed | The trunk | 13b32572 | This commit |
+|---|---|---|---|
+| 7 | 211884, 18¾ · 212431 · 212896, 10½ · 465 s · 12.80 m | 212364, 14 · 212364 · 212740, 12½ · 376 s · 16.50 m | 212244, 14¾ · 212350 · 212740, 12½ · 390 s · 16.50 m |
+| 3 | 208284, 15¼ · 208551 · 208945, 10 · 394 s · 11.70 m | 208536, 12½ · 208536 · 208930, 10½ · 394 s · 12.13 m | 208404, 14 · 208513 · 208918, 10½ · 405 s · 12.49 m |
+| 11 | 199284, 13 · 199441 · 199821, 5½ · 380 s · 4.24 m | 199452, 11 · 199452 and 199536 (twice) · 199916, 4 · 464 s · 1.41 m | 199404, 11 · 199439 · 199819, 5½ · 380 s · 4.29 m |
+| 1 | 204082, no bottom at 20 · 204529 · 204928, 11½ · 399 s · 14.36 m | 204682, 14¼ · 204682 and 204765 (twice) · 205164, 7½ · 482 s · 7.22 m | 204442, 16¼ · 204560 · 204961, 11 · 401 s · 13.15 m |
+
+- In this commit the anchoring is ordered once at every seed, and no cast is ordered after it.
+- At 7, 3 and 1, one cast already in hand when the `when` fires finishes first (a cast at 212364, 208524, 204562). The anchoring waits behind it for 14, 11 and 2 seconds.
+- So at seed 3 she lets go 11 s later after her order than the trunk does after its order, and at seed 1, 2 s later. At seeds 7 and 11 she is no later.
+- At seed 11 she lets go in the trunk's five fathoms and a half, with 4.29 m under her keel (4.24 m on the trunk).
+- She never takes the ground at any of the four seeds, on any tree.
+- The anchoring cannot be ordered when no cast is in hand. The `when` reads the last cast as she enters the distance, and the cast in hand is the book's own lead, which is stopped only when all hands come up. That is why seeds 3 and 1 run late.
+
+**The rest of the list:**
+- B1: the held line of `the lead at the anchorage` ("...239 miles by account", once a watch all passage) is the engine's. An `every ..., if` is said the first time and once a watch while it fails, and a book cannot make a line "not yet due". It is carried with fault 111.
+- B2: the primer's chapter 14 now says "he warns her again".
+- B3: truth 7-838's "her way" case is said to be a state built for the test; the real casting off rests on the slow seed-7 pin.
+- B4: seed 6's chain is said to be carried under fault 96.
+
+### Sent back once: Bona's lead stopped by a count of hands (the lead's list of 18 December, 01:00)
+
+**The fault.** `the lead at the anchorage` was guarded by `the hands on deck is under 200`, to stop the lead once the anchoring was ordered. That guard tests all hands on deck for any reason. The reader's probe: Bona's own three anchoring lines, the frigate standing in at four knots from 1.3 miles, `call all hands` at 240 s. No cast was hove inside the mile, the `when` read a stale cast and never fired, and she took the ground at 1,367 s in two fathoms and a half. The trunk's book in the same run lets go at 1,220 s in seven fathoms. The margin was thin the other way too: at seed 7 the all hands called for the anchoring read 202 against the bar.
+
+**The mend: no stop (the lead's road (c)).** The guard is gone. The lead goes every two minutes within the mile until the anchor is down. Nothing under `freesail/` changes. No reading a book can compare tells that the anchoring is ordered or in hand:
+- `the work in hand` says "doing: coming to anchor", but it is a query and cannot be compared;
+- `the anchor` reads "at the bows" until the let-go;
+- `the manoeuvre in hand` reads "none" throughout.
+
+The anchoring does not wait behind the book's own casts. A cast ordered while she comes to an anchor waits its turn behind the anchoring ("'Heave the lead' will follow 'come to anchor'"), and the let-go is not delayed. Only a cast already in hand when the `when` fires finishes first, as before.
+
+**The probe, old beside new** (the cast the order read, the order, the let-go and its water):
+
+| Book | As she comes | All hands called at 240 s |
+|---|---|---|
+| The trunk (`39be160`) | 688, 15 · 880 · 1220, 7 | the same |
+| `13b32572` | 864, 12 · 864 and 952 (twice, at two casts) · 1292, 5½ | the same |
+| `6b38078a` | 808, 12¾ · 828 · 1168, 8 | no cast inside the mile · never ordered · aground at 1367 in 2½ |
+| This commit | 808, 12¾ · 828 · 1168, 8 | the same as she comes |
+
+**Bona at four seeds, this commit.** Every figure is the same as `6b38078a`'s, tick for tick, so the table above stands:
+- seed 7: the cast at 212244 in 14¾ fathoms, the order at 212350, the let-go at 212740 in 12½, 390 s from the order, 16.50 m least under her keel;
+- seed 3: 208404 in 14, 208513, 208918 in 10½, 405 s, 12.49 m;
+- seed 11: 199404 in 11, 199439, 199819 in 5½, 380 s, 4.29 m;
+- seed 1: 204442 in 16¼, 204560, 204961 in 11, 401 s, 13.15 m.
+
+The anchoring is ordered once at every seed, and she is never aground. During the anchoring, `6b38078a`'s guard refused the lead's firings, and this book queues them behind the anchoring instead. Neither casts before the let-go, so the ticks are the same.
+
+**The tests.** `test_truth_7_519_bona_anchors_by_her_book_once_in_good_water_however_her_hands_stand` is built, not sailed: some 7 s a case, four cases, in the slow tier.
+- **The cases:** as she comes; all hands called at 240 s; a company 60 short (all hands 192, under the old bar); and both together.
+- **The checks, in each case:**
+  - never aground;
+  - one let-go;
+  - the anchoring ordered once, by a cast under seventeen fathoms no more than a minute old;
+  - let go in seven fathoms or more (her scope five times the depth, 35 fathoms or more).
+- **The plants:**
+  - `6b38078a`'s book fails the all-hands case (aground);
+  - `13b32572`'s book fails every case (ordered twice), which truth 7-519's sailed run at seed 7 could not catch: that book orders once at seed 7;
+  - the trunk's book has no lead within the mile to read.
+- **The numbers:** all ten numbers 7-830 to 7-839 are already used, so the case is named under truth 7-519, whose anchoring it is.
+
+**The reader's run, sailed** (the lead's second message of 18 December, 01:59). Bona at seed 7 with the player's `call all hands` at 211,530, five minutes before the mile:
+
+| Book | The anchoring |
+|---|---|
+| `6b38078a`'s | the lead held at 211,920 and 212,400 for "252 hands"; no cast inside the mile; never ordered; aground at 214,074, a mile beyond the anchorage |
+| The trunk's | ordered at 212,431; let go at 212,896 in 10½ fathoms |
+| This commit | casts at 211,920 to 212,280; ordered at 212,350 by the cast of 14¾; let go at 212,740 in 12½ fathoms, as without the call; never aground |
+
+`test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile` sails it (some 7 minutes, in the slow tier) and fails on `6b38078a`'s book.
+
+The held line "the hands on deck are 252 hands, fresh, not under 200.", said once in every Bona run, goes with the guard. When the lead stops now, it says "not carried out; the anchor is down, riding by ...", once, and then once a watch while she lies there (fault 111's rule).
+
+**A `when` refused while its condition holds** is never armed again (`standing/runtime.py`, `_tick_when`): it re-arms only after the condition has been false for the dwell and its work has ended. Bona can meet that in one way only. `come to an anchor` is refused for no tackle, at anchor already, aground, no bottom, or ground too deep for three times her cable. None of these can hold inside 0.4 miles where a cast has just read under seventeen fathoms, save aground, which is its own end. Once ordered, the anchoring gives up only when two casts leave her under a fathom beneath her keel (package 43b). At the four seeds the least water was 4.29 m, and no such refusal came. If it came, the `when` would stand disarmed until she left the 0.4 miles or a cast read seventeen fathoms or more.
+
+**Not for this hash, noted for the captains' pass.** The merchant passage's book (lines 144 and 221), falmouth-to-corunna's (line 36) and the nine captain templates' "the anchorage" anchor `at a sounding`, with a lead going beside them: the same shape as 13b32572's book.
+
 ## Package 135, step 1b: a sail held by her masts, the key, and the page's notices (2026-12-11)
 
 The pilot's press (`opts.aback` on the pilot's branch: `sparStops` and `pressed` in its
@@ -45334,9 +45519,6 @@ test's three, a sail is listed where any point lies farther from the pilot's tha
 
 A first form widened every sail's press, and moved sails the pilot's press holds rightly: the
 frigate hove to, her main topsail by 0.566 m and her fore topgallant by 0.492 m. Not kept.
-
-This table understates the press: measured over every ship file in step 2, 14 sails differ from
-the pilot's press, drawing as well as aback ("Package 135, step 2", below).
 
 ### Why the pilot's press is widened there: the aback test on three renderers
 
@@ -45907,66 +46089,345 @@ Every snapshot and graph of the moved records is byte for byte but the seventy-f
 
 - **The pinned long days,** each run whole and compared line by line against `a4d3bed1` and against the trunk (run on `1c769662`, whose `freesail/` and `data/` are `39be160c`'s): thirteen of fifteen are the same, every line's tick, kind and words. Two move one line each, the wear's own end with sternway, and nothing else: the station gale at 36704, "Wore ship; braced sharp up on the larboard tack, heading NNW (338°)." now "...; she has sternway yet."; the lee shore at 8346, "Wore ship; braced sharp up on the starboard tack, heading SW by S (209°)." now "...; she has sternway yet.". No line pin holds either; the station gale's log digest is pinned (`TRIAL_STATION_GALE_DIGEST`, `tests/test_captain_trials.py`) and moves with its one text, e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now, the same 1749 lines at the same ticks with the same data. The lee shore's digest is not asserted (the lead at package 88's merge), and its 1591 lines and its states hold. The same: gate 5a 683 lines, gate 5b 751, the schooner's 790, gate 5b in thick weather 474, the naval cruise 2,268, the merchant's passage 3,139, the fake captain's 3,151, the intent scenario 2,108, the gate day 656 and as a system 292, the station stranger 818, the trade stranger 1,347, the trade in thick weather 429; the station gale 1,749 and the lee shore 1,591 lines as before.
 
-## Package 135, step 2: the seats' step (2026-12-11)
+## Package 90, the polacre's lying-to canvas (the lead's nudge 188, 2026-12-11)
+Nudge 187 measured her heave-to: she could not lie inside truth 12's band as every other ship heaves to in 15 kn and more. The band is under 1.6 kn and 45° to 65° off the wind, from five minutes after the order. The lead set out the road: her lying-to canvas, by the rule for her rig, and taken in by `heave to` itself so that the order serves alone. Every figure below is JUDGEMENT, the same for any ship the rule reaches. P-5 is whole, and nothing under `freesail/physics/` is touched.
 
-Each seat's picture and chart is drawn from its own ship by the server's own painter
-(`freesail/ui/painter.py`). The log sent to any client is held to the readings' rule
-(`lookout.as_sent`, fault 93). Nudge 215's list from 1b's readers is mended or answered. The
-rules' fingerprint moves (the painter and the lookout's line as sent are in `freesail/`). No
-log's digest moves: the game's own log keeps the record. Every pinned long day, the trunk
-beside the hash, is in the step's report (`docs/design/Report-Package135.md`, section 0).
+**The rule** (`freesail/evolutions/scripts.py`, the comment over `LYING_TO_CANVAS_KN`): a ship with a whole lateen set forward of the yards she lays to the mast (`lateens_forward_of`). Today that is her two files alone, only on her branch `claude/pkg-90-polacre`, and her probe (`tests/rig_fixtures.py`). No committed file is reached: `test_lying_to_canvas.py::test_the_rule_reaches_the_polacre_alone` reads every file under `data/ships`, marked `every_hull`. Her lying-to canvas:
+- the topsails on the yards she lays to the mast, close reefed (every band);
+- each whole lateen set forward of them, reefed by its band (one reef), its sheet held at the trim of a kept driver hove to (`HOVE_TO_DRIVER_APPARENT`);
+- her lying-to staysails (the file's `lying-to staysails` group, her main staysail), set and sheeted flat on the lee. As for `lie a-try`, none is set at or above the storm line (`STORM_CANVAS_KN`).
 
-### The press over every file (nudge 215, item 1)
+**The wind.** `LYING_TO_CANVAS_KN = 11.0`, read on the mean true wind at the order (`navigation.mean_true_wind_kn`). This is the game's moderate breeze (`units.describe_wind_strength`); a gentle breeze is under it. Under it she heaves to as she did, unreefed, and her staysail is not set. From it on, she takes her canvas. The 22 kn of fault 80 does not fit: as she lay before, she forereached out of the band from 12 kn on the polacre-of-war and 13 kn on the trader (nudge 187's measure).
 
-1b's table above was taken over ten poses, and found three sails apart from the pilot's press.
-Measured again over all 22 ship files in six states (full and by, large, and every set sail
-forced aback, each on both tacks): every sail bent and set but a storm sail and one set in
-another's place, each sheet trimmed as the game wants it for the wind
-(`trim.wanted_sheet_angle`), a lateen or lug held to starboard. 2,094 rows over 349 sails. The
-press holds 117 sails while they draw, not aback (240 rows), and 14 sails differ from the
-pilot's press by more than a micrometre, each where the pilot's press is short:
+**The order serves alone.** Given under more than her canvas, `heave to` takes the canvas in as part of heaving to (`orders.verbs._lying_to_canvas_first`):
+- It starts each reef her canvas wants, with the hands that reef's own order would have. A reef short of hands waits its turn, or calls all hands, as the reef's own order does.
+- It says one line at the order, in place of the reefs' own: "Hands to close-reef the main topsail and reef the foresail in turn, to heave to under her lying-to canvas; she is laid to when they are done, her main staysail set." The words "in turn" are said only when a reef waits.
+- The heave-to waits behind the reefs and holds no hands. When they are in, she is laid to under the canvas: "Set the main staysail, its sheet flat aft; eased the foresail sheet to lie to." Her line then names it: "Hove to on the starboard tack, main topsail close reefed to the mast, foresail reefed, main staysail set, helm a-lee."
+- Reefed beforehand, it is the short evolution, begun at once.
+- `belay that` takes off the reefs and the heave-to behind them together.
+- A heave-to the runner would refuse starts no reef: `Runner.refusal` reads start's own refusals with nothing started, and the order is refused as before.
 
-| Sail | The view from the pilot's (m) | The pilot's press there |
+**Said hove to by her way.** Under her canvas she is said hove to by her way through the water (`dyn.speed`, her drift with it) under `way_off_kn` (1.5 kn). Said as before, when her way was no longer falling, she was said hove to at 1.61 to 1.88 kn in 25 to 35 kn, above the band. Unreefed, under the line, she is said hove to as before. The speed rule was tried there too (scratch, the trader; the polacre of war with her watch alone) and was worse, so it was taken out:
+  - the line waited on the heave-to's own tending, and in 10 to 10.9 kn came only at the heave-to's limit, 600 s, at 1.59 to 1.73 kn;
+  - five minutes after the line, under the watch's keeping, she lay at 1.32 to 1.41 kn;
+  - truth 12's reading from the order was out at 10.5 and 10.9 kn (1.66 and 1.73 kn), and in 10.9 kn with the watch alone (1.76 kn on the trader, 1.84 on the polacre of war). Said as before, she is inside it there (below).
+
+**Filling away** puts nothing back that the heave-to took in, as it sets no course that it hauled up. Its line says what she is left under: "…; her lying-to canvas still on her, main topsail close reefed, foresail reefed and main staysail set."
+
+**Lying to under more than her canvas by another road**, in a wind that wants it: she may have hove to in less wind, which has risen since, or had a reef shaken out since. Where she forereaches, her watch says so once, when her way has been `way_off_kn` or more for `fill_s` together. Like fault 80's line, it names the order that serves:
+- the line: "She forereaches at two knots, lying to under more sail than her lying-to canvas, her main topsail and foresail not reefed. 'Heave to' takes the reefs in and lays her to again under it.";
+- a sail with a reef in, short of its bands, is "not close reefed";
+- `heave to` is taken while she lies so (`LAID_TO_AGAIN`), and lays her to again under her canvas.
+
+**Measured**, on this tree, by truth 7-722's measure: seed 7, the wind from the north and steady, her head 292.5 at 5 kn, plain sail braced sharp up on the starboard tack, then `heave to`. Her two files are those of `claude/pkg-90-polacre` at `f73f1859`, measured here as filed. "At the line" is her way through the water and her head off the wind when "Hove to" is said. "After" is the most of her way, and the least and most of her head off the wind, over the 900 s from it. No tack below is taken aback.
+
+- **`heave to` alone, from plain sail, all hands called, by day** (her own truth's road):
+
+| Wind | Trader: hove to | at the line | after | War: hove to | at the line | after |
+|---|---|---|---|---|---|---|
+| 8 kn | 144 s | 1.41 kn, 54.6° | 1.41 kn, 49.0° to 62.2° | 146 s | 1.44 kn, 56.0° | 1.44 kn, 50.7° to 61.9° |
+| 12 kn | 758 s | 1.40 kn, 53.6° | 1.39 kn, 49.6° to 54.4° | 602 s | 1.39 kn, 54.2° | 1.38 kn, 50.5° to 54.8° |
+| 15 kn | 821 s | 1.40 kn, 54.1° | 1.39 kn, 50.7° to 54.3° | 653 s | 1.39 kn, 54.6° | 1.39 kn, 51.4° to 54.6° |
+| 20 kn | 917 s | 1.41 kn, 54.5° | 1.41 kn, 52.2° to 54.5° | 737 s | 1.41 kn, 54.9° | 1.41 kn, 52.8° to 54.9° |
+| 25 kn | 1,018 s | 1.43 kn, 54.8° | 1.43 kn, 53.3° to 54.8° | 828 s | 1.44 kn, 55.0° | 1.44 kn, 53.4° to 55.0° |
+| 30 kn | 1,161 s | 1.48 kn, 54.9° | 1.48 kn, 53.3° to 54.8° | 966 s | 1.42 kn, 55.0° | 1.42 kn, 53.1° to 55.0° |
+| 35 kn | 1,220 s | 1.44 kn, 55.1° | 1.44 kn, 54.2° to 55.1° | 1,293 s | 1.93 kn, 56.9° | 1.93 kn, 55.6° to 56.9° |
+
+  - In 8 kn she is not reefed and heaves to as before. From 12 kn to 30 kn on both files, and in 35 kn on the trader, she is inside the band when "Hove to" is said, and stays inside it. Five minutes after the line she makes 0.69 to 1.26 kn.
+  - In 35 kn the polacre of war is not: "Hove to" is said at the heave-to's limit (600 s from her lay-to) at 1.93 kn. That is what she does; 35 kn is recorded, not held.
+  - Truth 12's own reading from the order, five minutes on, finds her reefing in 12 kn and over (3.68 to 9.49 kn). That is why her row takes the road reefed first, below.
+
+- **Her watch alone** (`heave to` with no hands called), seconds to "Hove to" by day and by night. She is inside the band at the line (1.39 to 1.45 kn, 53.7° to 56.6°) and over the 900 s after it, in every row:
+
+| Wind | Trader, day | night | War, day | night |
+|---|---|---|---|---|
+| 8 kn | 163 s | 159 s | 142 s | 144 s |
+| 12 kn | 1,073 s | 1,119 s | 603 s | 602 s |
+| 15 kn | 1,177 s | 1,221 s | 654 s | 653 s |
+| 20 kn | 1,285 s | 1,545 s | 738 s | 738 s |
+| 25 kn | 1,578 s | 1,820 s | 831 s | 830 s |
+
+  The trader's sixteen take 18 to 30 minutes with the watch alone, reefing in turn. The lead's figure of ten minutes is nearest hers with all hands: 13 to 15 minutes in 12 to 20 kn.
+
+- **Reefed first** (her row's road in truth 12): "close reef the main topsail and the fore lateen", then `heave to` when the reefs are in. Truth 12's reading is from the heave-to's order, five minutes on, and its most over the ten minutes after:
+
+| Wind | Trader: reefs in | hove to | truth 12 | War: reefs in | hove to | truth 12 |
+|---|---|---|---|---|---|---|
+| 12 kn | 578 s | 181 s | 0.92 kn, 52.6° to 54.4° | 435 s | 167 s | 0.88 kn, 53.8° to 54.8° |
+| 15 kn | 620 s | 202 s | 0.99 kn, 53.2° to 54.3° | 466 s | 188 s | 0.97 kn, 54.0° to 54.6° |
+| 20 kn | 691 s | 226 s | 1.14 kn, 53.0° to 54.4° | 524 s | 214 s | 1.14 kn, 53.1° to 54.6° |
+| 25 kn | 768 s | 251 s | 1.30 kn, 53.3° to 54.6° | 587 s | 242 s | 1.32 kn, 53.4° to 54.8° |
+| 30 kn | 854 s | 308 s | 1.49 kn, 53.3° to 54.9° | 655 s | 312 s | 1.47 kn, 53.5° to 55.1° |
+| 35 kn | 899 s | 322 s | 1.51 kn, 54.4° to 55.1° | 693 s | 600 s | 1.93 kn, 55.6° to 56.9°, out |
+
+- **Across the line** (alone, all hands, by day; at the line, trader and war):
+
+| Wind | Trader | War |
 |---|---|---|
-| lugger, mizen lug | 1.132 | mizen mast through, 1.18 m within the edge |
-| tartane and coastguard tartane, main lateen | 1.012 | main mast through, 0.61 to 0.63 m |
-| lugger, fore lug | 0.830 | fore mast through, 1.36 m |
-| lugger, main lug | 0.773 | main mast through, 1.23 m |
-| tartane and coastguard tartane, mizzen lateen | 0.617 | mizzen mast through, 0.23 to 0.63 m |
-| lugger, main topsail | 0.372 | main topmast through, 1.37 m |
-| lugger, fore topsail | 0.335 | fore topmast through, 1.44 m |
-| hermaphrodite brig, fore course | 0.232 | within her raked fore mast, 0.228 m |
-| corvette, main course | 0.0166 | within the main mast, 0.0165 m |
-| cutter, square sail | 0.0164 | within the mast, 0.0156 m |
-| brig, main course | 0.0060 | within the main mast, 0.0060 m |
-| merchant brig, main course | 0.0060 | within the main mast, 0.0060 m |
+| 8.5 kn | 154 s, 1.44 kn | 164 s, 1.48 kn |
+| 9 kn | 167 s, 1.47 kn | 164 s, 1.59 kn |
+| 9.5 kn | 170 s, 1.52 kn | 164 s, 1.66 kn |
+| 10 kn | 170 s, 1.58 kn | 164 s, 1.73 kn |
+| 10.5 kn | 167 s, 1.66 kn | 163 s, 1.80 kn |
+| 10.9 kn | 166 s, 1.71 kn | 162 s, 1.86 kn |
+| 11 kn, her canvas | 737 s, 1.40 kn | 584 s, 1.39 kn |
+| 11.5 kn | 749 s, 1.39 kn | 593 s, 1.39 kn |
+| 13 kn | 780 s, 1.39 kn | 620 s, 1.39 kn |
 
-On the view's press no mast passes through any sail's cloth in any row. The cloth lies within
-a mast past 5 mm only in the four sails below, where the pilot's press is the same.
+  - **The hole, put plainly.** Unreefed, just under the line, "Hove to" is said above the band: on the war file from 9.5 kn to 10.9 kn (1.66 to 1.86 kn), on the trader from 10.5 kn (1.66 to 1.71 kn). She is under 1.6 kn 21 s to 49 s after the line, and five minutes after it lies at 1.37 to 1.50 kn. With her watch alone the line is above the band from 9.5 kn on the trader (1.62 to 1.81 kn) and from 10 kn on the polacre of war (1.67 to 1.87 kn), and she is under 1.6 kn 9 s to 49 s after it. Truth 12's reading from the order holds there on both files: five minutes on 1.03 to 1.48 kn, at most 1.31 to 1.55 kn over the ten minutes after, 49.3° to 61.9° off, with all hands or the watch alone. So the band holds at every wind from 8 kn to 30 kn. What does not hold, at these winds alone, is her own truth's reading: inside the band by the time she is said hove to.
+  - **Two other lines were measured and not taken**, for the lead to rule between:
+    - **7 kn, the game's gentle breeze:** no hole at any wind. Unreefed in 4 kn to 6.9 kn she is said hove to at 1.18 to 1.42 kn; under her canvas from 7 kn at 1.38 to 1.40 kn. But she reefs to heave to in a gentle breeze: 484 s to 655 s with all hands in 7 to 8 kn, and 788 s to 978 s with the trader's watch in 7 to 10 kn. Unreefed in those winds she takes 144 s to 170 s. The lead's word was that in light airs she is not reefed for it.
+    - **8.5 kn:** no hole either, from 8.5 kn up (1.39 to 1.40 kn at the line). But 8.5 kn is no figure the game has.
+    - Kept: 11 kn, the game's moderate breeze, the first wind of nudge 187's measure where she forereached out of the band.
+  - Below the winds measured, the trader in 5 kn to 6.9 kn reads out on truth 12's own reading by her head, 65.0° to 65.9° at most against 65°. At the line she is inside (1.36 to 1.40 kn, 53.7° to 59.1°). Every rule above leaves her unreefed there.
 
-### The 5 mm bound (nudge 215, item 2): two allowances, measured
+- **Lying to under more than her canvas** (item 6; scratch `item6.py`):
+  - **The wind risen:** hove to in 8 kn, unreefed, then the wind raised at a stroke to 15, 20 or 25 kn. Her watch says the line 165 s to 317 s after the rise, sooner the harder it blows, as she forereaches at 2.0 to 3.5 kn. `heave to`, given then, is taken; she reefs as before and is laid to again under her canvas, inside the band from the line on (at most 1.37 to 1.44 kn over the 900 s after it, 51.1° to 54.7°). Hove to again 963 s to 1,275 s after that order on the trader, 541 s to 773 s on the polacre of war. Nothing is taken aback.
+  - **A reef shaken out:** hove to under her canvas in 15, 20 or 25 kn, then one reef shaken out of the main topsail. On her files she stays under 1.5 kn and no line is said.
+  - **The probe** (her fore lateen with no band): in 20 and 25 kn, a reef out, the line is said and `heave to` reefs her again, but at 2.7 to 3.4 kn: the probe is not of her lines and never lies in the band (below).
 
-- **The razee's and the 64's mizzen royal, 0.0109 m within, in four of the six states:** a point
-  of the royal 4 mm below the topgallant mast's head lies within that mast's round (0.0732 m)
-  by the step to the royal mast's (0.0623 m), each radius 1/72 of its mast's run. The masts are
-  drawn as cylinders to their heads. The allowance at a joint: within one radius of the lower
-  mast's head, the mast above thinner, within the lower by no more than the step plus 5 mm, and
-  on the upper's round within 5 mm.
-- **The two schooners' main gaff topsail, 0.0067 m within here (0.017 m in the reader's
-  states):** its luff is laced on the topmast's axis in the skeleton, which the SVG also draws.
-  The allowance beside a luff laced on the axis: the sail's own `roles.mast`, points within one
-  radius of the rim.
-- Without them, `test_every_sail_of_every_ship_is_held_by_her_masts` fails for exactly those
-  four files.
+### Truth 12 and her own truth (her builder's, `tests/test_polacre.py` on her branch)
+Truth 12 is not loosened. The engine's part is the road and its figures; her rows are her builder's, in her file on her branch, and wait on this hash (nudge 190).
+- **Her row in truth 12** takes the road reefed first where the wind calls for it, declared as her road: from 11 kn of mean wind, "close reef the main topsail and the fore lateen", and `heave to` when the reefs are in, read from the heave-to's order. Under 11 kn, `heave to` from plain sail, as every other row. The figures are the "reefed first" table above, and 8 kn's row of the first.
+- **Her own truth beside it:** from plain sail, `heave to` alone brings her inside the band by the time the evolution says she is hove to, in each of the five winds, with the time it took. The figures are the first table: 144, 758, 821, 917 and 1,018 s on the trader, and 146, 602, 653, 737 and 828 s on the polacre of war, in 8, 12, 15, 20 and 25 kn, all hands called by day; 1.39 to 1.44 kn at the line, 53.6° to 56.0°, and inside the band over the 900 s after it.
+- **The probe** (`rig_fixtures.polacre_probe_doc`) is not of her lines and never lies in the band: 75° to 83° off in 8 kn as she lay before, and 52° to 61° off at 1.4 to 3.4 kn under the canvas. Its tests (`tests/test_lying_to_canvas.py`) read what the evolution does and says, not the band.
 
 ### Pins moved, old beside new
+- **`tests/test_lateen_whole.py`, eight tests on the polacre probe heave her to and then work from her lie.** The probe is a ship of the rule, so in the 15 kn she is settled in, `heave to` now takes her canvas in first. Old: `heave to` and `world.run(400)`; she was hove to at 182 s, and each test worked from her lie 218 s on. New: `_lain_to`, `heave to` and run until she lies to (986 s), then the same 218 s. At 400 s the heave-to is now still in hand. `fill away`, `box her off` and `box haul` are each taken then, so five of the eight still passed at 400 s, from another premise. Moved, each works from her lie as before:
+  - `test_at_fill_away_a_lateen_on_her_weather_side_is_shifted_first_as_she_lies`;
+  - `test_the_box_haul_and_the_fill_away_belayed_mid_change_finish_the_yards_alike`;
+  - `test_a_belayed_going_about_is_never_sooner_on_the_new_hand_than_the_plain_one`;
+  - `test_the_work_handed_on_takes_the_manoeuvres_hands_and_is_named_of_its_yards`;
+  - `test_no_post_is_counted_for_a_manoeuvre_so_none_with_a_change_is_held`;
+  - `test_each_yard_handed_on_is_set_with_its_sheet_as_the_manoeuvre_sets_it`;
+  - `test_pipe_down_after_the_watchs_work_is_belayed_says_who_has_it`;
+  - `test_filled_away_with_steerage_way_on_her_a_lateen_hull_is_filled_away_as_before`.
+- **`test_at_fill_away_a_lateen_on_her_weather_side_is_shifted_first_as_she_lies`**, the fill-away's line. Old: "Filled away on the starboard tack; braced full and steering WNW (292°)." New: "Filled away on the starboard tack; braced full and steering WNW (292°); her lying-to canvas still on her, main topsail close reefed and main staysail set." (item 5).
+- **`test_each_yard_handed_on_is_set_with_its_sheet_as_the_manoeuvre_sets_it`**, its fill-away row:
+  - Old: the fore lateen's sheet as set, the same to 1e-9 whether the fill away ran through or was belayed mid-change, 0.5824157946. She had 0.93 m/s sternway as the yard was set, and the draw floors her way at nil, so it was one draw for either road.
+  - New: under her canvas she forereaches, 0.82 m/s as the yard is set. The belay leaves her helm to the watch's keeping, where the fill away holds it, so the two roads' ways differ in the fourth figure, and their sheets: 0.6602870357 run through, 0.6602827171 belayed.
+  - Each road is now pinned to the fill away's own draw for her way as the yard is set (`_sheet_and_its_draw_as_set`), to 1e-9, which each meets. The other rows keep the identity across the two roads.
+- **`tests/conftest.py`:** `test_lying_to_canvas.py::test_the_rule_reaches_the_polacre_alone` added to `EVERY_HULL_TESTS`. It reads every committed file.
+- **New:** `tests/test_lying_to_canvas.py`, nine tests on the probe: the rule's reach, the wind, `heave to` alone, a gentle breeze, reefed beforehand, filling away, her watch's line and `heave to` again, `belay that`, and the runner's refusal (`Runner.refusal` reads what `start` refuses, and starts nothing). Each takes under five seconds; the nine take 14 s.
 
-- `tests/test_downloads.py`, `LOCKED_NAMES`: Playwright joined the `agents` extra (the painter
-  drives a browser with it), and the locks were resolved again with the same `--exclude-newer
-  2026-11-13`. `greenlet==3.5.6` and `playwright==1.65.1` joined each lock, and nothing else
-  moved.
-  - Windows, old: 62 names, `1bc53ea529ef83b2d6451031de16e6ea08ae2243fdc6232823db5d224674b620`.
-  - Windows, new: 64 names, `2052bc1de4c61e3bcba7a1bb53a5715f1098639e5624b351f93ceb602fb39270`.
-  - Each Mac, old: 60 names, `c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851`.
-  - Each Mac, new: 62 names, `081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92`.
-- No other pin moves.
+### The twenty-two proof
+Seed 7, this tree beside the trunk's (`n182/proof`'s old side, `b37b133a`). The trunk's `freesail/`, `data/`, `tests/`, `client/` and `tools/` are the same at `dfec69db`. Every reply and log line is compared whole, with the digest of every snapshot and every graph:
+- **Anchoring** (`anchor182.py`): 88 of 88 records byte for byte.
+- **Clearing for action** (`clear170.py`): 132 of 132 byte for byte.
+- **The heave-to sequence** (`bfb170.py`: settled, `heave to`, `fill away`, `lie a-try`, `fill away`, `wear ship`; in 8, 15 and 25 kn, at noon and 02:00): 132 of 132 byte for byte.
+- The rule reaches none of the twenty-two (its truth reads every committed file), and none of them moves.
+
+
+## Package 90, her heave-to said by her way in every wind (the lead's nudge 202, 2026-12-11)
+The lead ruled on `f85ca580`'s hole just under the line: "Hove to" is said by her way, for her rig, in every wind. Unreefed as under her canvas, she is said hove to when her way through the water is under the figure her canvas already uses (`way_off_kn`, 1.5 kn), not when her way stops falling. `LYING_TO_CANVAS_KN` (11 kn) is kept, and every other ship's "Hove to" is said when it is said today. Every figure is JUDGEMENT. P-5 is whole, and nothing under `freesail/physics/` is touched.
+
+### The rule as built (`freesail/evolutions/scripts.py`, `HeaveToScript`)
+- **Her rig** is the canvas rule's reach, read as the heave-to begins: a whole lateen set forward of the yards she lays to the mast (`lateens_forward_of`), whatever the wind (`by_way`). Today that is her two files and the lead's probe; no committed file.
+- **Said by her way:** for her rig, under her canvas or not, she is said hove to when her way through the water, ahead and to leeward together (`dyn.speed`, as her canvas already read it), is under `way_off_kn` (with her head between her bounds and her swing quiet, as before), never because her way has stopped falling. Unreefed it was read ahead alone (`dyn.u`).
+- **Luffed for her way, as the watch keeps her:** once her way is no longer falling under the heave-to's tending, she is luffed for the way she carries, a point for each knot over `lie_kn`, as the watch keeps her lying to (`tend_lying_to`, `nearer`; `luffing`). Before, the heave-to's own tending never luffed her for her way (it is bringing her to), and the watch's keeping did that work only after she was said hove to.
+
+### Why the luff: the speed rule alone made the hole wider
+Built first as the speed rule alone, she was said hove to later, and further out:
+- Unreefed with no luff, just under the line she settles at 1.52 to 1.74 kn under the heave-to's tending and never comes under 1.5 kn. So she was said hove to at the heave-to's limit, `way_off_timeout_s` (600 s), on her tack, at 1.52 to 1.74 kn: the trader from 10 kn by day and from 9.5 kn by night, the polacre of war from 9 kn by day (all hands; the runs stopped there, the cause found).
+- Truth 12's own reading from the order, five minutes on, fell out of the band there, over 1.6 kn: 1.66 and 1.73 kn on the trader in 10.5 kn and 10.9 kn by day, and 1.60 to 1.74 kn from 10 kn by night. On `f85ca580` it held at 1.03 to 1.48 kn, because the watch took her at the line and luffed her.
+- **The cause:** the heave-to's tending holds her head off for the way she carries as she is brought to (`nearer=False`), so that her way does not carry her head through the wind. The watch's keeping luffs her a point for each knot. Said by her way, she never came to the watch's hands.
+- **Luffed from her yards' swing on** (tried in scratch and not taken): said at 0.99 to 1.24 kn, but she lay 74° to 75° off the wind, out of the band, her way gone before her head was settled.
+- **Luffed once her way is no longer falling** (taken): the moment the old rule said her hove to and handed her to the watch. She comes under 1.5 kn within a minute, as she did in the watch's hands before, and is said hove to then.
+
+### Measured as built (seed 7, truth 7-722's road: her head 292.5° at 5 kn, plain sail braced sharp up on the starboard tack; `heave to` alone)
+Both files, 8 kn to 35 kn, all hands called or her watch alone, by day (10:00) and by night (23:00): 104 runs. Each cell is when "Hove to" is said from the order, her way through the water then, and her head off the wind:
+
+| Wind | Trader, all hands, day | Trader, watch, night | War, all hands, day | War, watch, night |
+|---|---|---|---|---|
+| 8 kn | 147 s, 1.40 kn, 54.7° | 164 s, 1.44 kn, 56.2° | 150 s, 1.43 kn, 56.3° | 147 s, 1.42 kn, 56.0° |
+| 9 kn | 174 s, 1.44 kn, 54.7° | 312 s, 1.37 kn, 50.9° | 197 s, 1.35 kn, 51.0° | 185 s, 1.39 kn, 53.1° |
+| 9.5 kn | 193 s, 1.38 kn, 52.0° | 334 s, 1.34 kn, 49.8° | 205 s, 1.34 kn, 50.4° | 205 s, 1.33 kn, 50.4° |
+| 10 kn | 202 s, 1.36 kn, 50.9° | 303 s, 1.34 kn, 49.2° | 212 s, 1.33 kn, 50.1° | 211 s, 1.33 kn, 50.1° |
+| 10.5 kn | 210 s, 1.34 kn, 50.0° | 328 s, 1.32 kn, 49.0° | 217 s, 1.32 kn, 50.1° | 216 s, 1.32 kn, 50.1° |
+| 10.9 kn | 214 s, 1.34 kn, 49.8° | 399 s, 1.32 kn, 49.0° | 220 s, 1.32 kn, 50.2° | 220 s, 1.32 kn, 50.2° |
+| 11 kn, her canvas | 737 s, 1.40 kn, 53.4° | 1082 s, 1.39 kn, 53.5° | 584 s, 1.39 kn, 54.0° | 584 s, 1.39 kn, 53.9° |
+| 12 kn | 758 s, 1.40 kn, 53.6° | 1119 s, 1.40 kn, 53.7° | 602 s, 1.39 kn, 54.2° | 602 s, 1.39 kn, 54.2° |
+| 15 kn | 821 s, 1.40 kn, 54.1° | 1221 s, 1.40 kn, 54.3° | 653 s, 1.39 kn, 54.6° | 653 s, 1.40 kn, 54.7° |
+| 20 kn | 917 s, 1.41 kn, 54.5° | 1545 s, 1.41 kn, 54.8° | 737 s, 1.41 kn, 54.9° | 738 s, 1.41 kn, 55.2° |
+| 25 kn | 1018 s, 1.43 kn, 54.8° | 1820 s, 1.43 kn, 55.0° | 828 s, 1.44 kn, 55.0° | 830 s, 1.44 kn, 55.3° |
+| 30 kn | 1161 s, 1.48 kn, 54.9° | 2130 s, 1.48 kn, 55.1° | 966 s, 1.42 kn, 55.0° | 981 s, 1.41 kn, 55.0° |
+| 35 kn | 1218 s, 1.40 kn, 54.6° | 2233 s, 1.47 kn, 55.6° | 1293 s, 1.83 kn, 56.5°, out | 1295 s, 1.57 kn, 55.8° |
+
+- **Unreefed, across the line, the hole is closed.** From 8 kn to 10.9 kn, on both files, every call and both times, she is said hove to at 1.32 to 1.44 kn, 48.9° to 56.5° off, 140 s to 399 s from the order. Over the 900 s after the line she stays inside the band: at most 1.50 kn, 48.5° to 62.9° off.
+- **Old beside new, under the line** (all hands, by day; when the line is said and her way then):
+
+| Wind | Trader, `f85ca580` | Trader, now | War, `f85ca580` | War, now |
+|---|---|---|---|---|
+| 8 kn | 144 s, 1.41 kn | 147 s, 1.40 kn | 146 s, 1.44 kn | 150 s, 1.43 kn |
+| 9 kn | 167 s, 1.47 kn | 174 s, 1.44 kn | 164 s, 1.59 kn | 197 s, 1.35 kn |
+| 9.5 kn | 170 s, 1.52 kn | 193 s, 1.38 kn | 164 s, 1.66 kn | 205 s, 1.34 kn |
+| 10 kn | 170 s, 1.58 kn | 202 s, 1.36 kn | 164 s, 1.73 kn | 212 s, 1.33 kn |
+| 10.5 kn | 167 s, 1.66 kn | 210 s, 1.34 kn | 163 s, 1.80 kn | 217 s, 1.32 kn |
+| 10.9 kn | 166 s, 1.71 kn | 214 s, 1.34 kn | 162 s, 1.86 kn | 220 s, 1.32 kn |
+
+  The line comes 3 s to 58 s later than before, at the place she came under the band in the watch's hands then. In 8 kn, where her way ahead was under 1.5 kn before it stopped falling, it moves by 3 and 4 s: her way is read now as under her canvas, through the water, ahead and to leeward together (`dyn.speed`), where unreefed it was read ahead alone (`dyn.u`). Her own truth's times in 8 kn (`f85ca580`'s report: 144 s on the trader, 146 s on the polacre of war) are 147 s and 150 s now.
+- **With her watch alone by night,** on `f85ca580` the trader was said hove to at 1.55 to 1.82 kn in 9 kn to 10.9 kn, and the polacre of war at 1.52 to 1.85 kn; now 1.32 to 1.37 kn and 1.32 to 1.39 kn.
+- **Truth 12's own reading, five minutes from the order,** is inside the band at every wind under the line but one, the same before and after: the trader with her watch alone by night in 10.9 kn reads 1.93 kn at 300 s on both. She is still being brought to then; she is said hove to at 399 s (343 s before), at 1.32 kn (1.82 kn before). At 9.5 kn and 10.5 kn in the same case it read 1.61 and 1.68 kn before, out, and reads 1.58 and 1.56 kn now.
+- **Under her canvas, 11 kn to 30 kn,** 39 of the 40 lines are said where they were on `f85ca580`, to the second, at 1.39 to 1.48 kn. Under her canvas her way is mostly under 1.5 kn before it stops falling, so the luff does not come into it. The one that moves is the polacre of war with her watch alone by night in 30 kn: 981 s at 1.41 kn, where it was 1,003 s at 1.47 kn. Her way stopped falling just over 1.5 kn, and the luff brought it under 22 s sooner. In all 40 she lies inside the band over the 900 s after (at most 1.31 kn).
+- **35 kn:** under her canvas her way stops falling before it is under 1.5 kn, so the luff comes into it, and all eight lines move.
+  - **The trader is inside, and said hove to sooner.** All hands: by day at 1,218 s and 1.40 kn (1,220 s and 1.44 kn before), by night at 1,262 s and 1.39 kn (1,276 s and 1.45 kn). With her watch alone: by day at 2,095 s and 1.45 kn (2,311 s and 1.50 kn), by night at 2,233 s and 1.47 kn (2,511 s and 1.53 kn).
+  - **The polacre of war** is said hove to at the heave-to's limit, at the same second as before. All hands: 1,293 s by day and 1,317 s by night, at 1.83 and 1.84 kn, out, where it was 1.93 kn on `f85ca580`; recorded, and accepted by the lead as the gale's business. With her watch alone: 1,294 s and 1,295 s, at 1.57 kn by day and by night, where it was 1.66 kn. She is inside now, at most 1.57 kn over the 900 s after, where she was out.
+
+### Every other ship
+Today's twenty-two, seed 7, on this tree beside the trunk's (`n182/proof`'s old side, `b37b133a`, whose `freesail/`, `data/` and `tests/` are the trunk's of today). Every reply and log line compared whole, with every snapshot's and graph's digest, file against file:
+- **Anchoring** (`anchor182.py`): 88 of 88 records byte for byte.
+- **The heave-to sequence** (`bfb170.py`: settled, `heave to`, `fill away`, `lie a-try`, `fill away`, `wear ship`; 8, 15 and 25 kn, noon and 02:00): 132 of 132 byte for byte.
+- **Clearing for action** (`clear170.py`): 132 of 132 byte for byte.
+
+The rule reaches none of them: no committed file has a whole lateen set forward of the yards she lays to the mast (the canvas rule's guard, `every_hull`).
+
+### Pins
+No pin moves. On this tree, `--slow`:
+- the fifteen files that build the lead's probe or heave her to (`test_lateen_whole`, `test_lying_to_canvas`, `test_lying_to`, `test_evolutions`, `test_probes_90`, `test_tartane` and nine more): 2,880 passed, as on `f85ca580`;
+- the truths of the heave-to, the lie, filling away and the polacre in `tests/test_known_truths.py`: 19 passed and 1 xfailed, the suite's own, as on `f85ca580`.
+
+Her builder's truth 7-722 is on her branch and reads her lines: the times in 8 kn above move by 3 and 4 s. The fast tier, the slow tier and `every_hull` whole, and every pinned long day, are run on this commit and given in the engine's report (the lead's nudge 209).
+
+## Package 90, the heave-to with the trunk merged: her canvas's reefs and fault 79's lateens, each where it applies (the lead's nudge 221, 2026-12-11)
+
+The trunk (`39be160c`, the anchor words merged at `08e530ec`) is merged into `claude/pkg-90-heave-to` once, as the lead asked. Two hunks of `freesail/evolutions/scripts.py` conflicted, both in `HeaveToScript`: her lying-to canvas (nudge 188) beside fault 79's mend (the anchor words). The lead's word: both waits stand; fault 79's lateens going up for an all-lateen hull, the reefs for her rig; and a test that a heave-to given as she weighs, on the polacre, waits as each applies and lies to.
+
+### The resolution
+- **The script's fields:** both kept: `canvas`, `by_way` and `luffing` (the heave-to's), and `lateens_awaited_said` (the anchor words').
+- **What the heave-to waits behind (`_awaited`):** both. An all-lateen hull with no whole lateen set waits for her whole lateens going up (fault 79, as merged), and for her canvas's reefs too if any were in hand; every other hull as on the heave-to's branch: the sails she lies to under going up (none for a fore-and-after or a hull with a whole lateen) and her canvas's reefs. No committed ship carries her rig, and her canvas reaches no all-lateen hull (it wants yards to lay to the mast), so on every ship the wait is one side's or the other's, never both, and is the same as on that side.
+- **`lateens_awaited_said`,** set as the heave-to is given (the runner's line at the order has said it waits behind her lateens' setting, so `waits_yet` says no second line), is read from the lateens it waits for and not from her canvas's reefs, which the order gives itself. On every ship today it reads as on the trunk, since no all-lateen hull has her canvas.
+- `docs/dev/TuningNotes.md` and `docs/design/Report-Package90-Engine.md` conflicted where each side added its sections at the end: both kept, the trunk's first.
+
+### Measured: the polacre probe heaving to as she weighs
+The probe (her fore lateen dipping), from her anchor in Groix road at 02:00, the wind 225: `get under way`, `heave to` 30 s after she is aweigh and, but in 8 kn, her lateens set 5 s on (fault 79's harness on the tartanes). This tree beside the heave-to's hash before the merge (`f645affc`) and the trunk (`39be160c`):
+
+| Wind, then | This tree | `f645affc` | The trunk |
+|---|---|---|---|
+| 8 kn | waits behind the weighing; laid to 101 s after it begins, under her main topsail | the same, line for line | the same, line for line |
+| 15 kn, `set the foresail` | her canvas's reef in turn behind the weighing; her foresail set meanwhile; laid to 239 s after it begins, under her canvas, her foresail eased; 73° off, 1.2 kn, 600 s on | the same, line for line | begun as she came under way, the foresail going up beside it; failed 600 s on, the wind on the beam |
+| 25 kn, `set plain sail` | as in 15 kn, the courses hauled up; laid to 132 s after it begins; 61° off, 1.0 kn of sternway, 600 s on | the same, line for line | the same failure |
+
+In every case fault 79's wait and its words ("she lies to under her lateens") are not said: she is no all-lateen hull. The truth is `test_lying_to_canvas.py::test_a_heave_to_given_as_she_weighs_waits_for_her_reefs_where_wanted_and_lies_to` (8, 15 and 25 kn; in `SLOW_TESTS`, 5.9 to 8.9 s each). The tartanes' fault 79 truths are the trunk's, unchanged.
+
+### Found, not mended: her lateens left furled
+With nothing given after the heave-to, she lies to as she weighed, under her topsail and jib, with neither lateen set; her canvas names her fore lateen, and it is not there. In 15 kn she is said hove to at the heave-to's limit (600 s after it begins), and lies 90° off with 1.4 kn of sternway 600 s later. In 25 kn the heave-to fails 600 s on, the wind on the beam, naming `wear ship`. Before the merge the same; on the trunk it fails in both. Her canvas waits for its reefs alone (the lead's word), not for her fore lateen going up, nor does it refuse her with it furled, as fault 79 refuses an all-lateen hull. Whether her heave-to should wait for her fore lateen, or refuse her with it furled, is the lead's to rule.
+
+### Pins moved
+None known at the merge. The fast tier (the push check), `every_hull`, the slow tier, pace and every pinned long day are run on the merge commit and given in the engine's report before it is named (the lead's nudge 209); a pin they move is declared here, old beside new, in the commit after.
+
+## Package 90, her heave-to's four rules (the lead's nudges 232 and 233, 2026-12-11)
+
+The lead ruled the polacre's heave-to from the engine's figures and the reader's (nudge 232), and the reader's addendum followed (nudge 233). The bound, in the lead's words: "The order serves the roads a player comes by in the ordinary way. Everywhere else, what she is told is made true." The table below measures that; it is not a list to perfect. The change is new commits on `55622aea`, named on `claude/pkg-90-heave-to` as a fast-forward.
+
+**Which files.** No polacre file is on the trunk. Her two files were measured as her builder's branch has them at `e9ea7836`: `data/ships/polacre.yaml` (the trader, a company of sixteen) and `data/ships/polacre-of-war.yaml` (the war file). Her branch's head (`ea1f7ecd`) differs from them only in their descriptions' citations (`b17775ad`), and no figure the engine reads has changed. The tests read the lead's probe (`tests/rig_fixtures.polacre_probe_doc`, a brig rigged as a polacre, her fore lateen dipping, named Harpy), which needs no file. Each measure below names which of these it was taken on.
+
+### The rules as built (`freesail/evolutions/scripts.py`, `HeaveToScript` and the watch's `keep_lying_to`)
+Her rig is the canvas rule's reach: a whole lateen set forward of the yards she lays to the mast (`lateens_forward_of`), read from the sails a ship files and never from her name.
+- **Rule 1, "Hove to" said only in her band.** She is said hove to when her way through the water (`dyn.speed`) is under her figure (`way_off_kn`, 1.5 kn) and her head is between `near_points` (four points, 45°) and `HOVE_TO_BAND_FAR` (65°) from the wind, both held for `HOVE_TO_BAND_HOLD_S` (60 s, her watch's own minute, `fill_s`). Her head need not be still as well: in 8 kn she yaws a point about her mark and was never still for a minute together. In her band at the heave-to's limit (`way_off_timeout_s`, 600 s), she is given the rest of the hold. Out of it at the limit she is never said hove to. The heave-to fails, her helm amidships, and its line says how she lies (`band_lies_words`: her head in points and half points, fallen off past 65° or come up inside 45°; forereaching, making a sternboard or sagging to leeward, in half knots) and names `wear ship` (`BAND_WAY_OUT`). Said hove to and out of truth 12's band since (under `HOVE_TO_BAND_KN`, 1.6 kn, and 45° to 65°) for a minute together, she is told once, notable, how she lies and that `fill away` fills her (`_say_out_of_band`). Where she forereaches under more than her lying-to canvas, the canvas's own line says it (`_say_canvas_short`, which names `heave to`) and this one is not said beside it. Before, at the limit, on her tack with the wind before the beam, she was said hove to all the same, forereaching at up to 3.3 kn.
+- **Rule 2, her mizen lateen in her lying-to canvas, in every wind.** As she is laid to, her mizen lateen (`lateens_abaft_of`: a whole lateen bent abaft the yards she lays aback, where one is bent forward of them as well) has its sheet hauled aft to `HOVE_TO_AFTER_LATEEN` (26°). From there her watch works it as a spanker's sheet is worked (`_kept_after_sails`, read when `info["band"]` is set): hauled aft as she falls off, eased as she comes up. Her fore lateen is eased to the kept driver's trim (`HOVE_TO_DRIVER_APPARENT`) under the canvas's line as well as above it. The step's line names both: "Eased the foresail sheet and hauled aft the mizen sheet to lie to." Under her canvas it ends the canvas's line: "Set the main staysail, its sheet flat aft; eased the foresail sheet and hauled aft the mizen sheet to lie to."
+- **Rule 3, what the heave-to sets.** At the order it sets what of her main topsail, fore lateen and mizen lateen is furled or in the gear (`lying_to_sets`). Above the canvas's line (`LYING_TO_CANVAS_KN`, 11 kn on the mean true wind) these are reefed by her canvas's rule, the main topsail close reefed and the fore lateen by its band; under it they are left unreefed. A sail already going up is waited for (`lying_to_going_up`, `_awaited`), and so is a reef given behind it. Its mizen sheet is worked by rule 2. A sail the hands are taking in at the order (`being_handed`) is neither set nor reefed, and is not counted as one to lay aback until it is set.
+- **Rule 4, little or no sail.** With no topsail on the yards she lays aback standing, going up or to be set by the order, the heave-to is refused in words that name the sail, why, and the order that serves (`no_topsail_to_lay_aback`): "No sail is set on the main topsail to lay aback: 'set the main topsail' sets it." Also: "The hands are taking in the main topsail, and no sail is left to lay aback: 'heave to' sets it once it is in."; blown out, `shift`; unbent, `bend`; wrecked, no order. Otherwise rule 1 ends it. The old words, "No sail is set on the mainsail to lay aback.", are carried for every other rig (find (c), below).
+- **A lying-to staysail lost** is said in the canvas's line with the order that gives her one ("her main staysail is blown out, and she lies to without it: 'shift the main staysail' bends a new one"), and the hove-to line then names no staysail (`lying_to_staysails_lost`; kept from the trial, as the lead asked).
+- **Her canvas's own work, waited for no longer than ten minutes** (the lead's nudge 233, A5). A reef or a setting the heave-to gives (`canvas_work`) that comes to wait for hands after the order is said as any work's wait is ("Not hands enough on deck to reef the main topsail; there are none to spare."). Past `CANVAS_WAIT_LIMIT_S` (600 s, the heave-to's own limit) it is belayed and said ("Belayed reefing the main topsail: no hands have come for it in ten minutes, and 'heave to' lays her to under what she has."). The heave-to then lays her to under what she has, or is refused by rule 4. The wait is counted from its own turn: only while no hand is at work given before the heave-to (her weighing), or at the heave-to's own work done "in turn" before it (`Runner._waits_its_turn`). See "The canvas's wait, counted from its own turn", below. A setting or reef the runner refuses at the order is said in the heave-to's line, and she is laid to under what she has (`Runner`'s refusal read from `start`). Before, it was never said, and the heave-to waited behind it without end.
+- **`fill away` given behind the heave-to** (the lead's nudge 233, A2) reads the heave-to's record when its work begins, not when it is queued, and its line names her lying-to canvas. Given 5 s after `heave to` in her air, it waits ("'Fill away' will follow 'heave to', which the hands are still at."), and at 741 s from the order says "Filled away on the starboard tack; braced full and steering WNW (292°); her lying-to canvas still on her, main topsail close reefed and main staysail set." Before, read at the order, its line ended at "(292°)."
+
+### Her mizen lateen lying to (rule 2's figure)
+Her two files at `e9ea7836`, by night (23:00), from four roads: close-hauled (plain sail braced sharp up on the starboard tack, truth 7-722's road), and steering with the wind abeam, on the quarter and dead aft (plain sail, trimmed every two minutes, forty minutes). Then `heave to`, run until she is said hove to or the heave-to ends, and fifteen minutes more. A cell counts the eight runs of a wind (four roads, two files) that were said hove to inside her band and kept it the quarter hour after. The trials were run in scratch with the mizen's figure, her watch on its sheet, and her fore lateen under the line each switched by hand:
+
+| Trial | Mizen sheet | Her watch works it | Fore lateen under the line | 8 kn | 10 kn | 12 kn | 15 kn | 25 kn |
+|---|---|---|---|---|---|---|---|---|
+| `aft20` | 20° | no | as she came | 2 of 8 | | | 8 of 8 | 8 of 8 |
+| `g20f1` | 20° | no | eased | 0 of 8 | 3 of 8 | 8 of 8 | | |
+| `aft26` | 26° | no | as she came | 2 of 8 | | | 8 of 8 | 8 of 8 |
+| `fore1` | 26° | no | eased | 2 of 8 | 2 of 8 | 8 of 8 | | |
+| `aft32` | 32° | no | as she came | 3 of 8 | | | 8 of 8 | 5 of 8 |
+| `t26f0` | 26° | yes | as she came | 4 of 8 | 4 of 8 | 8 of 8 | 8 of 8 | 8 of 8 |
+| **`t26f1`, as built** | **26°** | **yes** | **eased** | **8 of 8** | **8 of 8** | **8 of 8** | **8 of 8** | **8 of 8** |
+
+- **At 20°, flatter,** with her sheet left as hauled, in 8 kn she came up to 27° and 28° off abeam and from the quarter, and fell off to 76° to 78° from dead aft: all six told. With her fore lateen eased as well (`g20f1`), she came up to 27° to 29° off from 8 to 10.5 kn.
+- **At 26° with no watch on its sheet,** she fell off to 69° to 77° from the quarter and dead aft in 8 kn, and came up to 41° to 43° abeam. With her fore lateen eased as well (`fore1`), she came up to 44° and 45° off from close-hauled, abeam and the quarter in 8 and 10 kn.
+- **At 32°,** in 25 kn the war file was never said hove to from three roads (close-hauled, on the quarter and dead aft).
+- **At 26°, worked by her watch, her fore lateen drawing as she came,** she fell off to 68° to 82° from the quarter and dead aft in 8 and 10 kn, and was told.
+- **As built,** all forty were in her band. She was said hove to at 0.40 to 1.40 kn of way, 50.9° to 57.4° off, and in the quarter hour after her way was at most 1.55 kn and her head 46° to 62° off. The lead's "about 26° in 25 kn" stands as one figure for her rig in every wind.
+
+### Her heave-to's table (rules 1 and 2, on the built rule)
+Her two files at `e9ea7836`; the four roads above; by night (23:00) and by day (10:00); 8 to 35 kn. "In" means said hove to inside her band and inside it for fifteen minutes; "told" means said hove to, then out of it a minute together, and told; "limit" means never said hove to, the heave-to's line at the limit saying how she lies:
+
+| Wind | By night, trader | By night, war | By day, trader | By day, war |
+|---|---|---|---|---|
+| 8 kn | 4 in | 4 in | 3 in, dead aft told | 4 in |
+| 10 kn | 4 in | 4 in | 4 in | 4 in |
+| 12 kn | 4 in | 4 in | 4 in | 4 in |
+| 15 kn | 4 in | 4 in | 4 in | 4 in |
+| 20 kn | 4 in | 4 in | 4 in | 4 in |
+| 25 kn | 4 in | 4 in | 4 in | 4 in |
+| 30 kn, recorded | 2 in; on the quarter and dead aft, limit | 3 in; dead aft, limit | 3 in; dead aft, limit | 4 in |
+| 35 kn, recorded | 3 in; dead aft, limit | 3 in; dead aft, limit | 4 in | 4 in |
+
+- **8 to 25 kn, every road, both files, by night: 48 of 48 in her band** when "Hove to" is said and the quarter hour after. At the line her way was 0.40 to 1.40 kn and her head 50.9° to 57.4° off; over the quarter hour after, at most 1.58 kn and 46° to 62° off. That is rule 2 as the lead set it.
+- **By day, one miss:** the trader dead aft in 8 kn is said hove to 490 s from the order, at 1.03 kn and 61.9° off, inside her band. She then falls off to seven points and is told 94 s later ("She has fallen off, her head seven points from the wind: out of her lie. 'Fill away' fills her, and she stands on."). By night on the same road she is in, at 0.98 kn, 47° to 61°. Recorded, not chased.
+- **30 and 35 kn, recorded as what she does:** where she is not hove to, the limit's line says, for example, "she lies with her head five points from the wind, sagging to leeward at a knot and a half; the main topsail left aback and the helm amidships. 'Wear ship' fills her on the other tack, and she stands on." At the line her way is 1.6 to 2.0 kn, her head 57° to 61° off.
+- **Under the canvas's line, unreefed** (9.5, 10, 10.5 and 10.9 kn, every road, both files, by night and by day: 64 runs): all 64 in. She was said hove to at 0.77 to 0.91 kn of way, 50.9° to 51.9° off, and in the quarter hour after her way was at most 0.90 kn and her head 46° to 60° off.
+
+The probe, for the tests (`PROBE_TABLE`), by night: close-hauled, in 12 kn, in; in 8 kn, told (she comes up through the wind); in 15 and 25 kn, limit. From the free roads, in 8 kn, limit; in 12, 15 and 25 kn, told. Rule 1 holds on all sixteen: wherever "Hove to" is said she is in her band at its tick, and every told or limit line names the order that serves. The probe is a brig's hull rigged as a polacre for classing, and does not lie as her files do.
+
+### Her canvas as she weighs and at sea (rules 3 and 4, and the canvas's wait)
+Her two files at `e9ea7836`, by night, with a sail of her lying-to canvas not standing at the order. "In" means said hove to inside her band and inside it for fifteen minutes.
+
+**As she weighs** (02:00, from her anchor in Groix road: `get under way`, then `heave to` 30 s after she is aweigh; and the same with `set the fore lateen` 5 s after the heave-to): 8, 10, 12, 15, 20 and 25 kn, both files. **24 of 24 are in.** She is said hove to 715 to 2,054 s from the order, at 0.41 to 1.39 kn, 50.5° to 55.2° off. Over the quarter hour after, her way is at most 1.39 kn and her head 46.6° to 60.5° off. The heave-to sets her furled fore lateen and mizen lateen, and above the line it close-reefs her main topsail and reefs her fore lateen, all in turn behind the weighing.
+
+**The canvas's wait, counted from its own turn.** With the wait counted from the order, as A5 was first built, the trader (sixteen hands) lost her canvas at the limit while her hands were still at the anchor:
+- In 10 kn her foresail's and mizen's settings were belayed ("Belayed setting the foresail: no hands have come for it in ten minutes, and 'heave to' lays her to under what she has."). The heave-to then failed at its limit, fallen off seven points and a half.
+- In 12, 20 and 25 kn her main topsail's reef was belayed, and she lay to with it unreefed. In 25 kn her way touched 1.61 kn, untold (1.59 kn with `set the fore lateen`).
+
+Counted from the weighing done, the trader's foresail reef was still belayed at sea. With her main topsail furled, in 15 kn, it waited while her hands set and close-reefed the main topsail in turn before it. Her setting of the mizen was belayed the same way with her jib alone, in 15 kn, and the heave-to failed at its limit. Counted from its own turn (`Runner._waits_its_turn`: no hand at work given before the order, nor at the order's other work), all of these are in. The war file lost nothing on any count.
+
+**At sea** (23:00, truth 7-722's road: plain sail braced sharp up, forty minutes). Then one of: nothing; `furl the fore lateen`; `furl the main topsail`; her main staysail blown out; `furl all` and, ten minutes on, `set the main topsail` (little sail); `furl all` and `set the jib`; `furl all` (bare poles). Ten minutes on, `heave to`. In 8, 15 and 25 kn, both files, 42 runs:
+
+| Road | 8 kn, trader | 8 kn, war | 15 kn, trader | 15 kn, war | 25 kn, trader | 25 kn, war |
+|---|---|---|---|---|---|---|
+| Plain sail | in | in | in | in | in | in |
+| Her fore lateen furled | in | in | in | in | in | in |
+| Her main topsail furled | in | in | in | in | told (find (a)) | in |
+| Her main staysail blown out | in | in | in | in | in | in |
+| Her main topsail alone | limit | in | told | told | in (find (e)) | in |
+| Her jib alone | told | told | in | in | in (find (e)) | limit |
+| Bare poles | in | in | told | in | rule 4's words (find (a)) | in |
+
+- **32 of 42 are in.** She is said hove to 128 to 1,664 s from the order, at 0.56 to 1.49 kn, 51.0° to 59.3° off. Over the quarter hour after, her way is at most 1.54 kn and her head 46.7° to 64.6° off. The war file bare in 8 kn is said hove to at 1.02 kn, 64.5° off, and touches 65.4° for less than a minute: inside the rule, untold.
+- **Each of the ten others is said truly.** Told, she has come up to three points and a half, or fallen off to six or six and a half, or forereaches at two knots ("She has come up, her head three points and a half from the wind: out of her lie. 'Fill away' fills her, and she stands on."). Or, at the limit, the line says how she lies and names `wear ship`. Or, the trader bare in 25 kn, the heave-to fails in rule 4's words.
+- **Before rule 3** (`55622aea`, nudge 227's figures), with her main topsail furled the trader and the war file were laid to under the mizzen topsail aback, and the war file was out from 12 kn (find (b)). Under little sail or bare poles, the old words named no order (find (c)).
+
+### Found, and carried: an order waiting for hands is not read by the heave-to
+- **(a), (b) and (e) are one cause.** On the trader in 25 kn by night, an order given before the heave-to to take her sails in had not begun at the heave-to's order: it waited behind her watch's trims. At the order the heave-to read her sails as set, and said it would reef them. The order then took them in before its reefs. The words said after are true. The line at the order was not.
+  - **Bare poles.** `furl all` at 0 s: "'Furl all sail' will follow 'trim the foresail', which the hands are still at." Her watch trims the foresail, mizen and jib in turn, and braces the main yards, from 27 to 547 s. At 600 s comes `heave to`: "Hands to close-reef the main topsail and reef the foresail in turn, ...". The furl begins at 672 s, and all is furled at 1,204 s. Then: "Could not reef the main topsail: The main topsail is furled; it must be set to be reefed.", the same for the foresail, and "Could not heave to: No sail is set on the main topsail to lay aback: 'set the main topsail' sets it."
+  - **Her main topsail furled.** `furl the main topsail` waits the same way and begins at 672 s ("Lay out on the yard below and furl the main topsail."). The topsail is furled at 1,152 s and its reef refused. She is laid to under her mizzen topsail aback, her mizen lateen not abaft it, and is said hove to at 1,970 s. At 2,255 s she is told: "She lies with her head five points from the wind, forereaching at two knots: out of her lie. 'Fill away' fills her, and she stands on." That is (b)'s lie, in this one row.
+  - **Her main topsail or jib alone.** `set the main topsail`, given 600 s after `furl all`, is refused "The main topsail is already set.", and `set the jib` "The jib is already set.". Both are true then: the furl had not begun. The furl then takes them in (e).
+- **Why carried, not mended.** The heave-to reads a sail being taken in by the runner's instances (`being_handed`, `HANDING_EVOLUTIONS`). An order queued behind other work is not yet one, and the list names no `furl_pole`, `take_in_pole`, `take_in_lug` or `take_in_flying`. Mending either reaches every ship's heave-to, and every order queued behind work. **(g), wider:** the trader's watch, in 25 kn by night, trims her three lateen sheets one after another without a break for ten minutes, and an order waiting behind the trims waits all that time.
+- **(c), carried.** Every other rig keeps the old words: "No sail is set on the mainsail to lay aback.", on the brig, the corvette, the frigate, the merchant brig, the razee, the seventy-four, the sixty-four and the three-decker, with no order named. Her rig's road says what serves (rule 4).
+- **Also found.** The xebec's air (`LIES_TO_KN` in `tests/test_lateen_whole.py`) passes 2.0 as metres a second where its comment says knots; it is as it was, and is the xebec builder's to read. In 20 kn, hove to with a reef shaken out, the lead's probe hears the canvas's line, naming `heave to`, and the "out of her lie" line, naming `fill away`, each once (the pin below, `..._which_takes_her_reefs_in`): both true, as the probe does not lie in her band in 20 kn.
+
+### Pins moved, old beside new
+Every pin below was moved by these rules and measured on the hash's tree. The old figure stands beside the new for a reader who did not move it. All read the lead's probe, which needs no file.
+
+`tests/test_lying_to_canvas.py`:
+- **Her air, 12 kn** (`HER_AIR_KN`, `_in_her_air`: from her settle in 15 kn, the wind eased to 12 kn a minute before the order). This is the premise of `test_heave_to_alone_takes_her_canvas_in_and_lays_her_to_under_it`, `test_reefed_beforehand_she_is_laid_to_at_once` and `test_filled_away_her_line_says_the_canvas_left_on_her`. In the 15 kn she was settled in, the probe forereaches at 1.63 kn, 56.9° off, and is never said hove to (rule 1; `test_in_the_wind_she_was_settled_in_...` pins its limit line). Before, these three heaved her to there and she was said hove to at the limit, 986 s from the order, at 1.6 kn. In 12 kn she is said hove to 673 s from the order, 52° to 59° off, never over 1.41 kn.
+- **The canvas's step line**, in the same three: "Set the main staysail, its sheet flat aft; eased the foresail sheet to lie to." is now "Set the main staysail, its sheet flat aft; eased the foresail sheet and hauled aft the mizen sheet to lie to." (rule 2).
+- **`test_lying_to_under_more_than_her_canvas_her_watch_names_heave_to_which_serves`**, renamed `..._which_takes_her_reefs_in`. The old road: hove to in 15 kn, a reef shaken out of her main topsail, the wind raised to 20 kn. She was told once, naming `heave to`, which laid her to again under her canvas with her record's canvas `["main.topsail", "fore.lateen", "main.staysail"]`, and there was no second line in ten minutes. The new road: hove to in her air, a reef shaken out, 20 kn. There is one canvas line (naming `heave to`) and one "out of her lie" line ("...'Fill away' fills her, and she stands on."), the two each said once. `heave to`, given then, close-reefs her main topsail again ("Reefed the main topsail; now set, 3 reefs.") and fails at its limit: "Could not heave to: she will not lie to in her band on the starboard tack: ... 'Wear ship' fills her on the other tack, and she stands on." In 20 kn the probe does not lie in her band (her table: close-hauled in 15 and 25 kn, limit). Her own files lie in it in 20 kn on every road.
+- **`test_a_heave_to_given_as_she_weighs_waits_for_her_reefs_where_wanted_and_lies_to`**, renamed `..._sets_her_canvas_and_says_truly_how_she_lies` (rules 3 and 1). Before, the test itself set her lateens 5 s after `heave to`, and she was said hove to in 8, 15 and 25 kn "under a knot and a half", nothing failed. Now the heave-to sets them itself, its one line at the order saying so: "Hands to set the foresail and set the mizen in turn, to heave to; she is laid to when they are set." The test gives nothing in 8 kn, `set the foresail` in 15 kn and `set plain sail` in 25 kn, and each order waits behind it ("'Set the foresail' will follow the same work, which the hands are still at."). She ends as she truly lies (`AS_SHE_WEIGHS`). In 8 kn she is never said hove to, failed at the limit as she has fallen off seven points. In 15 kn she is said hove to inside her band at its tick, then told out of her lie, fallen off six points and a half. In 25 kn she is never said hove to, failed at the limit as she has come up six points, forereaching at two knots and a half. Before, she was said hove to in all three, with no line for her head. Her own two files on this road: "Her canvas as she weighs and at sea", above.
+- **`test_the_wind_that_wants_her_canvas_is_a_moderate_breeze`** (A6). Before, it read `LYING_TO_CANVAS_KN` ± 0.1 kn against itself, so the line moved to 15 kn passed. Now the line is taken from the game's own words (`units.describe_wind_strength`: "a moderate breeze" from 11.0 kn, read in tenths and written nowhere in the test), with 10 kn "a gentle breeze". 10 kn and a tenth under the line do not take her canvas; the line and 12 kn do.
+- **`test_the_rule_reaches_the_polacre_alone`** (the small item): its docstring named the probe and its body read the brig under that name. Now it reads every committed file (no whole lateen forward of the yards she lays aback, and none abaft them), the brig, and the probe (her fore lateen forward of them, her mizen lateen abaft them).
+
+`tests/test_lateen_whole.py`:
+- **`POLACRE_LIES_TO_KN` (12 kn), `_eased_to_her_air`, and `_lain_to` in her air.** Every polacre test that heaved her to (`_hove_to_in_her_air`, `_lain_to`) now does so in 12 kn, for rule 1's reason above. The xebec's air (`LIES_TO_KN`) is as it was.
+- **The move the lead names, not ruled itself** (at `f85ca580`, the lead's nudge 188, kept since): `heave to; run(400)` became `_lain_to` (until hove to, then 218 s) in eight tests: `test_at_fill_away_a_lateen_on_her_weather_side_is_shifted_first_as_she_lies`, `test_the_box_haul_and_the_fill_away_belayed_mid_change_finish_the_yards_alike`, `test_a_belayed_going_about_is_never_sooner_on_the_new_hand_than_the_plain_one`, `test_the_work_handed_on_takes_the_manoeuvres_hands_and_is_named_of_its_yards`, `test_no_post_is_counted_for_a_manoeuvre_so_none_with_a_change_is_held`, `test_each_yard_handed_on_is_set_with_its_sheet_as_the_manoeuvre_sets_it`, `test_pipe_down_after_the_watchs_work_is_belayed_says_who_has_it` and `test_filled_away_with_steerage_way_on_her_a_lateen_hull_is_filled_away_as_before`. The reason: under her lying-to canvas, in 15 kn, the probe was laid to only once her main topsail was close reefed, 986 s from the order. `run(400)` then left her still being laid to, and the fill away, box-haul or going about each test reads was given to a ship still being laid to (a fill away is refused then: "She is not hove to."). Before the canvas she lay to 182 s from the order, so that by 400 s she had lain to 218 s. `_lain_to` gives every test that same state, hove to and lain to 218 s, whenever she lies to.
+- **`test_each_yard_handed_on_is_set_with_its_sheet_as_the_manoeuvre_sets_it[polacre-fill away]`** (A1): **a tolerance brought for the lead's ruling.** Each road's sheet is still checked against the fill away's own draw for her way as the yard is set (`full_and_by_apparent` and `draw_sheets`, to 1e-9). The old pin's comparison stands beside it: the two roads' sheets, the plain fill away and the one belayed and given again, are read by the test itself and are the same to `FILL_AWAY_ROADS_ABS` = 1e-5, in place of 1e-9. Measured in her air: 0.6622367020 and 0.6622437757, 7.07e-6 apart. On `55622aea`, in 15 kn, they were 0.6607942868 and 0.6607930558 (the lead's reader), and the old equality failed. Before nudge 188, at sternway, both were 0.5824157946, the draw floored at nil way. The cause: the fill away steers her as she falls off, and a belay leaves her helm to the watch's keeping as she lies, so her way differs a little as the yard is set. The mend the lead named was tried and taken out: the watch kept off her helm while the work handed on was in hand. The two roads then differed by 2.0e-4 (0.6624321419), and the gains-nothing pins failed by 0.53 m on the xebec and 1.17 m on the polacre. The tolerance is the lead's to rule.
+- **`test_a_fill_away_belayed_and_given_again_waits_behind_the_work_handed_on_and_gains_nothing[polacre]`**: the polacre, hove to in her air, "Filled away" at 231 s against the plain order's 231, and 0.2 m less to windward in half an hour. Hove to in 15 kn before, it was 265 s against 254, and 26 m less. The xebec's is as it was: 218 s against 217, 0.2 m less.
+- **`test_coming_to_she_is_not_offered_boxing_off_and_a_box_given_waits_its_turn`** (`polacre_in_40`): in 40 kn her main topsail is going up as `heave to` is given, and the heave-to now close-reefs it as it is set and begins when the reef is in, 531 s from the order (rule 3, waiting for a sail already going up). Waiting, she is not coming to: `heave_to_in_hand` is false, and the reliefs offer "shift the mizen or box her off" as before the order. Once it begins they say "shift the mizen". Before, it began 2 s after the order.
+
+`tests/test_anchor_words.py`: the guard renamed so that it lists no ship (`test_the_committed_sails_that_keep_their_side_are_the_whole_lateens_named_here`, with its `EVERY_HULL_TESTS` entry), and `trim.keeps_its_side`'s docstring worded as a rule ("Any sail filed so keeps its side, whatever ship carries it."). No pin moves.
+
+New: the guard of each of today's files' heave-to (`tests/test_heave_to_guard.py`, below); `test_her_rigs_heave_to_is_reached_by_her_sails_and_never_by_her_name` (as filed, renamed, a second rig); `test_unreefed_under_her_line_she_is_said_hove_to_in_her_band_and_keeps_it` (10.5 kn, fast); `test_fill_away_given_as_the_heave_to_waits_for_her_reefs_says_the_canvas_left_on_her` (A2, fast); the two A3 tests (her way and head read at the tick of the line); rule 1 over the probe's table; the canvas wait's three (said, ten minutes, counted from its own turn); the runner's refusal said.
+
+### The guard of today's files (A6)
+`tests/test_heave_to_guard.py` holds each of today's twenty-two files' heave-to at one wind. Each file is settled in 15 kn by day on truth 7-722's road (seed 7, all hands called, plain sail braced sharp up on the starboard tack, half an hour run and ten minutes more trimmed every two), then `heave to` and fifteen minutes run. The guard holds every line with its tick from the order, the count of each kind, her hove-to record, and her way and head at the end, written out as states and counts and not as a digest. It was written out by a scratch harness that runs each file as above, and was read file by file before it was committed. Generated on the hash's tree, on its base `55622aea` and on the trunk `70dd81c0`, the three are byte for byte the same. A file held and gone fails; a file added since is not held (her two, when they land, are her own builder's to hold). A change that says another rig's "Hove to" ten seconds late fails here.
