@@ -238,7 +238,8 @@ def test_truth_7_980_the_seats_opening_invites_and_names_the_freedoms_and_gives_
 # The whole set the launch relies on, written here apart from the launcher: a seat's
 # session is one ephemeral, non-interactive run that reads none of the owner's own
 # configuration, in a read-only sandbox, asks no approval, has no shell, hooks, plugins,
-# apps or agents of its own, searches no web, is held to the owner's sign-in, and is
+# apps or agents of its own (the features, and the setting that takes the tools to start
+# or message another agent away), searches no web, is held to the owner's sign-in, and is
 # configured with one tool server, the game's, the one whose tools are approved. (What the
 # program still offers a session beyond these is not known here: Harness.md, 19c.)
 SUBCOMMAND = "exec"
@@ -249,6 +250,9 @@ OVERRIDES = {
     "forced_login_method": "chatgpt",
     "approval_policy": "never",
     "web_search": "disabled",
+    # a boolean, read back as one: the program takes what does not read as TOML for a
+    # literal string, and a string here would switch nothing off
+    "agents": {"enabled": False},
 }
 SERVER = {"required": True, "default_tools_approval_mode": "approve"}
 WAIT_S, TOOL_TIMEOUT_S = 14400, 14430

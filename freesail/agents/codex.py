@@ -65,6 +65,9 @@ CONFINING_OVERRIDES = {
     "forced_login_method": '"chatgpt"',
     "approval_policy": '"never"',
     "web_search": '"disabled"',
+    # no tools to start, message or wait on another agent (carried fault 136): a TOML
+    # boolean, not a string
+    "agents.enabled": "false",
 }
 SIGNED_IN_WORDS = b"Logged in using ChatGPT"
 # The program's name on the PATH; on Windows the native executable, with its ending added
@@ -183,5 +186,10 @@ def seat_command(
     for feature in DISABLED_FEATURES:
         argv.extend(("--disable", feature))
     for key, value in overrides.items():
+        try:
+            tomllib.loads(f"{key} = {value}")
+        except tomllib.TOMLDecodeError:
+            # the program would take such a value as a literal string and say nothing
+            raise ValueError(f"the setting {key} of this launch does not read as written") from None
         argv.extend(("-c", f"{key}={value}"))
     return [*argv, SEAT_PROMPT + (ASK_OWNER_WORDS if harbour_mcp else "")]

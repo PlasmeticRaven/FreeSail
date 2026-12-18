@@ -35,6 +35,8 @@ Branch `claude/pkg-148-outside-door`. The brief is `docs/dev/briefs/Brief-Packag
 15. **The session's opening words** (item 2) are the invitation quoted in section 3. On 8994b1fd they ordered it to play.
 16. **A bridge a chat client started is the trunk's again**: it lists no `get_brief`, its instructions are the trunk's words, and a call to `get_brief` there is a call to a tool it does not have. On 8994b1fd every bridge listed `get_brief` and was told to call it. **This is a narrowing of the author's door that the brief's gate asks for ("the tool list a desktop seat is given") and the brief's "not yours" might be read to forbid; see section 9, question 1.** A bridge the harbour launched (a director's numbered seat, a player's start) lists `get_brief` as before, with a description that gives no order ("Read the harness's brief for the station this session was started for ...", was "Call this first, then follow the brief."), and is told the author's instructions reworded the same way.
 17. The desk's refusal of a launch key that matches no station reads "This launch has no matching station in this game." (was "This Codex launch ...").
+18. **The session is started with one setting more, `agents.enabled=false`** (section 16): on the build probed its agent is no longer offered the tools to start, message or wait on another agent. And its opening words hold one sentence more than an invitation's freedoms: that the invitation is to it alone and the station is not to be handed on (sections 3 and 14).
+19. A director whose seat's session ended is told the program's exit code with it (section 12).
 
 ### 1b. Against the trunk: what the door, as mended, changes for everybody
 
@@ -111,7 +113,7 @@ The ruling: the maker's and the product's names stay where they select the door 
 
 **The four failing tests pass**, and the tiers are in section 10.
 
-**Each new truth fails with its mend taken out.** For each row the file was changed as said, the truth run, and the file put back byte for byte (`git status` clean of them after). Forty-eight changed copies, every one fails. The whole table was run again on the final tree of this report (18 December 2026), after the mends of sections 11 to 14; the last four rows are of that day:
+**Each new truth fails with its mend taken out.** For each row the file was changed as said, the truth run, and the file put back byte for byte (`git status` clean of them after). Fifty changed copies, every one fails. The whole table was run again on the final tree of this report (18 December 2026), after the mends of sections 11 to 14; the last six rows are of that day:
 
 | Truth | The changed copy | The truth |
 |---|---|---|
@@ -158,6 +160,8 @@ The ruling: the maker's and the product's names stay where they select the door 
 | 7-988 | `get_brief` listed by every bridge | fails |
 | 7-988 | the launched bridge's instructions told to every bridge | fails |
 | 7-989 | the harbour's list of doors two again | fails |
+| 7-981 | `agents.enabled=false` removed | fails |
+| 7-981 | `agents.enabled` written as a string, `"false"` | fails |
 | 7-980 | the sentence that the station is the model's own taken out of the opening | fails |
 | 7-996 | the picture the page posts also kept in a file beside the game (no picture's suffix; found by its first bytes) | fails |
 | (a test, no truth's number) | the launcher's reading-back of its settings no longer refuses | fails |
@@ -243,7 +247,7 @@ Interpreter: **Python 3.11.18** (`/usr/bin/python3.11`) in an environment of its
 | 6a9f9f2e (the trunk at e95f9e32, which brought code) | fast tier whole, 4 shards; slow tier, shard 0 of 6 | none failing; stopped there when the lead's notes brought changes to the code |
 | ab4b9c95 | started, stopped | the owner's decision changed the seat's words |
 
-Two restarts of this session's machine and one time limit cut shards short on the way; a shard that was cut was run again whole, and no shard's result is counted twice. The table of changed copies (section 5) was run whole on the final code of the door (11a2e283 and the two rows added after it), before the last merge of the trunk.
+Two restarts of this session's machine and one time limit cut shards short on the way; a shard that was cut was run again whole, and no shard's result is counted twice. The table of changed copies (section 5) was run whole on the final code of the door (11a2e283, and the four rows added after it each on the tree it was added to), before the last merge of the trunk.
 
 ## 11. The independent reader, and what was mended on its findings
 
@@ -340,6 +344,31 @@ A third probe on the owner's machine (the same build, the door's own command wit
 
 - *The check for a build that accepts `-c` and ignores it* (section 12, B2): it needs the form of the program's own answers, and built blind it would pass what it should refuse or refuse every seat.
 - *The check of a session's tool list from its event stream* (section 13, point 6): it needs the stream's form and a ruling on the pane.
-- *Anything that prevents or notices a station handed on* (section 14): by the owner's word the words alone stand for now; it is a known possible shortcoming, carried fault 136.
+- *Anything that notices a station handed on* (sections 14 and 16): the setting found on 18 December takes the tools away on the build probed and the words stand beside it; nothing notices a build that ignores the setting or offers such tools under another name. A known possible shortcoming, carried fault 136.
 - *Item 11's mend* (a process group or job object for a child that does not read its input; section 7) and *item 12's proposal* (section 8), as before.
+
+## 16. The setting that takes the agent tools away (the lead's note of 18 December 2026, 06:58 UTC)
+
+After section 14 was written and the owner had decided for the words alone, the door's author's session found the setting, by live probes on the owner's machine relayed through the lead (the same build; each probe with the six switches, the read-only sandbox and the other settings; a throw-away game, a consent record already there; the station's brief asked for and nothing played; the tools read from the session's requests and its nested catalogue). **So that nobody tries these again:**
+
+| Tried, beside the door's own switches | The program | The six *collaboration* tools declared |
+|---|---|---|
+| nothing more (the baseline) | exit 0 | 6 |
+| `-c agents.enabled=false` | exit 0; the game admitted the seat; `get_brief` completed; the bridge's nineteen tools still offered (a second run) | **0** (and the list of agents' models gone too) |
+| `--disable multi_agent_v2_dynamic_tools` | exit 0 | 6: no effect |
+| `--disable runtime_agent_instances` | exit 0 | 6: no effect |
+| `--disable subagent_thread_environments` | exit 0 | 6: no effect |
+| `-c agents.max_depth=0` | exit 0 | 6: no effect |
+| `-c agents.max_concurrent_threads_per_session=1` | exit 0 | 6: no effect |
+| `-c agents.max_threads=0`, `-c agents.max_concurrent_threads_per_session=0` | exit 1 before any request: the setting "must be at least 1" | the seat refused whole |
+
+With `agents.enabled=false` the agent is left, beside the bridge's nineteen: directly a sleep, a wait, the code host and the two tools to message or ask the user; nested, the file patcher (refused by the sandbox, section 14), the clock, the three goals tools, the image maker, the three resource tools, the tool to ask the user, and the image viewer.
+
+**Built:**
+
+- `agents.enabled` = `false` is in the door's confining settings (`codex.CONFINING_OVERRIDES`), written as the TOML boolean `false`, not a string. Truth 7-981's own copy of the set has it as a boolean read back from the command line by the test's own TOML reading, and fails with it removed and with it written as the string `"false"` (two rows of the table in section 5).
+- The launcher now reads back every setting it gives, not only the strings and lists it writes from names: each `key=value` is read as TOML before it goes on the command line, and a launch with one that does not read is refused in words (`ValueError`, said by the harbour as "The door could not be started: ..."). The fixed settings are constants and cannot fail it today; the check is there for the one who adds the next.
+- The sentence in the seat's words stays, as the owner decided: the setting does not replace it.
+
+**The shortcoming's words, as they now stand** (`Harness.md` 19c has them): on the build probed a seat is no longer offered the tools to start or message another agent. It stays a known possible shortcoming that this is one build's answer; that the setting goes by the switch the program calls deprecated; that a build which accepts the setting and ignores it, or which offers such tools under another name, is not noticed by the door; and that a chat client opened by hand is as section 14 says. Section 14's first paragraphs describe the door before this setting and are kept as the record of why it is there.
 
