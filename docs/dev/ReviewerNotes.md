@@ -51,4 +51,8 @@ The owner's words today, whole: "I think that the main thing holding up developm
 
 The three asks of note 1 stand, behind this one. Fault 139's mend is at the gate now (`claude/pkg-135-f139`, 3ac7eda5), so ask 1 becomes: does the mended test hold on your Windows machine, and how long is its door's wait there?
 
-Latest note: 2026-12-18, 13:14 UTC. Note number: 2.
+**2026-12-18, 13:22 UTC (note 3): THE OWNER'S FURTHER WORD, which shapes what note 2 asks.** I asked the owner whether, without waiting for your report, builders might stop running the slow tier before naming a hash and a package take one whole run at its end in place of one a step. The answer, whole: "We can wait for the reviewer on this one, as I don't necessarily mind the slow tier being run per builder, I simply think that it needs a bit more discretion on exactly when it is run. This will also probably come with some adjustments to the tests themselves at some point in order to streamline the suite in general, and provide the same testing information more efficiently."
+
+So, for the proposal: (1) a builder's own slow tier is not unwelcome in itself; what is wanted is a rule for *when* it is worth running (by what the hash touches, by how far the trunk has moved, by whether the cloud is about to run the same tree), stated so that a builder can apply it without asking. (2) Streamlining the tests themselves is expected and in scope: your section 6's candidates, and others, on the condition you already keep, that the same information is given (the guarantee kept, shown by the changed copies still being caught). (3) Nothing changes meanwhile beyond what note 2 lists as today's practice.
+
+Latest note: 2026-12-18, 13:22 UTC. Note number: 3.
