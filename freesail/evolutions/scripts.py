@@ -6552,12 +6552,15 @@ class HeaveToScript(Script):
     def _out_of_band_words(self, near: float, off_kn: float) -> str:
         """Her rig at the heave-to's limit outside her band (the lead's nudge 232, rule 1): how she
         lies, in true words (`band_lies_words`), with the sail left aback, and the order that
-        serves."""
-        lies = band_lies_words(self.ship, self.off, near, off_kn)
+        serves: "she will not lie to on the starboard tack, and has fallen off, her head seven
+        points from the wind; ...". After "Could not heave to: " it has no colon of its own, and
+        "her band" is the measure's word, not a seaman's (the lead's nudge 259: "she will not lie
+        to in her band on the starboard tack: she has fallen off, ..." before)."""
+        lies = band_lies_words(self.ship, self.off, near, off_kn).removeprefix("she ")
         left = f"the {self._backed_name()} left aback and the helm amidships"
         return (
-            f"she will not lie to in her band on the {_tack_name(self.sign)} tack: {lies}; "
-            f"{left}. {BAND_WAY_OUT}."
+            f"she will not lie to on the {_tack_name(self.sign)} tack, and {lies}; {left}. "
+            f"{BAND_WAY_OUT}."
         )
 
     def _coming_to(self, dt: float, wind: Wind, factor: float) -> None:
