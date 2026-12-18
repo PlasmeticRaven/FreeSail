@@ -40,6 +40,7 @@ from freesail import units
 from freesail.api.session import make_world
 from freesail.core import replay
 from freesail.core.world import Scenario
+from freesail.evolutions import scripts
 from freesail.evolutions.scripts import estimated_wind_from, has_whole_lateen
 from freesail.orders import storm
 from freesail.ship.loader import load_ship, ship_from_dict
@@ -304,7 +305,11 @@ def test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the_ones
             lateen_ships.append(path.stem)
             if storm._of_more_than_one_mast(ship):
                 reached.add(path.stem)
-    assert reached == REACHED_BY_MORE_THAN_ONE_MAST & set(lateen_ships), reached
+    # the named files are on the trunk with their whole lateens, and are reached: before, the set
+    # was read against the files' own lateens, so that it held if the polacres lost theirs (the
+    # reader's minor finding on the words' hash)
+    assert REACHED_BY_MORE_THAN_ONE_MAST <= set(lateen_ships), lateen_ships
+    assert reached == REACHED_BY_MORE_THAN_ONE_MAST, reached
     assert {"tartane", "coastguard-tartane"} <= set(lateen_ships)
     assert not storm._of_more_than_one_mast(ship_from_dict(tartane_probe_doc(), "tartane"))
     assert storm._of_more_than_one_mast(ship_from_dict(polacre_whole_doc(), "polacre"))
@@ -376,3 +381,122 @@ def test_the_tartane_is_outside_it_and_her_reduction_is_as_before():
         "mizen; 'reef the mainsail' reefs it."
     )
     assert world.ship.sails["main.lateen"].is_set and world.ship.sails["mizzen.lateen"].is_set
+
+
+# The xebec's findings 2 to 4 (the lead's nudges 286 and 287), on her shape: no jib named at her
+# weighing, which she has not; `heave to` and `set the storm staysails` refused naming what serves,
+# each given next and carried out.
+
+XEBEC_SMALL = {"fore": "small foresail", "main": "small mainsail", "mizzen": "small mizen"}
+
+
+def xebec_storm_doc() -> dict:
+    """`xebec_shape_doc()` with her small lateens as her own file has them: each of 0.6 of its large
+    one's area, of No. 1 canvas, unbent in the large one's place (`in_place_of`), her storm canvas,
+    with its lines and its name, and a spare of each in her sail room."""
+    doc = xebec_shape_doc()
+    spares = []
+    for sail in list(doc["sails"]):
+        mast = sail["id"].split(".")[0]
+        small = dict(
+            sail,
+            id=f"{mast}.small_lateen",
+            area_m2=round(0.6 * sail["area_m2"]),
+            canvas_no=1,
+            bent=False,
+            in_place_of=sail["id"],
+        )
+        spares.append(small)
+        doc["lines"] += [
+            dict(ln, id=ln["id"].replace(sail["id"], small["id"]), of=small["id"])
+            for ln in list(doc["lines"])
+            if ln.get("of") == sail["id"]
+        ]
+        doc["aliases"][XEBEC_SMALL[mast]] = small["id"]
+        doc["crew"]["stores"]["sails"].append(
+            {"kind": small["id"], "canvas_no": 1, "condition": 100}
+        )
+    doc["sails"] += spares
+    doc["groups"]["storm canvas"] = [s["id"] for s in spares]
+    return doc
+
+
+def test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_cast_by_her_helm(tmp_path):
+    """The xebec's finding 2, her weighing: a ship whose cast hoists nothing, having no jib, no
+    topsail and no mainsail on a boom to cast by, nor a boat's lug, is told that no sail is made
+    ready and that she is cast by her helm, and is said to be under way under bare poles, which is
+    what her canvas does on this road: her lateens furled throughout. Before, she was told to cast
+    off the jib's gaskets, man its halliards, hoist it and draw it, and was said to be under way
+    "under the jib" (her weighing in Groix road on her builder's branch)."""
+    from tests.test_known_truths import CARRICK_ROAD_5C, _anchored
+
+    path = write_ship(xebec_shape_doc(), tmp_path, "xebec-shape")
+    world = _anchored(CARRICK_ROAD_5C, ship=str(path))
+    world.submit("call all hands")
+    world.run(120)
+    n0 = len(world.log.all())
+    assert world.submit("get under way").kind == "order.accepted"
+    world.run(1800)
+    said = [e.text for e in world.log.all()[n0:] if e.kind.startswith(("evolution", "ship.under"))]
+    assert not [t for t in said if "jib" in t], said
+    assert said[0] == scripts.UNDER_WAY_START_WORDS_BARE
+    for line in (
+        "Pawl the capstan; stopper the cable. No sail is made ready: she has no head sail to cast "
+        "her by, and is cast by her helm.",
+        "The cable is up and down.",
+        "Helm a-lee for the stern-board.",
+        "She has paid off; right the helm.",
+    ):
+        assert line in said, (line, said)
+    assert said[-1].startswith("Under way on the starboard tack, under bare poles;"), said[-1]
+    assert not any(sl.is_set for sl in world.ship.sails.values())
+
+
+def test_xebec_3_heave_to_refused_names_scud_which_runs_her_before_the_wind(tmp_path):
+    """The xebec's finding 3: `heave to` refused to a rig of whole lateens with no head sail and no
+    braced yard names `scud`, which given next bears her up and runs her before the wind. Before:
+    "She will not lie to under her lateens: there is no sail to bring her to.", refused ten times in
+    her gale day with nothing named."""
+    from tests.test_shorten_sail_refusal import _in_the_gale
+
+    world, _refused = _in_the_gale(write_ship(xebec_shape_doc(), tmp_path, "xebec-shape"))
+    reply = world.submit("heave to")
+    assert reply.kind == "order.rejected"
+    assert reply.text.endswith(scripts.LATEENS_WILL_NOT_LIE_TO)
+    assert scripts.LATEENS_WILL_NOT_LIE_TO.endswith("; 'scud' runs her before the wind instead.")
+    n0 = len(world.log.all())
+    assert world.submit("scud").kind == "order.accepted"
+    world.run(900)
+    scudding = [e.text for e in world.log.all()[n0:] if e.kind == "ship.scudding"]
+    assert scudding and scudding[0].startswith("Scudding before it"), scudding
+
+
+def test_xebec_4_storm_staysails_refused_names_her_sail_room_and_the_shift_that_serves(tmp_path):
+    """The xebec's finding 4: `set the storm staysails` refused where she carries none says what her
+    sail room holds in their stead, her small lateens fore and aft, and names the shift of the
+    largest for its large one (`storm.no_storm_staysails`), which given next is carried out: the
+    small mainsail bent and furled in the mainsail's place, and set at the next order; the refusal
+    after it names the next. Before: "She carries no storm staysails in her sail room.", refused
+    four times in her gale day with her small lateens lying unbent in it."""
+    from tests.test_shorten_sail_refusal import _in_the_gale
+
+    world, _refused = _in_the_gale(write_ship(xebec_storm_doc(), tmp_path, "xebec-storm"))
+    ship = world.ship
+    held = (
+        "Order not carried out ('set the storm staysails'): She carries no storm staysails; her "
+        "sail room holds the small foresail, the small mainsail and the small mizen, each bent in "
+        "its large one's place"
+    )
+    refused = world.submit("set the storm staysails").text
+    assert refused == f"{held}: 'shift the mainsail for the small mainsail' shifts it.", refused
+    assert world.submit("shift the mainsail for the small mainsail").kind == "order.accepted"
+    world.run(1200)
+    assert ship.sails["main.small_lateen"].state is SailState.FURLED
+    assert ship.sails["main.lateen"].state is SailState.UNBENT
+    after = world.submit("set the storm staysails").text
+    assert after == (
+        "Order not carried out ('set the storm staysails'): She carries no storm staysails; her "
+        "sail room holds the small foresail and the small mizen, each bent in its large one's "
+        "place: 'shift the foresail for the small foresail' shifts it."
+    ), after
+    assert world.submit("set the small mainsail").kind == "order.accepted"

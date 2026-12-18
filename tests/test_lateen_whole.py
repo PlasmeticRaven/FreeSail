@@ -990,7 +990,12 @@ def test_over_22_knots_put_her_about_wears_a_lateen_and_says_why(xebec_in_a_bree
 
 def test_an_ordered_tack_over_22_knots_is_obeyed_and_warned_once(xebec_in_a_breeze, xebec):
     """`tack ship` is never turned into a wear: obeyed, and warned once in words, a note of the
-    ship's (the lead's ruling). In 15 kn, or with no whole lateen set, no warning."""
+    ship's (the lead's ruling). In 15 kn, or with no whole lateen set, no warning. The order shifts
+    her lateens in stays, so the one warning says the cause of her slow tack and the order that
+    serves, and the line at "ready about" is not said after it (the lead's nudges 286 and 287:
+    the xebec's finding 1). Old, on the words' hash (b9e0762d): "The wind 25 knots: a lateen is
+    not put in stays in a strong wind; she is put in stays as ordered.", the cause and the order
+    that serves said nowhere."""
     world = _from(xebec_in_a_breeze)
     n0 = len(world.log.all())
     assert world.submit("tack ship").kind == "order.accepted"
@@ -999,7 +1004,7 @@ def test_an_ordered_tack_over_22_knots_is_obeyed_and_warned_once(xebec_in_a_bree
     warned = [e for e in _after(world, n0) if e.kind == "ship.tack_warned"]
     assert [e.text for e in warned] == [
         "The wind 25 knots: a lateen is not put in stays in a strong wind; she is put in stays as "
-        "ordered."
+        f"ordered; {scripts.LATEENS_SHIFTED_WORDS}; {scripts.LEAVE_LATEENS_SERVES}."
     ]
     calm = _from(xebec)
     n1 = len(calm.log.all())

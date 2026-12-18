@@ -3660,7 +3660,22 @@ def _shift_spar(ship: Ship, order: Order, vocab: Vocabulary) -> Result:
 # ---------------------------------------------------------------------------
 
 
-def _warn_lateen_in_stays(ship: Ship) -> None:
+def _lateen_in_stays_kn(ship: Ship) -> float | None:
+    """The strong wind an ordered `tack ship` is warned of (`_warn_lateen_in_stays`), or None: a
+    whole lateen set and the mean true wind over `navigation.LATEEN_TACK_KN`, and her head yards
+    not abaft a bare foremast."""
+    from freesail.orders import navigation
+
+    kn = navigation.lateen_strong_wind_kn(ship)
+    if kn is None or not callable(getattr(ship, "note", None)):
+        return None
+    head, _after = scripts.head_and_after_yards(ship)
+    if scripts.head_yards_abaft_a_bare_mast(ship, head):
+        return None
+    return kn
+
+
+def _warn_lateen_in_stays(ship: Ship, kn: float, params: dict[str, Any]) -> None:
     """An ordered `tack ship` with a whole lateen set in a strong wind (over
     `navigation.LATEEN_TACK_KN`, the mean true wind `put her about` reads): obeyed, never turned
     into a wear, and warned once, in words only (package 90, A1c; the lead's ruling; Forfait 1788
@@ -3668,20 +3683,24 @@ def _warn_lateen_in_stays(ship: Ship) -> None:
     choice in a note; `put her about` and the course's judgement wear her there, or say why they
     tack. Not said of a ship whose head yards stand abaft a bare foremast (the polacre's,
     `scripts.head_yards_abaft_a_bare_mast`): her own line at "ready about" says what she will do
-    in a fresh breeze and more (`scripts.READING_TACK_KN`; the lead's nudge 200)."""
+    in a fresh breeze and more (`scripts.READING_TACK_KN`; the lead's nudge 200).
+
+    Where the order shifts her lateens in stays (`scripts.lateen_plan`), the warning says the
+    cause of her slow tack and the order that serves, the tack's own line at "ready about"
+    (`TackScript._say_slow_shift`) not said after it, so that she is warned once (the lead's
+    nudges 286 and 287). Old, the xebec probe in 25 kn: "The wind 25 knots: a lateen is not put
+    in stays in a strong wind; she is put in stays as ordered." """
     from freesail.orders import navigation
 
-    kn = navigation.lateen_strong_wind_kn(ship)
-    note = getattr(ship, "note", None)
-    if kn is None or not callable(note):
-        return
-    head, _after = scripts.head_and_after_yards(ship)
-    if scripts.head_yards_abaft_a_bare_mast(ship, head):
-        return
-    note(
+    words = (
+        f"The wind {kn:.0f} knots{navigation.LATEEN_STAYS_WORDS}; she is put in stays as ordered"
+    )
+    if scripts.lateen_plan(ship, params, "stays").get("shift"):
+        words += f"; {scripts.LATEENS_SHIFTED_WORDS}; {scripts.LEAVE_LATEENS_SERVES}"
+    ship.note(
         "notable",
         "ship.tack_warned",
-        f"The wind {kn:.0f} knots{navigation.LATEEN_STAYS_WORDS}; she is put in stays as ordered.",
+        f"{words}.",
         data={"wind_kn": round(kn, 1), "lateen_tack_kn": navigation.LATEEN_TACK_KN},
     )
 
@@ -3799,6 +3818,11 @@ def _ship_evolution(
     runner = runner_of(ship)
     extra, call = crew_orders.take_hands_from(ship, order, [evo])
     params.update(extra)
+    # an ordered tack warned of a strong wind at the order says it once: the tack is told so, and
+    # says nothing of her lateens at "ready about" (`scripts.STAYS_WARNED`)
+    stays_kn = _lateen_in_stays_kn(ship) if evo == "tack" and not course else None
+    if stays_kn is not None:
+        params[scripts.STAYS_WARNED] = True
     canvas: tuple[str, list[dict[str, Any]]] = ("", [])
     try:
         if evo == "heave_to":
@@ -3816,8 +3840,8 @@ def _ship_evolution(
     if canvas[0]:
         text = canvas[0]  # the reefs and the heave-to behind them, in one line
     _drop_course_pending(ship)  # a manoeuvre ordered gives up a course held for want of way
-    if evo == "tack" and not course:
-        _warn_lateen_in_stays(ship)  # package 90, A1c
+    if stays_kn is not None:
+        _warn_lateen_in_stays(ship, stays_kn, params)  # package 90, A1c
     if order.verb_phrase.split()[0] in ("gybe", "jibe"):
         # The later word for wearing a fore-and-aft vessel: the boom comes
         # over as the wind crosses the stern. The period word is wear.

@@ -220,3 +220,199 @@ def test_truth_7_744_7_745_each_polacre_is_told_what_stands_once_her_lateens_are
         "'take in the mizen topsail' takes it in."
     ), after
     assert _named_serves(world, after) == "take in the mizen topsail"
+
+
+# The words' hash read by its own independent reader (b9e0762d; the lead's nudges 285 to 287): the
+# refusal counts canvas aloft that is not set, never names an order already in hand, keeps the sail
+# a ship hove to lies by, and its lines asked for alone never refuse. Each case built as the
+# reader's probe built it, on the brig, the cutter or the xebec's shape, by the order a player
+# gives.
+
+BRIG = ROOT / "data" / "ships" / "brig.yaml"
+CUTTER = ROOT / "data" / "ships" / "cutter.yaml"
+# What the trunk's `shorten sail` says of the brig under her topsails close reefed, her topgallants
+# loosed, sheeted home or goose-winged: its list clews up both (the lead's nudge 287: pinned to what
+# the trunk does today)
+TOPGALLANTS_CLEWED_UP = (
+    "Shorten sail: Hands to the fore topgallant clewlines and buntlines. Hands to the main "
+    "topgallant clewlines and buntlines."
+)
+
+
+def _brig_by_the_wind(kn: float = 15.0):
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=kn,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=292.5,
+        ship_speed_kn=5.0,
+    )
+    return make_world(7, str(BRIG), scenario)
+
+
+@pytest.mark.parametrize("state", ["LOOSED", "SHEETED", "GOOSE_WINGED"])
+def test_reader_1_canvas_aloft_not_set_is_work_left_for_shorten_sail(state):
+    """The reader's finding 1, a must (the lead's nudge 287): a sail loosed, sheeted home or
+    goose-winged is canvas aloft and work left, in `own_reduction_spent` and `beyond_the_list`
+    alike (`storm.standing`). The brig under her topsails close reefed, her courses furled and her
+    topgallants so: `shorten sail` clews both up, as the trunk does. On the words' hash it was
+    refused, "nothing of its own is left to take in or reef, and she stands under the fore topsail
+    close reefed and the main topsail close reefed; 'take in the fore topsail' takes it in.", her
+    topgallants counted as nothing. A sheet parted in a blow leaves its sail loosed."""
+    from freesail.ship.parts import SailState
+
+    world = _brig_by_the_wind()
+    ship = world.ship
+    for sail in ship.sails.values():
+        if sail.state is not SailState.UNBENT:
+            sail.state = SailState.FURLED
+    for sid in ("fore.topsail", "main.topsail"):
+        ship.sails[sid].state = SailState.SET
+        ship.sails[sid].reefs = ship.sails[sid].reef_bands
+    for sid in ("fore.topgallant", "main.topgallant"):
+        ship.sails[sid].state = getattr(SailState, state)
+    result = world.submit("shorten sail")
+    assert result.kind == "evolution.started", result.text
+    assert result.text.startswith(TOPGALLANTS_CLEWED_UP), result.text
+
+
+def test_reader_1_a_goose_winged_topsail_is_said_to_stand_and_its_order_is_carried_out():
+    """The reader's finding 1, its second case: the brig's main topsail close reefed and goose-
+    winged by the game's own order, and her spanker close reefed, all else furled. The refusal says
+    the topsail stands, as it is (`storm.STATE_WORDS`), and names its taking in, which given next is
+    carried out. On the words' hash she was told she stood "under the spanker close reefed alone,
+    her last sail; 'take in the spanker' takes it in.", the topsail half drawing still."""
+    from freesail.ship.parts import SailState
+
+    world = _brig_by_the_wind(20.0)
+    ship = world.ship
+    for sail in ship.sails.values():
+        if sail.state is not SailState.UNBENT:
+            sail.state = SailState.FURLED
+    ship.sails["main.topsail"].state = SailState.SET
+    ship.sails["main.topsail"].reefs = 3
+    assert world.submit("goose wing the main topsail").kind == "order.accepted"
+    world.run(200)
+    assert ship.sails["main.topsail"].state is SailState.GOOSE_WINGED
+    ship.sails["main.spanker"].state = SailState.SET
+    ship.sails["main.spanker"].reefs = 3
+    refused = world.submit("shorten sail").text
+    assert refused == (
+        "Order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is "
+        "left to take in or reef, and she stands under the spanker close reefed and the main "
+        "topsail close reefed and goose-winged; 'take in the main topsail' takes it in."
+    ), refused
+    _carried_out(world, "take in the main topsail")
+    assert ship.sails["main.topsail"].state not in (SailState.SET, SailState.GOOSE_WINGED)
+
+
+def test_reader_2_an_order_in_hand_is_never_the_order_named():
+    """The reader's finding 2 (the lead's nudge 287): an order already in hand is never the order
+    named, on every road. The cutter under her mainsail alone with `take in the mainsail` given: the
+    refusal says the work given on it is in hand. On the words' hash it named "'take in the
+    mainsail' takes it in" again, the order in hand; so with a xebec's last lateen."""
+    from freesail.ship.parts import SailState
+
+    world = make_world(7, str(CUTTER), Scenario(wind_from_deg=0.0, wind_speed_kn=15.0))
+    ship = world.ship
+    for sail in ship.sails.values():
+        if sail.state is not SailState.UNBENT:
+            sail.state = SailState.FURLED
+    ship.sails["main.sail"].state = SailState.SET
+    assert world.submit("take in the mainsail").kind == "order.accepted"
+    world.tick()
+    refused = world.submit("shorten sail").text
+    assert refused == (
+        "Order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is "
+        "left to take in or reef, and she stands under the mainsail alone, her last sail; the work "
+        "given on it is in hand."
+    ), refused
+
+
+def _xebec_shape_in(tmp_path, kn: float):
+    from tests.test_lateen_gale import xebec_shape_doc
+
+    path = write_ship(xebec_shape_doc(), tmp_path, "xebec-shape")
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=kn,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=67.5,
+        ship_speed_kn=5.0,
+    )
+    world = make_world(7, str(path), scenario)
+    for order in ("call all hands", "set plain sail"):
+        world.submit(order)
+    for i in range(600):
+        if i == 300:
+            world.submit("trim sails")
+        world.tick()
+    return world
+
+
+def test_reader_2_reduce_sail_given_again_chooses_the_next_lateen(tmp_path):
+    """The reader's finding 2: a repeated `reduce sail` chooses the next sail. The xebec's shape
+    under her three lateens in 30 kn, `reduce sail` three times in three ticks: her main lateen,
+    then her fore, each brailed up; the third is refused, the work on those two in hand and her
+    mizen left her last sail. On the words' hash each named her main lateen again ("'Take in the
+    mainsail' will follow the same work, which the hands are still at") and the next was never
+    chosen."""
+    world = _xebec_shape_in(tmp_path, 30.0)
+    n0 = len(world.log.all())
+    assert world.submit("reduce sail").kind == "order.accepted"
+    assert world.submit("reduce sail").kind == "order.accepted"
+    world.run(3)
+    refused = world.submit("reduce sail").text
+    assert refused == (
+        REFUSED + "nothing of its own is left to take in or reef, and she stands under the "
+        "foresail, the mainsail and the mizen; the work given on the foresail and the mainsail is "
+        "in hand, and leaves the mizen her last sail."
+    ), refused
+    started = [e.text for e in world.log.all()[n0:] if e.kind == "evolution.started"]
+    assert started == ["Hands to the mainsail brails.", "Hands to the foresail brails."], started
+
+
+def test_reader_5_her_lines_asked_alone_never_refuse(tmp_path):
+    """The reader's finding 5 (the lead's nudge 287): `shorten_sail_lines` and the plan asked with
+    `refuse` false never raise. The xebec's shape under her mizen lateen alone: no lines, and the
+    order itself refused in her last lateen's words, as before. On the words' hash both raised the
+    last lateen's refusal."""
+    from freesail.orders import storm
+    from freesail.ship.parts import SailState
+
+    world = _xebec_shape_in(tmp_path, 15.0)
+    ship = world.ship
+    for sid in ("fore.lateen", "main.lateen"):
+        ship.sails[sid].state = SailState.FURLED
+    assert storm.shorten_sail_lines(ship, 30.0) == []
+    assert storm.shortening_plan(ship, 30.0, refuse=False) == ([], [])
+    refused = world.submit("shorten sail").text
+    assert refused.endswith(
+        "the mizzen lateen is the last sail she has set, and 'shorten sail' leaves it on her; "
+        "'take in the mizzen lateen' takes it in."
+    ), refused
+
+
+def test_reader_3_hove_to_the_sail_she_lies_by_is_kept_and_said():
+    """The reader's finding 3 (the lead's nudge 287): hove to, the sail she lies by is kept, as the
+    docstring says, and the refusal never names the order that would end her heave-to unsaid
+    (`storm.lies_by`). The brig on the gale's road, then `heave to`: the refusal names her fore
+    topsail, which given next is taken in; the next keeps her main topsail, aback, and says she lies
+    to by it, and she is hove to still. On the words' hash it named "'take in the main topsail'
+    takes it in", and given next it took her out of her heave-to."""
+    world, _refused = _in_the_gale(BRIG)
+    assert world.submit("heave to").kind == "order.accepted"
+    world.run(900)
+    assert "hove_to" in world.ship.extra
+    first = world.submit("reduce sail").text
+    assert first.endswith("; 'take in the fore topsail' takes it in."), first
+    _carried_out(world, "take in the fore topsail")
+    second = world.submit("reduce sail").text
+    assert second == (
+        BEYOND + "the fore storm staysail, the main storm staysail and the main topsail close "
+        "reefed, which it leaves on her; she lies to by the main topsail."
+    ), second
+    assert "hove_to" in world.ship.extra
+    assert world.ship.sails["main.topsail"].is_set

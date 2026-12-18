@@ -690,3 +690,25 @@ def test_the_committed_sails_that_keep_their_side_are_the_whole_lateens_named_he
     }
     polacres = {(path, sid) for path in POLACRES for sid in ("fore.lateen", "mizzen.lateen")}
     assert found == tartanes | polacres  # old: the tartanes' alone, before her two files
+
+
+def test_reader_4_a_square_rig_with_her_fore_yards_shot_away_is_told_no_order_over_the_breeze():
+    """The reader's finding 4 on the words' hash (the lead's nudge 287, measured before the mend):
+    fault 94's line reads her rig as built (`scripts.masts_with_yards_as_built`), so a square-rigged
+    ship with every fore yard shot away is no fore-and-after there. The brig so, in the harness by
+    day in 25 kn: the line names no order, as over `NO_WAY_PLAIN_SAIL_KN` before fault 94. On the
+    words' hash it named `set plain sail`, and given, she had 1.25 kn of sternway 600 s on (0.95 in
+    23 kn, 1.79 in 34); the frigate with her fore and mizzen yards shot away was told it in 23 to 34
+    kn and had 0.68 kn of sternway in 23 and 0.28 kn of headway in 30."""
+    world = _settled("data/ships/brig.yaml", 25.0, 12)
+    ship = world.ship
+    for spar in ship.spars.values():
+        mast = ship.mast_of(spar) if spar.is_yard else None
+        if mast is not None and mast.id.startswith("fore."):
+            spar.wrecked = True
+    assert len(scripts._masts_with_yards(ship)) == 1
+    assert len(scripts.masts_with_yards_as_built(ship)) == 2
+    said = _first_no_way(
+        world, (("heave to", 900), ("fill away", 600), ("lie a-try", 900), ("fill away", 900))
+    )
+    assert said is not None and said.endswith(" on the starboard bow."), said

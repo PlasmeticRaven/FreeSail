@@ -1499,3 +1499,85 @@ def test_nudge_263_in_a_fresh_breeze_she_is_told_to_leave_her_lateens_and_rises_
         "The wind 20 knots, a fresh breeze: she may miss stays in it, and missing them she most "
         "often comes round by the stern."
     ) in left, left
+
+
+# The xebec's findings 1 and 2 (the lead's nudges 286 and 287): the "ready about" warning restated
+# by its cause, the tack that will be slow, and her canvas named as it is when her head comes
+# through the wind with no head sail. Measured on her builder's branch (seed 7, her settle by the
+# wind under plain sail, then each order): the trader xebec 998 s with her lateens shifted in 17 kn
+# against 248 s left; in gusts and shifts of 0.3, seeds 1 to 10, in 17, 20 and 25 kn, every tack of
+# both orders came round on both xebecs and both tartanes, and every one left was sooner than every
+# one shifted on the same file and wind (docs/dev/TuningNotes.md, "the words' follow-up").
+TARTANE_TACK_S = {
+    # (file, wind): (her lateens shifted, left), seed 7 on `test_polacre._settled`'s road
+    ("tartane", 17.0): (621, 92),
+    ("coastguard-tartane", 17.0): (372, 92),
+}
+SLOW_SHIFT_SAID = f"{scripts.LATEENS_SHIFTED_WORDS}; {scripts.LEAVE_LATEENS_SERVES}."
+
+
+@pytest.mark.parametrize("name", ["tartane", "coastguard-tartane"])
+def test_xebec_1_the_tack_that_will_be_slow_is_told_at_ready_about_by_its_cause(name):
+    """The xebec's finding 1: at "ready about" in a fresh breeze (`READING_TACK_KN`) a ship whose
+    order shifts her whole lateens round their masts in stays, her head yards not held aback, is
+    told the cause and the order that serves (`TackScript._read_the_shift`); the order that leaves
+    them is told nothing, and under a fresh breeze nothing is said. The tartanes, whose shifted tack
+    is six times the length of their tack with the lateens left: both come round, the one left
+    sooner, as said. Before, the tartanes and the xebecs were told nothing in any wind, the rule
+    reading only head yards held aback (the polacre's, whose words are as they were: truth
+    7-724)."""
+    from tests.test_polacre import _settled
+
+    path = f"data/ships/{name}.yaml"
+    for kn, order in ((17.0, "tack ship"), (17.0, "tack ship and leave the lateens")):
+        world = _settled(path, kn)
+        start = world.clock.tick
+        assert world.submit(order).kind == "order.accepted"
+        shifted, left = TARTANE_TACK_S[(name, kn)]
+        measured = shifted if order == "tack ship" else left
+        world.run(measured + measured // 6 + 1)
+        lines = [e for e in world.log if e.tick > start]
+        ends = [e for e in lines if e.kind in ENDS or e.kind == "ship.missed_stays"]
+        assert [e.kind for e in ends] == ["ship.tacked"], [(e.kind, e.text) for e in ends]
+        assert abs((ends[0].tick - start) - measured) <= measured / 6, ends[0].tick - start
+        warned = [e.text for e in lines if e.kind == "ship.tack_warned"]
+        if order == "tack ship":
+            assert warned == [f"The wind 17 knots, a fresh breeze: {SLOW_SHIFT_SAID}"], warned
+        else:
+            assert warned == [], warned
+    world = _settled(path, 15.0)
+    start = world.clock.tick
+    world.submit("tack ship")
+    world.run(60)
+    assert not [e for e in world.log if e.tick > start and e.kind == "ship.tack_warned"]
+
+
+def test_xebec_2_her_head_through_the_wind_her_own_canvas_is_named(tmp_path):
+    """The xebec's finding 2, her tack: as her head comes through the wind after she hung in stays,
+    her head sails held to windward pay her off and are named so (`TackScript._through_words`):
+    "the head sails" where she has jibs, as before (the brig); with none, her after sail hauled
+    over to windward is let draw on the new tack, as the tack does there, and is said so. Before,
+    the xebec, who has no head sail, was told "the head sails aback pay her off" (her tack in 22 kn
+    on her builder's branch; on it now, "Her head is through the wind; the mizen is let draw on the
+    new tack.")."""
+    from tests.test_known_truths import make
+    from tests.test_lateen_gale import xebec_shape_doc
+
+    shape = write_ship(xebec_shape_doc(), tmp_path, "xebec-shape")
+    for path, said in (
+        (str(shape), "Her head is through the wind; the mizen is let draw on the new tack."),
+        ("data/ships/brig.yaml", "Her head is through the wind; the head sails aback pay her off."),
+    ):
+        world = make(path, 292.5, 15.0, 5.0, seed=7)
+        for order in ("call all hands", "set plain sail", "brace sharp up on the starboard tack"):
+            world.submit(order)
+        world.run(600)
+        assert world.submit("tack ship").kind == "order.accepted"
+        runner = world.ship.extra["evolutions"]
+        for _ in range(300):
+            world.tick()
+            tacks = [i.script for i in runner.instances if isinstance(i.script, scripts.TackScript)]
+            if tacks and tacks[0].phase not in ("by_the_wind", "in_studding_sails"):
+                break
+        (tack,) = tacks
+        assert tack._through_words() == said, (path, tack.heads, tack.booms)
