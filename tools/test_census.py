@@ -1699,6 +1699,9 @@ def meant_skips(path: Path = MEANT_SKIPS) -> set[tuple[str, str, str, str]]:
     for ln in rows[1:]:
         system, file, function, reason, why = ln.split("\t")
         assert system in ("linux", "win32", "darwin") and file.endswith(".py") and why, ln
+        # by a function's name, never a whole file: another test of the file skipping by
+        # the same words is not meant (the lead's ruling of 2026-12-18)
+        assert re.fullmatch(r"test_\w+", function), ln
         out.add((system, re.sub(r"\.py$", "", file).replace("/", "."), function, reason))
     return out
 
@@ -1716,10 +1719,7 @@ def _module_and_names(case) -> tuple[str, set[str]]:
 def _meant(case, why: str, system: str, meant: set | None = None) -> bool:
     meant = meant_skips() if meant is None else meant
     module, names = _module_and_names(case)
-    return any(
-        s == system and m == module and (f == "*" or f in names) and r == why
-        for s, m, f, r in meant
-    )
+    return any(s == system and m == module and f in names and r == why for s, m, f, r in meant)
 
 
 def skips_by_file_and_reason(junit: list[str], system: str = sys.platform):
@@ -1864,6 +1864,38 @@ def junit_tests_said(junit: list[str]) -> int:
     )
 
 
+# The files pytest reads its options from before `pyproject.toml`, or beside it.
+OPTIONS_FILES = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml", "tox.ini", "setup.cfg")
+OPTIONS_KEYS = {"addopts", "markers", "testpaths"}
+
+
+def options_that_hide(root: Path = ROOT) -> list[str]:
+    """What at the root would give pytest options this tool's own collection shares with
+    the run, and so could narrow both alike and unseen (the lead's reader, 2026-12-18: a
+    `pytest.ini` with `python_functions = test_the_*` dropped four tests of twenty-five,
+    the count said every test chosen was run, and the test that forbids such a file was
+    itself not collected). Said here, outside pytest's reach: an options file other than
+    `pyproject.toml`, a conftest above the tests' own, or a key of the project's options
+    other than the three."""
+    import tomllib
+
+    found = [
+        f"{name} at the root" for name in (*OPTIONS_FILES, "conftest.py") if (root / name).exists()
+    ]
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    pytest_table = project.get("tool", {}).get("pytest", {})
+    found += [
+        f"[tool.pytest] {key} in pyproject.toml"
+        for key in sorted(set(pytest_table) - {"ini_options"})
+    ]
+    keys = set(pytest_table.get("ini_options", {}))
+    found += [
+        f"the key {key} in pyproject.toml's pytest options" for key in sorted(keys - OPTIONS_KEYS)
+    ]
+    found += [f"no {key} in pyproject.toml's pytest options" for key in sorted(OPTIONS_KEYS - keys)]
+    return found
+
+
 def cmd_ran(args) -> None:
     """Fail unless the junit files hold the tests the tier's own collection chooses: every
     one, no other, none on two machines, and at least one (the lead's ask of 2026-12-18,
@@ -1881,6 +1913,14 @@ def cmd_ran(args) -> None:
     absent = [f for f in files if not Path(f).is_file()]
     if absent:
         raise SystemExit(f"no junit file: {', '.join(absent)} (the tests' step wrote none)")
+    hidden = options_that_hide()
+    if hidden:
+        raise SystemExit(
+            "the count is refused: " + "; ".join(hidden) + ". Such options are read by the "
+            "run and by this tool's own collection alike, and could leave tests out of both "
+            "unseen. The project's pytest options are addopts, markers and testpaths in "
+            "pyproject.toml, and no other file gives any."
+        )
     shard = "" if args.together else os.environ.get("FREESAIL_SHARD", "").strip()
     chosen = collect_chosen(args.tier, shard, args.only or [])
     missing, extra, twice, cases = ran_against_chosen(chosen, files)

@@ -121,6 +121,24 @@ def test_the_skips_are_counted_by_file_and_reason_and_each_is_meant_or_not(tmp_p
         ("tests.test_downloads", bash, 1, True),
         ("tests.test_harbour", none, 1, False),
     ]
+    # the outside door's twelve are meant by name: a thirteenth test of the file skipping
+    # by the same words is not (the lead's ruling of 2026-12-18)
+    shebang = "the stub is a script with a shebang, which this platform does not run"
+    door = "test_truth_7_989_the_harbours_list_of_doors_names_all_it_starts"
+    listed = _skipping(tmp_path / "d0.xml", [("tests.test_outside_door", door, shebang)])
+    more = _skipping(
+        tmp_path / "d1.xml",
+        [
+            ("tests.test_outside_door", door, shebang),
+            ("tests.test_outside_door", "test_a_thirteenth_of_the_file", shebang),
+        ],
+    )
+    assert census.skips_by_file_and_reason([listed], system="win32") == [
+        ("tests.test_outside_door", shebang, 1, True)
+    ]
+    assert census.skips_by_file_and_reason([more], system="win32") == [
+        ("tests.test_outside_door", shebang, 2, False)
+    ]
     # the same skip on another system is not meant
     assert census.skips_by_file_and_reason([one], system="linux")[0] == (
         "tests.test_downloads",
@@ -179,6 +197,49 @@ def test_the_shards_together_fail_on_a_skip_that_is_not_meant_and_a_shard_alone_
     )
     assert whole.returncode == 0, whole.stdout[-2000:]
     assert "0 skipped on" in whole.stdout
+
+
+def test_the_count_is_refused_where_options_at_the_root_could_hide_tests(tmp_path, monkeypatch):
+    """The lead's reader, 2026-12-18: a `pytest.ini` at the root with `python_functions =
+    test_the_*` dropped four tests of a file's twenty-five, the count said every test
+    chosen was run (its own collection read the same file), and the test that forbids such
+    a file was not collected either. The tool itself refuses, before it collects: any
+    options file but `pyproject.toml`, a conftest above the tests' own, a key of the
+    project's options beside the three, or one of the three gone."""
+    assert census.options_that_hide() == []  # this tree's root
+    good = '[tool.pytest.ini_options]\ntestpaths = ["tests"]\naddopts = "-q"\nmarkers = []\n'
+    (tmp_path / "pyproject.toml").write_text(good, encoding="utf-8")
+    assert census.options_that_hide(tmp_path) == []
+    for name in (*census.OPTIONS_FILES, "conftest.py"):
+        (tmp_path / name).write_text("", encoding="utf-8")
+        assert census.options_that_hide(tmp_path) == [f"{name} at the root"], name
+        (tmp_path / name).unlink()
+    assert set(census.OPTIONS_FILES) == {
+        "pytest.ini",
+        ".pytest.ini",
+        "pytest.toml",
+        ".pytest.toml",
+        "tox.ini",
+        "setup.cfg",
+    }
+    (tmp_path / "pyproject.toml").write_text(
+        good + 'python_functions = ["test_the_*"]\n', encoding="utf-8"
+    )
+    assert census.options_that_hide(tmp_path) == [
+        "the key python_functions in pyproject.toml's pytest options"
+    ]
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\naddopts = "-q"\nmarkers = []\n', encoding="utf-8"
+    )
+    assert census.options_that_hide(tmp_path) == ["no testpaths in pyproject.toml's pytest options"]
+    # and the count stops there, before it collects or reads a file
+    monkeypatch.setattr(census, "options_that_hide", lambda: ["pytest.ini at the root"])
+    monkeypatch.setattr(census, "collect_chosen", lambda *a: pytest.fail("it collected"))
+    junit = _junit(tmp_path / "j.xml", [("tests.test_a", "test_one")])
+    args = type("Args", (), {"junit": [junit], "together": False, "tier": "fast", "only": None})
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit, match="the count is refused: pytest.ini at the root"):
+        census.cmd_ran(args)
 
 
 def test_each_tier_is_chosen_by_the_words_its_workflow_runs_it_with():

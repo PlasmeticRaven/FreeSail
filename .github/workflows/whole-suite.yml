@@ -239,7 +239,9 @@ jobs:
     # failed the gate day's floor by three ticks a second
     name: pace tests, alone, informative (${{ matrix.os }})
     needs: slow
-    if: always()
+    # after the shards whatever they did, but not on a cancelled run (the lead cancelled
+    # run 283 and both pace jobs started that minute: `always()` runs on a cancellation)
+    if: ${{ !cancelled() }}
     continue-on-error: true
     strategy:
       fail-fast: false

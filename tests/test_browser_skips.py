@@ -12,6 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "tools" / "test_census.py"
 
@@ -98,13 +100,44 @@ def test_the_skips_meant_are_the_lists_by_their_words_and_their_system_alone(tmp
     stems = tool.browser_files(ROOT / "tests")
     words = "the trial's launcher is bash"
     shebang = "the stub is a script with a shebang, which this platform does not run"
-    # the list, whole: three lines, Windows' alone, none for want of a browser
+    # the list, whole: fourteen lines, Windows' alone: the downloads' two, and the outside
+    # door's twelve by name, which are the tests that take its stand-in (the lead's ruling
+    # of 2026-12-18: by name, so that a thirteenth skipping by the same words fails)
+    import ast
+
+    door = ast.parse((ROOT / "tests" / "test_outside_door.py").read_text(encoding="utf-8"))
+    stood_in = [
+        f.name
+        for f in door.body
+        if isinstance(f, ast.FunctionDef)
+        and f.name.startswith("test_")
+        and any(a.arg == "seated" for a in f.args.args)
+    ]
+    assert len(stood_in) == 12
     assert tool.meant_skips() == {
         ("win32", "tests.test_downloads", f"test_truth_7_807_the_smoke_test_{rest}", words)
         for rest in ("touches_nothing_of_a_persons", "never_drives_a_game_not_its_own")
-    } | {("win32", "tests.test_outside_door", "*", shebang)}
-    for _, _, _, reason in tool.meant_skips():
+    } | {("win32", "tests.test_outside_door", name, shebang) for name in stood_in}
+    # the rule at the list's head, as far as a test can hold it: no line for want of a
+    # browser or of the commit the hulls' tests read; each by a function's name; each
+    # saying why and what would end it; and the rule itself written there
+    for _, _, function, reason in tool.meant_skips():
+        assert re.fullmatch(r"test_\w+", function), function
         assert not re.search(r"browser|playwright|chromium|webgl", reason, re.I), reason
+        assert not re.search(r"f5be9110|base commit|git has no|clone|checkout|history", reason)
+    text = tool.MEANT_SKIPS.read_text(encoding="utf-8")
+    assert "NO LINE IS ADDED\n# WITHOUT THE OWNER'S WORD" in text
+    lines = [ln.split("\t") for ln in text.splitlines() if ln and ln[0] != "#"][1:]
+    assert len(lines) == 14 and all(len(ln) == 5 and "ends" in ln[4] for ln in lines)
+    # a line for a whole file is refused by the tool that reads the list
+    whole_file = tmp_path / "skips.tsv"
+    whole_file.write_text(
+        "system\tfile\tfunction\treason\twhy\n"
+        f"win32\ttests/test_outside_door.py\t*\t{shebang}\tany of the file; ends never\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(AssertionError):
+        tool.meant_skips(whole_file)
     # the marks are in the file as the list has them: the two tests, skipped on Windows
     source = (ROOT / "tests" / "test_downloads.py").read_text(encoding="utf-8")
     mark = f'@pytest.mark.skipif(sys.platform.startswith("win"), reason="{words}")\n'

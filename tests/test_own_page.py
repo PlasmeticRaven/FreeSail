@@ -47,7 +47,7 @@ def test_a_socket_that_sends_nothing_fails_the_read_at_its_deadline_and_loses_no
         def read() -> None:
             began = time.monotonic()
             try:
-                own_page.receive_json(ws, timeout_s=0.25)
+                own_page.receive_json(ws, timeout_s=1.0)
             except BaseException as e:  # noqa: BLE001
                 failed.append(e)
             waited.append(time.monotonic() - began)
@@ -58,9 +58,13 @@ def test_a_socket_that_sends_nothing_fails_the_read_at_its_deadline_and_loses_no
         assert not reader.is_alive(), "the read of a silent socket did not come back"
         assert len(failed) == 1 and isinstance(failed[0], AssertionError), failed
         assert str(failed[0]) == (
-            "the socket sent nothing in 0.25 seconds: the awaited message never came"
+            "the socket sent nothing in 1 seconds: the awaited message never came"
         )
-        assert waited[0] >= 0.25, waited  # and not before its time
+        # not before its time, and not long after it: a deadline five times late is a
+        # failure (the lead's reader, 2026-12-18: with a quarter of a second asked, a
+        # deadline twenty times late passed, the ten-second join being the only bound).
+        # Four seconds over one is room for a loaded machine and none for a late deadline.
+        assert 1.0 <= waited[0] < 5.0, waited
         # the read that failed took nothing from the socket: the next message is the next
         ws.send_text("go on")
         assert own_page.receive_json(ws, timeout_s=5.0) == {"said": 2}

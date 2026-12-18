@@ -514,7 +514,8 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
     }
     assert pace["steps"][:3] == SETUP and len(pace["steps"]) == 5
     assert _is_counted(pace["steps"][4], {"pace": {}}, "junit-pace.xml")
-    assert pace["needs"] == "slow" and pace["if"] == "always()"
+    # after the shards whatever they did, and not on a cancelled run
+    assert pace["needs"] == "slow" and pace["if"] == "${{ !cancelled() }}"
     assert pace["strategy"] == {"fail-fast": False, "matrix": {"os": SYSTEMS_BY_THE_EVENT}}
     assert pace["runs-on"] == "${{ matrix.os }}" and pace["defaults"] == BASH
     for changed in CHANGED:
