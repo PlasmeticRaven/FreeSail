@@ -46973,3 +46973,13 @@ The line a heave-to's limit gives where her rig will not lie to (`HeaveToScript.
 
 ### Checked
 The heave-to's files on this tree (`test_heave_to_guard`, `test_lying_to_canvas`, `test_lateen_whole`, `test_anchor_words`): the fast tier 674 passed and the slow tier (not pace) 82 passed, the guard's 22 files among them, none failed or skipped.
+
+## Carried fault 142: the fight on deck in a checkpoint, and the guard over a ship's `extra` (2026-12-18)
+
+Branch `claude/pkg-142`, from the trunk at 30f89cf0. The moved pin and the changed reader, old beside new, measured by the builder; to be read by a reader other than the builder (the lead's, at the gate).
+
+| Test | Old | New | Cause |
+|---|---|---|---|
+| `freesail/core/checkpoint_names.py` (truth 7-606's list; written by `tools/checkpoint_names.py --write`, never by hand) | 336 names (30f89cf0) | 337: `("freesail.combat.boarding", "Fight")`, the one line of the file's diff; the tool run with `--jobs 4` (922 s), the loader as strict as before | the census given a boarding (`boarding_world`), whose checkpoint holds the fight on deck, plain data now (the two ships by their ids) |
+| truth 7-606's census cases (`tests/test_known_truths.py`, `_census_cases`) | the kept saves, each scenario at ten minutes, a fight, a port, the far world, the wardroom, a practice, a boat away and a shot hole plugged | the same, and `a-boarding` (`census_of_boarding`) and `the-everyday-orders` (`census_of_orders`) | the boarding above, and the everyday orders (the well sounded, cleared for action, hove to and filled away, the colours struck), which give five of the extra stores' register's rows their world |
+| `tests/test_fight.py::test_cast_off_is_refused_while_her_boarders_are_on_our_deck` | `assert f is not None and f.defender is w.ship` | `assert f is not None and B.side_of(f, w.ship, w) == "defender"` | the `Fight` holds no ship: which side a ship is on is asked of `side_of`, by the attacker's id; the same assertion, of the same ship |

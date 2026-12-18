@@ -131,6 +131,12 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 142's guard, its slow half: each census world the extra stores'
+        # register names played, checkpointed, read back and sailed on (12 s to 70 s a world)
+        "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",
+        # carried fault 142: a frigate boarded, her checkpoint read back mid-fight and after
+        # it, each sailed on ten minutes (19.6 s)
+        "test_boarding_checkpoint.py::test_truth_7_908_e_a_boarded_ships_checkpoint_is_read_back_mid_fight_and_after",
         # package 138: the strike between two ticks, an hour and forty minutes of the first
         # action played and loaded (34 s)
         "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
