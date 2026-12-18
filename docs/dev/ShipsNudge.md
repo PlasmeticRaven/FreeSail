@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-17, 21:56 UTC (THE SAILS' KEYS 9e44008c: the four limits weighed: none ruled into the hash; the far hull's station that can try a NAME is carried as fault 129; show the scan and the refusal through EVERY door and the picture tools in the report. THE TACK READING 9a788ca2: staged, its file 52 passed, the bilander's test fails with the rule out; merges on the cloud's run 258. The page's chart at the channel of Bas: a proposal is coming from the chart session). Nudge number: 256.
+Latest note: 2026-12-18, 02:18 UTC (THE HEAVE-TO 7d516fe3: both readers pass with findings; it merges when the cloud's run 266 is green; "she will not lie to in her band" must be mended before a polacre's file reaches the trunk; six small things for the words' hash. THE SEATS' MENDED HASH fdce305e: staged, both readers on it. PACKAGE 144 MERGED at 8da08316; the tack reading's merge green on the trunk). Nudge number: 259.
