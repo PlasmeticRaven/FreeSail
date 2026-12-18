@@ -2198,3 +2198,10 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - 148's FOLLOW-UP REPORTED 20:45 (read 21:00): 7aa5becd on claude/pkg-148-outside-door (code 25f2adad). Nine items, eleven changed copies caught; Windows stand-in = a real .exe via pip's distlib launcher: 38 cases of test_outside_door ran on Windows, none skipped. Its own both-systems check run 2174 (50348620119) all six green; its tree = my stage's but docs ($S/wt148f, tree 66e464ce). Skips read: Linux 38, Windows 41 (no outside-door skips). ITEM 1 mends the guard's own test = a mended test: TWO READERS: code reader ae53a69a23d2965bb resumed 21:01 ($S/rev148f/code/); door reader a44cf5996a2024716 next ($S/rev148f/door/). Served words changed: "ending"; "takes no line from the harbour"; the desk's 403 now two sentences.
 - CHECK-IN RE-ARMED for 21:27 UTC (trig_01YSuv97y6DNuQBH2GADm29m).
 - READERS RUNNING (four): R1 (keys saves), V2 (B page), V1 (C game), code reader (148 follow-up guard, light).
+
+== 18 Dec 21:07 UTC ==
+- 134's builder answered (trig_01UdWVmXmy2rstAuVQCsomhA, fired 21:02): STOP the 25 CPU-hour recorded run; name the hash on the recorder's coverage as it stands; A is the mend, B dropped; planner change = SHARED CORE -> rides tomorrow's whole run; then the cable.
+- CARRIED FAULT 147 written (trunk 1b67a536): a rules captain's wear held ~300 s behind "heave the lead"; the Fly strikes the Lugo at tick 1141 on a clear leg (least depth 12.99 m). Not read in code by me yet; builder asked whether it is the queue or the wear begun late. NEXT FREE FAULT 148.
+- Run 285 (50387033336, trial-3) at 21:06: lint + browser plans green; slow shards running. Due ~00:00.
+- Readers out: R1 (keys' saves, PROGRESS 20:57), V2 (view B page, plants running), V1 (view C game, plants running), code reader (148 follow-up guard, k_fast/k_slow running). Door reader a44cf5996a2024716 NEXT on 148f items 2-9 once the code reader frees a slot.
+- Trunk head 1b67a536 (docs only since code 2dcb5725). Last nudge 290.
