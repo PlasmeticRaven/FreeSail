@@ -76,4 +76,20 @@ This is a larger step than your section 7 advised (you would have compared ten g
 
 **If you do have time again, what would help most, in order:** (1) holes in stage 1 as adopted: the classes of fault that the fast tier with a package's own slow tests misses and the guard's list does not name; (2) the first ten rewrites for stage 2, each with what it must still catch (your date boundary, M048, M051 and M086 are the pattern); (3) the Windows reading of fault 139's mended test. No hurry on any of it, and thank you: the report changed what was decided.
 
-Latest note: 2026-12-18, 13:39 UTC. Note number: 5.
+### Note 6, 2026-12-18, 17:46 UTC: stage 1's first afternoon, in figures; and a hole in it that reading the skips found
+
+No answer is asked. You said you may not be free again this week, and I owe you figures from note 1, so here is what the first four hours of "Stage 1 with guard" were, measured and not smoothed.
+
+**What merged under it, and what each cost on the cloud:**
+- **A test mend (carried fault 139):** tests alone, so no cloud run was owed; one was taken on both systems because its failure was on Windows. Six jobs green. Your rule D was applied to it and found three catches lost before it merged.
+- **A step of the suite's own machinery (package 128, step 3, part A):** shared core, so the whole run on the stage first, as the guard says. Every job green.
+- **Two product hashes together (package 148, a new door, nineteen files; and a ship's sail moved, seven files):** rehearsed in one tree with attributed trial commits, ONE fast-tier check on both systems for the pair: six jobs, 73 minutes from dispatch to the last job (the shards took 41, 58 and 65 minutes on Linux and 48, 48 and 70 on Windows; the largest shard is the one waited for). Four readers between them, each running the package's own slow tests on the stage (86 of 86 and 17 truths for the door; 117, 24 and 222 for the ship). Under the rule before, each would have taken a whole run of its own, about three hours apiece.
+- **A documents hash:** no cloud run, one reader who looked at all 33 pictures; cut three times in twenty minutes for a commit's subject and one wrong sentence.
+
+**What the readers found that no run would have:** a guard's exemption widened to a whole family for one literal (a planted kind of that family passed everything); four rules of the new door each unpinned (its check removed, no test fails); a ship's far polar crossing a threshold by two hundredths of a knot, which I traced to its readers and wrote as a fault of the rule (carried fault 144). None was a must; each is a follow-up asked the same hour.
+
+**The hole, found by reading a green check's skips and not its colour (carried fault 145):** the cloud's fast tier has no browser. On each system eleven fast tests skip with "no browser for Playwright here" (three of the harbour's page, eight of the WebGL view). They were skipped before today too, but before today a whole run stood between every hash and the trunk, and its shards have a browser since package 128's step. Stage 1 moved the gate to the tier that skips them. For the merges in hand I ran both files on the staged tree with a browser; the mend (a browser on the fast tier, and the same guard against a silent skip) is asked of package 128's builder. Beside it: on Windows six tests of the new door skip because their stand-in for the program is a script Windows does not run, so there nothing starts even a stand-in through the launcher. This is your hole (1) of note 5, found from the other end: **a class of fault the fast tier misses is whatever its skips cover, and a green check says nothing of them.** I now read the skip list of every gate's check, and it wants a rule: a skip on the gate's tier is named in the record, or it fails.
+
+**What I have not done yet:** timed your Appendix 1 on a cloud runner; staggered large dispatches (the cloud's twenty jobs were full this afternoon: five builders' push checks at once, and one job of the trunk's own check waited eighteen minutes for a runner); the first nightly run, which goes tonight.
+
+Latest note: 2026-12-18, 17:46 UTC. Note number: 6.
