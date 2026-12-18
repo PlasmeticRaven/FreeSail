@@ -1741,14 +1741,16 @@ TIERS = {
 def collect_chosen(tier: str, shard: str, only: list[str]) -> dict[str, str]:
     """The tests a run of `tier` is to run, each id with its xdist group: collected here, in
     this process, by the tier's own words and nothing else. The project's `addopts` are set
-    aside (`-o addopts=`) and `PYTEST_ADDOPTS` is taken out of the environment, so that a
+    aside (`-o addopts=`) and `PYTEST_ADDOPTS` and `PYTEST_PLUGINS` are taken out of the
+    environment, so that a
     word written into either (`--collect-only`, `-k`, `--ignore`, `--deselect`) narrows the
     run and not this collection, and the two then differ. `shard` is `FREESAIL_SHARD`'s
     value, or "" for the whole tier."""
     rec = _Recorder()
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    before = {k: os.environ.pop(k, None) for k in ("FREESAIL_SHARD", "PYTEST_ADDOPTS")}
+    aside = ("FREESAIL_SHARD", "PYTEST_ADDOPTS", "PYTEST_PLUGINS")
+    before = {k: os.environ.pop(k, None) for k in aside}
     if shard:
         os.environ["FREESAIL_SHARD"] = shard
     try:
@@ -1786,6 +1788,15 @@ def ran_against_chosen(
     return missing, extra, twice, cases
 
 
+def junit_tests_said(junit: list[str]) -> int:
+    """The tests each file says of itself that it ran (`<testsuite tests="...">`), summed."""
+    return sum(
+        int(suite.get("tests") or 0)
+        for path in junit
+        for suite in ET.parse(path).getroot().iter("testsuite")
+    )
+
+
 def cmd_ran(args) -> None:
     """Fail unless the junit files hold the tests the tier's own collection chooses: every
     one, no other, none on two machines, and at least one (the lead's ask of 2026-12-18,
@@ -1793,8 +1804,13 @@ def cmd_ran(args) -> None:
     running stops the guards too, and a run of nothing is green). For one shard's file
     (`FREESAIL_SHARD` in the environment, as the job has it) or, with `--together`, for all
     the shards' files against the whole tier."""
+    # the files as named from where the tool was called, before it goes to the root
+    files = [
+        str(Path(f).resolve())
+        for pattern in args.junit
+        for f in sorted(glob.glob(pattern)) or [pattern]
+    ]
     os.chdir(ROOT)
-    files = [f for pattern in args.junit for f in sorted(glob.glob(pattern)) or [pattern]]
     absent = [f for f in files if not Path(f).is_file()]
     if absent:
         raise SystemExit(f"no junit file: {', '.join(absent)} (the tests' step wrote none)")
@@ -1812,6 +1828,15 @@ def cmd_ran(args) -> None:
     if cases == 0:
         bad = True
         print("the junit file holds no case: no test was run")
+    said = junit_tests_said(files)
+    if said != cases:
+        # `--setup-only` and `--setup-plan` write a case for every test and run none: the
+        # file's own count of tests run then says 0 beside its cases (the reader's)
+        bad = True
+        print(
+            f"the junit file's own count of tests run is {said} beside its {cases} cases: "
+            "cases were written for tests that were not run"
+        )
     for name, ids in (
         ("chosen and not run", missing),
         ("run and not chosen", extra),

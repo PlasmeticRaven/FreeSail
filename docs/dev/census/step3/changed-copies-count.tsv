@@ -20,3 +20,16 @@ pace count gone	.github/workflows/whole-suite.yml	KILLED (1 failed)
 browser count of another file	.github/workflows/whole-suite.yml	KILLED (1 failed)	
 slow together never	.github/workflows/whole-suite.yml	KILLED (1 failed)	
 slow together job taken out	.github/workflows/whole-suite.yml	KILLED (1 failed)	
+release collect only	.github/workflows/release.yml	KILLED (1 failed)	
+release count forgiven	.github/workflows/release.yml	KILLED (1 failed)	
+release not waiting on the sum	.github/workflows/release.yml	KILLED (1 failed)	
+release together forgiven	.github/workflows/release.yml	KILLED (1 failed)	
+release junit published with the downloads	.github/workflows/release.yml	KILLED (1 failed)	
+release together one shards file	.github/workflows/release.yml	KILLED (1 failed)	
+tool own count of tests run not asked	tools/test_census.py	KILLED (2 failed)	after the reader
+tool keeps the environments plugins	tools/test_census.py	KILLED (1 failed)	after the reader
+tool goes to the root before it finds the files	tools/test_census.py	KILLED (1 failed)	after the reader
+whole lint every night	.github/workflows/whole-suite.yml	KILLED (1 failed)	after the reader
+fast count on a cancelled run too	.github/workflows/fast-tier.yml	KILLED (1 failed)	after the reader
+project python files narrowed	pyproject.toml	KILLED (1 failed)	after the reader
+a hidden options file at the root (.pytest.ini)	.pytest.ini	KILLED (1 failed)	after the reader

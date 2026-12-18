@@ -23,9 +23,12 @@ import test_census as census  # noqa: E402
 ONE = "tests/test_one_arithmetic.py"
 
 
-def _junit(path: Path, cases: list[tuple[str, str]]) -> str:
+def _junit(path: Path, cases: list[tuple[str, str]], ran: int | None = None) -> str:
     body = "".join(f'<testcase classname="{c}" name="{n}" time="0.1"/>' for c, n in cases)
-    path.write_text(f'<testsuites><testsuite name="pytest">{body}</testsuite></testsuites>')
+    tests = len(set(cases)) if ran is None else ran
+    path.write_text(
+        f'<testsuites><testsuite name="pytest" tests="{tests}">{body}</testsuite></testsuites>'
+    )
     return str(path)
 
 
@@ -65,6 +68,9 @@ def test_the_files_are_held_to_the_tests_chosen_every_one_once_and_no_other(tmp_
     # twice in one file is one test (a second case for a teardown that failed)
     doubled = _junit(tmp_path / "doubled.xml", [a, a, b, c])
     assert census.ran_against_chosen(chosen, [doubled]) == ([], [], [], 4)
+    # what the files say of themselves that they ran, summed
+    assert census.junit_tests_said([first, second]) == 3
+    assert census.junit_tests_said([_junit(tmp_path / "plan.xml", [a, b, c], ran=0)]) == 0
 
 
 def test_each_tier_is_chosen_by_the_words_its_workflow_runs_it_with():
@@ -85,11 +91,13 @@ def test_the_tools_own_collection_sets_the_options_aside(monkeypatch):
     def main(args, plugins):
         seen["args"] = list(args)
         seen["env"] = {k: os.environ.get(k) for k in ("PYTEST_ADDOPTS", "FREESAIL_SHARD")}
+        seen["plugins"] = os.environ.get("PYTEST_PLUGINS")
         return 0
 
     monkeypatch.setattr(census.pytest, "main", main)
     monkeypatch.setenv("PYTEST_ADDOPTS", "--collect-only -k nothing")
     monkeypatch.setenv("FREESAIL_SHARD", "5/6")
+    monkeypatch.setenv("PYTEST_PLUGINS", "a_plugin_that_would_be_loaded")
     assert census.collect_chosen("slow", "2/6", [ONE]) == {}
     assert seen["args"] == [
         "--collect-only",
@@ -106,6 +114,8 @@ def test_the_tools_own_collection_sets_the_options_aside(monkeypatch):
     assert seen["env"] == {"PYTEST_ADDOPTS": None, "FREESAIL_SHARD": "2/6"}
     assert os.environ["PYTEST_ADDOPTS"] == "--collect-only -k nothing"
     assert os.environ["FREESAIL_SHARD"] == "5/6"
+    assert seen["plugins"] is None
+    assert os.environ["PYTEST_PLUGINS"] == "a_plugin_that_would_be_loaded"
     census.collect_chosen("fast", "", [])
     assert seen["env"] == {"PYTEST_ADDOPTS": None, "FREESAIL_SHARD": None}  # the whole tier
 
@@ -164,6 +174,18 @@ def _counted(junit: Path, env: dict | None = None) -> subprocess.CompletedProces
             "no test was run",
         ),
         (
+            "--setup-only in the environment's options: a case for each test, none run",
+            [],
+            {"PYTEST_ADDOPTS": "--setup-only"},
+            "cases were written for tests that were not run",
+        ),
+        (
+            "--setup-plan in the project's options",
+            ["-o", "addopts=-q --dist loadgroup --setup-plan"],
+            {},
+            "cases were written for tests that were not run",
+        ),
+        (
             "a --deselect of one test, in the environment's options",
             [],
             {"PYTEST_ADDOPTS": "--deselect " + ONE + "::test_truth_7_840_NAME"},
@@ -176,7 +198,7 @@ def _counted(junit: Path, env: dict | None = None) -> subprocess.CompletedProces
             "1 chosen and not run",
         ),
     ],
-    ids=lambda v: v if isinstance(v, str) and " " in v and len(v) < 70 else None,
+    ids=lambda v: v if isinstance(v, str) and " " in v and len(v) < 80 else None,
 )
 def test_a_run_of_nothing_or_of_less_is_green_and_the_count_is_not(
     tmp_path, road, words, env, says
@@ -199,6 +221,23 @@ def test_a_run_of_nothing_or_of_less_is_green_and_the_count_is_not(
     else:
         assert counted.returncode != 0, (road, counted.stdout[-2000:])
         assert says in counted.stdout, (road, counted.stdout[-2000:])
+
+
+def test_the_files_are_found_from_where_the_tool_is_called(tmp_path):
+    """A junit file named from another directory than the root is the file there (the
+    reader's: the tool went to the root first and said no file was written)."""
+    junit = tmp_path / "junit.xml"
+    assert _run(junit).returncode == 0
+    counted = subprocess.run(
+        [sys.executable, str(TOOL), "ran", "--tier", "fast", "--only", ONE, "--junit", junit.name],
+        cwd=str(tmp_path),
+        env=_clean(),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    assert counted.returncode == 0, counted.stdout[-2000:] + counted.stderr[-2000:]
 
 
 def test_a_junit_file_that_was_never_written_fails_the_count(tmp_path):

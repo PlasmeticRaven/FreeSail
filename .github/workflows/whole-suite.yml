@@ -156,7 +156,7 @@ jobs:
       - name: The shard ran the tests its own collection chooses, every one and no other
         # as the fast tier's shards do (fast-tier.yml says why): outside pytest, so that a
         # run of nothing, or of less, is not green
-        if: always()
+        if: ${{ !cancelled() }}
         run: python tools/test_census.py ran --tier slow --junit junit-shard-${{ matrix.shard }}.xml
       - name: The shard's junit file
         if: always()
@@ -226,7 +226,7 @@ jobs:
           python -m pytest --slow -m "not pace" -rfEs -p no:cacheprovider --timeout 3600 --junitxml junit-browser.xml tests/test_browser_probe.py | tee browser.txt
           if grep -q "SKIPPED" browser.txt; then echo "a browser plan was skipped"; exit 1; fi
       - name: The browser plans were run, every one and no other
-        if: always()
+        if: ${{ !cancelled() }}
         run: python tools/test_census.py ran --tier slow --only tests/test_browser_probe.py --junit junit-browser.xml
 
   pace:
@@ -259,5 +259,5 @@ jobs:
           --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
           --junitxml junit-pace.xml
       - name: The pace tests were run, every one and no other
-        if: always()
+        if: ${{ !cancelled() }}
         run: python tools/test_census.py ran --tier pace --junit junit-pace.xml

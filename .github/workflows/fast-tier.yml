@@ -64,7 +64,9 @@ jobs:
         # them, and nothing inside pytest can say so. This step is outside it: the tool
         # collects the tier's tests itself, the options set aside, and the junit file must
         # hold those tests and no other, and at least one (package 128, carried fault 140).
-        if: always()
+        # After a failed tests' step too, and not on a cancelled run (a push overtaken by
+        # the next would spend a collection for nothing).
+        if: ${{ !cancelled() }}
         run: python tools/test_census.py ran --tier ${{ inputs.slow && 'whole' || 'fast' }} --junit junit-shard-${{ matrix.shard }}.xml
       - name: The shard's junit file
         if: always()

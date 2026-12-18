@@ -144,11 +144,12 @@ SYSTEMS_BY_THE_EVENT = (
 
 
 def _is_counted(step: dict, tier_when: dict, junit: str) -> bool:
-    """The step that counts a job's tests: run whatever came before it, its failure the
-    job's, its command the tool's for the job's tier and the job's own junit file."""
+    """The step that counts a job's tests: run whatever came before it (a failed tests'
+    step too; not on a cancelled run), its failure the job's, its command the tool's for
+    the job's tier and the job's own junit file."""
     return (
         set(step) == {"name", "if", "run"}
-        and step["if"] == "always()"
+        and step["if"] == "${{ !cancelled() }}"
         and all(
             _as_run(step["run"], system=system, shard=shard, **inputs)
             == COUNTED.format(tier=tier, junit=junit.format(shard=shard))
@@ -362,7 +363,10 @@ def test_the_whole_suite_runs_the_windows_fast_tier_at_a_dispatch_unless_switche
     condition = whole["jobs"]["windows-fast"]["if"]
     assert _holds(condition, "workflow_dispatch", windows_fast=True)
     assert not _holds(condition, "workflow_dispatch", windows_fast=False)
-    assert not _holds(condition, "schedule")  # the Saturday run is as it was
+    assert not _holds(condition, "schedule")  # never on the night's run
+    # nor the lint, nor the browser plans' own job: a night is the shards and the pace tests
+    for job in ("lint", "browser"):
+        assert whole["jobs"][job]["if"] == "github.event_name != 'schedule'", job
     # with the slow shards on Windows too, they run both tiers there: the fast tier is
     # not run a second time
     assert not _holds(condition, "workflow_dispatch", windows_fast=True, windows=True)
@@ -510,7 +514,7 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
     assert browser["steps"][:3] == SETUP and browser["steps"][3] == A_BROWSER
     assert len(browser["steps"]) == 6
     counted = browser["steps"][5]
-    assert set(counted) == {"name", "if", "run"} and counted["if"] == "always()"
+    assert set(counted) == {"name", "if", "run"} and counted["if"] == "${{ !cancelled() }}"
     assert counted["run"] == (
         "python tools/test_census.py ran --tier slow --only tests/test_browser_probe.py "
         "--junit junit-browser.xml"
@@ -526,36 +530,83 @@ RELEASE = 'python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfE -
 
 
 def test_a_release_waits_on_the_whole_suite_in_its_six_shards_and_no_other_command():
-    """The gate's release (`release.yml`, read and not changed): the job that runs the suite
-    before a release is held whole, as the other workflows' are (carried fault 140; it was
-    held by nothing), and the release waits on it."""
+    """The gate's release (`release.yml`): the job that runs the suite before a release is
+    held whole, as the other workflows' are (carried fault 140; it was held by nothing), its
+    tests counted outside pytest and its six shards together the suite whole (the lead's
+    word of 2026-12-18: a gate is cut on tests that truly ran), and the release waits on
+    both."""
     release = _workflow("release.yml")
     assert "env" not in release and "defaults" not in release
+    checkout = {"uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"}
+    python = {
+        "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+        "with": {"python-version": "3.11"},
+    }
+    install = {"run": 'python -m pip install -e ".[dev,server]"'}
     checks = release["jobs"]["checks"]
-    assert checks == {
+    tests, counted = checks["steps"][3], checks["steps"][4]
+    assert dict(checks, steps=checks["steps"][:3] + checks["steps"][5:]) == {
         "name": "the suite, shard ${{ matrix.shard }} of 6",
         "strategy": {"fail-fast": False, "matrix": {"shard": [0, 1, 2, 3, 4, 5]}},
         "runs-on": "ubuntu-24.04",
         "env": {"PYTHONUTF8": "1", "FREESAIL_SHARD": "${{ matrix.shard }}/6"},
         "steps": [
-            {"uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"},
+            checkout,
+            python,
+            install,
             {
-                "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
-                "with": {"python-version": "3.11"},
+                "name": "The shard's junit file",
+                "if": "always()",
+                "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+                "with": {
+                    # not `download-*`: the release gathers those and publishes them
+                    "name": "suite-junit-shard-${{ matrix.shard }}",
+                    "path": "junit-shard-${{ matrix.shard }}.xml",
+                    "retention-days": 7,
+                    "if-no-files-found": "warn",
+                },
             },
-            {"run": 'python -m pip install -e ".[dev,server]"'},
-            {"name": "Both tiers, this shard, without the pace tests", "run": RELEASE},
         ],
     }
-    # one line, no `${{ }}` in it, so what is written is what the runner is given; and the
-    # changed copies are refused by the same comparison
-    tests = _the_tests_step(checks)["run"]
-    for changed in CHANGED:
-        assert tests + changed != RELEASE, changed
+    assert set(tests) == {"name", "run"}
+    assert tests["name"] == "Both tiers, this shard, without the pace tests"
+    for shard in range(6):
+        said = _as_run(tests["run"], system="Linux", shard=shard)
+        assert said == RELEASE + JUNIT.format(shard=shard)
+        for changed in CHANGED:
+            assert _as_run(tests["run"] + changed, system="Linux", shard=shard) != said, changed
+    assert tests["run"] == RELEASE + " --junitxml junit-shard-${{ matrix.shard }}.xml"
+    assert _is_counted(counted, {"slow": {}}, "junit-shard-{shard}.xml")
+    assert not _is_counted(dict(counted, run=counted["run"] + " || true"), {"slow": {}}, "x")
+    # the six together, and the release waiting on the shards, on their sum, and on no less
+    closing = release["jobs"]["together"]
+    assert closing == {
+        "name": "the suite, every test in one shard",
+        "needs": "checks",
+        "runs-on": "ubuntu-24.04",
+        "env": {"PYTHONUTF8": "1"},
+        "steps": [
+            checkout,
+            python,
+            install,
+            {
+                "name": "The six shards' junit files",
+                "uses": "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+                "with": {"pattern": "suite-junit-shard-*", "path": "junit", "merge-multiple": True},
+            },
+            {
+                "name": "Every test of the suite in one shard's file, none in two, none in none",
+                "run": TOGETHER.format(tier="slow"),
+            },
+        ],
+    }
     gate = release["jobs"]["release"]
-    assert gate["needs"] == ["lint", "checks", "downloads"]
+    assert gate["needs"] == ["lint", "checks", "together", "downloads"]
     assert "if" not in gate and "continue-on-error" not in gate
     assert not [job for job in release["jobs"].values() if job.get("continue-on-error")]
+    # the release's own gathering takes the downloads and not the junit files
+    gathers = [s for s in gate["steps"] if "download-artifact" in s.get("uses", "")]
+    assert [g["with"]["pattern"] for g in gathers] == ["download-*"]
 
 
 def test_every_run_is_given_the_same_two_words_by_the_projects_own_options():
@@ -568,6 +619,16 @@ def test_every_run_is_given_the_same_two_words_by_the_projects_own_options():
     options = project["tool"]["pytest"]["ini_options"]
     assert options["addopts"] == "-q --dist loadgroup"
     assert options["testpaths"] == ["tests"]  # the whole folder, and nothing narrower
+    # and no other key: `python_files` or `python_functions` there would narrow every run,
+    # and the count's own collection with it (the reader's)
+    assert set(options) == {"addopts", "markers", "testpaths"}
+    assert set(project["tool"]["pytest"]) == {"ini_options"}
     # and no other file of the root gives pytest options over the project's
     root = WORKFLOWS.parents[1]
-    assert not [name for name in ("pytest.ini", "tox.ini", "setup.cfg") if (root / name).exists()]
+    # (pytest reads the first four before `pyproject.toml`), and no conftest above the
+    # tests' own, which could leave tests out of the run and of the count alike
+    others = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml", "tox.ini", "setup.cfg")
+    assert not [name for name in (*others, "conftest.py") if (root / name).exists()]
+    assert [str(p.relative_to(root)) for p in root.glob("tests/**/conftest.py")] == [
+        "tests/conftest.py"
+    ]
