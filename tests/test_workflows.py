@@ -133,6 +133,11 @@ SETUP = [
     {"run": 'python -m pip install -e ".[dev,server]"'},
 ]
 A_BROWSER = {"run": "python -m playwright install --with-deps chromium"}
+# the one commit the six hulls' tests read their files at, which a shallow checkout has not
+# (eight tests skipped on every cloud run: the lead's count of 2026-12-18)
+THE_HULLS_BASE = {
+    "run": "git fetch --no-tags --depth 1 origin f5be91100802a791f8bb8625201dfbe17c3b8a29"
+}
 BASH = {"run": {"shell": "bash"}}
 THREAD_ON_WINDOWS = "${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}"
 # both systems on the schedule (the nightly, the owner's word of 2026-12-18) and when asked
@@ -301,22 +306,22 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
     # the job is these things and no other, and each step before and after the tests whole:
     # a step is not known by its name (the reader's)
     assert set(job) == {"name", "strategy", "runs-on", "env", "defaults", "steps"}
-    assert job["steps"][:3] == SETUP and len(job["steps"]) == 9
+    assert job["steps"][:3] == SETUP and len(job["steps"]) == 10
     # a browser on every shard, and no test of the files that want one skipped there
     # (carried fault 145: eleven fast tests skipped on each system, and failed nothing)
-    assert job["steps"][3] == A_BROWSER
-    guard = job["steps"][6]
+    assert job["steps"][3] == THE_HULLS_BASE and job["steps"][4] == A_BROWSER
+    guard = job["steps"][7]
     assert set(guard) == {"name", "if", "run"}
     assert guard["if"] == "always() && hashFiles('junit-shard-*.xml') != ''"
     assert _as_run(guard["run"], system="Windows", shard=2) == (
         "python tools/test_census.py browser-skips --junit junit-shard-2.xml"
     )
-    assert set(job["steps"][4]) == {"name", "if", "run"}
+    assert set(job["steps"][5]) == {"name", "if", "run"}
     # the tests counted outside pytest, in every shard, whatever the tests' step did
     tiers = {"fast": {"slow": False}, "whole": {"slow": True}}
-    assert _is_counted(job["steps"][7], tiers, "junit-shard-{shard}.xml")
+    assert _is_counted(job["steps"][8], tiers, "junit-shard-{shard}.xml")
     for changed in (" || true", " --only tests/test_one_arithmetic.py", " --together"):
-        step = dict(job["steps"][7], run=job["steps"][7]["run"] + changed)
+        step = dict(job["steps"][8], run=job["steps"][8]["run"] + changed)
         assert not _is_counted(step, tiers, "junit-shard-{shard}.xml"), changed
     # and the three shards together the tier whole, on each system it is called for
     closing = fast["jobs"]["together"]
@@ -327,7 +332,7 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
     for slow_asked, tier in ((False, "fast"), (True, "whole")):
         said = _as_run(closing["steps"][4]["run"], system="Linux", slow=slow_asked)
         assert said == TOGETHER.format(tier=tier)
-    assert job["steps"][8] == {
+    assert job["steps"][9] == {
         "name": "The shard's junit file",
         "if": "always()",
         "uses": "actions/upload-artifact@v4",
@@ -342,6 +347,7 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
         "actions/checkout@v4",
         "actions/setup-python@v5",
         'python -m pip install -e ".[dev,server]"',
+        THE_HULLS_BASE["run"],
         "python -m playwright install --with-deps chromium",
         "Lint (once, in the first shard of the system asked to)",
         "The fast tier, this shard (the whole suite when asked for)",
@@ -349,7 +355,7 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
         "The shard ran the tests its own collection chooses, every one and no other",
         "The shard's junit file",
     ]
-    lint, test, junit = job["steps"][4], job["steps"][5], job["steps"][8]
+    lint, test, junit = job["steps"][5], job["steps"][6], job["steps"][9]
     assert lint["if"] == "inputs.lint && matrix.shard == 0"
     assert lint["run"].split() == "python -m ruff check . python -m ruff format --check .".split()
     assert "if" not in test  # the tests run in every shard, whatever came before
@@ -437,24 +443,26 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
         "matrix": {"os": SYSTEMS_BY_THE_EVENT, "shard": [0, 1, 2, 3, 4, 5]},
     }
     assert slow["runs-on"] == "${{ matrix.os }}"
-    assert slow["steps"][:3] == SETUP and slow["steps"][3] == A_BROWSER
+    assert slow["steps"][:3] == SETUP and slow["steps"][3] == THE_HULLS_BASE
+    assert slow["steps"][4] == A_BROWSER
     assert not any("continue-on-error" in step for step in slow["steps"])
     names = [step.get("name", step.get("uses", step.get("run", ""))) for step in slow["steps"]]
     assert names == [
         "actions/checkout@v4",
         "actions/setup-python@v5",
         'python -m pip install -e ".[dev,server]"',
+        THE_HULLS_BASE["run"],
         "python -m playwright install --with-deps chromium",
         "The slow tier, this shard, without the pace tests",
         "No test of the shard skipped in the files that want a browser",
         "The shard ran the tests its own collection chooses, every one and no other",
         "The shard's junit file",
     ]
-    guard, junit = slow["steps"][5], slow["steps"][7]
-    assert len(slow["steps"]) == 8
-    assert _is_counted(slow["steps"][6], {"slow": {}}, "junit-shard-{shard}.xml")
+    guard, junit = slow["steps"][6], slow["steps"][8]
+    assert len(slow["steps"]) == 9
+    assert _is_counted(slow["steps"][7], {"slow": {}}, "junit-shard-{shard}.xml")
     for changed in (" || true", " --only tests/test_one_arithmetic.py"):
-        step = dict(slow["steps"][6], run=slow["steps"][6]["run"] + changed)
+        step = dict(slow["steps"][7], run=slow["steps"][7]["run"] + changed)
         assert not _is_counted(step, {"slow": {}}, "junit-shard-{shard}.xml"), changed
     # the six together the tier whole, on each system the shards ran on
     closing = jobs["together"]
@@ -555,8 +563,8 @@ def test_a_release_waits_on_the_whole_suite_in_its_six_shards_and_no_other_comma
     }
     install = {"run": 'python -m pip install -e ".[dev,server]"'}
     checks = release["jobs"]["checks"]
-    tests, counted = checks["steps"][3], checks["steps"][4]
-    assert dict(checks, steps=checks["steps"][:3] + checks["steps"][5:]) == {
+    tests, counted = checks["steps"][4], checks["steps"][5]
+    assert dict(checks, steps=checks["steps"][:4] + checks["steps"][6:]) == {
         "name": "the suite, shard ${{ matrix.shard }} of 6",
         "strategy": {"fail-fast": False, "matrix": {"shard": [0, 1, 2, 3, 4, 5]}},
         "runs-on": "ubuntu-24.04",
@@ -565,6 +573,7 @@ def test_a_release_waits_on_the_whole_suite_in_its_six_shards_and_no_other_comma
             checkout,
             python,
             install,
+            THE_HULLS_BASE,
             {
                 "name": "The shard's junit file",
                 "if": "always()",
@@ -643,3 +652,27 @@ def test_every_run_is_given_the_same_two_words_by_the_projects_own_options():
     assert [p.relative_to(root).as_posix() for p in root.glob("tests/**/conftest.py")] == [
         "tests/conftest.py"
     ]
+
+
+def test_the_commit_fetched_for_the_hulls_tests_is_the_one_they_read():
+    """The one commit the test jobs fetch is the base the six hulls' tests name, each in
+    its own file: a hull's test that named another would skip again, and the list of meant
+    skips has no line for it."""
+    fetched = THE_HULLS_BASE["run"].split()[-1]
+    assert len(fetched) == 40
+    tests = WORKFLOWS.parents[1] / "tests"
+    named = {}
+    for file in sorted(tests.glob("test_hull_*.py")):
+        found = re.findall(r'^(?:BEFORE|BASE) = "([0-9a-f]{7,40})"', file.read_text("utf-8"), re.M)
+        if found:
+            named[file.name] = found
+    assert sorted(named) == [
+        "test_hull_brig.py",
+        "test_hull_cutter.py",
+        "test_hull_frigate.py",
+        "test_hull_lugger.py",
+        "test_hull_schooner.py",
+        "test_hull_smack.py",
+    ]
+    for file, bases in named.items():
+        assert len(bases) == 1 and fetched.startswith(bases[0]), (file, bases)

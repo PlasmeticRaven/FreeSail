@@ -89,24 +89,32 @@ def test_a_skip_in_a_browser_tests_file_is_found_whatever_its_words(tmp_path):
         assert len(found) == 1 and found[0][1] == words, (cls, name)
 
 
-def test_the_skips_meant_on_windows_are_two_tests_by_their_words_and_there_alone(tmp_path):
-    """Carried fault 145: the downloads' two tests of the smoke trial drive a bash launcher
-    and skip on Windows by their own mark; their file names Playwright. They are let by on
-    Windows, by their function and their exact words, and named; nothing else is, and they
-    are not on another system or under other words."""
+def test_the_skips_meant_are_the_lists_by_their_words_and_their_system_alone(tmp_path):
+    """Carried faults 145 and 146: the skips that are meant are a list kept in the repository
+    (tests/skips-meant.tsv), each by its system, its file, its function and its exact words.
+    The browser's guard lets those by in a file that names Playwright, and names them;
+    nothing else is let by, and they are not on another system or under other words."""
     tool = _tool()
     stems = tool.browser_files(ROOT / "tests")
     words = "the trial's launcher is bash"
-    assert set(tool.MEANT_SKIPS_ON_WINDOWS.values()) == {words}
-    assert sorted(name for _, name in tool.MEANT_SKIPS_ON_WINDOWS) == [
-        "test_truth_7_807_the_smoke_test_never_drives_a_game_not_its_own",
-        "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons",
-    ]
+    shebang = "the stub is a script with a shebang, which this platform does not run"
+    # the list, whole: three lines, Windows' alone, none for want of a browser
+    assert tool.meant_skips() == {
+        ("win32", "tests.test_downloads", f"test_truth_7_807_the_smoke_test_{rest}", words)
+        for rest in ("touches_nothing_of_a_persons", "never_drives_a_game_not_its_own")
+    } | {("win32", "tests.test_outside_door", "*", shebang)}
+    for _, _, _, reason in tool.meant_skips():
+        assert not re.search(r"browser|playwright|chromium|webgl", reason, re.I), reason
     # the marks are in the file as the list has them: the two tests, skipped on Windows
     source = (ROOT / "tests" / "test_downloads.py").read_text(encoding="utf-8")
     mark = f'@pytest.mark.skipif(sys.platform.startswith("win"), reason="{words}")\n'
     marked = [re.search(r"^def (\w+)", after, re.M).group(1) for after in source.split(mark)[1:]]
-    assert sorted(marked) == sorted(name for _, name in tool.MEANT_SKIPS_ON_WINDOWS)
+    assert sorted(marked) == sorted(
+        f for _, m, f, _ in tool.meant_skips() if m == "tests.test_downloads"
+    )
+    assert f'pytest.skip("{shebang}")' in (ROOT / "tests" / "test_outside_door.py").read_text(
+        encoding="utf-8"
+    )
     one = "test_truth_7_807_the_smoke_test_never_drives_a_game_not_its_own[begun after the look]"
     two = "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons"
     file = _junit(

@@ -73,6 +73,114 @@ def test_the_files_are_held_to_the_tests_chosen_every_one_once_and_no_other(tmp_
     assert census.junit_tests_said([_junit(tmp_path / "plan.xml", [a, b, c], ran=0)]) == 0
 
 
+def _skipping(path: Path, cases: list[tuple[str, str, str]]) -> str:
+    body = "".join(
+        f'<testcase classname="{c}" name="{n}" time="0.1">'
+        + (f'<skipped type="pytest.skip" message="{why}"/>' if why else "")
+        + "</testcase>"
+        for c, n, why in cases
+    )
+    path.write_text(
+        f'<testsuites><testsuite name="pytest" tests="{len(cases)}">{body}</testsuite></testsuites>'
+    )
+    return str(path)
+
+
+def test_the_skips_are_counted_by_file_and_reason_and_each_is_meant_or_not(tmp_path):
+    """The lead's ask of 2026-12-18 (a count of skips read by eye from one job of three was
+    wrong by nineteen): every skip of every file given, by test file and reason, and
+    whether the list kept in the repository says it is meant on this system."""
+    bash = "the trial's launcher is bash"
+    none = "no browser for Playwright here"
+    one = _skipping(
+        tmp_path / "s0.xml",
+        [
+            ("tests.test_a", "test_one", ""),
+            ("tests.test_harbour", "test_in_the_browser", none),
+            (
+                "tests.test_downloads",
+                "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons",
+                bash,
+            ),
+        ],
+    )
+    two = _skipping(
+        tmp_path / "s1.xml",
+        [
+            ("tests.test_harbour", "test_in_the_browser_again", none),
+            ("tests.test_harbour.TestPage", "test_in_a_class", none),
+            ("tests.test_downloads", "test_another", bash),
+        ],
+    )
+    assert census.skips_by_file_and_reason([one, two], system="win32") == [
+        # one of the downloads' two is not the list's test: the reason's line is not meant
+        ("tests.test_downloads", bash, 2, False),
+        ("tests.test_harbour", none, 3, False),
+    ]
+    assert census.skips_by_file_and_reason([one], system="win32") == [
+        ("tests.test_downloads", bash, 1, True),
+        ("tests.test_harbour", none, 1, False),
+    ]
+    # the same skip on another system is not meant
+    assert census.skips_by_file_and_reason([one], system="linux")[0] == (
+        "tests.test_downloads",
+        bash,
+        1,
+        False,
+    )
+
+
+def test_the_shards_together_fail_on_a_skip_that_is_not_meant_and_a_shard_alone_names_it(
+    tmp_path,
+):
+    """A real run of one small file with one of its tests skipped by the command line
+    (`--deselect` would be caught as not run; a skip is in the file and counts as run):
+    the shard's own count passes and names the skip as not meant; the shards together fail
+    on it, by file and reason."""
+    conftest = tmp_path / "skipper.py"
+    conftest.write_text(
+        "import pytest\n"
+        "def pytest_collection_modifyitems(items):\n"
+        "    items[0].add_marker(pytest.mark.skip(reason='a reason nobody listed'))\n",
+        encoding="utf-8",
+    )
+    junit = tmp_path / "junit-shard-0.xml"
+    env = {"PYTHONPATH": str(tmp_path)}
+    assert _run(junit, "-p", "skipper", env=env).returncode == 0
+    alone = _counted(junit)
+    assert alone.returncode == 0, alone.stdout[-2000:]
+    assert (
+        "1 skipped on" in alone.stdout and "a reason nobody listed   <-- not meant" in alone.stdout
+    )
+    together = subprocess.run(
+        [sys.executable, str(TOOL), "ran", "--together", "--tier", "fast", "--only", ONE]
+        + ["--junit", str(junit)],
+        cwd=str(ROOT),
+        env=_clean(),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    assert together.returncode != 0
+    assert "1 skipped for 1 reasons that are not in tests/skips-meant.tsv" in together.stdout
+    # and with nothing skipped the shards together pass, and say that none was
+    clean = tmp_path / "clean.xml"
+    assert _run(clean).returncode == 0
+    whole = subprocess.run(
+        [sys.executable, str(TOOL), "ran", "--together", "--tier", "fast", "--only", ONE]
+        + ["--junit", str(clean)],
+        cwd=str(ROOT),
+        env=_clean(),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    assert whole.returncode == 0, whole.stdout[-2000:]
+    assert "0 skipped on" in whole.stdout
+
+
 def test_each_tier_is_chosen_by_the_words_its_workflow_runs_it_with():
     assert census.TIERS == {
         "fast": [],

@@ -1685,27 +1685,59 @@ def browser_files(tests_dir: Path) -> list[str]:
     )
 
 
-# Skips in a browser test's file that are not for want of a browser and are meant, each
-# by its test's function and its exact words, on Windows alone (package 128, carried fault
-# 145: the first fast tier with a browser on Windows, run 50346758103, met them). The
-# downloads' two tests of the smoke trial drive a bash launcher, which Windows has not;
-# their file names Playwright for another test's sake. Any other skip in such a file, and
-# these under other words or on another system, fails the shard as before.
-MEANT_SKIPS_ON_WINDOWS = {
-    (
-        "tests.test_downloads",
-        "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons",
-    ): "the trial's launcher is bash",
-    (
-        "tests.test_downloads",
-        "test_truth_7_807_the_smoke_test_never_drives_a_game_not_its_own",
-    ): "the trial's launcher is bash",
-}
+# The skips that are meant on the cloud's jobs, kept in the repository and read here
+# (tests/skips-meant.tsv says what a line is). Any other skip in a browser test's file
+# fails its shard, and any other skip at all fails the job that adds the shards together.
+MEANT_SKIPS = ROOT / "tests" / "skips-meant.tsv"
 
 
-def _meant(case, why: str, system: str) -> bool:
-    key = ((case.get("classname") or "").split("@")[0], (case.get("name") or "").split("[")[0])
-    return system == "win32" and MEANT_SKIPS_ON_WINDOWS.get(key) == why
+def meant_skips(path: Path = MEANT_SKIPS) -> set[tuple[str, str, str, str]]:
+    """(system, module's dotted name, function or "*", the skip's words) of each line."""
+    out = set()
+    rows = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln and ln[0] != "#"]
+    assert rows[0].split("\t") == ["system", "file", "function", "reason", "why"], rows[0]
+    for ln in rows[1:]:
+        system, file, function, reason, why = ln.split("\t")
+        assert system in ("linux", "win32", "darwin") and file.endswith(".py") and why, ln
+        out.add((system, re.sub(r"\.py$", "", file).replace("/", "."), function, reason))
+    return out
+
+
+def _module_and_names(case) -> tuple[str, set[str]]:
+    """A junit case's test file as a dotted name ("tests.test_x"), and the names that may
+    be its function's: a case's class name is its module's, then a class's if it has one,
+    and for an id with "::" in its parameters the function's too (`_junit_addresses`)."""
+    where = (case.get("classname") or case.get("name") or "").split("@")[0]
+    parts = where.split(".")
+    module = ".".join(parts[:2]) if parts[0] == "tests" else parts[0]
+    return module, {(case.get("name") or "").split("[")[0], *(p.split("[")[0] for p in parts[2:])}
+
+
+def _meant(case, why: str, system: str, meant: set | None = None) -> bool:
+    meant = meant_skips() if meant is None else meant
+    module, names = _module_and_names(case)
+    return any(
+        s == system and m == module and (f == "*" or f in names) and r == why
+        for s, m, f, r in meant
+    )
+
+
+def skips_by_file_and_reason(junit: list[str], system: str = sys.platform):
+    """Every skip of the junit files (an expected failure is not one): how many of each
+    (module, the skip's words), and whether each is meant on this system."""
+    meant = meant_skips()
+    count: dict[tuple[str, str], int] = defaultdict(int)
+    is_meant: dict[tuple[str, str], bool] = {}
+    for path in junit:
+        for case in ET.parse(path).getroot().iter("testcase"):
+            skipped = case.find("skipped")
+            if skipped is None or skipped.get("type") == "pytest.xfail":
+                continue
+            why = skipped.get("message") or ""
+            key = (_module_and_names(case)[0], why)
+            count[key] += 1
+            is_meant[key] = is_meant.get(key, True) and _meant(case, why, system, meant)
+    return [(m, w, n, is_meant[(m, w)]) for (m, w), n in sorted(count.items())]
 
 
 def browser_skips(
@@ -1715,7 +1747,7 @@ def browser_skips(
     its name and the skip's words: whatever the words are (a skip worded anew, a module
     skipped whole at its import). An expected failure is not a skip. On the cloud's shards,
     which install a browser, these files skip nothing, so the count wanted is none; but
-    for the skips meant on Windows (`MEANT_SKIPS_ON_WINDOWS`), which are put in `meant`
+    for the skips meant on this system (tests/skips-meant.tsv), which are put in `meant`
     where a list is given, and not returned."""
     import xml.etree.ElementTree as ET
 
@@ -1748,7 +1780,7 @@ def cmd_browser_skips(args) -> None:
     meant: list[tuple[str, str]] = []
     found = [row for j in args.junit for row in browser_skips(Path(j), stems, meant=meant)]
     for name, why in meant:
-        print(f"skipped as meant on Windows, not for want of a browser: {name}: {why}")
+        print(f"skipped as meant here (tests/skips-meant.tsv): {name}: {why}")
     for name, why in found:
         print(f"skipped in a browser test's file: {name}: {why}")
     if found:
@@ -1884,6 +1916,21 @@ def cmd_ran(args) -> None:
                 print(f"  {nid}")
             if len(ids) > 20:
                 print(f"  ... and {len(ids) - 20} more")
+    # the skips, by file and reason, counted by the machine and not read by eye from one
+    # job of several (the lead's, 2026-12-18); the shards together fail on one not meant
+    skips = skips_by_file_and_reason(files)
+    print(f"{sum(n for _, _, n, _ in skips)} skipped on {sys.platform}, by file and reason:")
+    for module, why, n, meant in skips:
+        print(f"  {n:4d}  {module}: {why[:160]}{'' if meant else '   <-- not meant'}")
+    unmeant = [(m, w, n) for m, w, n, meant in skips if not meant]
+    if unmeant and args.together:
+        bad = True
+        print(
+            f"{sum(n for _, _, n in unmeant)} skipped for {len(unmeant)} reasons that are not "
+            "in tests/skips-meant.tsv: a test that should run here did not. Make what it "
+            "wants present on the job, or, if the skip is meant on this system, write its "
+            "line there with why."
+        )
     if bad:
         raise SystemExit(1)
     print("every test chosen was run, once, and no other")

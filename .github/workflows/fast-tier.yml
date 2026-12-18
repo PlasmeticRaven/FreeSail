@@ -48,6 +48,10 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,server]"
+      # The six hulls' tests read their files as they were at the commit before the hulls
+      # landed; the checkout is shallow and has not that commit, and eight tests skipped on
+      # every cloud run (the lead's count of 2026-12-18). The one commit, not the history.
+      - run: git fetch --no-tags --depth 1 origin f5be91100802a791f8bb8625201dfbe17c3b8a29
       # A browser on every shard, as the whole suite's shards have (package 128; carried
       # fault 145, the lead's of 2026-12-18): without one eleven fast tests of the harbour's
       # page and of the ship's view skipped here on each system, aloud and failing nothing,

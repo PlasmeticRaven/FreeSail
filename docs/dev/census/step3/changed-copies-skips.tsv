@@ -1,0 +1,11 @@
+changed copy	file changed	verdict
+the shards together do not fail on a skip that is not meant	tools/test_census.py	KILLED (1 failed)
+every skip is meant	tools/test_census.py	KILLED (5 failed)
+a meant skip is meant on any system	tools/test_census.py	KILLED (2 failed)
+a meant skip is meant whatever its words	tools/test_census.py	KILLED (1 failed)
+a meant skip is meant for any test of its file	tools/test_census.py	KILLED (2 failed)
+a skip for want of a browser written into the list	tests/skips-meant.tsv	KILLED (1 failed)
+the fast tier does not fetch the hulls' base	.github/workflows/fast-tier.yml	KILLED (1 failed)
+the slow shards fetch another commit	.github/workflows/whole-suite.yml	KILLED (1 failed)
+the release does not fetch the hulls' base	.github/workflows/release.yml	KILLED (1 failed)
+a hull's test names another base	tests/test_hull_smack.py	KILLED (1 failed)
