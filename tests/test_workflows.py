@@ -301,13 +301,22 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
     # the job is these things and no other, and each step before and after the tests whole:
     # a step is not known by its name (the reader's)
     assert set(job) == {"name", "strategy", "runs-on", "env", "defaults", "steps"}
-    assert job["steps"][:3] == SETUP and len(job["steps"]) == 7
-    assert set(job["steps"][3]) == {"name", "if", "run"}
+    assert job["steps"][:3] == SETUP and len(job["steps"]) == 9
+    # a browser on every shard, and no test of the files that want one skipped there
+    # (carried fault 145: eleven fast tests skipped on each system, and failed nothing)
+    assert job["steps"][3] == A_BROWSER
+    guard = job["steps"][6]
+    assert set(guard) == {"name", "if", "run"}
+    assert guard["if"] == "always() && hashFiles('junit-shard-*.xml') != ''"
+    assert _as_run(guard["run"], system="Windows", shard=2) == (
+        "python tools/test_census.py browser-skips --junit junit-shard-2.xml"
+    )
+    assert set(job["steps"][4]) == {"name", "if", "run"}
     # the tests counted outside pytest, in every shard, whatever the tests' step did
     tiers = {"fast": {"slow": False}, "whole": {"slow": True}}
-    assert _is_counted(job["steps"][5], tiers, "junit-shard-{shard}.xml")
+    assert _is_counted(job["steps"][7], tiers, "junit-shard-{shard}.xml")
     for changed in (" || true", " --only tests/test_one_arithmetic.py", " --together"):
-        step = dict(job["steps"][5], run=job["steps"][5]["run"] + changed)
+        step = dict(job["steps"][7], run=job["steps"][7]["run"] + changed)
         assert not _is_counted(step, tiers, "junit-shard-{shard}.xml"), changed
     # and the three shards together the tier whole, on each system it is called for
     closing = fast["jobs"]["together"]
@@ -318,7 +327,7 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
     for slow_asked, tier in ((False, "fast"), (True, "whole")):
         said = _as_run(closing["steps"][4]["run"], system="Linux", slow=slow_asked)
         assert said == TOGETHER.format(tier=tier)
-    assert job["steps"][6] == {
+    assert job["steps"][8] == {
         "name": "The shard's junit file",
         "if": "always()",
         "uses": "actions/upload-artifact@v4",
@@ -333,12 +342,14 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
         "actions/checkout@v4",
         "actions/setup-python@v5",
         'python -m pip install -e ".[dev,server]"',
+        "python -m playwright install --with-deps chromium",
         "Lint (once, in the first shard of the system asked to)",
         "The fast tier, this shard (the whole suite when asked for)",
+        "No test of the shard skipped in the files that want a browser",
         "The shard ran the tests its own collection chooses, every one and no other",
         "The shard's junit file",
     ]
-    lint, test, junit = job["steps"][3], job["steps"][4], job["steps"][6]
+    lint, test, junit = job["steps"][4], job["steps"][5], job["steps"][8]
     assert lint["if"] == "inputs.lint && matrix.shard == 0"
     assert lint["run"].split() == "python -m ruff check . python -m ruff format --check .".split()
     assert "if" not in test  # the tests run in every shard, whatever came before

@@ -33,3 +33,6 @@ whole lint every night	.github/workflows/whole-suite.yml	KILLED (1 failed)	after
 fast count on a cancelled run too	.github/workflows/fast-tier.yml	KILLED (1 failed)	after the reader
 project python files narrowed	pyproject.toml	KILLED (1 failed)	after the reader
 a hidden options file at the root (.pytest.ini)	.pytest.ini	KILLED (1 failed)	after the reader
+fast no browser	.github/workflows/fast-tier.yml	KILLED (1 failed)	carried fault 145
+fast browser guard never	.github/workflows/fast-tier.yml	KILLED (1 failed)	carried fault 145
+fast browser guard an echo	.github/workflows/fast-tier.yml	KILLED (1 failed)	carried fault 145
