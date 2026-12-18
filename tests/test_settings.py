@@ -212,3 +212,54 @@ def test_the_entries_go_into_the_clients_file_beside_its_other_servers(tmp_path)
         S.write_desktop_config(path, entries)
     with pytest.raises(S.SettingsError, match="inside the game's folder"):
         S.write_desktop_config(ROOT / "claude_desktop_config.json", entries)
+
+
+# ---------------------------------------------------------------------------
+# The view's parts (package 135, step 3b; the lead's nudges 205 and 208)
+# ---------------------------------------------------------------------------
+
+
+def test_the_views_table_has_every_part_on_and_the_flat_light_by_default():
+    """Every part the new view draws is on by default, as the owner played the pilot, and the
+    hull's light is the pilot's flat one (nudge 205); the table names every part, built or not."""
+    view = S.check_settings({})["view"]
+    assert {k for k in view if k != "hull_light"} == set(S.VIEW_PARTS)
+    assert all(view[part] is True for part in S.VIEW_PARTS)
+    assert view["hull_light"] == "flat"
+    assert S.view_table({}) == {"parts": dict.fromkeys(S.VIEW_PARTS, True), "hull_light": "flat"}
+
+
+def test_a_settings_file_without_the_views_table_reads_as_every_part_on(tmp_path):
+    """A file written before the table, or with no `view` in it, reads as every part on."""
+    path = tmp_path / "settings.yaml"
+    path.write_text("game:\n  pace: rule\n", encoding="utf-8")
+    s = S.load_settings(path)
+    assert S.view_table(s) == {"parts": dict.fromkeys(S.VIEW_PARTS, True), "hull_light": "flat"}
+
+
+def test_a_part_and_the_hulls_light_are_kept_and_read_back(tmp_path):
+    """A part set off and the smooth light are kept in the file and read back; the other parts
+    stay on."""
+    path = tmp_path / "settings.yaml"
+    S.save_settings({"view": {"shadows": False, "coast": False, "hull_light": "smooth"}}, path)
+    table = S.view_table(S.load_settings(path))
+    assert table["hull_light"] == "smooth"
+    assert [p for p, on in table["parts"].items() if not on] == ["shadows", "coast"]
+
+
+@pytest.mark.parametrize(
+    ("view", "words"),
+    [
+        ({"light": "no"}, "The view's light is on or off (true or false)."),
+        ({"sky": True}, "The view has no part sky"),
+        ({"hull_light": "bright"}, "The hull's light is flat or smooth, not 'bright'."),
+    ],
+)
+def test_a_part_that_is_not_on_or_off_or_not_the_views_is_refused_in_words(tmp_path, view, words):
+    """A part's setting is true or false, the hull's light one of its two words, and a name
+    that is no part of the view is refused; nothing is written."""
+    path = tmp_path / "settings.yaml"
+    with pytest.raises(S.SettingsError) as refused:
+        S.save_settings({"view": view}, path)
+    assert words in str(refused.value)
+    assert not path.exists()

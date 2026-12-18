@@ -3418,3 +3418,35 @@ def test_truth_7_798_the_first_action_begun_in_the_harbour_and_saved_a_prisoner_
     assert taken.clock.tick == tick and taken.log.digest() == digest
     assert isinstance(taken.consent_records_dir, str)
     port.harbour.end(lose_unsaved=True)
+
+
+def test_in_the_browser_the_views_parts_are_set_in_the_settings_and_read_back(browser_page):
+    """Package 135, step 3b: the view's group on the harbour's settings tab, a box for each
+    part and the hull's light. Two boxes unticked and the smooth light chosen are kept by the
+    form's save, read back by the file, served to the game's page by the view's route, and
+    shown ticked as kept when the page opens again; every other part stays on."""
+    pg, live, port, errors = browser_page
+    pg.goto(live.url + "/harbour")
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=settings]")
+    assert pg.is_checked('[data-set="view.shadows"]') and pg.is_checked('[data-set="view.coast"]')
+    pg.uncheck('[data-set="view.shadows"]')
+    pg.uncheck('[data-set="view.coast"]')
+    pg.select_option('[data-set="view.hull_light"]', "smooth")
+    pg.click("#btn-settings-save")
+    pg.wait_for_function("document.getElementById('st-words').textContent.startsWith('Kept')")
+    view = port.harbour.settings()["view"]
+    assert [p for p in S.VIEW_PARTS if not view[p]] == ["shadows", "coast"]
+    assert view["hull_light"] == "smooth"
+    served = pg.evaluate("() => fetch('/api/harbour/view').then(r => r.json())")
+    assert served == {
+        "parts": {**dict.fromkeys(S.VIEW_PARTS, True), "shadows": False, "coast": False},
+        "hull_light": "smooth",
+    }
+    pg.reload()
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=settings]")
+    assert not pg.is_checked('[data-set="view.shadows"]')
+    assert pg.is_checked('[data-set="view.light"]')
+    assert pg.input_value('[data-set="view.hull_light"]') == "smooth"
+    assert not errors
