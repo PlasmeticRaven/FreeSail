@@ -34,3 +34,13 @@ truth 7-885: the flagship holds the Robin in doubt after the two hours	tests/tes
 truth 7-885: the flagship holds the Robin in doubt after the two hours	tests/test_friend_and_foe_136.py (the test's copy)	this hash's	KILLED (1 failed)	E           AssertionError: ('robin', {'doubt': True})
 truth 7-885: the flagship holds the Lynx in doubt after the two hours	tests/test_friend_and_foe_136.py (the test's copy)	this hash's	KILLED (1 failed)	E           AssertionError: ('lynx', {'doubt': True})
 truth 7-885: the flagship holds the Lynx an enemy after the two hours	tests/test_friend_and_foe_136.py (the test's copy)	this hash's	KILLED (1 failed)	E           AssertionError: ('lynx', {'enemy': True})
+the page's read: no deadline at all	tests/own_page.py	this hash's	KILLED (1 failed)	E           AssertionError: the read of a silent socket did not come back
+the page's read: the minute whatever deadline is asked	tests/own_page.py	this hash's	KILLED (1 failed)	E           AssertionError: the read of a silent socket did not come back
+the page's read: always the client's own read, as on another version of it	tests/own_page.py	this hash's	KILLED (1 failed)	E           AssertionError: the read of a silent socket did not come back
+the page's read: ten minutes for the one	tests/own_page.py	this hash's	KILLED (1 failed)	E       assert 600.0 == 60.0
+the page's read: the deadline passed and nothing raised	tests/own_page.py	this hash's	KILLED (1 failed)	E           AssertionError: []
+the seconds' words: a half rounded up (0.5 a second)	freesail/agents/mcp_server.py	this hash's	KILLED (1 failed)	
+the seconds' words: any part of a second a whole one	freesail/agents/mcp_server.py	this hash's	KILLED (1 failed)	
+the seconds' words: the part of a second dropped	freesail/agents/mcp_server.py	this hash's	KILLED (1 failed)	
+the seconds' words: minutes from one minute, not five	freesail/agents/mcp_server.py	this hash's	KILLED (1 failed)	
+the seconds' words: '1 seconds'	freesail/agents/mcp_server.py	this hash's	KILLED (1 failed)	
