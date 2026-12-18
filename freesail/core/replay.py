@@ -416,7 +416,7 @@ def replay(
                 note_parting(
                     world,
                     int(e.get("tick") or 0),
-                    _door_act_words(e, "came where it could not be made")
+                    _door_act_words(e)
                     if "door" in e
                     else "its answer came when nothing was asked of the station",
                     m.station,
@@ -493,9 +493,7 @@ def replay(
                 note_parting(
                     world,
                     int(e.get("tick") or 0),
-                    _door_act_words(e, "was never made")
-                    if "door" in e
-                    else "its answer was never given",
+                    _door_act_words(e, never=True) if "door" in e else "its answer was never given",
                     m.station,
                     m.ship,
                 )
@@ -571,17 +569,20 @@ def check_world(world: Any) -> Any:
 
 
 # A door's act in the loader's words (package 138, its third pass: "its door's act
-# (stand_down)" was the program's word); an act with no words of its own is "an act of its
-# door"
+# (stand_down)" was the program's word; its follow-ups: "its standing down by its door came
+# where it could not be made" was a riddle, said plainly now): what the door did in play,
+# and that the replay could not do it there, or never did it
 DOOR_ACT_WORDS = {
-    "stand_down": "its standing down by its door",
-    "reseat": "its seating again by its door",
+    "stand_down": "stood down",
+    "reseat": "seated again",
 }
 
 
-def _door_act_words(entry: dict[str, Any], what: str) -> str:
-    act = DOOR_ACT_WORDS.get(str(entry.get("door") or ""), "its door's act")
-    return f"{act} {what}"
+def _door_act_words(entry: dict[str, Any], never: bool = False) -> str:
+    act = DOOR_ACT_WORDS.get(str(entry.get("door") or ""), "acted on")
+    if never:
+        return f"it was {act} by its door in play, and in the replay never was"
+    return f"it was {act} by its door in play at that moment, and in the replay could not be"
 
 
 def _raised_in_play(world: Any, entry: dict[str, Any]) -> bool:
@@ -1228,12 +1229,25 @@ def _ship_name(world: Any, hid: str, hull: Any) -> str:
         vessel = world.vessels.find(hid)
     if not name and vessel is not None:
         name = getattr(vessel, "name", None)
+    kind = str(getattr(vessel, "kind", "") or "")
+    if name and vessel is not None and _placeholder(vessel, str(name)):
+        # a far sail made with no name is "cutter 1" to the program and a cutter to the
+        # log (package 138's follow-ups: "holds her as the cutter 1")
+        name = None
     if name:
         return f"the {name}"
-    kind = str(getattr(vessel, "kind", "") or "")
     if not hid:
         return "the ship"
     return kind if kind.startswith(("a ", "an ")) else "a sail"
+
+
+def _placeholder(vessel: Any, name: str) -> bool:
+    """Whether a vessel's name is the one `ships.vessel_from_spec` gives a ship made with
+    none (her description and a number), not a name of hers."""
+    import re
+
+    described = str(getattr(vessel, "description", "") or "")
+    return bool(described) and re.fullmatch(re.escape(described) + r" \d+", name) is not None
 
 
 def _digests_at(log: Any, counts: list[int]) -> dict[int, str]:
@@ -1410,6 +1424,13 @@ def journal_notes(data: dict[str, Any], world: Any, until: int) -> list[dict[str
         for name in names:
             played = cut(list(saved_journals.get(name) or []))
             j = journals.get(name)
+            if j is None or not j.entries:
+                # a visitor's journal kept under his station's key aboard the ship he visits,
+                # which the replay keeps under his own station's name at home: compared there
+                # (package 138's follow-ups: one of the owner's saves said the prize master's
+                # notes twice, and his captain's every entry as differing, though the replay
+                # held them all under the Lynx's own names)
+                j = _home_journal(pairs, str(name)) or j
             again = cut(j.save()) if j is not None else []
             # what the saved entry holds, and no key a later build writes besides (a journal
             # from before package 37g has no `by`); the replay's own where the save has none
@@ -1451,6 +1472,32 @@ def journal_notes(data: dict[str, Any], world: Any, until: int) -> list[dict[str
     return once
 
 
+def _home_journal(pairs: list[tuple[str, dict[str, Any], Any]], key: str) -> Any:
+    """For a visitor's key ("officer of the watch, of the lynx, aboard the indefatigable"),
+    the journal the replay keeps under his station's name in his own ship, if it keeps one;
+    else None. His ship is read from the key as the key is made (`movement.visitor_name`:
+    her name, else her hull's id, lower-case, its spaces closed up); where two of the
+    replay's hulls answer to it, neither is guessed at.
+
+    So a visitor's key under which the replay keeps nothing, or an empty journal, is
+    compared with his own journal at home, which in play is the same journal under both
+    names (`journal_of`): where the replay never took him aboard, his notes are said to
+    differ only as his own journal differs, and the visit itself is a parting of the log,
+    which the log's checks say."""
+    if ", of the " not in key or ", aboard the " not in key:
+        return None
+    station, _, rest = key.partition(", of the ")
+    home = " ".join(rest.rpartition(", aboard the ")[0].lower().split())
+    from freesail.world.movement import hull_name
+
+    found = [
+        hull for _hid, _block, hull in pairs if " ".join(hull_name(hull).lower().split()) == home
+    ]
+    if len(found) != 1:
+        return None
+    return (getattr(found[0], "__dict__", {}).get("agent_journals") or {}).get(station)
+
+
 def _entries_differ(
     played: list[dict[str, Any]], again: list[dict[str, Any]], keys: Any
 ) -> tuple[int, int]:
@@ -1477,19 +1524,27 @@ def _entries_differ(
 
 
 def _missing_hulls(data: dict[str, Any], world: Any) -> list[str]:
-    """The ships the save holds as hulls of their own (a block or a hull log) that a whole
-    replay did not make one of, as the loader's words name a ship: by the name the save's
-    block keeps, else the scenario's, else the replay's vessel of that id (`_ship_name`),
-    else "a sail" (package 138, its third pass: the replay may hold her as a vessel, and her
-    name is the save's before it is the replay's)."""
+    """What the loader says of each ship the save holds as a hull of her own (a block or a
+    hull log) that a whole replay did not make one of: that the save keeps her log, as a
+    ship crewed in the game as it was played, and that the replay never crewed her; named
+    by the save's block, else by its scenario, and where the save names her nowhere, a ship
+    the replay holds as the vessel of that id (package 138, its follow-ups: the save shows
+    that she was crewed and no more, and a name from the replay is the replay's)."""
     hulls = world.__dict__.get("hulls") or {}
     names = _ship_names(data)
+    tail = "never crewed her: the game is not the one played."
     out = []
     for hid, block in _log_blocks(data)[1:]:
         if not hid or hid in hulls:
             continue
         name = str(block.get("name") or names.get(hid) or "")
-        out.append(f"the {name}" if name else _ship_name(world, hid, None))
+        held = _ship_name(world, hid, None) if not name else ""
+        whose = f"the {name}" if name else "a ship"
+        replay_has = f"holds her as {held} and " if held and held != "a sail" else ""
+        out.append(
+            f"The save keeps a log of {whose}, crewed as a ship of her own in the game as it "
+            f"was played; its replay {replay_has}{tail}"
+        )
     return out
 
 
@@ -1658,26 +1713,23 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
                         "or after it."
                     )
                 out.append(said)
+                # at one tick, what the replay noted before the notes that differ from it
                 signs = [
-                    (int(f["tick"]), _noted_why(logs, f))
+                    (int(f["tick"]), 0, _noted_why(logs, f))
                     for f in noted
                     if after <= int(f["tick"]) <= by
                 ] + [
-                    (int(n["tick"]), f"{_station_called(logs, n)}'s notes differ")
+                    (int(n["tick"]), 1, f"{_station_called(logs, n)}'s notes differ")
                     for n in notes
                     if after <= int(n["tick"]) <= by
                 ]
                 if signs:
-                    t, why = min(signs)
+                    t, _, why = min(signs)
                     out.append(
                         f"In that span the loader first noticed, at {stamp_at(data, t)}, tick "
                         f"{t}, that {why}; the parting may have begun before it."
                     )
-        for name in missing:
-            out.append(
-                f"{_cap(name)} came close aboard as a ship of her own, crewed, in the game as it "
-                "was played, and does not in its replay: the game is not the one played."
-            )
+        out += missing
         made, here = data.get("system"), system_stamp()
         if isinstance(made, dict) and made != here:
             out.append(
@@ -1744,13 +1796,16 @@ def block_end(data: dict[str, Any], hid: str) -> dict[str, Any] | None:
 def _noted_why(world: Any, noted: dict[str, Any]) -> str:
     """What the replay noted, the station named with her ship's."""
     why = str(noted["why"])
-    if noted.get("station") and why.startswith("its "):
-        whose = f"the {noted['station']}'s"
+    if noted.get("station") and why.startswith(("its ", "it ")):
+        # each station by her ship, the World's own too (package 138's follow-ups: "the
+        # lookout" alone named no ship)
         ship = str(noted.get("ship") or "")
-        if ship:
-            hull = (world.__dict__.get("hulls") or {}).get(ship)
-            whose = f"{_ship_name(world, ship, hull)}'s {noted['station']}'s"
-        why = f"{whose} {why[4:]}"
+        hull = (world.__dict__.get("hulls") or {}).get(ship) if ship else world
+        who = f"{_ship_name(world, ship, hull)}'s {noted['station']}"
+        # "its answer ..." of the station's, "it was stood down ..." the station itself
+        if why.startswith("its "):
+            return f"{who}'s {why[4:]}"
+        return f"{who} {why[3:]}"
     return why
 
 
