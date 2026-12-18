@@ -231,6 +231,41 @@ def test_her_colours_moved_by_an_order_stand_through_the_sunset_and_the_sunrise(
     assert S.player_locker(e).colours.state == "none"
 
 
+@pytest.mark.parametrize("apart", [0, 1], ids=["the same tick", "a tick apart"])
+def test_an_order_to_hoist_and_one_to_haul_down_on_the_hours_tick_leave_them_down(apart):
+    """The game reader's nudge 280: a game begun by night has her colours down by the hour from
+    its first tick. "hoist the colours" and then "haul down the colours", on that tick or a tick
+    after, leave them down by order, and they are not hoisted at sunrise. On the same tick the
+    hour's mark outlived the hoist, and they went up at sunrise against the order."""
+    n = _at(3, 50)
+    assert S.down_by_the_hour(S.player_locker(n).colours) and n.clock.tick == 0
+    n.submit("hoist the colours")
+    assert S.player_locker(n).colours.state == "shown"
+    if apart:
+        n.run(apart)
+    n.submit("haul down the colours")
+    colours = S.player_locker(n).colours
+    assert (colours.state, colours.since) == ("none", apart)
+    assert not S.down_by_the_hour(colours)
+    n.run(600)
+    assert any(e.kind == "sun.rise" for e in n.log)
+    assert _colours_lines(n) == [] and S.player_locker(n).colours.state == "none"
+
+
+def test_any_setting_of_the_colours_ends_the_hours_marks():
+    """The hour's marks (the tick the sun hauled them down, the state it kept, and the tick of
+    colours left flying for the action) stand only while nothing has moved the colours since:
+    every setting of them, to every state and on the mark's own tick, ends all three (the game
+    reader's nudge 280)."""
+    nations = load_nations()
+    for state in S.COLOURS_STATES:
+        c = S.Colours()
+        S.set_colours(c, nations, "shown", "france", 7)
+        c.by_hour, c.hour_state, c.held_for_action = 7, "shown", 7
+        S.set_colours(c, nations, state, "france", 7)
+        assert (c.by_hour, c.hour_state, c.held_for_action) == (None, "", None), state
+
+
 def _a_night_action(by_day: str | None = None, by_night: str | None = None, strike=False):
     """The King's cutter of the action truths (`test_known_truths`) at 20:05 on 12 June 1805,
     the sun setting at 20:07:31, beaten to quarters and her guns cast loose after it (nudge

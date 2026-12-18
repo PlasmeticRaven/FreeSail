@@ -617,11 +617,17 @@ class Colours:
 
 
 def set_colours(colours: Colours, nations: Any, state: str, nation_id: str, tick: int) -> None:
-    """The colours changed: the state, the nation shown and its words from the table."""
+    """The colours changed: the state, the nation shown and its words from the table. Any
+    setting of them ends the hour's marks (`by_hour`, `hour_state`, `held_for_action`), which
+    stand only while nothing has moved them since; the hour's own setters set theirs after
+    (package 135, step 3; the game reader's nudge 280: an order to hoist them and one to haul
+    them down on the tick the sun hauled them down read as down by the hour, and they went up
+    at sunrise against the order)."""
     if state not in COLOURS_STATES:
         raise ValueError(f"no colours state '{state}'")
     colours.state = state
     colours.since = int(tick)
+    colours.by_hour, colours.hour_state, colours.held_for_action = None, "", None
     if state in ("none", "struck"):
         return
     colours.nation = str(nation_id or colours.nation)
@@ -1573,10 +1579,9 @@ def colours_after_quarters(world: Any, daylight: str) -> str | None:
 def _hauled_down_by_the_hour(world: Any, colours: Colours, tick: int, words: str) -> str:
     """Her colours, her own or false, hauled down by the hour, the state they were in kept to
     hoist again at sunrise (`colours_by_the_hour`); the line given, said."""
-    colours.hour_state = colours.state
+    was = colours.state
     set_colours(colours, getattr(world, "nations", None), "none", colours.nation, tick)
-    colours.by_hour = tick
-    colours.held_for_action = None
+    colours.by_hour, colours.hour_state = tick, was
     _flags_follow(world)
     return words
 
