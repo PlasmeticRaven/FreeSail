@@ -46572,3 +46572,18 @@ the words of colours hauled down by order ("a ship is not dressed with her colou
 (`signals.down_by_the_hour`), and `orders/signals._dress` tells a ship by night that she dresses
 by day before it tells her to hoist her colours. No pin moved: the two days above, sailed with the
 mend, are step 3's line for line.
+
+## Package 135, step 3: its frame test's two waits (2026-12-18)
+
+The same kind as carried fault 139 (the lead's nudges 267 and 268), in step 3's own test,
+`tests/test_ship_gl_frame.py`. The sun as the clock runs ran the clock four seconds by the
+machine's clock and then asked for more than twenty frames drawn. On d868379e's slow run, beside
+fault 139's measures, the page drew 19 and the test failed (`assert 19 > 20`).
+- **The sun's frames.** The clock now runs four seconds and on until more than twenty frames are
+  drawn, within a minute: a tripwire, the assertion the same. A page just opened drew 4 to 7
+  frames in its first four seconds, and its twenty-first after 6.4 to 8.1 s, at a load of 10 to
+  12 on four cores (a scratch test, not committed).
+- **The orbit's wheel** waited fifty milliseconds before it read the frame. It now waits for the
+  frame, within thirty seconds. The wheel's handler draws it at once; 0.34 to 0.48 s passed from
+  the wheel's call to the frame read, at the same load.
+- The file's thirteen tests passed three times of three at a load of 13 to 14.

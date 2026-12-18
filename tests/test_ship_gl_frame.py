@@ -321,7 +321,13 @@ def test_the_orbits_controls_are_on_the_panel_and_its_eye_is_moved_by_the_pointe
         # the wheel
         pg.mouse.move(cx, cy)
         pg.mouse.wheel(0, 100)
-        pg.wait_for_timeout(50)
+        # until the wheel's frame is drawn: a tripwire, not a measure of speed (it was fifty
+        # milliseconds; the same kind as carried fault 139's)
+        pg.wait_for_function(
+            "z => window.__seen[window.__seen.length - 1].orbit.zoom !== z",
+            arg=dragged["orbit"]["zoom"],
+            timeout=30_000,
+        )
         wheeled = pg.evaluate(LAST)
         k = math.exp(100 * ORBIT_ZOOM_STEP)
         assert wheeled["orbit"]["zoom"] == pytest.approx(dragged["orbit"]["zoom"] * k, rel=1e-6)
@@ -427,7 +433,14 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
         assert held and all(h == held[0] for h in held)
         pg.evaluate("() => { window.__seen = []; }")
         game.driver.go()
+        # four seconds, four game minutes, and on until the page has drawn more than twenty
+        # frames, within a minute: a tripwire against a page that draws none, not a measure of
+        # its speed (it drew 19 in the four seconds on a loaded machine; the same kind as carried
+        # fault 139's, docs/dev/TuningNotes.md)
+        t0 = time.monotonic()
         time.sleep(4.0)
+        while pg.evaluate("() => window.__seen.length") <= 20 and time.monotonic() - t0 < 60.0:
+            time.sleep(0.25)
         game.driver.hold()
         seen = pg.evaluate("() => window.__seen")
         pg.close()
