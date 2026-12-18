@@ -2229,6 +2229,16 @@ READING_TACK_KN = 17.0
 HELD_ABACK_WORDS = (
     "she may miss stays in it, and missing them she most often comes round by the stern."
 )
+# And where the order given shifts her lateens in stays, the order that does as well and sooner
+# (the lead's nudge 263, her builder's measure on her two files, 180 tacks in gusts and shifts of
+# 0.3, seeds 1 to 10, in 17, 20 and 25 kn: `tack ship and leave the lateens` missed or came through
+# as `tack ship` did in 60 of 60, the miss being in stays before her lateens are touched, and
+# came through sooner, a median of 278 to 322 s against 520 to 643 s on the trader and 160 to 343
+# s against 375 to 484 s on the polacre of war, ending to windward of `wear ship` in 60 of 60).
+LEAVE_LATEENS_SERVES = (
+    "'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on "
+    "the bad hand"
+)
 
 
 def tack_wind_kn(ship: Ship) -> float | None:
@@ -2447,6 +2457,21 @@ class TackScript(Script):
                 fore_set = True
         return fore_set, main_set
 
+    def _risen_course_mast(self) -> str:
+        """The mast word of the course risen apart at "let go and haul" (`fore_rise`): the course
+        drawing on a mast of her head yards, "fore" on a ship and a brig; on the polacre, whose
+        head yards are her main's behind her lateen fore (`head_yards_abaft_a_bare_mast`), held
+        aback in a fresh breeze, "main" (the lead's nudge 263: "Rise fore tack and sheet." was said
+        of the polacre of war, who has no fore course)."""
+        ship = self.ship
+        masts = {id(m) for m in (ship.mast_of(y) for y in self.head) if m is not None}
+        for sid in ship.groups.get("courses") or []:
+            sl = ship.sails.get(sid)
+            mast = ship.mast_of(sl) if sl is not None else None
+            if mast is not None and id(mast) in masts and sl.is_set:
+                return mast.id.split(".", 1)[0]
+        return "fore"
+
     def _haul_words(self) -> str:
         """The order as the after yards are hauled, after Luce 1884 pp. 416-417: "RISE TACKS AND
         SHEETS!", the fore and main tacks and sheets let go and the courses' clews hauled up by
@@ -2567,10 +2592,14 @@ class TackScript(Script):
         assert self.held_aback_kn is not None
         kn = round(self.held_aback_kn)
         strength = units.describe_wind_strength(units.knots_to_ms(kn))
+        words = HELD_ABACK_WORDS
+        if (self.lateen_plan or {}).get("shift"):
+            # the order given shifts her lateens: the one that leaves them is named (nudge 263)
+            words = f"{HELD_ABACK_WORDS[:-1]}; {LEAVE_LATEENS_SERVES}."
         self.ship.note(
             "notable",
             "ship.tack_warned",
-            f"The wind {kn} knots, {strength}: {HELD_ABACK_WORDS}",
+            f"The wind {kn} knots, {strength}: {words}",
             self.ship.name,
             data={"wind_kn": round(self.held_aback_kn, 1), "reading_tack_kn": READING_TACK_KN},
         )
@@ -2814,7 +2843,8 @@ class TackScript(Script):
                     # course still draws (package 75, B3.4b; `_haul_words`)
                     rise = self.fore_rise and self._courses_drawing()[0]
                     said = "Let go and haul." + draw
-                    self.note(f"Rise fore tack and sheet. {said}" if rise else said)
+                    mast = self._risen_course_mast()
+                    self.note(f"Rise {mast} tack and sheet. {said}" if rise else said)
                 elif draw:
                     self.note(draw.strip())
                 elif self.head:
@@ -3020,14 +3050,16 @@ class TackScript(Script):
         return ""
 
     def _not_paid_off_words(self, wind: Wind, how: str = "but she has not paid off") -> str:
-        """', but she has not paid off: she lies 39° off the wind with a knot of way' (package 90,
-        A1b; JUDGEMENT on the words), for a tack's end that came before she had (or, `how`, after
-        she fell off past full and by): 'with a knot of sternway' going astern, 'with no way on
-        her' under half a knot either way (the lead's nudge 46, item 7: "with no way of way" was
-        said of her going astern)."""
+        """', but she has not paid off: she lies three points and a half off the wind with a knot of
+        way' (package 90, A1b; JUDGEMENT on the words), for a tack's end that came before she had
+        (or, `how`, after she fell off past full and by): 'with a knot of sternway' going astern,
+        'with no way on her' under half a knot either way (the lead's nudge 46, item 7: "with no way
+        of way" was said of her going astern). Her head off the wind in points to the half point,
+        as the heave-to says it (`_points_off_words`; the lead's nudge 263: "she lies 39° off the
+        wind" before)."""
         from freesail.crew.model import number_words  # local import: the words' home
 
-        off = abs(units.rad_to_deg(wind_rel(self.ship, wind)))
+        off = _points_off_words(wind_rel(self.ship, wind))
         u_kn = units.ms_to_knots(self.ship.dyn.u)
         kn = round(abs(u_kn))
         knots = "a knot" if kn == 1 else f"{number_words(kn)} knots"
@@ -3037,7 +3069,7 @@ class TackScript(Script):
             way = f"{knots} of sternway"
         else:
             way = f"{knots} of way"
-        return f", {how}: she lies {off:.0f}° off the wind with {way}"
+        return f", {how}: she lies {off} off the wind with {way}"
 
     # -- the course she was put about for (package 37m) ---------------------------------
 

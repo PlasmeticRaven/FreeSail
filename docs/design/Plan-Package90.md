@@ -1228,7 +1228,8 @@ plan"). **7-700 to 7-719 are other packages' and are not to be used** (the lead'
 | 7-720 to 7-725 | the polacre |
 | 7-726 to 7-734 | the xebec |
 | 7-735 to 7-739 | the *Concepción* |
-| 7-696 to 7-699, 7-740 to 7-749 | spare (the viewer and later needs) |
+| 7-741 to 7-743 | the words' hash: `shorten sail` refused with canvas standing (the lead's nudge 263; `tests/test_shorten_sail_refusal.py`: the tartane, the coastguard tartane, the polacre probe) |
+| 7-696 to 7-699, 7-740, 7-744 to 7-749 | spare (the viewer and later needs) |
 
 ### 10.4 Pins expected to move, by step
 

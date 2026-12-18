@@ -498,14 +498,132 @@ def shorten_sail_lines(ship: Ship, true_wind_kn: float | None) -> list[str]:
     """What `shorten sail` adds to its list (see the module's head): each jib loaded to
     `HEAD_SAIL_IN_RATIO` of its rating or more, outermost first; and over the storm line
     `set the storm staysails`, when she carries any that are not set (`shortening_plan`)."""
-    return shortening_plan(ship, true_wind_kn)[0]
+    return shortening_plan(ship, true_wind_kn, refuse=False)[0]
 
 
-def shortening_plan(ship: Ship, true_wind_kn: float | None) -> tuple[list[str], list[Sail]]:
+def _reefs_words(sail: Sail) -> str:
+    """ " close reefed", " with two reefs in", or nothing: a sail's reefs as said after its name."""
+    from freesail.crew.model import number_words  # local import: the words' home
+
+    if sail.reefs <= 0:
+        return ""
+    if sail.reefs >= sail.reef_bands:
+        return " close reefed"
+    many = "s" if sail.reefs > 1 else ""
+    return f" with {number_words(sail.reefs)} reef{many} in"
+
+
+def _serves(ship: Ship, line: str, sail: Sail) -> bool:
+    """Whether this order, as given, is taken and names this sail alone."""
+    vocab = load_vocabulary()
+    try:
+        order = parse(ship, line, vocab)
+        ids = resolve(ship, order.object or "", order.side_word, order.verb).ids
+    except OrderError:
+        return False
+    return list(ids) == [sail.id]
+
+
+def _sail_going_up(ship: Ship) -> bool:
+    """Whether a setting of sail is in hand or waiting on her: the list's reef of a topsail still
+    going up waits behind its setting, and is taken (`own_reduction_spent` reads only the sails set
+    now), so `shorten sail` is not refused for it (the schooner given it 400 s into `set plain
+    sail` in 20 kn, her fore topsail going up: `tests/test_gale.py`)."""
+    runner = ship.extra.get("evolutions")
+    return any(i.evo.verb == "set" for i in getattr(runner, "instances", None) or ())
+
+
+def beyond_the_list(ship: Ship) -> str | None:
+    """`shorten sail`'s refusal when nothing of its own is left to do and canvas still stands that
+    its list does not reach (the lead's nudge 263, a must): what she stands under, fore and aft
+    with its reefs, and the order that serves, as the heave-to's refusal names its ("No sail is set
+    on the main topsail to lay aback: 'set the main topsail' sets it."). The order is a reef where
+    a sail she stands under has a band left, the largest such (JUDGEMENT: a sail is reefed
+    before it is handed); else the least she stands under, taken in (JUDGEMENT: the lesser sails
+    handed first, the one she lies under kept); never her storm staysails, which the list sets for
+    her to lie under, nor her head sails, which the list judges (package 125, D: a jib her helm
+    needs is kept), and her last sail named as her last; never a sail with work given on it, begun
+    or waiting (the order named next is said given and in hand: the lead's nudge 264, "no refusal
+    names an order that is itself refused" nor one already in hand); only an order the grammar
+    takes for that sail alone, in her own name for it where the grammar takes that. None with
+    nothing set.
+
+    Before, the refusal listed the list's own lines and why each did nothing, and named nothing
+    that stood: the polacre in 35 knots, her fore lateen, main course, mizen topsail and mizen
+    standing and heeled nineteen degrees, was told "Could not shorten sail: 'take in the
+    topgallants': The main topgallant is already furled; 'reef the topsails, one reef': Nothing
+    done: ..."; so the lugger under her three lugs heeled forty-two, the smack, the cutter, the
+    two schooners and the two tartanes (docs/dev/TuningNotes.md, nudge 263)."""
+    standing = [sl for sl in ship.sails.values() if sl.is_set]
+    if not standing:
+        return None
+
+    heads = set(ship.groups.get("headsails") or [])
+
+    def fore_to_aft(sl: Sail) -> tuple[int, float, float]:
+        # her head sails first from forward, then by mast from forward, each from low to high
+        if sl.id in heads:
+            return (0, -sl.x_m, 0.0)
+        mast = ship.mast_of(sl)
+        return (1, -float(getattr(mast, "x_m", sl.x_m) or sl.x_m), sl.centre_height_m)
+
+    def called(sl: Sail) -> str:
+        from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+        return part_name(ship, sl.id)
+
+    def order_for(verb: str, sl: Sail) -> str | None:
+        """The order as said with her own name for the sail, else the grammar's, if it serves."""
+        for name in dict.fromkeys((called(sl), _name(ship, sl))):
+            if _serves(ship, f"{verb} the {name}", sl):
+                return f"{verb} the {name}"
+        return None
+
+    standing.sort(key=fore_to_aft)
+    names = [f"the {called(sl)}{_reefs_words(sl)}" for sl in standing]
+    said = errors.join_names(names, "and", limit=len(names))
+    lead = "Could not shorten sail: nothing of its own is left to take in or reef, and she"
+    if len(standing) == 1:
+        (last,) = standing
+        line = order_for("take in", last)
+        order = f"; '{line}' takes it in" if line else ""
+        return f"{lead} stands under {said} alone, her last sail{order}."
+    stormy = {sl.id for sl in storm_staysails(ship)}
+    # a sail with work given on it already, begun or waiting (its reef, its taking in), is not
+    # named again: the next is, or the work in hand is said
+    runner = ship.extra.get("evolutions")
+    busy = {i.subject_id for i in getattr(runner, "instances", None) or ()}
+    # her head sails are the list's own to judge (package 125, D: a jib her helm cannot do
+    # without is left on her, a loaded one taken in), and are not named here
+    candidates = [
+        sl for sl in standing if sl.id not in stormy and sl.id not in busy and sl.id not in heads
+    ]
+    reefable = [sl for sl in candidates if not sl.flying and sl.reefs < sl.reef_bands]
+    # a reef first, of the largest with a band left; else the least taken in, the lesser sails
+    # handed first and the one she lies under kept
+    tries = [("reef", "reefs it", sl) for sl in sorted(reefable, key=lambda sl: -sl.area_m2)]
+    tries += [
+        ("take in", "takes it in", sl) for sl in sorted(candidates, key=lambda sl: sl.area_m2)
+    ]
+    for verb, does, sail in tries:
+        line = order_for(verb, sail)
+        if line:
+            return f"{lead} stands under {said}; '{line}' {does}."
+    if any(sl.id in busy for sl in standing):
+        return f"{lead} stands under {said}; the work given on them is in hand."
+    return f"{lead} stands under {said}, which it leaves on her."
+
+
+def shortening_plan(
+    ship: Ship, true_wind_kn: float | None, refuse: bool = True
+) -> tuple[list[str], list[Sail]]:
     """`shorten_sail_lines`' lines, and the jibs they leave on her (package 125, D): the
     loaded jibs her helm cannot do without (`loaded_jibs`), less any the storm canvas takes in
     or shifts as it is set (`replaced_by_storm_canvas`), which are taken in by their own line
-    as before; a jib the last `shorten sail` left on her is taken in, loaded or not."""
+    as before; a jib the last `shorten sail` left on her is taken in, loaded or not. Given as the
+    order is (`refuse`), with nothing of the plan's and nothing of the list's own to do and canvas
+    standing, the order is refused in words that say what stands and name the order that serves
+    (`beyond_the_list`; the lead's nudge 263); asked for its lines alone, never."""
     taken, kept = loaded_jibs(ship)
     held = {sl.id for sl in taken}
     taken += [sl for sl in kept_jibs(ship) if sl.id not in held]
@@ -554,6 +672,10 @@ def shortening_plan(ship: Ship, true_wind_kn: float | None) -> tuple[list[str], 
     # lateen set
     lateens = lateen_reduction_lines(ship, own)
     lines = jib_lines(taken) + after + lying + lateens + ([STORM_LINE] if storm_line else [])
+    if refuse and not lines and own_reduction_spent(ship) and not _sail_going_up(ship):
+        refusal = beyond_the_list(ship)
+        if refusal is not None:
+            raise OrderError(refusal)
     return lines, kept
 
 

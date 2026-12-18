@@ -29,6 +29,7 @@
 from __future__ import annotations
 
 import io
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -1439,3 +1440,60 @@ def test_a_manoeuvre_given_up_with_her_lateens_in_hand_finishes_them_and_says_so
     for sid in left:
         assert world.ship.sails[sid].state is SailState.SET, sid
     assert not [s for s in world.ship.sails.values() if s.state is SailState.IN_THE_GEAR]
+
+
+def _fresh_breeze_tack(order: str, tmp_path) -> list[str]:
+    """The polacre probe with a mizen topsail, as her builder's polacre carries one, her lateens
+    dipping: settled by the wind in 20 kn, steady (all hands, plain sail braced sharp up, half an
+    hour and ten minutes trimmed), `order` given, fifteen minutes; the lines of her tack."""
+    from test_lateen_whole import _dipping
+
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    path = write_ship(_dipping(polacre_with_mizen_topsail_doc()), tmp_path, "polm")
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=20.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=292.5,
+        ship_speed_kn=5.0,
+        start_time=datetime(1805, 6, 1, 10, 0, 0),
+    )
+    world = make_world(7, str(path), scenario)
+    for given in ("call all hands", "set plain sail", "brace sharp up on the starboard tack"):
+        world.submit(given)
+    world.run(1800)
+    for i in range(600):
+        if i % 120 == 0:
+            world.submit("trim sails")
+        world.tick()
+    n0 = len(world.log.all())
+    assert world.submit(order).kind == "order.accepted"
+    world.run(900)
+    return [e.text for e in world.log.all()[n0:]]
+
+
+def test_nudge_263_in_a_fresh_breeze_she_is_told_to_leave_her_lateens_and_rises_her_main_tack(
+    tmp_path,
+):
+    """The lead's nudge 263, two of its words on her tack in a fresh breeze, her main yards held
+    aback as a ship's head yards are. At "ready about", `tack ship` shifting her lateens in stays,
+    the warning names the order that leaves them (`scripts.LEAVE_LATEENS_SERVES`, her builder's
+    measure: as often and sooner); given `tack ship and leave the lateens`, it does not. At "let
+    go and haul" the course risen apart is her main course, on the head yards she hauls: "Rise
+    main tack and sheet." (`TackScript._risen_course_mast`), where "Rise fore tack and sheet." was
+    said of the polacre of war, who has no fore course."""
+    said = _fresh_breeze_tack("tack ship", tmp_path / "shift")
+    assert (
+        "The wind 20 knots, a fresh breeze: she may miss stays in it, and missing them she most "
+        "often comes round by the stern; 'tack ship and leave the lateens' brings her round as "
+        "often and sooner, her lateens left on the bad hand."
+    ) in said, said
+    rise = [x for x in said if x.startswith("Rise ")]
+    assert rise and rise[0].startswith("Rise main tack and sheet. Let go and haul."), rise
+    assert not [x for x in said if "fore tack" in x], said
+    left = _fresh_breeze_tack("tack ship and leave the lateens", tmp_path / "leave")
+    assert (
+        "The wind 20 knots, a fresh breeze: she may miss stays in it, and missing them she most "
+        "often comes round by the stern."
+    ) in left, left

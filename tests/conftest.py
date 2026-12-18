@@ -1002,6 +1002,13 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # 2026-12-18
         "test_rig_words.py::test_nudge_259_f_her_wear_weighing_and_anchoring_name_her_main_yards_and"
         "_no_spanker",
+        # package 90, nudge 263: the polacre probe with a mizen topsail tacked twice in 20 kn (7.0
+        # s alone); and the gale's refusal on every committed file (about ten seconds a file),
+        # 2026-12-18; the second run with `every_hull`
+        "test_tack_reading.py::test_nudge_263_in_a_fresh_breeze_she_is_told_to_leave_her_lateens_and"
+        "_rises_her_main_tack",
+        "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
+        "_is_carried_out",
     }
 )
 
@@ -1196,6 +1203,9 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         # package 90, nudge 259's item (f): no committed file's head yards named by their mast
         "test_rig_words.py::test_nudge_259_f_her_main_yards_behind_a_bare_lateen_fore_are_named_by"
         "_their_mast",
+        # package 90, nudge 263: the gale's refusal and its order on every committed file
+        "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
+        "_is_carried_out",
         # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
         # reaches no committed ship, and each says she carries no sweeps
         "test_lateen_gale.py::test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef",

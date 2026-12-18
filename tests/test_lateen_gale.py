@@ -330,11 +330,16 @@ def test_once_her_reefs_are_gone_reduce_sail_takes_in_her_fore_lateen_then_her_m
     assert refused.text.startswith("Order not carried out ('reduce sail'): Could not shorten sail:")
     assert world.ship.sails["main.topsail"].is_set and world.ship.sails["main.course"].is_set
 
+    # each refusal says what she stands under and names the order that serves (the lead's nudge
+    # 263, `storm.beyond_the_list`): here her lateens in, the old rule's with them standing.
+    # Before, the two were the same words, the list's lines alone, naming nothing that stood.
+    beyond = "Could not shorten sail: nothing of its own is left to take in or reef, and she stands"
+    assert beyond in refused.text and "the foresail" not in refused.text, refused.text
     old = _from(polacre_close_reefed)
     monkeypatch.setattr(storm, "_of_more_than_one_mast", lambda ship: False)
     before = old.submit("reduce sail")
     assert before.kind == "order.rejected"
-    assert before.text == refused.text
+    assert beyond in before.text and "the foresail" in before.text, before.text
     old.run(300)
     assert _lateens_set(old) == dict.fromkeys(POLACRE_LATEENS, True)
 
@@ -342,7 +347,10 @@ def test_once_her_reefs_are_gone_reduce_sail_takes_in_her_fore_lateen_then_her_m
 def test_the_tartane_is_outside_it_and_her_reduction_is_as_before():
     """The tartane, of one mast forward of her mizen: in 35 knots her `reduce sail`s reef her
     topsail and haul down her jib, and the next is refused, as before, with her two lateens left
-    on her."""
+    on her. The refusal's words moved (the lead's nudge 263; truths 7-741 and 7-742,
+    `tests/test_shorten_sail_refusal.py`): it says what she stands under and names `reef the
+    mainsail`, where it was "Could not shorten sail: 'reef the topsails, one reef': The main
+    topsail is already close reefed (1 reef in)." before."""
     world = _from(_settle(Path("data/ships/tartane.yaml"), 35.0))
     refused = None
     for _ in range(5):
@@ -353,7 +361,8 @@ def test_the_tartane_is_outside_it_and_her_reduction_is_as_before():
         world.run(400)
     assert refused is not None
     assert refused.text == (
-        "Order not carried out ('reduce sail'): Could not shorten sail: 'reef the topsails, one "
-        "reef': The main topsail is already close reefed (1 reef in)."
+        "Order not carried out ('reduce sail'): Could not shorten sail: nothing of its own is left "
+        "to take in or reef, and she stands under the mainsail, the topsail close reefed and the "
+        "mizen; 'reef the mainsail' reefs it."
     )
     assert world.ship.sails["main.lateen"].is_set and world.ship.sails["mizzen.lateen"].is_set
