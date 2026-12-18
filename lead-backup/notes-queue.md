@@ -2070,3 +2070,6 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - NOTE 6 to the outside reviewer written (stage 1's first afternoon in figures; fault 145; "a class of fault the fast tier misses is whatever its skips cover"). NEXT NOTE 7.
 - GATE GUIDE rule 2 gains: "A green check is read for its skips as well as its colour": the lead reads each system's skip list; a skipped test of a file the hash changes (or of the page/the view where touched) is run where it can before the merge; what stays skipped is said in the record. Pushed with note 6.
 - Readers V1/V2 on the view's step 3 working (V1 has sailed the gale day on base and step: one line added; and is fitting her position from the served sun).
+
+== 18 Dec, written after the clock read at 18:13 UTC ==
+- CHECK-IN 18:12 read; RE-ARMED for 18:39 UTC (trig_0114GZLAMSZQ81MqTPU5THXD). 2172: Linux 0 and 2 green; Linux 1 + Windows 0, 1, 2 running. Readers V1/V2: no verdict yet (V2 found an unguarded shader-compile throw). claude/pkg-142 moved to 7c338d5d. Nothing named to me.
