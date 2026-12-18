@@ -146,6 +146,9 @@ class Seat:
     hull: Any
     hull_id: str
     station: str
+    # in a boat, on neither ship (the lead's nudge 260): her ship's view drawn as a man in her
+    # boat sees her, with no instrument's figure
+    afloat: bool = False
 
 
 @dataclass(frozen=True)
@@ -311,15 +314,20 @@ def span_of(words: str) -> str:
     )
 
 
-def seat_of(world: Any, station: str = "") -> Seat:
+def seat_of(world: Any, station: str = "", afloat: bool = False) -> Seat:
     """The seat a tool asks from: the hull its World handle reads as its own, and the
-    station (package 135, step 2)."""
+    station (package 135, step 2); `afloat` where its person is in a boat (nudge 260)."""
     hull = getattr(world, "own", None)
-    return Seat(hull, str(getattr(hull, "id", "") or ""), str(station or ""))
+    return Seat(hull, str(getattr(hull, "id", "") or ""), str(station or ""), bool(afloat))
 
 
 def paint(
-    world: Any, view: str, facing: str = "", span: str = "", station: str = ""
+    world: Any,
+    view: str,
+    facing: str = "",
+    span: str = "",
+    station: str = "",
+    afloat: bool = False,
 ) -> Picture | str:
     """The picture of a view through the World's painter, drawn from the asking seat's own
     hull (`seat_of`), or the words why there is none (no painter, no browser to draw in, a
@@ -333,7 +341,8 @@ def paint(
     stamp = units.time_stamp(world.clock.ship_time)
     paint_for = getattr(painter, "paint_for", None)
     if paint_for is not None:
-        return paint_for(world_of(world), seat_of(world, station), view, facing, stamp, span)
+        seat = seat_of(world, station, afloat)
+        return paint_for(world_of(world), seat, view, facing, stamp, span)
     # a stand-in of a test's own, which draws whoever asks
     stand_in: Any = painter
     try:

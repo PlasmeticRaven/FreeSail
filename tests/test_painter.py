@@ -88,6 +88,67 @@ def _seat_and_ask(desk: Any, ship: str) -> tuple[str, dict[str, str]]:
     return seat["key"], ids
 
 
+# The chart's answer to a man in a boat (the lead's nudge 260): where it is kept, and nothing
+# of a chart: no picture, no readings.
+BOAT_CHART_WORDS = (
+    "The chart is in the cabin and the gunroom, and at the binnacle on deck; you are in the boat. "
+    "It is kept aboard, and none is drawn in a boat."
+)
+
+
+def _in_a_boat(going: bool) -> tuple[Any, Any, Any, Canvas]:
+    """The brig's captain seated (a quiet model) and in a boat a minute after the order: his own
+    boat going to the frigate, or, made her visitor at once (`movement.put_aboard`), her boat
+    bringing him home (`come aboard`)."""
+    from freesail.agents import pictures as P
+    from freesail.agents import tools as T
+    from freesail.agents.model import Reply
+    from freesail.ui.painter import Painter
+    from freesail.world import movement as M
+    from tests.test_between_hulls import _run_until, _seat
+
+    w, _b, hull = _brig_alongside()
+    h = _seat(hull, lambda last, turns: Reply())
+    captain = hull.people.captain
+    canvas = Canvas(5, 4)
+    P.set_painter(w, Painter(canvas))
+    if going:
+        order = f"send the boat to the {w.ship.name} with the captain"
+    else:
+        M.put_aboard(w, captain, w.own)
+        assert h.visiting
+        order = "come aboard"
+    T.call(h.world, h.station.name, "submit_order", {"text": order})
+    _run_until(w, lambda: captain.where == "boat" and captain.hull is None, 0.5)
+    assert h.visiting is not going
+    return w, h, captain, canvas
+
+
+@pytest.mark.parametrize("going", [True, False], ids=["going", "coming"])
+def test_a_man_in_a_boat_is_handed_nothing_of_a_chart_and_no_instruments_figure(going):
+    """The lead's nudge 260, item 3, in the fast tier: the brig's captain in his own boat going
+    to the frigate, and in hers coming home. The chart is refused in words alone: where it is
+    kept, and that none is drawn in a boat; no picture, no readings (on 38b0d626 the host's
+    reckoning, heading and lookout came with it). The ship's view is the ship whose boat he is
+    in, drawn as a man in her boat sees her: no readings beside it, and the painter told to
+    leave the heel in degrees out of the caption."""
+    from freesail.agents import pictures as P
+    from freesail.agents import tools as T
+
+    w, h, _captain, canvas = _in_a_boat(going)
+    try:
+        chart = T.call(h.world, h.station.name, "chart", {})
+        assert chart == BOAT_CHART_WORDS, chart
+        assert not canvas.asked
+        view = T.call(h.world, h.station.name, "ship_view", {})
+        assert "picture" in view and view["readings"] == {}, view
+        (asked,) = canvas.asked
+        assert asked["view"] == "ship" and asked.get("from_boat") is True
+        assert asked["snapshot"]["ship"]["name"] == ("X" if going else w.ship.name)
+    finally:
+        P.set_painter(w, None)
+
+
 def test_two_hulls_stations_each_drawn_her_own_and_refused_the_others(tmp_path):
     """The fast tier's guard (the lead's nudge 258, item 2): the frigate's captain and a
     brig's, each through the desk against the stand-in canvas, ask the chart and the ship's
@@ -335,19 +396,32 @@ def test_the_real_painter_draws_two_hulls_stations_with_no_page_open(tmp_path):
                 must_be_a_picture(pic.data, pic.width, pic.height, what)
         assert [m["text"] for m in w.chart_marks] == [PENCIL_WORDS]
         assert not [m for m in sent if m.get("type") == "picture"]
+        # from her boat (nudge 260): her caption with no heel in degrees; from her deck, with it
+        from freesail.agents.pictures import SHIP, Seat
+
+        stamp = units.time_stamp(w.clock.ship_time)
+        captions = {}
+        for afloat in (False, True):
+            seat = Seat(brig.crew, brig.id, "captain", afloat)
+            with driver.lock:
+                pic = painter.paint_for(w, seat, SHIP, "90", stamp)
+            assert not isinstance(pic, str), pic
+            captions[afloat] = painter.record(pic.id)["caption"]
+        assert captions[False].startswith("X  ·  viewed from the starboard beam  ·  heel ")
+        assert captions[True] == "X  ·  viewed from the starboard beam", captions
     finally:
         painter.close()
 
 
 def test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the_boats_own_ship():
-    """The lead's nudge 258, item 1: the brig's captain, seated, rowed to the frigate in his own
+    """The lead's nudges 258 and 260: the brig's captain, seated, rowed to the frigate in his own
     boat and home in hers. In a boat he is on neither ship: asked in either boat, the chart is
-    refused in words with the readings it would have shown, and no chart is drawn; the ship's
+    refused in words alone, nothing of a chart and no readings, and none is drawn; the ship's
     view is of the ship whose boat he is in (the knowledge rule's "she is seen from the deck or
-    the boat"), his own going and hers coming. Aboard the frigate he is her visitor, and on her
-    quarterdeck her chart is to hand. Before this the way home drew him the frigate's chart and
-    ship the whole way (his voice there found nobody while he was in her boat, so he was read on
-    her quarterdeck), and the way out his own ship's chart."""
+    the boat"), his own going and hers coming, with no instrument's figure. Aboard the frigate he
+    is her visitor, and on her quarterdeck her chart is to hand. Before nudge 258 the way home
+    drew him the frigate's chart and ship the whole way (his voice there found nobody while he
+    was in her boat, so he was read on her quarterdeck), and the way out his own ship's chart."""
     from freesail.agents import pictures as P
     from freesail.agents import tools as T
     from freesail.ui.painter import Painter
@@ -371,9 +445,9 @@ def test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the_boats_ow
         _run_until(w, lambda: hull.dealings.boat.away, 0.5)  # out, in his own boat
         assert captain.where == "boat" and not h.visiting
         chart, view, drawn = asked("out")
-        assert "picture" not in chart and "you are in the boat" in chart["words"], chart
-        assert "No chart is drawn in a boat" in chart["words"] and chart["readings"], chart
+        assert chart == BOAT_CHART_WORDS, chart
         assert "picture" in view and drawn == [("ship", "X")], (view, drawn)
+        assert view["readings"] == {} and canvas.asked[-1].get("from_boat") is True
         _run_until(w, lambda: captain.hull == w.own.id, 1.0)  # aboard the frigate, her visitor
         chart, view, drawn = asked("aboard")
         assert drawn == [("chart", w.ship.name), ("ship", w.ship.name)], drawn
@@ -381,8 +455,9 @@ def test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the_boats_ow
         _run_until(w, lambda: captain.hull is None and captain.where == "boat", 1.5)
         assert h.visiting
         chart, view, drawn = asked("home")
-        assert "picture" not in chart and "you are in the boat" in chart["words"], chart
+        assert chart == BOAT_CHART_WORDS, chart
         assert "picture" in view and drawn == [("ship", w.ship.name)], (view, drawn)
+        assert view["readings"] == {} and canvas.asked[-1].get("from_boat") is True
     finally:
         P.set_painter(w, None)
 

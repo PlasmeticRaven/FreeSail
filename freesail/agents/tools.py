@@ -1448,7 +1448,14 @@ def shelve(world: World, station: str, book: str = "", note: str = "") -> str:
     return _harness(world, station).shelve(str(book or ""), str(note or ""))
 
 
-def _picture(world: World, view: str, facing: str = "", span: str = "", station: str = "") -> Any:
+def _picture(
+    world: World,
+    view: str,
+    facing: str = "",
+    span: str = "",
+    station: str = "",
+    afloat: bool = False,
+) -> Any:
     """A picture of a view (package 42, item 4): `{"picture": its note, "words": ...}`, which
     a door that carries images shows by the picture's id; where none can be had, the words
     why and the readings the picture would have shown. `span` is the chart's (package 45).
@@ -1463,9 +1470,10 @@ def _picture(world: World, view: str, facing: str = "", span: str = "", station:
         facing if view == P.SHIP else "",
         span if view == P.CHART else "",
         station=station,
+        afloat=afloat,
     )
     keys = P.CHART_WORDS if view == P.CHART else P.SHIP_WORDS
-    every = readings_words(world)
+    every = {} if afloat else readings_words(world)  # in a boat no instrument (nudge 260)
     shown = {k: every[k] for k in keys if k in every}
     if isinstance(made, P.Picture):
         # the readings it shows beside it (package 98, step 4): a door that cannot show the
@@ -1492,15 +1500,9 @@ def chart(world: World, station: str, span: str = "") -> Any:
     senses = _senses_of(world, station)
     words = knowledge.thing_elsewhere("chart", senses)
     if words and knowledge.BOATS & senses.tokens and not senses.asleep:
-        # in a boat, on neither ship (the lead's nudge 258): no chart drawn, the words and the
-        # readings it would have shown, as where no picture can be had
-        every = readings_words(world)
-        shown = {k: every[k] for k in P.CHART_WORDS if k in every}
-        return {
-            "words": f"{words} No chart is drawn in a boat; the readings it would have shown, "
-            "in words, instead.",
-            "readings": shown,
-        }
+        # in a boat, on neither ship (the lead's nudges 258 and 260): nothing of a chart, and
+        # no readings, going or coming
+        return f"{words} It is kept aboard, and none is drawn in a boat."
     if words:
         return words
     return _picture(world, "chart", span=key, station=station)
@@ -1516,10 +1518,13 @@ def ship_view(world: World, station: str, facing: str = "") -> Any:
         P.facing_of(facing)
     except ValueError as e:
         return str(e)
-    words = knowledge.thing_elsewhere("ship_view", _senses_of(world, station))
+    senses = _senses_of(world, station)
+    words = knowledge.thing_elsewhere("ship_view", senses)
     if words:
         return words
-    return _picture(world, P.SHIP, facing, station=station)
+    # from a boat (the lead's nudge 260): her as a man in her boat sees her, no instrument
+    afloat = bool(knowledge.BOATS & senses.tokens) and not senses.everything
+    return _picture(world, P.SHIP, facing, station=station, afloat=afloat)
 
 
 def own_reckoning_order(world: World, text: str) -> bool:

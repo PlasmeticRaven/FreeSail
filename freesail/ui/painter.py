@@ -66,8 +66,8 @@ PAGE_BOUND = 0.8
 
 # The words for a browser that stopped answering, said for every picture after (nudge 258).
 WEDGED_WORDS = (
-    "The painter's browser stopped answering (a picture asked of it was not drawn in "
-    "{wait:g} seconds), so no picture is drawn until the game is started again"
+    "The painter's browser stopped answering: a picture asked of it was not drawn in {wait:g} "
+    "seconds, and none is drawn now until the game's server is started again"
 )
 
 # A paint and a chart, each bounded in the page by a timer of its own (nudge 258, item 3).
@@ -179,6 +179,9 @@ class Painter:
             "max_px": P.MAX_PX,
             "chart_key": "",
         }
+        if view == P.SHIP and getattr(seat, "afloat", False):
+            # from a boat: her as a man in her boat sees her, no heel in degrees (nudge 260)
+            request["from_boat"] = True
         if view == P.CHART and snap.get("reckoning"):
             key = self._chart_key(world)
             request["chart_key"] = key
