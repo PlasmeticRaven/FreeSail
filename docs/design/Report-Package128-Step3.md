@@ -205,6 +205,10 @@ The trunk also brought package 90's tack reading (the station in a gale's digest
 
 **The fingerprint's timed test** went to the trunk ahead of this step, alone, on the owner's word that it is not to gate (`Report-Package128-Stamp.md`, the hash fc7ecf7b on a branch of its own): the same mend this step carries.
 
+## The fourth merge (the trunk at cc672108)
+
+The trunk moved again while run 269 was read (package 90's heave-to, the heights' second step, a hundred and six files) and no longer merged with this branch by itself, so it was merged once more: two conflicts, both sides kept. `tests/conftest.py`, `EVERY_HULL_TESTS`: the trunk renamed one of the anchor words' tests beside this step's twenty; the trunk's name and the twenty. `docs/dev/TuningNotes.md`: two sections appended. On the merged tree the list guards, truth 7-840 (no new call of the C library's `hypot` in what the trunk brought), the workflows' test and the guard's pass. The tests the trunk brought since run 48715255341 have no row in the timing table and are dealt as a second each until its next refresh. What was run on this tree is in the reporting message.
+
 ## What was not done, and what is open
 
 - From the readers, left as it is: a door that ends of itself between `stop()`'s look and its mark is marked stopped (the trunk's own order; under a millisecond wide by the lead's reader's measure). The other two the third reader left are since answered: `say()` to a gone door, and the test of a released door that outlives its grace.
