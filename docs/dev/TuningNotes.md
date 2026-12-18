@@ -46359,3 +46359,16 @@ In `tests/test_tack_reading.py`, slow: `test_the_brig_in_irons_under_her_plain_s
 
 ### Checked
 The eight files that pin a wear (`test_tack_reading`, `test_anchor_words`, `test_captain_trials`, `test_evolutions`, `test_lateen_whole`, `test_rig_words`, `test_settee`, `test_ships`) on this tree: the fast tier 984 passed and the slow tier (not pace) 64 passed, none failed or skipped; the station gale's digest unmoved.
+
+## Package 90, the heave-to's line at her limit in a seaman's words (the lead's nudge 259), 2026-12-18
+The line a heave-to's limit gives where her rig will not lie to (`HeaveToScript._out_of_band_words`) said "in her band", which is the measure's word and not a seaman's, and it had a colon of its own after "Could not heave to: ". It now says she will not lie to on her tack, and how she lies, joined by "and": one colon. Nothing else in the line moves: how she lies (`band_lies_words`), the sail left aback, the helm and the order that serves are as they were.
+
+### Pins moved, old beside new
+`tests/test_lying_to_canvas.py`, four lines (the watch's own line, "out of her lie", is not this one and does not move):
+- `test_lying_to_under_more_than_her_canvas_her_watch_names_heave_to_which_takes_her_reefs_in`, which reads the head of the line: "Could not heave to: she will not lie to in her band on the starboard tack:" before; "Could not heave to: she will not lie to on the starboard tack, and " now.
+- `AS_SHE_WEIGHS` (`test_a_heave_to_given_as_she_weighs_sets_her_canvas_and_says_truly_how_she_lies`), 8 kn: "... she will not lie to in her band on the starboard tack: she has fallen off, her head seven points from the wind; ..." before; "... she will not lie to on the starboard tack, and has fallen off, her head seven points from the wind; ..." now.
+- `AS_SHE_WEIGHS`, 25 kn: "... in her band on the starboard tack: she has come up, her head six points from the wind, forereaching at two knots and a half; ..." before; "... on the starboard tack, and has come up, her head six points from the wind, forereaching at two knots and a half; ..." now.
+- `test_in_the_wind_she_was_settled_in_she_is_never_said_hove_to_and_the_limit_says_how`: "... in her band on the starboard tack: she lies with her head five points from the wind, forereaching at a knot and a half; ..." before; "... on the starboard tack, and lies with her head five points from the wind, forereaching at a knot and a half; ..." now.
+
+### Checked
+The heave-to's files on this tree (`test_heave_to_guard`, `test_lying_to_canvas`, `test_lateen_whole`, `test_anchor_words`): the fast tier 674 passed and the slow tier (not pace) 82 passed, the guard's 22 files among them, none failed or skipped.
