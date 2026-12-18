@@ -571,9 +571,19 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
 # The harbour's view table (step 3b): each part step 3 built, set off in the settings file and
 # read by the page when it opens, under the address switches. Each later step adds its part to
 # `PARTS_BUILT` and to these tests.
-PARTS_BUILT = ("light", "shadows", "lanterns", "held_sails", "flashes", "smoke", "cloth", "ships")
-# hashes B's and C's parts (steps 4, 5 and 6) as the page holds them, by their switches' names
-B_PARTS = ("flash", "smoke", "cloth", "ships")
+PARTS_BUILT = (
+    "light",
+    "shadows",
+    "lanterns",
+    "held_sails",
+    "flashes",
+    "smoke",
+    "cloth",
+    "ships",
+    "coast",
+)
+# hashes B's and C's parts (steps 4 to 7) as the page holds them, by their switches' names
+B_PARTS = ("flash", "smoke", "cloth", "ships", "coast")
 SETTINGS_READ = "() => window.FreeSailApp.parts() !== null"
 
 
@@ -639,7 +649,7 @@ def test_each_part_step_3_built_is_drawn_as_its_setting_says(
             "coast": True,
             "seaway": True,
         },
-        "b": {"flash": True, "smoke": True, "cloth": True, "ships": True},
+        "b": {"flash": True, "smoke": True, "cloth": True, "ships": True, "coast": True},
     }
     _view_settings(
         tmp_path, monkeypatch, {**dict.fromkeys(PARTS_BUILT, False), "hull_light": "smooth"}
@@ -652,7 +662,7 @@ def test_each_part_step_3_built_is_drawn_as_its_setting_says(
         "hull": "smooth",
         "aback": False,
     }
-    assert got["b"] == {"flash": False, "smoke": False, "cloth": False, "ships": False}
+    assert got["b"] == dict.fromkeys(B_PARTS, False)
 
 
 def test_an_address_switch_wins_over_the_setting_on_over_off_and_off_over_on(
@@ -668,7 +678,7 @@ def test_an_address_switch_wins_over_the_setting_on_over_off_and_off_over_on(
         {"light": False, "lanterns": False, "smoke": False, "hull_light": "smooth"},
     )
     got = _drawn(gl_browser, gl_game, "&light=1&shadow=0&lanterns=stern&hull=flat&smoke=1&flash=0")
-    assert got["b"] == {"flash": False, "smoke": True, "cloth": True, "ships": True}
+    assert got["b"] == {"flash": False, "smoke": True, "cloth": True, "ships": True, "coast": True}
     assert (got["light"], got["shadow"], got["lanterns"], got["hull"]) == (
         True,
         False,
@@ -680,14 +690,14 @@ def test_an_address_switch_wins_over_the_setting_on_over_off_and_off_over_on(
 def test_a_setting_for_a_part_not_yet_built_is_read_and_changes_nothing(
     gl_browser, gl_game, tmp_path, monkeypatch
 ):
-    """The parts later steps build (the coast and the seaway; hashes B and C have built the
-    flashes, the smoke, the flags as cloth and the ships in sight) set off are read by the page,
+    """The part a later step builds (the seaway; hashes B and C have built the flashes, the
+    smoke, the flags as cloth, the ships in sight and the coast) set off is read by the page,
     and nothing it draws changes (nudge 208)."""
-    later = ["coast", "seaway"]
+    later = ["seaway"]
     _view_settings(tmp_path, monkeypatch, dict.fromkeys(later, False))
     got = _drawn(gl_browser, gl_game)
     assert [p for p, on in got["parts"].items() if not on] == later
-    assert got["b"] == {"flash": True, "smoke": True, "cloth": True, "ships": True}
+    assert got["b"] == dict.fromkeys(B_PARTS, True)
     assert {k: got[k] for k in ("light", "shadow", "lanterns", "hull", "aback")} == {
         "light": True,
         "shadow": True,
@@ -695,3 +705,65 @@ def test_a_setting_for_a_part_not_yet_built_is_read_and_changes_nothing(
         "hull": "flat",
         "aback": True,
     }
+
+
+# what the view is handed of the coast at each draw (step 7)
+COAST_WATCH = """() => {
+  const G = window.ShipGL, real = G.render;
+  window.__coast = [];
+  G.render = function (c, sk, facing, heel, o) {
+    window.__coast.push(o.coast ? {turn: o.coast.turn, at: o.coast.at.slice(),
+                                   rings: o.coast.served.rings.length} : null);
+    return real.apply(this, arguments);
+  };
+}"""
+# every address the page fetches, from its first script on
+FETCHES_KEPT = """(() => {
+  window.__asked = [];
+  const given = window.fetch;
+  window.fetch = function (u) {
+    window.__asked.push(String(u && u.url ? u.url : u));
+    return given.apply(this, arguments);
+  };
+})();"""
+# her snapshot taken again ten seconds on, at six knots through the water on her heading
+TEN_SECONDS_ON = """() => {
+  const A = window.FreeSailApp, s = JSON.parse(JSON.stringify(A.state.snapshot));
+  s.tick += 10; s.ship.speed_through_water = 6; s.ship.leeway = 0;
+  A.take(s);
+}"""
+
+
+def test_the_coast_is_drawn_where_it_was_read_and_carried_by_her_own_way(gl_browser, gl_game):
+    """Step 7: off Falmouth the page asks the game for the coast in sight and hands it to the
+    view, turned by her heading and placed where it was read; as she runs, it is carried by her
+    own way through the water as served (ten seconds at six knots: 30.9 m astern), never by her
+    run over the ground. With `&coast=0` nothing is asked and none is drawn."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.wait_for_function("() => window.FreeSailApp.coastDrawn() !== null", timeout=60_000)
+        pg.evaluate(COAST_WATCH)
+        pg.evaluate("() => window.FreeSailApp.drawShip()")
+        drawn = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
+        heading = pg.evaluate("() => window.FreeSailApp.state.snapshot.ship.heading")
+        assert drawn["rings"] >= 1
+        assert drawn["turn"] == pytest.approx(-heading)
+        assert drawn["at"] == pytest.approx([0.0, 0.0], abs=1e-6)
+        pg.evaluate(TEN_SECONDS_ON)
+        carried = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
+        assert carried["at"] == pytest.approx([-10 * 6 * 1852 / 3600, 0.0], abs=1e-6)
+        assert not pg.errors
+    finally:
+        pg.close()
+    off = open_page(gl_browser, gl_game, "?view=webgl&coast=0", init=FETCHES_KEPT)
+    try:
+        off.evaluate(COAST_WATCH)
+        off.evaluate("() => window.FreeSailApp.drawShip()")
+        off.wait_for_timeout(500)
+        assert off.evaluate("() => window.__coast") == [None]
+        assert off.evaluate("() => window.FreeSailApp.coastDrawn()") is None
+        asked = off.evaluate("() => window.__asked")
+        assert any("/api/state" in u or "/api/harbour/view" in u for u in asked), asked
+        assert not [u for u in asked if "/api/coast" in u]
+    finally:
+        off.close()

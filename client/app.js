@@ -165,7 +165,7 @@
   // SCENE_EYE_M beyond her middle, the air hazing what lies beyond her. They cast no shadow (step
   // 12's), nor are they lit by her lanterns. Its address switch: `&ships=0` none drawn (the pilot's
   // key e is not carried, nudge 206).
-  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false };
+  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
   var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn as before.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
@@ -197,6 +197,7 @@
     glView.smoke = on("smoke");
     glView.cloth = on("cloth");
     glView.ships = on("ships");
+    glView.coast = on("coast");
   }
 
   /** Each part's setting, from the harbour's view table (step 3b), where the address has no
@@ -217,6 +218,8 @@
     if (!params.has("cloth")) glView.cloth = parts.cloth !== false;
     // hash C's part (step 6): the ships in sight
     if (!params.has("ships")) glView.ships = parts.ships !== false;
+    // hash C's second part (step 7): the coast
+    if (!params.has("coast")) glView.coast = parts.coast !== false;
   }
 
   function sunOf(text) {
@@ -430,6 +433,69 @@
           shipsSeen.getting[s.key] = false;
         });
     });
+  }
+
+  // The coast (step 7): asked of the game (`GET /api/coast`) as an unnamed surface in metres north
+  // and east of her where it was read, as far as it is in sight, and carried between asks by her
+  // own way through the water as served (her heading, leeway and speed: the page's own reckoning,
+  // never her run over the ground); asked again once that run passes COAST_ASK_M or the surface
+  // is COAST_ASK_S of the game's clock old, when it is drawn at her true place again (judgement:
+  // a quarter of the near ring's cells' width is 6 m, and a stream of a knot carries her 15 m in
+  // the time).
+  var COAST_ASK_M = 150, COAST_ASK_S = 30;
+  var coastSeen = { drawn: null, asking: false, none: false, run: [0, 0], runs: {}, tick: null };
+
+  /** Her run through the water since the last snapshot taken, added to the page's sum and kept
+   *  by tick, so that a surface read at a tick is carried from that tick. */
+  function coastRun(snap) {
+    var C = coastSeen, s = snap.ship || {};
+    if (C.tick !== null && snap.tick > C.tick && typeof s.heading === "number") {
+      var v = ((s.speed_through_water || 0) * 1852) / 3600, dt = snap.tick - C.tick;
+      var course = s.heading + U.rad(s.leeway || 0);
+      C.run = [C.run[0] + v * dt * Math.cos(course), C.run[1] + v * dt * Math.sin(course)];
+    }
+    if (C.tick === null || snap.tick !== C.tick) {
+      C.runs[snap.tick] = C.run.slice();
+      Object.keys(C.runs).forEach(function (t) {
+        if (Number(t) < snap.tick - 4 * COAST_ASK_S) delete C.runs[t];
+      });
+    }
+    C.tick = snap.tick;
+  }
+
+  /** The coast for the WebGL's `opts.coast`, or null: the surface last served, turned by her
+   *  heading and placed where it was read from where she is now by her run since; asked anew as
+   *  above. */
+  function coastOf(snap) {
+    var C = coastSeen;
+    coastRun(snap);
+    if (C.none || !snap.ship || typeof snap.ship.heading !== "number") return null;
+    var d = C.drawn;
+    var since = d ? [C.run[0] - d.from[0], C.run[1] - d.from[1]] : null;
+    var stale = !d || Math.hypot(since[0], since[1]) > COAST_ASK_M || snap.tick - d.served.tick > COAST_ASK_S;
+    if (stale && !C.asking) {
+      C.asking = true;
+      fetch("/api/coast")
+        .then(function (r) {
+          if (r.status === 404) C.none = true;
+          return r.ok ? r.json() : null;
+        })
+        .then(function (served) {
+          C.asking = false;
+          if (!served) return;
+          var from = C.runs[served.tick] || C.run;
+          C.drawn = { served: served, from: from.slice(), mesh: null, turn: 0, at: [0, 0] };
+          if (glView.on) drawShip();
+        })
+        .catch(function () {
+          C.asking = false;
+        });
+    }
+    if (!d) return null;
+    var h = snap.ship.heading, ch = Math.cos(h), sh = Math.sin(h), n = -since[0], e = -since[1];
+    d.turn = -h;
+    d.at = [n * ch + e * sh, -n * sh + e * ch];
+    return d;
   }
 
   /** The ships in sight for the WebGL's `others`, nearest first: each one's skeleton and mesh
@@ -753,6 +819,8 @@
     // step 6: the ships in sight, their rounds' flashes and smoke and their night signals
     if (glView.ships) askGraphs(snap);
     var others = glView.ships ? shipsIn(snap, t) : [];
+    // step 7: the coast in sight
+    var coast = glView.coast ? coastOf(snap) : null;
     var theirs = [].concat.apply([], others.map(function (o) { return o.rounds; }));
     if (glView.flash && theirs.length) flashes = flashes.concat(othersFlashes(snap, others, t));
     if (glView.smoke && theirs.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(othersRounds(snap, others)), t: t, drift: airDrift(snap) };
@@ -770,13 +838,14 @@
       lanterns: herLanterns(snap),
       signalLamps: night.lamps,
       orbit: orbit,
-      haze: orbit || others.length ? hazeOf(snap) : 0,
+      haze: orbit || others.length || coast ? hazeOf(snap) : 0,
       wind: snap.wind ? snap.wind.mean_speed : 0,
       flashes: flashes,
       smoke: smoke,
       cloth: glView.cloth ? clothIn(snap, t) : null,
       others: others,
-      eye: !orbit && others.length ? SCENE_EYE_M : 0,
+      coast: coast,
+      eye: !orbit && (others.length || coast) ? SCENE_EYE_M : 0,
       hull: glView.hull,
       aback: glView.aback,
     });
@@ -1770,6 +1839,12 @@
     shipsDrawn: shipsDrawn,
     parts: function () { return glView.parts || null; },
     // each built part on or off as this page holds it, its switch and its setting read
+    /** The coast as the page holds it (step 7), for the tests: the tick it was read at, its
+     *  rings, and its turn and place as last drawn; null before any is served. */
+    coastDrawn: function () {
+      var d = coastSeen.drawn;
+      return d ? { tick: d.served.tick, rings: d.served.rings.length, turn: d.turn, at: d.at.slice() } : null;
+    },
     drawnParts: function () {
       return {
         light: glView.light,
@@ -1779,6 +1854,7 @@
         smoke: glView.smoke,
         cloth: glView.cloth,
         ships: glView.ships,
+        coast: glView.coast,
       };
     },
   };

@@ -2496,7 +2496,7 @@
       }
       // the orbit's eye, or the scene's in the fixed view with the ships in sight (step 6)
       gl.uniform1f(gl.getUniformLocation(prog, "uEye"), o ? o.dist : view.eye || 0);
-      gl.uniform1f(gl.getUniformLocation(prog, "uCurve"), 0);
+      gl.uniform1f(gl.getUniformLocation(prog, "uCurve"), view.curve || 0);
       gl.uniform4f(gl.getUniformLocation(prog, "uNdc"), ndc[0], ndc[1], -ndc[2], ndc[3]);
       gl.uniform2f(gl.getUniformLocation(prog, "uDepth"), span[0], span[1]);
       gl.uniform1f(gl.getUniformLocation(prog, "uLayer"), (2 * LAYER_M) / (span[1] - span[0]));
@@ -2741,7 +2741,7 @@
     gl.uniform2f(gl.getUniformLocation(sp, "uHeel"), Math.cos(heel), Math.sin(heel));
     gl.uniform2f(gl.getUniformLocation(sp, "uTurn"), 1, 0);
     gl.uniform3f(gl.getUniformLocation(sp, "uAt"), 0, 0, view.heave || 0);
-    gl.uniform1f(gl.getUniformLocation(sp, "uCurve"), 0);
+    gl.uniform1f(gl.getUniformLocation(sp, "uCurve"), view.curve || 0);
     ["uSh0", "uSh1", "uSh2"].forEach(function (name, i) {
       gl.uniform4fv(gl.getUniformLocation(sp, name), sh.rows[i]);
     });
@@ -3239,6 +3239,74 @@
     return out;
   }
 
+  // -- the coast (step 7: the pilot's coast experiment, served in her frame) -------------------
+  // The land's colour (the pilot's, judgement) and the stand-in's, a shade hazier and drawn flat,
+  // so that it reads as land without relief (the plan's section 2); the earth's radius and the
+  // navigator's refraction, on whose curve far things lie while the coast is drawn (`uCurve`).
+  var LAND_COLOUR = [0.6, 0.56, 0.44, 1], STAND_IN_COLOUR = [0.66, 0.65, 0.6, 1];
+  var EARTH_R_M = 6371000, REFRACTION = 0.13;
+  var COAST_KIND = 0x7f, COAST_INSIDE = 0x80, COAST_STAND_IN = 3;
+
+  function bytesOf(b64) {
+    var s = atob(b64 || ""), out = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+
+  /** The coast as served (`GET /api/coast`, `freesail/api/viewer_coast.py`: rings of cells in
+   *  metres north and east of her where it was read, each cell's kind and height) as a part laid
+   *  in those metres, x north and y east, as the pilot's piece was: each square of four cell
+   *  centres with land at a corner, its water corners at the datum, each point's normal across
+   *  its neighbours; a ring's squares within the finer ring's square left to it; the stand-in
+   *  flat and a shade hazier. Every point floats upright, the land heeling with no ship. */
+  function coastMeshOf(served) {
+    var fill = new Grow(FILL_FLOATS), stroke = new Grow(SEG_FLOATS), clear = new Grow(SEG_FLOATS), rods = new Grow(ROD_FLOATS);
+    var top = 0, reach = 0;
+    (served.rings || []).forEach(function (ring) {
+      var n = ring.n, cell = ring.cell_m, half = ring.half_m;
+      var kinds = bytesOf(ring.kinds), raw = bytesOf(ring.heights_dm);
+      function at(r, c) {
+        return Math.max(0, Math.min(n - 1, r)) * n + Math.max(0, Math.min(n - 1, c));
+      }
+      function kind(r, c) {
+        return r < 0 || c < 0 || r >= n || c >= n ? 0 : kinds[r * n + c] & COAST_KIND;
+      }
+      function inside(r, c) {
+        return (kinds[at(r, c)] & COAST_INSIDE) !== 0;
+      }
+      function h(r, c) {
+        var i = at(r, c);
+        return kinds[i] & COAST_KIND ? (raw[2 * i] | (raw[2 * i + 1] << 8)) / 10 : 0;
+      }
+      function vertex(r, c, flat, colour) {
+        var nrm = flat ? [0, 0, 1] : [-(h(r + 1, c) - h(r - 1, c)) / (2 * cell), -(h(r, c + 1) - h(r, c - 1)) / (2 * cell), 1];
+        return [(r + 0.5) * cell - half, (c + 0.5) * cell - half, h(r, c)].concat(colour, [0, 0, 0], [2, 0, 0, 0], nrm, [SOLID]);
+      }
+      for (var r = 0; r + 1 < n; r++) {
+        for (var c = 0; c + 1 < n; c++) {
+          var ks = [kind(r, c), kind(r, c + 1), kind(r + 1, c + 1), kind(r + 1, c)];
+          if (!(ks[0] || ks[1] || ks[2] || ks[3])) continue;
+          if (inside(r, c) && inside(r, c + 1) && inside(r + 1, c + 1) && inside(r + 1, c)) continue;
+          var stand = ks.every(function (k) { return k === 0 || k === COAST_STAND_IN; });
+          var colour = stand ? STAND_IN_COLOUR : LAND_COLOUR;
+          var a = vertex(r, c, stand, colour), b = vertex(r, c + 1, stand, colour);
+          var cc = vertex(r + 1, c + 1, stand, colour), d = vertex(r + 1, c, stand, colour);
+          fill.push(a); fill.push(b); fill.push(cc);
+          fill.push(a); fill.push(cc); fill.push(d);
+          top = Math.max(top, a[2], b[2], cc[2], d[2]);
+        }
+      }
+      reach = Math.max(reach, half);
+    });
+    var frame = [];
+    [-reach, reach].forEach(function (x) {
+      [-reach, reach].forEach(function (y) {
+        frame.push([x, y, 0], [x, y, top]);
+      });
+    });
+    return { part: { fill: fill, stroke: stroke, clear: clear, rods: rods, rodList: [] }, frame: frame, top: top, reach: reach, tick: served.tick };
+  }
+
   /** The orbit's camera about her (`skeleton` at `heel`): the middle of her frame (`at`); the eye
    *  at the view's bearing `facing`, `o.tilt` above the water (radians; kept between the eye's
    *  least height, ORBIT_LOW_M, and ORBIT_ABOVE of her height above her trucks, and no steeper
@@ -3385,7 +3453,27 @@
       v.span = [Math.min(v.span[0], sp[0] - 1), Math.max(v.span[1], sp[1] + 1)];
       return { parts: [uploaded(c, o.mesh.hull), uploaded(c, o.mesh.rest)], heel: o.heel || 0, turn: o.heading || 0, at: at };
     });
-    var reach = Math.max(Math.abs(v.span[0]), Math.abs(v.span[1]));
+    // the coast (step 7, the pilot's: `opts.coast`, {served, turn, at, mesh}), its part on the
+    // card while it is drawn and let go when it is not, its span taken into the depths', and far
+    // things laid on the earth's curve while it is
+    var coast = !opts.mode && opts.coast && opts.coast.served ? (opts.coast.mesh = opts.coast.mesh || coastMeshOf(opts.coast.served)) : null;
+    if (c.coast && c.coast !== coast && !opts.mode) {
+      var on = c.coast.part.__on;
+      if (on && on.serial === c.serial) release(on.list);
+      c.coast.part.__on = null;
+    }
+    if (!opts.mode) c.coast = coast;
+    v.curve = 0;
+    var coastReach = 0;
+    if (coast) {
+      var coastAt = [opts.coast.at[0], opts.coast.at[1], 0];
+      v.others.push({ parts: [uploaded(c, coast.part)], heel: 0, turn: opts.coast.turn, at: coastAt });
+      var csp = spanOf({ frame: coast.frame }, facing, 0, opts.coast.turn, coastAt);
+      v.span = [Math.min(v.span[0], csp[0] - 1), Math.max(v.span[1], csp[1] + 1)];
+      coastReach = Math.hypot(coastAt[0], coastAt[1]) + coast.reach * Math.SQRT2;
+      v.curve = (1 - REFRACTION) / (2 * EARTH_R_M);
+    }
+    var reach = Math.max(Math.abs(v.span[0]), Math.abs(v.span[1]), coastReach);
     // the smoke's puffs (step 4), taken into the depth's span and the orbit's reach
     var puffs = opts.smoke && !opts.mode ? smokeOf(opts.smoke.rounds, opts.smoke.t, heel, opts.smoke.drift || [0, 0, 0]) : [];
     var along = [-Math.cos(facing), -Math.sin(facing), 0];
@@ -3570,6 +3658,7 @@
     lightOf: lightOf,
     lanternsOf: lanternsOf,
     intoHers: intoHers,
+    coastMeshOf: coastMeshOf,
     spanOf: spanOf,
     ruledTriangles: ruledTriangles,
     nightShow: nightShow,
