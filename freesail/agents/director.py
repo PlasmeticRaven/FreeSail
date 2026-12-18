@@ -97,7 +97,7 @@ from freesail.agents.journal import Journal, journal_of
 from freesail.core.events import Severity, for_the_record
 from freesail.world import orders as world_orders
 from freesail.world.hulls import world_of  # the World's tables, by any handle (97)
-from freesail.world.orders import WORLD_ORDER_FORMS, form_of  # the one table (115 C)
+from freesail.world.orders import WORLD_ORDER_FORMS, director_grant, form_of
 
 __all__ = [
     "BRIEFS_DIR",
@@ -1079,6 +1079,22 @@ SEAT_AND_CHANNEL_BRIEF = (
     "and an answer tells him nothing his ship could not know."
 )
 
+# What a director is told of the seat through a command-line agent (package 148), after the
+# words above and only in a game where that door is enabled (`command_line_seat_words`):
+# a game without it has the brief of every game before it. It says what a director needs in
+# order to choose such a seat, and not whose account or plan serves it.
+COMMAND_LINE_SEAT_BRIEF = (
+    "In this game the harbour can also start a seat's door through a command-line agent: "
+    "add 'via codex' after the budget and before any 'within' ('seat: <the model's exact "
+    "name> as lookout for 20 samples via codex, within an hour'), and the harbour starts a "
+    "fresh session of that agent for the seat, and gives it the game's bridge as a tool server. "
+    "The same grant and the same budgets apply, and such a seat costs the owner too. It is "
+    "given only to a model whose consent is on record already; a session that cannot join "
+    "is told to you, and the seat is then yours to unseat before you try again. The "
+    "owner's grant allows {at_once} model seats at a time and {voyage} over this voyage, "
+    "for these models, each by its exact name: {models}."
+)
+
 
 # Where the player's brief is (package 117): no longer in the station brief, which holds
 # the code's words alone, but in the situation that follows it as data. Its limits are said
@@ -1109,7 +1125,7 @@ def director(
         Authority.DIRECTOR,
         policy or default,
         patience_s,
-        f"{DIRECTOR_BRIEF}\n\n{SEAT_AND_CHANNEL_BRIEF}\n\n{PLAYERS_BRIEF_WHERE}",
+        station_brief_text(world),
         domain=DIRECTOR_DOMAIN,
         person="",
         rank="",
@@ -1120,8 +1136,39 @@ def director(
 
 def station_brief_text(world: Any) -> str:
     """The station brief as it stands now (the fixed part and the player's brief), for a
-    station taken again or loaded from a save (`Harness._refresh_station`)."""
-    return f"{DIRECTOR_BRIEF}\n\n{SEAT_AND_CHANNEL_BRIEF}\n\n{PLAYERS_BRIEF_WHERE}"
+    station taken again or loaded from a save (`Harness._refresh_station`); with the words
+    on a seat through a command-line agent where the game's harbour has that door enabled,
+    and only there (package 148, truth 7-982)."""
+    parts = [DIRECTOR_BRIEF, SEAT_AND_CHANNEL_BRIEF]
+    more = command_line_seat_words(world)
+    if more:
+        parts.append(more)
+    return "\n\n".join([*parts, PLAYERS_BRIEF_WHERE])
+
+
+def command_line_seat_words(world: Any) -> str:
+    """`COMMAND_LINE_SEAT_BRIEF` with the owner's grant, where the harbour beside this World
+    would start such a seat now (the owner's switch set and the program found) and the
+    grant names a model; "" everywhere else: no World, no harbour (the console, a replay),
+    the door not enabled, no grant."""
+    if world is None:
+        return ""
+    doors = _SEAT_DOORS.get(world_of(world))
+    refusal = getattr(doors, "codex_seat_refusal", None)
+    if not callable(refusal):
+        return ""
+    try:
+        if refusal() is not None:
+            return ""
+    except Exception:  # noqa: BLE001  (settings that cannot be read enable nothing)
+        return ""
+    grant = director_grant(world)
+    models = [str(m) for m in (grant.get("models") or [])]
+    if not models:
+        return ""
+    at_once = int(grant.get("seats", 1) or 0)
+    voyage = int(grant.get("seats_in_voyage", at_once) or 0)
+    return COMMAND_LINE_SEAT_BRIEF.format(at_once=at_once, voyage=voyage, models=", ".join(models))
 
 
 def players_brief_words(world: Any) -> str:
@@ -1511,9 +1558,19 @@ def uncallable_seat(world: Any, text: str) -> str | None:
     cannot call), in words for the one who gave it; None where it can, where the order is
     no seat, or where no harbour is beside the World. Checked before the order reaches the
     World, so that the play log, the save and a replay never depend on the settings, and
-    the settings' model's name reaches no log."""
+    the settings' model's name reaches no log. A seat asked through a command-line agent
+    (package 148) is refused here where no harbour is beside the World, the owner has not
+    enabled such seats, or the agent's program is not found."""
+    from freesail.world.seats import _SEAT
+
     doors = _SEAT_DOORS.get(world_of(world))
-    m = _SEAT_MODEL.match(" ".join(str(text).split()))
+    order = " ".join(str(text).split())
+    seat_order = _SEAT.fullmatch(order)
+    if seat_order is not None and seat_order.group("codex"):
+        if doors is None:
+            return "a seat through a command-line agent needs a running harbour"
+        return doors.codex_seat_refusal()
+    m = _SEAT_MODEL.match(order)
     if doors is None or m is None:
         return None
     model = m.group("model").strip().strip('"')

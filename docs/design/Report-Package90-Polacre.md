@@ -1655,6 +1655,16 @@ Antonio* (`data/ships/polacre.yaml`, sixteen men) and the polacre of war *Angel 
     misses stays and comes round by the stern: "Missed stays and wore round".
   - At the fresh breeze's own edge the polacre of war may hang in stays about one tack in twenty;
     under it she stays, above it she is brought round by the stern (the lead's line, nudge 231).
+  - *Amended with P-9 (nudge 264, §26):* the line's "one tack in twenty" is the tacks that leave
+    her on the old tack. It is not the tacks that miss stays and come round by the stern. Both
+    counts are of her forty-seed table, in gusts and shifts at the scenario's 0.3, taken at the
+    tack reading's merge (11406063):
+    - left on the old tack: 2 of 40 on the polacre of war in 17 kn, and 1 in 25; none on the
+      trader;
+    - round by the stern: 24, 35 and 38 of 40 on the trader in 17, 20 and 25 kn, and 14, 32 and
+      18 on the polacre of war.
+    - In a steady wind she stays every time in 16 kn, and comes round by the stern every time in
+      17 and 20 kn.
   - The trader can end a tack fallen off, and the line says so: 79° off with two knots in 8 kn,
     82° with five knots in 20 kn. In 17 kn she ends 170° off: "she lies before the wind, the wind
     on her larboard quarter".
@@ -1729,7 +1739,9 @@ She is the slower from 50° off: her plain sail is 366 m² on 322 t, against the
 lateen row, and is not pinned.
 
 **Her tack, wear and heave-to at seed 7** (her settle: all hands, plain sail braced sharp up on
-the starboard tack, 40 minutes from 04:00). Seconds from the order:
+the starboard tack, 40 minutes from 04:00). Seconds from the order. *Amended with P-9 (nudge 264):*
+the table is a steady wind's, with no gusts or shifts (her tests' settle,
+`tests/test_known_truths.py`'s `make`):
 
 | Part | The trader | The polacre of war |
 |---|---|---|
@@ -1869,3 +1881,77 @@ On be983df1, chunk by chunk on four workers, `--dist loadgroup`:
 de la Guarda*, and her rows, on the trunk at 1b2f4da6 with the heave-to in it and the band words
 merged. Her 7-722 is measured on it (§24.2), and "in her band" is mended with her. Every tier
 above is whole, with no failure. The commits after it on her branch touch this report alone.
+
+## 26. 2026-12-18: P-9, her fore lateen's clew on her rail (`claude/pkg-90-polacre-clew`)
+
+Cut from the trunk at fd628e0d, the hash that merged her (nudge 266). Built in her generator
+alone, both files by it; every other committed file is byte for byte. Old beside new is in
+`docs/dev/TuningNotes.md`, her section, "The owner's P-9".
+
+### 26.1 The clew, by rule
+
+- **On her rail at its place, as far aft as holds her sail's area** (`fore_clew_aft_m`). The
+  target is the area P-5's clew gave the sail on her deck 7 m abaft the foot of the fore mast. It
+  is found by halving between 7 m and the main mast, as the xebec's `clew_shares` is. JUDGEMENT
+  on the rule.
+- **Where it stands:** 7.57 m abaft (7.00), 2.15 m above the trader's water and 2.43 m above the
+  polacre of war's (0.57 and 0.85). The sail is 141 m² as before, its centre 0.52 m higher and
+  0.19 m further aft, and the clew is 3.74 m clear of the main mast.
+- **Its design loads:** the fore mast's and the fore lateen yard's rise by 0.5 to 0.9 kN.
+- **Not touched:** the mizen's clew on the taffrail, and the tartane.
+- **S1:** the polacre of war's era note gives her own draught and waterline (3.14 m, 24.78 m).
+- **M1:** a fast truth on her heel under plain sail abeam, by the engine's own balance. It reads:
+
+  | Heel abeam, 15 / 25 kn | Old | New |
+  |---|---|---|
+  | Trader | 3.68° / 9.62° | 3.74° / 9.77° |
+  | Polacre of war | 4.33° / 11.25° | 4.39° / 11.39° |
+
+  With GM 1.60 the trader heels 2.48° and 6.51°, so the fast tier now fails a wrong GM.
+
+### 26.2 What moved
+
+- **Her polar:** at 40° off, 1.02 kn in 15 kn on the trader (0.63) and 1.03 on the polacre of
+  war (0.65). Its closest point comes from 50° to 40°. From 50° off, no figure moves more than
+  0.03 kn.
+- **Her heave-to:** "Hove to" is said in her band on every road, as before.
+  - Her own road: within 4 s of before in every wind.
+  - The heave-to's table: within 3 s on 30 roads of 32. The trader close-hauled in 25 kn is 18 s
+    sooner, and abeam in 8 kn 15 s later.
+  - Her head swings at most 2.9° further from the wind over the quarter hour, now 61.8° at the
+    most. Her way is at most 1.50 kn.
+  - The guard's two records: every line the same, the polacre of war's "Hove to" at 695 s (693).
+- **Her tack and wear:**
+  - Her pinned tack seconds move 0 to 9 s.
+  - The trader's fallen-off ends say 78° and 81° (79° and 82°).
+  - Her wear is unchanged at 489 s and 492 s.
+- **How often she misses stays** (forty seeds a wind, gusts and shifts at 0.3; trunk before P-9 /
+  P-9):
+
+  | | 17 kn | 20 kn | 25 kn |
+  |---|---|---|---|
+  | Trader, round by the stern | 23 / 22 | 35 / 36 | 38 / 37 |
+  | Trader, left on the old tack | 0 / 0 | 0 / 0 | 0 / 1 |
+  | Polacre of war, round by the stern | 14 / 16 | 32 / 31 | 17 / 17 |
+  | Polacre of war, left on the old tack | 2 / 2 | 0 / 0 | 1 / 2 |
+
+  - The trader is now left on the old tack once in forty in 25 kn, where before she never was.
+  - Her pinned odds (15 and 17 kn, ten seeds) do not move.
+  - In a steady wind nothing moved.
+- **Pins moved, old beside new:** the polar's, the heave-to's (her own road's table, the
+  docstrings of truth 12's road and of the heave-to's table), the guard's two records, and her
+  tack table.
+- **The report:** §25.1 now gives both counts with their wind, and §25.2 says its table is a
+  steady wind's.
+
+### 26.3 Run so far
+
+- Her module, the heave-to's tests and guard, the lying-to and anchor words, the lateen guards,
+  the viewer's geometry and the tack reading, `--slow`, on the files first written: 2,513 passed,
+  3 failed (the polar's pins and the guard's two records, since moved).
+- Her 7-722 and 7-724 rows and the guard on the moved pins: 119 passed.
+- `gen_ships`: 24 of 24 byte for byte. Her two files load under `-W error`, and
+  `check_viewer_guns` is clean. Ruff clean; no CR.
+
+**Next:** her tiers, with the slow tier and `every_hull`; then the trunk merged, the report, and
+her hash named.

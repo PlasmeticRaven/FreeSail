@@ -366,6 +366,19 @@ INSTRUCTIONS = (
     "or the opt_out tool, leaves at once."
 )
 
+# The same words for a bridge the harbour started for a seat through a command-line agent
+# (package 148): there the brief is read with the tool `get_brief`, which that bridge
+# lists and no other does. A bridge a chat client started is told what it always was.
+LAUNCHED_INSTRUCTIONS = (
+    "FreeSail, a sailing game with a harness for language models. This server is a bridge "
+    "to a FreeSail game the owner is running in a browser window or a console. Before "
+    "anything else the harness has a brief for the model connected here. The get_brief "
+    "tool reads it. It is also available as the prompt 'brief' and the resource "
+    "freesail://brief. A model with no consent on record is first asked whether it "
+    f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
+    "or the opt_out tool, leaves at once."
+)
+
 # What the owner may put in the chat to start a watch (the `keep_watch` prompt, which
 # the owner chooses; it is the owner's message, not operator text).
 KEEP_WATCH = (
@@ -506,10 +519,19 @@ class Bridge:
         slice_s: float = WAIT_SLICE_S,
         progress_every: float = PROGRESS_EVERY_S,
         cadence: str = "",
+        mcp_seat: int | None = None,
+        mcp_game: str = "",
+        harbour_mcp: str = "",
     ):
         self.game = game
         self.identity = identity
         self.cadence = cadence  # this seating's cadence, when the owner asked one (41)
+        self.mcp_seat = mcp_seat
+        self.mcp_game = mcp_game
+        self.harbour_mcp = harbour_mcp
+        # started by the harbour for one seat through a command-line agent (package 148):
+        # a director's seat by its number, or the player's own launch by its key
+        self.launched = mcp_seat is not None or bool(harbour_mcp)
         self.wait = max(0.0, min(float(wait), WAIT_CEILING_MAX_S))
         self.slice_s = float(slice_s)
         self.progress_every = float(progress_every)
@@ -634,6 +656,9 @@ class Bridge:
                 client=self.client_words(),
                 ask_again=self.ask_again,
                 cadence=self.cadence,
+                mcp_seat=self.mcp_seat,
+                mcp_game=self.mcp_game,
+                harbour_mcp=self.harbour_mcp,
             )
         except GameError as e:
             if e.status in (403, 409):
@@ -817,6 +842,10 @@ class Bridge:
             if any(brought for _, _, brought, _ in lost):
                 return _lost_first(name, lost), True
             note = _lost_note(lost, self.wait if self.adapted_from is not None else None)
+        if self.launched and name == "get_brief" and not token:
+            self.briefed = True
+            self._shown = len(self.seen)
+            return self.brief_text() + note, True
         first = self._brief_first(name, token)
         if first is not None:
             self._shown = len(self.seen)
@@ -826,13 +855,19 @@ class Bridge:
                 unread = self._unread_turn(name)
                 if unread is not None:
                     return unread + note, True
-            if self.phase == STATION and name in ("say", "stand_by") and not token:
+            if self.harbour_mcp and name == "ask_owner" and not token:
+                text, brought = self._ask_owner(str(args.get("question") or ""), raw), True
+            elif self.phase == STATION and name in ("say", "stand_by") and not token:
                 text, brought = self._hand_back(name, args, raw, call_id, progress)
             else:
                 text, brought = self._one(Reply(calls=(ToolCall(name, args),), raw=raw)), True
         except GameError as e:
             self.tell_owner(f"FreeSail: {e.words}")
             if e.status == 404:
+                if self.launched:
+                    self.phase = STOPPED
+                    self.stopped_words = "The game no longer holds your assigned MCP seat."
+                    return self.stopped_words + note, True
                 # the game holds no station for this door (it was restarted): the bridge
                 # asks for its station again, and the brief comes first (package 37g)
                 return self._ask_again_for_the_station(name, token) + note, True
@@ -926,6 +961,28 @@ class Bridge:
     def _send(self, reply: Reply) -> tuple[dict[str, Any], list[Turn]]:
         a = self.game.reply(reply)
         return a, self._take(a)
+
+    def _ask_owner(self, question: str, raw: str) -> str:
+        """A question to the owner in the consent conversation, sent as the model's prose,
+        and the owner's reply read back from the harbour (package 148; a seat the player
+        started). A call that carries the opt-out token never comes here: it goes to the
+        game whole, as every leaving does (`_call_seated`)."""
+        if self.phase != CONSENT:
+            return "This tool is for questions during the consent conversation."
+        if question.strip() and self.game.last.get("waiting") == "model":
+            self._send(Reply(text=question, raw=raw))
+        waiting = self.game.last.get("waiting") == "owner"
+        answer = self.game.turns(wait=min(self.wait, 25) if waiting else 0)
+        turns = self._take(answer)
+        if answer.get("released"):
+            self.phase = STOPPED
+            self.stopped_words = str(answer.get("words") or "The consent conversation ended.")
+            return self.stopped_words
+        if turns:
+            return self._render(turns)
+        if answer.get("waiting") == "owner":
+            return "The owner has your question in the harbour. Call ask_owner again to wait."
+        return "There is no owner reply pending. Pass your question, or call answer when ready."
 
     def _one(self, reply: Reply) -> str:
         """A tool call as a reply: its result, and whatever the game sent with it (the
@@ -1342,7 +1399,36 @@ def build_server(bridge: Bridge) -> MCPServer:
         if name in offered
     ]
     mcp_tools.append(_tool(bridge, "say", SAY_DESCRIPTION, SAY_SCHEMA, ["text"]))
-    srv = _Server("freesail", instructions=INSTRUCTIONS, tools=mcp_tools)
+    if bridge.launched:
+        # a seat the harbour started through a command-line agent (package 148): its
+        # opening words name this tool as the way to the brief
+        mcp_tools.append(
+            _tool(
+                bridge,
+                "get_brief",
+                "Read the harness's brief for the station this session was started for: the "
+                "consent brief first where consent is not on record, else the station's "
+                "brief. Reading it asks the game for the station.",
+                {"type": "object", "properties": {}, "required": []},
+                [],
+            )
+        )
+    if bridge.harbour_mcp:
+        mcp_tools.append(
+            _tool(
+                bridge,
+                "ask_owner",
+                "Ask the FreeSail owner a question before deciding whether to take part. "
+                "Omit question to keep waiting for the owner's reply.",
+                {"type": "object", "properties": {"question": {"type": "string"}}},
+                ["question"],
+            )
+        )
+    srv = _Server(
+        "freesail",
+        instructions=LAUNCHED_INSTRUCTIONS if bridge.launched else INSTRUCTIONS,
+        tools=mcp_tools,
+    )
     srv.bridge = bridge
 
     @srv.resource(
@@ -1479,6 +1565,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--session", choices=("play", "test"), default="play")
     ap.add_argument("--ask-again", action="store_true", help="put the consent question again")
+    ap.add_argument("--mcp-seat", type=int, help=argparse.SUPPRESS)
+    ap.add_argument("--mcp-game", default="", help=argparse.SUPPRESS)
+    ap.add_argument("--harbour-mcp", default="", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
 
     game = GameClient(args.game, args.station, ship=args.ship)
@@ -1489,6 +1578,9 @@ def main(argv: list[str] | None = None) -> int:
         session_kind=args.session,
         ask_again=args.ask_again,
         cadence=args.cadence or "",
+        mcp_seat=args.mcp_seat,
+        mcp_game=args.mcp_game,
+        harbour_mcp=args.harbour_mcp,
     )
     server = build_server(bridge)
     _to_stderr(
