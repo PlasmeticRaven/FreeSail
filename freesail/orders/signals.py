@@ -1094,13 +1094,15 @@ def _dress(world: Any, locker: Any, tick: int) -> Result:
     from freesail.world.flags import fashion_for
 
     c = locker.colours
+    # by night first: her colours are down by the hour then (package 135, step 3), and the
+    # colours' refusal would send her to hoist them only to be refused again
+    if S.light_now(world) == "night":
+        raise OrderError("A ship dresses by day: the flags would come down at sunset.")
     if c.state in ("none", "struck", "distress", "truce"):
         raise OrderError(
             "A ship dresses with her own colours flying: hoist the colours first ('hoist the "
             "colours')."
         )
-    if S.light_now(world) == "night":
-        raise OrderError("A ship dresses by day: the flags would come down at sunset.")
     if getattr(locker, "dressed", False):
         return "colours.dressed", "She is dressed already.", {"verb": "dress ship", "level": 1}
     locker.dressed, locker.dressed_since = True, int(tick)
