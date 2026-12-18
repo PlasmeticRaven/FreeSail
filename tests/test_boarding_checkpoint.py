@@ -47,8 +47,12 @@ def fight_state(world: Any) -> tuple[Any, ...]:
         f.over,
         f.lost_attack,
         f.lost_defence,
-        # the sides as each ship's reading says them (not `side_of`, which reads them: the
-        # truths 7-908 f and g below hold it to the trunk's, whose fight held both ships)
+        # the sides by the ids alone, not by `side_of`: the attacker the World's hull of the
+        # first id, the defender of the second
+        world.__dict__["hulls"][f.attacker_id].ship is world.ship,
+        world.__dict__["hulls"][f.defender_id].ship is hers,
+        # and as each ship's reading says them (`describe`, by `side_of`; the truths 7-908 f
+        # and g below hold its outcomes to the trunk's, whose fight held both ships)
         B.describe(world, world.ship)["fight"]["side"],
         B.describe(world, hers)["fight"]["side"],
     )
@@ -74,7 +78,7 @@ def test_truth_7_908_e_a_boarded_ships_checkpoint_is_read_back_mid_fight_and_aft
     f = B.fight_of(world.ship)
     assert f is not None and f.round >= 1 and not f.over, f
     assert fight_state(world)[0]  # one fight, held by both ships
-    assert fight_state(world)[-2:] == ("attacker", "defender")
+    assert fight_state(world)[-4:] == (True, True, "attacker", "defender")
     read_back_and_sail_on(world, tmp_path / "mid.checkpoint")
     # after it: ten minutes on the fight is decided (a French frigate at her own temper
     # holds, truth 7-181a), and the Fight is kept on both ships
@@ -168,6 +172,7 @@ def _scene(far: bool) -> tuple[Any, Any, Any]:
 
 
 def _sides(world: Any, attacker: Any, defender: Any) -> tuple[str, str]:
+    """The sides as each ship's reading says them, `side_of`'s; the ids are checked apart."""
     return (
         B.describe(world, attacker.ship)["fight"]["side"],
         B.describe(world, defender.ship)["fight"]["side"],
@@ -188,7 +193,7 @@ def test_truth_7_908_f_boarded_by_the_hull_the_drivers_follow_the_sides_hold():
     assert (f.round, f.over, f.lost_attack, f.lost_defence) == (1, "repulsed", 17, 4)
 
 
-def test_truth_7_908_g_two_far_hulls_fight_alike_whichever_the_drivers_follow():
+def test_truth_7_908_g_two_far_hulls_fight_as_on_the_trunk_whichever_the_drivers_follow():
     pins = {None: (5, "carried", 29, 42), "Medusa": (5, "carried", 32, 44)}
     pins["Sparrow"] = (7, "carried", 44, 53)
     for follow, pinned in pins.items():

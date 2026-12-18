@@ -239,10 +239,12 @@ def cast_off(world: Any) -> str:
 def _hull_by_id(world: Any, ship_id: str) -> Any:
     """The hull kept whole by her id, from the game's one World (its `hulls`), whichever
     hull is current or followed: a hull's view of the sea (`HullView`) lacks her own body,
-    so a fight looked up there loses the side the drivers follow (carried fault 142)."""
-    d = getattr(world, "__dict__", None) or {}
-    game = d.get("world") or world  # a hull's World, or the World itself
-    hulls = (getattr(game, "__dict__", None) or {}).get("hulls") or {}
+    so a fight looked up there loses the side the drivers follow (carried fault 142). A hull
+    not in the full shape is left to the sea's road, as the trunk's fight took its defender
+    (`_other_world`: no world for a sleeping body)."""
+    from freesail.world.hulls import world_of
+
+    hulls = (getattr(world_of(world), "__dict__", None) or {}).get("hulls") or {}
     hull = hulls.get(ship_id)
     return hull if hull is not None and getattr(hull, "shape", "full") == "full" else None
 

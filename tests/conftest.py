@@ -140,7 +140,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # carried fault 142: the fight's sides whichever hull the drivers follow, the
         # player's ship boarded (18 s) and two far hulls fighting, followed three ways (38 s)
         "test_boarding_checkpoint.py::test_truth_7_908_f_boarded_by_the_hull_the_drivers_follow_the_sides_hold",
-        "test_boarding_checkpoint.py::test_truth_7_908_g_two_far_hulls_fight_alike_whichever_the_drivers_follow",
+        "test_boarding_checkpoint.py::test_truth_7_908_g_two_far_hulls_fight_as_on_the_trunk_whichever_the_drivers_follow",
         # package 138: the strike between two ticks, an hour and forty minutes of the first
         # action played and loaded (34 s)
         "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
