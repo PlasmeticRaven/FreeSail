@@ -53,6 +53,7 @@ __all__ = [
     "FAMILIES",
     "GUNROOM",
     "NOT_KINDS",
+    "NOT_KIND_NAMES",
     "REACH",
     "ROOMS",
     "Senses",
@@ -520,7 +521,16 @@ NOT_KINDS: frozenset[str] = frozenset(
         "vocabulary",
         "business",
         "freesail",  # a module's dotted name
-        "agents",  # a setting's name of a launched session (package 148), no line of the log
+    }
+)
+
+# Dotted names in the code that are no kind of log line and whose family is not left out
+# with them: each is left out by its exact name, so that a kind written in the same family
+# (or one a letter from the log's own, as `agents` is from `agent`) is still held to the
+# table by the guard of `tests/test_knowledge.py`.
+NOT_KIND_NAMES: frozenset[str] = frozenset(
+    {
+        "agents.enabled",  # a setting of a launched session (package 148; `agents/codex.py`)
     }
 )
 
