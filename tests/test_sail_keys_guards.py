@@ -71,7 +71,13 @@ def test_a_station_of_another_hull_is_keyed_in_the_stations_table(tmp_path):
         assert own[0]["vessel"] == v.id and own[0]["ship"] == "Renard"
 
 
-def test_a_watcher_is_served_no_vessels_id_or_name_not_had():
+def test_a_watcher_is_served_no_vessels_id_or_name_not_had(monkeypatch):
+    """A station with no authority (the watcher) is on the keys' road as every station but the
+    director is: every tool it has is scanned; and, since its readings are words that hold no id
+    today (so that the reader's plant, the director's exemption widened to the watcher, failed
+    nothing), a tool that served her id bare is shown to reach the watcher as her key."""
+    import dataclasses
+
     w, v = _with_a_cutter(6.0)
     w.__dict__["sail_salt"] = SALT
     h = Harness(w, watcher(SamplingPolicy.in_lockstep(600), world=w), Fake([]), save=None)
@@ -84,9 +90,10 @@ def test_a_watcher_is_served_no_vessels_id_or_name_not_had():
         args: dict[str, Any] = {"since_tick": 0} if name == "read_log" else {}
         served[name] = T.call(w, "watcher", name, args)
     assert _leaks(w, served, v) == [], _leaks(w, served, v)[:3]
-    # and the plant the reader made: the director's exemption widened to the watcher fails
-    words = str(T.call(w, "watcher", "readings", {}))
-    assert sail_keys.key_of(w, v.id) in words or "a cutter" in words
+    assert "a cutter on the larboard quarter" in served["readings"]["strangers"]
+    bare = dataclasses.replace(T.TOOLS["state"], fn=lambda world, station: {"seen": v.id})
+    monkeypatch.setitem(T.TOOLS, "state", bare)
+    assert T.call(w, "watcher", "state", {}) == {"seen": sail_keys.key_of(w, v.id)}
 
 
 def test_served_keys_a_mappings_keys_at_any_depth():
