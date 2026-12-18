@@ -175,8 +175,10 @@ def test_the_fixed_views_sea_meets_the_sky_in_one_colour_across_the_panel(
     her box's width alone, showed through that row as a dark line within the box (step 3's
     pictures, the coordinating session's finding). Read where the canvas's own rows there are
     the same as at its left edge, the sea's and the sky's alone: where her figures cross them,
-    or her lamps light the water, the columns are left out."""
-    pg = open_page(gl_browser, gl_game, "?view=webgl", width=shape[0], height=shape[1])
+    or her lamps light the water, the columns are left out. The coast is off (`&coast=0`, step
+    7): off Falmouth its land stands on the horizon this test reads, and the coast is a part of
+    its own."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl&coast=0", width=shape[0], height=shape[1])
     try:
         pg.click("#btn-view-eye")
         pg.wait_for_function("document.getElementById('btn-view-eye').textContent !== 'fixed view'")
