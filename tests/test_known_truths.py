@@ -22402,9 +22402,12 @@ def test_truth_7_609_another_device_opens_the_printed_address_and_not_the_machin
     with TestClient(app, base_url="http://192.0.2.1:8000", client=device) as other:
         assert other.get("/harbour").status_code == 403
         assert other.get("/api/state").status_code == 403
+        # the view's table, as every reading (package 135, step 3b; the A2 reader's nudge 283)
+        assert other.get("/api/harbour/view").status_code == 403
         page = other.get(f"/harbour?page={mark}")
         assert page.status_code == 200 and mark in page.text
         assert other.get("/api/harbour/state").status_code == 200  # the cookie kept it
+        assert other.get("/api/harbour/view").status_code == 200
         own = {"x-freesail-page": mark, "origin": "http://192.0.2.1:8000"}
         for route, body in (
             ("/api/harbour/settings", {"settings": {}}),

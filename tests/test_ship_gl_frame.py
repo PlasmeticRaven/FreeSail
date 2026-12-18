@@ -677,6 +677,18 @@ def test_an_address_switch_wins_over_the_setting_on_over_off_and_off_over_on(
     )
 
 
+def test_an_address_switch_draws_the_shadows_and_the_press_set_off(
+    gl_browser, gl_game, tmp_path, monkeypatch
+):
+    """An address switch on wins over the shadows and the press set off in the settings, as over
+    the light and her lanterns above (the A2 reader's nudge 283): `&shadow=1` and `&aback=1`."""
+    _view_settings(tmp_path, monkeypatch, {"shadows": False, "held_sails": False})
+    off = _drawn(gl_browser, gl_game)
+    assert (off["shadow"], off["aback"]) == (False, False)
+    on = _drawn(gl_browser, gl_game, "&shadow=1&aback=1")
+    assert (on["shadow"], on["aback"]) == (True, True)
+
+
 def test_a_setting_for_a_part_not_yet_built_is_read_and_changes_nothing(
     gl_browser, gl_game, tmp_path, monkeypatch
 ):
