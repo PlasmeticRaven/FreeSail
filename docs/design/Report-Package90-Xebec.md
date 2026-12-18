@@ -1278,3 +1278,146 @@ failed shards, one on Ubuntu and one on Windows, each failed that one `[polacre]
 2. Her gale day, run once with both in.
 3. §15 rewritten.
 4. Both tiers on her final hash beside the base's.
+
+## 2026-12-18: the words hash merged with the trunk and the polacre; her gale day; held on the engine's follow-up
+
+### 38. Finished steps, then held (nudges 285 and 286)
+
+The coordinating session's go of 2026-12-18 named the words hash at b9e0762d (`…/pkg-90-xebec-words`,
+with the trunk c3acc1d4 merged into it). Nudge 286 rules my four findings below into a follow-up
+hash the engine builds now. I take it in before I am named, and I am not named while any of the
+four stands.
+
+#### 38.1 The merge (68ecd2eb)
+
+- **What it brought:** the trunk with the tack reading, the heave-to and the polacre's two files
+  (P-9 with them), the seats, channel-west's heights, packages 128, 134, 136, 138, 144 and 148,
+  and fault 139's mend.
+- **Conflicts:** nineteen files, every one where both ships add rows to one table. The polacre
+  joined first, so I keep both sides' rows in each, hers first, and the counts of every file go to
+  26. Each is old beside new in the tuning notes, under "The words hash merged".
+  - Neither parent loses a line. I checked both parents against the result for the tuning notes,
+    the viewer's report and every test file.
+  - The berths: the truth's cases are 31 and the same, with her two joined after the polacre's or
+    not at all.
+- **The trunk's air helper, mended in the merge** (`tests/test_lateen_whole.py`,
+  `_eased_to_her_air`, the polacre's road). Nudge 286 counts this as a mended test's helper.
+  - **Old (b9e0762d):** `knots = speed = LIES_TO_KN[probe]`, then
+    `wind.follow(wind.base_direction, speed)`. The xebec's figure went to the wind as metres a
+    second, the slip of §34 again. With her 3.89 knots merged, it would have given 3.89 m/s,
+    7.6 knots.
+  - **New:** every probe's air, in knots, reaches the wind by
+    `wind.follow(wind.base_direction, units.knots_to_ms(knots))`. One road serves the polacre and
+    the xebec, and `knots` may be given, for her fill-away's second air.
+  - **The guard against the old:** `_follow_speeds` run on b9e0762d's file flags line 148 (`speed`)
+    and line 5455 (the risen wind's bare `6.0`, which the trunk never took, nudge 235's mend being
+    only on her branch). On her head it flags none of its 6 calls in that file. The lead's second
+    reader plants the old slip against it.
+- **Names:** the polacre renamed the anchor words' and the whole lateens' tests, and her names
+  come with the trunk. The schooner-mast guard, which both sides had named for twenty-four files,
+  is renamed `..._twenty_six_files_...` in her hash, with its entry in `tests/conftest.py`'s
+  `EVERY_HULL_TESTS` and its row in `tests/timings.csv` (0bc8591e, nudge 286).
+
+#### 38.2 Nothing of hers moves
+
+On the merged tree, by her tests' own form (seed 7, 15 kn; 25 kn for the put-about):
+- **Her seven:** 450, 576, 569, 965, 290, 271 and 970 s, all as before.
+- **Her mizen in stays:** eased from 82 s to 248 at 85°, drawn to 24.3, and 66.1° off at 600 s,
+  as before.
+- **X3's polar:** 0.771 of her best dead before the wind, against the brig's 0.723, as before.
+
+#### 38.3 Her own truths of the gale's refusal: 7-1020 and 7-1021 (6517ad1f)
+
+On the gale's road of `tests/test_shorten_sail_refusal.py`, her two files, as the polacre's 7-744
+and 7-745:
+- **The reduction:** in 35 kn it takes in her main lateen and then her fore lateen, each "brailed
+  up to its yard". Her heel falls from 20.1° to 9.8° on the King's, and from 20.3° to 9.2° on the
+  trader.
+- **The refusal:** the third `reduce sail` is refused, "the mizzen lateen is the last sail she
+  has set, and 'shorten sail' leaves it on her; 'take in the mizzen lateen' takes it in".
+- **Given next,** that order is carried out (152 and 128 s). After it: "there is nothing in this
+  ship it applies to."
+- **Before the words hash,** the first `reduce sail` was refused with her three lateens standing
+  and nothing named.
+- **Time:** 2.7 and 1.7 s, so the fast tier.
+- **The every-file check** (`test_on_every_file_the_refusal_says_what_stands_...`) passes on her
+  two files on this tree.
+- **The heave-to guard** holds her two beside the polacre's (0bc8591e): `heave to` refused in
+  words, one line, left 67.5° off at 6.14 and 6.16 kn.
+
+#### 38.4 Her gale day, on the words hash (to be sailed again with the follow-up in)
+
+Truth 7-778's scenario, the captain's rules alone, 24 hours, read every 5 s:
+- **She shortens sail when it blows.** The captain takes in her main lateen at minute 52
+  ("shortening sail (the glass falling and the wind rising)"), and the standing order 'shorten
+  sail for weather' her fore lateen at 81. Each is said, "Took in the mainsail; brailed up to its
+  yard."
+- **No sail is left in its gear unsaid.**
+- **On her beam ends: never.** Heeled at most 29.6° in the first hour and 21.8° after it. On the
+  tack reading alone it was 20.6 minutes; as filed, 12.2.
+- **She ends under her mizzen lateen,** at 1.5 to 2 kn. Its yard is "working under the press of
+  sail" and its cloth "straining at the bolt-ropes", 49 times, and "drum-tight" once. Her small
+  lateens lie unbent all day.
+- **Refused 43 times:** `shorten sail` 16 and `heave to` 10, the captain's book 'hove to for
+  weather' asking each at every load; `take a fix` 6; `set the storm staysails` 4; `send down the
+  topgallant masts` 4; the longitude 2; `box her off` once.
+  - **What serves is named for:** `shorten sail` ("'take in the mizzen lateen' takes it in"), and
+    `box her off` ("Taken aback, 'wear ship' fills her").
+  - **Not named for `heave to`:** "She will not lie to under her lateens: there is no sail to bring
+    her to." These are `LATEENS_WILL_NOT_LIE_TO`'s words (Xeb-D §5): under her lateens alone she
+    has no head sail to haul to windward and no topsail to lay aback.
+  - **Not named for `set the storm staysails`:** "She carries no storm staysails in her sail room",
+    with her small lateens lying unbent in it.
+- **No wear is given all day.** So the wear that 'the leg' steered against (§26) does not come
+  here. What a player meets today, fault 95 being carried with the captains' pass: a standing
+  order that shapes a course may still fire while a manoeuvre that steers her is in hand.
+- **Against the owner's "good enough":** she shortens sail when it blows, and she is not left
+  with a sail in its gear unsaid. She is told what serves for two refused orders of four. The
+  other two are findings 3 and 4 below.
+
+#### 38.5 Her words read, and four findings (ruled by nudge 286 into the engine's follow-up)
+
+1. **The fresh-breeze warning does not reach her.**
+   - Its rule, `TackScript._say_held_aback` with `LEAVE_LATEENS_SERVES` from `READING_TACK_KN`
+     (17 kn), reads a rig whose head yards are held aback in stays, and she has no head yards.
+   - Her trader tacks with her lateens shifted in 998 s in 17 kn, and in 1,092 s in 22. `tack ship
+     and leave the lateens` does it in 271 s in 15.
+2. **Sails she has not got, named on her rig.**
+   - Her tack in 22 kn says "Her head is through the wind; the head sails aback pay her off", where
+     she has no head sail.
+   - Her weighing in Groix road says "Cast off the gaskets of the jib", "Man the jib halliards!",
+     "hoist away the jib, its sheet to windward!" and "draw the jib", where she has no jib.
+3. **`heave to` refused naming no order that serves** (38.4).
+4. **`set the storm staysails` refused naming no order that serves,** her small lateens in her
+   sail room (38.4).
+
+Her other words read well:
+- **Her wear in 17 kn:** "By the wind; she is worn when the mainsail and the foresail are shifted",
+  then "Wore ship; full and by on the larboard tack" (523 s for the King's, 1,001 s for the trader).
+- **Her tack's end, in points:** "she lies seven points and a half off the wind with no way on
+  her".
+- **X5, her sweeps, refused in words that say so** (the words hash): "She carries sixteen sweeps,
+  three men to each, but working them is not yet in the game, and in a calm she lies at her drift
+  as any sailing ship does." The trader and the brig: "She carries no sweeps: her file lists
+  none."
+
+#### 38.6 Under the gate's new rules (docs/gates/README.md, 18 December)
+
+- **Her hash touches the shared core, rule 5.**
+  - The guard over every test file's `wind.follow` (cb9a9a82) is a guard over how tests are
+    judged.
+  - The schooner-mast guard's rename moves an entry of `tests/conftest.py`'s lists, and a row of
+    `tests/timings.csv`.
+  - The bounded "gains nothing" is a mended test (rule 6), and so is the trunk's air helper (38.1).
+  - So her hash wants the cloud's whole run, and two readers. My independent reader counts as one;
+    its findings come in the next entry.
+- **The cloud's runs:**
+  - Both on 68ecd2eb ("checks" and "downloads") failed at checkout, before any test, in GitHub's
+    outage of 20:05 UTC ("RPC failed", "Couldn't connect to server"). A job that fails at checkout
+    may be run again; nothing of the tree was tried.
+  - The run on 6517ad1f is cancelled, moot beside 0bc8591e's.
+- **Rule 1's runs** come in the next entry: her changed tests' files, the slow tests that take her
+  in, the every-hull tests, and the browser's three files. Her hash adds two ships' drawings.
+
+**Held** on the engine's follow-up hash. When it is named: merge it, measure what moves of hers
+old beside new, sail her gale day again and read her words again, merge the trunk last, and name.
