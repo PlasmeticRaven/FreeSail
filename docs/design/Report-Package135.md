@@ -1,3 +1,242 @@
+# Package 135, hash C named: steps 6 and 7, the ships and the coast, and three readers' mends
+
+The pilot's builder, 18 December 2026, for the lead. Hash C holds step 6 (the ships in sight,
+built and reported as a safe copy on 17 December) and step 7 (the coast on the chart's heights),
+on hash B. It is named by nudge 269's rules: lint, and the tests it adds or touches, run and
+reported. With it come the mends asked of steps 3 and 3b by their readers (nudges 279, 280 and
+283). The earlier reports below stand where this one does not speak.
+
+## In a line
+
+**Named at this report's commit, on 22cdb0d9** (`pkg-135-ships`).
+- **Step 7 is built:**
+  - the coast in sight served as an unnamed surface in metres north and east of her, read from
+    the chart's heights by package 147's reader, with a stand-in where no layer is built;
+  - drawn in the WebGL view as the pilot drew its piece, and carried between asks by her own
+    way through the water;
+  - beside the pilot's pictures in pose 1.
+- **The readers' mends are made, each with its test and its plants:**
+  - step 3's page reader's three (nudge 279): the frame test counts the loop's frames; a test
+    keeps the orbit's eye above the water; a view that won't start draws her as before and says
+    so;
+  - step 3's game reader's two (nudge 280): the sun pinned to the almanac's figures; any
+    setting of the colours ends the hour's marks;
+  - step 3b's reader's one (nudge 283): a settings section given as no table is refused in
+    words, in every section. Its four mays are taken, but the labels.
+- **Lint passes; the tests hash C adds or touches pass,** in a browser too:
+  - 145 of 148 browser tests and 265 of 266 others passed at first;
+  - the four failures were two tests the coast met, both mended, each still catching its own
+    fault, planted old beside new.
+- **For the lead to rule:**
+  - the stand-in's form;
+  - one file that read before is now refused (`crewed:` left empty).
+
+## 0. The hash
+
+- **`pkg-135-ships`,** from the safe copy aa5e3cc4 (step 6 on hash B):
+  - 8d67292b, 91340884, 133b9b0f: step 3's page reader's mends;
+  - 3f7a31f3: step 3b's reader's mend;
+  - f79febac, a3ad01de: step 3's game reader's mends;
+  - 6140f64c: step 3b's reader's mays;
+  - 7fd720ff: the trunk merged at a431af91, documents alone (nudges 277 to 283);
+  - 801bf072 and 1fa65fe8: step 7's engine part and its client;
+  - a5dc278d: the mays merged onto step 7's branch;
+  - eabb5959: step 7's pictures;
+  - 498f9508: the stand-in met at a built piece's edge;
+  - 37945a63 and 22cdb0d9: two tests the coast met, each still catching its own fault;
+  - this report.
+- **The rules' fingerprint:** 2a68a70c613114c3 at 498f9508; the two commits after it are tests.
+
+## 1. Step 7: the coast
+
+**Served in her frame** (`freesail/api/viewer_coast.py`, `GET /api/coast`):
+- The pilot placed its own piece, held in latitude and longitude, by the served offset from her
+  true place to its middle: a box and an offset that give her place by a sum (the plan's
+  section 2). Step 7 serves instead three square grids about her in metres north and east:
+  - near: 2 km each way, cells of 25 m, from the 1″ layer where a harbour's piece is built
+    about her, else the 3″ one;
+  - middle: 6 km each way, cells of 100 m, from the 3″ layer;
+  - far: to 24 km, cells of 400 m, from the 3″ layer, each keeping its highest sample so that the
+    skyline keeps its height.
+- **Each cell is one of four kinds:** water; land with its height built; ground between the
+  tides, from the depth tiles where it stands above the tide now; or the stand-in, where the
+  chart has land and no layer is built.
+- **Only what is in sight:** within the served visibility, and above the horizon from a
+  lookout's eye 25 m up (judgement).
+- **No latitude, longitude, degree, box or named point is served;** the features' rises stand in
+  the surface as heights alone.
+- **Her place is taken under the World's lock; the land is read outside it.** Read once, the
+  chart's blocks are kept: off Cartagena the first read takes 0.8 s and the next 0.13 s, at
+  213 KB.
+- **The 3″ layer is read by its own arrays,** its window and level 2's land beside it. Off
+  Cartagena these agree with the reader's window on land at 99.88% of 50,000 cells, at a
+  twentieth of the cost (0.016 s against 0.38 s). The 1″ layer is read through the reader.
+
+**The stand-in** (the plan's section 2, as the lead rules):
+- the chart's land 3 m above the tide now, as a low, even shore;
+- each sighted feature's height (a headland, a hill, an island, and the like) as a rounded
+  rise, its foot four times its height from its place, or its extent if wider (judgement);
+- marked, so that the page draws it flat and a shade hazier;
+- at a built piece's edge it rises to meet the built heights and falls back over 300 m
+  (judgement). At the west edge of Cartagena's built box, Roldán's flank, the step between a
+  built cell and the stand-in beside it falls in the median from 138.7 m to 58.9 m in the near
+  ring, and from 111.0 m to 14.5 m in the middle ring. The far ring's cells are wider than the
+  band.
+- The lead's word on channel-west (nudge 256), "draw that edge honestly, not as sea or flat
+  ground", is met in that it is never sea and rises at every sighted feature; how flat the shore
+  between may stand is the lead's to rule.
+
+**Drawn** (`client/shipgl.js`, `client/app.js`), carried from the pilot:
+- the coast's mesh, now made from the served rings: each square of four cell centres with land
+  at a corner, its water corners at the datum, and a ring's squares within the finer ring's
+  left to it;
+- the land's colour; the earth's curve with the navigator's refraction while the coast is drawn
+  (`uCurve`); the coast among the others in `render`; and `&coast=` (the key c not carried);
+- the scene's eye and the haze serve it in the fixed view, as they do the ships in sight.
+- **Departs:** the page asks the game (`coastOf`) and carries the surface between asks by her own
+  way through the water as served, never by her run over the ground. It asks again after 150 m
+  or 30 s of the game's clock; a stream of a knot moves her 15 m in that time.
+- **Not carried:** the coast's line at the water, the pilot's strokes from the chart's lines.
+  The plan rewrites them to step 1's segment; serving the chart's lines in her frame is still to
+  build, and its absence is plain in the pictures only at the water's edge.
+- **The coast is a part under the harbour's view table,** like the rest.
+
+**Tests:**
+- `tests/test_coast_in_sight.py` (new, 7):
+  - the land at its true place from her, at the reader's height: 648 of 649 points served as
+    land, within 2.86 m in the median and 10.3 m at the 95th percentile;
+  - moved by her own run when she moves;
+  - against the pilot's own piece, kept beside the test with its licence as the plan has it:
+    1,599 points, 6.4 m apart in the median and 26.3 m at the 90th percentile;
+  - the stand-in where the chart has land and no layer, and none where it has water;
+  - the stand-in met at a built piece's edge;
+  - the payload: no place, degree or name;
+  - none on the plane.
+- `tests/test_view_payload.py`: the coast's route by value through the game's own app.
+- `tests/test_ship_gl_frame.py`: the coast drawn where it was read and carried by her own way
+  (ten seconds at six knots: 30.9 m astern), and none asked or drawn with `&coast=0`. The coast is
+  among the parts built in the settings' tests.
+
+**Pictures,** `docs/design/pictures/package135-step7/`, lossless WebP:
+- pose 1 at tick 420, the ships off, in the orbit low on her starboard beam and in the fixed view
+  by the scene's eye;
+- the hills stand in the same places and at the same heights as in the pilot's pair;
+- beyond Cartagena's built box the land is the stand-in's paler shade, where the pilot had its
+  own piece.
+
+## 2. Step 3's page reader's mends (nudge 279)
+
+1. **The frame test counts the loop's frames** (8d67292b; docs/dev/TuningNotes.md, old beside
+   new):
+   - for each snapshot that stood whole, the frames the page's own loop drew against the
+     browser's animation frames in that time: three or more while each of two snapshots stood,
+     and in half the animation frames or more;
+   - the healthy page draws in every animation frame, at a load of 0.6 and of 12; the planted
+     loops draw in 2 to 3 per cent;
+   - the wheel's frame is read as the wheel event leaves the page, in the same dispatch;
+   - planted, against the first form, 640b2848's and the mended:
+     - the loop gone, slowed to a frame every 3 s, stopping after one frame, and the wheel's
+       frame 5 s late each fail the first and the mended, and passed 640b2848's;
+   - **the wheel's lateness caught:** the first form, past 50 ms of the machine's clock; 640b2848's,
+     past 30 s; the mended, any frame not drawn in the wheel's own handling, whatever its length;
+   - both waits stay as tripwires; the mended tests passed three times of three at a load of 13.
+2. **The orbit's eye above the water** (91340884):
+   - however far a drag upward goes, the eye is held 0.5 m above the water and the sea drawn at
+     the panel's foot; a drag back down moves it at once;
+   - planted: the eye let down to 80° below, not held at all, or the page forgetting the held
+     tilt: each fails; as built it passes.
+3. **A view that will not start** (133b9b0f):
+   - `client/shipgl.js` makes a context's programs in one place and catches one that will not
+     compile or link. It keeps the card's reason (`ShipGL.failed`), tells it once on the
+     console, and gives no context;
+   - the page draws the SVG and says: "The new view of the ship would not start in this
+     browser, so she is drawn as before." The orbit's words and controls are put away, and no
+     error reaches the page;
+   - a test spoils one shader's source. It fails on the page before the mend, and on the view
+     mended without the page's words.
+- **Not done:** the mays (her lanterns at night strength by day, the two hull lights' pairs, the
+  night seat's caption, which is step 9's).
+
+## 3. Step 3's game reader's mends (nudge 280)
+
+1. **The sun pinned to the almanac** (f79febac):
+   - eight dates, hours and places of 1805 in the game's waters, against the U.S. Naval
+     Observatory's figures: its celestial navigation data for an assumed position and time, the
+     Sun's computed altitude and azimuth, cited in `tests/test_sun.py`;
+   - worked and served, and the snapshot's sun on the plane at two hours;
+   - measured: within 0.25° in altitude and 0.41° in bearing worked, 0.27° and 0.50° served;
+     bounds 0.35° and 0.5° worked, 0.35° and 1° served;
+   - planted: the served altitude 2° high (the reader's), the bearing 2° out, or the altitude
+     1° out, each fails all nine.
+2. **Any setting of the colours ends the hour's marks** (a3ad01de):
+   - mended in `set_colours`: the tick the sun hauled them down, the state it kept, and the
+     tick of colours left flying for the action all end there, and the hour's own setters set
+     theirs after;
+   - the third mark has the same flaw as the two the reader named, and is mended with them;
+   - tested: the reader's two orders on the same tick and a tick apart, through the sunrise, and
+     every state set on a mark's own tick. Before the mend the same tick and the marks' test
+     fail, and the tick apart passes, as the reader found;
+   - **whether a pinned day can move:** a watcher over every setting of a Colours' tick while
+     a mark stands for that tick:
+     - over 61 known truths and captain trials of the colours, the nights and the actions,
+       slow, on three workers, 61 passed and the watcher saw no such setting;
+     - the first 34 of a whole run, stopped for its pace, saw none either;
+     - it is proved live under the workers: on the reader's case it records both settings;
+     - so no day those tests sail can move by this mend.
+
+## 4. Step 3b's reader's mend and mays (nudge 283)
+
+- **A section given as no table is refused in words** (3f7a31f3):
+  - check_settings asks, wherever the defaults have a table, that the file gives one: the five
+    sections, each door, and the crewed budget. One left empty, or given as a single value or
+    a list, is refused naming it, and the harbour comes up saying so;
+  - fifteen cases are tested, read from a file and given to be kept, and the harbour's three
+    routes with `view:` left empty;
+  - before the mend, 9 raised an AttributeError and 5 a TypeError;
+  - **for the lead to rule:** `crewed:` left empty was read silently before, as no budget, and
+    is now refused like the rest. The harbour writes the budget with its two fields, so only a
+    hand-edited file meets it.
+- **The mays** (6140f64c):
+  - truth 7-609 holds who may read the view's table: refused from another device without the
+    mark. The reader's planted exemption now fails it;
+  - the unknown part's refusal names the parts as the file names them;
+  - an address switch is tested turning the shadows and the press on over the settings' off.
+- **Not taken:** the labels of the parts not yet built. Only the seaway remains, step 8's.
+
+## 5. Runs
+
+With the tree on the path (`freesail.__file__` printed), fast and slow (`--slow`):
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree.
+- **The browser's files** (the lead's nudges 276 and 278): `tests/test_ship_gl.py`,
+  `tests/test_ship_gl_frame.py`, `tests/test_harbour.py` and `tests/test_page_keys.py`, on
+  498f9508, two workers.
+  - 148 tests: 145 passed and 3 failed, none skipped. The three were one test at its three
+    panel shapes: the fixed view's sea meeting the sky, its horizon now holding the coast off
+    Falmouth.
+  - Mended in 37945a63: the test reads the sea with `&coast=0`. Its own fault planted (the
+    SVG's sea left showing) is caught alike before the coast and after it: failing at 1280x900
+    and 1600x640, passing at 700x900, where her box spans the narrow panel.
+  - Package 148's harbour meets this hash in `tests/test_harbour.py`, which passes whole.
+- **The files hash C adds or touches,** on 37945a63, four workers: the settings', the signals',
+  the weighing signals' checkpoint, the sun's, the payload by value, the coast's, the ships in
+  sight's, the parity, the ships' and the cloth's and the depth checker's views, the server's,
+  the pictures' and the painter's.
+  - 266 tests: 265 passed and 1 failed, none skipped. The one was the cloth's held-page test:
+    the coast comes after the first frame and is drawn once.
+  - Mended in 22cdb0d9: the test waits for the coast first. Its own fault planted (the cloth on
+    the page's own clock) fails it alike before and after, in the same words.
+- **Truth 7-609,** with its new lines, passes, and fails on the reader's planted exemption.
+- **The colours' watcher:** below, in section 3.
+- **Not run:** the rest of the known truths and the long days. By nudge 269 they are step 9's
+  whole run. Truth 7-284 on Python 3.13 is carried fault 146 (nudge 278).
+
+## 6. Where the steps stand
+
+- **Step 3 (hash A), 3b (A2) and B** are with their readers; their mends are in this hash.
+- **Hash C** is named here.
+- **Next, hash D:** steps 8 and 9, and step 9's whole run, forecast for 21 December.
+- **The sails' keys** are staged (nudge 282).
+
 # Package 135, hash B named: steps 4 and 5 on step 3b, their parts under the settings (report)
 
 The pilot's builder, 18 December 2026, for the lead. Hash B (steps 4 and 5: the guns' rounds and
