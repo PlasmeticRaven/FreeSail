@@ -985,8 +985,9 @@ def test_nudge_259_f_her_main_yards_behind_a_bare_lateen_fore_are_named_by_their
     main yards stand behind her lateen fore, a lower mast built with no braced yard
     (`head_yards_abaft_a_bare_mast`), and are no head yards in words; she has no driver. The probe
     with a mizen topsail, as her builder's polacre carries one: her head list "main ", her after
-    list "after ", and no driver named. Before: "head " and "the spanker". Every committed file is
-    as it was: none has such a mast."""
+    list "after ", and no driver named. Before: "head " and "the spanker". Of the committed files,
+    her own two, the trader and the polacre of war, have such a mast and are named so (on the trunk
+    since her merge at 74665df1); every other file is as it was."""
     from rig_fixtures import polacre_with_mizen_topsail
 
     ship = polacre_with_mizen_topsail()
@@ -994,10 +995,16 @@ def test_nudge_259_f_her_main_yards_behind_a_bare_lateen_fore_are_named_by_their
     assert scripts.class_word(ship, scripts.told_of(ship, head)) == "main "
     assert scripts.class_word(ship, scripts.told_of(ship, after)) == "after "
     assert scripts.driver_words(ship, []) == ""
+    by_mast = set()
     for path in sorted(Path("data/ships").glob("*.yaml")):
         built = load_ship(str(path))
         head, after = scripts.head_and_after_yards(built)
-        assert scripts.class_word(built, scripts.told_of(built, head)) in ("head ", ""), path.stem
+        word = scripts.class_word(built, scripts.told_of(built, head))
+        if word == "main ":
+            by_mast.add(path.stem)
+        else:
+            assert word in ("head ", ""), path.stem
+    assert by_mast == {"polacre", "polacre-of-war"}, by_mast
 
 
 def test_nudge_259_f_her_wear_weighing_and_anchoring_name_her_main_yards_and_no_spanker(tmp_path):

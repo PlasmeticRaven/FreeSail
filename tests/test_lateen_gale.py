@@ -283,18 +283,28 @@ def polacre_close_reefed(tmp_path_factory) -> bytes:
     return replay.checkpoint_bytes(world)
 
 
-def test_no_committed_ship_is_reached_by_the_rule_of_more_than_one_mast():
-    """The guard: no committed ship with a whole lateen is of more than one mast forward of her
-    mizen. The tartane and her coastguard sister have two (her main and her mizen), one by that
-    count, and are outside it. The polacre probe, her lateens whole, is reached."""
+# The committed files the rule of more than one mast reaches, by name: a ship's builder whose file
+# it reaches adds her file here (the polacre's two, on the trunk since her merge at 74665df1).
+REACHED_BY_MORE_THAN_ONE_MAST = {"polacre", "polacre-of-war"}
+
+
+def test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the_ones_named():
+    """The guard: of the committed ships with a whole lateen, those of more than one mast forward of
+    her mizen are the ones named (`REACHED_BY_MORE_THAN_ONE_MAST`). The tartane and her coastguard
+    sister have two (her main and her mizen), one by that count, and are outside it. The polacre
+    probe, her lateens whole, is reached. Renamed when her two files reached the trunk, its body
+    reading them by name: its old name, "..._no_committed_ship_is_reached_by_the_rule_of_more_than
+    _one_mast", was untrue with them on it."""
     paths = sorted(Path("data/ships").glob("*.yaml"))
     assert len(paths) >= 22
-    lateen_ships = []
+    lateen_ships, reached = [], set()
     for path in paths:
         ship = load_ship(path)
         if has_whole_lateen(ship):
             lateen_ships.append(path.stem)
-            assert not storm._of_more_than_one_mast(ship), path
+            if storm._of_more_than_one_mast(ship):
+                reached.add(path.stem)
+    assert reached == REACHED_BY_MORE_THAN_ONE_MAST & set(lateen_ships), reached
     assert {"tartane", "coastguard-tartane"} <= set(lateen_ships)
     assert not storm._of_more_than_one_mast(ship_from_dict(tartane_probe_doc(), "tartane"))
     assert storm._of_more_than_one_mast(ship_from_dict(polacre_whole_doc(), "polacre"))
