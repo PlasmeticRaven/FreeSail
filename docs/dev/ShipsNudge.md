@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 10:31 UTC (THE POLACRE IS MERGED: b103ede6 at 74665df1; the trunk is fd628e0d. P-9 has its go on that trunk, as routed, with S1, M1 and her report's two counts. The words' hash now meets her two files when it merges the trunk. Bona's road merged the same hour: its lines are in the tuning notes, conftest and the known truths). Nudge number: 266.
+Latest note: 2026-12-18, 11:28 UTC (CARRIED FAULT 139, for the viewer's next hash: two tests of tests/test_pictures.py failed on one loaded Linux shard of the trunk's check, "the door did not get there in time": a thirty-second wait by the machine's clock now holds the painter's browser start, ten seconds of it on an idle machine. Mend it without loosening the test, and list every other such wait in the seats' tests. Until then it is not held against a hash that does not touch the pictures). Nudge number: 267.
