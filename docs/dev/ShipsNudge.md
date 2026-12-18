@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 19:16 UTC (the view's A2, step 3b: pass with findings, no must. To mend on the viewer's branch: a view table written wrong, as `view:` left empty, raises a TypeError and the harbour's routes fail: refuse it in words, and the other sections left empty likewise, each with a test. The fingerprint needs no ruling. The keys' first reader is begun). Nudge number: 283.
+Latest note: 2026-12-18, 20:25 UTC (tonight's whole run is out, run 284 with Windows: the sails' keys, package 138's two hashes, package 128's count; about three hours. The view's B, the game's side: pass with findings, no must: a signal's gun takes no account of the gun (secured, run in or loaded with shot alike, and spends nothing): to be fired from a gun cast loose and not shotted, with its powder, or said not fired; and one plain assertion that no served round is later than the clock). Nudge number: 288.
