@@ -2257,7 +2257,16 @@ class World:
         known = station_titles(game)
         if actor in known:
             return True
-        for _hull, h in harnesses_of(game):
+        held = [h for _hull, h in harnesses_of(game)]
+        # the player's seat at a station is the station's too (its actor the station's with
+        # the seat's word after it, journaled as the player's: `agents.seat`), as it was in
+        # the set for the whole process; the needs ask it of a seated player's eating (my
+        # reader's must: a player seated where no model sits could no longer eat or sleep)
+        for hull in [game, *(game.__dict__.get("hulls") or {}).values()]:
+            seat = getattr(hull, "player_seat", None)
+            if seat is not None:
+                held.append(seat)
+        for h in held:
             title = getattr(getattr(h, "station", None), "title", None)
             if title:
                 known.add(str(title))

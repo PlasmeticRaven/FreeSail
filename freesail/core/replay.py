@@ -46,6 +46,7 @@ plain class default, and `tests/fixtures/saves/` keeps old checkpoints as tests.
 from __future__ import annotations
 
 import contextlib
+import copy as copy_mod
 import gzip
 import hashlib
 import io
@@ -562,9 +563,15 @@ def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> t
     _rebind(copy)
     d = copy.__dict__
     d["dry_run"] = True
+    # the replay's hand, and what it knows of the partings it gives words to (carried fault
+    # 148: the copy run on to the next mark said a visitor's parting without the refused
+    # order that kept him from her, which the replay had met before the tick handed over)
     for key in ("_replaying", "_slept"):
         if key in world.__dict__:
             d[key] = world.__dict__[key]
+    for key in ("_refused_acts", "_not_held_told"):
+        if key in world.__dict__:
+            d[key] = copy_mod.deepcopy(world.__dict__[key])
     if "_placing" in world.__dict__:
         d["_placing"] = placing_copy
     return copy, i, j, pending_copy, placing_copy
@@ -1704,10 +1711,15 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
         t = int(sure[0]["tick"])
         out.append(
             f"Its replay parted from the game as it was played at {stamp_at(data, t)}, tick "
-            f"{t}: {_noted_why(logs, sure[0]).rstrip('.')}. From there it is another game's "
-            "from the same "
-            "beginning."
+            f"{t}: {_noted_why(logs, sure[0]).rstrip('.')}. From there the game is another "
+            "from the same beginning."
         )
+        if not whole and until < t:
+            # a load to a tick before it: the game handed over is the replay's to that tick
+            out.append(
+                f"The game is handed over at {stamp_at(data, until)}, tick {until}, before "
+                "that moment."
+            )
         out += missing
         before = [n for n in notes if int(n["tick"]) < t]
         if before:

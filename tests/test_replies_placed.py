@@ -1895,7 +1895,8 @@ def test_truth_7_997_b_an_order_a_replay_gives_by_a_stations_act_is_never_a_play
     for the whole process, filled as a Station is built; a replay that gives a station's
     order by its act before any Station of that name is built (on v3.1-1, the visitors')
     journaled it as a player's input beside the act, and the next load gave it twice. The
-    act itself says whose it is: the order is the station's, and no input."""
+    act itself says whose it is: not given where no harness holds the station, and its
+    station the World's, so that an order under that actor is the station's, no input."""
     from freesail.core import acts
     from freesail.core.events import STATION_ACTORS
 
@@ -1912,7 +1913,27 @@ def test_truth_7_997_b_an_order_a_replay_gives_by_a_stations_act_is_never_a_play
     }
     acts.give(world, entry, lambda w, seated: None)
     assert world.inputs == before
-    assert world.is_station(actor)
+    # the act names its station to the World: the same actor's order given to her is the
+    # station's and no input, though no Station of the name was ever built in the process
+    world.submit("say all is well on deck", actor=actor)
+    assert world.inputs == before
+    assert actor not in STATION_ACTORS
+
+
+def test_truth_7_997_f_a_player_seated_where_no_model_sits_eats_at_the_station():
+    """My reader's must on carried fault 148's mend: the needs asked the set kept for the
+    whole process whether a seated player's station is a station, and the World's own answer
+    first counted its harnesses alone. The player seated at the officer's station, no model
+    there, eats at it, as before."""
+    from freesail.agents.seat import seat_player
+    from tests.test_people import world_for
+
+    world = world_for()
+    world.run(60)
+    seat = seat_player(world, "officer of the watch")
+    world.submit("you have the deck")
+    e = seat.submit("eat")
+    assert e.kind == "needs.answer", e.text
 
 
 def test_truth_7_997_c_a_station_of_one_game_is_not_another_games():
