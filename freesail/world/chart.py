@@ -55,6 +55,7 @@ import hashlib
 import io
 import json
 import math
+import threading
 import zipfile
 import zlib
 from dataclasses import dataclass, field
@@ -114,6 +115,12 @@ TWILIGHT_FACTOR = 0.5
 # than half lit, `sights.moonlit`) the land is seen at a league (judgement: a coast under
 # a full moon shows at three miles where a dark one shows at one).
 MOONLIT_LAND_NM = 3.0
+# The tiles' caches are read by the game under its lock and by the ship's view's coast outside it
+# (package 135, step 7: the coast is read while the game runs on); their keeping is done under
+# this lock, the reading of a tile from the disk outside it (the lead's nudge 291, should (e):
+# eight asks together broke the tiles' order, "list.remove(x): x not in list"). A module's lock,
+# not a chart's, so that a chart pickled in a checkpoint holds none.
+_CACHE_LOCK = threading.Lock()
 
 
 def land_seen_nm(limit_nm: float, daylight: str, moonlit: bool = False) -> float:
@@ -729,14 +736,15 @@ class Level:
 
     def tile(self, south_sec: int, west_sec: int) -> Tile | None:
         key = (south_sec, west_sec)
-        t = self._cache.get(key)
-        if t is not None:
-            if self._order[-1] != key:
-                # the least lately read is the one let go (a passage laid over the chart reads
-                # its tiles again and again, the first among them)
-                self._order.remove(key)
-                self._order.append(key)
-            return t
+        with _CACHE_LOCK:
+            t = self._cache.get(key)
+            if t is not None:
+                if self._order[-1] != key:
+                    # the least lately read is the one let go (a passage laid over the chart
+                    # reads its tiles again and again, the first among them)
+                    self._order.remove(key)
+                    self._order.append(key)
+                return t
         name = f"{south_sec}_{west_sec}"
         path = self.paths.get(name)
         if path is None or not path.exists():
@@ -745,11 +753,15 @@ class Level:
         for more in self.beside.get(name, ()):
             if more.exists():
                 t = t.filled_from(Tile.load(more))
-        self._cache[key] = t
-        self._order.append(key)
-        if len(self._order) > self.cache_size:
-            old = self._order.pop(0)
-            self._cache.pop(old, None)
+        with _CACHE_LOCK:
+            kept = self._cache.get(key)
+            if kept is not None:
+                return kept  # read the while by another ask: the one kept
+            self._cache[key] = t
+            self._order.append(key)
+            if len(self._order) > self.cache_size:
+                old = self._order.pop(0)
+                self._cache.pop(old, None)
         return t
 
     def tile_at(self, lat: float, lon: float) -> Tile | None:
@@ -1048,7 +1060,8 @@ class HeightLayer:
             f"{int(round(-90 * 3600 + ty * self.span_sec))}_"
             f"{int(round(-180 * 3600 + tx * self.span_sec))}"
         )
-        a = self._cache.get(name)
+        with _CACHE_LOCK:
+            a = self._cache.get(name)
         if a is not None:
             return a
         path = self.paths.get(name)
@@ -1074,10 +1087,14 @@ class HeightLayer:
         except (OSError, ValueError, EOFError, KeyError, zipfile.BadZipFile, zlib.error) as e:
             raise ChartError(f"the heights tile {path} cannot be read: {e}") from e
         a = np.cumsum(raw, axis=1, dtype=np.uint16)  # the build's differencing undone
-        self._cache[name] = a
-        self._order.append(name)
-        if len(self._order) > self.cache_size:
-            self._cache.pop(self._order.pop(0), None)
+        with _CACHE_LOCK:
+            kept = self._cache.get(name)
+            if kept is not None:
+                return kept
+            self._cache[name] = a
+            self._order.append(name)
+            if len(self._order) > self.cache_size:
+                self._cache.pop(self._order.pop(0), None)
         return a
 
     def value(self, row: int, col: int) -> float | None:

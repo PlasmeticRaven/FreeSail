@@ -32,8 +32,16 @@ OFF_CARTAGENA = (37.572, -0.982)  # in the harbour's approach, Galeras and Navid
 
 
 def _world(lat: float, lon: float, region: str = "mediterranean-west"):
+    """Her by day, at noon: the coast is served by day as far as it is in sight (by night as the
+    lookout sees land by night, nudge 291's must 2, tested below; the scenario's own start, four
+    in the morning, is twilight off Cartagena in June, where the reach is the night's rule's)."""
+    from datetime import datetime
+
     scenario = Scenario(
-        wind_speed_kn=12.0, region=region, position={"lat_deg": lat, "lon_deg": lon}
+        wind_speed_kn=12.0,
+        region=region,
+        position={"lat_deg": lat, "lon_deg": lon},
+        start_time=datetime(1805, 6, 1, 12, 0),
     )
     return make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), scenario)
 

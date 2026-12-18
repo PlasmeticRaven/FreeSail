@@ -201,7 +201,7 @@ def test_a_far_ships_guns_are_drawn_as_the_lookout_has_made_them_out():
     """Should (b): a far ship's copy showed her guns housed even after the lookout said she ran
     them out. The copy follows what he has made out (`Lookout._making_ready`'s record): run out
     on the side she shows us once he has said so, housed before."""
-    w, v = _with_a_cutter(30.0)
+    w, v = _with_a_cutter(100.0)  # ten miles: beyond the crewed range, her far body's copy
     w.run(60)
     (s,) = viewer_ships.ships(w)
     assert v.crew is None and all(g["state"] == "secured" for g in s["snap"]["guns"])
