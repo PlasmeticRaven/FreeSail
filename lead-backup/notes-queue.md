@@ -2064,3 +2064,9 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - Truth 51's two pace floors fail on the viewer's machine and on the trunk alike there (493/477 vs 500 ticks a second): not the step's; read on the cloud at step 9.
 - TRUNK CHECK 2172 at 17:36: five jobs running (Linux 0, 2 since 17:18; Windows since 17:22), Linux 1 queued for a runner (the cloud is full: push checks 2165 keys, 2166 pkg-142, 2168 128-count at ec21ffef, 2171 xebec-words at d0ecd221, 2174 148's follow-up at 25f2adad queued).
 - Builders' branches moved: claude/pkg-128-count ec21ffef; claude/pkg-90-xebec-words d0ecd221; claude/pkg-148-outside-door 25f2adad. None named to me yet.
+
+== 18 Dec, written after the clock read at 17:46 UTC ==
+- CHECK-IN 17:45 read; RE-ARMED for 18:12 UTC (trig_01Qt2CgzrsJxd4ysqcmcUQue). 2172: all six jobs running (Linux 1 since 17:36): expect about 18:30.
+- NOTE 6 to the outside reviewer written (stage 1's first afternoon in figures; fault 145; "a class of fault the fast tier misses is whatever its skips cover"). NEXT NOTE 7.
+- GATE GUIDE rule 2 gains: "A green check is read for its skips as well as its colour": the lead reads each system's skip list; a skipped test of a file the hash changes (or of the page/the view where touched) is run where it can before the merge; what stays skipped is said in the record. Pushed with note 6.
+- Readers V1/V2 on the view's step 3 working (V1 has sailed the gale day on base and step: one line added; and is fitting her position from the served sun).
