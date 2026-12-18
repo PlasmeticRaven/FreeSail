@@ -2150,7 +2150,10 @@ same samples and the same answers: channel-west redrawn byte for byte).
   held it, each at the edge of a harbour patch's level-3 tiles (Vigo twice, Ferrol, Las Palmas,
   Falmouth's west edge, Hyères, Leghorn, the Aeolian islands): owned in
   `tools/audit_chart_known.yaml` by this package, with that reason. A level-2 line cannot be
-  bent to meet another grid's shore; the two lines are the one coast at two grains;
+  bent to meet another grid's shore; the two lines are the one coast at two grains. And three
+  the list owned before no longer occur, the block now read a tile beyond the region's own:
+  channel-west's with channel-mid's (package 39a's) and the Ligurian sea's with the
+  Tyrrhenian's, both ways (package 79d's), all three taken out as the full sweep asks;
 - tests that count the lines or weigh the files (`test_chart.py`'s sum over the regions and
   the size budgets, `test_server.py`, `test_harbour.py`).
 Nothing in the game's play reads them. The lookout's land, the shore it names and every

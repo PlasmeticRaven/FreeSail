@@ -178,21 +178,6 @@ known:
   reason: the piece of the Tyrrhenian's tiles west of 8 E between 40.56 and 40.99 N, which no region's bounds hold; the tide region asinara-west since package 111 (the lead's ruling), its tide Porto Torres's and Carloforte's, its level still the eleven's
   owner: package 79d
   most: 163840
-- key: b-coast:channel-west/channel-mid
-  place: 48°42.9′N 2°56.0′W
-  reason: each region's coast is drawn from its own block's field; the two miss each other by a cell or two at the seam column
-  owner: package 39a
-  most: 1
-- key: b-coast:ligurian-sea/tyrrhenian
-  place: 40°59.2′N 8°15.5′E
-  reason: each region's coast is drawn from its own block's field; the two miss each other by about 150 m at the Ligurian sea's south row edge
-  owner: package 79d
-  most: 1
-- key: b-coast:tyrrhenian/ligurian-sea
-  place: 40°59.2′N 8°15.4′E
-  reason: 'the other end of the same miss: the Tyrrhenian''s line at the Ligurian sea''s south row edge meets none of the Ligurian sea''s'
-  owner: package 79d
-  most: 1
 - key: b-coast:biscay-south
   place: 42°20.2′N 8°49.0′W
   reason: level 2's line ends where a harbour patch's level-3 tiles take the coast on (the coast traced from level 3 inside the patches), and level 3 holds the shore there more than a cell and a half of level 2 from where level 2 held it
