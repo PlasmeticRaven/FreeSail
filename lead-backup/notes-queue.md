@@ -2039,3 +2039,6 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - CHECK-IN 16:59 read. 2159 (jobs started 16:02): green Linux 1 (41 min), Windows 0, Windows 1 (49 min); running Linux 0, Linux 2, Windows 2 (57 min and going). 2163 (jobs started 16:15-16:24): Windows 1 green; five running. Builders' push checks running too: 2158 (138 hash A), 2161 (words' hash), 2164 (128 count), 2165 (keys), 2166 (pkg-142).
 - 148's code reader: verdict not in.
 - CHECK-IN RE-ARMED for 17:16 UTC (trig_01EKPeYe3rz22xWKAk4cFauG), 15 min, one chain.
+
+== 18 Dec, written 17:01 UTC ==
+- PRE-STAGED in $S/wtgate on trunk 66f92507: trial commit of 148 (tree 95bef34b; differs from the rehearsal's 6ae7b607 in docs only) + P-9 STAGED on top (tree ac50f953; differs from 02a5faf9 in docs only: my docs + the documents' 39 files; TuningNotes auto-merged and identical). Lint clean; gen 24 of 24; collects 12,222 with --slow, exit 0 (the timing table's refresh notice only). So when 2159 is green: merge in /home/user/FreeSail and expect trees 95bef34b (after 148) and ac50f953 (after P-9) but for any docs I add in between. If 148 is held: P-9 alone on the trunk, compare its seven files with 71e2a387's.
