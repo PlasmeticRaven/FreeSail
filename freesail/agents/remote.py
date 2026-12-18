@@ -88,6 +88,7 @@ import json
 import secrets
 import threading
 import time
+import weakref
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -98,6 +99,7 @@ from freesail.agents import harness as harness_mod
 from freesail.agents.agent import (
     A_GLASS_S,
     CADENCES,
+    CAPTAIN,
     SESSION_PLAY,
     STATION_FACTORIES,
     SamplingPolicy,
@@ -334,6 +336,9 @@ class Seat:
     # the ship's before it); the seat is filed by its harness's identity once it has one
     # (package 82b), and the address is only what the door's calls name
     address: str = ""
+    # the launch a player began from the harbour through a command-line agent (package
+    # 148): the seating is that one session's, found again by this key and by nothing else
+    harbour_mcp: str = ""
 
     @property
     def ident(self) -> str:
@@ -451,6 +456,8 @@ class Desk:
         self.changed = changed or (lambda: None)
         self.today = today
         self.seats: dict[str, Seat] = {}
+        self._mcp_game: tuple[weakref.ReferenceType[World], str] | None = None
+        self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
         # the regatta's rule (package 44; spec M6 §21): a model whose consent is not on
         # record (no record that proceeds, a re-ask or a drill due) is refused in words,
         # and no consent conversation is begun; the question is put in a game, not a race
@@ -474,6 +481,65 @@ class Desk:
         root = world_of(world)
         if root is not None and root not in harness_mod.DEFAULT_SAVERS:
             harness_mod.DEFAULT_SAVERS[root] = self._default_save
+
+    def mcp_game_key(self, world: World) -> str:
+        """A key made once a voyage and given only to the bridges the harbour starts for the
+        director's seats through a command-line agent: a door must show it to be admitted
+        to such a seat, so that no other client takes one by its number alone."""
+        if self._mcp_game is None or self._mcp_game[0]() is not world:
+            self._mcp_game = weakref.ref(world), _new_key()
+        return self._mcp_game[1]
+
+    def reserve_harbour_mcp(self, station: str, ship: str, model: str) -> str:
+        """A launch the player begins from the harbour through a command-line agent: bound
+        to one voyage, station and model, and answered with the key its bridge must show."""
+        with self.lock:
+            parent = world = self.world()
+            vessel_id = ""
+            if ship:
+                from freesail.world.crews import station_world
+
+                try:
+                    vessel, world = station_world(parent, ship)
+                except ValueError as e:
+                    raise DeskError(404, str(e)) from None
+                vessel_id = str(vessel.id)
+            station, make = station_factory(world, station)
+            if make is None:
+                raise DeskError(404, f"There is no station '{station}' aboard.")
+            self._check_player_station(parent, world, station)
+            for voyage, name, vessel, _model in self._harbour_mcp.values():
+                if voyage is parent and (name, vessel) == (station, vessel_id):
+                    raise DeskError(409, "A session is already starting or in play here.")
+            if any(
+                seat.world is world and seat.station == station and not seat.released
+                for seat in self.seats.values()
+            ):
+                raise DeskError(409, "A model is already taking or holding this station.")
+            key = _new_key()
+            self._harbour_mcp[key] = parent, station, vessel_id, model
+            return key
+
+    @staticmethod
+    def _check_player_station(parent: World, world: Any, station: str) -> None:
+        player = getattr(parent, "player_seat", None)
+        if player is not None and not player.agent.released:
+            held = player.world is world and player.station.name == station
+        else:
+            held = world is parent and station == CAPTAIN
+        if held:
+            raise DeskError(409, "This station is held by the player.")
+
+    def harbour_mcp_seat(self, launch: str) -> Seat | None:
+        """Find the seat this specific child obtained, even after a new voyage starts."""
+        return next((seat for seat in self.seats.values() if seat.harbour_mcp == launch), None)
+
+    def close_harbour_mcp(self, launch: str) -> None:
+        with self.lock:
+            self._harbour_mcp.pop(launch, None)
+            seat = self.harbour_mcp_seat(launch)
+            if seat is not None and not seat.released:
+                self.release(seat.station, "its session ended", seat.key, seat.ship)
 
     def _default_save(self, world: Any, reason: str) -> str:
         from freesail.core import replay as replay_mod
@@ -512,8 +578,12 @@ class Desk:
             raise DeskError(400, f"There is no door '{door}'; the doors: {', '.join(DOORS)}.")
         asked_kind = str(body.get("session_kind") or "play").lower()
         ship = " ".join(str(body.get("ship") or "").split())
+        launch = str(body.get("harbour_mcp") or "")
         with self.lock:
             world = parent = self.world()
+            entry = self._harbour_mcp.get(launch)
+            if launch and (door != "mcp" or entry is None or entry[0] is not parent):
+                raise DeskError(409, "This launch has no matching station in this game.")
             vessel_id = ""
             if ship:
                 # a station on another ship (package 43; spec M6 §20): her own World,
@@ -533,6 +603,8 @@ class Desk:
                     f"There is no station '{name}' aboard; the stations: "
                     f"{', '.join(stations_aboard(world))}.",
                 )
+            if entry is not None and entry[1:] != (name, vessel_id, model_name):
+                raise DeskError(409, "This launch has no matching station in this game.")
             if vessel_id:
                 # a seat at the captain of a hull adversarial to a human (package 74, item
                 # 6; the design's §6): refused in words before any station is made or any
@@ -547,7 +619,23 @@ class Desk:
             # seat's budget; any other is admitted as before
             from freesail.world import seats as seats_mod
 
+            number = body.get("mcp_seat")
+            reserved = seats_mod.codex_reservation(parent, vessel_id, name)
+            if number is not None or reserved is not None:
+                if (
+                    door != "mcp"
+                    or reserved is None
+                    or type(number) is not int
+                    or reserved["number"] != number
+                    or reserved["model"] != model_name
+                    or body.get("mcp_game") != self.mcp_game_key(parent)
+                ):
+                    raise DeskError(409, "This station requires a matching open MCP reservation.")
             director_seat = seats_mod.match(parent, vessel_id, name, model_name) or ""
+            if launch:
+                self._check_player_station(parent, world, name)
+                if director_seat:
+                    raise DeskError(409, "This station is reserved for a director's seat.")
             # the kind of session the station is told, from what is true of it (package
             # 42b): a race at the regatta; a captain, of this ship or another, has no human
             # captain at its prompt
@@ -560,8 +648,10 @@ class Desk:
             seat = self.seat_at(name, ship)
             if seat is not None and seat.parent is not None and seat.parent is not parent:
                 seat = None  # the game was replaced (the console's replay): a new seat
-            reconnected = _reconnected(seat, model_name)
+            reconnected = not launch and reserved is None and _reconnected(seat, model_name)
             if seat is not None and not seat.released:
+                if reserved is not None or launch or seat.harbour_mcp:
+                    raise DeskError(409, "An MCP client is already connected to this seat.")
                 if seat.model_name != model_name:
                     raise DeskError(
                         409,
@@ -621,6 +711,7 @@ class Desk:
                 parent=parent,
                 budget_tokens=int(budget) if budget else None,
                 address=key_name,
+                harbour_mcp=launch,
             )
             ask_again = bool(body.get("ask_again"))
             opted_out = decided.ask_again and not ask_again
@@ -655,6 +746,12 @@ class Desk:
                 words = not_on_record_words(model_name, why)
                 self.say(f"FreeSail: {words}")
                 raise DeskError(403, words)
+            if kind and reserved is not None:
+                raise DeskError(
+                    403,
+                    f"{why} Complete the consent step at a regular game door before joining "
+                    "the director's MCP seat.",
+                )
             if kind:
                 self._begin_consent(
                     seat,
@@ -839,9 +936,12 @@ class Desk:
         if seat.director_seat and seat.parent is not None:
             # admitted under the seat (package 67): its budget counted from here, an input
             # after the seating so that a replay counts from the same point
+            from freesail.world.orders import director_seats
             from freesail.world.seats import admit
 
-            held = admit(seat.parent, seat.director_seat, samples_at)
+            held = director_seats(seat.parent).get(seat.director_seat)
+            if held is not None and (held.get("door") != "codex" or "admitted" not in held):
+                held = admit(seat.parent, seat.director_seat, samples_at)
             if held is not None:
                 seat.words = (
                     f"{seat.words} Admitted under the director's seat: "
@@ -1732,6 +1832,9 @@ class GameClient:
         cadence: str = "",
         pictures: bool | None = None,
         budget_tokens: int | None = None,
+        mcp_seat: int | None = None,
+        mcp_game: str = "",
+        harbour_mcp: str = "",
     ) -> dict[str, Any]:
         body: dict[str, Any] = {
             "model_name": model_name,
@@ -1755,6 +1858,11 @@ class GameClient:
             body["pictures"] = bool(pictures)
         if budget_tokens:
             body["budget_tokens"] = int(budget_tokens)  # where the fold is counted (67)
+        if mcp_seat is not None:
+            body["mcp_seat"] = mcp_seat
+            body["mcp_game"] = mcp_game
+        if harbour_mcp:
+            body["harbour_mcp"] = harbour_mcp
         # the answer carries the turns from where this door starts reading (the start, or
         # the brief sent again when it attaches) and the index to read on from
         self.key = ""
