@@ -201,7 +201,10 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # package 58b: 864 lines and 4cb58e9ec1ab55c0, aground at 41415; the tree before it
 # (872aa61) gives 857 and cefe2cf5136fb4d9, aground at 44332 (the pin was stale before 58b)
 # package 127: 26 turn-waits, 1 fill-away (1722 before), the states unmoved
-TRIAL_STATION_GALE_LINES = 1749  # package 88 (1014 on c168c51, aground 42394; 909 at 57)
+# package 88 (1014 on c168c51, aground 42394; 909 at 57); 1750 for 1749 by the lead's nudge 263:
+# the standing order's `shorten sail` refused at 38935 says what she stands under, which has
+# changed since its last refusal, where the list's lines were the same words and went unsaid
+TRIAL_STATION_GALE_LINES = 1750
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -223,7 +226,12 @@ TRIAL_STATION_GALE_DIGEST = (
     # 'tack ship' and the same work, which the hands are still at." is "... behind 'tack ship',
     # which the hands are still at, and the same work, which waits for hands." (56026), and
     # "... behind 'wear ship', which the hands are still at." ends "which waits its turn." (57874)
-    "6e199c2f176f357e"
+    # Package 90, the gale's refusal (the lead's nudges 263 and 264, carried fault 137): the
+    # standing orders' and the captain's rule's `shorten sail` refused at 11763, 15060, 25124 and
+    # 41880 say what she stands under and the order that serves, where they listed the list's lines,
+    # and one more such refusal is said at 38935 (1750 lines for 1749, every other line at the same
+    # tick): 6e199c2f176f357e on `92daa36f`, 8ac90700552d60f1 now
+    "8ac90700552d60f1"
 )
 
 
