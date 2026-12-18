@@ -18,7 +18,8 @@ it told the page and every station what the deck could not. So, at the door:
 - **The salt** is drawn at random when it is first wanted, outside the rules' random numbers,
   and kept on the game's World: in its save (`sail_salt`), in its checkpoint (the World's own
   state) and read again by a replay, so that a replay serves the keys the play served. A save
-  without one is given one when it is loaded, and keeps it.
+  without one has one drawn at the first key served from it or at its next save, whichever
+  comes first, and keeps it from then (the lead's nudge 291, (b): not at its loading).
 - **What comes back** (`door_order`): an order given at a page or a station names a sail by
   her key (put into the lookout's own words for her), by the name the deck knows her by, or by
   the lookout's words; a vessel's id, or a name the deck has not had, is refused in the
