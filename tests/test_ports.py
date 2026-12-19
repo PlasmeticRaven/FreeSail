@@ -2290,8 +2290,11 @@ def test_a_crewed_stranger_in_carrick_road_deals_with_the_port_by_her_own_boat()
     cap = crew.people.captain
     # fault 135: she now anchors where she lay, in Carrick Road, and her boat is back inside
     # the noon sight's window; before, her plan sailed her six minutes toward the sea and
-    # she anchored nearer the quay. Her captain goes ashore once he is no longer at the
-    # sight (a captain at anchor held by the sight is carried fault 138)
+    # she anchored nearer the quay. A WORK-ROUND of carried fault 138 (a captain at anchor
+    # in port held by the noon sight), by the lead's ruling (a) of 18 December, 10:37 UTC:
+    # `go ashore` is given once her captain is no longer at the sight, waiting up to an
+    # hour. When fault 138 is mended (her captain at anchor in port is not at the sight),
+    # this wait ends at once and is to be taken out with that mend
     for _ in range(60):
         if not cap.occupied:
             break

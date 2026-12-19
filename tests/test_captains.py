@@ -288,6 +288,38 @@ def test_fault_135_the_edge_of_the_rule_is_half_a_mile_from_the_anchorage(side):
         _the_trunks_plan(words)
 
 
+def test_fault_135_land_between_her_and_the_anchorage_is_not_arrived():
+    """The lead's list of 18 December, 22:46 UTC (MAY 1): "arrived" is a straight half mile,
+    and a ship within it across a point of land is not arrived; the plan is as it was. At
+    Bougie, a third of a mile east of the anchorage's mark (bearing 100), in water fit for a
+    brig and in the half mile, the line to the mark crosses the cape: not arrived. Without
+    the land's test she was planned the anchorage alone, across the cape."""
+    from freesail.world.regimes import BerthFigures
+
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 10, 0),
+        wind_from_deg=270.0,
+        wind_speed_kn=14.0,
+        gustiness=0.0,
+        variability=0.0,
+        position={"lat_deg": 36.75513, "lon_deg": 5.10825},
+        region="sardinian-sea",
+        ports=["bougie"],
+    )
+    w = make_world(7, SCHOONER, sc)
+    port = w.dealings.ports["bougie"]
+    at = Position(36.75513, 5.10825)
+    brig = BerthFigures(draught_m=3.5, length_m=26.8, cable_m=219.456)
+    planner = C.Planner(w)
+    mark = planner._anchorage_leg(port).position
+    assert _nm(at, mark) <= 0.5
+    shore = w.chart.line_shore(at, mark, 0.0)
+    assert shore is not None and shore[2]  # the cape lies between
+    assert not planner.arrived(port, at, brig)
+    legs = planner.legs_for(C.read_intent(w, "bound for Bougie"), at, "", brig)
+    assert not planner.found_arrived and len(legs) > 1, [lg.words for lg in legs]
+
+
 def test_fault_135_without_her_figures_her_water_is_unknown_and_the_plan_is_the_trunks():
     """A caller that gives the planner no figures of hers (a far brain, the passage laid
     by `ships.plan_for`) is given the plan as it always was: nothing is known of the water
@@ -360,6 +392,16 @@ def test_fault_135_a_brig_where_the_fly_lies_comes_to_an_anchor_where_she_lies(w
     hull = w.hulls[str(fly.id)]
     plans = [x.text for x in hull.log if x.kind == "captain.plan"]
     assert plans and plans[0].endswith("plan for bound for Falmouth: Carrick Road."), plans
+    # where she lies, in the second her captain plans: no course shaped for the mark, the
+    # order to come to an anchor given with the plan (the lead's reader, 18 December: with
+    # the arrived branch's `_leg_reached` taken out she shaped for the mark and anchored a
+    # tick later, and nothing here told the two apart)
+    planned = next(x.tick for x in hull.log if x.kind == "captain.plan")
+    ordered = [
+        x.tick for x in hull.log if x.kind == "order.accepted" and "coming to an anchor" in x.text
+    ]
+    assert ordered and ordered[0] == planned, (planned, ordered)
+    assert not [x.text for x in hull.log if x.kind == "helm.set" and "Carrick Road" in x.text]
     anchored = [x for x in hull.log if x.kind == "ship.anchored"]
     assert anchored and any(x.kind == "ship.brought_up" for x in hull.log)
     assert not [x.text for x in hull.log if x.kind == "ship.aground"]

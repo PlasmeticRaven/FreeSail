@@ -47185,3 +47185,13 @@ Without figures the plan is the trunk's. No new number is introduced.
 - `test_ports`, the stranger: 1.40 nm from the quay under A, 1.15 nm on the trunk. Her boat is back at 11:44:01 under A, 11:37:01 on the trunk. The ruling (a) edit of 10:37 is kept.
 
 These are for the lead's reader to pass.
+
+**The lead's list of 18 December, 22:46 UTC, ruled at 23:55 UTC:**
+- **The far order:** `ships.port_course` hands the planner her figures (`brains.berth_figures_of`), so a far-detail ship ordered for the port she lies in is not sent to sea and back. Its truth is in `tests/test_crews.py`.
+- **The land between:** `Planner.arrived` reads no ship arrived where the line to the anchorage crosses the land (`Chart.line_shore`). Its truth is at Bougie.
+- **Read once:** `Planner.found_arrived` gives the captain the planner's own finding, so the circle is read once a planning.
+- **The let-go pinned:** the sailed truths assert that the order to come to an anchor comes in the plan's own second.
+- **The work-round named:** `tests/test_ports.py`'s wait now says it is a work-round of carried fault 138.
+- **Carried, the remainder of fault 135** (report, section 10): a far body lying in her port, bound for it, whose brain sets her departure to it. Both roads were tried and failed: one less safe than the trunk, one unmaking the take-up tests' world.
+- **No pinned day or passage moved.**
+

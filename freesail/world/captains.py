@@ -1429,6 +1429,10 @@ class Planner:
 
     def __init__(self, world: Any) -> None:
         self.world = world
+        # whether the last plan laid (`legs_for`) was the anchorage alone because she had
+        # arrived where she lies (fault 135): read by the captain, so that the circle's
+        # depth is read once a planning (the lead's list of 18 December, 22:46 UTC, MAY 2)
+        self.found_arrived = False
 
     # -- the ports' tracks -----------------------------------------------------------
 
@@ -1622,6 +1626,7 @@ class Planner:
         figures: BerthFigures | None = None,
     ) -> list[Leg]:
         legs: list[Leg] = []
+        self.found_arrived = False
         port_from = self._port(departing) if departing else None
         if port_from is not None:
             legs += self._port_track(port_from, "to_sea")
@@ -1640,6 +1645,7 @@ class Planner:
             return legs
         port_to = self._port(intent.destination)
         if port_to is not None and port_from is None and self.arrived(port_to, start, figures):
+            self.found_arrived = True
             return [self._anchorage_leg(port_to)]
         if port_to is not None:
             approach = self._port_track(port_to, "from_sea")
@@ -1696,7 +1702,8 @@ class Planner:
         lays a berth by (`regimes.floats_on_her_circle`: a fathom under her keel over her
         whole swinging circle at the lowest of the tide, `BERTH_UNDER_KEEL_M`). Without
         her figures nothing is known of her water, and she has not arrived: the plan
-        stands as it always was."""
+        stands as it always was. Nor has she arrived where the straight line to the
+        anchorage crosses the land."""
         from freesail.world.regimes import BERTH_UNDER_KEEL_M, floats_on_her_circle
 
         if figures is None:
@@ -1706,6 +1713,13 @@ class Planner:
             return False
         leg = self._anchorage_leg(port)
         if bearing_and_distance(at, leg.position)[1] > leg.reached_nm * units.NAUTICAL_MILE:
+            return False
+        # no land between her and the anchorage (the lead's list of 18 December, 22:46 UTC,
+        # MAY 1): across a spit or a mole she has not arrived, and the plan is as it was. The
+        # chart's own test of a line against the land (`Chart.line_shore`, which does not try
+        # the first cable for a crossing)
+        shore = chart.line_shore(at, leg.position, 0.0)
+        if shore is not None and shore[2]:
             return False
         tide = getattr(self.world, "tide", None)
         return floats_on_her_circle(chart, tide, at, figures, BERTH_UNDER_KEEL_M)
@@ -4587,13 +4601,7 @@ class Captain(Judgement):
             data={"legs": [lg.to_dict() for lg in self.legs]},
         )
         self._reload_leg_book()
-        port = planner._port(self.intent.destination) if not departing else None
-        return (
-            port is not None
-            and len(self.legs) == 1
-            and self.legs[0].kind == "anchorage"
-            and planner.arrived(port, start, figures)
-        )
+        return planner.found_arrived and bool(self.legs)
 
     def _berth_figures(self) -> BerthFigures | None:
         """Her figures for a berth (`regimes.figures_of_ship`), by which the planner reads
