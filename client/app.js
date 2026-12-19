@@ -165,7 +165,7 @@
   // SCENE_EYE_M beyond her middle, the air hazing what lies beyond her. They cast no shadow (step
   // 12's), nor are they lit by her lanterns. Its address switch: `&ships=0` none drawn (the pilot's
   // key e is not carried, nudge 206).
-  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true };
+  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true, filesWords: "" };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
   var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn as before.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
@@ -575,6 +575,12 @@
           C.asking = false;
           if (!served) return C.none ? null : askFailed(C.tries, Date.now());
           C.tries = {};
+          // a heights tile the game could not read: the files' fault, said once on the panel in
+          // the game's words and not the ship's (nudge 293); its coast comes as the stand-in
+          if (served.files && !glView.filesWords) {
+            glView.filesWords = String(served.files);
+            noticeGL();
+          }
           var from = C.runs[served.tick] || C.run;
           C.drawn = { served: served, from: from.slice(), mesh: null, turn: 0, at: [0, 0] };
           if (glView.on) drawShip();
@@ -992,13 +998,17 @@
   }
 
   /** The panel's notices: the view asked for and not drawn (the browser gives no WebGL2, or the
-   *  view would not start in it, or it has taken its context back for now), and on a line of its
-   *  own the orbit's words while it orbits, until its eye is first moved; each hidden otherwise. */
+   *  view would not start in it, or it has taken its context back for now), and a heights tile the
+   *  game could not read (said once, nudge 293); and on a line of its own the orbit's words while
+   *  it orbits, until its eye is first moved; each hidden otherwise. */
   function noticeGL() {
     var box = $("ship-notice"), how = $("ship-orbit-words");
     if (!box) return;
     var none = glView.failed ? GL_FAILED_WORDS : GL_NONE_WORDS;
     var words = glView.on ? (glView.none ? none : glView.lost ? GL_LOST_WORDS : "") : "";
+    if (glView.on && glView.filesWords) {
+      words = words ? words + " " + glView.filesWords : glView.filesWords;
+    }
     if (box.textContent !== words) box.textContent = words;
     box.hidden = !words;
     if (!how) return;

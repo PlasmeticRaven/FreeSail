@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import base64
 import math
+import re
 import threading
 import weakref
 from collections import OrderedDict
@@ -77,6 +78,16 @@ _BLOCKS: weakref.WeakKeyDictionary[Any, OrderedDict[tuple[str, int, int], tuple]
     weakref.WeakKeyDictionary()
 )
 _BLOCKS_LOCK = threading.Lock()
+# the blocks whose heights tile could not be read, by chart: each block's words (nudge 293)
+_UNREAD: weakref.WeakKeyDictionary[Any, dict[tuple[str, int, int], str]] = (
+    weakref.WeakKeyDictionary()
+)
+# the words the page says once where a heights tile cannot be read: a fault of the game's files,
+# said as one and not in the ship's voice (the lead's nudge 293)
+FILES_WORDS = (
+    "The game's files want mending ({why}): the land's heights there could not be read, so that "
+    "coast is drawn as a low, even stand-in shore."
+)
 
 
 def _layer(chart: Any, key: str) -> Any:
@@ -113,7 +124,13 @@ def _read_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...
 def _block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
     """One block, kept: the cache taken and changed under its own lock, since asks made outside
     the game's lock run together (the lead's nudge 291, should (e)); a block is read outside it,
-    and two asks reading the same block at once each read the same figures."""
+    and two asks reading the same block at once each read the same figures. A block whose
+    heights tile cannot be read (a `ChartError`: damaged, or listed and not on the disk) is the
+    chart's land with no height built, so that its coast is the stand-in shore and never open
+    sea, and the fault is kept to be said (nudge 293). A block lies within one tile (`BLOCK`
+    divides the tile's cells), so the stand-in is that tile's alone."""
+    from freesail.world.chart import ChartError
+
     k = (key, br, bc)
     with _BLOCKS_LOCK:
         kept = _BLOCKS.setdefault(chart, OrderedDict())
@@ -121,7 +138,12 @@ def _block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
         if got is not None:
             kept.move_to_end(k)
             return got
-    got = _read_block(chart, key, br, bc) if key == "2" else _reader_block(chart, key, br, bc)
+    try:
+        got = _read_block(chart, key, br, bc) if key == "2" else _reader_block(chart, key, br, bc)
+    except ChartError as e:
+        got = _unread_block(chart, key, br, bc)
+        with _BLOCKS_LOCK:
+            _UNREAD.setdefault(chart, {})[k] = _files_why(e)
     with _BLOCKS_LOCK:
         kept = _BLOCKS.setdefault(chart, OrderedDict())
         kept[k] = got
@@ -131,14 +153,64 @@ def _block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
     return got
 
 
+def _unread_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
+    """A block whose heights tile cannot be read: no height, the chart's own land at each cell's
+    centre (its depth tiles, which the heights do not touch), and no layer built, so that the
+    stand-in shore is drawn on it."""
+    from freesail.world.chart import HEIGHT_LAYERS
+    from freesail.world.geo import Position
+
+    step, offset = HEIGHT_LAYERS[key]
+    r0, c0 = br * BLOCK, bc * BLOCK
+    level = _level_of(chart, step)
+    if level is not None:
+        land, _whole = level.land_window(r0, r0 + BLOCK, c0, c0 + BLOCK)
+        land = np.asarray(land, dtype=bool)
+    else:
+        land = np.zeros((BLOCK, BLOCK), dtype=bool)
+        for i in range(BLOCK):
+            lat = (r0 + i + offset) * step / 3600.0 - 90.0
+            for j in range(BLOCK):
+                lon = (c0 + j + offset) * step / 3600.0 - 180.0
+                e = chart.elevation_at(Position(lat, lon))
+                land[i, j] = e is not None and e >= 0.0
+    heights = np.full((BLOCK, BLOCK), np.nan, dtype=np.float32)
+    return heights, land, np.zeros((BLOCK, BLOCK), dtype=bool)
+
+
+def _files_why(e: Exception) -> str:
+    """Which tile could not be read, by its layer alone, and whether it is damaged or missing:
+    not by where the game is installed, nor by its name or the chart's reason, which may hold
+    its corner in arc-seconds and so a place the page is not served."""
+    words = str(e)
+    layer = re.search(r"/([^\s/]+)/[^\s/]+\.npz", words)
+    how = "missing" if "not on the disk" in words else "damaged"
+    return f"a heights tile of layer {layer.group(1) if layer else 'unknown'} is {how}"
+
+
+def _unread_said(chart: Any, asked: set[tuple[str, int, int]]) -> str | None:
+    """The files' words for the blocks of an ask whose heights could not be read, or None."""
+    with _BLOCKS_LOCK:
+        unread = _UNREAD.get(chart) or {}
+        why = sorted({unread[k] for k in asked if k in unread})
+    return FILES_WORDS.format(why="; ".join(why)) if why else None
+
+
 def _reader_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
     r0, c0 = br * BLOCK, bc * BLOCK
     w = chart.land_heights_window(key, r0, r0 + BLOCK, c0, c0 + BLOCK)
     return w.heights, w.land, w.built
 
 
-def _sample(chart: Any, key: str, lat: np.ndarray, lon: np.ndarray) -> tuple[np.ndarray, ...]:
-    """The layer `key` at each point, by the nearest of its samples: (heights, land, built)."""
+def _sample(
+    chart: Any,
+    key: str,
+    lat: np.ndarray,
+    lon: np.ndarray,
+    asked: set[tuple[str, int, int]] | None = None,
+) -> tuple[np.ndarray, ...]:
+    """The layer `key` at each point, by the nearest of its samples: (heights, land, built); each
+    block read added to `asked`."""
     layer = _layer(chart, key)
     step, offset = (layer.step_sec, layer.offset) if layer is not None else (3.0, 0.5)
     r = np.rint((lat + 90.0) * 3600.0 / step - offset).astype(np.int64)
@@ -149,6 +221,8 @@ def _sample(chart: Any, key: str, lat: np.ndarray, lon: np.ndarray) -> tuple[np.
     br, bc = r // BLOCK, c // BLOCK
     for b_r, b_c in {(int(x), int(y)) for x, y in zip(br.ravel(), bc.ravel(), strict=True)}:
         h, la, bu = _block(chart, key, b_r, b_c)
+        if asked is not None:
+            asked.add((key, b_r, b_c))
         at = (br == b_r) & (bc == b_c)
         i, j = r[at] - b_r * BLOCK, c[at] - b_c * BLOCK
         heights[at], land[at], built[at] = h[i, j], la[i, j], bu[i, j]
@@ -239,6 +313,7 @@ def coast_from(
     rises = _rises(chart, lat0, lon0, reach)
     one_s = _layer(chart, "1s")
     rings: list[dict[str, Any]] = []
+    asked: set[tuple[str, int, int]] = set()
     inner = 0.0
     for half, cell, key, sub in RINGS:
         half = min(half, math.ceil(reach / cell) * cell)
@@ -253,7 +328,7 @@ def coast_from(
         north = np.repeat(north[:, None], n * sub, axis=1)
         east = np.repeat(((centres[:, None] + offs[None, :]).ravel())[None, :], n * sub, axis=0)
         lat, lon = lat0 + north / M_PER_DEG, lon0 + east / kx
-        heights, land, built = _sample(chart, key, lat, lon)
+        heights, land, built = _sample(chart, key, lat, lon, asked)
         kind = np.where(land, np.where(built, BUILT, STAND_IN), NONE).astype(np.uint8)
         # built and no height: ground between the tides, the depth tiles' own height there
         between = (kind == BUILT) & np.isnan(heights)
@@ -301,7 +376,11 @@ def coast_from(
             }
         )
         inner = half
-    return {"tick": int(tick), "rings": rings}
+    out: dict[str, Any] = {"tick": int(tick), "rings": rings}
+    files = _unread_said(chart, asked)
+    if files:
+        out["files"] = files  # said once by the page (nudge 293)
+    return out
 
 
 def _met_at_the_edge(

@@ -355,3 +355,125 @@ def test_asks_made_together_read_the_coast_as_one_ask_does(cartagena, monkeypatc
     with ThreadPoolExecutor(max_workers=8) as pool:
         together = list(pool.map(lambda _i: V.coast_from(*asked), range(8)))
     assert all(t == alone for t in together)
+
+
+# ---------------------------------------------------------------------------
+# A damaged heights tile (the lead's nudge 293)
+# ---------------------------------------------------------------------------
+
+
+def _spoiled_chart(
+    tmp_path, region: str, lat: float, lon: float, keys=("1s", "2"), within_m: float = 3500.0
+):
+    """A copy of the chart the region is sailed on (`chart_holding`) under `tmp_path`, never
+    `data/`: its heights tiles copied, the rest linked, and in each layer of `keys` every tile
+    under the square `within_m` about (lat, lon) spoiled by one byte flipped (its SHA-256 then
+    not the manifest's, met as a `ChartError` when it is first read). The chart reading the copy,
+    and the spoiled tiles' names."""
+    import copy
+    import shutil
+
+    from freesail.world.chart import HEIGHT_TILE_CELLS, Chart, chart_holding, load_manifest
+
+    charts = ROOT / "data" / "charts"
+    root = tmp_path / "charts"
+    shutil.copytree(charts / "heights", root / "heights")
+    for sub in ("tiles", "features", "coast", "overrides", "works"):
+        if (charts / sub).exists():
+            (root / sub).symlink_to(charts / sub)
+    manifest = copy.deepcopy(load_manifest(charts))
+    name_of_chart = chart_holding(region)
+    clean = Chart(name_of_chart, manifest, root)
+    spoiled = []
+    dlat = within_m / V.M_PER_DEG
+    dlon = dlat / math.cos(math.radians(lat))
+    for layer in clean.heights:
+        if layer.key not in keys:
+            continue
+        n, span = HEIGHT_TILE_CELLS, int(round(layer.span_sec))
+        tiles = set()
+        for la in (lat - dlat, lat, lat + dlat):
+            for lo in (lon - dlon, lon, lon + dlon):
+                fr, fc = layer.global_index(la, lo)
+                tiles.add((int(math.floor(fr)) // n, int(math.floor(fc)) // n))
+        for ty, tx in sorted(tiles):
+            name = f"{-90 * 3600 + ty * span}_{-180 * 3600 + tx * span}"
+            path = root / "heights" / layer.key / f"{name}.npz"
+            if not path.exists():
+                continue  # no tile built there
+            data = bytearray(path.read_bytes())
+            data[len(data) // 2] ^= 0xFF
+            path.write_bytes(bytes(data))
+            spoiled.append(name)
+    assert spoiled
+    return Chart(name_of_chart, manifest, root), spoiled
+
+
+def test_a_damaged_heights_tile_draws_its_coast_by_the_stand_in_and_says_so_as_the_files(
+    cartagena, tmp_path
+):
+    """Nudge 293, the view: a heights tile whose bytes are spoiled is met mid-game as a
+    `ChartError` by the coast's ask. The ask does not die, and that tile's coast is not open sea:
+    within three kilometres of her every cell served as land from the whole chart is served as
+    land from the spoiled copy, the built heights now the stand-in shore. The fault is served in
+    the game's words as the files' (`FILES_WORDS`), naming the layer and not the tile, whose name
+    is its corner in arc-seconds; the page says it once (`test_ship_gl_ships`)."""
+    w, served = cartagena
+    assert "files" not in served
+    clean = _rings(served)[0]
+    w.chart, names = _spoiled_chart(tmp_path, "mediterranean-west", *OFF_CARTAGENA)
+    damaged = V.coast_view(w)
+    words = damaged.get("files")
+    assert words and words.startswith("The game's files want mending (")
+    assert "a heights tile of layer 1s is damaged" in words, words
+    assert not any(n in words or n.split("_")[0] in words for n in names), words
+    # the near ring as the whole chart served it (a ring with no land in it is not served)
+    near = next((r for r in _rings(damaged) if r["cell_m"] == clean["cell_m"]), None)
+    assert near is not None and near["n"] == clean["n"], "open sea served where the land is"
+    n, cell = near["n"], near["cell_m"]
+    centres = (np.arange(n) + 0.5) * cell - near["half_m"]
+    close = np.hypot(centres[:, None], centres[None, :]) <= 3000.0
+    was_land = close & (clean["kind"] > V.NONE)
+    assert was_land.sum() > 50 and (clean["kind"][close] == V.BUILT).any()
+    assert (near["kind"][was_land] > V.NONE).all(), "open sea served where the land is"
+    assert (near["kind"][was_land] == V.STAND_IN).sum() > 50
+    assert not (near["kind"][close] == V.BUILT).any()
+    # asked again, the same one sentence: the page, not the game, says it once
+    assert V.coast_view(w)["files"] == words
+
+
+def test_a_damaged_heights_tile_leaves_the_lookouts_land_as_it_is(tmp_path, monkeypatch):
+    """Nudge 293, the lookout: the lookout reads the coast's outline and the chart's features,
+    and no heights tile (the coast view alone reads them, above), so a spoiled tile is never met
+    by her and she raises the land as she does with the chart whole: an hour off Cartagena, the
+    world made on the spoiled copy from the start, her log line for line the same, nothing raised
+    in error and nothing said of the files. Should her reading come to the heights (the plan's
+    step 14), this is the truth that holds her to the outline there and to saying the fault
+    once."""
+    from freesail.world import chart as chart_module
+
+    held = chart_module.chart_holding("mediterranean-west")
+    spoiled, _names = _spoiled_chart(tmp_path, "mediterranean-west", *OFF_CARTAGENA)
+    with pytest.raises(Exception, match="cannot be read"):  # the copy is spoiled, and met so
+        V._read_block(spoiled, "2", *_block_of(spoiled, "2", *OFF_CARTAGENA))
+    clean = _world(*OFF_CARTAGENA)
+    whole = chart_module.load_chart
+    monkeypatch.setattr(
+        chart_module,
+        "load_chart",
+        lambda name, *a, **k: spoiled if name == held else whole(name, *a, **k),
+    )
+    spoilt = _world(*OFF_CARTAGENA)
+    assert spoilt.chart is spoiled and spoilt.lookout.chart is spoiled
+    clean.run(3600)
+    spoilt.run(3600)
+    a = [(e.tick, e.kind, e.text) for e in clean.log]
+    b = [(e.tick, e.kind, e.text) for e in spoilt.log]
+    assert a == b
+    assert any("land" in t.lower() or "point" in t.lower() for _k, _kind, t in a), a[-5:]
+
+
+def _block_of(chart, key: str, lat: float, lon: float) -> tuple[int, int]:
+    layer = next(x for x in chart.heights if x.key == key)
+    fr, fc = layer.global_index(lat, lon)
+    return int(round(fr)) // V.BLOCK, int(round(fc)) // V.BLOCK

@@ -241,6 +241,53 @@ def test_a_failing_ask_is_asked_again_only_after_a_back_off_and_at_most_a_bound(
         pg.close()
 
 
+FILES_SAID = """(() => {
+  // every ask of the coast answered with no land and the files' words, each ask counted
+  const real = window.fetch;
+  window.__coastAsks = 0;
+  window.fetch = function (url) {
+    const u = String(url);
+    if (u.startsWith("/api/coast")) {
+      window.__coastAsks++;
+      const served = { tick: 0, rings: [], files: window.__filesWords };
+      return Promise.resolve(new Response(JSON.stringify(served), { status: 200 }));
+    }
+    return real.apply(this, arguments);
+  };
+})();"""
+FILES = (
+    "The game's files want mending (a heights tile of layer 1s is damaged): the land's heights "
+    "there could not be read, so that coast is drawn as a low, even stand-in shore."
+)
+
+
+def test_a_heights_tile_not_read_is_said_once_on_the_panel_in_the_files_words(gl_browser, gl_game):
+    """The lead's nudge 293, the view: where the game could not read a heights tile, the coast it
+    serves says so (`files`, the files' words, `test_coast_in_sight`), and the page says it once:
+    on the panel's notice line, in the game's words and not the ship's (not in the log), and not
+    again however often the coast is asked and served with it."""
+    from test_ship_gl import NOTICE
+
+    init = f"window.__filesWords = {FILES!r};" + FILES_SAID
+    pg = open_page(gl_browser, gl_game, "?view=webgl", width=900, height=600, init=init)
+    try:
+        gl_game.driver.go()
+        pg.wait_for_function("window.__coastAsks >= 3", timeout=20000)
+        gl_game.driver.hold()
+        pg.evaluate(TWO_FRAMES)
+        notice = pg.evaluate(NOTICE)
+        assert notice.count(FILES) == 1, notice
+        logged = pg.evaluate(
+            "[...document.querySelectorAll('#log-list *')].some(n => "
+            "n.textContent.includes('files want mending'))"
+        )
+        assert not logged
+        assert not pg.errors
+    finally:
+        gl_game.driver.hold()
+        pg.close()
+
+
 CURVED = """(d) => {
   const P = window.Projection, G = window.ShipGL, cv = document.getElementById('gl');
   const her = P.buildSkeleton(d.her.graph, d.her.snap);
