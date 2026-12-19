@@ -1,8 +1,8 @@
 # Carried fault 148: a game loaded and saved again is the same game
 
-Package 138's builder, 18 December. The lead's word of 21:35 UTC (`docs/dev/CarriedForward-M7.md` §4, item 148): the owner's save v3.1-1, loaded, saved again by this build and loaded again, parted between ticks 28077 and 28120, every order of the two visiting stations given twice. This hash is stacked on package 138's hash A (f2a710bd, on `claude/pkg-138`), which is not yet on the trunk; it does not hold hash B (carried fault 142, `claude/pkg-142`), and touches none of its files but `tests/conftest.py`'s slow list.
+Package 138's builder, 18 December. The lead's word of 21:35 UTC (`docs/dev/CarriedForward-M7.md` §4, item 148): the owner's save v3.1-1, loaded, saved again by this build and loaded again, parted between ticks 28077 and 28120, every order of the two visiting stations given twice. It is on `claude/pkg-138`, the trunk merged in at 74abd6f6 (which holds package 138's replay words and carried fault 142's mend).
 
-Python 3.11.18 in a 3.11 environment of my own, the container's default being newer. Every station in my scenes and tests is the scripted fake's; the owner's save stayed with the lead, who ran my two probes on it.
+Python 3.11.18 in a 3.11 environment of my own, the container's default being newer. Every station in my scenes and tests is the scripted fake's; the owner's save stayed with the lead, who ran my three probes on it.
 
 ## 1. What was found
 
@@ -103,7 +103,14 @@ Beside the replay's truths, in `tests/test_replies_placed.py`:
 
 ## 6. What ran
 
-SECTION RUNS.
+On e908eb68 (47653113 with the trunk at 74abd6f6 merged in; nothing of the code changed since), Python 3.11.18, this container's four cores, four workers:
+- Lint (`ruff check`, `ruff format --check`): clean.
+- The tests added or changed and the fast tests of the files the change touches and their readers (`test_replies_placed`, `test_replay`, `test_checkpoint`, `test_between_hulls`, `test_aboard_another`, `test_visitor_name`, `test_crews`, `test_take_up_at_anchor`, `test_laid_afloat`, `test_held_hulls`, `test_signals`, `test_knowledge`, `test_orders_places`, `test_rollup`, `test_health`, `test_people`, `test_seat_hook`, `test_officer`, `test_wardroom_doors`, `test_captain`, `test_world_orders`, `test_hulls`, `test_conftest_lists`, `test_extra_stores`, `test_boarding_checkpoint`): 441 passed.
+- The slow tests of the replay's files and of its direct consumers (`test_replies_placed`, `test_replay`, `test_checkpoint`, `test_between_hulls`, `test_aboard_another`, `test_visitor_name`, `test_console`, `test_director`): 38 passed.
+- The checkpoint's census and its neighbours (truths 7-605, 7-606, 7-607, every case): 70 passed. The World's new set (`_station_titles`) names nothing for the checkpoint's list.
+- Before the merge, on 47653113's code at d361c120 and after: the same files, 359 fast and 35 slow passed; the console's and director's 65; my reader's runs (§7).
+- Left out: both tiers whole (the lead's gate), and the slow tests of `World.submit`'s many other readers outside these files; the fingerprint test failed once only where I committed while it ran, and passes alone.
+- The push check: said in the message that names the hash.
 
 ## 7. Readers
 
@@ -125,3 +132,16 @@ The plants (each mend taken out in turn, the 7-997 truths run): every one caught
 Its runs at d361c120: test_replay, test_checkpoint, test_between_hulls, test_aboard_another and test_replies_placed with the slow tier, 106 passed; nine more files' fast tests (people, officer, wardroom doors, director, captain, world orders, places, signals, hulls) passed. Its residual, not settled: an act made in the same frame after its own harness moved would carry the old station's name and be skipped as a sure parting; it found no path where a station's act moves its own harness, and did not prove there is none.
 
 The lead's two readers at the gate read it next.
+
+## 8. What the lead's readers of my two merged hashes left (00:05 UTC, 19 December)
+
+None is a must; the lead named this hash the place for them. Taken here:
+- **(4) "The Indefatigable's captain: … 56 entries differ, none written in play"**: the may above (§2, §3): a visitor's notes are written in his own journal wherever his harness is, and no journal of the host's is made for them (7-997 e).
+
+Not taken in this hash, so that it can be named by mid-morning; each said for the lead to place:
+- **(1)** The sentence "it was stood down by its door in play at that moment, and in the replay could not be", made old again, passes every test: 7-905 q pins its sibling ("… and in the replay never was"). A pin on a made state is the cheap road (a placed door act whose harness the replay holds, its `stand_down` refused); I have not built it.
+- **(2)** 7-905 i is a slow test (16.8 s by the lead's reader's clock, in `SLOW_TESTS` since the third pass's B8). Report-Package138 §12.2 calls it the slow truth that held B2 before 7-905 q, its fast pin, and §12.5 lists its moved words; where it reads as fast, the slow tier is meant.
+- **(3)** A station reseated in play that the replay never reseats is said only as "notes differ". With this hash's acts rule, its acts after the reseat find their station held (a reseat keeps the station's name), so nothing more is said; a sure parting for it would need the `seated` act's door and model compared with the replay's harness at that tick. Not built.
+- **(5)** The register's count held only by an honest edit. A fast test reading the base commit's rows from git (`git show <merge-base>:freesail/core/extra_stores.py`) and failing on growth, or on a row said gone whose place has no `finally`, costs about a second, but needs the base commit in the clone: the cloud's clone is shallow (carried fault 145 names the same want for the hulls' eight tests), so it would skip there unless the clone is deepened or the base fetched. Not built.
+- **(6)** Four ways of writing a store the scan does not see, to be added to Report-CarriedFault142 §3.4's list: `ship.__dict__['extra'][k] = v`; `dataclasses.replace(ship, extra={**ship.extra, k: v})`; `operator.setitem(ship.extra, k, v)`; a chained map over `ship.extra`. The first three are a pattern each for `tools/extra_stores.py`; not built here.
+- **(7)** Which of the 48 wanting rows a shipped scenario plays: it wants measuring (the line tracer of `tools/extra_stores.py --played` run over each shipped scenario for a stretch long enough to reach a fight, a prize and a boat), about a world's own time four times over a scenario; not measured.
