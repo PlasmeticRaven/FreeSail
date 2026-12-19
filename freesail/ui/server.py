@@ -108,6 +108,7 @@ import argparse
 import asyncio
 import dataclasses
 import math
+import signal
 import sys
 import threading
 import time
@@ -1863,10 +1864,31 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
     return world
 
 
+def run_server(app: FastAPI, host: str, port: int) -> None:
+    """The server run until it is asked to end, and the harbour's doors stopped on the way
+    out whatever ended it (package 148). The orderly shutdown stops them (the lifespan
+    above), but a second Ctrl-C makes the runner leave without it, and a session of a
+    command-line agent is in a process group of its own, which the terminal's signal does
+    not reach: so the harbour is closed here as well. The terminal's hang-up, where the
+    platform has one, is taken as the ask to end, so that a terminal closed stops the
+    doors too. A server killed outright stops nothing: nothing can."""
+    import uvicorn
+
+    hang_up = getattr(signal, "SIGHUP", None)
+    if hang_up is not None and threading.current_thread() is threading.main_thread():
+        signal.signal(hang_up, lambda *_: signal.raise_signal(signal.SIGTERM))
+    try:
+        uvicorn.run(app, host=host, port=port, log_level="warning")
+    finally:
+        harbour = getattr(app.state, "harbour", None)
+        if harbour is not None:
+            harbour.close()
+
+
 def main(argv: list[str] | None = None) -> int:
     args = server_parser().parse_args(argv)
 
-    import uvicorn
+    import uvicorn  # noqa: F401  (missing, said before a game is made; run in `run_server`)
 
     world = prepare_game(args)
     driver = Driver(
@@ -1898,7 +1920,7 @@ def main(argv: list[str] | None = None) -> int:
             else "; the clock slows to 1x while a model's sample is open (the pace rule)."
         )
     )
-    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    run_server(app, args.host, args.port)
     return 0
 
 

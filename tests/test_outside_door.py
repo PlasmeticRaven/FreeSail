@@ -16,7 +16,9 @@ from __future__ import annotations
 import base64
 import json
 import os
+import signal
 import socket
+import subprocess
 import sys
 import threading
 import tomllib
@@ -35,6 +37,7 @@ from freesail.agents import api, codex, consent, director  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.ui import harbour as harbour_mod  # noqa: E402
+from freesail.ui import server as server_mod  # noqa: E402
 from freesail.world.orders import director_seats  # noqa: E402
 
 MODEL = "made-up-model-for-the-outside-door"
@@ -1415,16 +1418,15 @@ def test_where_the_tool_has_no_launcher_for_the_machine_the_stand_in_is_skipped_
 
 
 # A stand-in that starts a program of its own, as a command-line agent starts its tools
-# and its bridge. The child holds a line open to the test and does nothing else, so the
-# test knows the moment it is gone: the line closes. `stays` whether the stand-in itself
-# goes on running or ends at once and leaves its child behind.
+# and its bridge. The child holds a line open to the test, so the test knows the moment
+# it is gone: the line closes. `stays` whether the stand-in itself goes on running or ends
+# at once and leaves its child behind.
 PARENT_STUB = """import subprocess, sys, time
 if sys.argv[1:3] == ["login", "status"]:
     print("Logged in using ChatGPT")
     raise SystemExit(0)
-child = "import socket, time; s = socket.create_connection(('127.0.0.1', {port})); time.sleep(3600)"
 subprocess.Popen(
-    [sys.executable, "-c", child],
+    [sys.executable, "-c", {child!r}],
     stdin=subprocess.DEVNULL,
     stdout=subprocess.DEVNULL,
     stderr=subprocess.DEVNULL,
@@ -1433,6 +1435,23 @@ print("the stub has started a program of its own", flush=True)
 if {stays}:
     time.sleep(3600)
 """
+# the child that holds its line and does nothing else
+HOLDING = (
+    "import socket, time; s = socket.create_connection(('127.0.0.1', {port})); time.sleep(3600)"
+)
+# the child that has work to finish on its way out, as the game's bridge has its station
+# to release: it is not ended by the interrupt, says it is there, and then finishes in three
+# steps, each when the test lets it
+LEAVING = (
+    "import signal, socket; signal.signal(signal.SIGINT, signal.SIG_IGN); "
+    "s = socket.create_connection(('127.0.0.1', {port})); s.sendall(b'i'); "
+    "s.recv(1); s.sendall(b'a'); s.recv(1); s.sendall(b'b'); s.recv(1); s.sendall(b'd')"
+)
+# a process that is nobody's of the game's: it holds a line, and answers on it when asked
+BYSTANDER = (
+    "import socket; s = socket.create_connection(('127.0.0.1', {port})); "
+    "s.recv(1); s.sendall(b'd'); s.recv(1)"
+)
 LINE_WAIT_S = 60.0
 
 
@@ -1450,7 +1469,8 @@ def test_a_session_stopped_leaves_nothing_its_program_started_running(seated, st
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
         listener.settimeout(LINE_WAIT_S)
-        s.restub(PARENT_STUB.format(port=listener.getsockname()[1], stays=stays))
+        child = HOLDING.format(port=listener.getsockname()[1])
+        s.restub(PARENT_STUB.format(child=child, stays=stays))
         started = g.http.post(doors, json={"door": "codex", "station": "watcher"})
         assert started.status_code == 200, started.text
         (door,) = s.doors()
@@ -1524,3 +1544,172 @@ def test_a_session_is_started_without_the_keys_of_the_games_other_doors_and_with
     assert {k: env[k] for k in stays} == stays
     # what the harbour adds for its own bridge, and nothing more
     assert set(env) - set(had) <= {"PYTHONUTF8", "PYTHONUNBUFFERED", "PYTHONPATH"}
+
+
+# ---------------------------------------------------------------------------
+# After the reader of the small hash: three mends
+# ---------------------------------------------------------------------------
+
+
+def test_what_the_program_started_is_given_time_to_leave_before_it_is_ended(seated, monkeypatch):
+    """The game's bridge, which the program starts, releases its station on its way out.
+    So what the program started is not ended the moment the program's own process has
+    gone: the harbour asks whether anything is left, and asks again, before it ends
+    anything. Here the child finishes its leaving in three steps, one each time the harbour
+    asks; a harbour that ended the group at once, or looked once and ended what it saw,
+    would cut the child off before its last word."""
+    s = seated(enabled=False)
+    g, doors = s.g, "/api/harbour/doors"
+    lines: list[socket.socket] = []
+    said: list[bytes] = []
+
+    class Asked(harbour_mod.Door):
+        def _group_left(self) -> bool:
+            if len(said) < 3:
+                lines[0].sendall(b"g")
+                said.append(lines[0].recv(1))
+            return super()._group_left()
+
+    monkeypatch.setattr(harbour_mod, "Door", Asked)
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(LINE_WAIT_S)
+        child = LEAVING.format(port=listener.getsockname()[1])
+        s.restub(PARENT_STUB.format(child=child, stays=True))
+        started = g.http.post(doors, json={"door": "codex", "station": "watcher"})
+        assert started.status_code == 200, started.text
+        line, _ = listener.accept()
+        with line:
+            line.settimeout(LINE_WAIT_S)
+            lines.append(line)
+            assert line.recv(1) == b"i"  # the child is there
+            stopped = g.http.post(f"{doors}/{started.json()['id']}/stop", json={})
+            assert stopped.status_code == 200, stopped.text
+            assert said == [b"a", b"b", b"d"]  # it finished, and was not cut off
+            try:
+                left = line.recv(1)
+            except ConnectionError:
+                left = b""
+            assert left == b""  # and is gone
+
+
+def test_a_later_stop_never_ends_a_process_that_holds_an_ended_sessions_old_number(seated):
+    """Every door the harbour ever started is stopped again when the harbour closes,
+    hours after some of them ended. By then the platform may have given an ended
+    session's number to a process that is nobody's of the game's. Such a process is not
+    signalled: here one holds the number of a session that has ended (the number put
+    there by the test, since the platform cannot be asked to give it out), leads a group
+    of its own as the session did, and answers on its line after the session is stopped
+    again and the harbour closed."""
+    s = seated(enabled=False)
+    s.restub(REFUSING_STUB)
+    g = s.g
+    started = g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
+    assert started.status_code == 200, started.text
+    (door,) = s.doors()
+    assert door.proc.wait(timeout=LINE_WAIT_S) == 2
+    door.stop()
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(LINE_WAIT_S)
+        own_group: dict[str, Any] = {} if os.name == "nt" else {"start_new_session": True}
+        other = subprocess.Popen(
+            [sys.executable, "-c", BYSTANDER.format(port=listener.getsockname()[1])],
+            **own_group,
+        )
+        try:
+            line, _ = listener.accept()
+            with line:
+                line.settimeout(LINE_WAIT_S)
+                door.proc.pid = other.pid
+                door.stop()
+                s.harbour.close()
+                line.sendall(b"g")
+                assert line.recv(1) == b"d"  # it lives, and was never signalled
+        finally:
+            other.kill()
+            other.wait(timeout=LINE_WAIT_S)
+
+
+class _Closes:
+    """A stand-in for the app with its harbour: it counts the closings."""
+
+    def __init__(self) -> None:
+        self.closed = 0
+        self.state = self
+        self.harbour = self
+
+    def close(self) -> None:
+        self.closed += 1
+
+
+def test_the_harbours_doors_are_stopped_however_the_server_is_ended(monkeypatch):
+    """A session of a command-line agent is in a process group of its own, so the
+    terminal's signal does not reach it: the server stops it. The orderly shutdown does;
+    a second Ctrl-C makes the runner leave without one, and then the harbour is closed all
+    the same, on the way out of `run_server`, whatever ended the run. Both of the game's
+    mains run the server through it and through nothing else."""
+    import inspect
+
+    import uvicorn
+
+    import freesail.__main__ as main_mod
+
+    for ending in (None, KeyboardInterrupt(), SystemExit(1), RuntimeError("the runner died")):
+        app = _Closes()
+
+        def run(served: Any, ending: Any = ending, **kw: Any) -> None:
+            assert kw["host"] == "127.0.0.1" and kw["port"] == 8123
+            if ending is not None:
+                raise ending
+
+        monkeypatch.setattr(uvicorn, "run", run)
+        hang_up = getattr(signal, "SIGHUP", None)
+        before = signal.getsignal(hang_up) if hang_up is not None else None
+        try:
+            if ending is None:
+                server_mod.run_server(app, "127.0.0.1", 8123)
+            else:
+                with pytest.raises(type(ending)):
+                    server_mod.run_server(app, "127.0.0.1", 8123)
+        finally:
+            if hang_up is not None:
+                signal.signal(hang_up, before)
+        assert app.closed == 1, ending
+    for main in (main_mod.main, server_mod.main):
+        source = inspect.getsource(main)
+        assert "run_server(app, args.host, args.port)" in source
+        assert "uvicorn.run" not in source
+
+
+def test_the_terminal_closed_is_taken_as_the_ask_to_end(monkeypatch):
+    """Where the platform has a hang-up (a terminal closed), the server takes it as the
+    ask to end that the runner already answers in an orderly way, so the doors are
+    stopped: the hang-up arriving while the server runs reaches the runner as its own
+    signal to end. Where the platform has none there is nothing to take."""
+    import uvicorn
+
+    hang_up = getattr(signal, "SIGHUP", None)
+    if hang_up is None:
+        assert os.name == "nt"
+        return
+    asked: list[int] = []
+    app = _Closes()
+
+    def run(served: Any, **kw: Any) -> None:
+        # the runner's own handler for the ask to end, as it sets one while it runs
+        signal.signal(signal.SIGTERM, lambda number, frame: asked.append(number))
+        signal.raise_signal(hang_up)
+
+    monkeypatch.setattr(uvicorn, "run", run)
+    before = signal.getsignal(hang_up), signal.getsignal(signal.SIGTERM)
+    # a hang-up the server did not take would end this very process: caught here instead
+    signal.signal(hang_up, lambda number, frame: asked.append(number))
+    try:
+        server_mod.run_server(app, "127.0.0.1", 8123)
+    finally:
+        signal.signal(hang_up, before[0])
+        signal.signal(signal.SIGTERM, before[1])
+    assert asked == [signal.SIGTERM] and app.closed == 1
