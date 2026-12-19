@@ -1316,9 +1316,15 @@ EVERY_SCENARIO_TESTS: frozenset[str] = frozenset(
 #   1.6 to 1.7 times Linux's time there): on run 50387033336 it met the hour at 62
 #   minutes on Windows slow shard 0, its worker was ended, and 2,599 tests of the shard
 #   were not run. The limit was an hour for it as for every test; it is two hours.
+# - the long passage under the scripted fake, two hours (the lead, 2026-12-18): the same
+#   passage sailed twice with the fake at the conn. 2,106 s on the cloud's Linux and
+#   3,497 s on its Windows runner on that run, 103 s inside the hour: the next to fall.
+#   One hour before; two hours.
 LONG_LIMITS_S: dict[str, float] = {
     "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same"
     "[long-passage-rules]": 7200.0,
+    "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same"
+    "[long-passage-fake]": 7200.0,
 }
 
 
@@ -1842,6 +1848,15 @@ _WORKERS_UNHEARD = pytest.StashKey[list]()
 @pytest.hookimpl(trylast=True)
 def pytest_sessionstart(session: pytest.Session) -> None:
     config = session.config
+    # The suite finds its data by its own place (the lead, 2026-12-18): the game looks for
+    # its ship files and scenarios from the folder a run is started in, and so did every
+    # test that names one ("data/ships/frigate-36.yaml"); a run started from another folder,
+    # the tests named by their paths, failed by where it stood. Each session, and each
+    # worker's, goes to the repository's root before it collects. The game's own lookup is
+    # left as it is (a player starts it from its folder). A test that wants to stand
+    # elsewhere says so itself (`monkeypatch.chdir`). Here and not at this file's import:
+    # by now pytest has made what the command line named (a junit file's path) whole.
+    os.chdir(Path(__file__).resolve().parents[1])
     if hasattr(config, "workerinput") and config.getvalue("loadgroup"):
         config.pluginmanager.register(_GroupsOnTheirWorker(config), "freesail-groups-whole")
 

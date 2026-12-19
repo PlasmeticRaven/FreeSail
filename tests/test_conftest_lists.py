@@ -160,14 +160,18 @@ def test_the_tests_with_a_limit_of_their_own_are_named_whole_and_given_it(tmp_pa
         "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same"
         "[long-passage-rules]"
     )
-    assert limits == {long_passage: 7200.0}  # the list whole: one test, two hours
+    fake = long_passage.replace("rules", "fake")
+    # the list whole: the long passage under each of its two captains, two hours each
+    assert limits == {long_passage: 7200.0, fake: 7200.0}
     for entry, limit in limits.items():
         node = NODE.match(entry)
         assert node is not None and node["name"] in _defined(node["file"]), entry
         assert node["params"], entry  # a case by name, not a function's every case
         assert 3600.0 < limit <= 4 * 3600.0, (entry, limit)
     assert conftest.long_limit_s("tests/" + long_passage) == 7200.0
-    assert conftest.long_limit_s("tests/" + long_passage.replace("rules", "fake")) is None
+    assert conftest.long_limit_s("tests/" + fake) == 7200.0
+    errand = long_passage.replace("long-passage", "errand")
+    assert conftest.long_limit_s("tests/" + errand) is None
     # no test file gives itself a limit: the list is the one place
     marked = [
         file.name
@@ -185,7 +189,7 @@ def test_the_tests_with_a_limit_of_their_own_are_named_whole_and_given_it(tmp_pa
     )
     shown = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"]
-        + ["-p", "limits_shown", "--slow", "--timeout", "3600", "-k", "long-passage"]
+        + ["-p", "limits_shown", "--slow", "--timeout", "3600", "-k", "long-passage or errand"]
         + ["tests/test_trials_144.py"],
         cwd=str(TESTS.parent),
         env={**os.environ, "PYTHONPATH": str(tmp_path)},
@@ -196,6 +200,37 @@ def test_the_tests_with_a_limit_of_their_own_are_named_whole_and_given_it(tmp_pa
     )
     lines = sorted(ln for ln in shown.stdout.splitlines() if ln.startswith("LIMIT "))
     assert lines == [
-        f"LIMIT tests/{long_passage.replace('rules', 'fake')} None",
+        f"LIMIT tests/{errand.replace('rules', 'fake')} None",
+        f"LIMIT tests/{errand} None",
+        f"LIMIT tests/{fake} 7200.0",
         f"LIMIT tests/{long_passage} 7200.0",
     ], shown.stdout[-2000:]
+
+
+def test_a_run_started_from_another_folder_finds_the_games_data(tmp_path):
+    """The lead, 2026-12-18: tests named by their paths and started from a folder outside
+    the repository failed with "data/ships/...: no such ship file": the game finds its data
+    from the folder a run is started in, and so did the tests. Each session goes to the
+    repository's root before it collects (conftest's `pytest_sessionstart`). A small file of
+    tests that read boats' files by such paths, started from an empty folder elsewhere, in
+    one process and under two workers; and the junit file named beside the start lands
+    there, not in the repository."""
+    import subprocess
+    import sys
+
+    root = TESTS.parent
+    for workers in ([], ["-n", "2"]):
+        junit = tmp_path / f"junit-{len(workers)}.xml"
+        ran = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *workers]
+            + ["--junitxml", junit.name, str(TESTS / "test_boat_drawing.py")],
+            cwd=str(tmp_path),
+            env={**os.environ, "PYTHONPATH": str(root)},
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+        assert ran.returncode == 0, ran.stdout[-3000:]
+        assert "......." in ran.stdout and "F" not in ran.stdout.split("[")[0], ran.stdout
+        assert junit.is_file() and not (root / junit.name).exists()
