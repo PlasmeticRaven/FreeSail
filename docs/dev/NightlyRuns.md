@@ -4,3 +4,4 @@ Kept by the lead from 18 December 2026, when the owner's word changed what gates
 
 | Night (UTC) | The trunk at | Run | Failures the fast tier did not catch | Known load-sensitive failures | Placed with, and mended at |
 |---|---|---|---|---|---|
+| 19 December | 6a78f36e (package 138's two hashes in) | whole suite 286, started by hand at 00:04 UTC, Linux (the trunk's shape: the slow shards run both tiers); the Windows fast tier is the trunk's own check 2213 on the same commit | *running; written when it ends* | | |
