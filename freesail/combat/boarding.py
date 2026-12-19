@@ -48,10 +48,10 @@ __all__ = [
     "BOARD_RANGE_M",
     "CARRIED_RATIO",
     "CONTEST_ROUNDS",
+    "Fight",
     "GRAPPLE_RANGE_M",
     "REPULSE_COST",
     "ROUND_LOSS",
-    "Fight",
     "boarders_away",
     "boarders_of",
     "cast_off",
@@ -60,6 +60,8 @@ __all__ = [
     "fight_of",
     "grapple",
     "grappled_to",
+    "side_of",
+    "sides",
     "tick",
 ]
 
@@ -97,13 +99,13 @@ BLOW_WORDS = (
 
 @dataclass
 class Fight:
-    """One fight on deck, one object on both ships (`ship.extra["fight"]`)."""
+    """One fight on deck, one object on both ships (`ship.extra["fight"]`): plain data, the
+    two ships by their ids (carried fault 142: it held both Ships and both worlds, a hull's
+    façade among them, so that no checkpoint of a game was read back after its first
+    boarding). Each ship and her world are found by her id when they are wanted (`sides`),
+    and which side a ship is on by `side_of`."""
 
-    attacker: Any  # the boarders' ship (a Ship)
-    defender: Any
-    attacker_world: Any
-    defender_world: Any
-    attacker_id: str
+    attacker_id: str  # the boarders' ship
     defender_id: str
     started_tick: int
     round: int = 0
@@ -114,8 +116,23 @@ class Fight:
     repelling: bool = False
     lines: list[str] = field(default_factory=list)
 
-    def side_of(self, ship: Any) -> str:
-        return "attacker" if ship is self.attacker else "defender"
+
+def sides(f: Fight, world: Any) -> tuple[Any, Any, Any, Any]:
+    """The fight's two ships and their worlds, found by their ids from either side's world:
+    (the attacker, her world, the defender, hers); a ship's world is None for a far sail
+    with no company of her own modelled, as `_other_world` has it."""
+    return (
+        _other_body(world, f.attacker_id),
+        _other_world(world, f.attacker_id),
+        _other_body(world, f.defender_id),
+        _other_world(world, f.defender_id),
+    )
+
+
+def side_of(f: Fight, ship: Any, world: Any) -> str:
+    """Which side of the fight `ship` is on, found by the attacker's id from `world` (the
+    one test of it: no reader asks whether a ship is the one the fight holds)."""
+    return "attacker" if _other_body(world, f.attacker_id) is ship else "defender"
 
 
 def fight_of(ship: Any) -> Fight | None:
@@ -202,13 +219,14 @@ def cast_off(world: Any) -> str:
     if not other_id:
         raise OrderError("She is grappled to nobody.")
     f = fight_of(ship)
-    if f is not None and not f.over and f.defender is ship:
+    side = side_of(f, ship, world) if f is not None and not f.over else ""
+    if side == "defender":
         raise OrderError(
             "Her boarders are on our deck: repel them before the grapnels are cast off."
         )
     other = _other_body(world, other_id)
-    if f is not None and not f.over and f.attacker is ship:
-        _end(f, "repulsed", "the boarders recalled at the word and the grapnels cast off")
+    if side == "attacker":
+        _end(f, world, "repulsed", "the boarders recalled at the word and the grapnels cast off")
         return (
             "The boarders are recalled over the side and the grapnels cast off; she is free of her."
         )
@@ -218,7 +236,23 @@ def cast_off(world: Any) -> str:
     return "The grapnels are cast off: the ships are free of each other."
 
 
+def _hull_by_id(world: Any, ship_id: str) -> Any:
+    """The hull kept whole by her id, from the game's one World (its `hulls`), whichever
+    hull is current or followed: a hull's view of the sea (`HullView`) lacks her own body,
+    so a fight looked up there loses the side the drivers follow (carried fault 142). A hull
+    not in the full shape is left to the sea's road, as the trunk's fight took its defender
+    (`_other_world`: no world for a sleeping body)."""
+    from freesail.world.hulls import world_of
+
+    hulls = (getattr(world_of(world), "__dict__", None) or {}).get("hulls") or {}
+    hull = hulls.get(ship_id)
+    return hull if hull is not None and getattr(hull, "shape", "full") == "full" else None
+
+
 def _other_body(world: Any, other_id: str) -> Any:
+    hull = _hull_by_id(world, other_id)
+    if hull is not None:
+        return hull.ship
     from freesail.combat.action import _body_of
 
     try:
@@ -228,7 +262,9 @@ def _other_body(world: Any, other_id: str) -> Any:
 
 
 def _other_world(world: Any, other_id: str) -> Any:
-
+    hull = _hull_by_id(world, other_id)
+    if hull is not None:
+        return hull
     parent = getattr(world, "parent", None)
     sea = parent.vessels if parent is not None else getattr(world, "vessels", None)
     v = sea.get(other_id) if sea is not None else None
@@ -349,7 +385,7 @@ def boarders_away(world: Any) -> str:
         )
     f = fight_of(ship)
     if f is not None and not f.over:
-        if f.attacker is ship:
+        if side_of(f, ship, world) == "attacker":
             raise OrderError("The boarders are on her deck already; the fight is going on.")
         raise OrderError("Her boarders are on our deck: 'repel boarders'.")
     body = _other_body(world, other_id)
@@ -373,12 +409,8 @@ def boarders_away(world: Any) -> str:
     if dq is not None and getattr(dq, "at_quarters", False) and hasattr(dq, "marines_to_arms"):
         dq.marines_to_arms()
     f = Fight(
-        attacker=ship,
-        defender=body,
-        # the attacker's hull, not the World (package 84, step 6): the round runs in
-        # whichever hull ticks first in the minute, and a World's names are hers then
-        attacker_world=getattr(world, "own", world),
-        defender_world=other_world,
+        # the round runs in whichever hull ticks first in the minute (package 84, step 6),
+        # and finds both ships and their worlds by these ids from it (`sides`)
         attacker_id=_own_id(world),
         defender_id=other_id,
         started_tick=tick,
@@ -388,7 +420,7 @@ def boarders_away(world: Any) -> str:
     body.extra["fight"] = f
     ours = boarders_of(ship, world)
     rng = world.rng.stream("gunnery")
-    crossing = _crossing_fire(f, rng, tick)
+    crossing = _crossing_fire(f, world, rng, tick)
     who = _words_in(world, other_id, "the enemy")
     text = (
         f"Boarders away! {number_words(len(ours))} over the side on to {who}'s deck, the "
@@ -410,24 +442,24 @@ def boarders_away(world: Any) -> str:
     return text
 
 
-def _crossing_fire(f: Fight, rng: Any, tick: int) -> str:
+def _crossing_fire(f: Fight, world: Any, rng: Any, tick: int) -> str:
     """The defenders' marines' volley and the guns bearing as the boarders come over."""
     from freesail.combat.small_arms import kit_of, marines_of, strike_a_man
 
-    dw = f.defender_world
+    attacker, _aw, defender, dw = sides(f, world)
     kit = kit_of(dw) if dw is not None else {"hit_at_50_yd": 0.04}
-    marines = marines_of(f.defender)
+    marines = marines_of(defender)
     mean = len(marines) * float(kit.get("hit_at_50_yd", 0.04)) * CROSSING_MUSKET_HIT
     guns_told = 0
     if not f.repelling:
-        guns = getattr(f.defender, "guns", {}) or {}
-        quarters = f.defender.extra.get("quarters")
+        guns = getattr(defender, "guns", {}) or {}
+        quarters = defender.extra.get("quarters")
         manned = set()
         if quarters is not None:
             for gc in quarters.crews.values():
                 if gc.hands:
                     manned |= set(gc.guns)
-        side = _side_facing(f.defender, f.attacker)
+        side = _side_facing(defender, attacker)
         for gid, g in guns.items():
             if gid in manned and getattr(g, "side", "") == side and getattr(g, "loaded", False):
                 guns_told += 1
@@ -435,9 +467,7 @@ def _crossing_fire(f: Fight, rng: Any, tick: int) -> str:
     fell = _poisson(mean, rng)
     for _ in range(fell):
         how = "a musket ball in the breast" if rng.random() < 0.5 else "grape as he came over"
-        strike_a_man(
-            f.attacker, _side_facing(f.attacker, f.defender), rng, tick, how, f.defender_id, 0.0
-        )
+        strike_a_man(attacker, _side_facing(attacker, defender), rng, tick, how, f.defender_id, 0.0)
     f.lost_attack += fell
     parts = []
     if marines:
@@ -492,35 +522,35 @@ def tick(world: Any) -> None:
         return
     f.last_round_tick = t
     f.round += 1
-    _round(f, t)
+    _round(f, world, t)
 
 
-def _round(f: Fight, tick: int) -> None:
+def _round(f: Fight, world: Any, tick: int) -> None:
     from freesail.combat.small_arms import strike_a_man
 
-    aw, dw = f.attacker_world, f.defender_world
+    attacker, aw, defender, dw = sides(f, world)
     rng = aw.rng.stream("gunnery")
     first = f.round == 1
-    ours = boarders_of(f.attacker, aw)
-    theirs = defenders_of(f.defender, dw if dw is not None else aw, f.repelling)
-    ma, md = _morale(f.attacker), _morale(f.defender)
+    ours = boarders_of(attacker, aw)
+    theirs = defenders_of(defender, dw if dw is not None else aw, f.repelling)
+    ma, md = _morale(attacker), _morale(defender)
     sa = _strength(ours, float(ma.value), FIRST_ROUND_ATTACK if first else 1.0)
     sd = _strength(theirs, float(md.value), FIRST_ROUND_DEFENCE if first else 1.0)
     lose_a = min(len(ours), _poisson(ROUND_LOSS * sd / 10.0, rng))
     lose_d = min(len(theirs), _poisson(ROUND_LOSS * sa / 10.0, rng))
-    side_a = _side_facing(f.attacker, f.defender)
-    side_d = _side_facing(f.defender, f.attacker)
+    side_a = _side_facing(attacker, defender)
+    side_d = _side_facing(defender, attacker)
     for _ in range(lose_a):
         how = BLOW_WORDS[int(rng.random() * len(BLOW_WORDS)) % len(BLOW_WORDS)]
-        strike_a_man(f.attacker, side_a, rng, tick, how, f.defender_id, 0.1)
+        strike_a_man(attacker, side_a, rng, tick, how, f.defender_id, 0.1)
     for _ in range(lose_d):
         how = BLOW_WORDS[int(rng.random() * len(BLOW_WORDS)) % len(BLOW_WORDS)]
-        strike_a_man(f.defender, side_d, rng, tick, how, f.attacker_id, 0.3)
+        strike_a_man(defender, side_d, rng, tick, how, f.attacker_id, 0.3)
     f.lost_attack += lose_a
     f.lost_defence += lose_d
     # the sides as they stand after the round
-    ours = boarders_of(f.attacker, aw)
-    theirs = defenders_of(f.defender, dw if dw is not None else aw, f.repelling)
+    ours = boarders_of(attacker, aw)
+    theirs = defenders_of(defender, dw if dw is not None else aw, f.repelling)
     sa = _strength(ours, float(ma.value), 1.0)
     sd = _strength(theirs, float(md.value), 1.0)
     line_a = (
@@ -557,11 +587,16 @@ def _round(f: Fight, tick: int) -> None:
         f.round,
     )
     if how == "carried":
-        _end(f, "carried", "")
+        _end(f, world, "carried", "")
     elif how == "repulsed":
-        _end(f, "repulsed", "the boarders driven back over the side")
+        _end(f, world, "repulsed", "the boarders driven back over the side")
     elif how == "contested":
-        _end(f, "contested", "the deck contested past a quarter of an hour, the boarders drawn off")
+        _end(
+            f,
+            world,
+            "contested",
+            "the deck contested past a quarter of an hour, the boarders drawn off",
+        )
 
 
 def _verdict(
@@ -593,11 +628,11 @@ def _verdict(
     return ""
 
 
-def _end(f: Fight, how: str, why: str) -> None:
+def _end(f: Fight, world: Any, how: str, why: str) -> None:
     from freesail.combat import action
 
     f.over = how
-    aw, dw = f.attacker_world, f.defender_world
+    attacker, aw, defender, dw = sides(f, world)
     tick = int(aw.clock.tick)
     who = _words_in(aw, f.defender_id, "the enemy")
     if how == "carried":
@@ -611,14 +646,14 @@ def _end(f: Fight, how: str, why: str) -> None:
         )
         if dw is not None:
             action.strike(dw, by_rule=False, words="carried by boarding")
-            _officer_on_her_deck(f, aw, dw)
+            _officer_on_her_deck(f, attacker, aw, dw)
         else:
-            f.defender.extra["struck"] = tick
+            defender.extra["struck"] = tick
         return
-    m = _morale(f.attacker)
+    m = _morale(attacker)
     m.repulses = float(getattr(m, "repulses", 0.0)) + REPULSE_COST
-    f.attacker.extra.pop("grappled_to", None)
-    f.defender.extra.pop("grappled_to", None)
+    attacker.extra.pop("grappled_to", None)
+    defender.extra.pop("grappled_to", None)
     kind = "action.repulsed"
     aw.record(
         Severity.URGENT,
@@ -679,7 +714,7 @@ def boarders_officer(world: Any) -> Any:
     return None
 
 
-def _officer_on_her_deck(f: Fight, aw: Any, dw: Any) -> None:
+def _officer_on_her_deck(f: Fight, attacker: Any, aw: Any, dw: Any) -> None:
     """The deck won: the boarders' officer stands on her deck (`movement.put_aboard`, his
     station following him as a visitor's: the design's §2, the boarders a party of one hull
     on the deck of another); the prize crew and the captive are 74's on the same function."""
@@ -720,17 +755,17 @@ def _officer_on_her_deck(f: Fight, aw: Any, dw: Any) -> None:
         )
     # possession at once (package 74, spec M7 §18; the design's §2.1): the party on her deck
     # is the prize crew's first draught and its leader the prize master
-    _possess_the_deck_won(f, aw, target, officer)
+    _possess_the_deck_won(attacker, aw, target, officer)
 
 
-def _possess_the_deck_won(f: Fight, aw: Any, target: Any, officer: Any) -> None:
+def _possess_the_deck_won(attacker: Any, aw: Any, target: Any, officer: Any) -> None:
     from freesail.world.prizes import possess
 
     captor = getattr(aw, "vessel", None)
     prize = getattr(target, "vessel", None)
     if captor is None or prize is None:
         return
-    party = [s for s, _f in boarders_of(f.attacker, aw)]
+    party = [s for s, _f in boarders_of(attacker, aw)]
     try:
         possess(aw.world, captor, prize, by="carried by boarding", master=officer, party=party)
     except Exception as e:  # noqa: BLE001  (a possession that cannot be made is said, not raised)
@@ -761,7 +796,7 @@ def repel(world: Any) -> str:
     if battery is not None:
         battery.mode = FireMode.HOLD
     f = fight_of(ship)
-    if f is not None and not f.over and f.defender is ship:
+    if f is not None and not f.over and side_of(f, ship, world) == "defender":
         f.repelling = True
     n = len(defenders_of(ship, world, True))
     text = (
@@ -792,7 +827,7 @@ def describe(world: Any, ship: Any) -> dict[str, Any]:
     if other:
         words += f"; grappled to {_words_in(world, other, 'the enemy')}"
     if f is not None:
-        side = f.side_of(ship)
+        side = side_of(f, ship, world)
         if not f.over:
             words += f"; the fight on deck, round {f.round}: " + (
                 f"ours on her deck, {number_words(f.lost_attack)} of ours down and "
@@ -810,6 +845,8 @@ def describe(world: Any, ship: Any) -> dict[str, Any]:
         "boarders": len(ours),
         "served": m.served,
         "grappled_to": other,
-        "fight": None if f is None else {"round": f.round, "over": f.over, "side": f.side_of(ship)},
+        "fight": None
+        if f is None
+        else {"round": f.round, "over": f.over, "side": side_of(f, ship, world)},
         "repelling": m.repelling,
     }
