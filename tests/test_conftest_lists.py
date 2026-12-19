@@ -144,6 +144,13 @@ def test_every_day_fixture_is_a_fixture_its_file_defines():
     assert missing == set(), sorted(missing)
 
 
+def _whole_run() -> dict:
+    """The environment for a run this file starts: this one's, less what would make the
+    child a part of a run (on a cloud shard `FREESAIL_SHARD` is set, and a child that kept
+    it ran a third of its tests: both tests below failed so on their first cloud check)."""
+    return {k: v for k, v in os.environ.items() if k not in ("FREESAIL_SHARD", "PYTEST_ADDOPTS")}
+
+
 def test_the_tests_with_a_limit_of_their_own_are_named_whole_and_given_it(tmp_path):
     """The cloud ends a test at an hour (`--timeout 3600`), and on Windows that ends its
     worker and the shard (run 50387033336: the long passage at 62 minutes, 2,599 tests not
@@ -192,7 +199,7 @@ def test_the_tests_with_a_limit_of_their_own_are_named_whole_and_given_it(tmp_pa
         + ["-p", "limits_shown", "--slow", "--timeout", "3600", "-k", "long-passage or errand"]
         + ["tests/test_trials_144.py"],
         cwd=str(TESTS.parent),
-        env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        env={**_whole_run(), "PYTHONPATH": str(tmp_path)},
         capture_output=True,
         text=True,
         timeout=600,
@@ -225,7 +232,7 @@ def test_a_run_started_from_another_folder_finds_the_games_data(tmp_path):
             [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *workers]
             + ["--junitxml", junit.name, str(TESTS / "test_boat_drawing.py")],
             cwd=str(tmp_path),
-            env={**os.environ, "PYTHONPATH": str(root)},
+            env={**_whole_run(), "PYTHONPATH": str(root)},
             capture_output=True,
             text=True,
             timeout=600,
