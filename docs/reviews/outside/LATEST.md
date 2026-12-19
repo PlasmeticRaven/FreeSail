@@ -1,7 +1,7 @@
 # Latest report
 
-**Report 2** · 18 December 2026 · [A testing procedure for the owner's decision](2026-12-18-testing-procedure.md)
+**Report 3** · 19 December 2026 · [The coast reader can stop the simulation clock](2026-12-19-coast-cache.md)
 
-The outside reviewer proposes focused builder checks, a whole staged gate and a measured trial before any change to required coverage.
+The outside reviewer reproduced the crash on the road of Bas. A [candidate patch](2026-12-19-coast-cache.patch) includes four regression checks.
 
-Previously [Report 1 · FreeSail's test suite and development procedure](2026-12-18-test-suite.md)
+Previously [Report 2 · Testing procedure](2026-12-18-testing-procedure.md) and [Report 1 · Suite review](2026-12-18-test-suite.md)

@@ -1,0 +1,262 @@
+diff --git a/freesail/world/chart.py b/freesail/world/chart.py
+--- a/freesail/world/chart.py
++++ b/freesail/world/chart.py
+@@ -55,6 +55,7 @@
+ import io
+ import json
+ import math
++import threading
+ import zipfile
+ import zlib
+ from dataclasses import dataclass, field
+@@ -694,6 +695,7 @@
+         self.use = use  # the level's `use` as the manifest states it, for the lookout's words
+         self._cache: dict[tuple[int, int], Tile] = {}
+         self._order: list[tuple[int, int]] = []
++        self._cache_lock = threading.Lock()
+         self.cache_size = cache_size
+
+     def corner_of_cell(self, row: int, col: int) -> tuple[int, int]:
+@@ -712,14 +714,12 @@
+
+     def tile(self, south_sec: int, west_sec: int) -> Tile | None:
+         key = (south_sec, west_sec)
+-        t = self._cache.get(key)
+-        if t is not None:
+-            if self._order[-1] != key:
+-                # the least lately read is the one let go (a passage laid over the chart reads
+-                # its tiles again and again, the first among them)
+-                self._order.remove(key)
+-                self._order.append(key)
+-            return t
++        # The clock and the coast reader share the chart. A hit and its promotion
++        # must be one operation, but neither reader should wait for the other's disk I/O.
++        with self._cache_lock:
++            cached = self._cached_tile(key)
++            if cached is not None:
++                return cached
+         name = f"{south_sec}_{west_sec}"
+         path = self.paths.get(name)
+         if path is None or not path.exists():
+@@ -728,11 +728,24 @@
+         for more in self.beside.get(name, ()):
+             if more.exists():
+                 t = t.filled_from(Tile.load(more))
+-        self._cache[key] = t
+-        self._order.append(key)
+-        if len(self._order) > self.cache_size:
+-            old = self._order.pop(0)
+-            self._cache.pop(old, None)
++        with self._cache_lock:
++            # The other reader may have filled this same slot while we loaded it.
++            cached = self._cached_tile(key)
++            if cached is not None:
++                return cached
++            self._cache[key] = t
++            self._order.append(key)
++            if len(self._order) > self.cache_size:
++                old = self._order.pop(0)
++                self._cache.pop(old, None)
++            return t
++
++    def _cached_tile(self, key: tuple[int, int]) -> Tile | None:
++        """Read and promote a tile with the level's cache lock held."""
++        t = self._cache.get(key)
++        if t is not None and self._order[-1] != key:
++            self._order.remove(key)
++            self._order.append(key)
+         return t
+
+     def tile_at(self, lat: float, lon: float) -> Tile | None:
+@@ -1009,6 +1022,7 @@
+         self.boxes = list(boxes or [])
+         self._cache: dict[str, np.ndarray] = {}
+         self._order: list[str] = []
++        self._cache_lock = threading.Lock()
+         self.cache_size = cache_size
+
+     def covers(self, lat: float, lon: float) -> bool:
+@@ -1031,9 +1045,10 @@
+             f"{int(round(-90 * 3600 + ty * self.span_sec))}_"
+             f"{int(round(-180 * 3600 + tx * self.span_sec))}"
+         )
+-        a = self._cache.get(name)
+-        if a is not None:
+-            return a
++        with self._cache_lock:
++            a = self._cache.get(name)
++            if a is not None:
++                return a
+         path = self.paths.get(name)
+         if path is None:
+             return None  # no tile listed here: nothing held
+@@ -1057,11 +1072,15 @@
+         except (OSError, ValueError, EOFError, KeyError, zipfile.BadZipFile, zlib.error) as e:
+             raise ChartError(f"the heights tile {path} cannot be read: {e}") from e
+         a = np.cumsum(raw, axis=1, dtype=np.uint16)  # the build's differencing undone
+-        self._cache[name] = a
+-        self._order.append(name)
+-        if len(self._order) > self.cache_size:
+-            self._cache.pop(self._order.pop(0), None)
+-        return a
++        with self._cache_lock:
++            cached = self._cache.get(name)
++            if cached is not None:
++                return cached
++            self._cache[name] = a
++            self._order.append(name)
++            if len(self._order) > self.cache_size:
++                self._cache.pop(self._order.pop(0), None)
++            return a
+
+     def value(self, row: int, col: int) -> float | None:
+         """The height in metres held at a global row and column, None where none is."""
+diff --git a/freesail/api/viewer_coast.py b/freesail/api/viewer_coast.py
+--- a/freesail/api/viewer_coast.py
++++ b/freesail/api/viewer_coast.py
+@@ -40,6 +40,7 @@
+
+ import base64
+ import math
++import threading
+ import weakref
+ from collections import OrderedDict
+ from typing import Any
+@@ -69,6 +70,7 @@
+ _BLOCKS: weakref.WeakKeyDictionary[Any, OrderedDict[tuple[str, int, int], tuple]] = (
+     weakref.WeakKeyDictionary()
+ )
++_BLOCKS_LOCK = threading.Lock()
+
+
+ def _layer(chart: Any, key: str) -> Any:
+@@ -103,17 +105,21 @@
+
+
+ def _block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
+-    kept = _BLOCKS.setdefault(chart, OrderedDict())
+     k = (key, br, bc)
+-    got = kept.get(k)
+-    if got is None:
+-        got = _read_block(chart, key, br, bc) if key == "2" else _reader_block(chart, key, br, bc)
+-        kept[k] = got
++    with _BLOCKS_LOCK:
++        kept = _BLOCKS.setdefault(chart, OrderedDict())
++        got = kept.get(k)
++        if got is not None:
++            kept.move_to_end(k)
++            return got
++    # Build without holding the block lock or nesting it with a chart cache lock.
++    got = _read_block(chart, key, br, bc) if key == "2" else _reader_block(chart, key, br, bc)
++    with _BLOCKS_LOCK:
++        got = kept.setdefault(k, got)
++        kept.move_to_end(k)
+         while len(kept) > BLOCKS_KEPT:
+             kept.popitem(last=False)
+-    else:
+-        kept.move_to_end(k)
+-    return got
++        return got
+
+
+ def _reader_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
+diff --git a/tests/test_concurrent_chart.py b/tests/test_concurrent_chart.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_concurrent_chart.py
+@@ -0,0 +1,95 @@
++"""Concurrent chart readers in the road of Bas, independent of the server clock."""
++
++from concurrent.futures import ThreadPoolExecutor
++from threading import Barrier
++
++from freesail.api import viewer_coast
++from freesail.world import chart
++from freesail.world.geo import Position
++
++BAS = Position(48.7356, -4.0160)
++
++
++def _two_readers(read):
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        a, b = pool.submit(read), pool.submit(read)
++        return a.result(), b.result()
++
++
++def test_the_depth_cache_keeps_one_entry_when_two_readers_load_the_same_tile(monkeypatch):
++    c = chart.Chart("channel-west", chart.load_manifest())
++    level = c.levels[0]
++    load = chart.Tile.load
++    both = Barrier(2, timeout=30)
++
++    def together(path):
++        tile = load(path)
++        both.wait()
++        return tile
++
++    with monkeypatch.context() as m:
++        m.setattr(chart.Tile, "load", staticmethod(together))
++        a, b = _two_readers(lambda: level.tile_at(BAS.lat_deg, BAS.lon_deg))
++    assert a is not None and b is not None
++    assert len(level._order) == len(level._cache) == 1
++    assert set(level._order) == set(level._cache)
++    assert a is b
++
++
++def test_a_tile_being_promoted_is_never_exposed_without_its_place_in_the_order():
++    c = chart.Chart("channel-west", chart.load_manifest())
++    level = c.levels[0]
++    depth = c.tile_min_depth(BAS)
++    assert depth is not None
++    first = level._order[-1]
++    assert level.tile_at(48.793, BAS.lon_deg) is not None
++    second = level._order[-1]
++    assert first != second
++
++    class ObservedOrder(list):
++        def remove(self, key):
++            super().remove(key)
++            # Inspect the exact gap that the other reader entered. No sleep or timing guess.
++            assert key in level._cache and key not in self
++            lock = getattr(level, "_cache_lock", None)
++            assert lock is not None and lock.locked(), "an unprotected tile promotion"
++
++    level._order = ObservedOrder(level._order)
++    assert c.tile_min_depth(BAS) == depth
++    assert level._order == [second, first]
++
++
++def test_two_readers_of_one_height_tile_publish_it_once(monkeypatch):
++    c = chart.Chart("channel-west", chart.load_manifest())
++    layer = c.heights[0]
++    name = next(iter(layer.paths))
++    south, west = map(int, name.split("_"))
++    ty = round((south + 90 * 3600) / layer.span_sec)
++    tx = round((west + 180 * 3600) / layer.span_sec)
++    decode = chart._read_heights_tile
++    both = Barrier(2, timeout=30)
++
++    def together(*args):
++        array = decode(*args)
++        both.wait()
++        return array
++
++    monkeypatch.setattr(chart, "_read_heights_tile", together)
++    a, b = _two_readers(lambda: layer._array(ty, tx))
++    assert a is not None and b is not None
++    assert layer._order == [name]
++    assert a is b is layer._cache[name]
++
++
++def test_the_two_coast_readers_keep_one_block_when_both_miss(monkeypatch):
++    c = chart.Chart("channel-west", chart.load_manifest())
++    both = Barrier(2, timeout=30)
++
++    def together(*args):
++        both.wait()
++        return (object(),)
++
++    monkeypatch.setattr(viewer_coast, "_reader_block", together)
++    a, b = _two_readers(lambda: viewer_coast._block(c, "1s", 2, 3))
++    assert a is b
++    assert list(viewer_coast._BLOCKS[c]) == [("1s", 2, 3)]
