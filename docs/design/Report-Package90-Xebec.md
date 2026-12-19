@@ -1602,3 +1602,53 @@ push, as the workflow has it. Its 38 skips, read on every shard and counted by f
   `tests/test_hull_brig.py` 2, `_cutter` 1, `_frigate` 1, `_lugger` 1, `_schooner` 2 and `_smack`
   1. Her hash touches none of those hulls. Here, with the commit present, those six files pass
   whole: 177 pass, none skipped.
+
+## 2026-12-19: the lead's nudge 293; the follow-up's merge prepared in scratch, held for its naming
+
+### 43. Held on the follow-up's naming, with what it moves of hers already read
+
+Nudge 293: I am named second, built on the engine's follow-up (`…/pkg-90-words-lateen`). Until
+it is named, I prepared its merge on a scratch worktree: her head 4acbbc7f with the follow-up's
+head at 12b521c5. Nothing of it is on her branch.
+- **One conflict:** `tests/test_anchor_words.py`, where her xebecs' set and the follow-up's new
+  test (`test_reader_4_…`) sit at one place. Both are kept, and her anchor-words test passes. The
+  trial build's fourth failing pin was that file's own resolution there.
+- **Three pins move, all in `tests/test_xebec.py`.** Each new line is read on her, and each order
+  it names is given next:
+  - **`test_her_heave_to_is_refused_in_words`:** the refusal ends "…there is no sail to bring her
+    to; 'scud' runs her before the wind instead." (old: "…to bring her to.", nothing named).
+    Given next, `scud` bears her up, "Scudding before it, the wind on the starboard quarter" at
+    148 s, 165° off at 4.06 kn 600 s on. The test now gives it and asserts she scuds.
+  - **Truths 7-1020 and 7-1021:** the refusal at her last lateen names her small lateens first:
+    "…her sail room holds the small foresail, the small mainsail and the small mizen, each to be
+    bent in its large one's place: 'shift the mainsail for the small mainsail' shifts it; 'take
+    in the mizzen lateen' takes it in." (old: the take-in alone).
+    - Given next, the shift is carried out in her own words, in 944 s (King's) and 945 s (trader):
+      "Lower the yard on deck; unbend there", "Got up the small mainsail (No. 1 canvas, new) and
+      bent it to the yard on deck", "Shifted the mainsail; the small mainsail bent … and furled".
+    - The next refusal names the foresail's shift and still the take-in, which is then carried
+      out.
+- **Her two heave-to guard rows** (`tests/test_heave_to_guard.py`) move by that line alone. She
+  is left 67.5° off at 6.14 and 6.16 kn, as before.
+- **On the scratch merge with those moved:** her 31 and her two guard rows pass. Her slow set
+  (239) with the shorten-sail, lateen-gale, sweeps, anchor-words and rig-words files: 452 pass.
+- **Her gale day and words, previewed there** (to be sailed again on the named hash):
+  - Every refused sail order now names one that serves. `shorten sail` (16) names the shift or the
+    take-in. `heave to` (10) names `scud`. `set the storm staysails` (4): "She carries no storm
+    staysails; her sail room holds the small foresail…", naming the shift. `box her off` (1)
+    names `wear ship`.
+  - She still ends the day under her mizzen lateen, never on her beam ends. The captain's rules
+    give none of the named orders.
+  - **Ready about** from a fresh breeze now reaches her, in 17 and 22 kn: "The wind 17 knots, a
+    fresh breeze: shifting her lateens round their masts in stays, she is slow to come round;
+    'leave the lateens in stays', given now, …".
+  - **Her tack in 22 kn:** "Her head is through the wind; the mizen is let draw on the new tack"
+    (old: "the head sails aback pay her off").
+  - **Her weighing names her own sails:** "Cast off the gaskets of the foresail and the mainsail
+    and the mizen", ending "She has paid off; right the helm, hoist away the foresail and the
+    mainsail and the mizen to larboard." (old: the jib throughout).
+  - So the four findings of §38.5 read mended on her in this preview.
+
+When the follow-up is named: merge it, move those pins as above (old beside new in her record),
+sail her gale day and read her words on the named hash, merge the trunk last, then Rule 1's runs,
+the browser plans, the report, and name.
