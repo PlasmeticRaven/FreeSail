@@ -36,6 +36,10 @@ import sys
 from pathlib import Path
 
 FILES = ("client/shipgl.js", "client/app.js")
+# The page's units that moved to a file of their own and are counted as the page's still: the
+# view's scene (package 135, step 9: `client/scene.js`, what the view draws besides her, the
+# painter's picture's code too), its units the functions within its `make`.
+MOVED = {"client/app.js": ("client/scene.js", "  function make(env) {")}
 START = re.compile(r"^  (?:function\s+([\w$]+)\s*\(|var\s+([\w$]+)|(\S[^=(\s]*))")
 CLOSING = re.compile(r"^  [}\])]")
 
@@ -47,6 +51,28 @@ def read(rev: str, path: str) -> str:
     return subprocess.run(
         ["git", "show", f"{rev}:{path}"], check=True, capture_output=True, text=True
     ).stdout
+
+
+def moved_units(rev: str, path: str) -> dict[str, list[str]]:
+    """The units of `path` that moved to a file of their own at `rev` (`MOVED`): the functions
+    and lines within its maker, read as the page's top-level units; none where it has none."""
+    if path not in MOVED:
+        return {}
+    where, maker = MOVED[path]
+    try:
+        text = read(rev, where)
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    lines = text.split("\n")
+    if maker not in lines:
+        return {}
+    start = lines.index(maker) + 1
+    # the maker's body up to what it gives back, its own lines and constants beside it
+    end = lines.index("    return {", start)
+    body = [ln[2:] if ln.startswith("    ") else ln for ln in lines[start:end]]
+    found = units("\n".join(body))
+    found.update({k: v for k, v in units(text).items() if k not in found})
+    return found
 
 
 def code_of(line: str, in_block: bool) -> tuple[str, bool]:
@@ -169,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     for path in args.file or FILES:
         pilot = units(read(args.pilot, path))
         step = units(read(args.step, path))
+        step.update({k: v for k, v in moved_units(args.step, path).items() if k not in step})
         if args.show:
             if args.show in pilot or args.show in step:
                 print(f"== {path}: {args.show}")

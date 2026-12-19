@@ -121,10 +121,13 @@ class Painter:
     """The server's painter (`pictures.SeatPainter`): a picture drawn from the asking seat's own
     hull by its canvas, and kept under the seat."""
 
-    def __init__(self, canvas: Any = None, wait_s: float | None = None) -> None:
+    def __init__(self, canvas: Any = None, wait_s: float | None = None, gl: bool = False) -> None:
         from freesail.agents import pictures
 
         self.canvas = canvas if canvas is not None else Chromium()
+        # the ship's view drawn by the WebGL view's code (package 135, step 9), today's where the
+        # page cannot draw it
+        self.gl = bool(gl)
         self.wait_s = pictures.PAINT_WAIT_S if wait_s is None else float(wait_s)
         self._lock = threading.Lock()
         self._kept: OrderedDict[str, Any] = OrderedDict()
@@ -147,15 +150,25 @@ class Painter:
         tool's thread with the World's lock held: her data are read here, and the canvas only
         draws them."""
         from freesail.agents import pictures as P
-        from freesail.api import queries
+        from freesail.api import queries, viewer_coast, viewer_ships
         from freesail.ui.server import ship_drawing
 
         deg, said = P.facing_of(facing) if view == P.SHIP else (None, "")
         span = span if view == P.CHART else ""
         hull = seat.hull if seat.hull is not None else world.own
+        graphs: dict[str, Any] = {}
+        asked: Any = None
         with world.as_hull(hull):
             snap = queries.snapshot(world)
             drawing = ship_drawing(world) if view == P.SHIP else None
+            if view == P.SHIP and self.gl:
+                # what the WebGL picture draws besides her, read here with her snapshot (step 9):
+                # each ship in sight's drawing by her key, and where the coast is read from
+                for s in snap.get("ships") or []:
+                    g = viewer_ships.graph_of(world, s.get("key", ""))
+                    if g is not None:
+                        graphs[s["key"]] = g
+                asked = viewer_coast.what_is_asked(world)
         if view == P.SHIP:
             if drawing is None:
                 return "She has no drawing to show (a ship with no ship file)"
@@ -179,6 +192,10 @@ class Painter:
             "max_px": P.MAX_PX,
             "chart_key": "",
         }
+        if view == P.SHIP and self.gl:
+            request["gl"] = True
+            request["graphs"] = graphs
+            request["coast"] = viewer_coast.coast_from(*asked) if asked is not None else None
         if view == P.SHIP and getattr(seat, "afloat", False):
             # from a boat: her as a man in her boat sees her, no heel in degrees (nudge 260)
             request["from_boat"] = True

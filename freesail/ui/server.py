@@ -1405,6 +1405,17 @@ def mark_routes(driver: Driver) -> APIRouter:
     return router
 
 
+# The ship's view a model is shown (package 135, step 9): today's picture, or the WebGL view's at
+# the pilot's standard, drawn by the server's painter; today's until the owner's word on the
+# default view (nudge 206), as the page's WebGL view is a tester's key until then.
+PICTURE_WEBGL = "webgl"
+PICTURES = ("plain", PICTURE_WEBGL)
+PICTURE_HELP = (
+    "the ship's view a model at a station is shown: plain (today's, the default) or webgl (the "
+    "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9)"
+)
+
+
 def create_app(
     driver: Driver,
     client_dir: Path = CLIENT_DIR,
@@ -1416,6 +1427,7 @@ def create_app(
     harbour: Any = None,
     hosts: tuple[str, ...] = (),
     canvas: Any = None,
+    picture: str = "plain",
 ) -> FastAPI:
     """The game's app around a driver. `harbour` is the launcher's (`ui.harbour.Harbour`,
     package 59), made here with the game already started when none is given, so that the
@@ -1424,7 +1436,9 @@ def create_app(
     whose mark is `app.state.guard.token`, at its own address (`hosts`, the `--host` given,
     beside localhost and the machine's own names), and the agents' doors by their key.
     `canvas` is the painter's (`freesail.ui.painter`): its own headless browser when none
-    is given, a test's stand-in otherwise."""
+    is given, a test's stand-in otherwise. `picture` is the ship's view a model is shown:
+    "plain", today's (the default, until the owner's word on the default view), or "webgl",
+    the WebGL view's at the pilot's standard (package 135, step 9)."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -1460,7 +1474,7 @@ def create_app(
     from freesail.agents import pictures
     from freesail.ui.painter import Painter
 
-    painter = Painter(canvas)
+    painter = Painter(canvas, gl=picture == PICTURE_WEBGL)
     pictures.set_painter(driver.world, painter)
     app.state.painter = painter
 
@@ -1820,6 +1834,7 @@ def server_parser(description: str = "FreeSail local server") -> argparse.Argume
         ),
     )
     ap.add_argument("--free-running", action="store_true", help=FREE_RUNNING_HELP)
+    ap.add_argument("--picture", choices=PICTURES, default=PICTURES[0], help=PICTURE_HELP)
     ap.add_argument(
         "--business",
         choices=("on", "off"),
@@ -1904,6 +1919,7 @@ def main(argv: list[str] | None = None) -> int:
         saves_dir=args.saves,
         say=say_to_terminal,
         hosts=(args.host,),
+        picture=args.picture,
     )
     app.state.harbour.game_url = f"http://localhost:{args.port}"  # the doors' address
     print(f"FreeSail server. Seed {world.seed}. Open http://{args.host}:{args.port}/")
