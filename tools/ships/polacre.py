@@ -845,8 +845,15 @@ LUFF_M = 0.3  # the tack's short drop under the throat, the tartane's (JUDGEMENT
 # (the tartane's reading of Forfait p. 121, made for the tartane's plate) the sail was 64 m², under
 # the merchant brig's polar at every angle; led aft it is 141 m² (her report; "about 139" in the
 # question, a rough figure). Forfait's Table IV column 3 gives the Caméléon's sail as 10,252
-# square pieds, which sails it counts not read: context only, never her figure.
-FORE_CLEW_AFT_M = 7.0
+# square pieds, which sails it counts not read: context only, never her figure. P-5's clew on her
+# deck is kept as the measure of her sail's area, which the owner's P-9 holds.
+P5_CLEW_AFT_ON_DECK_M = 7.0
+# The fore lateen's clew on her rail (the owner's P-9 of 2026-12-18: on her deck it stood 1.6 m
+# under her rail, 0.57 m above the water, and eased the view swung it out past her side near the
+# water, "droopiness" in the sail's shape): on her rail at its place, as the xebec's clews are,
+# and as far aft as holds the area P-5 gave her (`fore_clew_aft_m`, found by halving as the
+# xebec's `clew_shares` is; JUDGEMENT on the rule). Searched from P-5's 7 m, where on the rail
+# the sail is smaller, to the foot of the main mast.
 # The mizen lateen's sheet to a short boom over the transom (the owner's reading, "lateen sheeted
 # to a short boom atop the transom"): the boom's end abaft the taffrail by the tartane's
 # outrigger's share of her mizen yard (JUDGEMENT, Pol-D §4.4: "by the lugger's in proportion to
@@ -1002,31 +1009,64 @@ def boom_end() -> float:
     return TAFFRAIL_X - BOOM_OUTBOARD_OF_MIZEN_YARD * yard_m("mizzen.lateen_yard")
 
 
+def cut_lateen(mast: Mast, name: str, ends: tuple[float, float], clew) -> dict:
+    """One whole lateen by `lateen.cut`: its yard slung at its mast's lower eye on the raked line,
+    peaked `YARD_DEG`, its head the yard less `ends`, a short luff under the throat, its clew at
+    `clew` (x, z above the water)."""
+    length = yard_m(f"{name}.lateen_yard")
+    return lateen.cut(
+        yard_m=length,
+        car_end_m=ends[0] * length,
+        penne_end_m=ends[1] * length,
+        yard_deg=YARD_DEG,
+        sling_z=mast.eyes_z[0],
+        mast_x_at=mast.x_at,
+        luff_m=LUFF_M,
+        clew=clew,
+    )
+
+
+def fore_clew_aft_m(m: dict[str, Mast]) -> float:
+    """How far abaft the foot of the fore mast her fore lateen's clew stands on her rail (the
+    owner's P-9): as far as holds the area P-5's clew gave it on her deck
+    (`P5_CLEW_AFT_ON_DECK_M`), by halving, as the xebec's `clew_shares` is."""
+    fore = m["fore"]
+
+    def on_rail(aft: float) -> dict:
+        x = fore.x_deck - aft
+        return cut_lateen(fore, "fore", FORE_ENDS, (x, rail_at(x)))
+
+    x5 = fore.x_deck - P5_CLEW_AFT_ON_DECK_M
+    want = cut_lateen(fore, "fore", FORE_ENDS, (x5, deck_at(x5)))["area"]
+    lo, hi = P5_CLEW_AFT_ON_DECK_M, fore.x_deck - m["main"].x_deck
+    if not on_rail(lo)["area"] < want < on_rail(hi)["area"]:
+        raise ValueError(
+            f"no clew on her rail between {lo:.2f} m abaft the fore mast and the main mast gives "
+            f"the fore lateen P-5's {want:.1f} m²."
+        )
+    for _ in range(50):
+        mid = (lo + hi) / 2.0
+        if on_rail(mid)["area"] < want:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
 def lateen_cuts(m: dict[str, Mast]) -> dict:
-    """Her two whole lateens (Pol-D §4.3, §4.4), by `lateen.cut`:
+    """Her two whole lateens (Pol-D §4.3, §4.4), by `cut_lateen`:
     - the fore lateen on its yard slung a third from the car at the fore's hounds on its raked
-      line, peaked 70 degrees; its head the yard less its ends; its clew led aft on the deck,
-      `FORE_CLEW_AFT_M` abaft the foot of the mast (Pol-D §4.3, the owner's P-5);
+      line, peaked 70 degrees; its head the yard less its ends; its clew on her rail,
+      `fore_clew_aft_m` abaft the foot of the mast, its area P-5's (Pol-D §4.3, "the clew aft";
+      the owner's P-5 and P-9);
     - the mizen lateen on its yard slung at the mizen's lower eye, peaked as the fore's; its clew
       on the taffrail, its sheet through the boom's end over the transom (the owner's reading)."""
     fore, miz = m["fore"], m["mizzen"]
-    out = {"yard_deg": YARD_DEG}
-    clew_x = fore.x_deck - FORE_CLEW_AFT_M
-    for name, mast, ends, clew in (
-        ("fore", fore, FORE_ENDS, (clew_x, deck_at(clew_x))),
-        ("mizzen", miz, MIZEN_ENDS, tuple(RAIL_M[0])),
-    ):
-        length = yard_m(f"{name}.lateen_yard")
-        out[name] = lateen.cut(
-            yard_m=length,
-            car_end_m=ends[0] * length,
-            penne_end_m=ends[1] * length,
-            yard_deg=YARD_DEG,
-            sling_z=mast.eyes_z[0],
-            mast_x_at=mast.x_at,
-            luff_m=LUFF_M,
-            clew=clew,
-        )
+    aft = fore_clew_aft_m(m)
+    clew_x = fore.x_deck - aft
+    out = {"yard_deg": YARD_DEG, "fore_clew_aft_m": aft}
+    out["fore"] = cut_lateen(fore, "fore", FORE_ENDS, (clew_x, rail_at(clew_x)))
+    out["mizzen"] = cut_lateen(miz, "mizzen", MIZEN_ENDS, tuple(RAIL_M[0]))
     return out
 
 
@@ -1262,16 +1302,19 @@ RIG_WORDS = (
 )
 
 
-def era_notes(role: str) -> str:
+def era_notes(role: str, hull: dict) -> str:
     """Her era note; its first clause, before its colon, is the class her readings serve
     (`api.readings.ship_class_words`). The note is served, so it names no later book: her row's
     source (Winfield et al. 2023, pp. 1083-1086) and the San Josef's (James vol. 3 p. 33) stand
     in this module, where the note points (the lead's nudge 190, (a); nudge 178, the xebec's
-    choice 5). Her fits' years stay: they are her fits' own."""
+    choice 5). Her fits' years stay: they are her fits' own. Her draught and waterline are her
+    file's own, read from `hull` (the lead's reader, S1 of nudge 265: the polacre of war's note
+    gave the trader's 3.42 m and 24.9 m, where she floats at 3.14 m and 24.78 m)."""
     hull = (
         " Angel de la Guarda's row, 25.08 by 7.52 m, 3.34 m in the hold, her hull by Chapman's "
         "and Steel's rules (no plan of her type found), her masts and yards by Forfait 1788; her "
-        "draught 3.42 m, her waterline 24.9 m. Provisional until a polacra's plan is found."
+        f"draught {hull['draught_m']:g} m, her waterline {hull['length_waterline_m']:g} m. "
+        "Provisional until a polacra's plan is found."
     )
     if role == TRADER:
         return (
@@ -1321,7 +1364,7 @@ def write(out_dir: str, p: Particulars, role: str) -> dict:
     report: list[str] = []
     gaps = profile_into(p, report)
     rep: dict = {"hull": report, "gaps": gaps}
-    b = HerBuilder(NAMES[role], "polacre", era_notes(role), p.hull, p.hull_notes)
+    b = HerBuilder(NAMES[role], "polacre", era_notes(role, p.hull), p.hull, p.hull_notes)
     m = masts()
     cuts = lateen_cuts(m)
     squares = square_cuts(m)
@@ -1624,12 +1667,14 @@ def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict, rise: f
                 "the fore lateen (the Spanish trinquete), whole, three-cornered, cut by "
                 "tools/ships/lateen.py: its head the yard less its ends (the Humble's shares, the "
                 "tartane's: JUDGEMENT); the yard peaked 70 degrees (PP §5.2's check), and the clew "
-                "led aft along the deck, 7 m abaft the foot of the mast (Pol-D §4.3, 'the clew "
-                "aft'; the owner's P-5 of 2026-12-10; JUDGEMENT on the 7 m); the tack a short luff "
-                "under the throat (JUDGEMENT). Old: the clew at the foot of the mast (the "
-                "tartane's reading of Forfait p. 121), a sail small for her yard. One reef band "
-                "(Lescallier: oblique in the period; the engine's parallel to the foot). Never a "
-                "course (Pol-D §4.3)."
+                f"led aft on her rail, {cuts['fore_clew_aft_m']:.2f} m abaft the foot of the mast, "
+                "as far as holds the area its clew on her deck 7 m abaft gave it (Pol-D §4.3, "
+                "'the clew aft'; the owner's P-5 of 2026-12-10 and P-9 of 2026-12-18, the xebec's "
+                "clews on her rail; JUDGEMENT on the rule); the tack a short luff under the throat "
+                "(JUDGEMENT). Old: the clew on her deck 7 m abaft, 1.6 m under her rail (P-5), "
+                "and before it at the foot of the mast (the tartane's reading of Forfait p. 121), "
+                "a sail small for her yard. One reef band (Lescallier: oblique in the period; the "
+                "engine's parallel to the foot). Never a course (Pol-D §4.3)."
             )
         else:
             words = (

@@ -1,0 +1,147 @@
+# Carried fault 148: a game loaded and saved again is the same game
+
+Package 138's builder, 18 December. The lead's word of 21:35 UTC (`docs/dev/CarriedForward-M7.md` §4, item 148): the owner's save v3.1-1, loaded, saved again by this build and loaded again, parted between ticks 28077 and 28120, every order of the two visiting stations given twice. It is on `claude/pkg-138`, the trunk merged in at 74abd6f6 (which holds package 138's replay words and carried fault 142's mend).
+
+Python 3.11.18 in a 3.11 environment of my own, the container's default being newer. Every station in my scenes and tests is the scripted fake's; the owner's save stayed with the lead, who ran my three probes on it.
+
+## 1. What was found
+
+### 1.1 The doubling, and why
+
+`World.submit` journals an order as a player's input unless its actor is a station's; until now that was asked of `events.STATION_ACTORS`, one set for the whole process, filled as each `Station` is built. A replay by the acts gives a station's order from its act (`acts.give`), and if no Station of that name has been built in the process by then, the order is journaled as an input as well as kept as the act. Saved again, the game holds both; loaded again, it gives both.
+
+The lead ran my probe on v3.1-1 (21:57 UTC): 730 orders given by acts, 33 of them with an actor no Station of the process then had, all 33 the two Lynx visitors' (the captain's 17, the officer's 16), and no Station of either name made in the whole replay. The movement never made their visitor stations aboard the Indefatigable: the one visitor station it made in that game was the Indefatigable's own officer aboard the Renard at 7374. So in that replay their harnesses never went aboard with them; in play they did.
+
+Two more probes, run by the lead on v3.1-1 (22:09 and 22:22 UTC), say why:
+- No person changes hull through `movement.put_aboard` between ticks 27000 and 28400, and the Lynx's captain (Captain Munro) and officer (Mr Baker) are harnessed on the Lynx, not visiting, at their first acts "aboard the indefatigable" (28091 and 28096) and at the game's end.
+- At 27680 the Lynx's captain's own act gives "send the boat to the Indefatigable with the captain and Mr Baker", and **this build refuses it**: "The Indefatigable is a mile and a half off, beyond a boat's pull (1 mile); close her first." In play, under the build that wrote the save, it was carried out (they were aboard by 28091).
+- So from 27680 the replay is another game. The boat never leaves, the two are never aboard, and the save's acts go on being given for visitors' stations that do not exist in the replayed world, their orders taken for a player's and journaled.
+
+**The root is the replay of another build's game under this build's rules.** Whether a boat's pull of one mile is right, and whether another build's save should replay under this build's rules at all, are not this package's (the lead, 22:22: the owner has ruled that saves need not outlast a build, and the load says it is another build's). What is this package's: the replay must not carry out acts of stations that do not exist in it as if they did, and must say where and why it parted, in the game's own terms.
+
+### 1.2 My own scenes, and a second fault, wider than visitors
+
+`tests/test_replies_placed.py`, `two_visitors`: the brig X alongside the frigate, her captain and her officer of the watch each a fake's station on her, the captain ordering "send the boat to the Amazon with the captain and Mr Cannon" (v3.1-1 at 27680), each speaking aboard the frigate as a visitor. Saved in the old form (no reply kept in its place) and in today's, stamped this build's and another's, each loaded in a fresh process, saved again and loaded again:
+
+| Form, build | Second load equals the first, line for line (unmended) | Mended |
+|---|---|---|
+| old, this build | yes (69 of 69) | yes |
+| today's, this build | yes | yes |
+| old, another build | yes, but told "The save is this build's" | yes |
+| today's, another build | **no**: 59 lines of 69, parted at tick 62, the first station act | yes |
+
+In none of my scenes did the visitors' orders double: the replay remakes their stations at the boat's arrival (`movement.put_aboard` finds the harness and calls `visiting_station`), as in play.
+
+**Today's form is not free of a re-save fault, and it is wider than visitors.** A game of another build, in today's form, loaded (by its acts, as another build's game is) and saved again:
+- the re-save forgot the builds the game was played under: a replay began the World's list anew with this build alone, so the save said `builds: [this build]`;
+- its next load took it for this build's own game in today's form, and replayed it by its transcripts;
+- but its stations had been driven by their acts in the first load, and a driven station keeps no transcript: every station said and did nothing, and the replay parted at the first station act.
+
+The old form escapes this only because a save without its replies' places is replayed by its acts whatever its build. The lead's item 4 (the list of builds lost at a re-save) is this fault's cause.
+
+## 2. The mend
+
+**The doubling: a station of the game is the game's own fact** (`World.is_station`, `core/world.py`; `world.station_titles`; `acts.known`). Each World answers whether an actor is its station: a station a harness of any of its hulls holds or has held, or one its acts name. An act names its station as it is journaled in play and as a replay gives it, so an order a replay gives from a station's act is that station's by the act, whether or not a harness holds that station in the replay when it comes. `World.submit`'s three questions (a station's order on a sleeping hull, on an awake one, and whether to journal it as an input) and the needs' `person_of` ask it.
+
+What it costs: a set of the game's stations' actors kept on the game's World (`_station_titles`, beside its acts), a lookup an order, and where the actor is not in it a walk over the game's harnesses (a handful). A World from a checkpoint of before is given the stations its acts name the first time it is asked. The set is pickled with the World (a set of strings, no name for the checkpoint's list). Nothing measurable: the 7-997 truths and the replay's files take what they took.
+
+**Acts of a station nobody holds** (`acts.give`, `acts._not_held`): an order, a line or a state of a station no harness of the replayed game holds is not given, and the replay notes, once a station, that it parted there. A harness always holds the station when it acts in play, so such an act is a sure sign the replay is another game. For a visitor ("captain, of the lynx, aboard the indefatigable") the note names his own station at home, and the order of that station the replay refused before it, where it refused one. A visitor's note (his journal's, by his first station's name) is written in his own journal wherever his harness is in the game, not in a new journal of the host's under that name (the lead's may, item 5).
+
+**An order play carried out and the replay refuses** (`acts.order`, `acts._given_order`): a save now keeps, with each station's order, whether play refused it (`"refused": false`). A replay that refuses an order play carried out notes that it parted there. A save from before keeps no such mark, and is told at the first act of a station nobody holds, with the refused order behind it.
+
+**Said** (`replay.parting_words`): a parting the replay knows of itself is said at its tick, whatever the log's marks say, where it comes at or before any the marks show: "Its replay parted from the game as it was played at <time>, tick <t>: <what>. From there the game is another from the same beginning." A save with no marks (the owner's v3.1-1) has no other way to be told. Within a span the marks show, it is said as before, as what the loader first noticed there.
+
+What these cost: one walk over the game's harnesses and seats (a handful) for each order, line or state act given in a replay; in play, the same walk for each order whose actor is no station's (every player's order, since the player's "captain" is none); one boolean on each station's order in a save.
+
+**The re-save** (`core/replay.py`):
+- a replay keeps the builds the game was played under, from the save's `builds`, and adds this one, as a checkpoint's load always has (`_rebind`);
+- a save whose stations' acts are whole is replayed by them whenever it holds a station, its transcripts kept or not (a re-save of a game replayed by its acts keeps none).
+
+### 2.1 The larger thing, for the lead to place
+
+`events.STATION_ACTORS` is still one set for the whole process, and still read by:
+- `events.kept`: whether a line is held out of the hourly roll-up (the log's roll-up and the server's `kept` for the page);
+- `orders.crew.whose_order`: whose order a line of the ship's says it carried out ("the officer of the watch's" or "the captain's");
+- `tests/conftest.py`, which puts it back around every test and module (package 128's step 2).
+
+Each is a fact of one game read from what any game of the process built. `whose_order` has only the ship (the order's actor is kept on her `extra` while it is carried out); `kept` has only the line, and is called by the `Log` and by the server with no World. Making them the game's means giving the log its game's stations (a reference on each hull's `Log`, kept out of the checkpoint or rebound at a load) and the ship's order its station-ness beside its actor (a key on `extra` that hash B's register of extra stores would row): not small, and not this fault's, so not done. Until then a second game in the process can make a line of the first kept that would have rolled up, or name a station's order where it was the captain's; no save or replay is touched by either, since neither is journaled.
+
+## 3. The words
+
+| | Old | New |
+|---|---|---|
+| A replay by the acts that parts (item 4) | "This save is from before each station's reply was kept in its place, so it was replayed by its stations' acts, which give the log as it was played." then "Its replay parted ..." | "This save is from before each station's reply was kept in its place, so it was replayed by its stations' acts." then "Its replay parted ..." (unparted, as before) |
+| A save written by this build of a game played in part under another | "... but the game in it was played in part under another (...) and taken up from its checkpoint." | "... and taken up by this one." (it may have been taken up by a replay, now that a replay keeps the builds) |
+| A game of another build loaded and saved again, loaded | "Replayed from its journal: there is no checkpoint beside the save. The save is this build's (...)." | "The save was written by this build (...), but the game in it was played in part under another (...) and taken up by this one." then "It is replayed from its orders under this build's rules, its stations as they played, each order and word at its moment." |
+| A replay by the acts of another build's save that parts | "It was written by another build, and is replayed from its orders under this one's rules, its stations as they played, each order and word at its moment (...)." | "... under this one's rules, by its stations' acts (...)." |
+| The replay refused an order play carried out (item 1 of the lead's 22:22; a save of this build, kept) | nothing (a save with marks: "Its replay parted ... between <t1> and <t2>"; one without: nothing at all) | "Its replay parted from the game as it was played at Forenoon watch (10:02), tick 120: the X's captain's order 'send the boat to the Amazon with the captain and Mr Cannon', carried out in play, was refused in the replay: The Amazon is seven cables off, beyond a boat's pull (0.1 mile); close her first. From there the game is another from the same beginning." |
+| The same, a save from before with no marks (as v3.1-1) | nothing; on v3.1-1 "The captain of the Lynx, aboard the Indefatigable: from ... tick 0; 350 entries differ, of 350" (hash A takes that line out) | "Its replay parted from the game as it was played at Forenoon watch (10:17), tick 1077: the X's captain was never aboard the Amazon in the replay, and what it did there as a visitor is not replayed; its order at tick 120, 'send the boat to the Amazon with the captain and Mr Cannon', was refused in the replay: The Amazon is seven cables off, beyond a boat's pull (0.1 mile); close her first. From there the game is another from the same beginning." |
+| A visitor's notes where he never came aboard (the may, item 5) | "The Indefatigable's captain: ... 56 entries differ, none written in play" (a new journal of the host's made for them) | written in his own journal at home; no such line |
+
+The second row moves one pin: `tests/test_checkpoint.py`'s refusal of a save of a game begun under an unstamped build, which ended "taken up from its checkpoint." and ends "taken up by this one."
+
+The last three rows are my scene's words (7-997 e), the boat's pull made a tenth of a mile for the load in place of another build's rule. On v3.1-1 they would read with the Lynx, the Indefatigable, tick 27680 and "a mile and a half off, beyond a boat's pull (1 mile)"; not run there.
+
+## 4. The tests
+
+Beside the replay's truths, in `tests/test_replies_placed.py`:
+- **7-997 a** (slow; four cases): the two visitors' game, loaded, saved again and loaded again, and saved and loaded a second time, in the old form and today's, of this build and of another: the play's log line for line, the play's inputs, the builds kept, and no parting said. On the unmended code the two cases of another build fail.
+- **7-997 b**: an act of a station no Station of the process was ever built for: not given where no harness holds the station, and its station the World's, so that an order given under that actor is the station's and no input. Fails on the unmended code (the order journaled). Its first half holds the skip; its second, the World's answer (my reader: as first written it asked only `is_station` itself).
+- **7-997 f**: the player seated at the officer's station, no model there, eats at it (my reader's must, below). Fails without the mend of it.
+- **7-997 c**: a station of one game is not another's: the officer's harness on one World, his order on another with none is an input there. Fails on the unmended code.
+- **7-997 d** (slow): a replay by the acts that parts does not say it gave the log as played; unparted, it still does. Fails on the unmended code.
+- **7-997 e** (slow; two cases), the lead's case (4): the two visitors' game of another build, loaded with the boat's pull a tenth of a mile (the brig six cables off), so that the replay refuses the brig's captain's boat order that play carried out. It says where and why it parted (at the refused order, for a save that keeps whether play refused it; at the first visitor's act, with the refused order, for one from before with an unmarked log, as v3.1-1), carries out no visitor's act, journals none as a player's, makes no journal of the frigate's for the visitor's notes, and saved again and loaded again is the first load's game line for line, its inputs the same, saying the same parting. Both cases fail on the unmended code.
+
+**The gap, as the lead asked:** the suite had one test of a save saved again, `tests/test_checkpoint.py`'s (by the checkpoint, of the builds and the refusal), and none that loads a re-save and asks whether it is the same game. 7-997 a is that test for a game with stations and visitors; the number 7-997 is the next free on the trunk at 3e395a3b.
+
+## 5. The owner's cases, as the lead asked them named
+
+1. **An old-form save with visitors, saved again: whole.** Loaded, saved again and loaded again it is the first load's game, line for line (7-997 a, old form, either build). No station's order is journaled as a player's input, so none can be given twice: an act's order is its station's by the act (`World.is_station`), and an act of a station nobody holds is not given at all. On v3.1-1 itself the first load is not the played game from 27680 (this build refuses the Lynx's boat), and now says so there; its re-save loads again as that first load (7-997 e, `old`). No replay under this build gives v3.1-1's game past 27680.
+2. **Another build's save in today's form, saved again: whole.** The builds are kept and it is replayed by its acts again (7-997 a, today's form, another build).
+3. **Either saved again a second time: whole.** The second re-save keeps the same builds and loads as the same game (7-997 a, its third load, all four cases).
+4. **Another build's save whose replay refuses an order play carried out:** loaded, it says where and why it parted, in the game's words; saved again and loaded again, it is the first load's game line for line, and says the same (7-997 e, both cases).
+
+## 6. What ran
+
+On e908eb68 (47653113 with the trunk at 74abd6f6 merged in; nothing of the code changed since), Python 3.11.18, this container's four cores, four workers:
+- Lint (`ruff check`, `ruff format --check`): clean.
+- The tests added or changed and the fast tests of the files the change touches and their readers (`test_replies_placed`, `test_replay`, `test_checkpoint`, `test_between_hulls`, `test_aboard_another`, `test_visitor_name`, `test_crews`, `test_take_up_at_anchor`, `test_laid_afloat`, `test_held_hulls`, `test_signals`, `test_knowledge`, `test_orders_places`, `test_rollup`, `test_health`, `test_people`, `test_seat_hook`, `test_officer`, `test_wardroom_doors`, `test_captain`, `test_world_orders`, `test_hulls`, `test_conftest_lists`, `test_extra_stores`, `test_boarding_checkpoint`): 441 passed.
+- The slow tests of the replay's files and of its direct consumers (`test_replies_placed`, `test_replay`, `test_checkpoint`, `test_between_hulls`, `test_aboard_another`, `test_visitor_name`, `test_console`, `test_director`): 38 passed.
+- The checkpoint's census and its neighbours (truths 7-605, 7-606, 7-607, every case): 70 passed. The World's new set (`_station_titles`) names nothing for the checkpoint's list.
+- Before the merge, on 47653113's code at d361c120 and after: the same files, 359 fast and 35 slow passed; the console's and director's 65; my reader's runs (§7).
+- Left out: both tiers whole (the lead's gate), and the slow tests of `World.submit`'s many other readers outside these files; the fingerprint test failed once only where I committed while it ran, and passes alone.
+- The push check: said in the message that names the hash.
+
+## 7. Readers
+
+One reader of my own, on the Opus tier, read d361c120 (the diff from f2a710bd) independently, planted each mend's removal and ran the replay's files.
+
+**One must, taken:** the player's own seat was no station to the World's new answer, which counted harnesses and acts alone, so a player seated at a station no model held could no longer eat, drink or sleep there (the needs' `person_of`), nor be woken by an order of his own (`heard_order`); and a save in which a seated player ate would replay to a refusal. Mended: `is_station` counts every hull's player's seat (the seat's orders are still a player's, journaled, their actor the station's with the seat's word after it). Held by 7-997 f, which fails without it.
+
+**Shoulds:**
+1. A load to a tick did not carry the replay's refused orders into the copy run on to the next mark, so a visitor's parting met in that copy lost the refused order behind it: taken (`_replay_copy` copies them). No truth holds it.
+2. "From there it is another game's" had no referent, and a load to a tick before a sure parting was not told it was handed over before it: taken ("From there the game is another from the same beginning."; "The game is handed over at ..., tick ..., before that moment.").
+3. 7-997 b proved its point by asking `is_station` itself: taken (it gives an order under the actor and asks that it is no input).
+4. No truth for `person_of` (now 7-997 f), the sleeping hull's branch of `submit`, `known()` as an act is journaled in play, or the `first_by` comparison: the first taken, the others said here and not held.
+5. `whose_order` and `events.kept` still read the process's set: in §2.1, for the lead.
+6. The words table was broken in two, and §6 and §7 were placeholders: mended.
+7. The cost in play was understated (every player's order walks the harnesses): said truly in §2.
+
+The plants (each mend taken out in turn, the 7-997 truths run): every one caught. Lineage not kept, or kept without this build: a (both other-build cases). The road by transcripts again: a (the same). No skip of acts nobody holds: e (old). No parting when the replay refuses what play did, or the refusal not kept in play: e (kept). The visitor's notes' fallback off: e (both). The words not rewritten: d and e. The sure parting's words off: e. `submit` back on the process's set: c. `known()` out of `give`: b.
+
+Its runs at d361c120: test_replay, test_checkpoint, test_between_hulls, test_aboard_another and test_replies_placed with the slow tier, 106 passed; nine more files' fast tests (people, officer, wardroom doors, director, captain, world orders, places, signals, hulls) passed. Its residual, not settled: an act made in the same frame after its own harness moved would carry the old station's name and be skipped as a sure parting; it found no path where a station's act moves its own harness, and did not prove there is none.
+
+The lead's two readers at the gate read it next.
+
+## 8. What the lead's readers of my two merged hashes left (00:05 UTC, 19 December)
+
+None is a must; the lead named this hash the place for them. Taken here:
+- **(4) "The Indefatigable's captain: … 56 entries differ, none written in play"**: the may above (§2, §3): a visitor's notes are written in his own journal wherever his harness is, and no journal of the host's is made for them (7-997 e).
+
+Not taken in this hash, so that it can be named by mid-morning; each said for the lead to place:
+- **(1)** The sentence "it was stood down by its door in play at that moment, and in the replay could not be", made old again, passes every test: 7-905 q pins its sibling ("… and in the replay never was"). A pin on a made state is the cheap road (a placed door act whose harness the replay holds, its `stand_down` refused); I have not built it.
+- **(2)** 7-905 i is a slow test (16.8 s by the lead's reader's clock, in `SLOW_TESTS` since the third pass's B8). Report-Package138 §12.2 calls it the slow truth that held B2 before 7-905 q, its fast pin, and §12.5 lists its moved words; where it reads as fast, the slow tier is meant.
+- **(3)** A station reseated in play that the replay never reseats is said only as "notes differ". With this hash's acts rule, its acts after the reseat find their station held (a reseat keeps the station's name), so nothing more is said; a sure parting for it would need the `seated` act's door and model compared with the replay's harness at that tick. Not built.
+- **(5)** The register's count held only by an honest edit. A fast test reading the base commit's rows from git (`git show <merge-base>:freesail/core/extra_stores.py`) and failing on growth, or on a row said gone whose place has no `finally`, costs about a second, but needs the base commit in the clone: the cloud's clone is shallow (carried fault 145 names the same want for the hulls' eight tests), so it would skip there unless the clone is deepened or the base fetched. Not built.
+- **(6)** Four ways of writing a store the scan does not see, to be added to Report-CarriedFault142 §3.4's list: `ship.__dict__['extra'][k] = v`; `dataclasses.replace(ship, extra={**ship.extra, k: v})`; `operator.setitem(ship.extra, k, v)`; a chained map over `ship.extra`. The first three are a pattern each for `tools/extra_stores.py`; not built here.
+- **(7)** Which of the 48 wanting rows a shipped scenario plays: it wants measuring (the line tracer of `tools/extra_stores.py --played` run over each shipped scenario for a stretch long enough to reach a fight, a prize and a boat), about a world's own time four times over a scenario; not measured.

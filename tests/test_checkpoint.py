@@ -233,7 +233,7 @@ def test_a_playtest_save_loads_from_its_checkpoint_and_runs_on_a_glass(name, tmp
         f"The save was written by this build ({world_mod.BUILD_NAME}, rules "
     ) and refused.value.report.words[1].endswith(
         "but the game in it was played in part under another (unstamped, before 37d) and "
-        "taken up from its checkpoint."
+        "taken up by this one."
     )
 
 
