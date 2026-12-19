@@ -28,11 +28,13 @@ standing order "the course for the anchorage": every 10 minutes, if the distance
 # fourteen, Berard). By the account alone, a passage that came late to the cape on a
 # light-air beat let go where the lead found no bottom at twenty, in 32 fathoms and a half.
 # The lead is kept going every two minutes within a mile until the anchor is down, so that
-# the cast the anchoring reads is fresh, and an empty cast is followed by another. It is not
-# stopped when the anchoring is ordered: no reading a book can compare says so, and a count
-# of the hands on deck stopped it as well for a captain who called all hands coming in, and
-# put her ashore on a stale cast. A cast ordered while she comes to an anchor waits its turn
-# behind the anchoring and does not delay the let-go. The anchoring is a "when", ordered
+# the cast the anchoring reads is never more than two minutes old (106 s at seed 7, 35 s at
+# seed 11), and an empty cast is followed by another. It is not stopped when the anchoring
+# is ordered: no reading a book can compare says so, and a count of the hands on deck
+# stopped it as well for a captain who called all hands coming in, and put her ashore on a
+# stale cast. A cast ordered while she comes to an anchor waits its turn
+# behind the anchoring and does not delay the let-go; a cast already in hand when the
+# anchoring is ordered finishes first (14 s at seed 7). The anchoring is a "when", ordered
 # once: on entering the distance by the last cast, or at the first cast under seventeen
 # fathoms within it.
 standing order "the lead at the anchorage": every 2 minutes, if the distance to the anchorage of the Fort Genois is under 1 mile and the anchor is not down then heave the lead
