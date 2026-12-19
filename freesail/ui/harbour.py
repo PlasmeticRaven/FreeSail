@@ -413,7 +413,9 @@ class Door:
             # before she is read out, when her pane still reads "running"
             raise HarbourError(f"The {self.words()} has ended.", 409)
         if self.proc.stdin is None:
-            raise HarbourError(f"The {self.words()} is not running.", 409)
+            # a session started with nothing to read (a command-line agent's): said so,
+            # and not that it does not run
+            raise HarbourError(f"The {self.words()} takes no line from the harbour.", 409)
         self._add(f"owner> {text}")
         try:
             self.proc.stdin.write(text + "\n")
@@ -1862,7 +1864,11 @@ class Harbour:
                 out["consent_question"] = conv.model_words
             if out["state"] == "running":
                 status = (
-                    "starting"
+                    # her process is gone and she is not yet read out: not said to be
+                    # released (or anything else of a session) while her state says running
+                    "ending"
+                    if not door.running
+                    else "starting"
                     if seat is None
                     else "released"
                     if seat.released
