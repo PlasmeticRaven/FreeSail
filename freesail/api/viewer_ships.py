@@ -252,25 +252,33 @@ class _Copies:
             math.sin(world.wind.direction_from - heading),
             math.cos(world.wind.direction_from - heading),
         )
+        # her flags as her far body flies them, read by her copy's rig while it is made and taken
+        # out after (the register of stores into an `extra`, carried fault 142: the copy is of no
+        # world and is in no checkpoint, and keeps nothing of one snapshot for the next)
         ship.extra["signals"] = _locker(vessel)
-        out: dict[str, Any] = {
-            "ship": {
-                "heading": heading,
-                "heel": 0.0,
-                "tack": "starboard" if theta >= 0.0 else "larboard",
-            },
-            "wind": {
-                "apparent_angle": float(getattr(ship.dyn, "apparent_wind_angle", theta) or theta),
-                "apparent_speed": float(world.wind.speed),
-                "mean_speed": float(world.wind.speed),
-            },
-        }
-        out.update(_rig(ship, queries._sail_state, range_m <= LINES_M))
-        _guns_as_made_out(world, vessel, ship)
-        out["guns"] = viewer_guns.snapshot_guns(ship.guns.values(), ())
-        out["rounds"] = []
-        out["damage"] = {"holes": []}
-        return _seen(world, ship, out, range_m)
+        try:
+            out: dict[str, Any] = {
+                "ship": {
+                    "heading": heading,
+                    "heel": 0.0,
+                    "tack": "starboard" if theta >= 0.0 else "larboard",
+                },
+                "wind": {
+                    "apparent_angle": float(
+                        getattr(ship.dyn, "apparent_wind_angle", theta) or theta
+                    ),
+                    "apparent_speed": float(world.wind.speed),
+                    "mean_speed": float(world.wind.speed),
+                },
+            }
+            out.update(_rig(ship, queries._sail_state, range_m <= LINES_M))
+            _guns_as_made_out(world, vessel, ship)
+            out["guns"] = viewer_guns.snapshot_guns(ship.guns.values(), ())
+            out["rounds"] = []
+            out["damage"] = {"holes": []}
+            return _seen(world, ship, out, range_m)
+        finally:
+            ship.extra.pop("signals", None)
 
 
 def _guns_as_made_out(world: Any, vessel: Any, ship: Any) -> None:

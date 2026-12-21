@@ -110,6 +110,10 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
         'core.replay takes it out as the World is made (`on_world = ... .pop("on_world")`)',
     ),
     ("freesail.api.session", "'routine'"): (WORLD, "plugs"),
+    ("freesail.api.viewer_ships", "'signals'"): (
+        GONE,
+        "api.viewer_ships _Copies.snap takes it out in its finally, the far copy's snapshot made",
+    ),
     ("freesail.combat.action", "'outlaw'"): (
         WANTING,
         "a ship known for an outlaw by her colours, in a fight",
