@@ -15,6 +15,7 @@ import pytest
 
 from freesail.core.world import World
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+from tests.systems import digest_as_pinned
 
 TRIALS = "data/scenarios/trials"
 HOURS = 20
@@ -99,7 +100,13 @@ TRIAL_STATION_STRANGER_WITHIN_HAIL_TICKS: list[int] = []  # [10423] at 45c; neve
 # to 10,273 on both (docs/dev/TuningNotes.md, package 136)
 # package 136, pass 2: 819 still, the one line more now the lookout's "The brig right ahead
 # stands towards us." at 9,720 (item 3), the reply-due line at 10,200 gone (item 5)
-TRIAL_STATION_STRANGER_LINES = 819  # 818 at package 133 (796 at 84 step 6; 787 at 71; 756 at 56)
+# package 135, step 3: 819 lines for 818, her colours hauled down at sunset (57697) by the lead's
+# ruling 3; every other line the same (TuningNotes, step 3)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 820 (step 3's 819, the trunk's 819): the trunk's day line for line with step 3's colours
+# line added (down 57697), and step 3's with package 136's its lines of the private signal's reply
+# and the lookout's (its passes 1 and 2); every other line, tick and figure the same.
+TRIAL_STATION_STRANGER_LINES = 820  # 818 at package 133 (796 at 84 step 6; 787 at 71; 756 at 56)
 # package 75, SW-4: the brig-sloop made out "ten ports a side" (RMG ZAZ4491, read), where the
 # words had sixteen; every tick and line the same, proved by bisection (the word put back gives
 # d56963daf49d566a again; docs/dev/TuningNotes.md, SW-4)
@@ -116,7 +123,10 @@ TRIAL_STATION_STRANGER_LINES = 819  # 818 at package 133 (796 at 84 step 6; 787 
 # the French form, which the frigate's table has no reply to: item 5), and the lookout's "The
 # brig right ahead stands towards us." at 9,720 (item 3); every other line, tick and figure the
 # same (TuningNotes, Package 136, pass 2)
-TRIAL_STATION_STRANGER_DIGEST = "77e6037f2107c3f8"  # (c1d54413006885aa at SW-4)
+# package 135, step 3 (her colours by the hour, the line above): was 44c4e7636c10355d
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: a705bbf489e4fde2, the same day (step 3's 843b7eacc0707614, the trunk's 77e6037f2107c3f8).
+TRIAL_STATION_STRANGER_DIGEST = "a705bbf489e4fde2"  # (c1d54413006885aa at SW-4)
 
 
 @pytest.fixture(scope="module")
@@ -201,7 +211,10 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # package 58b: 864 lines and 4cb58e9ec1ab55c0, aground at 41415; the tree before it
 # (872aa61) gives 857 and cefe2cf5136fb4d9, aground at 44332 (the pin was stale before 58b)
 # package 127: 26 turn-waits, 1 fill-away (1722 before), the states unmoved
-TRIAL_STATION_GALE_LINES = 1749  # package 88 (1014 on c168c51, aground 42394; 909 at 57)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 1750, the colours hauled down at sunset (57582), the sun's own lines; every other
+# line the same (1749 before)
+TRIAL_STATION_GALE_LINES = 1750  # package 88 (1014 on c168c51, aground 42394; 909 at 57)
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -216,7 +229,24 @@ TRIAL_STATION_GALE_DIGEST = (
     # e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now; the same 1749 lines at
     # the same ticks with the same data, one text changed: the wear at 36704, "Wore ship; braced
     # sharp up on the larboard tack, heading NNW (338°)." ends "; she has sternway yet."
-    "ae39c66eeca93425"
+    # Package 90, the waits said as they are (the lead's nudge 259, item (b)), words alone:
+    # ae39c66eeca93425 on the trunk `1b2f4da6`, 6e199c2f176f357e now; the same 1749 lines at the
+    # same ticks with the same data, three texts of the braces' wait changed: "... behind 'box
+    # off', which the hands are still at." ends "which waits its turn." (51559), "... behind
+    # 'tack ship' and the same work, which the hands are still at." is "... behind 'tack ship',
+    # which the hands are still at, and the same work, which waits for hands." (56026), and
+    # "... behind 'wear ship', which the hands are still at." ends "which waits its turn." (57874)
+    # Package 90, the gale's refusal (the lead's nudges 263 and 264, carried fault 137): the
+    # standing orders' and the captain's rule's `shorten sail` refused at 11763, 15060, 25124 and
+    # 41880 say what she stands under and the order that serves, where they listed the list's lines,
+    # and one more such refusal is said at 38935 (1750 lines for 1749, every other line at the same
+    # tick): 6e199c2f176f357e on `92daa36f`, 8ac90700552d60f1 now
+    # Package 90, the words' follow-up (the reader's finding 3, the lead's nudge 287), words
+    # alone: 8ac90700552d60f1 on the words' hash b9e0762d, d9d5429cec85c15f now; the same 1750
+    # lines at the same ticks, one text changed: the standing order's `shorten sail` refused at
+    # 25124, hove to, ends "..., which it leaves on her; she lies to by the main topsail." for
+    # "...; 'take in the main topsail' takes it in.", the topsail she lay by
+    "d9d5429cec85c15f"
 )
 
 
@@ -251,7 +281,9 @@ def test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turn
     assert not [e for e in w.log if e.kind == "ship.aground"]
     assert [e.tick for e in w.log if e.kind == "ship.hove_to"]
     assert len(w.log) == TRIAL_STATION_GALE_LINES
-    assert w.log.digest()[:16] == TRIAL_STATION_GALE_DIGEST
+    assert digest_as_pinned(
+        w.log.digest()[:16], TRIAL_STATION_GALE_DIGEST
+    )  # the reference system's
 
 
 # package 37p: lying a-try from 19440 and on passage from 37740 to the end (before,
@@ -306,9 +338,14 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # 7fad0ce7e46ba366, its pinned ed48ca3d61e52f20 stale before this package (the lead to
 # measure the trunk's figure in the cloud: a digest is the build machine's)
 # package 127: 26 turn-waits, 4 fill-away (1561 before), the states unmoved
-TRIAL_STATION_LEE_SHORE_LINES = 1591  # package 88 (1597 at 58b, judged 2026-10-24; 57: 1669)
+# package 135, step 3: 1592 lines for 1591, her colours hauled down at sunset (57651) by the
+# lead's ruling 3; every other line the same, the digest here ed2d603670162bf4 before and
+# f2bcbafd225aaca0 after (not asserted, below; TuningNotes, step 3)
+TRIAL_STATION_LEE_SHORE_LINES = 1592  # 1591 before 135 step 3 (1597 at 58b; 57: 1669)
 TRIAL_STATION_LEE_SHORE_DIGEST = "6e88e97cbdffac7b"  # 88, the builder's container; the cloud
 # 1ecbc08a61efb132 on the merged tree (ed48ca3d61e52f20 at 58b, stale); not asserted, see the test
+# Package 90, the words' follow-up: the same refusal at 25124 moved as the station gale's, the same
+# 1591 lines; the digest, not asserted, moves with it
 
 
 @pytest.fixture(scope="module")
@@ -419,7 +456,14 @@ TRIAL_TRADE_STRANGER_ANCHORED_TICKS: list[int] = []  # 88 ([51849] at 70; [53669
 # lookout's of the brig-sloop chasing her, "The brig right astern bears down on us." (14640,
 # 21600, 34500), "The brig-sloop of war right astern bears down on us." (19680, 29400) and "...
 # runs out her guns." (18963), and the officer's report of one to the captain below (29460)
-TRIAL_TRADE_STRANGER_LINES = 1354  # 1347 at 90; 1336 at 133; 1617 at 88 (1247 at 73; 1407 at 58b)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 1348, the colours hauled down at sunset (57820), the sun's own lines; every other
+# line the same (1347 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 1355 (step 3's 1348, the trunk's 1354): the trunk's day line for line with step 3's colours
+# line added (down 57820), and step 3's with package 136's its seven lines of the lookout and the
+# report; every other line, tick and figure the same.
+TRIAL_TRADE_STRANGER_LINES = 1355  # 1347 at 90; 1336 at 133; 1617 at 88 (1247 at 73; 1407 at 58b)
 # decision 45, the pilot's news: 0efa38e1d5d2f172 before; package 37p (a04a80a960eabc53 before)
 # package 43b on the merged tree with 44: every tick and line as on 43b's branch, a line's
 # words 44's (acd7581476d8ee74 on 43b's branch)
@@ -446,7 +490,6 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # lines as above
     # package 136, pass 2: was b671f1c835ad9076; the seven lines of the lookout and the report
     # above, every other line, tick and figure the same (TuningNotes, Package 136, pass 2)
-    "0b1dc5860e8812ab"
     # 02313d83240a11d5 at 84 step 6; 11b8a45bdc8c935a at 73)
     # package 90, A2 (the words of a rig with no yards, at their cause): the schooner, whose
     # yards are head yards alone, mans her head braces to heave to and fill away (11094, 12493,
@@ -458,6 +501,13 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # package 90, T-w3: the brig-sloop worn for her course at 52440, as above; the mean wind's
     # answer at that tick alone gives b7f431f01cc7c4dc, the states and the 1,336 lines again
     # (TuningNotes, "Package 90, the merchant's trial and T-w3")
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (57820); every other line the same: was
+    # b671f1c835ad9076
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: b19cdf22cb1015db, the same day (step 3's 41d9f99dada4391e, the trunk's
+    # 0b1dc5860e8812ab).
+    "b19cdf22cb1015db"
 )
 
 
@@ -466,6 +516,12 @@ def trade_stranger():
     return trial("trial-trade-stranger")
 
 
+# Carried fault 89 as it was (package 128, step 3): on Windows the schooner was fired on at
+# 25,621 s, her captain's hauling-off mark a tenth of a minute of latitude from the
+# reference's at 20,640 s. With the tide's amplitude made by `math.hypot` (carried fault
+# 74's patch) she is not: the step's probe sailed this day on Windows with that arithmetic,
+# and her states, their seconds and her 1,347 lines are Linux's, no gun fired. So the trial
+# stands unmarked on every system, its digest the reference system's alone.
 def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind(trade_stranger):
     """A British schooner bound for Falmouth (the merchant's doctrine by her wardroom
     file's binding, a master commanding, whatever the muster says), a French brig-sloop
@@ -506,7 +562,9 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
     # package 88; beating for it since package 133, her evasion ended at 57840 (as above)
     assert cap.state == "beating" and cap.intent is not None
     assert len(w.log) == TRIAL_TRADE_STRANGER_LINES
-    assert w.log.digest()[:16] == TRIAL_TRADE_STRANGER_DIGEST
+    assert digest_as_pinned(
+        w.log.digest()[:16], TRIAL_TRADE_STRANGER_DIGEST
+    )  # the reference system's
     assert not [e for e in w.log if e.kind == "ship.aground"]  # package 43b: no xfail
 
 
@@ -529,7 +587,37 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at pa
 # package 136, pass 2 (item 3): 431 for 429, the lookout's two lines of the pilot's cutter, "The
 # Falmouth pilot's cutter right ahead bears down on us." (11100) and "... right astern stands
 # towards us." (12000), and none other moved
-TRIAL_TRADE_THICK_LINES = 431  # 429 at 58b (489 at 56, the glass; 482 at 45)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 430, the colours hauled down at sunset (50976), the sun's own lines; every other line
+# the same (429 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 432 (step 3's 430, the trunk's 431): the trunk's day line for line with step 3's colours
+# line added (down 50976), and step 3's with package 136's its two lookout lines; every other line,
+# tick and figure the same.
+# package 128, step 3 (the tide's amplitude by `math.hypot`, carried fault 74's patch; the
+# one pinned day of the whole suite it moves on the reference system): 427 lines for 429,
+# the states and the anchored tick unmoved. Two changes of her motion at anchor in the
+# road are not said (motion.change 10 for 12: "Pitching into it." at 25,200 s and
+# "Rolling." at 25,620 s), the tide's height there differing in its last place. The lines
+# kept do not all stand where they stood. As two of the step's readers measured line by
+# line, the second on the tree before package 136 and the fifth on the tree with it (the
+# trunk's log beside the merged one): sixteen lines from 5,585 to 5,746 s fall one or two
+# seconds sooner, and the helm's "steady" among them now stands before the leeway's line
+# at 5,584 where it stood after it; a leeway at 5,464 reads 4 degrees for 5; a yard reads
+# 36 degrees from square for 35; the sounding at 12,170 reads "And a quarter sixteen ...
+# fourteen fathoms and a half" on the chart for "And a half sixteen ... fifteen fathoms";
+# and three changes of motion move (21,240 to 21,300, 66,600 to 66,420, 68,160 to 68,100).
+# The same 427 on Windows with the patch.
+# The two together (measured at the merge of the trunk at 74cea572, the day sailed with both
+# in): 429 lines. Package 136 alone made it 431 for 429 (the lookout's two lines), the tide's
+# patch alone 427 for 429 (the two changes of motion not said); with both, the 427 of the
+# patch and the lookout's two lines at 11,100 and 12,000 s, line for line and nothing else
+# (the logs of the three trees compared). The states and the anchored tick unmoved by
+# either. That it is 429 again is chance: these are not the 429 lines of package 58b.
+# package 135, step 3, merged with the trunk at 2dcb5725 (package 128's tide patch in it), sailed
+# again on the merged tree: 430, the trunk's 429 with step 3's colours line added (down 50976),
+# and step 3's 432 with the tide patch's moves; every other line, tick and figure the same.
+TRIAL_TRADE_THICK_LINES = 430  # step 3 with the tide's patch (429 the trunk's, 432 step 3's)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -554,7 +642,19 @@ TRIAL_TRADE_THICK_DIGEST = (
     # tick the same; was 87ddf99e007efcde
     # package 136, pass 2: was 254ad5d9aa78d1ce; the lookout's two lines above, every other line,
     # tick and figure the same (TuningNotes, Package 136, pass 2)
-    "2a7827a0c5c7f9f1"
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (50976); every other line the same: was
+    # 254ad5d9aa78d1ce
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: 5352bffc8784e977, the same day (step 3's 230c27ef633c1df3, the trunk's
+    # 2a7827a0c5c7f9f1).
+    # package 128, step 3, with it (the trunk at 74cea572 merged): the tide's patch alone gave
+    # 4e1d7d2275373371 (427 lines) and package 136 alone 2a7827a0c5c7f9f1 (431 lines); the day
+    # with both in, the 429 lines above
+    # package 135, step 3, merged with the trunk at 2dcb5725 (package 128's tide patch in it),
+    # sailed again on the merged tree: 874691eb314a7cdd, the same day (step 3's 5352bffc8784e977,
+    # the trunk's ef35633f381e890a).
+    "874691eb314a7cdd"
 )
 
 
@@ -576,7 +676,7 @@ def test_in_thick_weather_near_the_land_the_merchant_runs_for_the_road_and_waits
     assert not [e for e in w.log if e.kind == "ship.aground"]
     assert w.captain.state == "in port"  # package 45: the outer road is within Falmouth's reach
     assert len(w.log) == TRIAL_TRADE_THICK_LINES
-    assert w.log.digest()[:16] == TRIAL_TRADE_THICK_DIGEST
+    assert digest_as_pinned(w.log.digest()[:16], TRIAL_TRADE_THICK_DIGEST)  # the reference system's
 
 
 # -- the player's hand (decision 41) ------------------------------------------------------

@@ -58,6 +58,15 @@ Becalmed, or in an air too light to steer by, `tow her with the boat` hoists the
 # rejected: tow her with the boat to the moon
 ```
 
+## A ship's sweeps
+
+A ship may carry sweeps of her own: long oars worked from her deck through small ports between the guns, to move her in a calm by her own people rather than by her boat. Her file says how many she carries and how many men work each, and each of her fits how many it ships. `out sweeps` (or `out the sweeps`, `man the sweeps`, `get out the sweeps`, `run out the sweeps`, `sweep her`) and `in sweeps` (or `in the sweeps`, `lay in the sweeps`, `get in the sweeps`, `take in the sweeps`) are orders the ship knows, and **working the sweeps is not yet in the game**: each is refused, and the refusal says what she carries (*She carries sixteen sweeps, three men to each, but working them is not yet in the game, and in a calm she lies at her drift as any sailing ship does.*). A ship whose file lists none is told so (*She carries no sweeps: her file lists none.*), as is one whose fit ships none; a boat is told that she pulls her oars, whose orders are the boat's above. Meanwhile the tow is the way to move a ship in a calm.
+
+```
+# rejected: out sweeps
+# rejected: man the sweeps
+```
+
 ## Aboard another ship
 
 A person of the ship goes aboard another in the boat: `send the boat to the Medusa with Mr Veale` carries him to a ship lying within a boat's pull (a mile), and `send the boat to the Medusa for Mr Veale` fetches him home (chapter 14 has the forms). The names are your own ship's people and her visitors; a man of another ship is refused in words ("Mr Newton is of the Chevalier, not of this ship; the boat is not sent"). There he is **a visitor**: he keeps his own station's name and voice, named there by his station, his ship and hers ("officer of the watch, of the Amazon, aboard the Medusa"; the Medusa's captain says `tell the officer of the watch of the Amazon to ...`, or uses his name, and her own officer of the watch is still her own), with a passenger's reach aboard her (her readings, the conversation where he stands, his journal, `where am I`, which answers "aboard the Medusa, on the quarterdeck, a visitor, of the Amazon, standing as the officer of the watch, of the Amazon, aboard the Medusa"), gives none of her deck's orders and none of his own ship's from there, and has his own station whole again when he comes home. The boarders' officer who leads a party onto a deck won (chapter 25) stands on that deck the same way, and a captive put aboard a captor is stood down with the reason. **You go the same way in your own boat**: from her, `come alongside the Medusa` pulls for a ship lying within a boat's pull and, alongside, puts you aboard her as a visitor, the boat lying on her oars alongside; you are one person, and the prompt follows your body (her log and her readings are yours by where you stand, `where am I` says "a visitor", and her deck's orders are refused in words); `go to the boat` from her deck puts you back in your own boat, and `come alongside` brings you home. `follow` is the owner's eye, a driver's command for looking on, never the player's road.

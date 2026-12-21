@@ -157,6 +157,20 @@
   </div>
 
   <div class="panel">
+    <div class="panel-head"><span>Codex through MCP</span></div>
+    <p class="note" id="t-codex-status"></p>
+    <form class="form-grid" id="t-codex-form">
+      <label>Station outside the table <input id="t-codex-station" type="text" required></label>
+      <label>On another ship <input id="t-codex-ship" type="text" placeholder="ship name or ID"></label>
+      <div class="form-actions wide">
+        <button id="btn-door-codex" type="submit" disabled>start Codex through MCP</button>
+        <button id="btn-codex-settings" type="button">Codex settings</button>
+      </div>
+    </form>
+    <p id="t-codex-error" class="refusal" hidden></p>
+  </div>
+
+  <div class="panel">
     <div class="panel-head"><span>The stations for the desktop client's entries, and a door by hand</span><span class="hint">one desktop entry, or one door, per station ticked</span></div>
     <div class="form-grid">
       <fieldset class="checks" id="d-stations"></fieldset>
@@ -175,7 +189,7 @@
   </div>
 
   <div class="panel">
-    <div class="panel-head"><span>The API door and the local runner</span><span class="hint">started by the server with their flags from the settings</span></div>
+    <div class="panel-head"><span>Model sessions</span><span class="hint">start a session for each station ticked above</span></div>
     <div class="form-actions">
       <button id="btn-door-api" type="button">start the API door</button>
       <button id="btn-door-local" type="button">start the local runner</button>
@@ -391,10 +405,29 @@
         <label class="wide">Consent records <input data-set="places.consent_records" type="text" placeholder="the game's own (docs/agents/consent); read at the server's start"></label>
         <label class="wide">The desktop client's file <input data-set="places.desktop_config" type="text"></label>
       </fieldset>
+      <fieldset class="wide" id="st-view"><legend>The new view of the ship</legend>
+        <p class="note wide">Each part the new view draws, on or off (the view is behind its tester's key until it is made the default). A switch in the page's address wins over its setting for that page. A part not yet built is kept here, and drawn as set when it is built.</p>
+        <label class="check"><input data-set="view.light" type="checkbox"> the light</label>
+        <label class="check"><input data-set="view.shadows" type="checkbox"> the shadows</label>
+        <label class="check"><input data-set="view.lanterns" type="checkbox"> her lanterns</label>
+        <label class="check"><input data-set="view.flashes" type="checkbox"> the guns' flashes</label>
+        <label class="check"><input data-set="view.smoke" type="checkbox"> the smoke</label>
+        <label class="check"><input data-set="view.cloth" type="checkbox"> the flags as cloth</label>
+        <label class="check"><input data-set="view.held_sails" type="checkbox"> the sails held by her masts</label>
+        <label class="check"><input data-set="view.ships" type="checkbox"> the ships in sight</label>
+        <label class="check"><input data-set="view.coast" type="checkbox"> the coast</label>
+        <label class="check"><input data-set="view.seaway" type="checkbox"> the seaway</label>
+        <label>The hull's light <select data-set="view.hull_light"><option>flat</option><option>smooth</option></select></label>
+      </fieldset>
       <fieldset class="wide"><legend>The desktop client's bridge</legend>
         <label class="wide">Model's name <input data-set="doors.desktop.model_name" type="text" placeholder="exactly as the client's model menu shows it"></label>
         <label>Command <input data-set="doors.desktop.command" type="text" placeholder="py on Windows, python3 elsewhere"></label>
         <label>Wait (s) <input data-set="doors.desktop.wait" data-num="1" type="number" step="any"></label>
+      </fieldset>
+      <fieldset class="wide" id="st-codex"><legend>Codex through MCP</legend>
+        <label>Model ID <input data-set="doors.codex.model" type="text" placeholder="exactly as Codex knows it"></label>
+        <label class="wide">Codex executable <input data-set="doors.codex.executable" type="text" placeholder="optional full path to codex.exe or codex"></label>
+        <p class="note wide">Sign in to the Codex CLI with ChatGPT. If the executable field is blank, the harbour looks for Codex on its PATH. The launch environment can override this path.</p>
       </fieldset>
       <fieldset class="wide"><legend>The API door</legend>
         <label class="wide">Model <input data-set="doors.api.model" type="text" placeholder="exactly as the API knows it"></label>

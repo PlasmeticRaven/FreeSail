@@ -40,9 +40,28 @@ SETTINGS_ENV = "FREESAIL_SETTINGS"
 SETTINGS_NAME = "settings.yaml"
 
 # The doors the harbour knows (docs/agents/Harness.md): the desktop client's MCP bridge,
-# the API door and the local runner.
-DOORS = ("desktop", "api", "local")
+# the API door, the local runner and a command-line agent's session (the key `codex`,
+# which the settings file, the page and the world order's 'via codex' all use; package 148).
+DOORS = ("desktop", "api", "local", "codex")
 PACES = ("rule", "lockstep", "free")
+# The view's parts (package 135, step 3b; the lead's nudges 205 and 208): each part the new view
+# draws, on or off, every part on by default as the owner played the pilot. A part not yet built
+# is read and changes nothing until its step draws it. The view itself is not among them: the
+# default view is the owner's to switch (nudge 206), and until then it is a tester's key.
+VIEW_PARTS = (
+    "light",
+    "shadows",
+    "lanterns",
+    "flashes",
+    "smoke",
+    "cloth",
+    "held_sails",
+    "ships",
+    "coast",
+    "seaway",
+)
+# The hull's two lights (nudge 205): the pilot's flat light by default, until the owner chooses.
+HULL_LIGHTS = ("flat", "smooth")
 
 DEFAULTS: dict[str, Any] = {
     "server": {"host": "127.0.0.1", "port": 8000, "open_browser": True},
@@ -74,7 +93,9 @@ DEFAULTS: dict[str, Any] = {
             "seat_budget_tokens": "",
         },
         "local": {"endpoint": "http://127.0.0.1:8080", "model": "", "flags": []},
+        "codex": {"model": "", "executable": ""},
     },
+    "view": {**{part: True for part in VIEW_PARTS}, "hull_light": HULL_LIGHTS[0]},
 }
 
 HEAD = """\
@@ -226,6 +247,35 @@ def _walk(value: Any, where: str = "") -> list[tuple[str, Any]]:
     return out
 
 
+def _given_as(value: Any) -> str:
+    """How a value that should have been a table was given, in words."""
+    if value is None:
+        return "left empty"
+    if isinstance(value, bool):
+        return f"given as {'true' if value else 'false'}"
+    if isinstance(value, list):
+        return "given as a list"
+    return f"given as '{value}'"
+
+
+def _tables(given: Mapping[str, Any], base: Mapping[str, Any], where: str = "") -> None:
+    """Each section of the settings, and each table within one (a door, the crewed budget), is
+    a table of its fields where the defaults have one. One left empty (`view:` with nothing
+    under it), or given as a single value or a list, is refused in words; it is never merged
+    in its table's place (the reader's nudge 283: the harbour did not come up, and the owner
+    edits this file by hand)."""
+    for k, v in given.items():
+        if not isinstance(base.get(k), dict):
+            continue
+        name = f"{where}.{k}" if where else str(k)
+        if not isinstance(v, Mapping):
+            raise SettingsError(
+                f"'{name}' in the settings is a table, each of its fields on a line of its own "
+                f"under it; it was {_given_as(v)}."
+            )
+        _tables(v, base[k], name)
+
+
 def looks_like_a_key(value: Any) -> bool:
     """Whether a value has a credential's shape: a provider's prefix (sk-, ...) or a long
     unbroken token of the kind keys are and a model's name is not."""
@@ -299,10 +349,11 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
     """The settings as kept: the defaults under what was given, every field checked. A
     field named for a key, a value with a key's shape, or a value holding a key the
     credential store has (`keys`), is refused in words (truth 7b-110); so is an unknown
-    pace or door, a compression that is no number, or a place inside the repository for
-    the player's scenarios or the settings' own folders."""
+    pace or door, a compression that is no number, a section or a table within one that is
+    no table, or a place inside the repository for the player's scenarios or the settings'
+    own folders."""
     if not isinstance(data, Mapping):
-        raise SettingsError("The settings are a mapping of server, game, places and doors.")
+        raise SettingsError("The settings are a mapping of server, game, places, doors and view.")
     for where, value in _walk(data):
         leaf = re.split(r"[.\[]", where)[-1].rstrip("]").lower()
         if leaf in KEY_FIELDS:
@@ -325,6 +376,7 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
             f"The settings have no section {', '.join(map(str, unknown))}; they are "
             f"{', '.join(DEFAULTS)}."
         )
+    _tables(data, DEFAULTS)
     out = _merge(DEFAULTS, data)
     game = out["game"]
     if game.get("pace") not in PACES:
@@ -354,6 +406,11 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
             raise SettingsError(f"The {door} door's flags are a list of words.")
         if "flags" in out["doors"][door]:
             out["doors"][door]["flags"] = [str(f) for f in flags]
+    for name in ("model", "executable"):
+        value = out["doors"]["codex"].get(name)
+        if not isinstance(value, str):
+            raise SettingsError(f"The Codex {name} must be text.")
+        out["doors"]["codex"][name] = value.strip()
     api = out["doors"].get("api") or {}
     try:
         callable_models(out)
@@ -369,6 +426,21 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
             seat_budget_tokens(budget, 1_000_000)
         except ValueError as e:
             raise SettingsError(str(e)) from None
+    view = out["view"]
+    unknown_parts = [k for k in view if k not in VIEW_PARTS and k != "hull_light"]
+    if unknown_parts:
+        raise SettingsError(
+            f"The view has no part {', '.join(map(str, unknown_parts))}; its parts, as the file "
+            f"names them: {', '.join(VIEW_PARTS)}, and hull_light."
+        )
+    for part in VIEW_PARTS:
+        if not isinstance(view[part], bool):
+            words = part.replace("_", " ")
+            raise SettingsError(f"The view's {words} is on or off (true or false).")
+    if view["hull_light"] not in HULL_LIGHTS:
+        raise SettingsError(
+            f"The hull's light is {' or '.join(HULL_LIGHTS)}, not '{view['hull_light']}'."
+        )
     for name in ("saves", "scenarios"):
         place = str(out["places"].get(name) or "")
         if place and inside_repository(place):
@@ -377,6 +449,17 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
                 "where the repository never holds what you make."
             )
     return out
+
+
+def view_table(settings: Mapping[str, Any]) -> dict[str, Any]:
+    """The view's table as the game's page is served it (package 135, step 3b): each part on or
+    off, and the hull's light; no place and no other setting. A settings file without the table
+    reads as every part on."""
+    view = _merge(DEFAULTS["view"], settings.get("view") or {})
+    return {
+        "parts": {part: bool(view[part]) for part in VIEW_PARTS},
+        "hull_light": view["hull_light"] if view["hull_light"] in HULL_LIGHTS else HULL_LIGHTS[0],
+    }
 
 
 API_DIALECTS = ("anthropic", "openrouter")

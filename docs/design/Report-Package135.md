@@ -1,3 +1,1019 @@
+# Package 135, hash C named: steps 6 and 7, the ships and the coast, and three readers' mends
+
+The pilot's builder, 18 December 2026, for the lead. Hash C holds step 6 (the ships in sight,
+built and reported as a safe copy on 17 December) and step 7 (the coast on the chart's heights),
+on hash B. It is named by nudge 269's rules: lint, and the tests it adds or touches, run and
+reported. With it come the mends asked of steps 3 and 3b by their readers (nudges 279, 280 and
+283). The earlier reports below stand where this one does not speak.
+
+## In a line
+
+**Named at this report's commit, on 22cdb0d9** (`pkg-135-ships`).
+- **Step 7 is built:**
+  - the coast in sight served as an unnamed surface in metres north and east of her, read from
+    the chart's heights by package 147's reader, with a stand-in where no layer is built;
+  - drawn in the WebGL view as the pilot drew its piece, and carried between asks by her own
+    way through the water;
+  - beside the pilot's pictures in pose 1.
+- **The readers' mends are made, each with its test and its plants:**
+  - step 3's page reader's three (nudge 279): the frame test counts the loop's frames; a test
+    keeps the orbit's eye above the water; a view that won't start draws her as before and says
+    so;
+  - step 3's game reader's two (nudge 280): the sun pinned to the almanac's figures; any
+    setting of the colours ends the hour's marks;
+  - step 3b's reader's one (nudge 283): a settings section given as no table is refused in
+    words, in every section. Its four mays are taken, but the labels.
+- **Lint passes; the tests hash C adds or touches pass,** in a browser too:
+  - 145 of 148 browser tests and 265 of 266 others passed at first;
+  - the four failures were two tests the coast met, both mended, each still catching its own
+    fault, planted old beside new.
+- **For the lead to rule:**
+  - the stand-in's form;
+  - one file that read before is now refused (`crewed:` left empty).
+
+## 0. The hash
+
+- **`pkg-135-ships`,** from the safe copy aa5e3cc4 (step 6 on hash B):
+  - 8d67292b, 91340884, 133b9b0f: step 3's page reader's mends;
+  - 3f7a31f3: step 3b's reader's mend;
+  - f79febac, a3ad01de: step 3's game reader's mends;
+  - 6140f64c: step 3b's reader's mays;
+  - 7fd720ff: the trunk merged at a431af91, documents alone (nudges 277 to 283);
+  - 801bf072 and 1fa65fe8: step 7's engine part and its client;
+  - a5dc278d: the mays merged onto step 7's branch;
+  - eabb5959: step 7's pictures;
+  - 498f9508: the stand-in met at a built piece's edge;
+  - 37945a63 and 22cdb0d9: two tests the coast met, each still catching its own fault;
+  - this report.
+- **The rules' fingerprint:** 2a68a70c613114c3 at 498f9508; the two commits after it are tests.
+
+## 1. Step 7: the coast
+
+**Served in her frame** (`freesail/api/viewer_coast.py`, `GET /api/coast`):
+- The pilot placed its own piece, held in latitude and longitude, by the served offset from her
+  true place to its middle: a box and an offset that give her place by a sum (the plan's
+  section 2). Step 7 serves instead three square grids about her in metres north and east:
+  - near: 2 km each way, cells of 25 m, from the 1″ layer where a harbour's piece is built
+    about her, else the 3″ one;
+  - middle: 6 km each way, cells of 100 m, from the 3″ layer;
+  - far: to 24 km, cells of 400 m, from the 3″ layer, each keeping its highest sample so that the
+    skyline keeps its height.
+- **Each cell is one of four kinds:** water; land with its height built; ground between the
+  tides, from the depth tiles where it stands above the tide now; or the stand-in, where the
+  chart has land and no layer is built.
+- **Only what is in sight:** within the served visibility, and above the horizon from a
+  lookout's eye 25 m up (judgement).
+- **No latitude, longitude, degree, box or named point is served;** the features' rises stand in
+  the surface as heights alone.
+- **Her place is taken under the World's lock; the land is read outside it.** Read once, the
+  chart's blocks are kept: off Cartagena the first read takes 0.8 s and the next 0.13 s, at
+  213 KB.
+- **The 3″ layer is read by its own arrays,** its window and level 2's land beside it. Off
+  Cartagena these agree with the reader's window on land at 99.88% of 50,000 cells, at a
+  twentieth of the cost (0.016 s against 0.38 s). The 1″ layer is read through the reader.
+
+**The stand-in** (the plan's section 2, as the lead rules):
+- the chart's land 3 m above the tide now, as a low, even shore;
+- each sighted feature's height (a headland, a hill, an island, and the like) as a rounded
+  rise, its foot four times its height from its place, or its extent if wider (judgement);
+- marked, so that the page draws it flat and a shade hazier;
+- at a built piece's edge it rises to meet the built heights and falls back over 300 m
+  (judgement). At the west edge of Cartagena's built box, Roldán's flank, the step between a
+  built cell and the stand-in beside it falls in the median from 138.7 m to 58.9 m in the near
+  ring, and from 111.0 m to 14.5 m in the middle ring. The far ring's cells are wider than the
+  band.
+- The lead's word on channel-west (nudge 256), "draw that edge honestly, not as sea or flat
+  ground", is met in that it is never sea and rises at every sighted feature; how flat the shore
+  between may stand is the lead's to rule.
+
+**Drawn** (`client/shipgl.js`, `client/app.js`), carried from the pilot:
+- the coast's mesh, now made from the served rings: each square of four cell centres with land
+  at a corner, its water corners at the datum, and a ring's squares within the finer ring's
+  left to it;
+- the land's colour; the earth's curve with the navigator's refraction while the coast is drawn
+  (`uCurve`); the coast among the others in `render`; and `&coast=` (the key c not carried);
+- the scene's eye and the haze serve it in the fixed view, as they do the ships in sight.
+- **Departs:** the page asks the game (`coastOf`) and carries the surface between asks by her own
+  way through the water as served, never by her run over the ground. It asks again after 150 m
+  or 30 s of the game's clock; a stream of a knot moves her 15 m in that time.
+- **Not carried:** the coast's line at the water, the pilot's strokes from the chart's lines.
+  The plan rewrites them to step 1's segment; serving the chart's lines in her frame is still to
+  build, and its absence is plain in the pictures only at the water's edge.
+- **The coast is a part under the harbour's view table,** like the rest.
+
+**Tests:**
+- `tests/test_coast_in_sight.py` (new, 7):
+  - the land at its true place from her, at the reader's height: 648 of 649 points served as
+    land, within 2.86 m in the median and 10.3 m at the 95th percentile;
+  - moved by her own run when she moves;
+  - against the pilot's own piece, kept beside the test with its licence as the plan has it:
+    1,599 points, 6.4 m apart in the median and 26.3 m at the 90th percentile;
+  - the stand-in where the chart has land and no layer, and none where it has water;
+  - the stand-in met at a built piece's edge;
+  - the payload: no place, degree or name;
+  - none on the plane.
+- `tests/test_view_payload.py`: the coast's route by value through the game's own app.
+- `tests/test_ship_gl_frame.py`: the coast drawn where it was read and carried by her own way
+  (ten seconds at six knots: 30.9 m astern), and none asked or drawn with `&coast=0`. The coast is
+  among the parts built in the settings' tests.
+
+**Pictures,** `docs/design/pictures/package135-step7/`, lossless WebP:
+- pose 1 at tick 420, the ships off, in the orbit low on her starboard beam and in the fixed view
+  by the scene's eye;
+- the hills stand in the same places and at the same heights as in the pilot's pair;
+- beyond Cartagena's built box the land is the stand-in's paler shade, where the pilot had its
+  own piece.
+
+## 2. Step 3's page reader's mends (nudge 279)
+
+1. **The frame test counts the loop's frames** (8d67292b; docs/dev/TuningNotes.md, old beside
+   new):
+   - for each snapshot that stood whole, the frames the page's own loop drew against the
+     browser's animation frames in that time: three or more while each of two snapshots stood,
+     and in half the animation frames or more;
+   - the healthy page draws in every animation frame, at a load of 0.6 and of 12; the planted
+     loops draw in 2 to 3 per cent;
+   - the wheel's frame is read as the wheel event leaves the page, in the same dispatch;
+   - planted, against the first form, 640b2848's and the mended:
+     - the loop gone, slowed to a frame every 3 s, stopping after one frame, and the wheel's
+       frame 5 s late each fail the first and the mended, and passed 640b2848's;
+   - **the wheel's lateness caught:** the first form, past 50 ms of the machine's clock; 640b2848's,
+     past 30 s; the mended, any frame not drawn in the wheel's own handling, whatever its length;
+   - both waits stay as tripwires; the mended tests passed three times of three at a load of 13.
+2. **The orbit's eye above the water** (91340884):
+   - however far a drag upward goes, the eye is held 0.5 m above the water and the sea drawn at
+     the panel's foot; a drag back down moves it at once;
+   - planted: the eye let down to 80° below, not held at all, or the page forgetting the held
+     tilt: each fails; as built it passes.
+3. **A view that will not start** (133b9b0f):
+   - `client/shipgl.js` makes a context's programs in one place and catches one that will not
+     compile or link. It keeps the card's reason (`ShipGL.failed`), tells it once on the
+     console, and gives no context;
+   - the page draws the SVG and says: "The new view of the ship would not start in this
+     browser, so she is drawn as before." The orbit's words and controls are put away, and no
+     error reaches the page;
+   - a test spoils one shader's source. It fails on the page before the mend, and on the view
+     mended without the page's words.
+- **Not done:** the mays (her lanterns at night strength by day, the two hull lights' pairs, the
+  night seat's caption, which is step 9's).
+
+## 3. Step 3's game reader's mends (nudge 280)
+
+1. **The sun pinned to the almanac** (f79febac):
+   - eight dates, hours and places of 1805 in the game's waters, against the U.S. Naval
+     Observatory's figures: its celestial navigation data for an assumed position and time, the
+     Sun's computed altitude and azimuth, cited in `tests/test_sun.py`;
+   - worked and served, and the snapshot's sun on the plane at two hours;
+   - measured: within 0.25° in altitude and 0.41° in bearing worked, 0.27° and 0.50° served;
+     bounds 0.35° and 0.5° worked, 0.35° and 1° served;
+   - planted: the served altitude 2° high (the reader's), the bearing 2° out, or the altitude
+     1° out, each fails all nine.
+2. **Any setting of the colours ends the hour's marks** (a3ad01de):
+   - mended in `set_colours`: the tick the sun hauled them down, the state it kept, and the
+     tick of colours left flying for the action all end there, and the hour's own setters set
+     theirs after;
+   - the third mark has the same flaw as the two the reader named, and is mended with them;
+   - tested: the reader's two orders on the same tick and a tick apart, through the sunrise, and
+     every state set on a mark's own tick. Before the mend the same tick and the marks' test
+     fail, and the tick apart passes, as the reader found;
+   - **whether a pinned day can move:** a watcher over every setting of a Colours' tick while
+     a mark stands for that tick:
+     - over 61 known truths and captain trials of the colours, the nights and the actions,
+       slow, on three workers, 61 passed and the watcher saw no such setting;
+     - the first 34 of a whole run, stopped for its pace, saw none either;
+     - it is proved live under the workers: on the reader's case it records both settings;
+     - so no day those tests sail can move by this mend.
+
+## 4. Step 3b's reader's mend and mays (nudge 283)
+
+- **A section given as no table is refused in words** (3f7a31f3):
+  - check_settings asks, wherever the defaults have a table, that the file gives one: the five
+    sections, each door, and the crewed budget. One left empty, or given as a single value or
+    a list, is refused naming it, and the harbour comes up saying so;
+  - fifteen cases are tested, read from a file and given to be kept, and the harbour's three
+    routes with `view:` left empty;
+  - before the mend, 9 raised an AttributeError and 5 a TypeError;
+  - **for the lead to rule:** `crewed:` left empty was read silently before, as no budget, and
+    is now refused like the rest. The harbour writes the budget with its two fields, so only a
+    hand-edited file meets it.
+- **The mays** (6140f64c):
+  - truth 7-609 holds who may read the view's table: refused from another device without the
+    mark. The reader's planted exemption now fails it;
+  - the unknown part's refusal names the parts as the file names them;
+  - an address switch is tested turning the shadows and the press on over the settings' off.
+- **Not taken:** the labels of the parts not yet built. Only the seaway remains, step 8's.
+
+## 5. Runs
+
+With the tree on the path (`freesail.__file__` printed), fast and slow (`--slow`):
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree.
+- **The browser's files** (the lead's nudges 276 and 278): `tests/test_ship_gl.py`,
+  `tests/test_ship_gl_frame.py`, `tests/test_harbour.py` and `tests/test_page_keys.py`, on
+  498f9508, two workers.
+  - 148 tests: 145 passed and 3 failed, none skipped. The three were one test at its three
+    panel shapes: the fixed view's sea meeting the sky, its horizon now holding the coast off
+    Falmouth.
+  - Mended in 37945a63: the test reads the sea with `&coast=0`. Its own fault planted (the
+    SVG's sea left showing) is caught alike before the coast and after it: failing at 1280x900
+    and 1600x640, passing at 700x900, where her box spans the narrow panel.
+  - Package 148's harbour meets this hash in `tests/test_harbour.py`, which passes whole.
+- **The files hash C adds or touches,** on 37945a63, four workers: the settings', the signals',
+  the weighing signals' checkpoint, the sun's, the payload by value, the coast's, the ships in
+  sight's, the parity, the ships' and the cloth's and the depth checker's views, the server's,
+  the pictures' and the painter's.
+  - 266 tests: 265 passed and 1 failed, none skipped. The one was the cloth's held-page test:
+    the coast comes after the first frame and is drawn once.
+  - Mended in 22cdb0d9: the test waits for the coast first. Its own fault planted (the cloth on
+    the page's own clock) fails it alike before and after, in the same words.
+- **Truth 7-609,** with its new lines, passes, and fails on the reader's planted exemption.
+- **The colours' watcher:** below, in section 3.
+- **Not run:** the rest of the known truths and the long days. By nudge 269 they are step 9's
+  whole run. Truth 7-284 on Python 3.13 is carried fault 146 (nudge 278).
+
+## 6. Where the steps stand
+
+- **Step 3 (hash A), 3b (A2) and B** are with their readers; their mends are in this hash.
+- **Hash C** is named here.
+- **Next, hash D:** steps 8 and 9, and step 9's whole run, forecast for 21 December.
+- **The sails' keys** are staged (nudge 282).
+
+# Package 135, hash B named: steps 4 and 5 on step 3b, their parts under the settings (report)
+
+The pilot's builder, 18 December 2026, for the lead. Hash B (steps 4 and 5: the guns' rounds and
+the night signals, and her flags as cloth) was built and reported as safe copies on step 3. By
+nudge 269 each hash is built on the last, so B now stands on step 3b (9859d64b). It is named by
+that nudge's rules: lint, and the tests it adds or touches, run and reported. Its earlier report,
+below step 3b's and step 3's, stands where this one does not speak.
+
+## In a line
+
+**Named at this report's commit, on f43fab18,** hash B merged with step 3b.
+- **B's parts come under step 3b's settings,** as the plan has each later step do: the guns'
+  flashes, their smoke and the flags as cloth.
+- **Lint passes,** and B's tests and every file the merge touches pass, in a browser too.
+- **The known truths pass but one, truth 7-284,** which counts CPython 3.11's instructions; the
+  trunk fails it alike on this machine's Python, 3.13.
+
+## 0. The hash
+
+- **`pkg-135-rounds`:** acc2e362 (B's earlier report, the safe copies), then **f43fab18**, the
+  merge of step 3b; this report is the commit after it.
+- Through step 3b it holds step 3 (77117259) and the trunk at 2dcb5725. The trunk has moved
+  since in documents alone, so it is not merged again here.
+- **The rules' fingerprint**, each by its own function: eb69bfd1abb07f8d at f43fab18 (B's
+  8af11dba220d34df at acc2e362; step 3b's 6dcd499ad85b6c64).
+
+## 1. What met in the merge
+
+- **`client/app.js`:** both sides gave the page's test hooks a member: B its flags check
+  (`flagsDrawn`), step 3b the table as read (`parts`). The check is kept whole and the hooks hold
+  both.
+- **B's parts under the settings** (`readSettings`): the guns' flashes (switch `flash`), their
+  smoke (`smoke`) and the flags as cloth (`cloth`) read their setting where the address has no
+  switch, as step 3's parts do. An address switch wins for that page; with neither, on.
+- **`FreeSailApp.drawnParts()`** gives a test each built part as the page holds it. B's parts
+  are not in the render options the frame test watches.
+- **The settings' page tests** (`tests/test_ship_gl_frame.py`) count B's three among the parts
+  built (`PARTS_BUILT`):
+  - set off with step 3's, they are held off;
+  - switched both ways, `&smoke=1` over its setting off and `&flash=0` over its setting on, the
+    switch wins;
+  - where only the parts not yet built are set off (the ships, the coast, the seaway), they stay
+    on.
+- **This report's file** conflicted: step 3b's and step 3's reports first, then B's earlier
+  report, each whole.
+- Nothing else met: the engine part of B (the guns' fired ticks served, a signal's guns fired by
+  the game) merged by itself with step 3 and the trunk it holds.
+
+## 2. Runs
+
+On f43fab18, with its tree on the path (`freesail.__file__` printed), four workers:
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree.
+- **B's own tests and those the merge touches, fast and slow (`--slow`), in a browser:**
+  - B's own files: the parity, the cloth, the rounds, the signal guns and the payload test by
+    value;
+  - the frame and `tests/test_ship_gl.py`, the harbour's and the settings' (carried fault 145:
+    the cloud's fast tier has no browser);
+  - the signals', the flags' and the captain trials'.
+  - 301 tests: 301 passed, none skipped.
+- **The known truths,** for B's guns and signals:
+  - the fast part: 626 tests, 625 passed;
+  - their slow tests of the signals, the guns, the salutes and the colours: 11, all passed.
+- **The one failure, truth 7-284, is the trunk's, not B's.**
+  - Its bounds are now counts of CPython 3.11's instructions and calls, and it says: "on another
+    Python they are to be measured again, not carried over".
+  - This machine runs Python 3.13. Run alone three times each, it fails on the trunk at 2dcb5725,
+    on step 3b and on hash B alike: `(3, 13) == (3, 11)`.
+  - Neither B nor step 3b touches the tide.
+
+## 3. Where the steps stand
+
+- **Step 3 (hash A)** at 77117259 is with the lead's two readers (nudge 277).
+- **Step 3b (hash A2)** is named at 9859d64b (`pkg-135-settings`).
+- **Hash B** is named here.
+- **Next, hash C:** step 6 (the ships in sight) is built, to be merged onto this hash; step 7 (the
+  coast on the chart's heights) is to build.
+- **Then D:** steps 8 and 9, and step 9's whole run, expected on 21 December, a forecast.
+
+# Package 135, step 3b named: the harbour's visual settings, each part of the view on or off
+
+The pilot's builder, 18 December 2026, for the lead. The plan's step 3b (hash A2), by the lead's
+nudges 205 and 208, built on step 3 (77117259) and named by nudge 269's rules: lint, and the tests
+it adds or touches, run and reported. The reports below this one stand where it does not speak.
+
+## In a line
+
+**Named at this report's commit, on f7b2be97.**
+- **The view's table:** each part on or off, every part on by default, and the hull's light. It
+  is kept by the harbour's own form, served to the page by a route that names no place, and read
+  by the page under its address switches.
+- **Every new test passes, in a browser too**, with step 3's files and the harbour's whole.
+- **The trunk merged at 2dcb5725 met one pin,** the trade in thick weather. It was measured on
+  three trees: 430, the trunk's day with step 3's colours line.
+- **Package 148's harbour merged by itself;** the step's group and route sit beside it.
+
+## 0. The hash
+
+- **`pkg-135-settings`,** step 3b's hash, on step 3's (`pkg-135-frame`, 77117259):
+  - **4471a3b5** merges the trunk at 2dcb5725 (section 1);
+  - **f7b2be97** builds the step (section 2);
+  - this report is the commit after it.
+- **The rules' fingerprint:** 6dcd499ad85b6c64 at f7b2be97; a2c52a4d0d839baa at step 3
+  (77117259) and 557b15d764d59d31 on the trunk at 2dcb5725, each by its own function. The step's
+  code in `freesail/` (the settings' table and the route) moves it..
+
+## 1. The trunk merged at 2dcb5725, before the step
+
+The trunk brought package 128's tide by `math.hypot` (carried fault 74's patch), package 148 (the
+outside agent's door, with its harbour page), the polacre's clew (P-9) and package 138.
+
+- **One pin met: the trade in thick weather** (`tests/test_captain_trials.py`), moved by step 3's
+  colours by the hour and by the tide's patch. It was sailed whole on the trunk, on step 3 and on
+  the merged tree, each log written out line by line.
+
+| The pin | Step 3 | The trunk | Merged |
+|---|---|---|---|
+| `TRIAL_TRADE_THICK_LINES` | 432 | 429 | 430 |
+| `TRIAL_TRADE_THICK_DIGEST` | 5352bffc8784e977 | ef35633f381e890a | 874691eb314a7cdd |
+
+  - Against the trunk, the merged log is the trunk's with step 3's colours line added: "The
+    colours hauled down at sunset." (50976).
+  - Against step 3, it is step 3's with the tide patch's moves: 61 lines out and 59 in, as the
+    trunk's notes give them.
+  - Nothing else differs. Both sides' notes are kept beside the figures, and
+    `docs/dev/TuningNotes.md` has the merge's own section.
+- **`docs/dev/TuningNotes.md`** conflicted in prose: the trunk's sections first, then step 3's.
+- **What met in the harbour (nudge 276 asked):** package 148 changed `client/harbour.html`,
+  `client/harbour.js`, `client/harbour-words.js` and `freesail/ui/harbour.py`. They merged by
+  themselves, and step 3b's group, route and sentences were written onto them.
+  - The step adds a group of its own to the settings tab and a route of its own.
+  - It changes none of package 148's lines.
+  - Its sentences are added to the file package 148 also added to (`harbour-words.js`), which the
+    page's words test holds whole: every control with its sentence.
+
+## 2. The step as built
+
+- **The view's table** (`freesail/settings.py`, `DEFAULTS["view"]`):
+  - an entry for each part drawn: the light, the shadows, her lanterns, the flashes, the smoke,
+    the flags as cloth, the sails held by her masts, the ships in sight, the coast and the
+    seaway (`VIEW_PARTS`), and the hull's light (`HULL_LIGHTS`: flat or smooth);
+  - every part on and the light flat by default, as the owner played the pilot (nudge 205);
+  - each part checked as on or off, the light as one of its two words, and a name that is no part
+    of the view refused, each in words;
+  - a settings file without the table reads as every part on (`view_table`).
+- **The route** (`GET /api/harbour/view`, `freesail/ui/harbour.py`): the view's table alone,
+  each part's name with on or off and the hull's light. It names no place and no other setting:
+  the payload test by value holds it so (section 3).
+- **The harbour's form** (`client/harbour.html`): a group for the new view on the settings tab,
+  a box for each part and a choice for the hull's light. It is read and kept by the form's own
+  `data-set` fields and save, as the form's other settings are; a sentence for each control is
+  in `client/harbour-words.js`.
+- **The page's read** (`client/app.js`, `readSettings`): the table is fetched when the page
+  opens, under the address switches.
+  - A part is drawn as its address switch says; with no switch, as its setting says; with
+    neither, on. An address switch wins over the setting for that page.
+  - The parts step 3 built are the light, the shadows, her lanterns, the sails held by her masts,
+    and the hull's light.
+  - The whole table is kept (`glView.parts`), where each later step reads its own part. A part
+    not yet built is read and changes nothing.
+  - `FreeSailApp.parts()` gives a test the table as the page read it.
+- **Not settings,** as the plan has it: the brackets and the backslash, the orbit's lock, the fixed
+  view and back, the drag, the wheel and the double-click. The view itself joins the table only
+  when the owner switches the default (nudge 206).
+- **Pictures:** none. With every part on, nothing drawn changes.
+
+## 3. Its tests
+
+- `tests/test_settings.py`:
+  - the table's defaults, every part on and the light flat;
+  - a file without the table read as every part on;
+  - a part and the hull's light kept and read back;
+  - a part that is not on or off, a name that is no part, and a third word for the light, each
+    refused in words with nothing written.
+- `tests/test_view_payload.py`: the route by value. Its fields are the parts and the light; no
+  path, place or other setting appears, though the file names a place.
+- `tests/test_ship_gl_frame.py`, in Chromium:
+  - each part step 3 built, set off, drawn off, and the smooth light; with no file, every part on
+    and the light flat;
+  - an address switch winning over the setting, on over off and off over on;
+  - the parts not yet built, set off, read by the page and changing nothing it draws.
+  - `PARTS_BUILT` is the list each later step adds its part to.
+- `tests/test_harbour.py`, in Chromium: two boxes unticked and the smooth light chosen on the
+  settings tab, kept by the form's save, read back from the file and from the route, and shown as
+  kept when the page opens again.
+
+## 4. Runs
+
+On f7b2be97, with its tree on the path (`freesail.__file__` printed), four workers:
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree.
+- **The tests it adds or touches, fast and slow (`--slow`), in a browser:**
+  - the settings, the payload test by value and the frame test;
+  - `tests/test_ship_gl.py` and `tests/test_harbour.py`, which the cloud's fast tier runs without
+    a browser (carried fault 145; nudge 276);
+  - `tests/test_captain_trials.py`, the merge's pin.
+  - 176 tests: 176 passed, none skipped.
+- **Planted:** with the page's read of the table taken out of `client/app.js`, the page's three
+  tests fail, each waiting on a table never read; restored, they pass.
+- The trunk has moved since 2dcb5725 in documents alone (6789fa53, 96a7e011), so it is not merged
+  again here; hash B, next, takes it.
+
+## 5. Files
+
+`freesail/settings.py`, `freesail/ui/harbour.py`, `client/harbour.html`, `client/harbour-words.js`,
+`client/app.js`, `tests/test_settings.py`, `tests/test_view_payload.py`,
+`tests/test_ship_gl_frame.py` and `tests/test_harbour.py`. The plan names all but
+`client/harbour-words.js`, the page's words file, without which the harbour's words test fails for a
+control with no sentence. The merge touches `tests/test_captain_trials.py` and
+`docs/dev/TuningNotes.md`.
+
+## 6. Where the steps stand
+
+- **Step 3 (hash A)** at 77117259 is with the lead's two readers (nudge 277).
+- **Step 3b (hash A2)** stands named here.
+- **Next is hash B** (steps 4 and 5, built): merged onto this hash, its tests run, named.
+- **Then C** (step 6 built, step 7 to build) **and D** (steps 8 and 9).
+- **Step 9's whole run:** expected on 21 December, a forecast.
+
+# Package 135, step 3 named: its tiers and mends, fault 139, the trunk at df12365a (report)
+
+The pilot's builder, 18 December 2026, for the lead. The orders are the coordinating session's,
+after nudges 257, 261 and 265, and since: 267 and 268 (carried fault 139) and 269 (the owner's
+exception for the view).
+- Nudge 265 asked whether step 3's tiers had finished. They had, at 06:00 on 7fc11fc6 (section
+  1).
+- Nudge 269 asked where step 3 stands: this is it, named. By the owner's exception it waits on no
+  slow tier and no cloud run: lint and the tests it adds or touches, run and reported (section 6).
+- Step 9's whole run: section 10.
+
+The reports below this one stand where it does not speak.
+
+## In a line
+
+**Named at this report's commit, on 46335b24,** by nudge 269's rules: lint, and the tests it
+adds or touches.
+- It holds the trunk at df12365a, through carried fault 139's hash.
+- Its own tests pass, fast, slow and in Chromium, but two of truth 51's pace floors. The trunk
+  fails those two on this machine alike (section 6).
+- **Two merges met it, both measured:**
+  - the merchant passage's three pins, moved by step 3's colours and by package 134's let-go;
+  - the station gale and Ushant under her lee, the trunk's day with step 3's colours line.
+- **The frame test** asked for twenty frames in four seconds; it now waits for them.
+
+## 0. The hash
+
+- **`pkg-135-frame`, step 3's hash: its head, this report's commit on 46335b24.** In order, from
+  the branch's last report (a650c65e):
+  - **dac34114:** the dressing mend (section 2), found by the tiers;
+  - **b21f6918:** the trunk merged at cc672108;
+  - **d868379e:** the trunk merged at a50438d5;
+  - **640b2848:** step 3's frame test's two waits, the same kind as fault 139 (section 5);
+  - **1b4b885f:** carried fault 139's hash merged at 3ac7eda5, and with it the trunk at
+    6943e905;
+  - **46335b24:** fault 139's hash merged again at adb72715, and with it the trunk at df12365a.
+    Step 3 takes fault 139 by these merges, in place of a copy of its own (section 5).
+- **The trunk since a50438d5** brought:
+  - the polacre, her two files, and her heave-to's limit in a seaman's words;
+  - package 134's road (the merchant passage's let-go and Bona's lead);
+  - package 147's heights' tiles out of the rules' fingerprint;
+  - the gate guide and the owner's words, nudge 269's exception among them.
+- **The rules' fingerprint** (`core.world.fingerprint_of`, on each hash's `freesail` and `data`).
+  The heights' tiles left it at 2886be3d, so the hashes before df12365a counted them:
+
+| Hash | What it is | Fingerprint |
+|---|---|---|
+| 46335b24 | step 3, named | a2c52a4d0d839baa |
+| df12365a | the trunk | 4500447425947e23 |
+| d868379e | step 3 with the trunk at a50438d5 | aaaa31922fb73dc5 |
+| a50438d5 | the trunk then | 5e0cc78d60d3ffca |
+| b21f6918 | step 3 with the trunk at cc672108 | 82e56d6d0f70ba3b |
+| dac34114 | the dressing mend | 775d1e9b700d1bce |
+| 7fc11fc6 | where the tiers ran | a9b641329046f560 |
+
+- **Conflicts, merge by merge:**
+  - **cc672108, two:** `docs/dev/TuningNotes.md` (the trunk's sections first, then step 3's,
+    then the merge's own), and the station gale's digest in `tests/test_captain_trials.py` (both
+    sides' comments, the trunk's first, and a line of the merge with the figure measured).
+  - **a50438d5, two, in prose:** this report (step 2's sections above step 3's, each whole) and
+    `docs/dev/TuningNotes.md`. `tests/conftest.py` merged by itself.
+  - **3ac7eda5 (the trunk at 6943e905), two:**
+    - `docs/dev/TuningNotes.md`, as before;
+    - `tests/test_known_truths.py`'s three pins of the merchant passage, which step 3's colours
+      by the hour and package 134's let-go both moved, each measured (section 4).
+  - **adb72715 (the trunk at df12365a), one, in prose:** `docs/dev/TuningNotes.md`, fault 139's
+    rewritten paragraph in the place of its first.
+  - `freesail/core/world.py` merged by itself: the trunk's change is to the fingerprint's comment
+    and its file list, step 3's elsewhere.
+  - No code file was resolved by hand. The three pins are tests, their figures measured.
+
+## 1. Step 3's tiers on 7fc11fc6
+
+Run as step 2's were: the fast tier in chunks of 13 files; the slow tier file by file; every test
+that opens Chromium; the long-day recorder where the pinned days are. The machine restarted near
+23:56 on 17 December, in the fast tier's sixth chunk; the driver began again by its markers, and
+that chunk was run again whole. The tiers ended at 06:00 on 18 December.
+
+| Tier | Tests | Passed | Failed | Xfailed |
+|---|---|---|---|---|
+| Fast | 10,684 | 10,680 | 3 | 1 |
+| Slow (`--slow -m slow`) | 928 | 919 | 0 | 9 |
+| Chromium's (`--slow`) | 77 | 77 | 0 | 0 |
+
+- **Two of the three are one fault of step 3's own,** mended at the cause in dac34114 (section 2):
+  `tests/test_flag_drawings.py`'s dressing kept until undress, sunset or the colours down; and
+  truth 7-504, the same rule.
+- **The third is a timing under load: truth 7-284,** "the blend adds a membership and not a gauge".
+  - It times two calls in one process and asks the second under 1.25 times the first.
+  - It measured 0.0267 s against 0.0200 s on four workers beside step 2's pass.
+  - Alone on 7fc11fc6 it passed three times of three.
+  - Step 3 does not touch `freesail/world/tide.py`.
+- **The pace floors (truth 51's) passed** in this slow tier, all five.
+- **The xfails are the trunk's own,** each with its reason in the test:
+  - in the fast tier, decision 60's;
+  - in the slow tier, package 37p's; truths 3, 11 and 18; the owner's rulings on truths 24, 26,
+    28 and 31; and package 65's on truth 7b-100.
+
+## 2. The dressing at sunset with her colours down by the hour
+
+- **Found by the tiers.** With her colours hauled down by the sun, two things went wrong:
+  - the dressing came down at sunset in the words for colours hauled down by order;
+  - 'dress ship' by night was refused for her colours before the night.
+- **Mended at the cause, in dac34114:**
+  - `freesail/world/flags.py`, `dressing_tick`: where her colours are down by the hour alone
+    (`signals.down_by_the_hour`), the dressing comes down in the sunset's words;
+  - `freesail/orders/signals.py`, `_dress`: the night is checked before the colours.
+- `tests/test_flag_drawings.py`, `tests/test_flags.py`, `tests/test_signals.py` and the dressing's
+  truths 7-503 to 7-506 pass; on the named hash, section 6. No pin moved.
+
+## 3. The trunk merged: the gale and Ushant under her lee, sailed again
+
+- **How measured, not worked out by reading.** At each merge, each day was sailed whole on its
+  trunk and on the merged tree. Each run had its own tree on the path (`freesail.__file__`
+  printed), and every log was written out line by line: its tick, kind, words and data.
+- **Every run passes at the pins in its tree.** The trunk at cc672108, a50438d5 and 6943e905 sails
+  both days byte for byte the same, and so does step 3 merged with each (b21f6918, d868379e, and
+  1b4b885f's tree).
+- **Each day is the trunk's with step 3's colours line added,** and step 3's with the trunk's wear
+  words. Nothing else differs, in words, tick or data.
+- The merge at df12365a brings no rule: the fingerprint's file list alone.
+
+| The pin | Step 3 | The trunk (cc672108 to 6943e905) | Merged (b21f6918 to 1b4b885f) |
+|---|---|---|---|
+| the station gale, lines and digest | 1750, f3142a6028431da4 | 1749, ae39c66eeca93425 | 1750, eee052c5279e5ab0 |
+| Ushant under her lee, lines (its digest not asserted) | 1592, f2bcbafd225aaca0 | 1591, c8bc661526e3ea55 | 1592, 8d683f0dbe140dbf |
+
+| The day | Step 3's line (tick) | The trunk's line (tick) |
+|---|---|---|
+| the station gale | "The colours hauled down at sunset." (57582) | the wear's "; she has sternway yet." (36704) |
+| Ushant under her lee | "The colours hauled down at sunset." (57651) | the wear's "; she has sternway yet." (8346) |
+
+## 4. Whether anything else met
+
+### At cc672108 and at a50438d5
+
+As the last report said:
+- the trunk's `Desk.trial` and step 2's `Desk.picture` are different methods, neither reading
+  what the other sets;
+- `tests/conftest.py` holds each side's own entries;
+- the trunk's wear and heave-to and step 3's colours, lights and sun call none of each other's
+  functions;
+- the heights and the coast are read by nothing of step 3's (step 7's);
+- step 2's pass (a man in a boat, the painter's guard and wedge) meets step 3's sun, lights and
+  colours nowhere: they go to the WebGL view's payload, which the painter does not draw.
+
+### At acaa7d02 (in 3ac7eda5): the merchant passage, three pins
+
+Step 3's colours by the hour and package 134's let-go both moved three pins of
+`tests/test_known_truths.py`. The three tests were sailed whole on the trunk (acaa7d02), on step 3
+(d868379e) and on the merged tree, each log written out line by line.
+
+| The pin | Step 3 | The trunk | Merged |
+|---|---|---|---|
+| `GATE_5C_MERCHANT_LINES` | 3146 | 3151 | 3153 |
+| `GATE_5C_MERCHANT_DIGEST` | e8321fad7e412b0a | 9af0040e9721e5bb | 4ff726816de47480 |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (3165 lines: the merchant's and twelve) | 7787a32ea862fa9e | 9753920965f6a76c | 3765b77fc3728c71 |
+
+- **Against the trunk,** each merged log is the trunk's with step 3's two colours lines added:
+  "The colours hauled down at sunset." (54259) and "The colours hoisted at sunrise." (82722).
+- **Against step 3,** it is step 3's with package 134's let-go:
+  - seven lines: its entry at tick 0 (two); its three holds at 16260, 109980 and 112800; its use
+    at 100560 and its wait at 100561;
+  - and the belay at 101524 in its words ("Belayed coming to anchor and heaving the lead").
+- Nothing else differs, in words, tick or data. Truth 77's log of the other scenario is step 3's
+  line for line.
+- **The rest of what the trunk brought meets step 3 nowhere else:**
+  - The polacre's rows (`ships.DESCRIPTIONS`, `captains.SIZE_RANK`, `lookout._RIG_WORDS`) are read
+    for her alone.
+  - The heave-to's new words are said only outside a rig's band.
+  - Package 134's two scenarios' books are those scenarios' alone.
+  - Step 3's colours, lights and sun are every ship's: a polacre's colours come down at sunset as
+    a frigate's do. `tests/test_polacre.py` is in the run of section 6.
+
+### At df12365a (in adb72715)
+
+The fingerprint's file list and its comment (`freesail/core/world.py`), with `tests/test_replay.py`,
+`tests/test_heights.py` and `tests/test_coast.py`. Step 3's change to the same file is elsewhere in
+it: the sun the World keeps for the minute.
+
+## 5. Carried fault 139, and the same kind in step 3's own test
+
+- **Fault 139 is its own hash** (`pkg-135-f139`, adb72715), with its report and the reader's
+  plants. Step 3 takes it by merge.
+- **The same kind in step 3's frame test** (`tests/test_ship_gl_frame.py`), found on d868379e's
+  slow run beside fault 139's measures.
+  - **The sun as the clock runs** ran the clock four seconds by the machine's clock and then asked
+    for more than twenty frames drawn. The page drew 19 (`assert 19 > 20`).
+    - It now runs the clock four seconds and on until more than twenty frames are drawn, within a
+      minute: a tripwire, the assertion the same.
+    - A page just opened drew 4 to 7 frames in its first four seconds, and its twenty-first after
+      6.4 to 8.1 s, at a load of 10 to 12 on four cores (a scratch test, not committed).
+  - **The orbit's wheel** waited fifty milliseconds before it read the frame. It now waits for the
+    frame, within thirty seconds.
+    - The wheel's handler draws it at once.
+    - 0.34 to 0.48 s passed from the wheel's call to the frame read, at the same load.
+  - The file's thirteen tests passed three times of three at a load of 13 to 14.
+  - `docs/dev/TuningNotes.md`, "Package 135, step 3: its frame test's two waits".
+
+## 6. Runs
+
+### On d868379e, before nudge 269
+
+- **What the merge with a50438d5 could touch, fast, 90 files** (step 3's own 27, and every file
+  that reaches what that merge brought): 3,848 tests; 3,847 passed, 1 xfailed (decision 60's).
+- **Their slow tests, file by file,** until nudge 269 stopped them. They are not run whole, and
+  the run is not owed under the exception.
+  - 42 files finished: 328 tests, 327 passed, and 1 failed: the frame test of section 5, mended.
+  - The known truths' slow file was stopped at 9 passed, when the trunk moved; `test_trials_144`'s
+    was stopped at 43 of 55 passed, by nudge 269.
+
+### On 46335b24, under nudge 269: lint and the tests step 3 adds or touches
+
+With its tree on the path (`freesail.__file__` printed), four workers, beside the sails' keys'
+own runs:
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree.
+- **The tests step 3 adds or touches, fast:** step 3's own 27 files, with the heights' and the
+  coast's (the trunk's, merged in): 1,772 tests, 1,772 passed.
+- **Their slow tests, file by file** (`--slow -m slow`): 536 tests; 526 passed, 8 xfailed (the
+  trunk's own, as in section 1), and 2 failed: two of truth 51's pace floors (below).
+- **Every test that opens Chromium** (`--slow`): 80 passed. Among them are the browser's three
+  in `tests/test_harbour.py` and eight in `tests/test_ship_gl.py` that the cloud's fast tier
+  skips (carried fault 145; the lead's nudge 276).
+- **The payload test by value** (`tests/test_view_payload.py`) is among step 3's own, fast and
+  slow: it passed.
+- **The two pace floors,** the gate's day with the region loaded and truth 7-159's convoy of six
+  at far detail, failed on the slow run, at 493 and 477 ticks a second against 500. They were
+  run again alone on a quiet machine (load 1.0 to 1.3), the trunk at df12365a and step 3 at
+  46335b24 in turn, three rounds:
+
+| Round | The trunk (df12365a) | Step 3 (46335b24) |
+|---|---|---|
+| 1 | 457, 472: both fail | one passes; 456 |
+| 2 | 495, 482: both fail | 493, 486: both fail |
+| 3 | 460, 466: both fail | 466, 466: both fail |
+
+  The trunk fails both floors on this machine as step 3 does, and step 3 sails them as fast as the
+  trunk, round by round: the floors measure the machine today, not step 3. On 7fc11fc6 (section 1)
+  all five passed. Truth 51's other three floors passed in this run.
+
+
+## 7. A seat's picture by night
+
+`docs/design/pictures/package135-step3/s3-night-a-seats-ship-view-at-2332.webp` shows the frigate
+at 23:32, in the first watch, with the wind west at 14 kn, off the western Channel.
+- **How taken.** A captain's seat was seated through the desk and asked for `ship_view` (135° from
+  the bow) through its tool. The server's own painter drew it in Chromium.
+- **The sky is the plain view's fixed pale one,** as step 2's report said: the painter draws the
+  plain view, and step 3's sun is the WebGL view's alone.
+- **Nothing is built for it here,** by nudge 261: step 9 draws a seat's picture by the WebGL view
+  and tests its night there.
+- **Its chart at the same tick** is drawn as by day, as a chart is.
+- **Taken on b21f6918; on d868379e it came out byte for byte the same,** view and chart.
+- Nothing it draws has changed since. Between d868379e and 46335b24 no file moves under `client/`,
+  `freesail/ui`, `freesail/agents` or `freesail/api`, and the engine's changes are the polacre's,
+  the heave-to's words outside a band, and the fingerprint.
+
+## 8. The trunk's two clock tests
+
+- **`test_replay`'s fingerprint test** is no longer timed (package 128, fc7ecf7b). It passed on
+  d868379e and on 46335b24 (section 6).
+- **`test_mcp_server`'s held call's first progress note**
+  (`test_a_held_call_sends_progress_until_the_turn_opens`, slow) passed on d868379e's slow run, and
+  on 46335b24 in `tests/test_mcp_server.py`'s slow tests: passed.
+
+## 9. Files
+
+- **The mends:**
+  - `freesail/world/flags.py` and `freesail/orders/signals.py` (dac34114), both in step 3's row;
+  - `tests/test_ship_gl_frame.py` (640b2848), step 3's own test.
+- **The merges' hand:**
+  - `tests/test_captain_trials.py` (the gale's digest, at cc672108);
+  - `tests/test_known_truths.py` (the merchant passage's three pins, at 3ac7eda5);
+  - `docs/dev/TuningNotes.md` and this report.
+- This report and its picture are the commit after the merges. Every other file is as git merged
+  it.
+
+## 10. Where step 3 stands, and step 9's whole run (nudge 269)
+
+- **Step 3 (hash A) stands named on its branch, at this report's commit.**
+- **A2 (step 3b), the harbour's visual settings,** is next, built on step 3.
+- **Then:**
+  - B (steps 4 and 5): built, to be merged onto A2;
+  - C: step 6 built; step 7, the coast on the chart's heights, to build;
+  - D: steps 8 and 9, to build.
+- **Step 9's whole run:** not before 20 December. I expect it on 21 December, said with the doubt
+  a forecast of building four steps carries.
+- **The sails' keys hash (fault 127), gated as before:** its tiers on 2223ad9c began at 13:17.
+
+## 11. Noted for later (n265)
+
+The polacre's fore lateen is drawn full-size when she is hove to, though the game has it reefed.
+That goes with the bows (V-g48) in the view's small hash, now both ships are on the trunk. Her
+Spanish colours, drawn as a plain red flag, go to step 5's flags as cloth.
+
+# Carried fault 139: the reader's plants, and the upper bounds kept (report)
+
+The pilot's builder, 18 December 2026, for the lead and the hash's reader, after nudge 269. The
+reader's first question was the three bounds changed in `tests/test_painter.py`: plant each
+against the old test and the new, to show that what each old bound caught is still caught. The
+report below this one stands where this one does not speak.
+
+## In a line
+
+It was not all still caught. The first mend (86cc2d5e, in 3ac7eda5) dropped three upper bounds
+and, with them, the three plants that only add time. The bounds are back, each far past the
+machine's speed: the new test catches all seven plants the old one caught. Tests only. The hash
+is this branch's head: the trunk merged at df12365a, last.
+
+## 1. Planted, old beside new
+
+Each fault was planted in the painter's canvas (`freesail/ui/painter.py`) by a scratch plugin,
+not committed. The wedged page's test in `tests/test_painter.py` (`test_a_painters_page_that_...`)
+was run against each plant three ways:
+- **old:** on the trunk at 35bbd56f;
+- **first mend:** as 3ac7eda5 named it;
+- **now:** as this hash has it.
+
+Unplanted, each passed: the new one three times of three.
+
+| Planted | Old | First mend | Now |
+|---|---|---|---|
+| the page's own bound past the tool's wait (`PAGE_BOUND` 1.2) | caught: the wedged words | caught | caught |
+| the page's own bound gone | caught: the wedged words | caught | caught |
+| the tool answers 0.7 s after the page has failed it | caught: `< 1.0` | **missed** | caught: `< 3.0` |
+| the tool waits a held page out | caught: the page's late picture | caught | caught |
+| the wedged words 2.5 s after the tool's wait | caught: `< 3.0` | **missed** | caught: `< 3.0` |
+| a wedged browser handed the next picture all the same | caught: the page's picture | caught | caught |
+| every refusal after the wedge 0.3 s late | caught: `< 0.1` | **missed** | caught: `< 0.25` |
+
+## 2. The three times now
+
+- **A paint never resolved,** cut off by the page's own bound inside the tool's wait.
+  - The tool's wait is now 3 s, so the page's bound is 2.4 s.
+  - It asserts `2.3 <= t < 3.0`: 0.6 s past the page's bound, where the old had 0.2 s past
+    0.8 s.
+  - Measured 2.404 to 2.406 s. The overhead over the page's bound was up to 60 ms at a load of
+    17 to 18 (section 3 of the report below): the margin is ten times that.
+  - The test takes 1.6 s longer.
+- **A page held three seconds,** refused after the tool's one second: `0.9 < t < 3.0` as before.
+  - That is 2 s past its wait. Measured 1.000 to 1.003 s here, and up to 1.024 s at load 17 to
+    18.
+- **Every picture after the wedge,** refused at once.
+  - No job reaches the page: its queue stays empty, a check the old test had not.
+  - The refusal comes in under 0.25 s (it was 0.1 s). Measured 0.000 s here and at load 17 to 18.
+- `docs/dev/TuningNotes.md`, "Carried fault 139", has the plants and the measures.
+
+## 3. Runs
+
+On 87643d2c, with its tree on the path:
+- `tests/test_painter.py` and `tests/test_pictures.py`, fast and slow (`--slow`), four workers:
+  12 passed.
+- The plants (section 1).
+- `ruff check` and `ruff format --check` pass.
+
+Then the trunk merged at df12365a as the last act: package 147's heights' tiles out of the
+rules' fingerprint (`freesail/core/world.py`), its tests, and the owner's notes. Nothing of it
+meets this hash's files. On the merged tree:
+- `tests/test_replay.py`, `tests/test_heights.py`, `tests/test_coast.py` and the two files above,
+  fast and slow, four workers: 102 passed.
+- The rules' fingerprint is the trunk's new stamp, 4500447425947e23: this hash moves nothing of
+  it.
+
+## 4. Step 3, and step 9's whole run (nudge 269 asked)
+
+- **Step 3 stands merged on my branch, not yet named.**
+  - It has merged this hash's first naming (3ac7eda5) and, with it, the trunk at 6943e905.
+  - The station gale and Ushant under her lee were sailed again on it, old beside new. Both are
+    the trunk's day with step 3's colours line, as at the last two merges.
+  - The merchant passage's three pins, moved by both sides, are measured: 3153 lines, digest
+    4ff726816de47480; the fake captain's 3765b77fc3728c71.
+  - It takes this hash's second naming next, then the trunk, its own tests, and is named. That
+    is today, under nudge 269's rules: lint and the tests it adds or touches.
+- **Then A2 (step 3b), B, C and D,** each built on the last:
+  - B's steps 4 and 5 and C's step 6 are built;
+  - step 3b, step 7 and D's steps 8 and 9 are to build.
+- **Step 9's whole run:** not before 20 December. I expect it on 21 December, said with the
+  doubt a forecast of building three steps carries.
+
+# Carried fault 139: the pictures test's wait for the door, a hash of its own (report)
+
+The pilot's builder, 18 December 2026, for the lead. The orders are the lead's nudges 267 and 268,
+as the coordinating session passed them on: fault 139's mend now, as a small hash of its own cut
+from the trunk, ahead of step 3; test-only if it can be. It is test-only.
+
+## In a line
+
+Tests only. The painter draws its first chart and ship's view before the door's wait; the wait is a
+tripwire of 120 s; a fixture per test stands the watcher down, passed or failed; and the wedged
+page's three times are read by what they are. At a load of 17 to 18 on four cores the trunk failed
+the two tests in two rounds of three, in the check's words, and the mend passed every round. The
+hash is this branch's head: the trunk merged at 6943e905, last.
+
+## 0. The hash
+
+- **`pkg-135-f139`,** the name nudge 268 offered, so that it can be watched.
+  - Cut from the trunk at 35bbd56f.
+  - 86cc2d5e: the mend, `tests/test_pictures.py`, `tests/test_painter.py` and
+    `docs/dev/TuningNotes.md`.
+  - The commit after it: this report.
+  - Then the trunk merged at 6943e905 as the last act: the gate guide's eleven lines
+    (`docs/gates/README.md`), which no test reads. That merge is the hash named.
+- **Nothing outside `tests/` and the docs.** The rules' fingerprint (`core.world.fingerprint_of`,
+  on `freesail` and `data`) is the trunk's: 8d4500c7fc1b9113 on 35bbd56f and on 86cc2d5e.
+  - The move nudge 268 saw, 8d4500c7 to aaaa3192, was the tree the first mend was written on:
+    step 3's, merged with the trunk at a50438d5 (d868379e). Its code is step 3's: the sun served,
+    her lights and her colours by the hour.
+  - That first mend (8f04d44e, on d868379e) changed `tests/test_pictures.py` and the notes only,
+    and was never pushed. This hash carries the same change to `tests/test_pictures.py`, with
+    the tripwire raised to 120 s by the trunk's measures (section 1).
+  - Step 3 will take this hash by merge, in place of its own copy.
+
+## 1. The painter first, and the wait a tripwire: both
+
+**How measured.** A scratch plugin (not committed) timed every wait by the machine's clock in
+the three files, and the painter's own steps beneath them. Three rounds; in each the trunk
+(35bbd56f) and the mend ran at once, four workers each, beside two runs of mine. Load is the load
+average over five minutes, on four cores: 17 to 18 through all three.
+
+- **The trunk failed as the check did, in two rounds of three:** the API door's test "did not
+  get there in time", then the bridge's "No station is offered in this session". Its wait took
+  29.6 to 39.2 s.
+  - A wait that passes its bound runs on while the World's lock is held by a picture being drawn,
+    so it measured more than its thirty seconds.
+  - Inside it the painter's first picture took 9.5 to 16.0 s: its browser started and the game's
+    chart sent to its page.
+- **The painter is started first.** The module's `painter` fixture has the server's own painter
+  draw the watcher's chart and ship's view, each held to a picture's floors, before any test's
+  timed wait. There it took 9.3 to 15.3 s.
+- **The wait is a tripwire, `DOOR_WAIT_S`, 120 s.**
+  - With the painter first, the wait still took 16.8 to 27.1 s at this load. That is the door's
+    own part, older than the seats' step:
+    - the station's first turn after its consent;
+    - the game's sample before its stand-by.
+  - Earlier, on step 3's tree, the same plugin timed those two parts:
+    - in one worker, 0.5 s and 4.2 s;
+    - at a load of 13, 5.9 to 8.1 s and 4.6 to 5.4 s.
+  - The lead's 16 to 19 s with six busy loops is the same part.
+  - 120 s is 4.4 times the slowest wait measured, and 7.5 times the painter's slowest first
+    picture (16.0 s).
+  - The first mend's 90 s was set at a load of 13 to 14; at 17 to 18 it was only 3.3 times.
+  - The failure keeps its words: "the door did not get there in time".
+- **The mend passed every round:** 21 of 21 in the three files, three times.
+
+## 2. The station stood down after each test: by a fixture per test on the module's game
+
+- **Not in the module fixture's own teardown.** The shared game (`game`, module-scoped) tears
+  down once, after the module's last test: too late for the second.
+- **`watcher_free`, a fixture per test on the shared game:**
+  - after each test, passed or failed, it stands the watcher down if the station is still held;
+  - it joins the door's thread the test handed it (30 s, asserted; measured 0.0 s);
+  - it asserts the station free.
+  - The bridge's test's own `finally`, with the same stand-down, has gone into it: the rule is
+    in one place.
+- **Old beside new.** A scratch plugin cut the first test's wait to one second, so that it failed
+  at the wait as on the cloud.
+  - On the trunk the bridge's test then failed in the check's words: "No station is offered in
+    this session: The station of the watcher is held by made-up-model-7, through the API door".
+  - With the mend it passed, and the teardown raised nothing.
+
+## 3. Every wait by the machine's clock in the three files, and the three bounds named
+
+Measured at load 17 to 18, the trunk beside the mend, three rounds each. "Asserted" means the
+test fails when the bound is passed. Lines are the hash's.
+
+| Where | What it waits for | Bound | The trunk | The mend | Done |
+|---|---|---|---|---|---|
+| `test_pictures.py:118` | the game's server started on its port | 20 s, asserted | 0.49 to 1.13 s | 0.94 to 1.13 s | left |
+| `test_pictures.py:127` | the server's thread at the module's end | 10 s, not asserted | 0.24 to 0.87 s | 0.31 to 0.59 s | left |
+| `test_pictures.py:133`, `DOOR_WAIT_S` | the API door to its station's stand-by | 30 s, then 120 s, asserted | 29.6 to 39.2 s; failed twice | 16.8 to 27.1 s | the tripwire (1) |
+| `test_pictures.py:197` (new) | the painter's first chart and ship's view, in the fixture | the painter's own (below) | 9.5 to 16.0 s for the chart, inside the wait | 9.3 to 15.3 s, and 0.9 to 1.5 s | before the wait (1) |
+| `test_pictures.py:216` (new) | a door's thread after its stand-down | 30 s, asserted | (none) | 0.0 s | new (2) |
+| `test_pictures.py:354` | the API door's thread after its stand-down | 30 s, asserted | 0.0 s, the round it passed | 0.0 s | left |
+| `test_pictures.py:457` | the MCP bridge's four calls in their thread | 90 s, asserted | up to 0.98 s | 1.02 to 1.88 s | left |
+| `test_pictures.py:433` | the bridge's `wait=5.0`, a held call's wait for a turn | 5 s | not reached: no call of the script is held | | left |
+| `test_pictures.py:341` | the door's `poll_wait=0.5` | a poll's interval, no bound | | | left |
+| `test_painter.py:381` | the real painter's two hulls' pictures, through the desk | the painter's own (below) | first 7.3 to 8.4 s, later at most 1.20 s | first 6.8 to 7.5 s, later at most 0.88 s | left |
+| `test_painter.py:413` | the real painter closed, its thread joined | 10 s, not asserted | 0.16 to 0.30 s | 0.10 to 0.27 s | left |
+| `test_painter.py:526` | the stand-in page's first picture, its browser started | 5 s, and 30 s for the start | 3.3 to 5.4 s | 3.4 to 4.5 s | left |
+| `test_painter.py:537` | a paint that never resolves, cut off by the page's bound (0.8 s of the tool's 1 s) | was `< 1.0`; now `>= 0.75` | 0.808 to 0.827 s | 0.81 to 0.86 s | read by what it is |
+| `test_painter.py:548` | a page held three seconds, refused after the tool's 1 s | was `0.9 < t < 3.0`; now `> 0.9` | 1.000 to 1.024 s | 1.004 to 1.024 s | read by what it is |
+| `test_painter.py:552` | every picture after the wedge, refused at once | was `< 0.1`; now no job reaches the page, and `< 1.0` | 0.000 s | 0.000 s | read by what it is |
+| `test_painter.py:555` | the stand-in canvas closed, its thread joined | 10 s, not asserted | 1.97 to 2.20 s | 2.03 to 2.16 s | left |
+
+**The painter's own bounds, which these tests reach** (`freesail/ui/painter.py` and
+`freesail/agents/pictures.py`; the engine's, not the tests'):
+
+| Bound | What it bounds | The trunk | The mend |
+|---|---|---|---|
+| `START_WAIT_S`, 30 s | its browser started and its page ready | 3.3 to 9.1 s | 3.4 to 8.3 s |
+| the same, 30 s | the game's chart sent to the page, once a game | 3.3 to 7.7 s | 2.9 to 6.7 s |
+| `PAINT_WAIT_S`, 5 s | each later picture | at most 1.20 s | at most 1.49 s |
+
+- **`tests/test_view_payload.py` holds no wait by the machine's clock.** Its client is the
+  in-process test client: no thread, no browser, no clock.
+- **The three bounds the other reader named are read by what they are.** Each upper bound is
+  carried by the words, which the test already asserts:
+  - a tool's wait that ran out says the wedged words, not the page's failure;
+  - a tool that waited out the page's held thread would hand back the page's late picture.
+  - So the hang asserts that the page's own bound ran (`>= 0.75`), and the wedge that the tool's
+    whole second was waited (`> 0.9`).
+  - "At once" asserts that no job reached the page (its queue stays empty), and under a fifth of
+    the five seconds it would wait.
+  - None is loosened: each claim is held by what makes it true, and not by how fast the machine
+    is. Over their own seconds, the old bounds measured up to 60 ms.
+- **One to weigh, the engine's and not the tests':** `PAINT_WAIT_S`, five seconds for each later
+  picture.
+  - At load 17 to 18 the slowest picture took 1.49 s: the fixture's ship's view, the first after
+    the chart.
+  - A picture past it marks the browser wedged for the server's life (nudge 258).
+  - It is left; it has not been met here.
+- The painter's start and chart are left: their slowest, 9.1 s and 7.7 s, are under a third of
+  their thirty seconds.
+
+## 4. Runs on the hash
+
+All on 86cc2d5e, with its tree on the path (`freesail.__file__` printed), four workers, beside
+step 3's and hash B's slow runs.
+
+| Run | Tests | Result |
+|---|---|---|
+| the three files and `tests/test_ship_gl.py` (which takes the pictures test's game), fast and slow (`--slow`) | 67 | 67 passed |
+| every test that opens Chromium (`--slow`) | 80 | 80 passed |
+| the three files, three rounds beside the trunk (section 1) | 21 each | 21 passed, each round |
+| the pictures test with its first wait cut to one second (section 2) | 2 | the first failed as cut; the bridge's passed |
+
+- `ruff check` and `ruff format --check` pass on both test files.
+- No harbour or browser test of the base failed on a tree with these files. The trunk's own two
+  pictures tests failed beside it, under the same load (section 1).
+
+## 5. Files
+
+- `tests/test_pictures.py`: the `painter` fixture's first pictures, `DOOR_WAIT_S`, the
+  `watcher_free` fixture, and the bridge's test's stand-down moved into it.
+- `tests/test_painter.py`: the wedged page's three times, read by what they are.
+- `docs/dev/TuningNotes.md`: "Carried fault 139", old beside new.
+- This report, at the head of `docs/design/Report-Package135.md`.
+- The trunk's merge brings `docs/gates/README.md` alone.
+
+## 6. Step 3, where it stands (nudge 265 asked)
+
+- **Its tiers finished** at 06:00 on 7fc11fc6, before nudge 265; its own report will give them.
+- **Merged with the trunk at a50438d5 (d868379e, not yet pushed).**
+  - The station gale and Ushant under her lee were sailed again, old beside new: no pin moved.
+  - The run of what that merge could touch is nearly done: the fast part, 90 files, 3,847
+    passed, 1 xfailed (decision 60's).
+- **Its own test, the same kind as this fault.** Its frame test asked for more than twenty frames
+  drawn in four seconds, and drew 19 on that run. It is mended in step 3's own tree, in the same
+  manner: four seconds and on until twenty-one frames, within a minute.
+- **The trunk since (acaa7d02, now 35bbd56f) meets step 3 in three pins:** the merchant passage's
+  lines and digest, and the fake captain's digest (`tests/test_known_truths.py`).
+  - Step 3's colours by the hour and package 134's let-go both moved them.
+  - Sailed on the trunk, on step 3 and on the merged tree: the merchant passage is 3151 lines on
+    the trunk, 3146 on step 3 and 3153 merged. The fake captain is 3163, 3158 and 3165.
+  - The digests and the lines' classes go in step 3's report.
+- **Step 3 will merge this hash, then the trunk,** and run again what the merges touch: the
+  polacre's and the road's tests, step 3's own, and the known truths.
+  - That is some four to five hours on this machine as it is loaded.
+  - It is to be named this evening, 18 December, unless the trunk moves under it again.
+
 # Package 135, step 2 once more: a man in a boat is on neither ship (report)
 
 The pilot's builder, 18 December 2026, for the lead. The brief is the lead's nudge 260 (trunk
@@ -763,6 +1779,1268 @@ in the fast tier, and its fixture is shared, so the test is there.
   (c367ec6d…c851 → 081833f8…8b92). Declared old beside new in `docs/dev/TuningNotes.md`
   ("Package 135, step 2").
 - No other pin moves: no long day moved (section 0), so no day's lines or digest is pinned anew.
+
+# Package 135, hash C, a safe copy: step 6 built (report in progress)
+
+The pilot's builder, 17 December 2026, for the lead. Hash C's step 6, the ships in sight, built
+while the tiers of steps 2 and 3 run, as the coordinating session allowed. A safe copy pushed at
+a sound stopping point, not a hash named to the lead: step 7 (the coast) is not begun, and the
+finding below it (a sail's id served before her name is made out) waits on the lead's word.
+
+## What is built
+
+- **b0add422, the engine part.** The pilot's route moved into the snapshot as `ships`
+  (`freesail/api/viewer_ships.py`): the nearest four sails the lookout has in sight, each where
+  she truly lies from her in her own axes while she is seen; under a key of her own for the
+  World, drawn at random (`sail-` and eight hex digits), never her id; her name only as the
+  lookout has made it out; her rig, guns, rounds and shot holes; her lines within 1,500 m and her
+  flags within 4,000 m (the pilot's distances); her lights and night signals as she shows them,
+  with neither book nor meaning (ruling 8). Her drawing by her key while she is in sight
+  (`/api/sail/{key}`), 404 for any other. Measured in the naval cruise with two in sight: the
+  snapshot built in 3.5 ms, about 3.7 KB a ship; her drawing 57 KB, asked once.
+- **2e96462d, the client.** The pilot's ships in sight carried, reading the snapshot: each drawn
+  by her own heel, turn and place through the same programs (`uTurn`, `uAt`, which the step's
+  shaders already held); her cloth within 1,000 m; her rounds' flashes and smoke and her night
+  signals taken into her axes (`ShipGL.intoHers`); her lanterns; in the fixed view the scene's
+  eye 400 m beyond her middle, with the haze. `&ships=0` draws none.
+- **Departures, each named:** they cast no shadow (step 12's, as the pilot's); her lanterns and
+  flashes do not light them (the pilot's default); the figures' numbers and depths are hers
+  alone, so the words under the pointer and the depth checker read her only; `nightOfShip`
+  becomes `nightOf`, one ship's signals into the frame's, and `othersAlive` is folded into the
+  frame's own reckoning of what is alive; `askShips` and `takeShips` ask nothing (served).
+- **Not carried:** `strangersOf` and the scene's stand-ins (rule 1), `sketchOf` (nudge 203).
+
+## Pictures, beside the pilot's
+
+`docs/design/pictures/package135-step6/`, lossless WebP: pose 1 at tick 420 (the brig-sloop
+about 1,700 m on her starboard beam) in the orbit low on her starboard beam and in the fixed
+view by the scene's eye; pose 6 at ticks 30 and 330 (the brig-sloop between the eye and her,
+then clear). Each matches the pilot's in place, size and haze; the step's panel is 24 pixels
+lower, as in every step's pictures, so her own figure is about 5% smaller in the fixed view.
+
+## Tests
+
+- `tests/test_ships_in_sight.py` (7): where she truly lies, under her key; her name only as
+  made out (hailed, the name she gives); out of sight neither she nor her drawing; lines and
+  flags by distance; night signals with no book, meaning or key; the nearest four; none on the
+  plane. `tests/test_ship_gl_ships.py` (3): note 9 (a ship in sight's smoke and lanterns hold
+  their place in the world as she heels); drawn at her place and let go; the page on the
+  encounter draws each served ship by her key, and `&ships=0` none.
+- `tests/test_view_payload.py`: every string of the snapshots held against each vessel's id and
+  each name not made out; the ships in sight hold none, and the only id served is the
+  lookout's reading's, declared as the finding's. `tests/test_parity.py`: `ships` declared
+  (rule 6).
+- Run here: the two new files, the parity, payload and server files (72), the WebGL page's fast
+  tier (101) and steps 3 to 5's browser files whole (49): all passed.
+
+## The count against the pilot (`tools/pilot_count.py 409042f1 .`)
+
+| File | The pilot's units | The step's | As the pilot | Changed | To come | Own |
+|---|---|---|---|---|---|---|
+| `client/shipgl.js` | 163 | 167 | 120 | 20 | 23 | 28 |
+| `client/app.js` | 112 | 102 | 48 | 26 | 38 | 27 |
+
+# Package 135, hash C begun: a sail's id served before her name is made out (report)
+
+The pilot's builder, 17 December 2026, for the lead. The coordinating session's order of today:
+hash C's step 6, the ships in sight, may be started while the tiers run. Before building it on
+the snapshot, one finding is brought early, since step 6's payload test cannot pass without it
+and its mend reaches what the stations are told. Nothing of step 6 is built in this commit; the
+reports below it stand.
+
+## The finding
+
+- **A sail's id is her name in many scenarios,** and it is served with her true bearing before
+  she is made out. The game keys a vessel by the scenario's `id` (`world.ships`, `Vessel.id`),
+  and the scenarios name them so: the naval cruise's `lark`, `harpy`, `diamond`, `dolphin`; the
+  pilot cutters' `plymouth-pilot-cutter-1`.
+- **Measured** (the naval cruise, seed 7, the snapshot read each minute): at 4,620 the page is
+  served `strangers.items[]` with `id: "lark"`, `made_out: 0`, `name: None`,
+  `known: "a sail"`, and her true bearing to a tenth, 224.1°. At 6,600 a cutter made out to
+  level 2 ("a cutter standing out from the land") is served `id: "plymouth-pilot-cutter-1"`,
+  her port before her name is made out at level 3.
+- **Where it is served:**
+  - the snapshot's `strangers` (the lookout's reading, packages 36 and 95), to the page;
+  - the lookout's log lines, whose data carry `id: v.id` (`lookout.made_out`, `lookout.glass`,
+    `lookout.towards`, `lookout.guns_out` and others), to the page through the door's
+    `as_sent`, which strips a line's distances and leaves its id;
+  - the same reading and lines to every station, by the parity of their readings and the log.
+- **By the rule of nudge 203** ("nothing served pairs an identity the chart knows ... a ship's
+  name not yet made out ... with its true offset from her"), this is such a pair. Step 6's
+  test, as the plan words it ("no id that keys a place or a name"), fails on it.
+- **Inside the engine the id is right:** the rules captains follow a stranger by it
+  (`world/captains.py`), and the long days' digests hold it in the lookout's lines' data.
+
+## Proposed, for the lead to rule
+
+- **Mend at the door, not in the engine:** everything served to a page or a station gives each
+  vessel a key of its own for that World, drawn at random when she is first served
+  (`sail-` and eight hex digits), never her id. The snapshot's `strangers`, the lookout's log
+  lines (beside fault 93's `as_sent`), the stations' readings and their log, and step 6's ships
+  in sight all use the same key, so that one ship is one key to every reader.
+- **No pinned digest moves:** the game's own log keeps the id; only what is sent changes.
+- **The cost:** one map a World, kept beside it (not in its saved state); a station that names
+  a stranger in an order by her id (none does today that I find) would name her by her key.
+- **Its test:** step 6's payload walk reads every served id against the scenario's vessel ids
+  and names, and fails on any.
+
+Until the lead rules, step 6 serves its own block under such keys, and its payload test marks
+the snapshot's `strangers` id and the lookout lines' ids as this finding's, declared, not passed.
+
+# Package 135, hash B: the guns' rounds, the night signals, and her flags as cloth (report)
+
+The pilot's builder, 17 December 2026, for the lead (built and measured on 12 December, before
+the usage stop). The brief is nudge 246 and the coordinating
+session's message with it: hash B, steps 4 and 5 (the guns' rounds, the night signals and the
+flags as cloth), on top of step 3. The safe copy's first form called it nudge 248, wrongly: the
+lead's last was 247 then. Nudge 248 is now the lead's ruling on the fog book's gun (section 3).
+This report replaces the safe copy's (b1638023); the reports below it stand where this one does
+not speak.
+
+## In a line
+
+**Steps 4 and 5 built on step 3's merged hash, with their tests passing; the fog book's gun as
+ruled, its bound tested, and truth 7-147's day three lines shorter; a signal's gun that cannot be
+fired is said so in true words; every other pinned long day the same, line for line, and no pin
+moves.** Both tiers are owed, queued behind step 2's, step
+3's and the credits'.
+
+## 0. The hash and the gate
+
+- **The hash:** 2b33ea04 on `pkg-135-rounds`. Its code is step 3's merged hash (7fc11fc6: step
+  3's fourth hash with the trunk at 21cb4e84, package 136 and nudge 248) and these:
+  - a56bc541, step 4's engine part;
+  - dd5d4a71, the fog book's gun retired (ruled to stand by nudge 248);
+  - 8aa68fbf, step 4's client;
+  - 0e349813, step 5, the cloth;
+  - 7309c176, a signal's gun unfired, said in true words;
+  - d8fb006e, the pictures; 2b33ea04, step 3's merged hash merged in, with no conflict.
+
+  The safe copy's report (b1638023) sits among them. After 2b33ea04 come fd724abd, step 3's
+  merge report (a650c65e) merged in, documents alone, and this report, and nothing else.
+- **The rules' fingerprint** (`core.world.fingerprint_of`): a9b641329046f560 on 7fc11fc6,
+  8af11dba220d34df here. Nothing under `data/` changes.
+- **`git diff --stat 7fc11fc6 2b33ea04 -- freesail tests client tools`:**
+
+  ```
+   client/app.js                | 337 ++++++++++++++-
+   client/shipgl.js             | 988 +++++++++++++++++++++++++++++++++++++++++--
+   freesail/api/queries.py      |   6 +-
+   freesail/api/viewer_guns.py  |  24 +-
+   freesail/combat/guns.py      |  54 +++
+   freesail/core/world.py       |   5 +
+   freesail/orders/signals.py   |  19 +-
+   freesail/world/signals.py    | 238 ++++++++++-
+   tests/conftest.py            |   6 +
+   tests/test_parity.py         |   5 +
+   tests/test_ship_gl_cloth.py  | 382 +++++++++++++++++
+   tests/test_ship_gl_rounds.py | 263 ++++++++++++
+   tests/test_signal_guns.py    | 354 ++++++++++++++++
+   tests/test_view_payload.py   |  31 ++
+   14 files changed, 2653 insertions(+), 59 deletions(-)
+  ```
+
+- **Both tiers whole on the hash:** owed. They run after step 2's (running), step 3's on
+  7fc11fc6 and the credits', in that order, as ordered.
+
+## 1. What is built
+
+### Step 4's engine part (a56bc541)
+
+- Each round she fires is kept half a minute (`ROUNDS_KEPT_S` = 30 s, the page's smoke life)
+  with its moment within its tick, and served as `rounds`: the gun, the tick, the moment, and
+  whether a signal's. Each gun's last round is served as `last_fired_tick`.
+- A broadside's rounds go forward to aft over one second (`RIPPLE_S`: the pilot's judgement,
+  now the game's).
+- The game fires a signal's guns itself, each at its moment, from the signal's words
+  (`world.signals.guns_of`, the pilot's reading of them; `fire_signal_guns`). Her open guns on
+  her lee side fire them, foremost first, else any open gun; powder alone, no shot, and no gun
+  crew's work, load or magazine touched.
+
+### Step 4's client (8aa68fbf)
+
+- The pilot's flashes, smoke and night signals carried into the WebGL view, each drawn from the
+  served state alone. The client keeps no ripple of its own: the moments are served.
+- The SVG's flash and plume are left out where the WebGL draws them; the tester's `&flash=0` and
+  `&smoke=0` take the WebGL's out again.
+
+### Step 5, the cloth (0e349813)
+
+- The pilot's cloth carried: its template, its laying on the cloth, its clock on the game's, its
+  pass in the draw, and the shadow it casts and takes.
+- **Its outlines are written as step 1's segments:** a row a piece, drawn as one instance, where
+  the pilot sent six vertices a stroke. Measured both ways on one frame of moving cloth (her
+  ensign and a hoist of three, 270 pieces), the median of 120 frames, on this machine with step
+  2's tiers running beside it, so each figure only to a millisecond or two:
+
+  | | The pilot's strokes | The step's segments | No strokes | No cloth |
+  |---|---|---|---|---|
+  | Floats sent a frame for the strokes | 32,400 | 5,940 | 0 | 0 |
+  | The frame (ms) | 66.0 | 8.1 to 8.7 | 5.1 to 8.0 | 3.1 to 3.6 |
+  | Its draw (ms) | 63.6 to 63.9 | 6.7 to 7.2 | 3.1 to 5.2 | 1.7 to 2.1 |
+
+  The cloth's own work is 0.6 ms a frame either way. The pilot's strokes cost a frame about 60
+  ms; the step's cost about what the cloth's fill does.
+- **A line made fast at a held sail's corner is led to the corner her mast holds:** the
+  tartane's mizen sheet, 1b's open item, with its test.
+- The pilot's check of her served flags under every combination of the parts is a test.
+
+## 2. A signal's gun due with none of hers to fire it (the coordinating session's point 1)
+
+- **What was wrong:** the signal's line names its guns ("... four guns and two lights, one over
+  the other"), and a ship that could fire none of them fired none and was told nothing. Before
+  step 4 it was so too: the fog book's gun (`_fire_signal_gun`, retired by dd5d4a71) said in its
+  docstring that a ship without guns beats the drum instead, "which the words say", but it
+  returned with nothing beaten and nothing said, and no other book fired a gun at all.
+- **Now (7309c176):** the game looks at every ship's signals, not only an armed one's. A gun due
+  with none of hers to fire it is said once a signal, at the tick it falls due, in a notable line
+  (`signal.unfired`): "No gun fired for the signal (four guns and two lights, one over the
+  other): she carries no gun." The reason is the true one of three: she carries no gun; every gun
+  of hers is dismounted or wrecked; or the sea shuts every port.
+- **A gun found later is fired then,** at that tick, and the signal's count goes on from it.
+- **Tests** (`tests/test_signal_guns.py`): a ship with no gun (told once, at the tick after the
+  hoist breaks out); every gun dismounted (told once, and fired at the tick one serves again);
+  and the words of each reason.
+
+## 3. The fog book's gun (the lead's nudge 248)
+
+- **Ruled as built:** a signal made in fog fires the guns its own words say, and no shot with
+  them. dd5d4a71 stands.
+- **The bound:** "fire a gun to leeward" given as an order of its own does exactly what it did.
+  Its test (`test_a_fog_signal_fires_its_own_guns_and_a_gun_to_leeward_ordered_alone_is_as_it_was`):
+  the frigate at quarters makes the fog signal to heave to; its eight guns are fired by the game,
+  every round a signal's, with no `guns.` or `action.` line and the battery's count of rounds
+  unmoved. Then the order alone: one `guns.fire` line, the gun named once and fired by its crew
+  when ready, one round more in the battery's count, and its tick that gun's last.
+- **Truth 7-147, old beside new:** its assertions are as they were, and pass. Its day, sailed on
+  7fc11fc6 and here, every line written out: **19 lines on 7fc11fc6, 16 here.** The three gone
+  are the order's gun: "Order: fire a gun to leeward." and "A gun to leeward: No. 1 starboard gun
+  fires as soon as it is ready (the signal of amity)." at 335, and "Fired one gun, the shot into
+  the sea." at 480. Every other line is the same, in its tick, words and data; the second ship's
+  log (31 lines) is the same.
+- **Every pinned long day with a signal made in fog: none.** Written out line by line, their
+  signals are the private signal and its replies, by flag, by day; none is made in fog or by
+  night. So none of them moves by the fog's gun (section 6).
+
+## 4. The powder: not built (fault 120)
+
+A blank fired by a gun's crew takes a cartridge; a signal's gun here takes nothing from her
+magazine. The lead carries that as fault 120, and it is not built.
+
+## 5. The pictures, beside the pilot's
+
+Taken in the pilot's poses (the plan's table), the step's half on the step's own page and
+server, the pilot's half from the plan's commit; lossless WebP, as step 3's, in
+`docs/design/pictures/package135-step4/` and `-step5/`. Each pair was set side by side and read.
+
+- **s4-1, the broadside from the larboard beam,** at her first round and three ticks on. The
+  orders given at the tick the pilot's were (462): the first round at 463 on both, the flash with
+  its reflection on the sea, then the smoke from forward aft.
+- **s4-2, the reef signal** ("make the signal to reef the topsails", the night book's: four
+  lights and a rocket or false fire), four and five seconds after it breaks out (366): the four
+  lights at their places and the rocket's stars, as the pilot's. The scenario begins by night
+  with the watch setting the foresail, so the order was refused at its first tick ("Not hands
+  enough on deck to make the signal"); it was given after five minutes, as the pilot's was.
+- **s4-3, "negative"'s false fires,** three and ten seconds after: the fire at the rail and its
+  smoke drifting to leeward, as the pilot's.
+- **s5-1, her ensign from the starboard quarter,** and **s5-2, the hoist** ("enemy in sight"
+  under the pendant at the main topgallant masthead, tick 516), at home and from the starboard
+  bow: the cloth laid and shaded as the pilot's.
+
+## 6. Every pinned long day, old beside new
+
+- **How measured:** the sixteen tests that sail the pinned long days (the gates' days and
+  passages, the captains' trials, truths 77 and 78, and the squadron files' days, truths 7-154
+  and 7-155) were run whole on step 3's merged hash (7fc11fc6) and on 2b33ea04, each tree on the
+  path. Every log of 200 lines or more was written out line by line, its tick, kind, words and
+  data, and set beside its fellow. Truth 7-147's day, shorter, was written out whole the same way
+  (section 3).
+- **All sixteen pass on both. Each of their twenty logs is the same, line for line with its
+  data, on both hashes. No pin moves,** and `docs/dev/TuningNotes.md` is not touched.
+- **Why, read from the logs:** no pinned day fires a gun or makes a signal in fog or by night.
+  Their signals are the private signal and its replies, by flag by day, whose words name no gun:
+  the game fires none for them and says nothing. The rounds and each gun's last tick are state
+  served, not lines logged.
+
+| The day (its test) | Lines, digest (both hashes) |
+|---|---|
+| gate 5a's day | 685, e51b6cee436d8eae |
+| gate 5b's passage (`GATE_5B`) | 754, 462777cb2aaf14fe |
+| the schooner's passage (`GATE_5B_SCHOONER`) | 792, d0a0c74f5501b439 |
+| the passage in thick weather | 474, 631bf1138e0f502e |
+| the naval cruise (`GATE_5C_CRUISE`; truth 77's other day) | 2278, feb705e62627619f |
+| the merchant passage (`GATE_5C_MERCHANT`; truth 77's) | 3146, e8321fad7e412b0a |
+| the merchant passage under the fake captain (truth 78) | 3158, 7787a32ea862fa9e |
+| the schooner on an intent alone (`GATE_6A_INTENT`) | 2113, c67b8d961428b7ef |
+| the station and the stranger chased (two logs) | 820, a705bbf489e4fde2; 714, 22f4fd570bfa25e7 |
+| Ushant under her lee | 1592, f2bcbafd225aaca0 |
+| the gale with sea room | 1750, f3142a6028431da4 |
+| the merchant and the privateer (two logs) | 1355, b19cdf22cb1015db; 1364, 633d2f733e69e190 |
+| the merchant in thick weather (`TRIAL_TRADE_THICK`) | 432, 5352bffc8784e977 |
+| the blockade (truth 7-154) | 942, d60f4799ef02181a |
+| the squadron (truth 7-155; four logs) | 506, f3c07622b65fd780; 393, 55e809f9a83d73cf; 245, 1d5e121dec0b928b; 216, 0b51aab88cf36d47 |
+| truth 7-147, the signal in fog (two logs, section 3) | 19 → 16; 31, the same |
+
+## 7. The tests
+
+- **New:** `tests/test_signal_guns.py` (21 cases), `tests/test_ship_gl_rounds.py` (9, all in the
+  slow tier, since each opens the page on a game) and `tests/test_ship_gl_cloth.py` (27, two
+  slow), with one test added to `tests/test_view_payload.py`.
+- **Run here before the tiers,** each tree on the path, `freesail.__file__` printed:
+  - on 7309c176, the WebGL page's fast tier (`test_ship_gl`, `_frame`, `_rounds`, `_cloth`,
+    `test_page_keys`, `test_director`, `test_ship_gl_depth`, `test_pictures`): all passed;
+  - on 2b33ea04, the fast tier of the eight files nearest the engine part (`test_signal_guns`,
+    `test_signals`, `test_flags`, `test_practice`, `test_parity`, `test_view_payload`,
+    `test_fight`, `test_dumb_show`): 142 passed, none failed, skipped or xfailed;
+  - on 2b33ea04, `test_ship_gl_rounds`, `test_ship_gl_cloth` and `test_view_payload` whole
+    with `--slow`: 49 passed;
+  - on 2b33ea04, the seventeen pinned long days with `--slow` (section 6).
+- **The rest** is the tiers'.
+
+## 8. Files beyond the step's own
+
+Each is one the work could not do without, so changed and named here:
+
+- `freesail/orders/signals.py`: the fog's gunnery order retired (section 3).
+- `freesail/core/world.py`: the signal's guns fired each tick, for every ship.
+- `freesail/api/queries.py`, `freesail/api/viewer_guns.py`: the rounds and each gun's last tick
+  served.
+- `tests/test_parity.py`: `rounds` is a new served block, so the parity table names its road.
+- `tests/conftest.py`: the new browser files' day fixtures, and their slow tests.
+
+## 9. The rules of the game this hash makes, for the owner (each the owner's to overturn)
+
+- **A signal's guns are fired by the game** from its words, by her open guns to leeward,
+  foremost first, with powder alone (`world.signals.fire_signal_guns`, `_signal_guns_of`).
+- **A broadside ripples forward to aft over one second** (`combat.guns.RIPPLE_S`).
+- **The fog book's signal is its words' guns alone,** no gunnery order's gun beside them (nudge
+  248).
+- **A signal's gun that cannot be fired is said so,** once a signal, with its reason
+  (`signal.unfired`).
+
+## 10. The count against the pilot (`tools/pilot_count.py 409042f1 .`)
+
+| File | The pilot's units | The step's | As the pilot | Changed | To come | Own |
+|---|---|---|---|---|---|---|
+| `client/shipgl.js` | 163 | 165 | 118 | 20 | 25 | 28 |
+| `client/app.js` | 112 | 91 | 47 | 21 | 44 | 22 |
+
+Beside step 3's (127 and 78 units; 62 and 53 to come), steps 4 and 5 carry 37 more of the
+pilot's units into `client/shipgl.js` (34 as the pilot wrote them, three changed) and nine into
+`client/app.js` (three and six), and add one unit of their own to the first and four to the
+second.
+
+# Package 135, step 3 merged with package 136 (report)
+
+The pilot's builder, 12 December 2026, for the lead. The coordinating session's order after
+package 136 was merged (trunk a0a79b6c, the lead's nudge 247 at 74cea572): merge the trunk into
+step 3 before its tiers run, sail again each pinned long day that both moved, and set the old
+beside the new with both causes named. It also asked that step 3's fourth hash (71c7c067, the
+parity table) sit on `pkg-135-frame`, so that there is one branch to name. The reports below this
+one stand where it does not speak.
+
+## In a line
+
+**Merged at 7fc11fc6 with the trunk at 21cb4e84; the nine days sailed again on the merged tree, each
+the trunk's line for line with step 3's colours lines added, and step 3's with 136's lines added;
+nothing else met.** Step 3's tiers had not begun, so they run on 7fc11fc6, after step 2's.
+
+## 0. The hash
+
+- **7fc11fc6 on `pkg-135-frame`:** the merge of 71c7c067 (step 3's fourth hash) and the trunk at
+  21cb4e84 (package 136, and the lead's nudges 247 and 248). 71c7c067 sits on the third hash's
+  report (85f37899), so the branch moves forward and nothing is lost from it.
+- **The rules' fingerprint** (`core.world.fingerprint_of`): a9b641329046f560 on 7fc11fc6;
+  16ec5d91326c79b1 on 71c7c067, 96d392e93f19597c on the trunk.
+- **Conflicts:** in `tests/test_captain_trials.py` and `tests/test_known_truths.py` alone, as the
+  coordinating session foresaw: seventeen blocks, the nine days' pins. Each is resolved with both
+  sides' comments kept, the trunk's first, and a line of the merge with the figure measured.
+- **Step 3's tiers:** not begun when the order came (step 2's were still running, as they are), so
+  none was stopped. They run on 7fc11fc6 once step 2's end, with the recorder in them as before.
+- **Step 2's tiers** run on as they were, on its own base (0e7c5565); step 2's report names it.
+
+## 1. The nine days, sailed again
+
+Their notes are in `docs/dev/TuningNotes.md`, "Package 135, step 3 merged with package 136".
+
+
+- **How measured, not worked out by reading:** the ten tests that sail the nine days (truth 77
+  reads two of them) were run whole on three trees, step 3's (71c7c067), the trunk's (21cb4e84)
+  and the merged one, each with its own tree on the path (`freesail.__file__` printed). Every log
+  was written out line by line, its tick, kind, words and data, and the merged tree's set beside
+  each of the other two.
+- **On step 3's tree and the trunk's, all ten pass at their own pins; on the merged tree, before
+  the pins moved, all ten fail, on their lines and digests alone.**
+- **Each merged day is the trunk's, line for line, with step 3's colours lines added** at the ticks
+  step 3's notes give, and nothing else differing in words, tick or data.
+- **And it is step 3's with 136's lines added,** as 136's notes give them: the lookout's lines of
+  a sail standing towards her, of guns run out, and the report of one. On the station stranger,
+  also 136's lines of the private signal's reply (four out and five in by their words), and the
+  sixteen downstream that differ in their data alone at the digest's nine figures; 136's pass 1
+  counted the same four, five and sixteen.
+- **No colours line falls on a line 136 moved,** nor near one.
+
+| The pin | Step 3 | The trunk | Merged | Step 3's cause (tick) | 136's cause |
+|---|---|---|---|---|---|
+| the station stranger | 819, 843b7eacc0707614 | 819, 77e6037f2107c3f8 | 820, a705bbf489e4fde2 | colours down 57697 | the private signal's reply; the lookout |
+| the trade stranger | 1348, 41d9f99dada4391e | 1354, 0b1dc5860e8812ab | 1355, b19cdf22cb1015db | down 57820 | seven lines of the lookout and the report |
+| the trade in thick weather | 430, 230c27ef633c1df3 | 431, 2a7827a0c5c7f9f1 | 432, 5352bffc8784e977 | down 50976 | two lookout lines |
+| gate 5b's passage | 752, 37f536d64462baa6 | 753, 6a9b0a33e23385b7 | 754, 462777cb2aaf14fe | down 58060 | two |
+| gate 5b's schooner | 791, 7016a563d1e34f31 | 791, 12b707c5f095cb57 | 792, d0a0c74f5501b439 | down 58060 | one |
+| gate 5c's naval cruise (and truth 77) | 2272, fd440ab13c88234a | 2274, 3072cf0b83a8bee2 | 2278, feb705e62627619f | down 50841, 137238; up 79271, 165777 | six |
+| gate 5c's merchant passage (and truth 77) | 3141, af2743b60faff292 | 3144, 1523532f018480c4 | 3146, e8321fad7e412b0a | down 54259; up 82722 | five |
+| gate 6a's schooner on an intent | 2110, a9852f60ae096994 | 2111, bf2abd9170d3c4b6 | 2113, c67b8d961428b7ef | down 54277; up 82776 | three |
+| truth 78, the fake captain (the merchant's lines and 12) | 3153, 0759b38cdc3c2bea | 3156, 5ad83f27ccd6e5f9 | 3158, 7787a32ea862fa9e | down 54259; up 82722 | the merchant's five |
+
+- **The other pinned days were sailed on the merged tree too, and pass,** each as one side left
+  it. Gate 5a's day, the gale with sea room, Ushant under her lee, the passage in thick weather
+  and the blockade's day (truth 7-154) are step 3's, figure for figure: 136 moved none of them.
+  The squadron's day (truth 7-155), pinned by no digest, is the trunk's line for line in all four
+  of its logs: 136 moved it (the private signal's reply made at once), and step 3 adds nothing to
+  its two hours by day.
+
+## 2. Whether anything else met
+
+Seven files besides the two tests were changed on both sides; git merged each without a
+conflict, and each pair of changes is far apart. Read for meeting in meaning, not only in place:
+
+- **`freesail/world/lookout.py`.** On step 3's side, step 2's fault 93: `as_sent` takes a lookout
+  line's true distance and a mark's true bearing out of the data a client is sent. 136 adds new
+  lookout lines (`lookout.towards`, `lookout.guns_out`): their data hold the sail's id, her bearing
+  in words and whether she is to windward, and no distance or true bearing, so the door sends them
+  as they are, and nothing of the truth leaks through them. `_recognition` and the lights' order
+  are as they were: step 3 touches neither, and its two hunks in the file are fault 93's.
+- **`freesail/orders/signals.py`.** 136 gives `_start_hoist` the evolution that makes a hoist, for
+  the private signal's reply at once; its default is the old one. Step 3's hunks are the form of
+  "hoist the lights" by its verb (fault 112) and her colours down by order: no call of theirs
+  passes through the changed signature.
+- **`freesail/core/world.py`.** 136 reads the lookout between its looks (guns run out); step 3's
+  hunks are the sun's tick and the colours by the hour. They run in different places of the tick.
+- **`freesail/combat/action.py`.** 136 holds the small arms when she strikes (the owner's note
+  14); step 3 hoists her true colours at a shot fired by night with them down by the hour. Struck
+  stays struck under both.
+- **`tests/conftest.py`, `pyproject.toml`, `docs/dev/TuningNotes.md`:** step 3's day fixtures
+  and 136's helpers; step 2's Playwright dependency and the trunk's licence line; each side's own
+  sections. Nothing shared.
+
+## 3. Files
+
+The merge touches `tests/test_captain_trials.py`, `tests/test_known_truths.py` (the nine days'
+pins and their comments), `docs/dev/TuningNotes.md` (the section named above) and this report;
+every other file is as git merged it.
+
+# Package 135, step 3's third hash: the colours across the sunset (report)
+
+The pilot's builder, 12 December 2026, for the lead. The brief is the lead's nudge 244 (trunk
+290b1d5a), as the coordinating session passed it on: the sun leaves her colours up while she is
+at quarters or in action, and hauls them down by the hour when that is over. It is built before
+step 3's tiers, so that they run once, on this hash. After the coordinating session read it, one
+line was changed at its word (section 2): what she is told when she pipes down after dark. The
+second hash's report follows this one, and stands where this one does not speak.
+
+## In a line
+
+**Built, with its four bounds tested and its own tests passing; no pin moves; its tiers are
+owed,** and are queued behind step 2's (on the machine now). Nothing seen holds up B, C or D.
+
+## 0. The hash and the gate
+
+- **The hash:** 2b8f4cd7 on `pkg-135-frame`.
+  - 1194caec is one commit on the second hash's report (f51fd1d9), whose code is 39b947c1.
+  - Then this report's first form (6c883391).
+  - Then 2b8f4cd7, the one line of section 2 and its two tests' words.
+  - This report's present form is the commit after it, and nothing else. The tiers run on
+    2b8f4cd7.
+- **The trunk:** at 290b1d5a. Since step 3's base it has changed docs, `LICENSE`, `README.md`
+  and the licence line of `pyproject.toml` (nudges 242 and 243), none of them this step's. Not
+  merged. **Package 136 is not on it yet** (only its carried faults, fd417c96). As asked, the
+  tiers don't wait for it; it is merged after them, and the report then says what met.
+- **The rules' fingerprint moves again** (`core.world.fingerprint_of`): 2c71b53dad58cc3f on the
+  second hash, 40d36d5d307ae0a4 on 1194caec, 16ec5d91326c79b1 on 2b8f4cd7 (the line is in
+  `freesail/`). Two files of `freesail/`: `world/signals.py` and `core/world.py`. Nothing under
+  `data/` changes.
+- **`git diff --stat f51fd1d9 2b8f4cd7 -- freesail tests`** (the code, the report left out):
+
+  ```
+   freesail/core/world.py    |  42 +++++++++++++----------
+   freesail/world/signals.py |  65 ++++++++++++++++++++++++++++++++---
+   tests/test_signals.py     | 115 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----
+   3 files changed, 190 insertions(+), 32 deletions(-)
+  ```
+
+- **Both tiers whole on the hash:** owed, queued behind step 2's; step 2's report goes up first.
+
+## 1. "At quarters or in action": the one state the game reads
+
+- **It is `world.signals.at_quarters(ship)`, and nothing else:** her company beaten to quarters,
+  `crew.quarters.Quarters.at_quarters`.
+  - It begins at `beat to quarters`, or `clear for action`; both go through `Quarters.beat`.
+  - It ends when she pipes down, when her guns are secured (the `secure the guns` script stands
+    the company down), or when she is lost; each goes through `Quarters.stand_down`.
+- **"In action" is inside it.** No gun of hers fires off it: `orders.gunnery` refuses every
+  order of the guns with "The hands are not at quarters" until she is at quarters. So a ship
+  firing is a ship at quarters, and there is no second test for the action.
+- **What it is not:** a sail's fire on her while her hands are not at quarters. Under fire and
+  not beaten to quarters, she is not read as in action, and the sun hauls her colours down as on
+  any evening. I read the ruling so, to keep to one meaning; if the lead would have the enemy's
+  fire count too, it is one more test in `at_quarters`, and the bounds below are unchanged by it.
+- **Every World's own ship,** the player's and a crewed hull's alike, as the colours by the hour
+  are already.
+
+## 2. The rule as built (nudge 244)
+
+- **At sunset, at quarters** (`colours_by_the_hour`): her colours, her own or false, are left
+  flying, and nothing is said. The tick they were last set is kept beside them
+  (`Colours.held_for_action`).
+- **Hoisted for the action by night** (`colours_for_the_action`, nudge 239): they are kept the
+  same way.
+- **When she is no longer at quarters, by night** (`colours_after_quarters`, read each tick of
+  the World's own ship from `World._tick_sun`), they are hauled down by the hour.
+  - The line, once: `colours.hour`, ROUTINE, as at the sun's tick, in its own words, "The
+    colours hauled down, the sun being set."
+  - **Changed at the coordinating session's word** (2b8f4cd7), on the owner's rule that what the
+    player is told must be right. 1194caec said the sun's own line, "The colours hauled down at
+    sunset.", reading "the hour's own line" literally; said hours after the sunset, that was
+    untrue. At the sun's own tick the old line stays, since there it is true.
+  - If the lead would rather have the old line, it is one string back
+    (`colours_after_quarters`), and the two tests' words with it.
+  - They are then down by the hour like any others: hoisted at sunrise as they were, own or
+    false, or for the action at her next shot.
+- **Anything an order or the action did to them in between stands.** If they were struck,
+  hauled down, or hoisted afresh by order since, the tick kept is not theirs, and the hour leaves
+  them be.
+- **At sunrise** the kept tick is dropped, whatever she is doing.
+- **Cost:** one test a tick, of a field that is None but for a ship at quarters in the dark.
+
+## 3. The bounds, each with its test in the same place (`tests/test_signals.py`)
+
+- **At quarters at sunset, and never fires** (the frigate beaten to quarters at 19:55, the sun
+  setting at 19:59): they stay up, and the flags served are those served before the sunset. When
+  she pipes down they come down with the line "The colours hauled down, the sun being set.", at
+  the tick she pipes down or the next, once. Beaten to quarters and piped down again in the
+  night, nothing more is said, and they go up at sunrise as they were.
+  `test_at_quarters_at_sunset_her_colours_stay_up_until_she_pipes_down[own]`.
+- **Beat to quarters after sunset with them already down:** they stay down until her first shot
+  hoists them. The night action's helper now beats to quarters after the sunset (20:07:31), and
+  the test asserts the order of the log: the sunset's line, the beat, the hoist, the shot. Piped
+  down after the action, they come down by the hour, and go up at sunrise.
+  `test_a_ship_opening_fire_by_night_hoists_her_true_colours_and_turns_no_port`, own and false.
+- **Struck stays struck, and hauled down by an order stays down.** Left up at quarters across
+  the sunset, then struck or hauled down by an order, they stay so when she pipes down and at
+  sunrise, and the hour says nothing.
+  `test_at_quarters_across_the_sunset_colours_struck_or_hauled_down_by_order_stay_down`, both.
+  The second hash's two tests of the same bound by night stand, and pass.
+- **False colours follow the same rule as true ones while she is at quarters:** left up at
+  sunset, hauled down when she pipes down, and up again at sunrise as false, the French
+  ensign and pendant served.
+  `test_at_quarters_at_sunset_her_colours_stay_up_until_she_pipes_down[false]`.
+
+**The second hash's night-action tests are moved, not loosened.** Their helper beat to quarters at
+20:05, before the sunset, so that under this ruling her colours would never have come down. Each
+then tested the wrong bound. The beat now comes after the sunset, and every assertion they made
+is kept. Each gains the order of the log, and the shot's own test gains the pipe-down after it.
+
+**Each new test fails on the second hash, and a widened rule fails them.**
+
+- On 39b947c1, given a stand-in for `at_quarters` (all it lacks for the tests to run), the six
+  new or changed cases fail. The three that stand pass: the order's two by night and the struck
+  ship by night.
+  - There the sun hauls the frigate's colours down at 19:59, though she is at quarters.
+  - Piped down after a night action, nothing is hauled down.
+- Widened on purpose, the hour hauling down whatever she flies once she is no longer at quarters
+  fails both cases of the third bound (struck, and hauled down by order). Measured, then
+  restored.
+
+## 4. Every pinned long day, old beside new
+
+- **How measured:** as for the second hash. Every pinned long day was run whole on this tree:
+  - the gates' days and passages, the captains' trials, and the truths that sail the merchant
+    passage and the naval cruise under their books;
+  - the two squadron files' days (truths 7-154 and 7-155), and the region game's checkpoint.
+
+  Every log of 200 lines or more was written out event by event and set beside the second hash's
+  (39b947c1).
+- **Every one the same:** 20 logs of 17 tests, each the same line for line and in its digest;
+  the 17 tests pass. **No pin moves**, and `docs/dev/TuningNotes.md` is not touched.
+- **The line's change (2b8f4cd7) moves none of them:** every colours line in the 20 logs (21 in
+  all) falls on the sun's own tick, where the sun's line stays.
+- **Why, read from the logs:** no pinned day fires a gun, so none hoists for the action.
+  - One beats to quarters: the privateer of the captains' trial "the merchant hauls off from a
+    privateer", at 18840.
+  - She secures her guns at 52591 and pipes down at 52868, before her sunset at 57869. So she is
+    not at quarters when the sun sets, and her colours come down at that tick as before.
+- **The tiers' own list** of every long day, this hash beside step 2's, comes with the tiers
+  (the recorder runs in them).
+
+## 5. The tests
+
+- **`tests/test_signals.py`:** the four bounds (section 3), six cases in all, and the night
+  action's helper moved past the sunset; on 2b8f4cd7, two of them read the new line.
+- **Run here before the tiers, on 1194caec unless said** (its own tree on the path,
+  `freesail.__file__` printed), beside step 2's tiers:
+  - the 17 pinned long days, with `--slow` (section 4): all pass;
+  - the fast tier of the eight files nearest the change. These are `test_signals`,
+    `test_weigh_signals_checkpoint` (her colours in a checkpoint), `test_flags`, `test_fight`,
+    `test_dumb_show`, `test_practice`, `test_crew_orders` (the pipe-down) and `test_standing`.
+    **386 passed**, none failed, skipped or xfailed;
+  - on 2b8f4cd7, `tests/test_signals.py` whole: **40 passed**, none failed, skipped or xfailed.
+- **The rest** is the tiers', which run on this hash once step 2's end.
+
+## 6. Files the step's row does not name
+
+As the second hash's report says (its section 8). This hash touches `freesail/world/signals.py`,
+`freesail/core/world.py`, `tests/test_signals.py` and this report.
+
+## 7. The rules of the game this hash makes, for the owner (each the owner's to overturn)
+
+- **Her colours across the sunset** (nudge 244): left up while she is at quarters, and hauled
+  down by the hour once she is not, by night; `world.signals.at_quarters` (the one state read),
+  `colours_by_the_hour` and `colours_after_quarters`.
+- The second hash's four rules stand as its section 9 gives them.
+
+# Package 135, step 3's second hash: a shot by night, the top lights, the sea's edge (report)
+
+The pilot's builder, 12 December 2026, for the lead. The brief is the lead's nudge 239 (step 3's
+four things ruled: items 1, 2 and 4 built in this hash, and the sun's whole degree stands) and
+the coordinating session's words after step 3's push: the dark line at the sea's edge, mended
+with this hash, and the owner's pictures of two bows and a wale (section 6). Step 3's first
+report follows this one. Where the two differ, this one stands: its sections 3, 4, 6, 7, 9 and
+10 are brought up to date here.
+
+## In a line
+
+**Built, with its own tests passing and its pins moved; its tiers are owed,** after step 2's (on
+the machine now). Nothing seen holds up B, C or D: a shot by night is ruled and built (section
+1), so step 4's guns fire under the rule; the top lights are mended (section 3), so step 4's
+night signals show what is ordered.
+
+## 0. The hash and the gate
+
+- **The hash:** 39b947c1 on `pkg-135-frame`, one commit on step 3's first hash (44d95e36) and its
+  report (dedeab05). This report is the commit after it, and nothing else.
+- **The trunk:** at 0005c0ef, docs only since 9271cbef (`docs/dev/CarriedForward-M7.md`,
+  `docs/dev/M7-WorkPackages.md`, `docs/dev/ShipsNudge.md`), none of this step's. Not merged.
+- **It touches the engine, and moves the rules' fingerprint again**
+  (`core.world.fingerprint_of`): dfe98f0968a3a8eb on step 2, 4ad727cc496dd152 on the first hash,
+  2c71b53dad58cc3f on this one. Its four files of `freesail/`: `combat/action.py`,
+  `orders/signals.py`, `world/signals.py` and `core/world.py`. Nothing under `data/` changes.
+- **`git diff --stat dedeab05 39b947c1`** (the code since the first report):
+
+  ```
+   client/app.js                                                |  21 ++--
+   .../s3-2-day-fixed-starboard-beam-smooth.webp                | Bin 28718 -> 28698 bytes
+   .../package135-step3/s3-2-day-fixed-starboard-beam.webp      | Bin 28602 -> 28684 bytes
+   .../s3-3-top-lights-orbit-larboard-quarter-smooth.webp       | Bin 23822 -> 34562 bytes
+   .../s3-3-top-lights-orbit-larboard-quarter.webp              | Bin 23734 -> 34448 bytes
+   .../s3-n238-bows-mended-and-the-polacres-wale.webp           | Bin 0 -> 132740 bytes
+   .../pictures/package135-step3/s3-sun-low-a-whole-degree.webp | Bin 73850 -> 88372 bytes
+   docs/dev/TuningNotes.md                                      |  46 ++++++++
+   freesail/combat/action.py                                    |  19 ++++
+   freesail/core/world.py                                       |   7 +-
+   freesail/orders/signals.py                                   |  10 +-
+   freesail/world/signals.py                                    |  91 ++++++++++++----
+   tests/test_captain_trials.py                                 |  30 ++++--
+   tests/test_known_truths.py                                   |  55 ++++++++--
+   tests/test_ship_gl_frame.py                                  |  74 ++++++++++++-
+   tests/test_signals.py                                        | 151 +++++++++++++++++++++++----
+   16 files changed, 439 insertions(+), 65 deletions(-)
+  ```
+
+- **Both tiers whole on the hash:** owed, after step 2's. The tests this hash touches, every
+  pinned long day and the squadron files' days were run here (sections 5 and 7).
+
+## 1. A shot by night (nudge 239, item 1)
+
+- **Built as ruled.** A ship that opens fire with her colours down by the hour alone hoists her
+  true colours for the action, with one NOTABLE line in the log (`colours.action`: "The colours
+  hoisted for the action: British colours, the red ensign."), before her shot is judged. The
+  law's rule, `combat.action._recognition`, is not changed.
+- **Where it lives:** `world.signals.colours_for_the_action`, called from
+  `combat.action._colours_for_the_action` at each shot that is not a signal (a shot across her
+  bows or a blank returns earlier, as before), just before the first shot's recognition.
+- **Every crewed hull:** it is the firing World's, the player's or a crewed hull's. A French
+  crewed cutter hauled down at her sunset and fired by night hoists her own tricolour (measured
+  here: `own_nation` of a crewed hull is hers).
+- **The bounds, each with a test that fails if the hoist is widened:**
+  - struck stays struck: her colours struck after the sunset are not hoisted, by the action or
+    by the sun;
+  - colours hauled down by an order stay down, and the shot is what the law says: a pirate's act
+    under no colours, told once, the ports' stance turned. This holds for the order given by day
+    and for the order given by night over colours already down by the hour (the order now says
+    "No colours are flying: they stay down by order.", and the colours are no longer the hour's);
+  - false colours stay under their own rule: see the next item.
+- **False colours at sunset, settled: they come down.** The first hash left false colours
+  standing at sunset, and its report said so. The ruling's words are that her colours come down
+  at sunset, and nudge 239's case is a ship whose false colours by day came down at sunset; so
+  they now come down, the nation shown kept, and at sunrise they go up again as they were,
+  false. At her first shot by night, between the two, she hoists her **true** colours, and the
+  shot is no pirate's act. The tests show both.
+- **An action fought across the sunset.** The hoist is made at any shot fired while her colours
+  are down by the hour, not only the first at a mark. So in an action that runs past the sunset
+  the sun hauls them down and her next shot hoists them again: two lines. A ship in action at
+  sunset kept her colours up, by the same usage; if the lead would rather the sun left them up
+  while she is at quarters, it is one test in `colours_by_the_hour`. Not built.
+
+## 2. A game begun by night (nudge 239, item 4)
+
+- **Built as ruled.** A game begun by night begins with her colours down by the hour, from her
+  first tick: hoisted at the first sunrise, or for the action at her first shot.
+  `World.began_in` keeps the light the game began in; `signals.player_locker`, at its first
+  asking, fills her colours and then lowers them by the hour where it was night.
+- **Unless her scenario says what she shows:** `player_locker` already read a scenario's
+  `colours` (package 71) and still does; a scenario that says gives that state, by night too.
+  **No scenario can say it today:** `core.world.Scenario` has no `colours` field, and the
+  `colours:` keys in `data/scenarios` are their sail lists' (each other ship's). So every game
+  begun by night begins with them down. A key for the player's ship would be a field of the
+  `Scenario` and its loader; not built.
+- **A crewed hull** begins with the colours her vessel's entry gives her (the sail list's
+  `colours:`, which is the scenario saying what she shows), and they come down at her first
+  sunset.
+
+## 3. The top lights, fault 112 (nudge 239, item 2)
+
+- **Mended:** `hoist the lights` reads its form by its verb (`_form_of(verb)`, the lookup of
+  package 76 already used beside it), where by its place it read `_FORMS[10]`, which is
+  `haul down the signal`'s. "Hoist the top lights" now gives the top lights.
+- **The test fails on the trunk** (0005c0ef, run there: "assert 'stern lantern' == 'top
+  lights'") and passes here.
+- **The other orders in `_execute` that take a form by its place:** four, each read against its
+  own verb's form: `_FORMS[1]` for `hoist false colours`, `[4]` for `show the private signal`,
+  `[6]` for `make the telegraphic signal` and `[7]` for `make the signal`. None is wrong, and
+  none is changed. The slip came in with the forms themselves (the same commit, 2ca84ce5, as
+  the table it reads), and nothing in the history shows a form inserted before it since.
+- **The squadron files' days:** section 5.
+
+## 4. The sea's edge (the coordinating session's words), and the flags served at once
+
+- **The cause.** The fixed view's WebGL sea now runs the panel's whole width (nudge 194), where
+  the pilot's ran to her box's. The SVG's own sea and sea line, drawn to the box's width alone,
+  stayed shown under the canvas. The canvas's horizon row is covered only in part (its edge's
+  samples), so the SVG's sea and its 1.5 px sea line (#3f5d6b) showed through it within the box:
+  the dark line from x 123 to 792, row 360 at (103, 129, 142) there and (167, 184, 193) outside.
+- **Mended at the cause** (`client/app.js`, `svgLayers`): the fixed view hides the SVG's sea
+  and sea line under the WebGL's, as the orbit hides its sky, sea, sea line and effects; the
+  SVG's sky and effects stay under the fixed view, as before. Row 360 is now (167, 184, 193)
+  across the panel, the hull's columns apart.
+- **The test** (`tests/test_ship_gl_frame.py`,
+  `test_the_fixed_views_sea_meets_the_sky_in_one_colour_across_the_panel`, at the three panel
+  shapes): the sea's top row and the two below it, read on the page, are one colour across
+  every column where the canvas's own pixels are the sea's (within 4 of the median). On the
+  first hash it fails at 1280 by 900 (223 columns, x 307 to 740) and at 1600 by 640 (164
+  columns); at 700 by 900 the box fills the narrow panel and it passes. Here all three pass.
+- **The flags served at once.** Found by the new colours test: false colours hauled down at
+  sunset were still served as the tricolour flying. What flies where (`Locker.flies`, which the
+  view reads) was set by an order of the colours and by the look once a minute, so after the
+  sun moved them it stood until the look's next minute, and on a world where no look runs, for
+  good. Now the sun and the action set it again at once, as an order does
+  (`signals._flags_follow`, `flags.refresh_world`). It logs nothing.
+
+## 5. Every pinned long day, and the squadron files' days, old beside new
+
+- **How measured.** Each pinned long day was run whole on the first hash (44d95e36) and on this
+  one. These are the gates' days and passages, the captains' trials, the truths that sail the
+  merchant passage and the naval cruise under their books, and the region game's checkpoint. With
+  them ran the two squadron files' days, truths 7-154 and 7-155. Every log of 200 lines or more
+  was written out event by event, and each was read beside its fellow. The squadron files' days
+  were run again with every log written, whatever its length.
+- **Which of them fight or begin by night: none.**
+  - No pinned long day fires a gun: there is no `action.` line in any of their logs.
+  - Every one begins by day. Four scenarios begin by night: `channel-east` at 02:00,
+    `lesson-landfall` at 01:00, `merchant-ship` at 05:00 on 5 October, and `smack-falmouth` at
+    04:30 in the twilight before the sun. No pinned long day sails them.
+  - The tests that sail those four were run here (section 7), as were the new tests of the shot
+    by night.
+- **Old beside new, every day the same:** 20 logs of 17 tests, each the same line for line in
+  its events and its digest on both hashes:
+
+| The day (its test) | Lines, digest (both hashes) |
+|---|---|
+| gate 5a's day (`test_the_day_under_systems_alone_at_seed_7_...`) | 685, e51b6cee436d8eae |
+| gate 5b's passage (`GATE_5B`) | 752, 37f536d64462baa6 |
+| the schooner's passage (`GATE_5B_SCHOONER`) | 791, 7016a563d1e34f31 |
+| the passage in thick weather (`GATE_5B_THICK`) | 474, 631bf1138e0f502e |
+| the naval cruise (`GATE_5C_CRUISE`; truth 77's other day) | 2272, fd440ab13c88234a |
+| the merchant passage (`GATE_5C_MERCHANT`; truth 77's) | 3141, af2743b60faff292 |
+| the merchant passage under the fake captain (truth 78) | 3153, 0759b38cdc3c2bea |
+| the schooner on an intent alone (`GATE_6A_INTENT`) | 2110, a9852f60ae096994 |
+| the station and the stranger chased (two logs) | 819, 843b7eacc0707614; 713, 8d9c62f1ae992f6b |
+| Ushant under her lee (`TRIAL_STATION_LEE_SHORE`) | 1592, f2bcbafd225aaca0 |
+| the gale with sea room (`TRIAL_STATION_GALE`) | 1750, f3142a6028431da4 |
+| the merchant and the privateer (two logs) | 1348, 41d9f99dada4391e; 1364, 633d2f733e69e190 |
+| the merchant in thick weather (`TRIAL_TRADE_THICK`) | 430, 230c27ef633c1df3 |
+| the blockade (truth 7-154, `data/squadrons/blockade.yaml`) | 942, d60f4799ef02181a |
+| the squadron (truth 7-155, `data/squadrons/squadron.yaml`; four logs) | 506, 427, 243, 215: the same |
+| the region game from its checkpoint | passes on both; no log of 200 lines |
+
+- **The two squadron files' days: the same** (nudge 239, item 2), every hull's log among them.
+  - **The blockade's.** Her night rule (`night: {lights: top lights}`; `order: hoist the top
+    lights`) hoists the commodore's top lights at 38640 on both hashes: the Naiad's locker reads
+    "top lights" from then, and every other ship's "none", on both.
+  - That order never reached the mended line. A ship under the squadron's orders performs it in
+    `world.signals.far_perform`, which reads the order's own words. Only the order parsed at a
+    ship's own order line (`orders.signals`, the player's and a station's) read the wrong form.
+  - **The squadron's** day is two hours by day, and its night rule does not fire.
+- **The nine days whose pins the first hash left behind (its fault, mended here).**
+  - Ten of these tests, on nine days, failed on 44d95e36 exactly as on this hash before the
+    pins moved: on their line count, and so on their digest. The first hash's colours by the
+    hour add one to four lines to each (the colours hauled down at sunset and hoisted at
+    sunrise), and it moved the pins of four days and not of these nine.
+  - Its report said every pinned long day was step 2's line for line with the colours' lines
+    alone added. It had run only the four it listed. The tiers it owed would have found the
+    other nine; they are found here.
+  - Moved once, old beside new, in each test's comment and in TuningNotes. Step 2's own logs of
+    the nine days (0e7c5565, written out the same way) are read beside them:
+    each of the ten logs is step 2's event for event, its tick, kind, words and data, with the
+    colours' lines alone added.
+
+| The pin | Step 2 | Now | The lines added (tick) |
+|---|---|---|---|
+| `GATE_5B_LINES`, `_DIGEST` | 751, d3792881deae512b | 752, 37f536d64462baa6 | down 58060 |
+| `GATE_5B_SCHOONER_LINES`, `_DIGEST` | 790, bdb723da75ff6a69 | 791, 7016a563d1e34f31 | down 58060 |
+| `GATE_5C_CRUISE_LINES`, `_DIGEST` | 2268, 2d6f7f84bed551da | 2272, fd440ab13c88234a | down 50841, 137238; up 79271, 165777 |
+| `GATE_5C_MERCHANT_LINES`, `_DIGEST` | 3139, fdae7756e8885464 | 3141, af2743b60faff292 | down 54259; up 82722 |
+| `GATE_6A_INTENT_LINES`, `_DIGEST` | 2108, de33d6ed41f12624 | 2110, a9852f60ae096994 | down 54277; up 82776 |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (its lines the merchant's and 12) | 3151, f6b4bac4104526ad | 3153, 0759b38cdc3c2bea | down 54259; up 82722 |
+| `TRIAL_STATION_GALE_LINES`, `_DIGEST` | 1749, e33d489c0666e887 | 1750, f3142a6028431da4 | down 57582 |
+| `TRIAL_TRADE_STRANGER_LINES`, `_DIGEST` | 1347, b671f1c835ad9076 | 1348, 41d9f99dada4391e | down 57820 |
+| `TRIAL_TRADE_THICK_LINES`, `_DIGEST` | 429, 254ad5d9aa78d1ce | 430, 230c27ef633c1df3 | down 50976 |
+
+  - Truth 77 reads the cruise's and the merchant's line counts from their pins, and so it follows
+    them. Its own ticks and places are unmoved.
+
+## 6. The pictures, retaken
+
+- `s3-2-day-fixed-starboard-beam` (both lights): the sea's edge one colour across the panel.
+- `s3-sun-low-a-whole-degree`: the same, in its fixed view; a degree changes 4,229 and 1,319
+  pixels as before (the orbit's and the fixed view's).
+- `s3-3-top-lights-orbit-larboard-quarter` (both lights): three top lights, one in each top,
+  where the first hash showed one stern lantern; and no colours, the game begun at 21:50.
+- `s3-1-day-orbit-home` comes out byte for byte as before and is unchanged.
+
+**The owner's bows and the polacre's wale** (the coordinating session's words after step 3's
+push): `s3-n238-bows-mended-and-the-polacres-wale.webp`. Each pair is side by side, the same eye
+and light: this hash's `client/shipgl.js`, the sun at bearing 115 and 35 degrees high, unheeled,
+plain sail, the wind abeam on the starboard tack. They use the polacre of war's file at 7ea2f7a4
+and the xebec's at 5191ea4b, on their viewer branches. The mended figures are made in a scratch
+script from the view's own skeleton; no code of the view is changed, and nothing of it is in
+this hash.
+- **The polacre's bow, as drawn:**
+  - her bowsprit is rooted at her stem head (12.75, 4.13) and runs out at 4.08 degrees to
+    (20.74, 4.70);
+  - her three head stays come down to her stem head. The view draws no standing stays today, so
+    both pictures draw them where the view lands them (`skeleton.stays`);
+  - her beak is a brown spike, 1.35 m under the spar at the stem and joined to nothing;
+  - no bobstay is drawn.
+- **Mended, as her file has it:**
+  - the spar's heel is against her fore mast's fore side at (10.49, 2.05). It passes through her
+    stem's fore face at its `x_m` (12.63, 2.63) and is steeved 15 degrees to its end at (20.37,
+    4.70). It is 10.23 m whole, where her file gives 10.27 (1.366 of her breadth);
+  - each head stay lands at its sail's tack, as her file has the sails: over the beak's point
+    (16.95, 3.79), half-way (18.66, 4.24) and at the end (20.37, 4.70);
+  - the bobstay runs from the spar's end to the beak's point (16.95, 2.78);
+  - the spar leaves her beak's top 0.6 m before the stem and stands 1.01 m over its point.
+- **Where her plan is unclear** (no plan of a polacre was found, her file says), and what was
+  drawn:
+  - "the beak's knee", where her bobstay lands: drawn at the beak's point, the one place her file
+    names on it;
+  - what joins her beak to her spar between the stem and the point: her file names no
+    gammoning, so the bobstay is the only join drawn.
+- **The xebec's bow, as drawn:** her filed upper edge is drawn as the beak's lower edge, and its
+  top is closed level at 2.09 back to the stem: a wedge 0.59 m deep at the stem. Her boomkin lies
+  level along that top, to (25.82, 2.09).
+- **Mended, as her sheet has it:**
+  - her beak hangs under her upper edge, which rises 6 degrees from 1.50 at the stem to 2.09 at
+    its tip (21.92). Its lower edge is not filed: drawn straight from her stem at the water (16.62,
+    0) to the tip, a judgement for the picture;
+  - her boomkin is laid on it through the tip, steeved 5 degrees: its heel at the stem at 1.60,
+    its end at (25.78, 2.43). The viewer's report put the end at about (25.79, 2.50), along 6
+    degrees from 1.50.
+- **The polacre's side, from her beam:** without the wale, as filed, and with the tartane's plate
+  carried by her breadth, a band 0.30 m deep on her breadth line.
+  - Laid on the line, the band would reach 2.28 m at her stern chase port, 0.02 m into its sill
+    (2.26 m on this file, 1.98 m over the trader's water).
+  - So its lower edge is drawn 0.04 m under the line, and its top passes 0.02 m under the sill,
+    the clearance nudge 184 gives.
+  - Seen from her lit side (90 degrees): her leeward side is in shade under this sun.
+
+## 7. The tests
+
+- **`tests/test_signals.py`:**
+  - her colours, her own or false, down at sunset and up at sunrise as they were, and a game
+    begun by night down from its first tick (rewritten: it asserted false colours standing);
+  - an order's colours stand through the sunset and the sunrise: hoisted in the night, or hauled
+    down by order by day or by night (split from it, to keep each under the fast tier's line);
+  - a ship opening fire by night hoists her true colours and turns no port, her own colours
+    and false ones by day (two cases);
+  - colours hauled down by order stay down in action and the shot still outlaws (by day and by
+    night);
+  - a struck ship does not hoist her colours by night;
+  - the top lights hoisted by their verb's form.
+- **On the first hash (44d95e36)** the colours' two tests, both of the shot's cases, the struck
+  ship's and the top lights' fail; the order's two pass there, as they should (the old rule
+  outlaws them too). **Widened on purpose,** the hoist made for any colours not shown fails the
+  struck ship's test and both of the order's; made for any colours down, both of the order's.
+  Measured, then restored.
+- **`tests/test_ship_gl_frame.py`:** the sea's edge (section 4).
+- **Run here on this hash, before its tiers** (its own tree on the path, `freesail.__file__`
+  printed):
+  - the fast tier of the files it touches and of those that open the scenarios begun by night:
+    `test_signals`, `test_view_payload`, `test_conftest_lists`, `test_practice`,
+    `test_far_last_list`, `test_ship_changed`, `test_squadrons`, `test_sail_by_name`,
+    `test_mends_109`, `test_scenarios`, `test_weigh_signals_checkpoint`, `test_primer`,
+    `test_the_ship_herself`, `test_service`, `test_business`, and the harbour's three tests that
+    open `smack-falmouth` and `lesson-landfall`: **1,379 passed**, none failed, skipped or
+    xfailed;
+  - with `--slow`: the ten re-pinned days' tests, the action truths 7-140 to 7-159 (the
+    squadron files' two run before, section 5), the seven truths that open the scenarios begun
+    by night, and `tests/test_ship_gl_frame.py` and `tests/test_ship_gl.py` whole: **99 of 100
+    passed**;
+  - **the one that failed, truth 7-159's pace** (a convoy of six at far detail, its floor 500
+    ticks a second, half the 1,000 measured alone): 496. It was run beside step 2's tiers, five
+    busy processes on four cores. Run again alone beside them, alternating with the first hash
+    (44d95e36): 499 and 497 there, 496 and 494 here, the same within 0.6%. It passed in the
+    credits hash's tiers, which had the machine to themselves. **It is the load, not this
+    hash.** The test is not touched, and the tiers run it on this hash.
+
+## 8. Files the step's row does not name
+
+As step 3's first report says (its section 10), with these: `freesail/combat/action.py`, ruled in
+by name by nudge 239; and `freesail/orders/signals.py`, the top lights and the order that keeps
+colours down. `freesail/world/signals.py`, `freesail/core/world.py`, `client/app.js`,
+`tests/test_signals.py`, `tests/test_ship_gl_frame.py`, the pictures, `docs/dev/TuningNotes.md`
+and this report, as before; and the pins' two files, `tests/test_known_truths.py` and
+`tests/test_captain_trials.py` (section 5).
+
+## 9. The rules of the game this hash makes, for the owner (each the owner's to overturn)
+
+- **Her colours by the hour** (ruling 3 of nudge 165; nudge 239): down at sunset, her own or
+  false, and up at sunrise as they were; `world.signals.colours_by_the_hour`.
+- **A shot by night** (nudge 239): her true colours hoisted for the action where they are down by
+  the hour alone; `world.signals.colours_for_the_action`, called from `combat.action`.
+- **A game begun by night** (nudge 239): down by the hour from the first tick, unless the
+  scenario says; `world.signals.player_locker`.
+- **An order's colours stand:** hoisted in the night, or hauled down by order, by day or night;
+  `orders.signals._haul_down_colours`.
+
+## 10. The count against the pilot (`tools/pilot_count.py 409042f1 .`)
+
+| File | The pilot's units | The step's | As the pilot | Changed | To come | Own |
+|---|---|---|---|---|---|---|
+| `client/shipgl.js` | 163 | 127 | 84 | 17 | 62 | 27 |
+| `client/app.js` | 112 | 78 | 44 | 15 | 53 | 18 |
+
+The same as the first hash's. This hash's one change to `client/app.js` is to a unit of the
+step's own (`svgLayersShown`, now `svgLayers`) and its two callers.
+
+# Package 135, step 3: the frame and the light (report)
+
+The pilot's builder, 12 December 2026, for the lead. The brief is the plan's step 3
+(`docs/design/Plan-Package135-Steps.md`, on the package's plan branch), with the lead's rulings of
+nudges 205 to 208, the sun's rule of nudge 237, and the coordinating session's words after nudge
+236. Step 2's own report is still to come, when its tiers are whole; it goes on step 2's branch,
+and this branch takes it in after.
+
+## In a line (nudge 236)
+
+**Step 3 is built, its own tests pass, and its pins are moved; its tiers are owed,** after step 2's
+(the machine runs the credits hash's, then step 2's, then this). Seen now that could hold up B, C
+or D:
+- **B (steps 4 and 5):** her colours by the hour make a shot by night a pirate's act unless an
+  order hoisted them first (section 3). Step 4 fires the signal's guns and serves each round, so
+  the lead's word on section 3 is wanted before B's hash. The lights' order cannot give the top
+  lights (section 4, a fault of the engine before this step); step 4 draws her night signals and
+  would show it.
+- **C (steps 6 and 7):** none beyond the plan's. Step 7 reads channel-west's heights when the
+  chart session has built them, every region at full detail and only the piece in sight (n237).
+- **D (steps 8 and 9):** none. Step 9 paints with step 2's painter.
+
+## 0. The hash and the gate
+
+- **The hash:** 44d95e36 on `pkg-135-frame`, one commit on step 2 (0e7c5565) and the early word on
+  the sun (27b51b3c, on step 2's branch). This report is the commit after it, and nothing else.
+- **The trunk:** step 2 stands on the trunk at 70dd81c0, and so does this. The trunk has moved
+  since (9271cbef here, three files of its own, none of this step's), and is not merged.
+- **It touches the engine, and moves the rules' fingerprint.** `core.world.fingerprint_of`:
+  dfe98f0968a3a8eb on step 2, 4ad727cc496dd152 on the hash. Its five files of `freesail/` are
+  the sun (`core/sun.py`), the World's tick of it (`core/world.py`), her colours by the hour
+  (`world/signals.py`), and the snapshot's sun, lights and night signals (`api/queries.py`,
+  `api/viewer_flags.py`). Nothing under `data/` changes.
+- **`git diff --stat 27b51b3c 44d95e36`:**
+
+  ```
+   client/app.js                                                | 385 ++++++++++++++--
+   client/index.html                                            |   3 +-
+   client/shipgl.js                                             | 627 +++++++++++++++++++++++----
+   client/style.css                                             |   4 +
+   .../package135-step3/s3-1-day-orbit-home-smooth.webp         | Bin 0 -> 43024 bytes
+   .../pictures/package135-step3/s3-1-day-orbit-home.webp       | Bin 0 -> 42974 bytes
+   .../s3-2-day-fixed-starboard-beam-smooth.webp                | Bin 0 -> 28718 bytes
+   .../package135-step3/s3-2-day-fixed-starboard-beam.webp      | Bin 0 -> 28602 bytes
+   .../s3-3-top-lights-orbit-larboard-quarter-smooth.webp       | Bin 0 -> 23822 bytes
+   .../s3-3-top-lights-orbit-larboard-quarter.webp              | Bin 0 -> 23734 bytes
+   .../s3-fault86-bows-and-the-polacres-side.webp               | Bin 0 -> 116326 bytes
+   .../pictures/package135-step3/s3-sun-low-a-whole-degree.webp | Bin 0 -> 73850 bytes
+   .../s3-tartane-seams-before-after-pilot.webp                 | Bin 0 -> 209404 bytes
+   docs/dev/TuningNotes.md                                      | 132 ++++++
+   freesail/api/queries.py                                      |   7 +
+   freesail/api/viewer_flags.py                                 |  47 ++
+   freesail/core/sun.py                                         |  54 +++
+   freesail/core/world.py                                       |  35 +-
+   freesail/world/signals.py                                    |  32 ++
+   tests/conftest.py                                            |   5 +
+   tests/test_captain_trials.py                                 |  12 +-
+   tests/test_known_truths.py                                   |   7 +-
+   tests/test_ship_gl.py                                        |  68 ++-
+   tests/test_ship_gl_frame.py                                  | 374 ++++++++++++++++
+   tests/test_signals.py                                        |  54 +++
+   tests/test_view_payload.py                                   |  88 ++++
+   26 files changed, 1797 insertions(+), 137 deletions(-)
+  ```
+
+- **Both tiers whole on the hash:** owed, after step 2's (above). The tests this step touches,
+  and every pinned long day, were run here (section 9).
+- **Every pinned long day, step 2 beside the hash:** section 9, and the tiers' list when they are
+  run.
+
+## 1. What is carried, and how the view opens
+
+Everything on the card's two lists is carried from the pilot at 409042f, as its text, with step 1's
+instanced segments, dashes and `uNumShift` kept:
+- **`client/shipgl.js`:** the eye (`orbitOf`, `ORBIT_FOV`, `ORBIT_LOW_M`, `ORBIT_NEAR_M`); the
+  orbit's sea whole (`ORBIT_SEA_VS`, `ORBIT_SEA_FS`: the sky by Fresnel's rule, the glitter by
+  the wind's slopes with its disc and aureole, the haze, her lamps on the water, her shadow); the
+  placing in every shader back to the pilot's text (`COMMON`, `FILL_VS`, `SHADOW_VS`, and the
+  placing in `STROKE_VS` and `ROD_VS`); the eye's side of a face (`uOrbit`, `uEyeW`); her
+  lanterns (`lanternsOf`, `rigOf`, `LAMP_VS`, `LAMP_FS`, their constants, the glow in `draw`);
+  the constants the later steps' terms read (`FLASH_K`, `FALSE_FIRE_K`, `MAX_WAVES`,
+  `SEA_MARCH`, standing idle); and `draw`'s and `render`'s branches for all of it.
+- **Her hull's two lights, both kept** (V-g46, nudge 205): the pilot's, flat by figure, is the
+  default; step 1's smooth light is `&hull=smooth`. Each light test runs under both, and each
+  picture is taken under both (section 7).
+- **`client/app.js`:** `orbitHome`, `holdBearing`, `orbitControls` (the drag, the wheel, the
+  double-click) and `ORBIT_TILT`; `drawShipGL`'s orbit (the SVG's sky, sea, sea line and
+  effects hidden); `sunOf` (`&sun=`), `herLanterns` (`&lanterns=`) and `hazeOf`; `gameNow`,
+  `pageClock`, `CLOCK_LAG_S` and the frame loop (`clothFrame`, `startCloth`); and the testers'
+  switches `&light=`, `&shadow=` and `&aback=`, read in one place (`readSwitches`), where step
+  3b puts each part's setting.
+- **The view opens in the orbit at home** and turns with her (ruling B). Two controls on the
+  view's panel head give the fixed view and back, and lock the orbit's bearing to the world or
+  turn it with her again, where the pilot's keys O and w did. No letter is bound (V-g47, nudges
+  206 and 207); the brackets still turn the view a point at a time in both views.
+- **The orbit's words** (how to drag, turn the wheel and double-click) are a notice laid over the
+  foot of the view, gone at the eye's first move. They are not a line of the log (nudge 193,
+  item 5). They lie over the view so that its size does not change when they go.
+- **The fixed view's sea runs the panel's whole width** (nudge 194).
+- **Gunfire until step 4:** in the orbit the SVG's effects are hidden, as the pilot hid them, and
+  this step draws none of its own. So in the orbit no flash or smoke is drawn until step 4. The
+  fixed view keeps the SVG's under the canvas. Only a page opened with `?view=webgl` sees this.
+
+## 2. The sun served (the lead's ruling, nudge 237)
+
+**What is served.** The snapshot's `sun` is `{bearing_deg, altitude_deg}` and nothing else of the
+sun: its true bearing from her to a whole degree and its altitude to a tenth, as of the clock's
+last whole minute. The World works it on the tick its minute begins, from her true place on that
+tick, and keeps it with the minute it stands for (`World.sun_served`, `_tick_sun`). The figures
+are named constants in `freesail/core/sun.py`, so that the owner may overturn them:
+`SERVED_ALTITUDE_STEP_DEG = 0.1`, `SERVED_BEARING_STEP_DEG = 1.0`, `SERVED_EVERY_S = 60`. The
+bearing is worked by `Sun.azimuth_deg`, from the same declination and hour angle as the
+elevation. The stand-in of step 1 is gone; the pilot's `sunAt` stays, for the tests' days.
+
+**How the view eases, and never extrapolates** (`client/app.js`, `takeSun`, `sunDrawn`,
+`SUN_EASE_S = 60`):
+- A sun served for the minute after the last is eased to from the sun drawn at that moment,
+  linearly in altitude and in bearing (the short way round), over 60 s of the game's clock from
+  the minute's own tick.
+- The fraction is held at 1, so the drawn sun never passes the last served value. It reaches each
+  value a minute after it is served: the drawn sun runs up to a minute behind, as ruled.
+- A fresh page, or a clock moved on by more than a minute, or back, draws the served sun at once.
+- With the clock held, the drawn sun stands, because it is eased on the game's clock and not the
+  page's.
+
+**How it behaves when the bearing steps a degree and holds** (n236b). Measured with the engine's
+own sun over whole days (TuningNotes, step 3): with the sun under 10°, the served bearing holds
+four to seven minutes between steps (means 4.9 to 6.5 min at 37.5° and 50° N); between 10° and
+40°, four to eight (means 4.3 to 7.2); near noon high in summer, one to seven (means 2.5 and 2.8).
+So at a low sun the drawn sun, and her shadows with it, creep for one minute after each step and
+then stand for four to seven. The altitude's tenth moves most minutes meanwhile.
+
+**What I would change: nothing within the ruling.** Easing over the last hold's length would
+make the creep a steady turn, but the drawn sun would then run up to seven minutes behind,
+against the ruling's minute. Smoother is had only by a finer bearing.
+
+**The picture check: a degree shows** (n236b, n237).
+- The view draws no land and no other ship until steps 6 and 7, so the check is her own rig and
+  her long shadow on the water at a low sun (steps 6 and 7 look again).
+- The sun at 2°, at bearings of 300.0°, 300.1° and 301.0°, in the fixed view and in the orbit: a
+  tenth changes 245 and 1,038 pixels, a degree 1,319 and 4,229.
+- The long shadows' edges on the water move 2 to 6 px for a degree at the view's edge, and a pixel
+  or less for a tenth.
+- So the degree's step is seen, as a small creep of the long shadows a minute long. By the
+  ruling's own word it is brought back, and (b') (the bearing to a tenth) is to be weighed
+  again. The picture: `s3-sun-low-a-whole-degree.webp`, the pixels a degree changes in red.
+
+## 3. Her colours by the hour (the lead's ruling 3): built, and a consequence to rule
+
+**Built** (`freesail/world/signals.py`, `colours_by_the_hour`; `World._tick_sun`):
+- At the sun's crossing her own colours, where they fly, are hauled down at sunset. They are
+  hoisted again at sunrise where the sun hauled them down and no order has moved them since.
+- False colours, the ensign union down, a flag of truce and colours struck are each an order's or
+  the action's, and stand; so do colours hoisted by order in the night.
+- The log has one ROUTINE line each time (`colours.hour`). `Colours.by_hour` keeps the tick the
+  sun hauled them down. A checkpoint from before loads with it None, the class's default.
+- By the code, every crewed hull's World ticks the sun as hers does (`world/crews.py`). So a
+  station's, a prize's or a promoted stranger's colours come down at her own sunset too; no
+  test here meets one. The view draws what is served, as the pilot did.
+- **The pins:** every pinned long day is step 2's log line for line, data and all, with the
+  colours' lines alone added (section 9).
+
+**The consequence, for the lead before B** (found reading the action's code; no test meets it).
+- `combat.action._recognition` holds a ship's first shot under her own false or no colours to be
+  a pirate's act. Before this step her colours flew all night, so a shot by night was under her
+  colours. Now, unless an order hoisted them, a shot by night is under none: "a pirate's act by
+  the law of nations", the ports' stance turned.
+- The same for a crewed stranger at her own sunset. Her colours down, the player's lookout reads
+  her by night as "a stranger, her colours not made out". A shot at her is then judged
+  unrecognised, unless the signal, the hail or her own fire made her out.
+- **Proposed** (the lead's to rule; not built, since `freesail/combat/action.py` is not in this
+  step's row): a ship opening fire by night with her colours down by the hour hoists them for
+  the action, one line in the log, as a ship going into action did. Or: the law of nations' rule
+  reads colours hauled down by the hour as not a ruse. Either is a few lines and moves the long
+  days that fight at night; neither is built here.
+- **A start by night:** the colours stand as the scenario leaves them until the first sunset. So
+  a game begun at night flies them (step 3's third picture). Whether a start by night should
+  begin with them down is the lead's; the days begun at night would move.
+- No period source is quoted for the hour beyond the ruling's own words.
+
+## 4. Her lights and night signals served (the lead's ruling 4), and a fault of the engine
+
+- **Served** in the snapshot's own entries, beside her flags (`api/viewer_flags.py`, `lights`
+  and `night_signals`, moved from the pilot's route `own_lights`): her lights as her locker
+  holds them, in the order's words (`stern lantern`, `top lights`, `a lantern at her nets`, or
+  `none`); and her night signals made and not hauled down, each with its words, book, meaning
+  and ticks. A private signal or its reply is served here only when shown by lights or fire; by
+  day it is flags, served as `hoists`. Step 4 draws the signals.
+- **The view draws each served light and none other** (the test of section 8).
+- **A fault of the engine, before this step, not mended here** (`freesail/orders/signals.py` is
+  not in the row). "Hoist the top lights" hoists a stern lantern. The order's verb is read
+  right, but its words are matched against `_FORMS[10]`, which is "haul down the signal";
+  "hoist the lights" is `_FORMS[11]`. The match fails, and the lights fall to the default, a
+  stern lantern. The pilot's third picture shows the same single lantern, so the pilot had the
+  fault too. **Proposed:** look the form up by its verb, not its place. It moves every long day
+  that hoists the top lights.
+
+## 5. 1b's findings, mended or weighed
+
+- **The seams in her shadow, mended at the cause.** The shadow's lift along the face's normal
+  was a fixed 1.5 texels, too little where her face turns from the sun. It is now 1.5 texels
+  over the cosine, to at most `SHADOW_LIFT_MOST = 8` (`client/shipgl.js`, `SHADOWED`). On the
+  tartane with her bouffette at eight facings, the pixels apart from a lift that clears every
+  seam fall from 134,587 to 28,481; the sails' true shadows stand. The picture, old and new
+  beside the pilot's: `s3-tartane-seams-before-after-pilot.webp`. The figures: TuningNotes.
+- **The figures' pass at the picture's samples: weighed, not built.** Four samples a pixel
+  against its centre, on the frigate under working sail at four facings: the centre is not the
+  majority in 325 to 502 pixels (of 113,155 drawn at 120°), 54 to 64% of them the jib's or the
+  fore topmast staysail's, where the two overlap. The pass's time goes from 3.5 to 3.8 ms to 6.0 to
+  7.1 ms. The lead's to weigh. Seen with it: the words name "fore topmast_staysail", the key's
+  underscore unturned (before this step).
+- **The driver's stall:** the browser's "GPU stall due to ReadPixels" is given four times by each
+  fresh browser, in every view, and the page calls `readPixels` no time. The frame loop adds no
+  read; the warning is the browser's own.
+
+## 6. Fault 86's bows and the polacre's side (nudge 184), for the owner
+
+The xebec's and the polacre's files are not on the trunk nor on step 2. They were drawn from their
+viewer branches' trees with this step's `client/shipgl.js`, in both views, with the SVG beside:
+`s3-fault86-bows-and-the-polacres-side.webp`. The polacre's carried wale is in neither her file
+nor her viewer (no `wales_m`), so her side is drawn as it stands; the wale is the owner's proposal
+to choose. A mend, if the owner's choice needs one, is a hash of today's view.
+
+## 7. The pictures
+
+In `docs/design/pictures/package135-step3/`, named as the pilot's on the plan branch
+(`docs/design/pictures/package135-pilot/`, not on the trunk), each under the pilot's flat light
+(the default) and again with `-smooth`:
+- `s3-1-day-orbit-home`: matches the pilot's closely, the same tick (420) and the sun served at
+  286° and 18.2°.
+- `s3-2-day-fixed-starboard-beam`: the same; the sea runs the panel's whole width (nudge 194),
+  where the pilot's ran to the box's.
+- `s3-3-top-lights-orbit-larboard-quarter`: a single stern lantern, as the pilot's, by the fault
+  of section 4. Her colours fly, the game begun after sunset (section 3).
+- The view is 914 by 411 here against the pilot's 914 by 435, the caption's band outside it.
+- Beside them: the low sun (section 2), the seams (section 5) and fault 86's (section 6).
+
+## 8. The tests
+
+- **New, `tests/test_ship_gl_frame.py`:** the sea and the sky reach the canvas's edges at three
+  panel shapes; her lanterns drawn as served and none other; the testers' switches set her hull's
+  light, the press, the light and the shadows; the orbit's controls on the panel, and its eye
+  moved by the drag, the wheel and the double-click; no letter typed outside the order box
+  changes the view; the sun drawn holds with the clock held and runs between the suns served
+  (slow, in `SLOW_TESTS`). Its page is its own module fixture (`DAY_FIXTURES`), built by the
+  same code as `tests/test_ship_gl.py`'s.
+- **Moved, `tests/test_ship_gl.py`:** its browser and held game became plain generators
+  (`chromium`, `held_game`) for both files' fixtures; the pose test runs under both hull lights;
+  the stand-in's sun test is rewritten as "the sun drawn is the sun served, and no true place
+  moves it".
+- **New in `tests/test_signals.py`:** her colours down at sunset and up at sunrise unless an order
+  moved them.
+- **New in `tests/test_view_payload.py`:** the sun served as a bearing and an altitude and
+  nothing else, by value; it holds through its minute and moves only on the minute; her lights
+  and night signals served as her locker's words. The pattern that finds a word of the sun in a
+  field was narrowed: "angle" alone is a sail's or a brace's.
+- **`tests/conftest.py`:** the new file's fixture in `DAY_FIXTURES`, and its slow test in
+  `SLOW_TESTS`.
+
+## 9. Pins moved, old beside new
+
+Each long day pinned in the tests was run on step 2 and on step 3, and its whole log read event by
+event. On step 3 each is step 2's, with the colours' lines alone added:
+
+| The day | Step 2 | Step 3 | Added |
+|---|---|---|---|
+| `GATE_5A_DAY` | 683, 1ff738c8bf48ed2d | 685, e51b6cee436d8eae | down 56986, up 85195 |
+| `TRIAL_STATION_STRANGER` | 818, 44c4e7636c10355d | 819, 843b7eacc0707614 | down 57697 |
+| `TRIAL_STATION_LEE_SHORE` | 1591, ed2d603670162bf4 | 1592, f2bcbafd225aaca0 | down 57651 |
+| `GATE_5B_THICK` | 474, 631bf1138e0f502e | the same | none |
+
+- The lee shore's digest is not asserted (the lead at package 88). Its pinned comment's
+  6e88e97cbdffac7b was already stale on step 2 here; its line count is pinned, and moves.
+- The old letters' save and the officer's brief pass unmoved.
+- Every moved pin has its old figure beside it in the test's comment, and in TuningNotes.
+- Run here on the hash's tree, with `--slow`: the moved pins, the gale's replay,
+  `tests/test_sun.py`, `tests/test_signals.py`, `tests/test_view_payload.py` and
+  `tests/test_conftest_lists.py`, 65 passed; `tests/test_ship_gl.py`,
+  `tests/test_ship_gl_frame.py`, `tests/test_ship_gl_depth.py` and `tests/test_page_keys.py`, 77
+  passed. Before the pins moved, `tests/test_letters.py`'s old save and `tests/test_officer.py`
+  passed beside them (78 passed, the three pins failed).
+- The tiers' list of every long day, step 2 beside the hash, is owed with the tiers.
+
+## 10. Files the step's row does not name
+
+The card names `client/shipgl.js`, `client/app.js` and the engine's part. Each other file is one
+the work could not do without:
+- `freesail/world/signals.py` and `freesail/core/world.py`: her colours by the hour, and the sun's
+  minute.
+- `freesail/api/viewer_flags.py` and `freesail/api/queries.py`: the snapshot's sun, lights and
+  night signals.
+- `client/index.html` and `client/style.css`: the view's two controls, and the orbit's words laid
+  over the view.
+- `tests/conftest.py`, `tests/test_ship_gl.py`, `tests/test_signals.py`,
+  `tests/test_view_payload.py`, `tests/test_known_truths.py`, `tests/test_captain_trials.py`, and
+  the new `tests/test_ship_gl_frame.py`.
+- `docs/design/pictures/package135-step3/`, `docs/dev/TuningNotes.md` and this report.
+
+Two files outside the row are not edited, each with its proposal: `freesail/combat/action.py`
+(section 3) and `freesail/orders/signals.py` (section 4).
+
+## 11. The count against the pilot (`tools/pilot_count.py 409042f1 .`)
+
+| File | The pilot's units | The step's | As the pilot | Changed | To come | Own |
+|---|---|---|---|---|---|---|
+| `client/shipgl.js` | 163 | 127 | 84 | 17 | 62 | 27 |
+| `client/app.js` | 112 | 78 | 44 | 15 | 53 | 18 |
+
+At step 3's start `client/shipgl.js` stood at 62 as the pilot, 21 changed, 80 to come and 26 own.
 
 # Package 135, step 3 begun: the sun's question for the lead, brought early (report)
 

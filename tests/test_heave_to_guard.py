@@ -32,8 +32,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SKIP = ("ship.leeway", "clock.bell")
 
 
-def heave_to_record(name: str) -> dict[str, Any]:
-    """The file's heave-to at the guard's wind, as the guard holds it."""
+def heave_to_record(name: str, settle_s: int = 1800, run_s: int = 900) -> dict[str, Any]:
+    """The file's heave-to at the guard's wind, as the guard holds it: settled `settle_s` and ten
+    minutes trimmed, then hove to and run `run_s` (the trimmed case below settles ten minutes)."""
     scenario = Scenario(
         wind_from_deg=0.0,
         wind_speed_kn=15.0,
@@ -46,7 +47,7 @@ def heave_to_record(name: str) -> dict[str, Any]:
     world = make_world(7, str(ROOT / "data" / "ships" / f"{name}.yaml"), scenario)
     for order in ("call all hands", "set plain sail", "brace sharp up on the starboard tack"):
         world.submit(order)
-    world.run(1800)
+    world.run(settle_s)
     for i in range(600):
         if i % 120 == 0:
             world.submit("trim sails")
@@ -54,7 +55,7 @@ def heave_to_record(name: str) -> dict[str, Any]:
     n0 = len(world.log.all())
     world.submit("heave to")
     t0 = world.log.all()[n0].tick
-    world.run(900)
+    world.run(run_s)
     said = [e for e in world.log.all()[n0:] if e.kind not in SKIP]
     ship = world.ship
     record = ship.extra.get("hove_to")
@@ -724,7 +725,25 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
         "off_deg": 64.1,
     },
     # the polacre's two files (her builder's merge of the heave-to, 2026-12-18): printed by her
-    # builder's scratch harness with this module's own `heave_to_record`, and read line by line
+    # builder's scratch harness with this module's own `heave_to_record`, and read line by line.
+    # Printed again with her fore lateen's clew on her rail (the owner's P-9, 2026-12-18), every
+    # line the same: the trader's every tick as before, "Hove to" at 860 s, her way at the end
+    # 0.97 kn (0.98); the polacre of war's first two steps at 79 s (78), each after them a second
+    # or two later, "Hove to" at 695 s (693), her watch's mizen sheet kept 206 s (208)
+    "merchant-xebec": {
+        "lines": (
+            (
+                0,
+                "order.rejected",
+                "Order not carried out ('heave to'): She will not lie to under her lateens: there "
+                "is no sail to bring her to.",
+            ),
+        ),
+        "counts": {"order.rejected": 1},
+        "hove_to": None,
+        "way_kn": 6.16,
+        "off_deg": 67.5,
+    },
     "polacre": {
         "lines": (
             (0, "order.accepted", "Order: heave to."),
@@ -786,10 +805,10 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
             "sheets_set": True,
             "sign": 1.0,
             "watch": "larboard",
-            "way_kn": 1.3044,
+            "way_kn": 1.3037,
             "yards": ("main.yard", "main.topsail.yard", "main.topgallant.yard"),
         },
-        "way_kn": 0.98,
+        "way_kn": 0.97,
         "off_deg": 52.3,
     },
     "polacre-of-war": {
@@ -802,30 +821,30 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
                 "lying-to canvas; she is laid to when they are done, her main staysail set.",
             ),
             (
-                78,
+                79,
                 "evolution.step",
                 "Settled the main topsail halyards and clewed down; hauled out the reef tackles.",
             ),
-            (78, "evolution.step", "Eased the foresail sheet and brailed it in."),
-            (273, "evolution.step", "Laid out and passed the earings of the main topsail."),
-            (389, "evolution.step", "Tied the points along the reef band of the foresail."),
-            (390, "sail.reefed", "Reefed the main topsail; now set, 3 reefs."),
-            (466, "sail.reefed", "Reefed the foresail; now set, 1 reef."),
-            (466, "evolution.step", "Hauled up the courses."),
+            (79, "evolution.step", "Eased the foresail sheet and brailed it in."),
+            (275, "evolution.step", "Laid out and passed the earings of the main topsail."),
+            (391, "evolution.step", "Tied the points along the reef band of the foresail."),
+            (392, "sail.reefed", "Reefed the main topsail; now set, 3 reefs."),
+            (468, "sail.reefed", "Reefed the foresail; now set, 1 reef."),
+            (468, "evolution.step", "Hauled up the courses."),
             (
-                466,
+                468,
                 "evolution.step",
                 "Braced the main topsail aback; hauled aft the head sheets; helm a-lee.",
             ),
             (
-                466,
+                468,
                 "evolution.step",
                 "Set the main staysail, its sheet flat aft; eased the foresail sheet and hauled "
                 "aft the mizen sheet to lie to.",
             ),
-            (466, "evolution.started", "Hands to the after braces; heave to."),
+            (468, "evolution.started", "Hands to the after braces; heave to."),
             (
-                693,
+                695,
                 "ship.hove_to",
                 "Hove to on the starboard tack, main topsail close reefed to the mast, foresail "
                 "reefed, main staysail set, helm a-lee.",
@@ -845,14 +864,14 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
             "canvas": ("main.topsail", "fore.lateen", "main.staysail"),
             "full_s": 0.0,
             "hands_asked_s": 1.0,
-            "kept_s": 208.0,
+            "kept_s": 206.0,
             "round_s": 0.0,
             "said_watch": "Forenoon watch",
             "sheets": 0.0,
             "sheets_set": True,
             "sign": 1.0,
             "watch": "larboard",
-            "way_kn": 0.6784,
+            "way_kn": 0.6793,
             "yards": ("main.yard", "main.topsail.yard", "main.topgallant.yard"),
         },
         "way_kn": 0.54,
@@ -1192,6 +1211,20 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
         "way_kn": 2.5,
         "off_deg": 49.1,
     },
+    "xebec": {
+        "lines": (
+            (
+                0,
+                "order.rejected",
+                "Order not carried out ('heave to'): She will not lie to under her lateens: there "
+                "is no sail to bring her to.",
+            ),
+        ),
+        "counts": {"order.rejected": 1},
+        "hove_to": None,
+        "way_kn": 6.14,
+        "off_deg": 67.5,
+    },
 }
 
 
@@ -1200,9 +1233,70 @@ def test_each_of_todays_files_heave_to_is_said_as_it_was(name):
     """Each of today's files, its heave-to's lines, their ticks and the state she is left in, as
     held above. A file held and gone fails; a file added since is not held here, its own truths
     holding it. The polacre's two are held here beside the twenty-two (her builder's merge of the
-    heave-to, 2026-12-18); old: not held here, her own truths alone holding them."""
+    heave-to, 2026-12-18); old: not held here, her own truths alone holding them. And the xebec's
+    two (her builder's merge of the words hash, 2026-12-18), each refused in words, her lateens no
+    sail to bring her to, and left 67.5 degrees off at her way; old: not held here, her own test
+    alone holding the King's (`tests/test_xebec.py`)."""
     assert (ROOT / "data" / "ships" / f"{name}.yaml").exists(), name
     held = HEAVE_TO_LINES[name]
     now = heave_to_record(name)
     assert now["lines"] == held["lines"]
     assert now == held
+
+
+# The guard trimmed for the fast tier (the lead's nudge 259, item (d)): the test above is slow, so
+# a push's check would not see another rig's "Hove to" said late. Two rigs, a square rig manned by
+# her after braces and a vessel of one mast, each settled ten minutes and ten more trimmed, hove to
+# and run five minutes: every line with its tick from the order, and the yards she lies by.
+# Measured on the words' hash's tree (2.6 and 1.2 s beside a run of the slow tier on four workers).
+TRIMMED_LINES: dict[str, tuple[tuple[tuple[int, str, str], ...], tuple[str, ...]]] = {
+    "brig": (
+        (
+            (0, "order.accepted", "Order: heave to."),
+            (1, "evolution.step", "Hauled up the courses; eased off the spanker sheet."),
+            (1, "evolution.step", "Clewed up the fore topgallant."),
+            (
+                1,
+                "evolution.step",
+                "Braced the main topsail aback; braced up the other yards; hauled aft the head "
+                "sheets; helm a-lee.",
+            ),
+            (1, "evolution.started", "Hands to the after braces; heave to."),
+            (
+                139,
+                "ship.hove_to",
+                "Hove to on the starboard tack, main topsail to the mast, helm a-lee.",
+            ),
+        ),
+        ("main.yard", "main.topsail.yard", "main.topgallant.yard", "main.royal.yard"),
+    ),
+    "cutter": (
+        (
+            (0, "order.accepted", "Order: heave to."),
+            (
+                1,
+                "evolution.step",
+                "Hauled flat aft the mainsail sheet; the foresail sheet to windward; braced the "
+                "topsail aback; helm a-lee.",
+            ),
+            (1, "evolution.started", "Hands to the braces; heave to."),
+            (
+                140,
+                "ship.hove_to",
+                "Hove to on the starboard tack, topsail to the mast, helm a-lee.",
+            ),
+        ),
+        ("square_sail.yard", "topsail.yard", "topgallant.yard"),
+    ),
+}
+
+
+@pytest.mark.parametrize("name", sorted(TRIMMED_LINES))
+def test_a_trimmed_heave_to_of_two_rigs_is_said_at_its_tick(name):
+    """The brig and the cutter hove to from a ten-minute settle: every line at its tick from the
+    order, "Hove to" among them, and the yards she lies by. A change that says another rig's
+    "Hove to" late fails here, in the fast tier."""
+    lines, yards = TRIMMED_LINES[name]
+    now = heave_to_record(name, settle_s=600, run_s=300)
+    assert now["lines"] == lines
+    assert now["hove_to"] is not None and now["hove_to"]["yards"] == yards

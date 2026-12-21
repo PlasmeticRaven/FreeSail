@@ -138,6 +138,25 @@ SNAPSHOT_BLOCKS = {
     # package 90, the boat (the owner's B-1 to B-7 of 2026-12-05): her one boat and where she
     # is, the block the boat's build added (`20afc0a5`; old: no `boats` block)
     "boats": "the reading `boat` (her boat at the booms, towing astern, away or lost)",
+    # package 135, step 3: the sun in her sky for the WebGL view's light (a bearing and an
+    # altitude to a tenth, once a minute), her lights and her night signals as her locker holds
+    # them. No reading gives the sun's bearing and altitude in words, nor does the station's
+    # picture draw them before step 9: the lead's to weigh (step 3's report)
+    "sun": "the reading `daylight` (day, twilight or night, by the same sun)",
+    "lights": "the reading `lights`",
+    "night_signals": "the reading `signals` (each signal flying, by its words)",
+    # package 135, step 4: her rounds of the last half minute, each gun's at its moment, and
+    # whether it was a signal's; the station reads the action's fire in the log, a signal's guns
+    # in its words, and each gun's last round in the reading of the guns
+    "rounds": "the log's lines of her fire (`read_log`); the reading `signals` (a signal's guns "
+    "by its words); the reading `guns`",
+    # package 135, step 6: the ships in sight as the WebGL view draws them, each where she truly
+    # lies from her while she is seen. The station reads each sail in sight by her bearing, her
+    # distance by estimation, what is made out of her and her name as the deck has it; her true
+    # place within sight is what the picture alone shows (the lead's rule 6, declared)
+    "ships": "the reading `strangers` (each sail in sight: her bearing, her distance by "
+    "estimation, what is made out of her, her name as the deck has it); her true place within "
+    "sight the picture's alone (rule 6)",
 }
 
 # The station's tools (`agents.tools.TOOLS`), each with the player's counterpart, or the
