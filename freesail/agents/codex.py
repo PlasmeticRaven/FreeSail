@@ -23,6 +23,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from freesail.settings import CODEX_EFFORT_UNSET, DEFAULT_CODEX_EFFORT
+
 # The seat's opening words (truth 7-980). The project invites a model to a station and
 # does not order it there: the opening names the model's freedom first, and what a station
 # asks is the station's brief's to say, after the consent brief and never before it. The
@@ -70,6 +72,11 @@ CONFINING_OVERRIDES = {
     "agents.enabled": "false",
 }
 SIGNED_IN_WORDS = b"Logged in using ChatGPT"
+# The program's configuration key for the effort a session reasons with. Not found by this
+# project in the program's own help (the project has never run the program): taken from the
+# outside reviewer's experimental build of 21 December 2026, which passed it in this way on
+# the owner's machine through three days of the owner's play.
+EFFORT_KEY = "model_reasoning_effort"
 # The program's name on the PATH; on Windows the native executable, with its ending added
 # where it is used (written whole here it would read as a kind of log line to the guard of
 # `tests/test_knowledge.py`, which failed on it).
@@ -148,6 +155,7 @@ def seat_command(
     game_key: str = "",
     *,
     harbour_mcp: str = "",
+    effort: str = DEFAULT_CODEX_EFFORT,
 ) -> list[str]:
     """The argv of one seat's session. Every name the owner or a scenario gave (the
     station, the ship, the model) is one item of the bridge's own argument list, written
@@ -170,8 +178,14 @@ def seat_command(
         bridge_args += [f"--mcp-seat={number}", f"--mcp-game={game_key}"]
     if harbour_mcp:
         bridge_args.append(f"--harbour-mcp={harbour_mcp}")
+    # the effort the session reasons with, of the game's choosing (medium where the owner
+    # chose none): the session reads none of the owner's own configuration, so what is not
+    # said here is whatever the program does when told nothing. `CODEX_EFFORT_UNSET` asks
+    # for exactly that.
+    reasoning = {} if effort in ("", CODEX_EFFORT_UNSET) else {EFFORT_KEY: _as_toml(effort)}
     overrides = {
         **CONFINING_OVERRIDES,
+        **reasoning,
         "mcp_servers.freesail.command": _as_toml(sys.executable),
         "mcp_servers.freesail.cwd": _as_toml(str(root)),
         "mcp_servers.freesail.args": _as_toml(bridge_args),
