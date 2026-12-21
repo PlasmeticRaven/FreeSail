@@ -491,3 +491,46 @@ def test_a_junit_file_that_was_never_written_fails_the_count(tmp_path):
     counted = _counted(tmp_path / "none.xml")
     assert counted.returncode != 0
     assert "no junit file" in (counted.stdout + counted.stderr)
+
+
+def test_a_pace_runs_misses_are_said_in_the_summary_and_fail_nothing(tmp_path):
+    """The whole suite's pace job (the lead's ruling of 2026-12-21): a floor missed on a
+    cloud runner is said, each by its test and the failure's words, in the log and in the
+    job's summary, and the step that says them never fails; a file never written is said
+    too. What fails the job is the count, held above."""
+    junit = tmp_path / "junit-pace.xml"
+    junit.write_text(
+        '<testsuites><testsuite name="pytest" tests="3">'
+        '<testcase classname="tests.test_pace" name="test_a_floor_held" time="1"/>'
+        '<testcase classname="tests.test_pace" name="test_a_floor_missed" time="1">'
+        '<failure message="assert 498.2 &gt;= 580: ticks a second">long text</failure></testcase>'
+        '<testcase classname="tests.test_pace" name="test_one_that_broke" time="1">'
+        '<error message="boom"/></testcase>'
+        "</testsuite></testsuites>",
+        encoding="utf-8",
+    )
+    assert census.pace_summary(junit) == (
+        3,
+        [
+            ("test_a_floor_missed", "assert 498.2 >= 580: ticks a second"),
+            ("test_one_that_broke", "boom"),
+        ],
+    )
+    summary = tmp_path / "summary.md"
+    for file, words in (
+        (junit, ["2 of 3 missed", "`test_a_floor_missed`: assert 498.2 >= 580", "nothing waits"]),
+        (tmp_path / "none.xml", ["wrote no junit file"]),
+    ):
+        summary.write_text("", encoding="utf-8")
+        said = subprocess.run(
+            [sys.executable, str(TOOL), "pace-summary", "--junit", str(file)],
+            cwd=str(ROOT),
+            env={**_clean(), "GITHUB_STEP_SUMMARY": str(summary)},
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        assert said.returncode == 0, said.stderr[-1000:]
+        for word in words:
+            assert word in said.stdout and word in summary.read_text(encoding="utf-8"), word

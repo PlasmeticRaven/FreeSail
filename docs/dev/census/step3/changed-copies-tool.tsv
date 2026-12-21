@@ -27,3 +27,7 @@ every case of the function given the limit	tests/conftest.py	KILLED (1 failed)	t
 a limit marked in a test's own file	tests/test_one_arithmetic.py	KILLED (1 failed)	the limits' list
 the session stays in the folder it was started from	tests/conftest.py	KILLED (1 failed)	the suite's own place
 the long passage under the fake not given two hours	tests/conftest.py	KILLED (1 failed)	the limits' list
+the pace tests' step not let fail (a miss turns the job red)	.github/workflows/whole-suite.yml	KILLED (1 failed)	the pace job
+the count of the pace tests let fail too	.github/workflows/whole-suite.yml	KILLED (1 failed)	the pace job
+the summary's step fails the job on a miss	tools/test_census.py	KILLED (1 failed)	the pace job
+the summary says no miss	tools/test_census.py	KILLED (1 failed)	the pace job

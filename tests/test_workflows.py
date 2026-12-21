@@ -496,9 +496,21 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
     }
 
     # the pace tests: informative (the one job whose failure is forgiven, and it says so),
-    # serial, the whole of that mark
+    # serial, the whole of that mark. A floor missed does not turn the job red (the lead,
+    # 2026-12-21: a job red in every run taught the eye to pass over red): the tests' step
+    # alone is let fail, the step after it says the misses in the job's summary and fails
+    # nothing, and the count after that is what can turn the job red.
     tests = _the_tests_step(pace)
-    assert set(tests) == {"name", "run"}
+    assert set(tests) == {"name", "run", "continue-on-error"}
+    assert tests["continue-on-error"] is True
+    said = pace["steps"][4]
+    assert said == {
+        "name": "The floors missed, said in the summary",
+        "if": "${{ !cancelled() }}",
+        "run": "python tools/test_census.py pace-summary --junit junit-pace.xml",
+    }
+    forgiven = [s.get("name") for s in pace["steps"] if "continue-on-error" in s]
+    assert forgiven == ["The pace tests, serial"]  # and no other step of the job
     assert _is_the_pace_tests(tests["run"])
     assert " ".join(tests["run"].split()) == f"{PACE} {THREAD_ON_WINDOWS}{PACE_JUNIT}"
     assert set(pace) == {
@@ -512,8 +524,8 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
         "defaults",
         "steps",
     }
-    assert pace["steps"][:3] == SETUP and len(pace["steps"]) == 5
-    assert _is_counted(pace["steps"][4], {"pace": {}}, "junit-pace.xml")
+    assert pace["steps"][:3] == SETUP and len(pace["steps"]) == 6
+    assert _is_counted(pace["steps"][5], {"pace": {}}, "junit-pace.xml")
     # after the shards whatever they did, and not on a cancelled run
     assert pace["needs"] == "slow" and pace["if"] == "${{ !cancelled() }}"
     assert pace["strategy"] == {"fail-fast": False, "matrix": {"os": SYSTEMS_BY_THE_EVENT}}
@@ -522,6 +534,10 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
         assert not _is_the_pace_tests(tests["run"] + changed), changed
     assert pace["continue-on-error"] is True and pace["env"] == {"PYTHONUTF8": "1"}
     assert [job for job in jobs if jobs[job].get("continue-on-error")] == ["pace"]
+    # and no step of any other job is let fail
+    for name, job in jobs.items():
+        if name != "pace" and "steps" in job:
+            assert not [s for s in job["steps"] if "continue-on-error" in s], name
 
     # the browser plans: the one file, and a plan skipped is a failure
     tests = _the_tests_step(browser)

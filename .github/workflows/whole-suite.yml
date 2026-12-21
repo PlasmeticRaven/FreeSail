@@ -236,7 +236,13 @@ jobs:
   pace:
     # informative, not gating: the floors are the build machine's (truth 51), and a shared
     # cloud runner gives 480 to 520 where the build machine gives 580; the first run here
-    # failed the gate day's floor by three ticks a second
+    # failed the gate day's floor by three ticks a second.
+    # A floor missed does not turn the job red (the lead, 2026-12-21: the job was red on
+    # Windows in every run and the run concluded success, so that a red job in the list
+    # meant nothing and taught the eye to pass over red): the tests' step is let fail, and
+    # the step after it says each miss in the job's summary. What does turn the job red is
+    # a thing that means something: the install failing, or the pace tests not having been
+    # run, every one (the count). Red or green, nothing waits on this job.
     name: pace tests, alone, informative (${{ matrix.os }})
     needs: slow
     # after the shards whatever they did, but not on a cancelled run (the lead cancelled
@@ -260,10 +266,14 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,server]"
       - name: The pace tests, serial
+        continue-on-error: true
         run: >-
           python -m pytest --slow -m pace -rfEs -p no:cacheprovider
           --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
           --junitxml junit-pace.xml
+      - name: The floors missed, said in the summary
+        if: ${{ !cancelled() }}
+        run: python tools/test_census.py pace-summary --junit junit-pace.xml
       - name: The pace tests were run, every one and no other
         if: ${{ !cancelled() }}
         run: python tools/test_census.py ran --tier pace --junit junit-pace.xml

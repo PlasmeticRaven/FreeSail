@@ -2021,6 +2021,44 @@ def cmd_ran(args) -> None:
     print("every test chosen was run, once, and no other")
 
 
+def pace_summary(junit: Path) -> tuple[int, list[tuple[str, str]]]:
+    """(the cases of a pace run's junit file, those that failed or errored as (test, the
+    failure's first words))."""
+    cases, missed = 0, []
+    for case in ET.parse(junit).getroot().iter("testcase"):
+        cases += 1
+        for child in case:
+            if child.tag in ("failure", "error"):
+                words = " ".join((child.get("message") or child.text or "").split())
+                missed.append((case.get("name") or "", words[:300]))
+                break
+    return cases, missed
+
+
+def cmd_pace_summary(args) -> None:
+    """Say a pace run's misses, in the log and in the job's summary, and fail nothing: the
+    pace tests' floors are the build machine's, and a cloud runner's miss is information
+    (the whole-suite workflow's pace job; the lead's ruling of 2026-12-21)."""
+    junit = Path(args.junit)
+    if not junit.is_file():
+        lines = ["**The pace tests wrote no junit file**: they were not run."]
+    else:
+        cases, missed = pace_summary(junit)
+        head = f"**The pace tests on {platform.system()}: {len(missed)} of {cases} missed.**"
+        lines = [
+            head,
+            "",
+            "Informative: the floors are the build machine's; nothing waits on this.",
+        ]
+        lines += [""] + [f"- `{name}`: {words}" for name, words in missed]
+    text = "\n".join(lines) + "\n"
+    print(text)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(text)
+
+
 def cmd_timings(args) -> None:
     """Write tests/timings.csv from the junit files of a run (the six shards' artifacts of a
     whole-suite run, or a run here): each test's seconds by its timing key. A test still
@@ -2230,6 +2268,9 @@ def main(argv: list[str] | None = None) -> None:
     )
     tm.set_defaults(fn=cmd_timings)
 
+    ps = sub.add_parser("pace-summary")
+    ps.add_argument("--junit", required=True)
+    ps.set_defaults(fn=cmd_pace_summary)
     rn = sub.add_parser("ran")
     rn.add_argument("--junit", nargs="+", required=True)
     rn.add_argument("--tier", choices=sorted(TIERS), required=True)
