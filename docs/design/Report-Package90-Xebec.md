@@ -1678,3 +1678,50 @@ hers in this report and in her tests is measured **before X-9**. That includes:
 X-9 will give them again, old beside new, in its own hash.
 
 Held, as §43 says, for the follow-up's naming.
+
+## 2026-12-21, later: FOR THE LEAD, BEFORE THE FOLLOW-UP MERGES: a regression in c8934de7, on her two files alone
+
+### 45. `reduce sail` is refused her while her sheets are being trimmed
+
+Found on 81469f95 (the follow-up c8934de7 and the trunk 8225513b merged on her branch) while
+measuring §15's gale table again. It is the engine's (`freesail/orders/storm.py`), so I have not
+mended it.
+
+**What a player meets.** Under her three lateens, heeled 41° in 40 kn or 28° in 30, just after
+`trim sails` (or while the watch trims of itself), `reduce sail` and `shorten sail` are refused:
+
+> Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the
+> foresail, the mainsail and the mizen; the work given on the foresail and the mainsail is in hand,
+> and leaves the mizen her last sail.
+
+- That isn't so: the work in hand is `trim_lateen_sheet`, which takes no sail in.
+- It lasts until a sheet is done: 90 to 240 s of the game's time (the King's 240 s in 30 kn and 90
+  in 40; the trader 180 in both).
+- When it lifts, her **fore** is taken in first, her main still being trimmed. X6 has the main
+  first (the lead's nudge 180).
+
+**It is new with the follow-up.** On 4acbbc7f, her branch with the words hash and without the
+follow-up, the same order in the same state is accepted at once and takes in her main.
+
+**It reaches her two files alone.** Every committed ship tried in 35 kn, `reduce sail` with a trim
+just ordered beside `reduce sail` with none: only the King's xebec and the merchant xebec answer
+differently. So no test of another ship could show it. Her truths 7-1020 and 7-1021 and her gale
+day don't meet it, because no trim is in hand when they give the order.
+
+**The cause.** `_in_hand` gives "the sails with work given on them", and the follow-up's rules
+read every such sail as one that will be off her when the work is done. A sheet's trim is work on
+a sail and leaves it standing.
+
+**A cure tried in scratch, for the engine to take or not:** in `_in_hand`, leave out an
+instance whose evolution's verb is `trim` or `brace`. With it:
+- both her files take in the main at once, in 30, 35 and 40 kn;
+- no other ship's answer or first sail changes;
+- `tests/test_shorten_sail_refusal.py`, `tests/test_lateen_gale.py` and `tests/test_xebec.py`
+  pass, both tiers (94).
+
+**The test it wants,** which I don't commit, since it fails until the engine's mend: on each of
+her files, by the wind under plain sail in 15 kn, the wind raised to 35, `trim sails`, two
+seconds, `reduce sail`. It is accepted, and the work begun is `take_in_lateen` on `main.lateen`.
+
+**The lead's to rule:** whether the follow-up waits for this, or the mend comes in a hash of its
+own before the gate. Her own runs go on meanwhile.
