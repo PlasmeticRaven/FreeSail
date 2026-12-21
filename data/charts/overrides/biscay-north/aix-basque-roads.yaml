@@ -18,9 +18,9 @@
 # metres, which is a small plate's drawing (the Isle of Aix drawn smaller than it is) and
 # more than Roscoff's. So the patch is the channel's middle only, where Bellin's channel
 # between the Palles and the Fouras shore is two kilometres wide: a corridor 600 metres
-# wide down the line of his soundings from the anchorage to the 9, at the least of them,
-# 5 brasses, and a narrower one of 3 toward the river's mouth. The banks either side are
-# left to the modern grid.
+# wide down the line of his soundings from the anchorage to the 9, cut between them so that
+# each piece holds its own (6, 5, and the lesser of 10 and 9), and a narrower one of 3
+# toward the river's mouth. The banks either side are left to the modern grid.
 #
 # What the sheet says against the modern grid (the finding). Bellin's road and channel
 # hold 5 to 10 brasses (7 to 15 m below the chart's datum with the correction) where the
@@ -47,16 +47,44 @@ control_points:
   - {name: "Pointe de l'Aiguille (the sheet's Pte de l'Eguille, with its redoubt)", lat_deg: 46.0049, lon_deg: -1.1263, note: "pixel 1847, 2274; the land's end of the Fouras peninsula in the modern grid; residual 600 m"}
   - {name: "the north-west end of the Isle Madame's land by the Palles", lat_deg: 45.9711, lon_deg: -1.1441, note: "pixel 1771, 3021; the modern grid's land, the island not resolved from the main; residual 482 m"}
 patches:
-  - name: "the road of Aix and the channel toward the Charente, five brasses"
+  # The channel's corridor, 600 m wide on the line of his soundings, cut in three at the
+  # midpoints between them, each piece at its own sounding (package 147, step 4; the lead's
+  # ruling of 2026-12-21, 21:29). Before, the whole corridor held the least of them, five
+  # brasses, in one patch; the outline is that patch's, unchanged. The soundings along it, by
+  # the georeference above, read again on 2026-12-21: 6 beside the drawn anchor (45.9964 N,
+  # 1.1408 W), 5 (45.9896 N, 1.1357 W), 10 (45.9848 N, 1.1328 W) and 9 (45.9801 N, 1.1296 W).
+  # The 8 (45.9892 N, 1.1454 W) lies 632 m off the line, outside the corridor, and is not
+  # patched. The cuts are no surer than the georeference, 230 to 600 m.
+  - name: "the road of Aix by Bellin's anchor, six brasses"
+    kind: depth
+    depth: 6
+    polygon:
+      - [45.99760, -1.13793]
+      - [45.99520, -1.14487]
+      - [45.99159, -1.14228]
+      - [45.99399, -1.13534]
+    source: "Bellin 1764, the soundings down the channel between the Palles and Fouras: 6 beside the drawn anchor; Faden 1793, p. 82: anchor near the isle in 7 or 8 fathoms"
+    note: "Six brasses at low water springs, 8.7 m below the chart's datum with the 1.0 m correction: the corridor's first 450 m, to midway between the 6 and the 5. The modern grid has 1 to 3 m here."
+  - name: "the channel below the road of Aix, five brasses"
     kind: depth
     depth: 5
     polygon:
-      - [45.9976, -1.13793]
-      - [45.9952, -1.14487]
-      - [45.9789, -1.13317]
-      - [45.9813, -1.12623]
-    source: "Bellin 1764, the soundings 6 at the anchor (georeferenced to 45.9964 N, 1.1414 W), 8, 5, 10 and 9 down the channel between the Palles and Fouras to 45.9801 N, 1.1297 W; Faden 1793, p. 82: anchor near the isle in 7 or 8 fathoms"
-    note: "Five brasses at low water springs, 7.1 m below the chart's datum with the 1.0 m correction (9.1 m before package 147's step 4, which takes the sheet's low water off and does not add it): the least of the channel's soundings, as a corridor 600 m wide on their line. The modern grid has 1 to 3 m here."
+      - [45.99399, -1.13534]
+      - [45.99159, -1.14228]
+      - [45.98586, -1.13817]
+      - [45.98826, -1.13123]
+    source: "Bellin 1764, the soundings down the channel between the Palles and Fouras: the 5"
+    note: "Five brasses, 7.1 m below the chart's datum (9.1 m before step 4): the corridor's next 710 m, to midway between the 5 and the 10."
+  - name: "the channel toward the Charente, nine brasses"
+    kind: depth
+    depth: 9
+    polygon:
+      - [45.98826, -1.13123]
+      - [45.98586, -1.13817]
+      - [45.97890, -1.13317]
+      - [45.98130, -1.12623]
+    source: "Bellin 1764, the soundings down the channel between the Palles and Fouras: 10 and 9"
+    note: "Nine brasses, the lesser of the 10 and the 9, 13.6 m below the chart's datum: the corridor's last 860 m."
   - name: "the approach to the Charente, three brasses"
     kind: depth
     depth: 3

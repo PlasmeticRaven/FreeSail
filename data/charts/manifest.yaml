@@ -5,9 +5,9 @@
 # FULL build by this tool (its code, the features, the overrides, the marks' ground and
 # the sources' fetches); a heights build leaves it.
 format: 1
-built: '2026-12-18'
+built: '2026-12-21'
 tool: tools/build_charts.py
-build_hash: 8738794ec4544650
+build_hash: a6e031beefae5a3b
 levels:
   '0':
     cell_sec: 150.0
@@ -2467,7 +2467,7 @@ regions:
         south_sec: 164448
         west_sec: -4416
         min_depth_m: -9.7
-        bytes: 119011
+        bytes: 119047
       - name: 165984_-18240
         south_sec: 165984
         west_sec: -18240
@@ -2878,7 +2878,7 @@ regions:
         south_sec: 165472
         west_sec: -4160
         min_depth_m: -7.6
-        bytes: 76881
+        bytes: 77052
         harbour: aix-basque-roads
       - name: 165472_-3904
         south_sec: 165472
@@ -2955,7 +2955,7 @@ regions:
         lon_deg: -1.1441
         note: pixel 1771, 3021; the modern grid's land, the island not resolved from the main; residual
           482 m
-      patches: 2
+      patches: 4
     harbours:
       lorient-port-louis:
         south: 47.66

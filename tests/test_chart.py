@@ -1665,7 +1665,8 @@ def test_biscay_north_is_a_region_beside_the_channel_that_lists_none_of_its_tile
     [aix] = entry["overrides"]
     assert aix["file"] == "overrides/biscay-north/aix-basque-roads.yaml"
     assert aix["units"] == "brasses" and aix["datum_above_chart_datum_m"] == 1.0
-    assert aix["patches"] == 2 and "Bellin 1764" in aix["sheet"]
+    # four patches, the channel cut between its soundings (package 147, step 4); two before
+    assert aix["patches"] == 4 and "Bellin 1764" in aix["sheet"]
     assert tool.main(["--check", BISCAY]) == 0
     out = capsys.readouterr().out
     for words in (
@@ -1738,9 +1739,10 @@ def test_biscay_norths_lights_are_dated_and_its_coast_is_raised_by_day_and_by_ni
 
 def test_the_depths_in_biscay_norths_roads_and_the_period_patch_at_aix():
     """The roads at level 3, each in the pilot's water: the Bay of Quiberon in Faden's 8
-    to 12 fathoms, the road of Palais in his 8 to 15; the road of Aix where Bellin's five
-    brasses are patched (7.1 m below the chart's datum, the RAM's metre less), which the
-    modern grid has silted to under three metres; the marks of the Raz de Sein in the
+    to 12 fathoms, the road of Palais in his 8 to 15; the road of Aix and its channel where
+    Bellin's soundings are patched, each piece at its own (six brasses by his anchor, then
+    five, then nine: 8.7, 7.1 and 13.6 m below the chart's datum, the RAM's metre less),
+    which the modern grid has silted to under three metres; the marks of the Raz de Sein in the
     Channel's file found by name on the whole chart, and in the Channel's index."""
     whole = load_chart(WHOLE)
     assert whole.level_at(Position(47.495, -2.98)) == 3
@@ -1748,6 +1750,10 @@ def test_the_depths_in_biscay_norths_roads_and_the_period_patch_at_aix():
     assert 8 * units.FATHOM * 0.5 < whole.depth_at(Position(47.357, -3.142)) < 15 * units.FATHOM
     # package 147, step 4 (fault 130): old + 1.0, 9.1 m; now 7.1 m
     assert whole.depth_at(Position(45.988, -1.1365)) == pytest.approx(5 * 1.624 - 1.0, abs=0.1)
+    # and the corridor cut between his soundings (the lead's ruling of 2026-12-21, 21:29): five
+    # brasses throughout before, the least of them
+    assert whole.depth_at(Position(45.9946, -1.1401)) == pytest.approx(6 * 1.624 - 1.0, abs=0.1)
+    assert whole.depth_at(Position(45.9836, -1.1322)) == pytest.approx(9 * 1.624 - 1.0, abs=0.1)
     assert whole.feature("aix-road") is not None and whole.region_of["aix-road"] == BISCAY
     for name in ("the Old Woman", "the Livenet", "the passage of the Raz", "Hodierne"):
         f = whole.find_feature(name)
