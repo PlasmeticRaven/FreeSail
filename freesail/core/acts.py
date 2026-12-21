@@ -394,7 +394,11 @@ def _not_held(world: Any, entry: dict[str, Any], station: str) -> bool:
         ]
         # the last that names him, where one does: the order that was to bring him
         him = _named_as(world, home_id, home_station)
-        refused = [r for r in refused if any(w in str(r["order"]).lower() for w in him)] or refused
+        refused = [
+            r
+            for r in refused
+            if any(re.search(rf"\b{re.escape(w)}\b(?!')", str(r["order"]).lower()) for w in him)
+        ] or refused
         if refused:
             r = refused[-1]
             whose = "its order" if r["station"] == home_station else f"the {r['station']}'s order"

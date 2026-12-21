@@ -1910,9 +1910,8 @@ def after_replay_words(
     left = int(world.__dict__.pop("_notes_left", None) or 0)
     if left:
         out.append(
-            f"{left} {'note' if left == 1 else 'notes'} the stations wrote in play "
-            f"{'is' if left == 1 else 'are'} in none of the save's journals, and whose "
-            f"{'it was' if left == 1 else 'they were'} is not known: left out."
+            f"Whose journal {left} of the notes the stations wrote in play "
+            f"{'was' if left == 1 else 'were'} in could not be told from the save: left out."
         )
     return out + followed_log_words(world, until_tick, int(data["end_tick"]))
 

@@ -153,7 +153,7 @@ A second road to the same fault was older, and is on the trunk: a visiting capta
 
 Now (`core/note_books.py`):
 - **A save of this build** keeps with each note whose journal it is, as the game keeps them: the person's key (`"whose"`), or for a journal of nobody named the ship it was begun aboard (`"of"`). A replay writes it there and nowhere else.
-- **An older save** has neither, but it holds the journals themselves. A note's tick, kind and words say which of them it is in. Which journal of the replay that one is, is settled at its first note, by who is aboard, and kept for the rest of the replay, whoever goes where.
+- **An older save** has neither, but it holds the journals themselves. A note's tick, kind and words say which of them it is in, each entry of a journal being one note. Two journals that hold the same words (two stations stood down in one tick) are two, unless the acts wrote the words once: then it is one person's, under two names. All this is dealt before the replay begins. Which journal of the replay that one is, is settled at its first note, by the save's names for it, each on its own ship, before anyone else aboard, and kept for the rest of the replay, whoever goes where.
 - **A note in none of the save's journals** belonged to somebody whose journal the save did not keep. It goes to the station that acted nearest it, never to a journal known to be another's. One that cannot be placed is left out, and the load says how many were.
 
 My first form of this (dfa24e60) guessed an older note's writer by the acts about it, and named a journal by its station and ship. My reader showed four ways it went wrong (§9.8).
@@ -187,7 +187,9 @@ After a checkpoint's load the officer's "call all hands" is the officer's again 
 - **The journals' part belongs here,** and I built my own. The fault it names is real: journals were kept by a person's name for every ship, so two people of one name wrote in one (7-997 j). Theirs keeps a key on the person; mine keeps the person on the journal.
 - **A hash of its own after:** the director's word reaching only the deck it was said on, a named officer's seat released without touching a namesake's, a person fetched from the quay or a ship by identity and not by post. Each changes play and not the replay. I have read them and tested none.
 
-An old save in which two people of one name shared a journal now replays to two, and the load says those notes differ.
+An old save in which two people of one name shared a journal replays with all of its notes in the first man's; the second takes up the game with none, and the load says his differ. Not mended: the save has them as one.
+
+The second of a name is "<name>#2" by the order the journals are made. In a replay that has parted that order could differ from play's, and the two would change places. Not mended; it wants both a namesake and a parting.
 
 ### 9.6 The tests
 
@@ -218,8 +220,16 @@ All seven cases of g to j fail on e480a631. h fails there by its call's new argu
 4. Two journals begun at one station of one ship were taken for one another, in today's form too.
 
 All four are mended by §9.1's present form. The reader's scenes, run again on it in today's form and the old, give every journal entry for entry (N, A2, B, B2, S, C3, D). Of the shoulds:
-- **Dated at a refused order that was not the cause:** taken. An order play refused too is no cause.
+- **Dated at a refused order that was not the cause:** taken for a save of this build, which keeps whether play refused each order. An older save does not, and could still be dated at an order play refused too, where two sent for the same person.
 - **The words for notes not kept were untrue:** taken; they no longer speak of a parting.
 - **Rules no truth held:** the visitor's act not given and the later partings are now held by e. Held by none: a harness that changed ship inside its own act (`_held_station`'s last clause; the reader's scene S runs it), and the parting dated before the tick a load hands over (the reader ran it).
+
+**My reader again,** on the mend of those four (90ca6ae2): a save of this build held in every scene. Two musts more, in older saves only:
+5. The same words at the same tick in two journals: one got both. Two stations stood down together were enough.
+6. A visitor who wrote his first note aboard his host, before her own captain had written any, in a replay where he never came: his notes went to her captain.
+
+Both are mended: older notes are dealt to the save's journals before the replay begins, and a journal is looked for under its own name on its own ship first. The scenes (I, I3, I4, D1, H) give every journal entry for entry. 7-997 g now has the visitor write first aboard; k has both men write the same words.
+
+Rows no truth holds, the reader's plants: a note's own "whose" (an older save's road finds the same journal in every scene of the truths); the preference for the order that names the visitor; the settled journals carried to the copy a load to a tick runs on.
 
 SECTION RUNS 2.

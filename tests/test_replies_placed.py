@@ -2052,7 +2052,8 @@ WATCH = "officer of the watch"
 def three_ships() -> tuple[Any, dict[str, Any]]:
     """The frigate and two brigs, the captain's and the officer of the watch's stations held
     on each, every one writing notes of its own in its journal; the brig X's captain goes
-    aboard the frigate and writes there as a visitor. The brig Y, made first, is met before
+    aboard the frigate and writes his first note there, as a visitor, before her own captain
+    has written any. The brig Y, made first, is met before
     X in any walk of the ships."""
     from tests.test_between_hulls import _run_until
     from tests.test_crews import hove_to_world
@@ -2068,17 +2069,25 @@ def three_ships() -> tuple[Any, dict[str, Any]]:
         assert e.data.get("result") == "done", e.text
     x = w.vessels.find("X").crew
     visitor = x.people.captain
-    policy = SamplingPolicy.in_lockstep(300, "urgent")
+    policy, wrote = SamplingPolicy.in_lockstep(300, "urgent"), {"aboard": False}
     for ship, hull in (("Y", w.vessels.find("Y").crew), ("the frigate", w), ("X", x)):
         for station in (captain(policy, 3600, world=hull), officer(policy, world=hull)):
             goes = ship == "X" and station.name == "captain"
+            hosts = ship == "the frigate" and station.name == "captain"
             said = {"n": 0, "sent": not goes}
 
-            def act(last, turns, who=f"{ship}, {station.name}", said=said):
+            def act(last, turns, who=f"{ship}, {station.name}", said=said, goes=goes, hosts=hosts):
                 if "tool_results" in last:
                     return Reply()
+                if hosts and not wrote["aboard"]:
+                    return Reply()
                 calls = []
-                for _ in range(3):  # his state is journaled after the last of them
+                if goes and said["sent"] and visitor.hull != w.own.id:
+                    return Reply()
+                wrote["aboard"] |= goes and said["sent"]
+                for _ in range(
+                    3 if said["sent"] else 0
+                ):  # his state is journaled after the last of them
                     said["n"] += 1
                     calls.append(call("journal", note=f"{who}, note {said['n']}."))
                 if not said["sent"]:
@@ -2251,7 +2260,10 @@ def test_truth_7_997_j_two_people_of_one_name_keep_two_journals(tmp_path):
         assert books == {WATCH: ["The fore yard sprung."], "master": ["By the deep four."]}
 
 
-def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_apart(tmp_path):
+@pytest.mark.parametrize("words", ["his own words", "the same words"])
+def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_apart(
+    words, tmp_path
+):
     """My reader's must: a word is kept for the lieutenant at the officer's station, and then
     he has the captain's and a new man the officer's. Both journals were begun at one station
     of one ship, and the new captain's notes went into the new officer's. A note says whose
@@ -2266,8 +2278,9 @@ def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_ap
     world.stations.bind(WATCH, new)
     every = SamplingPolicy.in_lockstep(300, "urgent")
     for station in (captain(every, world=world), officer(every, world=world)):
+        who = station.name if words == "his own words" else "Nothing to report"
         script = [
-            Reply(calls=tuple(call("journal", note=f"The {station.name}, {n}{m}.") for m in "ab"))
+            Reply(calls=tuple(call("journal", note=f"{who}, {n}{m}.") for m in "ab"))
             for n in range(4)
         ]
         h = Harness(world, station, Fake([r for x in script for r in (x, Reply())]))
@@ -2286,6 +2299,8 @@ def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_ap
         loaded, report = replay.load_report(path, ship_factory)
         assert _own_books(loaded) == play
         assert not any("left out" in w for w in report.words), report.words
+    if words == "the same words":
+        return  # whose each is, by the acts alone; and none left over to be nobody's
     assert all("3b" in entries[-1][2] for entries in play.values()), play
     odd = [a for a in old["station_acts"] if "3b" in (a.get("note") or {}).get("text", "")]
     assert len(odd) == 2
@@ -2295,8 +2310,8 @@ def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_ap
     loaded, report = replay.load_report(path, ship_factory)
     assert not any("In no journal." in e[2] for b in _own_books(loaded).values() for e in b)
     assert (
-        "2 notes the stations wrote in play are in none of the save's journals, and whose they "
-        "were is not known: left out." in report.words
+        "Whose journal 2 of the notes the stations wrote in play were in could not be told from "
+        "the save: left out." in report.words
     ), report.words
 
 
