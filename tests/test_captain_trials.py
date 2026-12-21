@@ -239,7 +239,12 @@ TRIAL_STATION_GALE_DIGEST = (
     # 41880 say what she stands under and the order that serves, where they listed the list's lines,
     # and one more such refusal is said at 38935 (1750 lines for 1749, every other line at the same
     # tick): 6e199c2f176f357e on `92daa36f`, 8ac90700552d60f1 now
-    "8ac90700552d60f1"
+    # Package 90, the words' follow-up (the reader's finding 3, the lead's nudge 287), words
+    # alone: 8ac90700552d60f1 on the words' hash b9e0762d, d9d5429cec85c15f now; the same 1750
+    # lines at the same ticks, one text changed: the standing order's `shorten sail` refused at
+    # 25124, hove to, ends "..., which it leaves on her; she lies to by the main topsail." for
+    # "...; 'take in the main topsail' takes it in.", the topsail she lay by
+    "d9d5429cec85c15f"
 )
 
 
@@ -334,6 +339,8 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 TRIAL_STATION_LEE_SHORE_LINES = 1591  # package 88 (1597 at 58b, judged 2026-10-24; 57: 1669)
 TRIAL_STATION_LEE_SHORE_DIGEST = "6e88e97cbdffac7b"  # 88, the builder's container; the cloud
 # 1ecbc08a61efb132 on the merged tree (ed48ca3d61e52f20 at 58b, stale); not asserted, see the test
+# Package 90, the words' follow-up: the same refusal at 25124 moved as the station gale's, the same
+# 1591 lines; the digest, not asserted, moves with it
 
 
 @pytest.fixture(scope="module")

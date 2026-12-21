@@ -1026,7 +1026,9 @@ def test_nudge_259_a_told_out_of_her_lie_the_watchs_line_says_so_and_not_lying_t
     her lie, and at midnight, the change of the watch, out of it still. Before, the watch's line
     said "Lying to on the starboard tack, her head three points and a half from the wind; the
     watch tending the helm and the sheets." of her. Back in her band by the change of the watch,
-    dead aft on the same road, it says "Lying to" as before."""
+    dead aft on the same road, it says "Lying to" as before: told out of her lie, and at midnight
+    "Lying to ..., her head five points from the wind". That case was claimed here and not
+    asserted (the reader's minor finding on the words' hash); it is now."""
     world = _settled_on(probe_file, 12.0, 90.0)
     n0 = len(world.log.all())
     assert world.submit("heave to").kind == "order.accepted"
@@ -1039,4 +1041,18 @@ def test_nudge_259_a_told_out_of_her_lie_the_watchs_line_says_so_and_not_lying_t
         "Out of her lie on the starboard tack: she has come up, her head three points and a half "
         "from the wind; the watch tending the helm and the sheets. 'Fill away' fills her, and she "
         "stands on.",
+    ], said
+    # dead aft on the same road: told out of her lie, and back in her band by the change of the
+    # watch, where the watch's line says "Lying to" as before
+    world = _settled_on(probe_file, 12.0, 180.0)
+    n0 = len(world.log.all())
+    assert world.submit("heave to").kind == "order.accepted"
+    while world.clock.tick <= 3600:
+        world.tick()
+    said = [t for k, t in _lines(world, n0) if k == "ship.lying_to"]
+    assert said == [
+        "She has come up, her head three points and a half from the wind: out of her lie. "
+        "'Fill away' fills her, and she stands on.",
+        "Lying to on the starboard tack, her head five points from the wind; the watch tending "
+        "the helm and the sheets.",
     ], said

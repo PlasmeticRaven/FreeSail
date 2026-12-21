@@ -1166,10 +1166,13 @@ READY_ABOUT_SAID = (
 # The order that leaves her lateens, named after READY_ABOUT_SAID when the order given shifts
 # them (the lead's nudge 263, `scripts.LEAVE_LATEENS_SERVES`; her measure, TACK_S above: left,
 # she comes round sooner in every wind of a fresh breeze). Before, the warning ended at
-# READY_ABOUT_SAID for either order
+# READY_ABOUT_SAID for either order. Moved (the words' follow-up, its reader's finding 6): the
+# practice order that, given next, leaves them in the tack in hand; old, "'tack ship and leave the
+# lateens' brings her round as often and sooner, her lateens left on the bad hand", which given
+# then was a second tack
 LEAVE_LATEENS_SAID = (
-    "'tack ship and leave the lateens' brings her round as often and sooner, her lateens left on "
-    "the bad hand"
+    "'leave the lateens in stays', given now, leaves them on the bad hand from this tack on and "
+    "brings her round as often and sooner"
 )
 # The rows whose tack ends 150 degrees or more off the wind (`scripts.BEFORE_THE_WIND_DEG`), said
 # to lie before the wind with the wind on that quarter and braced up on no tack (the lead's nudge

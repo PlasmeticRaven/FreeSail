@@ -12,6 +12,7 @@ sweeps, three men to each, on her file and her fit, as the xebec's own file has 
 
 from __future__ import annotations
 
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -106,3 +107,28 @@ def test_every_committed_ship_says_what_sweeps_she_carries(path):
     else:
         said = "She carries no sweeps: her file lists none."
     assert result.text == f"Order not carried out ('out sweeps'): {said}"
+
+
+def test_sweeps_of_none_with_no_fit_say_her_file_lists_none():
+    """The reader's minor finding on the words' hash: a `sweeps:` section of none with no fit says
+    her file lists none, as a file with no section does. Before, it was told "She carries no sweeps
+    as she is fitted: her fit '' lists none.", naming a fit she has not. No file the game loads
+    reaches it today (the schema refuses sweeps of none: "the sweeps want a number, the men at
+    each, a thrust, a power and hours over nought"), so the order's own reading is given a ship that
+    has it."""
+    from types import SimpleNamespace
+
+    from freesail.orders import sweeps
+    from freesail.orders.grammar import parse
+    from freesail.ship.stub import OrderError
+
+    world = _world(write_ship(xebec_shape_doc(), Path(tempfile.mkdtemp()), "filed-none"))
+    order = parse(world.ship, "out sweeps", VOCAB)
+    ship = SimpleNamespace(
+        spec=SimpleNamespace(sweeps=SimpleNamespace(number=0), oars=None),
+        fit=None,
+        fit_spec=None,
+    )
+    with pytest.raises(OrderError) as refused:
+        sweeps.execute(ship, order)
+    assert str(refused.value) == "She carries no sweeps: her file lists none."

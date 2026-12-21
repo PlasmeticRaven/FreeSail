@@ -134,6 +134,16 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 142's guard, its slow half: each census world the extra stores'
+        # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
+        "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",
+        # carried fault 142: a frigate boarded, her checkpoint read back mid-fight and after
+        # it, each sailed on ten minutes (19.6 s)
+        "test_boarding_checkpoint.py::test_truth_7_908_e_a_boarded_ships_checkpoint_is_read_back_mid_fight_and_after",
+        # carried fault 142: the fight's sides whichever hull the drivers follow, the
+        # player's ship boarded (18 s) and two far hulls fighting, followed three ways (38 s)
+        "test_boarding_checkpoint.py::test_truth_7_908_f_boarded_by_the_hull_the_drivers_follow_the_sides_hold",
+        "test_boarding_checkpoint.py::test_truth_7_908_g_two_far_hulls_fight_as_on_the_trunk_whichever_the_drivers_follow",
         # package 138: the strike between two ticks, an hour and forty minutes of the first
         # action played and loaded (34 s)
         "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
@@ -1095,6 +1105,15 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # her own two files' truths 7-744 and 7-745 on the gale's road (about nine seconds each)
         "test_shorten_sail_refusal.py::test_truth_7_744_7_745_each_polacre_is_told_what_stands_once"
         "_her_lateens_are_in",
+        # package 90, the words' follow-up (the lead's nudges 286 and 287), each over the suite's
+        # five seconds on three loaded workers, 2026-12-18: the brig on the gale's road hove to
+        # (8.8 s); the tartanes' tack shifted and left in 17 kn and put about in 15 (11.9 and
+        # 10.8 s); the xebec's shape weighed in Groix road (about ten seconds)
+        "test_shorten_sail_refusal.py::test_reader_3_hove_to_the_sail_she_lies_by_is_kept_and_said",
+        "test_tack_reading.py::test_xebec_1_the_tack_that_will_be_slow_is_told_at_ready_about_by"
+        "_its_cause",
+        "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"
+        "_under_her_lateens",
     }
 )
 

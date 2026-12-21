@@ -58,6 +58,10 @@ def execute(ship: Any, order: Order) -> tuple[str, str, dict[str, Any]]:
         if getattr(spec, "sweeps", None) is None:
             raise OrderError("She carries no sweeps: her file lists none.")
         fit = getattr(ship, "fit", None)
+        if not fit:
+            # a `sweeps:` section of none and no fits: her file's own count is nought (the
+            # reader's minor finding on the words' hash: told "her fit '' lists none")
+            raise OrderError("She carries no sweeps: her file lists none.")
         raise OrderError(f"She carries no sweeps as she is fitted: her fit '{fit}' lists none.")
     men = int(ship.spec.sweeps.men_each)
     carried = f"{count_words(n)} sweeps, {count_words(men)} men to each"
