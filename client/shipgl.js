@@ -80,7 +80,6 @@
   // a line's end lies at a sail's corner within this (m), to be led to the corner held (step 5)
   var HELD_END_M = 0.001;
   var LAYER_M = 0.03; // metres nearer for each layer of a figure flush on another
-  var TWIST_M = 0.01; // a twisted piece of her side laid no farther than this off the form's rule
   var HULL_LAYER = { wale: 1, band: 1, light: 2, port: 2, lid: 2, hole: 3 };
   var OUTLINE_LAYER = 0.5; // an outline over its own fill
   var SPAR_LAYER = 1; // a spar over the edge of the sail bent to it
@@ -521,7 +520,7 @@
    *  the low line's, or the band's ends, which follow the side through every height those
    *  stations have a point at) is cut at every height a point of it stands at; between two such
    *  heights each piece is a trapezium whose corners lie on the outline at those heights, laid
-   *  as two triangles. {pts, tris}, or null where the outline seen square from abeam is not a
+   *  as two triangles, on its inboard diagonal. {pts, tris}, or null where the outline seen square from abeam is not a
    *  plain one (a strip carried round the quarter to the middle line), for the ear-clip. */
   function ruledTriangles(pts) {
     var n = pts.length;
@@ -540,46 +539,15 @@
       .filter(function (z, k, all) {
         return k === 0 || z - all[k - 1] > 1e-6;
       });
-    // the outline's edges that cross the height `zm`, aft to forward
-    function crossingsAt(zm) {
-      var crossing = [];
-      for (var e = 0; e < n; e++) {
-        var za = flat[e][1], zb = flat[(e + 1) % n][1];
-        if ((za - zm) * (zb - zm) >= 0) continue;
-        var xa = flat[e][0], xb = flat[(e + 1) % n][0];
-        crossing.push({ e: e, x: xa + ((xb - xa) * (zm - za)) / (zb - za) });
-      }
-      return crossing.sort(function (p, q) {
-        return p.x - q.x;
-      });
-    }
-    function edgeAt(e, z) {
-      var a = pts[e], b = pts[(e + 1) % n];
-      var t = Math.abs(b[2] - a[2]) > 1e-12 ? Math.max(0, Math.min(1, (z - a[2]) / (b[2] - a[2]))) : 0;
-      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    }
-    // a piece whose two stations turn different ways (one tumbling home where the next flares) is
-    // twisted, and its two triangles leave the rule at its middle by a quarter of its twist: cut
-    // at as many heights between as hold it to TWIST_M (nudge 295, item 2: the corvette's side
-    // at 13.49 m abaft the middle stood 0.07 m off the rule, and over her port there)
-    var finer = [];
-    for (var lv = 0; lv + 1 < levels.length; lv++) {
-      var z0 = levels[lv], z1 = levels[lv + 1], cr = crossingsAt((z0 + z1) / 2), off = 0;
-      for (var q0 = 0; q0 + 1 < cr.length; q0 += 2) {
-        var tw = sub(sub(edgeAt(cr[q0 + 1].e, z1), edgeAt(cr[q0].e, z1)), sub(edgeAt(cr[q0 + 1].e, z0), edgeAt(cr[q0].e, z0)));
-        off = Math.max(off, Math.sqrt(dot(tw, tw)) / 4);
-      }
-      var cuts = Math.max(1, Math.ceil(off / TWIST_M));
-      for (var ct = 0; ct < cuts; ct++) finer.push(z0 + ((z1 - z0) * ct) / cuts);
-    }
-    if (levels.length) finer.push(levels[levels.length - 1]);
-    levels = finer;
     var out = [], tris = [], kept = {};
     // the outline's edge `e` at height level `k`, once
     function at(e, k) {
       var key = e + ":" + k;
       if (kept[key] !== undefined) return kept[key];
-      out.push(edgeAt(e, levels[k]));
+      var a = pts[e], b = pts[(e + 1) % n], z = levels[k];
+      var t = Math.abs(b[2] - a[2]) > 1e-12 ? (z - a[2]) / (b[2] - a[2]) : 0;
+      t = Math.max(0, Math.min(1, t));
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
       kept[key] = out.length - 1;
       return kept[key];
     }
@@ -588,12 +556,29 @@
       return dot(c, c);
     }
     for (var k = 0; k + 1 < levels.length; k++) {
-      var crossing = crossingsAt((levels[k] + levels[k + 1]) / 2);
+      var zm = (levels[k] + levels[k + 1]) / 2, crossing = [];
+      for (var e = 0; e < n; e++) {
+        var za = flat[e][1], zb = flat[(e + 1) % n][1];
+        if ((za - zm) * (zb - zm) >= 0) continue;
+        var xa = flat[e][0], xb = flat[(e + 1) % n][0];
+        crossing.push({ e: e, x: xa + ((xb - xa) * (zm - za)) / (zb - za) });
+      }
+      crossing.sort(function (p, q) {
+        return p.x - q.x;
+      });
       for (var c = 0; c + 1 < crossing.length; c += 2) {
         var a0 = at(crossing[c].e, k), b0 = at(crossing[c + 1].e, k);
         var a1 = at(crossing[c].e, k + 1), b1 = at(crossing[c + 1].e, k + 1);
-        if (area(a0, b0, b1) > 1e-16) tris.push([a0, b0, b1]);
-        if (area(a0, b1, a1) > 1e-16) tris.push([a0, b1, a1]);
+        // where its two stations turn different ways (one tumbling home where the next flares) the
+        // piece is twisted, and stands past the rule at its middle on one diagonal and within it
+        // on the other: laid on the one whose middle is the nearer inboard, so that her side never
+        // stands in front of a port laid on the rule (nudge 295, item 2: the corvette's side at
+        // 13.49 m abaft the middle stood 0.07 m past it, and was drawn over her port there)
+        var one = [[a0, b0, b1], [a0, b1, a1]], other = [[a0, b0, a1], [b0, b1, a1]];
+        var inboard = Math.abs(out[a0][1] + out[b1][1]) <= Math.abs(out[b0][1] + out[a1][1]) ? one : other;
+        inboard.forEach(function (t) {
+          if (area(t[0], t[1], t[2]) > 1e-16) tris.push(t);
+        });
       }
     }
     return tris.length ? { pts: out, tris: tris } : null;

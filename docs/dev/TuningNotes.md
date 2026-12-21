@@ -47592,23 +47592,36 @@ ships with whole lateens.
 - **It is not the polacre's alone.** Of 1,518 views of a port (16 ships, six bearings), 356 had
   her own side, band or wale drawn over the port, on 11 ships.
 - **The cure.** The WebGL view lays a port's fill on her drawn side itself: a grid of points, a
-  column at each of her stations within it, each point held to her rail. The plain view and the
-  ports' corners are as they were.
+  column at each of her stations within it, as few rows as lie within 4 mm of her side, each point
+  held to her rail. The plain view and the ports' corners are as they were.
 - **Her side too.** Where two stations turn different ways the piece between them is twisted, and
-  its two triangles left the form's rule by up to 0.07 m (the corvette, 13.49 m abaft the middle).
-  It is cut at as many heights as hold it to 10 mm.
+  its two triangles stood up to 0.07 m past the form's rule (the corvette, 13.49 m abaft the
+  middle). It is laid on the diagonal whose middle lies the nearer inboard, so that her side never
+  stands past what is laid on it.
 
 | Tree | Port-views under her own side, of 1,518 | Ships |
 |---|---|---|
 | The old code | 356 | brig 6, corvette 20, frigate 12, hermaphrodite brig 2, merchant brig 6, polacre of war 8, polacre 8, razee 64, 74 56, 64 64, three-decker 110 |
 | The cure | 0 | |
-| Planted: no column at her stations | 12 | frigate, razee, 74, three-decker |
-| Planted: three rows, not eight | 4 | razee, 64 |
+| Planted: no column at her stations | 152 | the same 11 |
+| Planted: one row | 188 | razee 54, 74 46, 64 44, three-decker 44 |
 | Planted: not held to her rail | 2 | hermaphrodite brig |
-| Planted: a twisted piece in two triangles | 6 | corvette |
-| Planted: the port's face not read | 362 | the same 11 |
+| Planted: a twisted piece on one diagonal always | 6 | corvette |
+| Planted: the port's face not read | 358 | the same 11 |
 
-The truth is `tests/test_ship_gl_ports.py`. A place where her side is seen within 6° of edge on is
+- **Nothing else moved.** Over eight bearings of each ship, what the ports gained her band lost, and
+  no ship's bands and wales lost more than 0.2 per cent beyond it.
+- **What it costs.** The first form cut the twisted pieces finer instead, and laid eight rows to
+  every port: 82,315 triangles in a three-decker's hull for 11,911, and the model's picture 1.50 to
+  1.55 s for 1.28 to 1.32, over its budget of 1.5. This form has 13,803, and each port's face is
+  worked once.
+
+| The model's picture, median of 8, ms (a quiet machine) | frigate | three-decker | razee |
+|---|---|---|---|
+| Before (90558022), four measures | 1,063; 1,057; 1,135; 1,075 | 1,278; 1,319; 1,304; 1,248 | 1,003; 1,020; 1,020; 1,015 |
+| Now | 1,040 | 1,336 | 1,003 |
+
+The truth is `tests/test_ship_gl_ports.py`. A point where her side is seen within 6° of edge on is
 not judged; at least nine points in ten are judged on every ship. Her gallery, transom, head, guns
 and the round of her own side elsewhere may stand before a port, as they do.
 
@@ -47625,5 +47638,5 @@ and the round of her own side elsewhere may stand before a port, as they do.
 | tartane and the guarda costas's, great; mizen | 0.753; 0.756 | 2.13 m; 1.33 m |
 
 - **Planted:** the cut before it fails the truth on all four ships (`tests/test_ship_gl_lateen.py`).
-- **Left as it was, and said:** the lugs cut from their files (the lugger's and the smack's) have the
-  same gap, and the same function would draw their reefs.
+- **Left as it was, and said:** the lugs cut from their files (the lugger's and the smack's) have
+  the same gap, and the same function would draw their reefs.
