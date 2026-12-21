@@ -847,7 +847,14 @@ class Lookout:
         self, v: Any, fid: str, level: int
     ) -> list[tuple[Severity, str, str, dict[str, Any]]]:
         """Her colours shifted while they are to be made out (package 71, spec M7 §1):
-        hoisted, hauled down, or changed for another nation's; one line a change."""
+        hoisted, hauled down, or changed for another nation's; one line a change.
+
+        Where the hour moved them (package 135, step 3; the lead's ruling of nudge 297, on the
+        owner's note: hauled down at sunset "might read as their colours being struck by a
+        model reading the log") the line says the hour and is the hour's own kind and routine
+        (`colours.hour`, as her own is): it wakes no station, and no stand-by for a ship's
+        hauling down her colours, which is the period's word for a surrender, ends by the sun.
+        Moved for any other cause it is notable, as it was."""
         said = getattr(self, "_colours_said", None)
         if said is None:
             said = self._colours_said = {}
@@ -864,15 +871,23 @@ class Lookout:
         who = _head(self._sail_word(v, level))
         if state == "struck":
             return []  # the strike is the action's own line (`action.enemy_struck`)
+        by_hour = getattr(locker.colours, "hour_words", "") if locker is not None else ""
+        down, up = f"{who} hauls down her colours", f"{who} hoists her colours"
+        if by_hour:
+            from freesail.world.signals import said_by_the_hour
+
+            down, up = said_by_the_hour(down, by_hour), said_by_the_hour(up, by_hour)
         if shown is None:
-            text = f"{who} hauls down her colours."
+            text = f"{down}."
         elif before[0] is None:
-            text = f"{who} hoists her colours: {v.colours_words()}."
+            text = f"{up}: {v.colours_words()}."
         else:
             text = f"{who} shifts her colours: {v.colours_words()}."
         if state == "distress":
             text = f"{who} hoists the ensign union down: the signal of distress."
         data = {"id": v.id, "state": state, "nation": shown, "own": False}
+        if by_hour:
+            return [(Severity.ROUTINE, "colours.hour", text, data)]
         return [(Severity.NOTABLE, "colours.changed", text, data)]
 
     def _making_ready(

@@ -567,6 +567,11 @@ class Colours:
     # night, hauled down by the hour once she is no longer at quarters where nothing has moved
     # them since (`colours_after_quarters`); None else, and in a checkpoint from before
     held_for_action: int | None = None
+    # package 135 (the lead's nudge 297): how the hour moved them, while nothing has moved them
+    # since ("at sunset", "at sunrise", "the sun being set"), for what another ship's lookout says
+    # of it; "" where an order, the action or the scenario moved them, and in a checkpoint from
+    # before
+    hour_words: str = ""
 
     @property
     def shows(self) -> bool:
@@ -618,16 +623,17 @@ class Colours:
 
 def set_colours(colours: Colours, nations: Any, state: str, nation_id: str, tick: int) -> None:
     """The colours changed: the state, the nation shown and its words from the table. Any
-    setting of them ends the hour's marks (`by_hour`, `hour_state`, `held_for_action`), which
-    stand only while nothing has moved them since; the hour's own setters set theirs after
-    (package 135, step 3; the game reader's nudge 280: an order to hoist them and one to haul
-    them down on the tick the sun hauled them down read as down by the hour, and they went up
-    at sunrise against the order)."""
+    setting of them ends the hour's marks (`by_hour`, `hour_state`, `held_for_action`,
+    `hour_words`), which stand only while nothing has moved them since; the hour's own setters
+    set theirs after (package 135, step 3; the game reader's nudge 280: an order to hoist them
+    and one to haul them down on the tick the sun hauled them down read as down by the hour, and
+    they went up at sunrise against the order)."""
     if state not in COLOURS_STATES:
         raise ValueError(f"no colours state '{state}'")
     colours.state = state
     colours.since = int(tick)
     colours.by_hour, colours.hour_state, colours.held_for_action = None, "", None
+    colours.hour_words = ""
     if state in ("none", "struck"):
         return
     colours.nation = str(nation_id or colours.nation)
@@ -1505,7 +1511,7 @@ def colours_by_the_hour(world: Any, rising: bool) -> str | None:
             # over (the lead's nudge 244; `colours_after_quarters`)
             colours.held_for_action = colours.since
             return None
-        return _hauled_down_by_the_hour(world, colours, tick, "The colours hauled down at sunset.")
+        return _hauled_down_by_the_hour(world, colours, tick, "at sunset")
     down = down_by_the_hour(colours)
     was = getattr(colours, "hour_state", "") or "shown"
     colours.by_hour, colours.hour_state = None, ""
@@ -1514,6 +1520,7 @@ def colours_by_the_hour(world: Any, rising: bool) -> str | None:
         return None
     nation = colours.nation if was == "false" else colours.nation or own_nation(world)
     set_colours(colours, nations, was, nation, tick)
+    colours.hour_words = "at sunrise"
     _flags_follow(world)
     return "The colours hoisted at sunrise."
 
@@ -1572,18 +1579,23 @@ def colours_after_quarters(world: Any, daylight: str) -> str | None:
     colours.held_for_action = None
     if daylight == DAY or colours.since != held or colours.state not in ("shown", "false"):
         return None
-    words = "The colours hauled down, the sun being set."
-    return _hauled_down_by_the_hour(world, colours, int(world.clock.tick), words)
+    return _hauled_down_by_the_hour(world, colours, int(world.clock.tick), "the sun being set")
 
 
-def _hauled_down_by_the_hour(world: Any, colours: Colours, tick: int, words: str) -> str:
+def said_by_the_hour(done: str, hour_words: str) -> str:
+    """What was done with the colours, with how the hour did it: "hauled down at sunset",
+    "hauled down, the sun being set"."""
+    return f"{done}{'' if hour_words.startswith('at ') else ','} {hour_words}"
+
+
+def _hauled_down_by_the_hour(world: Any, colours: Colours, tick: int, hour_words: str) -> str:
     """Her colours, her own or false, hauled down by the hour, the state they were in kept to
-    hoist again at sunrise (`colours_by_the_hour`); the line given, said."""
+    hoist again at sunrise (`colours_by_the_hour`); her own line, as the hour has it."""
     was = colours.state
     set_colours(colours, getattr(world, "nations", None), "none", colours.nation, tick)
-    colours.by_hour, colours.hour_state = tick, was
+    colours.by_hour, colours.hour_state, colours.hour_words = tick, was, hour_words
     _flags_follow(world)
-    return words
+    return said_by_the_hour("The colours hauled down", hour_words) + "."
 
 
 def _flags_follow(world: Any) -> None:

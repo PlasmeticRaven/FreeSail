@@ -725,7 +725,7 @@ def _haul_down_colours(world: Any, locker: Any, tick: int) -> Result:
         if S.down_by_the_hour(c):
             # down by the hour, now by order (package 135, step 3; the lead's nudge 239): they
             # stay down at sunrise and in action, and a shot under them is what the law says
-            c.by_hour, c.hour_state = None, ""
+            c.by_hour, c.hour_state, c.hour_words = None, "", ""
             text = "No colours are flying: they stay down by order."
             return ("colours.changed", text, {"level": 1, "state": "none"})
         return ("colours.changed", "No colours are flying.", {"level": 1, "state": "none"})
