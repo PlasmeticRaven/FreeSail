@@ -609,9 +609,25 @@ nothing on her, and `take in the mainsail` the one order that served.
 - **Under her three lateens with no order given:** 9.3 knots heeled 27.5° in 30 knots, 9.4 heeled
   39.8° in 40, and no strain called. `take in the mainsail` serves: 7.8 knots at 15.2° in 30, and
   8.2 at 26.1° in 40.
-- **`reduce sail`** takes in her main, then her fore, and keeps her last sail. **Except just after a
-  sheet is trimmed, when it is refused for up to four minutes: §45, a regression of the follow-up,
-  the engine's, for the lead.**
+- **`reduce sail`** takes in her main, then her fore, and keeps her last sail, **except while a sheet
+  is being trimmed. Until X-9's hash, a player who takes her out in a gale meets this** (§45, the
+  engine's; both her files):
+  - Just after `trim sails`, or while the watch trims, `reduce sail` and `shorten sail` are refused
+    for up to four minutes (90 to 240 s measured), in words that say the work in hand takes her
+    sails in. It does not. Asked again when it lifts, `reduce sail` takes in her fore first.
+  - **What serves meanwhile: `belay that`, then `take in the mainsail`.** It served every time.
+    `take in the mainsail` alone is accepted every time too, and follows the trim. `belay that`
+    and then `reduce sail` was still refused in two cases of four, so it is not the one to use.
+  - Measured, seed 7, from the refusal to her main brailed up. A minute later she heels 15° in 30
+    knots and 25° in 40:
+
+    | | Heel when refused | `belay that`, `take in the mainsail` | `take in the mainsail` alone |
+    |---|---|---|---|
+    | The King's, 30 kn | 28.1° | 312 s | 542 s |
+    | The King's, 40 kn | 41.3° | 180 s | 328 s |
+    | The trader, 30 kn | 27.8° | 168 s | 341 s |
+    | The trader, 40 kn | 40.7° | 177 s | 350 s |
+
 - **Her small lateens:** `set the storm canvas` says none of them is bent and names the shift. `shift
   the mainsail for the small mainsail` is carried out in about 16 minutes, the yard lowered on
   deck, and leaves the small sail furled. No order of the gale's sets it for her.
