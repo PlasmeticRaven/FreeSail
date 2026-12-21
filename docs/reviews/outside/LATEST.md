@@ -1,7 +1,13 @@
 # Latest report
 
-**Report 4** · 21 December 2026 · [Experimental stations build](2026-12-21-stations-trial.md)
+**Report 6** · 21 December 2026 · [World engine refinements and development proposal](2026-12-21-world-engine.md)
 
-The branch now contains the Trial 5 playtest with the stable coast and station changes. The full gate is outstanding.
+Five [reproducible cases](world_checks.py) on trunk and the experimental build, followed by proposed changes to identity, boats, distant activity and director authority.
+
+**Report 5** · 21 December 2026 · [An open watch delays withdrawal](2026-12-21-pending-watch.md)
+
+**Priority for the lead.** An explicit withdrawal can queue behind a pending stand-by on both revisions. [Run the isolated checks](watch_checks.py) before extending waits.
+
+**Report 4** · 21 December 2026 · [Experimental stations build](2026-12-21-stations-trial.md)
 
 Previously [Report 3 · Coast cache](2026-12-19-coast-cache.md), [Report 2 · Testing procedure](2026-12-18-testing-procedure.md) and [Report 1 · Suite review](2026-12-18-test-suite.md)
