@@ -803,10 +803,10 @@ features:
     kind: island
     name: Drake's Island
     modern: Drake's Island
-    lat_deg: 50.36211
-    lon_deg: -4.16060
+    lat_deg: 50.3554
+    lon_deg: -4.1535
     height_m: 20
-    source: "White 1835, 'Coast of England', p. 32 (the barrack chimneys on its west end a mark); Imray 1874, p. 82"
+    source: "White 1835, 'Coast of England', p. 32 (the barrack chimneys on its west end a mark; in the middle of the Sound's head); Imray 1874, p. 82. The point: the island's rock as the land model sets it, its centre, as the Plymouth patch's checkpoint now is (package 147, 2b-i, the lead's ruling of 2026-12-17, 21:32); it stood at 50.36211 N 4.16060 W, 430 m north-west on Devil's Point's foreshore"
     says: "Drake's Island, with its battery, in the middle of the Sound's head; its west end shut in with Redding Point is the limit of Cawsand Bay's anchorage."
 
   - id: plymouth-sound-anchorage
@@ -2001,10 +2001,10 @@ features:
     kind: castle
     name: the castle of Brest
     modern: Château de Brest
-    lat_deg: 48.38294
-    lon_deg: -4.49824
+    lat_deg: 48.3825
+    lon_deg: -4.4945
     height_m: 40
-    source: "Faden 1793, 'Bay of Brest', p. 57: keep the castle of Brest in full view, clear of Penaleuch point, sailing through the south channel"
+    source: "Faden 1793, 'Bay of Brest', p. 57: keep the castle of Brest in full view, clear of Penaleuch point, sailing through the south channel. The point: the castle on its rock at the Penfeld's mouth as the Brest patch's checkpoint sets it (Bellin 1773 draws the château there, his fit's residual on Brest's north shore 0 to 100 m; package 147, 2b-i, the lead's ruling of 2026-12-17, 21:24); it stood at 48.38294 N 4.49824 W, 250 m west on the foreshore west of the Penfeld"
     says: "The castle of Brest, at the mouth of the Penfeld with the dockyard behind it; kept in full view clear of Penaleuch point it leads through the south channel of the Goulet."
 
   - id: brest-town

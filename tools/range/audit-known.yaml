@@ -1,6 +1,7 @@
 # The range's audit: the findings known and owned (package 103a, `tools/audit_range.py`).
 # It lives beside the tool and not under data/: the build's fingerprint hashes every file
-# under data/, and an entry taken out of this list is no change of the game's rules.
+# under data/ but the chart's tiles and its heights' tiles, and an entry taken out of this
+# list is no change of the game's rules.
 #
 # Every finding of the audit's full sweep (the trunk at 504a250, 1792 to 1825), each by
 # its key with what it is, the years it bites (of the days the sweep samples), its basis,

@@ -99,6 +99,9 @@ M_PER_SEC_LAT = 1852.0 / 60.0
 # Where an override and the modern grid disagree in open water by more than this, the
 # tool prints the place (C §5.4 step 3): a real change or a misread fathom.
 OVERRIDE_TOLERANCE_M = 3.0
+# the marks' ground (package 147, 2b-i): a new land cell stands this far over the world's
+# highest tide there (rule 4, the build's floor)
+GROUND_OVER_TIDE_M = 0.1
 
 FATHOM_M = 1.8288  # six feet of 0.3048 m
 # The brasse of the Dépôt de la Marine: five pieds du roi of 0.3248 m (C §3.3, marked
@@ -295,8 +298,8 @@ MANIFEST_HEAD = (
     "# Every source with its licence, attribution, URL, retrieval date and checksum; the\n"
     "# regions and their tiles; the attribution block, sent in /api/chart's answer for the\n"
     "# game's credits section (not yet built: fault 98). build_hash: the hash of the last\n"
-    "# FULL build by this tool (its code, the features, the overrides and the sources'\n"
-    "# fetches); a heights build leaves it.\n"
+    "# FULL build by this tool (its code, the features, the overrides, the marks' ground and\n"
+    "# the sources' fetches); a heights build leaves it.\n"
 )
 
 
@@ -1720,16 +1723,39 @@ def to_int16(values: np.ndarray, unit_m: float) -> np.ndarray:
 TILE_ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 
 
-def save_tile(path: Path, **arrays: Any) -> None:
+def save_tile(path: Path, **arrays: Any) -> bool:
     """A tile as numpy's compressed `.npz` (one `<name>.npy` entry an array, deflated, as
     `np.load` reads it), every entry dated TILE_ZIP_DATE so that the file is a function of
-    its arrays alone."""
+    its arrays alone. A tile already on disk holding the same arrays (names, types, shapes
+    and values) is left as it is (package 147, 2b-i): a rebuild rewrites only what it
+    changes, and the tiles written by an earlier writer (numpy's own `savez`, whose zip
+    entries differ in their headers) keep their bytes. True when the file was written."""
+    if path.exists() and _same_arrays(path, arrays):
+        return False
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as z:
         for key, value in arrays.items():
             info = zipfile.ZipInfo(f"{key}.npy", date_time=TILE_ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             with z.open(info, "w") as f:
                 np.lib.format.write_array(f, np.asanyarray(value), allow_pickle=False)
+    return True
+
+
+def _same_arrays(path: Path, arrays: dict[str, Any]) -> bool:
+    """Whether the tile at `path` holds exactly these arrays (NaN equal to NaN)."""
+    try:
+        with np.load(path, allow_pickle=False) as z:
+            if set(z.files) != set(arrays):
+                return False
+            for key, value in arrays.items():
+                a, b = z[key], np.asanyarray(value)
+                if a.dtype != b.dtype or a.shape != b.shape:
+                    return False
+                if not np.array_equal(a, b, equal_nan=a.dtype.kind == "f"):
+                    return False
+    except (OSError, ValueError, zipfile.BadZipFile):
+        return False
+    return True
 
 
 def undifferenced(values: np.ndarray) -> np.ndarray:
@@ -2092,6 +2118,68 @@ def load_overrides(region: str) -> tuple[list[Patch], list[dict[str, Any]]]:
     return patches, records
 
 
+def load_ground(region: str) -> list[dict[str, Any]]:
+    """The region's marks' ground (`data/charts/ground/<region>.yaml`, package 147, 2b-i):
+    each entry's runs of level-3 cells (`tools/marks_ground.py` derives them)."""
+    path = CHARTS_DIR / "ground" / f"{region}.yaml"
+    if not path.exists():
+        return []
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    out = []
+    for e in (doc.get("bodies") or []) + (doc.get("trims") or []):
+        runs = e.get("runs") or []
+        if sum(b - a + 1 for _, a, b in runs) != e.get("cells"):
+            raise SystemExit(
+                f"{path}: {e.get('id')}: its runs do not hold its {e.get('cells')} cells"
+            )
+        out.append(e)
+    return out
+
+
+def apply_ground(
+    ground: list[dict[str, Any]],
+    elevation: np.ndarray,
+    lats: np.ndarray,
+    lons: np.ndarray,
+    written: np.ndarray,
+    log: Any,
+) -> tuple[np.ndarray, np.ndarray]:
+    """The marks' ground over a level-3 block: each listed cell land at the world's highest
+    tide and a decimetre (the build's floor, rule 4: the heights layer holds its ground),
+    written as an override's cell is. Cells outside the block are another block's."""
+    if not ground:
+        return elevation, written
+    cell = LEVELS[3]["cell_sec"]
+    row0 = int(round((lats[0] * 3600.0 - cell / 2 + 90 * 3600) / cell))
+    col0 = int(round((lons[0] * 3600.0 - cell / 2 + 180 * 3600) / cell))
+    rows, cols = elevation.shape
+    mask = np.zeros(elevation.shape, dtype=bool)
+    for e in ground:
+        n = 0
+        for r, a, b in e["runs"]:
+            i = r - row0
+            lo, hi = max(a - col0, 0), min(b - col0, cols - 1)
+            if 0 <= i < rows and lo <= hi:
+                mask[i, lo : hi + 1] = True
+                n += hi - lo + 1
+        if n:
+            log(f"    the marks' ground: {e['id']}, {n} cells")
+    if not mask.any():
+        return elevation, written
+    import build_heights
+
+    box = {
+        "south": float(lats[0]),
+        "north": float(lats[-1]),
+        "west": float(lons[0]),
+        "east": float(lons[-1]),
+    }
+    tide = np.asarray(build_heights.highest_tide_grid(box).sample(lats, lons), dtype=float)
+    out = elevation.copy()
+    out[mask] = tide[mask] + GROUND_OVER_TIDE_M
+    return out, written | mask
+
+
 def point_in_polygon(lats: np.ndarray, lons: np.ndarray, poly: np.ndarray) -> np.ndarray:
     """An even-odd test of the grid of cell centres `lats` x `lons` against a polygon
     of (lat, lon) vertices: a boolean array (len(lats), len(lons))."""
@@ -2289,6 +2377,13 @@ class Build:
             "overrides": override_records,
             "harbours": recipe["harbours"],
         }
+        ground = load_ground(region)
+        if ground:
+            # the marks' ground (package 147, 2b-i): the file and each entry's count
+            out["ground"] = {
+                "file": f"ground/{region}.yaml",
+                "cells": {e["id"]: e["cells"] for e in ground},
+            }
         # the region's tile lists, and the seam: a tile another region lists is that
         # region's, computed with this block but neither written again nor listed here
         tiles2 = tiles_over(2, b["south"], b["north"], b["west"], b["east"])
@@ -2318,7 +2413,10 @@ class Build:
                 f"  GEBCO's fill raised to the chart's datum by the world's mean level, "
                 f"{float(fill_level.values.min()):.2f} to {float(fill_level.values.max()):.2f} m"
             )
-        out["fill_to_chart_datum"] = bool(fill_level is not None)
+        if fill_level is not None:
+            # absent where the grid's fill stands as fetched, as every region built without
+            # it is listed (a rebuild of one lists it as the others are)
+            out["fill_to_chart_datum"] = True
         # a harbour patch whose land the grid smears keeps the eleven's raise until a sheet
         # is read (`fill_raise: eleven`, package 93): its cells as they were built
         kept_fill: list[tuple[dict[str, float], Grid]] = []
@@ -2444,6 +2542,9 @@ class Build:
             self._sweep_fill(unknown, under, lats, lons)
         shoal = g_emod_max.sample(lats, lons)
         elev, written = apply_patches(elev, lats, lons, patches, self.log)
+        if level == 3:
+            # the marks' ground (package 147, 2b-i), after the patches: it trims them
+            elev, written = apply_ground(load_ground(region), elev, lats, lons, written, self.log)
         shoal = np.where(written, elev, shoal)
         land = (elev > 0.0) & ~np.isnan(elev)
         mid_lat = math.radians(float(lats[rows // 2]))
@@ -3061,8 +3162,10 @@ class Build:
                 else ("fetched in an earlier build" if carried else "not fetched in this build")
             )
             sources[sid] = source_record(sid, carried + fetched, status)
-        hand = sorted((CHARTS_DIR / "features").glob("*.yaml")) + sorted(
-            (CHARTS_DIR / "overrides").glob("*/*.yaml")
+        hand = (
+            sorted((CHARTS_DIR / "features").glob("*.yaml"))
+            + sorted((CHARTS_DIR / "overrides").glob("*/*.yaml"))
+            + sorted((CHARTS_DIR / "ground").glob("*.yaml"))
         )
         h = hashlib.sha256(Path(__file__).read_bytes())
         for p in hand:

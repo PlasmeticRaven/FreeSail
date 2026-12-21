@@ -30,9 +30,16 @@ anchorage:
   name: the Bay of Brest
 mooring:
   name: the Penfeld, under the castle
-  lat_deg: 48.3815
-  lon_deg: -4.4935
-  depth_fathoms: 6               # judgement: the river's mouth under the castle, where the ships of the line moor
+  # The river's mouth on the castle's WEST side: the castle stands on its rock on the east
+  # bank, and the Penfeld runs in north past its west wall to the arsenal (Bellin 1773).
+  # Moved there by the owner's word of 2026-12-18 (package 147, 2b-i) from 48.3815 N
+  # 4.4935 W, which lay east of the castle on its own rock, now land.
+  lat_deg: 48.3848
+  lon_deg: -4.4961
+  # The chart's 7.6 m at its datum at this point, about four fathoms; nearly five at the
+  # game's low water of mean springs (1.34 m over the datum). The old six fathoms was a
+  # judgement. A 74 has 2.5 m under her keel at that low water, a frigate 4.3 m.
+  depth_fathoms: 4
   bottom: mud
 shore:
   feature: brest-town

@@ -16,7 +16,8 @@
 # reason marked so is the audit's JUDGEMENT of the cause, not a source's.
 #
 # The chart session's tracks step: moved here from data/charts/audit-known.yaml (the build's
-# fingerprint hashes every file under data/, and this one the game never reads), and the
+# fingerprint hashes every file under data/ but the chart's tiles and its heights' tiles, and
+# this one the game never reads), and the
 # entries of the five ports whose tracks it redrew taken out (Catania, Lampedusa, Messina,
 # Palermo, Syracuse), the legs now read by the chart's own reader (`Chart.least_depth_along`);
 # and those of Porto Paolo and Santa Cruz de Tenerife, whose spots moved out of the grid's
@@ -344,11 +345,6 @@ known:
   reason: 'no stream area of the world''s over Madeira''s water: no pilot''s rate was read'
   owner: package 39e
   most: 1733
-- key: f-depth:brest:mooring
-  place: 48°22.9′N 4°29.6′W
-  reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
-  owner: package 35
-  most: 1
 - key: f-depth:gaeta:anchorage
   place: 41°13.2′N 13°35.3′E
   reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding

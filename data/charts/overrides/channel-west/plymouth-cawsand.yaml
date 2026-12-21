@@ -30,7 +30,7 @@ control_points:
   - {name: "Rame Head", lat_deg: 50.3155, lon_deg: -4.2245, note: "rock head, unmoved"}
   - {name: "Penlee Point", lat_deg: 50.3195, lon_deg: -4.1900, note: "rock head, unmoved"}
   - {name: "the Mewstone", lat_deg: 50.3115, lon_deg: -4.1090, note: "islet, unmoved"}
-  - {name: "Drake's Island", lat_deg: 50.3577, lon_deg: -4.1548, note: "islet, unmoved"}
+  - {name: "Drake's Island", lat_deg: 50.3554, lon_deg: -4.1535, note: "islet, unmoved; the island's rock as the land model sets it, its centre (the lead's ruling of 2026-12-17, 21:32; package 147, 2b-i), where the point was 50.3577 N 4.1548 W, hand-entered with no source, 170 m north in the Sound's water; no period fix was worked (White 1835's transit wants Tor House, which the data lacks)"}
   - {name: "Maker church tower", lat_deg: 50.3440, lon_deg: -4.1870, note: "tower, unmoved"}
   - {name: "Mount Batten tower", lat_deg: 50.3590, lon_deg: -4.1290, note: "tower, unmoved"}
 patches:

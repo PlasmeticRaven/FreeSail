@@ -85,8 +85,8 @@ from freesail.world.weather import load_climatology  # noqa: E402
 
 # beside the tool and not under data/ (package 111's ruling 4, the chart session's tracks step;
 # old: data/charts/audit-known.yaml): the build's fingerprint hashes every file under data/
-# (`core/world.fingerprint_of`), so an edit of a list the game never reads changed the build
-# and made earlier saves another build's
+# but the chart's tiles and its heights' tiles (`core/world.fingerprint_of`), so an edit of a
+# list the game never reads changed the build and made earlier saves another build's
 KNOWN_PATH = ROOT / "tools" / "audit_chart_known.yaml"
 PORTS_DIR = ROOT / "data" / "ports"
 SCENARIOS_DIR = ROOT / "data" / "scenarios"

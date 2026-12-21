@@ -43,6 +43,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import math
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -579,9 +580,20 @@ def held_values(
     return dm.astype(np.uint16), held, at_floor
 
 
-def confirm_sea(names: list[str], cache: Path, fetch: bool, log: list[str]) -> None:
+def confirm_sea(
+    names: list[str],
+    cache: Path,
+    fetch: bool,
+    log: list[str],
+    region: str | None = None,
+    root: Path = CHARTS_DIR,
+) -> None:
     """A tile a piece names as sea is refused where the cache holds it (it is the model's,
-    so land); with `fetch`, the bucket is asked and must answer that it has none (404)."""
+    so land); with `fetch`, the bucket is asked and must answer that it has none (404);
+    without it, the chart's own tiles must show the tile's square sea: some level of the
+    chart holding `region` covers it whole, and no level holds land in it (the lead's list
+    of 2026-12-17, 22:02, 4: Plymouth's own tile named as sea, a cache lacking it, was
+    accepted offline and the land built flat)."""
     for name in names:
         if (cache / f"{name}.tif").exists():
             raise SystemExit(f"{name} is named as sea but the cache holds it: name it a tile")
@@ -595,6 +607,67 @@ def confirm_sea(names: list[str], cache: Path, fetch: bool, log: list[str]) -> N
                     continue
                 raise
             raise SystemExit(f"{name} is named as sea but the bucket has it: name it a tile")
+        log.append(f"{name}: {sea_by_chart(name, region, root)}")
+
+
+def _square(name: str) -> tuple[int, int]:
+    """A model tile's square, its south and west in whole degrees, from its name."""
+    m = re.search(r"_([NS])(\d+)_00_([EW])(\d+)_00_", name)
+    if m is None:
+        raise SystemExit(f"{name}: not a model tile's name")
+    south = int(m.group(2)) * (1 if m.group(1) == "N" else -1)
+    west = int(m.group(4)) * (1 if m.group(3) == "E" else -1)
+    return south, west
+
+
+def sea_by_chart(name: str, region: str | None, root: Path = CHARTS_DIR) -> str:
+    """Words for a tile named sea that the chart's own tiles show sea, or the refusal: the
+    chart holding `region` (every chart where none is given) read over the tile's square at
+    each of its levels; land at any level refuses, and so does a square no level covers
+    whole."""
+    south, west = _square(name)
+    manifest = load_manifest(root)
+    charts = [
+        c
+        for c, spec in (manifest.get("charts") or {}).items()
+        if region is None or region in (spec.get("regions") or [])
+    ] or ([region] if region else [])
+    covered = False
+    for cname in charts:
+        chart = Chart(cname, manifest, root)
+        for lv in chart.levels:
+            cells = 0
+            per = int(round(3600 / lv.cell_sec))
+            for tname in lv.paths:
+                s, w = (int(x) for x in tname.split("_"))
+                span = lv.span_sec
+                if s >= (south + 1) * 3600 or s + span <= south * 3600:
+                    continue
+                if w >= (west + 1) * 3600 or w + span <= west * 3600:
+                    continue
+                tile = lv.tile(s, w)
+                if tile is None:
+                    continue
+                lat = (s + (np.arange(lv.tile_cells) + 0.5) * lv.cell_sec) / 3600
+                lon = (w + (np.arange(lv.tile_cells) + 0.5) * lv.cell_sec) / 3600
+                inside = ((lat >= south) & (lat < south + 1))[:, None] & (
+                    (lon >= west) & (lon < west + 1)
+                )[None, :]
+                known = inside & (tile.elevation != tile.nodata)
+                cells += int(known.sum())
+                if (known & (tile.elevation > 0)).any():
+                    raise SystemExit(
+                        f"{name} is named as sea but the chart's level {lv.level} holds land "
+                        f"in its square: name it a tile, or fetch to ask the bucket"
+                    )
+            if cells >= per * per:
+                covered = True
+    if not covered:
+        raise SystemExit(
+            f"{name} is named as sea but no level of the chart covers its square whole: "
+            "fetch to ask the bucket"
+        )
+    return "sea by the chart's own tiles over its square (no land at any level)"
 
 
 def layer_tiles(key: str, box: dict[str, float]) -> set[str]:
@@ -649,7 +722,7 @@ def build_piece(
     check_tiles(piece, spec)
     check_shared(piece, spec, manifest)
     log: list[str] = []
-    confirm_sea(spec.get("sea") or [], cache, fetch, log)
+    confirm_sea(spec.get("sea") or [], cache, fetch, log, region, root)
     records = fetch_tiles(spec["tiles"], cache, manifest, fetch, log)
     mosaic = dem_reader.DemMosaic.read([cache / r["file"] for r in records])
     works = load_works(region, root)
@@ -991,6 +1064,7 @@ def write_manifest(
     if "figures" in report:
         figures["pins"] = report["figures"]
     figures["works"] = report["works"]
+    old_box = (heights["pieces"].get(piece) or {}).get("box")
     heights["pieces"][piece] = {
         "box": dict(box),
         "layers": sorted(k for k, v in tiles_out.items() if v),
@@ -1002,9 +1076,12 @@ def write_manifest(
         listed = {t["name"]: t for t in heights["tiles"].get(key) or []}
         # what this piece built before and builds no more (a tile its rebuild leaves all
         # sea, or its box moved off it) is removed, its listing and its file: no other piece
-        # meets its tiles (`check_shared`), so a listed tile this box meets is this piece's
+        # meets its tiles (`check_shared`), so a listed tile this box or the piece's last box
+        # meets is this piece's (the lead's list of 2026-12-17, 22:02, 1: a box moved east
+        # left four of its six old tiles listed and on disk, serving old values)
         written = {t["name"] for t in tiles_out.get(key) or []}
-        for name in sorted((layer_tiles(key, box) & set(listed)) - written):
+        mine = layer_tiles(key, box) | (layer_tiles(key, old_box) if old_box else set())
+        for name in sorted((mine & set(listed)) - written):
             del listed[name]
             (root / "heights" / key / f"{name}.npz").unlink(missing_ok=True)
         for t in tiles_out.get(key) or []:

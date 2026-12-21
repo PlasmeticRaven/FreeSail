@@ -4286,7 +4286,10 @@ GATE_5C_CRUISE_DIGEST = (
     # 96ed44410bfc8e9c
     # package 136, pass 2: the lookout's six lines above (GATE_5C_CRUISE_LINES's), every other
     # line, tick and figure the same: was 2d6f7f84bed551da
-    "3072cf0b83a8bee2"
+    # package 147, 2b-i: Drake's Island at its own rock (moved 430 m from Devil's Point), her
+    # bearings from the start in the Sound N by W nine cables for NNW a mile; seven lines'
+    # words, the lines and end state the same: was 3072cf0b83a8bee2
+    "1ef1a38673a90095"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4438,7 +4441,11 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # the two together, sailed on the merged tree (the trunk 74cea572 with the road): 3151, the
 # trunk's 3144 and the let-go's seven; against the trunk the log differs by the let-go's seven
 # lines and the belay's words alone, and 136's five lines stand at their ticks
-GATE_5C_MERCHANT_LINES = 3151  # 134 and 136 (3144 at 136, 3146 at 134, 3139 at 90 faults 79-81)
+# package 147, 2b-i: 3152, the castle of Brest at its own rock (moved 250 m from the foreshore
+# west of the Penfeld): raised three minutes later (97020 for 96840), and in the Goulet's
+# fixes the castle and the town named the other way about; words alone, one line more, her
+# ticks and end state the same to the bit (sailed on the trunk 76c976ea with 2b-i)
+GATE_5C_MERCHANT_LINES = 3152  # 3151 at 134 and 136 (3144 at 136, 3146 at 134, 3139 at 90)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4470,7 +4477,8 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 134, the pilot's let-go (GATE_5C_MERCHANT_LINES's seven lines and one belay's
     # words), every moment the same: 2b2a2783387bd7de on its own branch
     # the two together (GATE_5C_MERCHANT_LINES's): was 1523532f018480c4 on the trunk at 136
-    "9af0040e9721e5bb"
+    # package 147, 2b-i, the castle of Brest's point (the lines above): was 9af0040e9721e5bb
+    "736dbf45778377b4"
 )
 
 
@@ -4949,9 +4957,10 @@ GATE_6A_INTENT_PILOT_LEFT_TICKS = [19920]
 GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
 # Carrick Road; the Bay of Brest (Bertheaume 104295 at 43b to 56; the Bay 111370 at 45c)
 # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
-GATE_6A_INTENT_ANCHORED_TICKS = [57, 110305]
+# package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
+GATE_6A_INTENT_ANCHORED_TICKS = [57, 110304]
 # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
-GATE_6A_INTENT_BROUGHT_UP_TICK = 111238
+GATE_6A_INTENT_BROUGHT_UP_TICK = 111235  # package 147, 2b-i (111238 before)
 # the boat for the prices (111780 at 68, 105360 at 43b)
 GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111300
 # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
@@ -4988,7 +4997,10 @@ GATE_6A_INTENT_DIGEST = (
     # 75517a6246a755f4
     # package 136, pass 2: the lookout's three lines (GATE_6A_INTENT_LINES's), every other line,
     # tick and figure the same: was de33d6ed41f12624
-    "bf2abd9170d3c4b6"
+    # package 147, 2b-i: the castle of Brest at its own rock, raised off the Goulet on
+    # another bearing; her fixes and track part there, anchored a tick sooner and brought up
+    # three, 35 lines out and 35 in of 2111: was bf2abd9170d3c4b6
+    "3e72dacc25572720"
 )
 
 
@@ -5239,7 +5251,8 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # words, as GATE_5C_MERCHANT_DIGEST's (her log, the station's lines aside, is the book's
     # line for line): 861c16665c7f8fee on its own branch
     # the two together (GATE_5C_MERCHANT_DIGEST's): was 5ad83f27ccd6e5f9 on the trunk at 136
-    "9753920965f6a76c"
+    # package 147, 2b-i, the merchant passage's castle of Brest (its lines): was 9753920965f6a76c
+    "e08023b637e9a610"
 )
 
 

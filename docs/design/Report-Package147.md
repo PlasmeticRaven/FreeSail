@@ -2567,3 +2567,798 @@ are package 148's. This report's mentions and conftest's slow list are renamed w
 **With this hash**: 61d34d2e, the drowned ground in every region's harbour boxes
 (`docs/design/Report-Package147-DrownedGround.md`, documents alone), which the lead ruled at
 06:05.
+
+## 2b-i, the marks (the lead's rulings of 2026-12-17, 21:24, 21:32 and 22:02, and of 2026-12-18, 03:25)
+
+The owner's word of 17 December ("the chart session may mend the harbour patches to properly
+represent land, or at least not-water") taken for the four marks the trunk's chart drowned:
+Pendennis Castle under 5.4 m of water, Drake's Island 7.4 m, the Star Castle on St Mary's
+6.8 m and Brest's château 1.0 m. With them come the three polygons drawn over high ground,
+trimmed, and the heights rebuilt on the new mask. Nothing of 2b-ii is built.
+
+### How it is built
+
+- **`data/charts/ground/channel-west.yaml`** (new) holds each body and trim by its runs of
+  level-3 cells. `tools/marks_ground.py` (new) derives them from the land model: the
+  heights layer's own, Copernicus GLO-30 with the works taken out and raised to the datum
+  by the mean level. Its `runs`, `cells` and `highest_over_tide_m` are the tool's; the rest
+  is the ruling's. The derivation is idempotent over cells it already made land.
+- **Rule 4.** `tools/build_charts.py`'s `apply_ground` makes each listed cell land at the
+  highest tide and a decimetre (the build's floor), after the patches and before the
+  distance field. The heights layer then holds the ground. The manifest lists the file and
+  the cells (`ground:`), and the ground files enter the build's hash.
+- **The rebuild.** channel-west, through the builder, from the cached EMODnet and GEBCO
+  fetches. `save_tile` now writes a tile only when its arrays differ: the old tiles were
+  written by numpy's own `savez` (zip version 45), so a rebuild could not reproduce them
+  byte for byte, though it reproduced their values exactly. A dry rebuild before any
+  change left all 2,547 tiles byte-identical.
+- **The datum-fill key.** The builder now writes `fill_to_chart_datum` only where it is
+  true, as every region built without it is listed; a rebuild of channel-west had added
+  `false`.
+
+### The bodies and the trims, counted
+
+| entry | ruled as | water | low land | cells | highest over the tide |
+|---|---|---|---|---|---|
+| pendennis-headland | the headland east of 5.0505 W (1,946 water as measured) | 1,948 | 233 | 2,181 | 57.4 m |
+| drakes-island | the island placed by the model | 203 | 0 | 203 | 22.2 m |
+| the-garrison | the Garrison and Star Castle (2,529 water as measured) | 2,549 | 646 | 3,195 | 43.3 m |
+| brest-chateau | the château and its rock | 1,674 | 0 | 1,674 | 37.1 m |
+| brest-naval-port-trim | Recouvrance's hillside and the plateau over Laninon (79 left water) | 11,878 | | 11,878 | 103.1 m |
+| brest-quays-trim | the château's rock under the commercial port's polygon (260 of the sheds left water) | 1,154 | | 1,154 | 49.7 m |
+| crow-bar-trim | the islands' ground either side of Crow Bar (none left water) | 336 | | 336 | 40.2 m |
+| **all** | | | | **20,621** | |
+
+**The water beyond the ruled counts** is the 0.0 m cells, which step 3's guard (Should 4)
+makes open water: Pendennis's 2, the Garrison's 20 and the château's 6.
+
+**The low land, a choice of mine, said to the lead at 04:46 and let stand at 04:53.** The Pendennis and Star Castle
+points stood on chart land at 0.1 to 0.5 m, under the highest tide, so a body of water alone
+left them unheld. A body therefore also takes the chart's land under the highest tide that
+is joined (eight ways, through such land) to the mark's own point, where the ground opened
+by 45 m stands a metre over the tide. My first version also reached that low land from the
+body's water. The Garrison then ran through Hugh Town along St Mary's shore toward Peninnis
+(4,723 cells, 1,528 of them east of the Garrison), and the château took the town's slope
+north of it (2,094). Low land is now never reached from the water: the Garrison keeps its
+hill's own ring (646), Pendennis its headland's (233), and the château none. The first
+version's failure is a test, both ways:
+- 7-1000 holds the Garrison's body west of 6.3125 W and north of 49.9080 N. It ends at 6.31299 W,
+  Hugh Town's isthmus, which its ruled water crosses.
+- 7-1000b plants a drowned hill with its mark on a ring of low land, and a strip of low land
+  under a town's roofs along the next shore from the hill's water. The body takes the hill
+  and the ring and never the strip. Run against the first rule, the plant fails at "the next
+  shore's, never".
+
+**The trims** are of old ground, not of roofs (rule 3, the lead's 21:24): a polygon's water
+where the ground opened by about 46 m (a disk of 45 m) stands five metres over the highest
+tide and is joined, four ways, through such ground to ground outside the polygon. A polygon
+cell five metres over the tide by the surface that the opening or the joining leaves is
+listed as left water: the naval port's 79, the quays' 260 (the commercial port's sheds), and
+Crow Bar's none. What remains as land is Recouvrance's hillside and the plateau over
+Laninon, and the château's rock where the commercial port's polygon covered it.
+
+**Pendennis and the docks, LEFT for 2b-ii** (the lead's 04:53, 2). 84 samples of Pendennis's
+body lie north of the docks' works exception ("Pendennis Castle and its headland", south of
+50.150 N), inside the docks' area: 50.1503 to 50.1528 N, 5.0503 to 5.0475 W. The heights hold
+them lowered by the works, 9.2 to 42.5 m, mean 14.8 m. They are the docks' made ground east
+of 5.0505 W, the waterfront that 2b-ii judges, and they are counted in 7-976's re-recorded
+row.
+
+### The tiles, exactly
+
+The depth tiles: seven level-3 tiles change cells, two more only their distance field, and
+channel-west's coast is redrawn (`coast/channel-west.geojson`).
+
+| tile | cells changed | water to land | low land raised | distances moved |
+|---|---|---|---|---|
+| 3/173920_-16192 | 714 | 714 | 0 | 6,427 |
+| 3/173920_-16448 | 5,263 | 5,263 | 0 | 7,349 |
+| 3/174176_-16192 | 2,114 | 2,114 | 0 | 3,509 |
+| 3/174176_-16448 | 6,615 | 6,615 | 0 | 6,615 |
+| 3/179552_-22848 | 3,531 | 2,885 | 646 | 12,734 |
+| 3/179552_-23104 | 0 | 0 | 0 | 18 |
+| 3/180320_-18240 | 2,181 | 1,948 | 233 | 38,420 |
+| 3/181088_-14912 | 0 | 0 | 0 | 1,033 |
+| 3/181088_-15168 | 203 | 203 | 0 | 11,640 |
+
+Brest's four tiles hold the château and the two Brest trims (14,706 cells); Scilly's
+179552_-22848 the Garrison and Crow Bar (3,531); Falmouth's 180320_-18240 Pendennis (2,181);
+Plymouth's 181088_-15168 Drake's Island (203). 179552_-23104 and 181088_-14912 change their
+distances only (18 and 1,033), the new land being within their reach across the seam.
+
+The heights tiles: fifteen change. The fine tiles gain samples only where the marks' ground
+now stands. Falmouth's 180320_-18240 and 180832_-18240 also move on the seam at 5° W (246 and
+136 samples, by −5.7 to +5.9 m), and seven level-2 tiles on their seams (up to 1.8 m).
+
+| tile | held before → after | gained | moved (m) |
+|---|---|---|---|
+| 1s/173664_-16192 | 65,837 → 65,990 | 153 | 0 |
+| 1s/173664_-16704 | 111,869 → 113,110 | 1,241 | 0 |
+| 1s/174176_-16192 | 38,009 → 38,523 | 514 | 0 |
+| 1s/174176_-16704 | 68,209 → 69,917 | 1,708 | 0 |
+| 1s/179296_-22848 | 8,303 → 9,135 | 832 | 0 |
+| 1s/180320_-18240 | 92,956 → 93,471 | 515 | 246 by -5.7..+5.9 |
+| 1s/180832_-15168 | 57,188 → 57,230 | 42 | 0 |
+| 1s/180832_-18240 | 70,102 → 70,102 | 0 | 136 by -2.0..+2.4 |
+| 2/179808_-15168 | 46,250 → 46,250 | 0 | 73 by -0.5..+1.0 |
+| 2/179808_-18240 | 79,732 → 79,732 | 0 | 214 by -1.3..+1.2 |
+| 2/181344_-12096 | 64,799 → 64,799 | 0 | 98 by -1.8..+0.5 |
+| 2/181344_-15168 | 259,806 → 259,806 | 0 | 426 by -1.0..+1.4 |
+| 2/181344_-18240 | 139,239 → 139,239 | 0 | 145 by -0.9..+0.8 |
+| 2/182880_-12096 | 103,680 → 103,680 | 0 | 191 by -1.7..+0.9 |
+| 2/182880_-15168 | 122,875 → 122,875 | 0 | 162 by -1.0..+0.5 |
+
+### The two features moved, and Drake's checkpoint (the lead's 21:24, 2, and 21:32, 1)
+
+- **drakes-island**: 50.36211 N 4.16060 W → **50.3554 N 4.1535 W**, the island's rock as
+  the model sets it (its centre). The old point stood 430 m north-west, on Devil's Point's
+  foreshore. The Plymouth patch's control point for the island moved with it, from
+  50.3577 N 4.1548 W: hand-entered with no source, 170 m north in the Sound's water. No
+  period fix was worked: White 1835's transit wants Tor House, which the data lacks.
+- **brest-castle**: 48.38294 N 4.49824 W → **48.3825 N 4.4945 W**, the castle on its rock at
+  the Penfeld's mouth, where the Brest patch's checkpoint sets it. Bellin 1773 draws the
+  château there, his fit's residual on Brest's north shore 0 to 100 m. The old point stood
+  250 m west, on the foreshore west of the Penfeld.
+
+Each feature's `source` says so, old beside new. On the 2b-i chart both old points are
+foreshore under the highest tide, where the heights hold nothing (7-1000).
+
+**What moves in sight** (the lead's 21:24, 2). The candidates are every test whose closure
+names a scenario in which either mark can be seen: 269 entries, 577 tests, 509 of them
+fast and 68 slow.
+- The fast ones pass whole in the gate (below).
+- The 68 slow ones were run on 2b-i's tree with a recorder of `Chart.in_sight` and
+  `Chart.nearby`. Twenty of them meet a moved feature: drakes-island in the Plymouth days
+  (the tender's, the powder's, the maker's, the trials' doors) and brest-castle in gate 5c's
+  and 6a's.
+- Five pinned days move, each traced by diffing the day's every line against the trunk's
+  (cc672108) and declared below. The rest hold their pins: their lines are the same.
+  Gate 5b's passage failed once under the recorder (781 lines for 753) and passes plain, on
+  both trees: the recorder's own doing, not 2b-i's.
+
+
+### Every game point the new ground touches
+
+Every latitude and longitude in the game's data inside channel-west (355 points: the ports'
+roads, anchorages, moorings and quays, the tide tables' places, the features, the
+scenarios), read on the trunk's chart and on 2b-i's, old beside new. The four marks' points
+(Pendennis 0.1 → 6.1 m above the datum, Star Castle 0.45 → 6.3, and the two moved) now
+stand on land, as they should. Two other points do too:
+
+- **The tide tables' "Scilly"** (Moore's and Norie's, 49.914 N 6.317 W): −3.69 → 6.3 m. It
+  stands on Hugh Town's isthmus, which the Garrison's ruled water body crosses. It is a
+  place in the epitome's tables, read for distances only; on land it does nothing wrong.
+- **Brest's mooring**: see below.
+
+### Brest's mooring, moved into the Penfeld (the owner's word of 2026-12-18, 04:55)
+
+`data/ports/brest.yaml` put "the Penfeld, under the castle" at 48.3815 N 4.4935 W. That point
+lies EAST of the castle, on the château's rock as the model and Bellin 1773 both have it,
+inside the château's ruled body. On 2b-i's chart it read 7.8 m above the datum, 128 m from
+water, the audit's one new finding (f-dry). Before 2b-i it read 1.38 m at the datum, the
+known f-depth finding, carried for 2b-ii. The lead refused a pool inside the rock. The owner,
+asked "Shall the chart session move Brest's mooring into the Penfeld as proposed?", answered
+"Yes, the Brest mooring may be moved."
+
+- **The point**: 48.3815 N 4.4935 W → **48.3848 N 4.4961 W**, 390 m north-north-west: the
+  river's mouth on the castle's west side. The castle stands on the east bank, and the
+  Penfeld runs in north past its west wall to the arsenal. The file says so in its own
+  words; the mooring's name is unchanged, as it now agrees with its point.
+- **The water**: the chart's 7.6 m at its datum there, about four fathoms
+  (`depth_fathoms: 4`), and nearly five at the game's low water of mean springs (1.34 m over
+  the datum; 1805's lowest 0.95 m). The old six fathoms was a judgement, and the file says
+  so.
+- **What a player is served differently: where a ship is berthed at Brest.** Brest's mooring
+  has no deep-draught limit, so every ship sent to moor there lies at the new point. Under
+  her keel:
+
+  | ship (draught) | at low water of mean springs | at 1805's lowest | hours aground in 1805 |
+  |---|---|---|---|
+  | the frigate (4.6 m) | 4.34 m | 3.95 m | 0 |
+  | the 74 (6.46 m) | 2.48 m | 2.09 m | 0 |
+  | the three-decker (7.94 m) | 1.00 m | 0.61 m | 0 |
+
+  At the old point every ship lay on land.
+- **The audit**: f-dry is gone, and so is the known f-depth entry for Brest's mooring (the
+  grid holds the file's depth there now). Its known-list entry is taken out, and the full
+  sweep is the known list exactly. This also takes Brest's mooring out of fault 134's list.
+
+**The pinned days that move, old beside new.** Each is traced, and each pin is re-recorded
+with the old value beside the new, measured on the trunk 76c976ea (package 134's pilot's
+let-go among it) and on that trunk with 2b-i merged:
+
+| day | what parts | the pin, old → new |
+|---|---|---|
+| gate 5c, the merchant passage (constants; truth 77) | the castle of Brest at its rock is raised three minutes later (97020 for 96840), and in the Goulet's fixes the castle and the town are named the other way about: 36 lines out and 37 in, words alone. Her ticks and end state are the same to the bit. | lines 3,151 → 3,152; digest 9af0040e9721e5bb → 736dbf45778377b4 |
+| gate 5c, the naval cruise (constants; truth 77) | Drake's Island at its rock bears N by W nine cables from her start in the Sound, for NNW a mile: seven lines' words. Her lines and end state are the same. | digest 3072cf0b83a8bee2 → 1ef1a38673a90095 |
+| gate 6a, the schooner on an intent (constants; truth 77) | the castle is raised off the Goulet on another bearing; her fixes, and so her track, part there. She anchors a tick sooner and is brought up three sooner, 60 m on (48.326109 N 4.706457 W for 48.325934 N 4.705702 W). 35 lines out and 35 in, of 2,111. | anchored [57, 110305] → [57, 110304]; brought up 111238 → 111235; digest bf2abd9170d3c4b6 → 3e72dacc25572720 |
+| truth 78, the fake captain's merchant passage | the merchant passage's line | lines 3,163 → 3,164 (the merchant's and twelve); digest 9753920965f6a76c → e08023b637e9a610 |
+
+No pinned day moves for Brest's mooring: the gate passes whole but for the brig, and every
+moved line above is a sighting of one of the two features, or follows from one.
+
+**The one test that waited on the planner**:
+`tests/test_ports.py::test_a_crewed_stranger_in_carrick_road_deals_with_the_port_by_her_own_boat`.
+Its brig is made in Carrick Road bound for Falmouth. The planner sent her out to sea to
+come in, and her first leg crossed Pendennis Point, now land, so her making was refused.
+The lead ruled it the planner's (fault 135, package 134's builder), and the test was not
+edited. That mend, af57885a, is in the trunk at 3d52a4d3 and merged here at 155cc207. On the
+merged tree the test passes, run on 21 December.
+
+### Laninon, and what Faden shows (the lead's 21:32, 3)
+
+The naval polygon lies wholly on Bellin 1773's land: the plateau he marks "Cemetière",
+inland of the Butte. His shore runs south-west from the Butte as a hachured cliff, and
+today's chart has its shore along that cliff, within his fit's 100 m. The model's shore
+bulges seaward of it only near the Butte, at Laninon's quays: low ground 0 to 5 m over the
+highest tide, in chart water, east of 4.506 W between 48.372 and 48.379 N. At and south of
+the polygon's southern edge the chart has water there, before 2b-i and after; the trim
+leaves it alone. Faden 1793 has no plan of the port, and his text says nothing of this
+shore. So no wide made ground waits south of the polygon to be returned, and no polygon to
+the south is proposed (the lead agreed at 21:54).
+
+### The seam (the lead's 21:24, 5)
+
+`tools/dem_reader.py`'s `DemMosaic.at` now interpolates across a tile's last column and last
+row into its neighbour's first, east and south. Before, it repeated the last column: where
+the columns are 1.5″ apart north of 50° N, the step between two tiles fell on one repeated
+value. Without a neighbour it still clamps. Pinned by value in 7-1001: synthetic tiles read
+across both seams. The heights at Falmouth's point 50.14500 N 5.00028 W: 25.0 m held before,
+19.9 m after (the reader's decode gives 19.9). Level 2's column at 3.0004 W: its mean 145.819
+→ 145.808 m (7-975).
+
+### The lead's five findings of 22:02
+
+1. **A moved box's old tiles.** `write_manifest` now takes the tiles of the piece's old box as
+   well as its new box: unwritten tiles that either meets are removed. 7-973 adds the
+   moved-box case: Plymouth's box moved 0.3° east, and none of its old tiles stays listed
+   or on disk.
+2. **7-977 is a tripwire, not a pin**, and its docstring says so. The pins are 7-975's heads
+   (Ménez-Hom's band now from IGN's site 62973, 329.43 m, not from memory) and the new
+   **7-1002**:
+   - thirty-one heads and summits by the Ordnance Survey's pillars (23) and IGN's geodetic
+     sites and RGE ALTI (8), over level 2 and every fine piece. Each is banded from its
+     figure and the mean level's raise, 15 m under to 10 m over. The worst stand 12.5 m
+     under (Brown Willy, a tor's crown in 3″ cells) and 6.6 m over (Carantec's Tour Blanche,
+     trees and the tower);
+   - the crowns: seventeen of the heads are each the highest ground within 300 m, lying
+     within 100 m of the mark, so a block moved or mirrored off its hill is caught;
+   - the spike: no sample whose eight neighbours are all held stands more than 10 m (1″)
+     or 20 m (3″) over every one of them, in every region built. Measured: 7.0 m and
+     11.1 m in channel-west, 6.8 m and 15.1 m in Cartagena.
+
+   No head is pinned on drowned ground: Barnenez and the Pointe de Primel stand on the
+   chart's water at level 2 and are 2b-ii's. Hensbarrow is left out (its china-clay tips
+   stand over the pillar), and Berry Head is not pinned.
+3. **7-976's ring** is widened from 15″ to 60″ about each work's area, which takes in the
+   docks' spill north (0.0055 to 0.01°). Every ring is re-recorded (below).
+4. **`confirm_sea` offline** asks the chart's own tiles: a 1° square named as sea is accepted
+   only if every level of every region holding it covers the square whole and holds no
+   land there. Otherwise the build refuses, in words. 7-973: N50_W005 is refused ("holds
+   land in its square"); N49_W008 is accepted.
+5. **7-955b's sample** is spread over every piece and level 2: 30 points and up to 20 shore
+   points a box.
+
+### The marks pinned (7-1000)
+
+By states and counts:
+- each entry's cells, in the file and in the manifest;
+- every listed cell land at the floor (the highest tide and a decimetre), and none listed
+  twice;
+- each mark's point land in the depth chart and held by the heights, with its highest
+  ground in a band, held within 0.2 m;
+- the two moved points, and the old ones now foreshore unheld;
+- Drake's control point.
+
+| mark | read within | highest held | band | its source |
+|---|---|---|---|---|
+| Pendennis Castle | 300 m | 65.2 m | 62.0 to 87.0 | Imray 1874 p. 88, "233 feet above high water" (71.0 m), and the highest tide, 6.0 m |
+| Drake's Island | 150 m | 29.6 m | 21.1 to 33.2 | none found: a JUDGEMENT (15 m over the highest tide; the feature's 20 m, the raise and 10 m) |
+| the Garrison | 150 m | 50.0 m | 21.2 to 53.2 | none found: a JUDGEMENT, as above (the feature's 40 m) |
+| the château | 150 m | 40.1 m | 22.7 to 54.1 | none found: a JUDGEMENT, as above (the feature's 40 m) |
+
+The pilots in `docs/references/pilots/` give no height for the last three. The web reader
+read English Wikipedia's pages on Drake's Island and Pendennis Castle and both French and
+English pages on the château; Historic England refused it (403), and no Garrison page
+answered. None gave a figure.
+
+### The truths re-recorded, old beside new
+
+| truth | what | before | after | why |
+|---|---|---|---|---|
+| 7-969 | level 2's bytes | 4,106,681 | 4,106,676 | the seam |
+| 7-970 | 1″ bytes | 2,206,067 | 2,212,270 | the marks' ground held, the seam |
+| 7-970, 7-974 | 1″ samples held: Falmouth, Plymouth, Brest, St Mary's | 652,844, 227,700, 420,981, 16,087 | 653,359, 227,742, 424,597, 16,919 | the marks' ground held (Roscoff and Dartmouth unchanged) |
+| 7-975 | level 2's column at 3.0004 W, its mean | 145.819 | 145.808 | the seam |
+| 7-976 | every work's ring | at 15″ | at 60″ | finding 3 |
+| 7-976 | falmouth-docks: area, exception | 793 at 23.289, 77 at 26.808 | 877 at 22.475, 450 at 39.606 | Pendennis's headland held (84 in the area, lowered; 373 in the exception) |
+| 7-976 | brest-town-roofs: exception | 7,766 at 37.435 | 8,413 at 38.793 | the naval port's trim held by the Penfeld |
+| 7-977 | tiles by count and mean | | 7 of the 15 changed tiles | the other eight moved under its centimetre |
+
+### The marks of the five patches against their ground (the lead's 21:24, 2)
+
+Measured before 2b-i on the features' points: the two moved rows on their old points. The
+last two columns are on 2b-i's chart, at each feature's point as it now stands. Off = metres
+from the point to the nearest model ground 3 m or more over the highest tide, for land marks
+only; OFF flags more than 60 m. Nothing moves but the two: the doubtful ones were ruled for
+2b-ii at 21:54.
+
+| patch | id | kind | stated height | chart at point | model over tide at point | off (m) | highest within 400 m | at (m) | flag | after 2b-i: chart at point | held at point |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| falmouth-helford | coverack | place | 20 | 22.1 | -2.9 | 97 | 60.3 | 390 | OFF | 21.9 | 6.2 |
+| falmouth-helford | lowland-point | headland | 10 | 20.2 | 4.5 | 5 | 71.9 | 400 |  | 19.9 | 10.0 |
+| falmouth-helford | manacle-point | headland | 40 | 0.6 | -1.5 | 31 | 55.3 | 349 |  | 0.4 | none held |
+| falmouth-helford | st-keverne-church | church | 110 | 90.8 | 86.0 | 5 | 97.9 | 399 |  | 90.8 | 92.1 |
+| falmouth-helford | helford-river | place | 10 | 0.5 | -2.8 | 164 | 46.0 | 398 | OFF | 2.1 | 2.2 |
+| falmouth-helford | rosemullion-head | headland | 40 | 0.4 | -2.8 | 116 | 52.3 | 398 | OFF | 0.4 | none held |
+| falmouth-helford | mawnan-church | church | 60 | 54.6 | 67.6 | 4 | 70.7 | 398 |  | 54.6 | 73.6 |
+| falmouth-helford | nare-point | headland | 30 | 2.2 | -2.8 | 142 | 57.1 | 398 | OFF | 2.7 | none held |
+| falmouth-helford | pendennis-castle | castle | 71 | 0.1 | 18.2 | 1 | 57.4 | 209 |  | 6.1 | 23.8 |
+| falmouth-helford | pendennis-point | headland | 30 | 1.5 | -2.7 | 36 | 57.4 | 266 |  | 1.6 | none held |
+| falmouth-helford | st-anthony-head | headland | 22 | 0.1 | 52.1 | 9 | 65.2 | 272 |  | 0.6 | none held |
+| falmouth-helford | st-anthony-light | light | 22 | 0.1 | 52.9 | 8 | 65.2 | 265 |  | 0.5 | none held |
+| falmouth-helford | st-mawes-castle | castle | 25 | 11.2 | 26.1 | 6 | 64.3 | 399 |  | 10.8 | 30.7 |
+| falmouth-helford | mylor-point | headland | 15 | 1.9 | 28.0 | 2 | 62.1 | 302 |  | 2.0 | none held |
+| falmouth-helford | trefusis-point | headland | 20 | 8.4 | -2.8 | 155 | 66.7 | 399 | OFF | 3.8 | none held |
+| falmouth-helford | falmouth-town | town | 25 | 1.3 | 34.4 | 7 | 56.1 | 337 |  | 0.7 | none held |
+| falmouth-helford | falmouth-church | church | 30 | 33.8 | 35.7 | 2 | 57.5 | 321 |  | 33.7 | 41.3 |
+| falmouth-helford | st-budock-church | church | 90 | 63.1 | 67.9 | 2 | 90.5 | 396 |  | 63.2 | 74.0 |
+| falmouth-helford | nare-head | headland | 100 | 91.9 | 92.4 | 5 | 100.6 | 177 |  | 91.9 | 98.5 |
+| plymouth-cawsand | rame-head | headland | 100 | 19.4 | -2.6 | 42 | 100.2 | 398 |  | 19.6 | 6.2 |
+| plymouth-cawsand | rame-church | church | 110 | -3.1 | -2.9 | 75 | 93.1 | 399 | OFF | 1.4 | 5.0 |
+| plymouth-cawsand | penlee-point | headland | 40 | 1.3 | 57.1 | 7 | 99.7 | 399 |  | 1.0 | none held |
+| plymouth-cawsand | cawsand-town | town | 15 | 37.3 | 31.0 | 2 | 87.8 | 400 |  | 37.2 | 36.8 |
+| plymouth-cawsand | maker-tower | church | 130 | 75.2 | 64.8 | 5 | 109.9 | 398 |  | 75.3 | 68.6 |
+| plymouth-cawsand | plymouth-mewstone | island | 59 | 0.6 | -2.9 | 244 | 53.0 | 399 | OFF | 0.6 | none held |
+| plymouth-cawsand | drakes-island | island | 20 | 0.5 | 6.6 | 5 | 14.6 | 359 |  | 6.2 | 23.6 |
+| plymouth-cawsand | mount-batten | tower | 25 | 0.2 | -2.9 | 128 | 27.6 | 396 | OFF | 0.7 | none held |
+| plymouth-cawsand | plymouth-citadel | castle | 40 | 12.4 | 25.6 | 5 | 33.9 | 215 |  | 12.7 | 32.3 |
+| plymouth-cawsand | plymouth-town | town | 30 | 17.3 | 10.7 | 8 | 27.1 | 400 |  | 17.4 | 16.6 |
+| scilly | st-agnes-light | light | 47 | 11.3 | 12.7 | 5 | 26.0 | 97 |  | 11.4 | 18.3 |
+| scilly | st-agnes-island | island | 30 | 6.3 | 20.9 | 7 | 25.5 | 83 |  | 6.0 | 26.5 |
+| scilly | st-marys-island | island | 50 | 17.7 | 17.8 | 9 | 33.5 | 398 |  | 17.5 | 22.7 |
+| scilly | hugh-town | town | 10 | 1.6 | -3.0 | 105 | 35.1 | 391 | OFF | 1.6 | none held |
+| scilly | star-castle | castle | 40 | 0.1 | 41.6 | 9 | 43.3 | 78 |  | 6.3 | 48.2 |
+| scilly | peninnis-head | headland | 30 | -10.8 | 19.6 | 8 | 31.8 | 394 |  | -11.1 | water |
+| scilly | peninnis-mill | mill | 45 | 0.0 | 1.7 | 8 | 32.1 | 214 |  | 0.1 | none held |
+| scilly | st-martins-daymark | beacon | 67 | 0.5 | -3.0 | 125 | 36.9 | 271 | OFF | 0.6 | none held |
+| scilly | st-martins-island | island | 45 | 1.2 | -3.0 | 334 | 15.6 | 394 | OFF | 1.2 | none held |
+| scilly | hangman-island | island | 15 | 0.3 | -3.0 | 194 | 35.7 | 327 | OFF | 0.3 | none held |
+| scilly | samson | island | 40 | 2.0 | 10.4 | 7 | 34.4 | 135 |  | 2.3 | none held |
+| scilly | annet | island | 18 | 0.9 | -2.9 | 76 | 7.9 | 398 | OFF | 0.9 | none held |
+| scilly | nornour | island | 25 | 0.1 | -3.0 | 213 | 5.9 | 238 | OFF | 0.1 | none held |
+| scilly | tresco | island | 40 | 11.3 | 5.3 | 9 | 36.4 | 162 |  | 11.4 | 12.2 |
+| scilly | round-island-scilly | island | 40 | 0.1 | -3.0 | 73 | 36.8 | 170 | OFF | 0.1 | none held |
+| brest-iroise | le-conquet | place | 15 | 17.2 | 27.2 | 8 | 31.4 | 398 |  | 17.0 | 34.7 |
+| brest-iroise | kermorvan-point | headland | 15 | 1.9 | -3.5 | 43 | 27.0 | 396 |  | 1.9 | none held |
+| brest-iroise | st-mathieu-point | headland | 30 | 0.6 | 24.5 | 7 | 30.9 | 399 |  | 0.8 | none held |
+| brest-iroise | st-mathieu-light | light | 50 | 0.5 | 23.4 | 3 | 30.7 | 397 |  | 0.5 | none held |
+| brest-iroise | bertheaume-point | headland | 40 | 2.7 | -1.3 | 9 | 35.7 | 396 |  | 3.1 | none held |
+| brest-iroise | petit-minou | headland | 30 | 0.5 | -3.5 | 133 | 50.4 | 400 | OFF | 0.1 | none held |
+| brest-iroise | pointe-des-espagnols | headland | 50 | 0.8 | -3.5 | 54 | 76.1 | 353 |  | 0.4 | none held |
+| brest-iroise | portzic | headland | 40 | 3.9 | -1.5 | 20 | 54.8 | 302 |  | 4.1 | none held |
+| brest-iroise | brest-castle | castle | 40 | 0.1 | 18.2 | 5 | 44.6 | 308 |  | 7.8 | 18.6 |
+| brest-iroise | brest-town | town | 40 | 15.5 | 32.8 | 5 | 49.9 | 394 |  | 15.7 | 40.5 |
+| brest-iroise | camaret-town | town | 15 | 0.9 | -3.5 | 134 | 26.3 | 334 | OFF | 1.0 | none held |
+| brest-iroise | pointe-des-pezeaux | headland | 60 | 3.7 | -2.4 | 32 | 55.7 | 354 |  | 3.9 | none held |
+| roscoff | ile-de-batz | island | 30 | 3.7 | 12.5 | 9 | 27.7 | 200 |  | 3.5 | none held |
+| roscoff | roscoff | place | 15 | 3.9 | -4.6 | 125 | 7.6 | 271 | OFF | 4.0 | none held |
+| roscoff | roscoff-church | church | 40 | 12.0 | 4.3 | 5 | 8.3 | 360 |  | 12.0 | 14.1 |
+| roscoff | ile-verte-roscoff | island | 10 | 10.0 | -2.2 | 401 | 1.6 | 386 | OFF | 10.0 | 9.9 |
+| roscoff | perharidy-point | headland | 10 | -0.4 | 8.6 | 4 | 17.1 | 117 |  | -0.4 | water |
+
+### Sources
+
+Cited in `docs/references/Charts.md` ("The named heights the heights layer is checked
+against"): the Ordnance Survey's triangulation archive (OGL v3.0), IGN's geodetic sites and
+RGE ALTI (Licence Ouverte 2.0), and Imray 1874 for Pendennis. Nothing downloaded is
+committed.
+
+### Step 3's carried findings taken here (the lead's 2026-12-18, 06:32), and a correction
+
+**A correction to step 3's report.** Step 3's table gave the meetings within a level as
+4 → 0 and at the seam as 90 → 88. Those were counted by a version of `meetings()` from before
+its touch rule was final. Counted by the final code over every region:
+
+| drawing | within a level | at the seam | all |
+|---|---|---|---|
+| 2380f350's (old) | 2 | 95 | 97 |
+| 483fa9e7's (new) | 0 | 94 | 94 |
+
+The reader's 94 is the count, and no collinear overlap stands among them: a vertex on
+another's chord is already a touch. 2b-i's own redraw of channel-west leaves the seam at 94
+(channel-west 11).
+
+- **(i) a harbour patch's lines.** Truth 7-1003 counts each of the 120 harbour patches' level-3
+  lines and rings by name: a line belongs to the patch whose box, widened by 0.08°, holds
+  its centre, the nearest box's where two do. Each must stand within max(1, a twentieth) of
+  its count as built, and no patch may hold none. The reader's plant (the Goulet's 47 lines
+  and 45 rings removed) fails it.
+- **(iii) the pins "as built".** 7-991's table (7-981 before the lead's renumbering of 06:51) is re-recorded to the counts as built on 2b-i's
+  tree, and its band narrowed from max(2, a tenth) to max(1, a twentieth): catalan-coast's
+  four level-2 lines no longer pass at two. The seam is pinned at 94 within the same band,
+  where it had only a ceiling of 100.
+- **(ii) the double coast** where two regions overlap waits for the shore layers' return,
+  and **(iv)** Bas's least water is step 4's.
+
+7-991's pins (lines / rings) that move, as pinned → as built on 2b-i's tree. Channel-west's
+level 3 moves with 2b-i's own redraw; the rest were the twelve pins the reader found off.
+
+| region | level 2 | level 3 |
+|---|---|---|
+| channel-west | 1385 / 1350 → 1385 / 1346 | 555 / 531 → 559 / 534 |
+| channel-mid | 565 / 552 → 565 / 551 | 253 / 240 → 253 / 237 |
+| biscay-north | 652 / 628 → 652 / 623 | 166 / 145 → 166 / 145 |
+| portugal | 765 / 747 → 765 / 747 | 447 / 429 → 447 / 427 |
+| channel-east | 377 / 362 → 377 / 361 | 235 / 219 → 235 / 215 |
+| gulf-of-lion | 355 / 343 → 355 / 343 | 75 / 64 → 75 / 63 |
+| ligurian-sea | 858 / 838 → 858 / 837 | 195 / 181 → 195 / 181 |
+| catalan-coast | 4 / 1 → 4 / 1 | 29 / 25 → 29 / 24 |
+| sicily | 668 / 636 → 668 / 636 | 421 / 390 → 421 / 389 |
+
+### The moved days, line by line (the lead's 2026-12-18, 11:11)
+
+Every line that differs, the trunk's (76c976ea) beside 2b-i's, from each day sailed whole on
+both trees at seed 7, for the reader to read the day rather than re-derive it.
+
+### gate 5c, the merchant passage: 3,151 lines → 3,152; 36 lines out, 37 in
+
+Each block: the trunk's lines (−), then 2b-i's (+), as `tick` · actor · kind · text.
+
+```diff
+- 96840 · sim · lookout.sighting · The castle of Brest bearing NE by E, distant four leagues.
+
++ 97020 · sim · lookout.sighting · The castle of Brest bearing NE by E, distant four leagues.
+
+- 114300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Penaleuch point S, Petit Minou W by S, the castle of Brest NE; the lines met within five cables. 48° 21' N, 4° 33' W by the fix, good to two cables, the fix the poorer figure; the account kept, within half a cable of it.
++ 114300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Penaleuch point S, Petit Minou W by S, Brest NE; the lines met within five cables. 48° 21' N, 4° 33' W by the fix, good to three cables, the fix the poorer figure; the account kept, within half a cable of it.
+
+- 115500 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
++ 115500 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N by E, Petit Minou W; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 115800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 115800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N by E, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 116100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within two cables of it.
++ 116100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 116400 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within five cables. 48° 19' N, 4° 29' W by the fix, good to three cables, the fix the poorer figure; the account kept, within five cables of it.
++ 116400 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. The account moved a cable to the ESE: 48° 19' N, 4° 29' W by the fix, good to three cables.
+
+- 116700 · standing order 'pilot water' · bearing.taken · Penaleuch point bore WNW, two miles by estimation: the account kept.
++ 116700 · standing order 'pilot water' · bearing.taken · Penaleuch point bore WNW, two miles by estimation: the account moved a cable to the NNE.
+
+- 116700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
++ 116700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
+
+- 117000 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within two cables. The account moved a cable to the SE: 48° 20' N, 4° 30' W by the fix, good to two cables.
++ 117000 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 117600 · standing order 'pilot water' · bearing.taken · Penaleuch point bore WNW, two miles by estimation: the account kept.
++ 117600 · standing order 'pilot water' · bearing.taken · Penaleuch point bore WNW, two miles by estimation: the account moved a cable to the SSW.
+
+- 117600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
++ 117600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 117685 · sim · sounding · And a quarter fifteen; mud. Two fathoms of tide allowed by the epitome: thirteen fathoms and a half on the chart. The account kept.
++ 117685 · sim · sounding · And a quarter fifteen; mud. Two fathoms of tide allowed by the epitome: thirteen fathoms and a half on the chart. The account moved a cable to the N by E.
+
+- 118200 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
++ 118200 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 119700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within two cables of it.
++ 119700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
+
+- 120300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
++ 120300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N by E, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 121800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
++ 121800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 122100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
++ 122100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within half a cable of it.
+
+- 122400 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 122400 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N by E, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 122400 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
++ 122400 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 123300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 123300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within two cables of it.
+
+- 123600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 123600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 123900 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within two cables of it.
++ 123900 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 124800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
++ 124800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 125700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within half a cable of it.
++ 125700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 126000 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met in a point. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 126000 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met in a point. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 126000 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within eight cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within two cables of it.
++ 126000 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 126300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, Brest N by E, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 126300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 126600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
++ 126600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 126900 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
++ 126900 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within half a cable of it.
+
+- 127200 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within two cables of it.
++ 127200 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 127500 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within two cables of it.
++ 127500 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 127800 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
++ 127800 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 127800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met in a point. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
++ 127800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met in a point. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 128100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
++ 128100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
+
++ 128487 · standing order 'the mark in the Bay' · order.rejected · Standing order 'the mark in the Bay': order not carried out ('come to an anchor'): she is at anchor already, riding by the best bower
+
+- 129000 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within two cables of it.
++ 129000 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 129600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within five cables of it.
++ 129600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure: it stands five cables to the SE by S of the account, and the account, good to a cable, is the better figure; the account moved two cables to the SE.
+
+```
+
+### gate 5c, the naval cruise: 2,274 lines → 2,274; 7 lines out, 7 in
+
+Each block: the trunk's lines (−), then 2b-i's (+), as `tick` · actor · kind · text.
+
+```diff
+- 0 · sim · lookout.sighting · Drake's Island bearing NNW, distant a mile.
++ 0 · sim · lookout.sighting · Drake's Island bearing N by W, distant nine cables.
+
+- 1800 · standing order 'bearings' · bearing.taken · Drake's Island bore NNW, a mile by estimation: the account moved a cable to the SSW.
++ 1800 · standing order 'bearings' · bearing.taken · Drake's Island bore N by W, nine cables by estimation: the account kept.
+
+- 1800 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: the Shagstone SE, the Citadel N by E, Maker tower W by N; the lines met within a cable. The account moved a cable to the NE by N: 50° 21' N, 4° 09' W by the fix, good to a cable.
++ 1800 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: the Shagstone SE, the Citadel N by E, Maker tower W by N; the lines met within a cable. 50° 21' N, 4° 09' W by the fix, good to a cable; the account kept, within a cable of it.
+
+- 3600 · standing order 'bearings' · bearing.taken · Drake's Island bore NNW, a mile by estimation: the account kept.
++ 3600 · standing order 'bearings' · bearing.taken · Drake's Island bore N by W, nine cables by estimation: the account kept.
+
+- 5400 · standing order 'bearings' · bearing.taken · Drake's Island bore NNW, a mile by estimation: the account kept.
++ 5400 · standing order 'bearings' · bearing.taken · Drake's Island bore N by W, nine cables by estimation: the account kept.
+
+- 7200 · standing order 'bearings' · bearing.taken · Penlee Point bore W by S, two miles by estimation: the account moved two cables to the S by E.
++ 7200 · standing order 'bearings' · bearing.taken · Drake's Island bore N, two miles by estimation: the account moved a cable to the NE.
+
+- 7200 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: the Shagstone ESE, Drake's Island N by W, Penlee Point WSW; the lines met within two cables. The account moved two cables to the NE by E: 50° 20' N, 4° 09' W by the fix, good to a cable.
++ 7200 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: the Shagstone ESE, Drake's Island N by W, Penlee Point WSW; the lines met within two cables. The account moved a cable to the E: 50° 20' N, 4° 09' W by the fix, good to a cable.
+
+```
+
+### gate 6a, the schooner on an intent: 2,111 lines → 2,111; 35 lines out, 35 in
+
+Each block: the trunk's lines (−), then 2b-i's (+), as `tick` · actor · kind · text.
+
+```diff
+- 108060 · sim · lookout.sighting · The castle of Brest bearing NE by E, distant three leagues.
+
+- 108180 · sim · lookout.sighting · The Cock bearing NE by N, distant three miles: a danger.
++ 108180 · sim · lookout.sighting · The Cock bearing NE by N, distant two miles: a danger.
++ 108180 · sim · lookout.sighting · The castle of Brest bearing ENE, distant four leagues.
+
+- 108540 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: La Parquette NNE, St Matthew's light NNW, the Cock NNE; the lines met within a cable. 48° 18' N, 4° 45' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
++ 108540 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: La Parquette NNE, St Matthew's light NNW, the Monks NW; the lines met within a cable. The account moved a cable to the NNW: 48° 18' N, 4° 45' W by the fix, good to a cable.
+
+- 108780 · sim · lookout.closing · The Cock bearing NNE, steady and closing: distant three miles.
++ 108780 · sim · lookout.closing · The Cock bearing NNE, steady and closing: distant two miles.
+
+- 108840 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: La Parquette N by E, St Matthew's light NW by N, the Cock NNE; the lines met in a point. 48° 18' N, 4° 45' W by the fix, good to a cable; the account kept, within a cable of it.
++ 108840 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: La Parquette N by E, St Matthew's Point NW by N, Point Bertheaume NE by N; the lines met in a point. 48° 18' N, 4° 45' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
+
+- 109140 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: La Parquette N, St Matthew's light NW, the Cock NNE; the lines met within a cable. The account moved a cable to the WNW: 48° 18' N, 4° 44' W by the fix, good to a cable.
++ 109140 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: La Parquette N, the Cock NNE, St Matthew's light NW by N; the lines met within a cable. 48° 18' N, 4° 44' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
+
+- 109740 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: La Parquette NW by W, the Cock N by W, St Matthew's light WNW; the lines met within a cable. 48° 19' N, 4° 43' W by the fix, good to a cable; the account kept, within half a cable of it.
++ 109740 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: the Cock N by W, La Parquette NW by W, Point Bertheaume NE by N; the lines met within two cables. 48° 19' N, 4° 43' W by the fix, good to a cable, the fix the poorer figure; the account kept, within half a cable of it.
+
+- 109740 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: La Parquette NW by W, the Cock N, St Matthew's light WNW; the lines met within a cable. 48° 19' N, 4° 43' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
++ 109740 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: the Cock N by W, La Parquette NW by W, Point Bertheaume NNE; the lines met in a point. The account moved a cable to the S by E: 48° 19' N, 4° 43' W by the fix, good to a cable.
+
+- 109740 · captain's rule 'on passage' · helm.set · Shaped a course for the road of Bertheaume: NE by N by account, 2 miles; the line passes the Buzec within three cables and the Cock within seven cables and the line passes the shore under Point Bertheaume within a cable. Allowing the flood, three quarters of a knot to the NE by N, steer NE by N to make it good; the allowance holds till the tide turns, about a quarter to five in the afternoon. Helm ordered: steer NE by N (35°).
++ 109740 · captain's rule 'on passage' · helm.set · Shaped a course for the road of Bertheaume: NE by N by account, 2 miles; the line passes the Buzec within three cables, the Cock within seven cables and La Parquette within nine cables and the line passes the shore under Point Bertheaume within a cable. Allowing the flood, three quarters of a knot to the NE by N, steer NE by N to make it good; the allowance holds till the tide turns, about a quarter to five in the afternoon. Helm ordered: steer NE by N (32°).
+
+- 109786 · sim · helm.steady · Steady on NE by N (35°).
+- 109786 · standing order 'trim to the course' · order.accepted · By standing order 'trim to the course': trimming sails.
+- 109786 · standing order 'trim to the course' · sail.trimmed · Two yards to be braced to the wind, 51° on the larboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail and the jib; the sheet of the fore staysail stands as trimmed.
+- 109787 · sim · evolution.waiting · Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+- 109787 · sim · evolution.waiting · Not hands enough on deck to brace the fore topgallant yard; the watch is trimming the foresail, the mainsail and the fore staysail and at other work.
+- 109787 · sim · evolution.waiting · Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+- 109788 · sim · evolution.short_handed · Only four hands to the fore topsail yard; the rest are trimming the foresail, the mainsail and the jib.
++ 109748 · sim · ship.leeway · Leeway 3° to starboard.
++ 109790 · sim · helm.steady · Steady on NE by N (32°).
++ 109790 · standing order 'trim to the course' · order.accepted · By standing order 'trim to the course': trimming sails.
++ 109790 · standing order 'trim to the course' · sail.trimmed · Braced two yards to the wind, 49° on the larboard bow; trimming the sheets of the foresail, the mainsail and the jib; the sheet of the fore staysail stands as trimmed.
++ 109791 · sim · evolution.short_handed · Only four hands to the fore topsail yard; the rest are trimming the foresail, the mainsail and the jib.
++ 109791 · sim · evolution.waiting · Bracing the yards: not hands enough for all at once; the watch takes them in turn.
++ 109791 · sim · evolution.waiting · Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+
+- 109823 · sim · sail.trimmed · Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 22° to 25° off the centreline.
++ 109823 · sim · sail.trimmed · Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 20° to 23° off the centreline.
+
+- 109895 · sim · evolution.started · Man the jib sheet.
+- 109920 · sim · port.pilot_warns · The pilot warns: the Buzec seven cables ahead, on the starboard bow; leave it to starboard, the deeper water is to larboard.
+- 109938 · sim · sail.trimmed · Trimmed the sheets of the foresail, the mainsail and the jib; 24° to 27° off the centreline.
++ 109897 · sim · evolution.started · Man the jib sheet.
++ 109899 · sim · ship.leeway · Leeway 2° to starboard.
++ 109941 · sim · sail.trimmed · Trimmed the sheets of the foresail, the mainsail and the jib; 22° to 26° off the centreline.
+
++ 110160 · sim · lookout.land_ahead · Land ahead, fine on the larboard bow, seven cables: she is standing into it.
+
+- 110185 · sim · ship.leeway · Leeway 3° to starboard.
+- 110220 · sim · lookout.land_ahead · Land ahead, on the starboard bow, six cables: she is standing into it.
+- 110220 · sim · port.pilot_warns · The pilot warns: shoal water, one fathom, four cables ahead; the deeper water is to starboard.
++ 110185 · sim · ship.leeway · Leeway 4° to starboard.
++ 110220 · sim · port.pilot_warns · The pilot warns: the shore four cables ahead; the deeper water is to starboard.
+
+- 110280 · standing order 'pilot water' · bearing.taken · Point Bertheaume bore NNE, a mile by estimation: the account moved a cable to the W by S.
++ 110280 · standing order 'pilot water' · bearing.taken · Point Bertheaume bore NE by N, a mile by estimation: the account moved a cable to the W by S.
+
+- 110305 · sim · evolution.step · Stand clear of the cable; stream the buoy; let go the best bower! Let go in ten fathoms.
+- 110305 · sim · ship.anchored · The best bower let go in ten fathoms; veering to fifty-one fathoms, five times the depth.
++ 110304 · sim · evolution.step · Stand clear of the cable; stream the buoy; let go the best bower! Let go in ten fathoms.
++ 110304 · sim · ship.anchored · The best bower let go in ten fathoms; veering to fifty-one fathoms, five times the depth.
+
+- 110353 · sim · evolution.step · Veered to fifty-one fathoms; brail up the spanker.
+- 110550 · sim · evolution.step · Brought up. Stations for furling sail; square the yards.
+- 110880 · sim · motion.change · Pitching a little.
+- 111238 · sim · ship.brought_up · Brought up by the best bower in ten fathoms and a half, fifty-one fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+- 111238 · sim · crew.piped_down · Piped down; the larboard watch has the deck.
++ 110352 · sim · evolution.step · Veered to fifty-one fathoms; brail up the spanker.
++ 110547 · sim · evolution.step · Brought up. Stations for furling sail; square the yards.
++ 110820 · sim · motion.change · Pitching a little.
++ 111235 · sim · ship.brought_up · Brought up by the best bower in ten fathoms and a half, fifty-one fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
++ 111235 · sim · crew.piped_down · Piped down; the larboard watch has the deck.
+
+- 111660 · sim · reckoning.noon · Noon. Latitude by observation 48° 16' N; the reckoning was 48° 20' N: the account kept. Course made good since yesterday S by E, 144 miles. Longitude by account 4° 42' W. The day's work carried the master's tide by the directions and the epitome.
++ 111660 · sim · reckoning.noon · Noon. Latitude by observation 48° 16' N; the reckoning was 48° 20' N: the account kept. Course made good since yesterday S by E, 144 miles. Longitude by account 4° 43' W. The day's work carried the master's tide by the directions and the epitome.
+
+- 115860 · sim · lookout.sail_lost · The sail on the larboard quarter is out of sight.
++ 115800 · sim · lookout.sail_lost · The sail on the larboard quarter is out of sight.
+
+- 120068 · sim · boat.ashore · The long-boat landed at the quay below the castle of Brest.
++ 120089 · sim · boat.ashore · The long-boat landed at the quay below the castle of Brest.
+
+- 120968 · sim · boat.returning · The long-boat shoved off from the quay.
++ 120989 · sim · boat.returning · The long-boat shoved off from the quay.
+
+```
+
+### truth 78, the fake captain's merchant passage: 3,163 lines → 3,164; 36 lines out, 37 in
+
+Each block: the trunk's lines (−), then 2b-i's (+), as `tick` · actor · kind · text.
+
+```diff
+- 96840 · sim · lookout.sighting · The castle of Brest bearing NE by E, distant four leagues.
+
++ 97020 · sim · lookout.sighting · The castle of Brest bearing NE by E, distant four leagues.
+
+- 114300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Penaleuch point S, Petit Minou W by S, the castle of Brest NE; the lines met within five cables. 48° 21' N, 4° 33' W by the fix, good to two cables, the fix the poorer figure; the account kept, within half a cable of it.
++ 114300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Penaleuch point S, Petit Minou W by S, Brest NE; the lines met within five cables. 48° 21' N, 4° 33' W by the fix, good to three cables, the fix the poorer figure; the account kept, within half a cable of it.
+
+- 115500 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
++ 115500 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N by E, Petit Minou W; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 115800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 115800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N by E, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 116100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within two cables of it.
++ 116100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 116400 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within five cables. 48° 19' N, 4° 29' W by the fix, good to three cables, the fix the poorer figure; the account kept, within five cables of it.
++ 116400 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. The account moved a cable to the ESE: 48° 19' N, 4° 29' W by the fix, good to three cables.
+
+- 116700 · standing order 'pilot water' · bearing.taken · Penaleuch point bore WNW, two miles by estimation: the account kept.
++ 116700 · standing order 'pilot water' · bearing.taken · Penaleuch point bore WNW, two miles by estimation: the account moved a cable to the NNE.
+
+- 116700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
++ 116700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
+
+- 117000 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within two cables. The account moved a cable to the SE: 48° 20' N, 4° 30' W by the fix, good to two cables.
++ 117000 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 117600 · standing order 'pilot water' · bearing.taken · Penaleuch point bore WNW, two miles by estimation: the account kept.
++ 117600 · standing order 'pilot water' · bearing.taken · Penaleuch point bore WNW, two miles by estimation: the account moved a cable to the SSW.
+
+- 117600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
++ 117600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 117685 · sim · sounding · And a quarter fifteen; mud. Two fathoms of tide allowed by the epitome: thirteen fathoms and a half on the chart. The account kept.
++ 117685 · sim · sounding · And a quarter fifteen; mud. Two fathoms of tide allowed by the epitome: thirteen fathoms and a half on the chart. The account moved a cable to the N by E.
+
+- 118200 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
++ 118200 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 119700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within two cables of it.
++ 119700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
+
+- 120300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
++ 120300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N by E, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 121800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
++ 121800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 122100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
++ 122100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within half a cable of it.
+
+- 122400 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 122400 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N by E, Petit Minou W by N; the lines met within four cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 122400 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
++ 122400 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 123300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 123300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within two cables of it.
+
+- 123600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 123600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 123900 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within two cables of it.
++ 123900 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 124800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
++ 124800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 125700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within half a cable of it.
++ 125700 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 126000 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met in a point. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 126000 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met in a point. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 126000 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within eight cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within two cables of it.
++ 126000 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 126300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, Brest N by E, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
++ 126300 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within three cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 126600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
++ 126600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within two cables. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 126900 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
++ 126900 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within half a cable of it.
+
+- 127200 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within two cables of it.
++ 127200 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within seven cables. 48° 20' N, 4° 30' W by the fix, good to four cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 127500 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within two cables of it.
++ 127500 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within five cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within two cables of it.
+
+- 127800 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
++ 127800 · standing order 'bearings' · reckoning.fix · Fixed by cross bearings: Portzic NW by N, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 127800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met in a point. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
++ 127800 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met in a point. 48° 20' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within three cables of it.
+
+- 128100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
++ 128100 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, the castle of Brest N, Petit Minou W by N; the lines met within a cable. 48° 20' N, 4° 30' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
+
++ 128487 · standing order 'the mark in the Bay' · order.rejected · Standing order 'the mark in the Bay': order not carried out ('come to an anchor'): she is at anchor already, riding by the best bower
+
+- 129000 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within two cables of it.
++ 129000 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N by E, Petit Minou W by N; the lines met within six cables. 48° 20' N, 4° 30' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
+
+- 129600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure; the account kept, within five cables of it.
++ 129600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure: it stands five cables to the SE by S of the account, and the account, good to a cable, is the better figure; the account moved two cables to the SE.
+
+```
