@@ -236,6 +236,14 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
     assert "game/docs/references/licences/" in said
     assert "under the PolyForm Noncommercial License 1.0.0." in said
     assert "Its terms and its notice are the file LICENSE beside the game's README" in said
+    # it claims no more of the sources than is so (the lead's reader at the credits' gate,
+    # 21 December 2026: a source the tides use is in no manifest yet, and the notice said
+    # each was named there): the source is named in the notice itself, and on the credits tab
+    assert "each is named, with its licence" not in said
+    assert "Puertos del Estado" in said and "REDMAR" in said
+    tab = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
+    assert "Puertos del Estado" in tab and "REDMAR" in tab
+    assert "each licence's own text is kept" not in tab
 
 
 # The text files of the game a download ships, read for what they say of its licence: the
