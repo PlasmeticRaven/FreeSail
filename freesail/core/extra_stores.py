@@ -179,6 +179,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
         WANTING,
         "her yards braced up for the helm: a square sail set, no anchor down, no helm work on",
     ),
+    ("freesail.evolutions.scripts", "'hauled_for_helm'"): (WORLD, "lateens"),
     ("freesail.evolutions.scripts", "'hove_to'"): (
         WANTING,
         "a ship hove to and held so at the checkpoint",

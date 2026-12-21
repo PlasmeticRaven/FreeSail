@@ -18,7 +18,8 @@ under her lug); a shot hole plugged (`plugs_world`: the carpenter's store of plu
 opened, package 138's carried fault 123); a boarding (`boarding_world`: a French
 frigate grappled and her deck boarded, the fight on, carried fault 142); and the everyday
 orders (`orders_world`: the well sounded, cleared for action, hove to and filled away,
-the colours struck, carried fault 142's guard). The list is
+the colours struck, carried fault 142's guard); and a lateen ship kept full and by
+(`lateens_world`: her sheets hauled in for the helm, package 90, X-9). The list is
 written from a long census (`LIST_RUN_S`, two hours of each scenario, where the
 fishermen's gear is out and the people's needs have come due) and the kin of every class
 it meets (`kin`); truth 7-606 (`tests/test_known_truths.py`) takes the short one
@@ -157,6 +158,7 @@ def jobs(run_s: int = LIST_RUN_S) -> list[tuple]:
         out += [("scenario", path.name, seconds) for seconds in sorted({RUN_S, run_s})]
     out += [("world", i) for i in range(len(WORLDS))]
     out += [("wardroom",), ("practice",), ("boat",), ("plugs",), ("boarding",), ("orders",)]
+    out += [("lateens",)]
     return out
 
 
@@ -407,6 +409,29 @@ def orders_world():
     return world
 
 
+def lateens_world():
+    """The tartane under plain sail in a working breeze, trimmed and then kept full and by, her
+    whole lateens' sheets hauled in for the helm by the watch (package 90, X-9): the memo of it
+    is no other world's of the census (carried fault 142's guard); fifty minutes."""
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    world = make_world(
+        7,
+        str(ROOT / "data" / "ships" / "tartane.yaml"),
+        Scenario(wind_speed_kn=12.0, ship_heading_deg=292.5, ship_speed_kn=5.0),
+    )
+    for order, then in (
+        ("call all hands", 1),
+        ("set plain sail", 1800),
+        ("trim sails", 300),
+        ("full and by", 900),
+    ):
+        world.submit(order)
+        world.run(then)
+    return world
+
+
 def census_of_orders():
     from freesail.core import replay
 
@@ -451,6 +476,7 @@ MADE = {
     "plugs": ("a shot hole plugged", plugs_world),
     "boarding": ("a boarding", boarding_world),
     "orders": ("the everyday orders", orders_world),
+    "lateens": ("a lateen ship kept full and by", lateens_world),
 }
 
 

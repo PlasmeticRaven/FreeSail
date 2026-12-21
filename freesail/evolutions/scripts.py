@@ -206,6 +206,46 @@ def close_hauled_true_angle(ship: Ship) -> float:
     return float(ship.extra.get("close_hauled_angle", 6 * POINT))
 
 
+# A whole lateen lies a point nearer the wind than the rest of a ship's canvas (package 90, X-9;
+# carried fault 160; the owner's note of play of 21 December: "full and by, and trim for close
+# hauled, only brings the xebec barely close hauled, if at all"). Measured on the model, each
+# file steered at a fixed angle off a steady true wind under `trim sails` (docs/dev/TuningNotes.md,
+# "X-9"): the xebec makes her best way to windward at 50 to 55 degrees off, the tartanes at 60,
+# the polacres at 60 to 65, against six points (67.5) for every rig before. JUDGEMENT read from
+# that measure: five points for her whole lateens' share of the canvas set, six for the rest.
+LATEEN_CLOSE_HAULED_POINT = POINT
+
+
+def close_hauled_by_her_canvas(ship: Ship) -> float:
+    """The angle off the true wind her own canvas lies at close-hauled (radians): her
+    `close_hauled_true_angle`, less a point (`LATEEN_CLOSE_HAULED_POINT`) for the share of the
+    canvas set, by area, that is whole lateens (`is_whole_lateen`): five points for the xebec
+    under her lateens alone, about five and a half for the tartane and the polacre under plain
+    sail. A ship with no whole lateen set is close-hauled where she was, six points (package 90,
+    X-9). Read by `trim for close hauled` and by the watch that hauls her sheets in for
+    the helm full and by (`_haul_lateens_in_for_the_helm`); every other reading of the
+    close-hauled point is `close_hauled_true_angle`'s."""
+    lateen = rest = 0.0
+    for sl in ship.sails.values():
+        if not sl.is_set:
+            continue
+        area = max(float(sl.area_m2), 0.0)
+        if is_whole_lateen(sl):
+            lateen += area
+        else:
+            rest += area
+    base = close_hauled_true_angle(ship)
+    if lateen <= 0.0:
+        return base
+    return base - LATEEN_CLOSE_HAULED_POINT * lateen / (lateen + rest)
+
+
+def whole_lateens_set(ship: Ship) -> list[Sail]:
+    """Her whole lateens set and whole (`is_whole_lateen`), in her file's order."""
+    sails = ship.sails.values()
+    return [sl for sl in sails if sl.is_set and not sl.wrecked and is_whole_lateen(sl)]
+
+
 def head_sails(ship: Ship) -> list[Sail]:
     """The head sails set: jib-headed sails with sheets, forward of the foremost mast (the
     jibs and the fore staysails), in the ship file's order (package 32e)."""
@@ -2177,12 +2217,39 @@ class CourseToSteer:
         }
 
 
+def true_wind_off(ship: Ship) -> float:
+    """The true wind's angle off her bow (radians, unsigned) as her deck reckons it: the apparent
+    wind she has less the wind of her own way, as `orders.verbs.point_wind` takes it."""
+    d = ship.dyn
+    ahead = d.apparent_wind_speed * math.cos(d.apparent_wind_angle) - max(d.u, 0.0)
+    abeam = d.apparent_wind_speed * math.sin(d.apparent_wind_angle)
+    return abs(math.atan2(abeam, ahead))
+
+
+# The wind no further aft than the beam: by the wind enough to go about (package 90, X-9; the lead's
+# nudge 298). Measured (docs/dev/TuningNotes.md, "X-9"), thirteen files ordered to tack from half a
+# point before the beam to three points abaft it, steady and in gusts: none missed stays with the
+# wind abeam or before it; the xebecs missed three of eight at half a point abaft, and every one
+# from a point and a half abaft
+ABEAM = math.pi / 2
+
+
+def _wind_abaft_the_beam(ship: Ship) -> bool:
+    """Whether the true wind is abaft her beam (`true_wind_off`): too far off the wind to stay from,
+    whatever her sheets say. A sail's luff is read as it is sheeted, so that a ship with her sheets
+    eased for a reach was read as by the wind at 124 degrees off, put about, and missed stays."""
+    return true_wind_off(ship) > ABEAM
+
+
 def _by_the_wind_now(ship: Ship) -> bool:
     """Her apparent wind no further aft than her close-hauled angle and the tack's
-    allowance (`evolutions.runner`, `close_hauled()`): by the wind to go about."""
+    allowance (`evolutions.runner`, `close_hauled()`), and the true wind not abaft her beam: by
+    the wind to go about."""
     luff = float(ship.extra.get("luff_angle", units.deg_to_rad(45.0)))
     target = luff + units.deg_to_rad(5.0)
-    return abs(ship.dyn.apparent_wind_angle) - target <= BY_THE_WIND_ALLOWANCE
+    if abs(ship.dyn.apparent_wind_angle) - target > BY_THE_WIND_ALLOWANCE:
+        return False
+    return not _wind_abaft_the_beam(ship)
 
 
 def _end_on_course(ship: Ship, steer: CourseToSteer, heading: float, full_and_by: bool) -> None:
@@ -2598,8 +2665,15 @@ class TackScript(Script):
         up and braced up first and then put about as from close-hauled: Luce's tack
         begins by the wind (1866, ch. XXIV, 'Tacking'), and the tack ordered by its own
         word is refused off the wind ("bring her by the wind before going about",
-        `tack.yaml`); bringing her to it first for a course is judgement."""
-        if self.steer is None or not self.steer.given or _by_the_wind_now(self.ship):
+        `tack.yaml`); bringing her to it first for a course is judgement.
+
+        So is a tack ordered by its own word and let through with the true wind abaft her beam,
+        her sheets eased for a reach (package 90, X-9; the lead's nudge 298): the refusal reads her
+        luff as she is sheeted, and passed her. Before, she was put about from there and missed
+        stays, the owner's xebec every time. Every ship refused is refused as she was."""
+        given = self.steer is not None and self.steer.given
+        ready = _by_the_wind_now(self.ship) if given else not _wind_abaft_the_beam(self.ship)
+        if ready:
             self._ready_about()
             return
         self.t = 0.0
@@ -2633,6 +2707,8 @@ class TackScript(Script):
             self.by_wind_drawn = True
             sign = 1.0 if ship.dyn.tack == "starboard" else -1.0
             sails = head_sails(ship) + boom_sails(ship) + shifted_sails(ship)
+            # her whole lateens with them (package 90, X-9), which were left eased for the reach
+            sails += [sl for sl in whole_lateens_set(ship) if sl not in sails]
             draw_sheets(
                 ship, sails, _lee_name(sign), full_and_by_apparent(ship, wind, ship.dyn.speed)
             )
@@ -10327,14 +10403,17 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
     manoeuvre in hand, not lying to and free of the anchor and the ground, has her boxed
     off (`BoxOffScript`), once an episode, with a line that says why."""
     dyn = ship.dyn
-    if dyn.helm_mode is not HelmMode.FULL_AND_BY:
-        return
     st = ship.extra.get("hull")
+    if dyn.helm_mode is not HelmMode.FULL_AND_BY:
+        if st is not None:
+            st.extra.pop("hauled_for_helm", None)
+        return
     if st is None:
         return
     aback = float(getattr(st, "seconds_aback", 0.0))
     memo = st.extra
     _brace_up_for_the_helm(ship, runner, memo)
+    _haul_lateens_in_for_the_helm(ship, runner, memo)
     if dyn.u < -units.knots_to_ms(IN_IRONS_KN):
         memo["in_irons_s"] = float(memo.get("in_irons_s", 0.0)) + dt
     else:
@@ -10418,6 +10497,68 @@ def _brace_up_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any]) -> Non
         f"up for the helm. {text}",
         ship.name,
         {"luff_deg": round(math.degrees(float(luff)), 1)},
+    )
+
+
+# A sheet of a ship with whole lateens set stands eased this much beyond its trim for her
+# close-hauled point before the watch hauls it in for the helm kept full and by (package 90, X-9):
+# two degrees, twice the trim's own tolerance (`orders.verbs.SHEET_TRIM_TOLERANCE`). JUDGEMENT.
+HAUL_FOR_HELM_RAD = units.deg_to_rad(2.0)
+
+
+def _haul_lateens_in_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any]) -> None:
+    """Full and by, a ship with whole lateens set, her sheets eased for a wider wind (package 90,
+    X-9; carried fault 160). The helmsman keeps her at her sails' luff and its margin
+    (`physics.hull`'s `full_and_by_angle`), and a lateen's luff is its sheet's angle and its
+    cloth's, so that a sheet eased for a reach keeps her off the wind: the owner found the xebec
+    "barely close hauled, if at all", and off a broad reach she was kept at 95 to 114 degrees and
+    missed stays from there. The watch hauls in each sheet so eased to its trim for her
+    close-hauled point by her own canvas, at the way she has (`orders.verbs.haul_in_for_the_helm`),
+    as it braces a square rig's yards up for him (`_brace_up_for_the_helm`), with no manoeuvre and
+    no work on those sails in hand, not lying to, free of the anchor and the ground.
+
+    Every fore-and-aft sail set is hauled, her jib with her lateens: with the lateens alone in, the
+    tartane's jib left eased, her after canvas drove her up into the wind off a broad reach and she
+    lay at 35 degrees with a knot of way. Her trim for the point comes in as she gathers way, and
+    she is hauled again as it does: hauled once, for the knot of way she had as she came round, the
+    xebec lay at 83 degrees. Said once for each time she is put full and by. A rig whose helmsman
+    takes his mark from a square sail (`helm_mark`: the polacre's) is left to that mark. JUDGEMENT;
+    the measure is in docs/dev/TuningNotes.md, "X-9"."""
+    if not whole_lateens_set(ship) or isinstance(ship.extra.get("helm_mark"), int | float):
+        return
+    if "hove_to" in ship.extra or ship.extra.get("aground"):
+        return
+    tackle = ship.extra.get("ground_tackle")
+    if tackle is not None and any(a.down for a in tackle.anchors):
+        return
+    from freesail.orders import verbs  # local import: the orders read the scripts
+
+    eased = verbs.eased_for_the_helm(ship, HAUL_FOR_HELM_RAD)
+    if not eased:
+        return
+    sheeted = {sl.id for sl in ship.sails.values() if sl.is_set and sl.is_fore_and_aft}
+    for inst in getattr(runner, "instances", None) or ():
+        if inst.evo.id in HELM_MANOEUVRES or inst.evo.id in ("box_off", "brace", "trim_sails"):
+            return
+        if inst.subject_id in sheeted:
+            return  # a sheet, or other work on one of these sails, in hand
+    # hauled again as she gathers way and her trim for the point comes in, and said once
+    said = bool(memo.get("hauled_for_helm"))
+    memo["hauled_for_helm"] = True
+    try:
+        text = verbs.haul_in_for_the_helm(ship, eased)
+    except OrderError as e:
+        ship.note("notable", "evolution.failed", f"Could not haul in for the helm: {e}", ship.name)
+        return
+    if said:
+        return
+    ship.note(
+        "notable",
+        "helm.haul_in",
+        f"Her sheets are eased for a wider wind and she is kept full and by: haul in for the "
+        f"helm. {text}",
+        ship.name,
+        {"sails": [sl.id for sl in eased]},
     )
 
 

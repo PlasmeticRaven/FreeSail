@@ -245,7 +245,7 @@ trim sails
 
 | Order | The point | The true wind off her bow |
 |---|---|---|
-| `trim for close hauled` | by the wind, full and by | six points: the period's trim by level (above), whatever her way |
+| `trim for close hauled` | by the wind, full and by | six points: the period's trim by level (above), whatever her way; a whole lateen lies a point nearer, so a xebec under her lateens is trimmed for five, a tartane or a polacre under plain sail for about five and a half |
 | `trim for the wind abeam` | a reach | eight points |
 | `trim for the wind large` (or `for the wind on the quarter`) | the wind free, on the quarter | twelve points |
 | `trim to run` (or `trim for a run`) | before the wind | sixteen points: the yards square |

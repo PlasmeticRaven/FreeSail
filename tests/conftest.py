@@ -1114,6 +1114,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_its_cause",
         "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"
         "_under_her_lateens",
+        # package 90, X-9 (the lead's nudge 295): each of the nine square rigs by the wind under two
+        # orders in two winds, eight to seventeen seconds on two loaded workers, 2026-12-21
+        "test_lateen_trim.py::test_x9_a_square_rig_lies_where_she_did",
     }
 )
 
@@ -1354,6 +1357,12 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_lateen_gale.py::test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the"
         "_ones_named",
         "test_sweeps.py::test_every_committed_ship_says_she_carries_none",
+        # package 90, X-9 (nudges 295 and 297): every file with no whole lateen close-hauled where
+        # she was, every square rig named, and the reef refused naming the shift that shortens
+        "test_lateen_trim.py::test_x9_no_ship_without_a_whole_lateen_has_another_point",
+        "test_lateen_trim.py::test_x9_the_square_rigged_files_are_the_ones_named",
+        "test_lateen_trim.py::test_297_on_every_file_a_sail_with_no_bands_names_a_shift_only_where_one"
+        "_serves",
     }
 )
 
