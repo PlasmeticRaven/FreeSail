@@ -31,6 +31,7 @@ ADMITTED: frozenset[tuple[str, str]] = frozenset(
         ("freesail.agents.model", "ToolCall"),
         ("freesail.agents.model", "Turn"),
         ("freesail.agents.seat", "PlayerSeat"),
+        ("freesail.combat.boarding", "Fight"),
         ("freesail.combat.guns", "Aim"),
         ("freesail.combat.guns", "Battery"),
         ("freesail.combat.guns", "Drill"),
