@@ -222,6 +222,22 @@ def _resolve(world: Any, who: str) -> dict[str, Any]:
             vessels = getattr(world, "vessels", None)
             vessel = vessels.get(hid) if vessels is not None else None
             if vessel is not None and not vessel.done:
+                # As on our own deck, a named officer sits at the post he
+                # already holds. Never treat that post as a disposable voice.
+                crew = getattr(vessel, "crew", None)
+                stations = getattr(crew, "stations", None)
+                if stations is not None:
+                    for name in stations.names():
+                        if name == DIRECTOR or stations.holder(name) is not other:
+                            continue
+                        if name == _voice_name(other) and stations.kind_of(name) == VOICE_KIND:
+                            break
+                        return {
+                            "ship": vessel.id,
+                            "vessel": vessel,
+                            "station": name,
+                            "what": f"the {name} of {vessel.name} ({other.name})",
+                        }
                 where = "aboard" if getattr(other, "aboard", True) else "ashore"
                 return {
                     "ship": vessel.id,
@@ -279,7 +295,8 @@ def seat_key(target: dict[str, Any]) -> str:
     from freesail.agents.agent import CAPTAIN
 
     if target.get("person"):
-        return f"{VOICE}/{target['station']}"
+        prefix = f"{target['ship']}/" if target.get("ship") else ""
+        return f"{VOICE}/{prefix}{target['station']}"
     if not target.get("ship"):
         return f"{OWN}/{target['station']}"
     if target["station"] == CAPTAIN:
@@ -404,7 +421,7 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             f"{held_words(world)})."
         )
     if target.get("person"):
-        _bind_voice(world, target)
+        _bind_voice(target["vessel"].crew if target.get("ship") else world, target)
     seat: dict[str, Any] = {"model": model, "budget": int(n), "unit": unit}
     seat["tick"] = world.clock.tick
     if key != target.get("ship"):  # wider than package 43's form: say where
@@ -452,7 +469,7 @@ def _target(world: Any, who: str) -> dict[str, Any]:
             _v, crew = station_world(world, vessel.id)
         except ValueError as e:
             raise _error(str(e)) from None
-        if target["station"] != CAPTAIN:
+        if target["station"] != CAPTAIN and not target.get("person"):
             _aboard_or_refuse(crew, target)
     elif not target.get("person"):
         _aboard_or_refuse(world, target)
@@ -596,7 +613,7 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
                 h.stand_down(note, by="the director")
                 stood = f"; {h.model_name or 'the station'} stood down"
             if k.startswith(f"{VOICE}/"):
-                _unbind_voice(world, _where(k, seat)[1], f"the director's seat given up ({note})")
+                _unbind_voice(world, seat, f"the director's seat given up ({note})")
         if held_by_owner:
             stood += NOT_THE_DIRECTORS.format(what=f"on {vessel.name}")
         _log(world, f"The seat on {vessel.name} given up ({note}).")
@@ -624,7 +641,7 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         h.stand_down(note, by="the director")
         stood = f"; {h.model_name or 'the station'} stood down"
     if target.get("person"):
-        _unbind_voice(world, target["station"], f"the director's seat given up ({note})")
+        _unbind_voice(world, seat, f"the director's seat given up ({note})")
     _log(world, f"The seat at {target['what']} given up ({note}).")
     return f"the director's seat at {target['what']} given up ({note}){stood}", {
         "station": target["station"],
@@ -632,9 +649,17 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     }
 
 
-def _unbind_voice(world: Any, name: str, why: str) -> None:
-    stations = getattr(world, "stations", None)
-    if stations is not None and name in stations.names():
+def _unbind_voice(world: Any, seat: dict[str, Any], why: str) -> None:
+    # A station name only has meaning on its own hull. Old seats may
+    # describe a regular officer as a voice. Leave that binding alone.
+    ship = seat.get("ship")
+    holder = world.hulls.get(ship) if ship else world
+    stations = getattr(holder, "stations", None)
+    name = seat.get("station") or ""
+    if stations is None or stations.kind_of(name) != VOICE_KIND:
+        return
+    binding = stations.binding(name)
+    if binding is not None and binding.person == seat.get("person"):
         stations.unbind(name, why=why, quiet=True, actor=VOICE_ACTOR)
 
 
@@ -779,7 +804,7 @@ def enforce(world: Any) -> None:
 
 def _end_voice(world: Any, key: str, seat: dict[str, Any], why: str) -> None:
     if key.startswith(f"{VOICE}/"):
-        _unbind_voice(world, str(seat.get("station") or ""), f"the director's seat ends: {why}")
+        _unbind_voice(world, seat, f"the director's seat ends: {why}")
 
 
 def _log(world: Any, text: str) -> None:

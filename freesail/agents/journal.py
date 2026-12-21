@@ -79,9 +79,31 @@ class JournalEntry:
         return d
 
 
-def _holder_name(world: Any, station: str) -> str:
-    """The name of the person the station is bound to now, or "" for nobody named (the
-    watcher's, a passenger's before anyone is aboard, a world with no people)."""
+def _person_key(world: Any, person: Any, *, claim: bool) -> str:
+    """Keep the first owner's historical key. A namesake gets his own book.
+
+    A home or post can change during a transfer. Keep the allocated key on
+    the person, never reconstruct it from his current ship or station.
+    """
+    name = str(getattr(person, "name", person) or "")
+    if not name or not hasattr(person, "_journal_key"):
+        return name  # an unnamed station or a ship's collective voice
+    if person._journal_key:
+        return person._journal_key
+    books = getattr(world, "person_journals", None) or {}
+    key = name
+    if getattr(books.get(key), "_claimed", False):
+        n = 2
+        while f"{name}#{n}" in books:
+            n += 1
+        key = f"{name}#{n}"
+    if claim:
+        person._journal_key = key
+    return key
+
+
+def _holder_key(world: Any, station: str, *, claim: bool) -> str:
+    """The journal key of the current holder, or empty for nobody named."""
     stations = getattr(world, "stations", None)
     if stations is None:
         return ""
@@ -89,7 +111,7 @@ def _holder_name(world: Any, station: str) -> str:
         person = stations.holder(station)
     except Exception:  # a people's build that cannot run binds nobody
         return ""
-    return str(getattr(person, "name", "") or "")
+    return _person_key(world, person, claim=claim)
 
 
 def journal_of(world: Any, station: str) -> Journal:
@@ -101,7 +123,7 @@ def journal_of(world: Any, station: str) -> Journal:
     save and `show the officer's journal` read) and by person (`World.person_journals`),
     the two names one object, re-pointed when the station's holder changes."""
     journals = world.agent_journals
-    who = _holder_name(world, station)
+    who = _holder_key(world, station, claim=True)
     if not who:
         return journals.setdefault(station, Journal(station))
     by_person = getattr(world, "person_journals", None)
@@ -114,21 +136,24 @@ def journal_of(world: Any, station: str) -> Journal:
         if journal is None or journal in by_person.values():
             journal = Journal(station)
         by_person[who] = journal
+    journal._claimed = True
     journals[station] = journal
     return journal
 
 
 def person_journal(world: Any, person: Any) -> Journal:
     """The journal of a person, whether or not he holds a station (package 52): his own,
-    kept by his name (`World.person_journals`), the same object `journal_of` gives the
+    kept under his own key (`World.person_journals`), the same object `journal_of` gives the
     station he is or will be bound to, so that what he said while nobody held him is in
     the journal the next holder reads back."""
     name = str(getattr(person, "name", person) or "")
     by_person = getattr(world, "person_journals", None)
     if by_person is None:  # a World from before package 45c (a checkpoint)
         by_person = world_of(world).person_journals = {}  # the World's (97)
-    journal = by_person.get(name)
+    key = _person_key(world, person, claim=True)
+    journal = by_person.get(key)
     if journal is not None:
+        journal._claimed = True
         return journal
     stations = getattr(world, "stations", None)
     for station in stations.names() if stations is not None else ():
@@ -136,24 +161,30 @@ def person_journal(world: Any, person: Any) -> Journal:
             holder = stations.holder(station)
         except Exception:  # a people's build that cannot run binds nobody
             holder = None
-        if holder is not None and holder.name == name:
-            return journal_of(world, station)  # his station's, now his by name
+        if holder is person or (isinstance(person, str) and getattr(holder, "name", "") == name):
+            return journal_of(world, station)
     journal = Journal(name)
-    by_person[name] = journal
+    journal._claimed = True
+    by_person[key] = journal
     return journal
 
 
 def journal_seen(world: Any, station: str) -> Journal | None:
     """The station's journal as `journal_of` finds it, or None when there is none yet; a
     read, which makes none."""
-    who = _holder_name(world, station)
+    who = _holder_key(world, station, claim=False)
     by_person = getattr(world, "person_journals", None) or {}
     if who and who in by_person:
         return by_person[who]
-    return world.agent_journals.get(station)
+    book = world.agent_journals.get(station)
+    if getattr(book, "_claimed", False) and who:
+        return None
+    return book
 
 
 class Journal:
+    _claimed = False  # old checkpoints have books indexed only by name
+
     def __init__(self, station: str):
         self.station = station
         self.entries: list[JournalEntry] = []

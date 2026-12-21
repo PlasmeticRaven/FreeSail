@@ -1059,7 +1059,7 @@ def _port_state(
 
 # `BoatState`'s fields of package 60's transfer (the company moved by the boat), left out of a
 # checkpoint while empty.
-_TRANSFER_FIELDS = ("hands", "joining", "loads", "load_no", "load_of")
+_TRANSFER_FIELDS = ("hands", "joining", "loads", "load_no", "load_of", "riders", "collecting")
 
 
 @dataclass
@@ -1103,6 +1103,10 @@ class BoatState:
     loads: tuple[tuple[tuple[Any, ...], tuple[Any, ...]], ...] = ()
     load_no: int = 0
     load_of: int = 0
+    # A visitor can share a post id with her host's officer. Keep the home
+    # company alongside each id for the whole crossing, including the return.
+    riders: tuple[tuple[str, str], ...] = ()
+    collecting: tuple[tuple[str, str], ...] = ()
 
     def __getstate__(self) -> dict[str, Any]:
         """Her state for a checkpoint, package 60's fields left out while they are empty (the

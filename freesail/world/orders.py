@@ -2969,7 +2969,6 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
 
     # judged only, nobody is drawn into the people: the man is named and no more
     person, words = _say_as_parts(world, body, draw=not judging())
-    people = world.people
     voice = isinstance(person, Voice)
     # a voice of the ship's own, or a person aboard her, speaks aboard her; ashore, he does not
     # (a man of the muster named and not yet drawn has no hull of his own to read: he is of
@@ -2984,6 +2983,11 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         hull=None if elsewhere else world,
         persons=[person] if elsewhere else (),
     )
+    # A station name is local to its hull. Carry the hull through delivery
+    # and give each receiving log only the names on that hull.
+    from freesail.world.hearing import own_hull, spot_of
+
+    remote: dict[Any, list[str]] = {}
     if voice and person.place == "masthead":
         # the lookout's hail from the masthead reaches the deck (package 66)
         place, where = "masthead", "from the masthead"
@@ -2994,9 +2998,9 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         where = place_words(place)
         heard = _hearers(world, place)
     elif person.aboard:
-        place = people.effective_place(person)
+        place = spot_of(world, person)[2]
         where = place_words(place)
-        heard = _hearers(world, place)
+        heard = _person_hearers(world, person, remote)
     else:
         ports = getattr(world, "dealings", None)
         port = ports.ports.get(person.port) if (ports is not None and person.port) else None
@@ -3006,7 +3010,7 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         # since package 84 (step 4) the stations of every hull and the persons of the one
         # registry at his place, so that a word said ashore reaches another ship's captain
         # landed there with the player's ship a day's sail off
-        heard = _hearers_ashore(world, person) if port is not None else []
+        heard = _person_hearers(world, person, remote) if port is not None else []
         near = port is not None and miles is not None and miles <= BOAT_REACH_NM
         if port is None or not (near or heard or _at_his_place(world, person)):
             at = f" at {port.name}, {miles:.0f} miles off" if (port and miles is not None) else ""
@@ -3037,20 +3041,28 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         )
     else:
         spoken = knowledge.said_at(world, person)
-    world.record(
-        Severity.NOTABLE,
-        PERSON_SPOKE_KIND,
-        line,
-        data={
-            "person": person.name,
-            "role": role,
-            "place": place,
-            "where": where,
-            "words": words,
-            "heard_by": names,
-            **spoken,
-        },
-    )
+    event_data = {
+        "person": person.name,
+        "role": role,
+        "place": place,
+        "where": where,
+        "words": words,
+        **spoken,
+    }
+    # The prompt's history reads the original line by said_at, even for a
+    # visitor. A local station must never wake on a remote namesake's word.
+    local = names
+    if remote:
+        local = [h.station.name for h in heard if own_hull(h.world) == own_hull(world)]
+    world.record(Severity.NOTABLE, PERSON_SPOKE_KIND, line, data={**event_data, "heard_by": local})
+    if not voice and person.aboard and person.hull != own_hull(world):
+        source = hulls.get(person.hull)
+        if source is not None:
+            remote.setdefault(source, [])
+    for hull, listeners in remote.items():
+        hull.record(
+            Severity.NOTABLE, PERSON_SPOKE_KIND, line, data={**event_data, "heard_by": listeners}
+        )
     person_journal(world, person).append(world, f"Said, {where}: {words}", kind=SAID_KIND)
     if not voice:
         # a free line in his mouth is his own act (package 84, step 4): the thing given,
@@ -3066,14 +3078,16 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     answered = answer_questions(world, person, words, where)
     # who heard it (package 66): the people within hearing by name, the stations held
     # among them, or nobody and where the stations held are
-    from freesail.world.hearing import heard_words, spot_of
+    from freesail.world.hearing import heard_words
 
     spot = (
         ("aboard", str(world.own.id), "quarterdeck")
         if place == "masthead"
         else spot_of(world, person)
     )
-    said = heard_words(world, spot, person, names, absent=_wanted(world))
+    said = heard_words(
+        world, spot, person, names, absent=_wanted(world), station_hulls=[h.world for h in heard]
+    )
     data: dict[str, Any] = {"person": person.name, "heard_by": names}
     if answered:
         data["answered"] = answered
@@ -3088,18 +3102,26 @@ def _at_his_place(world: Any, person: Any) -> bool:
     return bool(people_hearing(world, spot_of(world, person), exclude=person))
 
 
-def _hearers_ashore(world: Any, person: Any) -> list[Any]:
-    """The stations held whose person is at the same place ashore as `person` (package
-    66; the director's has no place)."""
+def _person_hearers(world: Any, person: Any, remote: dict[Any, list[str]]) -> list[Any]:
+    """Use actual locations, including visitors and people at a common quay."""
     from freesail.agents.agent import DIRECTOR
-    from freesail.world.hearing import spot_of, station_spot, stations_everywhere, within_hearing
+    from freesail.world.hearing import (
+        own_hull,
+        spot_of,
+        station_spot_on,
+        stations_everywhere,
+        within_hearing,
+    )
 
     here = spot_of(world, person)
-    return [
-        h
-        for w, h in stations_everywhere(world)
-        if h.station.name != DIRECTOR and within_hearing(here, station_spot(w, h.station.name))
-    ]
+    heard = []
+    for hull, h in stations_everywhere(world):
+        name = h.station.name
+        if name != DIRECTOR and within_hearing(here, station_spot_on(hull, name)):
+            heard.append(h)
+            if own_hull(hull) != own_hull(world):
+                remote.setdefault(hull, []).append(name)
+    return heard
 
 
 def _wanted(world: Any) -> Any:

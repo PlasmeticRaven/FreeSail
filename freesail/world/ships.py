@@ -877,6 +877,9 @@ class Vessel:
     # that was never one, and in a checkpoint from before. Left out of her saved forms while
     # None, so that none of them moves.
     prize: dict[str, Any] | None = None
+    # The requesting hull, for both the approach and keeping company. Empty for
+    # ordinary vessels and for boats in checkpoints predating this field.
+    pilot_client: str = ""
 
     def __getstate__(self) -> dict[str, Any]:
         """Her state for the checkpoint, her role only where a scenario gave her one
@@ -887,6 +890,8 @@ class Vessel:
             state.pop("role", None)
         if state.get("prize") is None:
             state.pop("prize", None)
+        if not state.get("pilot_client"):
+            state.pop("pilot_client", None)
         return state
 
     @property
@@ -1137,11 +1142,11 @@ class Vessel:
             keep_station(self, world, dt, wind_from, wind_kn)
             return
         if kind == "to_ship":
-            target = self._ship_target(world)
-            if target is None:
+            ship = self._ship_target(world)
+            if ship is None or ship.position is None:
                 self.plan.pop(0)
                 return
-            target = self._intercept(world, target)
+            target = self._intercept(ship, ship.position)
             # she runs in to a little under the hailing distance asked, so that a ship
             # under way is caught and not followed for ever at exactly that distance
             arrive_m = (float(leg[1]) if len(leg) > 1 else units.CABLE * 2.0) * ARRIVE_FRACTION
@@ -1183,11 +1188,12 @@ class Vessel:
         her at her own pace or the ship's and `COMPANY_CLOSING_KN` more, whichever is the
         greater. She keeps company until whoever gave her the leg gives her another (the
         pilot's boat, `ports.py`)."""
-        target = world.position
-        if target is None:
+        ship = self._ship_target(world) if self.pilot_client else world
+        if ship is None or ship.position is None:
             self.plan.pop(0)
             return
-        east, north = _ship_velocity(world)
+        target = ship.position
+        east, north = _ship_velocity(ship)
         ship_ms = math.hypot(east, north)
         bearing, distance = bearing_and_distance(self.position, target)
         if distance <= within_m:
@@ -1223,15 +1229,16 @@ class Vessel:
             self.position = self.position.advanced(east * dt, north * dt)
 
     def _ship_target(self, world: Any) -> Any:
-        """Where 'the ship' of a `to_ship` leg is: the player's own hull (whichever is
-        followed; package 84, step 10), or the hull a letter she carries is for
-        (`Message.to_hull`; package 84, step 9)."""
+        """The hull supplying both the position and the way for an interception.
+        A pilot's boat whose client is gone must never divert to the player."""
+        if self.pilot_client:
+            return world.hulls.get(self.pilot_client)
         to_hull = str(getattr(self.letter, "to_hull", "") or "") if self.letter is not None else ""
         hull = (getattr(world, "hulls", None) or {}).get(to_hull) if to_hull else None
         if hull is not None:
-            return hull.position
+            return hull
         players = getattr(world, "players", None)
-        return players.position if players is not None else world.position
+        return players if players is not None else world
 
     def _arrived(self, world: Any, leg: tuple[Any, ...]) -> None:
         kind = leg[0]
@@ -2598,7 +2605,7 @@ def _ship_speed_ms(ship: Any) -> float:
 
 
 def _ship_velocity(world: Any) -> tuple[float, float]:
-    """The player's ship's way over the ground, metres a second east and north (the
+    """The given hull's way over the ground, metres a second east and north (the
     truth, for the world's own vessels); nothing for a point ship or at anchor."""
     ship = world.ship
     dyn = getattr(ship, "dyn", None)

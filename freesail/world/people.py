@@ -402,6 +402,8 @@ class Person:
     up: bool = False  # called from his watch below: not asleep again until his watch
     outline: Outline | None = None
     station: str = ""
+    # A private journal follows its owner even when his name or post changes.
+    _journal_key: str = field(default="", compare=False, repr=False)
     # his hunger, thirst and fatigue (package 54; `world.needs.Needs`), made at the first
     # look: None for a person of a checkpoint from before, and until then
     needs: Any = None
@@ -631,6 +633,10 @@ class Registry:
             if hid not in self.hulls:
                 out.extend(persons)
         return out
+
+    def person_by_id(self, home: str, pid: str) -> Person | None:
+        """A post id belongs to one company. Never resolve it as a spoken name."""
+        return next((p for p in self.by_home.get(home, ()) if p.id == pid), None)
 
     def people_of(self, hull_id: str) -> Any:
         """The company object (`People`) of a hull, or None."""

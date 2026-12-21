@@ -411,6 +411,21 @@ def read_log(
     events = [
         e for e in log if e.tick >= since and e.severity.rank >= sev.rank and not for_the_record(e)
     ]  # decision 46: a world order as given is not a station's to read
+    if not ship and station != "director":
+        # The prompt keeps a history for visitors. A remote deck's speech
+        # in that history is not an entry in this ship's log book.
+        from freesail.world.hearing import own_hull
+
+        here = own_hull(world)
+        events = [
+            e
+            for e in events
+            if e.kind != "person.spoke"
+            or not (spot := (e.data or {}).get(knowledge.SAID_AT))
+            or spot[0] != "aboard"
+            or spot[1] == here
+            or station in (e.data.get("heard_by") or ())
+        ]
     if before_tick is not None:
         events = [e for e in events if e.tick < int(before_tick)]
     omitted = max(0, len(events) - limit)

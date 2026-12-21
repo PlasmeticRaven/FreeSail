@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 import random
 import re
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -343,12 +344,21 @@ class Dealings:
     def _cutter(self) -> Any:
         return self.world.vessels.get(self.cutter_id) if self.cutter_id else None
 
+    def _pilot_serial(self) -> str:
+        """Counters belong to hulls, but the sea and the registry are shared. Keep
+        the first hull's original ids and distinguish the others by their hull id."""
+        from freesail.world.hulls import own_id
+
+        self._counter += 1
+        hid = self.hull_id
+        return str(self._counter) if not hid or hid == own_id() else f"{self._counter}:{hid}"
+
     def _launch_cutter(self, port: Port, errand: str, start: Position | None = None) -> None:
         from freesail.world.ships import Vessel
 
-        self._counter += 1
         common = {
-            "id": f"{port.id}-pilot-{port.pilot.craft}-{self._counter}",
+            "id": f"{port.id}-pilot-{port.pilot.craft}-{self._pilot_serial()}",
+            "pilot_client": self.hull_id,
             "ship_file": port.pilot.cutter_file,
             "nation": port.nation,
             # from the pilots' station, the outer road, where the cutter cruises for ships
@@ -827,9 +837,8 @@ class Dealings:
             return
         stream = world.rng.stream("people")
         surname = stream.choice(list(port.pilot.names))
-        self._counter += 1
         pilot = Person(
-            f"pilot-{port.id}-{self._counter}",
+            f"pilot-{port.id}-{self._pilot_serial()}",
             f"Mr {surname}",
             "pilot",
             port.pilot.skill,
@@ -2567,7 +2576,10 @@ class Dealings:
             return
         if job.kind == "waterman":
             # the waterman's pull done (package 68): landed at the quay, or aboard
-            p = world.people.find(str(job.payload.get("person") or ""))
+            # A job carries a registry id, not a spoken name. Different ships can
+            # have the same post id, so look in the passenger's home company.
+            home = job.payload.get("home") or job.hull or self.hull_id
+            p = world.people.registry.person_by_id(home, job.payload.get("person"))
             if p is None or p.where != "boat":
                 return
             if job.payload.get("to") == "shore":
@@ -3027,9 +3039,13 @@ class Dealings:
                 found.append(person)
         return found
 
+    def _shore_passenger(self, pid: str) -> Any:
+        """Quay trips carry ids from this ship's own company."""
+        return self.world.people.registry.person_by_id(self.hull_id, pid)
+
     def _people_back(self, people: list[str]) -> None:
         for pid in people:
-            p = self.world.people.find(pid)
+            p = self._shore_passenger(pid)
             if p is not None:
                 p.aboard = True
                 p.where = "deck"
@@ -3067,9 +3083,9 @@ class Dealings:
                 self._record(severity, kind, text, data)
             return
         people = [
-            self.world.people.find(pid).name
+            self._shore_passenger(pid).name
             for pid in self.boat.people
-            if self.world.people.find(pid) is not None
+            if self._shore_passenger(pid) is not None
         ]
         self._people_back(self.boat.people)
         errand = _errand_words(self.boat.errand)
@@ -3140,7 +3156,6 @@ class Dealings:
     def boat_phase(self, phase: str) -> list[tuple[Severity, str, str, dict[str, Any]]]:
         """The boat's script says where it is (`SendBoatScript`): the lines, and what the
         boat does ashore and brings back."""
-        world = self.world
         port = self.ports.get(self.boat.port_id)
         if port is None:
             return []
@@ -3156,9 +3171,9 @@ class Dealings:
             who = ""
             if self.boat.people:
                 names = [
-                    world.people.find(pid).name
+                    self._shore_passenger(pid).name
                     for pid in self.boat.people
-                    if world.people.find(pid)
+                    if self._shore_passenger(pid)
                 ]
                 who = f" with {_and(names)}" if names else ""
             lines.append(
@@ -3182,7 +3197,7 @@ class Dealings:
                 )
             )
             for pid in self.boat.people:
-                p = world.people.find(pid)
+                p = self._shore_passenger(pid)
                 if p is not None:
                     p.where = "shore"
             for item in self.boat.carrying:
@@ -3212,7 +3227,7 @@ class Dealings:
             self.boat.carrying = []
         elif phase == "returning":
             for pid in self.boat.people:
-                p = world.people.find(pid)
+                p = self._shore_passenger(pid)
                 if p is not None:
                     p.where = "boat"
             lines.append(
@@ -3240,7 +3255,7 @@ class Dealings:
             )
         ]
         for pid in self.boat.people:
-            p = world.people.find(pid)
+            p = self._shore_passenger(pid)
             if p is not None:
                 p.aboard = True
                 p.where = "deck"
@@ -3384,8 +3399,8 @@ class Dealings:
             boat,
             target,
             metres,
-            people=[p.id for p in carrying],
-            fetching=tuple(p.id for p in fetching),
+            carrying=carrying,
+            fetching=fetching,
             hands=tuple(hands),
             joining=tuple(p.id for p in carrying) if join else (),
             loads=tuple(loads),
@@ -3427,8 +3442,8 @@ class Dealings:
         target: Any,
         metres: float,
         *,
-        people: list[str],
-        fetching: tuple[str, ...] = (),
+        carrying: list[Any],
+        fetching: Sequence[Any] = (),
         hands: tuple[Any, ...] = (),
         joining: tuple[str, ...] = (),
         loads: tuple[Any, ...] = (),
@@ -3453,9 +3468,11 @@ class Dealings:
             port_id="",
             phase=f"pulling for the {her}",
             since_tick=now,
-            people=list(people),
-            landing=tuple(people),
-            fetching=tuple(fetching),
+            people=[p.id for p in carrying],
+            landing=tuple(p.id for p in carrying),
+            fetching=tuple(p.id for p in fetching),
+            riders=tuple((p.home, p.id) for p in carrying),
+            collecting=tuple((p.home, p.id) for p in fetching),
             to_hull=str(target.id),
             to_name=her,
             hands=tuple(hands),
@@ -3487,7 +3504,11 @@ class Dealings:
         everyone = list(registry.persons() if registry is not None else [])
         to_hull = str(job.payload.get("hull") or self.boat.to_hull or "")
 
-        def in_boat(pid: str) -> Any:
+        def in_boat(pid: str, home: str = "") -> Any:
+            if home:
+                p = registry.person_by_id(home, pid)
+                return p if p and p.hull is None and p.where == "boat" else None
+            # Legacy trip without company identifiers.
             # a person in this boat by his id, which is his post's and so shared by every
             # hull's company (package 82b, item 5: the owner's sixteen names, landed as the
             # far brigs' people of the same posts by an id map over every hull): one in a
@@ -3499,7 +3520,10 @@ class Dealings:
                     return mine[0]
             return found[0] if found else None
 
-        def aboard_her(pid: str) -> Any:
+        def aboard_her(pid: str, home: str = "") -> Any:
+            if home:
+                return registry.person_by_id(home, pid)
+            # Legacy trip without company identifiers.
             # a person fetched: aboard the ship she went to, of that ship's company first
             found = [p for p in everyone if p.id == pid and str(p.hull or "") == to_hull]
             hers = [p for p in found if str(getattr(p, "home", "") or "") == to_hull]
@@ -3529,8 +3553,9 @@ class Dealings:
                 {"ship": str(target.id)},
             )
             joined: list[Any] = []
-            for pid in self.boat.landing:
-                p = in_boat(pid)
+            riders = self.boat.riders or tuple(("", pid) for pid in self.boat.landing)
+            for home, pid in riders:
+                p = in_boat(pid, home)
                 if p is None:
                     continue
                 self.boat.people = [x for x in self.boat.people if x != pid]
@@ -3544,17 +3569,20 @@ class Dealings:
                     continue
                 put_aboard(world, p, target, "quarterdeck", by=f"the {hull_name(world.own)}'s boat")
             self.boat.landing = ()
+            self.boat.riders = ()
             self.boat.joining = ()
             if moving:
                 self._came_aboard(target, joined)
-            for pid in self.boat.fetching:
-                p = aboard_her(pid)
+            collecting = self.boat.collecting or tuple(("", pid) for pid in self.boat.fetching)
+            for home, pid in collecting:
+                p = aboard_her(pid, home)
                 if p is None or str(getattr(p, "hull", "") or "") != str(target.id):
                     continue
                 p.hull = None
                 p.where = "boat"
                 p.port = None
                 self.boat.people = [*self.boat.people, pid]
+                self.boat.riders += ((p.home, p.id),)
                 target.record(
                     Severity.ROUTINE,
                     "person.moved",
@@ -3562,6 +3590,7 @@ class Dealings:
                     data={"person": p.to_dict(), "ship": str(self.hull_id)},
                 )
             self.boat.fetching = ()
+            self.boat.collecting = ()
             self.boat.phase = "pulling back to the ship"
             return
         if stage == "back":
@@ -3599,8 +3628,9 @@ class Dealings:
                 )
             if moving and self.boat.loads:
                 self._loads_stand_down()
-            for pid in list(self.boat.people):
-                p = in_boat(pid)
+            riders = self.boat.riders or tuple(("", pid) for pid in self.boat.people)
+            for home, pid in riders:
+                p = in_boat(pid, home)
                 if p is None:
                     continue
                 put_aboard(world, p, own, "deck", by="the boat", said=False)
@@ -3665,7 +3695,7 @@ class Dealings:
             boat,
             target,
             metres,
-            people=[p.id for p in persons],
+            carrying=persons,
             hands=tuple(hands),
             joining=tuple(p.id for p in persons),
             loads=tuple(rest),
@@ -3812,7 +3842,7 @@ class Dealings:
                 due,
                 "waterman",
                 port.id,
-                {"person": person.id, "to": to, "was": was},
+                {"person": person.id, "home": person.home, "to": to, "was": was},
                 hull=self.hull_id,
             )
         )
@@ -3880,7 +3910,7 @@ class Dealings:
                 )
             )
         for pid in getattr(self.boat, "landing", ()) or ():
-            p = world.people.find(pid)
+            p = self._shore_passenger(pid)
             if p is None:
                 continue
             self.boat.people = [x for x in self.boat.people if x != pid]
@@ -3895,7 +3925,7 @@ class Dealings:
             )
         self.boat.landing = ()
         for pid in getattr(self.boat, "fetching", ()) or ():
-            p = world.people.find(pid)
+            p = self._shore_passenger(pid)
             if p is None or p.aboard or p.where != "shore" or p.port != port.id:
                 continue
             p.where, p.ashore_at = "boat", ""

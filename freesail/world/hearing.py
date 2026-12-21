@@ -216,6 +216,8 @@ def heard_words(
     speaker: Any = None,
     stations: list[str] | tuple[str, ...] = (),
     absent: Any = None,
+    *,
+    station_hulls: list[Any] | None = None,
 ) -> str:
     """Who heard a word said at `said`, for the result of the order that said it: 'heard
     by the captain and Mr Veale, at the counting house'; with nobody, 'heard by nobody, in
@@ -228,8 +230,10 @@ def heard_words(
     # their person's name, then the rest of the people within hearing
     names: list[str] = []
     named: list[Any] = []
-    reg = getattr(world, "stations", None)
-    for st in stations:
+    for i, st in enumerate(stations):
+        # Resolve each listener on its own ship, even when a post name repeats.
+        source = station_hulls[i] if station_hulls is not None else world
+        reg = getattr(source, "stations", None)
         try:
             bound = reg.holder(st) if reg is not None else None
         except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
