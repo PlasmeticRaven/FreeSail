@@ -296,4 +296,4 @@ Numbers are the carried faults of `docs/dev/CarriedForward-M7.md`, section 4. "T
 
 **For package 138's builder, as data:** finding 14, the Brest save parting from its own tree on replay at tick 12 154 to 12 171, a save made on another system.
 
-**Asked of the owner:** finding 13, which build made the polacre's save (its stamp matches no tree the reader tried).
+**Asked of the owner, and answered (21 December, about 22:05 UTC):** finding 13, which build made the polacre's save (its stamp matches no tree the reader tried). The owner: "The polacre was likely on a partial version of the experimental build, with only the shore fixes." A build that was never committed anywhere, which is why no tree matches; nothing in this triage rests on replaying that save, so no finding changes. The two xebec saves are of the experimental version's first carry (4c7007dc), as section 0 has it, and the tartane's of the build as published.
