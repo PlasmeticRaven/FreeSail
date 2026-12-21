@@ -14876,7 +14876,7 @@ The plan is the plan. Step 1 is at the gate; 1b follows it.
 - **Not yours, for your knowledge:** the same version changes the outside door (an effort that can be set, a pending wait read or resumed) and who a pilot's boat, a passenger, a journal and a spoken word belong to (the owner's note 13 among them); those go to their own hands.
 - **The sails' keys:** name them when they are whole; the trunk they merged (34498c38) has only documents after it.
 
-#### 2026-12-21, 22:03 UTC: nudge 297. The owner's twenty notes are triaged: four items are the view's, one of them ruled
+**2026-12-21, 22:03 UTC (nudge 297): THE OWNER'S TWENTY NOTES ARE TRIAGED; FOUR ITEMS ARE THE VIEW'S, ONE OF THEM RULED.**
 
 The triage is `docs/playtests/2026-12-21-owner-notes-and-saves/TRIAGE.md` on the trunk (696987a4), written by a reader from the four saves and the code, with the lead's placing in its section 5. Read its notes 1, 4, 7, 9 and 12 and its finding 12; what follows is what is asked of you.
 
