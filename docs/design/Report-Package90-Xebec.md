@@ -573,67 +573,51 @@ said):
 
 ### 15. For the gate: X3, X5 and X6 as a player meets them today (the lead's lateen rule)
 
+Rewritten on 2026-12-21, measured on 81469f95 (the words' follow-up and the trunk in). Before, it
+described her as filed on 10 December: `out sweeps` not understood, the gale's reduction finding
+nothing on her, and `take in the mainsail` the one order that served.
+
 #### 15.1 X3, before the wind
 
-- **What a player meets.** Before the wind in 15 knots she runs at about 4.7 knots dead before it
-  and 5.3 with the wind 10° on her quarter. The brig makes 5.7 dead before it.
-- **The truth** wants her to give up more of her best before the wind than the brig.
-  - Sailed (the tests' helpers), she does: 0.662 against the brig's 0.734.
-  - On her file's polar (`polar_of`, what the chart and the captain read), she does not: 0.771
-    against 0.723.
-  - Sailed, she holds it today only by where she settles, so I do not call it held. **Held on
-    A8.**
-- **Which order serves.** None is needed: no order is refused her, and she is not stopped. A
-  course 10° off dead before it gains her half a knot.
+- **What a player meets.** Before the wind in 15 knots she runs at 4.7 knots dead before it and
+  5.3 with the wind 10° on her quarter. Her best is 7.07, the wind 100° off. The brig makes 5.7
+  dead before it. A course 10° off dead before it gains her half a knot. No order is refused her.
+- **The polar the chart and a captain read flatters her** before the wind beside what she sails:
+  0.771 against 0.662 of her best. The brig's: 0.723 read, 0.734 sailed.
+- **Held on A8,** since she sails the truth today only by where she settles.
 
 #### 15.2 X5, her sweeps
 
-- **What a player meets.** In a calm (1 knot of wind), `out sweeps`, `man the sweeps`, `get out
-  the sweeps` and `sweep her` are each refused as an order "this ship understands" not. The first
-  reads: "'out sweeps' is not an order this ship understands. An order begins with a verb such as
-  set, take in, furl, reef, shake out, brace, …" She lies at her drift.
-- **This is not "refused in words that say so".**
-  - No word of the order's grammar knows "sweeps" (`freesail/orders`, `freesail/api`): only the
-    schema reads her `sweeps:` section, and nothing reads it (A7).
-  - Words that say so ("she has her sweeps but they are not yet worked") are the order grammar's
-    or A7's. They are not my row's: neither file is in it.
-- **Which order serves meanwhile.** None: in a calm she lies still, as any sailing ship does.
-- **For the lead:** with no such words she waits on A7, by nudge 178. I hold no file that could
-  give them.
+- **What a player meets.** `out sweeps`, `man the sweeps`, `get out the sweeps` and `sweep her` are
+  refused in words that say so: "She carries sixteen sweeps, three men to each, but working them
+  is not yet in the game, and in a calm she lies at her drift as any sailing ship does." The
+  trader: "She carries no sweeps: her file lists none."
+- **Held on A7,** booked for after the gate (the owner's X-10).
 
-#### 15.3 X6, a gale as filed
+#### 15.3 X6, a gale
 
-**What a player meets.** Measured by the wind on the starboard tack, seed 7, under plain sail
-(`call all hands`, `set plain sail`, `trim sails`), then 30 minutes with no order:
-
-| | 30 kn | 40 kn |
-|---|---|---|
-| **The xebec**, her three large lateens | 9.3 kn, **heeled 27.5°**, no strain called | 9.4 kn, **heeled 39.8°**, no strain called |
-| The brig, her plain sail | 8.9 kn, 17.8° | 9.5 kn, 32.3°; strain called on her main topgallant yard, jib, spanker and fore topmast staysail |
-| The tartane, her plain sail | 8.0 kn, 15.4° | 8.8 kn, 25.8°; strain called on her topsail |
-
-She heels further than either and is never warned.
-
-**The orders, each from plain sail in the same wind:**
-- **`reduce sail` and `shorten sail`:** refused, "Could not shorten sail: there is nothing in this
-  ship it applies to." The gale's reduction finds no reef band and no course on her.
-- **`set the storm canvas`:** refused, "the fore small lateen is unbent; there is no sail on the
-  yard. Bend one first", and the same for the main and the mizen.
-- **`bend the small mainsail`:** refused, "The mainsail is bent in the small mainsail's place;
-  unbend it first, or shif[t]…".
-- **`shift the mainsail for the small mainsail`:** the square sail's road (my first entry, §4). The
-  hands lay out on the yard, and the small mainsail is not set by 1,500 s.
-- **`take in the mainsail`: this serves.** The hands go to the brails; it is taken in, "brailed up
-  to its yard":
-  - in 30 kn, at 542 s: she makes 7.8 kn, 81.5° off, heeled 15.2°;
-  - in 40 kn, at 328 s: 8.2 kn, 67.8° off, heeled 26.1°. Her mizen and foresail are then called
-    "straining at the bolt-ropes", at 329 and 331 s and again at 929 and 931.
-  - With `take in the foresail` as well, in 40 kn: the mizen alone, 2.4 kn, heeled 11.3°.
-
-**Plainly:** as filed, a gale finds her under her three large lateens, heeling 28° in 30 knots and
-40° in 40 with no warning. The serving orders are `take in the mainsail` and `take in the
-foresail`. The road to her small lateens, `shift … for the small …`, is slow and in a square
-sail's words. **Whether she joins before A8 is the lead's**, as nudge 178 has it.
+- **A rules-based captain through one gale day** (truth 7-778's scenario, 24 hours):
+  - shortens sail when it blows, her main lateen at minute 52 and her fore at 81, each said;
+  - is never on her beam ends (29.6° at most, in the first hour; as filed it was 12.2 minutes
+    past 40°);
+  - ends under her mizzen lateen, straining, at 1.5 to 2 knots, with her small lateens never bent;
+  - is refused 43 times. Each refused sail order now names one that serves: `shorten sail` (16) the
+    small lateens' shift or `take in the mizzen lateen`, `heave to` (10) `scud`, `set the storm
+    staysails` (4) the shift, `box her off` (1) `wear ship`. The captain's rules give none of them.
+  - No wear is given that day, so fault 95 is not met in it. What a player meets today: a standing
+    order that shapes a course can still fire while a manoeuvre that steers her is in hand.
+- **Under her three lateens with no order given:** 9.3 knots heeled 27.5° in 30 knots, 9.4 heeled
+  39.8° in 40, and no strain called. `take in the mainsail` serves: 7.8 knots at 15.2° in 30, and
+  8.2 at 26.1° in 40.
+- **`reduce sail`** takes in her main, then her fore, and keeps her last sail. **Except just after a
+  sheet is trimmed, when it is refused for up to four minutes: §45, a regression of the follow-up,
+  the engine's, for the lead.**
+- **Her small lateens:** `set the storm canvas` says none of them is bent and names the shift. `shift
+  the mainsail for the small mainsail` is carried out in about 16 minutes, the yard lowered on
+  deck, and leaves the small sail furled. No order of the gale's sets it for her.
+- **At 40° of heel** (§21): her lee ports are shut from 27.5° or before and her weather guns fire
+  high; her work is slowed as at 25°; "On her beam ends" is said, and wakes the captain. No water
+  comes in by the heel, and nothing capsizes her.
 
 ### 16. Her rows in the viewer's tests, done (question 3)
 
