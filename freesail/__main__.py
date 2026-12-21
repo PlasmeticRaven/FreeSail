@@ -165,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         say=server.say_to_terminal,
         harbour=harbour,
         hosts=(args.host,),
+        picture=args.picture,
     )
     host = "localhost" if args.host in ("127.0.0.1", "0.0.0.0") else args.host
     page = f"http://{host}:{args.port}/harbour"
