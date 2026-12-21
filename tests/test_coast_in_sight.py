@@ -521,18 +521,13 @@ def _held_back(monkeypatch, owner, name):
     monkeypatch.setattr(owner, name, waiting)
 
 
-def test_two_readers_at_once_keep_one_entry(cartagena, monkeypatch):
-    """Two readers missing the same entry at once each read it, and the second to publish takes
-    the first's: one entry, in its cache's order once, and the same figures to both. The coast's
-    blocks (`viewer_coast._BLOCKS`), and the chart's two caches it reads through, the depths'
-    tiles (`Level`) and the heights' (`HeightLayer`): two builders of one block published two
-    (the outside reviewer's finding, nudge 294), and two misses of one tile put it in the order
-    twice, which a later eviction turns into a tile let go while it is kept."""
-    from freesail.world import chart as C
-
+def test_two_readers_of_one_block_at_once_keep_one_entry(cartagena, monkeypatch):
+    """Two asks missing the same block of the coast at once each read it, and the second to
+    publish takes the first's: one entry in the view's kept blocks (`viewer_coast._BLOCKS`), and
+    the same figures to both (the outside reviewer's finding, nudge 294: two builders of one
+    block published two). The chart's own two caches are the lead's hash's, and its tests'."""
     w, _served = cartagena
     chart = w.chart
-    # the view's own blocks
     key = ("2", 1, 1)
     with V._BLOCKS_LOCK:
         V._BLOCKS.pop(chart, None)
@@ -540,26 +535,6 @@ def test_two_readers_at_once_keep_one_entry(cartagena, monkeypatch):
     a, b = _together(V._block, chart, *key)
     assert a is b
     assert list(V._BLOCKS[chart]).count(key) == 1
-    # the chart's depths' tiles
-    level = chart.levels[0]
-    south, west = next(iter(level._cache)) if level._cache else (None, None)
-    level._cache.clear()
-    level._order.clear()
-    if south is None:
-        name = next(iter(level.paths))
-        south, west = (int(x) for x in name.split("_"))
-    _held_back(monkeypatch, C.Tile, "load")
-    a, b = _together(level.tile, south, west)
-    assert a is b and level._order.count((south, west)) == 1, level._order
-    # the chart's heights' tiles
-    layer = next(x for x in chart.heights if x.key == "2")
-    layer._cache.clear()
-    layer._order.clear()
-    fr, fc = layer.global_index(*OFF_CARTAGENA)
-    n = C.HEIGHT_TILE_CELLS
-    _held_back(monkeypatch, C, "_read_heights_tile")
-    a, b = _together(layer._array, int(fr) // n, int(fc) // n)
-    assert a is b and len(layer._order) == len(set(layer._order)) == 1, layer._order
 
 
 def test_the_clock_ticking_beside_the_coasts_reader_never_dies():
