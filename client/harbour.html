@@ -313,6 +313,14 @@
         <label>Business <select data-field="business" data-kind="business"><option value=""></option><option value="on">on</option><option value="off">off</option></select></label>
         <label>Crewed cap <input data-field="crewed.cap" data-kind="number" type="number" step="1"></label>
         <label>Crewed range (miles) <input data-field="crewed.range_nm" data-kind="number" type="number" step="any"></label>
+        <label>Ships with a station held
+          <select data-field="crewed.stationed" data-kind="select">
+            <option value="">As usual</option>
+            <option value="by the cap">Within range</option>
+            <option value="always">At any distance</option>
+          </select>
+        </label>
+        <p class="note wide">At any distance, a ship with a station held may keep her full company even beyond sight. The limit on ships fully crewed still applies.</p>
         <label class="wide">Ports <input data-field="ports" data-kind="csv" type="text" placeholder="falmouth, plymouth, brest (empty: every port of the chart)"></label>
         <div class="form-actions wide"><button type="button" id="btn-m-ports-region">every port of her region</button></div>
         <label class="wide">The ports' state at the start, in the file's own words: each port in play by its id, and under it what is said of it (closed to a nation, blockaded and by whom, letters waiting, news). Where this is filled, it is the list of ports too, and the line above is left as it is.
@@ -426,6 +434,11 @@
       </fieldset>
       <fieldset class="wide" id="st-codex"><legend>Codex through MCP</legend>
         <label>Model ID <input data-set="doors.codex.model" type="text" placeholder="exactly as Codex knows it"></label>
+        <label>Reasoning effort <input data-set="doors.codex.effort" type="text" list="st-codex-efforts" placeholder="medium"></label>
+        <datalist id="st-codex-efforts">
+          <option value="low"><option value="medium"><option value="high"><option value="xhigh">
+          <option value="max"><option value="ultra"><option value="persistent">
+        </datalist>
         <label class="wide">Codex executable <input data-set="doors.codex.executable" type="text" placeholder="optional full path to codex.exe or codex"></label>
         <p class="note wide">Sign in to the Codex CLI with ChatGPT. If the executable field is blank, the harbour looks for Codex on its PATH. The launch environment can override this path.</p>
       </fieldset>

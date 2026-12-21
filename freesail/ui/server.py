@@ -1518,16 +1518,33 @@ def create_app(
                 raise HTTPException(status_code=404, detail="No such sail in sight.")
             return JSONResponse(drawing)
 
+    # View state only. Never keep a world alive or write the grid into a save.
+    coast_origin: tuple[float, float] | None = None
+    coast_grid = viewer_coast.CoastGrid()
+
+    def clear_coast_origin(old: World, new: World) -> None:
+        nonlocal coast_origin, coast_grid
+        coast_origin = None
+        coast_grid = viewer_coast.CoastGrid()
+
+    driver.on_replace(clear_coast_origin)
+
     @app.get("/api/coast")
-    def api_coast() -> JSONResponse:
+    def api_coast(stable: bool = False) -> JSONResponse:
         """The coast in sight from her (package 135, step 7): heights on grids in metres north and
         east of her, an unnamed surface as far as it is in sight, read from the chart's layers
         (`viewer_coast`); her place taken under the lock, the reading made outside it."""
+        nonlocal coast_origin
+        anchor = None
         with driver.lock:
             asked = viewer_coast.what_is_asked(driver.world)
+            grid = coast_grid if stable else None
+            if stable and asked is not None:
+                coast_origin = viewer_coast.grid_anchor(coast_origin, asked[1], asked[2])
+                anchor = coast_origin
         if asked is None:
             raise HTTPException(status_code=404, detail="This world has no coast to draw.")
-        return JSONResponse(viewer_coast.coast_from(*asked))
+        return JSONResponse(viewer_coast.coast_from(*asked, anchor=anchor, grid=grid))
 
     @app.get("/api/state")
     def api_state() -> JSONResponse:

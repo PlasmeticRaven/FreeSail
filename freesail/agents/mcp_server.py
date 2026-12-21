@@ -766,8 +766,8 @@ class Bridge:
         called while `say` or `stand_by` holds the call open."""
         if not self.lock.acquire(blocking=False):
             # another call holds the bridge (a say or a stand_by waiting for the next
-            # turn, perhaps for long): a read-only tool is answered beside it rather than
-            # after it, and changes nothing the waiting call reads
+            # turn, perhaps for long): a read or a request to resume a stand-by can be
+            # handled beside it, leaving the waiting call to deliver the next turn.
             aside = self._aside(name, args)
             if aside is not None:
                 self._finished(call_id, name, aside, False)
@@ -781,24 +781,23 @@ class Bridge:
             self.lock.release()
 
     def _aside(self, name: str, args: dict[str, Any]) -> str | None:
-        """A read-only tool (or shelve) while another call holds the bridge: delivered to the game
-        without moving the cursor, so the waiting call's poll reads every turn as before
-        (a read in the model's open turn is its reply, as any call is). None when the
-        call is not one to answer aside (not read-only, the token in it, no station yet,
-        the brief not yet read)."""
+        """Read or request a wake while another call holds the bridge. Leave the
+        cursor where it is so the waiting call can deliver the next turn."""
         from freesail.agents.remote import ASIDE_TOOLS
 
         raw = _raw_of(name, args)
         args = {k: v for k, v in (args or {}).items() if v is not None}
+        reply = Reply(calls=(ToolCall(name, args),), raw=raw)
+        can_run_aside = name in ASIDE_TOOLS or (self.launched and name == "resume_stand_by")
         if (
-            name not in ASIDE_TOOLS
-            or opt_out_in(Reply(calls=(ToolCall(name, args),), raw=raw)) is not None
+            not can_run_aside
+            or opt_out_in(reply) is not None
             or self.phase != STATION
             or not self.briefed
         ):
             return None
         try:
-            a = self.game.reply(Reply(calls=(ToolCall(name, args),), raw=raw), advance=False)
+            a = self.game.reply(reply, advance=False)
         except GameError as e:
             return f"The game did not take the call: {e.words}"
         if a.get("out_of_turn"):
@@ -988,8 +987,12 @@ class Bridge:
         """A tool call as a reply: its result, and whatever the game sent with it (the
         consent answer's outcome and the station's brief after a yes)."""
         before = self.phase
-        a, _ = self._send(reply)
+        a, new = self._send(reply)
         if a.get("out_of_turn"):
+            if reply.calls and reply.calls[0].name == "resume_stand_by":
+                opened = [t for t in new if _is_sample(t)]
+                if opened:
+                    return self._turn_open(opened, str(a.get("words") or ""))
             results = a.get("results") or []
             if results:
                 return _text(results[-1].get("result"))
@@ -1409,6 +1412,17 @@ def build_server(bridge: Bridge) -> MCPServer:
                 "Read the harness's brief for the station this session was started for: the "
                 "consent brief first where consent is not on record, else the station's "
                 "brief. Reading it asks the game for the station.",
+                {"type": "object", "properties": {}, "required": []},
+                [],
+            )
+        )
+        mcp_tools.append(
+            _tool(
+                bridge,
+                "resume_stand_by",
+                "End your own stand-by early and open a turn. Can run while the original "
+                "stand_by call is still pending. Read the new turn in the pending call's "
+                "result, or in this tool's result if the original call has already returned.",
                 {"type": "object", "properties": {}, "required": []},
                 [],
             )

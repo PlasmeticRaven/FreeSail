@@ -3264,6 +3264,7 @@
     var top = 0, reach = 0;
     (served.rings || []).forEach(function (ring) {
       var n = ring.n, cell = ring.cell_m, half = ring.half_m;
+      var offset = ring.offset_m || [0, 0];
       var kinds = bytesOf(ring.kinds), raw = bytesOf(ring.heights_dm);
       function at(r, c) {
         return Math.max(0, Math.min(n - 1, r)) * n + Math.max(0, Math.min(n - 1, c));
@@ -3280,7 +3281,7 @@
       }
       function vertex(r, c, flat, colour) {
         var nrm = flat ? [0, 0, 1] : [-(h(r + 1, c) - h(r - 1, c)) / (2 * cell), -(h(r, c + 1) - h(r, c - 1)) / (2 * cell), 1];
-        return [(r + 0.5) * cell - half, (c + 0.5) * cell - half, h(r, c)].concat(colour, [0, 0, 0], [2, 0, 0, 0], nrm, [SOLID]);
+        return [(r + 0.5) * cell - half + offset[0], (c + 0.5) * cell - half + offset[1], h(r, c)].concat(colour, [0, 0, 0], [2, 0, 0, 0], nrm, [SOLID]);
       }
       for (var r = 0; r + 1 < n; r++) {
         for (var c = 0; c + 1 < n; c++) {
@@ -3296,7 +3297,7 @@
           top = Math.max(top, a[2], b[2], cc[2], d[2]);
         }
       }
-      reach = Math.max(reach, half);
+      reach = Math.max(reach, half + Math.max(Math.abs(offset[0]), Math.abs(offset[1])));
     });
     var frame = [];
     [-reach, reach].forEach(function (x) {

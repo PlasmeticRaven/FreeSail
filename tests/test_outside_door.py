@@ -250,8 +250,8 @@ def test_truth_7_980_the_seats_opening_invites_and_names_the_freedoms_and_gives_
         low = opening.lower()
         for order in ORDERS:
             assert order not in low, order
-        # what it says of the stand-by is information, and no instruction to go on
-        assert "a stand_by call may return while the game is still waiting" in opening
+        assert "Reading leaves the stand-by in place." in opening
+        assert "call resume_stand_by and collect the open turn" in opening
         # the freedom is named before anything is said of the brief or the station
         assert opening.index("free to decline") < opening.index("get_brief")
     for phrase in ASKING:
@@ -266,21 +266,19 @@ def test_truth_7_980_the_seats_opening_invites_and_names_the_freedoms_and_gives_
 # The whole set the launch relies on, written here apart from the launcher: a seat's
 # session is one ephemeral, non-interactive run that reads none of the owner's own
 # configuration, in a read-only sandbox, asks no approval, has no shell, hooks, plugins,
-# apps or agents of its own (the features, and the setting that takes the tools to start
+# apps or agents of its own (the features, and the flag that takes the tools to start
 # or message another agent away), searches no web, is held to the owner's sign-in, and is
 # configured with one tool server, the game's, the one whose tools are approved. (What the
 # program still offers a session beyond these is not known here: Harness.md, 19c.)
 SUBCOMMAND = "exec"
-BARE = ["--ephemeral", "--skip-git-repo-check", "--ignore-user-config"]
+BARE = ["--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--no-subagents"]
 VALUED = {"--sandbox": "read-only", "--color": "never"}
 DISABLED = ["shell_tool", "hooks", "plugins", "apps", "multi_agent", "multi_agent_v2"]
 OVERRIDES = {
+    "model_reasoning_effort": "medium",
     "forced_login_method": "chatgpt",
     "approval_policy": "never",
     "web_search": "disabled",
-    # a boolean, read back as one: the program takes what does not read as TOML for a
-    # literal string, and a string here would switch nothing off
-    "agents": {"enabled": False},
 }
 SERVER = {"required": True, "default_tools_approval_mode": "approve"}
 WAIT_S, TOOL_TIMEOUT_S = 14400, 14430
@@ -518,9 +516,13 @@ def test_a_director_seats_a_model_through_the_door_with_a_stub_for_the_program(s
     assert director.direct(g.world, order).startswith("Done")
     held = director_seats(g.world)["own/watcher"]
     assert held["door"] == "codex" and held["number"] == 1
+    config = settings_mod.load_settings(s.harbour.settings_path)
+    config["doors"]["codex"]["effort"] = "high"
+    settings_mod.save_settings(config, s.harbour.settings_path)
     s.harbour.tend_seats()
     (door,) = s.doors()
     assert door.running and door.by == "the director" and door.argv[:2] == [s.stub, "exec"]
+    assert overrides_of(door.argv)["model_reasoning_effort"] == "high"
     args = bridge_args_of(door.argv)
     assert value_of(args, "--mcp-seat") == "1" and value_of(args, "--model-name") == MODEL
     assert not [a for a in args if a.startswith("--harbour-mcp")]
@@ -850,8 +852,8 @@ def test_truth_7_988_the_brief_tool_and_its_words_are_the_launched_bridges_alone
     base = [*tools.tool_names(pictures=True), "say"]
     plain = g.bridge()
     assert listed(plain) == base
-    assert listed(g.bridge(mcp_seat=1, mcp_game="k")) == [*base, "get_brief"]
-    assert listed(g.bridge(harbour_mcp="k")) == [*base, "get_brief", "ask_owner"]
+    assert listed(g.bridge(mcp_seat=1, mcp_game="k")) == [*base, "get_brief", "resume_stand_by"]
+    assert listed(g.bridge(harbour_mcp="k")) == [*base, "get_brief", "resume_stand_by", "ask_owner"]
     assert "result of the first tool call (any tool; that call is not run)" in M.INSTRUCTIONS
     assert "get_brief" not in M.INSTRUCTIONS and "get_brief" in M.LAUNCHED_INSTRUCTIONS
     assert M.build_server(plain).instructions == M.INSTRUCTIONS
@@ -1198,11 +1200,11 @@ def test_a_fixed_setting_that_does_not_read_as_written_stops_the_launch(monkeypa
 
 
 def test_the_settings_of_the_door_are_text_and_anything_else_is_refused_in_words(tmp_path):
-    """The door's two settings (the model and the program's path) are text: a number, a
+    """The door's settings are text: a number, a
     list or nothing at all in their place is refused in words when the settings are
     checked, and never carried to a launch; text is kept, with the blanks at its ends
     taken off."""
-    for name in ("model", "executable"):
+    for name in ("model", "executable", "effort"):
         for wrong in (7, ["a", "b"], None, {"a": 1}, True):
             config = settings_mod.load_settings(tmp_path / "absent.yaml")
             config["doors"]["codex"][name] = wrong
@@ -1211,7 +1213,11 @@ def test_the_settings_of_the_door_are_text_and_anything_else_is_refused_in_words
     config = settings_mod.load_settings(tmp_path / "absent.yaml")
     config["doors"]["codex"] = {"model": f"  {MODEL} ", "executable": " /somewhere/agent  "}
     kept = settings_mod.check_settings(config)["doors"]["codex"]
-    assert kept == {"model": MODEL, "executable": "/somewhere/agent"}
+    assert kept == {"model": MODEL, "executable": "/somewhere/agent", "effort": "medium"}
+    config["doors"]["codex"]["effort"] = "  High  "
+    assert settings_mod.check_settings(config)["doors"]["codex"]["effort"] == "high"
+    config["doors"]["codex"]["effort"] = ""
+    assert settings_mod.check_settings(config)["doors"]["codex"]["effort"] == "medium"
 
 
 def test_a_line_sent_to_a_directors_seats_session_is_answered_truly(seated):

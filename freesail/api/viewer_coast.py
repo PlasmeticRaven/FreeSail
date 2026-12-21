@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import base64
 import math
+import threading
 import weakref
 from collections import OrderedDict
 from typing import Any
@@ -69,6 +70,7 @@ INSIDE = 0x80  # a cell within the finer ring's square
 _BLOCKS: weakref.WeakKeyDictionary[Any, OrderedDict[tuple[str, int, int], tuple]] = (
     weakref.WeakKeyDictionary()
 )
+_BLOCKS_LOCK = threading.Lock()
 
 
 def _layer(chart: Any, key: str) -> Any:
@@ -103,17 +105,21 @@ def _read_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...
 
 
 def _block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
-    kept = _BLOCKS.setdefault(chart, OrderedDict())
     k = (key, br, bc)
-    got = kept.get(k)
-    if got is None:
-        got = _read_block(chart, key, br, bc) if key == "2" else _reader_block(chart, key, br, bc)
-        kept[k] = got
+    with _BLOCKS_LOCK:
+        kept = _BLOCKS.setdefault(chart, OrderedDict())
+        got = kept.get(k)
+        if got is not None:
+            kept.move_to_end(k)
+            return got
+    # Build without holding the block lock or nesting it with a chart cache lock.
+    got = _read_block(chart, key, br, bc) if key == "2" else _reader_block(chart, key, br, bc)
+    with _BLOCKS_LOCK:
+        got = kept.setdefault(k, got)
+        kept.move_to_end(k)
         while len(kept) > BLOCKS_KEPT:
             kept.popitem(last=False)
-    else:
-        kept.move_to_end(k)
-    return got
+        return got
 
 
 def _reader_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
@@ -159,10 +165,11 @@ def _hidden_m(dist: np.ndarray) -> np.ndarray:
     return beyond * beyond * k
 
 
-def _rises(chart: Any, lat0: float, lon0: float, reach: float) -> list[tuple[float, ...]]:
+def _rises(
+    chart: Any, lat0: float, lon0: float, reach: float, kx: float
+) -> list[tuple[float, ...]]:
     """The sighted features within reach, as (metres north, metres east, height, foot)."""
     out = []
-    kx = M_PER_DEG * math.cos(math.radians(lat0))
     for f in chart.features.values():
         h = getattr(f, "height_m", None)
         if not h or f.kind not in STAND_IN_KINDS:
@@ -199,16 +206,93 @@ def what_is_asked(world: Any) -> tuple[Any, ...] | None:
     )
 
 
+def grid_anchor(
+    previous: tuple[float, float] | None, lat: float, lon: float
+) -> tuple[float, float]:
+    """Keep a local tangent plane until its east scale is out by two parts in a thousand.
+
+    The origin is private to the view, never a chart corner. A new world or a large
+    relocation starts a new plane. Neither the chart nor the voyage stores this state.
+    """
+    if previous is not None:
+        a, b = previous
+        scale = math.cos(math.radians(a))
+        if abs(lon - b) < 2 and abs(math.cos(math.radians(lat)) - scale) <= 0.002 * scale:
+            return previous
+    return lat, lon
+
+
+class CoastGrid:
+    """One view's static chart samples. Never cache the tide or the visible surface.
+
+    Only the latest rectangle for each pitch is retained. Concurrent readers can
+    finish out of order: each uses its own snapshot, and overlap is by grid index.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._windows: dict[float, tuple] = {}
+
+    def read(self, chart, key, cell, sub, base, snap, lat, lon):
+        from freesail.world.geo import Position
+
+        identity = (chart, key, sub, base)
+        n = lat.shape[0]
+        row, col = (round(s / cell) * sub - n // 2 for s in snap)
+        with self._lock:
+            old = self._windows.get(cell)
+        heights = np.empty((n, n), np.float32)
+        kinds = np.empty((n, n), np.uint8)
+        depths = np.full((n, n), np.nan)
+        arrays = heights, kinds, depths
+        pieces = [(0, n, 0, n)]
+        if old and old[0] == identity:
+            _, r, c, previous = old
+            size = previous[0].shape[0]
+            i, j = max(0, r - row), max(0, c - col)
+            u, v = min(n, r + size - row), min(n, c + size - col)
+            if i < u and j < v:
+                for dst, src in zip(arrays, previous, strict=True):
+                    dst[i:u, j:v] = src[i + row - r : u + row - r, j + col - c : v + col - c]
+                pieces = [(0, i, 0, n), (u, n, 0, n), (i, u, 0, j), (i, u, v, n)]
+        for i, u, j, v in pieces:
+            if u <= i or v <= j:
+                continue
+            a = np.s_[i:u, j:v]
+            h, land, built = _sample(chart, key, lat[a], lon[a])
+            heights[a] = h
+            kinds[a] = np.where(land, np.where(built, BUILT, STAND_IN), NONE)
+            for y, x in zip(*np.nonzero(land & built & np.isnan(h)), strict=True):
+                pos = Position(float(lat[i + y, j + x]), float(lon[i + y, j + x]))
+                e = chart.elevation_at(pos)
+                if e is not None:
+                    depths[i + y, j + x] = e
+        with self._lock:
+            self._windows[cell] = (identity, row, col, arrays)
+        return heights.copy(), kinds.copy(), depths
+
+
 def coast_from(
-    chart: Any, lat0: float, lon0: float, tide: float, visibility_m: float, tick: int
+    chart: Any,
+    lat0: float,
+    lon0: float,
+    tide: float,
+    visibility_m: float,
+    tick: int,
+    *,
+    anchor: tuple[float, float] | None = None,
+    grid: CoastGrid | None = None,
 ) -> dict[str, Any]:
     """The coast in sight from a place on the chart (`coast_view`)."""
-    kx = M_PER_DEG * math.cos(math.radians(lat0))
+    base_lat, base_lon = anchor if anchor is not None else (lat0, lon0)
+    kx = M_PER_DEG * math.cos(math.radians(base_lat))
+    eye_n, eye_e = (lat0 - base_lat) * M_PER_DEG, (lon0 - base_lon) * kx
     reach = min(COAST_REACH_M, visibility_m)
-    rises = _rises(chart, lat0, lon0, reach)
+    rises = _rises(chart, lat0, lon0, reach, kx)
     one_s = _layer(chart, "1s")
     rings: list[dict[str, Any]] = []
     inner = 0.0
+    prev_n = prev_e = prev_cell = 0.0
     for half, cell, key, sub in RINGS:
         half = min(half, math.ceil(reach / cell) * cell)
         if half <= inner:
@@ -221,19 +305,37 @@ def coast_from(
         north = (centres[:, None] + offs[None, :]).ravel()
         north = np.repeat(north[:, None], n * sub, axis=1)
         east = np.repeat(((centres[:, None] + offs[None, :]).ravel())[None, :], n * sub, axis=0)
-        lat, lon = lat0 + north / M_PER_DEG, lon0 + east / kx
-        heights, land, built = _sample(chart, key, lat, lon)
-        kind = np.where(land, np.where(built, BUILT, STAND_IN), NONE).astype(np.uint8)
-        # built and no height: ground between the tides, the depth tiles' own height there
-        between = (kind == BUILT) & np.isnan(heights)
-        for i, j in zip(*np.nonzero(between), strict=True):
-            from freesail.world.geo import Position
+        # Scroll by whole cells in each ring. Recompute chart points from integer
+        # multiples of the pitch, so the same rock always has the same neighbours.
+        snap_n = round(eye_n / cell) * cell
+        snap_e = round(eye_e / cell) * cell
+        lat = base_lat + (north + snap_n) / M_PER_DEG
+        lon = base_lon + (east + snap_e) / kx
+        dn, de = snap_n - eye_n, snap_e - eye_e
+        north += dn
+        east += de
+        if grid is not None and anchor is not None:
+            heights, kind, depths = grid.read(
+                chart, key, cell, sub, anchor, (snap_n, snap_e), lat, lon
+            )
+            between = (kind == BUILT) & np.isnan(heights)
+            dry = between & (depths > tide)
+            kind[between] = NONE
+            kind[dry] = BETWEEN_TIDES
+            heights[dry] = depths[dry]
+        else:
+            heights, land, built = _sample(chart, key, lat, lon)
+            kind = np.where(land, np.where(built, BUILT, STAND_IN), NONE).astype(np.uint8)
+            # built and no height: ground between the tides, the depth tiles' own height there
+            between = (kind == BUILT) & np.isnan(heights)
+            for i, j in zip(*np.nonzero(between), strict=True):
+                from freesail.world.geo import Position
 
-            e = chart.elevation_at(Position(float(lat[i, j]), float(lon[i, j])))
-            if e is not None and e > tide:
-                kind[i, j], heights[i, j] = BETWEEN_TIDES, e
-            else:
-                kind[i, j] = NONE
+                e = chart.elevation_at(Position(float(lat[i, j]), float(lon[i, j])))
+                if e is not None and e > tide:
+                    kind[i, j], heights[i, j] = BETWEEN_TIDES, e
+                else:
+                    kind[i, j] = NONE
         stand = kind == STAND_IN
         if stand.any():
             h = np.full(kind.shape, tide + STAND_IN_M, dtype=np.float32)
@@ -255,8 +357,14 @@ def coast_from(
         dm = np.clip(np.rint(np.maximum(top, 0.0) * 10.0), 0, 65535).astype("<u2")
         dm[k == NONE] = 0
         if inner > 0:
-            inside = (np.abs(centres)[:, None] < inner) & (np.abs(centres)[None, :] < inner)
+            # Leave a coarse quad out only if its four corners fit on the finer mesh.
+            # The fine and coarse grids can roll over at different times.
+            limit = inner - prev_cell / 2 if anchor is not None else inner
+            inside = (np.abs(centres + (snap_n - prev_n))[:, None] < limit) & (
+                np.abs(centres + (snap_e - prev_e))[None, :] < limit
+            )
             k[inside] |= INSIDE
+        prev_n, prev_e, prev_cell = snap_n, snap_e, cell
         if not (k & ~np.uint8(INSIDE)).any():
             inner = half
             continue
@@ -267,6 +375,7 @@ def coast_from(
                 "n": n,
                 "kinds": base64.b64encode(k.astype(np.uint8).tobytes()).decode("ascii"),
                 "heights_dm": base64.b64encode(dm.tobytes()).decode("ascii"),
+                **({"offset_m": [dn, de]} if anchor is not None else {}),
             }
         )
         inner = half

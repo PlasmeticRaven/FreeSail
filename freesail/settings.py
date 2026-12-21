@@ -44,6 +44,7 @@ SETTINGS_NAME = "settings.yaml"
 # which the settings file, the page and the world order's 'via codex' all use; package 148).
 DOORS = ("desktop", "api", "local", "codex")
 PACES = ("rule", "lockstep", "free")
+DEFAULT_CODEX_EFFORT = "medium"
 # The view's parts (package 135, step 3b; the lead's nudges 205 and 208): each part the new view
 # draws, on or off, every part on by default as the owner played the pilot. A part not yet built
 # is read and changes nothing until its step draws it. The view itself is not among them: the
@@ -93,7 +94,7 @@ DEFAULTS: dict[str, Any] = {
             "seat_budget_tokens": "",
         },
         "local": {"endpoint": "http://127.0.0.1:8080", "model": "", "flags": []},
-        "codex": {"model": "", "executable": ""},
+        "codex": {"model": "", "executable": "", "effort": DEFAULT_CODEX_EFFORT},
     },
     "view": {**{part: True for part in VIEW_PARTS}, "hull_light": HULL_LIGHTS[0]},
 }
@@ -406,11 +407,13 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
             raise SettingsError(f"The {door} door's flags are a list of words.")
         if "flags" in out["doors"][door]:
             out["doors"][door]["flags"] = [str(f) for f in flags]
-    for name in ("model", "executable"):
-        value = out["doors"]["codex"].get(name)
+    codex = out["doors"]["codex"]
+    for name in ("model", "executable", "effort"):
+        value = codex.get(name)
         if not isinstance(value, str):
             raise SettingsError(f"The Codex {name} must be text.")
-        out["doors"]["codex"][name] = value.strip()
+        codex[name] = value.strip()
+    codex["effort"] = codex["effort"].lower() or DEFAULT_CODEX_EFFORT
     api = out["doors"].get("api") or {}
     try:
         callable_models(out)

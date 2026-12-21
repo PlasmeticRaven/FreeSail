@@ -1154,6 +1154,16 @@ class Desk:
             if heard is not None:
                 return {"out_of_turn": True, "words": heard}
             return {"words": self.released_words(seat)}
+        one = reply.calls[0] if len(reply.calls) == 1 and not reply.text.strip() else None
+        if one is not None and one.name == "resume_stand_by" and opt_out_in(reply) is None:
+            if seat.door != "mcp" or not (seat.harbour_mcp or seat.director_seat):
+                return {"out_of_turn": True, "words": "This seat cannot use resume_stand_by."}
+            # A natural wake may have won the race. Leave its open turn for the
+            # original stand-by call to deliver.
+            if not a.standing_by or a.paused or h.open_sample is not None:
+                return {"out_of_turn": True, "words": "There is no stand-by to end."}
+            h.door_act("speak", "", "its own word")
+            return {"out_of_turn": True, "words": "Your stand-by ended at your own word."}
         if h.open_sample is not None:
             h.deliver(reply)
             return {}
@@ -1173,7 +1183,6 @@ class Desk:
             return {"out_of_turn": True, "words": self.released_words(seat)}
         # the two other ways of stopping never wait for a turn either (package 37g, item
         # 12): a stand-down, and the deck handed back, each recorded for the replay
-        one = reply.calls[0] if len(reply.calls) == 1 and not reply.text.strip() else None
         if one is not None and one.name in ("stand_down", "hand_over"):
             note = " ".join(str(one.args.get("note") or "").split())
             if one.name == "hand_over" and (not note or set(one.args) - {"note"}):

@@ -1561,6 +1561,7 @@
       }
       bits.push(f.business === undefined || f.business === false || f.business === "off" || f.business === 0 ? "no traffic of the sea's own" : "the sea's traffic " + (f.business === true || f.business === "on" ? "on" : "at " + f.business));
       if (f.crewed) bits.push("crewed ships: " + (f.crewed.cap !== undefined ? f.crewed.cap : "three") + " at once within " + (f.crewed.range_nm !== undefined ? f.crewed.range_nm : "four") + " miles");
+      if (f.crewed && f.crewed.stationed === "always") bits.push("ships with a station held at any distance");
       if ((f.world_orders || []).length) bits.push(plural(f.world_orders.length, "world order", "world orders") + " by the clock");
     } else if (part === "orders") {
       var books = (f.standing_orders || []).map(stem);

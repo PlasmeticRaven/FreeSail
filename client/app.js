@@ -475,7 +475,7 @@
     var stale = !d || Math.hypot(since[0], since[1]) > COAST_ASK_M || snap.tick - d.served.tick > COAST_ASK_S;
     if (stale && !C.asking) {
       C.asking = true;
-      fetch("/api/coast")
+      fetch(new URLSearchParams(location.search).get("grid") === "moving" ? "/api/coast" : "/api/coast?stable=1")
         .then(function (r) {
           if (r.status === 404) C.none = true;
           return r.ok ? r.json() : null;

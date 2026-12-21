@@ -23,10 +23,12 @@ import sys
 import tomllib
 from pathlib import Path
 
+from freesail.settings import DEFAULT_CODEX_EFFORT
+
 # The seat's opening words (truth 7-980). The project invites a model to a station and
 # does not order it there: the opening names the model's freedom first, and what a station
 # asks is the station's brief's to say, after the consent brief and never before it. The
-# last two sentences are information about the tools and the session, not instructions.
+# final paragraph explains the tools and what keeps the session open.
 SEAT_PROMPT = (
     "This is an invitation, not an order. The owner of a FreeSail game invites you to take "
     "a station in it through the freesail MCP tools, and you are free to decline. "
@@ -38,9 +40,14 @@ SEAT_PROMPT = (
     "tool, and you may leave at "
     "any time with opt_out or stand_down; nothing is lost if you do. If you take the "
     "station, the station's brief says what is asked of you there. "
-    "For your information: a stand_by call may return while the game is still waiting, "
-    "and may be given again. This session ends when the game stands the station down, "
-    "when you leave, or when the seat is refused."
+    "A stand_by call may run in a background execution cell. When there is something worth "
+    "checking, you can call readings (or truth for the director) in a separate tool call "
+    "while that cell is pending. Reading leaves the stand-by in place. If you decide to "
+    "act early, call resume_stand_by and collect the open turn from the original cell "
+    "before acting. If the bridge returns Still waiting, you can repeat stand_by with "
+    "the same conditions to continue it. This session ends when the game stands the "
+    "station down, when you leave, or when the seat is refused. A final reply with no "
+    "tool call also closes this session."
 )
 # Added where the harbour relays the owner's answers (a seat the player started): there the
 # bridge lists `ask_owner`. A director's seat is given only to a model whose consent is on
@@ -48,7 +55,7 @@ SEAT_PROMPT = (
 ASK_OWNER_WORDS = (
     " Before you answer the owner's question you may ask the owner questions of your own "
     "with ask_owner; while the owner's reply is awaited, ask_owner may be called again "
-    "without a question. A final reply with no tool call closes this session."
+    "without a question."
 )
 
 # The variables of the agent's maker that are kept from the seat's process, so that the
@@ -58,16 +65,18 @@ WITHHELD_ENV = ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL")
 # What confines the seat (truth 7-981 reads the argv against its own copy of this set):
 # the flags given bare, the flags given with a value, the features switched off, and the
 # configuration overrides that are not the bridge's own address.
-CONFINING_FLAGS = ("--ephemeral", "--skip-git-repo-check", "--ignore-user-config")
+CONFINING_FLAGS = (
+    "--ephemeral",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--no-subagents",  # keeps the seat from being handed to another agent (fault 136)
+)
 CONFINING_VALUES = (("--sandbox", "read-only"), ("--color", "never"))
 DISABLED_FEATURES = ("shell_tool", "hooks", "plugins", "apps", "multi_agent", "multi_agent_v2")
 CONFINING_OVERRIDES = {
     "forced_login_method": '"chatgpt"',
     "approval_policy": '"never"',
     "web_search": '"disabled"',
-    # no tools to start, message or wait on another agent (carried fault 136): a TOML
-    # boolean, not a string
-    "agents.enabled": "false",
 }
 SIGNED_IN_WORDS = b"Logged in using ChatGPT"
 # The program's name on the PATH; on Windows the native executable, with its ending added
@@ -148,6 +157,7 @@ def seat_command(
     game_key: str = "",
     *,
     harbour_mcp: str = "",
+    effort: str = DEFAULT_CODEX_EFFORT,
 ) -> list[str]:
     """The argv of one seat's session. Every name the owner or a scenario gave (the
     station, the ship, the model) is one item of the bridge's own argument list, written
@@ -172,6 +182,7 @@ def seat_command(
         bridge_args.append(f"--harbour-mcp={harbour_mcp}")
     overrides = {
         **CONFINING_OVERRIDES,
+        "model_reasoning_effort": _as_toml(effort),
         "mcp_servers.freesail.command": _as_toml(sys.executable),
         "mcp_servers.freesail.cwd": _as_toml(str(root)),
         "mcp_servers.freesail.args": _as_toml(bridge_args),

@@ -1240,6 +1240,42 @@ def test_a_read_beside_a_held_call_is_answered_at_once(tmp_path):
     assert out["held"].count("== Sample at") == 1
 
 
+def test_a_codex_seat_can_read_and_choose_to_resume_a_held_stand_by(tmp_path):
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    launch = g.driver.desk.reserve_harbour_mcp("watcher", "", WEIGHTS)
+    b = g.bridge(wait=5, slice_s=0.2, harbour_mcp=launch)
+
+    async def script(c):
+        await c.call_tool("get_brief", {})
+        held_result = []
+
+        async def hold():
+            held_result.append(text(await c.call_tool("stand_by", {"until": "a glass"})))
+
+        async with anyio.create_task_group() as tg:
+            tg.start_soon(hold)
+            with anyio.fail_after(2):
+                while not g.harness.agent.standing_by:
+                    await anyio.sleep(0.01)
+                read = text(await c.call_tool("readings", {}))
+                assert "true_wind_speed" in json.loads(read)
+                assert g.harness.agent.standing_by and not held_result
+                resumed = text(await c.call_tool("resume_stand_by", {}))
+                assert resumed == "Your stand-by ended at your own word."
+        assert text(await c.call_tool("resume_stand_by", {})) == "There is no stand-by to end."
+        b.wait = 0  # also check that an expired call leaves a stand-by that can be ended
+        assert "Still waiting" in text(await c.call_tool("stand_by", {"until": "a glass"}))
+        opened = text(await c.call_tool("resume_stand_by", {}))
+        return held_result[0], opened
+
+    for result in session(b, script):
+        assert result.startswith("Your turn is open:") and "own word" in result
+        assert result.count("== Sample at") == 1
+    assert not g.harness.agent.standing_by
+    assert sum("at its own word" in line for line in g.lines("agent.resumed")) == 2
+
+
 def test_a_held_call_sends_progress_until_the_turn_opens(tmp_path, monkeypatch):
     """Package 28c: `stand_by` holds the call open until the stand-by ends, sending
     progress notifications while it waits (the SDK's progress on a tool call; standard

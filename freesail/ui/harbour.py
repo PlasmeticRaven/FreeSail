@@ -1532,7 +1532,7 @@ class Harbour:
             env.pop(name, None)
         if not codex.signed_in_to_chatgpt(cli, env):
             raise HarbourError("Sign Codex CLI in to ChatGPT before seating a Codex model.")
-        return {"cli": cli, "model": model, "env": env}
+        return {"cli": cli, "model": model, "env": env, "effort": config["effort"]}
 
     def start_door(
         self,
@@ -1608,6 +1608,7 @@ class Harbour:
                         seat_number,
                         key,
                         harbour_mcp=launch,
+                        effort=ready["effort"],
                     )
                 door = Door(
                     ident,
