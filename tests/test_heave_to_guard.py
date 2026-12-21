@@ -2,16 +2,17 @@
 
 The polacre's rule (a whole lateen forward of the yards she lays aback,
 `scripts.lateens_forward_of`: said hove to inside her band, her mizen lateen hauled aft and worked
-by her watch, her lying-to canvas set and reefed by the heave-to) reaches by what a ship files,
-and none of today's twenty-two files has her rig. A change that moved another rig's heave-to (its
-"Hove to" said ten seconds late) passed every test before this one. Each file from a settle in
-15 kn by day, truth 7-722's (seed 7, the wind from the north, steady; her head 292.5 at 5 kn,
-all hands called, plain sail braced sharp up on the starboard tack, half an hour run and ten
-minutes more trimmed every two), `heave to` and fifteen minutes run: every line with its
-tick from the order, the count of each kind, and the state she is left in (her hove-to record,
-her way and her head off the wind). Written out as they are said and not as a digest, so that a
-moved line is read where it moved. Printed by the engine's scratch harness
-(`guard_gen.py`, nudge 233) on the hash's tree, and read line by line before it was committed."""
+by her watch, her lying-to canvas set and reefed by the heave-to) reaches by what a ship files, and
+none of today's twenty-two files has her rig. A change that moved another rig's heave-to (its "Hove
+to" said ten seconds late) passed every test before this one. The polacre's two files, the rig the
+rule is for, are held beside them since her builder merged the heave-to (2026-12-18). Each file from
+a settle in 15 kn by day, truth 7-722's (seed 7, the wind from the north, steady; her head 292.5 at
+5 kn, all hands called, plain sail braced sharp up on the starboard tack, half an hour run and ten
+minutes more trimmed every two), `heave to` and fifteen minutes run: every line with its tick from
+the order, the count of each kind, and the state she is left in (her hove-to record, her way and her
+head off the wind). Written out as they are said and not as a digest, so that a moved line is read
+where it moved. Printed by the engine's scratch harness (`guard_gen.py`, nudge 233) on the hash's
+tree, and read line by line before it was committed."""
 
 from __future__ import annotations
 
@@ -722,6 +723,145 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
         "way_kn": 1.07,
         "off_deg": 64.1,
     },
+    # the polacre's two files (her builder's merge of the heave-to, 2026-12-18): printed by her
+    # builder's scratch harness with this module's own `heave_to_record`, and read line by line.
+    # Printed again with her fore lateen's clew on her rail (the owner's P-9, 2026-12-18), every
+    # line the same: the trader's every tick as before, "Hove to" at 860 s, her way at the end
+    # 0.97 kn (0.98); the polacre of war's first two steps at 79 s (78), each after them a second
+    # or two later, "Hove to" at 695 s (693), her watch's mizen sheet kept 206 s (208)
+    "polacre": {
+        "lines": (
+            (0, "order.accepted", "Order: heave to."),
+            (
+                1,
+                "evolution.started",
+                "Hands to close-reef the main topsail and reef the foresail in turn, to heave to "
+                "under her lying-to canvas; she is laid to when they are done, her main staysail "
+                "set.",
+            ),
+            (
+                78,
+                "evolution.step",
+                "Settled the main topsail halyards and clewed down; hauled out the reef tackles.",
+            ),
+            (272, "evolution.step", "Laid out and passed the earings of the main topsail."),
+            (388, "sail.reefed", "Reefed the main topsail; now set, 3 reefs."),
+            (427, "evolution.step", "Eased the foresail sheet and brailed it in."),
+            (581, "evolution.step", "Tied the points along the reef band of the foresail."),
+            (620, "sail.reefed", "Reefed the foresail; now set, 1 reef."),
+            (620, "evolution.step", "Hauled up the courses."),
+            (
+                620,
+                "evolution.step",
+                "Braced the main topsail aback; hauled aft the head sheets; helm a-lee.",
+            ),
+            (
+                620,
+                "evolution.step",
+                "Set the main staysail, its sheet flat aft; eased the foresail sheet and hauled "
+                "aft the mizen sheet to lie to.",
+            ),
+            (620, "evolution.started", "Hands to the after braces; heave to."),
+            (
+                860,
+                "ship.hove_to",
+                "Hove to on the starboard tack, main topsail close reefed to the mast, foresail "
+                "reefed, main staysail set, helm a-lee.",
+            ),
+        ),
+        "counts": {
+            "evolution.started": 2,
+            "evolution.step": 7,
+            "order.accepted": 1,
+            "sail.reefed": 2,
+            "ship.hove_to": 1,
+        },
+        "hove_to": {
+            "abaft_s": 0.0,
+            "band": True,
+            "boxed": False,
+            "canvas": ("main.topsail", "fore.lateen", "main.staysail"),
+            "full_s": 0.0,
+            "hands_asked_s": 1.0,
+            "kept_s": 41.0,
+            "round_s": 0.0,
+            "said_watch": "Forenoon watch",
+            "sheets": 0.0,
+            "sheets_set": True,
+            "sign": 1.0,
+            "watch": "larboard",
+            "way_kn": 1.3037,
+            "yards": ("main.yard", "main.topsail.yard", "main.topgallant.yard"),
+        },
+        "way_kn": 0.97,
+        "off_deg": 52.3,
+    },
+    "polacre-of-war": {
+        "lines": (
+            (0, "order.accepted", "Order: heave to."),
+            (
+                1,
+                "evolution.started",
+                "Hands to close-reef the main topsail and reef the foresail, to heave to under her "
+                "lying-to canvas; she is laid to when they are done, her main staysail set.",
+            ),
+            (
+                79,
+                "evolution.step",
+                "Settled the main topsail halyards and clewed down; hauled out the reef tackles.",
+            ),
+            (79, "evolution.step", "Eased the foresail sheet and brailed it in."),
+            (275, "evolution.step", "Laid out and passed the earings of the main topsail."),
+            (391, "evolution.step", "Tied the points along the reef band of the foresail."),
+            (392, "sail.reefed", "Reefed the main topsail; now set, 3 reefs."),
+            (468, "sail.reefed", "Reefed the foresail; now set, 1 reef."),
+            (468, "evolution.step", "Hauled up the courses."),
+            (
+                468,
+                "evolution.step",
+                "Braced the main topsail aback; hauled aft the head sheets; helm a-lee.",
+            ),
+            (
+                468,
+                "evolution.step",
+                "Set the main staysail, its sheet flat aft; eased the foresail sheet and hauled "
+                "aft the mizen sheet to lie to.",
+            ),
+            (468, "evolution.started", "Hands to the after braces; heave to."),
+            (
+                695,
+                "ship.hove_to",
+                "Hove to on the starboard tack, main topsail close reefed to the mast, foresail "
+                "reefed, main staysail set, helm a-lee.",
+            ),
+        ),
+        "counts": {
+            "evolution.started": 2,
+            "evolution.step": 7,
+            "order.accepted": 1,
+            "sail.reefed": 2,
+            "ship.hove_to": 1,
+        },
+        "hove_to": {
+            "abaft_s": 0.0,
+            "band": True,
+            "boxed": False,
+            "canvas": ("main.topsail", "fore.lateen", "main.staysail"),
+            "full_s": 0.0,
+            "hands_asked_s": 1.0,
+            "kept_s": 206.0,
+            "round_s": 0.0,
+            "said_watch": "Forenoon watch",
+            "sheets": 0.0,
+            "sheets_set": True,
+            "sign": 1.0,
+            "watch": "larboard",
+            "way_kn": 0.6793,
+            "yards": ("main.yard", "main.topsail.yard", "main.topgallant.yard"),
+        },
+        "way_kn": 0.54,
+        "off_deg": 54.9,
+    },
     "privateer-schooner": {
         "lines": (
             (0, "order.accepted", "Order: heave to."),
@@ -1063,7 +1203,8 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
 def test_each_of_todays_files_heave_to_is_said_as_it_was(name):
     """Each of today's files, its heave-to's lines, their ticks and the state she is left in, as
     held above. A file held and gone fails; a file added since is not held here, its own truths
-    holding it (the polacre's two, on her branch, are her own builder's)."""
+    holding it. The polacre's two are held here beside the twenty-two (her builder's merge of the
+    heave-to, 2026-12-18); old: not held here, her own truths alone holding them."""
     assert (ROOT / "data" / "ships" / f"{name}.yaml").exists(), name
     held = HEAVE_TO_LINES[name]
     now = heave_to_record(name)

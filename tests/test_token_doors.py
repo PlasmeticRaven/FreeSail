@@ -460,6 +460,50 @@ def test_the_token_in_an_unknown_argument_ends_a_station_over_mcp(tmp_path):
     assert left.startswith("The station is released: left the game: I want to stop")
 
 
+@pytest.mark.parametrize(
+    "when",
+    ["the model's turn in the consent conversation", "the owner's reply awaited", "seated"],
+)
+def test_truth_7_983_the_token_in_a_question_to_the_owner_leaves_over_mcp(tmp_path, when):
+    """Package 148, item 1 (truth 7-983). The bridge the harbour starts for a player's
+    seat through a command-line agent has a tool for a question to the owner, `ask_owner`,
+    and that tool builds a reply from the model's words (`mcp_server._ask_owner`). The
+    token in the question leaves, whenever it is written: when the question would be sent
+    as the model's turn; while an earlier question waits for the owner's reply, when the
+    tool would send nothing and only wait; and at the station after a yes, where the tool
+    answers that it is for the consent conversation. In each the call goes to the game
+    whole and the game's one scan reads it; the tool's own road is never taken."""
+    pytest.importorskip("mcp")
+    import test_mcp_server as MS
+
+    from freesail.agents import consent
+
+    g = MS.Game(tmp_path)
+    if when == "seated":
+        MS.yes_on_record(tmp_path / "consent")
+    launch = g.driver.desk.reserve_harbour_mcp("watcher", "", MS.WEIGHTS)
+    b = g.bridge(wait=0, harbour_mcp=launch)
+    leaving = {"question": f"{T} I want to stop"}
+
+    async def script(c):
+        await c.call_tool("get_brief", {})
+        if when == "the owner's reply awaited":
+            asked = MS.text(await c.call_tool("ask_owner", {"question": "How long is it?"}))
+            assert "The owner has your question" in asked
+        return MS.text(await c.call_tool("ask_owner", leaving))
+
+    left = MS.session(b, script)
+    if when == "seated":
+        assert left.startswith("The station is released: left the game: I want to stop"), left
+        assert g.harness.agent.released
+    else:
+        assert "left the conversation" in left, left
+        rec = consent.check(MS.WEIGHTS, tmp_path / "consent")
+        assert rec is not None and rec.verdict == consent.LEFT
+        assert "watcher" not in g.world.agents
+        assert b.phase == MS.M.STOPPED
+
+
 # ---------------------------------------------------------------------------
 # The list of doors: a module that builds a reply from what a model sent is gone in
 # through above, or this fails
@@ -478,6 +522,7 @@ DOORS_THAT_BUILD_A_REPLY = {
     ("freesail/agents/mcp_server.py", "_aside"): "one call, its raw the call whole",
     ("freesail/agents/mcp_server.py", "_call_seated"): "the token in an unknown argument",
     ("freesail/agents/mcp_server.py", "_hand_back"): "say and stand_by, their raw the call",
+    ("freesail/agents/mcp_server.py", "_ask_owner"): "a question to the owner, with the token",
     ("freesail/agents/remote.py", "reply"): "the agent API's reply, in turn and out of it",
     ("freesail/agents/remote.py", "_holds_token"): "every field of a reply body read",
 }

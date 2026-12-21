@@ -45,6 +45,7 @@ from messages_api import MODEL, MessagesServer, fake_store  # noqa: E402
 
 from freesail.agents import api, consent  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
+from freesail.agents import pictures as P  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.ui.server import Driver, create_app  # noqa: E402
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world  # noqa: E402
@@ -65,6 +66,15 @@ BLANK_STD = 4.0
 DARK_LEVEL = 110
 DARK_FRACTION = 0.001
 
+# The door's wait for its station's stand-by: a tripwire against a hang, not a measure of
+# speed (carried fault 139, the lead's nudges 267 and 268). It was thirty seconds, and on busy
+# machines the door did not get there in time. With the painter started before it (`painter`),
+# it took 16.8 to 27.1 s on four workers beside three other runs, a load of 17 to 18 on four
+# cores; at the same load the trunk's took 29.6 s and more, and failed twice in three. The
+# painter's first picture took up to 16.0 s. The time is the door's turns and the game's
+# samples between them (docs/dev/TuningNotes.md, carried fault 139).
+DOOR_WAIT_S = 120.0
+
 
 # ---------------------------------------------------------------------------
 # The game on a port, and the page in the browser
@@ -75,6 +85,9 @@ def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return int(s.getsockname()[1])
+
+
+EASEL_WAIT_S = 60.0  # this file's game alone: see `LiveGame.__init__`
 
 
 class LiveGame:
@@ -100,6 +113,17 @@ class LiveGame:
             consent_records=self.records,
             saves_dir=self.saves,
         )
+        # Package 128, step 3: the game gives an open page five real seconds to draw and
+        # post a picture (`pictures.PAINT_WAIT_S`: "a page that is open but not drawing, a
+        # tab in the background"), and says so in words in the picture's place. A headless
+        # page beside four busy workers did not always draw in five, and both tests of this
+        # file then failed on "one image" (the tartane's gate and the ships' engine's run,
+        # under load; passing alone). These tests are of the pictures, not of the five
+        # seconds: this game's easel waits a minute, so that a page that draws is waited
+        # for, and a page that never does still fails each test, by the easel's own words.
+        easel = P.painter_of(self.world)
+        assert easel is not None and easel.wait_s == P.PAINT_WAIT_S
+        easel.wait_s = EASEL_WAIT_S
         self.port = _free_port()
         self.url = f"http://127.0.0.1:{self.port}"
         config = uvicorn.Config(self.app, host="127.0.0.1", port=self.port, log_level="warning")
@@ -121,7 +145,7 @@ class LiveGame:
     def harness(self) -> Any:
         return self.world.agents.get("watcher")
 
-    def wait_for(self, test: Any, seconds: float = 30.0) -> None:
+    def wait_for(self, test: Any, seconds: float = DOOR_WAIT_S) -> None:
         end = time.monotonic() + seconds
         while time.monotonic() < end:
             with self.driver.lock:
@@ -173,7 +197,41 @@ def painter(game):
         browser.close()
     finally:
         pw.stop()
+    # Started, with its first pictures drawn, before any test's timed wait (carried fault
+    # 139, the lead's nudge 267): the painter starts its browser on its first picture, and
+    # that picture sends the page the game's chart. Both were inside the door's wait, and on
+    # four workers of a busy machine the door did not get there in time. The browser and the
+    # chart are the painter's own test's (`test_painter.py`); here they come first.
+    from freesail import units
+    from freesail.agents.pictures import CHART, SHIP, Seat
+
+    w = game.world
+    with game.driver.lock:
+        seat = Seat(w.own, w.own.id, "watcher")
+        stamp = units.time_stamp(w.clock.ship_time)
+        first = [painter.paint_for(w, seat, view, "90", stamp) for view in (CHART, SHIP)]
+    for pic, what in zip(first, ("the first chart", "the first ship's view"), strict=True):
+        assert not isinstance(pic, str), f"{what}: {pic}"
+        must_be_a_picture(pic.data, pic.width, pic.height, what)
     return painter
+
+
+@pytest.fixture
+def watcher_free(game):
+    """The watcher's station stood down after each test, passed or failed (carried fault 139):
+    the module's game is shared, and a door that failed before its own stand-down left the
+    station held, so the next test was refused it ("No station is offered in this session").
+    A test hands its door's thread here, joined after the stand-down."""
+    doors: list[threading.Thread] = []
+    yield doors
+    with game.driver.lock:
+        if game.harness is not None and not game.harness.agent.released:
+            game.world.submit("stand down the watcher")
+    for t in doors:
+        t.join(timeout=30)
+        assert not t.is_alive(), "a door did not end when its station was stood down"
+    with game.driver.lock:
+        assert game.harness is None or game.harness.agent.released, "the watcher is held"
 
 
 def drawn_for_the_station(game: LiveGame, painter: Any) -> None:
@@ -248,7 +306,7 @@ def _call(name: str, **args: Any) -> dict:
 
 
 def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_says_what_it_saw(
-    monkeypatch, tmp_path, game: LiveGame, painter
+    monkeypatch, tmp_path, game: LiveGame, painter, watcher_free
 ):
     """The first turn asks `chart` and `ship_view`: the next request carries two image
     blocks, each a PNG of the size the tool said, not blank. The model journals what it
@@ -279,6 +337,14 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
         {"content": [_call("stand_by", until="a glass")]},
     ]
     got: dict[str, Any] = {"out": io.StringIO()}
+    # Package 128, step 3 (line 7): the two tests of this file share one live game, and a
+    # station taken again keeps its record of what it was shown. This test read "the chart
+    # this model was shown" as the first chart in that whole record; run after the bridge's
+    # test it found the bridge's chart, drawn a minute of the game's clock earlier, and
+    # failed three tries in four ("put back at ... (08:12)" where it looked for 08:11). What
+    # this door's model was shown is what the record gained after this door sat down.
+    with game.driver.lock:
+        shown_before = len(game.harness.transcript) if game.harness is not None else 0
     with MessagesServer(KEY, replies) as srv:
 
         def run() -> None:
@@ -301,6 +367,7 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
 
         t = threading.Thread(target=run, daemon=True)
         t.start()
+        watcher_free.append(t)
         try:
             game.wait_for(lambda: game.harness is not None and game.harness.agent.standing_by)
         except AssertionError as e:
@@ -323,7 +390,8 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
         assert len(images) == 1, f"{what}: {text_of(res['content'])[:300]}"
         assert images[0]["source"]["media_type"] == "image/png"
         words = text_of(res["content"])
-        note = [n for e in game.harness.transcript for n in e.get("shown", [])]
+        note = [n for e in game.harness.transcript[shown_before:] for n in e.get("shown", [])]
+        assert sorted(n["view"] == "chart" for n in note) == [False, True], note  # this door's two
         pic = next(n for n in note if (n["view"] == "chart") == (what == "the chart"))
         data = base64.standard_b64decode(images[0]["source"]["data"])
         measured[what] = must_be_a_picture(data, pic["width"], pic["height"], what)
@@ -377,7 +445,7 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
 
 
 def test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_not_blank(
-    tmp_path, game: LiveGame, painter
+    tmp_path, game: LiveGame, painter, watcher_free
 ):
     anyio = pytest.importorskip("anyio")
     pytest.importorskip("mcp")
@@ -412,24 +480,19 @@ def test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_
     t.start()
     t.join(timeout=90)
     assert not t.is_alive() and "error" not in out, out.get("error")
-    try:
-        measured = {}
-        for key, what in (
-            ("chart", "the chart"),
-            ("ship", "the ship's view"),
-            ("second", "the chart again"),
-        ):
-            result = out[key]
-            images = [c for c in result.content if c.type == "image"]
-            words = "\n".join(c.text for c in result.content if getattr(c, "text", None))
-            assert len(images) == 1 and images[0].mime_type == "image/png", words[:300]
-            data = base64.standard_b64decode(images[0].data)
-            w, h, _ = decode(data)
-            assert f"{w} by {h} pixels" in words, words
-            measured[what] = must_be_a_picture(data, w, h, what)
-        print("the pictures through the MCP bridge:", measured)
-        drawn_for_the_station(game, painter)
-    finally:
-        with game.driver.lock:
-            if game.harness is not None:
-                game.world.submit("stand down the watcher")
+    measured = {}
+    for key, what in (
+        ("chart", "the chart"),
+        ("ship", "the ship's view"),
+        ("second", "the chart again"),
+    ):
+        result = out[key]
+        images = [c for c in result.content if c.type == "image"]
+        words = "\n".join(c.text for c in result.content if getattr(c, "text", None))
+        assert len(images) == 1 and images[0].mime_type == "image/png", words[:300]
+        data = base64.standard_b64decode(images[0].data)
+        w, h, _ = decode(data)
+        assert f"{w} by {h} pixels" in words, words
+        measured[what] = must_be_a_picture(data, w, h, what)
+    print("the pictures through the MCP bridge:", measured)
+    drawn_for_the_station(game, painter)
