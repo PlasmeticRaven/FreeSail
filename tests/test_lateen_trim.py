@@ -62,6 +62,16 @@ def _lies(w, order: str, seconds: int) -> float:
     return off_wind(w)
 
 
+def _stays(w, start: int) -> list[str]:
+    """How each tack since `start` ended, by its words: "Tacked", "Missed stays", or "Missed stays
+    and wore round", which is an event of the same kind as "Tacked"."""
+    return [
+        e.text.split(";")[0].split(":")[0]
+        for e in w.log
+        if e.tick > start and e.kind in ("ship.tacked", "ship.missed_stays")
+    ]
+
+
 def _degrees(ship) -> float:
     return math.degrees(scripts.close_hauled_by_her_canvas(ship))
 
@@ -160,10 +170,7 @@ def test_x9_full_and_by_off_a_broad_reach_brings_her_by_the_wind(name, road):
     start = w.clock.tick
     assert w.submit("tack ship and leave the lateens").kind == "order.accepted"
     run(w, 600)
-    ends = [
-        e.kind for e in w.log if e.tick > start and e.kind in ("ship.tacked", "ship.missed_stays")
-    ]
-    assert ends == ["ship.tacked"]
+    assert _stays(w, start) == ["Tacked"]
 
 
 @pytest.mark.parametrize(
@@ -204,8 +211,194 @@ def test_x9_she_is_hauled_in_again_as_she_gathers_way_after_a_tack():
             break
     came_round = w.clock.tick
     assert _lies(w, "full and by", 900) < 70.0
-    assert not verbs.eased_for_the_helm(w.ship, scripts.HAUL_FOR_HELM_RAD)
+    for sail, angle, wanted in verbs.sheets_for_the_helm(w.ship):
+        assert angle <= wanted + scripts.HAUL_FOR_HELM_RAD, sail.id
     assert len([e for e in w.log if e.kind == HAUL_IN and e.tick >= came_round]) <= 1
+
+
+def _hauled_in_hand(w) -> list:
+    return [i for i in w.ship.extra["evolutions"].instances if i.params.get(scripts.FOR_THE_HELM)]
+
+
+@pytest.mark.parametrize(
+    "order", ["tack ship and leave the lateens", "take in the mainsail", "steer southwest by west"]
+)
+def test_x9_the_watchs_haul_gives_way_to_an_order(order):
+    """The haul is the watch's own tending (carried fault 108's kind): an order given while the
+    sheets are coming in begins at once, and a course given her ends it. Before it gave way, `tack
+    ship` waited 44 seconds in the tartane and 150 in the xebec, in fifteen knots."""
+    w = _under_plain_sail("tartane", 12.0)
+    _lies(w, "trim sails", 300)
+    w.submit("full and by")
+    for _ in range(60):
+        run(w, 1)
+        if _hauled_in_hand(w):
+            break
+    run(w, 5)
+    assert _hauled_in_hand(w)
+    assert w.submit(order).kind in ("order.accepted", "helm.order")
+    run(w, 3)
+    assert not _hauled_in_hand(w)
+    assert not [i for i in w.ship.extra["evolutions"].instances if i.waiting]
+
+
+# ---------------------------------------------------------------------------
+# Short of a sail, and under other hands (the independent reader's findings 1 to 3 and 6)
+# ---------------------------------------------------------------------------
+
+
+def _full_and_by(name: str, kn: float):
+    """By the wind under plain sail, trimmed, and kept full and by ten minutes."""
+    w = _under_plain_sail(name, kn)
+    _lies(w, "trim sails", 300)
+    _lies(w, "full and by", 600)
+    return w
+
+
+def test_x9_short_of_a_sail_of_her_plain_sail_she_is_a_six_point_ship():
+    """Her closer point is her whole suit's: the xebec's shape with any one of her three lateens
+    in, and the tartane with her jib in or a small jib in its place, lie at six points. Under her
+    suit of small lateens alone the xebec keeps her own."""
+    ship = ship_from_dict(xebec_shape_doc(), "xebec-shape")
+    lateens = [ship.sails[sid] for sid in ship.groups["plain sail"]]
+    for sail in lateens:
+        sail.state = SailState.SET
+    assert _degrees(ship) == pytest.approx(56.25)
+    for sail in lateens:
+        sail.state = SailState.FURLED
+        assert _degrees(ship) == pytest.approx(67.5), sail.id
+        sail.state = SailState.SET
+
+    ship = load_ship("data/ships/tartane.yaml")
+    for sid in ship.groups["plain sail"]:
+        ship.sails[sid].state = SailState.SET
+    assert _degrees(ship) < 63.0
+    ship.sails["jib"].state = SailState.FURLED
+    assert _degrees(ship) == pytest.approx(67.5)
+    small = next(sl for sl in ship.sails.values() if sl.in_place_of == "jib")
+    small.state = SailState.SET
+    assert _degrees(ship) == pytest.approx(67.5)
+
+
+@pytest.mark.parametrize("order", ["take in the jib", "shift the jib for the storm jib"])
+def test_x9_her_jib_off_her_she_is_eased_and_keeps_her_way(order):
+    """The tartane full and by in eighteen knots, her jib taken in, or shifted for the storm jib as
+    `reef the jib` tells her: the watch eases the sheets it had hauled as soon as the sail is off
+    her, and she stands on at about six points with her way. On the first of X-9's code she was
+    taken aback within six minutes and lay at 31 to 44 degrees, going astern."""
+    w = _full_and_by("tartane", 18.0)
+    start = w.clock.tick
+    assert w.submit(order).kind == "order.accepted"
+    for _ in range(15):
+        run(w, 60)
+        assert w.ship.dyn.u > 1.5 and off_wind(w) > 60.0, (off_wind(w), w.ship.dyn.u)
+    since = [e for e in w.log if e.tick > start]
+    assert not [e for e in since if e.kind in ("ship.aback", "helm.box_off")]
+    assert [e for e in since if e.text.endswith("for the helm, short of a sail.")]
+
+
+def test_x9_a_sheet_eased_by_order_is_left_where_it_was_put():
+    """Kept full and by, `ease the mizen sheet`: it stands eased for as long as she likes, and the
+    watch keeps the others. `trim sails` hauls it in again, once, for the point she is kept at. On
+    the first of X-9's code the watch had it back in on the next second, and said nothing."""
+    w = _full_and_by("tartane", 12.0)
+    mizen = w.ship.sails["mizzen.lateen"]
+    hauled = yard_trim.read_sheet(w.ship, mizen).angle
+    assert w.submit("ease the mizen sheet").kind == "line.eased"
+    eased = yard_trim.read_sheet(w.ship, mizen).angle
+    assert eased > hauled + math.radians(10.0)
+    run(w, 900)
+    assert yard_trim.read_sheet(w.ship, mizen).angle == pytest.approx(eased)
+    memo = w.ship.extra["hull"].extra["hauled_for_helm"]
+    assert memo["others"] == ["mizzen.lateen"]
+
+    start = w.clock.tick
+    assert w.submit("trim sails").kind == "sail.trimmed"
+    run(w, 300)
+    assert yard_trim.read_sheet(w.ship, mizen).angle == pytest.approx(hauled, abs=math.radians(2))
+    assert memo["others"] == []
+    manned = [e for e in w.log if e.tick > start and e.text == "Man the mizen sheet."]
+    assert len(manned) == 1
+
+
+def test_x9_a_sheet_that_cannot_be_trimmed_is_tried_once():
+    """The tartane's idle jib sheet shot away while the jib was still being set, and she is kept
+    full and by with that sail's sheet eased: the watch hauls in the others and leaves it. On the
+    first of X-9's code it tried it each second, 552 notable lines in ten minutes."""
+    from freesail.ship.parts import LineState
+
+    w = _off_a_broad_reach("tartane", 12.0)
+    idle = [s for s in w.ship.sheets_of(w.ship.sails["jib"]) if s.state is not LineState.BELAYED]
+    assert len(idle) == 1
+    idle[0].state = LineState.PARTED
+    start = w.clock.tick
+    w.submit("full and by")
+    run(w, 600)
+    since = [e for e in w.log if e.tick > start]
+    assert len([e for e in since if e.kind == HAUL_IN]) == 1
+    assert len([e for e in since if "parted" in e.text]) <= 1, len(since)
+    assert "jib" in w.ship.extra["hull"].extra["hauled_for_helm"]["others"]
+
+
+# ---------------------------------------------------------------------------
+# What work in hand does to the sail (§45 of the xebec's report)
+# ---------------------------------------------------------------------------
+
+
+def test_every_evolution_worked_on_a_sail_is_sorted_by_what_it_does_to_it():
+    """`reduce sail` and the refusals of the gale's road read what the work in hand leaves her
+    under, so each evolution of a sail is one of three: it takes the sail off her, only handles
+    it, or changes it and leaves it. A new one is sorted here. Old: any work on a sail had it off
+    her, a sheet's trim with the rest."""
+    from freesail.evolutions import registry
+    from freesail.orders import storm
+
+    sorts = (storm.TAKES_IT_OFF, storm.ONLY_HANDLES_IT, storm.CHANGES_IT)
+    of_a_sail = {
+        path.stem
+        for path in Path("data/evolutions").glob("*.yaml")
+        if registry.get(path.stem) is not None
+        and registry.get(path.stem).applies_to.get("class")
+        not in (None, "ship", "part", "spar", "bowsprit", "studdingsail_boom")
+    }
+    listed = [evo for sort in sorts for evo in sort]
+    assert len(listed) == len(set(listed))
+    sails = {evo for evo in of_a_sail if evo in listed or "sail" in evo or "sheet" in evo}
+    assert sails <= set(listed) and set(listed) <= of_a_sail
+
+
+def test_reduce_sail_is_not_refused_while_a_sheet_is_trimmed(tmp_path):
+    """The xebec's shape by the wind, her three sheets being trimmed: `reduce sail` is accepted and
+    takes in her main lateen, her largest. Old: "nothing of its own is left to take in or reef ...
+    the work given on the foresail, the mainsail and the mizen is in hand"."""
+    from tests.test_lateen_gale import write_ship
+
+    path = write_ship(xebec_shape_doc(), tmp_path, "xebec-shape")
+    w = make(str(path), 292.5, 15.0, 5.0, seed=7)
+    w.submit("set plain sail")
+    run(w, 900)
+    runner = w.ship.extra["evolutions"]
+    for sail in scripts.whole_lateens_set(w.ship):
+        params = {"sail": sail.id, "angle_deg": 40.0, "side": None}
+        runner.start(w.ship, "trim_lateen_sheet", sail.id, params)
+    assert w.submit("reduce sail").kind == "order.accepted"
+    run(w, 1)
+    given = {(i.evo.id, i.subject_id) for i in runner.instances}
+    assert ("take_in_lateen", "main.lateen") in given, given
+
+
+def test_a_sail_being_reefed_is_given_work_and_does_not_come_off():
+    """A reef in hand: the sail is not named again, and is not counted off her. Old: it was."""
+    from freesail.orders import storm
+
+    w = _under_plain_sail("brig", 15.0)
+    w.submit("reef the main topsail, one reef")
+    run(w, 5)
+    assert storm._in_hand(w.ship) == {"main.topsail"}
+    assert storm._coming_off(w.ship) == set()
+    w.submit("take in the fore topgallant")
+    run(w, 5)
+    assert storm._coming_off(w.ship) == {"fore.topgallant"}
 
 
 # ---------------------------------------------------------------------------
@@ -241,13 +434,36 @@ def test_298_with_the_wind_abaft_the_beam_she_is_brought_by_the_wind_and_tacks(n
         since = [e for e in w.log if e.tick > start]
         if ready is None and any(e.text.startswith("Ready about") for e in since):
             ready = off_wind(w)
-        if [e for e in since if e.kind in ("ship.tacked", "ship.missed_stays")]:
+        if _stays(w, start):
             break
     assert [e for e in since if e.text.endswith(LUFF_UP)], [e.text for e in since]
     assert ready is not None and ready <= 90.0
-    assert [e.kind for e in since if e.kind in ("ship.tacked", "ship.missed_stays")] == [
-        "ship.tacked"
-    ]
+    assert _stays(w, start) == ["Tacked"]
+
+
+def test_298_the_lugger_is_luffed_up_by_her_dipping_lugs():
+    """The lugger, a point abaft the beam: told she is luffed up, she is, for the sheets of her
+    dipping lugs are drawn with the rest, and she is ready about with the wind before her beam in
+    under a minute. On the first of X-9's code the line was said, she stood on 384 metres at 98
+    degrees, and was put about there when two minutes were up."""
+    w = make("data/ships/lugger.yaml", 264.0, 10.0, 5.0, seed=7)
+    for order in ("call all hands", "set plain sail"):
+        w.submit(order)
+    run(w, 1500)
+    w.submit("trim sails")
+    run(w, 300)
+    assert off_wind(w) > 92.0
+    start = w.clock.tick
+    assert w.submit("tack ship").kind == "order.accepted"
+    ready = None
+    for _ in range(12):
+        run(w, 5)
+        if any(e.tick > start and e.text.startswith("Ready about") for e in w.log):
+            ready = off_wind(w)
+            break
+    assert ready is not None and ready <= 88.0
+    run(w, 400)
+    assert _stays(w, start) == ["Tacked"]
 
 
 def test_298_with_the_wind_before_the_beam_she_is_put_about_at_once_as_before():

@@ -216,15 +216,31 @@ def close_hauled_true_angle(ship: Ship) -> float:
 LATEEN_CLOSE_HAULED_POINT = POINT
 
 
+def carries_her_plain_sail(ship: Ship) -> bool:
+    """Whether every fore-and-aft sail of her plain sail stands, or the whole smaller suit bent in
+    their places (`in_place_of`: the xebec's small lateens): the balance her closer point was
+    measured under. Short of one, or with a small sail among the large, her helm is not balanced
+    for it (package 90, X-9; its reader's findings 1 and 2): under sheets hauled in for her own
+    point the tartane was in irons in 18 knots with her jib in, and with her storm jib in its place,
+    and the xebec with her main in fell off to 96 degrees."""
+    plain = [ship.sails[sid] for sid in ship.groups.get("plain sail") or () if sid in ship.sails]
+    wanted = {sl.id for sl in plain if sl.is_fore_and_aft}
+    standing = [sl for sl in ship.sails.values() if sl.is_set and not sl.wrecked]
+    large = {sl.id for sl in standing}
+    small = {sl.in_place_of for sl in standing if sl.in_place_of}
+    return wanted <= large or wanted <= small
+
+
 def close_hauled_by_her_canvas(ship: Ship) -> float:
     """The angle off the true wind her own canvas lies at close-hauled (radians): her
     `close_hauled_true_angle`, less a point (`LATEEN_CLOSE_HAULED_POINT`) for the share of the
     canvas set, by area, that is whole lateens (`is_whole_lateen`): five points for the xebec
     under her lateens alone, about five and a half for the tartane and the polacre under plain
-    sail. A ship with no whole lateen set is close-hauled where she was, six points (package 90,
-    X-9). Read by `trim for close hauled` and by the watch that hauls her sheets in for
-    the helm full and by (`_haul_lateens_in_for_the_helm`); every other reading of the
-    close-hauled point is `close_hauled_true_angle`'s."""
+    sail. Short of a fore-and-aft sail of her plain sail (`carries_her_plain_sail`), and for a
+    ship with no whole lateen set, six points, as it was (package 90, X-9). Read by `trim for
+    close hauled` and by the watch that keeps her sheets for the helm full and by
+    (`_haul_lateens_in_for_the_helm`); every other reading of the close-hauled point is
+    `close_hauled_true_angle`'s."""
     lateen = rest = 0.0
     for sl in ship.sails.values():
         if not sl.is_set:
@@ -235,7 +251,7 @@ def close_hauled_by_her_canvas(ship: Ship) -> float:
         else:
             rest += area
     base = close_hauled_true_angle(ship)
-    if lateen <= 0.0:
+    if lateen <= 0.0 or not carries_her_plain_sail(ship):
         return base
     return base - LATEEN_CLOSE_HAULED_POINT * lateen / (lateen + rest)
 
@@ -2243,13 +2259,14 @@ def _wind_abaft_the_beam(ship: Ship) -> bool:
 
 def _by_the_wind_now(ship: Ship) -> bool:
     """Her apparent wind no further aft than her close-hauled angle and the tack's
-    allowance (`evolutions.runner`, `close_hauled()`), and the true wind not abaft her beam: by
-    the wind to go about."""
+    allowance (`evolutions.runner`, `close_hauled()`): by the wind to go about. With whole lateens
+    set, the true wind not abaft her beam as well (package 90, X-9): they had her read as by the
+    wind at 124 degrees off. Every other ship put about for a course is read as she was."""
     luff = float(ship.extra.get("luff_angle", units.deg_to_rad(45.0)))
     target = luff + units.deg_to_rad(5.0)
     if abs(ship.dyn.apparent_wind_angle) - target > BY_THE_WIND_ALLOWANCE:
         return False
-    return not _wind_abaft_the_beam(ship)
+    return not (whole_lateens_set(ship) and _wind_abaft_the_beam(ship))
 
 
 def _end_on_course(ship: Ship, steer: CourseToSteer, heading: float, full_and_by: bool) -> None:
@@ -2707,14 +2724,20 @@ class TackScript(Script):
             self.by_wind_drawn = True
             sign = 1.0 if ship.dyn.tack == "starboard" else -1.0
             sails = head_sails(ship) + boom_sails(ship) + shifted_sails(ship)
-            # her whole lateens with them (package 90, X-9), which were left eased for the reach
-            sails += [sl for sl in whole_lateens_set(ship) if sl not in sails]
+            # her whole lateens and her dipping lugs with them (package 90, X-9), which were left
+            # eased for the reach: the lugger was kept at 98 degrees by them, not luffed at all
+            sails += [sl for sl in whole_lateens_set(ship) + dipping_lugs(ship) if sl not in sails]
             draw_sheets(
                 ship, sails, _lee_name(sign), full_and_by_apparent(ship, wind, ship.dyn.speed)
             )
         braced = self.swing is None or self.swing.advance(dt, factor)
         late = self.t >= self.timing_value("by_the_wind_s", 120.0)
-        if (braced and _by_the_wind_now(ship)) or late:
+        # ordered by its own word she was luffed for the wind abaft her beam, and is up when it is
+        # not; for a course, when she is by the wind as that is read
+        given = self.steer is not None and self.steer.given
+        if (
+            braced and _by_the_wind_now(ship) and (given or not _wind_abaft_the_beam(ship))
+        ) or late:
             self.swing = None
             self._ready_about()
 
@@ -10405,8 +10428,8 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
     dyn = ship.dyn
     st = ship.extra.get("hull")
     if dyn.helm_mode is not HelmMode.FULL_AND_BY:
-        if st is not None:
-            st.extra.pop("hauled_for_helm", None)
+        if st is not None and st.extra.pop("hauled_for_helm", None):
+            _let_go_the_haul(ship, runner)  # she is given a course: her sheets are not wanted in
         return
     if st is None:
         return
@@ -10506,6 +10529,28 @@ def _brace_up_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any]) -> Non
 HAUL_FOR_HELM_RAD = units.deg_to_rad(2.0)
 
 
+# A sheet's trim that is the watch's own haul for the helm (`orders.verbs.haul_in_for_the_helm`)
+FOR_THE_HELM = "for_the_helm"
+
+
+def _let_go_the_haul(ship: Ship, runner: Any) -> None:
+    """The watch's own haul for the helm given up, the sheets left as far in as they are."""
+    hauls = [i for i in runner.instances if i.params.get(FOR_THE_HELM)]
+    if hauls:
+        runner.belay(ship, hauls)
+
+
+def kept_by_her_lateens(ship: Ship) -> bool:
+    """Kept full and by with whole lateens set and no square sail's mark for the helmsman
+    (`helm_mark`: the polacre's): her sheets are then trimmed for her own close-hauled point, by
+    the watch and by `trim sails` alike (package 90, X-9)."""
+    return (
+        ship.dyn.helm_mode is HelmMode.FULL_AND_BY
+        and not isinstance(ship.extra.get("helm_mark"), int | float)
+        and bool(whole_lateens_set(ship))
+    )
+
+
 def _haul_lateens_in_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any]) -> None:
     """Full and by, a ship with whole lateens set, her sheets eased for a wider wind (package 90,
     X-9; carried fault 160). The helmsman keeps her at her sails' luff and its margin
@@ -10514,51 +10559,112 @@ def _haul_lateens_in_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any])
     "barely close hauled, if at all", and off a broad reach she was kept at 95 to 114 degrees and
     missed stays from there. The watch hauls in each sheet so eased to its trim for her
     close-hauled point by her own canvas, at the way she has (`orders.verbs.haul_in_for_the_helm`),
-    as it braces a square rig's yards up for him (`_brace_up_for_the_helm`), with no manoeuvre and
-    no work on those sails in hand, not lying to, free of the anchor and the ground.
+    as it braces a square rig's yards up for him (`_brace_up_for_the_helm`), with no manoeuvre in
+    hand and no work on that sail, not lying to, free of the anchor and the ground.
 
     Every fore-and-aft sail set is hauled, her jib with her lateens: with the lateens alone in, the
     tartane's jib left eased, her after canvas drove her up into the wind off a broad reach and she
     lay at 35 degrees with a knot of way. Her trim for the point comes in as she gathers way, and
     she is hauled again as it does: hauled once, for the knot of way she had as she came round, the
-    xebec lay at 83 degrees. Said once for each time she is put full and by. A rig whose helmsman
-    takes his mark from a square sail (`helm_mark`: the polacre's) is left to that mark. JUDGEMENT;
-    the measure is in docs/dev/TuningNotes.md, "X-9"."""
-    if not whole_lateens_set(ship) or isinstance(ship.extra.get("helm_mark"), int | float):
+    xebec lay at 83 degrees. Short of a sail of her plain sail she is a six-point ship again
+    (`carries_her_plain_sail`), and the watch eases what it had hauled.
+
+    Said once for each time she is put full and by. A rig whose helmsman takes his mark from a
+    square sail (`helm_mark`: the polacre's) is left to that mark. JUDGEMENT; the measure is in
+    docs/dev/TuningNotes.md, "X-9".
+
+    It is the watch's tending and gives way: to any order that waits, to a course given her, and to
+    a sheet other hands have eased since she was put full and by, which is left where they put it
+    until they haul it in again (`memo["left"]`, each sheet as the watch last saw it;
+    `memo["others"]`, those left alone, with any the hands cannot trim)."""
+    if not kept_by_her_lateens(ship):
         return
     if "hove_to" in ship.extra or ship.extra.get("aground"):
         return
     tackle = ship.extra.get("ground_tackle")
     if tackle is not None and any(a.down for a in tackle.anchors):
         return
+    if any(i.waiting and not i.params.get(FOR_THE_HELM) for i in runner.instances):
+        # an order waits: the watch's own tending gives way to it (carried fault 108's kind), and
+        # is taken up again when nothing does. Before, `tack ship` given as the xebec was hauled
+        # in waited two minutes and a half behind it
+        _let_go_the_haul(ship, runner)
+        return
     from freesail.orders import verbs  # local import: the orders read the scripts
 
-    eased = verbs.eased_for_the_helm(ship, HAUL_FOR_HELM_RAD)
-    if not eased:
+    kept = memo.setdefault("hauled_for_helm", {"said": False, "left": {}, "others": []})
+    left, others = kept["left"], kept["others"]
+    sheets = verbs.sheets_for_the_helm(ship)
+    own = {i.subject_id for i in runner.instances if i.params.get(FOR_THE_HELM)}
+    for sail, angle, wanted in sheets:
+        last = left.get(sail.id, angle)
+        if sail.id in own:
+            left[sail.id] = angle
+        elif sail.id not in others:
+            left[sail.id] = min(angle, last)
+            if angle > last + HAUL_FOR_HELM_RAD:  # eased by other hands than the watch's
+                others.append(sail.id)
+                left[sail.id] = angle
+        elif angle < last - HAUL_FOR_HELM_RAD and angle <= wanted + HAUL_FOR_HELM_RAD:
+            others.remove(sail.id)  # and hauled in again by them: the watch's to keep once more
+            left[sail.id] = angle
+        else:
+            left[sail.id] = max(angle, last)
+    if own:
+        return  # the watch is at it
+    if any(
+        i.evo.id in HELM_MANOEUVRES or i.evo.id in ("box_off", "brace", "trim_sails")
+        for i in runner.instances
+    ):
         return
-    sheeted = {sl.id for sl in ship.sails.values() if sl.is_set and sl.is_fore_and_aft}
-    for inst in getattr(runner, "instances", None) or ():
-        if inst.evo.id in HELM_MANOEUVRES or inst.evo.id in ("box_off", "brace", "trim_sails"):
+    # a sail with work of its own in hand is left to it, and the rest are seen to: held off by her
+    # jib's shift for the storm jib, the watch left the tartane's sheets flat and her in irons
+    worked = {i.subject_id for i in runner.instances}
+    short = not carries_her_plain_sail(ship)
+    wrong = [
+        sail
+        for sail, angle, wanted in sheets
+        if sail.id not in others
+        and sail.id not in worked
+        and (angle > wanted + HAUL_FOR_HELM_RAD or (short and angle < wanted - HAUL_FOR_HELM_RAD))
+    ]
+    if not wrong:
+        return
+    if short:
+        # eased by a hand at the pin, as `ease the sheet` is: her people are at the sail that has
+        # come off her, and a trim waited for them while the tartane went into irons
+        slack = [
+            (sail, wanted) for sail, angle, wanted in sheets if sail in wrong and angle < wanted
+        ]
+        for sail, wanted in slack:
+            yard_trim.set_sheet_angle(ship, sail, wanted)
+            left[sail.id] = yard_trim.read_sheet(ship, sail).angle
+        if slack:
+            what = "sheet" if len(slack) == 1 else "sheets"
+            ship.note(
+                "routine",
+                "line.eased",
+                f"Eased the {what} of {names_of_sails(ship, [sail for sail, _ in slack])} for the "
+                "helm, short of a sail.",
+                ship.name,
+                {"sails": [sail.id for sail, _ in slack]},
+            )
+        eased = {sail.id for sail, _ in slack}
+        wrong = [sail for sail in wrong if sail.id not in eased]
+        if not wrong:
             return
-        if inst.subject_id in sheeted:
-            return  # a sheet, or other work on one of these sails, in hand
-    # hauled again as she gathers way and her trim for the point comes in, and said once
-    said = bool(memo.get("hauled_for_helm"))
-    memo["hauled_for_helm"] = True
-    try:
-        text = verbs.haul_in_for_the_helm(ship, eased)
-    except OrderError as e:
-        ship.note("notable", "evolution.failed", f"Could not haul in for the helm: {e}", ship.name)
+    text, failed = verbs.haul_in_for_the_helm(ship, wrong)
+    others.extend(failed)  # a sheet parted and to be rove afresh: not tried at every tick
+    if kept["said"] or not text:
         return
-    if said:
-        return
+    kept["said"] = True
     ship.note(
         "notable",
         "helm.haul_in",
         f"Her sheets are eased for a wider wind and she is kept full and by: haul in for the "
         f"helm. {text}",
         ship.name,
-        {"sails": [sl.id for sl in eased]},
+        {"sails": [sl.id for sl in wrong if sl.id not in failed]},
     )
 
 

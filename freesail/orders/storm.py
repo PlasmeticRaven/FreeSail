@@ -534,16 +534,93 @@ def standing(sail: Sail) -> bool:
     return sail.state in STANDING_STATES and not sail.wrecked
 
 
-def _in_hand(ship: Ship) -> set[str]:
-    """The sails with work given on them, begun or waiting its turn (the runner's instances'
-    subjects): a sail being taken in, reefed or set."""
-    runner = ship.extra.get("evolutions")
-    return {
-        sid
-        for i in getattr(runner, "instances", None) or ()
-        for sid in [getattr(i, "subject_id", None)]
-        if sid
+# What each evolution worked on a sail does to the canvas she carries (package 90; the ship
+# session's finding of 21 December, §45 of the xebec's report). A sheet being trimmed was counted
+# as work that would have the sail off her, so that in a gale the xebec was refused `reduce sail`
+# for a minute and a half to four minutes at a time, told that the trim "leaves the mizen her last
+# sail". `tests/test_lateen_trim.py` holds every sail's evolution to one of the three
+TAKES_IT_OFF = frozenset(
+    {
+        "take_in_flying",
+        "take_in_gaff",
+        "take_in_jibheaded",
+        "take_in_lateen",
+        "take_in_lug",
+        "take_in_pole",
+        "take_in_settee",
+        "take_in_square",
+        "take_in_studding",
+        "furl_gaff",
+        "furl_jibheaded",
+        "furl_lateen",
+        "furl_pole",
+        "furl_settee",
+        "furl_square",
+        "unbend_sail",
+        "shift_sail",
     }
+)
+# ... work that leaves the sail set and as much of it: its sheet, its tack or its side
+ONLY_HANDLES_IT = frozenset(
+    {
+        "trim_gaff_sheet",
+        "trim_jib_sheet",
+        "trim_lateen_sheet",
+        "trim_lug_sheet",
+        "haul_bowline",
+        "dip_lug",
+        "dip_settee",
+        "change_lateen",
+    }
+)
+# ... and work that changes the canvas and leaves the sail bent and standing or to stand: a reef,
+# a reef shaken out, a sail set, goose-winged or bent
+CHANGES_IT = frozenset(
+    {
+        "reef_gaff",
+        "reef_lateen",
+        "reef_lug",
+        "reef_square",
+        "shake_out_gaff",
+        "shake_out_lateen",
+        "shake_out_lug",
+        "shake_out_square",
+        "set_flying",
+        "set_gaff",
+        "set_jibheaded",
+        "set_lateen",
+        "set_lug",
+        "set_settee",
+        "set_square",
+        "set_studding",
+        "goose_wing",
+        "bend_sail",
+    }
+)
+
+
+def _work_on_sails(ship: Ship) -> list[tuple[str, str]]:
+    """Each work given, begun or waiting its turn, as (evolution, the sail's id) (the runner's
+    instances' subjects)."""
+    runner = ship.extra.get("evolutions")
+    return [
+        (i.evo.id, i.subject_id)
+        for i in getattr(runner, "instances", None) or ()
+        if getattr(i, "subject_id", None) in ship.sails
+    ]
+
+
+def _in_hand(ship: Ship) -> set[str]:
+    """The sails with canvas work given on them already, begun or waiting its turn: being taken
+    in, reefed or set, and so not named again. Not a sail whose sheet is trimmed or whose tack is
+    worked (`ONLY_HANDLES_IT`), which is as it was when the hands are done."""
+    return {sid for evo, sid in _work_on_sails(ship) if evo not in ONLY_HANDLES_IT}
+
+
+def _coming_off(ship: Ship) -> set[str]:
+    """The sails whose work in hand has them off her when it is done (`TAKES_IT_OFF`): what she
+    stands under then is the rest. A sail being reefed stands."""
+    return {sid for evo, sid in _work_on_sails(ship) if evo in TAKES_IT_OFF}
 
 
 def lies_by(ship: Ship) -> set[str]:
@@ -628,8 +705,8 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
     lateens = [sl for sl in up if is_whole_lateen(sl)]
     if not lateens or own or not own_reduction_spent(ship):
         return []
-    busy = _in_hand(ship)
-    staying = [sl for sl in up if sl.id not in busy]
+    busy, off = _in_hand(ship), _coming_off(ship)
+    staying = [sl for sl in up if sl.id not in off]
     free = [sl for sl in lateens if sl.id not in busy]
     if len(staying) >= 2 and free:
         largest = max(free, key=lambda sl: (sl.area_m2, sl.x_m))
@@ -788,7 +865,7 @@ def beyond_the_list(ship: Ship) -> str | None:
     lead = "Could not shorten sail: nothing of its own is left to take in or reef, and she"
     # a sail with work given on it already, begun or waiting (its reef, its taking in), is not
     # named again: the next is, or the work in hand is said
-    busy = _in_hand(ship)
+    busy, off = _in_hand(ship), _coming_off(ship)
     kept = lies_by(ship)
     if len(up) == 1:
         (last,) = up
@@ -801,10 +878,11 @@ def beyond_the_list(ship: Ship) -> str | None:
         order = f"; '{line}' takes it in" if line else ""
         return f"{lead} stands under {said} alone, her last sail{order}."
     working = [sl for sl in up if sl.id in busy]
-    staying = [sl for sl in up if sl.id not in busy]
-    if working and len(staying) <= 1:
+    staying = [sl for sl in up if sl.id not in off]
+    going = [sl for sl in up if sl.id in off]
+    if going and len(staying) <= 1:
         # what the work in hand leaves her: one sail, her last, or none
-        tail = f"; the work given on {joined(working)} is in hand"
+        tail = f"; the work given on {joined(going)} is in hand"
         if staying:
             tail += f", and leaves {joined(staying)} her last sail"
         return f"{lead} stands under {said}{tail}."
@@ -813,7 +891,9 @@ def beyond_the_list(ship: Ship) -> str | None:
     # without is left on her, a loaded one taken in), and are not named here; nor, hove to, the
     # sails she lies by
     candidates = [
-        sl for sl in staying if sl.id not in stormy and sl.id not in heads and sl.id not in kept
+        sl
+        for sl in staying
+        if sl.id not in busy and sl.id not in stormy and sl.id not in heads and sl.id not in kept
     ]
     reefable = [sl for sl in candidates if sl.is_set and not sl.flying and sl.reefs < sl.reef_bands]
     # a reef first, of the largest with a band left; else the least taken in, the lesser sails

@@ -1416,15 +1416,15 @@ def _lateen_close_hauled_wind(ship: Ship) -> float:
     return point_wind(ship, "close hauled", sign)
 
 
-def eased_for_the_helm(ship: Ship, slack: float) -> list[Sail]:
-    """Her fore-and-aft sails set whose sheet, belayed to leeward, stands more than `slack`
-    (radians) eased beyond its trim for her close-hauled point (package 90, X-9): what the watch
-    hauls in for the helm kept full and by, on a ship with whole lateens set
-    (`scripts._haul_lateens_in_for_the_helm`). A sheet let fly or held to windward is another
+def sheets_for_the_helm(ship: Ship) -> list[tuple[Sail, float, float]]:
+    """Her fore-and-aft sails set whose sheet is belayed to leeward, each with the angle it stands
+    at and its trim for her close-hauled point (radians): what the watch keeps for the helm full
+    and by, on a ship with whole lateens set (package 90, X-9;
+    `scripts._haul_lateens_in_for_the_helm`). A sheet let fly or held to windward is another
     order's, and is left; a lug topsail's is its lower lug's yard (`trim.sheet_host`)."""
     sheet_evos = load_vocabulary().evolutions.get("trim") or {}
     awa = _lateen_close_hauled_wind(ship)
-    eased = []
+    out = []
     for sail in ship.sails.values():
         if not sail.is_set or sail.wrecked or not sail.is_fore_and_aft:
             continue
@@ -1433,16 +1433,15 @@ def eased_for_the_helm(ship: Ship, slack: float) -> list[Sail]:
         reading = yard_trim.read_sheet(ship, sail)
         if reading.free or reading.held_to_windward:
             continue
-        if reading.angle > yard_trim.wanted_sheet_angle(sail.curve_class, awa) + slack:
-            eased.append(sail)
-    return eased
+        out.append((sail, reading.angle, yard_trim.wanted_sheet_angle(sail.curve_class, awa)))
+    return out
 
 
-def haul_in_for_the_helm(ship: Ship, sails: list[Sail]) -> str:
+def haul_in_for_the_helm(ship: Ship, sails: list[Sail]) -> tuple[str, list[str]]:
     """The watch's own: these sails' sheets trimmed for her close-hauled point by her own canvas,
-    as `trim for close hauled` trims them, with the watch's hands (package 90, X-9). The words of
-    it: "Hauling in the sheets of the mainsail, the mizen and the jib for close hauled, 48° on the
-    starboard bow." """
+    as `trim for close hauled` trims them, with the watch's hands (package 90, X-9). Returns the
+    words of it, "Hauling in the sheets of the mainsail, the mizen and the jib for close hauled,
+    48° on the starboard bow.", "" with none begun, and the ids of those that could not be."""
     from freesail.orders import grammar
 
     vocab = load_vocabulary()
@@ -1456,16 +1455,26 @@ def haul_in_for_the_helm(ship: Ship, sails: list[Sail]) -> str:
         _group_label("trim", "sheets", None) if len(sails) > 1 else None,
     )
     runner = runner_of(ship)
+    begun: list[Sail] = []
     for sail in sails:
         wanted = yard_trim.wanted_sheet_angle(sail.curve_class, awa)
         angle = round(units.rad_to_deg(wanted), 2)
         params = {"sail": sail.id, "angle_deg": angle, "side": None, **extra}
-        runner.start(ship, sheet_evos[sail.cls], sail.id, params)
-    _settle_call(ship, call, True)
-    names = errors.join_names([_the_sail(ship, sl.id) for sl in sails], "and")
+        params[scripts.FOR_THE_HELM] = True
+        try:
+            runner.start(ship, sheet_evos[sail.cls], sail.id, params)
+        except OrderError:
+            continue
+        begun.append(sail)
+    _settle_call(ship, call, bool(begun))
+    failed = [sl.id for sl in sails if sl not in begun]
+    if not begun:
+        return "", failed
+    names = errors.join_names([_the_sail(ship, sl.id) for sl in begun], "and")
     return (
-        f"Hauling in the {'sheet' if len(sails) == 1 else 'sheets'} of {names} for close hauled, "
-        f"{units.rad_to_deg(abs(awa)):.0f}° {units.wind_bearing_words(awa)}."
+        f"Hauling in the {'sheet' if len(begun) == 1 else 'sheets'} of {names} for close hauled, "
+        f"{units.rad_to_deg(abs(awa)):.0f}° {units.wind_bearing_words(awa)}.",
+        failed,
     )
 
 
@@ -1769,9 +1778,16 @@ def _trim(
         new_group = getattr(runner, "new_log_group", None)
         if len(candidates) > 1 and new_group is not None:
             extra_s = {**extra_s, "log_group": new_group()}
+        # `trim sails` of a ship kept full and by by her lateens' luff trims for the point she is
+        # kept at, as the watch does, and not for the wind she has, which eased them each time a
+        # little and bore her away (package 90, X-9)
+        for_the_point = point == "close hauled" and bool(scripts.whole_lateens_set(ship))
+        sheet_wind = awa_signed
+        if point is None and order.verb == "trim" and scripts.kept_by_her_lateens(ship):
+            for_the_point, sheet_wind = True, _lateen_close_hauled_wind(ship)
         for sail in candidates:
             name = _the_sail(ship, sail.id)
-            wanted = yard_trim.wanted_sheet_angle(sail.curve_class, awa_signed)
+            wanted = yard_trim.wanted_sheet_angle(sail.curve_class, sheet_wind)
             reading = yard_trim.read_sheet(ship, sail)
             if (
                 not reading.free
@@ -1786,7 +1802,7 @@ def _trim(
             # by` eased the xebec's sheets and bore her away from 74 degrees to 85. A ship with
             # none set has her sheets trimmed as they were
             angle_deg = None
-            if point == "close hauled" and scripts.whole_lateens_set(ship):
+            if for_the_point:
                 angle_deg = round(units.rad_to_deg(wanted), 2)
             params = {"sail": sail.id, "angle_deg": angle_deg, "side": None, **extra_s}
             try:
