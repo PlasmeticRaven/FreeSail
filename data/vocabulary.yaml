@@ -1163,6 +1163,17 @@ verbs:
     synonyms: [set storm staysails, get the storm staysails on her, set the storm stay sails]
     object: none
     level: 1
+  # package 90, the lead's nudge 180 (X5): a ship's own sweeps, known to the grammar and refused in
+  # words until step A7 works them (orders/sweeps.py): "she carries sixteen sweeps, but working
+  # them is not yet in the game", or that she carries none
+  out sweeps:
+    synonyms: [out the sweeps, man the sweeps, get out the sweeps, run out the sweeps, sweep her]
+    object: none
+    level: 1
+  in sweeps:
+    synonyms: [in the sweeps, lay in the sweeps, get in the sweeps, take in the sweeps]
+    object: none
+    level: 1
   # The standing dialect (milestone 4, spec M4 §3): level 2 of the control ladder.
   # `standing order "name": <trigger> [, if <condition>] then <order> [; <order>]` and
   # the book's orders. `orders.handle` hands these to `freesail.standing.grammar` before

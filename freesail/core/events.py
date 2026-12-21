@@ -167,9 +167,6 @@ KEPT_ACTORS = frozenset({"captain", "driver"})
 # as its station is defined (`agents.agent.Station`), so a new station needs nothing here: a
 # station's own words are kept as the captain's are, never rolled up (the owner, package
 # 29b: at speed a watcher's `say` went into the hour's roll-up instead of showing at once).
-# Kept for the whole process, so it reads the stations of every game the process has made:
-# whether an order is a station's, and so journaled as its act and never as a player's
-# input, is asked of the game's own World instead (`World.is_station`; carried fault 148).
 STATION_ACTORS: set[str] = set()
 
 
