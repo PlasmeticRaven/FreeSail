@@ -201,7 +201,9 @@ def _band(want: int) -> int:
 # caught where the region's sum would hide them; the counts before this step are in the
 # report, old beside new.
 LINES = {
-    "channel-west": {2: (1385, 1346), 3: (559, 534)},
+    # package 147, step 4: GEBCO's fill raised to the datum joins the islets that stood in its
+    # unraised water to the land (old: {2: (1385, 1346), 3: (559, 534)})
+    "channel-west": {2: (957, 924), 3: (431, 412)},
     "channel-mid": {2: (565, 551), 3: (253, 237)},
     "biscay-north": {2: (652, 623), 3: (166, 145)},
     "biscay-south": {2: (431, 410), 3: (64, 43)},
@@ -313,11 +315,11 @@ PATCH_LINES = {
     "channel-mid/jersey": (24, 21),
     "channel-mid/portland-weymouth": (12, 10),
     "channel-mid/st-malo": (76, 70),
-    "channel-west/brest-iroise": (128, 122),
-    "channel-west/falmouth-helford": (72, 68),
-    "channel-west/plymouth-cawsand": (137, 134),
-    "channel-west/roscoff": (77, 66),
-    "channel-west/scilly": (145, 144),
+    "channel-west/brest-iroise": (86, 81),  # step 4, the fill raised: (128, 122) before
+    "channel-west/falmouth-helford": (67, 63),  # step 4, the fill raised: (72, 68) before
+    "channel-west/plymouth-cawsand": (121, 117),  # step 4, the fill raised: (137, 134) before
+    "channel-west/roscoff": (37, 32),  # step 4, the fill raised: (77, 66) before
+    "channel-west/scilly": (120, 119),  # step 4, the fill raised: (145, 144) before
     "gulf-of-lion/hyeres": (33, 28),
     "gulf-of-lion/marseille": (28, 26),
     "gulf-of-lion/toulon": (12, 8),

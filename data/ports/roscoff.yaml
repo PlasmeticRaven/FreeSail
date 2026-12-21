@@ -62,6 +62,27 @@ outer_road:
 anchorage:
   feature: batz-road
   name: the road of the Isle of Bas
+  # The water the road holds, and by what sheet (package 147, step 4; the lead's ruling of
+  # 2026-12-18, 23:18, under the owner's word of 17 December, "a road should only hold the
+  # draught that it really could"). Bellin's sheet of 1764 sounds the road three brasses at
+  # low water: the Dépôt's brasse of 1.624 m (UNVERIFIED) at low water of spring tides (the
+  # Dépôt's practice, UNVERIFIED for Bellin), 4.87 m under that low water, which stands
+  # 1.30 m over the chart's datum (SHOM's RAM, AT SECOND HAND): 3.6 m at the datum, about
+  # two fathoms (by the game's own low water of springs there, 1.41 m, it would be 3.5 m).
+  # At the game's low water of mean springs 5.0 m, some sixteen feet; at 1805's lowest tide
+  # (0.93 m over the datum) 4.5 m. A master lets go with a fathom under her keel at low water
+  # (freesail/evolutions/scripts.py `too_little_water`): at the springs a ship of ten feet,
+  # no more; of the year's days a schooner of 3.3 m has her fathom on 285, a merchant brig
+  # of 3.5 m on 256, a frigate of 4.6 m on 92 (the smack, the lugger and the cutter on every
+  # day), and a ship of the line on none. Kept so by the owner's word of 2026-12-19 ("We may
+  # keep Bellin's depth there, and consider that reasonably only some of the ships currently
+  # modelled would be berthing there frequently, or going in to the road itself"); Norie
+  # 1839 p. 148: "frequented only by smugglers and fishermen". Faden's "4 fathoms at low
+  # water" and La Barre's "three to four" are the pilots' words, a brasse deeper than the
+  # sheet. No source read names a berth for a deeper ship (Faden, Imray, La Barre; Bellin's
+  # six brasses west of the road are the channel's sounding, not an anchorage): she lies in
+  # the road, as the period's ships did.
+  depth_fathoms: 2
 mooring:
   name: the harbour of Roscoff
   lat_deg: 48.7249       # the basin east of the town, as Bellin draws it, georeferenced (the
@@ -92,7 +113,7 @@ pilot:
   words:
     channel: "The western passage is the easier. Come to the end of the isle within cannon-shot, where a single rock stands about a third of the way to the main: that is the Lavandière. Steer close by it, as near as an oar's length, keeping it on the starboard side and the Couillon, a rock under water twice a ship's length from it, on the larboard. Within them haul a little toward the island and put a man on the mizzen yard for the two rocks near the shore; the water is very clear here. The eastern passage by Roscoff is for high water only and with a pilot; at low tide there is no passing at all."
     marks: "The church of Roscoff with its lantern belfry stands over the harbour at the channel's eastern end; the Isle Verte lies off the town. The Lavandière at the western entrance is your mark going in, kept close aboard to starboard; about the middle of the isle you will see a great cove with several houses on it."
-    anchorage: "Anchor over against the cove in the middle of the isle, in three or four fathoms at low water on sand, sheltered from the sea by the island. The harbour of Roscoff dries at low water and is for vessels that take the ground; a ship lies in the road."
+    anchorage: "Anchor over against the cove in the middle of the isle, in three brasses at low water of the springs, some sixteen feet, on sand, sheltered from the sea by the island; a ship drawing above ten feet lies here at the neaps, not at the springs. The harbour of Roscoff dries at low water and is for vessels that take the ground; a ship lies in the road."
     tide: "The tide sets west a quarter south and east a quarter north through the channel; it is high water at the Isle of Bas about five o'clock at full and change, and the springs rise three and twenty feet. Take the western passage on the flood."
 
 tide:

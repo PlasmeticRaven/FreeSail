@@ -106,8 +106,13 @@ GROUND_OVER_TIDE_M = 0.1
 FATHOM_M = 1.8288  # six feet of 0.3048 m
 # The brasse of the Dépôt de la Marine: five pieds du roi of 0.3248 m (C §3.3, marked
 # unverified there: 1.624 m; the sheet's own legend is read when a French override is
-# built, and the override records the unit it used).
+# built, and the override records the unit it used). UNVERIFIED still (package 147, step 4).
 BRASSE_M = 1.624
+# How sure a sheet's low water over the chart's datum is (`datum_above_sure`, package 147,
+# step 4): read in a source by this work; read in a source by another (the tide study);
+# from memory of the modern tables; or a judgement (another port's figure, a neighbour's
+# gauge, the amplitudes).
+DATUM_SURE = ("VERIFIED", "AT SECOND HAND", "FROM MEMORY", "JUDGEMENT")
 UNIT_M = {"metres": 1.0, "m": 1.0, "fathoms": FATHOM_M, "feet": 0.3048, "brasses": BRASSE_M}
 # The braza of Tofiño's sheets (package 39d): six pies de Castilla, the sheet's own note
 # ("brazas de seis pies de Castilla cada una"; Tofiño 1789, 'Plano del Puerto de Cadiz'),
@@ -337,7 +342,9 @@ def attribution_text() -> str:
 #              laid (the first for the depth and the coast, the next under it where the
 #              first has nothing); each must carry a licence in `ALLOWED_LICENCES`
 #   fill_to_chart_datum
-#              (package 39a; optional, false where absent, as channel-west's recipe is)
+#              (package 39a; false where absent, and since package 147's step 4 every
+#              recipe sets it, channel-west the last: fault 149, a hole in EMODnet off
+#              Roscoff read 4.6 m of water where the ground dries; `test_chart` holds it)
 #              GEBCO's fill under EMODnet, the land mostly, raised from mean sea level to
 #              the chart's datum by the world's mean level (`mean_level_grid`: since
 #              package 93 the level the world's tide gives each cell, the block's own
@@ -383,6 +390,12 @@ REGIONS: dict[str, dict[str, Any]] = {
             "roscoff": {"south": 48.71, "north": 48.76, "west": -4.07, "east": -3.95},
         },
         "sources": ["emodnet_dtm_2024", "gebco_2025"],
+        # package 147, step 4 (fault 149; the lead's ruling of 2026-12-18, 23:07): GEBCO's
+        # fill raised to the chart's datum by the world's mean level, as every other
+        # block's. Unraised, a hole in EMODnet read GEBCO's mean-sea-level depth against
+        # the datum, some 3 to 5 m too deep: 129,841 level-3 cells of the five harbours
+        # that dry when raised read as water, the brig of fault 149 put on 4.6 m that dries
+        "fill_to_chart_datum": True,
     },
     # package 39a (spec M6 §26, block 1): abutting channel-west at 3 W exactly; the south
     # bound lowered from the brief's 49 N to 48.5 N so that St Malo and its approaches
@@ -2074,19 +2087,30 @@ def load_overrides(region: str) -> tuple[list[Patch], list[dict[str, Any]]]:
         doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         unit = UNIT_M[str(doc.get("units", "fathoms")).lower()]
         # the sheet's low water above the chart's datum: stated, or the check refuses the
-        # file (package 39b: a missing key read as 0.0 passed the check unstated)
+        # file (package 39b: a missing key read as 0.0 passed the check unstated). One rule
+        # for every sheet (package 147, step 4; the owner's "consistent"): the height the
+        # file states, the modern tables' low water of springs over the modern chart datum
+        # at the place, never the game's own tide's low water there: the tiles stand on the
+        # modern surveys' datum, and the game's tide is a model checked against it (over
+        # the Strait it holds Le Conquet's level, the audit's c-level finding). How sure the
+        # height is goes beside it (`datum_above_sure`), and the check refuses a file
+        # without it.
         stated = doc.get("datum_above_chart_datum_m")
         above = float(stated) if isinstance(stated, (int, float)) else 0.0
+        sure = str(doc.get("datum_above_sure") or "").strip()
         for p in doc.get("patches") or []:
             kind = str(p.get("kind", "depth"))
             if kind == "depth":
-                elevation = -(float(p["depth"]) * unit + above)
+                # a sounding d taken at the sheet's low water, which stands `above` over the
+                # chart's datum, lies at above - d (package 147, step 4: fault 130; it was
+                # built at -(d + above), every such patch 2 x above too deep)
+                elevation = above - float(p["depth"]) * unit
             elif kind == "drying":
                 elevation = float(p["drying_height"]) * unit + above
             elif kind == "land":
                 elevation = float(p.get("height_m", 5.0))
             elif kind == "sea":
-                elevation = -(float(p["depth"]) * unit + above)
+                elevation = above - float(p["depth"]) * unit
             else:
                 raise SystemExit(f"{path}: patch kind {kind!r} is not depth, drying, land or sea")
             poly = np.array([[float(a), float(b)] for a, b in p["polygon"]], dtype=np.float64)
@@ -2111,6 +2135,7 @@ def load_overrides(region: str) -> tuple[list[Patch], list[dict[str, Any]]]:
                 "units": doc.get("units"),
                 "datum": doc.get("datum"),
                 "datum_above_chart_datum_m": stated if isinstance(stated, (int, float)) else None,
+                "datum_above_sure": sure or None,
                 "control_points": doc.get("control_points"),
                 "patches": len(doc.get("patches") or []),
             }
@@ -2701,11 +2726,14 @@ class Build:
         self.log(
             f"  sources in the references' form: {len(features) - len(odd)} of {len(features)}"
         )
-        # 5. the harbour patches' datum stated
+        # 5. the harbour patches' datum stated, and how sure its height is (package 147,
+        # step 4: one of DATUM_SURE)
         undated = [
             r["file"]
             for r in override_records
-            if not str(r.get("datum") or "").strip() or r.get("datum_above_chart_datum_m") is None
+            if not str(r.get("datum") or "").strip()
+            or r.get("datum_above_chart_datum_m") is None
+            or r.get("datum_above_sure") not in DATUM_SURE
         ]
         if undated:
             failures.append(f"overrides without a datum stated: {', '.join(undated)}")

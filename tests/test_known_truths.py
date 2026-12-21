@@ -3065,8 +3065,10 @@ GATE_5B_DIGEST = (
     # package 133 (27a, above; a passage of other minutes): was ab9ef3aa02c65cbc (the trim's
     # words; 9a1f2802ba7c6533 before, the well, 2026-10-21); package 90, fault 81's belay
     # (above): was 642140ecfe415383; package 136, pass 2, the two lines above: was
-    # d3792881deae512b
-    "6a9b0a33e23385b7"
+    # d3792881deae512b; package 147, step 4 (GEBCO's fill raised in the western Channel, fault
+    # 149): one line, the land about Manacle Point raised at 55800, "distant two miles", for
+    # 55860, "distant three miles"; her end the same to the bit: was 6a9b0a33e23385b7
+    "42f28f02a2b3205e"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -3186,7 +3188,9 @@ GATE_5B_THICK_LINES = 474  # package 133 (475 since the well's order went, 2026-
 # package 127, words alone, the states unmoved: was f119ec763d2b442e
 # (the trim's words (9ce8174ebc6948c6 at ruling 2))
 # package 133, the course-bracing from the departure (27a, above): was 9bb89611336bcc3c
-GATE_5B_THICK_DIGEST = "631bf1138e0f502e"
+# package 147, step 4 (GEBCO's fill raised in the western Channel, fault 149): one line, the
+# land out of sight at 53460 for 53400; her end the same to the bit: was 631bf1138e0f502e
+GATE_5B_THICK_DIGEST = "a0492d07fbf05ac7"
 
 
 def the_landfall(log):
@@ -4289,7 +4293,11 @@ GATE_5C_CRUISE_DIGEST = (
     # package 147, 2b-i: Drake's Island at its own rock (moved 430 m from Devil's Point), her
     # bearings from the start in the Sound N by W nine cables for NNW a mile; seven lines'
     # words, the lines and end state the same: was 3072cf0b83a8bee2
-    "1ef1a38673a90095"
+    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): one
+    # line's words, the world order's Palinure "bound for the Start (her plan crosses the land on
+    # the leg to the Start)", the Start's foreshore drying; she sails as before (the step's report):
+    # was 1ef1a38673a90095
+    "ad0a9f1d1f2038da"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4478,7 +4486,10 @@ GATE_5C_MERCHANT_DIGEST = (
     # words), every moment the same: 2b2a2783387bd7de on its own branch
     # the two together (GATE_5C_MERCHANT_LINES's): was 1523532f018480c4 on the trunk at 136
     # package 147, 2b-i, the castle of Brest's point (the lines above): was 9af0040e9721e5bb
-    "736dbf45778377b4"
+    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): the
+    # lookout's sightings by Brest (St Matthew's Point, Portzic) on the land as raised, 13 lines out
+    # and 13 in of 3,152, every count the same: was 736dbf45778377b4
+    "eb835123abc310cb"
 )
 
 
@@ -4924,7 +4935,9 @@ GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by nam
     (28020, "on passage"),  # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p)
     # package 43b to 56: (103980, "at anchor") in the road of Bertheaume for the tide and
     # (104340, "in port") from the road; package 68: in the Bay at 110880 (111420 at 45c)
-    (110340, "in port"),  # package 58b: in the road of Bertheaume, the pilot waiting
+    # package 58b: in the road of Bertheaume, the pilot waiting; package 147, step 4: 110460,
+    # by the mark east of Bertheaume's fort (110340 before)
+    (110460, "in port"),
 ]
 # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
 GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
@@ -4958,11 +4971,14 @@ GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
 # Carrick Road; the Bay of Brest (Bertheaume 104295 at 43b to 56; the Bay 111370 at 45c)
 # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
 # package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
-GATE_6A_INTENT_ANCHORED_TICKS = [57, 110304]
+# package 147, step 4: 110430, by the mark east of Bertheaume's fort (110304 before)
+GATE_6A_INTENT_ANCHORED_TICKS = [57, 110430]
 # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
-GATE_6A_INTENT_BROUGHT_UP_TICK = 111235  # package 147, 2b-i (111238 before)
+# package 147, step 4: 111355 (111235 at 2b-i, 111238 before)
+GATE_6A_INTENT_BROUGHT_UP_TICK = 111355
 # the boat for the prices (111780 at 68, 105360 at 43b)
-GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111300
+# package 147, step 4: 111420 (111300 before)
+GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111420
 # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
 GATE_6A_INTENT_SOLD_TICK = None
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
@@ -4971,7 +4987,10 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 136, pass 2 (item 3, the lookout's line of a sail standing towards us): 2111 for 2108,
 # three lines more and none other moved: "The cutter on the larboard bow stands towards us."
 # (17220, 107820) and "The Falmouth pilot's cutter abeam to starboard bears down on us." (19260)
-GATE_6A_INTENT_LINES = 2111  # 2108 at 65 step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
+# package 147, step 4: 2102, her plan by the mark east of Bertheaume's fort (104 lines out,
+# 95 in)
+# 2111 at 136; 2108 at 65 step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
+GATE_6A_INTENT_LINES = 2102
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -5000,7 +5019,10 @@ GATE_6A_INTENT_DIGEST = (
     # package 147, 2b-i: the castle of Brest at its own rock, raised off the Goulet on
     # another bearing; her fixes and track part there, anchored a tick sooner and brought up
     # three, 35 lines out and 35 in of 2111: was bf2abd9170d3c4b6
-    "3e72dacc25572720"
+    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): her plan
+    # by the mark east of Bertheaume's fort, in the road two minutes later and in ten fathoms and a
+    # half, 104 lines out and 95 in of 2,111: was 3e72dacc25572720
+    "094193e883b0482b"
 )
 
 
@@ -5015,7 +5037,9 @@ def _by_rule(log):
 
 # her line count, her last tick, her position, and her heading and way at the end
 TRUTH_77_ENDS = {
-    "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.328859, -4.496049), (5.833137, -0.088528)),
+    # package 147, step 4 (GEBCO's fill raised in the western Channel, fault 149): her end some
+    # three centimetres on and her heading 3e-6 of a radian; was 48.328859 N and 5.833137
+    "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.328858, -4.496049), (5.833134, -0.088528)),
     "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.687572, -5.580345), (6.238577, 1.281860)),
 }
 
@@ -5104,7 +5128,9 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
             GATE_6A_INTENT_ANCHORED_TICKS,
             GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
         ),
-        "the pilot waits": ([e.tick for e in waits], [109980], [110040]),
+        # package 147, step 4: 110100 on Linux (109980 before); Windows' figures here are the
+        # trunk's from before step 4, not measured on this chart
+        "the pilot waits": ([e.tick for e in waits], [110100], [110040]),
         "brought up": (
             [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
             [GATE_6A_INTENT_BROUGHT_UP_TICK],
@@ -5271,7 +5297,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # line for line): 861c16665c7f8fee on its own branch
     # the two together (GATE_5C_MERCHANT_DIGEST's): was 5ad83f27ccd6e5f9 on the trunk at 136
     # package 147, 2b-i, the merchant passage's castle of Brest (its lines): was 9753920965f6a76c
-    "e08023b637e9a610"
+    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): the
+    # merchant passage's 13 lines of the lookout, as GATE_5C_MERCHANT_DIGEST's: was e08023b637e9a610
+    "980527cb4bac10ae"
 )
 
 
@@ -15044,9 +15072,10 @@ def test_truth_7_307_a_bay_and_a_harbour_cover_and_dry_by_their_own_blocks_tide(
 def test_truth_7_308_the_raise_outside_every_block_is_unchanged_to_the_centimetre():
     """The brief's truth (93): outside every block the fill's raise is the eleven's alone, as
     every tile there was built by (the Channel west, the Western Approaches, the ocean west
-    of Portugal's 10 W), to the centimetre and in fact to the bit; and channel-west's
-    recipe still has no raise and channel-mid's tiles are not rebuilt (the manifest's
-    entries say so)."""
+    of Portugal's 10 W), to the centimetre and in fact to the bit. Channel-west's own raise
+    is package 147's, step 4 (fault 149, the lead's ruling of 2026-12-18, 23:07: the raise
+    whole); the truth's clause that its recipe and its manifest entry had none (93: the block
+    not rebuilt) is turned about with it, and truth 7-1005 holds every block to the raise."""
     from freesail.world.geo import Position
     from freesail.world.tide import load_tide
 
@@ -15066,13 +15095,13 @@ def test_truth_7_308_the_raise_outside_every_block_is_unchanged_to_the_centimetr
                 assert float(grid.values[r, c]) == pytest.approx(
                     eleven.constants_at(p)[0], abs=0.005
                 )
-    assert not tool.REGIONS["channel-west"].get("fill_to_chart_datum")
+    assert tool.REGIONS["channel-west"]["fill_to_chart_datum"] is True  # was: none
     manifest = yaml.safe_load(
         (Path(__file__).resolve().parents[1] / "data/charts/manifest.yaml").read_text(
             encoding="utf-8"
         )
     )
-    assert "fill_to_chart_datum" not in manifest["regions"]["channel-west"]
+    assert manifest["regions"]["channel-west"]["fill_to_chart_datum"] is True  # was: no key
 
 
 def test_truth_7_309_the_strait_and_the_islands_raise_as_the_rule_gives_them():

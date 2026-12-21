@@ -25,6 +25,7 @@ datum: "low water of spring tides (the British practice, Mackenzie 1774; White a
 # Mean low water springs above the modern chart datum at Falmouth: 0.6 m from the modern
 # tide tables' MLWS there, from memory and unverified from the build network (C §7).
 datum_above_chart_datum_m: 0.6
+datum_above_sure: FROM MEMORY   # how sure the height above is (package 147, step 4; tools/build_charts.py DATUM_SURE)
 control_points:
   - {name: "Pendennis Point", lat_deg: 50.1425, lon_deg: -5.0440, note: "rock head, unmoved"}
   - {name: "St Anthony's Head", lat_deg: 50.1415, lon_deg: -5.0157, note: "rock head, unmoved"}

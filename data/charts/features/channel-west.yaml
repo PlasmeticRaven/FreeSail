@@ -2311,10 +2311,10 @@ features:
     lat_deg: 48.7356
     lon_deg: -4.0160
     height_m: 0
-    depth_fathoms: 3
+    depth_fathoms: 2   # package 147, step 4: Bellin's three brasses at low water of springs, 3.6 m at the chart's datum (roscoff.yaml's anchorage); old: 3, the pilots' words
     bottom: "sand"
     source: "Faden 1793, 'Isle de Bas', p. 46: 'about the middle of the isle you see a great cove, with several houses on it, over-against which you may anchor in 4 fathoms at low water'; La Barre 1825, 'Ile de Bass', p. 40: three to four fathoms with sandy bottom; Bellin 1764, the soundings of 3 brasses in the channel south of the island's middle"
-    says: "The road of the Isle of Bas, over against the great cove with its houses in the middle of the island: three or four fathoms at low water on sand, the island between it and the sea."
+    says: "The road of the Isle of Bas, over against the great cove with its houses in the middle of the island: three brasses at low water of the springs on sand, the island between it and the sea."
 
   - id: les-triagoz
     kind: rock

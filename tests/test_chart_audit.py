@@ -411,3 +411,41 @@ def test_no_ports_way_in_goes_on_past_its_anchor(chart):
         if "anchor" in kinds and kinds.index("anchor") != len(kinds) - 1:
             past.append(pid)
     assert past == []
+
+
+def test_truth_7_1009_the_audit_reads_every_heights_tile_whole_against_the_manifest(tmp_path):
+    """Package 147, step 4 (the lead's ruling of 2026-12-18, 23:07): check (i) reads every
+    tile of the land's heights the manifest lists, whole, at a gate: the chart's own tiles
+    are as recorded (no (i) finding), and a copy with one tile's byte flipped at its own
+    size (which the chart's load lets by: 7-1008), one cut short and one taken away is
+    found, each named."""
+    import copy
+    import shutil
+
+    from freesail.world.chart import CHARTS_DIR, load_manifest
+
+    manifest = load_manifest()
+    clean = A.Audit()
+    A.check_heights(clean, manifest)
+    assert not clean.findings
+    assert any(line.startswith("(i) channel-west: ") for line in clean.info)
+    root = tmp_path / "charts"
+    shutil.copytree(CHARTS_DIR / "heights", root / "heights")
+    m = copy.deepcopy(manifest)
+    tiles = m["regions"]["channel-west"]["heights"]["tiles"]
+    key = sorted(tiles)[0]
+    first, second, third = tiles[key][:3]
+    path = root / "heights" / key / f"{first['name']}.npz"
+    data = bytearray(path.read_bytes())
+    data[len(data) // 2] ^= 0xFF
+    path.write_bytes(bytes(data))
+    cut = root / "heights" / key / f"{second['name']}.npz"
+    cut.write_bytes(cut.read_bytes()[:100])
+    (root / "heights" / key / f"{third['name']}.npz").unlink()
+    found = A.Audit()
+    A.check_heights(found, m, root)
+    (f,) = [f for f in found.findings if f.region == "channel-west"]
+    assert f.key == "i-heights:channel-west" and f.count == 3
+    assert f"{key}/{first['name']} not its SHA-256" in f.worst
+    assert f"{key}/{second['name']} 100 bytes, not {second['bytes']}" in f.worst
+    assert f"{key}/{third['name']} not on the disk" in f.worst

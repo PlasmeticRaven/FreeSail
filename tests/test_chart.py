@@ -860,8 +860,13 @@ def test_the_coasts_trend_never_turns_two_points_between_samples(chart, track):
             old_worst = max(old_worst, abs(units.wrap_pi(math.radians(old - old_last))))
         old_last = old
     assert worst < 0.5 * units.POINT  # measured: two degrees at the most
-    # what it replaced, on the same track: the bearing of the nearest cell of shore
-    assert old_changes >= 20 and old_worst >= 2.0 * units.POINT
+    # what it replaced, on the same track: the bearing of the nearest cell of shore, which
+    # turned at 20 samples or more (across the road of Bas 9 since package 147's step 4:
+    # with GEBCO's fill raised to the datum, 212 of its 279 samples lie on Roscoff's and
+    # the island's drying ground, where it was 181, and the field turns where they end;
+    # measured 32 before, 9 after; its worst still a half-turn)
+    least = 9 if track == "across the road of the Isle of Bas" else 20
+    assert old_changes >= least and old_worst >= 2.0 * units.POINT
 
 
 def test_off_an_open_coast_the_trend_is_square_on_to_the_land_and_flat_in_a_road(chart):
@@ -1454,6 +1459,14 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
     folder.mkdir(parents=True)
     for t in last["corridors"][CORRIDOR]["tiles"]:
         nothing(folder / f"{t['name']}.npz", 1, t)
+    # package 147, step 4: the chart's load finds each listed heights tile on the disk at its
+    # recorded size (7-1008), so the fixture lays one of that size, which nothing reads
+    for spec in last["regions"].values():
+        for key, tiles in ((spec.get("heights") or {}).get("tiles") or {}).items():
+            (fake / "heights" / str(key)).mkdir(parents=True, exist_ok=True)
+            for t in tiles:
+                tile = fake / "heights" / str(key) / f"{t['name']}.npz"
+                tile.write_bytes(b"\0" * int(t["bytes"]))
     (fake / "features").mkdir()
     (fake / "overrides").mkdir()
     monkeypatch.setattr(tool, "CHARTS_DIR", fake)
@@ -1549,7 +1562,9 @@ def test_the_seam_at_3_w_a_tile_channel_west_lists_is_channel_wests(manifest):
     assert min(t["west_sec"] for t in mid["tiles"]["2"]) == seam_column + span
     taken = tool.tiles_listed_elsewhere(MID)
     assert {f"2/{t['name']}" for t in west["tiles"]["2"]} <= taken
-    assert mid["fill_to_chart_datum"] is True and "fill_to_chart_datum" not in west
+    # package 147, step 4 (fault 149): channel-west raises GEBCO's fill as every block
+    # does (old: "fill_to_chart_datum" not in west, its fill read at mean sea level)
+    assert mid["fill_to_chart_datum"] is True and west["fill_to_chart_datum"] is True
     # a point a cable either side of the seam reads its own region's tile, and the depth
     # does not step across it more than the bottom's own slope (the two tiles were cut
     # from the one EMODnet grid)
@@ -1596,9 +1611,12 @@ def test_the_depth_in_the_channel_easts_roads_and_its_patches():
     brixham = Position(50.4100, -3.4950)
     assert 8.0 < whole.depth_at(brixham) < 16.0
     st_malo = Position(48.6460, -2.0410)
-    assert whole.depth_at(st_malo) == pytest.approx(4.5 * 1.624 + 1.5, abs=0.15)
+    # package 147, step 4 (fault 130): a sounding at the sheet's low water lies `above` less
+    # deep at the chart's datum (old: + 1.5 and + 0.8, the road of St Malo 8.8 m and the
+    # Dart 9.9 m; now 5.8 and 8.3)
+    assert whole.depth_at(st_malo) == pytest.approx(4.5 * 1.624 - 1.5, abs=0.15)
     dart = Position(50.3490, -3.5712)
-    assert whole.depth_at(dart) == pytest.approx(5 * units.fathoms_to_m(1.0) + 0.8, abs=0.15)
+    assert whole.depth_at(dart) == pytest.approx(5 * units.fathoms_to_m(1.0) - 0.8, abs=0.15)
     assert whole.level_at(dart) == 3
     tile = whole.levels[0].tile_at(dart.lat_deg, dart.lon_deg)
     assert tile is not None and tile.level == 3
@@ -1669,6 +1687,23 @@ def test_biscay_north_is_a_region_beside_the_channel_that_lists_none_of_its_tile
             [{"file": "o.yaml", "datum": "low water", "datum_above_chart_datum_m": None}],
             others={},
         )
+    # nor one whose height says not how sure it is (package 147, step 4), nor one that says
+    # it in other words than DATUM_SURE's
+    for sure in (None, "unverified"):
+        with pytest.raises(SystemExit, match="overrides without a datum stated: o.yaml"):
+            build.check_region(
+                BISCAY,
+                [],
+                [
+                    {
+                        "file": "o.yaml",
+                        "datum": "low water",
+                        "datum_above_chart_datum_m": 1.0,
+                        "datum_above_sure": sure,
+                    }
+                ],
+                others={},
+            )
 
 
 def test_biscay_norths_lights_are_dated_and_its_coast_is_raised_by_day_and_by_night():
@@ -1704,14 +1739,15 @@ def test_biscay_norths_lights_are_dated_and_its_coast_is_raised_by_day_and_by_ni
 def test_the_depths_in_biscay_norths_roads_and_the_period_patch_at_aix():
     """The roads at level 3, each in the pilot's water: the Bay of Quiberon in Faden's 8
     to 12 fathoms, the road of Palais in his 8 to 15; the road of Aix where Bellin's five
-    brasses are patched (9.1 m below the chart's datum with the RAM's metre), which the
+    brasses are patched (7.1 m below the chart's datum, the RAM's metre less), which the
     modern grid has silted to under three metres; the marks of the Raz de Sein in the
     Channel's file found by name on the whole chart, and in the Channel's index."""
     whole = load_chart(WHOLE)
     assert whole.level_at(Position(47.495, -2.98)) == 3
     assert 8 * units.FATHOM * 0.5 < whole.depth_at(Position(47.495, -2.98)) < 12 * units.FATHOM
     assert 8 * units.FATHOM * 0.5 < whole.depth_at(Position(47.357, -3.142)) < 15 * units.FATHOM
-    assert whole.depth_at(Position(45.988, -1.1365)) == pytest.approx(5 * 1.624 + 1.0, abs=0.1)
+    # package 147, step 4 (fault 130): old + 1.0, 9.1 m; now 7.1 m
+    assert whole.depth_at(Position(45.988, -1.1365)) == pytest.approx(5 * 1.624 - 1.0, abs=0.1)
     assert whole.feature("aix-road") is not None and whole.region_of["aix-road"] == BISCAY
     for name in ("the Old Woman", "the Livenet", "the passage of the Raz", "Hodierne"):
         f = whole.find_feature(name)
@@ -1859,9 +1895,11 @@ def test_the_depths_in_portugals_roads_and_the_period_patch_at_cadiz():
     assert whole.depth_at(Position(37.092, -8.655)) > 10.0  # the bay of Lagos
     assert whole.depth_at(Position(38.704, -9.145)) > 5.0  # before Lisbon
     channel = Position(36.5130, -6.2555)
-    assert whole.depth_at(channel) == pytest.approx((4 + 2 / 6) * braza + 0.4, abs=0.1)
+    # package 147, step 4 (fault 130): old + 0.4, Puntales 7.6 m and the Cabezuela 3.2 m;
+    # now 6.8 and 2.4
+    assert whole.depth_at(channel) == pytest.approx((4 + 2 / 6) * braza - 0.4, abs=0.1)
     assert whole.depth_at(Position(36.5180, -6.2670)) == pytest.approx(
-        (1 + 4 / 6) * braza + 0.4, abs=0.1
+        (1 + 4 / 6) * braza - 0.4, abs=0.1
     )
     for name in ("the road of Belém", "Cascais road", "the channel of Puntales", "the Berlinga"):
         f = whole.find_feature(name)
@@ -2127,7 +2165,8 @@ def test_the_depths_in_the_straits_roads_its_dangers_and_the_green_islands_patch
     green = whole.feature("isla-verde").position
     assert whole.elevation_at(green) > 5.0  # the isle, land
     inside = Position(36.1275, -5.4395)  # between the isle and the town, the sheet's 2 brazas
-    assert whole.depth_at(inside) == pytest.approx(2 * 1.6718 + 0.3, abs=0.2)
+    # package 147, step 4 (fault 130): old + 0.3, 3.6 m; now 3.0 m
+    assert whole.depth_at(inside) == pytest.approx(2 * 1.6718 - 0.3, abs=0.2)
     assert whole.region_at(inside) == STRAIT and whole.level_at(inside) == 3
 
 
@@ -2854,3 +2893,22 @@ def test_every_port_legs_least_is_at_or_under_a_reading_every_metre(whole):
                 if got[0] > min(reads) + 0.01:
                     over.append((pid, name, round(got[0], 3), round(min(reads), 3)))
     assert not over, over
+
+
+def test_truth_7_1005_every_block_raises_gebcos_fill_and_fault_149s_start_dries():
+    """Package 147, step 4 (fault 149; the lead's ruling of 2026-12-18, 23:07): channel-west
+    read GEBCO's fill under a hole in EMODnet at mean sea level, unraised, as water at the
+    chart's datum: the brig of fault 149 was put on 4.6 m off Roscoff, 0.3 miles from the
+    road's mark, where the ground dries, and grounded at once. Every block now raises the
+    fill to the datum by the world's mean level; that start dries, the road of Bas beside it
+    keeps its sheet's water (a patch, not the fill), and the hole's neighbours that EMODnet
+    sounds are as they were."""
+    tool = build_tool()
+    assert all(r.get("fill_to_chart_datum") is True for r in tool.REGIONS.values())
+    whole = load_chart(WHOLE)
+    start = Position(48 + 43.854 / 60, -(4 + 1.116 / 60))  # the brig's start (old: 4.6 m)
+    assert whole.elevation_at(start) > 0.0  # dries at the datum
+    road = Position(48.7356, -4.0160)  # batz-road, the patch's three brasses
+    assert whole.depth_at(road) == pytest.approx(3 * 1.624 - 1.3, abs=0.05)
+    aground = Position(48 + 43.859 / 60, -(4 + 1.221 / 60))  # EMODnet's own cell, 0.4 m
+    assert whole.depth_at(aground) == pytest.approx(0.4, abs=0.15)

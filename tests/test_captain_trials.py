@@ -217,7 +217,11 @@ TRIAL_STATION_GALE_DIGEST = (
     # e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now; the same 1749 lines at
     # the same ticks with the same data, one text changed: the wear at 36704, "Wore ship; braced
     # sharp up on the larboard tack, heading NNW (338°)." ends "; she has sternway yet."
-    "ae39c66eeca93425"
+    # Package 147, step 4 (GEBCO's fill raised in the western Channel, fault 149): three lines a
+    # minute sooner, the land ahead at 7260 ("right ahead", for "fine on the larboard bow" at
+    # 7320) and with it the book's order and the putting about at 7261 (7321); the same 1749
+    # lines, her end the same to the bit: was ae39c66eeca93425
+    "8083965e04057929"
 )
 
 

@@ -1011,6 +1011,30 @@ class HeightLayer:
         self._order: list[str] = []
         self.cache_size = cache_size
 
+    def check_listed(self) -> None:
+        """Every tile the manifest lists on the disk with the bytes it records, checked when
+        the chart loads (package 147, step 4; the lead's ruling of 2026-12-18, 23:07: a tile
+        damaged with its manifest line unchanged no longer moves the rules' fingerprint, so
+        it is found at load, not first at a read in play). A stat of each file, no read: the
+        SHA-256 stays checked at a tile's first read (`_array`), and the audit tool checks
+        every tile whole (`tools/audit_chart.py`, check (i))."""
+        for name in sorted(self.paths):
+            path = self.paths[name]
+            try:
+                size = path.stat().st_size
+            except FileNotFoundError:
+                raise ChartError(
+                    f"the heights tile {path} is listed in the manifest and is not on the disk"
+                ) from None
+            except OSError as e:
+                raise ChartError(f"the heights tile {path} cannot be read: {e}") from e
+            want = self.recorded.get(name)
+            if want is not None and size != want[0]:
+                raise ChartError(
+                    f"the heights tile {path} cannot be read: {size} bytes, where the manifest "
+                    f"records {want[0]}"
+                )
+
     def covers(self, lat: float, lon: float) -> bool:
         """Whether a piece built on this layer has the point in its box (a sample on the
         box's own edge in it, whatever the float's last digit)."""
@@ -1452,6 +1476,8 @@ class Chart:
             for k in HEIGHT_LAYERS
             if k in hpaths
         ]
+        for layer in self.heights:
+            layer.check_listed()  # each listed tile on the disk at its size (step 4)
         # the features of every region and their index, together; an id given twice
         # across regions is an error at load, in words
         self.features: dict[str, Feature] = {}

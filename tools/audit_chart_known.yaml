@@ -74,11 +74,6 @@ known:
   reason: channel-west's level-2 tiles, built whole, reach north past its bounds into open water no region's bounds hold; the tide there the eleven's alone
   owner: the lead's list
   most: 920936
-- key: a-unowned:channel-west:north-east
-  place: 51°13.6′N 2°59.9′W
-  reason: water north-east of channel-west's bounds and beside a neighbour's that its tiles answer and no region's bounds hold, the bounds not abutting; the tide there the eleven's alone
-  owner: package 32
-  most: 85
 - key: a-unowned:channel-west:north-west
   place: 51°13.6′N 7°01.6′W
   reason: channel-west's level-2 tiles, built whole, reach north-west past its bounds into open water no region's bounds hold; the tide there the eleven's alone
@@ -192,11 +187,6 @@ known:
 - key: b-coast:canaries@100960_-55616
   place: 28°02.7′N 15°24.6′W
   reason: level 2's line ends at the edge of the level-3 tile named in the key (Las Palmas, the Canaries' patch), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
-  owner: package 147
-  most: 1
-- key: b-coast:channel-west@180064_-19008
-  place: 50°03.3′N 5°16.8′W
-  reason: level 2's line ends at the edge of the level-3 tile named in the key (the west edge of Falmouth's patch, channel-west's), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
   owner: package 147
   most: 1
 - key: b-coast:gulf-of-lion@154976_22464
@@ -455,6 +445,11 @@ known:
   reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least 1.9 m on the leg to the road of Tunis: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): none of the three: the grid has a way of 6.2 m from the road to 36 57 N 10 24 E that the track does not take (named to the lead, not redrawn)'
   owner: package 104
   most: 2
+- key: f-shallow:morlaix
+  place: 48°40.5′N 3°53.3′W
+  reason: 'its tracks cross water the grid charts under 3 m at its datum on 4 legs, the least 2.8 m past the Taureau on the leg to 48 40.62 N 3 53.49 W: a tide-port''s river (Faden 1793 p. 44, ''they are all tide-ports''), its track re-laid off the castle''s rock by package 147''s step 4 when GEBCO''s fill was raised to the datum (the lead''s ruling of 2026-12-18, 23:18; it held 3.0 m before, on a line over the rock''s unraised fill), the track''s own data saying the tide and the least (`track_notes`): a merchant brig of 3.5 m keeps 0.2 m at 1805''s lowest tide'
+  owner: package 147
+  most: 4
 - key: f-shallow:oporto
   place: 41°08.7′N 8°40.5′W
   reason: 'its tracks (package 111''s step 2b) cross water the grid charts under 3 m at its datum on 2 legs, the least 1.0 m on the leg to within the bar of Oporto: the grid has no deeper way within the pilot''s sides, so the track stands, its least depth said in the port file (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): a bar the pilots give too, its mouth shifting after every gale (the grid''s deepest way from the anchorage to the road is 1.5 m)'
@@ -574,11 +569,6 @@ known:
   place: 41°53.9′N 8°36.7′E
   reason: the mark's position stands off the grid's shore, beyond its reach of a cell or a cable (a draft position, or a point the grid smooths)
   owner: package 79d
-  most: 1
-- key: g-afloat:peninnis-head
-  place: 49°54.3′N 6°18.3′W
-  reason: the mark's position stands off the grid's shore, beyond its reach of a cell or a cable (a draft position, or a point the grid smooths)
-  owner: package 32
   most: 1
 - key: g-afloat:point-handia
   place: 28°04.1′N 14°30.4′W

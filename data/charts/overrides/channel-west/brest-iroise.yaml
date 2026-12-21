@@ -27,6 +27,7 @@ datum: "low water (Faden's soundings are the Dépôt's at low water of spring ti
 # 1.0 m from memory of the port's reference levels (BMVE), unverified from the build network
 # (SHOM's RAM document was not reachable; C §7).
 datum_above_chart_datum_m: 1.0
+datum_above_sure: FROM MEMORY   # how sure the height above is (package 147, step 4; tools/build_charts.py DATUM_SURE)
 control_points:
   - {name: "the Stiff (Ushant)", lat_deg: 48.4805, lon_deg: -5.0558, note: "tower of 1699, unmoved"}
   - {name: "Pointe Saint-Mathieu", lat_deg: 48.3300, lon_deg: -4.7705, note: "rock head and abbey, unmoved"}

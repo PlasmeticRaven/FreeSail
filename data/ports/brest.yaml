@@ -136,10 +136,21 @@ closed_to: []
 # twenty-five, the Fillettes six cables to the south; under Portzic in nineteen, the
 # Pointe des Espagnols four cables to the south; and the Bay. The merchant passage's book
 # keeps its own points (data/scenarios/merchant-passage.orders).
+# Package 147, step 4 (the lead's ruling of 2026-12-18, 23:18): a mark east of Bertheaume's
+# fort, 48 19.8 N 4 41.4 W, between the Iroise's channel and the road. The leg straight
+# from 48 18.3 N 4 43.5 W to the road passed 190 m off the fort's rock, which EMODnet is
+# silent on; with GEBCO's fill raised to the datum there it held 1.9 m (4.2 m before),
+# where a frigate bound for Brest sails. By the mark its two legs hold 16.4 and 9.2 m at
+# the datum, clear at every tide.
 tracks:
-  from_sea: [iroise, 48 16.5 N 4 48 W, 48 18.3 N 4 43.5 W, bertheaume-road]
+  from_sea: [iroise, 48 16.5 N 4 48 W, 48 18.3 N 4 43.5 W, 48 19.8 N 4 41.4 W, bertheaume-road]
   in: [48 19.53 N 4 37.8 W, 48 19.92 N 4 36.36 W, 48 20.27 N 4 35.76 W, 48 20.46 N 4 35.22 W, 48 20.55 N 4 34.2 W, 48 20.76 N 4 33.12 W, 48 21 N 4 31.5 W, rade-de-brest]
-  to_sea: [48 21 N 4 31.5 W, 48 20.76 N 4 33.12 W, 48 20.55 N 4 34.2 W, 48 20.46 N 4 35.22 W, 48 20.27 N 4 35.76 W, 48 19.92 N 4 36.36 W, 48 19.53 N 4 37.8 W, bertheaume-road, 48 18.3 N 4 43.5 W, 48 16.5 N 4 48 W, iroise]
+  to_sea: [48 21 N 4 31.5 W, 48 20.76 N 4 33.12 W, 48 20.55 N 4 34.2 W, 48 20.46 N 4 35.22 W, 48 20.27 N 4 35.76 W, 48 19.92 N 4 36.36 W, 48 19.53 N 4 37.8 W, bertheaume-road, 48 19.8 N 4 41.4 W, 48 18.3 N 4 43.5 W, 48 16.5 N 4 48 W, iroise]
+# What the two re-laid tracks' own data says (freesail/world/ports.py `track_notes`): the
+# least depth at the chart's datum as the planner sails them, the road of Bertheaume's own.
+track_notes:
+  from_sea: {least_m: 9.15}
+  to_sea: {least_m: 9.15}
 
 # The port's own places ashore (package 53; spec M7b §14), beside every port's
 # (freesail/world/places.py PORT_PLACES). Judgement: the arsenal at Brest under the

@@ -1239,7 +1239,9 @@ def test_truth_7_964_a_ports_piece_holds_every_land_point_above_the_highest_tide
 
 def _damaged(tmp_path, manifest, how, key="1s"):
     """A copy of the region's heights tiles under `tmp_path`, one tile of layer `key` damaged as
-    `how` says, and a chart reading them."""
+    `how` says: the manifest and the root a chart reads them by, and a point in the tile (the
+    chart is made by the caller: since step 4 a missing tile, or one of other bytes than the
+    manifest records, is refused when the chart loads)."""
     import copy
     import shutil
 
@@ -1287,10 +1289,9 @@ def _damaged(tmp_path, manifest, how, key="1s"):
     if how.endswith("and recorded"):
         t["bytes"] = path.stat().st_size
         t["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
-    chart = Chart(REGION, m, root)
     lat = (int(t["south_sec"]) + 100) / 3600  # 100 seconds inside the tile's corner
     lon = (int(t["west_sec"]) + 100) / 3600
-    return chart, Position(lat, lon)
+    return m, root, Position(lat, lon)
 
 
 @pytest.mark.parametrize("key", ["1s", "2"])
@@ -1320,11 +1321,13 @@ def test_truth_7_965_a_damaged_or_missing_heights_tile_is_a_chart_error_in_words
     shape from its header before its data, and the tile's own members against its name (C3).
     The bound on the work is memory, not the clock. Each fault is planted in a tile of each
     layer (the engine's reader of 12 December: with the check skipped for layer "2" alone,
-    every test passed while only a "1s" tile was damaged)."""
-    chart, p = _damaged(tmp_path, manifest, how, key)
+    every test passed while only a "1s" tile was damaged). Since step 4 the chart's load
+    finds the tile missing or of other bytes than recorded (7-1008), and a read the rest."""
+    m, root, p = _damaged(tmp_path, manifest, how, key)
 
     def load():
         with pytest.raises(ChartError, match=words):
+            chart = Chart(REGION, m, root)
             chart.land_heights_window("1s", 0, 1, 0, 1)
             for layer in chart.heights:
                 n = HEIGHT_TILE_CELLS
@@ -1332,6 +1335,38 @@ def test_truth_7_965_a_damaged_or_missing_heights_tile_is_a_chart_error_in_words
                 layer._array(int(fr) // n, int(fc) // n)
 
     assert _peak_bytes(load) < 20_000_000
+
+
+@pytest.mark.parametrize("key", ["1s", "2"])
+@pytest.mark.parametrize(
+    "how, at_load",
+    [
+        ("missing", True),
+        ("truncated", True),
+        ("a byte flipped", False),
+        ("truncated and recorded", False),
+    ],
+)
+def test_truth_7_1008_a_listed_heights_tile_is_checked_at_load_for_its_presence_and_size(
+    tmp_path, manifest, how, at_load, key
+):
+    """Package 147, step 4 (the lead's ruling of 2026-12-18, 23:07, on the question of a
+    damaged tile with its manifest line unchanged, which since 7-1004 moves no stamp): when
+    the chart loads, every tile its manifest lists is on the disk with the bytes recorded,
+    a stat and no read; a tile missing or of other bytes is a `ChartError` then, naming it.
+    One of the recorded size, damaged within, loads, and its SHA-256 refuses it at its first
+    read (7-965); the audit tool checks every tile's whole at a gate (7-1009)."""
+    m, root, p = _damaged(tmp_path, manifest, how, key)
+    if at_load:
+        with pytest.raises(ChartError, match="the heights tile .* (is not on the disk|records)"):
+            Chart(REGION, m, root)
+        return
+    chart = Chart(REGION, m, root)  # loads: the size is the manifest's
+    layer = next(x for x in chart.heights if x.key == key)
+    n = HEIGHT_TILE_CELLS
+    fr, fc = layer.global_index(p.lat_deg, p.lon_deg)
+    with pytest.raises(ChartError, match="cannot be read"):
+        layer._array(int(fr) // n, int(fc) // n)
 
 
 def test_truth_7_966_the_judged_heights_the_owners_ruling_replaces_and_those_it_keeps(chart):
@@ -1378,13 +1413,16 @@ CW_BOUNDS = {"south": 48.0, "north": 51.0, "west": -7.0, "east": -3.0}
 # the ports' pieces, from where the game is played (the lead's ruling of 2026-12-12, 06:23,
 # 3), each its box and its 1" samples held as built; since 2b-i the marks' ground is held
 # (before it: Falmouth 652,844, Plymouth 227,700, Brest 420,981, St Mary's 16,087)
+# each piece's samples held, re-recorded by package 147's step 4 (the fill raised: more low land
+# above the tide) (old: falmouth 653,359, plymouth 227,742, brest 424,597, st-marys 16,919, roscoff
+# 498,387, dartmouth 305,415)
 CW_PORTS = {
-    "falmouth": ({"south": 50.02, "north": 50.27, "west": -5.22, "east": -4.90}, 653_359),
-    "plymouth": ({"south": 50.28, "north": 50.42, "west": -4.28, "east": -4.05}, 227_742),
-    "brest": ({"south": 48.25, "north": 48.42, "west": -4.85, "east": -4.40}, 424_597),
-    "st-marys": ({"south": 49.85, "north": 49.99, "west": -6.42, "east": -6.22}, 16_919),
-    "roscoff": ({"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78}, 498_387),
-    "dartmouth": ({"south": 50.30, "north": 50.50, "west": -3.66, "east": -3.42}, 305_415),
+    "falmouth": ({"south": 50.02, "north": 50.27, "west": -5.22, "east": -4.90}, 656_588),
+    "plymouth": ({"south": 50.28, "north": 50.42, "west": -4.28, "east": -4.05}, 232_081),
+    "brest": ({"south": 48.25, "north": 48.42, "west": -4.85, "east": -4.40}, 432_096),
+    "st-marys": ({"south": 49.85, "north": 49.99, "west": -6.42, "east": -6.22}, 20_616),
+    "roscoff": ({"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78}, 510_175),
+    "dartmouth": ({"south": 50.30, "north": 50.50, "west": -3.66, "east": -3.42}, 308_827),
 }
 
 
@@ -1416,8 +1454,9 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
     spec = manifest["regions"][CW]["heights"]
     piece = spec["pieces"][CW]
     assert piece["layers"] == ["2"] and piece["box"] == CW_BOUNDS
-    # 4,106,676 bytes since 2b-i's seam mend (4,106,681 before)
-    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_106_676
+    # 4,123,471 bytes since package 147's step 4 (the fill raised: more low land above the tide);
+    # 4,106,676 since 2b-i's seam mend, 4,106,681 before
+    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_123_471
     layer = [x for x in cw.heights if x.key == "2"][0]
     top = bh.highest_tide_grid(CW_BOUNDS)
     n = HEIGHT_TILE_CELLS
@@ -1440,7 +1479,9 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
         assert (want == got).all(), (t["name"], int((want != got).sum()))
         held += int(got.sum())
         above += int(want.sum())
-    assert held == above == piece["figures"]["2"]["held"] == 3_374_741
+    # 3,392,903 since package 147's step 4 (the fill raised: more low land above the tide);
+    # 3,374,741 before
+    assert held == above == piece["figures"]["2"]["held"] == 3_392_903
 
 
 def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at_one_second(
@@ -1457,8 +1498,9 @@ def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at
     assert {k: (v["box"], v["layers"]) for k, v in pieces.items()} == {
         k: (box, ["1s"]) for k, (box, _) in CW_PORTS.items()
     }
-    # 2,212,270 bytes since 2b-i (the marks' ground held, the seam mended: 2,206,067 before)
-    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_212_270
+    # 2,237,599 bytes since package 147's step 4 (the fill raised: more low land above the tide);
+    # 2,212,270 since 2b-i (the marks' ground held, the seam mended), 2,206,067 before
+    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_237_599
     layer = [x for x in cw.heights if x.key == "1s"][0]
     rng = np.random.default_rng(970)
     for name, (box, held) in CW_PORTS.items():
@@ -1725,11 +1767,13 @@ def test_truth_7_975_heads_and_summits_stand_at_their_sources_heights_in_both_la
     a = layer.window(rows[0], rows[1], 212398, 212400)  # 3.0013 W and 3.0004 W
     column, west = a[:, 1], a[:, 0]
     both = np.isfinite(column) & np.isfinite(west)
-    assert int(np.isfinite(column).sum()) == 1279
+    # 1,279 before package 147's step 4 (the fill raised: more low land above the tide)
+    assert int(np.isfinite(column).sum()) == 1290
     assert abs(float(np.mean(column[both] - west[both]))) <= 2.0
-    # 145.808 since 2b-i's seam mend (the reader interpolates into the next tile's first
-    # column where it repeated its own last: 145.819 before)
-    assert abs(float(np.nanmean(column)) - 145.808) <= 0.01
+    # 144.746 since package 147's step 4 (the fill raised: more low land above the tide): eleven
+    # more samples held on low ground; 145.808 since 2b-i's seam mend (the reader interpolates
+    # into the next tile's first column where it repeated its own last), 145.819 before
+    assert abs(float(np.nanmean(column)) - 144.746) <= 0.01
     k = int(np.nanargmax(column))
     assert (
         abs(float(column[k]) - 305.7) <= 0.2
@@ -1742,6 +1786,9 @@ def test_truth_7_975_heads_and_summits_stand_at_their_sources_heights_in_both_la
 # re-recorded then), and in its exceptions: (the piece, the count and the mean the layer
 # holds, and the mean the model would give without the works, as a record). The ring's and
 # the exceptions' means are the model's own: nothing outside a work's area is lowered
+# Re-recorded by package 147's step 4 (the fill raised: more low land above the tide): each work's
+# area, ring and exceptions hold more samples where the raised fill made low ground land above the
+# tide (old beside new in the step's report)
 WORKS_BY_VALUE = {
     "escombreras-tanks": ("cartagena", {"area": (6643, 53.253), "ring": (19805, 102.311)}, 53.841),
     "escombreras-west-block": ("cartagena", {"area": (210, 5.716), "ring": (10972, 96.517)}, 7.685),
@@ -1760,24 +1807,24 @@ WORKS_BY_VALUE = {
     # body's water north of 50.150 N is the docks' made ground, the waterfront 2b-ii judges
     "falmouth-docks": (
         "falmouth",
-        {"area": (877, 22.475), "ring": (12688, 43.488), "except": (450, 39.606)},
+        {"area": (1099, 21.927), "ring": (13184, 42.583), "except": (471, 39.553)},
         23.866,
     ),
-    "plymouth-town-roofs": ("plymouth", {"area": (19073, 37.566), "ring": (29753, 54.394)}, 37.973),
-    "royal-william-yard": ("plymouth", {"area": (2, 7.05), "ring": (4232, 55.978)}, 7.65),
+    "plymouth-town-roofs": ("plymouth", {"area": (19372, 37.166), "ring": (31107, 52.573)}, 37.973),
+    "royal-william-yard": ("plymouth", {"area": (103, 7.165), "ring": (4871, 50.194)}, 7.65),
     "cattewater-east-works": (
         "plymouth",
-        {"area": (16040, 27.686), "ring": (40261, 57.06)},
+        {"area": (16574, 27.138), "ring": (40568, 56.753)},
         28.446,
     ),
     # 2b-i: the naval port's trim held by the Penfeld, 647 more samples in the arsenal's
     # exception (7,766 before, 37.435)
     "brest-town-roofs": (
         "brest",
-        {"area": (33691, 67.499), "ring": (27538, 64.276), "except": (8413, 38.793)},
+        {"area": (34281, 66.537), "ring": (28492, 62.586), "except": (8599, 38.351)},
         68.235,
     ),
-    "bloscon-terminal": ("roscoff", {"area": (63, 17.34), "ring": (5306, 26.791)}, 17.354),
+    "bloscon-terminal": ("roscoff", {"area": (160, 17.184), "ring": (5900, 25.573)}, 17.354),
 }
 
 
@@ -1837,89 +1884,91 @@ def test_truth_7_976_every_work_lowers_its_own_area_and_nothing_outside_it(chart
 
 
 # Every heights tile by its held samples and the mean of what it holds (m): a tile scaled,
-# shifted or rebuilt with other values fails by its mean, and a mask moved by its count
+# shifted or rebuilt with other values fails by its mean, and a mask moved by its count.
+# Channel-west's 60 tiles of 75 re-recorded by package 147's step 4 (the fill raised: more low land
+# above the tide) (the step's report lists them old beside new)
 TILES_BY_VALUE = {
     "1s/134752_-3392": (4947, 91.89),
     "1s/134752_-3904": (2829, 39.6),
     "1s/135264_-3392": (13689, 80.03),
     "1s/135264_-3904": (61011, 78.46),
-    "1s/173664_-16192": (65990, 55.96),
-    "1s/173664_-16704": (113110, 54.72),
-    "1s/173664_-17216": (68242, 48.41),
+    "1s/173664_-16192": (66962, 55.57),
+    "1s/173664_-16704": (116301, 53.79),
+    "1s/173664_-17216": (69767, 47.83),
     "1s/173664_-17728": (16, 7.76),
-    "1s/174176_-16192": (38523, 65.99),
-    "1s/174176_-16704": (69917, 60.84),
-    "1s/174176_-17216": (67433, 72.54),
-    "1s/174176_-17728": (1366, 38.62),
+    "1s/174176_-16192": (40029, 63.99),
+    "1s/174176_-16704": (70024, 60.78),
+    "1s/174176_-17216": (67520, 72.47),
+    "1s/174176_-17728": (1477, 37.26),
     "1s/174688_-13632": (10500, 85.53),
-    "1s/174688_-14144": (194053, 71.18),
-    "1s/174688_-14656": (207922, 67.51),
-    "1s/175200_-13632": (3178, 74.98),
-    "1s/175200_-14144": (33261, 59.99),
-    "1s/175200_-14656": (49473, 31.64),
-    "1s/179296_-22848": (9135, 26.78),
-    "1s/179296_-23360": (364, 16.91),
-    "1s/179808_-18240": (1307, 30.17),
-    "1s/179808_-18752": (118489, 77.57),
+    "1s/174688_-14144": (195139, 70.9),
+    "1s/174688_-14656": (208638, 67.33),
+    "1s/175200_-13632": (3184, 74.86),
+    "1s/175200_-14144": (34591, 58.38),
+    "1s/175200_-14656": (58123, 28.98),
+    "1s/179296_-22848": (10518, 25.14),
+    "1s/179296_-23360": (837, 14.78),
+    "1s/179808_-18240": (1410, 28.49),
+    "1s/179808_-18752": (118742, 77.44),
     "1s/179808_-19264": (9920, 71.0),
-    "1s/179808_-22848": (6278, 20.34),
-    "1s/179808_-23360": (1142, 17.63),
-    "1s/180320_-17728": (9504, 79.12),
-    "1s/180320_-18240": (93471, 47.67),
-    "1s/180320_-18752": (239705, 93.51),
+    "1s/179808_-22848": (7578, 19.01),
+    "1s/179808_-23360": (1683, 17.31),
+    "1s/180320_-17728": (9569, 78.66),
+    "1s/180320_-18240": (94986, 47.16),
+    "1s/180320_-18752": (240735, 93.19),
     "1s/180320_-19264": (20480, 144.86),
-    "1s/180832_-13120": (76969, 105.08),
+    "1s/180832_-13120": (77605, 104.42),
     "1s/180832_-13632": (14784, 120.21),
-    "1s/180832_-14656": (20275, 59.79),
-    "1s/180832_-15168": (57230, 57.79),
-    "1s/180832_-15680": (28399, 61.32),
+    "1s/180832_-14656": (20318, 59.71),
+    "1s/180832_-15168": (59661, 56.0),
+    "1s/180832_-15680": (28795, 60.63),
     "1s/180832_-17728": (12549, 68.75),
-    "1s/180832_-18240": (70102, 51.95),
+    "1s/180832_-18240": (70365, 51.8),
     "1s/180832_-18752": (72192, 93.31),
     "1s/180832_-19264": (5640, 128.52),
-    "1s/181344_-12608": (2990, 46.18),
-    "1s/181344_-13120": (185245, 75.95),
-    "1s/181344_-13632": (25427, 68.06),
+    "1s/181344_-12608": (3188, 45.77),
+    "1s/181344_-13120": (187738, 75.15),
+    "1s/181344_-13632": (25512, 67.97),
     "1s/181344_-14656": (13013, 66.84),
-    "1s/181344_-15168": (74337, 54.89),
-    "1s/181344_-15680": (34488, 48.04),
+    "1s/181344_-15168": (75556, 54.21),
+    "1s/181344_-15680": (34738, 47.82),
     "2/133728_-4416": (866, 72.42),
     "2/135264_-4416": (8238, 78.97),
     "2/172128_-12096": (124416, 183.3),
     "2/172128_-13632": (147456, 174.69),
-    "2/172128_-15168": (147429, 122.42),
-    "2/172128_-16704": (79061, 76.03),
-    "2/172128_-18240": (4074, 55.5),
+    "2/172128_-15168": (147441, 122.41),
+    "2/172128_-16704": (79844, 75.47),
+    "2/172128_-18240": (4140, 54.99),
     "2/173664_-12096": (221184, 194.6),
-    "2/173664_-13632": (262132, 166.38),
-    "2/173664_-15168": (257530, 131.93),
-    "2/173664_-16704": (195606, 67.11),
-    "2/173664_-18240": (41560, 56.6),
-    "2/173664_-19776": (1738, 27.37),
-    "2/175200_-12096": (87525, 64.19),
-    "2/175200_-13632": (51220, 76.64),
-    "2/175200_-15168": (12011, 39.21),
-    "2/175200_-16704": (162, 16.93),
-    "2/178272_-22848": (918, 26.58),
-    "2/178272_-24384": (44, 16.02),
-    "2/179808_-13632": (39182, 98.77),
-    "2/179808_-15168": (46250, 72.92),
-    "2/179808_-16704": (18263, 81.57),
-    "2/179808_-18240": (79732, 79.21),
-    "2/179808_-19776": (141197, 87.93),
-    "2/179808_-21312": (36604, 120.9),
-    "2/179808_-22848": (701, 20.02),
-    "2/179808_-24384": (134, 17.14),
-    "2/181344_-12096": (64799, 104.75),
-    "2/181344_-13632": (206999, 104.5),
-    "2/181344_-15168": (259806, 248.87),
-    "2/181344_-16704": (256974, 147.69),
-    "2/181344_-18240": (139239, 118.8),
-    "2/181344_-19776": (4778, 45.39),
+    "2/173664_-13632": (262140, 166.37),
+    "2/173664_-15168": (258326, 131.57),
+    "2/173664_-16704": (200708, 65.76),
+    "2/173664_-18240": (42549, 55.63),
+    "2/173664_-19776": (1963, 26.4),
+    "2/175200_-12096": (88868, 63.47),
+    "2/175200_-13632": (52014, 75.74),
+    "2/175200_-15168": (14313, 35.12),
+    "2/175200_-16704": (477, 13.47),
+    "2/178272_-22848": (1086, 24.72),
+    "2/178272_-24384": (105, 14.01),
+    "2/179808_-13632": (39595, 97.88),
+    "2/179808_-15168": (46658, 72.4),
+    "2/179808_-16704": (18351, 81.24),
+    "2/179808_-18240": (80148, 78.88),
+    "2/179808_-19776": (141753, 87.64),
+    "2/179808_-21312": (36838, 120.23),
+    "2/179808_-22848": (854, 18.63),
+    "2/179808_-24384": (194, 16.77),
+    "2/181344_-12096": (65116, 104.28),
+    "2/181344_-13632": (208888, 103.63),
+    "2/181344_-15168": (259987, 248.7),
+    "2/181344_-16704": (257081, 147.63),
+    "2/181344_-18240": (139503, 118.62),
+    "2/181344_-19776": (4831, 45.11),
     "2/182880_-12096": (103680, 156.67),
     "2/182880_-13632": (122880, 158.12),
     "2/182880_-15168": (122875, 126.29),
-    "2/182880_-16704": (96582, 145.16),
+    "2/182880_-16704": (96641, 145.08),
 }
 
 
@@ -2130,7 +2179,9 @@ NAMED_HEADS = (
     ("furland", "OS PP169", 178.90, 50.36816, -3.55553, {"1s": 180.7, "2": 179.5}, True),
     ("hemborough", "OS SX76/T27", 195.47, 50.36162, -3.63239, {"1s": 196.7, "2": 195.9}, True),
     ("grattery", "OS SX76/30", 148.69, 50.37827, -3.52704, {"1s": 151.4, "2": 149.7}, False),
-    ("st martins head", "OS SV91/1", 47.14, 49.96643, -6.26599, {"1s": 46.3}, True),
+    # 47.0 since package 147's step 4 (GEBCO's fill raised: a cell by the pillar the chart
+    # held as water is land above the tide and held); 46.3 before
+    ("st martins head", "OS SV91/1", 47.14, 49.96643, -6.26599, {"1s": 47.0}, True),
     ("pointe de pen-hir", "IGN 62672", 59.98, 48.26034, -4.62175, {"1s": 62.6, "2": 60.5}, False),
     ("kerveledan", "IGN 64638", 133.04, 48.41161, -4.70544, {"1s": 133.9, "2": 132.8}, False),
     ("moguerou", "IGN 63701", 106.80, 48.38706, -4.66171, {"1s": 111.0, "2": 109.4}, False),

@@ -26,6 +26,7 @@ datum: "low water of spring tides (Mackenzie junior's plan of Fowey 1774 on the 
 # Devonport: 0.8 m from the modern tide tables' MLWS there, a figure from memory and
 # unverified from the build network (C §7); the study's "half a metre to a metre".
 datum_above_chart_datum_m: 0.8
+datum_above_sure: FROM MEMORY   # how sure the height above is (package 147, step 4; tools/build_charts.py DATUM_SURE)
 control_points:
   - {name: "Rame Head", lat_deg: 50.3155, lon_deg: -4.2245, note: "rock head, unmoved"}
   - {name: "Penlee Point", lat_deg: 50.3195, lon_deg: -4.1900, note: "rock head, unmoved"}

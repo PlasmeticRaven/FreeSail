@@ -39,6 +39,10 @@ but the arithmetic of what it reports. It changes nothing. The checks, by letter
     the features give; and a light with no years.
 (h) **the scenarios**: each one's start inside its chart and on its water, and the ports
     it names present.
+(i) **the heights' tiles** (package 147, step 4): every tile of the land's heights the
+    manifest lists, read whole, on the disk with the bytes and the SHA-256 the manifest
+    records. The chart's load checks each tile's presence and size, and a tile's first
+    read its hash; this reads them all, at a gate.
 
 **The ratchet** (`tools/audit_chart_known.yaml`): every finding of the first run listed by
 its key, with its place, its reason in a line and whose it is; `tests/test_chart_audit.py`
@@ -221,7 +225,7 @@ TILE_SPAN_DEG = 1536.0 / 3600.0
 # The positions a finding names (the worst first).
 WORST = 3
 
-LETTERS = "abcdefgh"
+LETTERS = "abcdefghi"
 
 
 @dataclass
@@ -1342,6 +1346,43 @@ def check_marks(audit: Audit, chart: Chart, water: Water) -> None:
 # ---------------------------------------------------------------------------
 
 
+def check_heights(audit: Audit, manifest: dict[str, Any], charts_dir: Path = CHARTS_DIR) -> None:
+    """Every tile of the land's heights the manifest lists, read whole: on the disk, and its
+    bytes and SHA-256 the manifest's (package 147, step 4; the lead's ruling of 2026-12-18,
+    23:07). One finding a region, naming the first tiles that differ."""
+    import hashlib
+
+    for region, spec in sorted((manifest.get("regions") or {}).items()):
+        tiles = (spec.get("heights") or {}).get("tiles") or {}
+        bad: list[str] = []
+        read = 0
+        for key, rows in sorted(tiles.items()):
+            for t in rows:
+                read += 1
+                path = charts_dir / "heights" / str(key) / f"{t['name']}.npz"
+                if not path.exists():
+                    bad.append(f"{key}/{t['name']} not on the disk")
+                    continue
+                data = path.read_bytes()
+                if len(data) != int(t["bytes"]):
+                    bad.append(f"{key}/{t['name']} {len(data)} bytes, not {t['bytes']}")
+                elif hashlib.sha256(data).hexdigest() != str(t["sha256"]):
+                    bad.append(f"{key}/{t['name']} not its SHA-256")
+        if read:
+            audit.info.append(f"(i) {region}: {read} heights tiles read whole, {len(bad)} amiss")
+        if bad:
+            audit.add(
+                Finding(
+                    "i",
+                    f"i-heights:{region}",
+                    region,
+                    len(bad),
+                    "heights tiles not as the manifest records them",
+                    bad[:5],
+                )
+            )
+
+
 def check_scenarios(
     audit: Audit, scenarios_dir: Path = SCENARIOS_DIR, ports_dir: Path = PORTS_DIR
 ) -> None:
@@ -1456,6 +1497,8 @@ def run(step: float = SAMPLED_STEP_DEG, letters: str = LETTERS) -> Audit:
         timed("g", check_marks, audit, chart, water)
     if "h" in letters:
         timed("h", check_scenarios, audit)
+    if "i" in letters:
+        timed("i", check_heights, audit, manifest)
     return audit
 
 
@@ -1520,7 +1563,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--full", action="store_true", help="the full sweep (the slow tier's grid)")
     ap.add_argument("--step", type=float, default=None, help="the grid in degrees")
-    ap.add_argument("--check", default=LETTERS, help="the checks by letter (abcdefgh)")
+    ap.add_argument("--check", default=LETTERS, help="the checks by letter (abcdefghi)")
     ap.add_argument(
         "--known", action="store_true", help="mark the findings the known list lacks with !"
     )

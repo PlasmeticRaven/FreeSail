@@ -3379,3 +3379,575 @@ Each block: the trunk's lines (−), then 2b-i's (+), as `tick` · actor · kind
 + 129600 · standing order 'pilot water' · reckoning.fix · Fixed by cross bearings: Portzic NW, Brest N, Petit Minou W by N; the lines met within a cable. 48° 19' N, 4° 30' W by the fix, good to two cables, the fix the poorer figure: it stands five cables to the SE by S of the account, and the account, good to a cable, is the better figure; the account moved two cables to the SE.
 
 ```
+
+## Step 4: the sheets' soundings to the datum, GEBCO's fill raised, two tracks re-laid (the lead's rulings of 2026-12-18, 23:07 and 23:18, of 2026-12-19, 00:11 and 00:23, and of 2026-12-21, 20:45)
+
+Built on 2b-i's tree. Measured old (2b-i) beside new with the trunk merged at dc820c27; every
+figure below is measured on those two trees unless it says otherwise. The trunk at 155cc207
+(package 134's in-port mend) is merged since.
+
+### What is built
+
+- **The soundings' sign (fault 130).** `tools/build_charts.py load_overrides`: a `depth` or
+  `sea` patch at `above − d` (it was `−(d + above)`, every such patch 2 × `above` too deep);
+  `drying` and `land` were right. Ten sheets in five regions: channel-west, channel-mid,
+  Biscay north, Portugal, the Strait.
+- **How sure each sheet's height is.** A new key, `datum_above_sure`, one of `DATUM_SURE`
+  (VERIFIED, AT SECOND HAND, FROM MEMORY, JUDGEMENT), beside `datum_above_chart_datum_m` in
+  every override file and in the manifest's record; the build's check refuses a file
+  without it, or with other words (`test_chart`). The brasse (1.624 m) is marked UNVERIFIED
+  in the tool, the sheets that use it and the port file.
+- **GEBCO's fill raised to the datum in channel-west** (fault 149): `fill_to_chart_datum`
+  on channel-west's recipe, the last block without it; every recipe now has it
+  (`test_chart` 7-1005).
+- **Brest's track by a mark east of Bertheaume's fort**, 48 19.8 N 4 41.4 W, in `from_sea`
+  and `to_sea`.
+- **Morlaix's river track past the Taureau by one mark west of the castle**, 48 40.62 N
+  3 53.49 W, in `in` and `to_sea`. The track's own data says it is a tide-port's river and
+  holds 2.76 m.
+- **A track's own data** (`track_notes` in a port file, `Port.track_notes`;
+  `freesail/world/ports.py`): by the track, its least depth at the datum (`least_m`, which
+  `test_ports` 7-1006 holds to the chart's) and its tide in words. No planner reads it yet
+  (carried fault 149 proper).
+- **Falmouth's mooring** on the inner harbour's patch, 50.1560 N 5.0630 W, 1.7 fathoms
+  (3.1 m) at the datum, `deep_draught_ft: 11`. It was 50.1545 N 5.0560 W on the docks'
+  foreshore patch, 3 fathoms, 15 ft.
+- **Roscoff's road says the water it holds, and by what sheet** (the port file's anchorage,
+  `depth_fathoms: 2`; the feature `batz-road`, 2 fathoms; the pilot's words): see below.
+- **A damaged height tile** (the lead's ruling of 23:07): the chart's load checks each
+  listed tile's presence and size, with a stat and no read (`HeightLayer.check_listed`;
+  7-1008). The SHA-256 stays checked at a tile's first read (7-965). The audit's new check
+  (i) reads every heights tile whole against the manifest's bytes and SHA-256 (7-1009).
+- **Rebuilt:** channel-west, channel-mid, Biscay north, Portugal and the Strait from their
+  sources, then channel-west's seven heights pieces on the new land.
+
+### What the rebuild changed
+
+| region | level-2 tiles | level-3 tiles | what moved |
+|---|---|---|---|
+| channel-west | 36 | 65 | GEBCO's fill raised by the world's mean level, 1.20 to 6.23 m: the land, and the holes in EMODnet's water; 168,382 water cells now dry at the datum. The sheets' sign at Falmouth, Plymouth, Brest, St Mary's and Roscoff |
+| channel-mid | 5 | 1 | the road of St Malo's patch 3.0 m and the Dart's 1.6 m shallower; Normandy's land at 49.0 to 49.4 N, 0.8 to 1.0 W by −0.1 to +0.2 m, the world's mean level since channel-mid was last built (package 112, 2026-11-14): land only, no cell crosses the datum |
+| Biscay north | 1 | 1 | the road of Aix's patch 2.0 m shallower |
+| Portugal | 1 | 2 | Puntales's patch 0.8 m shallower |
+| the Strait | 3 | 1 | Algeciras's patch 0.6 m shallower; Morocco's land at 35.44 to 35.53 N by −0.1 to −2.1 m, the world's mean level since the tile was built (2026-10-10): land only |
+
+Another 25 tiles change in their distance field alone. The coast: channel-west's 1,944
+lines are 1,388, the islets that stood in the unraised fill joined to the land. Each other
+region has two lines moved by a vertex where a shoaled patch meets the shore (channel-mid
+twelve), because the datum's line is placed between cells by their values. The heights:
+channel-west's level 2 holds 3,392,903 samples (3,374,741) in 4,123,471 bytes
+(4,106,676); its 1″ pieces 2,237,599 bytes (2,212,270), each piece more (the table in
+7-970); 60 of its 75 tiles move (7-977, the tripwire). One of 7-1002's named heads moves:
+St Martin's Head, 46.3 to 47.0 m, within its OS pillar's band, because a cell by the pillar
+that the chart held as water is now land above the tide.
+
+### The road of Bas, first
+
+Bellin's sheet of 1764 sounds the road **three brasses at low water**.
+- The brasse is the Dépôt's, five pieds de roi: **1.624 m, UNVERIFIED** (`BRASSE_M`).
+- Its low water is read as low water of spring tides, the Dépôt's practice, **UNVERIFIED for
+  Bellin**.
+- That low water stands **1.30 m** over the chart's datum, by SHOM's RAM (BMVE 1.30), **AT
+  SECOND HAND** (the tide study read it).
+- So the road holds 4.87 − 1.30 = **3.6 m at the datum** (6.2 m before: 4.87 + 1.30, fault
+  130's sign). By the game's own low water of springs there, 1.41 m, it would read 3.5 m.
+- It holds 5.0 m at the game's low water of mean springs, about sixteen feet, and 4.5 m at
+  1805's lowest (0.93 m over the datum).
+
+The owner ruled at 2026-12-19, 00:23: "We may keep Bellin's depth there, and consider that
+reasonably only some of the ships currently modelled would be berthing there frequently, or
+going in to the road itself." A master lets go with **a fathom under her keel at low
+water** by his own tide (`too_little_water`). Measured by the world's tide at each day's low
+water, the days of 1805 a ship has her fathom at the road's mark (6.2 m before):
+
+| hull | draught | days of 1805, old → new |
+|---|---|---|
+| smack, lugger, cutter | 1.9, 2.1, 2.6 m | 365 → 365 |
+| topsail schooner | 3.3 m | 365 → 285 |
+| merchant brig, brig | 3.5 m | 365 → 256 |
+| frigate | 4.6 m | 365 → 92 |
+| a ship of the line | 6.46 m and more | 365 → 0 |
+
+The master's own reckoning (his epitome's rise and hour, never the world's tide) is
+stricter. On 10 June 1805 the world's tide leaves the schooner 5.6 m at low water and he
+reckons 2.7 m.
+
+**The port's data says it** (`data/ports/roscoff.yaml`, the anchorage):
+- `depth_fathoms: 2` and the comment above, by sheet;
+- the pilot's words: "in three brasses at low water of the springs, some sixteen feet, on
+  sand, sheltered from the sea by the island; a ship drawing above ten feet lies here at
+  the neaps, not at the springs";
+- the feature `batz-road`: 2 fathoms and "three brasses at low water of the springs on
+  sand" (3 fathoms and "three or four fathoms" before, the pilots' words).
+
+**The test moved by its mover**
+(`test_the_pilot_boards_a_neutral_off_the_isle_of_bas_and_she_anchors_in_the_road`), the
+same American schooner (3.3 m), the same pilot, the same words; and beside it
+`test_at_the_springs_the_master_will_not_let_go_in_the_road_of_bas_for_the_schooner`, the
+same ship at the springs of 28 June, pinning the master's refusal: "Could not come to an
+anchor: the lead gives two fathoms and a half; by the master's tide two fathoms and a half
+at low water, and she draws 11 feet; too little water to let go in."
+
+The truth where she rounded to, beside the master's words. Each day sails 10:00 from the
+same place and lets go or is refused about 11:17 to 11:40. "True" is the world's tide at the
+minute and its next low water:
+
+| day | where she rounded to | at the datum there | true tide then | the day's true low water | true water at low water | the master's fall, and the true | the master over-reckons by | the master's words |
+|---|---|---|---|---|---|---|---|---|
+| 10 June, before step 4 | in the road's patch | 6.20 m | 2.96 m | 2.30 m | 8.50 m | 3.85 m, 0.66 m | 3.19 m | "let go in five fathoms" |
+| 10 June, step 4 (the old day) | in the road's patch | 3.60 m | 2.96 m | 2.30 m | 5.90 m | 3.85 m, 0.66 m | 3.19 m | refused: "one fathom and a half at low water" |
+| 6 June | in the patch | 3.60 m | 6.60 m | 3.27 m | 6.90 m | 4.12 m, 3.30 m | 0.83 m | "let go in five fathoms and a half" |
+| 7 June | 15 m east of the patch, the modern grid's water | 6.42 m | 5.71 m | 3.16 m | 9.58 m | 4.62 m, 2.55 m | 2.08 m | "let go in six fathoms" |
+| **21 June (the new day)** | in the patch | 3.60 m | 6.87 m | 3.27 m | 6.89 m | 3.98 m, 3.58 m | 0.41 m | "let go in five fathoms and a half; veering to twenty-nine fathoms" |
+| 22 June | in the patch | 3.60 m | 6.38 m | 3.10 m | 6.70 m | 4.66 m, 3.28 m | 1.38 m | "let go in five fathoms and a half" |
+| 28 June (the springs case) | at the patch's edge | 3.09 m | 0.99 m | 0.93 m | 4.02 m | 0.29 m, 0.06 m | 0.22 m | refused: "two fathoms and a half at low water" |
+
+**It is the master's tide, not the place.** On the old day she rounds to in the road's own
+3.6 m. By the world's tide she would have 5.9 m at low water, 2.6 m under her keel: more
+than her fathom. Her master reckons a fall of 3.85 m where the tide will fall 0.66 m, an
+over-reckoning of 3.19 m, so he finds "one fathom and a half". On the six days tried he
+over-reckons by 0.22 to 3.19 m (the navigation's, carried fault 154). At the springs of the
+28th the refusal is true by the world's tide as well (4.0 m at low water against her 5.13).
+The test's new day is the **21st**, not the 7th first offered: on the 7th she rounds to
+15 m east of the patch, in the modern grid's 6.4 m, which is not the road's water. On the
+21st she lies in the road's 3.6 m with the widest margin of the days tried.
+
+**(b) A berth for a deep ship at Roscoff: none in the sources read.** Faden 1793 pp. 45 to
+46 anchors "over-against [the great cove] ... in 4 fathoms at low water" and names no other
+anchorage. The western passage is a passage ("push it with a long oar"). Imray 1874 pp. 211
+to 212 names none: Roscoff "dry at low water", the island "not ... nearer than 1½ miles, nor
+into the depth of 25 fathoms". La Barre 1825 has the road, "from three to four fathoms".
+Bellin's six brasses west of the road are the channel's sounding, not an anchorage. So a
+deep ship lies in the road, as the period's ships did, at the neaps.
+
+**The owner's second clause (a list; nothing built).** Every shipped scenario and world
+trader that sends a ship into the road who cannot lie there through a spring low water:
+
+1. FIRST, a player's ship on her scenario's own start day. By the world's tide none is
+   refused at the road on her start day: the frigate of merchant-ship has her fathom on 5
+   October 1805, though not on the three days after. By the master's own reckoning, a ship
+   coming to the road on her start day is let go at some hours and refused at others:
+
+   | ship | scenario, start | hours of the day the master lets go: start day, and the three after |
+   |---|---|---|
+   | frigate, 4.6 m | merchant-ship, 5 October | 11.0, 10.7, 10.8, 10.7 |
+   | merchant brig, 3.5 m | merchant-brig, 12 June | 13.8, 14.0, 14.3, 15.0 |
+   | topsail schooner, 3.3 m | merchant-schooner-plymouth, 21 June | 20.7, 16.3, 15.5, 14.5 |
+   | topsail schooner, 3.3 m | trial-trade-thick and trial-trade-stranger, 14 June | 14.8, 15.8, 17.8, 22.7 |
+
+2. The player's ships of the scenarios that list Roscoff, by the days of 1805 they have
+   their fathom: the frigate (merchant-ship) 92; the merchant brig (merchant-brig) 256;
+   the schooner (merchant-schooner-plymouth, trial-trade-thick, trial-trade-stranger) 285.
+   The cutter (merchant-cutter), the smack (smack-falmouth) and the lugger (lugger-roscoff)
+   have it every day.
+3. The world's traders, in every scenario that lists Roscoff and has its business on
+   (lugger-roscoff, merchant-brig, merchant-cutter, merchant-schooner-plymouth,
+   merchant-ship, smack-falmouth): the merchant brig 256 days and the schooner 285; the
+   lugger every day. A trader drawn lying in the road is placed at anchor, never let go, and
+   is not refused. A trader bound in at near detail comes to the let-go rule.
+
+### One rule for every sheet
+
+The build uses **the height the file states** for every sheet: the modern tables' low
+water of springs over the modern chart datum at the place, with how sure it is. It never
+uses the game's own tide's low water there. The tiles stand on the modern surveys' datum,
+and the game's tide is a model checked against it. Over the Strait the game's level is Le
+Conquet's (the audit's `c-level` finding), and there the other height would put Algeciras's
+two brazas above the datum.
+
+The heights each sheet's patches are built by, beside the other:
+
+| sheet | units | the height the build uses (how sure) | the game's low water of springs there (1805's lowest) | patch | the sheet's figure | at the datum, as built | by the game's low water |
+|---|---|---|---|---|---|---|---|
+| aix-basque-roads | brasses | 1.00 m (VERIFIED) | 1.54 m (1.19) | the road of Aix and the channel toward the Charente, five brasses | 5 (8.12 m) | 7.12 m | 6.58 m |
+| aix-basque-roads | brasses | 1.00 m (VERIFIED) | 1.54 m (1.19) | the approach to the Charente, three brasses | 3 (4.87 m) | 3.87 m | 3.34 m |
+| dartmouth-torbay | fathoms | 0.80 m (JUDGEMENT) | 1.12 m (0.85) | the Dart within St Petrox castle, eleven fathoms | 11 (20.12 m) | 19.32 m | 18.99 m |
+| dartmouth-torbay | fathoms | 0.80 m (JUDGEMENT) | 1.12 m (0.85) | the Dart abreast of Kingswear and the town, five fathoms | 5 (9.14 m) | 8.34 m | 8.03 m |
+| st-malo | brasses | 1.50 m (AT SECOND HAND) | 1.72 m (1.06) | the road of St Malo, four brasses and a half | 4.5 (7.31 m) | 5.81 m | 5.59 m |
+| st-malo | brasses | 1.50 m (AT SECOND HAND) | 1.72 m (1.06) | the mouth of the Rance off the Pierre de Rance, seven brasses | 7 (11.37 m) | 9.87 m | 9.65 m |
+| st-malo | brasses | 1.50 m (AT SECOND HAND) | 1.72 m (1.06) | the reach toward Solidor, six brasses | 6 (9.74 m) | 8.24 m | 8.02 m |
+| brest-iroise | fathoms | 1.00 m (FROM MEMORY) | 1.34 m (0.95) | the commercial port's quays, water before the 1860s | 3 (5.49 m) | 4.49 m | 4.15 m |
+| brest-iroise | fathoms | 1.00 m (FROM MEMORY) | 1.34 m (0.95) | the naval port's ground west of the Penfeld, water before its works | 3 (5.49 m) | 4.49 m | 4.15 m |
+| falmouth-helford | fathoms | 0.60 m (FROM MEMORY) | 0.95 m (0.65) | the docks' ground, a foreshore before 1860 | 1.5 (2.74 m) | 2.14 m | 1.80 m |
+| falmouth-helford | fathoms | 0.60 m (FROM MEMORY) | 0.94 m (0.65) | the inner harbour off the town before the dredging | 2 (3.66 m) | 3.06 m | 2.72 m |
+| plymouth-cawsand | fathoms | 0.80 m (FROM MEMORY) | 0.91 m (0.62) | the Sound without the breakwater | 6 (10.97 m) | 10.17 m | 10.06 m |
+| plymouth-cawsand | fathoms | 0.80 m (FROM MEMORY) | 0.91 m (0.62) | the Sound's eastern arm without the breakwater | 5 (9.14 m) | 8.34 m | 8.23 m |
+| roscoff | brasses | 1.30 m (AT SECOND HAND) | 1.41 m (0.93) | the road of the Isle of Bas, three brasses at low water | 3 (4.87 m) | 3.57 m | 3.47 m |
+| roscoff | brasses | 1.30 m (AT SECOND HAND) | 1.41 m (0.93) | the channel west of the road, six brasses | 6 (9.74 m) | 8.44 m | 8.34 m |
+| scilly | feet | 0.70 m (FROM MEMORY) | 0.84 m (0.52) | Crow Bar, three feet at low water | 3 (0.91 m) | 0.21 m | 0.08 m |
+| cadiz-bay | brazas | 0.40 m (JUDGEMENT) | 0.20 m (-0.00) | the channel of Puntales, four brazas and two feet | 4.333 (7.24 m) | 6.84 m | 7.05 m |
+| cadiz-bay | brazas | 0.40 m (JUDGEMENT) | 0.20 m (0.00) | the water east of the channel toward the Trocadero, four brazas and a half | 4.5 (7.52 m) | 7.12 m | 7.32 m |
+| cadiz-bay | brazas | 0.40 m (JUDGEMENT) | 0.20 m (-0.00) | the Cabezuela de Poniente before the isthmus, a braza and four feet | 1.667 (2.79 m) | 2.39 m | 2.59 m |
+| gibraltar-algeciras | brazas | 0.30 m (JUDGEMENT) | 3.54 m (3.48) | the water east of the Green Island | 4 (6.69 m) | 6.39 m | 3.15 m |
+| gibraltar-algeciras | brazas | 0.30 m (JUDGEMENT) | 3.54 m (3.48) | the water before the town and inside the Green Island | 2 (3.34 m) | 3.04 m | -0.19 m |
+
+### Ships deeper than their places at 1805's lowest tide, port by port, old beside new
+
+The shipped scenarios' placings: 1,255 in all.
+- The scenario's start.
+- Its ships at their places.
+- The player's ship at each port her scenario lists: at its outer road and anchorage, and at
+  its mooring where she draws no more than its `deep_draught_ft`.
+- The world's traders at the anchorage of each port, where the business is on.
+
+A row is a ship drawing more than the place holds at the lowest tide there, with the hours
+of 1805 she would touch:
+
+| port | place | ship (draught) | scenario | depth at the datum, old → new | 1805's lowest there | short of her draught, old → new | hours of 1805 she would touch, old → new |
+|---|---|---|---|---|---|---|---|
+| downs | the Small Downs (anchorage) | frigate-36 (4.6 m) | spithead.yaml | 4.08 m → 4.08 m | 0.5 m | 0.02 m → 0.02 m | 2 → 2 |
+| la-calle | in the cove, moored four ways to the quays (mooring) | frigate-36 (4.6 m) | bona.yaml | 1.87 m → 1.87 m | 0.09 m | 2.64 m → 2.64 m | 8,760 → 8,760 |
+| le-havre | the Little Road of Havre (anchorage) | frigate-36 (4.6 m) | spithead.yaml | 3.55 m → 3.55 m | 1.02 m | 0.04 m → 0.04 m | 4 → 4 |
+| morlaix | the quays of Morlaix (mooring) | lugger (2.1 m) | lugger-roscoff.yaml | -37.13 m → -42.03 m | 1.04 m | 38.19 m → 43.09 m | 8,760 → 8,760 |
+| oporto | within the bar of Oporto (anchorage) | topsail-schooner (3.3 m) | portugal.yaml | 2.15 m → 2.15 m | 0.38 m | 0.77 m → 0.77 m | 1,653 → 1,653 |
+| oporto | within the bar of Oporto (mooring) | topsail-schooner (3.3 m) | portugal.yaml | 2.15 m → 2.15 m | 0.38 m | 0.77 m → 0.77 m | 1,653 → 1,653 |
+| poole | Brownsea road (anchorage) | frigate-36 (4.6 m) | spithead.yaml | 2.85 m → 2.85 m | 0.84 m | 0.9 m → 0.9 m | 3,642 → 3,642 |
+| roscoff | the harbour of Roscoff (mooring) | smack (1.9 m) | smack-falmouth.yaml | -2.9 m → -2.9 m | 0.92 m | 3.88 m → 3.88 m | 4,050 → 4,050 |
+| roscoff | the harbour of Roscoff (mooring) | lugger (2.1 m) | lugger-roscoff.yaml | -2.9 m → -2.9 m | 0.92 m | 4.08 m → 4.08 m | 4,270 → 4,270 |
+| roscoff | the harbour of Roscoff (mooring) | cutter (2.6 m) | merchant-cutter.yaml | -2.9 m → -2.9 m | 0.92 m | 4.58 m → 4.58 m | 4,826 → 4,826 |
+| roscoff | the road of the Isle of Bas (anchorage) | frigate-36 (4.6 m) | merchant-ship.yaml | floats → 3.6 m | 0.93 m | — → 0.07 m | 0 → 7 |
+| st-malo | the strand under the town (mooring) | lugger (2.1 m) | lugger-roscoff.yaml | -2.5 m → -2.5 m | 1.06 m | 3.54 m → 3.54 m | 2,318 → 2,318 |
+| (a scenario ship) | Hirondelle's place (the Isle of Saints) | topsail-schooner (3.3 m) | directed-passage.yaml | -0.03 m → -0.62 m | 1.07 m | 2.26 m → 2.84 m | 3,118 → 4,064 |
+| (a scenario ship) | Palinure's place (the Raz) | brig (3.5 m) | directed-passage.yaml | -0.1 m → -4.22 m | 1.08 m | 2.52 m → 6.64 m | 3,558 → 8,760 |
+
+Step 4 adds one row, the frigate in the road of Bas (ruled above). The rest stand as they
+stood:
+- Roscoff's and St Malo's harbours dry by design, for vessels that take the ground.
+- Morlaix's quays are the chart's land, the port having no patch.
+- The two scenario ships at the Raz and the Isle of Saints are carried fault 152.
+- La Calle, Oporto, Poole, the Downs and Havre are other regions' and untouched.
+
+**By the let-go rule** (a fathom under her keel at each day's low water), the moves in
+channel-west's ports, in days of 1805 she has her fathom, old → new:
+- **the road of Bas** (above): the frigate 365 → 92, the merchant brig 365 → 256, the
+  schooner 365 → 285;
+- **Falmouth's mooring**, the berth moved and its limit 11 ft:
+  - the brig and the merchant brig, sent there before at 15 ft: 42 → every day, now sent to
+    Carrick Road;
+  - the cutter: 258 → 186;
+  - the lugger: every day → 322;
+  - the schooner: 71 → 41.
+
+**Falmouth's limit of 11 ft stands** (the lead, 2026-12-21, 20:45): a mooring is not an anchor
+let go. The let-go rule there (3.1 m at the datum and 0.95 m over it, less a fathom) would give
+7 ft; the half-metre rule that gives 11 is the mooring's. No code sends a ship to a mooring by
+her draught today (`Port.mooring_for` has no caller outside the tests), so the limit is the
+harbour's words and the player's guide.
+
+### Every road, berth, anchorage mark and track that moves (the whole chart, old beside new)
+
+127 ports' outer roads, anchorages and moorings and every track leg, both common tracks,
+336 anchorage and road features, and 37 scenario starts were read. These move:
+
+| place | old → new (m at the datum) |
+|---|---|
+| algeciras mooring (off the mole of Algeciras) | 3.6 → 3.0 |
+| brest road_to_anchorage | -37.36 → -41.46 |
+| brest from_sea RE-LAID | least of its legs 4.21 → 9.15 |
+| brest to_sea RE-LAID | least of its legs 4.21 → 9.15 |
+| cadiz mooring (the channel of Puntales) | 7.6 → 6.8 |
+| dartmouth anchorage (Dartmouth harbour, abreast of Kingswear) | 9.9 → 8.3 |
+| dartmouth mooring (the pool off Dartmouth town) | 9.9 → 8.3 |
+| dartmouth anchorage_to_mooring | 9.9 → 8.3 |
+| dartmouth in[3] 50 20.90 N 3 34.19 W mark | 9.9 → 8.3 |
+| dartmouth in leg to 50 20.90 N 3 34.19 W | 6.73 → 6.11 |
+| dartmouth in[4] Dartmouth harbour mark | 9.9 → 8.3 |
+| dartmouth in leg to Dartmouth harbour | 9.9 → 8.3 |
+| dartmouth to_sea[0] 50 20.80 N 3 34.08 W mark | 20.9 → 19.3 |
+| dartmouth to_sea leg to 50 20.80 N 3 34.08 W | 9.9 → 8.3 |
+| falmouth mooring (the harbour off the town) | 3.3 → 3.1 |
+| falmouth anchorage_to_mooring | 3.3 → 3.1 |
+| morlaix mooring (the quays of Morlaix) | -37.13 → -42.03 |
+| morlaix road_to_anchorage | -2.1 → -2.2 |
+| morlaix anchorage_to_mooring | -63.13 → -68.13 |
+| morlaix in RE-LAID | least of its legs 3.31 → 2.76 |
+| morlaix to_sea RE-LAID | least of its legs 3.01 → 2.76 |
+| plymouth mooring (the Hamoaze) | 8.81 → 8.52 |
+| plymouth anchorage_to_mooring | -0.97 → -3.52 |
+| roscoff anchorage (the road of the Isle of Bas) | 6.2 → 3.6 |
+| roscoff road_to_anchorage | 6.2 → 3.6 |
+| scenario data/scenarios/lugger-roscoff.yaml | 6.2 → 3.6 |
+| feature batz-road | 6.2 → 3.6 |
+| feature dartmouth-harbour | 9.9 → 8.3 |
+| feature the-hamoaze | 8.81 → 8.52 |
+
+Falmouth's mooring moved from 50.1545 N 5.0560 W to 50.1560 N 5.0630 W. Brest's and
+Morlaix's lines between the road and the anchorage crossed the land before and do still;
+ships sail the ports' tracks.
+
+### The pinned days and scenarios that move, with what moved each
+
+| day | lines, old → new | out, in | what moved it |
+|---|---|---|---|
+| gate 5b's passage | 753 → 753 | 1, 1 | the lookout's sighting of Manacle Point a minute sooner and a mile nearer, the land there as raised |
+| the passage in thick weather | 474 → 474 | 1, 1 | the land lost to sight a minute later, 53460 for 53400; her end the same to the bit |
+| the gale off a lee shore (`trial-station-gale`) | 1,749 → 1,749 | 3, 3 | the land ahead a minute sooner, 7260 for 7320, "right ahead" for "fine on the larboard bow", and with it the book's order and the putting about (7261 for 7321); her end the same to the bit |
+| gate 5c's merchant passage | 3,152 → 3,152 | 13, 13 | the lookout's sightings by Brest (St Matthew's Point, Portzic), the land as raised; her end 3 cm on, her heading 3e-6 of a radian (truth 77's end) |
+| gate 5c's cruise | 2,274 → 2,274 | 1, 1 | the world order's Palinure "bound for the Start" adds "(her plan crosses the land on the leg to the Start)": the Start's foreshore now dries beyond the guard's last cable; she sails exactly as before for six hours sampled |
+| gate 6a, the schooner on an intent | 2,111 → 2,102 | 104, 95 | her plan from the Iroise by the mark east of Bertheaume's fort; in the road two minutes later (110430 for 110304) and in ten fathoms and a half (ten) |
+| truth 78, the fake captain | 3,164 → 3,164 | 13, 13 | as gate 5c's merchant passage |
+
+The digests and ticks re-recorded in `tests/test_known_truths.py`, each with its old figure
+and its mover. Merging the trunk at dc820c27 moved none of them. Nor did the trunk at
+155cc207, with package 134's in-port mend: every day was sailed again on it on 21 December, the first
+three on both trees, and gate 5c's two, 6a and truth 78 give the same lines as on the 18th.
+
+| day | digest, old → new |
+|---|---|
+| gate 5b's passage | 6a9b0a33e23385b7 → 42f28f02a2b3205e |
+| the thick weather | 631bf1138e0f502e → a0492d07fbf05ac7 |
+| the gale | ae39c66eeca93425 → 8083965e04057929 |
+| gate 5c's merchant passage | 736dbf45778377b4 → eb835123abc310cb |
+| gate 5c's cruise | 1ef1a38673a90095 → ad0a9f1d1f2038da |
+| gate 6a | 3e72dacc25572720 → 094193e883b0482b |
+| truth 78 | e08023b637e9a610 → 980527cb4bac10ae |
+
+### Windows: what is expected red there alone, and why (the lead's question of 2026-12-21, 22:10)
+
+**Expected red, one test:**
+`tests/test_known_truths.py::test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants`
+(gate 6a). Her passage really changes, and its Windows figures are the trunk's from before step 4.
+All six of the figures that are each system's own are expected to part, by about the two minutes
+they move on Linux:
+
+| figure | Linux, 2b-i → step 4 | Windows, as pinned (not measured on this chart) |
+|---|---|---|
+| in port | 110340 → 110460 | 110400 |
+| anchored | 110304 → 110430 | 110371 |
+| the pilot waits | 109980 → 110100 | 110040 |
+| brought up | 111235 → 111355 | 111302 |
+| the boat for the prices | 111300 → 111420 | 111420 |
+| lines | 2,111 → 2,102 | 2,130 |
+
+They are tried together, so one Windows run gives them all (2b-i).
+
+**Possible, and not expected.** Red here would want reading, not a pin at once:
+- `test_the_passage_for_gate_5b_at_seed_7_has_its_own_constants`,
+  `test_the_passage_in_thick_weather_makes_its_landfall_wrong_on_the_reckoning`,
+  `test_the_naval_cruise_at_seed_7_has_its_own_constants` and
+  `test_truth_77_the_naval_cruise_sails_under_her_book_with_the_captain_named_and_aside`, all in
+  `tests/test_known_truths.py`. Each holds one digest for every system, and Windows gave Linux's until now. Each moves by one line on Linux,
+  and a sighting that falls on another minute on Windows would part them.
+- The four tests under `ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND`, strict expected failures (carried
+  fault 88), red only if the brig now comes in:
+  `test_the_merchant_passage_at_seed_7_has_its_own_constants`,
+  `test_truth_77_the_two_scenarios_sail_under_their_books_with_the_captain_named_and_aside`,
+  `test_truth_78_the_fake_captain_commands_the_merchant_passage_by_its_book_and_six_orders` and
+  `test_truth_79_a_silent_captains_door_passes_the_deck_to_the_book_and_the_book_brings_her_in`.
+- `tests/test_ports.py::test_the_pilot_boards_a_neutral_off_the_isle_of_bas_and_she_anchors_in_the_road`
+  and `test_at_the_springs_the_master_will_not_let_go_in_the_road_of_bas_for_the_schooner`, whose
+  words of fathoms are measured on Linux alone.
+- `tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]`,
+  whose count of groundings is each system's own (three on Linux, one on Windows), a week's sail from
+  Carrick Road for Corunna.
+
+The gale's digest is asserted on Linux alone; its states and its 1,749 lines, held on both systems, do
+not move.
+
+### The road of Aix cut between its soundings (the lead's ruling of 2026-12-21, 21:29)
+
+**What the build showed.** Package 39b gave the whole of Bellin's corridor below the road of Aix
+the least of its soundings, five brasses. Taken to the datum that is 7.1 m (9.1 m before, fault
+130's sign), and the 74 and the three-decker had no berth left at Rochefort. A hull laid up wants a
+fathom under her keel over her whole swing at the lowest tide, within a mile of the port's mark.
+
+**What the sheet gives** (Bellin 1764, Rumsey 6903.572, read again on 21 December at full size from
+the Internet Archive's image server; the five control points refitted give 39b's 4.69 m a pixel,
+0.6 degrees and the same residuals):
+
+| sounding | where it stands | along the corridor (2,024 m) |
+|---|---|---|
+| 6 brasses, beside a drawn anchor | 45.9964 N 1.1408 W | 22 m |
+| 5 | 45.9896 N 1.1357 W | 874 m |
+| 10 | 45.9848 N 1.1328 W | 1,446 m |
+| 9 | 45.9801 N 1.1296 W | 2,030 m |
+
+An 8 (45.9892 N 1.1454 W) lies 632 m off the line and stays out. Faden (p. 82) anchors near the
+isle in 7 or 8 fathoms.
+
+**What is built.** The corridor's outline is unchanged, cut at the midpoints between the soundings,
+each piece at its own: 6 brasses (8.7 m at the datum) for the first 450 m, 5 (7.1 m) for the next
+710 m, and the lesser of 10 and 9 (13.6 m) for the last 860 m. Two tiles change. **Its doubt:** the
+sheet's points fit the modern shore to 230 to 600 m, so the cuts are no surer than that. It is a
+commit of its own, so that it comes out cleanly.
+
+| hull (draught) | berth before step 4 | step 4 uncut | with the cut | least under her keel, with the cut |
+|---|---|---|---|---|
+| razee 44 (5.88 m) | 9.1 m | 7.1 m | 8.7 m | 2.41 m |
+| 64 (6.33 m) | 9.1 m | 7.1 m | 8.7 m | 1.96 m |
+| 74 (6.46 m) | 9.1 m | none | 8.7 m | 2.01 m |
+| three-decker (7.94 m) | 9.1 m | none | 8.7 m | 1.92 m |
+
+`tests/test_laid_afloat.py` passes whole on the built chart, 86 tests with `--slow`. The three cases
+that failed uncut are among them and are not changed: the 74 in ordinary, and the three-decker in
+ordinary and at an anchorage. Taken out again in a scratch tree, the cut reverts without a conflict
+and leaves the uncut chart, 7.1 m throughout.
+
+**The laying-up rule for every ship file, old beside new**, at 110 ports, which are all the ports of
+the five rebuilt regions and those of the others first by name:
+- **Rochefort**: the 74 and the three-decker lost their berths uncut, and have them with the cut.
+- **St Malo**: the three-decker loses hers (8.8 m before, none within a mile now). The road's patch
+  stands on one sounding, 4 1/2 brasses by the sheet's anchor, 5.8 m; the 5 to the north lies outside
+  it. Left as the sheet has it.
+- **Roscoff**: the frigate, the razee, the 64 and the 74 no longer lie at the mark. They have a berth
+  in 8.4 m in the channel west of the road (the berth table's row is re-recorded). The laying-up
+  rule finds it by its own search; the port's file names no deep berth. The water is package 35b's
+  patch of Bellin's six brasses, 11.0 m before step 4.
+- No other port and hull.
+
+**The class: patches that took the least of several soundings.** Five more did. No hull loses a berth
+by them, and they are left:
+
+| patch | built at | the sheet's soundings there |
+|---|---|---|
+| Cádiz, the channel of Puntales | 4 2/6 brazas, 6.8 m | nine, 4 2/6 to 6 3/6 |
+| Cádiz, toward the Trocadero | 4 3/6, 7.1 m | 4 (ooze), and 4 3/6 to 7 2/6 |
+| Cádiz, the Cabezuela shoal | 1 4/6, 2.4 m | 1 4/6 to 3 3/6 |
+| Algeciras, east of the Green Island | 4, 6.4 m | 3 on a rock, and 4 to 9 |
+| Algeciras, before the town | 2, 3.0 m | 2 to 4 |
+
+**The sheets' notes** stated the depths of the wrong sign (Aix, the Dart, St Malo, Roscoff, Cádiz).
+They state the built ones now, old beside new. At St Malo this undoes the reason given for the patch:
+the period road is two metres shoaler than the modern survey (5.8 m for 7.8), not deeper.
+
+### Plans over the new ground, old beside new
+
+**The ports: none better, none worse.** The game's own plan (`Planner.legs_for`, each port's track
+and all) from 12 starts at sea to seven ports of channel-west (Falmouth, Plymouth, Brest,
+Roscoff, Morlaix, Dartmouth, St Mary's), read by the far guard (`ships.land_crossing`): 17 of 84
+are refused old, and the same 17 new; the same 17 on the trunk's chart at 155cc207 too. Brest's plans have one leg more and Morlaix's one fewer,
+the tracks re-laid.
+
+The 17, by the start and the leg that crosses, on step 4's chart:
+
+| port | starts (N, W) and the leg |
+|---|---|
+| Falmouth | 50.4, 5.6 (49 52 N 5 06 W) |
+| Plymouth | 50.4, 5.6 (50 11 N 4 18 W) |
+| Brest | 50.4, 5.6 (the Passage de l'Iroise) |
+| Roscoff | 48.0, 5.6 (the western entrance of the channel of Bas); 48.15, 4.9 (48 17.2 N 4 36.7 W); 49.6, 3.6 (the western entrance of the channel of Bas); 50.4, 5.6 (the western entrance of the channel of Bas) |
+| Morlaix | 48.0, 5.6 (48 22.3 N 4 51.6 W); 48.15, 4.9 (48 21.4 N 4 27.6 W); 48.6, 6.0 (48 45.00 N 3 52.80 W); 50.4, 5.6 (48 45.00 N 3 52.80 W) |
+| Dartmouth | 48.15, 4.9 (48 22.3 N 4 51.6 W); 49.8, 5.3 (50 19.48 N 3 28.33 W); 49.9, 6.0 (50 19.48 N 3 28.33 W); 50.0, 4.6 (50 19.48 N 3 28.33 W); 50.4, 5.6 (50 19.48 N 3 28.33 W) |
+| St Mary's | 48.15, 4.9 (48 29.7 N 5 08.9 W) |
+
+**One goal that is worse: the bare point 48 20 N 4 50 W**, among the rocks south of Béniguet, in
+4.9 m. From the same 12 starts, 6 of its plans cross the land old and 9 new. Three truths
+(7-355, 7-356, 7-366) make their French frigate off the Lizard bound for it, from one of the
+three starts that change, and she is refused at her making.
+- The water has not closed: from her first mark, off Le Conquet, the straight line to the goal is
+  clear of the land on both charts.
+- The search is the planner's (`_round_headland`). It stops when a mark repeats at once, not when
+  two marks alternate. On the new chart its first mark falls 240 m from the old, and it goes to
+  and fro between that and a mark west of Béniguet until its rounds are spent. Package 134's mend
+  (af57885a) does not touch this. It is carried fault 168.
+
+**The tests' goal is moved** (the lead's ruling of 2026-12-21, 21:45), one line, the default goal of
+`_struck_to_a_crewed_frigate` in `tests/test_captive.py`:
+
+| | the goal | the water there |
+|---|---|---|
+| old | "bound for 48 20 N 4 50 W" | 4.9 m, among the rocks south of Béniguet |
+| new | "bound for 48 15 N 4 50 W" | 48 m, open water five miles south; the plan is clear on both charts |
+
+These truths are of the capture and not of the pilotage. No assertion, band or figure of theirs
+changes.
+
+### The anchorages' own marks by the planner's rule, old beside new (the lead's 2026-12-21, 21:26)
+
+The rule is `Planner.arrived`'s (fault 135): a fathom under her keel over her whole swinging
+circle at the lowest of the tide (`regimes.on_her_circle`, `BERTH_UNDER_KEEL_M`), read at each
+port's anchorage mark, 127 ports.
+
+| hull (draught) | under a fathom somewhere on her circle, old → new | she takes the ground on it, old → new | no water fit for her within half a mile |
+|---|---|---|---|
+| merchant brig (3.5 m) | 39 → 40 | 27 → 27 | none |
+| topsail schooner (3.3 m) | 39 → 40 | 26 → 26 | none |
+| frigate (4.6 m) | 51 → 52 | 38 → 39 | 2 (Genoa, Paimboeuf), old and new |
+
+**The one port that joins is Roscoff**, for all three, as the owner ruled the road: least under
+the brig 3.58 → 0.98 m, the schooner 3.78 → 1.18 m, the frigate 2.48 → −0.12 m. Fit water lies
+430 to 465 m from its mark, in the channel west of the road. No port leaves the list. Dartmouth
+stays on it and reads better, the brig −3.11 → −0.87 m: the mark is shoaler (9.9 → 8.3 m), so
+her cable is shorter and her circle smaller (103 → 96 m), and it no longer reaches the shore 103 m
+off. Every other port reads the same old and new.
+
+### Carried, not mended here
+
+- **Fault 152** (the lead's 23:55 and 00:11): a ship placed, or bound, by a name that is
+  land is put on the land's own point.
+  - "At the Raz" is the Pointe du Raz's tip, +0.1 → +4.2 m; "at the Isle of Saints" is the
+    island, +0.03 → +0.6 m. Eight scenarios use them: directed-passage, merchant-brig,
+    merchant-cutter, merchant-intent, merchant-passage, merchant-schooner-plymouth,
+    merchant-ship (both), naval-cruise (Saints).
+  - Each ship is made far, on passage, under plain sail, the same plan old and new. After
+    the first hour she is in 24 to 53 m, identical to five decimals.
+  - The cruise's Palinure is bound for the Start's point: the same six hours old and new,
+    the new words only.
+  - `_off_the_land` lays only a patrol square's marks (rings a quarter mile apart to twice
+    the radius, 10 m under her), never a "bound for" goal's.
+- **The refused let-go leaves her without way** (the trunk's carried fault 153): in the
+  test it is the player's ship and the test's own script. The come-to-anchor evolution had
+  clewed up her topsails and hauled down her jib to round to; it fails, and nobody orders
+  sail or helm after.
+- **Fault 154**, the master's tide over-reckons the fall (the table above).
+- **Carried fault 149 proper**, the planner's: `line_shore` skips a line's first cable and
+  reads land at the datum, never her draught. `first_under` per leg and the tide's
+  `height_at` are what it will ask of the chart.
+
+### The tests
+
+**Added:**
+- 7-1005, every block raises GEBCO's fill and fault 149's start dries (`test_chart`);
+- 7-1006, a track's own data says its least depth and its tide as the chart gives
+  (`test_ports`);
+- 7-1008, a listed heights tile checked at load for presence and size, 8 cases
+  (`test_heights`);
+- 7-1009, the audit reads every heights tile whole (`test_chart_audit`);
+- 7-1010, Roscoff's road and Falmouth's mooring say the water they hold (`test_ports`);
+- the springs case at the road of Bas (`test_ports`);
+- the refusal of a sheet without how sure its height is (`test_chart`).
+
+**Changed, each with old beside new in its comment:**
+- the five sheets' depth pins (`test_chart`: St Malo, the Dart, Aix, Puntales and the
+  Cabezuela, Algeciras), the Roscoff patch test (`test_ports`), and the seam test's
+  channel-west fill;
+- the Bas test's day; Falmouth's `deep_draught_ft`;
+- the coast-trend witness across the road of Bas (`test_chart`: 9 turns of the old field,
+  32 before, the track's samples on the ground 212 for 181; the new reader's measure
+  unchanged);
+- 7-965 (the load finds what it can);
+- the recipe-form test's fixture (it lays the heights tiles the load now checks);
+- 7-969, 7-970, 7-975, 7-976, 7-977, 7-1002's St Martin's Head; 7-991 and 7-1003 for
+  channel-west;
+- the seven days' pins (above);
+- Roscoff's row of the berth table and its counts (`test_laid_afloat`: at the mark 247 → 243, moved
+  69 → 73);
+- the default goal of the captive tests' helper (`test_captive`, above);
+- 7-308's clause that channel-west has no raise, turned about.
+
+**The audit's known list:** `f-shallow:morlaix` (the tide-port's track, 2.8 m; most 4) is
+added. Three findings that the full sweep no longer makes are taken out:
+- `a-unowned:channel-west:north-east`, 85 cells of water beyond the region's bounds;
+- `b-coast:channel-west@180064_-19008`, the coast's gap at the west edge of Falmouth's patch;
+- `g-afloat:peninnis-head`, a mark off the grid's shore.
+
+### The slow tests: the rule they are chosen by, and what was run
+
+**The rule** (remade on 21 December, for the gate's guide):
+1. A slow test is a chart hash's own when anything it reaches names a region whose tiles changed, or
+   a scenario, situation or port in one. Its fixtures, constants and helpers are followed, into other
+   test files too.
+2. A test that lists a folder of scenarios or situations is taken whole, for it names none of them.
+3. What is chosen is run in the files' own order. In another order, a test that changes a shared world
+   can fail its neighbour.
+
+The first choice, of 18 December, read the names in each test's own file alone. It passed over truth
+7-923 (all 14 trial situations lie in channel-west) and 83 tests more.
+
+**What was run**, each on step 4's tree, on Linux:
+- the slow tests of `test_captive`, `test_chart_audit`, `test_court`, `test_laid_afloat` and
+  `test_ship_changed`, and truths 7-308, 7-355, 7-356, 7-366 and 7-565, whole files with their fast
+  tests: 160 passed;
+- the seven pinned days, sailed (above).
+
+The outcomes of the 83, of 7-923 and of the touched files' tests are set down below when they are in.
