@@ -146,6 +146,12 @@ def _block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
             _UNREAD.setdefault(chart, {})[k] = _files_why(e)
     with _BLOCKS_LOCK:
         kept = _BLOCKS.setdefault(chart, OrderedDict())
+        won = kept.get(k)
+        if won is not None:
+            # read the while by another ask (nudge 294): the one kept, so that two asks of the
+            # same block keep one entry and draw the same figures
+            kept.move_to_end(k)
+            return won
         kept[k] = got
         kept.move_to_end(k)
         while len(kept) > BLOCKS_KEPT:

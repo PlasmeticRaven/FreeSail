@@ -477,3 +477,138 @@ def _block_of(chart, key: str, lat: float, lon: float) -> tuple[int, int]:
     layer = next(x for x in chart.heights if x.key == key)
     fr, fc = layer.global_index(lat, lon)
     return int(round(fr)) // V.BLOCK, int(round(fc)) // V.BLOCK
+
+
+# ---------------------------------------------------------------------------
+# The coast read while the clock runs (the lead's nudge 294, the owner's notes 3 and 10)
+# ---------------------------------------------------------------------------
+
+
+def _together(fn, *args):
+    """`fn(*args)` from two threads at once; both results."""
+    import threading
+
+    got: list = [None, None]
+    errors: list = []
+
+    def run(i):
+        try:
+            got[i] = fn(*args)
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    threads = [threading.Thread(target=run, args=(i,)) for i in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(60)
+    assert not errors, errors
+    return got
+
+
+def _held_back(monkeypatch, owner, name):
+    """`owner.name` made to wait for a second caller before it reads, so that two readers are
+    both inside the read at once (each having missed the cache)."""
+    import threading
+
+    real = getattr(owner, name)
+    gate = threading.Barrier(2, timeout=30)
+
+    def waiting(*args, **kwargs):
+        gate.wait()
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(owner, name, waiting)
+
+
+def test_two_readers_at_once_keep_one_entry(cartagena, monkeypatch):
+    """Two readers missing the same entry at once each read it, and the second to publish takes
+    the first's: one entry, in its cache's order once, and the same figures to both. The coast's
+    blocks (`viewer_coast._BLOCKS`), and the chart's two caches it reads through, the depths'
+    tiles (`Level`) and the heights' (`HeightLayer`): two builders of one block published two
+    (the outside reviewer's finding, nudge 294), and two misses of one tile put it in the order
+    twice, which a later eviction turns into a tile let go while it is kept."""
+    from freesail.world import chart as C
+
+    w, _served = cartagena
+    chart = w.chart
+    # the view's own blocks
+    key = ("2", 1, 1)
+    with V._BLOCKS_LOCK:
+        V._BLOCKS.pop(chart, None)
+    _held_back(monkeypatch, V, "_read_block")
+    a, b = _together(V._block, chart, *key)
+    assert a is b
+    assert list(V._BLOCKS[chart]).count(key) == 1
+    # the chart's depths' tiles
+    level = chart.levels[0]
+    south, west = next(iter(level._cache)) if level._cache else (None, None)
+    level._cache.clear()
+    level._order.clear()
+    if south is None:
+        name = next(iter(level.paths))
+        south, west = (int(x) for x in name.split("_"))
+    _held_back(monkeypatch, C.Tile, "load")
+    a, b = _together(level.tile, south, west)
+    assert a is b and level._order.count((south, west)) == 1, level._order
+    # the chart's heights' tiles
+    layer = next(x for x in chart.heights if x.key == "2")
+    layer._cache.clear()
+    layer._order.clear()
+    fr, fc = layer.global_index(*OFF_CARTAGENA)
+    n = C.HEIGHT_TILE_CELLS
+    _held_back(monkeypatch, C, "_read_heights_tile")
+    a, b = _together(layer._array, int(fr) // n, int(fc) // n)
+    assert a is b and len(layer._order) == len(set(layer._order)) == 1, layer._order
+
+
+def test_the_clock_ticking_beside_the_coasts_reader_never_dies():
+    """The owner's notes 3 and 10: the clock died with the coast read beside it ("list.remove(x):
+    x not in list"), the game with it. In the road of the Isle of Bas, where the owner lost his
+    lugger, a reader asks the coast again and again as the page does (its place under the game's
+    lock, the reading outside it), its block cache emptied first, while the clock ticks three
+    thousand times under the lock beside it, the threads switched often: the clock never dies,
+    the reader never fails, and every cache of the chart keeps each of its entries once."""
+    import sys
+    import threading
+
+    from freesail.ui.server import Driver
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(ROOT / "data" / "scenarios" / "lugger-roscoff.yaml")
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    d = Driver(w)
+    with V._BLOCKS_LOCK:
+        V._BLOCKS.pop(w.chart, None)
+    stop = threading.Event()
+    errors: list = []
+    asks = [0]
+
+    def reader():
+        try:
+            while not stop.is_set():
+                with d.lock:
+                    asked = V.what_is_asked(w)
+                V.coast_from(*asked)
+                asks[0] += 1
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    was = sys.getswitchinterval()
+    sys.setswitchinterval(0.00015)
+    t = threading.Thread(target=reader)
+    t.start()
+    try:
+        for _ in range(3000):
+            with d.lock:
+                w.tick()
+    finally:
+        stop.set()
+        t.join(120)
+        sys.setswitchinterval(was)
+    assert not errors, errors
+    assert asks[0] >= 2 and w.clock.tick >= 3000
+    for layer in [*w.chart.levels, *w.chart.heights]:
+        assert len(layer._cache) == len(layer._order) == len(set(layer._order))
+        assert set(layer._cache) == set(layer._order)
