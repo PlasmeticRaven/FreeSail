@@ -239,10 +239,15 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
     # it claims no more of the sources than is so (the lead's reader at the credits' gate,
     # 21 December 2026: a source the tides use is in no manifest yet, and the notice said
     # each was named there): the source is named in the notice itself, and on the credits tab
-    assert "each is named, with its licence" not in said
-    assert "Puertos del Estado" in said and "REDMAR" in said
-    tab = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
+    # (read with every run of white space as one space: the notice is wrapped by hand)
+    flat = " ".join(said.split())
+    assert "each is named, with its licence" not in flat
+    assert "each licence's own text" not in flat
+    assert "Puertos del Estado" in flat and "REDMAR" in flat
+    assert "not yet in that manifest" in flat
+    tab = " ".join((ROOT / "client" / "harbour.html").read_text(encoding="utf-8").split())
     assert "Puertos del Estado" in tab and "REDMAR" in tab
+    assert "not yet in that manifest" in tab
     assert "each licence's own text is kept" not in tab
 
 
