@@ -91,20 +91,21 @@ Once each, in any order, over as many sittings as you like; anything else you pl
 9. **A thirteenth scene for package 139** (a ship aground wakes at the first touch and at a change, not at each touch), from your polacre's save.
 10. **Two backlog packages launched on your leave of 21 December:** 139 (the floor of waking) and 149 (who is hurt by a shot; double shot).
 11. **The planner's refusals (carried fault 170) split in two:** before the gate, the two guards (a far ship told a passage the planner cannot find no longer sails over the land, and the game's own captain no longer runs her ashore on a line he has said crosses the land: he brings her to and asks for a course); after the gate, the search that finds the way round, because it changes which trade the world draws in every region and every pinned day must be re-read. **The pilots (your note 13) are built before the gate** as one piece with the letters and with a convoy that followed whichever ship was watched (carried faults 163 and 177).
+12. **Brest's mooring in the Penfeld, which your yes of 18 December moved, stands in a hole of the modern chart:** four fathoms in a block of 108 metres by 72, with one metre in the river round it and one metre on the way in from the Bay. The proposal I put to you did not say so, because nobody had measured it; a reader did on 21 December. Little turns on it in play today (no ship is sent there, and the old point was no better), but a 74 lying there would take the ground as she swung. The lead's ruling: the point stays where your yes put it; the port's file and the report say what the water is; no ship is told there are four fathoms to lie in; and the cure is the chart's, in its pass over the harbours: the Penfeld given the water the period's plans show, joined to the Bay, since it was the port and held the fleet. *(At the cut: whether a period plan carries soundings in the river. If none does, the choice is yours: leave it a boat's berth, or move the mooring to joined water south of the castle.)*
 
 **Beside the gate, waiting on your word**
-12. **The tests, stage 2:** the dearest two hundred tests rewritten to prove the same with less sailing. The lead's advice: decide now that the gate is cut. The measure: about 220 tests are six tenths of the suite's 25 processor-hours.
-13. **The heights more widely:** the order of the next regions, with the chart session's measure of a region's cost *(at the cut: the proposal in a few lines)*.
-14. **The stand-in marks and dangers,** as a small pilot of Opus 5.6's drawing: the package in a few lines *(at the cut)*.
-15. **The backlog:** the list of what the lead would strike, close or fold together *(at the cut: from the sweep)*.
-16. **The boats** as "the standard of any usage of a boat in the game" (your note 16): whether the older boat that is no hull goes altogether, and the order of that work.
-17. **The director's own stand-bys** (your note 14): which events, and whether the floor of waking has a director's version.
-18. **Things to buy at the ports that sold them** (note 18) and **the land's shelter** (note 19): each proposed in a few lines when you want them.
-19. **A gold standard for a fleet action** (note 6): the scenes, made together as the earlier ones were.
-20. **The outside reviewer's proposal:** its ninth and tenth changes (what is kept of distant ships and people; the director's powers named), held by your word; and the words it suggests for a station's brief on a command that goes on through quiet watches, which are yours to judge.
-21. **The names the harbour shows:** its list of captains names every ship with a captain of her own, seen or not. The harbour is yours as owner; say if it should be keyed as the game's pages are.
-22. **Whether ships at sea wear their colours by the hour at all:** the question of source booked on 11 December, still unread.
-23. **Package 149's first findings** *(at the cut, if it has reported)*: where each person stands in action, the shares at which men fall, and double shot's figures. No rate at which men fall is moved without your word.
+13. **The tests, stage 2:** the dearest two hundred tests rewritten to prove the same with less sailing. The lead's advice: decide now that the gate is cut. The measure: about 220 tests are six tenths of the suite's 25 processor-hours.
+14. **The heights more widely:** the order of the next regions, with the chart session's measure of a region's cost *(at the cut: the proposal in a few lines)*.
+15. **The stand-in marks and dangers,** as a small pilot of Opus 5.6's drawing: the package in a few lines *(at the cut)*.
+16. **The backlog:** the list of what the lead would strike, close or fold together *(at the cut: from the sweep)*.
+17. **The boats** as "the standard of any usage of a boat in the game" (your note 16): whether the older boat that is no hull goes altogether, and the order of that work.
+18. **The director's own stand-bys** (your note 14): which events, and whether the floor of waking has a director's version.
+19. **Things to buy at the ports that sold them** (note 18) and **the land's shelter** (note 19): each proposed in a few lines when you want them.
+20. **A gold standard for a fleet action** (note 6): the scenes, made together as the earlier ones were.
+21. **The outside reviewer's proposal:** its ninth and tenth changes (what is kept of distant ships and people; the director's powers named), held by your word; and the words it suggests for a station's brief on a command that goes on through quiet watches, which are yours to judge.
+22. **The names the harbour shows:** its list of captains names every ship with a captain of her own, seen or not. The harbour is yours as owner; say if it should be keyed as the game's pages are.
+23. **Whether ships at sea wear their colours by the hour at all:** the question of source booked on 11 December, still unread.
+24. **Package 149's first findings** *(at the cut, if it has reported)*: where each person stands in action, the shares at which men fall, and double shot's figures. No rate at which men fall is moved without your word.
 
 ## What the checks said
 
