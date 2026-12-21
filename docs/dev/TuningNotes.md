@@ -47195,3 +47195,31 @@ These are for the lead's reader to pass.
 - **Carried, the remainder of fault 135** (report, section 10): a far body lying in her port, bound for it, whose brain sets her departure to it. Both roads were tried and failed: one less safe than the trunk, one unmaking the take-up tests' world.
 - **No pinned day or passage moved.**
 
+
+## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
+
+**Who is hurt** (`freesail/combat/places.py`, `freesail/combat/hits.py`). The number hurt, the killed share and the quarterdeck's share are as they were. Which person it is, is drawn by lot on a stream of its own (`casualties`), among those who are where the shot struck; the quarterdeck's one draw a man stays on the health's stream. New figures, each one constant:
+
+| Figure | Value | From |
+|---|---|---|
+| `places.COVERED_SHARE`, `COVERED_HEADROOM_M` | 0.5; 1.6 m | JUDGEMENT: the frigate's upper deck is seven tenths covered, the polacres' quarterdeck a step of 1.1 m |
+| `hits.LOT_REACH_M`, `LOT_FLOOR` | 5 m; 0.02 | JUDGEMENT: under two of a frigate's gun intervals; Douglas 1829 p. 125 on splinters |
+| `hits.LOT_TOPMEN` | 2.0 | JUDGEMENT: the topmen, for a hit aloft |
+| `hits.LOT_BELOW_FLUSH_ABOVE_WATER` | 1.0 | JUDGEMENT, the lead's ruling of 21 December |
+| `hits.LOT_BELOW_FLUSH_UNDER_WATER` | 4.0 | JUDGEMENT |
+| The posts' places | `places._POSTS` and its head | Falconer 1780 QUARTERS; Luce 1884 pp. 801 to 802; Beatty 1807 pp. 36 to 37 (the purser and the chaplain in the cockpit); JUDGEMENT for the second master, the sailmaker and the master-at-arms |
+
+`QUARTERDECK_SHARE`'s yardstick ("a good third of the recorded actions; James's returns") has no source: the six volumes of James in `docs/references` were searched by word and no tally found. It is marked JUDGEMENT.
+
+**Double shot** (`freesail/combat/shot.py`, `guns.py`). Two balls, each with its own chance and fall:
+
+| Figure | Value | From |
+|---|---|---|
+| `DOUBLE_REACH_SHARE` | 0.8 of point blank and random shot | Douglas 1829 Table VIII p. 294, half the charge against the whole: 0.75 to 0.89, mean 0.82 |
+| `DOUBLE_STRIKING_SHARE` | 0.7 of the chance to dismount a gun or carry away a spar | the velocity, 1 to the root of 2: Douglas 1829 pp. 65 to 66 |
+| `DOUBLE_TOGETHER_LONG`, `_CARRONADE` | 1.0; 0.5 of the double's point blank, in 1/(1 + (R/D)^2) | JUDGEMENT, set to the services' limits of 200 to 300 yards (US Ordnance Instructions 1860 art. 295; Douglas 1855 art. 226); the carronade's Douglas 1829 pp. 240 to 241 against p. 177 |
+| `DOUBLE_SHOT_PHASE` | 1.5 of the shot's phase | JUDGEMENT: no source found gives a time |
+
+Break-even with round shot, in yards (a mark of 44 m, beam-on, a steady platform): long 18-pounder 259, 32-pounder 288, 24-pounder 273, 12-pounder 240, 9-pounder 225, 6-pounder 206, 3-pounder 172; carronades 42-pounder 135, 32-pounder 124, 24-pounder 113, 18-pounder 102, 12-pounder 86.
+
+**The count, old beside new** (two frigates at two cables for thirty minutes, sixty seeds; a cutter and a privateer schooner at one cable, sixty; batteries ticked at a fixed range, nobody striking): the frigates' hurt a fight 202 to 233, their rounds 430 to 472; the cutter's and the schooner's 27 to 33, their rounds 163 to 217. Shot for shot the numbers are the trunk's. The rise is the guns': the hurt no longer all come out of the crews nearest the strike, so that a frigate ends the half hour with 5.7 crews under half their number and not 10.7; and a shot through her side no longer kills the quarterdeck's crews, so that her 32-pounder carronades fire 83 rounds and not 55, her 18-pounders 128 and not 145 (ten ships' means), and the heavier shot hurts the more. The captain was hurt in 81 of 120 ships' fights and is in 44, killed in 29 and in 14.

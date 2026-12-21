@@ -111,6 +111,9 @@ PHASES: dict[str, tuple[tuple[str, float], ...]] = {
     ),
     "swivel": (("cartridge", 10.0), ("shot", 10.0), ("prime", 5.0), ("point", 10.0)),
 }
+# Two round shot are handed up and set home one upon the other (package 149): the phase of the
+# shot this much longer. JUDGEMENT: no source found gives a time.
+DOUBLE_SHOT_PHASE = 1.5
 # A long gun of the small calibres is worked faster than the frigate's 18-pounder: the
 # phases' times scale with the gun's weight against 42 cwt, never below this share
 # (judgement: a 3-pounder of 7 cwt is handled by three men in two thirds of the time).
@@ -250,6 +253,14 @@ class Volley:
     outcome: str  # "struck", "short", "over", "wide", "blank"
     seen: list[str] = field(default_factory=list)  # what the firer could see of the hit
     mark: str = ""  # practice and resupply: the mark's kind when the shot was at a mark
+    # package 149: the fall of a double-shotted gun's second ball, "" for every other round's; a
+    # plain default, so that a volley pickled before it loads
+    second: str = ""
+
+    @property
+    def falls(self) -> list[str]:
+        """The fall of each shot of the round: one, or a double-shotted gun's two."""
+        return [self.outcome, self.second] if self.second else [self.outcome]
 
 
 @dataclass
@@ -574,11 +585,14 @@ class Battery:
             key = (gun.pounder, want.value)
             if key not in self._fell_back:
                 self._fell_back.add(key)
+                if want is Charge.DOUBLE:
+                    said = "The gunner has not two round shot a gun left for the {}"
+                else:
+                    said = f"The gunner reports no more {_charge_words(want)} for the {{}}"
                 self.ship.note(
                     "notable",
                     "guns.magazine_empty",
-                    f"The gunner reports no more {_charge_words(want)} for the "
-                    f"{self._calibre_words(gun)}: they load with round shot.",
+                    said.format(self._calibre_words(gun)) + ": they load with round shot.",
                     gun.id,
                     {"pounder": gun.pounder, "charge": want.value, "instead": "round"},
                 )
@@ -601,6 +615,10 @@ class Battery:
 
     def _phases(self, gun: Gun) -> tuple[tuple[str, float], ...]:
         phases = PHASES.get(gun.kind, PHASES["long"])
+        if gun.loaded is Charge.DOUBLE:
+            phases = tuple(
+                (name, s * (DOUBLE_SHOT_PHASE if name == "shot" else 1.0)) for name, s in phases
+            )
         if gun.kind == "long" and gun.weight_cwt > 0.0:
             share = max(LIGHT_GUN_SHARE_FLOOR, min(1.0, gun.weight_cwt / REFERENCE_CWT))
             return tuple((name, s * share) for name, s in phases)
@@ -679,6 +697,7 @@ class Battery:
                     # a cartridge again: the magazine's running out may be told again
                     self._said_out.discard((gun.kind, gun.pounder))
                 gun.loaded = charge
+                phases = self._phases(gun)  # two shot are the longer to load
             step = min(left, svc.left_s)
             svc.left_s -= step
             left -= step
@@ -865,7 +884,7 @@ class Battery:
             and self.ready(g)
             and self.bears(g, relative)
             and self._side_fires(g)
-            and target.range_m <= S.ballistics_of(g.kind, g.pounder).random_m
+            and target.range_m <= _ballistics(g).random_m
         ]
         if not ready:
             return
@@ -898,7 +917,7 @@ class Battery:
             if g.serves
             and self.bears(g, relative)
             and self._side_fires(g)
-            and target.range_m <= S.ballistics_of(g.kind, g.pounder).random_m
+            and target.range_m <= _ballistics(g).random_m
         ]
         return bool(would_fire) and all(g.id in self._shut for g in would_fire)
 
@@ -1009,7 +1028,8 @@ class Battery:
             return
         if not at_mark and target.id not in self.opened_fire_at:
             self.opened_fire_at[target.id] = tick
-        b = S.ballistics_of(gun.kind, gun.pounder)
+        double = charge is Charge.DOUBLE
+        b = _ballistics(gun, charge)
         lee = _is_lee(gun, firer.heel_deg)
         heel = abs(firer.heel_deg)
         # the gun captain lays the gun for the range, the quoin within its limits, the heel
@@ -1035,24 +1055,33 @@ class Battery:
             size=getattr(target, "size", None),
         )
         high = reach > target.range_m * 1.5  # laid to carry well over her: high
-        if reach < target.range_m * 0.95:
-            outcome = "short"
-        elif rng.random() < p:
-            outcome = "struck"
-        else:
-            outcome = "over" if (high or rng.random() < 0.5) else "wide"
-        volley = Volley(gun.id, charge, outcome, mark=target.mark if at_mark else "")
-        if outcome == "struck":
-            volley.seen = resolve(self, gun, charge, target, high=high, rng=rng, tick=tick)
+        if double:
+            p *= S.kept_together(gun.kind, b, target.range_m)
+        falls: list[str] = []
+        seen: list[str] = []
+        for _ in range(2 if double else 1):  # a double-shotted gun's balls each by its own fall
+            if reach < target.range_m * 0.95:
+                outcome = "short"
+            elif rng.random() < p:
+                outcome = "struck"
+            else:
+                outcome = "over" if (high or rng.random() < 0.5) else "wide"
+            falls.append(outcome)
+            if outcome == "struck":
+                seen += resolve(self, gun, charge, target, high=high, rng=rng, tick=tick)
+        volley = Volley(gun.id, charge, falls[0], seen, target.mark if at_mark else "")
+        if double:
+            volley.second = falls[1]
         if at_mark:
             # the fall of shot at the mark by whole cables, a cable at the least as the deck
             # estimates a range (`geo.estimate_words`; the review's finding: a cask struck at
             # 23 m was "at a cable" in the struck line and "0 cables" in the reading), the
             # notional mark's marked so (the reading says its hits "on the mark")
-            falls = self.drill_of(gun.id).falls
+            kept = self.drill_of(gun.id).falls
             cables = max(1, int(round(target.range_m / units.CABLE)))
-            fall = f"{cables} {outcome}" + (" notional" if target.mark == "notional" else "")
-            falls[fall] = falls.get(fall, 0) + 1
+            for outcome in falls:
+                fall = f"{cables} {outcome}" + (" notional" if target.mark == "notional" else "")
+                kept[fall] = kept.get(fall, 0) + 1
         self.volleys.append(volley)
 
     # -- the minute's line --------------------------------------------------------------
@@ -1064,13 +1093,14 @@ class Battery:
             return None
         volleys, self.volleys = self.volleys, []
         n = len(volleys)
-        struck = sum(1 for v in volleys if v.outcome == "struck")
-        short = sum(1 for v in volleys if v.outcome == "short")
-        over = sum(1 for v in volleys if v.outcome == "over")
-        wide = sum(1 for v in volleys if v.outcome == "wide")
+        struck = sum(v.falls.count("struck") for v in volleys)
+        short = sum(v.falls.count("short") for v in volleys)
+        over = sum(v.falls.count("over") for v in volleys)
+        wide = sum(v.falls.count("wide") for v in volleys)
         blank = sum(1 for v in volleys if v.outcome in ("blank", "across her bows"))
         sea = sum(1 for v in volleys if v.outcome == "into the sea")
         seen = [w for v in volleys for w in v.seen]
+        doubled = sum(1 for v in volleys if v.second)
         at = f" at {self.target_words}" if self.target_words else ""
         if sea and n == sea:
             text = f"Fired {number_words(n)} gun{'s' if n != 1 else ''}, the shot into the sea."
@@ -1084,10 +1114,8 @@ class Battery:
         else:
             fell = []
             # at a mark (practice): the cask struck, the notional mark's shot on it
-            on_cask = sum(1 for v in volleys if v.outcome == "struck" and v.mark == "cask")
-            on_mark = sum(
-                1 for v in volleys if v.outcome == "struck" and v.mark and v.mark != "cask"
-            )
+            on_cask = sum(v.falls.count("struck") for v in volleys if v.mark == "cask")
+            on_mark = sum(v.falls.count("struck") for v in volleys if v.mark and v.mark != "cask")
             struck_her = struck - on_cask - on_mark
             if struck_her:
                 fell.append(f"{number_words(struck_her)} struck her")
@@ -1108,7 +1136,11 @@ class Battery:
                 fell.append(f"{number_words(blank - across)} a blank charge")
             if sea:
                 fell.append(f"{number_words(sea)} into the sea")
-            text = f"{number_words(n).capitalize()} shot{at}: {_and(fell)}."
+            if doubled and fell:
+                # the balls are not the guns: "four shot struck her"
+                count, _, rest = fell[0].partition(" ")
+                fell[0] = f"{count} shot {rest}"
+            text = f"{_fired_words(n, doubled)}{at}: {_and(fell)}."
             if seen:
                 text += " " + " ".join(seen)
         data = {
@@ -1122,6 +1154,8 @@ class Battery:
         }
         if sea:
             data["sea"] = sea
+        if doubled:
+            data["double"] = doubled  # the guns double-shotted: `struck` and the rest count balls
         marks = [v.mark for v in volleys if v.mark]
         if marks:
             data["mark"] = marks[0]
@@ -1213,12 +1247,31 @@ def seconds_words(seconds: float) -> str:
     return head + (f" and {tail}" if rest else "")
 
 
+def _ballistics(gun: Gun, charge: Charge | None = None) -> S.Ballistics:
+    """The gun's figures with the charge that is in her (or this one): two round shot the
+    shorter reach (`shot.double_shotted`)."""
+    b = S.ballistics_of(gun.kind, gun.pounder)
+    return S.double_shotted(b) if (charge or gun.loaded) is Charge.DOUBLE else b
+
+
+def _fired_words(guns: int, doubled: int) -> str:
+    """What went, for the minute's line: 'Three shot'; 'Three guns double-shotted'; and where
+    some of the guns were so and some not, 'Five guns, two of them double-shotted'."""
+    count = number_words(guns).capitalize()
+    if not doubled:
+        return f"{count} shot"
+    many = f"{count} gun{'s' if guns != 1 else ''}"
+    if doubled == guns:
+        return f"{many} double-shotted"
+    return f"{many}, {number_words(doubled)} of them double-shotted,"
+
+
 def _charge_words(charge: Charge) -> str:
     return {
         Charge.ROUND: "round shot",
         Charge.CHAIN: "chain shot",
         Charge.GRAPE: "grape",
-        Charge.DOUBLE: "round shot",
+        Charge.DOUBLE: "double shot",
         Charge.BLANK: "cartridges",
     }[charge]
 

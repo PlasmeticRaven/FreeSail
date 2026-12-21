@@ -33,6 +33,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
+from freesail.combat import places
 from freesail.core.events import Severity
 from freesail.crew.model import Sailor, Station, number_words
 
@@ -42,6 +43,7 @@ __all__ = [
     "QUARTERDECK_SHARE",
     "Musketry",
     "boarders_count",
+    "exposed_to_musketry",
     "hit_chance",
     "kit_of",
     "marines_of",
@@ -208,9 +210,21 @@ def _bearing_side(body: Any, from_bearing_rad: float) -> str:
     return "starboard" if rel >= 0.0 else "larboard"
 
 
+def exposed_to_musketry(body: Any) -> tuple[list[Sailor], list[Sailor]]:
+    """(the quarterdeck's own people, the others on her deck and in her tops) on the mark: those
+    a musket ball can find, by the rule the hit model reads (`places`; package 149), so nobody
+    of the cockpit, the magazine or a covered gun deck."""
+    on_deck = [p for p in places.places_of(body) if p.where == places.DECK]
+    return (
+        [p.sailor for p in on_deck if p.quarterdeck],
+        [p.sailor for p in on_deck if not p.quarterdeck],
+    )
+
+
 def exposed_men(body: Any, side: str) -> tuple[list[Sailor], list[Sailor]]:
     """(the quarterdeck's fit people, the deck's fit men with the marines and the side's
-    gun crews first) on the mark."""
+    gun crews first) on the mark, for the fight on deck (`boarding`), whose defenders come up
+    from below to it; the musketry's own list is `exposed_to_musketry`."""
     from freesail.crew.quarters import HELM, MARINES, TRIMMERS
 
     crew = body.extra.get("crew")
@@ -253,12 +267,14 @@ def strike_a_man(
     how: str,
     firer_id: str,
     quarterdeck_share: float = QUARTERDECK_SHARE,
+    exposed: tuple[list[Sailor], list[Sailor]] | None = None,
 ) -> Sailor | None:
-    """One ball or blow on the mark: the man chosen among the exposed, struck through the
-    hit model (the health keeper's states), counted in her damage keeper."""
+    """One ball or blow on the mark: the man chosen among the exposed (the musketry's given
+    by it; else the fight on deck's, `exposed_men`), struck through the hit model (the health
+    keeper's states), counted in her damage keeper."""
     from freesail.combat.hits import damage_of, hit_man
 
-    quarterdeck, deck = exposed_men(body, side)
+    quarterdeck, deck = exposed if exposed is not None else exposed_men(body, side)
     pool = quarterdeck if (quarterdeck and rng.random() < quarterdeck_share) else deck
     if not pool:
         pool = deck or quarterdeck
@@ -347,7 +363,8 @@ def tick(world: Any, ship: Any, target: Any, firer: Any, tick_n: int, rng: Any) 
             keeper.minute.append(("musketry", f"musketry from {where}"))
         for _ in range(hits):
             how = BALL_WORDS[int(rng.random() * len(BALL_WORDS)) % len(BALL_WORDS)]
-            if strike_a_man(body, side, rng, tick_n, how, own) is not None:
+            exposed = exposed_to_musketry(body)
+            if strike_a_man(body, side, rng, tick_n, how, own, exposed=exposed) is not None:
                 m.minute_hits += 1
     m.minute_target = target.words
     if minute and (m.minute_volleys or m.minute_hits or volleyed):

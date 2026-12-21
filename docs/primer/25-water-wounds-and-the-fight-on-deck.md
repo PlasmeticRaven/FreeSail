@@ -78,6 +78,27 @@ conning words, a tack or a wear are refused and say why. The sails still answer,
 mends each, the sprung spars, the jury masts, the holed sails, the shot holes by place and
 whether plugged, and the well.
 
+## Who is hurt
+
+A shot hurts the people who are where it strikes, and which of them it is is a matter of chance,
+likelier the nearer they stand to it. At quarters:
+
+    on deck                 the captain, the first lieutenant, the master and the hands at the
+                            helm on the quarterdeck; the boatswain forward; the sail trimmers,
+                            the marines, and the crews of the guns on the upper works
+    on a covered gun deck   the crews of its guns, and the lieutenants who command them
+    below                   the powder's people in the passages; the gunner in the magazine;
+                            the carpenter in the wings; the surgeon, the purser and the
+                            chaplain in the cockpit
+
+A shot in the rigging or across the deck finds the people on deck, one aloft the topmen first. A
+shot through the side of a frigate or a ship of the line finds her covered gun decks, and one at
+or under the water the people below. A cutter, a schooner, a brig or a corvette fights her guns on
+her one open deck, so a shot through her side above the water finds her guns' crews; one under it
+finds chiefly those below. Of those hurt across the after deck one in five is of the quarterdeck's
+own people, whichever of them it may be. When the hands are not at quarters the watch has the deck
+and the rest are below.
+
 ## The surgeon
 
 A man hit is killed, or wounded lightly or dangerously, and the wound has words: a splinter
@@ -142,8 +163,8 @@ them to their muskets, and the carronades go short by them.
     small arms, fire at will    the small-arms men's muskets within musket shot;
     small arms, hold your fire  grounded again
 
-The hits fall on the men exposed on the other deck, the quarterdeck's officers and helmsmen
-two in five (history's lesson), and her people fire back by their own book. Her log says
+The hits fall on the men exposed on the other deck and in her tops, the quarterdeck's officers
+and helmsmen two in five (history's lesson), and on nobody below; and her people fire back by their own book. Her log says
 "musketry from her tops: two wounded"; yours says what your marines did.
 
 ## The fight on deck
@@ -176,7 +197,7 @@ boarded repels of himself.
 
 Falconer 1780 (PUMP, LEAK, FOTHERING, GRAPPLING, BATTENS, COCKPIT); Luce 1884 ch. XX (the
 station bill's boarders and small-arms men) and ch. XXXI; Steel 1794 and the Regulations for
-the carpenter's and the gunner's duties; Turnbull 1806 and Trotter's Medicina Nautica for the
+the carpenter's and the gunner's duties; Beatty 1807 for the cockpit; Turnbull 1806 and Trotter's Medicina Nautica for the
 surgeon's order of work and the sick lists; Hughes, Firepower, for the musket's volley and
 its chance; James, Naval History, for the actions' returns. Every figure is in the files with
 its source or marked judgement.
