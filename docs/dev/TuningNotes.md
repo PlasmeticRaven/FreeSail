@@ -47540,3 +47540,74 @@ Branch `claude/pkg-142`, from the trunk at 30f89cf0. The moved pin and the chang
 | `freesail/core/checkpoint_names.py` (truth 7-606's list; written by `tools/checkpoint_names.py --write`, never by hand) | 336 names (30f89cf0) | 337: `("freesail.combat.boarding", "Fight")`, the one line of the file's diff; the tool run with `--jobs 4` (922 s), the loader as strict as before | the census given a boarding (`boarding_world`), whose checkpoint holds the fight on deck, plain data now (the two ships by their ids) |
 | truth 7-606's census cases (`tests/test_known_truths.py`, `_census_cases`) | the kept saves, each scenario at ten minutes, a fight, a port, the far world, the wardroom, a practice, a boat away and a shot hole plugged | the same, and `a-boarding` (`census_of_boarding`) and `the-everyday-orders` (`census_of_orders`) | the boarding above, and the everyday orders (the well sounded, cleared for action, hove to and filled away, the colours struck), which give five of the extra stores' register's rows their world |
 | `tests/test_fight.py::test_cast_off_is_refused_while_her_boarders_are_on_our_deck` | `assert f is not None and f.defender is w.ship` | `assert f is not None and B.side_of(f, w.ship, w) == "defender"` | the `Fight` holds no ship: which side a ship is on is asked of `side_of`, by the attacker's id; the same assertion, of the same ship |
+
+## Package 135, step 9's hash: the lateens about their yards, and the ports on her side (2026-12-21)
+
+The lead's nudge 295, items 1 and 2, from the owner's two view notes on the trial-5 version.
+Measured by the builder at the tree over 90558022.
+
+### Item 1: a whole lateen's cloth turned about its yard, on the good hand (P-10)
+
+- **What was drawn.** On the good hand the whole cut, its yard with it, swung about its mast's
+  raked line by its sheet's angle (package 90, T-v4b), and its clew was then pushed out square at
+  the same height. So the clew never rose as it was eased, and on a raked mast it sank.
+- **What is drawn.** The yard and the head stand in the slings' fore-and-aft plane, to leeward of
+  the mast. While the cloth stands on its sheet it is turned about the yard by the sheet's angle,
+  each point keeping its distance from the yard. The clew goes out as far as its sheet held it
+  before.
+- **The bad hand and aback are drawn as they were.**
+
+The clew's height above the water, metres, the polacre's fore lateen:
+
+| Sheet | 8° | 20° | 45° | 60° | 70° | 85° |
+|---|---|---|---|---|---|---|
+| Old | 2.14 | 2.09 | 1.88 | 1.68 | 1.53 | 1.29 |
+| New | 2.19 | 2.41 | 3.41 | 4.30 | 4.98 | 6.07 |
+
+The least rise from 20° to 60° on any committed ship's whole lateen is 0.67 m, the polacre's
+mizen's; the truth asks 0.5 m.
+
+Pins moved, old beside new, all on the good hand (`tests/test_view_geometry.py`; the probe):
+
+| Test | Old | New | Cause |
+|---|---|---|---|
+| `..._lies_to_leeward_on_either_hand_...[good]` (2 cases), at 25° | the tack 1.66 m to windward of the middle line, the peak 3.86 m to leeward, the clew 4.60 m out and 1.95 m up | the tack 0.28 m and the peak 0.17 m to leeward, the clew 4.60 m out and 2.75 m up, its distance from its yard as cut | the cut swings about its yard |
+| `..._clew_under_its_slings_goes_out_with_its_sheet_...` (4 cases) | the clew 3.91 m out and 1.91 m up at 0.5 rad, 7.68 and 1.95 at 1.3 | 3.91 and 2.73, 7.68 and 6.84; the mast to windward of the whole cloth, and the clew in the cloth's plane | the same |
+| `..._clew_is_held_by_its_sheet_only_while_...[good hand]` (2 cases), at 85° | the clew at (1.33, -0.99, 1.97) m, on the swing | (0.59, -0.17, 1.90) m, hung as cut | the same |
+| `..._shifted_by_itself_is_peaked_up_...` | shifted and set, the peak more than 0.5 m to larboard | the peak on its yard, 0.26 m to larboard, and the clew more than 0.5 m | the same |
+
+**What the first test protected and no longer does on the good hand:** "the tack to windward,
+before the mast" and "the peak to leeward". They were how package 90 drew the swing (V1). A cloth
+turned about its yard cannot keep them. The bad hand keeps both.
+
+**Planted:** the old swing under the new truth (`tests/test_ship_gl_lateen.py`) fails on all four
+ships with whole lateens.
+
+### Item 2: every port laid on her side (V-g49)
+
+- **The fault.** A port was a flat figure with its corners on her drawn side, laid one layer (30
+  mm) nearer than her band. Where her side rounds within the port's width, her side and her band
+  stand in front of its middle: 0.16 m at the polacre's foremost port, 0.31 m at the corvette's
+  aftermost, 0.74 m at the three-decker's.
+- **It is not the polacre's alone.** Of 1,518 views of a port (16 ships, six bearings), 356 had
+  her own side, band or wale drawn over the port, on 11 ships.
+- **The cure.** The WebGL view lays a port's fill on her drawn side itself: a grid of points, a
+  column at each of her stations within it, each point held to her rail. The plain view and the
+  ports' corners are as they were.
+- **Her side too.** Where two stations turn different ways the piece between them is twisted, and
+  its two triangles left the form's rule by up to 0.07 m (the corvette, 13.49 m abaft the middle).
+  It is cut at as many heights as hold it to 10 mm.
+
+| Tree | Port-views under her own side, of 1,518 | Ships |
+|---|---|---|
+| The old code | 356 | brig 6, corvette 20, frigate 12, hermaphrodite brig 2, merchant brig 6, polacre of war 8, polacre 8, razee 64, 74 56, 64 64, three-decker 110 |
+| The cure | 0 | |
+| Planted: no column at her stations | 12 | frigate, razee, 74, three-decker |
+| Planted: three rows, not eight | 4 | razee, 64 |
+| Planted: not held to her rail | 2 | hermaphrodite brig |
+| Planted: a twisted piece in two triangles | 6 | corvette |
+| Planted: the port's face not read | 362 | the same 11 |
+
+The truth is `tests/test_ship_gl_ports.py`. A place where her side is seen within 6° of edge on is
+not judged; at least nine points in ten are judged on every ship. Her gallery, transom, head, guns
+and the round of her own side elsewhere may stand before a port, as they do.

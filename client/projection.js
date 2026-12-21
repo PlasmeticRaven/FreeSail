@@ -4531,6 +4531,11 @@
 
   // §2.5, §3.3 (judgement; the questions to the owner's shelf, §11.2)
   var LID_OPEN_DEG = 70; // a lid hauled up from hanging shut, outboard
+  // nudge 295, item 2 (V-g49): a port's face laid on her drawn side in this many columns along it
+  // and rows up it (`portFace`), a tenth of a metre or so each: in three rows the face of the 64's
+  // port at 21.09 m abaft the middle lay 26 mm within her side's curve, near a layer of the WebGL
+  // view's (30 mm), and her wale was drawn over it from off her bow
+  var FACE_COLS = 6, FACE_ROWS = 8;
   // package 90, V4: a port is named by its deck as the log names it ("the lee lower-deck ports",
   // `freesail/combat/ports.py`'s `_DECKS_SAID_SO`): these decks with "-deck", every other deck
   // its own word ("a quarterdeck port"); "a lower-deck port", "a middle-deck port"
@@ -4632,12 +4637,57 @@
     return !st.shut && st.state !== "secured";
   }
 
+  /** Nudge 295, item 2 (V-g49, the owner's note: "The gun ports are hidden underneath the light
+   *  streak on the sides of xebec, and possibly the polacre"): a port's face on her drawn side,
+   *  its corners `pts` [sill aft, sill forward, top forward, top aft] on her side `sign` (+1
+   *  starboard): rows of points from its sill to its top, FACE_COLS along it, and at each of her
+   *  stations within its width (`stationsX`), and FACE_ROWS up it, each on her drawn side (`hbAt`, the form's rule her strips and her band are laid by) at its
+   *  own place fore and aft and its height. The port is a flat figure with its corners on her
+   *  side; where her side rounds within its width, at her bows and her quarters, her side and her
+   *  band stood in front of its middle (the polacre's foremost port's 0.16 m, the three-decker's
+   *  aftermost 0.74 m), and the WebGL view, laying it a layer nearer than her band, drew her band
+   *  over it. That view lays its fill on this face, the surface her band is laid on, so that it is
+   *  drawn on her band as the plain view draws it; its corners and its outline are as before. */
+  function portFace(pts, sign, hbAt, railAt, stationsX) {
+    // its columns: FACE_COLS even ones, and one at each of her stations within its width, where
+    // her side turns or steps (the 74's at her break, 0.08 m in within 0.07 m fore and aft)
+    var x0 = pts[0][0], x1 = pts[1][0], cols = [];
+    for (var i = 0; i <= FACE_COLS; i++) cols.push(i / FACE_COLS);
+    (stationsX || []).forEach(function (x) {
+      if (x1 - x0 > 1e-9 && x > x0 && x < x1) cols.push((x - x0) / (x1 - x0));
+    });
+    cols.sort(function (a, b) {
+      return a - b;
+    });
+    cols = cols.filter(function (u, k) {
+      return k === 0 || u - cols[k - 1] > 1e-6; // a station at an even column's place, once
+    });
+    var rows = [];
+    for (var j = 0; j <= FACE_ROWS; j++) {
+      var row = [];
+      cols.forEach(function (u) {
+        var p = lerp(lerp(pts[0], pts[1], u), lerp(pts[3], pts[2], u), j / FACE_ROWS);
+        // held to her rail as its corners are: her sheer dips below a straight edge between them,
+        // and above her side `hbAt` gives none
+        var z = Math.min(p[2], railAt(p[0]).z - ON_LINE_M);
+        row.push(v(p[0], sign * hbAt(p[0], z), z));
+      });
+      rows.push(row);
+    }
+    return rows;
+  }
+
   function portFigures(hull, graph, snapshot) {
     var ports = (graph && graph.ports) || [];
     if (!ports.length) return [];
     var profile = drawnProfile(hull);
     var hbAt = drawnSideAt(hull);
     var railAt = drawnRailAt(hull);
+    var stationsX = servedStations(hull)
+      ? formHull(hull).stations.map(function (st) {
+          return st.x;
+        })
+      : [];
     var figs = [];
     ports.forEach(function (port) {
       // a port cut to the rail follows it where it steps down within the port's width (the
@@ -4656,7 +4706,7 @@
         var deckWords = (DECKS_SAID_SO.indexOf(port.deck) >= 0 ? port.deck + "-deck" : port.deck) + " port";
         var aPort = (/^[aeiou]/.test(deckWords) ? "an " : "a ") + deckWords;
         var words = open ? aPort + ", open" : !gid ? "an empty " + deckWords + ", its lid shut" : gunState(snapshot, gid).shut ? aPort + ", shut, the sea at its sill" : aPort + ", its lid shut";
-        figs.push({ kind: "hull", part: open ? "port" : "lid", side: side, cls: open ? "open" : "shut", pts: pts, sortAt: mid, outward: faceOut(pts, sign), sea: true, words: words, deck: port.deck, at_x: port.x_m });
+        figs.push({ kind: "hull", part: open ? "port" : "lid", side: side, cls: open ? "open" : "shut", pts: pts, sortAt: mid, outward: faceOut(pts, sign), sea: true, words: words, deck: port.deck, at_x: port.x_m, face: portFace(pts, sign, hbAt, railAt, stationsX) });
         if (open) {
           // the lid hauled up outboard about its hinge along the port's top
           var a = (LID_OPEN_DEG * Math.PI) / 180;

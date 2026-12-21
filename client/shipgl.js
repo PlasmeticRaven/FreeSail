@@ -80,6 +80,7 @@
   // a line's end lies at a sail's corner within this (m), to be led to the corner held (step 5)
   var HELD_END_M = 0.001;
   var LAYER_M = 0.03; // metres nearer for each layer of a figure flush on another
+  var TWIST_M = 0.01; // a twisted piece of her side laid no farther than this off the form's rule
   var HULL_LAYER = { wale: 1, band: 1, light: 2, port: 2, lid: 2, hole: 3 };
   var OUTLINE_LAYER = 0.5; // an outline over its own fill
   var SPAR_LAYER = 1; // a spar over the edge of the sail bent to it
@@ -539,15 +540,46 @@
       .filter(function (z, k, all) {
         return k === 0 || z - all[k - 1] > 1e-6;
       });
+    // the outline's edges that cross the height `zm`, aft to forward
+    function crossingsAt(zm) {
+      var crossing = [];
+      for (var e = 0; e < n; e++) {
+        var za = flat[e][1], zb = flat[(e + 1) % n][1];
+        if ((za - zm) * (zb - zm) >= 0) continue;
+        var xa = flat[e][0], xb = flat[(e + 1) % n][0];
+        crossing.push({ e: e, x: xa + ((xb - xa) * (zm - za)) / (zb - za) });
+      }
+      return crossing.sort(function (p, q) {
+        return p.x - q.x;
+      });
+    }
+    function edgeAt(e, z) {
+      var a = pts[e], b = pts[(e + 1) % n];
+      var t = Math.abs(b[2] - a[2]) > 1e-12 ? Math.max(0, Math.min(1, (z - a[2]) / (b[2] - a[2]))) : 0;
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    }
+    // a piece whose two stations turn different ways (one tumbling home where the next flares) is
+    // twisted, and its two triangles leave the rule at its middle by a quarter of its twist: cut
+    // at as many heights between as hold it to TWIST_M (nudge 295, item 2: the corvette's side
+    // at 13.49 m abaft the middle stood 0.07 m off the rule, and over her port there)
+    var finer = [];
+    for (var lv = 0; lv + 1 < levels.length; lv++) {
+      var z0 = levels[lv], z1 = levels[lv + 1], cr = crossingsAt((z0 + z1) / 2), off = 0;
+      for (var q0 = 0; q0 + 1 < cr.length; q0 += 2) {
+        var tw = sub(sub(edgeAt(cr[q0 + 1].e, z1), edgeAt(cr[q0].e, z1)), sub(edgeAt(cr[q0 + 1].e, z0), edgeAt(cr[q0].e, z0)));
+        off = Math.max(off, Math.sqrt(dot(tw, tw)) / 4);
+      }
+      var cuts = Math.max(1, Math.ceil(off / TWIST_M));
+      for (var ct = 0; ct < cuts; ct++) finer.push(z0 + ((z1 - z0) * ct) / cuts);
+    }
+    if (levels.length) finer.push(levels[levels.length - 1]);
+    levels = finer;
     var out = [], tris = [], kept = {};
     // the outline's edge `e` at height level `k`, once
     function at(e, k) {
       var key = e + ":" + k;
       if (kept[key] !== undefined) return kept[key];
-      var a = pts[e], b = pts[(e + 1) % n], z = levels[k];
-      var t = Math.abs(b[2] - a[2]) > 1e-12 ? (z - a[2]) / (b[2] - a[2]) : 0;
-      t = Math.max(0, Math.min(1, t));
-      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
+      out.push(edgeAt(e, levels[k]));
       kept[key] = out.length - 1;
       return kept[key];
     }
@@ -556,16 +588,7 @@
       return dot(c, c);
     }
     for (var k = 0; k + 1 < levels.length; k++) {
-      var zm = (levels[k] + levels[k + 1]) / 2, crossing = [];
-      for (var e = 0; e < n; e++) {
-        var za = flat[e][1], zb = flat[(e + 1) % n][1];
-        if ((za - zm) * (zb - zm) >= 0) continue;
-        var xa = flat[e][0], xb = flat[(e + 1) % n][0];
-        crossing.push({ e: e, x: xa + ((xb - xa) * (zm - za)) / (zb - za) });
-      }
-      crossing.sort(function (p, q) {
-        return p.x - q.x;
-      });
+      var crossing = crossingsAt((levels[k] + levels[k + 1]) / 2);
       for (var c = 0; c + 1 < crossing.length; c += 2) {
         var a0 = at(crossing[c].e, k), b0 = at(crossing[c + 1].e, k);
         var a1 = at(crossing[c].e, k + 1), b1 = at(crossing[c + 1].e, k + 1);
@@ -1294,7 +1317,18 @@
       if (st.fill && closed && pts.length >= 3) {
         var how = f.kind === "flag" ? CLOTH : solid ? SOLID : TWO_SIDED;
         var r = ruled(f) ? ruledOf(pts) : null;
-        if (r) {
+        if (f.kind === "hull" && f.face) {
+          // a port on her side laid on her drawn side's own surface (`face`, nudge 295, item 2),
+          // so that it is drawn on her band as the plain view draws it
+          var nf = how === SOLID ? out : newell(pts), fc = f.face;
+          for (var fa = 0; fa + 1 < fc.length; fa++) {
+            for (var fb = 0; fb + 1 < fc[fa].length; fb++) {
+              [fc[fa][fb], fc[fa][fb + 1], fc[fa + 1][fb + 1], fc[fa][fb], fc[fa + 1][fb + 1], fc[fa + 1][fb]].forEach(function (p) {
+                fv(p, 0, nf, how);
+              });
+            }
+          }
+        } else if (r) {
           // her side as form.py lays it, each point lit by the faces about it (smooth) or by its
           // figure's own normal (flat, the pilot's)
           var flat = solid ? out : newell(pts);
