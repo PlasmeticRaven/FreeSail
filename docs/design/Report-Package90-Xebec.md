@@ -1652,3 +1652,29 @@ head at 12b521c5. Nothing of it is on her branch.
 When the follow-up is named: merge it, move those pins as above (old beside new in her record),
 sail her gale day and read her words on the named hash, merge the trunk last, then Rule 1's runs,
 the browser plans, the report, and name.
+
+## 2026-12-21: the owner's trial of her (Part F, trial-5); still held for the follow-up's naming
+
+### 44. Her tacks are measured before X-9; the owner's three notes placed
+
+The owner sailed her on the provisional build `…/trial-5` ("Mainly, very positive, with only a
+few small things"). The notes on her are in Part F on `…/pkg-90` (06c06286), and the lead has
+placed them:
+- **X-9: she misses stays often.** `full and by` and `trim for close hauled` leave her far off the
+  wind, about 98° off the true wind as the coordinating session measured it. It is carried fault
+  160, the engine's next hash, after the follow-up and before the gate. **Not mine to build, and I
+  don't wait for it before naming.**
+- **V-g49: her gun ports are lost under the light band** in the new view. The viewer's.
+- **X-10: her sweeps.** A7, booked for after the gate.
+
+**Plainly, so that no one reads them as her last figures:** every tack, wear and missed stays of
+hers in this report and in her tests is measured **before X-9**. That includes:
+- her X4 times (450, 576, 569, 965, 290, 271 and 970 s);
+- her tack's end ("she lies seven points and a half off the wind with no way on her" in 15 kn,
+  eight points in 17 and 22);
+- her mizen in stays (eased 82 to 248 s);
+- the tack-reading figures of §§24, 37 and 43.
+
+X-9 will give them again, old beside new, in its own hash.
+
+Held, as §43 says, for the follow-up's naming.
