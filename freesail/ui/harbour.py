@@ -123,6 +123,9 @@ STOP_WAIT_S = 6.0
 # program's own process has ended, before it is ended (the game's bridge releases its
 # station on its way out).
 GROUP_GRACE_S = 2.0
+# The longest the harbour's closing waits for its doors' stops, made all at once: one stop
+# at its longest (the interrupt's wait, the kill's, the group's grace, the last lines').
+CLOSE_WAIT_S = 3 * STOP_WAIT_S + GROUP_GRACE_S + 2.0
 # A seat's door whose station the game released is given this long to end of itself before
 # it is stopped (package 67; judgement: the door's poll returns within its wait, half a
 # second in the doors' loop, and its last words take a moment more).
@@ -460,24 +463,43 @@ class Door:
         if kind == "codex" and sys.platform.startswith("win"):
             with contextlib.suppress(Exception):  # no job: the session as before one
                 self._job = _Job()
-        self.proc = subprocess.Popen(
-            self.argv,
-            cwd=str(cwd),
-            stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            bufsize=1,
-            env=env,
-            **kw,
-        )
+        try:
+            self.proc = subprocess.Popen(
+                self.argv,
+                cwd=str(cwd),
+                stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                bufsize=1,
+                env=env,
+                **kw,
+            )
+        except BaseException:
+            if self._job is not None:  # it holds nothing: let go, and not kept open
+                with contextlib.suppress(Exception):
+                    self._job.end()
+            raise
         if self._job is not None:
             with contextlib.suppress(Exception):
                 self._job.hold(self.proc.pid)
         self._reader = threading.Thread(target=self._read, daemon=True)
         self._reader.start()
+        # what the session's program started is ended when the program itself ends, and
+        # once (`_end_group`): by a waiter on the process, never by the reader of its
+        # output, which a child of the program can hold open
+        self._group_lock = threading.Lock()
+        self._group_done = kind != "codex"
+        self._waiter: threading.Thread | None = None
+        if kind == "codex":
+            self._waiter = threading.Thread(target=self._wait_out, daemon=True)
+            self._waiter.start()
+
+    def _wait_out(self) -> None:
+        self.proc.wait()
+        self._end_group()
 
     def _add(self, line: str) -> None:
         with self._lock:
@@ -566,9 +588,10 @@ class Door:
         the session's own to end. Elsewhere than Windows that is asked of the session's
         process group, and first whether the group's number is the session's still: once
         the program's own process has been reaped, a living process that holds the number
-        is another's (the platform gave the number out again), and so is its group; a
-        number is never given out again while a member of the old group lives, so where
-        no process holds it a group of that number is the session's own children."""
+        is another's (the platform gave the number out again), and so is its group. This
+        is asked only between the program's end and the group's being found empty or
+        ended, once (`_end_group`): after that the number may be anybody's, also a
+        group's whose own leader has gone, and is never asked about again."""
         if sys.platform.startswith("win"):
             return self._job is not None and self._job.left()
         pid = self.proc.pid
@@ -588,38 +611,49 @@ class Door:
         return True
 
     def _end_group(self) -> None:
-        """What a command-line agent's program started and left running, ended: asked at
-        every stop of its session, also of one whose own process has gone already (a
-        station released, the program ended of itself). What is left is first given
-        `GROUP_GRACE_S` to go of itself (the game's bridge releases its station on its
-        way out), and only then ended. Elsewhere than Windows the session's process
-        group, which a child that made a group or a session of its own has left, and
-        never a group that is not the session's (`_group_left`); on Windows the session's
-        job (`_Job`). The other doors are the game's own programs and start nothing: they
+        """What a command-line agent's program started and left running, ended, once:
+        when the program's own process has ended (`_wait_out`), not at whatever stop
+        comes later. What is left is first given `GROUP_GRACE_S` to go of itself (the
+        game's bridge releases its station on its way out), and only then ended.
+        Elsewhere than Windows the session's process group, which a child that made a
+        group or a session of its own has left; on Windows the session's job (`_Job`).
+        Once the group has been found empty or has been ended it is done with
+        (`_group_done`): no later stop, and not the harbour's closing, asks about the
+        number or signals it again, since the platform may by then have given it to
+        another. The other doors are the game's own programs and start nothing: they
         are as they were."""
-        if self.kind != "codex":
-            return
-        until = time.monotonic() + GROUP_GRACE_S
-        while self._group_left() and time.monotonic() < until:
-            time.sleep(0.05)
-        if sys.platform.startswith("win"):
-            if self._job is not None:
-                with contextlib.suppress(Exception):
-                    self._job.end()
-            return
-        if self._group_left():
-            with contextlib.suppress(OSError):
-                os.killpg(self.proc.pid, signal.SIGKILL)
+        with self._group_lock:
+            if self._group_done:
+                return
+            until = time.monotonic() + GROUP_GRACE_S
+            while self._group_left() and time.monotonic() < until:
+                time.sleep(0.05)
+            try:
+                if sys.platform.startswith("win"):
+                    if self._job is not None:
+                        with contextlib.suppress(Exception):
+                            self._job.end()
+                elif self._group_left():
+                    with contextlib.suppress(OSError):
+                        os.killpg(self.proc.pid, signal.SIGKILL)
+            finally:
+                self._group_done = True
 
     def stop(self) -> None:
         """The door's own Ctrl-C where the platform has one (it releases its station and
         says so), else ended; either way within `STOP_WAIT_S`. A command-line agent's
-        session is stopped with whatever its program started (`_end_group`), before its
-        last lines are waited for: what it started may hold its pipe."""
-        try:
-            self._stop()
-        finally:
-            self._end_group()
+        session is stopped with whatever its program started: that is ended when the
+        program's own process ends (`_wait_out`), which the stop waits for, before the
+        session's last lines are waited for, since what it started may hold its pipe."""
+        self._stop()
+
+    def _group_ended(self) -> None:
+        """The stop's wait for the ending of what the program started (the program's own
+        process has ended by now): the grace and a little more, and no longer."""
+        if self._waiter is not None:
+            self._waiter.join(timeout=GROUP_GRACE_S + STOP_WAIT_S)
+            if self.proc.returncode is not None:
+                self._end_group()  # the waiter's own, had it not come to it: once only
 
     def _stop(self) -> None:
         if not self.running:
@@ -627,8 +661,8 @@ class Door:
             # asked of a door not yet read out (her reader behind, or held by something
             # she started) closes her now, the reader given the stop's own wait first, so
             # that the answer to the stop is "ended" and not "running" for ten seconds
+            self._group_ended()
             if self.code is None:
-                self._end_group()
                 self._reader.join(timeout=STOP_WAIT_S)
                 code = self.proc.poll()
                 if code is not None and self.code is None:
@@ -652,7 +686,7 @@ class Door:
         except subprocess.TimeoutExpired:
             self.proc.kill()
             self.proc.wait(timeout=STOP_WAIT_S)
-        self._end_group()
+        self._group_ended()
         self._reader.join(timeout=STOP_WAIT_S)
         # a reader that has not come back by now (something she started holds her pipe)
         # is not waited for longer: she is closed with what is known, and said stopped
@@ -2141,9 +2175,24 @@ class Harbour:
                 )
 
     def close(self) -> None:
-        for door in list(self.doors.values()):
+        """Every door stopped, all at once and not one after another, so that the closing
+        takes about the longest single stop and not their sum (each stop is bounded, and
+        so is the wait for it here); then the stations a player's sessions held released,
+        in the doors' order."""
+        doors = list(self.doors.values())
+
+        def stop(door: Door) -> None:
             with contextlib.suppress(Exception):
                 door.stop()
+
+        stops = [threading.Thread(target=stop, args=(door,), daemon=True) for door in doors]
+        for thread in stops:
+            thread.start()
+        until = time.monotonic() + CLOSE_WAIT_S
+        for thread in stops:
+            thread.join(timeout=max(0.0, until - time.monotonic()))
+        for door in doors:
+            with contextlib.suppress(Exception):
                 if door.harbour_mcp:
                     self._release(door)
 

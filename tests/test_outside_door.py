@@ -1447,6 +1447,25 @@ LEAVING = (
     "s = socket.create_connection(('127.0.0.1', {port})); s.sendall(b'i'); "
     "s.recv(1); s.sendall(b'a'); s.recv(1); s.sendall(b'b'); s.recv(1); s.sendall(b'd')"
 )
+# the child that holds its line and the program's own output as well, as a tool of the
+# program's may
+HOLDING_THE_PIPE = (
+    "import socket, sys, time; s = socket.create_connection(('127.0.0.1', {port})); "
+    "print('the child has the pipe', flush=True); time.sleep(3600)"
+)
+PARENT_SHARING_ITS_OUTPUT = """import subprocess, sys
+if sys.argv[1:3] == ["login", "status"]:
+    print("Logged in using ChatGPT")
+    raise SystemExit(0)
+subprocess.Popen([sys.executable, "-c", {child!r}], stdin=subprocess.DEVNULL)
+print("the stub has started a program of its own", flush=True)
+"""
+# a stranger that makes a group of its own, starts a child in it and is gone: the group
+# lives on with no process of its own number. The child holds a line and answers on it.
+GONE_LEADER = (
+    "import subprocess, sys; subprocess.Popen([sys.executable, '-c', {child!r}], "
+    "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)"
+)
 # a process that is nobody's of the game's: it holds a line, and answers on it when asked
 BYSTANDER = (
     "import socket; s = socket.create_connection(('127.0.0.1', {port})); "
@@ -1624,6 +1643,8 @@ def test_a_later_stop_never_ends_a_process_that_holds_an_ended_sessions_old_numb
             with line:
                 line.settimeout(LINE_WAIT_S)
                 door.proc.pid = other.pid
+                # asked outright, the number is said not to be the session's
+                assert door._group_left() is False
                 door.stop()
                 s.harbour.close()
                 line.sendall(b"g")
@@ -1713,3 +1734,142 @@ def test_the_terminal_closed_is_taken_as_the_ask_to_end(monkeypatch):
         signal.signal(hang_up, before[0])
         signal.signal(signal.SIGTERM, before[1])
     assert asked == [signal.SIGTERM] and app.closed == 1
+
+
+# ---------------------------------------------------------------------------
+# After the second reader: the group done with once; the closing unbroken, and at once
+# ---------------------------------------------------------------------------
+
+
+def test_a_later_stop_never_ends_a_group_that_took_the_number_after_its_leader_left(seated):
+    """Once a session's group has emptied, its number is free, and the platform may give
+    it to a process that makes a group, starts a child and is gone: a group of that
+    number then lives with no process of that number, which is just what the session's
+    own leavings look like. So the session's group is ended once, when its program ends,
+    and never asked about again. Here such a stranger's group is given an ended and
+    stopped session's number (put there by the test); the session is stopped again and
+    the harbour closed; the stranger's child then answers on its line."""
+    s = seated(enabled=False)
+    s.restub(REFUSING_STUB)
+    g = s.g
+    started = g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
+    assert started.status_code == 200, started.text
+    (door,) = s.doors()
+    assert door.proc.wait(timeout=LINE_WAIT_S) == 2
+    door.stop()
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(LINE_WAIT_S)
+        child = BYSTANDER.format(port=listener.getsockname()[1])
+        own_group: dict[str, Any] = {} if os.name == "nt" else {"start_new_session": True}
+        leader = subprocess.Popen(
+            [sys.executable, "-c", GONE_LEADER.format(child=child)], **own_group
+        )
+        line, _ = listener.accept()
+        with line:
+            line.settimeout(LINE_WAIT_S)
+            try:
+                assert leader.wait(timeout=LINE_WAIT_S) == 0  # the leader is gone, and reaped
+                if os.name != "nt":
+                    os.killpg(leader.pid, 0)  # and its group lives on without it
+                door.proc.pid = leader.pid
+                door.stop()
+                s.harbour.close()
+                line.sendall(b"g")
+                assert line.recv(1) == b"d"  # the stranger's child lives
+            finally:
+                line.sendall(b"x")  # and is let go
+
+
+def test_what_a_session_leaves_is_ended_when_its_program_ends_with_no_stop_asked(seated):
+    """A session whose program has ended is shut, and what it left serves nobody: it is
+    ended then, by the harbour's own waiting on the program, and not at whatever stop
+    comes hours later. Nor does that wait on the reading of the session's output, which
+    the child here holds open, as a tool the program started may. No stop is asked in
+    this test until the child's line has closed."""
+    s = seated(enabled=False)
+    g = s.g
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(LINE_WAIT_S)
+        child = HOLDING_THE_PIPE.format(port=listener.getsockname()[1])
+        s.restub(PARENT_SHARING_ITS_OUTPUT.format(child=child))
+        started = g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
+        assert started.status_code == 200, started.text
+        (door,) = s.doors()
+        line, _ = listener.accept()
+        with line:
+            line.settimeout(LINE_WAIT_S)
+            assert door.proc.wait(timeout=LINE_WAIT_S) == 0
+            try:
+                left = line.recv(1)
+            except ConnectionError:
+                left = b""
+            assert left == b""
+    assert not door.stopped  # nobody stopped it: it ended, and its leavings with it
+
+
+def test_the_closing_of_the_harbour_is_not_cut_short_by_a_further_signal(monkeypatch):
+    """When the runner has returned it has put the platform's own handlers back: a
+    further Ctrl-C, a terminate or a hang-up would then end the process in the middle of
+    the harbour's closing and leave a session running. So the three are ignored until
+    the closing is done, and put back as they were after it. Here each is raised from
+    inside a stand-in harbour's closing, which finishes all the same."""
+    import uvicorn
+
+    numbers = [getattr(signal, n) for n in ("SIGINT", "SIGTERM", "SIGHUP") if hasattr(signal, n)]
+    caught: list[int] = []
+    finished: list[bool] = []
+    during: list[Any] = []
+
+    class Closing(_Closes):
+        def close(self) -> None:
+            for number in numbers:
+                during.append(signal.getsignal(number))
+                if os.name != "nt":
+                    signal.raise_signal(number)
+            finished.append(True)
+
+    def run(served: Any, **kw: Any) -> None:
+        # the runner on its way out: the handlers as it leaves them, each one here made
+        # to note the signal, where the platform's own would end the test's process
+        for number in numbers:
+            signal.signal(number, lambda n, frame: caught.append(n))
+
+    monkeypatch.setattr(uvicorn, "run", run)
+    before = [signal.getsignal(number) for number in numbers]
+    try:
+        server_mod.run_server(Closing(), "127.0.0.1", 8123)
+        left = [signal.getsignal(number) for number in numbers]
+    finally:
+        for number, handler in zip(numbers, before, strict=True):
+            signal.signal(number, handler)
+    assert finished == [True] and caught == []
+    assert during == [signal.SIG_IGN] * len(numbers)
+    # put back as the runner left them
+    assert all(callable(h) and h not in (signal.SIG_IGN, signal.SIG_DFL) for h in left)
+
+
+def test_the_harbour_stops_its_doors_together_when_it_closes(seated):
+    """The harbour's closing stops its doors all at once, so that it takes about the
+    longest single stop and not their sum. Here three doors' stops each wait at a
+    barrier for the other two: stopped one after another, the first would wait there
+    alone until the barrier broke."""
+    s = seated(enabled=False)
+    together = threading.Barrier(3, timeout=LINE_WAIT_S)
+    met: list[int] = []
+
+    class Waits:
+        harbour_mcp = ""
+
+        def stop(self) -> None:
+            met.append(together.wait())
+
+    s.harbour.doors = {f"d{i}": Waits() for i in range(3)}  # type: ignore[assignment]
+    try:
+        s.harbour.close()
+    finally:
+        s.harbour.doors = {}
+    assert sorted(met) == [0, 1, 2]

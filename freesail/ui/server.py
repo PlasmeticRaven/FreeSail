@@ -1871,7 +1871,8 @@ def run_server(app: FastAPI, host: str, port: int) -> None:
     command-line agent is in a process group of its own, which the terminal's signal does
     not reach: so the harbour is closed here as well. The terminal's hang-up, where the
     platform has one, is taken as the ask to end, so that a terminal closed stops the
-    doors too. A server killed outright stops nothing: nothing can."""
+    doors too, and the closing itself is not cut short by a further signal
+    (`_close_unbroken`). A server killed outright stops nothing: nothing can."""
     import uvicorn
 
     hang_up = getattr(signal, "SIGHUP", None)
@@ -1882,7 +1883,34 @@ def run_server(app: FastAPI, host: str, port: int) -> None:
     finally:
         harbour = getattr(app.state, "harbour", None)
         if harbour is not None:
-            harbour.close()
+            _close_unbroken(harbour)
+
+
+def _close_unbroken(harbour: Any) -> None:
+    """The harbour closed, and the closing not cut short: the runner has put the
+    platform's own handlers back by now, so a further Ctrl-C, a terminate or a hang-up
+    would end the process in the middle of it and leave a session running. Until the
+    closing is done (it is bounded: `harbour.CLOSE_WAIT_S`) the three are ignored, in the
+    main thread, where alone they can be set; a line says so where a door is still open,
+    since the console would otherwise seem to hang."""
+    names = ("SIGINT", "SIGTERM", "SIGHUP")
+    numbers = [getattr(signal, name) for name in names if hasattr(signal, name)]
+    held: dict[int, Any] = {}
+    if threading.current_thread() is threading.main_thread():
+        while len(held) < len(numbers):
+            try:
+                for number in numbers:
+                    if number not in held:
+                        held[number] = signal.signal(number, signal.SIG_IGN)
+            except KeyboardInterrupt:  # one that came before it was ignored: go on
+                continue
+    try:
+        if any(door.running for door in getattr(harbour, "doors", {}).values()):
+            print("FreeSail: stopping the doors still open; a moment.", flush=True)
+        harbour.close()
+    finally:
+        for number, before in held.items():
+            signal.signal(number, before)
 
 
 def main(argv: list[str] | None = None) -> int:
