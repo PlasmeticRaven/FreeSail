@@ -32,8 +32,9 @@ SHIPS = CLIENT.parent / "data" / "ships"
 CLOSE_DEG = 20.0  # her sheet hauled in, by the wind
 EASED_DEG = 60.0  # eased off, the wind on her quarter
 AREA_GIVE = 0.02  # the drawn cloth's area against the engine's share, its edges bellied
-RISES_M = 0.5  # the least a clew rises between the two (the least measured: 0.67 m)
-GOES_OUT_M = 0.5  # the least its cloth goes farther out to leeward (the least measured: 0.84 m)
+TURN_GIVE_M = 0.01  # the drawn clew against its own cut turned about its yard (1 mm, measured)
+REEF_RISES_M = 0.5  # the least a reefed clew stands above the whole one's (1.33 the least)
+GOES_OUT_M = 0.5  # the least its clew goes farther out to leeward (the least measured: 1.84 m)
 
 
 @pytest.fixture(scope="module")
@@ -68,6 +69,17 @@ def _whole_lateens(graph: dict) -> list[str]:
     ]
 
 
+def _turned_rise(sail: dict, close_deg: float, eased_deg: float) -> float:
+    """How much higher a whole lateen's clew stands at the one angle of its sheet than at the
+    other, its cut [tack, throat, peak, clew] turned about its head's line: its height below its
+    place on that line, by the two cosines."""
+    _tack, (tx, tz), (px, pz), (cx, cz) = sail["corners_m"]
+    hx, hz = px - tx, pz - tz
+    t = ((cx - tx) * hx + (cz - tz) * hz) / (hx * hx + hz * hz)
+    below = tz + t * hz - cz
+    return below * (math.cos(math.radians(close_deg)) - math.cos(math.radians(eased_deg)))
+
+
 LATEEN_FILES = sorted(
     p.name for p in SHIPS.glob("*.yaml") if _whole_lateens(queries.ship_graph(load_ship(p)))
 )
@@ -93,7 +105,8 @@ def _posed(fname: str, poses: dict[str, dict]) -> dict:
 
 
 # each whole lateen's drawn cloth at each pose: the points of the triangles the view lays for it
-# (`ShipGL.meshOf`, their figure's number at float 13 of each vertex), its pieces cut at its mast
+# (`ShipGL.meshOf`, their figure's number at float 13 of each vertex), its pieces cut at its mast;
+# and its clew, the drawn point nearest where the sail's figure has it
 CLOTH = """(d) => {
   const P = window.Projection, G = window.ShipGL, F = 18, out = {};
   d.poses.forEach((pose) => {
@@ -107,7 +120,13 @@ CLOTH = """(d) => {
     });
     sk.figures.forEach((f, i) => {
       if (f.kind !== 'sail' || d.ids.indexOf(f.id) < 0 || !verts[i + 1]) return;
-      got[f.id] = (got[f.id] || []).concat(verts[i + 1]);
+      got[f.id] = got[f.id] || {points: [], at: f.corners[2]};
+      got[f.id].points = got[f.id].points.concat(verts[i + 1]);
+    });
+    const off = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    Object.values(got).forEach((g) => {
+      g.clew = g.points.reduce((a, b) => (off(b, g.at) < off(a, g.at) ? b : a));
+      g.away = off(g.clew, g.at);
     });
     out[pose.key] = got;
   });
@@ -117,12 +136,12 @@ CLOTH = """(d) => {
 
 @pytest.mark.parametrize("fname", LATEEN_FILES)
 def test_a_whole_lateens_clew_rises_as_its_sheet_is_eased(gl_harness, fname):
-    """Each whole lateen on the good hand, its sheet eased from 20 to 60 degrees: the lowest point
-    of its drawn cloth, its clew, stands at least RISES_M higher, and its cloth goes farther out to
-    leeward (to larboard on the starboard tack). Where its cut swung whole about an upright line
-    through its slings, and on the good hand about its mast's raked line, its clew kept its height
-    or went lower as it went out: the polacre's fore lateen's 2.09 m above the water at 20 degrees
-    and 1.58 m at 60 (the owner's "hung a bit too low")."""
+    """Each whole lateen on the good hand, its sheet eased from 20 to 60 degrees: its clew as
+    drawn stands higher, by as much as its own cut turned about its yard has it, and goes farther
+    out to leeward (to larboard on the starboard tack). Where its cut swung whole about an upright
+    line through its slings, and on the good hand about its mast's raked line, its clew kept its
+    height or went lower as it went out: the polacre's fore lateen's 2.09 m above the water at 20
+    degrees and 1.68 m at 60 (the owner's "hung a bit too low"); now 2.41 and 4.30."""
     angles = {"close": CLOSE_DEG, "eased": EASED_DEG}
     d = _posed(fname, {k: {"sheet_angle": math.radians(a)} for k, a in angles.items()})
     assert d["ids"]
@@ -131,14 +150,28 @@ def test_a_whole_lateens_clew_rises_as_its_sheet_is_eased(gl_harness, fname):
     rows = {}
     for sid in d["ids"]:
         assert close.get(sid) and eased.get(sid), (fname, sid)
-        low = [min(p[2] for p in pose[sid]) for pose in (close, eased)]
-        out = [-min(p[1] for p in pose[sid]) for pose in (close, eased)]
-        rows[sid] = (round(low[0], 3), round(low[1], 3), round(out[0], 3), round(out[1], 3))
-    print(f"\n{fname}: each whole lateen's clew (m above the water) and reach to leeward: {rows}")
+        assert close[sid]["away"] < 0.01 and eased[sid]["away"] < 0.01, (fname, sid)  # drawn there
+        clews = [pose[sid]["clew"] for pose in (close, eased)]
+        rows[sid] = (*(round(c[2], 3) for c in clews), *(round(-c[1], 3) for c in clews))
+    print(f"\n{fname}: each whole lateen's clew (m above the water) and how far to leeward: {rows}")
+    sails = {s["id"]: s for s in d["graph"]["sails"]}
     for sid, (low0, low1, out0, out1) in rows.items():
-        assert low1 - low0 >= RISES_M, (fname, sid, rows[sid])
+        want = _turned_rise(sails[sid], CLOSE_DEG, EASED_DEG)
+        assert want > 0.1 and low1 - low0 == pytest.approx(want, abs=TURN_GIVE_M), (
+            fname,
+            sid,
+            want,
+            rows[sid],
+        )
         assert out1 - out0 >= GOES_OUT_M, (fname, sid, rows[sid])
     assert not gl_harness.errors
+
+
+def _banded(fname: str) -> bool:
+    """Whether any whole lateen of `fname` has a reef band."""
+    graph = queries.ship_graph(load_ship(SHIPS / fname))
+    ids = _whole_lateens(graph)
+    return any(s["reef_bands"] for s in graph["sails"] if s["id"] in ids)
 
 
 def _area(points: list) -> float:
@@ -152,7 +185,10 @@ def _area(points: list) -> float:
     return total
 
 
-@pytest.mark.parametrize("fname", LATEEN_FILES)
+REEFED_FILES = [f for f in LATEEN_FILES if _banded(f)]
+
+
+@pytest.mark.parametrize("fname", REEFED_FILES)
 def test_a_whole_lateens_reef_is_drawn(gl_harness, fname):
     """Each whole lateen with a reef in: its drawn cloth has the share of its area the engine leaves
     it (`reef_factor`, a quarter out), and its clew stands higher by half a metre at least (the
@@ -166,14 +202,14 @@ def test_a_whole_lateens_reef_is_drawn(gl_harness, fname):
     for sid in d["ids"]:
         if not sails[sid]["reef_bands"]:
             continue
-        whole, reefed = got["whole"][sid], got["reefed"][sid]
+        whole, reefed = got["whole"][sid]["points"], got["reefed"][sid]["points"]
         left = 1.0 - sails[sid]["reef_factor"]
         share = _area(reefed) / _area(whole)
-        rises = min(p[2] for p in reefed) - min(p[2] for p in whole)
+        rises = got["reefed"][sid]["clew"][2] - got["whole"][sid]["clew"][2]
         rows[sid] = (round(share, 3), left, round(rises, 2))
     print(f"\n{fname}: each reefed lateen's share of its area, the engine's, and its rise: {rows}")
     assert rows, fname
     for sid, (share, left, rises) in rows.items():
         assert left < 1.0 and share == pytest.approx(left, abs=AREA_GIVE), (fname, sid, rows[sid])
-        assert rises >= RISES_M, (fname, sid, rows[sid])
+        assert rises >= REEF_RISES_M, (fname, sid, rows[sid])
     assert not gl_harness.errors

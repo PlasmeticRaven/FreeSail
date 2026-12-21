@@ -47600,8 +47600,10 @@ The clew's height above the water, metres, the polacre's fore lateen:
 | Old | 2.14 | 2.09 | 1.88 | 1.68 | 1.53 | 1.29 |
 | New | 2.19 | 2.41 | 3.41 | 4.30 | 4.98 | 6.07 |
 
-The least rise from 20° to 60° on any committed ship's whole lateen is 0.67 m, the polacre's
-mizen's; the truth asks 0.5 m.
+The truth holds each drawn clew's rise from 20° to 60° to its own cut turned about its yard,
+within 1 cm (1 mm measured; first it asked 0.5 m of rise of every sail). The least on any
+committed ship is 0.67 m, the polacre's mizen's; tried on the xebec's two files (not on this
+branch), all six of each pass, from 1.86 to 4.98 m.
 
 Pins moved, old beside new, all on the good hand (`tests/test_view_geometry.py`; the probe):
 
@@ -47616,8 +47618,9 @@ Pins moved, old beside new, all on the good hand (`tests/test_view_geometry.py`;
 before the mast" and "the peak to leeward". They were how package 90 drew the swing (V1). A cloth
 turned about its yard cannot keep them. The bad hand keeps both.
 
-**Planted:** the old swing under the new truth (`tests/test_ship_gl_lateen.py`) fails on all four
-ships with whole lateens.
+**Planted under the new truth** (`tests/test_ship_gl_lateen.py`), each failing on all four ships
+with whole lateens: the old swing; the cloth turned a tenth short of its sheet's angle; and, under
+the reef's truth, the cut that reads no reef.
 
 ### Item 2: every port laid on her side (V-g49)
 
