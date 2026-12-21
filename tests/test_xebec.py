@@ -502,7 +502,10 @@ def test_her_mizen_is_hauled_aft_in_stays_and_eased_as_her_head_crosses_the_wind
 def test_her_heave_to_is_refused_in_words():
     """Xeb-D §5 (the engine's `LATEENS_WILL_NOT_LIE_TO`): under her lateens alone she has no
     head sail to haul to windward and no topsail to lay aback, and `heave to` is refused in
-    words."""
+    words that name the order that serves, `scud`; given next, she bears up and scuds (measured:
+    "Scudding before it, the wind on the starboard quarter" at 148 s, 165 degrees off at 4.06
+    knots 600 s on, on the heave-to guard's road). Old, before the engine's words' follow-up:
+    "... there is no sail to bring her to." and nothing named (her report, §38.5, finding 3)."""
     from tests.test_known_truths import make, settle
 
     w = make(HER, 292.5, 15.0, 5.0, seed=7)
@@ -513,20 +516,35 @@ def test_her_heave_to_is_refused_in_words():
     said = [e.text for e in w.log if e.tick >= t0 and e.kind == "order.rejected"]
     assert said == [
         "Order not carried out ('heave to'): She will not lie to under her lateens: there is no "
-        "sail to bring her to."
+        "sail to bring her to; 'scud' runs her before the wind instead."
     ]
     assert not [e for e in w.log if e.tick >= t0 and e.kind == "ship.hove_to"]
+    t1 = w.clock.tick
+    assert w.submit("scud").kind == "order.accepted"
+    w.run(300)
+    assert [e for e in w.log if e.tick >= t1 and e.kind == "ship.scudding"]
 
 
 # ---------------------------------------------------------------------------
 # Truths 7-1020 and 7-1021: the gale's refusal on her own two files (carried fault 137)
 # ---------------------------------------------------------------------------
 
-# The refusal at her last lateen, on the gale's road of `tests/test_shorten_sail_refusal.py`
+# The refusal at her last lateen, on the gale's road of `tests/test_shorten_sail_refusal.py`: her
+# small lateens named first, each to be bent in its large one's place (the engine's words'
+# follow-up; old: "...; 'take in the mizzen lateen' takes it in." alone, her report §38.5's
+# finding 4), and the refusal after the first shift
 XEBEC_LAST_SAIL = (
     "Order not carried out ('reduce sail'): Could not shorten sail: the mizzen lateen is the last "
-    "sail she has set, and 'shorten sail' leaves it on her; 'take in the mizzen lateen' takes it "
+    "sail she has set, and 'shorten sail' leaves it on her; her sail room holds the small "
+    "foresail, the small mainsail and the small mizen, each to be bent in its large one's place: "
+    "'shift the mainsail for the small mainsail' shifts it; 'take in the mizzen lateen' takes it "
     "in."
+)
+XEBEC_LAST_SAIL_SHIFTED = (
+    "Order not carried out ('reduce sail'): Could not shorten sail: the mizzen lateen is the last "
+    "sail she has set, and 'shorten sail' leaves it on her; her sail room holds the small "
+    "foresail and the small mizen, each to be bent in its large one's place: 'shift the foresail "
+    "for the small foresail' shifts it; 'take in the mizzen lateen' takes it in."
 )
 
 
@@ -538,11 +556,15 @@ def test_truth_7_1020_7_1021_each_xebec_is_told_her_last_lateen_and_the_order_th
     and then 9 to 10; the third `reduce sail` is refused with her mizen lateen standing. The
     refusal says it is the last sail she has set and that `shorten sail` leaves it on her, and
     names `take in the mizzen lateen`; given next, it is carried out (measured, 152 s and 128 s),
-    and the refusal after it says that nothing in her is left for it. Before the words hash, on the
-    same road, the first `reduce sail` was refused with her three lateens standing and nothing
-    named: "Could not shorten sail: there is nothing in this ship it applies to." (carried fault
-    137, as her report's §20 met it on her gale day)."""
-    from tests.test_shorten_sail_refusal import REFUSED, _in_the_gale, _named_serves
+    and the refusal after it says that nothing in her is left for it. With the engine's words'
+    follow-up the refusal first names her small lateens in her sail room, and the shift of the
+    small mainsail for the large; given next, it is carried out (measured, 944 and 945 s: the yard
+    lowered on deck, the mainsail unbent and the small one bent and furled), and the refusal after
+    it names the foresail's shift and still `take in the mizzen lateen` (old: the take-in alone).
+    Before the words hash, on the same road, the first `reduce sail` was refused with her three
+    lateens standing and nothing named: "Could not shorten sail: there is nothing in this ship it
+    applies to." (carried fault 137, as her report's §20 met it on her gale day)."""
+    from tests.test_shorten_sail_refusal import REFUSED, _carried_out, _in_the_gale, _named_serves
 
     world, refused = _in_the_gale(ROOT / path)
     assert refused == XEBEC_LAST_SAIL, refused
@@ -552,6 +574,15 @@ def test_truth_7_1020_7_1021_each_xebec_is_told_her_last_lateen_and_the_order_th
         "Took in the mainsail; brailed up to its yard.",
         "Took in the foresail; brailed up to its yard.",
     ]
+    n0 = len(world.log.all())
+    _carried_out(world, "shift the mainsail for the small mainsail", most=1800)
+    shifted = [e.text for e in world.log.all()[n0:] if e.kind == "sail.shifted"]
+    assert len(shifted) == 1 and shifted[0].startswith(
+        "Shifted the mainsail; the small mainsail bent"
+    ), shifted
+    world.run(120)
+    refused = world.submit("reduce sail").text
+    assert refused == XEBEC_LAST_SAIL_SHIFTED, refused
     assert _named_serves(world, refused) == "take in the mizzen lateen"
     world.run(120)
     after = world.submit("reduce sail")

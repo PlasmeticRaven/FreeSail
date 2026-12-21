@@ -44870,6 +44870,17 @@ The polacre joined the trunk first, so her branch keeps both sides' rows in ever
 
   The tartane has no case in this test (her probe has no fore lateen to shift); one added takes the same rule. A tolerance of the game's, not the machine's: the lead tells the owner.
 
+### The words' follow-up merged (c8934de7): her three pins and her two guard rows, old beside new (2026-12-21)
+The engine's follow-up speaks from her rig's own facts (nudges 285 to 298). Each new line is read on her, and each order it names is given next in the test. No figure of hers moves with it.
+
+| Pin | Old | New |
+|---|---|---|
+| `tests/test_xebec.py`, `test_her_heave_to_is_refused_in_words` | "... She will not lie to under her lateens: there is no sail to bring her to." | "... there is no sail to bring her to; 'scud' runs her before the wind instead."; and `scud`, given next, scuds her inside 300 s (148 s measured) |
+| Truths 7-1020 and 7-1021, the refusal at her last lateen | "... 'shorten sail' leaves it on her; 'take in the mizzen lateen' takes it in." | "... leaves it on her; her sail room holds the small foresail, the small mainsail and the small mizen, each to be bent in its large one's place: 'shift the mainsail for the small mainsail' shifts it; 'take in the mizzen lateen' takes it in."; the shift, given next, is carried out (944 s the King's, 945 the trader), the refusal after it names the foresail's shift, and the take-in is then carried out as before |
+| `tests/test_heave_to_guard.py`, her two rows | the first line above | the second; her way (6.14 and 6.16 knots) and her head (67.5 degrees off) unmoved |
+
+`tests/test_anchor_words.py` conflicted where both sides added: her `xebecs` set in the guard of the whole lateens is kept, with the follow-up's new test after it.
+
 ## Package 90, the polacre (2026-12-10)
 Her module, `tools/ships/polacre.py`, writes `data/ships/polacre.yaml` (the trader *San Antonio*, sixteen) and `data/ships/polacre-of-war.yaml` (*Angel de la Guarda*, seventy-one), one hull and one rig in two files (Pol-D; her report, `docs/design/Report-Package90-Polacre.md`). Every figure below is measured on her files at seed 7, by the wind on the starboard tack under plain sail, all hands called, unless it says otherwise. Every other ship file stays byte for byte (`python tools/gen_ships.py` into scratch, `cmp`).
 
