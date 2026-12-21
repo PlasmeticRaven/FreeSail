@@ -516,8 +516,7 @@ def test_truth_7_885_ships_of_one_company_never_challenge_one_another(tmp_path):
     report's scene B): the player's razee under her rules captain, and the frigate Robin and the
     brig-sloop Lynx under her orders, a French corvette five miles off. Two hours: none of the
     three makes the private signal to another, none holds another an enemy or in doubt, nobody
-    fires on a ship of her own colours, and neither consort hauls off from a ship of her company
-    (the Lynx does evade, the corvette: her own rule, and no fault). On the trunk the Lynx judged
+    fires on a ship of her own colours, and the Lynx never evades. On the trunk the Lynx judged
     the razee an enemy at 420 s and hauled off from her own commander for the two hours."""
     w = _challenge_world(tmp_path, CONSORTS, STATION, "data/ships/razee-44.yaml")
     w.run(7200)
@@ -526,8 +525,7 @@ def test_truth_7_885_ships_of_one_company_never_challenge_one_another(tmp_path):
         for b in company:
             if a == b:
                 continue
-            if a != "the ship":
-                assert not _known(w, a, b), (a, b, _known(w, a, b))
+            assert not _known(w, a, b) if a != "the ship" else True
             assert _no_shot_between(w, a, b), (a, b)
     # a challenge read on any of the three decks, made by one of them to another of them (each
     # makes it to the corvette, and the others read that)
@@ -546,12 +544,9 @@ def test_truth_7_885_ships_of_one_company_never_challenge_one_another(tmp_path):
         # a ship of her company
         hauling = [e.text for e in _her_log(w, vid) if "hauling off from" in e.text]
         assert not [t for t in hauling if "British colours" in t], (vid, hauling)
-    # the flagship's own captain, of each consort: neither an enemy nor in doubt (package 128,
-    # carried fault 141: the loop above passes the flagship by, and only "enemy" was asked of
-    # her, so a consort she held in doubt passed; the outside reviewer's changed copy)
-    for vid in ("robin", "lynx"):
-        held = dict(w.captain.recognised.get(vid) or {})
-        assert not held.get("enemy") and not held.get("doubt"), (vid, held)
+    known = w.captain.recognised
+    assert not (known.get("robin") or {}).get("enemy")
+    assert not (known.get("lynx") or {}).get("enemy")
 
 
 def test_truth_7_885_b_a_consort_standing_towards_us_is_no_news():

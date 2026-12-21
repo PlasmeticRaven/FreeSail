@@ -750,14 +750,6 @@ class Lookout:
                         {"id": fid.removeprefix("sail:"), "words": where},
                     )
                 )
-        # each sail's sightings (carried fault 127; the lead's nudge 253): the tick she was
-        # raised, each time she comes into sight after she was lost, for the door's keys
-        # (`api.sail_keys`); the lookout keeps no reckoning of a sail raised again being the
-        # same (her level and her name are lost with her), so each raising is a sighting
-        raised = self.__dict__.setdefault("_sail_raised", {})
-        for fid in seen:
-            if fid not in self._sails_seen:
-                raised.setdefault(fid, []).append(int(world.clock.tick))
         self._sails_seen = seen
         self._identify(world, seen)
         return out
@@ -773,14 +765,6 @@ class Lookout:
         if fid not in (self._sails_seen or {}):
             return None
         return int((self._sail_said or {}).get(fid, 0))
-
-    def sighting(self, vessel_id: str, tick: int) -> int | None:
-        """The tick this lookout raised a sail in the sighting that holds `tick` (the last
-        raising at or before it), or None where she was never raised by then: what the door's
-        key of her is made from (`api.sail_keys`)."""
-        ticks = (self.__dict__.get("_sail_raised") or {}).get(f"sail:{vessel_id}") or ()
-        held = [t for t in ticks if t <= tick]
-        return held[-1] if held else None
 
     def _identify(self, world: Any, seen: dict[str, str]) -> None:
         """The deck learns a sail's name, and the lookout keeps it while she is in sight:

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 19:16 UTC (the view's A2, step 3b: pass with findings, no must. To mend on the viewer's branch: a view table written wrong, as `view:` left empty, raises a TypeError and the harbour's routes fail: refuse it in words, and the other sections left empty likewise, each with a test. The fingerprint needs no ruling. The keys' first reader is begun). Nudge number: 283.
+Latest note: 2026-12-21, 20:55 UTC (THE OWNER'S FOUR NOTES ON THE NEW SHIPS, ROUTED: P-10, every lateen swung about its yard, in the viewer's next hash; X-9, the lateen ships borne away by full and by and by the close-hauled trim: the engine's next hash after the words' follow-up, BEFORE THE GATE, no equation changed, the shared core; V-g49, the ports on the band, the viewer's next hash; X-10, the sweeps placed after the gate. The order of your hashes for the gate). Nudge number: 295.

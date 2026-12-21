@@ -147,8 +147,7 @@ class Painter:
         tool's thread with the World's lock held: her data are read here, and the canvas only
         draws them."""
         from freesail.agents import pictures as P
-        from freesail.agents.agent import DIRECTOR
-        from freesail.api import queries, sail_keys
+        from freesail.api import queries
         from freesail.ui.server import ship_drawing
 
         deg, said = P.facing_of(facing) if view == P.SHIP else (None, "")
@@ -156,11 +155,6 @@ class Painter:
         hull = seat.hull if seat.hull is not None else world.own
         with world.as_hull(hull):
             snap = queries.snapshot(world)
-            if seat.station != DIRECTOR:
-                # each vessel by her key to this hull, as the doors serve every other answer
-                # (carried fault 127, `api.sail_keys`): the page draws what it is handed, so no
-                # id reaches a picture; the director keeps the true ids, as at `tools.call`
-                snap = sail_keys.served(world, snap)
             drawing = ship_drawing(world) if view == P.SHIP else None
         if view == P.SHIP:
             if drawing is None:

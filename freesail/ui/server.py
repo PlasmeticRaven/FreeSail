@@ -122,7 +122,7 @@ from fastapi.staticfiles import StaticFiles
 
 from freesail import units
 from freesail.agents.agent import DIRECTOR
-from freesail.api import queries, sail_keys
+from freesail.api import queries
 from freesail.core import replay as replay_mod
 from freesail.core.events import (
     Event,
@@ -314,22 +314,8 @@ class Driver:
                 self._listeners.remove(fn)
 
     def _emit(self, message: dict[str, Any]) -> None:
-        message = self.served(message)
         for fn in list(self._listeners):
             fn(message)
-
-    def served(self, message: dict[str, Any]) -> dict[str, Any]:
-        """A message as a page is served it (carried fault 127; the lead's nudge 253): each
-        vessel named by her key to the hull the World follows, a log line's at its own tick
-        (`api.sail_keys`); the game's own log and the director keep her id."""
-        kind = message.get("type")
-        if kind == "event":
-            e = message["event"]
-            return {**message, "event": sail_keys.served(self.world, e, e.get("tick"))}
-        if kind == "rollup":
-            r = message["rollup"]
-            return {**message, "rollup": sail_keys.served(self.world, r, r.get("tick"))}
-        return message
 
     def _on_event(self, e: Event) -> None:
         if (
@@ -451,7 +437,7 @@ class Driver:
             if self.desk is not None:
                 snap["agents"] = self.desk.stations()
             snap["driver"] = self.state()
-            return sail_keys.served(self.world, snap)  # each vessel by her key (fault 127)
+            return snap
 
     def emit_snapshot(self) -> None:
         self._ticks_since_snapshot = 0
@@ -574,9 +560,7 @@ class Driver:
         """The last `n` lines of the store as the client shows them now: rolled up at the
         driver's compression, the hour still open left for the live view to close."""
         return [
-            self.served({"type": "rollup", "rollup": x.to_dict()})["rollup"]
-            if isinstance(x, Rollup)
-            else self.served({"type": "event", "event": event_dict(x)})["event"]
+            x.to_dict() if isinstance(x, Rollup) else event_dict(x)
             for x in rolled(
                 [
                     knowledge.as_the_owner_sees(e)
@@ -643,25 +627,12 @@ class Driver:
                     self.emit_snapshot()
                 return e
             seat = getattr(self.world, "player_seat", None)
-            # at the door (carried fault 127): a sail's key taken into the lookout's words; her
-            # id, or a name the deck has not had, refused to the asker alone (`door_order`)
-            given, guess = sail_keys.door_order(self.world, text)
-            if guess is not None:
-                # in the game's own words, actor and data, then the snapshot, as its refusal
-                active = seat is not None and not seat.agent.released
-                told = sail_keys.refused(
-                    self.world, text, guess, seat.order_actor if active else "captain"
-                )
-                self._emit({"type": "event", "event": event_dict(told)})
-                if not self._ease_for_station():
-                    self.emit_snapshot()
-                return told
             if seat is not None and not seat.agent.released:
                 # the player's seat at a station (package 40): the line is the owner's
                 # where it is his, the seat's otherwise, judged by its authority
-                e = seat.route(given)
+                e = seat.route(text)
             else:
-                e = self.world.submit(given)
+                e = self.world.submit(text)
             self._follow_log()  # `go to the boat` moves the followed hull with the order
             if e is not None and e.kind in UNLOGGED_KINDS:
                 # an answer for the player who asked and not a line of the log (package
@@ -1566,10 +1537,7 @@ def create_app(
                 if (not for_the_record(e) or knowledge.owners_world_order(e)) and driver.hears(e)
             ]
             events = events[-max(1, min(limit, 5000)) :]
-            # each vessel by her key (carried fault 127)
-            return JSONResponse(
-                [driver.served({"type": "event", "event": event_dict(e)})["event"] for e in events]
-            )
+            return JSONResponse([event_dict(e) for e in events])
 
     @app.get("/api/director/log")
     def api_director_log() -> JSONResponse:
