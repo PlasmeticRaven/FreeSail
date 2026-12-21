@@ -15,8 +15,11 @@ batteries ... The master superintends the movements of the ship": Falconer 1780,
 or the gangway (Falconer); the gunner in the magazine (Luce); the carpenter and the carpenter's
 crew in the wings and the surgeon and the mates in the cockpit (Luce; the 74's people file); the
 purser and the chaplain in the cockpit, as the *Victory*'s Burke and Scott were (Beatty,
-*Authentic Narrative of the Death of Lord Nelson*, 1807, pp. 36 to 37). JUDGEMENT, no source
-found: the second master and the sailmaker on deck, the master-at-arms below at the hatchways.
+*Authentic Narrative of the Death of Lord Nelson*, 1807, pp. 36 to 37): one first rate on
+one day, a source and not a rule, so JUDGEMENT for the smaller ships. JUDGEMENT, no source found:
+the second master and the sailmaker on deck, the master-at-arms below at the hatchways, and the
+captain's clerk with the powder's people, where the quarter bill puts an idler (the *Victory*'s
+was struck somewhere above the cockpit).
 
 **Not at quarters** the watch bill says which hands are on deck (`crew.on_deck`); the rest are
 below, and the officers, whom no watch bill holds, are placed by their posts.

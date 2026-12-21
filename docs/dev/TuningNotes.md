@@ -47207,7 +47207,7 @@ These are for the lead's reader to pass.
 | `hits.LOT_TOPMEN` | 2.0 | JUDGEMENT: the topmen, for a hit aloft |
 | `hits.LOT_BELOW_FLUSH_ABOVE_WATER` | 1.0 | JUDGEMENT, the lead's ruling of 21 December |
 | `hits.LOT_BELOW_FLUSH_UNDER_WATER` | 4.0 | JUDGEMENT |
-| The posts' places | `places._POSTS` and its head | Falconer 1780 QUARTERS; Luce 1884 pp. 801 to 802; Beatty 1807 pp. 36 to 37 (the purser and the chaplain in the cockpit); JUDGEMENT for the second master, the sailmaker and the master-at-arms |
+| The posts' places | `places._POSTS` and its head | Falconer 1780 QUARTERS; Luce 1884 pp. 801 to 802; Beatty 1807 pp. 36 to 37 (the purser and the chaplain in the cockpit of the *Victory*: one first rate on one day, JUDGEMENT for the smaller ships); JUDGEMENT for the second master, the sailmaker and the master-at-arms |
 
 `QUARTERDECK_SHARE`'s yardstick ("a good third of the recorded actions; James's returns") has no source: the six volumes of James in `docs/references` were searched by word and no tally found. It is marked JUDGEMENT.
 
