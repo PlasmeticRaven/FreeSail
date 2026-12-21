@@ -1,7 +1,7 @@
 # Latest report
 
-**Report 3** · 19 December 2026 · [The coast reader can stop the simulation clock](2026-12-19-coast-cache.md)
+**Report 4** · 21 December 2026 · [Experimental stations build](2026-12-21-stations-trial.md)
 
-The outside reviewer reproduced the crash on the road of Bas. A [candidate patch](2026-12-19-coast-cache.patch) includes four regression checks.
+The branch now contains the Trial 5 playtest with the stable coast and station changes. The full gate is outstanding.
 
-Previously [Report 2 · Testing procedure](2026-12-18-testing-procedure.md) and [Report 1 · Suite review](2026-12-18-test-suite.md)
+Previously [Report 3 · Coast cache](2026-12-19-coast-cache.md), [Report 2 · Testing procedure](2026-12-18-testing-procedure.md) and [Report 1 · Suite review](2026-12-18-test-suite.md)
