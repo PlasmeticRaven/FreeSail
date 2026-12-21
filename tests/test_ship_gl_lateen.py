@@ -6,6 +6,10 @@ lowered it. Read from what the WebGL view lays (`ShipGL.meshOf`, the triangles i
 carrying its figure's number), not from pixels, on every committed ship's whole lateens on the good
 hand at two angles of the sheet.
 
+And the owner's note 4 of 2026-12-21 ("Visible reefs for lateens in the new viewer"): a lateen's
+reef is drawn, its foot raised as far as leaves the area the engine gives it; a reefed lateen was
+drawn as a whole one, its class's word alone telling them apart.
+
 Skipped cleanly where Playwright, its browser or WebGL2 is missing.
 """
 
@@ -27,6 +31,7 @@ from freesail.ship.parts import SailState  # noqa: E402
 SHIPS = CLIENT.parent / "data" / "ships"
 CLOSE_DEG = 20.0  # her sheet hauled in, by the wind
 EASED_DEG = 60.0  # eased off, the wind on her quarter
+AREA_GIVE = 0.02  # the drawn cloth's area against the engine's share, its edges bellied
 RISES_M = 0.5  # the least a clew rises between the two (the least measured: 0.67 m)
 GOES_OUT_M = 0.5  # the least its cloth goes farther out to leeward (the least measured: 0.84 m)
 
@@ -68,23 +73,23 @@ LATEEN_FILES = sorted(
 )
 
 
-def _on_the_good_hand(fname: str) -> dict:
+def _posed(fname: str, poses: dict[str, dict]) -> dict:
     """The ship of `fname` under plain sail on the starboard tack, every whole lateen set to
-    leeward of its mast (the good hand), at each of the two angles of its sheet."""
+    leeward of its mast (the good hand), once for each of `poses`, its lateens' sails given that
+    pose's keys."""
     ship = load_ship(SHIPS / fname)
     for sid in ship.groups.get("plain sail", []):
         ship.sails[sid].state = SailState.SET
     base = _state(ship, 70.0, "starboard")
     ids = _whole_lateens(base["graph"])
-    poses = []
-    for deg in (CLOSE_DEG, EASED_DEG):
+    out = []
+    for key, given in poses.items():
         snap = {**base["snap"], "sails": [dict(s) for s in base["snap"]["sails"]]}
         for s in snap["sails"]:
             if s["id"] in ids:
-                s.update(state="set", sheet_angle=math.radians(deg), lug_side="larboard")
-                s["backed"] = False
-        poses.append({"key": str(int(deg)), "snap": snap})
-    return {"graph": base["graph"], "poses": poses, "ids": ids}
+                s.update({"state": "set", "lug_side": "larboard", "backed": False, **given})
+        out.append({"key": key, "snap": snap})
+    return {"graph": base["graph"], "poses": out, "ids": ids}
 
 
 # each whole lateen's drawn cloth at each pose: the points of the triangles the view lays for it
@@ -118,10 +123,11 @@ def test_a_whole_lateens_clew_rises_as_its_sheet_is_eased(gl_harness, fname):
     through its slings, and on the good hand about its mast's raked line, its clew kept its height
     or went lower as it went out: the polacre's fore lateen's 2.09 m above the water at 20 degrees
     and 1.58 m at 60 (the owner's "hung a bit too low")."""
-    d = _on_the_good_hand(fname)
+    angles = {"close": CLOSE_DEG, "eased": EASED_DEG}
+    d = _posed(fname, {k: {"sheet_angle": math.radians(a)} for k, a in angles.items()})
     assert d["ids"]
     got = gl_harness.evaluate(CLOTH, d)
-    close, eased = got[str(int(CLOSE_DEG))], got[str(int(EASED_DEG))]
+    close, eased = got["close"], got["eased"]
     rows = {}
     for sid in d["ids"]:
         assert close.get(sid) and eased.get(sid), (fname, sid)
@@ -132,4 +138,42 @@ def test_a_whole_lateens_clew_rises_as_its_sheet_is_eased(gl_harness, fname):
     for sid, (low0, low1, out0, out1) in rows.items():
         assert low1 - low0 >= RISES_M, (fname, sid, rows[sid])
         assert out1 - out0 >= GOES_OUT_M, (fname, sid, rows[sid])
+    assert not gl_harness.errors
+
+
+def _area(points: list) -> float:
+    """The whole area of the triangles whose corners `points` are, three by three."""
+    total = 0.0
+    for k in range(0, len(points) - 2, 3):
+        a, b, c = points[k : k + 3]
+        u, w = ([q - p for p, q in zip(a, x, strict=True)] for x in (b, c))
+        n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+        total += math.hypot(*n) / 2
+    return total
+
+
+@pytest.mark.parametrize("fname", LATEEN_FILES)
+def test_a_whole_lateens_reef_is_drawn(gl_harness, fname):
+    """Each whole lateen with a reef in: its drawn cloth has the share of its area the engine leaves
+    it (`reef_factor`, a quarter out), and its clew stands higher by half a metre at least (the
+    polacre's fore lateen's by 3.3 m). As at 331f025e the same cloth was drawn with the reef in and
+    out."""
+    angle = {"sheet_angle": math.radians(35.0)}
+    d = _posed(fname, {"whole": {**angle, "reefs": 0}, "reefed": {**angle, "reefs": 1}})
+    got = gl_harness.evaluate(CLOTH, d)
+    sails = {s["id"]: s for s in d["graph"]["sails"]}
+    rows = {}
+    for sid in d["ids"]:
+        if not sails[sid]["reef_bands"]:
+            continue
+        whole, reefed = got["whole"][sid], got["reefed"][sid]
+        left = 1.0 - sails[sid]["reef_factor"]
+        share = _area(reefed) / _area(whole)
+        rises = min(p[2] for p in reefed) - min(p[2] for p in whole)
+        rows[sid] = (round(share, 3), left, round(rises, 2))
+    print(f"\n{fname}: each reefed lateen's share of its area, the engine's, and its rise: {rows}")
+    assert rows, fname
+    for sid, (share, left, rises) in rows.items():
+        assert left < 1.0 and share == pytest.approx(left, abs=AREA_GIVE), (fname, sid, rows[sid])
+        assert rises >= RISES_M, (fname, sid, rows[sid])
     assert not gl_harness.errors

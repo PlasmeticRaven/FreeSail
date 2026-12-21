@@ -676,6 +676,45 @@
       var cx = car[0] - (2 * (spec.area_m2 || 0) - under) / Math.max(penne[1] - car[1], 1e-6);
       return [car, car, penne, [Math.min(Math.max(cx, penne[0]), car[0]), cz]];
     }
+    /** The owner's note 4 of 2026-12-21 ("Visible reefs for lateens in the new viewer"): a sail's
+     *  corners [tack, throat, peak, clew] in its file's plane with its reefs in, its foot raised
+     *  parallel to itself (the engine's reef; Lescallier 1791: a lateen's band oblique), the foot's
+     *  ends up the luff, and past the throat along the head, and up the leech, as far as leaves the
+     *  share `left` of its area, the engine's (`reefFraction`). Its throat goes with its tack where
+     *  the foot has passed it: the cloth before it is rolled in the reef along the yard. */
+    function reefedCut(c, left) {
+      if (!(left < 1)) return c;
+      function areaOf(p) {
+        var a = 0;
+        for (var i = 0; i < p.length; i++) {
+          var q = p[(i + 1) % p.length];
+          a += p[i][0] * q[1] - q[0] * p[i][1];
+        }
+        return Math.abs(a) / 2;
+      }
+      var foot = [c[3][0] - c[0][0], c[3][1] - c[0][1]], long = Math.hypot(foot[0], foot[1]);
+      if (long < 1e-9) return c;
+      function up(p) { // how far a point stands from the foot's line, toward the peak
+        return ((p[0] - c[0][0]) * foot[1] - (p[1] - c[0][1]) * foot[0]) / long;
+      }
+      var side = up(c[2]) < 0 ? -1 : 1;
+      function at(a, b, h) { // where the edge a to b stands `h` from the foot's line
+        var ha = side * up(a), hb = side * up(b), t = Math.abs(hb - ha) < 1e-12 ? 0 : (h - ha) / (hb - ha);
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      }
+      function raised(h) {
+        var throatAt = side * up(c[1]);
+        var fore = h <= throatAt ? at(c[0], c[1], h) : at(c[1], c[2], h);
+        return [fore, h <= throatAt ? c[1] : fore, c[2], at(c[3], c[2], h)];
+      }
+      var whole = areaOf(c), lo = 0, hi = side * up(c[2]);
+      for (var i = 0; i < 50; i++) {
+        var mid = (lo + hi) / 2;
+        if (areaOf(raised(mid)) > left * whole) lo = mid;
+        else hi = mid;
+      }
+      return raised((lo + hi) / 2);
+    }
     /** A whole lateen drawn (V1): three corners on its yard, the yard slung a third of its length
      *  from its car (the lower, fore end) on its mast's raked line, where its head crosses the
      *  yard's height in its file's cut (Lescallier 1791 p. 379; tools/ships/lateen.py), a mast's
@@ -773,9 +812,12 @@
       function up(d) {
         return add(base, mul(axis, d));
       }
-      var pts = c.map(place);
+      // its reefs in, while its cloth stands on its sheet: its foot raised (`reefedCut`)
+      var rc = sheeted ? reefedCut(c, reefFraction(spec, dyn)) : c;
+      var pts = rc.map(place);
       var clewX = M && M.xAt ? M.xAt(deck + c[3][1]) : null;
-      if (pressed && sheeted && clewX !== null && c[3][0] > clewX) pts[3] = v(clewX, ss * lugLee, deck + c[3][1]);
+      var held = M && M.xAt ? M.xAt(deck + rc[3][1]) : null;
+      if (pressed && sheeted && held !== null && rc[3][0] > held) pts[3] = v(held, ss * lugLee, deck + rc[3][1]);
       // its reach about its slings and the heights it reaches, swung any way on either hand: on
       // the bad hand each point about its slings' upright at its own height, and a clew may lie on
       // its mast; on the good hand its tack and its clew turned about its yard, as far as they go

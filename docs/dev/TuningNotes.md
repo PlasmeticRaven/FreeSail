@@ -47611,3 +47611,19 @@ ships with whole lateens.
 The truth is `tests/test_ship_gl_ports.py`. A place where her side is seen within 6° of edge on is
 not judged; at least nine points in ten are judged on every ship. Her gallery, transom, head, guns
 and the round of her own side elsewhere may stand before a port, as they do.
+
+### The owner's note 4: a lateen's reef drawn
+
+- **The fault.** A whole lateen's cut never read her reefs: reefed, she was drawn whole, by her
+  class's word alone. Every square, gaff and jib-headed sail's foot is raised by hers.
+- **The cure.** The foot is raised parallel to itself, as the engine reefs it, its ends up the luff
+  and then along the yard, and up the leech, as far as leaves the engine's share of her area.
+
+| One reef in, at 35° of sheet | Share of the area drawn (the engine's 0.75) | The clew rises |
+|---|---|---|
+| polacre and polacre of war, fore; mizen | 0.752; 0.755 | 3.33 m; 1.57 m |
+| tartane and the guarda costas's, great; mizen | 0.753; 0.756 | 2.13 m; 1.33 m |
+
+- **Planted:** the cut before it fails the truth on all four ships (`tests/test_ship_gl_lateen.py`).
+- **Left as it was, and said:** the lugs cut from their files (the lugger's and the smack's) have the
+  same gap, and the same function would draw their reefs.
