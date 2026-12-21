@@ -1153,7 +1153,7 @@ def put_aboard(
                     _unbind_visit(
                         from_hull,
                         person,
-                        f"{person.name} went aboard the {_aboard_name(world, from_hull, hull)}",
+                        f"{person.name} went aboard the {hull_name(hull)}",
                         was_name,
                     )
             elif hid != home_id:
@@ -1165,7 +1165,7 @@ def put_aboard(
                     _unbind_visit(
                         from_hull,
                         person,
-                        f"{person.name} went aboard the {_aboard_name(world, from_hull, hull)}",
+                        f"{person.name} went aboard the {hull_name(hull)}",
                         was_name,
                     )
     seated = seat_of_person(world, person)
@@ -1184,7 +1184,7 @@ def put_aboard(
                     _unbind_visit(
                         from_hull,
                         person,
-                        f"{person.name} went aboard the {_aboard_name(world, from_hull, hull)}",
+                        f"{person.name} went aboard the {hull_name(hull)}",
                         was_name,
                     )
             elif hid != home_id:
@@ -1194,7 +1194,7 @@ def put_aboard(
                     _unbind_visit(
                         from_hull,
                         person,
-                        f"{person.name} went aboard the {_aboard_name(world, from_hull, hull)}",
+                        f"{person.name} went aboard the {hull_name(hull)}",
                         was_name,
                     )
     data = {
@@ -1210,14 +1210,10 @@ def put_aboard(
         if left is None and was_where in ("boat", "cutter"):
             left = hull_of(world, getattr(person, "home", ""))  # from his ship's boat
         if left is not None and left is not hull:
-            # the ship he went aboard as the deck he left names her (the lead's nudge 290; my
-            # reader's finding 3: "Mr Harvey went aboard the X" of a brig never spoken)
-            from freesail.world.boats import _called_hull
-
             left.record(
                 Severity.ROUTINE,
                 PERSON_MOVED,
-                f"{person.name} went aboard the {_called_hull(world, left, hull)}.",
+                f"{person.name} went aboard the {hull_name(hull)}.",
                 data={"person": person.to_dict(), "ship": hid},
             )
         hull.record(Severity.NOTABLE, "person.aboard", text, data=data)
@@ -1294,8 +1290,7 @@ def where_am_i(world: Any, person: Any) -> str:
         if mark.get("fast"):
             for_words = f", made fast alongside {mark.get('name') or 'the ship'}"
         elif mark.get("alongside"):
-            # her own ship, or another as her people name her (the lead's nudge 290)
-            for_words = f", pulling for {mark.get('name') if mark.get('board') else 'the ship'}"
+            for_words = ", pulling for the ship"
         elif mark.get("quay"):
             for_words = ", pulling for the quay"
         elif mark:
@@ -1328,10 +1323,3 @@ def where_am_i(world: Any, person: Any) -> str:
     if here is not None:
         return f"aboard the {hull_name(here)}, {words}"
     return words
-
-
-def _aboard_name(world: Any, deck: Any, hull: Any) -> str:
-    """The ship he went aboard, as the deck he left names her (`boats.called`)."""
-    from freesail.world.boats import _called_hull
-
-    return _called_hull(world, deck, hull) if deck is not None else hull_name(hull)

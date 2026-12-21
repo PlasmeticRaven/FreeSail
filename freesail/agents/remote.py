@@ -1492,8 +1492,6 @@ class Desk:
                 # a station on another ship (package 43): named with her, and her shape
                 d["station"] = name
                 d["ship"] = getattr(getattr(w, "vessel", None), "name", "")
-                # her id beside her name, so that the door keys the row (nudge 287, (a))
-                d["vessel"] = str(getattr(getattr(w, "vessel", None), "id", "") or "")
                 d["shape"] = getattr(w, "shape", "")
             if h.visiting:
                 # a visitor (package 82b): his own station, his ship and his host

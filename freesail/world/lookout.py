@@ -750,14 +750,6 @@ class Lookout:
                         {"id": fid.removeprefix("sail:"), "words": where},
                     )
                 )
-        # each sail's sightings (carried fault 127; the lead's nudge 253): the tick she was
-        # raised, each time she comes into sight after she was lost, for the door's keys
-        # (`api.sail_keys`); the lookout keeps no reckoning of a sail raised again being the
-        # same (her level and her name are lost with her), so each raising is a sighting
-        raised = self.__dict__.setdefault("_sail_raised", {})
-        for fid in seen:
-            if fid not in self._sails_seen:
-                raised.setdefault(fid, []).append(int(world.clock.tick))
         self._sails_seen = seen
         self._identify(world, seen)
         return out
@@ -773,14 +765,6 @@ class Lookout:
         if fid not in (self._sails_seen or {}):
             return None
         return int((self._sail_said or {}).get(fid, 0))
-
-    def sighting(self, vessel_id: str, tick: int) -> int | None:
-        """The tick this lookout raised a sail in the sighting that holds `tick` (the last
-        raising at or before it), or None where she was never raised by then: what the door's
-        key of her is made from (`api.sail_keys`)."""
-        ticks = (self.__dict__.get("_sail_raised") or {}).get(f"sail:{vessel_id}") or ()
-        held = [t for t in ticks if t <= tick]
-        return held[-1] if held else None
 
     def _identify(self, world: Any, seen: dict[str, str]) -> None:
         """The deck learns a sail's name, and the lookout keeps it while she is in sight:
@@ -1715,8 +1699,6 @@ class Lookout:
                 <= s.judged_m
                 <= said.distance_m * DISTANCE_SLACK
             ]
-        if said.ward is not None and world is not None:
-            pool = [s for s in pool if _on_ward(world, s.bearing_deg, said.ward)]
         return pool
 
     def _names_of(self, s: Sighting, world: Any = None) -> set[str]:
@@ -1745,20 +1727,14 @@ class Lookout:
 
     def sail_refusal(self, words: str, heading_rad: float, world: Any = None) -> str:
         """The refusal for words that name no sail in sight, with the strangers' words, so
-        that the asker can name her as the lookout does; the words quoted in one form
-        whatever order said them (`quoted_words`)."""
-        words = quoted_words(words)
+        that the asker can name her as the lookout does."""
         listed = (
             self.strangers(world, heading_rad)["words"]
             if world is not None and SAIL_BY_NAME
             else ""
         )
-        if listed == "no sail in sight":
-            return f"Nothing in sight answers to {words!r}; no sail is in sight."
-        if not listed:
-            # no world to list them from: the words promise no list (package 97's tidy, and
-            # the lead's nudge 290: "the strangers are listed" listed none)
-            return f"Nothing in sight answers to {words!r}."
+        if not listed or listed == "no sail in sight":
+            return f"Nothing in sight answers to {words!r}; the strangers are listed."
         return f"Nothing in sight answers to {words!r}; the strangers: {listed}."
 
     # -- the readings -------------------------------------------------------------------
@@ -1877,9 +1853,6 @@ _UNITS_M = {
     "leagues": 3.0 * units.NAUTICAL_MILE,
 }
 _BEARING_FORM = re.compile(r"\bbearing\s+(?P<rest>.+)$")
-# a sail to leeward or to windward of us (the lead's nudge 290: what a person says of a sail
-# he sees, 'the sail to leeward'): on the side of us the wind blows toward, or from
-_WARD_FORM = re.compile(r"\b(?:to\s+|on\s+the\s+)?(?P<ward>leeward|windward)\b")
 
 
 @dataclass(frozen=True)
@@ -1892,7 +1865,6 @@ class SailWords:
     quarter: tuple[str, str | None] | None = None  # (ahead|bow|beam|quarter|astern, side)
     bearing_deg: float | None = None
     distance_m: float | None = None
-    ward: str | None = None  # 'leeward' or 'windward' of us
 
 
 def read_sail_words(words: str) -> SailWords | None:
@@ -1911,11 +1883,6 @@ def read_sail_words(words: str) -> SailWords | None:
             quarter = (part, "larboard" if side == "port" else side)
             text = _cut(text, m)
             break
-    ward: str | None = None
-    m = _WARD_FORM.search(text)
-    if m is not None:
-        ward = m.group("ward")
-        text = _cut(text, m)
     distance_m, text = _distance_said(text)
     bearing_deg: float | None = None
     m = _BEARING_FORM.search(text)
@@ -1940,21 +1907,7 @@ def read_sail_words(words: str) -> SailWords | None:
         quarter=quarter,
         bearing_deg=bearing_deg,
         distance_m=distance_m,
-        ward=ward,
     )
-
-
-def _on_ward(world: Any, bearing_deg: float, ward: str) -> bool:
-    """Whether a sail at this bearing from us lies to leeward (the wind blowing from us toward
-    her, her bearing within eight points of the wind's way) or to windward (within eight
-    points of where it blows from); a sail on the wind's beam line is neither. With no wind
-    read, every sail answers."""
-    wind = getattr(world, "wind", None)
-    if wind is None:
-        return True
-    wind_from = math.degrees(float(getattr(wind, "direction_from", 0.0) or 0.0)) % 360.0
-    off = abs(_wrap_deg(bearing_deg - wind_from))
-    return off > 90.0 if ward == "leeward" else off < 90.0
 
 
 def _reply_due(
@@ -2169,65 +2122,6 @@ def _consort(world: Any, vessel: Any, own: str) -> bool:
         return False
     ours, hers = sets.of(own), sets.of(str(vessel.id))
     return ours is not None and ours is hers
-
-
-def quoted_words(words: str) -> str:
-    """The words a refusal quotes for a sail nothing in sight answers to, in one form whatever
-    order named her and however (carried fault 127, the lead's nudge 290): lower case, a
-    hyphen or an apostrophe a space, the article off the front; so that the door's refusal of
-    a name the deck has not had and the game's of a name nothing answers to read alike."""
-    text = str(words or "").strip().strip('"').replace("\u2019", "'")
-    w = " ".join(text.lower().replace("-", " ").replace("'", " ").split())
-    for article in ("the ", "a ", "an "):
-        if w.startswith(article):
-            return w[len(article) :].strip()
-    return w
-
-
-def name_had(world: Any, vessel: Any, own: str) -> bool:
-    """Whether the deck of the hull `own` (the World read at that hull) has her name, by the
-    lookout's own rule (package 95; carried fault 127's door and the boats' words read it
-    alike): her lookout knows her by it while she is in sight (a hail, the private signal
-    answered right, a consort's pendant: `Lookout._identify`), or the words made out of her
-    say it (a pilot's cutter made out is her port's), or she is a ship given the player in play
-    (the appointment names her), or a consort of this ship (of her squadron, or under her
-    orders). What a sail is made out to be, and her colours, never give her name
-    (ships.MADE_OUT_NM: what she is and whose)."""
-    name = str(getattr(vessel, "name", "") or "")
-    if not name:
-        return False
-    look = getattr(world, "lookout", None)
-    fid = f"sail:{vessel.id}"
-    if look is not None and look.ident_name(fid) == name:
-        return True
-    known = str((getattr(look, "_sail_known", None) or {}).get(fid) or "")
-    if re.search(rf"(?<![\w]){re.escape(name.lower())}(?![\w])", known.lower()):
-        return True  # a word of what is made out (the Ant is not in "a merchant brig")
-    if _given_the_player(world, vessel, own):
-        return True
-    try:
-        return bool(_consort(world, vessel, own))
-    except Exception:  # noqa: BLE001 - a world with no squadron to be a consort of
-        return False
-
-
-def _given_the_player(world: Any, vessel: Any, own: str = "") -> bool:
-    """Whether she is a ship given the player's person in play (the director's appointment
-    names her to him: "Captain Bowen is appointed to the merchant brig Fly"; `command.give`),
-    so that `come alongside the Fly` is his to say (chapter 14): his own decks' alone (his
-    ship's, the hull or the boat he is in), never another hull's station's."""
-    try:
-        from freesail.world.command import given_to
-        from freesail.world.hulls import own_id, players_id
-        from freesail.world.knowledge import players_person
-
-        person = players_person(world)
-        given = given_to(world, str(vessel.id))
-        his = {own_id(), players_id(world), str(getattr(person, "hull", "") or "")}
-    except Exception:  # noqa: BLE001 - a world with no people or no record of ships given
-        return False
-    mine = not own or own in his
-    return mine and bool(given) and person is not None and given == str(getattr(person, "name", ""))
 
 
 def named_words(name: str, words: str) -> str:

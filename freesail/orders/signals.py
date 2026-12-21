@@ -879,18 +879,6 @@ def _convoy_commodore(world: Any) -> bool:
     return False
 
 
-def _no_sail(world: Any, to_words: str) -> str:
-    """The refusal of a signal to a sail nothing answers to: the lookout's own, the strangers
-    listed (the lead's nudge 290: one refusal, so that a name the deck has not had, refused at
-    the door, reads as any name nothing answers to)."""
-    lookout = getattr(world, "lookout", None)
-    if hasattr(lookout, "sail_refusal"):
-        return str(lookout.sail_refusal(to_words, float(world.ship.heading), world))
-    from freesail.world.lookout import quoted_words
-
-    return f"Nothing in sight answers to {quoted_words(to_words)!r}."
-
-
 def _own_id(world: Any) -> str:
     from freesail.world import signals as S
 
@@ -1027,7 +1015,7 @@ def _private(
         if to_words:
             v = world.vessels.find(to_words.strip())
             if v is None:
-                raise OrderError(_no_sail(world, to_words))
+                raise OrderError(f"Nothing in sight answers to '{to_words}'.")
             to = v.id
         else:
             to = _nearest_stranger_id(world)
@@ -1187,7 +1175,7 @@ def _private_of(
     if to_words:
         v = world.vessels.find(to_words.strip())
         if v is None:
-            raise OrderError(_no_sail(world, to_words))
+            raise OrderError(f"Nothing in sight answers to '{to_words}'.")
         to = str(v.id)
     else:
         to = _nearest_stranger_id(world)
