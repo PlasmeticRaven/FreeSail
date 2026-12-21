@@ -332,7 +332,7 @@ def execute(ship: Any, order: Order) -> Result:
             # package 82: the boat to another ship lying within a boat's pull, with the
             # persons named and for the persons named
             target, carrying, fetching = to_ship
-            text, data = ports.send_boat_to(target, carrying, fetching)
+            text, data = ports.send_boat_to(target, carrying, fetching, said=f"{phrase} {rest}")
             return (
                 "evolution.started",
                 text,

@@ -5913,20 +5913,25 @@ def open_samples(world: Any) -> list[dict[str, Any]]:
     a replay runs at the driver's set compression. A station on another ship (package
     43) counts as one of the ship's, under the pace rule like any."""
     out: list[dict[str, Any]] = []
-    for name, h, _w in all_agents(world):
+    followed = getattr(world, "own", None)
+    for name, h, hull in all_agents(world):
         if isinstance(h.model, Playback) or not h.started or h.agent.released:
             continue
         sample = h.open_sample
         if sample is None:
             continue
-        out.append(
-            {
-                "station": name,
-                "since_tick": sample.tick,
-                "since": sample.stamp,
-                "reason": sample.reason,
-            }
-        )
+        row: dict[str, Any] = {
+            "station": name,
+            "since_tick": sample.tick,
+            "since": sample.stamp,
+            "reason": sample.reason,
+        }
+        vessel = getattr(hull, "vessel", None) if hull is not world else None
+        if hull is not followed and getattr(vessel, "id", None):
+            # another hull's station, named with her: her id beside it, so that a page or
+            # a station is served the row by her key as the stations table's (nudge 287, (a))
+            row["vessel"] = str(vessel.id)
+        out.append(row)
     return out
 
 
