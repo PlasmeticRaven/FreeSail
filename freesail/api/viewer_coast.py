@@ -7,12 +7,24 @@ grid in degrees gives her latitude (the plan's section 2, "The coast"). So the h
 served here as what seeing land is: an unnamed surface in metres north and east of her, as far
 as it is in sight, with no box, no degree and no named point of the land.
 
+The grids are held to the ground, not to her (the owner's note of 21 December 2026: "The land
+appears to 'jiggle' or 'morph' slightly in the viewer, seemingly depending on time"). Centred on
+her true place, as they were, a grid read the land at other points at every ask: 7 m further east
+in the road of Bas, 253 of the near ring's cells turned from land to sea or back. Each cell now
+stands at a whole count of cells north and east of the chart's own origin, a degree of longitude
+as wide as at the middle of her band of latitude (`_held_band`), so that the same ground is read
+at the same points wherever she is; and each ring's square is laid about her by whole cells of
+the ring beyond it, its middle's offset from her served in whole metres. The offset is her place
+within a cell of an unnamed grid, and no place on the chart; from ask to ask it gives her run over
+the ground, which watching the land gives as well.
+
 What is served (`coast_view`), each ring a square grid about her, finer near and coarser far:
-- `rings`: for each, `half_m` (the square's half side), `cell_m`, `n` (cells a side, the south
-  row first and the west column first), and two arrays as base64 of little-endian bytes: `kinds`
-  (one byte a cell) and `heights_dm` (two a cell, decimetres above the chart's datum). A cell
-  within the finer ring's square keeps its kind and height, marked `INSIDE`, so that the page
-  draws the coarse ring to the finer's edge and no further.
+- `rings`: for each, `half_m` (the square's half side), `cell_m`, `mid_m` (the square's middle
+  from her, whole metres north and east, within half a cell of the ring beyond), `n` (cells a
+  side, the south row first and the west column first), and two arrays as base64 of
+  little-endian bytes: `kinds` (one byte a cell) and `heights_dm` (two a cell, decimetres above
+  the chart's datum). A cell within the finer ring's square keeps its kind and height, marked
+  `INSIDE`, so that the page draws the coarse ring to the finer's edge and no further.
 - the kinds: 0 nothing drawn (the sea, or the cell the finer ring has); 1 land with its height
   built (package 147's layers); 2 ground between the tides, read from the depth tiles where it
   stands above the tide now; 3 a stand-in, where the chart has land and no layer is built.
@@ -68,6 +80,10 @@ STAND_IN_M = 6.0
 STAND_IN_KINDS = frozenset({"headland", "hill", "island", "mountain", "peak", "cape", "cliff"})
 RISE_SLOPE = 4.0
 BLEND_M = 300.0  # the stand-in met at a built piece's edge over this band (judgement)
+# a band of latitude over which the grids' degree of longitude is held one width, and how far past
+# its edge she goes before the next is taken, so that a ship lying on an edge does not have her
+# coast read anew at every swing (judgement: 3 miles, the land 24 km off within 17 m of its place)
+BAND_DEG, BAND_GIVE = 0.05, 0.25
 BLOCK = 128  # a kept block of a layer, cells a side
 BLOCKS_KEPT = 256
 
@@ -82,6 +98,9 @@ _BLOCKS_LOCK = threading.Lock()
 _UNREAD: weakref.WeakKeyDictionary[Any, dict[tuple[str, int, int], str]] = (
     weakref.WeakKeyDictionary()
 )
+# the band of latitude each ship's coast was last read in (`_held_band`); not of the game's state: a
+# game taken up again takes the band she lies in
+_BANDS: weakref.WeakKeyDictionary[Any, int] = weakref.WeakKeyDictionary()
 # the words the page says once where a heights tile cannot be read: a fault of the game's files,
 # said as one and not in the ship's voice (the lead's nudge 293)
 FILES_WORDS = (
@@ -254,10 +273,25 @@ def _hidden_m(dist: np.ndarray, eye_m: float = EYE_M) -> np.ndarray:
     return beyond * beyond * k
 
 
-def _rises(chart: Any, lat0: float, lon0: float, reach: float) -> list[tuple[float, ...]]:
-    """The sighted features within reach, as (metres north, metres east, height, foot)."""
+def _held_band(world: Any, lat0: float) -> float:
+    """The latitude whose degree of longitude the grids take: the middle of the band she lies in,
+    held until she is `BAND_GIVE` of a band past its edge: each ship's own, for a seat's picture
+    is read from its own hull through the one World (`World.as_hull`). Read and kept under
+    `_BLOCKS_LOCK`."""
+    ship = world.ship
+    with _BLOCKS_LOCK:
+        held = _BANDS.get(ship)
+        if held is None or abs(lat0 / BAND_DEG - held) > 0.5 + BAND_GIVE:
+            held = _BANDS[ship] = round(lat0 / BAND_DEG)
+    return held * BAND_DEG
+
+
+def _rises(
+    chart: Any, lat0: float, lon0: float, kx: float, reach: float
+) -> list[tuple[float, ...]]:
+    """The sighted features within reach, as (metres north, metres east, height, foot), a degree
+    of longitude `kx` metres."""
     out = []
-    kx = M_PER_DEG * math.cos(math.radians(lat0))
     for f in chart.features.values():
         h = getattr(f, "height_m", None)
         if not h or f.kind not in STAND_IN_KINDS:
@@ -279,9 +313,9 @@ def coast_view(world: Any) -> dict[str, Any] | None:
 def what_is_asked(world: Any) -> tuple[Any, ...] | None:
     """What the coast is read from, taken from the World under its lock: the chart, her true
     place, the tide at her, how far land is seen now (the served visibility, by night the
-    lookout's own rule, `chart.land_seen_nm`), the tick and her lookout's height of eye. The
-    reading itself (`coast_from`) touches nothing of the World, and the game runs on while it is
-    made."""
+    lookout's own rule, `chart.land_seen_nm`), the tick, the latitude the grids are held at
+    (`_held_band`) and her lookout's height of eye. The reading itself (`coast_from`) touches
+    nothing of the World, and the game runs on while it is made."""
     from freesail.world.chart import land_seen_nm
 
     pos, chart = getattr(world, "position", None), getattr(world, "chart", None)
@@ -299,6 +333,7 @@ def what_is_asked(world: Any) -> tuple[Any, ...] | None:
         tide,
         seen_nm * 1852.0,
         world.clock.tick,
+        _held_band(world, float(pos.lat_deg)),
         float(getattr(look, "height_of_eye_m", EYE_M) or EYE_M),
     )
 
@@ -310,30 +345,42 @@ def coast_from(
     tide: float,
     seen_m: float,
     tick: int,
+    held_lat: float | None = None,
     eye_m: float = EYE_M,
 ) -> dict[str, Any]:
     """The coast in sight from a place on the chart (`coast_view`): land within `seen_m` (how far
-    land is seen now) above the horizon from an eye `eye_m` above the water."""
-    kx = M_PER_DEG * math.cos(math.radians(lat0))
+    land is seen now) above the horizon from an eye `eye_m` above the water, on grids held to the
+    ground, a degree of longitude as wide as at `held_lat` (the middle of the place's own band of
+    latitude, where none is given)."""
+    if held_lat is None:
+        held_lat = round(lat0 / BAND_DEG) * BAND_DEG
+    kx = M_PER_DEG * math.cos(math.radians(held_lat))
+    # her place in the grids' own metres, north and east of the chart's origin
+    own_n, own_e = lat0 * M_PER_DEG, lon0 * kx
     reach = min(COAST_REACH_M, seen_m)
-    rises = _rises(chart, lat0, lon0, reach)
+    rises = _rises(chart, lat0, lon0, kx, reach)
     one_s = _layer(chart, "1s")
     rings: list[dict[str, Any]] = []
     asked: set[tuple[str, int, int]] = set()
-    inner = 0.0
-    for half, cell, key, sub in RINGS:
+    inner, finer = 0.0, (0.0, 0.0)
+    for i_ring, (half, cell, key, sub) in enumerate(RINGS):
         half = min(half, math.ceil(reach / cell) * cell)
         if half <= inner:
             break
         if key == "1s" and not (one_s and _near_box(one_s.boxes, lat0, lon0, half)):
             key, sub = "2", 1
         n = int(round(2 * half / cell))
+        # the square's middle at a whole count of the next ring's cells, so that its edge lies
+        # along them, and every cell of it at a whole count of its own
+        lay = RINGS[i_ring + 1][1] if i_ring + 1 < len(RINGS) else cell
+        mid_n, mid_e = round(own_n / lay) * lay, round(own_e / lay) * lay
         centres = (np.arange(n) + 0.5) * cell - half
         offs = (np.arange(sub) + 0.5) * cell / sub - cell / 2
-        north = (centres[:, None] + offs[None, :]).ravel()
-        north = np.repeat(north[:, None], n * sub, axis=1)
-        east = np.repeat(((centres[:, None] + offs[None, :]).ravel())[None, :], n * sub, axis=0)
-        lat, lon = lat0 + north / M_PER_DEG, lon0 + east / kx
+        along = (centres[:, None] + offs[None, :]).ravel()
+        grid_n = np.repeat(along[:, None], n * sub, axis=1) + mid_n
+        grid_e = np.repeat(along[None, :], n * sub, axis=0) + mid_e
+        lat, lon = grid_n / M_PER_DEG, grid_e / kx
+        north, east = grid_n - own_n, grid_e - own_e
         heights, land, built = _sample(chart, key, lat, lon, asked)
         kind = np.where(land, np.where(built, BUILT, STAND_IN), NONE).astype(np.uint8)
         # built and no height: ground between the tides, the depth tiles' own height there
@@ -366,22 +413,23 @@ def coast_from(
         k = np.where((kind == BUILT).any(axis=(1, 3)), BUILT, k).astype(np.uint8)
         dm = np.clip(np.rint(np.maximum(top, 0.0) * 10.0), 0, 65535).astype("<u2")
         dm[k == NONE] = 0
-        if inner > 0:
-            inside = (np.abs(centres)[:, None] < inner) & (np.abs(centres)[None, :] < inner)
-            k[inside] |= INSIDE
+        if inner > 0:  # within the finer ring's square, about its own middle
+            in_n = np.abs(centres + mid_n - finer[0]) < inner
+            in_e = np.abs(centres + mid_e - finer[1]) < inner
+            k[in_n[:, None] & in_e[None, :]] |= INSIDE
+        inner, finer = half, (mid_n, mid_e)
         if not (k & ~np.uint8(INSIDE)).any():
-            inner = half
             continue
         rings.append(
             {
                 "half_m": half,
                 "cell_m": cell,
+                "mid_m": [int(round(mid_n - own_n)), int(round(mid_e - own_e))],
                 "n": n,
                 "kinds": base64.b64encode(k.astype(np.uint8).tobytes()).decode("ascii"),
                 "heights_dm": base64.b64encode(dm.tobytes()).decode("ascii"),
             }
         )
-        inner = half
     out: dict[str, Any] = {"tick": int(tick), "rings": rings}
     files = _unread_said(chart, asked)
     if files:

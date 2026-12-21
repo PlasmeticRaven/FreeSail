@@ -47640,3 +47640,34 @@ and the round of her own side elsewhere may stand before a port, as they do.
 - **Planted:** the cut before it fails the truth on all four ships (`tests/test_ship_gl_lateen.py`).
 - **Left as it was, and said:** the lugs cut from their files (the lugger's and the smack's) have
   the same gap, and the same function would draw their reefs.
+
+### The owner's note 1: the coast's grids held to the ground
+
+"The land appears to 'jiggle' or 'morph' slightly in the viewer, seemingly depending on time."
+
+- **The fault, measured in the road of Bas** (48.7356 N, 4.0160 W), an ask from her place and one
+  from 7 m further east:
+
+| Ring | Cells turned from land to sea or back | Heights changed by more than 2 m |
+|---|---|---|
+| 25 m cells, the grid centred on her (90558022) | 253 | 134 |
+| the same, moved by a whole cell of 25 m | 5 | |
+| 25, 100 and 400 m cells, the grids held to the ground | 0 | 0 |
+
+- **The cure:** each cell at a whole count of cells north and east of the chart's own origin, a
+  degree of longitude as wide as at the middle of her band of latitude (0.05°), held until she is
+  a quarter of a band past its edge; each ring's middle served from her in whole metres (`mid_m`).
+- **What it puts out of place:** the land 24 km off lies within 17 m of where it is, in cells of
+  400 m, and at 2 km within 1.4 m.
+
+Readers moved with it, old beside new; what each asks is as it was:
+
+| Test | Old | New |
+|---|---|---|
+| `test_coast_in_sight.py`: `_cell`, `_land_cells`, the stand-in's centres | a ring's square about her | about its own middle (`mid_m`) |
+| `test_the_surface_moves_by_her_own_run_when_she_moves` | 500 m of run moves the cells by 500 m | by 500 m and the difference of the two middles, a whole count of cells |
+| `test_the_coast_served_names_no_place_and_no_degree`, `test_view_payload.py`'s coast route | five fields a ring | six: `mid_m`, two whole numbers, neither past half a cell of the ring beyond |
+| the two that take `what_is_asked` apart | seven values | eight: the latitude the grids are held at |
+
+- **Planted, each caught:** the grid centred on her; a degree as wide as where she is; the offset
+  not served; the band taken anew at its edge; and, at the painter, the coast's fault let through.

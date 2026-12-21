@@ -57,8 +57,9 @@ def _rings(served: dict) -> list[dict]:
 
 
 def _cell(ring: dict, north: float, east: float) -> tuple[int, int] | None:
-    i = math.floor((north + ring["half_m"]) / ring["cell_m"])
-    j = math.floor((east + ring["half_m"]) / ring["cell_m"])
+    """The cell of a place so far north and east of her, the ring's square about its own middle."""
+    i = math.floor((north - ring["mid_m"][0] + ring["half_m"]) / ring["cell_m"])
+    j = math.floor((east - ring["mid_m"][1] + ring["half_m"]) / ring["cell_m"])
     return (i, j) if 0 <= i < ring["n"] and 0 <= j < ring["n"] else None
 
 
@@ -113,13 +114,97 @@ def test_the_surface_moves_by_her_own_run_when_she_moves():
     south: the surface is in her frame, and carried by nothing but where she truly is."""
     a = _world(*OFF_CARTAGENA)
     b = _world(OFF_CARTAGENA[0] + 500.0 / V.M_PER_DEG, OFF_CARTAGENA[1])
-    ra, rb = _rings(V.coast_view(a))[0], _rings(V.coast_view(b))[0]
-    shift = round(500.0 / ra["cell_m"])
+    # in the one game: her grids' width held as it was (`_held_band`)
+    asked_a, asked_b = V.what_is_asked(a), V.what_is_asked(b)
+    ra, rb = (_rings(V.coast_from(*x[:6], *asked_a[6:]))[0] for x in (asked_a, asked_b))
+    run = 500.0 + rb["mid_m"][0] - ra["mid_m"][0]  # as far as the ring's square was laid on
+    shift = round(run / ra["cell_m"])
+    assert run == pytest.approx(shift * ra["cell_m"], abs=1.0) and shift > 0  # by whole cells
     land_a = ra["h"][shift:, :] * (ra["kind"][shift:, :] == V.BUILT)
     land_b = rb["h"][:-shift, :] * (rb["kind"][:-shift, :] == V.BUILT)
     both = (land_a > 20) & (land_b > 20)
     assert both.sum() > 1000
     assert np.median(np.abs(land_a[both] - land_b[both])) < 3.0
+
+
+# the road of Bas, a coast of rocks and channels: the owner's own ground of 21 December
+ROAD_OF_BAS = (48.7356, -4.0160)
+
+
+def _on_the_ground(chart, lat: float, lon: float, held_lat: float) -> list[dict]:
+    """The coast from a place, each ring with where its cells stand on the ground: whole counts of
+    cells north and east of the chart's origin (`row0`, `col0`, its first row and column)."""
+    kx = V.M_PER_DEG * math.cos(math.radians(held_lat))
+    served = V.coast_from(chart, lat, lon, 0.0, V.COAST_REACH_M, 0, held_lat)
+    out = []
+    for r in _rings(served):
+        first = r["cell_m"] / 2 - r["half_m"]
+        north = lat * V.M_PER_DEG + r["mid_m"][0] + first
+        east = lon * kx + r["mid_m"][1] + first
+        row0, col0 = north / r["cell_m"] - 0.5, east / r["cell_m"] - 0.5
+        # on the grid held to the ground, to the half metre the offset is rounded by
+        assert abs(row0 - round(row0)) * r["cell_m"] <= 0.51
+        assert abs(col0 - round(col0)) * r["cell_m"] <= 0.51
+        out.append({**r, "row0": round(row0), "col0": round(col0)})
+    return out
+
+
+def test_the_land_keeps_its_shape_as_she_moves():
+    """The owner's note 1 of 21 December: "The land appears to 'jiggle' or 'morph' slightly in the
+    viewer, seemingly depending on time." The grids are held to the ground: from ask to ask as she
+    drives through the road of Bas, by a boat's length and by half a minute's run, each cell of the
+    ground served in both asks is the same land at the same height. Centred on her, a grid read the
+    land at other points at every ask (at 90558022, 7 m further east, 253 of the near ring's cells
+    turned from land to sea or back, and 134 changed height by more than 2 m)."""
+    from freesail.world.chart import load_chart
+
+    chart, (lat, lon) = load_chart("channel-west"), ROAD_OF_BAS
+    kx = V.M_PER_DEG * math.cos(math.radians(lat))
+    held = round(lat / V.BAND_DEG) * V.BAND_DEG
+    before = _on_the_ground(chart, lat, lon, held)
+    compared = 0
+    for north, east in ((0.0, 7.0), (3.0, -11.0), (60.0, 80.0), (-420.0, 230.0)):
+        after = _on_the_ground(chart, lat + north / V.M_PER_DEG, lon + east / kx, held)
+        assert len(before) == len(after) == len(V.RINGS)
+        for a, b in zip(before, after, strict=True):
+            dr, dc = b["row0"] - a["row0"], b["col0"] - a["col0"]
+            n = a["n"]
+            sa = (slice(max(dr, 0), n + min(dr, 0)), slice(max(dc, 0), n + min(dc, 0)))
+            sb = (slice(max(-dr, 0), n + min(-dr, 0)), slice(max(-dc, 0), n + min(-dc, 0)))
+            # the ground in sight from both places: within the reach of each, and high enough that
+            # the earth's curve from the one hides none of it that the other sees
+            row = (np.arange(n) + 0.5) * a["cell_m"] - a["half_m"]
+            far = np.hypot((row + a["mid_m"][0])[:, None], (row + a["mid_m"][1])[None, :])[sa]
+            both = far < 12_000.0
+            for key in ("kind", "h"):
+                was, now = a[key][sa][both], b[key][sb][both]
+                assert np.array_equal(was, now), (north, east, a["cell_m"], (was != now).sum())
+            compared += int((a["kind"][sa][both] != V.NONE).sum())
+    assert compared > 40_000
+
+
+def test_the_grids_width_is_held_while_she_lies_on_a_bands_edge():
+    """A degree of longitude is held one width over a band of latitude (`_held_band`), so that the
+    grids stand still: a ship swinging on an edge between two bands keeps the band she came from,
+    and takes the next only when she is well into it. Each ship has her own, another ship of the
+    one World as well (a seat's picture is read from its hull, `World.as_hull`)."""
+    w, other = _world(37.55, -0.98), _world(37.60, -0.98)
+    band = V.BAND_DEG
+    first = V._held_band(w, 37.55)
+    assert first == pytest.approx(37.55)
+    edge = 37.55 + band / 2
+    for swing in (-1e-4, 1e-4, -1e-4, 2e-4, 0.2 * band):
+        assert V._held_band(w, edge + swing) == first
+    assert V._held_band(other, 37.60) == pytest.approx(37.60)
+
+    class _AsAnother:  # the World as another hull of it reads it: her ship
+        ship = other.ship
+
+    assert V._held_band(_AsAnother, 37.60) == pytest.approx(37.60)
+    assert V._held_band(w, edge) == first
+    assert V._held_band(w, edge + 0.3 * band) == pytest.approx(37.60)
+    # and from within the next, back over the edge, the next is held in its turn
+    assert V._held_band(w, edge - 0.2 * band) == pytest.approx(37.60)
 
 
 def test_the_heights_served_against_the_pilots_piece(cartagena):
@@ -140,7 +225,7 @@ def test_the_heights_served_against_the_pilots_piece(cartagena):
                 continue
             p = Position(box["south"] + r * step, box["west"] + c * step)
             tn, te = _offset(own, p)
-            ring = next(x for x in rings if abs(tn) < x["half_m"] and abs(te) < x["half_m"])
+            ring = next(x for x in rings if _cell(x, tn, te) is not None)
             ij = _cell(ring, tn, te)
             assert ring["kind"][ij] != V.NONE, (tn, te, h)
             land += 1
@@ -165,8 +250,8 @@ def test_a_stand_in_where_the_chart_has_land_and_no_layer_and_none_where_it_has_
     built = V._layer(chart, "2").boxes
 
     def centre(i: int, j: int) -> Position:
-        n = (i + 0.5) * far["cell_m"] - far["half_m"]
-        e = (j + 0.5) * far["cell_m"] - far["half_m"]
+        n = (i + 0.5) * far["cell_m"] - far["half_m"] + far["mid_m"][0]
+        e = (j + 0.5) * far["cell_m"] - far["half_m"] + far["mid_m"][1]
         return Position(own.lat_deg + n / V.M_PER_DEG, own.lon_deg + e / kx)
 
     sub = V.RINGS[-1][3]
@@ -197,8 +282,9 @@ def test_a_stand_in_where_the_chart_has_land_and_no_layer_and_none_where_it_has_
         )
         assert any(land(q) for q in samples(int(i), int(j))), (i, j)
     # a cell served as nothing, within the lookout's horizon, is water at all its samples
-    n_m = (np.arange(far["n"]) + 0.5) * far["cell_m"] - far["half_m"]
-    near_enough = np.hypot(n_m[:, None], n_m[None, :]) < 15_000.0
+    c_m = (np.arange(far["n"]) + 0.5) * far["cell_m"] - far["half_m"]
+    n_m, e_m = c_m + far["mid_m"][0], c_m + far["mid_m"][1]
+    near_enough = np.hypot(n_m[:, None], e_m[None, :]) < 15_000.0
     water = np.argwhere((far["kind"] == V.NONE) & near_enough & ~far["inside"])
     picked = water[rng.choice(len(water), 150, replace=False)]
     wet = [not any(land(q) for q in samples(int(i), int(j))) for i, j in picked]
@@ -206,7 +292,7 @@ def test_a_stand_in_where_the_chart_has_land_and_no_layer_and_none_where_it_has_
     # a sighted feature's rise stands in the stand-in at its height, Cabezo de Roldán's 483 m
     roldan = chart.features["cabezo-de-roldan"]
     tn, te = _offset(own, Position(roldan.lat_deg, roldan.lon_deg))
-    ring = next(x for x in _rings(served) if abs(tn) < x["half_m"] and abs(te) < x["half_m"])
+    ring = next(x for x in _rings(served) if _cell(x, tn, te) is not None)
     i, j = _cell(ring, tn, te)
     top = ring["h"][max(0, i - 1) : i + 2, max(0, j - 1) : j + 2].max()
     assert top > 300.0
@@ -214,12 +300,18 @@ def test_a_stand_in_where_the_chart_has_land_and_no_layer_and_none_where_it_has_
 
 def test_the_coast_served_names_no_place_and_no_degree(cartagena):
     """The payload test for the coast: its fields are the rings' metres, counts and arrays and
-    the tick; no latitude or longitude, no step in degrees, no name or id of the chart's
-    features, and no box."""
+    the tick, and each ring's middle from her in whole metres, within half a cell of the ring
+    beyond, so that it is her place in one cell of an unnamed grid and no more; no latitude or
+    longitude, no step in degrees, no name or id of the chart's features, and no box."""
     w, served = cartagena
     assert set(served) == {"tick", "rings"}
     for r in served["rings"]:
-        assert set(r) == {"half_m", "cell_m", "n", "kinds", "heights_dm"}
+        assert set(r) == {"half_m", "cell_m", "mid_m", "n", "kinds", "heights_dm"}
+        cells = [x[1] for x in V.RINGS]
+        beyond = cells[min(cells.index(r["cell_m"]) + 1, len(cells) - 1)]
+        assert len(r["mid_m"]) == 2
+        for m in r["mid_m"]:
+            assert isinstance(m, int) and abs(m) <= beyond / 2
         for k in ("half_m", "cell_m"):
             assert r[k] in {x[0] for x in V.RINGS} | {x[1] for x in V.RINGS} or k == "half_m"
     text = json.dumps(served)
@@ -267,7 +359,7 @@ def _land_cells(served: dict) -> list[tuple[float, float, float]]:
     for r in _rings(served):
         half, cell = r["half_m"], r["cell_m"]
         for i, j in np.argwhere((r["kind"] != V.NONE) & ~r["inside"]):
-            n0, e0 = i * cell - half, j * cell - half
+            n0, e0 = i * cell - half + r["mid_m"][0], j * cell - half + r["mid_m"][1]
             ns, es = (n0, n0 + cell), (e0, e0 + cell)
             near_n = 0.0 if ns[0] <= 0.0 <= ns[1] else min(abs(ns[0]), abs(ns[1]))
             near_e = 0.0 if es[0] <= 0.0 <= es[1] else min(abs(es[0]), abs(es[1]))
@@ -330,9 +422,9 @@ def test_the_stand_in_shore_stands_above_the_datum_whatever_the_tide(cartagena):
     """Should (c): every stand-in shore cell stood at the tide plus 3.0 m; a shore does not rise
     with the tide. It stands at `STAND_IN_M` above the chart's datum at low water and high."""
     w, _served = cartagena
-    chart, lat, lon, _tide, seen, tick, eye = V.what_is_asked(w)
-    low = _rings(V.coast_from(chart, lat, lon, 0.0, seen, tick, eye))
-    high = _rings(V.coast_from(chart, lat, lon, 4.5, seen, tick, eye))
+    chart, lat, lon, _tide, seen, tick, held, eye = V.what_is_asked(w)
+    low = _rings(V.coast_from(chart, lat, lon, 0.0, seen, tick, held, eye))
+    high = _rings(V.coast_from(chart, lat, lon, 4.5, seen, tick, held, eye))
     stood = 0
     for a, b in zip(low, high, strict=True):
         both = (a["kind"] == V.STAND_IN) & (b["kind"] == V.STAND_IN)

@@ -157,6 +157,29 @@ def test_the_model_is_shown_the_new_picture_only_where_the_server_is_told():
     assert b["coast"] == json.loads(json.dumps(viewer_coast.coast_view(w)))
 
 
+def test_a_fault_in_the_coasts_reading_leaves_the_picture_and_never_raises(monkeypatch):
+    """The lead's nudge 294: "No ask of a page's may be able to end the clock." A seat the driver
+    keeps samples within the clock's tick, and its picture reads the coast there: whatever fault
+    that reading meets, the picture is drawn without her coast, nothing is raised, and the picture's
+    record keeps the fault for the owner."""
+    from freesail.api import viewer_coast
+    from freesail.ui.server import Driver, create_app
+
+    def broken(*_asked, **_kw):
+        raise ValueError("list.remove(x): x not in list")
+
+    w = _world(12)
+    kept = _Kept()
+    painter = create_app(Driver(w), canvas=kept, picture="webgl").state.painter
+    monkeypatch.setattr(viewer_coast, "coast_from", broken)
+    pic = painter.paint_for(w, _seat(w), SHIP, "90", "now")
+    (asked,) = kept.asked
+    assert asked["gl"] is True and asked["coast"] is None
+    assert not isinstance(pic, str), pic
+    fault = painter.record(pic.id)["coast_fault"]
+    assert fault == "the coast could not be read: ValueError: list.remove(x): x not in list"
+
+
 # ---------------------------------------------------------------------------
 # The same state, the same picture; the floors; the budget
 # ---------------------------------------------------------------------------

@@ -788,8 +788,9 @@ def test_the_harbours_view_table_names_each_part_on_or_off_and_no_place(tmp_path
 def test_the_coast_route_serves_metres_from_her_and_nothing_of_the_globe():
     """Package 135, step 7: the coast the page reads (`GET /api/coast`), by value through the
     game's own app off Cartagena: the rings' metres, counts and arrays and the tick, nothing
-    else; no latitude or longitude, no degree, no name or id of the chart's features. On the
-    endless plane there is no coast to serve."""
+    else (each ring's middle from her in whole metres, within half a cell of the ring beyond:
+    her place in one cell of an unnamed grid); no latitude or longitude, no degree, no name or
+    id of the chart's features. On the endless plane there is no coast to serve."""
     import json
 
     from freesail.api import viewer_coast
@@ -807,7 +808,11 @@ def test_the_coast_route_serves_metres_from_her_and_nothing_of_the_globe():
     assert served == viewer_coast.coast_view(world)
     assert set(served) == {"tick", "rings"} and served["rings"]
     for ring in served["rings"]:
-        assert set(ring) == {"half_m", "cell_m", "n", "kinds", "heights_dm"}
+        assert set(ring) == {"half_m", "cell_m", "mid_m", "n", "kinds", "heights_dm"}
+        cells = [r[1] for r in viewer_coast.RINGS]
+        beyond = cells[min(cells.index(ring["cell_m"]) + 1, len(cells) - 1)]
+        assert len(ring["mid_m"]) == 2
+        assert all(isinstance(m, int) and abs(m) <= beyond / 2 for m in ring["mid_m"])
     text = json.dumps(served)
     assert not re.search(r'"(lat|lon|deg|box|south|north|west|east|name|id)', text)
     for f in world.chart.features.values():

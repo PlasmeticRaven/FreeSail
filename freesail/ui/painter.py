@@ -158,6 +158,7 @@ class Painter:
         hull = seat.hull if seat.hull is not None else world.own
         graphs: dict[str, Any] = {}
         asked: Any = None
+        coast_fault = ""
         with world.as_hull(hull):
             snap = queries.snapshot(world)
             drawing = ship_drawing(world) if view == P.SHIP else None
@@ -195,7 +196,7 @@ class Painter:
         if view == P.SHIP and self.gl:
             request["gl"] = True
             request["graphs"] = graphs
-            request["coast"] = viewer_coast.coast_from(*asked) if asked is not None else None
+            request["coast"], coast_fault = _coast_read(asked)
         if view == P.SHIP and getattr(seat, "afloat", False):
             # from a boat: her as a man in her boat sees her, no heel in degrees (nudge 260)
             request["from_boat"] = True
@@ -234,6 +235,8 @@ class Painter:
         with self._lock:
             self._kept[pid] = pic
             self._records[pid] = dict(made.get("record") or {})
+            if coast_fault:
+                self._records[pid]["coast_fault"] = coast_fault
             while len(self._kept) > P.KEPT:
                 old, _ = self._kept.popitem(last=False)
                 self._records.pop(old, None)
@@ -253,6 +256,21 @@ class Painter:
 
     def close(self) -> None:
         self.canvas.close()
+
+
+def _coast_read(asked: tuple[Any, ...] | None) -> tuple[dict[str, Any] | None, str]:
+    """The coast for a picture, and the fault that kept it out, or "". A seat of the driver's own
+    samples within the clock's tick, so that a fault in this reading would end the clock and the
+    game with it (the lead's nudge 294: no ask may be able to): the picture is drawn without her
+    coast, and its record keeps the fault for the owner."""
+    from freesail.api import viewer_coast
+
+    if asked is None:
+        return None, ""
+    try:
+        return viewer_coast.coast_from(*asked), ""
+    except Exception as e:  # noqa: BLE001 - kept for the owner; no reading may end the clock
+        return None, f"the coast could not be read: {type(e).__name__}: {e}"[:500]
 
 
 def _named_browsers() -> list[str]:
