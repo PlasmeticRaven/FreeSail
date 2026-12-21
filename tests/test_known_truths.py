@@ -11145,7 +11145,8 @@ def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_c
     asks it; her bill counts the
     killed and the wounded by their states and the butcher's bill is said ten minutes after
     the last shot; the next morning she buries her dead. The minute itself moved from 71's
-    11:12 (docs/dev/TuningNotes.md, package 73: the bisection names which item). Seed 1 since package 149, as 7-133's, whose head says why."""
+    11:12 (docs/dev/TuningNotes.md, package 73: the bisection names which item).
+    Seed 1 since package 149, as 7-133's, whose head says why."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
