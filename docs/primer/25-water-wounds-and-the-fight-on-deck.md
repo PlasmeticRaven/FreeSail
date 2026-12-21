@@ -92,8 +92,8 @@ likelier the nearer they stand to it. At quarters:
                             chaplain in the cockpit
 
 A shot in the rigging or across the deck finds the people on deck, one aloft the topmen first. A
-shot through the side of a frigate or a ship of the line finds her covered gun decks, and one at
-or under the water the people below. A cutter, a schooner, a brig or a corvette fights her guns on
+shot through the side of a frigate or a ship of the line finds her covered gun decks and the
+powder's people in the passages, and one at or under the water the people below. A cutter, a schooner, a brig or a corvette fights her guns on
 her one open deck, so a shot through her side above the water finds her guns' crews; one under it
 finds chiefly those below. Of those hurt across the after deck one in five is of the quarterdeck's
 own people, whichever of them it may be. When the hands are not at quarters the watch has the deck

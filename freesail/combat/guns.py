@@ -279,6 +279,8 @@ class Drill:
     total_s: float = 0.0
     best_s: float | None = None
     falls: dict[str, int] = field(default_factory=dict)
+    # package 149: the live rounds at a mark that were double-shotted, each two falls
+    doubled: int = 0
 
 
 class Battery:
@@ -876,7 +878,10 @@ class Battery:
             self._drop_word_behind_ports(relative, target)
         # a gun captain fires at what his gun can throw to: a mark beyond its random range
         # is not fired at (Douglas 1820 on the waste of powder at long shot; judgement); a
-        # gun whose port is shut, not at all (package 75)
+        # gun whose port is shut, not at all (package 75). A double-shotted gun is fired as far
+        # as a gun of her kind throws one ball, and its two fall short of the last fifth of it:
+        # held back there it would keep its charge, and the battery stand silent with no word
+        # said (package 149, its reader's finding)
         ready = [
             g
             for g in ship.guns.values()
@@ -884,7 +889,7 @@ class Battery:
             and self.ready(g)
             and self.bears(g, relative)
             and self._side_fires(g)
-            and target.range_m <= _ballistics(g).random_m
+            and target.range_m <= S.ballistics_of(g.kind, g.pounder).random_m
         ]
         if not ready:
             return
@@ -917,7 +922,7 @@ class Battery:
             if g.serves
             and self.bears(g, relative)
             and self._side_fires(g)
-            and target.range_m <= _ballistics(g).random_m
+            and target.range_m <= S.ballistics_of(g.kind, g.pounder).random_m
         ]
         return bool(would_fire) and all(g.id in self._shut for g in would_fire)
 
@@ -1077,7 +1082,9 @@ class Battery:
             # estimates a range (`geo.estimate_words`; the review's finding: a cask struck at
             # 23 m was "at a cable" in the struck line and "0 cables" in the reading), the
             # notional mark's marked so (the reading says its hits "on the mark")
-            kept = self.drill_of(gun.id).falls
+            drill = self.drill_of(gun.id)
+            drill.doubled += double
+            kept = drill.falls
             cables = max(1, int(round(target.range_m / units.CABLE)))
             for outcome in falls:
                 fall = f"{cables} {outcome}" + (" notional" if target.mark == "notional" else "")
@@ -1247,11 +1254,11 @@ def seconds_words(seconds: float) -> str:
     return head + (f" and {tail}" if rest else "")
 
 
-def _ballistics(gun: Gun, charge: Charge | None = None) -> S.Ballistics:
-    """The gun's figures with the charge that is in her (or this one): two round shot the
-    shorter reach (`shot.double_shotted`)."""
+def _ballistics(gun: Gun, charge: Charge) -> S.Ballistics:
+    """The gun's figures with this charge: two round shot the shorter reach
+    (`shot.double_shotted`)."""
     b = S.ballistics_of(gun.kind, gun.pounder)
-    return S.double_shotted(b) if (charge or gun.loaded) is Charge.DOUBLE else b
+    return S.double_shotted(b) if charge is Charge.DOUBLE else b
 
 
 def _fired_words(guns: int, doubled: int) -> str:

@@ -180,6 +180,9 @@ _CHARGES = {
     "double": Charge.DOUBLE,
     "double shot": Charge.DOUBLE,
     "two round shot": Charge.DOUBLE,
+    "double shotted": Charge.DOUBLE,
+    "double-shotted": Charge.DOUBLE,
+    "double round shot": Charge.DOUBLE,
     "blank": Charge.BLANK,
     "a blank": Charge.BLANK,
     "blank cartridge": Charge.BLANK,
@@ -479,7 +482,7 @@ def check(ship: Any, order: Order) -> None:
     """A standing order's action read whole (`orders.read_whole`): the words after the
     verb that must make sense now, with nothing done."""
     said = " ".join(str(order.object or "").split()).strip(" .")
-    if order.verb == "load" and said:
+    if order.verb == "load" and (said or "double" in order.verb_phrase):
         _charge_of(_charge_said(order.verb_phrase, said))
     elif order.verb == "aim at" and said:
         _aim_of(said)
@@ -728,11 +731,17 @@ def _name_of(world: Any, item: dict[str, Any]) -> str:
 def _charge_said(verb_phrase: str, said: str) -> str:
     """The words of the charge, where the order's own verb names it (package 149): 'double shot
     the guns' and 'load double' are double shot, and were read as a bare 'load', round shot."""
-    if "double" in verb_phrase.lower().replace("-", " ").split():
-        rest = said.lower().strip()
-        if rest in ("", "shot", "the guns", "shot the guns", "the guns with shot"):
-            return "double"
-    return said
+    if "double" not in verb_phrase.lower().replace("-", " ").split():
+        return said
+    rest = said.lower().strip()
+    for lead in ("shot the guns", "the guns", "with"):
+        rest = rest.removeprefix(lead).strip()
+    if not rest or _CHARGES.get(rest) in (Charge.ROUND, Charge.DOUBLE):
+        return "double"
+    raise OrderError(
+        f"Double shot is two round shot to a gun: say 'double shot the guns', or 'load with "
+        f"{rest}' for that alone."
+    )
 
 
 def _charge_of(said: str) -> Charge:

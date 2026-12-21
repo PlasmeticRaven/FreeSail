@@ -160,12 +160,16 @@ def places_of(ship: Any, covered: frozenset[str] | None = None) -> list[Place]:
     if quarters is None or not getattr(quarters, "at_quarters", False):
         return _by_the_watch(ship, crew, length)
     guns = getattr(ship, "guns", {}) or {}
+    from freesail.world.water import PUMPS_ID
+
     billed: dict[str, Place] = {}
     for gc in quarters.crews.values():
         deck = next((guns[g].deck for g in gc.guns if g in guns), None)
         where = COVERED if deck in covered else DECK
         for s in gc.members:
-            if s.at is not None and s.at != gc.key:
+            if s.at == PUMPS_ID and covered:
+                billed[s.id] = Place(s, COVERED)  # her pumps' brakes are on the gun deck
+            elif s.at is not None and s.at != gc.key:
                 # lent from the gun to the sails: at the ropes on deck
                 billed[s.id] = Place(s, DECK, x_m=_station_x(s, length))
             else:

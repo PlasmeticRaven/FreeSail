@@ -459,6 +459,9 @@ def _lot_weights(
     below: bool,
 ) -> list[float]:
     """Each person's weight in the lot for a hit there; nought, not where it struck."""
+    # with nobody at the guns (not at quarters) a covered gun deck has the watch below about it
+    manned = any(p.where == places.COVERED for p in people)
+
     # a person with no place along the hull may be anywhere in it: the mean of the fall-off
     anywhere = max(LOT_FLOOR, min(1.0, 2.0 * LOT_REACH_M / max(length, 1.0)))
 
@@ -471,6 +474,8 @@ def _lot_weights(
         on_deck = p.where == places.DECK
         if where == "rigging":
             return (LOT_TOPMEN if p.topman else 1.0) if on_deck else 0.0
+        if where == "gun" and deck in covered and not manned:
+            return near(p) if p.where == places.PASSAGES else 0.0
         if where == "gun" and deck in covered:
             if p.where != places.COVERED or p.deck not in (None, deck):
                 return 0.0
