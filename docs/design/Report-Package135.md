@@ -1,3 +1,384 @@
+# Package 135, the sails' keys named again: the names a person can say, follow out of play (report)
+
+The pilot's builder, 18 to 21 December 2026, for the lead. Nudge 290 held the keys (41f40619)
+for the browser plan `boat-and-visitor`; this hash replaces 41f40619 and carries nudge 287's
+follow-up and nudge 291's three additions for the keys. The reports below this one stand where
+this one does not speak.
+
+## In a line
+
+**Named on rule 1 at b9d03507, replacing 41f40619: its check is green, all three shards.**
+- **By the lookout's own rule the keys were right and the plan was not.** Within a mile and a
+  half a sail is made out for what she is and whose; her name is learned only by a hail, the
+  private signal, or a consort's pendant. Four cables from the launch the brig X is "a merchant
+  brig, deep laden ... British colours", never "the X". The plan now names her as the lookout
+  does; what it protects is still caught, old plan beside new (section 2).
+- **The game named her for her people, and its refusals told a real name from a false one.**
+  Mended: her people's words name her as they make her out; every refusal of a sail nothing
+  answers to is in one form; `come alongside` refuses in the strangers' words and not with every
+  ship's name on the sea (section 1).
+- **`follow` is out of normal play**, by a drivers' switch `--follow` and not a scenario option
+  (section 3).
+- **Nudge 287's (a) to (e) and nudge 291's (a) to (c)** are in, each with a test and a plant
+  (sections 4 and 5).
+- **Two earlier push checks were red, on three tests, all mended at the cause** (section 7a names
+  them from the logs): truth 89 found the brig X's station by her name, which the keys now hide;
+  and two lines I wrote in the primer were not in the world's words. The second check failed on
+  those two again because I had not read the first check's shard 0 before I pushed: my fault, and
+  the reason there were two red checks and not one.
+- **Found, not mended:** a hull made in play looks first before her sea is hers, so a launch is
+  blind to every sail until the minute's turn (section 6).
+- **Rule 1:** lint and format, the tests added or changed, the slow tests of the code changed, the
+  browser's files and the browser plans pass (13 of 13, `boat-and-visitor` among them); the push
+  check: green on b9d03507, 11,089 passed over three shards (run 50897663591).
+- **Readers:** my own independent reader (one, nudge 284) found four musts and five more; six are
+  mended with tests (section 8); the door's refusal told from the game's in several order shapes
+  is the keys' design since nudge 253, with a road proposed for the lead to rule.
+- **Beside the keys (section 9):** nudge 293's damaged heights tile is built in hash D, for step
+  9's hash; the stand-in's two pictures are named there with my reading of them.
+- **Carried fault 146:** truth 7-284 on Python 3.13 here, said again.
+
+## 0. The hash
+
+`pkg-135-sail-keys` at b9d03507, from 41f40619 (its report b22e521d):
+- **03fbd39b** merges the trunk at 81af1d2a.
+- **d5138354** the names a person can say (section 1).
+- **2e48b7d4** the plan mended (section 2).
+- **56519787** `follow` out of normal play (section 3).
+- **ede72edf** and **ef3ced53** the keys' guards, nudge 287 (a) to (d) (section 4).
+- **f4643795** merges the trunk at 88a2d5f8, the last merge (no conflict).
+- **b54ef6d0** the salt's words in the keys' module (nudge 291, (b)).
+- **1234963d** my reader's findings mended (section 8).
+- **66bb8647** the boat's errand keeps her name where the order named her by it.
+- **69428479** the errand's test reads which brig from the errand's record (a pin moved).
+- **6712ea9c** merges the trunk at cfccac0c (documents alone, no conflict); the push check on it
+  was red in two shards (section 7a).
+- **cb95f4c2** the pace's row of another hull's station keyed; truth 89 by her key.
+- **dda7152a** merges the trunk at dc820c27 (package 138's replay words, carried fault 142's
+  register of what play stores in a ship; no conflict); the push check on it was red in two
+  shards, on the primer's two lines alone (section 7a).
+- **a3d6ebf9** the primer's two lines on `follow` in the world's words.
+- **7665bba4** merges the trunk at 23ac9cfa (records alone).
+- **b9d03507** merges the trunk at 34498c38 as the last act (records alone); the hash named.
+- This report on top of it.
+
+Files beyond the keys' own (stop rule, ruled since: changed because the work cannot do without
+them, named here): `freesail/world/lookout.py`, `freesail/world/boats.py`,
+`freesail/orders/boat.py`, `freesail/orders/signals.py`, `freesail/world/hail.py`,
+`freesail/world/dealings.py`, `freesail/world/movement.py`, `freesail/__main__.py`,
+`freesail/agents/remote.py`, `freesail/agents/harness.py`, `freesail/ui/console.py`,
+`freesail/ui/server.py`, `tests/test_crews.py` (truth 89),
+`docs/primer/15-other-sail.md`, `20-the-director.md`, `26-the-boat.md`, and the tests named below.
+
+## 1. Which is true, by the lookout's rule, and what the game now gives
+
+**The rule.** `ships.MADE_OUT_NM` (a mile and a half) is "what she is and whose";
+`Lookout._identify` gives a name only by a hail (her answer, or her hail of us), by the private
+signal answered right, or by a consort's colours made out (her pendant); "her colours alone on a
+stranger give her nation, never her name". Measured in the plan's own scene (the frigate at
+anchor off Trefusis Point, the brig put on the sea by the owner's world order and hove to): at
+623 m the frigate's lookout has her at level 3, "a merchant brig, deep laden, standing to the
+southward (SSE), under plain sail; British colours, the red ensign", and no name. So nobody in
+the launch has had "the X", and the keys refuse it rightly.
+
+**What a person can say instead**, each tried at the page's door from the launch
+(`tests/test_sail_keys_named.py`): `come alongside the brig`, `the merchant brig`, `the brig on
+the larboard bow`, `the sail bearing S by E`, `the brig distant five cables`, and now `the sail
+to windward` (the wind at SW; `to leeward` and `to windward` are read, `lookout._on_ward`). The
+strangers are listed in words: "the strangers: a frigate right astern, bearing N, distant a
+cable: at anchor ...; a merchant brig right ahead, bearing S by E, distant four cables: lying to;
+British colours, the red ensign." No key is in them.
+
+**Found on the way and mended (each a leak by the keys' own measure):**
+- **Her people named her.** `come alongside the brig` answered "Pulling for the X, four cables
+  off"; `pull for the brig bearing W` answered "Pull for Nancy". Now `boats.called`: a ship by a
+  name the boat's deck or her ship's has had, else as her lookout makes her out ("Pulling for the
+  merchant brig"); the coxswain's mark carries the same words, never an id.
+- **The boat's refusal named every ship on the sea.** `come alongside <words nothing answers
+  to>` went to the owner's world-order lookup and was refused "No ship named 'the brig' is on the
+  sea; the sail: X." Now the boat's lookout's own refusal, the strangers listed in words.
+- **The door could still be used to try names.** The door quoted a guessed name bare and lower
+  case ('x'); the game quoted the words as said ('the zzz' at `come alongside`, 'the frigate
+  right astern' at the hail, 'ship 99' at the chase). A person could tell "a name the door
+  refused" from "a name nothing answers to". Now one form for every such refusal
+  (`lookout.quoted_words`: lower case, a hyphen or an apostrophe a space, the article off), the
+  private signal's refusal is the lookout's (it listed no strangers), and a refusal never
+  promises a list it does not give ("no sail is in sight" where none is).
+- **A ship appointed to the player** ("Captain Bowen is appointed to the merchant brig Fly",
+  primer 14's `come alongside the Fly`) would have been refused at the door: the appointment now
+  names her (`lookout._given_the_player`).
+- **A boat's people know what their ship knows:** a consort of the ship is named from her boat.
+
+`lookout.name_had` is now the one rule, read by the door (`sail_keys.name_known`) and by the
+boats' words alike.
+
+**Pins moved, old beside new in each file:** five quoted forms
+(`tests/test_found_on_the_way_85.py`, `tests/test_signals.py` twice, `tests/test_facade_readers.py`
+(truth 7-425), `tests/test_sail_by_name.py`); the boat's pull (`test_sail_by_name.py`: was "Nancy"
+in the words; now the coxswain's mark is the Nancy's id, the words "the merchant brig"); and the
+boat sent to the brig bearing E (the same file: was "Lynx" in the words; now the errand's record
+is the Lynx's id). Where the order itself names her by her name (`send the boat to the Fly`, a
+world order, a company moved to one of his own ships), her name is kept: the company's three tests
+pass as they were. What each protects is unchanged; planted in the trunk's tree (old tests, old
+code) and in the keys'
+(new tests, new code) alike: a refusal in other words fails the same five of the six, and a
+bearing left unread fails the boat's pull, the boat sent to the brig bearing E and the closer
+of two sails, in both.
+
+## 2. The plan, old beside new
+
+Old (the trunk at 81af1d2a): `set plain sail`, then `come alongside the X`. New: a further 30 s
+(the launch's lookout's first look at the minute's turn; section 6), `the strangers` (holds "a
+merchant brig"), `come alongside the X` refused ("Nothing in sight answers to 'x'"), then `come
+alongside the brig` ("for the merchant brig"). What the plan protects, planted in each tree:
+
+| Plant | Old plan, trunk | New plan, keys |
+|---|---|---|
+| none | passed, 73 s | passed, 70 s |
+| the visitor never put aboard her | failed: step 21, view not 'X'; step 27, no 'asks the captain' | failed: step 24, view not 'X'; step 30, no 'asks the captain' |
+| the view drawn from his first ship always | failed: step 13, not 'a boat under oars'; step 21 | failed: step 13, not 'a boat under oars'; step 24 |
+
+The steps are the same checks, three steps later in the new plan.
+
+## 3. `follow` out of normal play (nudge 287, 1)
+
+At the page's order line, the page's driver control (`/api/driver`, 403) and the console's
+prompt, `follow` is refused in the game's words, naming no ship: "'follow' is not a line of
+play: the readings, the log and the prompt stay with your own person (the director's station
+follows a ship; a trial's run gives it with --follow)."
+- **A drivers' switch, not a scenario option:** `--follow` on both drivers' command lines,
+  `Driver(follow=True)`, `Console(follow=True)`. `follow` is the drivers' line and never the
+  game's (no order, no journal entry as an order), so the switch is the drivers'. A scenario
+  option would put a driver's matter into the World's `Scenario` and every save of it, the shared
+  core.
+- **Kept:** a world with no ship of the player's (`ship: none`), where `follow` is the observer's
+  only way aboard a ship; the director's own `follow` (its world order's channel); `go to the
+  boat` and `come alongside`. For the lead to rule: the observed world's keeping.
+- **The one test that used it at a door** (`tests/test_knowledge.py`, the browser's log) sets the
+  switch. `tests/test_follow_out_of_play.py`: the order line, the control, the console, the
+  switch, the observed world. Primers 20 and 26 say so.
+
+## 4. The keys' guards (nudge 287, (a) to (e))
+
+| Item | Mend | Test | Plant: caught |
+|---|---|---|---|
+| (a) another hull's station row | `served` splits on ':', '/' and '#'; a row naming a vessel by id (`vessel`, now given by the desk) has her name keyed in `ship`, `station`, `line` where not had; `/api/agents` served | station table keyed, snapshot and `/api/agents` scanned | row's `vessel` left out: failed; names left in: failed |
+| (a) the pace's row (the push check on 6712ea9c) | another hull's open sample (`harness.open_samples`) carries her id (`vessel`), so `served` keys `station` in the pace's row as in the table's | truth 89 finds the table's row and the pace's by her key (was: by "X"; old beside new) | the pace's `vessel` left out: failed, "captain of X"; the table's left out: failed; the old test on the mend: failed |
+| (b) a watcher | none needed | every watcher tool scanned; a tool serving an id bare reaches the watcher as her key | exemption widened to the watcher: failed (the reader's plant; the scan alone missed it, since a watcher's readings hold no id today) |
+| (c) a mapping's keys | none needed | an id as a key at any depth | key replacement removed: failed |
+| (d) two vessels, one key | `in_sight_by_key` takes neither: refused as any name nothing answers to | forced collision | first match taken: failed |
+| (e) the slow test | none | the cruise's twelve hours scanned | 1 passed in 1,248.5 s (20 min 49 s), one worker, another tree's tests beside it |
+
+**Found beside it, not mended:** the station's name "captain of X" is built once
+(`harness.all_agents`) and written into three sentences that carry no vessel to key by: the
+reading `the pace`'s words, the console's pace line, and the driver's line after a long hold ("The
+clock has been held at 1x for the captain of X ..."). Each is met only while the owner has a model
+seated on another ship, and the console's is the owner's own. The road, if the lead wants it shut:
+those sentences built from the rows after the door has served them, so that a page or a station
+reads her key in the words as in the rows; or the station named by her key where the deck has not
+had her name, where the sentence is made for a page or a station.
+
+## 5. Nudge 291's additions
+
+- **(a)** A key that no longer answers (she lost and raised again) is refused in the words of a
+  name nothing in sight answers to: `tests/test_sail_keys_named.py`. Primer 15 says a key lasts
+  while she is held in sight.
+- **(b)** The last report's "given one at its loading" was loose: a save without a salt has one
+  drawn at the first key served from it or at its next save, whichever comes first, and keeps it.
+  The keys' module says so.
+- **(c)** Primer 20, the director's words in a mouth: what is said aloud is heard as said, a name
+  or an id in the words reaching the log and the page as spoken.
+
+## 6. Found, not mended: a hull made in play is blind to sail for up to a minute
+
+A hull made in play (`crews.CrewedWorld`, the launch hoisted out, a far ship crewed) makes her
+first look in `World.__init__` before her view of the sea (`HullView`) is hers, so she raises the
+land and no sail until the next minute's turn. From the launch, for the first 30 s, `the
+strangers` said "no sail in sight" with the brig four cables off. Not mended here: every crewed
+hull's first look would raise its sails sooner, writing "Sail ho!" lines and drawing the lookout's
+numbers earlier, which can move pinned days. Proposed as a hash of its own with the long days.
+
+## 7. Rule 1's runs
+
+All with the tree on the path (`freesail.__file__` printed), on 69428479, 28b04896, cb95f4c2
+and dda7152a as named. Python 3.13 here.
+
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree at
+  6712ea9c, dda7152a, 7665bba4 and b9d03507.
+- **The tests added or changed, and the files of the code changed, fast tier** (four workers):
+  - the boat's and the naming files (`test_boat_hull`, `test_between_hulls`,
+    `test_company_moved`, `test_ship_changed`, `test_boat_director`, `test_boat_towed`,
+    `test_aboard_another`, `test_captive`, `test_boat_names`, `test_sail_keys_named`): 299
+    passed on 66bb8647, after three of `test_company_moved` failed on 1234963d (the errand to the
+    Fly named "the topsail schooner": mended by keeping her name where the order named her);
+  - twenty-four more (the keys' four, the follow's, the quoted forms' four, the lookout, the
+    console, the observer, the knowledge, the server, the ports, the director, the held work, the
+    world orders, the practice lookout, the far hail, the brig, the replies placed, the outside
+    door, the door that follows, the agent API): 514 passed and 1 failed on 1234963d, the boat
+    sent to the brig bearing E pinned on "Lynx" in the words (mended old beside new, 69428479);
+  - after 28b04896: the naming and boat files and the knowledge, 179 passed.
+- **The slow tests of the code changed** (`--slow -m slow`, six workers, on 69428479): the 43
+  files whose subject is the code changed (the doors and `tools.call`; the lookout and the names
+  of sails; the boats and their errands; the save, the replay and the checkpoint; the server and
+  the console): 166 passed and 1 failed, `test_knowledge`'s player aboard another ship in his own
+  boat ("Pulling for the X": the same mend, 28b04896); after it that test passed, and the boat's
+  eleven files' slow tests, 32, passed on 28b04896.
+- **The cruise's twelve hours scanned** (the keys' slow test, nudge 287 (e)): 1 passed in
+  1,248.5 s (20 min 49 s) on one worker, with another tree's tests running beside it.
+- **The browser's files** (rule 1, nudges 276 and 278), fast and slow, four workers, on
+  28b04896: `tests/test_ship_gl.py`, `tests/test_harbour.py` and `tests/test_page_keys.py`, 120
+  passed in 173 s.
+- **The browser plans** (nudge 290's new rule 1), `tests/test_browser_probe.py --slow` on
+  28b04896: 13 passed in 264 s, every plan met, `boat-and-visitor` among them.
+- **Planted faults:** section 2 (the plan, old and new), section 4 (the guards) and section 1
+  (the moved pins, old tree and new): each caught.
+- **After the push check's failure (cb95f4c2, the pace's row), and on the last merge
+  (dda7152a):**
+  - the pace's, the doors' and the keys' files on cb95f4c2 (`test_crews`, `test_wardroom_doors`,
+    `test_server`, `test_settings`, the keys' four, the follow's, truth 83): 150 passed, the
+    cruise's twelve hours scanned among them (run because a node was named);
+  - truth 89's plants on cb95f4c2: the pace's `vessel` left out, the table's left out, and the
+    old test on the mend, each failed as section 4 says;
+  - the trunk's new and changed files on dda7152a (`test_extra_stores`,
+    `test_boarding_checkpoint`, `test_replies_placed`, `test_fight`, `test_checkpoint`,
+    `test_replay`, truth 7-606) with `test_crews` and the keys' named, guards' and follow's
+    files: 224 passed;
+  - lint and format on the whole tree at dda7152a pass;
+  - the browser's files, fast and slow (`test_ship_gl`, `test_harbour`, `test_page_keys`), on
+    dda7152a: 120 passed in 129 s;
+  - the browser plans, `tests/test_browser_probe.py --slow`, on dda7152a: 13 passed in 236 s,
+    every plan met, `boat-and-visitor` among them.
+- **Not run here:** the fast tier whole (the push check's), and the slow tests that reach the
+  changed code only through a saved game or a sighted sail in passing (the nightly run's).
+- **Carried fault 146:** truth 7-284 on Python 3.13, a count on the trunk now; not among the
+  files run here.
+- **On b9d03507** (the primer's two lines since dda7152a, and records): every test file that reads
+  the primer's text or its list, `test_in_world`, `test_primer` and `test_grammar_book`, passed
+  here before the push.
+- **The check on b9d03507 is green** (run 50897663591, Linux; three shards):
+
+| Shard | Passed | Skipped | Expected to fail | Time |
+|---|---|---|---|---|
+| 0 | 3,239 | 16 | 1 | 44 min 34 s |
+| 1 | 4,500 | 16 | 0 | 35 min 30 s |
+| 2 | 3,350 | 7 | 0 | 1 h 7 min 50 s |
+
+  - **It was dispatched by hand, not by the push:** the last two pushes changed documents alone, and
+    `ci.yml` passes over a push of documents (`paths-ignore`), so nothing ran on them. The workflow
+    and its three shards are the push's own; the Windows job was left out, as on a push.
+  - It was let run to its end.
+
+## 7a. Why the two earlier checks were red
+
+Read from the checks' own logs.
+
+| Check | Hash | Shard | Test that failed | Cause | Mended |
+|---|---|---|---|---|---|
+| 50412220904, 18 December | 6712ea9c | 0 | `test_in_world.py::test_the_primer_is_in_world[20-the-director.md]` | my line on `follow` said "the owner's word of December 2026": a primer names no owner and no such date | a3d6ebf9 |
+| the same | the same | 0 | `test_in_world.py::test_the_primer_is_in_world[26-the-boat.md]` | the same words in the boat's chapter | a3d6ebf9 |
+| the same | the same | 1 | `test_crews.py::test_truth_89_a_fake_captain_on_another_ship_keeps_her_through_the_doors_across_the_switch` | the stations table's row for another ship is keyed now (nudge 287, (a)), and the truth looked for it by her name; the pace's row of the same station still named her | cb95f4c2: that row keyed too, and the truth finds both by her key |
+| 50421463780, 19 December | dda7152a | 1 | `test_in_world.py::...[26-the-boat.md]` | as above, not yet mended | a3d6ebf9 |
+| the same | the same | 2 | `test_in_world.py::...[20-the-director.md]` | as above, not yet mended | a3d6ebf9 |
+
+- **What changed, so that they pass now:** the two lines say it in the world's words ("in play it
+  is the director's alone"), and the pace's row carries the ship's id for the door to key. No test
+  was loosened: `test_in_world.py` is untouched; truth 89 asks what it did, by her key where it
+  asked by her name, and fails with either row's id left out (section 4).
+- **What I do otherwise since:** a document I touch is a file I touch, and every test that reads it
+  is run before a push; and each shard of a red check is read before the next push.
+
+## 8. Readers
+
+**My own independent reader counts as one (nudge 284);** the keys touch the save, the shared
+core, and mend tests, so a second is the lead's. It read b54ef6d0 against the eight claims with
+scripts of its own, the tree unchanged, and ran the plan headless (met).
+
+**Mended on its word (1234963d), each with a test that fails on b54ef6d0:**
+- **Finding 3 (must): the boat's errand named her.** `send the boat to the brig with the master`
+  served "The launch away for the X", "alongside the X", "Mr Harvey went aboard the X", and the
+  reading `the boat` "away to the X". Now as the deck makes her out, through the whole errand, and
+  the boarding line in the log of the deck he left likewise.
+- **Finding 4 (must):** `come alongside` a brig with no captain of her own was refused in the
+  owner's words ("Nancy has no captain of her own to be seated for ..."). Now: "The merchant brig
+  has no captain of her own to receive a visitor; there is no going aboard her."
+- **Finding 6 (should):** the harbour's launcher took `--follow` and dropped it. It passes it.
+- **Finding 7 (may):** a name had was matched inside a word (the Ant in "a merchant brig"). A
+  whole word now.
+- **Finding 8 (may):** a ship given the player would have been named to another hull's station.
+  His own decks alone now.
+- **Finding 9 (may):** `where am I` said "pulling for the ship" while she pulled for the brig; the
+  console's help still taught `follow "the ship"`. Both mended.
+
+**Not mended, for the lead to rule:**
+- **Findings 1 and 2 (musts by its measure): the door's refusal can still be told from the
+  game's in many order shapes.** The door finds the name or id anywhere in the line and answers
+  in the lookout's words for that word alone; each order shape answers an unknown name its own
+  way. Its comparisons, a real name not had against "Qwerty":
+  - a bare name: the door's refusal against "'qwerty' is not an order this ship understands";
+  - `give chase to the X`: 'x' against 'to the qwerty';
+  - sail words after the name: 'x' against 'qwerty on the starboard bow';
+  - `hail the X: what ship is that`: the door's against "A hail is the lookout's ...";
+  - `the bearing of the X`: a refusal against the reading "The bearing of the Qwerty: not in
+    sight";
+  - `send the boat to the X with the master`: refused, where the Q is taken as a shore errand;
+  - `pull for the X`: the lookout's words against "No sail or shore answers to 'q'; say ...".
+  What held: `chase the`, `make out the`, `the glass on the`, `come alongside the` (bare), and the
+  private signal's two forms.
+  This is the keys' design since nudge 253 (the door answers for the game), not this hash's; this
+  hash narrows it (the quoted form, the signal's refusal, the boat's). Patching each shape's words
+  would not close the class. **A road that would:** the door gives the game the order with the
+  guessed word put out of reach (a made word of the same shape that nothing answers to), and
+  serves the asker the game's own answer with his word put back, so that every shape answers as
+  it does any unknown name, by construction. It would put that made word in the game's log and
+  journal where the door now keeps the guess out of them (nudge 256's "a refused guess stays the
+  asker's own"), so it is the lead's to rule before it is built.
+- **Finding 5 (should): `world: follow "<ship>"` at the page's order line still follows.** It is
+  the owner's world order, the director's own channel, typed at his page; kept as the director's,
+  as the primer's chapter 20 now says. Its refusal for a ship not on the sea names every ship, as
+  every owner's world order's refusal does: the owner's, who knows them.
+
+**What it found held:** from the launch the brig is taken by her kind, her bearing and the side by
+the wind, and over the whole pull no "X" nor her id was served until he was aboard her; `come
+alongside` a name nothing answers to is refused in the lookout's words, as at the door; the hail's
+fallback and the signal's refusal quote alike; `to leeward` and `to windward` chose right in two
+scenes; the page's plain `follow`, the console and `/api/driver` refuse in words naming no ship;
+a shared key gives neither; a mapping's keys are keyed, and the ':', '/' and '#' split mangles
+nothing it found; the plan met.
+
+## 9. Beside the keys: nudge 293, built in hash D for step 9's hash
+
+Small, so built: `pkg-135-sea` at c418ff3e, pushed as a safe copy (its run cancelled), to go
+in step 9's hash.
+- **The view.** The coast's ask meets a heights tile it cannot read (a `ChartError` on its first
+  read: damaged, or listed and not on the disk) and draws that tile's coast as the stand-in
+  shore, never open sea: each block the coast reads lies within one tile, and a block not read
+  is the chart's own land with no height built. The coast served carries the files' words, "The
+  game's files want mending (a heights tile of layer 1s is damaged): the land's heights there
+  could not be read, so that coast is drawn as a low, even stand-in shore.", naming the layer
+  and not the tile, whose name is its corner in arc-seconds and so a place. The page says them
+  once, on the panel's notice line, and not in the log.
+- **The lookout.** She reads no heights tile in this tree: the chart's features and the coast's
+  outline only; the coast view alone reads the heights. Her truth: a world made on a spoiled
+  copy from the start raises the land line for line as on the whole chart, an hour off
+  Cartagena. So nothing is hers to say; when her reading comes to the heights (step 14), the
+  truth holds her to the outline there.
+- **Truths:** two in `tests/test_coast_in_sight.py` and one in the browser's
+  `tests/test_ship_gl_ships.py`, each on a copy of the chart with tiles spoiled by a byte
+  flipped, never `data/`. Six plants, each caught: the ask's error not caught (it died); open sea
+  where the tile is; the tile named in the words; the page not reading the words; the page saying
+  them at each ask; the lookout reading the heights (it died).
+- **Runs:** hash D's touched files, fast and slow (the coast, the payload, the ships' browser
+  file, the heights): 100 passed.
+- **The stand-in's two pictures** (nudges 292 and 293), on `pkg-135-sea` since a99e4512:
+  `docs/design/pictures/package135-step7/s7-6-stand-in-close-in-by-day.webp` and
+  `s7-7-stand-in-at-a-landfall.webp`. Off Cabo Tiñoso by day, the land beyond her, from low by
+  her. Close in (two kilometres): the shore a low even band, the cape a plain rounded rise at its
+  height, a shade hazier than built land. At a landfall's distance (fifteen kilometres): nothing
+  of it shows, lost in the view's haze. My reading: close in it reads as a low coast with a
+  headland; at a landfall the haze takes even the cape, which a lookout would still raise. Off
+  Falmouth, where the reader saw a level grey band, every cell I was served was built land and
+  none the stand-in; the reader's place and hour would tell whether the band was the stand-in.
+
 # Package 135, the sails' keys named under stage 1, the painter's pictures keyed (report)
 
 The pilot's builder, 18 December 2026, for the lead. Nudge 270 brought the owner's stage 1
