@@ -118,7 +118,9 @@ def hail_order(world: Any, who_words: str, words: str) -> tuple[str, str, dict[s
         lookout = getattr(world, "lookout", None)
         if lookout is not None:
             raise OrderError(lookout.sail_refusal(who_words, float(world.ship.heading), world))
-        raise OrderError(f"Nothing in sight answers to '{who_words}'; the strangers are listed.")
+        from freesail.world.lookout import quoted_words
+
+        raise OrderError(f"Nothing in sight answers to {quoted_words(who_words)!r}.")
     here = getattr(world, "position", None)
     if here is None:
         raise OrderError("She sails alone: nobody to hail.")

@@ -2565,7 +2565,9 @@ def _goes_aboard_by_the_boat(world: Any, name: str, to_words: str) -> tuple[str,
     if dealings is None:
         raise WorldOrderError(f"the {hull_name(here)} has no boat to send")
     try:
-        text, data = dealings.send_boat_to(target, [person], [], by_the_director=True)
+        text, data = dealings.send_boat_to(
+            target, [person], [], by_the_director=True, said=hull_name(target)
+        )
     except OrderError as e:
         raise WorldOrderError(str(e).rstrip(".")) from None
     return text.rstrip("."), {"person": person.name, "ship": str(target.id)} | data

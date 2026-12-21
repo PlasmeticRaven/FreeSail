@@ -30,7 +30,8 @@ Driver commands (not ship orders, not journaled):
     state           print a summary of the ship and the weather
     follow SHIP     the drivers follow her hull: her readings, her log, her chart (the
                     player's ship by her name or 'the ship' to come back; in a world with
-                    no ship of the player's, `follow nobody` gives the view back)
+                    no ship of the player's, `follow nobody` gives the view back); out of
+                    play but in a world with no ship of the player's, or with --follow
     look at WHERE   in a world with no ship of the player's (ship: none): the observer's
                     view moved to a position (49 50 N 5 30 W) or a place of the chart
     muster          muster the crew: the watch bill, station by station
@@ -465,9 +466,11 @@ class Console:
         lockstep: bool = False,
         replay_anyway: bool = False,
         free_running: bool = False,
+        follow: bool = False,
     ):
         self.world = world
         self.replay_anyway = replay_anyway  # `--replay-anyway` given at the start
+        self.follow_on = bool(follow)  # `--follow`: the drivers' follow for a trial (nudge 287)
         self.compression = clamp_compression(compression)
         self.world.compression = self.compression
         self.lockstep = lockstep
@@ -651,7 +654,13 @@ class Console:
             else:
                 self._print(f"Advanced {n} ticks to {self.world.clock.stamp()}.")
         elif cmd == "follow":
-            # the drivers follow a hull (package 84, step 10; 82's §11): a driver's line
+            # the drivers follow a hull (package 84, step 10; 82's §11): a driver's line, out
+            # of normal play but for an observed world and `--follow` (nudge 287)
+            from freesail.ui.server import FOLLOW_REFUSED, follow_allowed
+
+            if not follow_allowed(self.world, self.follow_on):
+                self._print(FOLLOW_REFUSED)
+                return True
             try:
                 e = self.world.follow(" ".join(args))
                 self._print(e.text)
@@ -746,7 +755,16 @@ class Console:
             if e.data.get("result") == "refused":
                 self._print(e.text)
         else:
+            # at the door (carried fault 127): a sail's key taken into the lookout's words; her
+            # id, or a name the deck has not had, refused to the asker alone (`door_order`)
+            from freesail.api import sail_keys
+
             seat = getattr(self.world, "player_seat", None)
+            line, guess = sail_keys.door_order(self.world, line)
+            if guess is not None:
+                actor = seat.order_actor if seat is not None and not seat.agent.released else None
+                self._print(sail_keys.refused(self.world, line, guess, actor or "captain").line())
+                return True
             if seat is not None and not seat.agent.released:
                 # the player's seat at a station (package 40): the line is the owner's
                 # where it is his, the seat's otherwise, judged by its authority
@@ -1088,7 +1106,8 @@ ABOARD_HELP = (
     "the ship the player is aboard, by her name (package 82, item 2): the drivers follow her "
     "hull from the start, his orders are hers and he is her captain at the prompt (or at "
     "--seat's station of hers); his own ship is left as she lies, under her rules captain "
-    "by her intent where the scenario gives one; 'follow \"the ship\"' brings him home"
+    "by her intent where the scenario gives one; 'follow \"the ship\"' brings him home "
+    "(a trial's run, with --follow: the drivers' follow is out of normal play)"
 )
 
 
@@ -1200,6 +1219,11 @@ def main(argv: list[str] | None = None) -> int:
         help="hold the clock while a model's door has the floor (spec M4 §13)",
     )
     ap.add_argument(
+        "--follow",
+        action="store_true",
+        help="give the drivers' `follow <ship>` back, for a trial or a test (out of play)",
+    )
+    ap.add_argument(
         "--consent-records",
         help="where the consent records are read and written (default docs/agents/consent)",
     )
@@ -1254,6 +1278,7 @@ def main(argv: list[str] | None = None) -> int:
         lockstep=args.lockstep,
         replay_anyway=args.replay_anyway,
         free_running=args.free_running,
+        follow=args.follow,
     )
     if scenario_file is not None:
         from freesail.world.scenarios import guard_lines
