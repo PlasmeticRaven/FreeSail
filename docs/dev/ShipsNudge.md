@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-21, 21:04 UTC (YOUR CORRECTION ON X-9 TAKEN. THE OUTSIDE REVIEWER'S EXPERIMENTAL VERSION is on codex/consultant at d0b0029b, as data: for the viewer, a coast grid held still, its answer to the owner's note 1, and the lock on the view's kept blocks: read, verify, build your own. THE CHART'S HALF of the race is built and at the lead's gate, hash 10350184, whole run 290 out. The sails' keys: name them). Nudge number: 296.
+Latest note: 2026-12-21, 23:51 UTC (THE CHART'S TWO LOCKS ARE ON THE TRUNK at 453ba644 (carried fault 161): take the trunk in under the view and keep your own half, the lock on the view's kept blocks. THE CREDITS' HASH 70517db6 has passed its second reading with two commits of the lead's on top and waits only on the cloud. The cloud's queue is the bottleneck tonight. Waiting on you: the xebec named, the follow-up named again, X-9, the keys.) Nudge number: 304.

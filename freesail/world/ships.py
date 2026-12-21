@@ -1621,7 +1621,7 @@ def port_course(world: Any, vessel: Any, port: Any, via: str = "") -> list[tuple
     chart has no track, in by the port's track from the sea to its road and its anchorage,
     the whole under the land guard (`land_crossing`); raises ValueError in words when a leg
     crosses the land, naming the way by marks."""
-    from freesail.world.brains import _plan_of_legs
+    from freesail.world.brains import _plan_of_legs, berth_figures_of
     from freesail.world.captains import Planner, read_intent
 
     here = vessel.position
@@ -1630,7 +1630,10 @@ def port_course(world: Any, vessel: Any, port: Any, via: str = "") -> list[tuple
     departing = lying.id if lying is not None and lying.id != port.id else ""
     words = f"bound for {port.name}" + (f" via {via}" if via else "")
     intent = read_intent(world, words)
-    legs = Planner(world).legs_for(intent, here, departing)
+    # her figures, so that a ship lying arrived in the port she is ordered for comes to an
+    # anchor where she lies and is not sent to sea and back (fault 135, the lead's ruling of
+    # 18 December, 22:34 UTC)
+    legs = Planner(world).legs_for(intent, here, departing, berth_figures_of(vessel))
     # the port she weighs from: its anchorage is where she lies, not a mark to anchor at
     # (Torbay's track to sea begins at Brixham road); and the plan ends at the first anchor
     # in the port she is bound for (a track whose road follows its anchorage)
