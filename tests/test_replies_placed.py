@@ -620,7 +620,7 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
     del journal[2:]
     assert load(d)[2] == (
         "The Amazon's officer of the watch: from Morning watch (04:00), tick 35; 32 entries "
-        "differ, of 2 written in play."
+        "differ, where the play wrote 2."
     )
     # (vi) what the replay notes of a reply, where the log does not part, is no parting: a
     # reply given again inside a stand-by with no turn open, one never given, one given

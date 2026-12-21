@@ -170,7 +170,7 @@ At the refused order that led to it, where the replay refused an order of the vi
 
 Up to three later partings are said after the first.
 
-"387 entries differ, of 156 written in play" reads "387 entries differ, where the play wrote 156".
+"387 entries differ, of 156 written in play" reads "387 entries differ, where the play wrote 156". One words pin moves with it, in 7-905 i: "32 entries differ, of 2 written in play." is "32 entries differ, where the play wrote 2." Where no more differ than were written the sentence is as it was.
 
 ### 9.4 The process-wide set, gone
 
