@@ -50,7 +50,8 @@ LOW = "low"  # the cockpit, the magazine, the wings
 
 # A gun deck is covered when the decks above it lie over more than this share of its length...
 COVERED_SHARE = 0.5  # JUDGEMENT: the frigate's quarterdeck and forecastle cover seven tenths
-# ...with at least this headroom, so that a poop's step (the polacres' 1.1 m) covers nobody.
+# ...with at least this headroom, so that a deck raised a step covers nobody. No file of today
+# turns on it: the share alone decides every one of them.
 COVERED_HEADROOM_M = 1.6  # JUDGEMENT: the least a gun is served under
 
 # The gun decks a deck above may cover, from below, and every deck in its order.

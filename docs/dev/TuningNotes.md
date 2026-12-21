@@ -47202,7 +47202,7 @@ These are for the lead's reader to pass.
 
 | Figure | Value | From |
 |---|---|---|
-| `places.COVERED_SHARE`, `COVERED_HEADROOM_M` | 0.5; 1.6 m | JUDGEMENT: the frigate's upper deck is seven tenths covered, the polacres' quarterdeck a step of 1.1 m |
+| `places.COVERED_SHARE`, `COVERED_HEADROOM_M` | 0.5; 1.6 m | JUDGEMENT: the frigate's upper deck is seven tenths covered; no file of today turns on the headroom |
 | `hits.LOT_REACH_M`, `LOT_FLOOR` | 5 m; 0.02 | JUDGEMENT: under two of a frigate's gun intervals; Douglas 1829 p. 125 on splinters |
 | `hits.LOT_TOPMEN` | 2.0 | JUDGEMENT: the topmen, for a hit aloft |
 | `hits.LOT_BELOW_FLUSH_ABOVE_WATER` | 1.0 | JUDGEMENT, the lead's ruling of 21 December |

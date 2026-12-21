@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import collections
 import math
+from types import SimpleNamespace
 
 import pytest
 
@@ -170,6 +171,19 @@ def test_truth_7_1062_a_cutters_guns_crews_are_on_the_deck_her_side_shelters():
 def test_truth_7_1063_below_is_read_from_her_own_decks(file, covered):
     """Which gun decks are covered, by each ship file's profile."""
     assert places.covered_decks(load_ship(f"{SHIPS}{file}.yaml")) == covered
+
+
+@pytest.mark.parametrize(("above", "covered"), [(1.4, set()), (2.0, {"upper"})])
+def test_truth_7_1063_b_a_deck_raised_a_step_covers_nobody(above, covered):
+    """A hull made for the rule: a deck the whole length over her guns, at a step's height and at
+    a deck's."""
+    lines = (
+        ("upper", ((-10.0, 1.0), (10.0, 1.0))),
+        ("quarterdeck", ((-10.0, 1.0 + above), (10.0, 1.0 + above))),
+    )
+    profile = SimpleNamespace(decks_m=lines, ports_m=(("upper", ()),))
+    ship = SimpleNamespace(spec=SimpleNamespace(hull=SimpleNamespace(profile=profile)))
+    assert places.covered_decks(ship) == covered
 
 
 class Counted:
