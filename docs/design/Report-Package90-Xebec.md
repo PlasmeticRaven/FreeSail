@@ -1725,3 +1725,119 @@ seconds, `reduce sail`. It is accepted, and the work begun is `take_in_lateen` o
 
 **The lead's to rule:** whether the follow-up waits for this, or the mend comes in a hash of its
 own before the gate. Her own runs go on meanwhile.
+
+### 46. For her naming: 81469f95, waiting on its push check alone
+
+**The hash will be 81469f95** on `…/pkg-90-xebec`, named in the next entry when its push check is
+green and its skips are read: her files with the engine's words' follow-up
+(c8934de7) and, as the last act, the trunk at 8225513b. What follows it on the branch is this
+report alone. **It carries §45's regression of the follow-up, on her two files.** As ruled in nudge
+303 (after 301, which had put it in X-9's hash): the follow-up goes back to the engine, and the mend
+comes in its next naming. X-9's hash then takes in both this hash and the new follow-up. The lead
+stages X-9's hash alone, gives it one whole cloud run, and merges all three in one sitting, so she
+never rests on the trunk with the fault. §15.3 says what serves meanwhile: `belay that`, then `take in
+the mainsail`.
+
+#### 46.1 Is anything of hers the shared core? (nudge 299)
+
+Not her ship. Read from her diff against c8934de7 and 8225513b, item by item, by rule 5's list:
+
+| What she changes | Shared core? | Why |
+|---|---|---|
+| `tests/conftest.py`, `EVERY_HULL_TESTS`: three names, and one comment | **Yes, by the letter** ("`tests/conftest.py`'s lists") | Three every-hull tests renamed because she is on the tree (`..._twenty_six_files_...`, `..._with_no_reef_are_the_xebecs`, `..._says_what_sweeps_she_carries`). The same three tests carry the `every_hull` mark as before. No entry is added or dropped, and no shard, marker or dealing code is touched |
+| `tests/timings.csv`: one row's name | **Yes, by the letter** (how tests are dealt) | The first of those three, its 0.81 s carried across |
+| `test_every_test_gives_a_wind_its_speed_through_the_units_function`, in `tests/test_lateen_whole.py` | **The lead's to say** ("guards") | It reads the source of every Python file under tests/ and fails if one gives a wind a bare figure. So a later hash can fail it from any test file. It changes nothing about how any other test is found, dealt, run or judged: its effect ends at its own pass or fail |
+| "Gains nothing" at 0.5 m (`GAINS_NOTHING_M`), and the air helpers beside it (`_eased_to_her_air`, `_hove_to_in_her_air`, `_lain_to`, `_filled_and_ground`) | No | Mended tests in their own file, rule 6. No other test file imports any of them |
+| Her rows and counts in the 19 other test files she changes | No | Rows. One table is read by a second file: `LOWEST_LEE_PORT`, by `tests/test_known_truths.py`, which gains her case |
+| `freesail/world/ships.py` and `captains.py` | No | Rows of `DESCRIPTIONS`, her names, and `SIZE_RANK`. Nothing draws at random over them. The harbour's list of ships and a refusal's list of names grow by her three |
+| Her four data files, her module, `audit-known.yaml`'s count | No | A ship, her people, her generator, and one ceiling (24 to 26) |
+
+Time, the world's shared state, the physics, saves, checkpoints and replay, shared fixtures
+(`tests/rig_fixtures.py`, `tests/fixtures`), the workflows and the dependencies: **nothing of hers
+touches them.** I said "shared core" in §38.6 on the guard, conftest's names and the mended
+bound together. Exactly: two renames by the letter, one guard for the lead to say, and the bound
+not at all.
+
+**Mended tests, which want two readers whatever is decided above:** the bound and its helpers, the
+two renamed guards whose claim changed with her (`tests/test_lateen_gale.py`,
+`tests/test_sweeps.py`), the fit's pickled keys (`tests/test_bill_marines_and_flag.py`), and the
+viewer's three asserts that read `NO_HEAD_SAIL` (§16).
+
+#### 46.2 Readers
+
+My independent reader read 10a89a66 and 0bc8591e. Its eleven findings, and what was taken, are in
+§39. **Since it read,** and so for the lead's reader: 9322189d (its findings taken: the guard
+widened), 43e25715 (three every-hull guards), 253d86f0 (the bound one rule for every ship),
+0cf07728 (her pins on the follow-up), and the merges.
+
+#### 46.3 The bound, with both figures
+
+0.5 m in the half hour, for every ship's case (nudge 290). The least gain that fails, old then new:
+the polacre 0.202 and 0.702 m; the xebec probe in her air 0.146 and 0.646 m; the xebec probe in 2 knots,
+failing as built, and 0.321 m. The fault it guards is caught on every case by time and by the
+waiting line.
+
+#### 46.4 What moves of hers on this hash
+
+- **By the follow-up:** her three pins and two guard rows, old beside new in the tuning notes.
+- **Her figures:** none. Her seven manoeuvres are 450, 576, 569, 965, 290, 271 and 970 s.
+- **Her weighing** (Groix road, 12 kn, both files): she pays off at 1,477 s, hoists her three
+  lateens, and is "Under way on the starboard tack, under the foresail and the mainsail and the
+  mizen … full and by" at 1,706 s. Old: "under the jib", no sail set, going astern.
+  - She is then "full and by" at 111° off the true wind and 5.1 knots, an hour on. That is X-9.
+- **`lie a-try`** now names `scud`. `set the storm canvas` says it once and names the shift.
+
+#### 46.5 Her tacks are measured before X-9
+
+Every tack and missed stays of hers here is from before X-9 (§44). **She misses stays when tacked
+from far off the wind:** 15 of 16 from about 107° off, and none of 48 from 56° to 72°, in the
+owner's wind of 15 knots (the coordinating session's scratch runs, not mine). X-9 mends that, in
+the engine's next hash, and gives her figures again.
+
+#### 46.6 Rule 1's runs, on 81469f95
+
+- **Lint and format:** ruff clean, every file of hers formatted; no CR. The generator writes 26
+  files and 0 differ; `tools/check_viewer_guns.py` is clean.
+- **The tests I added or changed,** fast tier: the 19 other files and her own, with truths 7-190,
+  7-700 and 7-701 from `tests/test_known_truths.py`. **3,583 pass, none skipped.** The rest of that
+  file runs in the push check.
+- **Her slow set** (`--slow`): the every-hull tests that take her in, the berths' search at 12 ports,
+  and her two heave-to guard rows. **239 pass, none skipped.** The three tests that failed on
+  her branch without the follow-up, as its report has it (read at 377815e8), are among them: they
+  were mended in 43e25715 (§41).
+- **The browser's three files,** both tiers: **122 pass, none skipped.** **The browser plans** with
+  their slow tests: **13 pass, none skipped.**
+- **Her gale day, her words and her seven manoeuvres** sailed twice, on the follow-up alone and with
+  the trunk in.
+
+#### 46.7 Her pins that quote the engine's words (nudge 303, for X-9's builder)
+
+Any of these the new follow-up moves is moved old beside new in X-9's hash. By test name:
+
+| Test | What it quotes |
+|---|---|
+| `tests/test_xebec.py::test_truth_7_1020_7_1021_each_xebec_is_told_her_last_lateen_and_the_order_that_serves[xebec]`, `[merchant-xebec]` | The refusal at her last lateen, whole, twice: `XEBEC_LAST_SAIL`, and `XEBEC_LAST_SAIL_SHIFTED` after the first shift. **The likeliest to move, if `scud` is named there.** It also quotes "Took in the mainsail; brailed up to its yard.", the same of the foresail, "Shifted the mainsail; the small mainsail bent", and at the end "there is nothing in this ship it applies to." |
+| `tests/test_xebec.py::test_her_heave_to_is_refused_in_words` | "She will not lie to under her lateens: there is no sail to bring her to; 'scud' runs her before the wind instead.", whole; and that `scud`, given next, scuds her |
+| `tests/test_heave_to_guard.py::test_each_of_todays_files_heave_to_is_said_as_it_was[xebec]`, `[merchant-xebec]` (slow) | The same line, in `HEAVE_TO_LINES` |
+| `tests/test_sweeps.py::test_every_committed_ship_says_what_sweeps_she_carries[xebec]` | Her sweeps' refusal, whole, in `CARRIES_SWEEPS`. **It moves with the mend below**, as do the other ships' cases of "her file lists none", which are the engine's |
+| `tests/test_xebec.py::test_her_mizen_is_hauled_aft_in_stays_and_eased_as_her_head_crosses_the_wind` | The opening "Shifted the mizen" alone. X-9 may move its times and angles |
+
+- **The named order in the truths:** the test gives next the last order the refusal names, by
+  `tests/test_shorten_sail_refusal.py`'s `NAMED`, which wants the refusal to end "; '…' takes it in."
+  If `scud` is named after it, that pattern finds nothing and the truth fails there too.
+- **X-9 will move by measure, not by words:** `TACK_AND_WEAR_S` and the trader's 970 s wear, in
+  `tests/test_xebec.py`.
+
+#### 46.8 A seaman's sentence for sweeps that can't yet be worked: a suggestion
+
+The lead's reader finds "working them is not yet in the game" and "her file lists none" out of the
+world's voice. The engine mends it. Mine, for the engine to take or not:
+- **A ship with sweeps:** "Her sixteen sweeps, three men to each, are kept lashed inboard this
+  cruise; in a calm she lies at her drift till a wind comes."
+- **A ship with none:** "She carries no sweeps." **As fitted:** "She carries no sweeps as she is now
+  fitted."
+
+It says what she has, that they won't be worked, and what she does instead, and gives no reason,
+because the ready ones are untrue of her. Her people's sheet posts her soldiers "at the sweeps by
+the bill", so she can't say she has no hands told off for them; and her hull's note has the sweeps
+"between her ports".
