@@ -6278,3 +6278,130 @@ Finding 6's docstring and guard are mended there too. Finding 1 is a regression 
 **The commit that holds these findings** is the one that adds this section to `claude/pkg-90-xebec-words`. The one after it names its hash.
 
 The findings above are held by `c376d0d1` on `claude/pkg-90-xebec-words` (the commit before this line's).
+
+## The words' follow-up is named: `c8934de7` on `claude/pkg-90-words-lateen`, the trunk `34498c38` merged as its last act (nudges 285 to 298) (2026-12-21, 22:35 UTC)
+
+**Named: `c8934de7`.** It is one hash, cut from the words' hash `b9e0762d` with that hash's report commits above it, and it replaces `b9e0762d` at the gate (nudge 287). Its commits:
+- `855c20a6`: the first reader's findings on `b9e0762d` and the xebec's four;
+- `96ecd130`: the xebec's §38.7, which nudge 290 took into this hash;
+- `74797821`: this hash's own reader's findings on `96ecd130`, each taken, with the station gale's digest, which the long days moved;
+- `12b521c5`: the trunk `5e05418f` merged, package 148's follow-up in it (`agents/remote.py`, `ui/harbour.py`, `world/knowledge.py`), no file this hash touches;
+- `3a07b633`: the trunk `1950c039` merged (nudge 293). While `12b521c5`'s push check ran, the trunk took package 138's replay words and carried fault 142's mend. The one conflict was two appended sections of `docs/dev/TuningNotes.md`, both kept, this hash's first and the trunk's after;
+- `c8934de7`: the trunk `34498c38` merged as the last act, records alone since `1950c039` (read file by file).
+
+**The trunk it holds is `34498c38`, and none later.** The trunk has moved since, with code. By the ship session's word it is not merged again here: the lead stages it on the trunk as it then is, and the ship session found it merges into `1a4b2489` with no conflict.
+
+Every change is in `docs/dev/TuningNotes.md`, under "Package 90, the words' follow-up", with its measure old beside new.
+
+**What it mends.** Each is said from the rig's own facts, and each order a line names is one she can carry out as she then stands, given next.
+- **The first reader's findings on `b9e0762d`:**
+  1. **Loose canvas:** a sail loosed, sheeted home or goose-winged is canvas aloft and work left. The brig's case is pinned to the trunk's (both topgallants clewed up), and so are the goose-winged topsail's words.
+  2. **An order in hand is never the order named,** on any road. A repeated `reduce sail` chooses the next lateen.
+  3. **Hove to, the sail she lies by is kept,** and is said so. It was met in two long days, below.
+  4. **Fault 94's line is read by her rig as built.** Measured first: a brig with every fore yard shot away was told `set plain sail` and had 0.95 to 1.79 kn of sternway after it. She is now told no order over the strong breeze, as before fault 94.
+  5. **The lines asked for alone never refuse.**
+  6. **The minor three:** the sweeps' words, the guard of more than one mast, and the dead-aft case now asserted.
+- **The xebec's four:**
+  1. **The warning at "ready about" by its cause:** her lateens shifted in stays, in a fresh breeze or more. It is warned once over 22 kn, carried in the order's own warning, and names her practice for stays, `leave the lateens in stays`, which the tack in hand reads.
+     - Measured on six files in six winds at seed 7, and in 240 tacks in gusts and shifts on the xebecs and the tartanes. Every one came round, and leaving the lateens was sooner every time.
+     - The tartanes gain a true warning.
+  2. **Her own canvas named** when her head comes through the wind, and at her weighing.
+  3. **`heave to` names `scud`.**
+  4. **`set the storm staysails` names her small lateens and the shift that serves.**
+- **§38.7, her builder's reader:**
+  - `get under way` hoists her plain sail's lateens once she has paid off. On her two files from Groix road, 600 s after "Under way": 0.76 kn and gathering way in 8 kn, 4.85 in 12, 6.07 in 15, 8.04 in 20, nothing aback. Before, she went 0.69 kn astern under no sail, said to be "under the jib".
+  - `heave to` and `lie a-try` read what she carries, so they name `scud` with her lateens furled.
+  - "The lateens" and "the small lateens" are understood.
+  - `set` of a sail bent in another's place names the shift that serves, in one line for a group.
+  - A lateen is shifted in its own words. Her foremost, shifted by the wind with no other sail before it, is told `bear away two points`, measured to keep her full where without it she was taken aback. It is said of a rig of lateens alone, under way, never hove to or at anchor.
+  - The gale's road offers her storm canvas at her last lateen.
+
+**What changed for today's ships** (each pinned old beside new):
+- the cutter's `set the storm jib`;
+- the frigate's `set the driver` and plain sail with the driver bent;
+- a set refused with a sail bent in its place, now naming the shift: the frigate's storm mizzen, the topsail schooner's storm trysail and storm jib, the cutter's trysail and storm jib, and the brig's storm trysail, each pinned word for word;
+- the group `set the storm canvas`'s words for the cutter, the smack, both schooners and the lugger, each naming its shift, which is carried out (found by this hash's reader);
+- the bilander's "topmast staysails", her two, newly understood (found by this hash's reader);
+- the polacre's and the tartanes' warning at "ready about": it names `leave the lateens in stays`. Every tick, end and time of the polacre's table is the same;
+- the frigate with her fore and mizzen yards shot away, told no order in 25 and 34 kn where `set plain sail` gave her 7.5 kn: the ruling for square rigs, silent where the line had served her (found by this hash's reader);
+- in two long days, the one refusal hove to.
+
+The resolver's new plurals are entered only where the plural named nothing before.
+
+**The fifteen pinned long days:** the words' hash (`b9e0762d`'s code) beside this hash's code, first at `96ecd130` and again with every mend of `74797821` on it.
+- Against `b9e0762d`, thirteen are the same.
+- Two moved by one line each, at the same tick with the same line counts: the station gale (1,750 lines) and the lee shore (1,591). At 25124 the standing order 'shorten sail lying to' was refused, hove to:
+  - old: "...; 'take in the main topsail' takes it in.", the topsail she lay by;
+  - new: "..., which it leaves on her; she lies to by the main topsail."
+- The station gale's digest moves, `8ac90700552d60f1` to `d9d5429cec85c15f`; the lee shore's is not asserted.
+- With `74797821`'s mends on it, all fifteen are the same as at `96ecd130`, line for line.
+
+**Does it touch the shared core (rule 5)? Yes.**
+- **The words' hash's own touches, as its reader listed them, carried with it:**
+  - a polacre's `ship.extra["hove_to"]`, said hove to by her way;
+  - `HeaveToScript`'s `off_was` and `swinging`;
+  - `band: False` in the watch line's data;
+  - two grammar verbs at level 1;
+  - the test helper `xebec_shape_doc`, which `test_shorten_sail_refusal.py` and `test_tack_reading.py` now import too.
+- **This hash adds, as its own reader lists them:**
+  - **state that can be saved:** a field on `TackScript`, `shifting_kn`, with a class default, so a tack saved before it reads as it did; and a key in an ordered tack's params, `stays_warned`, which a tack saved before it lacks and so reads as before;
+  - **the grammar:** the noun table gains the plurals of groups named alike, for every ship; a phrase that named something before is untouched;
+  - **an evolution's first line:** `data/evolutions/shift_sail.yaml` now takes `{how_shifted}` from the shift's own words;
+  - **`tests/conftest.py`'s `SLOW_TESTS`:** this hash's own three slow truths only;
+  - **the weighing's behaviour:** a ship whose cast hoists nothing now sets her plain sail's whole lateens. That is the xebec alone; no committed ship of the trunk's has such a rig.
+  - **Old saves** load and replay with the new words. On `96ecd130` a save holding `bend` or `unbend` of a whole lateen raised on load (its reader's finding 1); in `74797821` it does not. A tartane's tack in 17 kn or more gains a line.
+- **It touches** no time, no physics, no save or replay code and no dependency.
+
+**What I ran before naming (rule 1, with nudge 290's browser plans):**
+- **Lint and format,** on the tree of `3a07b633`, whose code `c8934de7` holds unchanged: `ruff check` passes, and `ruff format --check` finds 480 files already formatted.
+- **The tests added and changed, and the slow tests of the code changed,** with `--slow`, on this hash's code before the merge: 2,639 passed, 2 failed and 1 xfailed, in 31 files.
+  - The two were this hash's own new truths, still holding `96ecd130`'s words for the sail room ("each bent") and for the xebec's small mainsail ("The main small lateen ..."), which its reader's finding 7 moved. Both are moved, old beside new; `test_lateen_gale.py` and `test_canvas.py` then passed 59 of 59.
+  - The xfail is the trunk's own (package 37p's, in `test_catalogue.py`).
+  - The files run were `test_shorten_sail_refusal`, `test_lateen_gale`, `test_lateen_whole`, `test_tack_reading`, `test_polacre`, `test_tartane`, `test_anchor_words`, `test_lying_to_canvas`, `test_lying_to`, `test_heave_to_guard`, `test_sweeps`, `test_gale`, `test_staying`, `test_rig_words`, `test_lateen`, `test_words_and_waits`, `test_orders_m4a`, `test_crew_orders`, `test_settee`, `test_conftest_lists`, `test_anchor`, `test_orders`, `test_driver`, `test_ports`, `test_canvas`, `test_captains`, `test_catalogue`, `test_grammar_book`, `test_neufchatel`, `test_ship_loader` and `test_captain_trials` (the station gale among its trials).
+- **The station gale with its new pin** passed in that run.
+- **What the first merge could touch** (`5e05418f`), on its tree with `--slow`: 148 passed in 202 s, none skipped (`test_knowledge.py`, `test_outside_door.py` and `test_harbour.py`). The trunk's new code is the outside agent's door, the harbour's words and the knowledge table's names. `test_knowledge.py`'s guard reads every log kind written in the code, this hash's among them.
+- **What the last merge could touch** (`1950c039`; its code is `74abd6f6`'s: the replay's words, the fight on deck in a checkpoint, and the register of what play stores in a ship's `extra`, whose guard scans every store, this hash's among them), on a tree of `3a07b633`'s code (three of the trunk's documents apart) with `--slow`: 1,037 passed, 8 xfailed (the trunk's own) and 2 failed, in `test_known_truths.py`, `test_extra_stores.py`, `test_boarding_checkpoint.py`, `test_replies_placed.py`, `test_fight.py`, `test_checkpoint.py`, `test_replay.py`, `test_weigh_signals_checkpoint.py` and `test_conftest_lists.py`. The guard over a ship's `extra` passes 13 of 13, and truth 7-606's checkpoint list holds.
+  - The two were pace truths of truth 51's floor, measured under four workers beside the rest, which the conftest rules out (481 and 450 ticks a second against 500). Run alone (`--slow -m pace`), 15 of 16 pass, and one reads 499 against 500: the gate's day with the region loaded.
+  - **The pace, old beside new,** that truth's own measure (the best of three thousands of ticks after a thousand to settle), alone on this machine, the trunk `34498c38` and this hash taking turns, four rounds of two:
+
+    | Round | The trunk `34498c38` | This hash `c8934de7` |
+    |---|---|---|
+    | 1 | 507, 519 | 535, 529 |
+    | 2 | 598, 541 | 524, 543 |
+    | 3 | 558, 499 | 515, 587 |
+    | 4 | 565, 386 | 454, 565 |
+    | Median | 530 | 532 |
+
+  - This hash does not slow the clock beyond the spread between rounds, and the trunk reads under the floor here too. By the lead's ruling of 21 December (carried fault 159), nothing is gated by the pace job, which passes and says its misses; the figures are here to be read..
+- **The browser plans** (`tests/test_browser_probe.py`, with `--slow`): 13 passed in 222 s on the tree of `12b521c5`, none skipped, with this machine's Chromium; 13 passed in 294 s, none skipped, on the tree of `c8934de7`.
+- **The every-file check over the twenty-six** (`pytest --slow -m every_hull`), with the xebec's two files on the tree (her branch `377815e8` with this hash's code laid on it): 2,141 passed and 5 failed in 507 s, none skipped. The five are among her twelve below: her heave-to guard twice, and the three that fail on her branch without this hash.
+- **Her own tests on that tree:** twelve fail.
+  - Five are her pins of the words this hash moves, hers to move as she takes it in: her heave-to guard twice and `test_her_heave_to_is_refused_in_words` (`scud` named), and her truths 7-1020 and 7-1021 (her storm canvas offered).
+  - Four are her branch's copies of the trunk's `test_lateen_whole.py` pins of the warning's words, which this hash moves in the trunk's file: the warned-once pin, and three of the polacre's put in stays. They come to her with the merge.
+  - Three fail on her branch without this hash: two guards of her files and the sweeps' check.
+- **Nudge 293's four, on `claude/trial-5`** (`f9af62e7`, read there with `--slow`: `test_anchor_words.py` and `test_xebec.py`, 76 passed and 4 failed):
+  - three are her pins in `test_xebec.py`, among her five above: `test_her_heave_to_is_refused_in_words` (`scud` named), and truths 7-1020 and 7-1021 (her storm canvas offered);
+  - the fourth, in `test_anchor_words.py`, is no pin of words. It is the guard `test_the_committed_sails_that_keep_their_side_are_the_whole_lateens_named_here`, whose `xebecs` set (her three lateens and three small lateens on each of her two files) trial-5's merge of the two copies left out. Her own copy has it, and her file passes 48 of 48 on her tree with this hash's code, so her merge keeps that set as her copy has it.
+- **The long days:** above.
+- **The push check (the fast tier on Linux) on the named hash** (`c8934de7`): green, run 50898752726, its three shards: 11,150 passed, 1 xfailed (the trunk's own, package 37p's) and 38 skipped, none failed. The skips are the same 30 browser tests and 8 hull tests as below: shard 0, 3,352 passed, 16 skipped (13 and 3) and the xfail; shard 1, 4,479 and 6 (4 and 2); shard 2, 3,319 and 16 (13 and 3). Windows is not run on a push.
+- **The push check on `12b521c5`,** the hash before the last merge: green, run 50408662083, its three shards: 11,143 passed, 1 xfailed (the trunk's own, package 37p's) and 38 skipped, none failed. The skips are the 30 browser tests (no Chromium on the runner) and the 8 hull tests that read `f5be9110`'s history, which a shallow clone lacks: shard 0, 4,208 passed and 16 skipped (13 and 3); shard 1, 3,707 and 6 (3 and 3); shard 2, 3,228, 16 (14 and 2) and the xfail. Windows is not run on a push.
+- **The words' hash's own hand-started check** (`b9e0762d`, run 50376527840): shard 0 was green with 4,197 passed. Shards 1 and 2 failed at checkout in GitHub's outage of 20:05, so no test ran on them.
+
+**Readers (nudge 287: two, my independent reader one of them).**
+- **The first reader read `b9e0762d`.** Its findings are in this report at `c376d0d1` on `claude/pkg-90-xebec-words`; each is taken in `855c20a6`, above.
+- **This hash's own independent reader read `96ecd130`** cold, against `b9e0762d`, in its own worktrees, and ran what it found. Its findings, and how each is taken in `74797821`:
+  1. **`bend` and `unbend` of any whole lateen raised `AttributeError`** (the tartanes, the polacres and the xebecs), so an old save holding one would not load. The shift's first line was on the sail work the three share; it is on the shift alone. A truth bends and unbends the tartane's mainsail and the polacre's foresail.
+  2. **The storm canvas's refusals named a shift already in hand,** which given again failed. They read the work in hand and name the next shift, or say the shift given is in hand. A truth on the xebec's gale road.
+  3. **The lugger was named `shift the mainsail for the taille-vent`, which was then refused.** The shift finds its sail with a hyphen read as a space; a truth carries it out.
+  4. **The station gale's digest moved and was not recorded.** It is moved, old beside new, above.
+  5. **"She has no sail before her mizen" was untrue of the polacre and the tartane.** It is said of a rig of lateens alone, never hove to or at anchor. A truth on the polacre.
+  6. **The warning named a second tack:** given at "ready about", the tartane tacked at 621 s and then back at 712 s. It names `leave the lateens in stays`, which the tack in hand reads. Given at the warning, seed 7, 17 kn, the tartane is tacked in 92 s (621 s shifted) and the polacre in 368 s (542 s). A truth on the tartane.
+  7. **The low points:** the spares are "to be bent" in a place, and one alone is not "each"; a refusal names both sails by her own names; a blown-out large sail is named for its shift; a xebec with her small lateens bent is got under way under them.
+  8. **Tests proving less than they said.** `test_canvas.py`'s pin matched the names with wildcards and read its expectation from the code under test. It is now word for word, from the ship file. Two truths now say in their docstrings what they prove.
+  - It confirmed sound, by running: the weighing (4.83 kn at 600 s in 12 kn, both files); `scud` named and taken; every other named shift carried out; the `standing`, `_in_hand` and `lies_by` mends; no order named at anchor; the weighing the same on all twenty-four ships of today.
+
+**Left, not this hash's:**
+- **"Full and by"** closes every fore-and-after's weighing, said of the cutter at 98° off and of the xebec at 112°.
+- **The xebec's shape in the tests** (its lateens drawn without their corners) is cast and set but lies aback after weighing, where her files sail off. Its truth holds the words alone.
+
+Ship session: the words' follow-up is named, so the xebec's builder can take it in.
