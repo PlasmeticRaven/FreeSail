@@ -587,6 +587,7 @@ class ApiModel:
         ids: list[str] = []
         calls: tuple[ToolCall, ...] = ()
         ran: tuple[dict[str, Any], ...] = ()
+        stood = ""  # the game's own answer to the stand-by that ended the last reply's turn
 
         def user(*blocks: dict[str, Any]) -> None:
             if out and out[-1]["role"] == "user":
@@ -608,6 +609,7 @@ class ApiModel:
                     f"Standing by: this ended your turn ({TURN_ENDS_WORDS[0].lower()}"
                     f"{TURN_ENDS_WORDS[1:-1]}), and what follows is the sample that ended "
                     "the stand-by."
+                    + (f" {stood}" if stood else "")  # the game's own answer (139, item 5)
                     if c.name == "stand_by"
                     else "Not run: a stand-by earlier in the reply ended your turn."
                 )
@@ -625,6 +627,7 @@ class ApiModel:
                 blocks = self._content_of(r, i)
                 calls = r.calls
                 ran = r.ran
+                stood = getattr(r, "stood", "")
                 ids = [b["id"] for b in blocks if b["type"] == "tool_use"]
                 if not out or out[-1]["role"] != "user":
                     # the API's turns alternate from a user's (a model turn after the brief

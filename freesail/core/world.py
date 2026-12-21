@@ -2747,6 +2747,11 @@ class World:
             from freesail.world.prizes import minute as prize_minute
 
             prize_minute(self.own)
+            # the firing she has seen or heard from other ships (package 139, item 2):
+            # its minute's line while it goes on, and its ceasing
+            from freesail.world import firing
+
+            firing.minute(self.own)
             if self.is_followed and self.__dict__.get("court_martial"):
                 # a court martial sitting (package 74, step 6): dissolved in words where
                 # its accused is dead or gone from the world; a shared part of the tick, run

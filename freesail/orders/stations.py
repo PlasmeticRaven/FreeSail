@@ -716,6 +716,17 @@ def _visitor_to_the_captain(
     else:
         line = f"{who}, to the captain: {words}"
     for h in _hearers(world, place):
+        if getattr(getattr(h, "station", None), "name", "") == CAPTAIN and hasattr(h, "add_word"):
+            # a word to the seated captain is a word to him, with who said it (package 139,
+            # item 4 (b); the owner's note 42: four words on his own quarterdeck went
+            # unanswered, "my stand-by swallowed his words"): it wakes him as a word of his
+            # own ship's does, where the others in earshot only overhear it
+            said = f"{who}, {'asks you' if asked else 'to you'}: {words}"
+            try:
+                h.add_word(said, f"a word from {person.name}, a visitor")
+                continue
+            except Exception:  # noqa: BLE001  (a station paused or released overhears)
+                pass
         h.hear(line)
     data = {"station": CAPTAIN, "words": words, "place": place}
     return "person.spoke", line, data

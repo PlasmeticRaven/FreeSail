@@ -89,10 +89,16 @@ testing at 1x and for competitive play; without it the game runs at its compress
 a door's late reply finds its turn grown by what happened meanwhile (the harness's fold).
 
 `--ease-on-station` (package 33d; playtest 12, the owner's note 3), also an option in the
-instruments: whenever a station is sampled or speaks while the clock runs faster than 1x,
-the clock is eased to 1x as an urgent line eases it, and the log says so in a driver's
-line (`driver.eased`, routine, with the station), which a replay writes again; the player
-speeds up again by hand. Off by default.
+instruments. Off by default. Since package 139 (the clock given back; the owner's six rules
+of 18 December 2026 and note 11 of 21 December): when a station of the followed ship is
+sampled while the clock runs faster than 1x, the setting is brought to 1x for the sample
+and **given back when the last such sample closes**, each in a driver's line (`driver.eased`
+and `driver.returned`, routine, which a replay writes again). It is not given back, and
+holds at 1x for the player to raise (`driver.held`), where the station spoke to the player
+while its sample was open, where an urgent line came meanwhile, or where the player set the
+compression by hand. A station that speaks to the player out of its turn eases the clock as
+before, for the player to raise. Until package 139 every sampling moved the setting and
+nothing gave it back.
 
 The driver mirrors the console: the clock runs in a background thread that
 ticks the world `compression` times per real second, and every use of the
@@ -158,6 +164,7 @@ from freesail.ui.console import (
     director_brief_words,
     director_word,
     directors_log_asked,
+    ease_for_the_stations,
     eased_words,
     give_director_brief,
     give_director_word,
@@ -260,6 +267,12 @@ class Driver:
         # or speaks, as an urgent line eases it; off unless asked for
         self.ease_on_station = bool(ease_on_station)
         self._heard: tuple[str, str] | None = None  # (station, why) seen while running fast
+        # the setting brought to 1x for a station's sample under the option, to be given
+        # back when the last closes (package 139): what it was, the station, and whether a
+        # station spoke to the player meanwhile; None while nothing is held
+        self._held: dict[str, Any] | None = None
+        # each other stationed ship's log as last looked at (`ease_for_the_stations`)
+        self._urgent_seen: dict[str, int] = {}
         self._samples_seen = self._samples_now()  # each station's samples, last looked at
         self._view = RollupView()  # the roll-up (spec M4 §20), the console's rule
         self._alarm: Event | None = None  # an urgent line seen while running fast
@@ -321,7 +334,7 @@ class Driver:
         if (
             e.severity is Severity.URGENT
             and self.running
-            and self.compression > ALARM_SPEED
+            and (self.compression > ALARM_SPEED or self._held is not None)
             and self._alarm is None
         ):
             self._alarm = e  # eased once the tick is over (`_run_ticks`)
@@ -331,10 +344,13 @@ class Driver:
             # owner's own world order is his line, shown him (package 98, addition (d))
             return
         e = knowledge.as_the_owner_sees(e)
-        if e.kind in STATION_SPEAKS and self._heard is None and e.actor.startswith("the "):
-            self._heard = (e.actor.removeprefix("the "), "speaks")  # `--ease-on-station`
         if not self.hears(e):
             return  # the player reads by his place as a model does (decision 59)
+        if e.kind in STATION_SPEAKS and self._heard is None and e.actor.startswith("the "):
+            # `--ease-on-station`: a station's word that reached the player where he is
+            # (package 139, the clock's rule 4: speech to the player; before it, any word a
+            # station said eased the clock, heard by him or not)
+            self._heard = (e.actor.removeprefix("the "), "speaks")
         for x in self._view.feed(e, self.compression):
             self._emit_shown(x)
 
@@ -468,6 +484,7 @@ class Driver:
         with self.lock:
             self._set_compression(value)
             self.eased = None
+            self._held = None  # the player's own hand wins: nothing is given back (rule 2)
             self.emit_snapshot()
 
     def _set_compression(self, value: float) -> None:
@@ -482,9 +499,18 @@ class Driver:
         than ALARM_SPEED eases it to that, the log says so (a driver's line, which a replay
         writes again), and the client shows the notice until the player sets the speed."""
         e, self._alarm = self._alarm, None
-        if e is None or self.compression <= ALARM_SPEED:
+        held, self._held = self._held, None
+        if e is None:
+            self._held = held
             return
-        was = self.compression
+        if held is not None:
+            # the setting stood at 1x for a station's sample: an urgent line's slowing is
+            # the player's to raise, and nothing is given back (package 139, rule 1)
+            was = float(held["from"])
+        elif self.compression <= ALARM_SPEED:
+            return
+        else:
+            was = self.compression
         self._set_compression(ALARM_SPEED)
         self.eased = {"from": was, "to": ALARM_SPEED, "line": e.text, "tick": e.tick}
         self.world.record_driver(
@@ -530,31 +556,119 @@ class Driver:
         self._samples_seen = now
         return heard
 
+    def _open_here(self) -> list[str]:
+        """The followed ship's stations whose samples are open now (the option's own scope:
+        `_samples_now`), the director's left out."""
+        return [
+            name
+            for name, h in self.world.agents.items()
+            if name != DIRECTOR
+            and getattr(h, "open_sample", None) is not None
+            and not getattr(getattr(h, "agent", None), "released", False)
+        ]
+
+    def _eased_for_a_station(self, was: float, text: str, data: dict[str, Any]) -> None:
+        """The setting eased for a station (`console.ease_for_the_stations`: an urgent line
+        on another stationed ship, or a station that asked the clock kept): the player's to
+        raise, so nothing held for a sample is given back after it."""
+        if self._held is not None:
+            data = dict(data, **{"from": float(self._held["from"])})
+        self._held = None
+        self._set_compression(ALARM_SPEED)
+        self.eased = {
+            "from": data["from"],
+            "to": ALARM_SPEED,
+            "line": text.split(": ", 1)[-1].rstrip("."),
+            "tick": self.world.clock.tick,
+            "why": "station",
+        }
+        self.world.record_driver("routine", "driver.eased", text, data=data)
+        self.emit_snapshot()
+
     def _ease_for_station(self) -> bool:
-        """`--ease-on-station`: a station sampled or speaking while the clock runs faster
-        than ALARM_SPEED eases it to that, as an urgent line does (`_ease`), and the log says
-        so in a driver's line, which a replay writes again. The line is routine, kept at any
-        speed as the driver's lines are, so that it does not itself sample a station that is
-        sampled on notable lines. Returns whether the clock was eased."""
+        """`--ease-on-station` (package 33d; package 139: the clock given back). A station
+        of the followed ship sampled while the clock runs faster than ALARM_SPEED brings the
+        setting to that for its sample; when the last such sample closes the setting is
+        given back, unless a station spoke to the player meanwhile (it holds, for him to
+        raise), an urgent line came (`_ease`) or he set it himself (`set_compression`). A
+        station that speaks to the player outside a held sample eases it as an urgent line
+        does. Each is a driver's line, routine, kept at any speed as the driver's lines
+        are, so that it does not itself sample a station that is sampled on notable lines,
+        and a replay writes it again. A station that answers within the tick holds nothing
+        open, so nothing is eased for its sample. Returns whether the clock was eased."""
         heard = self._station_heard()
+        if ease_for_the_stations(self):
+            return True
+        if self._held is not None:
+            return self._give_back(heard)
         if heard is None or not self.ease_on_station or not self.running:
             return False
         if self.compression <= ALARM_SPEED:
             return False
         station, why = heard
+        if why == "sampled" and station not in self._open_here():
+            return False  # answered within the tick: nothing to hold the clock for
         was = self.compression
         self._set_compression(ALARM_SPEED)
-        said = f"the {station} {'is sampled' if why == 'sampled' else 'speaks'}"
         tick = self.world.clock.tick
+        data = {"from": was, "to": ALARM_SPEED, "tick": tick, "station": station, "why": why}
+        if why == "sampled":
+            self._held = {"from": was, "station": station, "spoke": None}
+            said = f"the {station} is sampled"
+            text = (
+                f"Compression eased to {ALARM_SPEED:g}x: {said}; it goes back to {was:g}x "
+                "when the sample closes."
+            )
+            data["returns"] = True
+        else:
+            said = f"the {station} speaks"
+            text = f"Compression eased to {ALARM_SPEED:g}x: {said}."
         self.eased = {"from": was, "to": ALARM_SPEED, "line": said, "tick": tick, "why": "station"}
-        self.world.record_driver(
-            "routine",
-            "driver.eased",
-            f"Compression eased to {ALARM_SPEED:g}x: {said}.",
-            data={"from": was, "to": ALARM_SPEED, "tick": tick, "station": station, "why": why},
-        )
+        self.world.record_driver("routine", "driver.eased", text, data=data)
         self.emit_snapshot()
         return True
+
+    def _give_back(self, heard: tuple[str, str] | None) -> bool:
+        """The setting held at 1x for a station's sample (`_held`): given back when the last
+        sample of the followed ship's stations has closed; held for the player to raise
+        where a station spoke to him meanwhile (the clock's rule 4)."""
+        held = self._held
+        assert held is not None
+        if heard is not None and heard[1] == "speaks":
+            held["spoke"] = heard[0]
+        if self._open_here():
+            return False  # several sampled together: when the last closes (rule 3)
+        self._held = None
+        was = float(held["from"])
+        tick = self.world.clock.tick
+        if held.get("spoke"):
+            who = str(held["spoke"])
+            self.eased = {
+                "from": was,
+                "to": ALARM_SPEED,
+                "line": f"the {who} speaks",
+                "tick": tick,
+                "why": "station",
+            }
+            self.world.record_driver(
+                "routine",
+                "driver.held",
+                f"Compression held at {ALARM_SPEED:g}x (it was {was:g}x): the {who} spoke to "
+                "you while its sample was open; raise it when you will.",
+                data={"from": was, "to": ALARM_SPEED, "tick": tick, "station": who},
+            )
+            self.emit_snapshot()
+            return False
+        self.eased = None
+        self._set_compression(was)
+        self.world.record_driver(
+            "routine",
+            "driver.returned",
+            f"Compression returned to {was:g}x: the {held['station']}'s sample is closed.",
+            data={"from": ALARM_SPEED, "to": was, "tick": tick, "station": held["station"]},
+        )
+        self.emit_snapshot()
+        return False
 
     def shown_log(self, n: int = 500) -> list[dict[str, Any]]:
         """The last `n` lines of the store as the client shows them now: rolled up at the
@@ -891,6 +1005,7 @@ class Driver:
             if self._alarm is not None:
                 self._station_heard()  # the alarm's easing says it; a station's is past
                 self._ease()  # auto-slow: the rest of this batch is not run
+                ease_for_the_stations(self)  # and what it saw is past with it
                 break
             if self._ease_for_station():
                 break  # `--ease-on-station`: the rest of this batch is not run either
@@ -973,6 +1088,8 @@ class Driver:
             self._view = RollupView()
             self._alarm = None
             self._heard = None
+            self._held = None
+            self._urgent_seen = {}
             self.eased = None
             self._ticks_since_snapshot = 0
             self.compression = clamp_compression(compression)

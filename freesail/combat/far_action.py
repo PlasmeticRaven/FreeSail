@@ -282,10 +282,15 @@ def minute(world: Any) -> list[tuple[Any, ...]]:
         # whether each has been fired on by the other: the one record, by their ids
         fired_on = {fa.id: R.has_fired(root, b, a), fb.id: R.has_fired(root, a, b)}
         r = F.round_once(fa, fb, range_m, rng, t_s, fired_on, FAR_ROUND_S)
+        # the third ships that see or hear the round (package 139, item 2; `world.firing`)
+        from freesail.world import firing
+
         if r.fired[0] > 0:
             R.fired(root, a, b)
+            firing.note(root, str(a.id), str(b.id), tick, int(r.fired[0]), far=True)
         if r.fired[1] > 0:
             R.fired(root, b, a)
+            firing.note(root, str(b.id), str(a.id), tick, int(r.fired[1]), far=True)
         _write_back(a, fa, tick)
         _write_back(b, fb, tick)
         _say_round(root, a, b, fa, fb, r, range_m, tick)
