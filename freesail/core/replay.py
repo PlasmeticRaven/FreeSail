@@ -60,6 +60,7 @@ from typing import Any
 
 from freesail.agents.harness import Playback, note_parting
 from freesail.core import acts as acts_mod
+from freesail.core.note_books import OldNotes
 from freesail.core.world import (
     SAVE_FORMAT,
     Scenario,
@@ -301,7 +302,7 @@ def replay(
     if inputs is None:
         inputs = [{"tick": t, "actor": a, "order": o} for t, a, o in data["journal"]]
     station_acts = list(data.get("station_acts") or []) if road == BY_ACTS else []
-    wrote = acts_mod.writers(station_acts)  # each older note's writer (carried fault 148)
+    old_notes = OldNotes(data, station_acts)  # whose journal each older note is in
     i = 0
     j = 0
 
@@ -351,7 +352,7 @@ def replay(
         ):
             act = station_acts[j]
             try:
-                acts_mod.give(world, act, driven_station, wrote.get(j, ""))
+                acts_mod.give(world, act, driven_station, old_notes, j)
             except Exception:
                 if not _raised_in_play(world, act):
                     raise
@@ -511,6 +512,7 @@ def replay(
     world.__dict__.pop("_slept", None)
     world.__dict__.pop("_not_held_told", None)
     world.__dict__.pop("_refused_acts", None)
+    world.__dict__.pop("_note_books", None)
     if check_to is not None:
         world.__dict__["_checked"] = checked
     # the game's replies kept with their places from its start, or not, as the save's were;
@@ -570,7 +572,7 @@ def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> t
     for key in ("_replaying", "_slept"):
         if key in world.__dict__:
             d[key] = world.__dict__[key]
-    for key in ("_refused_acts", "_not_held_told"):
+    for key in ("_refused_acts", "_not_held_told", "_note_books"):
         if key in world.__dict__:
             d[key] = copy_mod.deepcopy(world.__dict__[key])
     if "_placing" in world.__dict__:
@@ -754,6 +756,8 @@ class _Pickler(pickle.Pickler):
                 "_checked",
                 "_not_held_told",
                 "_refused_acts",
+                "_note_books",
+                "_notes_left",
             ):
                 state.pop(key, None)
             state["_acts_frames"] = []  # the stations acting now (package 42), none at rest
@@ -1722,11 +1726,11 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
         )
         # what else it knows it parted in after that, three at the most (on v3.1-1 a station
         # away from its ship, and hours after it two visitors who never came)
-        seen = {t}
+        seen = {(sure[0]["ship"], sure[0]["station"])}
         for f in sure[1:]:
-            if int(f["tick"]) in seen or len(seen) > 3:
+            if (f["ship"], f["station"]) in seen or len(seen) > 3:
                 continue
-            seen.add(int(f["tick"]))
+            seen.add((f["ship"], f["station"]))
             out.append(
                 f"It parted further at {stamp_at(data, int(f['tick']))}, tick {int(f['tick'])}: "
                 f"{_noted_why(logs, f).rstrip('.')}."
@@ -1903,6 +1907,13 @@ def after_replay_words(
         ]
         out = [alone if w == played else w for w in out]
     out += parting
+    left = int(world.__dict__.pop("_notes_left", None) or 0)
+    if left:
+        out.append(
+            f"{left} {'note' if left == 1 else 'notes'} the stations wrote in play "
+            f"{'is' if left == 1 else 'are'} in none of the save's journals, and whose "
+            f"{'it was' if left == 1 else 'they were'} is not known: left out."
+        )
     return out + followed_log_words(world, until_tick, int(data["end_tick"]))
 
 

@@ -151,10 +151,12 @@ A note's act names its journal by the station the journal was begun at, and ever
 
 A second road to the same fault was older, and is on the trunk: a visiting captain's note reads "captain" aboard his host, and where the host's own captain's station is held it was written in **that** journal, in a replay that parted nowhere (7-997 g, "the boat goes").
 
-Now:
-- a journal knows the ship it was begun aboard and the person whose it is (`Journal.hull`, `Journal.person`), and a note's act keeps the ship (`"of"`);
-- a note of an older save has no ship. Its writer is read from the save (`acts.writers`): the station that acted aboard that ship, under the journal's name or a visitor's of that name, nearest the note in the list. The visitor's name gives his own ship;
-- the note is written in the journal of that station of that ship (`acts._journal_for`), and nowhere else. Where whose it is cannot be known it is not written, and the load says so.
+Now (`core/note_books.py`):
+- **A save of this build** keeps with each note whose journal it is, as the game keeps them: the person's key (`"whose"`), or for a journal of nobody named the ship it was begun aboard (`"of"`). A replay writes it there and nowhere else.
+- **An older save** has neither, but it holds the journals themselves. A note's tick, kind and words say which of them it is in. Which journal of the replay that one is, is settled at its first note, by who is aboard, and kept for the rest of the replay, whoever goes where.
+- **A note in none of the save's journals** belonged to somebody whose journal the save did not keep. It goes to the station that acted nearest it, never to a journal known to be another's. One that cannot be placed is left out, and the load says how many were.
+
+My first form of this (dfa24e60) guessed an older note's writer by the acts about it, and named a journal by its station and ship. My reader showed four ways it went wrong (§9.8).
 
 ### 9.2 Held, asked of the act's own ship
 
@@ -166,7 +168,7 @@ Now:
 
 ### 9.3 Where a parting is dated
 
-At the refused order that led to it, where the replay refused an order of the visitor's own ship that names the host; else at the first act that finds nobody. So "was the play's until" names no later tick than is known. The first reading's 28091 is 27680 here.
+At the refused order that led to it, where the replay refused an order of the visitor's own ship that names the host and that play did not refuse, the last that names the visitor himself where one does; else at the first act that finds nobody. So "was the play's until" names no later tick than is known. The first reading's 28091 is 27680 here.
 
 Up to three later partings are said after the first.
 
@@ -192,6 +194,9 @@ An old save in which two people of one name shared a journal now replays to two,
 - **7-997 g** (slow, four cases): three ships, a captain and an officer held on each, one captain visiting. After a replay every ship's own journals are the play's, entry for entry, and the notes in all are as many as the acts gave. With the boat gone and refused, for a save of today's and one from before, and again after a re-save.
 - **7-997 h:** a station away from its ship is said, dated, its order given, its note in its own journal.
 - **7-997 i:** whose order a line names, and the roll-up, after a checkpoint and beside a game with no such station.
+- **7-997 k** (slow): two journals begun at one station of one ship are told apart, in both forms; a note in no journal is left out and said.
+- **7-997 l** (slow): a visitor from one of two ships of one name keeps his notes, and nothing is said to part.
+- **7-997 e** now holds too that no visitor's act is carried out, and that the second visitor is said.
 - **7-997 j:** two people of one name, two journals, after a checkpoint too.
 - **7-997 e, old:** its pinned sentence moves with the date (§9.3).
 
@@ -199,9 +204,22 @@ All seven cases of g to j fail on e480a631. h fails there by its call's new argu
 
 ### 9.7 Not done
 
+- **Two lines of a prize's log change places in a replay** ("stood down by the ship" and "station is unbound", where her officer's station was held), and the load says it parted. The same before this hash (my reader's scene C3). For the lead to place.
+- "The director's station is bound", a routine line logged before his harness exists, now goes into the hour's roll-up; it was kept.
 - **A harness aboard a ship that leaves the sea is lost with her** (`crews.release_done`), in play as in a replay: a model's seat aboard a prize that founders ends without a word. Read in the code, not run. For the lead to place.
 - Carried fault 162 (a save cut short leaves half a file) is the next hash, as asked.
 
 ### 9.8 What ran, and the reader
+
+**My reader** (independent, on dfa24e60) said: do not merge. Four musts, each run in a scene of its own, all in where a note goes:
+1. Two or more notes in one act: the first went to the station that had acted before.
+2. A visitor whose ship had left the sea, or shared her name with another: his notes were lost, and a replay that parted nowhere was told it had.
+3. A prize master's notes went to the prize's own officer.
+4. Two journals begun at one station of one ship were taken for one another, in today's form too.
+
+All four are mended by §9.1's present form. The reader's scenes, run again on it in today's form and the old, give every journal entry for entry (N, A2, B, B2, S, C3, D). Of the shoulds:
+- **Dated at a refused order that was not the cause:** taken. An order play refused too is no cause.
+- **The words for notes not kept were untrue:** taken; they no longer speak of a parting.
+- **Rules no truth held:** the visitor's act not given and the later partings are now held by e. Held by none: a harness that changed ship inside its own act (`_held_station`'s last clause; the reader's scene S runs it), and the parting dated before the tick a load hands over (the reader ran it).
 
 SECTION RUNS 2.

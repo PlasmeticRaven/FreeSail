@@ -452,7 +452,7 @@ def station_titles(game: Any) -> set[str]:
         known = {
             station_actor(str(a["station"]))
             for a in (getattr(game, "station_acts", None) or [])
-            if a.get("station")
+            if a.get("station") and "note" not in a
         }
         game.__dict__["_station_titles"] = known
     return known

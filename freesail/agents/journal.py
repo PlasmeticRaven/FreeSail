@@ -193,8 +193,8 @@ def _hull_id(world: Any) -> str:
 
 class Journal:
     # whose it is (his `Person`), and the ship it was begun aboard, by her id ("" the game's
-    # first), beside the station it was begun at: what tells one ship's officer's journal from
-    # another's (carried fault 148). None in a checkpoint from before.
+    # first), which tells one ship's from another's where it is nobody's (carried fault 148;
+    # `core.note_books`). None in a checkpoint from before.
     person: Any = None
     hull: str | None = None
 
@@ -218,7 +218,7 @@ class Journal:
         self.entries.append(entry)
         from freesail.core import acts
 
-        acts.note(world, self.station, entry, self.hull)  # a station's own entry, its act (42)
+        acts.note(world, self, entry)  # a station's own entry, as its act (42)
         return entry
 
     def last_note(self) -> JournalEntry | None:
