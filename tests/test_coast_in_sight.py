@@ -166,21 +166,60 @@ def test_the_land_keeps_its_shape_as_she_moves():
     for north, east in ((0.0, 7.0), (3.0, -11.0), (60.0, 80.0), (-420.0, 230.0)):
         after = _on_the_ground(chart, lat + north / V.M_PER_DEG, lon + east / kx, held)
         assert len(before) == len(after) == len(V.RINGS)
-        for a, b in zip(before, after, strict=True):
-            dr, dc = b["row0"] - a["row0"], b["col0"] - a["col0"]
-            n = a["n"]
-            sa = (slice(max(dr, 0), n + min(dr, 0)), slice(max(dc, 0), n + min(dc, 0)))
-            sb = (slice(max(-dr, 0), n + min(-dr, 0)), slice(max(-dc, 0), n + min(-dc, 0)))
-            # the ground in sight from both places: within the reach of each, and high enough that
-            # the earth's curve from the one hides none of it that the other sees
-            row = (np.arange(n) + 0.5) * a["cell_m"] - a["half_m"]
-            far = np.hypot((row + a["mid_m"][0])[:, None], (row + a["mid_m"][1])[None, :])[sa]
-            both = far < 12_000.0
-            for key in ("kind", "h"):
-                was, now = a[key][sa][both], b[key][sb][both]
-                assert np.array_equal(was, now), (north, east, a["cell_m"], (was != now).sum())
-            compared += int((a["kind"][sa][both] != V.NONE).sum())
+        # the ground in sight from both places: within the reach of each, and high enough that the
+        # earth's curve from the one hides none of it that the other sees
+        compared += _same_ground(before, after, 12_000.0)
     assert compared > 40_000
+
+
+def _same_ground(before: list[dict], after: list[dict], reach: float) -> int:
+    """Each cell of the ground served in both asks, within reach of both, is the same land at the
+    same height; the count of cells of land compared."""
+    compared = 0
+    for a, b in zip(before, after, strict=True):
+        dr, dc = b["row0"] - a["row0"], b["col0"] - a["col0"]
+        n = a["n"]
+        assert n == b["n"]
+        sa = (slice(max(dr, 0), n + min(dr, 0)), slice(max(dc, 0), n + min(dc, 0)))
+        sb = (slice(max(-dr, 0), n + min(-dr, 0)), slice(max(-dc, 0), n + min(-dc, 0)))
+        row = (np.arange(n) + 0.5) * a["cell_m"] - a["half_m"]
+        far = np.hypot((row + a["mid_m"][0])[:, None], (row + a["mid_m"][1])[None, :])[sa]
+        for key in ("kind", "h"):
+            was, now = a[key][sa][far < reach], b[key][sb][far < reach]
+            assert np.array_equal(was, now), (a["cell_m"], key, int((was != now).sum()))
+        compared += int((a["kind"][sa][far < reach] != V.NONE).sum())
+    return compared
+
+
+# off five of the 1" pieces of the western channel, on the edge of the near ring's reach of the
+# piece (step 9's reader): the place, and the 24 m that bring the piece within it
+AT_A_PIECES_EDGE = (
+    ((50.0019, -5.164), (24.0, 0.0)),
+    ((50.357, -4.3084), (0.0, 24.0)),
+    ((48.2319, -4.4788), (24.0, 0.0)),
+    ((48.7128, -3.7526), (0.0, -24.0)),
+    ((50.2819, -3.642), (24.0, 0.0)),
+)
+
+
+@pytest.mark.parametrize("place, run", AT_A_PIECES_EDGE)
+def test_the_near_land_stands_when_a_harbours_piece_comes_within_reach(place, run):
+    """The near ring takes the 1" layer in the cells its pieces cover and the 3" in every other. It
+    went whole to the 1" layer once any piece lay within its 2,000 m, and the land outside the piece
+    fell to the stand-in's 6 m: 24 m further east at 50.357 N 4.308 W, 6,240 cells with their
+    heights built became none, and the highest of them went from 126.5 m to 6."""
+    from freesail.world.chart import load_chart
+
+    chart, (lat, lon) = load_chart("channel-west"), place
+    kx = V.M_PER_DEG * math.cos(math.radians(lat))
+    held = round(lat / V.BAND_DEG) * V.BAND_DEG
+    before = _on_the_ground(chart, lat, lon, held)
+    after = _on_the_ground(chart, lat + run[0] / V.M_PER_DEG, lon + run[1] / kx, held)
+    assert before[0]["cell_m"] == after[0]["cell_m"] == V.RINGS[0][1]
+    for near in (before[0], after[0]):
+        built = near["kind"] == V.BUILT
+        assert built.sum() > 4_000 and near["h"][built].max() > 80.0, near["h"].max()
+    assert _same_ground(before, after, 12_000.0) > 4_000
 
 
 def test_the_grids_width_is_held_while_she_lies_on_a_bands_edge():

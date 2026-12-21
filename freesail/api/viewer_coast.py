@@ -32,7 +32,8 @@ What is served (`coast_view`), each ring a square grid about her, finer near and
   again.
 
 Read from the chart's heights (`Chart.land_heights_window`, package 147; nudge 212):
-- **near:** the 1" layer where a harbour's piece is built about her, else the 3" one;
+- **near:** the 1" layer in every cell a harbour's piece of it covers, and the 3" one in every
+  other, cell by cell: a piece within the ring's reach takes no height from the land beside it;
 - **middle and far:** the 3" layer, each far cell the highest of the samples in it, so that a
   coarse cell keeps the skyline's height (the plan's section 2);
 - **the 3" layer read whole by its own arrays** (its window, and level 2's land beside it),
@@ -255,6 +256,34 @@ def _sample(
     return heights, land, built
 
 
+def _sample_finest(
+    chart: Any, lat: np.ndarray, lon: np.ndarray, asked: set[tuple[str, int, int]]
+) -> tuple[np.ndarray, ...]:
+    """The near ring's heights at each point: the 1" layer's where a box of it covers the point,
+    the 3" layer's everywhere else (`_sample`'s arrays). Read whole from the 1" layer wherever a box
+    of it lay within the ring's reach, the land outside the box had no height and was drawn as the
+    stand-in shore, though the 3" heights are held there, and it fell and rose again as she
+    passed (step 9's reader)."""
+    layer = _layer(chart, "1s")
+    covered = np.zeros(lat.shape, dtype=bool)
+    if layer is not None:
+        give = 0.5 * layer.step_sec / 3600.0  # the nearest sample to the point is in the box
+        for b in layer.boxes:
+            covered |= (
+                (lat >= b["south"] + give)
+                & (lat <= b["north"] - give)
+                & (lon >= b["west"] + give)
+                & (lon <= b["east"] - give)
+            )
+    heights = np.full(lat.shape, np.nan, dtype=np.float32)
+    land = np.zeros(lat.shape, dtype=bool)
+    built = np.zeros(lat.shape, dtype=bool)
+    for key, at in (("1s", covered), ("2", ~covered)):
+        if at.any():
+            heights[at], land[at], built[at] = _sample(chart, key, lat[at], lon[at], asked)
+    return heights, land, built
+
+
 def _visibility_m(world: Any) -> float:
     from freesail.api import readings
 
@@ -360,29 +389,34 @@ def coast_from(
     own_n, own_e = lat0 * M_PER_DEG, lon0 * kx
     reach = min(COAST_REACH_M, seen_m)
     rises = _rises(chart, lat0, lon0, kx, reach)
-    one_s = _layer(chart, "1s")
     rings: list[dict[str, Any]] = []
     asked: set[tuple[str, int, int]] = set()
     inner, finer = 0.0, (0.0, 0.0)
     for i_ring, (half, cell, key, sub) in enumerate(RINGS):
-        half = min(half, math.ceil(reach / cell) * cell)
+        # the square's middle at a whole count of the next ring's cells, so that its edge lies
+        # along them, and every cell of it at a whole count of its own; its half side as far as
+        # land is seen on the side she lies nearer to
+        lay = RINGS[i_ring + 1][1] if i_ring + 1 < len(RINGS) else cell
+        half = min(half, math.ceil((reach + lay / 2) / cell) * cell)
         if half <= inner:
             break
-        if key == "1s" and not (one_s and _near_box(one_s.boxes, lat0, lon0, half)):
-            key, sub = "2", 1
         n = int(round(2 * half / cell))
-        # the square's middle at a whole count of the next ring's cells, so that its edge lies
-        # along them, and every cell of it at a whole count of its own
-        lay = RINGS[i_ring + 1][1] if i_ring + 1 < len(RINGS) else cell
         mid_n, mid_e = round(own_n / lay) * lay, round(own_e / lay) * lay
         centres = (np.arange(n) + 0.5) * cell - half
         offs = (np.arange(sub) + 0.5) * cell / sub - cell / 2
-        along = (centres[:, None] + offs[None, :]).ravel()
-        grid_n = np.repeat(along[:, None], n * sub, axis=1) + mid_n
-        grid_e = np.repeat(along[None, :], n * sub, axis=0) + mid_e
+        # read past the square by the stand-in's band, so that a stand-in beside its edge is met
+        # with the built land beyond it, and keeps its height when the square is laid on
+        past = math.ceil(BLEND_M / cell)
+        wide = (np.arange(-past, n + past) + 0.5) * cell - half
+        along = (wide[:, None] + offs[None, :]).ravel()
+        grid_n = np.repeat(along[:, None], along.size, axis=1) + mid_n
+        grid_e = np.repeat(along[None, :], along.size, axis=0) + mid_e
         lat, lon = grid_n / M_PER_DEG, grid_e / kx
         north, east = grid_n - own_n, grid_e - own_e
-        heights, land, built = _sample(chart, key, lat, lon, asked)
+        if key == "1s":
+            heights, land, built = _sample_finest(chart, lat, lon, asked)
+        else:
+            heights, land, built = _sample(chart, key, lat, lon, asked)
         kind = np.where(land, np.where(built, BUILT, STAND_IN), NONE).astype(np.uint8)
         # built and no height: ground between the tides, the depth tiles' own height there
         between = (kind == BUILT) & np.isnan(heights)
@@ -403,7 +437,9 @@ def coast_from(
                 h = np.maximum(h, bump.astype(np.float32))
             h = _met_at_the_edge(h, heights, kind, cell / sub)
             heights[stand] = h[stand]
-        dist = np.hypot(north, east)
+        square = slice(past * sub, (past + n) * sub)
+        heights, kind = heights[square, square], kind[square, square]
+        dist = np.hypot(north[square, square], east[square, square])
         seen = (dist <= reach) & (heights > _hidden_m(dist, eye_m))
         kind[~seen] = NONE
         # each cell the highest of its samples, of the finest kind among them
@@ -459,14 +495,4 @@ def _met_at_the_edge(
     met = stand + (np.where(np.isfinite(near), near, 0.0) - stand) * w
     return np.where(np.isfinite(away) & (kind == STAND_IN), np.maximum(stand, met), stand).astype(
         np.float32
-    )
-
-
-def _near_box(boxes: list[dict[str, float]], lat: float, lon: float, half: float) -> bool:
-    dlat = half / M_PER_DEG
-    dlon = half / (M_PER_DEG * math.cos(math.radians(lat)))
-    return any(
-        b["south"] - dlat <= lat <= b["north"] + dlat
-        and b["west"] - dlon <= lon <= b["east"] + dlon
-        for b in boxes
     )
