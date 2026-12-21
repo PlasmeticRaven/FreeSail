@@ -31,6 +31,7 @@
 - **The view** (package 135, steps 3 to 9): the true sun and the hour's light; the coast with its heights; ships placed as they truly are; a seat's picture drawn by the same view; and from your notes of 21 December: the land held still (note 1), a lateen's reef drawn (note 4), another ship's colours coming down at sunset said so and waking no one (note 7).
 - **The outside agent's door:** a session's leftovers ended when it ends, and the doors closed however the game is stopped; a model's withdrawal taken at once, never held behind an open wait (carried fault 169); the reasoning effort set for each door, medium unless you say otherwise.
 - **A saved game with stations aboard** loads and replays to its own end with its journals in the right hands (package 138, carried fault 148).
+- **A pilot's boat goes to the ship that asked for her** (your note 13; carried faults 163 and 177): the boat, a letter and a convoy each belong to the ship whose errand they are on; `decline the pilot` says whose boat she is.
 
 ## The walk: what I ask you to check directly
 
@@ -89,7 +90,7 @@ Once each, in any order, over as many sittings as you like; anything else you pl
 8. **St Malo's three-decker** has no berth, by the sheet's own road; **the five shoal patches at Cádiz and Algeciras** are cut by the rule of Aix in a chart step of their own after this gate.
 9. **A thirteenth scene for package 139** (a ship aground wakes at the first touch and at a change, not at each touch), from your polacre's save.
 10. **Two backlog packages launched on your leave of 21 December:** 139 (the floor of waking) and 149 (who is hurt by a shot; double shot).
-11. *(At the cut: carried fault 170, mended before the gate or carried, and why.)*
+11. **The planner's refusals (carried fault 170) split in two:** before the gate, the two guards (a far ship told a passage the planner cannot find no longer sails over the land, and the game's own captain no longer runs her ashore on a line he has said crosses the land: he brings her to and asks for a course); after the gate, the search that finds the way round, because it changes which trade the world draws in every region and every pinned day must be re-read. **The pilots (your note 13) are built before the gate** as one piece with the letters and with a convoy that followed whichever ship was watched (carried faults 163 and 177).
 
 **Beside the gate, waiting on your word**
 12. **The tests, stage 2:** the dearest two hundred tests rewritten to prove the same with less sailing. The lead's advice: decide now that the gate is cut. The measure: about 220 tests are six tenths of the suite's 25 processor-hours.
