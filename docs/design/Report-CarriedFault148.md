@@ -57,14 +57,9 @@ What these cost: one walk over the game's harnesses and seats (a handful) for ea
 - a replay keeps the builds the game was played under, from the save's `builds`, and adds this one, as a checkpoint's load always has (`_rebind`);
 - a save whose stations' acts are whole is replayed by them whenever it holds a station, its transcripts kept or not (a re-save of a game replayed by its acts keeps none).
 
-### 2.1 The larger thing, for the lead to place
+### 2.1 The process-wide set, gone
 
-`events.STATION_ACTORS` is still one set for the whole process, and still read by:
-- `events.kept`: whether a line is held out of the hourly roll-up (the log's roll-up and the server's `kept` for the page);
-- `orders.crew.whose_order`: whose order a line of the ship's says it carried out ("the officer of the watch's" or "the captain's");
-- `tests/conftest.py`, which puts it back around every test and module (package 128's step 2).
-
-Each is a fact of one game read from what any game of the process built. `whose_order` has only the ship (the order's actor is kept on her `extra` while it is carried out); `kept` has only the line, and is called by the `Log` and by the server with no World. Making them the game's means giving the log its game's stations (a reference on each hull's `Log`, kept out of the checkpoint or rebound at a load) and the ship's order its station-ness beside its actor (a key on `extra` that hash B's register of extra stores would row): not small, and not this fault's, so not done. Until then a second game in the process can make a line of the first kept that would have rolled up, or name a station's order where it was the captain's; no save or replay is touched by either, since neither is journaled.
+Mended in the second hash (§9.4). The first said here that no save or replay was touched by its last two readers; that was wrong: whose order a line names is in the log.
 
 ## 3. The words
 
@@ -145,3 +140,68 @@ Not taken in this hash, so that it can be named by mid-morning; each said for th
 - **(5)** The register's count held only by an honest edit. A fast test reading the base commit's rows from git (`git show <merge-base>:freesail/core/extra_stores.py`) and failing on growth, or on a row said gone whose place has no `finally`, costs about a second, but needs the base commit in the clone: the cloud's clone is shallow (carried fault 145 names the same want for the hulls' eight tests), so it would skip there unless the clone is deepened or the base fetched. Not built.
 - **(6)** Four ways of writing a store the scan does not see, to be added to Report-CarriedFault142 §3.4's list: `ship.__dict__['extra'][k] = v`; `dataclasses.replace(ship, extra={**ship.extra, k: v})`; `operator.setitem(ship.extra, k, v)`; a chained map over `ship.extra`. The first three are a pattern each for `tools/extra_stores.py`; not built here.
 - **(7)** Which of the 48 wanting rows a shipped scenario plays: it wants measuring (the line tracer of `tools/extra_stores.py --played` run over each shipped scenario for a stretch long enough to reach a fight, a prize and a boat), about a world's own time four times over a scenario; not measured.
+
+## 9. The second hash (21 December): whose journal, whose ship
+
+e480a631 passed the cloud's whole run and did not merge: the lead's reader, on v3.1-1 itself, found one ship's officer's notes in another ship's officer's journal. This section is what changed. Where it differs from §2 to §5, it is this one that holds.
+
+### 9.1 The must: a journal found by a bare station name on any ship
+
+A note's act names its journal by the station the journal was begun at, and every ship has a captain and an officer of the watch. For a note whose writer was not aboard, my fallback took the first journal of that name on any ship: on v3.1-1, 316 of the Indefatigable's officer's notes and the Lynx's captain's 56 went to the Chevalier's. My report said the visitor's went into his own; I had one ship with those stations in my scene, where the two are the same thing.
+
+A second road to the same fault was older, and is on the trunk: a visiting captain's note reads "captain" aboard his host, and where the host's own captain's station is held it was written in **that** journal, in a replay that parted nowhere (7-997 g, "the boat goes").
+
+Now:
+- a journal knows the ship it was begun aboard and the person whose it is (`Journal.hull`, `Journal.person`), and a note's act keeps the ship (`"of"`);
+- a note of an older save has no ship. Its writer is read from the save (`acts.writers`): the station that acted aboard that ship, under the journal's name or a visitor's of that name, nearest the note in the list. The visitor's name gives his own ship;
+- the note is written in the journal of that station of that ship (`acts._journal_for`), and nowhere else. Where whose it is cannot be known it is not written, and the load says so.
+
+### 9.2 Held, asked of the act's own ship
+
+`_held_station` asked whether any ship held a station of the name. It asks the act's own ship. Two kinds of act then find nobody:
+- **a visitor's, who never came aboard:** not given, as before;
+- **a ship's own station's, its person elsewhere in the replay:** said, and **given all the same**. On v3.1-1 the Indefatigable's officer goes aboard the Renard at 7374 in the replay, and is lost to the game with her. In play she foundered before the boat was across, and the officer acted at home from 7421. To leave out those acts would take from the log most of what the officer did that day, and the station is the ship's whoever sits at it.
+
+**What this means on v3.1-1, reasoned and not run:** the first parting said should now be the officer's, at 7421 or near it, and the Lynx's boat at 27680 the next ("It parted further at ..."). The log should be as it was at the last reading. No journal should hold another ship's notes.
+
+### 9.3 Where a parting is dated
+
+At the refused order that led to it, where the replay refused an order of the visitor's own ship that names the host; else at the first act that finds nobody. So "was the play's until" names no later tick than is known. The first reading's 28091 is 27680 here.
+
+Up to three later partings are said after the first.
+
+"387 entries differ, of 156 written in play" reads "387 entries differ, where the play wrote 156".
+
+### 9.4 The process-wide set, gone
+
+`events.STATION_ACTORS` is deleted, with the harness in `tests/conftest.py` that put it back around every test.
+- **Whether the roll-up keeps a line:** each line says whether a station wrote it (`Event.station`), as its World answered when it was logged. It is no part of the line's words, of `to_dict` or of the log's digest.
+- **Whose order a line names:** the World says whether a station gives an order beside who gives it (`ORDER_BY_STATION`, taken off the ship with the order's actor, and rowed so in the register of extra stores).
+
+After a checkpoint's load the officer's "call all hands" is the officer's again (7-997 i). The lines already in a checkpoint of before are read as no station's by the roll-up.
+
+### 9.5 What belongs here of the outside reviewer's version (e981c107), read as data
+
+- **The journals' part belongs here,** and I built my own. The fault it names is real: journals were kept by a person's name for every ship, so two people of one name wrote in one (7-997 j). Theirs keeps a key on the person; mine keeps the person on the journal.
+- **A hash of its own after:** the director's word reaching only the deck it was said on, a named officer's seat released without touching a namesake's, a person fetched from the quay or a ship by identity and not by post. Each changes play and not the replay. I have read them and tested none.
+
+An old save in which two people of one name shared a journal now replays to two, and the load says those notes differ.
+
+### 9.6 The tests
+
+- **7-997 g** (slow, four cases): three ships, a captain and an officer held on each, one captain visiting. After a replay every ship's own journals are the play's, entry for entry, and the notes in all are as many as the acts gave. With the boat gone and refused, for a save of today's and one from before, and again after a re-save.
+- **7-997 h:** a station away from its ship is said, dated, its order given, its note in its own journal.
+- **7-997 i:** whose order a line names, and the roll-up, after a checkpoint and beside a game with no such station.
+- **7-997 j:** two people of one name, two journals, after a checkpoint too.
+- **7-997 e, old:** its pinned sentence moves with the date (§9.3).
+
+All seven cases of g to j fail on e480a631. h fails there by its call's new argument, so it does not show the old behaviour. `test_rollup` and truth 50 ask the World where they asked the set.
+
+### 9.7 Not done
+
+- **A harness aboard a ship that leaves the sea is lost with her** (`crews.release_done`), in play as in a replay: a model's seat aboard a prize that founders ends without a word. Read in the code, not run. For the lead to place.
+- Carried fault 162 (a save cut short leaves half a file) is the next hash, as asked.
+
+### 9.8 What ran, and the reader
+
+SECTION RUNS 2.

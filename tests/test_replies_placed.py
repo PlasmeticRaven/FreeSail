@@ -1898,12 +1898,11 @@ def test_truth_7_997_b_an_order_a_replay_gives_by_a_stations_act_is_never_a_play
     act itself says whose it is: not given where no harness holds the station, and its
     station the World's, so that an order under that actor is the station's, no input."""
     from freesail.core import acts
-    from freesail.core.events import STATION_ACTORS
 
     world = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
     station = "carpenter's mate, of the nonesuch, aboard the amazon"  # built by no game
     actor = f"the {station}"
-    assert actor not in STATION_ACTORS
+    assert not world.is_station(actor)
     before = list(world.inputs)
     entry = {
         "tick": 0,
@@ -1917,7 +1916,6 @@ def test_truth_7_997_b_an_order_a_replay_gives_by_a_stations_act_is_never_a_play
     # station's and no input, though no Station of the name was ever built in the process
     world.submit("say all is well on deck", actor=actor)
     assert world.inputs == before
-    assert actor not in STATION_ACTORS
 
 
 def test_truth_7_997_f_a_player_seated_where_no_model_sits_eats_at_the_station():
@@ -1991,8 +1989,8 @@ def test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_an
     game's own words, does not carry out the acts of stations nobody holds, and saved again
     and loaded again it is the first load's game line for line. A save of this build keeps
     whether play refused each order (`kept`), and the parting is said at the refused order;
-    one from before, its log unmarked as the owner's was (`old`), is told it where the first
-    visitor's act finds no station, with the refused order that kept him from her."""
+    one from before, its log unmarked as the owner's was (`old`), is told it at that order too,
+    known once the first visitor's act finds no station."""
     from freesail.world import movement
 
     world, data = visited
@@ -2019,8 +2017,10 @@ def test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_an
         assert f"tick {sent['tick']}: the X's captain's order 'send the boat" in said[0], said
         assert "carried out in play, was refused in the replay: The Amazon is" in said[0]
     else:
-        assert f"tick {came}: the X's captain was never aboard the Amazon in the replay" in said[0]
-        assert f"its order at tick {sent['tick']}, 'send the boat" in said[0], said
+        # dated at the refused order that led to it, not at the first act it made impossible
+        assert f"tick {sent['tick']}: the X's captain was never aboard the Amazon in" in said[0]
+        assert "in the replay, where its order 'send the boat" in said[0], said
+        assert f"what it did there as a visitor, from tick {came}, is not replayed" in said[0]
     assert "beyond a boat's pull (0.1 mile)" in said[0]
     assert "its stations as they played" not in " ".join(report.words)
     # no visitor's act carried out, and none journaled as a player's
@@ -2035,3 +2035,206 @@ def test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_an
     assert lines(reloaded) == lines(loaded)
     assert reloaded.inputs == loaded.inputs
     assert [w for w in report2.words if w.startswith("Its replay parted")] == said
+
+
+# The same station's name on every ship (carried fault 148, the lead's reader on v3.1-1)
+
+WATCH = "officer of the watch"
+
+
+def three_ships() -> tuple[Any, dict[str, Any]]:
+    """The frigate and two brigs, the captain's and the officer of the watch's stations held
+    on each, every one writing notes of its own in its journal; the brig X's captain goes
+    aboard the frigate and writes there as a visitor. The brig Y, made first, is met before
+    X in any walk of the ships."""
+    from tests.test_between_hulls import _run_until
+    from tests.test_crews import hove_to_world
+
+    w = hove_to_world()
+    for name, at in (("Y", "49 30 N 5 28 W"), ("X", "49 30 N 5 29 W")):
+        e = w.world_order(f'ship: a merchant brig "{name}" of Britain at {at}, bound for Falmouth')
+        assert e.data.get("result") == "done", e.text
+        assert w.world_order(f'ship "{name}": intent bound for Falmouth').data["result"] == "done"
+    w.run(61)
+    for name in ("Y", "X"):
+        e = w.world_order(f'ship "{name}": order heave to for a watch')
+        assert e.data.get("result") == "done", e.text
+    x = w.vessels.find("X").crew
+    visitor = x.people.captain
+    policy = SamplingPolicy.in_lockstep(300, "urgent")
+    for ship, hull in (("Y", w.vessels.find("Y").crew), ("the frigate", w), ("X", x)):
+        for station in (captain(policy, 3600, world=hull), officer(policy, world=hull)):
+            goes = ship == "X" and station.name == "captain"
+            said = {"n": 0, "sent": not goes}
+
+            def act(last, turns, who=f"{ship}, {station.name}", said=said):
+                if "tool_results" in last:
+                    return Reply()
+                said["n"] += 1
+                calls = [call("journal", note=f"{who}, note {said['n']}.")]
+                if not said["sent"]:
+                    said["sent"] = True
+                    text = f"send the boat to the {w.ship.name} with the captain"
+                    calls.append(call("submit_order", text=text))
+                return Reply(calls=tuple(calls))
+
+            h = Harness(hull, station, Fake([act], loop=True))
+            h.model_name, h.door = "the fake", "runner"
+            h.start()
+    _run_until(w, lambda: visitor.hull == w.own.id, 2.0)
+    w.run(1200)
+    return w, json.loads(json.dumps(w.save()))
+
+
+@pytest.fixture(scope="module")
+def namesakes() -> tuple[Any, dict[str, Any]]:
+    return three_ships()
+
+
+def _own_books(world: Any) -> dict[tuple[str, str], list[tuple[int, str, str]]]:
+    """Each ship's own captain's and officer's journal, by the ship and the station."""
+    return {
+        (hull.ship.name, name): [(e.tick, e.kind, e.text) for e in j.entries]
+        for hull in world.hulls.values()
+        for name, j in (hull.__dict__.get("agent_journals") or {}).items()
+        if name in ("captain", WATCH)
+    }
+
+
+@pytest.mark.parametrize("pull", ["the boat goes", "the boat refused"])
+@pytest.mark.parametrize("form", ["today's", "old"])
+def test_truth_7_997_g_each_ships_stations_notes_are_in_their_own_journals(
+    namesakes, form, pull, monkeypatch, tmp_path
+):
+    """The lead's must on this mend's first form: a visitor's notes were looked for by the
+    station's bare name on every ship, and on v3.1-1 the Indefatigable's officer's 316 notes
+    went into the Chevalier's officer's journal, the Lynx's captain's into her captain's.
+    Three ships with a captain and an officer each, one captain visiting: after a replay by
+    the acts every ship's own journals are the play's, entry for entry, whether the boat goes
+    or this build refuses her, and whether a note names its journal's ship or is of a save
+    from before; and so are they saved again and loaded again."""
+    from freesail.world import movement
+
+    world, data = namesakes
+    d = _as_form(data, "old", "another")
+    if form == "old":
+        for a in d["station_acts"]:
+            (a.get("note") or {}).pop("of", None)
+            (a.get("order") or {}).pop("refused", None)
+    if pull == "the boat refused":
+        monkeypatch.setattr(movement, "BOAT_BETWEEN_NM", 0.1)
+    play = _own_books(world)
+    assert len(play) == 6 and all(play.values()), {k: len(v) for k, v in play.items()}
+    for (ship, station), entries in play.items():
+        whose = "the frigate" if ship == world.ship.name else ship
+        notes = [text for _tick, kind, text in entries if kind == "note"]
+        assert notes and all(t.startswith(f"{whose}, {station}, note") for t in notes), notes
+    host = f"captain, of the x, aboard the {world.ship.name.lower()}"
+    # the visiting captain's notes read "captain" aboard the frigate, as her own captain's do
+    aboard = [a for a in d["station_acts"] if "note" in a and not a.get("ship")]
+    assert {"X, captain", "the frigate, captain"} <= {
+        a["note"]["text"].split(", note")[0] for a in aboard if a["station"] == "captain"
+    }
+    path = tmp_path / "namesakes.json"
+    path.write_text(json.dumps(d))
+    for name in ("namesakes.json", "again.json"):
+        loaded, report = replay.load_report(tmp_path / name, ship_factory)
+        assert report.road == replay.BY_ACTS
+        again = _own_books(loaded)
+        assert set(again) == set(play)
+        for key, entries in play.items():
+            if pull == "the boat refused":
+                # what the game itself wrote as her captain left her ("the command devolved on
+                # me") is not in a replay where he never did
+                entries = [e for e in entries if e[1] == "note"]
+            assert again[key] == entries, (name, key)
+        assert (host in loaded.agents) == (pull == "the boat goes")
+        # and the notes in all the journals are as many as the save's acts gave, none twice
+        books = {id(j): j for j in loaded.person_journals.values()}.values()
+        written = sum(e.kind == "note" for j in books for e in j.entries)
+        assert written == sum("note" in a for a in d["station_acts"])
+        replay.save_to_file(loaded, tmp_path / "again.json", checkpoint=False)
+
+
+def test_truth_7_997_h_a_station_away_from_its_ship_in_the_replay_is_said_and_still_hers():
+    """On v3.1-1 the Indefatigable's officer went aboard a prize in the replay, where in play
+    he acted at home; the rule asked whether any ship held an officer's station, and one
+    did. Asked of his own ship it is said, dated at his first act there; his order is given
+    all the same, and his note is in his own journal, not the other ship's officer's."""
+    from freesail.core import acts
+    from freesail.world import movement
+    from tests.test_between_hulls import _brig_alongside
+
+    w, _b, brig = _brig_alongside()
+    every = SamplingPolicy.in_lockstep(3600, "urgent")
+    for hull in (brig, w):
+        seat(hull, officer(every, world=hull), "the fake officer")
+    own, other = w.agents[WATCH].journal, brig.agents[WATCH].journal
+    counts = len(own), len(other)
+    movement.put_aboard(w, w.stations.holder(WATCH), brig, "quarterdeck")
+    assert WATCH not in w.agents and WATCH in brig.agents
+    w.__dict__["_replaying"] = True
+    tick = w.clock.tick
+    base = {"tick": tick, "after_inputs": len(w.inputs), "station": WATCH}
+    order = {"order": "say the brig is alongside, sir", "actor": f"the {WATCH}", "said": None}
+    inputs, n = list(w.inputs), len(w.log)
+    for entry in ({**base, "order": order}, {**base, "order": order}):
+        acts.give(w, entry, lambda world, seated: None)
+    note = {"kind": "note", "text": "The brig alongside.", "by": "the fake officer"}
+    acts.give(w, {**base, "note": note}, lambda world, seated: None, writer=WATCH)
+    assert w.inputs == inputs
+    assert (
+        sum("the brig is alongside" in e.text for e in w.log.all()[n:] if e.kind == "agent.spoke")
+        == 2
+    )
+    assert (len(own), len(other)) == (counts[0] + 1, counts[1])
+    noted = w.__dict__["replay_partings"]
+    assert [(f["tick"], f["station"], f["ship"], f["sure"]) for f in noted] == [
+        (tick, WATCH, "", True)
+    ]
+    assert noted[0]["why"].startswith("it was aboard the X in the replay when it acted at its own")
+
+
+def test_truth_7_997_i_whose_order_a_line_names_is_the_games_own_after_a_checkpoint(tmp_path):
+    """The lead's third should: whose order a line names, and whether the roll-up keeps a
+    station's line, were asked of a set kept for the whole process, which a checkpoint's load
+    did not fill: the officer's "call all hands" was logged as the captain's order. Another
+    game's officer in the same process made it come out right by accident; and wrong for a
+    game with none."""
+    from freesail.core.events import kept
+
+    world = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    seat(world, officer(EVERY, world=world), "the fake officer")
+    path = replay.save_to_file(world, tmp_path / "officer.json")
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint", report.words
+    bare = make_world(8, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    actor = f"the {WATCH}"
+    for game, whose, stations_line in ((loaded, WATCH, True), (bare, "captain", False)):
+        n = len(game.log)
+        game.submit("call all hands", actor=actor)
+        game.run(1)
+        said = [e.text for e in game.log.all()[n:] if e.text.startswith("All hands!")]
+        assert said and f"(by the {whose}'s order)" in said[0], [e.text for e in game.log.all()[n:]]
+        line = game.record("routine", "agent.said", "Aye, sir.", actor=actor)
+        assert kept(line) is stations_line
+        assert not any(str(k).startswith("order_") for k in game.ship.extra)
+
+
+def test_truth_7_997_j_two_people_of_one_name_keep_two_journals(tmp_path):
+    """A journal is one person's, and was kept by his name alone for every ship: two people of
+    one name wrote in one. The first keeps the name's; the second has his own, after a
+    checkpoint too."""
+    from freesail.agents.journal import journal_of, journal_seen, person_journal
+
+    world = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    lieutenant, master = world.stations.holder(WATCH), world.stations.holder("master")
+    master.name = lieutenant.name
+    journal_of(world, WATCH).append(world, "The fore yard sprung.")
+    assert journal_seen(world, "master") is None
+    person_journal(world, master).append(world, "By the deep four.")
+    assert journal_of(world, "master") is person_journal(world, master)
+    path = replay.write_checkpoint(world, tmp_path / "two.checkpoint")
+    for game in (world, replay.read_checkpoint(path)[1]):
+        books = {s: [e.text for e in journal_of(game, s).entries] for s in (WATCH, "master")}
+        assert books == {WATCH: ["The fore yard sprung."], "master": ["By the deep four."]}

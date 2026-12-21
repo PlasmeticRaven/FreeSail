@@ -79,17 +79,40 @@ class JournalEntry:
         return d
 
 
-def _holder_name(world: Any, station: str) -> str:
-    """The name of the person the station is bound to now, or "" for nobody named (the
+def _holder(world: Any, station: str) -> Any:
+    """The person the station is bound to now, or None for nobody named (the
     watcher's, a passenger's before anyone is aboard, a world with no people)."""
     stations = getattr(world, "stations", None)
     if stations is None:
-        return ""
+        return None
     try:
-        person = stations.holder(station)
+        return stations.holder(station)
     except Exception:  # a people's build that cannot run binds nobody
-        return ""
-    return str(getattr(person, "name", "") or "")
+        return None
+
+
+def _book(by_person: dict[str, Journal], person: Any) -> tuple[str, Journal | None]:
+    """The key a person's journal is kept under, and the journal when there is one: his
+    name, and "<name>#2" and on for a second person of that name (two ships' companies are
+    named from one list, and two of a name wrote in one book; carried fault 148). A journal
+    from a checkpoint of before knows no person, and is the first's of its name who asks."""
+    from freesail.world.people import Person
+
+    name = str(getattr(person, "name", person) or "")
+    key, n = name, 1
+    while (journal := by_person.get(key)) is not None:
+        if not isinstance(person, Person) or journal.person is None or journal.person is person:
+            return key, journal
+        n += 1
+        key = f"{name}#{n}"
+    return key, None
+
+
+def _claim(journal: Journal, person: Any) -> None:
+    from freesail.world.people import Person
+
+    if journal.person is None and isinstance(person, Person):
+        journal.person = person
 
 
 def journal_of(world: Any, station: str) -> Journal:
@@ -101,19 +124,22 @@ def journal_of(world: Any, station: str) -> Journal:
     save and `show the officer's journal` read) and by person (`World.person_journals`),
     the two names one object, re-pointed when the station's holder changes."""
     journals = world.agent_journals
-    who = _holder_name(world, station)
-    if not who:
-        return journals.setdefault(station, Journal(station))
+    person = _holder(world, station)
+    if not str(getattr(person, "name", "") or ""):
+        if station not in journals:
+            journals[station] = Journal(station, _hull_id(world))
+        return journals[station]
     by_person = getattr(world, "person_journals", None)
     if by_person is None:  # a World from before package 45c (a checkpoint)
         by_person = world_of(world).person_journals = {}  # the World's (97)
-    journal = by_person.get(who)
+    who, journal = _book(by_person, person)
     if journal is None:
         # the person's first station: the journal kept under its name until now is his
         journal = journals.get(station)
         if journal is None or journal in by_person.values():
-            journal = Journal(station)
+            journal = Journal(station, _hull_id(world))
         by_person[who] = journal
+    _claim(journal, person)
     journals[station] = journal
     return journal
 
@@ -127,8 +153,9 @@ def person_journal(world: Any, person: Any) -> Journal:
     by_person = getattr(world, "person_journals", None)
     if by_person is None:  # a World from before package 45c (a checkpoint)
         by_person = world_of(world).person_journals = {}  # the World's (97)
-    journal = by_person.get(name)
+    key, journal = _book(by_person, person)
     if journal is not None:
+        _claim(journal, person)
         return journal
     stations = getattr(world, "stations", None)
     for station in stations.names() if stations is not None else ():
@@ -136,26 +163,44 @@ def person_journal(world: Any, person: Any) -> Journal:
             holder = stations.holder(station)
         except Exception:  # a people's build that cannot run binds nobody
             holder = None
-        if holder is not None and holder.name == name:
+        if holder is person or (key == name and holder is not None and holder.name == name):
             return journal_of(world, station)  # his station's, now his by name
-    journal = Journal(name)
-    by_person[name] = journal
+    journal = Journal(name, _hull_id(world))
+    _claim(journal, person)
+    by_person[key] = journal
     return journal
 
 
 def journal_seen(world: Any, station: str) -> Journal | None:
     """The station's journal as `journal_of` finds it, or None when there is none yet; a
     read, which makes none."""
-    who = _holder_name(world, station)
+    person = _holder(world, station)
     by_person = getattr(world, "person_journals", None) or {}
-    if who and who in by_person:
-        return by_person[who]
+    if str(getattr(person, "name", "") or ""):
+        key, journal = _book(by_person, person)
+        if journal is not None:
+            return journal
+        if key != person.name and world.agent_journals.get(station) in by_person.values():
+            return None  # another's of his name: he has written none
     return world.agent_journals.get(station)
 
 
+def _hull_id(world: Any) -> str:
+    from freesail.core import acts
+
+    return acts.hull_id_of(world)
+
+
 class Journal:
-    def __init__(self, station: str):
+    # whose it is (his `Person`), and the ship it was begun aboard, by her id ("" the game's
+    # first), beside the station it was begun at: what tells one ship's officer's journal from
+    # another's (carried fault 148). None in a checkpoint from before.
+    person: Any = None
+    hull: str | None = None
+
+    def __init__(self, station: str, hull: str | None = None):
         self.station = station
+        self.hull = hull
         self.entries: list[JournalEntry] = []
 
     def __len__(self) -> int:
@@ -173,7 +218,7 @@ class Journal:
         self.entries.append(entry)
         from freesail.core import acts
 
-        acts.note(world, self.station, entry)  # a station's own entry, as its act (42)
+        acts.note(world, self.station, entry, self.hull)  # a station's own entry, its act (42)
         return entry
 
     def last_note(self) -> JournalEntry | None:

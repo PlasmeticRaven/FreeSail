@@ -527,6 +527,7 @@ RECURRING_KINDS = frozenset({"evolution.waiting", "sounding", "aboard.found", "w
 # The key under which the ship holds the actor of the order being carried out (package
 # 37g): there while `World.submit` runs the order's handler, and at no other time.
 ORDER_ACTOR = "order_actor"
+ORDER_BY_STATION = "order_by_station"  # whether a station gives it (`orders.crew.whose_order`)
 
 
 class World:
@@ -1424,6 +1425,7 @@ class World:
                 actor=actor,
                 subject=subject,
                 data=data or {},
+                station=actor.startswith("the ") and self.is_station(actor),
             )
         )
         if self._acts_frames:
@@ -2246,7 +2248,7 @@ class World:
         a harness of any of its hulls holds or has held, or one its stations' acts name (in
         play as they are journaled, in a replay as they are given). The game's own fact,
         asked of the World the order is given to: before it a set kept for the whole process
-        (`events.STATION_ACTORS`) decided, which held a station any game of the process had
+        decided, which held a station any game of the process had
         built and none a replay gave orders for by its acts before it built it, and a game
         loaded from an older save and saved again journaled a visitor's every order as a
         player's input beside his act, and gave it twice at the next load."""
@@ -2330,6 +2332,8 @@ class World:
         extra = getattr(self.ship, "extra", None)
         if isinstance(extra, dict):
             extra[ORDER_ACTOR] = actor
+            # and whether a station of this game gives it, the player's seat at one with it
+            extra[ORDER_BY_STATION] = self.is_station(actor.split(" (", 1)[0])
         needs = getattr(self, "needs", None)
         if needs is not None and not standing:
             # the player who gives an order is awake (package 54): it wakes him where his
@@ -2352,6 +2356,7 @@ class World:
             finally:
                 if isinstance(extra, dict):
                     extra.pop(ORDER_ACTOR, None)
+                    extra.pop(ORDER_BY_STATION, None)
         except OrderError as e:
             head = f"{actor[0].upper()}{actor[1:]}: order" if standing else "Order"
             runtime = self.standing
@@ -2388,6 +2393,7 @@ class World:
                 text=log_text,
                 actor=actor,
                 data=data,
+                station=station,
             )
         if kind.startswith("query."):
             return self.record(Severity.ROUTINE, kind, log_text, actor=actor, data=data)

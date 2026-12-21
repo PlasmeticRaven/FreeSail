@@ -301,6 +301,7 @@ def replay(
     if inputs is None:
         inputs = [{"tick": t, "actor": a, "order": o} for t, a, o in data["journal"]]
     station_acts = list(data.get("station_acts") or []) if road == BY_ACTS else []
+    wrote = acts_mod.writers(station_acts)  # each older note's writer (carried fault 148)
     i = 0
     j = 0
 
@@ -350,7 +351,7 @@ def replay(
         ):
             act = station_acts[j]
             try:
-                acts_mod.give(world, act, driven_station)
+                acts_mod.give(world, act, driven_station, wrote.get(j, ""))
             except Exception:
                 if not _raised_in_play(world, act):
                     raise
@@ -1616,6 +1617,8 @@ def _notes_words(
         said = f"{differ} {'entry differs' if differ == 1 else 'entries differ'}"
         if of == 0:
             return f"{said}, none written in play"
+        if differ > of:
+            return f"{said}, where the play wrote {of}"
         return f"{said}, of {of} written in play"
 
     notes = sorted(notes, key=lambda n: int(n["tick"]))
@@ -1684,7 +1687,10 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
         noted += [
             f
             for f in checked.__dict__.pop("replay_partings", None) or []
-            if until < int(f["tick"]) <= reach
+            # (one met past the tick handed over may be dated before it, at the refused order
+            # that led to it: carried fault 148)
+            if (until < int(f["tick"]) or f.get("sure")) and int(f["tick"]) <= reach
+            if f not in noted
         ]
     notes = journal_notes(data, world, until)
     reached: list[tuple[int | None, str, Any]] = []
@@ -1714,6 +1720,17 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
             f"{t}: {_noted_why(logs, sure[0]).rstrip('.')}. From there the game is another "
             "from the same beginning."
         )
+        # what else it knows it parted in after that, three at the most (on v3.1-1 a station
+        # away from its ship, and hours after it two visitors who never came)
+        seen = {t}
+        for f in sure[1:]:
+            if int(f["tick"]) in seen or len(seen) > 3:
+                continue
+            seen.add(int(f["tick"]))
+            out.append(
+                f"It parted further at {stamp_at(data, int(f['tick']))}, tick {int(f['tick'])}: "
+                f"{_noted_why(logs, f).rstrip('.')}."
+            )
         if not whole and until < t:
             # a load to a tick before it: the game handed over is the replay's to that tick
             out.append(
