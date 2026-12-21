@@ -8628,11 +8628,17 @@ def test_truth_7_133_the_first_action_ends_with_the_privateer_struck_and_the_dam
     King's cutter's circle and ends the action at 11:19, and the privateer's new row on her
     station (she closes a sail near her instead of waiting for one within her engaging
     distance; found on the way), which alone ends it at 11:12; every item off gives 70's
-    12:06 and digest again."""
+    12:06 and digest again.
+    Package 149 (who is hurt drawn by lot where the shot struck) moved seed 7's fight out of the
+    three hours: other hands fall, so other guns fire at other ticks from the first of them, and
+    the privateer has not struck by 17:00 with two hurt. Old beside new over seeds 1, 2, 3, 4, 5
+    and 7, she strikes within three hours at 1, 2 and 7 before it and at 1, 2 and 5 after. Seed 1
+    is played now: 119 minutes after the first shot before it (tick 7860), 101 after (6780, at
+    11:53, four of thirty hurt, one gun dismounted and six shot holes); the band is as it was."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     assert w.captain.role == "kings-ship" and v.brain.role == "privateer"
@@ -11131,7 +11137,7 @@ def test_truth_7_182_a_station_holder_hit_has_the_two_roads_at_parity_and_killed
 
 def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_carpenter():
     """Spec M7 §12 and the brief's item 9: the first action (data/scenarios/first-action.yaml)
-    replayed at seed 7 with package 73 in it. The band of 7-133 holds (the colours come
+    replayed with package 73 in it. The band of 7-133 holds (the colours come
     down between three quarters of an hour and three after the first shot); what changed
     is said: both captains serve out the small arms on entering the action (their
     doctrines' `board_odds` above nought); the privateer's captain has the carpenter plug
@@ -11139,11 +11145,11 @@ def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_c
     asks it; her bill counts the
     killed and the wounded by their states and the butcher's bill is said ten minutes after
     the last shot; the next morning she buries her dead. The minute itself moved from 71's
-    11:12 (docs/dev/TuningNotes.md, package 73: the bisection names which item)."""
+    11:12 (docs/dev/TuningNotes.md, package 73: the bisection names which item). Seed 1 since package 149, as 7-133's, whose head says why."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     first = None
@@ -11166,8 +11172,8 @@ def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_c
         or w.ship.extra["musketry"].served
     )
     assert events(enemy, "small_arms.served")
-    # the carpenter to the holes under water where there are any (at this seed her seven
-    # lie above it), the pumps at the doctrine's foot of water or the well never there
+    # the carpenter to the holes under water where there are any (at seed 7 her seven
+    # lay above it), the pumps at the doctrine's foot of water or the well never there
     under = [h for h in enemy.ship.extra["damage"].holes if float(h.get("z_m", 1.0)) < 0.0]
     if under:
         assert any("Plug the shot holes" in e.text for e in enemy.log)

@@ -124,7 +124,7 @@ What follows the colours down (possession taken, the prize crew, the prisoners) 
 
 ## The first action
 
-`data/scenarios/first-action.yaml`: the King's cutter *Sherbourne* cruising off the Lizard on a June forenoon, the French privateer cutter *Renard* a mile and a half to the south-east. Played by the rules captains alone at seed 7, the privateer engages at 10:07 and opens at long shot at 10:13; the King's cutter closes, returns her fire, and the colours come down at 11:43 with four of thirty hurt and seven shot holes. At a cable the same two cutters settle it in three minutes. Nothing pre-defines which: the range the captains keep decides it, and the seed.
+`data/scenarios/first-action.yaml`: the King's cutter *Sherbourne* cruising off the Lizard on a June forenoon, the French privateer cutter *Renard* a mile and a half to the south-east. Played by the rules captains alone at seed 1, the privateer opens at long shot at 10:12; the King's cutter closes, returns her fire at 10:17, and the colours come down at 11:53 with four of thirty hurt, a gun dismounted and six shot holes. At seed 7, the file's own, neither has struck by five in the afternoon, and the King's cutter has lost her topmast. At a cable the same two cutters settle it in three minutes. Nothing pre-defines which: the range the captains keep decides it, and the seed.
 
 ## Practice at the great guns
 
