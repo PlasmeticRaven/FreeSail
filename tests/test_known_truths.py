@@ -5088,8 +5088,41 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     cap = world.captain
     assert cap.intent is not None and cap.intent.words == "trade tin from Falmouth to Brest"
     assert cap.active and cap.commands and cap.state == "in port"
-    states = [(e.tick, e.data["state"]) for e in log if e.kind == "captain.state"]
-    assert as_pinned(states, linux=GATE_6A_INTENT_STATES, windows=GATE_6A_INTENT_STATES_WINDOWS)
+    # the figures that are each system's own, (read, Linux's, Windows'), tried together: every
+    # one that parts is said at once, so that one run on a system gives them all (package 147;
+    # each was an assertion of its own before, and a run said the first alone)
+    waits = [e for e in log if e.kind == "port.pilot_waits"]
+    prices = [e for e in _by_rule(log) if "for the prices" in e.text]
+    figures = {
+        "states": (
+            [(e.tick, e.data["state"]) for e in log if e.kind == "captain.state"],
+            GATE_6A_INTENT_STATES,
+            GATE_6A_INTENT_STATES_WINDOWS,
+        ),
+        "anchored": (
+            [e.tick for e in log if e.kind == "ship.anchored"],
+            GATE_6A_INTENT_ANCHORED_TICKS,
+            GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
+        ),
+        "the pilot waits": ([e.tick for e in waits], [109980], [110040]),
+        "brought up": (
+            [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
+            [GATE_6A_INTENT_BROUGHT_UP_TICK],
+            [111302],
+        ),
+        "the boat for the prices": (
+            [e.tick for e in prices][:1],
+            [GATE_6A_INTENT_BOAT_FOR_PRICES_TICK],
+            [111420],
+        ),
+        "lines": (len(log), GATE_6A_INTENT_LINES, GATE_6A_INTENT_LINES_WINDOWS),
+    }
+    parted = {
+        name: got
+        for name, (got, linux, windows) in figures.items()
+        if not as_pinned(got, linux=linux, windows=windows)
+    }
+    assert not parted, parted
     bargains = [e for e in log if e.kind == "market.bargain"]
     # package 58b: the tin unsold in the 36 hours, the pilot waiting in the road
     assert [e.tick for e in bargains] == [GATE_6A_INTENT_BOUGHT_TICK]
@@ -5104,11 +5137,6 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     assert aboard == GATE_6A_INTENT_PILOT_ABOARD_TICKS
     assert [e.tick for e in log if e.kind == "port.pilot_left"] == GATE_6A_INTENT_PILOT_LEFT_TICKS
     assert [e.tick for e in log if e.kind == "reckoning.noon"] == GATE_6A_INTENT_NOON_TICKS
-    assert as_pinned(
-        [e.tick for e in log if e.kind == "ship.anchored"],
-        linux=GATE_6A_INTENT_ANCHORED_TICKS,
-        windows=GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
-    )
     # package 37p: in 13 fathoms (twelve and a half before)
     # package 45: twelve fathoms where the pilot conned her to (13 at 37p)
     # package 45c: the Bay's road on its twelve fathoms, let go in thirteen and a half
@@ -5117,15 +5145,7 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # pilot's berth writes it)
     # package 58b: in the road of Bertheaume, brought up by the pilot to wait, in ten
     assert "in ten fathoms" in [e for e in log if e.kind == "ship.anchored"][1].text
-    waits = [e for e in log if e.kind == "port.pilot_waits"]
-    assert as_pinned([e.tick for e in waits], linux=[109980], windows=[110040])
     assert "wait for the flood to slacken" in waits[0].text
-    brought = [e.tick for e in log if e.kind == "ship.brought_up"]
-    assert as_pinned(brought[-1], linux=GATE_6A_INTENT_BROUGHT_UP_TICK, windows=111302)
-    prices = [e for e in _by_rule(log) if "for the prices" in e.text]
-    assert prices and as_pinned(
-        prices[0].tick, linux=GATE_6A_INTENT_BOAT_FOR_PRICES_TICK, windows=111420
-    )
     assert not [e for e in log if e.kind == "ship.aground"]
     # package 68: the best bower let go in the Bay drags from 110962 and holds again,
     # having come home twenty fathoms, before she is brought up (no dragging before 68)
@@ -5135,7 +5155,6 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # and never journaled
     assert any(e.kind == "order.accepted" for e in _by_rule(log))
     assert {actor for _, actor, _ in world.journal} <= {"captain"}
-    assert as_pinned(len(log), linux=GATE_6A_INTENT_LINES, windows=GATE_6A_INTENT_LINES_WINDOWS)
     assert digest_as_pinned(log.digest()[:16], GATE_6A_INTENT_DIGEST)  # the reference system's
 
 

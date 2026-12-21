@@ -2777,6 +2777,23 @@ let-go among it) and on that trunk with 2b-i merged:
 No pinned day moves for Brest's mooring: the gate passes whole but for the brig, and every
 moved line above is a sighting of one of the two features, or follows from one.
 
+**Windows' pins** (the lead's question of 2026-12-21, 22:10). One test may turn red on Windows
+alone, and none other is expected to:
+- `tests/test_known_truths.py::test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants`.
+  Its Windows figures are the trunk's, not measured on this chart. On Linux she anchors a tick
+  sooner (110305 → 110304) and is brought up three sooner (111238 → 111235), because the castle of
+  Brest gives her another bearing, so Windows' 110371 and 111302 may move by as little. The states,
+  the pilot's wait, the boat for the prices and the count of lines do not move on Linux.
+- Possible, and not expected: the four tests under `ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND` (gate 5c's
+  merchant constants, truth 77's merchant, truths 78 and 79) are strict expected failures there. The
+  mark's own words trace the brig's grounding to a fix by cross bearings that takes another third
+  mark, and the castle of Brest has moved. Should she now come in on Windows, they turn red by
+  passing, which is the mark's own signal to take it off.
+
+So that one Windows run gives every figure, gate 6a's six figures that are each system's own are
+now tried together and all that part are said at once. Each was an assertion of its own, and a run
+said the first alone. The figures and the comparisons are the same.
+
 **The one test that waited on the planner**:
 `tests/test_ports.py::test_a_crewed_stranger_in_carrick_road_deals_with_the_port_by_her_own_boat`.
 Its brig is made in Carrick Road bound for Falmouth. The planner sent her out to sea to
