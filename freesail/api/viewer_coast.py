@@ -82,7 +82,8 @@ RISE_SLOPE = 4.0
 BLEND_M = 300.0  # the stand-in met at a built piece's edge over this band (judgement)
 # a band of latitude over which the grids' degree of longitude is held one width, and how far past
 # its edge she goes before the next is taken, so that a ship lying on an edge does not have her
-# coast read anew at every swing (judgement: 3 miles, the land 24 km off within 17 m of its place)
+# coast read anew at every swing (judgement: 3 miles; the land 24 km off lies within 18 m of its
+# place in the Channel)
 BAND_DEG, BAND_GIVE = 0.05, 0.25
 BLOCK = 128  # a kept block of a layer, cells a side
 BLOCKS_KEPT = 256
