@@ -1742,7 +1742,7 @@ class Harbour:
             env.pop(name, None)
         if not codex.signed_in_to_chatgpt(cli, env):
             raise HarbourError("Sign Codex CLI in to ChatGPT before seating a Codex model.")
-        return {"cli": cli, "model": model, "env": env, "effort": config["effort"]}
+        return {"cli": cli, "model": model, "env": env}
 
     def start_door(
         self,
@@ -1756,7 +1756,6 @@ class Harbour:
         model: str = "",
         seat_number: int | None = None,
         ready: dict[str, Any] | None = None,
-        effort: str = "",
     ) -> dict[str, Any]:
         """A door started as the server's subprocess: the owner's from the page, or a
         director's seat's (package 67: `seat` its key, `seat_model` its model, `by` "the
@@ -1783,12 +1782,6 @@ class Harbour:
             if ready is None:
                 ready = self.agent_ready(seat_model, seat=seat_number is not None)
             cli, model, env = ready["cli"], ready["model"], dict(ready["env"])
-            try:
-                # this session's own effort where one was chosen at its start, else the
-                # settings' (medium where they say nothing)
-                effort = settings_mod.codex_effort(effort, default=ready["effort"])
-            except SettingsError as e:
-                raise HarbourError(str(e)) from None
         else:
             env = dict(os.environ)
             argv = self.door_argv(kind, station, ship, seat_model=seat_model, model=model)
@@ -1825,7 +1818,6 @@ class Harbour:
                         seat_number,
                         key,
                         harbour_mcp=launch,
-                        effort=effort,
                     )
                 door = Door(
                     ident,
@@ -2638,8 +2630,6 @@ def harbour_routes(h: Harbour) -> APIRouter:
             str(body.get("ship") or ""),
             # a model's name as the settings have it: its ends stripped, nothing within
             model=str(body.get("model") or "").strip(),
-            # a command-line agent's session: its own reasoning effort, where one is chosen
-            effort=str(body.get("effort") or ""),
         )
 
     @router.get("/api/harbour/doors/{ident}")

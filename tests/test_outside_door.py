@@ -309,10 +309,6 @@ OVERRIDES = {
     # a boolean, read back as one: the program takes what does not read as TOML for a
     # literal string, and a string here would switch nothing off
     "agents": {"enabled": False},
-    # the effort of the game's choosing where the owner chose none (the owner's note of
-    # 19 December 2026); it confines nothing, and is here because this is the whole of
-    # what the launch sets
-    "model_reasoning_effort": "medium",
 }
 SERVER = {"required": True, "default_tools_approval_mode": "approve"}
 WAIT_S, TOOL_TIMEOUT_S = 14400, 14430
@@ -1232,11 +1228,11 @@ def test_a_fixed_setting_that_does_not_read_as_written_stops_the_launch(monkeypa
 
 
 def test_the_settings_of_the_door_are_text_and_anything_else_is_refused_in_words(tmp_path):
-    """The door's settings (the model, the program's path and the reasoning effort) are
-    text: a number, a list or nothing at all in their place is refused in words when the
-    settings are checked, and never carried to a launch; text is kept, with the blanks at
-    its ends taken off. Settings written before there was an effort read as medium."""
-    for name in ("model", "executable", "effort"):
+    """The door's two settings (the model and the program's path) are text: a number, a
+    list or nothing at all in their place is refused in words when the settings are
+    checked, and never carried to a launch; text is kept, with the blanks at its ends
+    taken off."""
+    for name in ("model", "executable"):
         for wrong in (7, ["a", "b"], None, {"a": 1}, True):
             config = settings_mod.load_settings(tmp_path / "absent.yaml")
             config["doors"]["codex"][name] = wrong
@@ -1245,7 +1241,7 @@ def test_the_settings_of_the_door_are_text_and_anything_else_is_refused_in_words
     config = settings_mod.load_settings(tmp_path / "absent.yaml")
     config["doors"]["codex"] = {"model": f"  {MODEL} ", "executable": " /somewhere/agent  "}
     kept = settings_mod.check_settings(config)["doors"]["codex"]
-    assert kept == {"model": MODEL, "executable": "/somewhere/agent", "effort": "medium"}
+    assert kept == {"model": MODEL, "executable": "/somewhere/agent"}
 
 
 def test_a_line_sent_to_a_directors_seats_session_is_answered_truly(seated):
@@ -1717,112 +1713,3 @@ def test_the_terminal_closed_is_taken_as_the_ask_to_end(monkeypatch):
         signal.signal(hang_up, before[0])
         signal.signal(signal.SIGTERM, before[1])
     assert asked == [signal.SIGTERM] and app.closed == 1
-
-
-# ---------------------------------------------------------------------------
-# The reasoning effort of a session (the owner's notes of 19 December 2026)
-# ---------------------------------------------------------------------------
-
-
-def effort_of(argv: list[str]) -> Any:
-    """What a command line says of the reasoning effort; None where it says nothing."""
-    return overrides_of(argv).get("model_reasoning_effort")
-
-
-def test_the_command_the_door_builds_holds_medium_where_no_effort_is_chosen_and_the_doors_own(
-    tmp_path,
-):
-    """The session reads none of the owner's own configuration of the program, so the
-    effort it reasons with is what the door gives it: medium where nothing is chosen, the
-    chosen word where one is, written as a string the program reads back as that word.
-    The word "unset" says nothing of effort at all, so that a program which will not take
-    the setting can still be started."""
-    common = (stub_agent(tmp_path), tmp_path, "http://localhost:8000", "watcher", "", MODEL)
-    for more in ({"harbour_mcp": "a-launch-key"}, {"number": 3, "game_key": "a-game-key"}):
-        assert effort_of(codex.seat_command(*common, **more)) == "medium"
-        assert effort_of(codex.seat_command(*common, **more, effort="high")) == "high"
-        said_nothing = codex.seat_command(*common, **more, effort="unset")
-        assert effort_of(said_nothing) is None
-        # and nothing else of the launch differs for it
-        with_medium = codex.seat_command(*common, **more)
-        at = with_medium.index(f"model_reasoning_effort={json.dumps('medium')}")
-        assert with_medium[at - 1] == "-c"
-        assert with_medium[: at - 1] + with_medium[at + 1 :] == said_nothing
-
-
-def test_the_effort_is_a_setting_of_the_door_and_may_be_chosen_for_one_session(seated):
-    """The effort is a setting of the door beside its others, medium until the owner
-    writes another; a session the owner starts may be given its own for that session
-    alone, and the settings are not changed by it. A word that is not one plain word is
-    refused before anything is started, in the settings and at a start alike."""
-    s = seated(enabled=False)
-    g, doors = s.g, "/api/harbour/doors"
-
-    def started_with(**more: Any) -> Any:
-        answer = g.http.post(doors, json={"door": "codex", "station": "watcher"} | more)
-        assert answer.status_code == 200, answer.text
-        (door,) = [d for d in s.doors() if d.id == answer.json()["id"]]
-        said = effort_of(door.argv)
-        assert g.http.post(f"{doors}/{door.id}/stop", json={}).status_code == 200
-        return said
-
-    def set_effort(word: str) -> None:
-        config = settings_mod.load_settings(s.harbour.settings_path)
-        config["doors"]["codex"]["effort"] = word
-        settings_mod.save_settings(config, s.harbour.settings_path)
-
-    assert started_with() == "medium"
-    assert started_with(effort="  High ") == "high"
-    assert started_with() == "medium"  # the one session's choice was its own
-    set_effort("low")
-    assert started_with() == "low"
-    assert started_with(effort="high") == "high"
-    assert started_with(effort="unset") is None
-    set_effort("")
-    assert started_with() == "medium"
-    set_effort("unset")
-    assert started_with() is None
-    before = len(s.doors())
-    for bad in ('high" --sandbox danger', "two words", "-c", "x=y", "h\u00efgh"):
-        refused = g.http.post(doors, json={"door": "codex", "station": "watcher", "effort": bad})
-        assert refused.status_code == 400, refused.text
-        assert "one plain word" in refused.text
-        config = settings_mod.load_settings(s.harbour.settings_path)
-        config["doors"]["codex"]["effort"] = bad
-        with pytest.raises(settings_mod.SettingsError, match="one plain word"):
-            settings_mod.check_settings(config)
-    assert len(s.doors()) == before
-
-
-def test_a_directors_seat_is_started_with_the_doors_effort(seated):
-    """A seat the director starts through the door takes the effort the settings hold
-    when its session is started: medium where the owner wrote none."""
-    for word, said in (("", "medium"), ("high", "high")):
-        s = seated(enabled=True)
-        s.grant()
-        config = settings_mod.load_settings(s.harbour.settings_path)
-        config["doors"]["codex"]["effort"] = word
-        settings_mod.save_settings(config, s.harbour.settings_path)
-        order = f"seat: {MODEL} as watcher for 20 samples via codex, within an hour"
-        assert director.direct(s.g.world, order).startswith("Done")
-        s.harbour.tend_seats()
-        (door,) = s.doors()
-        assert door.by == "the director" and effort_of(door.argv) == said
-        s.close()
-
-
-def test_the_harbours_page_offers_the_effort_and_says_what_it_is():
-    """Where the door's settings are offered the effort is among them, with words that
-    say what it is, that empty is medium and how to leave it to the program; and the
-    form that starts one session has a field for that session's own."""
-    client = Path(harbour_mod.__file__).resolve().parents[2] / "client"
-    page = (client / "harbour.html").read_text(encoding="utf-8")
-    words = (client / "harbour-words.js").read_text(encoding="utf-8")
-    script = (client / "harbour.js").read_text(encoding="utf-8")
-    assert 'data-set="doors.codex.effort"' in page and 'id="t-codex-effort"' in page
-    (setting,) = [line for line in words.splitlines() if "doors.codex.effort" in line]
-    for said in ("reason", "Empty: medium", "unset", "director's seats"):
-        assert said in setting, said
-    (one,) = [line for line in words.splitlines() if '"#t-codex-effort"' in line]
-    assert "this one session" in one and "as in Settings" in one
-    assert 'effort: $("t-codex-effort").value.trim()' in script
