@@ -307,7 +307,10 @@ def test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_th
     # ungrouped, the scheduler gives the free worker the next.
     (tree / "tests" / "seen").mkdir()
     split = _run_in(tree, "-n", "2")
-    assert len(list((tree / "tests" / "seen").iterdir())) == 2, split.stdout[-3000:]
+    assert len(list((tree / "tests" / "seen").iterdir())) == 2, (
+        "THE RUNNER, NOT THE GUARD: in two minutes no second worker ran any of the twelve "
+        "tests, so nothing could be split and the guard was not tried. " + split.stdout[-3000:]
+    )
     shutil.rmtree(tree / "tests" / "seen")
     assert split.returncode == 1, split.stdout[-3000:]
     assert "17 passed" in split.stdout and "failed" not in split.stdout  # by the split alone

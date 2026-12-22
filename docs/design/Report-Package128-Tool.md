@@ -252,3 +252,13 @@ were green, and the other Windows shard that had ended.
 - **Measured on this machine, Python 3.11, the tree of this commit:** the test three times,
   passed each; the file under `FREESAIL_SHARD=0/3`, `1/3`, `2/3` with `--slow`, passed (1, 3
   and 3 tests); lint clean on the file.
+
+**When the two minutes run out (the lead's question, 22 December).** On a runner so starved
+that no second worker runs any of the twelve within two minutes, each waiting test goes on and
+passes, the small tree's run ends green with nothing split, and the test fails at its own
+assertion that two workers were seen, before any assertion about the guard, with these words:
+"THE RUNNER, NOT THE GUARD: in two minutes no second worker ran any of the twelve tests, so
+nothing could be split and the guard was not tried", and the small run's own output after
+them. Shown on a changed copy in scratch (the wait cut to a second, the small run on one
+worker): the test failed with those words. A red job with those words is the runner's; one
+that says "assert 0 == 1" under a run that names two workers is the guard's.
