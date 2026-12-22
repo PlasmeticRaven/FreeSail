@@ -1,4 +1,4 @@
-FAIL: the rule under sail is sound and both old musts are mended, but four tests of the fast tier are red on this hash, and a ship hove to is told "she lies to by ..." while she goes astern for good, with no order named (the lugger in every wind from 20 to 45 knots).
+FAIL: a ship hove to is told "she lies to by ..." while she goes astern for good, with no order named (the lugger in every wind from 20 to 45 knots), and `1945f697` leaves that as it was; the four red tests of `96785262` are mended there, the rule under sail is sound, and both old musts are mended.
 
 Read and sailed: the stage `501a4bfa` (hash `96785262` on the trunk `7ae86f64`), beside a worktree of the trunk. Python 3.13, not 3.11: this machine's 3.11 has no numpy.
 
@@ -13,7 +13,7 @@ Read and sailed: the stage `501a4bfa` (hash `96785262` on the trunk `7ae86f64`),
 
 ## MUST
 
-### 1. Four fast-tier tests are red. OBSERVED
+### 1. Four fast-tier tests are red on `96785262`. OBSERVED. MENDED on `1945f697` (its section below)
 - `tests/test_orders.py::test_table`, the rows `[brig: shorten sail]`, `[frigate: shorten sail]`, `[cutter: shorten sail]` and `[schooner: shorten sail]`.
 - All four end in "Could not shorten sail: she has no sail set." They pass on the trunk and on `c8934de7`, and fail on `96785262` itself, so the merge did not cause it.
 - **Cause:** the refusal with no sail set is new. The table's stand-in ship has no sail set, and its stand-in runner used to accept a reef of a furled topsail.
@@ -198,6 +198,56 @@ Read and sailed: the stage `501a4bfa` (hash `96785262` on the trunk `7ae86f64`),
 - **The four rows, given their topsails first, pass unchanged. OBSERVED** on both trees: three, one, one and two `reef_square`, "Not done" still in the frigate's. They catch what they caught, on a ship that could really be given the order.
 - Set the topsails and not all plain sail: with plain sail the topgallants come in too, and three of the four counts would have to move.
 - **Worth adding:** one row each for the ship with no sail set, refused in these words, so that both halves are held.
+
+## The new hash, `1945f697` (the lead's word of 09:03)
+
+Read on the stage `8151dcf6`. Against `96785262` its game files differ by one comment in `data/evolutions/scud.yaml`, and its tests by `test_orders.py` and `test_tartane.py`. No code moved, so everything above stands for it but MUST 1, which is mended. **MUST 2 stands.**
+
+### 1. `tests/test_orders.py::test_table`
+
+| Row | |
+|---|---|
+| `frigate: shorten sail` | PASSED |
+| `schooner: shorten sail` | PASSED |
+| `cutter: shorten sail` | PASSED |
+| `brig: shorten sail` | PASSED |
+| `frigate: shorten sail (nothing set)` | PASSED |
+
+- **As strong as before.** The counts (3, 1, 1, 2), the evolution and the words are the same ones, now asked of a ship that could be given the order. The whole file: 727 passed. OBSERVED.
+- **The state is one the game comes to. OBSERVED.** The frigate, the topsail schooner, the cutter and the brig, `set the topsails` from bare poles and twenty minutes: exactly the group's sails are set and no other. `shorten sail` then reefs the same three, one, one and two, with "Not done" in the reply.
+- **The new row holds the refusal.** Faults planted, each in a separate worktree:
+
+| Planted | Rows that fail |
+|---|---|
+| the refusal taken out whole | `frigate: shorten sail (nothing set)` alone |
+| only the refusal with no sail set taken out | the same alone |
+| the topsails' reef taken from the list | the four mended rows, and `test_shorten_sail_on_a_ship_under_all_sail` |
+| always refused | the same five |
+
+- So the old catch is kept and a new one gained. One ship holds the refusal, which is enough: the words are the same for every rig.
+
+### 2. `tests/test_tartane.py::test_her_heave_to_asks_what_she_carries_and_hove_to_under_plain_sail_she_lies_to`
+
+**PASSED as a pin of the words as they are.** It holds what it held (refused, saying what she lacks), and the clause added.
+
+**The sentence is not true in the state the test sets. OBSERVED.** Tartane, 15 knots, seed 7, her great lateen and mizen set, 37 degrees off and 1.1 knots astern:
+
+| | How she lies |
+|---|---|
+| Told | "'take in the mizzen lateen' lets her pay off, then 'scud'." |
+| Mizen in, 400 seconds | 38 degrees off, 0.7 knots astern |
+| Ten minutes more | 37 degrees off, 0.6 astern: she has not paid off |
+| `scud`, given then | "Could not bear up: she has not paid off, and lies 37° off the wind, going astern; 'take in the main lateen' lets her pay off, then 'scud'." |
+| Both given | 165 degrees off, 2.6 knots, scudding |
+
+- The same in all six tries: `scud` given at once or after ten minutes, seed 3, 25 and 36 knots, and the coastguard tartane in 15.
+- **Cause, INFERRED from the code:** `lets_her_pay_off` names the sails abaft her foremast. Her great lateen is on that mast, so it is counted as bearing her off, while it stands near the middle of her and holds her in irons.
+- **SHOULD, not a must.** She is told a wrong thing first and the right one second, within a quarter of an hour or so. The trunk named nothing. It is known and carried (fault 218).
+- **Least mend:** for a tartane going astern under her great lateen with nothing forward of it, name both lateens, then `scud`. That pair is what served six times of six. When it is mended this pin must move again, and should then be followed by sailing.
+
+### The question of 08:28
+
+My sweep was done and pushed before this word came: it is the section above. **One place the refusal now fires where the order used to be taken:** `furl all` in hand and every sail in the gear (23 cases). On the three ships followed, what the trunk took there failed when its turn came, so nothing is lost.
 
 ## Not checked
 
