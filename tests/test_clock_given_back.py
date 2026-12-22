@@ -205,9 +205,19 @@ def test_scene_12_and_an_urgent_lines_slowing_stays():
     alarm = [e for e in driver_lines(w, "driver.eased") if e.severity is Severity.NOTABLE]
     assert len(alarm) == 1 and alarm[0].text.startswith("Compression eased to 1x: Taken aback!")
     assert alarm[0].data["from"] == SIXTY
+    # The urgent line fell while the call was on its way, so that stand-by ended at once and
+    # the sample was open again above. Answered once more, the sample closes, and the
+    # slowing still stays: nothing gives the clock back after an urgent line (the lead's
+    # reader: without this the test never saw a sample close, and passed with the rule out)
+    assert h.open_sample is not None
+    h.deliver(reply("", call("stand_by", until="eight bells")))
+    d._run_ticks(5)
+    assert h.open_sample is None and h.agent.standing_by
+    assert d.compression == 1.0 and not driver_lines(w, "driver.returned")
 
 
-def test_scene_12_where_several_are_sampled_together_it_goes_back_when_the_last_closes():
+@pytest.mark.parametrize("first", ["the one the clock was eased for", "the other"])
+def test_scene_12_where_several_are_sampled_together_it_goes_back_when_the_last_closes(first):
     w = frigate_world()
     second = Harness(
         w,
@@ -227,11 +237,18 @@ def test_scene_12_where_several_are_sampled_together_it_goes_back_when_the_last_
     d._run_ticks(2)
     assert h.open_sample is not None and second.open_sample is not None
     assert d.compression == 1.0
-    h.deliver(reply("", call("stand_by", until="eight bells")))
+    # whichever closes first (the lead's reader: in one order alone the test closed first
+    # the station the clock was not eased for, and passed with the rule out)
+    eased = driver_lines(w, "driver.eased")[-1].text
+    for_h = f"the {h.station.name} is sampled" in eased
+    assert for_h or f"the {second.station.name} is sampled" in eased, eased
+    its, other = (h, second) if for_h else (second, h)
+    one, last = (its, other) if first == "the one the clock was eased for" else (other, its)
+    one.deliver(reply("", call("stand_by", until="eight bells")))
     d._run_ticks(2)
     assert d.compression == 1.0, "one is still open (rule 3)"
     assert not driver_lines(w, "driver.returned")
-    second.deliver(reply("", call("stand_by", until="eight bells")))
+    last.deliver(reply("", call("stand_by", until="eight bells")))
     d._run_ticks(2)
     assert d.compression == SIXTY and len(driver_lines(w, "driver.returned")) == 1
 

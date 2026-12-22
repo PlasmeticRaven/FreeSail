@@ -79,7 +79,9 @@ def the_frigate(where=(49.5, -5.5)):
     return world_at(*where)
 
 
-def an_action_in_sight(until: str, third_at_m: float = 4 * units.CABLE, run: bool = True):
+def an_action_in_sight(
+    until: str, third_at_m: float = 4 * units.CABLE, run: bool = True, state: str = "idle"
+):
     """The player's cutter firing on a French cutter two and a half cables off her beam,
     and a third cutter, British and crewed, `third_at_m` off the other beam with a scripted
     captain standing by for `until`. Returns the world, the third ship's hull, her
@@ -99,7 +101,7 @@ def an_action_in_sight(until: str, third_at_m: float = 4 * units.CABLE, run: boo
     v, enemy = _a_cutter_crewed(w, math.degrees(heading) + 90.0, 450.0)
     enemy.ship.dyn.heading = heading
     _, third = _a_cutter_crewed(w, math.degrees(heading) - 90.0, third_at_m, nation="britain")
-    third.captain.state = "idle"
+    third.captain.state = state
     w.submit("hold your fire")
     w.run(65)
     w.submit("engage her to starboard")
@@ -1002,6 +1004,75 @@ def test_a_lowered_stand_by_does_not_spend_the_next_ones_first_wake():
     woke = [(t, r) for t, r in wakes(h, t1) if r.startswith("a thing that goes on")]
     assert woke and woke[0][1].startswith("a thing that goes on, the firing in sight"), wakes(h, t1)
     assert woke[0][0] - t1 <= 130, "by the action's next line, not a span later"
+
+
+def test_a_change_sets_the_bound_back_to_five_minutes():
+    """The doubling bound (five minutes, ten, twenty) is set back to five by a change: after
+    the wakes at five and fifteen minutes of an action, another ship opening fire wakes the
+    station at its line, and the next uninvited wake is five minutes after that, not twenty.
+    (The lead's reader planted the loss of this and no test caught it.)"""
+    from tests.test_agents import frigate_world
+
+    w = frigate_world()
+    h = seat(w, "eight bells", make=watcher)
+    w.run(2)
+    t0 = int(w.clock.tick)
+    _firing_seen(w)
+
+    def minutes_of_it(n: int) -> None:
+        for _ in range(n):
+            w.run(60)
+            w.record(
+                Severity.ROUTINE,
+                "lookout.firing",
+                "The sail on the larboard bow still fires on the sail right ahead: 2 shot in "
+                "the minute.",
+                data={"phase": "goes on", "shots": 2},
+            )
+
+    minutes_of_it(17)
+    going = [t - t0 for t, r in wakes(h, t0) if r.startswith("a thing that goes on")]
+    assert len(going) == 2, wakes(h, t0)
+    assert 300 <= going[0] < 420 and 600 <= going[1] - going[0] < 720, going
+    t1 = int(w.clock.tick)
+    w.record(
+        Severity.NOTABLE,
+        "lookout.firing",
+        "The sail right ahead has opened fire on the sail on the larboard bow.",
+        data={
+            "phase": "opens",
+            "firer": "The sail right ahead",
+            "target": "The sail on the larboard bow",
+            "bearing": "SE",
+        },
+    )
+    w.run(2)
+    changed = wakes(h, t1)
+    assert len(changed) == 1 and changed[0][1].startswith("a notable event: The sail right ahead")
+    minutes_of_it(8)
+    after = [t - t1 for t, r in wakes(h, t1) if r.startswith("a thing that goes on")]
+    assert len(after) == 1 and 300 <= after[0] < 420, (
+        after,
+        "twenty minutes had the change not set it back",
+    )
+
+
+def test_guns_beyond_sight_and_hearing_are_not_told_on_a_third_ships_log():
+    """A crewed third ship twenty miles from the action, beyond her lookout's sight and
+    beyond the hearing of guns by day, is told nothing of it, and her captain is not woken.
+    (The lead's reader planted guns heard at any distance and no test of the floor's caught
+    it.)"""
+    from freesail.combat import far_action
+
+    far = 20 * A_MILE
+    assert far > far_action.GUNS_HEARD_NM * A_MILE
+    w, third, h, t0 = an_action_in_sight(
+        "eight bells", third_at_m=far, run=False, state="hove to for weather"
+    )
+    w.run(180)
+    assert [e for e in w.log if e.kind == "action.fired" and e.tick >= t0], "nobody fired"
+    assert not firing_lines(third, t0), [e.text for e in firing_lines(third, t0)]
+    assert not wakes(h, t0)
 
 
 def test_the_span_asked_is_for_more_than_the_floor_gives_never_less():
