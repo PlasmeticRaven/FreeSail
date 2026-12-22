@@ -5645,8 +5645,9 @@ def test_forereaching_when_she_is_told_full_and_by_keeps_her_on_her_course(tmp_p
     """The second case: forereaching when she is told, her head by the wind and way on her, the
     words name `full and by`. The xebec probe in 6 knots by day, told at 600 s that she
     forereaches at a knot and a half (1.58 knots; "two knots" before the lead's nudge 159, item 5,
-    her way said to the whole knot); full and by, she is on her course 900 s after, 65 degrees off
-    at 1.9 knots, on the tack she was on. `trim sails` there ran her off before the wind."""
+    her way said to the whole knot); full and by, she is on her course 900 s after, 61 degrees off
+    at 1.8 knots (65 at 1.9 before X-9), on the tack she was on. `trim sails` there ran her off
+    before the wind."""
     world, told = _failed_heave_to(tmp_path, "xebec", None, 6.0, 12)
     assert "she forereaches at a knot and a half" in told
     assert told.endswith(f"{scripts.LATEEN_FULL_AND_BY}.")
@@ -5654,7 +5655,7 @@ def test_forereaching_when_she_is_told_full_and_by_keeps_her_on_her_course(tmp_p
     world.run(900)
     off, way = _off_and_way(world)
     assert world.ship.dyn.tack == "starboard"
-    assert off == pytest.approx(64.8, abs=1.0) and way == pytest.approx(1.86, abs=0.05)
+    assert off == pytest.approx(60.56, abs=1.0) and way == pytest.approx(1.76, abs=0.05)
 
 
 def test_in_irons_when_she_is_told_fill_away_is_taken_and_fills_her(tmp_path):
@@ -5838,8 +5839,8 @@ def test_a_wear_given_up_by_a_ship_of_today_says_what_it_said(xebec):
 def test_hove_to_in_her_air_and_the_wind_risen_she_forereaches_and_is_hove_to_no_longer(xebec):
     """With a knot and a half of way on her for 60 s, her head before the beam, she is hove to no
     longer and said so for her way; her watch's helm keeps her full and by, and no order is named
-    beside it. 300 s after the wind rose she is 54 degrees off at 2.7 knots. A copy without the
-    line tells her nothing in those 300 s, and fails it."""
+    beside it. 300 s after the wind rose she is 54 degrees off at 3.0 knots (2.7 before
+    X-9). A copy without the line tells her nothing in those 300 s, and fails it."""
     world = _from(xebec)
     _hove_to_in_her_air(world, "xebec")
     assert "hove_to" in world.ship.extra
@@ -5855,7 +5856,7 @@ def test_hove_to_in_her_air_and_the_wind_risen_she_forereaches_and_is_hove_to_no
     ], lines
     assert "hove_to" not in world.ship.extra
     off, way = _off_and_way(world)
-    assert off == pytest.approx(53.97, abs=0.5) and way == pytest.approx(2.74, abs=0.05)
+    assert off == pytest.approx(53.93, abs=0.5) and way == pytest.approx(2.95, abs=0.05)
 
 
 def test_said_hove_to_at_her_near_point_she_is_kept_so_lying_to_a_point_inside_it(tmp_path):
@@ -6222,7 +6223,7 @@ def test_a_wear_given_up_with_her_topsail_to_the_mast_names_fill_away_and_it_fil
 
 @pytest.mark.parametrize(
     ("hour", "lies", "boxed"),
-    [(2, (87.25, -0.6), (87.66, 3.47)), (12, (87.94, -0.77), (90.13, 3.97))],
+    [(2, (87.25, -0.6), (66.46, 4.60)), (12, (87.94, -0.77), (70.22, 5.13))],
     ids=["by-night", "by-day"],
 )
 def test_a_wear_given_up_past_the_far_point_names_box_her_off_and_it_fills_her(
@@ -6233,8 +6234,9 @@ def test_a_wear_given_up_past_the_far_point_names_box_her_off_and_it_fills_her(
     112 degrees off, laid to at once (the come-to kept off, `LATEEN_COME_TO_NEAR`). Her heave-to
     fails at 600 s and names `wear ship`; worn from 900 s, the wear will not answer, and at its
     900 s she lies 87 and 88 degrees off with under a knot of sternway, past the heave-to's far
-    point. Its give-up names `box her off`, which pays her head off and fills her: 88 and 90
-    degrees off at 3.5 and 4.0 knots 900 s after. Old (60790482): "Could not wear: she would not
+    point. Its give-up names `box her off`, which pays her head off and fills her: 66 and 70
+    degrees off at 4.6 and 5.1 knots 900 s after, her sheets hauled in by the watch (88 and 90 at
+    3.5 and 4.0 before X-9). Old (60790482): "Could not wear: she would not
     come round, nor pay off; nothing she sets fills her in this wind, and she lies as she is."
     Measured on 60790482: `box her off` served every one of her two files' 45 wears given up
     with no headway, and of the probe set as her file's 21."""

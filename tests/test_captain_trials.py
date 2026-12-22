@@ -405,7 +405,10 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # f2bcbafd225aaca0 after (not asserted, below; TuningNotes, step 3)
 # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
 # joined tree: 1593, the ships' 1592 and the colours hauled down at sunset (57651)
-TRIAL_STATION_LEE_SHORE_LINES = 1593
+# package 90's X-9 (b93e4b04) on that tree: 1594, with one line in, at 55632, "Two minutes going
+# astern and she has not paid off: 'box her off' fills her.", the order her captain gives two
+# minutes after; every other line the same
+TRIAL_STATION_LEE_SHORE_LINES = 1594
 
 
 @pytest.fixture(scope="module")
@@ -520,7 +523,10 @@ TRIAL_TRADE_STRANGER_ANCHORED_TICKS: list[int] = []  # 88 ([51849] at 70; [53669
 # tree: 1355 (step 3's 1348, the trunk's 1354): the trunk's day line for line with step 3's colours
 # line added (down 57820), and step 3's with package 136's its seven lines of the lookout and the
 # report; every other line, tick and figure the same.
-TRIAL_TRADE_STRANGER_LINES = 1355  # 1347 at 90; 1336 at 133; 1617 at 88 (1247 at 73; 1407 at 58b)
+# package 90's X-9 (b93e4b04), on package 90's ships and package 135's step 9 joined: 1356, with one
+# line in, at 725, "Two minutes going astern and she has not paid off: 'box her off' fills her.",
+# said of the schooner; every other line the same
+TRIAL_TRADE_STRANGER_LINES = 1356  # 1347 at 90; 1336 at 133; 1617 at 88 (1247 at 73; 1407 at 58b)
 # decision 45, the pilot's news: 0efa38e1d5d2f172 before; package 37p (a04a80a960eabc53 before)
 # package 43b on the merged tree with 44: every tick and line as on 43b's branch, a line's
 # words 44's (acd7581476d8ee74 on 43b's branch)
@@ -570,7 +576,11 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
     # tree: the chart's day line for line, the colours added; 19b89421b9738236 on the chart's step,
     # b19cdf22cb1015db on step 9
-    "b271c7aa447c96a4"
+    # package 90's X-9 (b93e4b04), on package 90's ships and package 135's step 9 joined, sailed on
+    # Linux on the joined tree: one line in, at 725, "Two minutes going astern and she has not paid
+    # off: 'box her off' fills her.", said of the schooner, whose captain boxes her off two minutes
+    # after; every other line the same, and without X-9 the joined tree gives b271c7aa447c96a4
+    "71086bd222bea759"
 )
 
 
