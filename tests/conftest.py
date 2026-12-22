@@ -51,7 +51,25 @@ from pathlib import Path
 
 import pytest
 
-from freesail.core import events as _events
+# The tests test the game of their own tree (the lead's reader, 2026-12-22): a session goes
+# to its root for the data (`pytest_sessionstart`), but `import freesail` found whatever
+# game the interpreter had installed or the starting folder held, on a machine with several
+# copies another checkout's, and a run from another folder was green over a game it never
+# read. Before the game is first imported, here and in each worker, the repository's root
+# is put first on the path; the tests' own package (`tests.…`) is found by the same road.
+_ROOT = str(Path(__file__).resolve().parents[1])
+if sys.path[:1] != [_ROOT]:
+    sys.path.insert(0, _ROOT)
+_theirs = sys.modules.get("freesail")
+if _theirs is not None and Path(getattr(_theirs, "__file__", "") or "").resolve().parent != (
+    Path(_ROOT) / "freesail"
+):
+    raise RuntimeError(
+        f"the game was imported from {getattr(_theirs, '__file__', None)} before the tests' "
+        f"own conftest could name its own tree ({_ROOT}): the tests would test another game"
+    )
+
+from freesail.core import events as _events  # noqa: E402
 
 SLOW_THRESHOLD_S = 5.0  # judgement: the fast tier in a few minutes on four loaded cores
 

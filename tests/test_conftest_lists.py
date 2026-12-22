@@ -232,6 +232,84 @@ def test_the_tests_with_a_limit_of_their_own_are_named_whole_and_given_it(tmp_pa
         assert lines == wanted, (way, shown.stdout[-2000:])
 
 
+def _small_tree(tree: Path) -> Path:
+    """A tree of its own for a run that wants a changed game or a changed conftest: the
+    game, the conftest with its timing table, the project's options, and the moon's tests,
+    which read no data."""
+    import shutil
+
+    root = TESTS.parent
+    shutil.copytree(
+        root / "freesail", tree / "freesail", ignore=shutil.ignore_patterns("__pycache__")
+    )
+    (tree / "tests").mkdir()
+    for name in ("conftest.py", "test_moon.py", "timings.csv"):
+        shutil.copy(TESTS / name, tree / "tests" / name)
+    shutil.copy(root / "pyproject.toml", tree / "pyproject.toml")
+    return tree
+
+
+def _run_in(tree: Path, *words: str):
+    import subprocess
+    import sys
+
+    return subprocess.run(
+        [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", *words, "tests"],
+        cwd=str(tree),
+        env={k: v for k, v in _whole_run().items() if k != "PYTHONPATH"},
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+
+
+def test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_the_run(tmp_path):
+    """The conftest's two guards that speak on the controller of a run with workers, from
+    what the workers send back (the lead's reader, 2026-12-22: held by no test). In a small
+    tree of its own, a file of twelve tests that share a module's fixture, on two workers:
+    the run as it is passes, the group whole on one worker; with the mend that gives each
+    id its group's suffix taken out of that tree's conftest the group is dealt over both
+    workers, every test passes, and the run fails for the split, by the group's name; and
+    with a list's entry that names no test, no test is run and the run ends as an error
+    of its use, the entry named."""
+    tree = _small_tree(tmp_path / "tree")
+    (tree / "tests" / "test_grouped.py").write_text(
+        "import time\n\nimport pytest\n\n\n"
+        "@pytest.fixture(scope='module')\ndef day():\n    return 1\n\n\n"
+        "@pytest.mark.parametrize('i', range(12))\n"
+        "def test_of_the_day(day, i):\n    time.sleep(0.05)\n    assert day == 1\n",
+        encoding="utf-8",
+    )
+    conftest = tree / "tests" / "conftest.py"
+    sound = conftest.read_text(encoding="utf-8")
+    whole = _run_in(tree, "-n", "2")
+    assert whole.returncode == 0, whole.stdout[-3000:] + whole.stderr[-2000:]
+    assert "xdist groups: 1 whole on one worker, 0 split; ids given" in whole.stdout
+    assert "17 passed" in whole.stdout
+
+    head = "def _give_the_suffix(item: pytest.Item, suffix: str) -> bool:\n"
+    assert sound.count(head) == 1
+    conftest.write_text(sound.replace(head, head + "    return False\n"), encoding="utf-8")
+    split = _run_in(tree, "-n", "2")
+    assert split.returncode == 1, split.stdout[-3000:]
+    assert "17 passed" in split.stdout and "failed" not in split.stdout  # by the split alone
+    assert "xdist groups: 0 whole on one worker, 1 split (test_grouped.py::day)" in split.stdout
+    assert "a group split over workers" in split.stdout and "the run fails for it" in split.stdout
+
+    conftest.write_text(
+        sound + '\nSLOW_TESTS = SLOW_TESTS | {"test_moon.py::test_no_such_test"}\n',
+        encoding="utf-8",
+    )
+    for workers in (["-n", "2"], []):
+        nothing = _run_in(tree, *workers)
+        assert nothing.returncode == 4, (workers, nothing.stdout[-3000:])
+        said = nothing.stdout + nothing.stderr  # one process says it as a usage error
+        assert "these entries of its lists name no test collected" in said, workers
+        assert "SLOW_TESTS: test_moon.py::test_no_such_test" in said, workers
+        assert "passed" not in said and "no tests ran" in nothing.stdout, workers
+
+
 def test_a_run_started_from_another_folder_finds_the_games_data(tmp_path):
     """The lead, 2026-12-18: tests named by their paths and started from a folder outside
     the repository failed with "data/ships/...: no such ship file": the game finds its data
@@ -244,6 +322,17 @@ def test_a_run_started_from_another_folder_finds_the_games_data(tmp_path):
     import sys
 
     root = TESTS.parent
+    # No `PYTHONPATH` names the root (the lead's reader, 2026-12-22: with it this test could
+    # not see that the game imported was whatever the interpreter found first), and the
+    # folder elsewhere holds a game of its own that cannot be imported: `python -m pytest`
+    # puts the starting folder first on the path, and the conftest puts its own tree before
+    # it (see the next test for a game that imports and is wrong).
+    (tmp_path / "freesail").mkdir()
+    (tmp_path / "freesail" / "__init__.py").write_text(
+        "raise ImportError('the game of the folder the run was started in, not the tests')\n",
+        encoding="utf-8",
+    )
+    bare = {k: v for k, v in _whole_run().items() if k != "PYTHONPATH"}
     # by its whole path from a folder elsewhere, and by a relative path from the tests' own
     # folder (the reader's of 2026-12-22: with workers, a relative path ran nothing, the
     # workers having been born at the root and handed the path as it was typed)
@@ -258,13 +347,56 @@ def test_a_run_started_from_another_folder_finds_the_games_data(tmp_path):
             [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *workers]
             + ["--junitxml", str(junit) if where == TESTS else junit.name, path],
             cwd=str(where),
-            env={**_whole_run(), "PYTHONPATH": str(root)},
+            env=bare,
             capture_output=True,
             text=True,
             timeout=600,
             check=False,
         )
-        assert ran.returncode == 0, ran.stdout[-3000:]
+        assert ran.returncode == 0, ran.stdout[-3000:] + ran.stderr[-2000:]
         assert "......." in ran.stdout and "F" not in ran.stdout.split("[")[0], ran.stdout
         assert junit.is_file() and not (root / junit.name).exists()
         assert 'tests="7"' in junit.read_text(encoding="utf-8"), (workers, where)  # all seven
+
+
+def test_a_run_started_from_another_folder_tests_the_game_of_the_tests_own_tree(tmp_path):
+    """The lead's reader, 2026-12-22: with `julian_day` broken in one copy of the
+    repository, that copy's `tests/test_moon.py` failed from its root and passed from
+    anywhere else, alone and on two workers: the tests imported the game the interpreter
+    had installed, another checkout's. A copy of the game with that function wrong, the
+    conftest and the moon's tests beside it; run from a folder elsewhere, by the tests'
+    whole path and with this tree's sound game installed or on the path, the copy's tests
+    fail, because the copy's game is the one they read."""
+    import subprocess
+    import sys
+
+    root = TESTS.parent
+    copy = _small_tree(tmp_path / "copy")
+    moon = copy / "freesail" / "core" / "moon.py"
+    sound = moon.read_text(encoding="utf-8")
+    head = "def julian_day(when_ut: datetime) -> float:\n"
+    assert sound.count(head) == 1
+    moon.write_text(
+        sound.replace(head, head + "    return 0.0  # wrong, in this copy alone\n"),
+        encoding="utf-8",
+    )
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    for workers in ([], ["-n", "2"]):
+        for path_too in (False, True):  # this tree's sound game named on the path as well
+            env = {k: v for k, v in _whole_run().items() if k != "PYTHONPATH"}
+            if path_too:
+                env["PYTHONPATH"] = str(root)
+            ran = subprocess.run(
+                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *workers]
+                + [str(copy / "tests" / "test_moon.py")],
+                cwd=str(elsewhere),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=600,
+                check=False,
+            )
+            assert ran.returncode == 1, (workers, path_too, ran.stdout[-3000:], ran.stderr[-2000:])
+            failed = [ln for ln in ran.stdout.splitlines() if ln.startswith("FAILED ")]
+            assert len(failed) == 4, (workers, path_too, ran.stdout[-3000:])  # of the five

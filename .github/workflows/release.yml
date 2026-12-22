@@ -78,11 +78,18 @@ jobs:
       # landed; the checkout is shallow and has not that commit, and eight tests skipped on
       # every cloud run (the lead's count of 2026-12-18). The one commit, not the history.
       - run: git fetch --no-tags --depth 1 origin f5be91100802a791f8bb8625201dfbe17c3b8a29
+      # A browser, as the fast tier and the whole suite install one: without it the browser
+      # tests skip, the closing job below refuses every skip that is not on the kept list
+      # (tests/skips-meant.tsv), and the release, which waits on it, could never be cut (the
+      # lead's reader, 2026-12-22).
+      - run: python -m playwright install --with-deps chromium
       # The whole suite, both tiers (`--slow`; package 32c), this shard's part of it
       # (`FREESAIL_SHARD`, tests/conftest.py), each module-scoped day built once on one
-      # worker (`--dist loadgroup`), without the pace tests.
+      # worker (`--dist loadgroup`), without the pace tests. A test that hangs ends as a
+      # failure at its hour, and a worker that dies is not born again, as in the whole
+      # suite's own command (whole-suite.yml says why of each).
       - name: Both tiers, this shard, without the pace tests
-        run: python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfE -p no:cacheprovider --junitxml junit-shard-${{ matrix.shard }}.xml
+        run: python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfE -p no:cacheprovider --timeout 3600 --max-worker-restart 0 --junitxml junit-shard-${{ matrix.shard }}.xml
       # A gate is cut on tests that truly ran: outside pytest, the shard's junit file holds
       # the tests the tier's own collection chooses, every one and no other, and at least
       # one (`tools/test_census.py ran`; package 128, carried fault 140; fast-tier.yml's

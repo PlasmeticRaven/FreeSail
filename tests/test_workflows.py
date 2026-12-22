@@ -498,14 +498,15 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
     # the pace tests: informative (the one job whose failure is forgiven, and it says so),
     # serial, the whole of that mark. A floor missed does not turn the job red (the lead,
     # 2026-12-21: a job red in every run taught the eye to pass over red): the tests' step
-    # alone is let fail, the step after it says the misses in the job's summary and fails
-    # nothing, and the count after that is what can turn the job red.
+    # alone is let fail; the step after it says the floors missed in the job's summary and
+    # fails for anything else that is not a pass (the lead, 2026-12-22; what the tool does
+    # is held in tests/test_ran.py), and the count after that fails for a test not run.
     tests = _the_tests_step(pace)
     assert set(tests) == {"name", "run", "continue-on-error"}
     assert tests["continue-on-error"] is True
     said = pace["steps"][4]
     assert said == {
-        "name": "The floors missed, said in the summary",
+        "name": "The floors missed, said in the summary; anything else is red",
         "if": "${{ !cancelled() }}",
         "run": "python tools/test_census.py pace-summary --junit junit-pace.xml",
     }
@@ -562,7 +563,10 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
     ]
 
 
-RELEASE = 'python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfE -p no:cacheprovider'
+RELEASE = (
+    'python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfE -p no:cacheprovider '
+    "--timeout 3600 --max-worker-restart 0"
+)
 
 
 def test_a_release_waits_on_the_whole_suite_in_its_six_shards_and_no_other_command():
@@ -580,8 +584,11 @@ def test_a_release_waits_on_the_whole_suite_in_its_six_shards_and_no_other_comma
     }
     install = {"run": 'python -m pip install -e ".[dev,server]"'}
     checks = release["jobs"]["checks"]
-    tests, counted = checks["steps"][4], checks["steps"][5]
-    assert dict(checks, steps=checks["steps"][:4] + checks["steps"][6:]) == {
+    # a browser before the tests (the lead's reader, 2026-12-22: without one the browser
+    # tests skipped, the closing job refused the skips, and no release could be cut), and
+    # the command with the hour's limit and no worker born again, as the whole suite's has
+    tests, counted = checks["steps"][5], checks["steps"][6]
+    assert dict(checks, steps=checks["steps"][:5] + checks["steps"][7:]) == {
         "name": "the suite, shard ${{ matrix.shard }} of 6",
         "strategy": {"fail-fast": False, "matrix": {"shard": [0, 1, 2, 3, 4, 5]}},
         "runs-on": "ubuntu-24.04",
@@ -591,6 +598,7 @@ def test_a_release_waits_on_the_whole_suite_in_its_six_shards_and_no_other_comma
             python,
             install,
             THE_HULLS_BASE,
+            A_BROWSER,
             {
                 "name": "The shard's junit file",
                 "if": "always()",

@@ -23,9 +23,13 @@ import test_census as census  # noqa: E402
 ONE = "tests/test_one_arithmetic.py"
 
 
-def _junit(path: Path, cases: list[tuple[str, str]], ran: int | None = None) -> str:
-    body = "".join(f'<testcase classname="{c}" name="{n}" time="0.1"/>' for c, n in cases)
-    tests = len(set(cases)) if ran is None else ran
+def _junit(path: Path, cases: list[tuple], ran: int | None = None) -> str:
+    """Each case a (class name, name), passed, or with a third: what the case holds."""
+    body = "".join(
+        f'<testcase classname="{c[0]}" name="{c[1]}" time="0.1">{"".join(c[2:])}</testcase>'
+        for c in cases
+    )
+    tests = len(cases) if ran is None else ran  # pytest counts a second case of a test too
     path.write_text(
         f'<testsuites><testsuite name="pytest" tests="{tests}">{body}</testsuite></testsuites>'
     )
@@ -43,7 +47,7 @@ def test_the_files_are_held_to_the_tests_chosen_every_one_once_and_no_other(tmp_
     # as pytest's junit file spells an id that ends "@test_b.py::day": split at every "::"
     c = ("tests.test_b.test_of_a_day@test_b.py", "day")
     whole = _junit(tmp_path / "whole.xml", [a, b, c])
-    assert census.ran_against_chosen(chosen, [whole]) == ([], [], [], 3)
+    assert census.ran_against_chosen(chosen, [whole]) == ([], [], [], 3, [])
     # a test left out, by whatever road
     less = _junit(tmp_path / "less.xml", [a, c])
     assert census.ran_against_chosen(chosen, [less]) == (
@@ -51,23 +55,61 @@ def test_the_files_are_held_to_the_tests_chosen_every_one_once_and_no_other(tmp_
         [],
         [],
         2,
+        [],
     )
     # nothing run at all
     none = _junit(tmp_path / "none.xml", [])
-    assert census.ran_against_chosen(chosen, [none]) == (sorted(chosen), [], [], 0)
+    assert census.ran_against_chosen(chosen, [none]) == (sorted(chosen), [], [], 0, [])
     # a test the collection did not choose
     more = _junit(tmp_path / "more.xml", [a, b, c, ("tests.test_z", "test_other")])
     assert census.ran_against_chosen(chosen, [more])[1] == ["tests.test_z::test_other"]
     # the shards together: each test in one file; one in two files was run twice
     first, second = _junit(tmp_path / "s0.xml", [a, b]), _junit(tmp_path / "s1.xml", [c])
-    assert census.ran_against_chosen(chosen, [first, second]) == ([], [], [], 3)
+    assert census.ran_against_chosen(chosen, [first, second]) == ([], [], [], 3, [])
     again = _junit(tmp_path / "s2.xml", [b, c])
     assert census.ran_against_chosen(chosen, [first, again])[2] == [
         "tests/test_a.py::test_two[x-1]"
     ]
-    # twice in one file is one test (a second case for a teardown that failed)
-    doubled = _junit(tmp_path / "doubled.xml", [a, a, b, c])
-    assert census.ran_against_chosen(chosen, [doubled]) == ([], [], [], 4)
+    # twice in one file is one test where the two cases are a failure and an error, as
+    # pytest writes a call that failed and a teardown that then failed too (either order);
+    # of a group's test as of any other
+    failed, error = '<failure message="assert 0"/>', '<error message="teardown broke"/>'
+    for pair in ([(*a, failed), (*a, error)], [(*c, error), (*c, failed)]):
+        rest = [x for x in (a, b, c) if x != pair[0][:2]]
+        doubled = _junit(tmp_path / "doubled.xml", [*pair, *rest])
+        assert census.ran_against_chosen(chosen, [doubled]) == ([], [], [], 4, [])
+    # and any other repeat in one file is a test run more than once (the lead's reader,
+    # 2026-12-22): passed twice, failed twice, a pass beside an error, a skip beside a
+    # failure, and three cases whatever they hold
+    skipped = '<skipped type="pytest.skip" message="why"/>'
+    for cases_of_a in (
+        [a, a],
+        [(*a, failed), (*a, failed)],
+        [(*a, error), (*a, error)],
+        [a, (*a, error)],
+        [a, (*a, failed)],
+        [(*a, skipped), (*a, failed)],
+        [(*a, failed), (*a, error), (*a, error)],
+        [(*a, failed), (*a, error), a],
+    ):
+        again = _junit(tmp_path / "again.xml", [*cases_of_a, b, c])
+        assert census.ran_against_chosen(chosen, [again]) == (
+            [],
+            [],
+            [],
+            len(cases_of_a) + 2,
+            ["tests/test_a.py::test_one"],
+        ), cases_of_a
+    again = _junit(tmp_path / "again.xml", [a, b, c, c])
+    assert census.ran_against_chosen(chosen, [again])[4] == ["tests/test_b.py::test_of_a_day"]
+    # a pair in each of two files is still a test on two machines, and no repeat in one
+    pair = [(*a, failed), (*a, error)]
+    one, two = _junit(tmp_path / "p0.xml", [*pair, b, c]), _junit(tmp_path / "p1.xml", pair)
+    assert census.ran_against_chosen(chosen, [one, two])[2:] == (
+        ["tests/test_a.py::test_one"],
+        6,
+        [],
+    )
     # what the files say of themselves that they ran, summed
     assert census.junit_tests_said([first, second]) == 3
     assert census.junit_tests_said([_junit(tmp_path / "plan.xml", [a, b, c], ran=0)]) == 0
@@ -527,53 +569,342 @@ def test_the_files_are_found_from_where_the_tool_is_called(tmp_path):
     assert counted.returncode == 0, counted.stdout[-2000:] + counted.stderr[-2000:]
 
 
+def _count(*words: str, cwd: Path = ROOT, tool: Path = TOOL) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(tool), "ran", *words],
+        cwd=str(cwd),
+        env=_clean(),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+
+
+def _changed(junit: Path, to: Path, more: str = "", twice: str = "") -> Path:
+    """A real run's junit file with cases put in: `more` as it is, and the first case that
+    passed again with `twice` inside it; the file's own count of tests run kept true."""
+    import re
+
+    text = junit.read_text(encoding="utf-8")
+    added = more.count("<testcase")
+    if twice:
+        first = re.search(r'<testcase classname="([^"]+)" name="([^"]+)"[^>]*/>', text)
+        more += f'<testcase classname="{first[1]}" name="{first[2]}" time="0">{twice}</testcase>'
+        added += 1
+    said = int(re.search(r'tests="(\d+)"', text)[1])
+    text = text.replace(f'tests="{said}"', f'tests="{said + added}"', 1)
+    to.write_text(text.replace("</testsuite>", more + "</testsuite>", 1), encoding="utf-8")
+    return to
+
+
+def test_the_count_itself_refuses_a_test_not_chosen_one_on_two_machines_and_a_repeat(tmp_path):
+    """The lead's reader, 2026-12-22: with "run and not chosen" or "run on more than one
+    machine" struck from the count, every test here passed; the functions were held and
+    the count that the jobs call was not. A real run of one small file, and its junit file
+    changed by hand, each asked of the count as a job asks it."""
+    junit = tmp_path / "junit-shard-0.xml"
+    assert _run(junit).returncode == 0
+    one = ["--tier", "fast", "--only", ONE, "--junit"]
+    sound = _count(*one, str(junit))
+    assert sound.returncode == 0 and "every test chosen was run, once, and no other" in sound.stdout
+    # a test in the file that the collection did not choose
+    other = '<testcase classname="tests.test_one_arithmetic" name="test_of_no_file" time="0"/>'
+    more = _count(*one, str(_changed(junit, tmp_path / "more.xml", more=other)))
+    assert more.returncode != 0, more.stdout[-2000:]
+    assert "1 run and not chosen:\n  tests.test_one_arithmetic::test_of_no_file" in more.stdout
+    assert "every test chosen" not in more.stdout
+    # the same tests in two shards' files
+    second = tmp_path / "junit-shard-1.xml"
+    second.write_text(junit.read_text(encoding="utf-8"), encoding="utf-8")
+    names = sorted(census.collect_chosen("fast", "", [ONE]))
+    both = _count("--together", *one, str(junit), str(second))
+    assert both.returncode != 0, both.stdout[-2000:]
+    assert f"{len(names)} run on more than one machine:\n  {names[0]}" in both.stdout
+    assert "every test chosen" not in both.stdout
+    # one of them alone in a second file, by a pattern as the closing job names its files
+    one_case = _changed(junit, tmp_path / "junit-shard-2.xml")
+    text = one_case.read_text(encoding="utf-8")
+    head, _, rest = text.partition("<testcase")
+    case, _, _ = rest.partition("/>")
+    one_case.write_text(
+        head.replace(f'tests="{len(names)}"', 'tests="1"')
+        + f"<testcase{case}/></testsuite></testsuites>",
+        encoding="utf-8",
+    )
+    second.unlink()
+    pattern = _count("--together", *one, str(tmp_path / "junit-shard-*.xml"))
+    assert pattern.returncode != 0 and "1 run on more than one machine:" in pattern.stdout
+    # a test run twice in one file: passed and passed, and passed beside an error
+    for inside in ("", '<error message="teardown broke"/>'):
+        again = _count(*one, str(_changed(junit, tmp_path / "again.xml", twice=inside or " ")))
+        assert again.returncode != 0, again.stdout[-2000:]
+        assert "1 run more than once on one machine:" in again.stdout, again.stdout[-2000:]
+        assert "every test chosen" not in again.stdout
+    # and the one pair that is one test: its call failed, and then its teardown
+    pair = tmp_path / "pair.xml"
+    text = junit.read_text(encoding="utf-8")
+    head, _, rest = text.partition("<testcase")
+    case, _, tail = rest.partition("/>")
+    pair.write_text(
+        head.replace(f'tests="{len(names)}"', f'tests="{len(names) + 1}"')
+        + f'<testcase{case}><failure message="assert 0"/></testcase>'
+        + f'<testcase{case}><error message="failed on teardown"/></testcase>'
+        + tail,
+        encoding="utf-8",
+    )
+    paired = _count(*one, str(pair))
+    assert paired.returncode == 0, paired.stdout[-2000:]
+    assert f"{len(names)} tests chosen; {len(names) + 1} cases" in paired.stdout
+
+
+def test_a_collection_that_ends_in_errors_is_not_taken_for_the_tests_chosen(tmp_path):
+    """The reader's third: a collection that ended in errors, taken for whole, left the
+    count comparing a run with the part that could be read. A file that cannot be imported
+    beside the small one: the count is refused, whatever the junit file holds."""
+    junit = tmp_path / "junit.xml"
+    assert _run(junit).returncode == 0
+    broken = tmp_path / "test_broken.py"
+    broken.write_text("def test_never_read(:\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="collection failed"):
+        census.collect_chosen("fast", "", [ONE, str(broken)])
+    counted = _count("--tier", "fast", "--only", ONE, str(broken), "--junit", str(junit))
+    assert counted.returncode != 0
+    assert "collection failed" in counted.stdout + counted.stderr
+    assert "every test chosen" not in counted.stdout
+
+
+def test_a_skip_that_is_not_meant_is_named_by_its_function_whatever_its_group(tmp_path):
+    """The reader's: for a test in a group and with no parameters the refusal printed "not
+    meant: site", the tail of its group's name (`tests/test_page_keys.py`). Each kind of
+    case is named by its function, its parameters with it."""
+    skipped = '<skipped type="pytest.skip" message="why"/>'
+    junit = _junit(
+        tmp_path / "junit.xml",
+        [
+            ("tests.test_page_keys.test_the_keys_of_the_page@test_page_keys.py", "site", skipped),
+            ("tests.test_b", "test_two[x-1]@test_b.py::day", skipped),
+            ("tests.test_b", "test_plain", skipped),
+            ("tests.test_b.TestOf", "test_method", skipped),
+        ],
+    )
+    census.skips_by_file_and_reason([junit], system="linux")
+    assert census.UNMEANT_TESTS == {
+        ("tests.test_page_keys", "why"): ["test_the_keys_of_the_page"],
+        ("tests.test_b", "why"): ["test_two[x-1]", "test_plain", "test_method"],
+    }
+
+
+def test_the_shards_together_refuse_a_file_of_tests_that_gives_no_test(tmp_path):
+    """The lead's reader, 2026-12-22: `collect_ignore = ["test_weather.py"]` in the conftest
+    failed no test, and the count's own collection fell by the file's tests without a
+    word: the run and the count read the one conftest. The closing job reads the files of
+    tests on the disk by their names and refuses one that gives nothing to a whole
+    collection. A small tree of its own (the game, the conftest, two files of tests that
+    read no data, the tool): counted whole; then one file ignored in its conftest, which
+    pytest runs green and a shard's own count passes, and the shards together refuse by
+    the file's name."""
+    import shutil
+
+    tree = tmp_path / "tree"
+    skip = shutil.ignore_patterns("__pycache__")
+    shutil.copytree(ROOT / "freesail", tree / "freesail", ignore=skip)
+    for name in ("tests/conftest.py", "tests/timings.csv", "tests/skips-meant.tsv"):
+        (tree / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / name, tree / name)
+    for name in ("tests/test_moon.py", "tools/test_census.py", "pyproject.toml"):
+        (tree / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / name, tree / name)
+    (tree / "tests" / "test_small.py").write_text(
+        "def test_one():\n    assert 1 + 1 == 2\n", encoding="utf-8"
+    )
+    tool = tree / "tools" / "test_census.py"
+
+    def run_and_count(junit: Path):
+        ran = subprocess.run(
+            [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "--junitxml", str(junit)],
+            cwd=str(tree),
+            env=_clean(),
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+        assert ran.returncode == 0, ran.stdout[-2000:] + ran.stderr[-2000:]
+        words = ["--tier", "fast", "--junit", str(junit)]
+        return _count(*words, cwd=tree, tool=tool), _count(
+            "--together", *words, cwd=tree, tool=tool
+        )
+
+    alone, together = run_and_count(tmp_path / "whole.xml")
+    assert alone.returncode == 0, alone.stdout[-2000:] + alone.stderr[-2000:]
+    assert together.returncode == 0, together.stdout[-2000:] + together.stderr[-2000:]
+    assert "give no test" not in together.stdout
+    chosen = int(together.stdout.split(" tests chosen")[0].rsplit(" ", 1)[-1])
+    conftest = tree / "tests" / "conftest.py"
+    with conftest.open("a", encoding="utf-8") as f:
+        f.write('\ncollect_ignore = ["test_moon.py"]\n')
+    alone, together = run_and_count(tmp_path / "less.xml")
+    assert alone.returncode == 0, alone.stdout[-2000:]  # the run and its count agree, on less
+    less = int(alone.stdout.split(" tests chosen")[0].rsplit(" ", 1)[-1])
+    assert 0 < less < chosen
+    assert together.returncode != 0, together.stdout[-2000:]
+    assert "1 file(s) of tests give no test to a whole collection" in together.stdout
+    assert "\n  tests/test_moon.py\n" in together.stdout
+    assert "every test chosen" not in together.stdout
+    # by the names on the disk: a file in a folder below, and one named `*_test.py`
+    (tree / "tests" / "below").mkdir()
+    (tree / "tests" / "below" / "other_test.py").write_text("X = 1\n", encoding="utf-8")
+    (tree / "tests" / "helper.py").write_text("X = 1\n", encoding="utf-8")  # no file of tests
+    whole = {"tests/test_small.py::test_one": ""}
+    assert census.files_that_give_nothing(whole, tree) == [
+        "tests/below/other_test.py",
+        "tests/test_moon.py",
+    ]
+
+
 def test_a_junit_file_that_was_never_written_fails_the_count(tmp_path):
     counted = _counted(tmp_path / "none.xml")
     assert counted.returncode != 0
     assert "no junit file" in (counted.stdout + counted.stderr)
 
 
-def test_a_pace_runs_misses_are_said_in_the_summary_and_fail_nothing(tmp_path):
-    """The whole suite's pace job (the lead's ruling of 2026-12-21): a floor missed on a
-    cloud runner is said, each by its test and the failure's words, in the log and in the
-    job's summary, and the step that says them never fails; a file never written is said
-    too. What fails the job is the count, held above."""
-    junit = tmp_path / "junit-pace.xml"
-    junit.write_text(
-        '<testsuites><testsuite name="pytest" tests="3">'
-        '<testcase classname="tests.test_pace" name="test_a_floor_held" time="1"/>'
-        '<testcase classname="tests.test_pace" name="test_a_floor_missed" time="1">'
-        '<failure message="assert 498.2 &gt;= 580: ticks a second">long text</failure></testcase>'
-        '<testcase classname="tests.test_pace" name="test_one_that_broke" time="1">'
-        '<error message="boom"/></testcase>'
+A_FLOOR = "AssertionError: 412 ticks a second\nassert 412.46789711830615 &gt;= 500.0"
+A_CAPPED_FLOOR = (
+    "AssertionError: 58 ticks a second under a cap of 12\nassert 58.4 &gt;= 60.0\n"
+    " +  where 60.0 = &lt;module 'freesail.world.crews'&gt;.CREWED_FLOOR_TICKS_S"
+)
+
+
+def _pace_file(path, *cases: str) -> None:
+    body = "".join(
+        f'<testcase classname="tests.test_pace" name="test_{i}" time="1">{inner}</testcase>'
+        for i, inner in enumerate(cases)
+    )
+    path.write_text(
+        f'<testsuites><testsuite name="pytest" tests="{len(cases)}">{body}'
         "</testsuite></testsuites>",
         encoding="utf-8",
     )
-    assert census.pace_summary(junit) == (
-        3,
-        [
-            ("test_a_floor_missed", "assert 498.2 >= 580: ticks a second"),
-            ("test_one_that_broke", "boom"),
-        ],
+
+
+def _pace_said(file, summary):
+    summary.write_text("", encoding="utf-8")
+    return subprocess.run(
+        [sys.executable, str(TOOL), "pace-summary", "--junit", str(file)],
+        cwd=str(ROOT),
+        env={**_clean(), "GITHUB_STEP_SUMMARY": str(summary)},
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
     )
+
+
+def test_a_pace_runs_missed_floors_are_said_in_the_summary_and_fail_nothing(tmp_path):
+    """The whole suite's pace job (the lead's ruling of 2026-12-21): a floor missed on a
+    cloud runner is said, each by its test and the failure's words, in the log and in the
+    job's summary, and alone it fails nothing: the words are a floor's as the pace tests
+    write them (run 291's own, and the one with a cap named)."""
+    junit = tmp_path / "junit-pace.xml"
+    _pace_file(
+        junit,
+        "",
+        f'<failure message="{A_FLOOR}">long text</failure>',
+        f'<failure message="{A_CAPPED_FLOOR}">long text</failure>',
+    )
+    cases, floors, other = census.pace_summary(junit)
+    assert (cases, other) == (3, [])
+    assert floors == [
+        ("test_1", "AssertionError: 412 ticks a second assert 412.46789711830615 >= 500.0"),
+        (
+            "test_2",
+            "AssertionError: 58 ticks a second under a cap of 12 assert 58.4 >= 60.0 + where "
+            "60.0 = <module 'freesail.world.crews'>.CREWED_FLOOR_TICKS_S",
+        ),
+    ]
     summary = tmp_path / "summary.md"
+    said = _pace_said(junit, summary)
+    assert said.returncode == 0, said.stdout[-1000:] + said.stderr[-1000:]
+    for word in (
+        "2 of 3 missed their floor",
+        "`test_1`: AssertionError: 412 ticks",
+        "nothing waits",
+    ):
+        assert word in said.stdout and word in summary.read_text(encoding="utf-8"), word
+    assert "red" not in said.stdout
+    # and none missed is green and says so
+    _pace_file(junit, "", "")
+    said = _pace_said(junit, summary)
+    assert said.returncode == 0 and "0 of 2 missed their floor" in said.stdout
+
+
+def test_a_pace_run_is_red_for_anything_but_a_missed_floor(tmp_path):
+    """The lead's ruling of 2026-12-22 (the reader's made result files: one crash, all
+    sixteen dead at an import, all sixteen skipped, each time both steps green and the
+    summary "1 of 16 missed", "16 of 16 missed", "0 of 16 missed"): the pace tests hold
+    more than speed and run in no other job. A skip, an error, a failure whose words are
+    not a floor's, and no test run each fail the step, by name and in the summary, with
+    the floors missed beside them still said as floors."""
+    summary = tmp_path / "summary.md"
+    junit = tmp_path / "junit-pace.xml"
+    floor = f'<failure message="{A_FLOOR}">long text</failure>'
     cut = tmp_path / "cut.xml"
     cut.write_text("<testsuites><testsuite", encoding="utf-8")  # a file cut short
-    for file, words in (
-        (junit, ["2 of 3 missed", "`test_a_floor_missed`: assert 498.2 >= 580", "nothing waits"]),
-        (tmp_path / "none.xml", ["wrote no junit file"]),
-        (cut, ["cannot be read"]),
+    for name, cases, words in (
+        ("a skip", ['<skipped type="pytest.skip" message="no browser"/>'], "skipped: no browser"),
+        (
+            "an expected failure",
+            ['<skipped type="pytest.xfail" message="known"/>'],
+            "`test_2`: skipped: known",
+        ),
+        (
+            "an error at the import",
+            ['<error message="ImportError: no module named freesail"/>'],
+            "`test_2`: an error: ImportError",
+        ),
+        (
+            "a failure in other words",
+            ['<failure message="AssertionError: assert 11 == 12">long</failure>'],
+            "`test_2`: failed in other words than a floor's: AssertionError: assert 11 == 12",
+        ),
+        (
+            "words that only hold a floor's inside them",
+            [f'<failure message="RuntimeError: the world fell; {A_FLOOR}">long</failure>'],
+            "`test_2`: failed in other words than a floor's: RuntimeError",
+        ),
+        (
+            "a floor missed and then an error in its teardown",
+            [f'{floor}<error message="teardown broke"/>'],
+            "`test_2`: an error: teardown broke",
+        ),
+        ("a file never written", None, "wrote no junit file"),
+        ("a file cut short", "cut", "cannot be read"),
+        ("a file of no case", [], "holds no case"),
     ):
-        summary.write_text("", encoding="utf-8")
-        said = subprocess.run(
-            [sys.executable, str(TOOL), "pace-summary", "--junit", str(file)],
-            cwd=str(ROOT),
-            env={**_clean(), "GITHUB_STEP_SUMMARY": str(summary)},
-            capture_output=True,
-            text=True,
-            timeout=120,
-            check=False,
-        )
-        assert said.returncode == 0, said.stderr[-1000:]
-        for word in words:
-            assert word in said.stdout and word in summary.read_text(encoding="utf-8"), word
+        file = junit
+        if cases is None:
+            file = tmp_path / "none.xml"
+        elif cases == "cut":
+            file = cut
+        elif cases:
+            _pace_file(junit, "", floor, *cases)
+        else:
+            _pace_file(junit)
+        said = _pace_said(file, summary)
+        assert said.returncode == 1, (name, said.stdout[-1000:], said.stderr[-1000:])
+        both = (said.stdout, summary.read_text(encoding="utf-8"))
+        for text in both:
+            assert words in text and "the job is red" in text, (name, text)
+            if isinstance(cases, list) and cases:
+                assert "1 of 3 missed their floor" in text, (name, text)
+                assert "`test_1`: AssertionError: 412 ticks a second" in text, (name, text)
+    # every test dead at its import, and every test skipped (the reader's two files)
+    for inner, count in (
+        ('<error message="ImportError: boom"/>', "an error"),
+        ('<skipped type="pytest.skip" message="why"/>', "skipped"),
+    ):
+        _pace_file(junit, *([inner] * 16))
+        said = _pace_said(junit, summary)
+        assert said.returncode == 1 and "0 of 16 missed their floor" in said.stdout
+        assert said.stdout.count(f": {count}: ") == 16, said.stdout

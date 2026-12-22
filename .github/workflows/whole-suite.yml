@@ -240,9 +240,13 @@ jobs:
     # A floor missed does not turn the job red (the lead, 2026-12-21: the job was red on
     # Windows in every run and the run concluded success, so that a red job in the list
     # meant nothing and taught the eye to pass over red): the tests' step is let fail, and
-    # the step after it says each miss in the job's summary. What does turn the job red is
-    # a thing that means something: the install failing, or the pace tests not having been
-    # run, every one (the count). Red or green, nothing waits on this job.
+    # the step after it says each floor missed in the job's summary. What does turn the job
+    # red is a thing that means something (the lead, 2026-12-22: these tests hold more than
+    # speed, truths 88 and 7-138 among them, and run in no other job): the install failing;
+    # in the summary's step, a pace test skipped, one that ended in an error, one that
+    # failed in other words than a floor's, or no test run; and in the count, the junit
+    # file not holding the pace tests, every one and no other. Red or green, nothing waits
+    # on this job.
     name: pace tests, alone, informative (${{ matrix.os }})
     needs: slow
     # after the shards whatever they did, but not on a cancelled run (the lead cancelled
@@ -271,7 +275,7 @@ jobs:
           python -m pytest --slow -m pace -rfEs -p no:cacheprovider
           --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
           --junitxml junit-pace.xml
-      - name: The floors missed, said in the summary
+      - name: The floors missed, said in the summary; anything else is red
         if: ${{ !cancelled() }}
         run: python tools/test_census.py pace-summary --junit junit-pace.xml
       - name: The pace tests were run, every one and no other

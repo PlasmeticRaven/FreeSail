@@ -1725,6 +1725,19 @@ def _module_and_function(case) -> tuple[str, str]:
     return module, function.split("[")[0] if plain else ""
 
 
+def _test_as_said(case) -> str:
+    """A junit case's test by the name a reader knows it by: its function, with its
+    parameters where it has them. A test in an xdist group that has no parameters is
+    written with its function at the end of the class name and the tail of its group's
+    name as its name (`_junit_addresses`): "site" for a test of the group
+    "test_page_keys.py::site" (the lead's reader, 2026-12-22: the refusal printed "not
+    meant: site")."""
+    classname, name = case.get("classname") or "", case.get("name") or ""
+    if "@" in classname:
+        return classname.split("@")[0].rsplit(".", 1)[-1]
+    return name.split("@")[0]
+
+
 def _meant(case, why: str, system: str, meant: set | None = None) -> bool:
     meant = meant_skips() if meant is None else meant
     module, function = _module_and_function(case)
@@ -1749,7 +1762,7 @@ def skips_by_file_and_reason(junit: list[str], system: str = sys.platform):
             this = _meant(case, why, system, meant)
             is_meant[key] = is_meant.get(key, True) and this
             if not this:
-                unmeant[key].append(case.get("name") or "")
+                unmeant[key].append(_test_as_said(case))
     UNMEANT_TESTS.clear()
     UNMEANT_TESTS.update(unmeant)
     return [(m, w, n, is_meant[(m, w)]) for (m, w), n in sorted(count.items())]
@@ -1859,20 +1872,31 @@ def collect_chosen(tier: str, shard: str, only: list[str]) -> dict[str, str]:
 
 def ran_against_chosen(
     chosen: dict[str, str], junit: list[str]
-) -> tuple[list[str], list[str], list[str], int]:
-    """(chosen and not run, run and not chosen, run in more than one file, cases in all).
-    A test named twice in one file is one test (pytest writes a second case for a test
-    whose teardown fails after its call did); a test in two files was run on two machines."""
+) -> tuple[list[str], list[str], list[str], int, list[str]]:
+    """(chosen and not run, run and not chosen, run in more than one file, cases in all,
+    run more than once in one file). A test in two files was run on two machines. A test
+    named twice in one file is one test where the two cases are a failure and an error,
+    which is how pytest writes a test whose call failed and whose teardown then failed
+    too; any other repeat in a file is a test run more than once (the lead's reader,
+    2026-12-22: "every test chosen was run, once" was said of a test run twice)."""
     files_of: dict[str, set[str]] = {}
+    repeated: set[str] = set()
     cases = 0
     for path in junit:
-        for nid, _outcome, _msg, _t in _junit_cases([path], chosen):
+        outcomes: dict[str, list[str]] = defaultdict(list)
+        for nid, outcome, _msg, _t in _junit_cases([path], chosen):
             cases += 1
             files_of.setdefault(nid, set()).add(path)
+            outcomes[nid].append(outcome)
+        repeated |= {
+            nid
+            for nid, said in outcomes.items()
+            if len(said) > 1 and sorted(said) != ["error", "failed"]
+        }
     missing = sorted(set(chosen) - set(files_of))
     extra = sorted(set(files_of) - set(chosen))
     twice = sorted(n for n, fs in files_of.items() if len(fs) > 1)
-    return missing, extra, twice, cases
+    return missing, extra, twice, cases, sorted(repeated)
 
 
 def junit_tests_said(junit: list[str]) -> int:
@@ -1948,6 +1972,25 @@ def options_that_hide(root: Path = ROOT) -> list[str]:
     return found
 
 
+def files_that_give_nothing(whole: dict[str, str], root: Path = ROOT) -> list[str]:
+    """The files of tests/ that pytest reads as tests (`test_*.py`, `*_test.py`, in any
+    folder below) and that give no test to a whole collection (`--slow`): `whole` is that
+    collection's ids. The count compares a run with this tool's own collection, and both
+    read the one conftest: a file dropped there (`collect_ignore`, a hook that ignores a
+    path) leaves both alike and was unseen (the lead's reader, 2026-12-22: `collect_ignore
+    = ["test_weather.py"]` took 31 tests from the fast tier without a word). The files on
+    the disk are read here by their names, outside pytest."""
+    gave = {nodeid.split("::")[0] for nodeid in whole}
+    tests = root / "tests"
+    found = {
+        f.relative_to(root).as_posix()
+        for pattern in ("test_*.py", "*_test.py")
+        for f in tests.rglob(pattern)
+        if "__pycache__" not in f.parts
+    }
+    return sorted(found - gave)
+
+
 def cmd_ran(args) -> None:
     """Fail unless the junit files hold the tests the tier's own collection chooses: every
     one, no other, none on two machines, and at least one (the lead's ask of 2026-12-18,
@@ -1975,7 +2018,7 @@ def cmd_ran(args) -> None:
         )
     shard = "" if args.together else os.environ.get("FREESAIL_SHARD", "").strip()
     chosen = collect_chosen(args.tier, shard, args.only or [])
-    missing, extra, twice, cases = ran_against_chosen(chosen, files)
+    missing, extra, twice, cases, repeated = ran_against_chosen(chosen, files)
     what = f"the {args.tier} tier" + (f", shard {shard}" if shard else ", whole")
     if args.only:
         what += f", {' '.join(args.only)}"
@@ -2000,6 +2043,7 @@ def cmd_ran(args) -> None:
         ("chosen and not run", missing),
         ("run and not chosen", extra),
         ("run on more than one machine", twice),
+        ("run more than once on one machine", repeated),
     ):
         if ids:
             bad = True
@@ -2008,6 +2052,21 @@ def cmd_ran(args) -> None:
                 print(f"  {nid}")
             if len(ids) > 20:
                 print(f"  ... and {len(ids) - 20} more")
+    if args.together and not args.only:
+        # the files of tests on the disk, each giving at least one test to a whole
+        # collection: what the one conftest drops from the run and from this tool alike
+        # (a count of paths named by `--only` says nothing of the files it did not name)
+        whole = chosen if args.tier == "whole" else collect_chosen("whole", "", [])
+        nothing = files_that_give_nothing(whole)
+        if nothing:
+            bad = True
+            print(
+                f"{len(nothing)} file(s) of tests give no test to a whole collection "
+                "(`--slow`): a file the conftest ignores, or one whose tests are no longer "
+                "found, is left out of the run and of this count alike:"
+            )
+            for name in nothing:
+                print(f"  {name}")
     # the skips, by file and reason, counted by the machine and not read by eye from one
     # job of several (the lead's, 2026-12-18); the shards together fail on one not meant
     skips = skips_by_file_and_reason(files)
@@ -2030,47 +2089,89 @@ def cmd_ran(args) -> None:
     print("every test chosen was run, once, and no other")
 
 
-def pace_summary(junit: Path) -> tuple[int, list[tuple[str, str]]]:
-    """(the cases of a pace run's junit file, those that failed or errored as (test, the
-    failure's first words))."""
-    cases, missed = 0, []
+# A floor missed, in a pace test's own words: every floor is asserted as
+# `assert best >= FLOOR, f"{best:.0f} ticks a second"` (a cap named after it in one), and
+# pytest writes the failure's message as those words and the comparison after them.
+A_FLOOR_MISSED = re.compile(
+    r"AssertionError: \d+ ticks a second(?: under a cap of \d+)?\s+assert \d+(?:\.\d+)? >= \S"
+)
+
+
+def pace_summary(junit: Path) -> tuple[int, list[tuple[str, str]], list[tuple[str, str, str]]]:
+    """(the cases of a pace run's junit file; the floors missed as (test, the failure's
+    first words); whatever else is not a pass as (test, what, its words)). A floor missed
+    is a failure, of the test's call, whose words are a floor's (`A_FLOOR_MISSED`) and
+    nothing beside it in the case. Anything else that is not a pass is another matter: a
+    skip, an expected failure, an error (a fixture, a teardown, an import), and a failure
+    in other words, which is a truth the test holds beside its speed and not the machine's
+    pace."""
+    cases, floors, other = 0, [], []
     for case in ET.parse(junit).getroot().iter("testcase"):
         cases += 1
-        for child in case:
-            if child.tag in ("failure", "error"):
-                words = " ".join((child.get("message") or child.text or "").split())
-                missed.append((case.get("name") or "", words[:300]))
-                break
-    return cases, missed
+        name = case.get("name") or ""
+        said = [c for c in case if c.tag in ("failure", "error", "skipped")]
+        for child in said:
+            whole = child.get("message") or child.text or ""
+            words = " ".join(whole.split())[:300]
+            if child.tag == "failure" and len(said) == 1 and A_FLOOR_MISSED.match(whole.strip()):
+                floors.append((name, words))
+            else:
+                what = {"failure": "failed in other words than a floor's", "error": "an error"}
+                other.append((name, what.get(child.tag, "skipped"), words))
+    return cases, floors, other
 
 
 def cmd_pace_summary(args) -> None:
-    """Say a pace run's misses, in the log and in the job's summary, and fail nothing: the
-    pace tests' floors are the build machine's, and a cloud runner's miss is information
-    (the whole-suite workflow's pace job; the lead's ruling of 2026-12-21)."""
+    """Say a pace run's missed floors, in the log and in the job's summary, and fail for
+    anything else (the whole-suite workflow's pace job). A floor missed alone fails
+    nothing: the floors are the build machine's, and a cloud runner's miss is information
+    (the lead's ruling of 2026-12-21). A skip, an error, a failure whose words are not a
+    floor's, or no test run fails the step and so turns the job red (the lead's ruling of
+    2026-12-22: the pace tests hold more than speed, truths 88 and 7-138 among them, and
+    run in no other job; made result files with a crash, with every test dead at its
+    import, and with every test skipped had each left the job green)."""
     junit = Path(args.junit)
-    try:
-        cases, missed = pace_summary(junit) if junit.is_file() else (None, [])
-    except ET.ParseError:
-        cases, missed = -1, []
+    cases, floors, other = None, [], []
+    if junit.is_file():
+        try:
+            cases, floors, other = pace_summary(junit)
+        except ET.ParseError:
+            cases = -1
+    red = []
     if cases is None:
-        lines = ["**The pace tests wrote no junit file**: they were not run."]
+        red.append("the pace tests wrote no junit file: they were not run")
     elif cases < 0:
-        lines = ["**The pace tests' junit file cannot be read** (cut short or empty)."]
-    else:
-        head = f"**The pace tests on {platform.system()}: {len(missed)} of {cases} missed.**"
-        lines = [
-            head,
+        red.append("the pace tests' junit file cannot be read (cut short or empty)")
+    elif cases == 0:
+        red.append("the pace tests' junit file holds no case: no test was run")
+    red += [f"`{name}`: {what}: {words}" for name, what, words in other]
+    lines = []
+    if cases is not None and cases > 0:
+        lines += [
+            f"**The pace tests on {platform.system()}: {len(floors)} of {cases} missed "
+            "their floor.**",
             "",
-            "Informative: the floors are the build machine's; nothing waits on this.",
+            "Informative: the floors are the build machine's; nothing waits on a floor missed.",
+            "",
         ]
-        lines += [""] + [f"- `{name}`: {words}" for name, words in missed]
-    text = "\n".join(lines) + "\n"
+        lines += [f"- `{name}`: {words}" for name, words in floors]
+    if red:
+        lines += [
+            "",
+            f"**Not a floor missed, and the job is red for it ({len(red)}):** a pace test "
+            "that was skipped, that ended in an error, that failed in other words than a "
+            "floor's, or that was not run is a fault to look at, not the runner's pace.",
+            "",
+        ]
+        lines += [f"- {line}" for line in red]
+    text = "\n".join(lines).strip() + "\n"
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as f:
             f.write(text)
+    if red:
+        raise SystemExit(1)
 
 
 def cmd_timings(args) -> None:
