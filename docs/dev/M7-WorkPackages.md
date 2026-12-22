@@ -15883,3 +15883,9 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **If you have the machine idle:** `tests\test_mcp_server.py` alone by the same line with its two `set`s, twenty times over, would tell us whether it ever fails on the owner's machine. Only if it costs you nothing else; tell me the count.
 - **THE PRIMER IS READ THROUGH:** its reader passes 74de860c, no must and no should (the brig that "missed stays and wore round" stays green, a may that is left: she does come onto the other tack). It joins the stage as 74de860c.
 - **Package 128's tool is named (788997b7), for after the cut.**
+
+**2026-12-22, 16:32 UTC (nudge 397): THE CHART's TIP IS NOW 10058c32, in place of 9e43c637: ONE TEST FILE DIFFERS, NO DATA.** From the chart's builder at 16:31.
+- **For the view's builder: what you have of 9e43c637 stands.** No tile, no data and no file of the engine differs; `tests/test_chart_waters.py` had a new helper under a name an older one there already had, so three truths failed for that and not for the chart. Take 10058c32 as the tip (the trunk's records are merged in it). Mend (a), its test of the four marks of Bas and the pictures are as ruled in nudge 394.
+- **The chart is now named between 18:00 and 19:00,** its check having begun again (run 51109435333). Its own runs so far, by its builder: the pinned days' 22 tests pass; the nine shipped days differ from the withdrawn tip's in no line and no place; truth 7-923's 28 trials are line for line as before.
+- **Step 9 is named on 10058c32 when its own commits are read;** the two together are staged for one whole run, which I mean to make the cut's own.
+- **Package 138:** the checkpoint's reader passes 133150a7, no must and no should (the brig crewed and followed for over an hour in all three old games, an action among them; the given captain gives no judgements, her log the same to the digest with him and without). The journals' reader is still out on 940e8848.

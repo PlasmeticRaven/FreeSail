@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 16:31 UTC (THE GO IS HELD: two tests of a model's way out failed once on my stage of 4109b810 and are being looked into; start no real seat; the primer is read through at 74de860c.) Nudge number: 396.
+Latest note: 2026-12-22, 16:32 UTC (the chart's tip is now 10058c32: one test file differs from 9e43c637, no data; the view's builder takes it; named 18:00 to 19:00.) Nudge number: 397.
