@@ -144,6 +144,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         ),
         "test_save_in_place.py::test_truth_7_998_a_death_between_the_two_files_loses_nothing_"
         "of_the_new_save",
+        "test_save_in_place.py::test_truth_7_998_a_new_names_save_is_in_before_its_checkpoint_"
+        "is_begun",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(

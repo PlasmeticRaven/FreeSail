@@ -23,6 +23,7 @@ from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
+ROOT = Path(__file__).resolve().parents[1]
 PASSAGE = "data/scenarios/gate-5b-passage.yaml"
 DIED = 9  # the child's own word that it died where it was told to
 
@@ -38,6 +39,7 @@ from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
 folder, where, nth = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
 scenario, died = sys.argv[4], int(sys.argv[5])
+second = folder / sys.argv[6]
 sf = load_scenario(scenario)
 world = make_scenario_world(sf)
 begin(world, sf)
@@ -84,22 +86,23 @@ def opened(file, mode="r", *a, **k):
 
 
 def moved(*a, **k):
-    count[0] += 1
-    if where == "move" and count[0] == nth:
-        os._exit(died)
+    if where == "move":
+        count[0] += 1
+        if count[0] == nth:
+            os._exit(died)
     return real_replace(*a, **k)
 
 
 io.open = builtins.open = opened
 os.replace = moved
-replay.save_to_file(world, game)
+replay.save_to_file(world, second)
 """
 
 
-def _dies(folder: Path, where: str, nth: int) -> None:
+def _dies(folder: Path, where: str, nth: int, second: str = "game.json") -> None:
     root = Path(__file__).resolve().parents[1]
     done = subprocess.run(
-        [sys.executable, "-c", CHILD, str(folder), where, str(nth), PASSAGE, str(DIED)],
+        [sys.executable, "-c", CHILD, str(folder), where, str(nth), PASSAGE, str(DIED), second],
         cwd=root,
         env={**os.environ, "PYTHONPATH": str(root)},
         capture_output=True,
@@ -156,32 +159,337 @@ def _game(ticks: int):
     return world
 
 
-@pytest.mark.parametrize("nth", [1, 2], ids=["in the save", "in the checkpoint"])
-def test_truth_7_998_a_disk_that_fills_leaves_the_old_save_whole_and_nothing_beside_it(
-    tmp_path, monkeypatch, nth
-):
+def _fills(monkeypatch, folder: Path, nth: int, on: bool = False):
+    """A disk with no room for the `nth` file opened in the folder to be written (nor, with
+    `on`, for any after it): half of it goes in, and then no more."""
+    real_open, count = io.open, [0]
+
+    class Filling:
+        def __init__(self, f):
+            self.f = f
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            self.f.close()
+
+        def write(self, data):
+            self.f.write(data[: len(data) // 2])
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+
+    def full(file, mode="r", *a, **k):
+        f = real_open(file, mode, *a, **k)
+        if not isinstance(file, int) and Path(file).parent == folder and "w" in mode:
+            count[0] += 1
+            if count[0] == nth or (on and count[0] > nth):
+                return Filling(f)
+        return f
+
+    monkeypatch.setattr(io, "open", full)
+    monkeypatch.setattr("builtins.open", full)
+
+
+def test_truth_7_998_a_disk_that_fills_in_the_save_leaves_the_old_one_whole(tmp_path, monkeypatch):
     world = _game(60)
     game = replay.save_to_file(world, tmp_path / "game.json")
     before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
     assert set(before) == {"game.json", "game.checkpoint"}
     world.run(60)
-    real_open, count = io.open, [0]
-
-    def full(file, mode="r", *a, **k):
-        f = real_open(file, mode, *a, **k)
-        if not isinstance(file, int) and Path(file).parent == tmp_path and "w" in mode:
-            count[0] += 1
-            if count[0] == nth:
-                f.close()
-                raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
-        return f
-
     with monkeypatch.context() as m:
-        m.setattr(io, "open", full)
-        m.setattr("builtins.open", full)
+        _fills(m, tmp_path, 1)
         with pytest.raises(OSError):
             replay.save_to_file(world, game)
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+
+
+@pytest.mark.parametrize("over", [False, True], ids=["a new name", "over an older game"])
+def test_truth_7_998_a_disk_that_fills_in_the_checkpoint_leaves_the_new_save_alone(
+    over, tmp_path, monkeypatch
+):
+    """The lead's word of 22 December: the save is what is owed, and it is said that it stands
+    alone. An older save's checkpoint is not left beside it."""
+    world = _game(60)
+    game = tmp_path / "game.json"
+    if over:
+        replay.save_to_file(world, game)
+        world.run(60)
+    with monkeypatch.context() as m:
+        _fills(m, tmp_path, 2, on=True)
+        path, said = replay.save_and_say(world, game)
+    assert path == game
+    assert said == "There was no room for its checkpoint, so it will be slower to load."
+    assert [p.name for p in tmp_path.iterdir()] == ["game.json"]
+    loaded, report = replay.load_report(game, ship_factory)
+    assert report.how == "replay" and loaded.log.digest() == world.log.digest()
+
+
+@pytest.mark.parametrize(
+    "door",
+    ["the page", "the console", "the scripted watcher", "the agents", "a seat", "the runner"],
+)
+def test_truth_7_998_every_door_says_when_the_save_stands_alone(
+    door, tmp_path, monkeypatch, capsys
+):
+    """One sentence at every door that says "Saved to ...", and nothing of it when the
+    checkpoint is there. The page's and the console's are asked as a player asks."""
+    from types import SimpleNamespace
+
+    from freesail.agents import remote, repl
+    from freesail.ui import console, server
+    from freesail.ui.places import Places
+
+    def says() -> str:
+        w = _game(5)
+        kept: list[str] = []
+        desk = SimpleNamespace(saves_dir=tmp_path, say=kept.append)
+        if door == "the page":
+            driver = server.Driver(w)
+            driver.places = Places(tmp_path)
+            return driver.save("kept").text
+        if door == "the console":
+            shell = console.Console(w)
+            shell._print = kept.append
+            shell.handle_line(f"save {tmp_path / 'kept.json'}")
+        elif door == "the scripted watcher":
+            out = io.StringIO()
+            h = console.station_watcher(w, "fake", out=out)
+            with monkeypatch.context() as m:
+                m.chdir(tmp_path)  # it saves where the game was started
+                h.save_fn(w, "why")
+            return out.getvalue()
+        elif door == "the agents":
+            remote.Desk._default_save(desk, w, "why")
+        elif door == "a seat":
+            remote.Desk._saver(desk, SimpleNamespace(saves=[]))(w, "why")
+        else:
+            repl._save_fn(str(tmp_path / "kept.json"))(w, "why")
+            said = capsys.readouterr()
+            assert not said.out  # what the model may be served
+            return said.err
+        return " ".join(kept)
+
+    whole = says()
+    assert "checkpoint" not in whole
+    assert "aved to" in whole or door == "the runner"  # which says nothing when all is well
+
+    def fails(_world):
+        raise RecursionError("in the taking")
+
+    monkeypatch.setattr(replay, "checkpoint_bytes", fails)
+    alone = says()
+    words = "Its checkpoint could not be written, so it will be slower to load."
+    assert "aved to" in alone and alone.strip().endswith(words), alone
+
+
+def test_truth_7_998_the_older_pairs_room_is_used_when_the_new_save_is_in(tmp_path, monkeypatch):
+    """Room for the save and not for both pairs at once: the save goes in, the older
+    checkpoint goes, and in its room the new one is written."""
+    world = _game(60)
+    game = replay.save_to_file(world, tmp_path / "game.json")
+    world.run(60)
+    with monkeypatch.context() as m:
+        _fills(m, tmp_path, 2)  # the third has the room of the older pair
+        assert replay.save_and_say(world, game) == (game, "")
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["game.checkpoint", "game.json"]
+    loaded, report = replay.load_report(game, ship_factory)
+    assert report.how == "checkpoint" and loaded.clock.tick == 120
+
+
+def test_truth_7_998_an_older_pair_is_kept_where_the_new_save_would_not_load(tmp_path, monkeypatch):
+    """A game with an officer's transcript from an older build, which this build replays only
+    when asked: with no room for its checkpoint the older pair stands, and it is said. Under a
+    new name there is nothing to keep: the save is written, and what it wants is said."""
+    kept = ROOT / "tests/fixtures/saves/m5c-c-37d-officer-tick5400.json"
+    world, report = replay.load_report(kept, ship_factory)
+    assert report.how == "checkpoint"
+    game = replay.save_to_file(world, tmp_path / "game.json")
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    world.run(5)
+    with monkeypatch.context() as m:
+        _fills(m, tmp_path, 2, on=True)
+        with pytest.raises(OSError) as refused:
+            replay.save_to_file(world, game)
+    assert refused.value.strerror == (
+        "there was no room for its checkpoint, and without it this game would not load unasked; "
+        "the older save stands"
+    )
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+    with monkeypatch.context() as m:
+        _fills(m, tmp_path, 2, on=True)
+        path, said = replay.save_and_say(world, tmp_path / "new.json")
+    assert path.exists() and said == (
+        "There was no room for its checkpoint. It will load only by a replay you ask for "
+        "('replay anyway')."
+    )
+    with pytest.raises(replay.ReplayRefused):
+        replay.load_report(path, ship_factory)
+    assert replay.load_report(path, ship_factory, replay_anyway=True)[0].clock.tick == 5405
+
+
+def test_truth_7_998_a_new_names_save_is_in_before_its_checkpoint_is_begun(tmp_path):
+    """A death in the checkpoint of a game saved under a new name loses nothing of the save."""
+    folder = tmp_path.resolve()
+    _dies(folder, "write", 2, "new.json")
+    assert not (folder / "new.checkpoint").exists()
+    world, report = replay.load_report(folder / "new.json", ship_factory)
+    assert world.clock.tick == 120 and report.how == "replay"
+
+
+def test_truth_7_998_a_checkpoint_of_before_the_digest_is_another_builds(tmp_path):
+    """The silent swap on the first save over an older build's: a checkpoint with no digest is
+    its save's where one build wrote both, and else is passed over, and that is said."""
+    import gzip
+
+    def undigested(cp: Path, build: dict | None) -> None:
+        with gzip.open(cp, "rb") as f:
+            header, body = json.loads(f.readline()), f.read()
+        header.pop("save", None)
+        header["build"] = build or header["build"]
+        with gzip.open(cp, "wb") as f:
+            f.write(json.dumps(header).encode() + b"\n" + body)
+
+    game = replay.save_to_file(_ordered("steer 100"), tmp_path / "game.json")
+    old = tmp_path / "game.checkpoint"
+    undigested(old, None)
+    assert replay.load_report(game, ship_factory)[1].how == "checkpoint"  # a true pair
+    undigested(old, {"name": "m6", "rules": "0" * 16})
+    left = old.read_bytes()
+    replay.save_to_file(_ordered("steer 200"), game)
+    old.write_bytes(left)  # as a death between the two moves leaves it
+    loaded, report = replay.load_report(game, ship_factory)
+    assert _steered(loaded) == ["steer 200"] and report.how == "replay"
+    assert any("another build wrote it, and not with this save" in w for w in report.words)
+
+
+@pytest.mark.parametrize("over", [False, True], ids=["a new name", "over an older game"])
+def test_truth_7_998_each_file_is_sent_to_the_disk_before_it_is_moved(over, tmp_path, monkeypatch):
+    game = tmp_path / "game.json"
+    if over:
+        replay.save_to_file(_game(5), game)
+    did: list[tuple[str, int]] = []
+    sync, move = os.fsync, os.replace
+
+    def synced(fd):
+        did.append(("sent", os.fstat(fd).st_ino))
+        return sync(fd)
+
+    def moved(a, b):
+        did.append(("moved", os.stat(a).st_ino))
+        return move(a, b)
+
+    monkeypatch.setattr(os, "fsync", synced)
+    monkeypatch.setattr(os, "replace", moved)
+    replay.save_to_file(_game(10), game)
+    moves = [n for n, (what, _) in enumerate(did) if what == "moved"]
+    assert len(moves) == 2
+    for n in moves:
+        assert ("sent", did[n][1]) in did[:n]
+    if over:  # both on the disk before the first is moved
+        assert moves == [2, 3]
+
+
+def test_truth_7_998_what_a_file_system_will_not_do_costs_no_save(tmp_path, monkeypatch):
+    """One that has no sending to the disk, and one that keeps no permissions."""
+    game = replay.save_to_file(_game(5), tmp_path / "game.json")
+
+    def will_not(code):
+        def fails(*_a, **_k):
+            raise OSError(code, os.strerror(code))
+
+        return fails
+
+    for name, code in (("fsync", errno.EINVAL), ("fsync", errno.ENOTSUP), ("chmod", errno.EPERM)):
+        with monkeypatch.context() as m:
+            m.setattr(os, name, will_not(code))
+            world = _game(10)
+            assert replay.save_and_say(world, game) == (game, ""), (name, code)
+        assert replay.load_report(game, ship_factory)[1].how == "checkpoint"
+    before = game.read_bytes()
+    with monkeypatch.context() as m:
+        m.setattr(os, "fsync", will_not(errno.EIO))  # the disk itself failing is no such thing
+        with pytest.raises(OSError):
+            replay.save_to_file(_game(20), game)
+    assert game.read_bytes() == before
+
+
+def test_truth_7_998_a_refused_move_is_tried_again_and_not_for_ever(tmp_path, monkeypatch):
+    game = replay.save_to_file(_game(5), tmp_path / "game.json")
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    move, tried, waited = os.replace, [0], []
+
+    def held(times):
+        tried[0] = 0
+
+        def moved(a, b):
+            tried[0] += 1
+            if tried[0] <= times:
+                raise PermissionError(errno.EACCES, os.strerror(errno.EACCES))
+            return move(a, b)
+
+        return moved
+
+    monkeypatch.setattr(replay.time, "sleep", waited.append)
+    monkeypatch.setattr(os, "replace", held(10**6))
+    with pytest.raises(PermissionError):
+        replay.save_to_file(_game(10), game)
+    assert 1 < tried[0] <= 10 and 0.5 <= sum(waited) <= 2.0
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+    monkeypatch.setattr(os, "replace", held(2))  # a scanner lets go of it
+    assert replay.save_and_say(_game(10), game) == (game, "")
+    assert replay.load_file(game)["end_tick"] == 10
+
+
+def test_truth_7_998_a_save_that_may_not_be_written_is_refused_and_stands(tmp_path, monkeypatch):
+    game = replay.save_to_file(_game(5), tmp_path / "game.json")
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    may = os.access
+    # the tests may run as a user no permission stops: the system's answer is given for it
+    monkeypatch.setattr(
+        os, "access", lambda p, mode, **k: Path(p) != game.resolve() and may(p, mode, **k)
+    )
+    with pytest.raises(PermissionError):
+        replay.save_to_file(_game(10), game)
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+
+
+def test_truth_7_998_only_the_games_own_leavings_are_cleared(tmp_path):
+    """What a death left beside a save, a day old, goes at the next save there; a young one may
+    be a save under way; and nothing else of the player's is touched, however like."""
+    old, young = ".freesail-0123456789ab.part", ".freesail-ba9876543210.part"
+    theirs = [
+        "notes.part",
+        ".part",
+        ".freesail-0123456789ab.part.txt",
+        "freesail-0123456789ab.part",
+        ".freesail-0123456789AB.part",
+        ".freesail-0123.part",
+        ".0123456789ab.part",
+        "game.old.json",
+    ]
+    for name in (old, young, *theirs):
+        (tmp_path / name).write_text("kept")
+        if name != young:
+            os.utime(tmp_path / name, (1e9, 1e9))
+    folder = tmp_path / ".freesail-aaaaaaaaaaaa.part"
+    folder.mkdir()
+    os.utime(folder, (1e9, 1e9))
+    replay.save_to_file(_game(5), tmp_path / "game.json")
+    assert {p.name for p in tmp_path.iterdir()} == {
+        young, *theirs, folder.name, "game.json", "game.checkpoint"
+    }  # fmt: skip
+    assert all((tmp_path / name).read_text() == "kept" for name in (young, *theirs))
+
+
+def test_truth_7_998_the_console_says_it_could_not_save_and_goes_on(tmp_path):
+    from freesail.ui import console
+
+    shell, kept = console.Console(_game(5)), []
+    shell._print = kept.append
+    shell.handle_line(f"save {tmp_path}")  # a folder
+    assert kept == [f"Could not write {tmp_path}: {os.strerror(errno.EISDIR)}."]
+    shell.handle_line("tick 5")
+    assert shell.world.clock.tick == 10
 
 
 def test_truth_7_998_a_save_through_a_link_writes_the_file_it_points_to(tmp_path):
@@ -232,15 +540,22 @@ def test_truth_7_998_an_old_checkpoint_at_the_same_tick_is_not_the_new_saves(
             raise PermissionError(errno.EACCES, os.strerror(errno.EACCES))
         return moved(a, b)
 
-    second = _ordered("steer 200", follow)
+    def held(self, missing_ok=False):
+        if str(self).endswith(".checkpoint"):
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES))
+        return unlink(self, missing_ok=missing_ok)
+
+    second, unlink = _ordered("steer 200", follow), Path.unlink
     with monkeypatch.context() as m:
         m.setattr(os, "replace", refused)
-        replay.save_to_file(second, game)  # the save stands, and is said to be written
+        m.setattr(Path, "unlink", held)  # nor can the old one be taken away
+        m.setattr(replay.time, "sleep", lambda _s: None)
+        assert replay.save_and_say(second, game) == (game, replay.NOT_MADE)
     assert (tmp_path / "game.checkpoint").read_bytes() == old
     assert sorted(p.name for p in tmp_path.iterdir()) == ["game.checkpoint", "game.json"]
     loaded, report = replay.load_report(game, ship_factory)
     assert _steered(loaded) == ["steer 200"] and report.how == "replay"
-    assert any("another game's, saved at the same tick" in w for w in report.words), report.words
+    assert any("it was not written with this save" in w for w in report.words), report.words
     assert [str(e) for e in loaded.log] == [str(e) for e in second.log]
 
 

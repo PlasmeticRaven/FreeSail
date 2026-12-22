@@ -783,7 +783,7 @@ class Driver:
             )
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            p = replay_mod.save_to_file(self.world, target)
+            p, alone = replay_mod.save_and_say(self.world, target)
         except OSError as e:
             return self.world.record_driver(
                 "routine",
@@ -797,7 +797,7 @@ class Driver:
             "notable",
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
-            f"{self.world.log.digest()[:16]}.",
+            f"{self.world.log.digest()[:16]}. {alone}".strip(),
             data={"path": str(p), "tick": self.world.clock.tick},
         )
         self._mark_kept("saved")

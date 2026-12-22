@@ -56,6 +56,7 @@ import os
 import pickle
 import re
 import shutil
+import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -78,8 +79,16 @@ ShipFactory = Callable[[dict[str, Any], Scenario], Any]
 
 CHECKPOINT_FORMAT = 1
 CHECKPOINT_SUFFIX = ".checkpoint"
-# a save or a checkpoint not yet put in its place (`_put_in_place`)
-PART_SUFFIX = ".part"
+# A save or a checkpoint not yet put in its place (`put_in_place`), beside it: a name of the
+# game's own that no other file has, so that one left by a death can be known and cleared.
+PART = re.compile(r"\.freesail-[0-9a-f]{12}\.part")
+PART_KEPT_S = 24 * 3600.0  # one older than this is no save under way
+# What a file system answers that has no sending to the disk to give.
+NO_SENDING = {getattr(errno, name, None) for name in ("EINVAL", "ENOTSUP", "EOPNOTSUPP", "ENOSYS")}
+NO_SPACE = {getattr(errno, name, None) for name in ("ENOSPC", "EDQUOT")}
+# A move refused is tried again: on Windows a scanner or a folder kept elsewhere holds a new
+# file open for a moment (JUDGEMENT: five times in a second).
+MOVE_TRIES, MOVE_WAIT_S = 5, 0.25
 
 
 def checkpoint_path(path: str | Path) -> Path:
@@ -97,9 +106,7 @@ def _place_beside(path: Path) -> tuple[Path, Path]:
     p = Path(os.path.realpath(path))  # the file a link points to is the one written
     if p.exists() and not os.access(p, os.W_OK):
         raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(p))
-    # a name no other file has and not a save's, so that one left by a server's death is
-    # never listed or loaded as a game
-    new = p.with_name(f".{uuid.uuid4().hex[:12]}{PART_SUFFIX}")
+    new = p.with_name(f".freesail-{uuid.uuid4().hex[:12]}.part")
     try:
         new.touch(exist_ok=False)
     except PermissionError:
@@ -107,65 +114,170 @@ def _place_beside(path: Path) -> tuple[Path, Path]:
             raise
         return p, p  # a folder that takes no new file: written where it stands
     if p.exists():
-        try:
+        with contextlib.suppress(OSError):  # a courtesy: the game is not lost for it
             shutil.copymode(p, new)
-        except OSError:
-            new.unlink(missing_ok=True)
-            raise
     return new, p
 
 
-def _put_in_place(path: Path, held: bytes, shortcut: tuple[Path, bytes] | None = None) -> None:
+def _written(path: Path, held: bytes) -> tuple[Path, Path]:
+    """`held` on the disk beside `path` (`_place_beside`), and nothing left where it cannot
+    be."""
+    new, p = _place_beside(path)
+    try:
+        new.write_bytes(held)
+        if new != p:
+            with new.open("rb+") as f:
+                try:
+                    os.fsync(f.fileno())
+                except OSError as e:
+                    if e.errno not in NO_SENDING:
+                        raise
+    except OSError:
+        _cleared(new, p)
+        raise
+    return new, p
+
+
+def _cleared(new: Path, p: Path) -> None:
+    if new != p:
+        with contextlib.suppress(OSError):
+            new.unlink(missing_ok=True)
+
+
+def _moved(new: Path, p: Path) -> None:
+    """The one move; tried again where it is refused, and nothing left beside where it is not
+    made."""
+    if new == p:
+        return
+    try:
+        for again in range(MOVE_TRIES, 0, -1):
+            try:
+                os.replace(new, p)
+                return
+            except PermissionError:
+                if again == 1:
+                    raise
+                time.sleep(MOVE_WAIT_S)
+    finally:
+        _cleared(new, p)
+
+
+def put_in_place(path: Path, held: bytes) -> None:
     """A file written beside its name and put in place in one move (carried fault 162: a save
     was written where it stood, and the server's death in the middle of it left half a file
-    and no older one). A save's `shortcut` goes with it: both are written and on the disk
-    before the first is moved, and cut short before that the files of before stand as they
-    were. A shortcut whose place is refused it is left out: the save is what is owed."""
-    placed = [(*_place_beside(path), held)]
-    try:
-        if shortcut is not None:
-            with contextlib.suppress(OSError):
-                placed.append((*_place_beside(shortcut[0]), shortcut[1]))
-        for new, _p, what in placed:
-            new.write_bytes(what)
-        for new, p, _what in placed:
-            if new != p:
-                with new.open("rb+") as f:
-                    os.fsync(f.fileno())
-        for n, (new, p, _what) in enumerate(placed):
-            try:
-                if new != p:
-                    os.replace(new, p)
-            except OSError:
-                if n == 0:
-                    raise
-    finally:
-        for new, p, _what in placed:
-            if new != p:
+    and no older one). Cut short before the move, the file of before stands as it was."""
+    _moved(*_written(path, held))
+
+
+def _clear_old_parts(folder: Path) -> None:
+    """The game's own files a death left beside its saves, a day old: each as big as a save or
+    its checkpoint. Told by the whole of their name (`PART`), so nothing else is touched."""
+    with contextlib.suppress(OSError):
+        for old in folder.iterdir():
+            if PART.fullmatch(old.name) and not old.is_symlink() and old.is_file():
                 with contextlib.suppress(OSError):
-                    new.unlink(missing_ok=True)
+                    if time.time() - old.stat().st_mtime > PART_KEPT_S:
+                        old.unlink()
+
+
+# What every door says after "Saved to ..." where the save stands alone, by why.
+NO_ROOM = "There was no room for its checkpoint, so it will be slower to load."
+NOT_MADE = "Its checkpoint could not be written, so it will be slower to load."
+# and where this build would not replay the game in it unasked (`check_replay`)
+WANTS_ASKING = "It will load only by a replay you ask for ('replay anyway')."
+# the refusal, where that would have cost the older save its place; after "Could not write ...:"
+OLD_KEPT = "{why}, and without it this game would not load unasked; the older save stands"
+
+
+def save_and_say(
+    world: World,
+    path: str | Path,
+    checkpoint: bool = True,
+    beside: dict[str, Any] | None = None,
+) -> tuple[Path, str]:
+    """Write the save (the journal, the definition; `beside` is a door's own note in it) and
+    beside it the checkpoint (the shortcut). Returns the save's path, and what the player is
+    told where a checkpoint was asked for and there is none ("" else).
+
+    The save is what is owed. A checkpoint that cannot be taken (a rule holding something that
+    will not pickle, or whatever else goes wrong in the taking), that finds no room or whose
+    place refuses it is left out, and the save stands alone; but over an older save, where this
+    build would not replay the new one, the older pair is kept and the save refused.
+
+    Over an older save the two are written before either is moved, where there is room, and the
+    save is moved first, so that a death between the moves leaves a checkpoint the loader knows
+    was not written with the save (`matches`). Under a new name there is nothing to keep, and
+    the save is in its place before the checkpoint is begun."""
+    path = Path(path)
+    cp = checkpoint_path(path)
+    over = path.exists() or cp.exists()
+    _clear_old_parts(path.parent)
+    saved = world.save() | (beside or {})
+    held = json.dumps(saved, indent=2).encode("utf-8")
+    taken: bytes | None = None
+    said = ""
+    if checkpoint:
+        try:
+            taken = _checkpoint_file(world, saved)
+        except Exception:  # noqa: BLE001  (whatever goes wrong, the save is written)
+            said = NOT_MADE
+    new = _written(path, held)
+    shortcut = None
+    if taken is not None and over:
+        try:
+            shortcut = _written(cp, taken)
+        except OSError as e:
+            said = _why_alone(e)
+    if said and over and path.is_file() and not _replays(held):
+        _cleared(*new)
+        why = said.split(", so")[0]
+        raise OSError(
+            errno.ENOSPC if said == NO_ROOM else errno.EACCES,
+            OLD_KEPT.format(why=why[0].lower() + why[1:]),
+            str(path),
+        )
+    try:
+        _moved(*new)
+    except OSError:
+        if shortcut is not None:
+            _cleared(*shortcut)
+        raise
+    if not checkpoint:
+        return path, ""
+    if shortcut is not None:
+        try:
+            _moved(*shortcut)
+            return path, ""
+        except OSError as e:
+            said = _why_alone(e)
+    with contextlib.suppress(OSError):
+        cp.unlink(missing_ok=True)  # an older save's, and no use to this one
+    if taken is not None and (not over or said == NO_ROOM):
+        # a new name; or the older pair's room is free now
+        try:
+            put_in_place(cp, taken)
+            return path, ""
+        except OSError as e:
+            said = _why_alone(e)
+    return path, said if _replays(held) else f"{said.split(', so')[0]}. {WANTS_ASKING}"
+
+
+def _why_alone(e: OSError) -> str:
+    return NO_ROOM if e.errno in NO_SPACE else NOT_MADE
+
+
+def _replays(held: bytes) -> bool:
+    """Whether this build would replay a save unasked, as its loader judges it."""
+    try:
+        check_replay(json.loads(held))
+    except ReplayRefused:
+        return False
+    return True
 
 
 def save_to_file(world: World, path: str | Path, checkpoint: bool = True) -> Path:
-    """Write the save (the journal, the definition) and, beside it, the checkpoint (the
-    shortcut); a checkpoint that cannot be taken (a rule holding something that will not
-    pickle, or whatever else goes wrong in the taking) is left out and the save stands
-    alone, as it always did. The save is put in place first (`_put_in_place`), so that a
-    death between the two leaves a checkpoint the loader knows for another save's, by the
-    digest of the save it was written with (`matches`)."""
-    path = Path(path)
-    cp = checkpoint_path(path)
-    saved = world.save()
-    taken: bytes | None = None
-    if checkpoint:
-        with contextlib.suppress(Exception):
-            taken = _checkpoint_file(world, saved)
-    held = json.dumps(saved, indent=2).encode("utf-8")
-    _put_in_place(path, held, (cp, taken) if taken is not None else None)
-    if checkpoint and taken is None:
-        with contextlib.suppress(OSError):
-            cp.unlink(missing_ok=True)
-    return path
+    """`save_and_say`, for a caller that wants the save's path alone."""
+    return save_and_say(world, path, checkpoint)[0]
 
 
 def save_digest(data: dict[str, Any]) -> str:
@@ -983,7 +1095,7 @@ def trial_copy(world: Any, raising: bool = False) -> Any:
 def write_checkpoint(world: World, path: str | Path) -> Path:
     """Write the world's whole state beside its save, put in place in one move."""
     path = Path(path)
-    _put_in_place(path, _checkpoint_file(world, world.save()))
+    put_in_place(path, _checkpoint_file(world, world.save()))
     return path
 
 
@@ -1138,9 +1250,17 @@ def _rebind(world: World, _seen: set[int] | None = None) -> None:
 
 def matches(header: dict[str, Any], data: dict[str, Any]) -> bool:
     """Whether a checkpoint's header belongs to a save's data: by the digest of the whole
-    save, where the header has it (a checkpoint of before has not)."""
-    if header.get("save") and header["save"] != save_digest(data):
+    save, where the header has it. One of before has not, and was always written with its save
+    by one build: the two bear one stamp."""
+    if header.get("save"):
+        if header["save"] != save_digest(data):
+            return False
+    elif stamp_of(header) != stamp_of(data):
         return False
+    return _counts_match(header, data)
+
+
+def _counts_match(header: dict[str, Any], data: dict[str, Any]) -> bool:
     return (
         int(header.get("seed", -1)) == int(data["seed"])
         and int(header.get("end_tick", -1)) == int(data["end_tick"])
@@ -1165,6 +1285,8 @@ def matches(header: dict[str, Any], data: dict[str, Any]) -> bool:
 # why a checkpoint was not taken, as `LoadReport.checkpoint` says it
 NO_CHECKPOINT = "there is no checkpoint beside the save"
 NOT_THIS_SAVES = "the checkpoint beside it is not this save's"
+NOT_WITH_IT = "it was not written with this save"
+OTHER_BUILDS = "another build wrote it, and not with this save"
 COULD_NOT_BE_READ = "the checkpoint beside it could not be read"
 NOT_ASKED = "this door replays a save from its journal and reads no checkpoint"
 # why a load to a tick reads no checkpoint (`LoadReport.checkpoint`); said after "since" in
@@ -2170,8 +2292,10 @@ def load_report(
                     f"save ends at tick {data['end_tick']} of seed {data['seed']} after "
                     f"{len(data.get('inputs') or [])})"
                 )
-                if matches({**header, "save": None}, data):
-                    why = f"{NOT_THIS_SAVES} (it is another game's, saved at the same tick)"
+                if _counts_match(header, data):  # as many of each, and not written with it
+                    why = (
+                        f"{NOT_THIS_SAVES} ({NOT_WITH_IT if header.get('save') else OTHER_BUILDS})"
+                    )
             elif world.log.digest() != header.get("digest"):
                 why = (
                     f"{COULD_NOT_BE_READ} (the log it holds has not the digest it was written with)"
