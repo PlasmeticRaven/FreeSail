@@ -336,6 +336,33 @@ def test_another_ships_colours_moved_by_the_hour_say_so_and_wake_no_station():
     assert [e for e in d.log if e.kind == hauls.kind and hauls.test(e.data)]
 
 
+@pytest.mark.parametrize("seen_at_sunset", (True, False))
+def test_another_nations_colours_hoisted_by_the_hour_are_news(seen_at_sunset):
+    """Step 9's reader: a ship seen under French colours, which has British ones bent on in the
+    night, hoists them at sunrise by the hour; the line was the hour's, routine, as if they were
+    the colours the sun had hauled down. The hour's line is for the same colours up again; another
+    nation's than she was last seen to show is notable, by whatever hand, whether her colours were
+    seen to come down or it was too thick to read them."""
+    w, v, enemy = _with_a_french_cutter(20, 3)
+    w.run(120)
+    look, read = w.lookout, type(w.lookout)._colours_changed
+    assert look._colours_said["sail:" + v.id] == ("france", "shown")
+    if not seen_at_sunset:  # thick from here to daybreak: a rig and no more
+        look._colours_changed = lambda vessel, fid, level: read(look, vessel, fid, 1)
+    w.run(600)
+    seen = _seen_of_her_colours(w, v)
+    assert [x[0] for x in seen] == (["colours.hour"] if seen_at_sunset else [])
+    colours = S.locker_of(enemy.ship).colours
+    assert S.down_by_the_hour(colours)
+    colours.nation = "britain"  # others bent on in the dark, the hour's marks left as they are
+    assert S.colours_by_the_hour(enemy, rising=True) == "The colours hoisted at sunrise."
+    look.__dict__.pop("_colours_changed", None)
+    w.run(120)
+    kind, severity, words = _seen_of_her_colours(w, v)[-1]
+    assert (kind, severity) == ("colours.changed", "notable"), words
+    assert "British colours" in words, words
+
+
 def _a_night_action(by_day: str | None = None, by_night: str | None = None, strike=False):
     """The King's cutter of the action truths (`test_known_truths`) at 20:05 on 12 June 1805,
     the sun setting at 20:07:31, beaten to quarters and her guns cast loose after it (nudge

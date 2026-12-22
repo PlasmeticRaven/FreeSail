@@ -740,6 +740,7 @@ class Lookout:
                 # stranger at dawn, until she is closed and made out again
                 getattr(self, "_sail_ident", {}).pop(fid, None)
                 getattr(self, "_colours_said", {}).pop(fid, None)
+                getattr(self, "_colours_nation", {}).pop(fid, None)
                 getattr(self, "_glass_said", {}).pop(fid, None)
                 getattr(self, "_ready_said", {}).pop(fid, None)
                 out.append(
@@ -854,7 +855,10 @@ class Lookout:
         model reading the log") the line says the hour and is the hour's own kind and routine
         (`colours.hour`, as her own is): it wakes no station, and no stand-by for a ship's
         hauling down her colours, which is the period's word for a surrender, ends by the sun.
-        Moved for any other cause it is notable, as it was."""
+        Moved for any other cause it is notable, as it was. The hour hoists again what it hauled
+        down: colours of another nation than she was last seen to show, hoisted by the hour
+        because they were changed in the night or while she was too far off to be read, are news
+        (a ruse, or a ship not what she was taken for), and notable (step 9's reader)."""
         said = getattr(self, "_colours_said", None)
         if said is None:
             said = self._colours_said = {}
@@ -866,6 +870,13 @@ class Lookout:
         now = (shown, state)
         before = said.get(fid)
         said[fid] = now
+        nations = getattr(self, "_colours_nation", None)
+        if nations is None:
+            nations = self._colours_nation = {}
+        # the nation she was last seen to show, kept while her colours are down
+        last = nations.get(fid) or (before[0] if before is not None else None)
+        if shown is not None:
+            nations[fid] = shown
         if before is None or before == now:
             return []
         who = _head(self._sail_word(v, level))
@@ -886,7 +897,7 @@ class Lookout:
         if state == "distress":
             text = f"{who} hoists the ensign union down: the signal of distress."
         data = {"id": v.id, "state": state, "nation": shown, "own": False}
-        if by_hour:
+        if by_hour and (shown is None or last in (None, shown)):
             return [(Severity.ROUTINE, "colours.hour", text, data)]
         return [(Severity.NOTABLE, "colours.changed", text, data)]
 
