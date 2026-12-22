@@ -175,6 +175,51 @@ def _set_now(ship: Ship, storm: Sail, vocab: Vocabulary) -> str:
     return text
 
 
+def _refusal(ship: Ship, verb: str, sail: Sail, params: dict[str, Any] | None = None) -> str | None:
+    """Why this work on this sail could not begin now, in its own words, or None
+    (`Runner.refusal`): read before an order is named or a line counted on, so that what is said
+    and what would be done are one reading."""
+    evo = load_vocabulary().evolutions.get(verb)
+    if isinstance(evo, dict):
+        evo = evo.get(sail.cls)
+    if evo is None:
+        return f"There is no such work on the {_name(ship, sail)}."
+    runner = ship.extra.get("evolutions")
+    if runner is None or not hasattr(runner, "refusal"):
+        return None
+    return runner.refusal(ship, evo, sail.id, params, now=True)
+
+
+def storm_canvas_step(ship: Ship, storm: Sail) -> tuple[str, str]:
+    """What `set the storm staysails` would do for this one now: (its order, ""), or ("", why it
+    cannot be done), or ("", "") where it is set, or its bending or setting is in hand. A
+    fore-and-after's storm jib is bent in the jib's place: the jib is shifted for it, taken in,
+    unbent and the storm jib bent and set (`ShiftScript`, Luce 1866, ch. XXXII, 'To shift a jib').
+    Read by the order and by `shorten sail`'s plan alike (the lead's nudge 303: the plan counted
+    on any storm sail not set, so that one that could not be set, or was being bent, kept the
+    refusal from saying what stood)."""
+    name = _name(ship, storm)
+    pending = ship.extra.get(PENDING)
+    if storm.is_set or (isinstance(pending, dict) and storm.id in pending):
+        return "", ""
+    if storm.wrecked or storm.state is SailState.BLOWN_OUT:
+        return "", f"the {name} is {storm.describe_state()}"
+    rival = _in_its_place(ship, storm)
+    if storm.id in _in_hand(ship) or (rival is not None and _being_shifted(ship, rival)):
+        return "", ""
+    if storm.state is not SailState.UNBENT:
+        line, why = f"set the {name}", _refusal(ship, "set", storm)
+    elif rival is not None:
+        params = {"sail": rival.id, "for": name}
+        line = f"shift the {_name(ship, rival)} for the {name}"
+        why = _refusal(ship, "shift", rival, params)
+    else:
+        line, why = f"bend the {name}", _refusal(ship, "bend", storm, {"sail": storm.id})
+    if why:
+        return "", f"the {name}: {why.rstrip('.')}"
+    return line, ""
+
+
 def set_storm_staysails(
     ship: Ship, order: Order, vocab: Vocabulary | None = None
 ) -> tuple[str, str, dict[str, Any]]:
@@ -187,32 +232,21 @@ def set_storm_staysails(
     bending: list[str] = []
     failed: list[str] = []
     subjects: list[str] = []
-    pending = ship.extra.get(PENDING)
-    in_hand = set(pending) if isinstance(pending, dict) else set()
     for storm in storms:
-        name = _name(ship, storm)
-        if storm.is_set or storm.id in in_hand:
+        line, why = storm_canvas_step(ship, storm)
+        if not line:
+            if why:
+                failed.append(why)
             continue  # set, or being bent and set already
-        if storm.wrecked or storm.state is SailState.BLOWN_OUT:
-            failed.append(f"the {name} is {storm.describe_state()}")
-            continue
         try:
-            rival = _in_its_place(ship, storm)
-            if storm.state is SailState.UNBENT and rival is not None:
-                # a fore-and-after's storm jib is bent in the jib's place: the jib is
-                # shifted for it, taken in, unbent and the storm jib bent and set
-                # (`ShiftScript`, Luce 1866, ch. XXXII, 'To shift a jib')
-                texts.append(_run(ship, f"shift the {_name(ship, rival)} for the {name}", vocab))
-                bending.append(storm.id)
-                ship.extra.setdefault(PENDING, {})[storm.id] = "bend"
-            elif storm.state is SailState.UNBENT:
-                texts.append(_run(ship, f"bend the {name}", vocab))
+            if storm.state is SailState.UNBENT:
+                texts.append(_run(ship, line, vocab))
                 bending.append(storm.id)
                 ship.extra.setdefault(PENDING, {})[storm.id] = "bend"
             else:
                 texts.append(_set_now(ship, storm, vocab))
         except OrderError as e:
-            failed.append(f"the {name}: {str(e).rstrip('.')}")
+            failed.append(f"the {_name(ship, storm)}: {str(e).rstrip('.')}")
             continue
         subjects.append(storm.id)
     # package 57: in a whole gale the storm staysails stand for the main staysail she lay to
@@ -534,16 +568,115 @@ def standing(sail: Sail) -> bool:
     return sail.state in STANDING_STATES and not sail.wrecked
 
 
-def _in_hand(ship: Ship) -> set[str]:
-    """The sails with work given on them, begun or waiting its turn (the runner's instances'
-    subjects): a sail being taken in, reefed or set."""
-    runner = ship.extra.get("evolutions")
-    return {
-        sid
-        for i in getattr(runner, "instances", None) or ()
-        for sid in [getattr(i, "subject_id", None)]
-        if sid
+# What each evolution worked on a sail does to the canvas she carries (package 90; the ship
+# session's finding of 21 December, §45 of the xebec's report). A sheet being trimmed was counted
+# as work that would have the sail off her, so that in a gale the xebec was refused `reduce sail`
+# for a minute and a half to four minutes at a time, told that the trim "leaves the mizen her last
+# sail". `tests/test_shorten_sail_refusal.py` holds every sail's evolution to one of the three
+TAKES_IT_OFF = frozenset(
+    {
+        "take_in_flying",
+        "take_in_gaff",
+        "take_in_jibheaded",
+        "take_in_lateen",
+        "take_in_lug",
+        "take_in_pole",
+        "take_in_settee",
+        "take_in_square",
+        "take_in_studding",
+        "furl_gaff",
+        "furl_jibheaded",
+        "furl_lateen",
+        "furl_pole",
+        "furl_settee",
+        "furl_square",
+        "unbend_sail",
+        "shift_sail",
     }
+)
+# ... work that leaves the sail set and as much of it: its sheet, its tack or its side
+ONLY_HANDLES_IT = frozenset(
+    {
+        "trim_gaff_sheet",
+        "trim_jib_sheet",
+        "trim_lateen_sheet",
+        "trim_lug_sheet",
+        "haul_bowline",
+        "dip_lug",
+        "dip_settee",
+        "change_lateen",
+    }
+)
+# ... and work that changes the canvas and leaves the sail bent and standing or to stand: a reef,
+# a reef shaken out, a sail set, goose-winged or bent
+CHANGES_IT = frozenset(
+    {
+        "reef_gaff",
+        "reef_lateen",
+        "reef_lug",
+        "reef_square",
+        "shake_out_gaff",
+        "shake_out_lateen",
+        "shake_out_lug",
+        "shake_out_square",
+        "set_flying",
+        "set_gaff",
+        "set_jibheaded",
+        "set_lateen",
+        "set_lug",
+        "set_settee",
+        "set_square",
+        "set_studding",
+        "goose_wing",
+        "bend_sail",
+    }
+)
+
+
+def _work_on_sails(ship: Ship) -> list[tuple[str, str]]:
+    """Each work given, begun or waiting its turn, as (evolution, the sail's id) (the runner's
+    instances' subjects)."""
+    runner = ship.extra.get("evolutions")
+    return [
+        (i.evo.id, i.subject_id)
+        for i in getattr(runner, "instances", None) or ()
+        if getattr(i, "subject_id", None) in ship.sails
+    ]
+
+
+def _in_hand(ship: Ship) -> set[str]:
+    """The sails with canvas work given on them already, begun or waiting its turn: being taken
+    in, reefed or set, and so not named again. Not a sail whose sheet is trimmed or whose tack is
+    worked (`ONLY_HANDLES_IT`), which is as it was when the hands are done."""
+    return {sid for evo, sid in _work_on_sails(ship) if evo not in ONLY_HANDLES_IT}
+
+
+def _coming_off(ship: Ship) -> set[str]:
+    """The sails whose work in hand has them off her when it is done (`TAKES_IT_OFF`): what she
+    stands under then is the rest. A sail being reefed stands."""
+    return {sid for evo, sid in _work_on_sails(ship) if evo in TAKES_IT_OFF}
+
+
+def _being_shifted(ship: Ship, sail: Sail) -> bool:
+    """Whether this sail is being shifted for another, begun or waiting its turn."""
+    return ("shift_sail", sail.id) in _work_on_sails(ship)
+
+
+def _topsail_going_up(ship: Ship) -> bool:
+    """Whether a topsail with reefs in it to take is being set, or waits to be."""
+    topsails = set(ship.groups.get("topsails") or ())
+    return any(
+        sid in topsails and evo.startswith("set_") and ship.sails[sid].reef_bands > 0
+        for evo, sid in _work_on_sails(ship)
+    )
+
+
+def _heaving_to(ship: Ship) -> bool:
+    """Whether a heave-to or a lie a-try is in hand, at work or waiting its turn."""
+    from freesail.evolutions.runner import COMING_TO  # local import to avoid a cycle
+
+    runner = ship.extra.get("evolutions")
+    return any(i.evo.id in COMING_TO for i in getattr(runner, "instances", None) or ())
 
 
 def lies_by(ship: Ship) -> set[str]:
@@ -619,7 +752,14 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
     sail` given again as her main lateen is being brailed up names her fore lateen, and with only
     her last left beyond the work in hand, nothing (`beyond_the_list` says the work in hand).
     Before, each `reduce sail` named her main lateen again while it was in hand, and the next was
-    never chosen (the reader's finding 2)."""
+    never chosen (the reader's finding 2).
+
+    Hove to, or coming to, none is taken in (the lead's nudge 303, must 2). A polacre lies to by her
+    fore lateen against her backed main topsail, with her mizen lateen to hold her up; with the fore
+    taken in she lay to no longer, with nothing said, and with the mizen taken in instead she lay
+    fifty degrees off making two knots. What she lies under is a balance of all she shows, and
+    `take in the foresail` still does it at the order's own word. Nor while a topsail with reefs to
+    take is going up: its reefs come first (nudge 303, a may)."""
     from freesail.evolutions.scripts import is_whole_lateen
 
     if not (whole_lateens_unreefed(ship) or _of_more_than_one_mast(ship)):
@@ -628,22 +768,33 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
     lateens = [sl for sl in up if is_whole_lateen(sl)]
     if not lateens or own or not own_reduction_spent(ship):
         return []
-    busy = _in_hand(ship)
-    staying = [sl for sl in up if sl.id not in busy]
+    if "hove_to" in ship.extra or _heaving_to(ship) or _topsail_going_up(ship):
+        return []
+    busy, off = _in_hand(ship), _coming_off(ship)
+    staying = [sl for sl in up if sl.id not in off]
     free = [sl for sl in lateens if sl.id not in busy]
     if len(staying) >= 2 and free:
         largest = max(free, key=lambda sl: (sl.area_m2, sl.x_m))
         return [f"take in the {_name(ship, largest)}"]
     if len(up) >= 2 or not free or not refuse:
         return []
-    to_set = [sl for sl in storm_staysails(ship) if not sl.is_set]
-    if not to_set:
-        name = _name(ship, lateens[0])
-        raise OrderError(
-            f"Could not shorten sail: the {name} is the last sail she has set, and 'shorten sail' "
-            f"leaves it on her{_storm_canvas_offered(ship)}; 'take in the {name}' takes it in."
-        )
-    return []
+    name = f"the {_name(ship, lateens[0])}"
+    instead = _storm_canvas_offered(ship) + _scud_named(ship, name)
+    raise OrderError(
+        f"Could not shorten sail: {name} is the last sail she has set, and 'shorten sail' leaves "
+        f"it on her{instead}; 'take in {name}' takes it in."
+    )
+
+
+def _scud_named(ship: Ship, under: str = "") -> str:
+    """What serves a ship under her last sail in a gale, or under none, named before the order that
+    takes it in (the lead's nudge 303, should 2): "; 'scud' runs her before the wind under it", or
+    "" where it would not serve her (`scripts.may_scud`)."""
+    from freesail.evolutions.scripts import may_scud  # local import to avoid a cycle
+
+    if not may_scud(ship):
+        return ""
+    return f"; 'scud' runs her before the wind{f' under {under}' if under else ''}"
 
 
 def _storm_canvas_offered(ship: Ship) -> str:
@@ -718,12 +869,18 @@ def _sail_going_up(ship: Ship) -> bool:
     """Whether a setting of sail is in hand or waiting on her: the list's reef of a topsail still
     going up waits behind its setting, and is taken (`own_reduction_spent` reads only the sails set
     now), so `shorten sail` is not refused for it (the schooner given it 400 s into `set plain
-    sail` in 20 kn, her fore topsail going up: `tests/test_gale.py`)."""
+    sail` in 20 kn, her fore topsail going up: `tests/test_gale.py`). Not her storm canvas, which no
+    line of the list takes in or reefs (the tartane in 45 kn, her storm jib going up, was refused in
+    the list's words with her lateens standing: the lead's nudge 303, should 4)."""
     runner = ship.extra.get("evolutions")
-    return any(i.evo.verb == "set" for i in getattr(runner, "instances", None) or ())
+    stormy = {sl.id for sl in storm_staysails(ship)}
+    return any(
+        i.evo.verb == "set" and i.subject_id not in stormy
+        for i in getattr(runner, "instances", None) or ()
+    )
 
 
-def beyond_the_list(ship: Ship) -> str | None:
+def beyond_the_list(ship: Ship, unset: str = "") -> str:
     """`shorten sail`'s refusal when nothing of its own is left to do and canvas still stands that
     its list does not reach (the lead's nudge 263, a must): what she stands under, fore and aft
     with its reefs, and the order that serves, as the heave-to's refusal names its ("No sail is set
@@ -735,8 +892,10 @@ def beyond_the_list(ship: Ship) -> str | None:
     needs is kept), and her last sail named as her last; never a sail with work given on it, begun
     or waiting (the order named next is said given and in hand: the lead's nudge 264, "no refusal
     names an order that is itself refused" nor one already in hand); only an order the grammar
-    takes for that sail alone, in her own name for it where the grammar takes that. None with
-    nothing set.
+    takes for that sail alone, in her own name for it where the grammar takes that. With nothing
+    set she is told so. In a gale, at her last sail and with none, `scud` is named
+    (`_scud_named`). `unset`: the clause that says which of her storm canvas cannot be set, and why
+    (`_storm_canvas_unset`), said before any order, so that the order named stands last.
 
     Before, the refusal listed the list's own lines and why each did nothing, and named nothing
     that stood: the polacre in 35 knots, her fore lateen, main course, mizen topsail and mizen
@@ -756,7 +915,7 @@ def beyond_the_list(ship: Ship) -> str | None:
     hove to was told to take in the main topsail she lay by)."""
     up = [sl for sl in ship.sails.values() if standing(sl)]
     if not up:
-        return None
+        return f"Could not shorten sail: she has no sail set{unset}{_scud_named(ship)}."
 
     heads = set(ship.groups.get("headsails") or [])
 
@@ -773,7 +932,10 @@ def beyond_the_list(ship: Ship) -> str | None:
         return part_name(ship, sl.id)
 
     def order_for(verb: str, sl: Sail) -> str | None:
-        """The order as said with her own name for the sail, else the grammar's, if it serves."""
+        """The order as said with her own name for the sail, else the grammar's, if it serves and
+        would be done."""
+        if _refusal(ship, verb, sl):
+            return None
         for name in dict.fromkeys((called(sl), _name(ship, sl))):
             if _serves(ship, f"{verb} the {name}", sl):
                 return f"{verb} the {name}"
@@ -788,33 +950,51 @@ def beyond_the_list(ship: Ship) -> str | None:
     lead = "Could not shorten sail: nothing of its own is left to take in or reef, and she"
     # a sail with work given on it already, begun or waiting (its reef, its taking in), is not
     # named again: the next is, or the work in hand is said
-    busy = _in_hand(ship)
+    busy, off = _in_hand(ship), _coming_off(ship)
     kept = lies_by(ship)
+    stormy = {sl.id for sl in storm_staysails(ship)}
     if len(up) == 1:
         (last,) = up
         if last.id in busy:
             in_hand = "the work given on it is in hand"
-            return f"{lead} stands under {said} alone, her last sail; {in_hand}."
+            return f"{lead} stands under {said} alone, her last sail{unset}; {in_hand}."
         if last.id in kept:
             return f"{lead} stands under {said} alone, her last sail, and lies to by it."
+        scud = unset + _scud_named(ship, "it")
+        if last.id in stormy:
+            # a lone storm sail is left on her, as two are (the lead's nudge 303, should 3): named
+            # to be taken in, it was set again by the next `reduce sail` over the storm line
+            return f"{lead} stands under {said}, which it leaves on her{scud}."
         line = order_for("take in", last)
         order = f"; '{line}' takes it in" if line else ""
-        return f"{lead} stands under {said} alone, her last sail{order}."
+        return f"{lead} stands under {said} alone, her last sail{scud}{order}."
     working = [sl for sl in up if sl.id in busy]
-    staying = [sl for sl in up if sl.id not in busy]
-    if working and len(staying) <= 1:
+    staying = [sl for sl in up if sl.id not in off]
+    going = [sl for sl in up if sl.id in off]
+    if going and len(staying) <= 1:
         # what the work in hand leaves her: one sail, her last, or none
-        tail = f"; the work given on {joined(working)} is in hand"
+        tail = f"; the work given on {joined(going)} is in hand"
         if staying:
             tail += f", and leaves {joined(staying)} her last sail"
-        return f"{lead} stands under {said}{tail}."
-    stormy = {sl.id for sl in storm_staysails(ship)}
+        return f"{lead} stands under {said}{unset}{tail}."
     # her head sails are the list's own to judge (package 125, D: a jib her helm cannot do
     # without is left on her, a loaded one taken in), and are not named here; nor, hove to, the
-    # sails she lies by
-    candidates = [
-        sl for sl in staying if sl.id not in stormy and sl.id not in heads and sl.id not in kept
-    ]
+    # sails she lies by, nor any fore-and-aft sail (below)
+    if _heaving_to(ship):
+        # coming to: what she will lie by is not yet known, and no order that takes any of it is
+        # named
+        return f"{lead} stands under {said}, which it leaves on her while she comes to."
+    # a head sail that is not set (its sheet parted, flogging) holds nothing, and is named
+    left = stormy | {sl.id for sl in up if sl.id in heads and sl.is_set} | kept | busy
+    if "hove_to" in ship.extra:
+        # what holds her head to the wind is her fore-and-aft canvas against the sail aback, and
+        # her record names only the forward part of it: the cutter and the hermaphrodite brig hove
+        # to in 35 and 45 kn, told to reef the mainsail and given it two or three times, fell off
+        # and lay to no longer, as the lugger did for her mizen (the lead's nudge 303, must 2)
+        left |= {sl.id for sl in up if sl.is_set and sl.cls not in ("square", "studding")}
+    candidates = [sl for sl in staying if sl.id not in left]
+    lying = [sl for sl in up if sl.id in kept]
+    lies = unset + (f"; she lies to by {joined(lying)}" if lying else "")
     reefable = [sl for sl in candidates if sl.is_set and not sl.flying and sl.reefs < sl.reef_bands]
     # a reef first, of the largest with a band left; else the least taken in, the lesser sails
     # handed first and the one she lies under kept
@@ -825,14 +1005,23 @@ def beyond_the_list(ship: Ship) -> str | None:
     for verb, does, sail in tries:
         line = order_for(verb, sail)
         if line:
-            return f"{lead} stands under {said}; '{line}' {does}."
+            return f"{lead} stands under {said}{lies}; '{line}' {does}."
     if working:
-        return f"{lead} stands under {said}; the work given on them is in hand."
-    lying = [sl for sl in up if sl.id in kept]
+        return f"{lead} stands under {said}{lies}; the work given on them is in hand."
     if lying:
-        by = f"she lies to by {joined(lying)}"
-        return f"{lead} stands under {said}, which it leaves on her; {by}."
-    return f"{lead} stands under {said}, which it leaves on her."
+        return f"{lead} stands under {said}, which it leaves on her{lies}."
+    scud = unset + ("" if stormy & {sl.id for sl in up} else _scud_named(ship, "them"))
+    return f"{lead} stands under {said}, which it leaves on her{scud}."
+
+
+def _storm_canvas_unset(steps: list[tuple[str, str]]) -> str:
+    """The clause that says which of her storm canvas cannot be set, and why (`steps`, each
+    `storm_canvas_step`): "; her storm canvas cannot be set: the storm jib is blown out"."""
+    cannot = [why for _line, why in steps if why]
+    if not cannot:
+        return ""
+    every = "" if len(cannot) == len(steps) else " all"
+    return f"; her storm canvas cannot{every} be set: {errors.sentence_list(cannot)}"
 
 
 def shortening_plan(
@@ -884,19 +1073,27 @@ def shortening_plan(
         if f"take in the {_name(ship, sl)}" not in before and sl not in kept
     )
     storm_line = (over_the_line or strained) and any(not sl.is_set for sl in storms)
+    # ... and whether it would do anything: a storm sail being bent, or that cannot be set, leaves
+    # the order nothing of its own (the lead's nudge 303, must 1)
+    steps = [storm_canvas_step(ship, sl) for sl in storms] if storm_line else []
+    storm_serves = any(line for line, _why in steps)
     if storm_line and kept:
         stormed = replaced_by_storm_canvas(ship)
         taken += [sl for sl in kept if sl.id in stormed]
         kept = [sl for sl in kept if sl.id not in stormed]
-    own = jib_lines(taken) + after + lying + ([STORM_LINE] if storm_line else [])
+    own = jib_lines(taken) + after + lying + ([STORM_LINE] if storm_serves else [])
     # the lead's nudges 180 (X6) and 182: once nothing of her own is left, her largest whole
     # lateen set
     lateens = lateen_reduction_lines(ship, own, refuse)
     lines = jib_lines(taken) + after + lying + lateens + ([STORM_LINE] if storm_line else [])
-    if refuse and not lines and own_reduction_spent(ship) and not _sail_going_up(ship):
-        refusal = beyond_the_list(ship)
-        if refusal is not None:
-            raise OrderError(refusal)
+    if (
+        refuse
+        and not own
+        and not lateens
+        and own_reduction_spent(ship)
+        and not _sail_going_up(ship)
+    ):
+        raise OrderError(beyond_the_list(ship, _storm_canvas_unset(steps)))
     return lines, kept
 
 

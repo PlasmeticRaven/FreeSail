@@ -42,7 +42,7 @@ from freesail.api.session import make_world
 from freesail.core import replay
 from freesail.core.world import Scenario
 from freesail.evolutions import scripts
-from freesail.evolutions.scripts import estimated_wind_from, has_whole_lateen
+from freesail.evolutions.scripts import SCUD_NAMED_KN, estimated_wind_from, has_whole_lateen
 from freesail.orders import storm
 from freesail.ship.loader import load_ship, ship_from_dict
 from freesail.ship.parts import SailState
@@ -50,11 +50,14 @@ from freesail.ship.parts import SailState
 XEBEC_LATEENS = ("fore.lateen", "main.lateen", "mizzen.lateen")
 # Her sweeps as the xebec's own file has them (sixteen, three men to each).
 XEBEC_SWEEPS = {"number": 16, "men_each": 3, "thrust_n": 50, "power_w": 60, "tiring_h": 3.0}
-# Her last sail kept, and the order that takes it in named.
+# Her last sail kept, and the order that takes it in named; in a gale, `scud` before it (the lead's
+# nudge 303).
 LAST_SAIL = (
     "Order not carried out ('{order}'): Could not shorten sail: the mizzen lateen is the last sail "
-    "she has set, and 'shorten sail' leaves it on her; 'take in the mizzen lateen' takes it in."
+    "she has set, and 'shorten sail' leaves it on her{scud}; 'take in the mizzen lateen' takes it "
+    "in."
 )
+SCUD = "; 'scud' runs her before the wind under the mizzen lateen"
 
 
 def xebec_shape_doc() -> dict:
@@ -181,7 +184,8 @@ def test_reduce_sail_takes_in_her_main_lateen_then_her_fore_and_never_her_last(i
     for order in ("shorten sail", "reduce sail", "take in sail", "snug her down"):
         result = world.submit(order)
         assert result.kind == "order.rejected"
-        assert result.text == LAST_SAIL.format(order=order)
+        scud = SCUD if world.scenario.wind_speed_kn >= SCUD_NAMED_KN else ""
+        assert result.text == LAST_SAIL.format(order=order, scud=scud)
         world.run(60)
         assert _set(world) == {"fore.lateen": False, "main.lateen": False, "mizzen.lateen": True}
 
@@ -206,14 +210,14 @@ def test_reduce_sail_does_what_take_in_the_mainsail_does(in_a_gale):
     )
 
 
-def test_with_no_sail_set_shorten_sail_is_refused_as_before(shape_file):
-    """With nothing set there is nothing to shorten, and the words are the trunk's."""
+def test_with_no_sail_set_shorten_sail_is_refused_saying_so(shape_file):
+    """With nothing set there is nothing to shorten, and she is told so (the lead's nudge 303). Old:
+    "there is nothing in this ship it applies to." """
     world = make_world(7, shape_file, _scenario(30.0))
     result = world.submit("shorten sail")
     assert result.kind == "order.rejected"
     assert result.text == (
-        "Order not carried out ('shorten sail'): Could not shorten sail: there is nothing in this "
-        "ship it applies to."
+        "Order not carried out ('shorten sail'): Could not shorten sail: she has no sail set."
     )
 
 
@@ -627,8 +631,8 @@ def test_38_7_the_gales_road_offers_her_storm_canvas_at_her_last_lateen(tmp_path
         "Order not carried out ('reduce sail'): Could not shorten sail: the mizzen lateen is the "
         "last sail she has set, and 'shorten sail' leaves it on her; her sail room holds the small "
         "foresail, the small mainsail and the small mizen, each to be bent in its large one's "
-        "place: 'shift the mainsail for the small mainsail' shifts it; 'take in the mizzen "
-        "lateen' takes it in."
+        "place: 'shift the mainsail for the small mainsail' shifts it; 'scud' runs her before the "
+        "wind under the mizzen lateen; 'take in the mizzen lateen' takes it in."
     ), refused
     assert world.submit("shift the mainsail for the small mainsail").kind == "order.accepted"
     world.run(1200)

@@ -1114,6 +1114,21 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_its_cause",
         "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"
         "_under_her_lateens",
+        # the lead's nudge 303, the gale's words over the storm line and hove to: by the wind on
+        # every committed file (six to thirty-eight seconds a file; with `every_hull`), and on the
+        # polacres, the cutter, the hermaphrodite brig and the tartane (seven to seventeen on
+        # loaded workers), 2026-12-22
+        "test_shorten_sail_refusal.py::test_on_every_file_over_the_storm_line_the_words_lead_her_to"
+        "_the_end",
+        "test_shorten_sail_refusal.py::test_must_1_a_polacre_running_in_45_knots_is_led_to_her_last"
+        "_sail",
+        "test_shorten_sail_refusal.py::test_must_2_a_polacre_hove_to_keeps_what_she_lies_by_and_is"
+        "_told_it",
+        "test_shorten_sail_refusal.py::test_a_fore_and_after_hove_to_is_not_led_out_of_it",
+        "test_shorten_sail_refusal.py::test_coming_to_her_lateens_are_left_her",
+        "test_shorten_sail_refusal.py::test_should_4_while_her_storm_jib_is_shifted_the_words_go_on",
+        "test_shorten_sail_refusal.py::test_scud_is_named_in_a_gale_and_not_under_it_nor_before_the"
+        "_wind",
     }
 )
 
@@ -1348,6 +1363,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         # package 90, nudge 263: the gale's refusal and its order on every committed file
         "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
         "_is_carried_out",
+        "test_shorten_sail_refusal.py::test_on_every_file_over_the_storm_line_the_words_lead_her_to"
+        "_the_end",
         # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
         # reaches no committed ship, and each says she carries no sweeps
         "test_lateen_gale.py::test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef",

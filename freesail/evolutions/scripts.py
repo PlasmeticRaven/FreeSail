@@ -4109,6 +4109,33 @@ LATEENS_WILL_NOT_LIE_TO = (
     "She will not lie to under her lateens: there is no sail to bring her to; 'scud' runs her "
     "before the wind instead."
 )
+# From this true wind a ship under her last sail, or that cannot lie to, is told of `scud`: a gale
+# by Beaufort's scale, the game's own line for one (`world.orders.HAND_GALE_KN`). JUDGEMENT: under
+# it her own next order serves her better.
+SCUD_NAMED_KN = 34.0
+
+
+def may_scud(ship: Ship) -> bool:
+    """Whether `scud` is worth naming to her: it blows `SCUD_NAMED_KN` or more, she is free of the
+    ground and her anchors and not lying to, and she does not run before it already (package 90,
+    the lead's nudge 303, should 2)."""
+    wind = ship.extra.get("true_wind_kn")
+    if not isinstance(wind, int | float) or wind < SCUD_NAMED_KN:
+        return False
+    if "hove_to" in ship.extra or ship.extra.get("aground"):
+        return False
+    tackle = ship.extra.get("ground_tackle")
+    if tackle is not None and any(a.down for a in tackle.anchors):
+        return False
+    return abs(units.wrap_pi(ship.dyn.apparent_wind_angle)) < math.radians(135.0)
+
+
+def scud_instead(ship: Ship) -> str:
+    """The heave-to's refusal in a gale names what serves instead, as a rig of lateens' does
+    (`LATEENS_WILL_NOT_LIE_TO`): "; 'scud' runs her before the wind instead", or ""."""
+    return "; 'scud' runs her before the wind instead" if may_scud(ship) else ""
+
+
 # An all-lateen hull (`all_lateen`) lies to (the lead's nudge 132, item 3): her head between
 # `near_points` and `far_points` from the wind with her way, ahead or astern, under
 # `way_off_kn` (a knot and a half: JUDGEMENT, measured on the tartane's two files hove to by
@@ -6406,7 +6433,10 @@ class HeaveToScript(Script):
                     # head sails alike (the lead's nudges 43 and 46, item 3): a yard with its sail
                     # furled, or a jib furled, can still be set, and she is told what is not set
                     return LATEENS_WILL_NOT_LIE_TO
-                return "No head sail is set to haul to windward, nor a topsail to lay aback."
+                return (
+                    "No head sail is set to haul to windward, nor a topsail to lay aback"
+                    f"{scud_instead(self.ship)}."
+                )
             if not square_set:
                 self.yards = []
         elif not self.yards:
@@ -8096,6 +8126,15 @@ def _sail_named(ship: Ship, value: Any) -> Sail | None:
     plain = value.replace("-", " ").lower()
     for sail in ship.sails.values():
         if part_name(ship, sail.id).replace("-", " ").lower() == plain:
+            return sail
+    # and the grammar's own name for it, where the file's differs ("the fore storm staysail" for
+    # the polacres' storm fore staysail): `set the storm staysails` shifts it in by that name, and
+    # from 40 knots each polacre was refused it at every `reduce sail`, "There is no sail called
+    # the fore storm staysail ..." (the lead's nudge 303, must 1)
+    from freesail.orders.resolve import display_name  # local import to avoid a cycle
+
+    for sail in ship.sails.values():
+        if display_name(ship, sail.id).replace("-", " ").lower() == plain:
             return sail
     return None
 
