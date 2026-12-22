@@ -1119,6 +1119,16 @@ class Desk:
         told = conv.told
         if rec.verdict == consent.LEFT:
             told = "You have left the conversation; it is recorded, and no station is offered."
+            left = conv.harness.agent
+            if left.no_return and seat.world is not None:
+                # `opt_out` with `final`, at the consent question: kept in the game's
+                # log, so that this model is not asked again in this game (the owner's
+                # ruling of 22 December 2026; `harness.barred`)
+                how = left.leavings[-1].by if left.leavings else "the opt_out tool"
+                gave = left.leavings[-1].reason if left.leavings else ""
+                harness_mod.record_final_at_consent(
+                    seat.world, seat.station, seat.model_name, how, gave
+                )
         if seat.door == "mcp" and rec.path is not None:
             told = f"{told} {consent.MCP_OWNER_NOTE.format(where=consent._rel(rec.path))}".strip()
         if told:
