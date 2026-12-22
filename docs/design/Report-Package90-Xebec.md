@@ -2288,9 +2288,32 @@ On f1a6e813, whose code is 07b71d44's; each run whole, with the slow tests:
 **I named her too soon.** The six were red on f1a6e813, and `tests/test_orders.py`, which holds four of them, was in a set of mine I had stopped to save time, taking it for the push
 check's. Then I named her with that check still out.
 
-#### 53.5 Waiting for the follow-up's next hash (nudge 351)
+#### 53.5 The follow-up's last hashes on her: 1945f697, 86819b35, 21d38e8c
 
-- **1945f697, tried here and not pushed:** a clean merge. Outside the notes it changes `tests/test_orders.py`, one pin of `tests/test_tartane.py` and a comment in `data/evolutions/scud.yaml`.
-  On it `tests/test_orders.py`, `tests/test_tartane.py`, `tests/test_in_world.py` and `tests/test_xebec.py`, with their slow tests: 932 passed, none skipped.
-- **The next hash** changes what is said of a ship hove to and going astern. No pin in `tests/test_xebec.py` holds those words. The four files run again on it, with `tests/test_shorten_sail_refusal.py`, whose pins do.
-- **The reader's M1, left:** a second case of nudge 335's test, for `let go the small bower`. All three orders go by the same line, the one case catches the old fault, and she stays as she was read.
+Each merged clean, the trunk after it (aee92c9f the last). Nothing of hers has changed since f1a6e813: no ship file, no code, no pin.
+
+**No order lays her to, so the new words for a ship out of her lie are never said of her.** In 30 roads (both files, 20 to 45 knots, seed 7 steady, 1 and 2 in gusts), 726 orders to lie to, given under all her lateens, under two, under
+one and under none, put her on record as hove to not once. She is among the follow-up's "every other: as before". `reduce sail` nine times on each road, and three times after each of those orders, reads the same on f1a6e813,
+86819b35 and 21d38e8c, line for line. The same probe on the brig does meet the new words, and does differ.
+
+**While a lateen is coming in, her words do change, and for the better.** 21d38e8c counts on the sails that will stand when the work in hand is done. Twelve roads (both files, 20, 35 and 45 knots, steady and in gusts), ten orders
+given 3, 20 and 60 s into taking in each lateen, and from head to wind as well: 504 cases. 299 tellings moved, all as her fore lateen comes in with another standing abaft it. No sail, head or way moved.
+
+| To | Old | New |
+|---|---|---|
+| `heave to`, `lie a-try` | "'scud' runs her before the wind instead." | "'take in the mizzen lateen' lets her pay off, then 'scud'.", or both lateens abaft it named |
+| `box her off` | "Taken aback, 'wear ship' fills her." | the same new words |
+
+**Every order named to her in those cases, followed for 25 minutes: 926 of 927 served.** `scud`, alone or behind the sails taken in, had her 156 to 179° off at 4.1 to 10.5 knots in all 704. `wear ship` filled her in 222 of 223. The one
+is the trader in 45 knots, seed 2, with gusts to 60: her fore yard carried away in the slings as she wore. The old `wear ship`, given as her fore lateen came in, left the King's going astern at 1.3 to 1.7 knots in 35 knots.
+
+**A warning under `scud`, carried as fault 233:** with the wind dead aft the King's is told "shift the foresail" up to 1,067 times in an hour, and the shift may be refused. It was so before, it does not stop her, and it is mended after the gate.
+
+**Run on 21d38e8c merged, the trunk last, slow tests and all:**
+
+| Set | Outcome |
+|---|---|
+| `test_orders.py`, `test_tartane.py`, `test_in_world.py`, `test_xebec.py`, `test_shorten_sail_refusal.py` | 1,144 passed, none skipped |
+| what the follow-up's code touches: `test_captain_trials.py` whole, `test_captains.py`, `test_lateen_gale.py`, `test_lateen_whole.py`, `test_heave_to_guard.py`, `test_lying_to.py`, `test_lying_to_canvas.py`, `test_gale.py`, `test_anchor.py`, `test_sweeps.py`, the slow list's guard | 1,032 passed, none skipped |
+
+**The reader's M1, left:** a second case of nudge 335's test, for `let go the small bower`. All three orders go by the same line, the one case catches the old fault, and she stays as she was read.
