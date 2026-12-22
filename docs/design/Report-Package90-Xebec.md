@@ -1841,3 +1841,35 @@ It says what she has, that they won't be worked, and what she does instead, and 
 because the ready ones are untrue of her. Her people's sheet posts her soldiers "at the sweeps by
 the bill", so she can't say she has no hands told off for them; and her hull's note has the sweeps
 "between her ports".
+
+## 2026-12-22: the xebec is named
+
+### 47. Named: 81469f95
+
+**The hash is 81469f95** on `…/pkg-90-xebec`. The commit that brings this entry holds the whole
+report, and between the two only this report changes, so the lead can merge either.
+
+**Its push check is green** (run 50917291299, the fast tier on Linux in three shards): 3,392, 3,578
+and 4,396 pass, and one xfails (`test_agents`' decision 60, not hers). Windows is not run on a push. **Its 38
+skips, read on every shard, have all been run here, and none is skipped here:**
+- **30 for want of a browser** (carried fault 145): `tests/test_harbour.py` 13,
+  `tests/test_page_keys.py` 9 and `tests/test_ship_gl.py` 8. Here, with Chromium, on this hash: 122
+  pass.
+- **8 for want of the commit f5be9110** in the cloud's shallow clone, in six other ships' hull
+  tests, none of which her hash changes. Here, with the commit: 177 pass.
+
+**Rule 1's other runs** are in §46.6, all passing. **The shared core,** item by item, is in §46.1.
+
+**The trunk since 8225513b** has moved in code once: 453ba644, a lock on the chart's two caches
+(carried fault 161), in `freesail/world/chart.py` and a test of its own. Her hash touches neither
+file, and the trunk at 27af0b5d merges into her branch without a conflict. By the coordinating
+session's word I make no new merge. X-9's hash takes it with her.
+
+**What stands open, each placed:**
+- **§45's regression of the follow-up,** on her two files: mended in the follow-up's next naming
+  (nudge 303). She is merged only with it. Until then `belay that`, then `take in the mainsail` (§15.3).
+- **Her tacks and missed stays** are measured before X-9 (§§44, 46.5).
+- **Her pins that the new follow-up moves:** X-9's builder's, listed in §46.7.
+- **Her sweeps** on A7, and **her small lateens in a gale** on A8 (§15).
+
+I rest here until the lead writes, or a reader finds something.
