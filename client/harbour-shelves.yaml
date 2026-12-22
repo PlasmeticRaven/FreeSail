@@ -53,8 +53,6 @@ shelves:
     scenarios:
       - file: naval-cruise
         says: The frigate Amazon from Plymouth to her station off Ushant, with a chronometer in the captain's charge.
-      - file: falmouth-to-corunna
-        says: An American schooner from Falmouth round Ushant and across the Bay for Corunna, by your own courses.
 
   - id: trade
     title: Trade
@@ -111,12 +109,12 @@ shelves:
       - file: the-channel-observed
         says: No ship of your own; the western Channel watched from the director's station.
 
-  # The regions' own proving scenarios (the owner's word, 22 December 2026): each file says at
-  # its head that it is a demonstration, and here each line says so too. They stand on a shelf of
-  # their own because the scenario maker's list shows the shelves and the names and no line.
+  # The regions' own proving scenarios, and the passage made to prove the regions joined (the
+  # owner's word, 22 December 2026): each file says at its head that it is a demonstration, and
+  # here each line says so too. They stand on a shelf of their own because the scenario maker's list shows the shelves and the names and no line.
   - id: demonstrations
     title: Demonstrations
-    says: Passages made to show each region, not finished scenarios.
+    says: Passages made to show the regions, not finished scenarios.
     scenarios:
       - file: channel-east
         says: >-
@@ -126,6 +124,10 @@ shelves:
         says: >-
           The frigate from the Downs down Channel to Spithead.
           Made to show the region, not a finished scenario: left to her own orders, she may not arrive.
+      - file: falmouth-to-corunna
+        says: >-
+          An American schooner from Falmouth round Ushant and across the Bay for Corunna, by your own courses.
+          Made to show a passage across the regions, not a finished scenario: left to her own orders, she may not arrive.
       - file: biscay-north
         says: >-
           An American cutter from L'Orient down the coast and into the Bay of Quiberon.

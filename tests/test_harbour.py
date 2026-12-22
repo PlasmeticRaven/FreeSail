@@ -571,23 +571,31 @@ def test_the_shelves_file_names_only_scenarios_that_are_there_and_each_once():
 
 
 def test_a_region_s_demonstration_says_so_where_a_player_picks_and_no_other_scenario_does():
-    """The owner's word of 22 December 2026: the regions' own proving scenarios are marked as
-    demonstrations, in the file's head and where a player picks. The begin panel's list shows
+    """The owner's word of 22 December 2026: the regions' own proving scenarios, and the passage
+    made to prove the regions joined, are marked as demonstrations, in the file's head and where
+    a player picks, each in the words that are true of it. The begin panel's list shows
     the shelf, the name and, of the one chosen, its line; the scenario maker's shows the shelf
     and the name alone: so the mark is on both the shelf and the line. What is held is that the
     three agree, both ways, over every scenario of the game, whichever is marked."""
     from freesail.ui.harbour import Harbour
 
     words = "not a finished scenario: left to her own orders, she may not arrive."
-    marked = set()
+    # what a head says it is a demonstration of, beside what its line says it was made to show
+    shows = {
+        "THE REGION": "the region",
+        "A PASSAGE ACROSS THE REGIONS": "a passage across the regions",
+    }
+    marked: dict[str, str] = {}  # each marked scenario, with the words its line ends in
     for path in SCENARIOS.glob("*.yaml"):
         head = path.read_text(encoding="utf-8").split("\nname:")[0]
         said = " ".join(line.lstrip("#").strip() for line in head.splitlines())
-        if "demonstration of the region" in said.lower():
-            assert said.startswith("A DEMONSTRATION OF THE REGION, " + words), path.stem
-            marked.add(path.stem)
+        if "demonstration of" in said.lower():
+            of = said.removeprefix("A DEMONSTRATION OF ").split(",")[0]
+            assert of in shows and said.startswith(f"A DEMONSTRATION OF {of}, {words}"), path.stem
+            marked[path.stem] = f"Made to show {shows[of]}, {words}"
+    assert marked
     shelves = {s["id"]: s for s in Harbour.shelves(None)}
-    assert marked and marked == {s["file"] for s in shelves["demonstrations"]["scenarios"]}
+    assert set(marked) == {s["file"] for s in shelves["demonstrations"]["scenarios"]}
     assert shelves["demonstrations"]["title"] == "Demonstrations"
     assert not shelves["demonstrations"]["hidden"]
     # as the page is given them: the shelf and the line of each, by the harbour's own sorting
@@ -600,8 +608,10 @@ def test_a_region_s_demonstration_says_so_where_a_player_picks_and_no_other_scen
     for entry in entries:
         name = Path(entry["path"]).stem
         assert (entry["shelf"] == "demonstrations") == (name in marked), name
-        assert entry["says"].endswith("Made to show the region, " + words) == (name in marked), name
-        assert ("finished scenario" in entry["says"]) == (name in marked), name
+        if name in marked:
+            assert entry["says"].endswith(" " + marked[name]), name
+        else:
+            assert "finished scenario" not in entry["says"], name
 
 
 def _started_while_a_page_asks(port, choices: dict[str, Any]) -> tuple[dict, list[dict]]:
