@@ -323,8 +323,9 @@ def test_truth_7_998_an_older_pair_is_kept_where_the_new_save_would_not_load(tmp
         _fills(m, tmp_path, 2, on=True)
         path, said = replay.save_and_say(world, tmp_path / "new.json")
     assert path.exists() and said == (
-        "There was no room for its checkpoint. It will load only by a replay you ask for: start "
-        "the game with --load and --replay-anyway at the command line."
+        "There was no room for its checkpoint. It will load only by a replay you ask for, and may "
+        f'not come back as you played it: add --load "{path}" --replay-anyway to the line that '
+        "starts the game."
     )
     with pytest.raises(replay.ReplayRefused):
         replay.load_report(path, ship_factory)
@@ -627,10 +628,69 @@ def test_truth_7_998_no_older_save_is_said_to_stand_where_it_was_written_over(
     monkeypatch.setattr(replay, "checkpoint_bytes", fails)
     assert replay.save_and_say(world, game) == (
         game,
-        "Its checkpoint could not be written. It will load only by a replay you ask for: start "
-        "the game with --load and --replay-anyway at the command line.",
+        "Its checkpoint could not be written. It will load only by a replay you ask for, and may "
+        f'not come back as you played it: add --load "{game}" --replay-anyway to the line that '
+        "starts the game.",
     )
     assert replay.load_file(game)["end_tick"] == 5405
+
+
+def _of_an_older_build():
+    """A game with an officer's transcript from an older build, replayed only when asked."""
+    kept = ROOT / "tests/fixtures/saves/m5c-c-37d-officer-tick5400.json"
+    return replay.load_report(kept, ship_factory)[0]
+
+
+def test_truth_7_998_what_the_line_says_to_add_starts_the_game(tmp_path, monkeypatch):
+    """The lead's reader's: the sentence left out the save's file, and could not be followed.
+    What stands in it, as printed, is put to the game's own command line; the folder's name has
+    a space in it."""
+    import re
+    import shlex
+
+    from freesail.ui.server import prepare_game, server_parser
+
+    folder = tmp_path / "my games"
+    folder.mkdir()
+    with monkeypatch.context() as m:
+        _fills(m, folder, 2, on=True)
+        path, said = replay.save_and_say(_of_an_older_build(), folder / "kept.json")
+    (typed,) = re.findall(r"add (--load .* --replay-anyway) to the line that starts the game", said)
+    args = server_parser().parse_args(shlex.split(typed))
+    world = prepare_game(args, say=lambda _line: None)
+    assert world.clock.tick == 5400 and world.load_report.anyway
+    monkeypatch.chdir(tmp_path)
+    for name in ("kept", "kept.json"):  # and a save named so that there is none
+        with pytest.raises(SystemExit) as stopped:
+            prepare_game(server_parser().parse_args(["--load", name]), say=lambda _line: None)
+        assert str(stopped.value) == (
+            f"No such save was found: {tmp_path / name}. Say the save's file by its whole name, "
+            "its folder and its .json with it."
+        )
+
+
+def test_truth_7_998_why_a_save_was_refused_is_not_told_the_ship(tmp_path, monkeypatch):
+    """The page's line in the ship's log is that it was not written; why, and that the older
+    save stands, is beside it for the player."""
+    from freesail.ui import server
+    from freesail.ui.places import Places
+
+    driver = server.Driver(_of_an_older_build())
+    driver.places = Places(tmp_path)
+    assert driver.save("kept").kind == "driver.saved"
+
+    def fails(_world):
+        raise RecursionError("in the taking")
+
+    monkeypatch.setattr(replay, "checkpoint_bytes", fails)
+    line = driver.save("kept")
+    assert line.kind == "driver.refused"
+    assert line.text.startswith("Could not write ") and line.text.endswith("kept.json.")
+    assert "checkpoint" not in line.text and "unasked" not in line.text
+    assert line.data["alone"] == (
+        "Its checkpoint could not be written, and without it this game would not load unasked; "
+        "the older save stands."
+    )
 
 
 def test_truth_7_998_the_page_adds_to_the_line_what_the_ships_log_is_not_told():

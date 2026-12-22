@@ -72,6 +72,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from freesail import units
@@ -1034,6 +1035,14 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             raise SystemExit("\n".join(refused.report.words)) from None
         except ValueError as e:
             raise SystemExit(str(e)) from None
+        except OSError as e:
+            looked = Path(args.load).resolve()
+            if not looked.exists():
+                raise SystemExit(
+                    f"No such save was found: {looked}. Say the save's file by its whole name, "
+                    "its folder and its .json with it."
+                ) from None
+            raise SystemExit(f"The save {looked} could not be read: {e.strerror or e}.") from None
         if report.how == "replay":
             restore_python_rules(world, replay_mod.load_file(args.load))
         world.loaded_from = report.how  # type: ignore[attr-defined]

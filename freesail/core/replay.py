@@ -187,9 +187,10 @@ HALF_A_SECOND = (
     "It was made in the middle of a second and has no checkpoint, so it will be slower to load."
 )
 # and where this build would not replay the game in it unasked (`check_replay`)
+# (`save`, its whole path, as the line that starts the game wants it)
 WANTS_ASKING = (
-    "It will load only by a replay you ask for: start the game with --load and --replay-anyway "
-    "at the command line."
+    "It will load only by a replay you ask for, and may not come back as you played it: add "
+    '--load "{save}" --replay-anyway to the line that starts the game.'
 )
 # the refusal, where that would have cost the older save its place; after "Could not write ...:"
 OLD_KEPT = "{why}, and without it this game would not load unasked; the older save stands"
@@ -247,7 +248,7 @@ def _saved(
     if not over:
         if taken is not None:
             said = _put_beside(cp, taken)
-        return path, _alone(said, held)
+        return path, _alone(said, held, path)
     new = _written(path, held)
     shortcut = None
     if taken is not None:
@@ -282,7 +283,7 @@ def _saved(
         cp.unlink(missing_ok=True)  # an older save's, and no use to this one
     if taken is not None and said == NO_ROOM:  # the older pair's room is free now
         said = _put_beside(cp, taken)
-    return path, _alone(said, held)
+    return path, _alone(said, held, path)
 
 
 def _put_beside(cp: Path, taken: bytes) -> str:
@@ -294,11 +295,11 @@ def _put_beside(cp: Path, taken: bytes) -> str:
     return ""
 
 
-def _alone(said: str, held: bytes) -> str:
+def _alone(said: str, held: bytes, path: Path) -> str:
     """What the player is told of a save with no checkpoint ("" where it has one)."""
     if not said or _replays(held):
         return said
-    return f"{said.split(', so')[0]}. {WANTS_ASKING}"
+    return f"{said.split(', so')[0]}. {WANTS_ASKING.format(save=path.resolve())}"
 
 
 def _why_alone(e: OSError) -> str:
