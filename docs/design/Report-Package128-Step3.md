@@ -27,7 +27,7 @@ The brief is `docs/dev/briefs/Brief-Package128-Step3.md`. Its one rule: a test m
 
 ## The lines of Part A
 
-For each: what the test asserted before and asserts now; the changed copies of the game on which it fails; what it caught before and still catches. The copies are in `changed-copies-part-a.tsv` (47 rows, mine) and `changed-copies-loops.tsv` (the reader's). A copy is a scratch tree with one change, never committed; each test passes on the unchanged tree.
+For each: what the test asserted before and asserts now; the changed copies of the game on which it fails; what it caught before and still catches. The copies are in `changed-copies-part-a.tsv` (48 rows, mine; three copies' names appear twice, each run against two tests: mcp-ceiling-tripled, mcp-seconds-rounded-up, door-exits-with-the-wrong-code; first written here as 47) and `changed-copies-loops.tsv` (the reader's). A copy is a scratch tree with one change, never committed; each test passes on the unchanged tree.
 
 ### Line 3: the connector's clock tests (`tests/test_mcp_server.py`)
 
@@ -125,7 +125,7 @@ Refreshed from the six Linux junit files of run 48715255341 by `python tools/tes
 - **A2, truth 77.** The merchant passage and the naval cruise were one loop under fault 88's Windows mark, the merchant first, so the cruise's half ran nowhere on Windows. The checks are now one helper called by two tests: the old name, marked, for the merchant passage, and `test_truth_77_the_naval_cruise_sails_under_her_book_with_the_captain_named_and_aside`, unmarked. No assertion changed; the same lines run, the cruise's now on every system.
 - **A3, truth 7b-130's wait.** Its failure carries the door's state, code, last line and whether the station was released.
 - **B1.** The cut-off test waits on an event set when the bridge's `cut_off` returns, not on a sleep. Truth 7-284's ratio: the reason a ratio taken by turns is not the machine's clock is written where the figure is. The wait-in-vain test's `assert waited < 5` stays, with its reason beside it: the fake clock proves the bridge asked for its ceiling and no more, and cannot prove the call came back in the machine's time; five seconds there is the difference between returning and not, not a measure.
-- **B2.** The workflow's guard is `python tools/test_census.py browser-skips`: it fails on any skip, whatever its words, in a test file that names Playwright (found by reading the files without regard to case; eight today, this guard's own test file among them), a module skipped whole among them; an expected failure is not a skip. `tests/test_browser_skips.py` holds it, with the workflow's own line. Run on the fourth run's junit files it passes; on step 2's timed run it finds the 28.
+- **B2.** The workflow's guard is `python tools/test_census.py browser-skips`: it fails on any skip, whatever its words, in a test file that names Playwright (found by reading the files without regard to case; ten at the sixth merge, `tests/test_downloads.py` and `tests/test_painter.py` come with the trunk since the eight first written here; the guard finds the files by reading them, so it covers both; this guard's own test file among them), a module skipped whole among them; an expected failure is not a skip. `tests/test_browser_skips.py` holds it, with the workflow's own line. Run on the fourth run's junit files it passes; on step 2's timed run it finds the 28.
 - **B3.** "Game code changed", below.
 - **B4.** `timing-table.md`: what a test with no row does to the deal, and when to refresh.
 
@@ -136,15 +136,124 @@ Refreshed from the six Linux junit files of run 48715255341 by `python tools/tes
 
 **A fourth reader read the counted truth 7-284 and the third reader's answers** and made seven findings (`readers/reader-d-the-addendum.md`), each answered in the code: the bytes held beside the steps; the collector held off a count; a comment; a test of the stop's order; a child never left sleeping; the count's Python said; this report's own count.
 
+## The second merge (package 136) and the gate's small list of 12 December
+
+**The merge.** The trunk at 74cea572 (package 136 at a0a79b6c, the heights' step 1b at f0d30fc9) was merged at 8ceb1ae0. One conflict, `tests/test_captain_trials.py`, the trade in thick weather, a pin both moved:
+
+| | lines | digest |
+|---|---|---|
+| before either (package 58b's day, as package 133 left its words) | 429 | 254ad5d9aa78d1ce |
+| the tide's patch alone (this step) | 427 | 4e1d7d2275373371 |
+| package 136 alone | 431 | 2a7827a0c5c7f9f1 |
+| both, the day sailed on the merged tree | 429 | ef35633f381e890a |
+
+With both in, the day is the patch's 427 lines and package 136's two lookout lines (the Falmouth pilot's cutter at 11,100 and 12,000 s), line for line and nothing else: the three trees' logs were written out and compared, by me and by the fifth reader. The states and the anchored tick (12,850) are unmoved by either. That the count is 429 again is chance. The causes: package 136's, the lookout now says a sail that stands towards her; the patch's, the tide's height differs in its last place, and what follows from it is listed beside the pin (set right by the fifth reader: sixteen lines a second or two sooner, not fourteen). Windows: the count and the states are asserted there and the digest is not (as ruled); with the patch alone Windows gave the same 427; with 136 in it has not been run and is the cloud's.
+
+**Package 136's other eight moved pins, with the tide's patch in.** None moves. The slow files that hold all nine of package 136's moved pins ran whole here on a19c0a08, the merged tree with the patch in (`tests/test_captain_trials.py` and `tests/test_known_truths.py`, with `tests/test_harbour.py`, `tests/test_mcp_server.py`, `tests/test_browser_skips.py`, `tests/test_friend_and_foe_136.py` and `tests/test_heights.py`: 1,110 passed, 8 expected failures, no failure): the station stranger, the trade stranger, gate 5c's merchant passage (3,144) and naval cruise (2,274), truth 78, gate 6a's schooner on an intent (2,111), gate 5b's passage (753) and schooner (791) each pass on Linux as the trunk pins them. So the trade in thick weather is still the one pinned day the tide's patch moves on the reference system. On Windows one of this step's own pins stood beside one of these and moved: the intent passage's Windows line count, 2,127 where Linux had 2,108, measured before package 136. Whole-suite run 50137689627 on 10299967 (this branch with package 136 in) read 2,130 there, three more as on Linux (2,111), and it was the one test red in that run on either system. Re-pinned old beside new, 2,130 for 2,127, the cause package 136's three lookout lines; every other Windows pin of that day (states, anchorings, the pilot's wait, the bringing up, the boat for the prices) passed in the same run as it stands. The run gives the count, not the lines: that they are the same three lines is read from the count and from Linux. This pin is mine and I moved it: it is for the lead or a reader to pass.
+
+**Truth 77** keeps every assertion as the trunk now has it: its figures are the trunk's own constants by name, and the two halves ran in the slow files.
+
+**The small list.**
+1. *`Door._close` without its lock, nothing failed.* A test: the reader held inside the writing of the closing line while a look past the ten seconds closes her too; the second comes to the lock (watched, not timed) and one line is written. The lock taken out fails it.
+2. *`say()` to a door gone and not read out.* Refused as "The ... has ended.", the page's own word. A test, with the reader held.
+3. *Stop pressed on a door that died while a child holds her pipe.* The stop of a door already gone now closes her there and then, as ended (not stopped), her reader given the stop's own wait first. Eight lines in `Door.stop()`. Three tests: closed while the reader is still held; a reader a little behind writes her last words before the closing line; the stand-down's test changed to the same.
+4. *Lines the reader reads late land after the closing line.* Left, and why: the pane asks for lines by their count ("from the n-th on"), so a line slipped in before a closing line already sent would never reach a pane that has it. It happens only when the reader is more than the stop's wait, or ten seconds, behind the process: when something the door started holds her pipe. The tests say so where they meet it.
+5. *Truth 7-284's two call counts.* They are bounds at most, with nothing over (fewer calls pass; one more fails), and the world's calls are held equal to the eleven's. Beside them now: that they are meant to turn red at a call added, a harmless tidying among them, and what to do then (read what was added; measure again; move the figure old beside new). And the truth fails by design on a Python other than 3.11, with a message that says why, while `requires-python` allows later ones: said here and in `timing-table.md`.
+6. *The guard is strict.* Its message now says so, names each test that skipped with the skip's words, and says what to do with an unrelated skip (move it to a file that names no browser, or make what it wants present).
+7. *`_stop_seat_door`, a released door that outlives its grace.* A test: she is stopped and said so. The copy that never stops her fails it.
+8. *The admitted window* (a door that ends of itself in the same instant as `stop()` is marked stopped): the lead's reader measured it at under a millisecond (killed 0 ms before the call, 13 of 13 "stopped"; 1 ms or more before, 37 of 37 "ended"). Left as it is: it is the trunk's own order of the look and the mark.
+9. *The stations tab lists a station as the model's forty seconds after its door is stopped.* Looked at once, by reading, not by running: the table is built by `Harbour.stations()` from the desk's own list (`driver.desk.stations()`) and reads nothing of a `Door`; this step changes only `Door` and `_in_their_words`. So it is not this step's; whether it is the trunk's fault or its design (a seat listed until the desk drops it) I have not established, and I mended nothing there.
+
+**A fifth reader read this pass** (`readers/reader-e-the-gates-small-list.md`): six findings, five answered in the tests and in the pin's comment, one noted.
+
+## The weekly Windows run on the trunk of 12 December (run 49003223940, the trunk at 06be83b0, without this step)
+
+Ten tests failed there. Test by test, what this step does for each:
+
+| Test | What failed on Windows | This step |
+|---|---|---|
+| `test_known_truths`, the merchant passage at seed 7 has its own constants | the brig takes the ground (fault 88) | the owner's Windows mark, strict: not mended |
+| truth 77 | the same passage | the mark, on the merchant passage's half alone; the cruise's half is its own test, unmarked |
+| truth 78 | the same passage | the mark |
+| truth 79 | the same passage | the mark |
+| `test_captain_trials`, the station in a gale | the digest | mended: a day's digest is judged on Linux alone, the states, ticks and counts beside it on every system |
+| `test_captain_trials`, the trade stranger | the line count (fault 89: she was fired on) | mended by the tide's patch: not reproduced with it, the Linux day's lines on Windows |
+| `test_captain_trials`, the trade in thick weather | the digest | mended: the digest on Linux alone; the count is the same on Windows with the patch |
+| `test_known_truths`, gate 5b's schooner | 793 lines for 791 | mended by the tide's patch: the count asserted on every system |
+| `test_known_truths`, the schooner on an intent alone at seed 7 | her states, ticks and count | mended: exact pins for each system (`tests/systems.py`), Windows' own figures beside Linux's |
+| `test_harbour`, the maker reads, proves and saves in the player's place | a path said as `D:/a/FreeSail/...` for `data/ships/...` | mended: `Harbour._in_their_words` |
+
+All ten are covered: four by the mark, six mended. Each of the six passed on Windows in this step's whole runs before package 136 reached the trunk (48760378357 and 48862071921). With package 136 in, three of them rest on days it moved (the trade stranger, the trade in thick weather, the intent passage). Whole-suite run 50137689627 on 10299967 read them on Windows: the trade stranger and the trade in thick weather passed as pinned; the intent passage's line count had moved by package 136's three lines and is re-pinned (above). In that run the other nine of the ten passed or failed as marked: fault 88's four expected failures on Windows shard 0, the station in a gale, gate 5b's schooner and the harbour's maker green.
+
+## The third merge: "the checks trimmed" and what it met (the trunk at 63869774)
+
+The checks' own change (its report: `Report-Package128-Checks.md`) reached the trunk first, from a branch of its own, and this step met it in the two workflow files, which are this step's on both sides:
+
+- `whole-suite.yml`: this step's browser on each slow shard, its guard step and `--max-worker-restart 0` on both systems, with the checks' Windows fast tier.
+- `ci.yml` is the trunk's; the shards' own line now lives in `fast-tier.yml`, and this step's `--max-worker-restart 0` on both systems is carried into it (the trunk had it on Windows alone).
+
+The lead's reader's four findings on the checks, answered here: (a) the flag carried across, and `tests/test_workflows.py` holds the shards' whole line flag for flag; (b) the test also holds the steps by name and order, the lint's condition, that the tests' step has no condition, and the junit upload's `always()`; (c) the whole suite's Windows fast tier is not run when the slow shards run on Windows too, where they run both tiers; (d) the test's matcher now reads `*` as GitHub does, crossing no slash, and says that no builder is to be given a branch named `claude/trial-<anything>`.
+
+The trunk also brought package 90's tack reading (the station in a gale's digest and the lee shore's one line moved by it) and package 144. The tide's patch moves neither of those pins: the slow files that hold them ran whole here on 29948f34 (`tests/test_captain_trials.py`, `tests/test_known_truths.py`, `tests/test_harbour.py`, `tests/test_mcp_server.py`, `tests/test_browser_skips.py`, `tests/test_workflows.py`: 1,007 passed, 8 expected failures, no failure).
+
+**Whole-suite run 50209785101 (269) on 29948f34, the slow shards on both systems.** Lint, the browser plans and all six Linux shards green. On Windows five shards green and one red by one test:
+
+- **The intent passage's Windows line count, 2,130 (re-pinned from 2,127 for package 136's three lookout lines), is confirmed:** Windows shard 4 green. It is the first Windows reading of that pin; the run before it was cancelled two shards short.
+- **A new finding, package 144's long passage on Windows.** `tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]` (Falmouth to Lisbon under the rules captain, about 186 hours) pins three things: not finished; her miles to go within a band about 8.9; grounded three times, exactly. On Windows she grounded once (the first at 641,349 s, 178 h 09 m); the other two passed there as they stand, and her two runs on that machine were the same line for line (the test's own first half). It is the first time this passage has been sailed on Windows: package 144 reached the trunk on 17 December and the slow tier runs on Windows by the week and when asked. It is fault 77's kind, a long day's last digits each machine's own, with a count following them here, and it is the mend this step already makes for such a day: the count pinned exactly for each system, one beside the other (`_grounded_by_system(linux=3, windows=1)`, by `tests/systems.py`). The two systems sail a passage of 186 hours to different groundings, and this is a pin on each, not an explanation: why she takes the ground twice more on Linux than on Windows I have not looked for, and the pin does not say which is right. This pin is another package's and I moved it on Windows alone: it is for the lead's reader to pass, not for me, and the lead carries the note for package 144, whose builder has stood down. Linux asserts what it asserted. The Windows readings: 1 (run 50209785101); the second is run 50236260308's, in the reporting message.
+
+**The connector's clock tests under load** (the lead's ask of 18 December for the held call's progress test, which failed about one run in four on the trunk: its first note is due at four tenths of a second by the machine's clock and reads "a second" past five). It is mended in this step since the first pass with its neighbours, by the bridge's clock held by the test (line 3, above). Each alone forty times on a busy machine, failing before (the trunk's own file at cc672108) and after (this step's, on 29948f34):
+
+| Test | failing before, of 40 | failing after, of 40 |
+|---|---|---|
+| the held call sends progress until the turn opens | 31 | 0 |
+| a continued stand-by shows since when, and a say ends it | 17 | 0 |
+| a say that waits in vain returns the sentence | 2 | 0 |
+| a call the client cuts off loses no turn | 0 | 0 |
+| the bridge's wait adapts when the client cuts a waiting call short | 0 | 0 |
+| a wait is polled in slices and its last poll ends at the ceiling | no such test before: it is this step's | 0 |
+
+The load was not the same for every row. After: each beside a fast tier on four workers. Before: the first three beside the last minutes of a fast tier on four workers, the last three on the machine alone once it had ended; so the two noughts before say less than the three figures above them, and the lead's own cloud saw the cut-off call fail once (the trunk's check 2115) where it did not fail here.
+
+**The fingerprint's timed test** went to the trunk ahead of this step, alone, on the owner's word that it is not to gate (`Report-Package128-Stamp.md`, the hash fc7ecf7b on a branch of its own): the same mend this step carries.
+
+## The fourth merge (the trunk at cc672108)
+
+The trunk moved again while run 269 was read (package 90's heave-to, the heights' second step, a hundred and six files) and no longer merged with this branch by itself, so it was merged once more: two conflicts, both sides kept. `tests/conftest.py`, `EVERY_HULL_TESTS`: the trunk renamed one of the anchor words' tests beside this step's twenty; the trunk's name and the twenty. `docs/dev/TuningNotes.md`: two sections appended. On the merged tree the list guards, truth 7-840 (no new call of the C library's `hypot` in what the trunk brought), the workflows' test and the guard's pass. The tests the trunk brought since run 48715255341 have no row in the timing table and are dealt as a second each until its next refresh. What was run on this tree is in the reporting message.
+
+## The fifth merge (the trunk at 3f57d99b), and truth 7-841 restated
+
+The trunk moved again (the stamp's fix, the view's seats step, the chart's coast line) and was merged once more: one conflict, `docs/dev/TuningNotes.md`, both sections kept. It merged by itself everywhere else and one of this step's own tests then failed here, in the fast tier: **truth 7-841**.
+
+- **What the truth held.** A picture asked of the game's open page that never posts it is answered in words after the wait the game gives a page, five seconds; with no page open it is said at once. It was held by the event the server's easel waited on.
+- **What the trunk changed.** Package 135's second step took the easel away: a picture is drawn by the server's own painter in a browser of its own (`freesail/ui/painter.py`), from the asking seat's own ship, and no open page draws or posts one. The words the truth pinned ("The open page did not send its picture within 5 seconds", "No browser page is open on this game") are no longer said by the game. The test failed on `server.Easel`, which is gone.
+- **Restated, not dropped.** The gap the truth closed is still there to close: no other test holds that the wait is five seconds (the trunk's `tests/test_painter.py` holds what the real browser says when its page stops answering, with a wait of its own). The truth now holds, with a canvas of the test's own that keeps the wait it is given: the painter waits `pictures.PAINT_WAIT_S`, five seconds, and hands its canvas that figure and no other; what the canvas says of a picture it did not draw is given in the picture's place, word for word, and nothing is kept; a canvas that draws is given the same wait and its picture is the answer. No clock is read.
+- **Its name changed with it** (`..._a_page_that_never_posts_its_picture_is_answered_in_words_after_the_wait` to `..._a_picture_not_drawn_within_the_wait_is_answered_in_words_in_its_place`), since there is no such page now, and its row in the timing table is renamed with it, as the trunk did for a renamed test of its own. The number is kept.
+- **Lost, and said:** the case "no page open: said at once" has no counterpart; a painter with no browser to start says so in the browser's own words, which `tests/test_mcp_server.py` holds on the trunk.
+- **Bites.** Four changed copies, all killed (`changed-copies-part-a-second-pass.tsv`): the wait at half a millisecond; the painter handing its canvas another wait; the painter's own figure where the game's should be; the canvas's words swallowed.
+- **Not read by another reader yet:** this restated test is mine and nobody else has read it. It is for the lead's reader.
+
+## The sixth merge (the trunk at 0a202e2f), and a list entry the trunk renamed under
+
+The step's hash was named at addd9a2b and the trunk had moved (the polacre, 74665df1, among what came). The lead staged the merge, and on the staged tree **this step's own guard on the conftest's lists refused the whole collection**: `EVERY_HULL_TESTS` named `test_schooner_mast.py::test_the_guard_reads_twenty_two_files_...`, and the polacre's merge had renamed that test to `..._twenty_four_files_...`. Every slow shard of the lead's run failed there in minutes, on both systems, with the entry named. The guard did what it was built to do.
+
+- **How I missed it.** Before naming addd9a2b I tried the merge and reported one conflict, in the tuning notes, and that `tests/conftest.py` "merges by itself". It does, as text: the entry is mine, the test's name is the trunk's, and git sees no conflict between a list in one file and a function's name in another. I did not collect the suite on the trial merge. A trial merge is read by a collection from now, not by its conflicts.
+- **The merge** (266483b7): the tuning notes, both sides whole, the trunk's first, no line of either lost (counted); the list's entry and its row in the timing table follow the renamed test; nothing else of mine named a thing the polacre's two files moved (the files that count hulls are the trunk's own and came with it).
+- **On 266483b7, here:** the whole suite collects, 12,148 tests; lint and format clean; the lists' guard, the workflows' guard and `tests/test_schooner_mast.py` pass; the fast tier's first half, 5,950 passed; its second half was running when this was written and is in the message that names the hash. The push check on 266483b7: its three Linux shards green.
+- **Words and figures corrected after it**, in a commit of comments and documents alone, from the lead's two readers of addd9a2b (who passed it with findings and no must): `tests/systems.py` said a digest "holds every float of every line", and it holds each float to nine significant digits; this report said eight test files name Playwright (ten now) and 47 rows of changed copies (48); the stamp's report said the depth tiles have no digest, true of the regions' and not of the corridors' 66.
+- **What their reading placed elsewhere**: the gaps they found in tests (the whole suite's commands unheld, the edge of a wait's words, the page's read's deadline, the timing table behind the trunk) are closed in the small hash that follows this step, `docs/design/Report-Package128-Gaps.md`.
+
 ## What was not done, and what is open
 
-- From the third reader, left as they are: `Door.say()` refuses a door whose process is gone while her state still says "running" (until she is read out; no test calls `say` on such a door); a door that ends of itself between `stop()`'s look and its mark is marked stopped (the trunk's own order, reachable only at the end of a seat's grace or for a seat not released); `_stop_seat_door` has no test of a released door that outlives its grace.
+- From the readers, left as it is: a door that ends of itself between `stop()`'s look and its mark is marked stopped (the trunk's own order; under a millisecond wide by the lead's reader's measure). The other two the third reader left are since answered: `say()` to a gone door, and the test of a released door that outlives its grace.
+- Lines read late land after a door's closing line (the small list's item 4, with the reason).
+- The stations tab's forty seconds (item 9): not this step's by reading; not run.
 
 - A run here, outside the workflows, whose worker dies still waits for ever unless given `--max-worker-restart 0` (above). It is not in `pyproject.toml`'s options: that would change every builder's runs, which no line of the brief allows.
 - The fingerprint's gap above.
 - `WINDOWS_OFF_THE_LIZARD = [34419]` is an exact pin of the search's windows: a change to the search's order that is not a fault would move it.
 - Truth 7-284's lookup ratio (15) is a judgement with a threefold margin over the measured 5.2.
 - Windows figures were measured in the cloud by the probe and by the whole runs, never here.
+- Noted by the lead's readers on 18 December and left as it is: on a system that is neither Linux nor Windows `as_pinned` takes any figure between the two pinned (the long passage would pass there with two groundings); the chart's two speed tests are counts now, as truth 7-284 is, and like it cannot see time spent outside what they count; "no browser to be had" is held only by a stand-in canvas (`tests/test_mcp_server.py`) since the easel went.
 - Line 13 is not built. Part B is not begun.
 
 ## Game code changed

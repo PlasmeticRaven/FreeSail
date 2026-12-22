@@ -16,7 +16,12 @@ name: whole suite
 #   - the browser plans, in a job of their own with a browser installed (from run 81; before
 #     it every test that wants a browser skipped here); since package 128's third step
 #     each shard has a browser too, and the tests that want one run in their shards;
-#   - the lint once.
+#   - the lint once;
+#   - at a dispatch, unless switched off (`windows_fast`), the fast tier on Windows in its
+#     three shards, exactly as the push check runs it (fast-tier.yml, called by both): one
+#     dispatch then covers a staged package on both systems. Not when the slow shards run
+#     on Windows too (`windows`): they run both tiers there, and the fast tier would run
+#     twice.
 # Linux by default (the recorded passages are pinned on Linux); Windows as well when
 # asked, for the owner's platform (package 69 has the five cross-platform pins). Once a
 # week, on the schedule, the shards and the pace tests on Windows alone: informative, a
@@ -44,9 +49,13 @@ on:
   workflow_dispatch:
     inputs:
       windows:
-        description: "Also run the shards on Windows"
+        description: "Also run the slow shards on Windows"
         type: boolean
         default: false
+      windows_fast:
+        description: "Also run the fast tier on Windows, in its three shards"
+        type: boolean
+        default: true
   schedule:
     - cron: "41 2 * * 6" # Saturdays, 02:41 UTC: Windows alone
 
@@ -73,6 +82,22 @@ jobs:
       - run: |
           python -m ruff check .
           python -m ruff format --check .
+
+  windows-fast:
+    # The fast tier on Windows, as the push check runs it (fast-tier.yml, the one
+    # definition of that job), on by default at a dispatch: with it one dispatch covers a
+    # staged package on both systems, where the lead's scratch branch had a push check of
+    # six jobs beside this file's eight, its Linux half a repeat of the slow shards here
+    # ("the checks trimmed", 2026-12-17). Never on the schedule, and not when `windows` is
+    # ticked: the Windows slow shards run the whole suite, the fast tier in it, and the
+    # same tests would run twice there (the lead's reader). Its junit artifacts are named
+    # `junit-fast-...`, apart from the slow shards' `junit-...`.
+    name: windows
+    if: github.event_name == 'workflow_dispatch' && inputs.windows_fast && !inputs.windows
+    uses: ./.github/workflows/fast-tier.yml
+    with:
+      os: windows-latest
+      artifact: junit-fast
 
   slow:
     name: slow tier, shard ${{ matrix.shard }} of 6 (${{ matrix.os }})

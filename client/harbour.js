@@ -9,6 +9,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var cat = null; // the catalogue
+  var catRead = null; // its last reading, a promise
   var paneSince = {}; // each door pane's next line
   var harbour = (window.freesailHarbour = { ready: false, cat: null, loaded: null });
 
@@ -80,10 +81,58 @@
     });
     try { sessionStorage.setItem("harbour-tab", name); } catch (e) { /* none */ }
     if (name === "maker") drawChart();
+    if (name === "credits") fillCredits();
   }
   document.querySelectorAll("nav.tabs button").forEach(function (b) {
     b.addEventListener("click", function () { tab(b.getAttribute("data-tab")); });
   });
+
+  // -- the credits (carried fault 98; nudges 228, 230 and 241) ----------------------------
+  //
+  // The chart's sources in the words the chart names them by (the manifest's `attribution`),
+  // as the harbour's own state carries them (`game.chart_sources`): whole and set as text,
+  // never as markup and never held in this page. Asked when the tab is opened, and followed
+  // at each reading of the state while the tab stays open, so that a game begun or ended
+  // under it is said at once. Whether the game has a chart is the world's own to say (a
+  // world with a position and no chart region has none), and nothing of the chart itself is
+  // fetched for a sentence (nudge 241, A1 and B2). With no chart in play the sources are
+  // named all the same, in the catalogue's words (`cat.chart_sources`, the same
+  // `attribution`): the scenario maker draws its coasts from them whether a game is in play
+  // or not (carried fault 179).
+  var MAKER = "The scenario maker draws its coasts from these sources:";
+  var NO_GAME = "No game is in play. " + MAKER;
+  var NO_CHART = "This game has no chart, so it shows no chart's data. " + MAKER;
+  var UNREAD = "The chart's sources couldn't be read just now. Open the tab again to ask for them once more.";
+  function creditWords(g) {
+    var none = "The chart names no sources.";
+    if (!g || !g.started) return NO_GAME + "\n" + (cat.chart_sources || none);
+    if (g.chart_sources === null || g.chart_sources === undefined) return NO_CHART + "\n" + (cat.chart_sources || none);
+    return g.chart_sources || none;
+  }
+  function creditsOpen() {
+    var page = document.querySelector(".tab-page[data-page=credits]");
+    return !!page && !page.hidden;
+  }
+  function showCredits(g) {
+    var says = $("cr-chart");
+    var words = creditWords(g);
+    if (says.textContent !== words) says.textContent = words;
+    harbour.credits = "read";
+  }
+  function fillCredits() {
+    var says = $("cr-chart");
+    says.textContent = "Reading the chart's sources\u2026";
+    harbour.credits = "asking";
+    // the catalogue too, which is still on its way if the tab is opened as the page loads
+    Promise.all([api("GET", "/api/harbour/state"), cat || catRead]).then(function (r) {
+      showCredits(r[0].game);
+    }).catch(function () {
+      // the machine's own words (a fetch failed, an answer not to be read) are not the
+      // game's: the player is told what happened and what to do
+      says.textContent = UNREAD;
+      harbour.credits = "refused";
+    });
+  }
 
   // -- the catalogue -------------------------------------------------------------------
 
@@ -317,13 +366,14 @@
   }
 
   function loadCatalogue() {
-    return api("GET", "/api/harbour/catalogue").then(function (c) {
+    catRead = api("GET", "/api/harbour/catalogue").then(function (c) {
       cat = c;
       var keep = { s: $("s-scenario").value, m: $("m-pick").value };
       fillCatalogue();
       if (keep.s) $("s-scenario").value = keep.s;
       if (keep.m) $("m-pick").value = keep.m;
     });
+    return catRead;
   }
 
   // -- the game ------------------------------------------------------------------------
@@ -332,6 +382,8 @@
 
   function onState(s) {
     var g = s.game;
+    harbour.game = g;
+    if (harbour.credits === "read" && creditsOpen()) showCredits(g); // the tab follows the game
     $("status").textContent = g.started ? "a game in play" : "no game yet";
     $("status").className = "ok";
     $("g-title").textContent = g.started ? g.title || "(a ship file)" : "none yet: start one below";
@@ -543,22 +595,28 @@
     var asked = at.filter(function (x) { return x.phase === "consent"; })[0];
     if (asked) return "asked, not yet answered (" + (asked.holder || "a model") + ")";
     var door = s.doors.filter(function (d) { return d.state === "running" && d.station === station && String(d.ship || "") === ship; })[0];
-    if (door) return "a door is asking (" + (door.door === "api" ? "the API door" : "the local runner") + ")";
+    if (door) return "a door is asking (" + ({api: "the API door", local: "the local runner", codex: "Codex through MCP"}[door.door]) + ")";
     if (station === "captain" && !ship && s.game.seat.indexOf("captain's prompt") >= 0) return "you, at the prompt";
     return "the game's own";
   }
   // a row whose door was asked for and is not yet in the state: no second door for it
   var pendingRows = {};
+  var codexStarting = false;
   function fillStations(s) {
     var g = s.game, plan = (g.chosen && g.chosen.plan) || {};
     var models = settingsModels();
+    var codexModel = getPath(settings, "doors.codex.model") || "";
+    $("t-codex-status").textContent = codexModel
+      ? "Choose Codex (MCP) at an open station and start its door. The harbour starts a separate ChatGPT-signed-in session for " + codexModel + ". Consent questions appear in its session pane."
+      : "Enter a Codex model ID in Settings to start a ChatGPT-signed-in MCP session at an open station.";
+    $("btn-door-codex").disabled = codexStarting || !g.started || !codexModel;
     Object.keys(pendingRows).forEach(function (id) {
       // the door asked for is in the state now (running, ended or stopped): no longer pending
       var parts = id.split("|");
       if (s.doors.some(function (d) { return d.id === pendingRows[id]; })) delete pendingRows[id];
       else if (pendingRows[id] === true && s.doors.some(function (d) { return d.station === parts[0] && String(d.ship || "") === parts[1] && d.state === "running"; })) delete pendingRows[id];
     });
-    var key = JSON.stringify([g.games, g.started, g.title, g.seed, g.captains, plan, models, s.stations, s.doors.map(function (d) { return [d.id, d.state]; }), g.seat, Object.keys(pendingRows)]);
+    var key = JSON.stringify([g.games, g.started, g.title, g.seed, g.captains, plan, models, codexModel, s.stations, s.doors.map(function (d) { return [d.id, d.state]; }), g.seat, Object.keys(pendingRows)]);
     if (key === tableKey) return;
     tableKey = key;
     var body = $("t-stations").querySelector("tbody");
@@ -596,19 +654,31 @@
       option(door, "", "");
       option(door, "api", "the API door");
       option(door, "local", "the local runner");
+      option(door, "codex", "Codex (MCP)");
       td.appendChild(door);
       tr.appendChild(td);
       td = document.createElement("td");
       var model = document.createElement("select");
       model.className = "t-model";
-      option(model, "", models.length ? "the door's own (" + models[0] + ")" : "none named in the settings");
-      models.forEach(function (m) { option(model, m); });
       td.appendChild(model);
       tr.appendChild(td);
-      if (kept[id]) { door.value = kept[id][0]; model.value = kept[id][1]; }
+      if (kept[id]) door.value = kept[id][0];
       else if (says === "model" && free) door.value = "api";
-      model.disabled = door.value !== "api";
-      door.addEventListener("change", function () { model.disabled = door.value !== "api"; });
+      var apiModel = kept[id] && kept[id][0] === "api" ? kept[id][1] : "";
+      function showModels() {
+        clear(model);
+        model.disabled = door.value !== "api";
+        if (door.value === "codex") {
+          option(model, "", codexModel || "set a Codex model in Settings");
+        } else {
+          option(model, "", models.length ? "the door's own (" + models[0] + ")" : "none named in the settings");
+          models.forEach(function (m) { option(model, m); });
+          model.value = models.indexOf(apiModel) >= 0 ? apiModel : "";
+        }
+      }
+      showModels();
+      model.addEventListener("change", function () { apiModel = model.value; });
+      door.addEventListener("change", showModels);
       td = document.createElement("td");
       var b = document.createElement("button");
       b.type = "button";
@@ -626,7 +696,11 @@
   }
   function startRow(tr) {
     var door = tr.querySelector(".t-door").value;
-    if (!door) { show($("t-error"), "Choose the door for the " + tr.getAttribute("data-station") + "'s station: the API door or the local runner."); return Promise.resolve(); }
+    if (!door) { show($("t-error"), "Choose the door for the " + tr.getAttribute("data-station") + "'s station."); return Promise.resolve(); }
+    if (door === "codex" && !getPath(settings, "doors.codex.model")) {
+      show($("t-error"), "Enter the exact Codex model ID in the harbour's settings.");
+      return Promise.resolve();
+    }
     var id = tr.getAttribute("data-row");
     if (pendingRows[id]) return Promise.resolve(); // asked for already: one door a row
     show($("t-error"), "");
@@ -663,6 +737,27 @@
   }
   $("btn-door-api").addEventListener("click", function () { startDoor("api"); });
   $("btn-door-local").addEventListener("click", function () { startDoor("local"); });
+  $("t-codex-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if ($("btn-door-codex").disabled) return;
+    codexStarting = true;
+    $("btn-door-codex").disabled = true;
+    show($("t-codex-error"), "");
+    api("POST", "/api/harbour/doors", {
+      door: "codex",
+      station: $("t-codex-station").value.trim(),
+      ship: $("t-codex-ship").value.trim(),
+    }).then(paneFor).catch(function (e) {
+      show($("t-codex-error"), e.message);
+    }).finally(function () {
+      codexStarting = false;
+      if (harbour.state) fillStations(harbour.state);
+    });
+  });
+  $("btn-codex-settings").addEventListener("click", function () {
+    tab("settings");
+    $("st-codex").querySelector("input").focus();
+  });
 
   function paneFor(d) {
     var pane = $("pane-" + d.id);
@@ -672,18 +767,22 @@
       pane.className = "door-pane";
       pane.innerHTML = '<div class="door-head"><span class="door-words"></span> <button type="button" class="door-stop">stop</button></div>' +
         '<pre class="door-out"></pre>' +
-        '<div class="command-line"><span class="prompt">owner&gt;</span><input type="text" class="door-say" placeholder="a line to the door\'s terminal (your word in a consent conversation; Enter sends)"></div>';
+        '<p class="door-question" aria-live="polite" hidden></p>' +
+        '<div class="command-line"><span class="prompt">owner&gt;</span><input type="text" class="door-say" aria-label="Reply to the model" placeholder="your word in a consent conversation; Enter sends"></div>';
       $("d-panes").appendChild(pane);
       pane.querySelector(".door-stop").addEventListener("click", function () {
         api("POST", "/api/harbour/doors/" + d.id + "/stop").then(paneFor);
       });
       pane.querySelector(".door-say").addEventListener("keydown", function (ev) {
         if (ev.key !== "Enter") return;
-        var input = ev.target;
-        api("POST", "/api/harbour/doors/" + d.id + "/say", { text: input.value }).catch(function (e) {
+        var input = ev.target, words = input.value;
+        if (d.door === "codex" && !words.trim()) return;
+        api("POST", "/api/harbour/doors/" + d.id + "/say", { text: words }).then(function (r) {
+          if (input.value === words) input.value = "";
+          paneFor(r);
+        }).catch(function (e) {
           pane.querySelector(".door-out").textContent += "\n" + e.message;
         });
-        input.value = "";
       });
       paneSince[d.id] = 0;
       readPane(d.id);
@@ -692,6 +791,9 @@
     // the director's seats' doors marked as such beside the owner's own (package 67)
     pane.className = "door-pane door-" + d.state + (d.by ? " door-director" : "");
     pane.querySelector(".door-stop").disabled = d.state !== "running";
+    show(pane.querySelector(".door-question"), d.consent_question || "");
+    pane.querySelector(".door-say").parentElement.hidden =
+      d.door === "codex" && !d.consent_question;
   }
 
   function readPane(id) {

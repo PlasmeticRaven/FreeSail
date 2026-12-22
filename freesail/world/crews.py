@@ -432,6 +432,10 @@ def far_tick(hull: Any) -> None:
         if hull.lookout is not None:
             for severity, kind, text, data in hull.lookout.look(hull):
                 hull.record(severity, kind, text, data=data)
+    elif hull.lookout is not None:
+        # a sail's guns run out between the looks (package 136, `Lookout.between_looks`)
+        for severity, kind, text, data in hull.lookout.between_looks(hull):
+            hull.record(severity, kind, text, data=data)
     # her dealings' jobs due (the boat's errands by the plan's time, the yard's, the
     # lighter's) and her people's moves (step 4: the coarse acts of a sleeping hull)
     hull.dealings.tick()

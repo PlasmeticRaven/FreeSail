@@ -160,11 +160,18 @@ def test_crew_request_reads_the_files_crew_line():
         CrewRequest.from_mapping({"hands": "a dozen"})
 
 
+# The evolutions that ask for no hands of the bill: the routine's two (call_all_hands, pipe_down;
+# the lead's package 19 brief), and the reply to the private signal, run up by the signal hands,
+# who are none of the bill (package 136, the lead's rule of 10 December 2026: the reply goes up at
+# once, behind no work; with a hand of the bill asked for it waited for the wear in hand to be done,
+# up 384 s after the order, past the challenger's five minutes)
+NO_HANDS_OF_THE_BILL = ("call_all_hands", "pipe_down", "answer_private_signal")
+
+
 def test_every_evolution_file_has_a_crew_line_the_pool_can_read():
     for eid, evo in EVOLUTIONS.items():
         want = CrewRequest.from_mapping(evo.crew)
-        # the routine's two (call_all_hands, pipe_down) ask for none: the lead's package 19 brief
-        assert want.all_hands or want.hands > 0 or eid in ("call_all_hands", "pipe_down"), eid
+        assert want.all_hands or want.hands > 0 or eid in NO_HANDS_OF_THE_BILL, eid
 
 
 def test_topmen_are_the_subjects_own_top_first():

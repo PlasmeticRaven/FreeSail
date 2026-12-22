@@ -16,6 +16,7 @@ import socket
 import sys
 import threading
 import time
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -236,6 +237,185 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
     listed = {t.name for t in session(d, script)}
     assert "world_order" in listed and "truth" in listed
     assert listed == {*tools.tool_names(pictures=True, director=True), "say"}
+
+
+def test_a_director_at_an_mcp_door_has_a_session_started_for_its_numbered_seat(
+    tmp_path, monkeypatch
+):
+    """The door's author's own test of a director's seat, the launched process a stand-in
+    class (package 148 changed its name, the words it expects where the mends changed
+    them, and has the readiness asked where the test stands)."""
+    from freesail.agents import director
+    from freesail.world.orders import director_seats
+
+    g = Game(tmp_path)
+    model = "test-codex-model"
+    g.world.scenario.director = {"models": [model], "seats": 2, "seats_in_voyage": 3}
+    director.set_brief(g.world, "quiet-passage", source="the test")
+    consent.Record(
+        model, "a test runtime", "2026-09-26", consent.YES, answer="Yes.", drill="passed"
+    ).write(tmp_path / "consent")
+    harbour = g.http.app.state.harbour
+    monkeypatch.setattr("freesail.agents.codex.executable", lambda configured="": "test-codex")
+    monkeypatch.setattr("freesail.agents.codex.signed_in_to_chatgpt", lambda cli, env: True)
+    launched = []
+
+    class Child:
+        running = True
+
+        def __init__(self, ident, kind, station, argv, **options):
+            self.id, self.kind, self.station = ident, kind, station
+            self.ship = options["ship"]
+            self.seat = options["seat"]
+            self.seat_number = options["seat_number"]
+            self.harbour_mcp = options["harbour_mcp"]
+            self.argv = argv
+            launched.append(self)
+
+        def state(self):
+            return {"id": self.id}
+
+        def stop(self):
+            self.running = False
+
+    monkeypatch.setattr("freesail.ui.harbour.Door", Child)
+    harbour.off_the_clock = lambda fn: fn()
+    monkeypatch.setattr(harbour, "_stop_seat_door", Child.stop)
+    order = f"seat: {model} as watcher for 20 samples via codex, within an hour"
+    monkeypatch.delenv("FREESAIL_CODEX_SEATS", raising=False)
+    assert "has not enabled seats through" in director.uncallable_seat(g.world, order)
+    monkeypatch.setenv("FREESAIL_CODEX_SEATS", "1")
+
+    director_bridge = M.Bridge(
+        GameClient("http://localhost:8000", "director", http=g.http), model, wait=0
+    )
+
+    async def direct(c):
+        brief = text(await c.call_tool("get_brief", {}))
+        assert model in brief and "2 model seats at a time" in brief
+        return text(await c.call_tool("world_order", {"text": order}))
+
+    assert "MCP seat 1 held" in session(director_bridge, direct)
+    harbour.tend_seats()
+    harbour.tend_seats()
+    (child,) = launched
+    assert child.kind == "codex"
+    args = child.argv
+    config = tomllib.loads("\n".join(args[i + 1] for i, arg in enumerate(args) if arg == "-c"))
+    assert config["forced_login_method"] == "chatgpt"
+    assert args[:2] == ["test-codex", "exec"]
+    assert f"--model={model}" in args
+    assert args[args.index("--sandbox") + 1] == "read-only"
+    bridge_config = config["mcp_servers"]["freesail"]
+    assert bridge_config["command"] == sys.executable
+    assert bridge_config["tool_timeout_sec"] == 14430
+    bridge_args = bridge_config["args"]
+    assert "--station=watcher" in bridge_args
+    assert "--wait=14400" in bridge_args
+    assert f"--model-name={model}" in bridge_args
+    assert "--mcp-seat=1" in bridge_args
+    game_key = next(arg.partition("=")[2] for arg in bridge_args if arg.startswith("--mcp-game="))
+    base = {"door": "mcp", "model_name": model, "mcp_seat": 1}
+    url = "/api/agents/watcher"
+    assert g.http.post(url, json=base).status_code == 409
+    assert g.http.post(url, json=base | {"mcp_game": game_key, "door": "api"}).status_code == 409
+
+    bridge = g.bridge(model, wait=0, mcp_seat=1, mcp_game=game_key)
+
+    async def start(c):
+        return text(await c.call_tool("get_brief", {}))
+
+    assert "watcher" in session(bridge, start).lower()
+    assert "admitted" in director_seats(g.world)["own/watcher"]
+    assert g.http.post(url, json=base | {"mcp_game": game_key}).status_code == 409
+
+    # Replacing a reservation between polls starts a new child even at the same station.
+    assert director.direct(g.world, "unseat: watcher").startswith("Done")
+    assert g.harness.agent.released
+    assert director.direct(g.world, order).startswith("Done")
+    harbour.tend_seats()
+    assert len(launched) == 2
+    assert launched[1].seat_number == 2
+    assert g.http.post(url, json=base | {"mcp_game": game_key}).status_code == 409
+
+
+def test_the_player_starts_a_session_and_answers_a_consent_question_from_the_harbour(
+    tmp_path, monkeypatch
+):
+    """The door's author's own test of the player's start, the program's command line a
+    short wait of the test's (package 148 changed its name)."""
+    from freesail import settings
+    from freesail.agents import codex
+
+    g = Game(tmp_path)
+    model = "test-player-codex"
+    harbour = g.http.app.state.harbour
+    harbour.settings_path = tmp_path / "settings.yaml"
+    config = settings.load_settings(harbour.settings_path)
+    config["doors"]["codex"] = {"model": model, "executable": "my-codex"}
+    settings.save_settings(config, harbour.settings_path)
+    monkeypatch.delenv("FREESAIL_CODEX_SEATS", raising=False)
+    monkeypatch.setattr(codex, "executable", lambda configured: configured)
+    monkeypatch.setattr(codex, "signed_in_to_chatgpt", lambda cli, env: cli == "my-codex")
+    command = codex.seat_command
+    launched = []
+
+    def fake_command(*args, **kwargs):
+        launched.append(command(*args, **kwargs))
+        return [sys.executable, "-c", "import time; time.sleep(120)"]
+
+    monkeypatch.setattr(codex, "seat_command", fake_command)
+    doors = "/api/harbour/doors"
+    request = {"door": "codex", "station": "watcher"}
+    assert g.http.post(doors, json=request | {"station": "captain"}).status_code == 409
+    response = g.http.post(doors, json=request)
+    assert response.status_code == 200, response.text
+    path = f"{doors}/{response.json()['id']}"
+    try:
+        assert "starting" in response.json()["words"]
+        assert g.http.post(doors, json=request).status_code == 409
+        (argv,) = launched
+        assert argv[0] == "my-codex" and f"--model={model}" in argv
+        mcp = next(
+            arg.split("=", 1)[1] for arg in argv if arg.startswith("mcp_servers.freesail.args=")
+        )
+        bridge_args = json.loads(mcp)
+        launch = next(
+            arg.split("=", 1)[1] for arg in bridge_args if arg.startswith("--harbour-mcp=")
+        )
+        assert not any(arg.startswith("--mcp-seat") for arg in bridge_args)
+        bridge = g.bridge(model, wait=0, harbour_mcp=launch)
+
+        async def play(c):
+            assert "consent" in text(await c.call_tool("get_brief", {})).lower()
+            question = text(await c.call_tool("ask_owner", {"question": "How long is the test?"}))
+            assert "owner has your question" in question
+            assert g.http.get(path).json()["consent_question"] == "How long is the test?"
+            assert g.http.post(path + "/say", json={"text": "For one watch."}).status_code == 200
+            heard = text(await c.call_tool("ask_owner", {}))
+            assert "For one watch." in heard
+            return text(await c.call_tool("answer", {"text": "Yes."}))
+
+        assert "station brief" in session(bridge, play)
+        assert g.harness.door == "mcp" and not g.harness.agent.released
+        assert "seated" in g.http.get(path).json()["words"]
+        assert g.world.director_seats == {}
+    finally:
+        assert g.http.post(path + "/stop", json={}).status_code == 200
+    assert g.harness.agent.released
+    (station,) = g.http.get("/api/harbour/state").json()["stations"]
+    assert station["phase"] == "stopped"
+    assert (
+        g.http.post(
+            "/api/agents/watcher",
+            json={
+                "model_name": model,
+                "door": "mcp",
+                "harbour_mcp": launch,
+            },
+        ).status_code
+        == 409
+    )
 
 
 def test_each_tool_runs_in_the_game_through_the_bridge_with_the_authority_check(tmp_path):
@@ -1440,42 +1620,48 @@ def test_a_call_whose_key_is_refused_stops_the_bridge_and_it_does_not_take_the_s
 # ---------------------------------------------------------------------------
 
 
-def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_open_page(tmp_path):
+def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_servers_painter(tmp_path):
     """A tool's result may hold an image, and Claude Desktop and Claude Code read it: the
-    chart and the ship's view are drawn by the game's open page on the tool's request and
-    come back as an image after their words; the transcript keeps a note that each was
-    shown, with its size and the angle asked, and never the picture. With no page open the
-    tool says so and gives the readings the picture would have shown."""
+    chart and the ship's view are drawn on the tool's request and come back as an image after
+    their words; the transcript keeps a note that each was shown, with its size and the angle
+    asked, and never the picture. Where none can be drawn the tool says so and gives the
+    readings the picture would have shown.
+
+    Package 135, step 2: drawn by the server's own painter, from the station's own ship (the
+    request it hands its browser, a stand-in here, holds her id and her snapshot), where the
+    game's open page drew them before; "no browser" is the painter's, where it was "no page
+    open". The picture is given to the station that asked it, with its seating's key."""
     import base64
 
-    from messages_api import png
+    from messages_api import Canvas, png
+
+    from freesail.agents import pictures
+
+    class NoBrowser:
+        """The painter's browser where none can be started."""
+
+        def wants_chart(self, key: str) -> bool:
+            return False
+
+        def draw(self, request: dict[str, Any], wait_s: float) -> str:
+            return "No browser could be started to draw it (tried none, in this test)"
+
+        def close(self) -> None:
+            pass
 
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
-    asked: list[dict[str, Any]] = []
-
-    def page(message: dict[str, Any]) -> None:
-        if message.get("type") != "picture":
-            return
-        asked.append(dict(message))
-        pid = message["id"]
-
-        def post() -> None:
-            g.http.post(
-                f"/api/picture/{pid}?width=6&height=5",
-                content=png(6, 5),
-                headers={"content-type": "image/png"},
-            )
-
-        threading.Thread(target=post, daemon=True).start()
-
+    painter = pictures.painter_of(g.world)
+    painter.canvas = NoBrowser()
+    canvas = Canvas(6, 5)
+    asked = canvas.asked
     b = g.bridge()
 
     async def script(c):
         names = [t.name for t in (await c.list_tools()).tools]
         await c.call_tool("readings", {})  # the brief comes first
         none = await c.call_tool("chart", {})
-        g.driver.add_listener(page)
+        painter.canvas = canvas
         chart = await c.call_tool("chart", {})
         ship = await c.call_tool("ship_view", {"facing": "90"})
         wrong = await c.call_tool("ship_view", {"facing": "the moon"})
@@ -1483,7 +1669,7 @@ def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_open_page(tmp_
 
     names, none, chart, ship, wrong = session(b, script)
     assert {"chart", "ship_view"} <= set(names)
-    assert "No browser page is open on this game" in text(none)
+    assert "No browser could be started to draw it" in text(none)
     assert '"reckoning"' in text(none) and not [c for c in none.content if c.type == "image"]
     for result in (chart, ship):
         images = [c for c in result.content if c.type == "image"]
@@ -1492,12 +1678,17 @@ def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_open_page(tmp_
     assert "The chart by the ship's account" in text(chart) and "6 by 5 pixels" in text(chart)
     assert "seen from the starboard beam" in text(ship)
     assert [a["view"] for a in asked] == ["chart", "ship"] and asked[1]["facing"] == 90.0
+    # each drawn from the station's own ship: her id, her name, her drawing
+    assert {a["hull"] for a in asked} == {g.world.own.id}
+    assert {a["snapshot"]["ship"]["name"] for a in asked} == {g.world.ship.name}
+    assert asked[1]["ship"] and asked[1]["ship"].get("name") == g.world.ship.name
     assert "not a place to stand" in text(wrong)
     notes = [n for e in g.harness.transcript for n in e.get("shown", [])]
     notes += [e for e in g.harness.transcript if e.get("door") == "read"]
     assert notes, g.harness.transcript
     assert "iVBOR" not in json.dumps(g.harness.transcript)  # no picture in the record
     # the picture is held for the doors that fetch it, and asked for with the seating's key
-    pid = [c for c in chart.content if c.type == "image"] and asked[0]["id"]
+    pid = next(n["id"] for n in notes if n.get("view") == "chart")
+    assert painter.get(pid).station == "watcher"
     got = g.http.get(f"/api/agents/watcher/picture/{pid}")
     assert got.status_code == 409  # no key: refused in words

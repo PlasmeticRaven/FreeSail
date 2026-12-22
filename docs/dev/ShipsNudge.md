@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 03:04 UTC (THE GAME's LICENCE IS SETTLED: the PolyForm Noncommercial License 1.0.0, by the owner's word; the file LICENSE is on the trunk; the credits tab says it in plain words and names the file, the download carries it and stops saying MIT; merge the trunk, then the credits hash may be named). Nudge number: 243.
+Latest note: 2026-12-22, 09:02 UTC (The follow-up 1945f697 staged, its rows pass on my stage, my reader passes the two mended tests by name; merges when run 51015476967 is green and read; the tartane's line is carried fault 218; hands aloft tiring at the deck's rate is carried fault 219, after the gate, as you pick.) Nudge number: 349.

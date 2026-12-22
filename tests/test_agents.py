@@ -1919,7 +1919,9 @@ def test_the_contents_says_what_each_topic_costs_measured_from_the_text_served()
     # (A6: take_in_pole.yaml, furl_pole.yaml; 111 before them)
     # ... and package 90's boat veered astern and hoisted in (the owner's B-1 to B-7:
     # veer_boat_astern.yaml, hoist_in_boat.yaml; 113 before them)
-    assert "115 evolutions; the list about" in contents
+    # ... and package 136's reply to the private signal, run up at once
+    # (answer_private_signal.yaml; 115 before it)
+    assert "116 evolutions; the list about" in contents
     # the ship's papers are a topic beside the ship (package 35), listed with their handles;
     # practice and resupply (package 86's fold-in): the gunner's account the eleventh (10
     # before it; 73 added none)

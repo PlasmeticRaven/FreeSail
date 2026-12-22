@@ -22,6 +22,7 @@
     <button type="button" data-tab="doors" role="tab">stations</button>
     <button type="button" data-tab="maker" role="tab">scenario maker</button>
     <button type="button" data-tab="settings" role="tab">settings</button>
+    <button type="button" data-tab="credits" role="tab">credits</button>
   </nav>
   <a id="to-game" class="harbour-link" href="/" title="the game's page">the game</a>
   <span id="status" class="bad">connecting</span>
@@ -157,6 +158,20 @@
   </div>
 
   <div class="panel">
+    <div class="panel-head"><span>Codex through MCP</span></div>
+    <p class="note" id="t-codex-status"></p>
+    <form class="form-grid" id="t-codex-form">
+      <label>Station outside the table <input id="t-codex-station" type="text" required></label>
+      <label>On another ship <input id="t-codex-ship" type="text" placeholder="ship name or ID"></label>
+      <div class="form-actions wide">
+        <button id="btn-door-codex" type="submit" disabled>start Codex through MCP</button>
+        <button id="btn-codex-settings" type="button">Codex settings</button>
+      </div>
+    </form>
+    <p id="t-codex-error" class="refusal" hidden></p>
+  </div>
+
+  <div class="panel">
     <div class="panel-head"><span>The stations for the desktop client's entries, and a door by hand</span><span class="hint">one desktop entry, or one door, per station ticked</span></div>
     <div class="form-grid">
       <fieldset class="checks" id="d-stations"></fieldset>
@@ -175,7 +190,7 @@
   </div>
 
   <div class="panel">
-    <div class="panel-head"><span>The API door and the local runner</span><span class="hint">started by the server with their flags from the settings</span></div>
+    <div class="panel-head"><span>Model sessions</span><span class="hint">start a session for each station ticked above</span></div>
     <div class="form-actions">
       <button id="btn-door-api" type="button">start the API door</button>
       <button id="btn-door-local" type="button">start the local runner</button>
@@ -396,6 +411,11 @@
         <label>Command <input data-set="doors.desktop.command" type="text" placeholder="py on Windows, python3 elsewhere"></label>
         <label>Wait (s) <input data-set="doors.desktop.wait" data-num="1" type="number" step="any"></label>
       </fieldset>
+      <fieldset class="wide" id="st-codex"><legend>Codex through MCP</legend>
+        <label>Model ID <input data-set="doors.codex.model" type="text" placeholder="exactly as Codex knows it"></label>
+        <label class="wide">Codex executable <input data-set="doors.codex.executable" type="text" placeholder="optional full path to codex.exe or codex"></label>
+        <p class="note wide">Sign in to the Codex CLI with ChatGPT. If the executable field is blank, the harbour looks for Codex on its PATH. The launch environment can override this path.</p>
+      </fieldset>
       <fieldset class="wide"><legend>The API door</legend>
         <label class="wide">Model <input data-set="doors.api.model" type="text" placeholder="exactly as the API knows it"></label>
         <label>Dialect <select data-set="doors.api.dialect"><option>anthropic</option><option>openrouter</option></select></label>
@@ -423,6 +443,29 @@
     </form>
     <p id="st-refusal" class="refusal" hidden></p>
     <pre id="st-words" class="words" hidden></pre>
+  </div>
+</section>
+
+<!-- ======================= the credits ======================= -->
+<!-- The words of today the game owes its sources, kept here, out of the way of play (carried
+     fault 98; the owner's word in nudge 228, the lead's nudges 230 and 241). The chart's sources
+     are the server's words, carried by the harbour's state and set as text when the tab is
+     opened and while it stays open (harbour.js, "the credits"), never held in this page. -->
+<section class="tab-page" data-page="credits" hidden>
+  <div class="panel">
+    <div class="panel-head"><span>The credits</span></div>
+    <p class="note">The sources the game is built from. They're named here so that they stay out of the way of play.</p>
+    <div class="credits">
+      <h3>The chart's sources</h3>
+      <p id="cr-chart" class="credits-words" aria-live="polite"></p>
+      <h3>Their licences</h3>
+      <p>Each source in the chart's manifest (<code>data/charts/manifest.yaml</code>, its sources) has its licence named there, and each licence's text, or a note of what binds where the text is not kept, is among the game's files, in <code>docs/references/licences</code>: in the game's repository, and in the download's <code>game</code> folder.</p>
+      <p>Also used for the tides, and not yet in that manifest: the mean sea levels of most of the Spanish tide gauges, and the datum of the chart's patch of the bay of Cadiz, are figures read from the reports of Puertos del Estado's REDMAR network (in October and November 2026); Puertos del Estado is named here as their source. Its published terms restrict the reuse of its content and data, and no leave has been asked for these figures. They're to be replaced, wherever that can be done, by levels worked from openly licensed observations. Other figures of the tides come from other works, which the game's repository names where it uses them.</p>
+      <h3>The game's own</h3>
+      <p>FreeSail is free to play, study, change and share for any purpose that is not commercial, under the PolyForm Noncommercial License 1.0.0. Its terms, and the notice that goes with them, are in the file <code>LICENSE</code> that comes with the game. It is not to be sold or used commercially without the leave of the FreeSail authors. That licence is for the game itself: the chart's data, and the libraries a download carries, are the work of others and keep their own terms.</p>
+      <p>Its pages carry no code and no font of anyone else's. The letters are drawn in your computer's own fonts.</p>
+      <p>The download for Windows and the Mac carries Python and the libraries the game runs on, each with its licence, in the download's <code>licences</code> folder.</p>
+    </div>
   </div>
 </section>
 

@@ -535,7 +535,7 @@ def test_the_primer_and_the_readme_name_the_tabs_and_the_first_game_the_page_has
 
     page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
     tabs = re.findall(r'<button type="button" data-tab="[a-z]+"[^>]*>([^<]+)</button>', page)
-    assert tabs == ["begin", "game", "stations", "scenario maker", "settings"]
+    assert tabs == ["begin", "game", "stations", "scenario maker", "settings", "credits"]
     first = yaml_name(SCENARIOS / "first-passage.yaml")
     for words in (
         (ROOT / "docs" / "primer" / "01-the-ship.md").read_text(encoding="utf-8"),
@@ -568,6 +568,50 @@ def test_the_shelves_file_names_only_scenarios_that_are_there_and_each_once():
     there = {p.stem for p in SCENARIOS.glob("*.yaml")}
     assert set(named) <= there, sorted(set(named) - there)
     assert all(s["says"] for shelf in Harbour.shelves(None) for s in shelf["scenarios"])
+
+
+def test_a_region_s_demonstration_says_so_where_a_player_picks_and_no_other_scenario_does():
+    """The owner's word of 22 December 2026: the regions' own proving scenarios, and the passage
+    made to prove the regions joined, are marked as demonstrations, in the file's head and where
+    a player picks, each in the words that are true of it. The begin panel's list shows
+    the shelf, the name and, of the one chosen, its line; the scenario maker's shows the shelf
+    and the name alone: so the mark is on both the shelf and the line. What is held is that the
+    three agree, both ways, over every scenario of the game, whichever is marked."""
+    from freesail.ui.harbour import Harbour
+
+    words = "not a finished scenario: left to her own orders, she may not arrive."
+    # what a head says it is a demonstration of, beside what its line says it was made to show
+    shows = {
+        "THE REGION": "the region",
+        "A PASSAGE ACROSS THE REGIONS": "a passage across the regions",
+    }
+    marked: dict[str, str] = {}  # each marked scenario, with the words its line ends in
+    for path in SCENARIOS.glob("*.yaml"):
+        head = path.read_text(encoding="utf-8").split("\nname:")[0]
+        said = " ".join(line.lstrip("#").strip() for line in head.splitlines())
+        if "demonstration of" in said.lower():
+            of = said.removeprefix("A DEMONSTRATION OF ").split(",")[0]
+            assert of in shows and said.startswith(f"A DEMONSTRATION OF {of}, {words}"), path.stem
+            marked[path.stem] = f"Made to show {shows[of]}, {words}"
+    assert marked
+    shelves = {s["id"]: s for s in Harbour.shelves(None)}
+    assert set(marked) == {s["file"] for s in shelves["demonstrations"]["scenarios"]}
+    assert shelves["demonstrations"]["title"] == "Demonstrations"
+    assert not shelves["demonstrations"]["hidden"]
+    # as the page is given them: the shelf and the line of each, by the harbour's own sorting
+    port = Harbour.__new__(Harbour)
+    entries = [
+        {"path": f"data/scenarios/{p.stem}.yaml", "name": p.stem, "own": False}
+        for p in SCENARIOS.glob("*.yaml")
+    ]
+    port._shelve(entries)
+    for entry in entries:
+        name = Path(entry["path"]).stem
+        assert (entry["shelf"] == "demonstrations") == (name in marked), name
+        if name in marked:
+            assert entry["says"].endswith(" " + marked[name]), name
+        else:
+            assert "finished scenario" not in entry["says"], name
 
 
 def _started_while_a_page_asks(port, choices: dict[str, Any]) -> tuple[dict, list[dict]]:
@@ -1202,7 +1246,7 @@ def _stood_down(door) -> None:
 
 
 def test_a_door_that_ended_of_itself_is_not_stopped_by_the_stand_down_that_finds_it_gone(
-    tmp_path,
+    tmp_path, monkeypatch
 ):
     """Package 128, step 3 (the lead's reader, on this step's first mend of the door): a
     seat's door whose station was released ends of itself, and the stand-down that waited
@@ -1213,6 +1257,7 @@ def test_a_door_that_ended_of_itself_is_not_stopped_by_the_stand_down_that_finds
     import threading
 
     from freesail.agents import local
+    from freesail.ui import harbour as harbour_mod
     from freesail.ui.harbour import Door
 
     held = threading.Event()
@@ -1232,15 +1277,22 @@ def test_a_door_that_ended_of_itself_is_not_stopped_by_the_stand_down_that_finds
     )
     try:
         assert door.proc.wait(timeout=30) == local.EXIT_RELEASED
-        _stood_down(door)  # finds her gone: nothing to stop
+        # the stop's wait for her reader cut short: it is the reader's absence that is
+        # tried, not six seconds of it
+        monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 0.3)
+        _stood_down(door)  # finds her gone: nothing to stop, and she is closed as ended
+        assert door._reader.is_alive()  # by the stand-down's stop, her reader still held
         assert door.stopped is False
-        assert door.state()["state"] == "running"  # her code and last line not yet there
+        asked = door.state()
+        assert asked["state"] == "ended" and asked["code"] == local.EXIT_RELEASED
+        assert door.output()[0][-1].endswith("its station was released. ==")
     finally:
         held.set()
         door._reader.join(timeout=30)
     after = door.state()
     assert after["state"] == "ended" and after["code"] == local.EXIT_RELEASED
-    assert door.output()[0][-1].endswith("its station was released. ==")
+    lines = door.output()[0]
+    assert len(lines) == 1 and lines[0].endswith("its station was released. ==")
 
 
 def test_the_first_door_of_a_fresh_process_stood_down_is_said_ended_and_released(tmp_path):
@@ -1452,6 +1504,233 @@ def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tm
     assert lines[:-1] == ["up", *last_words] and count == len(lines)
     assert lines[-1].endswith(": stopped from the harbour. ==")
     assert door.state()["state"] == "stopped"
+
+
+def test_two_who_close_a_door_at_once_write_one_closing_line(tmp_path):
+    """The closing line and the code are written under a lock (`Door._close`): her reader
+    held inside the writing of the closing line while her state is asked for past the
+    reader's ten seconds, which closes her too. The second waits at the lock and finds
+    her closed; with no lock it would write a second closing line (the lead's reader:
+    the lock taken out, nothing failed). The lock is watched, not timed: the test goes on
+    when the second closer has come to it."""
+    import threading
+
+    from freesail.ui import harbour as harbour_mod
+    from freesail.ui.harbour import Door
+
+    in_the_line, let_go = threading.Event(), threading.Event()
+    came = threading.Semaphore(0)
+    now = [0.0]
+
+    class WatchedLock:
+        """The door's own lock, saying each time one comes to it."""
+
+        def __init__(self, lock) -> None:
+            self.lock = lock
+
+        def __enter__(self):
+            came.release()
+            return self.lock.__enter__()
+
+        def __exit__(self, *exc):
+            return self.lock.__exit__(*exc)
+
+    class HeldDoor(Door):
+        def _read(self) -> None:
+            # watched from before anyone can close her: the reader is the first who could
+            self._closing = WatchedLock(self._closing)
+            super()._read()
+
+        def _add(self, line: str) -> None:
+            if line.startswith("== The ") and not in_the_line.is_set():
+                in_the_line.set()  # the reader, inside the lock, its line not yet written
+                let_go.wait(30)
+            super()._add(line)
+
+        def _now(self) -> float:
+            return now[0]
+
+    door = HeldDoor(
+        "d1", "local", "watcher", [sys.executable, "-c", "import sys; sys.exit(3)"], cwd=tmp_path
+    )
+    asked: list[dict] = []
+    second = threading.Thread(target=lambda: asked.append(door.state()))
+    try:
+        assert door.proc.wait(timeout=30) == 3
+        assert in_the_line.wait(30) and came.acquire(timeout=30)  # the reader, at the lock
+        assert door.state()["state"] == "running"  # the first look: the ten seconds begin
+        now[0] += harbour_mod.READ_OUT_WAIT_S
+        second.start()  # a look past the ten seconds: it closes her too
+        assert came.acquire(timeout=30)  # and has come to the lock the reader holds
+        assert door.output() == ([], 0)
+    finally:
+        let_go.set()
+        if second.ident is not None:  # started: a failure before it is not hidden by this
+            second.join(timeout=30)
+        door._reader.join(timeout=30)
+    assert asked and asked[0]["state"] == "ended" and asked[0]["code"] == 3
+    lines, count = door.output()
+    assert count == 1 and lines[0].startswith("== The local runner at the watcher has ended")
+
+
+def test_a_line_said_to_a_door_whose_process_is_gone_is_refused_as_ended(tmp_path):
+    """`say` to a door whose process has gone is refused in the page's own word, "has
+    ended", also in the moment before she is read out, when her pane still says
+    "running" (the reader held here): "is not running" beside a pane that said running
+    read as a contradiction (this step's readers)."""
+    import threading
+
+    from freesail.ui.harbour import Door, HarbourError
+
+    held = threading.Event()
+
+    class HeldDoor(Door):
+        def _read(self) -> None:
+            held.wait(30)
+            super()._read()
+
+        def _now(self) -> float:
+            return 0.0
+
+    door = HeldDoor(
+        "d1", "local", "watcher", [sys.executable, "-c", "import sys; sys.exit(3)"], cwd=tmp_path
+    )
+    try:
+        assert door.proc.wait(timeout=30) == 3
+        assert door.state()["state"] == "running"
+        with pytest.raises(HarbourError) as refused:
+            door.say("are you there")
+        assert str(refused.value) == "The local runner at the watcher has ended."
+        assert door.output() == ([], 0)  # and her pane takes no "owner>" line
+    finally:
+        held.set()
+        door._reader.join(timeout=30)
+    with pytest.raises(HarbourError) as refused:
+        door.say("are you there")
+    assert str(refused.value) == "The local runner at the watcher has ended."
+
+
+def test_a_stop_asked_of_a_door_gone_and_not_read_out_closes_her_as_ended(tmp_path, monkeypatch):
+    """A door that has died while something she started holds her pipe (her reader held
+    here), and the owner presses stop: she is closed there and then, as ended and not as
+    stopped, where the press answered "running" for the reader's ten seconds (the lead's
+    reader)."""
+    import threading
+
+    from freesail.ui import harbour as harbour_mod
+    from freesail.ui.harbour import Door
+
+    held = threading.Event()
+
+    class DeafDoor(Door):
+        def _read(self) -> None:
+            held.wait(60)
+            super()._read()
+
+        def _now(self) -> float:
+            return 0.0  # the reader's ten seconds never run out: the stop closes her
+
+    door = DeafDoor(
+        "d1", "local", "watcher", [sys.executable, "-c", "import sys; sys.exit(1)"], cwd=tmp_path
+    )
+    try:
+        assert door.proc.wait(timeout=30) == 1
+        assert door.state()["state"] == "running"
+        monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 0.3)
+        door.stop()
+        assert door._reader.is_alive()  # closed by the stop, her reader still held
+        after = door.state()
+        assert after["state"] == "ended" and after["code"] == 1 and door.stopped is False
+        lines, count = door.output()
+        assert count == 1 and lines[0].endswith("it failed (its last lines say why). ==")
+    finally:
+        held.set()
+        door._reader.join(timeout=30)
+    assert door.output()[1] == 1
+
+
+def test_a_stop_asked_of_a_door_gone_waits_for_her_reader_and_her_closing_line_is_last(tmp_path):
+    """The stop of a door already gone gives her reader the stop's own wait before it
+    closes her: a reader a little behind (held here, and let go from another thread once
+    the stop waits for it) writes her last words first and the closing line after them
+    (this step's fifth reader: the wait taken out, the closing line came first and nothing
+    failed)."""
+    from freesail.ui.harbour import Door
+
+    held, joining = threading.Event(), threading.Event()
+
+    class SlowDoor(Door):
+        def _read(self) -> None:
+            held.wait(30)
+            super()._read()
+
+    door = SlowDoor(
+        "d1",
+        "local",
+        "watcher",
+        [sys.executable, "-c", "import sys; print('last words'); sys.exit(1)"],
+        cwd=tmp_path,
+    )
+    join = door._reader.join
+
+    def join_and_say_so(timeout=None):
+        joining.set()  # the stop has found her gone and now waits for her reader
+        return join(timeout)
+
+    door._reader.join = join_and_say_so
+    let_go = threading.Thread(target=lambda: joining.wait(30) and held.set())
+    let_go.start()
+    try:
+        assert door.proc.wait(timeout=30) == 1
+        door.stop()
+    finally:
+        held.set()
+        let_go.join(timeout=30)
+        join(30)
+    assert joining.is_set() and door.stopped is False
+    lines, count = door.output()
+    assert count == 2 and lines[0] == "last words"
+    assert lines[1].endswith("it failed (its last lines say why). ==")
+    assert door.state()["state"] == "ended"
+
+
+def test_a_released_seats_door_that_outlives_its_grace_is_stopped(tmp_path, monkeypatch):
+    """`Harbour._stop_seat_door`, the other branch: a seat's door whose station the game
+    has released is given its grace to end of itself, and one that does not is stopped:
+    said stopped, with "stopped from the harbour" (this step's third reader: a copy that
+    never stopped it passed every test)."""
+    from freesail.ui import harbour as harbour_mod
+    from freesail.ui.harbour import Door
+
+    up = threading.Event()
+
+    class SaysWhenUp(Door):
+        def _add(self, line: str) -> None:
+            super()._add(line)
+            if line == "up":
+                up.set()
+
+    door = SaysWhenUp(
+        "d1",
+        "api",
+        "officer of the watch",
+        [sys.executable, "-c", "import time; print('up', flush=True); time.sleep(600)"],
+        cwd=tmp_path,
+        by="the director",
+    )
+    try:
+        assert up.wait(30) and door.running
+        monkeypatch.setattr(harbour_mod, "SEAT_DOOR_GRACE_S", 0.3)  # the grace, not twenty seconds
+        _stood_down(door)
+        after = door.state()
+        assert not door.running and door.stopped is True
+        assert after["state"] == "stopped" and after["code"] is not None
+        assert door.output()[0][-1].endswith(": stopped from the harbour. ==")
+    finally:
+        if door.proc.poll() is None:
+            door.proc.kill()
+            door.proc.wait(timeout=30)
+        door._reader.join(timeout=30)
 
 
 def test_a_door_that_dies_is_said_so_in_its_pane(tmp_path):
@@ -2551,6 +2830,59 @@ def test_in_the_browser_the_day_the_weather_and_the_ports_are_set_whole(browser_
     assert errors == []
 
 
+def test_in_the_browser_the_player_sets_and_starts_a_command_line_agents_session(
+    browser_page, monkeypatch
+):
+    """The door's author's own test of the page (package 148 changed its name): the
+    settings' two fields kept, the door chosen in the stations' table and started, its
+    pane, and a station outside the table asked for by name."""
+    from freesail.agents import codex
+
+    pg, live, port, errors = browser_page
+    monkeypatch.delenv("FREESAIL_CODEX_SEATS", raising=False)
+    monkeypatch.setattr(S, "stored_keys", lambda: [])
+    monkeypatch.setattr(S, "credential_words", lambda: [])
+    monkeypatch.setattr(codex, "executable", lambda configured: configured)
+    monkeypatch.setattr(codex, "signed_in_to_chatgpt", lambda cli, env: True)
+    monkeypatch.setattr(
+        codex,
+        "seat_command",
+        lambda *args, **kwargs: [sys.executable, "-c", "import time; time.sleep(120)"],
+    )
+    pg.goto(live.url + "/harbour")
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=doors]")
+    pg.click("#btn-codex-settings")
+    pg.fill('[data-set="doors.codex.model"]', "test-codex-ui")
+    pg.fill('[data-set="doors.codex.executable"]', "test-codex-executable")
+    pg.click("#btn-settings-save")
+    pg.wait_for_function("document.getElementById('st-words').textContent.startsWith('Kept')")
+    pg.click("nav.tabs button[data-tab=game]")
+    pg.select_option("#s-scenario", "data/scenarios/first-passage.yaml")
+    pg.click("#btn-start")
+    pg.wait_for_selector("#btn-to-game:not([hidden])", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=doors]")
+    row = pg.locator("#t-stations tr[data-row='watcher|']")
+    row.locator(".t-door").select_option("codex")
+    assert row.locator(".t-model option:checked").inner_text() == "test-codex-ui"
+    row.locator(".t-start").click()
+    pg.wait_for_selector(".door-pane .door-words", timeout=10_000)
+    assert "Codex session at the watcher: starting" in pg.inner_text(".door-pane .door-words")
+    assert not pg.is_visible(".door-pane .door-say")
+    assert port.harbour.settings()["doors"]["codex"]["executable"] == "test-codex-executable"
+    pg.click(".door-pane .door-stop")
+    pg.wait_for_function("document.querySelector('.door-words').textContent.includes('stopped')")
+    with port.driver.lock:
+        port.driver.world.stations.bind("signal clerk", None, kind="passenger")
+    pg.fill("#t-codex-station", "signal clerk")
+    pg.click("#btn-door-codex")
+    pg.wait_for_function(
+        "Array.from(document.querySelectorAll('.door-words'))"
+        ".some(el => el.textContent.includes('Codex session at the signal clerk'))"
+    )
+    assert errors == []
+
+
 def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered(browser_page):
     """Package 96b, step 9 (its step's own trial, as far as a test may go without a model):
     the settings' form takes a second model for the API door, one a line; a scenario of the
@@ -2643,11 +2975,14 @@ def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered
     assert made == [200, 200]
     master = pg.locator("#t-stations tr[data-row='master|']")
     raven = pg.locator("#t-stations tr[data-row='captain|Raven']")
-    pg.wait_for_function(
-        "document.querySelector(\"#t-stations tr[data-row='master|'] .t-held\").textContent"
-        ".indexOf('asked, not yet answered (made-up-a)') === 0",
-        timeout=10_000,
-    )
+    # both rows waited for: the two posts are answered one after the other, and a reading of
+    # the state that falls between them draws the master's row and leaves the Raven's to the next
+    for row, name in (("master|", "made-up-a"), ("captain|Raven", "made-up-b")):
+        pg.wait_for_function(
+            f"document.querySelector(\"#t-stations tr[data-row='{row}'] .t-held\").textContent"
+            f".indexOf('asked, not yet answered ({name})') === 0",
+            timeout=10_000,
+        )
     assert raven.locator(".t-held").inner_text() == "asked, not yet answered (made-up-b)"
     assert master.locator(".t-start").is_disabled() and raven.locator(".t-start").is_disabled()
     own = pg.locator("#t-stations tr[data-row='captain|'] .t-held").inner_text()
@@ -2656,11 +2991,13 @@ def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered
     for held in [s for s in desk.seats.values() if s.model_name.startswith("made-up-")]:
         with port.driver.lock:
             desk.release(held.station, "stopped by the test", held.key, held.ship)
-    pg.wait_for_function(
-        "document.querySelector(\"#t-stations tr[data-row='master|'] .t-held\").textContent"
-        ' === "the game\'s own"',
-        timeout=10_000,
-    )
+    # and both again, for the two are released one after the other
+    for row in ("master|", "captain|Raven"):
+        pg.wait_for_function(
+            f"document.querySelector(\"#t-stations tr[data-row='{row}'] .t-held\").textContent"
+            ' === "the game\'s own"',
+            timeout=10_000,
+        )
     assert raven.locator(".t-held").inner_text() == "the game's own"
     assert not master.locator(".t-start").is_disabled()
     assert not raven.locator(".t-start").is_disabled()
