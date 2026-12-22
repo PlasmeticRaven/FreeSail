@@ -3095,11 +3095,30 @@ class Runner:
             from freesail.evolutions.scripts import under_way_start_words
 
             ctx["start_words"] = under_way_start_words(ship)
+        if inst.evo.id == "tack":
+            ctx["wear_serves"] = self._wear_serves(inst)
         for key, value in inst.params.items():
             ctx.setdefault(key, value)
         if inst.script is not None:
             ctx.update(inst.script.words())
         return ctx
+
+    def _wear_serves(self, inst: Instance) -> str:
+        """For the end of a tack's refusal for want of way (data/evolutions/tack.yaml): the order
+        that brings a ship of whole lateens round, where she has headway and the wear's own file
+        would take it; else "". By the wind in light airs such a ship may never have the two knots,
+        and the refusal named no order (package 90, X-9; the lead's nudge 405). Going astern the
+        wear is taken and may fail; she has a line of her own (`scripts._tell_her_astern`). Measured
+        in docs/dev/TuningNotes.md."""
+        from freesail.evolutions import scripts  # local import to avoid a cycle
+
+        wear = registry.get("wear")
+        if wear is None or self.ship.dyn.u <= 0.0 or not scripts.has_whole_lateen(self.ship):
+            return ""
+        env = self._env(self.ship, inst)
+        if not all(expr.evaluate(cond.tree, env) for cond in wear.preconditions):
+            return ""
+        return "; 'wear ship' brings her round"
 
     def _format(self, inst: Instance, template: str, reason: str = "") -> str:
         ctx = _SafeDict(self._format_context(inst))

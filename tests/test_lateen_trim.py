@@ -27,8 +27,10 @@ from freesail.core.replay import trial_copy
 from freesail.core.world import Scenario
 from freesail.evolutions import scripts
 from freesail.evolutions import trim as yard_trim
+from freesail.evolutions.runner import Runner
 from freesail.evolutions.scripts import READING_TACK_KN
 from freesail.orders import verbs
+from freesail.orders.errors import OrderError
 from freesail.orders.navigation import put_about_choice
 from freesail.ship.loader import load_ship, ship_from_dict
 from freesail.ship.parts import HelmMode, LineState, SailState
@@ -436,6 +438,57 @@ def test_x9_a_sheet_that_cannot_be_trimmed_is_tried_once():
     assert len([e for e in since if e.kind == HAUL_IN]) == 1
     assert len([e for e in since if "parted" in e.text]) <= 1, len(since)
     assert "jib" in w.ship.extra["hull"].extra["hauled_for_helm"]["others"]
+
+
+# ---------------------------------------------------------------------------
+# A tack refused for want of way (the lead's nudge 405)
+# ---------------------------------------------------------------------------
+NO_WAY_TO_STAY = "She has not way enough on her to stay: "
+WEAR_ROUND = "; 'wear ship' brings her round."
+
+
+@pytest.mark.parametrize(
+    "name, kn", [("tartane", 6.0), ("coastguard-tartane", 6.0), ("xebec", 5.0), ("polacre", 5.0)]
+)
+def test_x9_refused_a_tack_for_want_of_way_she_is_told_the_wear_and_it_brings_her_round(name, kn):
+    """By the wind in light airs a ship of whole lateens may never have the two knots a tack asks
+    for (the tartanes in 7 and 8 knots of wind: under two). The refusal names `wear ship`, and given
+    there it is taken and brings her round: worn, by the wind on the other tack, with way on. Old:
+    the refusal named no order."""
+    w = _under_plain_sail(name, kn)
+    w.submit("trim sails")  # the tartanes are left without way as they make sail
+    run(w, 600)
+    for order in ("trim for close hauled", "full and by"):
+        w.submit(order)
+    run(w, 600)
+    old = w.ship.dyn.tack
+    refused = w.submit("tack ship")
+    assert refused.kind == "order.rejected"
+    assert NO_WAY_TO_STAY in refused.text and refused.text.endswith(WEAR_ROUND), refused.text
+    start = w.clock.tick
+    assert w.submit("wear ship").kind == "order.accepted"
+    run(w, 1500)
+    assert [e for e in w.log if e.tick > start and e.kind == "ship.wore"]
+    assert w.ship.dyn.tack != old and off_wind(w) < 85.0
+    assert units.ms_to_knots(w.ship.dyn.u) > 0.5
+
+
+def test_x9_the_wear_is_named_only_where_it_would_be_taken_and_to_a_ship_of_lateens():
+    """The wear asks for half a knot of way itself: with less, neither serves, and the refusal of
+    the tack names no order. Nor does it to one going astern, where the wear is taken and failed the
+    merchant xebec 4 times of 4, nor to a square rig, whose words are the trunk's."""
+    for name, kn, named in (
+        ("tartane", 1.0, True),
+        ("tartane", 0.4, False),
+        ("merchant-xebec", -0.9, False),
+        ("frigate-36", 1.0, False),
+    ):
+        ship = load_ship(f"data/ships/{name}.yaml")
+        runner = Runner(ship)
+        ship.dyn.u, ship.dyn.speed = units.knots_to_ms(kn), units.knots_to_ms(abs(kn))
+        with pytest.raises(OrderError, match=NO_WAY_TO_STAY) as refused:
+            runner.start(ship, "tack", "ship")
+        assert str(refused.value).endswith(WEAR_ROUND) == named, refused.value
 
 
 # ---------------------------------------------------------------------------
