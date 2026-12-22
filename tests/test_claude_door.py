@@ -1101,7 +1101,8 @@ def test_a_name_the_program_could_read_as_its_own_is_refused_before_anything_sta
         assert r.status_code == 400 and "holds '${'" in r.text, r.text
     for name, words in (
         ("a-model-${ANTHROPIC_API_KEY}", "holds '${'"),
-        ("--dangerously-skip-permissions", "does not begin with a dash"),
+        # the harbour's own sentence, said before the sign-in is asked or a station kept
+        ("--dangerously-skip-permissions", '"A model\'s name does not begin with a dash."'),
     ):
         config = settings_mod.load_settings(s.harbour.settings_path)
         config["doors"]["claude"]["model"] = name
