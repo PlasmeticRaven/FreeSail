@@ -2247,13 +2247,15 @@ def _given_the_player(world: Any, vessel: Any, own: str = "") -> bool:
         from freesail.world.hulls import own_id, players_id
         from freesail.world.knowledge import players_person
 
-        person = players_person(world)
         given = given_to(world, str(vessel.id))
+        if not given:
+            return False  # before anybody is asked for: a reading at the door musters no company
+        person = players_person(world)
         his = {own_id(), players_id(world), str(getattr(person, "hull", "") or "")}
     except Exception:  # noqa: BLE001 - a world with no people or no record of ships given
         return False
     mine = not own or own in his
-    return mine and bool(given) and person is not None and given == str(getattr(person, "name", ""))
+    return mine and person is not None and given == str(getattr(person, "name", ""))
 
 
 def named_words(name: str, words: str) -> str:

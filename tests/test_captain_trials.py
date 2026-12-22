@@ -117,7 +117,11 @@ TRIAL_STATION_STRANGER_LINES = 819  # 818 at package 133 (796 at 84 step 6; 787 
 # the French form, which the frigate's table has no reply to: item 5), and the lookout's "The
 # brig right ahead stands towards us." at 9,720 (item 3); every other line, tick and figure the
 # same (TuningNotes, Package 136, pass 2)
-TRIAL_STATION_STRANGER_DIGEST = "77e6037f2107c3f8"  # (c1d54413006885aa at SW-4)
+# package 135, the sails' keys: was 77e6037f2107c3f8; one line of the 819, her captain's order at
+# 9,720, which told the log the brig's true name before anybody aboard had had it ("showing the
+# private signal to palinure") and names no ship now; every other line and her place at the end
+# the same (TuningNotes, Package 135, the sails' keys)
+TRIAL_STATION_STRANGER_DIGEST = "a2cb7fe8314d8572"  # (c1d54413006885aa at SW-4)
 
 
 @pytest.fixture(scope="module")

@@ -333,12 +333,14 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
         if sq is None:
             raise OrderError("The ship is in no squadron now; name the ship to keep station on.")
         flag = sq.leader_of(_own_id(world)) or sq.commander
-    flag_name = _flag_said(world, flag)
+    flag_name = _flag_said(world, flag, held)
     sighting = _sighting_of(world, flag)
     if sighting is None or sighting.estimate_m is None:
         words = f"Keeping station on {flag_name}: she is not in sight from the masthead."
         if by_order or held.get("said") != "lost":
-            extra["station"] = dict(spec, flag=flag, since=held.get("since", tick), said="lost")
+            extra["station"] = dict(
+                spec, flag=flag, called=flag_name, since=held.get("since", tick), said="lost"
+            )
             return "station.lost", words, {"verb": "keep station", "level": 1, "flag": flag}
         return (
             "station.kept",
@@ -446,6 +448,7 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
     extra["station"] = dict(
         spec,
         flag=flag,
+        called=flag_name,
         since=held.get("since", tick),
         course=course,
         ordered=course if turned else ordered,
@@ -513,10 +516,11 @@ def keep_station_minute(world: Any) -> None:
     return None
 
 
-def _flag_said(world: Any, flag: Any) -> str:
+def _flag_said(world: Any, flag: Any, held: dict[str, Any] | None = None) -> str:
     """The ship her station is kept on as this deck names her: by her name where the deck has
     it, else as the lookout makes her out ('the merchant brig'), so that a stranger ordered by
-    those words, or by her key, tells nobody her name (the keys' reading, must 6)."""
+    those words, or by her key, tells nobody her name (the keys' reading, must 6). Lost to
+    sight, she is what she was called when her station was last kept (`held`)."""
     from freesail.world.boats import called
 
     root = _root(world)
@@ -525,6 +529,9 @@ def _flag_said(world: Any, flag: Any) -> str:
     vessel = root.vessels.get(flag)
     if vessel is None:
         return str(flag)
+    last = (held or {}).get("called") if (held or {}).get("flag") == flag else None
+    if last and _sighting_of(world, flag) is None:
+        return str(last)
     said = called(world, world, vessel)
     name = str(getattr(vessel, "name", "") or "")
     return name if said == name.removeprefix("the ") else f"the {said}"
@@ -541,7 +548,7 @@ def station_reading(world: Any) -> dict[str, Any] | None:
         return None
     out: dict[str, Any] = {}
     if held:
-        name = _flag_said(world, held.get("flag"))
+        name = _flag_said(world, held.get("flag"), held)
         where = held.get("where")
         out["flag"] = name
         out["station"] = (

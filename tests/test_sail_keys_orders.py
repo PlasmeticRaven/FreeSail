@@ -28,6 +28,7 @@ could go to another sail of her kind on her bearing. Held here:
 
 from __future__ import annotations
 
+import pickle
 import re
 from typing import Any
 
@@ -201,6 +202,26 @@ def test_every_order_that_takes_a_sail_goes_to_the_keys_own():
     for form in BY_NAME_ALONE.values():
         line, guess = _given(w, form, b)
         assert guess is None and "is no ship of yours" in w.submit(line).text, line
+
+
+def test_a_key_in_words_said_to_a_person_is_words_that_mean_her_alone():
+    """No order takes her there, and the master must know which of the two is meant."""
+    w, a, b = _two_like()
+    head = "say to the master: what do you make of "
+    for v in (a, b):
+        line, guess = _given(w, head + "{}", v)
+        assert guess is None and line.startswith(head)
+        meant = w.lookout.sails_named(line.removeprefix(head), w)
+        assert [str(s.feature.modern) for s in meant] == [v.id], line
+
+
+def test_a_bearing_is_taken_of_a_sail_by_the_lookouts_words_however_near_a_name_in_sight():
+    """The words are near the sail's own name in the list of marks, and were answered "did you
+    mean a merchant brig?", of the merchant brig named."""
+    w, a, _b = _two_like()
+    for words in ("the merchant brig astern", "the merchant brig bearing SSE"):
+        e = w.submit(f"take a bearing of {words}")
+        assert (e.kind, e.data.get("id")) == ("bearing.taken", f"sail:{a.id}"), e.text
 
 
 def test_the_guns_are_laid_on_the_keys_own_sail():
@@ -467,10 +488,33 @@ def test_a_key_goes_in_the_book_as_a_name_only_where_no_other_sail_has_it():
         for form in KEYED.values():
             given, guess = _given(w, IN_THE_BOOK.format(form), v)
             assert guess == sail_keys.NAMED_ALIKE.format(words="the Nancy"), given
+    # the name typed is one the deck has: no guess, whatever other ship is called so
+    for form in KEYED.values():
+        line = IN_THE_BOOK.format(form.format("the Nancy"))
+        assert sail_keys.door_order(w, line) == (line, None)
     ours[0].done = True  # she is gone from the sea: the name is the other's alone
     w.run(60)
     given, guess = _given(w, IN_THE_BOOK.format("chase {}"), ours[1])
     assert guess is None and given.endswith("chase the Nancy")
+
+
+@pytest.mark.parametrize("truly", [True, False], ids=["her own", "a false one"])
+def test_a_name_had_goes_in_the_book_though_a_ship_unseen_is_called_so(truly):
+    """The reading's should B: Nancy is a name many ships bear. One in sight has given it; the
+    other, forty miles off, was refused by the name in the book, and by the key in words that
+    told of her."""
+    w = _sea(("Nancy" if truly else "Quorra",), NEAR_NM)
+    (ours,) = [v for v in w.vessels.vessels if v.name in ("Nancy", "Quorra")]
+    _brig(w, "Nancy", 270.0, FAR_NM)
+    line = IN_THE_BOOK.format("chase the Nancy")
+    if truly:
+        assert sail_keys.door_order(w, line)[1] is not None  # no deck has it yet
+    _gives_her_name_as(w, ours, "Nancy")
+    assert sail_keys.door_order(w, line) == (line, None)
+    assert w.submit(line).kind == "standing.given"
+    if truly:
+        _line, guess = _given(w, IN_THE_BOOK.format("chase {}"), ours)
+        assert guess is not None and "may be another sail's" in guess and "is called" not in guess
 
 
 # ---------------------------------------------------------------------------
@@ -573,6 +617,7 @@ def test_a_captains_own_challenge_names_no_stranger_and_goes_to_the_one_he_means
     assert list(locker.challenges) == ["renard"] and locker.in_hand == ""
 
     locker.in_hand = "two-brothers"  # she isn't the nearest
+    assert pickle.loads(pickle.dumps(locker)).in_hand == ""  # no save holds an order half given
     e = w.submit("show the private signal")
     assert e.kind == "signal.ordered", e.text
     assert list(locker.challenges) == ["renard", "two-brothers"]
@@ -618,3 +663,24 @@ def test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word(verbs):
     for (line, ours), (_line, theirs) in zip(*answers, strict=True):
         as_hers = re.sub(ids[1], lambda m: m.group(0)[:-1] + "l", str(theirs), flags=re.I)
         assert str(ours) == as_hers, line
+
+
+PRIZE_ORDERS = (
+    "take possession of the {}",
+    "take the prisoners aboard from the {}",
+    "scuttle the {}",
+    "burn the prize the {}",
+)
+
+
+def test_with_our_colours_struck_a_true_name_and_a_nonsense_word_are_answered_alike():
+    """The reading's should F: the game refuses before it reads a name, and the door read it."""
+    w = _sea(("Quorra",), NEAR_NM)
+    w.ship.extra["struck"] = True
+    for form in PRIZE_ORDERS:
+        (true, no), (word, as_little) = (
+            sail_keys.door_order(w, form.format(n)) for n in ("Quorra", "Quarzz")
+        )
+        assert (no, as_little) == (None, None), form
+        said = {w.submit(line).text.replace(line, "") for line in (true, word)}
+        assert len(said) == 1 and "colours are struck" in said.pop(), form

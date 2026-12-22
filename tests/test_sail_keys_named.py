@@ -23,12 +23,14 @@ her nation, never her name). So the keys stand, and these tests hold what the ga
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from freesail import units
 from freesail.api import sail_keys
 from freesail.physics.oars import oars_of
 from freesail.ui.server import Driver
+from freesail.world import boats
 from freesail.world.geo import destination
 from freesail.world.lookout import Lookout, name_had, quoted_words, read_sail_words
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
@@ -334,3 +336,96 @@ def test_a_hail_to_the_brig_to_leeward_is_hers_and_the_rest_is_said_to_her():
         ):
             assert S.sail_words(w.ship, line, "hail") == f"the brig to {ward}", line
             assert sails.named(w.ship, line) == [her.id], line
+
+
+def _off_the_beam(w: Any, name: str, nm: float) -> Any:
+    off = destination(w.position, 150.0, nm * units.NAUTICAL_MILE)
+    return put(
+        w,
+        "merchant brig",
+        "britain",
+        {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg},
+        "bound for Falmouth",
+        intent="bound for Falmouth",
+        name=name,
+    )
+
+
+def test_a_ship_whose_station_is_kept_is_called_what_she_was_when_she_is_lost_to_sight():
+    """The reading's should C: her name had by a hail, she became 'the sail' to the captain who
+    keeps his station on her, as soon as she was out of sight."""
+    w = world_at(49.5, -5.5)
+    w.run(60)
+    v = _off_the_beam(w, "Quorra", 8.0)
+    w.run(60)
+    w.lookout._sail_ident = {f"sail:{v.id}": {"name": "Quorra", "how": "by hail", "tick": 120}}
+    assert sail_keys.name_known(w, v)
+    line = "keep station two cables astern of the Quorra"
+    assert "Quorra bears" in w.submit(line).text
+    v.position = destination(w.position, 150.0, 60.0 * units.NAUTICAL_MILE)
+    w.run(120)
+    assert not sail_keys.name_known(w, v) and not w.lookout._sails_seen
+    assert "astern of Quorra" in w.submit("the station").text
+    again = w.submit(line).text
+    assert again.startswith("Keeping station on Quorra: she is not in sight"), again
+    v.position = destination(w.position, 150.0, 8.0 * units.NAUTICAL_MILE)
+    w.run(120)  # a sail raised again is a stranger till her name is had again (package 95)
+    assert w.lookout._sails_seen and "Quorra" not in w.submit("the station").text
+
+
+def test_a_full_rigged_stranger_is_never_the_ship_in_our_words():
+    """The reading's should D: 'the ship' is our own. A ship made out by her rig and no more is
+    'the strange ship' to the deck that keeps station on her."""
+    w = world_at(49.5, -5.5)
+    w.run(60)
+    v = _off_the_beam(w, "Quorra", 1.0)
+    v.kind, v.what = "ship", "a ship"
+    w.run(60)
+    assert boats.called(w, w, v) == "strange ship"
+    key = sail_keys.key_of(w, v.id)
+    given, guess = sail_keys.door_order(w, f"keep station two cables astern of {key}")
+    assert guess is None
+    told = [w.submit(given).text, w.submit("the station").text]
+    assert all("the strange ship" in t and "the ship" not in t for t in told), told
+
+
+def test_every_search_by_name_passes_over_what_the_deck_has_not_had(monkeypatch):
+    """The door reads an order again with what the deck has not had passed over
+    (`world.ships.names_not_had`): each search the orders use, asked for her name and for her
+    id, finds her plainly and finds nothing then. (The reading found seven of them undone by no
+    test.)"""
+    from freesail.orders import boat, command, gunnery
+    from freesail.orders.errors import OrderError
+    from freesail.world import knowledge
+    from freesail.world.crews import HullView
+    from freesail.world.orders import WorldOrderError, hull_named
+    from freesail.world.ships import names_not_had
+
+    w, _d, x = _brig_off_the_launch(to_the_boat=False)
+    hull = hull_named(w, x.id)
+    assert hull is not None and hull.vessel is x
+
+    def asked(search: Any, words: str) -> bool:
+        try:
+            found = search(words)
+        except (OrderError, WorldOrderError):
+            return False
+        found = found if isinstance(found, tuple) else (found,)
+        return any(
+            f in (x, hull, x.id) or getattr(f, "vessel", None) is x for f in found if f is not None
+        )
+
+    monkeypatch.setattr(knowledge, "knows_of", lambda _w, _v: True)  # a ship he may command
+    searches = {
+        "the world's orders": lambda s: hull_named(w, s, make=False),
+        "the guns": lambda s: gunnery._mark(w.ship, s),
+        "a ship to command": lambda s: command.ship_for_him(w, s),
+        "pull for": lambda s: boat.sail_said(w, s),
+        "the sea": lambda s: w.vessels.find(s),
+        "another hull's sea": lambda s: HullView(SimpleNamespace(vessel=None, world=w), w).find(s),
+    }
+    for where, search in searches.items():
+        for said in (x.id, x.name):
+            assert asked(search, said), (where, said)
+            with names_not_had({x.id: False}):
+                assert not asked(search, said), (where, said)
