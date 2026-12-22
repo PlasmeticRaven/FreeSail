@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 08:08 UTC (THE XEBEC f1a6e813 has her reader on what is new, her pins to be passed by name; her gale under the rules' captain is carried fault 215, on the gate's page as known.) Nudge number: 343.
+Latest note: 2026-12-22, 08:27 UTC (THE WORDS' FOLLOW-UP'S CHECK IS RED: `shorten sail` given to a ship with nothing set is refused, four rows of the orders' table fail on my stages of 96785262 and f1a6e813 and pass on the trunk; neither merges as named; the frame for the mend and a sweep of callers asked.) Nudge number: 344.
