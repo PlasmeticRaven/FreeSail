@@ -263,9 +263,12 @@ def _calls(world: Any, vessel: Any) -> list[str]:
     except Exception:  # noqa: BLE001 - no lookout, no words
         return out
     for item in items:
-        words = str(item.get("words") or "") if item.get("id") == vessel.id else ""
-        if name:
-            words = words.removeprefix(f"the {name}, ")
+        if item.get("id") != vessel.id:
+            continue
+        words = str(item.get("words") or "")
+        # the name the lookout leads them with, a false one she has given too, is no part of what
+        # she is seen to be: a hail, for one, finds no sail by a liar's name
+        words = words.removeprefix(f"the {item.get('name')}, ")
         words = words.removeprefix("a ").removeprefix("an ")
         if words:
             whole = words.split(": ")[0]  # no farther: how she stands is no part of a name

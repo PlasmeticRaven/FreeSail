@@ -241,6 +241,57 @@ def test_the_order_carried_out_is_carried_out_on_her(form, kind, whose):
     assert str(e.data[whose]).removeprefix("sail:") == b.id, e.data
 
 
+def test_a_kind_alone_is_the_stations_own_to_judge_and_her_key_still_finds_her():
+    """`keep station` judges a kind by its own rule, under which a brig-sloop is no brig; the
+    lookout's reading, where any part of a rig's word answers, isn't asked again for it. Words
+    that say where she is, a name she has given and her key are the lookout's, and find her."""
+    w = world_at(49.5, -5.5)
+    w.run(60)
+    off = destination(w.position, 180.0, 0.6 * units.NAUTICAL_MILE)
+    at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+    harpy = put(w, "brig-sloop", "britain", at, "bound for Falmouth", name="Zuleka")
+    w.run(120)
+    (seen,) = w.readings["strangers"]["items"]
+    form = "keep station two cables astern of {}"
+    assert seen["id"] == harpy.id and sail_keys.name_known(w, harpy) is False
+    refused = w.submit(form.format("the brig"))
+    assert refused.kind == "order.rejected" and "no sail of that kind is in sight" in refused.text
+    for words in ("the sail", "the stranger", "the Nancy"):
+        assert w.submit(form.format(words)).kind == "order.rejected", words
+    placed = f"the brig {seen['relative']}, bearing {seen['bearing']}"
+    for words in ("the brig-sloop", "the sloop", placed):
+        assert sails.named(w.ship, form.format(words)) == [harpy.id], words
+    line, guess = _given(w, form, harpy)
+    assert guess is None and sails.named(w.ship, line) == [harpy.id], line
+    _gives_her_name_as(w, harpy, "Nancy")
+    assert sails.named(w.ship, form.format("the Nancy")) == [harpy.id]
+
+
+def _gives_her_name_as(w: Any, v: Any, name: str) -> None:
+    """The name she has answered a hail with, as the lookout keeps it (`_sail_ident`)."""
+    (fid,) = [s.feature.id for s in w.lookout.sightings if str(s.feature.modern) == v.id]
+    idents = w.lookout._sail_ident = dict(getattr(w.lookout, "_sail_ident", {}))
+    idents[fid] = {"name": name, "how": "by hail", "tick": w.clock.tick}
+
+
+@pytest.mark.parametrize("another", [False, True], ids=["no other", "a true one of the name"])
+def test_a_sail_that_has_given_a_false_name_is_still_found_by_her_key(another):
+    """A liar's name is what the lookout leads her words with. Her key goes to her for every
+    order, and to no ship of that name in truth, one the deck has never seen."""
+    w = world_at(49.5, -5.5)
+    w.run(60)
+    liar = _brig(w, "Zuleka", 180.0, 0.4)
+    if another:
+        _brig(w, "Nancy", 90.0, FAR_NM)
+    w.run(120)
+    _gives_her_name_as(w, liar, "Nancy")
+    w.run(1)
+    (seen,) = w.readings["strangers"]["items"]
+    assert seen["words"].startswith("the Nancy, a merchant brig") and seen["id"] == liar.id
+    _each_her_own(w, KEYED, liar)
+    assert not any("Nancy" in _given(w, form, liar)[0] for form in KEYED.values())
+
+
 def test_an_order_that_would_go_to_the_other_is_refused_and_says_two_sail_answer():
     """Two brigs on one bearing at like distances: the lookout's fullest words for the farther
     find the nearer. The order is not given to her; it is refused, the log and the journal

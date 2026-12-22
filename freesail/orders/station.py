@@ -147,9 +147,7 @@ def _parse(world: Any, rest: str) -> dict[str, Any]:
                 # a sail in sight in the lookout's own words, her quarter and her bearing with
                 # her kind, as the boat and the chase take her (package 95; the lead's nudge
                 # 300: the door puts a sail's key into those words)
-                from freesail.world.lookout import vessel_in_sight
-
-                v = vessel_in_sight(world, who, root.vessels)
+                v = _in_the_lookouts_words(world, root, who)
             if v is None:
                 raise OrderError(
                     f"No ship named {who!r} is on the sea to keep station on, and no sail of "
@@ -205,6 +203,23 @@ def _named_or_kind(world: Any, root: Any, key: str) -> Any:
     if not kind or here is None:
         return None
     return min(kind, key=lambda v: bearing_and_distance(here, v.position)[1])
+
+
+def _in_the_lookouts_words(world: Any, root: Any, who: str) -> Any:
+    """The sail in sight the lookout's words name, where they say her place (the quarter, the
+    bearing, the distance, to leeward) or a name she has given. A kind alone is not read again
+    here: `_named_or_kind` has judged it by the station's rule, and the lookout's is the wider,
+    a rig's word taken for a part of one ('brig' of a brig-sloop)."""
+    from freesail.world.lookout import read_sail_words, vessel_in_sight
+
+    said = read_sail_words(who)
+    if said is None:
+        return None
+    v = vessel_in_sight(world, who, root.vessels)
+    if v is None or said.placed:
+        return v
+    sighting = _sighting_of(world, str(v.id))
+    return v if sighting is not None and world.lookout.called(sighting, said.name, world) else None
 
 
 def _sighting_of(world: Any, flag: str) -> Any:
