@@ -2025,15 +2025,17 @@ def test_a_way_out_beside_a_held_call_is_taken_at_once_through_the_protocol(tmp_
 
 @pytest.mark.parametrize(
     "way",
-    [("ask_owner", {"question": f"{OPT_OUT_TOKEN}"})],
-    ids=["the token in a question"],
+    [("opt_out", {}), ("ask_owner", {"question": f"{OPT_OUT_TOKEN}"})],
+    ids=["the opt_out tool, no reason given", "the token in a question"],
 )
 def test_a_withdrawal_beside_a_held_question_to_the_owner_ends_the_consent_conversation(
     tmp_path, monkeypatch, way
 ):
     """Before any station: a session the player started has put a question to the owner
     and its `ask_owner` is held for the reply. A withdrawal sent beside it ends the
-    conversation as left, at once, and the held question is given the ending."""
+    conversation as left, at once, and the held question is given the ending. By the
+    tool as by the token: while the owner had the word the game took the token and
+    answered the tool with "wait for it"."""
     from freesail import settings
     from freesail.agents import codex
 

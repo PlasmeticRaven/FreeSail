@@ -86,6 +86,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from freesail.agents import tools
 from freesail.agents.agent import A_WATCH_S, Authority, Brief, SamplingPolicy, Station
 from freesail.agents.harness import Harness, leaving_of
 from freesail.agents.model import DATA, MODEL, OPERATOR, Model, Reply, Turn, opt_out_in
@@ -1085,15 +1086,23 @@ class Conversation:
 
     def leave_out_of_turn(self, reply: Reply) -> bool:
         """A reply that came while the conversation had no turn open for it (the owner has
-        the word): if it holds the token (the one scan, `model.opt_out_in`; package 117),
-        it ends the conversation as left, the reply kept in the record as it came; True
-        then. False, and nothing done, for a reply without it."""
+        the word): if it holds the token (the one scan, `model.opt_out_in`; package 117)
+        or is a call of the `opt_out` tool (carried fault 169: the tool was refused here
+        with "wait for it", and only the token left), it ends the conversation as left,
+        the reply kept in the record as it came; True then. False, and nothing done, for
+        a reply with neither."""
         piece = opt_out_in(reply)
-        if piece is None or self.outcome is not None:
+        tool = next((c for c in reply.calls if c.name == "opt_out"), None)
+        if (piece is None and tool is None) or self.outcome is not None:
             return False
         h = self.harness
         h.turns.append(Turn(MODEL, reply))
-        reason, how, final = leaving_of(reply, piece)
+        if piece is not None:
+            reason, how, final = leaving_of(reply, piece)
+        else:
+            assert tool is not None
+            reason = " ".join(str(tool.args.get("reason", "")).split())
+            how, final = "the opt_out tool", tools.truthy(tool.args.get("final", False))
         h.leave(reason, how=how, final=final)
         self._settle()
         return True
