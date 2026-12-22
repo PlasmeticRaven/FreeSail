@@ -135,6 +135,37 @@ def test_a_tick_that_raises_holds_the_clock_at_the_last_whole_second(monkeypatch
     assert (len(w.log), w.log.digest(), len(w.journal), len(w.inputs)) == before
 
 
+@pytest.mark.parametrize("stop", [KeyboardInterrupt, SystemExit])
+@pytest.mark.parametrize("by", ["the World", "the server's driver", "the console"])
+def test_an_interrupt_within_a_tick_goes_up_and_the_world_is_held(monkeypatch, tmp_path, by, stop):
+    """Ctrl-C, or an exit, in the middle of a second: no driver swallows it, and the second it
+    broke is as much undone as any other's; the clock is stopped at the last whole one."""
+    monkeypatch.chdir(tmp_path)
+    w = frigate_world()
+    w.run(5)
+    if by == "the World":
+        tick = w.tick
+    elif by == "the console":
+        c = Console(w, out=io.StringIO())
+        tick = lambda: c.handle_line("tick 1")  # noqa: E731
+    else:
+        from freesail.ui.server import Driver
+
+        d = Driver(w)
+        tick = lambda: d.tick(1)  # noqa: E731
+
+    def stopped(*_a: Any, **_k: Any) -> Any:
+        raise stop
+
+    with monkeypatch.context() as m:
+        m.setattr(w.ship, "step", stopped)
+        with pytest.raises(stop):
+            tick()
+    assert w.fault is not None and w.fault.part_way and w.fault.kept == 5
+    with pytest.raises(fault_mod.ClockStopped):
+        w.tick()
+
+
 def test_what_the_broken_second_wrote_is_out_of_the_log_and_in_the_faults_file(
     monkeypatch, tmp_path
 ):
@@ -543,7 +574,8 @@ def test_the_save_word_keeps_a_stopped_game_from_the_page(monkeypatch, tmp_path,
     game.driver.tick(10)
     break_tick(game.world, monkeypatch, "the ship")
     game.driver.tick(1)
-    answer = game.order("save kept")
+    assert game.order("State")["kind"] == "query.state"
+    answer = game.order("Save kept")  # a capital, as the console takes it
     assert answer["text"].startswith("Saved to")
     assert answer["text"].endswith(SAVED_WORDS)
     path = tmp_path / "saves" / "kept.json"
@@ -600,6 +632,135 @@ def test_a_fault_between_two_seconds_holds_the_clock_and_go_runs_on(monkeypatch,
     while game.world.clock.tick < was + 5 and time.monotonic() < end:
         time.sleep(0.02)
     assert game.world.clock.tick >= was + 5
+
+
+def _until(done: Any) -> None:
+    end = time.monotonic() + 20
+    while not done() and time.monotonic() < end:
+        time.sleep(0.02)
+    assert done()
+
+
+def test_a_fault_met_every_round_is_said_once_whatever_its_words(monkeypatch, tmp_path, game):
+    """The driver's round raises ten times a second, with a count in its message: one line to
+    the page and to the window, one file; and once more when `go` has met it again."""
+    said, d = on_window(monkeypatch), game.driver
+    events: list[dict[str, Any]] = []
+    d.add_listener(events.append)
+    met: list[int] = []
+
+    def counted() -> None:
+        met.append(len(met))
+        raise Broken(f"{SAID}, {len(met)} times")
+
+    monkeypatch.setattr(d, "_tend", counted)
+
+    def lines() -> int:
+        return sum(e["event"]["kind"] == fault_mod.HELD_KIND for e in events if "event" in e)
+
+    d.start()
+    _until(lambda: len(met) > 8)
+    assert (lines(), len(said)) == (1, 1)
+    first = [p.read_text(encoding="utf-8") for p in (tmp_path / "saves").glob("*.txt")]
+    assert len(first) == 1 and f"{SAID}, 1 times" in first[0]
+    d.go()
+    was = len(met)
+    _until(lambda: len(met) > was + 5)
+    assert (lines(), len(said)) == (2, 2) and not d.running
+
+
+@pytest.mark.parametrize("driver", ["the server's", "the console's"])
+def test_the_unattended_check_is_within_the_guard(monkeypatch, tmp_path, game, driver):
+    """The welfare check of each round raises: the clock is held and said, between two seconds,
+    and its thread lives."""
+    from freesail.ui import console, server
+
+    monkeypatch.chdir(tmp_path)
+    on_window(monkeypatch)
+    out = io.StringIO()
+    d = game.driver if driver == "the server's" else Console(game.world, out=out)
+    monkeypatch.setattr(server if d is game.driver else console, "check_agents_unattended", raises)
+    thread = threading.Thread(target=d._clock_thread, daemon=True)
+    thread.start()
+    try:
+        _until(lambda: d.fault is not None and d.fault_words)
+        time.sleep(0.3)  # a few rounds more
+        assert thread.is_alive() and not d.fault.part_way
+        assert "between two seconds" in d.fault_words
+        assert d is game.driver or out.getvalue().count(d.fault_words) == 1
+    finally:
+        d._stop.set()
+        thread.join(timeout=5)
+
+
+@pytest.mark.parametrize("met", ["in a tick", "between two"])
+@pytest.mark.parametrize("errors", ["to a file", "gone too"])
+def test_a_window_that_is_gone_keeps_nobody_from_being_told(monkeypatch, game, errors, met):
+    """The server's window cannot be written (its terminal closed under it), nor the error
+    stream with it: the page has its line and its state, the station its words, and the
+    clock's thread lives."""
+    from freesail.ui import server
+
+    class Gone(io.StringIO):
+        def write(self, _text: str) -> int:
+            raise BrokenPipeError("the terminal is closed")
+
+    def closed(_text: str) -> None:
+        raise BrokenPipeError("the terminal is closed")
+
+    game.took(game.station(model_name=WEIGHTS))
+    d, events = game.driver, []
+    d.add_listener(events.append)
+    monkeypatch.setattr(server, "say_to_terminal", closed)
+    if errors == "gone too":
+        monkeypatch.setattr(sys, "stderr", Gone())
+    if met == "in a tick":
+        break_tick(game.world, monkeypatch, "the ship")
+    else:
+        monkeypatch.setattr(d, "_tend", raises)
+    d.start()
+    d.go()
+    _until(lambda: d.fault is not None)
+    time.sleep(0.3)
+    assert d._thread.is_alive()
+    with d.lock:
+        told = [e["event"]["text"] for e in events if e.get("type") == "event"]
+        shown = [e["snapshot"]["driver"].get("fault") for e in events if "snapshot" in e]
+    assert told[-1] == d.fault_words and shown[-1]["words"] == d.fault_words
+    if met == "in a tick":
+        assert "The clock is stopped" in game.turns()["stopped"]
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
+def test_a_clocks_thread_ended_within_a_tick_is_said_at_the_next_word(monkeypatch, tmp_path, game):
+    """An exit raised in the tick ends the clock's thread, which no driver may stop: the World
+    is held, and whatever is asked of the game next writes the fault, and says it once to the
+    page, the window and every station."""
+    said = on_window(monkeypatch)
+    game.took(game.station(model_name=WEIGHTS))
+    d, events = game.driver, []
+    d.add_listener(events.append)
+
+    def leaves(*_a: Any, **_k: Any) -> Any:
+        raise SystemExit
+
+    monkeypatch.setattr(game.world.ship, "step", leaves)
+    d.start()
+    d.go()
+    _until(lambda: not d._thread.is_alive())
+    assert game.world.fault is not None and d.fault is None
+    d.tick(1)
+    words = d.state()["fault"]["words"]
+    assert words.startswith("The clock is stopped") and not d.running
+
+    def lines() -> list[str]:
+        return [e["event"]["text"] for e in events if e.get("type") == "event"]
+
+    assert lines() == [words] and said == [f"FreeSail: {words}"]
+    assert len(list((tmp_path / "saves").glob("freesail-fault-*.txt"))) == 1
+    assert "The clock is stopped" in game.turns()["stopped"]
+    assert game.order("set the jib")["text"] == words
+    assert lines() == [words] * 2 and len(said) == 1
 
 
 def test_a_fault_that_cannot_be_written_is_told_whole_on_the_servers_window(

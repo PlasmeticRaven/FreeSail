@@ -657,7 +657,7 @@ class Driver(FaultKeeper):
 
     def submit(self, text: str) -> Event:
         with self.lock:
-            if self._stopped() and str(text).split()[:1] not in (["save"], ["state"]):
+            if self._stopped() and str(text).lower().split()[:1] not in (["save"], ["state"]):
                 return self._say_fault()  # no order to a world left part-way through a tick
             asked = self._console_query(text)
             if asked is not None:
@@ -1035,6 +1035,7 @@ class Driver(FaultKeeper):
     def _say_fault(self) -> Event:
         """The fault's words to the pages: a line of the driver's to each log pane, never the
         game's log, and the state that keeps them above the page while the fault holds."""
+        first = self._held_now()  # said already, as it was met
         told = Event(
             tick=self.world.clock.tick,
             ship_time=self.world.clock.ship_time,
@@ -1044,8 +1045,9 @@ class Driver(FaultKeeper):
             actor="driver",
             data={},
         )
-        self._emit({"type": "event", "event": event_dict(told)})
-        self.emit_snapshot()
+        if not first:
+            self._emit({"type": "event", "event": event_dict(told)})
+            self.emit_snapshot()
         return told
 
     def _say_on_window(self, text: str) -> None:

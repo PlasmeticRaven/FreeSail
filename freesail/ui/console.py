@@ -67,6 +67,7 @@ Anything else is submitted to the ship as an order.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import queue
 import re
 import sys
@@ -516,26 +517,40 @@ class FaultKeeper:
     def _held_by(self, error: BaseException) -> None:
         """The clock's round raised: a tick, which left the world part-way (the World keeps
         that fault, and never ticks again), or the driver's own part of the round between two
-        ticks, which left it whole. The same fault met again while it holds the clock is not
-        said again."""
+        ticks, which left it whole. While one fault holds the clock nothing more of the
+        driver's own is said, whatever its words: a round raises ten times a second, and `go`
+        has the next one said anew."""
         self.running = False
-        fault = self.world.fault or fault_mod.between(self.world, error)
-        now = self.fault
-        if now is not None and (now.part_way, now.error) == (fault.part_way, fault.error):
+        fault = self.world.fault or self.fault or fault_mod.between(self.world, error)
+        if fault is self.fault:
             return
         path = fault_mod.written(self.world, fault, self._fault_folder())
         self.fault_words = fault_mod.player_words(
             fault, self._fault_place(path) if path is not None else ""
         )
         self.fault = fault  # last, so that whoever sees it has its words
-        if path is None:
-            print(fault.trace, file=sys.stderr, flush=True)  # nowhere else to keep it
-        self._say_on_window(f"FreeSail: {self.fault_words}")
-        for say in (self._tell_stations, self._say_fault):
+
+        def tell_window() -> None:
+            self._say_on_window(f"FreeSail: {self.fault_words}")
+            if path is None:
+                print(fault.trace, file=sys.stderr, flush=True)  # nowhere else to keep it
+
+        # each told whatever the broken second, or a window that is gone, makes of telling
+        # another; the window last, which the game's people do not read
+        for say in (self._tell_stations, self._say_fault, tell_window):
             try:
-                say()  # each told whatever the broken second makes of telling the other
+                say()
             except Exception as e:  # noqa: BLE001
-                print(f"FreeSail: the fault could not be said ({e}).", file=sys.stderr)
+                with contextlib.suppress(Exception):  # the error stream may be gone as well
+                    print(f"FreeSail: the fault could not be said ({e}).", file=sys.stderr)
+
+    def _held_now(self) -> bool:
+        """Whether the World is found stopped by a fault nobody has been told of (the clock's
+        thread ended in the tick by an exit, which no driver catches): held and said now."""
+        if not self._stopped() or self.fault is self.world.fault:
+            return False
+        self._held_by(fault_mod.ClockStopped())
+        return True
 
     def _tell_stations(self) -> None:
         if self._stopped():
@@ -1090,7 +1105,8 @@ class Console(FaultKeeper):
         return Path(self.desk.saves_dir) if self.desk is not None else Path()
 
     def _say_fault(self) -> None:
-        self._print(self.fault_words)
+        if not self._held_now():
+            self._print(self.fault_words)
 
     def _say_on_window(self, text: str) -> None:
         pass  # the console's window is the player's: `_say_fault` says it there
