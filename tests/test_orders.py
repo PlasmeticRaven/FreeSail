@@ -73,12 +73,14 @@ class ok:
     params: dict[str, Any] | None = None  # these keys and values in every start
     text: list[str] = field(default_factory=list)  # substrings of the log line
     data: dict[str, Any] | None = None  # these keys and values in the returned data
+    under: str = ""  # the group of sails set before the order; nothing is set in the others
 
 
 @dataclass
 class no:
     mentions: list[str] = field(default_factory=list)  # substrings of the refusal
     kind: type = OrderError
+    state: str = ""  # said in the test's name, where the same order stands in the table twice
 
 
 F, S, C, B = "frigate", "schooner", "cutter", "brig"
@@ -347,7 +349,18 @@ TABLE: list[tuple[str, str, ok | no]] = [
     (F, "fill away", ok(evo="fill_away", subjects=["ship"])),
     (F, "fill", ok(evo="fill_away")),
     (F, "tack ship on the larboard tack", no(["takes no tack"])),
-    (F, "shorten sail", ok(evo="reef_square", count=3, text=["Shorten sail", "Not done"])),
+    (
+        F,
+        "shorten sail",
+        ok(evo="reef_square", count=3, text=["Shorten sail", "Not done"], under="topsails"),
+    ),
+    # nothing set, as every ship of the table is made: her runner takes every order, and before
+    # the refusal (package 90, the words' follow-up) she was started reefing furled topsails
+    (
+        F,
+        "shorten sail",
+        no(["Could not shorten sail: she has no sail set."], state="nothing set"),
+    ),
     # -- the schooner: a different vocabulary from the same rules --------------
     (S, "set the topsail", ok(evo="set_square", subjects=["fore.topsail"])),
     (S, "set the fore topsail", ok(evo="set_square", subjects=["fore.topsail"])),
@@ -430,7 +443,11 @@ TABLE: list[tuple[str, str, ok | no]] = [
     (S, "tack ship", ok(evo="tack", subjects=["ship"])),
     (S, "wear ship", ok(evo="wear", subjects=["ship"])),
     (S, "heave to on the starboard tack", ok(evo="heave_to", params={"tack": "starboard"})),
-    (S, "shorten sail", ok(evo="reef_square", count=1, text=["Shorten sail"])),
+    (
+        S,
+        "shorten sail",
+        ok(evo="reef_square", count=1, text=["Shorten sail"], under="topsails"),
+    ),
     (S, "set the cro'jack", no(["no such part"], UnknownNounError)),
     (S, "splice the mainbrace", no(["no such part"], UnknownNounError)),
     (S, "splice the fore topsail sheets", no(["sound and rove", "only a parted line is spliced"])),
@@ -661,7 +678,18 @@ TABLE: list[tuple[str, str, ok | no]] = [
     (C, "set the mizzen", no(["no such part as the mizzen"], UnknownNounError)),
     (C, "set the fore topsail", no(["no such part as the fore topsail"], UnknownNounError)),
     (C, "set the fore course", no(["no such part as the fore course"], UnknownNounError)),
-    (C, "set the storm jib", no(["storm jib is unbent", "Bend one first"])),
+    # the lead's nudge 290: a set's refusal names the shift that serves where a sail is bent in its
+    # place; old, "The storm jib is unbent; there is no sail on the yard. Bend one first."
+    (
+        C,
+        "set the storm jib",
+        no(
+            [
+                "storm jib is unbent, in the sail room, with the jib bent in its "
+                "place; 'shift the jib for the storm jib' shifts it"
+            ]
+        ),
+    ),
     (C, "furl the mainsail", no(["gaff sail is not furled"])),
     (C, "reef the mainsail, two reefs", ok(evo="reef_gaff", params={"reefs": 2})),
     (C, "reef the mainsail, four reefs", ok(evo="reef_gaff", params={"reefs": 4})),
@@ -710,7 +738,11 @@ TABLE: list[tuple[str, str, ok | no]] = [
     (C, "wear ship", ok(evo="wear", subjects=["ship"])),
     (C, "gybe", ok(evo="wear", subjects=["ship"], text=["Gybe"])),
     (C, "heave to on the starboard tack", ok(evo="heave_to", params={"tack": "starboard"})),
-    (C, "shorten sail", ok(evo="reef_square", count=1, text=["Shorten sail"])),
+    (
+        C,
+        "shorten sail",
+        ok(evo="reef_square", count=1, text=["Shorten sail"], under="topsails"),
+    ),
     (C, "send down the topgallant mast", ok(evo="send_down_topgallant_masts", subjects=["ship"])),
     (C, "strike the topmast", ok(evo="strike_topmasts", subjects=["ship"])),
     (C, "steer west-north-west", ok(kind="helm.order", text=["WNW (292°)"])),
@@ -803,7 +835,11 @@ TABLE: list[tuple[str, str, ok | no]] = [
     (B, "wear ship", ok(evo="wear", subjects=["ship"])),
     (B, "box haul", ok(evo="boxhaul", subjects=["ship"])),
     (B, "heave to on the starboard tack", ok(evo="heave_to", params={"tack": "starboard"})),
-    (B, "shorten sail", ok(evo="reef_square", count=2, text=["Shorten sail"])),
+    (
+        B,
+        "shorten sail",
+        ok(evo="reef_square", count=2, text=["Shorten sail"], under="topsails"),
+    ),
     (B, "send down the topgallant masts", ok(evo="send_down_topgallant_masts", subjects=["ship"])),
     (B, "send down the royal yards", no(["light yards go down together"])),
     (
@@ -816,9 +852,17 @@ TABLE: list[tuple[str, str, ok | no]] = [
 ]
 
 
-@pytest.mark.parametrize("which,text,expect", TABLE, ids=[f"{w}: {t}" for w, t, _ in TABLE])
+def _row_name(which: str, text: str, expect: ok | no) -> str:
+    state = getattr(expect, "state", "")
+    return f"{which}: {text}" + (f" ({state})" if state else "")
+
+
+@pytest.mark.parametrize("which,text,expect", TABLE, ids=[_row_name(*row) for row in TABLE])
 def test_table(which: str, text: str, expect: ok | no):
     ship, runner = make(which)
+    for sid in ship.groups.get(getattr(expect, "under", ""), ()):
+        if sid in ship.sails:
+            ship.sails[sid].state = SailState.SET
     if isinstance(expect, no):
         with pytest.raises(expect.kind) as info:
             orders.handle(ship, text)

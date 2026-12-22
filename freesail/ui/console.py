@@ -200,12 +200,11 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
     model = fake_mod.narrator()
 
     def save(w: World, reason: str) -> str:
-        p, alone = replay_mod.save_and_say(w, agent_save_path(w))
+        p = replay_mod.save_to_file(w, agent_save_path(w))
         if out is not None:
             # the digest, so a replay of the file can be checked against it (`replay`)
-            said = f"Saved to {p} ({reason}); the log's digest is {w.log.digest()[:16]}. {alone}"
             print(
-                said.strip(),
+                f"Saved to {p} ({reason}); the log's digest is {w.log.digest()[:16]}.",
                 file=out,
                 flush=True,
             )
@@ -730,12 +729,8 @@ class Console:
             if not args:
                 self._print("Say 'save somewhere.json'.")
             else:
-                try:
-                    p, alone = replay_mod.save_and_say(self.world, args[0])
-                except OSError as e:  # said, as the page says it, and the game goes on
-                    self._print(f"Could not write {args[0]}: {e.strerror or e}.")
-                else:
-                    self._print(f"Saved to {p} at tick {self.world.clock.tick}. {alone}".strip())
+                p = replay_mod.save_to_file(self.world, args[0])
+                self._print(f"Saved to {p} at tick {self.world.clock.tick}.")
         elif cmd == "replay":
             anyway = REPLAY_ANYWAY_FLAG in args
             paths = [a for a in args if a != REPLAY_ANYWAY_FLAG]

@@ -546,11 +546,10 @@ class Desk:
 
         path = self.saves_dir / f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        p, alone = replay_mod.save_and_say(world, path)
-        written = str(p)
+        written = str(replay_mod.save_to_file(world, path))
         self.say(
             f"FreeSail: saved to {written} ({reason}); the log's digest is "
-            f"{world.log.digest()[:16]}. {alone}".strip()
+            f"{world.log.digest()[:16]}."
         )
         return written
 
@@ -993,14 +992,13 @@ class Desk:
 
             path = self.saves_dir / f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
             path.parent.mkdir(parents=True, exist_ok=True)
-            p, alone = replay_mod.save_and_say(world, path)
-            written = str(p)
+            written = str(replay_mod.save_to_file(world, path))
             seat.saves.append(written)
             # the digest, so the owner can check a replay of the file against it (the
             # console's `replay` prints the same sixteen characters)
             self.say(
                 f"FreeSail: saved to {written} ({reason}); the log's digest is "
-                f"{world.log.digest()[:16]}. {alone}".strip()
+                f"{world.log.digest()[:16]}."
             )
             return written
 

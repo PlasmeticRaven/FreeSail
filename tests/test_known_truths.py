@@ -2166,7 +2166,7 @@ def test_truth_50_at_three_hundred_times_the_log_shows_hourly_rollups_and_every_
     that has routine lines has exactly one roll-up, closed at the hour, whose count is its
     routine lines; and nothing is dropped. Measured: 29 roll-ups for 29 hours, the day's
     routine lines summed in them (the counts in docs/dev/TuningNotes.md, M4c)."""
-    from freesail.core.events import KEPT_ACTORS, Event, Rollup, kept, rollup
+    from freesail.core.events import KEPT_ACTORS, STATION_ACTORS, Event, Rollup, kept, rollup
 
     world, _, _ = gate_day
     log = world.log.all()
@@ -2175,8 +2175,7 @@ def test_truth_50_at_three_hundred_times_the_log_shows_hourly_rollups_and_every_
     rolls = [x for x in shown if isinstance(x, Rollup)]
     assert lines == [e for e in log if kept(e)]
     assert all(
-        e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS or world.is_station(e.actor)
-        for e in lines
+        e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS | STATION_ACTORS for e in lines
     )
     hours = sorted({e.ship_time.replace(minute=0, second=0) for e in log if not kept(e)})
     assert [r.start for r in rolls] == hours
@@ -3158,7 +3157,13 @@ GATE_5B_SCHOONER_DIGEST = (
     # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2; package 90, fault 81's
     # two belays (above): was 636d72442bc90ccf; package 136, pass 2, the lookout's line
     # (above): was bdb723da75ff6a69
-    "12b707c5f095cb57"
+    # package 90, the waits said as they are and no driver named where she has none (the
+    # lead's nudge 259, items (b) and (f)), words alone: three waits end "..., which waits
+    # for hands." for "..., which the hands are still at." (52201, 54001, 56720), and the
+    # veer at 57323 is "Veered to fifty-nine fathoms." where it went on "; brail up the
+    # spanker.", a sail she has not got; the 791 lines, every tick and kind the same: was
+    # 12b707c5f095cb57 on the trunk `465cf6da`
+    "9fe33b6f0b5c5f79"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4287,7 +4292,12 @@ GATE_5C_CRUISE_DIGEST = (
     # 96ed44410bfc8e9c
     # package 136, pass 2: the lookout's six lines above (GATE_5C_CRUISE_LINES's), every other
     # line, tick and figure the same: was 2d6f7f84bed551da
-    "3072cf0b83a8bee2"
+    # package 90, the waits said as they are (the lead's nudge 259, item (b)), words alone:
+    # the wait at 115208 is "... behind 'wear ship', which waits its turn, and the same
+    # work, which the hands are still at." for "... behind 'wear ship' and the same work,
+    # which the hands are still at."; the 2,274 lines, every tick and kind the same: was
+    # 3072cf0b83a8bee2 on the trunk `465cf6da`
+    "13272069d20d01bd"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4471,7 +4481,14 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 134, the pilot's let-go (GATE_5C_MERCHANT_LINES's seven lines and one belay's
     # words), every moment the same: 2b2a2783387bd7de on its own branch
     # the two together (GATE_5C_MERCHANT_LINES's): was 1523532f018480c4 on the trunk at 136
-    "9af0040e9721e5bb"
+    # package 90, the waits said as they are and no driver named where she has none (the
+    # lead's nudge 259, items (b) and (f)), words alone: three waits end "..., which waits
+    # for hands." for "..., which the hands are still at." (16381, 16573, 57629), and her
+    # two veers, "Veered to forty-four fathoms." (100662) and "Veered to seventy-six
+    # fathoms." (115979), no longer go on "; brail up the spanker.": the topsail schooner
+    # has no driver; the 3,151 lines, every tick and kind the same: was 9af0040e9721e5bb on
+    # the trunk `465cf6da`
+    "a21b864fecdc4cfd"
 )
 
 
@@ -4989,7 +5006,13 @@ GATE_6A_INTENT_DIGEST = (
     # 75517a6246a755f4
     # package 136, pass 2: the lookout's three lines (GATE_6A_INTENT_LINES's), every other line,
     # tick and figure the same: was de33d6ed41f12624
-    "bf2abd9170d3c4b6"
+    # package 90, the waits said as they are and no driver named where she has none (the
+    # lead's nudge 259, items (b) and (f)), words alone: three waits end "..., which waits
+    # for hands." for "..., which the hands are still at." (60441, 85648, 95383), and the
+    # veer at 110353 is "Veered to fifty-one fathoms.", without "; brail up the spanker."
+    # for the schooner has none; the 2,111 lines, every tick and kind the same: was
+    # bf2abd9170d3c4b6 on the trunk `465cf6da`
+    "1aa44ec619c3f289"
 )
 
 
@@ -5240,7 +5263,10 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # words, as GATE_5C_MERCHANT_DIGEST's (her log, the station's lines aside, is the book's
     # line for line): 861c16665c7f8fee on its own branch
     # the two together (GATE_5C_MERCHANT_DIGEST's): was 5ad83f27ccd6e5f9 on the trunk at 136
-    "9753920965f6a76c"
+    # package 90, the lead's nudge 259, items (b) and (f): the merchant passage's three
+    # waits and two veers, as GATE_5C_MERCHANT_DIGEST's, at the same ticks; the 3,163
+    # lines, every tick and kind the same: was 9753920965f6a76c on the trunk `465cf6da`
+    "88a0a82aba8c2504"
 )
 
 

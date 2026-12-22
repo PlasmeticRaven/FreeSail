@@ -6,8 +6,8 @@
 
 A checkpoint (`freesail/core/replay.py`) is a line of JSON, its header, and a pickle. The
 loader admits an exact list of the names a pickle calls (`freesail/core/checkpoint_names.py`,
-`ADMITTED`), and refuses a checkpoint that names another ("it holds a thing of a kind a
-checkpoint may not hold, '...'"). This tool says which names those are, and where in the world each
+`ADMITTED`), and refuses a checkpoint that names another ("the checkpoint names ..., which a
+checkpoint may not hold"). This tool says which names those are, and where in the world each
 is held, without loading the pickle: it walks the pickle's opcodes (`pickletools.genops`),
 following the memo as the loader would, and calls nothing in it. So it may be run on a save
 from anywhere: no class of the file is looked up, nothing of it is built, nothing it names is
