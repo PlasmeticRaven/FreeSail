@@ -596,25 +596,48 @@ nothing on her, and `take in the mainsail` the one order that served.
 
 #### 15.3 X6, a gale
 
-- **A rules-based captain through one gale day** (truth 7-778's scenario, 24 hours):
-  - shortens sail when it blows, her main lateen at minute 52 and her fore at 81, each said;
-  - is never on her beam ends (29.6° at most, in the first hour; as filed it was 12.2 minutes
-    past 40°);
-  - ends under her mizzen lateen, straining, at 1.5 to 2 knots, with her small lateens never bent;
-  - is refused 43 times. Each refused sail order now names one that serves: `shorten sail` (16) the
-    small lateens' shift or `take in the mizzen lateen`, `heave to` (10) `scud`, `set the storm
-    staysails` (4) the shift, `box her off` (1) `wear ship`. The captain's rules give none of them.
+**Corrected on 2026-12-22 after the lead's sailing reader (nudge 306), and measured again with her
+head and her way beside each line. It says what is so on this hash. The engine's follow-up is to
+change it, and it is written again then.** The section as named gave her speed under her mizen as "1.5
+to 2 knots" without saying it was astern, and called orders serving that do not.
+
+- **Following `reduce sail` to its end leaves her going astern, with no end.** It takes in her main,
+  which serves: 5 knots ahead in 20 of wind and 7.5 in 35. Then it takes in her fore, and under her
+  mizen alone she comes up and goes astern. Both files, seed 7:
+
+  | | 20 kn | 35 kn |
+  |---|---|---|
+  | Main in | 72° off, 5.0 ahead | 83° off, 7.5 ahead |
+  | Fore in too | 54 to 68° off, **1.9 astern** | 69 to 98° off, **1.1 to 1.2 astern** |
+  | An hour on, no order | 70° off, 1.4 astern, nothing said | 70° off, 1.6 to 1.8 astern, nothing said |
+  | Then `scud` | 79° off, **1.2 astern**, and told "Scudding before it, the wind on the starboard quarter" | 90° off, 0.9 to 1.2 astern, told the same |
+  | Then `take in the mizen`, `scud` | 165° off, 4.1 ahead | 165° off, 7.1 ahead |
+  | Or `set the foresail`, `wear ship` | 68° off, 3.4 ahead | 68° off, 5.5 ahead |
+
+  **What serves a player there:** `take in the mizen`, then `scud`; or `set the foresail`, then `wear
+  ship`. `scud` alone does not, whatever it says (carried fault 180, the engine's).
+- **A rules-based captain through one gale day** (truth 7-778's scenario, 24 hours, the King's):
+  - begins taking in her main at minute 52 and her fore at 81, each said, and never lies on her beam
+    ends (29.6° at most);
+  - **then lies under her mizen alone, and goes astern the whole of hours 11 to 23** (the lead's
+    reader), her small lateens never bent;
+  - is refused 43 times. Each refused sail order names an order, but not always one that serves
+    from where she lies: `scud`, named by each of the ten refusals of `heave to`, served four times of
+    ten when the reader gave it.
   - No wear is given that day, so fault 95 is not met in it. What a player meets today: a standing
     order that shapes a course can still fire while a manoeuvre that steers her is in hand.
 - **Under her three lateens with no order given:** 9.3 knots heeled 27.5° in 30 knots, 9.4 heeled
   39.8° in 40, and no strain called. `take in the mainsail` serves: 7.8 knots at 15.2° in 30, and
   8.2 at 26.1° in 40.
-- **`reduce sail`** takes in her main, then her fore, and keeps her last sail, **except while a sheet
-  is being trimmed. Until X-9's hash, a player who takes her out in a gale meets this** (§45, the
-  engine's; both her files):
+- **While a sheet is being trimmed, `reduce sail` is refused, and then takes in her fore first** (§45,
+  the engine's; both her files). A player who takes her out in a gale meets this until the
+  follow-up's next naming:
   - Just after `trim sails`, or while the watch trims, `reduce sail` and `shorten sail` are refused
     for up to four minutes (90 to 240 s measured), in words that say the work in hand takes her
-    sails in. It does not. Asked again when it lifts, `reduce sail` takes in her fore first.
+    sails in. It does not.
+  - **What follows when her fore comes in first:** with her main and mizen left, she comes up to 39°
+    off the wind and goes astern at 1.8 to 2.0 knots, and lies so, in 30 and 40 knots of steady
+    wind. A second `reduce sail` then leaves her under her mizen, still going astern.
   - **What serves meanwhile: `belay that`, then `take in the mainsail`.** It served every time.
     `take in the mainsail` alone is accepted every time too, and follows the trim. `belay that`
     and then `reduce sail` was still refused in two cases of four, so it is not the one to use.
@@ -628,12 +651,39 @@ nothing on her, and `take in the mainsail` the one order that served.
     | The trader, 30 kn | 27.8° | 168 s | 341 s |
     | The trader, 40 kn | 40.7° | 177 s | 350 s |
 
-- **Her small lateens:** `set the storm canvas` says none of them is bent and names the shift. `shift
-  the mainsail for the small mainsail` is carried out in about 16 minutes, the yard lowered on
-  deck, and leaves the small sail furled. No order of the gale's sets it for her.
+- **Her small lateens serve her in a gale, and take three quarters of an hour to get.** `set the storm
+  canvas`, with none bent, names the shift. `shift the mainsail for the small mainsail`, and the
+  same for her fore and her mizen, take about 16 minutes each, the yard lowered on deck. **Then `set
+  the storm canvas` sets every small lateen that is bent.** In 35 knots:
+  - the small main alone, set in 151 s beside her large mizen: still astern, 1.7 knots;
+  - all three, set in 148 s: 74° off and 4.3 knots ahead, and `scud` then runs her at 165° off and
+    8.8 to 9.2 knots.
 - **At 40° of heel** (§21): her lee ports are shut from 27.5° or before and her weather guns fire
   high; her work is slowed as at 25°; "On her beam ends" is said, and wakes the captain. No water
   comes in by the heel, and nothing capsizes her.
+
+#### 15.4 Missed stays, as a player meets them
+
+- **Tacked from far off the wind she misses stays.** In 15 knots, from about 107° off: 15 times of 16
+  in the coordinating session's runs, and 12 of 12 in mine (both files, seeds 1 to 6), left lying on
+  the old tack. From 56° to 72° never in the session's 48. In 30 knots with gusts the lead's
+  reader saw her miss once from 66°.
+- **And far off the wind is where the game leaves her:** `full and by` and `trim for close hauled` lay
+  her about 98° off (the owner's X-9). **What serves, from 107° off:** `wear ship`, which brought her
+  round 12 times of 12, 67° off and 6 knots ahead on the new tack; or steer her up to six points
+  and trim, then `tack ship`, 12 of 12.
+- Mended by X-9, the engine's next hash, which gives her figures again.
+
+#### 15.5 Coming to an anchor
+
+- **On 81469f95, as named, she was told her canvas was in when none was.** "Let go the topsail sheets;
+  clew up; haul down the jib", and she has neither. All three lateens stayed set through the let-go,
+  the veering and "Brought up", to the furl's end some 20 minutes on.
+- **Mended on this branch** (a51b4d6a, carried fault 181; §48): "Brail up the foresail and the mainsail.
+  Helm down for SW.", and they are; her mizen brings her head to the wind and is brailed when the
+  cable is veered. The tartanes and the polacres the same, in their own sails' names.
+- **In 30 knots her anchor still comes home,** hundreds of metres, as every ship's does in that road
+  with every sail in.
 
 ### 16. Her rows in the viewer's tests, done (question 3)
 

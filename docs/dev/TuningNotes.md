@@ -44875,7 +44875,7 @@ The engine's follow-up speaks from her rig's own facts (nudges 285 to 298). Each
 
 | Pin | Old | New |
 |---|---|---|
-| `tests/test_xebec.py`, `test_her_heave_to_is_refused_in_words` | "... She will not lie to under her lateens: there is no sail to bring her to." | "... there is no sail to bring her to; 'scud' runs her before the wind instead."; and `scud`, given next, scuds her inside 300 s (148 s measured) |
+| `tests/test_xebec.py`, `test_her_heave_to_is_refused_in_words` | "... She will not lie to under her lateens: there is no sail to bring her to." | "... there is no sail to bring her to; 'scud' runs her before the wind instead."; and `scud`, given next under her three lateens in 15 knots, scuds her: 165 degrees off and 3.2 knots ahead at 300 s, read by her head and her way since nudge 306 (before it, by the line alone) |
 | Truths 7-1020 and 7-1021, the refusal at her last lateen | "... 'shorten sail' leaves it on her; 'take in the mizzen lateen' takes it in." | "... leaves it on her; her sail room holds the small foresail, the small mainsail and the small mizen, each to be bent in its large one's place: 'shift the mainsail for the small mainsail' shifts it; 'take in the mizzen lateen' takes it in."; the shift, given next, is carried out (944 s the King's, 945 the trader), the refusal after it names the foresail's shift, and the take-in is then carried out as before |
 | `tests/test_heave_to_guard.py`, her two rows | the first line above | the second; her way (6.14 and 6.16 knots) and her head (67.5 degrees off) unmoved |
 

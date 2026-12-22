@@ -502,11 +502,12 @@ def test_her_mizen_is_hauled_aft_in_stays_and_eased_as_her_head_crosses_the_wind
 def test_her_heave_to_is_refused_in_words():
     """Xeb-D §5 (the engine's `LATEENS_WILL_NOT_LIE_TO`): under her lateens alone she has no
     head sail to haul to windward and no topsail to lay aback, and `heave to` is refused in
-    words that name the order that serves, `scud`; given next, she bears up and scuds (measured:
-    "Scudding before it, the wind on the starboard quarter" at 148 s, 165 degrees off at 4.06
-    knots 600 s on, on the heave-to guard's road). Old, before the engine's words' follow-up:
-    "... there is no sail to bring her to." and nothing named (her report, §38.5, finding 3)."""
-    from tests.test_known_truths import make, settle
+    words that name the order that serves, `scud`; given next, she bears up and scuds, read by her
+    head and her way and not by the line (measured: 163 degrees off at 3.7 knots at 150 s, 165 at
+    3.2 at 300 and at 600; the line alone was asserted till the lead's nudge 306). Old, before the
+    engine's words' follow-up: "... there is no sail to bring her to." and nothing named (her
+    report, §38.5, finding 3)."""
+    from tests.test_known_truths import knots, make, off_wind, settle
 
     w = make(HER, 292.5, 15.0, 5.0, seed=7)
     settle(w, ["call all hands", "set plain sail", "trim sails"], sail_wait=1800, ticks=600)
@@ -523,6 +524,7 @@ def test_her_heave_to_is_refused_in_words():
     assert w.submit("scud").kind == "order.accepted"
     w.run(300)
     assert [e for e in w.log if e.tick >= t1 and e.kind == "ship.scudding"]
+    assert off_wind(w) >= 150.0 and knots(w) >= 2.5 and w.ship.dyn.u > 0.0
 
 
 # ---------------------------------------------------------------------------
