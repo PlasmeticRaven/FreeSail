@@ -64,6 +64,9 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 135, step 1: the WebGL view's page on a game served (Chromium and the game, 7 s),
     # and the view's payload over the encounter and the Channel observed (11 to 14 s each)
     "test_ship_gl.py": frozenset({"gl_game"}),
+    # package 135, the credits: the harbour served on Falmouth's world and opened in Chromium
+    # (6 s to build), its tab's two tests on it
+    "test_page_credits.py": frozenset({"charted"}),
     "test_view_payload.py": frozenset({"sphere", "observer"}),
     "test_known_truths.py": frozenset(
         {
@@ -353,6 +356,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_known_truths.py::test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_stands_it_down",
         "test_known_truths.py::test_truth_7b_132_a_seated_api_doors_fold_fires_at_the_default_budget_on_a_long_seat",
         "test_director.py::test_the_seat_is_held_at_every_station_of_a_ship_and_for_a_persons_voice",
+        # package 135, the credits: the harbour with no chart in Chromium (3 s alone), placed
+        # with the tab's other browser tests by the lead's nudge 230
+        "test_page_credits.py::test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none",
         # package 59: the maker's proofs (a World made for each) and the harbour in the browser
         "test_harbour.py::test_the_maker_reads_proves_and_saves_in_the_players_place",
         "test_harbour.py::test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip",
@@ -1133,7 +1139,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_is_carried_out",
         # her own two files' truths 7-744 and 7-745 on the gale's road (about nine seconds each)
         "test_shorten_sail_refusal.py::test_truth_7_744_7_745_each_polacre_is_told_what_stands_once"
-        "_her_lateens_are_in",
+        "_her_mizen_lateen_is_in",
         # package 90, the words' follow-up (the lead's nudges 286 and 287), each over the suite's
         # five seconds on three loaded workers, 2026-12-18: the brig on the gale's road hove to
         # (8.8 s); the tartanes' tack shifted and left in 17 kn and put about in 15 (11.9 and
@@ -1143,6 +1149,52 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_its_cause",
         "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"
         "_under_her_lateens",
+        # the lead's nudge 303, the gale's words over the storm line and hove to: by the wind on
+        # every committed file (six to thirty-eight seconds a file; with `every_hull`), and on the
+        # polacres, the cutter, the hermaphrodite brig and the tartane (seven to seventeen on
+        # loaded workers), 2026-12-22
+        "test_shorten_sail_refusal.py::test_on_every_file_over_the_storm_line_the_words_lead_her_to"
+        "_the_end",
+        "test_shorten_sail_refusal.py::test_must_1_a_polacre_running_in_45_knots_is_led_to_her_last"
+        "_sail",
+        "test_shorten_sail_refusal.py::test_must_2_a_polacre_hove_to_keeps_what_she_lies_by_and_is"
+        "_told_it",
+        "test_shorten_sail_refusal.py::test_a_fore_and_after_hove_to_is_not_led_out_of_it",
+        "test_shorten_sail_refusal.py::test_coming_to_her_lateens_are_left_her",
+        "test_shorten_sail_refusal.py::test_should_4_while_her_storm_jib_is_shifted_the_words_go_on",
+        "test_shorten_sail_refusal.py::test_scud_is_named_in_a_gale_and_not_under_it_nor_before_the"
+        "_wind",
+        # the lead's nudges 306 and 307: the lateen ships' road in 20, 30 and 45 kn with every order
+        # named given (two to eight seconds a case on three loaded workers), and a polacre lying
+        # a-try (5.8 s), 2026-12-22
+        "test_shorten_sail_refusal.py::test_a_lateen_ship_is_never_led_into_going_astern_and_each"
+        "_order_named_serves",
+        "test_shorten_sail_refusal.py::test_lying_a_try_her_fore_lateen_comes_in_and_her_mizen_holds"
+        "_her_up",
+        # both polacres' road in a gale's gusts, on more seeds than one (ten to eleven seconds a
+        # case on three loaded workers), and the two dearest of the second reading's (5.6 and
+        # 4.1 s), 2026-12-22
+        "test_shorten_sail_refusal.py::test_in_a_gales_gusts_her_storm_staysail_does_not_free_her"
+        "_fore_lateen",
+        "test_shorten_sail_refusal.py::test_a_jib_alone_forward_is_left_on_her_while_sail_abaft"
+        "_stands",
+        "test_shorten_sail_refusal.py::test_storm_staysails_still_coming_are_not_said_to_be_set",
+        # both tartanes' road in gusts (two to six seconds a case on three loaded workers),
+        # 2026-12-22
+        "test_shorten_sail_refusal.py::test_a_tartanes_mizen_comes_in_before_her_jib_and_she_is"
+        "_not_brought_up_aback",
+        # the second look's roads over the storm line, her last head sail forward kept, 2026-12-22
+        "test_shorten_sail_refusal.py::test_her_last_jib_stays_beside_the_storm_staysail_till_what"
+        "_stands_abaft_is_in",
+        "test_shorten_sail_refusal.py::test_her_last_staysail_forward_gives_place_to_the_storm"
+        "_staysail",
+        "test_shorten_sail_refusal.py::test_a_last_jib_already_drum_tight_is_not_said_to_come_in"
+        "_before_it_goes",
+        "test_shorten_sail_refusal.py::test_the_storm_canvas_goes_up_as_ever_while_she_comes_to",
+        "test_shorten_sail_refusal.py::test_over_the_storm_line_her_last_sail_forward_waits_for"
+        "_what_stands_abaft",
+        "test_shorten_sail_refusal.py::test_a_last_jib_at_its_limit_is_taken_in_with_the_orders"
+        "_that_serve",
     }
 )
 
@@ -1377,6 +1429,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         # package 90, nudge 263: the gale's refusal and its order on every committed file
         "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
         "_is_carried_out",
+        "test_shorten_sail_refusal.py::test_on_every_file_over_the_storm_line_the_words_lead_her_to"
+        "_the_end",
         # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
         # reaches the xebec's two of the committed ships, and each says what sweeps she carries
         # (renamed with her files on the tree, her builder)

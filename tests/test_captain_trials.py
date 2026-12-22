@@ -244,7 +244,12 @@ TRIAL_STATION_GALE_DIGEST = (
     # lines at the same ticks, one text changed: the standing order's `shorten sail` refused at
     # 25124, hove to, ends "..., which it leaves on her; she lies to by the main topsail." for
     # "...; 'take in the main topsail' takes it in.", the topsail she lay by
-    "d9d5429cec85c15f"
+    # Package 90, over the storm line (the lead's nudge 303, must 1), words alone:
+    # d9d5429cec85c15f on the words' hash c8934de7, 1a2908e3c931ca17 now; the same 1750 lines at
+    # the same ticks, two texts changed: the standing order's `shorten sail` refused at 28800 and
+    # 50040 says what she stands under and the order that serves ("...; 'take in the main topsail'
+    # takes it in."), where it gave the list's lines, each already done
+    "1a2908e3c931ca17"
 )
 
 

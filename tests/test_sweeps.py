@@ -2,9 +2,9 @@
 in words.
 
 `out sweeps` and `in sweeps`, with their synonyms (`data/vocabulary.yaml`), are orders the ship
-knows (`orders/sweeps.py`). Working the sweeps is step A7's, so each is refused as the game
-refuses a thing a ship holds and cannot yet work, naming what she carries; a ship that files none
-is told she carries none, a boat that she pulls her oars. Nothing of hers changes.
+knows (`orders/sweeps.py`). Working the sweeps is step A7's, so each is refused as a seaman would
+say it, naming what she carries; a ship that files none is told she carries none, a boat that she
+pulls her oars. Nothing of hers changes.
 
 Her shape is `tests/test_lateen_gale.py`'s (`xebec_shape_doc`): the xebec probe with sixteen
 sweeps, three men to each, on her file and her fit, as the xebec's own file has them.
@@ -26,11 +26,10 @@ from tests.test_lateen_gale import xebec_shape_doc
 VOCAB = load_vocabulary()
 OUT_FORMS = ("out sweeps", *VOCAB.verbs["out sweeps"].synonyms)
 IN_FORMS = ("in sweeps", *VOCAB.verbs["in sweeps"].synonyms)
-NOT_YET = (
-    "working them is not yet in the game, and in a calm she lies at her drift as any sailing "
-    "ship does."
+KEPT_INBOARD = (
+    "Her sixteen sweeps, three men to each, are kept lashed inboard this cruise; in a calm she "
+    "lies at her drift till a wind comes."
 )
-CARRIED = "sixteen sweeps, three men to each"
 
 
 def _world(path):
@@ -50,31 +49,29 @@ def test_the_grammar_knows_the_sweeps_orders_by_the_forms_the_practice_takes():
 
 @pytest.mark.parametrize("order", OUT_FORMS + IN_FORMS)
 def test_a_ship_with_sweeps_is_refused_them_in_words_naming_them(shape_file, order):
-    """The truth of X5's words: each form refused, saying what she carries and that working them
-    is not yet in the game; the refusal its one line, and no work begun."""
+    """The truth of X5's words: each form refused, saying what she carries, that they are kept
+    inboard, and what she does instead, in the world's voice (the lead's nudge 303, should 5); the
+    refusal its one line, and no work begun. Old: "She carries sixteen sweeps, three men to each,
+    but working them is not yet in the game, and in a calm she lies at her drift as any sailing
+    ship does." """
     world = _world(shape_file)
     n0 = len(world.log.all())
     result = world.submit(order)
     assert result.kind == "order.rejected"
-    if order in IN_FORMS:
-        said = f"Her {CARRIED}, are inboard: {NOT_YET}"
-    else:
-        said = f"She carries {CARRIED}, but {NOT_YET}"
-    assert result.text == f"Order not carried out ('{order}'): {said}"
+    assert result.text == f"Order not carried out ('{order}'): {KEPT_INBOARD}"
     world.run(30)
     assert [e.kind for e in world.log.all()[n0:] if e.kind != "clock.bell"] == ["order.rejected"]
 
 
 def test_a_fit_that_ships_no_sweeps_says_so(tmp_path):
-    """Her file with sweeps, her fit with none: she carries none as she is fitted."""
+    """Her file with sweeps, her fit with none: she carries none as she is fitted. Old: "She
+    carries no sweeps as she is fitted: her fit '...' lists none." """
     doc = xebec_shape_doc()
     for fit in doc["armament"]["fits"].values():
         del fit["sweeps"]
-    fit_name = next(iter(doc["armament"]["fits"]))
     result = _world(write_ship(doc, tmp_path, "no-sweeps")).submit("out sweeps")
     assert result.text == (
-        "Order not carried out ('out sweeps'): She carries no sweeps as she is fitted: her fit "
-        f"'{fit_name}' lists none."
+        "Order not carried out ('out sweeps'): She carries no sweeps as she is now fitted."
     )
 
 
@@ -105,13 +102,13 @@ def test_every_committed_ship_says_what_sweeps_she_carries(path):
     elif getattr(world.ship.spec, "oars", None) is not None:
         said = "She carries no sweeps: a boat pulls her oars ('give way')."
     else:
-        said = "She carries no sweeps: her file lists none."
+        said = "She carries no sweeps."
     assert result.text == f"Order not carried out ('out sweeps'): {said}"
 
 
-def test_sweeps_of_none_with_no_fit_say_her_file_lists_none():
+def test_sweeps_of_none_with_no_fit_say_she_carries_none():
     """The reader's minor finding on the words' hash: a `sweeps:` section of none with no fit says
-    her file lists none, as a file with no section does. Before, it was told "She carries no sweeps
+    she carries none, as a file with no section does. Before, it was told "She carries no sweeps
     as she is fitted: her fit '' lists none.", naming a fit she has not. No file the game loads
     reaches it today (the schema refuses sweeps of none: "the sweeps want a number, the men at
     each, a thrust, a power and hours over nought"), so the order's own reading is given a ship that
@@ -131,4 +128,4 @@ def test_sweeps_of_none_with_no_fit_say_her_file_lists_none():
     )
     with pytest.raises(OrderError) as refused:
         sweeps.execute(ship, order)
-    assert str(refused.value) == "She carries no sweeps: her file lists none."
+    assert str(refused.value) == "She carries no sweeps."

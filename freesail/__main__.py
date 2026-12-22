@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
             setattr(args, name, str(Path(value).expanduser().resolve()))
     os.chdir(ROOT)
 
-    import uvicorn
+    import uvicorn  # noqa: F401  (missing, said before a game is made; run in `run_server`)
 
     from freesail.core.world import Scenario, World
     from freesail.ui.console import DEFAULT_SEED
@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         print(taken, flush=True)
     if not args.no_browser and srv.get("open_browser", True):
         threading.Timer(1.5, webbrowser.open, args=(page,)).start()
-    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    server.run_server(app, args.host, args.port)
     return 0
 
 

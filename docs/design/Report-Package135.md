@@ -1884,3 +1884,297 @@ The keys page and the plan carry nudge 208's rulings on `pkg-135-plan`, at 8c825
   step reads its part's setting there, beside its switch, and no step comes back. Placed after
   step 9 instead, the step would reopen six parts and stand before the owner's word on the
   default view.
+
+# Package 135, the credits hash's second pass: the chart's words from the harbour's state (report)
+
+The pilot's builder, 12 December 2026, for the lead. The brief is the lead's nudge 241, one
+list for the tab at fa7cf2c6, with nudges 242 and 243 on the game's own licence. Step 2's tiers
+run undisturbed meanwhile, and step 3's rulings come first; the tab's tiers come last (section
+0). The credits hash's first report follows this one, unchanged.
+
+## 0. The hash, and what is owed
+
+- **The commits on `pkg-135-credits`,** on the first pass's report (0902552a):
+  - e7205529: nudge 241's mends, A1 to B4, with their tests;
+  - 526c1eaa: the trunk at 9ea0942e merged in, as nudge 243 asks: the game's `LICENSE`, the
+    README's section on it and `pyproject.toml`'s licence came in, and nothing met;
+  - 068bf3b5: the game's own licence in the tab and the download (nudges 242 and 243);
+  - this report is the commit after 068bf3b5, and nothing else.
+- **`git diff --stat 9ea0942e 068bf3b5`** names the first pass's files and three more, each ruled
+  in by name: `freesail/ui/harbour.py` (B2's one field), `tools/bundle.py` and
+  `tests/test_downloads.py` (A3, and nudge 243 with them).
+
+  ```
+  README.md                        |   2 +-
+  client/harbour.html              |  23 ++++
+  client/harbour.js                |  44 ++++++++
+  client/style.css                 |   5 +
+  docs/design/Report-Package135.md | 135 +++++++++++++++++++++++
+  docs/primer/01-the-ship.md       |   2 +-
+  freesail/ui/harbour.py           |   5 +
+  tests/conftest.py                |   6 +
+  tests/test_downloads.py          |  59 +++++++++-
+  tests/test_harbour.py            |   2 +-
+  tests/test_page_credits.py       | 331 ++++++++++++++++++++++++++++++++++++++++++++++
+  tools/bundle.py                  |  29 +++--
+  12 files changed, 627 insertions(+), 16 deletions(-)
+  ```
+
+- **The rules' fingerprint moves:** 381903ddecbc68dc on the trunk at 9ea0942e, 8b4251fcd86eeadf
+  on 068bf3b5. It hashes every module under `freesail/`, and `freesail/ui/harbour.py` gains the
+  one field. No rule of play changes: a save made on the trunk loads here, its stamp told apart.
+- **Tiers: owed, and not run here yet.** By the order of nudges 241 and 243 they come after step
+  3's, by themselves unless 3b is ready by then. This push is a safe copy, its cloud run
+  cancelled. What has run, by the file, is in section 6.
+
+## 1. A1 and B2: the chart's words from the harbour's own state
+
+- **The field:** `Harbour.game_state` (`freesail/ui/harbour.py`) gains `chart_sources`: the words
+  the chart names its sources by (the manifest's `attribution`, as `/api/chart` serves it), or
+  None where the world has no chart. Whether there is a chart is the world's own to say.
+- **The tab** reads that field from `/api/harbour/state`, which the page already reads every 1.5
+  s. It asks for neither `/api/state` nor `/api/chart`.
+  - On fa7cf2c6 it asked `/api/state` and then, where the state had a reckoning, `/api/chart`:
+    4,313,883 bytes as JSON on Falmouth, for 835 bytes of words.
+  - The field is those 835 bytes in each reading of the harbour's state.
+- **A1:** a world with a position and no chart region has a reckoning and no chart. On
+  fa7cf2c6 the tab took the reckoning for a chart, asked for it, was answered 404 and showed "The
+  chart's sources could not be read: ...". It now says the game has no chart.
+- **The words with no chart** were "This game has no chart: she sails the open plane, so no
+  chart's data are shown in it and no chart's sources are named." A position alone is not the
+  open plane, so they are now "This game has no chart, so it shows no chart's data and names no
+  chart's sources."
+- **The pins B2 moves** are all in `tests/test_page_credits.py`, old beside new:
+
+| The pin | fa7cf2c6 | Now |
+|---|---|---|
+| what the tab asks for | `len(asked) == 1`: `/api/chart`, once | `asked == []`: neither `/api/chart` nor `/api/state` |
+| where markup is planted | `/api/chart`'s `attribution` | `/api/harbour/state`'s `game.chart_sources` |
+| a world with no chart | started=False, a plain world, one case | three cases, below; the same name |
+
+## 2. A2: a failure said in the game's words
+
+- On fa7cf2c6 a failure showed the machine's words after "The chart's sources could not be
+  read: ", such as "Failed to fetch" and "Unexpected token '<', "<html>Bad "... is not valid JSON".
+- Now it says "The chart's sources couldn't be read just now. Open the tab again to ask for them
+  once more." Choosing the tab again asks again.
+- Once refused, the tab does not fill itself from the next reading of the state. The words say to
+  open it again, so that is the road, as the order has it.
+
+## 3. A3, and the game's own licence (nudges 241, 242 and 243)
+
+- **The licences' texts go with the download by that folder:** `GAME_DIRS` gains
+  `docs/references/licences` (six files). The download carries them at
+  `game/docs/references/licences/`.
+  - The chart's manifest already names each text by that path (`licence_text`), and the tides'
+    file names its own the same way, so the manifest's word is now true in the download too.
+- **The tab's sentence** names one place, true in both: "each licence's own text is kept among
+  the game's files, in docs/references/licences: in the game's repository, and in the download's
+  game folder."
+- **The game's own** (nudge 243): the tab now says "FreeSail is free to play, study, change and
+  share for any purpose that is not commercial, under the PolyForm Noncommercial License 1.0.0.
+  Its terms, and the notice that goes with them, are in the file LICENSE that comes with the
+  game. It is not to be sold or used commercially without the leave of the FreeSail authors."
+  There is nothing of MIT and nothing of `pyproject.toml`.
+- **The download** carries `LICENSE` among the game's files, beside the README
+  (`GAME_FILES`). Its `LICENCES.txt` says "FreeSail itself: the game in game/, under the PolyForm
+  Noncommercial License 1.0.0. Its terms and its notice are the file LICENSE beside the game's
+  README, in game/." That replaces "under the MIT licence its pyproject.toml names".
+  - Its head now says that the game's own licence, and the chart's and the tides' sources', go
+    with the game, not in `licences/`.
+- **No file gains a licence header,** and `pyproject.toml` is the trunk's.
+
+## 4. B1, B3 and B4
+
+- **B1:** with no game in play the tab says "No game is in play. Begin one, and the sources of
+  its chart are named here."
+- **B3:** the note at the head is "The sources the game is built from. They're named here so that
+  they stay out of the way of play." The fonts' sentence is "The letters are drawn in your
+  computer's own fonts."
+- **B4, whether the words follow a game changed with the tab left open:**
+  - on fa7cf2c6, no: they were asked once when the tab was opened and kept until it was opened
+    again;
+  - now, yes: while the tab is open and read, each reading of the harbour's state sets its words
+    again. A game begun or ended under it is said within one reading, 1.5 s. The test below
+    begins one and ends one with the tab left open.
+
+## 5. Fault 114 is not this hash's
+
+The arrow keys between the tabs, and saying to a screen reader which tab is chosen, are for the
+next hash that touches the harbour's head, likely 3b. They are planned there and not built here.
+
+## 6. The tests, old beside new
+
+- **`tests/test_page_credits.py`,** seven tests, run whole here with `--slow`:
+  - the tab read by the keyboard, as served: the words whole, nothing asked of the chart or of
+    the game page's state, and the notices' new words (MIT and `pyproject` absent);
+  - markup planted in the state's words is shown as text;
+  - a world with no chart says so and asks for none, in three cases. Each case then changes the
+    game with the tab left open (B4):
+    - no game in play: begin a bare cutter, and the words follow to "has no chart";
+    - a game on the open plane: end it, and they follow to "No game is in play.";
+    - a game with a position alone (A1): the same;
+  - a failure to read the words, in two cases (A2): no answer at all, and an answer of HTML, not
+    JSON. Each is said in the game's words, then read once the tab is chosen again.
+- **On the new tree:** 7 passed. The three no-chart cases take 5.4 to 5.7 s each and are already
+  in the slow tier by their name's listing in `tests/conftest.py`. The failure's two use
+  `charted`, slow by its fixture. `tests/conftest.py` does not change.
+- **On fa7cf2c6's `client/harbour.js`, `client/harbour.html` and `freesail/ui/harbour.py`, with
+  these tests:** all 7 fail, each for its item:
+  - the tab read by the keyboard: `pyproject` among the notices;
+  - planted markup: the words are the chart's, unplanted, because the tab read `/api/chart`;
+  - no game in play: "No game is in play." is not in the old words;
+  - the open plane: the words did not follow the ended game in 20 s;
+  - a position alone: refused, after asking `/api/chart` and being answered 404;
+  - no answer: "The chart's sources could not be read: Failed to fetch";
+  - an answer of HTML: "...: Unexpected token '<', "<html>Bad "... is not valid JSON".
+- **`tests/test_downloads.py`, truth 7-801,** two tests:
+  - the download ships the game by its rule: every licence text that the chart's manifest and
+    the tides name, by that name, is among its files; and its `LICENCES.txt` names the folder,
+    the game's licence and the file;
+  - new: the game's own licence ships, and nothing of the game says MIT. `LICENSE` is in the
+    bundle's list, and the trunk's file is the PolyForm licence. No text of the game a download
+    ships (the served pages among them), no start page or launcher at its top, and not its
+    `LICENCES.txt` says MIT as a word.
+    - The libraries' own notices are their files, copied whole into the download's
+      `licences/` at the build. They are not among these, and the test leaves them alone.
+  - Both pass. Run against older bundlers:
+    - fa7cf2c6's: the first fails, because five of the named texts are not among the files;
+    - e7205529's (A3 built, before nudge 243): the first fails on `LICENCES.txt`'s words, and
+      the second on `LICENSE` missing;
+    - with `LICENSE` alone taken out of `GAME_FILES`: the second fails on it.
+
+# Package 135, the credits hash: the chart's sources in a tab of the harbour (report)
+
+The pilot's builder, 11 December 2026, for the lead. The brief is the lead's nudge 230: the tab
+ruled as the plan proposed it (`pkg-135-plan` at 7470f528, section 12), after the owner's word in
+nudge 228 that the chart's sources go off the chart. The line on the chart (`pkg-135-attribution`
+at 97d17b2d) is neither merged nor reworked. This report follows the keys hash's, at the end of
+this file.
+
+## 0. The three files the card did not name, ruled in
+
+- **Stopped at 84b6ded6, and ruled in since.** A sixth tab fails a test of the trunk's:
+  `test_the_primer_and_the_readme_name_the_tabs_and_the_first_game_the_page_has` in
+  `tests/test_harbour.py` (package 96b, step 11) asserts the page's tab buttons are the five and
+  that `README.md` and `docs/primer/01-the-ship.md` name each tab in bold. The lead ruled the
+  three in by name in nudge 233, as asked, and no wider. This hash changes them so:
+  - `tests/test_harbour.py`: that test's list of tabs gains `"credits"`, and nothing else in the
+    file moves. The pin moves with the page, and nothing is loosened;
+  - `README.md`: one clause after **settings**: "**credits**, the chart's sources and the
+    game's notices, kept out of the way of play";
+  - `docs/primer/01-the-ship.md`: one sentence after the settings tab's: "**credits** names
+    what the chart is built from and the game's notices, out of the way of play".
+- **Both files keep their own form.** Each harbour paragraph there is one long line already, and
+  the clause and the sentence go into it as the other tabs' do. They are not rewrapped.
+
+## 1. What the tab is, as built
+
+- **A sixth tab, `credits`, after `settings`,** a button as the other five are, reached by the
+  keyboard the same way (Tab to it, Enter to open). Nothing new on the game's page; its header's
+  `harbour` link already opens the harbour.
+- **The focus that can be seen is the browser's own ring,** as the other five tabs have it. No
+  rule of `client/style.css` was added for it: measured in Chromium, the credits button has an
+  outline of 1 px or more (not `none`) when it is reached by Tab. The test asserts it.
+- **The chart's sources, whole, as `/api/chart` serves them,** set as text (`textContent`), never
+  as markup, and never copied into the page. The tab follows the served words, so the chart
+  session's word on the licences comes with no change here.
+- **When it asks.** The tab asks when it is opened, and again when it is opened after the game
+  in play has changed. It asks `/api/chart` only when the game's state has a reckoning, as the
+  game's page asks (`client/map.js`, `askChart`). A world without a chart answers that route
+  with a 404, which Chromium writes to the console as an error. Every scenario of the game has
+  both a reckoning and a chart, or neither: measured over all 49 files of `data/scenarios` (46
+  with both, 3 with neither). A world with a position given and no chart named would have the
+  one without the other; the game's page would ask in vain then, as the tab would. That is the
+  trunk's, and no scenario is such.
+- **A game with no chart** opens the tab and says so: she sails the open plane, so no chart's
+  data are shown and no chart's sources are named. The licences' place and the game's own
+  notices stand either way.
+- **The page's style:** `.harbour .credits` and its headings and paragraphs, and the served
+  words kept as they are written (`white-space: pre-wrap`, `overflow-wrap: anywhere`, so a long
+  address breaks at the panel's edge).
+
+## 2. The game's other notices: which the game has, and where I looked
+
+- **The game's own licence: MIT.** `pyproject.toml` says `license = { text = "MIT" }`. The tab
+  says so. The download says the same in its `LICENCES.txt` (`tools/bundle.py`, package 130).
+- **No licence file in the repository.** There is no `LICENSE`, `COPYING` or `NOTICE` file at
+  the root or elsewhere. The MIT licence asks that its notice, with the holder's name, go with
+  every copy. Whose name and which year are the owner's to say, and no file of mine.
+- **Third-party code or fonts on the pages: none.** `client/` is 16 files, all the game's own.
+  None names a licence or a copyright; none has an `@font-face` rule; no file is fetched from
+  another server (the client's own rule: no `https://`, no `cdn`). The type is the reader's
+  system fonts. The tab says so.
+- **What the download carries:** Python (python-build-standalone) and the libraries the game
+  runs on, each with its licence, in the download's `licences/` folder, listed in its
+  `LICENCES.txt` (`tools/bundle.py`). The tab says so and does not copy them: they are the
+  download's, and the game's page from the repository carries none of them.
+- **The licences' texts in the repository:** `docs/references/licences` holds `cc-by-4.0.txt`,
+  `gebco-terms-of-use.md`, `licence-ouverte-2.0.md`, `ogl-3.0.md` and `shom-ign-histolitt.md`.
+  The tab names the folder and the manifest's sources, where each source's licence is named.
+
+## 3. Each licence named in the served words: owed after the chart's merge
+
+- **On the trunk today the served words name no licence.** They name GEBCO's grid and
+  EMODnet's DTM, with no licence beside either.
+- **Measured on the chart session's manifest (its hash eb163ca7):** with its
+  `data/charts/manifest.yaml` put in this tree for the run and taken out after, the three tests
+  pass, and the tab shows its words whole. By source, from that manifest's `sources`:
+
+| Source | Its licence (the manifest's `licence_name`) | Named in the served words? |
+|---|---|---|
+| GEBCO_2025 Grid | public domain | **No**: the citation only |
+| EMODnet DTM 2024 | Creative Commons Attribution 4.0 International | Yes, with the change made |
+| Copernicus DEM GLO-30 | COP-DEM-GLO-30-F, Full, Free & Open | **No**: its notice only |
+| SHOM HOMONIM | Licence Ouverte 2.0 | Not used: "not fetched in this build" |
+| SHOM-IGN Histolitt | per-source permission | Not used: "not fetched in this build" |
+
+- **So two sources in use go with their licence unnamed: GEBCO's and the Copernicus DEM's.**
+  The two SHOM sources are not in the tiles, so their absence is right. Each name is one clause
+  in the manifest's `attribution`, the chart session's; this tab shows it when it is there.
+- **Owed:** the check on the trunk once the chart's hash is merged, as the lead's word says. It
+  needs no change here, since the tab shows whatever `/api/chart` serves.
+
+## 4. The gate, item by item
+
+- **The words set as text, with a test planting a tag.**
+  `test_markup_in_the_served_words_is_shown_as_text_and_never_made_or_run` routes `/api/chart`
+  and puts before its words a bold tag with an id, an image with an `onerror`, a closing tag
+  and a script. The tab shows those very characters, makes no element, and no `#planted` is in
+  the page. With `innerHTML` put for `textContent`, the test fails: measured, then restored.
+- **A harbour whose world has no chart:**
+  `test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none` serves the harbour's own
+  no-game world (the plane). The tab opens, says so, names the game's notices, asks
+  `/api/chart` nothing, and the console has no error. With the reckoning's check taken out, the
+  test fails: the tab asks the chart, the route answers 404, and the tab is refused. Measured,
+  then restored.
+- **No sleep in a test.** The tests wait on the page's own signs by `wait_for_function`: the
+  harbour's `ready`, then the tab's state (`harbour.credits`: "asking", then "read" or
+  "refused"). The first build of the tests waited for the server's start with a sleep in a
+  loop, as `tests/test_harbour.py` and `tests/test_pictures.py` do; that is mended at its
+  cause in this hash (fa7cf2c6). The test binds the socket and listens before the server's
+  thread starts, and hands it to the server (`uvicorn.Server.run(sockets=...)`), so the
+  browser's first request waits in the socket's queue until the server takes it. Nothing
+  waits for the start, and the port is no longer found free and bound again. The three tests
+  ran three times on it, all passing (the keyboard's test 6.4 to 6.6 s, its fixture 5.2 to
+  5.6 s, the no-chart test 2.7 to 3.9 s, the markup test 2.1 to 2.3 s). Both mutations above
+  were measured again on it.
+- **Reached by the keyboard, with a visible focus.**
+  `test_the_credits_set_down_the_charts_sources_as_served_reached_by_the_keyboard` puts the
+  focus on settings, presses Tab and Enter, and asserts the credits button has the focus, a
+  visible outline, and its page open; the words are the served words whole, no element among
+  them, one request of `/api/chart`, and no console error.
+- **The browser tests in the slow list by `tests/conftest.py`:** the Falmouth harbour's
+  fixture (`charted`, 5.2 to 6.1 s to build) in `DAY_FIXTURES`, so its two tests go slow with
+  it; the no-chart test (2.7 to 3.9 s alone) in `SLOW_TESTS` by name, placed with the tab's
+  other two by the lead's ruling. `tests/test_conftest_lists.py` passes. The fast tier leaves
+  the three out, and `-m slow --slow` runs them.
+- **Both tiers whole on the hash itself** (fa7cf2c6), run here:
+  - the fast tier, every test file in 17 runs of 13 files: 10,631 tests, 10,630 passed and 1
+    xfailed, the trunk's own mark (`test_agents`, an empty reply at an urgent event);
+  - the slow tier, `-m slow --slow`, file by file: 837 tests, 828 passed and 9 xfailed, each
+    the trunk's own mark (the catalogue's backing and filling, and eight of the known truths);
+  - then every test that opens Chromium, collected and run together: 55 of 55 passed;
+  - no test failed, erred or was skipped. The container restarted once while they ran: the
+    slow file in hand, `tests/test_range_audit.py`, was cut off and run again whole. No file
+    was run again after a failure.

@@ -525,13 +525,20 @@ class Runner:
     # -- the contract --------------------------------------------------------
 
     def refusal(
-        self, ship: Ship, evolution_id: str, subject_id: str, params: dict[str, Any] | None = None
+        self,
+        ship: Ship,
+        evolution_id: str,
+        subject_id: str,
+        params: dict[str, Any] | None = None,
+        now: bool = False,
     ) -> str | None:
         """The words `start` would refuse this order in before queueing or beginning it (no such
         work, it does not apply here, or the hands it names are too few for it, `_check_party`),
         or None; nothing is started, counted or said. Read by an order that starts other work for
         it first (a heave-to's lying-to canvas, `orders.verbs`; the lead's nudge 188), so that
-        nothing is left started for an order refused."""
+        nothing is left started for an order refused. With `now`, the words it would be refused in
+        as it began at once, its own preconditions read too: for words that name an order by
+        whether it would be done (`orders.storm`; the lead's nudge 303)."""
         evo = registry.get(evolution_id)
         if evo is None:
             return f"There is no such evolution as '{evolution_id}'."
@@ -553,6 +560,8 @@ class Runner:
             return str(e)
         except hands.CrewRequestError as e:
             return f"{evolution_id}: {e}"
+        if now:
+            return self._failing_condition(ship, inst, evo.preconditions + evo.requires)
         return None
 
     def start(
