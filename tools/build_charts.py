@@ -35,8 +35,8 @@ that are built. The steps of a region's build, as the study lists them:
    2 and 3), a per-tile minimum depth, and the 0.25° feature index.
 5. **Write** the tiles, then the coast as drawn from the tiles just written
    (`tools/build_coast.py`, package 147, step 3: the datum's line), the manifest with the
-   attribution block (sent to the page in `/api/chart`'s answer, for the game's credits
-   section, not yet built: the lead's fault 98), and a report.
+   attribution block (sent to the page in `/api/chart`'s answer, and shown in the credits
+   tab of the game's harbour), and a report.
 
 The tiles are `tiles/<level>/<south_sec>_<west_sec>.npz`, named by their south-west
 corner in integer arc-seconds (an integer at every level, since a tile's span is 512
@@ -232,12 +232,17 @@ SOURCES: dict[str, dict[str, Any]] = {
         "name": "Shom, Références Altimétriques Maritimes (RAM), 2025 edition",
         "licence": "Licence-Ouverte-2.0",
         "licence_text": "docs/references/licences/licence-ouverte-2.0.md",
+        # the citation in the form Shom's catalogue record asks for, and the date of the last
+        # update, which the Licence Ouverte asks for: that record's revision date
+        # (services.data.shom.fr, the record MAREE_COURANTS_RAM, read 2026-12-22)
         "attribution": (
-            "Shom, Références Altimétriques Maritimes (RAM), 2025 edition, Licence Ouverte "
-            "2.0; changed here: the French gauges' mean levels taken for the tide."
+            "Shom, 2025. Références Altimétriques Maritimes, "
+            "https://dx.doi.org/10.17183/MAREE_COURANTS_RAM (the RAM, 2025 edition), last "
+            "updated 6 June 2024 by its record in Shom's catalogue, Licence Ouverte 2.0; "
+            "changed here: the French gauges' mean levels taken for the tide."
         ),
         "datum": "chart datum (zéro hydrographique)",
-        "home": "https://www.data.gouv.fr/fr/datasets/references-altimetriques-maritimes-ram/",
+        "home": "https://dx.doi.org/10.17183/MAREE_COURANTS_RAM",
         "used_for": ["the French gauges' mean levels in data/tides/constituents.yaml"],
         "held": "held by hand in data/tides/constituents.yaml (read 2026-10-09 and 2026-10-10)",
     },
@@ -293,8 +298,8 @@ def source_record(sid: str, fetched: list[dict[str, Any]], status: str | None = 
 MANIFEST_HEAD = (
     "# The chart data's manifest (spec M5 §10; C §5.2), written by tools/build_charts.py.\n"
     "# Every source with its licence, attribution, URL, retrieval date and checksum; the\n"
-    "# regions and their tiles; the attribution block, sent in /api/chart's answer for the\n"
-    "# game's credits section (not yet built: fault 98). build_hash: the hash of the last\n"
+    "# regions and their tiles; the attribution block, sent in /api/chart's answer and shown\n"
+    "# in the credits tab of the game's harbour. build_hash: the hash of the last\n"
     "# FULL build by this tool (its code, the features, the overrides and the sources'\n"
     "# fetches); a heights build leaves it.\n"
 )
@@ -302,8 +307,8 @@ MANIFEST_HEAD = (
 
 def attribution_text() -> str:
     """The attribution block (the manifest's `attribution`, sent to the client in
-    `/api/chart`'s answer, for the game's credits section, not yet built: the lead's fault
-    98, the owner's word of 2026-12-11): the sources the
+    `/api/chart`'s answer and shown in the credits tab of the game's harbour, by the owner's
+    word of 2026-12-11): the sources the
     chart's data are made from, the period sources, and (package 147) the land's height
     model's notice and the liability sentence its licence requires in the notice the data
     go out under."""

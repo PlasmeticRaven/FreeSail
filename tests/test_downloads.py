@@ -253,6 +253,13 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
     # chart's builder read its terms on 22 December 2026 and found no open-data terms)
     assert "open-data terms" not in flat and "open-data terms" not in tab
     assert "no leave has been asked" in flat and "no leave has been asked" in tab
+    # what is to be done with those figures, decided on 22 December 2026 (old: "whether to ask
+    # it or to replace them is not yet decided"), with no promise that all of them can be
+    for words in (flat, tab):
+        assert "restrict the reuse of its content and data" in words
+        assert "replaced, wherever that can be done, by levels worked from openly" in words
+        assert "openly licensed observations" in words
+        assert "not yet decided" not in words
     # nor does its opening say that source's licence goes with the game: only those of the
     # sources named in the manifest do
     assert "the tides' sources, which go with the game" not in flat

@@ -8,7 +8,8 @@ MB, is never fetched for a sentence), and the harbour's sixth tab, `credits`, se
 whole, as text, with the game's own notices; nothing of them stands on the ship's page while
 she sails. The tab is a button among the harbour's tabs, reached by the keyboard as they are,
 with a focus that can be seen. A game with no chart says so, whether she sails the open plane
-or has a position and no chart region (A1); with no game in play the tab says that (B1); the
+or has a position and no chart region (A1); with no game in play the tab says that (B1); that no
+source in use is left out of the words is held, with no browser, by `tests/test_credits.py`; the
 words follow the game begun or ended with the tab left open (B4); and a failure to read them is
 said in the game's words and asked again by opening the tab again, never in the machine's (A2).
 
@@ -203,6 +204,7 @@ def test_the_credits_set_down_the_charts_sources_as_served_reached_by_the_keyboa
         assert "under the PolyForm Noncommercial License 1.0.0" in notices
         assert "are in the file LICENSE that comes with the game" in notices
         assert "not to be sold or used commercially without the leave of the FreeSail" in notices
+        assert "the chart's data, and the libraries a download carries, are the work" in notices
         assert "MIT" not in notices and "pyproject" not in notices
         assert "The sources the game is built from." in got["notices"]
         assert "The letters are drawn in your computer's own fonts." in got["notices"]

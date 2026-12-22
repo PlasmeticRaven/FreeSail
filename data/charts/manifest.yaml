@@ -1,7 +1,7 @@
 # The chart data's manifest (spec M5 §10; C §5.2), written by tools/build_charts.py.
 # Every source with its licence, attribution, URL, retrieval date and checksum; the
-# regions and their tiles; the attribution block, sent in /api/chart's answer for the
-# game's credits section (not yet built: fault 98). build_hash: the hash of the last
+# regions and their tiles; the attribution block, sent in /api/chart's answer and shown
+# in the credits tab of the game's harbour. build_hash: the hash of the last
 # FULL build by this tool (its code, the features, the overrides and the sources'
 # fetches); a heights build leaves it.
 format: 1
@@ -17027,10 +17027,11 @@ sources:
     licence: Licence-Ouverte-2.0
     licence_name: Licence Ouverte / Open Licence 2.0 (Etalab)
     licence_text: docs/references/licences/licence-ouverte-2.0.md
-    attribution: 'Shom, Références Altimétriques Maritimes (RAM), 2025 edition, Licence Ouverte 2.0; changed
-      here: the French gauges'' mean levels taken for the tide.'
+    attribution: 'Shom, 2025. Références Altimétriques Maritimes, https://dx.doi.org/10.17183/MAREE_COURANTS_RAM
+      (the RAM, 2025 edition), last updated 6 June 2024 by its record in Shom''s catalogue, Licence Ouverte
+      2.0; changed here: the French gauges'' mean levels taken for the tide.'
     datum: chart datum (zéro hydrographique)
-    home: https://www.data.gouv.fr/fr/datasets/references-altimetriques-maritimes-ram/
+    home: https://dx.doi.org/10.17183/MAREE_COURANTS_RAM
     used_for:
     - the French gauges' mean levels in data/tides/constituents.yaml
     fetched: []
@@ -17064,10 +17065,12 @@ attribution: 'Chart data built from open sources, not for navigation. GEBCO Comp
   F. (2019): TICON: TIdal CONstants based on GESLA sea-level records from globally located tide gauges,
   PANGAEA, https://doi.org/10.1594/PANGAEA.896587, licensed under the Creative Commons Attribution 4.0
   International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/); changed here: selected
-  gauges'' constants interpolated between the gauges. Shom, Références Altimétriques Maritimes (RAM),
-  2025 edition, Licence Ouverte 2.0; changed here: the French gauges'' mean levels taken for the tide.
-  The period features and patches are transcribed from the charts and pilots named in data/charts/features
-  and data/charts/overrides, out of copyright by their age; their scans are not distributed here.'
+  gauges'' constants interpolated between the gauges. Shom, 2025. Références Altimétriques Maritimes,
+  https://dx.doi.org/10.17183/MAREE_COURANTS_RAM (the RAM, 2025 edition), last updated 6 June 2024 by
+  its record in Shom''s catalogue, Licence Ouverte 2.0; changed here: the French gauges'' mean levels
+  taken for the tide. The period features and patches are transcribed from the charts and pilots named
+  in data/charts/features and data/charts/overrides, out of copyright by their age; their scans are not
+  distributed here.'
 notes:
   checked_on: 2026-09-30
   checked_from: the build machine's network, through its proxy (a browser was not to be had)
