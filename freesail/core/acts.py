@@ -482,6 +482,12 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
     def acting(self: Any, *args: Any, **kwargs: Any) -> Any:
         if self.driven:
             return None
+        if self._start_at is not None and fn.__name__ != "start":
+            # made at a replay's beginning and not yet seated: its first act is its seating
+            # (`start`). What it did before was put down as that, and a game loaded and saved
+            # again said it was seated when the station was another's (the lead's reader's third
+            # must)
+            return fn(self, *args, **kwargs)
         world = self.world
         frames = _frames(world)
         if frames is None or self.conversation or world.agents.get(self.station.name) is not self:

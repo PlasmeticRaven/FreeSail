@@ -12,7 +12,7 @@ by the ship it was begun aboard ("of") and its station. A replay writes it there
 **An older save** has neither, and two things in it say whose a note was. It holds the
 journals themselves, each ship's by her stations: words that one of them alone holds are in
 that one. And the act a note was in: a station's act ends with its state, under the name and
-the the ship it had then (`OldNotes._closed_by`). A note written out of turn has no state after
+the ship it had then (`OldNotes._closed_by`). A note written out of turn has no state after
 it and the next act may be another's: the save's transcripts, which have the words each
 station's model wrote and when, say whose it was. A note goes to who the act says, so long as
 nothing in the save says otherwise: never into a journal known to be another's, nor into one
@@ -72,7 +72,9 @@ def _by_key(world: Any, key: Key, station: str) -> Any:
     # his (the lead's reader's first must); a harness that began it writes in it still
     persons = list((getattr(game, "person_journals", None) or {}).values())
     lying = hull.agent_journals.get(key[1])
-    kept = [h.journal for _aboard, h in harnesses_of(game) if getattr(h, "journal", None)]
+    kept = [
+        h.journal for _aboard, h in harnesses_of(game) if getattr(h, "journal", None) is not None
+    ]
     for journal in [lying, *kept]:
         if journal is None or any(journal is book for book in persons):
             continue

@@ -772,7 +772,11 @@ class Harness:
         self.save_fn = save
         self.door_note = door_note
         self.agent = AgentState(station, session_kind=session_kind)
-        self.journal: Journal = journal_of(world, station.name)  # the person's (45c)
+        # the person's (45c); one made at a replay's beginning has none till it is seated
+        # (`start`), for the station may be another's until then
+        self.journal: Journal = (
+            journal_of(world, station.name) if start_at is None else Journal(station.name)
+        )
         self.turns: list[Turn] = []
         self.transcript: list[dict[str, Any]] = []
         self.brief: Brief | None = None
