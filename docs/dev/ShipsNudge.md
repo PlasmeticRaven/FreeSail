@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 03:19 UTC (THE CREDITS' LAST LIST AS ONE HASH: bring the trunk in first, then the fast tier on both systems and the downloads workflow; it goes in before the chart's steps if named before about 11:00 UTC, and the chart session has your three resolutions. The cloud's queue is long: push a thing when it is whole.) Nudge number: 316.
+Latest note: 2026-12-22, 03:28 UTC (THE FIVE GROUNDINGS are not the gate's, by the owner's word to both of us: carried fault 190 with your sailings, one line on the gate's page, no mend and no test before the cut; nothing asked of you.) Nudge number: 317.
