@@ -623,6 +623,61 @@ def test_every_source_on_the_list_is_named_to_a_player_with_what_is_so_of_it(man
         assert "cited and kept, and Puertos del Estado is in that one list." in shown
 
 
+def test_the_tab_says_of_each_source_the_same_streams_as_the_list():
+    """Of the present-day pages the tab names one by one, with what is from each in brackets: the
+    streams it names are those the list has, no more and no fewer (the notice's words are the same)
+    """
+    page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
+    streams = "data/tides/streams.yaml"
+    areas = yaml.safe_load((ROOT / streams).read_text(encoding="utf-8"))["areas"]
+    names = {x["id"]: x["name"].removeprefix("the ") for x in areas}
+    told = page.split("<p>Some of those are present-day pages")[1].split("</p>")[0]
+    for source in ("eOceanic", "visitMyHarbour", "bateaux.com", "Ifremer", "Figaro Nautisme"):
+        said = re.search(rf"\b{re.escape(source)} \(([^)]*)\)", told)[1]
+        listed = _rests(_the_list()[source][1])[streams]
+        if counted := re.match(r"(\w+) tidal streams", said):
+            numbers = "none one two three four five six seven eight nine ten".split()
+            assert numbers.index(counted[1]) == len(listed), source
+        else:
+            assert {x for x, name in names.items() if name in said} == listed, source
+
+
+# the words a leave would be told in, and what the credits rightly say with one of them: two uses
+# that a source's own terms allow, as the licences' notes have them, and four that claim no leave
+LEAVE = re.compile(
+    r"\b(?:leave|permi[ts]|consent|agree|authori[sz]|allow|approv|grant|cleared|courtesy"
+    r"|public domain)\w*",
+    re.IGNORECASE,
+)
+RIGHTLY_SAID = (
+    "placed in the public domain by GEBCO's terms of use",
+    "Wikipedia's terms leave its facts free to use",
+    "no leave has been asked for these figures",
+    "do not grant",
+    "forbids passing its figures on in any form without Météo-France's leave",
+    "without the leave of the FreeSail authors",
+)
+
+
+def test_no_leave_is_claimed_to_a_player(manifest, tmp_path):
+    """No source's leave is on record beyond what its own terms allow, so neither the tab nor the
+    notice may say or hint that one has given it. **What this doesn't catch:** a claim in none of
+    these words ("is content with this"); and, which is no claim of leave, an untrue figure or name
+    written in both places, which only the whole text held word for word would catch."""
+    page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
+    own = page.split('data-page="credits"')[1].split("</section>")[0]
+    bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
+    for told in (
+        html.unescape(re.sub(r"<!--.*?-->|<[^>]+>", "", own, flags=re.DOTALL)),
+        (tmp_path / "LICENCES.txt").read_text(encoding="utf-8"),
+        manifest["attribution"],
+    ):
+        words = " ".join(told.split())
+        for said in RIGHTLY_SAID:
+            words = words.replace(said, "")
+        assert LEAVE.findall(words) == []
+
+
 def test_no_licence_note_says_the_credits_are_unbuilt_or_that_the_manifest_has_every_source():
     """The notes the download carries, the manifest's head and the tab's own words claim no more
     than is so: the credits tab stands, and one source of the tides is in no manifest yet."""
