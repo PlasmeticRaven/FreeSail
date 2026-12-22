@@ -2124,8 +2124,22 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     missing = [k for k, words in tool.params.items() if "optional" not in words and k not in args]
     if missing:
         return f"{tool.name} needs {', '.join(missing)}."
+    # the door (carried fault 127; the lead's nudge 253): to every station but the director,
+    # each vessel named by her key to this hull, and in an order a sail named by her key or
+    # the name the deck knows her by, never her id (`api.sail_keys`)
+    from freesail.api import sail_keys
+
+    director = getattr(authority, "value", "") == "director"
+    if name == "submit_order" and not director:
+        text = str(args.get("text", ""))
+        given, guess = sail_keys.door_order(world, text, f"the {station}")
+        if guess is not None:
+            return sail_keys.refused(world, text, guess).text
+        args["text"] = given
     try:
-        return tool.fn(world, station, **args)
+        if director:
+            return tool.fn(world, station, **args)
+        return sail_keys.served(world, tool.fn(world, station, **args))
     except LookupError as e:
         return str(e)
     except (TypeError, ValueError) as e:

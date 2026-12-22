@@ -657,7 +657,9 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     named = [by_id[str(s.feature.modern)] for s in lookout.sails_named(words, world)]
     named = [i for i in named if str(i["id"]) in by_id]
     if not named:
-        named = [i for i in items if str(i["id"]).lower() == want]
+        from freesail.world.ships import id_hidden
+
+        named = [i for i in items if str(i["id"]).lower() == want and not id_hidden(str(i["id"]))]
 
     def struck(i: dict[str, Any]) -> bool:
         v = R.ship_of(world, str(i["id"]))

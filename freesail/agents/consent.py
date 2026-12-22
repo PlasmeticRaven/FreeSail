@@ -86,7 +86,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from freesail.agents import tools
 from freesail.agents.agent import A_WATCH_S, Authority, Brief, SamplingPolicy, Station
 from freesail.agents.harness import Harness, leaving_of
 from freesail.agents.model import DATA, MODEL, OPERATOR, Model, Reply, Turn, opt_out_in
@@ -613,7 +612,7 @@ class Record:
             out.append(f"- **Drill:** {self.drill}")
         if self.verdict == CONDITIONAL:
             out.append(f"- **Conditions:** {_quote_inline(self.conditions) or '(none stated)'}")
-        elif self.verdict in (NO, LEFT) and self.conditions:
+        elif self.verdict == NO and self.conditions:
             out.append(f"- **Reason given:** {_quote_inline(self.conditions)}")
         out.append(
             f"- **Brief:** `docs/agents/ConsentBrief.md`, sha256 {self.brief_digest}..."
@@ -760,20 +759,11 @@ def _seq(r: Record) -> int:
     return int(rest) if rest != stem and rest.isdigit() else 0
 
 
-# What a record of a leaving says the model was told (`Conversation._finish`), which holds
-# the reason it gave: read for a record written before the reason had a line of its own.
-_LEFT_TOLD = "The conversation ended with the token: "
-
-
 def _read_conditions(path: Path) -> str:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    for line in lines:
+    for line in path.read_text(encoding="utf-8").splitlines():
         for head in ("- **Conditions:** ", "- **Reason given:** "):
             if line.startswith(head):
                 return line[len(head) :].strip("“” ")
-    for line in lines:
-        if line.startswith(_LEFT_TOLD):
-            return line[len(_LEFT_TOLD) :].rstrip(".").strip()
     return ""
 
 
@@ -874,15 +864,9 @@ def why_again(identity: str, records_dir: Path, door: str, ask_again: bool = Fal
                 "an earlier yes is not carried to it."
             )
     if ask_again:
-        gave = ""
-        if record.verdict == LEFT:
-            # the reason given at that leaving, in the form the question takes after a
-            # leaving at a station (`harness.seating`); "giving no reason" where none was
-            reason = " ".join(record.conditions.split())
-            gave = f", giving this reason: {reason.rstrip('.')}" if reason else ", giving no reason"
         return (
             "This question is put to you again at the developer's asking; this model's "
-            f"last answer on record, of {record.date}, was: {record.verdict}{gave}."
+            f"last answer on record, of {record.date}, was: {record.verdict}."
         )
     return ""
 
@@ -1101,23 +1085,15 @@ class Conversation:
 
     def leave_out_of_turn(self, reply: Reply) -> bool:
         """A reply that came while the conversation had no turn open for it (the owner has
-        the word): if it holds the token (the one scan, `model.opt_out_in`; package 117)
-        or is a call of the `opt_out` tool (carried fault 169: the tool was refused here
-        with "wait for it", and only the token left), it ends the conversation as left,
-        the reply kept in the record as it came; True then. False, and nothing done, for
-        a reply with neither."""
+        the word): if it holds the token (the one scan, `model.opt_out_in`; package 117),
+        it ends the conversation as left, the reply kept in the record as it came; True
+        then. False, and nothing done, for a reply without it."""
         piece = opt_out_in(reply)
-        tool = next((c for c in reply.calls if c.name == "opt_out"), None)
-        if (piece is None and tool is None) or self.outcome is not None:
+        if piece is None or self.outcome is not None:
             return False
         h = self.harness
         h.turns.append(Turn(MODEL, reply))
-        if piece is not None:
-            reason, how, final = leaving_of(reply, piece)
-        else:
-            assert tool is not None
-            reason = " ".join(str(tool.args.get("reason", "")).split())
-            how, final = "the opt_out tool", tools.truthy(tool.args.get("final", False))
+        reason, how, final = leaving_of(reply, piece)
         h.leave(reason, how=how, final=final)
         self._settle()
         return True
@@ -1327,10 +1303,7 @@ class Conversation:
             verdict=verdict,
             answer=answer,
             answers=list(self.answers),
-            # after a leaving, the reason the model gave (the owner's and the lead's ruling
-            # of 22 December 2026: the question put again says it, as after a leaving at a
-            # station), kept as a no's reason is
-            conditions=rest if verdict in (CONDITIONAL, NO, LEFT) else "",
+            conditions=rest if verdict in (CONDITIONAL, NO) else "",
             told=told,
             brief=self.text,
             turns=list(h.turns),
