@@ -192,8 +192,8 @@ def test_only_the_neufchatel_has_a_yard_or_a_square_sail_on_a_schooners_mast(pat
     assert [pid for pid in ship.parts if ship.on_schooner_mast(pid)] == named
 
 
-def test_the_guard_reads_twenty_four_files_her_three_parts_and_the_brigs_main_yards_among_them():
-    """The guard is not empty: the twenty-four files of the tree (the *Neufchatel*'s the sixteenth,
+def test_the_guard_reads_twenty_six_files_her_three_parts_and_the_brigs_main_yards_among_them():
+    """The guard is not empty: the twenty-six files of the tree (the *Neufchatel*'s the sixteenth,
     package 75, B2; the bilander's the seventeenth, B4, her main crossing her dry yard on its lower
     mast, so that the rule names none of hers; the 74's the eighteenth, B7, a ship's three masts;
     the Diana's the nineteenth, package 90, a ship's three masts, her mizen crossing its dry
@@ -203,13 +203,16 @@ def test_the_guard_reads_twenty_four_files_her_three_parts_and_the_brigs_main_ya
     none of hers, as the tartane's probe classes as the cutter; and package 90's polacre and
     polacre of war, the twenty-third and twenty-fourth, her main her foremost mast with yards and
     her mizen a pole whose topsail yard is crossed on the lower mast itself, so that the rule
-    names none of hers: two masts with yards, square-rigged, Pol-D §5.4's fourth row), her three
-    parts named, and the brig's main topsail, topgallant and royal yards, which a rule without its
-    lower-yard test would name. Old: twenty-two files with the tartane's two, the name saying
-    twenty-two; twenty files with the Concepción's, the name saying twenty (twenty-one with the
-    tartane's two, before the Concepción's); nineteen files, the name saying nineteen (eighteen
-    before the Diana, seventeen before the 74)."""
-    assert len(SHIP_FILES) == 24
+    names none of hers: two masts with yards, square-rigged, Pol-D §5.4's fourth row; and the
+    xebec's two, the twenty-fifth and twenty-sixth, package 90, three lateen yards and no square
+    yard, so that the rule names none of hers), her three parts named, and the brig's main
+    topsail, topgallant and royal yards, which a rule without its lower-yard test would name. Old:
+    twenty-four files before the xebec's two, the name saying twenty-four (renamed with its entry
+    in `tests/conftest.py`'s `EVERY_HULL_TESTS`, the lead's nudge 286); twenty-two files with the
+    tartane's two, the name saying twenty-two; twenty files with the Concepción's, the name saying
+    twenty (twenty-one with the tartane's two, before the Concepción's); nineteen files, the name
+    saying nineteen (eighteen before the Diana, seventeen before the 74)."""
+    assert len(SHIP_FILES) == 26
     assert set(ON_A_SCHOONERS_MAST) <= {p.stem for p in SHIP_FILES}
     bilander = load_ship(ROOT / "data" / "ships" / "bilander.yaml")
     assert bilander.spars["main.crossjack.yard"].parent == "main.mast"
@@ -804,7 +807,8 @@ def test_only_the_neufchatel_of_the_fore_and_afters_has_a_course_reefed_by_the_g
     (the schooners cross no course; the cutter's topsail has one reef band, so never a second;
     the smack's topsail yard is on her pole mast, no topsail of a topmast; the lugger's are set
     flying; the boats have none; package 90's tartane and coastguard tartane cross no course, their
-    lateens in no "courses" group, Design-Ship-Tartane.md §4.4; old: the list without them). Hers
+    lateens in no "courses" group, Design-Ship-Tartane.md §4.4; nor package 90's xebec and
+    merchant xebec, Design-Ship-Xebec.md §4.2; old: the list without them). Hers
     reefs her fore course once from her topsails' first reef
     on, and takes in nothing (`COURSE_REEFED_BY_THE_GALE`; her gale is her own tests'; her fore
     gaff sail taken in with it from B2b to B2c, when the owner's ruling for the lead moved it to
@@ -835,10 +839,12 @@ def test_only_the_neufchatel_of_the_fore_and_afters_has_a_course_reefed_by_the_g
         "cutter",
         "hermaphrodite-brig",
         "lugger",
+        "merchant-xebec",
         "privateer-schooner",
         "smack",
         "tartane",
         "topsail-schooner",
+        "xebec",
     ]
 
 

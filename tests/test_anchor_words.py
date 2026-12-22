@@ -38,6 +38,9 @@ from freesail.world.orders import HAND_GALE_KN
 
 TARTANES = ("data/ships/tartane.yaml", "data/ships/coastguard-tartane.yaml")
 POLACRES = ("data/ships/polacre-of-war.yaml", "data/ships/polacre.yaml")
+# package 90, the xebec's builder: her two files, all-lateen hulls by their rig, her three lateens
+# and three small lateens whole on each (old: the tartanes' alone)
+XEBECS = ("data/ships/xebec.yaml", "data/ships/merchant-xebec.yaml")
 # by `as_posix()`, as the suite's other every-hull tests name a file: compared with
 # `TARTANES`, a Windows path's separator would match none (the lead's nudge 196)
 COMMITTED = tuple(sorted(p.as_posix() for p in Path("data/ships").glob("*.yaml")))
@@ -59,14 +62,15 @@ def _lines(world, n0: int, kind: str | None = None) -> list:
 
 def test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file():
     """`all_lateen` reads her rig: the two tartanes, their lateens furled as each file loads
-    them, are all-lateen hulls; no other committed file is (none carries a whole lateen but the
-    polacre's two, whose lateens stand beside her square pole main). Before, a whole lateen set
-    was asked first, and both loaded were not."""
-    assert len(COMMITTED) == 24  # old 22, before the polacre's two files
+    them, are all-lateen hulls, and the xebec's two (package 90, her builder; old: the tartanes'
+    alone); no other committed file is (none carries a whole lateen but the polacre's two, whose
+    lateens stand beside her square pole main). Before, a whole lateen set was asked first, and
+    both loaded were not."""
+    assert len(COMMITTED) == 26  # old 22, before the polacre's two files; 24 before the xebec's
     for path in COMMITTED:
         ship = load_ship(path)
         assert not scripts.whole_lateens(ship), path  # none set as she loads
-        assert scripts.all_lateen(ship) is (path in TARTANES), path
+        assert scripts.all_lateen(ship) is (path in TARTANES + XEBECS), path
 
 
 def _under_way_from_groix(path: str, knots: float, hour: int):
@@ -689,7 +693,15 @@ def test_the_committed_sails_that_keep_their_side_are_the_whole_lateens_named_he
         for sid in ("main.lateen", "mizzen.lateen", "main.bouffette")
     }
     polacres = {(path, sid) for path in POLACRES for sid in ("fore.lateen", "mizzen.lateen")}
-    assert found == tartanes | polacres  # old: the tartanes' alone, before her two files
+    # package 90, the xebec's builder: her two files' three lateens and three small lateens
+    xebecs = {
+        (path, f"{mast}.{sail}")
+        for path in XEBECS
+        for mast in ("fore", "main", "mizzen")
+        for sail in ("lateen", "small_lateen")
+    }
+    # old: the tartanes' alone, before the polacre's two files; and hers, before the xebec's two
+    assert found == tartanes | polacres | xebecs
 
 
 def test_reader_4_a_square_rig_with_her_fore_yards_shot_away_is_told_no_order_over_the_breeze():

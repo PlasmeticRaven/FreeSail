@@ -1043,6 +1043,12 @@ ROLE_BY_INTENT = {
     "polacre": ["merchant"] * 4 + _TAIL,
     "armed polacre": ["merchant"] * 4 + _TAIL,
     "polacre of war": ["kings-ship"] * 4 + _TAIL,
+    # package 90, the xebec's builder: her three rows, a whole file's each filed with its roles,
+    # sail by their first, a King's ship's, a privateer's and a merchant's (Design-Ship-Xebec.md
+    # §9.1; old: no rows)
+    "xebec": ["kings-ship"] * 4 + _TAIL,
+    "privateer xebec": ["privateer"] * 4 + _TAIL,
+    "merchant xebec": ["merchant"] * 4 + _TAIL,
 }
 
 
@@ -1060,7 +1066,9 @@ def test_her_row_sails_by_her_first_role_and_no_other_row_moves():
     as the 74's at every intent's kind (old: no row); and the Concepción's (package 90) the same
     (old: no row); and package 90's tartane, a merchant, and the guarda-costa tartane, the
     revenue's (old: no rows); and package 90's polacre and armed polacre, merchants, and the
-    polacre of war, a King's ship (old: no rows)."""
+    polacre of war, a King's ship (old: no rows); and package 90's xebec, a King's ship, the
+    privateer xebec, a privateer, and the merchant xebec, a merchant, her two files' captains a
+    King's ship's and a merchant's (old: no rows)."""
     for key, roles in ROLE_BY_INTENT.items():
         got = []
         for kind, prizes, convoy in INTENT_KINDS:
@@ -1083,6 +1091,8 @@ def test_her_row_sails_by_her_first_role_and_no_other_row_moves():
         "three-decker.yaml": "kings-ship",
         "polacre.yaml": "merchant",  # package 90, the polacre's two files (old: none)
         "polacre-of-war.yaml": "kings-ship",
+        "xebec.yaml": "kings-ship",  # package 90, the xebec's builder (old: no row)
+        "merchant-xebec.yaml": "merchant",  # and her trader's (old: no row)
     }
 
 
