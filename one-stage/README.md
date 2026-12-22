@@ -6,3 +6,5 @@
 - `v0.json`: the values before the days are sailed. A pin not yet sailed says PENDING and 0000000000000000, so that it can pass for no figure.
 - `day.py ROOT NAME OUT`: one pinned day by the tests' own functions, its log one JSON line an event, its count, digest and last tick on the last line of what it prints.
 - `sail.sh OUTDIR ROOT DAY...`: several, each in its own process.
+- `moved.py JOIN A B [DAY...]`: each day of the join against its two sides, line by line, from the logs `sail.sh` left.
+- `mkv.py OUT`: writes the values, each pin's note among them; `v1.json` is its last (2ac37cd8's days as sailed on Windows; the pins judged on Linux alone still 0000000000000000).
