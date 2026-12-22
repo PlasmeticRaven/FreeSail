@@ -728,9 +728,13 @@ class Harness:
     _delivering = False
     # The last handover note left at this station, by whoever held it (its stamp, who wrote it, its
     # text): the relief's, where the station is another person's by then, whose journal is his
-    # own; and the one handed on so, in the brief of that seating alone. Class defaults.
+    # own; and the one handed on so, which stands in the briefs of that seating (a model that
+    # takes over a loaded game among them) until he leaves the station or a note of his own.
+    # And the key of the person's journal it took up at a seating again, by which a load of its
+    # acts gives it back, whether the station is held at the save or not. Class defaults.
     _left_note: tuple[str, str, str] | None = None
     _handed_on: tuple[str, str, str] | None = None
+    _writes_in: str | None = None
     # ...and each act from outside the loop's number among them (`door_act`), in order
     _door_seqs: list[int] | None = None
     # ...the seating's number (`start`), and, in a replay that places them, whether the
@@ -4165,6 +4169,7 @@ class Harness:
     def _say_handover(self, note: str, why: str) -> None:
         left = self.note(f"Handover note ({why}): {note}", kind=HANDOVER_KIND)
         self._left_note = (left.stamp, left.by, left.text)
+        self._handed_on = None  # his own is the last now
         if self._is_directors:
             # the note is the director's log's (spec M7b §6): the line says only that it
             # left, and is for the record as every line of the director's is
@@ -4354,14 +4359,22 @@ class Harness:
         (the lead's reader's fourth must: it kept the journal of its first seating, a man's who
         might be at another station by then with a model of his own). A nobody's journal is the
         station's, and stays. The officer relieved hands over to the relief all the same: the
-        last note left at the station goes into the new man's brief, once, and nothing else of
-        the other's journal."""
+        last note left at the station goes into the new man's brief, for that seating, and
+        nothing else of the other's journal."""
+        from freesail.core.note_books import journal_key
+        from freesail.world.hulls import world_of
+
         was = self.journal
-        if was.person is None:
+        # the game's own list says whose it is, and not the journal: one from an older build's
+        # checkpoint was never told (the lead's reader's fifth must)
+        persons = getattr(world_of(self.world), "person_journals", None) or {}
+        if not any(was is book for book in persons.values()):
             return
         self.journal = journal_of(self.world, self.station.name)
         if self.journal is was:
             return
+        key = journal_key(self.world, self.journal)
+        self._writes_in = key[0] if key is not None and len(key) == 1 else None
         note, self._left_note = self._left_note, None
         if note is None:
             # one from before this was kept: the note its last holder left in leaving it
@@ -4447,7 +4460,6 @@ class Harness:
         self._sample_seen = len(world.log)
         self._refresh_station()
         self.resend_brief()
-        self._handed_on = None
         self._wait_from = (len(world.log), world.clock.stamp())
         self._pass_kept_words()
         self._sample("seated again")
@@ -5193,6 +5205,7 @@ class Harness:
     ) -> None:
         a = self.agent
         a.state = RELEASED
+        self._handed_on = None  # and not at a third seating
         a.left_by = left_by
         a.released_reason = reason
         a.released_tick = self.world.clock.tick

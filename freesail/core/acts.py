@@ -85,6 +85,8 @@ HARNESS_FIELDS: tuple[str, ...] = (
     "_deck_was",
     "_stand_down_requested",
     "_left_note",
+    "_handed_on",
+    "_writes_in",
     "_start_after_orders",
     "_start_after_inputs",
 )
@@ -713,7 +715,17 @@ def give(
     if "state" in entry:
         h = world.agents.get(station)
         if h is not None:
+            was = getattr(h, "_writes_in", None)
             apply_state(h, entry["state"])
+            key = getattr(h, "_writes_in", None)
+            if key is not None and key != was:
+                # it took up another person's journal, being seated again (`Harness.
+                # _take_up_the_holders_journal`), and keeps it when it is stood down
+                from freesail.world.hulls import world_of
+
+                persons = getattr(world_of(world), "person_journals", None) or {}
+                if key in persons:
+                    h.journal = world.agent_journals[station] = persons[key]
         return
     if "seat_state" in entry:
         seat = getattr(world, "player_seat", None)

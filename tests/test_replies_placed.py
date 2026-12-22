@@ -2789,10 +2789,10 @@ def _relieved(w: Any) -> tuple[Any, Any]:
     return first, second
 
 
-def _pascoe_seated(w: Any) -> str:
+def _pascoe_seated(w: Any, act: Any = None) -> str:
     """The officer's station seated again; the brief its model has."""
     h = w.agents[WATCH]
-    h.reseat(Fake([_writes("PASCOE")], loop=True), identity="another", door="runner")
+    h.reseat(Fake([act or _writes("PASCOE")], loop=True), identity="another", door="runner")
     told = h.brief.situation
     w.run(700)
     return told
@@ -2850,9 +2850,70 @@ def test_truth_7_997_z_a_station_seated_again_is_its_new_mans(saved, tmp_path):
         assert h.journal.person.name == second.name and h.journal is g.agent_journals[WATCH]
         read = json.dumps(read_journal(g, WATCH))
         assert "PASCOE, note" in read and "PEARCE" not in read, road
-        # and the note is handed on once (the log's own lines say it was left, as they did)
-        assert "left at this station" not in h.journal_words(), road
+        # the note is his for that seating: a model that takes over the game has it in its new
+        # conversation too; and it is gone when he is stood down
+        h.take_over(Fake([Reply()], loop=True))
+        assert _notes_handed(h.brief.situation) == ["PEARCE, the watch: to my relief."], road
+        h.door_act("stand_down", "the driver stopped", "the door")
+        h.reseat(Fake([Reply()], loop=True), identity="a third", door="runner")
         assert "PEARCE" not in h.journal_words(), road
+
+
+def _of_the_trunk(w: Any) -> None:
+    """The journals as a checkpoint of the trunk has them: none was told whose it is; and the
+    station kept no note."""
+    for journal in [*w.person_journals.values(), *w.agent_journals.values()]:
+        journal.__dict__.pop("person", None)
+        journal.__dict__.pop("hull", None)
+    w.agents[WATCH].__dict__.pop("_left_note", None)
+
+
+def test_truth_7_997_z_a_game_the_trunk_saved_is_mended_too():
+    """The lead's reader's fifth must: a journal from a checkpoint of before knows no person,
+    was taken for a nobody's, and kept: the new officer wrote in the old one's."""
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    first, second = _relieved(w)
+    _of_the_trunk(w)
+    brief = _pascoe_seated(w)
+    assert _notes_handed(brief) == ["PEARCE, the watch: to my relief."]
+    books = _persons_books(w)
+    assert any("PASCOE, note" in t for _, _, t in books[second.name])
+    assert not any("PASCOE" in t for _, _, t in books[first.name])
+    assert not any("PEARCE" in t for _, _, t in books[second.name])
+
+
+def test_truth_7_997_z_a_station_handed_on_and_empty_at_the_save_is_as_it_was_left(tmp_path):
+    """The lead's reader's sixth must: saved after Mr Pascoe stood down, and loaded by its acts,
+    the station went back to Mr Pearce's journal. Given to Mr Pearce again, he was handed his own
+    old note and not Mr Pascoe's; and what a model says in leaving went into the wrong book."""
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    first, second = _relieved(w)
+    said = _writes("PASCOE")
+
+    def act(last, turns):
+        if "tool_results" not in last and len(w.agents[WATCH].journal.entries) > 4:
+            return Reply(calls=(call("stand_down", note="PASCOE: to my relief."),))
+        return said(last, turns)
+
+    _pascoe_seated(w, act)
+    w.run(900)
+    assert w.agents[WATCH].agent.released
+    path = tmp_path / "game.json"
+    assert replay.save_and_say(w, path)[1] == ""
+    games = {"play": w, "the checkpoint": replay.load_report(path, ship_factory)[0]}
+    for form, _path, loaded, report in _loads(w, tmp_path):
+        games[form] = loaded
+        assert not any("differ" in t for t in report.words), (form, report.words)
+    for road, g in games.items():
+        h = g.agents[WATCH]
+        assert h.journal is g.person_journals[second.name], road
+        e = g.world_order(f'person: "{first.name}" comes aboard as officer of the watch')
+        assert e.data["result"] == "done", e.text
+        h.reseat(Fake([_writes("PEARCE again")], loop=True), identity="a third", door="runner")
+        assert _notes_handed(h.brief.situation) == ["PASCOE: to my relief."], road
+        g.run(400)
+        assert _persons_books(g) == _persons_books(w) or road == "play", road
+    assert any("PEARCE again" in t for _, _, t in _persons_books(w)[first.name])
 
 
 def test_truth_7_997_z_a_note_from_before_it_was_kept_is_handed_on_from_the_leaving(tmp_path):
