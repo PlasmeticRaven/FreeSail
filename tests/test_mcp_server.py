@@ -2331,19 +2331,27 @@ def test_a_held_call_about_to_answer_lets_a_way_out_on_its_way_arrive(tmp_path, 
 def test_the_game_takes_a_reply_under_its_own_lock(tmp_path, monkeypatch):
     """A way out goes to the game beside a held call, and the game's clock turns on
     another thread: what settles a wake and a departure once is that the game takes
-    every reply under the driver's lock. Here each reply at a station is read to be
-    taken with that lock held."""
+    every reply under the driver's lock. Here, while each reply at a station is being
+    taken, another thread asks for that lock without waiting and is refused it."""
     from freesail.agents import remote
 
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
     b = g.bridge(wait=0)
-    held_lock: list[bool] = []
+    free_to_another: list[bool] = []
     real = remote.Desk._station_reply
+
+    def another_asks(lock: Any) -> None:
+        got = lock.acquire(blocking=False)
+        free_to_another.append(got)
+        if got:
+            lock.release()
 
     def station_reply(self, *args: Any, **kw: Any) -> dict[str, Any]:
         assert self.lock is g.driver.lock
-        held_lock.append(self.lock._is_owned())
+        other = threading.Thread(target=another_asks, args=(self.lock,), daemon=True)
+        other.start()
+        other.join(BARRIER_S)
         return real(self, *args, **kw)
 
     monkeypatch.setattr(remote.Desk, "_station_reply", station_reply)
@@ -2351,7 +2359,7 @@ def test_the_game_takes_a_reply_under_its_own_lock(tmp_path, monkeypatch):
     b.call("state", {})
     b.call("stand_by", {"until": "a glass"})
     b.call("opt_out", {})
-    assert len(held_lock) >= 3 and all(held_lock)
+    assert len(free_to_another) >= 3 and not any(free_to_another)
 
 
 def test_a_withdrawal_after_a_held_question_has_read_the_owners_reply_ends_it(
