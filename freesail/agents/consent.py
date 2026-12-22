@@ -613,7 +613,7 @@ class Record:
             out.append(f"- **Drill:** {self.drill}")
         if self.verdict == CONDITIONAL:
             out.append(f"- **Conditions:** {_quote_inline(self.conditions) or '(none stated)'}")
-        elif self.verdict == NO and self.conditions:
+        elif self.verdict in (NO, LEFT) and self.conditions:
             out.append(f"- **Reason given:** {_quote_inline(self.conditions)}")
         out.append(
             f"- **Brief:** `docs/agents/ConsentBrief.md`, sha256 {self.brief_digest}..."
@@ -760,11 +760,20 @@ def _seq(r: Record) -> int:
     return int(rest) if rest != stem and rest.isdigit() else 0
 
 
+# What a record of a leaving says the model was told (`Conversation._finish`), which holds
+# the reason it gave: read for a record written before the reason had a line of its own.
+_LEFT_TOLD = "The conversation ended with the token: "
+
+
 def _read_conditions(path: Path) -> str:
-    for line in path.read_text(encoding="utf-8").splitlines():
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for line in lines:
         for head in ("- **Conditions:** ", "- **Reason given:** "):
             if line.startswith(head):
                 return line[len(head) :].strip("“” ")
+    for line in lines:
+        if line.startswith(_LEFT_TOLD):
+            return line[len(_LEFT_TOLD) :].rstrip(".").strip()
     return ""
 
 
@@ -865,9 +874,15 @@ def why_again(identity: str, records_dir: Path, door: str, ask_again: bool = Fal
                 "an earlier yes is not carried to it."
             )
     if ask_again:
+        gave = ""
+        if record.verdict == LEFT:
+            # the reason given at that leaving, in the form the question takes after a
+            # leaving at a station (`harness.seating`); "giving no reason" where none was
+            reason = " ".join(record.conditions.split())
+            gave = f", giving this reason: {reason.rstrip('.')}" if reason else ", giving no reason"
         return (
             "This question is put to you again at the developer's asking; this model's "
-            f"last answer on record, of {record.date}, was: {record.verdict}."
+            f"last answer on record, of {record.date}, was: {record.verdict}{gave}."
         )
     return ""
 
@@ -1312,7 +1327,10 @@ class Conversation:
             verdict=verdict,
             answer=answer,
             answers=list(self.answers),
-            conditions=rest if verdict in (CONDITIONAL, NO) else "",
+            # after a leaving, the reason the model gave (the owner's and the lead's ruling
+            # of 22 December 2026: the question put again says it, as after a leaving at a
+            # station), kept as a no's reason is
+            conditions=rest if verdict in (CONDITIONAL, NO, LEFT) else "",
             told=told,
             brief=self.text,
             turns=list(h.turns),

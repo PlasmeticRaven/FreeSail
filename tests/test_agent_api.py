@@ -1104,5 +1104,71 @@ def test_an_opt_out_at_the_consent_question_that_is_not_final_is_asked_again_as_
     assert again["phase"] == "consent"
     assert (
         "This question is put to you again at the developer's asking; this model's last "
-        f"answer on record, of {consent.check(WEIGHTS, g.records).date}, was: left with the token."
+        f"answer on record, of {consent.check(WEIGHTS, g.records).date}, was: left with the "
+        "token, giving this reason: Not now."
     ) in json.dumps(again)
+
+
+REASON_ROADS = {
+    "the tool's reason, in the model's turn": (
+        lambda g: g.reply("", ("opt_out", {"reason": "I would rather not today."})),
+        "giving this reason: I would rather not today.",
+    ),
+    "the tool's reason, while the owner has the word": (
+        lambda g: (
+            g.reply("May I ask how long the watch is?"),
+            g.reply("", ("opt_out", {"reason": "I would rather not today."})),
+        ),
+        "giving this reason: I would rather not today.",
+    ),
+    "words after the token": (
+        lambda g: g.reply(f"{OPT_OUT_TOKEN} I would rather not today."),
+        "giving this reason: I would rather not today.",
+    ),
+    "no reason given, by the tool": (lambda g: g.reply("", ("opt_out", {})), "giving no reason."),
+    "no reason given, by the token": (lambda g: g.reply(OPT_OUT_TOKEN), "giving no reason."),
+}
+
+
+@pytest.mark.parametrize("road", list(REASON_ROADS))
+def test_the_question_put_again_after_a_leaving_at_the_consent_question_says_the_reason(
+    tmp_path, road
+):
+    """The consent brief: "the question is put again, with the reason that was given". After
+    a leaving at a station the game has always said it; after a leaving at the consent
+    question it said the verdict alone. It says the reason now, in the same form, by
+    whichever road the reason was given, and says so where none was. The record keeps
+    the reason on a line of its own, as a no's is kept."""
+    leave, gave = REASON_ROADS[road]
+    g = Game(tmp_path)
+    g.took(g.station())
+    leave(g)
+    record = consent.check(WEIGHTS, g.records)
+    assert record.verdict == consent.LEFT
+    written = record.path.read_text(encoding="utf-8")
+    assert ("- **Reason given:** " in written) == ("this reason" in gave)
+    again = g.took(g.station(ask_again=True))
+    assert again["phase"] == "consent"
+    assert (
+        "This question is put to you again at the developer's asking; this model's last "
+        f"answer on record, of {record.date}, was: left with the token, {gave}"
+    ) in json.dumps(again)
+
+
+def test_a_record_of_a_leaving_written_before_the_reason_had_its_line_still_gives_it(tmp_path):
+    """A record of a leaving from before this change has no line for the reason; it holds
+    it in what the model was told. The question put again reads it from there."""
+    g = Game(tmp_path)
+    g.took(g.station())
+    g.reply("", ("opt_out", {"reason": "I would rather not today."}))
+    record = consent.check(WEIGHTS, g.records)
+    old = "\n".join(
+        ln
+        for ln in record.path.read_text(encoding="utf-8").splitlines()
+        if not ln.startswith("- **Reason given:** ")
+    )
+    assert "The conversation ended with the token: I would rather not today." in old
+    record.path.write_text(old + "\n", encoding="utf-8")
+    assert consent.check(WEIGHTS, g.records).conditions == "I would rather not today"
+    again = g.took(g.station(ask_again=True))
+    assert "left with the token, giving this reason: I would rather not today." in json.dumps(again)
