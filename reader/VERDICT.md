@@ -93,3 +93,110 @@ These two are guards new in this hash. No earlier test gave up a catch that I fo
 - The scan for ids in a game with a model seated on another ship, and past the hours given.
 - `transfer` and `take command of` by a key: not tried.
 - The builder's own fifty-seven faults, and the six-hour runs: not repeated.
+
+---
+
+# Second reading: 227b7fa3 (stage f322b37c)
+
+PASS WITH FINDINGS: both musts are mended; no order by a key reached another ship in any of my seas; one new fault should be mended soon, a false name given in sight now takes orders meant for our own prize or consort.
+
+Read: `git diff 68424753 227b7fa3`, whole. Python 3.11.18, 22 December 2026.
+
+## In plain words
+
+- The seas that sent 8 of 36 chases to the wrong ship before send none now. Neither did any other sea I made, from the deck, the boat, at quarters, beside struck ships, or from a second ship.
+- A drafted book is judged as the standing orders in it. I found no way left to slip a guessed name or an id through a book.
+- The refusals are right: 34 looked at one by one, and in each the lookout's words do fit a nearer ship.
+- New: if a stranger in sight says she is the Nancy, orders for "the Nancy" go to her even when the Nancy is our own prize or a ship of our squadron that the deck knows. Before this hash most of those orders went to the true one.
+- An old save in which `take possession of the sail` was refused can indeed replay to a prize taken. The load says that the game parted.
+
+## MUST
+
+None.
+
+## SHOULD
+
+1. **A liar takes the orders of a ship the deck truly knows.** OBSERVED, and new since 68424753.
+   - Our own prize X, taken by `take possession of her`, and a brig at two cables given X as her false name: `scuttle the X`, `burn the prize the X` and `take the prisoners aboard from the X` find the liar. The player is told "The merchant brig is no prize of ours." On 68424753 all three find the prize.
+   - A consort Lark at twelve cables and a cutter at five giving that name: `keep station`, `send the boat to` and `hail` find the liar; on 68424753 the consort. `chase` found the liar on both. With the consort out of sight they go to the liar too. (I set the consort and the false names by hand, not by a squadron and a hail in play.)
+   - It can happen in play: the lies' list and the ships' names share Nancy, Union, Hope, Active and others.
+   - Where: `lookout.sail_known_as` and `Lookout.known_as`, which put a name claimed and a name truly had on one footing and take the nearest. Least mend: a ship whose name is had for certain (consort, own prize, given to the player) comes before one that has only claimed it; for the prize's orders, our own prize first.
+   - By her key the consort is still reached rightly.
+2. **Three plants no test in the new file catches** (table below, 3, 10, 11). The eleventh matters most: the door finds the known ship and `come alongside` itself could go to another, and no test reads what that order does. A test by the order's effect, not by the door's finding.
+3. **The report was not brought up to this hash.** Its first part still says "the code is 8a07c27d". The 8,994 orders, the 35 plants and the change in whose name it is are not in it; `TuningNotes.md` has the measurements in part.
+
+## MAY
+
+- `hail the sail KEY`, her words plain and no other near: refused with "Two sail in sight answer to ...", which is not true there ("the sail" was read as the nearest). It is refused and not misdirected.
+- The refusal is wider than "too close to tell apart". The lookout's words cannot part a brig at 12.6 cables from one at 4.5 nine degrees off, nor two frigates 19 degrees apart. True to the game's rule, and useful to say in the primer.
+- `chase KEY's`, `chase KEY and take in the royals`, `chase it, KEY`: refused by the game in words. No harm.
+- `standing order "a": every glass then chase KEY: heave to` of a stranger is entered in today's words. The words after the colon make it an order that finds nobody (INFERRED from the finder), so it reaches no one; the refusal would be kinder.
+
+## The lead's eight
+
+**1. MUST 1: MENDED.**
+
+| Where | Orders by a key | To another ship |
+|---|---|---|
+| The deck, the first reading's seed (36 keys, 16 forms) | 576: 432 to her, 144 refused | 0 |
+| The boat, the same (36 keys, 5 forms) | 180: 105 to her, 75 refused | 0 |
+| A second ship's deck, two seeds, 13 forms | 546 read by the finder; 144 given and read by the order's own record | 0 |
+| Every phrase of every verb that takes a sail, and 28 more forms, seven ways of writing the key; pairs alike and lone ships; deck, boat, struck ships near | about 4,300, refusals among them; those obeyed read by their effect | 0 |
+| The same phrases, twelve ways, by the farther of a pair only | deck and boat, and half the phrases at quarters, about 6,200 | 0 |
+
+The ways: bare, with the article, a colon and words after, a possessive, "the sail KEY", "the brig KEY", "with the master", two keys in a list, "bearing S", "her, KEY", "and take in the royals". Nothing went to our own ship; `hail` of a ship of the line from the boat finds her. The phrases that take no sail were not run to an end (see Not checked).
+
+**2. MUST 2: MENDED.** About sixty forms, each with a true name in sight, a true name 40 miles off, an id, and a nonsense word: curly and single quotes, no quotes round the title, `write a book`, `draft a sheet`, capitals, the short form, an officer named, a second line, a second order after a semicolon, `then` inside the name, conditions. No true name passed but in words to a person (`tell the master: ...`), in a note, or in words that find no ship at all (`chase after the Quorra`), and there it is treated as the nonsense word is. `chase the ship-1` is entered, exactly as `chase the ship-77` is, and found nobody when it fired: the phrase takes "the ship" and leaves "1". A condition takes no ship's name. A book drafted before this hash and posted after it is not judged: INFERRED.
+
+**3. The refusals: right.** 34 refused chases in two random seeds, each checked: the fullest words the lookout has for her find a nearer sail as well, and none of five other ways of saying her found her. No key of a ship plainly alone was refused, but for `hail the sail KEY` above and a hail of two keys at once.
+
+**4. Shoulds 2 and 3 as built: right for a stranger, not for a ship we know.** Yes, a ship in sight that has given a name draws an order meant for the true one. Where nobody aboard knows the true one, that is right: the only Nancy the deck knows is the one that said so, and before, the order told that there was another. The player is told no name in the answer: "Gave chase to a merchant brig ...". Where the deck does know the true one it is wrong: SHOULD 1.
+
+**5. For your ruling.**
+- (a) **Confirmed.** On the trunk ac12b47f a brig was ordered by the world's order to strike her colours, and `take possession of the sail` was refused; run on an hour and saved. From its checkpoint, on the stage: no prize, the log as it was, and "written by another build ... goes on under this build's rules". From its journal: "Possession taken of the X: Mr Blake and 8 hands put aboard her", and the load says "Its replay parted from the game as it was played between ... tick 152, and ... tick 301. From there the Amazon's log is another game's from the same beginning." Nothing is silent. I would keep it: the words are honest, and the checkpoint, which is used first, is not touched.
+- (b) **Confirmed, no worse than said.** `chase the Quixxa` is entered; `chase the Quorra` in sight and `chase the Zuleka` 40 miles off are refused alike, so the refusal tells there is such a ship, not whether she is near. Fault 175's kind.
+
+**6. Plants,** twelve, one at a time, against `tests/test_sail_keys_pairs.py` with `--slow`:
+
+| | Planted | Caught by |
+|---|---|---|
+| 1 | the check on a ship not the key's own taken out | `test_a_ship_not_the_keys_own_is_refused_...` |
+| 2 | a boat does not know what her ship's deck does | `test_a_name_a_sail_in_sight_has_given_...` |
+| 3 | a name truly had is not one the deck knows her by | **NOT CAUGHT**; nor by the keys' `named`, `orders`, `guards` and `test_sail_by_name.py`, fast tier |
+| 4 | `keep station` asks the whole sea first | `test_a_name_a_sail_in_sight_has_given_...` |
+| 5 | the private signal asks the whole sea first | the same |
+| 6 | "of the line" not given back to the phrase | `test_a_key_in_the_book_is_judged_...[sixty-four]` |
+| 7 | `where is` takes a sail | `test_a_ship_known_by_a_towns_name_...` |
+| 8 | the prize's orders ask the whole sea first | `test_a_name_a_sail_in_sight_has_given_...` |
+| 9 | `pull for` takes another hull of the name first | the same |
+| 10 | of two known by the name, the farther | **NOT CAUGHT**; nor by the same four |
+| 11 | `come alongside`, the order itself, asks the whole sea first | **NOT CAUGHT** |
+| 12 | a stale key goes into the book | `test_a_drafted_sheet_is_judged_...` and more |
+
+**7. Assertions changed by this diff.** The moved pin is not touched here; its test passes on this stage. `test_sail_keys_guards.py::test_the_door_musters_no_company_and_a_replay_without_it_sails_the_same_day`: three more lines are read at the door, and three assertions are new; the old ones stand as they were. PASSED: it asks more, not less. `tests/conftest.py`: three names more in the slow list, all of the new file. No other assertion is changed.
+
+**8. Tests on the stage,** `-p no:cacheprovider -o addopts=""`, all with `--slow`:
+
+| File | |
+|---|---|
+| `test_sail_keys_pairs.py` | 44 passed |
+| `test_sail_keys_guards.py` | 9 passed |
+| `test_sail_keys_named.py` | 16 passed |
+| `test_sail_keys_doors.py` | 6 passed |
+| `test_sail_keys_orders.py` | 54 passed |
+| `test_sail_keys.py` | 6 passed |
+| `test_sail_by_name.py` | 14 passed |
+| `test_orders.py` | 726 passed |
+| `test_in_world.py` | 98 passed |
+| `test_captain_trials.py` (the moved pin's) with `test_conftest_lists.py` | 11 passed |
+
+**Beside these:** the trunk's saves of the first reading, replayed on this stage: the encounter (the one announced line differs), the blockade (none), the naval cruise with orders (three refusals' wording). Each ends at the same place to the last figure.
+
+**The first reading's shoulds:** 1, 2, 3, 4 and 5 by the code and the new tests, and by my book forms and names for part of them; 6 has its test. Fault 212 by its test.
+
+## Not checked
+
+- The vocabulary's phrases that take no sail, with a key after them: runs begun and stopped for time, no wrong ship seen in what ran.
+- The private signal with a table aboard and a real squadron at sea: the builder's tests alone.
+- The builder's own 8,994 orders and 35 plants: not repeated.
+- The browser's plans, and the cloud's whole suite.
