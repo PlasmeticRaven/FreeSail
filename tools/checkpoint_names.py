@@ -50,6 +50,7 @@ import pickle
 import sys
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -521,6 +522,7 @@ def kin(names: set[tuple[str, str]]) -> set[tuple[str, str]]:
 
 # What a world holds that no game of the census has shown: the class, and where it is held.
 HELD: dict[str, str] = {
+    "freesail.agents.tripwires.Tripwire": "a harness's stand-by watch, while it stands by for one",
     "freesail.world.books.Books": "World.books, once a book is drafted",
     "freesail.world.books.Book": "each book of World.books",
     "freesail.orders.crew.WatchCall": "the ship's watch calls, while the hands are coming up",
@@ -663,7 +665,6 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.world.chart.Level",
     ),
     "made, asked and let go inside one call": (
-        "freesail.agents.tripwires.Tripwire",
         "freesail.combat.action._LazyStream",
         "freesail.combat.far.FarShip",
         "freesail.combat.far.Round",
@@ -681,7 +682,6 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.ship.form._Built",
         "freesail.standing.grammar.BookCommand",
         "freesail.standing.grammar._Match",
-        "freesail.world.captains.Judgement",
         "freesail.world.captains.Planner",
         "freesail.world.crews._FarBody",
         "freesail.world.orders.Judged",
@@ -691,32 +691,50 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.world.regimes.BerthFigures",
         "freesail.world.relations._PlayersShip",
     ),
-    "the family's base, of which no script in hand is one": ("freesail.evolutions.scripts.Script",),
+    "a family's base, of which nothing in a game is itself one": (
+        "freesail.evolutions.scripts.Script",
+        "freesail.world.captains.Judgement",
+    ),
+}
+
+
+# The classes made inside a function, by name, with why no world holds one. No pickle can name
+# such a class, and a world that held one would have no checkpoint and no trial copy, with
+# nothing said: the save leaves out a checkpoint that cannot be taken.
+IN_FUNCTIONS: dict[str, str] = {
+    "freesail.ui.console:Console.run_interactive.<locals>.OrdersCompleter": "the prompt's",
+    "freesail.ui.harbour:_Job.__init__.<locals>.Accounting": "the system's record of a process",
+    "freesail.ui.harbour:_Job.__init__.<locals>.Basic": "the system's record of a process",
+    "freesail.ui.harbour:_Job.__init__.<locals>.Extended": "the system's record of a process",
 }
 
 
 def game_classes() -> set[tuple[str, str]]:
     """Every class the game's code defines, (module, qualified name), read from the source of
     every file under `freesail/`: a class inside a class too, and one under an `if` or a
-    `try`; not one made inside a function, which no pickle can name."""
+    `try`; one made inside a function has `<locals>` in its name, as the language names it."""
     out: set[tuple[str, str]] = set()
 
-    def read(body: list[ast.stmt], module: str, within: str) -> None:
+    def read(body: list[Any], module: str, within: str) -> None:
         for node in body:
             if isinstance(node, ast.ClassDef):
                 out.add((module, within + node.name))
                 read(node.body, module, f"{within}{node.name}.")
-            elif not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                for part in ("body", "orelse", "finalbody"):
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                read(node.body, module, f"{within}{node.name}.<locals>.")
+            else:
+                for part in ("body", "orelse", "finalbody", "handlers", "cases"):
                     read(getattr(node, part, None) or [], module, within)
-                for handler in getattr(node, "handlers", None) or []:
-                    read(handler.body, module, within)
 
     for path in sorted((ROOT / "freesail").rglob("*.py")):
         parts = path.relative_to(ROOT).with_suffix("").parts
         module = ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
         read(ast.parse(path.read_text(encoding="utf-8")).body, module, "")
     return out
+
+
+def in_functions() -> set[tuple[str, str]]:
+    return {(module, name) for module, _, name in (x.partition(":") for x in IN_FUNCTIONS)}
 
 
 def named(dotted: str) -> tuple[str, str]:
@@ -772,9 +790,9 @@ def main(argv: list[str] | None = None) -> int:
         found |= kin(found)
     print(f"{len(found)} names in the census; {len(ADMITTED)} in the list.")
     # every class of the game is on the list or left off by name, and none is both
-    unruled = game_classes() - found - left_off()
+    unruled = game_classes() - found - left_off() - in_functions()
     if unruled:
-        print(f"on neither the list nor `LEFT_OFF` (rule on each here): {sorted(unruled)}")
+        print(f"on no list (rule on each in `HELD`, `LEFT_OFF`, ...): {sorted(unruled)}")
     both = found & left_off()
     if both:
         print(f"left off, and in a checkpoint or its kin: {sorted(both)}")

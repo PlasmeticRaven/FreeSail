@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from freesail.agents import Reply
 from freesail.agents import director as D
 from freesail.api.session import make_world, ship_factory
 from freesail.core import replay
@@ -33,31 +34,34 @@ BOOK = 'draft a book "the passage": We made the Lizard at noon; all well.'
 def test_truth_7_999_every_class_of_the_game_is_on_the_list_or_left_off_by_name():
     """A class that is neither fails here, whatever games are played: put it in the tool's
     `HELD` if a world can hold it, else in `LEFT_OFF` with the reason, having read which."""
-    classes, listed, off = C.game_classes(), set(ADMITTED), C.left_off()
+    classes, listed, off = C.game_classes(), set(ADMITTED), C.left_off() | C.in_functions()
     assert len(classes) > 400
     assert not classes - listed - off, "ruled on by nobody"
     assert not listed & off, "on the list and left off"
     assert not off - classes, "left off, and no class of the game any more"
     assert C.held() <= listed, "held, and not on the list: write it with the tool"
     assert all(len(why.split()) > 2 for why in [*C.LEFT_OFF, *C.HELD.values()])
+    assert C.in_functions() == {(m, n) for m, n in classes if "<locals>" in n}
     counted = [x for names in C.LEFT_OFF.values() for x in names]
     assert len(counted) == len(set(counted))
 
 
 def test_truth_7_999_no_class_is_missed_for_where_it_is_written(tmp_path, monkeypatch):
     """The classes are read from the files and not from what a game imported: one in a module
-    nothing imports, one in another class, one under a `try` or an `if`, one in `__main__`."""
+    nothing imports, one in another class, one under a `try` or an `if`, one in `__main__`, and
+    one made inside a function, which a pickle could not name."""
     (tmp_path / "freesail" / "deep").mkdir(parents=True)
     (tmp_path / "freesail" / "deep" / "lone.py").write_text(
         "class A:\n    class B:\n        pass\n"
         "try:\n    class C: pass\nexcept Exception:\n    class D: pass\n"
         "if 1:\n    class E: pass\nelse:\n    class F: pass\n"
-        "def f():\n    class Unnamed: pass\n"
+        "def f():\n    class I: pass\n"
     )
     (tmp_path / "freesail" / "__main__.py").write_text("class G: pass\n")
     (tmp_path / "freesail" / "deep" / "__init__.py").write_text("class H: pass\n")
     monkeypatch.setattr(C, "ROOT", tmp_path)
     lone = {("freesail.deep.lone", n) for n in ("A", "A.B", "C", "D", "E", "F")}
+    lone |= {("freesail.deep.lone", "f.<locals>.I")}
     assert C.game_classes() == lone | {("freesail.__main__", "G"), ("freesail.deep", "H")}
 
 
@@ -185,6 +189,21 @@ def _book(tmp):
     return w, BOOK, lambda w: w.books if w.books is not None and w.books.items else None
 
 
+def _stand_by(tmp):
+    """The captain, a scripted model, orders a course and stands by till her way is settled. He
+    wakes then, and only a model could go on: the scene ends at his waking."""
+    from tests.test_harness_instruments import call, off_the_lizard, seated
+
+    w = off_the_lizard()
+    seated(w, [call("stand_by", until="her way settled"), Reply()])
+
+    def now(w):
+        kept = w.agents["captain"]._stand_by_watch or {}
+        return next((c for c, _memory in kept.values() if type(c).__name__ == "Tripwire"), None)
+
+    return w, "steer north by east", now
+
+
 # the game to the order, the order, the thing in hand; and the class held
 HANDS = {
     "the xebec's lateens": (_xebec, "LateenChange"),
@@ -193,6 +212,7 @@ HANDS = {
     "the studding sails": (_studding_sails, "StuddingSailsIn"),
     "the topgallant masts": (_masts, "_Rig"),
     "a watch coming up": (_watch, "WatchCall"),
+    "a stand-by for her way": (_stand_by, "Tripwire"),
     "a book": (_book, "Books"),
 }
 AFTER_S = 120  # sailed on for, past the thing's last second
@@ -206,9 +226,29 @@ def _plain(thing) -> dict:
     return {k: v for k, v in read.items() if isinstance(v, (str, int, float, type(None)))}
 
 
+def _whole(thing, deep: int = 4):
+    """All a thing holds: its lists, its tables and the things in them, a sail, a spar or a
+    hand by its name, the ship and the world by their kind alone."""
+    if thing is None or isinstance(thing, (str, int, float)):
+        return thing
+    if isinstance(thing, dict):
+        return [(_whole(k, deep), _whole(v, deep)) for k, v in thing.items()]
+    if isinstance(thing, (set, frozenset)):
+        return sorted(repr(_whole(x, deep)) for x in thing)
+    if isinstance(thing, (list, tuple)):
+        return [_whole(x, deep) for x in thing]
+    kind = type(thing).__name__
+    if hasattr(thing, "id"):
+        return kind, str(thing.id)
+    if not hasattr(thing, "__dict__") or kind in ("Ship", "World", "Hull", "Crew") or not deep:
+        return kind, repr(thing) if type(thing).__module__ == "datetime" else ""
+    names = set(vars(thing)) | set(getattr(type(thing), "__dataclass_fields__", ()))
+    return kind, [(k, _whole(getattr(thing, k), deep - 1)) for k in sorted(names)]
+
+
 def _state(w, now) -> str:
     """The game at a tick, read field by field: her log, her motion, every sail and spar, the
-    work in hand and what this scene has in hand."""
+    work in hand and what this scene has in hand, whole."""
     ship, thing = w.ship, now(w)
     work = ship.extra["evolutions"].instances if "evolutions" in ship.extra else []
     return repr(
@@ -220,7 +260,8 @@ def _state(w, now) -> str:
             [_plain(s) for s in ship.sails.values()],
             [_plain(s) for s in ship.spars.values()],
             [(i.evo.id, _plain(i), _plain(i.script) if i.script else None) for i in work],
-            _plain(thing) if thing is not None else None,
+            [(name, h.agent.words()) for name, h in w.agents.items()],
+            _whole(thing),
         )
     )
 
@@ -234,14 +275,15 @@ def test_truth_7_999_a_game_saved_with_it_in_hand_goes_on_as_the_game_never_save
     w, order, now = make(tmp_path)
     w.submit(order)
     never, span = {}, []
-    while len(span) < 2 or w.clock.tick < span[-1] + AFTER_S:
+    after = 0 if hand == "a stand-by for her way" else AFTER_S
+    while len(span) < 2 or w.clock.tick < span[-1] + max(after, 1):
         w.tick()
         never[w.clock.tick] = _state(w, now)
         if now(w) is not None and (hand != "a book" or w.clock.tick < 60):
             span.append(w.clock.tick)
         assert w.clock.tick < 6000, "never in hand"
     digest = w.log.digest()
-    end = w.clock.tick
+    end = w.clock.tick if after else span[-1]
 
     for at in sorted({span[0], span[len(span) // 2], span[-1]}):
         w, order, now = make(tmp_path)
@@ -257,14 +299,14 @@ def test_truth_7_999_a_game_saved_with_it_in_hand_goes_on_as_the_game_never_save
         while back.clock.tick < end:
             back.tick()
             assert _state(back, now) == never[back.clock.tick], (at, back.clock.tick)
-        assert back.log.digest() == digest
+        assert not after or back.log.digest() == digest
         replay.checkpoint_path(path).unlink()
         back, report = replay.load_report(path, ship_factory)
         assert report.how == "replay" and _state(back, now) == never[at]
         while back.clock.tick < end:
             back.tick()
             assert _state(back, now) == never[back.clock.tick], (at, back.clock.tick)
-        assert back.log.digest() == digest
+        assert not after or back.log.digest() == digest
 
 
 def test_truth_7_999_with_a_book_drafted_a_world_order_is_tried_before_it_is_done(monkeypatch):
