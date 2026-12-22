@@ -47577,50 +47577,35 @@ These are for the lead's reader to pass.
 - **Carried, the remainder of fault 135** (report, section 10): a far body lying in her port, bound for it, whose brain sets her departure to it. Both roads were tried and failed: one less safe than the trunk, one unmaking the take-up tests' world.
 - **No pinned day or passage moved.**
 
-## Package 135, step 9's hash: the lateens about their yards, and the ports on her side (2026-12-21)
+## Package 135, step 9's hash: her ports, the lateens' reefs, a drawing taken back (2026-12-21)
 
 The lead's nudge 295, items 1 and 2, from the owner's two view notes on the trial-5 version.
 Measured by the builder at the tree over 90558022.
 
-### Item 1: a whole lateen's cloth turned about its yard, on the good hand (P-10)
+### Item 1: a whole lateen's yard swings with its sheet, as it did (P-10, taken back on 2026-12-22)
 
-- **What was drawn.** On the good hand the whole cut, its yard with it, swung about its mast's
-  raked line by its sheet's angle (package 90, T-v4b), and its clew was then pushed out square at
-  the same height. So the clew never rose as it was eased, and on a raked mast it sank.
-- **What is drawn.** The yard and the head stand in the slings' fore-and-aft plane, to leeward of
-  the mast. While the cloth stands on its sheet it is turned about the yard by the sheet's angle,
-  each point keeping its distance from the yard. The clew goes out as far as its sheet held it
-  before.
-- **The bad hand and aback are drawn as they were.**
-
-The clew's height above the water, metres, the polacre's fore lateen:
+- **What was tried** (3c18dae8), to raise the polacre's low clew: on the good hand the yard stood
+  still in its slings' fore-and-aft plane and the cloth turned about it. The clew rose as it was
+  eased, and nine pins moved with it.
+- **The owner's word:** "No, that's ridiculous, of course the yard needs to continue to swing
+  properly. I'm inclined to say go back to the clew as it was, as making the yard not swing is
+  completely wrong."
+- **So it is taken back.** On the good hand the whole cut, its yard with it, swings about its
+  mast's raked line by its sheet's angle, and its clew is held out to leeward by its sheet, as
+  package 90 drew it (T-v4b). `tests/test_view_geometry.py` is the trunk's again, all nine pins
+  and "the tack to windward, before the mast" and "the peak to leeward" with them. **No pin has
+  moved.**
+- **The swing is held on every ship now.** The probe's tests asked it of one made ship;
+  `tests/test_ship_gl_lateen.py` asks it of each committed ship's whole lateens, from the strokes
+  the WebGL view lays: at 8, 20, 45 and 70 degrees of sheet each yard is turned by that angle to
+  a tenth of a degree, about its mast's raked line on the good hand and upright on the bad. The
+  drawing taken back, planted, fails on all four ships.
+- **The low clew stays as it was, the owner's note.** The clew's height above the water, metres,
+  the polacre's fore lateen:
 
 | Sheet | 8° | 20° | 45° | 60° | 70° | 85° |
 |---|---|---|---|---|---|---|
-| Old | 2.14 | 2.09 | 1.88 | 1.68 | 1.53 | 1.29 |
-| New | 2.19 | 2.41 | 3.41 | 4.30 | 4.98 | 6.07 |
-
-The truth holds each drawn clew's rise from 20° to 60° to its own cut turned about its yard,
-within 1 cm (1 mm measured; first it asked 0.5 m of rise of every sail). The least on any
-committed ship is 0.67 m, the polacre's mizen's; tried on the xebec's two files (not on this
-branch), all six of each pass, from 1.86 to 4.98 m.
-
-Pins moved, old beside new, all on the good hand (`tests/test_view_geometry.py`; the probe):
-
-| Test | Old | New | Cause |
-|---|---|---|---|
-| `..._lies_to_leeward_on_either_hand_...[good]` (2 cases), at 25° | the tack 1.66 m to windward of the middle line, the peak 3.86 m to leeward, the clew 4.60 m out and 1.95 m up | the tack 0.28 m and the peak 0.17 m to leeward, the clew 4.60 m out and 2.75 m up, its distance from its yard as cut | the cut swings about its yard |
-| `..._clew_under_its_slings_goes_out_with_its_sheet_...` (4 cases) | the clew 3.91 m out and 1.91 m up at 0.5 rad, 7.68 and 1.95 at 1.3 | 3.91 and 2.73, 7.68 and 6.84; the mast to windward of the whole cloth, and the clew in the cloth's plane | the same |
-| `..._clew_is_held_by_its_sheet_only_while_...[good hand]` (2 cases), at 85° | the clew at (1.33, -0.99, 1.97) m, on the swing | (0.59, -0.17, 1.90) m, hung as cut | the same |
-| `..._shifted_by_itself_is_peaked_up_...` | shifted and set, the peak more than 0.5 m to larboard | the peak on its yard, 0.26 m to larboard, and the clew more than 0.5 m | the same |
-
-**What the first test protected and no longer does on the good hand:** "the tack to windward,
-before the mast" and "the peak to leeward". They were how package 90 drew the swing (V1). A cloth
-turned about its yard cannot keep them. The bad hand keeps both.
-
-**Planted under the new truth** (`tests/test_ship_gl_lateen.py`), each failing on all four ships
-with whole lateens: the old swing; the cloth turned a tenth short of its sheet's angle; and, under
-the reef's truth, the cut that reads no reef.
+| As drawn | 2.14 | 2.09 | 1.87 | 1.68 | 1.53 | 1.29 |
 
 ### Item 2: every port laid on her side (V-g49)
 
@@ -47670,11 +47655,15 @@ and the round of her own side elsewhere may stand before a port, as they do.
   class's word alone. Every square, gaff and jib-headed sail's foot is raised by hers.
 - **The cure.** The foot is raised parallel to itself, as the engine reefs it, its ends up the luff
   and then along the yard, and up the leech, as far as leaves the engine's share of her area.
+- **Measured on the yard's swing** (2026-12-22). The share is read with the sheet hauled flat,
+  where the cloth lies in its cut's own plane. At 35° it read 0.70 to 0.73: the sheet holds the
+  clew out square, which stretches the drawn cloth, the whole one's more than the reefed one's.
+  The rise is read flat and at 35°.
 
-| One reef in, at 35° of sheet | Share of the area drawn (the engine's 0.75) | The clew rises |
+| One reef in | Share of the area drawn (the engine's 0.75) | The clew rises, flat; at 35° |
 |---|---|---|
-| polacre and polacre of war, fore; mizen | 0.752; 0.755 | 3.33 m; 1.57 m |
-| tartane and the guarda costas's, great; mizen | 0.753; 0.756 | 2.13 m; 1.33 m |
+| polacre and polacre of war, fore; mizen | 0.752; 0.755 | 3.43, 3.43 m; 1.61, 1.60 m |
+| tartane and the guarda costas's, great; mizen | 0.754; 0.756 | 2.27, 2.27 m; 1.40, 1.43 m |
 
 - **Planted:** the cut before it fails the truth on all four ships (`tests/test_ship_gl_lateen.py`).
 - **Left as it was, and said:** the lugs cut from their files (the lugger's and the smack's) have

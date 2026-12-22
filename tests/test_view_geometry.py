@@ -7579,40 +7579,33 @@ def _cut_of(graph: dict, sid: str = LATEEN) -> tuple[list, float, float, float, 
     return sail["corners_m"], hull["deck_height_m"], across, yard["length_m"], yard["height_m"]
 
 
-def _about_the_yard(
-    q: list, cut: list, sx: float, deck: float, sling: list, lee: float, a: float
-) -> list:
-    """A point `q` (fore and aft, height above the deck) of a whole lateen's cut [tack, throat,
-    peak, clew], its slings at `sx` in it, drawn on the good hand: turned about its head's line,
-    the throat to the peak, through its drawn slings, by the sheet's angle `a` to leeward (`lee`,
-    +1 starboard), keeping its distance from that line (client/projection.js: `lateenCut`, the
-    cloth turned about its yard; nudge 295, item 1)."""
-    (tx, tz), (px, pz) = cut[1], cut[2]
-    n = math.hypot(px - tx, pz - tz)
-    ux, uz = (px - tx) / n, (pz - tz) / n
-    rx, rz = q[0] - sx, deck + q[1] - sling[2]
-    along = ux * rx + uz * rz
-    fx, fz = ux * along, uz * along
-    dx, dz = rx - fx, rz - fz
-    c, s = math.cos(a), math.sin(a)
+def _about_the_mast(q: list, sx: float, deck: float, sling: list, rake: float, turn: float) -> list:
+    """A point `q` (fore and aft, height above the deck) of a whole lateen's cut, its slings at `sx`
+    in it, swung by `turn` about its mast's raked line through its drawn slings, `rake` its run aft
+    in a metre's rise (client/projection.js: `lateenCut` on the good hand, as `mastCut`)."""
+    n = math.hypot(rake, 1.0)
+    u = (rake / n, 0.0, 1.0 / n)
+    r = (q[0] - sx, 0.0, deck + q[1] - sling[2])
+    c, s = math.cos(turn), math.sin(turn)
+    ur = sum(a * b for a, b in zip(u, r, strict=True))
+    uxr = (u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0])
     return [
-        sling[0] + fx + dx * c,
-        sling[1] + lee * math.hypot(dx, dz) * s,
-        sling[2] + fz + dz * c,
+        o + ri * c + xi * s + ui * ur * (1.0 - c)
+        for o, ri, xi, ui in zip(sling, r, uxr, u, strict=True)
     ]
 
 
-def _off_the_head(p: list, throat: list, peak: list) -> float:
-    """How far a drawn point lies from the drawn head's line, the throat to the peak."""
-    h = [b - a for a, b in zip(throat, peak, strict=True)]
-    r = [b - a for a, b in zip(throat, p, strict=True)]
-    return math.hypot(*_cross3(h, r)) / math.hypot(*h)
+def _held_out(clew: list, sling: list, lee: float, below: float, a: float) -> list:
+    """A whole lateen's clew swung on the good hand, held out to leeward with its sheet: off its
+    slings' fore-and-aft plane by `below`, its distance below its head's line, times the sine of
+    the sheet's angle `a`, where the swing leaves it short of that (`lateenCut`)."""
+    short = below * math.sin(a) - lee * (clew[1] - sling[1])
+    return [clew[0], clew[1] + lee * max(short, 0.0), clew[2]]
 
 
 def _below_head(cut: list) -> float:
     """How far the clew of a cut [tack, throat, peak, clew] lies below its head's line, the throat
-    to the peak, square to it: the distance the cloth keeps from its yard as it turns about it
-    (client/projection.js: `aboutYard` in `lateenCut`)."""
+    to the peak, square to it (client/projection.js: `belowHead` in `lateenCut`)."""
     _tack, (tx, tz), (px, pz), (cx, cz) = cut
     hx, hz = px - tx, pz - tz
     return abs((cz - tz) * hx - (cx - tx) * hz) / math.hypot(hx, hz)
@@ -7667,18 +7660,7 @@ def test_a_whole_lateen_lies_to_leeward_on_either_hand_and_against_its_mast_on_t
     slings' fore-and-aft plane, where the swing leaves it short of that. As at de2e0da the good hand
     swung about the slings' upright, every corner as high as filed, and was the bad hand moved
     across by the mast's diameter; its clew stood 2.43 m from the middle line, now 4.60 m, and
-    its peak 0.07 m lower than now. The bad hand is drawn as it was.
-
-    Nudge 295, item 1 (the owner's P-10: the polacre's lateen clew "hung a bit too low"): on the
-    good hand the lateen turns about its yard. Its yard, and its head along it, stand in its
-    slings' fore-and-aft plane to leeward of its mast, and its cloth is turned about that line to
-    leeward by its sheet's angle, each point keeping its distance from the yard. So its clew goes
-    out as far as before and rises as it goes. At 90558022 the cut swung whole about the mast's
-    raked line, so the tack was carried 1.66 m to windward of the middle line and the peak 3.86 m
-    to leeward. Now the tack lies 0.28 m to leeward, by its own short luff turned out under the
-    throat, and the peak 0.17 m to leeward, on its yard. The clew is 4.60 m to leeward as before,
-    but stands 2.75 m above the water where it stood at 1.95 m. The bad hand is drawn as it
-    was."""
+    its peak 0.07 m lower than now. The bad hand is drawn as it was."""
     lee = _lee(tack)
     weather_name = tack
     data = lateen_by_the_wind(tack, side=weather_name if hand == "bad" else None)
@@ -7691,23 +7673,23 @@ def test_a_whole_lateen_lies_to_leeward_on_either_hand_and_against_its_mast_on_t
     sx = good["sling"][0]
     a = math.radians(25.0)
     assert _below_head(cut) == pytest.approx(10.46, abs=0.005)
-    peak, clew = drawn[2], drawn[3]
     if hand == "good":
-        for p, q in zip(drawn, cut, strict=True):
-            assert p == pytest.approx(_about_the_yard(q, cut, sx, deck, sling, lee, a), abs=1e-6)
-        for p in drawn[1:3]:  # the head on its yard, in its slings' fore-and-aft plane
-            assert p[1] == pytest.approx(sling[1], abs=1e-9)
-        assert clew[1] * lee > 0.5  # the cloth to leeward of its yard
-        assert _off_the_head(clew, drawn[1], drawn[2]) == pytest.approx(_below_head(cut))
-        assert clew[2] > deck + cut[3][1] + 0.5  # risen as it went out
+        rake = got["axis"][0] / got["axis"][2]
+        for i, (p, q) in enumerate(zip(drawn, cut, strict=True)):
+            want = _about_the_mast(q, sx, deck, sling, rake, -lee * a)
+            if i == 3:  # the clew, out to leeward with its sheet
+                want = _held_out(want, sling, lee, _below_head(cut), a)
+            assert p == pytest.approx(want, abs=1e-6)
     else:  # about the slings' upright, every corner as high as filed
         for p, (x, z) in zip(drawn, cut, strict=True):
             swung = [sling[0] + (x - sx) * math.cos(a), sling[1] - lee * (x - sx) * math.sin(a)]
             assert p == pytest.approx([*swung, deck + z], abs=1e-6)
+        peak = drawn[2]
         swung = math.degrees(math.atan2(abs(peak[1] - sling[1]), sling[0] - peak[0]))
         assert swung == pytest.approx(25.0, abs=1e-6)
-        assert peak[1] * lee > 0.5 and clew[1] * lee > 0.5  # the cloth to leeward of the tack
-        assert drawn[0][1] * lee < 0.0  # the tack to windward, before the mast
+    peak, clew = drawn[2], drawn[3]
+    assert peak[1] * lee > 0.5 and clew[1] * lee > 0.5  # the cloth to leeward of the tack
+    assert drawn[0][1] * lee < 0.0  # the tack to windward, before the mast
     assert sorted(got["pieces"]) == ["abaft", "forward"]  # cut at its mast for the painter
 
 
@@ -7773,16 +7755,7 @@ def test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_go
     plane its tack, throat and peak swing in, to windward of it, and the clew lies to leeward of it.
     As at de2e0da the clew stood on the slings' upright a mast's half-diameter to leeward, in that
     plane, and the mast's line crossed the plane: 0.28 m to its lee at the deck at 0.5 rad, 0.83 m
-    at 1.3, and to windward of it at the slings.
-
-    Nudge 295, item 1 (the owner's P-10): the cloth is turned whole about its yard, its head in
-    its slings' fore-and-aft plane, so that the clew keeps its distance from the yard and rises as
-    it goes out. It goes out as far as before, by its distance below the head's line times the
-    sine of the sheet's angle, and the mast's raked line lies to windward of the cloth from its
-    foot to the slings. At 90558022 the cut swung about the mast's raked line and the clew was
-    pushed out square to it at its filed height: 1.91 m above the water at 0.5 rad and 1.95 m at
-    1.3. Now it stands at 2.73 m and 6.84 m. Its place out to leeward, 3.91 m and 7.68 m, is as
-    before."""
+    at 1.3, and to windward of it at the slings."""
     lee = _lee(tack)
     data = lateen_with_its_clew(tack, 0.0, math.degrees(sheet_rad))
     got = run_js(tmp_path, data, CLOTH_PIECES)
@@ -7791,15 +7764,14 @@ def test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_go
     sling = got["sling"]
     sx = cut[3][0]  # under the slings
     drawn = [got["corners"][i] for i in (3, 0, 1, 2)]  # tack, throat, peak, clew
-    for p, q in zip(drawn, cut, strict=True):
-        assert p == pytest.approx(
-            _about_the_yard(q, cut, sx, deck, sling, lee, sheet_rad), abs=1e-6
-        )
+    for i, (p, q) in enumerate(zip(drawn, cut, strict=True)):
+        want = _about_the_mast(q, sx, deck, sling, got["rake"], -lee * sheet_rad)
+        if i == 3:
+            want = _held_out(want, sling, lee, _below_head(cut), sheet_rad)
+        assert p == pytest.approx(want, abs=1e-6)
     held = _below_head(cut) * math.sin(sheet_rad)
     assert lee * (drawn[3][1] - sling[1]) == pytest.approx(held)  # out with its sheet
-    assert _off_the_head(drawn[3], drawn[1], drawn[2]) == pytest.approx(_below_head(cut))
-    assert drawn[3][2] > deck + cut[3][1] + 0.5  # risen as it went out
-    # the plane of the turned tack, throat and peak, its normal to leeward
+    # the plane of the swung tack, throat and peak, its normal to leeward
     t, h, k = drawn[:3]
     up_head = [b - a for a, b in zip(t, h, strict=True)]
     n = _cross3(up_head, [b - a for a, b in zip(t, k, strict=True)])
@@ -7812,8 +7784,8 @@ def test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_go
         sum(ni * (pi - ti) for ni, pi, ti in zip(n, p, t, strict=True)) / size
         for p in (mast_foot, mast_top, drawn[3])
     ]
-    assert side[0] < 0.0 and side[1] < 0.0  # the mast to windward of it, its foot to its slings
-    assert abs(side[2]) < 1e-6  # the clew in it: the cloth turned whole about its yard
+    assert side[0] == pytest.approx(side[1], abs=1e-9) and side[0] < 0.0  # beside it, to windward
+    assert side[2] > 0.0  # the clew to leeward of it
 
 
 @needs_node
@@ -7865,12 +7837,7 @@ def test_a_whole_lateens_clew_is_held_by_its_sheet_only_while_its_cloth_stands_o
     probe's clew under its slings at 85 degrees on the good hand, and 1.2 m forward of them at 25
     on the bad (the two cases above, set). At a76311a the sheet held the clew in every state: in its
     gear on the good hand the probe's after festoon's clew 0.16, 0.39 and 0.51 m lower at 25, 45
-    and 85 degrees, the tartane's great lateen's 0.56 m at 0.56 rad and 1.26 at 1.3.
-
-    Nudge 295, item 1: on the good hand the cut is no longer swung about its mast, and the cloth
-    stands off its yard only on its sheet. Loosed or in its gear, the cloth hangs from its yard as
-    cut, in its slings' fore-and-aft plane. The probe's clew at 85 degrees stood at (1.33, -0.99,
-    1.97) m, swung with its cut about the mast; now it stands at (0.59, -0.17, 1.90) m."""
+    and 85 degrees, the tartane's great lateen's 0.56 m at 0.56 rad and 1.26 at 1.3."""
     tack = "starboard"
     lee = _lee(tack)
     good = hand == "good hand"
@@ -7884,8 +7851,8 @@ def test_a_whole_lateens_clew_is_held_by_its_sheet_only_while_its_cloth_stands_o
     sling, a = got["sling"], math.radians(sheet_deg)
     sx = cut[3][0] - (0.0 if good else 1.2)
     clew = got["corners"][2]
-    if good:  # hung from its yard as cut, in its yard's plane (nudge 295, item 1)
-        want = _about_the_yard(cut[3], cut, sx, deck, sling, lee, 0.0)
+    if good:
+        want = _about_the_mast(cut[3], sx, deck, sling, got["rake"], -lee * a)
         assert lee * (clew[1] - sling[1]) < _below_head(cut) * math.sin(a) - 1.0  # not held out
     else:
         x, z = cut[3]
@@ -8210,11 +8177,7 @@ def test_a_whole_lateen_shifted_by_itself_is_peaked_up_its_mast_as_the_game_serv
     assert main.is_set and main.lug_side == "larboard"
     after = run_js(tmp_path, served(), LATEEN_FIGURES)
     assert not after["peaked"] and after["sling"][1] == pytest.approx(-across)
-    # its peak on its yard to leeward of the mast, and its cloth turned out from it to larboard
-    # (nudge 295, item 1: the peak 0.26 m to larboard, where its yard swung about the mast took it
-    # farther)
-    assert after["corners"][1][1] == pytest.approx(-across)
-    assert after["corners"][2][1] < -0.5
+    assert after["corners"][1][1] < -0.5  # the peak to leeward, to larboard
 
 
 def _cut_of_yard(graph: dict, sid: str = LATEEN) -> tuple[None, float, float, float, float]:
