@@ -676,7 +676,7 @@
       var cx = car[0] - (2 * (spec.area_m2 || 0) - under) / Math.max(penne[1] - car[1], 1e-6);
       return [car, car, penne, [Math.min(Math.max(cx, penne[0]), car[0]), cz]];
     }
-    /** The owner's note 4 of 2026-12-21 ("Visible reefs for lateens in the new viewer") and his word
+    /** The owner's note 4 of 2026-12-21 ("Visible reefs for lateens in the new viewer") and their word
      *  of the 22nd ("For the reef, we can go with the "along the yard" for lateens"): a sail's
      *  corners [tack, throat, peak, clew] in its file's plane with its reefs in, its reef taken in
      *  along its yard. Its bands lie obliquely (Lescallier 1791, "un ris placé obliquement"), each

@@ -386,7 +386,7 @@ def ships(world: Any) -> list[dict[str, Any]]:
 # out, in the snapshot's `ships` (`name`); a far ship's copy carries her ship file's name, which
 # is no name of hers at all (the naval cruise's Lark served as "Sherbourne").
 # Left out: of her hull, what she weighs, her stability, her draught, the draughtsman's lines the
-# drawn stations were made from and the marks of what he judged; of a spar, what it bears and how
+# drawn stations were made from and the marks of what was judged; of a spar, what it bears and how
 # far it braces; of a gun, its name, its calibre by any word (`pounder`, `kind_words`, `bore_m`)
 # and its charge. A gun's length and its outside at the breech and the muzzle are drawn from and
 # stay, and its kind (the lead's ruling, nudge 334).

@@ -4,11 +4,11 @@ The owner's word of 22 December, on a drawing in which the yard stood still and 
 about it: "of course the yard needs to continue to swing properly". So on every committed ship's
 whole lateens, on either hand, the yard swings about her mast by her sheet's angle, her peak going
 to leeward and her car to windward. And the owner's note 4 of 2026-12-21 ("Visible reefs for
-lateens in the new viewer") with his word of the 22nd ("For the reef, we can go with the "along the
-yard" for lateens"): a lateen's reef is taken in along her yard, as much of her cloth as leaves the
-area the engine gives it, and the yard swings with her sheet as before. Both are read from what the
-view lays (`ShipGL.meshOf`, the triangles it draws, each carrying its figure's number), not from
-pixels.
+lateens in the new viewer") with their word of the 22nd ("For the reef, we can go with the "along
+the yard" for lateens"): a lateen's reef is taken in along her yard, as much of her cloth as
+leaves the area the engine gives it, and the yard swings with her sheet as before. Both are read
+from what the view lays (`ShipGL.meshOf`, the triangles it draws, each carrying its figure's
+number), not from pixels.
 
 Skipped cleanly where Playwright, its browser or WebGL2 is missing.
 """

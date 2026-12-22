@@ -47653,8 +47653,8 @@ and the round of her own side elsewhere may stand before a port, as they do.
 
 - **The fault.** A whole lateen's cut never read her reefs: reefed, she was drawn whole, by her
   class's word alone. Every square, gaff and jib-headed sail's foot is raised by hers.
-- **The two ways shown him,** the foot raised (bb2f8cd3) and the reef along the yard, and his word
-  on 22 December: "For the reef, we can go with the "along the yard" for lateens."
+- **The two ways shown to the owner,** the foot raised (bb2f8cd3) and the reef along the yard, and
+  their word on 22 December: "For the reef, we can go with the "along the yard" for lateens."
 - **What is drawn.** Her bands lie obliquely (Lescallier 1791, "un ris placé obliquement"), each
   from her throat to her leech. A reef taken in is the wedge of cloth above its band, rolled along
   the yard; the band is the head then, on the yard from the throat as far as it is long, and the
