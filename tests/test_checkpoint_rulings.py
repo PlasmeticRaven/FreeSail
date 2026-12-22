@@ -32,18 +32,69 @@ BOOK = 'draft a book "the passage": We made the Lizard at noon; all well.'
 
 
 def test_truth_7_999_every_class_of_the_game_is_on_the_list_or_left_off_by_name():
-    """A class that is neither fails here, whatever games are played: put it in the tool's
-    `HELD` if a world can hold it, else in `LEFT_OFF` with the reason, having read which."""
-    classes, listed, off = C.game_classes(), set(ADMITTED), C.left_off() | C.in_functions()
+    """A class that is neither fails here, whatever games are played, and the failure says what
+    to do. An error and a class of the interface are left off by their kind."""
+    classes, listed, off = C.game_classes(), set(ADMITTED), C.left_off()
     assert len(classes) > 400
-    assert not classes - listed - off, "ruled on by nobody"
+    wanting = C.unruled(listed)
+    assert not wanting, "\n".join(map(C.unruled_words, wanting))
     assert not listed & off, "on the list and left off"
     assert not off - classes, "left off, and no class of the game any more"
+    assert not off & set(C.by_kind(off)), "left off by its kind already: no row is wanted"
     assert C.held() <= listed, "held, and not on the list: write it with the tool"
     assert all(len(why.split()) > 2 for why in [*C.LEFT_OFF, *C.HELD.values()])
-    assert C.in_functions() == {(m, n) for m, n in classes if "<locals>" in n}
     counted = [x for names in C.LEFT_OFF.values() for x in names]
     assert len(counted) == len(set(counted))
+
+
+@pytest.mark.parametrize(
+    "file, line, wanted",
+    [
+        ("world/weather.py", "class Barometer:\n    pass", "freesail.world.weather.Barometer"),
+        ("agents/agent.py", "class Mood:\n    pass", "freesail.agents.agent.Mood"),
+        (
+            "core/clock.py",
+            "def f():\n    class In:\n        pass",
+            "freesail.core.clock.f.<locals>.In",
+        ),
+        ("world/weather.py", "class NoGlass(ValueError):\n    pass", None),
+        (
+            "world/books.py",
+            "class Lost(Exception):\n    pass\n\n\nclass Quite(Lost):\n    pass",
+            None,
+        ),
+        ("ui/console.py", "class Lamp:\n    pass", None),
+    ],
+    ids=[
+        "the world's",
+        "a station's",
+        "in a function",
+        "an error",
+        "an error's kin",
+        "the interface's",
+    ],
+)
+def test_truth_7_999_a_new_class_nobody_ruled_on_is_named(file, line, wanted, tmp_path):
+    """A class written into a copy of the game: a plain one is asked after by its name and the
+    line to write, and an error or a class of the interface asks for none."""
+    import shutil
+
+    for part in ("freesail", "tools"):
+        shutil.copytree(ROOT / part, tmp_path / part, ignore=shutil.ignore_patterns("__pycache__"))
+    (tmp_path / "data").symlink_to(ROOT / "data")
+    with (tmp_path / "freesail" / file).open("a", encoding="utf-8") as f:
+        f.write(f"\n\n{line}\n")
+    said = subprocess.run(
+        [sys.executable, "tools/checkpoint_names.py", "--rulings"],
+        cwd=tmp_path,
+        env={"PATH": "", "PYTHONPATH": str(tmp_path)},
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    asked = [t for t in said.stdout.splitlines() if "ruled on by nobody" in t]
+    assert said.returncode == (1 if wanted else 0), said.stdout + said.stderr
+    assert asked == ([] if wanted is None else [C.unruled_words(wanted)])
 
 
 def test_truth_7_999_no_class_is_missed_for_where_it_is_written(tmp_path, monkeypatch):
