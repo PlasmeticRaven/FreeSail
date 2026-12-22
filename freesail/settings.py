@@ -44,7 +44,7 @@ SETTINGS_NAME = "settings.yaml"
 # The doors the harbour knows (docs/agents/Harness.md): the desktop client's MCP bridge,
 # the API door, the local runner and a command-line agent's session (the key `codex`,
 # which the settings file, the page and the world order's 'via codex' all use; package 148).
-DOORS = ("desktop", "api", "local", "codex")
+DOORS = ("desktop", "api", "local", "codex", "claude")
 PACES = ("rule", "lockstep", "free")
 # The view's parts (package 135, step 3b; the lead's nudges 205 and 208): each part the new view
 # draws, on or off, every part on by default as the owner played the pilot. A part not yet built
@@ -96,6 +96,9 @@ DEFAULTS: dict[str, Any] = {
         },
         "local": {"endpoint": "http://127.0.0.1:8080", "model": "", "flags": []},
         "codex": {"model": "", "executable": ""},
+        # the second command-line agent's door (`agents/claude_cli.py`): the model's exact
+        # name as its program knows it, and the program's full path where it is not found
+        "claude": {"model": "", "executable": ""},
     },
     "view": {**{part: True for part in VIEW_PARTS}, "hull_light": HULL_LIGHTS[0]},
 }
@@ -438,6 +441,11 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         if not isinstance(value, str):
             raise SettingsError(f"The Codex {name} must be text.")
         out["doors"]["codex"][name] = value.strip()
+    for name in ("model", "executable"):
+        value = out["doors"]["claude"].get(name)
+        if not isinstance(value, str):
+            raise SettingsError(f"The Claude Code door's {name} must be text.")
+        out["doors"]["claude"][name] = value.strip()
     api = out["doors"].get("api") or {}
     try:
         callable_models(out)
@@ -682,6 +690,10 @@ def _set_aside(p: Path) -> Path:
     return aside
 
 
+# A variable's name left in a path as text: PowerShell's form, or the Command Prompt's.
+_UNFILLED = re.compile(r"\$env:[A-Za-z_][A-Za-z0-9_]*|%[A-Za-z_][A-Za-z0-9_()]*%")
+
+
 # what both answers say more where a file was refused for a key: it is copied as it is
 COPY_HOLDS_IT = "The copy holds that key too: take it out, or delete the copy."
 
@@ -736,6 +748,17 @@ def save_settings(
     `SettingsNotRead`, saying what would be lost), and is first copied beside itself, the copy
     named in `said` (carried fault 234: one button from every choice kept by a later build)."""
     p = Path(path) if path is not None else settings_path()
+    unfilled = _UNFILLED.search(str(p))
+    if unfilled:
+        # a variable written for another terminal (`$env:APPDATA` typed at the Command
+        # Prompt, `%APPDATA%` in PowerShell) stays as text, and the path is then a folder
+        # of that name beside the game: said as what it is
+        raise SettingsError(
+            f"The settings path holds '{unfilled.group(0)}', a name the terminal did not "
+            "fill in: it was written for another kind of terminal. In the Command Prompt a "
+            "variable is written %NAME%; in PowerShell, $env:NAME. Set it again in the way "
+            "of the window you are in, or leave it unset."
+        )
     if inside_repository(p):
         raise SettingsError(
             f"The settings file {p} would be inside the game's folder; the settings live in "

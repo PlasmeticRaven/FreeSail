@@ -485,12 +485,16 @@ def run_interactive(
     if args.load:
         data = replay_mod.load_file(args.load)
         world = replay_save(data, args.load, getattr(args, "replay_anyway", False), out=out)
+        # the game's one rule is asked whether or not the station was ever held: a model
+        # that left for good at the consent question took no station, and is not asked
+        # again in that game (the owner's ruling of 22 December 2026)
+        rule = harness_mod.seating(world, station, identity)
+        if not rule.ok:
+            print(f"== {rule.why} ==", file=out, flush=True)
+            return EXIT_NO_CONSENT
         held = world.agents.get(station)
         if held is not None and held.agent.released:
-            again = harness_mod.seating(world, station, identity)
-            if not again.ok:
-                print(f"== {again.why} ==", file=out, flush=True)
-                return EXIT_NO_CONSENT
+            again = rule
     record = None
     if args.model_name:
         record = consent.ensure(
@@ -636,6 +640,17 @@ def _consent_turn(args: argparse.Namespace) -> tuple[int | None, str, consent.Re
             if not kind and record is not None and record.proceeds:
                 return None, "", record
             if kind:
+                # the game's one rule first: a model that left this game for good is not
+                # sent to the question again, by --ask-again or otherwise
+                world = replay_save(
+                    replay_mod.load_file(args.load),
+                    args.load,
+                    getattr(args, "replay_anyway", False),
+                )
+                rule = harness_mod.seating(world, station_name(args.station), identity)
+                if not rule.ok:
+                    _write_sample(args, f"== {rule.why} ==")
+                    return EXIT_NO_CONSENT, "", None
                 drill = kind == consent.DRILL_KIND
                 if consent.check(identity, records_dir) is None and not args.ask_again:
                     lead = consent.gate(None, identity)[1]
