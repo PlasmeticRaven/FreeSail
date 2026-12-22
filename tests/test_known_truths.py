@@ -3219,7 +3219,7 @@ GATE_5B_SCHOONER_DIGEST = (
     # joined tree: step 9's day with the three waits (52201, 54001, 56720) and the veer (57323) in
     # the ships' words; every other line and figure the same. 9fe33b6f0b5c5f79 on the ships' side,
     # 2afa27d0cdd789c5 on step 9
-    "0000000000000000"
+    "3180be129f92d576"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4639,7 +4639,7 @@ GATE_5C_MERCHANT_DIGEST = (
     # joined tree: step 9's day with its waits for hands and its two veers in the ships' words;
     # every other line and figure the same. a21b864fecdc4cfd on the ships' side, 40348b766468916d on
     # step 9
-    "0000000000000000"
+    "0c86f0aabf9ab6f5"
 )
 
 
@@ -5205,7 +5205,7 @@ GATE_6A_INTENT_DIGEST = (
     # joined tree: step 9's day with its waits for hands and its veer in the ships' words; every
     # other line and figure the same. 1aa44ec619c3f289 on the ships' side, d34689afb67f3817 on step
     # 9
-    "0000000000000000"
+    "bcfb79de47bfac94"
 )
 
 
@@ -5511,7 +5511,7 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # joined tree: step 9's day with the merchant passage's waits and veers in the ships' words, as
     # GATE_5C_MERCHANT_DIGEST's; every other line and figure the same. 88a0a82aba8c2504 on the
     # ships' side, 69f73c6972b4d7e9 on step 9
-    "0000000000000000"
+    "0254322926022acf"
 )
 
 
