@@ -1633,6 +1633,7 @@ def run(
         return answer
 
     took(a)
+    told = ""  # the game's word that its clock is stopped, once the model has had it
     try:
         while True:
             if a.get("released"):
@@ -1653,7 +1654,14 @@ def run(
                 game.owner(words)
                 a = took(game.turns(wait=0))
                 continue
-            if a.get("floor") == "model":
+            stopped = str(a.get("stopped") or "")
+            newly = bool(stopped) and stopped != told
+            if a.get("floor") == "model" or newly:
+                # its turn; or the clock stopped by a fault in the game, which the model is
+                # told once, waiting or not, so that it may leave if it will (the game runs
+                # nothing else of its answer), and is not asked of again
+                if newly:
+                    print(f"== {stopped} ==", file=out, flush=True)
                 offered = tuple(a.get("tools") or ())
                 model.offered_tools = offered or None
                 r = model.reply(turns)
@@ -1670,6 +1678,7 @@ def run(
                     a = game.release(f"the model server could not be used: {why}")
                     print(a.get("words") or "", file=out, flush=True)
                     return EXIT_RELEASED
+                told = stopped
                 if model.cut_off:
                     # no reply to be had for the turn (package 37i, item 1): the game ends
                     # it with nothing done and the journal says why; no empty reply is

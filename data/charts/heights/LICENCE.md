@@ -36,4 +36,5 @@ The chart's other sources are under their own terms. Those named in the manifest
 licences named there. Not every source is named there yet: the datum of the chart's patch of the
 bay of Cadiz, and the mean sea levels of most of the Spanish tide gauges, are read from Puertos
 del Estado's REDMAR reports, whose terms restrict their reuse
-(`docs/references/licences/puertos-del-estado.md`).
+(`docs/references/licences/puertos-del-estado.md`), and the present-day pages that some of the
+chart's features rest on have no entry there (`docs/references/licences/period-works.md`).

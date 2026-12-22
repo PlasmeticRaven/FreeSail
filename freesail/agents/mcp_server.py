@@ -601,6 +601,9 @@ class Bridge:
         # "still waiting" result has listed (package 58a): the next lists only the new
         self._listed: tuple[tuple[str, str], int] = (("", ""), 0)
         self.stopped_words = ""
+        # the game's word that a fault has stopped its clock (`core.fault`), once a result
+        # has carried it: the first ends a wait at once, and a wait begun after it is whole
+        self._clock_told = ""
         # the calls in flight and the results the client never received
         self._book = threading.Lock()
         self._next_id = 0
@@ -1276,6 +1279,10 @@ class Bridge:
             # out taken beside this call) is shown as what came, and is not called open
             parts = (did, self._render(got), str(a.get("words") or ""))
             return "\n\n".join(p for p in parts if p), True
+        if a.get("stopped") and not a.get("released"):
+            # the clock stopped by a fault in the game: the words alone, and no turn to wait for
+            self._clock_told = str(a["stopped"])
+            return self._clock_told, True
         opened = [t for t in got if _is_sample(t)]
         if opened:
             return self._turn_open(opened, did), True
@@ -1343,6 +1350,8 @@ class Bridge:
                 new = self._take(a)
                 got += new
                 if a.get("released") or any(_is_sample(t) for t in new):
+                    break
+                if a.get("stopped") and a["stopped"] != self._clock_told:
                     break
                 now = time.monotonic()
                 if now >= deadline or self._is_cut(call_id):
