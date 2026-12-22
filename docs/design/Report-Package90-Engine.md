@@ -7010,3 +7010,125 @@ The wind is the mean, rounded to the knot as it is spoken. The orders she is tol
 **6. What was run on it:** lint and format, clean; `test_shorten_sail_refusal.py`, slow and fast, 208 passed; `test_orders.py`, 727 passed; the station gale's day, 1 passed. `test_in_world.py`, `test_tartane.py`, `test_lateen_gale.py`, `test_lying_to.py`, `test_lying_to_canvas.py`, `test_gale.py` and the lee shore run after the push, and any failure is said at once. The push check starts with this push.
 
 **7. Not done, as ruled, and booked for after the gate:** close reef for the ships with two reef bands; the gap between the foresail set and its reef in; the foresail lost with jib and staysail both set, lying a-try in 30 knots or less.
+
+## X-9 is pushed for its reader, and not named yet: `6e95983b` on `claude/pkg-90-lateen-trim`, the xebec's head `d10c969b` and the words' `21d38e8c` in, the trunk `cd581d1c` merged last (carried faults 160, 188, 197, 209, 214 and 217) (2026-12-22, 17:25 UTC)
+
+**It is named when the runs in the table at the end are done.** They run on this code; the reader need not wait for them. If one finds a fault, the mend is a small commit on top, and is said here.
+
+**For X-9's reader, first:**
+
+1. **The polacres' road (fault 209), old beside new.** Both polacres in 15 knots, the wind on the beam, given `trim for close hauled` and then `full and by`, forty minutes after: **11 of 16 going astern on the words' follow-up, none of 16 on X-9.** What cures it is X-9's trim. Before, `trim for close hauled` trimmed a lateen for the wind she had when the hands came to the sheet, abeam, and her sheets stood at 47° to 54°; they are trimmed now for the point she is to lie at, and stand at 23°. The line below is not what cures it.
+
+| Ship | On the follow-up | On X-9 |
+|---|---|---|
+| polacre, steady | 0 of 4 astern: 62° off, 2.0 kn | 0 of 4: 62°, 3.8 kn |
+| polacre, gusts | 3 of 4 astern: 50° to 52°, 0.4 to 1.0 kn | 0 of 4: 62° to 63°, 3.8 to 4.0 kn |
+| polacre of war, steady | 4 of 4 astern: 52°, 0.9 kn | 0 of 4: 63°, 4.0 kn |
+| polacre of war, gusts | 4 of 4 astern: 51° to 54°, 0.4 to 1.0 kn | 0 of 4: 62° to 64°, 4.0 to 4.2 kn |
+
+2. **The line's words, and which order it names in which state** (faults 188, 209 and 214): "Two minutes going astern and she has not paid off: 'wear ship' fills her." It is said once each time she is caught, when she has gone astern two minutes together and makes half a knot of it or more; not hove to, at anchor or aground, not with a manoeuvre in hand, nor with her helm shot away.
+
+| Ship | Kept on a course | Kept full and by |
+|---|---|---|
+| square sails set forward, no whole lateen: the frigate, the corvette, the brigs, the bilander, the hermaphrodite brig | `box her off` | nothing: the watch boxes her off itself, as before |
+| the cutter and the schooners, topsail set | `box her off` while there is work on her sails in hand; after it, `trim for close hauled` and then `full and by` | the same |
+| no square sail set forward (the smack, the lugger, any of the above under other sails) | nothing | nothing |
+| the tartanes | `trim sails` with the wind before her beam and the jib's sheet still eased as it was set (55° or more); `wear ship` otherwise | `wear ship` |
+| the polacres | `wear ship` | `trim sails` |
+| the two xebecs | `trim for close hauled` and then `full and by` | `wear ship` |
+| the two xebecs, no sail standing on the fore mast | what must come in, by name, and then `scud` | the same |
+
+   How often each served, state by state, is in `docs/dev/TuningNotes.md` under "Caught aback and told what serves". The line followed as typed, seeds not measured before, twenty-four roads a ship: merchant xebec told 16, way got on 16, under way at the end 16; the tartanes 48, 42, 42; polacre of war 5, 5, 5; bilander 8, 7, 7; brig 19, 19, 14; corvette 11, 11, 7; merchant brig 2, 2, 1; frigate 3, 3, 3; the two schooners 16, 16, 16. With sails taken in and the wind come ahead, the tartanes and polacres: 296 roads, 84 told, 84 served.
+
+3. **The `heave to` trial, taken back.** For the tartanes' refused `heave to` I clewed her topsail up and luffed her head: she lay to on 24 of 28 roads in 20 to 45 knots, for 10 before. On the tests' own hull of her rig it served 1 of 7, as before, and **54 standing tests failed of the 1,055 run** (1,001 passed). It is out, whole. It is carried fault 213.
+
+4. **Every pin moved.** By X-9's own commits, five truths in two files, 13 figures; two more truths read the log in another place, no figure of theirs moved. No digest and no long day's pin has been moved by hand; whether all hold is in the runs below.
+
+| Truth | Old | New | Cause |
+|---|---|---|---|
+| `test_lateen_whole.py`, `full and by` 900 s after a heave-to that failed, 6 kn | 64.8°, 1.86 kn | 60.56°, 1.76 kn | the watch hauls her sheets in for the helm |
+| the same file, 900 s after `box her off`, by night | 87.66°, 3.47 kn | 66.46°, 4.60 kn | the same |
+| the same, by day | 90.13°, 3.97 kn | 70.22°, 5.13 kn | the same |
+| the same file, the wind risen to 6 kn, hove to no longer, 300 s on | 53.97°, 2.74 kn | 53.93°, 2.95 kn | the same |
+| `test_tartane.py`, `OWN_TACK_22`, her great yard, topsail and mizen yard, of their ratings | 0.73, 0.55, 0.52 | 0.61, 0.55, 0.51 | she lies 64.6° off for 71.7° as the tack is ordered |
+| `test_lateen_gale.py`, the xebec's shape at her weighing | the last line said | the under-way line itself | the watch's "Man the mainsail sheet." comes after it |
+| `test_lateen_gale.py`, a ship with no head yards is not told `box her off` | the log read from its start | read from `full and by` on, which is what it is about | settling on her course before it, she is told what serves there; the truth held is the same |
+
+### A way in for the reader
+No reader the lead named has seen any of X-9 after `1014d23c`. One I set to it read `cde02b21`; what it found is below. **To be read whole:** `git diff d10c969b 6e95983b -- . ':!docs/dev/M7-WorkPackages.md' ':!docs/dev/CarriedForward-M7.md' ':!docs/dev/ShipsNudge.md'`, seventeen files, 2,130 lines added and 37 taken away: half of them one test file, a sixth the notes. The engine is 593 lines in four files:
+
+| Part | Where | What it does | Held by, in `tests/test_lateen_trim.py` unless said |
+|---|---|---|---|
+| 1. Her own point | `scripts.py`: `close_hauled_by_her_canvas`, `carries_her_plain_sail` | how near the wind a ship of whole lateens is trimmed: six points, less one for her lateens' share of her canvas; six again when a sail of her suit is in | `test_x9_short_of_a_sail...`, `test_x9_a_square_rig_lies_where_she_did` |
+| 2. The two orders | `verbs.py`: `_lateen_close_hauled_wind`, `sheets_for_the_helm`, `haul_in_for_the_helm`; `scripts.py`: `_haul_lateens_in_for_the_helm`, `_let_go_the_haul` | `trim for close hauled` trims for that point and not for the wind of the moment; under `full and by` the watch hauls her sheets in, and gives way to any order | `test_x9_trim_for_close_hauled...`, `test_x9_full_and_by_off_a_broad_reach...`, `test_x9_the_two_orders...`, `test_x9_the_watchs_haul...`, `test_x9_a_sheet_eased_by_order...` |
+| 3. The tack | `scripts.py`: `_wind_abaft_the_beam`, `_by_the_wind_now` | ordered to tack with the wind abaft her beam, any ship is luffed up first | the tests named `test_298...`, and `test_tack_reading.py` |
+| 4. The line going astern | `scripts.py`: `_tell_her_astern`, `_serves_her_astern` | after two minutes going astern she is told the order that fills her; the table is at 2 above | the tests named `test_188...`, `test_209...`, `test_214...` |
+| 5. The turn near a lee shore | `scripts.py`: `like_to_miss_stays`; `navigation.py`: `put_about_choice` | with no sail on her main she is worn, not tacked | the tests named `test_217...` |
+| 6. The heave-to | `scripts.py`: `HeaveToScript._lay_to`, `hauled_for_the_helm` | sheets the watch had hauled in are eased for her lie | `test_x9_kept_full_and_by...`, `test_anchor_words.py` |
+| 7. Two words | `verbs.py`: `_shift_that_shortens`; `data/vocabulary.yaml` | a sail with no reef bands names the smaller one that shortens her; `back her with the stream` is understood | the tests named `test_297...`; `test_tackle_orders.py`, `test_each_thing_a_dragging_ship_is_told...` |
+
+**What moved in the pinned days, old beside new:** no pin of one is touched by X-9. The station's gale, the lee shore and the others of `test_captain_trials.py`, and the days and passages of `test_known_truths.py`, are being sailed on this code now; anything that moves is put here, old beside new.
+
+**The roads measured,** each with its table in `docs/dev/TuningNotes.md` under X-9: the two orders off a broad reach and from near the wind (six files, 12, 15 and 20 knots); 288 tacks of the two xebecs, and 416 of thirteen files ordered with the wind from half a point before the beam to three abaft it; getting under way from Groix; the line going astern, thirteen files in 10 to 40 knots, each order it names tried beside the others; the turn near a lee shore, 6 to 35 knots; `heave to` and `fill away` from full and by, 8 to 30 knots.
+
+**Where I would look first.** Part 4 names an order by what was measured, and each measure is of some states and not of all; part 1's point is read off a table and is a judgement; part 3 is the only part that reaches ships with no lateen.
+
+### What a player meets without X-9, for the gate's page
+> The two xebecs will not tack if they were off the wind just before: `full and by` and `trim for close hauled` leave them with the wind on the beam, and `tack ship` from there misses stays. Give `wear ship` instead, or steer up to six points off the wind, `trim sails`, and then tack. If a tartane or the merchant xebec stops and drifts astern as she makes sail, or a polacre does once she is full and by, the log names no order for it: `trim sails` gets her going.
+
+Every sentence was sailed on the code without X-9 (`f1a6e813`), in 12 to 25 knots with gusts:
+- **Tacks.** Both xebecs in 15 knots off a broad reach, `tack ship` or `tack ship and leave the lateens`, at once or a quarter of an hour after the two orders: of 72, 60 missed stays, 12 were refused and none came round. `wear ship` in the same places came round 36 times of 36. Steered up to six points, `trim sails`, and then the tack: the merchant xebec 12 of 12, the xebec 8 of 12.
+- **Stopped as she makes sail.** On a course six points off, in 12, 18 and 25 knots: both tartanes on 20 of 24 roads and the merchant xebec on 8 of 12. `trim sails` gave them way on 27 of the 28. The xebec was not stopped so on 12.
+- **Stopped full and by.** The two polacres in 15 knots, the wind on the beam, `trim for close hauled` and then `full and by`: 11 of 16 going astern forty minutes on. `trim sails` freed all 11; `wear ship` freed none.
+- **Left out of the three sentences,** because it wants a lee shore and the main lateen in: `put her about` then tacks the xebecs, who miss stays there every time (72 of 72). `wear ship` serves.
+
+### The prize's mend, `claude/pkg-134-prize` at `fefc7d5c`
+**X-9 does not meet it.** The one file both change is `tests/conftest.py`, and the two merge without a conflict. The line `squadron.aground` is said of a prize whose own ship is on the ground (`extra["aground"]`); X-9 reads the same mark, sets it nowhere, and says nothing of a ship that has it. Its own tests on the two together were stopped unfinished, with nothing failed, when the ship session said that it does not merge now.
+
+### What was asked of me, and what is left out
+- **Faults 160, 188, 197, 209, 214 and 217 are mended.** `put her about`, with no sail set on the main mast, wears a ship of whole lateens and says why, near a lee shore too: the xebec under her fore lateen alone, in 35 knots, was tacked there and aground in 21 minutes. Of 72 such tacks of the two xebecs, in 6 to 35 knots, none came round; of 72 wears, 70 did.
+- **Fault 213, the tartanes' `heave to`:** left out, at 3 above.
+- **Fault 218, `heave to` refused to the tartane going astern:** stays carried. Three orders served 16 of 16 in a steady wind and today's pair none; the mend is two statements where one was allowed.
+- **The trader's first hour in a gale.** She is told `trim for close hauled` and then `full and by`, and not `trim sails`, because it is the pair that keeps her going: caught as she makes sail in 25 to 40 knots, both filled her on 10 roads of 10, and at the end of twenty minutes the pair had 10 under way and `trim sails` 5; by the watch alone, 6 of 6 for 1 of 6. On her course she comes up again under trimmed sheets, and full and by the helmsman bears her away.
+- **The five minutes going astern in the middle of her own wear** are unchanged, as you said.
+
+### What X-9's independent reader found on `cde02b21`, and what came of it
+| Finding | |
+|---|---|
+| Must: told once, she might never be told again. The xebec, told `wear ship` and worn, was caught again on that course and lay astern 1,659 seconds of 1,800, told nothing | mended: the watch's word that she has been told is taken back when she has way on her on a course, for a ship with no head yards. She is told again at two minutes |
+| Should: the cutter and the schooners with the wind come ahead are told `box her off`, which often fails | mended: the pair. On 140 roads of the three, 123 served for 96 by the box, and 125 under way at the end for 56 |
+| Should: the tartanes making sail in 27 knots and more are told `wear ship`: 7 of 17 | mended: `trim sails` there, 17 of 17. Her jib's sheet parts the two states. On 64 roads of seeds not used to find it, 58 were served by the order named; three of the six others had fallen off with the wind abaft the beam, where `wear ship` serves, and it is named there now: 61 of 64 |
+| Should: short of a sail, a sheet hauled in by order was let out again within a second | mended: it stays where the order put it |
+| Should: tests that held nothing | each clause that stops the line has a case of its own, and each was planted back: 34 faults one at a time, every one caught. Three were not at first: the clause for sail on her fore mast got a case of its own (the xebec under her mizen alone), the tartane's jib was read with the wind abaft the beam, and one clause of the heave-to did nothing on 1,200 lays-to and is taken out |
+| Should: with her helm shot away she is told an order that is refused | mended: nothing is said |
+| May: a frigate backed on purpose with `back the topsails` is told she goes astern | left: it is true, and said once |
+| May: two lines for one trouble, the trader full and by | left: they are 147 seconds apart, and name what serves at each |
+| May: three figures of the notes did not replay (the tartane in 18 knots, short of a sail) | corrected: jib in 76° and 4.6 kn, main in 70° and 3.1, mizen in 73° and 4.6 |
+
+### A fault of X-9's own, found late and mended
+**`heave to` failed for a tartane kept full and by.** `tests/test_anchor_words.py` had not been run on X-9's earlier commits, and it caught it: the guarda-costa in 25 knots, "Could not heave to". The watch hauls her sheets in for the helm and the heave-to left them so. They are eased for her lie now (`scripts.py`, `HeaveToScript._lay_to`), only on a ship whose sheets the watch was minding. The two tartanes from three roads by the wind, 8 to 30 knots, 216 roads: hove to on **168 before X-9, 155 on X-9 without the mend, 216 now**. `fill away` fills her from it on 60 roads of 60. On her course, 58 of 72 at all three. The xebecs are refused `heave to` as before.
+
+### `1014d23c` met the xebec's branch in three files, and how each was settled
+- **`docs/dev/TuningNotes.md`:** both sections kept whole, X-9's after hers.
+- **`freesail/orders/storm.py`:** hers kept whole; X-9 has nothing in it.
+- **`tests/conftest.py`:** both lists kept.
+- **`tests/test_lateen_trim.py`,** in the same merge: X-9's kept.
+- `1014d23c` itself failed one of its own truths, `test_x9_the_watchs_haul_gives_way_to_an_order[take in the mainsail]`; it was set right in `e1ca17c2`.
+- **The xebec's named head, `d10c969b`,** with the words' `21d38e8c` in it, merged without a conflict and brought documents only.
+
+### What was run
+On this code (`a4651764`, which this hash differs from in documents alone), Linux, slow tests with the fast:
+
+| Run | Outcome |
+|---|---|
+| lint and format, the whole tree | clean |
+| X-9's own file, the xebec's, the lateen gale, the tack's reading, the anchor's words, the tackle's orders, the sweeps | 406 passed on `b3518044`, one clause of the heave-to earlier; again on this code: running |
+| the lateens whole, the tartane, the settee | 848 passed on `b3518044`; again on this code, with the heave-to's guard: running |
+| the heave-to's guard, lying to, lying-to canvas, the gales, the trials of 144 | running on `b3518044` |
+| the refusals and the ways out (`test_shorten_sail_refusal.py`) | to run |
+| orders, in the world, the anchor, the captains' rules, checkpoints, the stores, the bilander, the boat in tow | 1,149 passed on `6481ca03`; again on this code: to run |
+| the captains' trials and the captains | to run |
+| the browser plans | to run |
+| 274 truths of `test_known_truths.py`, `test_mends_126.py` and eight files more: every pinned day, and all that name a lateen ship, a tack, a wear, irons or lying to | to run |
+| the rest of those files, whole | after the naming |
+| the push check | begun by this push |
