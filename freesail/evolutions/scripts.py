@@ -10655,6 +10655,12 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
     if dyn.helm_mode is not HelmMode.FULL_AND_BY:
         if st is not None and st.extra.pop("hauled_for_helm", None):
             _let_go_the_haul(ship, runner)  # she is given a course: her sheets are not wanted in
+        if (
+            st is not None
+            and dyn.helm_mode is HelmMode.HEADING
+            and (dyn.u < 0.0 or "astern_s" in st.extra or "told_astern" in st.extra)
+        ):
+            _tell_a_lateen_hull_astern(ship, runner, st.extra, dt)
         return
     if st is None:
         return
@@ -10667,6 +10673,8 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
     else:
         memo.pop("in_irons_s", None)
     irons = float(memo.get("in_irons_s", 0.0))
+    if dyn.u < 0.0 or "astern_s" in memo or "told_astern" in memo:
+        _tell_a_lateen_hull_astern(ship, runner, memo, dt, watched=max(aback, irons) > 0.0)
     if aback <= 0.0 and irons <= 0.0:
         memo.pop("boxed_off", None)
         return
@@ -10705,6 +10713,70 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
         runner.start(ship, "box_off", "ship", {})
     except OrderError as e:
         ship.note("notable", "evolution.failed", f"Could not box her off: {e}", ship.name)
+
+
+# A ship of whole lateens is told she lies going astern from this much sternway (carried faults 188
+# and 209: the tartanes lay so at 0.7 to 1.6 kn, the polacres at 0.7 to 1.0, JUDGEMENT on the half)
+LIES_ASTERN_KN = 0.5
+
+
+def _tell_a_lateen_hull_astern(
+    ship: Ship, runner: Any, memo: dict[str, Any], dt: float, watched: bool = False
+) -> None:
+    """A ship that carries whole lateens, gone astern `BOX_OFF_AFTER_S` together with no work in
+    hand on her sails and no manoeuvre, not lying to and free of the anchor and the ground, is told
+    so once an episode, and the order that serves her. Words alone: it stops, starts and delays
+    nothing of the watch's (`keep_full_and_by`), which counts a ship full and by from a knot astern
+    or her sails pressed: while it counts (`watched`) its own line or its boxing off is to come,
+    and once come stands for this one.
+
+    `wear ship` serves (carried fault 188: the tartanes, taken aback as their plain sail went up on
+    a course, lay so for good, and nothing named an order), said of an all-lateen hull by
+    `out_of_irons`, which has the sails that must come in first. It does not serve a hull with a
+    square course in her plain sail kept full and by (carried fault 209: the polacres, their
+    lateens' sheets left eased, lay 52 degrees off): `trim sails` does. The measures, which order
+    serves from which state, are in docs/dev/TuningNotes.md, X-9."""
+    if ship.dyn.u >= 0.0:
+        memo.pop("astern_s", None)
+        memo.pop("told_astern", None)
+        return
+    tackle = ship.extra.get("ground_tackle")
+    at_work = any(
+        i.evo.id in HELM_MANOEUVRES
+        or i.evo.id in ("box_off", "brace", "trim_sails", "get_under_way")
+        or i.subject_id in ship.sails
+        for i in getattr(runner, "instances", None) or ()
+    )
+    if (
+        at_work
+        or not whole_lateens(ship)
+        or "hove_to" in ship.extra
+        or ship.extra.get("aground")
+        or (tackle is not None and any(a.down for a in tackle.anchors))
+    ):
+        memo.pop("astern_s", None)
+        return
+    memo["astern_s"] = float(memo.get("astern_s", 0.0)) + dt
+    if memo["astern_s"] < BOX_OFF_AFTER_S or watched:
+        return
+    if ship.dyn.u > -units.knots_to_ms(LIES_ASTERN_KN):
+        return
+    if memo.get("told_astern") or memo.get("boxed_off"):
+        return
+    memo["told_astern"] = True
+    if all_lateen(ship):
+        serves = out_of_irons(ship)
+    elif ship.dyn.helm_mode is HelmMode.FULL_AND_BY:
+        serves = ": 'trim sails' fills her"
+    else:
+        serves = ": 'wear ship' fills her"
+    ship.note(
+        "notable",
+        "helm.box_off",
+        f"Two minutes going astern and she has not paid off{serves}.",
+        ship.name,
+        {"seconds_astern": round(memo["astern_s"])},
+    )
 
 
 # The yards stand braced for a wind this much abaft the helmsman's widest full and by

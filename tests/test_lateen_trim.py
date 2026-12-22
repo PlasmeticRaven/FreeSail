@@ -20,6 +20,9 @@ from pathlib import Path
 
 import pytest
 
+from freesail import units
+from freesail.api.session import make_world
+from freesail.core.world import Scenario
 from freesail.evolutions import scripts
 from freesail.evolutions import trim as yard_trim
 from freesail.orders import verbs
@@ -445,6 +448,143 @@ SQUARE_LIES = {
     "sixty-four": ((63.9, 63.8), (63.7, 63.6)),
     "three-decker": ((64.1, 64.0), (63.8, 63.8)),
 }
+
+
+def _in_gusts(name: str, heading: float, kn: float, seed: int):
+    """Her file steered `heading` in a gusty wind from north, plain sail ordered with all hands."""
+    w = make_world(
+        seed,
+        f"data/ships/{name}.yaml",
+        Scenario(
+            wind_from_deg=0.0,
+            wind_speed_kn=kn,
+            gustiness=0.3,
+            variability=0.3,
+            ship_heading_deg=heading,
+            ship_speed_kn=5.0,
+        ),
+    )
+    for order in ("call all hands", "set plain sail"):
+        assert w.submit(order).kind != "order.rejected"
+    return w
+
+
+def _told_astern(w, seconds: int) -> list[str]:
+    """Run till the line comes that she lies going astern, `seconds` at the most: what is said."""
+    n0 = len(w.log.all())
+    for _ in range(seconds):
+        w.tick()
+        said = [e.text for e in w.log.all()[n0:] if e.kind == "helm.box_off"]
+        if said:
+            return said
+    return []
+
+
+WEAR_FILLS = "Two minutes going astern and she has not paid off: 'wear ship' fills her."
+TRIM_FILLS = "Two minutes going astern and she has not paid off: 'trim sails' fills her."
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("heading", [292.5, 67.5])
+@pytest.mark.parametrize("name", ["tartane", "coastguard-tartane"])
+def test_188_caught_aback_on_a_course_she_is_told_what_fills_her_and_it_does(name, heading):
+    """All plain sail set from bare poles on a course six points off in a gusty 12 knots, the
+    tartanes were taken aback as their sails went up, lay going astern a knot for good and no line
+    named an order. Told once, after two minutes of it, in words whose order fills her."""
+    w = _in_gusts(name, heading, 12.0, seed=2)
+    assert _told_astern(w, 1200) == [WEAR_FILLS]
+    assert _told_astern(w, 300) == [], "said once an episode"
+    assert units.ms_to_knots(w.ship.dyn.u) < 0.0, "left alone she fills, and the line is idle"
+    assert w.submit("wear ship").kind == "order.accepted"
+    run(w, 600)
+    assert units.ms_to_knots(w.ship.dyn.u) > 1.5
+
+
+@pytest.mark.slow
+def test_188_the_tartane_kept_full_and_by_is_told_the_wear_too():
+    """Kept full and by in 15 knots and the wind come ahead three points, her way wavers about half
+    a knot astern: the watch, which counts from a knot, says nothing, and she is told the wear."""
+    w = _in_gusts("tartane", 292.5, 15.0, seed=37)
+    run(w, 1200)
+    assert w.submit("full and by").kind == "helm.order"
+    run(w, 300)
+    w.wind.follow(math.radians(-3 * 11.25), units.knots_to_ms(15.0))
+    assert _told_astern(w, 1200) == [WEAR_FILLS]
+    assert w.submit("wear ship").kind == "order.accepted"
+    run(w, 600)
+    assert units.ms_to_knots(w.ship.dyn.u) > 1.5
+
+
+# Her sheets as they were left before X-9 (degrees off the centreline)
+POLACRES_EASED = {
+    "polacre": {"fore.lateen": 46.6, "mizzen.lateen": 48.1, "jib": 45.1},
+    "polacre-of-war": {"fore.lateen": 47.5, "mizzen.lateen": 54.2, "jib": 50.9},
+}
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("seed", [37, 38])
+@pytest.mark.parametrize("name", list(POLACRES_EASED))
+def test_209_close_hauled_and_then_full_and_by_the_polacres_keep_their_way(name, seed):
+    """Carried fault 209, the ship session's road in 15 knots and gusts: plain sail set, the wind on
+    the beam, `trim for close hauled` and then `full and by`. Before X-9 her lateens' sheets were
+    left eased to 47 degrees and more, and she came up, stopped and lay 52 degrees off for good, a
+    knot astern, told no order. Now she keeps her way. The same sheets let go to where they were
+    left then, she lies so again, and the line names an order that gets her sailing."""
+    w = _in_gusts(name, 265.0, 15.0, seed)
+    run(w, 1200)
+    for order, then in (("trim for close hauled", 420), ("full and by", 400)):
+        assert w.submit(order).kind != "order.rejected"
+        run(w, then)
+    for _ in range(2000):
+        w.tick()
+        assert units.ms_to_knots(w.ship.dyn.u) > 1.5
+    for sid, eased in POLACRES_EASED[name].items():
+        yard_trim.set_sheet_angle(w.ship, w.ship.sails[sid], math.radians(eased))
+    assert _told_astern(w, 1500) == [TRIM_FILLS]
+    assert w.submit("trim sails").kind == "sail.trimmed"
+    run(w, 600)
+    assert units.ms_to_knots(w.ship.dyn.u) > 4.0
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("short", ["", "fore lateen"])
+@pytest.mark.parametrize("name", list(POLACRES_EASED))
+def test_209_a_polacre_caught_on_her_course_is_told_the_wear_and_it_fills_her(name, short):
+    """The wind come six points ahead of the course she steers, she lies going astern and is told
+    what serves from there, which is not what serves her full and by; the same with her fore
+    lateen in."""
+    w = _in_gusts(name, 292.5, 10.0, seed=37)
+    run(w, 1200)
+    if short:
+        assert w.submit(f"take in the {short}").kind == "order.accepted"
+        run(w, 500)
+    w.wind.follow(math.radians(-6 * 11.25), units.knots_to_ms(10.0))
+    assert _told_astern(w, 1200) == [WEAR_FILLS]
+    assert w.submit("wear ship").kind == "order.accepted"
+    run(w, 600)
+    assert units.ms_to_knots(w.ship.dyn.u) > 1.5
+
+
+def test_188_a_ship_going_astern_with_work_in_hand_or_lying_to_is_not_told_so():
+    """The line is for a ship left so: not lying to, nor with her sheets or a manoeuvre in hand."""
+    w = _in_gusts("tartane", 292.5, 12.0, seed=2)
+    assert _told_astern(w, 1200)
+    st = w.ship.extra["hull"].extra
+
+    def told(prepare) -> bool:
+        st.pop("told_astern", None)
+        st["astern_s"] = scripts.BOX_OFF_AFTER_S
+        w.ship.dyn.u = -units.knots_to_ms(1.0)
+        prepare()
+        return bool(_told_astern(w, 1))
+
+    assert told(lambda: None)
+    assert not told(lambda: w.ship.extra.__setitem__("hove_to", {}))
+    del w.ship.extra["hove_to"]
+    assert not told(lambda: w.submit("trim sails"))
+    run(w, 400)
+    assert not told(lambda: w.submit("wear ship"))
 
 
 def test_x9_the_square_rigged_files_are_the_ones_named():

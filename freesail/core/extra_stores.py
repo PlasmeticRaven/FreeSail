@@ -174,6 +174,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.evolutions.runner", "'evolutions'"): (WORLD, "plugs"),
     ("freesail.evolutions.runner", "'true_wind_kn'"): (WORLD, "plugs"),
     ("freesail.evolutions.runner", "YARDS_WORKED"): (WORLD, "practice"),
+    ("freesail.evolutions.scripts", "'astern_s'"): (WORLD, "astern"),
     ("freesail.evolutions.scripts", "'boxed_off'"): (WORLD, "scenario captive.yaml 600"),
     ("freesail.evolutions.scripts", "'braced_for_helm'"): (
         WANTING,
@@ -198,6 +199,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
         "a split sail replaced by one drawn from her spares",
     ),
     ("freesail.evolutions.scripts", "'spare_spars'"): (WANTING, "a spar shifted from her spares"),
+    ("freesail.evolutions.scripts", "'told_astern'"): (WORLD, "astern"),
     ("freesail.evolutions.scripts", "FILLED_WATCH"): (WORLD, "orders"),
     ("freesail.evolutions.scripts", "LATEEN_CAST"): (
         WANTING,
