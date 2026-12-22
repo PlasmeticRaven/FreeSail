@@ -986,6 +986,7 @@ def test_217_a_xebec_with_no_main_is_worn_off_a_lee_shore_and_told_why(name, kn,
         ("tartane", ("mainsail",), "tack ship"),
         ("tartane", ("mainsail", "jib"), "tack ship"),
         ("tartane", ("mizen", "jib"), "tack ship"),
+        ("xebec", ("mizzen lateen",), "tack ship"),
         ("coastguard-tartane", ("mainsail", "topsail"), "tack ship"),
         ("brig", ("fore topsail",), "tack ship"),
     ],
@@ -997,9 +998,9 @@ def test_217_near_a_lee_shore_the_turn_chosen_goes_by_the_masts_she_has_sail_on(
     it, where a wear lost 130 to 370 m; with the mizen lateen or a sail on the main they come round.
     The least mend first asked for, any ship of whole lateens with no sail set abaft her foremost
     mast, would have worn the tartanes under the great lateen and a jib or a topsail, who tack every
-    time from 10 kn. With their great lateen in they have none on the main, and choose as before:
-    the rule is for a ship with sail on her fore mast. A ship with no whole lateen is not read
-    here."""
+    time from 10 kn. The rule is for a ship with sail on her fore mast: the tartanes with their
+    great lateen in, and the xebec under her mizen alone, choose as before. A ship with no whole
+    lateen is not read here."""
     w = _off_a_lee_shore(name, 15.0, sails)
     verb, why = put_about_choice(w.ship)
     assert verb == chosen
