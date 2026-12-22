@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 08:36 UTC (`shorten sail` with nothing set: your finding stands by my own try on a crewed ship, my sentence in nudge 344 corrected; ruled (a), the four rows mended and a row for the refusal; the owner's word on early tests, a list to the owner, no builder removes a test on it.) Nudge number: 345.
+Latest note: 2026-12-22, 08:39 UTC (YES to your offer: you draw the ships' part of the list of tests that hold nothing now, a reader of mine the rest, one shape for both; send me your list of files first; before the gate's pieces, never instead of them.) Nudge number: 346.
