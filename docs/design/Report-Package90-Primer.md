@@ -68,10 +68,10 @@ the only one refused for its words, on the trunk; with the follow-up none is.
 
 ## 4. Found and left, for the lead to place
 
-1. **The merchant brig can never bend her storm trysail.** Her file has the sail, and says it is "in the
+1. **The merchant brig can never bend her storm trysail (carried fault 229).** Her file has the sail, and says it is "in the
    sail room"; her sail room's list has it not. My pick: put it in her list, after the gate, since it is
    a ship's file with its own pins. The test names her as the one exception, so its mend is told there.
-2. **A wear ordered the moment a tack ends goes into irons.** The frigate in 13 to 17 knots,
+2. **A wear ordered the moment a tack ends goes into irons (carried fault 230).** The frigate in 13 to 17 knots,
    with under three knots of way on her: a quarter of an hour's work, and then "Could not wear: she came
    round and lies 22° off the wind in irons". Left five minutes to gather way she wears in every trial, and
    so do eight other ships left fifteen (the corvette, the razee, the 64, the 74, the three-decker, the
