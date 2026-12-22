@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 03:35 UTC (THE REGIONS' PROVING SCENARIOS MARKED AS DEMONSTRATIONS, on the owner's word to the lead: a small hash for a free hand, the file's head and the line a player picks from, one fast test, nothing of their orders changed; not held for at the cut.) Nudge number: 318.
+Latest note: 2026-12-22, 05:24 UTC (THE CREDITS' LAST LIST c5a5875c is staged and with my reader; RULED: one reader for the whole and a second short reading of the mended stations test alone; I read both runs' jobs myself before the merge.) Nudge number: 323.
