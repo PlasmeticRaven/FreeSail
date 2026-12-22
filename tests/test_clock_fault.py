@@ -24,7 +24,7 @@ import pytest
 
 from freesail.agents import OPT_OUT_TOKEN, Fake, Harness, call, consent, reply, watcher
 from freesail.agents import repl as repl_mod
-from freesail.agents.agent import SamplingPolicy
+from freesail.agents.agent import STOOD_DOWN, SamplingPolicy
 from freesail.agents.journal import person_journal
 from freesail.api.session import make_world, ship_factory
 from freesail.core import acts, replay
@@ -248,6 +248,103 @@ def test_a_stopped_game_is_saved_whole_and_no_checkpoint_is_made_of_it(
     clean.submit("set the jib")
     clean.run(120)
     assert copy.log.digest() == clean.log.digest()
+
+
+ACTION_S = 430  # the first action to her drum and her guns cast loose (tick 420)
+ACTION_LEFT = 390  # the tick its watcher stands down at
+
+
+def _first_action() -> World:
+    """The first action with a scripted watcher, sampled every half minute, who stands down at
+    ACTION_LEFT: guns, books of standing orders read and put by, and a second crewed ship."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(str(ROOT / "data/scenarios/first-action.yaml"))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    notes = [
+        r
+        for k in range(ACTION_LEFT // 30)
+        for r in (reply("", call("journal", note=f"note {k}")), reply(f"All well, {k}."))
+    ]
+    h = _seated(w, *notes, reply("", call("stand_down", note="Enough for today.")))
+    h.save_fn = lambda *_: None  # its leaving's own save, not this test's
+    return w
+
+
+def _books(w: World) -> dict[str, Any]:
+    """Each ship's book of standing orders as a save writes it."""
+    return {hid: h.standing.book.save() for hid, h in w.__dict__["hulls"].items()}
+
+
+def _apart(a: Any, b: Any, at: str = "") -> Any:
+    """The names of what differs between two saves, a list's entries under `[]`, another
+    ship's own under the names the game's first ship's has."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in a.keys() | b.keys():
+            yield from _apart(a.get(k), b.get(k), f"{at}.{k}" if at else k)
+    elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        for x, y in zip(a, b, strict=True):
+            yield from _apart(x, y, f"{at}[]")
+    elif a != b:
+        yield at.removeprefix("hulls[].")
+
+
+def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
+    monkeypatch, tmp_path
+):
+    """The save of a stopped game beside the same game's save a second earlier, field by field,
+    at every second of an action that has a new kind of line, an order fired or a book changed
+    on any ship, or a station's sample or its leaving, each worked to its end before it breaks:
+    what differs is `fault.OF_THE_BROKEN_SECOND`, no less and no more. One in which an order
+    fired loads, and runs as the game that never broke, her book with it."""
+    clean, kinds, seconds = _first_action(), set(), set()
+    books = [_books(clean)]
+    for t in range(1, ACTION_S + 1):
+        clean.tick()
+        books.append(_books(clean))
+        logs = [h.log.all() for h in clean.__dict__["hulls"].values()]
+        new = {e.kind for log in logs for e in log if e.tick == t} - kinds
+        sampled = clean.agents["watcher"].agent.last_sample_tick == t
+        if new or sampled or books[t] != books[t - 1]:
+            seconds.add(t)
+        kinds |= new
+    assert len(seconds) > 20 and len(kinds) > 30, (seconds, kinds)
+    assert ACTION_LEFT in seconds and clean.agents["watcher"].agent.left_by == STOOD_DOWN
+
+    whole, found, fired = World._second, set(), 0
+
+    def whole_and_raises(self: World) -> None:
+        whole(self)
+        if self.is_followed:
+            raise Broken(SAID)
+
+    w = _first_action()
+    for t in range(1, max(seconds) + 1):
+        if t in seconds:
+            copy = replay._replay_copy(w, 0, 0, [], None)[0]  # its station's model with it
+            before = copy.save()
+            with monkeypatch.context() as m:
+                m.setattr(World, "_second", whole_and_raises)
+                tick_breaks(copy)
+            apart = set(_apart(before, copy.save()))
+            if not fired and t % 30 and "standing_orders[].fired" in apart:
+                fired = t
+                replay.save_to_file(copy, tmp_path / "game.json")
+            found |= apart
+        w.tick()
+    listed = fault_mod.OF_THE_BROKEN_SECOND
+    met = {p: [n for n in listed if p == n or p.startswith(f"{n}[]")] for p in found}
+    assert not [p for p, names in met.items() if not names]
+    assert {n for names in met.values() for n in names} == set(listed)
+
+    again = loaded(tmp_path / "game.json")
+    assert again.clock.tick == fired - 1
+    on = fired - fired % 30 + 29  # to the station's next sample
+    again.run(on - again.clock.tick)
+    lines = [e.line() for e in clean.log.all() if e.tick <= on]
+    assert [e.line() for e in again.log.all()] == lines
+    assert _books(again)["the ship"] == books[on]["the ship"]
 
 
 def _seated(w: World, *replies: Any) -> Harness:

@@ -156,6 +156,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 135, step 9 (carried fault 205): a crewed ship's part of a tick raises (10 s,
         # her world's making the most of it)
         "test_clock_fault.py::test_a_tick_that_raises_in_another_ships_part_holds_the_whole_game",
+        # an action of seven minutes twice over, a copy of the game broken and saved at each of
+        # some thirty of its seconds (14 s beside four other runs)
+        "test_clock_fault.py::"
+        "test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it",
         # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
         # given in two seas alike but for the ships' names (42 s)
         "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",

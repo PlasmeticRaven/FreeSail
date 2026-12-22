@@ -11,10 +11,20 @@ browser's clock, the console's, a terminal's, a tool's. It keeps the fault (`Wor
 `Fault`), and from then on it ticks no more (`ClockStopped`) and takes no order
 (`refused`). The broken second is **taken out of the record**: the clock goes back to the last
 whole second, and what the broken one had written goes from the logs, the journal, the inputs,
-the world orders, the stations' acts, transcripts and journals, so that a save of the game is a
-save of it as it stood at the last whole second, and loads as any other. What a station does
-after (it may always leave) is of that second too, and is kept. The world's own state is what
-the broken second left, and is in no save: the checkpoint is refused (`replay.write_checkpoint`).
+the world orders, the stations' acts, transcripts and journals, so that a save of the stopped
+game loads, and runs, as the game of the second before. What a station does after (it may
+always leave) is of that second too, and is kept. The world's own state is what the broken
+second left, and no checkpoint is made of it (`replay.write_checkpoint`).
+
+Two things of the broken second do reach the disk, and are left there:
+
+- **A few figures in the save of the stopped game** (`OF_THE_BROKEN_SECOND`), written for
+  whoever reads the file. A load makes them again from the record; the one it takes from the
+  file is the count of a Python order whose own file is not there (`standing.restore_absent`),
+  which it lists and does not run.
+- **A save written inside the second before it broke**, by a station that left in it
+  (`Harness._save`): it ends at the broken second, with a checkpoint beside it, and stays where
+  it was written (carried fault 236).
 
 **The drivers say it** (`ui.server.Driver`, `ui.console.Console`, `agents.repl`): to the player
 (`player_words`), to every station (`tell_stations`, `station_words`), and to whoever mends the
@@ -36,6 +46,7 @@ __all__ = [
     "ClockStopped",
     "Fault",
     "HELD_KIND",
+    "OF_THE_BROKEN_SECOND",
     "between",
     "fault_of",
     "player_words",
@@ -50,6 +61,19 @@ __all__ = [
 # The kind of the line that answers an order given to a stopped game: the asker's alone and
 # never the log's (`core.world.UNLOGGED_KINDS`).
 HELD_KIND = "clock.stopped"
+
+# What a save of a stopped game still holds of the broken second, by the save's own names, of
+# whichever hull (`tests/test_clock_fault.py` holds the list to what a save has):
+OF_THE_BROKEN_SECOND = (
+    # her book as it stood when the second broke: an order's `fired` and `last_fired_tick`, and
+    # the orders themselves where a book was read or put by in it
+    "standing_orders",
+    "agents[].last_sample_tick",  # where a station sampled in it
+    # where a station left in it: a load has it at its station again. Only a station answered
+    # inside the tick can (a script's, the terminal's); a door's reply is taken between two
+    "agents[].state",
+    "agents[].state_words",
+)
 
 
 @dataclass(frozen=True)
