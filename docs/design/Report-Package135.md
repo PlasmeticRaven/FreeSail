@@ -1,3 +1,478 @@
+# Package 135, hash D: step 9, the model's picture at the pilot's standard (report)
+
+The pilot's builder, 19 to 22 December 2026, for the lead. Hash D holds steps 8 and 9 on hash C
+(8f2ed8e3), the readers' musts of nudges 291 and 292 (its last report, 2e27db8b, below), nudge
+293's damaged heights tile, B's shoulds, the seventh and eighth musts (nudges 294, 296 and 297),
+and the owner's notes of 21 December that are the view's (nudges 294, 295 and 297). The reports
+below this one stand where this one does not speak.
+
+## In a line
+
+**Not named yet: built to its end and pushed for the lead's readers** (`pkg-135-sea`). Its one
+whole run is made once the chart's steps are on the trunk and merged here (nudge 305); the name
+waits for that.
+- **Step 9 is built:** the ship's view a model is shown is drawn by the server's painter with the
+  WebGL view's own code at the pilot's standard, the ships in sight, the coast, the light, the
+  seaway and her cloth with it (section 1). One code now draws the page's view and the model's
+  picture (section 2).
+- **Today's picture stays the default** until the owner's word; the server's `--picture webgl`
+  asks for the new one.
+- **The seventh must, both halves on this tree:** two readers of one block of the coast keep one,
+  and a clock ticking beside a reader never dies, run again with the trunk's locks on the chart's
+  caches (section 9).
+- **Found while answering it:** a model's picture may be read inside the clock's own thread, new
+  with step 9. No fault in that reading can end the clock now. **The clock's thread itself still
+  has no guard: proposed, for the lead to rule** (section 9).
+- **The eighth must:** another ship's colours moved by the sun say so, routine, and wake no
+  station and no stand-by (section 12).
+- **The owner's notes:**
+  - **1, the land that jiggles:** confirmed and mended; the same ground is the same land from ask
+    to ask (section 10).
+  - **4, reefs on lateens:** drawn, parallel to the foot as the engine reefs. **For the owner's
+    choice:** a picture of each way, for the period's was oblique (section 10).
+  - **The polacre's clew hanging low (P-10):** mended for every whole lateen. **It gives up two
+    things a test of package 90 held, for the owner's word** (section 11).
+  - **The ports under the band (V-g49):** mended, and not the polacre's alone: on 11 of 16 ships
+    (section 11).
+- **Not in this hash:** the bows (V-g48), a small hash of their own: the shared half and the
+  polacre's are built on their branch, the xebec's is ruled and waits for her file on the trunk;
+  `s8-3`'s picture; B's may.
+- **The keys are in (nudge 291's must 4):** each ship in sight is served under the door's own key,
+  one key for one sail wherever she is served (section 8).
+- **My reader's must and seven more findings are mended**, each with a truth (section 13).
+- **The chart's gap (nudge 305):** my coast did draw open sea there; it draws the land now, at the
+  finer level's own height (section 14).
+- **Tests and plants:** 55 planted faults, each caught (section 6). **Runs:** every browser file
+  with its slow tests, the view's, the payload's and the doors' pass on the merged tree; the whole
+  run is owed (section 7). **Reader:** one, my own and independent, over the diff from 2e27db8b to
+  9ee2b444; its must, five shoulds and two mays are all mended (section 13).
+- **Carried fault 146:** truth 7-284 on Python 3.13 here, said again.
+
+## 0. The hash
+
+`pkg-135-sea` at f3458d9b (the code; this report is in the merge on top
+of it), from 2e27db8b (its last report):
+- **c418ff3e** nudge 293: a heights tile the game cannot read (pushed as a safe copy).
+- **72741a4e** step 9: `client/scene.js`, the painter's WebGL picture, the server's switch, the
+  tests, and the pilot count reading the scene's units as the page's.
+- **9e8b28b0** step 9's half of its picture pairs.
+- **61d24c3d** merges the trunk at b9f9452a (the tuning notes' two new sections both kept).
+- **628f6061** B's five shoulds, and the pilot coast fixture's licence quoted whole.
+- **85cb2345** a ship in sight's copy takes her flags out of its extra within the call that makes
+  her snapshot (carried fault 142's register, met at the merge).
+- **5b57b74f, 90558022** the coast read beside the clock (section 9).
+- **3c18dae8** the lateen's cloth about its yard (P-10); **331f025e, 5d87a78e** the ports on her
+  side (V-g49).
+- **1982bdde** a lateen's reef drawn.
+- **689216f0** the colours at sunset (the eighth must).
+- **85e082e4** the coast's grids held to the ground, and the picture's reading of the coast
+  guarded.
+- **9ee2b444** merges the trunk at 952f7781 (package 134's in-port mend; the tuning notes' new
+  sections both kept).
+- **1f324e21** the harbour's launcher passes `--picture webgl` to the game, which it had taken and
+  dropped.
+- **0a7c0a9e** the lateen's truth held to each sail's own cut, the xebec's among them.
+- **3fee1ebf, c54f2e8b, 22da1930, 0920fba4** my reader's findings mended (section 13).
+- **1d6ccd14** the coast's land by the finest level of the chart (section 14).
+- **5b8ba27a** merges the mended keys and the trunk under them (sections 8 and 9).
+- **d741929a** the coast's grids tell no place (section 13, finding 2); **1e2280c5** two truths
+  more.
+- **b1edcde2** and **7979b4a5, 7bc668a8** merge the keys as their independent reading left them.
+  One pin is of both: the station trial's in `tests/test_captain_trials.py`, the keys' one changed
+  line and the line of her colours at sunset (820 lines, ebef78a326bbf017 for a705bbf489e4fde2;
+  `TuningNotes.md`).
+- **f3458d9b** four guards of the coast's reading held by truths, which planting showed no test
+  had seen.
+- The merge this report is in: the keys' own report (68424753), and no code.
+
+Files beyond the view's own (stop rule, as ruled: changed because the work cannot do without them,
+named here): `freesail/ui/painter.py` and `freesail/ui/server.py` (the painter's request and its
+switch), `tools/pilot_count.py` (the scene's units counted as the page's),
+`tests/fixtures/coast-cartagena-pilot.licence.txt`.
+
+## 1. Step 9, the model's picture
+
+**As the pilot:** the picture of experiment (f) (`pilotPictureGL`, `pilotPictureDrawn`): drawn on
+request at the snapshot's own tick, every part on whatever a page's switches, from the scene's eye
+400 m off (`SCENE_EYE_M`), twice the pixels each way scaled down (`&pss=2`), the sun's map of
+2,048 (`&pshadow`), the sky by the hour behind her, 960 by 720.
+
+**Departs:**
+- **Painted by the server's painter** (step 2's; nudge 171), from the asking hull's own snapshot.
+  The painter is handed with the request what it draws besides her, read with her snapshot under
+  the game's lock: each ship in sight's drawing by her key, and the coast as `/api/coast` serves
+  it. It asks no route (V-g39).
+- **A scene of its own for each picture** (`Scene.make`), so that nothing of one picture is
+  carried into the next: the cloth made anew and let settle from rest in the served wind, the
+  smoke placed by each round's own numbers. The pilot kept the page's own and set it aside.
+- **The rounds as served:** the engine serves each round's moment within its broadside and its
+  tick on the named roll (steps 4 and 8), so the pilot's `rippledOf` is not carried: the picture
+  draws the rounds as the view does.
+- **Ruling 9, the frame:**
+  - **a night signal of hers still alive** is taken into the frame whole: every point of its show
+    over its life (its lanterns, its rockets' stars, its fires, a quarter of a second apart) goes
+    into the frame's bounds, so the frame is the same from its breaking out to its last star, and
+    her own again after it;
+  - **a ship between the eye and her** is drawn where she is, and the caption says "another ship
+    lies between the eye and her": between when she is nearer the eye than her middle and covers
+    some of her as the eye sees them (the angles each spans across the eye's line overlap);
+  - **the caption in a band of its own,** 30 pixels above the view in the page's paper and ink, as
+    the live view's (step 1). The pilot's caption over the sky was hidden behind the ship between
+    (pose 6, section 3).
+- **Today's picture the default and the fallback** (ruling 1): the server's `--picture` (`plain`,
+  the default; `webgl`) and `create_app(picture=...)`; where the painter's browser gives no
+  WebGL2, or the view throws, today's picture is drawn and the picture's record says why (for the
+  owner, never the model).
+
+**Measured here** (this container's software WebGL, Python 3.13): in the page, 0.58 to 0.81 s a
+picture on a started painter; the first after the browser starts, 1.75 to 2.52 s whole (the
+shaders and the coast's first reading). V-g28's budget is 1.5 s.
+
+**The floors** (`test_pictures`'s own: a spread over 4, a dark share over 0.1%): by day 50.8 and
+3.8%, at dusk asserted by test, by night 45.1 and 95.6%. By night it passes them too; the night's
+floor is still the lead's to rule.
+
+## 2. One code for the view and the picture
+
+`client/scene.js` holds what the view draws besides her, moved whole from the page (steps 4 to 8,
+the pilot's, carried): her rounds as served and their flashes and smoke, her night signals, the
+ships in sight with theirs, the seaway and each ship riding it, the air's haze, the cloth's clock;
+and `compose`, the one composition the page's `drawShipGL` and the painter both call. The page
+keeps one scene for its life; the painter makes one for each picture. Each function's body is the
+page's, but for what it reads of the page: its switches, her drawing, the ships' drawings and the
+page's clock are handed to the scene.
+
+**The pilot count** (`tools/pilot_count.py`, reading the scene's units as the page's, `MOVED`):
+the page's units against the pilot's 112, before (c418ff3e) and after:
+
+| | as the pilot | changed | to come | own |
+|---|---|---|---|---|
+| before | 49 | 31 | 32 | 35 |
+| after | 48 | 33 | 31 | 44 |
+
+`sideOf` is changed (it reads her drawing from the scene, not the page's state); the step's own
+units are the scene's (`make`, `compose`, `nightFrame`, its keeping) and `sunVectorOf`.
+
+## 3. Its pictures, beside the pilot's
+
+In `docs/design/pictures/package135-step9/`, the pilot's in `package135-pilot/` (on the plan's
+branch), each in the same state, drawn by the painter told `webgl`:
+- **s9-1, s9-2** (pose 1 at tick 420, her lee beam and 135°): as the pilot's, the two ships in
+  sight served and drawn (out of the frame), the coast beyond her, her roll on the served sea. The
+  caption is in its band.
+- **s9-3, the night broadside** (experiment (g)'s pose, "fire" at tick 640; her first round at
+  641, and two and six ticks on): her top lights as the game serves them light her sails, where
+  the pilot hung one lantern by its own route; the coast is not drawn, being beyond the lookout's
+  reach of land by night (nudge 291's must 2).
+- **s9-4, the ship between** (pose 6 at ticks 30 and 330, her starboard beam): at 30 the British
+  brig-sloop between the eye and her fills the frame, and the caption says so; at 330 she is
+  clear.
+- **s8-3** (step 8's down roll, the orbit's) is still owed.
+
+## 4. Nudge 293: a damaged heights tile
+
+As reported with the keys (their report's section 9), built here in c418ff3e: the coast's ask
+draws a tile it cannot read by the stand-in shore, never open sea, and says once on the panel, as
+the files' fault, which layer's tile is damaged or missing (not its name, which is a place); the
+lookout reads no heights tile, and its truth holds her to the outline. Two truths and a browser
+test, six plants caught.
+
+## 5. B's shoulds (nudge 291), and the licence
+
+Each a small test read from what the scene makes (`tests/test_ship_gl_scene.py`), each catching
+the reader's own plant, none of which failed a test before:
+
+| Should | The test | Planted: caught |
+|---|---|---|
+| a round's flash and smoke at its own gun and side | within a metre of its gun fore and aft, on its side; the after gun's abaft | the next gun aft; the weather side |
+| the smoke to leeward | carried along the wind's own drift, to opposite sides in winds on either side | the smoke to windward |
+| the smoke's life | puffs at 20 s, none at 31 s (the plume's 30) | a life of 120 s |
+| a flag streaming to leeward | each fly along the wind's drift, either side | a flag to windward |
+| a night signal hauled down; its lanterns by day | its lanterns gone with the snapshot after; by day 0.15 of night's strength | the signal kept; night's strength by day |
+
+- **B's may, not done:** a flash drawn at least two frames at any clock rate (at sixty times a
+  flash lives 2.5 ms of real time). It would change when the live view's flash is drawn, not what;
+  proposed for step 10's pass of the clock.
+- **C's may, done:** the pilot coast fixture's licence quotes the Copernicus licence's Article 7
+  whole, its indemnity with it, and Article 9's trade marks, and credits the chart's own two
+  sources whole in their own words (EMODnet under CC BY 4.0, GEBCO in the public domain).
+
+## 6. Tests and planted faults
+
+`tests/test_picture_gl.py` (step 9), each with its plant, in a tree of its own, one at a time:
+
+| Test | Planted: caught |
+|---|---|
+| the new picture only where the server is told | the new picture asked whatever the switch |
+| the same state, the same bytes on a fresh painter | the facing moved by chance |
+| by day and at dusk, the pictures' floors | a blank picture |
+| within 1.5 s in the page | 1.7 s more spent |
+| a ship between drawn and said | between never said |
+| a night signal taken into the frame whole | the signal's points not in the frame |
+| the caption's band | no band; the view's sky over the band |
+| today's picture where there is no WebGL2 | the page throwing for want of a context |
+
+Nudge 293's three and B's five, above: 24 plants. And 31 more for what came after, each caught,
+with its test. **Four of the last thirteen were seen by no test** (the bands' edges, each ship's
+own origin, the reading past the ring's edge, the farther side); each has a truth now:
+
+| What | Tests | Plants |
+|---|---|---|
+| the coast beside the clock (section 9) | `test_coast_in_sight.py`, two | a block put away twice; the chart's caches as in the trial-5 version |
+| the lateen's clew, and her reef (sections 10, 11) | `test_ship_gl_lateen.py`, two on four ships | the old swing; the cut that reads no reef |
+| the ports on her side (section 11) | `test_ship_gl_ports.py`, 16 ships | the old code; no column at her stations; one row; not held to her rail; a twisted piece on one diagonal; the face not read |
+| the colours by the hour (section 12) | `test_signals.py`, one and one widened | the line left notable; the hour not said; the hour's words outliving an order |
+| the coast's grids, and the picture's guard (sections 9, 10) | `test_coast_in_sight.py`, two; `test_picture_gl.py`, one | the grid centred on her; a degree as wide as where she is; the offset not served; the band taken anew at its edge; the fault let through |
+| my reader's findings and the chart's gap (sections 13, 14) | `test_coast_in_sight.py`, nine; `test_ship_gl_scene.py` and `test_ship_gl_frame.py`, one each; `test_picture_gl.py`, one; `test_signals.py`, one | the near ring whole from the 1" layer; the origin the chart's own; the bands from the equator; one origin for every band; one for every ship; no reading past the ring's edge; land left out on her farther side; land by the 3" cells alone; an anchor never served; the land carried at anchor; the offset not laid in the view; a fault let through; any colours by the hour routine |
+
+## 7. Runs
+
+All here (Linux, Python 3.13), on the tree with the keys merged; f3458d9b adds truths to it and no
+code.
+
+| What | Result |
+|---|---|
+| Lint, check and format | clean |
+| Every browser file of the view (`test_ship_gl*`, `test_picture_gl.py`, `test_coast_in_sight.py`), the harbour, the page's keys and the browser's plans, with their slow tests | 285 passed |
+| The view's geometry, payload, painter, pictures, seaway, sun, settings, ships in sight, the registers, with their slow tests | 1,929 passed |
+| The keys' five files, fast tests | 86 passed |
+| The coast's new truths (f3458d9b) | 7 passed |
+
+**Owed:** the whole suite with its slow tests, once, on the tree that is named (nudge 305), and
+the six-hour days beside the trunk's.
+
+## 8. Step 6's ships and the keys (nudges 289, 291's must 4, and 300)
+
+**Done at the merge of the mended keys (5b8ba27a).** A ship in sight is served under the door's
+own key for her (`sail_keys.key_of`), the key her line among the strangers, the log and every
+reading have: one key for one sail, and none of the view's own beside it.
+- **It is set in the block itself,** and not left to `sail_keys.served`, which then passes it as
+  it is: a reader of the snapshot that does not go through a door has a key and never her id
+  beside her true place.
+- `/api/sail/<key>` gives a drawing by that key, only while she is among the sails served, and to
+  no other key; her id asked there is a 404.
+- **The page door's test** scans the drawing and the coast with everything else a page is served,
+  and holds that the ships and the strangers have the one key.
+- **The five door test files on this tree:** 86 passed, their fast tests; the slow ones are in the
+  whole run.
+
+## 9. The coast read beside the clock (nudges 294 and 296, the seventh must)
+
+**My half, built (5b57b74f, 90558022):** the view's own blocks of the chart's heights are kept
+under their own lock, and a block two readers miss together is put away once and served to both.
+- `test_two_readers_of_one_block_at_once_keep_one_entry`: both held at the read, then let go.
+- `test_the_clock_ticking_beside_the_coasts_reader_never_dies`: a reader asking the coast without
+  rest beside a clock of 3,000 ticks at Bas, the threads made to change over every 0.15 ms; the
+  asks and the ticks all end well and the caches agree.
+- Planted: the block put away by both readers (caught); the chart's caches as in the trial-5
+  version (caught in two runs of three, being a race).
+
+**The chart's half is the trunk's (453ba644), and on this tree now:** its locks taken whole, one
+to each cache, and mine (8ee61e01) gone. `land_seen_nm` stays, and the lookout's use of it. With
+both halves on one tree:
+- the clock beside a reader, run again: 3,000 ticks and every ask end well;
+- a checkpoint is written and read, the coast having been read first, and the game taken up serves
+  the coast she was served, cell for cell
+  (`test_a_game_taken_up_from_her_checkpoint_reads_the_same_coast`: the chart is left out of a
+  checkpoint, and its locks with it);
+- my two tests of two readers stay: the trunk's three are of the chart's caches, mine of the
+  view's own blocks and of the whole game's clock.
+- **The kept blocks' lock is held by a truth of its own,** which my reader found wanting: every
+  reading and change of them is seen to be made under it. Planted at each of the two places:
+  caught.
+
+**What else the coast's reading touches outside the game's lock**, each read in the code:
+
+| Read | Why it is safe |
+|---|---|
+| her place, the tide, the visibility, the daylight and the moon, the tick, her lookout's eye, the grids' width | taken in one call under the game's lock (`what_is_asked`) and handed on as numbers; the reading itself (`coast_from`) is given the chart and those numbers, and never the World |
+| the depth tiles (`Level.tile`) and the heights' tiles (`HeightLayer._array`) | the two caches: the lead's lock |
+| the chart's levels, its heights' layers, their boxes, and its features | made when the chart is loaded and never written after: no line of the game adds, drops or changes one |
+| the chart's index of names | made at the first name asked for, by orders; the coast asks for none |
+| the view's blocks, the words for a tile it could not read, and the grids' width kept for each hull | this module's own, each under `_BLOCKS_LOCK` |
+
+**What stands between a reader's exception and the clock:**
+- **A page's ask** runs in its request's own thread: an exception in it is that request's failure,
+  and the page asks again, backing off (nudge 292).
+- **A model's picture may be read in the clock's thread itself.** A seat the driver keeps samples
+  within the tick, its `ship_view` with it, and step 9's picture reads the coast there. I had
+  written here that no reader could raise in the clock's thread, looked, and found this one, new
+  with step 9. Whatever fault that reading meets, the picture is now drawn without her coast and
+  its record keeps the fault for the owner (`painter._coast_read`; a truth, and a plant caught).
+- **What the two threads both change** is only the kept caches above, each under a lock.
+
+**But nothing guards the clock's own thread.** `Driver._clock_thread` calls the tick with no
+`except`: any exception in a tick, whatever its cause, still ends the thread and leaves a game
+that answers and does not move. **Proposed, for the lead to rule:** on an exception in a tick the
+driver holds the clock, writes the fault where the owner can read it, and says on the page and at
+the console, in the game's words, that the game is held by a fault and wants its last save; it
+never goes on from part of a tick. A small hash of the driver's, beside carried fault 161.
+
+## 10. The owner's notes of 21 December, each answered
+
+**Note 1, the land that "jiggles" or "morphs": confirmed, and mended.**
+- **The lead's reading is right.** The grids were centred on her true place, so each ask read the
+  land at other points. Measured in the road of Bas, 7 m further east: 253 of the near ring's 25 m
+  cells turned from land to sea or back, and 134 changed height by more than 2 m.
+- **The reviewer's grid (4c7007dc, read as data) is the whole of the cure for the jiggle.** It
+  keeps a plane anchored on a place of hers until the plane's east scale is out by two parts in a
+  thousand, lays the cells by whole counts from the anchor, and keeps the last window of samples
+  to roll along. Two things made me build another: its offset is served as a float, her run over
+  the ground to any fineness; and its kept windows are state between asks, for two readers to
+  share.
+- **What I built keeps nothing but one number.** Each cell stands at a whole count of cells north
+  and east of an origin on the ground, a degree of longitude as wide as at the middle of her band
+  of latitude (0.05°, three miles). (The origin was the chart's own, which told her latitude; it
+  is drawn from the game's salt now: section 13, finding 2.) The band is held until she is a
+  quarter of a band past its edge, for each ship apart, under the same lock. So the same ground is
+  read at the same points at every ask, from wherever she is.
+- **What the payload gives away.** Each ring says where its middle is from her, in whole metres,
+  never more than half a cell of the ring beyond (50 m near, 200 m far). It is her place in one
+  cell of an unnamed grid, and no place on the chart. From ask to ask it gives her run over the
+  ground, to about a metre. Watching the land gives that already, by the shapes served, so the
+  rule holds as it did. No latitude, no longitude, no band.
+- **What still changes, and why:** the ground at a ring's edge passes from fine cells to coarse as
+  she goes by; land at the horizon and at the visibility's limit comes and goes, as it should; and
+  when she changes band, about every three miles north or south, the land is laid once more.
+- **Truths:** `test_the_land_keeps_its_shape_as_she_moves` (four moves, from a boat's length to
+  480 m, all three rings, more than 40,000 cells of land the same to the decimetre) and
+  `test_the_grids_are_held_while_she_lies_on_a_bands_edge`. Five plants, each caught: the grid
+  centred on her, a degree as wide as where she is, the offset not served, the band taken anew at
+  its edge, and the picture's fault let through.
+
+**Note 4, reefs on lateens: built** (1982bdde).
+- **Drawn parallel to the foot, as the engine reefs.** The foot is raised, its ends up the luff
+  and the yard and up the leech, until the sail has the engine's area: 0.75 with one reef in. The
+  polacre's fore clew rises 3.3 m, the tartane's great lateen's 2.1 m. The xebec's have no band.
+- **The period's was oblique, and the two differ plainly to the eye. For the owner's choice:** a
+  picture of each, for the polacre and the tartane (`s9-10-reef-two-ways-...`): no reef, as built,
+  and oblique. Lescallier gives three words ("un ris placé obliquement", p. 379) and no angle. The
+  oblique is my reading of them (JUDGEMENT): a wedge tied up along the yard, nothing at the car
+  and deepest at the leech, so that the tack stays and the yard's end is bare. It is drawn in
+  scratch and is in no code; if it is chosen it is some twenty lines, and the area stays the
+  engine's.
+- **The lugs** (the lugger's, the smack's) have the same gap; the same function would draw theirs.
+
+**Note 9, a model's picture on the trial version:** it was today's picture, as the lead's triage
+says: step 9 is what draws it by the WebGL view, and it is in this hash. **What a player does to
+get it:** starts the game with `--picture webgl`. Without it a model is shown today's picture,
+until the owner's word on the default.
+
+**Note 12, loosed against set:** package 78b's, after the gate. The view has what it needs to draw
+"loosed" apart: the state is served now, and drawn as cloth hung in its gear.
+
+## 11. The owner's two view notes (nudge 295)
+
+**P-10, the lateen's clew: every whole lateen's cloth turned about its yard** (3c18dae8).
+- **Where the fault was.** Not in `lugCut`: every whole lateen is drawn by `lateenCut`, in both
+  views, for the WebGL view is laid from the same skeleton. On the good hand it swung the whole
+  cut about the mast's raked line and pushed the clew out square, so the clew never rose, and on
+  the polacre's raked fore mast it sank.
+- **Now** the yard stands in its slings' fore-and-aft plane and the cloth turns about it by the
+  sheet's angle. The clew goes out as far as before, and rises: the polacre's fore lateen's stood
+  2.09 m above the water at 20° of sheet and 1.68 m at 60°; now 2.41 and 4.30 m.
+- **What this gives up, for the owner's word.** Package 90's first drawing swung the yard with the
+  sheet, and its test held "the tack to windward, before the mast" and "the peak to leeward". With
+  the yard as the hinge neither can hold on the good hand, and the test no longer asks them there.
+  Nine pins of five tests moved, old beside new in the tuning notes.
+- **The bad hand and a sail aback are as they were.** There the cloth lies on its mast, as the
+  owner saw it right.
+- **Truth and pictures:** `tests/test_ship_gl_lateen.py`, the clew's height read from the
+  triangles the view lays, on every ship with whole lateens; the old swing fails all four. `s9-5`
+  (the polacre) and `s9-6` (the tartane eased right off, where the old clew hung through her
+  bulwark).
+- **The xebec has no file on this branch;** hers take the same cut when it comes.
+
+**V-g49, the ports under the band: mended, and it was not theirs alone** (331f025e, 5d87a78e).
+- A port was a flat figure, 30 mm nearer than her band; where her side rounds within its width the
+  band stood in front of it. Of 1,518 views of a port, 356 were hidden so, on 11 of 16 ships: the
+  polacres, the brigs, the corvette, the frigate, the hermaphrodite brig, the 64, the 74, the
+  razee and the three-decker.
+- The WebGL view lays each port on her side itself. None of the 1,518 is hidden.
+  `tests/test_ship_gl_ports.py`; five plants. Pictures `s9-7`, `s9-8`.
+- **My first form of it was too dear,** and the picture's budget test said so: a three-decker's
+  picture 1.50 to 1.55 s for 1.28 to 1.32. The second costs nothing the measure can see.
+
+**The bows (V-g48) are not in this hash.** Nudge 246 has them a small hash of their own, named
+once the polacre and the xebec are both on the trunk, and the xebec's file is not. The polacre's
+half is ready to build: her three headsails' filed tacks lie on one line, steeved 15°, to her
+bowsprit's filed end, so that the rule can be read from the file and not from her name.
+
+## 12. The colours at sunset (nudge 297, the eighth must)
+
+Built as ruled (689216f0).
+- **By the hour:** "The cutter hauls down her colours at sunset.", "... hoists her colours at
+  sunrise: French colours, ...", and "..., the sun being set." where they flew on while she was at
+  quarters. Routine.
+- **Of the hour's own kind too,** `colours.hour`, as her own ship's line is. The ruling names the
+  words and the severity; I went one further because a station may stand by for "she hauls down
+  her colours", which reads the kind `colours.changed`: in a chase that is a wait for a surrender,
+  and the sun must not end it.
+- **By an order, for the action or any other cause:** `colours.changed`, notable, worded as
+  before. A strike is the action's urgent line, as before.
+- **The truth** reads the kind, the severity and the words, for the sunset, the sunrise, an order
+  by day and an order by night, and the stand-by's own test. Three plants, each caught.
+- **Seen beside it, not touched:** a far ship taken up as a crewed hull by night goes on flying
+  the colours her far body wore, since they are put down by the hour only where a World's locker
+  is first filled by night. It belongs with the booked question of source.
+
+## 13. The reader
+
+**One reader, my own and independent** (nudge 284 rule 3), given the code, the orders and the
+questions and not my conclusions. It read the diff from 2e27db8b to 9ee2b444 and measured what it
+says with programs of its own.
+- **Held, by its reading:** the coast's locks beside a ticking clock; the lateens; the ports;
+  `scene.js`, one code for the page and the picture; old saves.
+- **Not checked by it:** the pictures by eye; real saves end to end; the lock about the picture's
+  reading at every door; and nothing after 9ee2b444, so the mends below are read by nobody but me.
+  The lead's reading is asked for those first.
+
+**Its findings and their mends**, each with a truth that fails without it:
+
+| | Finding | Mend |
+|---|---|---|
+| must 1 | the near land fell to the stand-in's 6 m as a harbour's fine piece came within two kilometres: 24 m further east at 50.357 N 4.308 W, 6,240 cells with heights built became none | the fine layer is taken cell by cell where the piece covers it, the 3" layer in every other (3fee1ebf); five places, all five fail on the old code |
+| 2 | the grids counted from the chart's origin told her latitude, and at a change of band her longitude | the origin and the bands' edges drawn from the game's salt, for each ship, the origin anew for each band; a replay reads the same cells (d741929a) |
+| 3 | at anchor in a stream the land slid and snapped back | a ship held to the ground is served so, and the page carries the coast by no run of hers (0920fba4) |
+| 4 | a picture's reading could still end the clock by her snapshot or a ship's drawing | any fault in the asking gives the seat words and keeps the fault for the owner (22da1930) |
+| 5 | no test read the offset of a ring's middle in the view | the coast's vertices, as the view lays them, stand on the chart's land (0920fba4) |
+| 6 | another nation's colours hoisted by the hour were told as the hour's routine | routine only where they are the nation last seen on her (c54f2e8b) |
+| 7, 8 | the stand-in's meeting with built land changed at a ring's edge; land in sight left out on one side | the ring read past its square by the band; its side by the side she lies nearer to (3fee1ebf) |
+
+**What finding 2's mend leaves, said plainly:** land read by samples shows how close its columns
+stand, which is her latitude to a few tenths of a degree. A noon sight gives her more.
+
+**A pin moved with it, old beside new.** The pilot's piece's truth held every one of its 1,599
+land points to a cell served as land. With the grids laid anyhow, one point at a cliff's foot has
+its cell's nearest sample in the sea, with six of forty origins tried (two points in all, never
+both). Such a point is allowed where the cell beside it is land, two at most. The coast's test
+games have one salt, so every run reads the same cells.
+
+## 14. The chart's gap at four islands (nudge 305)
+
+**What my coast did:** it drew open sea there. The near ring, within two kilometres, reads play's
+own test and would have drawn the stand-in; the middle and far rings are read on the 3" grid, and
+took which cells are land from that level's own cells alone.
+
+**Mended (1d6ccd14):** a cell of the 3" grid is land where play has land at its centre, by the
+finest level of the chart with a tile there, as the window's reader has it. Such a cell is ground
+with no height built. **Where a layer of heights is built about it, as at all four places,** it is
+drawn at the chart's own height there, the finer level's, while that stands above the tide, as the
+reader's words ask of a caller; I took that and not the flat stand-in the nudge names, since the
+chart gives the island its true height. Where no layer is built it is the stand-in. It is open sea
+in neither.
+- Measured against play's own test: 535 of 147,456 cells about Plymouth stood apart, 278 at Brest,
+  391 at Falmouth, 239 in the road of Bas, 536 off Cartagena; now 3, 0, 4, 8 and 0, each at the
+  datum itself to a tenth of a millimetre.
+- **Truths:** `test_the_coasts_land_is_plays_own`; and
+  `test_land_raised_in_the_finer_level_alone_is_never_open_sea`, which raises Drake's Island to
+  7.1 m in the finer level alone, as the chart's step will, and reads it from three miles off at
+  7.1 m; read by the 3" level's cells it is open sea.
+- **When the chart's steps are on the trunk** this needs nothing of them: the islands are drawn as
+  they are raised.
+
+---
+
 # Package 135, hash D where it stands: step 8, and C's readers' musts before step 9 (safe copy)
 
 The pilot's builder, 18 and 19 December 2026, for the lead. Hash D holds step 8 (the seaway) and
@@ -932,6 +1407,287 @@ The polacre's fore lateen is drawn full-size when she is hove to, though the gam
 That goes with the bows (V-g48) in the view's small hash, now both ships are on the trunk. Her
 Spanish colours, drawn as a plain red flag, go to step 5's flags as cloth.
 
+# Package 135, the sails' keys on nudge 300's three musts (report)
+
+The pilot's builder, 22 December 2026, for the lead. It answers nudge 300 on b9d03507 and nudge
+301's question of the road. The reports below this one stand where this one does not speak.
+
+## In a line
+
+**Named: the head of `pkg-135-sail-keys`, the commit this report is in; the code is 8a07c27d. It
+replaces b9d03507.** Everything it is read by here has passed on that code; the cloud's check of
+it begins with this push and is let run to its end.
+- **Which road (nudge 301): the keys alone, first.** They are whole now; step 9 is built to its
+  end on its own branch and waits for the chart's steps for its one whole run (nudge 305). The
+  hours I expect: the keys' check green by about 09:00 UTC on 22 December, as the queue stands;
+  step 9 named about four hours after the chart's steps join the trunk, so about 15:00 if they
+  join at 11:00.
+- **Must 1: a ship's name stops no order that does not name a ship.** The door no longer looks for
+  names in the line. It has the game's own search for a ship read the order twice, as the game
+  will and with what the deck has not had passed over; only where the two differ is it a guess.
+- **Must 2: a key goes to its own sail, or the order is refused** and says that two sail answer.
+- **Must 3: no id of a vessel is served by the driver's door or said by the pace.**
+- **The four shoulds** are in the same hash, and it holds its own report.
+- **An independent reading found nine musts more and five shoulds, and every one is mended here**
+  (sections 2a and 8). The earlier commits of this branch, 16006c43 among them, are not to be
+  named.
+- **Carried fault 186 is in:** `hail the <name>` finds a sail by the false name she has given.
+- **Planted:** fifty-seven faults, each caught (section 5).
+- **The days:** six hours of the naval cruise and of the merchant brig, orders given through the
+  door, are line for line the trunk's but for the words of a refusal. One pin of the suite moves,
+  by one line of 819: a captain's own order that told a stranger's name (section 6).
+- **Readers:** one, independent, over the whole change and each commit since; its findings are in
+  section 8, and nudge 312 counts it as one reading. The lead's is owed: the three musts and the
+  two slips the tests caught.
+- **Carried fault 146:** truth 7-284 on Python 3.13 here, said again.
+
+## 0. The hash
+
+From b9d03507 (its report 7986e2ee):
+- **8cdaf9d7** the mends and their tests.
+- **8b9b4e63** merges the trunk at c77e6781 (one conflict, in the slow tier's list of tests, both
+  sides kept).
+- **5a935ae2** merges the trunk at 333590d3 (records alone).
+- **a7d2df25** the register's row for the order's giver.
+- **16006c43** two slips of the mends that the suite caught: the brig called by her rig for `keep
+  station`, and a key of a sail that has given a false name.
+- **d7680e2b** the reading's first seven, and carried fault 186.
+- **64a11e77** a list of a person's words, the lookout's own mark for a sail, a captain's
+  challenge.
+- **7bfc54be** a drafted book's title.
+- **8af9734e** the reading's shoulds, tests for the guards it found unheld, and the one pin.
+- **8a07c27d** the test of one guard more.
+- This report on top of it.
+
+## 1. Must 1: what is a guess
+
+**The rule before:** any word of the order that was some ship's name, not had, refused the order.
+With a Fly on the sea `let fly the jib sheet` was refused, and with a Hope anything said to the
+master with the word hope in it.
+
+**The rule now** (`sail_keys.door_order`): the game's own search for the ship an order names is
+read twice, and nothing is done by it.
+- As the game will read it.
+- With every id, and every name the deck has not had, passed over (`ships.names_not_had`: the one
+  search all the finders use asks it).
+- **Where both find the same, the order is the game's,** whatever ship is called what.
+- **Where they differ it is a guess,** refused in the words the second reading was refused in,
+  which are those of a name nothing answers to. It is said to the asker alone, as before.
+
+**The orders that take a sail's name are one table** (`freesail/orders/sails.py`, new): each verb
+with the words of it that name a sail, and the finder the game itself uses, drawn out of the
+verb's handler so that there is one of it and not two. A verb that comes to take a ship by name
+and is left out of the table fails a test: every phrase of the vocabulary that is not in it is
+given in two seas alike but for the ships' names, and must be answered alike in both.
+
+**The tests** (`tests/test_sail_keys_orders.py`): a Fly, a Union, a Hope and a Swift, first out of
+sight and then in sight and not yet named; each of nudge 300's orders is answered as in a twin sea
+where the ships have other names; and each name, where an order does take a sail, is still refused
+as a nonsense word is.
+
+## 2. Must 2: a key to its own sail
+
+The lookout's words for a sail were given to the game with her distance cut off, and the game took
+the nearest that answered to them. Now each way of calling her is tried by the game's own search
+before it is given, the shortest first: 1. her name, where the deck has had it; 2. the lookout's
+words: her kind, her quarter and her bearing; 3. the same with her distance.
+
+Where none finds the key's own sail and no other, the order is refused: "Two sail in sight answer
+to 'the merchant brig on the starboard bow bearing SE distant four cables', the lookout's words
+for her, and the order would go to the other: it is not given. Give it when they bear apart, or
+when her name is had."
+
+**The tests:** two like brigs on one bearing, each ordered by her key, by every verb of the table
+(chase, the glass, make out, a bearing, station, the boat, the guns, a private signal), the game's
+own record of the order read for which brig it went to; and two so close that no words part them,
+where the farther is refused by name of the reason and the nearer obeyed.
+
+**A standing order** names a sail in words read when it fires. So a key there is taken only for a
+ship whose name the deck has had, and is refused otherwise, saying why.
+
+**The limit, for the lead to know:** the game's lookout allows for the error of a distance by eye.
+In a body of like sail closer together than that, only the nearest can be ordered by key; the
+others are refused in words. To hand the game the vessel herself would need every order's grammar
+to take one, and an order in the log no person could have said.
+
+## 2a. What the reading found, and what it led to
+
+| | What was wrong | Now |
+|---|---|---|
+| 1 | In the boat, `pull for` a key could go to the other of two like sail, unrefused: the order's words were read without their "the", and the door looked for them with it. | Read as the order's own grammar has them; refused where the other would be taken. |
+| 2 | A key in a standing order went into the book as her bare name, though another ship in sight was called the same. | Refused where another has the name, saying so. |
+| 3 | A standing order on a ship whose name was had was refused, where a scenario's id for her is that name. | A name that is had is no guess. |
+| 4 | **A standing order that names no sail was refused when a mark, a person or an errand had a ship's name in it** (`take a bearing of Hope's Nose`, with a Hope on the sea). This was must 1, still open in the book. | Judged by the words that stand for the sail, alone and whole. A mark of the chart is a mark. |
+| 5 | `POST /api/order` answered with the vessel's own id. Older than this branch. | Served as the socket is. |
+| 6 | The prize's orders, `keep station` and an errand of the boat answered with a stranger's true name when ordered by the lookout's words. The first came with this branch; the others are the trunk's. | They call her as the deck knows her. |
+| 7 | **The serving itself told a true id from a nonsense word:** a person's own words, sent back to them, had a key put in where the word was some ship's id. | What a person says or writes is served as it was said. |
+| 8 | The seventh's first mend missed words kept as a list: a drafted book's lines. | Lists of them with them; and, looked for from there, a book's title and the kind of entry a station asks its journal for. |
+| 9 | A standing order could name a stranger by the lookout's own mark for her (`sail lark`: `sail` and her id). | A guess, as her id alone is. |
+
+**How it was made sure that no more such fields are left:** every phrase of the vocabulary in
+twenty forms (12,020 lines), everything a person may name named so, and then every reading, tool
+and route, each in two seas alike but that the word is a true id in one and nobody's in the other.
+What still differs is carried fault 175's (section 7).
+
+**The seventh's mend uncovered one more, the trunk's own.** A game captain who challenges a
+strange sail gave his order with her true name in it, so that the log said "By the captain,
+investigating a stranger: showing the private signal to renard" five minutes into the encounter,
+before anyone had had her name. The keys had been hiding it on the page and nowhere else. **He now
+gives the order with no name in it** and the ship he means goes with it. Every scenario, played
+seventy minutes and read whole as a page is served it, tells no stranger's name now. One pin holds
+such a line, the station trial's in `tests/test_captain_trials.py`: 77e6037f2107c3f8 is
+a2cb7fe8314d8572, one line of 819, written old beside new in the test and in `TuningNotes.md`.
+**An older save with such a challenge in its day replays to a log with that one line changed.**
+
+**The reading's shoulds,** mended too:
+
+| | What was wrong | Now |
+|---|---|---|
+| B | A standing order by a name that is had was refused when a ship nobody had seen bore the same name (Nancy, Hope); and the refusal of a key there said that another sail was called so. | A name the deck has is no guess. The refusal says that the name may be another sail's, and tells of none. |
+| C | A ship whose station is kept became "the sail" once she was lost to sight. | She is called what she was when it was last kept. |
+| D | A full-rigged stranger was "the ship", which is our own: "Keeping two cables astern of the ship: the ship bears SW". | "the strange ship", in every deck's words. |
+| E | **The door mustered the ship's company** at the day's first order, by asking for the player's person where no ship had been given him; a replay, which knows no door, mustered it later, and the day could differ. | The person is asked for only where a ship was given. |
+| F | With our colours struck, a prize's order told a true name from a nonsense word. | The door reads no name there, as the game does not. |
+
+What is left of E: `ask <name>` and `take command of <name>`, refused at the door for a name not
+had, still muster the company, since the order's own search does. Any reading at a page or a
+station does the same on the trunk.
+
+**Carried fault 186:** a sail that has given a false name can be hailed by it, as every other
+order already found her.
+
+## 3. Must 3: the driver's door and the pace
+
+- **`POST /api/driver`** answers through `sail_keys.served`, as the snapshot is, and is in the
+  door's scan.
+- **`the pace`** builds its text from a hull's name only where the deck has had it, and else says
+  "the captain of another ship" or as the station is (`harness.station_said`), and not from the
+  raw rows.
+
+## 4. The shoulds
+
+1. `where am I` in an older save, the boat away: "pulling for the ship", and no more "pulling for
+None". 2. `to leeward` and `to windward` in a hail count as a clause of whom it is to. 3.
+`/api/driver`'s refusal offers `follow SHIP` and `look_at SHIP` only where following is allowed.
+4. The hash named holds its own report.
+
+**With them,** since a key is put into the lookout's words, every order that takes a sail must
+take those words, and two did not: `keep station` and `take a bearing of` now do. Primer 15's
+paragraph on the keys says what is built.
+
+## 5. The tests and the faults planted
+
+- `tests/test_sail_keys_orders.py` (new), and more in `test_sail_keys_guards.py` (the driver's
+  door, the pace, the 400's words) and `test_sail_keys_named.py` (the older save, the hail to
+  leeward).
+- **Fifty-seven faults planted, one at a time, each caught.**
+  - Fifteen on the first mends: the old rule put back; the shortest words taken unread; no refusal
+    where two answer; a guess let through; a standing order's guess let through; a key in the book
+    taken by today's words; a verb left out of the table; the giver's place not the game's;
+    `/api/driver` unserved; the pace's raw rows; the pace naming her ship; "None"; `to leeward` no
+    clause; the 400 offering `follow`; `take a bearing` deaf to the lookout's words.
+  - Sixteen on the reading's first seven, and six on what followed: a list of a person's words
+    scanned; the journal's kind scanned; the lookout's mark let into the book; the challenge given
+    by her name; made to the nearest; the ship in hand kept after the order.
+  - Twenty on the rest: a book's title scanned; each of the shoulds undone; and **the ten guards
+    the reading found held by no test**, which have theirs now: who gives the order, at the page,
+    the console and a station; every search by a name or an id that passes over what the deck has
+    not had; a key in words said to a person; a bearing of `the merchant brig astern`.
+- **The door beside the game, over the vocabulary:** the 601 phrases in nine forms, with a name in
+  sight and one not, from the deck, from the boat and at the guns; the door's answer to a real
+  name not had against the game's to a nonsense word. They differ only where section 7 says.
+- Three of the tests are in the slow tier: the vocabulary's (47 s), the serving's over every verb
+  (9 s), and the boat's errand to a brig never spoken, which was already here and takes 25 s.
+
+## 6. Rule 1's runs
+
+All here (Linux, Python 3.13) at 8af9734e; 8a07c27d adds one test to it and no code, and what ran
+at 8a07c27d itself is marked *.
+
+| What | Result |
+|---|---|
+| Lint, check and format | clean |
+| The 31 files related to the change (the keys' five; boats, hails, prizes, squadrons, station, standing orders, people, crews; the lists and the registers), fast tier | 1,046 passed |
+| The browser's plans, with `--slow` (rule 1), and the page's keys | 22 passed |
+| The ship's view and the harbour, in a browser | 69 passed |
+| The slow tests of the keys' files, crews, squadrons and sails by name, the twelve-hour scan among them | 9 passed |
+| The signal files and the captains' trials, whole, with their slow tests * | 245 passed, the moved pin among them |
+| Every scenario but the two long ones, 1.2 hours each, the encounter 1.5 and the naval cruise 1.9, read whole as served (64a11e77 to 7bfc54be) | no stranger's name or id told |
+
+**Six hours beside the trunk's** (c77e6781), the same twelve orders given through the door here
+and to the game there; the log without its refusals, whose words the door changes:
+
+| Scenario | The trunk | Here |
+|---|---|---|
+| naval cruise | 79 lines, e0deba251a40d31f | 79 lines, e0deba251a40d31f |
+| merchant brig | 110 lines, 65a0d15bb243a666 | 110 lines, 65a0d15bb243a666 |
+| encounter | 124 lines, 86d094d1d93dce4e | 128 lines, 9ef8791c789d5ce2 |
+
+Each ends at the same place to the last figure. The encounter's differ in her captain's challenge
+at tick 300, which names no ship now, and in the four lines that follow one order the trunk
+refuses and this obeys (`make the private signal to the sail`).
+
+**The cloud:** 64a11e77, with every must but a book's title mended, was green on all three shards.
+The check of this hash is owed when this is written: it is the commit's own, and no other push of
+mine will stand before it (nudge 316).
+
+## 7. What is left, and where it goes
+
+- **To carried fault 175, after the gate:** `hail X`, `send the boat to X`, `the bearing of X`,
+  `say to the X: ...` and, in the boat, `pull for X` answer a real name not had in other words
+  than a nonsense word, so that a name can still be told from none by the refusal's form. In a
+  standing order the same is so of the order's own grammar.
+- **A refused guess at a sail is kept nowhere** and said to the asker alone, where a refused order
+  of any other kind stands in the log: that silence is the same fault's.
+- **A mark's name in a standing order is taken as the mark's** even where a ship has it (the
+  Lizard): the book then holds the mark, and no ship is found by it.
+- **`take command of` and `transfer` take a ship by her name alone,** and `take a fix` takes no
+  sail: a key does nothing there that a name would not.
+
+**Two lines the order asked for, no code:**
+- An older save, from before the keys, can replay to a different log: a refused order's words are
+  quoted now without their "the" ("Nothing in sight answers to 'nearest sail'"), and a refused
+  hail says what is in sight. Ruled no must.
+- `chase the sail to windward` and `make the private signal to the sail`, which the trunk refuses,
+  are now obeyed.
+
+## 8. The reader
+
+**One reader, my own and independent** (nudge 284 rule 3): given the code, nudge 300's words and
+the questions, and not my conclusions. It read 8b9b4e63, then each commit to 64a11e77.
+
+- **Its nine musts** are section 2a's table: seven at 8b9b4e63, one at d7680e2b (the lookout's
+  mark, with the lines of a book in the seventh), and one at 64a11e77 (a book's title, which I had
+  found and mended in 7bfc54be before its last word came).
+- **Its five shoulds** are the second table there.
+- **Its mays:** the sail in hand is out of the pickle always (done). **Left as they are:** a ship
+  whose id is a mark's name (none in the data is); a name with a hyphen or an accent, which no
+  typed order finds, on the trunk too; `hail Hope what ship is that?` with neither article nor
+  colon; three like sails on one bearing, the farthest refused by key (section 2's limit).
+- **The tests:** it undid the first change in 38 places and the later mends in 22. Of the ten
+  guards held by no test, and one clause more (a key in the book where another sail in sight has
+  *given* the name), all have one now, each shown by undoing it (section 5).
+- **What it did not do:** no stress run of threads (the door runs under the driver's lock, read
+  only); the full twin run in the boat and at quarters. The first is as on the trunk; the boat and
+  the quarters have the smaller runs and `test_no_order_of_a_stranger_is_answered_...`.
+- **It has not read 7bfc54be and 8af9734e**, which mend what it found: the lead's reading will.
+- **For the lead, outside this change:** on the trunk, `trial_copy` refuses a game in which a book
+  has been drafted (`CheckpointRefused`, `Books`). It did not follow what that does to a save.
+
+## 9. Files
+
+Beside those nudge 300 names, and since the finders are the game's own: `freesail/orders/`
+`sails.py` (new), `boat.py`, `command.py`, `glass.py`, `gunnery.py`, `navigation.py`, `port.py`,
+`prize.py`, `signals.py`, `station.py`; `freesail/core/extra_stores.py`; `freesail/world/`
+`boats.py`, `crews.py`, `hail.py`, `lookout.py`, `movement.py`, `orders.py`, `reckoning.py`,
+`ships.py`, `signalling.py`, `signals.py`; `freesail/standing/grammar.py`; `freesail/agents/`
+`harness.py`, `tools.py`; `freesail/api/` `readings.py`, `sail_keys.py`; `freesail/ui/`
+`console.py`, `server.py`; `docs/primer/15-other-sail.md`; `tests/conftest.py`,
+`tests/test_captain_trials.py` (the pin) with `docs/dev/TuningNotes.md`, and the three test files
+above.
+
+---
+
 # Package 135, the sails' keys named again: the names a person can say, follow out of play (report)
 
 The pilot's builder, 18 to 21 December 2026, for the lead. Nudge 290 held the keys (41f40619)
@@ -1585,16 +2341,17 @@ fields.** Its tiers are owed, after hash B's.
 
 - **An order given at the page, at the console or by a station** (`door_order`, before the game
   is given it):
-  - a key the door served is taken, put into the lookout's own words for her ("the cutter on the
-    larboard quarter, bearing S"), which the game's orders read back;
-  - a vessel's id, or a name the deck has not had, is refused in the lookout's own words for a
-    sail nothing answers to: measured, "chase ship-1" (her id) and "chase Renard" (her name, not
-    made out) are answered word for word as "chase ship-99" is: "Order not carried out ('chase
-    ship-1'): Nothing in sight answers to 'ship 1'; the strangers: a cutter on the larboard
-    quarter, ...". On the trunk both gave chase. The refusal is sent with the game's own fields
-    (`sail_keys.refused`, as `World.submit` makes its refusal: the actor, the data of the order
-    and the reason, the stamp), printed at the console as the game's line is, and followed at
-    the page by the snapshot that follows any order.
+  - a key the door served is taken and put into words that the game's own search finds her by, or
+    the order is refused where none do (since nudge 300: the keys' report on its three
+    musts, sections 1 and 2);
+  - a vessel's id, or a name the deck has not had, standing where the order takes a sail's name, is
+    refused in the lookout's own words for a sail nothing answers to: measured, "chase ship-1" (her
+    id) and "chase Renard" (her name, not made out) are answered word for word as "chase ship-99"
+    is: "Order not carried out ('chase ship-1'): Nothing in sight answers to 'ship 1'; the
+    strangers: a cutter on the larboard quarter, ...". On the trunk both gave chase. The refusal is
+    sent with the game's own fields (`sail_keys.refused`, as `World.submit` makes its refusal: the
+    actor, the data of the order and the reason, the stamp), printed at the console as the game's
+    line is, and followed at the page by the snapshot that follows any order.
 - **A name the deck has** passes: the lookout knows her by it, or her own words made out say it
   (a pilot's cutter made out is her port's), or she is a consort of the ship.
 
