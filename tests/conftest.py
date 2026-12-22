@@ -128,12 +128,36 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 138: truth 7-900's two hours of the first action with three stations, played
     # and loaded (48 s on four loaded cores)
     "test_replies_placed.py": frozenset({"gate"}),
+    # package 139: a quarter of an hour of three cutters, one firing on another in sight of
+    # the third (10 s), and the same action saved in its midst (8 s)
+    "test_floor_of_waking.py": frozenset({"the_long_action"}),
+    "test_floor_saves.py": frozenset({"an_action_saved"}),
 }
 
 # The other tests at or over the threshold: the mean of two whole-suite runs at `-n 4`
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 139, the floor of waking's scenes that sail for hours (measured at `-n 4`
+        # on the builder's container, 2026-12-22): the quiet watch's six hours of the
+        # frigate (62 s); a far captain's sleep to his waking rested (25 s); an event wait
+        # run to its eight bells (18 s); the brig beside the frigate with nobody seated,
+        # at either driver (8 s each); a consort's signal read (7 s); the grounding's hour
+        # and twenty minutes of touches (7 s); the frigate's two worlds for the boat's
+        # report (5 s); and a game on the floor saved and loaded twice (5 s)
+        "test_floor_count.py::test_scene_7_truth_7_1046_a_quiet_watch_wakes_the_deck_no_"
+        "oftener_than_before",
+        "test_floor_of_waking.py::test_scene_4_a_captain_at_far_detail_who_turns_in_wakes_rested",
+        "test_floor_of_waking.py::test_every_event_wait_has_a_bound_with_the_deck_or_without",
+        "test_clock_given_back.py::test_a_ship_with_no_station_held_eases_nothing[browser]",
+        "test_clock_given_back.py::test_a_ship_with_no_station_held_eases_nothing[console]",
+        "test_floor_of_waking.py::test_scene_6_a_signal_read_wakes_a_station_that_did_not_name_it",
+        "test_floor_of_waking.py::test_scene_13_aground_and_kedged_off_she_wakes_at_the_first_"
+        "touch_and_each_change",
+        "test_floor_of_waking.py::test_a_wait_for_the_boats_report_is_refused_with_all_her_"
+        "company_aboard",
+        "test_floor_saves.py::test_truth_7_1057_a_game_on_the_floor_saved_and_loaded_twice_is_"
+        "the_same_game",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(
