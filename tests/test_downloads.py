@@ -249,6 +249,10 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
     assert "Puertos del Estado" in tab and "REDMAR" in tab
     assert "not yet in that manifest" in tab
     assert "each licence's own text is kept" not in tab
+    # and neither claims a licence for that source that nobody has read it to have (the
+    # chart's builder read its terms on 22 December 2026 and found no open-data terms)
+    assert "open-data terms" not in flat and "open-data terms" not in tab
+    assert "are not settled" in flat and "are not settled" in tab
 
 
 # The text files of the game a download ships, read for what they say of its licence: the
