@@ -66,7 +66,12 @@ Held by no test: a pipe, and a folder that takes no new file. The lead's reader 
 
 ## 5. What ran, and the readers
 
-@@RUNS@@
+**On the tip, 2c508488** (faults 148, 162, 204 and 223 together; 22 December, Python 3.11.18), fast and slow tests of each file:
+
+- 2,036 passed, 2 expected failures: `save_in_place`, `station_saves`, `slots`, `checkpoint_rulings`, `checkpoint`, `replay`, `boarding_checkpoint`, `weigh_signals_checkpoint`, `python_api`, `agents`, `server`, `console`, `mcp_server`, `outside_door`, `harbour`, `knowledge`, `token_doors`, `conftest_lists`, `date_and_war`, `extra_stores`, `replies_placed`, `director`, `captain`, `captains`, `evolutions`, `settee`, `lateen_whole`, `studding`, `catalogue`, `downloads`, `boat_towed`, `rollup`, `between_hulls`, `aboard_another`, `visitor_name`, `officer`, `consent`, `regatta`.
+- Known truths 50, 85, 7-170, 7-171, 7-384, 7-392, 7-458, 7-60x, 7-61x, 7-652, 7b-9x and 7b-10x: 114 passed, 1 expected failure.
+- Lint and format, the whole tree: clean.
+- Left out: both tiers whole, every other file's slow tests, the other known truths, and Windows.
 
 **Before the lead's reader:**
 
