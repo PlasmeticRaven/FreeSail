@@ -49246,6 +49246,50 @@ Each turn given alone at sea, in 6 to 35 knots; the ground is what a wear lost t
 
 **218 is carried.** `heave to` refused to the tartane going astern under all three sails names two of them, and those two did not serve: 0 of 16 roads in a steady wind, and none in gusts. All three together served all 16, and every road in gusts. The mend is a condition and a new order of the sails in `lets_her_pay_off`, two statements where one was allowed, and is not built.
 
+### A tack refused for want of way (the lead's nudge 405)
+
+**The fault.** By the wind in light airs a ship of whole lateens may never have the two knots a tack asks for (the tartanes in 7 and 8 knots: 1.8 to 1.9), and the refusal named no order. Hauled nearer by X-9 she meets it oftener: eased off to 94 to 103 degrees, as before, she had 2.5 knots and tacked.
+
+**The rule.** "She has not way enough on her to stay: 1.9 kn through the water; 'wear ship' brings her round." It is said to a ship of whole lateens (`has_whole_lateen`, six files) that has headway, where the wear's own file would take the order (half a knot, read from `wear.yaml`; `Runner._wear_serves`). The tack's two knots and `STAY_MIN_KN` are not touched: the least way to stay by each rig is carried fault 244.
+
+**Measured,** the six files in 3, 5, 6, 7, 8 and 9 knots, steady and gusts of 0.3, seeds 1 and 2, both tacks; plain sail set, then five roads (by the wind, trimmed, luffed two points, hove to, hove to and filled away), a tack asked for at 1, 5 and 15 minutes. Wherever it was refused for want of way, `wear ship`, half an hour watched. In a steady wind the two seeds are one road.
+
+| Ship | Going ahead, the wear taken: came round | Going astern, the wear taken: came round | The wear refused too |
+|---|---|---|---|
+| tartane | 135 of 135 | 148 of 148 | 255 |
+| guarda-costa tartane | 189 of 189 | 142 of 142 | 320 |
+| xebec | 265 of 265 | | |
+| merchant xebec | 299 of 299 | **0 of 7** | 10 |
+| polacre | 332 of 332 | 14 of 14 | 172 |
+| polacre-of-war | 423 of 423 | 19 of 19 | 163 |
+
+So it is said with headway alone. A ship going astern has the line of faults 188, 209 and 214, which names the order for the state she is in. Where the wear is refused too she has under half a knot, and neither turn serves.
+
+**The tartanes stopped as they make sail in light airs, measured beside it.** `set plain sail` six points off the wind with three knots on her, 5 to 9 knots, 60 states: every one was left with no headway, on the old code as on X-9. A knot of headway or more after 10, 20 and 30 minutes, of 60:
+
+| Orders from there | Before X-9 (`f1a6e813`) | Now |
+|---|---|---|
+| none | 0, 0, 0 | 0, 0, 0 |
+| `trim sails` | 54, 57, 59 | 54, 57, 59 |
+| `full and by` | 38, 48, 52 | 40, 49, 53 |
+| `trim for close hauled`, `full and by` | 7, 21, 32 | 0, 20, 30 |
+
+The two orders together are the slow road on both. Left on her course she is told now, from 6 knots of wind on, "Two minutes going astern and she has not paid off: 'wear ship' fills her", on 24 roads of 24, and in 5 on 2 of 6: there she goes astern at half a knot or less, under the line's own mark. That she stops at all is older than X-9 and is not mended.
+
+### Logs and words of other tests that X-9 moves
+
+Found late, two by the ship session on its join and three by the push check on `b93e4b04`: none was in the files X-9's own suites ran. Each was compared line by line with X-9 and without it (`11b9f969`); no line goes out and no tick moves.
+
+| Where | Old | New |
+|---|---|---|
+| `trial-trade-stranger`, the merchant and the privateer (slow) | 1,354 lines, `0b1dc5860e8812ab` | 1,355, `21802186cc99f709`; on the one-stage join 1,355, `b271c7aa447c96a4` → 1,356, `71086bd222bea759` |
+| `trial-station-lee-shore` (slow) | 1,592 lines | 1,593; on the join 1,593 → 1,594 |
+| `test_replies_placed.py`, truth 7-907, the trunk's saved game of the frigate | 32 lines | 34, at 620 and 916 |
+| `test_replies_placed.py`, truth 7-903, the trunk's saved game with two stations | the trunk's lines | two more, at 595 and 886 |
+| `test_driver.py`, `reef the driver` refused | "The mizzen driver has no reef bands; it is set whole or not at all." | "The driver has no reef bands; it is shortened by the mizzen, in the sail room: 'shift the driver for the mizzen' shifts it." |
+
+The first four gain "Two minutes going astern and she has not paid off: 'box her off' fills her." (carried fault 188), words alone. The two days' pins are set where the days are joined, not on X-9's branch. Truths 7-903 and 7-907 still hold every line of the trunk's games to the trunk's own digests, and name the two lines said since in each, so that another build's new word fails it as before. The driver's words are nudge 297's, for a sail with no reef bands and a smaller one to bend; its test gives the order named and sees the mizzen set in the driver's place.
+
 ### For the lead
 - **No pair of orders brings every fore-and-after by the wind from a broad reach.** Steered up to six points and trimmed there, in 12 kn, the cutter and both schooners lose their way and fall into irons (34 to 45°), and the hermaphrodite brig lies at 35°, as they did before X-9. The smack, the lugger and every square rig but the merchant brig come up.
 - **The sheet's fault is every rig's, at every point.** `trim for close hauled`, `the wind abeam`, `the wind large` and `to run` trim a jib, a spanker or a gaff mainsail for the wind at hand. Mended here at close hauled, on a ship with whole lateens set, by the bound that the square rigs do not move.

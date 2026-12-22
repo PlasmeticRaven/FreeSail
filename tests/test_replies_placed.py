@@ -33,6 +33,7 @@ from freesail.agents.fake import Fake, call, lookout_at_the_masthead
 from freesail.agents.remote import RemoteModel
 from freesail.api.session import make_world, ship_factory
 from freesail.core import replay
+from freesail.core.events import Log
 from freesail.core.world import Scenario, build_stamp
 
 FRIGATE = "data/ships/frigate-36.yaml"
@@ -354,6 +355,28 @@ def trunk_save(name: str) -> tuple[dict[str, Any], dict[str, Any]]:
     return data, play
 
 
+# What builds since say in the trunk's games and the trunk's did not, each line declared: words
+# alone, the games as they were. Package 90, X-9: a ship two minutes astern is told so, and the
+# order that serves.
+ASTERN = "Two minutes going astern and she has not paid off: 'box her off' fills her."
+SAID_SINCE = {
+    "pkg138-trunk-no-station": [(620, "helm.box_off", ASTERN), (916, "helm.box_off", ASTERN)],
+    "pkg138-trunk-two-stations": [(595, "helm.box_off", ASTERN), (886, "helm.box_off", ASTERN)],
+}
+
+
+def as_the_trunk_logged(world: Any, name: str) -> Log:
+    """The log of a trunk's save replayed, without the lines said since, every one of which must
+    be there, once and in its order: what is left is the trunk's own log, or the game parted."""
+    since = SAID_SINCE[name]
+    assert [line for line in lines(world) if line in since] == since
+    log = Log()
+    for event in world.log:
+        if (event.tick, event.kind, event.text) not in since:
+            log.append(event)
+    return log
+
+
 def as_this_builds(data: dict[str, Any]) -> dict[str, Any]:
     """The save as this build's own (the owner's saves were loaded on the build that wrote
     them): its stamp and its builds this build's."""
@@ -374,8 +397,9 @@ def test_truth_7_903_a_save_from_before_with_its_stations_acts_is_replayed_by_th
         path.write_text(json.dumps(d))
         loaded, report = replay.load_report(path, ship_factory)
         assert report.how == "replay" and report.road == replay.BY_ACTS, own
-        assert [list(x) for x in lines(loaded)] == play["lines"], own
-        assert loaded.log.digest() == play["digest"], own
+        played = as_the_trunk_logged(loaded, "pkg138-trunk-two-stations")
+        assert [[e.tick, e.kind, e.text] for e in played] == play["lines"], own
+        assert played.digest() == play["digest"], own
         said = " ".join(report.words)
         if own:
             assert (
@@ -1573,11 +1597,14 @@ def test_truth_7_907_a_game_with_no_station_replays_as_it_did(scenario, tmp_path
 
 
 def test_truth_7_907_the_trunks_save_of_a_game_with_no_station_loads_to_its_digest(tmp_path):
+    """Every line of the trunk's game at its tick, to its own digest and in its own count; and
+    beside them only the lines declared above (32 lines before X-9, 34 since)."""
     data, play = trunk_save("pkg138-trunk-no-station")
     path = tmp_path / "trunk.json"
     path.write_text(json.dumps(as_this_builds(data)))
     loaded, report = replay.load_report(path, ship_factory)
-    assert loaded.log.digest() == play["digest"] and len(loaded.log) == play["lines"]
+    played = as_the_trunk_logged(loaded, "pkg138-trunk-no-station")
+    assert played.digest() == play["digest"] and len(played) == play["lines"]
     assert report.words[0].startswith("Replayed from its journal")
     assert report.words[1:] == [replay.UNMARKED_WORDS]  # a save from before the marks
 
