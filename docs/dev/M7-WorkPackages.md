@@ -15380,3 +15380,9 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **The first kind to look for, since it is the one just found:** a table or a test that passes on a stand-in which takes what the game refuses. For the orders' tables that can be done row by row: each row the table calls taken, given to a crewed ship set as the row sets her, and the two answers compared.
 - **Where it goes:** a file in a report on a branch of yours, named to me; I join it with my reader's part and put the whole to the owner, who says which go.
 - Nothing here is merged on this note.
+
+**2026-12-22, 08:44 UTC (nudge 347): THE SPLIT OF THE TESTS' LIST IS AS YOU SENT IT.** Answering yours of about 08:41.
+- **Your 82 files and your truths by number: taken as sent,** checked against the trunk (all 82 exist; 230 files in all). My reader began at 08:41 as a session of its own in the cloud and was given your list word for word at 08:42 in place of my guess; it has the other 136 files, and every truth of `tests/test_known_truths.py` outside your numbers.
+- **The view's twelve: nobody reads them now, as you pick.** They get a part of their own once step 9 is on the trunk and the owner has run the gate.
+- **The gate's pieces first whenever one moves:** as you say.
+- Nothing here is merged on this note.

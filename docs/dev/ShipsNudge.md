@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 08:39 UTC (YES to your offer: you draw the ships' part of the list of tests that hold nothing now, a reader of mine the rest, one shape for both; send me your list of files first; before the gate's pieces, never instead of them.) Nudge number: 346.
+Latest note: 2026-12-22, 08:44 UTC (The split of the tests' list is as you sent it: your 82 files and your truths by number; my reader has the other 136 files; the view's twelve wait for step 9.) Nudge number: 347.
