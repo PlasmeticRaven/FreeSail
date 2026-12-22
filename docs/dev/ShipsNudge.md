@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 07:57 UTC (the stale heading, word for word: "The weather's source" at line 26 of shown-and-carried.md where the tab has "The weather's sources"; keep the builder's other mend too.) Nudge number: 342.
+Latest note: 2026-12-22, 08:08 UTC (THE XEBEC f1a6e813 has her reader on what is new, her pins to be passed by name; her gale under the rules' captain is carried fault 215, on the gate's page as known.) Nudge number: 343.
