@@ -72,9 +72,11 @@ Set on the stays running forward from the masts (Falconer, *Stay*, *Jib*): the *
 
 ### Studding sails
 
-*Stuns'ls*: "light sails extended, in moderate and steady breezes, beyond the skirts of the principal sails, where they appear as wings upon the yard-arms" (Falconer, *Studding-sails*). Each is named for the mast section it belongs to and the side it is on: **fore lower**, **fore topmast**, **fore topgallant**, **main topmast** and **main topgallant** studding sails, starboard and larboard, ten in all. Each has its **studdingsail boom** on the yard beneath it. There are none on the mizzen.
+*Stuns'ls*: "light sails extended, in moderate and steady breezes, beyond the skirts of the principal sails, where they appear as wings upon the yard-arms" (Falconer, *Studding-sails*). Each is named for the mast section it belongs to and the side it is on: **fore lower**, **fore topmast**, **fore topgallant**, **main topmast** and **main topgallant** studding sails, starboard and larboard, ten in all. Each has its **studdingsail boom** on the yard beneath it. There are none on the mizzen. One is set when the sail on its yard is set and its boom is rigged out, so the booms go first (chapter 3).
 
-```orders frigate
+```orders frigate plain-sail
+brace the yards square
+rig out the studdingsails, both sides
 set the fore topmast studdingsail, starboard
 set the larboard fore topmast stuns'l
 set the main topgallant studdingsails
@@ -226,11 +228,13 @@ ease the main sheet a fathom
 ease the fore sheet, lee
 haul the weather topsail brace
 brace the yards square
-strike the topmast
 # rejected: set the spanker
 # rejected: set the fore topsail
 # rejected: set the studdingsails
 # rejected: brace the head yards square
+# or
+send down the topgallant mast
+strike the topmast
 ```
 
 The refusals name what she has instead: "There is no such part as the fore topsail in this ship; did you mean the foresail, the gaff topsail or the topsails?"
@@ -250,10 +254,11 @@ brail up the driver
 set the middle staysail
 set the main staysail
 set the main topgallant staysail
-set the fore topmast studdingsail, larboard
-square the after yards
-back the main topsail
 brace the fore and main yards square
+rig out the fore topmast studdingsail, larboard
+set the fore topmast studdingsail, larboard
+back the main topsail
+square the after yards
 haul the weather main brace
 send down the topgallant masts
 # rejected: set the mizzen topsail

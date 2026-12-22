@@ -58,11 +58,11 @@ A signal performed in succession is performed by the wake: each ship puts about 
 
 A nation's ships are in port, in ordinary, on station, on passage, in convoy or escorting, on blockade or in chase, each a few rules in `data/regimes.yaml` and each nation's knobs in `data/nations.yaml` (`naval:`): who keeps the sea, who keeps port and slips out when the blockade is blown off, who convoys the trade, whose privateers chase what pays. The business draws by them: Britain's coasting convoys under a brig-sloop, her blockade of Brest with the inshore squadron off the Black Rocks, France's frigate in ordinary in the Bay of Brest with her sortie written, which she makes when no man of war of the King's has been in the offing for an hour and the wind is under a fresh breeze. The business's region is wherever your ship is: cross the Channel's edge and the mid-Channel is peopled once, and a convoy sailing beside you crosses whole.
 
-```orders frigate
-blockade Brest
+```
+ship "Fortitude": intent blockade Brest
 ```
 
-The intent `blockade <port>` keeps the port's blockade station (`data/ports/brest.yaml`: off the Black Rocks within six miles; the road of Bertheaume lies behind Saint-Mathieu from seaward), and the blockade's book does the rest.
+That is the director's to say of a ship on the sea (chapter 20), never an order at your own prompt. The intent `blockade <port>` keeps the port's blockade station (`data/ports/brest.yaml`: off the Black Rocks within six miles; the road of Bertheaume lies behind Saint-Mathieu from seaward), and the blockade's book does the rest.
 
 ## The three days at seed 7
 

@@ -182,7 +182,7 @@ and she filled away a few minutes later steering where the fill-away left her, n
 
 **The rule.** "Lying at anchor in a tideway, a vessel will ride to the wind or tide whichever is the stronger" (Luce 1866, ch. XXI, 'Getting under way in a Tideway'), and swings at every turn of the tide; Luce's chapters on anchoring and mooring (ch. XXXIV, XXXV) have the scope veered to the weather and the berth. Come to with her way off, head to the stream, sounding as she goes in. In the game, `let go the best bower` lets it go where she is and **veers five times the depth by itself**; `veer to <n> fathoms` and `heave in to <n> fathoms` act on **the anchor she rides by**, and so does `weigh` said alone ([chapter 13](13-the-tide-and-the-anchor.md)); name the other anchor when you mean it. In a narrow berth keep the scope short, so that her swinging circle stays small: a model officer wrote that one in its journal.
 
-```orders frigate plain-sail
+```orders frigate plain-sail road
 standing order "the lead": every 5 minutes then heave the lead
 heave to
 let go the best bower
@@ -227,8 +227,9 @@ take in the topgallant sails
 reef the topsails
 standing order "the land": at land ahead then tack ship
 tack ship
-wear ship
 the nearest land
+# or, if she misses stays
+wear ship
 ```
 
 **The run** (`data/scenarios/lesson-lee-shore.yaml`, seed 7): the frigate twelve miles south of the Nare Head at eight in the evening of 14 June, a fresh southerly blowing straight on the coast between the Lizard and the Deadman. Braced up, the topgallants taken in and the topsails reefed before dark, a night order to go about at the lookout's warning of land, `wear ship` ready if she missed stays, and a board of two hours each way:
