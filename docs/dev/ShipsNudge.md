@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 14:42 UTC (for the words' builder: both states stand and the rule is reworded, the polacre with neither staysail is left as she is, the rule's cost is taken, push as built; and nudge 386 before it: df2ef7bf and dee957eb received, carried fault 242, the Pierre Blanche with the chart's builder.) Nudge number: 387.
+Latest note: 2026-12-22, 14:51 UTC (FOR THE VIEW's BUILDER AT ONCE: point 2 of nudge 385 is withdrawn, grid_lacks stays an island's alone, a new chart tip is coming, named 17:00 to 18:00; the primer's 5d615747 is with its reader.) Nudge number: 388.
