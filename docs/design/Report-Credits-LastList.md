@@ -164,3 +164,69 @@ Shard 0 has one expected failure on each system, in no file of this list. The sk
 
 - **The readers.** This hash holds a mended test, the stations one. Gate rule 2 gives a mended test two readers, and the word to me was one. That is the lead's to settle.
 - **The saves' rules stamp moves with this merge,** because `freesail/ui/harbour.py` and `data/charts/manifest.yaml` are among the files it is taken from. In the manifest only the sources' credits, Shom's link and a comment change, and no figure does.
+
+## 2026-12-22, the follow-up (nudge 324): the clause for the lead to see, and one source I have stopped on
+
+**Two answers are wanted before the hash is whole:** the clause just below, and Météo-France's figures after it. Nothing of either is built. The other three things asked, and fault 200's credit, are being built meanwhile on a new branch from the trunk at e4076dc9, `claude/pkg-135-credits-follow`. That branch is pushed once, when it is whole.
+
+### The clause
+
+**It stands now:** "The period features and patches are transcribed from the charts and pilots named in data/charts/features and data/charts/overrides, out of copyright by their age; their scans are not distributed here."
+
+**I propose:** "The features and harbour patches are set down by hand, most of them from the period charts and pilots named in data/charts/features and data/charts/overrides, which are out of copyright by their age; their scans are not distributed here. Some, most of them lights, rest wholly or partly on present-day pages: Wikipedia's, Trinity House's, the Lighthouse Directory's and the Maritime Archaeology Trust's."
+
+**Why it is true of them all.** I read the source of each of the 1,963 features:
+
+| | Features |
+|---|---|
+| Name a period chart, pilot or survey | 1,906 |
+| Name none | 57 |
+| Name one or more of the four present-day pages | 147, of which 90 are lights |
+
+| Page | Features that name it | Of those, with no period work |
+|---|---|---|
+| Wikipedia ("the encyclopaedia" in the files) | 121 | 44 |
+| Trinity House | 17 | 6 |
+| The Lighthouse Directory | 9 | 6 |
+| The Maritime Archaeology Trust | 3 | 0 |
+
+- **Fault 199 is wider than it was written.** It has some 27 features with no period work, and I count 57: the 56 in the table and Padstow, which rests on the modern chart alone. It also doesn't name Trinity House or the Lighthouse Directory. The chart session will want both.
+- **"Period" comes off the front** because the features include lights as late as 1946, kept so that 1805 doesn't show them.
+- **The terms of the four pages have not been read or kept,** and the clause doesn't say they have. If the lead would sooner say so on the tab, as it does for Puertos del Estado, one more sentence does it: "Their terms have not yet been gone through."
+
+`docs/references/licences/period-works.md` quotes the old sentence and says the same of every feature, so it changes with the clause.
+
+### Fault 200: the credit is one paragraph, so it goes in this hash
+
+The source is four data sets on PANGAEA (906063 to 906066), whose pages I read on 2026-12-22. Each is under CC BY 4.0 and says "Always quote citation above when using data!". The credit will have PANGAEA's citation, the licence with its link, and what was changed: the indices averaged by month, over 1750 to 1854 for west and east winds and 1795 to 1815 for south and north. It goes on the tab, in the download's notice, and in the licences' table.
+
+### Stopped, by rule 7: Météo-France's figures for Ushant
+
+**The same table holds 24 figures copied from a Météo-France sheet, and the sheet forbids it.** They are the days in each month with a gust of 31 and of 54 knots at Ushant (`ushant_gust31_days` and `ushant_gust54_days` in `data/weather/climatology.yaml`). They are credited nowhere a player sees.
+
+**Its terms contradict each other:**
+
+- **The sheet's own foot,** on both of its pages: "La vente, redistribution ou rediffusion des informations reçues en l'état ou sous forme de produits dérivés est strictement interdite sans l'accord de METEO-FRANCE". That bars sale, or passing the figures on in any form, without its leave.
+- **Météo-France's own record on the state's open data site** (data.gouv.fr, "Fiches climatologiques") gives the same sheets under the Licence Ouverte 2.0, which allows reuse if the source and its date are named. The copy published there still has the old foot.
+
+The figures decide nothing in play. They are a yardstick for `tools/climatology_check.py`, truth 53 and one line of `tests/test_weather.py`.
+
+**The choice, which rule 7 makes the owner's to hear:**
+
+1. **Credit them under the Licence Ouverte (what I would do).** The publisher itself put the sheets out under that licence. It is one sentence beside the wind's credit, and says "statistics of 1991 to 2020, the edition of 6 June 2025". I read that edition today, and all 24 figures match it.
+2. **Take them out,** and measure the gales against something else. That gives up part of truth 53 unless a replacement is found, so it is not for this hash.
+
+Until I hear, the hash leaves them as they are and uncredited, and the licences' note says so.
+
+### Found on the way, and not mended here
+
+**Four of the Channel's wind shares are wrong, by a slip in the averaging.** PANGAEA marks a month without data as -99.9, and the study averaged that mark in as if it were a figure (June 1809 in three of the sets, July 1809 in the fourth). I worked all 48 again from the published files, and the other 44 are right.
+
+| Share of days | Held | Should be |
+|---|---|---|
+| June, west | 33 | 34 |
+| June, east | 15 | 16 |
+| June, south | 16 | 22 |
+| July, north | 15 | 21 |
+
+They are in the same yardstick, so nothing in play moves. Truth 53 holds the west and east shares within five points; it should still pass, but I have not run it with the new figures. The study's own table (`docs/design/WeatherSystems.md`, section 1.1) has the same slip. It is the lead's to place.
