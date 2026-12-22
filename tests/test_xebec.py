@@ -665,3 +665,23 @@ def test_truth_7_1022_coming_to_an_anchor_her_lateens_come_in_as_she_is_told(nam
     assert veered.endswith("; brail up the mizen.") and seen[veered][0] == set()
     (brought_up,) = [line for line in seen if line.startswith("Brought up. Stations")]
     assert seen[brought_up][0] == set()
+
+
+@pytest.mark.parametrize("name", ["xebec", "privateer xebec", "merchant xebec"])
+def test_the_lookout_names_the_nearest_sail_made_out_a_xebec_by_her_rig(name):
+    """The lead's nudge 311, as the polacre's line before hers (nudge 177): "the xebec" names the
+    nearest sail made out a xebec, a nearer brig not being she, and names none till one is made
+    out. The words read with no World in hand, as the rules-based captain reads them to order `chase
+    the xebec` (`_chase_order`); before her line in the lookout's rig words they named none, and
+    the captain ordered `give chase`, after the nearest stranger."""
+    from freesail.world.chart import Feature, Sighting
+    from freesail.world.lookout import Lookout
+
+    look = Lookout(chart=None)
+    brig = Feature("sail:brig", "sail", "a sail", 50.0, -4.0)
+    her = Feature("sail:her", "sail", "a sail", 50.1, -4.1)
+    look.sightings = [Sighting(brig, 90.0, 2000.0, "sail"), Sighting(her, 180.0, 6000.0, "sail")]
+    assert look.find("the xebec") is None
+    look._sail_known = {"sail:brig": "a brig", "sail:her": S.DESCRIPTIONS[name]["rig"]}
+    assert look.find("the xebec").feature is her
+    assert look.find("the brig").feature is brig

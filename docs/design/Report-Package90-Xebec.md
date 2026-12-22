@@ -1830,9 +1830,9 @@ Not her ship. Read from her diff against c8934de7 and 8225513b, item by item, by
 | What she changes | Shared core? | Why |
 |---|---|---|
 | `tests/conftest.py`, `EVERY_HULL_TESTS`: three names, and one comment | **Yes, by the letter** ("`tests/conftest.py`'s lists") | Three every-hull tests renamed because she is on the tree (`..._twenty_six_files_...`, `..._with_no_reef_are_the_xebecs`, `..._says_what_sweeps_she_carries`). The same three tests carry the `every_hull` mark as before. No entry is added or dropped, and no shard, marker or dealing code is touched |
-| `tests/timings.csv`: one row's name | **Yes, by the letter** (how tests are dealt) | The first of those three, its 0.81 s carried across |
-| `test_every_test_gives_a_wind_its_speed_through_the_units_function`, in `tests/test_lateen_whole.py` | **The lead's to say** ("guards") | It reads the source of every Python file under tests/ and fails if one gives a wind a bare figure. So a later hash can fail it from any test file. It changes nothing about how any other test is found, dealt, run or judged: its effect ends at its own pass or fail |
-| "Gains nothing" at 0.5 m (`GAINS_NOTHING_M`), and the air helpers beside it (`_eased_to_her_air`, `_hove_to_in_her_air`, `_lain_to`, `_filled_and_ground`) | No | Mended tests in their own file, rule 6. No other test file imports any of them |
+| `tests/timings.csv`: rows' names | **Yes, by the letter** (how tests are dealt) | The first of those three, its 0.81 s carried across. **Corrected after nudge 311:** two more rows were stale, the fill-away's `[probe=0]` and `[probe=1]`, whose cases she renamed; carried across since (§50), with a row for her third case |
+| `test_every_test_gives_a_wind_its_speed_through_the_units_function`, in `tests/test_lateen_whole.py` | **The lead's to say** ("guards") | It reads the source of every Python file under tests/ and fails if one shows a wind given knots not converted, a figure other than 0 as it stands, or a speed converted twice; what the source does not tell passes (**corrected after nudge 311,** §50: as named it failed honest code as well, and "a bare figure" was not all it caught nor all it missed). So a later hash can fail it from any test file. It changes nothing about how any other test is found, dealt, run or judged: its effect ends at its own pass or fail |
+| "Gains nothing" (as named, 0.5 m for every case; since nudge 311, 0 for the two older cases and 0.25 m for her new one, §50), and the air helpers beside it (`_eased_to_her_air`, `_hove_to_in_her_air`, `_lain_to`, `_filled_and_ground`) | No | Mended tests in their own file, rule 6. No other test file imports any of them |
 | Her rows and counts in the 19 other test files she changes | No | Rows. One table is read by a second file: `LOWEST_LEE_PORT`, by `tests/test_known_truths.py`, which gains her case |
 | `freesail/world/ships.py` and `captains.py` | No | Rows of `DESCRIPTIONS`, her names, and `SIZE_RANK`. Nothing draws at random over them. The harbour's list of ships and a refusal's list of names grow by her three |
 | Her four data files, her module, `audit-known.yaml`'s count | No | A ship, her people, her generator, and one ceiling (24 to 26) |
@@ -1857,10 +1857,18 @@ widened), 43e25715 (three every-hull guards), 253d86f0 (the bound one rule for e
 
 #### 46.3 The bound, with both figures
 
-0.5 m in the half hour, for every ship's case (nudge 290). The least gain that fails, old then new:
-the polacre 0.202 and 0.702 m; the xebec probe in her air 0.146 and 0.646 m; the xebec probe in 2 knots,
-failing as built, and 0.321 m. The fault it guards is caught on every case by time and by the
-waiting line.
+**Put right after nudge 311** (§50). As named it was 0.5 m for every case (nudge 290), and this section left
+out what my tuning notes say of it: that it is a tolerance of the game's, not the machine's.
+
+| Case | Her gain in the half hour | Before her branch | As named | Now |
+|---|---|---|---|---|
+| The polacre, in her air | 0.202 m behind | 0 | 0.5 m | **0** |
+| The xebec probe, in her air of 3.89 kn | 0.146 m behind | 0 | 0.5 m | **0** |
+| The xebec probe in 2 kn, a new case | **0.180 m ahead** | no such case | 0.5 m | **0.25 m** |
+
+So nothing a test protected is given up. The new case's 0.25 m is the game's tolerance: eighteen centimetres
+gained in half an hour of a two-knot air, and why she gains them is not measured. The fault the test is for is
+caught on every case by time and by the waiting line.
 
 #### 46.4 What moves of hers on this hash
 
@@ -2072,3 +2080,25 @@ bower came home in two hours. Left alone is also what every order came to before
 
 **Still to come before it could be committed:** old beside new for every test that gives one of these orders. That
 trace is running.
+
+### 50. Nudge 311, the second reading of her code and tests: done
+
+- **The guard on a wind's speed is written again** (`_WindSpeeds` in `tests/test_lateen_whole.py`). The reader was
+  right: it judged by the form a speed was written in, so it failed honest code and missed the slip by another
+  name.
+  - It now reads what a speed is, as far as the source shows, and **where the source does not tell, it passes.**
+  - **It catches** knots not converted (by a name that says knots, a table's entry, or `ms_to_knots`), a figure other
+    than 0 given as it stands or added to a speed, and a speed converted twice; by `follow`, `=`, a paired or an
+    annotated assignment, `+=`, `-=` or `setattr`, and by any name bound to a wind.
+  - **It passes** each honest form the nudge lists, and a `.follow` that is not a wind's.
+  - **28 honest forms and 19 slips** are cases in its own tests. A failure names the file, the line, the words, what is
+    wrong with them and the form that is wanted.
+  - It reads the same 32 speeds in 16 files as before. The slip of nudge 235 put back is named. Over the tests of the 30
+    newest branches I can see, 513 files, it fails only the old `test_lateen_whole.py`, for the old slips.
+- **The two older "gains nothing" cases are held to 0 again,** and her new one carries its own bound (§46.3).
+- **The small ones:** two stale rows of `tests/timings.csv` carried to their new names, with a row for the third case;
+  `clr_x_m`'s note says half metres, through the generator, and her two files are the only ones that differ, by that
+  line; and **"xebec" is in the lookout's rig words,** with a test on her three rows. A player's orders found her
+  without it. The rules-based captain did not: chasing one, `_chase_order` asks the lookout for "the xebec", and
+  not finding her gave `give chase`, which goes after the nearest stranger and perhaps not her. No committed
+  scenario puts a xebec in sight, so no run of today's moves.

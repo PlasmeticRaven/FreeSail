@@ -435,7 +435,7 @@ HULL_NOTES = {
     "gm_m": "1.0 m, JUDGEMENT (Falconer 1780's 'great breadth' of the type; Xeb-D §2.1). Her KM, "
     "about 4.8 to 4.95 m above the keel's lower edge (Minorca's measured BM scaled to her figures; "
     "computed in the design), puts her centre of gravity about 0.7 to 0.85 m above her water.",
-    "clr_x_m": "Set for her helm as the house sets it (the tartane's, the bilander's), by quarter "
+    "clr_x_m": "Set for her helm as the house sets it (the tartane's, the bilander's), by half "
     "metres: a little weather helm close-hauled and abeam under plain sail in 15 kn "
     "(docs/dev/TuningNotes.md, the xebec's section). Her drawn lateral plane's centroid is in her "
     "report; the figure is the engine's balance, not a drawn point.",

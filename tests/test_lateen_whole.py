@@ -21,6 +21,7 @@ from __future__ import annotations
 import ast
 import io
 import math
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -172,90 +173,349 @@ def _hove_to_in_her_air(world, probe: str, seconds: int = 400, knots: float | No
     world.run(seconds)
 
 
-def _wind_speeds(source: str) -> list[tuple[int, str, bool]]:
-    """Each speed a source gives a wind: the speed of a call `<...>.follow(direction, speed)`
-    (`Wind.follow`, the one `follow` that takes a second argument; the drivers' `follow` takes
-    one), whatever the wind is called, and the value of an assignment to a wind's `.speed` or
-    `.base_speed`. Its line, its words, and whether it is given in metres a second: by the units'
-    own function (`units.knots_to_ms(...)`, of no speed already in metres a second), or as an
-    expression of a wind's own `.speed` or `.base_speed` that calls nothing."""
+# What a speed given to a wind is, as far as its source tells (`_WindSpeeds.kind`)
+_MS, _KNOTS, _FIGURE, _TWICE = "metres a second", "knots", "a bare figure", "converted twice"
+_FORM = (
+    "a wind's speed is metres a second: give it by units.knots_to_ms(<knots>), or as the wind's "
+    "own speed"
+)
 
-    def own(node: ast.AST) -> bool:  # an expression of a wind's own speed, metres a second
-        return any(
-            isinstance(n, ast.Attribute) and n.attr in ("speed", "base_speed")
-            for n in ast.walk(node)
-        )
 
-    def by_units(node: ast.AST) -> bool:
+class _WindSpeeds(ast.NodeVisitor):
+    """The speeds a source gives a wind, each with what is wrong with it, or None (`given`): its
+    line, its words and the fault. Read: the second argument (or `speed=`) of `follow` on a wind,
+    and what is set on a wind's `speed` or `base_speed` by `=`, an annotated or a paired
+    assignment, `+=`, `-=` or `setattr`. A wind is a name or an attribute ending in "wind", a
+    `Wind(...)`, or a name bound to one of these.
+
+    Wrong, and nothing else is: a figure other than 0 given as it stands, or added to a speed; a
+    speed whose name says knots (`..._kn`, `knots`), or that `ms_to_knots` gave, not converted;
+    and a speed converted twice. A name is read by what it is bound to in its function or its
+    module, and where that does not tell, by its own ending. Everything else passes, for the
+    reading does not guess: a parameter, a name bound to a figure with no unit in the name, what a
+    helper returns, a `max(...)` with a figure in it."""
+
+    def __init__(self, source: str) -> None:
+        self.source = source
+        self.given: list[tuple[int, str, str | None]] = []
+        self.scopes: list[dict[str, list[ast.AST | None]]] = []
+        self.reading: set[str] = set()
+        tree = ast.parse(source)
+        imports = [n for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)]
+        self.imported = {a.asname or a.name: a.name for n in imports for a in n.names}
+        self._in_scope(tree)
+
+    # -- the names a function or the module binds
+
+    def _in_scope(self, node: ast.AST) -> None:
+        bound: dict[str, list[ast.AST | None]] = {}
+
+        def bind(target: ast.AST, value: ast.AST | None) -> None:
+            if isinstance(target, ast.Name):
+                bound.setdefault(target.id, []).append(value)
+            elif isinstance(target, ast.Tuple | ast.List):
+                pair = isinstance(value, ast.Tuple | ast.List) and len(value.elts) == len(
+                    target.elts
+                )
+                for k, t in enumerate(target.elts):
+                    bind(t, value.elts[k] if pair else None)
+
+        args = getattr(node, "args", None)
+        if isinstance(args, ast.arguments):
+            for a in (*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg):
+                if a is not None:
+                    bound[a.arg] = [None]
+        todo = list(ast.iter_child_nodes(node))
+        while todo:
+            n = todo.pop()
+            if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda | ast.ClassDef):
+                continue  # its names are its own
+            if isinstance(n, ast.Assign):
+                for t in n.targets:
+                    bind(t, n.value)
+            elif isinstance(n, ast.AnnAssign | ast.NamedExpr):
+                bind(n.target, n.value)
+            elif isinstance(n, ast.AugAssign | ast.For | ast.AsyncFor | ast.comprehension):
+                bind(n.target, None)
+            elif isinstance(n, ast.withitem) and n.optional_vars is not None:
+                bind(n.optional_vars, None)
+            todo.extend(ast.iter_child_nodes(n))
+        self.scopes.append(bound)
+        self.generic_visit(node)
+        self.scopes.pop()
+
+    visit_FunctionDef = visit_AsyncFunctionDef = visit_Lambda = _in_scope
+
+    def _bound(self, name: str) -> list[ast.AST | None]:
+        return next((b[name] for b in reversed(self.scopes) if name in b), [])
+
+    # -- what an expression is
+
+    def is_wind(self, node: ast.AST | None) -> bool:
+        if isinstance(node, ast.Call):
+            called = node.func
+            return getattr(called, "attr", getattr(called, "id", "")) == "Wind"
+        if isinstance(node, ast.Attribute):
+            return node.attr.endswith("wind")
+        if not isinstance(node, ast.Name):
+            return False
+        values = self._bound(node.id)
+        if not values or None in values or node.id in self.reading:
+            return node.id.endswith("wind")
+        self.reading.add(node.id)
+        try:
+            return all(self.is_wind(v) for v in values)
+        finally:
+            self.reading.discard(node.id)
+
+    @staticmethod
+    def _by_name(name: str) -> str | None:
+        ending = name.lower().rsplit("_", 1)[-1]
+        return {"kn": _KNOTS, "knots": _KNOTS, "ms": _MS}.get(ending)
+
+    def _called(self, func: ast.AST) -> str:
+        """The function's own name, whatever its module is called or it is imported as."""
+        if isinstance(func, ast.Attribute):
+            return func.attr
+        name = getattr(func, "id", "")
+        return self.imported.get(name, name)
+
+    def kind(self, node: ast.AST | None) -> str | None:
+        """`_MS`, `_KNOTS`, `_FIGURE` or `_TWICE`; 0 for nought, which is every unit's; None where
+        the source does not tell."""
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, bool) or not isinstance(node.value, int | float):
+                return None
+            return _FIGURE if node.value else 0
+        if isinstance(node, ast.UnaryOp):
+            return self.kind(node.operand)
+        if isinstance(node, ast.Name):
+            values = self._bound(node.id)
+            if values and None not in values and node.id not in self.reading:
+                self.reading.add(node.id)
+                kinds = {self.kind(v) for v in values}
+                self.reading.discard(node.id)
+                if len(kinds) == 1 and (kind := kinds.pop()) not in (None, _FIGURE):
+                    return kind
+                if _MS in kinds:
+                    return None  # now one thing and now another: the source does not tell which
+            return self._by_name(node.id)
+        if isinstance(node, ast.Attribute):
+            if node.attr in ("speed", "base_speed") and self.is_wind(node.value):
+                return _MS
+            return self._by_name(node.attr)
+        if isinstance(node, ast.Subscript):
+            return self.kind(node.value) if isinstance(node.value, ast.Name) else None
+        if isinstance(node, ast.IfExp):
+            return self._worst(node.body, node.orelse)
+        if isinstance(node, ast.BinOp):
+            return self._sum_or_product(node)
+        if isinstance(node, ast.Call):
+            called = self._called(node.func)
+            if called == "knots_to_ms":
+                inner = self.kind(node.args[0]) if node.args else None
+                return _TWICE if inner in (_MS, _TWICE) else _MS
+            if called == "ms_to_knots":
+                return _KNOTS
+            if called in ("max", "min"):
+                kinds = {self.kind(a) for a in node.args} - {0, _FIGURE}
+                return kinds.pop() if len(kinds) == 1 else None
+            if called == "get" and isinstance(node.func, ast.Attribute):
+                return self.kind(node.func.value)  # LIES_TO_KN.get(probe)
+        return None
+
+    def _worst(self, *nodes: ast.AST) -> str | None:
+        kinds = [self.kind(n) for n in nodes]
+        for bad in (_TWICE, _KNOTS, _FIGURE):
+            if bad in kinds:
+                return bad
+        return None if None in kinds else max(kinds, key=str)
+
+    def _sum_or_product(self, node: ast.BinOp) -> str | None:
+        a, b = self.kind(node.left), self.kind(node.right)
+        if isinstance(node.op, ast.Add | ast.Sub):
+            return self._worst(node.left, node.right)
+        if _TWICE in (a, b):
+            return _TWICE
+        if isinstance(node.op, ast.Mult) and {a, b} <= {_FIGURE, _MS, _KNOTS}:
+            speeds = {a, b} - {_FIGURE}
+            if speeds == {_KNOTS}:
+                return self._by_hand(node, 0.51, 0.52)
+            return speeds.pop() if len(speeds) == 1 else _FIGURE if not speeds else None
+        if isinstance(node.op, ast.Mult) and _MS in (a, b):
+            return _MS  # a speed by a factor the source does not tell
+        if isinstance(node.op, ast.Div) and b == _FIGURE:
+            return self._by_hand(node, 1.9, 2.0) if a == _KNOTS else a
+        return None
+
+    @staticmethod
+    def _by_hand(node: ast.BinOp, low: float, high: float) -> str:
+        """Knots by a figure: metres a second where the figure is the knot's own (0.5144, or
+        divided by 1.944), else knots still."""
+        figures = [n.value for n in (node.left, node.right) if isinstance(n, ast.Constant)]
+        return _MS if any(low < f < high for f in figures) else _KNOTS
+
+    # -- the speeds given
+
+    def _give(self, line: int, value: ast.AST) -> None:
+        kind = self.kind(value)
+        words = ast.get_source_segment(self.source, value) or ""
+        self.given.append((line, words, kind if kind in (_KNOTS, _FIGURE, _TWICE) else None))
+
+    def _a_winds_speed(self, target: ast.AST) -> bool:
         return (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and isinstance(node.func.value, ast.Name)
-            and (node.func.value.id, node.func.attr) == ("units", "knots_to_ms")
-            and not any(own(a) for a in node.args)
+            isinstance(target, ast.Attribute)
+            and target.attr in ("speed", "base_speed")
+            and self.is_wind(target.value)
         )
 
-    out = []
-    for node in ast.walk(ast.parse(source)):
-        speed = None
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-            if node.func.attr == "follow":
-                speed = node.args[1] if len(node.args) > 1 else None
-                speed = next((k.value for k in node.keywords if k.arg == "speed"), speed)
-        elif isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Attribute)
-            and t.attr in ("speed", "base_speed")
-            and (ast.get_source_segment(source, t.value) or "").endswith("wind")
-            for t in node.targets
-        ):
-            speed = node.value
-        if speed is None:
-            continue
-        words = ast.get_source_segment(source, speed) or ""
-        calls = any(isinstance(n, ast.Call) for n in ast.walk(speed))
-        out.append((node.lineno, words, by_units(speed) or (own(speed) and not calls)))
-    return out
+    def _set(self, target: ast.AST, value: ast.AST | None) -> None:
+        if isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple):
+            for t, v in zip(target.elts, value.elts, strict=False):
+                self._set(t, v)
+        elif value is not None and self._a_winds_speed(target):
+            self._give(target.lineno, value)
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        for t in node.targets[:1] if len(node.targets) > 1 else node.targets:
+            self._set(t, node.value)
+        self.generic_visit(node)
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+        self._set(node.target, node.value)
+        self.generic_visit(node)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        if isinstance(node.op, ast.Add | ast.Sub):  # by a factor, it is still the wind's own
+            self._set(node.target, node.value)
+        self.generic_visit(node)
+
+    def visit_Call(self, node: ast.Call) -> None:
+        func, args = node.func, node.args
+        if isinstance(func, ast.Attribute) and func.attr == "follow" and self.is_wind(func.value):
+            speed = next((k.value for k in node.keywords if k.arg == "speed"), None)
+            speed = args[1] if len(args) > 1 else speed
+            if speed is not None:
+                self._give(node.lineno, speed)
+        elif getattr(func, "id", "") == "setattr" and len(args) == 3 and self.is_wind(args[0]):
+            if getattr(args[1], "value", None) in ("speed", "base_speed"):
+                self._give(node.lineno, args[2])
+        self.generic_visit(node)
+
+
+# Code that gives a wind its speed rightly, or of which the source does not tell (the lead's nudge
+# 311: each failed the guard as first written, but the first three and the last)
+HONEST_WIND_SPEEDS = {
+    "by the units' function": "world.wind.follow(d, speed=units.knots_to_ms(6.0))",
+    "the wind's own": "wind.follow(d, wind.base_speed)",
+    "a part of the wind's own": "w.wind.speed = w.wind.base_speed = w.wind.speed * 0.6",
+    "a name for a conversion": "ms = units.knots_to_ms(12)\nwind.follow(d, ms)",
+    "a name for the wind's own": "s0 = wind.speed\nwind.follow(d, s0)",
+    "a name bound outside": "AIR = units.knots_to_ms(12)\ndef f(wind):\n    wind.follow(d, AIR)",
+    "imported by name": "from freesail.units import knots_to_ms\nwind.follow(d, knots_to_ms(6))",
+    "imported as another": "from freesail.units import knots_to_ms as k\nwind.follow(d, k(6))",
+    "units by another name": "from freesail import units as u\nwind.follow(d, u.knots_to_ms(6))",
+    "a factor of a conversion": "wind.follow(d, 1.2 * units.knots_to_ms(6))",
+    "the greater of two": "wind.follow(d, max(units.knots_to_ms(6), wind.speed))",
+    "a floor in metres a second": "wind.follow(d, max(wind.speed, 0.5))",
+    "a flat calm": "wind.speed = 0.0",
+    "a calm by follow": "wind.follow(d, 0)",
+    "one or the other": "wind.follow(d, units.knots_to_ms(8) if gale else wind.speed)",
+    "more wind": "wind.speed += units.knots_to_ms(6.0)",
+    "half as much again": "wind.speed *= 1.5",
+    "knots in its name, converted": "kn = 6.0\nkn = units.knots_to_ms(kn)\nwind.follow(d, kn)",
+    "converted by hand": "wind.follow(d, HER_AIR_KN * 0.514444)",
+    "metres a second in its name": "AIR_MS = 3.0\nwind.follow(d, AIR_MS)",
+    "a parameter": "def f(wind, speed):\n    wind.follow(d, speed)",
+    "a figure of no named unit": "breeze = 3.0\nwind.follow(d, breeze)",
+    "a helper's": "wind.follow(d, gale_speed(world))",
+    "a paired assignment": "wind.speed, wind.base_speed = s, units.knots_to_ms(6)",
+    "a captain's follow": "captain.follow(chase, 6.0)",
+    "a ship's own speed": "boat.speed = 6.0",
+    "in a comment or a string": "# wind.speed = 6.0\nx = 'wind.follow(d, 6.0)'",
+    "the drivers' follow": "world.follow('the brig')",
+}
+# The slip nudge 235 found (`LIES_TO_KN`, 2 knots given as 2 m/s) and its kin: the source, the
+# words named and what is said to be wrong with them
+WIND_SPEED_SLIPS = {
+    "a table in knots": ("wind.follow(d, LIES_TO_KN[probe])", "LIES_TO_KN[probe]", _KNOTS),
+    "the same, got": ("wind.follow(d, LIES_TO_KN.get(p))", "LIES_TO_KN.get(p)", _KNOTS),
+    "a name in knots": ("def f(wind, knots):\n    wind.follow(d, knots)", "knots", _KNOTS),
+    "the scenario's": ("wind.follow(d, sc.wind_speed_kn)", "sc.wind_speed_kn", _KNOTS),
+    "a part of knots": ("wind.follow(d, 0.6 * HER_AIR_KN)", "0.6 * HER_AIR_KN", _KNOTS),
+    "turned to knots": ("wind.follow(d, units.ms_to_knots(v))", "units.ms_to_knots(v)", _KNOTS),
+    "a bare figure": ("w.wind.follow(d, 6.0)", "6.0", _FIGURE),
+    "both speeds set": ("w.wind.speed = w.wind.base_speed = 6.0", "6.0", _FIGURE),
+    "the wind by another name": (
+        "air = world.wind\nair.follow(d, HER_AIR_KN)",
+        "HER_AIR_KN",
+        _KNOTS,
+    ),
+    "set by another name": ("air = world.wind\nair.speed = 6.0", "6.0", _FIGURE),
+    "a wind made here": ("w = Wind(d, s)\nw.follow(d, 6.0)", "6.0", _FIGURE),
+    "a figure more": ("wind.speed += 6.0", "6.0", _FIGURE),
+    "a figure added": ("wind.follow(d, wind.speed + 6.0)", "wind.speed + 6.0", _FIGURE),
+    "by setattr": ("setattr(wind, 'speed', 6.0)", "6.0", _FIGURE),
+    "annotated": ("wind.speed: float = 6.0", "6.0", _FIGURE),
+    "in a pair": ("wind.speed, x = 6.0, 1", "6.0", _FIGURE),
+    "the wind's own converted": (
+        "wind.follow(d, units.knots_to_ms(wind.base_speed))",
+        "units.knots_to_ms(wind.base_speed)",
+        _TWICE,
+    ),
+    "a figure converted twice": (
+        "wind.follow(d, units.knots_to_ms(units.knots_to_ms(6)))",
+        "units.knots_to_ms(units.knots_to_ms(6))",
+        _TWICE,
+    ),
+    "a name converted twice": (
+        "ms = units.knots_to_ms(6)\nwind.follow(d, units.knots_to_ms(ms))",
+        "units.knots_to_ms(ms)",
+        _TWICE,
+    ),
+}
+
+
+@pytest.mark.parametrize("form", list(HONEST_WIND_SPEEDS))
+def test_the_guard_on_a_winds_speed_passes_honest_code(form):
+    """The lead's nudge 311: the guard reads every file under tests/, so it is no later builder's
+    trap. Each of these is right, or the source does not tell, and passes."""
+    given = _WindSpeeds(HONEST_WIND_SPEEDS[form]).given
+    assert not [g for g in given if g[2]], given
+
+
+@pytest.mark.parametrize("slip", list(WIND_SPEED_SLIPS))
+def test_the_guard_on_a_winds_speed_names_the_slip(slip):
+    """Each slip the guard is for, with the words it names and what it says of them."""
+    source, words, wrong = WIND_SPEED_SLIPS[slip]
+    assert [g[1:] for g in _WindSpeeds(source).given if g[2]] == [(words, wrong)], source
 
 
 def test_every_test_gives_a_wind_its_speed_through_the_units_function():
-    """The lead's nudge 235: `Wind.follow` takes metres a second, and every test file that gives a
-    wind a speed, by `follow` or by setting its `.speed` or `.base_speed`, gives it by
-    `units.knots_to_ms`, or hands back the wind's own speed, so that a figure read as knots is
-    never given as metres a second (`LIES_TO_KN` was, 2 knots given as 2 m/s; the trunk's
-    `_eased_to_her_air` again, merged). The reading finds that slip by any name of the wind, a
-    speed converted twice, a bare figure set, and reads every Python file under tests/; a file
-    that slips is named with its line (the xebec's independent reader, 2026-12-18; old: a wind
-    named `...wind` alone, calls alone, `tests/*.py` alone, every file shown on a failure)."""
-    flagged = [
-        ("wind.follow(wind.base_direction, LIES_TO_KN[probe])", "LIES_TO_KN[probe]"),
-        ("w.wind.follow(d, 6.0)", "6.0"),
-        ("air = world.wind\nair.follow(d, HER_AIR_KN)", "HER_AIR_KN"),
-        (
-            "wind.follow(d, units.knots_to_ms(wind.base_speed))",
-            "units.knots_to_ms(wind.base_speed)",
-        ),
-        ("w.wind.speed = w.wind.base_speed = 6.0", "6.0"),
-    ]
-    for source, words in flagged:
-        assert [(c[1], c[2]) for c in _wind_speeds(source)] == [(words, False)], source
-    for source in (
-        "world.wind.follow(d, speed=units.knots_to_ms(6.0))",
-        "wind.follow(d, wind.base_speed)",
-        "w.wind.speed = w.wind.base_speed = w.wind.speed * 0.6",
-    ):
-        assert [c[2] for c in _wind_speeds(source)] == [True], source
-    assert _wind_speeds("world.follow('the brig')") == []  # the drivers' follow, not a wind's
-    read = {}
+    """The lead's nudges 235 and 311: a wind's speed is metres a second (`Wind.follow`, its `.speed`
+    and `.base_speed`), and no Python file under tests/ gives it one that its source shows to be
+    knots, a bare figure other than 0, or a speed converted twice (`WIND_SPEED_SLIPS`; `LIES_TO_KN`
+    was given so, 2 knots as 2 m/s). What the source does not tell passes (`HONEST_WIND_SPEEDS`).
+    A slip is named with its file, its line and the form that is wanted. Old: any speed not
+    written in one of two forms failed, right or wrong."""
     here = Path(__file__).parent
-    for path in sorted(here.rglob("*.py")):
-        source = path.read_text(encoding="utf-8")
-        if ".follow(" in source or "speed =" in source:
-            read[path.relative_to(here).as_posix()] = _wind_speeds(source)
-    wrong = {name: bad for name, given in read.items() if (bad := [c for c in given if not c[2]])}
-    assert not wrong, wrong
-    # not blind: today 25 calls and 7 assignments in 16 files, 6 of them in this file
-    assert sum(len(given) for given in read.values()) >= 25, read
-    assert len(read[Path(__file__).name]) >= 4
+    read = {
+        path.relative_to(here).as_posix(): _WindSpeeds(source).given
+        for path in sorted(here.rglob("*.py"))
+        if re.search(
+            r"\.follow\(|\.(base_)?speed\b|['\"](base_)?speed['\"]",
+            source := path.read_text(encoding="utf-8"),
+        )
+    }
+    wrong = [
+        f"tests/{name}:{line}: `{words}` is {kind}; {_FORM}"
+        for name, given in read.items()
+        for line, words, kind in given
+        if kind
+    ]
+    assert not wrong, "\n".join(wrong)
+    # not blind: it reads the speeds given by the suite's own helpers
+    assert len(read[Path(__file__).name]) >= 4 and sum(map(len, read.values())) >= 25, read
 
 
 def _lain_to(world, most: int = 1800, knots: float | None = None) -> None:
@@ -2780,34 +3040,34 @@ def _filled_and_ground(
     return filled[0], float(ship.dyn.y) - y0, events
 
 
-# "Gains nothing" by ground, in metres in the half hour: the road of a fill-away belayed and given
-# again is not ahead of the plain order's by more than this, one rule for every ship's case (the
-# lead's nudges 235 and 290, JUDGEMENT; old: the xebec's alone, from nudge 235, and before it not
-# ahead at all). The fault the test is for, the second order begun at once, was 55 m ahead on the
-# xebec and 544 m on the polacre when it was found; on today's tree, planted (the xebec's
-# independent reader, 2026-12-18), it is caught on every case by time (`again_t >= plain_t`: 47 to
-# 76 s against 217 to 231) and by the waiting line, and by ground on the polacre alone (98.5 m
-# ahead; the xebec 23.5 m behind). What the bound moves is the least gain of her ground in the
-# second run that fails each case, measured, seed 7 (each case's own gain, then old, then new):
-# the polacre 0.20 m behind, 0.202 m to 0.702; the xebec in her air of 3.89 knots 0.15 m behind,
-# 0.146 m to 0.646; the xebec in 2.00 knots 0.18 m ahead, failing as built to 0.321. No case of
-# the tartane's is here: her probe has no fore lateen to shift; one added takes the same rule.
-GAINS_NOTHING_M = 0.5
+# "Gains nothing" by ground: the road of a fill-away belayed and given again is not ahead of the
+# plain order's in the half hour. The polacre and the xebec, each in her own air, are held to that
+# outright, as they always were: 0.202 m behind and 0.146 m behind (seed 7). The xebec in 2 knots,
+# a case new with nudge 235, gains 0.180 m, and is held to a quarter of a metre: the game's
+# tolerance and not the machine's, eighteen centimetres in half an hour of a two-knot air (the
+# lead's nudge 311; from nudge 290 till then all three were held to half a metre). The fault the
+# test is for, the second order begun at once, was 55 m ahead on the xebec and 544 m on the polacre
+# when it was found; planted on 2026-12-18 it is caught on every case by time
+# (`again_t >= plain_t`: 47 to 76 s against 217 to 231) and by the waiting line, and by ground on
+# the polacre alone (98.5 m ahead; the xebec 23.5 m behind). No case of the tartane's is here: her
+# probe has no fore lateen to shift.
+GAINS_IN_2_KN_M = 0.25
 
 
 @pytest.mark.parametrize(
-    ("probe", "knots"),
-    [("polacre", None), ("xebec", None), ("xebec", 2.0)],
+    ("probe", "knots", "gains"),
+    [("polacre", None, 0.0), ("xebec", None, 0.0), ("xebec", 2.0, GAINS_IN_2_KN_M)],
     ids=["polacre", "xebec", "xebec in 2 kn"],
 )
 def test_a_fill_away_belayed_and_given_again_waits_behind_the_work_handed_on_and_gains_nothing(
-    polacre, xebec, probe, knots
+    polacre, xebec, probe, knots, gains
 ):
     """Nudge 51, item 1, pinned by time and by ground: no manoeuvre begins while a lateen of hers
     is in its gear in work a belay handed on, which holds the ship as the manoeuvre did; it waits
-    behind that work and says so, and begins when the yard is set, and gains no more ground than
-    `GAINS_NOTHING_M`. Measured, seed 7: on the polacre, hove to in her air (`POLACRE_LIES_TO_KN`,
-    the lead's nudge 232), "Filled away" at 231 s against the plain order's 231, and 0.2 m less to
+    behind that work and says so, and begins when the yard is set, and gains no ground (in 2 knots,
+    no more than `GAINS_IN_2_KN_M`). Measured, seed 7: on the polacre, hove to in her air
+    (`POLACRE_LIES_TO_KN`, the lead's nudge 232), "Filled away" at 231 s against the plain order's
+    231, and 0.2 m less to
     windward in half an hour (hove to in 15 knots, before: 265 s against 254, and 26 m less; 267
     against 257 and 6.6 m less on the xebec's branch before the heave-to); on the xebec, hove to in
     her air (`LIES_TO_KN`, 3.89 knots), 218 s against 217 and 0.15 m less, and in 2.00 knots 228 s
@@ -2819,7 +3079,7 @@ def test_a_fill_away_belayed_and_given_again_waits_behind_the_work_handed_on_and
     plain_t, plain_y, _ = _filled_and_ground(_from(settled), False, probe, knots)
     again_t, again_y, events = _filled_and_ground(_from(settled), True, probe, knots)
     assert again_t >= plain_t, (plain_t, again_t)
-    assert again_y <= plain_y + GAINS_NOTHING_M, (plain_y, again_y)
+    assert again_y <= plain_y + gains, (plain_y, again_y)
     lines = [(e.kind, e.text) for e in events]
     waits = "'Fill away' will follow 'shift the foresail', which the hands are still at."
     assert ("evolution.waiting", waits) in lines, lines

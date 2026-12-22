@@ -44913,6 +44913,12 @@ The one set at the new let-go is her mizen. From "Veered to ..." nothing is set,
 
 Left as it was: the order's first line, "All hands, bring ship to anchor! Stand by to take in the light sails.", which every rig is told, and the lugger's words, she carrying no whole lateen.
 
+### After her second reading: the guard on a wind's speed, "gains nothing" (nudge 311, 2026-12-22)
+- **`GAINS_IN_2_KN_M`**, 0.25 m, for the xebec's fill-away belayed and given again in 2 knots alone, who gains 0.180 m (JUDGEMENT; the game's tolerance, not the machine's; old: `GAINS_NOTHING_M`, 0.5 m, for all three cases). The polacre's case and the xebec's in her own air are held to no gain at all, as before her branch: 0.202 m and 0.146 m behind. Measured again: "Filled away" at 231 s against 231, 218 against 217, and 228 against 228.
+- **`test_every_test_gives_a_wind_its_speed_through_the_units_function`** with `_WindSpeeds` (old: `_wind_speeds`): fails a speed its source shows to be knots, a figure other than 0, or converted twice, and passes what the source does not tell (old: failed every speed not written as `units.knots_to_ms(...)` or as an expression of a wind's own speed that calls nothing, right or wrong, and any two-argument `follow`; missed a wind set by another name, `+=`, `setattr`, paired and annotated assignments, a figure added, a figure converted twice). It reads 32 speeds in 16 files, as before.
+- **`clr_x_m`'s note** in her two files: "by half metres" (old: "by quarter metres"; it was always measured by halves). No figure moves.
+- **`_RIG_WORDS`** in `freesail/world/lookout.py`: "xebec", as "polacre" (nudge 177). The rules-based captain chasing a sail made out a xebec now orders `chase the xebec` (old: `give chase`, the nearest stranger).
+
 ## Package 90, the polacre (2026-12-10)
 Her module, `tools/ships/polacre.py`, writes `data/ships/polacre.yaml` (the trader *San Antonio*, sixteen) and `data/ships/polacre-of-war.yaml` (*Angel de la Guarda*, seventy-one), one hull and one rig in two files (Pol-D; her report, `docs/design/Report-Package90-Polacre.md`). Every figure below is measured on her files at seed 7, by the wind on the starboard tack under plain sail, all hands called, unless it says otherwise. Every other ship file stays byte for byte (`python tools/gen_ships.py` into scratch, `cmp`).
 
