@@ -1502,7 +1502,8 @@ def called(world: Any, boat: Any, vessel: Any, said: str = "") -> str:
     a boat is of, by her name; another by her name where the deck, or a boat's ship, has it
     (`lookout.name_had`: a hail, the private signal, a consort's pendant); else as the deck's
     lookout, or her ship's, makes her out ('merchant brig', 'brig', 'sail'), never by a name
-    nobody aboard has had nor by her id. Where the order itself named her by her name (`said`,
+    nobody aboard has had nor by her id; a full-rigged ship is 'strange ship', for 'the ship' is
+    the deck's own. Where the order itself named her by her name (`said`,
     its words: the game takes a ship's own name, package 95, and the door lets through only a
     name had), her name."""
     import re
@@ -1530,10 +1531,12 @@ def called(world: Any, boat: Any, vessel: Any, said: str = "") -> str:
             continue
         what = str(getattr(vessel, "what", "") or "")
         if level >= 3 and what:
-            return what.split(",")[0].removeprefix("a ").removeprefix("an ").removeprefix("the ")
-        if level >= 1 and getattr(vessel, "kind", ""):
-            return str(vessel.kind).removeprefix("a ").removeprefix("an ")
-        return "sail"
+            made = what.split(",")[0].removeprefix("a ").removeprefix("an ").removeprefix("the ")
+        elif level >= 1 and getattr(vessel, "kind", ""):
+            made = str(vessel.kind).removeprefix("a ").removeprefix("an ")
+        else:
+            made = "sail"
+        return "strange ship" if made == "ship" else made
     return "sail"
 
 

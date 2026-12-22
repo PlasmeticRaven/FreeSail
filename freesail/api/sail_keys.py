@@ -104,10 +104,26 @@ _TOKEN_SPLIT = re.compile(r"([:/#])")
 _NAMED_FIELDS = ("ship", "name", "station", "line", "words")
 # The fields that hold words somebody said or wrote (an order as typed, a note, a standing order's
 # name) and the game's sentences: never an id of the game's own. They are served as they stand,
-# whatever they say: a scan of them would put a key where the asker's own word happens to be a
-# true id and leave a nonsense word alone, and so tell the one from the other.
+# whatever they say, and a list of them with them (a book's `lines`): a scan of them would put a
+# key where the asker's own word happens to be a true id and leave a nonsense word alone, and so
+# tell the one from the other.
 SAID_FIELDS = frozenset(
-    ("order", "words", "text", "question", "mark", "name", "title", "note", "reason", "said")
+    (
+        "order",
+        "words",
+        "text",
+        "lines",
+        "question",
+        "mark",
+        "name",
+        "title",
+        "book",
+        "books",
+        "note",
+        "reason",
+        "said",
+        "kind",  # a station asks its journal for a kind of entry, and is answered with the word
+    )
 )
 
 
@@ -130,6 +146,11 @@ def served(world: Any, value: Any, tick: int | None = None) -> Any:
             keys[vid] = key_of(world, vid, tick)
         return keys[vid]
 
+    def as_said(v: Any) -> bool:
+        return isinstance(v, str) or (
+            isinstance(v, (list, tuple)) and all(isinstance(x, str) for x in v)
+        )
+
     def walk(v: Any) -> Any:
         if isinstance(v, str):
             if v in ids:
@@ -142,7 +163,7 @@ def served(world: Any, value: Any, tick: int | None = None) -> Any:
         if isinstance(v, dict):
             out = {
                 (key(k) if isinstance(k, str) and k in ids else k): (
-                    x if isinstance(x, str) and k in SAID_FIELDS else walk(x)
+                    x if k in SAID_FIELDS and as_said(x) else walk(x)
                 )
                 for k, x in v.items()
             }
@@ -238,22 +259,40 @@ def _not_had(world: Any) -> dict[str, bool]:
 
 def _called_in(world: Any, words: str, hidden: dict[str, bool]) -> bool:
     """Whether the words, as a sail's name with the lookout's clauses or without, are those of a
-    ship the deck cannot know her by: her id where it is no word of a name had, or a name not
-    had; whole, as every finder of the game matches a name ('the Hope', and 'the Hope bearing
-    SE'; never 'Hope's Nose')."""
+    ship the deck cannot know her by: her id where it is no word of a name had, alone or as the
+    lookout's sighting of her has it ('sail lark': `Lookout.find`), or a name not had; whole, as
+    every finder of the game matches a name ('the Hope', and 'the Hope bearing SE'; never
+    'Hope's Nose'). A name the deck has of one ship is no guess, whatever other is called so."""
     from freesail.world.lookout import read_sail_words
 
     said = read_sail_words(words)
     called = {_norm(words).removeprefix("the ")}
     if said is not None and said.name:
         called.add(_norm(said.name))
+    called = {w for w in called if not _a_name_had(world, w, hidden)}
     for vid, known in hidden.items():
         name = _norm(getattr(_vessel(world, vid), "name", "") or "").removeprefix("the ")
         if _norm(vid) in called and not (known and _norm(vid) == name):
             return True
+        if _norm(f"sail {vid}") in called:
+            return True
         if not known and name and name in called:
             return True
     return False
+
+
+def _a_name_had(world: Any, name: str, hidden: dict[str, bool]) -> bool:
+    """Whether the deck has that name (normalised) of some ship: had, or given by a sail in
+    sight, truly or falsely."""
+    lookout = getattr(world, "lookout", None)
+    return any(
+        known and _norm(getattr(_vessel(world, vid), "name", "") or "").removeprefix("the ") == name
+        for vid, known in hidden.items()
+    ) or any(
+        s.seen_as == "sail" and _norm(lookout.ident_name(s.feature.id)).removeprefix("the ") == name
+        for s in getattr(lookout, "sightings", None) or ()
+        if name
+    )
 
 
 def _a_mark(world: Any, words: str) -> bool:
@@ -310,8 +349,8 @@ IN_THE_BOOK = (
     "Say 'the sail' for the nearest, or give the order when the time comes."
 )
 NAMED_ALIKE = (
-    "A standing order cannot name her as {words!r}: another sail is called so, and the order "
-    "may go to that one when it comes to be given. Give it when the time comes."
+    "A standing order cannot name her as {words!r}: the name may be another sail's when the "
+    "order comes to be given. Give it when the time comes."
 )
 
 

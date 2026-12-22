@@ -126,7 +126,13 @@ TRIAL_STATION_STRANGER_LINES = 820  # 818 at package 133 (796 at 84 step 6; 787 
 # package 135, step 3 (her colours by the hour, the line above): was 44c4e7636c10355d
 # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
 # tree: a705bbf489e4fde2, the same day (step 3's 843b7eacc0707614, the trunk's 77e6037f2107c3f8).
-TRIAL_STATION_STRANGER_DIGEST = "a705bbf489e4fde2"  # (c1d54413006885aa at SW-4)
+# package 135, the sails' keys: was 77e6037f2107c3f8; one line of the 819, her captain's order at
+# 9,720, which told the log the brig's true name before anybody aboard had had it ("showing the
+# private signal to palinure") and names no ship now; every other line and her place at the end
+# the same (TuningNotes, Package 135, the sails' keys)
+# merged with step 3's hash, sailed again on the merged tree: ebef78a326bbf017 for
+# a705bbf489e4fde2, the keys' a2cb7fe8314d8572 and the line of her colours at sunset
+TRIAL_STATION_STRANGER_DIGEST = "ebef78a326bbf017"  # (c1d54413006885aa at SW-4)
 
 
 @pytest.fixture(scope="module")

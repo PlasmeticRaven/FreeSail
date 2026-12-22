@@ -1083,7 +1083,7 @@ def _private(
         if to_words:
             to = sail_signalled(world, to_words).id
         else:
-            to = _nearest_stranger_id(world)
+            to = getattr(locker, "in_hand", "") or _nearest_stranger_id(world)
         if to is not None:
             locker.challenges[str(to)] = {"tick": tick, "verdict": None}
     else:

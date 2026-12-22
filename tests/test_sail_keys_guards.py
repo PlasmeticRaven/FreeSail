@@ -14,6 +14,8 @@
 
 from __future__ import annotations
 
+from io import StringIO
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -25,10 +27,14 @@ from own_page import PageClient  # noqa: E402
 
 from freesail.agents import Fake, Harness, SamplingPolicy, watcher  # noqa: E402
 from freesail.agents import tools as T  # noqa: E402
-from freesail.agents.agent import lookout  # noqa: E402
+from freesail.agents.agent import CAPTAIN, lookout  # noqa: E402
 from freesail.api import sail_keys  # noqa: E402
+from freesail.ui.console import Console  # noqa: E402
 from freesail.ui.server import Driver, create_app  # noqa: E402
 from freesail.world import crews as K  # noqa: E402
+from freesail.world.lookout import quoted_words  # noqa: E402
+from freesail.world.scenarios import load_scenario, make_scenario_world  # noqa: E402
+from tests.test_director import seat_captain  # noqa: E402
 from tests.test_sail_keys import SALT, _strings, _with_a_cutter, _word  # noqa: E402
 
 
@@ -201,3 +207,63 @@ def test_two_vessels_answering_to_one_key_are_refused_as_any_name_nothing_answer
     assert guess is None and key in given  # stays a key nothing answers to, for the game
     e = w.submit(given)
     assert e.kind == "order.rejected" and "Nothing in sight answers to" in e.text, e.text
+
+
+def test_every_door_says_who_gives_the_order(monkeypatch):
+    """The door reads an order as its giver gives it (`_as_the_giver`): the page's and the
+    console's prompt pass the person seated at it, and a station's door the station's holder.
+    The captain is below and may not order the chase; the officer on deck may, so that his is a
+    guess at her name, and the captain's would be refused for the place."""
+    w, v = _with_a_cutter(6.0)
+    w.run(120)
+    assert not sail_keys.name_known(w, v)
+    assert w.submit("go below").kind != "order.rejected"
+    w.run(60)
+    line = f"chase the {v.name}"
+    guess = f"Nothing in sight answers to {quoted_words(v.name)!r}"
+    on_deck = SimpleNamespace(agent=SimpleNamespace(released=False), order_actor="the master")
+    d, out = Driver(w), StringIO()
+    d.hold()
+    monkeypatch.setattr(d, "emit_snapshot", lambda: None)  # the seat here is a name and no more
+    console = Console(w, out=out)
+
+    def at_the_console() -> str:
+        before = len(out.getvalue())
+        console.handle_line(line)
+        return out.getvalue()[before:]
+
+    at = {
+        "the page": lambda: d.submit(line).text,
+        "the console": at_the_console,
+    }
+    for seat, guessed in ((None, False), (on_deck, True)):
+        w.player_seat = seat
+        for where, order in at.items():
+            said = order()
+            assert (guess in said) == guessed, (where, guessed, said)
+    w.player_seat = None
+    givers: list[str] = []
+    read = sail_keys.door_order
+    monkeypatch.setattr(
+        sail_keys, "door_order", lambda w, t, by="captain": (givers.append(by), read(w, t, by))[1]
+    )
+    seat_captain(w)
+    T.call(w, CAPTAIN, "submit_order", {"text": line})
+    assert givers == [f"the {CAPTAIN}"]
+
+
+def test_the_door_musters_no_company_and_a_replay_without_it_sails_the_same_day():
+    """The reading's should E: whether a ship had been given the player was asked of his person,
+    and the asking mustered her company at the first order of the day, where the replay of the
+    journal, which knows no door, mustered it later and drew it otherwise."""
+    line, days = "take a sight for the longitude", []
+    for at_a_door in (True, False):
+        w = make_scenario_world(load_scenario("data/scenarios/naval-cruise.yaml"), seed=7)
+        if at_a_door:
+            for read in ("steer SW", "chase the Lark", "chase the sail", "make out the brig", line):
+                sail_keys.door_order(w, read)
+            assert not w.people._built
+        w.submit(line)
+        w.run(600)
+        days.append((w.log.digest(), round(w.navigation.master.skill, 9)))
+    assert days[0] == days[1]
