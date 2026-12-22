@@ -1163,17 +1163,6 @@ TACK_ROWS = [(path, order, kn) for (path, order) in TACK_S for kn in TACK_KN]
 READY_ABOUT_SAID = (
     "she may miss stays in it, and missing them she most often comes round by the stern."
 )
-# The order that leaves her lateens, named after READY_ABOUT_SAID when the order given shifts
-# them (the lead's nudge 263, `scripts.LEAVE_LATEENS_SERVES`; her measure, TACK_S above: left,
-# she comes round sooner in every wind of a fresh breeze). Before, the warning ended at
-# READY_ABOUT_SAID for either order. Moved (the words' follow-up, its reader's finding 6): the
-# practice order that, given next, leaves them in the tack in hand; old, "'tack ship and leave the
-# lateens' brings her round as often and sooner, her lateens left on the bad hand", which given
-# then was a second tack
-LEAVE_LATEENS_SAID = (
-    "'leave the lateens in stays', given now, leaves them on the bad hand from this tack on and "
-    "brings her round as often and sooner"
-)
 # The rows whose tack ends 150 degrees or more off the wind (`scripts.BEFORE_THE_WIND_DEG`), said
 # to lie before the wind with the wind on that quarter and braced up on no tack (the lead's nudge
 # 240, B4), measured on the trunk merged at 11406063: the trader with her lateens shifted in 17 kn,
@@ -1195,9 +1184,7 @@ def test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the_stern
     leeward of their masts or, with "and leave the lateens", left against them on the bad hand.
     Under a fresh breeze (`READING_TACK_KN`) she comes through by the head, her main's yards
     swung with her after yards at "mainsail haul" ("Tacked"). From it she is told at "ready
-    about" that she may miss stays (`READY_ABOUT_SAID`), and, the order shifting her lateens,
-    that the order which leaves them serves (`LEAVE_LATEENS_SAID`, the lead's nudge 263; the
-    warning ended at READY_ABOUT_SAID before); and missing stays she is brought round
+    about" that she may miss stays (`READY_ABOUT_SAID`), and missing stays she is brought round
     by the stern ("Missed stays and wore round", fault 85). An end 150 degrees or more off the
     wind says she lies before it, on no tack (`BEFORE_THE_WIND`).
 
@@ -1248,10 +1235,7 @@ def test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the_stern
         felt = warned[0].data["wind_kn"]
         assert abs(felt - wind_kn) < 1.0, felt
         strength = units.describe_wind_strength(units.knots_to_ms(round(felt)))
-        warning = READY_ABOUT_SAID
-        if order == "tack ship":  # her lateens shifted in stays: the order leaving them named
-            warning = f"{READY_ABOUT_SAID[:-1]}; {LEAVE_LATEENS_SAID}."
-        assert warned[0].text == f"The wind {round(felt)} knots, {strength}: {warning}"
+        assert warned[0].text == f"The wind {round(felt)} knots, {strength}: {READY_ABOUT_SAID}"
     quarter = BEFORE_THE_WIND.get((path, order, wind_kn))
     if quarter is not None:
         said = f"; she lies before the wind, the wind on her {quarter} quarter, heading "

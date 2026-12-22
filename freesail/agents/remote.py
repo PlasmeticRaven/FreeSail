@@ -265,6 +265,22 @@ CONSENT, STATION, STOPPED = "consent", "station", "stopped"
 # ---------------------------------------------------------------------------
 
 
+def _saved_in(folder: Path, world: Any, reason: str) -> tuple[str, str]:
+    """A station's game saved in the desk's folder: the file, and what whoever runs the game is
+    told, with the digest, so that a replay of the file can be checked against it (the
+    console's `replay` prints the same sixteen characters)."""
+    from freesail.core import replay as replay_mod
+    from freesail.world.hulls import at_rest, seed_of
+
+    with at_rest(world) as game:  # the game's file and log, and not one ship's
+        path = folder / f"freesail-seed{seed_of(game)}-tick{game.clock.tick}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        p, alone = replay_mod.save_and_say(game, path)
+        digest = game.log.digest()[:16]
+    said = f"FreeSail: saved to {p} ({reason}); the log's digest is {digest}. {alone}".strip()
+    return str(p), said
+
+
 class DeskError(Exception):
     """A request the API refuses, in words, with the HTTP status it answers with."""
 
@@ -542,15 +558,8 @@ class Desk:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
 
     def _default_save(self, world: Any, reason: str) -> str:
-        from freesail.core import replay as replay_mod
-
-        path = self.saves_dir / f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        written = str(replay_mod.save_to_file(world, path))
-        self.say(
-            f"FreeSail: saved to {written} ({reason}); the log's digest is "
-            f"{world.log.digest()[:16]}."
-        )
+        written, said = _saved_in(self.saves_dir, world, reason)
+        self.say(said)
         return written
 
     # -- stationing ------------------------------------------------------------------
@@ -988,18 +997,9 @@ class Desk:
 
     def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
         def save(world: Any, reason: str) -> str:
-            from freesail.core import replay as replay_mod
-
-            path = self.saves_dir / f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            written = str(replay_mod.save_to_file(world, path))
+            written, said = _saved_in(self.saves_dir, world, reason)
             seat.saves.append(written)
-            # the digest, so the owner can check a replay of the file against it (the
-            # console's `replay` prints the same sixteen characters)
-            self.say(
-                f"FreeSail: saved to {written} ({reason}); the log's digest is "
-                f"{world.log.digest()[:16]}."
-            )
+            self.say(said)
             return written
 
         return save
