@@ -69,19 +69,24 @@ def _distance_nm(world: Any, v: Any) -> float:
     return bearing_and_distance(here, v.position)[1] / units.NAUTICAL_MILE
 
 
-def ship_said(world: Any, words: str) -> Any:
+def ship_said(world: Any, words: str, verb: str) -> Any:
     """The ship an order of the prize's names, or None where the words name none and it is the
     mark or the prize in hand: a ship of the sea by her name, else a sail in sight as the
     lookout names her, as the boat and the chase take her (package 95; the lead's nudge 300: a
-    page and a station name a sail by her key, which the door puts into those words). Refused
-    in words where nothing answers."""
+    page and a station name a sail by her key, which the door puts into those words). Of two
+    called by one name, possession is taken of the one that is not ours, and every other order
+    of the prize's is for our own prize (the keys' second reading, its should 1). Refused in
+    words where nothing answers."""
     from freesail.world.lookout import sail_known_as, vessel_in_sight
 
     sea = _sea(world)
     low = " ".join(str(words or "").lower().split()).rstrip(".")
     if low in _HER_WORDS or sea is None:
         return None
-    v = sail_known_as(world, words, sea)
+    taking = verb == "take possession of"
+    v = None if taking else _our_prize_called(world, words)
+    if v is None:
+        v = sail_known_as(world, words, sea, stranger=taking)
     if v is None:
         v = sea.find(words) if hasattr(sea, "find") else None
     if v is None:
@@ -89,6 +94,17 @@ def ship_said(world: Any, words: str) -> Any:
     if v is None:
         raise OrderError(f"No ship named {words!r} is in sight.")
     return v
+
+
+def _our_prize_called(world: Any, words: str) -> Any:
+    """Our own prize of that name, the nearest; None where we have none."""
+    from freesail.world.prizes import prizes_of
+    from freesail.world.ships import answers_to
+
+    own = str(getattr(_own_vessel(world), "id", "") or "")
+    key = " ".join(words.lower().split()).removeprefix("the ")
+    ours = [v for v in prizes_of(world, own) if own and answers_to(v, key)]
+    return min(ours, key=lambda v: _distance_nm(world, v)) if ours else None
 
 
 def _called(world: Any, vessel: Any, words: str) -> str:
@@ -117,7 +133,7 @@ def _struck_mark(world: Any, words: str, verb: str) -> Any:
         raise OrderError("There is no other sail on this sea to take possession of.")
     own = _own_vessel(world)
     own_id = str(getattr(own, "id", "") or "")
-    said = ship_said(world, words)
+    said = ship_said(world, words, verb)
     if said is not None:
         return said
     battery = (getattr(getattr(world, "ship", None), "extra", None) or {}).get("battery")
@@ -148,7 +164,7 @@ def _our_prize(world: Any, words: str, verb: str) -> Any:
     from freesail.world.prizes import prizes_of
 
     own = _own_vessel(world)
-    said = ship_said(world, words)
+    said = ship_said(world, words, verb)
     if said is not None:
         return said
     mine = prizes_of(world, str(getattr(own, "id", "") or ""))

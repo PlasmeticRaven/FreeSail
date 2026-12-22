@@ -146,7 +146,8 @@ def _prize(ship: Any, order: Order) -> list[str]:
     if (getattr(ship, "extra", None) or {}).get("struck"):
         return []  # refused before her name is read
     world = P._world(ship, order.verb)
-    return _id(P.ship_said(world, P.sail_words(order.verb, str(order.object or ""))))
+    words = P.sail_words(order.verb, str(order.object or ""))
+    return _id(P.ship_said(world, words, order.verb))
 
 
 def _pull(ship: Any, order: Order) -> list[str]:

@@ -141,6 +141,13 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_sail_keys_pairs.py::"
         "test_the_ship_gone_aboard_and_the_boats_mark_are_named_as_the_deck_names_them",
         "test_sail_keys_pairs.py::test_a_name_a_sail_in_sight_has_given_is_hers_in_the_words_typed",
+        # a prize taken in play, with a stranger who says the name is hers (5 to 16 s)
+        "test_sail_keys_ours.py::"
+        "test_our_prize_keeps_her_name_beside_a_stranger_who_says_it_is_hers[in company]",
+        "test_sail_keys_ours.py::"
+        "test_our_prize_is_scuttled_by_her_name_with_a_consort_of_it_nearer",
+        "test_sail_keys_ours.py::"
+        "test_the_guns_and_the_challenge_are_for_the_stranger_and_never_our_consort",
         "test_sail_keys_orders.py::"
         "test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word[every verb]",
         # and a boat's whole errand to a brig never spoken, her reading taken at every half
