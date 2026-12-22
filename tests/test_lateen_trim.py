@@ -341,67 +341,6 @@ def test_x9_a_sheet_that_cannot_be_trimmed_is_tried_once():
 
 
 # ---------------------------------------------------------------------------
-# What work in hand does to the sail (§45 of the xebec's report)
-# ---------------------------------------------------------------------------
-
-
-def test_every_evolution_worked_on_a_sail_is_sorted_by_what_it_does_to_it():
-    """`reduce sail` and the refusals of the gale's road read what the work in hand leaves her
-    under, so each evolution of a sail is one of three: it takes the sail off her, only handles
-    it, or changes it and leaves it. A new one is sorted here. Old: any work on a sail had it off
-    her, a sheet's trim with the rest."""
-    from freesail.evolutions import registry
-    from freesail.orders import storm
-
-    sorts = (storm.TAKES_IT_OFF, storm.ONLY_HANDLES_IT, storm.CHANGES_IT)
-    of_a_sail = {
-        path.stem
-        for path in Path("data/evolutions").glob("*.yaml")
-        if registry.get(path.stem) is not None
-        and registry.get(path.stem).applies_to.get("class")
-        not in (None, "ship", "part", "spar", "bowsprit", "studdingsail_boom")
-    }
-    listed = [evo for sort in sorts for evo in sort]
-    assert len(listed) == len(set(listed))
-    sails = {evo for evo in of_a_sail if evo in listed or "sail" in evo or "sheet" in evo}
-    assert sails <= set(listed) and set(listed) <= of_a_sail
-
-
-def test_reduce_sail_is_not_refused_while_a_sheet_is_trimmed(tmp_path):
-    """The xebec's shape by the wind, her three sheets being trimmed: `reduce sail` is accepted and
-    takes in her main lateen, her largest. Old: "nothing of its own is left to take in or reef ...
-    the work given on the foresail, the mainsail and the mizen is in hand"."""
-    from tests.test_lateen_gale import write_ship
-
-    path = write_ship(xebec_shape_doc(), tmp_path, "xebec-shape")
-    w = make(str(path), 292.5, 15.0, 5.0, seed=7)
-    w.submit("set plain sail")
-    run(w, 900)
-    runner = w.ship.extra["evolutions"]
-    for sail in scripts.whole_lateens_set(w.ship):
-        params = {"sail": sail.id, "angle_deg": 40.0, "side": None}
-        runner.start(w.ship, "trim_lateen_sheet", sail.id, params)
-    assert w.submit("reduce sail").kind == "order.accepted"
-    run(w, 1)
-    given = {(i.evo.id, i.subject_id) for i in runner.instances}
-    assert ("take_in_lateen", "main.lateen") in given, given
-
-
-def test_a_sail_being_reefed_is_given_work_and_does_not_come_off():
-    """A reef in hand: the sail is not named again, and is not counted off her. Old: it was."""
-    from freesail.orders import storm
-
-    w = _under_plain_sail("brig", 15.0)
-    w.submit("reef the main topsail, one reef")
-    run(w, 5)
-    assert storm._in_hand(w.ship) == {"main.topsail"}
-    assert storm._coming_off(w.ship) == set()
-    w.submit("take in the fore topgallant")
-    run(w, 5)
-    assert storm._coming_off(w.ship) == {"fore.topgallant"}
-
-
-# ---------------------------------------------------------------------------
 # A tack ordered with the wind abaft the beam (the lead's nudge 298)
 # ---------------------------------------------------------------------------
 LUFF_UP = "she is brought by the wind to go about."

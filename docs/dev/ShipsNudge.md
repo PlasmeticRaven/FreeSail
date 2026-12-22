@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-21, 20:55 UTC (THE OWNER'S FOUR NOTES ON THE NEW SHIPS, ROUTED: P-10, every lateen swung about its yard, in the viewer's next hash; X-9, the lateen ships borne away by full and by and by the close-hauled trim: the engine's next hash after the words' follow-up, BEFORE THE GATE, no equation changed, the shared core; V-g49, the ports on the band, the viewer's next hash; X-10, the sweeps placed after the gate. The order of your hashes for the gate). Nudge number: 295.
+Latest note: 2026-12-22, 03:19 UTC (THE CREDITS' LAST LIST AS ONE HASH: bring the trunk in first, then the fast tier on both systems and the downloads workflow; it goes in before the chart's steps if named before about 11:00 UTC, and the chart session has your three resolutions. The cloud's queue is long: push a thing when it is whole.) Nudge number: 316.
