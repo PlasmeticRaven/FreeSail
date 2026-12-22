@@ -67,6 +67,7 @@ import yaml
 
 from freesail import units
 from freesail.core.events import Severity
+from freesail.core.slots import fill, slots
 from freesail.world.geo import (
     Position,
     bearing_and_distance,
@@ -1572,8 +1573,10 @@ class Planner:
         take: the nearest headland (or island, or danger) to where the line meets the
         land is given an offing to seaward, and the two halves tried again, a few
         rounds at most; what cannot be cleared is left as it is, the master's warning
-        on the course shaped saying what it crosses. The offing and the berth are the
-        captain's at sea unless given (package 45c: the pilot's joining leg)."""
+        on the course shaped saying what it crosses. A search that comes back to a mark it
+        has tried ends there, by the fewest of its marks that serve (`_fewest_that_serve`).
+        The offing and the berth are the captain's at sea unless given (package 45c: the
+        pilot's joining leg)."""
         chart = getattr(self.world, "chart", None)
         if chart is None:
             return []
@@ -1612,8 +1615,40 @@ class Planner:
             mark = (plain_position(off), off)
             if marks and marks[-1][0] == mark[0]:
                 break  # the same headland again: no way round by this rule
+            if any(m[0] == mark[0] for m in marks):
+                # a mark tried before, and not the last: the search goes to and fro between
+                # headlands (carried fault 168). It ends here as at the same headland again,
+                # and she is not sailed to and fro with it
+                return self._fewest_that_serve(start, marks, end)
             marks.append(mark)
             a = off
+        return marks
+
+    def _fewest_that_serve(
+        self, start: Position, marks: list[tuple[str, Position]], end: Position
+    ) -> list[tuple[str, Position]]:
+        """Of the marks a search laid before it came back on itself, the fewest, from the
+        first, by which no leg crosses the land or a charted danger, the straight line to the
+        end last of all; the whole of them, each once, where none does (the guard and the
+        master's warning then say what the course crosses, as they always did)."""
+        chart = self.world.chart
+
+        def serves(run: list[tuple[str, Position]]) -> bool:
+            legs = [start, *(m[1] for m in run), end]
+            for a, b in zip(legs, legs[1:], strict=False):
+                # the land by the far guard's own reading (`ships.land_crossing`)
+                hit = chart.line_shore(
+                    a, b, units.CABLE, skip_start_m=units.CABLE, skip_end_m=units.CABLE
+                )
+                if hit is not None and hit[2]:
+                    return False
+                if any(crosses for _f, _off, crosses in chart.line_passes(a, b, units.CABLE)):
+                    return False
+            return True
+
+        for k in [*range(1, len(marks) + 1), 0]:
+            if serves(marks[:k]):
+                return marks[:k]
         return marks
 
     # -- the plan --------------------------------------------------------------------
@@ -3214,10 +3249,8 @@ class Captain(Judgement):
         for line in self.doctrine.book(state):
             if conn and 'standing order "the leg"' in line:
                 continue
-            try:
-                out.append(line.format_map(fills))
-            except (KeyError, IndexError, ValueError):
-                continue
+            if slots(line) <= set(fills):
+                out.append(fill(line, fills))
         return out
 
     def _pilot_has_conn(self) -> bool:
@@ -4606,14 +4639,14 @@ class Captain(Judgement):
     def _berth_figures(self) -> BerthFigures | None:
         """Her figures for a berth (`regimes.figures_of_ship`), by which the planner reads
         whether the water where she lies is fit for her; None where she has no ship."""
-        from freesail.world.regimes import figures_of_ship
+        from freesail.world.regimes import FIGURES_UNREAD, figures_of_ship
 
         ship = getattr(self.world, "ship", None)
         if ship is None or getattr(ship, "hull", None) is None:
             return None
         try:
             return figures_of_ship(ship)
-        except (AttributeError, TypeError, ValueError):
+        except FIGURES_UNREAD:
             return None
 
     def _shape_leg(self, why: str = "") -> None:

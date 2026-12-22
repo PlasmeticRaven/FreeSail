@@ -511,8 +511,8 @@ class NeedsKeeper:
         """The stationed person whose order this is, with what holds him; refused in
         words for an order no person gives (a standing order, the owner while a model
         holds the captain's station)."""
-        from freesail.core.events import STATION_ACTORS
         from freesail.orders.errors import OrderError
+        from freesail.world.hulls import world_of
 
         station = str(actor or "").split(" (", 1)[0]
         stationed = self.stationed(prompt=True)
@@ -525,7 +525,7 @@ class NeedsKeeper:
                 "captain's station or you are seated at another: eating, drinking and "
                 "sleeping are a person's own, at his station."
             )
-        if station in STATION_ACTORS:
+        if world_of(self.world).is_station(station):  # the game's own (carried fault 148)
             name = station.removeprefix("the ")
             for p, h in stationed:
                 if h is not None and h.station.name == name:

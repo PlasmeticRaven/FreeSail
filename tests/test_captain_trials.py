@@ -117,14 +117,7 @@ TRIAL_STATION_STRANGER_LINES = 819  # 818 at package 133 (796 at 84 step 6; 787 
 # the French form, which the frigate's table has no reply to: item 5), and the lookout's "The
 # brig right ahead stands towards us." at 9,720 (item 3); every other line, tick and figure the
 # same (TuningNotes, Package 136, pass 2)
-TRIAL_STATION_STRANGER_DIGEST = (
-    # (c1d54413006885aa at SW-4); package 90, the waits said as they are (the lead's nudge
-    # 259, item (b)), words alone: the wait at 69863 is "... behind 'wear ship', which the
-    # hands are still at, and the same work, which waits for hands." for "... behind 'wear
-    # ship' and the same work, which the hands are still at."; the 819 lines, every tick
-    # and kind the same: was 77e6037f2107c3f8 on the trunk `465cf6da`
-    "6b96bcc15e720789"
-)
+TRIAL_STATION_STRANGER_DIGEST = "77e6037f2107c3f8"  # (c1d54413006885aa at SW-4)
 
 
 @pytest.fixture(scope="module")
@@ -209,12 +202,7 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # package 58b: 864 lines and 4cb58e9ec1ab55c0, aground at 41415; the tree before it
 # (872aa61) gives 857 and cefe2cf5136fb4d9, aground at 44332 (the pin was stale before 58b)
 # package 127: 26 turn-waits, 1 fill-away (1722 before), the states unmoved
-# package 88 (1014 on c168c51, aground 42394; 909 at 57); 1750 for 1749 by the lead's nudge 263:
-# the standing order's `shorten sail` refused at 38935 says what she stands under, which has
-# changed since its last refusal, where the list's lines were the same words and went unsaid
-# package 90, how she lies read and not remembered (the lead's nudge 351): 1750 before; the standing
-# order's refusal at 26581 says she lies to where the last said she did not, so it is said again
-TRIAL_STATION_GALE_LINES = 1751
+TRIAL_STATION_GALE_LINES = 1749  # package 88 (1014 on c168c51, aground 42394; 909 at 57)
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -229,35 +217,7 @@ TRIAL_STATION_GALE_DIGEST = (
     # e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now; the same 1749 lines at
     # the same ticks with the same data, one text changed: the wear at 36704, "Wore ship; braced
     # sharp up on the larboard tack, heading NNW (338°)." ends "; she has sternway yet."
-    # Package 90, the waits said as they are (the lead's nudge 259, item (b)), words alone:
-    # ae39c66eeca93425 on the trunk `1b2f4da6`, 6e199c2f176f357e now; the same 1749 lines at the
-    # same ticks with the same data, three texts of the braces' wait changed: "... behind 'box
-    # off', which the hands are still at." ends "which waits its turn." (51559), "... behind
-    # 'tack ship' and the same work, which the hands are still at." is "... behind 'tack ship',
-    # which the hands are still at, and the same work, which waits for hands." (56026), and
-    # "... behind 'wear ship', which the hands are still at." ends "which waits its turn." (57874)
-    # Package 90, the gale's refusal (the lead's nudges 263 and 264, carried fault 137): the
-    # standing orders' and the captain's rule's `shorten sail` refused at 11763, 15060, 25124 and
-    # 41880 say what she stands under and the order that serves, where they listed the list's lines,
-    # and one more such refusal is said at 38935 (1750 lines for 1749, every other line at the same
-    # tick): 6e199c2f176f357e on `92daa36f`, 8ac90700552d60f1 now
-    # Package 90, the words' follow-up (the reader's finding 3, the lead's nudge 287), words
-    # alone: 8ac90700552d60f1 on the words' hash b9e0762d, d9d5429cec85c15f now; the same 1750
-    # lines at the same ticks, one text changed: the standing order's `shorten sail` refused at
-    # 25124, hove to, ends "..., which it leaves on her; she lies to by the main topsail." for
-    # "...; 'take in the main topsail' takes it in.", the topsail she lay by
-    # Package 90, over the storm line (the lead's nudge 303, must 1), words alone:
-    # d9d5429cec85c15f on the words' hash c8934de7, 1a2908e3c931ca17 now; the same 1750 lines at
-    # the same ticks, two texts changed: the standing order's `shorten sail` refused at 28800 and
-    # 50040 says what she stands under and the order that serves ("...; 'take in the main topsail'
-    # takes it in."), where it gave the list's lines, each already done
-    # Package 90, how she lies read and not remembered (the lead's nudge 351), words and one line:
-    # 1a2908e3c931ca17 before, 545c63c8c33d23be now; the standing order's `shorten sail` refused at
-    # 25124, lying a-try, ends "...; she lies with her head four points and a half from the wind,
-    # with two knots of sternway: out of her lie." for "..., which it leaves on her; she lies to by
-    # the main topsail."; at 26581 she lies to again, and is told so (1751 lines for 1750, every
-    # other line the same at the same tick)
-    "545c63c8c33d23be"
+    "ae39c66eeca93425"
 )
 
 
@@ -349,14 +309,9 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # 7fad0ce7e46ba366, its pinned ed48ca3d61e52f20 stale before this package (the lead to
 # measure the trunk's figure in the cloud: a digest is the build machine's)
 # package 127: 26 turn-waits, 4 fill-away (1561 before), the states unmoved
-# package 90, how she lies read and not remembered (the lead's nudge 351): 1591 before; the standing
-# order's refusal at 25124 says she has fallen off, eight points from the wind and sagging at two
-# knots, for "she lies to by the main topsail.", and at 26581, nine points off, it says so again
-TRIAL_STATION_LEE_SHORE_LINES = 1592  # package 88 (1597 at 58b, judged 2026-10-24; 57: 1669)
+TRIAL_STATION_LEE_SHORE_LINES = 1591  # package 88 (1597 at 58b, judged 2026-10-24; 57: 1669)
 TRIAL_STATION_LEE_SHORE_DIGEST = "6e88e97cbdffac7b"  # 88, the builder's container; the cloud
 # 1ecbc08a61efb132 on the merged tree (ed48ca3d61e52f20 at 58b, stale); not asserted, see the test
-# Package 90, the words' follow-up: the same refusal at 25124 moved as the station gale's, the same
-# 1591 lines; the digest, not asserted, moves with it
 
 
 @pytest.fixture(scope="module")
@@ -633,14 +588,7 @@ TRIAL_TRADE_THICK_DIGEST = (
     # package 128, step 3, with it (the trunk at 74cea572 merged): the tide's patch alone gave
     # 4e1d7d2275373371 (427 lines) and package 136 alone 2a7827a0c5c7f9f1 (431 lines); the day
     # with both in, the 429 lines above
-    # package 90, no driver named where she has none (the lead's nudge 259, item (f)), words
-    # alone: the veer at 12918 is "Veered to sixty-five fathoms.", without "; brail up the
-    # spanker.", the schooner having none; the 431 lines, every tick and kind the same: was
-    # 2a7827a0c5c7f9f1 on the trunk `465cf6da`
-    # the two together (package 90's words with the trunk at 42815c28, package 128's tide in):
-    # the same veer at 12918 without the brail, the 429 lines, every tick and kind the same: was
-    # ef35633f381e890a on the trunk `42815c28`, 44af0558b35bb389 on the words hash before it
-    "a3e04f3c6228d31d"
+    "ef35633f381e890a"
 )
 
 

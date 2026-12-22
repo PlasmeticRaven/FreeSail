@@ -200,14 +200,15 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
     model = fake_mod.narrator()
 
     def save(w: World, reason: str) -> str:
-        p = replay_mod.save_to_file(w, agent_save_path(w))
+        from freesail.world.hulls import at_rest
+
+        with at_rest(w) as game:  # the game's file and log, and not one ship's
+            p, alone = replay_mod.save_and_say(game, agent_save_path(game))
+            digest = game.log.digest()[:16]
         if out is not None:
             # the digest, so a replay of the file can be checked against it (`replay`)
-            print(
-                f"Saved to {p} ({reason}); the log's digest is {w.log.digest()[:16]}.",
-                file=out,
-                flush=True,
-            )
+            said = f"Saved to {p} ({reason}); the log's digest is {digest}. {alone}"
+            print(said.strip(), file=out, flush=True)
         return str(p)
 
     existing = world.agents.get("watcher")
@@ -729,8 +730,12 @@ class Console:
             if not args:
                 self._print("Say 'save somewhere.json'.")
             else:
-                p = replay_mod.save_to_file(self.world, args[0])
-                self._print(f"Saved to {p} at tick {self.world.clock.tick}.")
+                try:
+                    p, alone = replay_mod.save_and_say(self.world, args[0])
+                except OSError as e:  # said, as the page says it, and the game goes on
+                    self._print(f"Could not write {args[0]}: {e.strerror or e}.")
+                else:
+                    self._print(f"Saved to {p} at tick {self.world.clock.tick}. {alone}".strip())
         elif cmd == "replay":
             anyway = REPLAY_ANYWAY_FLAG in args
             paths = [a for a in args if a != REPLAY_ANYWAY_FLAG]

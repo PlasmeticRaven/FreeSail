@@ -95,6 +95,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 from freesail import units
+from freesail.core.slots import fill
 from freesail.crew import bill, hands
 from freesail.crew.model import Crew, Station, Watch, number_words
 from freesail.evolutions import expr, registry
@@ -268,11 +269,6 @@ def _whole_lateen_on_the_mast(ship: Ship, sail: Sail) -> bool:
     return sail.lug_side != lee
 
 
-class _SafeDict(dict):
-    def __missing__(self, key: str) -> str:
-        return "{" + key + "}"
-
-
 # ---------------------------------------------------------------------------
 # A running (or waiting) evolution
 # ---------------------------------------------------------------------------
@@ -291,15 +287,6 @@ TURN_WAIT_SEVERITY = "routine"
 # out of its memory of a recurring kind's last words (`World.record`), so that "not hands enough
 # for all at once" said twice with a turn-wait between is routine the second time, as before.
 TURN_WAIT = "turn_wait"
-# What a wait behind other work says of the work it names (`Runner.start`, `_wait_clause`; the
-# lead's nudge 259, item (b)): work the hands are at is named before work that waits with it, and
-# work that has not begun is said to wait. Before, the first work in the way was named "which the
-# hands are still at" whether or not it had begun: the polacre given `fill away` as her lying-to
-# canvas is reefed was told "'Fill away' will follow 'reef the foresail', which the hands are still
-# at." while the foresail's reef waited for the hands at her main topsail.
-STILL_AT = "which the hands are still at"
-WAITS_FOR_HANDS = ("which waits for hands", "which wait for hands")
-WAITS_ITS_TURN = ("which waits its turn", "which wait their turn")
 # Her coming to: the work a box given while it is in hand or waiting waits behind (`Runner.start`),
 # and the mark such a box carries (`Runner._box_not_wanted`; the lead's ruling at nudge 86).
 COMING_TO = ("heave_to", "lie_a_try")
@@ -325,15 +312,6 @@ TAKEN_IN_FIRST = "taken_in_first"
 # whole party it asks (`Runner._crew_line_of`, `_whole_party`; the lead's nudges 108 and 113): its
 # set, the great yard swayed up by all hands.
 WHOLE_LATEEN_TOO_FEW = frozenset({"set_lateen"})
-
-
-def _wait_clause(work: Instance) -> str:
-    """What a wait behind this work says of it (`STILL_AT`; the lead's nudge 259, item (b)): the
-    hands are at it, or it waits for hands, or for its turn (work held, its progress kept, waits
-    its turn as well)."""
-    if not work.waiting and not work.paused:
-        return STILL_AT
-    return WAITS_FOR_HANDS[0] if work.waiting_for == "hands" else WAITS_ITS_TURN[0]
 
 
 def _whole_party(inst: Instance) -> bool:
@@ -525,20 +503,13 @@ class Runner:
     # -- the contract --------------------------------------------------------
 
     def refusal(
-        self,
-        ship: Ship,
-        evolution_id: str,
-        subject_id: str,
-        params: dict[str, Any] | None = None,
-        now: bool = False,
+        self, ship: Ship, evolution_id: str, subject_id: str, params: dict[str, Any] | None = None
     ) -> str | None:
         """The words `start` would refuse this order in before queueing or beginning it (no such
         work, it does not apply here, or the hands it names are too few for it, `_check_party`),
         or None; nothing is started, counted or said. Read by an order that starts other work for
         it first (a heave-to's lying-to canvas, `orders.verbs`; the lead's nudge 188), so that
-        nothing is left started for an order refused. With `now`, the words it would be refused in
-        as it began at once, its own preconditions read too: for words that name an order by
-        whether it would be done (`orders.storm`; the lead's nudge 303)."""
+        nothing is left started for an order refused."""
         evo = registry.get(evolution_id)
         if evo is None:
             return f"There is no such evolution as '{evolution_id}'."
@@ -560,8 +531,6 @@ class Runner:
             return str(e)
         except hands.CrewRequestError as e:
             return f"{evolution_id}: {e}"
-        if now:
-            return self._failing_condition(ship, inst, evo.preconditions + evo.requires)
         return None
 
     def start(
@@ -619,10 +588,10 @@ class Runner:
             # belayed then, said so, and the hands piped down (`_box_not_wanted`; the lead's
             # ruling at nudge 86, where the third pass refused it at the order, nudge 77, item 3).
             # Where she has no head yards it can never be done: refused at the order with that
-            from freesail.evolutions.scripts import head_and_after_yards, no_head_yards_words
+            from freesail.evolutions.scripts import head_and_after_yards
 
             if not head_and_after_yards(ship)[0]:
-                raise OrderError(no_head_yards_words(ship))
+                raise OrderError("She has no head yards to brace abox.")
             inst.params[BOX_BEHIND_COMING_TO] = True
         # heaving to and lying a-try stop the setting, not begun, of sail she does not need to
         # lie under: when the order is taken (it waits its turn, or begins), never when it is
@@ -656,21 +625,18 @@ class Runner:
             self._coming_to_stops_sail(ship, stopped, *coming_to)
             self.instances.append(inst)
             handed = [b for b in blockers if b.params.get(HANDED_ON)]
-            named = handed or blockers
+            first = (handed or blockers)[0]
             if evo.id == "heave_to" and not handed:
                 # a heave-to behind a manoeuvre and behind the sail it waits to see set
                 # (`HeaveToScript._awaited`) names the manoeuvre, which belays that setting
                 # as it begins (package 133: "will follow 'set the main topsail', which the
                 # hands are still at" was said on the tick a wear took them off it)
-                named = [b for b in blockers if b.evo.verb != SET_VERB] or named
-            # work the hands are at before work that waits with it (`STILL_AT`)
-            first = next((b for b in named if not b.waiting and not b.paused), named[0])
+                first = next((b for b in blockers if b.evo.verb != SET_VERB), first)
             mine, theirs = self._describe(inst), self._describe(first)
             # the same work behind the same work (a second brace of a yard being braced, a sail
             # set again): "the same work", where naming it twice told nothing apart
             behind = "the same work" if mine == theirs else f"'{theirs}'"
-            clause = _wait_clause(first)
-            words = f"'{mine.capitalize()}' will follow {behind}, {clause}."
+            words = f"'{mine.capitalize()}' will follow {behind}, which the hands are still at."
             said = False
             if handed and say_wait:
                 # behind the yards a belay handed on (they hold the ship as the manoeuvre
@@ -698,7 +664,7 @@ class Runner:
                 if not group:
                     ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", words, sid, mark)
                 else:
-                    self._group_turn_wait(ship, group, behind, sid, mark, clause)
+                    self._group_turn_wait(ship, group, behind, sid, mark)
                 said = True
             if said and say_wait:
                 self.__dict__[WAIT_SAID] = True
@@ -734,13 +700,7 @@ class Runner:
         return self._format(inst, evo.on_start.log)
 
     def _group_turn_wait(
-        self,
-        ship: Ship,
-        group: str,
-        behind: str,
-        sid: str,
-        mark: dict[str, Any],
-        clause: str = STILL_AT,
+        self, ship: Ship, group: str, behind: str, sid: str, mark: dict[str, Any]
     ) -> None:
         """A group's order (`params["group"]`: the yards of a brace, the sails of `shorten
         sail`) says its wait for its turn in one line for the order, naming every work its
@@ -748,9 +708,7 @@ class Runner:
         topsail' and 'set the main topsail', which the hands are still at." The line is the
         first member's note, its words widened as each later member of the same order waits
         behind other work (the notes are the tick's, not yet in the log). Keyed by the order and
-        the group, so that another order of the same words in the same tick says its own. Each
-        work named is said as it is (`_wait_clause`): "behind 'set the fore topsail', which the
-        hands are still at, and 'set the main topsail', which waits for hands"."""
+        the group, so that another order of the same words in the same tick says its own."""
         from freesail.orders.errors import join_names
 
         groups = self.__dict__.setdefault(TURN_GROUPS_SAID, {})
@@ -758,20 +716,11 @@ class Runner:
         entry = groups.get(key)
         head = f"{group[:1].upper()}{group[1:]}"
 
-        def line(behinds: list[str], clauses: list[str]) -> str:
-            if len(set(clauses)) == 1:
-                named = join_names(behinds, "and", limit=len(behinds))
-                said = clauses[0]
-                if len(behinds) > 1:
-                    said = next(
-                        (c[1] for c in (WAITS_FOR_HANDS, WAITS_ITS_TURN) if c[0] == said), said
-                    )
-                return f"{head}: some of it waits its turn, behind {named}, {said}."
-            # each with its own clause, set off by commas: "'a', which the hands are still at,
-            # and 'b', which waits for hands"
-            each = [f"{b}, {c}" for b, c in zip(behinds, clauses, strict=True)]
-            named = f"{', '.join(each[:-1])}, and {each[-1]}"
-            return f"{head}: some of it waits its turn, behind {named}."
+        def line(behinds: list[str]) -> str:
+            named = join_names(behinds, "and", limit=len(behinds))
+            return (
+                f"{head}: some of it waits its turn, behind {named}, which the hands are still at."
+            )
 
         notes = getattr(ship, "notes", None)
         if entry is not None and isinstance(notes, list):
@@ -780,14 +729,13 @@ class Runner:
             at = next((i for i, n in enumerate(notes) if n is entry["note"]), None)
             if at is not None:
                 entry["behind"].append(behind)
-                entry.setdefault("clauses", [STILL_AT] * (len(entry["behind"]) - 1)).append(clause)
                 was = notes[at]
-                notes[at] = (was[0], was[1], line(entry["behind"], entry["clauses"]), *was[3:])
+                notes[at] = (was[0], was[1], line(entry["behind"]), *was[3:])
                 entry["note"] = notes[at]
                 return
-        ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", line([behind], [clause]), sid, mark)
+        ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", line([behind]), sid, mark)
         if isinstance(notes, list) and getattr(ship, "notes", None) is notes and notes:
-            groups[key] = {"behind": [behind], "clauses": [clause], "note": notes[-1]}
+            groups[key] = {"behind": [behind], "note": notes[-1]}
 
     def step(self, ship: Ship, dt: float, wind: Wind) -> None:
         """Advance every running evolution by one tick, then start any that were
@@ -1808,6 +1756,7 @@ class Runner:
                         return
                 for key, (obj_tree, attr, value_tree) in step.ramp.items():
                     obj = expr.evaluate(obj_tree, env)
+                    expr.of_a_ship(obj, attr)
                     inst.ramp_start[key] = float(getattr(obj, attr))
                     inst.ramp_target[key] = float(expr.evaluate(value_tree, env))
             except (expr.ExpressionError, TypeError, ValueError) as e:
@@ -1828,7 +1777,11 @@ class Runner:
         inst.progress = min(1.0, inst.progress + dt / pace)
         if inst.progress >= 1.0 - PROGRESS_EPSILON:
             inst.progress = 1.0
-        self._apply_ramp(ship, inst, inst.progress)
+        try:
+            self._apply_ramp(ship, inst, inst.progress)
+        except expr.ExpressionError as e:
+            self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
+            return
         if inst.progress >= 1.0:
             self._finish_step(ship, inst)
             if inst in self.instances:
@@ -1842,6 +1795,7 @@ class Runner:
         for key, (obj_tree, attr, _value) in step.ramp.items():
             obj = expr.evaluate(obj_tree, env)
             start, target = inst.ramp_start[key], inst.ramp_target[key]
+            expr.of_a_ship(obj, attr)
             setattr(obj, attr, start + (target - start) * fraction)
 
     def _finish_step(self, ship: Ship, inst: Instance) -> None:
@@ -3087,9 +3041,7 @@ class Runner:
         return ctx
 
     def _format(self, inst: Instance, template: str, reason: str = "") -> str:
-        ctx = _SafeDict(self._format_context(inst))
-        ctx["reason"] = reason
-        return template.format_map(ctx)
+        return fill(template, self._format_context(inst) | {"reason": reason})
 
     @staticmethod
     def _parted_gear(ship: Ship, sail: Sail) -> str:
@@ -3298,7 +3250,8 @@ def close_hauled_apparent_angle(ship: Ship) -> float:
 def _assign(obj: Any, attr: str, value: Any) -> None:
     """Set an attribute, converting the value to the type already there:
     text becomes the matching enum member, numbers stay numbers."""
-    if attr.startswith("_") or not hasattr(obj, attr):
+    expr.of_a_ship(obj, attr)
+    if not hasattr(obj, attr):
         raise expr.ExpressionError(f"{type(obj).__name__} has no attribute '{attr}' to set.")
     current = getattr(obj, attr)
     if isinstance(current, Enum) and not isinstance(value, Enum):

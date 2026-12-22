@@ -910,11 +910,10 @@ def test_box_hauled_or_worn_short_round_the_lateens_are_shifted_with_the_wind_af
 
 
 def test_the_change_is_built_only_when_a_lateen_is_to_be_shifted(xebec):
-    """`LateenChange` is a plain class built only when a lateen is to be shifted (Eng §2.3 item
-    2), so that no checkpoint of the game's own holds one (truth 7-606's census, which admits
-    neither it nor `SetteeChange`: a checkpoint taken while either is in hand is refused, as the
-    settee's always was). A tack that leaves the lateens builds none, nor one of a ship with no
-    whole lateen; its field the class's own default."""
+    """`LateenChange` is built only when a lateen is to be shifted (Eng §2.3 item 2). A tack that
+    leaves the lateens builds none, nor one of a ship with no whole lateen; its field the class's
+    own default. A checkpoint taken while one is in hand holds it and is read (carried fault 204;
+    it was refused until then), as truth 7-999 proves second by second."""
     world = _from(xebec)
     world.submit("tack ship and leave the lateens")
     (inst,) = [i for i in world.ship.extra["evolutions"].instances if i.evo.id == "tack"]
@@ -927,11 +926,19 @@ def test_the_change_is_built_only_when_a_lateen_is_to_be_shifted(xebec):
     assert not {"lateen_change", "lateen_plan", "mizen_eased", "not_paid_off"} & set(
         vars(inst.script)
     )
-    with pytest.raises(replay.CheckpointRefused, match="LateenChange"):
-        busy = _from(xebec)
-        busy.submit("tack ship")
-        busy.run(100)
-        _from(replay.checkpoint_bytes(busy))  # refused as it is loaded
+    busy = _from(xebec)
+    busy.submit("tack ship")
+    busy.run(100)
+    back = _from(replay.checkpoint_bytes(busy))  # loaded with the change in hand
+    (change, again) = (
+        next(
+            i for i in w.ship.extra["evolutions"].instances if i.evo.id == "tack"
+        ).script.lateen_change
+        for w in (busy, back)
+    )
+    assert type(again) is scripts.LateenChange and not change.done
+    for held in ("ids", "left", "side", "active", "queue"):
+        assert getattr(again, held) == getattr(change, held), held
 
 
 def test_the_reading_and_the_verb_are_named_in_the_going_about_chapter():
@@ -990,12 +997,7 @@ def test_over_22_knots_put_her_about_wears_a_lateen_and_says_why(xebec_in_a_bree
 
 def test_an_ordered_tack_over_22_knots_is_obeyed_and_warned_once(xebec_in_a_breeze, xebec):
     """`tack ship` is never turned into a wear: obeyed, and warned once in words, a note of the
-    ship's (the lead's ruling). In 15 kn, or with no whole lateen set, no warning. The order shifts
-    her lateens in stays, so the one warning says the cause of her slow tack and the order that
-    serves, and the line at "ready about" is not said after it (the lead's nudges 286 and 287:
-    the xebec's finding 1). Old, on the words' hash (b9e0762d): "The wind 25 knots: a lateen is
-    not put in stays in a strong wind; she is put in stays as ordered.", the cause and the order
-    that serves said nowhere."""
+    ship's (the lead's ruling). In 15 kn, or with no whole lateen set, no warning."""
     world = _from(xebec_in_a_breeze)
     n0 = len(world.log.all())
     assert world.submit("tack ship").kind == "order.accepted"
@@ -1004,7 +1006,7 @@ def test_an_ordered_tack_over_22_knots_is_obeyed_and_warned_once(xebec_in_a_bree
     warned = [e for e in _after(world, n0) if e.kind == "ship.tack_warned"]
     assert [e.text for e in warned] == [
         "The wind 25 knots: a lateen is not put in stays in a strong wind; she is put in stays as "
-        f"ordered; {scripts.LATEENS_SHIFTED_WORDS}; {scripts.LEAVE_LATEENS_SERVES}."
+        "ordered."
     ]
     calm = _from(xebec)
     n1 = len(calm.log.all())
@@ -1402,15 +1404,6 @@ def test_the_polacre_hung_in_stays_comes_round_with_her_mizen_hauled_to_windward
 
 
 HELD_ABACK = "she may miss stays in it, and missing them she most often comes round by the stern."
-# The order given shifting her lateens in stays, the one that leaves them named after it (the
-# lead's nudge 263, from her builder's measure; `scripts.LEAVE_LATEENS_SERVES`). Moved (the words'
-# follow-up, its reader's finding 6): the practice order that leaves them in the tack in hand;
-# old, "'tack ship and leave the lateens' brings her round as often and sooner, her lateens left
-# on the bad hand", which given then was a second tack behind the first
-LEAVE_LATEENS = (
-    "'leave the lateens in stays', given now, leaves them on the bad hand from this tack on and "
-    "brings her round as often and sooner"
-)
 
 
 @pytest.mark.parametrize(
@@ -1463,20 +1456,14 @@ def test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so(
     hangs and wears round, "Missed stays and wore round; braced up on the larboard tack, heading
     ENE (67°).", 665 m to windward, the mean wind at the order said "26 knots" (rounded, as
     `TackScript._say_held_aback` says it). The ends of seeds 39 and 13 pinned whole with it, as
-    measured on this tree.
-
-    Moved (the lead's nudge 263): `tack ship` shifting her lateens in stays, the line names after
-    it the order that leaves them, "...; 'tack ship and leave the lateens' brings her round as
-    often and sooner, her lateens left on the bad hand." where it ended "... by the stern."; every
-    tick, end and ground as before."""
+    measured on this tree."""
     said, ground = _polacre_tack(seed, knots, tmp_path)
     assert said[:2] == [
         "Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the "
         "lateens to be shifted in stays.",
-        f"The wind {wind}: {HELD_ABACK[:-1]}; {LEAVE_LATEENS}.",
+        f"The wind {wind}: {HELD_ABACK}",
     ], said
     assert scripts.HELD_ABACK_WORDS == HELD_ABACK
-    assert scripts.LEAVE_LATEENS_SERVES == LEAVE_LATEENS
     assert not any("put in stays as ordered" in x for x in said), said
     assert said[-1] == end, said
     assert ("she hangs in stays" in " ".join(said)) is hangs, said
@@ -2865,11 +2852,8 @@ def test_where_she_has_not_paid_off_to_the_course_the_line_gives_her_head(polacr
     script.last_trim, script.paying = True, None
     script._pay_off(1.0, world.wind, 1.0)
     assert script.status == "done"
-    # her head in points, as the heave-to says it (the lead's nudge 263): "she lies 44° off the
-    # wind" before
     assert script.not_paid_off == (
-        ", but she has not paid off to it: she lies four points off the wind with a knot of "
-        "sternway"
+        ", but she has not paid off to it: she lies 44° off the wind with a knot of sternway"
     )
     said = script.words()["new_course"]
     assert said == units.format_heading(ship.dyn.heading) != units.format_heading(script.new_course)

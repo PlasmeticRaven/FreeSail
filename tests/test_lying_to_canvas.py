@@ -343,10 +343,8 @@ def test_fill_away_given_as_the_heave_to_waits_for_her_reefs_says_the_canvas_lef
     its line said nothing of her reefs ("Filled away on the starboard tack; braced full and
     steering WNW (292°)."). It reads the record when its work begins, behind the heave-to. In her
     air (`_in_her_air`), `fill away` 5 s after `heave to`: it waits ("'Fill away' will follow
-    'heave to', which waits its turn."), the heave-to reefs her main topsail and lays her to, said
-    hove to 673 s from the order, and she is filled away 68 s after. The wait's words moved with
-    the lead's nudge 259, item (b): "..., which the hands are still at." before, of a heave-to
-    waiting behind her topsail's reef."""
+    'heave to', which the hands are still at."), the heave-to reefs her main topsail and lays her
+    to, said hove to 673 s from the order, and she is filled away 68 s after."""
     world = _from(in_15)
     _in_her_air(world)
     n0 = len(world.log.all())
@@ -357,7 +355,7 @@ def test_fill_away_given_as_the_heave_to_waits_for_her_reefs_says_the_canvas_lef
     said = _lines(world, n0)
     assert (
         "evolution.waiting",
-        "'Fill away' will follow 'heave to', which waits its turn.",
+        "'Fill away' will follow 'heave to', which the hands are still at.",
     ) in said
     kinds = [k for k, _ in said]
     assert kinds.index("ship.hove_to") < kinds.index("ship.filled_away")
@@ -644,9 +642,7 @@ def test_a_heave_to_given_as_she_weighs_sets_her_canvas_and_says_truly_how_she_l
     if knots >= scripts.LYING_TO_CANVAS_KN:
         assert weighed < texts.index("Reefed the main topsail; now set, 3 reefs.") < begun
     if then == "set the foresail":
-        # the heave-to's own setting of it waits for hands (the lead's nudge 259, item (b):
-        # "..., which the hands are still at." before)
-        waits = "'Set the foresail' will follow the same work, which waits for hands."
+        waits = "'Set the foresail' will follow the same work, which the hands are still at."
         assert waits in texts
     hove = [t for k, t in said if k == "ship.hove_to"]
     if ending[0] == "ship.lying_to":
@@ -976,83 +972,3 @@ def test_rule_1_on_every_road_of_her_table_hove_to_is_said_in_her_band_and_out_o
         if got == "in":
             assert longest_out == 0
     assert got == PROBE_TABLE[(off_deg, knots)], (got, said[-4:])
-
-
-def test_nudge_259_a_hove_to_waits_while_her_head_swings_out_of_her_band(probe_file):
-    """The lead's nudge 259, item (a) (`HeaveToScript._swinging_out`): "Hove to" waits while her
-    head, at the rate it swings, would leave her band within `HOVE_TO_BAND_SWING_S`. The probe by
-    night in 8 kn, the wind abeam on her larboard side under plain sail twenty minutes, `furl
-    all`, ten minutes, `heave to`: said 940 s from the order at 0.98 kn and 57.7 degrees off, and
-    in her band for the twenty seconds after (56.8 to 57.6 degrees off over the minute). Before,
-    said at 854 s at 65.0 degrees off and falling off, out of her band (65.3) twenty seconds on.
-    Her own files under bare poles in 8 kn were said hove to as her head came up past 46 degrees
-    at a fifth of a degree a second, and told a minute later that she had come up out of her lie
-    (the reader's case; docs/dev/TuningNotes.md, nudge 259)."""
-    scenario = Scenario(
-        wind_from_deg=0.0,
-        wind_speed_kn=8.0,
-        gustiness=0.0,
-        variability=0.0,
-        ship_heading_deg=90.0,
-        ship_speed_kn=5.0,
-        start_time=datetime(1805, 6, 1, 23, 0, 0),
-    )
-    world = make_world(7, str(probe_file), scenario)
-    world.submit("set plain sail")
-    world.run(1200)
-    world.submit("furl all")
-    world.run(600)
-    n0 = len(world.log.all())
-    assert world.submit("heave to").kind == "order.accepted"
-    hove = _until(world, "ship.hove_to", n0)
-    sign = float(world.ship.extra["hove_to"]["sign"])
-    at = [_way_and_head(world, sign)]
-    for _ in range(int(scripts.HOVE_TO_BAND_SWING_S)):
-        world.tick()
-        at.append(_way_and_head(world, sign))
-    assert all(_in_band(w, o) for w, o in at), at
-    assert hove == 940, hove
-    assert (
-        "ship.hove_to",
-        "Hove to on the larboard tack, main topsail to the mast, helm a-lee.",
-    ) in _lines(world, n0)
-
-
-def test_nudge_259_a_told_out_of_her_lie_the_watchs_line_says_so_and_not_lying_to(probe_file):
-    """The lead's nudge 259, item (a): the watch's line, once a watch, says "Out of her lie" and
-    how she lies, not "Lying to", of a ship told out of her lie and out of it still (`keep_lying_
-    to`, `_in_her_band`). The probe on her table's road abeam by night in 12 kn
-    (`_settled_on`): said hove to under her canvas, told 92 s later that she has come up out of
-    her lie, and at midnight, the change of the watch, out of it still. Before, the watch's line
-    said "Lying to on the starboard tack, her head three points and a half from the wind; the
-    watch tending the helm and the sheets." of her. Back in her band by the change of the watch,
-    dead aft on the same road, it says "Lying to" as before: told out of her lie, and at midnight
-    "Lying to ..., her head five points from the wind". That case was claimed here and not
-    asserted (the reader's minor finding on the words' hash); it is now."""
-    world = _settled_on(probe_file, 12.0, 90.0)
-    n0 = len(world.log.all())
-    assert world.submit("heave to").kind == "order.accepted"
-    while world.clock.tick <= 3600:
-        world.tick()
-    said = [t for k, t in _lines(world, n0) if k == "ship.lying_to"]
-    assert said == [
-        "She has come up, her head three points and a half from the wind: out of her lie. "
-        "'Fill away' fills her, and she stands on.",
-        "Out of her lie on the starboard tack: she has come up, her head three points and a half "
-        "from the wind; the watch tending the helm and the sheets. 'Fill away' fills her, and she "
-        "stands on.",
-    ], said
-    # dead aft on the same road: told out of her lie, and back in her band by the change of the
-    # watch, where the watch's line says "Lying to" as before
-    world = _settled_on(probe_file, 12.0, 180.0)
-    n0 = len(world.log.all())
-    assert world.submit("heave to").kind == "order.accepted"
-    while world.clock.tick <= 3600:
-        world.tick()
-    said = [t for k, t in _lines(world, n0) if k == "ship.lying_to"]
-    assert said == [
-        "She has come up, her head three points and a half from the wind: out of her lie. "
-        "'Fill away' fills her, and she stands on.",
-        "Lying to on the starboard tack, her head five points from the wind; the watch tending "
-        "the helm and the sheets.",
-    ], said
