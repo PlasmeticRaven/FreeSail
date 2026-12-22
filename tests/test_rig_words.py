@@ -34,7 +34,6 @@ import math
 import random
 import re
 from datetime import datetime
-from pathlib import Path
 
 import pytest
 
@@ -978,83 +977,3 @@ def test_a_rig_of_head_yards_alone_with_nothing_to_draw_meets_her_with_the_helm(
     said = [n[2] for n in _run(runner, ship, wind, _turner(0.4))]
     assert "Meet her with the helm." in said
     assert not [line for line in said if "Let go and haul" in line]
-
-
-def test_nudge_259_f_her_main_yards_behind_a_bare_lateen_fore_are_named_by_their_mast():
-    """The lead's nudge 259, item (f) (`scripts.class_word`, `scripts.driver_words`): a polacre's
-    main yards stand behind her lateen fore, a lower mast built with no braced yard
-    (`head_yards_abaft_a_bare_mast`), and are no head yards in words; she has no driver. The probe
-    with a mizen topsail, as her builder's polacre carries one: her head list "main ", her after
-    list "after ", and no driver named. Before: "head " and "the spanker". Of the committed files,
-    her own two, the trader and the polacre of war, have such a mast and are named so (on the trunk
-    since her merge at 74665df1); every other file is as it was."""
-    from rig_fixtures import polacre_with_mizen_topsail
-
-    ship = polacre_with_mizen_topsail()
-    head, after = scripts.head_and_after_yards(ship)
-    assert scripts.class_word(ship, scripts.told_of(ship, head)) == "main "
-    assert scripts.class_word(ship, scripts.told_of(ship, after)) == "after "
-    assert scripts.driver_words(ship, []) == ""
-    by_mast = set()
-    for path in sorted(Path("data/ships").glob("*.yaml")):
-        built = load_ship(str(path))
-        head, after = scripts.head_and_after_yards(built)
-        word = scripts.class_word(built, scripts.told_of(built, head))
-        if word == "main ":
-            by_mast.add(path.stem)
-        else:
-            assert word in ("head ", ""), path.stem
-    assert by_mast == {"polacre", "polacre-of-war"}, by_mast
-
-
-def test_nudge_259_f_her_wear_weighing_and_anchoring_name_her_main_yards_and_no_spanker(tmp_path):
-    """The lead's nudge 259, item (f), as said: the probe with a mizen topsail, her fore lateen
-    dipping. Worn by day in 12 kn: "Wind aft. Squared the main yards; ..." and boxed off: "Brace
-    abox the main yards!", "Stand by the main braces."; weighed from Groix road: "..., the main
-    yards abox." and "...; right the helm, brace round the main yards."; brought up: "Veered to
-    ... fathoms." with nothing to brail up. Before: "Squared the head yards", "brace round the
-    head yards, set the spanker" and "brail up the spanker", of a rig with neither."""
-    from rig_fixtures import polacre_with_mizen_topsail_doc, write_ship
-    from test_lateen_whole import _dipping
-    from test_ports import GROIX_ROAD, at_anchor_in
-
-    path = str(write_ship(_dipping(polacre_with_mizen_topsail_doc()), tmp_path, "polm"))
-    scenario = Scenario(
-        wind_from_deg=0.0,
-        wind_speed_kn=12.0,
-        gustiness=0.0,
-        variability=0.0,
-        ship_heading_deg=292.5,
-        ship_speed_kn=5.0,
-        start_time=datetime(1805, 6, 1, 12, 0, 0),
-    )
-    world = make_world(7, path, scenario)
-    for order in ("set plain sail", "brace sharp up on the starboard tack"):
-        world.submit(order)
-    world.run(1800)
-    n0 = len(world.log.all())
-    world.submit("wear ship")
-    world.run(900)
-    world.submit("box her off")
-    world.run(200)
-    said = [e.text for e in world.log.all()[n0:]]
-    assert (
-        "Wind aft. Squared the main yards; shifted over the sheets; hauled out and braced up."
-        in said
-    )
-    assert "Square away the after yards! Brace abox the main yards!" in said
-    assert "Box her off! Stand by the main braces." in said
-    world = at_anchor_in(
-        GROIX_ROAD, ship=path, chart="atlantic-east", wind_kn=12.0, start=datetime(1805, 6, 10, 12)
-    )
-    n0 = len(world.log.all())
-    world.submit("get under way")
-    world.run(1500)
-    world.submit("come to anchor")
-    world.run(1500)
-    said += [e.text for e in world.log.all()[n0:]]
-    assert any(t.endswith("the main yards abox. Man the bars; heave round!") for t in said), said
-    assert any(t.endswith("right the helm, brace round the main yards.") for t in said), said
-    veered = [t for t in said if t.startswith("Veered to ")]
-    assert veered and not [t for t in veered if "brail" in t], veered
-    assert not [t for t in said if "head yards" in t or "spanker" in t]

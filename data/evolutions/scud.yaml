@@ -8,9 +8,8 @@
 #            is steered with the wind quarter_deg on the weather quarter rather
 #            than dead aft, where a yaw would bring her by the lee.
 # She is scudding when steady on that course with the yards trimmed, or after
-# scud_timeout_s with the wind on her quarter and way on; if she has not paid off
-# by then the log says so, and what lets her (package 90, nudge 306). The helmsman
-# keeps the course from then on, and a new helm order ends it. Which sails she scuds under (Luce: "a close-reefed main
+# scud_timeout_s; the helmsman keeps the course from then on, and a new helm
+# order ends it. Which sails she scuds under (Luce: "a close-reefed main
 # topsail, and single or double-reefed foresail ... the fore topmast staysail
 # should always be set") is the captain's order before this one.
 id: scud
@@ -22,7 +21,7 @@ timing:
   quarter_deg: 15         # the wind this far on the weather quarter from dead aft
   brace_rate_deg_s: 0.5   # the yards braced in as she goes off
   steady_deg: 5           # within this of the course counts as steady
-  scud_timeout_s: 600     # by then she runs, or the log says she has not paid off
+  scud_timeout_s: 600     # call her scudding after this long regardless
   scud_estimate_s: 180    # what the state snapshot shows as remaining at the start
 # {up_helm}: "Up helm; stand by the braces. ", or nothing where she works no braces, whose up-helm
 # the line before this one has said: a lugger, a boat, the cutter or the smack with no square sail

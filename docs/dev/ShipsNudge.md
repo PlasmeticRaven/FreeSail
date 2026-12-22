@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 07:57 UTC (the stale heading, word for word: "The weather's source" at line 26 of shown-and-carried.md where the tab has "The weather's sources"; keep the builder's other mend too.) Nudge number: 342.
+Latest note: 2026-12-22, 08:27 UTC (THE WORDS' FOLLOW-UP'S CHECK IS RED: `shorten sail` given to a ship with nothing set is refused, four rows of the orders' table fail on my stages of 96785262 and f1a6e813 and pass on the trunk; neither merges as named; the frame for the mend and a sweep of callers asked.) Nudge number: 344.
