@@ -137,15 +137,6 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
-        # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
-        # given in two seas alike but for the ships' names (42 s)
-        "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",
-        "test_sail_keys_orders.py::"
-        "test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word[every verb]",
-        # and a boat's whole errand to a brig never spoken, her reading taken at every half
-        # minute of it (25 s)
-        "test_sail_keys_named.py::"
-        "test_the_boat_sent_to_a_brig_never_spoken_names_her_as_the_deck_makes_her_out",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(

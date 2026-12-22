@@ -614,15 +614,14 @@ def _challenge_strangers(cap: Any, locker: S.Locker, p: Any, tick: int, near: bo
             continue
         locker.challenges[sid] = {"tick": tick, "verdict": None}
         if near:
-            # his order names no ship: the deck has not had her name, and the log has every order
-            # as it is given (package 135). Which stranger he means goes by hand
-            locker.in_hand = sid
+            name = getattr(body, "name", "") if body is not None else ""
             try:
-                cap.give("show the private signal", why="a strange sail within signal distance")
+                cap.give(
+                    f"show the private signal to {name}" if name else "show the private signal",
+                    why="a strange sail within signal distance",
+                )
             except Exception:  # noqa: BLE001
                 locker.challenges.pop(sid, None)
-            finally:
-                locker.in_hand = ""
             return  # one challenge a minute: the halyards are one set
         S.make_private(locker, books, table, light, own, tick, reply=False, to=sid)
         _story(

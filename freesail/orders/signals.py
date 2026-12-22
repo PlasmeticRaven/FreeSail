@@ -295,33 +295,6 @@ def _norm(text: str) -> str:
     return s
 
 
-def sail_words(ship: Any, text: str, verb: str) -> str:
-    """The words of a signal order (`recognises`' verb) that name the sail it is made to: a
-    hail's, a private signal's; "" where the order names none."""
-    s = _norm(text)
-    if verb == "hail":
-        m = _HAIL.match(s) or _SAY_TO.match(s)
-        parts = hail_parts(ship, m) if m is not None else None
-        return parts[0] if parts is not None else ""
-    if "to" in (pat := _form_of(verb)).groupindex and (m := pat.match(s.lower())) is not None:
-        return m.group("to") or ""
-    return ""
-
-
-def table_aboard(world: Any, text: str, verb: str) -> bool:
-    """Whether the ship holds the table a private signal is made from (`_private` and
-    `_private_of` refuse the order without it before they read the sail's words)."""
-    from freesail.world import signals as S
-
-    if verb == "show the private signal":
-        return S.table_of(world) is not None
-    held = S.held_tables(world)
-    if verb == "make another nation's private signal":
-        m = _form_of(verb).match(_norm(text).lower())
-        return m is not None and _nation_words(world.ship, m.group("nation")) in held
-    return bool(held)
-
-
 def recognises(text: str, ship: Any = None) -> str | None:
     """The signal order the words are (its canonical verb), or None. A hail is
     recognised only when it names a sail (else it is the lookout's hail of the deck)."""
@@ -438,24 +411,19 @@ def _names_a_sail(ship: Any, who: str, by_rig: bool = False) -> bool:
                 return True
         except Exception:  # noqa: BLE001 - a view with no finder
             pass
-    # the name a sail in sight has given, a false one too, as the lookout says her (carried
-    # fault 186: every other order took her by it, and a hail found no such sail)
-    look = getattr(world, "lookout", None) if world is not None else None
-    seen = getattr(look, "sightings", None) or () if hasattr(look, "called") else ()
-    return any(s.seen_as == "sail" and look.called(s, w, world) for s in seen)
+    return False
 
 
 def _sail_with_clauses(words: str) -> bool:
     """Whether the words name a sail by her kind and the lookout's clauses (her quarter,
-    her bearing, her distance, her side of us by the wind; package 95): a clause said, and
-    before it a sail's word or none ('the sail on the starboard bow', 'the brig bearing NE by
-    N distant a mile')."""
+    her bearing, her distance; package 95): a clause said, and before it a sail's word or
+    none ('the sail on the starboard bow', 'the brig bearing NE by N distant a mile')."""
     from freesail.world import lookout
 
     said = lookout.read_sail_words(words) if lookout.SAIL_BY_NAME else None
     if said is None:
         return False
-    if (said.quarter, said.bearing_deg, said.distance_m, said.ward) == (None,) * 4:
+    if said.quarter is None and said.bearing_deg is None and said.distance_m is None:
         return False
     head = said.name.split()
     return not head or head[-1] in _SAIL_WORDS
@@ -911,33 +879,6 @@ def _convoy_commodore(world: Any) -> bool:
     return False
 
 
-def sail_signalled(world: Any, to_words: str) -> Any:
-    """The vessel a private signal is made to: a ship of the sea by her name, else a sail in
-    sight as the lookout names her, as the boat and the chase take her (package 95; the lead's
-    nudge 300: a page and a station name a sail by her key, which the door puts into those
-    words); refused in words where nothing answers."""
-    from freesail.world.lookout import vessel_in_sight
-
-    v = world.vessels.find(to_words.strip())
-    if v is None:
-        v = vessel_in_sight(world, to_words)
-    if v is None:
-        raise OrderError(_no_sail(world, to_words))
-    return v
-
-
-def _no_sail(world: Any, to_words: str) -> str:
-    """The refusal of a signal to a sail nothing answers to: the lookout's own, the strangers
-    listed (the lead's nudge 290: one refusal, so that a name the deck has not had, refused at
-    the door, reads as any name nothing answers to)."""
-    lookout = getattr(world, "lookout", None)
-    if hasattr(lookout, "sail_refusal"):
-        return str(lookout.sail_refusal(to_words, float(world.ship.heading), world))
-    from freesail.world.lookout import quoted_words
-
-    return f"Nothing in sight answers to {quoted_words(to_words)!r}."
-
-
 def _own_id(world: Any) -> str:
     from freesail.world import signals as S
 
@@ -1072,9 +1013,12 @@ def _private(
     to = None
     if not reply:
         if to_words:
-            to = sail_signalled(world, to_words).id
+            v = world.vessels.find(to_words.strip())
+            if v is None:
+                raise OrderError(f"Nothing in sight answers to '{to_words}'.")
+            to = v.id
         else:
-            to = getattr(locker, "in_hand", "") or _nearest_stranger_id(world)
+            to = _nearest_stranger_id(world)
         if to is not None:
             locker.challenges[str(to)] = {"tick": tick, "verdict": None}
     else:
@@ -1229,7 +1173,10 @@ def _private_of(
                 f"{have})."
             )
     if to_words:
-        to = str(sail_signalled(world, to_words).id)
+        v = world.vessels.find(to_words.strip())
+        if v is None:
+            raise OrderError(f"Nothing in sight answers to '{to_words}'.")
+        to = str(v.id)
     else:
         to = _nearest_stranger_id(world)
     if to is None:

@@ -265,6 +265,15 @@ CONSENT, STATION, STOPPED = "consent", "station", "stopped"
 # ---------------------------------------------------------------------------
 
 
+# What a session's bridge is told while the harbour has not yet admitted its launch (it is
+# reading the program's own first report of the session, or has refused it).
+NOT_ADMITTED_WORDS = (
+    "The harbour has not admitted this session to the game: it admits a session when it "
+    "has read the program's own first report of it and found it as asked. Nothing was run. "
+    "Call again in a moment; if the harbour refuses the session, it will be stopped."
+)
+
+
 class DeskError(Exception):
     """A request the API refuses, in words, with the HTTP status it answers with."""
 
@@ -458,6 +467,8 @@ class Desk:
         self.seats: dict[str, Seat] = {}
         self._mcp_game: tuple[weakref.ReferenceType[World], str] | None = None
         self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
+        # the launches reserved and not yet admitted by the harbour (`reserve_harbour_mcp`)
+        self._harbour_mcp_waiting: set[str] = set()
         # the regatta's rule (package 44; spec M6 §21): a model whose consent is not on
         # record (no record that proceeds, a re-ask or a drill due) is refused in words,
         # and no consent conversation is begun; the question is put in a game, not a race
@@ -490,9 +501,14 @@ class Desk:
             self._mcp_game = weakref.ref(world), _new_key()
         return self._mcp_game[1]
 
-    def reserve_harbour_mcp(self, station: str, ship: str, model: str) -> str:
+    def reserve_harbour_mcp(
+        self, station: str, ship: str, model: str, admitted: bool = True
+    ) -> str:
         """A launch the player begins from the harbour through a command-line agent: bound
-        to one voyage, station and model, and answered with the key its bridge must show."""
+        to one voyage, station and model, and answered with the key its bridge must show.
+        `admitted` False for a launch the harbour has yet to admit (a door that first
+        reads its program's own report of the session): the game gives such a launch no
+        station, and nothing of the game's, until `admit_harbour_mcp`."""
         with self.lock:
             parent = world = self.world()
             vessel_id = ""
@@ -518,7 +534,14 @@ class Desk:
                 raise DeskError(409, "A model is already taking or holding this station.")
             key = _new_key()
             self._harbour_mcp[key] = parent, station, vessel_id, model
+            if not admitted:
+                self._harbour_mcp_waiting.add(key)
             return key
+
+    def admit_harbour_mcp(self, launch: str) -> None:
+        """The harbour has read the session's first report and it is what was asked."""
+        with self.lock:
+            self._harbour_mcp_waiting.discard(launch)
 
     @staticmethod
     def _check_player_station(parent: World, world: Any, station: str) -> None:
@@ -537,6 +560,7 @@ class Desk:
     def close_harbour_mcp(self, launch: str) -> None:
         with self.lock:
             self._harbour_mcp.pop(launch, None)
+            self._harbour_mcp_waiting.discard(launch)
             seat = self.harbour_mcp_seat(launch)
             if seat is not None and not seat.released:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
@@ -584,6 +608,8 @@ class Desk:
             entry = self._harbour_mcp.get(launch)
             if launch and (door != "mcp" or entry is None or entry[0] is not parent):
                 raise DeskError(409, "This launch has no matching station in this game.")
+            if launch in self._harbour_mcp_waiting:
+                raise DeskError(425, NOT_ADMITTED_WORDS)
             vessel_id = ""
             if ship:
                 # a station on another ship (package 43; spec M6 §20): her own World,
@@ -1119,6 +1145,16 @@ class Desk:
         told = conv.told
         if rec.verdict == consent.LEFT:
             told = "You have left the conversation; it is recorded, and no station is offered."
+            left = conv.harness.agent
+            if left.no_return and seat.world is not None:
+                # `opt_out` with `final`, at the consent question: kept in the game's
+                # log, so that this model is not asked again in this game (the owner's
+                # ruling of 22 December 2026; `harness.barred`)
+                how = left.leavings[-1].by if left.leavings else "the opt_out tool"
+                gave = left.leavings[-1].reason if left.leavings else ""
+                harness_mod.record_final_at_consent(
+                    seat.world, seat.station, seat.model_name, how, gave
+                )
         if seat.door == "mcp" and rec.path is not None:
             told = f"{told} {consent.MCP_OWNER_NOTE.format(where=consent._rel(rec.path))}".strip()
         if told:
@@ -1492,8 +1528,6 @@ class Desk:
                 # a station on another ship (package 43): named with her, and her shape
                 d["station"] = name
                 d["ship"] = getattr(getattr(w, "vessel", None), "name", "")
-                # her id beside her name, so that the door keys the row (nudge 287, (a))
-                d["vessel"] = str(getattr(getattr(w, "vessel", None), "id", "") or "")
                 d["shape"] = getattr(w, "shape", "")
             if h.visiting:
                 # a visitor (package 82b): his own station, his ship and his host

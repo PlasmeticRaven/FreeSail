@@ -52,9 +52,8 @@ from __future__ import annotations
 import functools
 import math
 import random
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator
 from contextlib import contextmanager
-from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -1969,51 +1968,6 @@ def _seen_from_her_deck(world: Any, line: tuple[Any, ...]) -> bool:
     return True
 
 
-# ---------------------------------------------------------------------------
-# What a vessel answers to in a search by name, and what an asker has not had (carried fault
-# 127; the lead's nudge 300). The game reads a ship's own name and her id by design (package
-# 95). At a page's or a station's door an order is read once as the game reads it, and once with
-# the ids and names its deck has not had hidden from every such search: the two readings the
-# same, no sail is named by what the deck could not know, and the order is the game's
-# (`api.sail_keys.door_order`).
-# ---------------------------------------------------------------------------
-
-_NOT_HAD: ContextVar[Mapping[str, bool] | None] = ContextVar("names_not_had", default=None)
-
-
-@contextmanager
-def names_not_had(vessels: Mapping[str, bool]) -> Iterator[None]:
-    """While this stands (in this thread alone), each vessel whose id is a key of `vessels`
-    answers to her id in no search by name, and to her name only where her value says the asker
-    has had it."""
-    token = _NOT_HAD.set(vessels)
-    try:
-        yield
-    finally:
-        _NOT_HAD.reset(token)
-
-
-def id_hidden(vessel_id: str) -> bool:
-    """Whether a search by name passes over a vessel's id now (`names_not_had`)."""
-    hidden = _NOT_HAD.get()
-    return hidden is not None and vessel_id in hidden
-
-
-def name_hidden(vessel_id: str) -> bool:
-    """Whether a search by name passes over a vessel's name now (`names_not_had`)."""
-    hidden = _NOT_HAD.get()
-    return hidden is not None and hidden.get(vessel_id) is False
-
-
-def answers_to(vessel: Any, key: str) -> bool:
-    """Whether a vessel answers to `key` (lower case, the article off): her id or her name, the
-    article and the case disregarded; less what is hidden from the asker (`names_not_had`)."""
-    if key == vessel.id.lower() and not id_hidden(vessel.id):
-        return True
-    name = vessel.name.lower()
-    return key in (name, name.removeprefix("the ")) and not name_hidden(vessel.id)
-
-
 class Vessels:
     """The vessels of one World, ticked once a game minute (`World.tick`; a near-detail
     vessel every second), and what the lookout can see of them."""
@@ -2068,7 +2022,7 @@ class Vessels:
         """A vessel by her id or her name, the article and the case disregarded."""
         key = " ".join(str(words).lower().split()).removeprefix("the ")
         for v in self.vessels:
-            if answers_to(v, key):
+            if key in (v.id.lower(), v.name.lower(), v.name.lower().removeprefix("the ")):
                 return v
         return None
 

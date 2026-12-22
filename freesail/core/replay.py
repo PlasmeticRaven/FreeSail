@@ -226,8 +226,6 @@ def build_world(
     scenario = Scenario.from_dict(data["scenario"])
     ship = ship_factory(data["ship_ref"], scenario) if ship_factory else None
     world = World(seed=data["seed"], scenario=scenario, ship=ship)
-    if data.get("sail_salt"):  # the door's salt (nudge 253); one without is given one later
-        world.__dict__["sail_salt"] = str(data["sail_salt"])
     if placing is not None:
         world.__dict__["_placing"] = placing
     # a replay is running: a recorded entry given late is noted as a parting (package 138),

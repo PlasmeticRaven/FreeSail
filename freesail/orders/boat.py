@@ -62,9 +62,6 @@ BOAT_PLACE = {
 }
 
 _POSITION = re.compile(r"\d+\s*\d*\s*[NS]\b.*\d+\s*\d*\s*[EW]\b", re.I)
-# the words of `pull for` that are the boat's own ship, and the shore
-_OWN_SHIP = ("ship", "our ship", "her", "home", "the ship")
-_SHORE = ("shore", "quay", "land", "the shore", "the quay", "beach")
 # The name the two said her by (the owner's B-9 of 2026-12-05), and `cut the boat adrift` (B-10):
 # the words of the form between its own ("veer the launch astern", "hoist in the long boat",
 # "cut the cutter adrift"); "boat" where none is read.
@@ -154,36 +151,6 @@ def _stroke(ship: Any, oars: Any, stroke: float, said: str) -> Result:
     return "boat.oars", f"{said}{tired}", _data(oars)
 
 
-def sail_said(world: Any, rest: str) -> tuple[Any, Any]:
-    """(another hull, a vessel of the sea) the words of `pull for <ship>` name, the one or the
-    other: a hull by her name (a ship kept awake, a boat); a vessel by her name, else a sail in
-    sight as the lookout names her (package 95: 'pull for the brig on the larboard quarter',
-    'pull for the sail bearing NE')."""
-    from freesail.world import boats
-    from freesail.world.ships import name_hidden
-
-    low = rest.lower().removeprefix("the ").strip(" .")
-    for h in (getattr(world, "hulls", None) or {}).values():
-        if h is world.own or name_hidden(str(getattr(h, "id", "") or "")):
-            continue
-        if boats.hull_name_of(h).lower().removeprefix("the ") == low:
-            return h, None
-    v = world.vessels.find(rest)
-    return None, v if v is not None else sail_in_sight(world, rest)
-
-
-def names_no_sail(rest: str) -> bool:
-    """Whether the words of `pull for` are not a sail's: her own ship, the shore, a position or
-    a point of the compass."""
-    low = rest.lower().removeprefix("the ").strip(" .")
-    return (
-        low in _OWN_SHIP
-        or low in _SHORE
-        or _POSITION.search(rest) is not None
-        or units.parse_compass_point(low) is not None
-    )
-
-
 def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
     """`pull for <mark>`: the coxswain's mark, and the oars out and giving way."""
     from freesail.world import boats
@@ -200,13 +167,13 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
     hull = world.own
     mark: dict[str, Any] = {}
     name = low
-    if low in _OWN_SHIP:
+    if low in ("ship", "our ship", "her", "home", "the ship"):
         own = boats.ship_of(world, hull)
         if own is None:
             raise OrderError("She is no ship's boat: there is no ship to pull for.")
         mark = {"hull": str(own.id)}
         name = f"the {boats.hull_name_of(own)}"
-    elif low in _SHORE:
+    elif low in ("shore", "quay", "land", "the shore", "the quay", "beach"):
         dealings = getattr(hull, "dealings", None)
         found = dealings.nearest(12.0) if dealings is not None else None
         if found is None:
@@ -245,23 +212,30 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
                 f"Pulling {units.format_heading(point)}: the oars out, giving way.",
                 _data(oars),
             )
-        other, v = sail_said(world, rest)
+        other = None
+        for h in (getattr(world, "hulls", None) or {}).values():
+            if h is hull:
+                continue
+            if boats.hull_name_of(h).lower().removeprefix("the ") == low:
+                other = h
+                break
         if other is not None:
-            # her people's words for her (the lead's nudge 290): a name they have had, else
-            # as their lookout makes her out
-            said = boats._called_hull(world, hull, other, rest)
-            mark = {"hull": str(other.id), "name": f"the {said}"}
-            name = f"the {said}"
+            mark = {"hull": str(other.id)}
+            name = f"the {boats.hull_name_of(other)}"
         else:
+            v = world.vessels.find(rest)
+            if v is None:
+                # a sail in sight as the lookout names her (package 95): 'pull for the brig on
+                # the larboard quarter', 'pull for the sail bearing NE'
+                v = sail_in_sight(world, rest)
             if v is None or v.done:
                 raise OrderError(
                     f"No sail or shore answers to {rest!r}; say 'the ship', 'the quay', a sail "
                     "by her name or as the lookout names her ('the brig on the larboard "
                     "quarter'), a point or a position."
                 )
-            said = boats.called(world, hull, v, rest)
-            mark = {"vessel": str(v.id), "name": f"the {said}"}
-            name = f"the {said}"
+            mark = {"vessel": str(v.id), "name": v.name}
+            name = v.name
     oars.pulling_for = mark
     if sailing:
         boats.tick_boat(world)  # the first turn of the helm at once

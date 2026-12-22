@@ -20,15 +20,7 @@ from freesail.orders.errors import OrderError
 from freesail.orders.grammar import Order
 from freesail.orders.prompt import world_of
 
-__all__ = ["execute", "sail_asked"]
-
-
-def sail_asked(order: Order) -> str | None:
-    """The words of the sail the glass is sent to, None for the nearest."""
-    which = " ".join(str(order.object or "").split()).strip(" .") or None
-    if which is not None and which.lower() in ("her", "the sail", "the stranger", "the ship"):
-        return None
-    return which
+__all__ = ["execute"]
 
 
 def execute(ship: Any, order: Order) -> tuple[str, str, dict[str, Any]]:
@@ -36,5 +28,8 @@ def execute(ship: Any, order: Order) -> tuple[str, str, dict[str, Any]]:
     lookout = getattr(world, "lookout", None) if world is not None else None
     if lookout is None:
         raise OrderError("There is no lookout aloft to send the glass to.")
-    text, data = lookout.glass_on(world, sail_asked(order))
+    which = " ".join(str(order.object or "").split()).strip(" .") or None
+    if which is not None and which.lower() in ("her", "the sail", "the stranger", "the ship"):
+        which = None
+    text, data = lookout.glass_on(world, which)
     return "lookout.glass", text, {"verb": order.verb, "level": "reading"} | data
