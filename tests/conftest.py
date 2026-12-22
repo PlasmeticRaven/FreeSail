@@ -197,6 +197,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_replies_placed.py::test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_apart",
         # a visitor from one of two ships of one name, played and loaded (20 s)
         "test_replies_placed.py::test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_name",
+        # two men's notes in the same words, played and loaded (21 to 26 s a case)
+        "test_replies_placed.py::test_truth_7_997_m_a_note_in_the_words_of_anothers_is_its_writers",
         # package 147, step 2: channel-west's level 2 every cell, and its six ports' pieces
         # every 1" sample, against the chart's own land above the highest tide
         "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",

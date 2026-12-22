@@ -9,18 +9,17 @@ one ship's officer's notes went into another's.
 the person's, by the key of `World.person_journals` ("whose"), or a journal of nobody named,
 by the ship it was begun aboard ("of") and its station. A replay writes it there.
 
-**An older save** has neither, but it holds the journals themselves, each ship's by her
-stations: the tick, the kind and the words of a note say which of them it is in
-(`OldNotes`). Which journal of the replay that one is, is settled at its first note, by who
-is aboard, and kept for the rest of the replay whoever goes where. A note in none of them
-was somebody's whose journal the save did not keep; it is given to who acted nearest it, and
-to no journal known to be another's. One that cannot be placed so is left out, and the
-loader says how many were.
+**An older save** has neither. The act a note was in says it: a station's act ends with
+its state, under the name and the ship it had then (`OldNotes._closed_by`), and the journal
+is that station's, aboard, at home or away. Where the replay has not that station, the save
+says it: it holds the journals themselves, each ship's by her stations, and the tick, the
+kind and the words of a note say which of them it is in, so long as that journal has the
+station's name. Where neither says it the note is left out, never given to who was nearest,
+and the loader says how many were.
 """
 
 from __future__ import annotations
 
-import bisect
 from collections import Counter
 from itertools import islice
 from typing import Any
@@ -86,12 +85,13 @@ class OldNotes:
 
     def __init__(self, data: dict[str, Any], station_acts: list[dict[str, Any]]):
         self._acts = station_acts
-        self._acted = _acted(station_acts)
         # the save's journals, each with the names it is under: (the ship's id as an act has
         # it, the station's name)
         self.names: list[set[tuple[str, str]]] = []
         # the note's place in the acts -> its journal, for each note found in one
         self.which: dict[int, int] = {}
+        # the places of the notes that may be in more journals than one
+        self.unsure: set[int] = set()
         notes = [
             (at, _sig(a.get("tick"), a["note"]))
             for at, a in enumerate(station_acts)
@@ -144,37 +144,41 @@ class OldNotes:
         return out
 
     def _dealt(self, notes: list[tuple[int, Any]], journals: list[Counter[Any]]) -> None:
-        """Each note given to the journal that holds it, each entry of a journal to one note.
-        First those only one journal holds, which show the station each journal was begun at
-        (the one its notes name); then the rest, to a journal begun at the note's station,
-        the one of the station whose act the note was in where that is known."""
+        """Each note given to the journal that holds it, each entry of a journal to one note:
+        of a known station's act, to a journal under that station's name and to no other (the
+        same words may stand in another's); else to the only one that holds it, or the only
+        one begun at the note's station."""
         begun: dict[int, str] = {}
-        several = []
+        later = []
         for at, sig in notes:
+            closed_by = (str(self._acts[at].get("ship") or ""), self._closed_by(at))
             held = [n for n, journal in enumerate(journals) if sig in journal]
+            if closed_by[1]:
+                held = [n for n in held if closed_by in self.names[n]]
             if len(held) != 1:
-                several.append((at, sig, held))
+                later.append((at, sig, held))
             elif journals[held[0]][sig] > 0:
                 journals[held[0]][sig] -= 1
                 self.which[at] = held[0]
                 begun.setdefault(held[0], str(self._acts[at].get("station") or ""))
-        for at, sig, held in several:
-            act = self._acts[at]
-            ship, station = str(act.get("ship") or ""), str(act.get("station") or "")
-            left = [n for n in held if journals[n][sig] > 0 and begun.get(n, station) == station]
-            if not left:
-                continue
-            closed_by = self._closed_by(at)
-            n = min(
-                left,
-                key=lambda n: (
-                    (ship, closed_by) not in self.names[n],
-                    (ship, station) not in self.names[n],
-                ),
-            )
-            journals[n][sig] -= 1
-            self.which[at] = n
-            begun.setdefault(n, station)
+        for at, sig, held in later:
+            station = str(self._acts[at].get("station") or "")
+            left = [
+                n
+                for n in held
+                if journals[n][sig] > 0
+                and (
+                    begun[n] == station
+                    if n in begun
+                    else any((_visitor(m) or (m,))[0] == station for _ship, m in self.names[n])
+                )
+            ]
+            if len(left) == 1:
+                journals[left[0]][sig] -= 1
+                self.which[at] = left[0]
+                begun.setdefault(left[0], station)
+            elif held:
+                self.unsure.add(at)
 
     def _closed_by(self, at: int) -> str:
         """The station whose act a note was in: the next that did anything else aboard that
@@ -187,25 +191,24 @@ class OldNotes:
                 return str(a.get("station") or "")
         return ""
 
-    def writer(self, entry: dict[str, Any], at: int) -> str:
-        """The station nearest a note in the acts of those whose own name, or whose name at
-        home, is the journal's: the next in that tick aboard that ship, else the nearest."""
-        near = self._acted.get((str(entry.get("ship") or ""), str(entry.get("station") or "")))
-        if not near:
-            return ""
-        i = bisect.bisect(near, (at, "", 0))
-        after = near[i] if i < len(near) else None
-        if after is not None and after[2] == int(entry.get("tick") or 0):
-            return after[1]
-        return min(near[max(0, i - 1) : i + 1], key=lambda n: abs(n[0] - at))[1]
-
     def journal(self, world: Any, entry: dict[str, Any], at: int) -> Any:
-        station = str(entry.get("station") or "")
+        station, ship = str(entry.get("station") or ""), str(entry.get("ship") or "")
+        # whose journal each is, as far as the replay has come: by the save's journal, and by
+        # the writer (the ship and the name of the station whose act closed the note)
         settled = world_of(world).__dict__.setdefault("_note_books", {})
-        which = self.which.get(at)
+        which, closed_by = self.which.get(at), self._closed_by(at)
         if which in settled:
             return _by_key(world, settled[which], station)
-        for journal in self._may_be(world, entry, at, which):
+        if closed_by:
+            journal = _held_by(world, ship, closed_by, station)
+            if journal is not None:
+                key = journal_key(world, journal)
+                if key is not None:
+                    settled[(ship, closed_by) if which is None else which] = key
+                return journal
+        if which is None and (closed_by or at in self.unsure):
+            return None
+        for journal in self._may_be(world, ship, station, which):
             key = journal_key(world, journal) if journal is not None else None
             if key is None or key in settled.values():
                 continue
@@ -214,43 +217,70 @@ class OldNotes:
             return journal
         return None
 
-    def _may_be(self, world: Any, entry: dict[str, Any], at: int, which: int | None) -> Any:
-        """The replay's journals a note may be in, the likeliest first."""
+    def _may_be(self, world: Any, ship: str, station: str, which: int | None) -> Any:
+        """The replay's journals a note may be in whose writer it has not, the likeliest
+        first: under one of the names the save has that journal by; and of a note in none of
+        them and in nobody's act, the one journal aboard that was begun at its station."""
         from freesail.core import acts
 
-        station, ship = str(entry.get("station") or ""), str(entry.get("ship") or "")
-        names = self.names[which] if which is not None else set()
-        agents = getattr(world, "agents", None) or {}
-        aboard = {
-            name: h.journal
-            for name, h in agents.items()
-            if getattr(getattr(h, "journal", None), "station", None) == station
-        }
-        # held under one of the save's names for it, aboard her or on its own ship
-        yield from (j for name, j in aboard.items() if (ship, name) in names)
-        homes = [
-            (hull, name)
-            for hid, name in sorted(names)
-            if _visitor(name) is None and (hull := acts.hull_by_act_id(world, hid)) is not None
+        if which is None:
+            aboard = {
+                id(j): j
+                for h in (getattr(world, "agents", None) or {}).values()
+                if (j := getattr(h, "journal", None)) is not None and j.station == station
+            }
+            if len(aboard) < 2:
+                yield next(iter(aboard.values()), None) or journal_of(world, station)
+            return
+        names = sorted(self.names[which], key=lambda n: (n[0] != ship, n))
+        for hid, name in names:
+            yield _held_by(world, hid, name, station)
+        for hid, name in names:  # held by nobody in the replay
+            hull = acts.hull_by_act_id(world, hid)
+            if hull is not None and _visitor(name) is None:
+                yield journal_of(hull, name)
+
+
+def _held_by(world: Any, ship: str, name: str, station: str) -> Any:
+    """The journal, begun at `station`, of who has a station's name aboard a ship in the
+    replay: aboard her, or gone from her to another; a visitor's at his home, where the
+    replay never brought him; or the one that lies under the name with nobody there."""
+    from freesail.agents.harness import harnesses_of
+    from freesail.core import acts
+
+    hull = acts.hull_by_act_id(world, ship)
+    found = []
+    if hull is not None:
+        found.append((getattr(hull, "agents", None) or {}).get(name))
+        found += [
+            h
+            for _aboard, h in harnesses_of(world_of(world))
+            if (home := getattr(h, "_home", None)) is not None
+            and home[1].name == name
+            and acts.hull_by_act_id(world, _act_ship(home[0])) is hull
         ]
-        for hull, name in homes:
-            h = (getattr(hull, "agents", None) or {}).get(name)
-            if getattr(getattr(h, "journal", None), "station", None) == station:
-                yield h.journal
-        # by the station whose act it was in, whatever name its person has by the save
-        yield aboard.get(self._closed_by(at))
-        writer = self.writer(entry, at)
-        yield aboard.get(writer)
-        # held by nobody in the replay
-        yield from (journal_of(hull, name) for hull, name in homes)
-        if which is None and not writer:
-            yield from aboard.values()
-        parts = _visitor(writer)
-        if parts is None:
-            yield journal_of(world, station)
-        else:
-            hid = acts.hull_id_named(world, parts[1])
-            yield journal_of(acts.hull_by_act_id(world, hid), parts[0]) if hid is not None else None
+    for h in found:
+        journal = getattr(h, "journal", None)
+        if journal is not None and journal.station == station:
+            return journal
+    parts = _visitor(name)
+    if parts is not None:
+        home_ship = acts.hull_id_named(world, parts[1])
+        return _held_by(world, home_ship, parts[0], station) if home_ship is not None else None
+    if hull is not None:
+        journal = (hull.__dict__.get("agent_journals") or {}).get(name)
+        if journal is None and name == station:
+            journal = journal_of(hull, station)
+        if journal is not None and journal.station == station:
+            return journal
+    return None
+
+
+def _act_ship(hull_id: Any) -> str:
+    """A hull's id as an act has it ("" the game's first)."""
+    from freesail.world.ships import PLAYER_ID
+
+    return "" if str(hull_id) == PLAYER_ID else str(hull_id)
 
 
 def _visitor(name: str) -> tuple[str, str, str] | None:
@@ -266,18 +296,3 @@ def _sig(tick: Any, e: dict[str, Any]) -> tuple[Any, ...]:
         str(e.get("text") or ""),
         str(e.get("by") or ""),
     )
-
-
-def _acted(station_acts: list[dict[str, Any]]) -> dict[tuple[str, str], list[tuple[int, str, int]]]:
-    """Where each station acted: by the ship and the name its journal may have, the places in
-    the list, each with the station's own name and the tick."""
-    from freesail.core import acts
-
-    out: dict[tuple[str, str], list[tuple[int, str, int]]] = {}
-    for k, a in enumerate(station_acts):
-        if any(kind in a for kind in ("order", "line", "state", "seated")):
-            name = str(a.get("station") or "")
-            parts = acts.visitor_parts(name)
-            key = (str(a.get("ship") or ""), parts[0] if parts else name)
-            out.setdefault(key, []).append((k, name, int(a.get("tick") or 0)))
-    return out

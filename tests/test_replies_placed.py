@@ -2267,8 +2267,8 @@ def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_ap
     """My reader's must: a word is kept for the lieutenant at the officer's station, and then
     he has the captain's and a new man the officer's. Both journals were begun at one station
     of one ship, and the new captain's notes went into the new officer's. A note says whose
-    journal it is; in a save from before, the save's own journals say whose. A note in none of
-    them is no other man's: it is left out, and the load says so."""
+    journal it is; in a save from before, the act it was in says whose. A note in nobody's act
+    and in none of the save's journals is no other man's: it is left out, and the load says so."""
     world = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
     late = world.stations.holder(WATCH)
     new = next(p for p in world.people.people if "lieutenant" in p.role and p is not late)
@@ -2306,6 +2306,17 @@ def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_ap
     assert len(odd) == 2
     for a in odd:
         a["note"]["text"] = "In no journal."
+    # in no journal of the save, but each in its writer's act: his
+    path.write_text(json.dumps(old))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert not any("left out" in w for w in report.words), report.words
+    assert _own_books(loaded) == {
+        k: [*entries[:-1], (*entries[-1][:2], "In no journal.")] for k, entries in play.items()
+    }
+    # and in nobody's act either: after the last act of their tick
+    rest = [a for a in old["station_acts"] if a not in odd]
+    last = max(n for n, a in enumerate(rest) if a["tick"] <= odd[0]["tick"])
+    old["station_acts"] = [*rest[: last + 1], *odd, *rest[last + 1 :]]
     path.write_text(json.dumps(old))
     loaded, report = replay.load_report(path, ship_factory)
     assert not any("In no journal." in e[2] for b in _own_books(loaded).values() for e in b)
@@ -2313,6 +2324,118 @@ def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_ap
         "Whose journal 2 of the notes the stations wrote in play were in could not be told from "
         "the save: left out." in report.words
     ), report.words
+
+
+def _writes(who: str, every: str | None = None) -> Any:
+    """A station that writes a note a turn: the first the same words whoever it is, and the
+    rest its own, or `every` one the same."""
+    said = {"n": 0}
+
+    def act(last, turns):
+        if "tool_results" in last:
+            return Reply()
+        said["n"] += 1
+        text = every or f"{who}, note {said['n']}."
+        return Reply(calls=(call("journal", note=text if said["n"] > 1 else "Nothing to report."),))
+
+    return act
+
+
+def _seated(hull: Any, station: Any, act: Any) -> Any:
+    h = Harness(hull, station, Fake([act], loop=True))
+    h.model_name, h.door = "the fake", "runner"
+    h.start()
+    return h
+
+
+def _persons_books(world: Any) -> dict[str, list[tuple[int, str, str]]]:
+    return {
+        name: [(e.tick, e.kind, e.text) for e in j.entries]
+        for name, j in world.person_journals.items()
+        if j.entries
+    }
+
+
+@pytest.mark.parametrize("scene", ["a ship lost", "a prize master", "her officer visits"])
+def test_truth_7_997_m_a_note_in_the_words_of_anothers_is_its_writers(scene, monkeypatch, tmp_path):
+    """My reader's three musts on an older save, whose notes do not say whose they are. Where
+    two men wrote the same words in one tick, the save's journals do not tell them apart, and
+    of a ship that left the sea the save has none: her officer's note took the place of the
+    frigate's officer's, whose later notes then went into the lost man's journal. A prize
+    master's went into the journal of the prize's own officer, and a visitor's were left out.
+    The act a note was in says whose it is, and every man has his own again."""
+    from freesail.core.world import World
+    from freesail.world.crews import release_done
+    from tests.test_between_hulls import _brig_alongside, _run_until
+
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    same = "Nothing to report."
+    ticked, at = World.tick, {}  # what is done to the X in the play and in the replay alike
+
+    def tick(self, *a, **k):
+        done = ticked(self, *a, **k)
+        if self.clock.tick in at:
+            at[self.clock.tick](self)
+        return done
+
+    monkeypatch.setattr(World, "tick", tick)
+    if scene == "a prize master":
+        import tests.test_prizes as prizes
+
+        w = prizes._frigate(7)
+        w.submit("set plain sail")
+        w.submit("heave to")
+        w.world_order('ship: a merchant brig "X" of France at 49 30 N 5 29 W, bound for Brest')
+        w.world_order('ship "X": intent bound for Brest')
+        w.run(61)
+        w.world_order('ship "X": order heave to for a watch')
+        w.stations.bind(WATCH, prizes.P.prize_master(w, prizes.P._doctrine(w.vessels.own)))
+        at[700] = lambda world: prizes.action.strike(
+            world.vessels.find("X").crew, False, "to the frigate"
+        )
+        _seated(w, captain(every, 3600, world=w), _writes("the captain", same))
+        master = _seated(w, officer(every, world=w), _writes("the officer"))
+        _seated(w, lookout(every, world=w), _writes("the lookout", same))
+        w.run(720)
+        w.submit("take possession of her")
+        w.run(1500)
+        assert master.world is not w  # he went to the prize
+    else:
+        w, _b, x = _brig_alongside()
+        always = same if scene == "her officer visits" else None
+        theirs = _seated(x, officer(every, world=x), _writes("the X's officer", always))
+        hers = _seated(w, officer(every, world=w), _writes("the frigate's officer", always))
+        if scene == "a ship lost":
+            w.run(600)
+
+            def lost(world):
+                world.vessels.find("X").done = True
+                release_done(world)
+
+            at[w.clock.tick + 100] = lost
+            w.run(600)
+            assert w.vessels.find("X") is None or w.vessels.find("X").crew is None
+        else:
+            for hull in (w, x):
+                _seated(hull, captain(every, 3600, world=hull), _writes("the captain", same))
+            visitor = w.stations.holder(WATCH)
+            w.submit(f"send the boat to the X with {visitor.name}")
+            _run_until(w, lambda: visitor.hull == x.own.id, 2.0)
+            w.run(900)
+        assert len(theirs.journal.entries) > 1 and len(hers.journal.entries) > 1
+    play = _persons_books(w)
+    assert sum(any(t == "Nothing to report." for _, _, t in b) for b in play.values()) >= 2, play
+    d = _as_form(json.loads(json.dumps(w.save())), "old", "another")
+    for a in d["station_acts"]:
+        for key in ("whose", "of"):
+            (a.get("note") or {}).pop(key, None)
+        (a.get("order") or {}).pop("refused", None)
+    path = tmp_path / "words.json"
+    path.write_text(json.dumps(d))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.road == replay.BY_ACTS
+    assert _persons_books(loaded) == play
+    assert not any("left out" in t or "differ" in t for t in report.words), report.words
 
 
 def test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_name(tmp_path):

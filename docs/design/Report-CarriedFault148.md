@@ -153,10 +153,11 @@ A second road to the same fault was older, and is on the trunk: a visiting capta
 
 Now (`core/note_books.py`):
 - **A save of this build** keeps with each note whose journal it is, as the game keeps them: the person's key (`"whose"`), or for a journal of nobody named the ship it was begun aboard (`"of"`). A replay writes it there and nowhere else.
-- **An older save** has neither, but it holds the journals themselves. A note's tick, kind and words say which of them it is in, each entry of a journal being one note. Two journals that hold the same words (two stations stood down in one tick) are two, unless the acts wrote the words once: then it is one person's, under two names. All this is dealt before the replay begins. Which journal of the replay that one is, is settled at its first note, by the save's names for it, each on its own ship, before anyone else aboard, and kept for the rest of the replay, whoever goes where.
-- **A note in none of the save's journals** belonged to somebody whose journal the save did not keep. It goes to the station that acted nearest it, never to a journal known to be another's. One that cannot be placed is left out, and the load says how many were.
+- **An older save** has neither. The act a note was in says it: a station's act ends with its state, under the name and on the ship it had then, so the next act of that ship in that tick is the writer's own. The note goes into that station's journal: aboard, gone from her to another ship, or at home where a visitor never came in the replay.
+- **Where the replay has not that station,** the save says it: it holds the journals themselves, and a note's tick, kind and words say which of them it is in, so long as that journal is under the writer's name in the save. The same words in another's journal are not his. All this is dealt before the replay begins, each entry of a journal being one note, and whose journal of the replay each is stays settled.
+- **Where neither says it,** the note is left out, never given to who was nearest, and the load says how many were.
 
-My first form of this (dfa24e60) guessed an older note's writer by the acts about it, and named a journal by its station and ship. My reader showed four ways it went wrong (§9.8).
+My first form of this (dfa24e60) guessed an older note's writer by the acts about it, and named a journal by its station and ship. The next two asked the save's journals before the acts. My reader showed nine ways in which these went wrong (§9.8).
 
 ### 9.2 Held, asked of the act's own ship
 
@@ -196,7 +197,8 @@ The second of a name is "<name>#2" by the order the journals are made. In a repl
 - **7-997 g** (slow, four cases): three ships, a captain and an officer held on each, one captain visiting. After a replay every ship's own journals are the play's, entry for entry, and the notes in all are as many as the acts gave. With the boat gone and refused, for a save of today's and one from before, and again after a re-save.
 - **7-997 h:** a station away from its ship is said, dated, its order given, its note in its own journal.
 - **7-997 i:** whose order a line names, and the roll-up, after a checkpoint and beside a game with no such station.
-- **7-997 k** (slow): two journals begun at one station of one ship are told apart, in both forms; a note in no journal is left out and said.
+- **7-997 k** (slow): two journals begun at one station of one ship are told apart, in both forms, in their own words and in the same; a note in nobody's act and in no journal is left out and said.
+- **7-997 m** (slow, three cases): two men write the same words in one tick, one of them of a ship since lost, a prize master, or an officer visiting; in an older save every man has his own notes again.
 - **7-997 l** (slow): a visitor from one of two ships of one name keeps his notes, and nothing is said to part.
 - **7-997 e** now holds too that no visitor's act is carried out, and that the second visitor is said.
 - **7-997 j:** two people of one name, two journals, after a checkpoint too.
@@ -228,7 +230,14 @@ All four are mended by §9.1's present form. The reader's scenes, run again on i
 5. The same words at the same tick in two journals: one got both. Two stations stood down together were enough.
 6. A visitor who wrote his first note aboard his host, before her own captain had written any, in a replay where he never came: his notes went to her captain.
 
-Both are mended: older notes are dealt to the save's journals before the replay begins, and a journal is looked for under its own name on its own ship first. The scenes (I, I3, I4, D1, H) give every journal entry for entry. 7-997 g now has the visitor write first aboard; k has both men write the same words.
+Both were mended (39fbed5a) by dealing older notes to the save's journals before the replay begins. 7-997 g now has the visitor write first aboard; k has both men write the same words.
+
+**My reader a third time,** on 39fbed5a: a save of this build held in every scene. Three more, in older saves only, all where two men write the same words in one tick:
+7. A ship that left the sea has no journals in the save. Her officer's note took the entry of the frigate's officer's, and the frigate's officer's later notes then went into the lost man's journal.
+8. A prize master's notes went into the journal of the prize's own officer.
+9. A visitor's notes were left out, and said so, with his harness aboard under his own name.
+
+The three have one cause: the save's journals were asked first, and they cannot tell apart men who wrote alike. The act a note was in is now asked first, as the reader proposed, and the save's journals only where the replay has not that station. What was a guess (the station that acted nearest, the first journal left of several) is gone. 7-997 m holds the three; all its cases fail on 39fbed5a.
 
 Rows no truth holds, the reader's plants: a note's own "whose" (an older save's road finds the same journal in every scene of the truths); the preference for the order that names the visitor; the settled journals carried to the copy a load to a tick runs on.
 
