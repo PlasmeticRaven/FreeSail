@@ -116,6 +116,21 @@ pilot:
     anchorage: "Anchor over against the cove in the middle of the isle, in three brasses at low water of the springs, some sixteen feet, on sand, sheltered from the sea by the island; a ship drawing above ten feet lies here at the neaps, not at the springs. The harbour of Roscoff dries at low water and is for vessels that take the ground; a ship lies in the road."
     tide: "The tide sets west a quarter south and east a quarter north through the channel; it is high water at the Isle of Bas about five o'clock at full and change, and the springs rise three and twenty feet. Take the western passage on the flood."
 
+# The channel's two passages, as marks to read and not yet to plan by (package 147, step 2b-ii;
+# the lead's ruling of 2026-12-17). A captain bound here still comes to the outer road and stands
+# straight in to the anchorage, which is the western passage; no captain takes the eastern (the
+# rules captains' reading of draught and tide is carried fault 149). The eastern runs from the
+# road by the neck, south of the English Castle and north of the Pierre Blanche, to the open
+# water toward the bay of Morlaix, laid where the chart's bed is lowest in five marks.
+tracks:
+  western: [batz-western-entrance, batz-road]
+  eastern: [batz-road, 48 44.19 N 3 59.90 W, 48 44.04 N 3 59.30 W, 48 43.96 N 3 58.60 W, 48 44.10 N 3 58.15 W, 48 44.04 N 3 57.00 W]
+# Each one's least depth at the chart's datum (tests/test_ports.py holds it to the chart's), and
+# its tide; below nothing is ground that dries.
+track_notes:
+  western: {least_m: 3.6, tide: "at every tide, for a ship the road will hold (Faden p. 46: 'the western passage is easier than the eastern')"}
+  eastern: {least_m: -1.2, tide: "for the tide only (Faden p. 45: 'at high water you have 7 or 8 fathoms, but at low tide there is no passing at all'); the ground dries on the way, so not before half flood, and a ship of any draught waits for the top of the springs"}
+
 tide:
   establishment: Morlaix         # the epitome's nearest row (data/tides/establishments.yaml has no Roscoff; Morlaix 5h 15m, Norie's 'a quarter past five' for Roscou)
   enter_on: flood

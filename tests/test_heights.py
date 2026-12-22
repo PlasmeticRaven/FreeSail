@@ -1416,12 +1416,14 @@ CW_BOUNDS = {"south": 48.0, "north": 51.0, "west": -7.0, "east": -3.0}
 # each piece's samples held, re-recorded by package 147's step 4 (the fill raised: more low land
 # above the tide) (old: falmouth 653,359, plymouth 227,742, brest 424,597, st-marys 16,919, roscoff
 # 498,387, dartmouth 305,415)
+# since package 147's step 2b-ii (before it: falmouth 656,588, plymouth 232,081,
+# brest 432,096, st-marys 20,616, roscoff 510,175)
 CW_PORTS = {
-    "falmouth": ({"south": 50.02, "north": 50.27, "west": -5.22, "east": -4.90}, 656_588),
-    "plymouth": ({"south": 50.28, "north": 50.42, "west": -4.28, "east": -4.05}, 232_081),
-    "brest": ({"south": 48.25, "north": 48.42, "west": -4.85, "east": -4.40}, 432_096),
-    "st-marys": ({"south": 49.85, "north": 49.99, "west": -6.42, "east": -6.22}, 20_616),
-    "roscoff": ({"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78}, 510_175),
+    "falmouth": ({"south": 50.02, "north": 50.27, "west": -5.22, "east": -4.90}, 656_719),
+    "plymouth": ({"south": 50.28, "north": 50.42, "west": -4.28, "east": -4.05}, 234_234),
+    "brest": ({"south": 48.25, "north": 48.42, "west": -4.85, "east": -4.40}, 430_540),
+    "st-marys": ({"south": 49.85, "north": 49.99, "west": -6.42, "east": -6.22}, 20_625),
+    "roscoff": ({"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78}, 513_016),
     "dartmouth": ({"south": 50.30, "north": 50.50, "west": -3.66, "east": -3.42}, 308_827),
 }
 
@@ -1434,6 +1436,7 @@ RECORDS_CW = {
     "royal-william-yard": (576, 189, 25.3, 17.6, 11.1),
     "cattewater-east-works": (18697, 4795, 103.7, 103.7, 29.8),
     "brest-town-roofs": (35225, 12545, 112.1, 103.5, 23.0),
+    "ile-longue-base": (4081, 733, 40.7, 38.9, 12.8),  # 2b-ii's own
     "bloscon-terminal": (990, 194, 20.9, 19.7, 13.4),
 }
 
@@ -1454,9 +1457,10 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
     spec = manifest["regions"][CW]["heights"]
     piece = spec["pieces"][CW]
     assert piece["layers"] == ["2"] and piece["box"] == CW_BOUNDS
-    # 4,123,471 bytes since package 147's step 4 (the fill raised: more low land above the tide);
-    # 4,106,676 since 2b-i's seam mend, 4,106,681 before
-    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_123_471
+    # 4,123,029 bytes since package 147's step 2b-ii (rivers cut, made ground back to water);
+    # 4,123,471 since step 4 (the fill raised: more low land above the tide), 4,106,676 since
+    # 2b-i's seam mend, 4,106,681 before
+    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_123_029
     layer = [x for x in cw.heights if x.key == "2"][0]
     top = bh.highest_tide_grid(CW_BOUNDS)
     n = HEIGHT_TILE_CELLS
@@ -1479,9 +1483,9 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
         assert (want == got).all(), (t["name"], int((want != got).sum()))
         held += int(got.sum())
         above += int(want.sum())
-    # 3,392,903 since package 147's step 4 (the fill raised: more low land above the tide);
-    # 3,374,741 before
-    assert held == above == piece["figures"]["2"]["held"] == 3_392_903
+    # 3,392,353 since package 147's step 2b-ii; 3,392,903 since step 4 (the fill raised: more
+    # low land above the tide), 3,374,741 before
+    assert held == above == piece["figures"]["2"]["held"] == 3_392_353
 
 
 def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at_one_second(
@@ -1498,9 +1502,10 @@ def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at
     assert {k: (v["box"], v["layers"]) for k, v in pieces.items()} == {
         k: (box, ["1s"]) for k, (box, _) in CW_PORTS.items()
     }
-    # 2,237,599 bytes since package 147's step 4 (the fill raised: more low land above the tide);
-    # 2,212,270 since 2b-i (the marks' ground held, the seam mended), 2,206,067 before
-    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_237_599
+    # 2,247,375 bytes since package 147's step 2b-ii (the ports' high shores held, their rivers
+    # cut); 2,237,599 since step 4 (the fill raised: more low land above the tide), 2,212,270
+    # since 2b-i (the marks' ground held, the seam mended), 2,206,067 before
+    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_247_375
     layer = [x for x in cw.heights if x.key == "1s"][0]
     rng = np.random.default_rng(970)
     for name, (box, held) in CW_PORTS.items():
@@ -1788,7 +1793,8 @@ def test_truth_7_975_heads_and_summits_stand_at_their_sources_heights_in_both_la
 # the exceptions' means are the model's own: nothing outside a work's area is lowered
 # Re-recorded by package 147's step 4 (the fill raised: more low land above the tide): each work's
 # area, ring and exceptions hold more samples where the raised fill made low ground land above the
-# tide (old beside new in the step's report)
+# tide; and by its step 2b-ii (the ports' high shores held, the made ground back to water), the
+# mean without the works measured again on the samples now held (old beside new in the reports)
 WORKS_BY_VALUE = {
     "escombreras-tanks": ("cartagena", {"area": (6643, 53.253), "ring": (19805, 102.311)}, 53.841),
     "escombreras-west-block": ("cartagena", {"area": (210, 5.716), "ring": (10972, 96.517)}, 7.685),
@@ -1803,28 +1809,35 @@ WORKS_BY_VALUE = {
         14.412,
     ),
     # 2b-i: Pendennis's headland held, 373 of its samples in the exception (77 before, 26.808)
-    # and 84 north of it in the docks' area, which the works lower (793 before, 23.289): the
-    # body's water north of 50.150 N is the docks' made ground, the waterfront 2b-ii judges
+    # and 84 north of it in the docks' area, which the works lower (793 before, 23.289). 2b-ii:
+    # the docks' made ground north of 50.1508 N is water again, and the high ground the town's
+    # shore holds within the area comes in
     "falmouth-docks": (
         "falmouth",
-        {"area": (1099, 21.927), "ring": (13184, 42.583), "except": (471, 39.553)},
-        23.866,
+        {"area": (1321, 23.468), "ring": (14108, 42.545), "except": (473, 39.591)},
+        23.844,
     ),
-    "plymouth-town-roofs": ("plymouth", {"area": (19372, 37.166), "ring": (31107, 52.573)}, 37.973),
-    "royal-william-yard": ("plymouth", {"area": (103, 7.165), "ring": (4871, 50.194)}, 7.65),
+    "plymouth-town-roofs": ("plymouth", {"area": (19261, 37.365), "ring": (31951, 51.86)}, 37.78),
+    "royal-william-yard": ("plymouth", {"area": (223, 13.958), "ring": (5122, 49.111)}, 15.91),
     "cattewater-east-works": (
         "plymouth",
-        {"area": (16574, 27.138), "ring": (40568, 56.753)},
-        28.446,
+        {"area": (15828, 28.26), "ring": (40419, 57.03)},
+        29.052,
     ),
     # 2b-i: the naval port's trim held by the Penfeld, 647 more samples in the arsenal's
     # exception (7,766 before, 37.435)
     "brest-town-roofs": (
         "brest",
-        {"area": (34281, 66.537), "ring": (28492, 62.586), "except": (8599, 38.351)},
-        68.235,
+        {"area": (33130, 68.516), "ring": (27527, 64.431), "except": (8474, 38.798)},
+        69.261,
     ),
-    "bloscon-terminal": ("roscoff", {"area": (160, 17.184), "ring": (5900, 25.573)}, 17.354),
+    # 2b-ii's: the island inside Bellin's outline, the base's sheds lowered
+    "ile-longue-base": (
+        "brest",
+        {"area": (739, 25.325), "ring": (4778, 31.639)},
+        27.045,
+    ),
+    "bloscon-terminal": ("roscoff", {"area": (209, 17.789), "ring": (6222, 25.197)}, 18.208),
 }
 
 
@@ -1886,18 +1899,18 @@ def test_truth_7_976_every_work_lowers_its_own_area_and_nothing_outside_it(chart
 # Every heights tile by its held samples and the mean of what it holds (m): a tile scaled,
 # shifted or rebuilt with other values fails by its mean, and a mask moved by its count.
 # Channel-west's 60 tiles of 75 re-recorded by package 147's step 4 (the fill raised: more low land
-# above the tide) (the step's report lists them old beside new)
+# above the tide), 20 again by its step 2b-ii (each step's report lists them old beside new)
 TILES_BY_VALUE = {
     "1s/134752_-3392": (4947, 91.89),
     "1s/134752_-3904": (2829, 39.6),
     "1s/135264_-3392": (13689, 80.03),
     "1s/135264_-3904": (61011, 78.46),
-    "1s/173664_-16192": (66962, 55.57),
-    "1s/173664_-16704": (116301, 53.79),
+    "1s/173664_-16192": (66912, 55.6),
+    "1s/173664_-16704": (116931, 53.66),
     "1s/173664_-17216": (69767, 47.83),
     "1s/173664_-17728": (16, 7.76),
-    "1s/174176_-16192": (40029, 63.99),
-    "1s/174176_-16704": (70024, 60.78),
+    "1s/174176_-16192": (37919, 67.0),
+    "1s/174176_-16704": (69998, 60.8),
     "1s/174176_-17216": (67520, 72.47),
     "1s/174176_-17728": (1477, 37.26),
     "1s/174688_-13632": (10500, 85.53),
@@ -1905,33 +1918,33 @@ TILES_BY_VALUE = {
     "1s/174688_-14656": (208638, 67.33),
     "1s/175200_-13632": (3184, 74.86),
     "1s/175200_-14144": (34591, 58.38),
-    "1s/175200_-14656": (58123, 28.98),
-    "1s/179296_-22848": (10518, 25.14),
+    "1s/175200_-14656": (60964, 28.51),
+    "1s/179296_-22848": (10527, 25.13),
     "1s/179296_-23360": (837, 14.78),
     "1s/179808_-18240": (1410, 28.49),
-    "1s/179808_-18752": (118742, 77.44),
+    "1s/179808_-18752": (118902, 77.38),
     "1s/179808_-19264": (9920, 71.0),
     "1s/179808_-22848": (7578, 19.01),
     "1s/179808_-23360": (1683, 17.31),
-    "1s/180320_-17728": (9569, 78.66),
-    "1s/180320_-18240": (94986, 47.16),
-    "1s/180320_-18752": (240735, 93.19),
+    "1s/180320_-17728": (9593, 78.52),
+    "1s/180320_-18240": (94880, 47.47),
+    "1s/180320_-18752": (241461, 93.14),
     "1s/180320_-19264": (20480, 144.86),
     "1s/180832_-13120": (77605, 104.42),
     "1s/180832_-13632": (14784, 120.21),
-    "1s/180832_-14656": (20318, 59.71),
-    "1s/180832_-15168": (59661, 56.0),
-    "1s/180832_-15680": (28795, 60.63),
+    "1s/180832_-14656": (20347, 59.68),
+    "1s/180832_-15168": (60218, 56.1),
+    "1s/180832_-15680": (28982, 60.41),
     "1s/180832_-17728": (12549, 68.75),
-    "1s/180832_-18240": (70365, 51.8),
+    "1s/180832_-18240": (69692, 52.31),
     "1s/180832_-18752": (72192, 93.31),
     "1s/180832_-19264": (5640, 128.52),
     "1s/181344_-12608": (3188, 45.77),
     "1s/181344_-13120": (187738, 75.15),
     "1s/181344_-13632": (25512, 67.97),
     "1s/181344_-14656": (13013, 66.84),
-    "1s/181344_-15168": (75556, 54.21),
-    "1s/181344_-15680": (34738, 47.82),
+    "1s/181344_-15168": (77082, 53.79),
+    "1s/181344_-15680": (34592, 48.46),
     "2/133728_-4416": (866, 72.42),
     "2/135264_-4416": (8238, 78.97),
     "2/172128_-12096": (124416, 183.3),
@@ -1942,7 +1955,7 @@ TILES_BY_VALUE = {
     "2/173664_-12096": (221184, 194.6),
     "2/173664_-13632": (262140, 166.37),
     "2/173664_-15168": (258326, 131.57),
-    "2/173664_-16704": (200708, 65.76),
+    "2/173664_-16704": (200307, 65.86),
     "2/173664_-18240": (42549, 55.63),
     "2/173664_-19776": (1963, 26.4),
     "2/175200_-12096": (88868, 63.47),
@@ -1952,10 +1965,10 @@ TILES_BY_VALUE = {
     "2/178272_-22848": (1086, 24.72),
     "2/178272_-24384": (105, 14.01),
     "2/179808_-13632": (39595, 97.88),
-    "2/179808_-15168": (46658, 72.4),
+    "2/179808_-15168": (46604, 72.48),
     "2/179808_-16704": (18351, 81.24),
-    "2/179808_-18240": (80148, 78.88),
-    "2/179808_-19776": (141753, 87.64),
+    "2/179808_-18240": (80079, 78.94),
+    "2/179808_-19776": (141727, 87.66),
     "2/179808_-21312": (36838, 120.23),
     "2/179808_-22848": (854, 18.63),
     "2/179808_-24384": (194, 16.77),
@@ -2040,17 +2053,26 @@ def test_truth_7_1004_a_height_tile_moves_the_stamp_by_its_line_in_the_manifest(
     assert world_mod.fingerprint_of(root) != first  # the manifest rebuilt moves the stamp
 
 
-# The marks' ground (package 147, 2b-i; the lead's rulings of 2026-12-17, 21:24 and 21:32, and
-# of 2026-12-18, 03:25): each body or trim of data/charts/ground/channel-west.yaml by its cells
+# The marks' ground (package 147, 2b-i; the lead's rulings of 2026-12-17, 21:24 and 21:32, of
+# 2026-12-18, 03:25, and for 2b-ii of 2026-12-22, 00:00 and 00:03): each body, trim, outline and
+# shore of data/charts/ground/channel-west.yaml by its cells. Beside 2b-i's: Pendennis 2,181 (the
+# docks' flat under it is water again), the Garrison 3,195, Brest's castle 1,674, the naval port
+# 11,878 and the quays 1,154; the other five are 2b-ii's own
 GROUND_CW = {
-    "pendennis-headland": 2181,
+    "pendennis-headland": 1828,
     "drakes-island": 203,
-    "the-garrison": 3195,
-    "brest-chateau": 1674,
-    "brest-naval-port-trim": 11878,
-    "brest-quays-trim": 1154,
+    "the-garrison": 2933,
+    "brest-chateau": 1397,
+    "brest-naval-port-trim": 13770,
+    "brest-quays-trim": 1208,
+    "brest-st-marc-trim": 3316,
     "crow-bar-trim": 336,
+    "ile-longue": 3184,
+    "roscoff-shore": 12161,
+    "falmouth-shore": 16035,
+    "plymouth-shore": 19201,
 }
+GROUND_LAND_KINDS = ("bodies", "trims", "outlines", "shores")
 # Each mark on its ground: (its feature, its body, the feature's point, the radius read, the
 # band of its source's figure above the chart's datum, and the 1" layer's highest within the
 # radius, held within 0.2 m)
@@ -2058,14 +2080,15 @@ MARKS_CW = (
     # Imray 1874 p. 88: "Pendennis castle ... stands on an elevation of 233 feet above high
     # water" (71.0 m), and the highest tide there 6.0 m over the datum: 77.0 m, the band 15 m
     # under to 10 m over it (the surface model's 30 m cells round the castle's crown down);
-    # its point stands 150 m south-west of the keep, in its body, so its ground is read to 300 m
-    ("pendennis-castle", "pendennis-headland", (50.14631, -5.04966), 300.0, (62.0, 87.0), 65.2),
+    # its point is the keep's since 2b-ii (it stood 230 m to the west, read to 300 m: 65.2)
+    ("pendennis-castle", "pendennis-headland", (50.1472, -5.0468), 150.0, (62.0, 87.0), 65.2),
     # No source names a height for the next three (the pilots in docs/references give none,
     # and the reader's pages none, 2026-12-18): the band's floor is the state, ground fifteen
     # metres or more over the highest tide (a hill a seaman knows, not a rock awash); its roof
     # the features' own figure, the mean level's raise and ten metres (a JUDGEMENT, said so)
     ("drakes-island", "drakes-island", (50.3554, -4.1535), 150.0, (21.1, 33.2), 29.6),
-    ("star-castle", "the-garrison", (49.9125, -6.3225), 150.0, (21.2, 53.2), 50.0),
+    # the Star Castle's point stood 340 m to the south on the Garrison's crown (50.0 there)
+    ("star-castle", "the-garrison", (49.9153, -6.3206), 150.0, (21.2, 53.2), 45.7),
     ("brest-castle", "brest-chateau", (48.3825, -4.4945), 150.0, (22.7, 54.1), 40.1),
 )
 
@@ -2080,10 +2103,11 @@ def test_truth_7_1000_the_four_marks_stand_on_their_ground_and_the_trims_on_old_
     (the highest tide and a decimetre, rule 4) and no cell is listed twice; each mark's point
     is land in the depth chart, held by the heights, its highest ground within the band of
     its source; the two features moved to their marks and the Plymouth patch's checkpoint on
-    the island, each old point now water or foreshore away from its mark."""
+    the island, each old point off its mark: Brest's foreshore, Drake's Island's the high
+    ground of Stonehouse, which was drowned till 2b-ii."""
     bh = _tool("build_heights")
     doc = yaml.safe_load((CHARTS / "ground" / "channel-west.yaml").read_text(encoding="utf-8"))
-    entries = (doc.get("bodies") or []) + (doc.get("trims") or [])
+    entries = [e for kind in GROUND_LAND_KINDS for e in doc[kind]]
     spec = yaml.safe_load((CHARTS / "manifest.yaml").read_text(encoding="utf-8"))["regions"][CW]
     assert {e["id"]: e["cells"] for e in entries} == GROUND_CW
     assert spec["ground"] == {"file": "ground/channel-west.yaml", "cells": GROUND_CW}
@@ -2094,8 +2118,9 @@ def test_truth_7_1000_the_four_marks_stand_on_their_ground_and_the_trims_on_old_
         cells = [(r, c) for r, a, b in e["runs"] for c in range(a, b + 1)]
         assert len(cells) == e["cells"] and not seen & set(cells), e["id"]
         seen |= set(cells)
-        rows = np.array([r for r, _ in cells])
-        cols = np.array([c for _, c in cells])
+        # the tide's grid is asked by rows and columns, and read at each cell's own
+        rows, i = np.unique([r for r, _ in cells], return_inverse=True)
+        cols, j = np.unique([c for _, c in cells], return_inverse=True)
         lats = (rows + 0.5) * 0.5 / 3600 - 90
         lons = (cols + 0.5) * 0.5 / 3600 - 180
         box = {
@@ -2104,7 +2129,7 @@ def test_truth_7_1000_the_four_marks_stand_on_their_ground_and_the_trims_on_old_
             "west": float(lons.min()) - 0.01,
             "east": float(lons.max()) + 0.01,
         }
-        floor = np.round((bh.highest_tide_grid(box).sample(lats, lons) + 0.1) * 10) / 10
+        floor = np.round((bh.highest_tide_grid(box).sample(lats, lons) + 0.1) * 10)[i, j] / 10
         got = np.array([level.value(int(r), int(c)) for r, c in cells], dtype=float)
         assert np.all(np.abs(got - floor) <= 0.051), (e["id"], float(np.max(np.abs(got - floor))))
     features = {
@@ -2130,11 +2155,12 @@ def test_truth_7_1000_the_four_marks_stand_on_their_ground_and_the_trims_on_old_
     garrison = [(r, c) for r, a, b in bodies["the-garrison"]["runs"] for c in range(a, b + 1)]
     assert max((c + 0.5) * 0.5 / 3600 - 180 for _, c in garrison) < -6.3125
     assert min((r + 0.5) * 0.5 / 3600 - 90 for r, _ in garrison) > 49.9080
-    # the two moved: each old point is foreshore under the highest tide, which the heights
-    # hold no height for, 430 m and 250 m off its mark
-    for lat, lon in ((50.36211, -4.16060), (48.38294, -4.49824)):
-        held = cw.land_height_at(Position(lat, lon))
-        assert held is not None and math.isnan(held), (lat, lon, held)
+    # the two moved: Brest's old point is foreshore under the highest tide, which the heights
+    # hold no height for, 250 m off its mark; Drake's Island's, 900 m off, is Stonehouse's shore
+    held = cw.land_height_at(Position(48.38294, -4.49824))
+    assert held is not None and math.isnan(held), held
+    stonehouse = Position(50.36211, -4.16060)
+    assert cw.elevation_at(stonehouse) > 0.0 and abs(cw.land_height_at(stonehouse) - 12.7) <= 0.2
     plymouth = yaml.safe_load(
         (CHARTS / "overrides" / "channel-west" / "plymouth-cawsand.yaml").read_text(
             encoding="utf-8"

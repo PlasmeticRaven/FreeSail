@@ -18,6 +18,14 @@ works: positions, depths, heights, names and their words of direction, transcrib
 hand. The scans the facts were read from belong to the libraries that made them, under their own
 terms; none is distributed here. A transcription names its work and its scan in its file.
 
-**What the credits section shows.** The attribution's last sentence: "The period features and
+**The tides' period works.** The master's tide tables and the period's words on the streams
+(`data/tides/establishments.yaml`, `data/tides/streams.yaml`) are taken the same way from Steel
+(1794), Moore (1799), Bowditch (1802), Whewell (1833) and the works named beside each figure, all
+published before 1900; their entry in the manifest is `period_tides`, under the same licence.
+
+**What the credits section shows.** The attribution's last sentences: "The period features and
 patches are transcribed from the charts and pilots named in data/charts/features and
-data/charts/overrides, out of copyright by their age; their scans are not distributed here."
+data/charts/overrides, out of copyright by their age; their scans are not distributed here. The
+master's tide tables and the period's words on the streams are taken from Steel (1794), Moore
+(1799), Bowditch (1802), Whewell (1833) and the works named in data/tides, out of copyright by
+their age."

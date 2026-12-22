@@ -4,7 +4,7 @@ model by the lead's rules and written as data for the depth build to apply
 (`data/charts/ground/<region>.yaml`; `tools/build_charts.py`, `load_ground` and
 `apply_ground`).
 
-Two kinds, each named in the file with its rule's terms:
+Four kinds of land, each named in the file with its rule's terms:
 
 - A BODY holding a mark of the period (`bodies`): the cells the chart holds under the world's
   highest tide where the model's ground (works out, raised by the mean level to the chart's
@@ -21,13 +21,30 @@ Two kinds, each named in the file with its rule's terms:
   through such cells) to such ground outside the polygon: the hillside going on, not a roof
   standing alone on made ground (the lead's ruling of 2026-12-17, 21:24).
 
-A cell of either kind becomes land at the highest tide and a decimetre (the build's floor,
+- An OUTLINE of the period's own (`outlines`): an island as its sheet draws it, every cell
+  within, where later works have made ground about it and the model cannot tell the two apart
+  (Île Longue; the lead's ruling of 2026-12-17, 21:54).
+
+- A SHORE (`shores`): a harbour's high ground the chart holds under the highest tide, by a
+  trim's own terms (five metres and more over that tide, opened by 45 m), wherever it stands
+  (the lead's rule of 2026-12-17, 21:15: the high ground needs no sheet; ground lower than
+  that is land only where a sheet the period drew shows it, and stays as it is).
+
+And one that is water: a way's BED (`waters`), for each of the overrides' `ways`: the cells
+the model has under the highest tide abreast of the way (`tools/build_charts.py`,
+`apply_ways`). Water that a body, a trim or an outline would shut in goes with it (`shut_in`).
+
+A cell of the first four becomes land at the highest tide and a decimetre (the build's floor,
 rule 4): the heights layer then holds its ground; the depth tiles never hold the model's
 height. The cells are written as runs of global level-3 cells (`[row, first column, last
 column]`, 0.5" cells counted from 90 S and 180 W), so that the build needs no land model.
-Deriving them again reads the cells already listed as water, as they were before them.
+They are derived from the chart as it stands without them, so a derivation is three steps:
 
+    python tools/build_charts.py --region channel-west ... --no-ground
     python tools/marks_ground.py --region channel-west --cache <the model's tiles>
+    python tools/build_charts.py --region channel-west ...
+
+The file is the same whatever it held before.
 """
 
 from __future__ import annotations
@@ -35,7 +52,6 @@ from __future__ import annotations
 import argparse
 import math
 import sys
-from collections import deque
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +70,8 @@ import dem_reader  # noqa: E402
 from freesail.world.chart import Tile  # noqa: E402
 
 LEVEL = 3
+# the ground file's entries that are land, in the order they are derived and applied
+GROUND_KINDS = bc.GROUND_KINDS
 CELL_SEC = 0.5
 # a body: the model's ground this far or more over the highest tide
 BODY_OVER_TIDE_M = 1.0
@@ -94,20 +112,45 @@ def cells_of(runs: list[list[int]]) -> int:
 
 
 def _flood(mask: np.ndarray, seeds: np.ndarray, eight: bool) -> np.ndarray:
-    """The cells of `mask` joined to the seed cells (a boolean array of the same shape)."""
-    out = seeds & mask
-    q = deque(zip(*np.nonzero(out), strict=True))
-    steps = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-    if eight:
-        steps += [(-1, -1), (-1, 1), (1, -1), (1, 1)]
-    rows, cols = mask.shape
-    while q:
-        i, j = q.popleft()
-        for di, dj in steps:
-            u, v = i + di, j + dj
-            if 0 <= u < rows and 0 <= v < cols and mask[u, v] and not out[u, v]:
-                out[u, v] = True
-                q.append((u, v))
+    """The cells of `mask` joined to any of `seeds` through it, four ways or eight: by the runs
+    of each row, joined where they touch the row's before."""
+    reach = 1 if eight else 0
+    parent: list[int] = []
+
+    def root(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    runs: list[tuple[int, int, int]] = []  # (row, first, past the last)
+    before: list[tuple[int, int, int]] = []  # the last row's: (first, past the last, its run)
+    for i in range(mask.shape[0]):
+        edge = np.diff(np.concatenate(([0], mask[i].view(np.int8), [0])))
+        now = []
+        k = 0
+        for a, b in zip(
+            np.flatnonzero(edge == 1).tolist(), np.flatnonzero(edge == -1).tolist(), strict=True
+        ):
+            me = len(parent)
+            parent.append(me)
+            runs.append((i, a, b))
+            while k < len(before) and before[k][1] + reach <= a:
+                k += 1
+            n = k
+            while n < len(before) and before[n][0] < b + reach:
+                one, two = root(before[n][2]), root(me)
+                if one != two:
+                    parent[max(one, two)] = min(one, two)
+                n += 1
+            now.append((a, b, me))
+        before = now
+    from_seeds = mask & seeds
+    held = {root(n) for n, (i, a, b) in enumerate(runs) if from_seeds[i, a:b].any()}
+    out = np.zeros(mask.shape, dtype=bool)
+    for n, (i, a, b) in enumerate(runs):
+        if root(n) in held:
+            out[i, a:b] = True
     return out
 
 
@@ -153,23 +196,39 @@ class Harbour:
             "west": self.lon_sec[0] / 3600,
             "east": self.lon_sec[-1] / 3600,
         }
+        cl, co = np.meshgrid(self.lat_sec, self.lon_sec, indexing="ij")
+        self.top = bh.at_points(bh.highest_tide_grid(box), cl / 3600, co / 3600)
+        # the ground is derived from the chart as it stands without it: a cell listed before and
+        # not now would else be read as water it may never have been (step 2b-ii)
+        floor = np.rint((self.top + FLOOR_OVER_TIDE_M) * 10.0) / 10.0
+        applied = self.listed & (np.abs(self.el - floor) <= 0.051)
+        if applied.sum() > self.listed.sum() / 2:
+            raise SystemExit(
+                f"{region}, {hid}: the tiles hold the marks' ground already; build them first with "
+                "tools/build_charts.py --region ... --no-ground, then derive, then build"
+            )
         mosaic = dem_reader.DemMosaic.read(
             [cache / f"{n}.tif" for n in sorted(bh.tiles_met(box)) if (cache / f"{n}.tif").exists()]
         )
         g, _ = bh.build_ground(mosaic, box, bh.load_works(region))
-        cl, co = np.meshgrid(self.lat_sec, self.lon_sec, indexing="ij")
         raise_m = bh.at_points(bc.mean_level_grid(box), cl / 3600, co / 3600)
         self.ground = g.sample(cl, co) + raise_m
-        self.top = bh.at_points(bh.highest_tide_grid(box), cl / 3600, co / 3600)
-        # a listed cell the tiles already hold at the ground's floor was the chart's water
-        # under the tide before it (the derivation reads the chart as it stood before its ground)
-        floor = np.rint((self.top + FLOOR_OVER_TIDE_M) * 10.0) / 10.0
-        applied = self.listed & (np.abs(self.el - floor) <= 0.051)
-        self.el[applied] = -0.1
-        self.water = np.isfinite(self.el) & (self.el <= 0.0)
+        # the chart's water: what the tide covers at its half, the sea bed and the ground that
+        # dries under the mean level. GEBCO's fill was raised by that level (step 4), and the
+        # headlands it had drowned to the datum stand there now as drying ground
+        self.water = np.isfinite(self.el) & (self.el <= raise_m)
         self.cl, self.co = cl / 3600, co / 3600
         self.cell_ns = CELL_SEC * bc.M_PER_SEC_LAT
         self.cell_ew = self.cell_ns * math.cos(math.radians(float(self.cl.mean())))
+
+    def mask_of(self, runs: list[list[int]]) -> np.ndarray:
+        """A list of runs as a mask over the harbour's cells."""
+        out = np.zeros(self.el.shape, dtype=bool)
+        for r, a, b in runs:
+            i, lo, hi = r - self.row0, max(a - self.col0, 0), min(b - self.col0, out.shape[1] - 1)
+            if 0 <= i < out.shape[0] and lo <= hi:
+                out[i, lo : hi + 1] = True
+        return out
 
     def cell(self, lat: float, lon: float) -> tuple[int, int]:
         return (
@@ -188,7 +247,7 @@ def body(h: Harbour, entry: dict[str, Any], sea: np.ndarray) -> np.ndarray:
     Hugh Town to Peninnis, before this rule), and land joins no second body of water."""
     over = np.nan_to_num(h.ground - h.top, nan=-50.0)
     wet = h.water & (over >= BODY_OVER_TIDE_M) & ~sea
-    low = np.isfinite(h.el) & (h.el > 0.0) & (h.el <= h.top) & ~sea
+    low = np.isfinite(h.el) & ~h.water & (h.el <= h.top) & ~sea
     i, j = h.cell(*entry["seed"])
     k = SEED_REACH_CELLS
     near = np.zeros(wet.shape, dtype=bool)
@@ -220,6 +279,28 @@ def body(h: Harbour, entry: dict[str, Any], sea: np.ndarray) -> np.ndarray:
     return got
 
 
+def shut_in(h: Harbour, got: np.ndarray) -> np.ndarray:
+    """The chart's water that `got` made land would shut in: joined (four ways) to the water at
+    the harbour's edge before, and not after. No ship can reach it, and a trader was once
+    placed in such a pool (carried fault 149); it is the mark's ground with the rest."""
+    edge = np.zeros(got.shape, dtype=bool)
+    edge[0], edge[-1], edge[:, 0], edge[:, -1] = True, True, True, True
+    before = _flood(h.water, h.water & edge, eight=False)
+    left = h.water & ~got
+    return before & left & ~_flood(left, left & edge, eight=False)
+
+
+def shore(h: Harbour, patched: np.ndarray) -> np.ndarray:
+    """The harbour's high ground that its chart holds under the highest tide: where the model's
+    ground, opened by a disk of 45 m, stands five metres or more over that tide, a headland, a
+    cliff or an islet the sea bed's model of 115 m to a cell had smeared under water. Ground a
+    sheet's patch covers is the patch's (`patched`; a trim gives back what it drew over)."""
+    over = np.nan_to_num(h.ground - h.top, nan=-50.0)
+    disk = _disk(TRIM_OPENING_M, h.cell_ns, h.cell_ew)
+    opened = bh._filter(bh._filter(over, disk, np.min), disk, np.max)
+    return np.isfinite(h.el) & (h.el <= h.top) & (opened >= TRIM_OVER_TIDE_M) & ~patched
+
+
 def trim(h: Harbour, polygon: np.ndarray) -> tuple[np.ndarray, int]:
     """The polygon's cells of old high ground, and the count of its high cells left water."""
     ins = bc.point_in_polygon(h.cl[:, 0], h.co[0], polygon)
@@ -233,12 +314,37 @@ def trim(h: Harbour, polygon: np.ndarray) -> tuple[np.ndarray, int]:
     disk = _disk(TRIM_OPENING_M, h.cell_ns, h.cell_ew)
     opened = bh._filter(bh._filter(over, disk, np.min), disk, np.max)
     high = opened >= TRIM_OVER_TIDE_M
-    joined = _flood(high, high & ~ins[sl], eight=False)
+    # to ground the CHART has as land, and not the model alone: a tall building on made ground runs
+    # out past its polygon in the model, over the chart's water (2b-i's islet of nine cells)
+    ashore = high & ~ins[sl] & np.isfinite(h.el[sl]) & ~h.water[sl]
+    joined = _flood(high, ashore, eight=False)
     take = ins[sl] & h.water[sl] & joined
     left = int((ins[sl] & h.water[sl] & (over >= TRIM_OVER_TIDE_M) & ~take).sum())
     out = np.zeros(ins.shape, dtype=bool)
     out[sl] = take
     return out, left
+
+
+def bed(h: Harbour, way: bc.Way) -> np.ndarray:
+    """A way's own bed: the cells the land model has under the highest tide, abreast of the
+    way's line and within `WAY_REACH_M` of it, joined (four ways) through such cells to the
+    line. The chart may hold land there: GEBCO's cell is half a kilometre, and a river's narrows
+    are under its hills."""
+    lats, lons = h.cl[:, 0], h.co[0]
+    pad = 1.2 * bc.WAY_REACH_M / (3600.0 * bc.M_PER_SEC_LAT)
+    wide = pad / math.cos(math.radians(float(way.line[:, 0].mean())))
+    out = np.zeros(h.water.shape, dtype=bool)
+    sl = (
+        slice(*np.searchsorted(lats, (way.line[:, 0].min() - pad, way.line[:, 0].max() + pad))),
+        slice(*np.searchsorted(lons, (way.line[:, 1].min() - wide, way.line[:, 1].max() + wide))),
+    )
+    if out[sl].size == 0:
+        return out  # the way lies outside the harbour's patch
+    over = np.nan_to_num(h.ground[sl] - h.top[sl], nan=50.0)
+    far, _along, abreast = bc.off_the_way(way.line, lats[sl[0]], lons[sl[1]])
+    wet = (over < 0.0) & (far <= bc.WAY_REACH_M) & abreast
+    out[sl] = _flood(wet, wet & (far <= h.cell_ns), eight=False)
+    return out
 
 
 def derive(region: str, cache: Path) -> dict[str, Any]:
@@ -248,11 +354,10 @@ def derive(region: str, cache: Path) -> dict[str, Any]:
         region
     ]
     patches, _ = bc.load_overrides(region)
-    listed = [
-        r for e in (doc.get("bodies") or []) + (doc.get("trims") or []) for r in e.get("runs") or []
-    ]
+    entries = [e for k in GROUND_KINDS for e in doc.get(k) or []]
+    listed = [r for e in entries for r in e.get("runs") or []]
     harbours: dict[str, Harbour] = {}
-    for entry in (doc.get("bodies") or []) + (doc.get("trims") or []):
+    for entry in entries:
         hid = entry["harbour"]
         if hid not in harbours:
             harbours[hid] = Harbour(region, hid, spec, cache, set(map(tuple, listed)))
@@ -261,26 +366,58 @@ def derive(region: str, cache: Path) -> dict[str, Any]:
         for p in patches:
             if p.kind == "sea":
                 sea |= bc.point_in_polygon(h.cl[:, 0], h.co[0], p.polygon)
-        if "seed" in entry:
+        patched = np.zeros(h.water.shape, dtype=bool)
+        if entry in (doc.get("shores") or []):
+            for p in patches:
+                patched |= bc.point_in_polygon(h.cl[:, 0], h.co[0], p.polygon)
+            for e in entries:
+                if e["harbour"] == hid and e is not entry:  # the marks' own, derived already
+                    patched |= h.mask_of(e["runs"])
+            got = shore(h, patched)
+        elif "outline" in entry:
+            # as the sheet draws it, high ground and low
+            got = bc.point_in_polygon(h.cl[:, 0], h.co[0], np.array(entry["outline"], dtype=float))
+        elif "seed" in entry:
             got = body(h, entry, sea)
             entry.pop("left_water", None)
         else:
             poly = next(p.polygon for p in patches if p.name == entry["polygon"])
             got, left = trim(h, poly)
             entry["left_water"] = left
+        shut = shut_in(h, got)
+        entry.pop("shut_in", None)
+        if shut.any():
+            entry["shut_in"] = int(shut.sum())
+            got = got | shut
         entry["runs"] = runs_of(got, h.row0, h.col0)
         entry["cells"] = cells_of(entry["runs"])
         over = (h.ground - h.top)[got]
         entry["highest_over_tide_m"] = round(float(over.max()), 1)
         over_m = entry["highest_over_tide_m"]
         print(f"  {entry['id']}: {entry['cells']} cells, to {over_m} m over the tide")
+    doc["waters"] = []
+    for way in bc.load_ways(region):
+        if way.override not in {t.get("harbour") for t in spec["tiles"]["3"]}:
+            continue
+        if way.override not in harbours:
+            harbours[way.override] = Harbour(
+                region, way.override, spec, cache, set(map(tuple, listed))
+            )
+        h = harbours[way.override]
+        runs = runs_of(bed(h, way), h.row0, h.col0)
+        if not runs:
+            continue  # the way lies outside its harbour's patch
+        doc["waters"].append(
+            {"id": way.id, "harbour": way.override, "cells": cells_of(runs), "runs": runs}
+        )
+        print(f"  {way.id}: a bed of {cells_of(runs)} cells")
     return doc
 
 
 def write(region: str, doc: dict[str, Any]) -> None:
     head = ground_path(region).read_text(encoding="utf-8").split("\n# ---\n")[0]
     body_text = yaml.safe_dump(
-        {k: doc[k] for k in ("bodies", "trims") if k in doc},
+        {k: doc[k] for k in (*GROUND_KINDS, "waters") if k in doc},
         sort_keys=False,
         allow_unicode=True,
         width=100,

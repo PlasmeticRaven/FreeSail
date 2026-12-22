@@ -43,6 +43,12 @@ but the arithmetic of what it reports. It changes nothing. The checks, by letter
     manifest lists, read whole, on the disk with the bytes and the SHA-256 the manifest
     records. The chart's load checks each tile's presence and size, and a tile's first
     read its hash; this reads them all, at a gate.
+(j) **the waters joined** (package 147, step 2b-ii): every named water of
+    `tools/chart_waters.yaml`, a river, a pool or a sound, joined to the water outside it: the
+    least depth on the best way in, by the chart's own reader, within the band the list
+    gives it from its sheet. A raise of the land can leave every road, mark and track as
+    deep as it was and shut a river at its narrows, where no ship of the game's goes
+    (step 4's known faults); no other check asks it.
 
 **The ratchet** (`tools/audit_chart_known.yaml`): every finding of the first run listed by
 its key, with its place, its reason in a line and whose it is; `tests/test_chart_audit.py`
@@ -92,6 +98,11 @@ from freesail.world.weather import load_climatology  # noqa: E402
 # but the chart's tiles and its heights' tiles (`core/world.fingerprint_of`), so an edit of a
 # list the game never reads changed the build and made earlier saves another build's
 KNOWN_PATH = ROOT / "tools" / "audit_chart_known.yaml"
+# the named waters of check (j); beside the tool, not under data/: the game never reads it, and
+# the build's fingerprint hashes every file there
+WATERS_PATH = ROOT / "tools" / "chart_waters.yaml"
+# the box a water's way is sought in, where the list gives none: so far past its two ends
+WATERS_PAD_DEG = 0.02
 PORTS_DIR = ROOT / "data" / "ports"
 SCENARIOS_DIR = ROOT / "data" / "scenarios"
 NATIONS_PATH = ROOT / "data" / "nations.yaml"
@@ -225,7 +236,7 @@ TILE_SPAN_DEG = 1536.0 / 3600.0
 # The positions a finding names (the worst first).
 WORST = 3
 
-LETTERS = "abcdefghi"
+LETTERS = "abcdefghij"
 
 
 @dataclass
@@ -1383,6 +1394,127 @@ def check_heights(audit: Audit, manifest: dict[str, Any], charts_dir: Path = CHA
             )
 
 
+def best_way(
+    chart: Chart, a: Position, b: Position, box: dict[str, float]
+) -> tuple[float, Position, list[Position]] | None:
+    """(the least depth at the datum on the best way by water from `a` to `b` within `box`,
+    negative where the way dries; its place; the way): the way whose shoalest place is the
+    deepest there is. None where the chart answers nothing at an end, or no way lies in the
+    box. The way is sought from cell to cell, four ways, on the grid of the finest level that
+    holds both ends, each cell read by the chart's own reader at its centre; and the way found
+    is read again whole, from centre to centre, by the reader the game's own ships are judged
+    by (`Chart.least_depth_along`)."""
+    import heapq
+
+    level = next(
+        (
+            lv
+            for lv in chart.levels
+            if lv.has(a.lat_deg, a.lon_deg) and lv.has(b.lat_deg, b.lon_deg)
+        ),
+        None,
+    )
+    if level is None:
+        return None
+    cell = level.cell_sec / 3600.0
+    row0 = math.floor((box["south"] + 90.0) / cell)
+    col0 = math.floor((box["west"] + 180.0) / cell)
+    rows = math.ceil((box["north"] + 90.0) / cell) - row0
+    cols = math.ceil((box["east"] + 180.0) / cell) - col0
+
+    def centre(i: int, j: int) -> Position:
+        return Position((row0 + i + 0.5) * cell - 90.0, (col0 + j + 0.5) * cell - 180.0)
+
+    def cell_of(p: Position) -> tuple[int, int]:
+        return (
+            math.floor((p.lat_deg + 90.0) / cell) - row0,
+            math.floor((p.lon_deg + 180.0) / cell) - col0,
+        )
+
+    seen: dict[tuple[int, int], float] = {}
+
+    def ground(at: tuple[int, int]) -> float:
+        if at not in seen:
+            e = chart.elevation_at(centre(*at))
+            seen[at] = math.inf if e is None else float(e)
+        return seen[at]
+
+    start, end = cell_of(a), cell_of(b)
+    # from the inner end: a river's own water is little, and the search ends as it comes out
+    best = {start: ground(start)}
+    came: dict[tuple[int, int], tuple[int, int]] = {}
+    queue = [(best[start], start)]
+    while queue:
+        top, at = heapq.heappop(queue)
+        if at == end:
+            break
+        if top > best[at]:
+            continue
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            to = (at[0] + di, at[1] + dj)
+            if not (0 <= to[0] < rows and 0 <= to[1] < cols):
+                continue
+            higher = max(top, ground(to))
+            if math.isfinite(higher) and higher < best.get(to, math.inf):
+                best[to] = higher
+                came[to] = at
+                heapq.heappush(queue, (higher, to))
+    if end not in best or not math.isfinite(best[end]):
+        return None
+    way = [end]
+    while way[-1] != start:
+        way.append(came[way[-1]])
+    line = [centre(*at) for at in reversed(way)]
+    least, place = math.inf, line[0]
+    for p, q in zip(line, line[1:], strict=False):
+        got = chart.least_depth_along(p, q)
+        if got is not None and got[0] < least:
+            least, place = got
+    return float(least), place, line
+
+
+def load_waters(path: Path = WATERS_PATH) -> list[dict[str, Any]]:
+    """The named waters of check (j), each with its ends, its box and its band."""
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return list(doc.get("waters") or [])
+
+
+def water_way(chart: Chart, w: dict[str, Any]) -> tuple[float, Position, list[Position]] | None:
+    """The best way of one named water, in its box or in the box about its two ends."""
+    a, b = Position(*map(float, w["in"])), Position(*map(float, w["to"]))
+    pad = WATERS_PAD_DEG
+    box = w.get("within") or {
+        "south": min(a.lat_deg, b.lat_deg) - pad,
+        "north": max(a.lat_deg, b.lat_deg) + pad,
+        "west": min(a.lon_deg, b.lon_deg) - pad,
+        "east": max(a.lon_deg, b.lon_deg) + pad,
+    }
+    return best_way(chart, a, b, box)
+
+
+def check_waters(audit: Audit, chart: Chart, waters: list[dict[str, Any]] | None = None) -> None:
+    """(j) Each named water joined to the water outside it, its least depth on the best way in
+    its band."""
+    for w in load_waters() if waters is None else waters:
+        lo, hi = (float(v) for v in w["least_m"])
+        found = water_way(chart, w)
+        where = fmt(*map(float, w["in"]))
+        if found is None:
+            words, least = "no way to the water outside it", None
+        else:
+            least, place, _way = found
+            where = fmt(place.lat_deg, place.lon_deg)
+            held = f"{least:.1f} m" if least >= 0.0 else f"ground that dries {-least:.1f} m"
+            words = f"{held} on its best way in, where its sheet gives {lo:.1f} to {hi:.1f} m"
+            audit.info.append(f"(j) {w['name']}: {held} at {where}")
+        if least is None or not lo <= least <= hi:
+            audit.add(
+                Finding(
+                    "j", f"j-water:{w['id']}", str(w["region"]), 1, f"{w['name']}: {words}", [where]
+                )
+            )
+
+
 def check_scenarios(
     audit: Audit, scenarios_dir: Path = SCENARIOS_DIR, ports_dir: Path = PORTS_DIR
 ) -> None:
@@ -1499,6 +1631,8 @@ def run(step: float = SAMPLED_STEP_DEG, letters: str = LETTERS) -> Audit:
         timed("h", check_scenarios, audit)
     if "i" in letters:
         timed("i", check_heights, audit, manifest)
+    if "j" in letters:
+        timed("j", check_waters, audit, chart)
     return audit
 
 
@@ -1563,7 +1697,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--full", action="store_true", help="the full sweep (the slow tier's grid)")
     ap.add_argument("--step", type=float, default=None, help="the grid in degrees")
-    ap.add_argument("--check", default=LETTERS, help="the checks by letter (abcdefghi)")
+    ap.add_argument("--check", default=LETTERS, help="the checks by letter (abcdefghij)")
     ap.add_argument(
         "--known", action="store_true", help="mark the findings the known list lacks with !"
     )

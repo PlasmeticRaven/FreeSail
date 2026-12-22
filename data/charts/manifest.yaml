@@ -5,9 +5,9 @@
 # FULL build by this tool (its code, the features, the overrides, the marks' ground and
 # the sources' fetches); a heights build leaves it.
 format: 1
-built: '2026-12-21'
+built: '2026-12-22'
 tool: tools/build_charts.py
-build_hash: a6e031beefae5a3b
+build_hash: ca3dad5d125cbe3a
 levels:
   '0':
     cell_sec: 150.0
@@ -165,12 +165,12 @@ regions:
         south_sec: 173664
         west_sec: -16704
         min_depth_m: -31.8
-        bytes: 154774
+        bytes: 154894
       - name: 173664_-15168
         south_sec: 173664
         west_sec: -15168
         min_depth_m: -4.0
-        bytes: 115492
+        bytes: 115529
       - name: 173664_-13632
         south_sec: 173664
         west_sec: -13632
@@ -220,7 +220,7 @@ regions:
         south_sec: 175200
         west_sec: -15168
         min_depth_m: -23.0
-        bytes: 202165
+        bytes: 202158
       - name: 175200_-13632
         south_sec: 175200
         west_sec: -13632
@@ -355,12 +355,12 @@ regions:
         south_sec: 179808
         west_sec: -19776
         min_depth_m: -5.8
-        bytes: 172065
+        bytes: 172120
       - name: 179808_-18240
         south_sec: 179808
         west_sec: -18240
-        min_depth_m: -2.9
-        bytes: 158306
+        min_depth_m: -2.0
+        bytes: 158621
       - name: 179808_-16704
         south_sec: 179808
         west_sec: -16704
@@ -370,7 +370,7 @@ regions:
         south_sec: 179808
         west_sec: -15168
         min_depth_m: -9.6
-        bytes: 178945
+        bytes: 179087
       - name: 179808_-13632
         south_sec: 179808
         west_sec: -13632
@@ -415,12 +415,12 @@ regions:
         south_sec: 181344
         west_sec: -16704
         min_depth_m: -4.0
-        bytes: 113738
+        bytes: 113807
       - name: 181344_-15168
         south_sec: 181344
         west_sec: -15168
         min_depth_m: -0.7
-        bytes: 114339
+        bytes: 114408
       - name: 181344_-13632
         south_sec: 181344
         west_sec: -13632
@@ -486,25 +486,25 @@ regions:
         south_sec: 180064
         west_sec: -19008
         min_depth_m: -1.9
-        bytes: 54823
+        bytes: 55152
         harbour: falmouth-helford
       - name: 180064_-18752
         south_sec: 180064
         west_sec: -18752
         min_depth_m: null
-        bytes: 42922
+        bytes: 43028
         harbour: falmouth-helford
       - name: 180064_-18496
         south_sec: 180064
         west_sec: -18496
         min_depth_m: -2.0
-        bytes: 60258
+        bytes: 60791
         harbour: falmouth-helford
       - name: 180064_-18240
         south_sec: 180064
         west_sec: -18240
         min_depth_m: -1.8
-        bytes: 93934
+        bytes: 93975
         harbour: falmouth-helford
       - name: 180064_-17984
         south_sec: 180064
@@ -527,26 +527,26 @@ regions:
       - name: 180320_-18752
         south_sec: 180320
         west_sec: -18752
-        min_depth_m: -2.0
-        bytes: 52850
+        min_depth_m: 0.0
+        bytes: 52984
         harbour: falmouth-helford
       - name: 180320_-18496
         south_sec: 180320
         west_sec: -18496
-        min_depth_m: -3.5
-        bytes: 71568
+        min_depth_m: -2.8
+        bytes: 71999
         harbour: falmouth-helford
       - name: 180320_-18240
         south_sec: 180320
         west_sec: -18240
-        min_depth_m: -2.9
-        bytes: 93355
+        min_depth_m: -1.4
+        bytes: 92399
         harbour: falmouth-helford
       - name: 180320_-17984
         south_sec: 180320
         west_sec: -17984
         min_depth_m: -1.0
-        bytes: 90095
+        bytes: 90131
         harbour: falmouth-helford
       - name: 180320_-17728
         south_sec: 180320
@@ -569,32 +569,32 @@ regions:
       - name: 180576_-18496
         south_sec: 180576
         west_sec: -18496
-        min_depth_m: -1.4
-        bytes: 52976
+        min_depth_m: 0.0
+        bytes: 53546
         harbour: falmouth-helford
       - name: 180576_-18240
         south_sec: 180576
         west_sec: -18240
-        min_depth_m: -2.4
-        bytes: 80942
+        min_depth_m: -1.7
+        bytes: 83825
         harbour: falmouth-helford
       - name: 180576_-17984
         south_sec: 180576
         west_sec: -17984
         min_depth_m: -1.8
-        bytes: 70843
+        bytes: 71276
         harbour: falmouth-helford
       - name: 180576_-17728
         south_sec: 180576
         west_sec: -17728
         min_depth_m: -0.5
-        bytes: 89759
+        bytes: 89997
         harbour: falmouth-helford
       - name: 180832_-19008
         south_sec: 180832
         west_sec: -19008
         min_depth_m: -22.6
-        bytes: 62252
+        bytes: 62461
         harbour: falmouth-helford
       - name: 180832_-18752
         south_sec: 180832
@@ -612,7 +612,7 @@ regions:
         south_sec: 180832
         west_sec: -18240
         min_depth_m: 0.0
-        bytes: 56400
+        bytes: 58925
         harbour: falmouth-helford
       - name: 180832_-17984
         south_sec: 180832
@@ -636,13 +636,13 @@ regions:
         south_sec: 180832
         west_sec: -15168
         min_depth_m: 24.9
-        bytes: 67788
+        bytes: 67714
         harbour: plymouth-cawsand
       - name: 180832_-14912
         south_sec: 180832
         west_sec: -14912
         min_depth_m: 0.0
-        bytes: 74213
+        bytes: 74580
         harbour: plymouth-cawsand
       - name: 180832_-14656
         south_sec: 180832
@@ -654,43 +654,43 @@ regions:
         south_sec: 181088
         west_sec: -15424
         min_depth_m: -1.8
-        bytes: 81708
+        bytes: 82155
         harbour: plymouth-cawsand
       - name: 181088_-15168
         south_sec: 181088
         west_sec: -15168
         min_depth_m: -2.9
-        bytes: 95728
+        bytes: 98121
         harbour: plymouth-cawsand
       - name: 181088_-14912
         south_sec: 181088
         west_sec: -14912
         min_depth_m: -10.4
-        bytes: 78189
+        bytes: 80780
         harbour: plymouth-cawsand
       - name: 181088_-14656
         south_sec: 181088
         west_sec: -14656
         min_depth_m: 0.0
-        bytes: 50756
+        bytes: 50825
         harbour: plymouth-cawsand
       - name: 181344_-15424
         south_sec: 181344
         west_sec: -15424
         min_depth_m: 0.0
-        bytes: 55484
+        bytes: 54919
         harbour: plymouth-cawsand
       - name: 181344_-15168
         south_sec: 181344
         west_sec: -15168
         min_depth_m: -1.8
-        bytes: 67092
+        bytes: 67945
         harbour: plymouth-cawsand
       - name: 181344_-14912
         south_sec: 181344
         west_sec: -14912
-        min_depth_m: null
-        bytes: 51325
+        min_depth_m: 0.1
+        bytes: 52088
         harbour: plymouth-cawsand
       - name: 181344_-14656
         south_sec: 181344
@@ -738,7 +738,7 @@ regions:
         south_sec: 179552
         west_sec: -22848
         min_depth_m: -3.6
-        bytes: 109486
+        bytes: 109473
         harbour: scilly
       - name: 179552_-22592
         south_sec: 179552
@@ -798,13 +798,13 @@ regions:
         south_sec: 173664
         west_sec: -16448
         min_depth_m: -11.0
-        bytes: 66530
+        bytes: 66129
         harbour: brest-iroise
       - name: 173664_-16192
         south_sec: 173664
         west_sec: -16192
         min_depth_m: -11.8
-        bytes: 65942
+        bytes: 66703
         harbour: brest-iroise
       - name: 173664_-15936
         south_sec: 173664
@@ -840,13 +840,13 @@ regions:
         south_sec: 173920
         west_sec: -16448
         min_depth_m: -47.5
-        bytes: 99760
+        bytes: 100901
         harbour: brest-iroise
       - name: 173920_-16192
         south_sec: 173920
         west_sec: -16192
         min_depth_m: -15.7
-        bytes: 104006
+        bytes: 102943
         harbour: brest-iroise
       - name: 173920_-15936
         south_sec: 173920
@@ -882,13 +882,13 @@ regions:
         south_sec: 174176
         west_sec: -16448
         min_depth_m: 0.1
-        bytes: 40596
+        bytes: 40712
         harbour: brest-iroise
       - name: 174176_-16192
         south_sec: 174176
         west_sec: -16192
         min_depth_m: -1.2
-        bytes: 45433
+        bytes: 47550
         harbour: brest-iroise
       - name: 174176_-15936
         south_sec: 174176
@@ -900,25 +900,25 @@ regions:
         south_sec: 175200
         west_sec: -14656
         min_depth_m: -20.3
-        bytes: 74708
+        bytes: 75224
         harbour: roscoff
       - name: 175200_-14400
         south_sec: 175200
         west_sec: -14400
         min_depth_m: -25.6
-        bytes: 86247
+        bytes: 86335
         harbour: roscoff
       - name: 175456_-14656
         south_sec: 175456
         west_sec: -14656
         min_depth_m: -16.8
-        bytes: 116139
+        bytes: 117076
         harbour: roscoff
       - name: 175456_-14400
         south_sec: 175456
         west_sec: -14400
         min_depth_m: -6.6
-        bytes: 114394
+        bytes: 114779
         harbour: roscoff
     coast: coast/channel-west.geojson
     features: features/channel-west.yaml
@@ -963,7 +963,8 @@ regions:
         lat_deg: 48.3033
         lon_deg: -4.9063
         note: rocks, unmoved
-      patches: 2
+      patches: 4
+      ways: 2
     - file: overrides/channel-west/falmouth-helford.yaml
       sheet: Dummer 1698, 'The harbour of Falmouth' (RMG P/34A(37)), seen at the museum's display size
         for the shore's shape; Mackenzie's survey of 1774 to 1775 (UKHO Archive) not seen
@@ -999,7 +1000,8 @@ regions:
         lat_deg: 50.108
         lon_deg: -5.078
         note: rock head, unmoved
-      patches: 2
+      patches: 3
+      ways: 5
     - file: overrides/channel-west/plymouth-cawsand.yaml
       sheet: Mackenzie 1773, 'A survey of the south coast of England from Plymouth to the Lizard', Hurd
         1809 (RMG G223:2/42), seen at the museum's display size; soundings not legible
@@ -1039,7 +1041,8 @@ regions:
         lat_deg: 50.359
         lon_deg: -4.129
         note: tower, unmoved
-      patches: 2
+      patches: 3
+      ways: 6
     - file: overrides/channel-west/roscoff.yaml
       sheet: Bellin 1764, 'Carte de l'entrée des rivières de Morlaix, de St Paul de Léon, et Isle de Bas',
         Petit Atlas Maritime t. V no. 51 (David Rumsey 6903.538, Internet Archive dr_carte-de-ientree-des-rivieres-de-morlaix-de-st-paul-de-leon-et-isle-de-ba-6903538),
@@ -1081,7 +1084,7 @@ regions:
         lat_deg: 48.7309
         lon_deg: -3.9867
         note: islet, unmoved; the modern grid's land; residual 130 m
-      patches: 5
+      patches: 6
     - file: overrides/channel-west/scilly.yaml
       sheet: Spence 1792, the Scilly Islands, on Hurd's sheet of 1808 with Mackenzie's coast of Cornwall
         (RMG rmgc-object-540451); not read (no display image)
@@ -1141,28 +1144,34 @@ regions:
     ground:
       file: ground/channel-west.yaml
       cells:
-        pendennis-headland: 2181
+        pendennis-headland: 1828
         drakes-island: 203
-        the-garrison: 3195
-        brest-chateau: 1674
-        brest-naval-port-trim: 11878
-        brest-quays-trim: 1154
+        the-garrison: 2933
+        brest-chateau: 1397
+        brest-naval-port-trim: 13770
+        brest-quays-trim: 1208
+        brest-st-marc-trim: 3316
         crow-bar-trim: 336
+        ile-longue: 3184
+        roscoff-shore: 12161
+        falmouth-shore: 16035
+        plymouth-shore: 19201
     fill_to_chart_datum: true
-    feature_count: 222
+    feature_count: 226
     features_by_kind:
       anchorage: 20
       bank: 4
       beacon: 1
       bottom: 11
       castle: 7
-      church: 8
+      church: 10
       drying: 7
       headland: 37
       hill: 2
-      island: 23
+      island: 24
       ledge: 7
       light: 15
+      mark: 1
       mill: 1
       place: 10
       rock: 46
@@ -1184,9 +1193,9 @@ regions:
           figures:
             '2':
               cells: 17280000
-              held: 3392903
-              intertidal: 84100
-              at_floor: 25451
+              held: 3392353
+              intertidal: 83395
+              at_floor: 25271
               highest_m: 618.9
             works: []
         falmouth:
@@ -1200,9 +1209,9 @@ regions:
           figures:
             1s:
               points: 1038853
-              held: 656588
-              intertidal: 11650
-              at_floor: 18525
+              held: 656719
+              intertidal: 12434
+              at_floor: 15410
               highest_m: 237.8
               raise_m:
               - 3.11
@@ -1234,9 +1243,9 @@ regions:
           figures:
             1s:
               points: 418645
-              held: 232081
-              intertidal: 20965
-              at_floor: 12191
+              held: 234234
+              intertidal: 17971
+              at_floor: 9960
               highest_m: 149.5
               raise_m:
               - 3.2
@@ -1292,9 +1301,9 @@ regions:
           figures:
             1s:
               points: 993060
-              held: 432096
-              intertidal: 32819
-              at_floor: 8869
+              held: 430540
+              intertidal: 28891
+              at_floor: 8536
               highest_m: 141.8
               raise_m:
               - 3.98
@@ -1315,6 +1324,18 @@ regions:
                 model: 32.5
                 ground: 32.5
                 left_by_the_taking_out: 6.8
+            - id: ile-longue-base
+              samples: 4081
+              lowered: 733
+              highest_before_m: 40.7
+              highest_after_m: 38.9
+              lowered_most_m: 12.8
+              lowered_mean_m: 2.6
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 20.5
+                ground: 13.8
+                left_by_the_taking_out: 4.8
         st-marys:
           box:
             south: 49.85
@@ -1326,9 +1347,9 @@ regions:
           figures:
             1s:
               points: 364105
-              held: 20616
-              intertidal: 23401
-              at_floor: 3163
+              held: 20625
+              intertidal: 23392
+              at_floor: 3164
               highest_m: 54.4
               raise_m:
               - 3.2
@@ -1348,9 +1369,9 @@ regions:
           figures:
             1s:
               points: 791065
-              held: 510175
-              intertidal: 91760
-              at_floor: 8461
+              held: 513016
+              intertidal: 88305
+              at_floor: 8462
               highest_m: 140.4
               raise_m:
               - 4.78
@@ -1398,15 +1419,15 @@ regions:
         - name: 173664_-16192
           south_sec: 173664
           west_sec: -16192
-          held: 66962
-          bytes: 78945
-          sha256: b757fd9533e85f9553b9765aba7d4669d56a31b3867e91621ee7a8e3ac67c4e7
+          held: 66912
+          bytes: 78845
+          sha256: fc073f0e7b1f8106743262b04efbc482732904fc36dcbb444d1c52a939ec8a9f
         - name: 173664_-16704
           south_sec: 173664
           west_sec: -16704
-          held: 116301
-          bytes: 125937
-          sha256: 927674e57b57f71ab99c491c874774d08589d40ccc12eea1314ac993f0cadcc2
+          held: 116931
+          bytes: 126838
+          sha256: b92bd67a008fc438727eb3ab707d55d2c71d677b091fe7fe1cd7576299683ae3
         - name: 173664_-17216
           south_sec: 173664
           west_sec: -17216
@@ -1422,15 +1443,15 @@ regions:
         - name: 174176_-16192
           south_sec: 174176
           west_sec: -16192
-          held: 40029
-          bytes: 46871
-          sha256: 96f8c532ee9abad7af01bb975ad859d737a602f8698ae2fd5284a7c9d24cc514
+          held: 37919
+          bytes: 44939
+          sha256: b74d459f51430020195e29695d158d56c68d02677580cc3070388801e4169f36
         - name: 174176_-16704
           south_sec: 174176
           west_sec: -16704
-          held: 70024
-          bytes: 74084
-          sha256: 2a7fed6640d0cb74052a225c1ddd69ebb48d115797d2a3bbeaea83acd58c67c4
+          held: 69998
+          bytes: 74092
+          sha256: 8e721213148aa6d7a5332f72e038227c0017d04ef44a137e112e91d7e3b7e9a8
         - name: 174176_-17216
           south_sec: 174176
           west_sec: -17216
@@ -1476,15 +1497,15 @@ regions:
         - name: 175200_-14656
           south_sec: 175200
           west_sec: -14656
-          held: 58123
-          bytes: 57165
-          sha256: fb20dd6eda5eb31bc704963312de90a700b19c35095cca0f7055107bc1bf7546
+          held: 60964
+          bytes: 60634
+          sha256: 217689aa95171a76a62f4458748c37f1f18c4cab7d07cd0632702e3b58314100
         - name: 179296_-22848
           south_sec: 179296
           west_sec: -22848
-          held: 10518
-          bytes: 15987
-          sha256: 947ca9abd3d46f3a01582ceeab4ff6a9313517e481ba6a806ef129d1266b66ff
+          held: 10527
+          bytes: 15985
+          sha256: f687f418bb7c630059d031266a202a1d29ecdec65f488872a19e4a5e0b548712
         - name: 179296_-23360
           south_sec: 179296
           west_sec: -23360
@@ -1500,9 +1521,9 @@ regions:
         - name: 179808_-18752
           south_sec: 179808
           west_sec: -18752
-          held: 118742
-          bytes: 102259
-          sha256: 9317b94bb1f7f41a193c26002c07c4d34f69b291b5be4b166162b590cfeda3ef
+          held: 118902
+          bytes: 102453
+          sha256: f976f2a4c98a0090bf14e0fd56bee012164b4e9caf9695315147ada4103db0ac
         - name: 179808_-19264
           south_sec: 179808
           west_sec: -19264
@@ -1524,21 +1545,21 @@ regions:
         - name: 180320_-17728
           south_sec: 180320
           west_sec: -17728
-          held: 9569
-          bytes: 13553
-          sha256: d4761136807380c5c565d754edc3225db54bec99716dc10c6d9032046cbc4456
+          held: 9593
+          bytes: 13593
+          sha256: ff4131c98213f4470bb03a48116d34188b24ad7aa2781901638ca4444cc31b35
         - name: 180320_-18240
           south_sec: 180320
           west_sec: -18240
-          held: 94986
-          bytes: 97384
-          sha256: 15ffe446f76fe98d131168ab774d8fdedd4e83fa7f1bf71ea95a6ec2a2b807ea
+          held: 94880
+          bytes: 98604
+          sha256: cc6f4016508ffc93c655047d5729d8356934acc6db6f02f27999d35dbeb40b7f
         - name: 180320_-18752
           south_sec: 180320
           west_sec: -18752
-          held: 240735
-          bytes: 220589
-          sha256: 91a9b87f67d5eb4f5520abbf5595f51d667ffc43bdad9c2abf6500e28851367a
+          held: 241461
+          bytes: 222073
+          sha256: 2c0b2cdb76c429ac26096fd2f45913a51cde09565918f260cc5dcf2b11a5e047
         - name: 180320_-19264
           south_sec: 180320
           west_sec: -19264
@@ -1560,21 +1581,21 @@ regions:
         - name: 180832_-14656
           south_sec: 180832
           west_sec: -14656
-          held: 20318
-          bytes: 26455
-          sha256: 001d97512b325fac33d14f53afbd3b7e80c82a24a0da33a221db53bb0a6ed73d
+          held: 20347
+          bytes: 26492
+          sha256: aaac1131cb709fd9b892ae5e474f7341f418e6a925bd0015d69614bd0d09b8d2
         - name: 180832_-15168
           south_sec: 180832
           west_sec: -15168
-          held: 59661
-          bytes: 61204
-          sha256: 06963cc2eac2cc7949ec1e18bc1179f82d7c822622eb9ae1fb087cd0a7f0dfb0
+          held: 60218
+          bytes: 62937
+          sha256: 54cdecde6ec230745f9db33cf5ba206f3601e6ad91cff319a96fb5cee9fad4ff
         - name: 180832_-15680
           south_sec: 180832
           west_sec: -15680
-          held: 28795
-          bytes: 32868
-          sha256: 7dede0e3c876730a2d9c735afd1300147b9c36cbc5bb7bc8a953c168d22c5369
+          held: 28982
+          bytes: 33048
+          sha256: f0939f8da7edc1d72e61d3b94ebcedc4e0be0ab8b16034151f5387a17388659c
         - name: 180832_-17728
           south_sec: 180832
           west_sec: -17728
@@ -1584,9 +1605,9 @@ regions:
         - name: 180832_-18240
           south_sec: 180832
           west_sec: -18240
-          held: 70365
-          bytes: 70763
-          sha256: 58ec74fb32642f8e235939266993edb51a7ce0579a1daa33021a1eda9a87a8ba
+          held: 69692
+          bytes: 70993
+          sha256: 6948d4359ee84e5b5ff12e58713ee6bb35b2383f4a6669cc339db4d4812d3767
         - name: 180832_-18752
           south_sec: 180832
           west_sec: -18752
@@ -1626,15 +1647,15 @@ regions:
         - name: 181344_-15168
           south_sec: 181344
           west_sec: -15168
-          held: 75556
-          bytes: 74640
-          sha256: 1e33556d67512edde02f4a411bdb14fca7cdc016d3a0550269aa12c8fc0ad4f9
+          held: 77082
+          bytes: 76418
+          sha256: b292ac1b2acf138b4ce4ced72a4dd69c7dd31d81e4d0410090c56af7127aa3c8
         - name: 181344_-15680
           south_sec: 181344
           west_sec: -15680
-          held: 34738
-          bytes: 37219
-          sha256: ce28d358a1ed709858581106056eafb24a9abb26ecc8a0ec15e12fa9b9e4d2b3
+          held: 34592
+          bytes: 37755
+          sha256: d0d90e009805e7d45eb63cc3591faf1b3adf33c4d22b05bdd03aa5afeab38dff
         '2':
         - name: 172128_-12096
           south_sec: 172128
@@ -1687,9 +1708,9 @@ regions:
         - name: 173664_-16704
           south_sec: 173664
           west_sec: -16704
-          held: 200708
-          bytes: 229385
-          sha256: 777fb1a6a03b9ca90f1601fba7f4eabfe50f72a18651018c5def2de1623b2ab9
+          held: 200307
+          bytes: 228954
+          sha256: cebd145a733b9f044e19d84c0ec02511c2c6489391f60f28087d7aeac957e5e8
         - name: 173664_-18240
           south_sec: 173664
           west_sec: -18240
@@ -1747,9 +1768,9 @@ regions:
         - name: 179808_-15168
           south_sec: 179808
           west_sec: -15168
-          held: 46658
-          bytes: 63115
-          sha256: 387c2e272094471da98e9e1177a97f6f07e19d70cca5c5ca4406e5a2a4e7f187
+          held: 46604
+          bytes: 63111
+          sha256: d9825d997b0d631b92ee80927a68bee2ed8c973638fde43fb30abb834e7fe854
         - name: 179808_-16704
           south_sec: 179808
           west_sec: -16704
@@ -1759,15 +1780,15 @@ regions:
         - name: 179808_-18240
           south_sec: 179808
           west_sec: -18240
-          held: 80148
-          bytes: 105136
-          sha256: 4fb29f18eb3824cd9f3f257f88808516c6e3ad7697babfb3f4a5e56b1efb9667
+          held: 80079
+          bytes: 105137
+          sha256: 51879a42af6281dc60b6232018930146a91ec5ee85992f6887d499c8bab63424
         - name: 179808_-19776
           south_sec: 179808
           west_sec: -19776
-          held: 141753
-          bytes: 170495
-          sha256: 3c328b4305b15e2b1471231dce60caaccd5866c9e84b3decbb671a540aeda8ee
+          held: 141727
+          bytes: 170487
+          sha256: afc40fb8fba0e12b7c881e3cdb3e256ead924a1d91e521dd6116840f00d21595
         - name: 179808_-21312
           south_sec: 179808
           west_sec: -21312
@@ -16613,12 +16634,6 @@ sources:
       sha256: a3c93eb8075796a2952319932b3fab3926143a6e0f1bb1e629cda5de4a9fc261
       bytes: 7287592
       file: gebco_2025_s31.40_n36.07_w-10.82_e-5.72_ascii.zip
-    - url: 'https://download.gebco.net/api/queue (gebco_2025_global, ascii, {''south'': 47.65, ''north'':
-        51.35, ''west'': -7.4, ''east'': -2.4})'
-      retrieved: '2026-12-18'
-      sha256: 9b2cc75bc098fe7cae5f0c52cb3bf2c039b5ad4557d9f9458d8a52892d8fd652
-      bytes: 4874675
-      file: gebco_2025_s47.65_n51.35_w-7.40_e-2.40_ascii.zip
     - url: https://download.gebco.net/api/queue/download/GEBCO_18_Dec_2026_9e1180b52902
       retrieved: '2026-12-18'
       sha256: 59e70c3d7655c72ad853f9a8406d659956ed90de6cb08019381bc98931804d9a
@@ -16639,6 +16654,12 @@ sources:
       sha256: 6a728e00bfcb8bf9b11b4510e873a78b6e904953abb01ffc6235836629ec4202
       bytes: 1447981
       file: gebco_2025_s35.25_n36.90_w-6.95_e-4.45_ascii.zip
+    - url: 'https://download.gebco.net/api/queue (gebco_2025_global, ascii, {''south'': 47.65, ''north'':
+        51.35, ''west'': -7.4, ''east'': -2.4})'
+      retrieved: '2026-12-18'
+      sha256: 9b2cc75bc098fe7cae5f0c52cb3bf2c039b5ad4557d9f9458d8a52892d8fd652
+      bytes: 4874675
+      file: gebco_2025_s47.65_n51.35_w-7.40_e-2.40_ascii.zip
     - url: https://dap.ceda.ac.uk/bodc/gebco/global/gebco_2025/ice_surface_elevation/geotiff/gebco_2025_geotiff.zip
       retrieved: '2026-11-14'
       sha256: 55d6c08b99a859cdf97dff07a2d41a2be5e52fec518606156450abf056a8e8eb
@@ -16829,16 +16850,6 @@ sources:
       sha256: f5b4fa506e96e1d8aa7cd25f9bf14fa5580ec3d6c5ff58e9cdaae402710738a0
       bytes: 80852256
       file: emodnet_dtm2024_elevation_max_31.50_35.97_-10.72_-5.82.nc
-    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(47.75):(51.25)%5D%5B(-7.3):(-2.5)%5D
-      retrieved: '2026-12-18'
-      sha256: e50a1dcb173ccd21a29be997e629a001880e08eaf88f553ea8280cf8d7512936
-      bytes: 62032352
-      file: emodnet_dtm2024_elevation_47.75_51.25_-7.30_-2.50.nc
-    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation_max%5B(47.75):(51.25)%5D%5B(-7.3):(-2.5)%5D
-      retrieved: '2026-12-18'
-      sha256: 81530f2b04a2b82f3f7258ed3ad1bd6196224c1e4064c9bdadd1dd2097fe3c62
-      bytes: 62031992
-      file: emodnet_dtm2024_elevation_max_47.75_51.25_-7.30_-2.50.nc
     - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(48.15):(51.3)%5D%5B(-3.7):(-0.7)%5D
       retrieved: '2026-12-18'
       sha256: a66ed778e9408347119c58507bcb978bebb535f8c3e47daf32a7f55d656e338d
@@ -16879,6 +16890,16 @@ sources:
       sha256: c3dab3c7f110081cce999b610a7a2e900733502bf34a8a2d32083a24181f3e6f
       bytes: 12342204
       file: emodnet_dtm2024_elevation_max_35.35_36.80_-6.85_-4.55.nc
+    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(47.75):(51.25)%5D%5B(-7.3):(-2.5)%5D
+      retrieved: '2026-12-18'
+      sha256: e50a1dcb173ccd21a29be997e629a001880e08eaf88f553ea8280cf8d7512936
+      bytes: 62032352
+      file: emodnet_dtm2024_elevation_47.75_51.25_-7.30_-2.50.nc
+    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation_max%5B(47.75):(51.25)%5D%5B(-7.3):(-2.5)%5D
+      retrieved: '2026-12-18'
+      sha256: 81530f2b04a2b82f3f7258ed3ad1bd6196224c1e4064c9bdadd1dd2097fe3c62
+      bytes: 62031992
+      file: emodnet_dtm2024_elevation_max_47.75_51.25_-7.30_-2.50.nc
     status: fetched
   shom_homonim:
     name: SHOM MNT bathymétrique de façade Atlantique (projet HOMONIM), 100 m
@@ -17047,14 +17068,45 @@ sources:
     licence: Licence-Ouverte-2.0
     licence_name: Licence Ouverte / Open Licence 2.0 (Etalab)
     licence_text: docs/references/licences/licence-ouverte-2.0.md
-    attribution: 'Shom, Références Altimétriques Maritimes (RAM), 2025 edition, Licence Ouverte 2.0; changed
-      here: the French gauges'' mean levels taken for the tide.'
+    attribution: 'Shom, Références Altimétriques Maritimes (RAM), 2025 edition, last updated 6 June 2024
+      by its record on data.gouv.fr, Licence Ouverte 2.0; changed here: the French gauges'' mean levels
+      taken for the tide.'
     datum: chart datum (zéro hydrographique)
-    home: https://www.data.gouv.fr/fr/datasets/references-altimetriques-maritimes-ram/
+    home: https://www.data.gouv.fr/fr/datasets/references-altimetriques-maritimes/
     used_for:
     - the French gauges' mean levels in data/tides/constituents.yaml
     fetched: []
-    status: held by hand in data/tides/constituents.yaml (read 2026-10-09 and 2026-10-10)
+    status: held by hand in data/tides/constituents.yaml (read 2026-10-09, 2026-10-10 and 2026-10-29;
+      the record, read 2026-12-22, dates the data 2024-06-06 and the whole product's download 2025-08-25)
+  epsg:
+    name: EPSG Geodetic Parameter Dataset, record 10393
+    licence: EPSG-terms-of-use
+    licence_name: EPSG Dataset Terms of Use (IOGP, revised 8 April 2016)
+    licence_text: docs/references/licences/epsg-terms-of-use.md
+    attribution: The EPSG Geodetic Parameter Dataset is owned by IOGP, the International Association of
+      Oil and Gas Producers, and used under its Terms of Use; from its record 10393 the height of the
+      Cascais vertical datum above the Portuguese chart datum is taken for the tide at Cascais and Lagos.
+    datum: the Portuguese chart datum (Zero Hidrográfico)
+    home: https://epsg.org/
+    used_for:
+    - the mean levels at Cascais and Lagos in data/tides/constituents.yaml
+    fetched: []
+    status: held by hand in data/tides/constituents.yaml (read 2026-10-10)
+  period_tides:
+    name: The period works the tide tables and the streams are taken from
+    licence: public-domain-by-age
+    licence_name: out of copyright by their age
+    licence_text: docs/references/licences/period-works.md
+    attribution: The master's tide tables and the period's words on the streams are taken from Steel (1794),
+      Moore (1799), Bowditch (1802), Whewell (1833) and the works named in data/tides, out of copyright
+      by their age.
+    datum: each work's own
+    home: docs/references/Tides.md
+    used_for:
+    - the establishments (data/tides/establishments.yaml)
+    - the streams' directions (data/tides/streams.yaml)
+    fetched: []
+    status: transcribed by hand into data/tides
   period_charts_and_pilots:
     name: The period charts and pilots the features and overrides are transcribed from
     licence: public-domain-by-age
@@ -17085,9 +17137,15 @@ attribution: 'Chart data built from open sources, not for navigation. GEBCO Comp
   PANGAEA, https://doi.org/10.1594/PANGAEA.896587, licensed under the Creative Commons Attribution 4.0
   International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/); changed here: selected
   gauges'' constants interpolated between the gauges. Shom, Références Altimétriques Maritimes (RAM),
-  2025 edition, Licence Ouverte 2.0; changed here: the French gauges'' mean levels taken for the tide.
-  The period features and patches are transcribed from the charts and pilots named in data/charts/features
-  and data/charts/overrides, out of copyright by their age; their scans are not distributed here.'
+  2025 edition, last updated 6 June 2024 by its record on data.gouv.fr, Licence Ouverte 2.0; changed here:
+  the French gauges'' mean levels taken for the tide. The EPSG Geodetic Parameter Dataset is owned by
+  IOGP, the International Association of Oil and Gas Producers, and used under its Terms of Use; from
+  its record 10393 the height of the Cascais vertical datum above the Portuguese chart datum is taken
+  for the tide at Cascais and Lagos. The period features and patches are transcribed from the charts and
+  pilots named in data/charts/features and data/charts/overrides, out of copyright by their age; their
+  scans are not distributed here. The master''s tide tables and the period''s words on the streams are
+  taken from Steel (1794), Moore (1799), Bowditch (1802), Whewell (1833) and the works named in data/tides,
+  out of copyright by their age.'
 notes:
   checked_on: 2026-09-30
   checked_from: the build machine's network, through its proxy (a browser was not to be had)

@@ -39,11 +39,21 @@ patches:
     depth: 1.5
     polygon:
       - [50.1562, -5.0592]
-      - [50.1562, -5.0500]
-      - [50.1518, -5.0500]
-      - [50.1518, -5.0592]
+      - [50.1562, -5.0470]
+      - [50.1545, -5.0470]
+      - [50.1545, -5.0592]
     source: "Imray 1874, 'Plymouth to Land's End', pp. 88 to 89 (the docks then building on the southern shore of the harbour half a mile from the town, the ground made by their works); C §3.3"
-    note: "The quays and docks east of Pendennis returned to water. The depth is a judgement of a foreshore of a fathom and a half at low water springs between Pendennis' foot and the Narrows' channel, since no sounding of this shore was read from a sheet; the outline is the modern chart's."
+    note: "The quays and docks east of Pendennis returned to water. The depth is a judgement of a foreshore of a fathom and a half at low water springs between Pendennis' foot and the Narrows' channel, since no sounding of this shore was read from a sheet when it was made; Collins 1693, read 2026-12-22, has 1 fathom there at the flat's edge and 2 to 2 1/2 on the bar beyond. Its south side stood at 50.1518 N to step 2b-ii (package 147)."
+  - name: "the flat under Pendennis, before the docks"
+    kind: drying
+    drying_height: 0.5
+    polygon:
+      - [50.1545, -5.0632]
+      - [50.1545, -5.0470]
+      - [50.1508, -5.0470]
+      - [50.1508, -5.0610]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 18, 'Falmouth' (Internet Archive, bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693, leaf 67, read at full size 2026-12-22)"
+    note: "The docks' ground of 1858 and after. The sheet has no work here but Arwenack's mole at the town's end, and a flat that dries all along the north side of Pendennis to the castle's foot, a third of the way over to Trefusis. Its height is not given: half the mean level, as a way's bank (JUDGEMENT). The old shore is the foot of the steep ground, 50.1508 N."
   - name: "the inner harbour off the town before the dredging"
     kind: depth
     depth: 2
@@ -55,3 +65,175 @@ patches:
       - [50.1540, -5.0680]
     source: "Imray 1874, 'Plymouth to Land's End', p. 90: the channel to the anchorage off Falmouth is northward of the white buoy of the Narrows; in it the water gradually decreases from 3 fathoms at the entrance to one fathom at the town of Flushing"
     note: "Imray's three fathoms at the entrance decreasing to one at Flushing, before the channel to the docks was dredged to eighteen feet: two fathoms across the reach off the town. Where the modern grid is deeper than this by more than the build's tolerance the tool prints the place, which is the dredging."
+
+# The ways (package 147, step 2b-ii): a river cut along its own line, each piece at the sheet's own
+# sounding there, parted at the midpoints (tools/build_charts.py, `load_ways`). `line` runs from the
+# open water inward: [lat, lon] a bend, [lat, lon, depth] a sounding. The bends follow the middle of
+# the river as the land model has it; the river's bed between its banks is the ground file's `waters`.
+ways:
+  - id: truro-river
+    name: "the Truro river, Turnaware Point to Malpas"
+    width_m: 110
+    line:
+      - [50.20451, -5.03785, 5]
+      - [50.20451, -5.03743]
+      - [50.20701, -5.03493]
+      - [50.20701, -5.03354, 7]
+      - [50.20729, -5.03326]
+      - [50.20729, -5.02993]
+      - [50.20826, -5.02910, 10]
+      - [50.20840, -5.02799]
+      - [50.21007, -5.02632]
+      - [50.21104, -5.02618, 10]
+      - [50.21257, -5.02618]
+      - [50.21299, -5.02660]
+      - [50.21563, -5.02660]
+      - [50.21604, -5.02618, 12]
+      - [50.21660, -5.02660]
+      - [50.21813, -5.02660]
+      - [50.21951, -5.02618, 10]
+      - [50.22174, -5.02618]
+      - [50.22215, -5.02576, 10]
+      - [50.22271, -5.02521]
+      - [50.22368, -5.02326]
+      - [50.22396, -5.01993, 15]
+      - [50.22396, -5.01813]
+      - [50.22410, -5.01785]
+      - [50.22451, -5.01715]
+      - [50.22618, -5.01549, 10]
+      - [50.22757, -5.01618]
+      - [50.22868, -5.01618]
+      - [50.22896, -5.01590, 7]
+      - [50.22993, -5.01687]
+      - [50.23090, -5.01715]
+      - [50.23174, -5.01785]
+      - [50.23257, -5.01785]
+      - [50.23299, -5.01743, 4]
+      - [50.23396, -5.01840]
+      - [50.23535, -5.01840]
+      - [50.23715, -5.01674]
+      - [50.23715, -5.01604, 3]
+      - [50.23799, -5.01604]
+      - [50.24021, -5.01382]
+      - [50.24021, -5.01312, 3]
+      - [50.24299, -5.01646, 2]
+      - [50.24299, -5.01701]
+      - [50.24326, -5.01757]
+      - [50.24326, -5.01840]
+      - [50.24354, -5.01868]
+      - [50.24368, -5.02076]
+      - [50.24410, -5.02146]
+      - [50.24410, -5.02243, 2]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 18, 'Falmouth' and its directions (Internet Archive, bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693, leaves 67 and 68, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "The directions agree: above 'Turner-ware' a ship may anchor any where to 'Mopass' in great safety. The soundings are laid on the river's own course by the places the sheet names beside them (King Harry's passage, the meeting with the Tregony river, Malpas), not by its scale."
+  - id: truro-to-the-town
+    name: "the Truro river, Malpas to the town"
+    width_m: 50
+    line:
+      - [50.24410, -5.02243, 2]
+      - [50.24410, -5.02354]
+      - [50.24285, -5.02590, 1]
+      - [50.24229, -5.02715]
+      - [50.24229, -5.02910]
+      - [50.24396, -5.03104, 1]
+      - [50.24451, -5.03188]
+      - [50.24757, -5.03479]
+      - [50.24757, -5.03646, 0.5]
+      - [50.24813, -5.03701]
+      - [50.24813, -5.03729]
+      - [50.24993, -5.03910]
+      - [50.25285, -5.04160]
+      - [50.25340, -5.04201]
+      - [50.25424, -5.04215]
+      - [50.25465, -5.04257]
+      - [50.25507, -5.04257, 0]
+      - [50.25507, -5.04299]
+      - [50.25535, -5.04340]
+      - [50.25660, -5.04465]
+      - [50.25854, -5.04604]
+      - [50.25924, -5.04618, 0]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 18, 'Falmouth' and its directions (Internet Archive, bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693, leaves 67 and 68, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "The sheet sounds 1, 1 and a half fathom west of Malpas and draws an unsounded channel between drying banks to the town. Its directions: 'such vessels as go up to Truro take the tide, and there lie dry at low water', so the last mile stands at the low water itself, 0 (JUDGEMENT)."
+  - id: percuil
+    name: "St Mawes creek and the Percuil"
+    width_m: 60
+    line:
+      - [50.15451, -5.01896, 3]
+      - [50.15451, -5.01549]
+      - [50.15604, -5.01396, 2]
+      - [50.15618, -5.01090]
+      - [50.15715, -5.00993, 2]
+      - [50.15674, -5.00993]
+      - [50.15507, -5.00812]
+      - [50.15507, -5.00465]
+      - [50.15701, -5.00271]
+      - [50.15826, -5.00271]
+      - [50.15896, -5.00354, 2]
+      - [50.16049, -5.00215, 1]
+      - [50.16132, -5.00188]
+      - [50.16340, -4.99979]
+      - [50.16493, -4.99965, 0.5]
+      - [50.16549, -4.99951]
+      - [50.16590, -4.99993]
+      - [50.16646, -5.00118]
+      - [50.16826, -5.00299]
+      - [50.16924, -5.00312]
+      - [50.16979, -5.00257, 0.5]
+      - [50.17021, -5.00174]
+      - [50.17021, -4.99896]
+      - [50.17076, -4.99799]
+      - [50.17299, -4.99604, 0.5]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 18, 'Falmouth' and its directions (Internet Archive, bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693, leaves 67 and 68, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "Sounded to 1 fathom above St Mawes; above that the sheet draws the channel clear between drying banks and gives no figure: half a fathom, the least it gives any such channel (JUDGEMENT)."
+  - id: penryn-river
+    name: "the Penryn river"
+    width_m: 70
+    line:
+      - [50.15951, -5.06493, 3]
+      - [50.15951, -5.06951]
+      - [50.16201, -5.07201]
+      - [50.16257, -5.07201, 2.5]
+      - [50.16257, -5.07299]
+      - [50.16326, -5.07396]
+      - [50.16396, -5.07549, 2]
+      - [50.16493, -5.07646]
+      - [50.16535, -5.07729]
+      - [50.16535, -5.07910]
+      - [50.16576, -5.07993]
+      - [50.16576, -5.08201, 1.5]
+      - [50.16562, -5.08271]
+      - [50.16562, -5.08604]
+      - [50.16687, -5.08840]
+      - [50.16715, -5.08979]
+      - [50.16715, -5.09243, 0.5]
+      - [50.16715, -5.09618]
+      - [50.16868, -5.09812]
+      - [50.16868, -5.09840, 0]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 18, 'Falmouth' and its directions (Internet Archive, bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693, leaves 67 and 68, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "The directions: 'those vessels that go up to Penryn must take the tide, where at low water they lie dry by the Keys side' (0 at the town, JUDGEMENT). Imray 1874, p. 90, two centuries on: vessels of 12 feet go up with spring tides."
+  - id: helford-river
+    name: "the Helford river, its bar to the parting of the creeks"
+    width_m: 80
+    line:
+      - [50.09854, -5.11896, 2]
+      - [50.09854, -5.12118]
+      - [50.09757, -5.12243, 1.5]
+      - [50.09771, -5.12257]
+      - [50.09771, -5.12674]
+      - [50.09757, -5.12688]
+      - [50.09757, -5.12882]
+      - [50.09701, -5.12965]
+      - [50.09701, -5.13299, 1.5]
+      - [50.09743, -5.13340]
+      - [50.09743, -5.13924, 1]
+      - [50.09785, -5.13965]
+      - [50.09785, -5.14285]
+      - [50.09715, -5.14410]
+      - [50.09715, -5.14465]
+      - [50.09687, -5.14521]
+      - [50.09687, -5.14632]
+      - [50.09660, -5.14660, 1]
+      - [50.09660, -5.15090]
+      - [50.09549, -5.15201, 0.5]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 18, 'Falmouth' and its directions (Internet Archive, bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693, leaves 67 and 68, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "The sheet's inset; the bar's best water by the south shore, 'nine foot at low-water, and the same depth before the town'."

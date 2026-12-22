@@ -202,8 +202,9 @@ def _band(want: int) -> int:
 # report, old beside new.
 LINES = {
     # package 147, step 4: GEBCO's fill raised to the datum joins the islets that stood in its
-    # unraised water to the land (old: {2: (1385, 1346), 3: (559, 534)})
-    "channel-west": {2: (957, 924), 3: (431, 412)},
+    # unraised water to the land (old: {2: (1385, 1346), 3: (559, 534)}); step 2b-ii cuts the
+    # rivers through its lakes (old: {2: (957, 924), 3: (431, 412)})
+    "channel-west": {2: (956, 923), 3: (416, 395)},
     "channel-mid": {2: (565, 551), 3: (253, 237)},
     "biscay-north": {2: (652, 623), 3: (166, 145)},
     "biscay-south": {2: (431, 410), 3: (64, 43)},
@@ -316,10 +317,12 @@ PATCH_LINES = {
     "channel-mid/portland-weymouth": (12, 10),
     "channel-mid/st-malo": (76, 70),
     "channel-west/brest-iroise": (86, 81),  # step 4, the fill raised: (128, 122) before
-    "channel-west/falmouth-helford": (67, 63),  # step 4, the fill raised: (72, 68) before
-    "channel-west/plymouth-cawsand": (121, 117),  # step 4, the fill raised: (137, 134) before
-    "channel-west/roscoff": (37, 32),  # step 4, the fill raised: (77, 66) before
-    "channel-west/scilly": (120, 119),  # step 4, the fill raised: (145, 144) before
+    # step 2b-ii, the lakes of the Fal, the Penryn and the Helford joined by their rivers:
+    # (67, 63) before, and (72, 68) before step 4
+    "channel-west/falmouth-helford": (54, 50),
+    "channel-west/plymouth-cawsand": (118, 115),  # step 2b-ii; (121, 117), (137, 134) before
+    "channel-west/roscoff": (38, 33),  # step 2b-ii; (37, 32), (77, 66) before
+    "channel-west/scilly": (120, 120),  # step 2b-ii; (120, 119), (145, 144) before
     "gulf-of-lion/hyeres": (33, 28),
     "gulf-of-lion/marseille": (28, 26),
     "gulf-of-lion/toulon": (12, 8),

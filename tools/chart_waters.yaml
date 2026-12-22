@@ -1,0 +1,184 @@
+# The named waters that must join the water outside them (the chart audit's check (j),
+# `tools/audit_chart.py`, `check_waters`; truth 7-1011; package 147, step 2b-ii; the list is the
+# lead's of 2026-12-17, his ruling of 2026-12-22, 00:00, the check).
+#
+# `in` lies up the river or in the pool, `to` in the water outside it; `within` bounds the search
+# where a way round would answer for the one meant. `least_m` is the band the least depth on the
+# best way in must lie in, metres at the chart's datum, negative where the way dries: the sheet's
+# least sounding there less its low water's height, or, where `by` says so, the grid's own water
+# as it stands. A band and never a digest: a sheet better read moves it by its reader's hand.
+#
+# A region whose land is raised, or whose harbours are cut again, adds its rivers here first.
+waters:
+- id: penryn-river
+  name: the Penryn river to the town's lower quays
+  region: channel-west
+  in: [50.16715, -5.09243]
+  to: [50.15290, -5.03076]
+  least_m: [-0.1, 0.7]
+  by: "Collins 1693, half a fathom off St Gluvias"
+- id: falmouth-harbour
+  name: Falmouth's inner harbour
+  region: channel-west
+  in: [50.15951, -5.06493]
+  to: [50.15290, -5.03076]
+  least_m: [2.6, 4.0]
+  by: "Imray 1874, p. 90, two fathoms off the town; Collins 1693, 2 1/2 on the bar"
+- id: percuil
+  name: St Mawes creek and the Percuil
+  region: channel-west
+  in: [50.17299, -4.99604]
+  to: [50.15290, -5.03076]
+  least_m: [-0.1, 0.7]
+  by: "Collins 1693, 3, 2 and 1 fathoms, then a channel drawn clear between drying banks"
+- id: truro-river
+  name: the Truro river to Malpas
+  region: channel-west
+  in: [50.24410, -5.02243]
+  to: [50.20025, -5.04105]
+  least_m: [2.7, 3.5]
+  by: "Collins 1693, not under 2 fathoms to Malpas"
+- id: truro-to-the-town
+  name: the Truro river from Malpas to the town, dry at low water
+  region: channel-west
+  in: [50.25924, -5.04618]
+  to: [50.24410, -5.02243]
+  least_m: [-1.0, -0.2]
+  by: "Collins 1693, 'take the tide, and there lie dry at low water'"
+- id: helford-river
+  name: the Helford river to its pool
+  region: channel-west
+  in: [50.09701, -5.13299]
+  to: [50.09645, -5.08519]
+  least_m: [1.7, 2.5]
+  by: "Collins 1693, nine feet on the bar and before the town"
+- id: helford-above
+  name: the Helford river to the parting of the creeks
+  region: channel-west
+  in: [50.09549, -5.15201]
+  to: [50.09701, -5.13299]
+  least_m: [-0.1, 0.7]
+  by: "Collins 1693, 1, 1 and half a fathom"
+- id: hamoaze
+  name: the Hamoaze
+  region: channel-west
+  in: [50.36615, -4.19017]
+  to: [50.34000, -4.15035]
+  least_m: [6.0, 12.0]
+  by: "White 1835, p. 35, the King's ships' moorings; the grid's own water"
+- id: tamar
+  name: the Tamar to Saltash
+  region: channel-west
+  in: [50.40822, -4.20371]
+  to: [50.36615, -4.19017]
+  least_m: [5.0, 12.0]
+  by: "Collins 1693, 10 and 12 fathoms, on the grid's own water"
+- id: lynher
+  name: the Lynher
+  region: channel-west
+  in: [50.38104, -4.25604]
+  to: [50.39000, -4.19853]
+  least_m: [-0.3, 0.5]
+  by: "Collins 1693, 3 and 2 fathoms, then a channel drawn clear between drying banks"
+- id: cattewater
+  name: the Cattewater
+  region: channel-west
+  in: [50.36688, -4.10910]
+  to: [50.34000, -4.15035]
+  least_m: [3.2, 6.2]
+  by: "Collins 1693, 5 to 10 fathoms, 3 off Oreston"
+- id: laira
+  name: the Laira to Saltram
+  region: channel-west
+  in: [50.38396, -4.09299]
+  to: [50.36688, -4.10910]
+  least_m: [-0.3, 0.5]
+  by: "Collins 1693, 2, 1 and half a fathom through 'all owse and dry at lowwater'"
+- id: sutton-pool
+  name: Sutton Pool, dry at low water
+  region: channel-west
+  in: [50.36854, -4.13354]
+  to: [50.34000, -4.15035]
+  least_m: [-1.2, -0.4]
+  by: "Collins 1693, 'ships lie aground on soft ooze at low water'"
+- id: stonehouse-pool
+  name: Stonehouse Pool and its creek
+  region: channel-west
+  in: [50.36910, -4.16382]
+  to: [50.35557, -4.16753]
+  least_m: [-0.3, 0.5]
+  by: "Collins 1693, 7, 5 and 1 fathoms, then a creek drawn clear between drying banks"
+- id: mill-bay
+  name: Mill Bay
+  region: channel-west
+  in: [50.36493, -4.15326]
+  to: [50.34000, -4.15035]
+  least_m: [2.1, 3.7]
+  by: "Collins 1693, 8, 5 and 2 fathoms"
+- id: penfeld
+  name: the Penfeld to the arsenal
+  region: channel-west
+  in: [48.39146, -4.49854]
+  to: [48.35798, -4.49229]
+  least_m: [1.0, 1.8]
+  by: "Bellin 1773, 1 1/2 brasses at the mouth and 3 within"
+- id: elorn
+  name: the Elorn
+  region: channel-west
+  in: [48.39478, -4.38339]
+  to: [48.35798, -4.49229]
+  least_m: [3.0, 8.0]
+  by: "Bellin 1773, on the grid's own water"
+- id: aulne
+  name: the Aulne to the passage of Rosnoën
+  region: channel-west
+  in: [48.25104, -4.20951]
+  to: [48.30275, -4.29534]
+  least_m: [5.9, 9.9]
+  by: "Bellin 1773, not under 5 1/2 brasses to the passage"
+- id: goulet
+  name: the Bay of Brest by the Goulet
+  region: channel-west
+  in: [48.35798, -4.49229]
+  to: [48.31298, -4.72662]
+  least_m: [15.0, 30.0]
+  by: "Faden 1793, 'Bay of Brest', on the grid's own water"
+- id: bas-from-the-west
+  name: the channel of Bas, the road from the westward
+  region: channel-west
+  in: [48.73335, -4.01805]
+  to: [48.73635, -4.06605]
+  within: {south: 48.715, north: 48.742, west: -4.071, east: -3.93}
+  least_m: [3.0, 7.0]
+  by: "Bellin 1764 and Faden 1793, 'Isle de Bas'"
+- id: bas-from-the-east
+  name: the channel of Bas, the road from the eastward
+  region: channel-west
+  in: [48.73335, -4.01805]
+  to: [48.73935, -3.94705]
+  within: {south: 48.715, north: 48.742, west: -4.071, east: -3.93}
+  least_m: [0.0, 3.0]
+  by: "Faden 1793, 'Isle de Bas', the eastern passage for the tide"
+- id: st-marys-pool
+  name: St Mary's Pool
+  region: channel-west
+  in: [49.91944, -6.31503]
+  to: [49.92575, -6.33290]
+  least_m: [3.0, 8.0]
+  by: "White 1835, p. 14, on the grid's own water"
+- id: st-marys-sound
+  name: St Mary's Road by St Mary's Sound
+  region: channel-west
+  in: [49.92275, -6.33710]
+  to: [49.89635, -6.29451]
+  within: {south: 49.885, north: 49.935, west: -6.345, east: -6.29}
+  least_m: [7.0, 14.0]
+  by: "White 1835, p. 14, on the grid's own water"
+- id: crow-sound
+  name: St Mary's Road by Crow Sound, over its bar
+  region: channel-west
+  in: [49.92275, -6.33710]
+  to: [49.93188, -6.25150]
+  within: {south: 49.912, north: 49.95, west: -6.345, east: -6.24}
+  least_m: [0.0, 1.5]
+  by: "White 1835, p. 15, three feet on Crow Bar at low water"

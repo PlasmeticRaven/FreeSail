@@ -449,10 +449,13 @@ def test_the_period_patches_are_in_the_tiles(chart):
     assert d is not None and 8.0 < d < 14.0, (
         d
     )  # about six fathoms at low water springs, plus the datum shift
-    # Falmouth without the docks: water off Pendennis' north foot
-    docks = Position(50.1540, -5.0545)
-    d = chart.depth_at(docks)
-    assert d is not None and 1.0 < d < 5.0, d
+    # Falmouth without the docks (Collins 1693, read for package 147's step 2b-ii): a flat that
+    # dries off Pendennis' north foot (old: 1 to 5 m of water at 50.1540 N, a judgement made
+    # before a sheet was read), and water along its edge
+    flat = chart.depth_at(Position(50.1540, -5.0545))
+    assert flat is not None and -2.0 < flat < 0.0, flat
+    edge = chart.depth_at(Position(50.1553, -5.0545))
+    assert edge is not None and 1.0 < edge < 5.0, edge
     # the overrides' tiles are flagged
     tile = chart.levels[0].tile_at(50.3345, -4.1500)
     assert tile is not None and tile.level == 3
@@ -1406,9 +1409,10 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
     for words in (
         "licences: emodnet_dtm_2024, gebco_2025 (allowed)",
         # package 39a's five marks of Morlaix and package 39b's ten of the Raz de Sein
-        "features within the bounds: 222 of 222",
+        # (package 147's step 2b-ii added four at the Isle of Bas: 222 before)
+        "features within the bounds: 226 of 226",
         "ids unique across the manifest's regions: yes",
-        "sources in the references' form: 222 of 222",
+        "sources in the references' form: 226 of 226",
         "harbour patches with their datum stated: 5 of 5",
         "passes its checks",
     ):

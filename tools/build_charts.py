@@ -102,6 +102,13 @@ OVERRIDE_TOLERANCE_M = 3.0
 # the marks' ground (package 147, 2b-i): a new land cell stands this far over the world's
 # highest tide there (rule 4, the build's floor)
 GROUND_OVER_TIDE_M = 0.1
+# the ground file's entries that are land (`tools/marks_ground.py`)
+GROUND_KINDS = ("bodies", "trims", "outlines", "shores")
+# A way's bed (package 147, step 2b-ii): the river's own water, by the land model, no farther than
+# this from the way's line (JUDGEMENT: wider than any river the sheets sound by a line), and the
+# height of the banks its sheet stipples as drying, as a part of the mean level (JUDGEMENT)
+WAY_REACH_M = 400.0
+WAY_BANK_OF_MEAN_LEVEL = 0.5
 
 FATHOM_M = 1.8288  # six feet of 0.3048 m
 # The brasse of the Dépôt de la Marine: five pieds du roi of 0.3248 m (C §3.3, marked
@@ -137,6 +144,7 @@ ALLOWED_LICENCES: dict[str, str] = {
         "Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open"
     ),
     "public-domain-by-age": "out of copyright by their age",
+    "EPSG-terms-of-use": "EPSG Dataset Terms of Use (IOGP, revised 8 April 2016)",
 }
 
 SOURCES: dict[str, dict[str, Any]] = {
@@ -241,13 +249,55 @@ SOURCES: dict[str, dict[str, Any]] = {
         "licence": "Licence-Ouverte-2.0",
         "licence_text": "docs/references/licences/licence-ouverte-2.0.md",
         "attribution": (
-            "Shom, Références Altimétriques Maritimes (RAM), 2025 edition, Licence Ouverte "
-            "2.0; changed here: the French gauges' mean levels taken for the tide."
+            "Shom, Références Altimétriques Maritimes (RAM), 2025 edition, last updated 6 June "
+            "2024 by its record on data.gouv.fr, Licence Ouverte 2.0; changed here: the French "
+            "gauges' mean levels taken for the tide."
         ),
         "datum": "chart datum (zéro hydrographique)",
-        "home": "https://www.data.gouv.fr/fr/datasets/references-altimetriques-maritimes-ram/",
+        "home": "https://www.data.gouv.fr/fr/datasets/references-altimetriques-maritimes/",
         "used_for": ["the French gauges' mean levels in data/tides/constituents.yaml"],
-        "held": "held by hand in data/tides/constituents.yaml (read 2026-10-09 and 2026-10-10)",
+        "held": (
+            "held by hand in data/tides/constituents.yaml (read 2026-10-09, 2026-10-10 and "
+            "2026-10-29; the record, read 2026-12-22, dates the data 2024-06-06 and the whole "
+            "product's download 2025-08-25)"
+        ),
+    },
+    # package 147, step 2b-ii (carried fault 179): the tide's other sources whose terms allow the
+    # use. NOT HERE, and with the owner: the UKHO's figures by eOceanic's pages (the mean levels at
+    # Falmouth, Plymouth and St Mary's), Puertos del Estado's (nineteen Spanish gauges and the Cadiz
+    # patch's datum) and the modern summaries of the Admiralty's stream atlases, whose pages reserve
+    # their use (docs/references/Charts.md and Tides.md say what each page says).
+    "epsg": {
+        "name": "EPSG Geodetic Parameter Dataset, record 10393",
+        "licence": "EPSG-terms-of-use",
+        "licence_text": "docs/references/licences/epsg-terms-of-use.md",
+        "attribution": (
+            "The EPSG Geodetic Parameter Dataset is owned by IOGP, the International Association "
+            "of Oil and Gas Producers, and used under its Terms of Use; from its record 10393 "
+            "the height of the Cascais vertical datum above the Portuguese chart datum is taken "
+            "for the tide at Cascais and Lagos."
+        ),
+        "datum": "the Portuguese chart datum (Zero Hidrográfico)",
+        "home": "https://epsg.org/",
+        "used_for": ["the mean levels at Cascais and Lagos in data/tides/constituents.yaml"],
+        "held": "held by hand in data/tides/constituents.yaml (read 2026-10-10)",
+    },
+    "period_tides": {
+        "name": "The period works the tide tables and the streams are taken from",
+        "licence": "public-domain-by-age",
+        "licence_text": "docs/references/licences/period-works.md",
+        "attribution": (
+            "The master's tide tables and the period's words on the streams are taken from "
+            "Steel (1794), Moore (1799), Bowditch (1802), Whewell (1833) and the works named in "
+            "data/tides, out of copyright by their age."
+        ),
+        "datum": "each work's own",
+        "home": "docs/references/Tides.md",
+        "used_for": [
+            "the establishments (data/tides/establishments.yaml)",
+            "the streams' directions (data/tides/streams.yaml)",
+        ],
+        "held": "transcribed by hand into data/tides",
     },
     "period_charts_and_pilots": {
         "name": "The period charts and pilots the features and overrides are transcribed from",
@@ -272,7 +322,9 @@ ATTRIBUTED = (
     "copernicus_dem_glo30",
     "ticon",
     "shom_ram",
+    "epsg",
     "period_charts_and_pilots",
+    "period_tides",
 )
 
 
@@ -2085,7 +2137,6 @@ def load_overrides(region: str) -> tuple[list[Patch], list[dict[str, Any]]]:
     records: list[dict[str, Any]] = []
     for path in sorted(folder.glob("*.yaml")) if folder.exists() else []:
         doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        unit = UNIT_M[str(doc.get("units", "fathoms")).lower()]
         # the sheet's low water above the chart's datum: stated, or the check refuses the
         # file (package 39b: a missing key read as 0.0 passed the check unstated). One rule
         # for every sheet (package 147, step 4; the owner's "consistent"): the height the
@@ -2100,6 +2151,9 @@ def load_overrides(region: str) -> tuple[list[Patch], list[dict[str, Any]]]:
         sure = str(doc.get("datum_above_sure") or "").strip()
         for p in doc.get("patches") or []:
             kind = str(p.get("kind", "depth"))
+            # a file may read a second sheet, sounded in another unit (Bellin's brasses in a
+            # file of Faden's fathoms): the patch says so
+            unit = UNIT_M[str(p.get("units") or doc.get("units", "fathoms")).lower()]
             if kind == "depth":
                 # a sounding d taken at the sheet's low water, which stands `above` over the
                 # chart's datum, lies at above - d (package 147, step 4: fault 130; it was
@@ -2138,9 +2192,199 @@ def load_overrides(region: str) -> tuple[list[Patch], list[dict[str, Any]]]:
                 "datum_above_sure": sure or None,
                 "control_points": doc.get("control_points"),
                 "patches": len(doc.get("patches") or []),
+                **({"ways": len(doc["ways"])} if doc.get("ways") else {}),
             }
         )
     return patches, records
+
+
+@dataclass
+class Way:
+    """A river or a channel as its sheet sounds it: a line with the soundings along it."""
+
+    id: str
+    override: str
+    name: str
+    line: np.ndarray  # (n, 2) of (lat, lon), from the open water inward
+    at_m: np.ndarray  # how far along the line each sounding stands, metres
+    elevation_m: np.ndarray  # each sounding's ground, relative to chart datum, positive up
+    width_m: float
+
+
+def load_ways(region: str) -> list[Way]:
+    """Every override file's `ways` (package 147, step 2b-ii): a river, a creek or a channel cut
+    along its own line, each piece of it at the sheet's own sounding there, the pieces parted at
+    the midpoints between the soundings (the rule of the road of Aix: a corridor under one depth,
+    its least, was shoaler than its sheet over most of its length). `line` runs from the open
+    water inward, `[lat, lon]` a bend and `[lat, lon, depth]` a sounding, in the file's units and
+    above its low water as a patch's depth is; `units` on the way overrides the file's. The first
+    and the last points are soundings."""
+    folder = CHARTS_DIR / "overrides" / region
+    out: list[Way] = []
+    for path in sorted(folder.glob("*.yaml")) if folder.exists() else []:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        stated = doc.get("datum_above_chart_datum_m")
+        above = float(stated) if isinstance(stated, (int, float)) else 0.0
+        for w in doc.get("ways") or []:
+            unit = UNIT_M[str(w.get("units") or doc.get("units", "fathoms")).lower()]
+            rows = w["line"]
+            if len(rows) < 2 or len(rows[0]) != 3 or len(rows[-1]) != 3:
+                raise SystemExit(f"{path}: way {w.get('id')!r} wants a sounding at both its ends")
+            line = np.array([[float(r[0]), float(r[1])] for r in rows], dtype=np.float64)
+            along = np.concatenate(([0.0], np.cumsum(_steps_m(line))))
+            sounded = [k for k, r in enumerate(rows) if len(r) == 3]
+            out.append(
+                Way(
+                    str(w["id"]),
+                    path.stem,
+                    str(w.get("name", "")),
+                    line,
+                    along[sounded],
+                    np.array([above - float(rows[k][2]) * unit for k in sounded]),
+                    float(w["width_m"]),
+                )
+            )
+    return out
+
+
+def _steps_m(line: np.ndarray) -> np.ndarray:
+    """The length of each leg of a line of (lat, lon), metres."""
+    ns = np.diff(line[:, 0]) * 3600.0 * M_PER_SEC_LAT
+    ew = np.diff(line[:, 1]) * 3600.0 * M_PER_SEC_LAT
+    return np.hypot(ns, ew * np.cos(np.radians((line[:-1, 0] + line[1:, 0]) / 2)))
+
+
+def off_the_way(
+    line: np.ndarray, lats: np.ndarray, lons: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """For the grid of centres `lats` x `lons`: how far each lies from a line of (lat, lon),
+    how far along the line its nearest point stands, metres, and whether it lies abreast of the
+    line (its nearest point is no end of it)."""
+    k = 3600.0 * M_PER_SEC_LAT
+    kx = k * math.cos(math.radians(float(line[:, 0].mean())))
+    y, x = np.meshgrid(lats * k, lons * kx, indexing="ij")
+    far = np.full(y.shape, np.inf)
+    along = np.zeros(y.shape)
+    abreast = np.zeros(y.shape, dtype=bool)
+    done = 0.0
+    legs = list(zip(line, line[1:], strict=False))
+    for n, (a, b) in enumerate(legs):
+        ay, ax, by, bx = a[0] * k, a[1] * kx, b[0] * k, b[1] * kx
+        length = math.hypot(by - ay, bx - ax)
+        if length == 0.0:
+            continue
+        t = ((y - ay) * (by - ay) + (x - ax) * (bx - ax)) / length**2
+        inner = np.clip(t, 0.0, 1.0)
+        d = np.hypot(y - ay - inner * (by - ay), x - ax - inner * (bx - ax))
+        nearer = d < far
+        far[nearer] = d[nearer]
+        along[nearer] = done + inner[nearer] * length
+        beside = ((t >= 0.0) | (n > 0)) & ((t <= 1.0) | (n < len(legs) - 1))
+        abreast[nearer] = beside[nearer]
+        done += length
+    return far, along, abreast
+
+
+def way_ground(way: Way, along: np.ndarray) -> np.ndarray:
+    """The ground of a way so far along it: the sounding nearest along the line."""
+    mid = (way.at_m[:-1] + way.at_m[1:]) / 2
+    return way.elevation_m[np.searchsorted(mid, along)]
+
+
+def apply_ways(
+    elevation: np.ndarray,
+    lats: np.ndarray,
+    lons: np.ndarray,
+    ways: list[Way],
+    beds: dict[str, dict[str, Any]],
+    written: np.ndarray,
+    log: Any,
+) -> tuple[np.ndarray, np.ndarray]:
+    """The ways over a block of cells. The channel, `width_m` across and never narrower than the
+    level's own cell from corner to corner (so that it is joined at every level), takes the
+    sheet's soundings. Where the ground file holds the way's bed (`waters`, the river's own bed
+    between its banks by the land model; `tools/marks_ground.py`), the channel keeps within it,
+    and the rest of the bed abreast of the way lies no deeper than the channel there and no
+    higher than its bank: half the mean level, dry at the low water of springs and covered at
+    half tide (JUDGEMENT: the sheets stipple these banks as drying and give no height)."""
+    out = elevation.copy()
+    cell_ns = float(lats[1] - lats[0]) * 3600.0 * M_PER_SEC_LAT
+    cell_ew = float(lons[1] - lons[0]) * 3600.0 * M_PER_SEC_LAT
+    for way in ways:
+        pad = max(way.width_m, WAY_REACH_M) * 1.2 / (3600.0 * M_PER_SEC_LAT)
+        lat0, lat1 = way.line[:, 0].min() - pad, way.line[:, 0].max() + pad
+        shrink = math.cos(math.radians(float(way.line[:, 0].mean())))
+        lon0, lon1 = way.line[:, 1].min() - pad / shrink, way.line[:, 1].max() + pad / shrink
+        r0, r1 = int(np.searchsorted(lats, lat0)), int(np.searchsorted(lats, lat1))
+        c0, c1 = int(np.searchsorted(lons, lon0)), int(np.searchsorted(lons, lon1))
+        if r1 - r0 < 1 or c1 - c0 < 1:
+            continue
+        sl = (slice(r0, r1), slice(c0, c1))
+        far, along, abreast = off_the_way(way.line, lats[r0:r1], lons[c0:c1])
+        corner = math.hypot(cell_ns, cell_ew * shrink) / 2 + 0.01
+        channel = far <= max(way.width_m / 2, corner)
+        ground = way_ground(way, along)
+        sub = out[sl]
+        bed = bed_mask(beds.get(way.id), lats[r0:r1], lons[c0:c1])
+        n_bank = 0
+        if bed is not None:
+            channel &= bed | (far <= corner)
+            bank = bed & abreast & ~channel
+            top = (
+                np.asarray(
+                    mean_level_grid(
+                        {
+                            "south": float(lats[r0]),
+                            "north": float(lats[r1 - 1]),
+                            "west": float(lons[c0]),
+                            "east": float(lons[c1 - 1]),
+                        }
+                    ).sample(lats[r0:r1], lons[c0:c1]),
+                    dtype=float,
+                )
+                * WAY_BANK_OF_MEAN_LEVEL
+            )
+            was = np.where(np.isfinite(sub), sub, np.inf)
+            sub[bank] = np.minimum(np.maximum(was, ground), top)[bank]
+            written[sl][bank] = True
+            n_bank = int(bank.sum())
+        sub[channel] = ground[channel]
+        written[sl][channel] = True
+        if channel.any() or n_bank:
+            log(f"    the way {way.id}: {int(channel.sum())} cells of channel, {n_bank} of bank")
+    return out, written
+
+
+def load_beds(region: str) -> dict[str, dict[str, Any]]:
+    """The beds of the region's ways, by the way's id: the ground file's `waters`, level-3 runs."""
+    path = CHARTS_DIR / "ground" / f"{region}.yaml"
+    if not path.exists():
+        return {}
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    out = {}
+    for e in doc.get("waters") or []:
+        if sum(b - a + 1 for _, a, b in e["runs"]) != e.get("cells"):
+            raise SystemExit(
+                f"{path}: {e.get('id')}: its runs do not hold its {e.get('cells')} cells"
+            )
+        out[str(e["id"])] = e
+    return out
+
+
+def bed_mask(entry: dict[str, Any] | None, lats: np.ndarray, lons: np.ndarray) -> np.ndarray | None:
+    """A bed's runs over a block of level-3 cells; None at another level, or with no bed."""
+    cell = LEVELS[3]["cell_sec"]
+    if entry is None or abs(float(lats[1] - lats[0]) * 3600.0 - cell) > 1e-6:
+        return None
+    row0 = int(round((lats[0] * 3600.0 - cell / 2 + 90 * 3600) / cell))
+    col0 = int(round((lons[0] * 3600.0 - cell / 2 + 180 * 3600) / cell))
+    mask = np.zeros((len(lats), len(lons)), dtype=bool)
+    for r, a, b in entry["runs"]:
+        i = r - row0
+        lo, hi = max(a - col0, 0), min(b - col0, len(lons) - 1)
+        if 0 <= i < len(lats) and lo <= hi:
+            mask[i, lo : hi + 1] = True
+    return mask
 
 
 def load_ground(region: str) -> list[dict[str, Any]]:
@@ -2151,7 +2395,7 @@ def load_ground(region: str) -> list[dict[str, Any]]:
         return []
     doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     out = []
-    for e in (doc.get("bodies") or []) + (doc.get("trims") or []):
+    for e in [e for k in GROUND_KINDS for e in doc.get(k) or []]:
         runs = e.get("runs") or []
         if sum(b - a + 1 for _, a, b in runs) != e.get("cells"):
             raise SystemExit(
@@ -2339,6 +2583,7 @@ class Build:
     def __init__(self, cache: Path, skip_fetch: bool, report: list[str]):
         self.cache = cache
         self.skip_fetch = skip_fetch
+        self.no_ground = False
         self.report = report
         self.fetched: dict[str, list[Fetched]] = {k: [] for k in SOURCES}
         self.manifest: dict[str, Any] = {}
@@ -2567,7 +2812,10 @@ class Build:
             self._sweep_fill(unknown, under, lats, lons)
         shoal = g_emod_max.sample(lats, lons)
         elev, written = apply_patches(elev, lats, lons, patches, self.log)
-        if level == 3:
+        elev, written = apply_ways(
+            elev, lats, lons, load_ways(region), load_beds(region), written, self.log
+        )
+        if level == 3 and not self.no_ground:
             # the marks' ground (package 147, 2b-i), after the patches: it trims them
             elev, written = apply_ground(load_ground(region), elev, lats, lons, written, self.log)
         shoal = np.where(written, elev, shoal)
@@ -3425,6 +3673,12 @@ def main(argv: list[str] | None = None) -> int:
         "globe again (a region's rebuild after a change of its hand-made files)",
     )
     ap.add_argument("--skip-fetch", action="store_true", help="use the cache only; refuse to fetch")
+    ap.add_argument(
+        "--no-ground",
+        action="store_true",
+        help="leave the marks' ground out: the chart tools/marks_ground.py derives it from, never "
+        "one to keep (build again without this after it)",
+    )
     ap.add_argument("--report", type=Path, default=None, help="write the report here too")
     ap.add_argument(
         "--notes",
@@ -3435,6 +3689,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     report: list[str] = []
     build = Build(args.cache, args.skip_fetch, report)
+    build.no_ground = args.no_ground
     if args.check:
         # the block's checks alone (package 38): the hand-made files against the recipe
         # and the last manifest; nothing fetched, nothing written

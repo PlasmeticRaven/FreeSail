@@ -350,6 +350,39 @@ the tool refusing to build on a failure:
   level read as above LAT, stands as ground that dries, and at high water springs the
   model floods the marsh behind a dyke.
 
+## A harbour's waters, its ways and its ground (package 147, as built)
+
+A harbour's patch has three things beside its polygons, wanted where the grids are too coarse
+for a river or have drowned the hills.
+
+- **The waters, named first** (`tools/chart_waters.yaml`; the audit's check (j)): each river,
+  pool and sound a ship may want, with a point in it, a point in the water outside it, the
+  band its least depth on the best way in must fall in, and the sheet that says so. Write
+  them before the patch is touched: a raise of the land can leave every road and berth as
+  deep as it was and shut a river at its narrows (step 4 left thirteen of twenty-four shut).
+- **The ways** (`ways:` in the harbour's override): a river cut along its own line, from the
+  open water inward, `[lat, lon]` a bend and `[lat, lon, depth]` a sounding. Each piece stands
+  at the sounding nearest along the line, and the pieces part midway between. The way is
+  joined at every level whatever its width, and takes its sheet's depth whether the grid is
+  shoaler or deeper. Its bed between the channel and the shore is the ground file's.
+- **The ground** (`data/charts/ground/<region>.yaml`, written by `tools/marks_ground.py`, never
+  by hand but for each entry's terms): what the chart holds as water and the period had as
+  land. A body holding a mark, a trim of a polygon drawn over a hillside, an island by its
+  sheet's outline, and a harbour's high shores; and as water, the beds of the ways.
+
+The ground is derived from the chart as it stands without it, so a change of an override that
+touches it is three runs, in this order (`--region` and the harbours as for any build):
+
+    python tools/build_charts.py --region <region> ... --no-ground
+    python tools/marks_ground.py --region <region> --cache <the land model's tiles>
+    python tools/build_charts.py --region <region> ...
+
+and then the region's heights, piece by piece (`tools/build_heights.py`). The ground tool
+refuses a chart built with its ground in, so a skipped first run is told.
+
+Made ground later than the period goes back to water as a patch's polygon, `kind: sea` at a
+sounding or `kind: drying` where the sheet has a flat, and never by the ground file.
+
 ## The seam, and GEBCO's fill (package 39a)
 
 **The seam.** The level-2 tiles are on one grid for every region (a tile's corner is a
@@ -933,7 +966,7 @@ A block that mends a listed finding takes its entry out (the slow tier fails on 
 finding no longer found) and lowers a count's ceiling where it shrinks it. The list is
 findings owned, never a way round a failure.
 
-What the eight checks ask of a block, so that it comes in clean: (a) its bounds on its
+What the checks ask of a block, so that it comes in clean: (a) its bounds on its
 tiles' edges where open water lies beyond, and abutting its neighbours' exactly (no water
 of its tiles that no region's bounds hold; no two regions claiming one box); (b) no water
 of its bounds that only the corridor answers, and its coast meeting its neighbours' at the
@@ -945,7 +978,9 @@ higher than the file has it), its shore by the land, its depths within the band 
 grid's or the spot on its sounding, and its way in and out clear of the land by the game's
 own guard (`tracks:` where a straight line is not); (g) no mark of the land afloat nor
 danger ashore beyond the grid's grain, an islet the grid lacks given as one, every light
-dated; (h) its scenario starting on its water.
+dated; (h) its scenario starting on its water; (i) its heights' tiles on the disk as the
+manifest records them; (j) every water it names in `tools/chart_waters.yaml` joined to the
+water outside it, at a least depth its sheet bears out.
 
 **A port's `tracks:` are the way the land allows, not a sounded channel.** The game's guard
 (`ships.land_crossing`) judges land only, a cable's grain, and skips a cable at each end of a

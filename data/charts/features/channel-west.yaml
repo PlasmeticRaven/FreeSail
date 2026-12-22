@@ -293,10 +293,10 @@ features:
     kind: castle
     name: Pendennis castle
     modern: Pendennis Castle
-    lat_deg: 50.14631
-    lon_deg: -5.04966
+    lat_deg: 50.1472
+    lon_deg: -5.0468
     height_m: 71
-    source: "Imray 1874, 'Plymouth to Land's End', p. 88: Pendennis castle on the western side of the entrance, 233 feet above high water"
+    source: "Imray 1874, 'Plymouth to Land's End', p. 88: Pendennis castle on the western side of the entrance, 233 feet above high water. The point: the keep on the headland's top, 52 m over the highest tide in the model; the old point was the hill's south-western slope (package 147, step 2b-ii); it stood at 50.14631 N 5.04966 W"
     says: "Pendennis castle, on its height on the western side of the entrance, two hundred and thirty feet above the water."
     view: "Serres 1801, plate 13, 'Pendennis Castle'"
 
@@ -562,10 +562,10 @@ features:
     kind: rock
     name: the Gull rock
     modern: Gull Rock (off Nare Head)
-    lat_deg: 50.20206
-    lon_deg: -4.90655
+    lat_deg: 50.1956
+    lon_deg: -4.9049
     height_m: 38
-    source: "Imray 1874, 'Plymouth to Land's End', p. 87"
+    source: "Imray 1874, 'Plymouth to Land's End', p. 87. The point: the islet as the land model sets it, 17 m over the highest tide (package 147, step 2b-ii); it stood at 50.20206 N 4.90655 W"
     says: "The Gull rock, a high rock off the Nare Head."
 
   - id: the-bizzies
@@ -782,10 +782,10 @@ features:
     kind: island
     name: the Mewstone
     modern: Great Mew Stone (Plymouth)
-    lat_deg: 50.31315
-    lon_deg: -4.10683
+    lat_deg: 50.3073
+    lon_deg: -4.1067
     height_m: 59
-    source: "White 1835, 'Coast of England', pp. 34 to 35: the Bolt Head in sight south of the Mewstone keeps you without all the shoals; Imray 1874, p. 78"
+    source: "White 1835, 'Coast of England', pp. 34 to 35: the Bolt Head in sight south of the Mewstone keeps you without all the shoals; Imray 1874, p. 78. The point: the islet's top as the land model sets it, 29 m over the highest tide (package 147, step 2b-ii); it stood at 50.31315 N 4.10683 W"
     says: "The Mewstone, a high islet on the eastern side of the approach to Plymouth: while the Bolt Head is in sight to the southward of it you are without all the shoals."
 
   - id: plymouth-western-channel
@@ -805,7 +805,7 @@ features:
     modern: Drake's Island
     lat_deg: 50.3554
     lon_deg: -4.1535
-    height_m: 20
+    height_m: 20   # JUDGEMENT: the roof of truth 7-1000's band; no source read gives one
     source: "White 1835, 'Coast of England', p. 32 (the barrack chimneys on its west end a mark; in the middle of the Sound's head); Imray 1874, p. 82. The point: the island's rock as the land model sets it, its centre, as the Plymouth patch's checkpoint now is (package 147, 2b-i, the lead's ruling of 2026-12-17, 21:32); it stood at 50.36211 N 4.16060 W, 430 m north-west on Devil's Point's foreshore"
     says: "Drake's Island, with its battery, in the middle of the Sound's head; its west end shut in with Redding Point is the limit of Cawsand Bay's anchorage."
 
@@ -825,10 +825,10 @@ features:
     kind: tower
     name: Mount Batten tower
     modern: Mount Batten Tower
-    lat_deg: 50.35900
-    lon_deg: -4.12505
+    lat_deg: 50.3590
+    lon_deg: -4.1290
     height_m: 25
-    source: "White 1835, 'Coast of England', p. 32 (the Tower on Mount Batten a mark for the western channel)"
+    source: "White 1835, 'Coast of England', p. 32 (the Tower on Mount Batten a mark for the western channel). The point: the tower on its knoll, the Plymouth patch's own checkpoint (package 147, step 2b-ii); it stood at 50.35900 N 4.12505 W"
     says: "The tower on Mount Batten, at the mouth of the Catwater."
 
   - id: plymouth-citadel
@@ -1278,10 +1278,10 @@ features:
     kind: castle
     name: the Garrison
     modern: Star Castle and the Garrison, St Mary's
-    lat_deg: 49.9125
-    lon_deg: -6.3225
-    height_m: 40
-    source: "White 1835, 'Coast of England', p. 14"
+    lat_deg: 49.9153
+    lon_deg: -6.3206
+    height_m: 40   # JUDGEMENT: the roof of truth 7-1000's band; no source read gives one
+    source: "White 1835, 'Coast of England', p. 14. The point: the castle, on the hill the model has at 32 m over the highest tide; the old point was the hill's southern slope (package 147, step 2b-ii); it stood at 49.9125 N 6.3225 W"
     says: "The Garrison of St Mary's, with Star Castle on its hill above Hugh Town."
 
   - id: peninnis-head
@@ -1320,20 +1320,20 @@ features:
     kind: beacon
     name: the daymark on St Martin's
     modern: St Martin's Daymark
-    lat_deg: 49.96532
-    lon_deg: -6.27762
+    lat_deg: 49.9666
+    lon_deg: -6.2660
     height_m: 67
-    source: "White 1835, 'Coast of England', p. 14: on the eastern point of St Martin's an obelisk, whitewashed, somewhat in the form of a cone, 220 feet above the sea; p. 17: the Pollard bears from it ENE 1/4 E seven miles"
+    source: "White 1835, 'Coast of England', p. 14: on the eastern point of St Martin's an obelisk, whitewashed, somewhat in the form of a cone, 220 feet above the sea; p. 17: the Pollard bears from it ENE 1/4 E seven miles. The point: the top of Chapel Down, where the daymark stands (package 147, step 2b-ii); it stood at 49.96532 N 6.27762 W"
     says: "The whitewashed obelisk on the east point of St Martin's, two hundred and twenty feet above the sea, the daymark of the islands."
 
   - id: st-martins-island
     kind: island
     name: St Martin's
     modern: St Martin's, Isles of Scilly
-    lat_deg: 49.9600
-    lon_deg: -6.2950
+    lat_deg: 49.9635
+    lon_deg: -6.2802
     height_m: 45
-    source: "White 1835, 'Coast of England', pp. 14 to 16"
+    source: "White 1835, 'Coast of England', pp. 14 to 16. The point: the island's height as the land model sets it (package 147, step 2b-ii); it stood at 49.9600 N 6.295 W"
     says: "St Martin's, the north-eastern island, with the daymark on its eastern point."
 
   - id: st-marys-road
@@ -1571,10 +1571,10 @@ features:
     kind: island
     name: Round Island
     modern: Round Island (Scilly)
-    lat_deg: 49.97692
-    lon_deg: -6.32300
+    lat_deg: 49.9784
+    lon_deg: -6.3224
     height_m: 40
-    source: "Trinity House, 'Round Island Lighthouse' (the lighthouse dates from 1887); White 1835 names the island among the northern isles"
+    source: "Trinity House, 'Round Island Lighthouse' (the lighthouse dates from 1887); White 1835 names the island among the northern isles. The point: the island's top as the land model sets it (package 147, step 2b-ii); it stood at 49.97692 N 6.323 W"
     says: "Round Island, the northernmost rock of Scilly; its lighthouse came in 1887."
 
   - id: scilly-tides
@@ -2003,7 +2003,7 @@ features:
     modern: Château de Brest
     lat_deg: 48.3825
     lon_deg: -4.4945
-    height_m: 40
+    height_m: 40   # JUDGEMENT: the roof of truth 7-1000's band; no source read gives one
     source: "Faden 1793, 'Bay of Brest', p. 57: keep the castle of Brest in full view, clear of Penaleuch point, sailing through the south channel. The point: the castle on its rock at the Penfeld's mouth as the Brest patch's checkpoint sets it (Bellin 1773 draws the château there, his fit's residual on Brest's north shore 0 to 100 m; package 147, 2b-i, the lead's ruling of 2026-12-17, 21:24); it stood at 48.38294 N 4.49824 W, 250 m west on the foreshore west of the Penfeld"
     says: "The castle of Brest, at the mouth of the Penfeld with the dockyard behind it; kept in full view clear of Penaleuch point it leads through the south channel of the Goulet."
 
@@ -2264,11 +2264,11 @@ features:
     kind: island
     name: the Isle Verte
     modern: Île Verte (Roscoff)
-    lat_deg: 48.7309
-    lon_deg: -3.9867
+    lat_deg: 48.7314
+    lon_deg: -3.9875
     height_m: 10
     fix: "Bellin's Isle Verte georeferenced to 48.7315, -3.9842; the modern grid's land 190 m west-south-west of it"
-    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (I. Verte)"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (I. Verte). The point: by the islet's head in the land model (48.7316 N), 60 m from Bellin's place by a second fit of the sheet (package 147, step 2b-ii); it stood at 48.7309 N 3.9867 W"
     says: "The Isle Verte, an islet with its rocks off the town of Roscoff, on the south side of the channel's eastern narrows."
 
   - id: perharidy-point
@@ -2291,6 +2291,55 @@ features:
     fix: "Bellin's Petite and Grande Lavandière georeferenced to 48.7321, -4.0388 and 48.7314, -4.0431; the modern grid's shoal head 3.8 m under the datum at 48.7327, -4.0453, within 400 m (the grid smooths a rock Faden's pilot pushed off with an oar); the height above the datum judgement on Faden's 'a single rock'"
     source: "Faden 1793, 'Isle de Bas', p. 46: a single rock about a third of the distance between the end of the isle and the main land; 'you must steer close by it, and push it with a long oar; it is very safe'; at twice a ship's length from it is another rock under water, called Le Couillon; pass between them with the Lavandière on the starboard side and the Couillon on the larboard; Bellin 1764 (Petite and Grande Lavandière)"
     says: "The Lavandière, a single rock at the western entrance of the channel of Bas, a third of the way from the island to the main: steer close by it and keep it to starboard going in, for the Couillon lies under water twice a ship's length from it on the other hand."
+
+  # The marks a pilot takes through the channel of Bas (package 147, step 2b-ii; the lead's ruling of
+  # 2026-12-17, 22:04, 5), from Bellin 1764 and the land model. NOT PLACED within a cable, and so not
+  # here: Faden's Couillon, which covers ("at twice a ship's length" from the Lavandière, whose words
+  # carry it), and his Saddle Rock at the eastern entrance; Bellin's Roche Porz, Le Loup, the Isle
+  # Ledanet and the Pointe Porzou, 250 to 370 m out by the sheet's own fit there.
+  - id: batz-church
+    kind: church
+    name: the church of the Isle of Bas
+    modern: the parish church of the Île de Batz
+    lat_deg: 48.745278
+    lon_deg: -4.009722
+    height_m: 25
+    fix: "a checkpoint of the Roscoff sheet: the encyclopaedia's position for the commune; the height JUDGEMENT"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (N.D. de Bon Secours)"
+    says: "The church of the Isle of Bas, above the great cove with its houses in the middle of the island: abreast of it is the road."
+
+  - id: batz-st-pol
+    kind: church
+    name: the chapel of St Pol
+    modern: the ruined chapel of Sainte-Anne, Île de Batz
+    lat_deg: 48.741927
+    lon_deg: -3.993230
+    height_m: 15
+    fix: "a checkpoint of the Roscoff sheet: the encyclopaedia's position; the height JUDGEMENT"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (N.D. de St Paul)"
+    says: "The old chapel of St Pol on the eastern end of the Isle of Bas, over the north side of the channel's narrows."
+
+  - id: grand-chateau-aux-anglois
+    kind: island
+    name: the Grand Château aux Anglois
+    modern: Ti Saozon (off the east end of the Île de Batz)
+    lat_deg: 48.7363
+    lon_deg: -3.9706
+    height_m: 13
+    fix: "Bellin's place 48.7384 N 3.9733 W by the sheet's fit; the islet the land model holds 305 m south-east of it, 13.8 m over the highest tide"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Grand Chateau aux Anglois)"
+    says: "The English Castle, a high islet on the north side of the channel of Bas at its eastern end: leave it to larboard going out to the eastward."
+
+  - id: pierre-blanche-bas
+    kind: mark
+    name: the Pierre Blanche
+    modern: the rocks of Ar Chaden and Men Guen Bras (the eastern entrance of the Île de Batz channel)
+    lat_deg: 48.7335
+    lon_deg: -3.9703
+    height_m: 1
+    fix: "Bellin's place 48.7316 N 3.9698 W by the sheet's fit; the grid's rock head 215 m north of it, which dries 7.1 m: the ground is the grid's own and this is its name"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Pierre Blanche, 12 brasses close by it)"
+    says: "The Pierre Blanche, a white rock on the south side of the channel of Bas at its eastern end, DANGEROUS near high water of the springs, when it covers: leave it to starboard going out to the eastward, and keep between it and the English Castle."
 
   - id: batz-western-entrance
     kind: anchorage

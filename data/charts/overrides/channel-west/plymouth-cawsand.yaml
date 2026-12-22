@@ -55,3 +55,155 @@ patches:
       - [50.3334, -4.1370]
     source: "White 1835, 'Coast of England', p. 34: in the channel east of the Breakwater 4 1/2 and 5 fathoms within half a cable of its front"
     note: "The breakwater's eastern end returned to White's four and a half to five fathoms."
+  - name: "the Royal William Yard's ground, the foreshore before it"
+    kind: drying
+    drying_height: 0.45
+    polygon:
+      - [50.3655, -4.1650]
+      - [50.3655, -4.1625]
+      - [50.3612, -4.1625]
+      - [50.3605, -4.1650]
+      - [50.3612, -4.1672]
+      - [50.3640, -4.1672]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 16, 'Plymouth' (Internet Archive, bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693, leaf 63, read at full size 2026-12-22)"
+    note: "The victualling yard was built from 1826 on rock cut down and ground made at the point's western side. The sheet draws the point with rocks about it and no yard; what of the yard's floor was rock and what was water it cannot show at its size. The floor is laid as a foreshore, dry at low water springs and covered at half tide (JUDGEMENT); the hill of Stonehouse behind it keeps its ground."
+
+# The ways (package 147, step 2b-ii): a river cut along its own line, each piece at the sheet's own
+# sounding there, parted at the midpoints (tools/build_charts.py, `load_ways`). `line` runs from the
+# open water inward: [lat, lon] a bend, [lat, lon, depth] a sounding. The bends follow the middle of
+# the river as the land model has it; the river's bed between its banks is the ground file's `waters`.
+ways:
+  - id: cattewater
+    name: "the Cattewater"
+    width_m: 260
+    line:
+      - [50.36215, -4.13479, 5]
+      - [50.36215, -4.12896, 4]
+      - [50.36215, -4.12660]
+      - [50.36201, -4.12590]
+      - [50.36146, -4.12521]
+      - [50.36146, -4.12396, 5]
+      - [50.36021, -4.12271]
+      - [50.36021, -4.11896, 7]
+      - [50.36035, -4.11826]
+      - [50.36076, -4.11785]
+      - [50.36090, -4.11729]
+      - [50.36090, -4.11549]
+      - [50.36035, -4.11493, 10]
+      - [50.36090, -4.11437]
+      - [50.36090, -4.11326]
+      - [50.36118, -4.11285]
+      - [50.36118, -4.11174, 6]
+      - [50.36340, -4.11174]
+      - [50.36465, -4.11049]
+      - [50.36465, -4.11007, 5]
+      - [50.36618, -4.11007]
+      - [50.36688, -4.10938]
+      - [50.36688, -4.10910, 3]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 16, 'Plymouth' (Internet Archive, the same volume, leaves 63 and 64, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "Sounded from shore to shore, 7 and 10 off Turnchapel. Imray 1874, p. 84: a general depth of 2 to 3 fathoms, a deep hole near the Turnchapel rock."
+  - id: laira
+    name: "the Laira, Oreston to Saltram"
+    width_m: 60
+    line:
+      - [50.36688, -4.10910, 3]
+      - [50.36854, -4.10882]
+      - [50.36937, -4.10785, 2]
+      - [50.36993, -4.10785]
+      - [50.37146, -4.10632]
+      - [50.37146, -4.10604, 2]
+      - [50.37243, -4.10604]
+      - [50.37451, -4.10396, 1]
+      - [50.37549, -4.10396]
+      - [50.37757, -4.10187]
+      - [50.37757, -4.10104, 0.5]
+      - [50.37826, -4.10174]
+      - [50.37965, -4.10174]
+      - [50.38160, -4.09979]
+      - [50.38229, -4.09840]
+      - [50.38257, -4.09674]
+      - [50.38299, -4.09590]
+      - [50.38368, -4.09326]
+      - [50.38396, -4.09299, 0.5]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 16, 'Plymouth' (Internet Archive, the same volume, leaves 63 and 64, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "'Lower Lary, all owse and dry at lowwater', with one channel through it sounded 2, 2, 1 and a half; above the half the channel is drawn on unsounded, and the half is kept (JUDGEMENT)."
+  - id: sutton-pool
+    name: "Sutton Pool"
+    width_m: 100
+    line:
+      - [50.36215, -4.13549, 5]
+      - [50.36215, -4.13368]
+      - [50.36326, -4.13257]
+      - [50.36424, -4.13257]
+      - [50.36479, -4.13312, 3]
+      - [50.36535, -4.13257]
+      - [50.36618, -4.13257]
+      - [50.36715, -4.13326, 0]
+      - [50.36812, -4.13312]
+      - [50.36854, -4.13354, 0]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 16, 'Plymouth' (Internet Archive, the same volume, leaves 63 and 64, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "The sheet sounds 5 and 3 along the Citadel to its mouth and leaves the Pool unsounded; the directions: 'Sutton Pool, where ships lie aground on soft ooze at low water, by the Keys side' (0, JUDGEMENT). Imray 1874, p. 84: not more than 6 feet at low water within, the greater part dries."
+  - id: lynher
+    name: "the Lynher"
+    width_m: 120
+    line:
+      - [50.39507, -4.20701, 10]
+      - [50.39507, -4.20910]
+      - [50.39549, -4.20951]
+      - [50.39549, -4.21299, 3]
+      - [50.39549, -4.21604]
+      - [50.39507, -4.21701]
+      - [50.39507, -4.21993, 2]
+      - [50.39437, -4.22063]
+      - [50.39437, -4.22187]
+      - [50.39396, -4.22285]
+      - [50.39187, -4.22576]
+      - [50.39187, -4.22979]
+      - [50.39201, -4.23007, 0.5]
+      - [50.39201, -4.23201]
+      - [50.39118, -4.23299]
+      - [50.39118, -4.23368]
+      - [50.39062, -4.23465]
+      - [50.39062, -4.23507]
+      - [50.39035, -4.23562]
+      - [50.38701, -4.23896, 0.5]
+      - [50.38701, -4.24076]
+      - [50.38493, -4.24299]
+      - [50.38493, -4.24368]
+      - [50.38271, -4.24604]
+      - [50.38146, -4.24840]
+      - [50.38132, -4.24924]
+      - [50.38104, -4.24965]
+      - [50.38104, -4.25604, 0.5]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 16, 'Plymouth' (Internet Archive, the same volume, leaves 63 and 64, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "'Line River', sounded 3 and 2 inside its mouth to Beggar's Island; above, the channel is drawn clear between drying banks with no figure: half a fathom, the least the sheet gives any such channel (JUDGEMENT)."
+  - id: stonehouse
+    name: "Stonehouse Pool and its creek"
+    width_m: 60
+    line:
+      - [50.36215, -4.16771, 7]
+      - [50.36271, -4.16771]
+      - [50.36396, -4.16646]
+      - [50.36451, -4.16521, 5]
+      - [50.36549, -4.16521]
+      - [50.36604, -4.16465, 1]
+      - [50.36604, -4.16535]
+      - [50.36660, -4.16590]
+      - [50.36757, -4.16618]
+      - [50.36882, -4.16507]
+      - [50.36910, -4.16382, 0.5]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 16, 'Plymouth' (Internet Archive, the same volume, leaves 63 and 64, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "Sounded 7, 5 and 1; the creek above drawn clear between drying banks with no figure: half a fathom (JUDGEMENT)."
+  - id: mill-bay
+    name: "Mill Bay before its docks"
+    width_m: 100
+    line:
+      - [50.36104, -4.15299, 8]
+      - [50.36160, -4.15243]
+      - [50.36285, -4.15243, 5]
+      - [50.36285, -4.15340]
+      - [50.36368, -4.15424]
+      - [50.36410, -4.15424]
+      - [50.36493, -4.15326, 2]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 16, 'Plymouth' (Internet Archive, the same volume, leaves 63 and 64, read at full size 2026-12-22); 'the depths of water are all put down at low-water on spring tydes'"
+    note: "Sounded 8, 5 and 2, its head drying; the docks are of the 1840s and after."
