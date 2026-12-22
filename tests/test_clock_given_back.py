@@ -209,7 +209,6 @@ def test_scene_12_and_an_urgent_lines_slowing_stays():
 
 def test_scene_12_where_several_are_sampled_together_it_goes_back_when_the_last_closes():
     w = frigate_world()
-    h = a_door(w)
     second = Harness(
         w,
         captain(SamplingPolicy.on_events(), world=w),
@@ -219,16 +218,19 @@ def test_scene_12_where_several_are_sampled_together_it_goes_back_when_the_last_
     second.model_name, second.door = "another made-up model", "mcp"
     second.start()
     second.deliver(reply("", call("stand_by", until="eight bells")))
+    h = a_door(w, until="eight bells")
     d = a_driver(w, ease_on_station=True)
-    d._run_ticks(700)
-    # the captain is woken by the watcher's coming back (a notable line): both are open
+    d._run_ticks(300)
+    assert d.compression == SIXTY
+    # a notable line wakes both (the floor): two samples open together
     w.record(Severity.NOTABLE, "weather.sky", "The sky clouds over from the westward.")
     d._run_ticks(2)
     assert h.open_sample is not None and second.open_sample is not None
     assert d.compression == 1.0
-    h.deliver(reply("", call("stand_by", until="10 minutes")))
+    h.deliver(reply("", call("stand_by", until="eight bells")))
     d._run_ticks(2)
     assert d.compression == 1.0, "one is still open (rule 3)"
+    assert not driver_lines(w, "driver.returned")
     second.deliver(reply("", call("stand_by", until="eight bells")))
     d._run_ticks(2)
     assert d.compression == SIXTY and len(driver_lines(w, "driver.returned")) == 1

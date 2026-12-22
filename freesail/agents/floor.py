@@ -15,7 +15,7 @@ semicolon (`stand_by(until='eight bells, or a sail sighted; not to be called for
   the deck, a word said to the station and a call end it all the same. Nothing lowered is
   remembered: the next stand-by stands on the floor again.
 - `keep me told at every line`: a thing that goes on wakes at every line of it.
-- `keep me told every 2 minutes` (any span of a minute or more): at that span.
+- `keep me told every 2 minutes` (a span from one minute to five): at that span.
 - `the clock kept at 1x`: the clock is not given back when the station's sample closes;
   the door's word, since the clock is the door's and not the ship's.
 
@@ -82,7 +82,7 @@ CLOCK_KEPT = "the clock kept at 1x"
 CLAUSE_FORMS = (
     f"'{LOWERED}' (notable events you did not name will not wake you, this once)",
     f"'{EVERY_LINE}' (a thing that goes on wakes you at every line of it)",
-    "'keep me told every 2 minutes' (or any span of a minute or more)",
+    "'keep me told every 2 minutes' (a span from one minute to five)",
     f"'{CLOCK_KEPT}' (the clock is not given back when your turn closes)",
 )
 

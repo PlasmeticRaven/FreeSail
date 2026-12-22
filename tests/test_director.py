@@ -1090,7 +1090,12 @@ def test_a_word_said_between_people_and_heard_is_a_word_on_deck_for_the_stand_by
     from freesail.agents.agent import master
 
     def stood(w: World) -> Harness:
-        oh = seat_officer(w, [call("stand_by", until="a word on deck"), "Heard."])
+        # package 139 (the floor of waking): OLD, "a word on deck" alone; NEW, with the floor
+        # lowered, since the captain's going below is now a notable line and would wake him
+        # before the word said in the cabin is tried
+        oh = seat_officer(
+            w, [call("stand_by", until="a word on deck; not to be called for less"), "Heard."]
+        )
         mh = Harness(
             w,
             master(SamplingPolicy.in_lockstep(EVERY, "notable", "urgent"), world=w),
