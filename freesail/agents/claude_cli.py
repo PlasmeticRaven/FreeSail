@@ -122,6 +122,24 @@ CONFINING_SETTINGS = {
 }
 
 
+# Under a test run the program is never searched for: only a path the test itself sets is
+# ever started. A machine that has the real program installed would otherwise have it found
+# by the door's own looking, in any test that leaves the path unset, and asked its sign-in
+# question (it happened once, on 22 December 2026, and is said in the package's report).
+# The guard is here, in the door, and not in a fixture that the next test written could
+# forget: the test runner marks every test it runs in the environment, and the search
+# reads that mark. The one test of the search itself switches the search on, with a
+# user's folder and a PATH of its own.
+SEARCH_UNDER_TEST = False
+TEST_MARK = "PYTEST_CURRENT_TEST"
+
+
+def searching() -> bool:
+    """Whether the program may be looked for beyond a path that was set: always, but
+    under a test run, where it may not unless the test says so."""
+    return SEARCH_UNDER_TEST or TEST_MARK not in os.environ
+
+
 def places(configured: str = "") -> list[str]:
     """Where the program is looked for: the path the owner set, and only there when one
     is set; else the place its maker's installer puts it (which leaves the PATH alone),
@@ -147,6 +165,8 @@ def executable(configured: str = "") -> str | None:
 
     if configured.strip():
         return usable(configured.strip())
+    if not searching():
+        return None
     return usable(str(Path.home() / ".local" / "bin" / name)) or usable(shutil.which(name))
 
 
@@ -366,6 +386,7 @@ class Watch:
         self._reported = True
         found: list[str] = []
         wrong: list[str] = []
+        listed: list[str] = []  # the whole of a list that differed, to paste back
         model = event.get("model")
         found.append(f"the model answering: {_name(model) if model else 'not reported'}")
         if model != self.model:
@@ -385,8 +406,15 @@ class Watch:
             found.append(f"its tools: {len(ours)} of the game's, {len(others)} other")
             if others:
                 wrong.append(
-                    "the session has tools that are not the game's: "
+                    "the session has tools that are not the game's (asked for: the game's "
+                    f"own alone, each named {TOOL_PREFIX}...; found besides: "
                     + ", ".join(map(_name, others))
+                    + ")"
+                )
+                listed.append(
+                    "Every tool the program reported for this session: "
+                    + ", ".join(map(_name, tools))
+                    + "."
                 )
             if not ours:
                 wrong.append("the session has none of the game's tools")
@@ -432,6 +460,7 @@ class Watch:
             "hooks, no switching of the model on a flagged request, no messages from your "
             "other sessions."
         )
+        shown += listed
         if wrong:
             self._refuse("; ".join(wrong))
         else:

@@ -2062,3 +2062,30 @@ def test_the_stops_ask_is_not_sent_to_a_group_done_with_or_whose_program_has_end
     monkeypatch.setattr(ended.proc, "poll", lambda: None)  # the stop's look: running
     ended.stop()
     assert asked == []
+
+
+# ---------------------------------------------------------------------------
+# No test finds a real program (the lead's ruling of 22 December 2026, 06:24 UTC)
+# ---------------------------------------------------------------------------
+
+
+def test_under_a_test_run_the_program_is_not_searched_for_on_the_path(tmp_path, monkeypatch):
+    """A test that leaves the door's program unset must not have a real one found on the
+    machine's PATH and asked its sign-in question (it happened once at the second door,
+    on a machine that had that program installed). Under a test run the door does not
+    search: here a program of the door's own name lies first on the PATH, and is found
+    only when the test itself switches the search on. A program the test names is taken
+    as before."""
+    name = "codex.exe" if os.name == "nt" else "codex"
+    there = tmp_path / "bin"
+    there.mkdir()
+    (there / name).write_bytes(b"")
+    (there / name).chmod(0o755)
+    monkeypatch.setenv("PATH", str(there))
+    monkeypatch.delenv("FREESAIL_CODEX_EXECUTABLE", raising=False)
+    assert codex.TEST_MARK in os.environ and not codex.searching()
+    assert codex.executable("") is None
+    assert codex.seat_refusal("") is not None
+    assert codex.executable(str(there / name)) == os.path.abspath(there / name)
+    monkeypatch.setattr(codex, "SEARCH_UNDER_TEST", True)
+    assert codex.executable("") == os.path.abspath(there / name)

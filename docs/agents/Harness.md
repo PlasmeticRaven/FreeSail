@@ -717,6 +717,42 @@ Run both in the game folder (elsewhere give `py` the folder as `PYTHONPATH`), an
 - the environment variables the program reads for a key or an endpoint: `OPENAI_API_KEY`, `CODEX_API_KEY`, `OPENAI_BASE_URL`, and whether there are others;
 - that a final reply with no tool call ends an `exec` session, which the opening words tell the model.
 
+## 19d. A seat through the Claude Code program: your own program, on your own subscription (package 148, its second part)
+
+A sibling of section 19c's door, for the other command-line agent: the harbour starts **one private session of your own Claude Code program** for one station and gives it the game's MCP bridge as its one tool server. It is easier than the desktop client for starting a session: no configuration file is edited by hand.
+
+**Its limit, in so many words.** This door is for **each player on their own account, for their own play, and nothing more.** It starts the unmodified program that you installed, on your own machine, under the sign-in you made yourself in that program. It is not a way to serve another person from your account, and it is not built as one: the harbour handles no credential (it never asks for, reads, stores or passes on a key or a token), a session's process is started without the environment's keys, and the door seats nobody on a key, another provider or another endpoint. Whoever plays signs their own program in.
+
+**The project has not run this program.** No test and no builder of FreeSail starts a command-line agent of any maker: the tests put a stand-in in the program's place. The switches the door gives the program are from its documentation and from its own help text as the owner's machine printed it on 22 December 2026 (version 2.1.354), and such switches change between versions. **So the door does not trust them: it reads the program's own first report of each session and admits the session to the game only if that report is exactly what was asked.** Your first session is therefore itself the check. Read its pane: it says what the program reported, and if the seat is refused it says why.
+
+**Set it up once.**
+
+1. Install the Claude Code program and sign in to it yourself, with your own subscription: run it once in a terminal and use its login. The maker's installer on Windows puts the program in a folder of your own user (`.local\bin` under your user's folder) and does not add that folder to the PATH. The harbour looks there, so nothing more is needed.
+2. In the harbour, **settings**, *Claude Code through MCP*: the **model's exact name**, as the program itself reports it. The game keeps consent by this name, letter for letter. If the name you enter is not the one the program reports, the first session is refused and its pane shows both names: enter the one the program reported, if that is the model you mean.
+3. Only if the harbour says it cannot find the program: its **full path**, in the same place. A path you enter is the only place the harbour then looks; a wrong one is said, and no other program is started in its stead.
+
+**Start a seat.** Start a game (section 22). On **stations**, choose *Claude Code (MCP)* as the door of an open station and *start its door*; for a station the table does not list, *Claude Code through MCP* below it takes the station's name. The session has a pane like every door's. Before anything else the harbour asks the program whether it is signed in, and of the program's answer it reads three things and nothing more: that it is signed in, that the sign-in is your subscription's own, and that the service is the maker's own. (That answer also holds your address and other particulars of your account. The harbour reads none of them, and shows, logs, saves and serves none of them, to you, to a model or to a file.)
+
+**What the pane shows, and what admits a session.** The program is started in an empty folder made for the session, with none of your own settings of the program, none of its built-in tools, and the game's bridge as its only tool server. Its first line is its report of the session, and the pane says it in the harbour's own words:
+
+> The program's first report of this session: the model answering: ...; its tools: (so many) of the game's, 0 other; its tool servers: freesail (connected); its add-ons: none; a key's source: none.
+
+Until the harbour has read that report **the game gives the session nothing**: no consent question, no station. The session is admitted only when the report shows the game's tools and no other, the game's one server connected, no add-on, the model you named, and no key. Otherwise the pane says *The seat is refused and the session stopped*, with what was found beside what was asked, and the session is ended with everything it started. A version of the program that does not report its add-ons or a key's source is said so in the pane and admitted on the rest.
+
+After that the seat is as at every door: a model whose consent is not on record is asked, a question it puts to you first is shown in its pane with a line to answer it, and *stop* releases the station. The harbour goes on reading the session: **if a message is ever written by another model than the one you named** (the program can change the model in the middle of a session), or the model calls a tool that is not the game's, the session is stopped and the pane says why. No model that was not asked sits at a station.
+
+**What the harbour asks of the program and cannot confirm from its report,** said in every pane: that no hooks run, that a request the maker's service flags is refused in place of the model being switched, and that messages from your other sessions on the same machine are not taken. They are asked for on the command line; the report does not show whether they took.
+
+**What is not built yet.** The director cannot start a seat through this door (`seat: ... via codex` of section 19b is the other door's); only you can, from the harbour. A call held for hours (a long stand-by) is given the time on the command line and has not been tried against the real program.
+
+**To be confirmed on your own machine at your first session** (tell the project what the pane said):
+
+- that the session is admitted at all, or which of the five things the program reported otherwise;
+- that the model's name the program reports is the name you entered;
+- that the model's calls of the game's tools are carried out (a refusal by the program itself is shown in the pane as *The program answered a call of the game's with an error of its own*);
+- that *stop* leaves nothing of the session running (the Task Manager should show no program of the session's after it);
+- what a stand-by longer than half an hour does.
+
 ## 20. The needs: hunger, thirst and sleep at a station (package 54)
 
 A person at a station held (yours at the prompt or your seat, or a model's) eats, drinks and sleeps by his own hand; everyone nobody holds is the routine's, fed at the meals and asleep in his watch below, and never shown (spec M7b §19 and §20; `docs/primer/19-the-wardroom.md`, "Hunger, thirst and sleep", has the steps and the orders). Nothing here asks anything of a door: the needs come in the samples a station already reads.

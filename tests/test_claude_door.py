@@ -284,6 +284,14 @@ def test_the_program_is_found_where_its_installer_puts_it_without_the_path(tmp_p
     place.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
     monkeypatch.setenv("PATH", str(tmp_path / "nothing-here"))
+    (place / name).write_bytes(b"")
+    # under a test run the door does not search at all, whatever lies in its places:
+    # only this test, which has made the user's folder and the PATH its own, switches
+    # the search on
+    assert claude_cli.TEST_MARK in os.environ and not claude_cli.searching()
+    assert claude_cli.executable("") is None
+    (place / name).unlink()
+    monkeypatch.setattr(claude_cli, "SEARCH_UNDER_TEST", True)
     assert claude_cli.executable("") is None
     words = claude_cli.not_found_words("")
     assert str(place / name) in words and "on the PATH" in words and "Settings" in words
@@ -332,7 +340,8 @@ def test_the_sign_in_is_the_players_own_subscription_or_the_seat_is_refused(tmp_
 REFUSALS = {
     "a tool that is not the game's": (
         {"tools": [*GAME_TOOLS, "Bash", "TodoWrite"]},
-        "the session has tools that are not the game's: Bash, TodoWrite",
+        "the session has tools that are not the game's (asked for: the game's own alone, each "
+        "named mcp__freesail__...; found besides: Bash, TodoWrite)",
     ),
     "none of the game's tools": ({"tools": []}, "the session has none of the game's tools"),
     "the tools not reported": ({"tools": ...}, "did not report the session's tools"),
@@ -383,6 +392,11 @@ def test_a_first_report_that_is_not_what_was_asked_refuses_the_seat_in_words(wha
     shown = watch.line(json.dumps(first_report(**changed)))
     assert not watch.admitted and words in watch.refusal
     assert "MARKED" not in watch.refusal + "\n".join(shown)
+    if "Bash" in words:  # the whole list as reported, to paste back
+        assert shown[-1] == (
+            "Every tool the program reported for this session: mcp__freesail__get_brief, "
+            "mcp__freesail__stand_by, mcp__freesail__opt_out, Bash, TodoWrite."
+        )
 
 
 def test_after_the_first_report_another_model_or_a_tool_not_the_games_ends_the_seat():
