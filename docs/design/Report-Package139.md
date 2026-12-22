@@ -164,6 +164,39 @@ Notable kinds that woke a station more than once in ten minutes in (a) or (b), b
 
 **The off-watch station's one more a watch** is the third row of (a): 0 before, and after it the two eight bells and the two sun lines.
 
+### 6a. Asked by the lead on 22 December, 05:42 UTC: who is roused by each kind, and the same watch under a narrower rule
+
+Added after the hash reported (3d5b902a), in a commit of documents only. Nothing here is built, and nothing was run again: the figures are **reckoned from the list of the 92 wakes the count recorded** for scene (d) (each wake's tick, kind and words), by striking out the wakes a rule would not give. A run under a built rule could differ by a few, since a station not woken at one line is standing by when the next comes; in this scene the scripted stations stand by again at once, so the difference should be small.
+
+**Who aboard would truly be roused by each of the seven kinds.** This column is my judgement of the period's practice and of the game's own lines, not a measurement, and is the lead's and the owner's to correct.
+
+| Kind (wakes in the watch) | Its line in this watch | The officer with the deck | An officer below, awake | A passenger |
+|---|---|---|---|---|
+| `order.accepted` (18) | "By standing order 'trim to the course': trimming sails." | knows it already where the order is the officer's own or the captain's given on deck; here it is the captain's standing order firing, which the officer hears given | no | no |
+| `sail.set` (15) | "Set the jib." | sees it done, is not roused by it: it is the end of what was ordered | no | no |
+| `yard.braced` (10) | "Braced eight yards to the wind; 57° from square." | the same | no | no |
+| `sail.reefed` (8) | "Reefed the fore topsail; now set, 1 reef." | the same | feels her ease; not roused | no |
+| `evolution.waiting` (7) | "Bracing the yards: not hands enough for all at once; the watch takes them in turn." | yes, once: it is news of the watch's strength, and the officer may call the idlers | no | no |
+| `sail.taken_in` (6) | "Took in the mainsail; hanging in the gear." | sees it done | no | no |
+| `sail.within_hail` (6) | "A merchant brig, deep laden is within hail, standing to the south-eastward ..." | yes at the first; a consort of her own convoy coming and going at the edge of hail, not each time | no | would look up at the first |
+
+Beside them, the kinds I take to rouse whoever they reach, and would leave as they are: `crew.all_hands` (3; everyone aboard, below or not), `ship.lifting`, `ship.aback`, `ship.missed_stays`, `ship.fell_off` (7 together; the deck at once, and anyone below feels her taken aback), `sail.backed` (3; here "Fore course taken aback", which belongs with those and not with the handling), `signal.made` and `signal.answered` (5; the deck and a signal officer), `captain.state` (2; the captain's purpose changed).
+
+**The same watch under narrower rules** (the commodore's brig, four hours, 92 wakes as built; the two stations' lists are the same but for the reason's words, so each figure is both stations'):
+
+| The rule, for her own ship's handling by another's order | Wakes in the watch | What is struck out |
+|---|---|---|
+| As built: every notable line | 92 | nothing |
+| R1. Only all hands wakes; no line of handling does | 25 | all 67 of `order.accepted`, `sail.set`, `yard.braced`, `sail.reefed`, `sail.taken_in`, `sail.backed`, `evolution.waiting` |
+| R2. The line that begins an evolution wakes (`order.accepted`: the station is thereby told what to expect); the handling that follows it does not | 43 | the 49 lines of handling; the 18 order lines stay |
+| R3. A spell of handling is one thing that goes on: its first line wakes, and no other until the ship has been quiet five minutes | 36 | 56; eleven spells in the watch |
+| R3 with ten minutes of quiet | 33 | 59; eight spells |
+| R1 with `sail.within_hail` also gathered as a thing that goes on (the first, then by the bound) | about 20 | of the six hails, forty minutes or more apart but for two, perhaps one or two; I have not reckoned the bound exactly |
+
+The 25 that remain under R1: the bell 1, all hands 3, the four kinds of her being taken aback or lifting 7, taken aback at a sail 3 (counted in R1's strike-out above only because the kind is `sail.backed`; left in, R1 is 28), signals 6, within hail 6, the captain's purpose 2.
+
+**What I would put, as the builder, for the ruling and not as one:** the lead's wording ("woken by her own ship's handling only where it is all hands, or a change of course or of sail that the station was not told to expect") is nearest R2 if "told" means the order's own line reaching the station, and nearest R3 if it means the first the station sees of it. R3 needs no new idea in the code: it is one more row in the floor's table of things that go on (`floor.THINGS`), the handling's kinds given one subject, and it keeps the floor's promise that the first line of anything wakes. R2 depends on every evolution having an order line that reaches the station, which is not so for a hand that reefs by the officer's own word out of the station's hearing. Under either, a station **with** the deck that gave the order itself is still woken at each line as built, since its own order's result comes in the tick it is given and the later lines are another's hands; whether the deck should be woken by the carrying out of its own orders is the same question from the other side, and is the study's R5, which the brief put outside this step.
+
 ## 7. Pinned days
 
 Run here with `--slow` on 3e9d60d6 (before the trunk was merged in; twelve minutes): the day under systems alone, the merchant passage, the naval cruise and the passage for gate 5b at seed 7, the passage in thick weather, the schooner on an intent alone (its constants and its replay) and with her octant, truths 77 (both), 78 and 81, the four captain's trials that sail a day, and the old letter save. **Sixteen held; one pin moved.**
