@@ -2882,6 +2882,64 @@ def test_truth_7_997_z_a_game_the_trunk_saved_is_mended_too():
     assert not any("PEARCE" in t for _, _, t in books[second.name])
 
 
+def test_truth_7_997_z_a_station_the_trunk_handed_on_and_held_at_the_save_is_mended(
+    monkeypatch, tmp_path
+):
+    """The lead's reader's seventh must: the trunk's game saved with Mr Pascoe at the station. He
+    is not seated again after the load, and his model wrote on in Mr Pearce's journal, and read
+    there what Mr Pearce's wrote elsewhere. What it wrote before the save stays where it is."""
+    from freesail.agents.tools import read_journal
+
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    first, second = _relieved(w)
+    with monkeypatch.context() as trunk:  # it knew of no journal but the first seating's
+        trunk.setattr(Harness, "_take_up_the_holders_journal", lambda self: None)
+        _pascoe_seated(w)
+    _of_the_trunk(w)
+    before = _persons_books(w)
+    assert any("PASCOE, note" in t for _, _, t in before[first.name])
+    assert not any("PASCOE, note" in t for _, _, t in before.get(second.name, []))
+    path = tmp_path / "game.json"
+    assert replay.save_and_say(w, path)[1] == ""
+    g, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint", report.words
+    h = g.agents[WATCH]
+    assert not h.agent.released and _persons_books(g) == before
+    h.take_over(Fake([_writes("PASCOE, since")], loop=True))
+    g.run(700)
+    books = _persons_books(g)
+    assert any("PASCOE, since" in t for _, _, t in books[second.name])
+    assert books[first.name] == before[first.name]
+    assert "PEARCE" not in json.dumps(read_journal(g, WATCH))
+    # and it is his still when he has stood down and the game is saved again, by its acts too
+    h.door_act("stand_down", "the driver stopped", "the door")
+    assert h.agent.released
+    for form, _path, loaded, _report in _loads(g, tmp_path):
+        his = loaded.agents[WATCH].journal
+        assert his is loaded.person_journals[second.name], form
+        assert any("PASCOE, since" in e.text for e in his.entries), form
+
+
+def test_truth_7_997_z_an_officers_own_note_is_the_last_one_left():
+    """The note the former officer left stands for the seating until the new one leaves his own:
+    a model that takes the station over then has the later note, and not the former's."""
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    _relieved(w)
+    said = {"n": 0}
+
+    def act(last, turns):
+        said["n"] += "tool_results" not in last
+        if "tool_results" in last or said["n"] != 1:
+            return Reply()
+        return Reply(calls=(call("handover_note", note="PASCOE: all well so far."),))
+
+    assert _notes_handed(_pascoe_seated(w, act)) == ["PEARCE, the watch: to my relief."]
+    h = w.agents[WATCH]
+    assert not h.agent.released
+    h.take_over(Fake([Reply()], loop=True))
+    assert _notes_handed(h.brief.situation) == ["PASCOE: all well so far."]
+
+
 def test_truth_7_997_z_a_station_handed_on_and_empty_at_the_save_is_as_it_was_left(tmp_path):
     """The lead's reader's sixth must: saved after Mr Pascoe stood down, and loaded by its acts,
     the station went back to Mr Pearce's journal. Given to Mr Pearce again, he was handed his own

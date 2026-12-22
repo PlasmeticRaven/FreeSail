@@ -4354,13 +4354,9 @@ class Harness:
         self.door_act("reseat", identity, door)
         return f"The {st.name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
-    def _take_up_the_holders_journal(self) -> None:
-        """A station seated again writes in the journal of whoever has it now, and reads that one
-        (the lead's reader's fourth must: it kept the journal of its first seating, a man's who
-        might be at another station by then with a model of his own). A nobody's journal is the
-        station's, and stays. The officer relieved hands over to the relief all the same: the
-        last note left at the station goes into the new man's brief, for that seating, and
-        nothing else of the other's journal."""
+    def write_in_the_holders_journal(self) -> bool:
+        """The journal of whoever has the station now, where it writes in another person's;
+        whether it changed. What was written before stays where it was written."""
         from freesail.core.note_books import journal_key
         from freesail.world.hulls import world_of
 
@@ -4369,12 +4365,24 @@ class Harness:
         # checkpoint was never told (the lead's reader's fifth must)
         persons = getattr(world_of(self.world), "person_journals", None) or {}
         if not any(was is book for book in persons.values()):
-            return
+            return False
         self.journal = journal_of(self.world, self.station.name)
         if self.journal is was:
-            return
+            return False
         key = journal_key(self.world, self.journal)
         self._writes_in = key[0] if key is not None and len(key) == 1 else None
+        return True
+
+    def _take_up_the_holders_journal(self) -> None:
+        """A station seated again writes in the journal of whoever has it now, and reads that one
+        (the lead's reader's fourth must: it kept the journal of its first seating, a man's who
+        might be at another station by then with a model of his own). A nobody's journal is the
+        station's, and stays. The officer relieved hands over to the relief all the same: the
+        last note left at the station goes into the new man's brief, for that seating, and
+        nothing else of the other's journal."""
+        was = self.journal
+        if not self.write_in_the_holders_journal():
+            return
         note, self._left_note = self._left_note, None
         if note is None:
             # one from before this was kept: the note its last holder left in leaving it

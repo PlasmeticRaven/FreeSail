@@ -155,6 +155,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for when in ("before he is seated", "after")
         ),
         "test_replies_placed.py::test_truth_7_997_z_a_game_the_trunk_saved_is_mended_too",
+        "test_replies_placed.py::test_truth_7_997_z_a_station_the_trunk_handed_on_and_held_at_the_"
+        "save_is_mended",
+        "test_replies_placed.py::test_truth_7_997_z_an_officers_own_note_is_the_last_one_left",
         "test_replies_placed.py::test_truth_7_997_z_a_station_handed_on_and_empty_at_the_save_is_"
         "as_it_was_left",
         "test_replies_placed.py::test_truth_7_997_z_a_note_from_before_it_was_kept_is_handed_on_"

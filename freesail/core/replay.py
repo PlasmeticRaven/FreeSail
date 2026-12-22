@@ -1209,6 +1209,10 @@ def read_checkpoint(path: str | Path) -> tuple[dict[str, Any], World]:
         # a station's own stand-down is saved while its reply is being taken, and no reply is
         # in hand after a load: with the marks kept its next model was asked for nothing
         harness._sampling = harness._delivering = False
+        if not harness.agent.released:
+            # a build that never handed a journal on left a station held in its former officer's
+            # (the lead's reader's seventh must); by its acts the same save is set right too
+            harness.write_in_the_holders_journal()
     from freesail.core.gained import give_what_is_missing
 
     header["given"] = give_what_is_missing(world)  # what the load gave her, for the loader to say
