@@ -108,7 +108,7 @@ With nothing planted: 15 passed. All OBSERVED.
 - Not matched, OBSERVED: any other field edited; the turn door's paused save (M1). A byte-order mark added by an editor stops the load, on both trees.
 - An old checkpoint with no digest is loaded, and nothing is said of the missing digest. That is right for a true pair, and wrong for M3.
 
-**4. Old saves.** OBSERVED. All nine kept checkpoints load on both trees with the same log digest, tick and number of lines, and each log has the digest its header gives. The four with a save beside them load by checkpoint on both. By replay alone the letter, the officer and the cutter reach the same digest on both trees; the officer and the cutter are refused without `--replay-anyway` on both. The replay of the longest one (m5c-b-harpy, tick 602100) had not finished on either tree when this was pushed.
+**4. Old saves.** OBSERVED. All nine kept checkpoints load on both trees with the same log digest, tick and number of lines, and each log has the digest its header gives. The four with a save beside them load by checkpoint on both. By replay alone all four reach the same digest, tick and number of lines on both trees, the longest (m5c-b-harpy, tick 602100) among them; the officer, the cutter and the Harpy are refused without `--replay-anyway` on both.
 The other way: two games saved by the stage load on the trunk parent, by checkpoint and by replay, to the same digest, and sail on alike for 60 ticks. It says the checkpoint, or the save, was written by another build. The new line in the header is passed over in silence.
 
 **5. Windows.** All INFERRED.
@@ -151,4 +151,3 @@ The other way: two games saved by the stage load on the trunk parent, by checkpo
 - The mends were tried in a copy against tests/test_save_in_place.py and my own scenes only, not the wider tests. That file gave 14 passed and 1 failed, the case M2 names.
 - Neither tier was run whole.
 - The stage's saves were tried on the trunk parent with two scenarios, not all.
-- The long replay of m5c-b-harpy, on both trees: still running when this was pushed.
