@@ -48042,17 +48042,46 @@ all it writes. What differs, and nothing else:
 |---|---|
 | `standing_orders` | an order fired in the second, or a book was read or put by in it |
 | `agents[].last_sample_tick` | a station sampled in it |
-| `agents[].state`, `agents[].state_words` | a station left in it |
+| `agents[].state`, `agents[].state_words` | a station left in it, or was let go by the game |
+| `stations` | a station bound or unbound in it, as when a ship strikes (added on nudge 394) |
+| `agents[].deck` | the deck passed in it, as at the change of the watch (nudge 394) |
+| `director.budget` | the director sampled in it (nudge 394) |
 
 The list is `fault.OF_THE_BROKEN_SECOND`, and
 `test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it` fails on a figure
-that is not in it, and on one in it that no longer differs. The last two rows were on nobody's
-list before the test found them: a station that left inside the broken second is at its station
+that is not in it, and on one in it that no longer differs. The rows of a station that left were on
+nobody's list before the test found them: one let go inside the broken second is at its station
 again when the save is loaded. A load makes the others again from the record.
+
+The last three rows were the guard's second reader's finding (nudge 394), for the first action has
+no second in which a ship strikes, a watch changes or a director is sampled. Each has a game of its
+own now, broken at that one second
+(`test_a_station_let_go_a_deck_passed_and_a_directors_sample_are_on_the_list`):
+
+| The game | The second | What differs |
+|---|---|---|
+| `captive.yaml` as shipped, two stations held | 120, the ship strikes: the game lets the officer of the watch go | `stations`, `agents[].state`, `agents[].state_words` |
+| the frigate at noon, two lieutenants at their stations | 60, the watch changes | `agents[].deck`, `agents[].state_words`, `agents[].last_sample_tick` |
+| the frigate with a director | 30, the director sampled | `director.budget`, `agents[].last_sample_tick` |
+
+And I had written that only a station answered inside the tick could be let go in a broken second.
+That was not so: the game itself lets a station go in the tick, whichever door holds it.
 
 **Planted, each caught:** the list, 3; a load that meets a fault, 6; the drivers (an exit in the
 clock's thread, a fault said once, the window told last, a capital on `Save`), 11; the fault's
-file, 1.
+file, 1. On nudge 394: the list, 4 (each new name off it, and one on it that never differs); a
+thread for the clock after an exit, 4 (none made; none made till `go`; one made at every `go`; the
+exit not said); the shape of a key, 2.
+
+**One test asks more than it did (nudge 394).**
+`test_a_clocks_thread_ended_within_a_tick_is_said_at_the_next_word` is
+`test_a_clocks_thread_ended_within_a_tick_is_said_at_once`:
+
+| What it protects | Old | New |
+|---|---|---|
+| an exit in the clock's thread is said | at the next word asked of the game | at once, before anything is asked |
+| said once to the page, the window and each station | held | held |
+| the stopped game's clock is not started again | not asked | `go` is refused, and makes no thread |
 
 **The sun's test, mended in how it protects and not in what.**
 `test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served`
@@ -48065,6 +48094,7 @@ machine's speed as well as the view's.
 | running, no sun drawn past those served | every sun drawn within the last three served | the same |
 | the sun eases, and does not step | more suns drawn than served, by three or more | the page's clock turned by hand, a tenth of a second a frame: each of 39 steps on, and none more than a fifth of the way to the next sun served |
 | the page's own loop draws between snapshots | in two whole snapshots of the live run three frames or more each, and half the browser's frames over all | one snapshot stands, no other comes and the server answers nothing: over 30 of the browser's frames it draws in half or more |
+| and the sun it draws moves (nudge 394) | not asked of the loop | in half those frames or more it is a sun not drawn before |
 
 | Planted in `client/app.js` | Old | New |
 |---|---|---|
@@ -48073,8 +48103,13 @@ machine's speed as well as the view's.
 | the sun eased past the one served | caught | caught |
 | the page's loop gone | caught, 3 drawings in 53 frames | caught, 2 in 30 |
 | the loop a frame every three seconds | caught, 2 or 3 in 57 | caught, 1 in 30 |
+| the loop draws on, one still sun (nudge 394) | not tried | **passed** till nudge 394; caught, 2 suns in 30 |
 
-With the loop sound it drew 31 times in 30 of the browser's frames. The coast's answers draw as
+With the loop sound it drew 31 times in 30 of the browser's frames, and since nudge 394 31 suns,
+three times of three. For that the standing snapshot's sun is a degree on from the last, the game
+is at the ship's own pace, and the page's clock goes on a fiftieth of a second with each of the
+browser's frames. With the clock left to the machine it drew 5 or 6 suns: the snapshot stood at
+sixty times, and the sun had reached its place in a second. The coast's answers draw as
 well as the loop, so no ask is answered while the one snapshot stands. With twelve busy processes
 beside it on four cores the old test failed twice of twice, 6 suns drawn against 4 served and 2,
 the second reader's own figures; the new passed twice of twice.

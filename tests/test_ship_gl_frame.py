@@ -497,13 +497,19 @@ def _within(v: float, ends: list[float], turn: bool) -> bool:
     return min(ends) - 1e-6 <= v <= max(ends) + 1e-6
 
 
-# One snapshot of a running clock, a minute on from the page's last, taken by hand while the
-# game is held and sends none, and no ask of the page's answered (the coast's answer draws too):
-# what is drawn after it is drawn by the page's own loop.
+# One snapshot of a running clock, a minute on from the page's last and its sun a degree on, taken
+# by hand while the game is held and sends none, and no ask of the page's answered (the coast's
+# answer draws too): what is drawn after it is drawn by the page's own loop. At the ship's own pace
+# the view's clock steps to it at once, and the sun has its whole minute to go; and the page's
+# clock goes on a fiftieth of a second with each of the browser's frames, however long the machine
+# is over one. So a sound loop draws a new sun in every frame but the first few.
 ONE_STANDS = """() => {
   const A = window.FreeSailApp, s = JSON.parse(JSON.stringify(A.state.snapshot));
+  const ms = performance.now(), frames = window.__frames;
+  performance.now = () => ms + 20 * (window.__frames - frames);
   s.tick += 60;
-  s.driver = {...s.driver, running: true, compression: 60, snapshot_every: 60};
+  s.sun = {bearing_deg: s.sun.bearing_deg + 1, altitude_deg: s.sun.altitude_deg};
+  s.driver = {...s.driver, running: true, compression: 1, snapshot_every: 1};
   window.fetch = () => new Promise(() => {});
   A.take(s);
   window.__seen = [];
@@ -550,8 +556,9 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
     game served it from, and never past the last served (the lead's ruling, nudge 237).
     The page's own loop draws it between the snapshots, not the snapshots alone: while one of
     a running clock stands and no other comes, it draws on, in half the browser's animation
-    frames or more (the reader's nudge 279: the loop gone, slowed to a frame every three
-    seconds, or stopping after one frame, fails it).
+    frames or more, a sun that has moved in as many (the reader's nudge 279: the loop gone,
+    slowed to a frame every three seconds, or stopping after one frame, fails it; so does a loop
+    that draws one sun over and over, nudge 394).
     And it moves: eased between the suns, not stepped. The page's clock is turned by hand, a
     tenth of a second a frame, and each frame's sun is a small way on from the last one's.
     Both were counted in the live run and leaned on the machine's speed (nudge 370;
@@ -585,7 +592,9 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
         pg.evaluate(ONE_STANDS)
         stood = f"() => window.__frames - window.__stood >= {LOOP_FRAMES}"
         pg.wait_for_function(stood, timeout=60_000)
-        loop, passed = pg.evaluate("() => [window.__seen.length, window.__frames - window.__stood]")
+        by_loop, passed = pg.evaluate(
+            "() => [window.__seen.map(s => s.light), window.__frames - window.__stood]"
+        )
         by_hand = pg.evaluate(SUNS_BY_HAND, SUN_RISE)
         pg.close()
     finally:
@@ -599,7 +608,9 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
         assert _within(_bearing(s), [x["bearing_deg"] for x in last], turn=True), (s, last)
         assert _within(_altitude(s), [x["altitude_deg"] for x in last], turn=False), (s, last)
     assert len(served) >= 2, "the clock ran three game minutes: the sun served anew"
-    assert loop >= LOOP_SHARE_LEAST * passed, (loop, passed)
+    moved = len({tuple(s) for s in by_loop})
+    assert len(by_loop) >= LOOP_SHARE_LEAST * passed, (len(by_loop), passed)
+    assert moved >= LOOP_SHARE_LEAST * passed, ("the loop draws a sun that moves", moved, passed)
     # by hand: from the second minute on every sun is the next minute's, and is eased to
     frames = [s for minute in by_hand["drawn"][1:] for s in minute]
     assert len(frames) == 40

@@ -113,7 +113,6 @@ import dataclasses
 import math
 import sys
 import threading
-import time
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -301,7 +300,6 @@ class Driver(FaultKeeper):
         self.places = Places()
         self._listeners: list[Listener] = []
         self._stop = threading.Event()
-        self._thread: threading.Thread | None = None
         self._ticks_since_snapshot = 0
         # the last snapshot served, for a world a fault has left not to be read (`core.fault`)
         self._last_snapshot: dict[str, Any] | None = None
@@ -530,6 +528,7 @@ class Driver(FaultKeeper):
                 self._say_fault()  # a tick was left part-way: the clock goes on no more
                 return
             self._let_go_of_fault()
+            self._clock_again()
             self.running = True
             self.emit_snapshot()
 
@@ -1017,13 +1016,6 @@ class Driver(FaultKeeper):
         self._tend()  # the director's seats' doors (package 67), off the World's lock
         return owed
 
-    def _clock_thread(self) -> None:
-        period = 0.1
-        owed = 0.0
-        while not self._stop.is_set():
-            owed = self._round(owed, period)
-            time.sleep(period)
-
     # -- the clock held by a fault (`core.fault`; `console.FaultKeeper`) ----------------
 
     def _fault_folder(self) -> Path:
@@ -1056,14 +1048,13 @@ class Driver(FaultKeeper):
     def start(self) -> None:
         if self._thread is None:
             self._stop.clear()
-            self._thread = threading.Thread(target=self._clock_thread, daemon=True)
-            self._thread.start()
+            self._start_clock()
 
     def stop(self) -> None:
         self._stop.set()
         if self._thread is not None:
             self._thread.join(timeout=2.0)
-            self._thread = None
+            self._thread, self._thread_ended = None, False
 
     # -- a new game in place (package 59: the harbour) ---------------------------------
 
@@ -1093,6 +1084,7 @@ class Driver(FaultKeeper):
             director_mod.listen(world, self._on_channel)
             self.world = world
             self._let_go_of_fault()  # the old game's, with the old game
+            self._clock_again()  # held too, the seats' doors are seen to in the clock's thread
             self._last_snapshot = None
             desk = getattr(self, "desk", None)
             if desk is not None:

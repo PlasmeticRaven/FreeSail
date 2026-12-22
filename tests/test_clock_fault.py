@@ -19,6 +19,7 @@ import shlex
 import sys
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -340,14 +341,126 @@ def _apart(a: Any, b: Any, at: str = "") -> Any:
         yield at.removeprefix("hulls[].")
 
 
+def _held(w: World, station: str, every: int = 300) -> Harness:
+    """A station held by a scripted model that says nothing."""
+    from freesail.agents import Reply
+    from freesail.agents.remote import make_station
+
+    h = Harness(
+        w, make_station(w, station, SamplingPolicy(every_s=every)), Fake([Reply()], loop=True)
+    )
+    h.model_name, h.save_fn = WEIGHTS, lambda *_: None
+    h.start()
+    return h
+
+
+def _strikes() -> World:
+    """The captive's scenario as shipped, a second before the player's ship strikes: the game lets
+    the officer at his station go, and her captain's station is bound to another."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(str(ROOT / "data/scenarios/captive.yaml"))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    for station in ("captain", "officer of the watch"):
+        _held(w, station)
+    w.run(119)
+    return w
+
+
+def _watch_changes() -> World:
+    """A second before noon, two lieutenants at their stations and the deck with him whose watch
+    goes below."""
+    start = datetime(1805, 6, 12, 11, 59)
+    w = make_world(7, FRIGATE, Scenario(start_time=start, gustiness=0.0, variability=0.0))
+    _held(w, "second officer")
+    _held(w, "third officer")
+    w.submit(f"{w.stations.holder('second officer').name}, you have the deck")
+    w.run(59)
+    assert w.agents["second officer"].agent.deck
+    return w
+
+
+def _director_samples() -> World:
+    """A second before the director above the game is sampled."""
+    from freesail.agents import director
+
+    w = frigate_world()
+    director.set_brief(w, "quiet-passage", source="the test")
+    _held(w, "director", every=30)
+    w.run(29)
+    return w
+
+
+def _second_worked_and_broken(w: World, monkeypatch: Any) -> tuple[dict[str, Any], set[str]]:
+    """The game's save before its next second, which is worked to its end and then breaks, and the
+    names of what differs from it in the stopped game's save."""
+    whole, before = World._second, w.save()
+
+    def whole_and_raises(self: World) -> None:
+        whole(self)
+        if self.is_followed:
+            raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", whole_and_raises)
+        tick_breaks(w)
+    return before, set(_apart(before, w.save()))
+
+
+# seconds that the first action has none of, and what of the list differs in each and in no other
+OTHER_SECONDS = {
+    "her ship strikes": (_strikes, {"stations", "agents[].state", "agents[].state_words"}),
+    "the watch changes": (_watch_changes, {"agents[].deck"}),
+    "the director samples": (_director_samples, {"director.budget"}),
+}
+
+
+def _listed(path: str) -> list[str]:
+    """The names of the list that a figure of a save falls under."""
+    return [
+        n
+        for n in fault_mod.OF_THE_BROKEN_SECOND
+        if path == n or path.startswith((f"{n}[]", f"{n}."))
+    ]
+
+
+@pytest.mark.parametrize("second", OTHER_SECONDS)
+def test_a_station_let_go_a_deck_passed_and_a_directors_sample_are_on_the_list(
+    monkeypatch, tmp_path, second
+):
+    """Three things a broken second leaves in the stopped game's save that the first action never
+    does, each on the list, and nothing off it. The save loads as the game of the second before:
+    the station let go is held again, by whichever door, and the deck is where it was."""
+    make, differs = OTHER_SECONDS[second]
+    w = make()
+    decks = {n: h.agent.deck for n, h in w.agents.items()}
+    _before, apart = _second_worked_and_broken(w, monkeypatch)
+    names = {n for p in apart for n in _listed(p)}
+    assert not [p for p in apart if not _listed(p)]
+    assert differs <= names, (differs, names)
+    if second == "her ship strikes":
+        officer = w.agents["officer of the watch"].agent
+        # the game's own doing, inside the tick: his model was asked nothing and answered nothing
+        assert officer.released_reason.startswith("stood down by the ship") and officer.released
+    if second == "the watch changes":
+        assert {n: h.agent.deck for n, h in w.agents.items()} != decks
+    replay.save_to_file(w, tmp_path / "game.json")
+    again = loaded(tmp_path / "game.json")
+    assert again.clock.tick == w.fault.kept
+    assert {n: h.agent.deck for n, h in again.agents.items()} == decks
+    assert not any(h.agent.released for h in again.agents.values())
+
+
 def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
     monkeypatch, tmp_path
 ):
     """The save of a stopped game beside the same game's save a second earlier, field by field,
     at every second of an action that has a new kind of line, an order fired or a book changed
     on any ship, or a station's sample or its leaving, each worked to its end before it breaks:
-    what differs is `fault.OF_THE_BROKEN_SECOND`, no less and no more. One in which an order
-    fired loads, and runs as the game that never broke, her book with it."""
+    what differs is `fault.OF_THE_BROKEN_SECOND`, no less and no more, but for what only the test
+    above has a second of. One in which an order fired loads, and runs as the game that never
+    broke, her book with it."""
     clean, kinds, seconds = _first_action(), set(), set()
     books = [_books(clean)]
     for t in range(1, ACTION_S + 1):
@@ -362,31 +475,20 @@ def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
     assert len(seconds) > 20 and len(kinds) > 30, (seconds, kinds)
     assert ACTION_LEFT in seconds and clean.agents["watcher"].agent.left_by == STOOD_DOWN
 
-    whole, found, fired = World._second, set(), 0
-
-    def whole_and_raises(self: World) -> None:
-        whole(self)
-        if self.is_followed:
-            raise Broken(SAID)
-
+    found, fired = set(), 0
     w = _first_action()
     for t in range(1, max(seconds) + 1):
         if t in seconds:
             copy = replay._replay_copy(w, 0, 0, [], None)[0]  # its station's model with it
-            before = copy.save()
-            with monkeypatch.context() as m:
-                m.setattr(World, "_second", whole_and_raises)
-                tick_breaks(copy)
-            apart = set(_apart(before, copy.save()))
+            _before, apart = _second_worked_and_broken(copy, monkeypatch)
             if not fired and t % 30 and "standing_orders[].fired" in apart:
                 fired = t
                 replay.save_to_file(copy, tmp_path / "game.json")
             found |= apart
         w.tick()
-    listed = fault_mod.OF_THE_BROKEN_SECOND
-    met = {p: [n for n in listed if p == n or p.startswith(f"{n}[]")] for p in found}
-    assert not [p for p, names in met.items() if not names]
-    assert {n for names in met.values() for n in names} == set(listed)
+    assert not [p for p in found if not _listed(p)]
+    elsewhere = {"stations", "agents[].deck", "director.budget"}
+    assert {n for p in found for n in _listed(p)} == {*fault_mod.OF_THE_BROKEN_SECOND} - elsewhere
 
     again = loaded(tmp_path / "game.json")
     assert again.clock.tick == fired - 1
@@ -749,10 +851,10 @@ def test_a_window_that_is_gone_keeps_nobody_from_being_told(monkeypatch, game, e
 
 
 @pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
-def test_a_clocks_thread_ended_within_a_tick_is_said_at_the_next_word(monkeypatch, tmp_path, game):
+def test_a_clocks_thread_ended_within_a_tick_is_said_at_once(monkeypatch, tmp_path, game):
     """An exit raised in the tick ends the clock's thread, which no driver may stop: the World
-    is held, and whatever is asked of the game next writes the fault, and says it once to the
-    page, the window and every station."""
+    is held, the fault written, and said once to the page, the window and every station, before
+    anything more is asked of the game; an order is answered with it after."""
     said = on_window(monkeypatch)
     game.took(game.station(model_name=WEIGHTS))
     d, events = game.driver, []
@@ -765,8 +867,7 @@ def test_a_clocks_thread_ended_within_a_tick_is_said_at_the_next_word(monkeypatc
     d.start()
     d.go()
     _until(lambda: not d._thread.is_alive())
-    assert game.world.fault is not None and d.fault is None
-    d.tick(1)
+    assert game.world.fault is not None and d.fault is game.world.fault
     words = d.state()["fault"]["words"]
     assert words.startswith("The clock is stopped") and not d.running
 
@@ -777,7 +878,81 @@ def test_a_clocks_thread_ended_within_a_tick_is_said_at_the_next_word(monkeypatc
     assert len(list((tmp_path / "saves").glob("freesail-fault-*.txt"))) == 1
     assert "The clock is stopped" in game.turns()["stopped"]
     assert game.order("set the jib")["text"] == words
-    assert lines() == [words] * 2 and len(said) == 1
+    d.go()  # refused, and no thread made for a World that ticks no more
+    assert lines() == [words] * 3 and len(said) == 1 and not d.running
+    assert not d._thread.is_alive()
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
+@pytest.mark.parametrize("where", ["in a tick", "between two"])
+def test_a_game_taken_up_after_an_exit_has_a_clock_that_runs(monkeypatch, game, where):
+    """The exit ended the clock's thread, and the next game in the same server is a sound one:
+    `go` gives it a thread, and it runs. (Its state said it ran, its clock stood at the first
+    second, and nothing was said, until the server was started afresh: the guard's second
+    reader.) So does the same game, where the exit was between two seconds and it is whole; and
+    one more game, with no exit in it, makes no thread but the one."""
+    on_window(monkeypatch)
+    d, sound = game.driver, frigate_world()
+
+    def leaves(*_a: Any, **_k: Any) -> Any:
+        raise SystemExit
+
+    with monkeypatch.context() as m:
+        if where == "in a tick":
+            m.setattr(game.world.ship, "step", leaves)
+        else:
+            m.setattr(d, "_tend", leaves)
+        d.start()
+        d.go()
+        _until(lambda: not d._thread.is_alive())
+        _until(lambda: d.state().get("fault"))
+    assert not d.running and d.state()["fault"]["words"] == d.fault_words
+    if where == "between two":
+        assert "The game is whole" in d.fault_words
+        stood = game.world.clock.tick
+        d.go()
+        _until(lambda: game.world.clock.tick > stood)
+    d.replace_world(sound)
+    assert not d.state().get("fault") and d._thread.is_alive()
+    d.go()
+    _until(lambda: sound.clock.tick > 0)
+    ran = d._thread
+    assert ran.is_alive()
+    again = frigate_world()
+    d.replace_world(again)
+    d.go()
+    _until(lambda: again.clock.tick > 0)
+    assert d._thread is ran and sum(t is ran for t in threading.enumerate()) == 1
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
+def test_the_console_has_a_clock_again_after_an_exit(monkeypatch, tmp_path):
+    """The console's clock is a thread by the same road: an exit in it is said at the prompt at
+    once, and a save taken up after it runs at `go`."""
+    out = io.StringIO()
+    c = Console(frigate_world(), out=out)
+    c.world.run(5)
+    path = tmp_path / "game.json"
+    replay.save_to_file(c.world, path)
+
+    def leaves(*_a: Any, **_k: Any) -> Any:
+        raise SystemExit
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(c.world.ship, "step", leaves)
+    try:
+        with c.lock:
+            c.handle_line("go")
+        c._start_clock()
+        _until(lambda: not c._thread.is_alive())
+        assert "The clock is stopped" in out.getvalue()
+        with c.lock:
+            c.handle_line(f"replay {path}")
+            c.handle_line("go")
+        assert c.world.clock.tick == 5
+        _until(lambda: c.world.clock.tick > 5)
+    finally:
+        c._stop.set()
 
 
 def test_a_fault_that_cannot_be_written_is_told_whole_on_the_servers_window(
@@ -790,6 +965,44 @@ def test_a_fault_that_cannot_be_written_is_told_whole_on_the_servers_window(
     words = game.driver.state()["fault"]["words"]
     assert "is written in" not in words and words.startswith("The clock is stopped")
     assert f"Broken: {SAID}" in capsys.readouterr().err
+
+
+def test_a_key_in_a_fault_that_cannot_be_written_is_not_on_the_window(monkeypatch, capsys, game):
+    """Where the fault's file cannot be written the error goes to the error stream, and the shape
+    of a key in its words is taken out of it as it would be of the file: at the server's window,
+    and at a load's."""
+    on_window(monkeypatch)
+    key = "sk" + "-ant-" + "made-up-for-this-test"
+
+    def asks(*_a: Any, **_k: Any) -> Any:
+        raise Broken(f"asked with {{'x-api-key': '{key}'}}")
+
+    monkeypatch.setattr(game.world.ship, "step", asks)
+    monkeypatch.setattr(Path, "write_text", raises)
+    game.driver.tick(1)
+    fault_mod.load_stopped(game.world, Path("game.json"))
+    err = capsys.readouterr().err
+    assert err.count("Broken: asked with") == 2 and key not in err and "made-up-for" not in err
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "x-api-key: {}",
+        "X-Api-Key={}",
+        "{{'x-api-key': '{}'}}",
+        '{{"x-api-key": "{}", "accept": "text"}}',
+        "{{'x-api-key': b'{}'}}",
+    ],
+)
+def test_the_doors_own_key_header_is_taken_out_however_it_is_printed(words):
+    """As a line of a request, and as Python prints a dictionary of headers, which is how an
+    error of the door's most often holds one: a key of no other known shape."""
+    from freesail.agents.api import scrub
+
+    key = "made" + "Up0123456789Header"
+    assert key not in scrub(words.format(key), "")
+    assert scrub("an x-api-key is wanted here", "") == "an x-api-key is wanted here"
 
 
 @pytest.fixture

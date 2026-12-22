@@ -146,7 +146,8 @@ KEY_SHAPES: tuple[re.Pattern[str], ...] = (
     re.compile("sk" + r"-ant-[A-Za-z0-9_\-]{8,}"),
     re.compile("sk" + r"-or-[A-Za-z0-9_\-]{8,}"),
     re.compile(r"(?i)\bbear" + r"er\s+[A-Za-z0-9._~+/=\-]{16,}"),
-    re.compile(r"(?i)x-api-" + r"key\s*[:=]\s*['\"]?[A-Za-z0-9_\-]{16,}"),
+    # as a line of a request, and as Python prints the headers' dictionary
+    re.compile(r"(?i)x-api-" + r"key['\"]?\s*[:=]\s*b?['\"]?[A-Za-z0-9_\-]{16,}"),
 )
 
 # The most tokens one reply may run to, thinking included (`max_tokens`; `--max-reply`).

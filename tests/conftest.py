@@ -160,6 +160,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # some thirty of its seconds (14 s beside four other runs)
         "test_clock_fault.py::"
         "test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it",
+        # the captive's scenario as shipped, begun and run to her striking (11 s)
+        "test_clock_fault.py::"
+        "test_a_station_let_go_a_deck_passed_and_a_directors_sample_are_on_the_list"
+        "[her ship strikes]",
         # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
         # given in two seas alike but for the ships' names (42 s)
         "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",

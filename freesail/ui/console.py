@@ -488,6 +488,10 @@ class FaultKeeper:
     # what holds the clock now, and the words of it; None while nothing does
     fault: fault_mod.Fault | None = None
     fault_words: str = ""
+    # the clock's thread, where the driver has one, and whether an exit has ended it
+    _stop: threading.Event
+    _thread: threading.Thread | None = None
+    _thread_ended: bool = False
 
     def _fault_folder(self) -> Path:
         raise NotImplementedError
@@ -503,6 +507,32 @@ class FaultKeeper:
 
     def _tick_owed(self, owed: float, period: float) -> float:
         raise NotImplementedError
+
+    def _clock_thread(self) -> None:
+        period = 0.1
+        owed = 0.0
+        try:
+            while not self._stop.is_set():
+                owed = self._round(owed, period)
+                time.sleep(period)
+        except BaseException as e:
+            # an exit, which no driver may stop: said now, for no round comes after it to say it
+            with self.lock:
+                self._thread_ended = True
+                self._held_by(e)
+            raise
+
+    def _start_clock(self) -> None:
+        self._thread_ended = False
+        self._thread = threading.Thread(target=self._clock_thread, daemon=True)
+        self._thread.start()
+
+    def _clock_again(self) -> None:
+        """A thread for the clock where an exit ended the one it had, in this game or in one
+        before it. Without it the next game stood at its first second, running by its state, and
+        nobody was told."""
+        if self._thread_ended:
+            self._start_clock()
 
     def _round(self, owed: float, period: float) -> float:
         """One round of the clock, which nothing that raises in it ends: before the guard the
@@ -533,7 +563,8 @@ class FaultKeeper:
         def tell_window() -> None:
             self._say_on_window(f"FreeSail: {self.fault_words}")
             if path is None:
-                print(fault.trace, file=sys.stderr, flush=True)  # nowhere else to keep it
+                # nowhere else to keep it
+                print(fault_mod.error_words(fault), file=sys.stderr, flush=True)
 
         # each told whatever the broken second, or a window that is gone, makes of telling
         # another; the window last, which the game's people do not read
@@ -545,8 +576,8 @@ class FaultKeeper:
                     print(f"FreeSail: the fault could not be said ({e}).", file=sys.stderr)
 
     def _held_now(self) -> bool:
-        """Whether the World is found stopped by a fault nobody has been told of (the clock's
-        thread ended in the tick by an exit, which no driver catches): held and said now."""
+        """Whether the World is found stopped by a fault nobody has been told of (an exit in a
+        tick that was not the clock's own): held and said now."""
         if not self._stopped() or self.fault is self.world.fault:
             return False
         self._held_by(fault_mod.ClockStopped())
@@ -745,6 +776,7 @@ class Console(FaultKeeper):
             # `go` alone runs the clock; `go below`, `go ashore`, `go to the gunroom` are the
             # person's own moves (package 53), orders to the ship like any other
             self._let_go_of_fault()
+            self._clock_again()
             self.running = True
             self._print(f"Clock running at {self.compression:g}x.")
         elif cmd in SPEED_WORDS and (not args or _is_number(args[0])):
@@ -1092,13 +1124,6 @@ class Console(FaultKeeper):
             self.painter.close()
             self.painter = None
 
-    def _clock_thread(self) -> None:
-        period = 0.1
-        owed = 0.0
-        while not self._stop.is_set():
-            owed = self._round(owed, period)
-            time.sleep(period)
-
     def _fault_folder(self) -> Path:
         """Beside the saves: the desk's place for them, else the working directory, where
         the console's own go (`agent_save_path`)."""
@@ -1138,9 +1163,8 @@ class Console(FaultKeeper):
         session: PromptSession[str] = PromptSession(
             completer=OrdersCompleter(), complete_while_typing=True
         )
-        ticker = threading.Thread(target=self._clock_thread, daemon=True)
         with patch_stdout(raw=True):
-            ticker.start()
+            self._start_clock()
             try:
                 while True:
                     try:

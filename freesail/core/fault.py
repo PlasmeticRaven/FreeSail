@@ -30,7 +30,9 @@ Two things of the broken second do reach the disk, and are left there:
 (`player_words`), to every station (`tell_stations`, `station_words`), and to whoever mends the
 game, in a file beside the saves (`written`) with the second, the build and the whole of the
 error. A driver whose own round raised between two seconds (a snapshot, a station's welfare
-check) holds its clock by the same road with the world whole (`between`), and may run on.
+check) holds its clock by the same road with the world whole (`between`), and may run on. An
+exit, which no driver may stop, ends the clock's thread: it is said by the same road first, and
+a game run after it in the same server has a thread of its own.
 
 **A load whose replay meets a fault** (`replay.ReplayStopped`) says which second, and the line
 that takes the game up before it (`load_stopped`): at the start with `--load`, at the console's
@@ -53,6 +55,7 @@ __all__ = [
     "HELD_KIND",
     "OF_THE_BROKEN_SECOND",
     "between",
+    "error_words",
     "fault_of",
     "load_stopped",
     "player_words",
@@ -75,10 +78,13 @@ OF_THE_BROKEN_SECOND = (
     # the orders themselves where a book was read or put by in it
     "standing_orders",
     "agents[].last_sample_tick",  # where a station sampled in it
-    # where a station left in it: a load has it at its station again. Only a station answered
-    # inside the tick can (a script's, the terminal's); a door's reply is taken between two
+    "director.budget",  # where the director did: its samples and acts of the day
+    # where a station was let go in it, by its own answer there or by the game (its ship struck
+    # or taken, its person killed), whichever door holds it: a load has it at its station again
     "agents[].state",
     "agents[].state_words",
+    "stations",  # and where a station was bound or unbound in it, as when a ship strikes
+    "agents[].deck",  # where the deck passed in it, as at the change of the watch
 )
 
 
@@ -97,6 +103,14 @@ class Fault:
     part_way: bool = True
     hulls: tuple[str, ...] = ()
     lines: tuple[str, ...] = ()
+
+
+def error_words(fault: Fault) -> str:
+    """The error whole, for a window or a file: with the shape of any key its message held taken
+    out of it, as of all the doors write (`agents.api.scrub`)."""
+    from freesail.agents.api import scrub
+
+    return scrub(fault.trace, "")
 
 
 class ClockStopped(RuntimeError):
@@ -297,7 +311,7 @@ def load_stopped(world: Any, save: str | Path, anyway: bool = False) -> list[str
     save = Path(save)
     path = written(world, fault, save.parent, loading=save.name)
     if path is None:
-        print(fault.trace, file=sys.stderr, flush=True)
+        print(error_words(fault), file=sys.stderr, flush=True)
     line = f'py -m freesail --load "{_from_here(save)}" --until {fault.kept}'
     return [
         f"{save.name} could not be loaded: a fault in the game, and nothing you did, stops its "

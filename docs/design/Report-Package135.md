@@ -8,8 +8,10 @@ below this one stand where this one does not speak.
 
 ## In a line
 
-**What is new since df2ef7bf** (`pkg-135-sea`; section 19): one commit, the game-side reader's four
-shoulds and two mays (nudge 389). With them, four old tests that work of mine had broken unseen.
+**What is new since df2ef7bf** (`pkg-135-sea`):
+- **the game-side reader's four shoulds** and two mays (nudge 389), one commit: section 19. With
+  them, four old tests that work of mine had broken unseen;
+- **the guard's reader's must,** three shoulds and a may (nudge 394), one commit: section 20.
 
 **What was new at df2ef7bf since 92170387, each a commit of its own** (section 18):
 
@@ -37,7 +39,8 @@ shoulds and two mays (nudge 389). With them, four old tests that work of mine ha
 - **For both readers:** section 18 says which commits are whose. The flash and smoke, old beside
   new, are `s9-13`, with the script that makes them.
 - **One thing found that the second reader had not:** a station that leaves inside a second that
-  then breaks is at its station again when the held save is loaded. No model at a door can do so.
+  then breaks is at its station again when the held save is loaded. (That no model at a door can
+  do so was not so: section 20.)
 
 **What was new at 92170387 since 2ae7b70e, each a commit of its own:**
 
@@ -857,8 +860,8 @@ the list that no longer differs.
   sample tick.
 - **Two more, which the test found:** a station that left inside the broken second is written with
   its state and its words, and a load has it at its station again, since its leaving went with
-  that second. Only a station answered inside the tick can do so: a script's, or the terminal's.
-  Every model's reply by a door is taken between two ticks.
+  that second. (I wrote here that only a station answered inside the tick could. It was not so:
+  the game itself lets a station go in the tick, whichever door holds it. Section 20.)
 - **One figure a load does read from the save:** the count of a Python order whose own file is not
   there, which it lists and does not run.
 
@@ -1036,6 +1039,48 @@ must 4, 54430bbf):
 
 The runs are with the joined tree's, at the end of section 21. **Read by me and by no independent
 reader.**
+
+## 20. The guard's reader's must, three shoulds and a may (nudge 394)
+
+The reader passed df2ef7bf with one must of words. It, the three shoulds and may 1 are **one commit
+on section 19's**, for the same reader.
+
+**The must: the list is whole, as far as you and I have found.** `OF_THE_BROKEN_SECOND` has
+`stations`, `agents[].deck` and `director.budget`, a line each. The sentence that only a station
+answered inside the tick can leave in it is put right in `fault.py`, in section 18 here and in the
+tuning notes: the game itself lets a station go in the tick, whichever door holds it.
+- **A test with one second each** of `captive.yaml` as shipped (tick 120, the ship strikes), of a
+  change of the watch, and of a director's sample
+  (`test_a_station_let_go_a_deck_passed_and_a_directors_sample_are_on_the_list`). Each save is
+  loaded too: the station let go is held again, and the deck is where it was.
+- **What it can't promise:** the list is held over 430 ticks of one action and these three seconds.
+  A kind of second that none of them has could differ in one thing more.
+
+**Should 1, a game after an exit runs, and it is as small as you hoped.** The clock's thread catches
+the exit, says it by the fault's own road, and lets it go up. A new game (`replace_world`) or `go`
+then makes a thread where an exit ended the last.
+- **Held through play:** an exit in a tick, and one between two seconds. The next game's clock runs,
+  and so does the same game's where it is whole. No second thread is ever made beside a live one.
+- **The console had the same gap,** and has the same mend: the thread is written once now, in what
+  the two drivers share. A save taken up at its prompt after an exit runs at `go`.
+- **One test asks more than it did:** the exit was said at the next word asked of the game, and is
+  said at once now. Old beside new in the tuning notes.
+
+**Should 2, the page's own loop moves the sun.** The line as I first wrote it, that the suns drawn
+are not all one, let a planted loop with a still sun through once in five. So the test asks for a
+new sun in half the loop's frames or more, with the page's clock turned by the browser's frames and
+not by the machine: 31 suns in 30 frames sound, 2 in 30 with a still sun planted.
+
+**Should 3, the shapes of key.** `Harness.md` says "the shapes of key that the game's doors know",
+and that a key of any other kind is not taken out. The door's own header is taken out as Python
+prints a dictionary of headers too, with either quote and as bytes.
+
+**May 1, taken:** where the fault's file cannot be written, the error on the error stream is
+scrubbed by the same road, at the drivers and at a load (`fault.error_words`).
+
+**Thirteen plants, each caught. No pin moved.** Mays 2 and 3 are after the gate, as you ruled.
+
+The runs are with the joined tree's, at the end of section 21. **Read by me and by no independent reader.**
 
 ---
 
