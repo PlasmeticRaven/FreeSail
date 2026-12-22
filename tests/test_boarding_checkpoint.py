@@ -194,8 +194,12 @@ def test_truth_7_908_f_boarded_by_the_hull_the_drivers_follow_the_sides_hold():
 
 
 def test_truth_7_908_g_two_far_hulls_fight_as_on_the_trunk_whichever_the_drivers_follow():
-    pins = {None: (5, "carried", 29, 42), "Medusa": (5, "carried", 32, 44)}
-    pins["Sparrow"] = (7, "carried", 44, 53)
+    # package 149: the Medusa's guns hurt the same forty of the Sparrow's before the boarding, at
+    # the same ticks, and other people of her (by lot where the shot struck, not the nearest
+    # guns' crews), so that another company meets the boarders; the fight on deck is untouched.
+    # Before it: (5, 29, 42), Medusa (5, 32, 44) and Sparrow (7, 44, 53), carried each.
+    pins = {None: (4, "carried", 25, 33), "Medusa": (4, "carried", 29, 36)}
+    pins["Sparrow"] = (6, "carried", 35, 41)
     for follow, pinned in pins.items():
         world, medusa, sparrow = _scene(far=True)
         f = B.fight_of(medusa.ship)

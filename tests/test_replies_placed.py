@@ -957,7 +957,9 @@ def tired_soon(monkeypatch: pytest.MonkeyPatch) -> None:
     "scene, slept",
     [
         ("the frigate", [540, 1320]),
-        ("the first action", [600, 1320, 1380, 1500, 1560, 1680, 1800]),
+        # package 149: other hands fall to the shot, so that the fight differs from the first
+        # of them, and no shot wakes him after 1680 (before it he fell asleep again at 1800)
+        ("the first action", [600, 1320, 1380, 1500, 1560, 1680]),
     ],
 )
 def test_truth_7_905_f_a_station_replayed_by_its_acts_falls_asleep_where_it_did(

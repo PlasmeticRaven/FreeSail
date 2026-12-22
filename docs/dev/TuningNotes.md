@@ -47223,3 +47223,17 @@ These are for the lead's reader to pass.
 Break-even with round shot, in yards (a mark of 44 m, beam-on, a steady platform): long 18-pounder 259, 32-pounder 288, 24-pounder 273, 12-pounder 240, 9-pounder 225, 6-pounder 206, 3-pounder 172; carronades 42-pounder 135, 32-pounder 124, 24-pounder 113, 18-pounder 102, 12-pounder 86.
 
 **The count, old beside new** (two frigates at two cables for thirty minutes, sixty seeds; a cutter and a privateer schooner at one cable, sixty; batteries ticked at a fixed range, nobody striking): the frigates' hurt a fight 202 to 233, their rounds 430 to 472; the cutter's and the schooner's 27 to 33, their rounds 163 to 217. Shot for shot the numbers are the trunk's. The rise is the guns': the hurt no longer all come out of the crews nearest the strike, so that a frigate ends the half hour with 5.7 crews under half their number and not 10.7; and a shot through her side no longer kills the quarterdeck's crews, so that her 32-pounder carronades fire 83 rounds and not 55, her 18-pounders 128 and not 145 (ten ships' means), and the heavier shot hurts the more. The captain was hurt in 81 of 120 ships' fights and is in 44, killed in 29 and in 14.
+
+**The pins that moved, old beside new.** Who falls decides which gun goes short, so a fight parts from the trunk's at the first gun served by other hands; each pin below moved by that and by nothing else.
+
+| Truth | Before | After |
+|---|---|---|
+| 7-133, 7-148, 7-161, 7-183, the first action | seed 7: the privateer strikes at tick 6180 | seed 7: nobody strikes by 17:00; the truths play seed 1: 6780 (7860 before) |
+| 7-148's bound on the strike | 6600 | 7200 |
+| 7-634, seed 6: the mend ordered after the tackles were rove | 3252 s (the test waited 3600) | 3732 s (it waits until the order, two hours at most) |
+| 7-905 f, the first action: asleep at | 600, 1320, 1380, 1500, 1560, 1680, 1800 | the same without 1800 |
+| 7-908 g, rounds and losses, followed by nobody, the Medusa, the Sparrow | 5, 29, 42; 5, 32, 44; 7, 44, 53 | 4, 25, 33; 4, 29, 36; 6, 35, 41 |
+
+Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within three hours at three of the six on either tree: 1, 2 and 7 before, 1, 2 and 5 after.
+
+**Found and left** (outside the package): a long gun within about an eighth of its point blank (46 m for an 18-pounder) is reckoned "high", because the quoin's most depression carries a fifth of point blank and `Battery._discharge` calls a reach over half as far again as the range high; so round shot aimed at the hull at pistol shot goes mostly into the rigging, before and after this package.
