@@ -204,3 +204,32 @@ is none, and the test fails if one is added.
 **Not looked at by the reader, by its own word:** real Windows or Mac behaviour; a built
 download; permission errors; the figures of the 48,506 spoiled files; the tiers' timings; the
 slow tests and the whole suite.
+
+## Measured on this hash's own tree (22 December, this machine, four workers, Python 3.11)
+
+The environment is this builder's older one (pytest-xdist 3.8.0; the pins are another hash).
+
+- **Lint** clean (`ruff check`, `ruff format --check`).
+- **`tests/test_datafile.py`:** 34 passed.
+- **The neighbours with `--slow`** (`tests/test_ship_loader.py`, `test_ports.py`,
+  `test_harbour.py`, `test_downloads.py`, `test_scenarios.py` and the new file, on four
+  workers): all passed, 5 min 40 s. On the first run, before the new file was added to git,
+  two tests of `test_downloads.py` failed (truth 7-800: "opened by the game and not in the
+  downloads: freesail/datafile.py"), which is that test doing its work; they pass with the
+  file tracked.
+- **A sixth of the fast tier, the trunk's tree beside this hash's, one after the other:**
+
+| | The trunk at 7b2480a1 | This hash |
+|---|---|---|
+| Tests dealt to the shard | 1,671 | 1,691 |
+| Passed | 1,671 | 1,690, and the one expected failure the shard holds |
+| Wall | 24 min 2 s | 13 min 2 s |
+| Processor seconds | 4,318 | 3,061 |
+| Junit test seconds | 5,443 | 3,049 |
+
+  **The two shards are not the same tests.** The new file's 34 tests change how the shards
+  are dealt, so 1,184 tests are in one and not the other; no test in both changed its
+  outcome. The figures are the same sixth by size, not by name, and say only that the hash
+  does what the measure foretold (which was 45% fewer test seconds for the C parser on every
+  data file, and four fifths of that for these two loaders).
+- **Not run:** the whole suite and the slow tier beyond the files named; Windows and the Mac.
