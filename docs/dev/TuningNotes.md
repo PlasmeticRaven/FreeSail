@@ -47913,7 +47913,7 @@ Each was run on the trunk `27af0b5d` and on this hash, today's nineteen ship fil
 - `tests/test_orders.py`, the four rows of `shorten sail` (the lead's nudges 344 and 345): the ship had nothing set → she has her topsails set. The reefs begun, their counts (three, one, one and two) and the words asked for are the same. As they stood the rows held nothing true of the game: the table's stand-in runner takes every order, and so began reefs in furled topsails, which no crew would. One row more, the frigate with nothing set: "Could not shorten sail: she has no sail set."
 - `tests/test_tartane.py::test_her_heave_to_asks_what_she_carries_and_hove_to_under_plain_sail_she_lies_to`, the tartane under her two lateens in 15 knots, 37° off and going a knot astern: "Could not heave to: No head sail is set to haul to windward, nor a topsail to lay aback." → "...; 'take in the mizzen lateen' lets her pay off, then 'scud'." (nudge 306: a ship of lateens going astern is told what serves in any wind). It moved with that rule and was missed until the push check; what the order named does there is under "Found, not mended".
 
-- `tests/test_captain_trials.py`, `TRIAL_STATION_GALE_DIGEST`: d9d5429cec85c15f → 1a2908e3c931ca17, 1,750 lines on both, for the two refusals of the next section.
+- `tests/test_captain_trials.py`, `TRIAL_STATION_GALE_DIGEST`: d9d5429cec85c15f → 1a2908e3c931ca17, 1,750 lines on both, for the two refusals of the next section. That is beside the words' last hash, `c8934de7`, and it moves once more below (nudge 351). Beside the trunk, ae39c66eeca93425 and 1,749 lines, the day as it now stands has six refusals reworded (11763, 15060, 25124, 28800, 41880, 50040), two more said (26581, 38935) and three waits reworded (51559, 56026, 57874).
 
 ### The fifteen pinned long days
 Each was run whole, seed 7, and compared line by line.
@@ -47925,6 +47925,82 @@ Each was run whole, seed 7, and compared line by line.
 At all but the last the old line was the list's, each thing in it already done: "Could not shorten sail: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; ..." The new one says what she stands under and what serves, as at 28800: "Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the fore storm staysail, the fore topsail close reefed and loosed, the main topsail close reefed, the mizzen storm staysail and the mizzen topsail close reefed and loosed; 'take in the main topsail' takes it in." At 32460, coming to, the old line named what stands and ended "...; 'take in the mizzen topsail' takes it in.", a sail she comes to by; the new one ends "..., which it leaves on her while she comes to."
 
 **Beside the trunk (`b30d2c0b`):** six the same (`gate_day`, `gate_system_day`, `gate_5a`, `gate_5b`, `gate_5b_thick`, `trial-trade-stranger`). Nine move, in words alone but for the gale's one line more: 39 lines gained and 38 lost, which are 17 waits said as they are, 7 anchorings with no brail and 15 gale refusals. All are of the kinds declared in the words' hash's sections above, and six of the refusals are this follow-up's, above.
+
+### The last must: how she lies is read and not remembered (nudge 351), 2026-12-22
+**The fault.** Hove to, a refused `reduce sail` said what she lies by from the heave-to's record. The lugger, 86° off and going four knots astern, was told "she lies to by the jib, and the mizen holds her head up", and no order was named: the reader's 36 refusals of 36.
+
+**The mend, words alone** (`storm.beyond_the_list`, `storm._astray_hove_to`, `scripts.out_of_her_lie`): "she lies to by ..." is said only while she does, her head and her way read as they are that second, as the watch reads them:
+- **a ship minded in a band** (the polacres): her head from four points to 65° off, and less than 1.6 knots through the water, leeway with it;
+- **every other rig:** her head from four to seven points off, to the half point, and no more than a knot and a half ahead or astern.
+
+Otherwise she is told how she lies, in the watch's own words, and what serves: "...; she has fallen off, her head seven points and a half from the wind, with four knots of sternway: out of her lie; 'take in the mizen' lets her pay off."
+
+**Before the mend:** hove to in 15 knots by the wind and the gale come on, `reduce sail` till it is refused; the wind steady (seed 7) and in gusts (seed 1). At that refusal, and what she did given each order then (from the tenth minute, five minutes together):
+
+| Ship | Wind, kn | How she lay | `fill away` | `wear ship` | What holds her head up, taken in |
+|---|---|---|---|---|---|
+| lugger | 20 to 35 | 85° to 88° off, 2.5 to 4.5 kn astern, the same half an hour on | 85° to 86°, 1.8 to 3.4 kn ahead | 1.7 to 2.6 kn astern | the mizen: 87° to 118°, 2.2 to 6.2 kn |
+| lugger | 45 | 59°, 3.2 to 3.4 kn astern | 59°, 1.6 kn astern | 1.6 to 1.9 kn astern | the mizen: 120°, 5.3 to 5.5 kn |
+| coastguard tartane | 20, 30 | she lies to: 56° to 57°, 1.0 to 1.3 kn ahead | 67° to 68°, 5.8 to 8.0 kn | 4.4 to 6.4 kn | the mizen: 90° to 112°, 1.1 kn astern to 0.5 ahead |
+| coastguard tartane | 35, 45 | 65° to 94°, 0.9 to 1.2 kn astern | 67° to 68°, 8.0 to 8.6 kn | 7.0 to 8.2 kn | the mizen: 61° to 63°, 1.5 to 2.0 kn |
+| polacre | 20 to 45 | 54° to 73°, 1.8 kn astern to 2.8 ahead | 63° to 70°, 3.5 to 7.1 kn | 3.9 to 8.1 kn | the mizen: 65° to 68°, 2.1 to 3.9 kn |
+| cutter | 20 to 35 | 47° to 49°, 2.6 to 5.0 kn ahead | 66° to 68°, 7.5 to 8.7 kn | 5.9 to 8.8 kn | not tried |
+| brig | 20, 30 | she lies to: 71° to 74°, 0.7 kn astern to 0.5 ahead | 70° to 74°, 1.6 to 2.8 kn | 2.2 to 3.0 kn | not tried |
+
+**`fill away` alone does not serve in every state,** as this first table might read. Followed from each refusal through the gale, it failed in six kinds of state, and each is why the words are as they are:
+- **over the storm line, 40 knots:** the cutter (two of three seeds) and the hermaphrodite brig (seeds 1 and 2) came up into the wind and went 1.8 to 2.0 knots astern for twenty minutes. With the mainsail taken in first, both filled and stood on;
+- **with no head sail standing:** the polacres in 35 and 40 knots, their jibs gone. With the mizen, or the mizen topsail, taken in first they stood on;
+- **so over that line, or with no head sail, what holds her head up is named first:** "'take in the mainsail' and then 'fill away' fills her, and she stands on.";
+- **a ship with yards on three masts and no jib or staysail of her own standing, under that line,** has one set first: the corvette in 35 knots was left in the wind's eye, going astern, by `fill away` with the mizzen topsail in or not, and with "'set the fore topmast staysail', 'take in the mizzen topsail' and then 'fill away'" she stood on at 1.2 to 3.4 knots in all four states met;
+- **with no yard laid aback and going astern,** the lugger: the mizen alone, as the ruling has it;
+- **with nothing she lay by still standing,** the tartanes in 45 and 50 knots, the topsail blown out and the jib in for the storm jib: "'take in the mizen' and 'take in the mainsail' let her pay off." There the merchant tartane was not filled by `fill away`, with the mizen in first or not, in 11 of 13: up in the wind and going astern in three, and no more than 1.1 knots ahead in eight. By the new line both tartanes paid off in 17 of 17, from the tenth minute 73° to 97° off with 0.3 to 3.4 knots ahead (a knot and a half or more in ten). It is a poor best in a gale that has taken her other canvas, and "pay off" is all that is said.
+
+**After it,** hove to before the gale and in it, 20, 30, 35, 40 and 45 knots, seeds 7 steady, 1 and 2 in gusts, `reduce sail` nine times 400 seconds apart, and the first three orders named on each road given to a copy:
+
+| Ship | Roads | Told she lies to | of them false | Told how she lies | Orders given | Served | Going ahead |
+|---|---|---|---|---|---|---|---|
+| lugger | 28 | 0 | 0 | 152 | 54 | 54 | 54 |
+| cutter | 16 | 39 | 0 | 64 | 34 | 34 | 34 |
+| smack | 16 | 26 | 0 | 74 | 27 | 27 | 27 |
+| tartane | 16 | 43 | 0 | 1 | 1 | 1 | 1 |
+| coastguard tartane | 29 | 85 | 0 | 22 | 12 | 12 | 12 |
+| polacre | 30 | 40 | 0 | 112 | 53 | 52 | 53 |
+| polacre of war | 30 | 46 | 0 | 115 | 55 | 54 | 55 |
+| brig | 16 | 20 | 0 | 44 | 30 | 29 | 30 |
+| hermaphrodite brig | 16 | 26 | 0 | 19 | 13 | 13 | 13 |
+| topsail schooner | 16 | 6 | 0 | 64 | 36 | 36 | 36 |
+| corvette, 30 and 35 kn | 12 | 14 | 0 | 26 | 21 | 15 | 16 |
+| frigate, 30 to 40 kn | 18 | 24 | 0 | 62 | 46 | 23 | 44 |
+| sixty-four, 30 and 35 kn | 6 | 13 | 0 | 15 | 15 | 9 | 15 |
+
+The lugger, the coastguard tartane and the polacres in all five winds and three seeds; the next six in 20, 35, 40 and 45 knots with seeds 7 and 1; the last three in the winds given with three seeds, not every road finished.
+
+"Said false" is "lies to" said with her head outside 40° to 82° or more than two knots of way. "Served" is more than a knot and a half ahead, the mean of five minutes from the fifteenth. No order named was refused. The polacres' two misses are one state, 35 knots, seed 1: `fill away` ran them at 6.7 to 7 knots for fourteen minutes, then the jib split and they came up. The brig's made 0.8.
+
+**The ships with yards on three masts are the weak part.** Under a close-reefed main topsail and storm staysails they make little way: the frigate mostly 0.4 to 1.2 knots ahead, and seven orders of 82 left her still going astern a quarter of an hour on (the corvette's five in 30 knots, the frigate's two). In one of those states, the corvette in 30 knots, seed 1, nine orders were tried and none got her going. The heave-to's old words named her none either.
+
+**Lying a-try she is read the same.** Sent to lie a-try in 30 knots or in the gale, 35 to 45 knots: no "lies to" was false. Told how she lies and given the orders, the brig went ahead on 24 of 24 (a knot and a half or more on 18) and the polacre on 20 of 20 (seven). The ships with yards on three masts did not: the corvette went ahead on 5 of 10, the frigate on 26 of 42 and the sixty-four on 25 of 25, but at a knot and a half on 18 of the 77. So lying a-try they are told how they lie, and no order: "she stands on" would be said falsely three times in four.
+
+**A last jib that splits before the hands have it in** (the reader's first should; the same few lines, `storm.see_kept_jibs_through`): the line that names the way out hung on the hands' taking it in. It is said now as it splits, once: "The jib has split: she will gripe without it; 'take in the mizzen lateen', 'take in the mizzen topsail', 'take in the main topsail' and 'take in the main course' let her pay off, then 'scud'." Given then, the polacre in 45 knots, seed 5, is 163° off at 7.8 knots within twenty-five minutes, and the polacre of war, seed 3, within five. Before, nothing was said, and the polacre went astern for 1,148 seconds.
+
+**`scud`'s last line** (the second should) is held at 100° and 125° going ahead, and at 150° going astern.
+
+**The truths, and the old words planted back:**
+
+| Planted | What fails |
+|---|---|
+| how she lies taken from the record, as before | 12 of the 18 truths of a ship hove to, all nine of the new one then written among them |
+| `fill away` named alone everywhere | the new one's cutter and hermaphrodite brig in 40 kn, and the polacre of war in 45 (planted before the frigate's case was added) |
+| nothing said as the jib splits | both of its cases |
+| `scud` said to run her from 90°, sternway or not | all three of its cases |
+
+**Pins moved, old beside new:**
+- `tests/test_shorten_sail_refusal.py::test_reader_3_hove_to_the_sail_she_lies_by_is_kept_and_said`: the brig on the gale's road, 35 knots, "'take in the fore topsail' takes it in." and then "...; she lies to by the main topsail." → "she has fallen off, her head eight points from the wind, forereaching at three knots: out of her lie; 'fill away' fills her, and she stands on.", and given, it does. The two old lines are held where they are true, the wind come on to 20 knots.
+- `...::test_must_2_a_polacre_hove_to_keeps_what_she_lies_by_and_is_told_it`: the polacre in 45 knots (five points and a half off, two knots astern) and the polacre of war in 35 (sagging at two knots), "she lies to by the foresail, ..., and the mizen holds her head up." → how each lies, and `fill away` last of the orders. The other two cases stand as they were.
+- `...::test_a_fore_and_after_hove_to_is_not_led_out_of_it`, the cutter in 35 knots: "; she lies to by " → "she lies with her head four points from the wind, forereaching at four knots: out of her lie; 'fill away' fills her, and she stands on." Her mainsail is named by neither.
+- `tests/test_captain_trials.py`, `TRIAL_STATION_GALE_LINES` and `TRIAL_STATION_GALE_DIGEST`: 1,750 → 1,751 lines, 1a2908e3c931ca17 → 545c63c8c33d23be. At 25124 the standing order's refusal ends "...; she lies with her head four points and a half from the wind, with two knots of sternway: out of her lie." for "..., which it leaves on her; she lies to by the main topsail."; at 26581 she lies to again and is told so, a line more since the last had other words. Every other line is the same at the same tick.
+- `tests/test_captain_trials.py`, `TRIAL_STATION_LEE_SHORE_LINES`: 1,591 → 1,592 (the digest is not asserted), for the same two refusals: at 25124 "...; she has fallen off, her head eight points from the wind, sagging to leeward at two knots: out of her lie." for "..., which it leaves on her; she lies to by the main topsail.", and at 26581, nine points off, a line more. Every other line is the same at the same tick, the states and no grounding with them. Her lie is the trunk's; the old words said she lay to.
+- The other thirteen pinned long days are the same line for line beside 1945f697's code: `trial-station-stranger`, `trial-trade-stranger`, `trial-trade-thick`, `gate_day`, `gate_system_day`, `gate_5a`, `gate_5b`, `gate_5b_schooner`, `gate_5b_thick`, `gate_5c_cruise`, `gate_5c_merchant`, `gate_6a_intent` and `gate_6a_fake_captain`. (They were sailed before the last change, the orders of the ships with yards on three masts; none of them has a refusal of this kind in it.)
 
 ### Found, not mended
 - **The list's own reduction can take a ship out of her heave-to,** and it is the trunk's: the brig hove to in 15 knots, then 35, `reduce sail` twice reefs her topsails and takes in her spanker, and she falls off to 95° ("hove to no longer").

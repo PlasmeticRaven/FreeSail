@@ -5747,6 +5747,30 @@ def _in_her_band(ship: Ship, off: float, timing: dict[str, float]) -> bool:
     return way < HOVE_TO_BAND_KN and near <= off <= HOVE_TO_BAND_FAR
 
 
+def out_of_her_lie(ship: Ship) -> str:
+    """How a ship on record as hove to lies where she does not lie to, in the watch's own words
+    (`band_lies_words`); "" while she does, and for a ship not on record. Read from her head and her
+    way as they are this second, never from the heave-to's record: by the watch's own band where
+    she is minded in one (`_in_her_band`); every other rig as her watch tends her, her head from
+    `near_points` to `far_points` from the wind in the half points the watch says it in, and no
+    more than `way_off_kn` of way on her, ahead or astern. Must 2 of the reader of the lateen
+    words' follow-up (the lead's nudge 351)."""
+    info, world = ship.extra.get("hove_to"), _world_of(ship)
+    if not isinstance(info, dict) or world is None:
+        return ""
+    timing = lying_to_timing()
+    off = lying_off(ship, world.wind, float(info.get("sign", 1.0)))
+    near = float(timing.get("near_points", 4.0))
+    way = float(timing.get("way_off_kn", 1.5))
+    if info.get("band"):
+        lies = _in_her_band(ship, off, timing)
+    else:
+        points = round(units.rad_to_points(off) * 2.0) / 2.0
+        far = float(timing.get("far_points", 7.0))
+        lies = near <= points <= far and abs(units.ms_to_knots(ship.dyn.u)) <= way
+    return "" if lies else band_lies_words(ship, off, near * POINT, way)
+
+
 def _say_out_of_band(
     ship: Ship, info: dict[str, Any], dt: float, wind: Wind, timing: dict[str, float]
 ) -> None:

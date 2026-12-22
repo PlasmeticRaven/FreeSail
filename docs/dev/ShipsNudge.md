@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 10:12 UTC (The sails' keys 227b7fa3 staged and going to their reader; `take possession of the sail`: keep it, on one try with an older save; `chase the Quixxa` in a book: with fault 175, after the gate; the joined head named anew when the follow-up's next hash is in.) Nudge number: 356.
+Latest note: 2026-12-22, 10:47 UTC (The credits' b1979b67 not merged: the reader fails the no-network test on one point (a comment or CDATA hiding a script), with a tried mend; the shoulds taken; ONE new hash on top of b1979b67 with the two word changes of 76a6375a; the verdict is on claude/trial-6 at 2e28c6f5.) Nudge number: 359.

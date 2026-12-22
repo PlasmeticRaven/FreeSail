@@ -212,7 +212,9 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # package 88 (1014 on c168c51, aground 42394; 909 at 57); 1750 for 1749 by the lead's nudge 263:
 # the standing order's `shorten sail` refused at 38935 says what she stands under, which has
 # changed since its last refusal, where the list's lines were the same words and went unsaid
-TRIAL_STATION_GALE_LINES = 1750
+# package 90, how she lies read and not remembered (the lead's nudge 351): 1750 before; the standing
+# order's refusal at 26581 says she lies to where the last said she did not, so it is said again
+TRIAL_STATION_GALE_LINES = 1751
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -249,7 +251,13 @@ TRIAL_STATION_GALE_DIGEST = (
     # the same ticks, two texts changed: the standing order's `shorten sail` refused at 28800 and
     # 50040 says what she stands under and the order that serves ("...; 'take in the main topsail'
     # takes it in."), where it gave the list's lines, each already done
-    "1a2908e3c931ca17"
+    # Package 90, how she lies read and not remembered (the lead's nudge 351), words and one line:
+    # 1a2908e3c931ca17 before, 545c63c8c33d23be now; the standing order's `shorten sail` refused at
+    # 25124, lying a-try, ends "...; she lies with her head four points and a half from the wind,
+    # with two knots of sternway: out of her lie." for "..., which it leaves on her; she lies to by
+    # the main topsail."; at 26581 she lies to again, and is told so (1751 lines for 1750, every
+    # other line the same at the same tick)
+    "545c63c8c33d23be"
 )
 
 
@@ -341,7 +349,10 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # 7fad0ce7e46ba366, its pinned ed48ca3d61e52f20 stale before this package (the lead to
 # measure the trunk's figure in the cloud: a digest is the build machine's)
 # package 127: 26 turn-waits, 4 fill-away (1561 before), the states unmoved
-TRIAL_STATION_LEE_SHORE_LINES = 1591  # package 88 (1597 at 58b, judged 2026-10-24; 57: 1669)
+# package 90, how she lies read and not remembered (the lead's nudge 351): 1591 before; the standing
+# order's refusal at 25124 says she has fallen off, eight points from the wind and sagging at two
+# knots, for "she lies to by the main topsail.", and at 26581, nine points off, it says so again
+TRIAL_STATION_LEE_SHORE_LINES = 1592  # package 88 (1597 at 58b, judged 2026-10-24; 57: 1669)
 TRIAL_STATION_LEE_SHORE_DIGEST = "6e88e97cbdffac7b"  # 88, the builder's container; the cloud
 # 1ecbc08a61efb132 on the merged tree (ed48ca3d61e52f20 at 58b, stale); not asserted, see the test
 # Package 90, the words' follow-up: the same refusal at 25124 moved as the station gale's, the same
