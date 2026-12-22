@@ -114,6 +114,7 @@ from freesail.agents.tools import tokens as tools_tokens
 __all__ = [
     "DOOR_WORDS",
     "KEY_ENV",
+    "OTHER_DOORS_KEY_ENV",
     "KEY_SHAPES",
     "KEYRING_ACCOUNT",
     "KEYRING_SERVICE",
@@ -138,6 +139,10 @@ OPENROUTER_ACCOUNT = "openrouter"
 # that where the key came from is said).
 KEY_ENV: tuple[str, ...] = ("FREESAIL_API_KEY", "ANTHROPIC_API_KEY")
 OPENROUTER_KEY_ENV: tuple[str, ...] = ("FREESAIL_OPENROUTER_KEY", "OPENROUTER_API_KEY")
+# Every name of the environment in which a door of the game's own reads a key: this door's
+# two dialects (the local runner reads none). The one list of them: a session of an outside
+# program is started without these (`Harbour.agent_ready`), since they are not its to hold.
+OTHER_DOORS_KEY_ENV: tuple[str, ...] = KEY_ENV + OPENROUTER_KEY_ENV
 
 # The shapes of a key, for the scans (the door's own before it writes an exchange, and the
 # test that greps the repository and the records): the SDK's prefix, OpenRouter's, and a

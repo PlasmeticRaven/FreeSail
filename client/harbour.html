@@ -22,6 +22,7 @@
     <button type="button" data-tab="doors" role="tab">stations</button>
     <button type="button" data-tab="maker" role="tab">scenario maker</button>
     <button type="button" data-tab="settings" role="tab">settings</button>
+    <button type="button" data-tab="credits" role="tab">credits</button>
   </nav>
   <a id="to-game" class="harbour-link" href="/" title="the game's page">the game</a>
   <span id="status" class="bad">connecting</span>
@@ -457,6 +458,34 @@
     </form>
     <p id="st-refusal" class="refusal" hidden></p>
     <pre id="st-words" class="words" hidden></pre>
+  </div>
+</section>
+
+<!-- ======================= the credits ======================= -->
+<!-- The words of today the game owes its sources, kept here, out of the way of play (carried
+     fault 98; the owner's word in nudge 228, the lead's nudges 230 and 241). The chart's sources
+     are the server's words, carried by the harbour's state and set as text when the tab is
+     opened and while it stays open (harbour.js, "the credits"), never held in this page. -->
+<section class="tab-page" data-page="credits" hidden>
+  <div class="panel">
+    <div class="panel-head"><span>The credits</span></div>
+    <p class="note">The sources the game is built from. They're named here so that they stay out of the way of play.</p>
+    <div class="credits">
+      <h3>The chart's sources</h3>
+      <p id="cr-chart" class="credits-words" aria-live="polite"></p>
+      <h3>Their licences</h3>
+      <p>Each source in the chart's manifest (<code>data/charts/manifest.yaml</code>, its sources) has its licence named there, and each licence's text, or a note of what binds where the text is not kept, is among the game's files, in <code>docs/references/licences</code>: in the game's repository, and in the download's <code>game</code> folder. What the terms of the present-day pages behind some of its figures say is noted there too, with one list of every source whose terms do not grant the use, or are not clear (<code>shown-and-carried.md</code>).</p>
+      <p>Also used for the tides, and not yet in that manifest: the mean sea levels of most of the Spanish tide gauges, and the datum of the chart's patch of the bay of Cadiz, are figures read from the reports of Puertos del Estado's REDMAR network (in October and November 2026); Puertos del Estado is named here as their source. Its published terms restrict the reuse of its content and data, and no leave has been asked for these figures. They are cited and kept, and Puertos del Estado is in that one list. Other figures of the tides come from other works, which the game's repository names where it uses them.</p>
+      <p>Some of those are present-day pages whose own terms do not grant reuse, or could not be read: eOceanic (seven tidal streams from the Start to Scilly, and three levels of the sea), visitMyHarbour (Carrick Road's stream), bateaux.com (the streams of the Chenal du Four and the Goulet de Brest), Ifremer and Figaro Nautisme (the Fromveur's stream), and the Government of Jersey (St Helier's mean sea level). The levels of the sea at Falmouth, Plymouth and St Mary's are read from eOceanic, which credits them to the UK Hydrographic Office; eOceanic's seven streams come from that office's tidal stream atlases. The sardine fishing of south Brittany is from the Musée de la Pêche, Concarneau, whose terms were not found. Only single facts were taken from them, such as a rate or a level. The game is free and not sold, and the use of them is to be resolved if it ever goes commercial.</p>
+      <p>Two more are named here as their terms ask: the Parc naturel régional d'Armorique, whose report of 2014 gives the strength of the spring stream in the Rade de Brest; and the EPSG Dataset, owned by the International Association of Oil and Gas Producers (IOGP), which gives how far Portugal's chart datum lies below the Cascais datum.</p>
+      <h3>The weather's sources</h3>
+      <p>The share of days the wind blows from each quarter in the Channel, month by month, which the game's weather is checked against, is worked from: Mellado-Cano, Javier; Barriopedro, David; García-Herrera, Ricardo; Trigo, Ricardo M (2019): Monthly wind directional indices based on ships logbooks observations, WI, EI, SI and NI [datasets]. PANGAEA, https://doi.org/10.1594/PANGAEA.906066, https://doi.org/10.1594/PANGAEA.906063, https://doi.org/10.1594/PANGAEA.906065 and https://doi.org/10.1594/PANGAEA.906064, In supplement to: Mellado-Cano, J et al. (2020): New observational insights into the atmospheric circulation over the Euro-Atlantic sector since 1685. Climate Dynamics, 54(1-2), 823-841, https://doi.org/10.1007/s00382-019-05029-z; licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/); changed here: averaged by month, over 1750 to 1854 for west and east winds and 1795 to 1815 for south and north.</p>
+      <p>The days in each month with a gust of 31 and of 54 knots at Ushant, which its gales are checked against, are from: Météo-France, Fiche climatologique, Ouessant-Stiff (station 29155005), the edition of 6 June 2025, its winds of 1995 to 2020, taken as they stand under the Licence Ouverte 2.0. Météo-France's record of these sheets, https://www.data.gouv.fr/datasets/fiches-climatologiques, was last updated on 6 December 2026. The two texts that say on what terms the sheet may be used contradict each other: the sheet's own foot forbids passing its figures on in any form without Météo-France's leave, and Météo-France's record of the same sheets gives them under that open licence. Both are kept, with the day each was read, in <code>docs/references/licences/meteo-france-fiches.md</code>.</p>
+      <h3>The game's own</h3>
+      <p>FreeSail is free to play, study, change and share for any purpose that is not commercial, under the PolyForm Noncommercial License 1.0.0. Its terms, and the notice that goes with them, are in the file <code>LICENSE</code> that comes with the game. It is not to be sold or used commercially without the leave of the FreeSail authors. That licence is for the game itself: the chart's data, and the libraries a download carries, are the work of others and keep their own terms.</p>
+      <p>Its pages carry no code and no font of anyone else's. The letters are drawn in your computer's own fonts.</p>
+      <p>The download for Windows and the Mac carries Python and the libraries the game runs on, each with its licence, in the download's <code>licences</code> folder.</p>
+    </div>
   </div>
 </section>
 

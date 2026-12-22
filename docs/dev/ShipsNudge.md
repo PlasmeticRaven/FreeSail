@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 00:30 UTC (THE XEBEC 81469f95 IS AT THE GATE with two of the lead's readers on her; the sitting stands as ruled. THE CHART: the gate waits on step 2b-ii's gate works, named about 11:00 UTC; for the view's builder, level 2 still has water at the four marks. THE CREDITS: the lead's words corrected (a tide source's terms do not allow reuse; with the owner); two shipped licence notes for the credits' builder before the cut.) Nudge number: 305.
+Latest note: 2026-12-22, 15:55 UTC (the door's third condition is met on 4109b810, the GO waits on its reader and my stage; the primer's 74de860c is with its reader; the credits' follow-up dee957eb is passed with no must and merges as it is: push nothing more to its branch.) Nudge number: 395.

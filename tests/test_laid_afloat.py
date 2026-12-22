@@ -127,7 +127,13 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         ("three-decker",),
     ),
     "plymouth": ((), ()),
-    "roscoff": (("three-decker",), ()),
+    # package 147, step 4 (fault 130, the road's three brasses taken to the datum: 6.2 m there
+    # before, 3.6 now): the frigate and the ships of the line are laid in the channel west of
+    # the road, in 8.4 m; the three-decker alone was moved before
+    "roscoff": (
+        ("frigate-36", "razee-44", "seventy-four", "sixty-four", "three-decker"),
+        (),
+    ),
     "st-marys": ((), ()),
     "torbay": ((), ()),
     "la-rochelle": (("seventy-four", "sixty-four", "three-decker"), ()),
@@ -198,7 +204,8 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 }
 # Over the 23 ports: today's fourteen hulls at the mark, moved and refused; and the
 # three-decker's, where her file is (the engine's list of nudge 128)
-BERTH_COUNTS = {"at the mark": 247, "moved": 69, "refused": 6}
+# package 147, step 4: Roscoff's frigate, razee, 64 and 74 (above), 247 and 69 before
+BERTH_COUNTS = {"at the mark": 243, "moved": 73, "refused": 6}
 THREE_DECKER_COUNTS = {"at the mark": 11, "moved": 8, "refused": 4}
 # and the tartane's two, where her files are: moved at Lisbon and Oporto, at the mark at the
 # other 21 ports (package 90, the tartane's builder; measured by the rule)
@@ -807,7 +814,7 @@ def test_no_berth_is_nearer_than_the_rule_s_by_the_tests_own_search(port_id):
     and distance from the mark out to her berth (a mile where she is refused), finds no berth of
     hers nearer than the rule's by more than `NEARER_BY_M` (the lead's nudge 139, item 2). A
     search on the first grid alone (every 15 m, as 48f52093's) fails it at Dartmouth and Morlaix.
-    At Roscoff and Corunna the rule moves the three-decker alone, searched where her file is."""
+    At Corunna the rule moves the three-decker alone, searched where her file is."""
     chart, tide = load_chart("atlantic-east"), load_tide()
     mark = _port(port_id).anchorage.position
     moved, refused = REGION_PORTS[port_id]

@@ -6749,8 +6749,8 @@ and the primer's chapter 21.
   pressed cask; the Britannica's figure reads as a misprint and is not used.)
 - **The Breton sardine**: no period page reached. The Musée de la Pêche at Concarneau's
   text (read 2026-10-17 at artsandculture.google.com) gives the undecked boats, the half of
-  France's catch in the eighteenth century, and the fish "first fished using roe (salted
-  cod eggs) with different types of nets"; Duhamel du Monceau's *Traité des pêches* and
+  France's catch in the eighteenth century, and the salted cod's roe and the nets the fish
+  were taken with; Duhamel du Monceau's *Traité des pêches* and
   Robin's *Pêcheurs bretons sous l'Ancien régime* are the sources to read next. The
   sardine's season (June to October) and its by-day drift are judgement on that.
 - **Not reached**: a period figure for any boat's catch by the hour or the night, for the
@@ -31570,8 +31570,8 @@ Brest, tome 1 (2014), p. 28: "En situation de vive eau, ils dépassent 4 nœuds 
 from the Goulet east-north-east, the greater part bending south for the centre and the
 south-east toward the Aulne, the ebb almost uniform toward the Goulet; p. 35, above 4 knots at
 the pointe des Espagnols at coefficient 85, the flood's axis toward the île Ronde still above
-2; and the FVA's Livret Naviguide voile-aviron 50, Rade de Brest (2019), p. 3: "les courants ne
-dépassent dans la rade que rarement, et localement, les 2 nœuds". The neaps, the axis and the
+2 (a boating booklet read beside it agreed; its sentence was taken out on 2026-12-22, as no
+figure rested on it: docs/gates/README.md, point 7). The neaps, the axis and the
 hour are judgement; the book's figures in the period's form are judgement throughout as the
 Goulet's are (`test_tide` ties a book's rates to a period source), its source naming the
 modern rate and saying that the hydrographic service's atlas of the roads (SHOM) was not read.
@@ -48114,6 +48114,34 @@ well as the loop, so no ask is answered while the one snapshot stands. With twel
 beside it on four cores the old test failed twice of twice, 6 suns drawn against 4 served and 2,
 the second reader's own figures; the new passed twice of twice.
 
+### The chart's step 2b-ii taken in: the pinned days sailed again (2026-12-22)
+
+Package 147's step 2b-ii (10058c32) moves places, heights and marks in the western Channel, and step
+9 writes the lines of the colours by the hour. Every long day that either side moved was sailed on
+the joined tree. Each day's log was read twice: whole, and with the colours' lines left out. Without
+them each has the chart's own pinned digest, but for one, which has step 9's own. So no day moves
+for the two together that did not move for one of them. The digest, and the lines of the log:
+
+| Day | Before both | The chart's | Step 9's | Joined | What the joined day is |
+|---|---|---|---|---|---|
+| the cruiser's station and the stranger | 77e6037f2107c3f8 (819) | 77e6037f2107c3f8 (819) | ebef78a326bbf017 (820) | ebef78a326bbf017 (820) | step 9's own day: the chart does not move it |
+| the cruiser in the gale | ae39c66eeca93425 (1,749) | 8083965e04057929 (1,749) | eee052c5279e5ab0 (1,750) | 979460a9e738ace3 (1,750) | the chart's day line for line, 1 line of the colours added |
+| the merchant and the privateer | 0b1dc5860e8812ab (1,354) | 19b89421b9738236 (1,354) | b19cdf22cb1015db (1,355) | b271c7aa447c96a4 (1,355) | the chart's day line for line, 1 line of the colours added |
+| the merchant in thick weather | ef35633f381e890a (429) | ef35633f381e890a (429) | 874691eb314a7cdd (430) | 874691eb314a7cdd (430) | the chart's day line for line, 1 line of the colours added |
+| gate 5a's day | 1ff738c8bf48ed2d (683) | 1ff738c8bf48ed2d (683) | e51b6cee436d8eae (685) | e51b6cee436d8eae (685) | the chart's day line for line, 2 lines of the colours added |
+| gate 5b's passage | 6a9b0a33e23385b7 (753) | 76a5c595792e1a8f (756) | 462777cb2aaf14fe (754) | 7b442c5d05a008e5 (757) | the chart's day line for line, 1 line of the colours added |
+| the schooner's passage | 12b707c5f095cb57 (791) | f94c8d0cf96580a1 (791) | d0a0c74f5501b439 (792) | 2afa27d0cdd789c5 (792) | the chart's day line for line, 1 line of the colours added |
+| the passage in thick weather | 631bf1138e0f502e (474) | a0492d07fbf05ac7 (474) | 631bf1138e0f502e (474) | a0492d07fbf05ac7 (474) | the chart's day line for line, nothing added |
+| the naval cruise | 3072cf0b83a8bee2 (2,274) | 77f9249d4b9eb690 (2,190) | feb705e62627619f (2,278) | a206011e25a47e32 (2,194) | the chart's day line for line, 4 lines of the colours added |
+| the merchant passage | 9af0040e9721e5bb (3,151) | 97224d7b8acd470c (3,155) | 4ff726816de47480 (3,153) | 40348b766468916d (3,157) | the chart's day line for line, 2 lines of the colours added |
+| the schooner on an intent | bf2abd9170d3c4b6 (2,111) | 944a928976c75462 (2,102) | c67b8d961428b7ef (2,113) | d34689afb67f3817 (2,104) | the chart's day line for line, 2 lines of the colours added |
+| the fake captain's passage | 9753920965f6a76c (3,163) | 927502dd72912c64 (3,167) | 3765b77fc3728c71 (3,165) | 69f73c6972b4d7e9 (3,169) | the chart's day line for line, 2 lines of the colours added |
+
+- **The cruiser's station and the stranger:** the chart leaves her day as it was, and the joined day
+  is step 9's to the digest. It parts from the chart's in more than the colours, by the one line
+  that the sails' keys' mend moved (above).
+- **Each count of lines** pinned beside a digest is the chart's and the colours' lines of that day.
+
 ### The sails' keys
 
 **The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
@@ -48148,3 +48176,8 @@ from the game, from the scene alone:
 
 `docs/primer/15-other-sail.md` says the rule, and how near two of a kind must be for the lookout's
 words not to part them.
+
+**The follow-up (the lead's lists of 21 December, 21:26 to 21:59 UTC; report `docs/design/Report-Package134-InPort-FollowUp.md`):**
+- **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
+- **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
+- **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**

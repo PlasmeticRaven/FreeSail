@@ -356,6 +356,7 @@ class Feature:
     dries_m: float | None = None
     # An island the grid lacks (package 94, `ISLAND_KIND`): its ground is the feature's
     grid_lacks: bool = False
+    also: tuple[str, ...] = ()  # other names it goes by, for the orders alone
 
     @property
     def position(self) -> Position:
@@ -439,6 +440,7 @@ class Feature:
             depth_fathoms=None if d.get("depth_fathoms") is None else float(d["depth_fathoms"]),
             dries_m=None if d.get("dries_m") is None else float(d["dries_m"]),
             grid_lacks=bool(d.get("grid_lacks", False)),
+            also=tuple(str(n) for n in (d.get("also") or ())),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1042,6 +1044,30 @@ class HeightLayer:
         self._cache_lock = threading.Lock()
         self.cache_size = cache_size
 
+    def check_listed(self) -> None:
+        """Every tile the manifest lists on the disk with the bytes it records, checked when
+        the chart loads (package 147, step 4; the lead's ruling of 2026-12-18, 23:07: a tile
+        damaged with its manifest line unchanged no longer moves the rules' fingerprint, so
+        it is found at load, not first at a read in play). A stat of each file, no read: the
+        SHA-256 stays checked at a tile's first read (`_array`), and the audit tool checks
+        every tile whole (`tools/audit_chart.py`, check (i))."""
+        for name in sorted(self.paths):
+            path = self.paths[name]
+            try:
+                size = path.stat().st_size
+            except FileNotFoundError:
+                raise ChartError(
+                    f"the heights tile {path} is listed in the manifest and is not on the disk"
+                ) from None
+            except OSError as e:
+                raise ChartError(f"the heights tile {path} cannot be read: {e}") from e
+            want = self.recorded.get(name)
+            if want is not None and size != want[0]:
+                raise ChartError(
+                    f"the heights tile {path} cannot be read: {size} bytes, where the manifest "
+                    f"records {want[0]}"
+                )
+
     def covers(self, lat: float, lon: float) -> bool:
         """Whether a piece built on this layer has the point in its box (a sample on the
         box's own edge in it, whatever the float's last digit)."""
@@ -1488,6 +1514,8 @@ class Chart:
             for k in HEIGHT_LAYERS
             if k in hpaths
         ]
+        for layer in self.heights:
+            layer.check_listed()  # each listed tile on the disk at its size (step 4)
         # the features of every region and their index, together; an id given twice
         # across regions is an error at load, in words
         self.features: dict[str, Feature] = {}
@@ -2307,8 +2335,8 @@ class Chart:
     # -- the chart in the captain's hands (package 33b; decision 30) --------------------
 
     def find_feature(self, name: str) -> Feature | None:
-        """A feature by its period name, its modern name or its id, the article and the
-        case disregarded; None when the chart has no such name."""
+        """A feature by its period name, its modern name, its id or another name it goes by
+        (`also`), the article and the case disregarded; None when the chart has no such name."""
         key = _name_key(name)
         if not key:
             return None
@@ -2324,6 +2352,10 @@ class Chart:
                     _name_key(f.name),
                 ):
                     if word:
+                        index.setdefault(word, f)
+            for f in self.features.values():
+                for word in (_name_key(n) for n in f.also):
+                    if word:  # after every feature's own names: another's name is never taken
                         index.setdefault(word, f)
             self._name_index = index
         return index.get(key)

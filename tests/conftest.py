@@ -72,6 +72,9 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_ship_gl_cloth.py": frozenset({"gl_game"}),
     # package 135, step 6: the encounter served, its sails in sight drawn by the page
     "test_ship_gl_ships.py": frozenset({"gl_game"}),
+    # package 135, the credits: the harbour served on Falmouth's world and opened in Chromium
+    # (6 s to build), its tab's two tests on it
+    "test_page_credits.py": frozenset({"charted"}),
     "test_view_payload.py": frozenset({"sphere", "observer"}),
     "test_known_truths.py": frozenset(
         {
@@ -238,6 +241,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
         "test_heights.py::test_truth_7_974_every_sample_of_channel_wests_ports_is_held_exactly_where_the_chart_has_land",
         "test_heights.py::test_truth_7_955b_on_channel_west_no_reader_but_the_heights_reads_the_layer",
+        # package 147, 2b-i: the marks' ground cell by cell, and the named heads with every
+        # region's spike bound
+        "test_heights.py::test_truth_7_1000_the_four_marks_stand_on_their_ground_and_the_trims_on_old_ground",
+        "test_heights.py::test_truth_7_1002_named_heads_stand_at_their_heights_and_no_spike_or_moved_crown",
         # package 147, step 3: every region's drawn coast against its own tiles
         "test_coast.py::test_truth_7_990_no_drawn_line_crosses_open_water_or_meets_another_in_any_region",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
@@ -387,6 +394,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_known_truths.py::test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_stands_it_down",
         "test_known_truths.py::test_truth_7b_132_a_seated_api_doors_fold_fires_at_the_default_budget_on_a_long_seat",
         "test_director.py::test_the_seat_is_held_at_every_station_of_a_ship_and_for_a_persons_voice",
+        # package 135, the credits: the harbour with no chart in Chromium (3 s alone), placed
+        # with the tab's other browser tests by the lead's nudge 230
+        "test_page_credits.py::test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none",
         # package 59: the maker's proofs (a World made for each) and the harbour in the browser
         "test_harbour.py::test_the_maker_reads_proves_and_saves_in_the_players_place",
         "test_harbour.py::test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip",

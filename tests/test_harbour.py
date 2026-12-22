@@ -536,7 +536,7 @@ def test_the_primer_and_the_readme_name_the_tabs_and_the_first_game_the_page_has
 
     page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
     tabs = re.findall(r'<button type="button" data-tab="[a-z]+"[^>]*>([^<]+)</button>', page)
-    assert tabs == ["begin", "game", "stations", "scenario maker", "settings"]
+    assert tabs == ["begin", "game", "stations", "scenario maker", "settings", "credits"]
     first = yaml_name(SCENARIOS / "first-passage.yaml")
     for words in (
         (ROOT / "docs" / "primer" / "01-the-ship.md").read_text(encoding="utf-8"),
@@ -569,6 +569,50 @@ def test_the_shelves_file_names_only_scenarios_that_are_there_and_each_once():
     there = {p.stem for p in SCENARIOS.glob("*.yaml")}
     assert set(named) <= there, sorted(set(named) - there)
     assert all(s["says"] for shelf in Harbour.shelves(None) for s in shelf["scenarios"])
+
+
+def test_a_region_s_demonstration_says_so_where_a_player_picks_and_no_other_scenario_does():
+    """The owner's word of 22 December 2026: the regions' own proving scenarios, and the passage
+    made to prove the regions joined, are marked as demonstrations, in the file's head and where
+    a player picks, each in the words that are true of it. The begin panel's list shows
+    the shelf, the name and, of the one chosen, its line; the scenario maker's shows the shelf
+    and the name alone: so the mark is on both the shelf and the line. What is held is that the
+    three agree, both ways, over every scenario of the game, whichever is marked."""
+    from freesail.ui.harbour import Harbour
+
+    words = "not a finished scenario: left to her own orders, she may not arrive."
+    # what a head says it is a demonstration of, beside what its line says it was made to show
+    shows = {
+        "THE REGION": "the region",
+        "A PASSAGE ACROSS THE REGIONS": "a passage across the regions",
+    }
+    marked: dict[str, str] = {}  # each marked scenario, with the words its line ends in
+    for path in SCENARIOS.glob("*.yaml"):
+        head = path.read_text(encoding="utf-8").split("\nname:")[0]
+        said = " ".join(line.lstrip("#").strip() for line in head.splitlines())
+        if "demonstration of" in said.lower():
+            of = said.removeprefix("A DEMONSTRATION OF ").split(",")[0]
+            assert of in shows and said.startswith(f"A DEMONSTRATION OF {of}, {words}"), path.stem
+            marked[path.stem] = f"Made to show {shows[of]}, {words}"
+    assert marked
+    shelves = {s["id"]: s for s in Harbour.shelves(None)}
+    assert set(marked) == {s["file"] for s in shelves["demonstrations"]["scenarios"]}
+    assert shelves["demonstrations"]["title"] == "Demonstrations"
+    assert not shelves["demonstrations"]["hidden"]
+    # as the page is given them: the shelf and the line of each, by the harbour's own sorting
+    port = Harbour.__new__(Harbour)
+    entries = [
+        {"path": f"data/scenarios/{p.stem}.yaml", "name": p.stem, "own": False}
+        for p in SCENARIOS.glob("*.yaml")
+    ]
+    port._shelve(entries)
+    for entry in entries:
+        name = Path(entry["path"]).stem
+        assert (entry["shelf"] == "demonstrations") == (name in marked), name
+        if name in marked:
+            assert entry["says"].endswith(" " + marked[name]), name
+        else:
+            assert "finished scenario" not in entry["says"], name
 
 
 def _started_while_a_page_asks(port, choices: dict[str, Any]) -> tuple[dict, list[dict]]:
@@ -2976,11 +3020,14 @@ def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered
     assert made == [200, 200]
     master = pg.locator("#t-stations tr[data-row='master|']")
     raven = pg.locator("#t-stations tr[data-row='captain|Raven']")
-    pg.wait_for_function(
-        "document.querySelector(\"#t-stations tr[data-row='master|'] .t-held\").textContent"
-        ".indexOf('asked, not yet answered (made-up-a)') === 0",
-        timeout=10_000,
-    )
+    # both rows waited for: the two posts are answered one after the other, and a reading of
+    # the state that falls between them draws the master's row and leaves the Raven's to the next
+    for row, name in (("master|", "made-up-a"), ("captain|Raven", "made-up-b")):
+        pg.wait_for_function(
+            f"document.querySelector(\"#t-stations tr[data-row='{row}'] .t-held\").textContent"
+            f".indexOf('asked, not yet answered ({name})') === 0",
+            timeout=10_000,
+        )
     assert raven.locator(".t-held").inner_text() == "asked, not yet answered (made-up-b)"
     assert master.locator(".t-start").is_disabled() and raven.locator(".t-start").is_disabled()
     own = pg.locator("#t-stations tr[data-row='captain|'] .t-held").inner_text()
@@ -2989,11 +3036,13 @@ def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered
     for held in [s for s in desk.seats.values() if s.model_name.startswith("made-up-")]:
         with port.driver.lock:
             desk.release(held.station, "stopped by the test", held.key, held.ship)
-    pg.wait_for_function(
-        "document.querySelector(\"#t-stations tr[data-row='master|'] .t-held\").textContent"
-        ' === "the game\'s own"',
-        timeout=10_000,
-    )
+    # and both again, for the two are released one after the other
+    for row in ("master|", "captain|Raven"):
+        pg.wait_for_function(
+            f"document.querySelector(\"#t-stations tr[data-row='{row}'] .t-held\").textContent"
+            ' === "the game\'s own"',
+            timeout=10_000,
+        )
     assert raven.locator(".t-held").inner_text() == "the game's own"
     assert not master.locator(".t-start").is_disabled()
     assert not raven.locator(".t-start").is_disabled()
