@@ -48725,7 +48725,7 @@ Her lateens' sheets stood at 47° to 54° under the old trim and stand at 23° n
 | the same, with yards on her foremost mast alone (the cutter, the schooners) and no work on her sails in hand | `trim for close hauled` and then `full and by` | the same |
 | no whole lateen, no square sail set forward | nothing is said | as before |
 | whole lateens and a yard (tartanes, polacres) | `wear ship` | tartanes `wear ship`, polacres `trim sails` |
-| the tartanes, their jib's sheet still eased 55° or more, as it was set | `trim sails` | `wear ship` |
+| the tartanes, the wind before their beam and their jib's sheet still eased 55° or more, as it was set | `trim sails` | `wear ship` |
 | lateens alone (the xebecs) | `trim for close hauled` and then `full and by` | `wear ship` |
 | the xebecs with no lateen standing on the foremost mast | what must come in, then `scud` (`out_of_irons`) | the same |
 
@@ -48788,6 +48788,7 @@ The merchant xebec, twenty minutes watched:
 - **Told once and never again.** The watch's own word that it had told her was taken back only while she was kept full and by. The xebec, told `wear ship` and worn, is on a course; caught again there, she lay astern for 1,659 seconds of 1,800 and was told nothing. It is taken back now when she has way on her on a course, for a ship with no yards to box off with.
 - **Her helm shot away,** every order the line names is refused: nothing is said.
 - **The tartanes, making sail in 27 knots and more: `trim sails` now.** Caught as their sails go up, `wear ship` served 7 of 17 in 27 and 32 knots and none of 6 in 38; `trim sails` served all 17. In 15 to 22 knots the two are level, 29 of 30. With her plain sail trimmed and the wind come 3 to 7 points ahead it is the other way about: in 22 to 37 knots `wear ship` served 13 of 13, 13 under way at the end, and `trim sails` 9, 4 at the end. Her sails set, her way and her angle do not part the two; her jib's sheet does. Read at the second she is told, on 49 roads, it stood at 58° to 60° on all 22 caught making sail in 27 knots and more, eased as the jib was set, and at 27° to 52° on the 13 with the wind come ahead, trimmed. The line goes by it: eased 55° or more (`JIB_EASED_DEG`), `trim sails`; less, `wear ship`. The polacres are served by either, 9 of 9 by both as they make sail and 7 of 9 by both with the wind ahead, and keep `wear ship`.
+- **The same on seeds not used to find it,** 71 and 72 in gusts, 64 roads of the two tartanes in 18 to 37 knots. `trim sails` was named on 30 and served 25; `wear ship` was named on 34 and served 33. On three of the five that `trim sails` did not serve, in 27 knots with the wind come ahead, she had fallen off to 113 to 115 degrees, where a jib 60° off is a trimmed jib, not one left as it was set: `wear ship` serves on all three. So the jib is read with the wind before her beam alone, and with it abaft `wear ship` is named. No other of the 64 roads changes: 61 are served, for 58.
 - **The cutter and the schooners with the wind come ahead: the pair now.** Their plain sail trimmed, on a course, the wind come 3, 5 and 7 points ahead in 10, 15, 22 and 28 knots, seeds 61 and 62 in gusts; a knot and a half made in fifteen minutes, and still under way at the end of them:
 
 | Ship | Roads | `box her off` | `trim for close hauled`, `full and by` | Left alone |
@@ -48800,6 +48801,17 @@ The merchant xebec, twenty minutes watched:
   In 28 knots alone the box is the better for the schooners, 12 of 12 against 9, and by the end 6 against 9. Caught as their sails go up in 22 to 28 knots both serve the schooners on all 16, and by the end the box has 16 under way and the pair 12; so with work on her sails in hand the line names the box, as before. The hermaphrodite brig is served by either and keeps the box; the brig is not (making sail in 12 and 18 knots, 16 of 16 by the box and 8 by the pair).
 
 **Short of a sail, a sheet hauled flat by order** (the same reader): the tartane full and by with her jib in, `haul aft the mizen sheet` brought it to 8° and the watch let it out again within the second, to 27°, saying nothing. It is left now where the order put it, until it is let out again by order; she luffs by it, which is the order's doing.
+
+**A tartane kept full and by is hove to under sheets eased for her lie.** X-9's own fault, found by `tests/test_anchor_words.py` (the guarda-costa weighing in 25 knots) when that file was first run on X-9. The watch hauls her sheets in for the helm, to about 23°, and `heave to` trimmed her lateens to the wind she had, which left them so; six points off, where she is to lie, that is too flat, and she fell into irons: "Could not heave to". A ship whose sheets the watch has been minding has them eased, as she is laid to, to the trim of a wind six points on the bow (`HOVE_TO_DRIVER_APPARENT`), and the log says "Trimmed the mainsail and the mizen sheets to lie to." The two tartanes, 8 to 30 knots, steady and in gusts, both tacks, `heave to` a quarter of an hour or more after the last order; hove to of 72 roads:
+
+| Road to `heave to` | Before X-9 (`f1a6e813`) | X-9, sheets as hauled | Now |
+|---|---|---|---|
+| on her course by the wind, sails trimmed | 58 | 58 | 58 |
+| `full and by` | 45 | 34 | **72** |
+| `trim for close hauled`, `full and by` | 54 | 61 | **72** |
+| off the wind, `trim sails`, `full and by` | 69 | 60 | **72** |
+
+  From full and by, `heave to`, and `fill away` twenty minutes later, the tartanes and the tests' hull of their rig, 10 to 25 knots, 60 roads: 30 were hove to with the sheets as hauled and 60 now; under way at more than a knot twenty minutes after `fill away`, 49 and 60. On her course nothing is changed, and 14 roads of 72 in 18 knots and more still fail, as before X-9. The xebecs are refused `heave to`, as before. Not built: the same easing on every road. It was tried on 18 of her roads on a course, in 8 to 18 knots; all 18 lay to with it and without, and the roads that fail were not reached.
 
 **Carried fault 197.** A dragging ship is told "back her with the stream", and typed so it was refused ("There is no such part as the her with in this ship."). It is now one of the names of `back the anchor` (`data/vocabulary.yaml`).
 
