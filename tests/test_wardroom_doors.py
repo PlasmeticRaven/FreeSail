@@ -413,13 +413,9 @@ def test_a_stand_by_on_several_conditions_wakes_on_any_and_names_which():
         world,
         OFFICER,
         [
-            # package 139 (the floor of waking): OLD, the three conditions alone; NEW, with
-            # the floor lowered, since the plain sail setting is a run of notable lines
-            # that would now wake him before the wind comes
             call(
                 "stand_by",
-                until="eight bells, or the true wind exceeds 20 knots, or a sail sighted"
-                "; not to be called for less",
+                until="eight bells, or the true wind exceeds 20 knots, or a sail sighted",
             ),
             Reply(),
             Reply(),

@@ -442,12 +442,7 @@ def test_a_sail_named_reaches_the_next_sample_of_a_station_standing_by():
     brig.position = destination(w.position, 0.0, 0.2 * 1852.0)  # kept within hail
     e = w.submit("hail the brig: what ship is that?")
     assert e.kind == "hail.answered" and "Two Brothers" in e.data["answer"], e.text
-    # Package 139, the floor of waking. OLD: w.run(1800), the glass he stood by bringing his
-    # next sample inside it. NEW: the hail's own notable line wakes him within the second,
-    # before the lookout's next look has her name, and the glass he then stands by ends a
-    # second past the old window; so the run is a glass and a minute, and the row with her
-    # name is still the first strangers' row he is given after the hail.
-    w.run(1800 + 60)
+    w.run(1800)
     later = _samples(h)[n:]
     told = [s["readings"].get("strangers") for s in later if "strangers" in s["readings"]]
     assert told and told[0].startswith("the Two Brothers, a "), told

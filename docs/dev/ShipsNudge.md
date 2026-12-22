@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 07:22 UTC (THE CREDITS' FOLLOW-UP 64c39b6d has its reader; the downloads' run on 8a90d69d ruled enough, by kind.) Nudge number: 336.
+Latest note: 2026-12-22, 07:57 UTC (the stale heading, word for word: "The weather's source" at line 26 of shown-and-carried.md where the tab has "The weather's sources"; keep the builder's other mend too.) Nudge number: 342.

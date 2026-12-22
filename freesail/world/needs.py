@@ -419,24 +419,6 @@ class NeedsKeeper:
             self.take_in_hand(p)
             self._look(p, holder, changed)
 
-    def far_minute(self) -> None:
-        """A sleeping hull's minute (package 139, item 4 (c); the owner's note 45: two
-        captains at far detail turned in and slept twenty-six hours to the save's end,
-        because the far tick does not tick the needs): the stationed sleeper's sleep made
-        up, and he wakes rested as he would aboard a ship awake. Nothing else of the needs
-        is looked at for a far hull: no need is told, and nobody falls asleep by it."""
-        if getattr(self.world, "people", None) is None:
-            return
-        for p, holder in self.stationed():
-            n = getattr(p, "needs", None)
-            if n is None or not n.asleep:
-                continue
-            self._settle(n)
-            if n.awake_h <= 0.0:
-                self.wake(p, holder, "rested")
-                if holder is not None and hasattr(holder, "wake_rested"):
-                    holder.wake_rested()
-
     def _look(self, p: Any, holder: Any, watch_changed: bool) -> None:
         n = needs_of(p)
         t = self.table

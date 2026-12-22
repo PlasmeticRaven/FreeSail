@@ -154,7 +154,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
-from freesail.agents import floor, tools
+from freesail.agents import tools
 from freesail.agents.agent import (
     A_GLASS_S,
     A_WATCH_S,
@@ -252,12 +252,10 @@ __all__ = [
     "barred",
     "conversation_text",
     "full_stop",
-    "clock_kept_by",
     "holder_of",
     "open_samples",
     "restore",
     "seating",
-    "urgent_elsewhere",
 ]
 
 # The turn's budget (package 37g, item 2; the reasons and the sources are beside the
@@ -1470,21 +1468,13 @@ class Harness:
         self._seen_log = len(world.log)
         if self._own_lines:
             self._own_lines = tuple(s for s in self._own_lines if s[1] > self._seen_log)
-        a = self.agent
-        # the station's person sent for, or come: looked for once a tick whatever else ends
-        # the stand-by in it (an urgent line, a word), so that the sending is never lost
-        self._fetched = self._sent_for_in(new) if new else None
-        if new and (self._open is not None or not a.standing_by):
-            # a station that is not standing by is told every line (package 139): the
-            # things that go on are kept as told, so that its next stand-by gathers their
-            # repeats and does not take one for a first
-            self._judged(new, None)
         if self._open is not None:
             # the floor is the model's: a sampling point folds into the open sample
             self._while_open(new)
             if self._open is not None:
                 self._poll()
             return
+        a = self.agent
         if self._is_directors and self._budget_held():
             return  # the day's budget spent: held until the next day (spec M7b §5)
         if a.paused:
@@ -1609,19 +1599,7 @@ class Harness:
             # the event fell while the model's call was on its way (`stand_by`)
             due, self._stand_by_due = self._stand_by_due, None
             return due
-        # every line that reached the station judged once (package 139; `agents.floor`):
-        # whether it wakes, or is a repeat of a thing that goes on, gathered and counted
-        # for the next wake; the director is under no floor and its lines are not judged
-        judged = self._judged(new, sb)
-        if judged is None:
-            urgent = self._urgent_in(new)
-        else:
-            # an urgent line is never lowered and its first always wakes; the same thing
-            # touching again wakes at a change or the bound (the ship kedged off the ground)
-            urgent = next(
-                (e for e, why in judged if e.severity is Severity.URGENT and why is not None),
-                None,
-            )
+        urgent = self._urgent_in(new)
         if urgent is not None:
             return f"an urgent event: {urgent.text}"
         called = self._called_in(new)
@@ -1629,21 +1607,12 @@ class Harness:
             # the officer of the watch sends for him (package 65, step 3; `report.called`):
             # it ends any stand-by of the station it reaches, a sleeper's too
             return f"sent for: {called.text}"
-        fetched = self._fetched
-        if fetched is not None:
-            # the station's own person sent for ends its stand-by, and it is told when he
-            # has come (package 139, item 4 (a); the owner's note 19: an officer sent for
-            # five times was sampled 85 s later, and only because he was spoken to)
-            return fetched
-        asleep = sb.words in (ASLEEP_BELOW, ASLEEP_WHERE)
-        if asleep:
+        if sb.words in (ASLEEP_BELOW, ASLEEP_WHERE):
             # a sleeper is woken by what wakes a sleeper (`knowledge.WAKES`: all hands, a
             # gun, the ship striking, the call) whatever its severity, and by nothing else
             # of the deck's (truth 7-372); an urgent line of the deck's business he cannot
-            # perceive does not reach him (`_urgent_in` above reads his senses). The floor
-            # is not under him (package 139): that is what giving the deck is for
-            gathered = {id(e) for e, why in (judged or ()) if why is None}
-            woke = self._wakes_in([e for e in new if id(e) not in gathered])
+            # perceive does not reach him (`_urgent_in` above reads his senses)
+            woke = self._wakes_in(new)
             if woke is not None:
                 return f"woken: {woke.text}"
         if self.agent.has_deck:
@@ -1659,11 +1628,8 @@ class Harness:
             # each condition of the stand-by (package 41: several joined with 'or', any of
             # which wakes the station, the wake's line naming which)
             woke: str | None = None
-            # the wake names the one condition that came (package 139: the first's words
-            # were the whole stand-by's, 104 of 505 wakes in one of the owner's saves)
-            own = sb.own_words(i) if hasattr(sb, "own_words") else part.words
             if part.until_tick is not None and self.world.clock.tick >= part.until_tick:
-                woke = own
+                woke = part.words
             elif i in watches:
                 # a reading's change (package 31c), or a reading's condition in the
                 # dialect's words (package 41), watched once a tick
@@ -1672,24 +1638,14 @@ class Harness:
                     # a tripwire says what it found (package 58a: the point of interest
                     # named, the speed she settled at); judged for a station that cannot
                     # read it where it stands, it fires as the officer's call (package 65)
-                    woke = own + str(memory.get("said") or "")
+                    woke = part.words + str(memory.get("said") or "")
                     woke = self._as_the_officers_call(cond, woke)
             else:
-                found = self._matched_in(part, new, own)
+                found = self._matched_in(part, new)
                 if found is not None:
                     woke = found[0]
             if woke is not None:
                 return f"{woke} (one of: {sb.words})" if several else woke
-        if judged is not None and not getattr(sb, "lowered", False) and not asleep:
-            # the floor (package 139; the owner's rule of 17 December 2026): a notable line
-            # that reached the station ends its stand-by, whatever it named; a thing that
-            # goes on at its first line, at a change, and at the bound or the span asked
-            for e, why in judged:
-                if why is None or e.severity is Severity.URGENT:
-                    continue
-                if why in ("bound", "asked"):
-                    return f"a thing that goes on, {floor.thing_of(e)[0].words(e)}: {e.text}"
-                return f"a notable event: {e.text}"
         if getattr(sb, "bound", None) and any(
             e.kind == "clock.bell" and e.data.get("bells") == 8 for e in new
         ):
@@ -1697,64 +1653,6 @@ class Harness:
             # has not come, and says so (package 37g, item 4)
             return f"{sb.bound}, and {sb.words} has not come"
         return None
-
-    # the things that go on, as this station has been told them (package 139; `agents.
-    # floor`): a class default, so that a harness from a checkpoint of before has none
-    _ongoing: dict[str, Any] | None = None
-    # a station that asked the clock kept at 1x when it stood by (package 139, the clock's
-    # rule 5): read once by the driver (`clock_kept_asked`)
-    _clock_kept_asked: bool = False
-
-    def _under_the_floor(self) -> bool:
-        """Whether the floor of waking is under this station (package 139): every station
-        but the director, and not the consent conversation."""
-        return not (self._is_directors or self.conversation)
-
-    def _judged(
-        self, new: list[Event], sb: StandBy | None
-    ) -> list[tuple[Event, str | None]] | None:
-        """The lines of `new` that reached this station from another's hand, each with why
-        it wakes a stand-by ('first', 'change', 'bound', 'asked') or None where it is a
-        repeat of a thing that goes on, gathered (`floor.judge`); None for a station the
-        floor is not under. `sb` None is a station not standing by, which is told every
-        line: the things' state moves and nothing is gathered."""
-        if not self._under_the_floor():
-            return None
-        state = self._ongoing
-        if state is None:
-            state = self._ongoing = {}
-        tick = int(self.world.clock.tick)
-        if len(state) > 40:
-            # the things long ended let go (a station that never stands by gathers none)
-            for subject in [k for k, st in state.items() if tick - st["last"] > 3600]:
-                del state[subject]
-        told = getattr(sb, "told", None) if sb is not None else None
-        out: list[tuple[Event, str | None]] = []
-        for e in new:
-            if e.actor in (self.actor, "driver"):
-                continue  # its own lines never wake it; a driver's line is the door's
-            if e.severity.rank < Severity.NOTABLE.rank and e.kind not in floor.THINGS:
-                continue
-            if not self._reaches(e):
-                continue
-            why = floor.judge(
-                state,
-                e,
-                tick,
-                told,
-                awake=sb is None,
-                stamp=_stamp(e),
-                mute=bool(getattr(sb, "lowered", False)),
-            )
-            if e.severity.rank >= Severity.NOTABLE.rank or why is not None:
-                out.append((e, why))
-        return out
-
-    def clock_kept_asked(self) -> bool:
-        """Whether this station asked the clock kept at 1x since the driver last looked
-        (the stand-by's clause, package 139): read once."""
-        asked, self._clock_kept_asked = self._clock_kept_asked, False
-        return asked
 
     def _as_the_officers_call(self, cond: Any, woke: str) -> str:
         """A tripwire's wake for a station whose person cannot read the rows it is judged by
@@ -1785,35 +1683,6 @@ class Harness:
             },
         )
         return f"{who} sends down to you: {woke}"
-
-    # the station's person has been sent for and has not yet come (package 139): a class
-    # default, so that a harness from a checkpoint of before has it
-    _sent_for: bool = False
-    _fetched: str | None = None  # this tick's sending or coming, as a stand-by's end
-
-    def _sent_for_in(self, lines: list[Event]) -> str | None:
-        """The station's own person sent for (`person.sent_for`), or come where he was
-        sent for (`person.came`, after it), among `lines`, as the reason a stand-by ends;
-        None for neither. His own walk (`go below`) is no sending and wakes nobody."""
-        if not any(e.kind in ("person.sent_for", "person.came") for e in lines):
-            return None
-        person = self._line_person()
-        pid = getattr(person, "id", None)
-        if pid is None:
-            return None
-        for e in lines:
-            data = e.data or {}
-            if e.kind == "person.sent_for":
-                who = data.get("person")
-                if data.get("due_tick") is None:
-                    continue  # "is on the quarterdeck already": nobody was sent for
-                if isinstance(who, dict) and who.get("id") == pid:
-                    self._sent_for = True
-                    return f"you are sent for: {e.text}"
-            elif e.kind == "person.came" and self._sent_for and data.get("id") == pid:
-                self._sent_for = False
-                return f"you have come where you were sent for: {e.text}"
-        return None
 
     def _called_in(self, lines: list[Event]) -> Event | None:
         """A call for the person (`report.called`, package 65, step 3) that reaches this
@@ -1927,26 +1796,22 @@ class Harness:
                 return e  # and only where it reached him (package 65)
         return None
 
-    def _matched_in(
-        self, sb: StandBy, lines: list[Event], own: str | None = None
-    ) -> tuple[str, Event] | None:
+    def _matched_in(self, sb: StandBy, lines: list[Event]) -> tuple[str, Event] | None:
         """The line among `lines` a stand-by was waiting for, with the reason in words: an
-        event the log says, or a line of the severity by anyone but the agent. `own` is the
-        condition's own words where it is the first of several (`StandBy.own_words`)."""
-        words = sb.words if own is None else own
+        event the log says, or a line of the severity by anyone but the agent."""
         if sb.event is not None:
             spec = R.EVENTS[sb.event]
             for e in lines:
                 if R.event_matches(spec, e.kind, e.data) and self._reaches(e):
-                    return words, e
+                    return sb.words, e
             if sb.event == WORD_ON_DECK:
                 for e in lines:
                     if self._heard_between(e):
-                        return words, e
+                        return sb.words, e
         if sb.severity is not None:
-            least = Severity(sb.severity).rank
+            floor = Severity(sb.severity).rank
             for e in lines:
-                if e.actor != self.actor and e.severity.rank >= least and self._reaches(e):
+                if e.actor != self.actor and e.severity.rank >= floor and self._reaches(e):
                     return f"a {e.severity.value} event: {e.text}", e
         return None
 
@@ -1987,13 +1852,7 @@ class Harness:
         start, watches = self._horizon
         world = self.world
         lines = [world.log[i] for i in range(start, len(world.log))]
-        # an urgent line that fell while the call was on its way wakes it at once; a repeat
-        # of a thing that goes on (the ship touching the ground again) was told with the
-        # turn and is not one (package 139; `floor.first_or_change`)
-        state = self._ongoing or {}
-        urgent = self._urgent_in(
-            [e for e in lines if not self._under_the_floor() or floor.first_or_change(state, e)]
-        )
+        urgent = self._urgent_in(lines)
         if urgent is not None:
             return f"an urgent event: {urgent.text} ({_stamp(urgent)}, {IN_FLIGHT})"
         if self.agent.has_deck:
@@ -2010,7 +1869,6 @@ class Harness:
         kept: dict[int, tuple[Any, dict[str, Any]]] = {}
         due: str | None = None
         for i, part in enumerate(parts):
-            own = sb.own_words(i) if hasattr(sb, "own_words") else part.words
             spec = R.EVENTS.get(part.event) if part.event is not None else None
             if spec is not None and spec.watch is not None:
                 cond = event_condition(spec.words)
@@ -2018,7 +1876,7 @@ class Harness:
                 happened = cond.holds(world.readings, memory)  # the first look, if none yet
                 kept[i] = (cond, memory)
                 if happened and due is None:
-                    due = f"{own}, which came {IN_FLIGHT}"
+                    due = f"{part.words}, which came {IN_FLIGHT}"
                 continue
             if part.condition is not None:
                 # a reading's condition in the dialect's words (package 41): read as the
@@ -2038,11 +1896,11 @@ class Harness:
                 holds = cond.holds(world.readings, memory)
                 kept[i] = (cond, memory)
                 if holds and due is None:
-                    due = self._as_the_officers_call(cond, f"{own}, which holds now")
+                    due = self._as_the_officers_call(cond, f"{part.words}, which holds now")
                 continue
             if out_of_turn and part.severity is not None:
                 continue
-            found = self._matched_in(part, lines, own)
+            found = self._matched_in(part, lines)
             if found is None or due is not None:
                 continue
             words, e = found
@@ -2053,37 +1911,7 @@ class Harness:
         self._stand_by_watch = kept or None
         if due is not None and several:
             return f"{due} (one of: {sb.words})"
-        if due is None and not out_of_turn:
-            due = self._floor_in_flight(sb, start)
         return due
-
-    # the log's length when the reply in hand was taken (`_take_reply`): what its own calls
-    # write comes after it
-    _reply_at: int | None = None
-
-    def _floor_in_flight(self, sb: StandBy, start: int) -> str | None:
-        """The floor for the lines that fell after the model's horizon and before its reply
-        came (package 139; the independent reader's first finding: every door answers
-        late, and a notable line that fell while the model was still answering was folded
-        into a turn it had already answered, and slept through). The lines the reply's own
-        calls wrote are not looked at: an order given in the reply that stands by would
-        otherwise end the stand-by in the tick it was taken."""
-        if not self._under_the_floor() or getattr(sb, "lowered", False):
-            return None
-        if sb.words in (ASLEEP_BELOW, ASLEEP_WHERE):
-            return None
-        world = self.world
-        end = len(world.log) if self._reply_at is None else min(self._reply_at, len(world.log))
-        state = self._ongoing or {}
-        for i in range(start, end):
-            e = world.log[i]
-            if e.actor in (self.actor, "driver") or e.severity is not Severity.NOTABLE:
-                continue
-            if for_the_record(e) or not floor.first_or_change(state, e):
-                continue
-            if self._reaches(e):
-                return f"a notable event: {e.text} ({_stamp(e)}, {IN_FLIGHT})"
-        return None
 
     def _watches(self) -> dict[str, dict[str, Any]]:
         """The weather's watches as they stand now (package 31c): for each event that is a
@@ -2162,7 +1990,7 @@ class Harness:
             "standing_by": a.standing_by,
             "notable": len(lines),
             "lines": lines,
-        } | self._answer_kept()
+        }
 
     def _resume_from_stand_by(self, reason: str) -> None:
         a = self.agent
@@ -2175,17 +2003,8 @@ class Harness:
             if person is not None and keeper is not None:
                 keeper.wake(person, self, "rested" if reason == WOKE_RESTED else "")
         digest = self._stood_by_digest(reason.rstrip(".!"))
-        if self._ongoing:
-            # the repeats gathered while it stood by, counted for this wake (package 139)
-            for words, n, since in floor.take_gathered(self._ongoing, int(self.world.clock.tick)):
-                began = f" (it began at {since})" if since else ""
-                a.notices.append(
-                    f"Not woken for, and gathered while you stood by: {n} more "
-                    f"line{'s' if n != 1 else ''} of {words}{began}; in the log."
-                )
         a.state = STATIONED
         a.stand_by = None
-        self._stood_said = ""
         self._stand_by_due, self._stand_by_watch = None, None
         a.last_heard_tick = self.world.clock.tick
         self.world.record(
@@ -2554,19 +2373,16 @@ class Harness:
     # its first, and in a checkpoint from before
     _replied_tick: int | None = None
 
-    def _keep_ran(self, ran: list[dict[str, Any]], stood: str = "") -> None:
+    def _keep_ran(self, ran: list[dict[str, Any]]) -> None:
         """The results of the calls that ran before this reply's stand-by, kept on the
         model's turn (`Reply.ran`), so that every door answers those calls with what they
-        returned and says "not run" only of the calls after the stand-by; and the game's
-        answer to the stand-by itself (`Reply.stood`; package 139, item 5), which the doors
-        that answer a stand-by in their own words say after them."""
-        if not ran and not stood:
+        returned and says "not run" only of the calls after the stand-by."""
+        if not ran:
             return
         for i in range(len(self.turns) - 1, -1, -1):
             t = self.turns[i]
             if t.role == MODEL:
-                kept = replace(t.content, ran=tuple(dict(r) for r in ran), stood=stood)
-                self.turns[i] = Turn(MODEL, kept)
+                self.turns[i] = Turn(MODEL, replace(t.content, ran=tuple(dict(r) for r in ran)))
                 return
 
     def _with_the_cost(self, line: str) -> str:
@@ -2827,7 +2643,6 @@ class Harness:
 
     def _take_reply(self, reply: Reply) -> None:
         world = self.world
-        self._reply_at = len(world.log)  # what the reply's own calls write comes after
         entry = {
             "tick": world.clock.tick,
             "after_orders": len(world.journal),
@@ -2915,7 +2730,7 @@ class Harness:
             # ...and answered to the model with its own results at the doors (the model
             # officer's first point: an order given before the stand-by ran, and was told
             # "not run"): the turn kept carries them, the calls after the stand-by none
-            self._keep_ran(results[:-1], str(results[-1].get("result") or ""))
+            self._keep_ran(results[:-1])
             if self._nudge_unread and self._nudge_text:
                 # a nudge given in this same reply went with a result the stand-by has
                 # dropped: the sample that ends the stand-by carries it
@@ -4686,20 +4501,6 @@ class Harness:
 
     def stand_by(self, until: str) -> str:
         world = self.world
-        # the clauses after the conditions (package 139; `agents.floor`): the floor lowered
-        # for this one stand-by, a thing that goes on told oftener, the clock kept; one
-        # that cannot be read is refused with the forms that can, never passed over
-        split = floor.read_clauses(until, _duration)
-        if isinstance(split, str):
-            return split
-        until, clauses = split
-        asked = clauses.words()
-        if asked and not self._under_the_floor():
-            return (
-                "The director's stand-by takes no clause: the floor of waking is not under "
-                "the director, and the clock is not held for it. Stand by for your "
-                "conditions alone. Nothing was changed: you are not standing by."
-            )
         read = self._read_stand_by(until)
         if isinstance(read, str):
             return read
@@ -4707,21 +4508,7 @@ class Harness:
         words = sb.words
         a = self.agent
         if sb.words == ASLEEP_BELOW:
-            if clauses.lowered or clauses.told is not None:
-                return (
-                    "A man asleep below is not under the floor, and nothing is lowered or "
-                    "told oftener for him: he is woken by a call, an urgent line, a gun or "
-                    "the ship striking, firing close aboard, or waking rested. Turn in "
-                    "without the clause. Nothing was changed: you are not standing by."
-                )
-            if clauses.clock_kept:
-                sb = dataclasses.replace(sb, clock_kept=True)
-                self._clock_kept_asked = True
             return self._turn_in(sb)
-        if asked:
-            sb = dataclasses.replace(
-                sb, lowered=clauses.lowered, told=clauses.told, clock_kept=clauses.clock_kept
-            )
         if a.has_deck and any(p.until_tick is not None for p in sb.parts):
             # a station with the deck stands by until an event or a bell, not for longer
             # (package 37; the cold review's third item): the deck is not left
@@ -4736,23 +4523,10 @@ class Harness:
                         "the standing orders hold the deck meanwhile, and an urgent line "
                         "wakes you whatever you stand by for."
                     )
-        if self._under_the_floor():
-            # a wait that can never come as the stations are held is refused with the cure
-            # (package 139: a model officer of the watch standing by for "a report", 32 of
-            # 36 stand-bys in one of the owner's saves; "the boat's report" with all of her
-            # company aboard), whatever else the stand-by names
-            for p in sb.parts:
-                never = self._never_comes(p)
-                if never is not None:
-                    return never
-        if (a.has_deck or self._under_the_floor()) and all(p.until_tick is None for p in sb.parts):
+        if a.has_deck and all(p.until_tick is None for p in sb.parts):
             # ...and a wait that cannot end is refused when it is asked, and a wait for an
             # event ends at the next eight bells if the event has not come (package 37g,
-            # item 4; game 9: "six bells" asked in the last dog watch). Every station's,
-            # with the deck or without (package 139, item 4 (f): an officer ashore stood by
-            # "until a message, or a letter, or the boat's report" with no bound and was
-            # left 4 h 12 min, through the noon's eight bells); the director's is not this
-            # package's, and a sleeper's wait ends by the sleeper's rule
+            # item 4; game 9: "six bells" asked in the last dog watch)
             for p in sb.parts:
                 cannot = self._cannot_come(p)
                 if cannot is not None:
@@ -4768,19 +4542,17 @@ class Harness:
         a.state = STANDING_BY
         a.stand_by = sb
         a.last_heard_tick = world.clock.tick
-        line = f"{self.mark} Standing by until {words}{asked}{replaced}."
+        line = f"{self.mark} Standing by until {words}{replaced}."
         if a.has_deck:
             line = (
-                f"{self.mark} The {self.station.name} stands by until {words}{asked}{replaced}; "
-                "the standing orders hold the deck."
+                f"{self.mark} The {self.station.name} stands by until {words}{replaced}; the "
+                "standing orders hold the deck."
             )
-        if sb.clock_kept:
-            self._clock_kept_asked = True
         world.record(Severity.ROUTINE, "agent.stood_by", line, actor=self.actor, data=sb.to_dict())
         if not out_of_turn:
             self._wait_from = (len(world.log), world.clock.stamp())
         self._stood_at = (words, world.clock.stamp())
-        self.journal.append(world, f"Stood by until {words}{asked}.", kind="agent.stood_by")
+        self.journal.append(world, f"Stood by until {words}.", kind="agent.stood_by")
         # standing by is the answer to a nudge (spec §11), and a stand-by that answers a
         # nudge about the station's orders clears the chain with it (package 37g, item 5;
         # the review's 5.4: it forgave the nudge and kept the chain, so the next order
@@ -4798,132 +4570,7 @@ class Harness:
         # then it is delivered at once, at the next tick, not skipped to the next of it
         self._stand_by_watch = None
         self._stand_by_due = self._in_flight(sb, out_of_turn)
-        self._stood_said = (
-            f"Standing by until {words}{asked}{replaced}; you will be sampled then."
-            f"{self._what_ends_it(sb)}"
-        )
-        return self._stood_said
-
-    # the game's answer to the stand-by the station is in (package 139, item 5), kept for
-    # a door that composes its own words for a stand-by taken in its turn (`interim`); a
-    # class default, so that a harness from a checkpoint of before has it
-    _stood_said: str = ""
-
-    def _answer_kept(self) -> dict[str, str]:
-        """The game's answer to the stand-by the station is in, for `interim`; nothing where
-        it stands by for another reason than its last `stand_by` (asleep where it stood)."""
-        sb = self.agent.stand_by
-        said = self._stood_said
-        if not self.agent.standing_by or sb is None or not said:
-            return {}
-        if not said.startswith(f"Standing by until {sb.words}"):
-            return {}
-        return {"answer": said}
-
-    def same_stand_by(self, until: str) -> bool:
-        """Whether `until` asks the stand-by the station is in already, its conditions and
-        its clauses alike (a door's call re-issued after its client cut the last one goes
-        on with the same wait; package 139: the clauses are part of what was asked)."""
-        sb = self.agent.stand_by
-        if sb is None:
-            return False
-        split = floor.read_clauses(until, _duration)
-        if isinstance(split, str):
-            return False
-        head, clauses = split
-        read = self._read_stand_by(head)
-        if isinstance(read, str) or read.words != sb.words:
-            return False
-        return (clauses.lowered, clauses.told, clauses.clock_kept) == (
-            bool(getattr(sb, "lowered", False)),
-            getattr(sb, "told", None),
-            bool(getattr(sb, "clock_kept", False)),
-        )
-
-    def _what_ends_it(self, sb: StandBy) -> str:
-        """What will end this stand-by beside what the station named, and what will not,
-        as it now stands (package 139, item 5; the study's R1): the floor in a line, or
-        the owner's warning where it was lowered; short. Nothing for the director, whose
-        stand-bys are not this package's."""
-        if not self._under_the_floor():
-            return ""
-        a = self.agent
-        deck = a.has_deck
-        bound = f"; and {sb.bound} if nothing has come" if getattr(sb, "bound", None) else ""
-        if sb.lowered:
-            danger = (
-                ""
-                if deck
-                else " You have not the deck: a notable line of danger will not wake you."
-            )
-            also = f" Your wait ends at {sb.bound} if nothing has come." if sb.bound else ""
-            kept = (
-                " The clock is kept at 1x for you until the player raises it."
-                if sb.clock_kept
-                else ""
-            )
-            return f" The floor is lowered: {floor.LOWERED_WARNING}{danger}{also}{kept}"
-        if sb.told == 0:
-            goes_on = "at every line of it, as you asked"
-        elif sb.told:
-            goes_on = (
-                f"at its first line, at each change, and every {floor._span_words(sb.told)} "
-                "as you asked"
-            )
-        else:
-            goes_on = f"at its first line, at each change, and {floor.spans_words()}"
-        clock = (
-            " The clock is kept at 1x for you until the player raises it." if sb.clock_kept else ""
-        )
-        return (
-            " Also ending it, whatever you named: a notable event that reaches you where you "
-            "are (the floor), an urgent event, a word or a question to you, a call"
-            f"{', a line of danger' if deck else ''}{bound}. A thing that goes on wakes you "
-            f"{goes_on}. Not waking you: routine lines, and words out of your hearing.{clock}"
-        )
-
-    def _never_comes(self, sb: StandBy) -> str | None:
-        """Why this wait can never come as the stations are held, with the cure, or None
-        (package 139; the owner's note 2 of 21 December 2026). "A report" is the rules'
-        officer of the watch's word sent down to the captain, and he makes none while a
-        model or the player holds a station of the officer of the watch's kind; "the
-        boat's report" is the coxswain's at a quay where one of her company is ashore."""
-        if sb.event is None:
-            return None
-        spec = R.EVENTS.get(sb.event)
-        if spec is None:
-            return None
-        from freesail.world import reports
-
-        name = self.station.name
-        if spec.kind == reports.REPORT_MADE and reports._officer_held(self.world):
-            mine = any(h is self for h in _held_officers(self.world))
-            if mine:
-                return (
-                    f"No report will come to the {name}: 'a report' is the word the ship's "
-                    "own officer of the watch sends down to the captain below, and he sends "
-                    "none while the officer of the watch's station is held. You hold it: "
-                    "the duty to report is yours ('call the captain'). Stand by for the "
-                    "thing itself ('a sail sighted', 'a wind shift', 'the captain called', "
-                    "'a word on deck'). Nothing was changed: you are not standing by."
-                )
-            return (
-                f"No report will come to the {name}: 'a report' is the word the ship's own "
-                "officer of the watch sends down to the captain below, and he sends none "
-                "while a model or the player holds the officer of the watch's station. "
-                "Its holder's words reach you as words: stand by for 'a word on deck' or "
-                "'the captain called', or for the thing itself. Nothing was changed: you "
-                "are not standing by."
-            )
-        if spec.kind == reports.REPORT_BOAT and reports.all_aboard(self.world):
-            return (
-                f"The boat's report will not come to the {name} as she is: it is the "
-                "coxswain's report when the boat comes to a quay where one of her company "
-                "is ashore, and all of her company are aboard. Stand by for 'the boat "
-                "alongside', 'a message' or 'a word on deck'. Nothing was changed: you are "
-                "not standing by."
-            )
-        return None
+        return f"Standing by until {words}{replaced}; you will be sampled then."
 
     # -- the needs (package 54; spec M7b §20) -------------------------------------------
 
@@ -5003,13 +4650,9 @@ class Harness:
         self._sample_repeated = False
         self._stand_by_watch = None
         self._stand_by_due = self._in_flight(sb, out_of_turn)
-        self._stood_said = ""  # the turning in is answered in its own words, below
         return (
             f"Turned in below, {where}; you sleep until you are called, an urgent line wakes you, "
-            "and you wake of yourself when you are rested. Also waking you: a gun, the ship "
-            "striking, all hands, firing within a mile. Not waking you: the floor's notable "
-            "events (a signal, firing in sight beyond a mile, a sail); whoever has the deck "
-            "is woken by them and may call you."
+            "and you wake of yourself when you are rested."
         )
 
     def fall_asleep(self) -> bool:
@@ -5108,13 +4751,8 @@ class Harness:
             said = [w for w, _ in coming]
             if sb.event not in said:
                 listed = ", ".join(f"{w} ({at})" for w, at in coming)
-                whose = (
-                    f"The {name} has the deck, and its wait"
-                    if self.agent.has_deck
-                    else f"The {name}'s wait for an event"
-                )
                 return (
-                    f"{whose} ends at the next eight bells: "
+                    f"The {name} has the deck, and its wait ends at the next eight bells: "
                     f"{sb.words} will not be struck before then. The bells to come before "
                     f"it: {listed}. Say one of them, 'a glass', or an event's words."
                 )
@@ -5122,12 +4760,10 @@ class Harness:
         if spec.needs is not None:
             why = spec.needs(self.world)
             if why:
-                whose = (
-                    f"The {name} has the deck and cannot"
-                    if self.agent.has_deck
-                    else f"The {name} cannot"
+                return (
+                    f"The {name} has the deck and cannot stand by until {sb.words} as she "
+                    f"is. {full_stop(why)}"
                 )
-                return f"{whose} stand by until {sb.words} as she is. {full_stop(why)}"
         return None
 
     def answer(self, text: str) -> str:
@@ -6087,17 +5723,6 @@ def _cap(words: str) -> str:
     return f"{words[:1].upper()}{words[1:]}"
 
 
-def _held_officers(world: Any) -> list[Any]:
-    """The stations of the officer of the watch's kind that a model or the player holds
-    (`watches.held_officers`); none where the stations cannot be read."""
-    try:
-        from freesail.agents.watches import held_officers
-
-        return list(held_officers(world))
-    except Exception:  # noqa: BLE001
-        return []
-
-
 def _parts_of(sb: StandBy) -> tuple[StandBy, ...]:
     """A stand-by's conditions: the first and the others (package 41); one alone for a
     stand-by from a checkpoint before it."""
@@ -6303,63 +5928,6 @@ def open_samples(world: Any) -> list[dict[str, Any]]:
             }
         )
     return out
-
-
-def clock_kept_by(world: Any) -> str | None:
-    """The station that asked the clock kept at 1x since the drivers last looked (the
-    stand-by's clause `; the clock kept at 1x`, package 139, the clock's rule 5), in the
-    words a driver's line may say to the player: its name aboard the followed ship, "a
-    station aboard another ship" for any other; None for none. Every asking is read once.
-    The director's is never asked (its stand-by takes no clause), and a replay's recorded
-    station is no model thinking."""
-    asked: str | None = None
-    followed = getattr(world, "own", None)
-    for name, h, hull in all_agents(world):
-        if not hasattr(h, "clock_kept_asked"):
-            continue
-        if isinstance(h.model, Playback):
-            h.clock_kept_asked()  # read and let go: no model's request outlives a replay
-            continue
-        if h.clock_kept_asked() and asked is None:
-            here = followed is None or hull is followed or hull is world
-            asked = f"the {name}" if here else "a station aboard another ship"
-    return asked
-
-
-def urgent_elsewhere(world: Any, seen: dict[str, int]) -> bool:
-    """Whether an urgent line has been written, since the drivers last looked, on the log
-    of a ship other than the followed one that has a station held (package 139; the owner's
-    note 11 of 21 December 2026: the clock is not given back "on an urgent event on any
-    stationed ship"). `seen` is the driver's: each such log's length at its last look. A
-    ship first seen, or one with no station held, eases nothing; a replay's recorded
-    station holds nothing; the director's lines are for the record."""
-    hulls = getattr(world, "hulls", None) or {}
-    followed = getattr(world, "own", None)
-    found = False
-    for hid, hull in hulls.items():
-        log = getattr(hull, "log", None)
-        if log is None:
-            continue
-        n = len(log)
-        start = seen.get(str(hid))
-        seen[str(hid)] = n
-        if hull is followed:
-            continue  # her urgent lines ease the clock by the alarm; kept as looked at
-        if start is None or start >= n:
-            continue
-        held = [
-            h
-            for h in (hull.__dict__.get("agents") or {}).values()
-            if h.started and not h.agent.released and not isinstance(h.model, Playback)
-        ]
-        if not held:
-            continue
-        for i in range(start, n):
-            e = log[i]
-            if e.severity is Severity.URGENT and not for_the_record(e):
-                found = True
-                break
-    return found
 
 
 def _stamp(e: Event) -> str:

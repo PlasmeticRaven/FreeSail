@@ -131,36 +131,36 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 138: truth 7-900's two hours of the first action with three stations, played
     # and loaded (48 s on four loaded cores)
     "test_replies_placed.py": frozenset({"gate"}),
-    # package 139: a quarter of an hour of three cutters, one firing on another in sight of
-    # the third (10 s), and the same action saved in its midst (8 s)
-    "test_floor_of_waking.py": frozenset({"the_long_action"}),
-    "test_floor_saves.py": frozenset({"an_action_saved"}),
 }
 
 # The other tests at or over the threshold: the mean of two whole-suite runs at `-n 4`
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
-        # package 139, the floor of waking's scenes that sail for hours (measured at `-n 4`
-        # on the builder's container, 2026-12-22): the quiet watch's six hours of the
-        # frigate (62 s); a far captain's sleep to his waking rested (25 s); an event wait
-        # run to its eight bells (18 s); the brig beside the frigate with nobody seated,
-        # at either driver (8 s each); a consort's signal read (7 s); the grounding's hour
-        # and twenty minutes of touches (7 s); the frigate's two worlds for the boat's
-        # report (5 s); and a game on the floor saved and loaded twice (5 s)
-        "test_floor_count.py::test_scene_7_truth_7_1046_a_quiet_watch_wakes_the_deck_no_"
-        "oftener_than_before",
-        "test_floor_of_waking.py::test_scene_4_a_captain_at_far_detail_who_turns_in_wakes_rested",
-        "test_floor_of_waking.py::test_every_event_wait_has_a_bound_with_the_deck_or_without",
-        "test_clock_given_back.py::test_a_ship_with_no_station_held_eases_nothing[browser]",
-        "test_clock_given_back.py::test_a_ship_with_no_station_held_eases_nothing[console]",
-        "test_floor_of_waking.py::test_scene_6_a_signal_read_wakes_a_station_that_did_not_name_it",
-        "test_floor_of_waking.py::test_scene_13_aground_and_kedged_off_she_wakes_at_the_first_"
-        "touch_and_each_change",
-        "test_floor_of_waking.py::test_a_wait_for_the_boats_report_is_refused_with_all_her_"
-        "company_aboard",
-        "test_floor_saves.py::test_truth_7_1057_a_game_on_the_floor_saved_and_loaded_twice_is_"
-        "the_same_game",
+        # carried fault 185 (the lead's nudge 309): the frigate coming to an anchor in 30 kn till
+        # she drags (five seconds, built once a worker) and given each order the game names; a
+        # save with such an order in hand, loaded and replayed; truth 7-1023, two hours at anchor
+        # four ways (24 and 15 s); and nudge 322's, got under way from there, dragging (up to
+        # twelve seconds a ship) and in 12 kn not dragging (5 and 6 s), 2026-12-22
+        *(
+            "test_anchor.py::test_what_a_dragging_ship_is_told_to_do_is_begun_at_once"
+            f"[frigate-36-{order}]"
+            for order in ("veer cable", "back the anchor", "let go the small bower")
+        ),
+        "test_anchor.py::test_a_dragging_ship_that_gets_under_way_lets_no_anchor_go_after",
+        # carried fault 196: the frigate come to in 40 kn, her cable veered three ways (10 s)
+        "test_anchor.py::test_cable_veered_while_her_coming_to_runs_it_out_is_reckoned_from_what_she"
+        "_is_given",
+        *(
+            "test_anchor.py::test_a_ship_that_does_not_drag_is_not_kept_the_orders_of_one_that_does"
+            f"[{name}]"
+            for name in ("frigate-36", "lugger")
+        ),
+        # the lead's nudge 335: the frigate in 26 kn of gusts, her anchor held five minutes (9 s)
+        "test_anchor.py::test_an_order_she_was_told_to_give_is_begun_at_once_until_she_is_told_that"
+        "_it_holds_again",
+        "test_anchor.py::test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same",
+        "test_anchor.py::test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(
@@ -989,6 +989,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_brought_up",
         "test_anchor_words.py::test_fault_81_the_boat_veered_before_she_comes_to_waits_till_she"
         "_has_brought_up",
+        # fault 94 (the lead's nudges 196 and 221): the line by her rig, the cutter and the
+        # privateer schooner in today's harness in 24 to 35 kn (4.3 to 6.4 s each on four loaded
+        # cores), 2026-12-11
+        "test_anchor_words.py::test_fault_94_a_fore_and_after_is_told_set_plain_sail_to_a_gale_and"
+        "_it_serves",
         # package 90, the tartane (the lead's nudge 104, item 2): truth 7-695, her watch by night,
         # its road now the game's own orders, which sail her 1,200 s before the night's heave-to
         # (17.7 and 17.9 s alone, 12.5 s on four loaded cores; 7.7 to 8.0 s on the old road),
@@ -1111,6 +1116,88 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # loaded cores), 2026-12-11
         "test_lying_to_canvas.py::test_her_canvas_reef_given_as_she_weighs_counts_its_wait_from"
         "_its_own_turn",
+        # package 90, the wear's limit on seven roads (the lead's nudge 255, items 1, 2, 3 and 5),
+        # each on the brig test's road with a tack first: the brig's spanker, the corvette abaft
+        # the beam, the frigate's two rows and the sixty-four beam-on (6 to 10 s each on two
+        # workers beside a sweep on two), 2026-12-18
+        "test_tack_reading.py::test_the_brig_in_irons_under_her_plain_sail_is_told_to_take_in_her"
+        "_spanker",
+        "test_tack_reading.py::test_a_wear_given_up_abaft_the_beam_is_told_to_brace_sharp_up_and"
+        "_comes_to_on_her_tack",
+        "test_tack_reading.py::test_the_frigate_with_her_jibs_in_and_her_yards_short_is_told_the"
+        "_row_that_serves",
+        "test_tack_reading.py::test_a_wear_beam_on_with_her_yards_braced_for_the_other_tack_is_not"
+        "_worn",
+        # package 90, nudge 259's item (f): the polacre probe with a mizen topsail worn, boxed off,
+        # weighed from Groix road and brought up (9.5 s on four workers beside a sweep on four),
+        # 2026-12-18
+        "test_rig_words.py::test_nudge_259_f_her_wear_weighing_and_anchoring_name_her_main_yards_and"
+        "_no_spanker",
+        # package 90, nudge 263: the polacre probe with a mizen topsail tacked twice in 20 kn (7.0
+        # s alone); and the gale's refusal on every committed file (about ten seconds a file),
+        # 2026-12-18; the second run with `every_hull`
+        "test_tack_reading.py::test_nudge_263_in_a_fresh_breeze_she_is_told_to_leave_her_lateens_and"
+        "_rises_her_main_tack",
+        "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
+        "_is_carried_out",
+        # her own two files' truths 7-744 and 7-745 on the gale's road (about nine seconds each)
+        "test_shorten_sail_refusal.py::test_truth_7_744_7_745_each_polacre_is_told_what_stands_once"
+        "_her_mizen_lateen_is_in",
+        # package 90, the words' follow-up (the lead's nudges 286 and 287), each over the suite's
+        # five seconds on three loaded workers, 2026-12-18: the brig on the gale's road hove to
+        # (8.8 s); the tartanes' tack shifted and left in 17 kn and put about in 15 (11.9 and
+        # 10.8 s); the xebec's shape weighed in Groix road (about ten seconds)
+        "test_shorten_sail_refusal.py::test_reader_3_hove_to_the_sail_she_lies_by_is_kept_and_said",
+        "test_tack_reading.py::test_xebec_1_the_tack_that_will_be_slow_is_told_at_ready_about_by"
+        "_its_cause",
+        "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"
+        "_under_her_lateens",
+        # the lead's nudge 303, the gale's words over the storm line and hove to: by the wind on
+        # every committed file (six to thirty-eight seconds a file; with `every_hull`), and on the
+        # polacres, the cutter, the hermaphrodite brig and the tartane (seven to seventeen on
+        # loaded workers), 2026-12-22
+        "test_shorten_sail_refusal.py::test_on_every_file_over_the_storm_line_the_words_lead_her_to"
+        "_the_end",
+        "test_shorten_sail_refusal.py::test_must_1_a_polacre_running_in_45_knots_is_led_to_her_last"
+        "_sail",
+        "test_shorten_sail_refusal.py::test_must_2_a_polacre_hove_to_keeps_what_she_lies_by_and_is"
+        "_told_it",
+        "test_shorten_sail_refusal.py::test_a_fore_and_after_hove_to_is_not_led_out_of_it",
+        "test_shorten_sail_refusal.py::test_coming_to_her_lateens_are_left_her",
+        "test_shorten_sail_refusal.py::test_should_4_while_her_storm_jib_is_shifted_the_words_go_on",
+        "test_shorten_sail_refusal.py::test_scud_is_named_in_a_gale_and_not_under_it_nor_before_the"
+        "_wind",
+        # the lead's nudges 306 and 307: the lateen ships' road in 20, 30 and 45 kn with every order
+        # named given (two to eight seconds a case on three loaded workers), and a polacre lying
+        # a-try (5.8 s), 2026-12-22
+        "test_shorten_sail_refusal.py::test_a_lateen_ship_is_never_led_into_going_astern_and_each"
+        "_order_named_serves",
+        "test_shorten_sail_refusal.py::test_lying_a_try_her_fore_lateen_comes_in_and_her_mizen_holds"
+        "_her_up",
+        # both polacres' road in a gale's gusts, on more seeds than one (ten to eleven seconds a
+        # case on three loaded workers), and the two dearest of the second reading's (5.6 and
+        # 4.1 s), 2026-12-22
+        "test_shorten_sail_refusal.py::test_in_a_gales_gusts_her_storm_staysail_does_not_free_her"
+        "_fore_lateen",
+        "test_shorten_sail_refusal.py::test_a_jib_alone_forward_is_left_on_her_while_sail_abaft"
+        "_stands",
+        "test_shorten_sail_refusal.py::test_storm_staysails_still_coming_are_not_said_to_be_set",
+        # both tartanes' road in gusts (two to six seconds a case on three loaded workers),
+        # 2026-12-22
+        "test_shorten_sail_refusal.py::test_a_tartanes_mizen_comes_in_before_her_jib_and_she_is"
+        "_not_brought_up_aback",
+        # the second look's roads over the storm line, her last head sail forward kept, 2026-12-22
+        "test_shorten_sail_refusal.py::test_her_last_jib_stays_beside_the_storm_staysail_till_what"
+        "_stands_abaft_is_in",
+        "test_shorten_sail_refusal.py::test_her_last_staysail_forward_gives_place_to_the_storm"
+        "_staysail",
+        "test_shorten_sail_refusal.py::test_a_last_jib_already_drum_tight_is_not_said_to_come_in"
+        "_before_it_goes",
+        "test_shorten_sail_refusal.py::test_the_storm_canvas_goes_up_as_ever_while_she_comes_to",
+        "test_shorten_sail_refusal.py::test_over_the_storm_line_her_last_sail_forward_waits_for"
+        "_what_stands_abaft",
+        "test_shorten_sail_refusal.py::test_a_last_jib_at_its_limit_is_taken_in_with_the_orders"
+        "_that_serve",
     }
 )
 
@@ -1141,7 +1228,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_and_lid",
         "test_lateen_whole.py::test_a_wear_given_up_by_a_ship_of_today_says_what_it_said",
         "test_probes_90.py::test_the_table_of_carriers_names_committed_files_and_the_four_keys",
-        "test_schooner_mast.py::test_the_guard_reads_twenty_four_files_her_three_parts_and_the"
+        "test_schooner_mast.py::test_the_guard_reads_twenty_six_files_her_three_parts_and_the"
         "_brigs_main_yards_among_them",
         "test_view_action.py::test_a_port_guns_inboard_figures_paint_behind_its_side_and_lid"
         "_from_outboard",
@@ -1339,6 +1426,21 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         # _no_committed_ship_file" before)
         "test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_the_committed"
         "_files_named",
+        # package 90, nudge 259's item (f): no committed file's head yards named by their mast
+        "test_rig_words.py::test_nudge_259_f_her_main_yards_behind_a_bare_lateen_fore_are_named_by"
+        "_their_mast",
+        # package 90, nudge 263: the gale's refusal and its order on every committed file
+        "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
+        "_is_carried_out",
+        "test_shorten_sail_refusal.py::test_on_every_file_over_the_storm_line_the_words_lead_her_to"
+        "_the_end",
+        # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
+        # reaches the xebec's two of the committed ships, and each says what sweeps she carries
+        # (renamed with her files on the tree, her builder)
+        "test_lateen_gale.py::test_the_committed_ships_of_whole_lateens_with_no_reef_are_the_xebecs",
+        "test_lateen_gale.py::test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the"
+        "_ones_named",
+        "test_sweeps.py::test_every_committed_ship_says_what_sweeps_she_carries",
     }
 )
 

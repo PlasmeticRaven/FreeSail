@@ -621,59 +621,35 @@ def watched_driver(**kw) -> Driver:
 
 
 def test_ease_on_station_eases_the_clock_on_a_sample_and_says_so():
-    """`--ease-on-station` (package 33d; playtest 12, the owner's note 3): a station's sample
-    eases the clock to 1x, as an urgent line would; the log says so in a driver's line,
-    routine and kept, which a replay writes again so the digests agree. Off, nothing eases
-    and no line is written.
-
-    Package 139 (the clock given back; the owner's rules of 18 December 2026): OLD, the
-    scripted watcher's sample at the glass moved the setting to 1x, the line was
-    "Compression eased to 1x: the watcher is sampled.", and the setting stayed until the
-    player raised it. NEW, the setting is brought to 1x for a sample that is open (a door
-    that answers late, as every model's does), the line says that it goes back, and it is
-    given back when the sample closes (`tests/test_clock_given_back.py` has the rest); the
-    scripted watcher, which answers within the tick, holds nothing open, so nothing is
-    eased for its sample. What this test protects is as it was: with the option a sample
-    eases the clock and the rest of the batch is not run, the line is the driver's,
-    routine, in the inputs and replayed; off, nothing."""
+    """`--ease-on-station` (package 33d; playtest 12, the owner's note 3): the scripted
+    watcher's sample at the glass eases the clock to 1x, as an urgent line would; the log
+    says so in a driver's line, routine and kept, which a replay writes again so the
+    digests agree. Off, nothing eases and no line is written."""
     from freesail.api.session import ship_factory
     from freesail.core import replay
-    from tests.test_clock_given_back import a_door
 
     off = watched_driver()
     off._run_ticks(1900)
     assert off.compression == 60 and off.world.clock.tick == 1900
     assert not [e for e in off.world.log.all() if e.kind == "driver.eased"]
 
-    scripted = watched_driver(ease_on_station=True)
-    scripted._run_ticks(1900)
-    assert scripted.compression == 60 and scripted.world.clock.tick == 1900
-    assert not [e for e in scripted.world.log.all() if e.kind == "driver.eased"]
-
-    world = world_for(SHIPS[0])
-    a_door(world)  # a watcher through a door, standing by for ten minutes
-    on = Driver(world, compression=60, ease_on_station=True)
-    on.running = True
-    on._station_heard()  # the seating is past
+    on = watched_driver(ease_on_station=True)
     assert on.state()["ease_on_station"] is True
     on._run_ticks(1900)
-    assert world.clock.tick == 600, "eased when its sample opened, the rest of the batch not run"
+    world = on.world
+    assert world.clock.tick == 1800, "eased at the glass, the rest of the batch not run"
     assert on.compression == 1.0
     eased = [e for e in world.log.all() if e.kind == "driver.eased"]
     assert len(eased) == 1
     line = eased[0]
-    assert line.text == (
-        "Compression eased to 1x: the watcher is sampled; it goes back to 60x when the "
-        "sample closes."
-    )
-    assert line.actor == "driver" and line.severity.value == "routine" and line.tick == 600
+    assert line.text == "Compression eased to 1x: the watcher is sampled."
+    assert line.actor == "driver" and line.severity.value == "routine" and line.tick == 1800
     assert line.data == {
         "from": 60.0,
         "to": 1.0,
-        "tick": 600,
+        "tick": 1800,
         "station": "watcher",
         "why": "sampled",
-        "returns": True,
     }
     assert on.state()["eased"]["why"] == "station"
     # the line is the driver's (World.record_driver): in the inputs, so a replay makes it

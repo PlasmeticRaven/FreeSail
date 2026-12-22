@@ -472,23 +472,12 @@ OLD_LETTER_SAVE = "pre-100-step-2-letter-in-hand"
 OLD_LETTER_SAVE_TICK = 8140
 OLD_LETTER_SAVE_DIGEST = "8325f8d7bfd115a8599d9beed207c7cf0a4961aa4137312de0cb8dacedcfdb25"
 OLD_LETTER_RUN_ON_DIGEST = "ba062f9d0951f132bf6539a473953ddf90794153ae718e7755e4ae81a5a615fc"
-# Package 139 (the floor of waking, item 4 (e)): the captain's going below is a notable line
-# now. A checkpoint keeps the line at the weight it was written with, so the two digests above
-# stand for the load from the checkpoint. The journal alone replays under this build's rules,
-# and writes that one line notable, so its digests moved.
-#   OLD, the replay's digests: the two above (8325f8d7..., ba062f9d...), the checkpoint's own.
-#   NEW, the replay's digests: the two below; and the test now also holds that the replay's
-#   log is the checkpoint's line for line (tick, kind, words), and differs in weight at that
-#   one line only, which a pair of digests alone could not say.
-OLD_LETTER_REPLAY_DIGEST = "0a9662bf57790c65c2b3fb4285083490f703c26a6c9c78884ad51968810ecfa1"
-OLD_LETTER_REPLAY_RUN_ON_DIGEST = "88ca998743644650e61ec8ec57e3474684b07357b591688b1bbb274d5941bde1"
 
 
 def test_a_save_from_before_step_2_with_a_letter_in_hand_loads_and_replays_to_its_old_digests():
     """The old `Message` in the messenger's hand of a checkpoint written before step 2 is
     made a thing at the load; the world carries on to the trunk's digest, the letter read at
-    the door and in the captain's keeping; the journal alone replays to the same log, line
-    for line, one line's weight raised."""
+    the door and in the captain's keeping; the journal alone replays to the same digests."""
     from pathlib import Path
 
     from freesail.core.replay import load_report
@@ -506,7 +495,7 @@ def test_a_save_from_before_step_2_with_a_letter_in_hand_loads_and_replays_to_it
     assert world.log.digest() == OLD_LETTER_RUN_ON_DIGEST
     assert letter.keeper == world.people.captain.id and letter.broken
     # the journal alone, its checkpoint set aside: replayed (the build is another, and the
-    # save holds no station, so the flag is asked for) to the same lines
+    # save holds no station, so the flag is asked for) to the same two digests
     import shutil
     import tempfile
 
@@ -515,14 +504,6 @@ def test_a_save_from_before_step_2_with_a_letter_in_hand_loads_and_replays_to_it
         shutil.copy(save, alone)
         again, rep = load_report(alone, ship_factory, replay_anyway=True)
         assert rep.how == "replay"
-        assert again.log.digest() == OLD_LETTER_REPLAY_DIGEST
+        assert again.log.digest() == OLD_LETTER_SAVE_DIGEST
         again.run(600)
-        assert again.log.digest() == OLD_LETTER_REPLAY_RUN_ON_DIGEST
-        kept = [(e.tick, e.kind, e.text) for e in world.log]
-        assert [(e.tick, e.kind, e.text) for e in again.log] == kept
-        moved = [
-            (old.kind, old.severity.value, new.severity.value)
-            for old, new in zip(world.log, again.log, strict=True)
-            if old.severity != new.severity
-        ]
-        assert moved == [("captain.below", "routine", "notable")]
+        assert again.log.digest() == OLD_LETTER_RUN_ON_DIGEST

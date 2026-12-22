@@ -86,11 +86,6 @@ class Reply:
     # point: those calls ran, and are answered with their results, not "not run"); set
     # by the harness on the turn it keeps, carried in the transcript, empty otherwise
     ran: tuple[dict[str, Any], ...] = field(default=(), compare=False)
-    # the game's answer to the stand-by that ended this reply's turn (package 139, item 5:
-    # what will end it and what will not, and the warning where the floor was lowered),
-    # set by the harness on the turn it keeps, so that the doors that answer a stand-by
-    # with their own words (the API door, the local runner) say it too; empty otherwise
-    stood: str = field(default="", compare=False)
 
     @property
     def is_silent(self) -> bool:
@@ -119,8 +114,6 @@ class Reply:
             d["served_tokens"] = dict(self.served_tokens)
         if self.ran:
             d["ran"] = [dict(r) for r in self.ran]
-        if self.stood:
-            d["stood"] = self.stood
         return d
 
     @classmethod
@@ -131,7 +124,6 @@ class Reply:
             d.get("raw"),
             served_tokens_of(d.get("served_tokens")),
             tuple(dict(r) for r in (d.get("ran") or [])),
-            str(d.get("stood") or ""),
         )
 
 

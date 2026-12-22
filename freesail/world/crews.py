@@ -445,13 +445,6 @@ def far_tick(hull: Any) -> None:
         from freesail.world.prizes import minute as prize_minute
 
         prize_minute(hull)  # package 74: a sleeping prize's prisoners may rise
-        from freesail.world import firing
-
-        firing.minute(hull)  # package 139: the firing she has seen or heard that goes on
-        # package 139, item 4 (c): a stationed sleeper of a far hull wakes rested
-        needs = hull.__dict__.get("needs")
-        if needs is not None and hull.agents:
-            needs.far_minute()
     hull._tick_sun()
     bells = hull._bells_struck()
     if bells is not None:

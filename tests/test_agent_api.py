@@ -194,10 +194,7 @@ def test_a_whole_session_through_the_routes(tmp_path):
     # a stand-by ends the turn at once, with no result (package 28c): the floor is the
     # game's until the glass, and notable lines while it lasts wake nothing and come with
     # the turn that ends it
-    # package 139 (the floor of waking): OLD, this stand-by without the clause; NEW, with the
-    # floor lowered for it, since a notable line would now wake the station before what the
-    # test is about; what the test protects is as it was
-    a = g.reply("", ("stand_by", {"until": "a glass; not to be called for less"}))
+    a = g.reply("", ("stand_by", {"until": "a glass"}))
     assert a["standing_by"] and a["floor"] == "game" and roles(a) == ["model"]
     assert a["state_words"] == "standing by until a glass"
     g.order("call all hands")  # a notable line

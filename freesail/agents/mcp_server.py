@@ -1114,10 +1114,6 @@ class Bridge:
                 # a stand-by taken ends the turn in the game, with no result (package 28c)
                 until = (a.get("interim") or {}).get("until") or args.get("until")
                 did = f"Standing by until {until}; you will be sampled then."
-                # the game's own answer where it gives one (package 139, item 5: what will
-                # end the stand-by and what will not, and the warning where the floor was
-                # lowered), which begins with the same words
-                did = str((a.get("interim") or {}).get("answer") or did)
                 if a.get("floor") == "model":  # a game that still waits for the turn's end
                     a, more = self._send(Reply())
                     new += more

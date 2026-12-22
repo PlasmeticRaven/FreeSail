@@ -494,11 +494,7 @@ AGENT_LOG_KINDS: tuple[str, ...] = (
 # The kinds of an order's own line that are notable rather than routine: the captain's word
 # to a station (package 29, the owner's ruling: a `tell` is seen in the log at any speed),
 # and work belayed at his word, with how it was left (package 29c).
-# the captain gone below and come on deck (package 139, item 4 (e): they reach the stations
-# they concern as notable lines; they were routine, and an officer standing by slept on)
-NOTABLE_ORDER_KINDS = frozenset(
-    {"agent.told", "work.belayed", "agent.deck", "captain.below", "captain.on_deck"}
-)
+NOTABLE_ORDER_KINDS = frozenset({"agent.told", "work.belayed", "agent.deck"})
 
 # The recurring lines (package 58a; the cold review of 2026-10-22, R-31, E1-09, D7-12,
 # LO2-09): a line of these kinds whose words have not changed since the last line of its
@@ -2751,11 +2747,6 @@ class World:
             from freesail.world.prizes import minute as prize_minute
 
             prize_minute(self.own)
-            # the firing she has seen or heard from other ships (package 139, item 2):
-            # its minute's line while it goes on, and its ceasing
-            from freesail.world import firing
-
-            firing.minute(self.own)
             if self.is_followed and self.__dict__.get("court_martial"):
                 # a court martial sitting (package 74, step 6): dissolved in words where
                 # its accused is dead or gone from the world; a shared part of the tick, run

@@ -422,9 +422,7 @@ def test_a_tripwire_judged_below_wakes_as_the_officers_call():
     h2 = seated(w2, [reply("", call("stand_by", until="speed under 20 knots"))])
     w2.run(130)
     woke2 = [e.text for e in w2.log if e.kind == "agent.resumed"]
-    # package 139: OLD, `woke2[-1]`, the one wake there was; NEW, `woke2[0]`: the floor wakes
-    # her again afterwards for the sails setting, and it is the tripwire's wake that is meant
-    assert woke2 and "sends down" not in woke2[0] and "speed under 20 knots" in woke2[0].lower()
+    assert woke2 and "sends down" not in woke2[-1] and "speed under 20 knots" in woke2[-1].lower()
     assert h.agent.state == h2.agent.state
 
 
@@ -744,10 +742,7 @@ def test_a_say_is_heard_on_every_hull_within_hearing_and_written_as_heard():
             "falmouth",
             "counting_house",
         )
-    # package 139 (the floor of waking): OLD, this stand-by without the clause; NEW, with the
-    # floor lowered for it, since a notable line would now wake the station before what the
-    # test is about; what the test protects is as it was
-    stand = reply("", call("stand_by", until="a glass; not to be called for less"))
+    stand = reply("", call("stand_by", until="a glass"))
     cap = seated(w, [stand])
     greet = reply("", call("submit_order", text="say good day to you all"))
     seated(crew, [greet, stand], make=master)
@@ -906,10 +901,7 @@ def test_call_the_captain_is_the_officers_order_and_the_call_wakes_the_sleeper_a
     w.submit("you have the deck")
     # the captain's station: a fake that turns in below (tired by hand)
     sleep = reply("", call("stand_by", until="asleep below until called"))
-    # package 139 (the floor of waking): OLD, `until` "a glass"; NEW, the same with the floor
-    # lowered, since the first notable line would now wake him before he is tired by hand
-    # and his turning in would be refused him as a man rested
-    ch = seated(w, [reply("", call("stand_by", until="a glass; not to be called for less")), sleep])
+    ch = seated(w, [reply("", call("stand_by", until="a glass")), sleep])
     cap = w.people.captain
     w.run(60)
     assert cap.needs.by_hand  # a station's person: his needs his own, not the company's
@@ -950,12 +942,7 @@ def test_call_the_captain_is_the_officers_order_and_the_call_wakes_the_sleeper_a
     assert "he sees it" in str(result), result
     # an officer asleep below: the bell does not wake him, all hands does
     w2 = world_at()
-    # package 139: OLD, `until` "a glass"; NEW, lowered, as the captain's above
-    oh2 = _officer_seated(
-        w2,
-        [reply("", call("stand_by", until="a glass; not to be called for less")), sleep],
-        loop=False,
-    )
+    oh2 = _officer_seated(w2, [reply("", call("stand_by", until="a glass")), sleep], loop=False)
     w2.run(60)
     pearce = w2.stations.holder("officer of the watch")
     assert pearce.needs.by_hand
@@ -1531,10 +1518,7 @@ def test_the_masters_days_work_is_done_in_the_gunroom_by_the_rules_master_and_a_
     from freesail.agents.agent import master as master_station
 
     w = world_at(start=datetime(1805, 6, 10, 11, 30))
-    # package 139 (the floor of waking): OLD, this stand-by without the clause; NEW, with the
-    # floor lowered for it, since a notable line would now wake the station before what the
-    # test is about; what the test protects is as it was
-    stand = reply("", call("stand_by", until="a glass; not to be called for less"))
+    stand = reply("", call("stand_by", until="a glass"))
     h = seated(w, [stand], make=master_station, every=300, loop=True)
     m = w.people.find("the master")
     assert m.mirror is not None and m.where == "quarterdeck"
@@ -1894,13 +1878,10 @@ def test_a_passage_with_a_captain_below_reported_to_called_and_writing_replays_b
     from freesail.world import reports
 
     w, b, hull = _with_the_brig_x(start=datetime(1805, 6, 10, 22, 0))
-    # package 139 (the floor of waking): OLD, this stand-by without the clause; NEW, with the
-    # floor lowered for it, since a notable line would now wake the station before what the
-    # test is about; what the test protects is as it was
     script = [
         reply("", call("submit_order", text="go below")),
-        reply("", call("stand_by", until="speed over 3 knots; not to be called for less")),
-        reply("", call("stand_by", until="a glass; not to be called for less")),
+        reply("", call("stand_by", until="speed over 3 knots")),
+        reply("", call("stand_by", until="a glass")),
         reply("", call("submit_order", text="come on deck")),
         reply(
             "",

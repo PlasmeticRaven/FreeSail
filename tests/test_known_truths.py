@@ -3157,7 +3157,13 @@ GATE_5B_SCHOONER_DIGEST = (
     # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2; package 90, fault 81's
     # two belays (above): was 636d72442bc90ccf; package 136, pass 2, the lookout's line
     # (above): was bdb723da75ff6a69
-    "12b707c5f095cb57"
+    # package 90, the waits said as they are and no driver named where she has none (the
+    # lead's nudge 259, items (b) and (f)), words alone: three waits end "..., which waits
+    # for hands." for "..., which the hands are still at." (52201, 54001, 56720), and the
+    # veer at 57323 is "Veered to fifty-nine fathoms." where it went on "; brail up the
+    # spanker.", a sail she has not got; the 791 lines, every tick and kind the same: was
+    # 12b707c5f095cb57 on the trunk `465cf6da`
+    "9fe33b6f0b5c5f79"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4286,7 +4292,12 @@ GATE_5C_CRUISE_DIGEST = (
     # 96ed44410bfc8e9c
     # package 136, pass 2: the lookout's six lines above (GATE_5C_CRUISE_LINES's), every other
     # line, tick and figure the same: was 2d6f7f84bed551da
-    "3072cf0b83a8bee2"
+    # package 90, the waits said as they are (the lead's nudge 259, item (b)), words alone:
+    # the wait at 115208 is "... behind 'wear ship', which waits its turn, and the same
+    # work, which the hands are still at." for "... behind 'wear ship' and the same work,
+    # which the hands are still at."; the 2,274 lines, every tick and kind the same: was
+    # 3072cf0b83a8bee2 on the trunk `465cf6da`
+    "13272069d20d01bd"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4470,7 +4481,14 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 134, the pilot's let-go (GATE_5C_MERCHANT_LINES's seven lines and one belay's
     # words), every moment the same: 2b2a2783387bd7de on its own branch
     # the two together (GATE_5C_MERCHANT_LINES's): was 1523532f018480c4 on the trunk at 136
-    "9af0040e9721e5bb"
+    # package 90, the waits said as they are and no driver named where she has none (the
+    # lead's nudge 259, items (b) and (f)), words alone: three waits end "..., which waits
+    # for hands." for "..., which the hands are still at." (16381, 16573, 57629), and her
+    # two veers, "Veered to forty-four fathoms." (100662) and "Veered to seventy-six
+    # fathoms." (115979), no longer go on "; brail up the spanker.": the topsail schooner
+    # has no driver; the 3,151 lines, every tick and kind the same: was 9af0040e9721e5bb on
+    # the trunk `465cf6da`
+    "a21b864fecdc4cfd"
 )
 
 
@@ -4988,7 +5006,13 @@ GATE_6A_INTENT_DIGEST = (
     # 75517a6246a755f4
     # package 136, pass 2: the lookout's three lines (GATE_6A_INTENT_LINES's), every other line,
     # tick and figure the same: was de33d6ed41f12624
-    "bf2abd9170d3c4b6"
+    # package 90, the waits said as they are and no driver named where she has none (the
+    # lead's nudge 259, items (b) and (f)), words alone: three waits end "..., which waits
+    # for hands." for "..., which the hands are still at." (60441, 85648, 95383), and the
+    # veer at 110353 is "Veered to fifty-one fathoms.", without "; brail up the spanker."
+    # for the schooner has none; the 2,111 lines, every tick and kind the same: was
+    # bf2abd9170d3c4b6 on the trunk `465cf6da`
+    "1aa44ec619c3f289"
 )
 
 
@@ -5239,7 +5263,10 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # words, as GATE_5C_MERCHANT_DIGEST's (her log, the station's lines aside, is the book's
     # line for line): 861c16665c7f8fee on its own branch
     # the two together (GATE_5C_MERCHANT_DIGEST's): was 5ad83f27ccd6e5f9 on the trunk at 136
-    "9753920965f6a76c"
+    # package 90, the lead's nudge 259, items (b) and (f): the merchant passage's three
+    # waits and two veers, as GATE_5C_MERCHANT_DIGEST's, at the same ticks; the 3,163
+    # lines, every tick and kind the same: was 9753920965f6a76c on the trunk `465cf6da`
+    "88a0a82aba8c2504"
 )
 
 
@@ -7501,9 +7528,6 @@ def _until(world, test, step=60, most=240):
     raise AssertionError("never came")
 
 
-LOWERED_GLASS = "a glass; not to be called for less"
-
-
 def test_truth_7b_117_the_first_line_of_a_captains_sample_names_his_place_the_deck_and_his_state():
     """Spec M7b §14 ("The always-present line") and package 66's truth 117: "the first line
     of a captain's sample names his place, the deck and his state, ashore and aboard, and
@@ -7514,9 +7538,6 @@ def test_truth_7b_117_the_first_line_of_a_captains_sample_names_his_place_the_de
     from freesail.agents.fake import call, reply
 
     world, h = _captain_ashore_world()
-    # Package 139, the floor of waking. OLD: each stand-by until="a glass" alone. NEW: the
-    # same glass with the floor lowered, so that the glass, not the boat's own notable lines
-    # on her way, ends each: the line read is the one after the landing, as before.
     cap = world.people.captain
 
     def line():
@@ -7531,7 +7552,7 @@ def test_truth_7b_117_the_first_line_of_a_captains_sample_names_his_place_the_de
         "since 10:00; Monday 10 June 1805."
     )
     h.deliver(reply("", call("submit_order", text="go ashore")))
-    h.deliver(reply("", call("stand_by", until=LOWERED_GLASS)))
+    h.deliver(reply("", call("stand_by", until="a glass")))
     _until(world, lambda: not h.agent.standing_by)
     assert cap.where == "shore"
     landed = next(e for e in world.log if e.kind == "person.ashore")
@@ -7545,11 +7566,11 @@ def test_truth_7b_117_the_first_line_of_a_captains_sample_names_his_place_the_de
     )
     _until(world, lambda: not world.dealings.boat.away)  # the boat home, to be sent for him
     h.deliver(reply("", call("submit_order", text="come aboard")))
-    h.deliver(reply("", call("stand_by", until=LOWERED_GLASS)))
+    h.deliver(reply("", call("stand_by", until="a glass")))
     _until(world, lambda: not h.agent.standing_by)
     assert line().startswith("You: the captain, in the boat, since ")  # pulling off to her
     _until(world, lambda: cap.aboard)
-    h.deliver(reply("", call("stand_by", until=LOWERED_GLASS)))
+    h.deliver(reply("", call("stand_by", until="a glass")))
     _until(world, lambda: not h.agent.standing_by)
     assert line().startswith("You: the captain, on the quarterdeck, since ")
     h.deliver(reply("", call("submit_order", text="how am I")))
@@ -7574,11 +7595,9 @@ def test_truth_7b_118_an_order_ends_its_own_stand_by_and_a_word_out_of_earshot_w
     from freesail.core import replay
 
     world, h = _captain_ashore_world()
-    # Package 139, the floor of waking. OLD: the first stand-by until="a glass" alone. NEW:
-    # lowered, so that he is ashore when it ends and not woken in the boat.
     cap = world.people.captain
     h.deliver(reply("", call("submit_order", text="go ashore")))
-    h.deliver(reply("", call("stand_by", until=LOWERED_GLASS)))
+    h.deliver(reply("", call("stand_by", until="a glass")))
     _until(world, lambda: cap.where == "shore" and not h.agent.standing_by)
     h.deliver(reply("", call("stand_by", until="a glass")))
     world.run(60)
@@ -11602,11 +11621,12 @@ def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_r
     14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
     the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
     guarda-costa tartane's 14.53, the Diana's 18.50, the Concepción's lower deck's 11.33 and the
-    polacre of war's 12.80 degrees (±0.05; the guarda-costa's and the Diana's since package 90's
-    files, the Concepción's since hers, the polacre of war's since hers: 8.36 while her file was
-    laden as the trader, 12.80 floating lighter, the owner's P-6). With no roll, no port
-    of that deck shut half a degree below that heel, and that port shut a degree above it, with
-    4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6 and 3 of the deck's lee ports; with a
+    polacre of war's 12.80 and the xebec's 16.94 degrees (±0.05; the guarda-costa's and the
+    Diana's since package 90's files, the Concepción's since hers, the polacre of war's since
+    hers: 8.36 while her file was laden as the trader, 12.80 floating lighter, the owner's P-6;
+    the xebec's since hers). With no roll, no port of that deck shut half a degree below that
+    heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6, 3 and 3
+    of the deck's lee ports; with a
     roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's
     amplitude, by the same counts. Her weather side open throughout; upright with no roll, every
     port open again once the minute's hold has run (the lead's ruling of 2026-11-06; at once
@@ -11689,9 +11709,10 @@ def test_truth_7_190_covers_every_armed_file():
     B7; old: eight files), the guarda-costa tartane (package 90, the tartane's builder), the
     Diana (package 90, her builder; old: nine files) and the Concepción (package 90, her
     builder; old: ten files, then eleven with the Concepción's or the guarda-costa tartane's);
-    and the thirteenth, the polacre of war (package 90, her builder; old: twelve files); the
-    bilander's guns are her armed fit's, not her default (unarmed), and the tartane trader and
-    the polacre trader have none. Drafted in
+    and the thirteenth, the polacre of war (package 90, her builder; old: twelve files); and the
+    fourteenth, the xebec (package 90, her builder; old: thirteen files); the bilander's guns are
+    her armed fit's, not her default (unarmed), and the tartane trader, the polacre trader and
+    the merchant xebec have none. Drafted in
     `tests/test_lee_ports.py` and moved here at Phase 5, as above."""
     from freesail.combat import ports
     from freesail.ship.loader import load_ship
@@ -11704,8 +11725,8 @@ def test_truth_7_190_covers_every_armed_file():
     }
     assert armed == {row[0] for row in LOWEST_LEE_PORT}
     # old: 9 before the Diana's file, 10 with it, 11 with the Concepción's or the guarda-costa
-    # tartane's, 12 with both, before the polacre of war's
-    assert len(armed) == 13
+    # tartane's, 12 with both, before the polacre of war's; 13 before the xebec's
+    assert len(armed) == 14
 
 
 def test_truth_7_191_an_indiaman_holds_her_colours_through_a_merchantmans_striking_broadside():
@@ -23645,15 +23666,18 @@ _MUSTERED_BEFORE_119 = {
 # watched by turns. The Concepción's (package 90, her builder): 398 and 398. The tartane's
 # (package 90, the tartane's builder): the trader 4 and 3, the boy to the starboard (her bill
 # mended at the lead's nudge 41), the guarda-costa 15 and 14. The polacre's (package 90, her
-# builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. Old:
-# none.
+# builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. The
+# xebec's (package 90, her builder): the King's 49 and 49, the trader's 8 and 7, her afterguard
+# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers.
 _MUSTERED_AFTER_119 = {
     "coastguard-tartane.yaml": (15, 14),
     "corvette-20.yaml": (71, 70),
+    "merchant-xebec.yaml": (8, 7),
     "polacre-of-war.yaml": (31, 31),
     "polacre.yaml": (6, 6),
     "tartane.yaml": (4, 3),
     "three-decker.yaml": (398, 398),
+    "xebec.yaml": (49, 49),
 }
 
 
@@ -23693,7 +23717,8 @@ def test_truth_7_700_every_ship_files_two_watches_are_equal_or_one_apart():
     old: the Diana's alone), and the tartane trader's seven 4 and 3 and the guarda-costa's 29 15
     and 14 (package 90; old: the Diana's alone, then with the Concepción's), and the polacre
     trader's twelve 6 and 6 and the polacre of war's 62 31 and 31 (package 90; old: the four
-    before them)."""
+    before them), and the xebec's 98 in her watches 49 and 49 and her trader's 15 8 and 7
+    (package 90; old: the six before them)."""
     import glob
 
     from freesail.crew.model import Watch

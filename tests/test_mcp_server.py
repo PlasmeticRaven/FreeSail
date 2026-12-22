@@ -720,10 +720,10 @@ def test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs(tmp_path,
     # taken from then (package 31c: the bell it names, falling before the next turn, is not
     # skipped), recorded for the replay; the result says so without a refusal
     assert again.startswith("The game has the floor;")
-    # package 139, item 5 (OLD: one string, the two sentences adjoining; NEW: the floor's
-    # line between them)
-    assert "Standing by until a glass; you will be sampled then." in again
-    assert "(the floor)" in again and "Taken while the game had the floor." in again
+    assert (
+        "Standing by until a glass; you will be sampled then. Taken while the game had the "
+        "floor." in again
+    )
     assert "Still waiting" in again and "It is not your turn" not in again
     assert g.world.clock.tick == 0 and g.harness.agent.standing_by
     assert g.harness.transcript[-1]["door"] == "stand_by"
@@ -1022,10 +1022,7 @@ def test_a_wait_cut_off_with_no_turn_in_it_is_only_noted_and_the_next_call_runs(
     assert not t.is_alive() and got["r"].startswith("The game has the floor")
     nxt = b.call("stand_by", {"until": "a glass"}, call_id=b.begin_call())
     # it ran: a stand-by taken while the game had the floor (package 31c)
-    # package 139, item 5: the stand-by's answer goes on to say what else ends it, before the
-    # bridge's "Taken while ..." (OLD: one string, the two sentences adjoining)
-    assert "Standing by until a glass; you will be sampled then." in nxt
-    assert "(the floor)" in nxt and "Taken while the game had the floor." in nxt
+    assert "Standing by until a glass; you will be sampled then. Taken while the game" in nxt
     assert nxt.endswith(
         "no turn had opened in it, so nothing was lost. If the client cuts every call about "
         "that long, the owner may start the bridge with a shorter --wait, 50 for a client "
@@ -1116,9 +1113,6 @@ def test_a_wait_is_polled_in_slices_and_its_last_poll_ends_at_the_ceiling(tmp_pa
     assert "Still waiting: this call waited 0 seconds and no turn opened." in said
 
 
-LOWERED = "a glass; not to be called for less"  # the floor lowered for one stand-by (139)
-
-
 def test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_ends_it(
     tmp_path, monkeypatch
 ):
@@ -1138,15 +1132,12 @@ def test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_e
     async def script(c):
         await c.call_tool("state", {})
         before = len(clock.polls)
-        # package 139 (the floor of waking): OLD, `until` "a glass", which a notable line
-        # did not end; NEW, the same with the floor lowered, so that the notable line is
-        # still slept through and listed, which is what this test is about
-        out = [text(await c.call_tool("stand_by", {"until": LOWERED}))]
+        out = [text(await c.call_tool("stand_by", {"until": "a glass"}))]
         assert clock.polls[before:] == [0, 0.2, 0.2] and clock.now == 0.4
         with g.driver.lock:
             g.world.submit("call all hands")  # a notable line, while it stands by
         g.driver.tick(120)
-        out.append(text(await c.call_tool("stand_by", {"until": LOWERED})))
+        out.append(text(await c.call_tool("stand_by", {"until": "a glass"})))
         out.append(text(await c.call_tool("say", {"text": "All hands up: I will watch."})))
         out.append(text(await c.call_tool("say", {})))
         return out
@@ -1154,15 +1145,11 @@ def test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_e
     first, again, spoke, back = session(b, script)
     assert first.startswith(
         "The game has the floor; the next sample follows when your turn opens.\n"
-        "Standing by until a glass; not to be called for less; you will be sampled then. The "
-        "floor is lowered: notable events will NOT wake you this once."
-    )
-    assert (
-        "\n\nStill waiting: this call "
+        "Standing by until a glass; you will be sampled then.\n\nStill waiting: this call "
         "waited 0 seconds and no turn opened. It is now Morning watch, 8 bells (04:00), the "
         "clock at 1x. You have been standing by since Morning watch, "
         "8 bells (04:00), until a glass"
-    ) in first
+    )
     assert first.endswith("No notable lines have been logged since then.")
     assert "You are standing by already, until a glass; this call continues that wait." in again
     assert again.endswith(
@@ -1203,13 +1190,10 @@ def test_a_stand_by_asked_while_standing_by_for_another_replaces_it_and_says_so(
 
     first, replaced, again = session(b, script)
     assert "Standing by until eight bells; you will be sampled then." in first
-    # package 139, item 5 (OLD: one string, the two sentences adjoining; NEW: the floor's
-    # line between them)
     assert (
         "Standing by until two bells, in place of the stand-by until eight bells; you will be "
-        "sampled then."
+        "sampled then. Taken while the game had the floor."
     ) in replaced
-    assert "(the floor)" in replaced and "Taken while the game had the floor." in replaced
     assert "taken in your turn" not in replaced
     assert "You are standing by already, until two bells; this call continues that wait." in again
     h = g.harness

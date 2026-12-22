@@ -301,6 +301,25 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
         "rig": "a tartane",
         "what": "a King's tartane, armed, a guarda-costa",
     },
+    # package 90 (docs/design/Design-Ship-Xebec.md §9, §10): the Spanish navy's xebec under three
+    # lateens, the King's; her privateer's fit and role in the same file; and the merchant xebec of
+    # the same hull in a file of her own (one class in two files). The tops make out a xebec at the
+    # rig's distance (three masts, long lateen yards, the fore raked far forward)
+    "xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec of war, nine ports a side",
+    },
+    "privateer xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, pierced for guns, full of men",
+    },
+    "merchant xebec": {
+        "file": "data/ships/merchant-xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, deep laden",
+    },
     # package 90 (docs/design/Design-Ship-Polacre.md §9): the polacre, the Mediterranean trader
     # under a lateen fore, a square pole main and a lateen mizen, and the armed trader of her own
     # file; the Spanish navy's polacre of war of the same hull in a file of her own (one class in
@@ -451,6 +470,20 @@ _DESCRIPTION_WORDS = {
     "garda-costa": "guarda-costa tartane",
     "a guarda-costa tartane": "guarda-costa tartane",
     "guarda-costa tartane": "guarda-costa tartane",
+    # package 90 (Design-Ship-Xebec.md §10): her rig's word and the period's spellings, the English
+    # "chebec" and "zebec" and the Spanish "jabeque"; her sub-types' by their roles
+    "a xebec": "xebec",
+    "xebec": "xebec",
+    "a chebec": "xebec",
+    "chebec": "xebec",
+    "a zebec": "xebec",
+    "zebec": "xebec",
+    "a jabeque": "xebec",
+    "jabeque": "xebec",
+    "a privateer xebec": "privateer xebec",
+    "privateer xebec": "privateer xebec",
+    "a merchant xebec": "merchant xebec",
+    "merchant xebec": "merchant xebec",
     # package 90 (Design-Ship-Polacre.md §9): her rig's word, the Italian ("polacca"), the Spanish
     # ("polacra") and James's "polacre-ship"; the armed trader's and the polacre of war's
     "a polacre": "polacre",
@@ -493,10 +526,16 @@ _DESCRIPTION_WORDS = {
 def description_key(words: str) -> str | None:
     """The description a scenario's words name ('a merchant brig', 'brig-sloop'); None
     for words that name none."""
-    key = " ".join(str(words).lower().replace("_", " ").split())
-    if key in DESCRIPTIONS:
-        return key
-    found = _DESCRIPTION_WORDS.get(key)
+    # a hyphen and a space alike, in the words and in the tables (the lead's nudge 263: "polacre
+    # ship" was no description where her file has "polacre-ship"; "brig sloop" likewise). So the
+    # last word after a hyphen names her below as the last word after a space does: "a
+    # fishing-smack" is a smack, and "a cutter-brig" a merchant brig, as "a cutter brig" was
+    key = " ".join(str(words).lower().replace("_", " ").replace("-", " ").split())
+    rows = {k.replace("-", " "): k for k in DESCRIPTIONS}
+    said = {k.replace("-", " "): v for k, v in _DESCRIPTION_WORDS.items()}
+    if key in rows:
+        return rows[key]
+    found = said.get(key)
     if found is not None:
         return found
     # the description's own words after what qualifies them (package 68; the cold review
@@ -507,10 +546,10 @@ def description_key(words: str) -> str | None:
     parts = key.removeprefix("a ").removeprefix("an ").removeprefix("the ").split()
     for n in range(len(parts), 0, -1):
         tail = " ".join(parts[-n:])
-        if tail in DESCRIPTIONS:
-            return tail
-        if tail in _DESCRIPTION_WORDS:
-            return _DESCRIPTION_WORDS[tail]
+        if tail in rows:
+            return rows[tail]
+        if tail in said:
+            return said[tail]
     return None
 
 

@@ -58,7 +58,6 @@ __all__ = [
     "REPORT_BOAT",
     "REPORT_CALLED",
     "REPORT_MADE",
-    "all_aboard",
     "call_the_captain",
     "captain_below",
     "command_state",
@@ -568,17 +567,6 @@ def _boats_report(world: Any, boat: Any, now: int) -> None:
                     "to": [p.name for p in ashore],
                 },
             )
-
-
-def all_aboard(world: Any) -> bool:
-    """Whether every person of her company is aboard her (package 139): then no boat's
-    report can come, which is made at a quay where one of them is ashore. False where her
-    people cannot be read, so that nothing is refused on a guess."""
-    people = getattr(world, "people", None)
-    try:
-        return all(bool(getattr(p, "aboard", True)) for p in people.people)
-    except Exception:  # noqa: BLE001
-        return False
 
 
 def _port_name(world: Any, port: str) -> str:

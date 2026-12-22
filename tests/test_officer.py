@@ -2579,13 +2579,7 @@ def test_the_decks_events_wake_a_stand_by_and_fire_a_standing_order():
     wh = Harness(world, watcher(SamplingPolicy.in_lockstep(EVERY)), Fake(["Noted."], loop=True))
     wh.start()
     # the deck given before the first sample: the officer stands by until it is taken
-    # package 139, the floor of waking. OLD: until="a handover" alone. NEW: the same with the
-    # floor lowered, so that the deck's own events, not the notable lines of the sail being
-    # set, are what end it.
-    h, fake, _ = seated(
-        world,
-        [reply("", call("stand_by", until="a handover; not to be called for less")), "Awake."],
-    )
+    h, fake, _ = seated(world, [reply("", call("stand_by", until="a handover")), "Awake."])
     world.run(2)
     assert (
         "By standing order 'deck': the captain to the watcher: the officer has the deck"
@@ -2809,15 +2803,9 @@ def test_a_stand_by_with_the_deck_is_broken_by_danger_refused_what_cannot_end_an
         stand("the turn of the tide"),
         stand("the pilot aboard"),
         stand("afloat"),
-        # package 139, the floor of waking. OLD: stand("a landfall"), left through the plain
-        # sail's own notable lines to the fog. NEW: the same wait with the floor lowered, so
-        # that the line of danger, not the setting of a staysail, is what ends it: a lowered
-        # stand-by with the deck is still broken by danger, which is this test's subject.
-        stand("a landfall; not to be called for less"),
+        stand("a landfall"),
         "Awake at the fog.",
-        # package 139. OLD: stand("a sighting"). NEW: lowered, so that the bound at eight bells,
-        # not a notable line of the dog watch (the sunset), is what ends it.
-        stand("a sighting; not to be called for less"),
+        stand("a sighting"),
         "Awake at eight bells.",
         "",
     ]
@@ -2883,49 +2871,13 @@ def test_a_stand_by_with_the_deck_is_broken_by_danger_refused_what_cannot_end_an
     # without the deck the watcher's rule holds: six bells is a long wait and is taken, a
     # notable line does not wake it, and nothing bounds it
     world2 = frigate_world(start=dt.datetime(1805, 6, 1, 18, 10))
-    # Package 139, the floor of waking. OLD, without the deck: stand("six bells") was taken
-    # with no bound, and the fog did not wake it in two hours. NEW, by the owner's rule (every
-    # notable line that reaches a station ends its stand-by) and the lead's ruling of
-    # 21 December (every event wait takes the bound, and a wait that cannot come is refused
-    # to every station): "six bells" is refused in words that do not say it has the deck; a
-    # wait with the floor lowered is not woken by the fog, which is a danger only to the
-    # deck; and on the floor the fog wakes it as a notable event, never as a danger.
-    h2, _, _ = seated(
-        world2,
-        [stand("six bells"), stand("a landfall; not to be called for less"), "Awake."],
-        deck=False,
-    )
-    refused = [
-        r["result"]
-        for t in h2.turns
-        if isinstance(t.content, dict)
-        for r in t.content.get("tool_results", [])
-        if r["name"] == "stand_by"
-    ]
-    assert refused[0] == (
-        "The officer of the watch's wait for an event ends at the next eight bells: six bells "
-        "will not be struck before then. The bells to come before it: one bell (18:30), two "
-        "bells (19:00), three bells (19:30), eight bells (20:00). Say one of them, 'a glass', "
-        "or an event's words."
-    )
-    assert h2.agent.standing_by and h2.agent.stand_by.bound == "eight bells"
+    h2, _, _ = seated(world2, [stand("six bells"), "Awake."], deck=False)
+    assert h2.agent.standing_by and h2.agent.stand_by.bound is None
     world2.record(
         Severity.NOTABLE, "weather.change", "Fog came down.", data={"weather": "fog", "was": "fine"}
     )
-    world2.run(3600)
+    world2.run(2 * 3600)
     assert h2.agent.standing_by
-    world3 = frigate_world(start=dt.datetime(1805, 6, 1, 18, 10))
-    h3, _, _ = seated(world3, [stand("a landfall"), "Awake."], deck=False)
-    assert h3.agent.standing_by
-    world3.record(
-        Severity.NOTABLE, "weather.change", "Fog came down.", data={"weather": "fog", "was": "fine"}
-    )
-    world3.run(1)
-    assert not h3.agent.standing_by
-    assert lines(world3, "agent.resumed")[-1] == (
-        "[officer of the watch] A notable event: Fog came down; the officer of the watch is "
-        "sampled again."
-    )
 
 
 # The orders that brought every one of the 42 nudges and pauses of the detector in the

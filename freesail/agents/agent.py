@@ -45,7 +45,6 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from freesail.agents.floor import FLOOR_BRIEF
 from freesail.api import readings as R
 from freesail.core.events import STATION_ACTORS, Severity, station_actor
 
@@ -2263,7 +2262,8 @@ STAND_BY_WORDS = (
     "whip' included. "
     + WEATHER_EVENT_WORDS
     + " What you stand by for that came while your call was on its way wakes you at once. "
-    + FLOOR_BRIEF
+    "An urgent line in the log wakes you whatever you stand by for, and the notable lines "
+    "logged while you stood by come with the sample that wakes you, counted and listed."
 )
 
 # The shelf (package 28d; spec M4 open item 9, the owner and the lead, 2026-09-28): a
@@ -2644,30 +2644,11 @@ class StandBy:
     # sighted, or ...'), any of which wakes the station, each named in the wake's line
     condition: str | None = None
     others: tuple[StandBy, ...] = ()
-    # the stand-by's clauses (package 139; `agents.floor`): the floor lowered for this one
-    # stand-by (the notable lines it did not name do not end it); how often a thing that
-    # goes on is told (None the floor's own doubling bound, 0 every line, else the span in
-    # seconds); and the clock not given back when the station's sample closes. Each has
-    # its plain default, so a stand-by from a checkpoint of before stands on the floor.
-    lowered: bool = False
-    told: int | None = None
-    clock_kept: bool = False
 
     @property
     def parts(self) -> tuple[StandBy, ...]:
         """This condition and the others, in the order they were said."""
         return (self, *self.others)
-
-    def own_words(self, i: int) -> str:
-        """The words of the condition at `i` alone (package 139: a wake names the one
-        condition that came): the first's are the whole stand-by's less the others'."""
-        others = self.others
-        if i > 0:
-            return others[i - 1].words
-        tail = "".join(f", or {o.words}" for o in others)
-        if tail and self.words.endswith(tail):
-            return self.words[: -len(tail)]
-        return self.words
 
     def to_dict(self) -> dict[str, Any]:
         d: dict[str, Any] = {
@@ -2683,14 +2664,6 @@ class StandBy:
             d["condition"] = self.condition
         if self.others:
             d["others"] = [o.to_dict() for o in self.others]
-        # the clauses, each only where it was asked, so that a stand-by without one is
-        # written as it always was
-        if self.lowered:
-            d["lowered"] = True
-        if self.told is not None:
-            d["told"] = self.told
-        if self.clock_kept:
-            d["clock_kept"] = True
         return d
 
 

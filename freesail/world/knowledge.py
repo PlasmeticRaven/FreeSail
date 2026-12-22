@@ -266,10 +266,6 @@ REACH: dict[str, str] = {
     "quarters.beat": "wakes",
     "quarters.robbed": "aboard",
     "ship.aground": "wakes",
-    # guns fired inside the close-aboard mile, seen from a third ship (package 139; `world.
-    # firing`): they wake a sleeper of themselves; beyond the mile it is `lookout.firing`,
-    # the deck's, and a sleeper is his officer's to call
-    "lookout.firing_close": "wakes",
     "ship.afloat": "aboard",
     "ship.aback": "aboard",
     "ship.beam_ends": "wakes",

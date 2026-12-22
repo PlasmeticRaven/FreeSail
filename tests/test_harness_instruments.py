@@ -129,18 +129,7 @@ def test_her_way_settled_wakes_her_two_minutes_after_she_steadies_from_a_helm_or
     gathers way for minutes; the stand-by wakes when her speed has held within a quarter
     knot and her head within a quarter point for two minutes, and says her speed."""
     w = off_the_lizard()
-    # package 139 (the floor of waking): OLD, `until` "her way settled"; NEW, the same with
-    # the floor lowered, since the wearing's own notable lines would now wake her before
-    # her way settles, and it is the tripwire this test is about
-    seated(
-        w,
-        [
-            [
-                call("submit_order", text="steer N"),
-                call("stand_by", until="her way settled; not to be called for less"),
-            ]
-        ],
-    )
+    seated(w, [[call("submit_order", text="steer N"), call("stand_by", until="her way settled")]])
     start = w.clock.tick
     w.run(30 * 60)
     woke = [t for t in resumed(w) if t.startswith("Her way settled")]
@@ -158,11 +147,9 @@ def test_a_point_of_interest_and_the_depth_wake_a_stand_by_by_the_readings():
     script = [
         [
             call("submit_order", text="steer N"),
-            # package 139: OLD, each tripwire alone; NEW, each with the floor lowered (the
-            # wearing's notable lines would now wake her before the tripwire comes)
-            call("stand_by", until="a point of interest within 3 miles; not to be called for less"),
+            call("stand_by", until="a point of interest within 3 miles"),
         ],
-        call("stand_by", until="depth under 12 fathoms; not to be called for less"),
+        call("stand_by", until="depth under 12 fathoms"),
         call("stand_by", until="a glass"),
     ]
     seated(w, script)
@@ -215,9 +202,7 @@ def test_the_line_says_the_ships_time_since_the_models_last_reply():
     assert harness_mod.cost_words(3900).startswith("an hour and 5 minutes of")
     assert harness_mod.cost_words(2 * 3600).startswith("2 hours of")
     w = off_the_lizard()
-    # package 139: OLD, `until` "a glass"; NEW, the same with the floor lowered, so that
-    # the second sample is the glass's, thirty minutes on, and not a notable line's
-    h = seated(w, [call("stand_by", until="a glass; not to be called for less")] * 3)
+    h = seated(w, [call("stand_by", until="a glass")] * 3)
     w.run(1805)
     first, second = samples(h)[:2]
     assert "since your last reply" not in first["you"]

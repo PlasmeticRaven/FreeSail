@@ -126,53 +126,6 @@ def eased_words(e: Event) -> str:
     return f"Compression eased to {ALARM_SPEED:g}x: {e.text}"
 
 
-# The driver's line when an urgent line on another ship that has a station held eases the
-# clock (package 139; the owner's note 11 of 21 December 2026). It tells the player nothing
-# the player's own deck has not had: no ship's name and no event (the lead's ruling).
-EASED_ELSEWHERE_WORDS = (
-    f"Compression eased to {ALARM_SPEED:g}x: an urgent event for a station aboard another ship."
-)
-
-
-def kept_words(station: str) -> str:
-    """The driver's line when a station asked the clock kept at 1x in its stand-by (the
-    clause `; the clock kept at 1x`; package 139, the clock's rule 5)."""
-    return (
-        f"Compression eased to {ALARM_SPEED:g}x: {station} asks the clock kept; raise it "
-        "when you will."
-    )
-
-
-def ease_for_the_stations(driver: Any) -> bool:
-    """The two easings both drivers make for a station beside the alarm's (package 139):
-    an urgent line on another ship that has a station held, and a station that asked the
-    clock kept. Each moves the setting, which is the player's to raise, and writes a
-    driver's line a replay writes again. Looked at after every tick, running or not, so
-    that what is past is past; eases only a clock that runs faster than 1x. Returns whether
-    it eased. `driver` is a console or the browser's driver (`_urgent_seen`, `running`,
-    `compression`, `world`)."""
-    from freesail.agents.harness import clock_kept_by, urgent_elsewhere
-
-    world = driver.world
-    elsewhere = urgent_elsewhere(world, driver._urgent_seen)
-    kept = clock_kept_by(world)
-    # a setting held at 1x for a station's sample (the browser's option) is a clock that
-    # ran faster: the easing takes it over, and nothing is given back after it
-    held = getattr(driver, "_held", None)
-    if not driver.running or (driver.compression <= ALARM_SPEED and held is None):
-        return False
-    if not elsewhere and kept is None:
-        return False
-    was = driver.compression
-    if elsewhere:
-        # routine, so that the line itself samples no station of the followed ship
-        text, data = EASED_ELSEWHERE_WORDS, {"from": was, "to": ALARM_SPEED, "why": "another ship"}
-    else:
-        text, data = kept_words(str(kept)), {"from": was, "to": ALARM_SPEED, "why": "kept"}
-    driver._eased_for_a_station(was, text, data)
-    return True
-
-
 def read_standing_orders_path(line: str) -> str | None:
     """The file named by `read the standing orders from <file>`, or None."""
     lower = " ".join(line.lower().split())
@@ -531,8 +484,6 @@ class Console:
         self.out = out if out is not None else sys.stdout
         self._view = RollupView()  # the roll-up (spec M4 §20)
         self._alarm: Event | None = None  # an urgent line seen while running fast
-        # each other stationed ship's log as last looked at (`ease_for_the_stations`)
-        self._urgent_seen: dict[str, int] = {}
         self.lock = threading.RLock()  # the clock thread and the prompt share the world
         self._stop = threading.Event()
         self._attach()
@@ -645,11 +596,6 @@ class Console:
             eased_words(e),
             data={"from": was, "to": ALARM_SPEED, "tick": e.tick, "kind": e.kind},
         )
-
-    def _eased_for_a_station(self, was: float, text: str, data: dict[str, Any]) -> None:
-        """The setting eased for a station (`ease_for_the_stations`), and the driver's line."""
-        self.set_compression(ALARM_SPEED)
-        self.world.record_driver(Severity.ROUTINE, "driver.eased", text, data=data)
 
     def _print(self, text: str) -> None:
         print(text, file=self.out, flush=True)
@@ -875,7 +821,6 @@ class Console:
         from freesail.api.session import ship_factory
 
         self.world = replay_mod.replay(data, ship_factory, road=report.road)
-        self._urgent_seen = {}  # another game's ships: nothing of them is past (139)
         # where the replay parted from the play, said here as at every load (package 138)
         report.words += replay_mod.after_replay_words(data, report, self.world)
         if self.desk is not None:
@@ -928,9 +873,6 @@ class Console:
             self._follow_log()
             if self._alarm is not None:
                 self._ease()
-                ease_for_the_stations(self)  # what it saw is past: the alarm's easing said it
-                return k + 1
-            if ease_for_the_stations(self):
                 return k + 1
         return n
 

@@ -154,7 +154,6 @@ Every event the book's `at` takes, by family; each is also a word a station may 
 | `at she is taken`, `at possession taken`, `at the prisoners aboard`, `at the prisoners rising`, `at the prize retaken`, `at a prize lost`, `at a prize burnt` | The prize (chapter 27) |
 | `at a captive aboard`, `at the parole asked`, `at the parole given`, `at the prisoners landed`, `at the cartel` | The captive (chapter 27) |
 | `at the sound of guns` | An action off the horizon (chapter 27) |
-| `at the firing in sight` | Other ships firing in sight or hearing of her, by her own lookout: its opening, each minute while it goes on, its ceasing; and the sound of guns off the horizon (chapter 19, the floor of waking) |
 | `at the court sits`, `at the sentence`, `at the prize money` | The prize court (chapter 27) |
 | `at the exchange`, `at the court martial sits`, `at the verdict`, `at a new command` | The court martial and a new command (chapter 27) |
 
