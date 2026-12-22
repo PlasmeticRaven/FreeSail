@@ -58,7 +58,7 @@ from __future__ import annotations
 import functools
 import math
 import re
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -1496,37 +1496,6 @@ class Planner:
             if crosses:
                 return False
         return True
-
-    def joining_the_track(self, start: Position, legs: list[Leg]) -> list[Leg]:
-        """The plan of a ship let go from her set within a port's approach (carried fault 221),
-        taken up at the farthest mark in of the port's own track that she can join: one she is
-        nearer than the mark before it is, by a line clear by a mile of the shore and the
-        dangers (`DANGER_BERTH_NM`), but for the last mile, the mark's own water. Laid whole,
-        the prize five miles off Falmouth went ten miles back for the first mark of its track.
-        The plan as it was where she is outside the track, or no line is clear."""
-        berth, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
-        road = next((i for i, leg in enumerate(legs) if leg.kind == "road"), 0)
-        for i in range(road, 0, -1):
-            mark, before = legs[i], legs[i - 1]
-            if not (mark.port and before.port):
-                break
-            off = bearing_and_distance(start, mark.position)[1]
-            if off < bearing_and_distance(before.position, mark.position)[1] and self.clear(
-                start, mark.position, berth, berth, own
-            ):
-                return legs[i:]
-        return legs
-
-    def no_farther_than_the_road(self, legs: list[Leg]) -> list[Leg]:
-        """The plan ended in the port's outer road, for a prize let go with a few hands
-        (carried fault 221): eight men were five minutes bringing her to off Falmouth's
-        entrance, and she drove upon the Black Rock in it. She lies in the road, and within half
-        a mile of it, for a pilot and hands to take her farther. A port with no outer road on
-        its track is made as by anyone."""
-        for i, leg in enumerate(legs):
-            if leg.kind == "road":
-                return [*legs[:i], replace(leg, reached_nm=0.5)]
-        return legs
 
     def sea_route(self, start: Position, end: Position) -> list[tuple[str, Position]]:
         """The marks between two points at sea: none when the straight line keeps clear;
@@ -2966,19 +2935,6 @@ class Captain(Judgement):
             self._leave(self.state)
             self.state = None
         return f"the captain's intent: {self.intent.words}"
-
-    def leave_company(self) -> None:
-        """She is of her set no more (carried fault 221): the book of `in company` struck, and
-        her own passage laid from where she is at his next judgement. Untold of it, she kept
-        her station on her late leader by the last order of her book, and followed the
-        leader ashore, whatever order had parted them."""
-        if self.state != "in company":
-            return
-        self._leave(self.state)
-        self.state = None
-        getattr(self.world.ship, "extra", {}).pop("station", None)
-        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
-        self._business["from_company"] = True
 
     def player_hand(self, text: str) -> None:
         """The player's hand on an intent scenario (decision 41): an order of the ship's
@@ -4567,10 +4523,6 @@ class Captain(Judgement):
     def _leg_reached(self, leg: Leg, p: Perception) -> None:
         world = self.world
         if leg.kind == "road":
-            if self.leg_i == len(self.legs) - 1:
-                self.give("come to an anchor", why=f"in {leg.words}, and no farther without hands")
-                self._advance()
-                return
             port = self._port_of(leg.port)
             if port is not None and not self._tide_serves(port, p, "enter"):
                 self._waiting_at_road = True
@@ -4673,10 +4625,6 @@ class Captain(Judgement):
                 actor=actor_for(self.state or "on passage"),
             )
             self.legs = []
-        if self._business.get("from_company"):
-            self.legs = planner.joining_the_track(start, self.legs)
-            if self.role == "prize-master":
-                self.legs = planner.no_farther_than_the_road(self.legs)
         self.leg_i = 0
         said = "; ".join(lg.words for lg in self.legs) or "no legs"
         self.world.record(

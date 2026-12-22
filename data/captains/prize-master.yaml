@@ -209,9 +209,6 @@ books:
     - 'standing order "land ahead": at land ahead then put her about'
     - 'standing order "land close ahead": at land close ahead then put her about'
     - 'standing order "shorten sail for weather": when the true wind exceeds {shorten_sail_kn} knots for 2 minutes then shorten sail'
-    # carried fault 221: the bearings every other book of hers takes. In company she took none,
-    # and was four miles out of her account when she was to make Falmouth by it
-    - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
   engaging:
     # package 70 (spec M7 §10): the fighting book. The drum, the guns cast loose, loaded
     # and laid, and the mark engaged on the side she bears are the captain's own on entering
