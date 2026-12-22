@@ -108,6 +108,7 @@ import argparse
 import asyncio
 import dataclasses
 import math
+import signal
 import sys
 import threading
 import time
@@ -1942,10 +1943,59 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
     return world
 
 
+def run_server(app: FastAPI, host: str, port: int) -> None:
+    """The server run until it is asked to end, and the harbour's doors stopped on the way
+    out whatever ended it (package 148). The orderly shutdown stops them (the lifespan
+    above), but a second Ctrl-C makes the runner leave without it, and a session of a
+    command-line agent is in a process group of its own, which the terminal's signal does
+    not reach: so the harbour is closed here as well. The terminal's hang-up, where the
+    platform has one, is taken as the ask to end, so that a terminal closed stops the
+    doors too, and the closing itself is not cut short by a further signal
+    (`_close_unbroken`). A server killed outright stops nothing: nothing can."""
+    import uvicorn
+
+    hang_up = getattr(signal, "SIGHUP", None)
+    if hang_up is not None and threading.current_thread() is threading.main_thread():
+        signal.signal(hang_up, lambda *_: signal.raise_signal(signal.SIGTERM))
+    try:
+        uvicorn.run(app, host=host, port=port, log_level="warning")
+    finally:
+        harbour = getattr(app.state, "harbour", None)
+        if harbour is not None:
+            _close_unbroken(harbour)
+
+
+def _close_unbroken(harbour: Any) -> None:
+    """The harbour closed, and the closing not cut short: the runner has put the
+    platform's own handlers back by now, so a further Ctrl-C, a terminate or a hang-up
+    would end the process in the middle of it and leave a session running. Until the
+    closing is done (it is bounded: `harbour.CLOSE_WAIT_S`) the three are ignored, in the
+    main thread, where alone they can be set; a line says so where a door is still open,
+    since the console would otherwise seem to hang."""
+    names = ("SIGINT", "SIGTERM", "SIGHUP")
+    numbers = [getattr(signal, name) for name in names if hasattr(signal, name)]
+    held: dict[int, Any] = {}
+    if threading.current_thread() is threading.main_thread():
+        while len(held) < len(numbers):
+            try:
+                for number in numbers:
+                    if number not in held:
+                        held[number] = signal.signal(number, signal.SIG_IGN)
+            except KeyboardInterrupt:  # one that came before it was ignored: go on
+                continue
+    try:
+        if any(door.running for door in getattr(harbour, "doors", {}).values()):
+            print("FreeSail: stopping the doors still open; a moment.", flush=True)
+        harbour.close()
+    finally:
+        for number, before in held.items():
+            signal.signal(number, before)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = server_parser().parse_args(argv)
 
-    import uvicorn
+    import uvicorn  # noqa: F401  (missing, said before a game is made; run in `run_server`)
 
     world = prepare_game(args)
     driver = Driver(
@@ -1978,7 +2028,7 @@ def main(argv: list[str] | None = None) -> int:
             else "; the clock slows to 1x while a model's sample is open (the pace rule)."
         )
     )
-    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    run_server(app, args.host, args.port)
     return 0
 
 

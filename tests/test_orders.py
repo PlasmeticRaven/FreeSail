@@ -661,7 +661,18 @@ TABLE: list[tuple[str, str, ok | no]] = [
     (C, "set the mizzen", no(["no such part as the mizzen"], UnknownNounError)),
     (C, "set the fore topsail", no(["no such part as the fore topsail"], UnknownNounError)),
     (C, "set the fore course", no(["no such part as the fore course"], UnknownNounError)),
-    (C, "set the storm jib", no(["storm jib is unbent", "Bend one first"])),
+    # the lead's nudge 290: a set's refusal names the shift that serves where a sail is bent in its
+    # place; old, "The storm jib is unbent; there is no sail on the yard. Bend one first."
+    (
+        C,
+        "set the storm jib",
+        no(
+            [
+                "storm jib is unbent, in the sail room, with the jib bent in its "
+                "place; 'shift the jib for the storm jib' shifts it"
+            ]
+        ),
+    ),
     (C, "furl the mainsail", no(["gaff sail is not furled"])),
     (C, "reef the mainsail, two reefs", ok(evo="reef_gaff", params={"reefs": 2})),
     (C, "reef the mainsail, four reefs", ok(evo="reef_gaff", params={"reefs": 4})),

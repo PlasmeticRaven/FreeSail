@@ -567,7 +567,8 @@ def test_her_reading_names_her_once_and_her_class_with_one_article():
 
 def test_no_committed_ships_reading_holds_a_doubled_article():
     """Every committed file's class words, as the ship reading serves them (the lead's nudge 78).
-    Old: nineteen files; twenty since the Concepción's (package 90, her builder)."""
+    Old: nineteen files; twenty since the Concepción's (package 90, her builder); twenty-four
+    with the polacre's two; twenty-six with the xebec's two (package 90, each by her builder)."""
     from freesail.api.readings import ship_class_words
 
     doubled = re.compile(r"\b(a|an|the)\s+(a|an|the)\b", re.IGNORECASE)
@@ -575,8 +576,8 @@ def test_no_committed_ships_reading_holds_a_doubled_article():
     # old: 19; 20 since the Concepción's file (package 90), 21 with the tartane's two before it;
     # 22 with both; 24 with the polacre's two (package 90, her builder: "a polacre, a Spanish
     # trader of the Mediterranean" and "a polacre of war, the Spanish navy's, the same hull as
-    # the trader")
-    assert len(files) == 24
+    # the trader"); 26 with the xebec's two (package 90, her builder)
+    assert len(files) == 26
     for path in files:
         spec = load_spec(path)
         words = ship_class_words(spec, spec.name)
