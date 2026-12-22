@@ -123,3 +123,37 @@ def test_truth_7_1057_an_action_in_sight_saved_in_its_midst_goes_on_the_same(an_
     woke = _first_wake(third, at)
     assert woke is not None and woke[1].startswith("a thing that goes on, the firing in sight")
     assert _first_wake(hull, at) == woke
+
+
+def test_a_run_of_sail_handling_saved_in_its_midst_is_the_same_spell_when_loaded(tmp_path):
+    """The run of sail-handling a station has been woken for is kept with the things that go
+    on (the harness's own, in the checkpoint): saved in the midst of plain sail being set, the
+    game loaded goes on gathering the same run, and is next woken at the same tick for the
+    same reason as the game never saved; and the save replays by its inputs to the same log."""
+    from freesail.agents import floor
+
+    w = the_frigate()
+    h = seat(w, "eight bells", make=watcher)
+    w.run(5)
+    t0 = int(w.clock.tick)
+    w.submit("set plain sail")
+    w.run(240)  # her first sails set and the watch bracing: the run is under way
+    assert wakes(h, t0), "the handling never woke her: the scene is empty"
+    assert floor.HANDLING in (h._ongoing or {}), "no spell is open at the save"
+    path = replay_mod.save_to_file(w, tmp_path / "spell.json")
+    loaded, report = replay_mod.load_report(path, ship_factory)
+    assert report.how == "checkpoint", report.words
+    kept = loaded.agents["watcher"]._ongoing
+    assert kept[floor.HANDLING] == h._ongoing[floor.HANDLING]
+    at = int(w.clock.tick)
+    for world in (w, loaded):
+        world.run(600)  # the rest of her sails set one by one, gathered
+    handled = [e for e in w.log if e.tick > at and floor.handling_role(e) == "handling"]
+    assert handled, "nothing was handled after the save: the scene is empty"
+    assert _ships_lines(loaded, at) == _ships_lines(w, at)
+    assert _first_wake(loaded, at) == _first_wake(w, at)
+    assert not [r for t, r in wakes(h, at) if any(r.endswith(e.text) for e in handled)]
+    # by its inputs alone, the whole game again
+    alone = replay_mod.save_to_file(w, tmp_path / "spell-alone.json", checkpoint=False)
+    copy = replay_mod.replay(json.loads(alone.read_text()), ship_factory)
+    assert copy.clock.tick == w.clock.tick and copy.log.digest() == w.log.digest()

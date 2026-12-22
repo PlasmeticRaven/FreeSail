@@ -1172,6 +1172,207 @@ def test_a_sail_taken_aback_is_a_thing_of_its_own_and_wakes_at_its_first_line():
     ), again
 
 
+# ---------------------------------------------------------------------------
+# A run of sail-handling gathered into one wake (the owner's word of 22 December 2026)
+# ---------------------------------------------------------------------------
+
+
+def _handled(w: Any, kind: str, text: str, actor: str = "sim", subject: str | None = None) -> Any:
+    return w.record(Severity.NOTABLE, kind, text, actor=actor, subject=subject)
+
+
+def _an_order(w: Any, what: str) -> Any:
+    return _handled(
+        w, "order.accepted", f"By the captain, beating: {what}.", actor="captain's rule 'beating'"
+    )
+
+
+def _a_standing_order(w: Any) -> Any:
+    return _handled(
+        w,
+        "order.accepted",
+        "By standing order 'trim to the course': trimming sails.",
+        actor="standing order 'trim to the course'",
+    )
+
+
+THE_HANDLING = (
+    ("sail.set", "Set the jib."),
+    ("sail.set", "Set the fore topsail."),
+    ("yard.braced", "Braced eight yards to the wind; 57° from square."),
+    ("sail.reefed", "Reefed the fore topsail; now set, 1 reef."),
+    ("sail.taken_in", "Took in the mainsail; hanging in the gear."),
+    (
+        "evolution.waiting",
+        "Bracing the yards: not hands enough for all at once; the watch takes them in turn.",
+    ),
+)
+
+
+def _a_watcher_standing_by(until: str = "eight bells"):
+    from tests.test_agents import frigate_world
+
+    w = frigate_world()
+    h = seat(w, until, make=watcher)
+    w.run(2)
+    return w, h, int(w.clock.tick)
+
+
+def test_handling_point_1_an_order_always_wakes_and_opens_a_spell():
+    """The order's own line wakes; the handling that follows it is gathered while the spell
+    lasts, every line still on the log; and the next wake carries the count."""
+    w, h, t0 = _a_watcher_standing_by()
+    _an_order(w, "shortening sail (the squadron's book)")
+    w.run(2)
+    assert [r for _, r in wakes(h, t0)] == [
+        "a notable event: By the captain, beating: shortening sail (the squadron's book)."
+    ]
+    for kind, text in THE_HANDLING:
+        w.run(40)
+        _handled(w, kind, text)
+    _a_standing_order(w)
+    w.run(2)
+    assert len(wakes(h, t0)) == 1, wakes(h, t0)
+    # only the waking is gathered: each line is on the log as written, at its own weight
+    logged = [e.text for e in w.log if e.tick >= t0 and e.severity is Severity.NOTABLE]
+    assert all(text in logged for _, text in THE_HANDLING)
+    # five minutes' quiet ends the spell; the next wake carries what was gathered
+    w.run(floor.SPELL_QUIET_S)
+    _a_notable_line(w)
+    w.run(2)
+    assert len(wakes(h, t0)) == 2
+    carried = [n for n in notices(h) if n.startswith("Not woken for, and gathered")]
+    assert carried and "7 more lines of the ship's handling" in carried[-1], carried
+
+
+def test_handling_point_1_an_order_inside_a_spell_wakes_and_so_does_its_countermand():
+    """The two orders of the convoy's watch that a plain spell would have slept through
+    (the signal to the ships astern, the private signal to a strange sail) are orders, and
+    wake in the midst of the handling; an order countermanded inside the spell wakes too,
+    though said in the same words as before."""
+    w, h, t0 = _a_watcher_standing_by()
+    _an_order(w, "shortening sail (the squadron's book)")
+    w.run(30)
+    _handled(w, *THE_HANDLING[3])
+    w.run(30)
+    _an_order(w, "making the signal the ships astern to make more sail (the squadron's book)")
+    w.run(30)
+    _handled(w, *THE_HANDLING[4])
+    w.run(30)
+    _an_order(w, "showing the private signal to vengeur (a strange sail within signal distance)")
+    w.run(30)
+    _an_order(w, "setting plain sail (the squadron's book)")  # the countermand
+    w.run(30)
+    _handled(w, *THE_HANDLING[0])
+    w.run(30)
+    _an_order(w, "shortening sail (the squadron's book)")  # and back, in the first's words
+    w.run(2)
+    woke = [r.removeprefix("a notable event: By the captain, beating: ") for _, r in wakes(h, t0)]
+    assert woke == [
+        "shortening sail (the squadron's book).",
+        "making the signal the ships astern to make more sail (the squadron's book).",
+        "showing the private signal to vengeur (a strange sail within signal distance).",
+        "setting plain sail (the squadron's book).",
+        "shortening sail (the squadron's book).",
+    ], wakes(h, t0)
+
+
+def test_handling_point_2_a_spell_no_order_opened_wakes_at_its_first_line_only():
+    """The handling with no order before it (a standing order firing, the watch trimming):
+    its first line wakes, the rest are gathered while no five minutes pass quiet; after five
+    minutes' quiet the next line is a first again."""
+    w, h, t0 = _a_watcher_standing_by()
+    _a_standing_order(w)
+    for kind, text in THE_HANDLING:
+        w.run(60)
+        _handled(w, kind, text)
+    w.run(floor.SPELL_QUIET_S - 2)  # two seconds short of five minutes' quiet
+    _handled(w, "sail.set", "Set the spanker.")
+    w.run(2)
+    assert [r for _, r in wakes(h, t0)] == [
+        "a notable event: By standing order 'trim to the course': trimming sails."
+    ], wakes(h, t0)
+    t1 = int(w.clock.tick)
+    w.run(floor.SPELL_QUIET_S)
+    _handled(w, "sail.set", "Set the flying jib.")
+    w.run(2)
+    assert [r for _, r in wakes(h, t1)] == ["a notable event: Set the flying jib."]
+
+
+def test_handling_point_2_a_station_that_asked_to_be_kept_told_is_told_within_the_spell():
+    w, h, t0 = _a_watcher_standing_by("eight bells; keep me told at every line")
+    _a_standing_order(w)
+    for kind, text in THE_HANDLING[:3]:
+        w.run(40)
+        _handled(w, kind, text)
+    w.run(2)
+    assert len(wakes(h, t0)) == 4, wakes(h, t0)
+    assert wakes(h, t0)[-1][1].startswith("a thing that goes on, the ship's handling: ")
+
+
+def test_handling_point_3_a_sail_taken_aback_is_never_gathered_with_the_handling():
+    w, h, t0 = _a_watcher_standing_by()
+    _an_order(w, "setting plain sail (the squadron's book)")
+    w.run(20)
+    _handled(w, *THE_HANDLING[0])
+    w.run(20)
+    aback = _handled(w, "sail.backed", "Fore course taken aback.", subject="fore.course")
+    assert floor.handling_role(aback) is None and "sail.backed" not in floor.HANDLING_KINDS
+    w.run(1)
+    _handled(w, "sail.backed", "Fore topsail taken aback.", subject="fore.topsail")
+    w.run(2)
+    assert [r for _, r in wakes(h, t0)][1:] == [
+        "a notable event: Fore course taken aback.",
+        "a notable event: Fore topsail taken aback.",
+    ], wakes(h, t0)
+
+
+def test_handling_point_4_all_hands_and_everything_else_wake_within_a_spell_as_before():
+    w, h, t0 = _a_watcher_standing_by()
+    _an_order(w, "shortening sail (the squadron's book)")
+    w.run(20)
+    _handled(w, *THE_HANDLING[3])
+    w.run(20)
+    _handled(w, "crew.all_hands", "All hands! (to reef the fore topsail)")
+    w.run(20)
+    _handled(w, "signal.made", "The signal is up: No. 20, the ships astern to make more sail.")
+    w.run(20)
+    _handled(w, *THE_HANDLING[4])
+    w.run(20)
+    w.record(Severity.URGENT, "ship.aback", "Taken aback! The sails are flat against the masts.")
+    w.run(2)
+    woke = [r for _, r in wakes(h, t0)][1:]
+    assert woke == [
+        "a notable event: All hands! (to reef the fore topsail)",
+        "a notable event: The signal is up: No. 20, the ships astern to make more sail.",
+        "an urgent event: Taken aback! The sails are flat against the masts.",
+    ], wakes(h, t0)
+
+
+def test_a_spell_left_through_lowered_is_not_remembered_by_the_next_stand_by():
+    """Nothing lowered is remembered: a run of handling a lowered stand-by was left through
+    is no spell to the stand-by after it, which is woken by the run's next line."""
+    from tests.test_agents import frigate_world
+
+    w = frigate_world()
+    h = seat(w, ["2 minutes; not to be called for less", "eight bells"], make=watcher)
+    w.run(2)
+    t0 = int(w.clock.tick)
+    _a_standing_order(w)
+    for kind, text in THE_HANDLING[:2]:
+        w.run(30)
+        _handled(w, kind, text)
+    assert not wakes(h, t0)
+    w.run(70)  # the two minutes run out; it stands by again, on the floor
+    assert h.agent.standing_by and not h.agent.stand_by.lowered
+    t1 = int(w.clock.tick)
+    _handled(w, *THE_HANDLING[2])
+    w.run(2)
+    assert [r for _, r in wakes(h, t1)] == [
+        "a notable event: Braced eight yards to the wind; 57° from square."
+    ], wakes(h, t1)
+
+
 def test_the_span_asked_is_for_more_than_the_floor_gives_never_less():
     from tests.test_agents import frigate_world, stationed
 

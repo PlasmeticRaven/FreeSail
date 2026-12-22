@@ -1750,6 +1750,7 @@ class Harness:
                 awake=sb is None,
                 stamp=_stamp(e),
                 mute=bool(getattr(sb, "lowered", False)),
+                asleep=sb is not None and sb.words in (ASLEEP_BELOW, ASLEEP_WHERE),
             )
             if e.severity.rank >= Severity.NOTABLE.rank or why is not None:
                 out.append((e, why))

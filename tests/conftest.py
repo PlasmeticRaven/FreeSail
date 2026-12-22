@@ -161,6 +161,12 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "company_aboard",
         "test_floor_saves.py::test_truth_7_1057_a_game_on_the_floor_saved_and_loaded_twice_is_"
         "the_same_game",
+        # the run of sail-handling (22 December 2026): fifty minutes of the convoy with a
+        # watcher seated, and plain sail set on the frigate, saved in its midst, loaded and
+        # replayed (each well past five seconds on the builder's container)
+        "test_floor_count.py::test_the_convoys_two_orders_wake_a_seat_in_the_midst_of_her_handling",
+        "test_floor_saves.py::test_a_run_of_sail_handling_saved_in_its_midst_is_the_same_"
+        "spell_when_loaded",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(

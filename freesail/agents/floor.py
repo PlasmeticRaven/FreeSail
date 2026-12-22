@@ -48,12 +48,14 @@ from freesail.core.events import Severity
 __all__ = [
     "CLAUSE_FORMS",
     "FLOOR_BRIEF",
+    "HANDLING_KINDS",
     "LOWERED_WARNING",
     "SPANS",
     "THINGS",
     "Clauses",
     "Thing",
     "first_or_change",
+    "handling_role",
     "judge",
     "read_clauses",
     "spans_words",
@@ -105,7 +107,9 @@ FLOOR_BRIEF = (
     "waking), as an urgent line, a word or a question to you and a call do. A thing that "
     "goes on (an action in sight, the ship touching the ground, a hoist repeated) wakes you "
     "at its first line, at each change, and {spans}, the lines between counted in the "
-    "next wake. After your conditions and a semicolon you may say 'keep me told at every "
+    "next wake. A run of the ship's sail-handling wakes you at the order that began it or "
+    "at its first line, and not at each sail and yard after it while it lasts. After your "
+    "conditions and a semicolon you may say 'keep me told at every "
     "line' or 'keep me told every 2 minutes' to be woken by such a thing oftener, 'the "
     "clock kept at 1x' to have the clock held when your turn closes, or 'not to be called "
     "for less' to be left through notable lines for that one stand-by (the notable lines "
@@ -339,12 +343,100 @@ def _cut(text: str, n: int = 60) -> str:
     return text if len(text) <= n else text[: n - 3].rstrip() + "..."
 
 
+# ---------------------------------------------------------------------------
+# A run of sail-handling (the owner's word of 22 December 2026: "a run of sail-handling is
+# probably better gathered into one wake"; the rule is the lead's reader's least one)
+# ---------------------------------------------------------------------------
+#
+# 1. An order always wakes, and opens a spell (`order.accepted` by anyone's word: the
+#    captain's, the rules captain's, an officer's; never gathered, countermand or not).
+# 2. Sails set, taken in and reefed, yards braced, "not hands enough" and a standing order
+#    firing are the handling: gathered while the spell lasts, and five minutes' quiet ends
+#    it. The first line of a spell that no order opened wakes.
+# 3. A sail taken aback is never handling (`THINGS["sail.backed"]`).
+# 4. All hands, and everything else, as it was.
+#
+# Only the waking is gathered: every line stays on the log as written, and the next wake
+# carries the count. A station that asked `keep me told ...` is woken within a spell as it
+# asked. Nothing lowered or slept through is remembered: a spell that a lowered stand-by or
+# a sleeper was left through is no spell to the next stand-by, whose first line of it wakes.
+HANDLING_KINDS = frozenset(
+    {"sail.set", "sail.taken_in", "sail.reefed", "yard.braced", "evolution.waiting"}
+)
+ORDER_KIND = "order.accepted"
+STANDING_ORDER_ACTOR = "standing order"
+SPELL_QUIET_S = 300
+HANDLING = "handling"
+HANDLING_WORDS = "the ship's handling"
+
+
+def handling_role(e: Any) -> str | None:
+    """What a line is to a run of sail-handling: 'order' (an order given: it always wakes
+    and opens a spell), 'handling' (a line of the run, a standing order's firing among
+    them), or None for a line that is neither. A routine or an urgent line is neither."""
+    if e.severity is not Severity.NOTABLE:
+        return None
+    if e.kind == ORDER_KIND:
+        by_standing_order = str(getattr(e, "actor", "") or "").startswith(STANDING_ORDER_ACTOR)
+        return "handling" if by_standing_order else "order"
+    return "handling" if e.kind in HANDLING_KINDS else None
+
+
+_HANDLING = Thing(lambda e: HANDLING, _never, lambda e: HANDLING_WORDS)
+
+
+def _judge_handling(
+    state: dict[str, Any],
+    tick: int,
+    role: str,
+    told: int | None,
+    awake: bool,
+    stamp: str,
+    unheard: bool,
+) -> str | None:
+    st = state.get(HANDLING)
+    if unheard:
+        # left through it (the floor lowered, or asleep below): nothing of the spell is
+        # kept, so the next stand-by is woken by its next line
+        state.pop(HANDLING, None)
+        return None
+    if st is None or tick - int(st["last"]) >= SPELL_QUIET_S:
+        state[HANDLING] = {
+            "first": tick,
+            "since": stamp,
+            "changed": tick,
+            "woke": tick,
+            "last": tick,
+            "span": 0,
+            "gathered": 0,
+            "words": HANDLING_WORDS,
+            "memory": {},
+        }
+        return "first"
+    st["last"] = tick
+    if role == "order":
+        st["changed"] = st["woke"] = tick
+        return "first"
+    if awake:
+        st["woke"] = tick
+        return "told"
+    if told == 0 or (told and tick - int(st["woke"]) >= told):
+        st["woke"] = tick
+        return "asked"
+    st["gathered"] = int(st["gathered"]) + 1
+    return None
+
+
 def thing_of(e: Any) -> tuple[Thing, str] | None:
     """The thing a line is of and its subject, or None for a line that is of none and
     wakes by itself each time: a notable line by its kind in the table, else by its kind
     and words; an urgent or a routine line only where the table says so."""
     if e.kind in ENDS:
         return None  # it ends a thing and is itself no repeat: it wakes each time
+    role = handling_role(e)
+    if role is not None:
+        # an order wakes by itself each time; a line of the handling is of the run
+        return None if role == "order" else (_HANDLING, HANDLING)
     thing = THINGS.get(e.kind)
     severity = e.severity
     if severity is Severity.URGENT:
@@ -367,6 +459,7 @@ def judge(
     awake: bool = False,
     stamp: str = "",
     mute: bool = False,
+    asleep: bool = False,
 ) -> str | None:
     """Whether a line of a thing that goes on wakes a station standing by, and why: `first`
     (the thing's first line), `change`, `asked` (the station asked for every line, or its
@@ -377,6 +470,9 @@ def judge(
     ended = ENDS.get(e.kind)
     if ended is not None:
         state.pop(ended, None)
+    role = handling_role(e)
+    if role is not None:
+        return _judge_handling(state, tick, role, told, awake, stamp, mute or asleep)
     found = thing_of(e)
     if found is None:
         return None if e.severity is Severity.ROUTINE else "first"
@@ -441,8 +537,11 @@ def first_or_change(state: dict[str, Any], e: Any) -> bool:
     that fell while a station's call was on its way): true of a line of no thing."""
     found = thing_of(e)
     if found is None:
-        return True
+        return True  # an order among them: it wakes by itself each time
     st = state.get(found[1])
+    if found[0] is _HANDLING:
+        # a line of the handling is a first only where it opened the spell
+        return st is None or int(e.tick) == int(st["first"])
     return st is None or int(st.get("changed", st["first"])) >= int(e.tick)
 
 

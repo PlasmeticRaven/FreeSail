@@ -54,3 +54,51 @@ def test_scene_7_truth_7_1046_a_quiet_watch_wakes_the_deck_no_oftener_than_befor
     # off watch: the bound, once
     woke = wakes(off, t0)
     assert [reason for _, reason in woke] == ["eight bells, and a sail sighted has not come"]
+
+
+def test_the_convoys_two_orders_wake_a_seat_in_the_midst_of_her_handling():
+    """The owner's word of 22 December 2026: a run of sail-handling is gathered into one
+    wake. By name, from the convoy's own watch (the commodore's brig, worked by the rules
+    captain): the captain's order to signal the ships astern (at 1260 of her clock) and the
+    private signal shown to a strange sail (at 2940) each wake a watcher who named neither,
+    though the brig is being handled about them; the sails set and the yards braced one by
+    one between do not, and every one of those lines is on the log as written."""
+    from freesail.agents import floor
+    from freesail.agents.agent import watcher
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+    from tools.wake_count import ROOT
+
+    sf = load_scenario(str(ROOT / "data/scenarios/convoy-six.yaml"))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(120)
+    h = seat(w, "eight bells", make=watcher)
+    w.run(2)
+    t0 = int(w.clock.tick)
+    w.run(3000 - t0)
+    woke = {t: r for t, r in wakes(h, t0)}
+    orders = [
+        e
+        for e in w.log
+        if e.kind == "order.accepted" and e.tick >= t0 and floor.handling_role(e) == "order"
+    ]
+    astern = [e for e in orders if "the ships astern to make more sail" in e.text]
+    private = [e for e in orders if "showing the private signal" in e.text]
+    assert astern and private, [e.text for e in orders]
+    for e in (astern[0], private[0]):
+        assert any(r.endswith(e.text) and 0 <= t - e.tick <= 1 for t, r in woke.items()), (
+            e.tick,
+            e.text,
+            sorted(woke.items()),
+        )
+    # every order woke her; the handling woke her far less often than it was logged
+    handled = [e for e in w.log if e.tick >= t0 and floor.handling_role(e) == "handling"]
+    by_handling = [r for r in woke.values() if any(r.endswith(e.text) for e in handled)]
+    assert len(handled) >= 20 and len(by_handling) <= len(handled) // 3, (
+        len(handled),
+        by_handling,
+    )
+    # and no order was slept through: each has a wake at its own tick (named in it, or in
+    # the sample of a wake by another notable line of the same second)
+    for e in orders:
+        assert any(0 <= t - e.tick <= 1 for t in woke), (e.tick, e.text)

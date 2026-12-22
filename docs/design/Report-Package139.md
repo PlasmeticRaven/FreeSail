@@ -1,10 +1,10 @@
 # Report: package 139, first step: the floor of waking, and the clock given back
 
-Branch `claude/pkg-139` (the brief's `claude/pkg-139-floor` was corrected by the lead on 21 December), cut from the trunk `claude/dreamy-darwin-d77nty` at **cb701eee**. The trunk was merged in twice, each a merge and never a rebase, each without a conflict: at **30507ba** before the first push (records, the gate's page, the chart's two locks with their test), and at **5201303** before the second (package 148's Part A among it, which changed `freesail/ui/server.py`, `freesail/agents/api.py` and `tests/test_knowledge.py` beside this package's lines there; the files it touched and this package's own were run again on the merged tree: 368 passed on the fast tier). The brief is `docs/dev/briefs/Brief-Package139-Floor.md`, with the lead's one list of 21 December 2026, 23:05 UTC, which this report takes as part of it and holds whole in appendix A, since the tree does not hold it elsewhere. **Section 13 is the round after the lead's reader (22 December): what it found, what was done, and what in sections 1 to 12 it changes; where the two differ, section 13 is the later word.** Every run reported here is Python **3.11.18** (an environment of its own, `python3.11 -m venv`, since the container's `python3` is 3.13).
+Branch `claude/pkg-139` (the brief's `claude/pkg-139-floor` was corrected by the lead on 21 December), cut from the trunk `claude/dreamy-darwin-d77nty` at **cb701eee**. The trunk was merged in twice, each a merge and never a rebase, each without a conflict: at **30507ba** before the first push (records, the gate's page, the chart's two locks with their test), and at **5201303** before the second (package 148's Part A among it, which changed `freesail/ui/server.py`, `freesail/agents/api.py` and `tests/test_knowledge.py` beside this package's lines there; the files it touched and this package's own were run again on the merged tree: 368 passed on the fast tier). The brief is `docs/dev/briefs/Brief-Package139-Floor.md`, with the lead's one list of 21 December 2026, 23:05 UTC, which this report takes as part of it and holds whole in appendix A, since the tree does not hold it elsewhere. **Section 13 is the round after the lead's reader (22 December), and section 14 the run of sail-handling gathered by the owner's word of the same day; where they differ from sections 1 to 12, they are the later word.** Every run reported here is Python **3.11.18** (an environment of its own, `python3.11 -m venv`, since the container's `python3` is 3.13).
 
 **No model was seated or asked anything, and no test or probe reached the network.** Every held station in a test is the scripted fake's, or a harness whose replies the test hands in.
 
-Truths **7-1040 to 7-1058** are this package's (section 10); 7-1059 is not used.
+Truths **7-1040 to 7-1059** are this package's (section 10); 7-1059 was unused until 22 December and is the run of sail-handling (section 14).
 
 ## 0. What the lead most needs to know
 
@@ -274,6 +274,7 @@ Each keeps what it protected; each change carries its old and new in a comment w
 | 7-1056 | a station that asks the clock kept has it kept | `test_clock_given_back.py` |
 | 7-1057 | a game on the floor saved, loaded, saved and loaded is the same game, and replays by its inputs | `test_floor_saves.py` |
 | 7-1058 | no door sets the compression | `test_clock_given_back.py` |
+| 7-1059 | a run of sail-handling is one wake: an order always wakes and opens a spell, the handling is gathered while it lasts, a sail taken aback and all hands never (added 22 December, section 14) | `test_floor_of_waking.py`, the `test_handling_point_*` tests; `test_floor_count.py` |
 
 ## 11. The gate
 
@@ -316,7 +317,7 @@ Each keeps what it protected; each change carries its old and new in a comment w
 
 On the tests the reader said: no wall clock, sleep, unbounded loop, model or network; the slow marks in the lists; several scenes use a line written by the test (section 5 says which); scene 1 uses cutters, not a sixty-four and a razee; scene 7 holds the trunk's count as a statement, not a run of the trunk (the count's table is the run); "every door" in scene 12 is one late model under four doors' names, since no door's code decides the clock; expected values are in places taken from the code's constants (the spans are also pinned in words in the answer's test). On the changed tests: no protection dropped; where an exact answer became "begins with", the plain answer was pinned in `test_floor_of_waking.py` by its parts and a length (not whole, as this sentence first said; the lead's reader caught it), and since 22 December is pinned there whole; the lowered one is pinned by its parts. After the reader's findings were mended the scenes were run again; the reader has not read the mends.
 
-**Not done, said plainly.** The pinned days were run once, before the trunk was merged in, and not again after (the merge brought one code file, `freesail/world/chart.py`'s two locks). The primer's and the guide's new text has been read by nobody but me. Truth 7-1059 is unused.
+**Not done, said plainly.** The pinned days were run once, before the trunk was merged in, and not again after (the merge brought one code file, `freesail/world/chart.py`'s two locks). The primer's and the guide's new text has been read by nobody but me. (Truth 7-1059, unused when this was written, is section 14's.)
 
 ## 12. What was measured on which tree
 
@@ -336,7 +337,7 @@ Nothing was measured on the owner's saves, which a builder is not given, nor wit
 
 ## 13. After the lead's reader (22 December 2026)
 
-The lead's reader read the stage of 3d5b902a on the trunk and this report at 25356be4, and passed it with findings: three musts, shoulds and mays (`reader/VERDICT.md` at ea909672 on `claude/reader-139-floor`). The lead's rulings on it came at 08:17 UTC and are quoted in appendix A. Each must is a commit of its own on the branch. Nothing of the count was built but the one thing the lead ruled to stand.
+The lead's reader read the stage of 3d5b902a on the trunk and this report at 25356be4, and passed it with findings: three musts, shoulds and mays (`reader/VERDICT.md` at ea909672 on `claude/reader-139-floor`). The lead's rulings on it came at 08:17 UTC and are quoted in appendix A. Each must is a commit of its own on the branch. Nothing of the count was built in this round but the one thing the lead ruled to stand; the owner's word came after it, and is section 14.
 
 ### 13a. Declared first: what is served differently from 3d5b902a
 
@@ -388,6 +389,61 @@ The lead has put the count to the owner with the reader's least rule as the lead
 - The push check of this round's head is said in the message that reports it. The trunk is not merged in again, at the lead's word of 05:42.
 - **Not run:** the pinned days again; a whole tier. The lead's reader has read none of this round.
 
+## 14. A run of sail-handling gathered into one wake (the owner's word, 22 December 2026)
+
+The lead asked the owner: "Should a run of sail-handling be gathered into one wake, about 40 a watch (my pick), or should every line wake, at 92?" The owner: **"Agreed, I think a run of sail-handling is probably better gathered into one wake."** (the lead's message of 08:23 UTC, appendix A; recorded by the lead in `docs/dev/CarriedForward-M7.md`, section 5). The lead's reader's least rule is built as it was written.
+
+### 14a. Declared first: what is served differently
+
+**A model's seat, standing by on the floor, is no longer woken by each line of her own ship's sail-handling.**
+
+1. An order given always wakes it and opens a spell: the log's `order.accepted` by anyone's word but a standing order's (the captain's, the rules captain's, an officer's). Never gathered: an order repeated or countermanded in the same words inside a spell wakes each time. (Before this an order in the same words within five minutes was gathered as "the same line"; now it never is.)
+2. While the spell lasts these do not wake it: `sail.set`, `sail.taken_in`, `sail.reefed`, `yard.braced`, `evolution.waiting` ("not hands enough"), and `order.accepted` by a standing order ("By standing order 'trim to the course': trimming sails."). Five minutes with no order and no line of handling ends the spell. The first line of a spell that no order opened wakes, as "A notable event: ...".
+3. `sail.backed` is never of it (section 13a, item 6).
+4. All hands and every other notable line wake inside a spell as outside it.
+5. **Only the waking is gathered.** Every line is on the log as written, at its own weight, and in the sample of the next wake; and that wake's notice counts them: "Not woken for, and gathered while you stood by: 7 more lines of the ship's handling (it began at ...); in the log."
+6. A station that asked `keep me told at every line`, or at a span, is woken within a spell as it asked, the reason "a thing that goes on, the ship's handling: ...".
+
+A player is served nothing different, nor a director (under no floor). The words a station is given (the brief's stand-by paragraph, the tool's) gain one sentence: "A run of the ship's sail-handling wakes you at the order that began it or at its first line, and not at each sail and yard after it while it lasts."
+
+### 14b. The count on the built rule
+
+`tools/wake_count.py` on this tree (scene (d) as before; scene (e) is new, the scenario `first-action` for an hour and a half with an officer with the deck and a watcher, both standing by for eight bells):
+
+| Scene | Station | Trunk (cb701eee) | Every notable line (3d5b902a) | The rule built |
+|---|---|---|---|---|
+| a. a quiet night passage | each of the three | 2, 2, 0 in 8 h | 4, 4, 4 | 4, 4, 4 |
+| b. a day at anchor in a busy road | officer; watcher | 8; 6 in 24 h | 23; 23 | 23; 23 |
+| c. a third ship in sight of an action | her captain | 0 in a quarter of an hour | 3 | 3 |
+| **d. the convoy, a watch** | officer with the deck; watcher | **8; 4** | **92; 92** | **44; 44** |
+| e. her own action, an hour and a half | officer with the deck; watcher | 17; 15 | not measured by this tool (the lead's reader: 70; 70) | 64; 64 |
+
+**Said plainly: the tool gives 44 for the convoy, not the 40 the reader reckoned from the list and the "about 40" the owner was given.** The 44: orders 12, within hail 6, all hands 4, a sail taken aback 3, sails lifting 3, signals made 3 and answered 2, the captain's purpose 2, taken aback 2, and one each of the yards braced for a course (`helm.brace_for_course`, which is not in the rule's list and wakes as built), a reef and a sail set that each began a spell no order had opened, fell off, missed stays, a private signal judged, the bell. A reckoning from a list of wakes cannot see the lines that were hidden behind an earlier wake of the same second, which a built rule then lets through; I take the four to be those.
+
+**Her own action is not gathered by this word, and is measured only:** 64 wakes in an hour and a half for each station (about 171 a watch by rate), where the trunk gives 17 and 15. By kind, the officer's: the minute's hits 15 (`action.hit`), orders 13 (the captain's steering in action), the minute's own fire 9 (`action.fired`), lines parted 7, colours 2, all hands 2, spars 2, and one each of thirteen others. The handling rule took a few from it (the reader measured 70 before it). Nothing is built to gather it; section 13c says what its doubles are. It is the lead's to put to the owner as its own question.
+
+### 14c. What the gathered spell does to four things the lead named
+
+**None of the four changes in what it promised; each is said here before the hash is named.**
+
+- **(a) A station asleep.** Nothing. No line of handling wakes a sleeper, before or now (they are not among a sleeper's kinds). A spell is not kept for a sleeper: the run a sleeper lay through is no spell to the stand-by after the waking, whose first line of it wakes.
+- **(b) A station under a lowered floor.** It is left through the handling as through every notable line it did not name, and an order's line with them (an order is a notable line, and "not to be called for less" was asked); the lines come counted and listed with the sample that wakes it. The spell is not remembered: the next stand-by, on the floor, is woken by the run's next line (`test_a_spell_left_through_lowered_is_not_remembered_by_the_next_stand_by`).
+- **(c) The clock's return to the set compression.** No line of the clock's code is changed by this, and its rules are as section 2 has them. What follows from fewer wakes: fewer samples open, so under the default pace rule the game is held at 1x less often, and with "ease on station" on there are fewer "eased" and "returned" lines; each sample that does open is held and given back as before.
+- **(d) A save or a replay made in the middle of a spell.** The spell lives with the station's other things that go on (`Harness._ongoing`, one entry, `handling`), which is in the checkpoint. A game saved in the midst of plain sail being set and loaded holds the same entry, writes the same lines, and is next woken at the same tick for the same reason as the game never saved; and the save without its checkpoint replays by its inputs to the same log, the spell made again tick for tick since it is a function of the log's lines and their ticks alone (`test_a_run_of_sail_handling_saved_in_its_midst_is_the_same_spell_when_loaded`). A checkpoint of before this rule has no such entry, and its next line of handling is a first.
+
+### 14d. The tests
+
+| The lead asked | The test |
+|---|---|
+| Point 1, an order always wakes and opens a spell | `test_handling_point_1_an_order_always_wakes_and_opens_a_spell` (and that every line stays on the log, and the count in the next wake) |
+| The two orders of the convoy's watch, and a countermand inside a spell | `test_handling_point_1_an_order_inside_a_spell_wakes_and_so_does_its_countermand` (the lines in the convoy's own words, by hand); and from the convoy played, `test_floor_count.py::test_the_convoys_two_orders_wake_a_seat_in_the_midst_of_her_handling` (the orders at 1260 and 2940 of her clock each wake the watcher at their tick; no order in fifty minutes is slept through; the handling wakes her for less than a third of its lines) |
+| Point 2, the handling gathered; five minutes' quiet; a spell with no order | `test_handling_point_2_a_spell_no_order_opened_wakes_at_its_first_line_only` (two seconds short of five minutes is the same spell; five minutes is a new one); `..._a_station_that_asked_to_be_kept_told_is_told_within_the_spell` |
+| Point 3, `sail.backed` | `test_handling_point_3_a_sail_taken_aback_is_never_gathered_with_the_handling`, with section 13's |
+| Point 4, all hands and everything else | `test_handling_point_4_all_hands_and_everything_else_wake_within_a_spell_as_before` |
+| (b) and (d) | the two named in 14c |
+
+The convoy's test and the save's are slow by the project's line and are in `tests/conftest.py`'s list. Run here with `--slow`, whole, on this tree: the four added files (the floor's now 51 test functions, the saves' 4, the count's 2), the twelve files of changed tests and eleven more of the stations' and the standing orders': **1061 passed**, and the one expected failure that is the trunk's. The sentence added to the stations' words came after that run began; the tests that measure those words (the handover budget among them, which stands at 24,000) were run again after it and pass. Lint and format clean. Not run: the pinned days, a whole tier. The lead's reader has read none of section 13's or this section's code.
+
 ## Appendix A. The lead's words this report relies on
 
 Kept here because the tree holds them nowhere else. Each came as a message to the builder's session; they are the lead's text, unaltered.
@@ -434,3 +490,15 @@ Kept here because the tree holds them nowhere else. Each came as a message to th
 > BUILD NOTHING OF THE COUNT UNTIL THE OWNER'S WORD, the doubles in action among it (say in the report what the minute's line holds that the urgent line did not, so that the owner's answer can cover it). One thing stands whatever the answer: `sail.backed` wakes at its first line as a thing of its own and is never gathered as handling. Build that.
 
 On the reader's question of the bell: the ruling that a wait which cannot come is refused to every station is item 6 of the list above ("`_cannot_come` judges every station's wait and not only the deck's"); a bell that will not be struck before the next eight bells is the first thing `_cannot_come` judges.
+
+**22 December 2026, 08:23 UTC, the owner's word on the count, as the lead sent it:**
+
+> THE OWNER'S WORD ON THE COUNT, word for word. I asked: "Should a run of sail-handling be gathered into one wake, about 40 a watch (my pick), or should every line wake, at 92?" The owner: "Agreed, I think a run of sail-handling is probably better gathered into one wake." Recorded in docs/dev/CarriedForward-M7.md, section 5 (trunk bf53f9be).
+>
+> SO BUILD THE READER'S LEAST RULE (its verdict, section 3: branch claude/reader-139-floor at ea909672, reader/VERDICT.md), as it wrote it: 1. The captain's own order always wakes, and opens a spell. 2. Sails set, taken in and reefed, yards braced, "not hands enough", and standing orders firing are gathered while the spell lasts (five minutes' quiet ends it). The first of a spell with no order wakes. 3. `sail.backed` is never handling. It always wakes at its first line, as a thing of its own. 4. All hands, and everything else, as built.
+>
+> HELD WITH IT: only the waking is gathered; every line of the run stays on the log as written, for the station to read when it is woken. A test for each of the four points; and by name, that the two orders the reader found a plain "spell as one thing" would sleep through in the convoy's watch (the signal to the ships astern at 1260, the private signal to a strange sail at 2940) wake, and that an order countermanded inside a spell wakes (it is the captain's own order: point 1). Run tools/wake_count.py on the built rule and put its figure in the report beside 92 and 8, whatever it comes to [...]
+>
+> NOT ON THIS WORD: the ship's own action (about 187 a watch by rate, by the reader; not in your table). Measure it with the tool and report it; build nothing to gather it. It goes to the owner as its own question.
+>
+> SAY IN THE REPORT what the gathered spell does, if anything, to: (a) a station asleep; (b) a station under a lowered floor; (c) the clock's return to the set compression after a station's sample; (d) a save or a replay made in the middle of a spell (does the spell's state live anywhere that is saved, and is a replay the same tick for tick). If any of the four changes, say it before you name the hash.

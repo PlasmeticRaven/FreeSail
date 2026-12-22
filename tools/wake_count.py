@@ -266,7 +266,30 @@ def convoy() -> list[dict[str, Any]]:
     ]
 
 
-SCENES = {"a": quiet_night, "b": busy_road, "c": long_action, "d": convoy}
+def own_action() -> list[dict[str, Any]]:
+    """The ship's own action: the scenario `first-action` for an hour and a half, as the
+    lead's reader measured it (22 December 2026)."""
+    from freesail.agents.agent import officer, watcher
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(str(ROOT / "data/scenarios/first-action.yaml"))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(2)
+    deck = _seat(w, officer, deck=True)
+    watch = _seat(w, watcher)
+    w.run(2)
+    since = int(w.clock.tick)
+    seconds = 5400
+    w.run(seconds)
+    name = "e. her own action (first-action)"
+    return [
+        _row(name, "officer of the watch, with the deck", deck, since, seconds),
+        _row(name, "watcher, without the deck", watch, since, seconds),
+    ]
+
+
+SCENES = {"a": quiet_night, "b": busy_road, "c": long_action, "d": convoy, "e": own_action}
 
 
 def often(rows: list[dict[str, Any]], within_s: int = 600) -> dict[str, int]:
@@ -315,7 +338,7 @@ def table(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--json", help="run the scenes and write the count to this file")
-    ap.add_argument("--only", help="the scenes to run, by letter (default: all)", default="abcd")
+    ap.add_argument("--only", help="the scenes to run, by letter (default: all)", default="abcde")
     ap.add_argument("--table", nargs=2, metavar=("BEFORE", "AFTER"), help="print the table")
     args = ap.parse_args()
     if args.table:
