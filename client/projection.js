@@ -748,7 +748,10 @@
      *  the good hand, the cloth hinged on its yard: off its slings' fore-and-aft plane by its
      *  distance below the head's line times the sine of the sheet's angle (`belowHead`), where the
      *  swing leaves it short of that, its height and its place fore and aft as cut; its tack stays
-     *  at the car. On the bad hand, not aback, it is pressed on its mast, where its yard lies to
+     *  at the car. Her clew is never let below the height it is cut at: the polacre's fore mast is
+     *  raked forward, and the swing about it let her clew down 0.47 m with her sheet at 60 degrees
+     *  and 0.86 at 85 (the owner's word of 22 December: the clew up, the yard's swing whole). On the
+     *  bad hand, not aback, it is pressed on its mast, where its yard lies to
      *  windward: a clew forward of its mast at its own height is held on the mast there, on the
      *  face its yard is on (the bouffette's). One at or abaft it stands where the swing about the
      *  slings' upright puts it, as before: the great lateen's, under its slings at its upright
@@ -819,6 +822,9 @@
         // off its slings' plane, where the swing leaves it short of that
         var held = belowHead(cut[3]) * sa, off = sw * (pts[3][1] - ss * lugLee);
         if (held > off) pts[3][1] += sw * (held - off);
+        // and never let below the height it is cut at: about a mast raked forward the swing lets it
+        // down as it goes out (the owner's word of 22 December; the yard's swing is untouched)
+        if (deck + cut[3][1] - pts[3][2] > 1e-9) pts[3][2] = deck + cut[3][1];
       }
       var clewX = M && M.xAt ? M.xAt(deck + c[3][1]) : null;
       var mastX = M && M.xAt ? M.xAt(deck + cut[3][1]) : null; // the mast at its clew's height, reefed or whole

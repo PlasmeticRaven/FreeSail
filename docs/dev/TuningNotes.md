@@ -47600,12 +47600,34 @@ Measured by the builder at the tree over 90558022.
   the WebGL view lays: at 8, 20, 45 and 70 degrees of sheet each yard is turned by that angle to
   a tenth of a degree, about its mast's raked line on the good hand and upright on the bad. The
   drawing taken back, planted, fails on all four ships.
-- **The low clew stays as it was, the owner's note.** The clew's height above the water, metres,
-  the polacre's fore lateen:
+- **The low clew, mended after it with the owner's yes** (V-g55, 2026-12-22: "Yes, the foresail fix
+  by raising the clew by about half a metre is fine."). On the good hand a whole lateen's clew is
+  never let below the height it is cut at (`lateenCut`). Her fore mast is raked forward, and the
+  swing about it lets down what lies abaft it. The clew's height above the water, metres, the
+  polacre's fore lateen:
 
 | Sheet | 8° | 20° | 45° | 60° | 70° | 85° |
 |---|---|---|---|---|---|---|
-| As drawn | 2.14 | 2.09 | 1.87 | 1.68 | 1.53 | 1.29 |
+| As it was | 2.14 | 2.09 | 1.87 | 1.68 | 1.53 | 1.29 |
+| Now | 2.15 | 2.15 | 2.15 | 2.15 | 2.15 | 2.15 |
+| Raised by | 0.01 | 0.06 | 0.28 | 0.47 | 0.62 | 0.86 |
+
+  - **With her reef in** her clew is cut 2.3 m higher and is held there: 4.44 m, by 0.53 m at 60°
+    and 0.97 at 85°. The Spanish polacre of war has the same rig and is mended with her, 2.43 m.
+  - **The yard has none of it.** Over 12 angles of sheet from 0 to 90°, both hands, set flat or
+    aback, whole and reefed, on the four ships with whole lateens, no yard and no other corner
+    of a lateen moved, to the last figure. The tartanes' lateens and the polacres' mizzen
+    are unmoved: their masts are upright or raked aft, where the swing never lets a clew down.
+  - **The xebec,** measured on her file from her own branch, not yet here: her fore mast is raked
+    forward too, and her fore lateen's clew stays at 2.43 m, raised by 0.45 m at 60° and 0.82 at
+    85°, her small fore lateen's at 3.79 m, by 0.25 and 0.45. Her main and mizzen are unmoved.
+  - Her cloth's corners bound 178.3 m² at 60° for 180.4, and 186.7 for 190.9 at 85°; hauled flat,
+    141.5 as before. Her engine's figures read none of it.
+  - **The test,** `test_a_whole_lateens_clew_is_never_let_below_the_height_it_is_cut_at`
+    (`tests/test_ship_gl_lateen.py`), reads the floor, which masts need it, and each yard against
+    the same yard with the sail in its gear. No other pin has moved. Planted, each caught: no
+    floor; the whole cut's floor with a reef in; the clew raised 0.3 m above it; the yard's foot
+    raised with it.
 
 ### Item 2: every port laid on her side (V-g49)
 

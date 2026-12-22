@@ -191,6 +191,47 @@ def test_a_whole_lateens_yard_swings_with_its_sheet(gl_harness, fname, hand):
     assert not gl_harness.errors
 
 
+CLEW_SHEETS_DEG = (0.0, 8.0, 20.0, 45.0, 60.0, 85.0)
+
+
+@pytest.mark.parametrize("fname", LATEEN_FILES)
+def test_a_whole_lateens_clew_is_never_let_below_the_height_it_is_cut_at(gl_harness, fname):
+    """The owner's word of 22 December on the polacre's fore clew, let down to 1.29 m above the
+    water as her sheet was eased, her fore mast being raked forward: "the foresail fix by raising
+    the clew by about half a metre is fine". On the good hand, whole and with her reef in, each
+    whole lateen's clew as drawn is never below where it is with her sheet hauled flat, the height
+    it is cut at: on a mast raked forward, as the polacre's fore mast is, it is at it at every
+    sheet, as on an upright one; on a mast raked aft it goes up as it is eased. And the yard has
+    none of it: it lies where it does with the sail hauled up in its gear, whose clew nothing
+    holds."""
+    poses = {
+        f"{state} {n} {a:g}": {"sheet_angle": math.radians(a), "reefs": n, "state": state}
+        for state in ("set", "in_the_gear")
+        for n in (0, 1)
+        for a in CLEW_SHEETS_DEG
+    }
+    d = _posed(fname, poses)
+    yards = {s["id"]: s["roles"]["yard"] for s in d["graph"]["sails"] if s["id"] in d["ids"]}
+    masts = {s["id"]: s["parent"] for s in d["graph"]["spars"] if s["id"] in yards.values()}
+    d["spars"] = [*yards.values(), *masts.values()]
+    cloth, spars = gl_harness.evaluate(CLOTH, d), gl_harness.evaluate(SPARS, d)
+    print(f"\n{fname}: each clew's height over the water, m, at {CLEW_SHEETS_DEG} degrees of sheet")
+    for sid, yard in yards.items():
+        forward = _way(spars["set 0 0"][masts[yard]])[0]  # how her mast is raked
+        if (fname, sid) == ("polacre.yaml", "fore.lateen"):  # the one the owner spoke of
+            cut = cloth["set 0 0"][sid]["corners"][2][2]
+            assert forward > 1e-3 and cut == pytest.approx(2.15, abs=5e-3), (forward, cut)
+        for n in (0, 1):
+            clews = [cloth[f"set {n} {a:g}"][sid]["corners"][2][2] for a in CLEW_SHEETS_DEG]
+            print(f"  {sid}, {n}: {[round(z, 2) for z in clews]}")
+            assert min(clews) >= clews[0] - 1e-6, (fname, sid, n, clews)
+            assert (max(clews) - clews[0] > 1e-6) == (forward < -1e-3), (sid, n, forward, clews)
+            for a in CLEW_SHEETS_DEG:
+                laid = [spars[f"{state} {n} {a:g}"][yard] for state in ("set", "in_the_gear")]
+                assert laid[0] and laid[0] == laid[1], (fname, sid, n, a)
+    assert not gl_harness.errors
+
+
 def _area(points: list) -> float:
     """The whole area of the triangles whose corners `points` are, three by three."""
     total = 0.0
