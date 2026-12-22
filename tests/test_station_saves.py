@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -114,6 +115,7 @@ def _desk(folder, said):
 
 
 HOUR = 3600
+SAVES = Path(__file__).resolve().parent / "fixtures" / "saves"
 STANDS_DOWN = Reply(calls=(call("stand_down", note="Off."),))
 
 
@@ -213,6 +215,66 @@ def test_truth_7_998_a_save_in_a_second_keeps_its_checkpoint_where_it_has_no_oth
     back, report = replay.load_report(game, ship_factory)
     assert report.how == "checkpoint", report.checkpoint
     assert back.log.digest()[:16] in said[0]
-    assert said[0].endswith(
-        "It was made in the middle of a second, and may be that second short when it is loaded."
-    )
+    assert said[0].endswith(SHORT) and SHORT in report.words
+
+
+SHORT = (
+    "It was made in the middle of a second. What the other ships had still to do in that second "
+    "(a bell, a heave of the log, a standing order due then) is not in it, and the game loaded "
+    "goes on without it."
+)
+
+
+def test_truth_7_998_a_save_a_second_short_says_so_at_the_save_and_at_the_load(tmp_path):
+    """The lead's reader's case: an older build's game, which this one replays only when asked,
+    a brig put in it and her captain stood down on the hour. The frigate's six bells are not in
+    the save, and everything looked right."""
+    import gzip
+    import json
+
+    from freesail.agents.agent import captain
+    from freesail.ui.console import loaded_words
+    from freesail.world.crews import station_world
+
+    kept = SAVES / "m5c-c-37d-officer-tick5400.json"
+    w, _report = replay.load_report(kept, ship_factory)
+    for order in (
+        'ship: a merchant brig "X" of Britain at 48 37 N 5 02 W, bound for Falmouth',
+        'ship "X": intent bound for Falmouth',
+    ):
+        assert w.world_order(order).data["result"] == "done"
+    _vessel, brig = station_world(w, "X")
+    served = []
+
+    def act(last, turns):
+        served.append(str([t.content for t in turns]))
+        if "tool_results" in last or w.clock.tick < 2 * HOUR:
+            return Reply()
+        return STANDS_DOWN
+
+    every = SamplingPolicy.in_lockstep(2 * HOUR - w.clock.tick, "urgent")
+    h = Harness(brig, captain(every, 3600, world=brig), Fake([act], loop=True))
+    h.model_name, h.door = "the fake", "runner"
+    said = []
+    h.save_fn = _desk(tmp_path, said)
+    h.start()
+    w.run(2 * HOUR - w.clock.tick)
+    assert h.agent.released and h.agent.released_tick == 2 * HOUR, h.agent.words()
+    (game,) = tmp_path.glob("*.json")
+    with gzip.open(game.with_suffix(".checkpoint")) as f:
+        assert json.loads(f.readline())["second_short"] is True
+    back, report = replay.load_report(game, ship_factory)
+    assert report.how == "checkpoint"
+    back.load_report = report
+    assert said[0].endswith(SHORT) and SHORT in loaded_words(back, str(game))
+
+    def bells(world):
+        return [e for e in world.log if e.kind == "clock.bell" and e.tick == 2 * HOUR]
+
+    assert bells(w) and not bells(back)  # what the line says is not in it
+    assert not any("middle of a second" in e.text for e in [*w.log, *brig.log, *back.log])
+    assert not any("middle of a second" in t for t in served)
+    # and one made between two seconds has no such mark
+    replay.save_and_say(w, tmp_path / "whole.json")
+    with gzip.open(tmp_path / "whole.checkpoint") as f:
+        assert "second_short" not in json.loads(f.readline())

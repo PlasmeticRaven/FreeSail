@@ -467,13 +467,15 @@ KEEP_THEIR_STATIONS = frozenset({"helm", "powder", "carpenter", "surgeon"})
 
 
 # What a step that cannot be read or applied may raise: its work ends, said, and the second goes
-# on. The last three are a crafted step's (the lead's reader's), and no file's of the game.
+# on. The last four are a crafted step's (the lead's reader's), and no file's of the game: a
+# name that is not there, a tree cut short, a figure without end, a tree without end.
 NOT_TO_BE_DONE = (
     expr.ExpressionError,
     TypeError,
     ValueError,
     AttributeError,
-    KeyError,
+    LookupError,
+    ArithmeticError,
     RecursionError,
 )
 
