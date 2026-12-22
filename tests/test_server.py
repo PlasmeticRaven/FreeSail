@@ -228,32 +228,74 @@ def test_index_serves_the_client(client):
 
 # A web address as a client's file could write one: with its scheme, or from the two strokes on
 # (`//host.name/...`), which a browser completes with the page's own scheme. The name of the
-# drawings' namespace is written as an address and is never fetched.
+# drawings' namespace is written as an address and is never fetched. What this doesn't see in a
+# script: an address put together from pieces as it runs, or written in escapes or backslashes.
 WEB_ADDRESS = re.compile(
-    r"""(?:https?|wss?|ftp):[/\\][^\s"'`<>)]*|(?<![:\w/\\])//[\w-]+(?:\.[\w-]+)+[^\s"'`<>)]*""",
+    r"""(?:https?|wss?|ftp):(?![\s"'`])[^\s"'`<>)]*"""
+    r"""|(?<![:\w/\\])//[\w-]+(?:\.[\w-]+)+[^\s"'`<>)]*"""
+    r"""|(?<=["'`])/{2,}[\w\[][^\s"'`<>)]*""",
     re.IGNORECASE,
 )
 SVG_NAMESPACE = re.compile(r"http://www\.w3\.org/2000/svg(?![\w./?#-])")
+# the attributes a browser fetches or goes to, and what may stand in one: a path of the game's own
+LOADING = set(
+    "action archive background cite classid code codebase data formaction href icon imagesrcset "
+    "longdesc manifest ping poster profile src srcdoc srcset usemap xlink:href".split()
+)
+OWN_PATH = re.compile(r"/?(?:[\w.-]+(?:/[\w.-]+)*/?)?(?:#[\w-]*)?", re.ASCII)
+STYLE_LOADS = re.compile(r"""(?:@import|url\()\s*(?:url\()?\s*["']?([^"'\s);]*)""", re.IGNORECASE)
 
 
-class _CreditsWords(HTMLParser):
-    """The plain words of a page's credits tab, as a player reads them: what stands in its
-    paragraphs, and so no attribute, link, script, style or comment."""
+def _style_loads(style: str) -> list[str]:
+    """What a style loads that is neither the game's own nor a picture written out in it."""
+    found = STYLE_LOADS.findall(style)
+    return [x for x in found if not (OWN_PATH.fullmatch(x) or x.startswith("data:image/"))]
 
-    PLAIN = {"div", "p"}
-    NEVER_CLOSED = {"br", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+class _Page(HTMLParser):
+    """A page read for two things: `loads`, what its loading attributes and styles name that isn't
+    the game's own, and `words`, the plain words of its credits tab.
+
+    This parser and a browser read odd markup differently: to a browser `<script/>` opens a
+    script, and here it is over at once, so that the script's text would pass for words. So words
+    are let stand only where nothing but plain markup is open around them, and none after
+    anything else has opened in the credits, or after markup the two are known to read apart."""
+
+    FRAME = {"html", "body", "main", "the credits"}
+    PLAIN = set(
+        "b blockquote br caption cite code dd div dl dt em h2 h3 h4 i li ol p q small span strong "
+        "sub sup table tbody td tfoot th thead tr ul".split()
+    )
+    NEVER_CLOSED = set("br embed hr img input link meta source track wbr".split())
 
     def __init__(self, page: str) -> None:
         super().__init__(convert_charrefs=True)
         self.open: list[str] = []
         self.words: list[str] = []
+        self.loads: list[str] = []
+        self.sound = True
         self.feed(page)
         self.close()
 
     def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            value = value or ""
+            picture = tag in ("img", "link") and value.startswith("data:image/")
+            sent_on = name == "content" and dict(attrs).get("http-equiv", "").lower() == "refresh"
+            if sent_on or (name in LOADING and not (picture or OWN_PATH.fullmatch(value))):
+                self.loads.append(value)
+            elif name == "style":
+                self.loads += _style_loads(value)
+        if "the credits" in self.open and tag not in self.PLAIN | {"a"}:
+            self.sound = False
         if tag not in self.NEVER_CLOSED:
             credits = tag == "section" and dict(attrs).get("data-page") == "credits"
             self.open.append("the credits" if credits else tag)
+
+    def handle_startendtag(self, tag, attrs):
+        # a browser takes no notice of the stroke, and the tag stays open
+        self.handle_starttag(tag, attrs)
+        self.sound = self.sound and tag in self.NEVER_CLOSED
 
     def handle_endtag(self, tag):
         tag = "the credits" if tag == "section" and "the credits" in self.open else tag
@@ -262,10 +304,14 @@ class _CreditsWords(HTMLParser):
                 pass
 
     def handle_data(self, data):
-        if "the credits" in self.open:
-            inside = self.open[self.open.index("the credits") + 1 :]
-            if inside and set(inside) <= self.PLAIN:
-                self.words.append(data)
+        if self.open and self.open[-1] == "style":
+            self.loads += _style_loads(data)
+        # `<!--<script>` in a script holds it open past its end
+        if self.open and self.open[-1] == "script" and "<!--" in data:
+            self.sound = False
+        around = set(self.open)
+        if self.sound and "the credits" in around and around <= self.FRAME | self.PLAIN:
+            self.words.append(data)
 
 
 def _addresses(text: str) -> Counter:
@@ -276,10 +322,14 @@ def _could_load(name: str, text: str) -> list[str]:
     """What in a client's file could reach the network. Whatever loads a thing from the web needs
     its address in an attribute, a style or a script, so an address is allowed only where it can
     load nothing: as plain words of a credit. One not found there is told, wherever it is."""
-    found = _addresses(html.unescape(text) if name.endswith(".html") else text)
+    loads = _style_loads(text) if name.endswith(".css") else []
     if name.endswith(".html"):
-        found -= _addresses("\n".join(_CreditsWords(text).words))
-    return sorted(found) + ["cdn"] * ("cdn" in text.lower())
+        page = _Page(text)
+        loads += page.loads
+        found = _addresses(html.unescape(text)) - _addresses("\n".join(page.words))
+    else:
+        found = _addresses(text)
+    return sorted({*found, *loads}) + ["cdn"] * ("cdn" in text.lower())
 
 
 def test_client_has_no_network_dependencies():
@@ -304,24 +354,51 @@ LOADS_IN_A_PAGE = {
     "an object": '<object data="https://example.org/a.svg"></object>',
     "a form": '<form action="https://example.org/"></form>',
     "a page sent on": '<meta http-equiv="refresh" content="0;url=https://example.org/">',
+    "a page sent on, backslashes": r'<meta http-equiv="refresh" content="0;url=\\example.org/">',
+    "a picture's own words in a frame": '<iframe src="data:image/svg+xml,%3Csvg%3E%3Cimage '
+    'href=%27https%3A%2F%2Fexample.org/a%27/%3E%3C/svg%3E"></iframe>',
     "a style in an attribute": '<p style="background:url(https://example.org/a.png)">x</p>',
     "a style in the page": "<style>p { background: url(//example.org/a.png) }</style>",
+    "a style in the page, backslashes": r"<style>p { background: url(\\example.org/a) }</style>",
+    "a style in an attribute, backslashes": r'<p style="background:url(\\example.org/a)">x</p>',
     "a script in the page": '<script>fetch("https://example.org/a")</script>',
     "a link": '<p><a href="https://example.org/">the source</a></p>',
     "a link's words": '<p><a id="x">https://example.org/</a></p>',
     "an attribute": '<p title="https://example.org/">x</p>',
     "an attribute in its escapes": '<img src="&#104;ttps://example.org/a.png">',
     "a comment": "<!-- https://example.org/ -->",
+    # a browser and Python's parser read these three apart
+    "a script closed in its own tag": '<script/>fetch("https://example.org/a")</script>',
+    "a style closed in its own tag": '<style/>@import "https://example.org/a.css";</style>',
+    "a script held open": '<script><!--<script></script>\nfetch("https://example.org/a")</script>',
+}
+# an address as a browser still reads it, in an attribute that loads
+WRITTEN = {
+    "no scheme, one name": "//example/a.png",
+    "three strokes": "///example.org/a.png",
+    "backslashes": r"\\example.org/a.png",
+    "a stroke and a backslash": r"/\example.org/a.png",
+    "a scheme and backslashes": r"https:\\example.org/a.png",
+    "a scheme and no strokes": "https:example.org/a.png",
+    "a tab in the scheme": "ht\ttps://example.org/a.png",
+    "a tab between the strokes": "/\t/example.org/a.png",
+    "a line's end in the scheme": "https\n://example.org/a.png",
+    "a space before it": " //example/a.png",
+    "capitals": "HTTPS://example.org/a.png",
 }
 LOADS_IN_A_STYLE = {
     "an import": '@import "https://example.org/a.css";',
     "an import by url": "@import url(//example.org/a.css);",
     "a picture": "p { background: url(https://example.org/a.png) }",
     "a font": '@font-face { font-family: x; src: url("https://example.org/a.woff2") }',
+    "backslashes": r"p { background: url(\\example.org/a.png) }",
+    "an import with no scheme, one name": '@import "//example/a.css";',
 }
 LOADS_IN_A_SCRIPT = {
     "fetch": 'fetch("https://example.org/a");',
     "fetch by the page's own scheme": 'fetch("//example.org/a");',
+    "fetch with no scheme, one name": 'fetch("//example/a");',
+    "fetch with no strokes": 'fetch("https:example.org/a");',
     "XMLHttpRequest": 'new XMLHttpRequest().open("GET", "https://example.org/a");',
     "WebSocket": 'new WebSocket("wss://example.org/a");',
     "EventSource": 'new EventSource("https://example.org/a");',
@@ -333,6 +410,16 @@ LOADS_IN_A_SCRIPT = {
     "an image": 'new Image().src = "https://example.org/a.png";',
     "a link": 'document.createElement("a").href = "https://example.org/";',
 }
+# a credit's plain words, in each kind of plain markup a list of sources could want
+CREDITED = (
+    "<p>{}</p>",
+    "<ul><li>{}</li></ul>",
+    "<table><tr><td>{}</td></tr></table>",
+    "<p>A source, <em>its name</em>, <code>{}</code></p>",
+    "<p>A source,<br><span>{}</span></p>",
+    "<blockquote><p><strong>{}</strong></p></blockquote>",
+    '<p>Kept <a href="/">here</a>: {}</p>',
+)
 CREDIT = "<h3>The weather's sources</h3>"
 FIRST_TAB = "<h3>Your game</h3>"
 
@@ -341,9 +428,10 @@ def test_each_way_of_loading_from_the_web_is_seen_and_a_credit_s_plain_words_are
     page = (CLIENT_DIR / "harbour.html").read_text(encoding="utf-8")
     assert page.count(CREDIT) == page.count(FIRST_TAB) == 1
     # each in the credits themselves, where a plain address is let stand
+    ways = LOADS_IN_A_PAGE | {f"an image, {k}": f'<img src="{v}">' for k, v in WRITTEN.items()}
     planted = {
         f"page: {way}": ("harbour.html", page.replace(CREDIT, plant + CREDIT))
-        for way, plant in LOADS_IN_A_PAGE.items()
+        for way, plant in ways.items()
     }
     for name, ways in (("style.css", LOADS_IN_A_STYLE), ("harbour.js", LOADS_IN_A_SCRIPT)):
         text = (CLIENT_DIR / name).read_text(encoding="utf-8")
@@ -359,10 +447,26 @@ def test_each_way_of_loading_from_the_web_is_seen_and_a_credit_s_plain_words_are
         .read_text(encoding="utf-8")
         .replace("</body>", words + "</body>"),
     )
+    # a script left open before the credits takes their words for its own
+    for way, opened in (
+        ("closed in its own tag", "<p><script/></p>"),
+        ("held", "<script><!--<script></script>"),
+    ):
+        planted[f"a script {way} before the credits"] = (
+            "harbour.html",
+            page.replace(FIRST_TAB, opened + FIRST_TAB).replace(CREDIT, words + CREDIT),
+        )
+    # and after one of the game's own no words are let stand, whatever they are
+    planted["plain words after a script"] = (
+        "harbour.html",
+        page.replace(CREDIT, '<script src="/client/log.js"></script>' + words + CREDIT),
+    )
     planted["a cdn"] = ("harbour.js", "var CDN = 1;")
     told = {way: " ".join(_could_load(name, text)) for way, (name, text) in planted.items()}
-    assert [way for way, what in told.items() if not re.search("example.org|cdn", what)] == []
-    assert _could_load("harbour.html", page.replace(CREDIT, words + CREDIT)) == []
+    assert [way for way, what in told.items() if not re.search("example|cdn", what)] == []
+    for markup in CREDITED:
+        credit = markup.format("https://example.org/a, https://example.org/b")
+        assert _could_load("harbour.html", page.replace(CREDIT, credit + CREDIT)) == [], markup
 
 
 def test_api_ship_and_state(client):
