@@ -104,7 +104,7 @@ It passes as it stands, on all 19 of its cases. Planted in the drawing, one at a
 
 ## 5. The rest
 
-- **Pins:** no digest and no count of lines is touched. The one figure changed in a test is the reef's, and the notes have it old beside new.
+- **Pins:** no digest and no count of lines is touched. The reef's step is the one bound changed, and the notes have it old beside new; the test of a covering bank asks three banks where it asked one.
 - **Served words:** `tests/test_in_world.py` passes. No model's name and no machine's path in the lines the commit adds.
 - **Planted on the game's side:** the coast's rule out, 11 fail; a rule five metres too greedy, 3 fail, the marks of Bas among them; the key's refusal out, 9 fail; the nameless chase left as it was, 1 fails.
 
