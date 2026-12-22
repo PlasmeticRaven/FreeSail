@@ -1,6 +1,36 @@
 PASS WITH FINDINGS. **I see no reason not to try one real seat on this line.** No must.
 
+**Point 8, the way out sent beside a held call: the bridge did not lose or double one in anything I tried. The two failures were the tests' own clock, and I have made them happen. It does not change the verdict.** It is answered next, since the lead asked for it first.
+
 Fourth reading: the stage `04cd04ff`, the seven commits `eb5142c6..4109b810`. **No command-line agent program of any maker was started.** Stand-ins named `claude` and `codex` were first on the path and in the home folder, and their mark was never written. Windows was read and not run. Line numbers are the stage's.
+
+## 8. A way out sent beside a held call
+
+**What failed, and why.** Each of the two tests holds the `stand_by` at a barrier of 20 seconds (`tests/test_mcp_server.py:1703`), and *inside* that time it sails the ship a whole glass, sends the way out and has the game saved. Alone, such a test takes six to ten seconds here. On a loaded machine it passes twenty. The held call then gives up inside the test ("the test never let the held poll go"), and the test fails.
+
+| Barrier | Machine | The two tests' three cases |
+|---|---|---|
+| 20 s, as written | twelve busy loops beside them, four processors | **all three fail**: "the held call never reached its first poll", `KeyError: 'r'`, "assert (False)" |
+| 300 s, nothing else changed | the same load, at the same time | **all three pass**, taking 42 to 62 s |
+| 4 s and 1 s | light | the same kinds of failure, in these and their neighbours |
+
+All OBSERVED. The lead's failing lines were not kept, so that these are the same failures is INFERRED: the same two tests, the same kind of load.
+
+**The bridge itself, with no barrier.** A held `stand_by`, the turn opening on one thread and the way out sent on another at a random moment: before the turn, while the game was opening it, just after. The ways out were `opt_out` with and without a reason, and the token in a note and in a `stand_by`. 304 times on a loaded machine:
+
+- released every time, one leaving kept each time, no turn left open;
+- 273 times the held call was still held, and it was given the ending;
+- 31 times the held call had already returned with its turn before the way out was sent, and the way out was taken as an ordinary call.
+
+An earlier 180 seconds of the same showed no way out lost either; I threw its counts away because my own counter was wrong.
+
+**At once?** Yes, but for the game's own lock. The slowest answer took 3.95 s, while my probe was sailing five minutes of the ship's time in one piece under that lock. No way out waited for the held call.
+
+**The one crossing there can be.** After the held call has looked for the last time and while it writes its answer, a way out can still go past it. I forced that instant. The way out was taken in 0.01 s, with one leaving; the held call then said "Your turn is open", which was by then untrue; the next call of any kind was told that the station is released; a second `opt_out` was told that the leaving is already kept. The model has left and has been told so. The stale line harms nothing, though the bridge could look once more.
+
+**Should: the tests.** They should promise what the bridge promises, and no speed of sailing. *Mend:* sail the glass before the barrier is counted, or stand by for five minutes and not for a glass; let the barrier be several minutes, since it exists only to stop a hang; and have a held call that gives up say so, in place of `KeyError: 'r'`.
+
+**And one thing found beside it, which widens Should 1 below.** `opt_out` with an argument it does not take (`why`) leaves at once when sent beside a held call, and does **not** leave when it is the model's own turn, at a *station* as well as in the consent conversation: "opt_out does not take why; it takes reason, final." (OBSERVED). The model is told, and the next right call leaves; the program also shows the model the tool's proper arguments. So I do not make it a must. But a way out should not turn on an argument's name, and I would mend it next.
 
 ## In plain words
 
@@ -16,7 +46,7 @@ None.
 
 ## Should (none holds up the real seat)
 
-1. **`opt_out` with a wrong argument does not leave.** `freesail/agents/consent.py`, the settling of a turn; the refusal is from `freesail/agents/tools.py:2121`. OBSERVED: `opt_out` with `why: "no"` was answered "opt_out does not take why; it takes reason, final.", and the conversation stayed open. The second, right call left. This is older than these commits, and the model can call again at once. But the same call sent out of turn *does* leave (`leaving_in` asks only for the tool's name), and a withdrawal should not hang on an argument's name. *Mend:* in the consent conversation, a call named `opt_out` leaves whatever its arguments.
+1. **`opt_out` with a wrong argument does not leave.** `freesail/agents/consent.py`, the settling of a turn; the refusal is from `freesail/agents/tools.py:2121`. OBSERVED: `opt_out` with `why: "no"` was answered "opt_out does not take why; it takes reason, final.", and the conversation stayed open. The second, right call left. This is older than these commits, and the model can call again at once. But the same call sent out of turn *does* leave (`leaving_in` asks only for the tool's name), and a withdrawal should not hang on an argument's name. The same is so at a station, in the model's own turn (point 8). *Mend:* a call named `opt_out` leaves, whatever its arguments.
 2. **`CONSENT_CALL_NO_ANSWER` (`consent.py:197`) should name the tool that leaves.** It says "or leave with the token". At this door the tools are `answer` and `opt_out`, so say "or leave, with opt_out where you have it or with the token". The reminder has the same gap.
 3. **Asked too often.** Three of these, then the reminder: a model that only ever miscalls is put the question four more times before silence is recorded (OBSERVED: the fifth wrong call closed it). Before, it was once. One such sentence and then the reminder would tell the truth and ask less. Your judgement; I would take one, or two at the most.
 
@@ -99,6 +129,6 @@ Untouched. OBSERVED: 22,400 made reports, every mixture of right and wrong model
 
 - Any real program, and what it does at each of these roads.
 - Windows: the job, `terminate`, the launcher that showed the fault on the owner's machine. I did not reproduce that fault; I read its cause and the mend, and both hold together.
-- `test_mcp_server.py` and the rest of the suite on this stage. Python 3.11; mine was 3.13.
+- The whole of `test_mcp_server.py` on this stage: I ran its 21 tests of ways out, withdrawals and handing over (all passed, alone on the machine), and those of point 8 many times more. The rest of the suite. Python 3.11; mine was 3.13.
 
 **At the real seat, watch:** that the name on the model's messages is, letter for letter, the one in the first report; what kinds of place the report gives for the built-in parts; and that the pane ends with the account and then the closing line. If anything looks wrong, press stop first and read afterwards.
