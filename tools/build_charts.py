@@ -256,9 +256,12 @@ SOURCES: dict[str, dict[str, Any]] = {
         "licence": "public-domain-by-age",
         "licence_text": "docs/references/licences/period-works.md",
         "attribution": (
-            "The period features and patches are transcribed from the charts and pilots "
-            "named in data/charts/features and data/charts/overrides, out of copyright by "
-            "their age; their scans are not distributed here."
+            "The features and harbour patches are set down by hand, most of them from the "
+            "period charts and pilots named in data/charts/features and data/charts/overrides, "
+            "which are out of copyright by their age; their scans are not distributed here. "
+            "Some, most of them lights, rest wholly or partly on present-day pages: "
+            "Wikipedia's, Trinity House's, the Lighthouse Directory's and the Maritime "
+            "Archaeology Trust's. Their terms have not yet been gone through."
         ),
         "datum": "each work's own, as each patch says",
         "home": "docs/references/Charts.md",

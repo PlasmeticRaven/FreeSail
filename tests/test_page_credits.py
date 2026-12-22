@@ -6,13 +6,15 @@ the land's height model among them, with the period's charts and pilots. The har
 carries their words (`game.chart_sources`, the manifest's `attribution`; nudge 241, B2: the
 chart itself, 3.9 MB, is never fetched for a sentence), and the harbour's sixth tab, `credits`,
 sets them down whole, as text, with the game's own notices; nothing of them stands on the
-ship's page while she sails. The tab is a button among the harbour's tabs, reached by the
-keyboard as they are, with a focus that can be seen. A game with no chart says so, whether she sails the open plane
-or has a position and no chart region (A1); with no game in play the tab says that (B1); and in
-both it names the sources all the same, since the charts built from them go with the game
-(carried fault 179; `tests/test_credits.py` holds, with no browser, that none is left out); the
-words follow the game begun or ended with the tab left open (B4); and a failure to read them is
-said in the game's words and asked again by opening the tab again, never in the machine's (A2).
+ship's page while she sails.
+
+The tab is a button among the harbour's tabs, reached by the keyboard as they are, with a
+focus that can be seen. A game with no chart says so, whether she sails the open plane or has
+a position and no chart region (A1); with no game in play the tab says that (B1); and in both
+it names the sources all the same, since the charts built from them go with the game (carried
+fault 179; `tests/test_credits.py` holds, with no browser, that none is left out); the words
+follow the game begun or ended with the tab left open (B4); and a failure to read them is said
+in the game's words and asked again by opening the tab again, never in the machine's (A2).
 
 The game's own server is started on a local port and its harbour opened in the Chromium that
 Playwright finds (the pre-installed browser; no download is ever made here). Skipped cleanly

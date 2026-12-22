@@ -17044,8 +17044,11 @@ sources:
     licence: public-domain-by-age
     licence_name: out of copyright by their age
     licence_text: docs/references/licences/period-works.md
-    attribution: The period features and patches are transcribed from the charts and pilots named in data/charts/features
-      and data/charts/overrides, out of copyright by their age; their scans are not distributed here.
+    attribution: 'The features and harbour patches are set down by hand, most of them from the period
+      charts and pilots named in data/charts/features and data/charts/overrides, which are out of copyright
+      by their age; their scans are not distributed here. Some, most of them lights, rest wholly or partly
+      on present-day pages: Wikipedia''s, Trinity House''s, the Lighthouse Directory''s and the Maritime
+      Archaeology Trust''s. Their terms have not yet been gone through.'
     datum: each work's own, as each patch says
     home: docs/references/Charts.md
     used_for:
@@ -17073,9 +17076,11 @@ attribution: 'The chart''s data are not for navigation. GEBCO Compilation Group 
   changed here: selected gauges'' constants interpolated between the gauges. Shom, 2025. Références Altimétriques
   Maritimes, https://dx.doi.org/10.17183/MAREE_COURANTS_RAM (the RAM, 2025 edition), last updated 6 June
   2024 by its record in Shom''s catalogue, Licence Ouverte 2.0; changed here: the French gauges'' mean
-  levels taken for the tide. The period features and patches are transcribed from the charts and pilots
-  named in data/charts/features and data/charts/overrides, out of copyright by their age; their scans
-  are not distributed here.'
+  levels taken for the tide. The features and harbour patches are set down by hand, most of them from
+  the period charts and pilots named in data/charts/features and data/charts/overrides, which are out
+  of copyright by their age; their scans are not distributed here. Some, most of them lights, rest wholly
+  or partly on present-day pages: Wikipedia''s, Trinity House''s, the Lighthouse Directory''s and the
+  Maritime Archaeology Trust''s. Their terms have not yet been gone through.'
 notes:
   checked_on: 2026-09-30
   checked_from: the build machine's network, through its proxy (a browser was not to be had)

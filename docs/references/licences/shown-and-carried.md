@@ -27,9 +27,11 @@ no right to a logo, and none is used).
 | **SHOM HOMONIM** (Licence Ouverte 2.0; `licence-ouverte-2.0.md`) | Not in the data: named in the build and not fetched. Were it used, it would ask that the source and the date of its last update be mentioned. | | Nothing is shown today, as nothing is used. |
 | **SHOM-IGN Histolitt** (`shom-ign-histolitt.md`) | Not in the data: named and not fetched. Were it used, "© IGN-Shom 2009" would be shown. | | Nothing is shown today, as nothing is used. |
 
-**The period charts and pilots** the features and patches are transcribed from are a source of
-their own in the manifest (`period_charts_and_pilots`), out of copyright by their age
-(`period-works.md`), and named in the attribution's last sentence. Their scans are not
+**The period charts and pilots** most of the features and patches are transcribed from are a source
+of their own in the manifest (`period_charts_and_pilots`), out of copyright by their age
+(`period-works.md`), and named in the attribution's last sentences, which name too the present-day
+pages that some of the features rest on, and say that those pages' terms have not yet been gone
+through. Their scans are not
 distributed, and the facts read from them are not licensed matter (`docs/references/Charts.md`:
 "the image is licensed; the facts on it are not"). So each source named in the manifest has
 its licence named there, and a test checks it of each.
@@ -40,11 +42,25 @@ REDMAR reports, whose terms restrict their reuse (`puertos-del-estado.md`), and 
 the tides are from works the repository names where it uses them. The credits tab and the
 download's notice say so.
 
+**Not credited yet: Météo-France's days of gusts at Ushant.** The Channel's rows in
+`data/weather/climatology.yaml` hold, for each month, the days with a gust of 31 and of 54 knots
+(`ushant_gust31_days`, `ushant_gust54_days`), from Météo-France's climate sheet for Ouessant-Stiff
+(station 29155005, its winds of 1995 to 2020, the edition of 6 June 2025). Neither the credits tab
+nor the download's notice names it. Its terms, read 2026-12-22, contradict each other:
+- **the sheet's own foot** forbids it: "La vente, redistribution ou rediffusion des informations
+  reçues en l'état ou sous forme de produits dérivés est strictement interdite sans l'accord de
+  METEO-FRANCE";
+- **Météo-France's record of the same sheets on data.gouv.fr** ("Fiches climatologiques") gives them
+  under the Licence Ouverte 2.0 (`licence-ouverte-2.0.md`), which allows reuse where the source and
+  the date of its last update are named.
+
+Whether to credit them or to take them out is the owner's to say (carried fault 202).
+
 **CC BY 4.0's items "if supplied"** (section 3(a)(1)(A)): the licensee retains, where the
 licensor supplied them with the material, (i) the creator's identification and the attribution
 the licensor asks for, (ii) a copyright notice, (iii) a notice that refers to the licence, (iv) a
 notice that refers to the disclaimer of warranties, and (v) a URI or hyperlink to the material,
-as far as reasonably practicable. For EMODnet and TICON:
+as far as reasonably practicable. For EMODnet, TICON and the wind indices:
 - **(i)** the citation each asks for, kept in the attribution word for word;
 - **(ii) and (iv):** the records kept here of what each supplies (its citation, in the manifest
   and `docs/references/Charts.md`) hold no copyright notice and no disclaimer of its own; were

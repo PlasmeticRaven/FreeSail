@@ -197,6 +197,32 @@ def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, 
     assert [w for w in WIND if w not in notice] == []
 
 
+# the present-day pages some of the chart's features rest on (carried fault 199), by the word a
+# feature's file has for each
+PAGES = {
+    "Wikipedia's": r"encyclopa?edia|wikipedia",
+    "Trinity House's": r"Trinity House, '",
+    "the Lighthouse Directory's": r"Lighthouse Directory",
+    "the Maritime Archaeology Trust's": r"Maritime Archaeology Trust",
+}
+
+
+def test_the_tab_says_which_present_day_pages_the_features_rest_on(manifest):
+    """The period works' clause claimed every feature for them. It names each present-day page
+    the features' files cite, and no page they no longer do."""
+    folder = ROOT / "data" / "charts" / "features"
+    files = "\n".join(p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.yaml")))
+    cited = "\n".join(x for x in files.splitlines() if not x.startswith("#"))
+    words = manifest["sources"]["period_charts_and_pilots"]["attribution"]
+    for page, pattern in PAGES.items():
+        assert bool(re.search(pattern, cited)) == (page in words), page
+    assert "most of them from the period charts and pilots" in words
+    assert "Their terms have not yet been gone through." in words
+    # the licence's note quotes the clause as it is shown
+    note = (LICENCES / "period-works.md").read_text(encoding="utf-8")
+    assert words in " ".join(note.split())
+
+
 def test_no_licence_note_says_the_credits_are_unbuilt_or_that_the_manifest_has_every_source():
     """The notes the download carries, the manifest's head and the tab's own words claim no more
     than is so: the credits tab stands, and one source of the tides is in no manifest yet."""
