@@ -1217,6 +1217,16 @@ def _ship(world: Any, body: str) -> tuple[str, dict[str, Any]]:
                 read_intent(world, im.group("words"))
             except ValueError as e:
                 refused = str(e)
+            # a plan across the land is refused as at a ship's making (carried fault 170: she took
+            # the intent and sailed over the Bolt Tail), before anything of hers is changed
+            asked = vessel.brain
+            if asked is None:
+                asked = FarCaptain(world, vessel, im.group("words"), free=True)
+            crossing = "" if refused else asked.refuses(im.group("words"))
+            if crossing:
+                raise WorldOrderError(
+                    f"{vessel.name}'s plan {crossing}; give her a way by marks (via)"
+                )
             try:
                 vessel.warning = ""  # the guard's word on her goal's legs: her captain plans anew
                 if vessel.brain is None:

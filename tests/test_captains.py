@@ -196,7 +196,7 @@ def test_the_planner_joins_the_ports_tracks_and_the_common_track_by_the_iroise()
     assert C.plain_position(Position(48.275, -4.8)) == "48 16.5 N 4 48.0 W"
 
 
-def _channel(region: str, lat: float, lon: float):
+def _channel(region: str, lat: float, lon: float, ports: tuple[str, ...] = ()):
     sc = Scenario(
         start_time=datetime(1805, 6, 12, 10, 0),
         wind_from_deg=270.0,
@@ -205,7 +205,7 @@ def _channel(region: str, lat: float, lon: float):
         variability=0.0,
         position={"lat_deg": lat, "lon_deg": lon},
         region=region,
-        ports=[],
+        ports=list(ports),
     )
     return make_world(7, FRIGATE, sc)
 
@@ -282,6 +282,102 @@ def test_fault_168_the_frigate_off_the_lizard_bound_among_the_rocks_of_beniguet(
     marks, refused = _way(w, Position(49.8, -5.3), Position(48 + 20 / 60, -(4 + 50 / 60)))
     assert marks and len(set(marks)) == len(marks), marks
     assert refused == "", (marks, refused)
+
+
+BOLT_TAIL_LEG = "crosses the land on the leg to 50 19.48 N 3 28.33 W"
+
+
+def _hope_off_the_lizard():
+    """A merchant brig at far detail off the Lizard, bound up Channel for a place at sea, the
+    player's ship sixty miles to the westward of her."""
+    w = _channel("channel-west", 49.0, -6.4, ("plymouth", "dartmouth"))
+    e = w.world_order(
+        'ship: a merchant brig "Hope" of Britain at 49 48 N 5 18 W, bound for 49 30 N 4 30 W, '
+        "intent: bound for 49 30 N 4 30 W [reason: the test]",
+        "the test",
+    )
+    assert e.data["result"] == "done", e.text
+    w.run(120)
+    v = w.sea_vessels.find("Hope")
+    assert v.crew is None and v.brain is not None
+    return w, v
+
+
+def test_fault_170_a_far_ship_told_a_passage_across_the_land_is_refused_and_keeps_her_own():
+    """Carried fault 170 (the lead's ruling of 21 December, 23:02 UTC): a ship at sea told
+    `intent bound for Dartmouth`, whose plan crosses the land by the Bolt Tail, is refused in
+    the words of her making, and keeps the intent and the plan she had. OLD: she took it, and
+    in her fourteenth hour sailed over the land."""
+    w, v = _hope_off_the_lizard()
+    intent, plan = v.brain.intent.words, list(v.plan)
+    e = w.world_order('ship "Hope": intent bound for Dartmouth [reason: the test]', "the test")
+    assert e.data["result"] == "refused"
+    assert f"Hope's plan {BOLT_TAIL_LEG}; give her a way by marks (via)" in e.text, e.text
+    assert v.brain.intent.words == intent and v.plan == plan
+    # a way that keeps off the land is taken
+    e = w.world_order(
+        'ship "Hope": intent bound for Dartmouth via Start Point [reason: the test]', "the test"
+    )
+    assert e.data["result"] == "done", e.text
+
+
+def test_fault_170_a_far_captain_never_sails_a_plan_across_the_land():
+    """The same passage laid by her own captain, whoever gave it him (a set's goal, a prize's
+    port): she stands off and on in open water, says so once in her own log, and in a day is
+    never on the land. OLD: over the Bolt Tail, thirty-eight metres above the sea."""
+    w, v = _hope_off_the_lizard()
+    v.brain.set_intent("bound for Dartmouth")
+    assert v.brain._plan() == BOLT_TAIL_LEG
+    assert [leg[0] for leg in v.plan] == ["to", "to"] and v.cycle, v.plan
+    v.brain._plan()
+    said = [text for _t, text in v.story if "No way found round the land" in text]
+    assert len(said) == 1 and BOLT_TAIL_LEG in said[0], v.story
+    for _ in range(24):
+        w.run(3600)
+        assert not v.done and w.chart.coast_distance(v.position)[0] > 5.0 * 1852.0, v.position
+
+
+def test_fault_170_a_far_captain_sails_on_by_the_rest_of_the_plan_she_had():
+    """A plan laid afresh in the middle of a passage (as a ship sinks to far detail), from a
+    place whose new plan crosses the land: she sails by what is left of the plan she had,
+    where that keeps off it."""
+    w, v = _hope_off_the_lizard()
+    e = w.world_order(
+        'ship "Hope": intent bound for Dartmouth via Start Point [reason: the test]', "the test"
+    )
+    assert e.data["result"] == "done", e.text
+    w.run(120)
+    rest = v.plan[1:]
+    assert rest and rest[0][0] == "to"
+    v.brain.intent.via = ()  # her new plan is now the one that crosses, for the same words
+    assert v.brain._plan() == ""
+    assert v.plan[-1] == ("anchor", "dartmouth") and v.plan[0][0] == "to", v.plan
+    from freesail.world.ships import land_crossing
+
+    assert land_crossing(w, v.position, v.plan) == ""
+
+
+def test_fault_170_the_games_captain_does_not_run_her_ashore_by_the_bolt_head():
+    """Carried fault 170, the player's ship under the game's captain, bound for Dartmouth from
+    the westward: off the Bolt Tail, where the course for the next mark crosses the land close
+    ahead, he lays his plan afresh once, finds no way round, says so once and what he wants,
+    and she stands off. Tried again from the offing, the way round the Start is plain and he
+    takes it. OLD: he said the line crossed the land about the Bolt Head, went about off it
+    twice, shaped the same course again and struck at five and a half knots, 3 h 46 min after
+    the order."""
+    w = _channel("channel-west", 50.12, -4.10, ("plymouth", "dartmouth"))
+    e = w.world_order("captain: intent bound for Dartmouth [reason: the test]", "the test")
+    assert e.data["result"] == "done", e.text
+    w.run(6 * 3600)
+    assert not [x.text for x in w.log if x.kind == "ship.aground"]
+    plans = [x for x in w.log if x.kind == "captain.plan"]
+    said = [x for x in plans if "finds no way round" in x.text]
+    assert len(said) == 1 and "50 19.48 N 3 28.33 W crosses it close ahead" in said[0].text
+    assert "She stands off, and wants a course or a mark to pass by" in said[0].text
+    found = [x for x in plans if x.tick > said[0].tick]
+    assert len(found) == 1 and w.captain.legs, [x.text for x in plans]
+    planner, legs = C.Planner(w), w.captain.legs[w.captain.leg_i :]
+    assert planner.keeps_off_the_land(w.position, legs), [lg.words for lg in legs]
 
 
 # -- the captain holds the ship on an intent alone ---------------------------------------

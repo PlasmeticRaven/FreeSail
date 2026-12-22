@@ -142,6 +142,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for w in ("225.0", "135.0", "0.0")
         ),
         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
+        # carried fault 170's guards: the game's captain six hours off the Bolt Head (about
+        # 20 s on the cloud's machines) and a far ship standing off and on for a day (35 s)
+        "test_captains.py::test_fault_170_the_games_captain_does_not_run_her_ashore_by_the_bolt_head",
+        "test_captains.py::test_fault_170_a_far_captain_never_sails_a_plan_across_the_land",
         # carried fault 142's guard, its slow half: each census world the extra stores'
         # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
         "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",

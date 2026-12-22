@@ -1850,10 +1850,9 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
             # lying in a port (the world's business, package 43b): her plan goes out by
             # the port's track, as a ship's that sails from it does
             vessel.brain._departing = str(spec["departing"])
-        vessel.brain._plan()
+        crossing = vessel.brain._plan()
         if vessel.warning:
             raise ValueError(vessel.warning)
-        crossing = land_crossing(world, vessel.position, vessel.plan)
         if crossing:
             # the far-detail guard (spec M6 §19): a captain's plan across the land is
             # refused at her making, not sailed

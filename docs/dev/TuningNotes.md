@@ -47201,3 +47201,10 @@ These are for the lead's reader to pass.
 - **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
 - **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
 
+**Carried fault 170's guards (the lead's ruling of 21 December, 23:02 UTC; report `docs/design/Report-CarriedFault170.md`, section 5):**
+- **The far ship:** `FarCaptain._plan` sails no plan that crosses the land (`ships.land_crossing`, the guard of her making). A ship on the sea told such a passage is refused and keeps her own (`FarCaptain.refuses`).
+- **The game's captain:** `Captain._land_in_the_way` reads the next `NO_WAY_OFFING_NM` (6 miles) of his course every ten minutes. He lays the plan afresh once, then says he finds no way, keeps an offing (`NO_WAY_ROOM_NM`, 10 miles of water about her) and tries again every hour.
+- **Judgements:** the six miles are the doctrines' `lee_shore_nm`; the ten are a night's drift at a knot; the ten minutes, the hour and the 75 degrees off the wind are plain choices, and nothing was tuned to them.
+- **One shipped run moves, `blockade.yaml` from tick 11,400** (old beside new in the report). The player's log is the same to 48 hours, digest for digest.
+- **One pin moved, for the lead's reader to pass:** truth 7-154, the blockade's goal restored at tick **37920** on the trunk, **37800** with the guard. The Naiad has gone round the ground off Ushant and not over it, so she is five miles farther south when the gale goes down, and the wind there is down to 28 knots two minutes sooner (28.0 at tick 37800, 28.2 where the trunk has her). Everything else that truth pins stands (blown off 11400, lights 38640, the Hortense out 43200, the Nimble on her station).
+

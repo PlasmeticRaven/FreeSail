@@ -1,4 +1,4 @@
-# Carried fault 170: the planner refuses passages the water allows (measured first, nothing built)
+# Carried fault 170: the planner refuses passages the water allows (measured first; the guards built, the search after the gate)
 
 Asked by the lead on 21 December, 21:46 to 21:59 UTC, of package 134's builder. Everything here is on the trunk's code and chart, on Python 3.11, by `Planner.legs_for` and `ships.land_crossing`. The scripts are outside the repository.
 
@@ -96,3 +96,79 @@ The third, on a hundred refused lines drawn from each of the four regions, found
 **My advice for milestone 8a's gate:**
 - **Before it:** the far ship's guard. A ship sailing over Devon is the plainest thing a player could see, and the guard is small.
 - **The search:** also before it if the pins allow. Dover and the Downs, Gibraltar, Malaga and Dartmouth are places the owner will send a ship, and the game's captain goes ashore on the way to one of them.
+
+## 5. The guards, built (the lead's ruling of 21 December, 23:02 UTC)
+
+The lead ruled the two guards in before the gate and the search after it, in a hash of its own.
+
+### The far ship
+
+- **Told a passage across the land, she is refused** in the words of her making ("Hope's plan crosses the land on the leg to 50 19.48 N 3 28.33 W; give her a way by marks (via)"), and keeps the intent and the plan she had. It is asked before anything of hers is changed (`FarCaptain.refuses`).
+- **However she comes by it, she does not sail it.** `FarCaptain._plan` reads the guard of her making. It is met when a set's goal is given her, when she weighs, or when her plan is laid afresh in the middle of a passage. Then, in this order:
+  1. for the same passage, she sails by what is left of the plan she had, where that keeps off the land;
+  2. at an anchor, she stays there;
+  3. at sea, she stands off and on between two marks a league apart in the nearest open water, says once in her own log that she wants a mark to pass by, and **tries the passage again every hour from there**.
+- *Why not lie to:* a far ship lying to drives a knot to leeward and never takes the ground, so in time she would drive over the land. Going to and fro she stays where there is water.
+
+### The game's captain of the player's ship
+
+- **What he does.** Every ten minutes he reads the next six miles of his course against the chart, from the account. Where it crosses the land he lays his plan afresh once, from where she is. If the land comes ahead again on the same leg, he says once: "Captain Bowen finds no way round the land, bound for Dartmouth: by the chart the course for 50 19.48 N 3 28.33 W crosses it close ahead. She stands off, and wants a course or a mark to pass by ('via <a headland or a position>')."
+- **Then she keeps an offing.** Within six miles of the land she sails out to the nearest water with ten miles about her, water she can lay for before any she must beat to, and is brought to there. She does so again whenever the land comes within six miles.
+- **He tries the passage again every hour from the offing**, and takes it where no leg crosses the land.
+- **What that gives at Dartmouth:** he says it at 3 h 06 min, stands out, finds the way round the Start at 4 h 46 min, and she is in port, anchored in the Range, at 12 h 50 min. On the trunk she is ashore at 3 h 46 min.
+
+**What I tried first and dropped, with the reasons:**
+- **Heaving to alone.** She forereached north with the stream and took the ground off Plymouth nine hours later. *The captain under a free intent does just this* (`Captain._free`: hove to, and nothing after). It is the same danger, on the trunk today, and is not mended here.
+- **Refusing at the plan instead of at the land.** It would have stopped ships that sail today: the shipped course from Falmouth to Funchal at its start, since its last leg, a thousand miles on, crosses Madeira; and a shipped merchantman bound for Brest.
+- **Reading it inside a port's water.** Two shipped merchantmen in Plymouth Sound and Carrick Road, with land all round them, were stopped. Nothing is read within a port's outer road and a mile.
+- **Standing off without trying again.** In the shipped blockade the Naiad, ordered from her station off Ushant to Torbay in the gale, would never have got there.
+- **Reading it while she beats or claws off.** A ship beating does not stand along the line, and has her captain's rules of the lee shore. Read there, it moved the pinned trial of the gale with sea room (`tests/test_captain_trials.py`, 1,749 lines of log to 1,774) and laid her an 84-mile plan off Molène that she did not need. It is read on passage alone, and that trial stands at its pin.
+
+**Larger than a few dozen lines:** some 330 in the code, a third of them words. So the small hash was named without them, as the lead's message provided, and they come as the next.
+
+### Measured over the shipped runs
+
+All 49 scenarios and all 17 regatta courses, six hours each or a course's limit, with every act of either guard recorded:
+- **One act in the 66 runs: the Naiad's, in `data/scenarios/blockade.yaml`.** The other 65 have the same planner calls and the same plans as the measure of 18 December, run for run.
+- At a world's making the business tries passages that cross the land and is refused them, as before. The draw is untouched, since the guard of a ship's making is the one it was.
+
+**The run that moves, declared: `blockade.yaml`, from tick 11,400.** The Naiad, commanding the squadron off Brest, is ordered to Torbay as the gale comes on. Both trees are the same to that tick (48 24.7 N 5 02.7 W, two miles south-east of Ushant).
+
+| Tick | The trunk | With the guard |
+|---|---|---|
+| 11,400 | plan by 48 31.0 N 5 01.8 W, a leg that crosses the ground by Ushant | no way found; stands for open water to the south-west |
+| 14,400 | 48 31.6 N 5 01.1 W, past the isle | 48 24.9 N 4 56.0 W |
+| 15,000 | | tried again: by 48 26.8 N 4 53.5 W and the Four |
+| 21,600 (six hours) | 48 43.0 N 4 49.6 W | 48 37.8 N 4 47.1 W |
+| 32,400 | 49 02.2 N 4 30.7 W | 48 57.3 N 4 29.2 W, five miles astern of the other |
+| 37,920 / 37,800 | the gale over, recalled to the station | the same, two minutes sooner |
+| 43,200 (twelve hours) | 49 20.4 N 4 22.8 W | 49 15.6 N 4 22.3 W |
+
+*What is not good in it:* in that hour she beats among the rocks east of Ushant, a cable or two from the ground at the nearest. No open water lay where she could reach it without beating. A far ship does not take the ground, and she never crosses it.
+
+**Carried to 48 hours, old beside new:**
+- **The player's own ship is the same to the last line.** The Amazon's log is 2,349 lines with one digest on both trees at 48 hours (`5ae3d851847556ec`), and at every six hours between.
+- **Where each ends at tick 172,800:** the Naiad 49 51.3 N 5 02.5 W on the trunk, 49 50.2 N 5 01.4 W with the guard, 1.3 miles apart, on the same business; the Nimble in her wake on both, 49 51.1 N 5 02.2 W and 49 49.8 N 5 01.1 W. The Hortense and the Amazon end where they did.
+- **One pin moves, by two minutes:** truth 7-154 (`tests/test_known_truths.py`), "the goal restored at **37920**", is **37800**. The squadron is recalled when the wind where the Naiad is has gone down to 28 knots. Five miles farther south it is there two minutes sooner (measured at tick 37,800: 28.0 knots where the guard has her, 28.2 where the trunk has her). **The rest of that truth stands unmoved:** blown off at 11400; the night lights at 38640; the Hortense out at 43200; the Nimble 33 m from her station at the gale's end and 19 m at the day's (34 and 18 on the trunk; a cable allowed); the Amazon hove to through the gale and keeping her station after. *For the lead's reader to pass.*
+- **The other days carried to 48 hours have no act of either guard, and so do not move:** `gate-4c-day`, `gate-5a-day`, `gate-5b-passage`, its thick and its schooner's, `merchant-passage`, `merchant-intent`, `naval-cruise`, `first-passage`, `bona`, `convoy` and `convoy-six`, each played by its own book.
+
+### What is said, word for word
+
+- The game's captain, in the ship's log: "Captain Bowen finds no way round the land, bound for Dartmouth: by the chart the course for 50 19.48 N 3 28.33 W crosses it close ahead. She stands off, and wants a course or a mark to pass by ('via <a headland or a position>')."
+- The reasons with his orders, after it: "the land near: to stand off it"; "off the land, and no way found round it"; "no way found round the land"; "a way found round the land".
+- To whoever tells a far ship: "Hope's plan crosses the land on the leg to 50 19.48 N 3 28.33 W; give her a way by marks (via)". These are the words of her making, unchanged.
+- In a far ship's own log: "No way found round the land, bound for Dartmouth: the plan crosses the land on the leg to 50 19.48 N 3 28.33 W. She stands off and on and wants a mark to pass by." At an anchor: "She stays at her anchor and wants a mark to pass by."
+
+### The truths (`tests/test_captains.py`, `test_fault_170_*`)
+
+| Truth | On the trunk |
+|---|---|
+| A far ship told the passage is refused, keeps her own, and takes it by way of Start Point | fails: she takes it |
+| A far captain who comes by such a plan stands off and on, says so once, and in a day is never within five miles of the land | fails |
+| A plan laid afresh for the same passage: she sails by the rest of the plan she had | fails |
+| The game's captain off the Bolt Head: never aground in six hours, the line said once, and then a way found from the offing that keeps off the land | fails: she takes the ground |
+
+### Found on the way
+
+- **St Malo's own track crosses the land on the chart**, both ways: "crosses the land on the leg to 48 41 N 2 05 W" out, and "48 40 N 2 04 W" in. It is the one port of the 127 whose tracks do (215 tracks read). By the guard of her making, no far ship can be made bound there or out of there. For the chart session.
+- **The way tried again from the offing cures some of the seventeen by itself**, since a line that is foul from under the land is often plain from ten miles out. It is no substitute for the search: it finds a way only where one straight look from the offing serves.
