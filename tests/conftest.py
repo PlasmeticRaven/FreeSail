@@ -1163,9 +1163,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_shorten_sail_refusal.py::test_a_tartanes_mizen_comes_in_before_her_jib_and_she_is"
         "_not_brought_up_aback",
         # the second look's roads over the storm line, her last head sail forward kept, 2026-12-22
-        "test_shorten_sail_refusal.py::test_her_last_sail_forward_stays_beside_the_storm_staysail"
-        "_till_what_stands_abaft_is_in",
-        "test_shorten_sail_refusal.py::test_a_fore_staysail_left_on_her_at_its_limit_is_taken_in"
+        "test_shorten_sail_refusal.py::test_her_last_jib_stays_beside_the_storm_staysail_till_what"
+        "_stands_abaft_is_in",
+        "test_shorten_sail_refusal.py::test_her_last_staysail_forward_gives_place_to_the_storm"
+        "_staysail",
+        "test_shorten_sail_refusal.py::test_a_last_jib_already_drum_tight_is_not_said_to_come_in"
         "_before_it_goes",
         "test_shorten_sail_refusal.py::test_the_storm_canvas_goes_up_as_ever_while_she_comes_to",
         "test_shorten_sail_refusal.py::test_over_the_storm_line_her_last_sail_forward_waits_for"
