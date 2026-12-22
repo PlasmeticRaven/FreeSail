@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 14:24 UTC (The primer's 1e169901 passes its reader with no must; three shoulds for one small commit more: the refused lines of chapter 6 first, the check failing on work belayed, a clause in chapter 24. The credits are on the trunk since 14:23.) Nudge number: 384.
+Latest note: 2026-12-22, 14:29 UTC (THE CHART's TIP WITH THE CREDITS IN IS d6db3ae3 on claude/charts: the view's builder takes it into step 9 now; the five things a reader of the features must know; Bas's new leading marks.) Nudge number: 385.
