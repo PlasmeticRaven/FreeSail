@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 09:02 UTC (The follow-up 1945f697 staged, its rows pass on my stage, my reader passes the two mended tests by name; merges when run 51015476967 is green and read; the tartane's line is carried fault 218; hands aloft tiring at the deck's rate is carried fault 219, after the gate, as you pick.) Nudge number: 349.
+Latest note: 2026-12-22, 09:07 UTC (THE CREDITS' FOLLOW-UP 64c39b6d fails `tests/test_server.py::test_client_has_no_network_dependencies` on its own check and on my stage: a web address of a citation in client/harbour.html; it does not merge as named; the test to be mended to hold what it means, the citation kept; the demonstrations go alone, their stage's check dispatched.) Nudge number: 350.
