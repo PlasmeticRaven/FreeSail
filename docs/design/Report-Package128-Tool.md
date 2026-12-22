@@ -181,12 +181,16 @@ The lead's reader read a799c3a7 to dd9d102b on the lead's stage: pass with findi
 
 | The test | Since | By whose word, as the record has it |
 |---|---|---|
-| `tests/test_agents.py`, the old count of empty replies | package 65, step 2 | the lead's alone ("the lead's word of 2026-11-05") |
-| `tests/test_known_truths.py`, truth 7b-100's old reading | package 65 | the lead's alone ("the lead's ruling of 2026-10-31") |
+| `tests/test_agents.py`, the old count of empty replies | package 65, step 2 | the owner's decision 60 ("A reply's prose is the person's own note, never a word in the world. Owner, 2026-10-30", `docs/DesignProposal.md`), which the mark names; how the step was built is the lead's word of 2026-11-05 |
+| `tests/test_known_truths.py`, truth 7b-100's old reading | package 65 | the lead's alone ("the lead's ruling of 2026-10-31"): the refusal the new reading rests on is that ruling |
 | `tests/test_catalogue.py`, backing and filling | package 37p | the lead's alone (marked "for the lead") |
-| truths 3, 11, 18 | before gate 3b (milestone 2 and package 10, by the marks' own words) | a known gap marked by its builder for the owner; named to the owner at gate 3b ("three earlier ones"); no ruling of the owner's found |
-| truths 24, 26, 28, 31 | package 24 | put to the owner for a ruling at gate 3b ("Rule on the four marked as yours"); the marks say "Owner's ruling", meaning the owner's to make; no ruling of the owner's found |
+| truths 3, 11 | before gate 3b (milestone 2 and package 10, by the marks' own words) | a known gap marked by its builder for the owner; named to the owner at gate 3b ("three earlier ones"); no ruling of the owner's found |
+| truth 18 | milestone 2 | the owner's ruling at the close of gate M3, 26 September: "approved on the current tuning, the ratio as the truth" (`docs/TechnicalSpec-M3.md`, section 11) |
+| truths 26, 31 | package 24 | the owner's ruling at gate 3b: "bowlines (26) and catharpins (31) accepted as baselines" (`docs/gates/gate-m3b.md`) |
+| truths 24, 28 | package 24 | the owner's ruling at gate 3b: "the after-yards trim (24) and lying a-try (28) held until the trimming principles and the lying-to physics have been investigated" (`docs/gates/gate-m3b.md`) |
 | the merchant passage's four, on Windows alone | this step, 11 December | the owner's: "yes, a strict expected failure on Windows only, naming this fault, until it is mended" (carried fault 88) |
+
+*Corrected on 22 December after the lead's reader: the table and six lines of the list first said "the lead's alone" or "no ruling found" of the old count and of truths 18, 24, 26, 28 and 31, where the record has the owner's words above. Four are left for the lead to name to the owner: truths 3 and 11, the catalogue's backing and filling, and truth 7b-100's old reading. The test of the list now holds each line to its own kind of word, reads the three quotations in the records named, and counts the four.*
 
 **S6. The refusal did not always name the test.** A test in a group and with no parameters is written by pytest with its function at the end of the class name and the tail of its group's name as its name; the refusal now prints the function for every kind of case, and the expected failures' refusal by the same reading.
 

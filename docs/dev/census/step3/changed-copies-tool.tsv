@@ -103,3 +103,8 @@ the bands: a band not said	tools/test_census.py	KILLED (1 failed)	the new hash o
 the bands: the ratio by any comparison	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, the lead's ruling on the two bands
 the bands: the groups tail for a pace tests name	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, the lead's ruling on the two bands
 the bands: the ratio test worded anew	tests/test_knowledge.py	KILLED (1 failed)	the new hash on dd9d102b, the lead's ruling on the two bands
+the list: a line the owner ruled said unruled again (truth 26)	tests/xfails-meant.tsv	KILLED (1 failed)	after the lead's reader on 90cc6f6f: the list's words by the record
+the list: a line with no ruling said to be the owner's ruling (truth 11)	tests/xfails-meant.tsv	KILLED (1 failed)	after the lead's reader on 90cc6f6f: the list's words by the record
+the list: truth 18 given to the lead's word alone	tests/xfails-meant.tsv	KILLED (1 failed)	after the lead's reader on 90cc6f6f: the list's words by the record
+the list: the gate's record no longer has the words quoted	docs/gates/gate-m3b.md	KILLED (1 failed)	after the lead's reader on 90cc6f6f: the list's words by the record
+the list: decision 60 given to the lead's word alone	tests/xfails-meant.tsv	KILLED (1 failed)	after the lead's reader on 90cc6f6f: the list's words by the record

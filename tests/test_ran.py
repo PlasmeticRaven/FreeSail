@@ -899,8 +899,28 @@ def test_the_failures_expected_are_the_lists_fourteen_each_with_whose_word_it_st
     assert "never a\n# whole file" in text
     lines = [ln.split("\t") for ln in text.splitlines() if ln and ln[0] != "#"][1:]
     assert len(lines) == 14 and all(len(ln) == 6 for ln in lines)
-    # by whose word, in the record's words: the owner's for carried fault 88's four, and
-    # said plainly where the record has the lead's word alone or no ruling of the owner's
+    # by whose word, in the record's own words, each line held to its kind (the lead's
+    # reader, 2026-12-22: six lines said "no ruling found" where the record has the owner's)
+    ruled = "the owner's ruling: "
+    held = ruled + '"the after-yards trim (24) and lying a-try (28) held until'
+    baseline = ruled + '"bowlines (26) and catharpins (31) accepted as baselines"'
+    no_ruling = "a known gap marked by its builder for the owner, no ruling of the owner's "
+    whose = {
+        OLD_COUNT: "the owner's decision: decision 60, \"A reply's prose is the person's own "
+        "note, never a word in the world. Owner, 2026-10-30",
+        "test_backing_and_filling_keeps_her_place_and_leaves_her_lying_to": "the lead's word "
+        "alone, no word of the owner's in the record: ",
+        "test_truth_3_broad_reach_is_the_schooners_fastest_point": no_ruling,
+        "test_truth_11_wearing_loses_a_quarter_to_half_a_mile_to_leeward": no_ruling,
+        "test_truth_18_the_watch_and_all_hands_take_the_spec_times": ruled
+        + '"Truth 18: approved on the current tuning, the ratio as the truth"',
+        "test_truth_24_a_quarter_point_closer_or_a_quarter_knot_more": held,
+        "test_truth_26_about_half_a_point": baseline,
+        "test_truth_28_lying_a_try_under_a_knot_and_a_half": held,
+        "test_truth_31_a_quarter_point_closer": baseline,
+        "test_truth_7b_100_old_the_officer_with_the_deck_went_below_and_kept_it": "the lead's "
+        "word alone, no word of the owner's in the record: ",
+    }
     for system, _file, function, _reason, why, word in lines:
         assert "ends when" in why, function
         if system == "win32":
@@ -909,14 +929,27 @@ def test_the_failures_expected_are_the_lists_fourteen_each_with_whose_word_it_st
                 'failure on Windows only, naming this fault, until it is mended"'
             ), function
         else:
-            assert re.match(
-                r"(the lead's word alone, no word of the owner's in the record: "
-                r"|a known gap marked by its builder for the owner, no ruling of the owner's "
-                r"found in the record: "
-                r"|put to the owner for a ruling, no ruling of the owner's found in the "
-                r"record: )",
-                word,
-            ), function
+            assert word.startswith(whose[function]), function
+    # the owner's words quoted are in the records named, to the letter
+    for words, record in (
+        (
+            "bowlines (26) and catharpins (31) accepted as baselines; the after-yards trim "
+            "(24) and lying a-try (28) held until the trimming principles and the lying-to "
+            "physics have been investigated",
+            "docs/gates/gate-m3b.md",
+        ),
+        (
+            "**Truth 18:** approved on the current tuning, the ratio as the truth",
+            "docs/TechnicalSpec-M3.md",
+        ),
+        (
+            "60. **A reply's prose is the person's own note, never a word in the world.** Owner,",
+            "docs/DesignProposal.md",
+        ),
+    ):
+        assert words in (ROOT / record).read_text(encoding="utf-8"), record
+    those_named = [ln[2] for ln in lines if "no word of the owner's" in ln[5] or no_ruling in ln[5]]
+    assert len(those_named) == 4, those_named  # what the lead names to the owner
     # the marks as the files have them
     files = sorted(
         f"tests/{f.name}"
