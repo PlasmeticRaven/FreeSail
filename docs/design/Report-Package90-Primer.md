@@ -74,7 +74,7 @@ the only one refused for its words, on the trunk; with the follow-up none is.
 2. **A wear ordered the moment a tack ends goes into irons.** The frigate in 13 to 17 knots,
    with under three knots of way on her: a quarter of an hour's work, and then "Could not wear: she came
    round and lies 22° off the wind in irons". Left five minutes to gather way she wears in every trial, and
-   so do nine other ships left fifteen (the corvette, the razee, the 64, the 74, the three-decker, the
+   so do eight other ships left fifteen (the corvette, the razee, the 64, the 74, the three-decker, the
    polacre, the brigs). It is fair that she fails with no way on; what is wanting is a word at the
    order, as `tack ship` has ("She has not way enough on her to stay"). My pick: carried, after the gate.
    The lesson's block now has the wear in place of the tack and not after it, as its text means.
