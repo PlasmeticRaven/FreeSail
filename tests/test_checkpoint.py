@@ -216,9 +216,13 @@ def test_a_playtest_save_loads_from_its_checkpoint_and_runs_on_a_glass(name, tmp
     assert world.clock.tick == tick + A_GLASS
     # written before the stamp: one line says so, and the game is this build's from here
     assert report.build is None and report.checkpoint_build is None
-    assert len(report.words) == 1 and report.words[0].startswith(
+    # and one that what she lacked was given her (carried fault 226)
+    assert len(report.words) == 2 and report.words[0].startswith(
         "The checkpoint was written by another build (unstamped, before 37d) and is read by "
         f"this one ({world_mod.BUILD_NAME}, rules "
+    )
+    assert report.words[1] == (
+        f"This game was begun before ships carried guns: the {world.ship.name} carries none."
     )
     assert station in report.transcripts and station in world.agents
     here = replay_mod.build_stamp()
@@ -233,7 +237,7 @@ def test_a_playtest_save_loads_from_its_checkpoint_and_runs_on_a_glass(name, tmp
         f"The save was written by this build ({world_mod.BUILD_NAME}, rules "
     ) and refused.value.report.words[1].endswith(
         "but the game in it was played in part under another (unstamped, before 37d) and "
-        "taken up from its checkpoint."
+        "taken up by this one."
     )
 
 

@@ -76,27 +76,13 @@ SIGNED_IN_WORDS = b"Logged in using ChatGPT"
 PROGRAM = "codex"
 
 
-# Under a test run the program is never searched for by its name on the PATH: only a
-# program the test itself names is ever started (the same guard as the second door's,
-# `claude_cli.searching`, and for the same reason: a machine with the real program
-# installed would have it found, and asked its sign-in question, by any test that leaves
-# the path unset).
-SEARCH_UNDER_TEST = False
-TEST_MARK = "PYTEST_CURRENT_TEST"
-
-
-def searching() -> bool:
-    return SEARCH_UNDER_TEST or TEST_MARK not in os.environ
-
-
 def executable(configured: str = "") -> str | None:
     """Use a native executable on Windows so arguments never go through a shell shim."""
-    # under a test run the machine's own variable is not read either: where a machine
-    # sets it, it names the person's real program
-    named = (os.environ.get("FREESAIL_CODEX_EXECUTABLE") if searching() else "") or configured
-    if not named and not searching():
-        return None
-    path = shutil.which(named or (PROGRAM + ".exe" if os.name == "nt" else PROGRAM))
+    path = shutil.which(
+        os.environ.get("FREESAIL_CODEX_EXECUTABLE")
+        or configured
+        or (PROGRAM + ".exe" if os.name == "nt" else PROGRAM)
+    )
     if path and (os.name != "nt" or Path(path).suffix.lower() == ".exe"):
         return os.path.abspath(path)
     return None

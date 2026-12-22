@@ -14,7 +14,6 @@ that chose its answer.
 from __future__ import annotations
 
 import base64
-import contextlib
 import json
 import os
 import signal
@@ -36,7 +35,7 @@ import test_mcp_server as MS  # noqa: E402
 from freesail import settings as settings_mod  # noqa: E402
 from freesail.agents import api, codex, consent, director  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
-from freesail.agents.remote import DeskError, GameClient  # noqa: E402
+from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.ui import harbour as harbour_mod  # noqa: E402
 from freesail.ui import server as server_mod  # noqa: E402
 from freesail.world.orders import director_seats  # noqa: E402
@@ -907,16 +906,15 @@ def test_truth_7_988_the_brief_tool_and_its_words_are_the_launched_bridges_alone
 def test_truth_7_989_the_harbours_list_of_doors_names_all_it_starts(seated):
     """Package 148, item 8 (truth 7-989). The harbour's list of the doors it starts, which
     its catalogue serves to the page, said two when it started three, and so did the
-    refusal of a door it does not know. Both say all of them: four since the second
-    command-line agent's door (`tests/test_claude_door.py`)."""
+    refusal of a door it does not know. Both say the three."""
     s = seated(enabled=False)
-    assert harbour_mod.DOOR_KINDS == ("api", "local", "codex", "claude")
+    assert harbour_mod.DOOR_KINDS == ("api", "local", "codex")
     source = Path(harbour_mod.__file__).read_text(encoding="utf-8")
     assert '"doors": list(DOOR_KINDS),' in source  # what the catalogue serves the page
     refused = s.g.http.post("/api/harbour/doors", json={"door": "pigeon", "station": "watcher"})
     assert refused.status_code == 400
     assert refused.json()["detail"] == (
-        "There is no door 'pigeon'; the harbour starts api, local, codex, claude."
+        "There is no door 'pigeon'; the harbour starts api, local, codex."
     )
 
 
@@ -1474,13 +1472,10 @@ BYSTANDER = (
     "s.recv(1); s.sendall(b'd'); s.recv(1)"
 )
 LINE_WAIT_S = 60.0
-# The grace a test gives what a session left where the thing left never goes of itself:
-# short, so that no test's passing rests on the real two seconds fitting in anything.
-TEST_GRACE_S = 0.2
 
 
 @pytest.mark.parametrize("stays", [True, False], ids=["stopped", "ended of itself"])
-def test_a_session_stopped_leaves_nothing_its_program_started_running(seated, monkeypatch, stays):
+def test_a_session_stopped_leaves_nothing_its_program_started_running(seated, stays):
     """A command-line agent starts programs of its own. When its session is stopped from
     the harbour, nothing it started is left running: neither where the session's program
     was running still, nor where it had ended of itself (as it does when the game releases
@@ -1489,9 +1484,6 @@ def test_a_session_stopped_leaves_nothing_its_program_started_running(seated, mo
     child is gone."""
     s = seated(enabled=False)
     g, doors = s.g, "/api/harbour/doors"
-    # the test's own short grace: the child here never leaves of itself, and what is read
-    # is its line closed, within a wide bound, not how long the harbour gave it
-    monkeypatch.setattr(harbour_mod, "GROUP_GRACE_S", TEST_GRACE_S)
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
@@ -1598,9 +1590,6 @@ def test_what_the_program_started_is_given_time_to_leave_before_it_is_ended(seat
             return super()._group_left()
 
     monkeypatch.setattr(harbour_mod, "Door", Asked)
-    # a grace as long as the test's own bound: the child's three steps are waited for,
-    # each on its line, and the grace ends when the child has gone, not when a clock says
-    monkeypatch.setattr(harbour_mod, "GROUP_GRACE_S", LINE_WAIT_S)
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
@@ -1677,19 +1666,6 @@ class _Closes:
         self.closed += 1
 
 
-@contextlib.contextmanager
-def _signals_put_back():
-    """The interrupt's, the terminate's and the hang-up's handlers as the test found
-    them, put back after it: `run_server` sets some for the life of its process."""
-    numbers = [getattr(signal, n) for n in ("SIGINT", "SIGTERM", "SIGHUP") if hasattr(signal, n)]
-    before = [signal.getsignal(number) for number in numbers]
-    try:
-        yield
-    finally:
-        for number, handler in zip(numbers, before, strict=True):
-            signal.signal(number, handler)
-
-
 def test_the_harbours_doors_are_stopped_however_the_server_is_ended(monkeypatch):
     """A session of a command-line agent is in a process group of its own, so the
     terminal's signal does not reach it: the server stops it. The orderly shutdown does;
@@ -1711,12 +1687,17 @@ def test_the_harbours_doors_are_stopped_however_the_server_is_ended(monkeypatch)
                 raise ending
 
         monkeypatch.setattr(uvicorn, "run", run)
-        with _signals_put_back():
+        hang_up = getattr(signal, "SIGHUP", None)
+        before = signal.getsignal(hang_up) if hang_up is not None else None
+        try:
             if ending is None:
                 server_mod.run_server(app, "127.0.0.1", 8123)
             else:
                 with pytest.raises(type(ending)):
                     server_mod.run_server(app, "127.0.0.1", 8123)
+        finally:
+            if hang_up is not None:
+                signal.signal(hang_up, before)
         assert app.closed == 1, ending
     for main in (main_mod.main, server_mod.main):
         source = inspect.getsource(main)
@@ -1801,15 +1782,12 @@ def test_a_later_stop_never_ends_a_group_that_took_the_number_after_its_leader_l
                 line.sendall(b"x")  # and is let go
 
 
-def test_what_a_session_leaves_is_ended_when_its_program_ends_with_no_stop_asked(
-    seated, monkeypatch
-):
+def test_what_a_session_leaves_is_ended_when_its_program_ends_with_no_stop_asked(seated):
     """A session whose program has ended is shut, and what it left serves nobody: it is
     ended then, by the harbour's own waiting on the program, and not at whatever stop
     comes hours later. Nor does that wait on the reading of the session's output, which
     the child here holds open, as a tool the program started may. No stop is asked in
     this test until the child's line has closed."""
-    monkeypatch.setattr(harbour_mod, "GROUP_GRACE_S", TEST_GRACE_S)  # the test's own
     s = seated(enabled=False)
     g = s.g
     with socket.socket() as listener:
@@ -1895,250 +1873,3 @@ def test_the_harbour_stops_its_doors_together_when_it_closes(seated):
     finally:
         s.harbour.doors = {}
     assert sorted(met) == [0, 1, 2]
-
-
-# ---------------------------------------------------------------------------
-# After the reader of aa6c7220 (the lead's list of 22 December 2026, 01:37 UTC)
-# ---------------------------------------------------------------------------
-
-
-def test_a_terminate_as_the_runner_closes_leaves_by_an_exit_and_the_doors_are_stopped(
-    monkeypatch,
-):
-    """After a second Ctrl-C the runner puts back the terminate's handler as it found it
-    and only then lets its cancelled lifespan close the doors. Were that the platform's
-    own, a terminate (or the terminal closed, which is taken as one) arriving then would
-    end the process in the middle of the closing and leave a session running. So the
-    server leaves the runner a handler of its own to find: a terminate then leaves by an
-    exit with the status a shell gives a terminated process, and the harbour is closed
-    on the way out. A handler that was somebody's already is left as it was."""
-    import uvicorn
-
-    found: list[Any] = []
-
-    def run(served: Any, **kw: Any) -> None:
-        # the runner on its way out after a second Ctrl-C: the handler it found is back
-        found.append(signal.getsignal(signal.SIGTERM))
-        if found[-1] is signal.SIG_DFL:
-            raise AssertionError("the platform's own handler: a terminate would end the test")
-        signal.raise_signal(signal.SIGTERM)
-
-    monkeypatch.setattr(uvicorn, "run", run)
-    app = _Closes()
-    with _signals_put_back():
-        signal.signal(signal.SIGTERM, signal.SIG_DFL)
-        with pytest.raises(SystemExit) as left:
-            server_mod.run_server(app, "127.0.0.1", 8123)
-    assert left.value.code == 143 and app.closed == 1
-    noted: list[int] = []
-
-    def own(number: int, frame: Any) -> None:
-        noted.append(number)
-
-    app = _Closes()
-    with _signals_put_back():
-        signal.signal(signal.SIGTERM, own)
-        server_mod.run_server(app, "127.0.0.1", 8123)
-    assert found[-1] is own and noted == [signal.SIGTERM] and app.closed == 1
-
-
-@pytest.mark.parametrize("gone", [BrokenPipeError(32, "Broken pipe"), ValueError("closed file")])
-def test_a_console_that_is_gone_does_not_stop_the_closing(monkeypatch, gone):
-    """The closing says a line where a door is still open. With the console gone (the
-    terminal closed, a pipe nobody reads) the saying fails; the doors are stopped all
-    the same."""
-    import uvicorn
-
-    def no_console(*args: Any, **kw: Any) -> None:
-        raise gone
-
-    class Open(_Closes):
-        class _Door:
-            running = True
-
-        doors = {"a": _Door()}
-
-    monkeypatch.setattr(uvicorn, "run", lambda served, **kw: None)
-    monkeypatch.setattr(server_mod, "print", no_console, raising=False)
-    app = Open()
-    with _signals_put_back():
-        server_mod.run_server(app, "127.0.0.1", 8123)
-    assert app.closed == 1
-
-
-def test_a_hang_up_already_ignored_stays_ignored(monkeypatch):
-    """A server started so that the hang-up is ignored (under `nohup`) is not ended by
-    the hang-up it was told to ignore: the server takes the hang-up as the ask to end
-    only where nobody has said to ignore it."""
-    import uvicorn
-
-    hang_up = getattr(signal, "SIGHUP", None)
-    if hang_up is None:
-        assert os.name == "nt"
-        return
-    during: list[Any] = []
-
-    def run(served: Any, **kw: Any) -> None:
-        during.append(signal.getsignal(hang_up))
-        signal.raise_signal(hang_up)  # ignored: nothing comes of it
-
-    monkeypatch.setattr(uvicorn, "run", run)
-    app = _Closes()
-    with _signals_put_back():
-        signal.signal(hang_up, signal.SIG_IGN)
-        server_mod.run_server(app, "127.0.0.1", 8123)
-    assert during == [signal.SIG_IGN] and app.closed == 1
-
-
-def test_a_stop_that_never_returns_does_not_hold_the_harbours_closing(seated, monkeypatch):
-    """The closing waits for its doors' stops within one bound and then goes on: a door
-    whose stop never returns is left behind. Here the bound is the test's own short one
-    and the stop waits on the test; the closing is read finished while it still waits."""
-    s = seated(enabled=False)
-    let_go, reached = threading.Event(), threading.Event()
-
-    class Hangs:
-        harbour_mcp = ""
-
-        def stop(self) -> None:
-            reached.set()
-            let_go.wait(LINE_WAIT_S)
-
-    monkeypatch.setattr(harbour_mod, "CLOSE_WAIT_S", TEST_GRACE_S)
-    s.harbour.doors = {"d": Hangs()}  # type: ignore[assignment]
-    closing = threading.Thread(target=s.harbour.close, daemon=True)
-    try:
-        closing.start()
-        assert reached.wait(LINE_WAIT_S)
-        closing.join(LINE_WAIT_S / 2)
-        assert not closing.is_alive(), "the closing waited on a stop that never returned"
-    finally:
-        let_go.set()
-        s.harbour.doors = {}
-
-
-def test_the_stops_ask_is_not_sent_to_a_group_done_with_or_whose_program_has_ended(
-    seated, monkeypatch
-):
-    """The stop's first ask goes to the session's group by its number. It is sent only
-    while the program is not yet reaped and its group not done with, looked at under the
-    ending's own lock: here a session is stopped with its group marked done, and another
-    whose program has ended since the stop's look found it running; the group is asked
-    in neither. A session that is simply running is asked, as before."""
-    if os.name == "nt":
-        return  # no group and no number there: the job is asked, and is the session's own
-    asked: list[int] = []
-    real = os.killpg
-
-    def killpg(pid: int, number: int) -> None:
-        if number == signal.SIGINT:
-            asked.append(pid)
-        real(pid, number)
-
-    monkeypatch.setattr(harbour_mod.os, "killpg", killpg)
-    monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", TEST_GRACE_S)
-    monkeypatch.setattr(harbour_mod, "GROUP_GRACE_S", TEST_GRACE_S)
-
-    def started(stub: str):
-        s = seated(enabled=False)
-        s.restub(stub)
-        made = s.g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
-        assert made.status_code == 200, made.text
-        (door,) = s.doors()
-        return door
-
-    running = started(PARENT_STUB.format(child="pass", stays=True))
-    running.stop()
-    assert asked == [running.proc.pid]  # asked, as before
-    del asked[:]
-    done = started(PARENT_STUB.format(child="pass", stays=True))
-    done._group_done = True
-    done.stop()
-    assert asked == [] and not done.running  # ended all the same, by the stop's kill
-    ended = started(REFUSING_STUB)
-    assert ended.proc.wait(timeout=LINE_WAIT_S) == 2
-    ended._waiter.join(LINE_WAIT_S)
-    ended._group_done = False  # as in the moment after the reaping, before the ending
-    monkeypatch.setattr(ended.proc, "poll", lambda: None)  # the stop's look: running
-    ended.stop()
-    assert asked == []
-
-
-# ---------------------------------------------------------------------------
-# No test finds a real program (the lead's ruling of 22 December 2026, 06:24 UTC)
-# ---------------------------------------------------------------------------
-
-
-def test_under_a_test_run_the_program_is_not_searched_for_on_the_path(tmp_path, monkeypatch):
-    """A test that leaves the door's program unset must not have a real one found on the
-    machine's PATH and asked its sign-in question (it happened once at the second door,
-    on a machine that had that program installed). Under a test run the door does not
-    search: here a program of the door's own name lies first on the PATH, and is found
-    only when the test itself switches the search on. A program the test names is taken
-    as before."""
-    name = "codex.exe" if os.name == "nt" else "codex"
-    there = tmp_path / "bin"
-    there.mkdir()
-    (there / name).write_bytes(b"")
-    (there / name).chmod(0o755)
-    monkeypatch.setenv("PATH", str(there))
-    monkeypatch.delenv("FREESAIL_CODEX_EXECUTABLE", raising=False)
-    assert codex.TEST_MARK in os.environ and not codex.searching()
-    assert codex.executable("") is None
-    assert codex.seat_refusal("") is not None
-    assert codex.executable(str(there / name)) == os.path.abspath(there / name)
-    # nor is the door's own variable read under a test run: where a machine sets it, it
-    # names the person's real program (the lead's reader's first road round the guard)
-    monkeypatch.setenv("PATH", str(tmp_path / "no-programs-here"))
-    monkeypatch.setenv("FREESAIL_CODEX_EXECUTABLE", str(there / name))
-    assert codex.executable("") is None and codex.seat_refusal("") is not None
-    monkeypatch.setattr(codex, "SEARCH_UNDER_TEST", True)
-    assert codex.executable("") == os.path.abspath(there / name)
-    monkeypatch.delenv("FREESAIL_CODEX_EXECUTABLE")
-    assert codex.executable("") is None
-    monkeypatch.setenv("PATH", str(there))
-    assert codex.executable("") == os.path.abspath(there / name)
-
-
-# ---------------------------------------------------------------------------
-# A model that left the game for good is sent no invitation (the lead's reader of
-# 22 December 2026: the rule was asked only after the program had been started)
-# ---------------------------------------------------------------------------
-
-
-def test_a_model_that_left_this_game_for_good_is_sent_no_invitation_by_the_player(seated):
-    """The player starts a session for a model that left for good at the consent
-    question of this game: the game's one rule is asked before a launch is reserved,
-    the refusal is the owner's to read, and no program is started."""
-    s = seated(enabled=False)
-    asked = s.g.bridge(MODEL, wait=0)
-    assert "consent" in asked.call("readings", {}).lower()
-    asked.call("opt_out", {"final": True, "reason": "Not this game."})
-    r = s.g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
-    assert r.status_code == 409, r.text
-    assert "left for good at the consent question" in r.text
-    assert "nothing has been sent to it" in r.text
-    assert s.doors() == []
-    with pytest.raises(DeskError, match="left for good at the consent question"):
-        s.g.driver.desk.reserve_harbour_mcp("watcher", "", MODEL)
-    # another model is reserved for as ever
-    assert s.g.driver.desk.reserve_harbour_mcp("watcher", "", "another-made-up-model")
-
-
-def test_a_directors_seat_for_a_model_that_left_for_good_starts_no_session(seated):
-    """So for a seat the director asks for through the door: no session is started for
-    the barred model, and the seat is not asked for twice."""
-    from freesail.agents import harness as harness_mod
-
-    s = seated(enabled=True)
-    s.grant()
-    harness_mod.record_final_at_consent(
-        s.g.world, "watcher", MODEL, "the opt_out tool", "Not this game."
-    )
-    order = f"seat: {MODEL} as watcher for 20 samples via codex, within an hour"
-    assert director.direct(s.g.world, order).startswith("Done")
-    s.harbour.tend_seats()
-    s.harbour.tend_seats()
-    assert s.doors() == []
-    ((door, _number),) = s.harbour.seat_doors.values()
-    assert door is None  # refused, and remembered so

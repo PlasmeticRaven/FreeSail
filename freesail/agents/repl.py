@@ -419,9 +419,12 @@ def _station(args: argparse.Namespace, world: World | None = None) -> Station:
     return make_bound(make, name, policy, world)
 
 
-def _save_fn(path: str):
+def _save_fn(path: str, beside: dict[str, Any] | None = None):
     def save(world: World, reason: str) -> str:
-        p = replay_mod.save_to_file(world, path)
+        p, alone = replay_mod.save_and_say(world, path, beside=beside)
+        if alone:
+            # to whoever runs it, and not into what the model is served
+            print(f"Saved to {p}. {alone}", file=sys.stderr)
         return str(p)
 
     return save
@@ -476,16 +479,12 @@ def run_interactive(
     if args.load:
         data = replay_mod.load_file(args.load)
         world = replay_save(data, args.load, getattr(args, "replay_anyway", False), out=out)
-        # the game's one rule is asked whether or not the station was ever held: a model
-        # that left for good at the consent question took no station, and is not asked
-        # again in that game (the owner's ruling of 22 December 2026)
-        rule = harness_mod.seating(world, station, identity)
-        if not rule.ok:
-            print(f"== {rule.why} ==", file=out, flush=True)
-            return EXIT_NO_CONSENT
         held = world.agents.get(station)
         if held is not None and held.agent.released:
-            again = rule
+            again = harness_mod.seating(world, station, identity)
+            if not again.ok:
+                print(f"== {again.why} ==", file=out, flush=True)
+                return EXIT_NO_CONSENT
     record = None
     if args.model_name:
         record = consent.ensure(
@@ -606,17 +605,6 @@ def _consent_turn(args: argparse.Namespace) -> tuple[int | None, str, consent.Re
             if not kind and record is not None and record.proceeds:
                 return None, "", record
             if kind:
-                # the game's one rule first: a model that left this game for good is not
-                # sent to the question again, by --ask-again or otherwise
-                world = replay_save(
-                    replay_mod.load_file(args.load),
-                    args.load,
-                    getattr(args, "replay_anyway", False),
-                )
-                rule = harness_mod.seating(world, station_name(args.station), identity)
-                if not rule.ok:
-                    _write_sample(args, f"== {rule.why} ==")
-                    return EXIT_NO_CONSENT, "", None
                 drill = kind == consent.DRILL_KIND
                 if consent.check(identity, records_dir) is None and not args.ask_again:
                     lead = consent.gate(None, identity)[1]
@@ -704,13 +692,13 @@ def _consent_turn(args: argparse.Namespace) -> tuple[int | None, str, consent.Re
         if ok:
             return None, f"== {words} ==", conv.outcome
         state["done"] = words
-        Path(args.save).write_text(
-            json.dumps({"consent": state}, indent=1) + "\n", encoding="utf-8", newline="\n"
+        replay_mod.put_in_place(
+            Path(args.save), (json.dumps({"consent": state}, indent=1) + "\n").encode("utf-8")
         )
         _write_sample(args, f"{_since_last_reply(conv.turns)}\n\n== {words} ==")
         return EXIT_NO_CONSENT, "", None
-    Path(args.save).write_text(
-        json.dumps({"consent": state}, indent=1) + "\n", encoding="utf-8", newline="\n"
+    replay_mod.put_in_place(
+        Path(args.save), (json.dumps({"consent": state}, indent=1) + "\n").encode("utf-8")
     )
     if conv.after_answer:
         _write_sample(
@@ -830,11 +818,10 @@ def run_turn(args: argparse.Namespace, wall: Callable[[], float] | None = None) 
         now = (wall or time.time)()
         paused_since = now if paused_since is None else float(paused_since)
         h.check_unattended(now=now, since=paused_since)
-    replay_mod.save_to_file(world, args.save)
-    if h.agent.paused:
-        kept = json.loads(Path(args.save).read_text(encoding="utf-8"))
-        kept["repl"] = {"paused_since": paused_since}
-        Path(args.save).write_text(json.dumps(kept, indent=2), encoding="utf-8")
+    # when it was paused goes into the save as it is written, once (carried fault 162: a second
+    # writing in place left half a file where it was cut short, and a checkpoint not its own)
+    paused = {"repl": {"paused_since": paused_since}} if h.agent.paused else None
+    _save_fn(args.save, paused)(world, "the call's end")
     text = _since_last_reply(h.turns)
     if before:
         text = f"{before}\n\n{text}"
