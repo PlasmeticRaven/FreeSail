@@ -79,39 +79,6 @@ def parse(words: str, old: str = "old ship") -> tuple[str, str, str, str]:
     return ship, how, who.strip().strip('"'), intent.strip()
 
 
-def ships_said(world: Any, order: Order) -> list[Any]:
-    """The ships an order of command names, each by the order's own search (`ship_for_him`, its
-    refusals raised), and nothing done: the ship taken command of; the ships of a transfer. []
-    where the words name none but the ship he is in, or are no such order's."""
-    from freesail.world.hulls import world_of as root_of
-
-    return [ship_for_him(root_of(world), w) for w in words_said(world, order)]
-
-
-def words_said(world: Any, order: Order) -> list[str]:
-    """The words of an order of command that name its ships, as `ships_said` reads them."""
-    from freesail.world import knowledge
-    from freesail.world.hulls import world_of as root_of
-
-    root = root_of(world)
-    if knowledge.players_person(root) is None:
-        return []
-    if order.verb == "transfer":
-        m = _TRANSFER.match(said_after_verb(order).strip().rstrip("."))
-        if m is None or "," in m.group("to"):
-            return []
-        return [w for w in (m.group("to"), m.group("giver"), m.group("lay")) if w]
-    words = parse(said_after_verb(order), _ship_name(root))[0]
-    if not words or _a_prize_said(words) or words.lower().removeprefix("the ") in _HER:
-        return []
-    return [words]
-
-
-def _a_prize_said(words: str) -> bool:
-    key = words.lower().removeprefix("the ")
-    return key == "prize" or key.endswith(" prize") or key.startswith("prize ")
-
-
 def execute(ship: Any, order: Order) -> Result:
     from freesail.world import knowledge
     from freesail.world.command import CommandError, take_up
@@ -128,9 +95,10 @@ def execute(ship: Any, order: Order) -> Result:
     if person is None:
         raise OrderError("You are aboard no ship here to take command of another.")
     words, how, who, intent = parse(said_after_verb(order), _ship_name(root))
-    if _a_prize_said(words):
+    key = words.lower().removeprefix("the ")
+    if key == "prize" or key.endswith(" prize") or key.startswith("prize "):
         raise OrderError(PRIZE_WORDS)
-    if words.lower().removeprefix("the ") in _HER:
+    if key in _HER:
         hull = hull_of(root, getattr(person, "hull", None))
         if hull is None:
             raise OrderError("You are aboard no ship; name the ship you take command of.")
@@ -221,7 +189,6 @@ def ship_for_him(root: Any, words: str) -> Any:
     seen: a name he knows of no ship by, a ship with no hull of her own (beyond a boat's reach,
     asleep and never boarded), an observed world."""
     from freesail.world.lookout import vessel_in_sight
-    from freesail.world.ships import answers_to, id_hidden
 
     said = " ".join(str(words).replace('"', " ").split())
     key = said.lower().removeprefix("the ")
@@ -237,12 +204,17 @@ def ship_for_him(root: Any, words: str) -> Any:
     # ruling 4; the fifth reading's item 6: an id gave a stranger's true name away)
     from freesail.world.knowledge import knows_of
 
-    by_id = hulls.get(key) if not id_hidden(key) else None
+    by_id = hulls.get(key)
     vessel = getattr(by_id, "vessel", None) if by_id is not None else None
     if vessel is None and vessels is not None:
         # every ship of the name asked whether he knows of her (the cut's reading, item 3: the
         # first of a name was taken, and his own ship refused for a stranger's of it)
-        named = [v for v in getattr(vessels, "vessels", []) if not v.done and answers_to(v, key)]
+        named = [
+            v
+            for v in getattr(vessels, "vessels", [])
+            if not v.done
+            and key in (v.id.lower(), v.name.lower(), v.name.lower().removeprefix("the "))
+        ]
         known = [v for v in named if knows_of(root, v)]
         if len(known) > 1:
             vessel = _the_one_he_means(root, known, said)

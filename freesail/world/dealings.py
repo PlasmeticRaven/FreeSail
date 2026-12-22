@@ -3324,7 +3324,6 @@ class Dealings:
         hands: tuple[Any, ...] | list[Any] = (),
         join: bool = False,
         loads: tuple[tuple[tuple[Any, ...], tuple[Any, ...]], ...] = (),
-        said: str = "",
     ) -> tuple[str, dict[str, Any]]:
         """`send the boat to the <ship> [with <persons>] [for <persons>]`: the boat away
         to another hull lying within a boat's pull (`movement.BOAT_BETWEEN_NM`), the
@@ -3341,7 +3340,7 @@ class Dealings:
         before they are put aboard; `loads`, the loads still to go (hands, persons), each
         carried by the same two stages as she is back, until none is left."""
         from freesail.orders.errors import OrderError
-        from freesail.world.movement import BOAT_BETWEEN_NM
+        from freesail.world.movement import BOAT_BETWEEN_NM, hull_name
 
         world = self.world
         boat = self.boat_spec()
@@ -3351,9 +3350,7 @@ class Dealings:
             raise OrderError(f"{boat.name[:1].upper()}{boat.name[1:]} is away already.")
         if target is None or getattr(target, "position", None) is None or world.position is None:
             raise OrderError("The other ship is not on this sea within a boat's pull.")
-        # her name where the order named her by it (`said`: an order's words; a world order's
-        # or a company moved by name), else as the deck makes her out (`_named`)
-        her = _named(world, target, said)
+        her = hull_name(target)
         if str(getattr(target, "id", "")) == str(self.hull_id):
             raise OrderError("The boat is sent to another ship, not to her own.")
         metres = bearing_and_distance(world.position, target.position)[1]
@@ -3393,7 +3390,6 @@ class Dealings:
             joining=tuple(p.id for p in carrying) if join else (),
             loads=tuple(loads),
             load_of=(1 + len(loads)) if moving else 0,
-            her=her,
         )
         head = f"{boat.name[:1].upper()}{boat.name[1:]}"
         who = ""
@@ -3438,14 +3434,14 @@ class Dealings:
         loads: tuple[Any, ...] = (),
         load_no: int = 1,
         load_of: int = 0,
-        her: str = "",
     ) -> tuple[int, int]:
         """One trip of the boat to another hull and back (`send_boat_to`, and each load after
         the first): her state, and her two jobs at the boat's pace (hoisted out, the pull,
         five minutes alongside, the pull back, hoisted in). Returns (alongside, back) ticks."""
+        from freesail.world.movement import hull_name
 
         now = int(self.world.clock.tick)
-        her = her or _named(self.world, target)
+        her = hull_name(target)
         pull_s = int(metres / units.knots_to_ms(BOAT_PACE_KN))
         alongside_at = now + boat_out_s(boat) + pull_s
         back_at = alongside_at + 300 + pull_s + boat_in_s(boat)  # five minutes alongside her
@@ -3524,7 +3520,7 @@ class Dealings:
                 if moving:
                     self._loads_stand_down()
                 return
-            her = self.boat.to_name or _named(world, target)
+            her = hull_name(target)
             self.boat.phase = f"alongside the {her}"
             self._record(
                 Severity.ROUTINE,
@@ -3675,7 +3671,6 @@ class Dealings:
             loads=tuple(rest),
             load_no=n,
             load_of=of,
-            her=self.boat.to_name,
         )
         who = _and([p.name for p in persons] + _hands_words(hands))
         name = boat.name
@@ -4181,13 +4176,3 @@ def _ordinal_words(n: int) -> str:
     from freesail.agents.agent import ordinal_words
 
     return ordinal_words(n)
-
-
-def _named(world: Any, target: Any, said: str = "") -> str:
-    """Another ship as this ship's people name her in the boat's lines (the lead's nudge 290; my
-    reader's finding 3: "The launch away for the X" of a brig made out and never spoken): by her
-    name where the order named her by it (`said`) or the deck has had it, else as her lookout
-    makes her out (`boats.called`)."""
-    from freesail.world.boats import _called_hull
-
-    return _called_hull(world, world, target, said)

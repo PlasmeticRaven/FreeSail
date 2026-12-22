@@ -1378,10 +1378,8 @@ def _sail_and_rest(verb_phrase: str, rest: str) -> str | None:
     if kind is None or not lookout.SAIL_BY_NAME:
         return rest
     said = lookout.read_sail_words(rest)
-    if said is not None and (not said.name or said.name.startswith("of ")):
-        # the clauses alone after the verb, or the rest of a ship 'of the line' or 'of war':
-        # the verb's kind with them
-        return f"the {kind} {rest}"
+    if said is not None and not said.name:
+        return f"the {kind} {rest}"  # the clauses alone after the verb: the verb's kind with them
     return rest
 
 
@@ -1892,7 +1890,7 @@ def where_is(world: Any, said: str) -> str | None:
         if len({f.id for f in found}) != 1:
             return None
         feature = found[0]
-    seen = nav.bearing_reading(feature.name, marks=True)
+    seen = nav.bearing_reading(feature.name)
     if seen is not None:
         return f"{_head(feature.name)}: in sight, bearing {seen['words']}"
     from freesail.world.geo import bearing_and_distance
@@ -2202,9 +2200,14 @@ def execute(ship: Any, order: Order) -> Result:
         return station.execute(ship, order)
     if verb == "give chase":
         world = _world_with_lookout(ship)
+        which = _sail_and_rest(order.verb_phrase, rest)
         lookout = world.lookout
-        sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
         sails = [s for s in lookout.sightings if s.seen_as == "sail"]
+        if not sails:
+            raise OrderError("No sail in sight to chase.")
+        sighting = lookout.find(which, world) if which else None
+        if which and sighting is None:
+            raise OrderError(lookout.sail_refusal(which, float(world.ship.heading), world))
         if sighting is None:
             # the chase in hand is kept while she is in sight and a stranger (a second sail
             # nearer does not take the helm from her); else the nearest stranger; else the
@@ -2334,8 +2337,6 @@ def mark_in_sight(nav: Any, said: str, refuse: bool = True) -> str | None:
         return matches[0].feature.name
     if not refuse:
         return None
-    if not matches and nav.in_sight_named(said) is not None:
-        return said  # a sail in sight in the lookout's own words (package 95; nudge 300)
     heading = float(world.ship.heading)
     if matches:
         which = errors.join_names(

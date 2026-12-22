@@ -162,11 +162,9 @@ class HullView:
         return None
 
     def find(self, words: str) -> Any:
-        from freesail.world.ships import answers_to
-
         key = " ".join(str(words).lower().split()).removeprefix("the ")
         for v in self.vessels:
-            if answers_to(v, key):
+            if key in (v.id.lower(), v.name.lower(), v.name.lower().removeprefix("the ")):
                 return v
         return None
 

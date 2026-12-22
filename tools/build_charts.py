@@ -1,4 +1,4 @@
-"""Build the chart data of `data/charts/` from the open sources and the hand-made period
+"""Build the chart data of `data/charts/` from its sources (`SOURCES`) and the hand-made period
 files (spec M5 §10; the study `docs/design/ChartData.md` §5.4; package 32).
 
     python tools/build_charts.py [--cache DIR] [--region channel-west] [--world]
@@ -206,7 +206,7 @@ SOURCES: dict[str, dict[str, Any]] = {
     # package 147, step 2 (the lead's list of 2026-12-12, e): the tide's own sources, held
     # by hand in data/tides and fetched by neither tool, which give the highest tide the
     # heights are held above and the raise to the chart's datum; and the period works the
-    # features and overrides are transcribed from. `held` says where each is kept, in place
+    # features and overrides are mostly taken from. `held` says where each is kept, in place
     # of a fetch.
     "ticon": {
         "name": "TICON: TIdal CONstants based on GESLA sea-level records",
@@ -252,13 +252,28 @@ SOURCES: dict[str, dict[str, Any]] = {
         "held": "held by hand in data/tides/constituents.yaml (read 2026-10-09 and 2026-10-10)",
     },
     "period_charts_and_pilots": {
-        "name": "The period charts and pilots the features and overrides are transcribed from",
+        "name": "The period charts and pilots most of the features and overrides are taken from",
         "licence": "public-domain-by-age",
         "licence_text": "docs/references/licences/period-works.md",
         "attribution": (
-            "The period features and patches are transcribed from the charts and pilots "
-            "named in data/charts/features and data/charts/overrides, out of copyright by "
-            "their age; their scans are not distributed here."
+            "The features and harbour patches are set down by hand, most of them from the "
+            "period charts and pilots named in data/charts/features and data/charts/overrides, "
+            "which are out of copyright by their age; their scans are not distributed here. "
+            "Some, most of them lights, rest wholly or partly on present-day pages. "
+            "Wikipedia's terms leave its facts free to use. Trinity House's, the Lighthouse "
+            "Directory's and the Maritime Archaeology Trust's pages do not grant such use: only "
+            "single facts were taken from them, such as the year a light was lit, its height or "
+            "its position. The game is free and not sold, and the use of them is to be resolved "
+            "if it ever is. Many of the "
+            "features' positions and heights were first set from present-day knowledge of the "
+            "coast, which the files call the modern chart or map; other positions are from "
+            "Wikipedia's coordinates or from the period works' own bearings, distances and "
+            "tables. The positions were checked against this chart's own coast and soundings, "
+            "but for a few whose entries say they were not. A place that missed its land or its "
+            "water was moved, mostly by one stated rule, or kept where its sources put it, as "
+            "some islets, rocks and shoals were that those soundings do not show; its entry says "
+            "which. Some heights are judged from this chart's own land. No modern chart is "
+            "distributed here."
         ),
         "datum": "each work's own, as each patch says",
         "home": "docs/references/Charts.md",
@@ -317,7 +332,7 @@ def attribution_text() -> str:
     chart's data are made from, the period sources, and (package 147) the land's height
     model's notice and the liability sentence its licence requires in the notice the data
     go out under."""
-    return "Chart data built from open sources, not for navigation. " + " ".join(
+    return "The chart's data are not for navigation. " + " ".join(
         SOURCES[sid]["attribution"] for sid in ATTRIBUTED
     )
 

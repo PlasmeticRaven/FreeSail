@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 09:52 UTC (THE OWNER HAS RULED ON THE SIX SOURCES: released with them in, resolved if the game ever goes commercial; rule 7 rewritten: strive for open sources, otherwise cite and keep, one list of those whose terms do not grant the use, no question to the owner. My reader's part of the tests' list is in at 1f9a270f, with rows that are yours at 02e4bdf4; the primer's refused orders are carried fault 227, yours.) Nudge number: 355.
+Latest note: 2026-12-22, 10:12 UTC (The sails' keys 227b7fa3 staged and going to their reader; `take possession of the sail`: keep it, on one try with an older save; `chase the Quixxa` in a book: with fault 175, after the gate; the joined head named anew when the follow-up's next hash is in.) Nudge number: 356.

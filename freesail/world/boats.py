@@ -696,11 +696,9 @@ def _mark_position(world: Any, hull: Any, mark: dict[str, Any]) -> tuple[Any, st
     hid = mark.get("hull")
     if hid:
         other = (getattr(world, "hulls", None) or {}).get(str(hid))
-        # the mark as her people named her (nudge 290), never her id
-        said = str(mark.get("name") or "")
         if other is not None and getattr(other, "position", None) is not None:
-            return other.position, said or _called_hull(world, hull, other)
-        return None, said or "the ship"
+            return other.position, hull_name_of(other)
+        return None, str(hid)
     port_id = mark.get("quay")
     if port_id:
         port = world.ports.ports.get(str(port_id)) if getattr(world, "ports", None) else None
@@ -710,10 +708,9 @@ def _mark_position(world: Any, hull: Any, mark: dict[str, Any]) -> tuple[Any, st
     vid = mark.get("vessel")
     if vid:
         v = world.vessels.get(str(vid)) if hasattr(world.vessels, "get") else None
-        said = str(mark.get("name") or "")
         if v is not None and not v.done:
-            return v.position, said or called(world, hull, v)
-        return None, said or "the sail"
+            return v.position, v.name
+        return None, str(vid)
     if "lat_deg" in mark:
         pos = Position(float(mark["lat_deg"]), float(mark["lon_deg"]))
         return pos, mark.get("name") or "the position"
@@ -760,10 +757,6 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     if oars is None:
         raise OrderError("She has no oars to pull with.")
     mark: dict[str, Any] = {"hull": str(target.id), "alongside": True}
-    # her people's words for her (nudge 290): another ship by a name they have had, else as
-    # their lookout makes her out
-    said = _called_hull(world, hull, target, words) if other is not None else hull_name_of(target)
-    mark["name"] = f"the {said.removeprefix('the ')}"
     if other is not None:
         mark["board"] = True
     oars.pulling_for = mark
@@ -776,61 +769,27 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
         # under the lug: the coxswain steers for her, the lug taken in as she is hoisted
         _steer(hull, _bearing_distance(hull, target)[0] or 0.0)
         return (
-            f"Making for {mark['name']} under the lug, "
+            f"Making for the {hull_name_of(target)} under the lug, "
             f"{distance_words(distance or 0.0)} off; {then}."
         )
     oars.out = True
     oars.manned = oars.number
     oars.stroke = 1.0
-    return f"Pulling for {mark['name']}, {distance_words(distance or 0.0)} off; {then}."
-
-
-def other_ship_words(words: str) -> str:
-    """The words of `come alongside` that name another ship; "" for the boat's own ship."""
-    key = " ".join(str(words or "").split()).strip('"')
-    return "" if key.lower() in ("the ship", "ship", "her", "us", "our ship") else key
-
-
-def vessel_said(world: Any, words: str) -> Any:
-    """The vessel `come alongside` names: a sail in sight known by the name, else by
-    `orders.vessel_named`."""
-    from freesail.world.lookout import sail_known_as
-    from freesail.world.orders import vessel_named
-
-    v = sail_known_as(world, words)
-    return v if v is not None else vessel_named(_root(world), words)
+    return f"Pulling for the {hull_name_of(target)}, {distance_words(distance or 0.0)} off; {then}."
 
 
 def _other_ship(world: Any, hull: Any, ship_hull: Any, words: str) -> Any:
     """The other ship `come alongside <her name>` names: her hull, None for the boat's own
     ship or no words; refused in words for a ship not on the sea."""
-    key = other_ship_words(words)
-    if not key:
+    key = " ".join(str(words or "").split()).strip('"')
+    if not key or key.lower() in ("the ship", "ship", "her", "us", "our ship"):
         return None
-    from freesail.world.lookout import sail_known_as
-    from freesail.world.orders import WorldOrderError, hull_named, vessel_named
+    from freesail.world.orders import WorldOrderError, hull_named
 
     root = _root(world)
-    known = sail_known_as(world, key)
     try:
-        other = hull_named(root, str(known.id) if known is not None else key)
+        other = hull_named(root, key)
     except WorldOrderError as e:
-        look = getattr(hull, "lookout", None)
-        if str(e).startswith("No ship named") and hasattr(look, "sail_refusal"):
-            # her people's lookout's words for a name nothing in sight answers to, the
-            # strangers listed as he makes them out (the lead's nudge 290: the owner's world
-            # order's refusal named every ship on the sea)
-            heading = float(getattr(hull.ship, "heading", 0.0) or 0.0)
-            raise OrderError(look.sail_refusal(key, heading, hull)) from None
-        # a ship found and no going aboard her (no captain of her own to keep a hull): said
-        # as her people name her, never in the owner's words that name her (my reader's
-        # finding 4: "Nancy has no captain of her own ...")
-        found = vessel_named(root, key)
-        if found is not None:
-            raise OrderError(
-                f"The {called(world, hull, found)} has no captain of her own to receive a "
-                "visitor; there is no going aboard her."
-            ) from None
         raise OrderError(str(e).rstrip(".") + ".") from None
     if other is root:
         other = root.players
@@ -1506,56 +1465,6 @@ def cut_adrift(world: Any, ship_hull: Any) -> str:
 
 def hull_name_of(hull: Any) -> str:
     return str(getattr(getattr(hull, "ship", None), "name", "") or getattr(hull, "id", "") or "")
-
-
-def called(world: Any, boat: Any, vessel: Any, said: str = "") -> str:
-    """How a deck's people (a boat's, or a ship's: `boat` is the deck) name another ship in
-    their words, without the article (the lead's nudge 290): the deck's own ship, or the ship
-    a boat is of, by her name; another by her name where the deck, or a boat's ship, has it
-    (`lookout.name_had`: a hail, the private signal, a consort's pendant); else as the deck's
-    lookout, or her ship's, makes her out ('merchant brig', 'brig', 'sail'), never by a name
-    nobody aboard has had nor by her id; a full-rigged ship is 'strange ship', for 'the ship' is
-    the deck's own. Where the order itself named her by her name (`said`,
-    its words: the game takes a ship's own name, package 95, and the door lets through only a
-    name had), her name."""
-    import re
-
-    from freesail.world.lookout import name_had
-
-    root = _root(world)
-    ship_hull = ship_of(root, boat)
-    vid = str(getattr(vessel, "id", "") or "")
-    name = str(getattr(vessel, "name", "") or "")
-    if str(getattr(boat, "id", "") or "") == vid:
-        return hull_name_of(boat).removeprefix("the ")
-    if ship_hull is not None and str(getattr(ship_hull, "id", "")) == vid:
-        return hull_name_of(ship_hull).removeprefix("the ")
-    bare = name.removeprefix("the ")
-    if said and bare and re.search(rf"(?<![\w]){re.escape(bare.lower())}(?![\w])", said.lower()):
-        return bare
-    decks = [h for h in (boat, ship_hull) if h is not None]
-    if name and any(name_had(h, vessel, str(getattr(h, "id", "") or "")) for h in decks):
-        return name.removeprefix("the ")
-    for h in decks:
-        look = getattr(h, "lookout", None)
-        level = look.made_out(vid) if hasattr(look, "made_out") else None
-        if level is None:
-            continue
-        what = str(getattr(vessel, "what", "") or "")
-        if level >= 3 and what:
-            made = what.split(",")[0].removeprefix("a ").removeprefix("an ").removeprefix("the ")
-        elif level >= 1 and getattr(vessel, "kind", ""):
-            made = str(vessel.kind).removeprefix("a ").removeprefix("an ")
-        else:
-            made = "sail"
-        return "strange ship" if made == "ship" else made
-    return "sail"
-
-
-def _called_hull(world: Any, boat: Any, hull: Any, said: str = "") -> str:
-    """`called` for another hull (her vessel's words), her name for a hull of no vessel."""
-    vessel = getattr(hull, "vessel", None)
-    return called(world, boat, vessel, said) if vessel is not None else hull_name_of(hull)
 
 
 def _root(world: Any) -> Any:

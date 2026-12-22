@@ -67,3 +67,490 @@ The chart session's branch doesn't enter Puertos del Estado in the manifest, so 
 **It is built and tried, and is not on this branch.** I had written it into a local commit before I noticed the file wasn't mine to edit. I took it out before anything was pushed. With it in, the tab's tests passed, and the only failure in that run was the stations test above.
 
 **If yes,** it is a second hash of about 60 lines in five files. **If no, or not before the cut,** `ffd090cd` stands without it, and the tab goes on asking the player to begin a game to see the sources.
+
+## 2026-12-22, later: `c5a5875c` is the one hash, with the no-game step in it; its checks are running
+
+**The hash is `c5a5875c6d71ae22d668df429a4cebba2623207f`, and it replaces `ffd090cd`.** The trunk at a99d0b48 is merged last. It isn't named yet: the fast tier on Linux and Windows (run 50965648232) and the downloads (run 50965595959) are queued on it. Their outcome goes under a new heading below.
+
+What follows is what has changed since the section above. Where the two differ, this one holds.
+
+### The step that was held is in
+
+- **With no game in play** the tab says "No game is in play. The scenario maker draws its coasts from these sources:" and names them.
+- **With a game that has no chart** it says "This game has no chart, so it shows no chart's data." and then the same. This changes nudge 241's A1, which had it name no sources.
+- The words come from the harbour's catalogue, which already read the manifest for its list of regions. Nothing more is fetched. If the tab is opened before the catalogue is in, it waits for it.
+- `tests/test_credits.py` holds this case too, and the file still takes about 3 seconds.
+- Package 148's change to `freesail/ui/harbour.py` was already under this branch, and the two don't meet.
+
+### The other sources' pages, read again, and one credit that was wrong
+
+I read each source's own page on 2026-12-22 and compared the text we keep with it, sentence by sentence.
+
+| Source | Its own page, read 2026-12-22 | What it showed |
+|---|---|---|
+| GEBCO 2025 | gebco.net: the terms of use, and the 2025 grid's page | Every term we keep stands there still. Our credit has the form it asks. |
+| EMODnet DTM 2024 | the record at emodnet.ec.europa.eu, and its copy at sextant.ifremer.fr | Creative Commons Attribution 4.0, and "DO NOT USE FOR NAVIGATION". Our credit has the author, year, title and DOI of its "Citation proposal". |
+| CC BY 4.0 (EMODnet and TICON) | creativecommons.org, the legal code | The text we keep is the same. |
+| Copernicus DEM GLO-30 | dataspace.copernicus.eu: the licence document (dated 21/02/2025) and the collection's page | The notice for changed data and the liability sentence are in our credit word for word. |
+| TICON | doi.pangaea.de, the data set's page | CC BY 4.0. **Our credit was wrong; mended below.** |
+| Shom's RAM | Shom's product page, its catalogue record, and its description of July 2025 | As in the section above. |
+| Licence Ouverte 2.0 (Shom) | Etalab's own repository on GitHub, and the French state's page on the licence, now at ia.numerique.gouv.fr | The text we keep is the same as the repository's. Etalab's old address didn't answer from this machine, nor did the PDF the new page links. |
+| Puertos del Estado | puertos.es: the legal notice and the oceanography questions | As in the section above: not met, no leave asked. |
+| The period charts and pilots | none to read | `period-works.md` rests on the works' age. |
+
+**TICON's credit gave the wrong title and year.** PANGAEA's page says "Always quote citation above when using data!". Ours named the data set by the title and year of the paper that came later (2019), where the data set's own are 2018 and a slightly different title. The credit now has PANGAEA's citation word for word, which names the paper too. It was the same fault as Shom's: a credit not in the form its source sets. So the fast test now holds all four sources that set their own words (GEBCO, Copernicus, TICON and Shom) to those words.
+
+### Item 2, one more place
+
+The description of truth 7-801, in `tests/test_downloads.py`, made the same claim as the two notes: that the licences folder has the text for every source of the chart and the tides. It now says what is so. The test also requires the new Puertos del Estado note to be in the downloads.
+
+### The stations test is mended
+
+It read the Raven's row after waiting only for the master's. It did this twice: when the two seats are asked, and again when they are released. It now waits for both rows each time. **Nothing it protects is given up:** every assertion stands as it was, and the Raven's row is held to the same words.
+
+| With a pause put between the two | The old test | The mended test |
+|---|---|---|
+| when they are asked | failed 3 of 3 | passed 3 of 3 |
+| when they are released | failed 3 of 3 | passed 3 of 3 |
+
+No other browser test posts twice in this way.
+
+### For the chart session
+
+The list in the section above stands, with two additions:
+
+- **TICON's credit** in `tools/build_charts.py` and the manifest: keep this branch's. The chart session hasn't changed that entry, so it should merge by itself; the attribution block is written again by the tool in any case.
+- **`docs/references/Charts.md`, line 8** is the chart session's to mend.
+
+### Tests, on c5a5875c
+
+- **Both tiers, with Chromium here: 297 passed, none skipped or failed.** The same eight files as before. Lint and format are clean over the whole tree.
+- **The downloads' workflow** runs only when a push changes certain files, and `tests/test_downloads.py` is one of them. I did not start it by hand, because started that way it publishes a pre-release.
+
+## 2026-12-22, last: `c5a5875c` is named; every check on it is green
+
+**The hash is `c5a5875c6d71ae22d668df429a4cebba2623207f`, on `claude/pkg-135-credits-last`.** Nothing but this report has changed on the branch since.
+
+**The fast tier, both systems (run 50965648232), every job read:**
+
+| Job | Passed | Skipped | Failed |
+|---|---|---|---|
+| Linux, shard 0 (with lint and format, clean) | 3,351 | 17 | 0 |
+| Linux, shard 1 | 4,404 | 13 | 0 |
+| Linux, shard 2 | 3,338 | 8 | 0 |
+| Windows, shard 0 | 3,350 | 18 | 0 |
+| Windows, shard 1 | 4,402 | 15 | 0 |
+| Windows, shard 2 | 3,338 | 8 | 0 |
+
+Shard 0 has one expected failure on each system, in no file of this list. The skips are of three kinds:
+
+- **No browser in the cloud:** 30 on each system, in `test_harbour`, `test_page_keys` and `test_ship_gl`. All three files ran here with Chromium on this same hash, both tiers, and nothing was skipped.
+- **An old commit the cloud's checkout lacks:** 8 on each system, in the hull tests, which this list doesn't touch.
+- **"The trial's launcher is bash":** 3 on Windows alone, in `test_downloads`. They passed on Linux.
+
+**The downloads (run 50965595959), every job read:**
+
+| Job | Outcome |
+|---|---|
+| Build | Both zips built twice, the same bytes each time |
+| Smoke test, Windows | 26 of 26, and 8 of 8 without isolation |
+| Smoke test, a Mac with Intel | 29 of 29, and 9 of 9 |
+| Smoke test, a Mac with Apple silicon | 29 of 29, and 9 of 9 |
+| Publish the pre-release | Skipped, as it should be: a push publishes nothing |
+
+**The trunk** is 11 commits past the one merged here (now at 050074fe). They are documents only, and a trial merge has no conflict, so I didn't push again.
+
+**Two things for the lead:**
+
+- **The readers.** This hash holds a mended test, the stations one. Gate rule 2 gives a mended test two readers, and the word to me was one. That is the lead's to settle.
+- **The saves' rules stamp moves with this merge,** because `freesail/ui/harbour.py` and `data/charts/manifest.yaml` are among the files it is taken from. In the manifest only the sources' credits, Shom's link and a comment change, and no figure does.
+
+## 2026-12-22, the follow-up (nudge 324): the clause for the lead to see, and one source I have stopped on
+
+**Two answers are wanted before the hash is whole:** the clause just below, and Météo-France's figures after it. Nothing of either is built. The other three things asked, and fault 200's credit, are being built meanwhile on a new branch from the trunk at e4076dc9, `claude/pkg-135-credits-follow`. That branch is pushed once, when it is whole.
+
+### The clause
+
+**It stands now:** "The period features and patches are transcribed from the charts and pilots named in data/charts/features and data/charts/overrides, out of copyright by their age; their scans are not distributed here."
+
+**I propose:** "The features and harbour patches are set down by hand, most of them from the period charts and pilots named in data/charts/features and data/charts/overrides, which are out of copyright by their age; their scans are not distributed here. Some, most of them lights, rest wholly or partly on present-day pages: Wikipedia's, Trinity House's, the Lighthouse Directory's and the Maritime Archaeology Trust's."
+
+**Why it is true of them all.** I read the source of each of the 1,963 features:
+
+| | Features |
+|---|---|
+| Name a period chart, pilot or survey | 1,906 |
+| Name none | 57 |
+| Name one or more of the four present-day pages | 147, of which 90 are lights |
+
+| Page | Features that name it | Of those, with no period work |
+|---|---|---|
+| Wikipedia ("the encyclopaedia" in the files) | 121 | 44 |
+| Trinity House | 17 | 6 |
+| The Lighthouse Directory | 9 | 6 |
+| The Maritime Archaeology Trust | 3 | 0 |
+
+- **Fault 199 is wider than it was written.** It has some 27 features with no period work, and I count 57: the 56 in the table and Padstow, which rests on the modern chart alone. It also doesn't name Trinity House or the Lighthouse Directory. The chart session will want both.
+- **"Period" comes off the front** because the features include lights as late as 1946, kept so that 1805 doesn't show them.
+- **The terms of the four pages have not been read or kept,** and the clause doesn't say they have. If the lead would sooner say so on the tab, as it does for Puertos del Estado, one more sentence does it: "Their terms have not yet been gone through."
+
+`docs/references/licences/period-works.md` quotes the old sentence and says the same of every feature, so it changes with the clause.
+
+### Fault 200: the credit is one paragraph, so it goes in this hash
+
+The source is four data sets on PANGAEA (906063 to 906066), whose pages I read on 2026-12-22. Each is under CC BY 4.0 and says "Always quote citation above when using data!". The credit will have PANGAEA's citation, the licence with its link, and what was changed: the indices averaged by month, over 1750 to 1854 for west and east winds and 1795 to 1815 for south and north. It goes on the tab, in the download's notice, and in the licences' table.
+
+### Stopped, by rule 7: Météo-France's figures for Ushant
+
+**The same table holds 24 figures copied from a Météo-France sheet, and the sheet forbids it.** They are the days in each month with a gust of 31 and of 54 knots at Ushant (`ushant_gust31_days` and `ushant_gust54_days` in `data/weather/climatology.yaml`). They are credited nowhere a player sees.
+
+**Its terms contradict each other:**
+
+- **The sheet's own foot,** on both of its pages: "La vente, redistribution ou rediffusion des informations reçues en l'état ou sous forme de produits dérivés est strictement interdite sans l'accord de METEO-FRANCE". That bars sale, or passing the figures on in any form, without its leave.
+- **Météo-France's own record on the state's open data site** (data.gouv.fr, "Fiches climatologiques") gives the same sheets under the Licence Ouverte 2.0, which allows reuse if the source and its date are named. The copy published there still has the old foot.
+
+The figures decide nothing in play. They are a yardstick for `tools/climatology_check.py`, truth 53 and one line of `tests/test_weather.py`.
+
+**The choice, which rule 7 makes the owner's to hear:**
+
+1. **Credit them under the Licence Ouverte (what I would do).** The publisher itself put the sheets out under that licence. It is one sentence beside the wind's credit, and says "statistics of 1991 to 2020, the edition of 6 June 2025". I read that edition today, and all 24 figures match it.
+2. **Take them out,** and measure the gales against something else. That gives up part of truth 53 unless a replacement is found, so it is not for this hash.
+
+Until I hear, the hash leaves them as they are and uncredited, and the licences' note says so.
+
+### Found on the way, and not mended here
+
+**Four of the Channel's wind shares are wrong, by a slip in the averaging.** PANGAEA marks a month without data as -99.9, and the study averaged that mark in as if it were a figure (June 1809 in three of the sets, July 1809 in the fourth). I worked all 48 again from the published files, and the other 44 are right.
+
+| Share of days | Held | Should be |
+|---|---|---|
+| June, west | 33 | 34 |
+| June, east | 15 | 16 |
+| June, south | 16 | 22 |
+| July, north | 15 | 21 |
+
+They are in the same yardstick, so nothing in play moves. Truth 53 holds the west and east shares within five points; it should still pass, but I have not run it with the new figures. The study's own table (`docs/design/WeatherSystems.md`, section 1.1) has the same slip. It is the lead's to place.
+
+## 2026-12-22, the follow-up: `782c1999` is the one hash; its checks are running
+
+**The hash is `782c199955d5465b695806a7e6796ba07794dcb0`, on `claude/pkg-135-credits-follow`.** The trunk at ac12b47f is merged last. It isn't named yet: the fast tier on Linux and Windows (run 50991232656) and the downloads (run 50991119030) are queued on it. Their outcome goes under a new heading below. From here on the report is on this branch.
+
+### What was asked, and what is there now
+
+| Asked | Done |
+|---|---|
+| 1. "Built from open sources" | Gone. The block opens "The chart's data are not for navigation." The same words are out of the tool's and the test's own descriptions. |
+| 2. The line over the sources | "The game's charts are built from these sources:", the reader's words. |
+| 3. TICON's licence words | Held by its test, with the change it declares. The change Shom's credit declares was held by nothing either, and now is. |
+| 4. The clause | In as passed, with "Their terms have not yet been gone through." `period-works.md` changes with it. |
+| Fault 200 | The wind indices are credited on the tab under "The weather's source", in the download's notice and in the licences' table, with PANGAEA's citation, the licence and the change. |
+| Fault 202, Météo-France | The figures are as they were. `shown-and-carried.md` says they are uncredited, and quotes both of the terms that contradict each other. |
+| Fault 201, the four wind shares | Left alone. |
+
+**Because of the clause, five more places needed a few words.** The tab, the notice, `shown-and-carried.md` and `data/charts/heights/LICENCE.md` each said in some form that every source in the manifest has its licence named there. Each now says that the present-day pages have none. The manifest's name for the period works said "the features and overrides are transcribed from"; it now says "most of the features and overrides are taken from", and `Charts.md` line 28 with it, since a test holds the two together.
+
+### Two corrections to what I wrote above
+
+- **Trinity House's pages stand behind 21 features, not 17,** and the four pages together behind 150, not 147. I had missed four that name Trinity House without a page's title. The clause is still true, and the 57 with no period work and the 90 lights are unchanged. Fault 199 should have the new figures.
+- **Météo-France's wind figures are of 1995 to 2020,** not 1991 to 2020: the sheet says so of its winds. If the owner has them credited, the credit should say that.
+
+### The tests
+
+**One assertion is changed, and none is mended.** `tests/test_page_credits.py` expected the old line over the sources and now expects the new one, at the same strength. Everything else is added:
+
+- **The licences' words** of TICON and Shom, in the test of each source's own credit.
+- **Any data file outside the chart's folder** that names a licence asking for a credit must have it on the tab. This is the general cause of fault 200: nothing looked beyond the chart's manifest. It works file by file, so a second such source in a file already listed would not be seen.
+- **The clause** must name each of the four pages that a feature or a patch cites, and none they no longer cite. A fifth body's page would have to be added by hand.
+
+I planted 14 faults and each was caught.
+
+**My own independent reader** read the change before it was pushed, without this report: no must, four shoulds and five nits. All are mended but these:
+
+- **The clause doesn't mention the modern chart,** though the features' places are the modern chart's, and one feature (Padstow) rests on it alone. The clause is the lead's passed words, so I left it. `period-works.md` now says it. It could join fault 199.
+- **The two limits** named in the list above.
+
+It read d7348089. The mends to its findings came after, and it has not read those.
+
+**Run here, both tiers, with Chromium: 285 passed, none skipped or failed.** The files: `test_credits`, `test_page_credits`, `test_downloads`, `test_heights`, `test_chart`, `test_tide`, `test_harbour` and `test_page_keys`. That was on 0d0385f1; the trunk's merge after it changed one document, and `test_credits` passed again on the hash. Lint and format are clean.
+
+### For the chart session: the lines touched
+
+| File | Lines, as they now stand | What to keep |
+|---|---|---|
+| `tools/build_charts.py` | 1, 209, 255, 259 to 264, 323 | This branch's |
+| `data/charts/manifest.yaml` | 17043, 17047 to 17051, and the attribution block from 17059 | The name and the clause from this branch; the block is written again by the tool |
+| `docs/references/Charts.md` | 28, its first cell | This branch's name, with whatever the chart session adds |
+| `docs/references/licences/period-works.md` | 4 to 5, and from 21 to the end | Both: this branch's clause first, then the tides' sentence |
+
+A trial merge with `claude/charts` at its present head conflicts in these four files. In the first two, some of the conflicts are the older ones from c5a5875c. `Charts.md` line 8 is still the chart session's to mend.
+
+## 2026-12-22, the follow-up: Météo-France is in, on `8a90d69d`; one question for the lead before it is named
+
+**New since 782c1999:** Météo-France's figures are credited, with the contradiction said; the test of data files outside the chart's folder looks source by source; two counts are corrected. **The sentence about "the modern chart" is not in,** because it isn't true of every features file's head. The words that would be true are below.
+
+The branch is at `8a90d69dfb3e3dedbfee138635961e07a0db2424`, with the trunk at 2965f7e7 merged last. Its push started the Linux check (run 50996957253) and the downloads (run 50996957131). I have not dispatched Windows: the hash changes if the lead passes new words, and I'll dispatch once on the one to be named.
+
+### For the lead: the sentence on the modern chart
+
+**The sentence as passed doesn't hold for these files:**
+
+| File | What its head says |
+|---|---|
+| `biscay-north.yaml`, `portugal.yaml` | First placed "from the encyclopaedia's coordinates or the modern chart as each entry says" |
+| `strait.yaml` | From "the modern chart, the encyclopaedia's coordinates or Tofiño's bearings and distances" |
+| `biscay-south.yaml` | "the positions are the modern chart's", whether or not the period work gives one |
+| `catalan-coast.yaml`, `sardinian-sea.yaml`, `sicily.yaml`, `tunis-coast.yaml` | They call it "the modern map" |
+| `salvages.yaml` | "first placed FROM MEMORY", with no chart named for the positions |
+| `tyrrhenian.yaml` | It doesn't say where the positions were first placed from, only that they were checked |
+
+Many heads also take their heights from the modern chart, which the sentence leaves out.
+
+**Words that are true of all twenty-four:**
+
+> Many of the features' positions and heights were first set from present-day knowledge of the coast, which the files call the modern chart or map; other positions are from Wikipedia's coordinates or from the period works' own bearings, distances and tables. The positions were checked against this chart's own coast and soundings; no modern chart is distributed here.
+
+**I'd put them at the clause's end,** after "Their terms have not yet been gone through." Before it, "Their terms" would no longer point to the four pages.
+
+**The question: shall these words go in, at the end?** If so, I add them to the tool, the manifest and `period-works.md`, with a test, then push and dispatch both systems. If the lead would rather name the hash without them, I dispatch on `8a90d69d` as it stands.
+
+### The modern chart alone: two features
+
+They are Padstow (`channel-west.yaml`) and the light on the plateau du Four (`le-four-light`, `biscay-north.yaml`). Both are for carried fault 199.
+
+**This corrects my count once more.** I had Le Four under Wikipedia, but its entry says that page was never reached. So Wikipedia stands behind 120 features, not 121, and the four pages together behind 149, not 150. Trinity House's 21 and the 57 with no period work are unchanged. I looked for other entries that name a page they didn't read, and found none.
+
+### Météo-France
+
+- **The figures** are unchanged.
+- **The credit** is on the tab, under "The weather's sources", and in the download's notice. It names Météo-France, the Ouessant-Stiff sheet, station 29155005, the winds of 1995 to 2020 and the Licence Ouverte 2.0.
+- **Both dates are named, as they differ.** 6 June 2025 is the date of the edition the figures are from. 6 December 2026 is the last update of the record on data.gouv.fr, read again today.
+- **The contradiction** is said in both places: the sheet's foot forbids passing the figures on in any form without Météo-France's leave, and Météo-France's record gives the same sheets under the open licence.
+- **Both texts** are in `docs/references/licences/meteo-france-fiches.md`, each with its page and the day read. The note goes with the download.
+- **`shown-and-carried.md`** has a table row in place of "Not credited yet". Its sentence on what the credits tab names is still true.
+
+**Rule 7:** the open licence asks for the source and the date of its last update, and the use meets that. The sheet's foot asks for leave. None is recorded, and the use doesn't meet it. The figures stay by the owner's word.
+
+### Tests
+
+- **The one changed assertion** is in `test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none` (`tests/test_page_credits.py`). It expected "The scenario maker draws its coasts from these sources:" and now expects "The game's charts are built from these sources:".
+- **New tests** hold the credit, its licence, its two dates and the contradiction, on the tab and in the notice, and both texts in the note.
+- **The file-by-file limit is mended.** Each licence that asks for a credit, wherever a data file names one, must have a known source named close before it.
+- **One limit is left:** a source named in a data file with no licence beside it is still not seen. Météo-France was such a case until this change wrote its licence there, so this test would not have found fault 202 by itself.
+- **Twelve more plants,** each caught: 26 in all for the follow-up.
+- **Run here on 41c27e73, both tiers, with Chromium: 322 passed, none skipped or failed.** The eight files of before, and `test_weather`. Since then only `period-works.md` and the trunk's documents have changed; `test_credits` passed again on 8a90d69d.
+
+### For the reader: what my own reader hasn't read
+
+My reader read d7348089. These came after it:
+
+1. The name of the period works' entry, in `tools/build_charts.py`, the manifest and `Charts.md`.
+2. The words that the present-day pages have no licence noted: on the tab, in the notice, in `shown-and-carried.md` and in `data/charts/heights/LICENCE.md`.
+3. The counts in `period-works.md`.
+4. In `tests/test_credits.py`: comments and tags on the page don't count as shown; "open sources" may not come back; the harbour patches are read as well as the features.
+5. In `tests/test_page_credits.py`: the weather's credits are looked for in the browser.
+6. Everything about Météo-France, and the search source by source.
+
+**The four files that conflict with the chart session's branch** are unchanged: `data/charts/manifest.yaml`, `tools/build_charts.py`, `docs/references/Charts.md` and `docs/references/licences/period-works.md`. The lines listed above still stand.
+
+## 2026-12-22, the follow-up: `64c39b6d` is the hash for the lead's reader; its checks are running
+
+**The hash is `64c39b6d2151ae9fc581779d427575358302a743`, on `claude/pkg-135-credits-follow`.** The trunk at 6df107c3 is merged last; what the trunk has had since is documents only. My own independent reader read d7348089, an earlier hash, and has not read this one.
+
+### For the lead's reader
+
+**1. Rule 7's table: `docs/references/licences/shown-and-carried.md`.** Two rows are new:
+
+| Row | What the terms ask | Does the use meet it? |
+|---|---|---|
+| Monthly wind directional indices, Mellado-Cano and others, 2019 (CC BY 4.0, `cc-by-4.0.txt`) | The citation, the licence and the change | Yes, on the tab and in the notice |
+| Météo-France's climate sheet for Ouessant-Stiff (`meteo-france-fiches.md`) | The open licence: the source and the date of its last update. The sheet's foot: Météo-France's leave | The licence, yes. The foot, no: no leave is recorded, and the figures stay by the owner's word |
+
+**2. The one changed assertion** is in `test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none` (`tests/test_page_credits.py`). It expected "The scenario maker draws its coasts from these sources:" and now expects "The game's charts are built from these sources:". Every other change to the tests adds to them.
+
+**3. The mends after d7348089:**
+- The name of the period works' entry, in `tools/build_charts.py`, the manifest and `Charts.md`.
+- The words that the present-day pages have no licence noted: on the tab, in the notice, in `shown-and-carried.md` and in `data/charts/heights/LICENCE.md`.
+- The counts in `period-works.md`: 149 features on the four pages, 120 of them on Wikipedia's, and two on the modern chart alone.
+- `tests/test_credits.py`: what is in a comment on the page doesn't count as shown, "open sources" may not come back, the harbour patches are read as well as the features, and each licence in a data file is looked for source by source.
+- `tests/test_page_credits.py`: the weather's credits are looked for in the browser.
+- Everything about Météo-France, and the new sentence below.
+
+**4. Météo-France's two texts,** both kept in `docs/references/licences/meteo-france-fiches.md` and read on 2026-12-22:
+- The sheet's foot: https://donneespubliques.meteofrance.fr/FichesClim/FICHECLIM_29155005.pdf
+- The record's licence: https://www.data.gouv.fr/datasets/fiches-climatologiques
+
+**5. The new sentence and the twenty-four heads.** The passed words are at the clause's end, word for word, in `tools/build_charts.py`, `data/charts/manifest.yaml` and `period-works.md`. `test_the_tab_says_where_the_features_positions_are_from_as_every_files_head_does` reads every head in `data/charts/features/`:
+- All twenty-four say their positions were checked against the chart.
+- Twenty-three say where the positions were first placed from, and each names something the sentence names. `salvages.yaml` says only "FROM MEMORY".
+- `tyrrhenian.yaml` alone doesn't say. The test names it as the one exception, so another such head would fail.
+
+The test doesn't check that many heights are the modern chart's. I read that in the heads and the entries.
+
+### The limit left in the test, for the list after the gate
+
+A source named in a data file with no licence beside it is still not seen. Météo-France stood like that until this change, so the test would not have found fault 202 by itself. I have not built anything for it.
+
+### The checks
+
+| Check | Where it stands |
+|---|---|
+| Fast tier, Linux and Windows, on 64c39b6d | Run 50998959085, queued |
+| Downloads | Run 50996957131, queued, **on 8a90d69d and not on this hash** |
+| Nine test files here on 64c39b6d, both tiers, with Chromium | 323 passed, none skipped or failed |
+| Planted faults | Six more, each caught: 32 in all for the follow-up |
+
+**Why the downloads are on the hash before.** That workflow starts only on a push that changes the downloads' own files, and the last push changed none. Starting it by hand would publish a pre-release, so I haven't. The list of files a download ships is the same at both hashes, and of those files only `data/charts/manifest.yaml` and `docs/references/licences/period-works.md` differ, in their words. `test_downloads` passed here on 64c39b6d, both tiers. If the lead wants the run on this very hash, it needs a word on how.
+
+### For the chart session: the lines as they now stand
+
+| File | Lines |
+|---|---|
+| `tools/build_charts.py` | 1, 209, 255, 259 to 269, 328 |
+| `data/charts/manifest.yaml` | 17043, 17047 to 17055, and the attribution block from 17063 |
+| `docs/references/Charts.md` | 28 |
+| `docs/references/licences/period-works.md` | 4 to 5, and from 21 to the end |
+
+These replace the lines listed earlier. The same four files conflict, and the wording to keep is as said there. The new test holds on the heads of `claude/charts` at its present head as well, and it allows a tides sentence after these words.
+
+## 2026-12-22, after nudge 350: `6ae34cd8` is the hash, with the client's no-network test mended; its checks are running
+
+**The hash is `6ae34cd8463122f52146fe11df682642f700de14`, on `claude/pkg-135-credits-follow`,** on top of 64c39b6d, with the trunk at dad1b8ce merged last. Its check on both systems is run 51019765059 (checks 2325), dispatched with Windows, and it is still running as I write. **I don't name the hash for merging until that is green;** its outcome goes under a new heading below. The trunk has moved by three commits since, all documents.
+
+**What went wrong was mine.** I chose the tests to run by the files I had changed, and `tests/test_server.py` is one of two test files that read the client's folder whole without naming the file. The other is `tests/test_map_view.py`, which reads only its scripts. Both are in this hash's run.
+
+**Nothing the game shows or loads has changed since 64c39b6d.** The citations stand as their sources give them, as plain words. What changed is two test files and two notes on licences.
+
+**This hash also has what was left of the credits' reading (nudge 339),** as the ships session offered. It split cleanly, and the demonstrations' follow-up is now the demonstrations' alone, so it needn't wait for this one.
+
+### One question for the lead: shall the clause gain these words?
+
+They aren't in. The clause's last sentence now reads "The positions were checked against this chart's own coast and soundings; no modern chart is distributed here." I'd put in its place:
+
+> The positions were checked against this chart's own coast and soundings, but for a few whose entries say they were not; a place that missed its land or its water was moved, nearly always by one stated rule, as its entry says. Some heights are judged from this chart's own land. No modern chart is distributed here.
+
+What bears it out, by the features files:
+- **Moved:** 451 of the 1,963 entries say so. The rule is at the head of `channel-west.yaml`, and the others follow it. The Gulf of Lion's and the Ligurian Sea's heads say a few were moved farther by the builder's own reading, so "nearly always".
+- **Heights from the chart's own land:** the heads of `biscay-north`, `biscay-south`, `strait` and `portugal` say it.
+- **Not checked:** three entries. They are `pont-des-chats` (`channel-west`), and `sharks-mouth-bay` and `agincourt-sound` (`ligurian-sea`); of the last two it is the sounding that was not checked.
+
+If you pass them, they can go in with the demonstrations' follow-up. This hash needn't wait for them.
+
+### The mended test, old beside new
+
+`tests/test_server.py::test_client_has_no_network_dependencies`:
+
+| | Old | New |
+|---|---|---|
+| **Files read** | Those at the top of `client/` | Those in its subfolders too |
+| **Scripts, styles, the shelves' list** | No `http://` or `https://` anywhere, but for the drawings' namespace | The same, and no `ws://`, `wss://`, `ftp://` or `//host.name` either, in small letters or capitals |
+| **A page's attributes, links, scripts, styles and comments** | The same rule | The same, wider rule |
+| **A page's plain words** | The same rule | Allowed in the paragraphs of the credits tab, and nowhere else |
+| **"cdn"** | Forbidden | Forbidden |
+
+**How it works:** it counts every address in a page, then takes away those it finds as plain words in the credits. Whatever is left over fails. An address it can't place therefore fails too, and one that a credit gives and a script also uses is caught.
+
+**It doesn't look for each kind of loading by name.** Every kind on your list needs its address in an attribute, a style or a script, and there the address itself is forbidden. So a kind that nobody has listed is covered as well.
+
+**The faults it catches.** `test_each_way_of_loading_from_the_web_is_seen_and_a_credit_s_plain_words_are_let_stand` is new, and plants 38 on every run. The page's are planted inside the credits tab, where a plain address is allowed:
+
+| Where | What is planted |
+|---|---|
+| **A page (19)** | A script (also as `//host`), a stylesheet, an image, an image of a set, a frame, a film, a sound, an object, a form, a page sent on, a style in an attribute, a style block, a script block, a link, a link's own words, a plain attribute, an address written in escapes, a comment |
+| **A style (4)** | `@import`, `@import url(...)`, a picture's `url(...)`, a font |
+| **A script (12)** | `fetch` (also as `//host`), `XMLHttpRequest`, `WebSocket`, `EventSource`, `import`, `import()`, `importScripts`, a worker, a beacon, an image, a link |
+| **Elsewhere (3)** | Plain words in another tab, plain words on the game's page, a "cdn" |
+
+The old test would have missed seven of these: the four written as `//host` in a page or a script, `@import url(//...)`, `wss://`, and the address in escapes. The same test also asks that one more plain citation in the credits passes.
+
+By hand I also planted seven faults in the real files, and weakened the new test in seven ways. All fourteen were caught.
+
+**In the browser:** I opened the harbour (with its credits tab), the game's page, the library and the painter in Chromium and kept every request. None went anywhere but the game's own server. The credits tab shows 13 addresses, and none is a link.
+
+**Its limit, which the old test had too:** an address put together from pieces as a script runs (`"https:" + "//" + host`) isn't seen. **For after the gate, if you want it:** the painter's page already tells the browser to refuse anything from elsewhere (a `Content-Security-Policy` in its head), and the harbour's, the game's and the library's don't. With that on them, the browser itself would hold the rule. I haven't built or tried it.
+
+### What was left of the credits' reading
+
+1. **Every licence a data file names is counted,** file by file, over all of `data/`: 27 files. A new one fails until it has been looked at, and the test says what to do then. It catches all three of the reader's misses, in the chart's features files too.
+   - **It showed one more gap:** a licence broken over two lines wasn't seen. `data/tides/streams.yaml` has one, of SHOM's atlas, which the file says was not read, so no credit was missing.
+   - **The limit left:** a source with no licence beside it at all isn't seen.
+   - **For other builders:** a change that adds or takes out the word "licence" in a data file moves a count in `tests/test_credits.py`.
+2. **The clause's two gaps:** the words are proposed above.
+3. **Météo-France's note gives both editions' years.** I read both off the sheets again: 177.2 and 20.2 days in the edition of 6 June 2025, 155.1 and 11.1 in that of 6 December 2026. The note says that neither sheet says why (carried fault 211). The figures in `climatology.yaml` are unchanged.
+4. **The stale heading:** the wind indices' row in `shown-and-carried.md` now says "The weather's sources", as the tab does, and the test holds the two together. My own mends beside it stay, as nudge 342 has it.
+
+**Taken from the reader's last line:** the test now holds the note's two editions, its months against its year, and the sentences on the tab and in the notice that say some pages have no licence noted.
+
+**Eleven faults planted for these, each caught.** No assertion of `tests/test_credits.py` is loosened. One is replaced in `test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab`: the files that name a licence asking for a credit had to be exactly the two credited, outside the chart's folder. They must now be exactly those two and the two that say they took nothing under it, over the whole of `data/`.
+
+### Tests
+
+- **`test_server` and `test_credits` whole, both tiers, on this hash:** 85 passed, none skipped.
+- **Both tiers, with Chromium, on this hash: 333 passed, none skipped or failed.** That is those two again with the harbour's, the page's (its keys and its credits), the downloads', the heights', the weather's, the map's and the painter's tests.
+- Lint and format are clean over the whole tree. `client/`, `data/`, `freesail/` and `tools/` are as on 64c39b6d.
+
+## 2026-12-22, after nudge 352: a question for the lead. The clause's words I proposed are not true of every place, and I haven't put them in
+
+**The fault is mine.** I proposed "a place that missed its land or its water was moved, nearly always by one stated rule, as its entry says", and you passed it on what I had shown you. Writing the test that holds it, I read every entry's own words again:
+
+- **Some weren't moved.** About eighty islets, rocks and shoals are ones the chart's soundings don't hold, and they were kept where the sources put them. Their entries say so. Two examples: `the-regas` ("left at the pilots' position") and `mosteiros-islets` ("the grid does not resolve the islets ... their place the modern chart's, from memory"). The heads of `gulf-of-lion`, `ligurian-sea` and `tyrrhenian` say it too.
+- **"Nearly always" is too strong.** Of the 451 moved, 34 went beyond the rule's reach (400 m to a shoal head, 800 m for the rest), the farthest 2,308 m (`melville-shoal`, off Sicily). Their entries give the distance.
+
+**Shall these words go in instead?** The first and the last two sentences are as you passed them; the second is new.
+
+> The positions were checked against this chart's own coast and soundings, but for a few whose entries say they were not. A place that missed its land or its water was moved, mostly by one stated rule, or kept where its sources put it, as some islets, rocks and shoals were that those soundings do not show; its entry says which. Some heights are judged from this chart's own land. No modern chart is distributed here.
+
+**What waits on it:** only the demonstrations' follow-up, which waits for its two hashes on the trunk in any case. I'm building it meanwhile with these words and a test that reads the entries for each of the clause's claims, and I push nothing of it before your word. `6ae34cd8` stays as it is: it has the old sentence, which leaves these things out but says nothing of moves.
+
+## 2026-12-22, after nudge 353: carried fault 199 by the owner's new rule. Three points can close, and six sources plainly refuse: a stop, for the lead and the owner
+
+I read each source's own terms on its own pages today. **Nothing of this is in any hash yet.** What was taken from each is single facts (a year a light was lit, a height, a position, a rate of stream), with no picture and no passage of text, but for two sentences quoted in the Rade de Brest's entry (one the Armorique park's, one from a boating booklet).
+
+### Can close
+
+| Source | What rests on it | Its own words | Why it closes |
+|---|---|---|---|
+| **Wikipedia** | 120 features; marks in four harbour patches; `nations.yaml`; the port files of Dunkirk and La Rochelle; the Raz de Sein's stream | Wikimedia's Terms of Use, section 7: "facts you contribute to the projects may be reused freely without attribution"; its text is under CC BY-SA 4.0 | Its terms are clear and open. It is named all the same. **It needs a change of the credits' words (below).** |
+| **The Armorique park's Natura 2000 document** | The Rade de Brest's stream | Its site's legal page allows, with no leave asked, "la citation" that names the author and the source; many quotations together would need leave | One sentence is quoted, and three facts are given with their pages; the document is named. A note is enough. |
+| **EPSG's record 10393** | How far the Portuguese chart datum lies below the Cascais datum (Lisbon, Setúbal, one tide gauge) | "The data may be used, copied and distributed"; IOGP's ownership "must be acknowledged"; "Distribution for profit is forbidden" | One figure, in a game that isn't sold. A note that names IOGP as its owner is enough. |
+
+**The Southampton study needs nothing:** the head of `streams.yaml` names it for the Race of Alderney, but that stream's figures are White's of 1835.
+
+**I'd put the notes on the park and on EPSG in the demonstrations' follow-up,** as you asked. They change no figure and no word a player sees.
+
+### Plainly refuse: I stop on these
+
+| Source | What rests on it | Its own words |
+|---|---|---|
+| **Trinity House** | 21 features, nearly all English lights | "this limited licence does not permit you to incorporate any material from this web site in any other work, publications or web site ... without the prior consent" |
+| **The Lighthouse Directory** | 9 features, the lights of northern Spain and Cordouan | "Permission is granted to copy portions of the Directory for personal use and study, but all other rights are reserved" |
+| **eOceanic** | Seven streams (Falmouth to Scilly); the mean sea levels of Falmouth, Plymouth and St Mary's | "for personal, non-commercial use only and must not be reproduced, distributed, or modified without express written consent" |
+| **visitMyHarbour** | Carrick Road's stream | "please do not copy, reproduce, or republish any material ... for commercial or non-commercial purposes without prior written permission" |
+| **bateaux.com** | The streams of the Chenal du Four and the Goulet de Brest | "Reproduction même partielle interdite" |
+| **Ifremer** | Part of the Fromveur's stream (its neaps) | Extracting from the site, or making any derived work of it, is "formellement et strictement interdits" but for private copy or teaching |
+
+### No leave found, and present-day: left out, by your reading of the rule
+
+- **The Maritime Archaeology Trust** (3 lightships): its site says "All Rights Reserved", and I found no page of terms.
+- **Figaro Nautisme** (the Fromveur's springs): its own site refused my requests. Le Figaro's terms, which I could read, forbid any extraction.
+- **FVA's boating booklet of the Rade de Brest** (2019): one sentence is quoted beside the park's. I haven't read its terms. No figure rests on it alone, so the sentence can simply come out.
+- **The Government of Jersey's page** (St Helier's mean level, marked UNVERIFIED): its site answered with an error, so its terms are not read.
+
+**Padstow and the light on the plateau du Four** rest on the modern chart alone. There are no terms to read: each needs a period source.
+
+**All of these need more than words,** so I've left them. For most there is a way out:
+- **The lights and lightships:** they rest on years and heights that Wikipedia may well give too, and its facts are free. Each would have to be read there and compared. I haven't done that.
+- **The streams round Brest:** SHOM's stream atlas is under the Licence Ouverte 2.0, as `streams.yaml` itself says, and hasn't been read. For the Goulet, the park's document already gives "above 4 knots".
+- **The streams from the Start to Scilly, and Carrick Road's:** I know of no open source yet.
+- **The three English ports' levels:** worked from openly licensed observations, as is planned for Puertos del Estado's.
+
+### Two questions for the lead
+
+**1. What is to be done about the six that refuse?** By the rule that is the owner's to hear. I'd have each fact found again in an open or a period source after the gate, and touch nothing before the cut.
+
+**2. Shall the credits say it now?** With the terms read, "Their terms have not yet been gone through" stops being so. In the clause, for the two sentences that begin "Some, most of them lights, rest wholly or partly", I'd put:
+
+> Some, most of them lights, rest wholly or partly on present-day pages: Wikipedia's, whose terms leave its facts free to use, and Trinity House's, the Lighthouse Directory's and the Maritime Archaeology Trust's. Those three give no leave for such use, and none has been asked; what rests on them is to be replaced, wherever that can be done.
+
+The credits tab and the download's notice each have a sentence that would move with it ("have no licence noted there yet"; "their terms have not yet been gone through, and none is noted there"). The last words promise a replacement, as the tab already does for Puertos del Estado's figures, so they hang on your answer to the first question.
+
+**If I have no answer when the two hashes are on the trunk,** the demonstrations' follow-up goes without this: with the clause you passed today and the two notes, and Wikipedia's point left open.

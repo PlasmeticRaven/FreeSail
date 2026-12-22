@@ -177,8 +177,7 @@ def test_two_sails_answering_alike_give_the_closer_and_none_is_refused_with_the_
     # a clause that leaves no sail is refused, the strangers' own words given
     e = world.submit("make out the brig right astern")
     assert e.kind == "order.rejected", e.text
-    # one quoted form (the lead's nudge 290, `lookout.quoted_words`): was "'the brig right astern'"
-    assert "Nothing in sight answers to 'brig right astern'; the strangers: " in e.text
+    assert "Nothing in sight answers to 'the brig right astern'; the strangers: " in e.text
     assert "a brig-sloop of war on the starboard bow, bearing NE" in e.text
     e = world.submit("hail the sail bearing W: what ship is that?")
     assert e.kind == "order.rejected", e.text
@@ -245,24 +244,14 @@ def test_the_boat_is_sent_to_a_sail_named_as_the_lookout_names_her_and_the_refus
     assert e.kind in ("evolution.started", "order.accepted"), e.text
     assert w.dealings.boat.away, e.text
     started = [x for x in w.log if "alongside her in some" in x.text]
-    # which brig is read from the errand's own record, the Lynx's id; her people name her as
-    # they make her out, never by a name not had (the lead's nudge 290; was: "Lynx" in the words)
-    assert started and started[-1].data.get("ship") == w.vessels.find("Lynx").id, started
-    assert "the merchant brig" in started[-1].text and "Lynx" not in started[-1].text
+    assert started and "Lynx" in started[-1].text, [x.text for x in w.log[-3:]]
 
 
 def test_the_manned_boat_pulls_for_the_sail_by_the_lookouts_words():
     w = two_brigs_by()
     assert w.submit("go to the launch").kind == "person.aboard"
     e = w.submit("pull for the brig bearing W")
-    # her people name her as they make her out, never by a name they have not had (the lead's
-    # nudge 290); which brig she pulls for is read from the coxswain's mark, the Nancy's id
-    # (was: "Nancy" in the words)
-    from freesail.physics.oars import oars_of
-
-    mark = oars_of(w.hulls[w.followed].ship).pulling_for
-    assert e.kind == "boat.oars" and "the merchant brig" in e.text, e.text
-    assert mark.get("vessel") == w.vessels.find("Nancy").id and "Nancy" not in e.text, mark
+    assert e.kind == "boat.oars" and "Nancy" in e.text, e.text
     e = w.submit("pull for the brig bearing N")
     assert e.kind == "order.rejected" and "as the lookout names her" in e.text, e.text
 

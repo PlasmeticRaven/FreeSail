@@ -254,7 +254,6 @@ __all__ = [
     "full_stop",
     "holder_of",
     "open_samples",
-    "station_said",
     "restore",
     "seating",
 ]
@@ -5914,40 +5913,21 @@ def open_samples(world: Any) -> list[dict[str, Any]]:
     a replay runs at the driver's set compression. A station on another ship (package
     43) counts as one of the ship's, under the pace rule like any."""
     out: list[dict[str, Any]] = []
-    followed = getattr(world, "own", None)
-    for name, h, hull in all_agents(world):
+    for name, h, _w in all_agents(world):
         if isinstance(h.model, Playback) or not h.started or h.agent.released:
             continue
         sample = h.open_sample
         if sample is None:
             continue
-        row: dict[str, Any] = {
-            "station": name,
-            "since_tick": sample.tick,
-            "since": sample.stamp,
-            "reason": sample.reason,
-        }
-        vessel = getattr(hull, "vessel", None) if hull is not world else None
-        if hull is not followed and getattr(vessel, "id", None):
-            # another hull's station, named with her: her id beside it, so that a page or
-            # a station is served the row by her key as the stations table's (nudge 287, (a))
-            row["vessel"] = str(vessel.id)
-        out.append(row)
+        out.append(
+            {
+                "station": name,
+                "since_tick": sample.tick,
+                "since": sample.stamp,
+                "reason": sample.reason,
+            }
+        )
     return out
-
-
-def station_said(world: Any, row: dict[str, Any]) -> str:
-    """An open sample's station (`open_samples`) in a line of words, where no key can stand for
-    her ship: another ship's by her name only where the deck has had it, else 'the lookout of
-    another ship' (carried fault 127; the lead's nudge 300)."""
-    from freesail.api import sail_keys
-
-    name, vid = str(row["station"]), row.get("vessel")
-    vessel = world.vessels.get(vid) if vid and hasattr(world.vessels, "get") else None
-    if vessel is None or sail_keys.name_known(world, vessel):
-        return name
-    # 'lookout of Renard'; and a visitor's, 'mate, of the Raven, aboard the Renard'
-    return name.removesuffix(f" of {vessel.name}").split(", of the ")[0] + " of another ship"
 
 
 def _stamp(e: Event) -> str:

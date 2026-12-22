@@ -3,10 +3,6 @@
 # her and aboard her as a visitor; his lines answered in the boat and aboard her; the owner's
 # world orders shown him as given (package 98, addition (d)), his word to her captain (b); the
 # ship's view drawn from the hull he is in or aboard (package 109, the owner's note 6).
-# The lead's nudge 290: in the launch four cables off he has not had her name (made out, she is
-# a merchant brig; a name is learned by a hail), so he names her as the lookout makes her out,
-# and her name is refused at the door as any name nothing answers to. Was, before the sails'
-# keys: `come alongside the X` straight after `set plain sail`.
 name: In the boat and a visitor aboard the brig X
 scenario: tests/browser_plans/scenarios/frigate-falmouth.yaml
 steps:
@@ -26,10 +22,7 @@ steps:
   - where am I
   - the time
   - {say: set plain sail, expect: answered}
-  - {tick: 30}  # the launch's lookout looks at the minute's turn (her first look sees no sail)
-  - {say: the strangers, expect: {answered: true, contains: a merchant brig}}
-  - {say: come alongside the X, expect: {answered: true, contains: "Nothing in sight answers to 'x'"}}
-  - {say: come alongside the brig, expect: {answered: true, contains: for the merchant brig}}
+  - {say: come alongside the X, expect: answered}
   - {tick: 1800}  # the launch pulls the four cables and he goes aboard her
   - {where: quarterdeck}
   - {label: "A VISITOR ABOARD THE X"}
