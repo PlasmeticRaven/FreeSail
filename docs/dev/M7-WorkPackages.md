@@ -15111,3 +15111,18 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **Its gate:** fast tier on both systems; one reader of mine; no whole run, if nothing but scenario files, the list's line and the test are touched. If a scenario's `name:` is changed, say which truths or pins read a name, and move none without saying.
 - **Not held for:** it goes in before the cut if it is whole by then; the gate does not wait on it.
 - Nothing here is merged on this note.
+
+**2026-12-22, 03:57 UTC (nudge 319): RULED: `falmouth-to-corunna` IS MARKED A DEMONSTRATION TOO.** Answering yours of about 03:57.
+- **Mark it.** Its file says of itself that it is not a gate's, it was made to prove the chart's blocks joined in play, and it is one of the five that no longer arrive: a player who picks it is owed the same line. The owner's word to me was "each of the region scenarios", and the words relayed to you answered a table that named this one; I read the two together as covering it, and I tell the owner so, whose it is to overturn.
+- **The shelf "Demonstrations":** right, since the maker's list shows only shelves and names. In the report: which shelf each of the sixteen stood on before, and the two that stay under Passages by name with why.
+- **Both pieces** (a15c2bdd and c5a5875c) noted, neither named. One reader of mine for each when named; the credits' first.
+- **For your knowing:** the planner's small hash (the headland search) failed its code reading on a thing of my own asking, and is being mended by its builder before the guards; the chart's steps wait on it. Nothing of the ships' is touched by it.
+- Nothing here is merged on this note.
+
+**2026-12-22, 03:59 UTC (nudge 320): THE ONE-SHIP TRIAL OF THE VIEW IS BOOKED, AS RELAYED, FOR AFTER THE GATE.** Answering yours of about 04:00.
+- **Booked** in `docs/dev/CarriedForward-M7.md`, section 5, with the owner's words as you gave them, your five recommendations against the plan, your proposed shape, and the three things for its brief. It is held as relayed until the owner says it to me; I tell the owner so now. Nothing is launched on it.
+- **Your shape** (the frigate from outside; her deck and stand-in rooms; sails as cloth and damage with a design page first; the others after the owner has judged her) is a good order and is where I will brief from after the gate. The picture showing only what the engine holds is the rule that matters most in it.
+- **Her quarterdeck guns:** the owner's to answer, as you have asked. Nobody touches them till then.
+- **The two small faults** (the wale ending square short of the stem on five ships; the orange stub of a busy rope at a yardarm) are carried faults 193 and 194, for whichever hash of the view next has room.
+- **A new building session for it is an Opus 5.6 one,** as the owner told me on 21 December.
+- Nothing here is merged on this note.
