@@ -1019,10 +1019,6 @@ class Harness:
         world = self.world
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
-        if self._start_at is not None:
-            # built at a replay's beginning and seated now: the journal of who holds the
-            # station now, and not of who held it then (the lead's reader's second must)
-            self.journal = journal_of(world, self.station.name)
         self._start_at = None
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there
@@ -5617,17 +5613,71 @@ def _every_station(world: Any) -> list[tuple[str, Any]]:
     return [(name, h) for name, h, _ in all_agents(world_of(world))]
 
 
+# The game's line for a final leaving made at the consent question, before any station was
+# taken (the owner's ruling of 22 December 2026: "a final opt-out given at the consent
+# question can stop a model being asked again that game"). No station's harness holds
+# such a leaving, so the game's log does, as a driver's line: it is in the save, and a
+# replay writes it again.
+CONSENT_FINAL_KIND = "agent.consent_final"
+
+
+def record_final_at_consent(world: Any, station: str, identity: str, how: str, reason: str) -> None:
+    """The log's line for an identity that left for good at the consent question for a
+    station of this game (`opt_out` with `final`, in the conversation). `barred` reads
+    it, so the identity is not asked again in this game, at any station or door."""
+    from freesail.world.hulls import world_of
+
+    game = world_of(world)
+    gave = f", giving this reason: {full_stop(reason)}" if reason else ", giving no reason."
+    game.record_driver(
+        "notable",
+        CONSENT_FINAL_KIND,
+        f"{identity}, asked for its consent to take the {station}'s station, left the "
+        f"conversation by {how}{gave} This was final: {identity} is not asked again in "
+        "this game, at any station; the station stays open to another model.",
+        data={
+            "identity": identity,
+            "station": station,
+            "how": how,
+            "reason": reason,
+            "final": True,
+            "stamp": game.clock.stamp(),
+        },
+    )
+
+
+def _final_at_consent(world: Any, identity: str) -> tuple[str, Leaving] | None:
+    from freesail.world.hulls import world_of
+
+    for e in world_of(world).log:
+        d = e.data or {}
+        if e.kind == CONSENT_FINAL_KIND and d.get("final") and d.get("identity") == identity:
+            left = Leaving(
+                identity,
+                OPTED_OUT,
+                int(e.tick),
+                str(d.get("stamp") or ""),
+                reason=str(d.get("reason") or ""),
+                final=True,
+                by=str(d.get("how") or ""),
+            )
+            return str(d.get("station") or ""), left
+    return None
+
+
 def barred(world: Any, identity: str) -> tuple[str, Leaving] | None:
     """The station and the leaving by which an identity left this game for good
     (`opt_out` with `final`), or None. It bars the identity from the game, at any
     station; the station itself stays open to another (the owner's ruling). Every hull
     of the game is walked (package 117: it walked the one hull asked of, so an identity
-    that left one ship for good was seated on another)."""
+    that left one ship for good was seated on another). A final leaving made at the
+    consent question, before any station was taken, bars as one made at a station does
+    (`record_final_at_consent`)."""
     for name, h in _every_station(world):
         for left in _leavings(h):
             if left.final and left.identity == identity:
                 return name, left
-    return None
+    return _final_at_consent(world, identity)
 
 
 def _harness_of_leaving(world: Any, left: Leaving) -> Any:
@@ -5655,6 +5705,19 @@ def seating(world: Any, station: str, identity: str) -> Seating:
     Whether the station is held now is the caller's to see (a station that is held is
     taken by nobody else); so is the consent record."""
     bar = barred(world, identity)
+    if bar is not None and _final_at_consent(world, identity) == bar:
+        at, left = bar
+        when = f" at {left.stamp}" if left.stamp else ""
+        why = f", giving this reason: {full_stop(left.reason)}" if left.reason else "."
+        return Seating(
+            False,
+            f"{identity or 'That model'} left for good at the consent question for the "
+            f"{at}'s station{when}{why} It is not asked again in this game, at any "
+            "station, and nothing has been sent to it. You may seat another model here, or "
+            "seat this one in another game.",
+            left=left,
+            left_at=at,
+        )
     if bar is not None:
         at, left = bar
         when = f" at {left.stamp}" if left.stamp else ""
@@ -5796,19 +5859,15 @@ def game_of(world: Any) -> Any:
     return (getattr(world, "__dict__", None) or {}).get("world") or world
 
 
-def note_parting(
-    world: Any, tick: int, why: str, station: str = "", ship: str = "", sure: bool = False
-) -> None:
+def note_parting(world: Any, tick: int, why: str, station: str = "", ship: str = "") -> None:
     """A replay found it has parted from the play (package 138): the tick, the words, the
     station and the hull it was seated on, kept on the replaying World for the loader to
-    say; the earliest is said. `sure`, a parting the replay knows of itself whatever the
-    log's marks say, said even where the save has none (carried fault 148: an order play
-    carried out refused, a station's act with no station to act)."""
+    say; the earliest is said."""
     game = game_of(world)
     if not game.__dict__.get("_replaying"):
         return  # the game played on after a replay: nothing is to be checked against
     found = game.__dict__.setdefault("replay_partings", [])
-    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship, "sure": sure})
+    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship})
 
 
 def placed(world: Any, between: bool = False) -> dict[str, Any]:

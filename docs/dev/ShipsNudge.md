@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 09:12 UTC (THE FOLLOW-UP's READER: FAIL on one must left, words only: hove to, `reduce sail` says "she lies to by ..." from the heave-to's record while she goes astern and names no order (the lugger at 36 refusals of 36); the five rows and the tartane's pin PASSED by name on 1945f697; six digests not yet passed; the xebec waits for the mended hash.) Nudge number: 351.
+Latest note: 2026-12-22, 09:35 UTC (THE OWNER HAS CHANGED RULE 7: unclear terms on open-source and out-of-copyright work are kept, written down and credited, with no question to the owner; only a source that clearly says it is not to be used stops. The clause's corrected words: yes, with the test that reads the entries in the same hash.) Nudge number: 353.
