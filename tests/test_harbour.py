@@ -570,6 +570,40 @@ def test_the_shelves_file_names_only_scenarios_that_are_there_and_each_once():
     assert all(s["says"] for shelf in Harbour.shelves(None) for s in shelf["scenarios"])
 
 
+def test_a_region_s_demonstration_says_so_where_a_player_picks_and_no_other_scenario_does():
+    """The owner's word of 22 December 2026: the regions' own proving scenarios are marked as
+    demonstrations, in the file's head and where a player picks. The begin panel's list shows
+    the shelf, the name and, of the one chosen, its line; the scenario maker's shows the shelf
+    and the name alone: so the mark is on both the shelf and the line. What is held is that the
+    three agree, both ways, over every scenario of the game, whichever is marked."""
+    from freesail.ui.harbour import Harbour
+
+    words = "not a finished scenario: left to her own orders, she may not arrive."
+    marked = set()
+    for path in SCENARIOS.glob("*.yaml"):
+        head = path.read_text(encoding="utf-8").split("\nname:")[0]
+        said = " ".join(line.lstrip("#").strip() for line in head.splitlines())
+        if "demonstration of the region" in said.lower():
+            assert said.startswith("A DEMONSTRATION OF THE REGION, " + words), path.stem
+            marked.add(path.stem)
+    shelves = {s["id"]: s for s in Harbour.shelves(None)}
+    assert marked and marked == {s["file"] for s in shelves["demonstrations"]["scenarios"]}
+    assert shelves["demonstrations"]["title"] == "Demonstrations"
+    assert not shelves["demonstrations"]["hidden"]
+    # as the page is given them: the shelf and the line of each, by the harbour's own sorting
+    port = Harbour.__new__(Harbour)
+    entries = [
+        {"path": f"data/scenarios/{p.stem}.yaml", "name": p.stem, "own": False}
+        for p in SCENARIOS.glob("*.yaml")
+    ]
+    port._shelve(entries)
+    for entry in entries:
+        name = Path(entry["path"]).stem
+        assert (entry["shelf"] == "demonstrations") == (name in marked), name
+        assert entry["says"].endswith("Made to show the region, " + words) == (name in marked), name
+        assert ("finished scenario" in entry["says"]) == (name in marked), name
+
+
 def _started_while_a_page_asks(port, choices: dict[str, Any]) -> tuple[dict, list[dict]]:
     """A game started with the state asked from another thread at every line `Harbour.start`
     runs, as a page's poll may land: the game's answer and all that was seen. An asking held
