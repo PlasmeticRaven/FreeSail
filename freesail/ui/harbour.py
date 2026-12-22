@@ -118,6 +118,12 @@ STATIONS = ("captain", "officer", "master", "lookout", "director", "watcher", "p
 # The doors the harbour starts as its own processes: the API door, the local runner, and a
 # session of a command-line agent with the game's MCP bridge as its tools (package 148).
 DOOR_KINDS = ("api", "local", "codex", "claude")
+# What the second command-line agent's door says where the game is served to other devices.
+OWN_PLAY_ONLY_WORDS = (
+    "This door seats a model on your own subscription for your own play: it starts no "
+    "session while the game is served to other devices. Start the game for this machine "
+    "alone to use it."
+)
 # The doors that are a session of an outside command-line agent: each leads a group (a job
 # on Windows) of its own, and what its program started is ended with it.
 AGENT_KINDS = ("codex", "claude")
@@ -823,6 +829,9 @@ class Harbour:
         # the seat's key to its number and the answer's box, empty until the answer is in
         self._seat_checks: dict[str, tuple[int | None, dict[str, Any]]] = {}
         self.off_the_clock: Callable[[Callable[[], None]], None] = _in_a_thread
+        # the address the server was started to answer at (`server.create_app`): none for
+        # a game served to this machine alone by default
+        self.served_hosts: tuple[str, ...] = ()
         # the seats through a command-line agent that a World read from a save held when it
         # was taken up, by key and number: a replay starts no session for them
         self._seats_as_saved: dict[str, int | None] = {}
@@ -1840,6 +1849,14 @@ class Harbour:
             raise HarbourError("Sign Codex CLI in to ChatGPT before seating a Codex model.")
         return {"cli": cli, "model": model, "env": env}
 
+    def served_beyond_this_machine(self) -> bool:
+        """Whether the game was started to answer at an address other than this machine's
+        own (a `--host` that is not the machine's loopback). The address is given at the
+        server's start and no road changes it while the server runs."""
+        from freesail.ui.guard import _loopback
+
+        return any(not _loopback(h) for h in self.served_hosts)
+
     def claude_ready(self) -> dict[str, Any]:
         """What a session of the second command-line agent is started with, or the
         refusal in words (`agents/claude_cli.py`): the program (found without leaning on
@@ -1918,6 +1935,12 @@ class Harbour:
             if seat_number is not None or seat or by:
                 # the director's road through this door is not built yet
                 raise HarbourError("This door seats the player's own station only, as yet.")
+            if self.served_beyond_this_machine():
+                # the door's limit, the owner's word of 22 December 2026 (each player on
+                # their own account, for their own play): a game served to other devices
+                # can be played by another person, whose questions to a station this
+                # session held would be answered on the player's own subscription
+                raise HarbourError(OWN_PLAY_ONLY_WORDS, 409)
             station = " ".join(station.lower().split())
             ship = " ".join(ship.split())
             if not station:

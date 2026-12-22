@@ -1489,6 +1489,9 @@ def create_app(
     driver.places = Places(saves_dir or SAVES_DIR, harbour.scenarios_place)
     harbour.places = driver.places
     app.state.harbour = harbour
+    # the address the game was started to answer at, fixed for the life of the server:
+    # the harbour reads it where a door is only for a game served to this machine alone
+    harbour.served_hosts = tuple(h for h in hosts if h)
     app.include_router(harbour_routes(harbour))
 
     @app.get("/", response_model=None)

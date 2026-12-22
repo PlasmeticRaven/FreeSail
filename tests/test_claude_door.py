@@ -569,3 +569,47 @@ def test_the_door_refuses_in_words_before_anything_is_started(started, tmp_path)
     assert r.status_code == 400 and "Enter the model's exact name" in r.text
     assert s.harbour.doors == {} and not s.seen_at.exists()
     assert consent.check(MODEL, s.tmp / "consent") is None
+
+
+# ---------------------------------------------------------------------------
+# For the player's own play: no session while the game is served to other devices
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("host", ["0.0.0.0", "192.168.1.20", "the-machines-name", "::"])
+def test_the_door_starts_no_session_while_the_game_is_served_to_other_devices(started, host):
+    """The door's limit is each player on their own account for their own play. A game
+    served beyond the machine itself can be played by another person from another device,
+    and what that person asked a station held through this door would be answered on the
+    player's own subscription. So the door starts no session there, and says so; nothing
+    is started, reserved or asked of the program."""
+    s = started([first_report()])
+    s.harbour.served_hosts = (host,)
+    r = s.start()
+    assert r.status_code == 409
+    assert r.json()["detail"] == (
+        "This door seats a model on your own subscription for your own play: it starts no "
+        "session while the game is served to other devices. Start the game for this machine "
+        "alone to use it."
+    )
+    assert s.harbour.doors == {} and not s.seen_at.exists()
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "::1"])
+def test_a_game_served_to_this_machine_alone_has_the_door(started, host):
+    s = started([first_report()])
+    s.harbour.served_hosts = (host,)
+    assert s.start().status_code == 200
+    assert s.admitted.wait(LINE_WAIT_S)
+
+
+def test_the_server_tells_the_harbour_the_address_it_was_started_at(tmp_path):
+    """The address is fixed at the server's start and given to the harbour there: a game
+    started for other devices is known to be, and one started with nothing said is this
+    machine's alone."""
+    from freesail.ui.server import Driver, create_app
+
+    made = create_app(Driver(MS.frigate_world()), hosts=("0.0.0.0",), saves_dir=tmp_path)
+    assert made.state.harbour.served_beyond_this_machine()
+    plain = create_app(Driver(MS.frigate_world()), saves_dir=tmp_path)
+    assert not plain.state.harbour.served_beyond_this_machine()
