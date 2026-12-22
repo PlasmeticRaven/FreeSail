@@ -95,11 +95,19 @@ It is much better than the trunk, where the prize took the ground at all five of
 
 # Part 2. The planner's guards (c0d051d3, on the joint stage 38f43665, beside the trunk's tree 9caeb414)
 
-PASS WITH FINDINGS
+FAIL
+
+*Corrected the same day, after the lead's word that the whole suite has a red truth. I had first written PASS WITH FINDINGS. My sweep asked only whether a ship crossed the land, and never whether she came in, so it missed this. A new hash is coming; what follows is of c0d051d3.*
 
 ## MUST
 
-None. I found no ship over the land or aground on the stage that the trunk keeps clear.
+**Far ships bound into a port they lie near are left at sea.** OBSERVED.
+- **The smack Brothers** (truth 7b-106, red): done fishing in Gerrans Bay, she runs home to Falmouth. Her first leg reads "crosses the land on the leg to 50 10.3 N 4 52.2 W". She is given a single mark, the place where she is, and is still there 23 hours later, every hourly trial failing, her catch not landed. On the trunk she is in port eleven hours after she starts for home, and the catch landed. But the straight leg does cross some eleven hundred metres of dry land by the chart: she came home over it.
+- **The measure for the next hash:** 155 brigs, each put two to eight miles from a port's outer road at random and told to go in, twelve hours, a 14-knot wind from any side, 38 ports in eight scenarios' waters. In port on the trunk 127, with the guard 115. **Twelve stopped, none gained.** St Peter Port four of four, Lipari four of four, Maddalena two, St Helier one, Messina one. After twelve hours they are 5 to 33 miles off, eleven of them farther out than they began.
+- All twelve were over the land on the trunk, for 1 to 148 minutes, so the guard is right that the plan is bad. It is wrong to have nothing for her but the open sea. All twelve are refused when told by order.
+- No other port of those 38 lost a ship, Falmouth, Plymouth and Brest among them: the smack is stopped by the bay she lies in, and not by her port.
+
+I found no ship over the land or aground on the stage that the trunk keeps clear.
 
 ## SHOULD
 
@@ -137,6 +145,7 @@ None. I found no ship over the land or aground on the stage that the trunk keeps
 ## What I did not check
 
 - The whole suite (the lead's, in the cloud), and the 17 courses.
+- The business's own ships homeward bound in a peopled sea, beyond the one smack; my 155 were brigs alone in still business.
 - The builder's 136 runs of 26 hours, her working out to sea in a day and more, the gale at St Malo and Alderney, and Algeciras.
 - The other 39 scenarios on the joint stage.
 - Near passages in gusty or shifting wind; mine were steady.
