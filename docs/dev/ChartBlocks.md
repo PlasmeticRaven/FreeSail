@@ -93,9 +93,19 @@ region's, its tide and its weather are rows in tables that already reach its wat
    (fathoms, feet, brasses, metres), its `datum` in words and `datum_above_chart_datum_m`
    (the sheet's low water above the chart's LAT, in metres, from the modern tables: a
    number, which the check refuses when it is absent, since package 39b; before, a
-   missing key was read as nought and passed), its `control_points` with their residuals,
-   and its `patches` (depth, drying, land, sea polygons). Where the datum's height cannot
-   be read, there is no patch: the port file says `datum: unverified` instead. SHOM's
+   missing key was read as nought and passed), `datum_above_sure` (package 147: how sure
+   that height is, one of `VERIFIED`, `AT SECOND HAND`, `FROM MEMORY` and `JUDGEMENT`,
+   without which the check refuses the file), its `control_points` with their residuals,
+   and its `patches` (depth, drying, land, sea polygons; a river's `ways`, below). **The
+   sounding's sign**: a sounding `d` taken at a low water standing `above` over the chart's
+   datum is ground at `above - d`, so the sheet's depth is shoaler on the chart by `above`,
+   and a drying height `h` stands at `h + above` (package 147's step 4: built at
+   `-(d + above)`, every patch lay too deep by twice the difference; truth 7-1017 reads
+   every patch of every region from the built tiles). Where the datum's height cannot
+   be read, there is no patch: the port file says `datum: unverified` instead. **A sheet's
+   own terms are read on its source's pages** and kept under `docs/references/licences/`
+   before anything is taken from it (the owner's word of 2026-12-22;
+   `docs/design/Method-Coastline-Heights.md`, section 8). SHOM's
    Références Altimétriques Maritimes are readable from the build network as the WFS
    layer `RAM_BDD_WLD_WGS84G_WFS:ram_3857` of `services.data.shom.fr/INSPIRE/wfs`
    (GeoJSON, every station's NM, PMVE, BMVE; Licence Ouverte 2.0): the French and
@@ -309,7 +319,17 @@ region's, its tide and its weather are rows in tables that already reach its wat
    entries dated alike, so that the same arrays give the same bytes: from 39e on a
    rebuild's byte-identity means array-identity, and a tile that changed in its bytes
    changed in its arrays. The tiles written before it keep their bytes (numpy's
-   `savez_compressed` dated each entry with the clock) until they are rebuilt.
+   `savez_compressed` dated each entry with the clock) until they are rebuilt. **Every tile's
+   record holds its bytes and its SHA-256** (package 147), which the audit's check (i) reads
+   the files against, and a build stops at a tile of another region that is not its record's.
+   **A region rebuilt loses its heights**: the land's heights were held on the last build's
+   land, so the build drops their layer from the manifest and says so, and each of the region's
+   pieces is built again after it (`tools/build_heights.py --piece ...`; without them the view
+   there has no hills, and the heights' truths fail). **A region with a ground file**
+   (`data/charts/ground/`) is built with it as it stands; a change of an override, of the tide's
+   table or of the land model that could move it wants the three runs of "A harbour's waters"
+   below. The manifest is moved into place at the build's end, so a build that dies leaves the
+   last one, whose checksums then tell which tiles it had written.
 10. **The tuning notes' section** and the report to the lead, as every package.
 
 ## The checks a block must pass
@@ -327,9 +347,9 @@ the tool refusing to build on a failure:
 - **every feature's source in the references' form**: a work and its year, or a named
   reference (Trinity House, an encyclopaedia page with its date read, the modern chart,
   the study, an RMG or SHOM record);
-- **the harbour patches' datum stated**: every override has `datum` and
+- **the harbour patches' datum stated**: every override has `datum`,
   `datum_above_chart_datum_m`, a number (since package 39b: before, a missing key was
-  read as nought and passed);
+  read as nought and passed), and `datum_above_sure` (package 147);
 - **the fetch box covers the tiles whole** (packages 39a and 39b): every level-2 tile
   that meets the bounds, the seam's included, and every harbour's level-3 tile lies
   within `fetch`;
@@ -377,8 +397,11 @@ touches it is three runs, in this order (`--region` and the harbours as for any 
     python tools/marks_ground.py --region <region> --cache <the land model's tiles>
     python tools/build_charts.py --region <region> ...
 
-and then the region's heights, piece by piece (`tools/build_heights.py`). The ground tool
-refuses a chart built with its ground in, so a skipped first run is told.
+and then the region's heights, piece by piece (`tools/build_heights.py`). The manifest lists the
+ground a build laid, and the ground tool refuses a region that lists any, so a skipped first run
+is told; it refuses too a tile that is not the manifest's and a tile of the land model that is
+not in its cache. Where a way was added or moved it writes the ways' beds first and asks for the
+first two runs again, the chart it read having been cut to the old ones. The ground raises the chart and never lowers it.
 
 Made ground later than the period goes back to water as a patch's polygon, `kind: sea` at a
 sounding or `kind: drying` where the sheet has a flat, and never by the ground file.
@@ -978,8 +1001,8 @@ higher than the file has it), its shore by the land, its depths within the band 
 grid's or the spot on its sounding, and its way in and out clear of the land by the game's
 own guard (`tracks:` where a straight line is not); (g) no mark of the land afloat nor
 danger ashore beyond the grid's grain, an islet the grid lacks given as one, every light
-dated; (h) its scenario starting on its water; (i) its heights' tiles on the disk as the
-manifest records them; (j) every water it names in `tools/chart_waters.yaml` joined to the
+dated; (h) its scenario starting on its water; (i) its tiles, the depth's and the
+heights', on the disk as the manifest records them; (j) every water it names in `tools/chart_waters.yaml` joined to the
 water outside it, at a least depth its sheet bears out.
 
 **A port's `tracks:` are the way the land allows, not a sounded channel.** The game's guard

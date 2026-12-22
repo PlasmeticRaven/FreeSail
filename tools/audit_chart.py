@@ -39,10 +39,11 @@ but the arithmetic of what it reports. It changes nothing. The checks, by letter
     the features give; and a light with no years.
 (h) **the scenarios**: each one's start inside its chart and on its water, and the ports
     it names present.
-(i) **the heights' tiles** (package 147, step 4): every tile of the land's heights the
-    manifest lists, read whole, on the disk with the bytes and the SHA-256 the manifest
-    records. The chart's load checks each tile's presence and size, and a tile's first
-    read its hash; this reads them all, at a gate.
+(i) **the tiles** (package 147): every depth tile (the regions', the corridors' and the
+    world's) and every tile of the land's heights the manifest lists, read whole, on the disk
+    with the bytes and the SHA-256 the manifest records. The chart's load checks each heights
+    tile's presence and size, and a heights tile's first read its hash; of a depth tile it
+    checks nothing. This reads them all, at a gate.
 (j) **the waters joined** (package 147, step 2b-ii): every named water of
     `tools/chart_waters.yaml`, a river, a pool or a sound, joined to the water outside it: the
     least depth on the best way in, by the chart's own reader, within the band the list
@@ -1357,39 +1358,61 @@ def check_marks(audit: Audit, chart: Chart, water: Water) -> None:
 # ---------------------------------------------------------------------------
 
 
-def check_heights(audit: Audit, manifest: dict[str, Any], charts_dir: Path = CHARTS_DIR) -> None:
-    """Every tile of the land's heights the manifest lists, read whole: on the disk, and its
-    bytes and SHA-256 the manifest's (package 147, step 4; the lead's ruling of 2026-12-18,
-    23:07). One finding a region, naming the first tiles that differ."""
+def _not_as_recorded(path: Path, label: str, record: dict[str, Any]) -> str | None:
+    """A tile's file against its manifest record, its bytes and SHA-256; None where they agree."""
     import hashlib
 
+    if not path.exists():
+        return f"{label} not on the disk"
+    data = path.read_bytes()
+    if len(data) != int(record["bytes"]):
+        return f"{label} {len(data)} bytes, not {record['bytes']}"
+    if not record.get("sha256"):
+        return f"{label} with no SHA-256 recorded"
+    if hashlib.sha256(data).hexdigest() != str(record["sha256"]):
+        return f"{label} not its SHA-256"
+    return None
+
+
+def check_tiles(audit: Audit, manifest: dict[str, Any], charts_dir: Path = CHARTS_DIR) -> None:
+    """Every tile the manifest lists, read whole: on the disk, and its bytes and SHA-256 the
+    manifest's. The land's heights since package 147's step 4 (the lead's ruling of 2026-12-18,
+    23:07), and since its step 2b-ii the depth tiles of every region, the corridors' and the
+    world's, of which the chart's load checks nothing (two harbours' records of a tile they
+    share disagreed with the disk, and no test said so). One finding a region and kind, naming
+    the first tiles that differ."""
+    groups: list[tuple[str, str, str, Path, list[dict[str, Any]]]] = []
     for region, spec in sorted((manifest.get("regions") or {}).items()):
-        tiles = (spec.get("heights") or {}).get("tiles") or {}
-        bad: list[str] = []
-        read = 0
-        for key, rows in sorted(tiles.items()):
-            for t in rows:
-                read += 1
-                path = charts_dir / "heights" / str(key) / f"{t['name']}.npz"
-                if not path.exists():
-                    bad.append(f"{key}/{t['name']} not on the disk")
-                    continue
-                data = path.read_bytes()
-                if len(data) != int(t["bytes"]):
-                    bad.append(f"{key}/{t['name']} {len(data)} bytes, not {t['bytes']}")
-                elif hashlib.sha256(data).hexdigest() != str(t["sha256"]):
-                    bad.append(f"{key}/{t['name']} not its SHA-256")
-        if read:
-            audit.info.append(f"(i) {region}: {read} heights tiles read whole, {len(bad)} amiss")
-        if bad:
+        for level, rows in sorted((spec.get("tiles") or {}).items()):
+            groups.append(("tiles", region, str(level), charts_dir / "tiles" / str(level), rows))
+        for key, rows in sorted(((spec.get("heights") or {}).get("tiles") or {}).items()):
+            groups.append(("heights", region, str(key), charts_dir / "heights" / str(key), rows))
+    for name, spec in sorted((manifest.get("corridors") or {}).items()):
+        folder = str(spec.get("folder") or f"tiles/{spec.get('level', 1)}")
+        groups.append(("tiles", name, folder, charts_dir / folder, spec.get("tiles") or []))
+    world = (manifest.get("world") or {}).get("tiles") or []
+    groups.append(("tiles", "the world", "0", charts_dir / "tiles" / "0", world))
+    read: dict[tuple[str, str], int] = {}
+    bad: dict[tuple[str, str], list[str]] = {}
+    for kind, name, label, folder, rows in groups:
+        for t in rows or []:
+            read[kind, name] = read.get((kind, name), 0) + 1
+            amiss = _not_as_recorded(folder / f"{t['name']}.npz", f"{label}/{t['name']}", t)
+            if amiss:
+                bad.setdefault((kind, name), []).append(amiss)
+    for (kind, name), n in read.items():
+        what = "heights tiles" if kind == "heights" else "depth tiles"
+        wrong = bad.get((kind, name)) or []
+        audit.info.append(f"(i) {name}: {n} {what} read whole, {len(wrong)} amiss")
+        if wrong:
             audit.add(
                 Finding(
                     "i",
-                    f"i-heights:{region}",
-                    region,
-                    len(bad),
-                    "heights tiles not as the manifest records them",
-                    bad[:5],
+                    f"i-{kind}:{name}",
+                    name,
+                    len(wrong),
+                    f"{what} not as the manifest records them",
+                    wrong[:5],
                 )
             )
 
@@ -1630,7 +1653,7 @@ def run(step: float = SAMPLED_STEP_DEG, letters: str = LETTERS) -> Audit:
     if "h" in letters:
         timed("h", check_scenarios, audit)
     if "i" in letters:
-        timed("i", check_heights, audit, manifest)
+        timed("i", check_tiles, audit, manifest)
     if "j" in letters:
         timed("j", check_waters, audit, chart)
     return audit

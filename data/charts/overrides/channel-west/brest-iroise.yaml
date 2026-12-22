@@ -8,18 +8,19 @@
 # Faden 1793; this patch returns the reclaimed shore of Brest to water.
 #
 # The sheets. Bellin's '5e carte particulière des costes de Bretagne' of 1773 (Rumsey, on the
-# Internet Archive as dr_5e-carte-particuliere-des-costes-de-bretagne-12066036) was read at
-# the archive's display size (1,536 by 975 pixels): the coast's shape and the larger names are
-# legible, the soundings in brasses are not, and the full-resolution JPEG 2000 (14.7 MB, CC
-# BY-NC-SA, cached and not committed) was not transcribed in this build. The Pilote français
+# Internet Archive as dr_5e-carte-particuliere-des-costes-de-bretagne-12066036) was read first at
+# the archive's display size (1,536 by 975 pixels), for the coast's shape and the larger names
+# alone, and by package 147 at full size (12,319 by 7,823 pixels from the archive's JPEG 2000, CC
+# BY-NC-SA, held outside the repository): the patches and the ways that take its soundings, in
+# brasses, name it and the day. The Pilote français
 # of 1822 (Défense digital library) refused every connection from the build network (C §7).
-# The depths below rest on Faden 1793 as each says; the unit is his translation's fathoms,
-# not the Dépôt's brasses, so no brasse conversion is applied (C §3.3's unverified brasse is
+# The depths below rest on Faden 1793 where they do not name another sheet; his unit is his
+# translation's fathoms, not the Dépôt's brasses, so no brasse conversion is applied to them (C §3.3's unverified brasse is
 # recorded in the tool as BRASSE_M for a sheet that needs it).
 
 region: channel-west
 name: brest-iroise
-sheet: "Bellin 1773, '5e carte particulière des costes de Bretagne' (Rumsey/Internet Archive), read at the display size for the shore; the Pilote français 1822 not opened"
+sheet: "Bellin 1773, '5e carte particulière des costes de Bretagne' (Rumsey/Internet Archive), read at the display size for the shore and at full size for its soundings (2026-12-17 and 2026-12-22); the Pilote français 1822 not opened"
 source: "Faden 1793, 'Le Petit Neptune François', 'Bay of Brest' p. 57, 'Camaret' p. 57, 'Tides and Currents' p. 61"
 units: fathoms
 datum: "low water (Faden's soundings are the Dépôt's at low water of spring tides, given in his translation in fathoms)"

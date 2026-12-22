@@ -136,6 +136,7 @@ UNIT_M["brazas"] = 2 * 0.835905
 ALLOWED_LICENCES: dict[str, str] = {
     "public-domain": "public domain",
     "CC-BY-4.0": "Creative Commons Attribution 4.0 International",
+    "Licence-Ouverte-1.0": "Licence Ouverte / Open Licence (Etalab, October 2011)",
     "Licence-Ouverte-2.0": "Licence Ouverte / Open Licence 2.0 (Etalab)",
     "OGL-3.0": "Open Government Licence v3.0",
     "LGPL-3.0": "GNU Lesser General Public License v3.0",
@@ -313,6 +314,54 @@ SOURCES: dict[str, dict[str, Any]] = {
         "used_for": ["the features (data/charts/features)", "the patches (data/charts/overrides)"],
         "held": "transcribed by hand into data/charts/features and data/charts/overrides",
     },
+    # package 147 (the second reading of step 4): the surveyed heights the land's heights are
+    # checked against. None is in the tiles; the figures stand in tests/test_heights.py, and go
+    # out with the tree, so each source is named with the words its licence asks for.
+    "os_trig_archive": {
+        "name": "Ordnance Survey, the complete triangulation archive (CSV of 2015-09-17)",
+        "licence": "OGL-3.0",
+        "licence_text": "docs/references/licences/ogl-3.0.md",
+        "attribution": (
+            "Contains OS data © Crown copyright and database right 2026 (the triangulation "
+            "archive), used under the Open Government Licence v3.0, "
+            "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the "
+            "heights of twenty-three pillars and stations, to check the land's heights against."
+        ),
+        "datum": "Newlyn's (St Martin's Head the Isles of Scilly's own)",
+        "home": "https://www.ordnancesurvey.co.uk/geodesy-positioning/legacy-data/trig-search",
+        "used_for": ["the checks of the land's heights (tests/test_heights.py); none in the tiles"],
+        "held": "read by hand into tests/test_heights.py (read 2026-12-18; the terms 2026-12-22)",
+    },
+    "ign_geodesy": {
+        "name": "IGN, Fiches signalétiques des points géodésiques et des repères de nivellement",
+        "licence": "Licence-Ouverte-1.0",
+        "licence_text": "docs/references/licences/licence-ouverte-1.0.md",
+        "attribution": (
+            "Institut national de l'information géographique et forestière (IGN), Fiches "
+            "signalétiques des points géodésiques et des repères de nivellement, last updated 30 "
+            "November 2026 by their record on data.gouv.fr, Licence Ouverte: the heights of "
+            "eight sites, to check the land's heights against."
+        ),
+        "datum": "NGF-IGN69",
+        "home": "https://www.data.gouv.fr/datasets/"
+        "fiches-signaletiques-des-points-geodesiques-et-des-reperes-de-nivellement",
+        "used_for": ["the checks of the land's heights (tests/test_heights.py); none in the tiles"],
+        "held": "read by hand into tests/test_heights.py (read 2026-12-18; the terms 2026-12-22)",
+    },
+    "ign_rge_alti": {
+        "name": "IGN, RGE ALTI, by the altimetry service",
+        "licence": "Licence-Ouverte-2.0",
+        "licence_text": "docs/references/licences/licence-ouverte-2.0.md",
+        "attribution": (
+            "Institut national de l'information géographique et forestière (IGN), RGE ALTI, last "
+            "updated 1 October 2026 by its record on data.gouv.fr, Licence Ouverte 2.0: the "
+            "height of the Île de Batz, to check the land's heights against."
+        ),
+        "datum": "NGF-IGN69",
+        "home": "https://www.data.gouv.fr/datasets/rge-alti-r",
+        "used_for": ["the checks of the land's heights (tests/test_heights.py); none in the tiles"],
+        "held": "read by hand into tests/test_heights.py (read 2026-12-18; the terms 2026-12-22)",
+    },
 }
 
 # The sources the attribution block names, in its order (the manifest's `attribution`)
@@ -325,6 +374,9 @@ ATTRIBUTED = (
     "epsg",
     "period_charts_and_pilots",
     "period_tides",
+    "os_trig_archive",
+    "ign_geodesy",
+    "ign_rge_alti",
 )
 
 
@@ -355,8 +407,8 @@ MANIFEST_HEAD = (
     "# Every source with its licence, attribution, URL, retrieval date and checksum; the\n"
     "# regions and their tiles; the attribution block, sent in /api/chart's answer for the\n"
     "# game's credits section (not yet built: fault 98). build_hash: the hash of the last\n"
-    "# FULL build by this tool (its code, the features, the overrides, the marks' ground and\n"
-    "# the sources' fetches); a heights build leaves it.\n"
+    "# FULL build by this tool (its code, the features, the overrides, the marks' ground, the\n"
+    "# tide's table and the sources' fetches); a heights build leaves it.\n"
 )
 
 
@@ -1794,16 +1846,44 @@ def save_tile(path: Path, **arrays: Any) -> bool:
     its arrays alone. A tile already on disk holding the same arrays (names, types, shapes
     and values) is left as it is (package 147, 2b-i): a rebuild rewrites only what it
     changes, and the tiles written by an earlier writer (numpy's own `savez`, whose zip
-    entries differ in their headers) keep their bytes. True when the file was written."""
+    entries differ in their headers) keep their bytes. Written beside and moved into its
+    place, so that a build that dies leaves the old tile or the new and never a part of
+    one. True when the file was written."""
     if path.exists() and _same_arrays(path, arrays):
         return False
-    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as z:
+    part = path.with_suffix(".part")
+    with zipfile.ZipFile(part, "w", compression=zipfile.ZIP_DEFLATED) as z:
         for key, value in arrays.items():
             info = zipfile.ZipInfo(f"{key}.npy", date_time=TILE_ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             with z.open(info, "w") as f:
                 np.lib.format.write_array(f, np.asanyarray(value), allow_pickle=False)
+    part.replace(path)
     return True
+
+
+def sealed(record: dict[str, Any], path: Path) -> dict[str, Any]:
+    """A tile's manifest record with its bytes and SHA-256 as the file on the disk has them
+    (package 147: a depth tile's record held its size alone, and nothing checked that; the
+    audit's check (i) reads every tile against both)."""
+    return {**record, "bytes": path.stat().st_size, "sha256": sha256_of(path)}
+
+
+def seal_kept(name: str, records: list[dict[str, Any]], folder: Path) -> list[dict[str, Any]]:
+    """The records of tiles this build did not write: each checked against the SHA-256 it
+    holds, the build stopped at one that differs (sealing it again would pass damage off as
+    the tile); one that holds none, listed before the checksums were, is given it."""
+    out = []
+    for t in records:
+        path = folder / f"{t['name']}.npz"
+        now = sealed(t, path)
+        if t.get("sha256") and now["sha256"] != t["sha256"]:
+            raise SystemExit(
+                f"{path}: listed by {name}, and not its SHA-256; bring the tile back "
+                "(git checkout) or build its region again"
+            )
+        out.append(now)
+    return out
 
 
 def _same_arrays(path: Path, arrays: dict[str, Any]) -> bool:
@@ -1818,7 +1898,7 @@ def _same_arrays(path: Path, arrays: dict[str, Any]) -> bool:
                     return False
                 if not np.array_equal(a, b, equal_nan=a.dtype.kind == "f"):
                     return False
-    except (OSError, ValueError, zipfile.BadZipFile):
+    except Exception:  # a damaged file fails in the zip's, zlib's or numpy's own ways: not the same
         return False
     return True
 
@@ -2405,6 +2485,28 @@ def load_ground(region: str) -> list[dict[str, Any]]:
     return out
 
 
+def ground_outside(ground: list[dict[str, Any]], tiles: list[tuple[int, int]]) -> dict[str, int]:
+    """The listed cells that lie in none of the level-3 `tiles` (south, west, seconds), counted
+    by entry: ground no harbour patch would lay."""
+    cell = LEVELS[3]["cell_sec"]
+    at: dict[int, list[int]] = {}
+    for south, west in tiles:
+        row, col = round((south + 90 * 3600) / cell), round((west + 180 * 3600) / cell)
+        at.setdefault(int(row) // TILE, []).append(int(col) // TILE)
+    out: dict[str, int] = {}
+    for e in ground:
+        n = 0
+        for r, a, b in e["runs"]:
+            inside = sum(
+                max(min(b, (k + 1) * TILE - 1) - max(a, k * TILE) + 1, 0)
+                for k in set(at.get(r // TILE, ()))
+            )
+            n += b - a + 1 - inside
+        if n:
+            out[str(e["id"])] = n
+    return out
+
+
 def apply_ground(
     ground: list[dict[str, Any]],
     elevation: np.ndarray,
@@ -2414,8 +2516,9 @@ def apply_ground(
     log: Any,
 ) -> tuple[np.ndarray, np.ndarray]:
     """The marks' ground over a level-3 block: each listed cell land at the world's highest
-    tide and a decimetre (the build's floor, rule 4: the heights layer holds its ground),
-    written as an override's cell is. Cells outside the block are another block's."""
+    tide and a decimetre (the build's floor, rule 4: the heights layer holds its ground), or
+    as high as the chart has it already where that is more (the ground raises, and never
+    lowers), written as an override's cell is. Cells outside the block are another block's."""
     if not ground:
         return elevation, written
     cell = LEVELS[3]["cell_sec"]
@@ -2445,7 +2548,7 @@ def apply_ground(
     }
     tide = np.asarray(build_heights.highest_tide_grid(box).sample(lats, lons), dtype=float)
     out = elevation.copy()
-    out[mask] = tide[mask] + GROUND_OVER_TIDE_M
+    out[mask] = np.fmax(out[mask], tide[mask] + GROUND_OVER_TIDE_M)
     return out, written | mask
 
 
@@ -2647,9 +2750,10 @@ class Build:
             "overrides": override_records,
             "harbours": recipe["harbours"],
         }
-        ground = load_ground(region)
+        ground = [] if self.no_ground else load_ground(region)
         if ground:
-            # the marks' ground (package 147, 2b-i): the file and each entry's count
+            # the marks' ground (package 147, 2b-i): the file and each entry's count. A build
+            # without it lists none, and tools/marks_ground.py derives it from such a one alone
             out["ground"] = {
                 "file": f"ground/{region}.yaml",
                 "cells": {e["id"]: e["cells"] for e in ground},
@@ -2661,6 +2765,9 @@ class Build:
             hname: tiles_over(3, hb["south"], hb["north"], hb["west"], hb["east"])
             for hname, hb in recipe["harbours"].items()
         }
+        lost = ground_outside(ground, [t for ts in harbour_tiles.values() for t in ts])
+        if lost:
+            raise SystemExit(f"{region}: the marks' ground lies in no harbour patch: {lost} cells")
         taken = tiles_listed_elsewhere(region)
         kept = sum(f"2/{tile_name(s, w)}" in taken for s, w in tiles2) + sum(
             f"3/{tile_name(s, w)}" in taken for ts in harbour_tiles.values() for s, w in ts
@@ -2733,7 +2840,11 @@ class Build:
                 fill_level=fill_level,
                 kept_fill=kept_fill,
             )
-        out["tiles"]["3"] = level3
+        # a tile two harbours of the region share is written by both, the last one's standing:
+        # each lists it as it is on the disk
+        out["tiles"]["3"] = [
+            sealed(t, CHARTS_DIR / "tiles" / "3" / f"{t['name']}.npz") for t in level3
+        ]
         # the coast as drawn, from the tiles just written (package 147, step 3,
         # `tools/build_coast.py`): the datum's line
         import build_coast
@@ -2865,14 +2976,17 @@ class Build:
                 overridden=written[r0 : r0 + TILE, c0 : c0 + TILE],
             )
             records.append(
-                {
-                    "name": name,
-                    "south_sec": s,
-                    "west_sec": w,
-                    "min_depth_m": None if math.isnan(min_depth) else round(min_depth, 1),
-                    "bytes": path.stat().st_size,
-                    **({"harbour": harbour} if harbour else {}),
-                }
+                sealed(
+                    {
+                        "name": name,
+                        "south_sec": s,
+                        "west_sec": w,
+                        "min_depth_m": None if math.isnan(min_depth) else round(min_depth, 1),
+                        "bytes": 0,
+                        **({"harbour": harbour} if harbour else {}),
+                    },
+                    path,
+                )
             )
         total = sum(r["bytes"] for r in records)
         self.log(
@@ -3344,6 +3458,7 @@ class Build:
                     "west_sec": w,
                     "min_depth_m": None if math.isnan(min_depth) else round(min_depth, 1),
                     "bytes": path.stat().st_size,
+                    "sha256": sha256_of(path),
                 }
             )
         total = sum(r["bytes"] for r in records)
@@ -3386,7 +3501,13 @@ class Build:
             if not _tiles_present(spec.get("tiles") or {}, CHARTS_DIR / "tiles"):
                 self.log(f"The last manifest's region {name} has tiles missing: dropped.")
                 continue
-            regions[name] = spec
+            regions[name] = {
+                **spec,
+                "tiles": {
+                    level: seal_kept(name, records or [], CHARTS_DIR / "tiles" / str(level))
+                    for level, records in (spec.get("tiles") or {}).items()
+                },
+            }
             self.log(f"The region {name} kept as the last manifest lists it.")
         corridors = dict(corridors or {})
         for name, spec in (last.get("corridors") or {}).items():
@@ -3396,7 +3517,7 @@ class Build:
             if not all((folder / f"{t['name']}.npz").exists() for t in spec.get("tiles") or []):
                 self.log(f"The last manifest's corridor {name} has tiles missing: dropped.")
                 continue
-            corridors[name] = spec
+            corridors[name] = {**spec, "tiles": seal_kept(name, spec.get("tiles") or [], folder)}
             self.log(f"The corridor {name} kept as the last manifest lists it.")
         # the order of the recipes, so that the manifest reads the same whatever was built
         regions = {k: regions[k] for k in REGIONS if k in regions}
@@ -3442,6 +3563,8 @@ class Build:
             sorted((CHARTS_DIR / "features").glob("*.yaml"))
             + sorted((CHARTS_DIR / "overrides").glob("*/*.yaml"))
             + sorted((CHARTS_DIR / "ground").glob("*.yaml"))
+            # the tide's table: the raise to the datum and the marks' ground's floor are its
+            + [TIDES_CONSTITUENTS]
         )
         h = hashlib.sha256(Path(__file__).read_bytes())
         for p in hand:
@@ -3450,6 +3573,8 @@ class Build:
             for f in sources[sid]["fetched"]:
                 h.update(str(f["sha256"]).encode())
         attribution = attribution_text()
+        world = _fetched_level(gebco_levels.get("0"), 0, WORLD, "--world", last.get("world"))
+        world["tiles"] = seal_kept("the world", world["tiles"], CHARTS_DIR / "tiles" / "0")
         manifest = {
             "format": 1,
             "built": _today(),
@@ -3480,16 +3605,20 @@ class Build:
             # developer's machine and never committed (spec M5 §10): the manifest says so,
             # lists their tiles only when this build made them, and the runtime reads
             # only the tiles that are present
-            "world": _fetched_level(gebco_levels.get("0"), 0, WORLD, "--world", last.get("world")),
+            "world": world,
             "atlantic": _fetched_level(gebco_levels.get("1"), 1, ATLANTIC, "--atlantic"),
             "sources": sources,
             "attribution": attribution,
             "notes": notes,
         }
         path = CHARTS_DIR / "manifest.yaml"
+        # written beside and moved into its place at the end: a build that died between the two
+        # writes left a manifest without the tide's open edges, and the next build's raise and
+        # highest tide with it (package 147; up to 1.3 m and 2.8 m in channel-west)
+        part = path.with_suffix(".part")
 
         def write() -> None:
-            path.write_text(
+            part.write_text(
                 MANIFEST_HEAD
                 + yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True, width=100),
                 encoding="utf-8",
@@ -3500,12 +3629,13 @@ class Build:
         # along the stretches where the chart just written answers water beyond them, so
         # that a box over the land opens no block's edge; written beside the tide regions and
         # read by the tide (and so by the fill raise) as data
-        stretches = self.open_stretches(path, manifest)
+        stretches = self.open_stretches(part, manifest)
         items = list(manifest.items())
         at = [k for k, _ in items].index("tide_regions") + 1
         items.insert(at, ("open_edges", stretches))
         manifest = dict(items)
         write()
+        part.replace(path)
         return path
 
     def open_stretches(self, path: Path, manifest: dict[str, Any]) -> dict[str, Any]:

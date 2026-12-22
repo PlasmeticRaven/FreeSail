@@ -38,13 +38,20 @@ A cell of the first four becomes land at the highest tide and a decimetre (the b
 rule 4): the heights layer then holds its ground; the depth tiles never hold the model's
 height. The cells are written as runs of global level-3 cells (`[row, first column, last
 column]`, 0.5" cells counted from 90 S and 180 W), so that the build needs no land model.
-They are derived from the chart as it stands without them, so a derivation is three steps:
+They are derived from the chart as it stands without them, always: a cell read from a chart that
+holds them is land or water by an earlier derivation and not by its sources, and ground laid at
+one tide table's height is not known again under another's (package 147, the second reading of
+step 4). The manifest lists the ground a build laid, and the tool refuses a region that lists
+any, or a tile that is not the manifest's. So a derivation is three steps:
 
     python tools/build_charts.py --region channel-west ... --no-ground
     python tools/marks_ground.py --region channel-west --cache <the model's tiles>
     python tools/build_charts.py --region channel-west ...
 
-The file is the same whatever it held before.
+The chart without the ground is still cut to the file's `waters`, the ways' beds, which are the
+land model's alone; so they are derived first, and where they are not the file's own the tool
+writes them, and them alone, and asks for the first two steps again. The file so made is the
+same whatever runs it held before.
 """
 
 from __future__ import annotations
@@ -82,8 +89,6 @@ TRIM_OPENING_M = 45.0
 TRIM_PAD_CELLS = 200
 # a body is found from the mark's point within this many cells of it
 SEED_REACH_CELLS = 4
-# the build's floor for a new land cell: the highest tide and a decimetre (rule 4)
-FLOOR_OVER_TIDE_M = 0.1
 
 
 def ground_path(region: str) -> Path:
@@ -164,7 +169,12 @@ class Harbour:
     """A harbour patch's level-3 cells as the tiles hold them, the model's ground over them
     and the highest tide: all on the cells' own grid (rows south to north)."""
 
-    def __init__(self, region: str, hid: str, spec: dict[str, Any], cache: Path, listed: set):
+    def __init__(self, region: str, hid: str, spec: dict[str, Any], model: dem_reader.DemMosaic):
+        if spec.get("ground"):
+            raise SystemExit(
+                f"{region}: the manifest's tiles hold the marks' ground; build them first with "
+                "tools/build_charts.py --region ... --no-ground, then derive, then build"
+            )
         tiles = [t for t in spec["tiles"]["3"] if t.get("harbour") == hid]
         span = bc.tile_span_sec(LEVEL)
         self.s0 = min(int(t["south_sec"]) for t in tiles)
@@ -172,8 +182,8 @@ class Harbour:
         rows = int(round((max(int(t["south_sec"]) for t in tiles) - self.s0) / span) + 1) * bc.TILE
         cols = int(round((max(int(t["west_sec"]) for t in tiles) - self.w0) / span) + 1) * bc.TILE
         self.el = np.full((rows, cols), np.nan)
-        for t in tiles:
-            tile = Tile.load(bc.CHARTS_DIR / "tiles" / "3" / f"{t['name']}.npz")
+        for t in bc.seal_kept(region, tiles, bc.CHARTS_DIR / "tiles" / str(LEVEL)):
+            tile = Tile.load(bc.CHARTS_DIR / "tiles" / str(LEVEL) / f"{t['name']}.npz")
             i = int(round((int(t["south_sec"]) - self.s0) / CELL_SEC))
             j = int(round((int(t["west_sec"]) - self.w0) / CELL_SEC))
             e = tile.elevation.astype(float) * tile.unit_m
@@ -181,13 +191,6 @@ class Harbour:
             self.el[i : i + bc.TILE, j : j + bc.TILE] = e
         self.row0 = int(round((self.s0 + 90 * 3600) / CELL_SEC))
         self.col0 = int(round((self.w0 + 180 * 3600) / CELL_SEC))
-        self.listed = np.zeros((rows, cols), dtype=bool)
-        for r, a, b in listed:
-            i = r - self.row0
-            if 0 <= i < rows:
-                lo, hi = max(a - self.col0, 0), min(b - self.col0, cols - 1)
-                if lo <= hi:
-                    self.listed[i, lo : hi + 1] = True
         self.lat_sec = self.s0 + (np.arange(rows) + 0.5) * CELL_SEC
         self.lon_sec = self.w0 + (np.arange(cols) + 0.5) * CELL_SEC
         box = {
@@ -198,19 +201,7 @@ class Harbour:
         }
         cl, co = np.meshgrid(self.lat_sec, self.lon_sec, indexing="ij")
         self.top = bh.at_points(bh.highest_tide_grid(box), cl / 3600, co / 3600)
-        # the ground is derived from the chart as it stands without it: a cell listed before and
-        # not now would else be read as water it may never have been (step 2b-ii)
-        floor = np.rint((self.top + FLOOR_OVER_TIDE_M) * 10.0) / 10.0
-        applied = self.listed & (np.abs(self.el - floor) <= 0.051)
-        if applied.sum() > self.listed.sum() / 2:
-            raise SystemExit(
-                f"{region}, {hid}: the tiles hold the marks' ground already; build them first with "
-                "tools/build_charts.py --region ... --no-ground, then derive, then build"
-            )
-        mosaic = dem_reader.DemMosaic.read(
-            [cache / f"{n}.tif" for n in sorted(bh.tiles_met(box)) if (cache / f"{n}.tif").exists()]
-        )
-        g, _ = bh.build_ground(mosaic, box, bh.load_works(region))
+        g, _ = bh.build_ground(model, box, bh.load_works(region))
         raise_m = bh.at_points(bc.mean_level_grid(box), cl / 3600, co / 3600)
         self.ground = g.sample(cl, co) + raise_m
         # the chart's water: what the tide covers at its half, the sea bed and the ground that
@@ -347,21 +338,64 @@ def bed(h: Harbour, way: bc.Way) -> np.ndarray:
     return out
 
 
+def model_over(
+    region: str, hid: str, cache: Path, manifest: dict[str, Any]
+) -> dem_reader.DemMosaic:
+    """The land model over a harbour patch, whole: every tile its cells and the build's reach
+    meet is in the cache and is the manifest's (its bytes and SHA-256), or is one the heights'
+    pieces name as open sea, which the bucket lacks. A tile passed over in silence would be
+    read as sea and the ground with it."""
+    recs = [t for t in manifest["regions"][region]["tiles"][str(LEVEL)] if t.get("harbour") == hid]
+    span = bc.tile_span_sec(LEVEL)
+    box = {
+        "south": min(t["south_sec"] for t in recs) / 3600,
+        "north": (max(t["south_sec"] for t in recs) + span) / 3600,
+        "west": min(t["west_sec"] for t in recs) / 3600,
+        "east": (max(t["west_sec"] for t in recs) + span) / 3600,
+    }
+    sea = {n for p in bh.PIECES.values() for n in p.get("sea") or []}
+    names = sorted(bh.tiles_met(box) - sea)
+    records = bh.fetch_tiles(names, cache, manifest, fetch=False, log=[])
+    return dem_reader.DemMosaic.read([cache / r["file"] for r in records])
+
+
 def derive(region: str, cache: Path) -> dict[str, Any]:
     path = ground_path(region)
     doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-    spec = yaml.safe_load((bc.CHARTS_DIR / "manifest.yaml").read_text(encoding="utf-8"))["regions"][
-        region
-    ]
+    manifest = yaml.safe_load((bc.CHARTS_DIR / "manifest.yaml").read_text(encoding="utf-8"))
+    spec = manifest["regions"][region]
     patches, _ = bc.load_overrides(region)
     entries = [e for k in GROUND_KINDS for e in doc.get(k) or []]
-    listed = [r for e in entries for r in e.get("runs") or []]
     harbours: dict[str, Harbour] = {}
+    held = {t.get("harbour") for t in spec["tiles"][str(LEVEL)]}
+
+    def harbour(hid: str) -> Harbour:
+        if hid not in harbours:
+            harbours[hid] = Harbour(region, hid, spec, model_over(region, hid, cache, manifest))
+        return harbours[hid]
+
+    waters: list[dict[str, Any]] = []
+    for way in bc.load_ways(region):
+        if way.override not in held:
+            continue
+        h = harbour(way.override)
+        runs = runs_of(bed(h, way), h.row0, h.col0)
+        if not runs:
+            continue  # the way lies outside its harbour's patch
+        waters.append(
+            {"id": way.id, "harbour": way.override, "cells": cells_of(runs), "runs": runs}
+        )
+        print(f"  {way.id}: a bed of {cells_of(runs)} cells")
+    if waters != (doc.get("waters") or []):
+        doc["waters"] = waters
+        write(region, doc)
+        raise SystemExit(
+            f"{region}: the ways' beds are not those the tiles were cut to; they are written, and "
+            "nothing else: build again with --no-ground, and derive again"
+        )
     for entry in entries:
         hid = entry["harbour"]
-        if hid not in harbours:
-            harbours[hid] = Harbour(region, hid, spec, cache, set(map(tuple, listed)))
-        h = harbours[hid]
+        h = harbour(hid)
         sea = np.zeros(h.water.shape, dtype=bool)
         for p in patches:
             if p.kind == "sea":
@@ -395,22 +429,6 @@ def derive(region: str, cache: Path) -> dict[str, Any]:
         entry["highest_over_tide_m"] = round(float(over.max()), 1)
         over_m = entry["highest_over_tide_m"]
         print(f"  {entry['id']}: {entry['cells']} cells, to {over_m} m over the tide")
-    doc["waters"] = []
-    for way in bc.load_ways(region):
-        if way.override not in {t.get("harbour") for t in spec["tiles"]["3"]}:
-            continue
-        if way.override not in harbours:
-            harbours[way.override] = Harbour(
-                region, way.override, spec, cache, set(map(tuple, listed))
-            )
-        h = harbours[way.override]
-        runs = runs_of(bed(h, way), h.row0, h.col0)
-        if not runs:
-            continue  # the way lies outside its harbour's patch
-        doc["waters"].append(
-            {"id": way.id, "harbour": way.override, "cells": cells_of(runs), "runs": runs}
-        )
-        print(f"  {way.id}: a bed of {cells_of(runs)} cells")
     return doc
 
 

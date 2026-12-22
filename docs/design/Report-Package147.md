@@ -1754,7 +1754,7 @@ record and the check on it is gone; the layer's figure after is still pinned at 
 - **CC BY's items "if supplied"** are said in `shown-and-carried.md`, one by one.
 - **Open:** the Licence Ouverte asks for the RAM's date of last update. The tree records only
   the 2025 edition. data.gouv.fr refused this machine's connection three times on 2026-12-12,
-  so the day is not read.
+  so the day is not read. (Read on 2026-12-22: 6 June 2024, now in the attribution.)
 - **Nothing beside the data names the game's own licence:** the MIT sentences are gone from
   `data/charts/heights/LICENCE.md` and the Copernicus note, and 7-961 pins that neither they nor
   the manifest name one.
@@ -2582,7 +2582,9 @@ trimmed, and the heights rebuilt on the new mask. Nothing of 2b-ii is built.
   level-3 cells. `tools/marks_ground.py` (new) derives them from the land model: the
   heights layer's own, Copernicus GLO-30 with the works taken out and raised to the datum
   by the mean level. Its `runs`, `cells` and `highest_over_tide_m` are the tool's; the rest
-  is the ruling's. The derivation is idempotent over cells it already made land.
+  is the ruling's. (This said that the derivation is idempotent over cells it already made
+  land. That was so of these seven entries and not of the rule, and it is no longer asked: the
+  ground is derived only from a chart built without it. See "The second reading of step 4".)
 - **Rule 4.** `tools/build_charts.py`'s `apply_ground` makes each listed cell land at the
   highest tide and a decimetre (the build's floor), after the patches and before the
   distance field. The heights layer then holds the ground. The manifest lists the file and
@@ -3005,9 +3007,10 @@ only; OFF flags more than 60 m. Nothing moves but the two: the doubtful ones wer
 ### Sources
 
 Cited in `docs/references/Charts.md` ("The named heights the heights layer is checked
-against"): the Ordnance Survey's triangulation archive (OGL v3.0), IGN's geodetic sites and
-RGE ALTI (Licence Ouverte 2.0), and Imray 1874 for Pendennis. Nothing downloaded is
-committed.
+against"): the Ordnance Survey's triangulation archive (OGL v3.0), IGN's geodetic sites
+(Licence Ouverte, its first version) and RGE ALTI (Licence Ouverte 2.0), and Imray 1874 for
+Pendennis. Nothing downloaded is committed. What each asks, and that it is met, is in "The
+second reading of step 4", below.
 
 ### Step 3's carried findings taken here (the lead's 2026-12-18, 06:32), and a correction
 
@@ -4547,7 +4550,8 @@ on Linux. It is not expected red. 7-1016b's frigate has 0.37 m to spare and its 
 
 **Added**, in `tests/test_chart_waters.py`:
 - 7-1011, each of the 24 named waters joined, its least depth in its band; and land raised at a river's
-  narrows is found;
+  narrows is found; and Brest's mooring in its river and in no pool
+  (7-1011c);
 - 7-1012, each harbour's land counted, and the reader's three plants in Plymouth Sound each moves it;
 - 7-1013, the region's coast drawn afresh is the file's line for line, and a plant is drawn as a ring;
 - 7-1014, a way's pieces at their own soundings, joined at every level, its bank no higher than it should;
@@ -4592,6 +4596,84 @@ the machine, one after another, all 15 passed.
 
 **Left out:** every other slow test, by the rule. None of them names this region, nor a port or a scenario in it,
 nor lists a folder of them. And everything on Windows, which the one whole run gives.
+
+### The second reading of step 4 (the lead's 22 December, 07:16), cured
+
+The lead's second reader took step 4's tools and its sources' terms: a pass with one must, eight shoulds and six
+mays. All but the mays named at the end are in this step. **No cell of the chart moves by them.** channel-west
+was built again whole with the mended tools (without its ground, the ground derived, the depth tiles, the
+coast, the seven pieces of heights): every depth tile, every heights tile, the coast's lines and the ground
+file came out byte for byte as they were. The manifest changed, by its records.
+
+**The must: the surveyed heights' sources, by rule 7.** Thirty-two heights in `tests/test_heights.py` check the
+land's heights. None is in the tiles, but they go out with the tree, and three sources' terms were not met.
+
+| source | what its own page says | what it asks | how it is met |
+|---|---|---|---|
+| Ordnance Survey, the triangulation archive, 23 heights | "available for use under Open Government Licence Terms"; nowhere "OpenData", as our row had it | its own statement, "Contains OS data © Crown copyright [and database right] [year]" | the statement in the chart's attribution, the page named, the licence's text saying it serves this too |
+| IGN's geodetic sheets, 8 heights | the sheet names no licence. **IGN's own record of its sheets on data.gouv.fr names the Licence Ouverte**, last updated 2026-11-30 | the source, and the date of its last update | both in the attribution; the licence's first version kept beside the others |
+| IGN, RGE ALTI, 1 height | Licence Ouverte 2.0, last updated 2026-10-01 | the same | the date added, in the attribution |
+
+- **The geodetic sheets, said plainly.** The reader found no licence on the sheet, on the geodesy site's legal page
+  or in the layer's own entry, and all three are so. The record is a fourth place. It links IGN's sheet server,
+  which is down. IGN's geodesy site says that the same sheets are read meanwhile on cartes.gouv.fr. Ours came from
+  data.geopf.fr, that site's service: this last step is my inference. The service's conditions say besides
+  that where a provider names no licence, the Licence Ouverte applies. Our row said "2.0"; the record says no
+  version, and its link gives the first. The eight files are each dated 26 November 2026.
+- **The owner's word**, on 22 December: "The eight French survey marks may be kept."
+- They stand in the manifest as `os_trig_archive`, `ign_geodesy` and `ign_rge_alti`.
+
+**The shoulds:**
+
+- **S1, the tools' rules had almost no test of their own.** `tests/test_chart_tools.py` (new) holds each on a made
+  case (7-1018, nine tests). I broke the tools in 26 ways in a scratch copy, among
+  them the seven that had passed the reader unseen: every one is caught.
+- **S2, the sheets' sign could turn back in the tiles.** Truth 7-1017 reads every patch of every sheet from the
+  built tiles, at both levels, by its own arithmetic: 32 patches on ten sheets in five regions, 97,266 cells, all at
+  `above - d`. The reader's plant (Plymouth's Sound 1.6 m too deep) is found.
+- **S3, no depth tile had a checksum.** Every record now holds its SHA-256 beside its bytes: the regions' 2,420, the
+  corridors' and the world's. The audit's check (i) reads them all. A build stops at a tile of another region
+  that is not its record's, in place of recording the damage. The two records that disagreed with the disk (the
+  Downs' and Valletta's, each a tile two harbours share and both write) now give the file as it stands.
+  **The game's own load still checks no depth tile.** The manifest is 682 kB for 478, and its load took 1.25 s
+  for 1.01, once each on a busy machine.
+- **S4, the heights' builder would not start with a heights tile lost.** It now reads the depth tiles alone.
+- **S5, a tile of the land model lacking was passed over.** The ground tool now stops, and checks each model tile
+  against the manifest's SHA-256.
+- **S6, the ground derived twice.** Step 2b-ii's tool already refused a chart that held the ground, but it knew the
+  ground by its height, and a tide table moved by two decimetres would have hidden it. Now the manifest lists the
+  ground only where a build laid it, and the tool refuses a region that lists any. A file emptied of all its runs
+  gives back the committed file, byte for byte, in two rounds. My first try did not: the chart without the
+  ground is still cut to the file's river beds, so the tool now derives those first and says when the chart
+  must be built again.
+- **S7, laying the ground could lower land.** It takes the greater of the two. On this step's chart it lowered none of
+  its 75,572 cells, the lists having been derived again on the raised fill.
+- **S8, the guide for the next builder** (`docs/dev/ChartBlocks.md`) has the sounding's sign, `datum_above_sure`, the
+  ground file, the checksums, and that a region rebuilt loses its heights. `Charts.md` says which copy of Bellin 1773
+  gave the soundings: the full-size one, 12,319 by 7,823 pixels.
+- **The first may, asked as a should:** the manifest is written beside and moved into its place at the build's end.
+
+**What was run on this tree**, on Linux: `test_chart`, `test_chart_audit` with its full sweep, `test_chart_tools`,
+`test_chart_waters`, `test_coast`, `test_heights` and `test_islands` whole, with their slow tests, 253 cases. 252
+passed; one failed, `test_chart`'s region build that leaves the rest untouched, by this step's own rule: its
+stand-in tiles carried the real tiles' records. They have their own now, and it passes. The chart's truths in
+`test_known_truths`: 20 passed. No trial, passage or plan was sailed again, since no tile moved.
+
+**The other mays.** Taken: `build_hash` covers the tide's table; a damaged old tile is written again; ground that lies in
+no harbour patch stops the build; no entry of check (i) is ever allowed on the known list. Not taken:
+`confirm_sea`'s words. I read them against the code and did not find the difference, so I ask for it.
+
+**Two things this report had not said** of how the ground is found:
+
+- a body leaves out the patches of kind `sea` and not those of kind `depth`;
+- a trim looks for high ground outside its polygon only within 200 cells of it, and another patch's ground counts as
+  outside.
+
+**Brest's mooring.** The audit reads a spot's depth at the point alone, and the point was a pool, so its line left
+the known list with the river still dry about it. A check should hold it, and two now do: check (j)'s way up the
+Penfeld passes the mooring, and truth 7-1011c holds the river at the mooring's depth for a cable either way.
+No check asks the same of the other ports' spots, that the water there is no pool and is joined to the sea. I
+propose that one with fault 184, whose track dries and was found by eye.
 
 ### Left, each with what it wants
 

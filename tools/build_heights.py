@@ -634,7 +634,7 @@ def sea_by_chart(name: str, region: str | None, root: Path = CHARTS_DIR) -> str:
     ] or ([region] if region else [])
     covered = False
     for cname in charts:
-        chart = Chart(cname, manifest, root)
+        chart = Chart(cname, without_heights(manifest), root)
         for lv in chart.levels:
             cells = 0
             per = int(round(3600 / lv.cell_sec))
@@ -668,6 +668,19 @@ def sea_by_chart(name: str, region: str | None, root: Path = CHARTS_DIR) -> str:
             "fetch to ask the bucket"
         )
     return "sea by the chart's own tiles over its square (no land at any level)"
+
+
+def without_heights(manifest: dict[str, Any]) -> dict[str, Any]:
+    """The manifest with no region's heights: this tool reads the chart's depth tiles alone, and
+    the chart's load refuses a heights tile lost or half-written (package 147, step 4), which is
+    what a rebuild is there to put right."""
+    return {
+        **manifest,
+        "regions": {
+            r: {k: v for k, v in spec.items() if k != "heights"}
+            for r, spec in (manifest.get("regions") or {}).items()
+        },
+    }
 
 
 def layer_tiles(key: str, box: dict[str, float]) -> set[str]:
@@ -726,7 +739,7 @@ def build_piece(
     records = fetch_tiles(spec["tiles"], cache, manifest, fetch, log)
     mosaic = dem_reader.DemMosaic.read([cache / r["file"] for r in records])
     works = load_works(region, root)
-    chart = Chart(region, manifest, root)
+    chart = Chart(region, without_heights(manifest), root)
     raise_grid = build_charts.mean_level_grid(box)
     top_grid = highest_tide_grid(box)
     report: dict[str, Any] = {"piece": piece, "region": region, "box": box, "log": log}

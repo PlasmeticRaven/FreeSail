@@ -8,6 +8,7 @@ passed.
 
 - 7-1011: every named water of `tools/chart_waters.yaml` joins the water outside it, its least depth
   on the best way in within its sheet's band; and a raise of the land at a narrows is found.
+  Brest's mooring lies in its river and in no pool.
 - 7-1012: each harbour's land, counted; and the plants are found.
 - 7-1013: the coast committed is the coast its tiles draw; and the plants are found.
 - 7-1014: a way (`tools/build_charts.py`, `apply_ways`): each piece at its own sounding, parted
@@ -115,6 +116,29 @@ def test_truth_7_1011b_land_raised_at_a_rivers_narrows_is_found(cw):
     whole = a.Audit()
     a.check_waters(whole, cw, waters)
     assert not whole.findings
+
+
+def test_truth_7_1011c_brests_mooring_lies_in_the_river_and_in_no_pool(cw):
+    """It was found at its depth by a check that read the point alone: a pool 108 m by 72 in a river
+    that dried round it (carried fault 134; its line left the audit's known list unmended). A ship
+    lies there made fast up and down the river, so the river holds the mooring's own depth for a
+    cable either way along its sheet's line."""
+    import yaml
+
+    mooring = yaml.safe_load((ROOT / "data" / "ports" / "brest.yaml").read_text("utf-8"))["mooring"]
+    lat, lon = mooring["lat_deg"], mooring["lon_deg"]
+    wants = mooring["depth_fathoms"] * 1.8288
+    assert cw.depth_at(Position(lat, lon)) >= wants
+    (river,) = [w for w in _tool("build_charts").load_ways(CW) if w.id == "penfeld"]
+    here = Position(lat, lon)
+    read = 0
+    for a, b in zip(river.line, river.line[1:], strict=False):
+        for t in np.linspace(0.0, 1.0, 40):
+            p = Position(*(a + (b - a) * t))
+            if math.hypot(*here.offset_to(p)) <= 185.0:
+                assert cw.depth_at(p) >= wants, (p.lat_deg, p.lon_deg)
+                read += 1
+    assert read > 60
 
 
 # -- 7-1012 and 7-1013: no land the build did not make, and the coast its tiles draw ----------
@@ -366,14 +390,14 @@ def test_truth_7_1015c_a_shore_takes_the_high_ground_alone():
 
 
 def test_truth_7_1015d_the_ground_is_not_derived_from_a_chart_that_holds_it(spec):
-    """The cells it made land would be read as the water they no longer are, or never were: the tool
-    refuses the committed tiles and says what to build first."""
+    """The cells it made land would be read as the water they no longer are, or never were: the
+    manifest lists the ground a build laid, and the tool refuses the committed tiles and says what
+    to build first, whatever the tide's table has done since (it knew the ground by its height
+    before, and would not have known it again after a change of two decimetres)."""
     mg = _tool("marks_ground")
-    bc = _tool("build_charts")
-    listed = {tuple(r) for e in bc.load_ground(CW) for r in e["runs"]}
-    whole = load_manifest()["regions"][CW]
+    assert spec["ground"]["cells"]
     with pytest.raises(SystemExit, match="--no-ground"):
-        mg.Harbour(CW, "roscoff", whole, Path("."), listed)
+        mg.Harbour(CW, "roscoff", spec, None)
 
 
 # -- 7-1016: the channel of Bas by the eye ------------------------------------------------------

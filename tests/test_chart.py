@@ -1438,10 +1438,10 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
     fake = tmp_path / "charts"
     fake.mkdir()
     last = yaml.safe_load((CHARTS / "manifest.yaml").read_text(encoding="utf-8"))
-    (fake / "manifest.yaml").write_text(yaml.safe_dump(last, sort_keys=False), encoding="utf-8")
 
     # package 112: the tool reads the chart it writes (the tide's open edges), so the
-    # fixture's tiles are tiles the chart can read, with nothing in them (old: empty files)
+    # fixture's tiles are tiles the chart can read, with nothing in them (old: empty files),
+    # each with its own record (package 147: a tile that is not its record's stops the build)
     def nothing(path: Path, level: int, t: dict) -> None:
         np.savez_compressed(
             path,
@@ -1454,6 +1454,7 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
             nodata=np.int16(-32768),
             min_depth_m=np.float32(np.nan),
         )
+        t.update(tool.sealed(t, path))
 
     for level, tiles in last["regions"]["channel-west"]["tiles"].items():
         (fake / "tiles" / str(level)).mkdir(parents=True, exist_ok=True)
@@ -1463,6 +1464,7 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
     folder.mkdir(parents=True)
     for t in last["corridors"][CORRIDOR]["tiles"]:
         nothing(folder / f"{t['name']}.npz", 1, t)
+    (fake / "manifest.yaml").write_text(yaml.safe_dump(last, sort_keys=False), encoding="utf-8")
     # package 147, step 4: the chart's load finds each listed heights tile on the disk at its
     # recorded size (7-1008), so the fixture lays one of that size, which nothing reads
     for spec in last["regions"].values():
@@ -1490,8 +1492,15 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
     assert any("channel-west has tiles missing" in line for line in report)
     # package 112: a tile the manifest lists and the chart cannot read stops the build, by
     # its name, and is never passed over (the tide's open edges read the corridor here)
-    for t in last["corridors"][CORRIDOR]["tiles"]:
+    listed = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for t in listed["corridors"][CORRIDOR]["tiles"]:
         (folder / f"{t['name']}.npz").write_bytes(b"")
+    with pytest.raises(SystemExit, match=r"\.npz: listed by .*, and not its SHA-256"):
+        tool.Build(tmp_path, True, []).write_manifest({}, {}, {}, {})
+    # and so it does where the record is the unreadable file's own
+    for t in listed["corridors"][CORRIDOR]["tiles"]:
+        t.update(tool.sealed(t, folder / f"{t['name']}.npz"))
+    path.write_text(yaml.safe_dump(listed, sort_keys=False), encoding="utf-8")
     with pytest.raises(SystemExit, match=r"the tile .*\.npz cannot be read"):
         tool.Build(tmp_path, True, []).write_manifest({}, {}, {}, {})
 
