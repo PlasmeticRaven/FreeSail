@@ -630,7 +630,8 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     struck (package 136, the owner's note 22: 'a ship of the line' took a struck corvette, the
     word 'ship' of a frigate being inside it, and 'a sixty-four' in every spelling was refused
     in words that listed a sixty-four in sight). Of two called by one name the guns are laid on
-    the one that is not ours. A struck ship is never the mark: named alone,
+    the one that is not ours, and a name that only a ship surely ours answers to is refused
+    (`Lookout.ours_so_called`). A struck ship is never the mark: named alone,
     the order is refused, saying so."""
     from freesail.world import relations as R
 
@@ -654,6 +655,9 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
                 f"('engage the brig to starboard'); in sight: {seen}."
             )
         return str(pick["id"]), _name_of(world, pick)
+    ours = lookout.ours_so_called(words, world)
+    if ours:
+        raise OrderError(ours)
     by_id = {str(i["id"]): i for i in items}
     named = [by_id[str(s.feature.modern)] for s in lookout.sails_named(words, world, True)]
     named = [i for i in named if str(i["id"]) in by_id]

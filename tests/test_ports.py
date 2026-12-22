@@ -1508,7 +1508,8 @@ def test_in_thick_weather_he_cannot_see_his_marks_and_warns_by_the_lead():
     from types import SimpleNamespace
 
     w = _standing_for("black-rock-falmouth")
-    w.conditions = SimpleNamespace(visibility_nm=0.2)
+    # the weather's own words with the visibility: the sun is asked for by them every minute
+    w.conditions = SimpleNamespace(visibility_nm=0.2, sky="thick", weather="fog")
     run_until(w, "ship.aground", 40)
     thick = events(w, "port.pilot_thick")
     assert len(thick) == 1 and thick[0].text == (

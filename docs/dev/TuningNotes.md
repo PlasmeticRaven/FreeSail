@@ -47966,6 +47966,69 @@ No figure of the game is in it. `freesail/settings.py`, the harbour's settings p
   written over with no copy; the copy over an older one; the door keeping it without being told
   to; the page asking for that at once; the second button never shown.
 
+### Nudge 389: four shoulds and two mays of the view's game-side reader (2026-12-22)
+
+**No pin moved.** Three orders are refused that were taken, and only where they name a ship of ours.
+
+- **An order to fight her, by a name only a ship of ours answers to,** is refused in words
+  (`Lookout.ours_so_called`): engage, chase and lay her aboard, for a consort, our prize and a ship
+  given to the player. With the stranger of the name in sight it goes to her, as before. The
+  reader's case: the stranger gone, `engage the Active on both sides` fired ten rounds into our own
+  consort in 400 seconds.
+  - A friend known only by the private signal is no ship of ours, and may be engaged by name.
+  - An order by the page's or a station's key names her by her kind, and is taken, as it was.
+  - **No shipped orders file and no pinned day gives one of the three to a ship by name.** Of the
+    22 `.orders` files of `data/scenarios` and the two books of standing orders, the naval cruise's
+    alone has one of the three verbs, `give chase` twice, with no name. The captains' files have the
+    same, with none; the captains' program says "chase the" with a kind; and the pinned days say
+    "engage her", or name a cask or a kind.
+  - Beside it: a stranger's order asks for a name before an id, which a scenario may have made the
+    same word; and an order to lay her aboard that is refused leaves no note that it was given.
+- **A key's shape** is looked for in the names of sections and fields as in values
+  (`freesail/settings.py`), and is told by its place and never by its words. A file that is no YAML
+  is told by its line and column. Found with it: a day that is none (`2026-13-45`) broke the
+  reading with an error of the code's, and is refused in words now.
+- **The copy of a file refused for a key** is said to hold the key, in the refusal and after the
+  keep.
+- **Her hoists and her dressing** are held to the lookout's reading of her colours, with a signal
+  flying and the cutter dressed.
+- **The mays, both taken:** a field of one of the API door's models that this build does not know is
+  named, and goes back with its model at a keep; and the window's test holds what is kept on each
+  part of every crewed ship, her motion among them.
+
+**Nineteen faults planted, each caught.**
+
+**Four old tests were broken by mends of this package's view, and nobody had seen it.** Two by
+nudge 334's must 4 (54430bbf). The sun
+served asks each minute whether the weather hides the sun, by the weather's own words. Two tests put
+a stand-in for the weather that had a visibility and no words, so that the second broke. Neither
+file was among those run since. Both ask what they asked; the stand-in has its words now.
+
+| Test | The stand-in, old | New |
+|---|---|---|
+| `test_in_thick_weather_he_cannot_see_his_marks_and_warns_by_the_lead` (`tests/test_ports.py`) | visibility 0.2 miles | the same, and the sky thick, the weather fog |
+| `test_the_cask_lost_in_the_haze_says_so` (`tests/test_practice_lookout.py`) | visibility 0.4 miles | the same, and the sky thick, the weather haze |
+
+The third by nudge 334's must 1 (b7058bf8),
+`test_nothing_but_the_schema_the_form_and_the_server_reads_the_shape_keys`
+(`tests/test_hull_form.py`). It holds that a hull's drawn shape is read by three modules alone, so
+that the drawing never changes how a ship sails or fights. The table of what a page is served of
+another ship's drawing names two of the keys, the head's and the channel wales', and so tripped it,
+though the module reads neither.
+
+| What it protects | Old | New |
+|---|---|---|
+| no module but the three reads a shape key | every module's source searched, the three left out | the same, and in `freesail/api/viewer_ships.py` all but its one table, `DRAWN` |
+
+Planted, each caught: a read of the head in that module outside its table; the table under another
+name; a read under `physics/`.
+
+The fourth by step 7 (801bf072), truth 7-840 (`tests/test_one_arithmetic.py`), and there the code
+was at fault and not the test. The coast took its distances by numpy's `hypot`, which is each
+machine's own C library's, and which that truth keeps out of the game. They are a square root now
+(`viewer_coast._far`), which every machine rounds alike. The coast served is the same byte for byte
+in 120 views of 120, at random places and tides by Cartagena and in the western Channel.
+
 ### The clock's guard on nudge 370, and the sun's test (2026-12-22)
 
 **No pin moved.** The guard is read only where a tick has raised, or a replay has.

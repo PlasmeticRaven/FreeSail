@@ -64,14 +64,25 @@ def _sailed(name: str, watched: bool) -> tuple[Any, dict[str, int]]:
     return world, seen
 
 
+def _notes(ship: Any) -> dict[str, str]:
+    """Everything kept in a ship: her notes (`ship.extra`), and what is held on each part of her
+    (her motion, her rig: a note left there is in no save), an object without words of its own
+    told by its kind."""
+    notes = {k: repr(v) for k, v in ship.extra.items()}
+    for part, held in vars(ship).items():
+        fields = vars(held) if hasattr(held, "__dict__") else {}
+        notes |= {f"{part}.{k}": repr(v) for k, v in fields.items()}
+    return notes
+
+
 def _state(world: Any) -> dict[str, Any]:
     """What a look might have moved: the log, the save, her place, the notes kept in each crewed
-    ship (`ship.extra`, where an object without words of its own is told by its kind), and where
-    each random stream of the game's stands (one that a look alone made would be a stream more)."""
+    ship (`_notes`), and where each random stream of the game's stands (one that a look alone made
+    would be a stream more)."""
     streams = world.rng._streams
     ships = {"her own": world.ship}
     ships |= {v.id: v.crew.ship for v in world.vessels.vessels if v.crew is not None}
-    notes = {f"{who}, {k}": repr(v) for who, ship in ships.items() for k, v in ship.extra.items()}
+    notes = {f"{who}, {k}": v for who, ship in ships.items() for k, v in _notes(ship).items()}
     return {
         "lines": len(world.log),
         "log": world.log.digest(),

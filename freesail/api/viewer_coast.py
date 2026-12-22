@@ -187,6 +187,12 @@ def _land_of_the_chart(chart: Any, level: Any, r0: int, r1: int, c0: int, c1: in
     return found >= 0.0  # NaN, where no level knows, is no land
 
 
+def _far(north: np.ndarray, east: np.ndarray) -> np.ndarray:
+    """Distances over a grid, in metres: by a square root, which every machine rounds alike, and
+    not by numpy's `hypot`, which is each machine's own (truth 7-840)."""
+    return np.sqrt(north * north + east * east)
+
+
 def _by_cell(level: Any) -> float:
     return float(level.cell_sec)
 
@@ -521,14 +527,14 @@ def coast_from(
         if stand.any():
             h = np.full(kind.shape, STAND_IN_M, dtype=np.float32)
             for fn, fe, fh, foot in rises:
-                d = np.hypot(north - fn, east - fe)
+                d = _far(north - fn, east - fe)
                 bump = fh * 0.5 * (1.0 + np.cos(np.pi * np.minimum(d / foot, 1.0)))
                 h = np.maximum(h, bump.astype(np.float32))
             h = _met_at_the_edge(h, heights, kind, cell / sub)
             heights[stand] = h[stand]
         square = slice(past * sub, (past + n) * sub)
         heights, kind = heights[square, square], kind[square, square]
-        dist = np.hypot(north[square, square], east[square, square])
+        dist = _far(north[square, square], east[square, square])
         seen = (dist <= reach) & (heights > _hidden_m(dist, eye_m))
         kind[~seen] = NONE
         # each cell the highest of its samples, of the finest kind among them

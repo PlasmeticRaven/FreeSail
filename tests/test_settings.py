@@ -337,6 +337,33 @@ def test_what_this_build_does_not_know_is_in_the_file_after_a_keep(tmp_path):
     assert list(tmp_path.iterdir()) == [path]  # and no copy was wanted
 
 
+def test_what_a_model_holds_that_this_build_does_not_know_is_kept_with_her(tmp_path):
+    """The API door's models are a list, and a field in one that this build does not know was read
+    without a word and lost at the next keep. It is named, and goes back to the model it was
+    found in, wherever she now stands in the list, however she is written there (the harbour's
+    page keeps a name alone, or a name and a dialect), and goes out with her."""
+    path = tmp_path / "settings.yaml"
+    models = ["alone", {"name": "far", "reach": 3}, {"name": "near", "dialect": "openrouter"}]
+    models += [{"name": "gone", "arms": 2}]
+    held = {"doors": {"api": {"models": models}}}
+    path.write_text(yaml.safe_dump(held), encoding="utf-8")
+    said: list[str] = []
+    settings = S.load_settings(path, said)
+    assert settings["doors"]["api"]["models"] == models
+    assert said and "does not know doors.api.models.arms, doors.api.models.reach," in said[0]
+    for now, kept in (
+        (["near", "alone", "far"], ["near", "alone", {"reach": 3, "name": "far"}]),
+        (
+            [{"name": "far", "dialect": "openrouter"}],
+            [{"reach": 3, "name": "far", "dialect": "openrouter"}],
+        ),
+    ):
+        settings["doors"]["api"]["models"] = now
+        S.save_settings(settings, path)
+        found = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert found["doors"]["api"]["models"] == kept
+
+
 def test_what_this_build_does_not_know_may_hold_no_key_either(tmp_path):
     """A key in a section this build does not know is a key: the file is refused as ever, never
     passed over with it nor written back (truth 7b-110)."""
@@ -347,6 +374,82 @@ def test_what_this_build_does_not_know_may_hold_no_key_either(tmp_path):
             S.load_settings(path)
         with pytest.raises(S.SettingsNotRead):
             S.save_settings(MINE, path)
+
+
+# a made-up string with a key's shape, which is nobody's
+A_KEY = "sk-" + "a1B2" * 6
+# a file with it in the wrong place, and where the words say it is
+MISPLACED = {
+    "a value": (f"doors: {{api: {{model: {A_KEY}}}}}\n", "'doors.api.model' has the shape"),
+    "a value in a list": (
+        f"doors: {{api: {{models: [{{name: {A_KEY}}}]}}}}\n",
+        "'doors.api.models[0].name' has",
+    ),
+    "a section's name": (f"{A_KEY}: 1\n", "The name of a section has the shape of a key"),
+    "a section's name, a table": (f"{A_KEY}: {{pace: rule}}\n", "The name of a section has"),
+    "a field's name": (
+        f"view: {{{A_KEY}: true}}\n",
+        "The name of a field of 'view' has the shape",
+    ),
+    "a field's name, deeper": (
+        f"doors: {{api: {{{A_KEY}: 1}}}}\n",
+        "The name of a field of 'doors.api' has",
+    ),
+    "a field's name, in a list": (
+        f"doors: {{api: {{models: [{{name: far, {A_KEY}: 1}}]}}}}\n",
+        "The name of a field of 'doors.api.models[0]' has",
+    ),
+    "a door's name": (f"doors: {{{A_KEY}: {{}}}}\n", "The name of a field of 'doors' has"),
+    "a line that is no YAML": (f"game: {{}}\n  {A_KEY}: : 1\n", "is no YAML at line 2, column"),
+    "a word that stands alone": (f"game: {{}}\n{A_KEY}\n", "is no YAML at line "),
+    "a mark of YAML's own": (f"game: {{}}\nview: *{A_KEY}\n", "is no YAML at line 2, column 7"),
+    "a tag of YAML's own": (f"game: !{A_KEY} 1\n", "is no YAML at line 1, column 7"),
+}
+
+
+@pytest.mark.parametrize("case", MISPLACED)
+def test_a_key_in_the_wrong_part_of_the_file_is_told_by_its_place_alone(tmp_path, caplog, case):
+    """A key's shape is looked for in the names of sections and fields too, and a file that is no
+    YAML is told by its line and its column: at the reading, at the refusal of a keep over it, and
+    after a keep on the player's word, the words say where it is and never what (the parser's
+    words quote the line, and a section this build does not know was named whole)."""
+    text, words = MISPLACED[case]
+    path = tmp_path / "settings.yaml"
+    path.write_text(text, encoding="utf-8")
+    passed_over: list[str] = []
+    with pytest.raises(S.SettingsError) as read:
+        S.load_settings(path, passed_over)
+    assert words in str(read.value), str(read.value)
+    with pytest.raises(S.SettingsNotRead) as refused:
+        S.save_settings(MINE, path)
+    assert words in str(refused.value)
+    said: list[str] = []
+    S.save_settings(MINE, path, True, said)
+    everything = [str(read.value), str(refused.value), *passed_over, *said, caplog.text]
+    everything += [path.read_text(encoding="utf-8")]
+    assert not [w for w in everything if A_KEY[3:] in w or "a1B2a1B2" in w]
+
+
+def test_the_copy_of_a_file_refused_for_a_key_is_said_to_hold_it(tmp_path, monkeypatch):
+    """The old file is copied as it was, its key with it: both answers say so, and what to do.
+    Said of no file refused for another reason. The credential store's own key is one as well,
+    whatever its shape, in a value or a name of a section this build does not know."""
+    path = tmp_path / "settings.yaml"
+    monkeypatch.setattr(S, "stored_keys", lambda: ["the-store's-own"])
+    held = [text for text, words in MISPLACED.values() if "no YAML" not in words]
+    held += ["game: {token: x}\n", 'weather: {rain: "it is the-store\'s-own"}\n']
+    held += ['weather: {"the-store\'s-own": 1}\n']
+    more = "The copy holds that key too: take it out, or delete the copy."
+    for text, holds in [*((t, True) for t in held), ("game: {pace: tidal}\n", False)]:
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(S.SettingsNotRead) as refused:
+            S.save_settings(MINE, path)
+        assert str(refused.value).endswith(" " + more) is holds, text
+        said: list[str] = []
+        S.save_settings(MINE, path, True, said)
+        assert said[0].startswith("The file that was there is kept beside it: ")
+        assert said[1:] == ([more] if holds else []), text
+        assert "the-store's-own" not in "".join([str(refused.value), *said])
 
 
 REFUSED = {
@@ -363,6 +466,11 @@ REFUSED = {
     "a list": ("- one\n- two\n", "The settings are a mapping", "What it holds cannot be told."),
     "no YAML": ("game: {pace: rule\n", "could not be read", "What it holds cannot be told."),
     "no text": (b"\xff\xfe\x00g", "could not be read", "What it holds cannot be told."),
+    "a day that is none": (
+        "weather: {until: 2026-13-45}\n",
+        "could not be read (it is no YAML)",
+        "What it holds cannot be told.",
+    ),
 }
 
 

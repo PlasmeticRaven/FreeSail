@@ -118,6 +118,11 @@ class SettingsError(ValueError):
     """Settings that cannot be read or kept, in words."""
 
 
+class SettingsHoldAKey(SettingsError):
+    """Settings refused for a key among them, or for what has a key's shape: in words that say
+    where, and not what."""
+
+
 class SettingsNotRead(SettingsError):
     """Settings not kept, since the file they would be written over was refused: in words, with
     what it holds that would be lost (carried fault 234). Kept over it only on the player's word."""
@@ -240,17 +245,20 @@ def _merge(base: dict[str, Any], over: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _walk(value: Any, where: str = "") -> list[tuple[str, Any]]:
-    out: list[tuple[str, Any]] = []
+def _walk(value: Any, where: str = "") -> list[tuple[str, str, Any]]:
+    """Every name and every value: (where it stands, its name, None) of a section or a field,
+    `where` the table it is in ('' the file itself), before anything under it; then (its place
+    by name, '', the value)."""
+    out: list[tuple[str, str, Any]] = []
     if isinstance(value, Mapping):
         for k, v in value.items():
-            out += [(f"{where}.{k}" if where else str(k), None)]
+            out.append((where, str(k), None))
             out += _walk(v, f"{where}.{k}" if where else str(k))
     elif isinstance(value, list):
         for i, v in enumerate(value):
             out += _walk(v, f"{where}[{i}]")
     else:
-        out.append((where, value))
+        out.append((where, "", value))
     return out
 
 
@@ -353,24 +361,29 @@ def credential_words() -> list[str]:
 
 
 def _no_key(data: Any, keys: list[str] | None = None) -> None:
-    """Refuse, in words, a field named for a key, a value with a key's shape, or one holding a key
-    the credential store has (`keys`): anywhere in the settings, known to this build or not
-    (truth 7b-110)."""
-    for where, value in _walk(data):
-        leaf = re.split(r"[.\[]", where)[-1].rstrip("]").lower()
-        if leaf in KEY_FIELDS:
-            raise SettingsError(
-                f"The settings hold no key ('{where}'): the key stays in the credential store "
+    """Refuse, in words, a field named for a key, and a value, or the name of a section or a
+    field, with a key's shape or holding a key the credential store has (`keys`): anywhere in the
+    settings, known to this build or not (truth 7b-110). The words say where, and not what: a
+    name is told by the table it stands in, whose own name was read before it."""
+    for where, name, value in _walk(data):
+        if name.strip().lower() in KEY_FIELDS:
+            named = f"{where}.{name}" if where else name
+            raise SettingsHoldAKey(
+                f"The settings hold no key ('{named}'): the key stays in the credential store "
                 "(py -m freesail.agents.api --store-key)."
             )
-        if looks_like_a_key(value):
-            raise SettingsError(
-                f"'{where}' has the shape of a key, and the settings hold no key: it stays in "
+        said = name or value
+        what = f"'{where}'"
+        if name:
+            what = f"The name of a field of '{where}'" if where else "The name of a section"
+        if looks_like_a_key(said):
+            raise SettingsHoldAKey(
+                f"{what} has the shape of a key, and the settings hold no key: it stays in "
                 "the credential store (py -m freesail.agents.api --store-key)."
             )
-        if isinstance(value, str) and any(k and k in value for k in (keys or [])):
-            raise SettingsError(
-                f"'{where}' holds the key the credential store has; the settings hold no key."
+        if isinstance(said, str) and any(k and k in said for k in (keys or [])):
+            raise SettingsHoldAKey(
+                f"{what} holds the key the credential store has; the settings hold no key."
             )
 
 
@@ -553,6 +566,32 @@ def _unknown(data: Any, base: Mapping[str, Any] = DEFAULTS) -> dict[str, Any]:
     return out
 
 
+MODEL_FIELDS = ("name", "dialect")  # of an entry of `doors.api.models` that is more than a name
+
+
+def _models_unknown(settings: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """What the API door's models hold that this build does not know, by each model's name: they
+    are a list, which `_unknown` does not look into."""
+    out: dict[str, dict[str, Any]] = {}
+    for entry in settings["doors"]["api"].get("models") or []:
+        if isinstance(entry, Mapping):
+            more = {k: v for k, v in entry.items() if k not in MODEL_FIELDS}
+            if more:
+                out[str(entry.get("name") or "").strip()] = more
+    return out
+
+
+def _models_with(models: Any, more: Mapping[str, dict[str, Any]]) -> list[Any]:
+    """`models` as they are to be kept, each with what the file held of it that this build does not
+    know (`_models_unknown`); one the player took out takes hers with it."""
+    out = []
+    for entry in models or []:
+        fields = dict(entry) if isinstance(entry, Mapping) else {"name": entry}
+        found = more.get(str(fields.get("name") or "").strip())
+        out.append(found | fields if found else entry)
+    return out
+
+
 def _less(data: Mapping[str, Any], unknown: Mapping[str, Any], base: Mapping[str, Any] = DEFAULTS):
     """`data` with what this build does not know (`_unknown`) left out."""
     out = {}
@@ -579,11 +618,20 @@ def _fields(data: Any, base: Mapping[str, Any] | None = None, where: str = "") -
 
 
 def _read_file(p: Path) -> Any:
-    """What the settings file at `p` holds, unchecked; `SettingsError` where it cannot be read."""
+    """What the settings file at `p` holds, unchecked; `SettingsError` where it cannot be read. A
+    file that is no YAML is told by its line and its column alone: the parser's own words quote
+    the line, and it may hold a key."""
     try:
         return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-    except (OSError, UnicodeError, yaml.YAMLError) as e:
-        raise SettingsError(f"The settings file {p} could not be read ({e}).") from None
+    except OSError as e:
+        why = str(e)
+    except UnicodeError:
+        why = "it is not text in UTF-8"
+    except (yaml.YAMLError, ValueError) as e:  # a value: a date that is none ('2026-13-45')
+        mark = getattr(e, "problem_mark", None)
+        place = f" at line {mark.line + 1}, column {mark.column + 1}" if mark is not None else ""
+        why = f"it is no YAML{place}"
+    raise SettingsError(f"The settings file {p} could not be read ({why}).")
 
 
 def _checked(data: Any, passed_over: list[str] | None = None) -> dict[str, Any]:
@@ -592,15 +640,15 @@ def _checked(data: Any, passed_over: list[str] | None = None) -> dict[str, Any]:
     not every other setting (the lead's nudge 334; whole sections too, carried fault 234). What is
     given to be kept is still refused by `check_settings`."""
     unknown = _unknown(data)
-    if not unknown:
-        return check_settings(data)
-    _no_key(data)  # what is passed over holds no key either
-    kept = check_settings(_less(data, unknown))
-    if passed_over is not None:
-        names = ", ".join(_fields(unknown, DEFAULTS))
+    if unknown:
+        _no_key(data)  # what is passed over holds no key either
+    kept = check_settings(_less(data, unknown) if unknown else data)
+    of_models = {k for more in _models_unknown(kept).values() for k in more}
+    names = [*_fields(unknown, DEFAULTS), *(f"doors.api.models.{k}" for k in sorted(of_models))]
+    if names and passed_over is not None:
         passed_over.append(
-            f"This build does not know {names}, which the settings file names: passed over here, "
-            "and left in the file as found when the settings are kept."
+            f"This build does not know {', '.join(names)}, which the settings file names: passed "
+            "over here, and left in the file as found when the settings are kept."
         )
     return kept
 
@@ -634,10 +682,28 @@ def _set_aside(p: Path) -> Path:
     return aside
 
 
-def _refused_words(p: Path, why: str, kept: Mapping[str, Any]) -> str:
+# what both answers say more where a file was refused for a key: it is copied as it is
+COPY_HOLDS_IT = "The copy holds that key too: take it out, or delete the copy."
+
+
+def _nameless(data: Any, keys: list[str]) -> Any:
+    """`data` with every name that is a key, or has a key's shape, put as what it is."""
+    if isinstance(data, list):
+        return [_nameless(v, keys) for v in data]
+    if not isinstance(data, Mapping):
+        return data
+    out = {}
+    for k, v in data.items():
+        name = str(k)
+        is_key = looks_like_a_key(name) or any(key and key in name for key in keys)
+        out["(a name with a key's shape)" if is_key else k] = _nameless(v, keys)
+    return out
+
+
+def _refused_words(p: Path, why: SettingsError, kept: Mapping[str, Any], keys: list[str]) -> str:
     """Why settings are not kept over a file that was refused, and what would be lost by it."""
     try:
-        found = _fields(_read_file(p), DEFAULTS)
+        found = _fields(_nameless(_read_file(p), keys), DEFAULTS)
     except SettingsError:
         found = {}
     ours = _fields(kept)
@@ -653,6 +719,7 @@ def _refused_words(p: Path, why: str, kept: Mapping[str, Any]) -> str:
         f"Not kept: the settings file there was refused, and these would take its place. {why} "
         f"{holds} Kept in its place all the same, the file as it is now is first copied beside "
         "itself, under the date and the hour."
+        + (f" {COPY_HOLDS_IT}" if isinstance(why, SettingsHoldAKey) else "")
     )
 
 
@@ -680,15 +747,19 @@ def save_settings(
         try:
             found = _read_file(p)
             _checked(found)
+            _no_key(_unknown(found), keys)  # what is written back as found, by the store's keys too
         except SettingsError as e:
             if not replace:
-                raise SettingsNotRead(_refused_words(p, str(e), kept)) from None
+                raise SettingsNotRead(_refused_words(p, e, kept, keys)) from None
             aside = _set_aside(p)
             if said is not None:
                 said.append(f"The file that was there is kept beside it: {aside}.")
+                if isinstance(e, SettingsHoldAKey):
+                    said.append(COPY_HOLDS_IT)
         else:
             kept = _merge(kept, _unknown(found))
-            _no_key(kept, keys)
+            api = kept["doors"]["api"]
+            api["models"] = _models_with(api.get("models"), _models_unknown(_checked(found)))
     p.parent.mkdir(parents=True, exist_ok=True)
     body = yaml.safe_dump(kept, sort_keys=False, allow_unicode=True, default_flow_style=False)
     p.write_text(HEAD + body, encoding="utf-8")

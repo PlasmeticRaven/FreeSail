@@ -201,22 +201,29 @@ def test_her_colours_are_served_when_the_lookout_has_made_them_out_and_not_befor
     lead's nudge 365): served within a distance of the view's own, 4,000 m, a cutter's colours were
     on the page at 3,867 m while the lookout, who reads them at two miles, had "a cutter". So with
     the plain eye at 3,334, 3,867 and 5,556 m; and once a glass has made them out they are served,
-    at whatever distance."""
+    at whatever distance. So with the signal she has flying, and with the flags she is dressed in:
+    with neither up, one served at any distance passed here (the view's game-side reader)."""
 
-    def seen(w):
+    def seen(w, locker):
+        locker.dressed = True  # her people undress her on a day their nation does not keep
         (s,), (item,) = viewer_ships.ships(w), w.readings.value("strangers")["items"]
         flown = s["snap"]["flags"]
         assert bool(flown) == (item["nation"] is not None) == (item["made_out"] >= 2), (s, item)
-        assert flown or s["snap"]["hoists"] == s["snap"]["dressed"] == []
+        for flags in ("hoists", "dressed"):
+            assert bool(s["snap"][flags]) == bool(flown), (flags, s["range_m"])
         return bool(flown), s["range_m"]
 
     w, v = _with_a_cutter(cables)
     w.run(60)
-    read, off = seen(w)
+    locker, tick = vessel_locker(v), w.clock.tick
+    locker.flying.append(
+        Hoist(book="numerary", meaning="", by=v.id, since=tick, breaks_out=tick, numbers=(16,))
+    )
+    read, off = seen(w, locker)
     assert read == (off <= COLOURS_MADE_OUT_NM * units.NAUTICAL_MILE), off
     w.submit("the glass on the sail")
     w.run(120)
-    read, off = seen(w)
+    read, off = seen(w, locker)
     assert read, off
 
 

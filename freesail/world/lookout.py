@@ -1254,6 +1254,9 @@ class Lookout:
         if not which:
             return None
         s = self.find(which, world, stranger=to == "chase")
+        ours = self.ours_so_called(which, world) if to == "chase" else ""
+        if ours:
+            raise OrderError(ours)
         if s is None:
             raise OrderError(self.sail_refusal(which, float(world.ship.heading), world))
         return s
@@ -1692,6 +1695,12 @@ class Lookout:
                     return None
                 # 'the cutter' with no cutter made out: the nearest sail, as at 35
             return min(sails, key=lambda s: s.distance_m) if sails else None
+        if stranger:
+            # a name before an id, which may be the same word: our consort's id is no answer
+            # while a stranger in sight has given her name
+            called = self._so_called(name, world, stranger)
+            if called:
+                return min(called, key=lambda s: s.distance_m)
         for s in self.sightings:
             f = s.feature
             if f.id == SHORE_ID:
@@ -1737,12 +1746,30 @@ class Lookout:
         said = read_sail_words(words)
         if said is None:
             return []
-        if said.name:
-            named = [s for s in sails if self.called(s, said.name, world)]
-            if named:
-                had = {s.feature.id: self._how_had(s, said.name, world, stranger) for s in named}
-                return [s for s in named if had[s.feature.id] == max(had.values())]
-        return self.narrowed(sails, said, world)
+        return self._so_called(words, world, stranger) or self.narrowed(sails, said, world)
+
+    def _so_called(self, words: str, world: Any, stranger: bool) -> list[Sighting]:
+        """The sails in sight of the name the words are, by `sails_named`'s rule; [] where the
+        words are no name, or nobody's."""
+        said = read_sail_words(words) if SAIL_BY_NAME else None
+        if said is None or not said.name:
+            return []
+        sails = [s for s in self.sightings if s.seen_as == "sail"]
+        named = [s for s in sails if self.called(s, said.name, world)]
+        had = {s.feature.id: self._how_had(s, said.name, world, stranger) for s in named}
+        return [s for s in named if had[s.feature.id] == max(had.values())]
+
+    def ours_so_called(self, words: str, world: Any) -> str:
+        """The refusal of an order given of a stranger (engage her, chase her, lay her aboard) by
+        a name that only a ship surely ours answers to: "The Active is our own consort."; ''
+        where the words are no name or another sail in sight has it too. A stranger who said the
+        name was hers takes it with her when she goes (into the smoke, over the horizon), and the
+        same words would lay the guns on our own ship. Whoever means her names her by her kind."""
+        ours = [(s, self._vessel(world, s)) for s in self._so_called(words, world, stranger=True)]
+        if not ours or not all(_ours(world, v, _deck_id(world)) for _, v in ours):
+            return ""
+        _, v = min(ours, key=lambda pair: pair[0].distance_m)
+        return f"The {v.name} is {_ours(world, v, _deck_id(world))}."
 
     def narrowed(self, sails: list[Sighting], said: SailWords, world: Any = None) -> list[Sighting]:
         """The sails among `sails` that answer to every clause said (the kind, the quarter,
@@ -2270,6 +2297,18 @@ def _our_prize(vessel: Any, own: str) -> bool:
 
     rec = P.record_of(vessel) if own and P.is_prize(vessel) else None
     return rec is not None and str(rec.get("captor") or "") == own
+
+
+def _ours(world: Any, vessel: Any, own: str) -> str:
+    """What a ship that is surely ours is to the hull `own`: a ship given the player's person, a
+    prize of hers, a consort; '' for any other, a friend by the private signal among them."""
+    if vessel is None or getattr(vessel, "done", False):
+        return ""
+    if _given_the_player(world, vessel, own):
+        return "your own ship"
+    if _our_prize(vessel, own):
+        return "our own prize"
+    return "our own consort" if _consort(world, vessel, own) else ""
 
 
 def quoted_words(words: str) -> str:

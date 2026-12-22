@@ -8,7 +8,10 @@ below this one stand where this one does not speak.
 
 ## In a line
 
-**What is new since 92170387, each a commit of its own** (`pkg-135-sea`; section 18):
+**What is new since df2ef7bf** (`pkg-135-sea`; section 19): one commit, the game-side reader's four
+shoulds and two mays (nudge 389). With them, four old tests that work of mine had broken unseen.
+
+**What was new at df2ef7bf since 92170387, each a commit of its own** (section 18):
 
 | What | Commit |
 |---|---|
@@ -775,7 +778,7 @@ It was within the hour, and is here.
   the old file beside itself first, under the date and the hour. If the copy can't be made,
   nothing is written.
 - **One thing to know:** the copy is the whole old file. If it was refused because it held a key,
-  the copy holds the key too.
+  the copy holds the key too. Both answers say so since nudge 389 (section 19).
 - **Your two truths** are `test_what_this_build_does_not_know_is_in_the_file_after_a_keep` and
   `test_a_refused_file_is_never_written_over_in_silence` in `tests/test_settings.py`, with the
   same two through the harbour's door and in a browser. I took no truth numbers for them. Ten
@@ -964,6 +967,75 @@ that step 9 owes.
 | The captains' trials and the keys' doors, guards, names, orders and pairs, with `--slow` | 137 passed |
 
 **Read by me and by no independent reader:** every commit in the table at the top.
+
+## 19. The game-side reader's four shoulds (nudge 389)
+
+The reader passed df2ef7bf with no must. The four shoulds and the two mays are **one commit on it**,
+for the same reader.
+
+**S-1, our own ship is no mark by her name.** `engage`, `chase` and `lay her aboard`, given by a name
+that only a ship surely ours answers to, are refused: "The Active is our own consort.", "The Hope is
+our own prize.", "The Nancy is your own ship." With the stranger of that name in sight they are for
+her, as before.
+- **Held through play, both ways,** for a consort, our prize and a ship given to the player, at the
+  page and at the console: the stranger by, each order is hers; the stranger gone, each is refused,
+  nothing is aimed at or steered for our own, and not a gun is fired.
+- **By her kind she may still be named,** and an order by the page's or a station's key says her
+  kind, so it is taken as before. A friend known only by the private signal is not "surely ours".
+- **Your question:** no shipped orders file and no pinned day gives one of the three to a ship by
+  name. The naval cruise's book has `give chase` twice, with no name. The captains' books have the
+  same, their program says "chase the" with a kind, and the pinned days say "engage her", or name
+  a cask or a kind.
+- **Two things beside it, mended:** a scenario may file a ship under an id that is her name's own
+  word, and `chase the Active` then found our consort by it with the stranger in sight. And `lay
+  her aboard`, refused, left a note in the ship that it had been given.
+
+**S-2, a key's shape in a name.** The names of sections and fields are searched as the values are,
+and the words say where and not what: "The name of a field of 'view' has the shape of a key". A file
+that is no YAML is told by its line and column. The page's words, both answers, the log and the file
+are held to have none of the key, over twelve places it could stand.
+- **Found with it:** a day that is none (`2026-13-45`) in the file broke the reading with an error of
+  the code's. It is refused in words now.
+
+**S-3, the copy.** Where the file was refused for a key, the refusal and the answer after the keep
+both end: "The copy holds that key too: take it out, or delete the copy." No other refusal says it.
+
+**S-4, a hoist on the cutter.** She has a signal flying and is dressed in the colours' test. `hoists`
+served at any distance fails it now, and so does `dressed`, which had the same hole.
+
+**The two mays are taken:**
+- a model's `reach`, or any field of one that this build does not know, is named with the rest, and
+  goes back to its own model at a keep, wherever she stands in the list by then;
+- the window's test holds what is kept on each part of every crewed ship, her motion among them.
+
+**Nineteen plants, each caught. No pin moved.** The tuning notes have the figures.
+
+### Four old tests that my work had broken, and nobody had seen
+
+**Step 9's whole run would have met them.** Two have failed since the sun was mended (nudge 334's
+must 4, 54430bbf):
+- `test_in_thick_weather_he_cannot_see_his_marks_and_warns_by_the_lead` (`tests/test_ports.py`, slow)
+  and `test_the_cask_lost_in_the_haze_says_so` (`tests/test_practice_lookout.py`).
+- **Why:** each puts a stand-in for the weather that has a visibility and no words. The sun is asked
+  for every minute now, and asks the weather's words whether she can be seen.
+- **The mend is in their setting alone:** the stand-in has its words, a thick sky with fog or haze.
+  What they ask is as it was. The game's own weather always has them.
+- **The third has failed since another ship is served as she is seen** (nudge 334's must 1,
+  b7058bf8): `test_nothing_but_the_schema_the_form_and_the_server_reads_the_shape_keys`
+  (`tests/test_hull_form.py`). It holds that nothing but the server reads the keys a hull is drawn
+  from, so that the drawing never changes how a ship sails. The table of what a page is served
+  names two of them, and reads neither. The test lets by that one table and nothing else in its
+  module; three plants, each caught, and old beside new is in the tuning notes.
+- **The fourth has failed since step 7 (801bf072), and there the code was at fault:** truth 7-840
+  (`tests/test_one_arithmetic.py`) keeps numpy's `hypot` out of the game, since each machine's own
+  library answers it otherwise in the last place. The coast took its distances by it. It takes a
+  square root now, which every machine rounds alike; the coast served is the same byte for byte in
+  120 views of 120. The truth is untouched.
+- **How they were missed:** none of the files is one that those commits name, and I ran those. So I
+  have now run every test file that had not been run since (section 21).
+
+The runs are with the joined tree's, at the end of section 21. **Read by me and by no independent
+reader.**
 
 ---
 
