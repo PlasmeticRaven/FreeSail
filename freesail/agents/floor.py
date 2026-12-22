@@ -280,6 +280,10 @@ def _hoist_changed(e: Any, memory: dict[str, Any]) -> bool:
     return len(kinds) > 1
 
 
+def _aback_subject(e: Any) -> str | None:
+    return f"aback:{getattr(e, 'subject', None) or e.text}"
+
+
 def _strain_subject(e: Any) -> str | None:
     return f"strain:{getattr(e, 'subject', None) or e.text}"
 
@@ -309,6 +313,11 @@ THINGS: dict[str, Thing] = {
     "strain.warning": Thing(_strain_subject, _words_changed, lambda e: "a strain warning"),
     "signal.seen": Thing(_hoist_subject, _hoist_changed, lambda e: "a hoist repeated"),
     "signal.read": Thing(_hoist_subject, _hoist_changed, lambda e: "a hoist repeated"),
+    # A sail taken aback is never the ship's handling (the lead's ruling of 22 December
+    # 2026, whatever is ruled of the handling's own lines): a thing of its own, one for
+    # each sail, woken for at its first line. It is named here so that no rule that
+    # gathers sail-handling by kind or by spell can take it in.
+    "sail.backed": Thing(_aback_subject, _never, lambda e: "a sail taken aback"),
 }
 
 # A line that ends a thing: she floats, and her next touch is a first again.

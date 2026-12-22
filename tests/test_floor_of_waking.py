@@ -1121,6 +1121,47 @@ def test_guns_beyond_sight_and_hearing_are_not_told_on_a_third_ships_log():
     assert not wakes(h, t0)
 
 
+def test_a_sail_taken_aback_is_a_thing_of_its_own_and_wakes_at_its_first_line():
+    """The lead's ruling of 22 December: `sail.backed` is never the ship's handling. Two
+    sails taken aback a second apart each wake a station standing by, in the midst of sail
+    being set (the convoy's watch had them at 5524 and 5525); the same sail said aback again
+    within the five minutes is the same thing, gathered and told at the bound."""
+    from tests.test_agents import frigate_world
+
+    assert "sail.backed" in floor.THINGS
+    w = frigate_world()
+    h = seat(w, "eight bells", make=watcher)
+    w.run(2)
+    t0 = int(w.clock.tick)
+
+    def aback(sail: str, name: str) -> None:
+        w.record(Severity.NOTABLE, "sail.backed", f"{name} taken aback.", subject=sail)
+
+    w.record(Severity.NOTABLE, "sail.set", "Set the jib.", subject="jib")
+    w.run(1)
+    aback("fore_course", "Fore course")
+    w.run(1)
+    aback("fore_topsail", "Fore topsail")
+    w.run(2)
+    woke = [r for _, r in wakes(h, t0) if "taken aback" in r]
+    assert woke == [
+        "a notable event: Fore course taken aback.",
+        "a notable event: Fore topsail taken aback.",
+    ], wakes(h, t0)
+    t1 = int(w.clock.tick)
+    w.run(60)
+    aback("fore_course", "Fore course")
+    w.run(2)
+    assert not wakes(h, t1), "the same sail said again within the span is the same thing"
+    w.run(300)
+    aback("fore_course", "Fore course")
+    w.run(2)
+    again = wakes(h, t1)
+    assert len(again) == 1 and again[0][1].startswith(
+        "a thing that goes on, a sail taken aback: Fore course taken aback."
+    ), again
+
+
 def test_the_span_asked_is_for_more_than_the_floor_gives_never_less():
     from tests.test_agents import frigate_world, stationed
 
