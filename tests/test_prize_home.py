@@ -145,7 +145,7 @@ def test_fault_221_only_a_prize_is_let_go_and_only_off_her_port_or_her_leader_go
     # figure (OLD, 7fbb8f06: led on, and cast away by the Mewstone at 23:17, the Amazon bound
     # for Plymouth and she for Falmouth)
     captain.intent.destination = "plymouth"
-    close = "the land being close: she makes for Plymouth alone"
+    close = "to make her own way into Plymouth"
     assert Q._sea_room_nm(w, at["here"]) < 3.0
     assert sq._own_way_in(w, vid, body) == close
     captain.doctrine = SimpleNamespace(threshold=lambda key, default=None: 1.0)

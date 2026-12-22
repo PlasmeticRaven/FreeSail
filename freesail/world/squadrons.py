@@ -1193,12 +1193,12 @@ class Squadron:
         if port is not None:
             here = crew.navigation.account_now()
             off = bearing_and_distance(here, port.outer_road.position)[1]
-            if off <= OWN_WAY_IN_NM * units.NAUTICAL_MILE:
-                return f"to make her own way into {port.name}"
             book = getattr(captain, "doctrine", None)
             offing_nm = book.threshold("offing_nm", 3.0) if book is not None else 3.0
-            if _sea_room_nm(world, here) < float(offing_nm):
-                return f"the land being close: she makes for {port.name} alone"
+            if off <= OWN_WAY_IN_NM * units.NAUTICAL_MILE or (
+                _sea_room_nm(world, here) < float(offing_nm)
+            ):
+                return f"to make her own way into {port.name}"
         leader = _body(world, self.leader_of(vid))
         if leader is None:
             return ""

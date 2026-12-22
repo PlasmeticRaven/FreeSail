@@ -105,7 +105,7 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 - **A captor bound for another port.** `prize-home` with the Amazon's intent changed to Plymouth, seed 7: the prize, for Falmouth, was three miles abreast of her as they stood in, and struck by the Mewstone at 23:17, eighteen minutes before the Amazon anchored.
 - **A captor lost to sight.** `captive.yaml` on the trunk: the player's Amazon, a prize, lost the Didon at 20:05 and was ashore near Roscoff at 02:15.
 
-**The condition.** A prize in company, at full detail and bound for a port, is let go when the nearest land is within the offing her own book gives it (`offing_nm` in `data/captains/prize-master.yaml`, three miles), by her own account. It is the figure at which that book already said "put her about", and was undone by the next station order. She is told of as before: "Deux Frères parts company, the land being close: she makes for Falmouth alone." A prize with no port to make for is not let go for it.
+**The condition.** A prize in company, at full detail and bound for a port, is let go when the nearest land is within the offing her own book gives it (`offing_nm` in `data/captains/prize-master.yaml`, three miles), by her own account. It is the figure at which that book already said "put her about", and was undone by the next station order. She is told of in the same words as before: "Deux Frères parts company, to make her own way into Falmouth." A prize with no port to make for is not let go for it.
 
 | Case | 7fbb8f06 | With the condition |
 |---|---|---|
@@ -117,4 +117,8 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 
 **What it does not give her is a clean passage home alone.** In the Plymouth runs she has a head wind for Falmouth. Some miles from the player she is put to sleep at far detail, where a ship cannot strike, and on her long boards she then goes over Cornwall: for some 210 minutes at seed 11 the next morning, 190 at seed 42, and from 15:40 to the end of the thirty hours at seed 7. That is carried fault 198, met by a prize. The condition keeps her from being led ashore beside the player, and no more.
 
-**Six more seeds and the 49 scenarios** are being measured beside 7fbb8f06, and follow in words only.
+**`prize-home` as shipped, nine seeds** (1 to 7, 11 and 42): the prize at an anchor of her own in or by the outer road before the Amazon anchors, never aground and never over the land. In eight of the nine the land is what lets her go, up to seventeen minutes sooner than the two leagues did. (1 to 6 sailed to midnight, the other three to 21:00.)
+
+**The 49 shipped scenarios,** six hours each: the same whole with the condition and without, 49 of 49, log for log and place for place.
+
+*The first build of it told the player another sentence, with the land for its reason.* Truth 7-1105 holds the words, so the sentence was put back; that truth is a slow test, and the push check does not run it.
