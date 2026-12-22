@@ -84,6 +84,7 @@ HARNESS_FIELDS: tuple[str, ...] = (
     "stand_by_ends_turn",
     "_deck_was",
     "_stand_down_requested",
+    "_left_note",
     "_start_after_orders",
     "_start_after_inputs",
 )

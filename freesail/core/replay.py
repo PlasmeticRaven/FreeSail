@@ -754,6 +754,15 @@ def replay(
     for key in NOTES:
         world.__dict__.pop(key, None)
     world.__dict__.pop("_seated_over", None)
+    if road == BY_ACTS:
+        # a harness driven by its acts was seated again by them: it goes on in the journal of
+        # whoever has its station now (`Harness._take_up_the_holders_journal`)
+        from freesail.agents.harness import harnesses_of
+        from freesail.agents.journal import journal_of
+
+        for _hull, h in harnesses_of(world):
+            if h.journal.person is not None and not h.agent.released:
+                h.journal = journal_of(h.world, h.station.name)
     if check_to is not None:
         world.__dict__["_checked"] = checked
     # the game's replies kept with their places from its start, or not, as the save's were;

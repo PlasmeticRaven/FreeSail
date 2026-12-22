@@ -30,6 +30,7 @@ import pytest
 from freesail.agents import Harness, Reply, SamplingPolicy
 from freesail.agents.agent import captain, lookout, officer, watcher
 from freesail.agents.fake import Fake, call, lookout_at_the_masthead
+from freesail.agents.journal import WORD_PASSED_KIND
 from freesail.agents.remote import RemoteModel
 from freesail.api.session import make_world, ship_factory
 from freesail.core import replay
@@ -2756,6 +2757,124 @@ def test_truth_7_997_y_a_station_reads_back_the_journal_it_writes_in(tmp_path):
     assert "PRIVATE" not in read and "the watcher, note 2." in read
     assert "the watcher, again, note 2." in read
     assert "PRIVATE" in json.dumps(read_journal(w, WATCH))
+
+
+def _relieved(w: Any) -> tuple[Any, Any]:
+    """Mr Pearce has the watch and leaves it with a note; Mr Pascoe is made officer of it, and
+    Mr Pearce another thing, where his own model writes and leaves a note as well."""
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    first = w.stations.holder(WATCH)
+    second = next(p for p in w.people.people if "lieutenant" in p.role and p is not first)
+
+    def leaves(who, at):
+        said = _writes(who)
+
+        def act(last, turns):
+            if "tool_results" not in last and w.clock.tick >= at:
+                return Reply(calls=(call("stand_down", note=f"{who}: to my relief."),))
+            return said(last, turns)
+
+        return act
+
+    _seated(w, officer(every, world=w), leaves("PEARCE, the watch", 600))
+    w.run(700)
+    assert w.agents[WATCH].agent.released
+    for who, what in ((second, WATCH), (first, "lookout")):
+        e = w.world_order(f'person: "{who.name}" comes aboard as {what}')
+        assert e.data["result"] == "done", e.text
+    _seated(w, lookout(every, world=w), leaves("PEARCE, aloft", 1600))
+    w.submit("tell the officer of the watch to look to the lee braces")
+    w.run(1000)
+    assert w.agents["lookout"].agent.released  # and his journal ends with that note
+    return first, second
+
+
+def _pascoe_seated(w: Any) -> str:
+    """The officer's station seated again; the brief its model has."""
+    h = w.agents[WATCH]
+    h.reseat(Fake([_writes("PASCOE")], loop=True), identity="another", door="runner")
+    told = h.brief.situation
+    w.run(700)
+    return told
+
+
+def _notes_handed(brief: str) -> list[str]:
+    """The handover notes a brief gives, apart from what the ship's log says of them."""
+    import re
+
+    given = r"The last handover note [^\n]*:\n  Handover note \([^)]*\): ([^\n]*)"
+    return re.findall(given, brief)
+
+
+@pytest.mark.parametrize("saved", ["before he is seated", "after"])
+def test_truth_7_997_z_a_station_seated_again_is_its_new_mans(saved, tmp_path):
+    """The lead's reader's fourth must, in plain play: the officer's station handed on and
+    seated again wrote in the former officer's journal, and read what his model was writing at
+    another station; and the captain's word to the new man was never passed. He has his own
+    journal now; and of the other's, the note left for whoever takes the station, once. The same
+    where the game is saved between, by every road."""
+    from freesail.agents.tools import read_journal
+
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    first, second = _relieved(w)
+    games = {"play": w}
+    roads = ("the checkpoint", "this build", "today's", "older")
+
+    def load_all():
+        path = tmp_path / "game.json"
+        assert replay.save_and_say(w, path)[1] == ""
+        games["the checkpoint"], report = replay.load_report(path, ship_factory)
+        assert report.how == "checkpoint", report.words
+        for form, _path, loaded, _report in _loads(w, tmp_path):
+            games[form] = loaded
+
+    if saved == "before he is seated":
+        load_all()
+        briefs = {road: _pascoe_seated(g) for road, g in games.items()}
+        for road, brief in briefs.items():
+            assert _notes_handed(brief) == ["PEARCE, the watch: to my relief."], (road, brief)
+            assert "PEARCE, the watch, note" not in brief and "aloft, note" not in brief, road
+    else:
+        _pascoe_seated(w)
+        load_all()
+    assert set(games) == {"play", *roads}
+    books = {road: _persons_books(g) for road, g in games.items()}
+    his = [t for _, _, t in books["play"][second.name]]
+    assert any("look to the lee braces" in t for t in his)
+    assert any(kind == WORD_PASSED_KIND for _, kind, _ in books["play"][second.name])
+    assert any("PASCOE, note" in t for t in his) and not any("PEARCE" in t for t in his)
+    assert not any("PASCOE" in t for _, _, t in books["play"][first.name])
+    for road, g in games.items():
+        assert books[road] == books["play"], road
+        h = g.agents[WATCH]
+        assert h.journal.person.name == second.name and h.journal is g.agent_journals[WATCH]
+        read = json.dumps(read_journal(g, WATCH))
+        assert "PASCOE, note" in read and "PEARCE" not in read, road
+        # and the note is handed on once (the log's own lines say it was left, as they did)
+        assert "left at this station" not in h.journal_words(), road
+        assert "PEARCE" not in h.journal_words(), road
+
+
+def test_truth_7_997_z_a_note_from_before_it_was_kept_is_handed_on_from_the_leaving(tmp_path):
+    """A checkpoint of before kept no note by its station: the one its last holder left in
+    leaving it is found by the time he left; and where he left none, none is given, though his
+    journal has another station's."""
+    for noted in (True, False):
+        w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+        first, _second = _relieved(w)
+        h = w.agents[WATCH]
+        h._left_note = None
+        if not noted:
+            h.agent.released_tick += 1
+        brief = _pascoe_seated(w)
+        assert _notes_handed(brief) == (["PEARCE, the watch: to my relief."] if noted else [])
+
+
+def test_truth_7_997_w_a_harness_made_for_a_replay_has_nobodys_journal_till_it_is_seated():
+    """The lead's reader's plant that nothing caught."""
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    h = Harness(w, officer(world=w), Fake([]), start_at=100)
+    assert h.journal.person is None and not getattr(w, "person_journals", None)
 
 
 def _odd_note(written: bool, succeeded: bool) -> tuple[Any, Any]:

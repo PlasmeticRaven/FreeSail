@@ -148,6 +148,14 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "is_begun[in the writing]",
         "test_save_in_place.py::test_truth_7_998_a_new_names_save_is_in_before_its_checkpoint_"
         "is_begun[in the taking]",
+        # package 138, truth 7-997 z: a forenoon of two officers, by four roads and in play
+        *(
+            "test_replies_placed.py::test_truth_7_997_z_a_station_seated_again_is_its_new_mans"
+            f"[{when}]"
+            for when in ("before he is seated", "after")
+        ),
+        "test_replies_placed.py::test_truth_7_997_z_a_note_from_before_it_was_kept_is_handed_on_"
+        "from_the_leaving",
         # package 138, carried fault 226: the greatest of the kept saves
         "test_older_checkpoints.py::test_every_kept_save_answers_the_page_and_sails_a_minute"
         "[m5c-b-harpy-tick602100]",
