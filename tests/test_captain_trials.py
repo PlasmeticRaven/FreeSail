@@ -345,7 +345,7 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # storm canvas alone until 37800 (aback 19 minutes in the day, 41 before); hove to again at
 # 41940 (41880), on passage and beating at 51480 and 51540 as before, keeping station at
 # 71340 (68940); never aground; 1597 lines and ed48ca3d61e52f20
-# package 88: 1561 lines and 6e88e97cbdffac7b; the trunk before it (c168c51) gives 1597 and
+# package 88: 1561 lines; the trunk before it (c168c51) gives 1597 and
 # 7fad0ce7e46ba366, its pinned ed48ca3d61e52f20 stale before this package (the lead to
 # measure the trunk's figure in the cloud: a digest is the build machine's)
 # package 127: 26 turn-waits, 4 fill-away (1561 before), the states unmoved
@@ -353,10 +353,8 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # order's refusal at 25124 says she has fallen off, eight points from the wind and sagging at two
 # knots, for "she lies to by the main topsail.", and at 26581, nine points off, it says so again
 TRIAL_STATION_LEE_SHORE_LINES = 1592  # package 88 (1597 at 58b, judged 2026-10-24; 57: 1669)
-TRIAL_STATION_LEE_SHORE_DIGEST = "6e88e97cbdffac7b"  # 88, the builder's container; the cloud
-# 1ecbc08a61efb132 on the merged tree (ed48ca3d61e52f20 at 58b, stale); not asserted, see the test
-# Package 90, the words' follow-up: the same refusal at 25124 moved as the station gale's, the same
-# 1591 lines; the digest, not asserted, moves with it
+# (its digest was kept beside this and asserted nowhere, and was no longer what the day gives: taken
+# out by the lead's nudge 372. The states, the grounding and the lines are the pins.)
 
 
 @pytest.fixture(scope="module")
@@ -375,11 +373,8 @@ def test_with_ushant_under_her_lee_she_is_not_left_hove_to_onto_it(station_lee_s
     assert states(w) == TRIAL_STATION_LEE_SHORE_STATES
     assert not [e for e in w.log if e.kind == "ship.aground"]
     assert len(w.log) == TRIAL_STATION_LEE_SHORE_LINES
-    # the digest is not asserted (the lead at package 88's merge, 2026-10-31): a digest is
-    # the machine's, and this trial's differs by machine with the states and the line count
-    # the same (the cloud 1ecbc08a61efb132, the builder's container 6e88e97cbdffac7b);
-    # the states, the grounding and the lines are the pins
-    assert len(w.log.digest()) >= 16  # the digest is read, for the figure in a failure's log
+    # no digest is pinned (the lead at package 88's merge, 2026-10-31): it is the machine's, and
+    # this trial's differed by machine with the states and the line count the same
 
 
 # -- the merchant on her passage ----------------------------------------------------------

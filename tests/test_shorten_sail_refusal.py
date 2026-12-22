@@ -503,7 +503,7 @@ def test_reader_3_hove_to_the_sail_she_lies_by_is_kept_and_said():
             35.0,
             7,
             0.0,
-            ["set the fore topmast staysail", "take in the mizzen topsail", "fill away"],
+            ["set the foresail", "reef the foresail", "fill away"],
         ),
     ],
     ids=lambda v: f"{v:g}" if isinstance(v, float) else None if isinstance(v, list) else str(v),
@@ -528,6 +528,339 @@ def test_hove_to_she_is_told_how_she_lies_from_her_head_and_her_way(name, kn, se
     else:
         raise AssertionError((orders, result.text))
     _given_they_serve(world, orders)
+
+
+def _hour_under(world, orders: list[str]) -> int:
+    """The orders given one after the other, and for how many seconds of the hour that follows she
+    has a knot and a half or more of headway."""
+    for order in orders:
+        assert world.submit(order).kind == "order.accepted", order
+    served = 0
+    for _ in range(3600):
+        world.tick()
+        served += _off_and_way(world)[1] >= 1.5
+    return served
+
+
+UNDER_HER_FORESAIL = ["set the foresail", "fill away"]
+UNDER_IT_REEFED = ["set the foresail", "reef the foresail", "fill away"]
+
+
+def _out_of_her_lie(
+    name: str,
+    how: str,
+    kn: float,
+    seed: int,
+    gusts: float,
+    lost: bool = False,
+    jib_in: bool = False,
+):
+    """Hove to in 15 knots, or lying a-try from 30, and the gale come on, her jibs taken in by order
+    before it with `jib_in`, her foresail blown out of its bolt-ropes with `lost`: `reduce sail`
+    every 400 seconds, and the order each refusal names given, till she is told she is out of her
+    lie. The world, and what she is told."""
+    world = _under_plain_sail(ROOT / "data" / "ships" / f"{name}.yaml", seed, gusts)
+    if how == "lie a-try":
+        _blow(world, 30.0)
+        world.submit("reduce sail")
+        world.run(300)
+    assert world.submit(how).kind != "order.rejected"
+    world.run(1500 if how == "lie a-try" else 1200)
+    if jib_in:
+        for sail in [world.ship.sails[sid] for sid in world.ship.groups["jibs"]]:
+            if sail.is_set:
+                world.submit(f"take in the {sail.id.replace('_', ' ')}")
+        world.run(300)
+    _blow(world, kn)
+    if lost:
+        world.ship.sails["fore.course"].state = SailState.BLOWN_OUT
+    for _ in range(10):
+        said = world.submit("reduce sail").text
+        if "out of her lie" in said:
+            return world, said
+        if named := NAMED.search(said):
+            world.submit(named.group(1))
+        world.run(400)
+    raise AssertionError(said)
+
+
+@pytest.mark.parametrize(
+    ("name", "how", "kn", "seed", "gusts"),
+    [
+        ("corvette-20", "heave to", 30.0, 1, 0.3),
+        ("corvette-20", "heave to", 30.0, 2, 0.3),
+        ("frigate-36", "heave to", 30.0, 7, 0.0),
+        ("sixty-four", "heave to", 30.0, 1, 0.3),
+        ("corvette-20", "heave to", 35.0, 1, 0.3),
+        ("corvette-20", "heave to", 35.0, 2, 0.3),
+        ("frigate-36", "heave to", 40.0, 4, 0.3),
+        ("frigate-36", "heave to", 40.0, 9, 0.3),
+        ("corvette-20", "heave to", 45.0, 4, 0.3),
+        ("corvette-20", "heave to", 45.0, 9, 0.3),
+        ("corvette-20", "lie a-try", 30.0, 1, 0.3),
+        ("frigate-36", "lie a-try", 30.0, 7, 0.0),
+        ("corvette-20", "lie a-try", 40.0, 1, 0.3),
+        ("sixty-four", "lie a-try", 40.0, 9, 0.3),
+        ("corvette-20", "lie a-try", 45.0, 4, 0.3),
+        ("frigate-36", "lie a-try", 45.0, 9, 0.3),
+    ],
+    ids=lambda v: f"{v:g}" if isinstance(v, float) else str(v),
+)
+def test_out_of_her_lie_a_ship_of_three_masts_is_filled_under_her_foresail(
+    name, how, kn, seed, gusts
+):
+    """The lead's nudges 363 and 367, row by row at two seeds. A ship with yards on three masts,
+    fallen out of her lie, is told of her foresail, reefed from 34 knots, and given what she is told
+    she stands on: a knot and a half of headway or more for two thirds of the hour that follows,
+    not at a quarter of an hour alone, and her foresail standing at its end. Lying a-try over the
+    storm line she is told too that it may split in the gusts, for in some it did.
+
+    Known, and not held here: hove to in 45 knots in gusts, seed 2, the frigate loses her foresail,
+    whole or reefed, and has a knot and a half in 26 hundredths of the hour, where the old words
+    (`take in the mizzen topsail`, `fill away`) gave her 57.
+
+    Old: the corvette hove to in 30 knots was told `fill away` and went astern for 96 hundredths of
+    that hour, once with her fore topmast staysail a second from being hauled down and once with no
+    work in hand (what she wants is drive forward of her main mast, and her head sails alone were
+    looked to); the frigate in 40 had a knot and a half in 17; and lying a-try each was told how
+    she lay and nothing more."""
+    world, said = _out_of_her_lie(name, how, kn, seed, gusts)
+    assert not _told_as_she_lies(world, said)
+    orders = UNDER_IT_REEFED if kn >= 34.0 else UNDER_HER_FORESAIL
+    assert _orders_that_serve(said) == orders, said
+    may_split = said.endswith("she stands on, but the foresail may split in the gusts.")
+    assert may_split == (how == "lie a-try" and kn > 40.0), said
+    assert may_split or said.endswith("'fill away' fills her, and she stands on."), said
+    assert _hour_under(world, orders) > 2400
+    foresail = world.ship.sails["fore.course"]
+    assert foresail.is_set and foresail.reefs == (1 if orders == UNDER_IT_REEFED else 0)
+
+
+@pytest.mark.parametrize(
+    ("name", "kn", "seed", "gusts"),
+    [
+        ("brig", 28.0, 4, 0.3),
+        ("merchant-brig", 28.0, 9, 0.3),
+        ("merchant-brig", 35.0, 4, 0.3),
+        ("merchant-brig", 40.0, 9, 0.3),
+        ("brig", 45.0, 4, 0.3),
+        ("bilander", 45.0, 9, 0.3),
+        ("merchant-brig", 50.0, 9, 0.3),
+    ],
+)
+def test_out_of_her_lie_a_ship_of_two_masts_lying_a_try_is_filled_under_her_foresail(
+    name, kn, seed, gusts
+):
+    """The lead's nudges 372 and 374: a brig or a bilander, yards on two masts, fallen out of her
+    lie a-try in 28 to 50 knots, is told of her foresail as a ship of three masts is, and stands on
+    under it; no word of the gusts, for reefed it stood in all of them.
+
+    Old: `fill away` alone. The brig and the merchant brig in 28 knots, four and a half knots ahead
+    by themselves, had a knot and a half in 3 and 4 hundredths of the hour that followed it."""
+    world, said = _out_of_her_lie(name, "lie a-try", kn, seed, gusts)
+    orders = UNDER_IT_REEFED if kn >= 34.0 else UNDER_HER_FORESAIL
+    assert _orders_that_serve(said) == orders, said
+    assert said.endswith("'fill away' fills her, and she stands on."), said
+    assert _hour_under(world, orders) > 3000
+    assert world.ship.sails["fore.course"].is_set
+
+
+@pytest.mark.parametrize(
+    ("name", "kn", "seed"),
+    [("corvette-20", 40.0, 4), ("frigate-36", 40.0, 9), ("sixty-four", 30.0, 9), ("brig", 28.0, 4)],
+)
+def test_lying_a_try_with_her_foresail_set_a_ship_is_told_to_fill_away(name, kn, seed):
+    """The lead's nudge 375: with her foresail drawing, `fill away` serves a ship out of her lie
+    a-try, and it is all there is left to name. She is asked again as the sail goes up and while it
+    stands, and wherever she is out of her lie `fill away` alone is what she is told; given, she
+    stands on. Old: how she lay and no more, for it is with no foresail set that it stops her."""
+    world, said = _out_of_her_lie(name, "lie a-try", kn, seed, 0.3)
+    for order in _orders_that_serve(said)[:-1]:
+        assert world.submit(order).kind == "order.accepted", order
+    for _ in range(12):
+        world.run(60)
+        said = world.submit("reduce sail").text
+        if ": out of her lie" in said:
+            break
+    assert _orders_that_serve(said) == ["fill away"], said
+    assert _hour_under(world, ["fill away"]) > 2400
+
+
+@pytest.mark.parametrize("name", ["brig", "merchant-brig"])
+def test_a_brig_going_ahead_a_try_with_her_foresail_lost_is_not_told_to_fill_away(name):
+    """The lead's nudges 372 and 375: `fill away` alone is never named to a square-rigged ship going
+    ahead well lying a-try with no foresail set, for it stops her. Her foresail blown out, she is
+    told how she lies and no more, and goes on ahead with no order."""
+    world, said = _out_of_her_lie(name, "lie a-try", 28.0, 4, 0.3, lost=True)
+    assert _off_and_way(world)[1] >= 1.5
+    assert said.endswith(": out of her lie."), said
+    assert _hour_under(world, []) > 2400
+
+
+@pytest.mark.parametrize(
+    ("name", "how", "kn", "seed", "jib_in"),
+    [
+        ("cutter", "lie a-try", 28.0, 4, False),
+        ("cutter", "lie a-try", 35.0, 9, False),
+        ("topsail-schooner", "lie a-try", 28.0, 9, False),
+        ("privateer-schooner", "lie a-try", 35.0, 4, False),
+        ("hermaphrodite-brig", "lie a-try", 28.0, 4, False),
+        ("hermaphrodite-brig", "lie a-try", 35.0, 9, False),
+        ("cutter", "heave to", 28.0, 4, True),
+        ("cutter", "heave to", 35.0, 9, True),
+        ("topsail-schooner", "heave to", 34.0, 7, True),
+    ],
+)
+def test_a_fore_and_after_with_no_jib_standing_is_told_of_her_mainsail_first(
+    name, how, kn, seed, jib_in
+):
+    """The lead's nudge 372: it is her jib that bears a fore-and-after's head off, not her fore
+    staysail. With no jib standing, in any wind, `take in the mainsail` comes before `fill away`:
+    lying a-try, for that order takes in her jib, and hove to with it taken in by order. The
+    hermaphrodite brig is one of them here.
+
+    Old: under the storm line `fill away` alone, her staysail counted as a head sail standing: she
+    lay in the wind's eye, going astern, for the whole of the hour that followed."""
+    world, said = _out_of_her_lie(name, how, kn, seed, 0.0 if seed == 7 else 0.3, jib_in=jib_in)
+    orders = ["take in the mainsail", "fill away"]
+    assert _orders_that_serve(said) == orders, said
+    assert _hour_under(world, orders) > 2700
+
+
+@pytest.mark.parametrize(
+    ("name", "kn", "seed"),
+    [("corvette-20", 28.0, 4), ("frigate-36", 22.0, 7), ("razee-44", 28.0, 9)],
+)
+def test_hove_to_with_her_jib_in_a_ship_of_three_masts_is_filled_under_her_foresail(name, kn, seed):
+    """The reader's rows of the lead's nudge 372: hove to with her jib taken in by order, from 22
+    knots, she is told of her foresail as in a gale. Old: `fill away` alone, that left the corvette
+    and the frigate astern for the whole of the hour, or behind her fore staysail."""
+    world, said = _out_of_her_lie(
+        name, "heave to", kn, seed, 0.3 if seed != 7 else 0.0, jib_in=True
+    )
+    assert _orders_that_serve(said) == UNDER_HER_FORESAIL, said
+    assert _hour_under(world, UNDER_HER_FORESAIL) > 2100
+
+
+@pytest.mark.parametrize(("name", "kn", "seed"), [("brig", 35.0, 4), ("brig", 35.0, 9)])
+def test_hove_to_with_her_jib_in_a_brig_is_served_by_fill_away(name, kn, seed):
+    """The reader's 36 states of 36, kept (the lead's nudges 372 and 374): hove to, `fill away`
+    alone serves a brig, her jib in or standing."""
+    world, said = _out_of_her_lie(name, "heave to", kn, seed, 0.3, jib_in=True)
+    assert _orders_that_serve(said) == ["fill away"], said
+    assert _hour_under(world, ["fill away"]) > 3200
+
+
+@pytest.mark.parametrize(
+    ("name", "seed", "how"),
+    [
+        ("frigate-36", 4, "heave to"),
+        ("sixty-four", 9, "heave to"),
+        ("frigate-36", 4, "lie a-try"),
+        ("frigate-36", 9, "lie a-try"),
+    ],
+)
+def test_with_her_foresail_lost_a_ship_of_three_masts_is_told_of_her_jib(name, seed, how):
+    """The lead's nudges 363 and 366: the staysail is named only where it serves. In 30 knots, her
+    foresail blown out, `fill away` alone, or behind her fore topmast staysail, left the frigate
+    going astern for the most of an hour. Her jib set first she goes ahead, and the staysail set
+    once the jib is helps to keep her going; set with it, it slowed the jib. Not held here: on other
+    roads the frigate and the sixty-four had a knot and a half in 36 to 59 hundredths of the hour
+    so, and in 20 or fewer left alone; she is told what serves her best, not that she stands on."""
+    world, said = _out_of_her_lie(name, how, 30.0, seed, 0.3, lost=True)
+    orders = _orders_that_serve(said)
+    assert orders[:2] == ["set the jib", "fill away"], said
+    if orders[2:]:
+        assert orders[2:] == ["set the fore topmast staysail"], said
+        assert said.endswith("', once the jib is set, helps to keep her going."), said
+    for order in orders[:2]:
+        assert world.submit(order).kind == "order.accepted", order
+    waited = 0
+    while world.ship.sails["jib"].state is not SailState.SET:
+        world.run(5)
+        waited += 5
+        assert waited < 600
+    assert _hour_under(world, orders[2:]) > 2400
+
+
+@pytest.mark.parametrize(
+    ("how", "kn"), [("heave to", 35.0), ("heave to", 42.0), ("lie a-try", 35.0)]
+)
+def test_with_her_foresail_lost_in_a_gale_she_is_told_that_nothing_is_sure_to_fill_her(how, kn):
+    """The lead's nudge 366: above 30 knots, with her foresail lost, she is told how she lies and
+    that nothing is sure to fill her, and not silence. Old: `set the fore topmast staysail` or
+    `take in the mizzen topsail`, and `fill away`, that left the corvette in 35 knots in the wind's
+    eye for the hour, though the frigate went ahead for half of it and more."""
+    _world, said = _out_of_her_lie("frigate-36", how, kn, 1, 0.3, lost=True)
+    assert _orders_that_serve(said) == [], said
+    assert said.endswith(
+        ": out of her lie; she has no sail forward that is sure to fill her till it moderates."
+    ), said
+
+
+def test_a_sail_coming_in_is_not_counted_on_where_an_order_is_named(tmp_path):
+    """The cause under the corvette's case (the lead's nudge 363), wherever a line reads it
+    (`scripts.left_standing`): a sail the hands are hauling down is set still, and is not counted
+    on. The tartane hove to, two seconds after `take in the jib`: she lies to by her topsail (old:
+    "by the jib and the topsail"). A ship of three lateens, her fore lateen coming in and nothing
+    else forward: the two abaft are to come in before she runs, by the refusal of `heave to`, and in
+    irons `wear ship` is not said to fill her (old: `scud` alone, and "'wear ship' fills her"). The
+    polacre's mizen, being brailed up, does not hold her head up, and the tartane's jib is not left
+    on her as it comes in (the reader's two, nudge 366)."""
+    from freesail.evolutions import scripts
+    from tests.test_lateen_gale import xebec_shape_doc
+
+    world = _under_plain_sail(ROOT / "data" / "ships" / "tartane.yaml")
+    assert world.submit("heave to").kind != "order.rejected"
+    world.run(1200)
+    _blow(world, 20.0)
+    for _ in range(3):
+        said = world.submit("reduce sail").text
+        world.run(400)
+    assert "; she lies to by the jib and the topsail, and " in said, said
+    assert world.submit("take in the jib").kind != "order.rejected"
+    world.run(2)
+    assert world.ship.sails["jib"].is_set
+    said = world.submit("reduce sail").text
+    assert "; she lies to by the topsail, and the mainsail and the mizen hold her head" in said, (
+        said
+    )
+
+    world = _under_plain_sail(write_ship(xebec_shape_doc(), tmp_path, "xebec-shape"))
+    _blow(world, 28.0)
+    ship = world.ship
+    before = world.submit("heave to").text
+    assert before.endswith("; 'scud' runs her before the wind instead."), before
+    assert scripts.out_of_irons(ship) == ": 'wear ship' fills her"
+    assert world.submit("take in the fore lateen").kind == "order.accepted"
+    world.run(2)
+    assert ship.sails["fore.lateen"].is_set
+    both = "'take in the mizzen lateen' and 'take in the main lateen' let her pay off, then 'scud'"
+    assert world.submit("heave to").text.endswith(f"; {both}.")
+    assert scripts.out_of_irons(ship) == f"; {both}"
+
+    world = _under_plain_sail(ROOT / "data" / "ships" / "polacre.yaml")
+    world.submit("heave to")
+    world.run(1200)
+    _blow(world, 30.0)
+    assert "and the mizen holds her head up" in world.submit("reduce sail").text
+    assert world.submit("take in the mizen").kind == "order.accepted"
+    world.run(2)
+    assert world.ship.sails["mizzen.lateen"].is_set
+    assert "the mizen holds" not in world.submit("reduce sail").text
+
+    world = _under_plain_sail(ROOT / "data" / "ships" / "tartane.yaml", 4, 0.3)
+    _blow(world, 40.0)
+    ship = world.ship
+    for _ in range(300):
+        world.tick()
+        if storm.loaded_jibs(ship)[1]:
+            break
+    assert [sl.id for sl in storm.loaded_jibs(ship)[1]] == ["jib"]
+    assert world.submit("take in the jib").kind == "order.accepted"
+    world.run(2)
+    assert ship.sails["jib"].is_set
+    assert [[sl.id for sl in jibs] for jibs in storm.loaded_jibs(ship)] == [["jib"], []]
 
 
 # The words' hash sent back (the lead's nudge 303): over the storm line the plan counted on `set the

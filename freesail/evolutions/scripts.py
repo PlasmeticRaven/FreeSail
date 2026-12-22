@@ -4142,13 +4142,31 @@ def bears_her_off(ship: Ship, sail: Sail) -> bool:
     return sail.cls not in ("gaff", "jibheaded") or len(masts) > 1
 
 
-def holding_her_up(ship: Ship) -> list[Sail]:
+def left_standing(ship: Ship) -> list[Sail]:
+    """The sails that will stand when the hands have in what they are taking in
+    (`storm.coming_off`): what a line that names an order counts on. A sail being hauled down is
+    set still, and was counted so: the corvette in 30 kn, hove to and fallen off, her fore topmast
+    staysail a second from being in, was told that `fill away` fills her, and went astern under
+    that order for the most of an hour."""
+    from freesail.orders.storm import coming_off  # local import to avoid a cycle
+
+    off = coming_off(ship)
+    return [
+        sl
+        for sl in ship.sails.values()
+        if sl.state in STANDING_STATES and not sl.wrecked and sl.id not in off
+    ]
+
+
+def holding_her_up(ship: Ship, up: list[Sail] | None = None) -> list[Sail]:
     """The sails that keep her head to the wind where nothing stands forward to bear it off
     (`bears_her_off`), the aftermost first; none with a sail standing forward, or with only sails
     `scud` brails up itself (`after_gaff_sails`). Under them alone she comes up and goes astern, and
-    neither `scud` nor the helm puts her before the wind (docs/dev/TuningNotes.md, nudge 306)."""
+    neither `scud` nor the helm puts her before the wind (docs/dev/TuningNotes.md, nudge 306). Of
+    the sails given (`up`), or of all that stand now."""
     brailed = {sl.id for sl in after_gaff_sails(ship)}
-    up = [sl for sl in ship.sails.values() if sl.state in STANDING_STATES and not sl.wrecked]
+    if up is None:
+        up = [sl for sl in ship.sails.values() if sl.state in STANDING_STATES and not sl.wrecked]
     if any(bears_her_off(ship, sl) for sl in up):
         return []
     return sorted((sl for sl in up if sl.id not in brailed), key=lambda sl: sl.x_m)
@@ -4207,14 +4225,18 @@ def may_scud(ship: Ship) -> bool:
 
 def would_bear_up(ship: Ship) -> bool:
     """Whether `scud` would bear her up under the sail she stands under and with the way she has
-    (`may_scud`)."""
-    if holding_her_up(ship):
-        return False
+    (`may_scud`): under what stands now, and under what will when the work in hand has in what it
+    takes in (`left_standing`)."""
     if abaft_her_foremast(ship) and ship.dyn.u < units.knots_to_ms(WAY_TO_BEAR_UP_KN):
         return False
-    up = [sl for sl in ship.sails.values() if sl.state in STANDING_STATES and not sl.wrecked]
-    pays_off = any(sl.cls in ("square", "jibheaded") and bears_her_off(ship, sl) for sl in up)
-    return not up or pays_off or ship.dyn.u > 0.0
+    now = [sl for sl in ship.sails.values() if sl.state in STANDING_STATES and not sl.wrecked]
+    for up in (now, left_standing(ship)):
+        if holding_her_up(ship, up):
+            return False
+        pays_off = any(sl.cls in ("square", "jibheaded") and bears_her_off(ship, sl) for sl in up)
+        if up and not pays_off and ship.dyn.u <= 0.0:
+            return False
+    return True
 
 
 def scud_is_open(ship: Ship, least_kn: float = SCUD_NAMED_KN) -> bool:
@@ -4777,11 +4799,7 @@ def out_of_irons(ship: Ship) -> str:
     `wear ship` filled in all 8 met with the fore lateen standing, and in 12 of 18 without it; the
     lugger it left in irons 7 times of 9, her fore lug standing in one. In each of the 27 without
     that lateen the sails abaft taken in, `scud` ran her."""
-    lateen = any(
-        sl.cls == "lateen" and sl.state in STANDING_STATES and bears_her_off(ship, sl)
-        for sl in ship.sails.values()
-        if not sl.wrecked
-    )
+    lateen = any(sl.cls == "lateen" and bears_her_off(ship, sl) for sl in left_standing(ship))
     out = lets_her_pay_off(ship) if abaft_her_foremast(ship) and not lateen else ""
     return f"; {out}" if out else ": 'wear ship' fills her"
 
@@ -5923,15 +5941,16 @@ def _say_canvas_short(
 
 
 def _points_off_words(off: float) -> str:
-    """'six points', 'five points and a half', to the half point."""
-    from freesail.crew.model import number_words  # local import: the words' one home
+    """'six points', 'five points and a half', to the half point; in words to dead before the wind,
+    'sixteen points' (the reader of the lead's nudge 372)."""
+    from freesail.combat.guns import count_words  # local import: the words past twelve
 
     halves = max(0, int(round(units.rad_to_points(abs(off)) * 2.0)))
     whole, half = divmod(halves, 2)
     if whole == 0:
         return "half a point" if half else "no points"
     noun = "point" if whole == 1 else "points"
-    return f"{number_words(whole)} {noun}{' and a half' if half else ''}"
+    return f"{count_words(whole)} {noun}{' and a half' if half else ''}"
 
 
 def _sets_in_hand(ship: Ship) -> dict[str, Any]:

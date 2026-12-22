@@ -1124,6 +1124,26 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # (8.8 s); the tartanes' tack shifted and left in 17 kn and put about in 15 (11.9 and
         # 10.8 s); the xebec's shape weighed in Groix road (about ten seconds)
         "test_shorten_sail_refusal.py::test_reader_3_hove_to_the_sail_she_lies_by_is_kept_and_said",
+        # nudge 363: the three-masted ships out of their lie, each followed for the hour after what
+        # she is told (fifteen to thirty seconds a case), 2026-12-22
+        "test_shorten_sail_refusal.py::test_out_of_her_lie_a_ship_of_three_masts_is_filled_under_her"
+        "_foresail",
+        "test_shorten_sail_refusal.py::test_with_her_foresail_lost_a_ship_of_three_masts_is_told_of"
+        "_her_jib",
+        "test_shorten_sail_refusal.py::test_with_her_foresail_lost_in_a_gale_she_is_told_that"
+        "_nothing_is_sure_to_fill_her",
+        # and nudges 372 to 375: the brigs, the fore-and-afters, and the foresail set or lost
+        "test_shorten_sail_refusal.py::test_out_of_her_lie_a_ship_of_two_masts_lying_a_try_is_filled"
+        "_under_her_foresail",
+        "test_shorten_sail_refusal.py::test_lying_a_try_with_her_foresail_set_a_ship_is_told_to_fill"
+        "_away",
+        "test_shorten_sail_refusal.py::test_a_brig_going_ahead_a_try_with_her_foresail_lost_is_not"
+        "_told_to_fill_away",
+        "test_shorten_sail_refusal.py::test_a_fore_and_after_with_no_jib_standing_is_told_of_her"
+        "_mainsail_first",
+        "test_shorten_sail_refusal.py::test_hove_to_with_her_jib_in_a_ship_of_three_masts_is_filled"
+        "_under_her_foresail",
+        "test_shorten_sail_refusal.py::test_hove_to_with_her_jib_in_a_brig_is_served_by_fill_away",
         "test_tack_reading.py::test_xebec_1_the_tack_that_will_be_slow_is_told_at_ready_about_by"
         "_its_cause",
         "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"
