@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 06:38 UTC (THE KEYS and THE VIEW'S STEP 9 each have a reader of mine at work; one whole run for the xebec and the keys together; the clock's thread to be guarded before the cut by the view's builder, carried fault 205; a drafted book and the checkpoint is carried fault 204, with the saves' builder.) Nudge number: 327.
+Latest note: 2026-12-22, 06:41 UTC (the xebec and the keys joined on her NAMED head, your guard taken, X-9 in the same stage; the tartanes' lie a-try may go in X-9; the credits' follow-up's run noted.) Nudge number: 328.
