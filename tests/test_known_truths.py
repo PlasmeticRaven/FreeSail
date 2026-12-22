@@ -7501,6 +7501,9 @@ def _until(world, test, step=60, most=240):
     raise AssertionError("never came")
 
 
+LOWERED_GLASS = "a glass; not to be called for less"
+
+
 def test_truth_7b_117_the_first_line_of_a_captains_sample_names_his_place_the_deck_and_his_state():
     """Spec M7b §14 ("The always-present line") and package 66's truth 117: "the first line
     of a captain's sample names his place, the deck and his state, ashore and aboard, and
@@ -7511,6 +7514,9 @@ def test_truth_7b_117_the_first_line_of_a_captains_sample_names_his_place_the_de
     from freesail.agents.fake import call, reply
 
     world, h = _captain_ashore_world()
+    # Package 139, the floor of waking. OLD: each stand-by until="a glass" alone. NEW: the
+    # same glass with the floor lowered, so that the glass, not the boat's own notable lines
+    # on her way, ends each: the line read is the one after the landing, as before.
     cap = world.people.captain
 
     def line():
@@ -7525,7 +7531,7 @@ def test_truth_7b_117_the_first_line_of_a_captains_sample_names_his_place_the_de
         "since 10:00; Monday 10 June 1805."
     )
     h.deliver(reply("", call("submit_order", text="go ashore")))
-    h.deliver(reply("", call("stand_by", until="a glass")))
+    h.deliver(reply("", call("stand_by", until=LOWERED_GLASS)))
     _until(world, lambda: not h.agent.standing_by)
     assert cap.where == "shore"
     landed = next(e for e in world.log if e.kind == "person.ashore")
@@ -7539,11 +7545,11 @@ def test_truth_7b_117_the_first_line_of_a_captains_sample_names_his_place_the_de
     )
     _until(world, lambda: not world.dealings.boat.away)  # the boat home, to be sent for him
     h.deliver(reply("", call("submit_order", text="come aboard")))
-    h.deliver(reply("", call("stand_by", until="a glass")))
+    h.deliver(reply("", call("stand_by", until=LOWERED_GLASS)))
     _until(world, lambda: not h.agent.standing_by)
     assert line().startswith("You: the captain, in the boat, since ")  # pulling off to her
     _until(world, lambda: cap.aboard)
-    h.deliver(reply("", call("stand_by", until="a glass")))
+    h.deliver(reply("", call("stand_by", until=LOWERED_GLASS)))
     _until(world, lambda: not h.agent.standing_by)
     assert line().startswith("You: the captain, on the quarterdeck, since ")
     h.deliver(reply("", call("submit_order", text="how am I")))
@@ -7568,9 +7574,11 @@ def test_truth_7b_118_an_order_ends_its_own_stand_by_and_a_word_out_of_earshot_w
     from freesail.core import replay
 
     world, h = _captain_ashore_world()
+    # Package 139, the floor of waking. OLD: the first stand-by until="a glass" alone. NEW:
+    # lowered, so that he is ashore when it ends and not woken in the boat.
     cap = world.people.captain
     h.deliver(reply("", call("submit_order", text="go ashore")))
-    h.deliver(reply("", call("stand_by", until="a glass")))
+    h.deliver(reply("", call("stand_by", until=LOWERED_GLASS)))
     _until(world, lambda: cap.where == "shore" and not h.agent.standing_by)
     h.deliver(reply("", call("stand_by", until="a glass")))
     world.run(60)
