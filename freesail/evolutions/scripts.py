@@ -4166,10 +4166,14 @@ def abaft_her_foremast(ship: Ship) -> list[Sail]:
 def lets_her_pay_off(ship: Ship) -> str:
     """The orders that let her bear away where she has not, for a line's end: "'take in the mizzen
     lateen' lets her pay off, then 'scud'": every sail that holds her up (`abaft_her_foremast`), or
-    the lateens or lugs she stands under alone and has no headway with; "" where none stands, or
-    work on one is in hand. Every one is named, whatever stands forward: before, one weak sail
-    forward (a jib, a topsail) had her told nothing (the second reading's should 1)."""
-    from freesail.orders.errors import join_names  # local imports to avoid a cycle
+    the lateens or lugs she stands under alone and has no headway with; "" where none stands. Every
+    one is named, whatever stands forward: before, one weak sail forward (a jib, a topsail) had her
+    told nothing (the second reading's should 1). One coming in already is not named; with all of
+    them coming in: "'scud' runs her before the wind once the mizzen lateen is in". Before, work of
+    any kind on one of them, a trim of its sheet, had her told nothing here and the old words
+    said."""
+    from freesail.orders import storm  # local imports to avoid a cycle
+    from freesail.orders.errors import join_names
     from freesail.orders.resolve import display_name
 
     up = [sl for sl in ship.sails.values() if sl.state in STANDING_STATES and not sl.wrecked]
@@ -4177,13 +4181,19 @@ def lets_her_pay_off(ship: Ship) -> str:
     if not sails and ship.dyn.u <= 0.0:
         lone = all(sl.cls in ("lateen", "lug") and bears_her_off(ship, sl) for sl in up)
         sails = up if lone else []
-    runner = ship.extra.get("evolutions")
-    busy = {getattr(i, "subject_id", None) for i in getattr(runner, "instances", None) or ()}
-    if not sails or any(sl.id in busy for sl in sails):
+    if not sails:
         return ""
-    named = [f"'take in the {display_name(ship, sl.id)}'" for sl in sails]
+    off = storm.coming_off(ship)
+    left = [sl for sl in sails if sl.id not in off]
+    if not left:
+        names = [f"the {display_name(ship, sl.id)}" for sl in sails]
+        coming = join_names(names, "and", limit=len(names))
+        return (
+            f"'scud' runs her before the wind once {coming} {'is' if len(names) == 1 else 'are'} in"
+        )
+    named = [f"'take in the {display_name(ship, sl.id)}'" for sl in left]
     orders = join_names(named, "and", limit=len(named))
-    return f"{orders} {'lets' if len(sails) == 1 else 'let'} her pay off, then 'scud'"
+    return f"{orders} {'lets' if len(left) == 1 else 'let'} her pay off, then 'scud'"
 
 
 def may_scud(ship: Ship) -> bool:
@@ -4709,9 +4719,10 @@ LATEEN_NO_TRY = (
 
 def lateen_no_try_words(ship: Ship) -> str:
     """`lie a-try` refused an all-lateen hull: her heave-to named (`LATEEN_NO_TRY`), or, where that
-    would be refused as she stands, its refusal, which says what she wants and names what serves
-    (`scud_instead`). The tartanes with their topsail and jib in, in 36 kn going astern, were told
-    `heave to`, and it was refused (the lead's nudge 306: every order a refusal names serves)."""
+    would be refused as she stands, its refusal, which says what she wants and, in a gale or going
+    astern, names what serves (`scud_instead`). The tartanes with their topsail and jib in,
+    in 36 kn going astern, were told `heave to`, and it was refused (the lead's nudge 306: every
+    order a refusal names serves)."""
     runner = ship.extra.get("evolutions")
     if not hasattr(runner, "refusal"):
         return LATEEN_NO_TRY
@@ -4739,12 +4750,14 @@ LATEEN_NO_HEAD_YARDS = f"{NO_HEAD_YARDS} Taken aback, 'wear ship' fills her."
 def no_head_yards_words(ship: Ship) -> str:
     """The refusal of `box her off` to a ship with no head yards: with whole lateens, the order that
     fills her named (`LATEEN_NO_HEAD_YARDS`), or, her fore lateen in and sail standing abaft it,
-    what lets her pay off, since `wear ship` does not always fill her so (`out_of_irons`); else the
-    words as before."""
+    what lets her pay off, since `wear ship` does not always fill her so (`out_of_irons`); else, or
+    with the wind on her quarter, the words as before: she has paid off."""
     if not any(is_whole_lateen(sl) for sl in ship.sails.values()):
         return NO_HEAD_YARDS
+    if abs(units.wrap_pi(ship.dyn.apparent_wind_angle)) >= ON_HER_QUARTER:
+        return NO_HEAD_YARDS
     out = out_of_irons(ship)[2:]
-    if not out.startswith("'take in"):
+    if out.startswith("'wear ship'"):
         return LATEEN_NO_HEAD_YARDS
     return f"{NO_HEAD_YARDS} {_opening(out)}."
 

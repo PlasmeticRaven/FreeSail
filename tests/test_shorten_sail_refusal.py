@@ -572,6 +572,25 @@ def test_a_tartane_told_to_heave_to_in_the_gale_lies_to_and_is_not_led_out_of_it
     assert "hove_to" in world.ship.extra and off < 80.0 and abs(way) < 2.0, (off, way)
 
 
+def test_a_tartane_hove_to_keeps_her_great_lateen_with_her_mizen_set():
+    """The coastguard tartane hove to in 15 knots, and the wind comes on to 30: she lies to by her
+    jib and her topsail aback, and her great lateen, on the mast of the topsail, holds her head up
+    with her mizen. The refusal says so and names no order for either. Old: "the mizen holds her
+    head up; 'take in the mainsail' takes it in", and given it she fell off, hove to no longer,
+    and lay 67 degrees off going astern."""
+    world = _under_plain_sail(ROOT / "data" / "ships" / "coastguard-tartane.yaml")
+    assert world.submit("heave to").kind != "order.rejected"
+    world.run(900)
+    _blow(world, 30.0)
+    end = _led_to_the_end(world)
+    assert end.endswith(
+        ", which it leaves on her; she lies to by the jib and the topsail, and the mainsail and "
+        "the mizen hold her head up."
+    ), end
+    world.run(900)
+    assert "hove_to" in world.ship.extra and _off_and_way(world)[0] < 80.0
+
+
 def test_coming_to_her_lateens_are_left_her():
     """The same, given before she lies to: the heave-to in hand waits for her main topsail's reefs,
     and `reduce sail` takes in nothing of what she is about to lie by, her loaded jib with it, and
@@ -722,10 +741,10 @@ def test_a_sail_being_reefed_is_given_work_and_does_not_come_off():
     world.submit("reef the main topsail, one reef")
     world.run(5)
     assert storm._in_hand(world.ship) == {"main.topsail"}
-    assert storm._coming_off(world.ship) == set()
+    assert storm.coming_off(world.ship) == set()
     world.submit("take in the fore topgallant")
     world.run(5)
-    assert storm._coming_off(world.ship) == {"fore.topgallant"}
+    assert storm.coming_off(world.ship) == {"fore.topgallant"}
 
 
 # The lead's nudges 306 and 307, and the independent reader of nudge 303's mends.
@@ -999,6 +1018,107 @@ def test_a_jib_alone_forward_is_left_on_her_while_sail_abaft_stands():
     assert storm_staysail.is_set and world.ship.sails["main.topsail"].is_set
 
 
+def test_her_last_sail_forward_stays_beside_the_storm_staysail_till_what_stands_abaft_is_in():
+    """The hermaphrodite brig in 42 knots, her jib alone forward by her player's own orders: it is
+    left on her with the fore storm staysail up beside it, and comes in when her mainsail is in; her
+    way is read each second. Old: it came in as the storm staysail was set, or before it, and she
+    went astern for 597 to 658 seconds."""
+    from freesail.evolutions.scripts import bears_her_off
+
+    world = _under_plain_sail(ROOT / "data" / "ships" / "hermaphrodite-brig.yaml")
+    ship = world.ship
+    jib, main = ship.sails["jib"], ship.sails["main.sail"]
+    for sail in [sl for sl in ship.sails.values() if sl.is_set and bears_her_off(ship, sl)]:
+        if sail is not jib:
+            assert world.submit(f"take in the {storm._name(ship, sail)}").kind == "order.accepted"
+    _worked(world)
+    _blow(world, 42.0)
+    beside = 0
+    for _ in range(12):
+        said = world.submit("reduce sail").text
+        for order in re.findall(r"'([^']+)' (?:takes it in|reefs it)", said)[-1:]:
+            assert world.submit(order).kind == "order.accepted", said
+        for _second in range(600):
+            world.tick()
+            beside += jib.is_set and ship.sails["fore.storm_staysail"].is_set
+            assert jib.is_set or not main.is_set
+            assert _off_and_way(world)[1] > -0.25 or not main.is_set
+        if not jib.is_set:
+            break
+    assert beside > 600 and not jib.is_set, beside
+
+
+def test_over_the_storm_line_her_last_sail_forward_waits_for_what_stands_abaft():
+    """The cutter in 45 knots, her foresail in by her player's own order: `reduce sail` does not
+    shift her jib for her storm jib with her mainsail or her topsail standing. It names what takes
+    them in, and shifts the jib then; her way is read each second. Old: the jib was shifted at once,
+    and she lay aback under her topsail and mainsail for 1,300 seconds."""
+    world = _after_sail_first("cutter", "take in the foresail", kn=45.0)
+    main, topsail, storm_jib = (world.ship.sails[s] for s in ("main.sail", "topsail", "storm_jib"))
+    astern = 0
+    for _ in range(12):
+        said = world.submit("reduce sail").text
+        for order in re.findall(r"'([^']+)' (?:takes it in|reefs it)", said)[-1:]:
+            assert world.submit(order).kind == "order.accepted", said
+        for _second in range(600):
+            world.tick()
+            astern += _off_and_way(world)[1] < -0.25 and (main.is_set or topsail.is_set)
+            if storm_jib.state is not SailState.UNBENT:
+                off = storm.coming_off(world.ship)
+                assert all(not sl.is_set or sl.id in off for sl in (main, topsail))
+        if storm_jib.is_set:
+            break
+    assert storm_jib.is_set and astern == 0, astern
+
+
+@pytest.mark.parametrize(
+    ("name", "kn", "seed", "gusts", "tack"),
+    [
+        ("polacre", 40.0, 7, 0.0, "starboard"),
+        ("polacre", 38.0, 12, 0.3, "larboard"),
+        ("polacre-of-war", 45.0, 8, 0.3, "starboard"),
+    ],
+    ids=["polacre-40", "polacre-38-gusts", "polacre-of-war-45-gusts"],
+)
+def test_a_last_jib_at_its_limit_is_taken_in_with_the_orders_that_serve(
+    name, kn, seed, gusts, tack
+):
+    """Her fore lateen in by her player's own order and her jib alone forward, the gale comes on:
+    `reduce sail` leaves the jib on her, over the storm line too, till it is at its limit, and the
+    line that takes it in names what lets her pay off without it. Those orders, given then, run her
+    before the wind. Old: from 40 knots it came in at once, "before the fore storm staysail is up",
+    which was half an hour, and under 40 the line named nothing; she went astern for 880 to 1,864
+    seconds."""
+    from freesail.evolutions.scripts import bears_her_off
+
+    world = _under_plain_sail(ROOT / "data" / "ships" / f"{name}.yaml", seed, gusts, tack)
+    ship = world.ship
+    for sail in [sl for sl in ship.sails.values() if sl.is_set]:
+        if sail.id != "jib" and bears_her_off(ship, sail):
+            assert world.submit(f"take in the {storm._name(ship, sail)}").kind == "order.accepted"
+    world.run(400)
+    _blow(world, kn)
+    n0, told = len(world.log.all()), []
+    for second in range(2400):
+        if second % 600 == 0:
+            world.submit("reduce sail")
+        world.tick()
+        told = [e.text for e in world.log.all()[n0:] if e.kind == "sail.kept_jib"]
+        if told:
+            break
+        assert ship.sails["jib"].is_set
+    assert not [e for e in world.log.all()[n0:] if e.kind == "sail.storm_canvas"]
+    line, _, orders = told[0].partition(" she will gripe without it; ")
+    assert line == "Taking in the jib before it goes:", told
+    named = re.findall(r"'([^']+)'", orders)
+    assert named[0] == "take in the mizzen lateen" and named[-1] == "scud", told
+    for order in named:
+        assert world.submit(order).kind == "order.accepted", order
+    world.run(1500)
+    off, way = _off_and_way(world)
+    assert off > 150.0 and way > 3.0, (off, way)
+
+
 @pytest.mark.parametrize(
     ("order", "kn"),
     [("heave to", 36.0), ("heave to", 40.0), ("heave to", 45.0), ("lie a-try", 36.0)],
@@ -1083,6 +1203,7 @@ def test_a_boat_in_irons_under_her_one_lug_is_told_to_wear_and_it_fills_her():
     assert told[0].endswith("and she has not paid off: 'wear ship' fills her."), told
     assert world.submit("wear ship").kind == "order.accepted"
     world.run(900)
+    assert "ship.wore" in {e.kind for e in world.log.all()[n0:]}
     off, way = _off_and_way(world)
     assert off > 50.0 and way > 1.0, (off, way)
 
@@ -1149,6 +1270,42 @@ def test_the_xebec_under_after_sail_refused_is_told_what_lets_her_scud(order, tm
         assert world.submit(given).kind == "order.accepted", given
         world.run(300 if given != "scud" else 700)
     assert _off_and_way(world)[0] > 150.0
+    # before the wind she has paid off, and is told of no order to
+    assert world.submit("box her off").text.endswith("): She has no head yards to brace abox.")
+
+
+@pytest.mark.parametrize(
+    ("work", "named"),
+    [
+        (("trim sails",), ["take in the mizzen lateen", "take in the main lateen", "scud"]),
+        (("take in the mizzen lateen",), ["take in the main lateen", "scud"]),
+        (("take in the mizzen lateen", "take in the main lateen"), ["scud"]),
+    ],
+    ids=["a trim", "the mizen coming in", "both coming in"],
+)
+def test_what_lets_her_scud_is_named_with_work_in_hand_on_her_after_sail(work, named, tmp_path):
+    """The same, two seconds after an order on the sails abaft: a trim takes nothing off her, and a
+    sail coming in already is not named again. The orders named serve, given at once. Old: any work
+    on one of them brought the old words back, "'scud' runs her before the wind instead" and "'wear
+    ship' fills her", and given it she lay 33 to 45 degrees off, going astern."""
+    from tests.test_lateen_gale import xebec_shape_doc
+
+    world = _under_plain_sail(write_ship(xebec_shape_doc(), tmp_path, "xebec-shape"))
+    world.submit("take in the fore lateen")
+    _worked(world)
+    _blow(world, 36.0)
+    for order in work:
+        assert world.submit(order).kind != "order.rejected"
+    world.run(2)
+    for asked in ("heave to", "lie a-try"):
+        refused = world.submit(asked).text
+        assert re.findall(r"'([^']+)'", refused.partition("): ")[2]) == named, refused
+    if len(named) == 1:
+        assert refused.endswith("once the mizzen lateen and the main lateen are in."), refused
+    for order in named:
+        assert world.submit(order).kind == "order.accepted", order
+    world.run(1500)
+    assert _off_and_way(world)[0] > 150.0
 
 
 def test_a_wear_given_up_names_no_order_that_wants_head_yards(tmp_path):
@@ -1187,3 +1344,9 @@ def test_storm_staysails_still_coming_are_not_said_to_be_set():
         "Order not carried out ('set the storm staysails'): The work given on the fore storm "
         "staysail and the mizzen storm staysail is in hand, and sets them."
     )
+    # belayed, it is not in hand, and is taken again. Old: refused in those words for good
+    assert world.submit("belay that").kind != "order.rejected"
+    world.run(5)
+    assert world.submit("set the storm staysails").kind != "order.rejected"
+    _worked(world)
+    assert all(sl.is_set for sl in storm.storm_staysails(world.ship))
