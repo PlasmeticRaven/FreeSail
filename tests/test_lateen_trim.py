@@ -9,9 +9,9 @@ close-hauled point is read from her canvas (`scripts.close_hauled_by_her_canvas`
 trimmed for it, and the watch hauls them in for a helm kept full and by. Off a broad reach, her
 sheets eased for it, the owner's xebec was left at 95 to 125 degrees by the two orders and missed
 stays from there.
-The measures, old beside new, are in docs/dev/TuningNotes.md, "X-9". The xebec's own files are not
-on this branch: her shape (`xebec_shape_doc`) stands for her where the rule is read, and the
-committed tartanes and polacres are sailed."""
+The measures, old beside new, are in docs/dev/TuningNotes.md, "X-9". Her shape (`xebec_shape_doc`)
+stands for her where the rule alone is read; her two committed files are sailed, with the tartanes
+and the polacres."""
 
 from __future__ import annotations
 
@@ -22,12 +22,13 @@ import pytest
 
 from freesail import units
 from freesail.api.session import make_world
+from freesail.core.replay import trial_copy
 from freesail.core.world import Scenario
 from freesail.evolutions import scripts
 from freesail.evolutions import trim as yard_trim
 from freesail.orders import verbs
 from freesail.ship.loader import load_ship, ship_from_dict
-from freesail.ship.parts import SailState
+from freesail.ship.parts import HelmMode, SailState
 from tests.test_known_truths import make, off_wind, run
 from tests.test_lateen_gale import xebec_shape_doc
 
@@ -89,7 +90,8 @@ def test_x9_close_hauled_is_read_from_the_canvas_she_has_set():
         if scripts.is_whole_lateen(sail):
             sail.state = SailState.SET
     assert _degrees(ship) == pytest.approx(56.25)
-    for name, want in (("tartane", 61.5), ("polacre", 62.4)):
+    committed = (("xebec", 56.25), ("merchant-xebec", 56.25), ("tartane", 61.5), ("polacre", 62.4))
+    for name, want in committed:
         ship = load_ship(f"data/ships/{name}.yaml")
         for sid in ship.groups["plain sail"]:
             ship.sails[sid].state = SailState.SET
@@ -158,17 +160,25 @@ def test_x9_trim_for_close_hauled_sheets_every_sail_for_the_point_with_a_whole_l
     assert given and set(given.values()) == {None}
 
 
-@pytest.mark.parametrize("name", ["tartane", "coastguard-tartane"])
+@pytest.mark.parametrize(
+    "name, point",
+    [
+        ("tartane", 61.5),
+        ("coastguard-tartane", 61.5),
+        ("xebec", 56.25),
+        ("merchant-xebec", 56.25),
+    ],
+)
 @pytest.mark.parametrize("road", [(), ("trim for close hauled",)], ids=["alone", "trimmed-first"])
-def test_x9_full_and_by_off_a_broad_reach_brings_her_by_the_wind(name, road):
+def test_x9_full_and_by_off_a_broad_reach_brings_her_by_the_wind(name, point, road):
     """The owner's road: off a broad reach, `full and by`, with `trim for close hauled` before it or
     not, brings her within four degrees of her own close-hauled point in a quarter of an hour, with
-    way on her, and she goes about from there. Old: 96 and 98 degrees off."""
+    way on her, and she goes about from there. Old: the tartanes 96 and 98 degrees off."""
     w = _off_a_broad_reach(name, 15.0)
     for order in road:
         assert w.submit(order).kind == "sail.trimmed"
         run(w, 60)
-    assert _lies(w, "full and by", 900) == pytest.approx(61.5, abs=4.0)
+    assert _lies(w, "full and by", 900) == pytest.approx(point, abs=4.0)
     assert w.ship.dyn.speed > 1.5  # three knots
     start = w.clock.tick
     assert w.submit("tack ship and leave the lateens").kind == "order.accepted"
@@ -182,6 +192,9 @@ def test_x9_full_and_by_off_a_broad_reach_brings_her_by_the_wind(name, road):
         # old: 76.0 and 82.0; 82.6 and 79.4
         ("tartane", 12.0, 64.6, 66.2),
         ("coastguard-tartane", 20.0, 63.5, 65.4),
+        # old: 73.8 and 84.6; 64.1 and 74.9
+        ("xebec", 12.0, 58.5, 61.0),
+        ("merchant-xebec", 20.0, 59.0, 60.7),
         # the polacre's helmsman has his mark in her topsail, and full and by is as it was (75.3);
         # her sheets are trimmed for her own point (old: 62.6 too)
         ("polacre", 12.0, 75.3, 62.6),
@@ -198,6 +211,28 @@ def test_x9_the_two_orders_no_longer_bear_her_away(name, kn, full_and_by, trimme
     said = [e for e in w.log if e.kind == HAUL_IN and e.tick > run_from]
     assert len(said) == (0 if name == "polacre" else 1), [e.text for e in said]
     assert _lies(w, "trim for close hauled", 600) == pytest.approx(trimmed, abs=1.0)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", ["xebec", "merchant-xebec"])
+def test_x9_the_wind_risen_she_is_reduced_with_her_sheets_still_being_trimmed(name):
+    """The wind come on from 15 knots to 35 and her sheets in hand: `reduce sail` is taken, and her
+    main lateen, her largest, is the sail to come in, as soon as the hands are off its sheet."""
+    w = _under_plain_sail(name, 15.0)
+    _lies(w, "trim sails", 300)
+    w.wind.follow(0.0, units.knots_to_ms(35.0))
+    run(w, 120)
+    assert w.submit("trim sails").kind == "sail.trimmed"
+    run(w, 2)
+    in_hand = w.ship.extra["evolutions"].instances
+    assert "trim_lateen_sheet" in {i.evo.id for i in in_hand}
+    assert w.submit("reduce sail").kind == "order.accepted"
+    run(w, 5)
+    in_hand = w.ship.extra["evolutions"].instances
+    assert [i.subject_id for i in in_hand if i.evo.id == "take_in_lateen"] == ["main.lateen"]
+    run(w, 900)
+    assert w.ship.sails["main.lateen"].state in (SailState.IN_THE_GEAR, SailState.FURLED)
+    assert w.ship.dyn.u > 0.0
 
 
 def test_x9_she_is_hauled_in_again_as_she_gathers_way_after_a_tack():
@@ -450,8 +485,9 @@ SQUARE_LIES = {
 }
 
 
-def _in_gusts(name: str, heading: float, kn: float, seed: int):
-    """Her file steered `heading` in a gusty wind from north, plain sail ordered with all hands."""
+def _in_gusts(name: str, heading: float, kn: float, seed: int, hands: bool = True):
+    """Her file steered `heading` in a gusty wind from north, plain sail ordered with all hands,
+    or with the watch on deck alone."""
     w = make_world(
         seed,
         f"data/ships/{name}.yaml",
@@ -464,7 +500,7 @@ def _in_gusts(name: str, heading: float, kn: float, seed: int):
             ship_speed_kn=5.0,
         ),
     )
-    for order in ("call all hands", "set plain sail"):
+    for order in ("call all hands", "set plain sail")[0 if hands else 1 :]:
         assert w.submit(order).kind != "order.rejected"
     return w
 
@@ -482,6 +518,19 @@ def _told_astern(w, seconds: int) -> list[str]:
 
 WEAR_FILLS = "Two minutes going astern and she has not paid off: 'wear ship' fills her."
 TRIM_FILLS = "Two minutes going astern and she has not paid off: 'trim sails' fills her."
+CLOSE_FILLS = (
+    "Two minutes going astern and she has not paid off: "
+    "'trim for close hauled' and then 'full and by' fill her."
+)
+BOX_FILLS = "Two minutes going astern and she has not paid off: 'box her off' fills her."
+
+
+def _close_hauled(w, seconds: int) -> None:
+    """What the line names a hull of lateens alone on a course, typed one after the other."""
+    assert w.submit("trim for close hauled").kind == "sail.trimmed"
+    run(w, 2)
+    assert w.submit("full and by").kind == "helm.order"
+    run(w, seconds)
 
 
 @pytest.mark.slow
@@ -496,6 +545,51 @@ def test_188_caught_aback_on_a_course_she_is_told_what_fills_her_and_it_does(nam
     assert _told_astern(w, 300) == [], "said once an episode"
     assert units.ms_to_knots(w.ship.dyn.u) < 0.0, "left alone she fills, and the line is idle"
     assert w.submit("wear ship").kind == "order.accepted"
+    run(w, 600)
+    assert units.ms_to_knots(w.ship.dyn.u) > 1.5
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    ("kn", "seed", "hands"), [(18.0, 1, True), (18.0, 1, False), (40.0, 7, False)]
+)
+def test_188_the_trader_caught_making_sail_is_told_what_keeps_her_full(kn, seed, hands):
+    """The merchant xebec, all plain sail set from bare poles by all hands or by her watch, in a
+    fresh breeze and in a gale: she comes up with her sheets still eased and lay a knot astern for
+    50 minutes and more, told nothing. `wear ship` does not fill her there, and `trim sails` alone
+    fills her and lets her come up again on her course: the two orders named keep her sailing."""
+    w = _in_gusts("merchant-xebec", 292.5, kn, seed, hands=hands)
+    assert _told_astern(w, 1500) == [CLOSE_FILLS]
+    worn = trial_copy(w)
+    assert worn.submit("wear ship").kind == "order.accepted"
+    run(worn, 900)
+    assert units.ms_to_knots(worn.ship.dyn.u) < 0.0, "the wear serves her too, and could be named"
+    _close_hauled(w, 1200)
+    assert units.ms_to_knots(w.ship.dyn.u) > 4.0
+
+
+SQUARE_CAUGHT = {
+    "bilander": (292.5, 12.0, 2, True, True),
+    "brig": (292.5, 18.0, 2, True, True),
+    "hermaphrodite-brig": (292.5, 18.0, 1, True, False),
+    "corvette-20": (292.5, 18.0, 1, False, True),
+}
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", list(SQUARE_CAUGHT))
+def test_214_a_square_rigged_ship_caught_making_sail_is_told_to_box_her_off_and_it_serves(name):
+    """Carried fault 214: caught aback on her course six points off as her plain sail goes up, a
+    square-rigged ship lay going astern for 5 to 30 minutes and no line named an order. She is
+    told once, in the midst of making sail where it is still going up, and boxed off she fills."""
+    heading, kn, seed, hands, going_up = SQUARE_CAUGHT[name]
+    w = _in_gusts(name, heading, kn, seed, hands=hands)
+    assert _told_astern(w, 1500) == [BOX_FILLS]
+    work = [i.subject_id for i in w.ship.extra["evolutions"].instances]
+    assert any(s in w.ship.sails for s in work) == going_up
+    left = trial_copy(w)
+    assert _told_astern(left, 120) == [], "said once an episode"
+    assert w.submit("box her off").kind == "order.accepted"
     run(w, 600)
     assert units.ms_to_knots(w.ship.dyn.u) > 1.5
 
@@ -587,6 +681,32 @@ def test_188_a_ship_going_astern_with_work_in_hand_or_lying_to_is_not_told_so():
     assert not told(lambda: w.submit("wear ship"))
 
 
+def test_214_nothing_is_named_to_a_ship_with_no_square_sail_set_to_box_her_off_with():
+    """The brig under her topsails, two minutes astern: told, and not with them furled, nor hove
+    to; a smack, which has no order that boxes her off, is never told so."""
+
+    def told(name: str, prepare=lambda w: None) -> bool:
+        w = make(f"data/ships/{name}.yaml", 292.5, 12.0, 4.0)
+        for sl in w.ship.sails.values():
+            if sl.id in ("fore.topsail", "main.topsail", "main.sail"):
+                sl.state = SailState.SET
+        prepare(w)
+        run(w, 1)
+        w.ship.dyn.helm_mode = HelmMode.HEADING
+        w.ship.dyn.u = -units.knots_to_ms(1.0)
+        w.ship.extra["hull"].extra["astern_s"] = scripts.BOX_OFF_AFTER_S
+        return _told_astern(w, 1) == [BOX_FILLS]
+
+    def furl(w) -> None:
+        for sl in w.ship.sails.values():
+            sl.state = SailState.FURLED
+
+    assert told("brig")
+    assert not told("brig", furl)
+    assert not told("brig", lambda w: w.ship.extra.__setitem__("hove_to", {}))
+    assert not told("smack")
+
+
 def test_x9_the_square_rigged_files_are_the_ones_named():
     """`SQUARE` is every committed file with yards on two masts or more and no whole lateen, so a
     new square-rigged ship is named here with her two figures."""
@@ -622,13 +742,19 @@ def _reef(w, sid: str) -> str:
     return w.submit(f"reef the {part_name(w.ship, sid)}, one reef").text
 
 
-def test_297_the_xebecs_shape_is_told_the_small_lateen_that_shortens_her(tmp_path):
-    """The owner's order at play, on the xebec's shape with her small lateens: refused naming the
-    shift, which given next is carried out. Old: "The fore lateen has no reef bands; it is set whole
-    or not at all." """
+@pytest.mark.parametrize(
+    "name",
+    ["shape", *(pytest.param(n, marks=pytest.mark.slow) for n in ("xebec", "merchant-xebec"))],
+)
+def test_297_the_xebecs_are_told_the_small_lateen_that_shortens_her(name, tmp_path):
+    """The owner's order at play, on the xebec's shape with her small lateens and on her two files:
+    refused naming the shift, which given next is carried out. Old: "The fore lateen has no reef
+    bands; it is set whole or not at all." """
     from tests.test_lateen_gale import write_ship, xebec_storm_doc
 
-    path = write_ship(xebec_storm_doc(), tmp_path, "xebec-storm")
+    path = f"data/ships/{name}.yaml"
+    if name == "shape":
+        path = write_ship(xebec_storm_doc(), tmp_path, "xebec-storm")
     w = make(str(path), 292.5, 12.0, 5.0, seed=7)
     w.submit("set plain sail")
     run(w, 900)

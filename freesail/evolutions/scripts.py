@@ -4867,6 +4867,9 @@ def _opening(out: str) -> str:
     return f"{out[:1]}{out[1:2].upper()}{out[2:]}"
 
 
+WEAR_FILLS_HER = ": 'wear ship' fills her"
+
+
 def out_of_irons(ship: Ship) -> str:
     """What serves a ship with no head yards, aback or in irons, for the end of the line that says
     so (`keep_full_and_by`, `lateen_astray_words`): with her foremost mast's own lateen standing,
@@ -4882,7 +4885,7 @@ def out_of_irons(ship: Ship) -> str:
         if not sl.wrecked
     )
     out = lets_her_pay_off(ship) if abaft_her_foremast(ship) and not lateen else ""
-    return f"; {out}" if out else ": 'wear ship' fills her"
+    return f"; {out}" if out else WEAR_FILLS_HER
 
 
 def lateen_astray(ship: Ship, sign: float) -> tuple[str, float] | None:
@@ -10660,7 +10663,7 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
             and dyn.helm_mode is HelmMode.HEADING
             and (dyn.u < 0.0 or "astern_s" in st.extra or "told_astern" in st.extra)
         ):
-            _tell_a_lateen_hull_astern(ship, runner, st.extra, dt)
+            _tell_her_astern(ship, runner, st.extra, dt)
         return
     if st is None:
         return
@@ -10674,7 +10677,7 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
         memo.pop("in_irons_s", None)
     irons = float(memo.get("in_irons_s", 0.0))
     if dyn.u < 0.0 or "astern_s" in memo or "told_astern" in memo:
-        _tell_a_lateen_hull_astern(ship, runner, memo, dt, watched=max(aback, irons) > 0.0)
+        _tell_her_astern(ship, runner, memo, dt, watched=max(aback, irons) > 0.0)
     if aback <= 0.0 and irons <= 0.0:
         memo.pop("boxed_off", None)
         return
@@ -10715,44 +10718,77 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
         ship.note("notable", "evolution.failed", f"Could not box her off: {e}", ship.name)
 
 
-# A ship of whole lateens is told she lies going astern from this much sternway (carried faults 188
-# and 209: the tartanes lay so at 0.7 to 1.6 kn, the polacres at 0.7 to 1.0, JUDGEMENT on the half)
+# A ship is told she lies going astern from this much sternway (carried faults 188, 209 and 214:
+# the tartanes lay so at 0.7 to 1.6 kn, the polacres at 0.7 to 1.0, JUDGEMENT on the half)
 LIES_ASTERN_KN = 0.5
 
 
-def _tell_a_lateen_hull_astern(
+def _serves_her_astern(ship: Ship) -> str:
+    """The order that serves a ship lying astern, for the end of the line that says so
+    (`_tell_her_astern`); empty where none is named. Measured from two minutes astern
+    (docs/dev/TuningNotes.md, X-9), by how she is kept and what bears her head off:
+
+    - no whole lateen, on a course: `box her off`, with a square sail set on a head yard to brace
+      abox; `wear ship` left the hermaphrodite brig and the corvette astern. With none set yet
+      (the schooners under their gaff sails, the topsail loosed) it served none, and left alone
+      they filled as it went up;
+    - whole lateens and a yard to throw her head off (the tartanes' topsail, the polacres), on a
+      course: `wear ship`, which failed the tartanes on 6 roads of 86, in 18 knots and more; no
+      other order did better on both their roads;
+    - lateens alone, the xebecs, on a course: `trim for close hauled` and then `full and by`.
+      `wear ship` did not fill them, nor `trim sails` alone keep them full. Short of the sails
+      that bear her off, `out_of_irons` has what must come in first;
+    - whole lateens kept full and by: the all-lateen hull by `out_of_irons`, the other `trim
+      sails` (carried fault 209), since a wear does not bring her round from there."""
+    full_and_by = ship.dyn.helm_mode is HelmMode.FULL_AND_BY
+    head = {y.id for y in head_and_after_yards(ship)[0]}
+    if not whole_lateens(ship):
+        boxes = any(
+            sl.cls == "square" and sl.is_set and sl.roles.get("yard") in head
+            for sl in ship.sails.values()
+        )
+        return ": 'box her off' fills her" if boxes and not full_and_by else ""
+    if not all_lateen(ship):
+        return ": 'trim sails' fills her" if full_and_by else WEAR_FILLS_HER
+    out = out_of_irons(ship)
+    if full_and_by or head or out != WEAR_FILLS_HER:
+        return out
+    return ": 'trim for close hauled' and then 'full and by' fill her"
+
+
+def _tell_her_astern(
     ship: Ship, runner: Any, memo: dict[str, Any], dt: float, watched: bool = False
 ) -> None:
-    """A ship that carries whole lateens, gone astern `BOX_OFF_AFTER_S` together with no work in
-    hand on her sails and no manoeuvre, not lying to and free of the anchor and the ground, is told
-    so once an episode, and the order that serves her. Words alone: it stops, starts and delays
-    nothing of the watch's (`keep_full_and_by`), which counts a ship full and by from a knot astern
-    or her sails pressed: while it counts (`watched`) its own line or its boxing off is to come,
-    and once come stands for this one.
+    """A ship gone astern `BOX_OFF_AFTER_S` together with no manoeuvre in hand, not lying to and
+    free of the anchor and the ground, is told so once an episode, and the order that serves her
+    (`_serves_her_astern`). Words alone: it stops, starts and delays nothing of the watch's
+    (`keep_full_and_by`), which counts a ship full and by from a knot astern or her sails
+    pressed: while it counts (`watched`) its own line or its boxing off is to come, and once come
+    stands for this one.
 
-    `wear ship` serves (carried fault 188: the tartanes, taken aback as their plain sail went up on
-    a course, lay so for good, and nothing named an order), said of an all-lateen hull by
-    `out_of_irons`, which has the sails that must come in first. It does not serve a hull with a
-    square course in her plain sail kept full and by (carried fault 209: the polacres, their
-    lateens' sheets left eased, lay 52 degrees off): `trim sails` does. The measures, which order
-    serves from which state, are in docs/dev/TuningNotes.md, X-9."""
+    The ships of whole lateens (carried fault 188: the tartanes, taken aback as their plain sail
+    went up on a course, lay so for good, and nothing named an order) are told with no work in hand
+    on their sails, which changes what serves. The square-rigged (carried fault 214: the bilander
+    and the brig, caught the same way) are told with their sails still going up, since that is the
+    work of half an hour and more and `box her off` serves in the midst of it."""
     if ship.dyn.u >= 0.0:
         memo.pop("astern_s", None)
         memo.pop("told_astern", None)
         return
     tackle = ship.extra.get("ground_tackle")
+    lateens = bool(whole_lateens(ship))
     at_work = any(
         i.evo.id in HELM_MANOEUVRES
-        or i.evo.id in ("box_off", "brace", "trim_sails", "get_under_way")
-        or i.subject_id in ship.sails
+        or i.evo.id in ("brace", "trim_sails")
+        or (lateens and i.subject_id in ship.sails)
         for i in getattr(runner, "instances", None) or ()
     )
     if (
         at_work
-        or not whole_lateens(ship)
         or "hove_to" in ship.extra
         or ship.extra.get("aground")
         or (tackle is not None and any(a.down for a in tackle.anchors))
+        or not (serves := _serves_her_astern(ship))
     ):
         memo.pop("astern_s", None)
         return
@@ -10764,12 +10800,6 @@ def _tell_a_lateen_hull_astern(
     if memo.get("told_astern") or memo.get("boxed_off"):
         return
     memo["told_astern"] = True
-    if all_lateen(ship):
-        serves = out_of_irons(ship)
-    elif ship.dyn.helm_mode is HelmMode.FULL_AND_BY:
-        serves = ": 'trim sails' fills her"
-    else:
-        serves = ": 'wear ship' fills her"
     ship.note(
         "notable",
         "helm.box_off",
