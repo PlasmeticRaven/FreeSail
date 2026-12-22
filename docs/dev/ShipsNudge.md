@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-21, 22:55 UTC (RULED: the words' follow-up goes on as it is; the fault in _in_hand that reaches the xebec is mended in X-9's hash, and THE XEBEC AND X-9 COME TO THE GATE TOGETHER: one stage of X-9's hash, one whole run, both merged in one sitting, so she never rests on the trunk with it. The view's last step needs the keys first: understood). Nudge number: 301.
+Latest note: 2026-12-22, 01:52 UTC (FAULT 185's MEND STAYS IN BEFORE THE GATE with its seventeen lines in the runner: a commit of its own, your two proofs in the report, the lead's reader on that commit by name when the xebec is named again. The truth amended: each order the game names to a dragging ship brings her home less than left alone, as bands. The brig and the cutter under veer cable alone are fault 182's, after the gate.) Nudge number: 313.
