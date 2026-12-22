@@ -2,7 +2,7 @@
 
 The ships session, 22 December 2026, for the lead. Placed by nudge 355: the words mended, and the
 test made to sail the blocks on a crewed ship, before the cut if it is small. It is small: words in
-nine chapters, one test, and one line of the game.
+nine files and two tests. Nothing of the game itself is changed.
 
 ## In a line
 
@@ -10,8 +10,8 @@ nine chapters, one test, and one line of the game.
   people aboard and the real evolutions, each order worked to its end before the next is given.
 - **The words are mended in nine files.** On the old words and the old code, 18 of the blocks fail the
   new test.
-- **One fault of the game was found by it, and is mended:** the lugger refused the very order that
-  her own refusal advises.
+- **It stands on the words' follow-up,** which mends a fault the blocks found too: the lugger refused
+  the very order that her own refusal advises. So it goes in after the follow-up.
 - **Two more were found and are left,** for the lead to place (section 4).
 
 ## 1. The words
@@ -55,33 +55,41 @@ knots of steady wind, and a line fails if she refuses it, or if she takes it and
 - **The cost:** about 610 seconds of one processor for the blocks, where it was 400; a minute here on
   sixteen workers.
 
-## 3. The game's one line
+## 3. The order a refusal advises
 
 `shift the mainsail for the taille-vent` was refused with "There is no sail called the taille vent",
-one line after the lugger had advised it. An order's hyphens are read as spaces, and the sail was
-sought by its name with one. `_sail_named` (`freesail/evolutions/scripts.py`) now reads both alike.
+one line after the lugger had advised it. The words' follow-up mends it in `_sail_named`
+(`freesail/evolutions/scripts.py`), as its own reader's third finding. I had mended it apart, less
+widely, and took mine out.
 
-**Held at the level of its cause:** `tests/test_canvas.py` asks every ship for every sail of hers that
-is bent in another's place, and gives her the order that her refusal advises. Of 28 such sails the
-lugger's was the only one refused for its words.
+**Held here for every ship:** `tests/test_canvas.py` asks each for every sail of hers that is bent in
+another's place, and gives her the order that her refusal advises. Of 28 such sails the lugger's was
+the only one refused for its words, on the trunk; with the follow-up none is.
 
 ## 4. Found and left, for the lead to place
 
 1. **The merchant brig can never bend her storm trysail.** Her file has the sail, and says it is "in the
    sail room"; her sail room's list has it not. My pick: put it in her list, after the gate, since it is
    a ship's file with its own pins. The test names her as the one exception, so its mend is told there.
-2. **The frigate, in one narrow case, wears into irons.** In fifteen knots, topsails single-reefed and
-   topgallants in, she tacks, and then `wear ship` ends "Could not wear: she came round and lies 22°
-   off the wind in irons". With no tack before it, or no reef, or in 20 or 25 knots, she wears; so do the
-   brig and the 74. Ten cases were tried and one fails. My pick: carried, after the gate.
+2. **A wear ordered the moment a tack ends goes into irons.** The frigate in 13 to 17 knots,
+   with under three knots of way on her: a quarter of an hour's work, and then "Could not wear: she came
+   round and lies 22° off the wind in irons". Left five minutes to gather way she wears in every trial, and
+   so do nine other ships left fifteen (the corvette, the razee, the 64, the 74, the three-decker, the
+   polacre, the brigs). It is fair that she fails with no way on; what is wanting is a word at the
+   order, as `tack ship` has ("She has not way enough on her to stay"). My pick: carried, after the gate.
+   The lesson's block now has the wear in place of the tack and not after it, as its text means.
 
 ## 5. Runs, all here
+
+**On the words' follow-up at 1945f697, merged in:**
 
 | What | Result |
 |---|---|
 | Lint and format | clean |
-| `tests/test_primer.py`: every block, and the five small cases | 183 passed |
-| The same file's forms, and the rest of it | 954 passed |
-| `tests/test_orders.py` | 726 passed |
-| The canvas, the driver, the crew's orders, the evolutions and found on the way, fast tier | 270 passed |
-| The grammar's book, the kinds of helm, the server, in-world and parity | 223 passed |
+| `tests/test_primer.py`: every block, and the small cases beside them | 183 passed |
+| `tests/test_canvas.py`, fast tier | 57 passed |
+
+**On the trunk alone, before the follow-up was merged in:** the primer's forms and the rest of its file,
+954 passed; `tests/test_orders.py`, 726; the driver, the crew's orders, the evolutions, the canvas and
+found on the way, 270; the grammar's book, the kinds of helm, the server, in-world and parity, 223;
+the whole lateens, 656. They are run again on the hash that is named.
