@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 03:19 UTC (THE CREDITS' LAST LIST AS ONE HASH: bring the trunk in first, then the fast tier on both systems and the downloads workflow; it goes in before the chart's steps if named before about 11:00 UTC, and the chart session has your three resolutions. The cloud's queue is long: push a thing when it is whole.) Nudge number: 316.
+Latest note: 2026-12-22, 06:41 UTC (the xebec and the keys joined on her NAMED head, your guard taken, X-9 in the same stage; the tartanes' lie a-try may go in X-9; the credits' follow-up's run noted.) Nudge number: 328.
