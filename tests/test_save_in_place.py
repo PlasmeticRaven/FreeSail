@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import errno
 import io
+import json
 import os
 import subprocess
 import sys
@@ -139,6 +140,14 @@ def test_truth_7_998_a_death_between_the_two_files_loses_nothing_of_the_new_save
     assert world.clock.tick == 120 and report.how != "checkpoint"
 
 
+def test_truth_7_998_a_saves_digest_is_the_same_read_back_from_its_file():
+    """My reader's: number keys sort one way in hand and another once written."""
+    held = {"seed": 7, "marks": {2: "a", 10: "b"}}
+    read = json.loads(json.dumps(held))
+    assert replay.save_digest(held) == replay.save_digest(read)
+    assert replay.save_digest(held) != replay.save_digest({**read, "seed": 8})
+
+
 def _game(ticks: int):
     sf = load_scenario(PASSAGE)
     world = make_scenario_world(sf)
@@ -231,6 +240,7 @@ def test_truth_7_998_an_old_checkpoint_at_the_same_tick_is_not_the_new_saves(
     assert sorted(p.name for p in tmp_path.iterdir()) == ["game.checkpoint", "game.json"]
     loaded, report = replay.load_report(game, ship_factory)
     assert _steered(loaded) == ["steer 200"] and report.how == "replay"
+    assert any("another game's, saved at the same tick" in w for w in report.words), report.words
     assert [str(e) for e in loaded.log] == [str(e) for e in second.log]
 
 

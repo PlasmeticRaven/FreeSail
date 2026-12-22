@@ -107,7 +107,11 @@ def _place_beside(path: Path) -> tuple[Path, Path]:
             raise
         return p, p  # a folder that takes no new file: written where it stands
     if p.exists():
-        shutil.copymode(p, new)
+        try:
+            shutil.copymode(p, new)
+        except OSError:
+            new.unlink(missing_ok=True)
+            raise
     return new, p
 
 
@@ -168,6 +172,8 @@ def save_digest(data: dict[str, Any]) -> str:
     """The digest of all a save holds of its game, however its file is spaced; the stamps of
     what wrote it are no part of the game."""
     game = {k: v for k, v in data.items() if k not in ("engine", "build", "builds", "system")}
+    # as the file reads back: a key that is a number is written, and sorted, as text
+    game = json.loads(json.dumps(game))
     return hashlib.sha256(json.dumps(game, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -2156,6 +2162,8 @@ def load_report(
                     f"save ends at tick {data['end_tick']} of seed {data['seed']} after "
                     f"{len(data.get('inputs') or [])})"
                 )
+                if matches({**header, "save": None}, data):
+                    why = f"{NOT_THIS_SAVES} (it is another game's, saved at the same tick)"
             elif world.log.digest() != header.get("digest"):
                 why = (
                     f"{COULD_NOT_BE_READ} (the log it holds has not the digest it was written with)"
