@@ -109,7 +109,7 @@ On e908eb68 (47653113 with the trunk at 74abd6f6 merged in; nothing of the code 
 
 ## 7. Readers
 
-One reader of my own, on the Opus tier, read d361c120 (the diff from f2a710bd) independently, planted each mend's removal and ran the replay's files.
+One reader of my own read d361c120 (the diff from f2a710bd) independently, planted each mend's removal and ran the replay's files.
 
 **One must, taken:** the player's own seat was no station to the World's new answer, which counted harnesses and acts alone, so a player seated at a station no model held could no longer eat, drink or sleep there (the needs' `person_of`), nor be woken by an order of his own (`heard_order`); and a save in which a seated player ate would replay to a refusal. Mended: `is_station` counts every hull's player's seat (the seat's orders are still a player's, journaled, their actor the station's with the seat's word after it). Held by 7-997 f, which fails without it.
 
