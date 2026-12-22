@@ -187,6 +187,7 @@ The lead ruled the two guards in before the gate and the search after it, in a h
 All 49 scenarios and all 17 regatta courses, six hours each or a course's limit, with every act of either guard recorded:
 - **All 66 have the same planner calls and the same plans, run for run,** as without the guards (328 calls, 252 distinct plans).
 - **No ship is kept from her passage in any of them.** One is given her first leg anew by a nearer berth: the Naiad, in `data/scenarios/blockade.yaml`. The game's captain never acts.
+- **Measured again with the rule for a ship lying in a port's water:** the 49 scenarios, six hours each, are the same with it and without, log for log and ship for ship. It could have let new traders into the draw, and does not. The courses have no trade drawn in them.
 - At a world's making the business tries passages that cross the land and is refused them, as before. The draw is untouched, since the guard of a ship's making is the one it was.
 
 **The run that moves, declared: `blockade.yaml`, from tick 11,400.** The Naiad, commanding the squadron off Brest, is ordered to Torbay as the gale comes on, a mile under Ushant (48 24.7 N 5 02.7 W on both trees). Her plan's first leg cuts the isle's corner. With the guard it is laid again by two marks up the middle of the Fromveur, and she goes at once.
