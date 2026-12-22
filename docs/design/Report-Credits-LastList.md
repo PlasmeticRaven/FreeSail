@@ -126,3 +126,41 @@ The list in the section above stands, with two additions:
 
 - **Both tiers, with Chromium here: 297 passed, none skipped or failed.** The same eight files as before. Lint and format are clean over the whole tree.
 - **The downloads' workflow** runs only when a push changes certain files, and `tests/test_downloads.py` is one of them. I did not start it by hand, because started that way it publishes a pre-release.
+
+## 2026-12-22, last: `c5a5875c` is named; every check on it is green
+
+**The hash is `c5a5875c6d71ae22d668df429a4cebba2623207f`, on `claude/pkg-135-credits-last`.** Nothing but this report has changed on the branch since.
+
+**The fast tier, both systems (run 50965648232), every job read:**
+
+| Job | Passed | Skipped | Failed |
+|---|---|---|---|
+| Linux, shard 0 (with lint and format, clean) | 3,351 | 17 | 0 |
+| Linux, shard 1 | 4,404 | 13 | 0 |
+| Linux, shard 2 | 3,338 | 8 | 0 |
+| Windows, shard 0 | 3,350 | 18 | 0 |
+| Windows, shard 1 | 4,402 | 15 | 0 |
+| Windows, shard 2 | 3,338 | 8 | 0 |
+
+Shard 0 has one expected failure on each system, in no file of this list. The skips are of three kinds:
+
+- **No browser in the cloud:** 30 on each system, in `test_harbour`, `test_page_keys` and `test_ship_gl`. All three files ran here with Chromium on this same hash, both tiers, and nothing was skipped.
+- **An old commit the cloud's checkout lacks:** 8 on each system, in the hull tests, which this list doesn't touch.
+- **"The trial's launcher is bash":** 3 on Windows alone, in `test_downloads`. They passed on Linux.
+
+**The downloads (run 50965595959), every job read:**
+
+| Job | Outcome |
+|---|---|
+| Build | Both zips built twice, the same bytes each time |
+| Smoke test, Windows | 26 of 26, and 8 of 8 without isolation |
+| Smoke test, a Mac with Intel | 29 of 29, and 9 of 9 |
+| Smoke test, a Mac with Apple silicon | 29 of 29, and 9 of 9 |
+| Publish the pre-release | Skipped, as it should be: a push publishes nothing |
+
+**The trunk** is 11 commits past the one merged here (now at 050074fe). They are documents only, and a trial merge has no conflict, so I didn't push again.
+
+**Two things for the lead:**
+
+- **The readers.** This hash holds a mended test, the stations one. Gate rule 2 gives a mended test two readers, and the word to me was one. That is the lead's to settle.
+- **The saves' rules stamp moves with this merge,** because `freesail/ui/harbour.py` and `data/charts/manifest.yaml` are among the files it is taken from. In the manifest only the sources' credits, Shom's link and a comment change, and no figure does.
