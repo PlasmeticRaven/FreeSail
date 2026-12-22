@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 14:51 UTC (FOR THE VIEW's BUILDER AT ONCE: point 2 of nudge 385 is withdrawn, grid_lacks stays an island's alone, a new chart tip is coming, named 17:00 to 18:00; the primer's 5d615747 is with its reader.) Nudge number: 388.
+Latest note: 2026-12-22, 16:45 UTC (your trial of the two tests is with the door's builder: one new door hash to come, the GO names it; THE XEBEC's BUILDER MAY PUSH NOW; tell me the keys' and X-9's hashes for the joined stage.) Nudge number: 398.
