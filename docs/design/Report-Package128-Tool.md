@@ -67,7 +67,7 @@ The first cloud check of the limits' list and of the run from another folder (on
 
 ## Carried fault 159 and the list's two lines (the lead, 21 December)
 
-**The fault.** On the trunk, Windows slow shards go red with every test passed: the browser's guard counts the three cases of `tests/test_downloads.py` that skip there as "the trial's launcher is bash" (truth 7-807: the smoke test never drives a game not its own, two cases; it touches nothing of a person's, one). **The list's two lines are those two tests and those words**, on Windows alone (`tests/skips-meant.tsv`): the guard lets them by and names them, and the closing job counts them as meant. Shown on real Windows files before now: the fast tier's of run 50365353632 (the three let by, the guard finding nothing else). The Windows slow shards with this hash: READ_FROM_THE_WHOLE_RUN.
+**The fault.** On the trunk, Windows slow shards go red with every test passed: the browser's guard counts the three cases of `tests/test_downloads.py` that skip there as "the trial's launcher is bash" (truth 7-807: the smoke test never drives a game not its own, two cases; it touches nothing of a person's, one). **The list's two lines are those two tests and those words**, on Windows alone (`tests/skips-meant.tsv`): the guard lets them by and names them, and the closing job counts them as meant. Shown on real Windows files before now: the fast tier's of run 50365353632 (the three let by, the guard finding nothing else). The Windows slow shards with this hash: all six green on run 291 (below), the three cases named by the guard as meant on shards 0 and 5, and the closing job counting three skips on Windows, all meant.
 
 **Since when, and by whose word.** Both have been skipped on Windows since they were written: commit 54469b34 of 2026-11-28, package 130's builder's mend of its reader's first finding (the smoke test touching a person's own saves), merged that day at 22a83099 at the lead's gate with the reader's pass. **No word of the owner's for the skip is in the record** that I can find: package 130's report describes the two cases and says nothing of their not running on Windows; package 128's census counted them (3 tests that skip "when the machine is Windows"). The reason is the test's and not the system's: each builds a trial download whose launcher is the test's own bash script. **The owner's word, 21 December.** The lead put the two lines to the owner in the sentence below, with the choice between allowing them now with a follow-up that makes the three cases run on Windows, or holding this hash until that is built. The question as asked: "Do you allow those three cases to stay skipped on Windows for now, listed as meant, until the follow-up makes them run?" **The owner: "Allow, then fix".** It is recorded in carried fault 159 (the trunk's 58da9c3e). So the two lines stand by the owner's word, which is what the list's rule asks of a line; and the follow-up is this builder's, a small hash of its own after this one merges: the smoke trial given a launcher Windows can start, both tests of truth 7-807 run there, and the two lines struck in that same hash.
 
@@ -83,6 +83,68 @@ The pace job (`pace tests, alone, informative`, one on each system the shards ra
 2. **The nightly.** Until the count's hash merges, the schedule is Saturdays at 02:41 UTC, the slow shards and the pace tests on Windows alone. From that merge it is every night at 05:17 UTC on the trunk: the six slow shards (both tiers, without the pace tests) on Linux and on Windows, the closing job on each, the pace tests on each. A night is the whole suite's word on the trunk; a merge is gated by less, and leans on it. A red night is read the same day and is somebody's: it is mended, or pinned by system, or its test is put on the list with the owner's word; it is never left red to be looked past.
 3. **A known failure of the night.** Where a system sails a long day to its own last digits, the figure is pinned for each system, one beside the other (`tests/systems.py`): the night is green, and a change on either system is red. Never a skip by system, a mark that it may fail, or a pin loosened to take both. A digest is asserted on Linux alone and says so.
 4. **A test's limit.** Every test has an hour on the cloud. A test that needs longer on a system is named in `tests/conftest.py`'s `LONG_LIMITS_S` with its limit and the reason, the lead ruling each figure in; never a mark in a test's file.
+
+## The whole run on both systems (run 291)
+
+Run 50903659566, the whole suite started by hand on this branch at ae59ac3c (the trunk's 155cc207 merged in) with Windows on, 21 December 21:30 to 22 December 01:48 UTC; the cloud's queue was full that night and both shards 3 began two hours late. **It concluded success, and every job of it is green on both systems.**
+
+| | Linux (ubuntu-24.04) | Windows (windows-latest) |
+|---|---|---|
+| slow shard 0 | 1,905 passed; 7,004 s | 1,904 passed, 1 skipped (meant); 7,551 s |
+| slow shard 1 | 1,806 passed, 4 xfailed; 3,242 s | 1,806 passed, 4 xfailed; 6,345 s |
+| slow shard 2 | 2,119 passed, 3 xfailed; 5,946 s | 2,115 passed, 7 xfailed; 4,746 s |
+| slow shard 3 | 1,883 passed; 5,405 s | 1,883 passed; 5,041 s |
+| slow shard 4 | 2,674 passed, 1 xfailed; 4,244 s | 2,674 passed, 1 xfailed; 6,481 s |
+| slow shard 5 | 1,880 passed, 2 xfailed; 3,851 s | 1,878 passed, 2 skipped (meant), 2 xfailed; 4,792 s |
+| every test in one shard | green, 102 s | green, 243 s |
+| the pace tests | green, 804 s: 5 of 16 floors missed, said | green, 874 s: 5 of 16 missed, said |
+
+Lint and the browser plans green. On every shard the count's step: chosen equal to cases, "every test chosen was run, once, and no other". (Windows' four more expected failures on shard 2 are carried fault 88's, marked for Windows alone in part A.)
+
+**The closing jobs, as printed.** Linux:
+
+```
+the slow tier, whole: 12277 tests chosen; 12277 cases in 6 junit file(s)
+0 skipped on linux, by file and reason:
+every test chosen was run, once, and no other
+```
+
+Windows:
+
+```
+the slow tier, whole: 12277 tests chosen; 12277 cases in 6 junit file(s)
+3 skipped on win32, by file and reason:
+     3  tests.test_downloads: the trial's launcher is bash
+every test chosen was run, once, and no other
+```
+
+**Carried fault 159 is cleared**: no Windows slow shard is red by the browser's guard; on shards 0 and 5 it printed each of the three cases as "skipped as meant here (tests/skips-meant.tsv)" and passed.
+
+**The two-hour limits, their first trial, and they were needed on both systems.** The long passage under the rules captain: 3,979 s on Windows (shard 0) and **4,017 s on Linux** (shard 0), each over the hour and inside two; on run 285 it had taken 2,484 s on Linux. The cloud was loaded that night, and under the old limit both shards 0 would have been ended with some 1,900 tests not run on each. The long passage under the scripted fake: 2,331 s on Linux, 2,457 s on Windows (shards 3).
+
+**The pace job's summary, as it reads on a runner** (the step "The floors missed, said in the summary"; the tests' step before it failed, 5 failed and 11 passed, and the job is green). Linux:
+
+```
+**The pace tests on Linux: 5 of 16 missed.**
+
+Informative: the floors are the build machine's; nothing waits on this.
+
+- `test_truth_51_the_frigate_under_the_starter_routines_ticks_at_the_build_machines_floor`: AssertionError: 412 ticks a second assert 412.46789711830615 >= 500.0
+- `test_the_pace_on_the_day_under_systems_holds_truth_51s_floor`: AssertionError: 401 ticks a second assert 400.9782843634071 >= 500.0
+- `test_the_pace_on_the_gates_day_with_the_region_loaded_holds_truth_51s_floor`: AssertionError: 385 ticks a second assert 385.45283426821413 >= 500.0
+- `test_truth_7_159_the_pace_with_the_convoy_of_six_at_far_detail_holds_truth_51s_floor`: AssertionError: 367 ticks a second assert 366.78519546663347 >= 500.0
+- `test_truth_7_196_a_seventy_four_crewed_holds_the_crewed_floor`: AssertionError: 58 ticks a second assert 58.36152501681505 >= 60.0 + where 60.0 = <module 'freesail.world.crews' from '.../freesail/world/crews.py'>.CREWED_FLOOR_TICKS_S
+```
+
+Windows: the same five tests, at 396, 389, 373, 353 and 58 ticks a second. On each system the count after it: "the pace tier, whole: 16 tests chosen; 16 cases in 1 junit file(s)", none skipped, every test run.
+
+**The push check on ae59ac3c** (the fast tier on Linux): the three shards and the closing job green.
+
+## Two things the lead met on 21 December, answered by reading (nothing built)
+
+- **How the census tool names a hash's slow tests when only data changes** (`data/charts/`, `data/ports/`): **it does not name a hash's slow tests at all.** The gate's rule ("the slow tests of what you change, named with what was left out") is kept by each builder by hand. What the tool has is narrower and would under-count in just the way the chart's session did: `tests_importing` finds the test files that import a changed module by its name (written for the trial of changed copies), and a data file is imported by nobody; tests reach a chart through helpers, a scenario's region, and listings of a folder. A command that named them honestly would have to go by what a test ran and not by what it names: for a code file, the tests whose run touched its lines (the trial already reads such a record); for a data file under `data/charts/` or `data/ports/`, the answer the lead asks for, in those words: **every slow test that loads a world of that region**, found by running the collection with the loading of that region's files recorded, never a short list that looks complete. It is proposed here and not built; until it is, a hash that changes a region's data should be told to run the whole slow tier.
+- **A queued run that could not be cancelled by the ordinary request.** By reading, not shown: it is the cloud's own way. A run's cancel is acted on by its jobs' runners, and a queued job has none yet, so the request waits until a runner takes the job; the forced cancel ends it at once. Nothing in a workflow's file changes that. What a workflow can do is keep fewer runs in the queue: this file's `concurrency` already cancels an earlier dispatch on the same branch when a later one is made. For the gate's guide: *a queued run is cancelled by the forced cancel; the ordinary one waits for a runner.*
+- **A cancelled run still started its two pace jobs**: mended in this hash (the pace job's condition is "not cancelled"); on a cancelled run they no longer start.
 
 ## The timing table
 
