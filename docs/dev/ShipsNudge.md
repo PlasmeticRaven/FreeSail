@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 19:02 UTC (GO: the one real seat of the command-line door may be started now, on 64356088, by the steps of nudges 380 to 382; one thing to watch if the model leaves during a wait; the pinned join ca548fe4 taken.) Nudge number: 412.
+Latest note: 2026-12-22, 19:06 UTC (for the view's builder: the far cells of S-1 are the banks of the rivers the chart cut; its builder's counts by river; hold the mend's test to the rivers by name. The GO of nudge 412 stands.) Nudge number: 413.
