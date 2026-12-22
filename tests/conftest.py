@@ -148,6 +148,19 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "is_begun[in the writing]",
         "test_save_in_place.py::test_truth_7_998_a_new_names_save_is_in_before_its_checkpoint_"
         "is_begun[in the taking]",
+        # package 138, truth 7-998: an hour and a half of two ships, played and replayed; and a
+        # station taken again after a load
+        *(
+            "test_station_saves.py::test_truth_7_998_a_station_that_stands_down_in_its_own_turn_"
+            f"leaves_the_game_played[{a}-{f}]"
+            for a in ("the frigate", "the brig")
+            for f in ("the frigate", "the brig")
+        ),
+        *(
+            "test_station_saves.py::test_truth_7_998_a_station_stood_down_and_loaded_is_taken_"
+            f"again[{how}]"
+            for how in ("in its own turn", "by a door, between two ticks")
+        ),
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(

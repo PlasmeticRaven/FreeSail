@@ -140,39 +140,79 @@ def test_a_drills_saved_refusal_is_not_walked():
     assert said == "'wear ship' is not of the drill. {text.__class__.__name__}"
 
 
-@pytest.mark.parametrize(
-    "part", ["condition", "via", "sets", "ramp", "sets, hidden", "ramp, hidden"]
-)
-def test_a_saved_expression_reads_and_sets_no_more_than_a_ship(part):
-    """The lead's reader's fifth road: a work in hand is kept with its expressions, and by one
-    from elsewhere a walk could begin at whatever the work was given. A thing of the game that
-    is no part of a ship is neither read nor set, nor is a part's own hidden name."""
+THINGS = {
+    "the World": lambda w: w,
+    "a class": lambda w: type(w),
+    "a class of a ship's": lambda w: type(w.ship),
+    "a module": lambda w: string,
+    "a function": lambda w: fill,
+}
+
+
+def _crafted(part, thing):
+    """A jib being set, its steps' trees changed as one from elsewhere may have them, the way
+    beginning at a thing put in the work's params."""
     from freesail.evolutions import expr
 
     w = _frigate()
     w.submit("set the jib")
-    runner = w.ship.extra["evolutions"]
-    (inst, *_) = runner.instances
-    marker = "MARKER-0000"
-    w.serial = marker
-    inst.params["w"] = w
-    read, thing, number = (expr.parse(t) for t in ("params.w.serial - 1", "params.w", "5"))
-    ship = expr.parse("ship")
-    w.ship._hidden = 1.0
+    (inst, *_) = w.ship.extra["evolutions"].instances
+    inst.params["w"] = thing(w)
+    at, number = expr.parse("params.w"), expr.parse("5")
     changed = {
-        "condition": {"condition": read},
-        "via": {"via": expr.parse("params.w.ship")},
-        "sets": {"sets": {"a": (thing, "serial", number)}},
-        "ramp": {"ramp": {"a": (thing, "seed", number)}},
-        "sets, hidden": {"sets": {"a": (ship, "_hidden", number)}},
-        "ramp, hidden": {"ramp": {"a": (ship, "_hidden", number)}},
+        "condition": {"condition": expr.parse("params.w.serial - 1")},
+        "via": {"via": expr.parse("params.w.serial")},
+        "sets": {"sets": {"a": (at, "serial", number)}},
+        "ramp": {"ramp": {"a": (at, "serial", number)}},
+        "sets, hidden": {"sets": {"a": (expr.parse("ship"), "_hidden", number)}},
+        "ramp, hidden": {"ramp": {"a": (expr.parse("ship"), "_hidden", number)}},
+        "sets, a mapping's own": {"sets": {"a": (expr.parse("params"), "items", number)}},
+        "sets, a mapping's none": {"sets": {"a": (expr.parse("params"), "none", number)}},
+        "the less of a word": {"condition": expr.parse("-furled")},
+        "ramp, not begun": {"ramp": {"a": (expr.parse("sail"), "reefs", number)}},
     }[part]
     steps = tuple(dataclasses.replace(s, **changed) for s in inst.evo.steps)
     inst.evo = dataclasses.replace(inst.evo, steps=steps)
-    inst.ramp_start["a"], inst.ramp_target["a"] = 1.0, 5.0  # begun, as one from elsewhere may be
-    seed = w.seed
+    if part != "ramp, not begun":
+        inst.ramp_start["a"], inst.ramp_target["a"] = 1.0, 5.0
+    return w, inst
+
+
+@pytest.mark.parametrize("thing", list(THINGS))
+@pytest.mark.parametrize("part", ["condition", "via", "sets", "ramp"])
+def test_a_saved_expression_reads_and_sets_no_more_than_a_ship(part, thing, monkeypatch):
+    """The lead's reader's fifth road: a work in hand is kept with its expressions, and by one
+    from elsewhere a walk could begin at whatever the work was given; a figure of a class was
+    changed so for every game after it in the program. Neither the World, nor a class, a module
+    or a function is read or set."""
+    marker, to = "MARKER-0000", THINGS[thing](_frigate())
+    if thing != "the World":
+        monkeypatch.setattr(to, "serial", marker, raising=False)
+    w, inst = _crafted(part, THINGS[thing])
+    if thing == "the World":
+        w.serial, to = marker, w
     w.run(200)
     told = " ".join(e.text for e in w.log)
-    assert ("is no part of a ship" in told) or ("'_hidden'" in told), told[-600:]
-    assert marker not in told and w.serial == marker and w.seed == seed and w.ship._hidden == 1.0
-    assert inst not in runner.instances
+    assert "is no part of a ship" in told, told[-600:]
+    assert marker not in told and to.serial == marker
+    assert inst not in w.ship.extra["evolutions"].instances
+
+
+@pytest.mark.parametrize(
+    "part",
+    [
+        "sets, hidden",
+        "ramp, hidden",
+        "sets, a mapping's own",
+        "sets, a mapping's none",
+        "the less of a word",
+        "ramp, not begun",
+    ],
+)
+def test_a_crafted_step_ends_its_own_work_and_not_the_second(part):
+    w, inst = _crafted(part, lambda w: None)
+    w.ship._hidden = 1.0
+    w.run(200)
+    assert w.clock.tick == 205 and w.ship._hidden == 1.0
+    assert inst not in w.ship.extra["evolutions"].instances
+    assert any("could not be" in e.text for e in w.log)

@@ -180,7 +180,9 @@ def book_words(world: World) -> str:
 def agent_save_path(world: World) -> str:
     """Where an agent's harness saves the game on an opt-out or a stand-down (spec M4
     §11): the same name the server offers a download under, in the working directory."""
-    return f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
+    from freesail.world.hulls import seed_of
+
+    return f"freesail-seed{seed_of(world)}-tick{world.clock.tick}.json"
 
 
 def station_watcher(world: World, kind: str, out=None) -> Any:

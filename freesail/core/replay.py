@@ -183,6 +183,9 @@ def _clear_old_parts(folder: Path) -> None:
 # What every door says after "Saved to ..." where the save stands alone, by why.
 NO_ROOM = "There was no room for its checkpoint, so it will be slower to load."
 NOT_MADE = "Its checkpoint could not be written, so it will be slower to load."
+HALF_A_SECOND = (
+    "It was made in the middle of a second and has no checkpoint, so it will be slower to load."
+)
 # and where this build would not replay the game in it unasked (`check_replay`)
 WANTS_ASKING = (
     "It will load only by a replay you ask for: start the game with --load and --replay-anyway "
@@ -207,6 +210,11 @@ def save_and_say(
     place refuses it is left out, and the save stands alone; but over an older save, where this
     build would not replay the new one, the older pair is kept and the save refused.
 
+    Nor is one taken in the middle of the World's second, as where a station stands down in its
+    own turn: the ships whose part of it is still to come would go on without it, and the game
+    loaded was not the one played. Its replay is. (A game this build would not replay unasked has
+    its checkpoint all the same, for it has no other road.)
+
     Over an older save the two are written before either is moved, where there is room, and the
     save is moved first, so that a death between the moves leaves a checkpoint the loader knows
     was not written with the save (`matches`). Under a new name there is nothing to keep, and
@@ -229,7 +237,9 @@ def _saved(
         put_in_place(path, held)
     taken: bytes | None = None
     said = ""
-    if checkpoint:
+    if checkpoint and world.__dict__.get("_in_a_second") and _replays(held):
+        said = HALF_A_SECOND
+    elif checkpoint:
         try:
             taken = _checkpoint_file(world, saved)
         except Exception:  # noqa: BLE001  (whatever goes wrong, the save is written)
@@ -990,6 +1000,7 @@ class _Pickler(pickle.Pickler):
                 *NOTES,
                 "_seated_over",
                 "_notes_left",
+                "_in_a_second",
             ):
                 state.pop(key, None)
             state["_acts_frames"] = []  # the stations acting now (package 42), none at rest
@@ -1170,6 +1181,12 @@ def read_checkpoint(path: str | Path) -> tuple[dict[str, Any], World]:
             )
         world = _Unpickler(f).load()
     _rebind(world)
+    from freesail.agents.harness import harnesses_of
+
+    for _hull, harness in harnesses_of(world):
+        # a station's own stand-down is saved while its reply is being taken, and no reply is
+        # in hand after a load: with the marks kept its next model was asked for nothing
+        harness._sampling = harness._delivering = False
     return header, world
 
 

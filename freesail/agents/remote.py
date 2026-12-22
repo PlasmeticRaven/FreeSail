@@ -270,10 +270,10 @@ def _saved_in(folder: Path, world: Any, reason: str) -> tuple[str, str]:
     told, with the digest, so that a replay of the file can be checked against it (the
     console's `replay` prints the same sixteen characters)."""
     from freesail.core import replay as replay_mod
-    from freesail.world.hulls import at_rest
+    from freesail.world.hulls import at_rest, seed_of
 
     with at_rest(world) as game:  # the game's file and log, and not one ship's
-        path = folder / f"freesail-seed{game.seed}-tick{game.clock.tick}.json"
+        path = folder / f"freesail-seed{seed_of(game)}-tick{game.clock.tick}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         p, alone = replay_mod.save_and_say(game, path)
         digest = game.log.digest()[:16]
