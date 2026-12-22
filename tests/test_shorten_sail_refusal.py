@@ -612,8 +612,9 @@ def test_out_of_her_lie_a_ship_of_three_masts_is_filled_under_her_foresail(
     """The lead's nudges 363 and 367, row by row at two seeds. A ship with yards on three masts,
     fallen out of her lie, is told of her foresail, reefed from 34 knots, and given what she is told
     she stands on: a knot and a half of headway or more for two thirds of the hour that follows,
-    not at a quarter of an hour alone, and her foresail standing at its end. Lying a-try over the
-    storm line she is told too that it may split in the gusts, for in some it did.
+    not at a quarter of an hour alone, and her foresail standing at its end. Lying a-try in 40
+    knots or more, and hove to in more than 40, she is told too that it may split in the gusts, for
+    in some states it did (nudge 402; before, lying a-try in more than 40 alone).
 
     Known, and not held here: hove to in 45 knots in gusts, seed 2, the frigate loses her foresail,
     whole or reefed, and has a knot and a half in 26 hundredths of the hour, where the old words
@@ -629,7 +630,7 @@ def test_out_of_her_lie_a_ship_of_three_masts_is_filled_under_her_foresail(
     orders = UNDER_IT_REEFED if kn >= 34.0 else UNDER_HER_FORESAIL
     assert _orders_that_serve(said) == orders, said
     may_split = said.endswith("she stands on, but the foresail may split in the gusts.")
-    assert may_split == (how == "lie a-try" and kn > 40.0), said
+    assert may_split == (kn >= 40.0 if how == "lie a-try" else kn > 40.0), said
     assert may_split or said.endswith("'fill away' fills her, and she stands on."), said
     assert _hour_under(world, orders) > 2400
     foresail = world.ship.sails["fore.course"]

@@ -1232,8 +1232,9 @@ def beyond_the_list(ship: Ship, unset: str = "") -> str:
 # lead's ruling (nudge 367).
 FORESAIL_REEFED_KN = 34.0
 
-# Said behind those orders to one lying a-try over the storm line (the lead's nudge 367): in gusts
-# in 45 kn the foresail, reefed, blew out in 4 states of 19
+# Said behind those orders to one on three masts, lying a-try from the storm line on and hove to
+# above it (the lead's nudge 402). In 45 kn the foresail named split hove to in 7 states of 10, and
+# at 40 and under in none of 41; a-try in 40 kn in 3 of 28 (docs/dev/TuningNotes.md, the same nudge)
 MAY_SPLIT = ", but the foresail may split in the gusts"
 
 # The most wind (knots, as spoken) in which one whose foresail is lost is told of her jib: nothing
@@ -1403,8 +1404,9 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
     if three or (a_try and _brig_rigged(ship)):
         under = _under_her_foresail(ship, order_for)
         if under:
-            gale = round(true_wind_kn(ship) or 0.0) > STORM_CANVAS_KN
-            may_split = MAY_SPLIT if three and a_try and gale else ""
+            blows = round(true_wind_kn(ship) or 0.0)
+            gale = blows >= STORM_CANVAS_KN if a_try else blows > STORM_CANVAS_KN
+            may_split = MAY_SPLIT if three and gale else ""
             named_so = errors.join_names(under, "and then")
             return f"{lies}; {named_so} fills her, and she stands on{may_split}"
         if three:
