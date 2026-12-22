@@ -7048,7 +7048,7 @@ The wind is the mean, rounded to the knot as it is spoken. The orders she is tol
 
 3. **The `heave to` trial, taken back.** For the tartanes' refused `heave to` I clewed her topsail up and luffed her head: she lay to on 24 of 28 roads in 20 to 45 knots, for 10 before. On the tests' own hull of her rig it served 1 of 7, as before, and **54 standing tests failed of the 1,055 run** (1,001 passed). It is out, whole. It is carried fault 213.
 
-4. **Every pin moved.** By X-9's own commits, five truths in two files, 13 figures; two more truths read the log in another place, no figure of theirs moved. No digest and no long day's pin has been moved by hand; whether all hold is in the runs below.
+4. **Every pin moved.** By X-9's own commits, five truths in two files, 13 figures; two more truths read the log in another place, no figure of theirs moved. Two pinned days gain one line each; they are set in the one-stage join, below.
 
 | Truth | Old | New | Cause |
 |---|---|---|---|
@@ -7073,7 +7073,17 @@ No reader the lead named has seen any of X-9 after `1014d23c`. One I set to it r
 | 6. The heave-to | `scripts.py`: `HeaveToScript._lay_to`, `hauled_for_the_helm` | sheets the watch had hauled in are eased for her lie | `test_x9_kept_full_and_by...`, `test_anchor_words.py` |
 | 7. Two words | `verbs.py`: `_shift_that_shortens`; `data/vocabulary.yaml` | a sail with no reef bands names the smaller one that shortens her; `back her with the stream` is understood | the tests named `test_297...`; `test_tackle_orders.py`, `test_each_thing_a_dragging_ship_is_told...` |
 
-**What moved in the pinned days, old beside new:** no pin of one is touched by X-9. The station's gale, the lee shore and the others of `test_captain_trials.py`, and the days and passages of `test_known_truths.py`, are being sailed on this code now; anything that moves is put here, old beside new.
+**What moved in the pinned days, old beside new: two days gain one line each, and nothing else in them moves.** The ship session found them on its join. Both days were sailed again here on Linux, with X-9 and without it, and compared line by line: no line goes out, no tick and no other word changes.
+
+| Day | The line that comes in | On X-9's branch, old → new | On the one-stage join (`9c8f4035` → `a523c001`), old → new |
+|---|---|---|---|
+| the merchant and the privateer, `trial-trade-stranger` | 725: "Two minutes going astern and she has not paid off: 'box her off' fills her." | 1,354 → 1,355 lines; `0b1dc5860e8812ab` → `21802186cc99f709` | 1,355 → 1,356 lines; `b271c7aa447c96a4` → `71086bd222bea759` |
+| the station's lee shore, `trial-station-lee-shore` | 55632: the same | 1,592 → 1,593 lines (no digest is pinned) | 1,593 → 1,594 lines |
+
+- **The reason:** it is X-9's line for a ship gone astern for two minutes with no manoeuvre in hand (carried fault 188), and in both she was. It is words alone. The order it names is the one her captain gives two minutes later by a rule of the captain's own, which X-9 does not touch: at 840 in the first ("boxing her off (aback with no way on)"; boxed off at 960, with way again), and at 55740 in the second.
+- **The two digests are not one:** the join's day has step 9's colours and the chart's landmark in it, so X-9's own branch cannot give the join's figure. The join without X-9 gave `b271c7aa447c96a4` here too.
+- **The pins are set in the join and not on this branch,** by the ship session's word. So `test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind` and `test_with_ushant_under_her_lee_she_is_not_left_hove_to_onto_it` fail on X-9 alone, for that one line. Both are slow tests, which the push check does not run.
+- **The other days:** the ship session sailed twelve on the join, and ten are the same to the byte. The rest of `test_captain_trials.py` and the ten chosen from `test_known_truths.py` are being sailed here; what they give is added.
 
 **The roads measured,** each with its table in `docs/dev/TuningNotes.md` under X-9: the two orders off a broad reach and from near the wind (six files, 12, 15 and 20 knots); 288 tacks of the two xebecs, and 416 of thirteen files ordered with the wind from half a point before the beam to three abaft it; getting under way from Groix; the line going astern, thirteen files in 10 to 40 knots, each order it names tried beside the others; the turn near a lee shore, 6 to 35 knots; `heave to` and `fill away` from full and by, 8 to 30 knots.
 
