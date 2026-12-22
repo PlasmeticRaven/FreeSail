@@ -62,3 +62,31 @@ Eight: the table's shape changed; another tool grown too long; another tool's wo
 ## Not checked
 
 Any real program or model, and so what it cuts; Windows; the rest of the suite; the seat's own account, which I have only from the report and from you; Python 3.11 (mine was 3.13).
+
+---
+
+# The merge `dad5a8ed` (the ships' pinned join into the door's branch)
+
+PASS, no must. All four settlements keep both sides' meaning, and nothing else was changed by hand. I read each by name, ran six of the files, and tried the stopped clock against the door's roads.
+
+**1. `remote.py`: kept.** A final leaving after a no is heard before the stopped clock is asked about, and the door's seating rule comes before the clock's. A yes with the clock stopped (OBSERVED, by the desk and by the bridge): the yes **is on record**, no station is taken, and the seat is closed. A no, an `opt_out` and a final `opt_out` at the question in a stopped game are each recorded as they should be, and the final one bars. At a station in a stopped game every `opt_out` I sent left at once. Two answers to what you asked in particular:
+- *Do the ways out still work after such a yes?* Half. There is no seat left to leave, so a plain `opt_out` harms nothing. **A final one is not kept** (OBSERVED: no bar in the game), since `_final_after_an_answer` passes over a record that is a yes. Should B.
+- *Is anything false said?* **Yes, and not by the merge.** Should A.
+
+**2. `mcp_server.py`: the order is right, and the re-read hides nothing.** OBSERVED: a stop while the call is held, a turn opened and then a stop, and a turn already read, then a stop, then the re-read: each time the clock's words alone, and no turn called open. A way out and a stop together: the leaving is taken at once and kept once, and the held call ends with the release. The re-read asks the game afresh, and the game says "stopped" on every answer while the fault holds.
+
+**3. `settings.py`: kept.** `claude` is among the doors and in the defaults, `view` in the defaults, and the unfilled path is asked about first in the new `save_settings`.
+
+**4. `tests/test_settings.py`: kept.** Every test of both parents is there, by name, and none twice. The same holds for `test_mcp_server.py` and `test_agent_api.py`.
+
+**The whole.** I let git merge the two parents by itself and compared: only the four files differ. `claude_cli.py`, `consent.py`, `test_claude_door.py` and `test_outside_door.py` are as at `cfb04469`. `tools.py`, `harness.py` and `harbour.py` differ from it by exactly the number of lines the join brought to each.
+
+## Should, all for after the gate
+
+- **A. A model that said yes is told that it did not.** `mcp_server.py`, `_outcome`. OBSERVED through the bridge, with the clock stopped while the question stood: "Your answer is recorded as yes. A station brief follows ...", "yes. The station follows. No station is taken in this game now. ...", and last "**the consent record for these weights is not a yes**, and the owner has been told." The join alone says the same, so the merge did not bring it. By reading, the door's own seating rule, where it refuses after a yes, ends in the same sentence. It needs a fault in the very moment of the question. *Mend:* that sentence only where the record is not a yes, and "The station follows" only where it does.
+- **B. A final leaving after that yes should bar**, as it does after a no. `remote.py`, `_final_after_an_answer`: ask whether a station was taken, not whether the record is a yes. The bridge does not pass that call on either, as my sixth reading said of the question.
+- **C. A fifth road reads the reason by its own name.** `remote.py`, `_stopped_reply`, which came in from the join with no clash. OBSERVED: `opt_out` with `why: "I am tired."` in a stopped game leaves, with no reason kept. It is my old M1 again, on a road that needs a fault in the game first, so I do not make it a must. *Mend:* the same two lines through `tools.opt_out_args`.
+
+## Ran, and not checked
+
+`--slow`, stand-ins first on the path: `test_mcp_server`, `test_clock_fault` and `test_settings` together 199 passed; `test_agent_api`, `test_claude_door` and `test_outside_door` together 197 passed. None failed, no real program was started, and the mark was not written. Not checked: the cut's stage itself, only this commit; Windows; the harbour's own tests and the rest of the suite; Python 3.11 (mine was 3.13).
