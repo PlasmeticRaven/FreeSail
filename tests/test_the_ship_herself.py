@@ -145,8 +145,9 @@ def test_every_committed_ships_class_words_read_as_her_class():
     # a first rate, one of the two of her class as rebuilt at Cádiz, ship-rigged" (old: 14); 17
     # with the tartane's two files (package 90); 19 with the polacre's two (package 90, her
     # builder: "a polacre, a Spanish trader of the Mediterranean" and "a polacre of war, the
-    # Spanish navy's, the same hull as the trader")
-    assert len(said) == 19
+    # Spanish navy's, the same hull as the trader"); 21 with the xebec's two (package 90, her
+    # builder): "a Spanish xebec of war" and "a Spanish merchant xebec, the same hull as the King's"
+    assert len(said) == 21
     assert {k: said[k] for k in ("razee-44", "sixty-four", "seventy-four", "smack")} == {
         "razee-44": "a razee of 44 guns, cut down from a 64-gun ship of the Ardent class",
         "sixty-four": "a 64-gun ship of the Ardent class",

@@ -1231,7 +1231,7 @@ def test_the_browsers_log_and_snapshot_are_the_players_persons():
     from freesail.world import reports
 
     w = world_at()
-    d = Driver(w)
+    d = Driver(w, follow=True)  # the drivers' follow, out of play but for a trial (n287)
     k = d.snapshot()["knowledge"]
     assert k["place"] == "on the quarterdeck" and not k["everything"] and k["deck"]
     assert k["hidden"] == [] and k["words"] == ""

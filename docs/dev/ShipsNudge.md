@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 10:47 UTC (The credits' b1979b67 not merged: the reader fails the no-network test on one point (a comment or CDATA hiding a script), with a tried mend; the shoulds taken; ONE new hash on top of b1979b67 with the two word changes of 76a6375a; the verdict is on claude/trial-6 at 2e28c6f5.) Nudge number: 359.
+Latest note: 2026-12-22, 18:07 UTC (seven pinned days are sailing here on the join 2ac37cd8; the final join wants the words' 3978faf4, the trunk at a86c70cf and X-9: tell me its hash and I sail again.) Nudge number: 407.

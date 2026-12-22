@@ -215,7 +215,6 @@ from freesail.agents.model import (
 from freesail.api import readings as R
 from freesail.core import acts
 from freesail.core.events import Event, Rollup, RollupView, Severity, for_the_record
-from freesail.core.slots import fill
 from freesail.orders.errors import OrderError
 from freesail.world import knowledge
 
@@ -255,6 +254,7 @@ __all__ = [
     "full_stop",
     "holder_of",
     "open_samples",
+    "station_said",
     "restore",
     "seating",
 ]
@@ -1020,10 +1020,6 @@ class Harness:
         world = self.world
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
-        if self._start_at is not None:
-            # built at a replay's beginning and seated now: the journal of who holds the
-            # station now, and not of who held it then (the lead's reader's second must)
-            self.journal = journal_of(world, self.station.name)
         self._start_at = None
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there
@@ -2879,7 +2875,7 @@ class Harness:
             orders, refused = self.drill
             text = " ".join(str(c.args.get("text", "")).lower().split()).rstrip(".")
             if text not in orders:
-                return fill(refused, {"text": " ".join(str(c.args.get("text", "")).split())})
+                return refused.format(text=" ".join(str(c.args.get("text", "")).split()))
             return self.world.submit(text).text
         before = len(self.world.log)
         if c.name == "submit_order":
@@ -5264,6 +5260,15 @@ class Harness:
             )
         )
 
+    def tell_stopped(self, words: str) -> None:
+        """The clock stopped by a fault (`core.fault`), said to the station: a turn of the
+        game's own in its conversation, and its door's open wait ended to bring it. It opens
+        no turn of the station's and is in no transcript, since no replay stops there."""
+        self.turns.append(Turn(DATA, {"stopped": words, "reason": "the clock is stopped"}))
+        signal = getattr(self.model, "signal", None)
+        if signal is not None:
+            signal()
+
     def snapshot(self) -> dict[str, Any]:
         """For `queries.snapshot`: the station, its state, when it was last sampled, and
         the question a pause puts to the human."""
@@ -5797,19 +5802,15 @@ def game_of(world: Any) -> Any:
     return (getattr(world, "__dict__", None) or {}).get("world") or world
 
 
-def note_parting(
-    world: Any, tick: int, why: str, station: str = "", ship: str = "", sure: bool = False
-) -> None:
+def note_parting(world: Any, tick: int, why: str, station: str = "", ship: str = "") -> None:
     """A replay found it has parted from the play (package 138): the tick, the words, the
     station and the hull it was seated on, kept on the replaying World for the loader to
-    say; the earliest is said. `sure`, a parting the replay knows of itself whatever the
-    log's marks say, said even where the save has none (carried fault 148: an order play
-    carried out refused, a station's act with no station to act)."""
+    say; the earliest is said."""
     game = game_of(world)
     if not game.__dict__.get("_replaying"):
         return  # the game played on after a replay: nothing is to be checked against
     found = game.__dict__.setdefault("replay_partings", [])
-    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship, "sure": sure})
+    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship})
 
 
 def placed(world: Any, between: bool = False) -> dict[str, Any]:
@@ -5922,21 +5923,40 @@ def open_samples(world: Any) -> list[dict[str, Any]]:
     a replay runs at the driver's set compression. A station on another ship (package
     43) counts as one of the ship's, under the pace rule like any."""
     out: list[dict[str, Any]] = []
-    for name, h, _w in all_agents(world):
+    followed = getattr(world, "own", None)
+    for name, h, hull in all_agents(world):
         if isinstance(h.model, Playback) or not h.started or h.agent.released:
             continue
         sample = h.open_sample
         if sample is None:
             continue
-        out.append(
-            {
-                "station": name,
-                "since_tick": sample.tick,
-                "since": sample.stamp,
-                "reason": sample.reason,
-            }
-        )
+        row: dict[str, Any] = {
+            "station": name,
+            "since_tick": sample.tick,
+            "since": sample.stamp,
+            "reason": sample.reason,
+        }
+        vessel = getattr(hull, "vessel", None) if hull is not world else None
+        if hull is not followed and getattr(vessel, "id", None):
+            # another hull's station, named with her: her id beside it, so that a page or
+            # a station is served the row by her key as the stations table's (nudge 287, (a))
+            row["vessel"] = str(vessel.id)
+        out.append(row)
     return out
+
+
+def station_said(world: Any, row: dict[str, Any]) -> str:
+    """An open sample's station (`open_samples`) in a line of words, where no key can stand for
+    her ship: another ship's by her name only where the deck has had it, else 'the lookout of
+    another ship' (carried fault 127; the lead's nudge 300)."""
+    from freesail.api import sail_keys
+
+    name, vid = str(row["station"]), row.get("vessel")
+    vessel = world.vessels.get(vid) if vid and hasattr(world.vessels, "get") else None
+    if vessel is None or sail_keys.name_known(world, vessel):
+        return name
+    # 'lookout of Renard'; and a visitor's, 'mate, of the Raven, aboard the Renard'
+    return name.removesuffix(f" of {vessel.name}").split(", of the ")[0] + " of another ship"
 
 
 def _stamp(e: Event) -> str:
@@ -5981,6 +6001,8 @@ def conversation_text(content: dict[str, Any]) -> str | None:
         return None
     if "situation" in content:  # the situation at the seating: the game's words, as data
         return str(content["situation"])
+    if "stopped" in content:  # the clock stopped by a fault: the game's words too
+        return str(content["stopped"])
     parts = [str(n) for n in content.get("notices") or []]
     if content.get("question"):
         parts.append(str(content["question"]))

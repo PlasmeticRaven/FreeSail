@@ -819,6 +819,9 @@ def test_every_ships_spec_round_trips_its_pickle_with_the_shape_keys_its_file_gi
 # The modules that may read a profile's shape fields (Build-Ships.md §5.6): the schema, the
 # form and the server; the tools (the generator) and the tests are outside the package.
 READERS = {"freesail/ship/schema.py", "freesail/ship/form.py", "freesail/api/queries.py"}
+# A module that serves the shape on, and the one table in it that names the keys it serves (what a
+# page is sent of another ship's drawing, package 135); the rest of the module may read none.
+SERVED_BY = {"freesail/api/viewer_ships.py": "DRAWN"}
 POINT_KEYS = SHAPE[:6]
 # The form's and the stern's own fields, and the schema's names for the shape: none is read in
 # the package outside the three readers (grep, at stage 0H), so each is a shape read anywhere.
@@ -899,6 +902,19 @@ def _shape_reads(source: str) -> list[tuple[int, str]]:
         ):
             found.append((node.lineno, node.args[1].value))
     return sorted(found)
+
+
+def _source_without(source: str, table: str) -> str:
+    """A module's source without the one table of that name set at its top."""
+    tree = ast.parse(source)
+
+    def sets_it(node: ast.stmt) -> bool:
+        targets = [node.target] if isinstance(node, ast.AnnAssign) else getattr(node, "targets", [])
+        return any(isinstance(t, ast.Name) and t.id == table for t in targets)
+
+    assert sum(map(sets_it, tree.body)) == 1, table
+    tree.body = [node for node in tree.body if not sets_it(node)]
+    return ast.unparse(tree)
 
 
 def _a_profile(node: ast.AST, profiles: set[str] = frozenset()) -> bool:
@@ -1007,13 +1023,16 @@ def test_the_guard_finds_a_shape_read():
 def test_nothing_but_the_schema_the_form_and_the_server_reads_the_shape_keys():
     """Nothing under `physics/`, `combat/`, `crew/` or `world/`, nor anywhere else in the package
     but the three readers, reads a shape key: the drawing never changes how a ship sails or
-    fights."""
+    fights. The view's module names some in the table of what it serves on, and reads none."""
     found = {}
     for path in sorted((ROOT / "freesail").rglob("*.py")):
         rel = path.relative_to(ROOT).as_posix()
         if rel in READERS:
             continue
-        reads = _shape_reads(path.read_text(encoding="utf-8"))
+        source = path.read_text(encoding="utf-8")
+        if rel in SERVED_BY:
+            source = _source_without(source, SERVED_BY[rel])
+        reads = _shape_reads(source)
         if reads:
             found[rel] = reads
     assert found == {}
