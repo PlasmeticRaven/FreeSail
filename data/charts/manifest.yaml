@@ -17040,7 +17040,7 @@ sources:
     fetched: []
     status: held by hand in data/tides/constituents.yaml (read 2026-10-09 and 2026-10-10)
   period_charts_and_pilots:
-    name: The period charts and pilots the features and overrides are transcribed from
+    name: The period charts and pilots most of the features and overrides are taken from
     licence: public-domain-by-age
     licence_name: out of copyright by their age
     licence_text: docs/references/licences/period-works.md

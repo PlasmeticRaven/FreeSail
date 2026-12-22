@@ -19,11 +19,12 @@ hand. The scans the facts were read from belong to the libraries that made them,
 terms; none is distributed here. A transcription names its work and its scan in its file.
 
 **What does not rest on them, or not alone.** Of the 1,963 features, 57 name no period work, and
-147, most of them lights, name one or more of four present-day pages (counted 2026-12-22; carried
-fault 199): Wikipedia's ("the encyclopaedia" in the files; 121 features), Trinity House's (17), the
+150, most of them lights, name one or more of four present-day pages (counted 2026-12-22; carried
+fault 199): Wikipedia's ("the encyclopaedia" in the files; 121 features), Trinity House's (21), the
 Lighthouse Directory's (9) and the Maritime Archaeology Trust's (3). This note does not cover those
 pages. Their terms have not yet been gone through and are not kept here; each feature is to be
-given its period source, or its page is to be entered with its terms.
+given its period source, or its page is to be entered with its terms. The features' places are the
+modern chart's (`docs/references/Charts.md`).
 
 **What the credits section shows.** The attribution's last sentences: "The features and harbour
 patches are set down by hand, most of them from the period charts and pilots named in

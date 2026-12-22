@@ -165,6 +165,7 @@ WIND = (
 )
 # what a player must be shown for each file of the game's data, the chart's own folder apart,
 # that says it has figures under a licence that asks for a credit
+# (a file counts as one: a second such source in a file already here is its author's to add)
 CREDITED = {
     "data/tides/constituents.yaml": OWN_WORDS["ticon"] + OWN_WORDS["shom_ram"],
     "data/weather/climatology.yaml": WIND,
@@ -184,10 +185,14 @@ def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, 
         and ASKS_CREDIT.search(p.read_text(encoding="utf-8"))
     }
     assert found == set(CREDITED)
-    page = html.unescape((ROOT / "client" / "harbour.html").read_text(encoding="utf-8"))
+    page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
+    # as a player has it: what is put in a comment is not shown
+    page = html.unescape(re.sub(r"<!--.*?-->", "", page, flags=re.S))
     credits = page.split('data-page="credits"')[1].split("</section>")[0]
     # the tab: its own words, and the manifest's, which it is filled with
     tab = " ".join(credits.split()) + " " + manifest["attribution"]
+    # and neither says the sources are open: one body's terms restrict reuse (nudge 324)
+    assert "open sources" not in tab
     for name, words in CREDITED.items():
         assert [w for w in words if w not in tab] == [], name
     # the download's notice names the chart's and the tides' sources by the manifest, and says
@@ -201,17 +206,19 @@ def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, 
 # feature's file has for each
 PAGES = {
     "Wikipedia's": r"encyclopa?edia|wikipedia",
-    "Trinity House's": r"Trinity House, '",
+    "Trinity House's": r"Trinity House, '|\(Trinity House\)",
     "the Lighthouse Directory's": r"Lighthouse Directory",
     "the Maritime Archaeology Trust's": r"Maritime Archaeology Trust",
 }
 
 
 def test_the_tab_says_which_present_day_pages_the_features_rest_on(manifest):
-    """The period works' clause claimed every feature for them. It names each present-day page
-    the features' files cite, and no page they no longer do."""
-    folder = ROOT / "data" / "charts" / "features"
-    files = "\n".join(p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.yaml")))
+    """The period works' clause claimed every feature for them. It names each of the four that a
+    feature or a patch cites, and none that they no longer do. A page of a fifth body isn't
+    known here: it is to be entered in `PAGES` and in the clause."""
+    charts = ROOT / "data" / "charts"
+    held = [*charts.glob("features/*.yaml"), *charts.glob("overrides/*/*.yaml")]
+    files = "\n".join(p.read_text(encoding="utf-8") for p in sorted(held))
     cited = "\n".join(x for x in files.splitlines() if not x.startswith("#"))
     words = manifest["sources"]["period_charts_and_pilots"]["attribution"]
     for page, pattern in PAGES.items():

@@ -39,8 +39,9 @@ its licence named there, and a test checks it of each.
 **Not every source is in the manifest yet.** The mean sea levels of most of the Spanish tide
 gauges, and the datum of the chart's patch of the bay of Cadiz, are read from Puertos del Estado's
 REDMAR reports, whose terms restrict their reuse (`puertos-del-estado.md`), and other figures of
-the tides are from works the repository names where it uses them. The credits tab and the
-download's notice say so.
+the tides are from works the repository names where it uses them. The four present-day pages that
+some of the chart's features rest on have no entry of their own (`period-works.md`). The credits
+tab and the download's notice say so.
 
 **Not credited yet: Météo-France's days of gusts at Ushant.** The Channel's rows in
 `data/weather/climatology.yaml` hold, for each month, the days with a gust of 31 and of 54 knots

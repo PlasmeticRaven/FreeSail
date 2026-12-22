@@ -211,6 +211,9 @@ def test_the_credits_set_down_the_charts_sources_as_served_reached_by_the_keyboa
         assert "the chart's data, and the libraries a download carries, are the work" in notices
         assert "MIT" not in notices and "pyproject" not in notices
         assert "The sources the game is built from." in got["notices"]
+        # the weather's source, seen on the tab and not only held in the page (carried fault 200)
+        assert "Mellado-Cano" in notices and "PANGAEA.906066" in notices
+        assert "CC BY 4.0" in notices and "averaged by month" in notices
         assert "The letters are drawn in your computer's own fonts." in got["notices"]
         # the words from the harbour's own state: nothing of the chart and nothing of the game
         # page's state fetched for them (nudge 241, B2; on fa7cf2c6 both were, 3.9 MB)
@@ -246,8 +249,8 @@ def test_markup_in_the_served_words_is_shown_as_text_and_never_made_or_run(brows
 # words the tab says first; then what is done with the tab left open, and the words it follows
 # to (B4). A position alone is no chart: on fa7cf2c6 the tab took a reckoning for a chart,
 # asked for it, was answered 404 and showed "The chart's sources could not be read: ...".
-# In every one of them the sources are named after those words, as the scenario maker draws its
-# coasts from them (carried fault 179; old: no source named without a chart in play).
+# In every one of them the sources are named after those words, as the charts built from them go
+# with the game (carried fault 179; old: no source named without a chart in play).
 NO_CHART = {
     "no game in play": (Scenario(), False, "No game is in play.", "begin", "has no chart"),
     "the open plane": (Scenario(), True, "has no chart", "end", "No game is in play."),

@@ -206,7 +206,7 @@ SOURCES: dict[str, dict[str, Any]] = {
     # package 147, step 2 (the lead's list of 2026-12-12, e): the tide's own sources, held
     # by hand in data/tides and fetched by neither tool, which give the highest tide the
     # heights are held above and the raise to the chart's datum; and the period works the
-    # features and overrides are transcribed from. `held` says where each is kept, in place
+    # features and overrides are mostly taken from. `held` says where each is kept, in place
     # of a fetch.
     "ticon": {
         "name": "TICON: TIdal CONstants based on GESLA sea-level records",
@@ -252,7 +252,7 @@ SOURCES: dict[str, dict[str, Any]] = {
         "held": "held by hand in data/tides/constituents.yaml (read 2026-10-09 and 2026-10-10)",
     },
     "period_charts_and_pilots": {
-        "name": "The period charts and pilots the features and overrides are transcribed from",
+        "name": "The period charts and pilots most of the features and overrides are taken from",
         "licence": "public-domain-by-age",
         "licence_text": "docs/references/licences/period-works.md",
         "attribution": (
