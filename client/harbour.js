@@ -97,11 +97,11 @@
   // world with a position and no chart region has none), and nothing of the chart itself is
   // fetched for a sentence (nudge 241, A1 and B2). With no chart in play the sources are
   // named all the same, in the catalogue's words (`cat.chart_sources`, the same
-  // `attribution`): the scenario maker draws its coasts from them whether a game is in play
-  // or not (carried fault 179).
-  var MAKER = "The scenario maker draws its coasts from these sources:";
-  var NO_GAME = "No game is in play. " + MAKER;
-  var NO_CHART = "This game has no chart, so it shows no chart's data. " + MAKER;
+  // `attribution`): the charts go with the game, and the scenario maker draws its coasts from
+  // them, whether a game is in play or not (carried fault 179).
+  var CHARTS = "The game's charts are built from these sources:";
+  var NO_GAME = "No game is in play. " + CHARTS;
+  var NO_CHART = "This game has no chart, so it shows no chart's data. " + CHARTS;
   var UNREAD = "The chart's sources couldn't be read just now. Open the tab again to ask for them once more.";
   function creditWords(g) {
     var none = "The chart names no sources.";
