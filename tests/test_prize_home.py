@@ -45,11 +45,11 @@ def _read(path):
 
 
 @pytest.mark.parametrize("seed", [7, 11, 42])
-def test_fault_221_the_prize_is_afloat_when_the_amazon_has_anchored_and_after(seed):
-    """`prize-home` as shipped, no order given to the prize, played to 20:00: she never takes
-    the ground, and lies at an anchor of her own in Falmouth's outer road at the end. The
-    player is told once that she parts company, and why. OLD (1fb32c39): cast away at every
-    seed, at 18:54, 19:24 and 17:16."""
+def test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after(seed):
+    """Carried fault 221: `prize-home` as shipped, no order given to the prize, played to
+    20:00. She never takes the ground, and lies at an anchor of her own in Falmouth's outer
+    road at the end; the player is told once that she parts company, and why. OLD (1fb32c39):
+    cast away at every seed, at 18:54, 19:24 and 17:16."""
     sf = load_scenario(HOME)
     sf.scenario.seed = seed
     w = make_scenario_world(sf)
@@ -71,10 +71,10 @@ def test_fault_221_the_prize_is_afloat_when_the_amazon_has_anchored_and_after(se
     assert told == [f"{PRIZE} parts company, to make her own way into Falmouth."]
 
 
-def test_fault_221_a_ship_detached_lays_a_passage_of_her_own_from_where_she_is(off_falmouth):
-    """`squadron "...": detach` told nobody aboard her: her captain stayed in company, his
-    book went on giving `keep your station`, and she followed the leader ashore. OLD: in
-    company still, and no plan."""
+def test_truth_7_1106_a_ship_detached_lays_a_passage_of_her_own_from_where_she_is(off_falmouth):
+    """Carried fault 221: `squadron "...": detach` told nobody aboard her. Her captain stayed
+    in company, his book went on giving `keep your station`, and she followed the leader
+    ashore. OLD: in company still, and no plan."""
     w, prize, sq = _read(off_falmouth)
     e = w.world_order(f'squadron "{sq.name}": detach {PRIZE}', "the test")
     assert e.data["result"] == "done", e.text

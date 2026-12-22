@@ -145,9 +145,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for w in ("225.0", "135.0", "0.0")
         ),
         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
-        # carried fault 221: `prize-home` as shipped, ten hours of two whole ships at three seeds
+        # truth 7-1105 (carried fault 221): `prize-home` as shipped, ten hours of two whole
+        # ships at three seeds
         *(
-            "test_prize_home.py::test_fault_221_the_prize_is_afloat_when_the_amazon_has_"
+            "test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_"
             f"anchored_and_after[{seed}]"
             for seed in (7, 11, 42)
         ),
