@@ -1479,15 +1479,34 @@ class _Server(MCPServer):
         return CallToolResult(content=[TextContent(type="text", text=str(out))])
 
 
+def _game_tool_names(director: bool) -> Any:
+    return tools.tool_names(
+        pictures=True,  # the pictures this door carries (42)
+        director=director,  # its own tools, and the chart's words for it (50)
+    )
+
+
+def offered_names(*, launched: bool, harbour: bool, director: bool = False) -> list[str]:
+    """The names of every tool this bridge offers, in the order it lists them: the
+    game's own for the door, `say`, and for a seat a command-line agent's session was
+    started for, `get_brief` (`launched`) and `ask_owner` (`harbour`: the harbour started
+    it). The one list of them: `build` offers these and no other, and a door that reads
+    its program's own report of a session's tools judges them by it."""
+    offered = _game_tool_names(director)
+    names = [name for name in tools.TOOLS if name in offered] + ["say"]
+    if launched:
+        names.append("get_brief")
+    if harbour:
+        names.append("ask_owner")
+    return names
+
+
 def build_server(bridge: Bridge) -> MCPServer:
     """The MCP server over a bridge: package 27's tools with their own names and words,
     `say`, the library as resources (read from the game), the brief as a prompt and a
     resource, and `keep_watch`, a prompt for the owner to start a watch with."""
     director = bridge.game.name == "director"
-    offered = tools.tool_names(
-        pictures=True,  # the pictures this door carries (42)
-        director=director,  # its own tools, and the chart's words for it (50)
-    )
+    offered = _game_tool_names(director)
     mcp_tools = [
         _tool(
             bridge,

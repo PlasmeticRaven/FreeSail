@@ -265,6 +265,12 @@ CONSENT, STATION, STOPPED = "consent", "station", "stopped"
 # ---------------------------------------------------------------------------
 
 
+# What a door without the launch's key is told at a station the harbour started a session
+# for (a bridge of the player's own configuration, another client).
+HARBOUR_KEPT_WORDS = (
+    "The station of the {name} is kept for a session the harbour has started; it is given "
+    "to nobody else while that session is starting or in play."
+)
 # What a session's bridge is told while the harbour has not yet admitted its launch (it is
 # reading the program's own first report of the session, or has refused it).
 NOT_ADMITTED_WORDS = (
@@ -631,6 +637,13 @@ class Desk:
                 )
             if entry is not None and entry[1:] != (name, vessel_id, model_name):
                 raise DeskError(409, "This launch has no matching station in this game.")
+            if not launch and any(
+                voyage is parent and (station, vessel) == (name, vessel_id)
+                for voyage, station, vessel, _model in self._harbour_mcp.values()
+            ):
+                # a station the harbour has started a session for goes to nobody without
+                # that session's key, from the reservation until the session has ended
+                raise DeskError(409, HARBOUR_KEPT_WORDS.format(name=name))
             if vessel_id:
                 # a seat at the captain of a hull adversarial to a human (package 74, item
                 # 6; the design's §6): refused in words before any station is made or any

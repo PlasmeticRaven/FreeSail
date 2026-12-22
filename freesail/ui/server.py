@@ -1884,7 +1884,9 @@ def run_server(app: FastAPI, host: str, port: int) -> None:
     closing itself is not cut short by a further signal (`_close_unbroken`). A terminate
     that finds the runner's own handler gone (the runner puts back what it found before
     its cancelled lifespan closes the doors) leaves by an exit, status 143, under which
-    the closing here still runs. A server killed outright stops nothing: nothing can."""
+    the closing here still runs. A server killed outright closes nothing itself: on
+    Windows the platform then ends each command-line agent's session with its job (the
+    job's limit, `harbour._Job`); elsewhere such a session is left running."""
     import uvicorn
 
     if threading.current_thread() is threading.main_thread():

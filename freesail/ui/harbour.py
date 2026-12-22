@@ -77,7 +77,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -291,6 +291,16 @@ def _no_control_characters(what: str, name: str) -> None:
         )
 
 
+def _no_expansion(what: str, name: str) -> None:
+    """A name on its way into a configuration another program reads: refused where it
+    holds the mark by which such a program puts a variable's value in its place."""
+    if "${" in name:
+        raise HarbourError(
+            f"The {what} holds '${{', which a program's configuration may read as a "
+            "variable's name: this door does not carry it."
+        )
+
+
 def _exit_code_words(code: int | None) -> str:
     """How a session's program ended, for the director's word of it: its exit code, and for
     any code but 0 that the program may have refused what it was started with (a program
@@ -301,6 +311,9 @@ def _exit_code_words(code: int | None) -> str:
     if code == 0:
         return " (exit code 0)"
     return f" (exit code {code}: its program may have refused what it was started with)"
+
+
+JOB_LIMITS = 0x00000800 | 0x00002000
 
 
 class _Job:
@@ -385,7 +398,11 @@ class _Job:
         if not job:
             return
         limits = Extended()
-        limits.BasicLimitInformation.LimitFlags = 0x00000800  # leave to break away
+        # 0x0800: leave to break away. 0x2000: every process of the job is ended when
+        # the job's last handle closes, which the platform does when the harbour itself
+        # ends however it ends (killed outright among them), so that a session never
+        # outlives the harbour that started it.
+        limits.BasicLimitInformation.LimitFlags = JOB_LIMITS
         # 9: the extended limits
         if not k32.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
             k32.CloseHandle(job)
@@ -426,6 +443,11 @@ class _Job:
             self.handle = None
 
 
+# How long a session that reports itself is waited for its first report before the seat
+# is refused in words (the reader of package 148's second part: without end, before).
+REPORT_WAIT_S = 90.0
+
+
 class Door:
     """The API door or the local runner, started with its own command line as a subprocess
     of the server (package 59, item 3): its output kept for the harbour's pane, a line
@@ -447,18 +469,24 @@ class Door:
         watch: Any = None,
         stdin_text: str = "",
         on_admit: Callable[[], None] | None = None,
+        on_refuse: Callable[[], None] | None = None,
         scratch: Path | None = None,
         first_line: str = "",
     ):
         self.id = ident
         self.kind = kind
         # a session whose program reports itself (`claude_cli.Watch`): each line it writes
-        # is read by the watch and none is shown raw; `on_admit` is called once when its
-        # first report is exactly what was asked, and a refusal stops the session
+        # is read by the watch and none is shown as it came; `on_admit` is called once
+        # when its first report is exactly what was asked; a refusal, then or later, is
+        # final: `on_refuse` is called at once (the game closes to the session before its
+        # process is asked to stop) and the session is stopped
         self.watch = watch
         self._on_admit = on_admit
+        self._on_refuse = on_refuse
         self._admitted = False
         self._refused = False
+        self._watching = threading.Lock()
+        self._report_timer: threading.Timer | None = None
         self.scratch = scratch  # an empty folder made for the session, removed after it
         self.station = station
         self.ship = ship
@@ -521,6 +549,11 @@ class Door:
                 self.proc.stdin.close()
         if first_line:
             self._add(first_line)  # before anything the session says
+        if watch is not None:
+            # a first report that never comes is not waited for without end
+            self._report_timer = threading.Timer(REPORT_WAIT_S, self._no_report)
+            self._report_timer.daemon = True
+            self._report_timer.start()
         self._reader = threading.Thread(target=self._read, daemon=True)
         self._reader.start()
         # what the session's program started is ended when the program itself ends, and
@@ -554,18 +587,43 @@ class Door:
     def _watched(self, line: str) -> None:
         """A line of a session that reports itself: what the watch makes of it is shown,
         never the line as it came. The first report admits the seat or refuses it; a
-        refusal, then or later, is said in the pane and the session is stopped."""
-        for shown in self.watch.line(line):
-            self._add(shown)
-        if self.watch.admitted and not self._admitted:
+        refusal, then or later, is final. A line the watch cannot read, for whatever
+        reason, is a refusal: the reading fails shut."""
+        with self._watching:
+            if self._refused:
+                return  # nothing is read after a refusal, and nothing admits after one
+            try:
+                shown = self.watch.line(line)
+            except Exception:
+                shown = []
+                self.watch.unread()
+            for said in shown:
+                self._add(said)
+            self._judged()
+
+    def _no_report(self) -> None:
+        with self._watching:
+            if self._refused or self.watch.reported or self.code is not None:
+                return
+            self.watch.never_reported(REPORT_WAIT_S)
+            self._judged()
+
+    def _judged(self) -> None:
+        """What the watch has decided, acted on once (the watch's lock held): the refusal
+        is looked at before the admission, so that no seat is admitted that was refused."""
+        if self.watch.refusal:
+            self._refused = True
+            if self._on_refuse is not None:
+                # the game closes to the session now, and does not wait for its process
+                with contextlib.suppress(Exception):
+                    self._on_refuse()
+            self._add(f"== The seat is refused and the session stopped: {self.watch.refusal} ==")
+            # off this thread: a stop waits for this reader
+            threading.Thread(target=self.stop, daemon=True).start()
+        elif self.watch.admitted and not self._admitted:
             self._admitted = True
             if self._on_admit is not None:
                 self._on_admit()
-        if self.watch.refusal and not self._refused:
-            self._refused = True
-            self._add(f"== The seat is refused and the session stopped: {self.watch.refusal}. ==")
-            # off this thread: a stop waits for this reader
-            threading.Thread(target=self.stop, daemon=True).start()
 
     def _close(self, code: int) -> None:
         """Her closing line and then her exit code, once: the code after the line, never
@@ -579,6 +637,8 @@ class Door:
                 f"{'stopped from the harbour' if self.stopped else why}. =="
             )
             self.code = code
+        if self._report_timer is not None:
+            self._report_timer.cancel()
         if self.scratch is not None:
             # the empty folder made for the session; what cannot be removed yet is left
             shutil.rmtree(self.scratch, ignore_errors=True)
@@ -899,10 +959,24 @@ class Harbour:
         s, _ = self.settings_or_defaults()
         return str(((s.get("doors") or {}).get("api") or {}).get("model") or "")
 
+    def _program_set(self, config: Mapping[str, Any]) -> str:
+        """The door's program as its settings name it. Under a test run a path in the
+        person's own settings file is not taken (`codex.searching`): a harbour a test
+        left at its default settings would otherwise start the program the person
+        installed. A settings file the test itself named is read as ever."""
+        from freesail.agents import codex
+
+        own = settings_mod.settings_path(
+            environ={k: v for k, v in os.environ.items() if k != settings_mod.SETTINGS_ENV}
+        )
+        if not codex.searching() and self.path == own:
+            return ""
+        return str(config["executable"])
+
     def codex_seat_refusal(self) -> str | None:
         from freesail.agents.codex import seat_refusal
 
-        return seat_refusal(self.settings_or_defaults()[0]["doors"]["codex"]["executable"])
+        return seat_refusal(self._program_set(self.settings_or_defaults()[0]["doors"]["codex"]))
 
     # -- what there is -------------------------------------------------------------
 
@@ -1836,7 +1910,7 @@ class Harbour:
 
         settings = self.settings_or_defaults()[0] if seat else self.settings()
         config = settings["doors"]["codex"]
-        cli = codex.executable(config["executable"])
+        cli = codex.executable(self._program_set(config))
         if seat:
             if why := self.codex_seat_refusal():
                 raise HarbourError(why)
@@ -1892,9 +1966,12 @@ class Harbour:
                 "harbour's settings: consent is kept by that name."
             )
         _no_control_characters("model's name", model)
-        cli = claude_cli.executable(config["executable"])
+        if model.startswith("-"):
+            raise HarbourError("A model's name does not begin with a dash.")
+        _no_expansion("model's name", model)
+        cli = claude_cli.executable(self._program_set(config))
         if cli is None:
-            raise HarbourError(claude_cli.not_found_words(config["executable"]))
+            raise HarbourError(claude_cli.not_found_words(self._program_set(config)))
         try:
             import freesail.agents.mcp_server  # noqa: F401  (as `agent_ready`)
         except ImportError as e:
@@ -1958,6 +2035,10 @@ class Harbour:
                 raise HarbourError("Name the station the Claude Code session should join.")
             _no_control_characters("station's name", station)
             _no_control_characters("ship's name", ship)
+            # the names go into the configuration the program reads, which may expand
+            # a variable's name written so
+            _no_expansion("station's name", station)
+            _no_expansion("ship's name", ship)
             if ready is None:
                 ready = self.claude_ready()
             cli, model, env = ready["cli"], ready["model"], dict(ready["env"])
@@ -1975,6 +2056,7 @@ class Harbour:
             if not self.started:
                 raise HarbourError("Start a game first: a door is a client of the game in play.")
             ident = f"d{next(self._ids)}"
+            made: Path | None = None
             if kind == "codex":
                 if seat_number is None:
                     try:
@@ -2011,11 +2093,12 @@ class Harbour:
                     argv = claude_cli.seat_command(
                         cli, ROOT, self.game_url, station, ship, model, harbour_mcp=launch
                     )
-                    scratch = Path(tempfile.mkdtemp(prefix="freesail-seat-"))
+                    scratch = made = Path(tempfile.mkdtemp(prefix="freesail-seat-"))
                     more = {
                         "watch": claude_cli.Watch(model),
                         "stdin_text": claude_cli.seat_words(launch),
                         "on_admit": functools.partial(desk.admit_harbour_mcp, launch),
+                        "on_refuse": functools.partial(desk.close_harbour_mcp, launch),
                         "scratch": scratch,
                         "cwd": scratch,
                     }
@@ -2042,6 +2125,8 @@ class Harbour:
                 # platform will not carry: a NUL) are said in words
                 if launch:
                     desk.close_harbour_mcp(launch)
+                if made is not None:  # the session's empty folder, with no session
+                    shutil.rmtree(made, ignore_errors=True)
                 if isinstance(e, (OSError, ValueError)):
                     raise HarbourError(f"The door could not be started: {e}") from None
                 raise

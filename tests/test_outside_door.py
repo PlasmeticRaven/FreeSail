@@ -2087,5 +2087,14 @@ def test_under_a_test_run_the_program_is_not_searched_for_on_the_path(tmp_path, 
     assert codex.executable("") is None
     assert codex.seat_refusal("") is not None
     assert codex.executable(str(there / name)) == os.path.abspath(there / name)
+    # nor is the door's own variable read under a test run: where a machine sets it, it
+    # names the person's real program (the lead's reader's first road round the guard)
+    monkeypatch.setenv("PATH", str(tmp_path / "no-programs-here"))
+    monkeypatch.setenv("FREESAIL_CODEX_EXECUTABLE", str(there / name))
+    assert codex.executable("") is None and codex.seat_refusal("") is not None
     monkeypatch.setattr(codex, "SEARCH_UNDER_TEST", True)
+    assert codex.executable("") == os.path.abspath(there / name)
+    monkeypatch.delenv("FREESAIL_CODEX_EXECUTABLE")
+    assert codex.executable("") is None
+    monkeypatch.setenv("PATH", str(there))
     assert codex.executable("") == os.path.abspath(there / name)

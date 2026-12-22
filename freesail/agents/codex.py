@@ -91,7 +91,9 @@ def searching() -> bool:
 
 def executable(configured: str = "") -> str | None:
     """Use a native executable on Windows so arguments never go through a shell shim."""
-    named = os.environ.get("FREESAIL_CODEX_EXECUTABLE") or configured
+    # under a test run the machine's own variable is not read either: where a machine
+    # sets it, it names the person's real program
+    named = (os.environ.get("FREESAIL_CODEX_EXECUTABLE") if searching() else "") or configured
     if not named and not searching():
         return None
     path = shutil.which(named or (PROGRAM + ".exe" if os.name == "nt" else PROGRAM))
