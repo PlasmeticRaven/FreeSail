@@ -732,6 +732,45 @@ def test_the_far_course_for_a_port_is_laid_by_the_tracks_and_ends_at_her_anchor(
     assert e.kind == "helm.set" and v.plan == [("to", v.plan[0][1], "the Lizard")]
 
 
+def test_fault_135_a_far_course_for_the_port_she_lies_in_comes_to_an_anchor_where_she_lies():
+    """Fault 135, the far order (the lead's ruling of 18 December, 22:34 UTC): a ship at far
+    detail lying in Carrick Road, where the Fly lies, ordered `shape a course for Falmouth`
+    is arrived there (`Planner.arrived`, by her figures from her ship file) and is laid the
+    anchorage alone, not the port's track from the sea whole. OLD (the trunk and f93bb29d):
+    `port_course` handed the planner no figures, and she was laid out past Pendennis Point to
+    49 52 N 5 06 W and back by the outer road."""
+    w = hove_to_world()
+    falmouth = w.ports.find("Falmouth")
+    v, crew = _held_far_cutter(w, "50 09.9 N 5 02.3 W")
+    e = crew.submit("shape a course for Falmouth", actor="the captain")
+    assert e.kind == "helm.set" and "by the tracks" in e.text and e.data["port"] == "falmouth"
+    assert v.plan[-1] == ("anchor", "falmouth"), v.plan
+    names = [leg[2] for leg in v.plan if len(leg) > 2]
+    assert names == ["Carrick Road"], v.plan
+    # no leg farther from the anchorage than she lies
+    here = bearing_and_distance(v.position, falmouth.anchorage.position)[1]
+    assert all(
+        bearing_and_distance(leg[1], falmouth.anchorage.position)[1] <= here
+        for leg in v.plan
+        if leg[0] == "to"
+    ), v.plan
+
+
+def test_fault_135_a_far_course_by_a_way_named_is_sailed_from_the_port_she_lies_in():
+    """A should of the lead's readings of af57885a (21 December), the far order's road: lying
+    in Carrick Road and ordered `shape a course for Falmouth via the Lizard`, she is laid
+    round the mark and in to her anchor. OLD (af57885a): the anchorage alone, while the answer
+    said `via the Lizard`."""
+    w = hove_to_world()
+    v, crew = _held_far_cutter(w, "50 09.9 N 5 02.3 W")
+    e = crew.submit("shape a course for Falmouth via the Lizard", actor="the captain")
+    assert e.kind == "helm.set" and "via the Lizard by the tracks" in e.text, e.text
+    names = [leg[2] for leg in v.plan if len(leg) > 2]
+    assert "5 miles south-south-east of the Lizard" in names, v.plan
+    assert names[-2:] == ["Falmouth outer road", "Carrick Road"], v.plan
+    assert v.plan[-1] == ("anchor", "falmouth"), v.plan
+
+
 def test_a_held_stations_far_body_lies_to_at_the_plans_end_and_is_not_taken_off_the_sea():
     """Package 84, step 4: a far body whose captain's station is held is that station's to
     end, not the sea's: at the plan's last mark she lies to, said once in her log

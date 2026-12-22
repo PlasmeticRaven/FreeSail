@@ -196,7 +196,365 @@ def test_the_planner_joins_the_ports_tracks_and_the_common_track_by_the_iroise()
     assert C.plain_position(Position(48.275, -4.8)) == "48 16.5 N 4 48.0 W"
 
 
+def _channel(region: str, lat: float, lon: float):
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 10, 0),
+        wind_from_deg=270.0,
+        wind_speed_kn=12.0,
+        gustiness=0.0,
+        variability=0.0,
+        position={"lat_deg": lat, "lon_deg": lon},
+        region=region,
+        ports=[],
+    )
+    return make_world(7, FRIGATE, sc)
+
+
+def _way(w, start: Position, end: Position) -> tuple[list[str], str]:
+    """The marks the headland search lays between two points, and what the land's guard says
+    of the way by them."""
+    from freesail.world.ships import land_crossing
+
+    marks = C.Planner(w)._round_headland(start, end)
+    plan = [("to", p, words) for words, p in marks] + [("to", end, "the goal")]
+    return [m[0] for m in marks], land_crossing(w, start, plan)
+
+
+@pytest.mark.parametrize(
+    "region, start, end, marks, refused",
+    [
+        # off Portland Bill: the guard passed the old plan, and she would have sailed it
+        pytest.param(
+            "channel-east",
+            (50.5, 0.04),
+            (50.52, -2.4),
+            ["50 28.1 N 2 28.4 W"],
+            "",
+            id="sailed to and fro off Portland Bill",
+        ),
+        # off the Penmarks: refused by the leg between the two marks, and the first serves
+        pytest.param(
+            "biscay-north",
+            (46.84, -3.34),
+            (47.99, -4.84),
+            ["48 01.3 N 4 46.6 W"],
+            "",
+            id="refused though the first mark serves",
+        ),
+        # Cornwall between: no mark serves, each is laid once, and the refusal stands
+        pytest.param(
+            "channel-west",
+            (49.26, -4.26),
+            (50.45, -5.35),
+            ["50 05.8 N 5 03.0 W", "50 06.4 N 5 00.5 W"],
+            "crosses the land on the leg to the goal",
+            id="Cornwall in the way",
+        ),
+        # the two marks off Beniguet of the chart session's case, on the trunk's own chart: the
+        # way to Morlaix's first mark from the Iroise. The leg to the first crosses the isle's
+        # bank, which the search never tries (carried fault 170), so she is refused still
+        pytest.param(
+            "channel-west",
+            (48.0, -5.6),
+            (48.75, -(3 + 52.8 / 60)),
+            ["48 22.4 N 4 51.6 W", "48 21.2 N 4 52.7 W"],
+            "crosses the land on the leg to 48 22.4 N 4 51.6 W",
+            id="Beniguet, bound for Morlaix",
+        ),
+    ],
+)
+def test_fault_168_the_headland_search_does_not_go_to_and_fro(region, start, end, marks, refused):
+    """Carried fault 168 (the chart session, 21 December): the search for a way round a
+    headland stopped when a mark repeated at once and not when two alternated, so it laid the
+    same two three times over and kept all six. Four places on the trunk's own chart. OLD:
+    two marks in turn, three times over."""
+    w = _channel(region, *start)
+    assert _way(w, Position(*start), Position(*end)) == (marks, refused)
+
+
+def test_fault_168_the_frigate_off_the_lizard_bound_among_the_rocks_of_beniguet():
+    """The case that found the fault, kept on purpose: the goal truths 7-355, 7-356 and 7-366
+    had, 48 20 N 4 50 W, from 49 48 N 5 18 W. On the trunk's chart of 21 December the search
+    stopped here by chance, its one mark coming at once again; with the soundings taken to the
+    datum it went to and fro between two, one of them behind Beniguet, and she was refused at
+    her making. By any chart no mark is laid twice, and she has a way that keeps off the land."""
+    w = world_at(49.8, -5.3)
+    marks, refused = _way(w, Position(49.8, -5.3), Position(48 + 20 / 60, -(4 + 50 / 60)))
+    assert marks and len(set(marks)) == len(marks), marks
+    assert refused == "", (marks, refused)
+
+
 # -- the captain holds the ship on an intent alone ---------------------------------------
+
+
+# -- fault 135: a ship that has arrived in her destination port ---------------------------
+
+CARRICK_BRIG = Position(50 + 9.5 / 60, -(5 + 2.5 / 60))  # test_ports' stranger, 50 09.5 N 5 02.5 W
+FLY_LIES = Position(50 + 9.9 / 60, -(5 + 2.3 / 60))  # test_ship_changed's Fly, 50 09.9 N 5 02.3 W
+FLY = (
+    'ship: a merchant brig "Fly" of Britain at 50 09.9 N 5 02.3 W, bound for Falmouth, '
+    "intent: bound for Falmouth"
+)
+
+
+def _nm(a: Position, b: Position) -> float:
+    from freesail import units
+    from freesail.world.geo import bearing_and_distance
+
+    return bearing_and_distance(a, b)[1] / units.NAUTICAL_MILE
+
+
+def _falmouth_plan(at: Position, departing: str = "", figures="hers"):
+    """Her plan bound for Falmouth from `at`, with the schooner's figures for her berth
+    (`figures="hers"`), none (`None`), or those given."""
+    from freesail.world.regimes import figures_of_ship
+
+    w = world_at(at.lat_deg, at.lon_deg)
+    port = w.dealings.ports["falmouth"]
+    intent = C.read_intent(w, "bound for Falmouth")
+    fig = figures_of_ship(w.ship) if figures == "hers" else figures
+    planner = C.Planner(w)
+    return port, planner.legs_for(intent, at, departing, fig), planner.arrived(port, at, fig)
+
+
+FALMOUTH_FROM_SEA = ["49 52 N 5 06 W", "50 00 N 4 57 W", "Falmouth outer road", "Carrick Road"]
+
+
+def _the_trunks_plan(words: list[str]) -> None:
+    """The plan as it always was: to sea by the Lizard's point and in by the outer road."""
+    assert words[-4:] == FALMOUTH_FROM_SEA
+    assert len(words) > 4  # a leg to seaward before the from-sea track
+
+
+@pytest.mark.parametrize("where", ["the stranger", "the Fly"])
+def test_fault_135_a_ship_arrived_in_carrick_road_is_planned_the_anchorage_alone(where):
+    """Fault 135 (the chart session, 18 December; the lead's ruling of 18 December, 16:28,
+    condition A): a ship bound for Falmouth with no departure, inside the anchorage's own
+    ground (the half mile at which the arrival's anchorage leg counts as reached) and in
+    water fit for her where she lies, has arrived: her plan is Carrick Road alone, and she
+    comes to an anchor where she lies. The trunk's planner sailed her out by the Lizard's
+    point and back by the outer road."""
+    at = CARRICK_BRIG if where == "the stranger" else FLY_LIES
+    port, legs, arrived = _falmouth_plan(at)
+    assert _nm(at, port.anchorage.position) <= 0.5
+    assert arrived
+    assert [(lg.words, lg.kind, lg.reached_nm, lg.port) for lg in legs] == [
+        ("Carrick Road", "anchorage", 0.5, "falmouth")
+    ]
+
+
+def test_fault_135_the_anchorage_ground_is_the_anchorage_legs_own_reached_distance():
+    """The measure of A is the world's own: the inner track's anchorage leg, reached within
+    half a mile (`Planner._port_track`), is the leg an arrived ship is given."""
+    w = world_at(CARRICK_BRIG.lat_deg, CARRICK_BRIG.lon_deg)
+    port = w.dealings.ports["falmouth"]
+    planner = C.Planner(w)
+    inner = planner._port_track(port, "in")
+    assert inner[-1].kind == "anchorage" and inner[-1].reached_nm == 0.5
+    assert planner._anchorage_leg(port) == inner[-1]
+
+
+@pytest.mark.parametrize("side", ["within", "without"])
+def test_fault_135_the_edge_of_the_rule_is_half_a_mile_from_the_anchorage(side):
+    """The rule's edge from both sides, on the line from Carrick Road toward the outer
+    road: twenty yards inside the half mile she has arrived; twenty yards outside it the
+    plan is the trunk's, out by the Lizard's point and in (no direct joining: condition B
+    is dropped, the lead's ruling, item 2)."""
+    from freesail.world.geo import bearing_and_distance
+
+    w = world_at(CARRICK_BRIG.lat_deg, CARRICK_BRIG.lon_deg)
+    port = w.dealings.ports["falmouth"]
+    toward, _ = bearing_and_distance(port.anchorage.position, port.outer_road.position)
+    nm = 0.5 - 0.01 if side == "within" else 0.5 + 0.01
+    at = destination(port.anchorage.position, toward, nm * 1852.0)
+    _, legs, arrived = _falmouth_plan(at)
+    words = [lg.words for lg in legs]
+    if side == "within":
+        assert arrived and words == ["Carrick Road"]
+    else:
+        assert not arrived
+        _the_trunks_plan(words)
+
+
+def test_fault_135_land_between_her_and_the_anchorage_is_not_arrived():
+    """The lead's list of 18 December, 22:46 UTC (MAY 1): "arrived" is a straight half mile,
+    and a ship within it across a point of land is not arrived; the plan is as it was. At
+    Bougie, a third of a mile east of the anchorage's mark (bearing 100), in water fit for a
+    brig and in the half mile, the line to the mark crosses the cape: not arrived. Without
+    the land's test she was planned the anchorage alone, across the cape."""
+    from freesail.world.regimes import BerthFigures
+
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 10, 0),
+        wind_from_deg=270.0,
+        wind_speed_kn=14.0,
+        gustiness=0.0,
+        variability=0.0,
+        position={"lat_deg": 36.75513, "lon_deg": 5.10825},
+        region="sardinian-sea",
+        ports=["bougie"],
+    )
+    w = make_world(7, SCHOONER, sc)
+    port = w.dealings.ports["bougie"]
+    at = Position(36.75513, 5.10825)
+    brig = BerthFigures(draught_m=3.5, length_m=26.8, cable_m=219.456)
+    planner = C.Planner(w)
+    mark = planner._anchorage_leg(port).position
+    assert _nm(at, mark) <= 0.5
+    shore = w.chart.line_shore(at, mark, 0.0)
+    assert shore is not None and shore[2]  # the cape lies between
+    assert not planner.arrived(port, at, brig)
+    legs = planner.legs_for(C.read_intent(w, "bound for Bougie"), at, "", brig)
+    assert not planner.found_arrived and len(legs) > 1, [lg.words for lg in legs]
+
+
+def test_fault_135_without_her_figures_her_water_is_unknown_and_the_plan_is_the_trunks():
+    """A caller that gives the planner no figures of hers (a far brain, the passage laid
+    by `ships.plan_for`) is given the plan as it always was: nothing is known of the water
+    she lies in."""
+    _, legs, arrived = _falmouth_plan(CARRICK_BRIG, figures=None)
+    assert not arrived
+    _the_trunks_plan([lg.words for lg in legs])
+
+
+def test_fault_135_water_not_fit_for_her_where_she_lies_is_not_arrived():
+    """Condition A's second half: where the chart gives her less than a fathom under her
+    keel over her swinging circle at low water (`regimes.floats_on_her_circle`, the rule
+    her berth is laid by), she has not arrived. A hull drawing twenty fathoms, by her
+    planted figures, in Carrick Road's water; the plan is the trunk's."""
+    from freesail.world.regimes import BerthFigures
+
+    deep = BerthFigures(draught_m=36.6, length_m=30.0, cable_m=180.0)
+    _, legs, arrived = _falmouth_plan(CARRICK_BRIG, figures=deep)
+    assert not arrived
+    _the_trunks_plan([lg.words for lg in legs])
+
+
+def test_fault_135_a_way_named_is_kept_by_a_ship_that_has_arrived():
+    """A should of the lead's readings of af57885a (21 December): a schooner lying in Carrick
+    Road, arrived there by every measure of the rule, `bound for Falmouth via the Lizard` is
+    sailed round her mark and in, the plan as it always was. OLD (af57885a): Carrick Road
+    alone, the mark her orders named dropped without a word."""
+    from freesail.world.regimes import figures_of_ship
+
+    w = world_at(FLY_LIES.lat_deg, FLY_LIES.lon_deg)
+    port, fig = w.dealings.ports["falmouth"], figures_of_ship(w.ship)
+    planner = C.Planner(w)
+    assert planner.arrived(port, FLY_LIES, fig)
+    named = C.read_intent(w, "bound for Falmouth via the Lizard")
+    assert named.via == ("the Lizard",)
+    legs = planner.legs_for(named, FLY_LIES, "", fig)
+    assert not planner.found_arrived
+    assert [lg.words for lg in legs if lg.kind == "via"] == [
+        "5 miles south-south-east of the Lizard"
+    ]
+    assert [lg.words for lg in legs][-4:] == FALMOUTH_FROM_SEA
+    assert legs == planner.legs_for(named, FLY_LIES, "", None)
+    # the same words without the way: arrived, the anchorage alone
+    plain = planner.legs_for(C.read_intent(w, "bound for Falmouth"), FLY_LIES, "", fig)
+    assert planner.found_arrived and [lg.words for lg in plain] == ["Carrick Road"]
+
+
+@pytest.mark.parametrize("raised", [OSError, AttributeError, TypeError, ValueError, KeyError])
+def test_fault_135_figures_that_cannot_be_read_are_unknown_to_both_who_ask(monkeypatch, raised):
+    """The near captain and the far brain take the same failures as her figures unknown (the
+    lead's readings of af57885a: the near captain's list wanted OSError and KeyError)."""
+    from types import SimpleNamespace
+
+    from freesail.world import brains, regimes
+
+    def unread(*_a, **_k):
+        raise raised("her figures")
+
+    w = world_at(FLY_LIES.lat_deg, FLY_LIES.lon_deg)
+    captain = C.Captain(w, "bound for Falmouth")
+    assert captain._berth_figures() is not None
+    monkeypatch.setattr(regimes, "figures_of_ship", unread)
+    monkeypatch.setattr(regimes, "figures_of_file", unread)
+    assert captain._berth_figures() is None
+    assert brains.berth_figures_of(SimpleNamespace(ship_file=SCHOONER)) is None
+
+
+def test_fault_135_a_ship_given_her_departure_is_planned_as_before():
+    """`departing` is unchanged: a ship given her departure from Falmouth, bound for
+    Falmouth, sails the port's track to sea and back in as before."""
+    _, legs, arrived = _falmouth_plan(CARRICK_BRIG, departing="falmouth")
+    words = [lg.words for lg in legs]
+    assert words[0] == "Falmouth outer road" and legs[0].kind == "out"
+    assert words[-4:] == FALMOUTH_FROM_SEA
+
+
+def test_fault_135_a_ship_a_mile_outside_the_outer_road_sails_the_from_sea_track_as_before():
+    """A ship a mile outside the outer road, bound for Falmouth, is planned as before: the
+    from-sea track whole, the road where the tide is waited for, and the inner track."""
+    w = world_at(CARRICK_BRIG.lat_deg, CARRICK_BRIG.lon_deg)
+    port = w.dealings.ports["falmouth"]
+    from freesail.world.geo import bearing_and_distance
+
+    away, _ = bearing_and_distance(port.anchorage.position, port.outer_road.position)
+    at = destination(port.outer_road.position, away, 1852.0)
+    _, legs, arrived = _falmouth_plan(at)
+    assert not arrived
+    assert [lg.words for lg in legs][-4:] == FALMOUTH_FROM_SEA
+    assert [lg.kind for lg in legs][-2:] == ["road", "anchorage"]
+
+
+def _the_fly(wind: float):
+    """The Fly put where test_ship_changed puts her, two cables off the Amazon at anchor in
+    Carrick Road, bound for Falmouth, in the wind given (the Fly's own is 225, 12 knots)."""
+    from tests.test_ports import CARRICK_ROAD, at_anchor_in
+    from tests.test_ship_changed import _wo
+
+    w = at_anchor_in(CARRICK_ROAD, wind=wind)
+    _wo(w, FLY)
+    return w, w.sea_vessels.find("Fly")
+
+
+@pytest.mark.parametrize("wind", [225.0, 135.0, 0.0])
+def test_fault_135_a_brig_where_the_fly_lies_comes_to_an_anchor_where_she_lies(wind):
+    """Condition A sailed: the brig where the Fly lies, in the Fly's wind and in two others,
+    is planned Carrick Road alone, comes to an anchor within the anchorage's half mile of
+    where she lay when her captain planned, is brought up, and takes the ground nowhere."""
+    w, fly = _the_fly(wind)
+    lay = None
+    while w.clock.tick < 2400:
+        w.run(10)
+        hull = w.hulls.get(str(fly.id))
+        if lay is None and hull is not None and any(x.kind == "captain.plan" for x in hull.log):
+            lay = fly.position
+    hull = w.hulls[str(fly.id)]
+    plans = [x.text for x in hull.log if x.kind == "captain.plan"]
+    assert plans and plans[0].endswith("plan for bound for Falmouth: Carrick Road."), plans
+    # where she lies, in the second her captain plans: no course shaped for the mark, the
+    # order to come to an anchor given with the plan (the lead's reader, 18 December: with
+    # the arrived branch's `_leg_reached` taken out she shaped for the mark and anchored a
+    # tick later, and nothing here told the two apart)
+    planned = next(x.tick for x in hull.log if x.kind == "captain.plan")
+    ordered = [
+        x.tick for x in hull.log if x.kind == "order.accepted" and "coming to an anchor" in x.text
+    ]
+    assert ordered and ordered[0] == planned, (planned, ordered)
+    assert not [x.text for x in hull.log if x.kind == "helm.set" and "Carrick Road" in x.text]
+    anchored = [x for x in hull.log if x.kind == "ship.anchored"]
+    assert anchored and any(x.kind == "ship.brought_up" for x in hull.log)
+    assert not [x.text for x in hull.log if x.kind == "ship.aground"]
+    assert _nm(lay, fly.position) <= 0.5
+
+
+def test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor():
+    """The failure that stopped the mend's first hash (the push check on 3f1a709e): the Fly
+    as test_ship_changed takes her up, the player's boat pulling for her, planned from a
+    fifth of a mile off Carrick Road's mark, wore at tick 1084 to fetch it and struck the
+    Lugo rock at 1141. She comes to an anchor where she lies and is brought up."""
+    from tests.test_ship_changed import fly_given_at_falmouth
+
+    w, fly = fly_given_at_falmouth()
+    assert w.submit("go to the boat").kind == "person.aboard"
+    assert w.submit("come alongside the Fly").kind == "boat.alongside"
+    w.run(2400 - w.clock.tick)
+    hull = w.hulls[str(fly.id)]
+    assert not [x.text for x in hull.log if x.kind == "ship.aground"]
+    assert any(x.kind == "ship.brought_up" for x in hull.log)
 
 
 @pytest.fixture(scope="module")
