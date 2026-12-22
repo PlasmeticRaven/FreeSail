@@ -32,8 +32,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SKIP = ("ship.leeway", "clock.bell")
 
 
-def heave_to_record(name: str) -> dict[str, Any]:
-    """The file's heave-to at the guard's wind, as the guard holds it."""
+def heave_to_record(name: str, settle_s: int = 1800, run_s: int = 900) -> dict[str, Any]:
+    """The file's heave-to at the guard's wind, as the guard holds it: settled `settle_s` and ten
+    minutes trimmed, then hove to and run `run_s` (the trimmed case below settles ten minutes)."""
     scenario = Scenario(
         wind_from_deg=0.0,
         wind_speed_kn=15.0,
@@ -46,7 +47,7 @@ def heave_to_record(name: str) -> dict[str, Any]:
     world = make_world(7, str(ROOT / "data" / "ships" / f"{name}.yaml"), scenario)
     for order in ("call all hands", "set plain sail", "brace sharp up on the starboard tack"):
         world.submit(order)
-    world.run(1800)
+    world.run(settle_s)
     for i in range(600):
         if i % 120 == 0:
             world.submit("trim sails")
@@ -54,7 +55,7 @@ def heave_to_record(name: str) -> dict[str, Any]:
     n0 = len(world.log.all())
     world.submit("heave to")
     t0 = world.log.all()[n0].tick
-    world.run(900)
+    world.run(run_s)
     said = [e for e in world.log.all()[n0:] if e.kind not in SKIP]
     ship = world.ship
     record = ship.extra.get("hove_to")
@@ -1210,3 +1211,61 @@ def test_each_of_todays_files_heave_to_is_said_as_it_was(name):
     now = heave_to_record(name)
     assert now["lines"] == held["lines"]
     assert now == held
+
+
+# The guard trimmed for the fast tier (the lead's nudge 259, item (d)): the test above is slow, so
+# a push's check would not see another rig's "Hove to" said late. Two rigs, a square rig manned by
+# her after braces and a vessel of one mast, each settled ten minutes and ten more trimmed, hove to
+# and run five minutes: every line with its tick from the order, and the yards she lies by.
+# Measured on the words' hash's tree (2.6 and 1.2 s beside a run of the slow tier on four workers).
+TRIMMED_LINES: dict[str, tuple[tuple[tuple[int, str, str], ...], tuple[str, ...]]] = {
+    "brig": (
+        (
+            (0, "order.accepted", "Order: heave to."),
+            (1, "evolution.step", "Hauled up the courses; eased off the spanker sheet."),
+            (1, "evolution.step", "Clewed up the fore topgallant."),
+            (
+                1,
+                "evolution.step",
+                "Braced the main topsail aback; braced up the other yards; hauled aft the head "
+                "sheets; helm a-lee.",
+            ),
+            (1, "evolution.started", "Hands to the after braces; heave to."),
+            (
+                139,
+                "ship.hove_to",
+                "Hove to on the starboard tack, main topsail to the mast, helm a-lee.",
+            ),
+        ),
+        ("main.yard", "main.topsail.yard", "main.topgallant.yard", "main.royal.yard"),
+    ),
+    "cutter": (
+        (
+            (0, "order.accepted", "Order: heave to."),
+            (
+                1,
+                "evolution.step",
+                "Hauled flat aft the mainsail sheet; the foresail sheet to windward; braced the "
+                "topsail aback; helm a-lee.",
+            ),
+            (1, "evolution.started", "Hands to the braces; heave to."),
+            (
+                140,
+                "ship.hove_to",
+                "Hove to on the starboard tack, topsail to the mast, helm a-lee.",
+            ),
+        ),
+        ("square_sail.yard", "topsail.yard", "topgallant.yard"),
+    ),
+}
+
+
+@pytest.mark.parametrize("name", sorted(TRIMMED_LINES))
+def test_a_trimmed_heave_to_of_two_rigs_is_said_at_its_tick(name):
+    """The brig and the cutter hove to from a ten-minute settle: every line at its tick from the
+    order, "Hove to" among them, and the yards she lies by. A change that says another rig's
+    "Hove to" late fails here, in the fast tier."""
+    lines, yards = TRIMMED_LINES[name]
+    now = heave_to_record(name, settle_s=600, run_s=300)
+    assert now["lines"] == lines
+    assert now["hove_to"] is not None and now["hove_to"]["yards"] == yards
