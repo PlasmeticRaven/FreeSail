@@ -8,7 +8,7 @@ Each lesson gives the duty; the rule of the period with its source; the orders i
 python -m freesail.ui.console --scenario data/scenarios/lesson-landfall.yaml
 ```
 
-and type the orders at the minutes given; `tools/lesson_run.py` gives them for you and prints the log, and at another seed, or another minute, the lines are other lines. As everywhere in this book, a block of orders is checked against the frigate off the Lizard at ten in the forenoon (the README says how), so an order a lesson gives at sunrise or at anchor, which that ship refuses at that hour, is shown `# rejected:` and the text says when it is taken.
+and type the orders at the minutes given; `tools/lesson_run.py` gives them for you and prints the log, and at another seed, or another minute, the lines are other lines. As everywhere in this book, a block of orders is checked against the frigate off the Lizard at ten in the forenoon, or off Falmouth where the block says `road` (the README says how), so an order a lesson gives at sunrise, which that ship refuses at that hour, is shown `# rejected:` and the text says when it is taken.
 
 ## 1. A landfall on one headland
 
@@ -182,7 +182,7 @@ and she filled away a few minutes later steering where the fill-away left her, n
 
 **The rule.** "Lying at anchor in a tideway, a vessel will ride to the wind or tide whichever is the stronger" (Luce 1866, ch. XXI, 'Getting under way in a Tideway'), and swings at every turn of the tide; Luce's chapters on anchoring and mooring (ch. XXXIV, XXXV) have the scope veered to the weather and the berth. Come to with her way off, head to the stream, sounding as she goes in. In the game, `let go the best bower` lets it go where she is and **veers five times the depth by itself**; `veer to <n> fathoms` and `heave in to <n> fathoms` act on **the anchor she rides by**, and so does `weigh` said alone ([chapter 13](13-the-tide-and-the-anchor.md)); name the other anchor when you mean it. In a narrow berth keep the scope short, so that her swinging circle stays small: a model officer wrote that one in its journal.
 
-```orders frigate plain-sail
+```orders frigate plain-sail road
 standing order "the lead": every 5 minutes then heave the lead
 heave to
 let go the best bower
@@ -227,9 +227,12 @@ take in the topgallant sails
 reef the topsails
 standing order "the land": at land ahead then tack ship
 tack ship
-wear ship
 the nearest land
+# or, if she misses stays
+wear ship
 ```
+
+`wear ship` takes the place of `tack ship` alone, when she has missed stays; the rest is given as before.
 
 **The run** (`data/scenarios/lesson-lee-shore.yaml`, seed 7): the frigate twelve miles south of the Nare Head at eight in the evening of 14 June, a fresh southerly blowing straight on the coast between the Lizard and the Deadman. Braced up, the topgallants taken in and the topsails reefed before dark, a night order to go about at the lookout's warning of land, `wear ship` ready if she missed stays, and a board of two hours each way:
 

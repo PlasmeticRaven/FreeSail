@@ -28,6 +28,9 @@
   </span>
   <span id="status" class="bad">connecting</span>
 </header>
+<!-- the clock held by a fault in the game (carried fault 205): the game's own words of it,
+     kept above the page while it holds -->
+<div id="clock-fault" class="clock-fault" role="alert" hidden></div>
 
 <main>
   <section id="log-panel" class="panel">
@@ -71,9 +74,10 @@
   </section>
 
   <section id="ship-panel" class="panel">
-    <div class="panel-head"><span>Ship</span><span class="hint">[ and ] turn the view; \ returns to leeward</span></div>
+    <div class="panel-head"><span>Ship</span><span class="hint">[ and ] turn the view; \ returns to leeward<button id="btn-view-eye" type="button" hidden>fixed view</button><button id="btn-view-lock" type="button" aria-pressed="false" hidden>hold bearing</button></span></div>
     <div id="ship-caption" class="caption-band" hidden></div>
     <div id="ship-notice" class="ship-notice" role="status" hidden></div>
+    <div id="ship-orbit-words" class="ship-notice" hidden></div>
     <svg id="ship-view" class="ship-view" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="the ship, drawn from her part graph"></svg>
     <canvas id="ship-gl" class="ship-gl" hidden></canvas>
   </section>
@@ -142,6 +146,7 @@
 <script src="/client/projection.js"></script>
 <script src="/client/shipview.js"></script>
 <script src="/client/shipgl.js"></script>
+<script src="/client/scene.js"></script>
 <script src="/client/log.js"></script>
 <script src="/client/instruments.js"></script>
 <script src="/client/map.js"></script>

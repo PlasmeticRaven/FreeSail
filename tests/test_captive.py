@@ -51,7 +51,7 @@ def _scenario(position: dict | None = None) -> Scenario:
 def _struck_to_a_crewed_frigate(
     seed: int = 7,
     position: dict | None = None,
-    her_goal: str = "bound for 48 20 N 4 50 W",
+    her_goal: str = "bound for 48 15 N 4 50 W",
     fired_on_her: bool = False,
 ):
     """The player's frigate at quarters with a French frigate crewed ten metres off her beam,
