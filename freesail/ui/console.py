@@ -935,13 +935,20 @@ class Console(FaultKeeper):
             for line in refused.report.words:
                 self._print(line)
             return
-        self.running = False
-        self._detach()
-        self._view = RollupView()
         self._print(f"Replaying {path} to tick {data['end_tick']}...")
         from freesail.api.session import ship_factory
 
-        self.world = replay_mod.replay(data, ship_factory, road=report.road)
+        try:
+            world = replay_mod.replay(data, ship_factory, road=report.road)
+        except replay_mod.ReplayStopped as e:
+            for line in fault_mod.load_stopped(e.world, path, replay_anyway):
+                self._print(line)
+            self._print("The game in hand is as it was.")
+            return
+        self.running = False
+        self._detach()
+        self._view = RollupView()
+        self.world = world
         self._let_go_of_fault()
         # where the replay parted from the play, said here as at every load (package 138)
         report.words += replay_mod.after_replay_words(data, report, self.world)
@@ -1141,7 +1148,8 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
     """The World a driver starts with, from its command line (shared with the server):
     `--load SAVE` takes a save up at its last tick, from its checkpoint or by a replay
     (`core.replay.load_report`, whose report is left on the World as `load_report` for
-    `loaded_words`; a replay refused stops the driver with the words); `--scenario FILE`
+    `loaded_words`; a replay refused, or stopped by a fault in the game, stops the driver with
+    the words); `--scenario FILE`
     builds the scenario's
     world (the orders it names are given by the caller, after the watcher is stationed);
     otherwise the ship, the seed, `--wind` and `--heading`. Returns the World and the
@@ -1163,6 +1171,10 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             )
         except replay_mod.ReplayRefused as refused:
             raise SystemExit("\n".join(refused.report.words)) from None
+        except replay_mod.ReplayStopped as e:
+            anyway = bool(getattr(args, "replay_anyway", False))
+            said = fault_mod.load_stopped(e.world, args.load, anyway)
+            raise SystemExit("\n".join(said)) from None
         except ValueError as e:
             raise SystemExit(str(e)) from None
         if report.how == "replay":

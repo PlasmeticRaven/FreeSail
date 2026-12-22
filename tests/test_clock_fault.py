@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import io
 import json
+import re
+import shlex
 import sys
 import threading
 import time
@@ -1013,3 +1015,87 @@ def test_the_terminal_door_says_it_saves_and_ends(monkeypatch, tmp_path, capsys)
         assert repl_mod.main([*common, "--max-ticks", "90"]) == repl_mod.EXIT_STOPPED
     assert "== The clock is stopped (from the game) ==" in out.getvalue()
     assert replay.load_file(save)["end_tick"] == 30 and path.exists()
+
+
+# ---------------------------------------------------------------------------
+# A load whose replay meets the fault
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def broken_save(monkeypatch, tmp_path):
+    """A save of two minutes, no checkpoint beside it, whose tick 91 raises in any World."""
+    w = frigate_world()
+    w.submit("set the jib")
+    w.run(120)
+    (tmp_path / "saves").mkdir()
+    monkeypatch.chdir(tmp_path)
+    path = replay.save_to_file(w, tmp_path / "saves" / "the game.json", checkpoint=False)
+    _breaks_at(monkeypatch, 91)
+    return path
+
+
+def _load_words_hold(said: str) -> None:
+    """The words of a load stopped at tick 91: the second in them, the fault's file beside the
+    save, no Python's own; and the line they give, typed as it is given, takes the game up."""
+    from freesail.ui import console, server
+
+    when = "Morning watch (04:01), 1 June 1805"
+    assert f"stops its replay at tick 91, the second after {when}." in said
+    assert "Load it with --until 90 " in said and "Traceback" not in said and SAID not in said
+    path = Path("saves/freesail-fault-seed7-tick91-loading.txt")
+    assert f"What went wrong is written in {path.as_posix()}." in said
+    page = path.read_text(encoding="utf-8")
+    assert "load the game.json, whose replay met it" in page and f"Broken: {SAID}" in page
+    line = re.search(r"At the command line: py -m freesail (.*)$", said, re.M).group(1)
+    args = server.server_parser().parse_args(shlex.split(line))
+    world, _ = console.start_world(args)
+    clean = frigate_world()
+    clean.submit("set the jib")
+    clean.run(90)
+    assert world.fault is None and world.clock.tick == 90
+    assert world.log.digest() == clean.log.digest()
+
+
+def test_a_start_whose_load_meets_a_fault_says_which_second_and_the_line_round_it(broken_save):
+    from freesail.ui import console, server
+
+    for flags in ([], ["--replay-anyway"]):
+        args = server.server_parser().parse_args(["--load", str(broken_save), *flags])
+        with pytest.raises(SystemExit) as stopped:
+            console.start_world(args)
+        _load_words_hold(str(stopped.value))
+        assert ("--until 90 --replay-anyway" in str(stopped.value)) == bool(flags)
+    with pytest.raises(SystemExit) as stopped:
+        repl_mod.open_world(str(broken_save), 7)  # the terminal's door
+    _load_words_hold(str(stopped.value))
+
+
+def test_the_consoles_replay_of_a_broken_save_keeps_the_game_in_hand(broken_save):
+    w = frigate_world(8)
+    c = Console(w, out=io.StringIO())
+    c.handle_line("tick 10")
+    c.handle_line("go")
+    c._replay(str(broken_save))
+    said = c.out.getvalue()
+    _load_words_hold(said)
+    assert said.rstrip().endswith("The game in hand is as it was.")
+    assert c.world is w and c.running and c.fault is None and w.fault is None
+    c.handle_line("tick 2")
+    c.handle_line("set the jib")
+    assert w.clock.tick == 12 and "set the jib" in c.out.getvalue()[len(said) :]
+
+
+def test_the_harbours_load_of_a_broken_save_keeps_the_game_in_hand(broken_save, tmp_path):
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from test_harbour import PageClient, Port
+
+    port = Port(tmp_path)
+    with PageClient(port.app) as client:
+        assert client.post("/api/harbour/start", json={"ship": FRIGATE, "seed": 8}).is_success
+        world = port.driver.world
+        r = client.post("/api/harbour/start", json={"load": "the game.json"})
+        assert r.is_error
+        _load_words_hold(r.json()["detail"])
+        assert port.driver.world is world and world.fault is None and port.driver.fault is None

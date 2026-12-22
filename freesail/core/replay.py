@@ -465,7 +465,10 @@ def replay(
                 give_placed()
             if world.clock.tick >= stop:
                 break
-            world.tick()
+            try:
+                world.tick()
+            except Exception as e:
+                raise ReplayStopped(world) from e
             if on_tick is not None and on_tick(world):
                 break
 
@@ -1050,6 +1053,16 @@ NOT_ASKED = "this door replays a save from its journal and reads no checkpoint"
 # why a load to a tick reads no checkpoint (`LoadReport.checkpoint`); said after "since" in
 # the loader's words by `_why_words`
 UNTIL_WHY = "not read: the game is replayed to tick {tick}, short of its end"
+
+
+class ReplayStopped(ValueError):
+    """A replay whose tick could not be finished: a fault in the game (`core.fault`), which has
+    stopped the clock of the World it was making (`world`). A door says so in words that name
+    the second and the way round it (`fault.load_stopped`), and keeps the game it has in hand."""
+
+    def __init__(self, world: World):
+        super().__init__(f"The replay was stopped at tick {world.clock.tick} by a fault.")
+        self.world = world
 
 
 class ReplayRefused(ValueError):

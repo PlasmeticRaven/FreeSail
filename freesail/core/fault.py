@@ -31,10 +31,15 @@ Two things of the broken second do reach the disk, and are left there:
 game, in a file beside the saves (`written`) with the second, the build and the whole of the
 error. A driver whose own round raised between two seconds (a snapshot, a station's welfare
 check) holds its clock by the same road with the world whole (`between`), and may run on.
+
+**A load whose replay meets a fault** (`replay.ReplayStopped`) says which second, and the line
+that takes the game up before it (`load_stopped`): at the start with `--load`, at the console's
+`replay`, in the harbour and at the terminal's door. The game in hand is kept.
 """
 
 from __future__ import annotations
 
+import sys
 import traceback
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -49,6 +54,7 @@ __all__ = [
     "OF_THE_BROKEN_SECOND",
     "between",
     "fault_of",
+    "load_stopped",
     "player_words",
     "refused",
     "saved_words",
@@ -258,21 +264,52 @@ def tell_stations(world: Any) -> None:
             h.tell_stopped(station_words(fault))
 
 
-def written(world: Any, fault: Fault, folder: str | Path) -> Path | None:
+def written(world: Any, fault: Fault, folder: str | Path, loading: str = "") -> Path | None:
     """The fault in a file for whoever mends the game: the second, the build, what the second
-    had written, the error whole. None where the file cannot be written (the caller says the
-    error on its own window)."""
+    had written, the error whole; `loading`, the save whose replay met it, in a file of its own
+    beside the play's. None where the file cannot be written (the caller says the error on its
+    own window)."""
     try:
         folder = Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"freesail-fault-seed{world.seed}-tick{fault.tick}.txt"
-        path.write_text(_page(world, fault), encoding="utf-8", newline="\n")
+        met = "-loading" if loading else ""
+        path = folder / f"freesail-fault-seed{world.seed}-tick{fault.tick}{met}.txt"
+        path.write_text(_page(world, fault, loading), encoding="utf-8", newline="\n")
         return path
     except Exception:  # noqa: BLE001  (a full disk, a folder not to be written in, a world too far gone)
         return None
 
 
-def _page(world: Any, fault: Fault) -> str:
+def _from_here(path: Path) -> str:
+    """A path as the player types it: from the folder the game runs in where it lies there."""
+    path = path.resolve()
+    here = Path.cwd().resolve()
+    return path.relative_to(here).as_posix() if path.is_relative_to(here) else str(path)
+
+
+def load_stopped(world: Any, save: str | Path, anyway: bool = False) -> list[str]:
+    """What a door says, a line each, of a save whose replay met a fault, `world` as far as it
+    came: which second; where the fault is written, beside the save (on the error stream where
+    it cannot be); and last the line that takes the game up before it (`anyway`, asked for with
+    `--replay-anyway`, and to be asked for so again)."""
+    fault = fault_of(world)
+    assert fault is not None
+    save = Path(save)
+    path = written(world, fault, save.parent, loading=save.name)
+    if path is None:
+        print(fault.trace, file=sys.stderr, flush=True)
+    line = f'py -m freesail --load "{_from_here(save)}" --until {fault.kept}'
+    return [
+        f"{save.name} could not be loaded: a fault in the game, and nothing you did, stops its "
+        f"replay at tick {fault.tick}, the second after {fault.when}.",
+        *([f"What went wrong is written in {_from_here(path)}."] if path is not None else []),
+        f"Load it with --until {fault.kept} to take the game up at the last whole second before "
+        "that, and sail her another way from there. At the command line: "
+        f"{line}{' --replay-anyway' if anyway else ''}",
+    ]
+
+
+def _page(world: Any, fault: Fault, loading: str = "") -> str:
     from freesail.core.world import build_stamp, build_words, system_stamp
 
     system = system_stamp()
@@ -294,7 +331,9 @@ def _page(world: Any, fault: Fault) -> str:
     ]
     if fault.part_way:
         out += [
-            "To meet it again: save the game, load the save, and run the clock on one tick.",
+            f"To meet it again: load {loading}, whose replay met it."
+            if loading
+            else "To meet it again: save the game, load the save, and run the clock on one tick.",
             "",
             "What the tick had written before it failed (taken out of the record):",
             *(f"  {ln}" for ln in fault.lines or ("nothing",)),

@@ -254,7 +254,7 @@ Either game takes `--lockstep`: then the clock **holds while the model has its t
 
 Every model at a station is told at once, one that is waiting among them: *The clock is stopped, by a fault in the game and nothing you or anybody aboard did ...* Nothing is asked of it, nothing it sends is run, and it may leave as ever, at once, by `stand_down`, by `opt_out` or by the token; the bridge ends its open call with those words, and the local runner and the API door put them to their model once. The REPL shows them, saves the game to that second and ends (exit code 6 in turn mode and at the prompt).
 
-To sail on, load the save: `--load SAVE`, the harbour's list, or the console's `replay SAVE`. If the same second fails again, load it with `--until TICK` to a little before and take another course, and send the file and the save.
+To sail on, load the save: `--load SAVE`, the harbour's list, or the console's `replay SAVE`. If the load itself meets the fault again, it says at which tick and gives the line that takes the game up before it: `--load SAVE --until TICK`, at the last whole second or a little before, for another course; the console's `replay` and the harbour say the same and keep the game in hand. Send the file and the save.
 
 A fault of the driver's own, between two seconds, is said the same way and leaves the game whole: the words say `go` runs it on, and no station is told.
 

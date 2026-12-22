@@ -371,7 +371,10 @@ def replay_save(
         report = replay_mod.check_replay(data, path, replay_anyway)
     except replay_mod.ReplayRefused as refused:
         raise SystemExit("\n".join(refused.report.words)) from None
-    world = replay_mod.replay(data, ship_factory, road=report.road)
+    try:
+        world = replay_mod.replay(data, ship_factory, road=report.road)
+    except replay_mod.ReplayStopped as e:
+        raise SystemExit("\n".join(fault_mod.load_stopped(e.world, path, replay_anyway))) from None
     # where the replay parted from the play, said here as at every load (package 138)
     report.words += replay_mod.after_replay_words(data, report, world)
     if out is not None:
