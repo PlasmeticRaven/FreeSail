@@ -47773,3 +47773,15 @@ show any, and a nation is what a watch wakes for. They are routine now only wher
 nation she was last seen to show (`last == shown`). The test's third case is a ship never seen by
 day before. Planted, each caught: the old rule (`last in (None, shown)`), and every nation told as
 routine.
+
+### Must 3: a window and never a hand
+
+`tests/test_window_and_never_a_hand.py` sails the encounter twice for seven minutes, two crewed
+ships in sight and the coast by: once with nobody looking, and once with a snapshot, each ship's
+drawing, the coast and a model's picture asked every twenty seconds (21 looks, 42 drawings, 21
+coasts, 21 pictures). The log, the save, her place and the state of every one of the eight random
+streams are the same. It takes 14 s and is in the slow tier.
+
+- **Planted, each caught:** a draw on the lookout's stream by the ships' reading, on the wind's by
+  a drawing, on the encounters' by a picture, a new stream made by the coast's; a line in the log
+  at a look; her head moved by a millionth at a drawing.

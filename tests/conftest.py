@@ -149,6 +149,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # own, figure by figure (8 s; four of them in the fast tier beside it)
         "test_ships_in_sight.py::"
         "test_a_ship_is_drawn_from_what_is_served_of_her_as_from_her_whole_file[every]",
+        # package 135, step 9 (nudge 334): one game sailed twice, watched and not (14 s, two
+        # worlds of crewed ships made)
+        "test_window_and_never_a_hand.py::"
+        "test_a_game_watched_throughout_is_the_game_nobody_looks_at[encounter]",
         # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
         # given in two seas alike but for the ships' names (42 s)
         "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",
