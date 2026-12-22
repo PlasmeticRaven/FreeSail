@@ -1,0 +1,35 @@
+# The rocks two lighthouses stand on, which the sea bed's grid and the land model alike have as water
+# (package 147, step 2b-ii; the second reading's "sweep every named islet, rock and mark"): a ship
+# sailed through either tower, as the audit's known list had said since package 32. Each is land
+# here, a cell or two of the region's 3" grid, over the highest tide: what the tower stands on, and
+# no survey of the reef about it.
+
+region: channel-west
+name: rocks-under-lights
+sheet: "no period sheet read: the rocks are the pilots' words and the lights' own places"
+source: "White 1835, 'Coast of England', pp. 17 and 27; Imray 1874, pp. 77 and 101; Trinity House, 'Eddystone Lighthouse' and 'Longships Lighthouse'"
+units: metres
+datum: "the chart's own: the heights are given over it, and no sounding is taken"
+datum_above_chart_datum_m: 0.0
+datum_above_sure: JUDGEMENT
+patches:
+  - name: "the Eddystone, the rock under the tower"
+    kind: land
+    height_m: 7
+    polygon:
+      - [50.18345, -4.26312]
+      - [50.18345, -4.26182]
+      - [50.18235, -4.26182]
+      - [50.18235, -4.26312]
+    source: "Trinity House, 'Eddystone Lighthouse' (Smeaton's tower on its rock); White 1835, p. 27, and Imray 1874, p. 77, for its place in the stream"
+    note: "120 m by 90 about the light's own point. The reef covers toward high water of the springs, and the tower's rock is written as standing a metre over the highest tide (5.8 m), JUDGEMENT, so that nothing passes over it at any tide."
+  - name: "the Longships, Carn Bras and the rocks about it"
+    kind: land
+    height_m: 12
+    polygon:
+      - [50.06823, -5.74827]
+      - [50.06823, -5.74687]
+      - [50.06583, -5.74687]
+      - [50.06583, -5.74827]
+    source: "Trinity House, 'Longships Lighthouse' (the tower on Carn Bras, the largest of the Longships rocks); White 1835, p. 17; Imray 1874, p. 101"
+    note: "270 m north and south by 100: the group always above water, its extent and its height JUDGEMENT."

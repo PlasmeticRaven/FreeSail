@@ -4283,10 +4283,11 @@ GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the 
 # abeam to starboard bears down on us." (9600), "The cutter on the larboard quarter stands
 # towards us." (15480), "The cutter right ahead bears down on us." (90480) and "The brig right
 # ahead bears down on us." (107160)
-# package 147, step 2b-ii: 2190 (2274 before), the two days parted at 10800, above
+# package 147, step 2b-ii: 2191 (2274 before), the two days parted at 10800, above; one of them the
+# Eddystone's rock, land now under the tower and sighted three miles off at 13560
 GATE_5C_CRUISE_LINES = (
     # 2274 at 136; 2268 at 127: 26 turn-waits (2242 before); package 56, the glass (2225 at 57)
-    2190
+    2191
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4320,7 +4321,12 @@ GATE_5C_CRUISE_DIGEST = (
     # was 1ef1a38673a90095
     # package 147, step 2b-ii (the Mewstone and Penlee Point, above): 981 lines out and 898 in,
     # her end off Ushant six miles to the south-west of the old: was ad0a9f1d1f2038da
-    "77f9249d4b9eb690"
+    # and the same step's second readings (the Eddystone's rock and the Longships' land under their
+    # lights): one line in, the rock sighted, and one line's words, the Palinure put on the sea
+    # with no "her plan crosses the land" (the guard's steps along her line, set by the nearest
+    # land, now miss the last yards of the Start's own shore); every other line the same and her
+    # end the same to the bit: was 77f9249d4b9eb690
+    "6fb19bbc333bae69"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57

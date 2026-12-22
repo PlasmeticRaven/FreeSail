@@ -120,16 +120,22 @@ pilot:
 # the lead's ruling of 2026-12-17). A captain bound here still comes to the outer road and stands
 # straight in to the anchorage, which is the western passage; no captain takes the eastern (the
 # rules captains' reading of draught and tide is carried fault 149). The eastern runs from the
-# road by the neck, south of the English Castle and north of the Pierre Blanche, to the open
-# water toward the bay of Morlaix, laid where the chart's bed is lowest in five marks.
+# road by the narrows, where Bellin sounds half a brasse twice, and out between the Roche Piguet
+# and the Pierre Blanche, where he sounds twelve, to the open water toward the bay of Morlaix: a
+# lane fifty metres wide that nowhere dries. (Until the second reading of step 2b-ii it was laid
+# north of the Roche Piguet, over the bank, on ground that dries 1.2 m.)
 tracks:
   western: [batz-western-entrance, batz-road]
-  eastern: [batz-road, 48 44.19 N 3 59.90 W, 48 44.04 N 3 59.30 W, 48 43.96 N 3 58.60 W, 48 44.10 N 3 58.15 W, 48 44.04 N 3 57.00 W]
+  eastern: [batz-road, 48 44.19 N 3 59.88 W, 48 44.14 N 3 59.58 W, 48 44.01 N 3 59.49 W, 48 44.09 N 3 58.91 W, 48 43.90 N 3 58.50 W, 48 43.91 N 3 57.30 W]
 # Each one's least depth at the chart's datum (tests/test_ports.py holds it to the chart's), and
 # its tide; below nothing is ground that dries.
 track_notes:
   western: {least_m: 3.6, tide: "at every tide, for a ship the road will hold (Faden p. 46: 'the western passage is easier than the eastern')"}
-  eastern: {least_m: -1.2, tide: "for the tide only (Faden p. 45: 'at high water you have 7 or 8 fathoms, but at low tide there is no passing at all'); the ground dries on the way, so not before half flood, and a ship of any draught waits for the top of the springs"}
+  # The figures are the chart's, half a metre under her on its best way, by the game's tide in
+  # June 1805: low water 0.9 m at the springs and 3.3 at the neaps, high water 9.3 and 6.9. So
+  # Faden's "no passing at all" holds at a spring's low water for all but a boat, and at a neap's
+  # for a schooner and upward.
+  eastern: {least_m: 0.2, tide: "for the tide only (Faden p. 45: 'at high water you have 7 or 8 fathoms, but at low tide there is no passing at all, on account of the multitude of rocks ... you ought always to take a pilot'). By depth alone a lugger wants 2.3 m of tide, a cutter 2.8, a brig 3.7, a frigate 4.8, which June has for about half its hours, and a seventy-four 6.7, for under a third; but the pilots call the channel dangerous at any tide, and none speaks of a ship of force in it"}
 
 tide:
   establishment: Morlaix         # the epitome's nearest row (data/tides/establishments.yaml has no Roscoff; Morlaix 5h 15m, Norie's 'a quarter past five' for Roscou)

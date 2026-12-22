@@ -5,8 +5,8 @@ had not written. He put Plymouth Sound 1.6 m too deep in the tiles, which is wha
 a sheet's low water had done to every patch (carried fault 130), and every test passed.
 
 - 7-1017: every patch of every sheet, in every region, read from the built tiles: a sounding `d`
-  taken at a low water standing `above` over the chart's datum is ground at `above - d`; and the
-  reader's plant is found.
+  taken at a low water standing `above` over the chart's datum is ground at `above - d`; and every
+  river cut as a way, its channel at its own soundings; and the reader's plants are found.
 - 7-1018: the tools' own rules, each on a made case: a sheet's file read; the marks' ground laid on
   its own cells, raising and never lowering; a level built whole, with its sheet, its ground, its
   records and its seam; a tile saved; a body kept in its bounds; the ground derived from a chart
@@ -197,6 +197,124 @@ def test_truth_7_1017b_the_sound_put_too_deep_by_twice_its_low_water_is_found(bc
     assert set(amiss) == {name}
 
 
+def _ways_by_hand(region: str) -> list[tuple[str, float, np.ndarray, list[tuple[int, float]]]]:
+    """(its name, its width, its line, its soundings: each one's point of the line and the ground it
+    gives) of each way of a region's sheets; the arithmetic is this test's own."""
+    out = []
+    for path in sorted((CHARTS / "overrides" / region).glob("*.yaml")):
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        above = float(doc["datum_above_chart_datum_m"])
+        for w in doc.get("ways") or []:
+            unit = UNITS[w.get("units") or doc["units"]]
+            line = np.array([row[:2] for row in w["line"]], dtype=float)
+            sounded = [
+                (k, above - row[2] * unit) for k, row in enumerate(w["line"]) if len(row) == 3
+            ]
+            out.append((f"{path.stem}: {w['id']}", float(w["width_m"]), line, sounded))
+    return out
+
+
+def _ways_amiss(region: str, spec: dict, bc, load, only=None) -> tuple[dict, dict]:
+    """Every cell of the region's tiles whose centre lies in a way's channel, two metres within its
+    side and thirty from the midpoint between two soundings, against the sounding nearest along the
+    line: (the cells read, by way and sounding; the first cell amiss, by way). Not read: where two
+    ways meet, and the marks' ground."""
+    ways = _ways_by_hand(region)
+    listed = [r for e in bc.load_ground(region) for r in e["runs"] if e.get("level", 3) == 3]
+    beds = bc.load_beds(region)
+    read = {(name, k): 0 for name, _, _, sounded in ways for k, _ in sounded}
+    amiss: dict[str, str] = {}
+    metre = 1 / (3600 * 30.87)
+    for level, cell in ((2, 3.0), (3, 0.5)):
+        for name in sorted({t["name"] for t in spec["tiles"][str(level)]}):
+            south, west = (int(x) for x in name.split("_"))
+            lats = (south + (np.arange(512) + 0.5) * cell) / 3600
+            lons = (west + (np.arange(512) + 0.5) * cell) / 3600
+            held = np.zeros((512, 512), dtype=int)
+            found = []
+            for way, width, line, sounded in ways:
+                if only is not None and way not in only:
+                    continue
+                pad = np.array([width, width * 1.6]) * metre
+                lo, hi = line.min(axis=0) - pad, line.max(axis=0) + pad
+                rows = slice(*np.searchsorted(lats, (lo[0], hi[0])))
+                cols = slice(*np.searchsorted(lons, (lo[1], hi[1])))
+                if rows.stop <= rows.start or cols.stop <= cols.start:
+                    continue
+                far, along, _ = bc.off_the_way(line, lats[rows], lons[cols])
+                held[rows, cols] += far <= max(width, cell * 45)
+                bed = bc.bed_mask(beds.get(way.split(": ")[1]), lats[rows], lons[cols])
+                inside = far <= width / 2 - 2
+                found.append(
+                    (way, line, sounded, rows, cols, along, inside if bed is None else inside & bed)
+                )
+            if not found:
+                continue
+            clear = held == 1
+            if level == 3:
+                row0, col0 = round((south + 90 * 3600) / cell), round((west + 180 * 3600) / cell)
+                for r, a, b in listed:
+                    if 0 <= r - row0 < 512 and b >= col0 and a < col0 + 512:
+                        clear[r - row0, max(a - col0, 0) : b - col0 + 1] = False
+            got, unit_m = load(level, name)
+            for way, line, sounded, rows, cols, along, inside in found:
+                legs = np.diff(line, axis=0) / metre * (1, np.cos(np.radians(line[:, 0].mean())))
+                at = np.concatenate(([0.0], np.cumsum(np.hypot(*legs.T))))[[k for k, _ in sounded]]
+                away = np.abs(along[..., None] - at)
+                nearest = away.argmin(axis=-1)
+                two = np.sort(away, axis=-1)
+                sure = inside & clear[rows, cols] & (two[..., 1] - two[..., 0] > 60)
+                want = np.array([ground for _, ground in sounded])[nearest]
+                for n, (k, _) in enumerate(sounded):
+                    read[way, k] += int((sure & (nearest == n)).sum())
+                off = sure & ~(np.abs(got[rows, cols] - want) <= unit_m / 2 + 1e-4)
+                if off.any() and way not in amiss:
+                    i, j = np.argwhere(off)[0]
+                    amiss[way] = (
+                        f"{off.sum()} cells of {level}/{name}, the first "
+                        f"{got[rows, cols][i, j]:.1f} m at {lats[rows][i]:.4f}, "
+                        f"{lons[cols][j]:.4f}, not {want[i, j]:.2f}"
+                    )
+    return read, amiss
+
+
+RIVERS = [region for region in SHEETS if _ways_by_hand(region)]
+
+
+@pytest.mark.parametrize("region", RIVERS)
+def test_truth_7_1017c_every_rivers_channel_stands_at_its_own_soundings(region, bc):
+    """A way is read as a patch is: each of its cells at the sounding nearest along it, in the way's
+    own unit where it has one, brought to the chart's datum."""
+    read, amiss = _ways_amiss(region, load_manifest()["regions"][region], bc, _from_the_tiles)
+    assert not amiss
+    ways = {way for way, _ in read}
+    unread = sorted(way for way in ways if not any(n for (w, _), n in read.items() if w == way))
+    assert unread == [] and sum(n > 0 for n in read.values()) >= 0.9 * len(read), read
+
+
+def test_truth_7_1017d_brests_rivers_with_brasses_taken_for_fathoms_are_found(bc):
+    """The reader's plant: the Penfeld and the Aulne cut in the tiles at Bellin's figures as if they
+    were fathoms, an eighth too deep, which no band and no count found."""
+    region = load_manifest()["regions"][CW]
+    rivers = {name: sounded for name, _, _, sounded in _ways_by_hand(CW) if "brest" in name}
+    assert len(rivers) == 2
+    above = 0.0
+    for path in (CHARTS / "overrides" / CW).glob("brest*.yaml"):
+        above = float(yaml.safe_load(path.read_text(encoding="utf-8"))["datum_above_chart_datum_m"])
+    grounds = sorted({ground for sounded in rivers.values() for _, ground in sounded})
+
+    def planted(level: int, tile: str):
+        got, unit_m = _from_the_tiles(level, tile)
+        out = got.copy()
+        for ground in grounds:
+            deeper = above - (above - ground) / UNITS["brasses"] * UNITS["fathoms"]
+            out[np.abs(got - ground) <= unit_m / 2 + 1e-4] = deeper
+        return out, unit_m
+
+    _, amiss = _ways_amiss(CW, region, bc, planted, set(rivers))
+    assert set(amiss) == set(rivers)
+
+
 # -- 7-1018: the tools' own rules, each on a made case ------------------------------------------
 
 
@@ -235,6 +353,32 @@ def test_truth_7_1018_a_sheets_soundings_are_brought_to_the_charts_datum(tmp_pat
     want = [0.8 - 5 * 1.8288, 0.8 - 2 * 1.624, 0.8 + 1.8288, 12.0]
     assert [p.elevation_m for p in patches] == pytest.approx(want)
     assert records[0]["datum_above_chart_datum_m"] == 0.8
+
+
+def test_truth_7_1018j_a_way_in_another_unit_than_its_sheet_says_so(tmp_path, bc, monkeypatch):
+    """A sheet in fathoms with a river in brasses and another in the sheet's own: each sounding at
+    `above - d` of its own unit, parted at the midpoints; and a line with no sounding at an end is
+    refused."""
+    ways = [
+        {"id": "ours", "width_m": 50, "line": [[50.0, -4.0, 5], [50.01, -4.0], [50.02, -4.0, 1]]},
+        {"id": "theirs", "width_m": 50, "units": "brasses", "line": [[49, -4, 5], [49.1, -4, 3]]},
+    ]
+    sheet = tmp_path / "overrides" / "made" / "sheet.yaml"
+    sheet.parent.mkdir(parents=True)
+    sheet.write_text(SHEET + yaml.safe_dump({"ways": ways}), encoding="utf-8")
+    monkeypatch.setattr(bc, "CHARTS_DIR", tmp_path)
+    ours, theirs = bc.load_ways("made")
+    assert list(ours.elevation_m) == pytest.approx([0.8 - 5 * 1.8288, 0.8 - 1.8288])
+    assert list(theirs.elevation_m) == pytest.approx([0.8 - 5 * 1.624, 0.8 - 3 * 1.624])
+    length = float(ours.at_m[1])
+    along = np.array([0.0, 0.49, 0.51, 1.0]) * length
+    assert list(bc.way_ground(ours, along)) == pytest.approx(
+        [ours.elevation_m[0]] * 2 + [ours.elevation_m[1]] * 2
+    )
+    del ways[0]["line"][2][2]
+    sheet.write_text(SHEET + yaml.safe_dump({"ways": ways}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="'ours' wants a sounding at both its ends"):
+        bc.load_ways("made")
 
 
 @pytest.fixture
@@ -395,15 +539,23 @@ def test_truth_7_1018g_a_body_keeps_to_its_mark_its_bounds_and_the_sheets_water(
     want = np.zeros(h.el.shape, dtype=bool)
     want[30:55, 35:60] = True
     assert np.array_equal(got, want)
-    with pytest.raises(SystemExit, match="no drowned water"):
+    with pytest.raises(SystemExit, match="no drowned ground"):
         mg.body(h, {"id": "a-head", "seed": [80, 10]}, sea)
 
 
 def test_truth_7_1018h_the_land_model_is_whole_under_a_harbour_or_the_tool_stops(mg, tmp_path):
     """A tile of the model lacking from the cache was passed over, and its square read as sea: the
-    ground would have shrunk and nothing said so."""
-    with pytest.raises(SystemExit, match="is not in the cache"):
-        mg.model_over(CW, "roscoff", tmp_path, load_manifest())
+    ground would have shrunk and nothing said so. And a tile of other bytes than the manifest
+    records is no tile of the model."""
+    manifest = load_manifest()
+    tiles = manifest["regions"][CW]["tiles"]
+    roscoff = [t for t in tiles["3"] if t.get("harbour") == "roscoff"]
+    with pytest.raises(SystemExit, match="is not in the cache") as stop:
+        mg.model_over(roscoff, tmp_path, manifest)
+    lacking = Path(str(stop.value).split(" is not")[0])
+    lacking.write_bytes(b"another model")
+    with pytest.raises(SystemExit, match="the manifest records"):
+        mg.model_over(roscoff, tmp_path, manifest)
 
 
 def test_truth_7_1018i_the_ways_beds_are_derived_before_the_ground(mg, monkeypatch):

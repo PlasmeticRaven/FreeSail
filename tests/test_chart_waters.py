@@ -12,11 +12,13 @@ passed.
 - 7-1012: each harbour's land, counted; and the plants are found.
 - 7-1013: the coast committed is the coast its tiles draw; and the plants are found.
 - 7-1014: a way (`tools/build_charts.py`, `apply_ways`): each piece at its own sounding, parted
-  at the midpoints; joined at every level; its bed no higher than its banks.
+  at the midpoints; joined at every level; its bed no higher than its banks, and no bank in
+  another way's channel.
 - 7-1015: the marks' ground (`tools/marks_ground.py`): derived from a chart without it; a trim
   joined to the chart's own land; water shut in taken; a shore's high ground and no lower.
-- 7-1016: the channel of Bas sailed through from west to east by its marks: the cutter on the flood,
-  a brig and a frigate by the middle of its eastern gap when the tide serves.
+- 7-1016: the channel of Bas sailed through from west to east by its marks, under sail: a lugger, a
+  brig, a frigate and a 74 at the top of a neap and of a spring; and at low tide no passing at all.
+- 7-1087: every islet, headland and castle that its source has above the tide has ground there.
 """
 
 from __future__ import annotations
@@ -43,9 +45,9 @@ CW = "channel-west"
 LAND_CELLS = {
     "falmouth-helford": 4221022,
     "plymouth-cawsand": 1694209,
-    "scilly": 172725,
+    "scilly": 174831,
     "brest-iroise": 2943479,
-    "roscoff": 426801,
+    "roscoff": 426881,
 }
 
 
@@ -325,6 +327,51 @@ def test_truth_7_1014c_a_ways_bed_lies_between_its_channel_and_its_banks(monkeyp
     assert out[8, 2] == 20.0  # in the bed, before the way begins
 
 
+def test_truth_7_1014d_a_pools_banks_are_not_laid_in_its_rivers_channel(monkeypatch):
+    """A pool opening out of a river, its bed over the river's channel: the river keeps its nine
+    metres there, and the pool's bank lies beside it (Sutton Pool's lay over the Cattewater's
+    mouth, 461 cells at three fathoms where Collins sounds four and five; truth 7-1017c found
+    it)."""
+    bc = _tool("build_charts")
+    river = _way(bc)
+    pool = bc.Way(
+        "pool",
+        "made",
+        "",
+        np.array([[50.0, -4.99], [50.001, -4.99]]),
+        np.array([0.0, 111.0]),
+        np.array([-2.0, -1.0]),
+        30.0,
+    )
+    cell = 0.5 / 3600
+    lats = 49.998 + (np.arange(29) + 0.5) * cell
+    lons = -5.004 + (np.arange(345) + 0.5) * cell
+    row0 = int(round((lats[0] * 3600.0 - 0.25 + 90 * 3600) / 0.5))
+    col0 = int(round((lons[0] * 3600.0 - 0.25 + 180 * 3600) / 0.5))
+    beds = {
+        way: {"runs": [[row0 + i, col0, col0 + len(lons) - 1] for i in range(6, 27)]}
+        for way in ("river", "pool")
+    }
+    monkeypatch.setattr(
+        bc,
+        "mean_level_grid",
+        lambda _box: SimpleNamespace(sample=lambda a, b: np.full((len(a), len(b)), 3.2)),
+    )
+
+    def laid(ways):
+        ground = np.full((len(lats), len(lons)), -12.0)
+        written = np.zeros(ground.shape, dtype=bool)
+        return bc.apply_ways(ground, lats, lons, ways, beds, written, lambda _line: None)[0]
+
+    alone, both = laid([river]), laid([river, pool])
+    far, _, _ = bc.off_the_way(river.line, lats, lons)
+    beside, _, _ = bc.off_the_way(pool.line, lats, lons)
+    channel = (far <= river.width_m / 2) & (beside > 15.0)
+    assert channel.any() and np.array_equal(both[channel], alone[channel])
+    shoaled = both > alone + 0.05
+    assert shoaled.any() and not (shoaled & channel).any()
+
+
 # -- 7-1015: the marks' ground ----------------------------------------------------------------
 
 
@@ -400,12 +447,29 @@ def test_truth_7_1015d_the_ground_is_not_derived_from_a_chart_that_holds_it(spec
         mg.Harbour(CW, "roscoff", spec, None)
 
 
-# -- 7-1016: the channel of Bas by the eye ------------------------------------------------------
+# -- 7-1016: the channel of Bas by the eye, and under sail -------------------------------------
 
-# The fairway her track must keep to: the line of the English Castle from the western entrance, and
-# from the Isle Verte the middle between the Castle and the Pierre Blanche; a cable either hand
-BAS_FAIRWAY = ((48.7360, -4.0480), (48.7363, -3.9875), (48.7344, -3.9735), (48.7350, -3.9620))
-CUTTER_KEEP_M = 0.5
+# Bellin's channel (1764), as a ship is taken through it by bearings: from the western entrance the
+# English Castle on 088; from where the Isle Verte bears 120, the Pierre Blanche on 110; from where
+# the Roche Piguet bears 070, east between the two. Each may be a degree out and she comes through
+# (the Castle two); with the Castle on 090 the spring's stream sets a 74 on the neck's north bank.
+CASTLE_ON, VERTE_BEARS, BLANCHE_ON, PIGUET_BEARS = 88.0, 120.0, 110.0, 70.0
+# her sill: his two half-brasses in the narrows, and the ground between them. The water a ship wants
+# there beyond her draught
+BAS_KEEP_M = 0.5
+# (the ship, her sail, June 1805, half an hour before the high water, whether she has the water):
+# the top of a neap, 6.9 m, and of a spring, 9.3 m. The 74 at the neap has not.
+BAS_NEAP, BAS_SPRING = (21, 10, 25), (28, 17, 20)
+THROUGH_BAS = [
+    (ship, sail, at, not (ship == "seventy-four" and at is BAS_NEAP))
+    for ship, sail in (
+        ("lugger", "set plain sail"),
+        ("brig", "set the topsails"),
+        ("frigate-36", "set the topsails"),
+        ("seventy-four", "set the topsails"),
+    )
+    for at in (BAS_NEAP, BAS_SPRING)
+]
 
 
 def _bearing(a: Position, b: Position) -> float:
@@ -414,108 +478,15 @@ def _bearing(a: Position, b: Position) -> float:
     return bearing_and_distance(a, b)[0]
 
 
-def _off_the_fairway(p: Position) -> float:
-    points = [Position(*q) for q in BAS_FAIRWAY]
-    best = math.inf
-    for a, b in zip(points, points[1:], strict=False):
-        (x, y), (u, v) = a.offset_to(p), a.offset_to(b)
-        t = min(max((x * u + y * v) / (u * u + v * v), 0.0), 1.0)
-        best = min(best, math.hypot(x - t * u, y - t * v))
-    return best
+def _kept(bearing: float, on: float, most: float) -> float:
+    """The course that keeps a mark on a bearing: a mark that opens is steered for, and past."""
+    return (bearing + min(max(6.0 * (bearing - on), -most), most)) % 360.0
 
 
-def test_truth_7_1016_the_cutter_goes_through_the_channel_of_bas_by_its_marks():
-    """The owner's word of 2026-12-17: "I would be glad to see that the channel of Bas is navigable
-    straight through from west to east using visual navigation." On the flood from half tide, by
-    helm orders alone and the marks alone: from the western entrance the English Castle is kept on
-    one bearing, a little north of east, through the road and the neck the owner ringed, till the
-    Isle Verte bears south; then the Pierre Blanche is brought on the bow, and she passes between
-    the two. She touches nothing, keeps half a metre and more under her, and keeps the fairway.
-    At low water there is no passing (Faden 1793, p. 45). She rounds the south end of the eastern
-    gap's sill; a longer ship crosses it (7-1016b)."""
-    from datetime import datetime
-
-    from freesail.api.session import make_world
-    from freesail.core.world import Scenario
-    from freesail.world.geo import bearing_and_distance
-
-    world = make_world(
-        7,
-        str(ROOT / "data" / "ships" / "cutter.yaml"),
-        Scenario(
-            start_time=datetime(1805, 6, 25, 12, 36),
-            wind_from_deg=270.0,
-            wind_speed_kn=12.0,
-            gustiness=0.0,
-            variability=0.0,
-            ship_heading_deg=90.0,
-            ship_speed_kn=4.0,
-            position={"lat_deg": 48.7360, "lon_deg": -4.0480},
-            chart=CW,
-            ports=["roscoff"],
-            nation="britain",
-        ),
-    )
-    marks = world.chart.features
-    castle = marks["grand-chateau-aux-anglois"].position
-    white = marks["pierre-blanche-bas"].position
-    verte = marks["ile-verte-roscoff"].position
-    draught = float(world.ship.hull.spec.draught_m)
-    assert 4.9 < world.tide_height_m < 5.3  # half tide, and making
-    assert world.tide_state.rising
-    leg, steered, driest, wide, least = 1, None, -math.inf, 0.0, math.inf
-    for _half_minute in range(240):
-        here = world.position
-        if leg == 1 and here.lon_deg > -4.0 and _bearing(here, verte) > 175.0:
-            leg = 2  # the Isle Verte bears south
-        if leg == 2 and bearing_and_distance(here, white)[1] < 370.0:
-            leg = 3  # two cables from the Pierre Blanche
-        if leg == 3 and here.lon_deg > white.lon_deg:
-            leg = 4  # past her
-        if leg == 1:
-            course = _kept(_bearing(here, castle), 88.5, 25.0)
-        elif leg == 2:
-            course = _kept(_bearing(here, white), 100.0, 30.0)
-        else:
-            course = 84.0 if leg == 3 else 90.0  # a little to the north, and past her
-        if round(course) != steered:
-            steered = round(course)
-            assert world.submit(f"steer {steered:03d}").kind != "order.rejected"
-        world.run(30)
-        here = world.position
-        ground = -world.chart.depth_at(here)
-        driest = max(driest, ground)
-        least = min(least, world.tide_height_m - ground - draught)
-        wide = max(wide, _off_the_fairway(here))
-        assert not world.ground.aground, (leg, here.lat_deg, here.lon_deg)
-        if here.lon_deg > -3.962:
-            break
-    assert leg == 4 and world.position.lon_deg > -3.962
-    assert least >= CUTTER_KEEP_M, round(least, 2)
-    assert wide <= 185.2, round(wide)
-    assert 1.0 <= driest <= 3.5, round(driest, 1)  # nothing passes at low water
-
-
-# Ships that draw more than the cutter, by the middle of the eastern gap: its sill dries 3.8 m from
-# the English Castle to the Pierre Blanche's own ground, and is lower only at its southern end,
-# where a long ship has no room to turn. (the ship, June 1805, seventy-five minutes before high
-# water, and that high water): the brig near the middle of the month's tides, the frigate at the
-# springs; at the neaps' seven metres neither has the water there
-BY_THE_MIDDLE = (
-    ("brig", (24, 13, 55), 7.9),
-    ("frigate-36", (28, 16, 55), 9.3),
-)
-
-
-@pytest.mark.parametrize(("ship", "at", "high"), BY_THE_MIDDLE, ids=[b[0] for b in BY_THE_MIDDLE])
-def test_truth_7_1016b_a_brig_and_a_frigate_go_through_by_the_middle_when_the_tide_serves(
-    ship, at, high
-):
-    """The same channel for a larger ship: the English Castle on 086 through the road and the neck,
-    whose north bank is steep; from the Isle Verte bearing south, the Castle and the Pierre
-    Blanche held equally open on either bow, so that the stream, which sets to the north
-    toward high water, is leaned against; past them, east. She touches nothing and has half a
-    metre under her over the sill."""
+def _through_bas(ship: str, sail: str, at: tuple[int, int, int]) -> tuple[bool, float, float]:
+    """She is sailed from the western entrance to the open water in the east by the bearings above
+    and helm orders alone, the wind west, twelve knots: (whether she came through, the least water
+    under her keel, the highest of the tide). It ends where she takes the ground."""
     from datetime import datetime
 
     from freesail.api.session import make_world
@@ -533,48 +504,119 @@ def test_truth_7_1016b_a_brig_and_a_frigate_go_through_by_the_middle_when_the_ti
             variability=0.0,
             ship_heading_deg=90.0,
             ship_speed_kn=4.0,
-            position={"lat_deg": 48.7360, "lon_deg": -4.0480},
+            position={"lat_deg": 48.7362, "lon_deg": -4.0480},
             chart=CW,
             ports=["roscoff"],
             nation="britain",
         ),
     )
-    marks = world.chart.features
-    castle = marks["grand-chateau-aux-anglois"].position
-    white = marks["pierre-blanche-bas"].position
-    verte = marks["ile-verte-roscoff"].position
+    f = world.chart.features
+    castle, verte, blanche, piguet = (
+        f[i].position
+        for i in (
+            "grand-chateau-aux-anglois",
+            "ile-verte-roscoff",
+            "pierre-blanche-bas",
+            "roche-piguet",
+        )
+    )
+    assert world.submit(sail).kind != "order.rejected"
     draught = float(world.ship.hull.spec.draught_m)
-    leg, steered, sill, least, highest = 1, None, -math.inf, math.inf, 0.0
-    for _half_minute in range(200):
+    leg, steered, least, highest = 1, None, math.inf, 0.0
+    for _third_of_a_minute in range(400):
         here = world.position
-        if leg == 1 and here.lon_deg > -4.0 and _bearing(here, verte) > 175.0:
-            leg = 2  # the Isle Verte bears south
-        if leg == 2 and _bearing(here, white) > 170.0:
-            leg = 3  # between the two and past them
+        if leg == 1 and here.lon_deg > -4.005 and _bearing(here, verte) > VERTE_BEARS:
+            leg = 2
+        if leg == 2 and here.lon_deg > -3.990 and _bearing(here, piguet) < PIGUET_BEARS:
+            leg = 3
         if leg == 1:
-            course = _kept(_bearing(here, castle), 86.0, 25.0)
-        elif leg == 2 and _bearing(here, castle) < 90.0:
-            middle = (_bearing(here, castle) + _bearing(here, white)) / 2
-            course = (middle + min(max(4.0 * (middle - 90.0), -30.0), 30.0)) % 360.0
+            course = _kept(_bearing(here, castle), CASTLE_ON, 25.0)
+        elif leg == 2:
+            course = _kept(_bearing(here, blanche), BLANCHE_ON, 30.0)
         else:
             course = 90.0
         if round(course) != steered:
             steered = round(course)
             assert world.submit(f"steer {steered:03d}").kind != "order.rejected"
-        world.run(30)
+        world.run(20)
         here = world.position
-        assert not world.ground.aground, (leg, here.lat_deg, here.lon_deg)
-        ground = -world.chart.depth_at(here)
-        sill, highest = max(sill, ground), max(highest, world.tide_height_m)
-        least = min(least, world.tide_height_m - ground - draught)
-        if here.lon_deg > -3.962:
-            break
-    assert leg == 3 and world.position.lon_deg > -3.962
-    assert least >= 0.5, round(least, 2)
-    assert 3.5 <= sill <= 4.0, round(sill, 2)  # the sill she crosses, whatever she draws
-    assert abs(highest - high) <= 0.2, round(highest, 2)
+        least = min(least, world.tide_height_m + world.chart.depth_at(here) - draught)
+        highest = max(highest, world.tide_height_m)
+        if world.ground.aground:
+            return False, least, highest
+        if here.lon_deg > -3.958:
+            return leg == 3, least, highest
+    raise AssertionError(f"{ship} is neither through nor aground: {world.position}")
 
 
-def _kept(bearing: float, on: float, most: float) -> float:
-    """The course that keeps a mark on a bearing: a mark that opens is steered for, and past."""
-    return (bearing + min(max(6.0 * (bearing - on), -most), most)) % 360.0
+@pytest.mark.parametrize(
+    ("ship", "sail", "at", "serves"),
+    THROUGH_BAS,
+    ids=[f"{s}-{'neap' if at is BAS_NEAP else 'spring'}" for s, _, at, _ in THROUGH_BAS],
+)
+def test_truth_7_1016_the_channel_of_bas_is_sailed_through_by_its_marks(ship, sail, at, serves):
+    """The owner's word of 2026-12-17: "I would be glad to see that the channel of Bas is navigable
+    straight through from west to east using visual navigation." By four marks and helm orders
+    alone, under sail, at the top of a neap and of a spring: a lugger, a brig and a frigate at
+    either, with half a metre and more under them; a 74 at the spring, and not at the neap, where
+    she has not that water (Faden 1793, p. 45: "at high water you have 7 or 8 fathoms"). Old: this
+    truth and 7-1016b steered north of the Roche Piguet, which was taken for the Pierre Blanche,
+    over ground that dries 3.8 m, and said that a frigate wants the top of the springs and a 74
+    never passes; and both drove under bare poles (the second reading of step 2b-ii)."""
+    through, least, highest = _through_bas(ship, sail, at)
+    assert abs(highest - (6.9 if at is BAS_NEAP else 9.3)) <= 0.2, round(highest, 2)
+    if serves:
+        assert through and least >= BAS_KEEP_M, round(least, 2)
+    else:
+        assert least < BAS_KEEP_M, round(least, 2)
+
+
+def test_truth_7_1016b_at_low_tide_there_is_no_passing_at_all():
+    """Faden's word for the same channel at low water, "on account of the multitude of rocks", at
+    the springs; and from half flood the cutter goes through."""
+    through, _, highest = _through_bas("cutter", "set plain sail", (28, 11, 20))
+    assert not through and highest < 1.6
+    through, least, _ = _through_bas("cutter", "set plain sail", (25, 12, 36))
+    assert through and least >= BAS_KEEP_M, round(least, 2)
+
+
+# -- 7-1087: what stands above the tide has its ground ------------------------------------------
+
+
+class _Drowned:
+    """The chart, with every ground within a circle no higher than a metre over the datum."""
+
+    def __init__(self, chart, about: Position, reach_m: float):
+        self._chart, self._about, self._reach_m = chart, about, reach_m
+
+    def __getattr__(self, name):
+        return getattr(self._chart, name)
+
+    def elevation_at(self, p):
+        from freesail.world.geo import bearing_and_distance
+
+        e = self._chart.elevation_at(p)
+        if e is None or bearing_and_distance(self._about, p)[1] > self._reach_m:
+            return e
+        return min(float(e), 1.0)
+
+
+def _found_drowned(chart) -> list[str]:
+    ac = _tool("audit_chart")
+    audit = ac.Audit()
+    ac.check_marks(audit, chart, ac.Water(chart))
+    return sorted(k for k in audit.keys() if k.startswith("g-drowned:"))
+
+
+def test_truth_7_1087_what_stands_above_the_tide_has_its_ground(cw):
+    """An islet, a headland, a castle or a tower that its source has above the highest tide stands
+    on ground above it, as the chart is built: nothing of them can be sailed over. Fifteen of the
+    region's could be, the mark a ship steers for through the channel of Bas among them (the
+    second reading of step 2b-ii). One is left, on the known list: Béniguet, whose ground the chart
+    has, and whose mark stands 6 km from it. The grid drowned again under the first is found."""
+    assert _found_drowned(cw) == ["g-drowned:beniguet"]
+    castle = cw.features["grand-chateau-aux-anglois"]
+    assert _found_drowned(_Drowned(cw, castle.position, 400.0)) == [
+        "g-drowned:beniguet",
+        f"g-drowned:{castle.id}",
+    ]

@@ -79,7 +79,6 @@ from freesail.world.chart import Tile  # noqa: E402
 LEVEL = 3
 # the ground file's entries that are land, in the order they are derived and applied
 GROUND_KINDS = bc.GROUND_KINDS
-CELL_SEC = 0.5
 # a body: the model's ground this far or more over the highest tide
 BODY_OVER_TIDE_M = 1.0
 # a trim: the opened ground this far or more over the highest tide, the opening's radius
@@ -89,6 +88,8 @@ TRIM_OPENING_M = 45.0
 TRIM_PAD_CELLS = 200
 # a body is found from the mark's point within this many cells of it
 SEED_REACH_CELLS = 4
+# how far about an islet's seed its level-2 tiles are taken
+ISLET_REACH_DEG = 0.03
 
 
 def ground_path(region: str) -> Path:
@@ -165,34 +166,55 @@ def _disk(radius_m: float, cell_ns_m: float, cell_ew_m: float) -> np.ndarray:
     return (i * cell_ns_m) ** 2 + (j * cell_ew_m) ** 2 <= radius_m**2
 
 
+def tiles_about(spec: dict[str, Any], entry: dict[str, Any]) -> list[dict[str, Any]]:
+    """The level-2 tiles about an islet's seed (`ISLET_REACH_DEG` each way): what a body outside
+    every harbour patch is sought in."""
+    lat, lon = entry["seed"]
+    span, r = bc.tile_span_sec(2) / 3600, ISLET_REACH_DEG
+    return [
+        t
+        for t in spec["tiles"]["2"]
+        if t["south_sec"] / 3600 - r <= lat <= t["south_sec"] / 3600 + span + r
+        and t["west_sec"] / 3600 - r <= lon <= t["west_sec"] / 3600 + span + r
+    ]
+
+
 class Harbour:
     """A harbour patch's level-3 cells as the tiles hold them, the model's ground over them
-    and the highest tide: all on the cells' own grid (rows south to north)."""
+    and the highest tide: all on the cells' own grid (rows south to north). Or, for an islet
+    outside every patch, the level-2 cells about it."""
 
-    def __init__(self, region: str, hid: str, spec: dict[str, Any], model: dem_reader.DemMosaic):
+    def __init__(
+        self,
+        region: str,
+        tiles: list[dict[str, Any]],
+        spec: dict[str, Any],
+        model: dem_reader.DemMosaic,
+        level: int = LEVEL,
+    ):
         if spec.get("ground"):
             raise SystemExit(
                 f"{region}: the manifest's tiles hold the marks' ground; build them first with "
                 "tools/build_charts.py --region ... --no-ground, then derive, then build"
             )
-        tiles = [t for t in spec["tiles"]["3"] if t.get("harbour") == hid]
-        span = bc.tile_span_sec(LEVEL)
+        self.cell_sec = cell_sec = float(bc.LEVELS[level]["cell_sec"])
+        span = bc.tile_span_sec(level)
         self.s0 = min(int(t["south_sec"]) for t in tiles)
         self.w0 = min(int(t["west_sec"]) for t in tiles)
         rows = int(round((max(int(t["south_sec"]) for t in tiles) - self.s0) / span) + 1) * bc.TILE
         cols = int(round((max(int(t["west_sec"]) for t in tiles) - self.w0) / span) + 1) * bc.TILE
         self.el = np.full((rows, cols), np.nan)
-        for t in bc.seal_kept(region, tiles, bc.CHARTS_DIR / "tiles" / str(LEVEL)):
-            tile = Tile.load(bc.CHARTS_DIR / "tiles" / str(LEVEL) / f"{t['name']}.npz")
-            i = int(round((int(t["south_sec"]) - self.s0) / CELL_SEC))
-            j = int(round((int(t["west_sec"]) - self.w0) / CELL_SEC))
+        for t in bc.seal_kept(region, tiles, bc.CHARTS_DIR / "tiles" / str(level)):
+            tile = Tile.load(bc.CHARTS_DIR / "tiles" / str(level) / f"{t['name']}.npz")
+            i = int(round((int(t["south_sec"]) - self.s0) / cell_sec))
+            j = int(round((int(t["west_sec"]) - self.w0) / cell_sec))
             e = tile.elevation.astype(float) * tile.unit_m
             e[tile.elevation == tile.nodata] = np.nan
             self.el[i : i + bc.TILE, j : j + bc.TILE] = e
-        self.row0 = int(round((self.s0 + 90 * 3600) / CELL_SEC))
-        self.col0 = int(round((self.w0 + 180 * 3600) / CELL_SEC))
-        self.lat_sec = self.s0 + (np.arange(rows) + 0.5) * CELL_SEC
-        self.lon_sec = self.w0 + (np.arange(cols) + 0.5) * CELL_SEC
+        self.row0 = int(round((self.s0 + 90 * 3600) / cell_sec))
+        self.col0 = int(round((self.w0 + 180 * 3600) / cell_sec))
+        self.lat_sec = self.s0 + (np.arange(rows) + 0.5) * cell_sec
+        self.lon_sec = self.w0 + (np.arange(cols) + 0.5) * cell_sec
         box = {
             "south": self.lat_sec[0] / 3600,
             "north": self.lat_sec[-1] / 3600,
@@ -209,7 +231,7 @@ class Harbour:
         # headlands it had drowned to the datum stand there now as drying ground
         self.water = np.isfinite(self.el) & (self.el <= raise_m)
         self.cl, self.co = cl / 3600, co / 3600
-        self.cell_ns = CELL_SEC * bc.M_PER_SEC_LAT
+        self.cell_ns = cell_sec * bc.M_PER_SEC_LAT
         self.cell_ew = self.cell_ns * math.cos(math.radians(float(self.cl.mean())))
 
     def mask_of(self, runs: list[list[int]]) -> np.ndarray:
@@ -223,8 +245,8 @@ class Harbour:
 
     def cell(self, lat: float, lon: float) -> tuple[int, int]:
         return (
-            int(math.floor((lat * 3600 - self.s0) / CELL_SEC)),
-            int(math.floor((lon * 3600 - self.w0) / CELL_SEC)),
+            int(math.floor((lat * 3600 - self.s0) / self.cell_sec)),
+            int(math.floor((lon * 3600 - self.w0) / self.cell_sec)),
         )
 
 
@@ -243,10 +265,10 @@ def body(h: Harbour, entry: dict[str, Any], sea: np.ndarray) -> np.ndarray:
     k = SEED_REACH_CELLS
     near = np.zeros(wet.shape, dtype=bool)
     near[max(i - k, 0) : i + k + 1, max(j - k, 0) : j + k + 1] = True
-    if not (near & wet).any():
-        raise SystemExit(f"{entry['id']}: no drowned water within {k} cells of its seed")
-    got = _flood(wet, near & wet, eight=True)
-    if low.any():
+    got = np.zeros(wet.shape, dtype=bool)
+    if (near & wet).any():
+        got = _flood(wet, near & wet, eight=True)
+    if low.any() and (got | (near & low)).any():
         ii, jj = np.nonzero(got | (near & low))
         p = TRIM_PAD_CELLS // 2
         sl = (
@@ -257,7 +279,10 @@ def body(h: Harbour, entry: dict[str, Any], sea: np.ndarray) -> np.ndarray:
         opened = np.full(over.shape, -50.0)
         opened[sl] = bh._filter(bh._filter(over[sl], disk, np.min), disk, np.max)
         ok = low & (opened >= BODY_OVER_TIDE_M)
-        got |= _flood(ok, near & ok, eight=True)
+        if (near & ok).any():
+            got |= _flood(ok, near & ok, eight=True)
+    if not got.any():
+        raise SystemExit(f"{entry['id']}: no drowned ground within {k} cells of its seed")
     clip = entry.get("clip") or {}
     if "west" in clip:
         got &= h.co >= clip["west"]
@@ -339,14 +364,13 @@ def bed(h: Harbour, way: bc.Way) -> np.ndarray:
 
 
 def model_over(
-    region: str, hid: str, cache: Path, manifest: dict[str, Any]
+    recs: list[dict[str, Any]], cache: Path, manifest: dict[str, Any], level: int = LEVEL
 ) -> dem_reader.DemMosaic:
-    """The land model over a harbour patch, whole: every tile its cells and the build's reach
-    meet is in the cache and is the manifest's (its bytes and SHA-256), or is one the heights'
-    pieces name as open sea, which the bucket lacks. A tile passed over in silence would be
-    read as sea and the ground with it."""
-    recs = [t for t in manifest["regions"][region]["tiles"][str(LEVEL)] if t.get("harbour") == hid]
-    span = bc.tile_span_sec(LEVEL)
+    """The land model over a harbour patch, or over an islet's tiles, whole: every tile its
+    cells and the build's reach meet is in the cache and is the manifest's (its bytes and
+    SHA-256), or is one the heights' pieces name as open sea, which the bucket lacks. A tile
+    passed over in silence would be read as sea and the ground with it."""
+    span = bc.tile_span_sec(level)
     box = {
         "south": min(t["south_sec"] for t in recs) / 3600,
         "north": (max(t["south_sec"] for t in recs) + span) / 3600,
@@ -371,7 +395,8 @@ def derive(region: str, cache: Path) -> dict[str, Any]:
 
     def harbour(hid: str) -> Harbour:
         if hid not in harbours:
-            harbours[hid] = Harbour(region, hid, spec, model_over(region, hid, cache, manifest))
+            tiles = [t for t in spec["tiles"][str(LEVEL)] if t.get("harbour") == hid]
+            harbours[hid] = Harbour(region, tiles, spec, model_over(tiles, cache, manifest))
         return harbours[hid]
 
     waters: list[dict[str, Any]] = []
@@ -394,8 +419,12 @@ def derive(region: str, cache: Path) -> dict[str, Any]:
             "nothing else: build again with --no-ground, and derive again"
         )
     for entry in entries:
-        hid = entry["harbour"]
-        h = harbour(hid)
+        hid = entry.get("harbour")
+        if int(entry.get("level", LEVEL)) == 2:
+            about = tiles_about(spec, entry)
+            h = Harbour(region, about, spec, model_over(about, cache, manifest, 2), 2)
+        else:
+            h = harbour(hid)
         sea = np.zeros(h.water.shape, dtype=bool)
         for p in patches:
             if p.kind == "sea":
@@ -405,7 +434,7 @@ def derive(region: str, cache: Path) -> dict[str, Any]:
             for p in patches:
                 patched |= bc.point_in_polygon(h.cl[:, 0], h.co[0], p.polygon)
             for e in entries:
-                if e["harbour"] == hid and e is not entry:  # the marks' own, derived already
+                if e.get("harbour") == hid and e is not entry:  # the marks' own, derived already
                     patched |= h.mask_of(e["runs"])
             got = shore(h, patched)
         elif "outline" in entry:

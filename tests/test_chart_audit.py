@@ -222,6 +222,7 @@ def test_a_headland_in_the_sea_and_a_rock_inland_are_found(chart):
     fake = SimpleNamespace(
         features=features,
         region_of={k: "test" for k in features},
+        region_specs={},
         levels=chart.levels,
         elevation_at=chart.elevation_at,
     )

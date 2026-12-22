@@ -13,7 +13,8 @@
 # it, joined (eight ways, through such land) to the seed itself (the castles' own sites,
 # which the chart holds at half a metre; never reached from the water, so that no body runs
 # along the next shore). The patches' sea polygons are no part of a body; `clip` keeps the
-# cells on the named side of a line.
+# cells on the named side of a line. A body with `level: 2` in the place of a `harbour` is an islet
+# outside every harbour patch, and its runs are cells of three seconds, counted alike.
 # TRIMS (rule 3): a patch polygon's water where the model's ground, opened by a disk of
 # 45 m, stands five metres or more over the highest tide and is joined (four ways) to such
 # ground outside the polygon; `left_water` counts the polygon's cells five metres or more
@@ -259,6 +260,346 @@ bodies:
   - [996376, 1263639, 1263651]
   cells: 1397
   highest_over_tide_m: 37.1
+- id: grand-chateau-aux-anglois
+  name: the Great English Castle, off the Isle of Bas
+  harbour: roscoff
+  mark: grand-chateau-aux-anglois
+  seed: [48.7363, -3.9706]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16)
+  runs:
+  - [998895, 1267410, 1267411]
+  - [998896, 1267408, 1267413]
+  - [998897, 1267407, 1267414]
+  - [998898, 1267406, 1267415]
+  - [998899, 1267406, 1267415]
+  - [998900, 1267407, 1267416]
+  - [998901, 1267407, 1267416]
+  - [998902, 1267408, 1267417]
+  - [998903, 1267408, 1267417]
+  - [998904, 1267408, 1267417]
+  - [998905, 1267408, 1267416]
+  - [998906, 1267409, 1267416]
+  cells: 103
+  highest_over_tide_m: 13.8
+- id: annet
+  name: Annet, its south end
+  harbour: scilly
+  mark: annet
+  seed: [49.8934, -6.36757]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); the seed is the islet the land model has, 60 m south-east of the mark; the island is two rises
+    with low ground between
+  runs:
+  - [1007224, 1250150, 1250152]
+  - [1007225, 1250147, 1250157]
+  - [1007226, 1250145, 1250158]
+  - [1007227, 1250144, 1250161]
+  - [1007228, 1250144, 1250163]
+  - [1007229, 1250143, 1250163]
+  - [1007230, 1250143, 1250163]
+  - [1007231, 1250143, 1250161]
+  - [1007232, 1250143, 1250160]
+  - [1007233, 1250142, 1250159]
+  - [1007234, 1250142, 1250157]
+  - [1007235, 1250142, 1250154]
+  - [1007236, 1250142, 1250152]
+  - [1007237, 1250143, 1250151]
+  - [1007238, 1250143, 1250150]
+  - [1007239, 1250143, 1250150]
+  - [1007240, 1250143, 1250150]
+  - [1007241, 1250143, 1250149]
+  - [1007242, 1250144, 1250149]
+  - [1007243, 1250145, 1250148]
+  - [1007244, 1250146, 1250147]
+  cells: 255
+  highest_over_tide_m: 6.2
+- id: annet-head
+  name: Annet Head
+  harbour: scilly
+  mark: annet
+  seed: [49.89826, -6.37382]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); the seed is the islet the land model has, 590 m north-west of the mark
+  runs:
+  - [1007245, 1250105, 1250108]
+  - [1007246, 1250103, 1250110]
+  - [1007246, 1250142, 1250144]
+  - [1007247, 1250093, 1250116]
+  - [1007247, 1250140, 1250144]
+  - [1007248, 1250091, 1250122]
+  - [1007248, 1250139, 1250144]
+  - [1007249, 1250089, 1250123]
+  - [1007249, 1250139, 1250145]
+  - [1007250, 1250086, 1250126]
+  - [1007250, 1250138, 1250146]
+  - [1007251, 1250086, 1250145]
+  - [1007252, 1250087, 1250090]
+  - [1007252, 1250094, 1250094]
+  - [1007252, 1250096, 1250140]
+  - [1007253, 1250098, 1250138]
+  - [1007254, 1250100, 1250137]
+  - [1007255, 1250101, 1250132]
+  - [1007256, 1250102, 1250130]
+  - [1007257, 1250103, 1250119]
+  - [1007258, 1250103, 1250118]
+  - [1007259, 1250103, 1250118]
+  - [1007260, 1250103, 1250118]
+  - [1007261, 1250104, 1250118]
+  - [1007262, 1250104, 1250118]
+  - [1007263, 1250103, 1250118]
+  - [1007264, 1250102, 1250118]
+  - [1007265, 1250101, 1250118]
+  - [1007266, 1250100, 1250118]
+  - [1007267, 1250099, 1250118]
+  - [1007268, 1250100, 1250118]
+  - [1007269, 1250102, 1250118]
+  - [1007270, 1250103, 1250117]
+  - [1007271, 1250105, 1250113]
+  - [1007271, 1250115, 1250115]
+  - [1007272, 1250106, 1250111]
+  - [1007273, 1250107, 1250111]
+  - [1007274, 1250108, 1250111]
+  cells: 685
+  highest_over_tide_m: 13.5
+- id: nornour
+  name: Nornour
+  harbour: scilly
+  mark: nornour
+  seed: [49.94687, -6.26507]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16)
+  runs:
+  - [1007614, 1250889, 1250891]
+  - [1007615, 1250886, 1250894]
+  - [1007616, 1250886, 1250895]
+  - [1007617, 1250886, 1250896]
+  - [1007618, 1250887, 1250895]
+  - [1007619, 1250887, 1250892]
+  cells: 48
+  highest_over_tide_m: 5.9
+- id: round-island-scilly
+  name: Round Island
+  harbour: scilly
+  mark: round-island-scilly
+  seed: [49.9784, -6.3224]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16)
+  runs:
+  - [1007838, 1250474, 1250479]
+  - [1007839, 1250473, 1250480]
+  - [1007840, 1250472, 1250482]
+  - [1007841, 1250470, 1250484]
+  - [1007842, 1250469, 1250485]
+  - [1007843, 1250468, 1250486]
+  - [1007844, 1250467, 1250486]
+  - [1007845, 1250467, 1250486]
+  - [1007846, 1250466, 1250486]
+  - [1007847, 1250465, 1250485]
+  - [1007848, 1250465, 1250484]
+  - [1007849, 1250465, 1250483]
+  - [1007850, 1250466, 1250482]
+  - [1007851, 1250467, 1250480]
+  - [1007852, 1250467, 1250479]
+  - [1007853, 1250468, 1250478]
+  - [1007854, 1250471, 1250477]
+  cells: 259
+  highest_over_tide_m: 36.8
+- id: peninnis-head
+  name: Peninnis Head, St Mary's
+  harbour: scilly
+  mark: peninnis-head
+  seed: [49.905, -6.3055]
+  why: 'its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16): the headland south of Hugh Town, taken whole'
+  runs:
+  - [1007303, 1250610, 1250615]
+  - [1007304, 1250609, 1250615]
+  - [1007305, 1250609, 1250615]
+  - [1007306, 1250609, 1250616]
+  - [1007306, 1250620, 1250622]
+  - [1007307, 1250609, 1250622]
+  - [1007308, 1250609, 1250623]
+  - [1007309, 1250608, 1250623]
+  - [1007310, 1250605, 1250622]
+  - [1007311, 1250602, 1250622]
+  - [1007312, 1250597, 1250622]
+  - [1007313, 1250595, 1250624]
+  - [1007314, 1250595, 1250624]
+  - [1007315, 1250595, 1250624]
+  - [1007316, 1250594, 1250624]
+  - [1007317, 1250594, 1250626]
+  - [1007318, 1250594, 1250628]
+  - [1007319, 1250594, 1250631]
+  - [1007320, 1250594, 1250633]
+  - [1007321, 1250595, 1250636]
+  - [1007322, 1250596, 1250636]
+  - [1007323, 1250596, 1250636]
+  - [1007324, 1250596, 1250636]
+  - [1007325, 1250596, 1250636]
+  - [1007326, 1250595, 1250635]
+  - [1007327, 1250594, 1250634]
+  - [1007328, 1250593, 1250632]
+  - [1007329, 1250592, 1250592]
+  - [1007329, 1250596, 1250630]
+  - [1007330, 1250597, 1250629]
+  - [1007331, 1250599, 1250627]
+  - [1007332, 1250600, 1250626]
+  - [1007333, 1250601, 1250625]
+  - [1007334, 1250603, 1250624]
+  - [1007335, 1250604, 1250623]
+  - [1007336, 1250606, 1250622]
+  - [1007337, 1250608, 1250621]
+  - [1007338, 1250610, 1250621]
+  - [1007339, 1250612, 1250620]
+  - [1007340, 1250614, 1250620]
+  - [1007341, 1250617, 1250621]
+  - [1007342, 1250619, 1250621]
+  cells: 995
+  highest_over_tide_m: 29.1
+- id: st-michaels-mount
+  name: St Michael's Mount
+  level: 2
+  mark: st-michaels-mount
+  seed: [50.11708, -5.47792]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid; the seed is the islet the land model has,
+    240 m west of the mark
+  runs:
+  - [168139, 209424, 209427]
+  - [168140, 209424, 209428]
+  - [168141, 209425, 209428]
+  cells: 13
+  highest_over_tide_m: 38.2
+- id: looe-island
+  name: Looe Island
+  level: 2
+  mark: looe-island
+  seed: [50.33708, -4.45125]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid
+  runs:
+  - [168403, 210657, 210661]
+  - [168404, 210656, 210661]
+  - [168405, 210657, 210660]
+  cells: 15
+  highest_over_tide_m: 39.3
+- id: ile-de-sein
+  name: the Isle of Saints
+  level: 2
+  mark: ile-de-sein
+  seed: [48.03875, -4.85125]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid
+  runs:
+  - [165645, 210177, 210179]
+  - [165646, 210177, 210179]
+  cells: 6
+  highest_over_tide_m: 2.9
+- id: ile-vierge
+  name: the Isle Vierge
+  level: 2
+  mark: ile-vierge
+  seed: [48.63875, -4.56792]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid
+  runs:
+  - [166365, 210514, 210514]
+  - [166366, 210515, 210515]
+  - [166366, 210518, 210519]
+  - [166367, 210515, 210516]
+  cells: 6
+  highest_over_tide_m: 2.9
+- id: sept-iles
+  name: the Seven Islands, the largest
+  level: 2
+  mark: sept-iles
+  seed: [48.88292, -3.47792]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid
+  runs:
+  - [166657, 211827, 211828]
+  - [166658, 211817, 211822]
+  - [166658, 211826, 211829]
+  - [166659, 211817, 211828]
+  - [166660, 211818, 211827]
+  cells: 34
+  highest_over_tide_m: 40.9
+- id: sept-iles-west
+  name: the Seven Islands, the western
+  level: 2
+  mark: sept-iles
+  seed: [48.87875, -3.49042]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid; the group's second
+  runs:
+  - [166653, 211808, 211811]
+  - [166654, 211806, 211813]
+  - [166655, 211808, 211813]
+  cells: 18
+  highest_over_tide_m: 38.4
+  shut_in: 1
+- id: sept-iles-north
+  name: the Seven Islands, the northern
+  level: 2
+  mark: sept-iles
+  seed: [48.89125, -3.46458]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid; the group's third
+  runs:
+  - [166668, 211841, 211841]
+  - [166669, 211842, 211844]
+  - [166670, 211843, 211843]
+  cells: 5
+  highest_over_tide_m: 17.0
+- id: beniguet
+  name: Béniguet, the isle
+  level: 2
+  mark: beniguet
+  seed: [48.34375, -4.85958]
+  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid; the isle at its own place, the mark standing
+    6 km from it till after the gate
+  runs:
+  - [166009, 210165, 210165]
+  - [166010, 210161, 210166]
+  - [166010, 210169, 210170]
+  - [166011, 210163, 210170]
+  - [166012, 210164, 210169]
+  - [166013, 210164, 210169]
+  - [166014, 210168, 210169]
+  - [166015, 210169, 210170]
+  - [166016, 210169, 210171]
+  - [166017, 210169, 210172]
+  - [166018, 210169, 210173]
+  - [166019, 210170, 210173]
+  - [166020, 210170, 210173]
+  - [166021, 210173, 210175]
+  cells: 56
+  highest_over_tide_m: 10.6
+- id: bec-de-la-chevre
+  name: the Bec de la Chèvre
+  level: 2
+  mark: bec-de-la-chevre
+  seed: [48.17042, -4.55125]
+  why: 'its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid; the seed is the islet the land model has,
+    520 m north-east of the mark: the headland''s own height'
+  runs:
+  - [165801, 210534, 210538]
+  - [165802, 210534, 210549]
+  - [165803, 210535, 210550]
+  - [165804, 210536, 210551]
+  - [165805, 210537, 210551]
+  - [165806, 210537, 210551]
+  - [165807, 210537, 210550]
+  - [165808, 210541, 210549]
+  - [165809, 210542, 210550]
+  - [165810, 210542, 210551]
+  - [165811, 210542, 210552]
+  - [165812, 210542, 210552]
+  cells: 147
+  highest_over_tide_m: 93.0
 trims:
 - id: brest-naval-port-trim
   name: Recouvrance's hillside and the plateau over Laninon

@@ -316,7 +316,11 @@ SOURCES: dict[str, dict[str, Any]] = {
         "attribution": (
             "The period features and patches are transcribed from the charts and pilots "
             "named in data/charts/features and data/charts/overrides, out of copyright by "
-            "their age; their scans are not distributed here."
+            "their age; their scans are not distributed here. The harbours' and the rivers' "
+            "soundings in the western Channel are Greenvile Collins's (Great Britain's Coasting "
+            "Pilot, 1693), Bellin's (Petit Atlas Maritime, 1764, and 5e carte particulière des "
+            "costes de Bretagne, 1773), Faden's (Le Petit Neptune François, 1793), White's (1835) "
+            "and Imray's (1874)."
         ),
         "datum": "each work's own, as each patch says",
         "home": "docs/references/Charts.md",
@@ -2395,8 +2399,11 @@ def apply_ways(
     between its banks by the land model; `tools/marks_ground.py`), the channel keeps within it,
     and the rest of the bed abreast of the way lies no deeper than the channel there and no
     higher than its bank: half the mean level, dry at the low water of springs and covered at
-    half tide (JUDGEMENT: the sheets stipple these banks as drying and give no height)."""
+    half tide (JUDGEMENT: the sheets stipple these banks as drying and give no height). A bank
+    is never laid in the channel of a way before it: a pool's bed opens into its river's, and
+    Sutton Pool's shoaled the Cattewater's mouth by two fathoms."""
     out = elevation.copy()
+    cut = np.zeros(elevation.shape, dtype=bool)  # the channels of the ways so far
     cell_ns = float(lats[1] - lats[0]) * 3600.0 * M_PER_SEC_LAT
     cell_ew = float(lons[1] - lons[0]) * 3600.0 * M_PER_SEC_LAT
     for way in ways:
@@ -2418,7 +2425,7 @@ def apply_ways(
         n_bank = 0
         if bed is not None:
             channel &= bed | (far <= corner)
-            bank = bed & abreast & ~channel
+            bank = bed & abreast & ~channel & ~cut[sl]
             top = (
                 np.asarray(
                     mean_level_grid(
@@ -2439,6 +2446,7 @@ def apply_ways(
             n_bank = int(bank.sum())
         sub[channel] = ground[channel]
         written[sl][channel] = True
+        cut[sl] |= channel
         if channel.any() or n_bank:
             log(f"    the way {way.id}: {int(channel.sum())} cells of channel, {n_bank} of bank")
     return out, written
@@ -2494,10 +2502,18 @@ def load_ground(region: str) -> list[dict[str, Any]]:
     return out
 
 
-def ground_outside(ground: list[dict[str, Any]], tiles: list[tuple[int, int]]) -> dict[str, int]:
-    """The listed cells that lie in none of the level-3 `tiles` (south, west, seconds), counted
-    by entry: ground no harbour patch would lay."""
-    cell = LEVELS[3]["cell_sec"]
+def ground_of(ground: list[dict[str, Any]], level: int) -> list[dict[str, Any]]:
+    """The entries of a region's ground that a level's tiles hold: a harbour patch's at level 3,
+    and an islet's outside every patch (`level: 2`) at level 2."""
+    return [e for e in ground if int(e.get("level", 3)) == level]
+
+
+def ground_outside(
+    ground: list[dict[str, Any]], tiles: list[tuple[int, int]], level: int = 3
+) -> dict[str, int]:
+    """The listed cells that lie in none of the level's `tiles` (south, west, seconds), counted
+    by entry: ground no build would lay."""
+    cell = LEVELS[level]["cell_sec"]
     at: dict[int, list[int]] = {}
     for south, west in tiles:
         row, col = round((south + 90 * 3600) / cell), round((west + 180 * 3600) / cell)
@@ -2523,14 +2539,16 @@ def apply_ground(
     lons: np.ndarray,
     written: np.ndarray,
     log: Any,
+    level: int = 3,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """The marks' ground over a level-3 block: each listed cell land at the world's highest
+    """The marks' ground over a block of its level: each listed cell land at the world's highest
     tide and a decimetre (the build's floor, rule 4: the heights layer holds its ground), or
     as high as the chart has it already where that is more (the ground raises, and never
     lowers), written as an override's cell is. Cells outside the block are another block's."""
+    ground = ground_of(ground, level)
     if not ground:
         return elevation, written
-    cell = LEVELS[3]["cell_sec"]
+    cell = LEVELS[level]["cell_sec"]
     row0 = int(round((lats[0] * 3600.0 - cell / 2 + 90 * 3600) / cell))
     col0 = int(round((lons[0] * 3600.0 - cell / 2 + 180 * 3600) / cell))
     rows, cols = elevation.shape
@@ -2774,10 +2792,18 @@ class Build:
             hname: tiles_over(3, hb["south"], hb["north"], hb["west"], hb["east"])
             for hname, hb in recipe["harbours"].items()
         }
-        lost = ground_outside(ground, [t for ts in harbour_tiles.values() for t in ts])
+        lost = ground_outside(
+            ground_of(ground, 3), [t for ts in harbour_tiles.values() for t in ts]
+        )
         if lost:
             raise SystemExit(f"{region}: the marks' ground lies in no harbour patch: {lost} cells")
         taken = tiles_listed_elsewhere(region)
+        own2 = [(s, w) for s, w in tiles2 if f"2/{tile_name(s, w)}" not in taken]
+        lost = ground_outside(ground_of(ground, 2), own2, 2)
+        if lost:
+            raise SystemExit(
+                f"{region}: the marks' ground lies in no tile of its own: {lost} cells"
+            )
         kept = sum(f"2/{tile_name(s, w)}" in taken for s, w in tiles2) + sum(
             f"3/{tile_name(s, w)}" in taken for ts in harbour_tiles.values() for s, w in ts
         )
@@ -2935,9 +2961,11 @@ class Build:
         elev, written = apply_ways(
             elev, lats, lons, load_ways(region), load_beds(region), written, self.log
         )
-        if level == 3 and not self.no_ground:
+        if not self.no_ground:
             # the marks' ground (package 147, 2b-i), after the patches: it trims them
-            elev, written = apply_ground(load_ground(region), elev, lats, lons, written, self.log)
+            elev, written = apply_ground(
+                load_ground(region), elev, lats, lons, written, self.log, level
+            )
         shoal = np.where(written, elev, shoal)
         land = (elev > 0.0) & ~np.isnan(elev)
         mid_lat = math.radians(float(lats[rows // 2]))

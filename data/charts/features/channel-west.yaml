@@ -655,10 +655,10 @@ features:
     kind: island
     name: Looe Island
     modern: Looe Island (St George's Island)
-    lat_deg: 50.3400
-    lon_deg: -4.4510
+    lat_deg: 50.33708
+    lon_deg: -4.45125
     height_m: 45
-    source: "White 1835, 'Coast of England', p. 27: Looe Island bearing N 7 E marks the western extremity of the oozy ground off the Eddystone; Imray 1874, p. 85"
+    source: "White 1835, 'Coast of England', p. 27: Looe Island bearing N 7 E marks the western extremity of the oozy ground off the Eddystone; Imray 1874, p. 85. The point: the island's top as the land model sets it, 39 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 50.3400 N 4.4510 W"
     says: "Looe Island, off the town of Looe; a mark for the oozy ground to seaward."
 
   - id: rame-head
@@ -1479,10 +1479,10 @@ features:
     kind: island
     name: Nornour
     modern: Nornour (the Eastern Isles)
-    lat_deg: 49.94800
-    lon_deg: -6.26224
+    lat_deg: 49.94687
+    lon_deg: -6.26507
     height_m: 25
-    source: "White 1835, 'Coast of England', p. 16"
+    source: "White 1835, 'Coast of England', p. 16. The point: the islet's height as the land model sets it, 5.9 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 49.94800 N 6.26224 W"
     says: "Nornour, one of the eastern isles, the leading mark for Broad Sound."
 
   - id: crow-bar
@@ -1717,7 +1717,7 @@ features:
     lat_deg: 48.37100
     lon_deg: -4.93096
     height_m: 20
-    source: "Faden 1793, 'Directions for sailing to the Island of Ushant', pp. 54 to 55: the last and southernmost of the isles, three leagues SW of Ushant; a great rocky bank runs half a league north of it"
+    source: "Faden 1793, 'Directions for sailing to the Island of Ushant', pp. 54 to 55: the last and southernmost of the isles, three leagues SW of Ushant; a great rocky bank runs half a league north of it. The point stands by Quéménès, 6 km north-west of the isle that bears the name today (48.3438 N 4.8596 W, whose ground the chart has: package 147, step 2b-ii), and is left till after the gate: moved, it takes gate 5c's merchant 30 m outside the Iroise's mark, and she casts no lead there"
     says: "Béniguet, the southernmost of the isles, three leagues south-west of Ushant, kept clear of St Matthew's Point to pass wide of the Parquette; a rocky bank half a league to its north."
 
   - id: pierres-noires
@@ -2170,10 +2170,10 @@ features:
     kind: island
     name: the Isle of Saints
     modern: Île de Sein
-    lat_deg: 48.03708
-    lon_deg: -4.84720
+    lat_deg: 48.03875
+    lon_deg: -4.85125
     height_m: 6
-    source: "Faden 1793, 'Toulinguet Rocks', p. 58 ('the Raz des Saints'); the French encyclopaedia's 'Phare de l'île de Sein' (the light dates from 1839)"
+    source: "Faden 1793, 'Toulinguet Rocks', p. 58 ('the Raz des Saints'); the French encyclopaedia's 'Phare de l'île de Sein' (the light dates from 1839). The point: the isle as the land model sets it, 3 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 48.03708 N 4.84720 W"
     says: "The Isle of Saints, low and beset with a chaussée of rocks running leagues to the westward, no light on it before 1839."
 
   - id: ar-men
@@ -2218,10 +2218,10 @@ features:
     kind: island
     name: the Isle Vierge
     modern: Île Vierge
-    lat_deg: 48.63779
-    lon_deg: -4.56280
+    lat_deg: 48.63875
+    lon_deg: -4.56792
     height_m: 10
-    source: "White 1835, 'Coast of England', p. 13 (the rocks of Abrevrach among the dangers of the French shore); the French encyclopaedia's 'Phare de l'île Vierge' (the first light 1845)"
+    source: "White 1835, 'Coast of England', p. 13 (the rocks of Abrevrach among the dangers of the French shore); the French encyclopaedia's 'Phare de l'île Vierge' (the first light 1845). The point: the isle as the land model sets it, 3 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 48.63779 N 4.56280 W"
     says: "The Isle Vierge at the mouth of the Aber Wrac'h, the rocks of Abervrach about it; no light on it before 1845."
 
   - id: ile-de-batz
@@ -2304,7 +2304,7 @@ features:
     lat_deg: 48.745278
     lon_deg: -4.009722
     height_m: 25
-    fix: "a checkpoint of the Roscoff sheet: the encyclopaedia's position for the commune; the height JUDGEMENT"
+    fix: "a checkpoint of the Roscoff sheet: the position of the commune in the French encyclopaedia's 'Île-de-Batz' (fr.wikipedia, read 2026-10-02 and 2026-12-22); the height JUDGEMENT"
     source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (N.D. de Bon Secours)"
     says: "The church of the Isle of Bas, above the great cove with its houses in the middle of the island: abreast of it is the road."
 
@@ -2315,31 +2315,45 @@ features:
     lat_deg: 48.741927
     lon_deg: -3.993230
     height_m: 15
-    fix: "a checkpoint of the Roscoff sheet: the encyclopaedia's position; the height JUDGEMENT"
+    fix: "a checkpoint of the Roscoff sheet: the position in the French encyclopaedia's 'Chapelle Sainte-Anne de l'Île-de-Batz' (fr.wikipedia, read 2026-10-02 and 2026-12-22); the height JUDGEMENT"
     source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (N.D. de St Paul)"
     says: "The old chapel of St Pol on the eastern end of the Isle of Bas, over the north side of the channel's narrows."
 
   - id: grand-chateau-aux-anglois
     kind: island
     name: the Grand Château aux Anglois
+    also: [the English Castle, the Great English Castle]
     modern: Ti Saozon (off the east end of the Île de Batz)
     lat_deg: 48.7363
     lon_deg: -3.9706
     height_m: 13
-    fix: "Bellin's place 48.7384 N 3.9733 W by the sheet's fit; the islet the land model holds 305 m south-east of it, 13.8 m over the highest tide"
+    fix: "Bellin's place 48.7384 N 3.9733 W by the sheet's fit; the islet the land model holds 305 m south-east of it, 13.8 m over the highest tide, whose ground the chart is given (data/charts/ground/channel-west.yaml)"
     source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Grand Chateau aux Anglois)"
-    says: "The English Castle, a high islet on the north side of the channel of Bas at its eastern end: leave it to larboard going out to the eastward."
+    says: "The English Castle, a high islet on the north side of the channel of Bas at its eastern end, the mark to steer for through the road: keep it a very little to the north of east, on 088. The way out is well to the south of it, between the Roche Piguet and the Pierre Blanche."
 
-  - id: pierre-blanche-bas
+  # The channel's eastern mouth is between these two, with Bellin's 12 brasses in it (package 147, the
+  # second reading of step 2b-ii). Until then the northern rock was called the Pierre Blanche here.
+  - id: roche-piguet
     kind: mark
-    name: the Pierre Blanche
-    modern: the rocks of Ar Chaden and Men Guen Bras (the eastern entrance of the Île de Batz channel)
+    name: the Roche Piguet
+    modern: Ar Pigued, by the tower of Ar Chaden (the names of today from the Breton heritage inventory's list; the position not read)
     lat_deg: 48.7335
     lon_deg: -3.9703
+    height_m: 0
+    fix: "Bellin's place 48.7336 N 3.9704 W by the fit of the whole sheet (seven points, residuals 160 to 350 m); the grid's rock head within 20 m of it, which dries 7.1 m: the ground is the grid's own, which takes the name"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Roche Piguet)"
+    says: "The Roche Piguet, a rock at the south end of the bank that runs from the English Castle, DANGEROUS near high water of the springs, when it covers: leave it to larboard going out to the eastward."
+
+  - id: pierre-blanche-bas
+    kind: rock
+    name: the Pierre Blanche
+    modern: Men Guen Bras, the great white stone (from memory, UNVERIFIED)
+    lat_deg: 48.7293
+    lon_deg: -3.9681
     height_m: 1
-    fix: "Bellin's place 48.7316 N 3.9698 W by the sheet's fit; the grid's rock head 215 m north of it, which dries 7.1 m: the ground is the grid's own and this is its name"
-    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Pierre Blanche, 12 brasses close by it)"
-    says: "The Pierre Blanche, a white rock on the south side of the channel of Bas at its eastern end, DANGEROUS near high water of the springs, when it covers: leave it to starboard going out to the eastward, and keep between it and the English Castle."
+    fix: "about there: Bellin's place by the fit of the whole sheet (seven points, residuals 160 to 350 m), on the north edge of the bank off Bloscon, which the grid has drying 0 to 2 m there and no head of a rock within that distance to take the name; its height JUDGEMENT, a rock drawn as standing. It stood at 48.7335 N 3.9703 W, which is the Roche Piguet's place"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Pierre Blanche, 12 brasses close to the north of it)"
+    says: "The Pierre Blanche, a white rock on the south side of the channel of Bas at its eastern mouth, twelve brasses close to the north of it: steer for it from the narrows, on 110, and leave it to starboard going out to the eastward."
 
   - id: batz-western-entrance
     kind: anchorage
@@ -2380,10 +2394,10 @@ features:
     kind: island
     name: the Seven Islands
     modern: Les Sept-Îles
-    lat_deg: 48.88031
-    lon_deg: -3.46973
+    lat_deg: 48.88292
+    lon_deg: -3.47792
     height_m: 50
-    source: "White 1835, 'Coast of England', p. 13 ('the Sept Isles'); the light on the Île aux Moines dates from 1835"
+    source: "White 1835, 'Coast of England', p. 13 ('the Sept Isles'); the light on the Île aux Moines dates from 1835. The point: the largest of them, the Île Bono of today, as the land model sets it, 41 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 48.88031 N 3.46973 W"
     says: "The Seven Islands, off Perros on the north coast of Brittany; their light came in 1835."
 
   # The river of Morlaix (package 39a; data/ports/morlaix.yaml): the marks of the port,

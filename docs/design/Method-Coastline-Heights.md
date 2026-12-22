@@ -653,7 +653,7 @@ soundings to the datum, its rivers. This is what to do otherwise at the next.
 1. **Name the waters first** (`tools/chart_waters.yaml`, the audit's check (j)). Each river, pool and
    sound a ship may want, with the band its sheet gives. Measure it before any cell changes. A raise of
    the land leaves every road and berth as deep as it was and can shut a river where no ship of the
-   game's goes: step 4 left thirteen of twenty-four shut, and every other check passed.
+   game's goes: step 4 left fourteen of twenty-five shut, and every other check passed.
 2. **Find each sheet's datum before its depths.** A sounding is a depth under some low water. Collins
    (1693) says low water of springs; Bellin's brasses are the Dépôt's 1.62 m at low water of springs, by
    its practice; Tofiño says it on the plan. The step from that low water to the chart's lowest tide is
@@ -745,7 +745,7 @@ one-second pieces about the ports come on top, about 0.4 MB a port.
 
 In the western Channel's five patches about 180,000 cells of half a second that the land model has **under**
 the highest tide stand **over** it on the chart: GEBCO's half-kilometre land lying across creeks, slips and the
-edges of shores. None of the 24 named waters is shut by it, but a small boat would find a creek filled in.
+edges of shores. None of the named waters is shut by it, but a small boat would find a creek filled in.
 - **The rule:** in a harbour's patch, a cell the model has under the highest tide, joined to the sea through
   such cells, stands no higher than half the mean level (a way's bank): it dries, and the tide covers it.
 - **What it leaves alone:** the ground file's land, a patch's own polygons, and any cell deeper already.

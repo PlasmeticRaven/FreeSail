@@ -36,7 +36,11 @@ but the arithmetic of what it reports. It changes nothing. The checks, by letter
 (g) **the marks**: a headland, town, light or other mark ashore standing in the water,
     a rock or shoal standing on the land, beyond the grid's reach of the shore
     (`MARK_REACH_CELLS`, a cable at the least), unless it stands on a rock or an island
-    the features give; and a light with no years.
+    the features give; and a light with no years. In a region whose land has been given its
+    heights (`heights` in the manifest), an island, a headland, a castle or another mark whose
+    source has it stand above the high water, with no ground above the highest tide within
+    that reach: it can be sailed over (the English Castle at Bas, the channel's leading mark,
+    was; package 147, the second reading of step 2b-ii).
 (h) **the scenarios**: each one's start inside its chart and on its water, and the ports
     it names present.
 (i) **the tiles** (package 147): every depth tile (the regions', the corridors' and the
@@ -1293,9 +1297,53 @@ def _on_charted_ground(chart: Chart, f: Any, reach_m: float) -> bool:
     return False
 
 
-def check_marks(audit: Audit, chart: Chart, water: Water) -> None:
+def highest_ground(chart: Chart, pos: Position, reach_m: float) -> float:
+    """The highest ground within `reach_m` of a place, cell by cell of the finest level there."""
+    lv = finest_level(chart, pos.lat_deg, pos.lon_deg)
+    n = math.ceil(reach_m / lv.cell_m)
+    north = lv.cell_sec / 3600.0
+    best = -math.inf
+    for i in range(-n, n + 1):
+        for j in range(-2 * n, 2 * n + 1):
+            p = Position(pos.lat_deg + i * north, pos.lon_deg + j * north)
+            if bearing_and_distance(pos, p)[1] <= reach_m:
+                e = chart.elevation_at(p)
+                best = best if e is None else max(best, float(e))
+    return best
+
+
+def check_marks(audit: Audit, chart: Chart, water: Water, tide: T.Tide | None = None) -> None:
+    from freesail.world.regimes import tide_span
+
+    tide = tide or T.load_tide()
+    tried = 0
     for fid, f in sorted(chart.features.items()):
         region = chart.region_of.get(fid, "")
+        if (
+            f.kind in SHORE_MARK_KINDS | {"island"}
+            and (chart.region_specs.get(region) or {}).get("heights")
+            and (f.height_m or 0.0) > 0.0
+            and not any(w in f.name.lower() for w in AFLOAT_LIGHT_WORDS)
+        ):
+            lv = finest_level(chart, f.lat_deg, f.lon_deg)
+            reach = max(MARK_REACH_CELLS * lv.cell_m, MARK_REACH_LEAST_M)
+            top = tide_span(tide, f.position)[1]
+            tried += 1
+            if not f.is_ground and not _on_charted_ground(chart, f, reach):
+                held = highest_ground(chart, f.position, reach)
+                if held < top:
+                    audit.add(
+                        Finding(
+                            "g",
+                            f"g-drowned:{fid}",
+                            region,
+                            1,
+                            f"the {f.kind} {f.name}, above the high water by its source, has no "
+                            f"ground over {held:.1f} m within {reach:.0f} m, and the highest "
+                            f"tide is {top:.1f} m",
+                            [fmt(f.lat_deg, f.lon_deg)],
+                        )
+                    )
         if f.kind == "light" and (not f.lit or f.lit.get("from") is None):
             audit.add(
                 Finding(
@@ -1351,6 +1399,7 @@ def check_marks(audit: Audit, chart: Chart, water: Water) -> None:
                         [fmt(f.lat_deg, f.lon_deg)],
                     )
                 )
+    audit.info.append(f"(g) {tried} marks said to stand above the tide tried for their ground")
 
 
 # ---------------------------------------------------------------------------
@@ -1649,7 +1698,7 @@ def run(step: float = SAMPLED_STEP_DEG, letters: str = LETTERS) -> Audit:
     if "f" in letters:
         timed("f", check_ports, audit, chart, water)
     if "g" in letters:
-        timed("g", check_marks, audit, chart, water)
+        timed("g", check_marks, audit, chart, water, tide)
     if "h" in letters:
         timed("h", check_scenarios, audit)
     if "i" in letters:

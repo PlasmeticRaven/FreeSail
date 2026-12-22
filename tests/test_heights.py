@@ -1424,8 +1424,8 @@ CW_PORTS = {
     "falmouth": ({"south": 50.02, "north": 50.27, "west": -5.22, "east": -4.90}, 656_719),
     "plymouth": ({"south": 50.28, "north": 50.42, "west": -4.28, "east": -4.05}, 234_234),
     "brest": ({"south": 48.25, "north": 48.42, "west": -4.85, "east": -4.40}, 430_540),
-    "st-marys": ({"south": 49.85, "north": 49.99, "west": -6.42, "east": -6.22}, 20_625),
-    "roscoff": ({"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78}, 513_016),
+    "st-marys": ({"south": 49.85, "north": 49.99, "west": -6.42, "east": -6.22}, 21_123),
+    "roscoff": ({"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78}, 513_050),
     "dartmouth": ({"south": 50.30, "north": 50.50, "west": -3.66, "east": -3.42}, 308_827),
 }
 
@@ -1459,10 +1459,10 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
     spec = manifest["regions"][CW]["heights"]
     piece = spec["pieces"][CW]
     assert piece["layers"] == ["2"] and piece["box"] == CW_BOUNDS
-    # 4,123,029 bytes since package 147's step 2b-ii (rivers cut, made ground back to water);
+    # 4,123,687 bytes since package 147's step 2b-ii (rivers cut, made ground back to water);
     # 4,123,471 since step 4 (the fill raised: more low land above the tide), 4,106,676 since
     # 2b-i's seam mend, 4,106,681 before
-    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_123_029
+    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_123_687
     layer = [x for x in cw.heights if x.key == "2"][0]
     top = bh.highest_tide_grid(CW_BOUNDS)
     n = HEIGHT_TILE_CELLS
@@ -1485,9 +1485,9 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
         assert (want == got).all(), (t["name"], int((want != got).sum()))
         held += int(got.sum())
         above += int(want.sum())
-    # 3,392,353 since package 147's step 2b-ii; 3,392,903 since step 4 (the fill raised: more
+    # 3,392,665 since package 147's step 2b-ii; 3,392,903 since step 4 (the fill raised: more
     # low land above the tide), 3,374,741 before
-    assert held == above == piece["figures"]["2"]["held"] == 3_392_353
+    assert held == above == piece["figures"]["2"]["held"] == 3_392_665
 
 
 def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at_one_second(
@@ -1504,10 +1504,10 @@ def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at
     assert {k: (v["box"], v["layers"]) for k, v in pieces.items()} == {
         k: (box, ["1s"]) for k, (box, _) in CW_PORTS.items()
     }
-    # 2,247,375 bytes since package 147's step 2b-ii (the ports' high shores held, their rivers
+    # 2,248,461 bytes since package 147's step 2b-ii (the ports' high shores held, their rivers
     # cut); 2,237,599 since step 4 (the fill raised: more low land above the tide), 2,212,270
     # since 2b-i (the marks' ground held, the seam mended), 2,206,067 before
-    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_247_375
+    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_248_461
     layer = [x for x in cw.heights if x.key == "1s"][0]
     rng = np.random.default_rng(970)
     for name, (box, held) in CW_PORTS.items():
@@ -1839,7 +1839,7 @@ WORKS_BY_VALUE = {
         {"area": (739, 25.325), "ring": (4778, 31.639)},
         27.045,
     ),
-    "bloscon-terminal": ("roscoff", {"area": (209, 17.789), "ring": (6222, 25.197)}, 18.208),
+    "bloscon-terminal": ("roscoff", {"area": (209, 17.789), "ring": (6242, 25.172)}, 18.208),
 }
 
 
@@ -1919,14 +1919,14 @@ TILES_BY_VALUE = {
     "1s/174688_-14144": (195139, 70.9),
     "1s/174688_-14656": (208638, 67.33),
     "1s/175200_-13632": (3184, 74.86),
-    "1s/175200_-14144": (34591, 58.38),
-    "1s/175200_-14656": (60964, 28.51),
-    "1s/179296_-22848": (10527, 25.13),
-    "1s/179296_-23360": (837, 14.78),
+    "1s/175200_-14144": (34605, 58.36),
+    "1s/175200_-14656": (60984, 28.5),
+    "1s/179296_-22848": (10755, 25.11),
+    "1s/179296_-23360": (1042, 14.19),
     "1s/179808_-18240": (1410, 28.49),
     "1s/179808_-18752": (118902, 77.38),
     "1s/179808_-19264": (9920, 71.0),
-    "1s/179808_-22848": (7578, 19.01),
+    "1s/179808_-22848": (7643, 19.04),
     "1s/179808_-23360": (1683, 17.31),
     "1s/180320_-17728": (9593, 78.52),
     "1s/180320_-18240": (94880, 47.47),
@@ -1952,26 +1952,26 @@ TILES_BY_VALUE = {
     "2/172128_-12096": (124416, 183.3),
     "2/172128_-13632": (147456, 174.69),
     "2/172128_-15168": (147441, 122.41),
-    "2/172128_-16704": (79844, 75.47),
-    "2/172128_-18240": (4140, 54.99),
+    "2/172128_-16704": (79991, 75.48),
+    "2/172128_-18240": (4146, 54.92),
     "2/173664_-12096": (221184, 194.6),
     "2/173664_-13632": (262140, 166.37),
     "2/173664_-15168": (258326, 131.57),
-    "2/173664_-16704": (200307, 65.86),
-    "2/173664_-18240": (42549, 55.63),
+    "2/173664_-16704": (200313, 65.86),
+    "2/173664_-18240": (42605, 55.57),
     "2/173664_-19776": (1963, 26.4),
     "2/175200_-12096": (88868, 63.47),
-    "2/175200_-13632": (52014, 75.74),
-    "2/175200_-15168": (14313, 35.12),
+    "2/175200_-13632": (52071, 75.69),
+    "2/175200_-15168": (14317, 35.11),
     "2/175200_-16704": (477, 13.47),
     "2/178272_-22848": (1086, 24.72),
     "2/178272_-24384": (105, 14.01),
     "2/179808_-13632": (39595, 97.88),
     "2/179808_-15168": (46604, 72.48),
-    "2/179808_-16704": (18351, 81.24),
+    "2/179808_-16704": (18368, 81.18),
     "2/179808_-18240": (80079, 78.94),
-    "2/179808_-19776": (141727, 87.66),
-    "2/179808_-21312": (36838, 120.23),
+    "2/179808_-19776": (141740, 87.65),
+    "2/179808_-21312": (36844, 120.21),
     "2/179808_-22848": (854, 18.63),
     "2/179808_-24384": (194, 16.77),
     "2/181344_-12096": (65116, 104.28),
@@ -2059,12 +2059,28 @@ def test_truth_7_1004_a_height_tile_moves_the_stamp_by_its_line_in_the_manifest(
 # 2026-12-18, 03:25, and for 2b-ii of 2026-12-22, 00:00 and 00:03): each body, trim, outline and
 # shore of data/charts/ground/channel-west.yaml by its cells. Beside 2b-i's: Pendennis 2,181 (the
 # docks' flat under it is water again), the Garrison 3,195, Brest's castle 1,674, the naval port
-# 11,878 and the quays 1,154; the other five are 2b-ii's own
+# 11,878 and the quays 1,154; the others are 2b-ii's own, those at 3" among them: islets and
+# headlands outside every harbour, which their sources have above the tide (truth 7-1087)
 GROUND_CW = {
     "pendennis-headland": 1828,
     "drakes-island": 203,
     "the-garrison": 2933,
     "brest-chateau": 1397,
+    "grand-chateau-aux-anglois": 103,
+    "annet": 255,
+    "annet-head": 685,
+    "nornour": 48,
+    "round-island-scilly": 259,
+    "peninnis-head": 995,
+    "st-michaels-mount": 13,  # at 3 seconds to the cell
+    "looe-island": 15,  # at 3 seconds to the cell
+    "ile-de-sein": 6,  # at 3 seconds to the cell
+    "ile-vierge": 6,  # at 3 seconds to the cell
+    "sept-iles": 34,  # at 3 seconds to the cell
+    "sept-iles-west": 18,  # at 3 seconds to the cell
+    "sept-iles-north": 5,  # at 3 seconds to the cell
+    "beniguet": 56,  # at 3 seconds to the cell
+    "bec-de-la-chevre": 147,  # at 3 seconds to the cell
     "brest-naval-port-trim": 13770,
     "brest-quays-trim": 1208,
     "brest-st-marc-trim": 3316,
@@ -2113,18 +2129,20 @@ def test_truth_7_1000_the_four_marks_stand_on_their_ground_and_the_trims_on_old_
     spec = yaml.safe_load((CHARTS / "manifest.yaml").read_text(encoding="utf-8"))["regions"][CW]
     assert {e["id"]: e["cells"] for e in entries} == GROUND_CW
     assert spec["ground"] == {"file": "ground/channel-west.yaml", "cells": GROUND_CW}
-    level = cw.levels[0]
-    assert abs(level.cell_sec - 0.5) < 1e-9
-    seen: set[tuple[int, int]] = set()
+    by_cell = {lv.cell_sec: lv for lv in cw.levels}
+    seen: set[tuple[int, int, int]] = set()
     for e in entries:
+        sec = 3.0 if e.get("level", 3) == 2 else 0.5
+        level = by_cell[sec]
         cells = [(r, c) for r, a, b in e["runs"] for c in range(a, b + 1)]
-        assert len(cells) == e["cells"] and not seen & set(cells), e["id"]
-        seen |= set(cells)
+        listed = {(e.get("level", 3), r, c) for r, c in cells}
+        assert len(cells) == e["cells"] and not seen & listed, e["id"]
+        seen |= listed
         # the tide's grid is asked by rows and columns, and read at each cell's own
         rows, i = np.unique([r for r, _ in cells], return_inverse=True)
         cols, j = np.unique([c for _, c in cells], return_inverse=True)
-        lats = (rows + 0.5) * 0.5 / 3600 - 90
-        lons = (cols + 0.5) * 0.5 / 3600 - 180
+        lats = (rows + 0.5) * sec / 3600 - 90
+        lons = (cols + 0.5) * sec / 3600 - 180
         box = {
             "south": float(lats.min()) - 0.01,
             "north": float(lats.max()) + 0.01,

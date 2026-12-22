@@ -136,9 +136,13 @@ def test_every_feature_and_every_override_cites_a_source():
         assert str(f["says"]).strip(), f["id"]
         assert f["kind"] in tool.FEATURE_KINDS
     patches, records = tool.load_overrides(REGION)
-    assert len(records) == 5 and len(patches) >= 5
+    assert len(records) == 7 and len(patches) >= 5
     for r in records:
         assert r["sheet"] and r["source"] and r["units"] and r["datum"]
+        if r["file"].endswith(("dartmouth.yaml", "rocks-under-lights.yaml")):
+            # the pilots' words, laid at the grid's own places: no sheet to fit
+            assert r["sheet"].startswith("no period sheet read")
+            continue
         assert r["control_points"] and len(r["control_points"]) >= 5
     for p in patches:
         assert p.source.strip(), p.name
@@ -149,6 +153,8 @@ def test_every_feature_and_every_override_cites_a_source():
         "scilly.yaml",
         "brest-iroise.yaml",
         "roscoff.yaml",  # package 35b
+        "dartmouth.yaml",  # package 147, step 2b-ii
+        "rocks-under-lights.yaml",  # and this
     }
 
 
@@ -1410,10 +1416,10 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
         "licences: emodnet_dtm_2024, gebco_2025 (allowed)",
         # package 39a's five marks of Morlaix and package 39b's ten of the Raz de Sein
         # (package 147's step 2b-ii added four at the Isle of Bas: 222 before)
-        "features within the bounds: 226 of 226",
+        "features within the bounds: 227 of 227",
         "ids unique across the manifest's regions: yes",
-        "sources in the references' form: 226 of 226",
-        "harbour patches with their datum stated: 5 of 5",
+        "sources in the references' form: 227 of 227",
+        "harbour patches with their datum stated: 7 of 7",
         "passes its checks",
     ):
         assert words in out, words

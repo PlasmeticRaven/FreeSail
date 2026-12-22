@@ -2,9 +2,10 @@
 
 Read on the collections' own pages on 22 December 2026, for package 147's step 2b-ii. A reading for
 the project and not legal advice. The works themselves are out of copyright by their age
-(`period-works.md`); this note is of the scans they were read from. **No scan, no part of one and no
-tracing of one is in this repository.** What is held is facts read off them by hand: soundings, the
-names beside them, a sheet's words on its low water.
+(`period-works.md`); this note is of the scans they were read from. **No scan and no part of one
+is in this repository.** What is held is facts read off them by hand: soundings, the names beside
+them, a sheet's words on its low water; and the nearest thing to a tracing, one outline, Île Longue's
+on Bellin's sheet of 1773, as 27 points.
 
 | sheet | the scan | its terms, on its own page |
 |---|---|---|

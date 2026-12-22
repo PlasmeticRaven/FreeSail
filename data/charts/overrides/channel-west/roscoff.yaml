@@ -100,6 +100,16 @@ patches:
       - [48.7200, -3.9925]
     source: "Bellin 1764, the town of Roscou hatched on its point between the channel and the harbour; the modern town about the church (the control points)"
     note: "The modern grid has the town as a metre of water (GEBCO's -1 m under the cells where EMODnet has no land); the town is returned to the land at twelve metres, above the highest springs (judgement). The outline is the grid's hole, which is the town's."
+  - name: "the castle of the Taureau on its rock"
+    kind: land
+    height_m: 12
+    polygon:
+      - [48.6780, -3.8859]
+      - [48.6780, -3.8845]
+      - [48.6770, -3.8845]
+      - [48.6770, -3.8859]
+    source: "Bellin 1764, the same sheet: le Taureau, an islet with its castle in the mouth of the river of Morlaix"
+    note: "The rock and the castle on it stood at 1.8 m in the grid and 3.6 at most near, under a tide of 9.2 (package 147, the second reading of step 2b-ii). The land model has no ground over the tide there, the rock being smaller than its cells. A hundred metres square about the mark, so that a cell of the 3-second grid holds it; the height JUDGEMENT, over the highest tide and no more meant."
   - name: "the Isle Verte"
     kind: land
     height_m: 10
@@ -120,7 +130,7 @@ patches:
       - [48.7150, -3.9688]
       - [48.7185, -3.9702]
       - [48.7215, -3.9702]
-    source: "Bellin 1764, 'Carte de l'entrée des rivières de Morlaix, de St Paul de Léon, et Isle de Bas' (as above), read at full size 2026-12-22"
+    source: "Bellin 1764, 'Carte de l'entrée des rivières de Morlaix, de St Paul de Léon, et Isle de Bas' (as above), the clear water east of Bloscon read 2026-12-22 from the Internet Archive's copy of 1,536 by 943 pixels"
     note: "The ferry port of 1973 and the marina of 2012 returned to water. The sheet leaves the water clear to the shore east of Roscoff, with no drying ground, inside a bank's edge that has 7, 7 and 6 brasses outside it: 2 brasses, a judgement between the shore and those. The shore is the headland's own foot."
 notes:
   - "Read from the sheet and not patched (the modern grid's figure beside it): half a brasse twice in the narrows by Roscoff (the grid 0 to 1 m); 2 and 1 east of them toward the Pierre Blanche (1 to 3 m); 10 and 15 at the western entrance (12 to 20 m); 12 at the Pierre Blanche, the eastern entrance (15 m); 14, 7, 7 and 6 in the bay east of Roscoff toward Morlaix; 20 off the Basse Hastan, 18 off the Taureau and 12 off the Rocueur north of the island."

@@ -52,7 +52,8 @@ region's, its tide and its weather are rows in tables that already reach its wat
 3. **The features file** `data/charts/features/<region>.yaml`, in the form of
    `channel-west.yaml` (its head says the rules: positions in the modern frame, checked
    against the coast and the shoalest cells; heights for the horizon; a light's `lit`
-   dates; `dries_m` for a danger's head; `says` the line the log can say). Every id is
+   dates; `dries_m` for a danger's head; `says` the line the log can say; `also` other
+   names it goes by, for the orders alone). Every id is
    unique across the manifest (`check_region` refuses a clash), every source in the
    references' form (`docs/references/README.md`: a work and its year, a section and a
    page; or a named modern reference), and the lights dated so that 1805 sees what 1805
@@ -379,16 +380,27 @@ for a river or have drowned the hills.
   pool and sound a ship may want, with a point in it, a point in the water outside it, the
   band its least depth on the best way in must fall in, and the sheet that says so. Write
   them before the patch is touched: a raise of the land can leave every road and berth as
-  deep as it was and shut a river at its narrows (step 4 left thirteen of twenty-four shut).
+  deep as it was and shut a river at its narrows (step 4 left fourteen of twenty-five shut).
 - **The ways** (`ways:` in the harbour's override): a river cut along its own line, from the
   open water inward, `[lat, lon]` a bend and `[lat, lon, depth]` a sounding. Each piece stands
   at the sounding nearest along the line, and the pieces part midway between. The way is
   joined at every level whatever its width, and takes its sheet's depth whether the grid is
-  shoaler or deeper. Its bed between the channel and the shore is the ground file's.
+  shoaler or deeper. Its bed between the channel and the shore is the ground file's, and no
+  bed's bank is laid in the channel of a way before it. A river outside every harbour's patch
+  is cut in the region's 3" cells, with no bed (the Aulne, the Dart). Truth 7-1017c reads
+  every way back from the tiles at its own soundings.
 - **The ground** (`data/charts/ground/<region>.yaml`, written by `tools/marks_ground.py`, never
   by hand but for each entry's terms): what the chart holds as water and the period had as
   land. A body holding a mark, a trim of a polygon drawn over a hillside, an island by its
-  sheet's outline, and a harbour's high shores; and as water, the beds of the ways.
+  sheet's outline, and a harbour's high shores; and as water, the beds of the ways. The rule
+  for the shores opens the hills by 45 m, so **an islet narrower than ninety metres is not
+  found by it**: name it as a body. A body outside every harbour says `level: 2`. What the land
+  model has not either (a lighthouse's rock, a castle's) is a `kind: land` patch.
+- **The marks stand on ground.** An islet, a headland, a castle or a lighthouse whose source
+  has it above the highest tide can be sailed over where the grid has it as water: the
+  audit's check (g) finds each one in a region whose land has its heights (`g-drowned`), and truth 7-1087
+  holds channel-west to it. Where the mark itself is off its islet, move the mark, and keep the old
+  point in its source; then sail the pinned days, for a mark moved is a fix moved.
 
 The ground is derived from the chart as it stands without it, so a change of an override that
 touches it is three runs, in this order (`--region` and the harbours as for any build):
@@ -405,6 +417,12 @@ first two runs again, the chart it read having been cut to the old ones. The gro
 
 Made ground later than the period goes back to water as a patch's polygon, `kind: sea` at a
 sounding or `kind: drying` where the sheet has a flat, and never by the ground file.
+
+**What guards a built region, and where.** The count of each harbour's land (truth 7-1012) and the coast drawn
+afresh and compared (7-1013) stand over channel-west alone: a cell of water made dry elsewhere, recorded and
+redrawn, is found by no test. Each other region gains both with its own heights' step. The tools themselves are
+held by `tests/test_chart_tools.py`, rule by rule, and by `tests/test_chart_build.py`, which builds one small made
+region from end to end in five seconds: run both after any change of a tool.
 
 ## The seam, and GEBCO's fill (package 39a)
 

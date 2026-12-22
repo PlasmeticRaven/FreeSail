@@ -339,6 +339,7 @@ class Feature:
     dries_m: float | None = None
     # An island the grid lacks (package 94, `ISLAND_KIND`): its ground is the feature's
     grid_lacks: bool = False
+    also: tuple[str, ...] = ()  # other names it goes by, for the orders alone
 
     @property
     def position(self) -> Position:
@@ -422,6 +423,7 @@ class Feature:
             depth_fathoms=None if d.get("depth_fathoms") is None else float(d["depth_fathoms"]),
             dries_m=None if d.get("dries_m") is None else float(d["dries_m"]),
             grid_lacks=bool(d.get("grid_lacks", False)),
+            also=tuple(str(n) for n in (d.get("also") or ())),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -2319,8 +2321,8 @@ class Chart:
     # -- the chart in the captain's hands (package 33b; decision 30) --------------------
 
     def find_feature(self, name: str) -> Feature | None:
-        """A feature by its period name, its modern name or its id, the article and the
-        case disregarded; None when the chart has no such name."""
+        """A feature by its period name, its modern name, its id or another name it goes by
+        (`also`), the article and the case disregarded; None when the chart has no such name."""
         key = _name_key(name)
         if not key:
             return None
@@ -2336,6 +2338,10 @@ class Chart:
                     _name_key(f.name),
                 ):
                     if word:
+                        index.setdefault(word, f)
+            for f in self.features.values():
+                for word in (_name_key(n) for n in f.also):
+                    if word:  # after every feature's own names: another's name is never taken
                         index.setdefault(word, f)
             self._name_index = index
         return index.get(key)

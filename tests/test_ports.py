@@ -1300,8 +1300,9 @@ def test_the_roscoff_patch_gives_the_sheets_depths_and_cites_its_sheet_in_the_ma
     assert record["sheet"].startswith("Bellin 1764") and record["units"] == "brasses"
     assert record["datum_above_chart_datum_m"] == ROSCOFF_DATUM_M
     assert record["datum_above_sure"] == "AT SECOND HAND"
-    # six patches since package 147's step 2b-ii gave Bloscon's port back to water, five before
-    assert len(record["control_points"]) >= 5 and record["patches"] == 6
+    # seven patches since package 147's step 2b-ii gave Bloscon's port back to water and the
+    # castle of the Taureau its rock, five before
+    assert len(record["control_points"]) >= 5 and record["patches"] == 7
     for sid, s in manifest["sources"].items():
         assert s["licence"] in tool.ALLOWED_LICENCES, sid
     patches, _ = tool.load_overrides("channel-west")
@@ -2681,11 +2682,12 @@ def test_truth_7_1006_a_tracks_own_data_says_its_least_depth_and_its_tide_as_the
     for which in ("from_sea", "to_sea"):
         assert "48 19.8 N 4 41.4 W" in brest.tracks[which]
     # the channel of Bas's two passages (step 2b-ii): the western at every tide, the eastern
-    # for the tide only, its ground dry at low water (Faden p. 45); read, and planned by none
+    # for the tide only, though a lane of it nowhere dries (Faden p. 45; old: below nothing, laid
+    # over the bank north of the Roche Piguet); read, and planned by none
     roscoff = w.ports.ports["roscoff"]
     assert set(roscoff.tracks) == {"western", "eastern"}
     assert roscoff.track_notes["western"]["least_m"] >= 3.0
-    assert -2.5 < roscoff.track_notes["eastern"]["least_m"] < 0.0
+    assert 0.0 <= roscoff.track_notes["eastern"]["least_m"] < 1.0
     assert "for the tide only" in roscoff.track_notes["eastern"]["tide"]
     with pytest.raises(ValueError, match="a track the file has not"):
         _track_notes({"out": {"least_m": 1.0}}, {"in": ["x"]}, "f.yaml")

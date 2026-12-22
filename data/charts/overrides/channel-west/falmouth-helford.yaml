@@ -70,6 +70,7 @@ patches:
 # sounding there, parted at the midpoints (tools/build_charts.py, `load_ways`). `line` runs from the
 # open water inward: [lat, lon] a bend, [lat, lon, depth] a sounding. The bends follow the middle of
 # the river as the land model has it; the river's bed between its banks is the ground file's `waters`.
+# `width_m`, the breadth of the channel, is JUDGEMENT: taken by eye within that bed, no sheet giving one.
 ways:
   - id: truro-river
     name: "the Truro river, Turnaware Point to Malpas"

@@ -26,6 +26,9 @@ published before 1900; their entry in the manifest is `period_tides`, under the 
 **What the credits section shows.** The attribution's last sentences: "The period features and
 patches are transcribed from the charts and pilots named in data/charts/features and
 data/charts/overrides, out of copyright by their age; their scans are not distributed here. The
+harbours' and the rivers' soundings in the western Channel are Greenvile Collins's (Great Britain's
+Coasting Pilot, 1693), Bellin's (Petit Atlas Maritime, 1764, and 5e carte particulière des costes de
+Bretagne, 1773), Faden's (Le Petit Neptune François, 1793), White's (1835) and Imray's (1874). The
 master's tide tables and the period's words on the streams are taken from Steel (1794), Moore
 (1799), Bowditch (1802), Whewell (1833) and the works named in data/tides, out of copyright by
 their age."

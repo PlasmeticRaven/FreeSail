@@ -537,11 +537,6 @@ known:
   reason: the mark's position stands off the grid's shore, beyond its reach of a cell or a cable (a draft position, or a point the grid smooths)
   owner: package 79d
   most: 1
-- key: g-afloat:eddystone
-  place: 50°11.0′N 4°15.7′W
-  reason: 'the Eddystone rocks are water in the grid and no rock feature stands under the light: a ship may sail through the lighthouse'
-  owner: package 32
-  most: 1
 - key: g-afloat:espalmador-tower
   place: 38°47.6′N 1°25.6′E
   reason: the tower's islet (or point) of Espalmador is water in the grid
@@ -556,11 +551,6 @@ known:
   place: 43°06.2′N 5°55.7′E
   reason: the Great Tower's point at Toulon is water in the grid, three cables off
   owner: package 79d
-  most: 1
-- key: g-afloat:longships-light
-  place: 50°04.0′N 5°44.9′W
-  reason: the Longships rocks are water in the grid and no rock feature stands under the light
-  owner: package 32
   most: 1
 - key: g-afloat:marseille-light
   place: 43°17.7′N 5°21.8′E
@@ -616,4 +606,34 @@ known:
   place: 49°09.2′N 2°01.6′W
   reason: the danger's head stands on ground the grid has above its datum (a drying bank the grid's fill raised, or the position off the rock)
   owner: package 39a
+  most: 1
+- key: g-drowned:beniguet
+  place: 48°22.3′N 4°55.9′W
+  reason: 'the mark stands by Quéménès, 6 km north-west of the isle it names, whose ground the chart has (48.3438 N 4.8596 W; package 147, step 2b-ii). Moved there, it takes gate 5c''s merchant past the Iroise''s mark 30 m outside its reach, and she casts no lead: the move waits till after the gate'
+  owner: package 147
+  most: 1
+- key: g-drowned:cape-falcon
+  place: 35°46.4′N 0°47.8′W
+  reason: 'the cape''s ground stands at the highest tide and no higher within a cable of the mark (0.5 m); mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+  most: 1
+- key: g-drowned:cape-palos
+  place: 37°37.9′N 0°41.7′W
+  reason: 'the mark stands in the sea three cables off the grid''s shore (see g-afloat:cape-palos), and nothing under it stands above the tide; mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+  most: 1
+- key: g-drowned:ile-plane
+  place: 35°46.2′N 0°54.2′W
+  reason: 'the islet is under the tide in the grid (0.1 m), and the feature is not given as one the grid lacks: a ship may sail over it; mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+  most: 1
+- key: g-drowned:mers-el-kebir-linterna
+  place: 35°43.9′N 0°42.0′W
+  reason: 'the fort''s point stands at the highest tide and no higher within a cable of the mark (0.5 m); mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+  most: 1
+- key: g-drowned:navidad-fort
+  place: 37°35.2′N 0°59.1′W
+  reason: 'the fort''s rock stands a decimetre under the highest tide in the grid (0.4 m); mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
   most: 1

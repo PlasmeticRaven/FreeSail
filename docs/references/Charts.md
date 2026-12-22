@@ -52,8 +52,8 @@ Nothing downloaded is committed.
 
 ## The sheets read for the harbours' rivers and made ground (package 147, step 2b-ii)
 
-Read at full size on 2026-12-22 (Bellin 1773 also on 2026-12-17), each from the Internet Archive; the scans are not
-committed. Whose scan each is, and the terms it is offered on, are in `licences/scans-read.md`; the images of
+Read on 2026-12-22 (Bellin 1773 also on 2026-12-17), each from the Internet Archive: Collins and Bellin 1773 at full
+size, the two sheets of 1764 at the size said; the scans are not committed. Whose scan each is, and the terms it is offered on, are in `licences/scans-read.md`; the images of
 Bellin's sheets are the David Rumsey Map Collection's, David Rumsey Map Center, Stanford Libraries. What each gave stands in the harbour's override, the way or the patch naming its leaf.
 
 | Source | Read at | Taken |
@@ -61,7 +61,7 @@ Bellin's sheets are the David Rumsey Map Collection's, David Rumsey Map Center, 
 | Greenvile Collins, *Great Britain's Coasting Pilot*, 1693 (`bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693`) | leaves 67 and 68 (chart 18, Falmouth), 63 and 64 (chart 16, Plymouth), 16 (the sheets' marks), 21 to 23 (the directions) | The soundings of the Truro, Percuil, Penryn and Helford rivers, the Cattewater, the Laira, the Lynher, Stonehouse Pool and Mill Bay; the flat under Pendennis before the docks; Stonehouse point before the Royal William Yard. In fathoms: "the depths of water are all put down at low-water on spring tydes" (leaf 16). |
 | Bellin, *5e carte particulière des costes de Bretagne*, 1773 | the Penfeld and the shore to the Moulin Blanc, Île Longue, the river of Châteaulin (the Aulne) | The soundings of the Penfeld (1 1/2, 3, 3, 3 brasses) and of the Aulne (10 to 5 1/2); the shoal shore of St Marc; the castle's foot in the water; Île Longue's outline and the water about it. |
 | Bellin, *Petit Atlas Maritime*, 1764, t. IV no. 10, *Carte de la Baye et Port de Plimouth* (Rumsey 6903.359) | the display image, 1,294 by 1,536 pixels | Nothing of its own: it is Collins's sheet over again, in his fathoms and feet (the Swift Sure's "17 P."). |
-| The same, t. V no. 51, *l'entrée des rivières de Morlaix ... et Isle de Bas* (Rumsey 6903.538) | the bay east of Roscoff | The shore of Bloscon clear water before its port; the Pierre Blanche and the Grand Château aux Anglois at the channel's eastern end. |
+| The same, t. V no. 51, *l'entrée des rivières de Morlaix ... et Isle de Bas* (Rumsey 6903.538) | the bay east of Roscoff and the channel of Bas, on the Archive's copy of 1,536 by 943 pixels; package 35b had read the sheet at full size on 2026-10-02 (its own row, below), and this step did not again | The shore of Bloscon clear water before its port; the Pierre Blanche, the Roche Piguet and the Grand Château aux Anglois at the channel's eastern end, their places by a fit of the whole sheet on seven points (residuals 160 to 350 m: "about there"); the soundings from the road eastward, 3, ½, ½, 2, 1 and 12 brasses. |
 
 ## The period charts and pilots in the hand-made files
 
