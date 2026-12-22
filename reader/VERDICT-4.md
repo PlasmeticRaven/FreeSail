@@ -51,7 +51,7 @@ None.
 - **A friend by the private signal:** by reading (`_ours`) not one of ours, so not refused. My scene did not make one: she was still known by her hail.
 - **Shipped orders and pinned days:** my search of `data/` finds `chase the sail`, by kind, in three regatta files, and none by a ship's name. I did not search the pinned days.
 
-**2. S-2, the key's shape: cured.** Twenty files of my own. As a section's or a field's name, in a list, in a block, and on a line that is no YAML: told by its place alone, in the reading, the refusal and the answer after. Nothing of it was written back, but inside a longer value (the second may). The credential store's own key is found in a name and in a value.
+**2. S-2, the key's shape: cured.** Twenty-one files of my own. As a section's or a field's name, in a list, in a block, and on a line that is no YAML: told by its place alone, in the reading, the refusal and the answer after. Nothing of it was written back, but inside a longer value (the second may). The credential store's own key is found in a name and in a value.
 
 **3. S-3 and S-4: cured.** The sentence ends both answers for a key, and no other refusal of mine had it. `hoists` served at any distance now fails the test at 19.8 and at 30 cables.
 
