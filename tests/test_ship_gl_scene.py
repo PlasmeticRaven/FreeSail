@@ -289,7 +289,7 @@ def test_the_coast_is_laid_where_it_lies_from_her_and_stands_as_she_moves(gl_bro
     try:
         for north, east in ((0.0, 0.0), (60.0, 80.0)):
             here = (lat + north / V.M_PER_DEG, lon + east / kx)
-            served = V.coast_from(chart, *here, 0.0, V.COAST_REACH_M, 0, held)
+            served = V.coast_from(chart, *here, 0.0, V.COAST_REACH_M, 0, V.Ground(held))
             served["rings"] = served["rings"][:1]  # the near ring, whose cells are 25 m
             assert max(abs(m) for m in served["rings"][0]["mid_m"]) > 10  # a middle not her own
             laid = np.array(pg.evaluate(COAST_LAID, served))

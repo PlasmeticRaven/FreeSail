@@ -11,12 +11,19 @@ The grids are held to the ground, not to her (the owner's note of 21 December 20
 appears to 'jiggle' or 'morph' slightly in the viewer, seemingly depending on time"). Centred on
 her true place, as they were, a grid read the land at other points at every ask: 7 m further east
 in the road of Bas, 253 of the near ring's cells turned from land to sea or back. Each cell now
-stands at a whole count of cells north and east of the chart's own origin, a degree of longitude
-as wide as at the middle of her band of latitude (`_held_band`), so that the same ground is read
-at the same points wherever she is; and each ring's square is laid about her by whole cells of
-the ring beyond it, its middle's offset from her served in whole metres. The offset is her place
-within a cell of an unnamed grid, and no place on the chart; from ask to ask it gives her run over
-the ground, which watching the land gives as well.
+stands at a whole count of cells north and east of an origin fixed on the ground, a degree of
+longitude as wide as at the middle of her band of latitude, so that the same ground is read at the
+same points wherever she is; and each ring's square is laid about her by whole cells of the ring
+beyond it, its middle's offset from her served in whole metres. From ask to ask the offset gives
+her run over the ground, which watching the land gives as well.
+
+The origin is no place known to the page (`_ground`): it and the edges of the bands are drawn from
+the game's salt for each ship, and the origin anew for each band. Counted from the chart's own
+origin, as they first were, the grids told her latitude: the heights change on the layer's rows,
+whole arc-seconds, and where those rows fall among cells counted from the equator fits one place in
+some twelve kilometres (step 9's reader); and at the change from one band to the next, the jump in
+the eastward count told her longitude. What the surface still tells is what land read by samples
+tells of itself: how close its columns stand, which is her latitude to a few tenths of a degree.
 
 What is served (`coast_view`), each ring a square grid about her, finer near and coarser far:
 - `rings`: for each, `half_m` (the square's half side), `cell_m`, `mid_m` (the square's middle
@@ -56,14 +63,18 @@ world is changed.
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import math
 import re
 import threading
 import weakref
 from collections import OrderedDict
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
+
+from freesail.api import sail_keys
 
 # (the square's half side, the cell, the layer, samples a side within a cell): judgement, as
 # the pilot's 3" piece at 5 miles and the plan's "about a degree a cell"
@@ -101,7 +112,7 @@ _BLOCKS_LOCK = threading.Lock()
 _UNREAD: weakref.WeakKeyDictionary[Any, dict[tuple[str, int, int], str]] = (
     weakref.WeakKeyDictionary()
 )
-# the band of latitude each ship's coast was last read in (`_held_band`); not of the game's state: a
+# the band of latitude each ship's coast was last read in (`_ground`); not of the game's state: a
 # game taken up again takes the band she lies in
 _BANDS: weakref.WeakKeyDictionary[Any, int] = weakref.WeakKeyDictionary()
 # the words the page says once where a heights tile cannot be read: a fault of the game's files,
@@ -360,17 +371,38 @@ def _hidden_m(dist: np.ndarray, eye_m: float = EYE_M) -> np.ndarray:
     return beyond * beyond * k
 
 
-def _held_band(world: Any, lat0: float) -> float:
-    """The latitude whose degree of longitude the grids take: the middle of the band she lies in,
-    held until she is `BAND_GIVE` of a band past its edge: each ship's own, for a seat's picture
-    is read from its own hull through the one World (`World.as_hull`). Read and kept under
-    `_BLOCKS_LOCK`."""
-    ship = world.ship
+class Ground(NamedTuple):
+    """What a ship's grids are held to: the latitude whose degree of longitude they take, and how
+    far, in metres north and east, their origin lies short of the chart's."""
+
+    lat_deg: float
+    north_m: float = 0.0
+    east_m: float = 0.0
+
+
+def _drawn(world: Any, what: str) -> float:
+    """A fraction of one for the hull the coast is read from, drawn from the game's salt
+    (`sail_keys.salt_of`): the same in a replay, and told by nothing the page is served."""
+    message = f"ground|{sail_keys.observer_of(world)}|{what}"
+    digest = hmac.new(sail_keys.salt_of(world).encode("ascii"), message.encode(), hashlib.sha256)
+    return int.from_bytes(digest.digest()[:8], "big") / 2.0**64
+
+
+def _ground(world: Any, lat0: float) -> Ground:
+    """What her grids are held to in the band of latitude she lies in, the band held until she is
+    `BAND_GIVE` of it past its edge: each ship's own, for a seat's picture is read from its own
+    hull through the one World (`World.as_hull`). The bands' edges lie where the salt puts them,
+    and each band has an origin of its own within the widest cell the grids are laid by. The band
+    is read and kept under `_BLOCKS_LOCK`."""
+    ship, edge = world.ship, _drawn(world, "bands")
+    in_bands = lat0 / BAND_DEG - edge
     with _BLOCKS_LOCK:
         held = _BANDS.get(ship)
-        if held is None or abs(lat0 / BAND_DEG - held) > 0.5 + BAND_GIVE:
-            held = _BANDS[ship] = round(lat0 / BAND_DEG)
-    return held * BAND_DEG
+        if held is None or abs(in_bands - held) > 0.5 + BAND_GIVE:
+            held = _BANDS[ship] = round(in_bands)
+    widest = RINGS[-1][1]
+    north, east = (widest * _drawn(world, f"{way} {held}") for way in ("north", "east"))
+    return Ground((held + edge) * BAND_DEG, north, east)
 
 
 def _rises(
@@ -400,8 +432,8 @@ def coast_view(world: Any) -> dict[str, Any] | None:
 def what_is_asked(world: Any) -> tuple[Any, ...] | None:
     """What the coast is read from, taken from the World under its lock: the chart, her true
     place, the tide at her, how far land is seen now (the served visibility, by night the
-    lookout's own rule, `chart.land_seen_nm`), the tick, the latitude the grids are held at
-    (`_held_band`) and her lookout's height of eye. The reading itself (`coast_from`) touches
+    lookout's own rule, `chart.land_seen_nm`), the tick, what the grids are held to (`_ground`)
+    and her lookout's height of eye. The reading itself (`coast_from`) touches
     nothing of the World, and the game runs on while it is made."""
     from freesail.world.chart import land_seen_nm
 
@@ -420,7 +452,7 @@ def what_is_asked(world: Any) -> tuple[Any, ...] | None:
         tide,
         seen_nm * 1852.0,
         world.clock.tick,
-        _held_band(world, float(pos.lat_deg)),
+        _ground(world, float(pos.lat_deg)),
         float(getattr(look, "height_of_eye_m", EYE_M) or EYE_M),
     )
 
@@ -432,18 +464,18 @@ def coast_from(
     tide: float,
     seen_m: float,
     tick: int,
-    held_lat: float | None = None,
+    ground: Ground | None = None,
     eye_m: float = EYE_M,
 ) -> dict[str, Any]:
     """The coast in sight from a place on the chart (`coast_view`): land within `seen_m` (how far
     land is seen now) above the horizon from an eye `eye_m` above the water, on grids held to the
-    ground, a degree of longitude as wide as at `held_lat` (the middle of the place's own band of
-    latitude, where none is given)."""
-    if held_lat is None:
-        held_lat = round(lat0 / BAND_DEG) * BAND_DEG
-    kx = M_PER_DEG * math.cos(math.radians(held_lat))
-    # her place in the grids' own metres, north and east of the chart's origin
-    own_n, own_e = lat0 * M_PER_DEG, lon0 * kx
+    `ground` (where none is given, counted from the chart's own origin in the place's own band of
+    latitude)."""
+    if ground is None:
+        ground = Ground(round(lat0 / BAND_DEG) * BAND_DEG)
+    kx = M_PER_DEG * math.cos(math.radians(ground.lat_deg))
+    # her place in the grids' own metres, north and east of their origin
+    own_n, own_e = lat0 * M_PER_DEG + ground.north_m, lon0 * kx + ground.east_m
     reach = min(COAST_REACH_M, seen_m)
     rises = _rises(chart, lat0, lon0, kx, reach)
     rings: list[dict[str, Any]] = []
@@ -468,7 +500,7 @@ def coast_from(
         along = (wide[:, None] + offs[None, :]).ravel()
         grid_n = np.repeat(along[:, None], along.size, axis=1) + mid_n
         grid_e = np.repeat(along[None, :], along.size, axis=0) + mid_e
-        lat, lon = grid_n / M_PER_DEG, grid_e / kx
+        lat, lon = (grid_n - ground.north_m) / M_PER_DEG, (grid_e - ground.east_m) / kx
         north, east = grid_n - own_n, grid_e - own_e
         if key == "1s":
             heights, land, built = _sample_finest(chart, lat, lon, asked)

@@ -115,8 +115,8 @@ def _alike(v: Any, answers: dict[str, str], orders: list[str]) -> None:
 def test_the_page_door_serves_keys_and_refuses_her_id_as_any_unknown_name(tmp_path):
     """The page: the socket's hello, `/api/state`, `/api/log`, a ship's drawing, the coast and
     every message the driver sends the page while the clock runs, scanned; then each order at
-    `/api/order`: the id's and the name's answers, and the event the socket carries after each, are the unknown name's field
-    for field (a snapshot following each), and the key gives chase."""
+    `/api/order`: the id's and the name's answers, and the event the socket carries after each,
+    are the unknown name's field for field (a snapshot following each), and the key gives chase."""
     w, v = _scene()
     d = Driver(w)
     d.hold()
