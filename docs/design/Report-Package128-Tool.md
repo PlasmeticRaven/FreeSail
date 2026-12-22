@@ -225,3 +225,30 @@ Not in this hash, by the lead's word of 22 December: one refresh, after the ship
 - A file's tests moved between tiers are not held ("What the count cannot see").
 - Carried fault 195 is mended the small way; the fuller form is said and not built.
 - Left as they are from the second reading: a relative `--ignore` typed from another folder is read by pytest at collection, after the session has gone to the root, and is not honoured; a builder's virtual environment in a visible folder of another name than `venv` holds conftests of its packages and makes the count refuse, which is right and may surprise.
+
+## A test of the tool's own that failed on Windows by who was free (22 December, after 90cc6f6f)
+
+Run 51007785649 on 90cc6f6f (both systems) was red in one job: Windows, the fast tier's shard
+1 of 3, 1 failed and 3,271 passed, 1 skipped. The test was this hash's own,
+`tests/test_conftest_lists.py::test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_the_run`.
+With the mend that gives each id its group's suffix taken out of the small tree's conftest,
+the twelve tests are the scheduler's to deal by which worker is free; on that runner one worker
+ran all twelve while the other was still at its first test, so nothing was split and the run
+it expected to fail passed ("1 whole on one worker, 0 split", 17 passed). The guard was right
+and the test assumed a dealing it could not promise. The three Linux shards that had ended
+were green, and the other Windows shard that had ended.
+
+- **Before:** each of the twelve slept a twentieth of a second, and the test asserted the run
+  failed for the split.
+- **After:** in the run without the mend, each of the first nine waits, two minutes at most,
+  until a second worker has run one of the twelve (a folder beside the file that each writes
+  its worker's name into); ungrouped, the scheduler gives the free worker the next. The test
+  also asserts two workers were seen. Every assertion it made before stands.
+- **That it is no easier to pass wrongly:** nothing was taken out and one assertion added; the
+  waiting is in the small tree's own test file and not in the guard.
+- **Not shown:** the failure made again on this machine. A stall put on every other test of
+  the tree did not bring one worker to run all twelve (both forms split, exit 1); what was
+  seen is the cloud's log alone.
+- **Measured on this machine, Python 3.11, the tree of this commit:** the test three times,
+  passed each; the file under `FREESAIL_SHARD=0/3`, `1/3`, `2/3` with `--slow`, passed (1, 3
+  and 3 tests); lint clean on the file.

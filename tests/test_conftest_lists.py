@@ -15,6 +15,7 @@ import ast
 import importlib
 import os
 import re
+import shutil
 from functools import cache
 from pathlib import Path
 
@@ -275,10 +276,18 @@ def test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_th
     of its use, the entry named."""
     tree = _small_tree(tmp_path / "tree")
     (tree / "tests" / "test_grouped.py").write_text(
-        "import time\n\nimport pytest\n\n\n"
+        "import pathlib\nimport time\n\nimport pytest\n\n"
+        "SEEN = pathlib.Path(__file__).parent / 'seen'\n\n\n"
         "@pytest.fixture(scope='module')\ndef day():\n    return 1\n\n\n"
         "@pytest.mark.parametrize('i', range(12))\n"
-        "def test_of_the_day(day, i):\n    time.sleep(0.05)\n    assert day == 1\n",
+        "def test_of_the_day(day, i, worker_id):\n"
+        "    if SEEN.is_dir():\n"
+        "        (SEEN / worker_id).write_text('', encoding='utf-8')\n"
+        "        until = time.monotonic() + 120\n"
+        "        while i < 9 and len(list(SEEN.iterdir())) < 2 and time.monotonic() < until:\n"
+        "            time.sleep(0.05)\n"
+        "    else:\n        time.sleep(0.05)\n"
+        "    assert day == 1\n",
         encoding="utf-8",
     )
     conftest = tree / "tests" / "conftest.py"
@@ -291,7 +300,15 @@ def test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_th
     head = "def _give_the_suffix(item: pytest.Item, suffix: str) -> bool:\n"
     assert sound.count(head) == 1
     conftest.write_text(sound.replace(head, head + "    return False\n"), encoding="utf-8")
+    # Which worker is given which test is the scheduler's, by who is free: on a loaded
+    # machine one worker ran all twelve while the other was still at its first test, and
+    # nothing was split (the cloud's Windows shard, run 51007785649). So in this run each of
+    # the first nine waits, two minutes at most, until a second worker has run one of them:
+    # ungrouped, the scheduler gives the free worker the next.
+    (tree / "tests" / "seen").mkdir()
     split = _run_in(tree, "-n", "2")
+    assert len(list((tree / "tests" / "seen").iterdir())) == 2, split.stdout[-3000:]
+    shutil.rmtree(tree / "tests" / "seen")
     assert split.returncode == 1, split.stdout[-3000:]
     assert "17 passed" in split.stdout and "failed" not in split.stdout  # by the split alone
     assert "xdist groups: 0 whole on one worker, 1 split (test_grouped.py::day)" in split.stdout
