@@ -11,7 +11,12 @@ below this one stand where this one does not speak.
 **What is new since df2ef7bf** (`pkg-135-sea`):
 - **the game-side reader's four shoulds** and two mays (nudge 389), one commit: section 19. With
   them, four old tests that work of mine had broken unseen;
-- **the guard's reader's must,** three shoulds and a may (nudge 394), one commit: section 20.
+- **the guard's reader's must,** three shoulds and a may (nudge 394), one commit: section 20;
+- **the chart's step 2b-ii taken in** (10058c32), the pinned days sailed again, and **the Pierre
+  Blanche drawn from afar,** with its test and four pictures for the owner: section 21.
+
+**Step 9 is named with this push,** for the one whole run with the chart. Section 21 says which
+commit is whose reader's.
 
 **What was new at df2ef7bf since 92170387, each a commit of its own** (section 18):
 
@@ -58,8 +63,7 @@ below this one stand where this one does not speak.
 | **the clock's guard** (carried fault 205) | **9773327b**, with 7b1a176d |
 | a test of the view that held nothing true, mended (section 17) | 56024ef7 |
 
-**Not named yet.** Its one whole run is made once the chart's steps are on the trunk and merged
-here (nudge 305); the name waits for that.
+**Not named then.** The name waited for the chart's steps (nudge 305); it is given now, above.
 - **For the owner, four pictures** (`docs/design/pictures/package135-step9/`): the yard swinging
   with its sheet, `s9-5` (the polacre) and `s9-6` (the tartane); and the reef along the yard,
   `s9-10-lateen-reefed-close-hauled` and `s9-10-lateen-reefed-well-eased`.
@@ -924,7 +928,7 @@ push.
 | What changes | What the view does with it |
 |---|---|
 | `also`, other names | nothing reads it: the coast is served with no name, and the chart's panel is sent the period name alone |
-| `grid_lacks: true` on a light | nothing reads it: see below |
+| `grid_lacks: true` on a light | nothing reads it: see below (since nudge 388 no light has it: section 21) |
 | the Pierre Blanche moved, the Roche Piguet new | the chart's panel draws each where the file puts it |
 | the new islets of land | drawn, as any land the grid holds |
 
@@ -1081,6 +1085,164 @@ scrubbed by the same road, at the drivers and at a load (`fault.error_words`).
 **Thirteen plants, each caught. No pin moved.** Mays 2 and 3 are after the gate, as you ruled.
 
 The runs are with the joined tree's, at the end of section 21. **Read by me and by no independent reader.**
+
+## 21. The chart's step taken in, and the marks of Bas (nudges 378, 385, 388, 389 and 394)
+
+The chart's step (10058c32, package 147's step 2b-ii) is merged into this branch on top of the two
+commits of sections 19 and 20. **This is the step's one naming, and it rides the one whole run with
+the chart.** No whole run is mine.
+
+| What | Whose reader |
+|---|---|
+| section 19's commit, the four shoulds and two mays | the game-side reader's |
+| section 20's commit, the list, the exit and the keys' shapes | the guard's reader's |
+| the merge of 10058c32, with the pinned days | no reader is ordered: no code of the game's clashed |
+| the view's mend for the Pierre Blanche, its two tests and four pictures | the game-side reader's (nudge 394) |
+
+**The clash:** four files, and no code of the game's.
+- `docs/dev/TuningNotes.md` and `tests/conftest.py` keep both sides' words.
+- `tests/test_captain_trials.py` and `tests/test_known_truths.py` keep both sides' notes over each
+  pinned day, and the days are sailed again on the joined tree, below.
+
+**The long days, twelve of them sailed.** Eleven of the joined days, with the colours' lines at
+sunset and sunrise taken out, have the chart's own pinned digest: each is the chart's day line for
+line, with those lines added. The twelfth is step 9's own to the digest, since the chart does not
+move it. Eight pins move, old beside new:
+
+| Day | Before both | The chart's | Step 9's | Joined | What the joined day is |
+|---|---|---|---|---|---|
+| the cruiser's station and the stranger | 77e6037f2107c3f8 (819) | 77e6037f2107c3f8 (819) | ebef78a326bbf017 (820) | ebef78a326bbf017 (820) | step 9's own day: the chart does not move it |
+| the cruiser in the gale | ae39c66eeca93425 (1,749) | 8083965e04057929 (1,749) | eee052c5279e5ab0 (1,750) | 979460a9e738ace3 (1,750) | the chart's day line for line, 1 line of the colours added |
+| the merchant and the privateer | 0b1dc5860e8812ab (1,354) | 19b89421b9738236 (1,354) | b19cdf22cb1015db (1,355) | b271c7aa447c96a4 (1,355) | the chart's day line for line, 1 line of the colours added |
+| the merchant in thick weather | ef35633f381e890a (429) | ef35633f381e890a (429) | 874691eb314a7cdd (430) | 874691eb314a7cdd (430) | the chart's day line for line, 1 line of the colours added |
+| gate 5a's day | 1ff738c8bf48ed2d (683) | 1ff738c8bf48ed2d (683) | e51b6cee436d8eae (685) | e51b6cee436d8eae (685) | the chart's day line for line, 2 lines of the colours added |
+| gate 5b's passage | 6a9b0a33e23385b7 (753) | 76a5c595792e1a8f (756) | 462777cb2aaf14fe (754) | 7b442c5d05a008e5 (757) | the chart's day line for line, 1 line of the colours added |
+| the schooner's passage | 12b707c5f095cb57 (791) | f94c8d0cf96580a1 (791) | d0a0c74f5501b439 (792) | 2afa27d0cdd789c5 (792) | the chart's day line for line, 1 line of the colours added |
+| the passage in thick weather | 631bf1138e0f502e (474) | a0492d07fbf05ac7 (474) | 631bf1138e0f502e (474) | a0492d07fbf05ac7 (474) | the chart's day line for line, nothing added |
+| the naval cruise | 3072cf0b83a8bee2 (2,274) | 77f9249d4b9eb690 (2,190) | feb705e62627619f (2,278) | a206011e25a47e32 (2,194) | the chart's day line for line, 4 lines of the colours added |
+| the merchant passage | 9af0040e9721e5bb (3,151) | 97224d7b8acd470c (3,155) | 4ff726816de47480 (3,153) | 40348b766468916d (3,157) | the chart's day line for line, 2 lines of the colours added |
+| the schooner on an intent | bf2abd9170d3c4b6 (2,111) | 944a928976c75462 (2,102) | c67b8d961428b7ef (2,113) | d34689afb67f3817 (2,104) | the chart's day line for line, 2 lines of the colours added |
+| the fake captain's passage | 9753920965f6a76c (3,163) | 927502dd72912c64 (3,167) | 3765b77fc3728c71 (3,165) | 69f73c6972b4d7e9 (3,169) | the chart's day line for line, 2 lines of the colours added |
+
+### Mend (a): a far cell that the heights hold is land, and the tide draws it
+
+**One of the four marks was open sea in the view from two kilometres and beyond: the Pierre
+Blanche.** Beyond the near ring the view reads the 3-second grid, and asked whether a cell is land
+at the cell's centre alone. The rock is 70 m by 45, and lies between the centres. The grid held a
+height for her, 9.9 m, and the view left it out.
+
+**The mend is your ruling's** (`_read_block`, `freesail/api/viewer_coast.py`): a cell the 3-second
+heights hold a height for is land. Your three things:
+
+- **(i) By the tide, and twelve of the twenty do cover.** You say that none does, and by the
+  layer's own height none does. By the finest grid twelve do. The layer has 6.2 m there and no
+  finer cell in it stands above 1.6 m, under a highest tide of 5.8 m: eight by Falmouth and up the
+  Fal, four in the Sound by Plymouth. So where the finest ground is lower than the height held,
+  that height is not used, and the ground itself is asked against the tide, as the view asks of all
+  ground that dries. Each of the twelve is open water at high water, and a drying bank of 1.6 m
+  where one of the view's samples meets it at low water.
+  - **The other eight stand above every tide** by their finest ground too, by 1.2 m at the least,
+    and are drawn at every tide: the Pierre Blanche, four by Brest and Camaret, two up the Fal and
+    one by the Lizard.
+  - To take the held height as it stands would have raised twelve banks 6.2 m high, dry at every
+    tide, over ground that covers.
+- **(ii) The other regions:** the Mediterranean's western chart is the only other one with 3-second
+  heights. It holds 9,104 cells, and the centre's test drops none of them. Nothing else moves.
+- **(iii) The test,** `test_the_marks_of_the_channel_of_bas_are_drawn_near_and_far`, on 10058c32:
+  the four marks from two miles, a mile and three cables off the English Castle, at the highest tide
+  and at 4 m, for four placings of the view's grid, since each game draws its own. A second holds
+  one of the twelve
+  (`test_ground_that_covers_is_drawn_by_the_tide_and_not_by_the_height_a_far_cell_holds`): 1.6 m
+  high at low water, open water at the highest, near and far.
+- **Seven plants, each caught:** the centre alone, as it was; every held height drawn; the covering
+  cells left out wet and dry; a Castle of 9.8 m; covered ground drawn; drying ground never drawn;
+  the mean of the finer cells for the highest.
+- **Its cost:** 13 ms, once, for a block of the grid that has such a cell (seven or eight blocks in
+  the region); nothing for any other.
+
+### What the view shows of the four marks
+
+At the highest tide there, 9.33 m, over sixteen placings of the grid, with the Castle on 088:
+
+| Mark | Two miles | A mile | Three cables | Held by the test |
+|---|---|---|---|---|
+| the English Castle | drawn, 17.6 m high | drawn, 18.5 to 25.6 m | the same | over 15 m |
+| the Isle Verte | drawn, 9.9 to 10.0 m | drawn, 9.9 to 10.4 m | the same | above the tide |
+| the Pierre Blanche | drawn, 9.9 m (**was open sea**) | drawn, 9.9 m (was open sea in 8 placings of 16) | drawn, 9.9 m | above the tide |
+| the Roche Piguet, covered | open water | open water | open water | open water |
+| the Roche Piguet at 4.5 m of tide and below | drawn, 4.7 to 6.6 m | drawn, 5.1 to 5.7 m | the same | drawn at 4 m |
+
+- **The Isle Verte and the Pierre Blanche stand about half a metre out of the water at the top of
+  the highest spring,** so they are a thin line on the sea then. That is the chart's own ground.
+- **The Roche Piguet's last half metre may go unseen from two miles:** at 5 m of tide she is drawn
+  in 13 placings of 16.
+
+**For the owner, four pictures of the page's own,** from a brig, each with a rule under it that says
+where the chart puts each mark (`docs/design/pictures/package135-step9/`, drawn by `bas_marks.py`
+beside them):
+
+| Picture | English Castle | Isle Verte | Pierre Blanche | Roche Piguet |
+|---|---|---|---|---|
+| `s9-14-channel-of-bas-two-miles.webp`: the Castle on 076, tide 6.7 m | a low hump by itself | in one line with the shore behind her | a low hump on that line | covered |
+| `s9-14-channel-of-bas-a-mile.webp`: the Castle on 088, tide 6.7 m | plain | plain, before the town's shore | a low island by itself | covered |
+| `s9-14-channel-of-bas-close-to.webp`: three cables off the Castle, tide 6.7 m | plain | astern | plain | covered |
+| `s9-14-channel-of-bas-close-to-low.webp`: there, five and a half hours later, tide 3.9 m | plain | astern | plain | a long low bank |
+
+- **From two miles the marks are hard to tell from the shore by eye.** They are drawn where they
+  should be, but the land has one colour, so an island before a shore is one line with it. The
+  Castle alone stands clear. From a mile the three stand apart.
+- **With the Castle on 088 at two miles the Isle Verte stands before the Pierre Blanche,** both on
+  100. So that picture is from a berth a little farther south, the Castle on 076.
+
+### The rest of what the view shows of the chart's features
+
+- **`also`** is read by nothing in the view, and refused by nothing.
+- **The two lights' rocks are out again** (nudge 388), so section 18's row on `grid_lacks` for a
+  light no longer holds: the Eddystone and the Longships are lights in the grid's open water, and
+  the view draws no ground at them.
+- **The twelve marks that are low from afar** and jump at about 1.1 miles are for after the gate, as
+  you ruled, and so is a rock that the grid does not hold (carried fault 242). Nothing is built for
+  either here.
+
+### Runs
+
+Three trees, and each run says which. No suite was run twice for luck.
+
+**On the joined tree,** each file whole with its slow tests. The first row ran before the coast's
+square root was in, and the coast served is the same byte for byte with it:
+
+| Files | Result |
+|---|---|
+| the harbour, the page's keys, the browser's probe, the server | 158 passed |
+| the coast in sight, the clock's guard, the settings, the window, the ships in sight, the sails' keys aboard our own | 210 passed |
+| the WebGL view's files, the credits' two | 205 passed |
+| the chart's files, the coast, the heights, the ports, the downloads, the captive, the captains, and seven more that the chart's step touches: 803 in all | **still going at the push:** 480 passed, none failed |
+| the eight days whose pins moved, against their new pins | 8 passed |
+| the view's payload by value | 17 passed |
+| four files that no run had taken since those mends: the door's following, the heaving-to, the ships' hierarchy, the boats' names | 39 passed |
+| in the world, the lists, the hull's form, the one arithmetic, the runner, the agents' API (fast) | 256 passed |
+
+**On the shoulds' tree before their last words** (section 19's commit without the third and fourth
+old tests' mends): the test files that had not been run since nudge 334's mends, to find what else
+of mine had broken. With these and the runs of 22 December before them, every test file has been run
+since, the known truths as far as is said below.
+- The files section 19 touches, and those by them, with their slow tests: 678 passed, 1 failed, the
+  cask in the haze. The ports' thick weather had failed in the run before that.
+- Every other test file, its fast tests: 6,056 passed, 2 failed, the hull's form and the one
+  arithmetic.
+- The known truths' fast tests were begun there last, and **were still going at the push:**
+  236 passed of 628, and truth 7-284 failed, which is carried fault 146.
+- So four old tests failed in all, the four of section 19. Each passes on the joined tree.
+
+**On the guard's tree:** the clock's guard, the sun's frames and the window with their slow tests,
+92 passed.
+
+**Not run by me:** the slow tests of any file not named above with its slow tests, and Windows. They
+are the one whole run's. I tell the end of the two that were still going in the message that follows
+this push, and not here.
+
+**The merge and the view's mend are read by me and by no independent reader.** Carried fault 146,
+truth 7-284 on Python 3.13, stands as it did.
 
 ---
 
