@@ -259,7 +259,7 @@ The reader judged that the last two could wait. They put one man's notes in anot
 **A sixth time,** on 7a661187: about 270 random games of one ship and of two (stations seated, stood down, reseated and rebound, words kept, notes out of turn, visitors; the same words and different ones), each loaded in both forms and, in the old form, to a tick. No note was lost or misplaced. The same script finds the faults of cb8b6bca. The reader would let the one that follows wait.
 
 **What can still go wrong, in an older save only:**
-- **One note in another man's journal, and not said** (the reader's scene Y2). An officer becomes captain; the new officer has written nothing; the captain notes something out of turn, and the officer is stood down in the same tick; later the captain is succeeded too, so that his journal is under no name in the save. That one note goes into the new officer's journal. The reader's proposal, not tried: leave out a note in none of the save's journals where the act that closes it also closes one that is surely in another's.
+- One note in another man's journal: mended in the third hash (§10.3).
 - **Left out, and said:** two men's stood-down lines in the same words, where one has since been succeeded; a note out of turn by a man whose journal is under no name in the save; a note out of turn in the same words as another's; the second man's of 11 where the first was silent.
 
 Rows no truth holds, the reader's plants: a note's own "whose" (an older save's road finds the same journal in every scene of the truths); the preference for the order that names the visitor; the settled journals carried to the copy a load to a tick runs on.
@@ -270,3 +270,42 @@ Rows no truth holds, the reader's plants: a note's own "whose" (an older save's 
 - Known truths 50, 7.384, 7.392, 7.458, 7.605, 7.606 and 7.607: 74 passed.
 - The push check on 7a661187 failed on one test I had not run, `test_date_and_war`'s pilot's news: it gives `World.record` a dict where the actor goes, and the new `Event.station` asked it for its first words. The code takes it again as it did; the test is as it was. For an actor that is text the line does what it did, so of the list above only the tests that read `Event.station` were run again.
 - Left out: both tiers whole, every other slow test, and the owner's save, which is the lead's to read.
+
+## 10. The third hash (22 December): the lead's reader's two musts, and the odd note
+
+The lead's reader read 9aee58f5 on the stage and failed it on two ways, both older than it, by which a load puts one person's notes in another's journal aboard the same ship. Its verdict is commit 0ca03bcc on `claude/reader-cf148-01XooV48`.
+
+### 10.1 A nobody's journal, its station a named man's since
+
+A save of today's form says of such a note only the ship and the station it was begun at (`"of"`). `_by_key` took the journal lying under that station's name, which by then could be a named man's. It takes now only a journal that is no person's and was begun there, the one under the name or the one a harness still writes in; where there is none and the name is a man's, the note is left out and said. Truth 7-997 q.
+
+### 10.2 A station seated after its man changed
+
+A replay by this build makes every harness at its beginning, and each took the journal of who had the station then. So a man given the station before a model was seated there had his notes in the former man's journal, and a game loaded to a tick went on so. `Harness.start` asks again whose the station is, where the harness was made before its time. Truth 7-997 r, whole and to a tick, in all three forms.
+
+### 10.3 The odd note of an older save
+
+§9.8 owned to one note that could go to another man's journal, and called it narrower than it is: once the new officer is succeeded too, it went there even where he had written, and nothing was said.
+
+The lead ruled that it be taken out and counted, where the save's own copy of that journal has it not. In two of the reader's three rows the new officer's journal is in the save under no name, so that no copy could ever show it. But an older save has more: **its transcripts, with the words of every note a station's model wrote, and the tick.** A note whose words stand there is now that station's or nobody's, whoever acted next (`OldNotes._closed_by`, `_told`). In all three rows the note is in its writer's journal and nothing is left out (7-997 s).
+
+The ruling is built as well, for a note no transcript has: once a journal is known for one the save holds, a note given to it before by the act alone, and not in the save's copy, is taken out and counted (7-997 t, its transcript altered by hand).
+
+### 10.4 The shoulds
+
+- **Rules held by no test:** the person kept with a note, and the ship of a nobody's journal (7-997 u: two men stood down in the same words, and the watchers of two ships); the act that closes a note sought on its own ship (7-997 v). Each of the reader's plants 02, 03 and 05 fails one of them.
+- **A parting dated later than its cause:** the first of the refused orders that could have caused it is taken, not the last. It errs early. 7-997 e has a third case, a second order refused a second later.
+
+### 10.5 The reader's mays, not taken
+
+- "Could not be told from the save" is also said where today's save names a ship the replay has not. True that the save says whose it was; the words are left.
+- After three further partings the rest are not counted.
+- The comment at `test_replies_placed.py:618`, and a `say` in a checkpoint of before going to the roll-up after a load.
+
+### 10.6 A harness lost with her ship: my view, as asked
+
+When a ship leaves the sea, a model's seat aboard her goes with her: it still reads "stationed", is asked nothing more, and nobody is told. I would carry it as a fault of play and not of saves, and mend it first of the five. The seat should be stood down as at any other release ("the ship is lost"), its game saved and the line logged, and its person dealt with by the rules for people in a lost ship. Read in `crews.release_done`, and not tried.
+
+### 10.7 What ran
+
+@@RUNS@@
