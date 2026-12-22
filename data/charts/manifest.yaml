@@ -1,13 +1,13 @@
 # The chart data's manifest (spec M5 §10; C §5.2), written by tools/build_charts.py.
 # Every source with its licence, attribution, URL, retrieval date and checksum; the
-# regions and their tiles; the attribution block, sent in /api/chart's answer for the
-# game's credits section (not yet built: fault 98). build_hash: the hash of the last
+# regions and their tiles; the attribution block, sent in /api/chart's answer and shown
+# in the credits tab of the game's harbour. build_hash: the hash of the last
 # FULL build by this tool (its code, the features, the overrides, the marks' ground, the
 # tide's table and the sources' fetches); a heights build leaves it.
 format: 1
 built: '2026-12-22'
 tool: tools/build_charts.py
-build_hash: 0d88f8117a0331b2
+build_hash: 478cc0a8f0bde5b3
 levels:
   '0':
     cell_sec: 150.0
@@ -19536,10 +19536,13 @@ sources:
     licence: CC-BY-4.0
     licence_name: Creative Commons Attribution 4.0 International
     licence_text: docs/references/licences/cc-by-4.0.txt
-    attribution: 'Piccioni, G., Dettmering, D., Bosch, W. and Seitz, F. (2019): TICON: TIdal CONstants
-      based on GESLA sea-level records from globally located tide gauges, PANGAEA, https://doi.org/10.1594/PANGAEA.896587,
-      licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/);
-      changed here: selected gauges'' constants interpolated between the gauges.'
+    attribution: 'Piccioni, Gaia; Dettmering, Denise; Bosch, Wolfgang; Seitz, Florian (2018): TICON: Tidal
+      Constants based on GESLA sea-level records from globally distributed tide gauges (data) [dataset].
+      PANGAEA, https://doi.org/10.1594/PANGAEA.896587, Supplement to: Piccioni, G et al. (2019): TICON:
+      TIdal CONstants based on GESLA sea-level records from globally located tide gauges. Geoscience Data
+      Journal, 6(2), 97-104, https://doi.org/10.1002/gdj3.72; licensed under the Creative Commons Attribution
+      4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/); changed here:
+      selected gauges'' constants interpolated between the gauges.'
     datum: the gauge's mean level
     home: https://doi.org/10.1594/PANGAEA.896587
     used_for:
@@ -19552,11 +19555,11 @@ sources:
     licence: Licence-Ouverte-2.0
     licence_name: Licence Ouverte / Open Licence 2.0 (Etalab)
     licence_text: docs/references/licences/licence-ouverte-2.0.md
-    attribution: 'Shom, Références Altimétriques Maritimes (RAM), 2025 edition, last updated 6 June 2024
-      by its record on data.gouv.fr, Licence Ouverte 2.0; changed here: the French gauges'' mean levels
-      taken for the tide.'
+    attribution: 'Shom, 2025. Références Altimétriques Maritimes, https://dx.doi.org/10.17183/MAREE_COURANTS_RAM
+      (the RAM, 2025 edition), last updated 6 June 2024 by its record in Shom''s catalogue, Licence Ouverte
+      2.0; changed here: the French gauges'' mean levels taken for the tide.'
     datum: chart datum (zéro hydrographique)
-    home: https://www.data.gouv.fr/fr/datasets/references-altimetriques-maritimes/
+    home: https://dx.doi.org/10.17183/MAREE_COURANTS_RAM
     used_for:
     - the French gauges' mean levels in data/tides/constituents.yaml
     fetched: []
@@ -19658,21 +19661,23 @@ attribution: 'Chart data built from open sources, not for navigation. GEBCO Comp
   of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus
   WorldDEM-30. Used under the Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free
   & Open; changed here: held only on the chart''s land above the highest tide, raised to the chart''s
-  datum and the modern works taken out near the ports. Piccioni, G., Dettmering, D., Bosch, W. and Seitz,
-  F. (2019): TICON: TIdal CONstants based on GESLA sea-level records from globally located tide gauges,
-  PANGAEA, https://doi.org/10.1594/PANGAEA.896587, licensed under the Creative Commons Attribution 4.0
-  International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/); changed here: selected
-  gauges'' constants interpolated between the gauges. Shom, Références Altimétriques Maritimes (RAM),
-  2025 edition, last updated 6 June 2024 by its record on data.gouv.fr, Licence Ouverte 2.0; changed here:
-  the French gauges'' mean levels taken for the tide. The EPSG Geodetic Parameter Dataset is owned by
-  IOGP, the International Association of Oil and Gas Producers, and used under its Terms of Use; from
-  its record 10393 the height of the Cascais vertical datum above the Portuguese chart datum is taken
-  for the tide at Cascais and Lagos. The period features and patches are transcribed from the charts and
-  pilots named in data/charts/features and data/charts/overrides, out of copyright by their age; their
-  scans are not distributed here. The master''s tide tables and the period''s words on the streams are
-  taken from Steel (1794), Moore (1799), Bowditch (1802), Whewell (1833) and the works named in data/tides,
-  out of copyright by their age. Contains OS data © Crown copyright and database right 2026 (the triangulation
-  archive), used under the Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/:
+  datum and the modern works taken out near the ports. Piccioni, Gaia; Dettmering, Denise; Bosch, Wolfgang;
+  Seitz, Florian (2018): TICON: Tidal Constants based on GESLA sea-level records from globally distributed
+  tide gauges (data) [dataset]. PANGAEA, https://doi.org/10.1594/PANGAEA.896587, Supplement to: Piccioni,
+  G et al. (2019): TICON: TIdal CONstants based on GESLA sea-level records from globally located tide
+  gauges. Geoscience Data Journal, 6(2), 97-104, https://doi.org/10.1002/gdj3.72; licensed under the Creative
+  Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/);
+  changed here: selected gauges'' constants interpolated between the gauges. Shom, 2025. Références Altimétriques
+  Maritimes, https://dx.doi.org/10.17183/MAREE_COURANTS_RAM (the RAM, 2025 edition), last updated 6 June
+  2024 by its record in Shom''s catalogue, Licence Ouverte 2.0; changed here: the French gauges'' mean
+  levels taken for the tide. The EPSG Geodetic Parameter Dataset is owned by IOGP, the International Association
+  of Oil and Gas Producers, and used under its Terms of Use; from its record 10393 the height of the Cascais
+  vertical datum above the Portuguese chart datum is taken for the tide at Cascais and Lagos. The period
+  features and patches are transcribed from the charts and pilots named in data/charts/features and data/charts/overrides,
+  out of copyright by their age; their scans are not distributed here. The master''s tide tables and the
+  period''s words on the streams are taken from Steel (1794), Moore (1799), Bowditch (1802), Whewell (1833)
+  and the works named in data/tides, out of copyright by their age. Contains OS data © Crown copyright
+  and database right 2026 (the triangulation archive), used under the Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/:
   the heights of twenty-three pillars and stations, to check the land''s heights against. Institut national
   de l''information géographique et forestière (IGN), Fiches signalétiques des points géodésiques et des
   repères de nivellement, last updated 30 November 2026 by their record on data.gouv.fr, Licence Ouverte:

@@ -2890,8 +2890,8 @@ across both seams. The heights at Falmouth's point 50.14500 N 5.00028 W: 25.0 m 
 3. **7-976's ring** is widened from 15″ to 60″ about each work's area, which takes in the
    docks' spill north (0.0055 to 0.01°). Every ring is re-recorded (below).
 4. **`confirm_sea` offline** asks the chart's own tiles: a 1° square named as sea is accepted
-   only if every level of every region holding it covers the square whole and holds no
-   land there. Otherwise the build refuses, in words. 7-973: N50_W005 is refused ("holds
+   only if some level of the chart holding the region covers the square whole and no level
+   holds land there. Otherwise the build refuses, in words. 7-973: N50_W005 is refused ("holds
    land in its square"); N49_W008 is accepted.
 5. **7-955b's sample** is spread over every piece and level 2: 30 points and up to 20 shore
    points a box.
@@ -4347,6 +4347,26 @@ By the gate's rule 7 (the owner, 22 December 2026). Each source's terms were rea
 | Bellin 1773 and Bellin 1764, *Isle de Bas*, the same collection's, read before this step too | the Penfeld, the Aulne, St Marc's shore, Île Longue; the shore of Bloscon | the same |
 | EPSG's record 10393 (its figure held since October, its entry new) | the Portuguese datum under Cascais and Lagos | IOGP's terms: free use with the ownership acknowledged, the dataset not sold; the acknowledgement is in the manifest and the credits |
 
+**What was read at the Internet Archive for this hash and is not on the trunk** (the lead's 22 December, 09:21, 3:
+the Archive's terms are before the owner, and this is what his answer touches). Every one is a figure or a word
+read off a work out of copyright; no image is held. Figures marked JUDGEMENT are mine, where the work gives words
+or none.
+
+| work, and its item | what is taken | where |
+|---|---|---|
+| **Collins 1693** (`bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693`, leaves 63, 64, 67, 68). New to the repository | five rivers at Falmouth, 41 soundings: the Truro river to Malpas (15) and to the town (6), St Mawes creek and the Percuil (8), the Penryn river (6), the Helford river (6). The flat under Pendennis, drying, where the docks are now (its height half a fathom, JUDGEMENT) | `overrides/channel-west/falmouth-helford.yaml` |
+| the same | six waters at Plymouth, 31 soundings: the Cattewater (8), the Laira (6), Sutton Pool (4), the Lynher (6), Stonehouse Pool and its creek (4), Mill Bay (3). The foreshore under the Royal William Yard, drying (its height JUDGEMENT) | `overrides/channel-west/plymouth-cawsand.yaml` |
+| the same | the bands fourteen of the named waters are held to | `tools/chart_waters.yaml` |
+| **Bellin 1773** (`dr_5e-carte-particuliere-des-costes-de-bretagne-12066036`). The trunk cites its small image; read here at full size | the Penfeld (6 soundings) and the Aulne (14); the shore of St Marc, now the commercial port's eastern works; Île Longue's outline and the water about it; the bands of three waters; Brest's mooring in the river, by the same soundings | `overrides/channel-west/brest-iroise.yaml`, `ground/channel-west.yaml`, `works/channel-west.yaml`, `ports/brest.yaml` |
+| **Bellin 1764, the Isle of Bas** (`dr_carte-de-ientree-des-rivieres-de-morlaix-de-st-paul-de-leon-et-isle-de-ba-6903538`). On the trunk; read again | the water before Bloscon's port (2 brasses, JUDGEMENT); four marks new, the island's church, the chapel of St Pol, the Great English Castle and the Pierre Blanche; the Isle Verte's place checked | `overrides/channel-west/roscoff.yaml`, `features/channel-west.yaml` |
+| **Bellin 1764, the Charente** (Rumsey 6903.572). On the trunk, its soundings with it | nothing new is read: the trunk's one patch at 5 brasses is cut into three, at the sheet's 6, 5 and 9, all of them in the trunk's own notes | `overrides/biscay-north/aix-basque-roads.yaml` |
+| **Bellin 1764, Port de Plimouth** (`dr_carte-de-la-baye-et-port-de-plimouth-engraved-by-croisey-sculp-6903359`). New | no figure: compared with Collins, whose copy it is | the note on scans |
+| the pilots' texts: Faden 1793, White 1835, Imray 1874, Norie 1839. All on the trunk | no figure new to the chart; their words, on the tide at Morlaix and Bas and beside the marks moved | the port files, `features/channel-west.yaml` |
+
+If the answer were no, what goes is the first two rows' eleven waters and two foreshores, and the Penfeld, the Aulne,
+St Marc and Île Longue: Falmouth's and Plymouth's rivers would be shut again, as step 4 left them, until another copy
+of the two works is read. I have not looked for one.
+
 The notes are `docs/references/licences/scans-read.md` and `epsg-terms-of-use.md`. The rule is written into the
 method (`docs/design/Method-Coastline-Heights.md`, section 8).
 
@@ -4411,6 +4431,29 @@ she wants 3.8 m, her draught, and half a metre.
 The frigate has 0.87 m under her on the evening of the 28th, and 0.07 m on the 25th at 8.5 m of tide. On the
 cutter's bearings she struck on all eight tides tried, on the neck's north bank or on the Pierre Blanche's
 ground.
+
+**For the gate's page** (the lead's 22 December, 09:21, 8). The shipped day at Bas is `lugger-roscoff.yaml`, from 05:00
+on 12 June 1805, ship's time.
+- **On that day no frigate can pass.** Its high waters stand at 8.1 m (05:02) and 8.2 m (17:16), and she wants 8.9.
+- **The hours she can**, by the game's own tide in the gap, ship's time: 27 June, 04:20 to 05:28 and 16:30 to 17:58;
+  28 June, 04:46 to 06:24 and 17:04 to 18:46; 29 June, 05:26 to 07:06 and 17:52 to 19:20; 30 June, 06:24 to 07:32.
+  Also some minutes about 16:30 on the 26th and 19:20 on the 30th, and before the shipped day, 06:44 to 07:42 on the 1st.
+- **The lugger of the shipped day** (2.1 m) passes by the middle for about two hours either side of each high water.
+
+What a player sees who tries at the wrong hour, sailed in the day's own world with its business off, in a westerly of 12
+knots:
+- **The frigate at the top of the tide on the 12th.** She goes through the road and the neck with nothing said but the
+  lookout's marks. In the gap, at 17:14, 265 m short of the Pierre Blanche: "She has taken the ground forward: two fathoms
+  and a half of water by the chart, and she draws 15 feet; she struck at two knots, heeling 0 degrees, the tide rising."
+  Then: "She took the ground on the flood; the master thinks she will float as it makes."
+- **The lugger at low water on the 12th.** She strikes on the sand in the neck, a mile short of the Castle, at 11:46: "one
+  fathom of water by the chart, and she draws 7 feet". The master says the same of the flood, and it is true for her.
+
+Two things the owner should know before he tries. **Nothing warns of the sill beforehand** where no lead is going and no
+pilot is aboard: the lookout names the land and the rocks, and a bank that dries at low water is under water when a ship
+comes to it. **And the master's word is wrong for the frigate**: she struck two minutes before the top of the tide, which
+does not reach her again till the 26th. He judges by whether the tide is rising and not by how far it has to rise. That
+is the engine's (`ground.master`), older than this chart, and not mended here.
 
 *A correction:* I told the lead on 22 December, 01:10, that a frigate wants seven metres and more. That was
 her draught over the cutter's track. The frigate had not been sailed. By the way she can take it is 8.9.
@@ -4660,8 +4703,9 @@ stand-in tiles carried the real tiles' records. They have their own now, and it 
 `test_known_truths`: 20 passed. No trial, passage or plan was sailed again, since no tile moved.
 
 **The other mays.** Taken: `build_hash` covers the tide's table; a damaged old tile is written again; ground that lies in
-no harbour patch stops the build; no entry of check (i) is ever allowed on the known list. Not taken:
-`confirm_sea`'s words. I read them against the code and did not find the difference, so I ask for it.
+no harbour patch stops the build; no entry of check (i) is ever allowed on the known list. `confirm_sea`'s
+words were wrong in this report and not in the code (the lead's 22 December, 09:21): the report said that every
+level must cover the square, where the code asks that some level cover it and none hold land. Mended above.
 
 **Two things this report had not said** of how the ground is found:
 
@@ -4674,6 +4718,24 @@ the known list with the river still dry about it. A check should hold it, and tw
 Penfeld passes the mooring, and truth 7-1011c holds the river at the mooring's depth for a cable either way.
 No check asks the same of the other ports' spots, that the water there is no pool and is joined to the sea. I
 propose that one with fault 184, whose track dries and was found by eye.
+
+### The trunk taken in, and what the settlement changed (the lead's 22 December, 09:21)
+
+3b0bed66 did not stage: the credits' last list had reached the trunk after 155cc207. The trunk at b416bed6 is merged
+here. Three files conflicted, and the trunk's credits stand as the trunk has them.
+
+| file | what was settled |
+|---|---|
+| `tools/build_charts.py` | Shom's entry: the trunk's citation, its DOI as the home and its note of where the date is read; this branch's `held` line kept. The manifest's head: the trunk's "shown in the credits tab of the game's harbour", with this branch's "the marks' ground, the tide's table" |
+| `docs/references/licences/shown-and-carried.md` | the trunk's row for Shom's RAM; this branch's three rows (the Ordnance Survey's archive, IGN's sheets, RGE ALTI) after it |
+| `data/charts/manifest.yaml` | written again by the tool. Against 3b0bed66 it differs in the head's words, TICON's and Shom's citations in their entries and in the attribution, Shom's home, and `build_hash` (0d88f8117a0331b2 → 478cc0a8f0bde5b3, since the tool's own bytes are in it). No tile's record moves |
+
+`data/charts/heights/LICENCE.md` comes from the trunk without a conflict. This branch's five entries the trunk has not
+(EPSG, the period's tide works, and the three above) are in the manifest and the attribution beside the trunk's.
+
+**Channel-west was built again whole** on the merged tree: the ground, the depths, the seven pieces of heights. Every
+depth tile, heights tile, coast line and ground cell is byte for byte 3b0bed66's, and the 24 waters are in their bands.
+The merge touches no feature, override, port or tide file.
 
 ### Left, each with what it wants
 

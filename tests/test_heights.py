@@ -985,7 +985,7 @@ def test_truth_7_961_the_source_its_notice_and_its_liability_sentence_stand_in_t
     sizes = {f["file"]: f["bytes"] for f in s["fetched"]}
     assert sizes["Copernicus_DSM_COG_10_N37_00_W002_00_DEM.tif"] == 27_713_326
     assert sizes["Copernicus_DSM_COG_10_N37_00_W001_00_DEM.tif"] == 5_020_532
-    # the manifest's attribution, which `/api/chart` sends (no page draws it yet: fault 98)
+    # the manifest's attribution, which `/api/chart` sends and the harbour's credits tab shows
     for words in (NOTICE, LIABILITY):
         assert words in s["attribution"]
         assert words in manifest["attribution"]
@@ -1035,7 +1035,9 @@ def test_truth_7_961_the_source_its_notice_and_its_liability_sentence_stand_in_t
         ),
     ):
         assert not re.search(r"\bMIT\b|PolyForm", text)
-    assert "in the game's credits section, not yet built" in flat
+    # where a player reads it (old: "in the game's credits section, not yet built", until the
+    # credits tab was merged on 22 December 2026)
+    assert "in the credits tab of the game's harbour" in flat and "not yet built" not in flat
     for words in (
         "© DLR e.V. 2010-2014",
         "do not incur any liability",

@@ -55,6 +55,7 @@ import hashlib
 import io
 import json
 import math
+import threading
 import zipfile
 import zlib
 from dataclasses import dataclass, field
@@ -694,6 +695,7 @@ class Level:
         self.use = use  # the level's `use` as the manifest states it, for the lookout's words
         self._cache: dict[tuple[int, int], Tile] = {}
         self._order: list[tuple[int, int]] = []
+        self._cache_lock = threading.Lock()
         self.cache_size = cache_size
 
     def corner_of_cell(self, row: int, col: int) -> tuple[int, int]:
@@ -712,14 +714,12 @@ class Level:
 
     def tile(self, south_sec: int, west_sec: int) -> Tile | None:
         key = (south_sec, west_sec)
-        t = self._cache.get(key)
-        if t is not None:
-            if self._order[-1] != key:
-                # the least lately read is the one let go (a passage laid over the chart reads
-                # its tiles again and again, the first among them)
-                self._order.remove(key)
-                self._order.append(key)
-            return t
+        # The clock and the coast reader share the chart. A hit and its promotion
+        # must be one operation, but neither reader should wait for the other's disk I/O.
+        with self._cache_lock:
+            cached = self._cached_tile(key)
+            if cached is not None:
+                return cached
         name = f"{south_sec}_{west_sec}"
         path = self.paths.get(name)
         if path is None or not path.exists():
@@ -728,11 +728,24 @@ class Level:
         for more in self.beside.get(name, ()):
             if more.exists():
                 t = t.filled_from(Tile.load(more))
-        self._cache[key] = t
-        self._order.append(key)
-        if len(self._order) > self.cache_size:
-            old = self._order.pop(0)
-            self._cache.pop(old, None)
+        with self._cache_lock:
+            # The other reader may have filled this same slot while we loaded it.
+            cached = self._cached_tile(key)
+            if cached is not None:
+                return cached
+            self._cache[key] = t
+            self._order.append(key)
+            if len(self._order) > self.cache_size:
+                old = self._order.pop(0)
+                self._cache.pop(old, None)
+            return t
+
+    def _cached_tile(self, key: tuple[int, int]) -> Tile | None:
+        """Read and promote a tile with the level's cache lock held."""
+        t = self._cache.get(key)
+        if t is not None and self._order[-1] != key:
+            self._order.remove(key)
+            self._order.append(key)
         return t
 
     def tile_at(self, lat: float, lon: float) -> Tile | None:
@@ -1009,6 +1022,7 @@ class HeightLayer:
         self.boxes = list(boxes or [])
         self._cache: dict[str, np.ndarray] = {}
         self._order: list[str] = []
+        self._cache_lock = threading.Lock()
         self.cache_size = cache_size
 
     def check_listed(self) -> None:
@@ -1055,9 +1069,10 @@ class HeightLayer:
             f"{int(round(-90 * 3600 + ty * self.span_sec))}_"
             f"{int(round(-180 * 3600 + tx * self.span_sec))}"
         )
-        a = self._cache.get(name)
-        if a is not None:
-            return a
+        with self._cache_lock:
+            a = self._cache.get(name)
+            if a is not None:
+                return a
         path = self.paths.get(name)
         if path is None:
             return None  # no tile listed here: nothing held
@@ -1081,11 +1096,15 @@ class HeightLayer:
         except (OSError, ValueError, EOFError, KeyError, zipfile.BadZipFile, zlib.error) as e:
             raise ChartError(f"the heights tile {path} cannot be read: {e}") from e
         a = np.cumsum(raw, axis=1, dtype=np.uint16)  # the build's differencing undone
-        self._cache[name] = a
-        self._order.append(name)
-        if len(self._order) > self.cache_size:
-            self._cache.pop(self._order.pop(0), None)
-        return a
+        with self._cache_lock:
+            cached = self._cache.get(name)
+            if cached is not None:
+                return cached
+            self._cache[name] = a
+            self._order.append(name)
+            if len(self._order) > self.cache_size:
+                self._cache.pop(self._order.pop(0), None)
+            return a
 
     def value(self, row: int, col: int) -> float | None:
         """The height in metres held at a global row and column, None where none is."""

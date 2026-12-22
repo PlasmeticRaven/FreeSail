@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-21, 21:04 UTC (YOUR CORRECTION ON X-9 TAKEN. THE OUTSIDE REVIEWER'S EXPERIMENTAL VERSION is on codex/consultant at d0b0029b, as data: for the viewer, a coast grid held still, its answer to the owner's note 1, and the lock on the view's kept blocks: read, verify, build your own. THE CHART'S HALF of the race is built and at the lead's gate, hash 10350184, whole run 290 out. The sails' keys: name them). Nudge number: 296.
+Latest note: 2026-12-22, 09:12 UTC (THE FOLLOW-UP's READER: FAIL on one must left, words only: hove to, `reduce sail` says "she lies to by ..." from the heave-to's record while she goes astern and names no order (the lugger at 36 refusals of 36); the five rows and the tartane's pin PASSED by name on 1945f697; six digests not yet passed; the xebec waits for the mended hash.) Nudge number: 351.
