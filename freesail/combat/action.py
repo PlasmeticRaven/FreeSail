@@ -111,6 +111,10 @@ def tick_action(world: Any) -> None:
             marks.count_live(world, battery.rounds_fired - fired_before)
         else:
             _fired_on(world, battery, target, tick, opened_before)
+            # the third ships that see or hear it (package 139, item 2; `world.firing`)
+            from freesail.world import firing
+
+            firing.note(world, _own_id(world), target.id, tick, battery.rounds_fired - fired_before)
     # package 73 (spec M7 §11, §11a): the marines' and the small arms' fire within musket
     # shot of a near deck, and the fight on deck while grappled
     from freesail.combat import boarding, small_arms

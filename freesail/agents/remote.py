@@ -1288,10 +1288,8 @@ class Desk:
         if c.name != "stand_by" or set(c.args) != {"until"}:
             return None
         until = str(c.args.get("until") or "")
-        if a.standing_by and a.stand_by is not None:
-            read = h._read_stand_by(until)
-            if not isinstance(read, str) and read.words == a.stand_by.words:
-                return None  # the same wait, which goes on
+        if a.standing_by and a.stand_by is not None and h.same_stand_by(until):
+            return None  # the same wait, which goes on
         result = h.door_act("stand_by", until, "out of turn")
         return {
             "out_of_turn": True,

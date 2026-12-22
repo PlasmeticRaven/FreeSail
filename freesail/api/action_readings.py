@@ -687,6 +687,14 @@ def register() -> None:
     for spec in (
         ev("she opens fire", "action.fired_at"),
         ev("the enemy opens fire", "action.fired_at"),
+        # guns fired by other ships in sight or hearing (package 139, item 2; `world.
+        # firing`): its opening, each minute while it goes on, and its ceasing; and the
+        # far action's "sound of guns"
+        ev(
+            "the firing in sight",
+            "lookout.firing",
+            also=("lookout.firing_close", "action.guns_heard"),
+        ),
         ev("a warning shot", "action.warning_shot"),
         ev("a shot across the bows", "action.warning_shot"),
         ev("a shot strikes", "action.hit"),

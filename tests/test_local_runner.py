@@ -873,11 +873,14 @@ def test_the_door_note_says_when_a_turn_ends_in_one_rule():
     assert TURN_ENDS_WORDS in h.brief.head[2].text
     world.run(A_GLASS_S)
     answered = tool_contents(server.bodies[1])[0]
-    assert answered == (
+    # package 139, item 5: OLD, the runner's own words were the whole answer; NEW, the
+    # game's own answer to the stand-by follows them (what will end it and what will not)
+    assert answered.startswith(
         "Standing by: this ended your turn (a turn ends when you reply with no tool call, or "
         "at once when you stand by), and the next message is the sample that ended the "
-        "stand-by."
+        "stand-by. Standing by until "
     )
+    assert "(the floor)" in answered and "Not waking you: routine lines" in answered
 
 
 # ---------------------------------------------------------------------------

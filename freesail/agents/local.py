@@ -653,6 +653,7 @@ class LocalModel:
         last_ids: list[str] = []
         last_calls: tuple[ToolCall, ...] = ()
         last_ran: tuple[dict[str, Any], ...] = ()
+        last_stood = ""  # the game's own answer to that stand-by (package 139, item 5)
         # the readings as the samples so far make them, and for each message of a sample
         # that carries only the changes, the same sample with every reading (package 31c)
         picture: dict[str, Any] = {}
@@ -676,7 +677,7 @@ class LocalModel:
                         f"Standing by: this ended your turn ({TURN_ENDS_WORDS[0].lower()}"
                         f"{TURN_ENDS_WORDS[1:-1]}), and the next message is the sample that "
                         "ended the stand-by."
-                    )
+                    ) + (f" {last_stood}" if last_stood else "")
                 else:
                     content = "Not run: a stand-by earlier in the reply ended your turn."
                 out.append({"role": "tool", "tool_call_id": cid, "content": content})
@@ -691,6 +692,7 @@ class LocalModel:
                 r: Reply = t.content
                 last_calls = r.calls
                 last_ran = r.ran
+                last_stood = getattr(r, "stood", "")
                 last_ids = [f"call_{i}_{k}" for k in range(len(r.calls))]
                 msg: dict[str, Any] = {"role": "assistant", "content": r.text or ""}
                 if r.calls:

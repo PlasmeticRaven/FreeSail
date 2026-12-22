@@ -543,7 +543,16 @@ class Lookout:
             text = self.words(s, heading)
             # a danger is notable; so is everything seen in the look that makes the
             # landfall, and a sail ("Sail ho!", package 35)
-            notable = s.seen_as in ("danger", "sail") or first_land
+            # and the land inside the close-aboard mile (package 139, item 4 (d): the
+            # schooner off the Lizard was told "close aboard ... distant nine cables" at
+            # routine severity, and her officer slept on); not of a ship riding at anchor,
+            # to whom the land about her road is no news
+            close = (
+                s.seen_as == "land"
+                and s.judged_m < SHORE_CLOSE_ABOARD_NM * units.NAUTICAL_MILE
+                and not riding(world.ship)
+            )
+            notable = s.seen_as in ("danger", "sail") or first_land or close
             data = self._line_data(s, heading) | {
                 "height_of_eye_m": round(self.height_of_eye_m, 1),
                 "landfall": bool(first_land),
@@ -753,6 +762,23 @@ class Lookout:
         self._sails_seen = seen
         self._identify(world, seen)
         return out
+
+    # -- guns fired in sight (package 139; `world.firing`) --------------------------------
+
+    def sail_in_sight(self, vessel_id: str) -> str | None:
+        """A sail as the last look had her, in the lookout's own words with where she lay
+        ('The brig on the larboard bow'), or None when she was not in sight then: what this
+        ship's people have made of her and no further (`_sails`)."""
+        return (self._sails_seen or {}).get(f"sail:{vessel_id}")
+
+    def firing_state(self) -> dict[str, dict[str, Any]]:
+        """The firing this ship has seen or heard that has not yet ceased, by the pair
+        (`world.firing`): the lookout's own, so that a checkpoint holds it; made at its
+        first use, so that a lookout from a checkpoint of before has it."""
+        state = self.__dict__.get("_firing")
+        if state is None:
+            state = self.__dict__["_firing"] = {}
+        return state
 
     # -- her name, once the deck has it (package 95) -------------------------------------
 
@@ -1051,9 +1077,11 @@ class Lookout:
         S.note_seen(reader, seen, tick)
         out = []
         for item in seen:
-            severity = (
-                Severity.NOTABLE if item.read or item.kind != "signal.seen" else Severity.ROUTINE
-            )
+            # a hoist seen that her people cannot read is notable as one read is (package
+            # 139, item 3: "a signal seen" is of the floor); one of her own book, seen and
+            # read a minute later, is said by its reading, and its sighting stays routine
+            unread = item.kind == "signal.seen" and not item.read
+            severity = Severity.ROUTINE if unread and item.data.get("ours") else Severity.NOTABLE
             out.append((severity, item.kind, item.text, item.data))
             due = _reply_due(world, item, own, books, tick)
             if due is not None:

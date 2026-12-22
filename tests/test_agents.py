@@ -222,7 +222,12 @@ def test_the_documentation_item_explains_folding_and_standing_by():
     for words in ("'5 minutes'", "'ten minutes'", "'a notable event'", "'an urgent event'"):
         assert words in described
     assert "An urgent line in the log ends any stand-by" in described
-    assert "counted and listed" in described
+    # package 139: OLD, "the notable lines logged while you stood by come with the sample
+    # that wakes you, counted and listed"; NEW, a notable line wakes (the floor), and the
+    # lines of a thing that goes on are the ones counted in the next wake
+    assert "a notable line that reaches you wakes you too (the floor of waking)" in described
+    assert "the lines between counted in the next wake" in described
+    assert "the floor of waking" in agent_mod.STAND_BY_WORDS
 
 
 def test_the_head_discloses_the_game_the_model_the_station_and_the_session():
@@ -832,7 +837,12 @@ def test_truth_44_stand_by_until_eight_bells_suspends_sampling_until_eight_bells
 def test_stand_by_takes_an_event_or_an_interval_and_refuses_the_rest_in_words():
     world = point_world()
     h, fake, _ = stationed(world, ["Aye."])
-    assert h.stand_by("a glass") == "Standing by until a glass; you will be sampled then."
+    # package 139, item 5: the answer goes on to say what else ends the stand-by and what
+    # does not (OLD: the whole answer was "Standing by until a glass; you will be sampled
+    # then."; NEW: those words first, then the floor in a line)
+    said = h.stand_by("a glass")
+    assert said.startswith("Standing by until a glass; you will be sampled then. Also ending it")
+    assert "(the floor)" in said and "Not waking you: routine lines" in said
     assert h.agent.stand_by.until_tick == A_GLASS_S
     h.agent.state = "stationed"
     assert h.stand_by("until sunset").startswith("Standing by until sunset")
@@ -890,8 +900,9 @@ def test_stand_by_takes_a_severity_and_minutes_in_the_dialects_words():
     assert h.stand_by("ten minutes").startswith("Standing by until ten minutes have passed")
     assert h.agent.stand_by.until_tick == 600
     h.agent.state = "stationed"
-    assert h.stand_by("an urgent event") == (
-        "Standing by until an urgent event; you will be sampled then."
+    # package 139, item 5 (OLD: the whole answer; NEW: its first words, the floor after)
+    assert h.stand_by("an urgent event").startswith(
+        "Standing by until an urgent event; you will be sampled then. Also ending it"
     )
     assert h.agent.stand_by.severity == "urgent" and h.agent.stand_by.event is None
     h.agent.state = "stationed"
@@ -905,9 +916,19 @@ def test_an_urgent_line_wakes_any_stand_by_and_the_notable_ones_come_bundled_and
     """The owner's ruling (package 28c): urgent wakes; notable is bundled and shown. A
     stand-by until eight bells is ended by an urgent line with the line as its reason;
     the sample that wakes the watcher counts and lists the notable lines logged while
-    it stood by (playtest 3: the booms working at 06:29 missed until the next bundle)."""
+    it stood by (playtest 3: the booms working at 06:29 missed until the next bundle).
+
+    Package 139 (the owner's rule of 17 December 2026: a notable line wakes every station
+    but the director, the floor of waking): OLD, a stand-by until eight bells was left
+    through a notable line; NEW, it is so only with the floor lowered for it ("; not to be
+    called for less"), which is what this stand-by now asks. What the test protects is as
+    it was: under a stand-by a notable line does not wake, an urgent one does, and the
+    notable lines slept through are counted and found in the waking sample. That a notable
+    line wakes a stand-by on the floor is `tests/test_floor_of_waking.py`'s."""
     world = point_world()
-    h, fake, _ = stationed(world, [call("stand_by", until="eight bells"), "Up."])
+    h, fake, _ = stationed(
+        world, [call("stand_by", until="eight bells; not to be called for less"), "Up."]
+    )
     assert h.agent.standing_by
     world.run(100)
     world.record(Severity.NOTABLE, "test.booms", "The booms are working under the press of sail.")
@@ -962,7 +983,10 @@ def test_the_models_own_word_ends_a_stand_by_and_replays(tmp_path):
     world = frigate_world()
     h = Harness(world, watcher(), RemoteModel(), save=None)
     h.start()
-    h.deliver(Reply(calls=(ToolCall("stand_by", {"until": "a glass"}),)))
+    # package 139: OLD, `until` "a glass"; NEW, the same with the floor lowered, since all
+    # hands called is a notable line and would now end the stand-by before the model's own
+    # word does, which is what this test is about
+    h.deliver(Reply(calls=(ToolCall("stand_by", {"until": "a glass; not to be called for less"}),)))
     assert h.agent.standing_by and h.open_sample is None
     world.submit("call all hands")
     world.run(60)
@@ -1874,10 +1898,7 @@ def test_the_contents_says_what_each_topic_costs_measured_from_the_text_served()
     with package 57's on the royals set flying; 11,280 since package 85 cut the build's
     notes from the chapter; 11,330 since package 90's item 37 re-recorded the studding
     booms' scene in 15 knots; 11,480 since package 126 said who keeps the hands when the
-    last claimant lets them go; 11,640 since package 90's xebec words said what `shorten
-    sail` takes in once nothing of its own is left, the lead's nudge 182; 11,660 since her
-    lateens are left her hove to, the lead's nudge 303; 11,750 since it says which sail is left
-    last and why, and what comes in lying a-try, the lead's nudge 307) is the rule's."""
+    last claimant lets them go) is the rule's."""
     world = frigate_world()
     contents = lib(world)
     assert tools.CHARS_PER_TOKEN == 4 and tools.tokens("abcde") == 2
@@ -1889,7 +1910,7 @@ def test_the_contents_says_what_each_topic_costs_measured_from_the_text_served()
         assert f"    primer {n}: {name}, {size} in " in contents
         assert whole.startswith(f"primer {n}: ") and f"the whole chapter: {size}." in whole
     three = (ROOT / "docs/primer/03-making-and-shortening-sail.md").read_text(encoding="utf-8")
-    assert tools.size_words(tools.tokens(three)) == "about 11,750 tokens"
+    assert tools.size_words(tools.tokens(three)) == "about 11,480 tokens"
     grammar = lib(world, topic="grammar", section="all").split("\n\n", 1)[1]
     # package 58a: a fourth part, the world orders (3 parts before)
     # six parts: the order language, the readings, the standing dialect, the voice, the
@@ -1963,7 +1984,7 @@ def test_a_chapter_lists_its_sections_with_sizes_and_serves_one_by_a_word_or_its
     )
     # the primer itself: its introduction in sections, and the chapters with their sizes
     primer = lib(world, topic="primer")
-    assert "  primer 3: making and shortening sail, about 11,750 tokens" in primer
+    assert "  primer 3: making and shortening sail, about 11,480 tokens" in primer
     assert lib(world, topic="primer", section="where to start").startswith("## Where to start")
 
 
@@ -2935,7 +2956,8 @@ def test_a_bell_that_falls_while_the_call_is_on_its_way_is_delivered_not_skipped
     h.deliver(Reply())
     assert h.floor == "game"
     said = h.door_act("stand_by", "one bell", "out of turn")
-    assert said == "Standing by until one bell; you will be sampled then."
+    # package 139, item 5 (OLD: the whole answer; NEW: its first words, the floor after)
+    assert said.startswith("Standing by until one bell; you will be sampled then. Also ending it")
     assert h.agent.standing_by and h.transcript[-1]["door"] == "stand_by"
     world.run(3000 - world.clock.tick)  # the interval at 08:10 and 08:20 is not sampled
     assert not h.agent.standing_by

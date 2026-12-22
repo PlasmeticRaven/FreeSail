@@ -63,6 +63,7 @@ from freesail.agents.agent import (
     WEATHER_EVENT_WORDS,
     number_words,
 )
+from freesail.agents.floor import FLOOR_BRIEF, spans_words
 from freesail.api import readings as R
 from freesail.core.events import Severity, for_the_record
 from freesail.orders.errors import OrderError
@@ -1775,10 +1776,11 @@ TOOLS: dict[str, Tool] = {
             f"bolt-ropes', 'bar-taut and surging on the pin'). {WEATHER_EVENT_WORDS} What "
             "you stand by for that came while your call was on its way wakes you at once. "
             "An urgent line in the log ends any stand-by and wakes you, its line named as "
-            "the reason; the notable lines logged while you stood by come with the sample "
-            "that wakes you, counted and listed. 'asleep below until called' turns your "
+            f"the reason. {FLOOR_BRIEF} The stand-by's answer says what will end it and "
+            "what will not. 'asleep below until called' turns your "
             "person in below to sleep: a word or a question to you, an urgent line, or your "
-            "rest wakes you (refused with the deck below the captain's). A line wakes you "
+            "rest wakes you, and the floor's notable lines do not (refused with the deck "
+            "below the captain's). A line wakes you "
             "only when it reaches you: a word when it is said within your hearing, the "
             "ship's own lines from her log. An order, an answer or words of your own sent "
             "while you stand by end the stand-by at once and are run; the reads, a journal "
@@ -2655,9 +2657,17 @@ def _stand_by_lines() -> list[str]:
         f"  a condition of the dialect ('the true wind exceeds 30 knots', 'the depth is under "
         "8 fathoms'), or a tripwire of the ship's own state, judged by her readings and never "
         f"by prose: {tripwires}",
-        "An urgent line wakes you whatever you stand by for; a hail from the masthead wakes "
-        "a station with the deck; the notable lines logged while you stood by come with the "
-        "sample that wakes you.",
+        "An urgent line wakes you whatever you stand by for, and so does a notable line that "
+        "reaches you (the floor of waking; not the director, and not a man asleep below).",
+        "  a thing that goes on (an action in sight, the ship touching the ground, a hoist "
+        f"repeated) wakes you at its first line, at each change, and {spans_words()}; the "
+        "lines between are counted in the next wake",
+        "  clauses, after the conditions and a semicolon: 'keep me told at every line', "
+        "'keep me told every 2 minutes', 'the clock kept at 1x', and 'not to be called for "
+        "less' (the floor lowered for that one stand-by, answered with a warning: keep it "
+        "on unless you are absolutely sure nothing is happening)",
+        "  the stand-by's answer says what will end it and what will not; a wait that can "
+        "never come is refused with the cure",
     ]
 
 
