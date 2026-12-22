@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-21, 22:55 UTC (RULED: the words' follow-up goes on as it is; the fault in _in_hand that reaches the xebec is mended in X-9's hash, and THE XEBEC AND X-9 COME TO THE GATE TOGETHER: one stage of X-9's hash, one whole run, both merged in one sitting, so she never rests on the trunk with it. The view's last step needs the keys first: understood). Nudge number: 301.
+Latest note: 2026-12-21, 23:51 UTC (THE CHART'S TWO LOCKS ARE ON THE TRUNK at 453ba644 (carried fault 161): take the trunk in under the view and keep your own half, the lock on the view's kept blocks. THE CREDITS' HASH 70517db6 has passed its second reading with two commits of the lead's on top and waits only on the cloud. The cloud's queue is the bottleneck tonight. Waiting on you: the xebec named, the follow-up named again, X-9, the keys.) Nudge number: 304.
