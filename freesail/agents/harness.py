@@ -4751,6 +4751,17 @@ class Harness:
         sb = read
         words = sb.words
         a = self.agent
+        if clauses.lowered and any(
+            getattr(p.severity, "value", p.severity) == "notable" for p in _parts_of(sb)
+        ):
+            # what a station names always wakes it, so the lowered answer ("notable events
+            # will NOT wake you") would be untrue here (the lead's reader, 22 December 2026)
+            return (
+                f"'a notable event' and '{floor.LOWERED}' cannot both be asked: what you "
+                "name always wakes you, so the floor would not be lowered. Name the things "
+                "themselves and lower the floor, or stand by for 'a notable event' without "
+                "the clause. Nothing was changed: you are not standing by."
+            )
         if sb.words == ASLEEP_BELOW:
             if clauses.lowered or clauses.told is not None:
                 return (

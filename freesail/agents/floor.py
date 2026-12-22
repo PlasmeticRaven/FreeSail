@@ -199,6 +199,15 @@ def read_clauses(until: str, duration: Callable[[str], int | None]) -> tuple[str
                 f"a semicolon and any of: {'; '.join(CLAUSE_FORMS)}. Nothing was changed: "
                 "you are not standing by."
             )
+    if lowered and told is not None:
+        # the two ask opposite things, and taking both would leave the second doing nothing
+        # without a word (the lead's reader, 22 December 2026)
+        oftener = f"'{EVERY_LINE}'" if told == 0 else "'keep me told every ...'"
+        return (
+            f"'{LOWERED}' and {oftener} ask opposite things: the first leaves you through "
+            "notable lines, the second wakes you oftener at them. Say one or the other. "
+            "Nothing was changed: you are not standing by."
+        )
     return head, Clauses(lowered, told, clock_kept)
 
 

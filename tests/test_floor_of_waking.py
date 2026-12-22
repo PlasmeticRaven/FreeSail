@@ -519,6 +519,39 @@ def test_scene_9_a_clause_that_cannot_be_read_is_refused_with_the_forms_that_can
 # ---------------------------------------------------------------------------
 
 
+def test_scene_9_clauses_that_would_make_the_answer_untrue_are_refused():
+    """Two of the lead's reader's: the floor lowered and a thing told oftener ask opposite
+    things, and a station that names 'a notable event' is woken by every one whatever it
+    lowers; each is refused in words, and nothing is changed."""
+    from tests.test_agents import frigate_world, stationed
+
+    w = frigate_world()
+    h, _, _ = stationed(w, ["Aye."])
+    for until, said in (
+        (
+            "eight bells; not to be called for less; keep me told at every line",
+            "'not to be called for less' and 'keep me told at every line' ask opposite things",
+        ),
+        (
+            "eight bells; keep me told every 2 minutes; not to be called for less",
+            "'not to be called for less' and 'keep me told every ...' ask opposite things",
+        ),
+        (
+            "a notable event; not to be called for less",
+            "'a notable event' and 'not to be called for less' cannot both be asked",
+        ),
+        (
+            "eight bells, or a notable event; not to be called for less",
+            "'a notable event' and 'not to be called for less' cannot both be asked",
+        ),
+    ):
+        refused = h.stand_by(until)
+        assert refused.startswith(said), refused
+        assert refused.endswith("Nothing was changed: you are not standing by.")
+        assert not h.agent.standing_by
+    assert h.stand_by("a notable event").startswith("Standing by until a notable event")
+
+
 def test_scene_10_the_director_is_not_woken_by_the_floor():
     from tests.test_director import directed, seat_director
 
