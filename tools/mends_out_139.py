@@ -140,7 +140,7 @@ MENDS: list[tuple[str, str, str, str, str, str]] = [
         "brought_to_1x_and_given_back or last_closes",
     ),
     (
-        "held for the player where the station spoke to him (scene 12)",
+        "held for the player where the station spoke to the player (scene 12)",
         "freesail/ui/server.py",
         '        if held.get("spoke"):',
         "        if False:",

@@ -128,7 +128,7 @@ def eased_words(e: Event) -> str:
 
 # The driver's line when an urgent line on another ship that has a station held eases the
 # clock (package 139; the owner's note 11 of 21 December 2026). It tells the player nothing
-# his own deck has not had: no ship's name and no event (the lead's ruling).
+# the player's own deck has not had: no ship's name and no event (the lead's ruling).
 EASED_ELSEWHERE_WORDS = (
     f"Compression eased to {ALARM_SPEED:g}x: an urgent event for a station aboard another ship."
 )
@@ -875,6 +875,7 @@ class Console:
         from freesail.api.session import ship_factory
 
         self.world = replay_mod.replay(data, ship_factory, road=report.road)
+        self._urgent_seen = {}  # another game's ships: nothing of them is past (139)
         # where the replay parted from the play, said here as at every load (package 138)
         report.words += replay_mod.after_replay_words(data, report, self.world)
         if self.desk is not None:

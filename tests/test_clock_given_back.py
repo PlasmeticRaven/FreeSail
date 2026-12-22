@@ -169,6 +169,28 @@ def test_scene_12_not_if_the_turn_ended_in_a_word_to_the_player():
     assert "eased" not in d.state()
 
 
+def test_scene_12_a_word_to_the_player_holds_it_though_another_sample_opens_beside_it():
+    """The independent reader's third finding: a station answered the player and its next
+    sample opened in the same look; the word was lost under "sampled" and the setting was
+    given back. It holds."""
+    w = frigate_world()
+    h = a_door(w)
+    d = a_driver(w, ease_on_station=True)
+    to_the_sample(d, h)
+    # it speaks to the player and stands by for a second: its next sample opens at once
+    h.deliver(
+        reply(
+            "", call("answer", text="A sail to leeward, sir."), call("stand_by", until="1 second")
+        )
+    )
+    d._run_ticks(3)
+    assert h.open_sample is not None
+    h.deliver(reply("", call("stand_by", until="eight bells")))
+    d._run_ticks(3)
+    assert d.compression == 1.0 and len(driver_lines(w, "driver.held")) == 1
+    assert not driver_lines(w, "driver.returned")
+
+
 def test_scene_12_and_an_urgent_lines_slowing_stays():
     w = frigate_world()
     h = a_door(w)
@@ -252,7 +274,7 @@ def test_scene_12_an_urgent_line_on_another_stationed_ship_eases_the_clock(make)
     assert d.compression == 1.0
     eased = [e for e in w.log.all() if e.kind == "driver.eased"]
     assert len(eased) == 1 and eased[0].text == EASED_ELSEWHERE_WORDS
-    # the line tells the player nothing his own deck has not had: no ship, no event
+    # the line tells the player nothing the player's own deck has not had: no ship, no event
     assert eased[0].text == (
         "Compression eased to 1x: an urgent event for a station aboard another ship."
     )

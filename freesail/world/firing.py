@@ -50,8 +50,10 @@ FIRING_CLOSE = "lookout.firing_close"
 
 # The firing has ceased when no shot of the pair has been seen or heard for this long
 # (judgement: a frigate's broadside is 104 s with her full company, truth 7-135, and a
-# short-handed one twice that; three minutes without a gun is a lull a lookout would call).
-CEASED_S = 180
+# short-handed one twice that, 208 s; five minutes without a gun is a lull a lookout would
+# call, and is longer than the slowest ship's round, so that she is not said to cease and
+# to open again at each).
+CEASED_S = 300
 # A far round's pair fires once every three minutes (`far_action.FAR_ROUND_S`): two rounds
 # missed and a minute.
 FAR_CEASED_S = 420

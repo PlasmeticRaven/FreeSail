@@ -53,6 +53,7 @@ __all__ = [
     "THINGS",
     "Clauses",
     "Thing",
+    "first_or_change",
     "judge",
     "read_clauses",
     "spans_words",
@@ -69,6 +70,9 @@ SPANS: tuple[int, ...] = (300, 600, 1200, 1800)
 # the least span a station may ask (`keep me told every ...`): a minute, the pace at which
 # the lines of a thing that goes on are written (the lookout's minute, a far round's three)
 LEAST_TOLD_S = 60
+# ...and the most: the floor's own first span. The clause asks for more than the floor
+# gives, never for less (a longer span would lower the floor without its warning).
+MOST_TOLD_S = 300
 
 LOWERED = "not to be called for less"
 EVERY_LINE = "keep me told at every line"
@@ -177,11 +181,13 @@ def read_clauses(until: str, duration: Callable[[str], int | None]) -> tuple[str
             if span in ("minute", "a minute"):
                 span = "1 minute"
             seconds = duration(span)
-            if seconds is None or seconds < LEAST_TOLD_S:
+            if seconds is None or not LEAST_TOLD_S <= seconds <= MOST_TOLD_S:
                 return (
-                    f"'{piece.strip()}' gives no span a stand-by can keep: say a minute or "
-                    "more ('keep me told every 2 minutes'), or 'keep me told at every "
-                    "line'. Nothing was changed: you are not standing by."
+                    f"'{piece.strip()}' gives no span a stand-by can keep: say from one "
+                    "minute to five ('keep me told every 2 minutes'), or 'keep me told at "
+                    "every line'. The clause asks to be woken oftener than the floor's own "
+                    "five minutes, never more seldom. Nothing was changed: you are not "
+                    "standing by."
                 )
             told = int(seconds)
         else:
@@ -266,6 +272,14 @@ def _strain_subject(e: Any) -> str | None:
     return f"strain:{getattr(e, 'subject', None) or e.text}"
 
 
+def _words_changed(e: Any, memory: dict[str, Any]) -> bool:
+    """The line's words differ from the thing's last (a strain grown worse is said in
+    other words: 'working' becomes 'bending like a whip')."""
+    was = memory.get("text")
+    memory["text"] = e.text
+    return was is not None and was != e.text
+
+
 # The one table of the things that go on, by the log's kind (the brief's item 1: "a long
 # action in sight, a strain that repeats, a signal repeated down a line"; and the urgent
 # line that repeats, the ship touching the ground while she is kedged off).
@@ -280,12 +294,23 @@ THINGS: dict[str, Thing] = {
     "ship.aground": Thing(
         lambda e: "aground", _aground_changed, lambda e: "the ship touching the ground", urgent=True
     ),
-    "strain.warning": Thing(_strain_subject, _never, lambda e: "a strain warning"),
+    "strain.warning": Thing(_strain_subject, _words_changed, lambda e: "a strain warning"),
     "signal.seen": Thing(_hoist_subject, _hoist_changed, lambda e: "a hoist repeated"),
     "signal.read": Thing(_hoist_subject, _hoist_changed, lambda e: "a hoist repeated"),
 }
 
-_SAME_WORDS = Thing(lambda e: f"{e.kind}|{e.text}", _never, lambda e: f"the line '{_cut(e.text)}'")
+# A line that ends a thing: she floats, and her next touch is a first again.
+ENDS: dict[str, str] = {"ship.afloat": "aground"}
+
+
+def _same_words_subject(e: Any) -> str:
+    # the same kind with the same words of the same subject: two sails hailed in the same
+    # words are two things (the line's data names which)
+    data = e.data or {}
+    return f"{e.kind}|{e.text}|{data.get('id') or ''}"
+
+
+_SAME_WORDS = Thing(_same_words_subject, _never, lambda e: f"the line '{_cut(e.text)}'")
 
 
 def _cut(text: str, n: int = 60) -> str:
@@ -297,6 +322,8 @@ def thing_of(e: Any) -> tuple[Thing, str] | None:
     """The thing a line is of and its subject, or None for a line that is of none and
     wakes by itself each time: a notable line by its kind in the table, else by its kind
     and words; an urgent or a routine line only where the table says so."""
+    if e.kind in ENDS:
+        return None  # it ends a thing and is itself no repeat: it wakes each time
     thing = THINGS.get(e.kind)
     severity = e.severity
     if severity is Severity.URGENT:
@@ -318,6 +345,7 @@ def judge(
     told: int | None = None,
     awake: bool = False,
     stamp: str = "",
+    mute: bool = False,
 ) -> str | None:
     """Whether a line of a thing that goes on wakes a station standing by, and why: `first`
     (the thing's first line), `change`, `asked` (the station asked for every line, or its
@@ -325,10 +353,17 @@ def judge(
     A line of no thing is `first`. `state` is the harness's (one entry a subject), kept
     here; `awake` is a station that is not standing by, which is told the line anyway:
     the thing's state moves as if it had woken, and nothing is gathered."""
+    ended = ENDS.get(e.kind)
+    if ended is not None:
+        state.pop(ended, None)
     found = thing_of(e)
     if found is None:
         return None if e.severity is Severity.ROUTINE else "first"
     thing, subject = found
+    # a stand-by with the floor lowered is not woken by a notable line: the thing's state
+    # must not move as if it had been, or the next stand-by on the floor would wait out a
+    # span the station never had (an urgent line wakes it all the same, and is not muted)
+    mute = mute and e.severity is not Severity.URGENT
     st = state.get(subject)
     if st is not None and tick - int(st["last"]) > 2 * SPANS[int(st["span"])]:
         st = None  # silent for twice the span then running: the thing ended
@@ -338,7 +373,8 @@ def judge(
         st = state[subject] = {
             "first": tick,
             "since": stamp,
-            "woke": tick,
+            "changed": tick,
+            "woke": tick - SPANS[-1] if mute else tick,
             "last": tick,
             "span": 0,
             "gathered": 0,
@@ -346,10 +382,21 @@ def judge(
             "memory": {},
         }
         thing.changed(e, st["memory"])  # what a change is measured from
+        if mute:
+            st["gathered"] = 1
+            return None
         return "first"
     st["last"] = tick
     why: str | None = None
-    if thing.changed(e, st["memory"]):
+    changed = thing.changed(e, st["memory"])
+    if changed:
+        st["changed"] = tick
+    if mute:
+        if changed:
+            st["span"], st["woke"] = 0, tick - SPANS[-1]
+        st["gathered"] = int(st["gathered"]) + 1
+        return None
+    if changed:
         why = "change"
         st["span"] = 0
     elif awake:
@@ -366,6 +413,16 @@ def judge(
     if awake:
         st["gathered"] = 0
     return why
+
+
+def first_or_change(state: dict[str, Any], e: Any) -> bool:
+    """Whether a line already judged was its thing's first or a change of it (for the lines
+    that fell while a station's call was on its way): true of a line of no thing."""
+    found = thing_of(e)
+    if found is None:
+        return True
+    st = state.get(found[1])
+    return st is None or int(st.get("changed", st["first"])) >= int(e.tick)
 
 
 def take_gathered(state: dict[str, Any], tick: int) -> list[tuple[str, int, str]]:

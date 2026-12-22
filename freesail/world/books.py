@@ -367,7 +367,7 @@ def _in_the_cabin(ship: Any, world: Any) -> None:
     if captain.where != "cabin":
         text, data = people.captain_moves(below=True)
         world.record(
-            Severity.ROUTINE,
+            Severity.NOTABLE,  # package 139, item 4 (e): as the order's own line is
             "captain.below",
             text,
             actor=actor,

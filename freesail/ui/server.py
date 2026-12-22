@@ -350,7 +350,7 @@ class Driver:
         if e.kind in STATION_SPEAKS and self._heard is None and e.actor.startswith("the "):
             # `--ease-on-station`: a station's word that reached the player where he is
             # (package 139, the clock's rule 4: speech to the player; before it, any word a
-            # station said eased the clock, heard by him or not)
+            # station said eased the clock, heard by the player or not)
             self._heard = (e.actor.removeprefix("the "), "speaks")
         for x in self._view.feed(e, self.compression):
             self._emit_shown(x)
@@ -591,8 +591,8 @@ class Driver:
         """`--ease-on-station` (package 33d; package 139: the clock given back). A station
         of the followed ship sampled while the clock runs faster than ALARM_SPEED brings the
         setting to that for its sample; when the last such sample closes the setting is
-        given back, unless a station spoke to the player meanwhile (it holds, for him to
-        raise), an urgent line came (`_ease`) or he set it himself (`set_compression`). A
+        given back, unless a station spoke to the player meanwhile (it holds, for the player
+        to raise), an urgent line came (`_ease`) or the player set it (`set_compression`). A
         station that speaks to the player outside a held sample eases it as an urgent line
         does. Each is a driver's line, routine, kept at any speed as the driver's lines
         are, so that it does not itself sample a station that is sampled on notable lines,
@@ -619,7 +619,9 @@ class Driver:
         tick = self.world.clock.tick
         data = {"from": was, "to": ALARM_SPEED, "tick": tick, "station": station, "why": why}
         if why == "sampled":
-            self._held = {"from": was, "station": station, "spoke": None}
+            # a word said to the player in the tick the sample opened is heard too
+            spoke = self._spoke[0] if self._spoke is not None else None
+            self._held = {"from": was, "station": station, "spoke": spoke}
             said = f"the {station} is sampled"
             text = (
                 f"Compression eased to {ALARM_SPEED:g}x: {said}; it goes back to {was:g}x "
@@ -637,11 +639,12 @@ class Driver:
     def _give_back(self, heard: tuple[str, str] | None) -> bool:
         """The setting held at 1x for a station's sample (`_held`): given back when the last
         sample of the followed ship's stations has closed; held for the player to raise
-        where a station spoke to him meanwhile (the clock's rule 4)."""
+        where a station spoke to the player meanwhile (the clock's rule 4)."""
         held = self._held
         assert held is not None
-        if heard is not None and heard[1] == "speaks":
-            held["spoke"] = heard[0]
+        if self._spoke is not None:
+            # the word of this look, whatever was sampled beside it (`_station_heard`)
+            held["spoke"] = self._spoke[0]
         if self._open_here():
             return False  # several sampled together: when the last closes (rule 3)
         self._held = None

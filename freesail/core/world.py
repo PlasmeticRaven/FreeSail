@@ -494,7 +494,11 @@ AGENT_LOG_KINDS: tuple[str, ...] = (
 # The kinds of an order's own line that are notable rather than routine: the captain's word
 # to a station (package 29, the owner's ruling: a `tell` is seen in the log at any speed),
 # and work belayed at his word, with how it was left (package 29c).
-NOTABLE_ORDER_KINDS = frozenset({"agent.told", "work.belayed", "agent.deck"})
+# the captain gone below and come on deck (package 139, item 4 (e): they reach the stations
+# they concern as notable lines; they were routine, and an officer standing by slept on)
+NOTABLE_ORDER_KINDS = frozenset(
+    {"agent.told", "work.belayed", "agent.deck", "captain.below", "captain.on_deck"}
+)
 
 # The recurring lines (package 58a; the cold review of 2026-10-22, R-31, E1-09, D7-12,
 # LO2-09): a line of these kinds whose words have not changed since the last line of its

@@ -1471,8 +1471,10 @@ class Harness:
         if self._own_lines:
             self._own_lines = tuple(s for s in self._own_lines if s[1] > self._seen_log)
         a = self.agent
+        # the station's person sent for, or come: looked for once a tick whatever else ends
+        # the stand-by in it (an urgent line, a word), so that the sending is never lost
+        self._fetched = self._sent_for_in(new) if new else None
         if new and (self._open is not None or not a.standing_by):
-            self._sent_for_in(new)  # sent for while awake: told when he has come
             # a station that is not standing by is told every line (package 139): the
             # things that go on are kept as told, so that its next stand-by gathers their
             # repeats and does not take one for a first
@@ -1627,7 +1629,7 @@ class Harness:
             # the officer of the watch sends for him (package 65, step 3; `report.called`):
             # it ends any stand-by of the station it reaches, a sleeper's too
             return f"sent for: {called.text}"
-        fetched = self._sent_for_in(new)
+        fetched = self._fetched
         if fetched is not None:
             # the station's own person sent for ends its stand-by, and it is told when he
             # has come (package 139, item 4 (a); the owner's note 19: an officer sent for
@@ -1640,7 +1642,8 @@ class Harness:
             # of the deck's (truth 7-372); an urgent line of the deck's business he cannot
             # perceive does not reach him (`_urgent_in` above reads his senses). The floor
             # is not under him (package 139): that is what giving the deck is for
-            woke = self._wakes_in(new)
+            gathered = {id(e) for e, why in (judged or ()) if why is None}
+            woke = self._wakes_in([e for e in new if id(e) not in gathered])
             if woke is not None:
                 return f"woken: {woke.text}"
         if self.agent.has_deck:
@@ -1734,7 +1737,15 @@ class Harness:
                 continue
             if not self._reaches(e):
                 continue
-            why = floor.judge(state, e, tick, told, awake=sb is None, stamp=_stamp(e))
+            why = floor.judge(
+                state,
+                e,
+                tick,
+                told,
+                awake=sb is None,
+                stamp=_stamp(e),
+                mute=bool(getattr(sb, "lowered", False)),
+            )
             if e.severity.rank >= Severity.NOTABLE.rank or why is not None:
                 out.append((e, why))
         return out
@@ -1778,6 +1789,7 @@ class Harness:
     # the station's person has been sent for and has not yet come (package 139): a class
     # default, so that a harness from a checkpoint of before has it
     _sent_for: bool = False
+    _fetched: str | None = None  # this tick's sending or coming, as a stand-by's end
 
     def _sent_for_in(self, lines: list[Event]) -> str | None:
         """The station's own person sent for (`person.sent_for`), or come where he was
@@ -1975,7 +1987,13 @@ class Harness:
         start, watches = self._horizon
         world = self.world
         lines = [world.log[i] for i in range(start, len(world.log))]
-        urgent = self._urgent_in(lines)
+        # an urgent line that fell while the call was on its way wakes it at once; a repeat
+        # of a thing that goes on (the ship touching the ground again) was told with the
+        # turn and is not one (package 139; `floor.first_or_change`)
+        state = self._ongoing or {}
+        urgent = self._urgent_in(
+            [e for e in lines if not self._under_the_floor() or floor.first_or_change(state, e)]
+        )
         if urgent is not None:
             return f"an urgent event: {urgent.text} ({_stamp(urgent)}, {IN_FLIGHT})"
         if self.agent.has_deck:
@@ -2035,7 +2053,37 @@ class Harness:
         self._stand_by_watch = kept or None
         if due is not None and several:
             return f"{due} (one of: {sb.words})"
+        if due is None and not out_of_turn:
+            due = self._floor_in_flight(sb, start)
         return due
+
+    # the log's length when the reply in hand was taken (`_take_reply`): what its own calls
+    # write comes after it
+    _reply_at: int | None = None
+
+    def _floor_in_flight(self, sb: StandBy, start: int) -> str | None:
+        """The floor for the lines that fell after the model's horizon and before its reply
+        came (package 139; the independent reader's first finding: every door answers
+        late, and a notable line that fell while the model was still answering was folded
+        into a turn it had already answered, and slept through). The lines the reply's own
+        calls wrote are not looked at: an order given in the reply that stands by would
+        otherwise end the stand-by in the tick it was taken."""
+        if not self._under_the_floor() or getattr(sb, "lowered", False):
+            return None
+        if sb.words in (ASLEEP_BELOW, ASLEEP_WHERE):
+            return None
+        world = self.world
+        end = len(world.log) if self._reply_at is None else min(self._reply_at, len(world.log))
+        state = self._ongoing or {}
+        for i in range(start, end):
+            e = world.log[i]
+            if e.actor in (self.actor, "driver") or e.severity is not Severity.NOTABLE:
+                continue
+            if for_the_record(e) or not floor.first_or_change(state, e):
+                continue
+            if self._reaches(e):
+                return f"a notable event: {e.text} ({_stamp(e)}, {IN_FLIGHT})"
+        return None
 
     def _watches(self) -> dict[str, dict[str, Any]]:
         """The weather's watches as they stand now (package 31c): for each event that is a
@@ -2779,6 +2827,7 @@ class Harness:
 
     def _take_reply(self, reply: Reply) -> None:
         world = self.world
+        self._reply_at = len(world.log)  # what the reply's own calls write comes after
         entry = {
             "tick": world.clock.tick,
             "after_orders": len(world.journal),
@@ -4807,7 +4856,13 @@ class Harness:
                 if deck
                 else " You have not the deck: a notable line of danger will not wake you."
             )
-            return f" The floor is lowered: {floor.LOWERED_WARNING}{danger}"
+            also = f" Your wait ends at {sb.bound} if nothing has come." if sb.bound else ""
+            kept = (
+                " The clock is kept at 1x for you until the player raises it."
+                if sb.clock_kept
+                else ""
+            )
+            return f" The floor is lowered: {floor.LOWERED_WARNING}{danger}{also}{kept}"
         if sb.told == 0:
             goes_on = "at every line of it, as you asked"
         elif sb.told:
@@ -6260,7 +6315,10 @@ def clock_kept_by(world: Any) -> str | None:
     asked: str | None = None
     followed = getattr(world, "own", None)
     for name, h, hull in all_agents(world):
-        if isinstance(h.model, Playback) or not hasattr(h, "clock_kept_asked"):
+        if not hasattr(h, "clock_kept_asked"):
+            continue
+        if isinstance(h.model, Playback):
+            h.clock_kept_asked()  # read and let go: no model's request outlives a replay
             continue
         if h.clock_kept_asked() and asked is None:
             here = followed is None or hull is followed or hull is world
@@ -6279,14 +6337,14 @@ def urgent_elsewhere(world: Any, seen: dict[str, int]) -> bool:
     followed = getattr(world, "own", None)
     found = False
     for hid, hull in hulls.items():
-        if hull is followed:
-            continue
         log = getattr(hull, "log", None)
         if log is None:
             continue
         n = len(log)
         start = seen.get(str(hid))
         seen[str(hid)] = n
+        if hull is followed:
+            continue  # her urgent lines ease the clock by the alarm; kept as looked at
         if start is None or start >= n:
             continue
         held = [

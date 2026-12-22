@@ -108,7 +108,7 @@ def an_action_in_sight(until: str, third_at_m: float = 4 * units.CABLE, run: boo
     t0 = int(w.clock.tick)
     w.submit("fire as they bear")
     if run:
-        w.run(900)
+        w.run(1500)  # the quarter of an hour, and on until the firing has ceased
     return w, third, h, t0
 
 
@@ -210,6 +210,10 @@ def test_scene_8_said_nothing_she_is_woken_at_the_opening_each_change_and_the_bo
     # and the next wake carries the count of what was gathered
     carried = [n for n in notices(h) if n.startswith("Not woken for, and gathered")]
     assert carried and "the firing in sight" in carried[0]
+    # and at a change: the firing ceasing wakes her at its own line
+    ceased = [e for e in lines if e.data["phase"] == "ceased"]
+    assert ceased and ceased[0].severity is Severity.NOTABLE
+    assert any(t - ceased[0].tick in (0, 1) and "ceased" in r for t, r in woke), woke
 
 
 def test_scene_8_having_asked_for_every_round_she_is_woken_at_every_line_of_it():
@@ -789,3 +793,194 @@ def test_a_station_told_a_thing_while_awake_is_not_woken_by_its_repeat():
     _touch(w, "aft")
     w.run(30)
     assert len(wakes(h, t0)) == 1
+
+
+# ---------------------------------------------------------------------------
+# What the independent reader found, each mended and kept
+# ---------------------------------------------------------------------------
+
+
+def _late(world: Any, make=watcher) -> Harness:
+    """A station whose replies come late, as every door's do: the test hands them in."""
+    from freesail.agents.remote import RemoteModel
+
+    st = make(SamplingPolicy.on_events(), world=world)
+    h = Harness(world, st, RemoteModel(), save=lambda _w, _why: None)
+    h.model_name, h.door = "a made-up model", "api"
+    h.start()
+    return h
+
+
+def test_a_notable_line_that_falls_while_the_model_is_answering_wakes_its_stand_by():
+    """Every door answers late. A notable line that fell after the model was shown its turn
+    and before its reply came was folded into a turn it had already answered: its stand-by
+    is ended at once by it, said so. A line the reply's own order writes is not looked at."""
+    from tests.test_agents import frigate_world
+
+    w = frigate_world()
+    h = _late(w)
+    assert h.open_sample is not None
+    w.run(5)
+    _a_notable_line(w)  # while the model is still answering
+    w.run(5)
+    h.deliver(reply("", call("stand_by", until="eight bells")))
+    t0 = int(w.clock.tick)
+    w.run(2)
+    woke = wakes(h, t0)
+    assert woke and woke[0][1].startswith(
+        "a notable event: The sky clouds over from the westward."
+    ), woke
+    assert "while your call was on its way" in woke[0][1]
+    # answered again with the line read, it stands by and is left in peace
+    h.deliver(reply("", call("stand_by", until="eight bells")))
+    w.run(30)
+    assert h.agent.standing_by and len(wakes(h, t0)) == 1
+
+
+def test_she_floats_and_her_next_touch_is_a_first_again():
+    from tests.test_agents import frigate_world
+
+    w = frigate_world()
+    h = seat(w, "eight bells", make=watcher)
+    w.run(2)
+    t0 = int(w.clock.tick)
+    for _ in range(2):
+        _touch(w)
+        w.run(60)
+        w.record(Severity.NOTABLE, "ship.afloat", "She is off, and afloat again.")
+        w.run(60)
+    reasons = [r for _, r in wakes(h, t0)]
+    assert len([r for r in reasons if "taken the ground" in r]) == 2, reasons
+    assert len([r for r in reasons if "afloat again" in r]) == 2, reasons
+
+
+def test_a_lowered_stand_by_does_not_spend_the_next_ones_first_wake():
+    """Nothing lowered is remembered: after a stand-by left through an action, the next
+    stand-by on the floor is woken by the action's next line, not at the end of a span the
+    station never had."""
+    from tests.test_agents import frigate_world
+
+    w = frigate_world()
+    h = seat(w, ["10 minutes; not to be called for less", "eight bells"], make=watcher)
+    w.run(2)
+    t0 = int(w.clock.tick)
+    _firing_seen(w)
+
+    def a_minute_of_it(shots: int) -> None:
+        w.run(60)
+        w.record(
+            Severity.ROUTINE,
+            "lookout.firing",
+            f"The sail on the larboard bow still fires on the sail right ahead: {shots} shot "
+            "in the minute.",
+            data={"phase": "goes on", "shots": shots},
+        )
+
+    for _ in range(9):  # nine minutes of it, slept through as asked
+        a_minute_of_it(2)
+    assert not wakes(h, t0)
+    t1 = int(w.clock.tick)
+    for _ in range(3):  # the ten minutes run out; it stands by again, on the floor
+        a_minute_of_it(3)
+    assert h.agent.standing_by and not h.agent.stand_by.lowered
+    woke = [(t, r) for t, r in wakes(h, t1) if r.startswith("a thing that goes on")]
+    assert woke and woke[0][1].startswith("a thing that goes on, the firing in sight"), wakes(h, t1)
+    assert woke[0][0] - t1 <= 130, "by the action's next line, not a span later"
+
+
+def test_the_span_asked_is_for_more_than_the_floor_gives_never_less():
+    from tests.test_agents import frigate_world, stationed
+
+    w = frigate_world()
+    h, _, _ = stationed(w, ["Aye."])
+    said = h.stand_by("eight bells; keep me told every 4 hours")
+    assert "gives no span a stand-by can keep" in said and "never more seldom" in said
+    assert not h.agent.standing_by
+    assert h.stand_by("eight bells; keep me told every 5 minutes").startswith("Standing by")
+
+
+def test_two_sails_hailed_in_the_same_words_are_two_things_and_a_strain_grown_worse_wakes():
+    from tests.test_agents import frigate_world
+
+    w = frigate_world()
+    h = seat(w, "eight bells", make=watcher)
+    w.run(2)
+    t0 = int(w.clock.tick)
+    for sail in ("ship-1", "ship-2"):
+        w.record(
+            Severity.NOTABLE,
+            "lookout.sighting",
+            "Sail ho! A sail on the larboard bow, bearing S, distant five miles.",
+            data={"id": sail, "seen_as": "sail"},
+        )
+        w.run(60)
+    assert len(wakes(h, t0)) == 2
+    t1 = int(w.clock.tick)
+    for words in ("working under the press of sail.", "bending like a whip."):
+        w.record(
+            Severity.NOTABLE,
+            "strain.warning",
+            f"The fore royal mast {words}",
+            subject="fore-royal-mast",
+        )
+        w.run(60)
+    assert len(wakes(h, t1)) == 2, wakes(h, t1)
+
+
+def test_item_4e_the_captain_gone_below_and_come_on_deck_wake_the_stations_on_deck():
+    """Truth 7-1055's neighbour (item 4 (e)): the captain's going below and coming on deck
+    were routine lines, and an officer standing by slept on; they are notable. The deck
+    given is notable already, and wakes the watcher who was not given it."""
+    w = the_frigate()
+    deck = seat(w, "eight bells", make=officer)
+    watch = seat(w, "eight bells", make=watcher)
+    w.run(2)
+    t0 = int(w.clock.tick)
+    e = w.submit("go below")
+    assert e.kind == "captain.below" and e.severity is Severity.NOTABLE
+    w.run(2)
+    assert any("went below" in r for _, r in wakes(deck, t0)), wakes(deck, t0)
+    assert any("went below" in r for _, r in wakes(watch, t0))
+    t1 = int(w.clock.tick)
+    e = w.submit("come on deck")
+    assert e.kind == "captain.on_deck" and e.severity is Severity.NOTABLE
+    w.run(2)
+    assert wakes(deck, t1) and wakes(watch, t1)
+    t2 = int(w.clock.tick)
+    w.submit("you have the deck")
+    w.run(2)
+    assert deck.agent.has_deck
+    assert any(r.startswith("a notable event: ") for _, r in wakes(watch, t2)), wakes(watch, t2)
+
+
+def test_scene_9_danger_with_the_deck_and_a_call_wake_through_the_floor_lowered():
+    from freesail.world import reports
+
+    w = the_frigate()
+    h = seat(w, "a sail sighted; not to be called for less")
+    w.run(2)
+    assert h.agent.has_deck and h.agent.stand_by.lowered
+    said = answers(h)[0]
+    assert "Your wait ends at eight bells if nothing has come." in said
+    t0 = int(w.clock.tick)
+    _a_notable_line(w)
+    w.run(2)
+    assert not wakes(h, t0)
+    w.record(
+        Severity.NOTABLE,
+        "ship.lifting",
+        "Her sails are lifting: she is too near the wind.",
+    )
+    w.run(2)
+    woke = wakes(h, t0)
+    assert woke and woke[0][1].startswith("a notable event that speaks of danger: ")
+    # and a call, to a captain below with the floor lowered
+    w2 = the_frigate()
+    cap = seat(w2, ["a glass; not to be called for less", "eight bells"])
+    w2.submit("go below")
+    w2.run(5)
+    assert cap.agent.standing_by
+    t1 = int(w2.clock.tick)
+    assert reports.send_for_the_captain(w2, "a strange sail closing", "lookout.closing")
+    w2.run(2)
+    assert any(r.startswith("sent for: ") for _, r in wakes(cap, t1)), wakes(cap, t1)
