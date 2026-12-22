@@ -95,7 +95,6 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 from freesail import units
-from freesail.core.slots import fill
 from freesail.crew import bill, hands
 from freesail.crew.model import Crew, Station, Watch, number_words
 from freesail.evolutions import expr, registry
@@ -267,6 +266,11 @@ def _whole_lateen_on_the_mast(ship: Ship, sail: Sail) -> bool:
         return False
     lee = "larboard" if ship.dyn.apparent_wind_angle >= 0.0 else "starboard"
     return sail.lug_side != lee
+
+
+class _SafeDict(dict):
+    def __missing__(self, key: str) -> str:
+        return "{" + key + "}"
 
 
 # ---------------------------------------------------------------------------
@@ -464,18 +468,6 @@ QUARTERS_OWN = frozenset({"clear_for_action", "cast_loose_guns", "secure_guns"})
 # party wants beyond them"): the helm, the powder, the carpenter's crew and the surgeon's
 # mates (`crew/quarters.py`'s divisions, by a hand's `quarters`).
 KEEP_THEIR_STATIONS = frozenset({"helm", "powder", "carpenter", "surgeon"})
-
-
-# What a step that cannot be read or applied may raise: its work ends, said, and the second goes
-# on. The last three are a crafted step's (the lead's reader's), and no file's of the game.
-NOT_TO_BE_DONE = (
-    expr.ExpressionError,
-    TypeError,
-    ValueError,
-    AttributeError,
-    KeyError,
-    RecursionError,
-)
 
 
 def _by_order(inst: Instance) -> float:
@@ -1135,7 +1127,7 @@ class Runner:
             names["line"] = subject
 
         def wrecked(x: Any) -> bool:
-            if x is None or isinstance(x, str):  # nothing, or a word that names no part
+            if x is None:
                 return False
             if isinstance(x, Sail):
                 return x.wrecked or wrecked(ship.spar_chain(x))
@@ -1249,7 +1241,7 @@ class Runner:
         for cond in conditions:
             try:
                 ok = expr.evaluate(cond.tree, env)
-            except NOT_TO_BE_DONE as e:
+            except expr.ExpressionError as e:
                 return f"{inst.evo.id}: the check '{cond.text}' could not be read ({e})"
             if not ok:
                 inst.done_already = cond.done
@@ -1292,7 +1284,7 @@ class Runner:
             for obj_tree, _attr, _value in list(step.sets.values()) + list(step.ramp.values()):
                 try:
                     obj = expr.evaluate(obj_tree, env)
-                except NOT_TO_BE_DONE:
+                except expr.ExpressionError:
                     continue
                 pid = getattr(obj, "id", None)
                 if isinstance(pid, str):
@@ -1768,10 +1760,9 @@ class Runner:
                         return
                 for key, (obj_tree, attr, value_tree) in step.ramp.items():
                     obj = expr.evaluate(obj_tree, env)
-                    expr.of_a_ship(obj, attr)
                     inst.ramp_start[key] = float(getattr(obj, attr))
                     inst.ramp_target[key] = float(expr.evaluate(value_tree, env))
-            except NOT_TO_BE_DONE as e:
+            except (expr.ExpressionError, TypeError, ValueError) as e:
                 self._fail(ship, inst, f"the step '{step.do}' could not be read ({e})")
                 return
             if step.duration_s <= 0:
@@ -1789,11 +1780,7 @@ class Runner:
         inst.progress = min(1.0, inst.progress + dt / pace)
         if inst.progress >= 1.0 - PROGRESS_EPSILON:
             inst.progress = 1.0
-        try:
-            self._apply_ramp(ship, inst, inst.progress)
-        except NOT_TO_BE_DONE as e:
-            self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
-            return
+        self._apply_ramp(ship, inst, inst.progress)
         if inst.progress >= 1.0:
             self._finish_step(ship, inst)
             if inst in self.instances:
@@ -1807,7 +1794,6 @@ class Runner:
         for key, (obj_tree, attr, _value) in step.ramp.items():
             obj = expr.evaluate(obj_tree, env)
             start, target = inst.ramp_start[key], inst.ramp_target[key]
-            expr.of_a_ship(obj, attr)
             setattr(obj, attr, start + (target - start) * fraction)
 
     def _finish_step(self, ship: Ship, inst: Instance) -> None:
@@ -1826,7 +1812,7 @@ class Runner:
                     yard_trim.set_sheet_angle(ship, obj, float(value))
                     continue
                 _assign(obj, attr, value)
-        except NOT_TO_BE_DONE as e:
+        except (expr.ExpressionError, TypeError, ValueError) as e:
             self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
             return
         if step.log:
@@ -2266,7 +2252,7 @@ class Runner:
             try:
                 if expr.evaluate(step.condition, env):
                     return True
-            except NOT_TO_BE_DONE:
+            except expr.ExpressionError:
                 return True
         return False
 
@@ -3053,7 +3039,9 @@ class Runner:
         return ctx
 
     def _format(self, inst: Instance, template: str, reason: str = "") -> str:
-        return fill(template, self._format_context(inst) | {"reason": reason})
+        ctx = _SafeDict(self._format_context(inst))
+        ctx["reason"] = reason
+        return template.format_map(ctx)
 
     @staticmethod
     def _parted_gear(ship: Ship, sail: Sail) -> str:
@@ -3160,7 +3148,7 @@ class Runner:
                     if expr.evaluate(s.condition, env):
                         taken.add(s.instead_of)
                         continue
-                except NOT_TO_BE_DONE:
+                except expr.ExpressionError:
                     pass
                 taken.add(s.do)
         later = sum(s.duration_s for s in rest if s.do not in taken)
@@ -3262,8 +3250,7 @@ def close_hauled_apparent_angle(ship: Ship) -> float:
 def _assign(obj: Any, attr: str, value: Any) -> None:
     """Set an attribute, converting the value to the type already there:
     text becomes the matching enum member, numbers stay numbers."""
-    expr.of_a_ship(obj, attr)
-    if not hasattr(obj, attr):
+    if attr.startswith("_") or not hasattr(obj, attr):
         raise expr.ExpressionError(f"{type(obj).__name__} has no attribute '{attr}' to set.")
     current = getattr(obj, attr)
     if isinstance(current, Enum) and not isinstance(value, Enum):

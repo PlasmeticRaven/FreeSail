@@ -2097,8 +2097,7 @@ def _copy(world: Any) -> Any:
         # that a form that writes a file writes none on the copy (74)
         return replay.trial_copy(world, raising=True)
     except Exception as e:  # noqa: BLE001  (a world that cannot be copied: said so)
-        why = str(e) if isinstance(e, replay.CheckpointRefused) else type(e).__name__
-        return f"{NOT_TRIED}the world could not be copied to try it ({why})"
+        return f"{NOT_TRIED}the world could not be copied to try it ({type(e).__name__})"
 
 
 def _would_do(copy: Any, text: str) -> str:

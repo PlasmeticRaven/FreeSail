@@ -72,7 +72,6 @@ import sys
 import threading
 import time
 from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
 from freesail import units
@@ -181,9 +180,7 @@ def book_words(world: World) -> str:
 def agent_save_path(world: World) -> str:
     """Where an agent's harness saves the game on an opt-out or a stand-down (spec M4
     §11): the same name the server offers a download under, in the working directory."""
-    from freesail.world.hulls import seed_of
-
-    return f"freesail-seed{seed_of(world)}-tick{world.clock.tick}.json"
+    return f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
 
 
 def station_watcher(world: World, kind: str, out=None) -> Any:
@@ -203,15 +200,14 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
     model = fake_mod.narrator()
 
     def save(w: World, reason: str) -> str:
-        from freesail.world.hulls import at_rest
-
-        with at_rest(w) as game:  # the game's file and log, and not one ship's
-            p, alone = replay_mod.save_and_say(game, agent_save_path(game))
-            digest = game.log.digest()[:16]
+        p = replay_mod.save_to_file(w, agent_save_path(w))
         if out is not None:
             # the digest, so a replay of the file can be checked against it (`replay`)
-            said = f"Saved to {p} ({reason}); the log's digest is {digest}. {alone}"
-            print(said.strip(), file=out, flush=True)
+            print(
+                f"Saved to {p} ({reason}); the log's digest is {w.log.digest()[:16]}.",
+                file=out,
+                flush=True,
+            )
         return str(p)
 
     existing = world.agents.get("watcher")
@@ -733,12 +729,8 @@ class Console:
             if not args:
                 self._print("Say 'save somewhere.json'.")
             else:
-                try:
-                    p, alone = replay_mod.save_and_say(self.world, args[0])
-                except OSError as e:  # said, as the page says it, and the game goes on
-                    self._print(f"Could not write {args[0]}: {e.strerror or e}.")
-                else:
-                    self._print(f"Saved to {p} at tick {self.world.clock.tick}. {alone}".strip())
+                p = replay_mod.save_to_file(self.world, args[0])
+                self._print(f"Saved to {p} at tick {self.world.clock.tick}.")
         elif cmd == "replay":
             anyway = REPLAY_ANYWAY_FLAG in args
             paths = [a for a in args if a != REPLAY_ANYWAY_FLAG]
@@ -1035,14 +1027,6 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             raise SystemExit("\n".join(refused.report.words)) from None
         except ValueError as e:
             raise SystemExit(str(e)) from None
-        except OSError as e:
-            looked = Path(args.load).resolve()
-            if not looked.exists():
-                raise SystemExit(
-                    f"No such save was found: {looked}. Say the save's file by its whole name, "
-                    "its folder and its .json with it."
-                ) from None
-            raise SystemExit(f"The save {looked} could not be read: {e.strerror or e}.") from None
         if report.how == "replay":
             restore_python_rules(world, replay_mod.load_file(args.load))
         world.loaded_from = report.how  # type: ignore[attr-defined]
