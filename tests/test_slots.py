@@ -138,3 +138,41 @@ def test_a_drills_saved_refusal_is_not_walked():
     h.drill = (["steer north"], "'{text}' is not of the drill. {text.__class__.__name__}")
     said = h._call(call("submit_order", text="wear  ship"))
     assert said == "'wear ship' is not of the drill. {text.__class__.__name__}"
+
+
+@pytest.mark.parametrize(
+    "part", ["condition", "via", "sets", "ramp", "sets, hidden", "ramp, hidden"]
+)
+def test_a_saved_expression_reads_and_sets_no_more_than_a_ship(part):
+    """The lead's reader's fifth road: a work in hand is kept with its expressions, and by one
+    from elsewhere a walk could begin at whatever the work was given. A thing of the game that
+    is no part of a ship is neither read nor set, nor is a part's own hidden name."""
+    from freesail.evolutions import expr
+
+    w = _frigate()
+    w.submit("set the jib")
+    runner = w.ship.extra["evolutions"]
+    (inst, *_) = runner.instances
+    marker = "MARKER-0000"
+    w.serial = marker
+    inst.params["w"] = w
+    read, thing, number = (expr.parse(t) for t in ("params.w.serial - 1", "params.w", "5"))
+    ship = expr.parse("ship")
+    w.ship._hidden = 1.0
+    changed = {
+        "condition": {"condition": read},
+        "via": {"via": expr.parse("params.w.ship")},
+        "sets": {"sets": {"a": (thing, "serial", number)}},
+        "ramp": {"ramp": {"a": (thing, "seed", number)}},
+        "sets, hidden": {"sets": {"a": (ship, "_hidden", number)}},
+        "ramp, hidden": {"ramp": {"a": (ship, "_hidden", number)}},
+    }[part]
+    steps = tuple(dataclasses.replace(s, **changed) for s in inst.evo.steps)
+    inst.evo = dataclasses.replace(inst.evo, steps=steps)
+    inst.ramp_start["a"], inst.ramp_target["a"] = 1.0, 5.0  # begun, as one from elsewhere may be
+    seed = w.seed
+    w.run(200)
+    told = " ".join(e.text for e in w.log)
+    assert ("is no part of a ship" in told) or ("'_hidden'" in told), told[-600:]
+    assert marker not in told and w.serial == marker and w.seed == seed and w.ship._hidden == 1.0
+    assert inst not in runner.instances

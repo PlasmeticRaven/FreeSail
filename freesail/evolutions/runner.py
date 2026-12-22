@@ -1756,6 +1756,7 @@ class Runner:
                         return
                 for key, (obj_tree, attr, value_tree) in step.ramp.items():
                     obj = expr.evaluate(obj_tree, env)
+                    expr.of_a_ship(obj, attr)
                     inst.ramp_start[key] = float(getattr(obj, attr))
                     inst.ramp_target[key] = float(expr.evaluate(value_tree, env))
             except (expr.ExpressionError, TypeError, ValueError) as e:
@@ -1776,7 +1777,11 @@ class Runner:
         inst.progress = min(1.0, inst.progress + dt / pace)
         if inst.progress >= 1.0 - PROGRESS_EPSILON:
             inst.progress = 1.0
-        self._apply_ramp(ship, inst, inst.progress)
+        try:
+            self._apply_ramp(ship, inst, inst.progress)
+        except expr.ExpressionError as e:
+            self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
+            return
         if inst.progress >= 1.0:
             self._finish_step(ship, inst)
             if inst in self.instances:
@@ -1790,6 +1795,7 @@ class Runner:
         for key, (obj_tree, attr, _value) in step.ramp.items():
             obj = expr.evaluate(obj_tree, env)
             start, target = inst.ramp_start[key], inst.ramp_target[key]
+            expr.of_a_ship(obj, attr)
             setattr(obj, attr, start + (target - start) * fraction)
 
     def _finish_step(self, ship: Ship, inst: Instance) -> None:
@@ -3244,7 +3250,8 @@ def close_hauled_apparent_angle(ship: Ship) -> float:
 def _assign(obj: Any, attr: str, value: Any) -> None:
     """Set an attribute, converting the value to the type already there:
     text becomes the matching enum member, numbers stay numbers."""
-    if attr.startswith("_") or not hasattr(obj, attr):
+    expr.of_a_ship(obj, attr)
+    if not hasattr(obj, attr):
         raise expr.ExpressionError(f"{type(obj).__name__} has no attribute '{attr}' to set.")
     current = getattr(obj, attr)
     if isinstance(current, Enum) and not isinstance(value, Enum):
