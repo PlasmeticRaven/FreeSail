@@ -255,11 +255,12 @@ def test_a_ship_with_no_head_yards_is_not_told_to_box_her_off(shape_file):
     "Two minutes in irons, going astern, and she will not pay off: box her off!" and at once "Could
     not box her off: She has no head yards to brace abox. ..."."""
     world = _from(_settle(shape_file, 35.0))
+    # from here on: on her course before it she lay astern, and was told what serves there (X-9)
+    n0 = len(world.log.all())
     world.submit("keep her full and by")
     for order in ("take in the mainsail", "take in the foresail"):
         world.submit(order)
         world.run(300)
-    n0 = 0
     for _ in range(1200):
         world.tick()
         said = [e.text for e in world.log.all()[n0:] if e.kind == "helm.box_off"]

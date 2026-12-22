@@ -7078,9 +7078,17 @@ class HeaveToScript(Script):
         # before.
         lateens = [sl for sl in whole_lateens(self.ship) if sl is not self.headsail]
         if lateens and all_lateen(self.ship):
-            draw_sheets(self.ship, lateens, lee, None)
+            # Kept full and by, her sheets hauled in by the watch for a point nearer than six
+            # (X-9), they are eased to the trim of a wind six points on the bow, where she is to
+            # lie, if the wind she has is nearer. Left as they were hauled, the tartanes were hove
+            # to from full and by on 155 roads of 216 in 8 to 30 kn, for 168 before the watch
+            # hauled them; eased, on all 216 (docs/dev/TuningNotes.md, X-9).
+            wind = abs(dyn.apparent_wind_angle)
+            hauled = hauled_for_the_helm(self.ship) and wind < HOVE_TO_DRIVER_APPARENT
+            draw_sheets(self.ship, lateens, lee, HOVE_TO_DRIVER_APPARENT if hauled else None)
+            names = names_of_sails(self.ship, lateens)
             sheet = "sheet" if len(lateens) == 1 else "sheets"
-            self.note(f"Trimmed {names_of_sails(self.ship, lateens)} {sheet} to the wind.")
+            self.note(f"Trimmed {names} {sheet} to {'lie to' if hauled else 'the wind'}.")
         self.info = {"yards": [y.id for y in self.yards], "sign": self.sign}
         if self.headsail is not None:
             self.info["headsail"] = self.headsail.id
@@ -11000,6 +11008,13 @@ def kept_by_her_lateens(ship: Ship) -> bool:
         and not isinstance(ship.extra.get("helm_mark"), int | float)
         and bool(whole_lateens_set(ship))
     )
+
+
+def hauled_for_the_helm(ship: Ship) -> bool:
+    """Whether she is kept full and by with the watch minding her lateens' sheets for it
+    (`_haul_lateens_in_for_the_helm`), as she was when an order found her."""
+    hull = ship.extra.get("hull")
+    return hull is not None and "hauled_for_helm" in hull.extra
 
 
 def _haul_lateens_in_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any]) -> None:

@@ -397,6 +397,28 @@ def test_x9_short_of_a_sail_a_sheet_hauled_flat_by_order_is_left_so():
     assert memo["others"] == []
 
 
+@pytest.mark.slow
+@pytest.mark.parametrize("name, kn", [("tartane", 30.0), ("coastguard-tartane", 25.0)])
+def test_x9_kept_full_and_by_a_tartane_is_hove_to_and_fills_again(name, kn):
+    """Her sheets hauled in by the watch for a nearer wind than she lies to in, `heave to` failed
+    here: "Could not heave to: she would not lie to on the starboard tack". They are eased to the
+    trim of a wind six points on the bow as she is laid to, and she lies there forereaching, and
+    `fill away` fills her from it."""
+    w = _full_and_by(name, kn)
+    n0 = len(w.log.all())
+    assert w.submit("heave to").kind == "order.accepted"
+    run(w, 900)
+    said = [(e.kind, e.text) for e in w.log.all()[n0:]]
+    assert "ship.hove_to" in [kind for kind, _ in said], said
+    assert not [text for kind, text in said if kind == "evolution.failed"]
+    assert "Trimmed the mainsail and the mizen sheets to lie to." in [text for _, text in said]
+    assert 5 * 11.25 < off_wind(w) < 7 * 11.25
+    assert 0.0 < units.ms_to_knots(w.ship.dyn.u) < 1.5
+    assert w.submit("fill away").kind == "order.accepted"
+    run(w, 600)
+    assert units.ms_to_knots(w.ship.dyn.u) > 3.0
+
+
 def test_x9_a_sheet_that_cannot_be_trimmed_is_tried_once():
     """The tartane's idle jib sheet shot away while the jib was still being set, and she is kept
     full and by with that sail's sheet eased: the watch hauls in the others and leaves it. On the
@@ -955,6 +977,7 @@ def test_217_a_xebec_with_no_main_is_worn_off_a_lee_shore_and_told_why(name, kn,
         ("polacre-of-war", ("fore lateen", "main topsail"), "tack ship"),
         ("tartane", ("mainsail",), "tack ship"),
         ("tartane", ("mainsail", "jib"), "tack ship"),
+        ("tartane", ("mizen", "jib"), "tack ship"),
         ("coastguard-tartane", ("mainsail", "topsail"), "tack ship"),
         ("brig", ("fore topsail",), "tack ship"),
     ],
@@ -966,7 +989,9 @@ def test_217_near_a_lee_shore_the_turn_chosen_goes_by_the_masts_she_has_sail_on(
     it, where a wear lost 130 to 370 m; with the mizen lateen or a sail on the main they come round.
     The least mend first asked for, any ship of whole lateens with no sail set abaft her foremost
     mast, would have worn the tartanes under the great lateen and a jib or a topsail, who tack every
-    time from 10 kn. A ship with no whole lateen is not read here."""
+    time from 10 kn. With their great lateen in they have none on the main, and choose as before:
+    the rule is for a ship with sail on her fore mast. A ship with no whole lateen is not read
+    here."""
     w = _off_a_lee_shore(name, 15.0, sails)
     verb, why = put_about_choice(w.ship)
     assert verb == chosen
