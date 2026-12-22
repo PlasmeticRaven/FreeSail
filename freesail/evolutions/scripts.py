@@ -52,6 +52,7 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
 from freesail import units
+from freesail.core.slots import fill
 from freesail.evolutions import trim as yard_trim
 from freesail.physics import hull as hull_params
 from freesail.ship import parts
@@ -756,7 +757,7 @@ class SetteeChange:
             self.ship.note(
                 "routine",
                 "evolution.step",
-                words.format(sail=self.names(), side=self.side, mast=self.masts()),
+                fill(words, {"sail": self.names(), "side": self.side, "mast": self.masts()}),
                 self.ship.name,
             )
         self.done = True

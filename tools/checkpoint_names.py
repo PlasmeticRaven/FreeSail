@@ -627,7 +627,6 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.evolutions.expr.Env",
         "freesail.evolutions.expr._Function",
         "freesail.evolutions.expr._Parser",
-        "freesail.evolutions.runner._SafeDict",
         "freesail.orders.grammar.Order",
         "freesail.orders.ground_tackle._Reading",
         "freesail.orders.gunnery._ShipAlone",
