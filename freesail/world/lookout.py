@@ -742,6 +742,7 @@ class Lookout:
                 # stranger at dawn, until she is closed and made out again
                 getattr(self, "_sail_ident", {}).pop(fid, None)
                 getattr(self, "_colours_said", {}).pop(fid, None)
+                getattr(self, "_colours_nation", {}).pop(fid, None)
                 getattr(self, "_glass_said", {}).pop(fid, None)
                 getattr(self, "_ready_said", {}).pop(fid, None)
                 out.append(
@@ -865,7 +866,19 @@ class Lookout:
         self, v: Any, fid: str, level: int
     ) -> list[tuple[Severity, str, str, dict[str, Any]]]:
         """Her colours shifted while they are to be made out (package 71, spec M7 §1):
-        hoisted, hauled down, or changed for another nation's; one line a change."""
+        hoisted, hauled down, or changed for another nation's; one line a change.
+
+        Where the hour moved them (package 135, step 3; the lead's ruling of nudge 297, on the
+        owner's note: hauled down at sunset "might read as their colours being struck by a
+        model reading the log") the line says the hour and is the hour's own kind and routine
+        (`colours.hour`, as her own is): it wakes no station, and no stand-by for a ship's
+        hauling down her colours, which is the period's word for a surrender, ends by the sun.
+        Moved for any other cause it is notable, as it was. The hour hoists again what it hauled
+        down: colours of another nation than she was last seen to show, hoisted by the hour
+        because they were changed in the night or while she was too far off to be read, are news
+        (a ruse, or a ship not what she was taken for), and notable (step 9's reader). So are
+        colours hoisted by the hour of a ship never yet seen to show any: they are the first word
+        anybody aboard has of her nation (nudge 334, must 2)."""
         said = getattr(self, "_colours_said", None)
         if said is None:
             said = self._colours_said = {}
@@ -877,20 +890,35 @@ class Lookout:
         now = (shown, state)
         before = said.get(fid)
         said[fid] = now
+        nations = getattr(self, "_colours_nation", None)
+        if nations is None:
+            nations = self._colours_nation = {}
+        # the nation she was last seen to show, kept while her colours are down
+        last = nations.get(fid) or (before[0] if before is not None else None)
+        if shown is not None:
+            nations[fid] = shown
         if before is None or before == now:
             return []
         who = _head(self._sail_word(v, level))
         if state == "struck":
             return []  # the strike is the action's own line (`action.enemy_struck`)
+        by_hour = getattr(locker.colours, "hour_words", "") if locker is not None else ""
+        down, up = f"{who} hauls down her colours", f"{who} hoists her colours"
+        if by_hour:
+            from freesail.world.signals import said_by_the_hour
+
+            down, up = said_by_the_hour(down, by_hour), said_by_the_hour(up, by_hour)
         if shown is None:
-            text = f"{who} hauls down her colours."
+            text = f"{down}."
         elif before[0] is None:
-            text = f"{who} hoists her colours: {v.colours_words()}."
+            text = f"{up}: {v.colours_words()}."
         else:
             text = f"{who} shifts her colours: {v.colours_words()}."
         if state == "distress":
             text = f"{who} hoists the ensign union down: the signal of distress."
         data = {"id": v.id, "state": state, "nation": shown, "own": False}
+        if by_hour and (shown is None or last == shown):
+            return [(Severity.ROUTINE, "colours.hour", text, data)]
         return [(Severity.NOTABLE, "colours.changed", text, data)]
 
     def _making_ready(
@@ -1041,7 +1069,7 @@ class Lookout:
         if locker is None or not locker.flying:
             return []
         tick = int(world.clock.tick)
-        hoists = locker.flying_now(tick)
+        hoists = S.flying_to_read(v, locker, tick)
         if not hoists:
             return []
         reader = S.player_locker(world)
@@ -1227,6 +1255,9 @@ class Lookout:
         if not which:
             return None
         s = self.find(which, world, stranger=to == "chase")
+        ours = self.ours_so_called(which, world) if to == "chase" else ""
+        if ours:
+            raise OrderError(ours)
         if s is None:
             raise OrderError(self.sail_refusal(which, float(world.ship.heading), world))
         return s
@@ -1665,6 +1696,12 @@ class Lookout:
                     return None
                 # 'the cutter' with no cutter made out: the nearest sail, as at 35
             return min(sails, key=lambda s: s.distance_m) if sails else None
+        if stranger:
+            # a name before an id, which may be the same word: our consort's id is no answer
+            # while a stranger in sight has given her name
+            called = self._so_called(name, world, stranger)
+            if called:
+                return min(called, key=lambda s: s.distance_m)
         for s in self.sightings:
             f = s.feature
             if f.id == SHORE_ID:
@@ -1710,12 +1747,30 @@ class Lookout:
         said = read_sail_words(words)
         if said is None:
             return []
-        if said.name:
-            named = [s for s in sails if self.called(s, said.name, world)]
-            if named:
-                had = {s.feature.id: self._how_had(s, said.name, world, stranger) for s in named}
-                return [s for s in named if had[s.feature.id] == max(had.values())]
-        return self.narrowed(sails, said, world)
+        return self._so_called(words, world, stranger) or self.narrowed(sails, said, world)
+
+    def _so_called(self, words: str, world: Any, stranger: bool) -> list[Sighting]:
+        """The sails in sight of the name the words are, by `sails_named`'s rule; [] where the
+        words are no name, or nobody's."""
+        said = read_sail_words(words) if SAIL_BY_NAME else None
+        if said is None or not said.name:
+            return []
+        sails = [s for s in self.sightings if s.seen_as == "sail"]
+        named = [s for s in sails if self.called(s, said.name, world)]
+        had = {s.feature.id: self._how_had(s, said.name, world, stranger) for s in named}
+        return [s for s in named if had[s.feature.id] == max(had.values())]
+
+    def ours_so_called(self, words: str, world: Any) -> str:
+        """The refusal of an order given of a stranger (engage her, chase her, lay her aboard) by
+        a name that only a ship surely ours answers to: "The Active is our own consort."; ''
+        where the words are no name or another sail in sight has it too. A stranger who said the
+        name was hers takes it with her when she goes (into the smoke, over the horizon), and the
+        same words would lay the guns on our own ship. Whoever means her names her by her kind."""
+        ours = [(s, self._vessel(world, s)) for s in self._so_called(words, world, stranger=True)]
+        if not ours or not all(_ours(world, v, _deck_id(world)) for _, v in ours):
+            return ""
+        _, v = min(ours, key=lambda pair: pair[0].distance_m)
+        return f"The {v.name} is {_ours(world, v, _deck_id(world))}."
 
     def narrowed(self, sails: list[Sighting], said: SailWords, world: Any = None) -> list[Sighting]:
         """The sails among `sails` that answer to every clause said (the kind, the quarter,
@@ -2243,6 +2298,18 @@ def _our_prize(vessel: Any, own: str) -> bool:
 
     rec = P.record_of(vessel) if own and P.is_prize(vessel) else None
     return rec is not None and str(rec.get("captor") or "") == own
+
+
+def _ours(world: Any, vessel: Any, own: str) -> str:
+    """What a ship that is surely ours is to the hull `own`: a ship given the player's person, a
+    prize of hers, a consort; '' for any other, a friend by the private signal among them."""
+    if vessel is None or getattr(vessel, "done", False):
+        return ""
+    if _given_the_player(world, vessel, own):
+        return "your own ship"
+    if _our_prize(vessel, own):
+        return "our own prize"
+    return "our own consort" if _consort(world, vessel, own) else ""
 
 
 def quoted_words(words: str) -> str:

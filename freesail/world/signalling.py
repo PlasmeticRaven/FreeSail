@@ -173,7 +173,7 @@ def far_minute(brain: Any, p: Any) -> None:
         other = S.vessel_locker(body) if sid != "the ship" else getattr(body, "signals", None)
         if other is None or not other.flying:
             continue
-        hoists = other.flying_now(tick)
+        hoists = S.flying_to_read(body, other, tick)
         if not hoists:
             continue
         if light == "day" and int(s.get("made_out") or 0) < 1:
@@ -224,7 +224,7 @@ def _hear_fog_guns(brain: Any, locker: S.Locker, books: S.Books, tick: int, hear
         other = getattr(o, "signals", None)
         if other is None or not other.flying:
             continue
-        hoists = [h for h in other.flying_now(tick) if h.book == "fog"]
+        hoists = [h for h in S.flying_to_read(o, other, tick) if h.book == "fog"]
         if not hoists:
             continue
         _, distance = bearing_and_distance(vessel.position, o.position)

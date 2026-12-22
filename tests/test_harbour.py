@@ -31,6 +31,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import pytest
+import yaml
 
 pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
@@ -1082,6 +1083,50 @@ def test_the_settings_are_kept_from_the_form_and_a_key_is_refused(port, client):
     r = client.post("/api/harbour/settings", json={"settings": s})
     assert r.status_code == 400 and "no key" in r.json()["detail"]
     assert "api_key" not in port.settings_path.read_text(encoding="utf-8")
+
+
+def test_what_this_build_does_not_know_is_said_and_costs_no_other_setting(port, client):
+    """The settings' file names a section and a part of the view this build has not: the harbour
+    comes up on the file's other settings, not on its defaults, and says what it passed over
+    (nudge 334, carried fault 234); kept again from the form, the file has them still."""
+    s = client.get("/api/harbour/settings").json()["settings"]
+    s["doors"]["api"]["model"], s["view"]["shadows"] = PLACEHOLDER, False
+    client.post("/api/harbour/settings", json={"settings": s})
+    text = port.settings_path.read_text(encoding="utf-8")
+    port.settings_path.write_text(
+        text.replace("view:\n", "view:\n  rain: true\n") + "weather:\n  gusts: 3\n",
+        encoding="utf-8",
+    )
+    for compression in (1.0, 2.0):
+        got = client.get("/api/harbour/settings").json()
+        assert got["error"] == "" and got["settings"] == s
+        assert got["passed_over"].startswith("This build does not know view.rain, weather, ")
+        s["game"]["compression"] = compression
+        r = client.post("/api/harbour/settings", json={"settings": s})
+        assert r.status_code == 200 and r.json()["said"] == []
+        kept = yaml.safe_load(port.settings_path.read_text(encoding="utf-8"))
+        assert kept["weather"] == {"gusts": 3} and kept["view"]["rain"] is True
+
+
+def test_a_refused_settings_file_is_kept_over_only_on_the_players_word(port, client):
+    """The harbour up on its defaults because the file was refused: "keep the settings" is answered
+    409 with what would be lost and writes nothing; on the word (`replace`) they are kept and the
+    old file is named beside them (carried fault 234)."""
+    held = f"game:\n  pace: tidal\ndoors:\n  api:\n    model: {PLACEHOLDER}\n"
+    port.settings_path.write_text(held, encoding="utf-8")
+    got = client.get("/api/harbour/settings").json()
+    assert "The pace is one of" in got["error"]
+    r = client.post("/api/harbour/settings", json={"settings": got["settings"]})
+    assert r.status_code == 409
+    assert (
+        "The file's own game.pace, doors.api.model would be lost to the game." in r.json()["detail"]
+    )
+    assert port.settings_path.read_text(encoding="utf-8") == held
+    r = client.post("/api/harbour/settings", json={"settings": got["settings"], "replace": True})
+    assert r.status_code == 200 and client.get("/api/harbour/settings").json()["error"] == ""
+    (words,) = r.json()["said"]
+    aside = [p for p in port.settings_path.parent.glob("settings-*.yaml") if str(p) in words]
+    assert len(aside) == 1 and aside[0].read_text(encoding="utf-8") == held
 
 
 def test_the_desktop_entries_are_shown_first_and_written_on_the_word(port, client):
@@ -3467,3 +3512,69 @@ def test_truth_7_798_the_first_action_begun_in_the_harbour_and_saved_a_prisoner_
     assert taken.clock.tick == tick and taken.log.digest() == digest
     assert isinstance(taken.consent_records_dir, str)
     port.harbour.end(lose_unsaved=True)
+
+
+def test_in_the_browser_the_views_parts_are_set_in_the_settings_and_read_back(browser_page):
+    """Package 135, step 3b: the view's group on the harbour's settings tab, a box for each
+    part and the hull's light. Two boxes unticked and the smooth light chosen are kept by the
+    form's save, read back by the file, served to the game's page by the view's route, and
+    shown ticked as kept when the page opens again; every other part stays on."""
+    pg, live, port, errors = browser_page
+    pg.goto(live.url + "/harbour")
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=settings]")
+    assert pg.is_checked('[data-set="view.shadows"]') and pg.is_checked('[data-set="view.coast"]')
+    pg.uncheck('[data-set="view.shadows"]')
+    pg.uncheck('[data-set="view.coast"]')
+    pg.select_option('[data-set="view.hull_light"]', "smooth")
+    pg.click("#btn-settings-save")
+    pg.wait_for_function("document.getElementById('st-words').textContent.startsWith('Kept')")
+    view = port.harbour.settings()["view"]
+    assert [p for p in S.VIEW_PARTS if not view[p]] == ["shadows", "coast"]
+    assert view["hull_light"] == "smooth"
+    served = pg.evaluate("() => fetch('/api/harbour/view').then(r => r.json())")
+    assert served == {
+        "parts": {**dict.fromkeys(S.VIEW_PARTS, True), "shadows": False, "coast": False},
+        "hull_light": "smooth",
+    }
+    assert not pg.is_visible("#st-refusal")
+    # a part only a later build knows is said to the player, and the rest stands as kept (n334)
+    text = port.settings_path.read_text(encoding="utf-8")
+    port.settings_path.write_text(
+        text.replace("view:\n", "view:\n  rain: true\n"), encoding="utf-8"
+    )
+    pg.reload()
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=settings]")
+    assert not pg.is_checked('[data-set="view.shadows"]')
+    assert pg.is_checked('[data-set="view.light"]')
+    assert pg.input_value('[data-set="view.hull_light"]') == "smooth"
+    assert pg.inner_text("#st-refusal").startswith("This build does not know view.rain, ")
+    assert not errors
+
+
+def test_in_the_browser_a_refused_settings_file_is_kept_over_only_on_a_second_button(browser_page):
+    """Carried fault 234: the settings' file refused, the form stands on the defaults. "keep the
+    settings" writes nothing, says what would be lost and shows a second button; that one keeps
+    the form's settings and names the old file's copy; and it is gone again."""
+    pg, live, port, errors = browser_page
+    held = f"game:\n  pace: tidal\ndoors:\n  api:\n    model: {PLACEHOLDER}\n"
+    port.settings_path.write_text(held, encoding="utf-8")
+    pg.goto(live.url + "/harbour")
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=settings]")
+    assert "The pace is one of" in pg.inner_text("#st-refusal")
+    assert not pg.is_visible("#btn-settings-sure")
+    pg.click("#btn-settings-save")
+    pg.wait_for_selector("#btn-settings-sure:not([hidden])", timeout=10_000)
+    assert "game.pace, doors.api.model would be lost to the game" in pg.inner_text("#st-refusal")
+    assert port.settings_path.read_text(encoding="utf-8") == held
+    pg.click("#btn-settings-sure")
+    pg.wait_for_function("document.getElementById('st-words').textContent.startsWith('Kept')")
+    (aside,) = port.settings_path.parent.glob("settings-*.yaml")
+    assert aside.name in pg.inner_text("#st-words")
+    assert aside.read_text(encoding="utf-8") == held
+    assert port.harbour.settings()["game"]["pace"] == "rule"
+    assert not pg.is_visible("#btn-settings-sure") and not pg.is_visible("#st-refusal")
+    # the browser's own line for the 409, and nothing of the page's
+    assert all("409" in e for e in errors), errors

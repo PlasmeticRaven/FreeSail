@@ -146,6 +146,14 @@ ARC_PIVOT_TO_DEG = 140.0
 PIVOT_TRAIN_DEG_S = 3.0
 PIVOT_ON_DEG = 5.0
 
+# The rounds the view draws (package 135, step 4; the lead's ruling 4 of nudge 165): those of
+# the last ROUNDS_KEPT_S are kept and served, as long as a round's smoke is drawn (the page's
+# `PLUME_LIFE_S` and `SMOKE_LIFE_S`); the guns that fire in one tick go from forward aft,
+# RIPPLE_S between the first and the last (the WebGL pilot's judgement, the game keeping no
+# time within a tick before: a broadside rippled down her side as the gun captains fired).
+ROUNDS_KEPT_S = 30
+RIPPLE_S = 1.0
+
 
 def pivot_arc(gun: Any) -> tuple[float, float]:
     """The arc a pivot gun fires through over either side, degrees off the bow: its own
@@ -296,6 +304,13 @@ class Battery:
     _least_shut_dip: float | None = None
     _ports_told: frozenset[tuple[str, str]] = frozenset()
     _sea_at_sill: dict[str, int] | None = None
+    # the rounds for the view (package 135, step 4; the lead's ruling 4 of nudge 165): each
+    # round of the last ROUNDS_KEPT_S, (gun id, tick, its moment within the tick in seconds,
+    # whether a signal's gun), and each gun's last round's tick. Class defaults, written to
+    # the instance at the first round, so that a battery pickled before them loads; read by
+    # the view alone, never by the rules
+    rounds: tuple[tuple[str, int, float, bool], ...] = ()
+    fired_tick: dict[str, int] | None = None
 
     def __init__(self, ship: Any) -> None:
         self.ship = ship
@@ -503,6 +518,44 @@ class Battery:
                 self._work(g, dt / factor, mag, tick)
         self._train_pivots(dt, quarters, firer, target)
         self._fire(quarters, firer, target, rng, tick, resolve, mag)
+        self._ripple(tick)
+
+    # -- the rounds for the view (package 135, step 4) -----------------------------------
+
+    def _round(self, gun_id: str, tick: int, signal: bool) -> None:
+        """A round fired, kept for the view with those of the last `ROUNDS_KEPT_S`."""
+        kept = tuple(r for r in self.rounds if tick - r[1] <= ROUNDS_KEPT_S)
+        self.rounds = (*kept, (gun_id, int(tick), 0.0, bool(signal)))
+        fired = dict(self.fired_tick or {})
+        fired[gun_id] = int(tick)
+        self.fired_tick = fired
+
+    def _ripple(self, tick: int) -> None:
+        """The guns that fired together this tick, each given its moment within it: from
+        forward aft, `RIPPLE_S` between the first and the last, as a broadside rippled down
+        her side (the WebGL pilot's judgement, kept now by the battery so that every view
+        draws the same rounds)."""
+        now = [i for i, r in enumerate(self.rounds) if r[1] == tick and not r[3]]
+        if len(now) < 2:
+            return
+        guns = self.ship.guns
+
+        def forward(i: int) -> tuple[float, int]:
+            gun = guns.get(self.rounds[i][0])
+            return (-(gun.x_m if gun is not None else 0.0), i)
+
+        order = sorted(now, key=forward)
+        rounds = list(self.rounds)
+        for j, i in enumerate(order):
+            gid, t, _m, sig = rounds[i]
+            rounds[i] = (gid, t, round(RIPPLE_S * j / (len(order) - 1), 3), sig)
+        self.rounds = tuple(rounds)
+
+    def signal_round(self, gun_id: str, tick: int) -> None:
+        """A signal's gun fired by the game (`signals.fire_signal_guns`): the gunner's, with
+        powder alone, kept as a round for the view; no crew's work, no load, no count of the
+        action's and no engagement touched."""
+        self._round(gun_id, tick, True)
 
     def _housed(self, gun: Gun) -> None:
         """A gun whose port has shut: run in, the lid lowered on it housed (judgement,
@@ -985,6 +1038,7 @@ class Battery:
         gun.primed = False
         gun.fired += 1
         self.rounds_fired += 1
+        self._round(gun.id, tick, False)
         # a shot at a mark is practice: counted apart, so that nothing of the action's (the
         # morale's engagement, the fire opened) takes it for firing on a sail
         at_mark = target is not None and bool(getattr(target, "mark", ""))
