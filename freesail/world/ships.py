@@ -1925,6 +1925,7 @@ _FAR_LINES_SEEN_AT: dict[str, int] = {
     "regime.sortie": 2,
     "squadron.straggler": 1,
     "squadron.in_station": 1,
+    "squadron.aground": 1,
     "squadron.lost": 1,
     "squadron.parted": 1,
 }

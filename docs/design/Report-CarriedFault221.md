@@ -1,0 +1,96 @@
+# The prize that followed her captor ashore (carried fault 221)
+
+*Package 134's builder, 22 December 2026. For the lead and the reader. The player's page is `docs/primer/27-the-prize.md`.*
+
+## 1. What was wrong
+
+In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the brig Deux Frères home to Falmouth in company, and the brig was cast away in every play. Three seeds on the trunk (1fb32c39):
+
+| Seed | The prize strikes | The Amazon anchors |
+|---|---|---|
+| 7 | 18:54, under Trefusis Point | 17:52 |
+| 11 | 19:24, west of Pendennis | 17:28 |
+| 42 | 17:16, on the Black Rock | 17:45 |
+
+**The cause, read in the code and seen in her own log:**
+- **In company she has no plan.** Every two minutes her book gives `keep your station` (`freesail/orders/station.py`), which steers by the leader's bearing, distance and heading. It reads no land.
+- **Her rules do see the land, and are overruled.** Three of them say "put her about": the offing, land ahead, and the captain's own danger ahead. Each was refused ("She is not close-hauled") or undone by the next station order. At seed 42 two were refused and two undone in the last twenty minutes, and the last came too late.
+- **A leader at anchor still has stations about her,** which swing with her head. The prize sailed after hers.
+- **No order freed her.** A ship that left her set was not told so. Her captain stayed `in company`, with the same book, and kept her station on her late leader.
+- **Her account was four miles out.** Every other book of hers takes a bearing of the land each glass; the one for sailing in company did not.
+
+**Its family is its own.** It is not carried fault 149, since no plan is laid at all. It is kin to 198: a course steered by something other than a plan, with nothing asking whether there is water there. The guards of fault 170 do not touch it. On their tree she did the same to the minute at all three seeds.
+
+## 2. What she does now
+
+1. **A ship let go from her set is told so** (`Squadron.leave`, `Captain.leave_company`). His book of `in company` is struck, and at his next judgement he lays a passage of his own from where she is.
+2. **A prize is let go off her port** (`Squadron._own_way_in`): within two leagues of the outer road of the port she is sent to, by her own account. She is let go anywhere if her leader has come to an anchor or is within a port. *Prizes at full detail only:* no convoy, no squadron, no far ship.
+3. **She joins the port's track where she is** (`Planner.joining_the_track`), at the farthest mark in that she can reach by a line clear of the land and the dangers by a mile. The whole track would have sent her ten miles back out to sea. *Only the port's own marks, and only for a ship let go from her set.*
+4. **She goes no farther than the outer road** (`Planner.no_farther_than_the_road`), and anchors within half a mile of it. My first build sent her on for Carrick Road; at seed 7 her eight hands were five minutes bringing her to, and she drove upon the Black Rock in that time. She lies in port there for the prize court.
+5. **In company she takes the bearings of the land** (`data/captains/prize-master.yaml`), as in her other books.
+
+**The three figures are judgements:** two leagues, the distance at which the captains' books count the land to leeward near, and more than an hour's sail; a mile, the berth a captain gives a charted danger; half a mile, so that the anchor is down before the rock, which lies half a mile within the road.
+
+## 3. What becomes of her
+
+`prize-home` as shipped, no order given, sailed to midnight:
+
+| Seed | She parts company | At anchor in the outer road | The Amazon anchors | At midnight |
+|---|---|---|---|---|
+| 7 | 16:31 | 17:20, in 15 m | 17:52 | both at anchor |
+| 11 | 16:17 | 17:10, in 16 m | 17:28 | both at anchor |
+| 42 | 16:26 | 17:14, in 15 m | 17:45 | both at anchor |
+
+**Her eight hands do bring her to an anchor, at all three seeds.**
+
+**Six more seeds, and a captor bound for another port:** being measured, and to follow with the scenarios.
+
+## 4. What the player is told
+
+- When she is let go: "Deux Frères parts company, to make her own way into Falmouth." With her leader gone into another port: "Deux Frères parts company, Amazon being gone in: she makes for Plymouth alone."
+- If a ship of his company takes the ground: "The prize Deux Frères has taken the ground.", once. She is neither "a straggler" nor "regained her station" while she is on it.
+- If she goes down: "The prize Deux Frères has gone down; her people are in the water and her boats." It was "A merchant brig has gone down".
+
+**The key of her loss.** It was `action.enemy_sunk` for every ship. It is now:
+- **`prize.lost`** for a prize of the player's ship. The key was there already, for a prize retaken, so the player's standing order `at a prize lost` answers it;
+- **`squadron.lost`** for another ship of a set he sails in (`at a ship lost to the convoy`);
+- `action.enemy_sunk` for every other ship, as before.
+
+*What else reads the old key:* the court martial's reading of the log, which takes every line under `action.` (`court.LOG_KINDS_READ`), so a prize's loss is no longer read to a court sitting on an action. Nothing else in the code names it; `docs/agents/Harness.md` and the technical specification mention it in passing.
+
+## 5. What else changes
+
+**Who is let go from a set, and what she does now that she did not.** The telling reaches one kind of ship only: one at full detail whose captain is in the state `in company`. A far ship, and one in any other state, is as she was.
+
+- **By order:** `squadron "...": detach <ship>`, `join` (another set), `dissolve`; and the signal to part company, or for the convoy to disperse. She lays her own passage by the intent she has. Before, she went on keeping her station on the ship she had left. No shipped scenario, course or situation gives any of these.
+- **By herself:** a member beyond the flags' reach, one whose set is dissolved, a prize retaken or restored. The same.
+
+**The tests in which a ship leaves a set** (every call recorded over `test_prizes`, `test_prize_court`, `test_prize_scenarios`, `test_squadrons`, `test_water`, `test_captive`, `test_company_moved`, `test_far_action`, `test_signals`, `test_relations` and `test_business`, slow ones too: 230 passed, none failed):
+
+| Test | Who leaves, and why | Is her captain told? |
+|---|---|---|
+| `test_captive`, the prisoners landed at Brest and the cartel | **the player's own ship,** a prize of the French Medusa: let go off Brest by the new rule | **yes: she makes her own way into Brest under her French prize master.** The test's own claims hold |
+| `test_prize_court`, three tests | the prize restored, or retaken | no: she is hove to by the director's hand, and in no state |
+| `test_prizes`, the prisoners' rising | the prize retaken | no, the same |
+| `test_far_action`, `test_relations`, `test_squadrons` | far ships: gone, retaken, the set dissolved, parted | no: far ships |
+
+**No other ship's plan changes.** `joining_the_track` and `no_farther_than_the_road` are asked only of a captain who has just been let go from his set.
+
+**The 49 shipped scenarios:** being measured, six hours each beside the trunk, ship for ship; the figures follow in the next commit, words only.
+
+## 6. Not mended, for the lead
+
+- **A consort who is no prize goes ashore the same way.** The same passage with a brig-sloop of the Amazon's squadron in the prize's place, on the trunk, no order given: aground at 20:47, 19:23 and 20:48 at the three seeds, between two and three and a half hours after the Amazon anchored. This hash leaves her as she was, by the lead's word. `squadron "...": detach` now serves for her.
+- **A prize with no port open to her** (her intent is to keep the captor's company) is let go when he goes in, and lies to where she is. That is carried fault 183: hove to, and nothing after.
+- **She does not go in from the outer road.** Nothing sends her a pilot or hands.
+- **At far detail** she keeps her station over the land as before, and never strikes (carried fault 198).
+
+## 7. The tests (`tests/test_prize_home.py`)
+
+| Test | On the trunk |
+|---|---|
+| `prize-home` as shipped to 20:00 at seeds 7, 11 and 42: never aground, at anchor in the outer road, the player told once (slow) | cast away at each |
+| A ship detached lays a passage of her own | stays in company, no plan |
+| What is said of a prize aground, and of her loss | "regained her station"; "A merchant brig", an enemy |
+| Only a prize is let go, and only off her port or with her leader gone in | no such rule |
+| The port's track is joined where she is, and ends in the road for a prize | no such rule |
