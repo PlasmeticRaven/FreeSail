@@ -35,10 +35,11 @@ games it plays happened to hold, and `kin` spreads only from the modules it met:
 drafted, a watch called and the upper masts being sent down were each in no game of it, and
 a checkpoint of such a game was refused. So the check begins from the other end.
 `game_classes` reads every class out of the game's source files, and each is on the list,
-or in `LEFT_OFF` by its name with the reason it is in no checkpoint. A class that is
-neither fails `tests/test_checkpoint_rulings.py` the day it is written, whatever is played.
-A class a world does hold and no game of the census has shown is put in `HELD`, with where
-it is held, and the tool writes it with the rest.
+or in `LEFT_OFF` by its name with the reason it is in no checkpoint, or left off by its kind
+(`by_kind`: an error, and the interface's own). A class that is none of these fails
+`tests/test_checkpoint_rulings.py` the day it is written, whatever is played. A class a
+world does hold and no game of the census has shown is put in `HELD`, with where it is
+held, and the tool writes it with the rest.
 """
 
 from __future__ import annotations
@@ -539,43 +540,6 @@ HELD: dict[str, str] = {
 # off that a world does hold makes that world's checkpoint unreadable, its game loaded by a
 # replay from the start, and no trial copy of it can be made.
 LEFT_OFF: dict[str, tuple[str, ...]] = {
-    "raised and caught, never kept": (
-        "freesail.agents.api.KeyError_",
-        "freesail.agents.director._NotCopied",
-        "freesail.agents.local.DoorError",
-        "freesail.agents.remote.DeskError",
-        "freesail.agents.remote.GameError",
-        "freesail.core.replay.CheckpointRefused",
-        "freesail.core.replay.ReplayRefused",
-        "freesail.crew.hands.CrewRequestError",
-        "freesail.evolutions.expr.ExpressionError",
-        "freesail.evolutions.registry.EvolutionFileError",
-        "freesail.evolutions.runner.PartyTooSmall",
-        "freesail.orders.errors.AmbiguousNounError",
-        "freesail.orders.errors.NothingToDoError",
-        "freesail.orders.errors.UnknownNounError",
-        "freesail.orders.errors.UnknownVerbError",
-        "freesail.orders.free.Several",
-        "freesail.settings.SettingsError",
-        "freesail.ship.schema.ShipFileError",
-        "freesail.ship.stub.NoReadingOfTheWind",
-        "freesail.ship.stub.OrderError",
-        "freesail.ui.harbour.HarbourError",
-        "freesail.ui.places.PlaceRefused",
-        "freesail.units.CourseError",
-        "freesail.world.chart.ChartError",
-        "freesail.world.command.CommandError",
-        "freesail.world.court.CourtError",
-        "freesail.world.orders.WorldOrderError",
-        "freesail.world.orders._JudgedOnly",
-        "freesail.world.ports.UnreadableMark",
-        "freesail.world.scenarios.ScenarioError",
-        "freesail.world.signals.BookFileError",
-        "freesail.world.things.ThingWordsError",
-        "freesail.world.transfer.TransferError",
-        "freesail.world.weather.WeatherError",
-        "freesail.world.weather_script.ScriptError",
-    ),
     "a station's model: `Harness.model` is left out of the pickle, and the driver gives it again": (
         "freesail.agents.api.ApiModel",
         "freesail.agents.api.OpenRouterModel",
@@ -596,17 +560,6 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.agents.remote.Desk",
         "freesail.agents.remote.GameClient",
         "freesail.agents.remote.Seat",
-        "freesail.ui.console.Console",
-        "freesail.ui.console.Pace",
-        "freesail.ui.guard.Guard",
-        "freesail.ui.guard.PageGuard",
-        "freesail.ui.harbour.Door",
-        "freesail.ui.harbour.Harbour",
-        "freesail.ui.harbour._Job",
-        "freesail.ui.painter.Chromium",
-        "freesail.ui.painter.Painter",
-        "freesail.ui.places.Places",
-        "freesail.ui.server.Driver",
     ),
     "a picture on its way to a station: the save keeps a note of it and not the thing": (
         "freesail.agents.pictures.Painter",
@@ -699,21 +652,18 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
 }
 
 
-# The classes made inside a function, by name, with why no world holds one. No pickle can name
-# such a class, and a world that held one would have no checkpoint and no trial copy, with
-# nothing said: the save leaves out a checkpoint that cannot be taken.
-IN_FUNCTIONS: dict[str, str] = {
-    "freesail.ui.console:Console.run_interactive.<locals>.OrdersCompleter": "the prompt's",
-    "freesail.ui.harbour:_Job.__init__.<locals>.Accounting": "the system's record of a process",
-    "freesail.ui.harbour:_Job.__init__.<locals>.Basic": "the system's record of a process",
-    "freesail.ui.harbour:_Job.__init__.<locals>.Extended": "the system's record of a process",
-}
+# Left off by their kind, with no row each: why, and which. A class of either kind that a world
+# does come to hold is refused at the load by its name, as any other is, until it is in `HELD`.
+RAISED = "an error: raised and caught, never kept"
+INTERFACE = "the interface's own (`freesail/ui`): about the world and in none"
 
 
 def game_classes() -> set[tuple[str, str]]:
     """Every class the game's code defines, (module, qualified name), read from the source of
     every file under `freesail/`: a class inside a class too, and one under an `if` or a
-    `try`; one made inside a function has `<locals>` in its name, as the language names it."""
+    `try`; one made inside a function has `<locals>` in its name, as the language names it. No
+    pickle can name such a one, and a world that held it would have no checkpoint and no trial
+    copy, with nothing said: it is ruled on like any other."""
     out: set[tuple[str, str]] = set()
 
     def read(body: list[Any], module: str, within: str) -> None:
@@ -734,15 +684,47 @@ def game_classes() -> set[tuple[str, str]]:
     return out
 
 
-def in_functions() -> set[tuple[str, str]]:
-    return {(module, name) for module, _, name in (x.partition(":") for x in IN_FUNCTIONS)}
-
-
 def named(dotted: str) -> tuple[str, str]:
-    """`freesail.world.books.Book` as the list has it: the module, and the name in it."""
+    """`freesail.world.books.Book` as the list has it: the module, and the name in it (one
+    made inside a function as `freesail.a.b.f.<locals>.C`)."""
     parts = dotted.split(".")
-    n = next(i for i, part in enumerate(parts) if part.lstrip("_")[:1].isupper())
-    return ".".join(parts[:n]), ".".join(parts[n:])
+    for n in range(len(parts) - 1, 0, -1):
+        path = ROOT.joinpath(*parts[:n])
+        if path.with_suffix(".py").exists() or (path / "__init__.py").exists():
+            return ".".join(parts[:n]), ".".join(parts[n:])
+    return ".".join(parts[:-1]), parts[-1]
+
+
+def by_kind(classes: set[tuple[str, str]]) -> dict[tuple[str, str], str]:
+    """Those of `classes` left off by their kind, each with the reason."""
+    import importlib
+
+    out: dict[tuple[str, str], str] = {}
+    for module, name in classes:
+        if module.startswith("freesail.ui.") or module == "freesail.ui":
+            out[(module, name)] = INTERFACE
+        elif "<locals>" not in name and not module.endswith("__main__"):
+            thing: Any = importlib.import_module(module)
+            for part in name.split("."):
+                thing = getattr(thing, part, None)
+            if isinstance(thing, type) and issubclass(thing, BaseException):
+                out[(module, name)] = RAISED
+    return out
+
+
+def unruled(listed: set[tuple[str, str]]) -> list[str]:
+    """The game's classes nobody has ruled on, each as `HELD` and `LEFT_OFF` name them."""
+    rest = game_classes() - listed - left_off()
+    return sorted(f"{module}.{name}" for module, name in rest - set(by_kind(rest)))
+
+
+def unruled_words(name: str) -> str:
+    """What a builder is told of one."""
+    return (
+        f"{name} is ruled on by nobody. If a world can hold one, add it to HELD in "
+        "tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. "
+        "If none ever does, add it to LEFT_OFF there, under its reason."
+    )
 
 
 def held() -> set[tuple[str, str]]:
@@ -773,7 +755,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true", help="write the list from the census")
     ap.add_argument(
-        "--rulings", action="store_true", help="no census: the list as it stands and `HELD`"
+        "--rulings",
+        action="store_true",
+        help="no census: the list as it stands and `HELD`, and every class nobody has ruled on",
     )
     ap.add_argument("--jobs", type=int, default=1, help="the census on this many processes")
     args = ap.parse_args(argv)
@@ -791,13 +775,13 @@ def main(argv: list[str] | None = None) -> int:
         found |= kin(found)
     print(f"{len(found)} names in the census; {len(ADMITTED)} in the list.")
     # every class of the game is on the list or left off by name, and none is both
-    unruled = game_classes() - found - left_off() - in_functions()
-    if unruled:
-        print(f"on no list (rule on each in `HELD`, `LEFT_OFF`, ...): {sorted(unruled)}")
+    wanting = unruled(found)
+    for name in wanting:
+        print(unruled_words(name))
     both = found & left_off()
     if both:
         print(f"left off, and in a checkpoint or its kin: {sorted(both)}")
-    if unruled or both:
+    if wanting or both:
         return 1
     print(f"bound methods admitted: {sorted(BOUND_METHODS)}")
     unused = ADMITTED - found
