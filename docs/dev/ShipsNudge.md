@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 04:01 UTC (THE FRIGATE'S GUNS FIRST and the pass on how guns are drawn: booked as relayed with the trial, for after the gate; your reading taken: one new session, two hashes.) Nudge number: 321.
+Latest note: 2026-12-22, 07:32 UTC (THE OWNER'S REFUSAL OF P-10 recorded as relayed; the drawing goes back as you have asked; the low clew on the gate's page as known.) Nudge number: 337.
