@@ -9,10 +9,10 @@ A reader's list for the lead, 22 December 2026, on the trunk at `3aa8f9fb`. This
 | Kind 1: passes on a stand-in that gives what the game would not | 12 | 18 |
 | Kind 2: pins a form that is gone | 4 | 9 |
 | Kind 3: a later test holds the same and better | 11 | 11 |
-| Kind 4: cannot fail, or asserts nothing of what its name says | 9 | 12 |
+| Kind 4: cannot fail, or asserts nothing of what its name says | 11 | 14 |
 | Truths that only call another test (kind 3, one family) | 105 | 105 |
-| One dead line inside a test that is otherwise good | 26 | |
-| Doubted, not shown | 9 | |
+| One dead line inside a test that is otherwise good | 29 | |
+| Doubted, not shown | 5 | |
 
 The family of 105 is the largest saving: 4,139 seconds of test time for no catch. By its cases the largest is the ship view's: 152 cases of drawings the game never serves.
 
@@ -32,11 +32,11 @@ The family of 105 is the largest saving: 4,139 seconds of test time for no catch
 ## Method, in ten lines
 
 1. All 158 files of my part were searched by script for stand-ins, monkeypatches, tests with no assertion, and assertions that are true by their form.
-2. No test in my part has no assertion at all. Six assertions are true by their form alone; they are in the table of lines.
+2. No test in my part is without an assertion, but for the truths below that only call another test. Six assertions are true by their form alone; they are in the table of lines.
 3. The cold review of 14 November (`docs/reviews/ColdReview-M7-evidence/`) had read every file of that day. I took its doubts as candidates, and took none of them on its word: I read each test and the code again as they stand now.
 4. For kind 1 I asked the real game the same question, set up as the test sets it.
 5. For kinds 3 and 4 I put a fault into a throwaway copy of the game, ran the early test and the later one, and put the copy back. About fifty faults were planted.
-6. A later test that is named as failing with a fault was also run without it. The later tests outside `test_known_truths.py` were run so and passed; the truths named are being run so now.
+6. A later test that is named as failing with a fault was also run without it. All of them passed.
 7. OBSERVED means I ran it and saw it. INFERRED means I read it in the code or the history. Where a row has both, each half says which.
 8. "Written" is the first commit that holds the test's name; "last changed" is the newest line of it.
 9. The seconds are from `tests/timings.csv`, setup and teardown included, all its cases added up.
@@ -225,6 +225,8 @@ Three want care. 7-355, 7-362 and 7-366 run in the fast tier and call a test tha
 | K4-7 | `test_grammar_book.py::test_every_world_order_form_is_named_in_the_primer` | 2026-10-30; 2026-10-30 | "Every world order form's channel word is in the director's chapter" | All the primer's chapters run together as one text | It takes the first word of each form, and those are words like `say`, `ship`, `person`, `port` and `mark`. OBSERVED: with the director's chapter and the squadron's chapter emptied it passed | MEND: look for each form in chapter 20 or 24. Or STRIKE: `test_primer.py` reads those chapters' tables the other way about | 0.0 |
 | K4-8 | `test_consent.py::test_the_harness_and_the_consent_step_import_no_vendor` | 2026-09-27; 2026-09-27 | That the harness imports no vendor's package | The syntax of eight files, against a list of three package names | The list has the bridge's and the web client's packages and not the vendor's own, which came in with package 42; and seven newer files of `freesail/agents/` are not looked at. OBSERVED: with the vendor's package imported at the head of `harness.py` it passed | MEND: add the package, and take the files from the folder | 0.2 |
 | K4-9 | `test_standing.py::test_table_is_large_enough`<br>`test_primer.py::test_the_primer_shows_enough_orders`<br>`test_view_geometry.py::test_the_sets_of_files_with_no_part_name_files_that_exist` | 2026-09-25; 2026-09-27<br>2026-09-25; 2026-09-25<br>2026-10-31; 2026-10-31 | That the test's own table is long enough, or names files that are there | The test file's own lists (the second: the primer's blocks counted) | INFERRED, from the text: no line of the game is run. The first can fail only if someone shortens the table beside it. The third checks one list of the test against the names in a folder | STRIKE the first. KEEP the other two if a guard against an emptied table is wanted; they cost nothing | 0.0<br>0.0<br>0.0 |
+| K4-10 | `test_agents.py::test_the_client_renders_the_station_mark_inline` | 2026-09-27; 2026-09-27 | That a model's line in the page's log carries its station's mark | The source text: three phrases looked for in `client/log.js` and `client/style.css` | OBSERVED: with the marking switched off in `log.js` (the phrase left in its place) it passed, and so did `test_map_view.py` and `test_instrument_panel.py` | MEND: run the log's drawing in Node, as `test_map_view.py` does the chart's; or STRIKE | 0.0 |
+| K4-11 | `test_server.py::test_the_client_has_the_charts_tools`<br>(two cases; its part about the chart's script. The buttons on the page are real) | 2026-10-09; 2026-10-09 | That the chart draws the compass rose and the pencil's marks | The source text: five names looked for in `client/map.js` | OBSERVED: with the rose and the marks drawing nothing at all it passed, and so did all of `test_map_view.py` | MEND: draw each in Node on a made canvas and count the strokes | 1.9 |
 
 
 ## One dead line in a test that otherwise holds
@@ -259,6 +261,9 @@ These tests stay. Only the line named holds nothing. They are not in the count o
 | C-24 | `test_known_truths.py::test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers_to_tunis`<br>the name | 2026-11-11; 2026-11-11 | A ship sails those two passages | No ship is made. It walks a line of thirteen marks on the chart, which is a true test of the chart. OBSERVED: with the guard that keeps ships off the land switched off it passed; 7-545 failed | MEND the name: "the water is clear from ..." | 0.2 |
 | C-25 | `test_known_truths.py::test_truth_7_341_among_the_molene_islands_she_is_tacked_and_never_worn_onto_the_land`<br>`test_known_truths.py::test_truth_7_342_a_privateers_true_colours_once_shown_before_an_enemy_are_held`<br>their last lines, with a switch turned off (`WEAR_ROOM`, `TRUE_COLOURS_HELD`) | 2026-10-30; 2026-10-30<br>2026-10-31; 2026-12-05 | That the old fault is still there when the mend is switched off | INFERRED, from the text and a search: nothing in the game turns either switch off but these tests (the second also has a doctrine's key, `true_colours_held`). The lines hold an old fault in being, and forbid anyone to take the switch out. The lines before them are good | MEND: drop the lines and the switches together | 0.6<br>68.3 |
 | C-26 | `test_primer.py::test_every_form_in_the_forms_tables_is_taken`<br>`except OrderError: ... return` | 2026-10-01; 2026-10-01 | Every form in the primer's tables is understood | It passes a form refused for its words, if the refusal is worded in any way but two. OBSERVED: with every `veer` refused, its seven `veer` cases passed; `test_anchor.py::test_veering_and_the_second_anchor_and_backing_with_the_stream` failed. I did not count how many of its 1,000 or so forms are refused today | MEND: list the forms the state may refuse, each with its words | 2211.3 |
+| C-27 | `test_captain_trials.py::test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind`<br>the name, and `len(waits) == 0` | 2026-10-10; 2026-12-11 | She waits in the road for a wind | The body asserts the opposite: that she never anchors (its list of anchorings is empty) and never once says the wind does not serve. Its own words say she is forty-nine miles off at the end (INFERRED, from the text). The rest of the test is good | MEND the name; and find the waiting another trial, for this one no longer meets it | 416.0 |
+| C-28 | `test_health.py::test_a_holder_killed_ends_his_station_and_the_captain_killed_passes_the_command`<br>`role != "first lieutenant" or ...` | 2026-10-27; 2026-10-27 | The first lieutenant takes the command | It passes whoever takes it, but the first lieutenant unnamed. OBSERVED: with the first lieutenant struck out of the succession it passed, and so did the one test of `test_knowledge.py` on the command passing | MEND: kill the captain with the first lieutenant alive, and name who commands | 0.5 |
+| C-29 | `test_known_truths.py::test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_carpenter`<br>`if under:`, the carpenter's part | 2026-10-27; 2026-10-27 | The privateer's carpenter plugs her holes under water | OBSERVED: with the rules captain made never to send the carpenter to a hole it passed. Its own words say no hole lies under water at this seed, so the part is never reached | MEND: a seed, or a shot placed, that holes her below the water | 462.2 |
 
 
 ## Doubted, not shown
@@ -267,15 +272,13 @@ These tests stay. Only the line named holds nothing. They are not in the count o
 |---|---|---|
 | `test_scenario_nations.py`, the file (19 cases) | It tests the reading of a scenario's own `nations:` block. Its own words say nothing in the game reads the block. But its refusals are met by anyone who writes one | Whether the *Neufchatel*'s scenario, which it waits for, is still to come |
 | `test_practice.py::test_the_documents_say_what_practice_and_resupply_built` | It asserts sentences in five documents, and that one sentence is absent. No game is run | The owner's view of tests of documents. If they stay, a table for all of them |
-| `test_flag_drawings.py`, the two "as before the package" tests | They compare every flag with a file recorded before package 102. Their first purpose is spent, but they still catch a changed flag | Whether any other test would catch one flag drawn wrong: change one and run the file |
-| `test_catalogue.py::test_milestone_2_timings_are_unchanged` | The table of milestone 2's times has been edited at later packages, so it is a copy of the files | Whether any other test fails if one evolution's time is halved |
 | `test_harbour.py` (`FakeDoor`) and `test_mcp_server.py` (`Child`) | A door that always starts and always stops | Start the real door in the same scene and lay the two side by side |
-| `test_captain_trials.py::test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind` | The review says she never reaches the road, and the test asserts that she does not. The name says the opposite of the body | Read it with the trial sailed; the name wants a mend at least |
-| `test_health.py::test_a_holder_killed_ends_his_station_and_the_captain_killed_passes_the_command`, its line on the first lieutenant | It passes whoever takes the command, if he is not the first lieutenant | Take the first lieutenant out of the succession and see which tests fail |
-| `test_known_truths.py`, truths 7-136 and 7-183 | The review of 14 November planted a fault under each and they passed (the guns kept their crews through a tack; no carpenter ever sent) | The same two faults on today's tree. I did not run them |
+| `test_known_truths.py`, truth 7-136 | The review of 14 November made the guns keep their crews through a tack, and it passed. A fault of my own much like it made it fail | The review's own fault on today's tree |
 | `test_agents.py`, the line `not hasattr(..., "WELFARE_UNATTENDED_BOUND_S")` | It asserts that a constant taken out stays out | Nothing to run. Strike the line at leisure |
 
 Looked at and left off, because the real thing gives the same answer: `test_powder_orders.py` and `test_complete.py` pass whole with the game's own magazine and runner in the place of their fakes (21 tests, run). `test_practice.py::test_a_mark_fired_on_is_no_sail...` fakes the battery's fire, but the real battery at the same cask did the same: four rounds, one hit, no recognition, no outlaw (run). Those fakes could be taken out.
+
+Also left off, because a fault showed they still hold something: the two "as before the package" tests of `test_flag_drawings.py` (one band of the French ensign made yellow: both failed, and 53 tests of the flags, the signals and the view passed), and `test_catalogue.py::test_milestone_2_timings_are_unchanged` (the time to furl halved: it failed, and 151 tests of the evolutions and the hands passed).
 
 ## At the foot: what the lead should know
 
@@ -303,6 +306,9 @@ Each was planted in a copy and seen to pass. Another test may hold it that I did
 - A shot through the hull hurts nobody (C-21).
 - A ship in fog never starts her fog signals of herself (C-22).
 - The messenger takes an hour (C-15).
+- No rules captain ever sends the carpenter to a shot hole (C-29).
+- The first lieutenant is passed over when the captain is killed (C-28).
+- The page's log does not mark a station's lines, and the chart draws no rose and no pencil marks (K4-10, K4-11).
 
 ### Smaller things
 
