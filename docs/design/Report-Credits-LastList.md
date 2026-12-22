@@ -641,3 +641,124 @@ The must, the four shoulds and the mays are being built on `b1979b67` as one has
 > Two more are named here as their terms ask: the Parc naturel régional d'Armorique, whose report of 2014 gives the stream of the Rade de Brest; and the EPSG Dataset, owned by the International Association of Oil and Gas Producers (IOGP), which gives how far Portugal's chart datum lies below the Cascais datum.
 
 **My pick is yes to both.** If I have no answer when the hash is ready to push, the first goes with your line as you ruled it, and the second with EPSG's half alone.
+
+## 2026-12-22, after nudges 359 and 360: `efe5e437` is the hash, in place of `b1979b67`; its checks are running
+
+**Hash: `efe5e43710e956a7d55968c3d19e53bdc1eae68b`** on `claude/pkg-135-credits-follow`: `b1979b67`, everything nudges 359 and 360 ask, the three word changes of nudges 357 and 358, and the trunk at `9aedaa4b` merged last. Nothing of the demonstrations is in it. Pushed once. **Its check on both systems is run 51048144082 (checks 2347), still queued as I write.** I name the hash when it's green. The downloads run (129) started by itself, as `tools/bundle.py` changed.
+
+**No figure moved:** the data files changed are the same as in `b1979b67` but for their words of source, compared as read.
+
+### The must (M1): a wider mend than the reader's, at the cause
+
+**The cause:** three rounds running, Python's parser and a browser have split one page differently, and each mend named the places known so far. So this one doesn't add comments and CDATA to a list of what's bad. **It says how a page with credits must be written, whole:** plain tags with quoted attributes, plain comments, and nothing odd at all. In that much of HTML every parser reads the same, so a credit's words can be told from a script for certain. If the page has anything else, no credit's words are let stand, and the test names the line.
+
+- **It takes in the reader's mend:** all five are told, and are planted.
+- **It shuts one more gap,** which I found while working it out: an `<xmp>`, `<title>` or `<textarea>` ahead of the credits can hide a script's start from Python alone. Six such are planted.
+- **It is shorter in rules:** the lists of allowed tags are gone. So a true credit is no longer refused for its tag (`u`, `hr`, `h5`, `details`, `article`, an image), nor for a link to the game's own page with a query.
+- **A page that isn't plainly written is told by its line,** and not by the page's old citations.
+
+**Why my own trial had missed the five:** I run Python 3.13.18 and the reader 3.11.18. The older parser lets all five by, and the newer only the two with CDATA. My random pages did have such pieces, but seldom in the order that hides a load. Both are mended: the trial now builds those shapes on purpose, and I ran the checker with both parsers.
+
+| Random pages in Chromium | Made | Opened, as the test let them stand | Asked for a foreign address |
+|---|---|---|---|
+| The checker of `b1979b67`, parser of Python 3.13 | 2,417 | 380 | **6** |
+| The checker of `b1979b67`, parser of Python 3.11 | 3,365 | 592 | **28** |
+| The new one, parser of Python 3.13 | 59,491 | 3,020 | **0** |
+| The new one, parser of Python 3.11 | 45,400 | 2,383 | **0** |
+
+**Each of the checker's 22 rules was weakened in turn, and the test fails for every one.** To get there I had to plant each load on the game's page too, which has no credits: in the harbour's page a refusal for the way it is written would hide that another rule had stopped working. There are now 139 plants, where there were 63, and ten plain credits let stand, where there were seven.
+
+### The shoulds
+
+| Should | What was done |
+|---|---|
+| S1. The limit names what isn't seen | **Most of it is now seen instead.** The test looks for two strokes of either kind in every attribute and style, with a style's escapes undone. Every row of the reader's table is told, in the credits, elsewhere on the harbour's page and on the game's page, under Python 3.11, 3.12 and 3.13. The limit that is left is written in the test: in a script, an address put together from pieces, in escapes or with backslashes; and in an attribute the test doesn't list, one whose two strokes don't show. |
+| S2. A feature and a stream of one name | The list's test goes file by file. Trinity House in the feature `start-point` is caught. **It also holds the gauges, ports, fishing grounds and weather now,** which the list used to say it didn't, and each row's own count. |
+| S3. Jersey's terms | Read on its own page, and quoted in the note. The list says "Not clear", with what they allow. |
+| S4. The owner's condition | "If it ever goes commercial", in the tab, the notice, the clause and the notes. |
+
+### The mays
+
+- **The museum's sentence** is out of `TuningNotes.md`; the facts stay.
+- **Le Figaro's terms** are said to bar a "substantial" extraction, in their own words.
+- **The tab and the notice** have one text for the tides' sources, word for word, and the test holds it.
+- **Three Trinity House entries** (`needles-cliff-light`, `casquets-lights`, `wolf-rock`) are in the project's own words, with the same facts. Old beside new below.
+- **EPSG and the Armorique park** are named on the tab, so the test now asks for every source on the list, with no exception.
+- **Two plants the reader saw no test catch are now caught:** "Allow it" written for Trinity House, and "seven" streams made nine. "They will be replaced" is caught too. **One is left as a limit:** a sentence added to the tab that claims a leave ("Leave has been given for these") would pass.
+- **Collins isn't named,** as the tab names no period work one by one.
+- **Room is left in the list** for the Internet Archive's and the Rumsey collection's lines. Whoever adds a row must also say in `LISTED`, in `tests/test_credits.py`, how the data writes that source: the test asks that the two agree.
+
+### What the list's test found, once it went file by file
+
+- **The Rade de Brest's stream rests on an Ifremer study too,** which the park's report cites for the way of its flood (Salomon and Breton, 1996). Ifremer's row says so.
+- **The seven ports whose notes quote Puertos del Estado's figures** are in its row.
+- **eOceanic's seven streams come from the UK Hydrographic Office's atlases,** which you have passed.
+
+### Words a player reads, old beside new
+
+| Where | Old (b1979b67) | New |
+|---|---|---|
+| Tab, notice, clause | "resolved if it ever is" | "resolved if it ever goes commercial" |
+| Tab, notice | "They're to be replaced, wherever that can be done, by levels worked from openly licensed observations." | "They are cited and kept, and Puertos del Estado is in that one list." |
+| Tab, notice | eOceanic: "and the mean sea levels of Falmouth, Plymouth and St Mary's" | "and three levels of the sea", then your sentence of nudge 360 on eOceanic and the UK Hydrographic Office |
+| Tab, notice | (nothing) | "Two more are named here as their terms ask: ...", as passed in nudge 360 |
+| Tab | "don't", "aren't", "couldn't", "weren't" in these paragraphs | the notice's "do not", "are not", "could not", "were not"; and the list's file is named |
+
+### The three Trinity House entries, old beside new
+
+Only the part from Trinity House's page is given; what the entries take from Faden and White is as it was.
+
+| Entry | Old | New |
+|---|---|---|
+| `needles-cliff-light`, `fix` | "atop the cliff overhanging Scratchell's Bay" | "Trinity House puts it on the cliff above Scratchell's Bay" |
+| `needles-cliff-light`, `source` | "erected 1785 to R. Jupp's design and lit 29 September 1786 atop the cliff overhanging Scratchell's Bay, 144 m above sea level, often obscured by sea mists; replaced 1859 by the tower on the outermost rock" | "built 1785 (R. Jupp's design), first lit 29 September 1786; on the cliff above Scratchell's Bay, 144 m up, where mist often hid it; its place taken in 1859 by the tower on the outer rock" |
+| `casquets-lights`, `source` | "three towers with closed coal fires in a horizontal triangle, St Peter, St Thomas and Dungeon, first exhibited 30 October 1724; Argand lamps and reflectors 25 November 1790; a revolving apparatus in each tower 1818" | "three towers set in a triangle, named St Peter, St Thomas and Dungeon, their coal fires glazed in, lit from 30 October 1724; oil lamps of Argand's kind with reflectors from 25 November 1790; all three made to revolve in 1818" |
+| `wolf-rock`, `source` | "an unlighted daymark erected 1795 and soon carried away, an iron beacon 1836 to 1840, the lighthouse lit 1870" | "a mark with no light set up in 1795, which the sea soon took; a beacon of iron there from 1836 to 1840; the lighthouse from 1870" |
+
+### Changed assertions, for the reader to pass by name
+
+| Test | Old (b1979b67) | New |
+|---|---|---|
+| `test_server.py::test_client_has_no_network_dependencies`, by its checker | Words stand among listed plain tags, and none after markup known to be read apart | Words stand only in a page plainly written, whole; none after a script or a style in the credits, as before |
+| `test_server.py::test_each_way_of_loading_from_the_web_is_seen_and_a_credit_s_plain_words_are_let_stand` | 63 plants, seven plain credits | 139 plants, ten plain credits, and 22 odd forms each told by its line |
+| `test_credits.py::test_the_list_has_every_place_that_rests_on_a_source_whose_terms_do_not_grant_the_use` | Nine sources, features and streams joined by name; the list may have more rows | All fourteen, by file and name, with every other data file that names one, and each row's count |
+| `test_credits.py::test_every_source_on_the_list_is_named_to_a_player_with_what_is_so_of_it` | "to be replaced" stands `[1, 1, 0]` times; the two whose terms allow the use needn't be named | No word that begins "replac" in the tab, the notice, the clause or four notes: `[]`. Every source is named. Its terms stand in the note under the heading the list gives. One text in both places |
+| The same | "The game is free and not sold, and the use of them is to be resolved" | The same, to its end: "if it ever goes commercial." |
+| `test_credits.py::test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab` | "whose terms don't grant the use, or aren't clear." | "whose terms do not grant the use, or are not clear" |
+| `test_credits.py`, `GRANT_NOTHING` (two tests) | "resolved if it ever is." | "resolved if it ever goes commercial." |
+| `test_downloads.py::test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records` | "replaced, wherever that can be done, by levels worked from openly" and "openly licensed observations" are there | "cited and kept, and Puertos del Estado is in that one list." is there, and "replaced" is nowhere |
+
+**In one way the checker asks for less:** it lets a credit's words stand beside an image or in a tag the old list left out. All the loads the old plants held are still told. No other assertion asks for less than it did.
+
+**Thirteen faults were planted against the words and the list, each caught,** besides the sixteen I had planted for the word changes of nudges 357 and 358.
+
+### Tests on `efe5e437`
+
+- **1,594 passed in 23:32, none failed or skipped,** both tiers, with Chromium: the server's, credits', page credits', downloads', heights', harbour's, page keys', weather's, in-world, orders', fishing's, tide's, chart's, painter's, map's, coast's, islands' and ports' tests.
+- **The wider fast-tier run of every file that reads what changed wasn't finished here.** I stopped it, as it was on an older tree and mostly sailing. The check in the cloud runs the whole fast tier on this hash.
+- **The trunk has gained only notes since `9aedaa4b`** (nudges 361 to 363), so I haven't merged it again.
+- Lint and format are clean over the whole tree.
+
+## 2026-12-22, after nudge 368: `efe5e437` is named, its check green on both systems; one of the downloads' four jobs never started
+
+**`efe5e43710e956a7d55968c3d19e53bdc1eae68b` is named.** Run 51048144082 (checks 2347), each job read:
+
+| System | Shard 0 | Shard 1 | Shard 2 |
+|---|---|---|---|
+| Linux | 3,371 passed, 16 skipped | 3,616 passed, 7 skipped, 1 expected failure | 4,125 passed, 15 skipped |
+| Windows | 3,371 passed, 16 skipped | 3,615 passed, 8 skipped, 1 expected failure | 4,123 passed, 17 skipped |
+
+Every skip is of a known kind: no browser on the runner, the hulls' base commit not in the clone, and on Windows the downloads' three. The browser tests ran here with Chromium, none skipped.
+
+**The downloads' run (51048119994, number 129) is marked a failure, and it isn't the code's.** Both downloads were built, and the smoke tests on Windows and on a Mac with Intel passed. The one on a Mac with Apple silicon never started: after an hour GitHub gave up, with "The job was not acquired by Runner of type hosted even after multiple attempts". So `efe5e437` has no smoke test on that kind of Mac. I haven't started it again, as that workflow isn't started by hand. The follow-up changes `tools/bundle.py`, so its push runs all four again.
+
+### The follow-up: all five points of nudge 368 are built, and wait for `efe5e437` to be on the trunk
+
+It is one hash with the demonstrations' five, pushed once. Its report will be in `Report-Demonstrations.md`. **Two passages a player reads are changed, the same in the tab and the notice. I show them now, so that you can change them before the push:**
+
+| | Old (`efe5e437`) | New |
+|---|---|---|
+| Jersey | "present-day pages whose own terms do not grant reuse, or could not be read" | "present-day pages whose own terms do not grant reuse, could not be read, or are not clear" |
+| Ifremer | "Ifremer and Figaro Nautisme (the Fromveur's stream)" | "Ifremer (the Fromveur's stream and, through the park's report named below, the way the flood runs in the Rade de Brest), Figaro Nautisme (the Fromveur's stream)" |
+
+The Rade's rate is the park's own, and only the way of its flood is from the study of 1996 that the report cites. So the tab says which. If I hear nothing before the push, they go in as they stand here.
