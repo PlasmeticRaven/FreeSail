@@ -78,13 +78,14 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 
 **The 49 shipped scenarios,** six hours each beside the trunk, ship for ship: 47 are the same whole. In the other two the player's log is the same, and every ship's place; only the prize's own log is longer, by the bearings she now takes: `prize-home` (the Deux Frères, 1,118 lines to 1,187) and `captive` (the player's Amazon, a prize in it, 1,702 to 1,762). No pin moves.
 
-**`captive.yaml` sailed on past the six hours, to thirty.** The player is a prisoner in the French frigate Didon, and his own Amazon follows her as her prize. On the trunk the Amazon goes ashore near Roscoff at 02:15 in the night. With this hash she did not, and was at sea at the end of the thirty hours. *That is not the rule's doing:* she had lost the Didon in the dark, and nothing here lets her go for that. Her bearings changed her small doings, and she stood off to the north-west instead of in to the land. The danger is there still.
+**`captive.yaml` sailed on past the six hours, to thirty.** The player is a prisoner in the French frigate Didon, and his own Amazon follows her as her prize. On the trunk the Amazon goes ashore near Roscoff at 02:15 in the night. With this hash she did not, and was at sea at the end of the thirty hours. *That is not the rule's doing:* on both trees she loses sight of the Didon at 20:05, and nothing here lets her go for that. Her bearings changed her small doings, and she stood off to the north-west instead of in to the land. The danger is there still.
 
 ## 6. Not mended, for the lead
 
 - **A consort who is no prize goes ashore the same way** (carried fault 235). The same passage with a brig-sloop of the Amazon's squadron in the prize's place, on the trunk, no order given: aground at 20:47, 19:23 and 20:48 at the three seeds, between two and three and a half hours after the Amazon anchored. This hash leaves her as she was, by the lead's word. `squadron "...": detach` now serves for her.
 - **A prize with no port open to her** (her intent is to keep the captor's company) is let go when he goes in, and lies to where she is. That is carried fault 183: hove to, and nothing after.
 - **A prize who loses sight of her captor** goes on by her last course, and nothing looks out for the land for her (`captive.yaml`, above).
+- **A ship retaken by her own people keeps the prize's errand.** In that same run the Amazon's 264 prisoners rise at 09:05 the next morning and have her again, and Captain Bowen then sails on for Brest, the enemy's port, his intent still "carry the prize to Brest". Seen here only, since on the trunk she is on the rocks by then; this hash does not touch that code (`prizes.retake`).
 - **She does not go in from the outer road.** Nothing sends her a pilot or hands.
 - **At far detail** she keeps her station over the land as before, and never strikes (carried fault 198).
 
