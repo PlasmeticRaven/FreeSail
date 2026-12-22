@@ -304,10 +304,12 @@
   // The coast (step 7): asked of the game (`GET /api/coast`) as an unnamed surface in metres north
   // and east of her where it was read, as far as it is in sight, and carried between asks by her
   // own way through the water as served (her heading, leeway and speed: the page's own reckoning,
-  // never her run over the ground); asked again once that run passes COAST_ASK_M or the surface
-  // is COAST_ASK_S of the game's clock old, when it is drawn at her true place again (judgement:
-  // a quarter of the near ring's cells' width is 6 m, and a stream of a knot carries her 15 m in
-  // the time).
+  // never her run over the ground), and by nothing while she is held to the ground, an anchor down
+  // or aground (`ship.held`: her speed is then the stream's past her, and the land slid by it and
+  // came back at each ask, 13 m in the half minute off Roscoff); asked again once that run passes
+  // COAST_ASK_M or the surface is COAST_ASK_S of the game's clock old, when it is drawn at her
+  // true place again (judgement: a quarter of the near ring's cells' width is 6 m, and a stream of
+  // a knot carries her 15 m in the time).
   var COAST_ASK_M = 150, COAST_ASK_S = 30;
   var coastSeen = { drawn: null, asking: false, none: false, run: [0, 0], runs: {}, tick: null, tries: {} };
 
@@ -315,7 +317,7 @@
    *  by tick, so that a surface read at a tick is carried from that tick. */
   function coastRun(snap) {
     var C = coastSeen, s = snap.ship || {};
-    if (C.tick !== null && snap.tick > C.tick && typeof s.heading === "number") {
+    if (C.tick !== null && snap.tick > C.tick && typeof s.heading === "number" && !s.held) {
       var v = ((s.speed_through_water || 0) * 1852) / 3600, dt = snap.tick - C.tick;
       var course = s.heading + U.rad(s.leeway || 0);
       C.run = [C.run[0] + v * dt * Math.cos(course), C.run[1] + v * dt * Math.sin(course)];

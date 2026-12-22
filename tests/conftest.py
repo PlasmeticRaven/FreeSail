@@ -142,6 +142,10 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 135, step 9: the lugger at anchor in the stream at Roscoff (23 s, her world's
+        # making the most of it)
+        "test_coast_in_sight.py::"
+        "test_at_anchor_in_a_stream_she_goes_nowhere_while_it_runs_by_her",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(

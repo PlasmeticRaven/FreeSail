@@ -322,6 +322,9 @@ def snapshot(world: World) -> dict[str, Any]:
         "tack": d.tack,
         "helm_mode": d.helm_mode.value,
         "target_heading": d.target_heading,
+        # an anchor down, or aground: her speed through the water is the stream's past her, and
+        # the page carries the land by none of it (package 135, step 9); only while she is
+        **({"held": True} if _held_to_the_ground(ship) else {}),
     }
     out["wind"]["apparent_angle"] = r["apparent_wind_angle"]
     out["wind"]["apparent_speed"] = r["apparent_wind_speed"]
@@ -505,6 +508,12 @@ def _settee_sheet_side(ship: Any, s: Sail) -> dict[str, str]:
     if not r.held_to_windward or r.side is None:
         return {}
     return {"sheet_side": "starboard" if r.side > 0 else "larboard"}
+
+
+def _held_to_the_ground(ship: Ship) -> bool:
+    """Whether she has an anchor down or has taken the ground."""
+    tackle = ship.extra.get("ground_tackle")
+    return bool(ship.extra.get("aground") or (tackle is not None and tackle.at_anchor()))
 
 
 def _only_when_true(s: Sail, *keys: str) -> dict[str, bool]:

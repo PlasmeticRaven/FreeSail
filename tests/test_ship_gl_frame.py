@@ -768,6 +768,10 @@ def test_the_coast_is_drawn_where_it_was_read_and_carried_by_her_own_way(gl_brow
         pg.evaluate(TEN_SECONDS_ON)
         carried = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
         assert carried["at"] == pytest.approx([-10 * 6 * 1852 / 3600, 0.0], abs=1e-6)
+        # held to the ground, an anchor down, the six knots are the stream's: the land stands
+        pg.evaluate(TEN_SECONDS_ON.replace("A.take(s)", "s.ship.held = true; A.take(s)"))
+        stood = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
+        assert stood["at"] == pytest.approx(carried["at"], abs=1e-6)
         assert not pg.errors
     finally:
         pg.close()

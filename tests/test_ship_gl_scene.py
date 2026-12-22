@@ -11,6 +11,8 @@ makes (`client/scene.js`, step 9: the live view's and the painter's own code), n
 - **A flag streams to leeward:** her flags as cloth, each fly carried along the air's drift.
 - **A night signal gone when it is hauled down,** and its lanterns not lit at night's strength by
   day.
+- **The coast laid where it lies from her:** the mesh's own vertices, at their true place and
+  height on the chart, and on the same ground from ask to ask as she moves (`mid_m`).
 
 Skipped cleanly where Playwright, its browser or WebGL2 is missing.
 """
@@ -248,3 +250,71 @@ def test_a_night_signal_is_gone_when_hauled_down_and_its_lanterns_are_faint_by_d
         assert not pg.errors
     finally:
         pg.close()
+
+
+# the vertices of the coast the view lays from what is served (`ShipGL.coastMeshOf`): each one's
+# place in metres north and east of her and its height, once each (18 floats a vertex, the
+# renderer's `FILL_FLOATS`)
+COAST_LAID = """(served) => {
+  const fill = window.ShipGL.coastMeshOf(served).part.fill;
+  const seen = new Set(), out = [];
+  for (let i = 0; i < fill.n; i += 18) {
+    const v = [fill.a[i], fill.a[i + 1], fill.a[i + 2]], key = v.join();
+    if (!seen.has(key)) { seen.add(key); out.push(v); }
+  }
+  return out;
+}"""
+
+
+def test_the_coast_is_laid_where_it_lies_from_her_and_stands_as_she_moves(gl_browser, gl_game):
+    """Step 9's reader: the near ring's square has its middle up to 50 m from her (`mid_m`, the
+    owner's note 1), and nothing failed with the view laying it about her instead. The vertices the
+    view lays from the coast served in the road of Bas are read: each stands on the chart's own land
+    at its own height, and 60 m north and 80 m east of the first place the same vertices stand on
+    the same ground."""
+    import math
+
+    import numpy as np
+    from test_coast_in_sight import ROAD_OF_BAS
+
+    from freesail.api import viewer_coast as V
+    from freesail.world.chart import load_chart
+    from freesail.world.geo import Position
+
+    chart, (lat, lon) = load_chart("channel-west"), ROAD_OF_BAS
+    held = round(lat / V.BAND_DEG) * V.BAND_DEG
+    kx = V.M_PER_DEG * math.cos(math.radians(held))
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    ground = []
+    try:
+        for north, east in ((0.0, 0.0), (60.0, 80.0)):
+            here = (lat + north / V.M_PER_DEG, lon + east / kx)
+            served = V.coast_from(chart, *here, 0.0, V.COAST_REACH_M, 0, held)
+            served["rings"] = served["rings"][:1]  # the near ring, whose cells are 25 m
+            assert max(abs(m) for m in served["rings"][0]["mid_m"]) > 10  # a middle not her own
+            laid = np.array(pg.evaluate(COAST_LAID, served))
+            ground.append(laid + np.array([north, east, 0.0]))
+        assert not pg.errors
+    finally:
+        pg.close()
+    first, second = ground
+    high = first[first[:, 2] > 10.0]
+    assert len(high) > 300
+    off = []
+    for n, e, h in high[:: max(1, len(high) // 300)]:
+        there = chart.land_height_at(Position(lat + n / V.M_PER_DEG, lon + e / kx))
+        off.append(abs(float("nan" if there is None else there) - h))
+    # within 2 m, the reader's height between the samples beside the nearest sample's (measured: 93
+    # in the hundred, the rest at a cliff's foot; 59 with the middle left out)
+    share = np.mean(np.array(off) < 2.0)
+    assert share > 0.88, share
+    # on the ground the same places, to the metre the middle is served in
+    again = {(round(n / 5), round(e / 5)): h for n, e, h in second}
+    inner = first[np.hypot(first[:, 0], first[:, 1]) < 1500.0]
+    held_still = 0
+    for n, e, h in inner:
+        near = [
+            again.get((round(n / 5) + i, round(e / 5) + j)) for i in (-1, 0, 1) for j in (-1, 0, 1)
+        ]
+        held_still += any(x is not None and abs(x - h) < 0.05 for x in near)
+    assert held_still == len(inner) > 1000, (held_still, len(inner))

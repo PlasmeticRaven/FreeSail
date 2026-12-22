@@ -222,6 +222,46 @@ def test_the_near_land_stands_when_a_harbours_piece_comes_within_reach(place, ru
     assert _same_ground(before, after, 12_000.0) > 4_000
 
 
+def test_a_ship_held_to_the_ground_is_served_so():
+    """Step 9's reader: at anchor her speed through the water is the stream's past her, and the page
+    carried the land by it between asks: off Roscoff it slid up to 13 m and came back each half
+    minute. She is served as held while an anchor is down or she is aground, and at no other
+    time."""
+    from freesail.api import queries
+    from freesail.ship.parts import AnchorState, ground_tackle
+
+    w = _world(*OFF_CARTAGENA)
+    bower = ground_tackle(w.ship).bowers()[0]
+    stowed = bower.state
+    assert "held" not in queries.snapshot(w)["ship"]
+    bower.state = AnchorState.DOWN
+    assert w.at_anchor and queries.snapshot(w)["ship"]["held"] is True
+    bower.state = stowed
+    assert "held" not in queries.snapshot(w)["ship"]
+    w.ship.extra["aground"] = {"at": 0}
+    assert queries.snapshot(w)["ship"]["held"] is True
+
+
+def test_at_anchor_in_a_stream_she_goes_nowhere_while_it_runs_by_her():
+    """The same in the lugger's road at Roscoff, sailed: she is served as held, and in half a minute
+    the stream runs by her while she goes nowhere, so that the land the page stands still is where
+    it is read again (measured: 10.6 m of stream and 1.1 m of her own)."""
+    from freesail.api import queries
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    scenario = load_scenario(ROOT / "data" / "scenarios" / "lugger-roscoff.yaml")
+    w = make_scenario_world(scenario)
+    begin(w, scenario)
+    w.run(300)
+    assert w.at_anchor and queries.snapshot(w)["ship"]["held"] is True
+    before, stream = w.position, 0.0
+    for _ in range(6):
+        w.run(5)
+        stream += 5 * queries.snapshot(w)["ship"]["speed_through_water"] * 1852.0 / 3600.0
+    _bearing, moved = bearing_and_distance(before, w.position)
+    assert stream > 5.0 and moved < 0.3 * stream, (stream, moved)
+
+
 def test_the_grids_width_is_held_while_she_lies_on_a_bands_edge():
     """A degree of longitude is held one width over a band of latitude (`_held_band`), so that the
     grids stand still: a ship swinging on an edge between two bands keeps the band she came from,
