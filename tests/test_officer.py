@@ -952,15 +952,19 @@ def test_the_handover_note_is_asked_for_at_the_budgets_fraction_and_folds_the_co
     # hundred more, 23,000; package 117: the situation the first data turn after the brief,
     # with its head line and the brief's closing sentence (13,646 at the seat on the trunk at
     # 90581e79, 13,832 with it, over the fraction of 23,000 (13,800)): five hundred more,
-    # 23,500
-    h.budget_tokens = 23500
-    assert h._conversation_size() < harness_mod.HANDOVER_AT_FRACTION * 23500
+    # 23,500; package 139: the floor's paragraph in the stand-by's words of every brief and
+    # of the tool, with the sentence put back on 22 December that lines left through come
+    # counted and listed (14,116 at the seat, over the fraction of 23,500 (14,100); under it
+    # before that sentence): five hundred more, 24,000 (OLD 23,500, NEW 24,000, as each
+    # package before this one moved it)
+    h.budget_tokens = 24000
+    assert h._conversation_size() < harness_mod.HANDOVER_AT_FRACTION * 24000
     while h.revision == 0:
         world.run(EVERY)  # the ask rides a sample; the fake answers it; the fold ends the turn
         assert world.clock.tick < 20 * EVERY, "the ask never came"
     ask = next(n for d in data_turns(fake) for n in d.get("notices") or [] if "handover note" in n)
     assert ask.startswith("Your conversation since the brief has reached about ")
-    assert "of the 23,500 tokens this door gives you" in ask  # 23,000 before 117
+    assert "of the 24,000 tokens this door gives you" in ask  # 23,500 before 139
     before = 0
     noted = [e for e in h.journal.entries if e.kind == "agent.handover"]
     assert len(noted) == 1 and noted[0].text == f"Handover note (the watch so far): {NOTE}"
@@ -2880,8 +2884,8 @@ def test_a_stand_by_with_the_deck_is_broken_by_danger_refused_what_cannot_end_an
     }
     assert R.speaks_of_danger("weather.change", {"weather": "rain"}) is None
     assert R.speaks_of_danger("strain.warning", {}) == "a spar or a line straining"
-    # without the deck the watcher's rule holds: six bells is a long wait and is taken, a
-    # notable line does not wake it, and nothing bounds it
+    # without the deck (what this held before package 139 is in the comment below, with
+    # what it holds now)
     world2 = frigate_world(start=dt.datetime(1805, 6, 1, 18, 10))
     # Package 139, the floor of waking. OLD, without the deck: stand("six bells") was taken
     # with no bound, and the fog did not wake it in two hours. NEW, by the owner's rule (every

@@ -815,6 +815,16 @@ def test_the_stand_bys_answer_names_the_floor_and_what_will_not_wake_it():
     assert "after 5, 10 and 20 minutes, then every 30" in said
     assert "Not waking you: routine lines, and words out of your hearing." in said
     assert len(said) < 520, "short"
+    # and whole, for a watcher without the deck (the changed tests that held the old answer
+    # whole now hold its first words; the whole is held here)
+    assert said == (
+        "Standing by until a sail sighted; you will be sampled then. Also ending it, whatever "
+        "you named: a notable event that reaches you where you are (the floor), an urgent "
+        "event, a word or a question to you, a call; and eight bells if nothing has come. A "
+        "thing that goes on wakes you at its first line, at each change, and after 5, 10 and "
+        "20 minutes, then every 30. Not waking you: routine lines, and words out of your "
+        "hearing."
+    )
 
 
 def test_every_event_wait_has_a_bound_with_the_deck_or_without():

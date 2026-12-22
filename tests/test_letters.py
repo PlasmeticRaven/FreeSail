@@ -488,7 +488,9 @@ def test_a_save_from_before_step_2_with_a_letter_in_hand_loads_and_replays_to_it
     """The old `Message` in the messenger's hand of a checkpoint written before step 2 is
     made a thing at the load; the world carries on to the trunk's digest, the letter read at
     the door and in the captain's keeping; the journal alone replays to the same log, line
-    for line, one line's weight raised."""
+    for line, one line's weight raised. (The test keeps its name, by which the timing table
+    and the census know it: "its old digests" are now the checkpoint's two; the replay's
+    two are new, old beside new above.)"""
     from pathlib import Path
 
     from freesail.core.replay import load_report

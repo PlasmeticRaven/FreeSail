@@ -1,6 +1,6 @@
 # Report: package 139, first step: the floor of waking, and the clock given back
 
-Branch `claude/pkg-139` (the brief's `claude/pkg-139-floor` was corrected by the lead on 21 December), cut from the trunk `claude/dreamy-darwin-d77nty` at **cb701eee**. The trunk was merged in twice, each a merge and never a rebase, each without a conflict: at **30507ba** before the first push (records, the gate's page, the chart's two locks with their test), and at **5201303** before the second (package 148's Part A among it, which changed `freesail/ui/server.py`, `freesail/agents/api.py` and `tests/test_knowledge.py` beside this package's lines there; the files it touched and this package's own were run again on the merged tree: 368 passed on the fast tier). The brief is `docs/dev/briefs/Brief-Package139-Floor.md`, with the lead's one list of 21 December 2026, 23:05 UTC, which this report takes as part of it. Every run reported here is Python **3.11.18** (an environment of its own, `python3.11 -m venv`, since the container's `python3` is 3.13).
+Branch `claude/pkg-139` (the brief's `claude/pkg-139-floor` was corrected by the lead on 21 December), cut from the trunk `claude/dreamy-darwin-d77nty` at **cb701eee**. The trunk was merged in twice, each a merge and never a rebase, each without a conflict: at **30507ba** before the first push (records, the gate's page, the chart's two locks with their test), and at **5201303** before the second (package 148's Part A among it, which changed `freesail/ui/server.py`, `freesail/agents/api.py` and `tests/test_knowledge.py` beside this package's lines there; the files it touched and this package's own were run again on the merged tree: 368 passed on the fast tier). The brief is `docs/dev/briefs/Brief-Package139-Floor.md`, with the lead's one list of 21 December 2026, 23:05 UTC, which this report takes as part of it and holds whole in appendix A, since the tree does not hold it elsewhere. **Section 13 is the round after the lead's reader (22 December): what it found, what was done, and what in sections 1 to 12 it changes; where the two differ, section 13 is the later word.** Every run reported here is Python **3.11.18** (an environment of its own, `python3.11 -m venv`, since the container's `python3` is 3.13).
 
 **No model was seated or asked anything, and no test or probe reached the network.** Every held station in a test is the scripted fake's, or a harness whose replies the test hands in.
 
@@ -70,6 +70,7 @@ No door touches the clock. `remote.py`, `mcp_server.py`, `local.py`, `api.py`, `
 | `ship.aground` (urgent: its first always wakes) | the ship touching the ground, until she floats (`ship.afloat` ends the thing and wakes each time) | another ground (the line's `bottom`), the tide turned since her last touch, a harder strike than any yet (at no way, under two knots, under four, more) |
 | `strain.warning` | a strain on the same part (the line's subject) | its words changed (a strain grown worse) |
 | `signal.seen`, `signal.read` | the same hoist, whichever ship flies it | its meaning read after it was seen |
+| `sail.backed` (added 22 December, section 13) | a sail taken aback, one thing for each sail | none |
 | every other notable kind | the same kind with the same words of the same subject (the line's `id`) | none |
 
 A station may ask a span of its own from one minute to five: the clause asks for more than the floor gives, and a longer span would have lowered the floor without its warning (the reader's finding). Where on her hull she touched (forward, aft, amidships) is **not** a change: in the owner's save it differed touch to touch, and counting it would have woken at each. Every other urgent line wakes each time; only the grounding's is gathered.
@@ -114,7 +115,7 @@ The scenes are `tests/test_floor_of_waking.py` (1 to 6, 8 to 11, 13, and item 5'
 
 **Limits, said plainly.** In scenes 9, 10, 11 and 13 the line that should or should not wake is written by the test with `world.record`, in the game's own kind, words and data (a sky line; `lookout.firing` with the data `firing.py` writes; `ship.aground` with `chart.Grounding`'s own words and `ground.Grounded`'s keys). The game's own production of the firing lines is scenes 1 and 8 and `test_the_close_aboard_mile_of_the_firing_is_the_lookouts_own`; no test plays a ship onto the ground forty times. In scene 2 the land is made "lost and found again" by clearing the lookout's memory of what he has hailed, since a ship that keeps the land in sight is not hailed it twice.
 
-**Each scene with its mend taken out** (`tools/mends_out_139.py`: a copy of the hash for each, the mend's own lines changed, the scene's tests run there):
+**Each scene with its mend taken out** (by a tool, `tools/mends_out_139.py`, that made a copy of the hash for each in a worktree of its own, changed the mend's own lines there and ran the scene's tests there; the tool was taken out of the tree on 22 December at the lead's word, since it rewrites source and will rot, and its table stands here):
 
 Measured on a copy of 3e9d60d6 (three rows on the commit after it, which changed the tool alone), each mend taken out alone.
 
@@ -189,9 +190,9 @@ Beside them, the kinds I take to rouse whoever they reach, and would leave as th
 | As built: every notable line | 92 | nothing |
 | R1. Only all hands wakes; no line of handling does | 25 | all 67 of `order.accepted`, `sail.set`, `yard.braced`, `sail.reefed`, `sail.taken_in`, `sail.backed`, `evolution.waiting` |
 | R2. The line that begins an evolution wakes (`order.accepted`: the station is thereby told what to expect); the handling that follows it does not | 43 | the 49 lines of handling; the 18 order lines stay |
-| R3. A spell of handling is one thing that goes on: its first line wakes, and no other until the ship has been quiet five minutes | 36 | 56; eleven spells in the watch |
+| R3. A spell of handling is one thing that goes on: its first line wakes, and no other until the ship has been quiet five minutes | 36 | 56; eleven spells in the watch (the lead's reader: 37 in twelve if exactly five minutes' quiet ends a spell) |
 | R3 with ten minutes of quiet | 33 | 59; eight spells |
-| R1 with `sail.within_hail` also gathered as a thing that goes on (the first, then by the bound) | about 20 | of the six hails, forty minutes or more apart but for two, perhaps one or two; I have not reckoned the bound exactly |
+| R1 with `sail.within_hail` also gathered as a thing that goes on (the first, then by the bound) | about 20 as I first wrote; **the lead's reader reckons 23 or 24, and is likelier right**, the six hails being mostly far apart | one or two |
 
 The 25 that remain under R1: the bell 1, all hands 3, the four kinds of her being taken aback or lifting 7, signals 6 (made 3, answered 2, a private signal judged 1), within hail 6, the captain's purpose 2. The three `sail.backed` lines are struck out with the handling in every row above only because of their kind; they say a sail taken aback, and left in they make R1 28, R2 46, and R3 at most three more.
 
@@ -291,7 +292,7 @@ Each keeps what it protected; each change carries its old and new in a comment w
 - A game played on this branch, saved, loaded, saved again and loaded again is the same game, and replays by its inputs to the same log: `tests/test_floor_saves.py` (truth 7-1057), with a stand-by carrying each kind of clause, and an action in sight saved in its midst.
 - The tests that load or replay a kept save or pin a digest, run on the merged tree with `--slow` (those named save, replay, digest or kept in `test_bilander.py`, `test_bill_by_fit.py`, `test_held_work.py`, `test_hulls.py`, `test_lee_ports.py`, `test_mends_75.py`, `test_ports.py`, `test_replay.py`, `test_weather.py`, `test_checkpoint.py`, `test_replies_placed.py`, and the trunk's new `test_chart_two_readers.py`): 76 passed, none moved. The one that moved is the letter save of section 7.
 
-**The independent reader** (the tier the launch named; given the brief, the lead's rulings and the diff, and no conclusion of mine). Its findings, and what was done with each:
+**The independent reader** (the tier the launch named; given the brief, the lead's rulings and the diff as it stood at **e099bf75**, and no conclusion of mine; its findings were mended in 5cce51a1). Its findings, and what was done with each:
 
 | The reader found | Taken |
 |---|---|
@@ -313,7 +314,7 @@ Each keeps what it protected; each change carries its old and new in a comment w
 | 16. The door label "codex" in a test | it is the existing door's own name in the code (`freesail/agents/codex.py`); kept |
 | 17. "Close aboard" is judged at the opening only: an action that opens at two miles and drifts inside one does not wake a sleeper | not changed; said here for the lead |
 
-On the tests the reader said: no wall clock, sleep, unbounded loop, model or network; the slow marks in the lists; several scenes use a line written by the test (section 5 says which); scene 1 uses cutters, not a sixty-four and a razee; scene 7 holds the trunk's count as a statement, not a run of the trunk (the count's table is the run); "every door" in scene 12 is one late model under four doors' names, since no door's code decides the clock; expected values are in places taken from the code's constants (the spans are also pinned in words in the answer's test). On the changed tests: no protection dropped; where an exact answer became "begins with", the whole answer is pinned in `test_floor_of_waking.py` instead (the plain one) and the lowered one by its parts. After the reader's findings were mended the scenes were run again; the reader has not read the mends.
+On the tests the reader said: no wall clock, sleep, unbounded loop, model or network; the slow marks in the lists; several scenes use a line written by the test (section 5 says which); scene 1 uses cutters, not a sixty-four and a razee; scene 7 holds the trunk's count as a statement, not a run of the trunk (the count's table is the run); "every door" in scene 12 is one late model under four doors' names, since no door's code decides the clock; expected values are in places taken from the code's constants (the spans are also pinned in words in the answer's test). On the changed tests: no protection dropped; where an exact answer became "begins with", the plain answer was pinned in `test_floor_of_waking.py` by its parts and a length (not whole, as this sentence first said; the lead's reader caught it), and since 22 December is pinned there whole; the lowered one is pinned by its parts. After the reader's findings were mended the scenes were run again; the reader has not read the mends.
 
 **Not done, said plainly.** The pinned days were run once, before the trunk was merged in, and not again after (the merge brought one code file, `freesail/world/chart.py`'s two locks). The primer's and the guide's new text has been read by nobody but me. Truth 7-1059 is unused.
 
@@ -324,7 +325,7 @@ On the tests the reader said: no wall clock, sleep, unbounded loop, model or net
 | The count "before" | the trunk, cb701eee, in a worktree | `tools/wake_count.py` (this branch's file copied in; it uses nothing the trunk lacks) |
 | The count "after" | this branch at 3e9d60d6 (the two later commits change a tool and this report) | the same |
 | The scenes, the saves, the changed tests | this branch | pytest, 3.11.18 |
-| Each mend taken out | a copy of 3e9d60d6 made by `git worktree`, three rows on 8226f19 | `tools/mends_out_139.py` |
+| Each mend taken out | a copy of 3e9d60d6 made by `git worktree`, three rows on 8226f19 | a tool since taken out of the tree (section 5) |
 | The trunk's save | saved on cb701eee, loaded on this branch at 3e9d60d6 | two scripts, not kept in the repository |
 | One test's time on both trees (four minutes fifty each), to rule out a slowing by this package | cb701eee and this branch | pytest |
 | The pinned days | this branch at 3e9d60d6, before the merge | section 7 |
@@ -332,3 +333,104 @@ On the tests the reader said: no wall clock, sleep, unbounded loop, model or net
 | The kept saves' tests; the added and changed test files, whole | this branch with the trunk merged in | pytest, `--slow` |
 
 Nothing was measured on the owner's saves, which a builder is not given, nor with any model.
+
+## 13. After the lead's reader (22 December 2026)
+
+The lead's reader read the stage of 3d5b902a on the trunk and this report at 25356be4, and passed it with findings: three musts, shoulds and mays (`reader/VERDICT.md` at ea909672 on `claude/reader-139-floor`). The lead's rulings on it came at 08:17 UTC and are quoted in appendix A. Each must is a commit of its own on the branch. Nothing of the count was built but the one thing the lead ruled to stand.
+
+### 13a. Declared first: what is served differently from 3d5b902a
+
+1. **A sleeper is woken again by every all hands, gun, drum and challenge**, in the same words or not (M1). At 3d5b902a a second and third in the same words within the floor's span were gathered: woken once in three where the trunk woke three times. Of a sleeper's own kinds only what the floor's table names is gathered now, which is the ship touching the ground again, and the far sound of guns (`action.guns_heard`: ten rounds woke a sleeper ten times on the trunk and three here; it is in the table by the ruling of 21 December and is left there, said plainly for the lead).
+2. **A call, a sending and a sleeper's kinds are looked back for while the reply is on its way** (M2, S1). New reasons a stand-by ends at once: "sent for: <the call> (<stamp>, while your call was on its way)"; "you are sent for: ... (while your call was on its way)"; and for one turning in, "woken: All hands! ... (<stamp>, while your call was on its way)". Plain, lowered or turned in alike. The trunk lost all three.
+3. **Firing inside the close-aboard mile is its sound to anyone not on deck or aloft** (S3): the sleeper's wake reads "woken: Guns, close aboard." and the line in the sample is "Guns, close aboard."; on deck it is the lookout's whole sentence as before. (`knowledge.as_heard`, where the sail-handling overhead is already made a sound for the cabin.)
+4. **The lowered answer gains a sentence** (M3): "... a word said to you, a call. The notable lines you are left through come counted and listed with the sample that wakes you. Your next stand-by stands on the floor again unless you say it again." The brief's paragraph and the `stand_by` tool's words gain, after "'not to be called for less' to be left through notable lines for that one stand-by", "(the notable lines logged while you stood by then come with the sample that wakes you, counted and listed)".
+5. **Two new refusals** (the reader's mays, asked by the lead): "'not to be called for less' and 'keep me told at every line' ask opposite things: the first leaves you through notable lines, the second wakes you oftener at them. Say one or the other. Nothing was changed: you are not standing by." (and the same for "keep me told every ..."); and "'a notable event' and 'not to be called for less' cannot both be asked: what you name always wakes you, so the floor would not be lowered. Name the things themselves and lower the floor, or stand by for 'a notable event' without the clause. Nothing was changed: you are not standing by." Both were taken without a word before, the first with its second clause doing nothing, the second with an answer that was untrue.
+6. **A sail taken aback** (`sail.backed`) has a row of its own in the floor's table: one thing for each sail, woken for at its first line; said again of the same sail within the span it is gathered and told at the bound, as "a thing that goes on, a sail taken aback: ...". What a station is served is as at 3d5b902a but for those words (it read "the line 'Fore course taken aback.'"); the row is there so that no rule gathering the handling can take it in.
+
+A player is served nothing new by this round, and a director nothing but item 3's line where its truth carries the ship's log (it has everything, so the lookout's sentence).
+
+### 13b. The three musts, the shoulds and the mays
+
+| The reader's | What was done | The test that holds it (each fails with the mend out, tried) |
+|---|---|---|
+| M1, a sleeper sleeps through repeats | `_stand_by_ended`: in the sleeper's branch only kinds in `floor.THINGS` are gathered | `test_scene_11_all_hands_called_again_in_the_same_words_wakes_the_sleeper_each_time` (the master asleep, `call all hands` three times with `pipe down` between, by the game's own orders; then a gun and the drum twice each by hand) |
+| M2, a call slept through under a lowered floor; S1, sent for while answering | `_in_flight`: after the urgent line, a call (`_called_in`), a sending or coming (read without moving the tick's own state), and for one turning in the sleeper's kinds | `test_a_call_that_comes_while_the_reply_is_on_its_way_wakes_whatever_was_lowered` (plain, lowered, turned in); `test_a_sleepers_own_kinds_are_looked_back_for_while_the_reply_is_on_its_way`; `test_an_officer_sent_for_while_the_reply_is_on_its_way_is_woken_at_the_sending` |
+| M3, a catch dropped | the words restored where they are still true, and asserted in `test_agents.py::test_the_documentation_item_explains_folding_and_standing_by` for the tool's words and the brief's | that test; the behaviour is the same file's test of the lines bundled and listed |
+| S2, four rules with no test | scene 12's urgent test answers the second sample and holds that none is open and the clock still at 1x; the several-sampled test runs in both orders; `test_guns_beyond_sight_and_hearing_are_not_told_on_a_third_ships_log`; `test_a_change_sets_the_bound_back_to_five_minutes` | the third was tried against the reader's own planted fault (guns told to sixty miles) and catches it |
+| S3, a sleeper told what the deck sees | 13a item 3 | scene 11's close-aboard test, both the sleeper's and the lieutenant's words |
+| S4, the mends-out tool | removed; `tools/wake_count.py` stays | |
+| contradictory clauses; "a notable event" lowered | refused, 13a item 5 | `test_scene_9_clauses_that_would_make_the_answer_untrue_are_refused` |
+| `sail.backed` (the lead's ruling) | 13a item 6 | `test_a_sail_taken_aback_is_a_thing_of_its_own_and_wakes_at_its_first_line` |
+| the false comment in `test_officer.py` | replaced | |
+| `test_letters.py`'s name says "replays to its old digests" | **the name is kept**, since `tests/timings.csv` (the shards' own table) and the census name the test by it; its docstring now says what the name means today. Say if it should be renamed with the table's row | |
+| the plain answer "pinned whole" | it was not; it is now (section 11) | `test_the_stand_bys_answer_names_the_floor_and_what_will_not_wake_it` |
+| the hash my reader read; the lead's list | e099bf75 (section 11); appendix A | |
+
+**Said, not changed** (the reader's other mays):
+
+- `captain.on_deck` was raised to notable with `captain.below`. The brief's item 4 (e) says "gone below"; the coming on deck is the other half of the same fact for whoever holds the deck, and I raised both. It is one name in `NOTABLE_ORDER_KINDS` to take back.
+- For a station awake, two separate events in the same words within five to thirty minutes are one thing (in the convoy a fresh firing of a standing order was told as "a thing that goes on, the line 'By standing order ...'"). That is the table's last row (every other notable kind, by its kind and words), and is part of what the owner is asked about the count; not touched.
+- "Strikes elsewhere" in the primer means ground of another name, as section 11 says of the reader's second finding; the primer does not say so.
+- A game saved while the clock is held for a sample keeps the line "it goes back to 60x" and not the hold; the clock starts at the load's own setting.
+
+### 13c. The count: nothing built, and what the owner's answer will need
+
+The lead has put the count to the owner with the reader's least rule as the lead's pick, and ruled that nothing of it is built until the owner's word, the doubles in an action among it. For that answer:
+
+- **The ship's own action was not in my count**, and should have been. The lead's reader measured it: first-action, an hour and a half, 70 wakes for the officer where the trunk gave 17 (about 187 a watch by rate), chiefly the captain's steering in action (13) and the minute's shot given and taken (22).
+- **The doubles in an action, and what the minute's line holds that the urgent line did not.** Read from the code (`freesail/combat/hits.py`, `freesail/combat/action.py::_damage_minute`), not measured by me. At the moment of a hit the ship's own urgent line is written for the thing itself: the helm shot away (`helm.shot_away`), a spar or a line gone (the rigging's own line). At the minute, the mark's line for the whole minute is written (`action.hit`): "Shot from <who>: <each hit of the minute, counted>; <n> killed and <m> wounded (<the named> among them)." It is urgent where a man was killed or a spar or the helm went, notable otherwise; and in the same tick each named man hurt has an urgent line of his own (`person.hurt`, "<name> is killed."). So a spar shot away wakes at the moment and again within the minute. What the minute's line alone holds: **who fired**; **the hits that had no line of their own** (shot in the hull, through a sail, across the deck, a gun dismounted, a boat stove); and **the men killed and wounded as numbers, the unnamed among them**, who have no other line. What it repeats: the spar, the line or the helm already told, and the named men told again beside it.
+- A gathering that kept the minute's line and dropped nothing would be: the minute's line not waking of itself where everything grave in it has already woken the station in that minute (a spar told at the moment), and waking where it brings a man killed or the first hits. That is a proposal for the owner's answer to cover, and is not built.
+
+### 13d. This round's gate
+
+- Lint and format clean. The floor's file now holds 44 test functions, 46 cases (36 before), the clock's 13 functions, 23 cases (22 before); all pass on 3.11 with `--slow`, each new one run alone and failing with its mend out where the table says so.
+- Run here with `--slow` on this round's tree, whole: the four added files, the twelve files of changed tests, and `test_wardroom.py`, `test_captain.py`, `test_api_door.py`, `test_outside_door.py`, `test_stand_by_words_and_action_flow.py`, `test_in_world.py`: 770 passed, one failed, one expected failure that is the trunk's. **The one that failed is changed, old beside new, for another to pass:** `test_officer.py::test_the_handover_note_is_asked_for_at_the_budgets_fraction_and_folds_the_conversation`, whose budget each package that lengthened the brief has raised by five hundred (its own comment lists eleven). M3's restored sentence took the conversation at the seat to 14,116 tokens, over six tenths of 23,500 (14,100). OLD 23,500; NEW 24,000, and the ask's words with it. What it holds (the note asked for at the fraction, the fold) is untouched.
+- The push check of this round's head is said in the message that reports it. The trunk is not merged in again, at the lead's word of 05:42.
+- **Not run:** the pinned days again; a whole tier. The lead's reader has read none of this round.
+
+## Appendix A. The lead's words this report relies on
+
+Kept here because the tree holds them nowhere else. Each came as a message to the builder's session; they are the lead's text, unaltered.
+
+**The one list, 21 December 2026, 23:05 UTC:**
+
+> From the lead, 21 December, 23:05 UTC, answering your first report of 23:01. A clear report; here is the one list. Build on it. The owner is away for some hours and has left me to rule; each ruling below that touches what the owner agreed is told to the owner and is the owner's to change, so keep each one small to turn.
+>
+> YOUR PART 1, THE CLOCK. Taken as you found it: no door touches the clock; both roads are the driver's; the option is the browser's server's alone and sees only the followed hull's stations. Write that account into the report as you gave it.
+>
+> YOUR PART 2, THE FORM FOR LOWERING THE FLOOR: YES, as proposed: clauses after a semicolon at the end of the stand-by's own `until` (`; not to be called for less`, `; keep me told at every line`, `; keep me told every 2 minutes`, `; the clock kept at 1x`), and the new event `the firing in sight`. Your answer's words stand. Two conditions: a clause that cannot be read is REFUSED with the forms that can, never passed over in silence; and nothing lowered is remembered past that one stand-by, which your answer already says.
+>
+> YOUR PART 3, THE BOUND: YES, THE DOUBLING: five minutes of the ship's time for the first uninvited repeat, then ten, twenty, then a glass and a glass thereafter, set back to five by any change; a thing ended when silent for twice the span then running; "the same thing" by kind and subject from one small table. It serves what the owner said of a slow game better than a flat five, and it is still only what a station gets when it has said nothing. Put the table of kinds and subjects in the report. I tell the owner it is doubled.
+>
+> YOUR PART 4, GUNFIRE FROM A THIRD SHIP: taken. Use the lookout's own `vessels.in_sight` and its made-out level, and `far_action`'s two distances by reference, as you say; not `_witnessed`.
+>
+> YOUR PART 5, ITEM BY ITEM.
+> 1. THE BRANCH is `claude/pkg-139`. The brief's line was mine and is corrected on the trunk.
+> 2. Agreed: item 6 changes the server's option and the urgent easing, and nothing at a door.
+> 3. RULE 6 AND THE DEFAULT: your reading is confirmed. The default pace rule moves no setting and stays silent as now (its one line at 120 real seconds kept). A driver's line is written for each slowing and each return made under the option, and for the urgent easing.
+> 4. RULE 4 AND THE DEFAULT: your reading is confirmed, and it is what the owner's newest words say (note 11 names one exception only: an urgent event). With the option off, the clock comes back when the last sample closes, whatever the station said. With the option on, "ease on station" becomes: the setting is brought to 1x for the sample and given back when the last closes, EXCEPT where the turn ended in speech or a question to the player or an alarm, when it holds for the player to raise. Say plainly in the report what a player who had it switched on will now see.
+>  THE URGENT EASING ON ANY STATIONED SHIP (note 11's wide reading) IS BUILT, as new behaviour: an urgent line on the log of any hull that has a station held eases the clock, the slowing the player's to raise, as an urgent line on the followed hull does today. THE LINE THE PLAYER READS for another ship's must tell nothing the player's own deck has not had: no ship's name, no event; in plain driver's words, that the clock is eased to 1x for a station aboard another ship. A hull with no station held eases nothing. Scene 12 gains it.
+> 5. SCENE 11 AND THE SLEEPER: as you propose: the new lines are the lookout's (`lookout.firing`), and a sleeper below is not woken by them; the officer with the deck is, and may call him. One addition: firing INSIDE the close-aboard mile, the same mile as item 4 (d), wakes a sleeper of itself. Between that mile and the horizon it is his officer's to call him. Do not change `knowledge.WAKES` for the kinds that are there today; say in the report what `action.guns_heard` does to a sleeper now, old beside new if it moves.
+> 6. ITEM 4 (f): YES, every event wait takes the bound, and `_cannot_come` judges every station's wait and not only the deck's. The exception is the sleeper, whose wait ends by the sleeper's rule and takes no eight bells. "No more wakes than on the trunk" in scene 7 is of the station with the deck; put the off-watch station's one more a watch in the count as its own row.
+> 7. "EVERY CREWED SHIP" includes a hull at far detail that has a station held: write the firing lines there too. A far hull with no station held and no log is not meant.
+> 8. Python 3.11 for every run: good.
+>
+> TWO THINGS YOUR REPORT RAISED THAT ARE NOT THIS STEP'S TO MEND; say each in the report, propose, build nothing:
+> - A client at the MCP bridge that ends its reply in the chat, calling neither `say` nor `stand_by`, holds the whole game at 1x until it calls again. Say how long the owner's saves show this, and propose the smallest honest cure.
+> - A station that answers within the tick never holds the clock under the default rule but moves the setting under the option.
+>
+> KEEP CLEAR OF: the bridge's lock and its ways out (`freesail/agents/mcp_server.py`, carried fault 169, package 148's builder is in it now); the sails' keys (sent back to their builder tonight; they change `freesail/world/lookout.py` and `freesail/agents/harness.py`, so expect to merge them when they land, and name ships in your new lines as the strangers reading names them).
+>
+> Truths 7-1040 to 7-1059 are yours. Next from you: the hash, when its check is green, with the report the brief asks for. Push no oftener than you need.
+
+**22 December 2026, 05:42 UTC, on the hash:** "Do not merge the trunk in. You judged that rightly. When its turn comes I stage 3d5b902a on the trunk as it then stands and tell you of any conflict."
+
+**22 December 2026, 08:17 UTC, after the lead's reader** (the parts acted on):
+
+> THE THREE, each a commit of its own on 3d5b902a: M1. A SLEEPER NO LONGER WAKES TO A REPEATED ALL HANDS, GUN, DRUM OR CHALLENGE. [...] MEND, tried by the reader in a copy with the floor's 36 tests passing: in the sleeper's branch gather only kinds the table `floor.THINGS` names; and a test, since none holds either behaviour today. M2. A CALL CAN BE SLEPT THROUGH UNDER A LOWERED FLOOR. [...] MEND, tried: look for `_called_in(lines)` in `_in_flight` after the urgent line; and the sleeper's kinds in the same moments (the same gap, by reading). With it its S1: an officer sent for while the reply was on its way is woken at the sending (`_sent_for_in(lines)` there too), as item 4 (a) asks. M3. A CATCH GIVEN UP THAT NEITHER THE BRIEF NOR A SCENE ASKS FOR: RESTORE IT. [...] Add to the "not to be called for less" words that such lines come counted and listed with the next sample, and assert it. Restored, it needs nobody's word.
+>
+> S3. [...] Give those below the sound ("Guns, close aboard") by `knowledge.as_heard`, as is done for sail. S4. `tools/mends_out_139.py` comes out of the tree [...] `tools/wake_count.py` stays. Two of its mays, since they are untrue words served to a model: contradictory clauses taken without a word [...] and "a notable event; not to be called for less" answered that notable events will NOT wake the station where they do, since it named them. Refuse or say truly.
+>
+> BUILD NOTHING OF THE COUNT UNTIL THE OWNER'S WORD, the doubles in action among it (say in the report what the minute's line holds that the urgent line did not, so that the owner's answer can cover it). One thing stands whatever the answer: `sail.backed` wakes at its first line as a thing of its own and is never gathered as handling. Build that.
+
+On the reader's question of the bell: the ruling that a wait which cannot come is refused to every station is item 6 of the list above ("`_cannot_come` judges every station's wait and not only the deck's"); a bell that will not be struck before the next eight bells is the first thing `_cannot_come` judges.
