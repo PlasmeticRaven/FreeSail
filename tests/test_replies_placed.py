@@ -2735,6 +2735,29 @@ def test_truth_7_997_x_a_nobodys_note_is_not_put_in_a_named_mans_journal(tmp_pat
         assert not any("differ" in t or "left out" in t for t in report.words), report.words
 
 
+def test_truth_7_997_y_a_station_reads_back_the_journal_it_writes_in(tmp_path):
+    """Carried fault 231, in play, with no save: a watcher of nobody's stood down, its station
+    given to an officer whose own model writes in his journal; seated again, the watcher read
+    his private notes and not its own."""
+    from freesail.agents.tools import read_journal
+
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    his = w.stations.holder(WATCH)
+    h = _seated(w, watcher(every, world=w), _writes("the watcher"))
+    w.run(400)
+    h.door_act("stand_down", "the driver stopped", "the door")
+    e = w.world_order(f'person: "{his.name}" comes aboard as watcher')
+    assert e.data["result"] == "done", e.text
+    _seated(w, officer(every, world=w), _writes("PRIVATE, the officer"))
+    h.reseat(Fake([_writes("the watcher, again")], loop=True), identity="another", door="runner")
+    w.run(400)
+    read = json.dumps(read_journal(w, "watcher"))
+    assert "PRIVATE" not in read and "the watcher, note 2." in read
+    assert "the watcher, again, note 2." in read
+    assert "PRIVATE" in json.dumps(read_journal(w, WATCH))
+
+
 def _odd_note(written: bool, succeeded: bool) -> tuple[Any, Any]:
     """An officer made captain notes something out of turn as the new officer is stood down;
     then he is succeeded, so that his journal is under no name in the save."""
