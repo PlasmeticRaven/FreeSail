@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 06:12 UTC (THE XEBEC's TWO MENDS 7a654400 and 7f3f1d48 received for the same reader, the removed test read by name; section 52.1 is carried fault 203; the demonstrations already have their reader.) Nudge number: 326.
+Latest note: 2026-12-22, 06:38 UTC (THE KEYS and THE VIEW'S STEP 9 each have a reader of mine at work; one whole run for the xebec and the keys together; the clock's thread to be guarded before the cut by the view's builder, carried fault 205; a drafted book and the checkpoint is carried fault 204, with the saves' builder.) Nudge number: 327.
