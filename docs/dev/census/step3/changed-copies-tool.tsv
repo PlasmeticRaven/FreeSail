@@ -31,3 +31,14 @@ the pace tests' step not let fail (a miss turns the job red)	.github/workflows/w
 the count of the pace tests let fail too	.github/workflows/whole-suite.yml	KILLED (1 failed)	the pace job
 the summary's step fails the job on a miss	tools/test_census.py	KILLED (1 failed)	the pace job
 the summary says no miss	tools/test_census.py	KILLED (1 failed)	the pace job
+a junit file cut short fails the summary	tools/test_census.py	KILLED (1 failed)	after the second reading
+a second pyproject with pytest options let by	tools/test_census.py	KILLED (1 failed)	after the second reading
+an empty testpaths let by	tools/test_census.py	KILLED (1 failed)	after the second reading
+another tests folders conftest let by	tools/test_census.py	KILLED (1 failed)	after the second reading
+the controller goes to the root under workers	tests/conftest.py	KILLED (1 failed)	after the second reading
+the limit kept by a signal	tests/conftest.py	KILLED (1 failed)	after the second reading
+the limit only outside a worker	tests/conftest.py	KILLED (1 failed)	after the second reading
+the limit only where no shard is set	tests/conftest.py	KILLED (1 failed)	after the second reading
+the refusal not made for one files count	tools/test_census.py	KILLED (1 failed)	after the second reading
+the refusal not made for the shards together	tools/test_census.py	KILLED (1 failed)	after the second reading
+the walk not into data docs client	tools/test_census.py	KILLED (1 failed)	after the second reading

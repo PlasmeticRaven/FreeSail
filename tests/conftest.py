@@ -1874,7 +1874,13 @@ def pytest_sessionstart(session: pytest.Session) -> None:
     # left as it is (a player starts it from its folder). A test that wants to stand
     # elsewhere says so itself (`monkeypatch.chdir`). Here and not at this file's import:
     # by now pytest has made what the command line named (a junit file's path) whole.
-    os.chdir(Path(__file__).resolve().parents[1])
+    # Not on the controller of a run with workers: this hook runs before xdist's own, and
+    # workers born at the root were handed the command line's relative paths as they were
+    # typed, so that a run from another folder by a relative path ran nothing (the reader's,
+    # 2026-12-22). The controller collects nothing; each worker is born where the run was
+    # started, reads its paths there, and goes to the root in its own session's start.
+    if not config.pluginmanager.hasplugin("dsession"):
+        os.chdir(Path(__file__).resolve().parents[1])
     if hasattr(config, "workerinput") and config.getvalue("loadgroup"):
         config.pluginmanager.register(_GroupsOnTheirWorker(config), "freesail-groups-whole")
 

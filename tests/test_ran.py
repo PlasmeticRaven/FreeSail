@@ -292,32 +292,72 @@ def test_the_count_is_refused_where_options_at_the_root_could_hide_tests(tmp_pat
     # alike); the tests' own conftest is the one that may be, and folders that are no
     # part of the suite are not looked into
     (tmp_path / "pyproject.toml").write_text(good, encoding="utf-8")
-    for folder in ("tests", "tests/deeper", "tools"):
+    for folder in ("tests/deeper", "tools/tests", "data/charts", "docs", "client"):
         (tmp_path / folder).mkdir(parents=True, exist_ok=True)
     (tmp_path / "tests" / "conftest.py").write_text("", encoding="utf-8")
     assert census.options_that_hide(tmp_path) == []
-    for where in (
-        "tests/pytest.ini",
-        "tests/deeper/conftest.py",
-        "tools/tox.ini",
-        "tests/.pytest.toml",
+    # every one of the six, and a conftest, in each kind of folder of the tree: the tests'
+    # own, one below it, the tools', the data's, the documents', the client's; and a
+    # conftest of another folder named `tests` is not the tests' own
+    for folder in (
+        "tests",
+        "tests/deeper",
+        "tools",
+        "tools/tests",
+        "data/charts",
+        "docs",
+        "client",
     ):
-        (tmp_path / where).write_text("", encoding="utf-8")
-        assert census.options_that_hide(tmp_path) == [where], where
-        (tmp_path / where).unlink()
-    (tmp_path / "node_modules" / "a").mkdir(parents=True)
-    (tmp_path / "node_modules" / "a" / "setup.cfg").write_text("", encoding="utf-8")
-    (tmp_path / ".hidden").mkdir()
-    (tmp_path / ".hidden" / "pytest.ini").write_text("", encoding="utf-8")
+        for name in (*census.OPTIONS_FILES, "conftest.py"):
+            where = f"{folder}/{name}"
+            if where == "tests/conftest.py":
+                continue
+            (tmp_path / where).write_text("", encoding="utf-8")
+            assert census.options_that_hide(tmp_path) == [where], where
+            (tmp_path / where).unlink()
+    # a second pyproject.toml that gives pytest options (the reader's: `tests/pyproject.toml`
+    # narrowed a run by path and its count alike); one that gives none is another's affair
+    below = tmp_path / "tests" / "pyproject.toml"
+    below.write_text('[tool.pytest.ini_options]\npython_functions = "test_the_*"\n', "utf-8")
+    assert census.options_that_hide(tmp_path) == ["tests/pyproject.toml gives pytest options"]
+    below.write_text("[tool.ruff]\nline-length = 100\n", "utf-8")
     assert census.options_that_hide(tmp_path) == []
+    below.unlink()
+    # folders that are no part of the suite are not looked into, each by its name
+    for outside in (*sorted(census.OUTSIDE_THE_SUITE), ".hidden"):
+        (tmp_path / outside / "a").mkdir(parents=True)
+        (tmp_path / outside / "a" / "setup.cfg").write_text("", encoding="utf-8")
+        (tmp_path / outside / "conftest.py").write_text("", encoding="utf-8")
+    assert census.OUTSIDE_THE_SUITE == {"node_modules", "__pycache__", "build", "dist", "venv"}
+    assert census.options_that_hide(tmp_path) == []
+    # each of the three keys must be there, and the paths the whole folder and no less
+    for gone in ("addopts", "markers", "testpaths"):
+        kept = "\n".join(ln for ln in good.splitlines() if not ln.startswith(gone)) + "\n"
+        (tmp_path / "pyproject.toml").write_text(kept, encoding="utf-8")
+        assert census.options_that_hide(tmp_path) == [
+            f"no {gone} in pyproject.toml's pytest options"
+        ]
+    (tmp_path / "pyproject.toml").write_text(good.replace('["tests"]', "[]"), encoding="utf-8")
+    assert census.options_that_hide(tmp_path) == [
+        "testpaths is [] in pyproject.toml's pytest options, not ['tests']"
+    ]
     # and the count stops there, before it collects or reads a file
     monkeypatch.setattr(census, "options_that_hide", lambda: ["pytest.ini at the root"])
     monkeypatch.setattr(census, "collect_chosen", lambda *a: pytest.fail("it collected"))
     junit = _junit(tmp_path / "j.xml", [("tests.test_a", "test_one")])
-    args = type("Args", (), {"junit": [junit], "together": False, "tier": "fast", "only": None})
     monkeypatch.chdir(tmp_path)
-    with pytest.raises(SystemExit, match="the count is refused: pytest.ini at the root"):
-        census.cmd_ran(args)
+    # however it is asked: a shard's count, the shards together, one file's, the pace tests'
+    for together, only, tier in (
+        (False, None, "fast"),
+        (True, None, "slow"),
+        (False, [ONE], "slow"),
+        (False, None, "pace"),
+    ):
+        args = type(
+            "Args", (), {"junit": [junit], "together": together, "tier": tier, "only": only}
+        )
+        with pytest.raises(SystemExit, match="the count is refused: pytest.ini at the root"):
+            census.cmd_ran(args)
 
 
 def test_each_tier_is_chosen_by_the_words_its_workflow_runs_it_with():
@@ -517,9 +557,12 @@ def test_a_pace_runs_misses_are_said_in_the_summary_and_fail_nothing(tmp_path):
         ],
     )
     summary = tmp_path / "summary.md"
+    cut = tmp_path / "cut.xml"
+    cut.write_text("<testsuites><testsuite", encoding="utf-8")  # a file cut short
     for file, words in (
         (junit, ["2 of 3 missed", "`test_a_floor_missed`: assert 498.2 >= 580", "nothing waits"]),
         (tmp_path / "none.xml", ["wrote no junit file"]),
+        (cut, ["cannot be read"]),
     ):
         summary.write_text("", encoding="utf-8")
         said = subprocess.run(

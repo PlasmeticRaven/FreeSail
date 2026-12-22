@@ -186,32 +186,50 @@ def test_the_tests_with_a_limit_of_their_own_are_named_whole_and_given_it(tmp_pa
         if "mark.timeout" in file.read_text(encoding="utf-8") and file.name != Path(__file__).name
     ]
     assert marked == [], marked
-    # the mark as the run has it, read by a plugin of this test's own at a real collection
+    # the mark as the run has it, read by a plugin of this test's own at a real collection,
+    # each of the ways the cloud collects: alone; under a shard's setting; on workers (the
+    # reader's of 2026-12-22: a mark given only where no shard is set, or only outside a
+    # worker, passed this test, and the cloud runs neither way). The plugin writes to a
+    # file: a worker's own words do not reach the run's.
     (tmp_path / "limits_shown.py").write_text(
+        "import os\n"
         "def pytest_collection_finish(session):\n"
-        "    for item in session.items:\n"
-        "        mark = item.get_closest_marker('timeout')\n"
-        "        print('LIMIT', item.nodeid, mark.args[0] if mark else None)\n",
+        "    if session.config.pluginmanager.hasplugin('dsession'):\n"
+        "        return  # the controller of a run with workers: the workers say theirs\n"
+        "    with open(os.environ['LIMITS_SHOWN'], 'a', encoding='utf-8') as f:\n"
+        "        for item in session.items:\n"
+        "            mark = item.get_closest_marker('timeout')\n"
+        "            said = (mark.args, sorted(mark.kwargs)) if mark else None\n"
+        "            f.write(f'LIMIT {item.nodeid.split(\"@\")[0]} {said}\\n')\n",
         encoding="utf-8",
     )
-    shown = subprocess.run(
-        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"]
-        + ["-p", "limits_shown", "--slow", "--timeout", "3600", "-k", "long-passage or errand"]
-        + ["tests/test_trials_144.py"],
-        cwd=str(TESTS.parent),
-        env={**_whole_run(), "PYTHONPATH": str(tmp_path)},
-        capture_output=True,
-        text=True,
-        timeout=600,
-        check=False,
-    )
-    lines = sorted(ln for ln in shown.stdout.splitlines() if ln.startswith("LIMIT "))
-    assert lines == [
+    wanted = [
         f"LIMIT tests/{errand.replace('rules', 'fake')} None",
         f"LIMIT tests/{errand} None",
-        f"LIMIT tests/{fake} 7200.0",
-        f"LIMIT tests/{long_passage} 7200.0",
-    ], shown.stdout[-2000:]
+        f"LIMIT tests/{fake} ((7200.0,), [])",  # the seconds and nothing else: no other
+        f"LIMIT tests/{long_passage} ((7200.0,), [])",  # method, not the call alone
+    ]
+    for way, words, more in (
+        ("alone", ["--collect-only"], {}),
+        ("under a shard's setting", ["--collect-only"], {"FREESAIL_SHARD": "0/1"}),
+        # a collection alone is made by the controller; `--setup-plan` has each worker
+        # collect and then run no test's body nor any fixture
+        ("on two workers", ["--setup-plan", "-n", "2"], {}),
+    ):
+        said = tmp_path / f"limits-{len(words)}-{len(more)}.txt"
+        shown = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+            + ["-p", "limits_shown", "--slow", "--timeout", "3600", *words]
+            + ["-k", "long-passage or errand", "tests/test_trials_144.py"],
+            cwd=str(TESTS.parent),
+            env={**_whole_run(), **more, "PYTHONPATH": str(tmp_path), "LIMITS_SHOWN": str(said)},
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+        lines = sorted(set(said.read_text(encoding="utf-8").splitlines())) if said.exists() else []
+        assert lines == wanted, (way, shown.stdout[-2000:])
 
 
 def test_a_run_started_from_another_folder_finds_the_games_data(tmp_path):
@@ -226,12 +244,20 @@ def test_a_run_started_from_another_folder_finds_the_games_data(tmp_path):
     import sys
 
     root = TESTS.parent
-    for workers in ([], ["-n", "2"]):
-        junit = tmp_path / f"junit-{len(workers)}.xml"
+    # by its whole path from a folder elsewhere, and by a relative path from the tests' own
+    # folder (the reader's of 2026-12-22: with workers, a relative path ran nothing, the
+    # workers having been born at the root and handed the path as it was typed)
+    for workers, where, path in (
+        ([], tmp_path, str(TESTS / "test_boat_drawing.py")),
+        (["-n", "2"], tmp_path, str(TESTS / "test_boat_drawing.py")),
+        ([], TESTS, "test_boat_drawing.py"),
+        (["-n", "2"], TESTS, "test_boat_drawing.py"),
+    ):
+        junit = tmp_path / f"junit-{len(workers)}-{where.name}.xml"
         ran = subprocess.run(
             [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *workers]
-            + ["--junitxml", junit.name, str(TESTS / "test_boat_drawing.py")],
-            cwd=str(tmp_path),
+            + ["--junitxml", str(junit) if where == TESTS else junit.name, path],
+            cwd=str(where),
             env={**_whole_run(), "PYTHONPATH": str(root)},
             capture_output=True,
             text=True,
@@ -241,3 +267,4 @@ def test_a_run_started_from_another_folder_finds_the_games_data(tmp_path):
         assert ran.returncode == 0, ran.stdout[-3000:]
         assert "......." in ran.stdout and "F" not in ran.stdout.split("[")[0], ran.stdout
         assert junit.is_file() and not (root / junit.name).exists()
+        assert 'tests="7"' in junit.read_text(encoding="utf-8"), (workers, where)  # all seven

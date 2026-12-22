@@ -1918,6 +1918,15 @@ def options_that_hide(root: Path = ROOT) -> list[str]:
             for name in (*OPTIONS_FILES, "conftest.py")
             if name in files and f"{where}/{name}" != "tests/conftest.py"
         ]
+        # a second pyproject.toml that gives pytest options is an options file too (the
+        # reader's, 2026-12-22: `tests/pyproject.toml` narrowed a run by path and its count)
+        if "pyproject.toml" in files:
+            try:
+                below = tomllib.loads((Path(folder) / "pyproject.toml").read_text("utf-8"))
+            except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+                below = {"tool": {"pytest": "unreadable"}}
+            if "pytest" in below.get("tool", {}):
+                found.append(f"{where}/pyproject.toml gives pytest options")
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     pytest_table = project.get("tool", {}).get("pytest", {})
     found += [
@@ -2040,10 +2049,15 @@ def cmd_pace_summary(args) -> None:
     pace tests' floors are the build machine's, and a cloud runner's miss is information
     (the whole-suite workflow's pace job; the lead's ruling of 2026-12-21)."""
     junit = Path(args.junit)
-    if not junit.is_file():
+    try:
+        cases, missed = pace_summary(junit) if junit.is_file() else (None, [])
+    except ET.ParseError:
+        cases, missed = -1, []
+    if cases is None:
         lines = ["**The pace tests wrote no junit file**: they were not run."]
+    elif cases < 0:
+        lines = ["**The pace tests' junit file cannot be read** (cut short or empty)."]
     else:
-        cases, missed = pace_summary(junit)
         head = f"**The pace tests on {platform.system()}: {len(missed)} of {cases} missed.**"
         lines = [
             head,
