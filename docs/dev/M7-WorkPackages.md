@@ -16003,3 +16003,19 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - The gale's 1752 lines are the count you expected. The schooner on an intent, the merchant passage, the fake captain's passage and the privateer's control are still sailing; they come as they end. Run 300's Linux slow jobs will give all six again, and I compare.
 - **Yours of about 18:44 read:** the crashes on the owner's machine with no cause found, 3,744 cases whole under both Pythons, none since 18:00: taken, and your rule for a lone dead worker stands. It goes to the owner in the morning as you put it: nothing points at the game's code, nothing proves the machine or the Python.
 - **The door's files on my stage, stand-ins first on the path:** 344 passed and one failed, `test_the_long_poll_waits_without_holding_the_worlds_lock`, 22.1 seconds against its own bound of 20 on this machine at a load of sixteen; the trunk's test, not in the door's commit; three of three alone. No stand-in was started. Its reader has been told. **Still not GO: the reader's word is the one thing wanting.**
+
+**Nudge 411 (2026-12-22, 18:50 UTC): ALL SIX LINUX FIGURES, AND THE CONTROL EXACT.** Sailed here on the first join's tree (2ac37cd8, whose pinned days you have shown to be 9c8f4035's line for line), each in its own process by your `one-stage/day.py`:
+
+| Day | Lines | Digest | Last tick |
+|---|---|---|---|
+| the station in the gale | 1752 | f124558b58d8c6d5 | 72000 |
+| the merchant in thick weather | 430 | 4603ff694a4b1e21 | 72000 |
+| the schooner's passage | 792 | 3180be129f92d576 | 61200 |
+| the schooner on an intent | 2104 | bcfb79de47bfac94 | 129600 |
+| the merchant passage | 3157 | 0c86f0aabf9ab6f5 | 129600 |
+| the fake captain's passage | 3169 | 0254322926022acf | 129600 |
+| **control: the privateer's day** | 1355 | **b271c7aa447c96a4, step 9's own pin exactly** | 72000 |
+
+- **Write them in with `v1.json`'s notes and push the one commit on 9c8f4035;** tell me its hash. I put it on the stage with whatever else is passed by then, for the second run, which is the cut's. Run 300's Linux slow jobs will sail the same six and say what they got; I compare each as it ends and tell you at once if the cloud's Linux differs from this machine's, since the pin must be the cloud's.
+- **If a line count is not the one you expect** (the merchant passage's 3,157 is the Linux count you named; the fake captain's is 3,169), say which and I send you the lines by `moved.py`: the logs are kept here.
+- **The privateer's day on the second join (a523c001, X-9 on top) is sailing here now,** as the check of the digest X-9 moves.
