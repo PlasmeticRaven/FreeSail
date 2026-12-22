@@ -69,7 +69,7 @@ WATCH = """() => {
       facing, heel,
       orbit: o.orbit ? {tilt: o.orbit.tilt, zoom: o.orbit.zoom} : null,
       light: o.light ? Array.from(o.light) : null, shadow: o.shadow, lanterns: o.lanterns,
-      haze: o.haze || 0,
+      haze: o.haze || 0, waves: !!o.waves,
       lamps: made && made.light ? made.light.lamps.length : null,
       hullLight: made ? made.mesh.hullLight : null, made: !!made,
       served: window.FreeSailApp.state.snapshot.sun,
@@ -517,8 +517,9 @@ LOOP_SHARE_LEAST = 0.5  # the share of the browser's animation frames the loop d
 
 
 def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_browser, tmp_path):
-    """The clock's audit for step 3 (the pilot's V-g18, as a test): the one thing that moves on
-    the game's clock is the sun as it eases. Held, every frame draws the same sun, to the bit.
+    """The clock's audit for step 3 (the pilot's V-g18, as a test), of the sun as it eases; the
+    later steps' own tests hold what else moves on the game's clock (the smoke, the cloth, the
+    seaway). Held, every frame draws the same sun, to the bit.
     Running at sixty times, a game minute a second, every sun drawn lies between the suns the
     game served it from, and never past the last served (the lead's ruling, nudge 237); and it
     moves. The page's own loop draws it between the snapshots, not the snapshots alone: while
@@ -572,7 +573,7 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
     assert loop >= LOOP_SHARE_LEAST * passed, standing
 
 
-# The harbour's view table (step 3b): each part step 3 built, set off in the settings file and
+# The harbour's view table (step 3b): each part of the view, set off in the settings file and
 # read by the page when it opens, under the address switches. Each later step adds its part to
 # `PARTS_BUILT` and to these tests.
 PARTS_BUILT = (
@@ -585,9 +586,10 @@ PARTS_BUILT = (
     "cloth",
     "ships",
     "coast",
+    "seaway",
 )
-# hashes B's and C's parts (steps 4 to 7) as the page holds them, by their switches' names
-B_PARTS = ("flash", "smoke", "cloth", "ships", "coast")
+# hashes B's, C's and D's parts (steps 4 to 8) as the page holds them, by their switches' names
+B_PARTS = ("flash", "smoke", "cloth", "ships", "coast", "sea")
 SETTINGS_READ = "() => window.FreeSailApp.parts() !== null"
 
 
@@ -617,6 +619,7 @@ def _drawn(gl_browser: Any, gl_game: Any, query: str = "") -> dict[str, Any]:
             "lanterns": lit["lanterns"],
             "hull": last["hullLight"],
             "aback": opts[-1]["aback"],
+            "waves": last["waves"],
             "parts": pg.evaluate("() => window.FreeSailApp.parts()"),
             "b": {
                 k: v
@@ -641,6 +644,7 @@ def test_each_part_step_3_built_is_drawn_as_its_setting_says(
         "lanterns": "stern lantern",
         "hull": "flat",
         "aback": True,
+        "waves": True,
         "parts": {
             "light": True,
             "shadows": True,
@@ -653,18 +657,19 @@ def test_each_part_step_3_built_is_drawn_as_its_setting_says(
             "coast": True,
             "seaway": True,
         },
-        "b": {"flash": True, "smoke": True, "cloth": True, "ships": True, "coast": True},
+        "b": dict.fromkeys(B_PARTS, True),
     }
     _view_settings(
         tmp_path, monkeypatch, {**dict.fromkeys(PARTS_BUILT, False), "hull_light": "smooth"}
     )
     got = _drawn(gl_browser, gl_game)
-    assert {k: got[k] for k in ("light", "shadow", "lanterns", "hull", "aback")} == {
+    assert {k: got[k] for k in ("light", "shadow", "lanterns", "hull", "aback", "waves")} == {
         "light": False,
         "shadow": False,
         "lanterns": None,
         "hull": "smooth",
         "aback": False,
+        "waves": False,
     }
     assert got["b"] == dict.fromkeys(B_PARTS, False)
 
@@ -682,7 +687,7 @@ def test_an_address_switch_wins_over_the_setting_on_over_off_and_off_over_on(
         {"light": False, "lanterns": False, "smoke": False, "hull_light": "smooth"},
     )
     got = _drawn(gl_browser, gl_game, "&light=1&shadow=0&lanterns=stern&hull=flat&smoke=1&flash=0")
-    assert got["b"] == {"flash": False, "smoke": True, "cloth": True, "ships": True, "coast": True}
+    assert got["b"] == {**dict.fromkeys(B_PARTS, True), "flash": False}
     assert (got["light"], got["shadow"], got["lanterns"], got["hull"]) == (
         True,
         False,
@@ -703,24 +708,28 @@ def test_an_address_switch_draws_the_shadows_and_the_press_set_off(
     assert (on["shadow"], on["aback"]) == (True, True)
 
 
-def test_a_setting_for_a_part_not_yet_built_is_read_and_changes_nothing(
+def test_the_seaways_setting_takes_the_sea_off_and_nothing_else(
     gl_browser, gl_game, tmp_path, monkeypatch
 ):
-    """The part a later step builds (the seaway; hashes B and C have built the flashes, the
-    smoke, the flags as cloth, the ships in sight and the coast) set off is read by the page,
-    and nothing it draws changes (nudge 208)."""
-    later = ["seaway"]
-    _view_settings(tmp_path, monkeypatch, dict.fromkeys(later, False))
-    got = _drawn(gl_browser, gl_game)
-    assert [p for p, on in got["parts"].items() if not on] == later
-    assert got["b"] == dict.fromkeys(B_PARTS, True)
-    assert {k: got[k] for k in ("light", "shadow", "lanterns", "hull", "aback")} == {
-        "light": True,
-        "shadow": True,
-        "lanterns": "stern lantern",
-        "hull": "flat",
-        "aback": True,
-    }
+    """The seaway set off in the harbour's settings (step 8): the waves of the served sea run in
+    the orbit's water with it on, and none with it off; every other part is drawn as it was, and
+    `&sea=1` wins over the setting for that page. While the seaway was still to be built, this
+    test held that its setting was read and changed nothing (nudge 208). No part of the view's
+    table waits for its step now, and one that did would be missed here."""
+    from freesail.settings import VIEW_PARTS
+
+    assert set(PARTS_BUILT) == set(VIEW_PARTS)
+    monkeypatch.setenv("FREESAIL_SETTINGS", str(tmp_path / "none" / "settings.yaml"))
+    on = _drawn(gl_browser, gl_game)
+    assert on["waves"] and on["b"] == dict.fromkeys(B_PARTS, True)
+    _view_settings(tmp_path, monkeypatch, {"seaway": False})
+    off = _drawn(gl_browser, gl_game)
+    assert [p for p, set_on in off["parts"].items() if not set_on] == ["seaway"]
+    assert not off["waves"] and off["b"] == {**dict.fromkeys(B_PARTS, True), "sea": False}
+    seen = ("light", "shadow", "lanterns", "hull", "aback")
+    assert {k: off[k] for k in seen} == {k: on[k] for k in seen}
+    back = _drawn(gl_browser, gl_game, "&sea=1")
+    assert back["waves"] and back["b"] == on["b"]
 
 
 # what the view is handed of the coast at each draw (step 7)

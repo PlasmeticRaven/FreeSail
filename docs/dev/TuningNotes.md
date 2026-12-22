@@ -47856,6 +47856,15 @@ finds nobody. A far ship, whose guns the game does not work, is heard as her sig
   and a hull:* its blocks are kept already and a page's ask is read outside the lock. *Another
   ship's range in whole metres:* she is drawn where she lies, so the picture tells her range as
   closely as the figure does, and near ones would move in steps.
+- **A test of the view that held nothing true, mended in its place.** In
+  `tests/test_ship_gl_frame.py` one test held that the seaway's setting "changes nothing", the
+  seaway being still to build. Step 8 built it, the setting takes it off, and no test held that:
+  the old one passed only because its list of parts left the sea out. It is
+  `test_the_seaways_setting_takes_the_sea_off_and_nothing_else` now, and the parts' table has the
+  sea. Old: the setting read, five parts and the light unchanged. New: the waves drawn with it on
+  and none with it off, all else unchanged, `&sea=1` over it, and no part of the table without
+  its test. Planted, each caught: the setting not read; the address's switch not over it; the sea
+  drawn whatever it says; no waves at all.
 - **No pin has moved.** The captains' trials (8) and the gate days (10: the day under systems
   alone, 5B's passage, the thick, the schooner, 5C's passage and cruise, truth 77's two, 6A's
   intent and truth 78) stand on the pins of 2ae7b70e.
