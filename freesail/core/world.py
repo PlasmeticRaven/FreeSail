@@ -18,6 +18,7 @@ from typing import Any
 
 from freesail import units
 from freesail.core import acts
+from freesail.core import fault as fault_mod
 from freesail.core.clock import TICK_SECONDS as TICK_S
 from freesail.core.clock import Clock
 from freesail.core.events import STATION_ACTORS, Event, Log, Severity
@@ -447,7 +448,8 @@ RULE_ACTOR_PREFIXES = (STANDING_ACTOR_PREFIX, CAPTAIN_RULE_PREFIX)
 # result, and the console and the browser show it to the player who asked.
 # A person's own needs (package 54: `eat`, `drink`, `sleep`, `how am I`) are answered to
 # him the same way: the needs show only to the person stationed, never in the log.
-UNLOGGED_KINDS = frozenset({"query.slate", "director.answer", "needs.answer"})
+# An order to a game whose clock is stopped by a fault is answered so too (`core.fault`).
+UNLOGGED_KINDS = frozenset({"query.slate", "director.answer", "needs.answer", fault_mod.HELD_KIND})
 # The keys of an order's result that the World reads and takes out before the line is written
 # (package 100): the order's words as the log says them, and the lines after its own.
 ORDER_AS_SAID = "order_as_said"
@@ -572,6 +574,9 @@ class World:
     # and replayed without a word. None as the class default: a checkpoint from before
     # the stamp loads with it and is given [None, this build].
     played_under: list[Any] | None = None
+    # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
+    # raised; None while every tick was whole. No save and no checkpoint holds one.
+    fault: fault_mod.Fault | None = None
     # Package 60 (docs/design/Design-ShipBought.md §2): the id of the player's ship once he
     # has taken command of another than the game's first hull (`world.command.take_up`);
     # None, the first hull, until then and in every save and checkpoint from before.
@@ -704,6 +709,7 @@ class World:
         (a `ValueError`) for a ship not on the sea or one with no captain of her own."""
         from freesail.world.orders import WorldOrderError, hull_named
 
+        self._refuse_if_stopped()
         key = " ".join(str(words).split()).strip('"').lower()
         if key in ("nobody", "none", "no ship", "no one", "unfollow", "the view"):
             # the observer's world (package 82, item 1): the view given back
@@ -788,6 +794,7 @@ class World:
         the chart has not got."""
         from freesail.world.geo import format_position, parse_position
 
+        self._refuse_if_stopped()
         if not self.observed:
             raise ValueError(
                 "The view is the ship's: there is a ship of the player's in this world "
@@ -1822,6 +1829,8 @@ class World:
         acts; a replay by the transcript gives it again through the tool), never an
         input, as a station's orders to the ship are."""
         text = " ".join(str(text).split())
+        if self.fault is not None:
+            return fault_mod.refused(self, text, "driver")  # as an order to the ship is
         if acts.capturing(self):
             acts.record(
                 self, acts.acting_station(self), "world_order", {"text": text, "source": source}
@@ -2281,6 +2290,8 @@ class World:
         (package 84, steps 4 and 6) the plan layer's (`crews.submit_far`: the far orders on
         her body, the acts that want no physics through the grammar, the rest refused)."""
         own = self.own
+        if self.fault is not None:
+            return fault_mod.refused(self, text, actor)  # a tick left part-way: no order
         if not self.is_followed and not getattr(own, "awake", True):
             from freesail.world.crews import submit_far
 
@@ -2664,11 +2675,34 @@ class World:
             self._tick_weather()
 
     def tick(self) -> None:
-        """Advance the world by one game second: the shared parts for the followed hull
-        (the clock, the world orders, the far bodies and the other hulls' ticks within them,
-        the ports' jobs, the seats' budgets), and the hull's own for whichever hull is
-        current (package 84, step 6: another hull's tick is this method run with her
-        current, from `Vessels.tick_crews`, in the order a crewed World's ran)."""
+        """Advance the world by one game second, whole or not at all (`core.fault`): where
+        the second raises, the clock is stopped for good, the second is out of the record,
+        and the error goes on up to whoever ran it; a stopped clock raises
+        `fault.ClockStopped`. Another hull's tick (package 84, step 6: this method run with
+        her current, from `Vessels.tick_crews`) is a part of the followed hull's second."""
+        if not self.is_followed:
+            self._second()
+            return
+        if self.fault is not None:
+            raise fault_mod.ClockStopped(fault_mod.player_words(self.fault))
+        kept, hulls = self.clock.tick, tuple(self.__dict__.get("hulls") or ())
+        try:
+            self._second()
+        except BaseException as e:  # an interrupt leaves the second as much undone
+            fault_mod.stopped(self, e, kept, hulls)
+            raise
+
+    def _refuse_if_stopped(self) -> None:
+        """A driver's line that moves the game's eye, refused in words (a `ValueError`) while
+        the clock is stopped by a fault."""
+        if self.fault is not None:
+            raise ValueError(fault_mod.player_words(self.fault))
+
+    def _second(self) -> None:
+        """One game second: the shared parts for the followed hull (the clock, the world
+        orders, the far bodies and the other hulls' ticks within them, the ports' jobs, the
+        seats' budgets), and the hull's own for whichever hull is current (package 84, step
+        6: another hull's, in the order a crewed World's ran)."""
         followed = self.is_followed
         if followed:
             self.clock.advance()
@@ -3041,18 +3075,27 @@ class World:
 
         out = []
         for hull, h in harnesses_of(self):
+            if self.fault is not None and int(h.agent.stationed_tick or 0) > self.fault.kept:
+                continue  # seated within the second that is out of the record
             seated = getattr(h, "seated_on", None) or str(getattr(hull, "id", "") or "")
             if seated == str(hull_id):
                 out.append(h)
         return out
 
+    def _other_hulls(self) -> list[tuple[str, Any]]:
+        """The hulls a save writes blocks for, by id: each but the game's first, and none that
+        was made within a second that is out of the record (`core.fault`)."""
+        own, fault = self.__dict__.get("_own"), self.fault
+        return [
+            (str(hid), hull)
+            for hid, hull in list((self.__dict__.get("hulls") or {}).items())
+            if hull is not own and (fault is None or hid in fault.hulls)
+        ]
+
     def _hull_blocks(self) -> list[dict[str, Any]]:
-        own = self.__dict__.get("_own")
         out: list[dict[str, Any]] = []
-        for hid, hull in list((self.__dict__.get("hulls") or {}).items()):
-            if hull is own:
-                continue
-            agents = self._agents_seated_on(str(hid))
+        for hid, hull in self._other_hulls():
+            agents = self._agents_seated_on(hid)
             journals = hull.__dict__.get("agent_journals") or {}
             if not agents and not journals:
                 continue
@@ -3060,7 +3103,7 @@ class World:
             stations = hull.__dict__.get("stations")
             out.append(
                 {
-                    "id": str(hid),
+                    "id": hid,
                     # her name, for the loader to name her by where a replay does not make
                     # her (package 138, its third pass)
                     **({"name": n} if (n := _hull_ship_name(hull)) else {}),
@@ -3077,10 +3120,9 @@ class World:
     def _hull_logs(self) -> list[dict[str, Any]]:
         """The log checks of each hull the World holds apart from the game's first that
         `_hull_blocks` writes no block for (package 138, its third pass)."""
-        own = self.__dict__.get("_own")
         out: list[dict[str, Any]] = []
-        for hid, hull in list((self.__dict__.get("hulls") or {}).items()):
-            if hull is own or self._agents_seated_on(str(hid)):
+        for hid, hull in self._other_hulls():
+            if self._agents_seated_on(hid):
                 continue
             if hull.__dict__.get("agent_journals"):
                 continue
@@ -3088,7 +3130,7 @@ class World:
             if log is None:
                 continue  # an empty log too: her replay's lines are checked against none
             named = {"name": n} if (n := _hull_ship_name(hull)) else {}
-            out.append({"id": str(hid), **named, **log_checks(log, self.clock.tick)})
+            out.append({"id": hid, **named, **log_checks(log, self.clock.tick)})
         return out
 
     def _director_block(self) -> dict[str, Any]:

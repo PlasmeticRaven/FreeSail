@@ -73,11 +73,13 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from freesail import units
 from freesail.agents.seat import seat_player
 from freesail.api import queries
+from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
 from freesail.core.events import Event, RollupView, Severity, Shown, for_the_record
 from freesail.core.world import UNLOGGED_KINDS, Scenario, World
@@ -464,7 +466,92 @@ def restore_python_rules(world: World, data: dict) -> None:
     restore_absent(world, data.get("standing_orders", []))
 
 
-class Console:
+# What a driver still takes while a fault in the game has its clock stopped (`core.fault`):
+# its own words that move nothing in the world. Every other line is answered with the fault's.
+STOPPED_TAKES = frozenset(
+    {"quit", "exit", "help", "hold", "state", "log", "save", "replay", *SPEED_WORDS}
+)
+
+
+class FaultKeeper:
+    """What a driver does when its clock meets a fault (carried fault 205; `core.fault`), the
+    browser's (`ui.server.Driver`) and the console's alike: the clock held, the fault written
+    beside the saves and said on the driver's own window, the player told, every station told.
+    The driver gives its `world`, `running`, the folder (`_fault_folder`), its way of saying
+    a path (`_fault_place`), of telling the player (`_say_fault`) and its window
+    (`_say_on_window`)."""
+
+    world: World
+    running: bool
+    lock: Any
+    # what holds the clock now, and the words of it; None while nothing does
+    fault: fault_mod.Fault | None = None
+    fault_words: str = ""
+
+    def _fault_folder(self) -> Path:
+        raise NotImplementedError
+
+    def _fault_place(self, path: Path) -> str:
+        return str(path)
+
+    def _say_fault(self) -> None:
+        raise NotImplementedError
+
+    def _say_on_window(self, text: str) -> None:
+        raise NotImplementedError
+
+    def _tick_owed(self, owed: float, period: float) -> float:
+        raise NotImplementedError
+
+    def _round(self, owed: float, period: float) -> float:
+        """One round of the clock, which nothing that raises in it ends: before the guard the
+        clock's thread died of the first error, and the game stood without a word."""
+        try:
+            return self._tick_owed(owed, period)
+        except Exception as e:  # noqa: BLE001
+            with self.lock:
+                self._held_by(e)
+            return 0.0
+
+    def _held_by(self, error: BaseException) -> None:
+        """The clock's round raised: a tick, which left the world part-way (the World keeps
+        that fault, and never ticks again), or the driver's own part of the round between two
+        ticks, which left it whole. The same fault met again while it holds the clock is not
+        said again."""
+        self.running = False
+        fault = self.world.fault or fault_mod.between(self.world, error)
+        now = self.fault
+        if now is not None and (now.part_way, now.error) == (fault.part_way, fault.error):
+            return
+        path = fault_mod.written(self.world, fault, self._fault_folder())
+        self.fault_words = fault_mod.player_words(
+            fault, self._fault_place(path) if path is not None else ""
+        )
+        self.fault = fault  # last, so that whoever sees it has its words
+        if path is None:
+            print(fault.trace, file=sys.stderr, flush=True)  # nowhere else to keep it
+        self._say_on_window(f"FreeSail: {self.fault_words}")
+        for say in (self._tell_stations, self._say_fault):
+            try:
+                say()  # each told whatever the broken second makes of telling the other
+            except Exception as e:  # noqa: BLE001
+                print(f"FreeSail: the fault could not be said ({e}).", file=sys.stderr)
+
+    def _tell_stations(self) -> None:
+        if self._stopped():
+            fault_mod.tell_stations(self.world)
+
+    def _stopped(self) -> bool:
+        """Whether a tick left the world part-way: nothing runs and no order is taken."""
+        return self.world.fault is not None
+
+    def _let_go_of_fault(self) -> None:
+        """The clock run again, or another game taken up: a fault between two ticks is past."""
+        if not self._stopped():
+            self.fault, self.fault_words = None, ""
+
+
+class Console(FaultKeeper):
     def __init__(
         self,
         world: World,
@@ -627,6 +714,9 @@ class Console:
             return True
         words = line.split()
         cmd, args = words[0].lower(), words[1:]
+        if self._stopped() and cmd not in STOPPED_TAKES:
+            self._say_fault()  # the clock stopped by a fault: no tick, no order
+            return True
         if cmd == "quit" or cmd == "exit":
             return False
         if cmd == "help":
@@ -639,6 +729,7 @@ class Console:
         elif cmd == "go" and not args:
             # `go` alone runs the clock; `go below`, `go ashore`, `go to the gunroom` are the
             # person's own moves (package 53), orders to the ship like any other
+            self._let_go_of_fault()
             self.running = True
             self._print(f"Clock running at {self.compression:g}x.")
         elif cmd in SPEED_WORDS and (not args or _is_number(args[0])):
@@ -653,7 +744,9 @@ class Console:
             n = int(args[0]) if args else 1
             self.running = False
             done = self._run(n)
-            if done < n:
+            if self._stopped():
+                pass  # said as it stopped
+            elif done < n:
                 self._print(
                     f"Advanced {done} ticks to {self.world.clock.stamp()}; the clock waits for "
                     f"{self.held_for()} (--lockstep)."
@@ -746,7 +839,8 @@ class Console:
                 self._print("Say 'save somewhere.json'.")
             else:
                 p = replay_mod.save_to_file(self.world, args[0])
-                self._print(f"Saved to {p} at tick {self.world.clock.tick}.")
+                kept = fault_mod.saved_words(self.world)  # a stopped game's last whole second
+                self._print(f"Saved to {p} at tick {self.world.clock.tick}.{kept}")
         elif cmd == "replay":
             anyway = REPLAY_ANYWAY_FLAG in args
             paths = [a for a in args if a != REPLAY_ANYWAY_FLAG]
@@ -848,6 +942,7 @@ class Console:
         from freesail.api.session import ship_factory
 
         self.world = replay_mod.replay(data, ship_factory, road=report.road)
+        self._let_go_of_fault()
         # where the replay parted from the play, said here as at every load (package 138)
         report.words += replay_mod.after_replay_words(data, report, self.world)
         if self.desk is not None:
@@ -880,7 +975,7 @@ class Console:
                             return
             except queue.Empty:
                 pass
-            owed = self._tick_owed(owed, period)
+            owed = self._round(owed, period)
             time.sleep(period)
 
     def held_for(self) -> str | None:
@@ -892,11 +987,16 @@ class Console:
 
     def _run(self, n: int) -> int:
         """Run up to n ticks; in lockstep, stop where a door has the floor; on an alarm,
-        stop and ease the compression. Returns how many ran."""
+        stop and ease the compression; at a tick that raises, stop for good (`_held_by`).
+        Returns how many ran."""
         for k in range(n):
             if self.held_for() is not None:
                 return k
-            self.world.tick()
+            try:
+                self.world.tick()
+            except Exception as e:  # noqa: BLE001  (kept, written and said)
+                self._held_by(e)
+                return k
             self._follow_log()
             if self._alarm is not None:
                 self._ease()
@@ -974,8 +1074,19 @@ class Console:
         period = 0.1
         owed = 0.0
         while not self._stop.is_set():
-            owed = self._tick_owed(owed, period)
+            owed = self._round(owed, period)
             time.sleep(period)
+
+    def _fault_folder(self) -> Path:
+        """Beside the saves: the desk's place for them, else the working directory, where
+        the console's own go (`agent_save_path`)."""
+        return Path(self.desk.saves_dir) if self.desk is not None else Path()
+
+    def _say_fault(self) -> None:
+        self._print(self.fault_words)
+
+    def _say_on_window(self, text: str) -> None:
+        pass  # the console's window is the player's: `_say_fault` says it there
 
     def run_interactive(self) -> None:
         """A real terminal: the clock runs in a thread; the prompt owns the screen.

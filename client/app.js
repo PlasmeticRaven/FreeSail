@@ -935,6 +935,18 @@
     });
     var ease = $("opt-ease-on-station");
     if (ease && document.activeElement !== ease) ease.checked = !!d.ease_on_station;
+    faultBand(d.fault);
+  }
+
+  /** The clock held by a fault in the game: the server's words in a band above the page while
+   *  it holds; stopped for good (a second left half done), the clock's two buttons with it. */
+  function faultBand(fault) {
+    var band = $("clock-fault"), words = fault ? fault.words : "", stopped = !!(fault && fault.stopped);
+    if (!band) return;
+    if (band.textContent !== words) band.textContent = words;
+    band.hidden = !words;
+    $("btn-go").disabled = stopped;
+    $("btn-tick").disabled = stopped;
   }
 
   // -- the server ------------------------------------------------------------------

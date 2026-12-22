@@ -99,7 +99,10 @@ ticks the world `compression` times per real second, and every use of the
 world from a request goes through the same lock. Websocket clients are fed
 through per-connection asyncio queues; the clock thread hands messages to
 the event loop with `call_soon_threadsafe`, so the simulation never waits
-on a socket.
+on a socket. Nothing that raises in a round of that thread ends it (carried fault
+205; `core.fault`, `console.FaultKeeper`): the clock is held, the fault written beside
+the saves, and its words sent as a line and kept in the snapshot's `driver.fault`
+({words, stopped}), which the page keeps above itself while it holds.
 """
 
 from __future__ import annotations
@@ -123,6 +126,7 @@ from fastapi.staticfiles import StaticFiles
 from freesail import units
 from freesail.agents.agent import DIRECTOR
 from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
+from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
 from freesail.core.events import (
     Event,
@@ -150,6 +154,7 @@ from freesail.ui.console import (
     SPEED_WORDS,
     UNTIL_FLAG,
     UNTIL_HELP,
+    FaultKeeper,
     Pace,
     aboard_ship,
     book_words,
@@ -251,7 +256,7 @@ def _refuse_follow(_words: str) -> Event:
     raise ValueError(FOLLOW_REFUSED)
 
 
-class Driver:
+class Driver(FaultKeeper):
     """Hold, go, compression and tick, around one world, with a lock.
 
     The clock thread and every request share `lock`. Listeners receive
@@ -298,6 +303,8 @@ class Driver:
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._ticks_since_snapshot = 0
+        # the last snapshot served, for a world a fault has left not to be read (`core.fault`)
+        self._last_snapshot: dict[str, Any] | None = None
         self._replace_hooks: list[Callable[[World, World], None]] = []  # `replace_world`
         # called by the clock every period, running or not (package 67: the harbour starts
         # and stops the director's seats' doors)
@@ -425,6 +432,8 @@ class Driver:
         if self.lockstep:  # the clock waits for a door that has the floor
             out["lockstep"] = True
             out["waiting_for"] = self.held_for()
+        if self.fault is not None:  # the clock held by a fault in the game (`core.fault`)
+            out["fault"] = {"words": self.fault_words, "stopped": self._stopped()}
         # the pace (package 41): the rule, the rate now and the samples open
         out["pace"] = self.pace.state(self.compression)
         # the hull the drivers follow (package 84, step 10; 82's §11)
@@ -473,11 +482,30 @@ class Driver:
 
     def snapshot(self) -> dict[str, Any]:
         with self.lock:
-            snap = queries.snapshot(self.world)
-            if self.desk is not None:
-                snap["agents"] = self.desk.stations()
-            snap["driver"] = self.state()
-            return sail_keys.served(self.world, snap)  # each vessel by her key (fault 127)
+            try:
+                snap = queries.snapshot(self.world)
+                if self.desk is not None:
+                    snap["agents"] = self.desk.stations()
+                snap["driver"] = self.state()
+                # each vessel by her key (fault 127)
+                self._last_snapshot = sail_keys.served(self.world, snap)
+            except Exception:
+                if not self._stopped() or self._last_snapshot is None:
+                    raise
+                # a world left part-way through a tick may not be read as she stands: the last
+                # the pages were sent, with the clock's own state as it is now
+                self._last_snapshot = {**self._last_snapshot, "driver": self.state()}
+            return self._last_snapshot
+
+    def ship_drawn(self) -> dict[str, Any] | None:
+        """The followed hull's drawing (`ship_drawing`), or none of a world a fault left
+        part-way through a tick that cannot be read for one: the page opens all the same."""
+        try:
+            return ship_drawing(self.world)
+        except Exception:
+            if not self._stopped():
+                raise
+            return None
 
     def emit_snapshot(self) -> None:
         self._ticks_since_snapshot = 0
@@ -498,6 +526,10 @@ class Driver:
 
     def go(self) -> None:
         with self.lock:
+            if self._stopped():
+                self._say_fault()  # a tick was left part-way: the clock goes on no more
+                return
+            self._let_go_of_fault()
             self.running = True
             self.emit_snapshot()
 
@@ -617,11 +649,16 @@ class Driver:
         """Advance n ticks now, then hold."""
         with self.lock:
             self.running = False
+            if self._stopped():
+                self._say_fault()
+                return
             self._run_ticks(max(0, int(n)))
             self.emit_snapshot()
 
     def submit(self, text: str) -> Event:
         with self.lock:
+            if self._stopped() and str(text).split()[:1] not in (["save"], ["state"]):
+                return self._say_fault()  # no order to a world left part-way through a tick
             asked = self._console_query(text)
             if asked is not None:
                 # the console's own queries (package 45c, the owner's interview of
@@ -853,7 +890,7 @@ class Driver:
             "notable",
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
-            f"{self.world.log.digest()[:16]}.",
+            f"{self.world.log.digest()[:16]}.{fault_mod.saved_words(self.world)}",
             data={"path": str(p), "tick": self.world.clock.tick},
         )
         self._mark_kept("saved")
@@ -908,6 +945,8 @@ class Driver:
         """`read the standing orders from BOOK`: a book by its name or by a path in the
         server's folders (package 115, part A: `Places.book`); a path out of them is refused
         before it is opened, so nothing of it is read or given back."""
+        if self._stopped():
+            return self._say_fault()
         try:
             if not path:
                 raise OSError(2, "Say which book", path)
@@ -942,7 +981,11 @@ class Driver:
         for _ in range(n):
             if self.held_for() is not None:
                 break  # lockstep: the World waits for the door that has the floor
-            self.world.tick()
+            try:
+                self.world.tick()
+            except Exception as e:  # noqa: BLE001  (kept, written and said)
+                self._held_by(e)
+                break
             self._follow_log()
             self._ticks_since_snapshot += 1
             if self._alarm is not None:
@@ -978,8 +1021,35 @@ class Driver:
         period = 0.1
         owed = 0.0
         while not self._stop.is_set():
-            owed = self._tick_owed(owed, period)
+            owed = self._round(owed, period)
             time.sleep(period)
+
+    # -- the clock held by a fault (`core.fault`; `console.FaultKeeper`) ----------------
+
+    def _fault_folder(self) -> Path:
+        return self.places.saves
+
+    def _fault_place(self, path: Path) -> str:
+        return shown_place(path)
+
+    def _say_fault(self) -> Event:
+        """The fault's words to the pages: a line of the driver's to each log pane, never the
+        game's log, and the state that keeps them above the page while the fault holds."""
+        told = Event(
+            tick=self.world.clock.tick,
+            ship_time=self.world.clock.ship_time,
+            severity=Severity.URGENT,
+            kind=fault_mod.HELD_KIND,
+            text=self.fault_words,
+            actor="driver",
+            data={},
+        )
+        self._emit({"type": "event", "event": event_dict(told)})
+        self.emit_snapshot()
+        return told
+
+    def _say_on_window(self, text: str) -> None:
+        say_to_terminal(text)
 
     def start(self) -> None:
         if self._thread is None:
@@ -1020,6 +1090,8 @@ class Driver:
             director_mod.unlisten(old, self._on_channel)
             director_mod.listen(world, self._on_channel)
             self.world = world
+            self._let_go_of_fault()  # the old game's, with the old game
+            self._last_snapshot = None
             desk = getattr(self, "desk", None)
             if desk is not None:
                 desk.mark(world)  # its default saver (package 117)
@@ -1736,7 +1808,7 @@ def create_app(
         with driver.lock:
             hello = {
                 "type": "hello",
-                "ship": ship_drawing(driver.world),
+                "ship": driver.ship_drawn(),
                 "snapshot": driver.snapshot(),
                 "log": driver.shown_log(500),
                 # the player's pencil on the chart (package 37n), for the chart alone

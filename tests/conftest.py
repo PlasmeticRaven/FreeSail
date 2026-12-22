@@ -153,6 +153,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # worlds of crewed ships made)
         "test_window_and_never_a_hand.py::"
         "test_a_game_watched_throughout_is_the_game_nobody_looks_at[encounter]",
+        # package 135, step 9 (carried fault 205): a crewed ship's part of a tick raises (10 s,
+        # her world's making the most of it)
+        "test_clock_fault.py::test_a_tick_that_raises_in_another_ships_part_holds_the_whole_game",
         # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
         # given in two seas alike but for the ships' names (42 s)
         "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",
