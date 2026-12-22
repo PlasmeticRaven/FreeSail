@@ -1644,8 +1644,8 @@ def port_course(world: Any, vessel: Any, port: Any, via: str = "") -> list[tuple
     if crossing:
         way = f" via {via}" if via else ""
         raise ValueError(
-            f"the course for {port.name}{way} by the tracks {crossing}; give the way by marks "
-            f"('shape a course for {port.name} via <a headland or a position>')"
+            f"the course for {port.name}{way} by the tracks {crossing}; give the way by marks: "
+            "say 'via' and a headland or a position"
         )
     return plan
 

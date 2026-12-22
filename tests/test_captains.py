@@ -20,7 +20,7 @@ from freesail.standing import grammar as standing
 from freesail.world import captains as C
 from freesail.world.geo import Position, destination
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
-from freesail.world.ships import Vessel, land_crossing, vessel_from_spec
+from freesail.world.ships import Vessel, land_crossing, port_course, vessel_from_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 INTENT = "data/scenarios/merchant-intent.yaml"
@@ -360,6 +360,21 @@ def test_fault_170_a_ship_in_a_ports_water_goes_out_by_the_ports_own_track():
     planner = C.Planner(w)
     assert planner.port_of_the_water(x.position).id == "falmouth"
     assert planner.port_of_the_water(Position(49.9, -5.3)) is None
+
+
+def test_fault_170_a_course_shaped_across_the_land_is_refused_in_words_and_not_by_a_form():
+    """The order `shape a course for Dartmouth` to a ship at far detail, across the Bolt Tail:
+    refused as her captain's plan is, and what serves said in words. OLD: "('shape a course
+    for Dartmouth via <a headland or a position>')"."""
+    w, v = _hope_off_the_lizard()
+    with pytest.raises(ValueError) as said:
+        port_course(w, v, w.dealings.ports["dartmouth"])
+    assert re.fullmatch(
+        r"the course for Dartmouth by the tracks crosses the land on the leg to .+; give the way "
+        r"by marks: say 'via' and a headland or a position",
+        str(said.value),
+    )
+    assert port_course(w, v, w.dealings.ports["dartmouth"], "Start Point")
 
 
 def test_fault_170_a_far_captain_never_sails_a_plan_across_the_land():
