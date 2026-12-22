@@ -222,6 +222,84 @@ def test_the_near_land_stands_when_a_harbours_piece_comes_within_reach(place, ru
     assert _same_ground(before, after, 12_000.0) > 4_000
 
 
+def test_the_coasts_land_is_plays_own():
+    """The 3" layer's window is read by its whole arrays; which cells are land is play's own test at
+    their centres by the finest level built there (`Chart.elevation_at`), as the window's reader
+    has it. By the 3" level's cells alone, 535 of the 147,456 cells about Plymouth were land in the
+    one and water in the other. A cell the two still read apart stands at the datum to a tenth of a
+    millimetre, by the last figure of a sum."""
+    from freesail.world.chart import load_chart
+
+    size = V.BLOCK
+    for region, (lat, lon) in (
+        ("channel-west", (50.3558, -4.1535)),
+        ("mediterranean-west", OFF_CARTAGENA),
+    ):
+        chart = load_chart(region)
+        br, bc = int((lat + 90.0) * 1200.0) // size, int((lon + 180.0) * 1200.0) // size
+        for r0, c0 in ((br * size, bc * size), ((br + 1) * size, bc * size)):
+            window = (r0, r0 + size, c0, c0 + size)
+            level = V._level_of(chart, 3.0)
+            land = V._land_of_the_chart(chart, level, *window)
+            play = chart.land_heights_window("2", *window).land
+            assert 0 < land.sum() < land.size
+            for i, j in zip(*np.nonzero(land != play), strict=True):
+                there = Position((r0 + i + 0.5) / 1200.0 - 90.0, (c0 + j + 0.5) / 1200.0 - 180.0)
+                assert abs(chart.elevation_at(there)) < 1e-4, there
+
+
+def test_land_raised_in_the_finer_level_alone_is_never_open_sea(monkeypatch):
+    """The lead's nudge 305: a small island may be land in a harbour's finer cells and water still
+    in the 3" ones (Drake's Island in Plymouth Sound, once it is raised there), and the middle ring
+    is read on the 3" grid. A ship three miles to the southward is served an island there, at the
+    height the finer cells give it, where she was served open sea."""
+    from freesail.world.chart import Level, load_manifest
+
+    lat, lon = 50.3558, -4.1535  # in the Sound, water in every level before the raise
+    chart = _chart_of_its_own("channel-west", load_manifest())
+    raised = _raised(chart, lat, lon, half=0.0012, height_m=7.1)
+    assert raised > 100
+    assert chart.elevation_at(Position(lat, lon)) == pytest.approx(7.1)
+    own = (lat - 5000.0 / V.M_PER_DEG, lon)
+    served = V.coast_from(chart, *own, 0.0, V.COAST_REACH_M, 0)
+
+    def island(rings: list[dict]) -> list[float]:
+        ring = next(r for r in rings if r["cell_m"] == 100.0)
+        i, j = _cell(ring, 5000.0, 0.0)
+        about = (slice(i - 1, i + 2), slice(j - 1, j + 2))
+        return [float(h) for h in ring["h"][about][ring["kind"][about] != V.NONE]]
+
+    assert max(island(_rings(served)), default=0.0) == pytest.approx(7.1, abs=0.1)
+    # read by the 3" level's cells alone it is the open sea
+    monkeypatch.setattr(V, "_land_of_the_chart", lambda _c, lv, *w: Level.land_window(lv, *w)[0])
+    chart = _chart_of_its_own("channel-west", load_manifest())
+    _raised(chart, lat, lon, half=0.0012, height_m=7.1)
+    assert island(_rings(V.coast_from(chart, *own, 0.0, V.COAST_REACH_M, 0))) == []
+
+
+def _chart_of_its_own(region: str, manifest: dict):
+    """A chart read anew, whose tiles a test may change (`load_chart` keeps one for all)."""
+    from freesail.world.chart import Chart
+
+    return Chart(region, manifest)
+
+
+def _raised(chart, lat: float, lon: float, half: float, height_m: float) -> int:
+    """The finest level's cells within `half` a degree of a place stood up to a height, in the
+    chart's own kept tiles; the count of them."""
+    level = min(chart.levels, key=lambda lv: lv.cell_sec)
+    kx = half / math.cos(math.radians(lat))
+    lo_r, lo_c = level.global_cell(lat - half, lon - kx)
+    hi_r, hi_c = level.global_cell(lat + half, lon + kx)
+    n, count = level.tile_cells, 0
+    for r in range(int(lo_r), int(hi_r)):
+        for c in range(int(lo_c), int(hi_c)):
+            tile = level.tile(*level.corner_of_cell(r, c))
+            tile.elevation[r % n, c % n] = round(height_m / tile.unit_m)
+            count += 1
+    return count
+
+
 def test_a_ship_held_to_the_ground_is_served_so():
     """Step 9's reader: at anchor her speed through the water is the stream's past her, and the page
     carried the land by it between asks: off Roscoff it slid up to 13 m and came back each half

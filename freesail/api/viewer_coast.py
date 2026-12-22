@@ -38,8 +38,9 @@ Read from the chart's heights (`Chart.land_heights_window`, package 147; nudge 2
   coarse cell keeps the skyline's height (the plan's section 2);
 - **the 3" layer read whole by its own arrays** (its window, and level 2's land beside it),
   which agree with the reader's window on land at 99.9 per cent of cells off Cartagena and cost a
-  twentieth; the 1" layer through the reader. Both kept in blocks once read: the chart's data
-  stand still.
+  twentieth, but for which cells are land, which is play's own test by the finest level built
+  there (`_land_of_the_chart`); the 1" layer through the reader. Both kept in blocks once read:
+  the chart's data stand still.
 
 Only what is in sight: within the served visibility, by night as the lookout sees land by night
 (`chart.land_seen_nm`, the one rule: a mile, a league under a moon; the lead's nudge 291, must
@@ -129,7 +130,7 @@ def _read_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...
         w = chart.land_heights_window(key, r0, r1, c0, c1)
         return w.heights, w.land, w.built
     heights = np.asarray(layer.window(r0, r1, c0, c1), dtype=np.float32)
-    land, _whole = level.land_window(r0, r1, c0, c1)
+    land = _land_of_the_chart(chart, level, r0, r1, c0, c1)
     rows = (np.arange(r0, r1) + layer.offset) * layer.step_sec / 3600.0 - 90.0
     cols = (np.arange(c0, c1) + layer.offset) * layer.step_sec / 3600.0 - 180.0
     built = np.zeros((BLOCK, BLOCK), dtype=bool)
@@ -140,6 +141,63 @@ def _read_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...
     heights = heights.copy()
     heights[~(land & built)] = np.nan
     return heights, land, built
+
+
+def _land_of_the_chart(chart: Any, level: Any, r0: int, r1: int, c0: int, c1: int) -> np.ndarray:
+    """Which cells of a level's window are land as play has them: the chart's own test at each
+    cell's centre by the finest level with a tile there (`Chart.elevation_at`; the window's reader
+    has the same), read by whole arrays. The level's own cells alone gave open sea where a
+    harbour's finer cells have land: Drake's Island, the castles of Falmouth and a mole of Brest,
+    once they are raised there, are water still at 3" (the lead's nudge 305)."""
+    step = level.cell_sec
+    found = np.full((r1 - r0, c1 - c0), np.nan)
+    for lv in sorted((x for x in chart.levels if x.cell_sec <= step), key=_by_cell):
+        # the centres in this level's own cells, and the four cells about each
+        rows = (np.arange(r0, r1) + 0.5) * step / lv.cell_sec - 0.5
+        cols = (np.arange(c0, c1) + 0.5) * step / lv.cell_sec - 0.5
+        i0, j0 = np.floor(rows).astype(np.int64), np.floor(cols).astype(np.int64)
+        held = _elevations(lv, i0[0], i0[-1] + 2, j0[0], j0[-1] + 2)
+        if held is None:
+            continue
+        i, j = i0 - i0[0], j0 - j0[0]
+        wr, wc = (rows - i0)[:, None], (cols - j0)[None, :]
+        about = [held[np.ix_(i + a, j + b)] for a in (0, 1) for b in (0, 1)]
+        e = (
+            about[0] * (1 - wr) * (1 - wc)
+            + about[1] * (1 - wr) * wc
+            + about[2] * wr * (1 - wc)
+            + about[3] * wr * wc
+        )
+        # where one of the four is unknown, the nearest, and else the first that is known
+        near = held[np.ix_(np.rint(rows).astype(int) - i0[0], np.rint(cols).astype(int) - j0[0])]
+        for one in (near, *about):
+            e = np.where(np.isnan(e), one, e)
+        found = np.where(np.isnan(found), e, found)
+    return found >= 0.0  # NaN, where no level knows, is no land
+
+
+def _by_cell(level: Any) -> float:
+    return float(level.cell_sec)
+
+
+def _elevations(level: Any, r0: int, r1: int, c0: int, c1: int) -> np.ndarray | None:
+    """A level's elevations in metres over a window of its cells, NaN where it knows none, or
+    None where it has no tile in the window."""
+    n = level.tile_cells
+    out: np.ndarray | None = None
+    for ty in range(int(r0) // n, (int(r1) - 1) // n + 1):
+        for tx in range(int(c0) // n, (int(c1) - 1) // n + 1):
+            tile = level.tile(*level.corner_of_cell(ty * n, tx * n))
+            if tile is None:
+                continue
+            if out is None:
+                out = np.full((r1 - r0, c1 - c0), np.nan)
+            a, b = max(r0, ty * n), min(r1, (ty + 1) * n)
+            c, d = max(c0, tx * n), min(c1, (tx + 1) * n)
+            block = tile.elevation[a - ty * n : b - ty * n, c - tx * n : d - tx * n]
+            known = np.where(block == tile.nodata, np.nan, block * tile.unit_m)
+            out[a - r0 : b - r0, c - c0 : d - c0] = known
+    return out
 
 
 def _block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...]:
@@ -191,8 +249,7 @@ def _unread_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, .
     r0, c0 = br * BLOCK, bc * BLOCK
     level = _level_of(chart, step)
     if level is not None:
-        land, _whole = level.land_window(r0, r0 + BLOCK, c0, c0 + BLOCK)
-        land = np.asarray(land, dtype=bool)
+        land = _land_of_the_chart(chart, level, r0, r0 + BLOCK, c0, c0 + BLOCK)
     else:
         land = np.zeros((BLOCK, BLOCK), dtype=bool)
         for i in range(BLOCK):
