@@ -126,3 +126,15 @@ def test_a_captains_saved_book_is_not_walked():
     lines = ["{course.__class__} is said", "{no_such_slot} is left out", "plain"]
     him.doctrine = dataclasses.replace(him.doctrine, books={state: lines})
     assert him._book_lines(state) == ["{course.__class__} is said", "plain"]
+
+
+def test_a_drills_saved_refusal_is_not_walked():
+    from freesail.agents import Harness
+    from freesail.agents.agent import officer
+    from freesail.agents.fake import Fake, call
+
+    w = _frigate()
+    h = Harness(w, officer(world=w), Fake([]))
+    h.drill = (["steer north"], "'{text}' is not of the drill. {text.__class__.__name__}")
+    said = h._call(call("submit_order", text="wear  ship"))
+    assert said == "'wear ship' is not of the drill. {text.__class__.__name__}"

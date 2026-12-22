@@ -215,6 +215,7 @@ from freesail.agents.model import (
 from freesail.api import readings as R
 from freesail.core import acts
 from freesail.core.events import Event, Rollup, RollupView, Severity, for_the_record
+from freesail.core.slots import fill
 from freesail.orders.errors import OrderError
 from freesail.world import knowledge
 
@@ -2878,7 +2879,7 @@ class Harness:
             orders, refused = self.drill
             text = " ".join(str(c.args.get("text", "")).lower().split()).rstrip(".")
             if text not in orders:
-                return refused.format(text=" ".join(str(c.args.get("text", "")).split()))
+                return fill(refused, {"text": " ".join(str(c.args.get("text", "")).split())})
             return self.world.submit(text).text
         before = len(self.world.log)
         if c.name == "submit_order":
