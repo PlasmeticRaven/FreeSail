@@ -54,6 +54,8 @@ for p in list(folder.iterdir()):
 world.run(60)
 
 real_open, real_replace, count = io.open, os.replace, [0]
+if where == "take":  # as the checkpoint is taken in memory, before a byte of it is written
+    replay.checkpoint_bytes = lambda *_a, **_k: os._exit(died)
 
 
 class CutShort:
@@ -246,7 +248,9 @@ def test_truth_7_998_every_door_says_when_the_save_stands_alone(
         if door == "the page":
             driver = server.Driver(w)
             driver.places = Places(tmp_path)
-            return driver.save("kept").text
+            line = driver.save("kept")
+            assert "checkpoint" not in line.text  # the ship's log, which her stations read
+            return f"{line.text} {line.data.get('alone', '')}".strip()
         if door == "the console":
             shell = console.Console(w)
             shell._print = kept.append
@@ -319,18 +323,19 @@ def test_truth_7_998_an_older_pair_is_kept_where_the_new_save_would_not_load(tmp
         _fills(m, tmp_path, 2, on=True)
         path, said = replay.save_and_say(world, tmp_path / "new.json")
     assert path.exists() and said == (
-        "There was no room for its checkpoint. It will load only by a replay you ask for "
-        "('replay anyway')."
+        "There was no room for its checkpoint. It will load only by a replay you ask for: start "
+        "the game with --load and --replay-anyway at the command line."
     )
     with pytest.raises(replay.ReplayRefused):
         replay.load_report(path, ship_factory)
     assert replay.load_report(path, ship_factory, replay_anyway=True)[0].clock.tick == 5405
 
 
-def test_truth_7_998_a_new_names_save_is_in_before_its_checkpoint_is_begun(tmp_path):
+@pytest.mark.parametrize("where", ["write", "take"], ids=["in the writing", "in the taking"])
+def test_truth_7_998_a_new_names_save_is_in_before_its_checkpoint_is_begun(where, tmp_path):
     """A death in the checkpoint of a game saved under a new name loses nothing of the save."""
     folder = tmp_path.resolve()
-    _dies(folder, "write", 2, "new.json")
+    _dies(folder, where, 2, "new.json")
     assert not (folder / "new.checkpoint").exists()
     world, report = replay.load_report(folder / "new.json", ship_factory)
     assert world.clock.tick == 120 and report.how == "replay"
@@ -416,7 +421,7 @@ def test_truth_7_998_what_a_file_system_will_not_do_costs_no_save(tmp_path, monk
 def test_truth_7_998_a_refused_move_is_tried_again_and_not_for_ever(tmp_path, monkeypatch):
     game = replay.save_to_file(_game(5), tmp_path / "game.json")
     before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
-    move, tried, waited = os.replace, [0], []
+    move, tried, waited, codes = os.replace, [0], [], [errno.EACCES]
 
     def held(times):
         tried[0] = 0
@@ -424,7 +429,7 @@ def test_truth_7_998_a_refused_move_is_tried_again_and_not_for_ever(tmp_path, mo
         def moved(a, b):
             tried[0] += 1
             if tried[0] <= times:
-                raise PermissionError(errno.EACCES, os.strerror(errno.EACCES))
+                raise OSError(codes[0], os.strerror(codes[0]))
             return move(a, b)
 
         return moved
@@ -435,6 +440,15 @@ def test_truth_7_998_a_refused_move_is_tried_again_and_not_for_ever(tmp_path, mo
         replay.save_to_file(_game(10), game)
     assert 1 < tried[0] <= 10 and 0.5 <= sum(waited) <= 2.0
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+    codes = [errno.EINVAL]  # another refusal, as Windows has for a file mapped
+    monkeypatch.setattr(os, "replace", held(2))
+    assert replay.save_and_say(_game(15), game) == (game, "")
+    codes = [errno.ENOSPC]  # and no room, which waiting does not make
+    monkeypatch.setattr(os, "replace", held(1))
+    with pytest.raises(OSError, match="space"):
+        replay.save_to_file(_game(10), game, checkpoint=False)
+    assert tried[0] == 1
+    codes = [errno.EACCES]
     monkeypatch.setattr(os, "replace", held(2))  # a scanner lets go of it
     assert replay.save_and_say(_game(10), game) == (game, "")
     assert replay.load_file(game)["end_tick"] == 10
@@ -588,6 +602,67 @@ def test_truth_7_998_a_place_refused_the_checkpoint_does_not_lose_the_save(tmp_p
     replay.save_to_file(world, game)
     assert replay.load_file(game)["end_tick"] == 120
     assert sorted(p.name for p in tmp_path.iterdir()) == ["game.checkpoint", "game.json"]
+
+
+def test_truth_7_998_no_older_save_is_said_to_stand_where_it_was_written_over(
+    tmp_path, monkeypatch
+):
+    """The lead's reader's: in a folder that takes no new file the save goes in where it
+    stands. If its checkpoint then fails, there is no older save to keep."""
+    kept = ROOT / "tests/fixtures/saves/m5c-c-37d-officer-tick5400.json"
+    world, _report = replay.load_report(kept, ship_factory)
+    game = replay.save_to_file(world, tmp_path / "game.json")
+    world.run(5)
+    touch = Path.touch
+
+    def no_new_file(self, *a, **k):
+        if self.parent == tmp_path.resolve() and not self.exists():
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES))
+        return touch(self, *a, **k)
+
+    def fails(_world):
+        raise RecursionError("in the taking")
+
+    monkeypatch.setattr(Path, "touch", no_new_file)
+    monkeypatch.setattr(replay, "checkpoint_bytes", fails)
+    assert replay.save_and_say(world, game) == (
+        game,
+        "Its checkpoint could not be written. It will load only by a replay you ask for: start "
+        "the game with --load and --replay-anyway at the command line.",
+    )
+    assert replay.load_file(game)["end_tick"] == 5405
+
+
+def test_truth_7_998_the_page_adds_to_the_line_what_the_ships_log_is_not_told():
+    """The page's log shows the line's `alone` after its words."""
+    source = (ROOT / "client" / "log.js").read_text(encoding="utf-8")
+    assert (
+        'text.textContent = e.text + (e.data && e.data.alone ? " " + e.data.alone : "")' in source
+    )
+
+
+@pytest.mark.parametrize("follow", ["", "Nimble"], ids=["her own", "another hull followed"])
+def test_truth_7_998_a_checkpoint_with_no_digest_is_known_by_its_log(follow, tmp_path):
+    """The lead's reader's: of two games from one beginning, saved by one build at one tick with
+    as many orders, one's checkpoint from before the digest was loaded for the other."""
+    import gzip
+
+    games = [
+        replay.save_to_file(_ordered(text, follow), tmp_path / f"{n}.json")
+        for n, text in enumerate(("steer 100", "steer 200"))
+    ]
+    for game in games:
+        cp = game.with_suffix(".checkpoint")
+        with gzip.open(cp, "rb") as f:
+            header, body = json.loads(f.readline()), f.read()
+        header.pop("save")
+        with gzip.open(cp, "wb") as f:
+            f.write(json.dumps(header).encode() + b"\n" + body)
+        assert replay.load_report(game, ship_factory)[1].how == "checkpoint"  # a true pair
+    first, second = games
+    first.with_suffix(".checkpoint").write_bytes(second.with_suffix(".checkpoint").read_bytes())
+    loaded, report = replay.load_report(first, ship_factory)
+    assert _steered(loaded) == ["steer 100"] and report.how == "replay", report.words
 
 
 def test_truth_7_998_the_old_files_permissions_are_kept(tmp_path):

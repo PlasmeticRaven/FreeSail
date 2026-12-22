@@ -797,8 +797,11 @@ class Driver:
             "notable",
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
-            f"{self.world.log.digest()[:16]}. {alone}".strip(),
-            data={"path": str(p), "tick": self.world.clock.tick},
+            f"{self.world.log.digest()[:16]}.",
+            # what the page adds to the line for the player: the line itself is in the ship's
+            # log, and wakes the stations aboard
+            data={"path": str(p), "tick": self.world.clock.tick}
+            | ({"alone": alone} if alone else {}),
         )
         self._mark_kept("saved")
         return said

@@ -92,6 +92,8 @@ def test_truth_7_998_a_stations_own_save_loads_from_its_checkpoint_and_sails_on(
     (game,) = tmp_path.glob("*.json")
     back, report = replay.load_report(game, ship_factory)
     assert report.how == "checkpoint", report.checkpoint
+    if door != "the runner":
+        assert game.name == "freesail-seed7-tick261.json"  # the game's, whichever ship is hers
     # the game as it stood, and then second by second the one that was sailed on
     for _ in range(301):
         assert back.clock.tick == w.clock.tick
@@ -100,3 +102,30 @@ def test_truth_7_998_a_stations_own_save_loads_from_its_checkpoint_and_sails_on(
             assert back.hulls[hid].ship.dyn.heading == hull.ship.dyn.heading
         w.tick()
         back.tick()
+
+
+@pytest.mark.parametrize("aboard", ["the frigate", "the brig"])
+def test_truth_7_998_a_station_that_stands_down_in_its_own_turn_leaves_a_save_that_loads(
+    aboard, tmp_path
+):
+    """Its turn comes within its ship's own tick, with her the ship the World reads. The game was
+    saved so: the digest the door told was her log's, the file was named by her seed, and the
+    checkpoint, with her log's digest for the game's, was refused at the load."""
+    from freesail.agents import remote
+
+    w, h = _game(aboard)
+    said = []
+    desk = SimpleNamespace(saves_dir=tmp_path, say=said.append)
+    h.save_fn = remote.Desk._saver(desk, SimpleNamespace(saves=[]))
+    h.model = Fake([Reply(calls=(call("stand_down", note="Off."),))], loop=True)
+    w.run(400)
+    assert h.agent.released
+    (game,) = tmp_path.glob("*.json")
+    assert game.name.startswith("freesail-seed7-tick")
+    back, report = replay.load_report(game, ship_factory)
+    assert report.how == "checkpoint", report.checkpoint
+    assert back.log.digest()[:16] in said[0]
+    back.run(w.clock.tick - back.clock.tick)
+    for hid, hull in w.hulls.items():
+        assert back.hulls[hid].log.digest() == hull.log.digest(), hid
+        assert back.hulls[hid].ship.dyn.heading == hull.ship.dyn.heading

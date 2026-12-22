@@ -154,8 +154,8 @@ def _moved(new: Path, p: Path) -> None:
             try:
                 os.replace(new, p)
                 return
-            except PermissionError:
-                if again == 1:
+            except OSError as e:  # on Windows a file held or mapped is refused in several ways
+                if again == 1 or e.errno in NO_SPACE:
                     raise
                 time.sleep(MOVE_WAIT_S)
     finally:
@@ -184,7 +184,10 @@ def _clear_old_parts(folder: Path) -> None:
 NO_ROOM = "There was no room for its checkpoint, so it will be slower to load."
 NOT_MADE = "Its checkpoint could not be written, so it will be slower to load."
 # and where this build would not replay the game in it unasked (`check_replay`)
-WANTS_ASKING = "It will load only by a replay you ask for ('replay anyway')."
+WANTS_ASKING = (
+    "It will load only by a replay you ask for: start the game with --load and --replay-anyway "
+    "at the command line."
+)
 # the refusal, where that would have cost the older save its place; after "Could not write ...:"
 OLD_KEPT = "{why}, and without it this game would not load unasked; the older save stands"
 
@@ -207,16 +210,23 @@ def save_and_say(
     Over an older save the two are written before either is moved, where there is room, and the
     save is moved first, so that a death between the moves leaves a checkpoint the loader knows
     was not written with the save (`matches`). Under a new name there is nothing to keep, and
-    the save is in its place before the checkpoint is begun."""
-    from freesail.world.hulls import world_of
+    the save is in its place before the checkpoint is taken."""
+    from freesail.world.hulls import at_rest
 
-    world = world_of(world)  # a station's door hands over its hull (carried fault 223)
-    path = Path(path)
+    with at_rest(world) as game:  # a station's door hands over its hull (carried fault 223)
+        return _saved(game, Path(path), checkpoint, beside)
+
+
+def _saved(
+    world: World, path: Path, checkpoint: bool, beside: dict[str, Any] | None
+) -> tuple[Path, str]:
     cp = checkpoint_path(path)
     over = path.exists() or cp.exists()
     _clear_old_parts(path.parent)
     saved = world.save() | (beside or {})
     held = json.dumps(saved, indent=2).encode("utf-8")
+    if not over:
+        put_in_place(path, held)
     taken: bytes | None = None
     said = ""
     if checkpoint:
@@ -224,14 +234,19 @@ def save_and_say(
             taken = _checkpoint_file(world, saved)
         except Exception:  # noqa: BLE001  (whatever goes wrong, the save is written)
             said = NOT_MADE
+    if not over:
+        if taken is not None:
+            said = _put_beside(cp, taken)
+        return path, _alone(said, held)
     new = _written(path, held)
     shortcut = None
-    if taken is not None and over:
+    if taken is not None:
         try:
             shortcut = _written(cp, taken)
         except OSError as e:
             said = _why_alone(e)
-    if said and over and path.is_file() and not _replays(held):
+    # (a save written where it stands, in a folder that takes no new file, has no older one)
+    if said and new[0] != new[1] and path.is_file() and not _replays(held):
         _cleared(*new)
         why = said.split(", so")[0]
         raise OSError(
@@ -255,14 +270,25 @@ def save_and_say(
             said = _why_alone(e)
     with contextlib.suppress(OSError):
         cp.unlink(missing_ok=True)  # an older save's, and no use to this one
-    if taken is not None and (not over or said == NO_ROOM):
-        # a new name; or the older pair's room is free now
-        try:
-            put_in_place(cp, taken)
-            return path, ""
-        except OSError as e:
-            said = _why_alone(e)
-    return path, said if _replays(held) else f"{said.split(', so')[0]}. {WANTS_ASKING}"
+    if taken is not None and said == NO_ROOM:  # the older pair's room is free now
+        said = _put_beside(cp, taken)
+    return path, _alone(said, held)
+
+
+def _put_beside(cp: Path, taken: bytes) -> str:
+    """The checkpoint put in its place; why it is not ("" when it is)."""
+    try:
+        put_in_place(cp, taken)
+    except OSError as e:
+        return _why_alone(e)
+    return ""
+
+
+def _alone(said: str, held: bytes) -> str:
+    """What the player is told of a save with no checkpoint ("" where it has one)."""
+    if not said or _replays(held):
+        return said
+    return f"{said.split(', so')[0]}. {WANTS_ASKING}"
 
 
 def _why_alone(e: OSError) -> str:
@@ -1097,10 +1123,11 @@ def trial_copy(world: Any, raising: bool = False) -> Any:
 
 def write_checkpoint(world: World, path: str | Path) -> Path:
     """Write the world's whole state beside its save, put in place in one move."""
-    from freesail.world.hulls import world_of
+    from freesail.world.hulls import at_rest
 
-    path, world = Path(path), world_of(world)
-    put_in_place(path, _checkpoint_file(world, world.save()))
+    path = Path(path)
+    with at_rest(world) as game:
+        put_in_place(path, _checkpoint_file(game, game.save()))
     return path
 
 
@@ -1256,12 +1283,19 @@ def _rebind(world: World, _seen: set[int] | None = None) -> None:
 def matches(header: dict[str, Any], data: dict[str, Any]) -> bool:
     """Whether a checkpoint's header belongs to a save's data: by the digest of the whole
     save, where the header has it. One of before has not, and was always written with its save
-    by one build: the two bear one stamp."""
+    by one build: the two bear one stamp, and the log of one ship of the save's, the one
+    followed, was the checkpoint's."""
     if header.get("save"):
         if header["save"] != save_digest(data):
             return False
     elif stamp_of(header) != stamp_of(data):
         return False
+    else:
+        ships = [data, *(data.get("hulls") or []), *(data.get("hull_logs") or [])]
+        ends = [ship.get("log_end") for ship in ships]
+        logs = {e.get("digest") for e in ends if isinstance(e, dict)}
+        if logs and header.get("digest") not in logs:
+            return False
     return _counts_match(header, data)
 
 

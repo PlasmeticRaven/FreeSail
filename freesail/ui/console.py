@@ -200,15 +200,15 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
     model = fake_mod.narrator()
 
     def save(w: World, reason: str) -> str:
-        p, alone = replay_mod.save_and_say(w, agent_save_path(w))
+        from freesail.world.hulls import at_rest
+
+        with at_rest(w) as game:  # the game's file and log, and not one ship's
+            p, alone = replay_mod.save_and_say(game, agent_save_path(game))
+            digest = game.log.digest()[:16]
         if out is not None:
             # the digest, so a replay of the file can be checked against it (`replay`)
-            said = f"Saved to {p} ({reason}); the log's digest is {w.log.digest()[:16]}. {alone}"
-            print(
-                said.strip(),
-                file=out,
-                flush=True,
-            )
+            said = f"Saved to {p} ({reason}); the log's digest is {digest}. {alone}"
+            print(said.strip(), file=out, flush=True)
         return str(p)
 
     existing = world.agents.get("watcher")
