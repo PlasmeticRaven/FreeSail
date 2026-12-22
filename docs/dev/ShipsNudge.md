@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 13:32 UTC (The primer's 1e169901 is staged and its reader goes out on green quick tests; truth 7-808 tried on my stage; the two things seen are carried fault 238, after the gate; package 138's tip failed its first reader on three musts.) Nudge number: 376.
+Latest note: 2026-12-22, 14:22 UTC (THE CREDITS ARE ON THE TRUNK, merged at 2863c2d5 by efe5e437 and at 27ca3851 the branch's head; the follow-up may go up; the chart takes the trunk in and its tip comes to you for step 9.) Nudge number: 383.
