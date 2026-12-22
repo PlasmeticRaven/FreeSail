@@ -11810,8 +11810,16 @@ class _AnchorScript(Script):
         return mine in DRAGGING_ORDERS and other.evo.id == "come_to_anchor" and self._drags()
 
     def _drags(self) -> bool:
-        """Whether an anchor she has down drags, by the last that was said of it."""
-        return any(a.dragging for a in self.tackle.down())
+        """Whether she drags by the last that was said of it: from "... is dragging" until "holds
+        again" (`World._dragging`), which is ten minutes past the physics' own mark
+        (`Anchor.dragging`; DRAG_HOLDS_AGAIN_S and DRAG_SETTLE_S). Read by that mark, an order she
+        had been told to give waited out those ten minutes and was then dropped (the lead's nudge
+        335). With no World, the physics' mark."""
+        world = _world_of(self.ship)
+        down = self.tackle.down()
+        if world is None:
+            return any(a.dragging for a in down)
+        return any(a.id in world._dragging for a in down)
 
     def _no_tackle(self) -> str | None:
         if self.tackle is None or not self.tackle.anchors:

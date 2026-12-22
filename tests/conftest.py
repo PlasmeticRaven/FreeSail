@@ -156,6 +156,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
             f"[{name}]"
             for name in ("frigate-36", "lugger")
         ),
+        # the lead's nudge 335: the frigate in 26 kn of gusts, her anchor held five minutes (9 s)
+        "test_anchor.py::test_an_order_she_was_told_to_give_is_begun_at_once_until_she_is_told_that"
+        "_it_holds_again",
         "test_anchor.py::test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same",
         "test_anchor.py::test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to

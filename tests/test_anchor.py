@@ -18,6 +18,7 @@ from freesail.api import readings as R
 from freesail.api.session import make_world, ship_factory
 from freesail.core import replay
 from freesail.core.world import Scenario
+from freesail.evolutions.scripts import coming_to_anchor
 from freesail.physics import anchor as A
 from freesail.ship.parts import AnchorState, ground_tackle
 from freesail.world.geo import bearing_and_distance
@@ -716,19 +717,24 @@ def test_a_let_go_in_short_water_is_belayed_and_she_stands_back_and_lets_go_in_g
 # ---------------------------------------------------------------------------
 
 
-def _comes_to_in_groix_road(name: str, wind_kn: float):
+def _comes_to_in_groix_road(name: str, wind_kn: float, gusts: float = 0.0):
     """Groix road, full and by under plain sail, `come to an anchor` ordered: the World and the
-    number of its lines before that order."""
+    number of its lines before that order. The wind steady, or in gusts (0.3 is a scenario's
+    own)."""
     from tests import test_ports
 
-    w = test_ports.world_at(
-        test_ports.GROIX_ROAD,
-        ship=f"data/ships/{name}.yaml",
-        heading=292.5,
-        speed=4.0,
-        wind_kn=wind_kn,
+    scenario = Scenario(
+        start_time=test_ports.START,
+        wind_from_deg=225.0,
+        wind_speed_kn=wind_kn,
+        gustiness=gusts,
+        variability=gusts,
+        ship_heading_deg=292.5,
+        ship_speed_kn=4.0,
+        position=test_ports.GROIX_ROAD,
         chart="atlantic-east",
     )
+    w = make_world(7, f"data/ships/{name}.yaml", scenario)
     for o in ("call all hands", "set plain sail"):
         w.submit(o)
     w.run(660)
@@ -924,6 +930,28 @@ def test_the_second_of_two_such_orders_is_kept_as_she_has_come_to_while_she_drag
         "cable.veered",
         "ship.anchored",
     ]
+
+
+def test_an_order_she_was_told_to_give_is_begun_at_once_until_she_is_told_that_it_holds_again():
+    """The lead's nudge 335: she drags until "holds again" is said, a quarter of an hour after the
+    anchor last came home, and not until the physics' own mark goes down, at five minutes. The
+    frigate in 26 knots of gusty wind is told that she drags, and has then held five minutes, her
+    coming to an anchor still in hand: `veer cable`, as she was told, is begun at once (measured, in
+    a second). By the physics' mark it waited behind her coming to an anchor nine minutes, and was
+    then belayed."""
+    w, n0 = _comes_to_in_groix_road("frigate-36", 26.0, gusts=0.3)
+    bower = ground_tackle(w.ship).by_words("best bower")
+    for _ in range(1200):
+        w.tick()
+        kinds = {e.kind for e in w.log.all()[n0:]}
+        if "anchor.dragging" in kinds and not bower.dragging:
+            break
+    assert bower.hold_s == A.DRAG_SETTLE_S and "anchor.holding" not in kinds, (bower.hold_s, kinds)
+    assert coming_to_anchor(w.ship)
+    n1 = len(w.log.all())
+    assert w.submit("veer cable").kind == "order.accepted"
+    w.run(150)
+    assert [e for e in w.log.all()[n1:] if e.kind == "cable.veered"]
 
 
 @pytest.mark.parametrize("order", list(TOLD_TO_DO))

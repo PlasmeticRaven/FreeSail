@@ -44969,6 +44969,22 @@ With none of the three given nothing moves: 21 ships in 12 and 30 knots, 3,000 s
 
 The other thirteen ships of the table for carried fault 185 are told in 30 knots when the cable is all out, and none of their figures moves; nor does the King's xebec's in 40. Given forty seconds later the two orders came to the new figures before as well (116 and 118 fathoms).
 
+### "While she drags" is the game's last word on it (the lead's nudge 335; 2026-12-22)
+
+**The gap.** `_AnchorScript._drags` read the physics' mark (`Anchor.dragging`), which goes down once the anchor has held 300 seconds (`DRAG_SETTLE_S`). "Holds again" is said after 900 (`DRAG_HOLDS_AGAIN_S`). Between the two, an order she had been told to give waited behind her coming to an anchor, and was then belayed.
+
+**The mend:** `_drags` asks what was last said (`World._dragging`), through `_world_of`. No constant moves, and nothing is said or done otherwise unless one of the three orders is given.
+
+| Groix road, gusts 0.3, seed 7 | Told that she drags | The gap opens | She has come to | `veer cable` given as it opens, old | New |
+|---|---|---|---|---|---|
+| The frigate, 24 kn | 406 s | 735 s | 1,271 s | waits, and belayed at 536 s | begun in 1 s, 109 fathoms in 77 s |
+| The frigate, 26 kn | 378 s | 737 s | 1,290 s | waits, and belayed at 553 s | begun in 1 s, 110 fathoms in 80 s |
+| The merchant xebec, 24 kn | 504 s | 805 s | 1,344 s | waits, and belayed at 539 s | begun in 1 s, 100 fathoms in 60 s |
+
+**Test:** `test_an_order_she_was_told_to_give_is_begun_at_once_until_she_is_told_that_it_holds_again`, the frigate in 26 knots. It fails with the old mark.
+
+**Left as it is:** `VeerCableScript._given` reads her coming-to's cable for the same anchor only, and no test holds that. In play it changes nothing: an order for the small bower's cable waits until that anchor's own cable is out, and the best bower's is out by then (three orders tried with the condition and without it, the same).
+
 ### The words' follow-up taken in (96785262, the trunk e272879d in it): her last lateen is her fore, and she sails in a gale (2026-12-22)
 
 The rule and its measures are the engine's ("The lead's rule, in full", under the follow-up's own heading). These are her two files' pins and figures under it.
