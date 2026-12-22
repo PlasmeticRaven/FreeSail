@@ -106,6 +106,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import dataclasses
 import math
 import signal
@@ -783,15 +784,13 @@ class Driver:
             )
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            p, alone = replay_mod.save_and_say(self.world, target)
+            p = replay_mod.save_to_file(self.world, target)
         except OSError as e:
-            why = str(e.strerror or e)
             return self.world.record_driver(
                 "routine",
                 "driver.refused",
-                f"Could not write {shown_place(target)}.",
-                # why, beside the line and not in it (below)
-                data={"path": path, "alone": f"{why[:1].upper()}{why[1:]}."},
+                f"Could not write {shown_place(target)}: {e.strerror or e}.",
+                data={"path": path},
             )
         # the digest of the log the save holds (this line comes after it), so a replay of
         # the file can be checked against it (spec M4 §21)
@@ -800,10 +799,7 @@ class Driver:
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
             f"{self.world.log.digest()[:16]}.",
-            # what the page adds to the line for the player: the line itself is in the ship's
-            # log, and wakes the stations aboard
-            data={"path": str(p), "tick": self.world.clock.tick}
-            | ({"alone": alone} if alone else {}),
+            data={"path": str(p), "tick": self.world.clock.tick},
         )
         self._mark_kept("saved")
         return said
@@ -1493,6 +1489,9 @@ def create_app(
     driver.places = Places(saves_dir or SAVES_DIR, harbour.scenarios_place)
     harbour.places = driver.places
     app.state.harbour = harbour
+    # the address the game was started to answer at, fixed for the life of the server:
+    # the harbour reads it where a door is only for a game served to this machine alone
+    harbour.served_hosts = tuple(h for h in hosts if h)
     app.include_router(harbour_routes(harbour))
 
     @app.get("/", response_model=None)
@@ -1869,6 +1868,11 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
     return world
 
 
+# What the server exits with when a terminate (or a hang-up, taken as one) ends it
+# outside the runner's own handling: the status a shell gives a process a terminate ended.
+TERMINATED_STATUS = 128 + 15
+
+
 def run_server(app: FastAPI, host: str, port: int) -> None:
     """The server run until it is asked to end, and the harbour's doors stopped on the way
     out whatever ended it (package 148). The orderly shutdown stops them (the lifespan
@@ -1876,13 +1880,28 @@ def run_server(app: FastAPI, host: str, port: int) -> None:
     command-line agent is in a process group of its own, which the terminal's signal does
     not reach: so the harbour is closed here as well. The terminal's hang-up, where the
     platform has one, is taken as the ask to end, so that a terminal closed stops the
-    doors too, and the closing itself is not cut short by a further signal
-    (`_close_unbroken`). A server killed outright stops nothing: nothing can."""
+    doors too (but not where the hang-up is ignored already, as under nohup), and the
+    closing itself is not cut short by a further signal (`_close_unbroken`). A terminate
+    that finds the runner's own handler gone (the runner puts back what it found before
+    its cancelled lifespan closes the doors) leaves by an exit, status 143, under which
+    the closing here still runs. A server killed outright closes nothing itself: on
+    Windows the platform then ends each command-line agent's session with its job (the
+    job's limit, `harbour._Job`); elsewhere such a session is left running."""
     import uvicorn
 
-    hang_up = getattr(signal, "SIGHUP", None)
-    if hang_up is not None and threading.current_thread() is threading.main_thread():
-        signal.signal(hang_up, lambda *_: signal.raise_signal(signal.SIGTERM))
+    if threading.current_thread() is threading.main_thread():
+        if signal.getsignal(signal.SIGTERM) is signal.SIG_DFL:
+            # the runner puts back whatever handler it found before its cancelled
+            # lifespan closes the doors (after a second Ctrl-C): were that the
+            # platform's own, a terminate or a hang-up then would end the process in
+            # the middle of the closing. So it finds this one, which leaves by an
+            # exit that the closing below still runs under (the status a terminate
+            # gives a shell, 128 + 15)
+            signal.signal(signal.SIGTERM, lambda *_: sys.exit(TERMINATED_STATUS))
+        hang_up = getattr(signal, "SIGHUP", None)
+        if hang_up is not None and signal.getsignal(hang_up) is not signal.SIG_IGN:
+            # not where the hang-up is ignored already (a server started under nohup)
+            signal.signal(hang_up, lambda *_: signal.raise_signal(signal.SIGTERM))
     try:
         uvicorn.run(app, host=host, port=port, log_level="warning")
     finally:
@@ -1911,7 +1930,10 @@ def _close_unbroken(harbour: Any) -> None:
                 continue
     try:
         if any(door.running for door in getattr(harbour, "doors", {}).values()):
-            print("FreeSail: stopping the doors still open; a moment.", flush=True)
+            # a console that is gone (a dead pipe, a terminal closed) must not stop the
+            # closing for want of somewhere to say so
+            with contextlib.suppress(OSError, ValueError):
+                print("FreeSail: stopping the doors still open; a moment.", flush=True)
         harbour.close()
     finally:
         for number, before in held.items():

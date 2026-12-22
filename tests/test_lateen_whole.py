@@ -910,10 +910,11 @@ def test_box_hauled_or_worn_short_round_the_lateens_are_shifted_with_the_wind_af
 
 
 def test_the_change_is_built_only_when_a_lateen_is_to_be_shifted(xebec):
-    """`LateenChange` is built only when a lateen is to be shifted (Eng §2.3 item 2). A tack that
-    leaves the lateens builds none, nor one of a ship with no whole lateen; its field the class's
-    own default. A checkpoint taken while one is in hand holds it and is read (carried fault 204;
-    it was refused until then), as truth 7-999 proves second by second."""
+    """`LateenChange` is a plain class built only when a lateen is to be shifted (Eng §2.3 item
+    2), so that no checkpoint of the game's own holds one (truth 7-606's census, which admits
+    neither it nor `SetteeChange`: a checkpoint taken while either is in hand is refused, as the
+    settee's always was). A tack that leaves the lateens builds none, nor one of a ship with no
+    whole lateen; its field the class's own default."""
     world = _from(xebec)
     world.submit("tack ship and leave the lateens")
     (inst,) = [i for i in world.ship.extra["evolutions"].instances if i.evo.id == "tack"]
@@ -926,19 +927,11 @@ def test_the_change_is_built_only_when_a_lateen_is_to_be_shifted(xebec):
     assert not {"lateen_change", "lateen_plan", "mizen_eased", "not_paid_off"} & set(
         vars(inst.script)
     )
-    busy = _from(xebec)
-    busy.submit("tack ship")
-    busy.run(100)
-    back = _from(replay.checkpoint_bytes(busy))  # loaded with the change in hand
-    (change, again) = (
-        next(
-            i for i in w.ship.extra["evolutions"].instances if i.evo.id == "tack"
-        ).script.lateen_change
-        for w in (busy, back)
-    )
-    assert type(again) is scripts.LateenChange and not change.done
-    for held in ("ids", "left", "side", "active", "queue"):
-        assert getattr(again, held) == getattr(change, held), held
+    with pytest.raises(replay.CheckpointRefused, match="LateenChange"):
+        busy = _from(xebec)
+        busy.submit("tack ship")
+        busy.run(100)
+        _from(replay.checkpoint_bytes(busy))  # refused as it is loaded
 
 
 def test_the_reading_and_the_verb_are_named_in_the_going_about_chapter():

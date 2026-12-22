@@ -20,7 +20,7 @@ from freesail import units
 from freesail.core import acts
 from freesail.core.clock import TICK_SECONDS as TICK_S
 from freesail.core.clock import Clock
-from freesail.core.events import Event, Log, Severity, station_actor
+from freesail.core.events import STATION_ACTORS, Event, Log, Severity
 from freesail.core.rng import Rng
 from freesail.core.sun import DAY, DEFAULT_LATITUDE_DEG, Sun
 from freesail.physics.wind import AIR_MASSES, Wind, WindParams, WindRecord
@@ -117,7 +117,7 @@ def _hull_ship_name(hull: Any) -> str:
     return str(getattr(getattr(hull, "ship", None), "name", "") or "")
 
 
-def log_checks(log: Any, end: int, whole: bool = True) -> dict[str, Any]:
+def log_checks(log: Any, end: int) -> dict[str, Any]:
     """What a save keeps of a log for a load to check its replay by (package 138), in one
     reading of it: `log_end`, its count of lines and its digest at the save's tick (the
     running digest's, as `Log.digest` gives it); `log_marks`, at every `LOG_MARK_EVERY`
@@ -132,11 +132,7 @@ def log_checks(log: Any, end: int, whole: bool = True) -> dict[str, Any]:
     of the line the player reads: a replay can part by these marks before any line the player
     sees differs, and a long day's last figures, which can differ from one system to another
     (carried faults 74 and 77), part it by them too (package 138, its third pass: the loader
-    says so as a parting, with the system the save was made on where it is another).
-
-    Where the save is made in the middle of the World's second (not `whole`), the log may have
-    more lines of it to come, which a replay writes: it is held to the lines it has, by a mark at
-    the last of them, and has no `log_end`."""
+    says so as a parting, with the system the save was made on where it is another)."""
     import hashlib
     import json
 
@@ -161,10 +157,6 @@ def log_checks(log: Any, end: int, whole: bool = True) -> dict[str, Any]:
     while due < end:
         ticks.append([due, n, h.hexdigest()[:16]])
         due += LOG_TICK_EVERY
-    if not whole:
-        if n % LOG_MARK_EVERY:
-            marks.append([n, int(e.tick), h.hexdigest()[:16]])
-        return {"log_marks": marks, "log_ticks": ticks}
     return {
         "log_end": {"lines": n, "digest": h.hexdigest()},
         "log_marks": marks,
@@ -449,23 +441,6 @@ STANDING_ACTOR_PREFIX = "standing order "
 CAPTAIN_RULE_PREFIX = "captain's rule "
 RULE_ACTOR_PREFIXES = (STANDING_ACTOR_PREFIX, CAPTAIN_RULE_PREFIX)
 
-
-def station_titles(game: Any) -> set[str]:
-    """The stations of a game by their actors ("the officer of the watch"), kept on its
-    World (`World.is_station`): every station its acts name, and every station a harness of
-    it holds, added as each is met. A World of a checkpoint from before has none, and is
-    given those its acts name."""
-    known = game.__dict__.get("_station_titles")
-    if known is None:
-        known = {
-            station_actor(str(a["station"]))
-            for a in (getattr(game, "station_acts", None) or [])
-            if a.get("station") and "note" not in a
-        }
-        game.__dict__["_station_titles"] = known
-    return known
-
-
 # The answers to an order that are the asker's alone and never a line of the log (package
 # 40b): the master's slate, which an officer works his own reckoning from. `submit` hands
 # such an answer back as an Event it does not record; a station reads it in its tool's
@@ -535,7 +510,6 @@ RECURRING_KINDS = frozenset({"evolution.waiting", "sounding", "aboard.found", "w
 # The key under which the ship holds the actor of the order being carried out (package
 # 37g): there while `World.submit` runs the order's handler, and at no other time.
 ORDER_ACTOR = "order_actor"
-ORDER_BY_STATION = "order_by_station"  # whether a station gives it (`orders.crew.whose_order`)
 
 
 class World:
@@ -1433,7 +1407,6 @@ class World:
                 actor=actor,
                 subject=subject,
                 data=data or {},
-                station=str(actor).startswith("the ") and self.is_station(actor),
             )
         )
         if self._acts_frames:
@@ -2251,37 +2224,6 @@ class World:
 
     # -- orders --------------------------------------------------------------
 
-    def is_station(self, actor: str) -> bool:
-        """Whether `actor` is a station's of this game (package 138, carried fault 148): one
-        a harness of any of its hulls holds or has held, or one its stations' acts name (in
-        play as they are journaled, in a replay as they are given). The game's own fact,
-        asked of the World the order is given to: before it a set kept for the whole process
-        decided, which held a station any game of the process had
-        built and none a replay gave orders for by its acts before it built it, and a game
-        loaded from an older save and saved again journaled a visitor's every order as a
-        player's input beside his act, and gave it twice at the next load."""
-        from freesail.agents.harness import harnesses_of
-        from freesail.world.hulls import world_of
-
-        game = world_of(self)
-        known = station_titles(game)
-        if actor in known:
-            return True
-        held = [h for _hull, h in harnesses_of(game)]
-        # the player's seat at a station is the station's too (its actor the station's with
-        # the seat's word after it, journaled as the player's: `agents.seat`), as it was in
-        # the set for the whole process; the needs ask it of a seated player's eating (my
-        # reader's must: a player seated where no model sits could no longer eat or sleep)
-        for hull in [game, *(game.__dict__.get("hulls") or {}).values()]:
-            seat = getattr(hull, "player_seat", None)
-            if seat is not None:
-                held.append(seat)
-        for h in held:
-            title = getattr(getattr(h, "station", None), "title", None)
-            if title:
-                known.add(str(title))
-        return actor in known
-
     def submit(
         self, text: str, actor: str = "captain", said: str | None = None, routine: bool = False
     ) -> Event:
@@ -2293,7 +2235,7 @@ class World:
             from freesail.world.crews import submit_far
 
             text = " ".join(text.split())
-            if acts.capturing(self) and self.is_station(actor):
+            if actor in STATION_ACTORS and acts.capturing(self):
                 # a station's order on a sleeping hull, journaled as its act (package 42)
                 # before the plan layer takes it, so that a replay gives it to her again
                 # (package 84, step 8: before this the far road passed the journal by)
@@ -2317,7 +2259,7 @@ class World:
         as the book's listing) is answered in the log and not journaled either.
         """
         text = " ".join(text.split())
-        if acts.capturing(self) and self.is_station(actor):
+        if actor in STATION_ACTORS and acts.capturing(self):
             # a station's order, journaled as its act and then given (package 42)
             return acts.order(self, text, actor, said, routine)
         # a firing's order, or a rules-based captain's judgement (package 40): logged as
@@ -2327,7 +2269,7 @@ class World:
         # `World.submit` with the station's actor and refused by the same grammar, but not
         # journaled, since its replies are its harness's transcript and a replay gives
         # them again at their ticks (spec M4 §11; `freesail.agents.harness`)
-        station = not standing and self.is_station(actor)
+        station = actor in STATION_ACTORS
         if not standing and not station:
             entry: dict[str, Any] = {"tick": self.clock.tick, "actor": actor, "order": text}
             if not self.is_followed:
@@ -2340,8 +2282,6 @@ class World:
         extra = getattr(self.ship, "extra", None)
         if isinstance(extra, dict):
             extra[ORDER_ACTOR] = actor
-            # and whether a station of this game gives it, the player's seat at one with it
-            extra[ORDER_BY_STATION] = self.is_station(actor.split(" (", 1)[0])
         needs = getattr(self, "needs", None)
         if needs is not None and not standing:
             # the player who gives an order is awake (package 54): it wakes him where his
@@ -2364,7 +2304,6 @@ class World:
             finally:
                 if isinstance(extra, dict):
                     extra.pop(ORDER_ACTOR, None)
-                    extra.pop(ORDER_BY_STATION, None)
         except OrderError as e:
             head = f"{actor[0].upper()}{actor[1:]}: order" if standing else "Order"
             runtime = self.standing
@@ -2401,7 +2340,6 @@ class World:
                 text=log_text,
                 actor=actor,
                 data=data,
-                station=station,
             )
         if kind.startswith("query."):
             return self.record(Severity.ROUTINE, kind, log_text, actor=actor, data=data)
@@ -2676,19 +2614,6 @@ class World:
             self._tick_weather()
 
     def tick(self) -> None:
-        """Advance the world by one game second (`_a_second`). While the followed hull's second
-        goes on, another hull's within it, the World says so: a save made then finds it half
-        done (`core.replay.save_and_say`)."""
-        if not self.is_followed:
-            self._a_second()
-            return
-        self.__dict__["_in_a_second"] = True
-        try:
-            self._a_second()
-        finally:
-            self.__dict__.pop("_in_a_second", None)
-
-    def _a_second(self) -> None:
         """Advance the world by one game second: the shared parts for the followed hull
         (the clock, the world orders, the far bodies and the other hulls' ticks within them,
         the ports' jobs, the seats' budgets), and the hull's own for whichever hull is
@@ -3043,7 +2968,7 @@ class World:
             # the log at the save's tick, which a load checks its replay against, and the
             # system the game was played on (package 138: a long day's last hours can sail
             # otherwise on another system, and the loader says so where a replay parts)
-            **log_checks(self.log, self.clock.tick, not self.__dict__.get("_in_a_second")),
+            **log_checks(self.log, self.clock.tick),
             "system": system_stamp(),
         }
 
@@ -3084,7 +3009,7 @@ class World:
                     "standing_orders": standing.book.save() if standing is not None else {},
                     "stations": stations.to_dict() if stations is not None else {},
                     # package 138, as the World's
-                    **log_checks(hull.log, self.clock.tick, not self.__dict__.get("_in_a_second")),
+                    **log_checks(hull.log, self.clock.tick),
                 }
             )
         return out
@@ -3103,13 +3028,7 @@ class World:
             if log is None:
                 continue  # an empty log too: her replay's lines are checked against none
             named = {"name": n} if (n := _hull_ship_name(hull)) else {}
-            out.append(
-                {
-                    "id": str(hid),
-                    **named,
-                    **log_checks(log, self.clock.tick, not self.__dict__.get("_in_a_second")),
-                }
-            )
+            out.append({"id": str(hid), **named, **log_checks(log, self.clock.tick)})
         return out
 
     def _director_block(self) -> dict[str, Any]:
