@@ -7017,7 +7017,13 @@ The wind is the mean, rounded to the knot as it is spoken. The orders she is tol
 
     git diff 11b9f969 b93e4b04 -- . ':!docs/dev/M7-WorkPackages.md' ':!docs/dev/CarriedForward-M7.md' ':!docs/dev/ShipsNudge.md'
 
-**`786660e1`, the tack refused for want of way (nudge 405).** A phrase, so it is in: "She has not way enough on her to stay: 1.9 kn through the water; 'wear ship' brings her round." It is said to the six files that carry whole lateens, with headway on, and where the wear's own file would take the order (half a knot). It is not said to one going astern: there the wear is taken and failed the merchant xebec 4 times of 4, and she has X-9's own line, which names an order. `STAY_MIN_KN` and the two knots of `tack.yaml` are not touched. The figures of the trial, 3 to 9 knots, and the runs on this code are added below as they end.
+**`786660e1`, the tack refused for want of way (nudge 405).** A phrase, so it is in: "She has not way enough on her to stay: 1.9 kn through the water; 'wear ship' brings her round." It is said to the six files that carry whole lateens, with headway on, and where the wear's own file would take the order (half a knot). It is not said to one going astern: there the wear is taken and failed the merchant xebec 4 times of 4, and she has X-9's own line, which names an order. `STAY_MIN_KN` and the two knots of `tack.yaml` are not touched. The runs on this code are added below as they end.
+
+**Its trial** (six files, 3 to 9 knots, steady and in gusts; docs/dev/TuningNotes.md, "A tack refused for want of way"): going ahead and allowed to wear she came round 1,643 times of 1,643. Going astern, the tartanes and the polacres 323 of 323, the merchant xebec 0 of 7.
+
+**The tartanes in light airs, for the gate's page or not as you judge.** Making plain sail six points off in 5 to 9 knots leaves them with no headway, 60 states of 60, on the old code as on X-9. `trim sails` had them going within half an hour in 59 of 60, `full and by` alone in 53, and `trim for close hauled` with `full and by` in 30 (32 on the old code). On X-9 the watch tells her of `wear ship` from 6 knots of wind on, 24 roads of 24; in 5, on 2 of 6. The old code said nothing.
+
+**The trader's tack takes about fifteen minutes to its last yard** (the ship session's figure: 915 seconds, eighteen men shifting three lateens): true to her, and a watch of 900 seconds on it reads as nothing said.
 
 **It is named when the runs in the table at the end are done.** They run on this code; the reader need not wait for them. If one finds a fault, the mend is a small commit on top, and is said here.
 
