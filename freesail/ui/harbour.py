@@ -673,12 +673,18 @@ class Door:
             if sys.platform.startswith("win"):
                 self.proc.terminate()
             elif self.kind == "codex":
-                try:
-                    # the session and what it started
-                    os.killpg(self.proc.pid, signal.SIGINT)
-                except ProcessLookupError:
-                    # the program has left the group it was started in: asked itself
-                    self.proc.send_signal(signal.SIGINT)
+                # the ask goes to the group under the ending's own lock, and only while
+                # the program is not yet reaped and its group not done with: a program
+                # that ended a moment ago is not asked through a number that may by now
+                # be another's (the lead's reader of aa6c7220)
+                with self._group_lock:
+                    if not self._group_done and self.proc.returncode is None:
+                        try:
+                            # the session and what it started
+                            os.killpg(self.proc.pid, signal.SIGINT)
+                        except ProcessLookupError:
+                            # the program has left the group it was started in
+                            self.proc.send_signal(signal.SIGINT)
             else:
                 self.proc.send_signal(signal.SIGINT)
         try:
