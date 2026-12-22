@@ -191,7 +191,7 @@ def _book(tmp):
 
 def _stand_by(tmp):
     """The captain, a scripted model, orders a course and stands by till her way is settled. He
-    wakes then, and only a model could go on: the scene ends at his waking."""
+    wakes then, and only a model could go on: the scene ends with the second he wakes in."""
     from tests.test_harness_instruments import call, off_the_lizard, seated
 
     w = off_the_lizard()
@@ -260,7 +260,11 @@ def _state(w, now) -> str:
             [_plain(s) for s in ship.sails.values()],
             [_plain(s) for s in ship.spars.values()],
             [(i.evo.id, _plain(i), _plain(i.script) if i.script else None) for i in work],
-            [(name, h.agent.words()) for name, h in w.agents.items()],
+            [
+                (name, h.agent.words(), _whole(getattr(h, "_stand_by_watch", None)))
+                for name, h in w.agents.items()
+            ],
+            [_plain(hand) for hand in ship.extra["crew"].sailors] if "crew" in ship.extra else [],
             _whole(thing),
         )
     )
@@ -283,7 +287,7 @@ def test_truth_7_999_a_game_saved_with_it_in_hand_goes_on_as_the_game_never_save
             span.append(w.clock.tick)
         assert w.clock.tick < 6000, "never in hand"
     digest = w.log.digest()
-    end = w.clock.tick if after else span[-1]
+    end = w.clock.tick if after else span[-1] + 1  # the second of his waking
 
     for at in sorted({span[0], span[len(span) // 2], span[-1]}):
         w, order, now = make(tmp_path)
@@ -299,14 +303,14 @@ def test_truth_7_999_a_game_saved_with_it_in_hand_goes_on_as_the_game_never_save
         while back.clock.tick < end:
             back.tick()
             assert _state(back, now) == never[back.clock.tick], (at, back.clock.tick)
-        assert not after or back.log.digest() == digest
+        assert back.log.digest() == digest
         replay.checkpoint_path(path).unlink()
         back, report = replay.load_report(path, ship_factory)
         assert report.how == "replay" and _state(back, now) == never[at]
         while back.clock.tick < end:
             back.tick()
             assert _state(back, now) == never[back.clock.tick], (at, back.clock.tick)
-        assert not after or back.log.digest() == digest
+        assert back.log.digest() == digest
 
 
 def test_truth_7_999_with_a_book_drafted_a_world_order_is_tried_before_it_is_done(monkeypatch):

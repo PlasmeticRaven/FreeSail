@@ -23,7 +23,7 @@ The eighth is my reader's find: my first hash had it among the classes let go in
 ## 2. What the refusal cost, run before the mend
 
 - **The load:** by the journal from the start, as the entry says.
-- **The director's dry run:** every order answered "it could not be tried: the world could not be copied to try it (CheckpointRefused)". Run with a book drafted, a lateen being shifted and a settee being changed; by the reader, with a station standing by.
+- **The director's dry run:** every order answered "it could not be tried: the world could not be copied to try it (CheckpointRefused)". Run with a book drafted, a lateen being shifted and a settee being changed; by the reader, with a station standing by (on my first hash, `Tripwire` still off the list).
 - **A world order** was performed on the world itself with no trial. One that failed inside left what it had done:
   - with a book drafted, a passenger whose station then refused him (truth 7-652's scene): "failed part-way, and what it had done by then stands", and he was aboard;
   - with a lateen or a settee in hand, and by the reader with a station standing by, a merchant brig put on the sea and an error made to follow it: the same words, and the brig stood on the sea.
@@ -34,13 +34,13 @@ With the mend each order is tried on the copy, says "nothing of it was done", an
 ## 3. The check
 
 It begins from the game's design and not from what was played (`tools/checkpoint_names.py`):
-- `game_classes` reads every class out of the source of every file under `freesail/`: 472 on this trunk. A class inside a class, under an `if` or a `try`, in `__main__`, in a module nothing imports or inside a function is read like any other.
+- `game_classes` reads every class out of the source of every file under `freesail/`: 476 on this trunk (340 on the list, 132 left off, 4 made in functions). A class inside a class, under an `if` or a `try`, in `__main__`, in a module nothing imports or inside a function is read like any other.
 - Each must be on the list, or in `LEFT_OFF` by its name, under the reason it is in no checkpoint. A class that is neither fails truth 7-999 the day it is written, whatever is played. One that is both fails too, and so does a name left off that is no class any more. The four classes made inside a function, all the interface's, are in `IN_FUNCTIONS` by name: no pickle can name such a class, and a world that held one would have no checkpoint and no copy with nothing said.
 - `HELD` names what a world holds that no game of the census has shown, with where it is held. The tool writes it with the rest; `--rulings --write` does so without a census. The tool will not write while a class is ruled on by nobody.
 
 Nothing is admitted by its module: the list gained the eight names and no other, by the tool.
 
-**Why it cannot miss a class quietly:** it does not ask whether a class was met. What is left is a person's: a wrong ruling, which stands by name with its reason. `Tripwire` was one, for an hour. My scan for it followed a class to where it is stored only when made in the same function, and that one is handed over by a call and kept in a pair. My reader followed every value by its annotated maker and found no other.
+**Why it cannot miss a class quietly:** it does not ask whether a class was met. What is left is a person's: a wrong ruling, which stands by name with its reason. `Tripwire` was one, for an hour. My scan for it followed a class to where it is stored only when made in the same function, and that one is handed over by a call and kept in a pair. My reader found it by hand, then followed by a script every value whose maker is annotated or builds the class directly, and found no other.
 
 **What it cannot see:**
 - **a function kept on a thing the world holds,** and another library's class. I looked for both once, by the code: every value stored on an attribute, in a mapping or a list, or handed to a listed class. No library's class was found that the list lacks, and one function: `api.session.attach_crew`, which a replay's ship carries until her World is made and takes off. It is not a standing check;
@@ -50,11 +50,11 @@ Nothing is admitted by its module: the list gained the eight names and no other,
 
 `tests/test_checkpoint_rulings.py`, truth 7-999:
 - every class is ruled on; none is missed for where it is written; the reading finds every class an import finds;
-- **a game saved with it in hand goes on as the game never saved** (slow, eight: the xebec probe's lateens, the tartane's, a settee, the studding sails, the topgallant masts, a watch coming up, a stand-by for her way, a book). Saved at the thing's first second, midway and in its last, and loaded from the checkpoint, the game is compared second by second to two minutes past the end with the one never saved: its log, the ship's motion, every sail and spar, the work in hand, the stations' words, and the thing itself with its lists and tables. The lines, the crew, the stores, the weather and the other ships are held by the log's digest alone. The stand-by is compared to its waking, when only a model could go on. The same save loaded by its journal agrees with both. A copy is made at each;
+- **a game saved with it in hand goes on as the game never saved** (slow, eight: the xebec probe's lateens, the tartane's, a settee, the studding sails, the topgallant masts, a watch coming up, a stand-by for her way, a book). Saved at the thing's first second, midway and in its last, and loaded from the checkpoint, the game is compared second by second to two minutes past the end with the one never saved: its log, the ship's motion, every sail and spar, the work in hand, the stations' words, and the thing itself with its lists and tables. Every hand of the crew is compared too. The lines, the stores, the weather and the other ships are compared only so far as the log speaks of them. The stand-by is compared through the second of its waking, after which only a model could go on. The same save loaded by its journal agrees with both. A copy is made at each;
 - **a world order is tried before it is done** with a book drafted, and (slow) with a lateen and a settee in hand: the dry run answers, and one that fails inside leaves nothing;
 - a refused checkpoint is said in the game's words.
 
-The first, the eight and the three orders fail on the old list. My reader compared the whole of the two games, every object, 40 s in and 700 s later, for the watch, the masts, the book, the tartane and the settee: no difference.
+The first, the eight and the three orders fail on the old list. My reader compared the whole of the two games, but for the chart, the hooks and the load's own marks, 40 s in and 700 s later, for the watch, the masts, the book, the tartane and the settee: no difference.
 
 **One test's last lines changed** (`tests/test_lateen_whole.py`, `test_the_change_is_built_only_when_a_lateen_is_to_be_shifted`), on the lead's word:
 - **old:** `with pytest.raises(replay.CheckpointRefused, match="LateenChange")`: a tack 100 s on, its checkpoint refused as it is loaded;
