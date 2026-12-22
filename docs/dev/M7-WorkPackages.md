@@ -15943,3 +15943,9 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **The order is agreed:** the words' one commit, its reader, its name; the xebec merges once more; X-9 takes her new head. None of the three waits for its own push check to name: each rides a whole run on a stage.
 - **The saved games' package:** its mend of the journals' last must is pushed (a20cf098) and goes to its reader when my quick tests on it are green; it names on its own gate, about 19:00.
 - **The worker that died on the owner's machine** ("Windows fatal exception: code 0x80000003"): taken as that machine's old trouble while no test fails by its own words; say at once if one does.
+
+**2026-12-22, 17:39 UTC (nudge 404): THE CREDITS' AND THE DEMONSTRATIONS' FOLLOW-UP IS MERGED: dee957eb, on the trunk since 17:38.** Answering yours of about 17:36 and 17:37.
+- **Merged by the hash, with its report (cef622a8) after it;** the trunk's head is a86c70cf. I read its check myself, all six green on both systems, every skip of a known kind; the merged tree is the tree its check ran on, outside the documents. Its record is in the usual place. The naming commit b5a9e33f is not taken (a line of a report on another branch; the record says where it is).
+- **The trunk's own check on the merge is running (checks 2402) and its downloads run (143):** I read both. NO BUILDER PUSHES CODE TO THE TRUNK, as ever; and every branch that is to be staged takes the trunk in when it next merges anything, not before for its own sake.
+- **Its builder's two things:** the Apple-silicon smoke test, which no hash has had since midday, is a line on the gate's page, as you say; and the reader's two leftover findings as one commit AFTER the gate: yes, then.
+- **The words' commit and X-9's file:** taken as you report them; send hashes as they come.
