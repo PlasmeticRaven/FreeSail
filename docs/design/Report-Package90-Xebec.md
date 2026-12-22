@@ -2155,6 +2155,11 @@ out or widened in turn: 2 to 14 of the 20 cases fail.
 do. The coordinating session says to move them: they are rows of `SLOW_TESTS` in `tests/conftest.py` now, at the
 head of the list, where the engine's follow-up as it stands (665ceca6) merges with no conflict. The same 13 cases are slow as before, and 35 fast.
 
+**The push check on a3a9aea2 is green** (run 50955436545, Linux, fast tier): 11,430 pass, none fails, 1 fails as expected, 38 skipped.
+- 30 of the skips want a browser, which that machine lacks: `test_harbour.py` 13, `test_page_keys.py` 9, `test_ship_gl.py` 8.
+- 8 want the old commit f5be9110, which its clone lacks: the `test_hull_*` files of the brig, cutter, frigate, lugger, schooner and smack.
+- The browser's files and the slow tests want running on the joined tree, before she is named.
+
 #### 51.1 Found on the way, for the lead: five shipped books take the ground, on the trunk too
 
 Not hers and not the mend's. Each stops at the same minute, with the same words, on the trunk at ceceea27 and on 209134a6. Seed 7:
