@@ -17,7 +17,13 @@ could go to another sail of her kind on her bearing. Held here:
 4. **The verbs that take a sail's name** are the table's (`orders.sails.SAIL_VERBS`) and no
    others: every phrase of the vocabulary not in it is answered alike whatever the ships on the
    sea are called, and every verb in it finds her by her name.
-5. **A standing order** is judged by the words that stand where its orders take a sail's name.
+5. **A standing order** is judged by the words that stand where its orders take a sail's name,
+   and by the whole of them: a mark, a person or an errand with a ship's name in it is no guess;
+   and a key goes into the book as a name only where no other sail is called so.
+6. **No answer tells a stranger's name or id**, whatever is ordered of her by her key or by the
+   lookout's words: the order's answer at each door, the log, the readings.
+7. **What a person says is served as he said it**: a true id among his words and a nonsense word
+   are served alike, so that the serving cannot be used to try ids.
 """
 
 from __future__ import annotations
@@ -290,6 +296,11 @@ def test_a_sail_that_has_given_a_false_name_is_still_found_by_her_key(another):
     assert seen["words"].startswith("the Nancy, a merchant brig") and seen["id"] == liar.id
     _each_her_own(w, KEYED, liar)
     assert not any("Nancy" in _given(w, form, liar)[0] for form in KEYED.values())
+    # and by the name she has given, a hail as every other order (carried fault 186)
+    for form in KEYED.values():
+        line, guess = sail_keys.door_order(w, form.format("the Nancy"))
+        assert guess is None and sails.named(w.ship, line) == [liar.id], line
+    assert _at_the_page(w, "hail the Nancy").kind.startswith("hail.")
 
 
 def test_an_order_that_would_go_to_the_other_is_refused_and_says_two_sail_answer():
@@ -308,6 +319,17 @@ def test_an_order_that_would_go_to_the_other_is_refused_and_says_two_sail_answer
     # said to a person, the words are his to make of what he can
     line, guess = _given(w, "say to the master: keep an eye on {}", b)
     assert guess is None and line.startswith("say to the master: keep an eye on the merchant brig")
+
+
+@pytest.mark.parametrize("words", ["pull for {}", "pull to {}", "pull towards {}", "make for {}"])
+def test_the_boat_is_never_pulled_for_the_other_of_two_alike(words):
+    """The same two brigs from the boat, whose orders are read without the article: the farther by
+    her key is refused, and the oars are pulled for nobody."""
+    w, _a, b = _two_like(1.0, 1.5)
+    assert w.submit("go to the boat").kind == "person.aboard"
+    w.run(90)
+    line, guess = _given(w, words, b)
+    assert guess is not None and guess.startswith("Two sail in sight answer to "), line
 
 
 def test_the_door_reads_an_order_as_its_giver_gives_it():
@@ -382,3 +404,179 @@ def test_a_standing_order_is_judged_where_its_orders_take_a_sails_name():
     line = f'standing order "x": at sunset then tell the master: look for {key}'
     given, guess = sail_keys.door_order(w, line)
     assert guess is None and "look for the merchant brig" in given and key not in given
+
+
+IN_THE_BOOK = 'standing order "x": at sunset then {}'
+
+
+@pytest.mark.parametrize(
+    "name, line",
+    [
+        ("Hope", "take a bearing of Hope's Nose"),
+        ("Hope", "take a fix by Hope's Nose and Berry Head"),
+        ("Hope", "send the boat ashore with Mr Hope"),
+        ("Hope", "send the boat ashore with the letter for Mr Hope"),
+        ("Hope", "send the boat to the sail with Mr Hope"),
+        ("Hope", "chase the Good Hope"),  # another ship's name, and no guess at hers
+        ("Mary", "take a bearing of St Mary's"),
+        ("Lizard", "take a bearing of the Lizard"),
+        ("Prices", "send the boat ashore for the prices"),
+    ],
+)
+def test_a_ships_name_in_a_marks_or_a_persons_stops_no_standing_order(name, line):
+    w = _sea((name,), FAR_NM)
+    line = IN_THE_BOOK.format(line)
+    assert sail_keys.door_order(w, line) == (line, None)
+    assert w.submit(line).kind == "standing.given", line
+
+
+@pytest.mark.parametrize("words", ["the Hope", "Hope", "the Hope bearing SE"])
+def test_the_whole_of_a_ships_name_in_a_standing_order_is_a_guess(words):
+    w = _sea(("Hope", "Lizard"), FAR_NM)
+    for form in (*KEYED.values(), "take a fix by {} and the Lizard"):
+        given, guess = sail_keys.door_order(w, IN_THE_BOOK.format(form.format(words)))
+        assert guess is not None and guess.startswith("Nothing in sight answers to"), given
+    # a mark is a mark only where a mark is taken
+    given, guess = sail_keys.door_order(w, IN_THE_BOOK.format("chase the Lizard"))
+    assert guess is not None, given
+
+
+def test_a_standing_order_takes_a_sail_by_a_name_had_whatever_her_id():
+    """A scenario's ship has her name for her id: had, it is a name, and no guess."""
+    w = _sea(("Raven",), NEAR_NM)
+    (raven,) = [v for v in w.vessels.vessels if v.name == "Raven"]
+    raven.id = "raven"
+    w.run(60)
+    _gives_her_name_as(w, raven, "Raven")
+    assert sail_keys.name_known(w, raven)
+    for form in KEYED.values():
+        for words in ("the Raven", sail_keys.key_of(w, "raven")):
+            given, guess = sail_keys.door_order(w, IN_THE_BOOK.format(form.format(words)))
+            assert guess is None and "raven" in given.lower() and "sail-" not in given, given
+
+
+def test_a_key_goes_in_the_book_as_a_name_only_where_no_other_sail_has_it():
+    w = _sea(("Nancy", "Nancy"), NEAR_NM)
+    ours = [v for v in w.vessels.vessels if v.name == "Nancy"]
+    for v in ours:
+        _gives_her_name_as(w, v, "Nancy")
+    for v in ours:
+        for form in KEYED.values():
+            given, guess = _given(w, IN_THE_BOOK.format(form), v)
+            assert guess == sail_keys.NAMED_ALIKE.format(words="the Nancy"), given
+    ours[0].done = True  # she is gone from the sea: the name is the other's alone
+    w.run(60)
+    given, guess = _given(w, IN_THE_BOOK.format("chase {}"), ours[1])
+    assert guess is None and given.endswith("chase the Nancy")
+
+
+# ---------------------------------------------------------------------------
+# 6: no answer tells a stranger's name
+# ---------------------------------------------------------------------------
+
+# lines of the same families that ask more of her
+ASKING_MORE = (
+    "send the boat to {} for the pilot",
+    "send the boat to {} for Mr Jones",
+    "come alongside {}",
+    "speak {}",
+)
+
+
+@pytest.mark.parametrize(
+    "where, nm",  # within a boat's pull and beyond it, with a hull of her own and too far for one
+    [("deck", d) for d in (0.05, 0.4, 4.0, 7.0)]
+    + [("quarters", 0.4), ("boat", 0.05), ("boat", 0.4)],
+)
+def test_no_order_of_a_stranger_is_answered_with_her_name_or_her_id(where, nm):
+    """A brig the deck knows for a merchant brig and no more, ordered by her key and by the
+    lookout's words, by every verb that takes a sail: her name and her id are in no answer, at
+    `POST /api/order` or in the log, and in no reading after. The hail is left out: she answers
+    it with her name, and it is had."""
+    from freesail.agents import tools
+    from freesail.ui.server import Driver, create_app
+    from tests.own_page import PageClient
+
+    w = world_at(49.5, -5.5)
+    if where == "quarters":
+        for order in ("beat to quarters", "clear for action"):
+            assert w.submit(order).kind != "order.rejected"
+    w.run(900 if where == "quarters" else 60)
+    quorra = _brig(w, "Quorra", 150.0, nm)
+    w.run(120)
+    if where == "boat":
+        assert w.submit("go to the boat").kind == "person.aboard"
+        w.run(90)
+    tells = re.compile(rf"quorra|\b{quorra.id}\b", re.I)
+    driver = Driver(w)
+    driver.hold()
+    page = PageClient(create_app(driver))
+    tables = (KEYED, AT_QUARTERS, IN_THE_BOAT, BY_NAME_ALONE, NO_SAIL, FROM_THE_TABLE)
+    forms = [form for table in tables for verb, form in table.items() if verb != "hail"]
+    for form in (*forms, *ASKING_MORE):
+        for who in (sail_keys.key_of(w, quorra.id), "the brig", "the merchant brig", "the sail"):
+            answer = page.post("/api/order", json={"text": form.format(who)})
+            assert answer.status_code == 200 and not tells.search(answer.text), answer.text
+    assert sail_keys.name_known(w, quorra) is False
+    w.run(5)
+    assert not tells.search(page.get("/api/log").text)
+    for reading in ("readings", "state", "read_log"):
+        assert not tells.search(str(tools.call(w, "captain", reading, {}))), reading
+
+
+# ---------------------------------------------------------------------------
+# 7: a person's words are served as he said them
+# ---------------------------------------------------------------------------
+
+SAID = (
+    "{}",
+    "say to the master: {}",
+    "say to the master: is it so/{}/or not",
+    "tell the master: {}",
+    "ask the lookout {}",
+    "ask the lookout x/{}",
+    "the bearing of {}",
+    'standing order "{}": at sunset then set the jib',
+    'cancel standing order "{}"',
+    "enter in the log: {}",
+    "make signal: {}",
+)
+
+
+def test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word():
+    """One sea, twice: the same lines with a vessel's id in them, and with a word that is nobody's
+    in its place; what a page and a station are served is the same but for the word. By the forms
+    in which a person's words are kept, and by every verb of the vocabulary with the word after
+    it (a guess at a sail refused at the door is said to the asker alone, and is kept nowhere)."""
+    from freesail.agents import tools
+    from freesail.agents.agent import CAPTAIN
+    from freesail.ui.server import Driver, event_dict
+    from tests.test_director import seat_captain
+
+    ids = ("quorral", "quorrax")  # the one hers, and the other nobody's
+    lines = [*SAID, *(f"{verb} {{}}" for verb in sorted(load_vocabulary().verbs))]
+    seas, answers = [], []
+    for word in ids:
+        w = _sea(("Zuleka",), FAR_NM)
+        next(v for v in w.vessels.vessels if v.name == "Zuleka").id = ids[0]
+        w.run(60)
+        w.__dict__["sail_salt"] = "5a" * 16
+        assert ids[0] in sail_keys.vessel_ids(w)
+        seat_captain(w)
+        driver, said = Driver(w), []
+        for line in lines:
+            e = event_dict(_at_the_page(w, line.format(word)))
+            said.append((line, driver.served({"type": "event", "event": e})["event"]))
+        for line in SAID:  # and from a station, answered in a sentence
+            text = line.format(word)
+            said.append((line, tools.call(w, CAPTAIN, "submit_order", {"text": text})))
+        for note in ("{}", "as/{}/said"):
+            tools.call(w, "captain", "journal", {"note": note.format(word)})
+        for name in ("readings", "state", "read_journal"):
+            said.append((name, tools.call(w, "captain", name, {})))
+        seas.append(w)
+        answers.append(said)
+    assert len(answers[0]) > 200 and "no authority" not in str(answers[0])
+    for (line, ours), (_line, theirs) in zip(*answers, strict=True):
+        as_hers = re.sub(ids[1], lambda m: m.group(0)[:-1] + "l", str(theirs), flags=re.I)
+        assert str(ours) == as_hers, line

@@ -7,7 +7,8 @@ which ship that is before the game acts on it: a key it served must go to the ke
 a name the deck has not had must find none (`api.sail_keys.door_order`). So each family's finding
 of a ship by words is a function that does nothing else, called by the order and from here:
 
-- `words_of(ship, text)`: the words of the order that stand where it takes a sail's name; [] for
+- `words_of(ship, text)`: the words of the order that stand where it takes a sail's name, those
+  and no others (the ship of `send the boat to the brig with Mr Hope`, not the person); [] for
   an order that takes none there, a line of words to a person, a reading that names no sail.
 - `named(ship, text)`: the ids of the vessels those words find, by the order's own finder; the
   game's refusal raised (`OrderError`) where the finder, or the place the giver stands in,
@@ -27,7 +28,7 @@ from freesail.orders.errors import OrderError
 from freesail.orders.grammar import Order
 from freesail.orders.prompt import world_of
 
-__all__ = ["SAIL_VERBS", "named", "words_of"]
+__all__ = ["SAIL_VERBS", "named", "takes_a_mark", "words_of"]
 
 
 def _said(order: Order) -> str:
@@ -173,9 +174,70 @@ def _command(ship: Any, order: Order) -> list[str]:
     return [i for v in ships_said(world, order) for i in _id(v)] if world is not None else []
 
 
-def _whole(ship: Any, order: Order) -> list[str]:
-    said = _said(order)
+# -- the words that stand for the sail, and no others -----------------------------------------
+
+
+def _words(said: str) -> list[str]:
     return [said] if said else []
+
+
+def _whole(ship: Any, order: Order) -> list[str]:
+    return _words(_said(order))
+
+
+def _fix_words(ship: Any, order: Order) -> list[str]:
+    from freesail.orders import navigation as N
+
+    parts = N._FIX_SPLIT.split(N._FIX_LEAD.sub("", _said(order).rstrip(".")))
+    return [w for w in (part.strip() for part in parts) if w]
+
+
+def _station_words(ship: Any, order: Order) -> list[str]:
+    from freesail.orders.station import flag_words
+
+    return _words(flag_words(_said(order)))
+
+
+def _engage_words(ship: Any, order: Order) -> list[str]:
+    from freesail.orders import gunnery as G
+
+    said = _said(order).strip(" .")
+    try:
+        return _words(G._side_of(said)[1].strip())
+    except OrderError:
+        return _words(said)  # refused for the side before her name is read
+
+
+def _prize_words(ship: Any, order: Order) -> list[str]:
+    from freesail.orders import prize as P
+
+    return _words(P.sail_words(order.verb, _said(order)))
+
+
+def _pull_words(ship: Any, order: Order) -> list[str]:
+    from freesail.orders import boat as B
+
+    said = _said(order)
+    return [] if not said or B.names_no_sail(said) else [said]
+
+
+def _alongside_words(ship: Any, order: Order) -> list[str]:
+    from freesail.world import boats
+
+    return _words(boats.other_ship_words(_said(order)))
+
+
+def _send_words(ship: Any, order: Order) -> list[str]:
+    from freesail.orders.port import sail_words
+
+    return _words(sail_words(order.verb_phrase, _said(order)))
+
+
+def _command_words(ship: Any, order: Order) -> list[str]:
+    from freesail.orders.command import words_said
+
+    world = world_of(ship)
+    return words_said(world, order) if world is not None else []
 
 
 # verb -> (the words of it that name a sail, the order's own finding of her)
@@ -185,20 +247,22 @@ _FINDERS: dict[str, tuple[Callable[..., list[str]], Callable[..., list[str]]]] =
     "make her out": (_whole, _make_out),
     "the glass on": (_whole, _glass),
     "take a bearing of": (_whole, _mark),
-    "take a fix": (_whole, _marks),
+    "take a fix": (_fix_words, _marks),
     "the bearing of": (_whole, _bearing),
-    "keep station": (_whole, _station),
-    "engage": (_whole, _engage),
-    "take possession of": (_whole, _prize),
-    "take the prisoners aboard": (_whole, _prize),
-    "burn the prize": (_whole, _prize),
-    "scuttle the prize": (_whole, _prize),
-    "pull for": (_whole, _pull),
-    "come alongside": (_whole, _come_alongside),
-    "send the boat": (_whole, _send),
-    "take command of": (_whole, _command),
-    "transfer": (_whole, _command),
+    "keep station": (_station_words, _station),
+    "engage": (_engage_words, _engage),
+    "take possession of": (_prize_words, _prize),
+    "take the prisoners aboard": (_prize_words, _prize),
+    "burn the prize": (_prize_words, _prize),
+    "scuttle the prize": (_prize_words, _prize),
+    "pull for": (_pull_words, _pull),
+    "come alongside": (_alongside_words, _come_alongside),
+    "send the boat": (_send_words, _send),
+    "take command of": (_command_words, _command),
+    "transfer": (_command_words, _command),
 }
+# the verbs that take a mark of the chart as they take a sail
+_MARKS = ("take a bearing of", "take a fix", "the bearing of")
 # the signal orders are read by their words before the grammar (`orders.signals`)
 _SIGNALS = (
     "hail",
@@ -252,6 +316,12 @@ def words_of(ship: Any, text: str) -> list[str]:
         said = signal_orders.sail_words(ship, text, verb)
         return [said] if said else []
     return _FINDERS[verb][0](ship, order)
+
+
+def takes_a_mark(ship: Any, text: str) -> bool:
+    """Whether the order takes a mark of the chart where it takes a sail ('take a bearing of the
+    Lizard', whatever ship is called the Lizard)."""
+    return _read(ship, text)[0] in _MARKS
 
 
 def named(ship: Any, text: str) -> list[str]:
