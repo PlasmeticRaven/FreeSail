@@ -95,6 +95,13 @@ def _set_of(world: Any) -> Any:
     return sets.of(_own_id(world)) if sets is not None else None
 
 
+def flag_words(rest: str) -> str:
+    """The words of `keep station` that name the ship to keep it on; "" where they name none
+    ('your station', or no station at all)."""
+    m = _SPEC.match(" ".join(str(rest or "").lower().split()).strip(" ."))
+    return m.group("flag").strip() if m is not None else ""
+
+
 def _parse(world: Any, rest: str) -> dict[str, Any]:
     """The station's spec from the words: the set's station (nothing said, or 'your
     station'), or so many cables in a direction of a ship named."""
@@ -326,12 +333,7 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
         if sq is None:
             raise OrderError("The ship is in no squadron now; name the ship to keep station on.")
         flag = sq.leader_of(_own_id(world)) or sq.commander
-    root = _root(world)
-    flag_name = (
-        getattr(root.ship, "name", "the ship")
-        if flag == "the ship"
-        else getattr(root.vessels.get(flag), "name", flag)
-    )
+    flag_name = _flag_said(world, flag)
     sighting = _sighting_of(world, flag)
     if sighting is None or sighting.estimate_m is None:
         words = f"Keeping station on {flag_name}: she is not in sight from the masthead."
@@ -511,6 +513,23 @@ def keep_station_minute(world: Any) -> None:
     return None
 
 
+def _flag_said(world: Any, flag: Any) -> str:
+    """The ship her station is kept on as this deck names her: by her name where the deck has
+    it, else as the lookout makes her out ('the merchant brig'), so that a stranger ordered by
+    those words, or by her key, tells nobody her name (the keys' reading, must 6)."""
+    from freesail.world.boats import called
+
+    root = _root(world)
+    if flag == "the ship":
+        return str(getattr(root.ship, "name", "the ship"))
+    vessel = root.vessels.get(flag)
+    if vessel is None:
+        return str(flag)
+    said = called(world, world, vessel)
+    name = str(getattr(vessel, "name", "") or "")
+    return name if said == name.removeprefix("the ") else f"the {said}"
+
+
 def station_reading(world: Any) -> dict[str, Any] | None:
     """`the station` reading: her station as last kept (the flag, the offset, the last
     distance and bearing), or the set's slot with no order yet given; None in no set and
@@ -520,15 +539,9 @@ def station_reading(world: Any) -> dict[str, Any] | None:
     sq = _set_of(world)
     if not held and sq is None:
         return None
-    root = _root(world)
     out: dict[str, Any] = {}
     if held:
-        flag = held.get("flag")
-        name = (
-            getattr(root.ship, "name", "the ship")
-            if flag == "the ship"
-            else getattr(root.vessels.get(flag), "name", flag)
-        )
+        name = _flag_said(world, held.get("flag"))
         where = held.get("where")
         out["flag"] = name
         out["station"] = (
@@ -546,12 +559,7 @@ def station_reading(world: Any) -> dict[str, Any] | None:
             out["words"] = out["station"]
     else:
         own = _own_id(world)
-        flag = sq.leader_of(own) or sq.commander
-        name = (
-            getattr(root.ship, "name", "the ship")
-            if flag == "the ship"
-            else getattr(root.vessels.get(flag), "name", flag)
-        )
+        name = _flag_said(world, sq.leader_of(own) or sq.commander)
         out["flag"] = name
         out["station"] = f"her station on {name} in {sq.name}, not yet taken up"
         out["words"] = out["station"]

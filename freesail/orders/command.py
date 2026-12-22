@@ -83,6 +83,13 @@ def ships_said(world: Any, order: Order) -> list[Any]:
     """The ships an order of command names, each by the order's own search (`ship_for_him`, its
     refusals raised), and nothing done: the ship taken command of; the ships of a transfer. []
     where the words name none but the ship he is in, or are no such order's."""
+    from freesail.world.hulls import world_of as root_of
+
+    return [ship_for_him(root_of(world), w) for w in words_said(world, order)]
+
+
+def words_said(world: Any, order: Order) -> list[str]:
+    """The words of an order of command that name its ships, as `ships_said` reads them."""
     from freesail.world import knowledge
     from freesail.world.hulls import world_of as root_of
 
@@ -93,12 +100,11 @@ def ships_said(world: Any, order: Order) -> list[Any]:
         m = _TRANSFER.match(said_after_verb(order).strip().rstrip("."))
         if m is None or "," in m.group("to"):
             return []
-        said = [m.group("to"), m.group("giver"), m.group("lay")]
-        return [ship_for_him(root, w) for w in said if w]
+        return [w for w in (m.group("to"), m.group("giver"), m.group("lay")) if w]
     words = parse(said_after_verb(order), _ship_name(root))[0]
-    if _a_prize_said(words) or words.lower().removeprefix("the ") in _HER:
+    if not words or _a_prize_said(words) or words.lower().removeprefix("the ") in _HER:
         return []
-    return [ship_for_him(root, words)]
+    return [words]
 
 
 def _a_prize_said(words: str) -> bool:

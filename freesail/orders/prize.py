@@ -89,6 +89,21 @@ def ship_said(world: Any, words: str) -> Any:
     return v
 
 
+def _called(world: Any, vessel: Any, words: str) -> str:
+    """The ship of a prize's order as this deck names her, without the article: our own prize by
+    the name on her papers; another by her name where the deck has it or the order said it, else
+    as the lookout makes her out (the keys' reading, must 6: a stranger ordered by the lookout's
+    words was refused by her true name)."""
+    from freesail.world import prizes as P
+    from freesail.world.boats import called
+
+    own = _own_vessel(world)
+    captor = (P.record_of(vessel) or {}).get("captor") if P.is_prize(vessel) else None
+    if captor is not None and str(captor) == str(getattr(own, "id", "") or ""):
+        return str(vessel.name)
+    return called(world, world, vessel, words)
+
+
 def _struck_mark(world: Any, words: str, verb: str) -> Any:
     """The ship named, or the struck mark in hand: the battery's mark where she has struck,
     else the nearest struck enemy within a boat's pull."""
@@ -222,13 +237,15 @@ def execute(ship: Any, order: Order) -> Result:
     if verb == "take possession of":
         mark = _struck_mark(world, words, verb)
         if P.is_prize(mark):
-            raise OrderError(f"The {mark.name} is a prize already.")
+            raise OrderError(f"The {_called(world, mark, words)} is a prize already.")
         if not getattr(mark, "struck", False):
-            raise OrderError(f"The {mark.name} has not struck; her colours are flying.")
+            raise OrderError(
+                f"The {_called(world, mark, words)} has not struck; her colours are flying."
+            )
         d = _distance_nm(world, mark)
         if d > BOAT_BETWEEN_NM:
             raise OrderError(
-                f"The {mark.name} lies {d:.1f} miles off, beyond a boat's pull "
+                f"The {_called(world, mark, words)} lies {d:.1f} miles off, beyond a boat's pull "
                 f"({BOAT_BETWEEN_NM:g} mile); close her first."
             )
         _boat_ready(world)
@@ -247,16 +264,19 @@ def execute(ship: Any, order: Order) -> Result:
         _boat_ready(world)
         took = P.take_prisoners_aboard(world, own, prize, n, said=False)
         if took == 0:
-            raise OrderError(f"The {prize.name} has no prisoners left in her to take.")
+            raise OrderError(
+                f"The {_called(world, prize, rest)} has no prisoners left in her to take."
+            )
         return (
             "prize.prisoners_aboard",
-            f"{took} of the {prize.name}'s people taken aboard by the boat and confined below.",
+            f"{took} of the {_called(world, prize, rest)}'s people taken aboard by the boat and "
+            "confined below.",
             {"verb": verb, "level": 1, "prize": str(prize.id), "taken": took},
         )
     if verb in ("burn the prize", "scuttle the prize"):
         prize = _our_prize(world, words, verb)
         if not P.is_prize(prize) or str((P.record_of(prize) or {}).get("captor")) != str(own.id):
-            raise OrderError(f"The {prize.name} is no prize of ours.")
+            raise OrderError(f"The {_called(world, prize, words)} is no prize of ours.")
         if _distance_nm(world, prize) > BOAT_BETWEEN_NM:
             raise OrderError(f"The {prize.name} lies beyond a boat's pull; close her first.")
         _boat_ready(world)

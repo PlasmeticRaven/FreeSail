@@ -1669,7 +1669,8 @@ def create_app(
         text = str(body.get("text") or "").strip()
         if not text:
             raise HTTPException(status_code=400, detail="An order needs some words.")
-        return JSONResponse(event_dict(driver.submit(text)))
+        answer = {"type": "event", "event": event_dict(driver.submit(text))}
+        return JSONResponse(driver.served(answer)["event"])  # as on the socket: by her key
 
     @app.post("/api/driver")
     def api_driver(body: dict[str, Any]) -> JSONResponse:

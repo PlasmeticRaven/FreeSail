@@ -438,7 +438,11 @@ def _names_a_sail(ship: Any, who: str, by_rig: bool = False) -> bool:
                 return True
         except Exception:  # noqa: BLE001 - a view with no finder
             pass
-    return False
+    # the name a sail in sight has given, a false one too, as the lookout says her (carried
+    # fault 186: every other order took her by it, and a hail found no such sail)
+    look = getattr(world, "lookout", None) if world is not None else None
+    seen = getattr(look, "sightings", None) or () if hasattr(look, "called") else ()
+    return any(s.seen_as == "sail" and look.called(s, w, world) for s in seen)
 
 
 def _sail_with_clauses(words: str) -> bool:

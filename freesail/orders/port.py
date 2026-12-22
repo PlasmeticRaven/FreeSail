@@ -174,6 +174,7 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
     """`send the boat to the <ship> [with <persons>] [for <persons>]` (package 82): the
     hull named, the persons of this company she carries and the persons of hers she is
     sent for; None when the words name no ship on the sea (the shore's errands then)."""
+    from freesail.world.boats import _called_hull, called
     from freesail.world.movement import hull_of
     from freesail.world.orders import WorldOrderError, hull_named, vessel_named
 
@@ -200,8 +201,8 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
         metres = bearing_and_distance(here, vessel.position)[1]
         if metres / units.NAUTICAL_MILE > BOAT_BETWEEN_NM:
             raise OrderError(
-                f"The {vessel.name} is {distance_words(metres)} off, beyond a boat's pull "
-                f"({BOAT_BETWEEN_NM:g} mile); close her first."
+                f"The {called(world, world, vessel, name)} is {distance_words(metres)} off, "
+                f"beyond a boat's pull ({BOAT_BETWEEN_NM:g} mile); close her first."
             ) from None
         target = hull_named(world, vessel.id)  # within reach: her hull made as the boat goes
     if target is world or target is getattr(world, "own", None):
@@ -240,8 +241,8 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
             p = her_people.find_aboard(who)
         if p is None:
             raise OrderError(
-                f"Nobody aboard the {getattr(getattr(target, 'ship', None), 'name', 'other ship')} "
-                f"answers to '{who}'; the boat is not sent."
+                f"Nobody aboard the {_called_hull(world, world, target, name)} answers to "
+                f"'{who}'; the boat is not sent."
             )
         if p not in fetching:
             fetching.append(p)
