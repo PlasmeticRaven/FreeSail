@@ -487,3 +487,16 @@ By hand I also planted seven faults in the real files, and weakened the new test
 - **`test_server` and `test_credits` whole, both tiers, on this hash:** 85 passed, none skipped.
 - **Both tiers, with Chromium, on this hash: 333 passed, none skipped or failed.** That is those two again with the harbour's, the page's (its keys and its credits), the downloads', the heights', the weather's, the map's and the painter's tests.
 - Lint and format are clean over the whole tree. `client/`, `data/`, `freesail/` and `tools/` are as on 64c39b6d.
+
+## 2026-12-22, after nudge 352: a question for the lead. The clause's words I proposed are not true of every place, and I haven't put them in
+
+**The fault is mine.** I proposed "a place that missed its land or its water was moved, nearly always by one stated rule, as its entry says", and you passed it on what I had shown you. Writing the test that holds it, I read every entry's own words again:
+
+- **Some weren't moved.** About eighty islets, rocks and shoals are ones the chart's soundings don't hold, and they were kept where the sources put them. Their entries say so. Two examples: `the-regas` ("left at the pilots' position") and `mosteiros-islets` ("the grid does not resolve the islets ... their place the modern chart's, from memory"). The heads of `gulf-of-lion`, `ligurian-sea` and `tyrrhenian` say it too.
+- **"Nearly always" is too strong.** Of the 451 moved, 34 went beyond the rule's reach (400 m to a shoal head, 800 m for the rest), the farthest 2,308 m (`melville-shoal`, off Sicily). Their entries give the distance.
+
+**Shall these words go in instead?** The first and the last two sentences are as you passed them; the second is new.
+
+> The positions were checked against this chart's own coast and soundings, but for a few whose entries say they were not. A place that missed its land or its water was moved, mostly by one stated rule, or kept where its sources put it, as some islets, rocks and shoals were that those soundings do not show; its entry says which. Some heights are judged from this chart's own land. No modern chart is distributed here.
+
+**What waits on it:** only the demonstrations' follow-up, which waits for its two hashes on the trunk in any case. I'm building it meanwhile with these words and a test that reads the entries for each of the clause's claims, and I push nothing of it before your word. `6ae34cd8` stays as it is: it has the old sentence, which leaves these things out but says nothing of moves.
