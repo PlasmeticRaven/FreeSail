@@ -682,8 +682,43 @@ to 2 knots" without saying it was astern, and called orders serving that do not.
 - **Mended on this branch** (a51b4d6a, carried fault 181; §48): "Brail up the foresail and the mainsail.
   Helm down for SW.", and they are; her mizen brings her head to the wind and is brailed when the
   cable is veered. The tartanes and the polacres the same, in their own sails' names.
-- **In 30 knots her anchor still comes home,** hundreds of metres, as every ship's does in that road
-  with every sail in.
+- **In 30 knots her anchor still comes home, as every ship's does: carried fault 182,** the way she
+  brings up and the cable, not her sails, and package 134's to cure. In Groix road, in 50 minutes, before
+  the mend and after:
+
+  | | 12 kn | 20 kn | 30 kn |
+  |---|---|---|---|
+  | The King's | 2 m, 9 m | 296 m, 36 m | 138 m, 596 m |
+  | The trader | 1 m, 8 m | 12 m, 31 m | 329 m, 746 m |
+  | The frigate, every sail in | 12 m | 54 m | 1,665 m |
+
+- **What a player can do about it today, in 30 knots** (Groix road, 14 to 16 fathoms; how far the
+  best bower lies from where it was let go, two hours on, the King's and the trader):
+
+  | The orders | King's | Trader |
+  |---|---|---|
+  | `come to an anchor`, and nothing more | 595 m | 740 m |
+  | **`come to an anchor and veer to 150 fathoms`** | **107 m** | **142 m** |
+  | the same, 230 fathoms | 115 m | 178 m |
+  | When told she drags: `veer cable`, `veer to 150 fathoms`, `let go the small bower` or `back the anchor` | 595 m | 740 m |
+  | **When told she drags: `belay that`, then `let go the small bower`** | **185 m** | **251 m** |
+  | `belay that`, then `veer to 150 fathoms` | 222 m | 275 m |
+
+  - **Best is to ask for the cable at the start.** She carries 240 fathoms on her best bower. More than
+    150 gains nothing.
+  - **The advice she is given can't be taken as it is given, and that is every ship's.** She is told "The
+    best bower is dragging: veer more cable; let go the small bower, or back her with the stream." Each
+    is accepted, and waits behind the coming to an anchor, which is in hand for another 15 minutes while she
+    drives. It is then dropped: "Belayed veering the cable: she has come to her anchor." The frigate's the
+    same, 1,665 m with `veer cable` given or not.
+  - **`belay that` first lets it through.** Her small bower then holds within 3 m of where it falls, and
+    both her anchors hold inside 15 minutes of the let-go. Her sails are left in their gear, and `furl all
+    sail` furls them.
+  - **A better road was not found.** Let go from rest under bare poles in 30 knots from the south-west, at
+    the anchorages of eight other ports: Plymouth 69 m, Le Palais 91 and 96, Falmouth 94 and 93, Torbay 100 and
+    111, Lorient 116, Vigo 196 and 234, Brest 211 and 233, and Cadiz, on ooze in three fathoms, 3,200 m and
+    still driving. **Groix let go the same way: 89 and 121 m.** So that road's ground is as good as most, and
+    what drives her far there is how she is brought up, not where.
 
 ### 16. Her rows in the viewer's tests, done (question 3)
 
@@ -1978,3 +2013,15 @@ without its sign, as what she did. §15 now has her head and her way beside each
 - Write 15.3 and the tuning notes for what is then so.
 - `test_xebec_3` to read her head and her way.
 - Her gale day again, with her head and her way by the hour. Then Rule 1's runs, and name her.
+
+#### 48.4 Two things found on the way, for the lead to place (nudge 308)
+
+- **An anchor's own advice is accepted and then dropped,** in every ship, while she is coming to an anchor (§15.5):
+  `veer cable` and `let go the small bower` wait behind it and are belayed as it ends. `ANCHOR_WORK_KEPT` in
+  `freesail/evolutions/scripts.py` keeps the boat's errand, the weighing and the unmooring through that
+  moment, and neither of these two. While she drags they want doing at once, and not after.
+- **For fault 182, a measure for package 134's builder.** The same anchor, road, wind and 76 fathoms bring her up
+  in 89 m let go from rest under bare poles, and in 595 by `come to an anchor`. So the ground of Groix road is not
+  what drives her: the manner of bringing up is. I have not shown which part of it. Two to look at: she gathers 3
+  to 5 knots of sternway while the cable is veered, and her helm is left steering for the wind until the furl,
+  which that builder has already found to matter at Belém.
