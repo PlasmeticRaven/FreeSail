@@ -230,3 +230,56 @@ Until I hear, the hash leaves them as they are and uncredited, and the licences'
 | July, north | 15 | 21 |
 
 They are in the same yardstick, so nothing in play moves. Truth 53 holds the west and east shares within five points; it should still pass, but I have not run it with the new figures. The study's own table (`docs/design/WeatherSystems.md`, section 1.1) has the same slip. It is the lead's to place.
+
+## 2026-12-22, the follow-up: `782c1999` is the one hash; its checks are running
+
+**The hash is `782c199955d5465b695806a7e6796ba07794dcb0`, on `claude/pkg-135-credits-follow`.** The trunk at ac12b47f is merged last. It isn't named yet: the fast tier on Linux and Windows (run 50991232656) and the downloads (run 50991119030) are queued on it. Their outcome goes under a new heading below. From here on the report is on this branch.
+
+### What was asked, and what is there now
+
+| Asked | Done |
+|---|---|
+| 1. "Built from open sources" | Gone. The block opens "The chart's data are not for navigation." The same words are out of the tool's and the test's own descriptions. |
+| 2. The line over the sources | "The game's charts are built from these sources:", the reader's words. |
+| 3. TICON's licence words | Held by its test, with the change it declares. The change Shom's credit declares was held by nothing either, and now is. |
+| 4. The clause | In as passed, with "Their terms have not yet been gone through." `period-works.md` changes with it. |
+| Fault 200 | The wind indices are credited on the tab under "The weather's source", in the download's notice and in the licences' table, with PANGAEA's citation, the licence and the change. |
+| Fault 202, Météo-France | The figures are as they were. `shown-and-carried.md` says they are uncredited, and quotes both of the terms that contradict each other. |
+| Fault 201, the four wind shares | Left alone. |
+
+**Because of the clause, five more places needed a few words.** The tab, the notice, `shown-and-carried.md` and `data/charts/heights/LICENCE.md` each said in some form that every source in the manifest has its licence named there. Each now says that the present-day pages have none. The manifest's name for the period works said "the features and overrides are transcribed from"; it now says "most of the features and overrides are taken from", and `Charts.md` line 28 with it, since a test holds the two together.
+
+### Two corrections to what I wrote above
+
+- **Trinity House's pages stand behind 21 features, not 17,** and the four pages together behind 150, not 147. I had missed four that name Trinity House without a page's title. The clause is still true, and the 57 with no period work and the 90 lights are unchanged. Fault 199 should have the new figures.
+- **Météo-France's wind figures are of 1995 to 2020,** not 1991 to 2020: the sheet says so of its winds. If the owner has them credited, the credit should say that.
+
+### The tests
+
+**One assertion is changed, and none is mended.** `tests/test_page_credits.py` expected the old line over the sources and now expects the new one, at the same strength. Everything else is added:
+
+- **The licences' words** of TICON and Shom, in the test of each source's own credit.
+- **Any data file outside the chart's folder** that names a licence asking for a credit must have it on the tab. This is the general cause of fault 200: nothing looked beyond the chart's manifest. It works file by file, so a second such source in a file already listed would not be seen.
+- **The clause** must name each of the four pages that a feature or a patch cites, and none they no longer cite. A fifth body's page would have to be added by hand.
+
+I planted 14 faults and each was caught.
+
+**My own independent reader** read the change before it was pushed, without this report: no must, four shoulds and five nits. All are mended but these:
+
+- **The clause doesn't mention the modern chart,** though the features' places are the modern chart's, and one feature (Padstow) rests on it alone. The clause is the lead's passed words, so I left it. `period-works.md` now says it. It could join fault 199.
+- **The two limits** named in the list above.
+
+It read d7348089. The mends to its findings came after, and it has not read those.
+
+**Run here, both tiers, with Chromium: 285 passed, none skipped or failed.** The files: `test_credits`, `test_page_credits`, `test_downloads`, `test_heights`, `test_chart`, `test_tide`, `test_harbour` and `test_page_keys`. That was on 0d0385f1; the trunk's merge after it changed one document, and `test_credits` passed again on the hash. Lint and format are clean.
+
+### For the chart session: the lines touched
+
+| File | Lines, as they now stand | What to keep |
+|---|---|---|
+| `tools/build_charts.py` | 1, 209, 255, 259 to 264, 323 | This branch's |
+| `data/charts/manifest.yaml` | 17043, 17047 to 17051, and the attribution block from 17059 | The name and the clause from this branch; the block is written again by the tool |
+| `docs/references/Charts.md` | 28, its first cell | This branch's name, with whatever the chart session adds |
+| `docs/references/licences/period-works.md` | 4 to 5, and from 21 to the end | Both: this branch's clause first, then the tides' sentence |
+
+A trial merge with `claude/charts` at its present head conflicts in these four files. In the first two, some of the conflicts are the older ones from c5a5875c. `Charts.md` line 8 is still the chart session's to mend.
