@@ -1,9 +1,9 @@
 # The tests' list, for the owner (22 December 2026)
 
-Two readings of the test suite, joined by the lead. **Nothing has been changed, removed or marked. The owner says what goes.** The two parts are beside this page, each with every test named, what it claims, the evidence, and what would hold its claim afterwards:
+Two readings of the test suite, joined by the lead. **Nothing has been changed, removed or marked.** **The owner's word on it (22 December): "Yes, let's carry the list out after the gate, in pieces and by area, mending first and striking last."** The two parts are beside this page, each with every test named, what it claims, the evidence, and what would hold its claim afterwards:
 
 - [`ships-part.md`](ships-part.md): the ship herself, her orders, sails, rig and hull (82 files), drawn by the ships session.
-- [`rest-part.md`](rest-part.md): everything else (136 files), drawn by a reader of the lead's.
+- [`rest-part.md`](rest-part.md): everything else (136 files), drawn by a reader of the lead's; this is its third writing (its branch at fdeba420), which replaces the two before it and is ordered by what to do: strike, fold, mend, the owner's choice, and the same catch for less.
 - The view's twelve files are in neither: they are being changed by work in hand and are read after the gate.
 
 ## The owner's aim
@@ -18,16 +18,17 @@ So the list keeps what is tested for. For each test on it, it says whether the t
 
 | | Ships' part | The rest | What is proposed |
 |---|---:|---:|---|
-| The test holds nothing true (it cannot fail, or it passes on a stand-in that accepts what the game refuses) | 16 | 22 | Strike; or mend, where nothing else holds the claim (two of the 22) |
-| Another test holds the same thing as well or better | 28 | 7 | Fold together, or strike where the other holds all of it |
+| The test holds nothing true (it cannot fail, or it passes on a stand-in that accepts what the game refuses) | 16 | 4 rows | Strike. In the rest these are the first days' tests of a ship that was a dot, a wind test that passes with every wind halved, and a count of a test's own table |
+| Another test holds the same thing as well or better | 28 | 12 rows | Fold together, or strike where the other holds all of it |
 | A known truth whose whole body is a call of another test | | 93 | Fold: the same sailing is run twice today, about an hour of machine time a run |
-| The claim is worth holding and the test is too weak | 23 | 29 lines | Mend, so that it holds the real thing |
-| The owner's choice | 11 | 5 doubts | See below |
+| The claim is worth holding and the test is too weak | 23 | 10 tests, and 28 single lines | Mend, so that it holds the real thing |
+| The owner's choice | 11 | 2 rows, and 5 questions | See below |
+| Correct but dear: the same catch for less | | 10 rows | See "What it would save" |
 | To go once the xebec is in | 3 | | Later |
 
 **Almost nothing tested for is given up.** In the ships' part, of 44 tests that would go, eight hold nothing anyone would miss (two counts of a table's rows, two lists of files, two figures nothing uses, three cases no game can reach), seven give up a part, and the other 29 are held whole by a test that is named. In the rest, each strike is either a test that cannot fail or one whose claim a named later test holds, shown by planting a fault and seeing the later test catch it.
 
-**Not everything was read.** The reader of the rest read eight files whole and sampled about fifty; some eighty were searched by script only, December's new files among them. So the list is a first cut, sure where it speaks and silent on much.
+**Not everything was read.** The reader of the rest read five files whole and sampled some fifty; the other eighty or so were searched by script only, December's new files among them. It planted about fifty faults to see what each test tells. So the list is a first cut, sure where it speaks and silent on much.
 
 ## The owner's choices
 
@@ -51,8 +52,13 @@ The best yield was not the list. Tests that passed on stand-ins were hiding real
 
 ## What it would save
 
-The strikes and folds save little time by themselves: about seven minutes of some twenty-five hours in the ships' part, and about an hour for the ninety-three truths run twice. The time is elsewhere: every new world reads all 127 port files again, which is most of what many short tests do. That is being measured now as a change of its own.
+The strikes and folds save little time by themselves: about seven minutes of some twenty-five hours in the ships' part, and about an hour for the ninety-three truths run twice. The time is in ten things that are correct but dear (group F of the rest), each measured by the reader on throwaway copies, so the ratios are to be trusted more than the seconds:
 
-## How it would be done, if the owner agrees
+- **The game reads its data with the slow loader, again for every world.** With the fast loader four test files went from 421 s to 128, every test passing; the two loaders gave equal answers on all 486 data files. One small change in the game, no test touched. It is being measured now as a change of its own (the tool's builder, package 128), since it touches how every game starts.
+- **The dearest test of that part (11,622 s) sails a third captain it seldom needs:** nearly a third of it can go with the same verdict.
+- **Days sailed only for the clock** (nineteen hours to see midnight, forty-six to pass two mornings, a week at anchor for a market): begun late, or with the ship's own physics left out while she lies still, they held every assertion in a fraction of the time.
+- **The same action fought again for each test** (seventeen times in two files): built once and copied from its checkpoint.
+
+## How it will be done (agreed by the owner on 22 December)
 
 After the gate, as the second stage of the work on the tests, in small pieces by area. Each piece is passed by a reader who shows, by a planted fault, that every claim is still held after it. A test that would give up a real catch comes back to the owner by name before it goes. The mends in the list (the weak tests made to hold the real thing, and the tests to add) are done first, since they are what makes the game less brittle; the strikes last.
