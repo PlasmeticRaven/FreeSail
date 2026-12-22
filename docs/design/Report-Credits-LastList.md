@@ -411,3 +411,79 @@ A source named in a data file with no licence beside it is still not seen. Mét�
 | `docs/references/licences/period-works.md` | 4 to 5, and from 21 to the end |
 
 These replace the lines listed earlier. The same four files conflict, and the wording to keep is as said there. The new test holds on the heads of `claude/charts` at its present head as well, and it allows a tides sentence after these words.
+
+## 2026-12-22, after nudge 350: `6ae34cd8` is the hash, with the client's no-network test mended; its checks are running
+
+**The hash is `6ae34cd8463122f52146fe11df682642f700de14`, on `claude/pkg-135-credits-follow`,** on top of 64c39b6d, with the trunk at dad1b8ce merged last. Its check on both systems is run 51019765059 (checks 2325), dispatched with Windows, and it is still running as I write. **I don't name the hash for merging until that is green;** its outcome goes under a new heading below. The trunk has moved by three commits since, all documents.
+
+**What went wrong was mine.** I chose the tests to run by the files I had changed, and `tests/test_server.py` is one of two test files that read the client's folder whole without naming the file. The other is `tests/test_map_view.py`, which reads only its scripts. Both are in this hash's run.
+
+**Nothing the game shows or loads has changed since 64c39b6d.** The citations stand as their sources give them, as plain words. What changed is two test files and two notes on licences.
+
+**This hash also has what was left of the credits' reading (nudge 339),** as the ships session offered. It split cleanly, and the demonstrations' follow-up is now the demonstrations' alone, so it needn't wait for this one.
+
+### One question for the lead: shall the clause gain these words?
+
+They aren't in. The clause's last sentence now reads "The positions were checked against this chart's own coast and soundings; no modern chart is distributed here." I'd put in its place:
+
+> The positions were checked against this chart's own coast and soundings, but for a few whose entries say they were not; a place that missed its land or its water was moved, nearly always by one stated rule, as its entry says. Some heights are judged from this chart's own land. No modern chart is distributed here.
+
+What bears it out, by the features files:
+- **Moved:** 451 of the 1,963 entries say so. The rule is at the head of `channel-west.yaml`, and the others follow it. The Gulf of Lion's and the Ligurian Sea's heads say a few were moved farther by the builder's own reading, so "nearly always".
+- **Heights from the chart's own land:** the heads of `biscay-north`, `biscay-south`, `strait` and `portugal` say it.
+- **Not checked:** three entries. They are `pont-des-chats` (`channel-west`), and `sharks-mouth-bay` and `agincourt-sound` (`ligurian-sea`); of the last two it is the sounding that was not checked.
+
+If you pass them, they can go in with the demonstrations' follow-up. This hash needn't wait for them.
+
+### The mended test, old beside new
+
+`tests/test_server.py::test_client_has_no_network_dependencies`:
+
+| | Old | New |
+|---|---|---|
+| **Files read** | Those at the top of `client/` | Those in its subfolders too |
+| **Scripts, styles, the shelves' list** | No `http://` or `https://` anywhere, but for the drawings' namespace | The same, and no `ws://`, `wss://`, `ftp://` or `//host.name` either, in small letters or capitals |
+| **A page's attributes, links, scripts, styles and comments** | The same rule | The same, wider rule |
+| **A page's plain words** | The same rule | Allowed in the paragraphs of the credits tab, and nowhere else |
+| **"cdn"** | Forbidden | Forbidden |
+
+**How it works:** it counts every address in a page, then takes away those it finds as plain words in the credits. Whatever is left over fails. An address it can't place therefore fails too, and one that a credit gives and a script also uses is caught.
+
+**It doesn't look for each kind of loading by name.** Every kind on your list needs its address in an attribute, a style or a script, and there the address itself is forbidden. So a kind that nobody has listed is covered as well.
+
+**The faults it catches.** `test_each_way_of_loading_from_the_web_is_seen_and_a_credit_s_plain_words_are_let_stand` is new, and plants 38 on every run. The page's are planted inside the credits tab, where a plain address is allowed:
+
+| Where | What is planted |
+|---|---|
+| **A page (19)** | A script (also as `//host`), a stylesheet, an image, an image of a set, a frame, a film, a sound, an object, a form, a page sent on, a style in an attribute, a style block, a script block, a link, a link's own words, a plain attribute, an address written in escapes, a comment |
+| **A style (4)** | `@import`, `@import url(...)`, a picture's `url(...)`, a font |
+| **A script (12)** | `fetch` (also as `//host`), `XMLHttpRequest`, `WebSocket`, `EventSource`, `import`, `import()`, `importScripts`, a worker, a beacon, an image, a link |
+| **Elsewhere (3)** | Plain words in another tab, plain words on the game's page, a "cdn" |
+
+The old test would have missed seven of these: the four written as `//host` in a page or a script, `@import url(//...)`, `wss://`, and the address in escapes. The same test also asks that one more plain citation in the credits passes.
+
+By hand I also planted seven faults in the real files, and weakened the new test in seven ways. All fourteen were caught.
+
+**In the browser:** I opened the harbour (with its credits tab), the game's page, the library and the painter in Chromium and kept every request. None went anywhere but the game's own server. The credits tab shows 13 addresses, and none is a link.
+
+**Its limit, which the old test had too:** an address put together from pieces as a script runs (`"https:" + "//" + host`) isn't seen. **For after the gate, if you want it:** the painter's page already tells the browser to refuse anything from elsewhere (a `Content-Security-Policy` in its head), and the harbour's, the game's and the library's don't. With that on them, the browser itself would hold the rule. I haven't built or tried it.
+
+### What was left of the credits' reading
+
+1. **Every licence a data file names is counted,** file by file, over all of `data/`: 27 files. A new one fails until it has been looked at, and the test says what to do then. It catches all three of the reader's misses, in the chart's features files too.
+   - **It showed one more gap:** a licence broken over two lines wasn't seen. `data/tides/streams.yaml` has one, of SHOM's atlas, which the file says was not read, so no credit was missing.
+   - **The limit left:** a source with no licence beside it at all isn't seen.
+   - **For other builders:** a change that adds or takes out the word "licence" in a data file moves a count in `tests/test_credits.py`.
+2. **The clause's two gaps:** the words are proposed above.
+3. **Météo-France's note gives both editions' years.** I read both off the sheets again: 177.2 and 20.2 days in the edition of 6 June 2025, 155.1 and 11.1 in that of 6 December 2026. The note says that neither sheet says why (carried fault 211). The figures in `climatology.yaml` are unchanged.
+4. **The stale heading:** the wind indices' row in `shown-and-carried.md` now says "The weather's sources", as the tab does, and the test holds the two together. My own mends beside it stay, as nudge 342 has it.
+
+**Taken from the reader's last line:** the test now holds the note's two editions, its months against its year, and the sentences on the tab and in the notice that say some pages have no licence noted.
+
+**Eleven faults planted for these, each caught.** No assertion of `tests/test_credits.py` is loosened. One is replaced in `test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab`: the files that name a licence asking for a credit had to be exactly the two credited, outside the chart's folder. They must now be exactly those two and the two that say they took nothing under it, over the whole of `data/`.
+
+### Tests
+
+- **`test_server` and `test_credits` whole, both tiers, on this hash:** 85 passed, none skipped.
+- **Still running here, both tiers, with Chromium:** those two again with the harbour's, the page's (its keys and its credits), the downloads', the heights', the weather's, the map's and the painter's tests, 333 in all. The outcome goes below with the check's.
+- Lint and format are clean over the whole tree. `client/`, `data/`, `freesail/` and `tools/` are as on 64c39b6d.
