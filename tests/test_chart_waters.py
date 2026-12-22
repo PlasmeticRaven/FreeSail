@@ -664,7 +664,7 @@ def test_truth_7_1087_what_stands_above_the_tide_has_its_ground(cw):
     )
 
 
-def _way(cw, words: str, port: str, *ids: str) -> list[Position]:
+def _marks_of_passage(cw, words: str, port: str, *ids: str) -> list[Position]:
     """The marks of a ship's way from `port`'s anchorage by the captains' planner."""
     from freesail.world.brains import _plan_of_legs
     from freesail.world.captains import Planner, read_intent
@@ -691,7 +691,7 @@ def test_truth_7_1087b_a_ship_bound_east_from_plymouth_meets_nothing_her_guard_p
     from freesail.api.readings import AHEAD_ABEAM_M
     from freesail.world.geo import bearing_and_distance
 
-    way = _way(cw, "bound for Torbay via the Start", "plymouth", "torbay")
+    way = _marks_of_passage(cw, "bound for Torbay via the Start", "plymouth", "torbay")
     mark = cw.features["eddystone"].position
     out = next(k for k, p in enumerate(way) if bearing_and_distance(p, mark)[1] < 3000.0)
 
@@ -727,6 +727,6 @@ def test_truth_7_1087c_no_ship_for_plymouth_goes_round_by_the_lizard_for_the_edd
     the straight one."""
     from freesail.world.geo import bearing_and_distance
 
-    way = _way(cw, "bound for Plymouth", "brest", "plymouth")
+    way = _marks_of_passage(cw, "bound for Plymouth", "brest", "plymouth")
     miles = sum(bearing_and_distance(a, b)[1] for a, b in zip(way, way[1:], strict=False)) / 1852
     assert 170.0 < miles < 184.0, miles  # 178.5 by the straight way; 190.3 by the Lizard
