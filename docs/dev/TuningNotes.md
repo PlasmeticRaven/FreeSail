@@ -47765,3 +47765,11 @@ The lead's nudge 334, over 2ae7b70e. Every number here was measured on the build
   tick; a round told a signal's; a hoist's key; a night signal's meaning; the table not kept to;
   the charge in the smoke's place, and the smoke unrounded; her roll to the hundredth; her channel
   wales left out; a gun's muzzle left out; the page naming a gun that has no name.
+
+### Must 2: colours first seen by the hour are news
+
+Another ship's colours hoisted at sunrise were told as routine when nobody aboard had yet seen her
+show any, and a nation is what a watch wakes for. They are routine now only where she shows the
+nation she was last seen to show (`last == shown`). The test's third case is a ship never seen by
+day before. Planted, each caught: the old rule (`last in (None, shown)`), and every nation told as
+routine.

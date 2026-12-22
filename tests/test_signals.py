@@ -336,31 +336,50 @@ def test_another_ships_colours_moved_by_the_hour_say_so_and_wake_no_station():
     assert [e for e in d.log if e.kind == hauls.kind and hauls.test(e.data)]
 
 
-@pytest.mark.parametrize("seen_at_sunset", (True, False))
-def test_another_nations_colours_hoisted_by_the_hour_are_news(seen_at_sunset):
+@pytest.mark.parametrize("read_her", ("at sunset", "by day alone", "never by day"))
+def test_another_nations_colours_hoisted_by_the_hour_are_news(read_her):
     """Step 9's reader: a ship seen under French colours, which has British ones bent on in the
     night, hoists them at sunrise by the hour; the line was the hour's, routine, as if they were
     the colours the sun had hauled down. The hour's line is for the same colours up again; another
     nation's than she was last seen to show is notable, by whatever hand, whether her colours were
-    seen to come down or it was too thick to read them."""
+    seen to come down or it was too thick to read them. And of a stranger met by night with none
+    flying, whom nobody has seen show any, the colours the sun hoists are the first word of her
+    nation: they were told as routine, and a station waiting on her slept through it (the lead's
+    nudge 334, must 2)."""
     w, v, enemy = _with_a_french_cutter(20, 3)
-    w.run(120)
     look, read = w.lookout, type(w.lookout)._colours_changed
-    assert look._colours_said["sail:" + v.id] == ("france", "shown")
-    if not seen_at_sunset:  # thick from here to daybreak: a rig and no more
+    fid = "sail:" + v.id
+
+    def thick():  # a rig and no more is to be made out of her
         look._colours_changed = lambda vessel, fid, level: read(look, vessel, fid, 1)
-    w.run(600)
+
+    if read_her == "never by day":
+        thick()
+    w.run(120)
+    said = getattr(look, "_colours_said", {})
+    assert said.get(fid) == (None if read_her == "never by day" else ("france", "shown"))
+    if read_her == "by day alone":
+        thick()
+    w.run(480)
+    if read_her == "never by day":  # she is met now, the sun set and her colours down
+        look.__dict__.pop("_colours_changed")
+    w.run(120)
     seen = _seen_of_her_colours(w, v)
-    assert [x[0] for x in seen] == (["colours.hour"] if seen_at_sunset else [])
+    assert [x[0] for x in seen] == (["colours.hour"] if read_her == "at sunset" else [])
     colours = S.locker_of(enemy.ship).colours
     assert S.down_by_the_hour(colours)
-    colours.nation = "britain"  # others bent on in the dark, the hour's marks left as they are
+    if read_her == "never by day":
+        assert look._colours_said[fid][0] is None and not look._colours_nation
+        hoisted = "French colours"
+    else:
+        colours.nation = "britain"  # others bent on in the dark, the hour's marks left as they are
+        hoisted = "British colours"
     assert S.colours_by_the_hour(enemy, rising=True) == "The colours hoisted at sunrise."
     look.__dict__.pop("_colours_changed", None)
     w.run(120)
     kind, severity, words = _seen_of_her_colours(w, v)[-1]
     assert (kind, severity) == ("colours.changed", "notable"), words
-    assert "British colours" in words, words
+    assert hoisted in words, words
 
 
 def _a_night_action(by_day: str | None = None, by_night: str | None = None, strike=False):

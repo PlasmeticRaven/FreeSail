@@ -875,7 +875,9 @@ class Lookout:
         Moved for any other cause it is notable, as it was. The hour hoists again what it hauled
         down: colours of another nation than she was last seen to show, hoisted by the hour
         because they were changed in the night or while she was too far off to be read, are news
-        (a ruse, or a ship not what she was taken for), and notable (step 9's reader)."""
+        (a ruse, or a ship not what she was taken for), and notable (step 9's reader). So are
+        colours hoisted by the hour of a ship never yet seen to show any: they are the first word
+        anybody aboard has of her nation (nudge 334, must 2)."""
         said = getattr(self, "_colours_said", None)
         if said is None:
             said = self._colours_said = {}
@@ -914,7 +916,7 @@ class Lookout:
         if state == "distress":
             text = f"{who} hoists the ensign union down: the signal of distress."
         data = {"id": v.id, "state": state, "nation": shown, "own": False}
-        if by_hour and (shown is None or last in (None, shown)):
+        if by_hour and (shown is None or last == shown):
             return [(Severity.ROUTINE, "colours.hour", text, data)]
         return [(Severity.NOTABLE, "colours.changed", text, data)]
 
