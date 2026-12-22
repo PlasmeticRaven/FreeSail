@@ -1923,3 +1923,58 @@ session's word I make no new merge. X-9's hash takes it with her.
 - **Her sweeps** on A7, and **her small lateens in a gale** on A8 (§15).
 
 I rest here until the lead writes, or a reader finds something.
+
+## 2026-12-22: the lead's nudge 306, three musts; she is not named till the follow-up is
+
+### 48. What I have done on it, and what waits
+
+**81469f95 does not merge.** The lead's sailing reader sent her back. The reader is right on each point
+that is mine, and I have sailed each again. My own fault in it was to quote the game's lines, and her speed
+without its sign, as what she did. §15 now has her head and her way beside each line.
+
+#### 48.1 Must 2, coming to an anchor: mended, and it was small (a51b4d6a, carried fault 181)
+
+- **The cause:** `ComeToAnchorScript` clewed up square sails, head sails and dipping lugs as she rounded
+  to, and never a whole lateen; and one square rig's line was said to every ship.
+- **The mend,** in that script alone, for a ship that carries a whole lateen:
+  - each whole lateen is brailed up as she rounds to, but her mizen lateen, which is kept to bring her
+    head to the wind, as a ship's spanker is, and brailed up when the cable is veered;
+  - she is told the sails that come in, by name, and no others. The xebec: "Brail up the foresail and the
+    mainsail. Helm down for SW." The tartane: "Clew up the topsail; haul down the jib; brail up the
+    mainsail." The same on the road where the lead finds too little water and she stands back.
+- **It moves no ship without a whole lateen.** 21 ships in 12, 20 and 30 knots: the 45 cases of the other
+  15 are the same in every line, tick, head, way and sail. The 18 of the six are old beside new in the tuning
+  notes. Worst before: the trader in 30 knots let go at 4.3 knots of way under all three lateens; now at 0.1
+  under her mizen.
+- **No committed scenario, nation or traffic sails a whole-lateen ship,** so I expect no pinned long day to
+  move. Their runs are under way.
+- **Truth 7-1022** (`tests/test_xebec.py`): the six files and the brig, each line read beside her sails, her
+  head and her way. On the old code the six fail and the brig passes.
+- **It does not cure the dragging in 30 knots, for the lead.** Nudge 306 puts her dragging to the sail left
+  set. In 20 knots it was so for the King's xebec: her anchor came home 296 m, and now 36, less than the
+  frigate's 54. In 30 it is not the sail's: there the frigate, the brig and the cutter come home 1,665, 2,309 and
+  2,080 m with every sail in. Hers come home further than they did, since under her lateens she forged up
+  to her anchor and eased the cable: 138 to 596 m for the King's, 329 to 746 for the trader.
+- **Left:** the order's first line, "Stand by to take in the light sails", told to every rig, through the runner
+  and a file the library quotes; and the lugger's words, she carrying no whole lateen. For the lead to
+  carry.
+
+#### 48.2 Must 3 and the shoulds: done in §15
+
+- **Must 3:** after the shift, `set the storm canvas` does set her small lateens (15.3). With all three set she
+  goes ahead at 4.3 knots, and scuds at 9.
+- **Should 1:** missed stays are in §15.4, with what serves: `wear ship`, or steering up and then `tack ship`.
+- **Should 2:** her fore first, with a trim in hand, leaves her 39° off and 1.8 to 2.0 knots astern, in a steady
+  30 and 40 knots as well as in the reader's gusts.
+- **Should 4, on my side:** `test_her_heave_to_is_refused_in_words` took "Scudding before it" on trust, as
+  `test_xebec_3` does. It now reads her head (150° off or more) and her way (ahead, 2.5 knots or more) at
+  300 s.
+- **Must 1's part of §15.3** says what is so on this hash: following `reduce sail` to its end leaves her going
+  astern, and `scud` alone does not serve there.
+
+#### 48.3 What waits on the follow-up's next naming
+
+- Merge it, and move her last-lateen pins (§46.7).
+- Write 15.3 and the tuning notes for what is then so.
+- `test_xebec_3` to read her head and her way.
+- Her gale day again, with her head and her way by the hour. Then Rule 1's runs, and name her.
