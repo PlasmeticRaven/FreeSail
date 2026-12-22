@@ -7182,15 +7182,26 @@ On this code (`a4651764`, which this hash differs from in documents alone), Linu
 
 What that reader passed, as the ship session gave it: the thirteen figures and the join's three pins; saves taken in the midst of the new work, by checkpoint and by replay, and three from before X-9; the tack with the wind before the beam, 78 roads of 78 the same second for second. With the wind abeam or abaft, of 24 roads 9 missed stays before X-9, and one brig in gusts now wears round where she tacked. The long passage's pin is with that reader and the must with the first.
 
-**What ran on `107c3c44`** (`2373c057` differs from it in one slow test's figure and in the notes):
+**What ran, all of it ended by 22:55 UTC.** The engine is the same on `107c3c44`, `2373c057` and `fbef42f4`. "Before the must" is `75d34b64`, whose engine differs from theirs by that one function's words and nothing else.
 
-| What | Outcome |
-|---|---|
-| lint and format | clean |
-| `test_lateen_trim.py`, `test_tartane.py`, `test_extra_stores.py`, whole, slow with them | 223 passed |
-| `test_orders.py`, `test_in_world.py` | 825 passed |
-| on X-9 before the must: `test_replies_placed.py` whole, and the reef of the driver | 37 and 1 passed |
-| on X-9 before the must: the lateens', the xebecs', the tack reading's and the anchor's files (A1 and B1), slow with them | 212 and 412 passed |
-| on X-9 before the must: lying to, her canvas, the gale, the trials (A2) | 208 passed, 1 failed: the long passage, above |
+| What, the slow tests with it but for the push check | On | Outcome |
+|---|---|---|
+| the push check (2418), the fast tier on Linux, three shards | `fbef42f4` with this report | 11,635 passed, none failed |
+| lint and format | `fbef42f4` | clean |
+| `test_replies_placed.py`, whole | `fbef42f4` | 37 passed |
+| fourteen files: the driver, the hands, the evolutions, the trim, the rigs' words, the ports, the handling, the replay, staying, standing, knowledge, heights, the regatta, and the saved games again | `fbef42f4` | 923 passed |
+| `test_mends_126.py`, `test_harbour.py`, whole | `fbef42f4` | 112 passed |
+| the long passage, Falmouth to Lisbon, rules, under its moved pin | `fbef42f4` | 1 passed |
+| `test_lateen_trim.py`, `test_tartane.py`, `test_extra_stores.py`, whole | `107c3c44` | 223 passed |
+| `test_orders.py`, `test_in_world.py` | `107c3c44` | 825 passed |
+| the pinned long days and the captains' trials, 94 tests | `107c3c44` | 90 passed, 4 failed: the two days the join pins, the naval cruise twice (its constants, truth 77) |
+| the refusals of shorten sail | before the must | 212 passed |
+| lying to, her canvas, the gale, the trials | before the must | 208 passed, 1 failed: the long passage, its pin since moved |
+| the lateens' trim and gale, the xebec, the tack reading, the anchor's words, the tackles, the sweeps | before the must | 412 passed |
+| the orders, in world, the anchor, the captain's rules, the checkpoint, the stores, the bilander, the boat towed | before the must | 1,149 passed |
+| the captains' trials and the captains | before the must | 59 passed, 2 failed: the two days the join pins |
+| the whole lateens, the tartane, the settee, the heave-to's guard | before the must | 876 passed |
+| the browser plans | before the must | 13 passed |
+| chosen tests of ten files, the known truths among them | before the must | 271 passed, 1 expected failure, 2 failed: the naval cruise twice |
 
-**What still runs:** the push check on `2373c057`; the pinned long days of `test_known_truths.py` and `test_captain_trials.py` on `107c3c44` (the merchant passage's constants passed; the two days whose pins the join sets fail here, as they must); the handling, sail and replay files.
+**What fails on this branch and why it is left:** the merchant's day off the privateer and the lee shore off Ushant (one line more each; the join sets both pins), and the naval cruise in two tests (three lines more here, none on the join). Not run by me: the slow tier whole, and Windows.
