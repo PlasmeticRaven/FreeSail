@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import html
 import json
+import re
+from collections import Counter
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -222,12 +226,143 @@ def test_index_serves_the_client(client):
         assert client.get(f"/client/{name}").status_code == 200, name
 
 
+# A web address as a client's file could write one: with its scheme, or from the two strokes on
+# (`//host.name/...`), which a browser completes with the page's own scheme. The name of the
+# drawings' namespace is written as an address and is never fetched.
+WEB_ADDRESS = re.compile(
+    r"""(?:https?|wss?|ftp):[/\\][^\s"'`<>)]*|(?<![:\w/\\])//[\w-]+(?:\.[\w-]+)+[^\s"'`<>)]*""",
+    re.IGNORECASE,
+)
+SVG_NAMESPACE = re.compile(r"http://www\.w3\.org/2000/svg(?![\w./?#-])")
+
+
+class _CreditsWords(HTMLParser):
+    """The plain words of a page's credits tab, as a player reads them: what stands in its
+    paragraphs, and so no attribute, link, script, style or comment."""
+
+    PLAIN = {"div", "p"}
+    NEVER_CLOSED = {"br", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+    def __init__(self, page: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.open: list[str] = []
+        self.words: list[str] = []
+        self.feed(page)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in self.NEVER_CLOSED:
+            credits = tag == "section" and dict(attrs).get("data-page") == "credits"
+            self.open.append("the credits" if credits else tag)
+
+    def handle_endtag(self, tag):
+        tag = "the credits" if tag == "section" and "the credits" in self.open else tag
+        if tag in self.open:
+            while self.open.pop() != tag:
+                pass
+
+    def handle_data(self, data):
+        if "the credits" in self.open:
+            inside = self.open[self.open.index("the credits") + 1 :]
+            if inside and set(inside) <= self.PLAIN:
+                self.words.append(data)
+
+
+def _addresses(text: str) -> Counter:
+    return Counter(WEB_ADDRESS.findall(SVG_NAMESPACE.sub("", text)))
+
+
+def _could_load(name: str, text: str) -> list[str]:
+    """What in a client's file could reach the network. Whatever loads a thing from the web needs
+    its address in an attribute, a style or a script, so an address is allowed only where it can
+    load nothing: as plain words of a credit. One not found there is told, wherever it is."""
+    found = _addresses(html.unescape(text) if name.endswith(".html") else text)
+    if name.endswith(".html"):
+        found -= _addresses("\n".join(_CreditsWords(text).words))
+    return sorted(found) + ["cdn"] * ("cdn" in text.lower())
+
+
 def test_client_has_no_network_dependencies():
-    for path in CLIENT_DIR.iterdir():
-        text = path.read_text()
-        assert "http://" not in text.replace("http://www.w3.org/2000/svg", "")
-        assert "https://" not in text
-        assert "cdn" not in text.lower()
+    """No file of the client loads anything from a web address (the lead's nudge 350: a source's
+    citation keeps the addresses the source gives it, as words and never as a link)."""
+    files = [p for p in CLIENT_DIR.rglob("*") if p.is_file()]
+    assert files
+    told = {str(p): _could_load(p.name, p.read_text(encoding="utf-8")) for p in files}
+    assert {name: what for name, what in told.items() if what} == {}
+
+
+# one of each way a page, a style or a script loads a thing, each planted below in a real file
+LOADS_IN_A_PAGE = {
+    "a script": '<script src="https://example.org/a.js"></script>',
+    "a script by the page's own scheme": '<script src="//example.org/a.js"></script>',
+    "a stylesheet": '<link rel="stylesheet" href="https://example.org/a.css">',
+    "an image": '<img src="https://example.org/a.png">',
+    "an image of a set": '<img srcset="/client/a.png 1x, //example.org/b.png 2x">',
+    "a frame": '<iframe src="https://example.org/"></iframe>',
+    "a film": '<video src="https://example.org/a.webm"></video>',
+    "a sound": '<audio><source src="https://example.org/a.ogg"></audio>',
+    "an object": '<object data="https://example.org/a.svg"></object>',
+    "a form": '<form action="https://example.org/"></form>',
+    "a page sent on": '<meta http-equiv="refresh" content="0;url=https://example.org/">',
+    "a style in an attribute": '<p style="background:url(https://example.org/a.png)">x</p>',
+    "a style in the page": "<style>p { background: url(//example.org/a.png) }</style>",
+    "a script in the page": '<script>fetch("https://example.org/a")</script>',
+    "a link": '<p><a href="https://example.org/">the source</a></p>',
+    "a link's words": '<p><a id="x">https://example.org/</a></p>',
+    "an attribute": '<p title="https://example.org/">x</p>',
+    "an attribute in its escapes": '<img src="&#104;ttps://example.org/a.png">',
+    "a comment": "<!-- https://example.org/ -->",
+}
+LOADS_IN_A_STYLE = {
+    "an import": '@import "https://example.org/a.css";',
+    "an import by url": "@import url(//example.org/a.css);",
+    "a picture": "p { background: url(https://example.org/a.png) }",
+    "a font": '@font-face { font-family: x; src: url("https://example.org/a.woff2") }',
+}
+LOADS_IN_A_SCRIPT = {
+    "fetch": 'fetch("https://example.org/a");',
+    "fetch by the page's own scheme": 'fetch("//example.org/a");',
+    "XMLHttpRequest": 'new XMLHttpRequest().open("GET", "https://example.org/a");',
+    "WebSocket": 'new WebSocket("wss://example.org/a");',
+    "EventSource": 'new EventSource("https://example.org/a");',
+    "import": 'import "https://example.org/a.js";',
+    "import as it runs": 'import("https://example.org/a.js");',
+    "importScripts": 'importScripts("https://example.org/a.js");',
+    "a worker": 'new Worker("https://example.org/a.js");',
+    "a beacon": 'navigator.sendBeacon("https://example.org/a", "x");',
+    "an image": 'new Image().src = "https://example.org/a.png";',
+    "a link": 'document.createElement("a").href = "https://example.org/";',
+}
+CREDIT = "<h3>The weather's sources</h3>"
+FIRST_TAB = "<h3>Your game</h3>"
+
+
+def test_each_way_of_loading_from_the_web_is_seen_and_a_credit_s_plain_words_are_let_stand():
+    page = (CLIENT_DIR / "harbour.html").read_text(encoding="utf-8")
+    assert page.count(CREDIT) == page.count(FIRST_TAB) == 1
+    # each in the credits themselves, where a plain address is let stand
+    planted = {
+        f"page: {way}": ("harbour.html", page.replace(CREDIT, plant + CREDIT))
+        for way, plant in LOADS_IN_A_PAGE.items()
+    }
+    for name, ways in (("style.css", LOADS_IN_A_STYLE), ("harbour.js", LOADS_IN_A_SCRIPT)):
+        text = (CLIENT_DIR / name).read_text(encoding="utf-8")
+        planted |= {f"{name}: {way}": (name, f"{text}\n{plant}\n") for way, plant in ways.items()}
+    words = "<p>A source, https://example.org/.</p>"
+    planted["plain words outside the credits"] = (
+        "harbour.html",
+        page.replace(FIRST_TAB, words + FIRST_TAB),
+    )
+    planted["plain words on the game's page"] = (
+        "index.html",
+        (CLIENT_DIR / "index.html")
+        .read_text(encoding="utf-8")
+        .replace("</body>", words + "</body>"),
+    )
+    planted["a cdn"] = ("harbour.js", "var CDN = 1;")
+    told = {way: " ".join(_could_load(name, text)) for way, (name, text) in planted.items()}
+    assert [way for way, what in told.items() if not re.search("example.org|cdn", what)] == []
+    assert _could_load("harbour.html", page.replace(CREDIT, words + CREDIT)) == []
 
 
 def test_api_ship_and_state(client):
