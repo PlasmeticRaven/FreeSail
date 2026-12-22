@@ -664,6 +664,12 @@ def give(
         h = world.agents.get(station)
         if h is None:
             h = build(world, entry["seated"])
+        else:
+            # in play another harness: the first was gone from the station by then
+            from freesail.world.hulls import world_of
+
+            over = world_of(world).__dict__.setdefault("_seated_over", set())
+            over.add((str(entry.get("ship") or ""), station))
         apply_state(h, entry["seated"]["state"])
         return
     if any(k in entry for k in ("order", "line", "state")) and not _held_station(world, station):

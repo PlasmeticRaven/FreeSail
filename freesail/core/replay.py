@@ -513,6 +513,7 @@ def replay(
     world.__dict__.pop("_not_held_told", None)
     world.__dict__.pop("_refused_acts", None)
     world.__dict__.pop("_note_books", None)
+    world.__dict__.pop("_seated_over", None)
     if check_to is not None:
         world.__dict__["_checked"] = checked
     # the game's replies kept with their places from its start, or not, as the save's were;
@@ -561,8 +562,11 @@ def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> t
     chart and the hooks rebound as a checkpoint's are; marked `dry_run`, so that it writes
     no file. The counts of inputs and acts given are the replay's own."""
     buf = io.BytesIO()
-    _CopyPickler(buf, protocol=pickle.HIGHEST_PROTOCOL).dump((world, pending, placing))
-    copy, pending_copy, placing_copy = pickle.loads(buf.getvalue())  # noqa: S301  (our own)
+    _CopyPickler(buf, protocol=pickle.HIGHEST_PROTOCOL).dump(
+        # the settled notes with it: they hold the World's own journals
+        (world, pending, placing, world.__dict__.get("_note_books"))
+    )
+    copy, pending_copy, placing_copy, books = pickle.loads(buf.getvalue())  # noqa: S301  (our own)
     _rebind(copy)
     d = copy.__dict__
     d["dry_run"] = True
@@ -572,7 +576,9 @@ def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> t
     for key in ("_replaying", "_slept"):
         if key in world.__dict__:
             d[key] = world.__dict__[key]
-    for key in ("_refused_acts", "_not_held_told", "_note_books"):
+    if books is not None:
+        d["_note_books"] = books
+    for key in ("_refused_acts", "_not_held_told", "_seated_over"):
         if key in world.__dict__:
             d[key] = copy_mod.deepcopy(world.__dict__[key])
     if "_placing" in world.__dict__:
@@ -757,6 +763,7 @@ class _Pickler(pickle.Pickler):
                 "_not_held_told",
                 "_refused_acts",
                 "_note_books",
+                "_seated_over",
                 "_notes_left",
             ):
                 state.pop(key, None)

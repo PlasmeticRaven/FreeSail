@@ -28,7 +28,7 @@ from typing import Any
 import pytest
 
 from freesail.agents import Harness, Reply, SamplingPolicy
-from freesail.agents.agent import captain, lookout, officer
+from freesail.agents.agent import captain, lookout, officer, watcher
 from freesail.agents.fake import Fake, call, lookout_at_the_masthead
 from freesail.agents.remote import RemoteModel
 from freesail.api.session import make_world, ship_factory
@@ -2520,6 +2520,60 @@ def test_truth_7_997_o_two_people_at_one_station_in_a_replay_that_parts(
     assert not set(his) & set(again.get(gone.name, [])), again
     kept = [e for e in again.get(second.name, []) if e[1] == "note"]
     assert kept == his or any("left out" in t for t in report.words), report.words
+
+
+@pytest.mark.parametrize(
+    "scene", ["bound to another", "two successions", "nobody's, then two men's"]
+)
+def test_truth_7_997_p_a_note_is_its_writers_when_the_station_changes_hands(scene, tmp_path):
+    """My reader's musts on an older save whose replay parts nowhere. A harness writes on in
+    the journal it was seated with when its station is bound to another man: its notes were
+    left out. After two successions, or where a journal was nobody's before it was a man's, a
+    note was looked for under the names of the save's end, and went into another's journal."""
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    first = w.stations.holder(WATCH)
+    second, third = [p for p in w.people.people if "lieutenant" in p.role and p is not first][:2]
+    if scene == "bound to another":
+        h = _seated(w, officer(every, world=w), lambda last, turns: Reply())
+        w.run(100)
+        w.stations.bind(WATCH, second)
+        h.model = Fake([_writes("the officer")], loop=True)
+        w.run(700)
+        assert {e[1] for e in _persons_books(w)[first.name]} == {"note"}
+    elif scene == "two successions":
+        w.submit("tell the officer of the watch to mind the glass")
+        w.run(5)
+        w.stations.bind("captain", first)
+        w.stations.bind(WATCH, second)
+        cap = _seated(w, captain(every, 3600, world=w), _writes("the captain", "All well."))
+        watch = _seated(w, officer(every, world=w), _writes("the officer"))
+        w.run(700)
+        cap.door_act("stand_down", "the captain's driver stopped", "the door")
+        watch.door_act("stand_down", "the officer's driver stopped", "the door")
+        w.stations.bind("captain", second)
+        w.stations.bind(WATCH, third)
+        w.submit("tell the officer of the watch to keep a look out")
+        w.submit("tell the captain to come on deck")
+        w.run(100)
+    else:
+        assert w.stations.holder("watcher") is None
+        h = _seated(w, watcher(every, world=w), _writes("the watcher"))
+        w.run(400)
+        h.door_act("stand_down", "the driver stopped", "the door")
+        for station, who in (("watcher", second), ("lookout", second), ("watcher", third)):
+            w.stations.bind(station, who)
+            w.submit(f"tell the {station} to mind the glass")
+        again = Fake([_writes("the watcher, again")], loop=True)
+        h.reseat(again, identity="another fake", door="runner")
+        w.run(400)
+    play = _persons_books(w)
+    assert len(play) >= (1 if scene == "bound to another" else 2), play
+    path = tmp_path / "older.json"
+    path.write_text(json.dumps(_older(w)))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert _persons_books(loaded) == play
+    assert not any("left out" in t or "parted" in t for t in report.words), report.words
 
 
 def test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_name(tmp_path):

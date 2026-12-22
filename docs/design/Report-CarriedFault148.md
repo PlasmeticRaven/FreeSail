@@ -154,10 +154,10 @@ A second road to the same fault was older, and is on the trunk: a visiting capta
 Now (`core/note_books.py`):
 - **A save of this build** keeps with each note whose journal it is, as the game keeps them: the person's key (`"whose"`), or for a journal of nobody named the ship it was begun aboard (`"of"`). A replay writes it there and nowhere else.
 - **An older save** has neither, and two things in it say whose a note was. It holds the journals themselves: words that one journal alone holds, as often as the acts wrote them, are in that one. And the act the note was in: a station's act ends with its state, under the name and on the ship it had then, so the next act of that ship in that tick is mostly the writer's own. It is not for a note written out of turn, nor for prose, which stands in the director's log too.
-- **A note goes to who the act says, so long as nothing in the save says otherwise.** Never into a journal known to be another's; never into one that the save has whole and without it; and not where the station is bound in the replay to another person than its harness writes for.
+- **A note goes to who the act says, so long as nothing in the save says otherwise.** Never into a journal known to be another's; never into one that the save has whole and without it; and not where another was seated at the station in play whom the replay had no place for. The names a journal's writer had are read from the notes its words alone place in it, as the game went, and from the save's end only where none follows.
 - **Where whose it is cannot be known,** the note is left out, never given to who was nearest, and the load says how many were.
 
-My first form of this (dfa24e60) guessed an older note's writer by the acts about it, and named a journal by its station and ship. The next two asked the save's journals and not the acts, the fourth the acts and not the journals. My reader showed twelve ways in which these went wrong (§9.8).
+My first form of this (dfa24e60) guessed an older note's writer by the acts about it, and named a journal by its station and ship. The next two asked the save's journals and not the acts, the fourth the acts and not the journals. My reader showed fifteen ways in which these went wrong (§9.8).
 
 ### 9.2 Held, asked of the act's own ship
 
@@ -201,6 +201,7 @@ The second of a name is "<name>#2" by the order the journals are made. In a repl
 - **7-997 m** (slow, three cases): two men write the same words in one tick, one of them of a ship since lost, a prize master, or an officer visiting; in an older save every man has his own notes again.
 - **7-997 n** (slow, two cases): in an older save, notes out of turn, followed by another's act, and prose, which the director's log has too, are in their own journals.
 - **7-997 o** (slow, two cases): an officer goes away by boat and another is seated in his place. Where the replay refuses the boat, the second's notes are not in the first's journal, whether or not the first had written any.
+- **7-997 p** (three cases): a station rebound with its harness going on, two successions at one station with the same first words, and a journal that was nobody's before it was a man's; in an older save every man has his own notes.
 - **7-997 l** (slow): a visitor from one of two ships of one name keeps his notes, and nothing is said to part.
 - **7-997 e** now holds too that no visitor's act is carried out, and that the second visitor is said.
 - **7-997 j:** two people of one name, two journals, after a checkpoint too.
@@ -247,6 +248,13 @@ The three have one cause: the save's journals were asked first, and they cannot 
 12. A note out of turn went to whoever acted next.
 
 Neither the act nor the journals can be trusted alone, so the two must now agree (§9.1). The reader had only read, and not run, that 11 would still happen where the first man had written nothing; run, it did, and it is mended too. 7-997 n and o hold the four, and all their cases fail on 669f6c7c.
+
+**A fifth time,** on cb8b6bca. Three more, in older saves whose replay parts nowhere, all new in that commit:
+13. A station bound to another man while its harness goes on writing: its notes were left out.
+14. After two successions at a station, a note was looked for by the names the save has at its end, and went into another man's journal.
+15. A journal that was nobody's when it was settled was looked for again by its station, which by then was another man's.
+
+The reader judged that the last two could wait. They put one man's notes in another's journal, which is what this hash is to end, so all three are mended: 13 and 15 on the reader's lines; 14 by reading a writer's names as the game went, which also mends the two successions where both men begin with the same words (the reader's own form of it leaves that one wrong). 7-997 p holds them, and all its cases fail on cb8b6bca.
 
 **What can still be left out, and is said:** in an older save, a note in the same words as another man's, written out of turn; the second man's of 11 where the first was silent.
 
