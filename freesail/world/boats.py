@@ -791,17 +791,29 @@ def other_ship_words(words: str) -> str:
     return "" if key.lower() in ("the ship", "ship", "her", "us", "our ship") else key
 
 
+def vessel_said(world: Any, words: str) -> Any:
+    """The vessel `come alongside` names: a sail in sight known by the name, else by
+    `orders.vessel_named`."""
+    from freesail.world.lookout import sail_known_as
+    from freesail.world.orders import vessel_named
+
+    v = sail_known_as(world, words)
+    return v if v is not None else vessel_named(_root(world), words)
+
+
 def _other_ship(world: Any, hull: Any, ship_hull: Any, words: str) -> Any:
     """The other ship `come alongside <her name>` names: her hull, None for the boat's own
     ship or no words; refused in words for a ship not on the sea."""
     key = other_ship_words(words)
     if not key:
         return None
+    from freesail.world.lookout import sail_known_as
     from freesail.world.orders import WorldOrderError, hull_named, vessel_named
 
     root = _root(world)
+    known = sail_known_as(world, key)
     try:
-        other = hull_named(root, key)
+        other = hull_named(root, str(known.id) if known is not None else key)
     except WorldOrderError as e:
         look = getattr(hull, "lookout", None)
         if str(e).startswith("No ship named") and hasattr(look, "sail_refusal"):

@@ -47859,3 +47859,17 @@ finds nobody. A far ship, whose guns the game does not work, is heard as her sig
 - **No pin has moved.** The captains' trials (8) and the gate days (10: the day under systems
   alone, 5B's passage, the thick, the schooner, 5C's passage and cruise, truth 77's two, 6A's
   intent and truth 78) stand on the pins of 2ae7b70e.
+
+**The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
+the deck knows by the name said (`lookout.sail_known_as`), and take a mark's or a person's name as
+theirs. No game captain's order names a sail so that another is found by it, and each of the pinned
+days in `tests/test_captain_trials.py` is the same to its digest.
+
+Measured on 68424753 and on the mend, each order by a sail's key, the game's own search read for the
+ship it goes to:
+
+| | before | after |
+|---|---|---|
+| pairs of a kind, all but on one bearing, six kinds, from the deck and the boat | 216 orders, 20 to the other ship, 86 refused | none to the other ship |
+| the same over fourteen kinds | not measured | 468 orders, none to the other ship, 208 refused |
+| six sail at random (seed 11), of all the kinds, some alike | not measured | 2,772 orders, none to another ship, 103 refused |

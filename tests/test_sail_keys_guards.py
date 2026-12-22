@@ -257,12 +257,24 @@ def test_the_door_musters_no_company_and_a_replay_without_it_sails_the_same_day(
     and the asking mustered her company at the first order of the day, where the replay of the
     journal, which knows no door, mustered it later and drew it otherwise."""
     line, days = "take a sight for the longitude", []
+    # a ship's name, asked first of the people aboard and of the stations
+    say = ("say to Lark: heave to", "say to the Lark: heave to", "tell the master: chase the Lark")
     for at_a_door in (True, False):
         w = make_scenario_world(load_scenario("data/scenarios/naval-cruise.yaml"), seed=7)
         if at_a_door:
-            for read in ("steer SW", "chase the Lark", "chase the sail", "make out the brig", line):
+            for read in (
+                "steer SW",
+                "chase the Lark",
+                "chase the sail",
+                "make out the brig",
+                *say,
+                line,
+            ):
                 sail_keys.door_order(w, read)
             assert not w.people._built
+            first = w.ship.extra["crew"].posts["first lieutenant"].name.split()[-1]
+            assert w.people.answers_to(first) and w.people.answers_to(f"Mr {first}")
+            assert not w.people.answers_to("Lark") and not w.people._built
         w.submit(line)
         w.run(600)
         days.append((w.log.digest(), round(w.navigation.master.skill, 9)))

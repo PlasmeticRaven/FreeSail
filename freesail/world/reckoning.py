@@ -3257,6 +3257,7 @@ class Navigation:
         """What `take a bearing of <mark>` means, and nothing done: (the sighting, None), or
         (None, a transit of the chart's); refused in words when it is not in sight."""
         from freesail.evolutions.runner import OrderError
+        from freesail.world.lookout import a_marks_name
 
         world = self.world
         lookout = world.lookout
@@ -3270,7 +3271,7 @@ class Navigation:
             return None, transit
         # a sail in the lookout's own words for her, as the reading `the bearing of` takes her
         # (package 95; the lead's nudge 300: the door puts a sail's key into them)
-        found = lookout.find(name, world)
+        found = lookout.find(name, None if a_marks_name(world, name) else world)
         if found is not None:
             return found, None
         if not lookout.sightings:
@@ -5602,14 +5603,23 @@ class Navigation:
             return f"No sight yet today; noon by the sun is at {transit:%H:%M}."
         return "No sight today."
 
-    def bearing_reading(self, name: str | None) -> dict[str, Any] | None:
+    def in_sight_named(self, name: str, marks: bool = False) -> Any:
+        """The sighting a bearing's words name: a mark, or a sail by the lookout's words
+        (package 95); a mark alone with `marks`, or where the name is a mark's and no sail in
+        sight is known by it (Falmouth is the town, whatever ship is called so)."""
+        from freesail.world.lookout import a_marks_name
+
+        marks = marks or a_marks_name(self.world, name)
+        return self.world.lookout.find(name, None if marks else self.world)
+
+    def bearing_reading(self, name: str | None, marks: bool = False) -> dict[str, Any] | None:
         """`the bearing of <mark>`: the mark in sight by name, its bearing by compass
         (the master's, with the compass's errors and none of the sight's) and the
-        lookout's estimate of the distance; None when not in sight."""
-        lookout = self.world.lookout
-        if lookout is None or not name:
+        lookout's estimate of the distance; None when not in sight. `marks`: no sail is meant
+        (`where is <mark>`)."""
+        if self.world.lookout is None or not name:
             return None
-        found = lookout.find(name, self.world)  # a sail by the lookout's words (package 95)
+        found = self.in_sight_named(name, marks)
         if found is None:
             return None
         heading = float(self.world.ship.heading)

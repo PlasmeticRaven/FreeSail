@@ -445,8 +445,11 @@ def door_order(world: Any, text: str, actor: str = "captain") -> tuple[str, str 
       is the whole of a ship's name (`_called_in`), as a finder matches one: 'the Hope', and
       not Hope's Nose or Mr Hope; and a mark of the chart is a mark, whatever ship is called
       the Lizard. A key there is taken where the deck has had her name and no other sail is
-      called so, and refused otherwise (`IN_THE_BOOK`, `NAMED_ALIKE`)."""
+      called so, and refused otherwise (`IN_THE_BOOK`, `NAMED_ALIKE`); one that names no sail in
+      sight is refused as any such name. A sheet of standing orders drafted in a book is judged
+      line by line as the orders it will enter (`books.rules_drafted`)."""
     from freesail.standing import grammar as standing
+    from freesail.world import books
 
     line = str(text)
     ship = getattr(world, "ship", None)
@@ -457,7 +460,9 @@ def door_order(world: Any, text: str, actor: str = "captain") -> tuple[str, str 
     if not keyed and not _guessed_in(world, line, hidden):
         return line, None
     with _as_the_giver(world, actor):
-        actions = standing.actions_said(line)
+        # a standing order, or a sheet of them in a book drafted, which `post the book` enters
+        rules = books.rules_drafted(line) or [line]
+        actions = [a for rule in rules for a in standing.actions_said(rule)]
         if actions:
             return _book_order(world, ship, line, actions, hidden)
         if keyed:
@@ -497,24 +502,42 @@ def _with_the_keys_sails(world: Any, ship: Any, line: str) -> tuple[str, str | N
         return line, None
     for chosen in itertools.product(*calls.values()):
         said = dict(zip(calls, chosen, strict=True))
-        given = KEY_RE.sub(lambda m, s=said: s.get(m.group(0), m.group(0)), line)
+        given = _put(line, said)
         found, _why = _finds(ship, given)
         place = _norm(" ".join(sails.words_of(ship, given)))
         # the keys that stand where the order takes a sail's name (its article gone with some
         # verbs: 'pull for the brig' is `pull for`, 'brig'); any other is in words said to a
         # person or written, which find no ship
         named = {k for k, w in said.items() if _stands_in(_norm(w).removeprefix("the "), place)}
-        if found is not None and all(
-            str(keys[k].id) in found if k in named else _hers_alone(world, w, keys[k])
-            for k, w in said.items()
+        # and whatever ship the game's search finds is one of the keys' own, though none was seen
+        # to stand there: no other is given an order by a key
+        strays = bool(found) and not any(str(keys[k].id) in found for k in said)
+        if (
+            found is not None
+            and not strays
+            and all(
+                str(keys[k].id) in found if k in named else _hers_alone(world, w, keys[k])
+                for k, w in said.items()
+            )
         ):
             return given, None
     # the fullest words for her: another sail found by them, or the game's own answer to them
     # (the order refused for a reason of its own, or no order that takes her there)
-    lost = [k for k in named if found and str(keys[k].id) not in found]
+    lost = [k for k in said if found and (strays or k in named) and str(keys[k].id) not in found]
     if lost:
         return line, TWO_ANSWER.format(words=said[lost[0]])
     return given, None
+
+
+def _put(line: str, said: dict[str, str]) -> str:
+    """The line with each key's words in its place, an article typed before a key gone with it
+    ('chase the KEY')."""
+    return re.sub(
+        rf"(?:\bthe\s+)?({KEY_RE.pattern})",
+        lambda m: said.get(m.group(1), m.group(0)),
+        line,
+        flags=re.I,
+    )
 
 
 def _hers_alone(world: Any, words: str, vessel: Any) -> bool:
@@ -540,7 +563,8 @@ def _renamed(
     if vessel is None or len(said) != 1:
         return None
     for call in _calls(world, vessel):
-        given = re.sub(re.escape(said[0]), lambda _m, c=call: c, line, count=1, flags=re.I)
+        hers = rf"(?:\bthe\s+)?{re.escape(said[0])}"
+        given = re.sub(hers, lambda _m, c=call: c, line, count=1, flags=re.I)
         if given != line and _finds(ship, given)[0] == decks:
             return given
     return None
@@ -559,8 +583,11 @@ def _book_order(
             vessel = in_sight_by_key(world, key)
             calls = _calls(world, vessel) if vessel is not None else []
             if not calls:
+                # lost to sight, or no key of any sail: it finds nobody now and never will
+                if _stands_in(_norm(key), _norm(" ".join(sails.words_of(ship, said)))):
+                    return given, _unknown_sail(world, key)
                 continue
-            said = said.replace(key, calls[0])
+            said = _put(said, {key: calls[0]})
             place = _norm(" ".join(sails.words_of(ship, said)))
             if not _stands_in(_norm(calls[0]).removeprefix("the "), place):
                 continue
