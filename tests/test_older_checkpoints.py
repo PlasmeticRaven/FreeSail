@@ -12,6 +12,7 @@ from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.ship.parts import Gun
 from tests.own_page import PageClient
+from tests.test_station_saves import _game
 
 SAVES = Path(__file__).resolve().parent / "fixtures" / "saves"
 KEPT = sorted(p.stem for p in SAVES.glob("*.checkpoint"))
@@ -72,10 +73,11 @@ def test_a_ship_given_no_guns_can_do_nothing_with_them(name):
 
 
 @pytest.mark.parametrize("name", sorted(BEFORE_GUNS))
-def test_an_older_game_goes_on_with_a_second_ship_crewed_in_it(name):
+def test_an_older_game_goes_on_with_a_second_ship_crewed_in_it(name, tmp_path):
     """The lead's reader's: the nations of these games were kept before their ways in action were
     written down, and the first captain who asked for his nation's stopped the game. Each has
-    what the table says of her today, and no other thing of hers is touched."""
+    what the table says of her today, and no other thing of hers is touched. And followed, the
+    brig: her own hull had no captain of the rules, and was asked for him each minute."""
     from freesail.world.crews import station_world
     from freesail.world.nations import load_nations
 
@@ -101,6 +103,29 @@ def test_an_older_game_goes_on_with_a_second_ship_crewed_in_it(name):
     ):
         assert world.world_order(order).data["result"] == "done"
     vessel, _hull = station_world(world, "X")
+    own = world.own
+    assert own.captain.intent is None and not own.captain.commands  # he gives no judgements
+    assert world.world_order("follow the X").data["result"] == "done"
     tick = world.clock.tick
     world.run(3600)
-    assert world.clock.tick == tick + 3600 and vessel.crew is not None
+    assert world.clock.tick == tick + 3600 and vessel.crew is not None and world.own is not own
+    for answer in _answers(world):
+        assert answer.status_code == 200, answer.text
+    # and saved by this build and taken up again, there is nothing more to give
+    path = replay.save_to_file(world, tmp_path / "again.json")
+    back, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint" and not any("begun before" in t for t in report.words)
+    back.run(120)
+
+
+def test_a_second_ships_scenario_is_given_what_it_lacks_too():
+    """The lead's reader's: a crewed hull's scenario is an object of its own."""
+    from freesail.core.gained import give_what_is_missing
+
+    world, _h = _game("the brig")
+    hulls = list(world.hulls.values())
+    assert len(hulls) > 1
+    for hull in hulls:
+        vars(hull.scenario).pop("director", None)
+    assert give_what_is_missing(world) == []
+    assert all("director" in vars(hull.scenario) for hull in hulls)

@@ -35,8 +35,7 @@ SHIPS_GAINED = (
 
 def ships_of(world: Any) -> list[Any]:
     """Every ship of a game that is whole: the World's own and each crewed hull's."""
-    hulls = list((world.__dict__.get("hulls") or {}).values())
-    ships = [getattr(h, "ship", None) for h in hulls] or [getattr(world, "ship", None)]
+    ships = [getattr(h, "ship", None) for h in _hulls(world)] or [getattr(world, "ship", None)]
     return [s for s in ships if getattr(s, "spars", None) is not None]
 
 
@@ -64,20 +63,37 @@ def _nations_given(world: Any) -> bool:
     return True
 
 
-def _scenario_given(world: Any) -> None:
+def _hulls(world: Any) -> list[Any]:
+    return list((world.__dict__.get("hulls") or {}).values())
+
+
+def _captains_given(world: Any) -> None:
+    """A hull from before every ship had a rules' captain (package 40) is given one with no
+    intent and no book, as a ship whose scenario says nothing of him has today (`World.__init__`):
+    he gives no judgements, and there is nothing to tell. She was asked for him each minute as
+    soon as another ship was followed, and the game stopped."""
+    from freesail.world.captains import Captain
+
+    for hull in _hulls(world):
+        if "captain" not in vars(hull):
+            hull.captain = Captain(hull, intent=None, books=())
+
+
+def _scenarios_given(world: Any) -> None:
     """A scenario from before a thing could be said of one did not say it: it has what one that
     says nothing of it has today, and there is nothing to tell."""
-    scenario = getattr(world, "scenario", None)
-    if not dataclasses.is_dataclass(scenario):
-        return
-    for f in dataclasses.fields(scenario):
-        if f.name not in vars(scenario) and f.default_factory is not dataclasses.MISSING:
-            vars(scenario)[f.name] = f.default_factory()
+    for scenario in [getattr(w, "scenario", None) for w in (world, *_hulls(world))]:
+        if not dataclasses.is_dataclass(scenario):
+            continue
+        for f in dataclasses.fields(scenario):
+            if f.name not in vars(scenario) and f.default_factory is not dataclasses.MISSING:
+                vars(scenario)[f.name] = f.default_factory()
 
 
 def give_what_is_missing(world: Any) -> list[str]:
     """Each ship and each nation given what she lacks, and the scenario; the lines that say so."""
-    _scenario_given(world)
+    _scenarios_given(world)
+    _captains_given(world)
     said = [NATIONS_WORDS] if _nations_given(world) else []
     for g in SHIPS_GAINED:
         lacking = [s for s in ships_of(world) if g.attribute not in s.__dict__]
