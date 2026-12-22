@@ -15,3 +15,11 @@ The owner's words, whole:
    the bow, heeling 2° to starboard, a second vessel beyond her and the land along the horizon.
 2. `pictures/02-vengeur-by-night.webp`: the *Vengeur* from larboard, 10° from the bow, her lanterns
    lit, a boat with a lantern off her bow and another vessel's lights beyond.
+
+The owner on the second, whole:
+
+> I especially like the nighttime one, where the two ships have their toplights to see each other
+> in harbor (signalled naturally by me to my AI captain companion), and the stern lantern on the
+> boat hull that is alongside, that I pulled over from my ship in the distance.
+
+So the lights beyond are the owner's own ship, and the boat is hers.
