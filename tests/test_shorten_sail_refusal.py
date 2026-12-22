@@ -1108,8 +1108,8 @@ def test_a_last_jib_already_drum_tight_is_not_said_to_come_in_before_it_goes():
 def test_the_storm_canvas_goes_up_as_ever_while_she_comes_to():
     """The polacre in 42 knots, her jib alone forward, `heave to` and `set the storm staysails` one
     after the other: coming to she is not to bear away, so the jib is taken in for the storm
-    staysail as on any ship. As the rule for her last jib was first built, "The jib is left on her
-    while she comes to." was said each second, 486 times."""
+    staysail as on any ship, and that is bent. As the rule for her last jib was first built, "The
+    jib is left on her while she comes to." was said each second, 486 times."""
     world = _one_sail_forward("polacre", "jib", 42.0)
     before = len(world.log.all())
     for order in ("heave to", "set the storm staysails"):
@@ -1119,6 +1119,8 @@ def test_the_storm_canvas_goes_up_as_ever_while_she_comes_to():
     assert not any("left on her" in text for text in said)
     taken = "The jib taken in before the fore storm staysail is up"
     assert sum(text.startswith(taken) for text in said) == 1
+    (staysail,) = storm.storm_staysails(world.ship)
+    assert staysail.is_set or storm._coming_bent(world.ship, staysail)
 
 
 def test_over_the_storm_line_her_last_sail_forward_waits_for_what_stands_abaft():

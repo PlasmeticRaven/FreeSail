@@ -1235,7 +1235,8 @@ def shortening_plan(
     """`shorten_sail_lines`' lines, and the jibs they leave on her (package 125, D): the
     loaded jibs her helm cannot do without (`loaded_jibs`), less any the storm canvas takes in
     or shifts as it is set (`replaced_by_storm_canvas`), which are taken in by their own line
-    as before; a jib the last `shorten sail` left on her is taken in, loaded or not. Given as the
+    as before, but for her last jib with sail abaft it (`her_last_forward`), left on her; a jib the
+    last `shorten sail` left on her is taken in, loaded or not. Given as the
     order is (`refuse`), with nothing of the plan's and nothing of the list's own to do and canvas
     standing, the order is refused in words that say what stands and name the order that serves
     (`beyond_the_list`; the lead's nudge 263); asked for its lines alone, never."""
@@ -1434,8 +1435,8 @@ def _left_by_storm_canvas(ship: Ship) -> set[str]:
     """The jib the storm canvas, as it goes up, does not take the place of: the one she bears away
     under while sail abaft it stands (`her_last_forward`). Her fore staysail or fore topmast
     staysail it does: the storm staysail is set where that sail stood and does its work. Measured,
-    that sail alone forward in 42 and 45 kn: keeping it beside the storm staysail left thirteen
-    ships of fourteen as long astern as before, and the hermaphrodite brig twice as long. None
+    that sail alone forward in 42 and 45 kn: keeping it beside the storm staysail saved none of
+    fourteen ships more than 100 seconds astern, and could cost the hermaphrodite brig 800. None
     while she comes to, when she is not to bear away."""
     if _heaving_to(ship):
         return set()
