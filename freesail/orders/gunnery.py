@@ -629,7 +629,8 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     of her with her quarter, her bearing and her distance; the closer of two), of those not
     struck (package 136, the owner's note 22: 'a ship of the line' took a struck corvette, the
     word 'ship' of a frigate being inside it, and 'a sixty-four' in every spelling was refused
-    in words that listed a sixty-four in sight). A struck ship is never the mark: named alone,
+    in words that listed a sixty-four in sight). Of two called by one name the guns are laid on
+    the one that is not ours. A struck ship is never the mark: named alone,
     the order is refused, saying so."""
     from freesail.world import relations as R
 
@@ -654,7 +655,7 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
             )
         return str(pick["id"]), _name_of(world, pick)
     by_id = {str(i["id"]): i for i in items}
-    named = [by_id[str(s.feature.modern)] for s in lookout.sails_named(words, world)]
+    named = [by_id[str(s.feature.modern)] for s in lookout.sails_named(words, world, True)]
     named = [i for i in named if str(i["id"]) in by_id]
     if not named:
         from freesail.world.ships import id_hidden

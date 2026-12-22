@@ -47976,3 +47976,22 @@ ship it goes to:
 | pairs of a kind, all but on one bearing, six kinds, from the deck and the boat | 216 orders, 20 to the other ship, 86 refused | none to the other ship |
 | the same over fourteen kinds | not measured | 468 orders, none to the other ship, 208 refused |
 | six sail at random (seed 11), of all the kinds, some alike | not measured | 2,772 orders, none to another ship, 103 refused |
+
+**A ship truly known keeps her name (2026-12-22, nudge 362): no pin moved.** The finders took a name
+that a sail in sight has given, and a name the deck had for certain, for the same, and the nearer of
+the two. A stranger who said she was the Hope so took the orders meant for our own prize the Hope.
+Now a ship of ours comes first (`lookout.name_sure`: a consort, our prize, a ship given to the
+player, a friend who answered the private signal right), except where the order is given of a
+stranger: chase, engage, lay aboard, take possession and the private signals.
+
+Measured over random seas (seeds 11 and 12): six sail, their true names and the names some of them
+gave drawn from one list of four, three in ten of them ours. Each order's ship is worked out apart
+from the game, from the scene alone:
+
+| | 7c772c82, before | after |
+|---|---|---|
+| orders by a name | 611, 46 to the wrong ship | 1,599, none |
+| orders by a key | 1,170, none to another ship | 3,432, none to another ship, 65 refused |
+
+`docs/primer/15-other-sail.md` says the rule, and how near two of a kind must be for the lookout's
+words not to part them.

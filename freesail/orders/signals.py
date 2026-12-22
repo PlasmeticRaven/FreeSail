@@ -292,6 +292,9 @@ _SAIL_WORDS = (
 
 # the rest of 'a ship of the line', 'a brig of war', which end in no sail's word
 _OF = ("of the line", "of war")
+# a sail's word that may stand before the key a page gives her ('the brig KEY'); never a word for
+# whichever is in hand, nor 'the boat', which is ours to send
+SAIL_NOUNS = tuple(w for w in _SAIL_WORDS if w not in ("her", "him", "them", "chase", "boat"))
 
 
 def _norm(text: str) -> str:
@@ -951,10 +954,11 @@ def sail_signalled(world: Any, to_words: str) -> Any:
     """The vessel a private signal is made to: a ship of the sea by her name, else a sail in
     sight as the lookout names her, as the boat and the chase take her (package 95; the lead's
     nudge 300: a page and a station name a sail by her key, which the door puts into those
-    words); refused in words where nothing answers."""
+    words); refused in words where nothing answers. It asks a stranger who she is: of two called
+    by one name, the one that is not ours."""
     from freesail.world.lookout import sail_known_as, vessel_in_sight
 
-    v = sail_known_as(world, to_words)
+    v = sail_known_as(world, to_words, stranger=True)
     if v is None:
         v = world.vessels.find(to_words.strip())
     if v is None:

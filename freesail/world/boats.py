@@ -824,8 +824,9 @@ def _other_ship(world: Any, hull: Any, ship_hull: Any, words: str) -> Any:
             raise OrderError(look.sail_refusal(key, heading, hull)) from None
         # a ship found and no going aboard her (no captain of her own to keep a hull): said
         # as her people name her, never in the owner's words that name her (my reader's
-        # finding 4: "Nancy has no captain of her own ...")
-        found = vessel_named(root, key)
+        # finding 4: "Nancy has no captain of her own ..."); and it is the ship the order found,
+        # who may have given another's name, or one nobody on the sea has
+        found = known if known is not None else vessel_named(root, key)
         if found is not None:
             raise OrderError(
                 f"The {called(world, hull, found)} has no captain of her own to receive a "

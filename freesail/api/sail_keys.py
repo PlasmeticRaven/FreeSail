@@ -531,9 +531,13 @@ def _with_the_keys_sails(world: Any, ship: Any, line: str) -> tuple[str, str | N
 
 def _put(line: str, said: dict[str, str]) -> str:
     """The line with each key's words in its place, an article typed before a key gone with it
-    ('chase the KEY')."""
+    ('chase the KEY'), and a sail's word after the article ('hail the sail KEY', 'chase the brig
+    KEY'): the game read 'the sail' alone, and took the nearest."""
+    from freesail.orders.signals import SAIL_NOUNS
+
+    nouns = "|".join(map(re.escape, SAIL_NOUNS))
     return re.sub(
-        rf"(?:\bthe\s+)?({KEY_RE.pattern})",
+        rf"(?:\bthe\s+(?:(?:{nouns})\s+)?)?({KEY_RE.pattern})",
         lambda m: said.get(m.group(1), m.group(0)),
         line,
         flags=re.I,

@@ -1253,7 +1253,7 @@ class Lookout:
             raise OrderError(f"No sail in sight to {to}.")
         if not which:
             return None
-        s = self.find(which, world)
+        s = self.find(which, world, stranger=to == "chase")
         if s is None:
             raise OrderError(self.sail_refusal(which, float(world.ship.heading), world))
         return s
@@ -1645,11 +1645,12 @@ class Lookout:
 
     # -- for the bearing taken (package 33a, spec M5 §13, §15) ---------------------------
 
-    def find(self, name: str, world: Any = None) -> Sighting | None:
+    def find(self, name: str, world: Any = None, stranger: bool = False) -> Sighting | None:
         """The sighting a name means, for `take a bearing of <mark>` and `the bearing of
         <mark>`: a feature in sight by its period name or its modern one ('the Lizard',
         'Lizard Point'), 'the land' for the nearest land in sight, 'the light' for the
-        nearest light; None when nothing in sight answers to it."""
+        nearest light; None when nothing in sight answers to it. `stranger`: the order is one
+        given of a stranger (`sails_named`)."""
         key = _key(name)
         if not key:
             return None
@@ -1706,22 +1707,30 @@ class Lookout:
         # words above found nothing, so that every naming that resolved before resolves so,
         # and only for an order or a reading that names a sail and hands the world (the
         # rules captain's own `chase the <rig>` reads the lookout as it always did)
-        return self.sail_named(name, world) if world is not None else None
+        return self.sail_named(name, world, stranger) if world is not None else None
 
     # -- the sail by her name (package 95; docs/design/Design-SailByName.md) ------------
 
-    def sail_named(self, words: str, world: Any = None) -> Sighting | None:
+    def sail_named(self, words: str, world: Any = None, stranger: bool = False) -> Sighting | None:
         """The sail in sight the words name, read as the lookout's own line backwards
         ('the brig on the larboard quarter, bearing NE by N, distant a mile'): a name the
         deck knows over all; else the kind by the words made out of her, the quarter, the
         bearing and the distance, each narrowing the sails in sight; the closer where more
         than one remains. None when the words name no sail in sight (or are no sail's)."""
-        pool = self.sails_named(words, world)
+        pool = self.sails_named(words, world, stranger)
         return min(pool, key=lambda s: s.distance_m) if pool else None
 
-    def sails_named(self, words: str, world: Any = None) -> list[Sighting]:
+    def sails_named(self, words: str, world: Any = None, stranger: bool = False) -> list[Sighting]:
         """Every sail in sight the words name, by `sail_named`'s rule before the closer is
-        taken (package 136: `engage` takes the closest of them that may still be fought)."""
+        taken (package 136: `engage` takes the closest of them that may still be fought).
+
+        Two called by one name are told apart by how the deck has it of each (the keys' second
+        reading: orders for our own prize the Hope went to a cutter who had said she was the
+        Hope): the ship whose name it has for certain, and not by her own word (`name_sure`);
+        then one who has said it is hers; and last one nobody aboard knows is called so. An
+        order given of a `stranger` (chase her, lay her aboard, engage her, take possession of
+        her, show her the private signal) is never meant for a ship of ours while another in
+        sight says the name is hers: the first two change places."""
         sails = [s for s in self.sightings if s.seen_as == "sail"]
         if not sails or not SAIL_BY_NAME:
             return []
@@ -1730,12 +1739,9 @@ class Lookout:
             return []
         if said.name:
             named = [s for s in sails if self.called(s, said.name, world)]
-            if len(named) > 1:
-                # two of the name: the one the deck knows by it, before one nobody aboard
-                # knows is called so
-                named = [s for s in named if self.known_as(s, said.name, world)] or named
             if named:
-                return named
+                had = {s.feature.id: self._how_had(s, said.name, world, stranger) for s in named}
+                return [s for s in named if had[s.feature.id] == max(had.values())]
         return self.narrowed(sails, said, world)
 
     def narrowed(self, sails: list[Sighting], said: SailWords, world: Any = None) -> list[Sighting]:
@@ -1792,8 +1798,20 @@ class Lookout:
         if name and name == _key(self.ident_name(s.feature.id)):
             return True
         v = self._vessel(world, s) if world is not None else None
-        own = str(getattr(getattr(world, "own", None), "id", "") or "")
-        return v is not None and name == _key(str(v.name)) and name_had(world, v, own)
+        return v is not None and name == _key(str(v.name)) and name_had(world, v, _deck_id(world))
+
+    def _how_had(self, s: Sighting, name: str, world: Any, stranger: bool) -> int:
+        """How a sail in sight stands among those called by one name (`sails_named`); one gone
+        since the last look (burnt, sunk) is last."""
+        v = self._vessel(world, s) if world is not None else None
+        if getattr(v, "done", False) or not self.known_as(s, name, world):
+            return 0
+        sure = (
+            v is not None
+            and _key(name) == _key(str(v.name))
+            and name_sure(world, v, _deck_id(world))
+        )
+        return 2 if sure != stranger else 1
 
     def _answers_kind(self, s: Sighting, kind: tuple[str, ...]) -> bool:
         """Whether every word of the kind said is among the words made out of her so far
@@ -2240,6 +2258,20 @@ def _consort(world: Any, vessel: Any, own: str) -> bool:
     return ours is not None and ours is hers
 
 
+def _deck_id(world: Any) -> str:
+    """The id of the hull whose deck the world is read at."""
+    return str(getattr(getattr(world, "own", None), "id", "") or "")
+
+
+def _our_prize(vessel: Any, own: str) -> bool:
+    """Whether she is a prize of this ship's, by her record: her papers are aboard, and her
+    name is had of them."""
+    from freesail.world import prizes as P
+
+    rec = P.record_of(vessel) if own and P.is_prize(vessel) else None
+    return rec is not None and str(rec.get("captor") or "") == own
+
+
 def quoted_words(words: str) -> str:
     """The words a refusal quotes for a sail nothing in sight answers to, in one form whatever
     order named her and however (carried fault 127, the lead's nudge 290): lower case, a
@@ -2258,9 +2290,8 @@ def name_had(world: Any, vessel: Any, own: str) -> bool:
     lookout's own rule (package 95; carried fault 127's door and the boats' words read it
     alike): her lookout knows her by it while she is in sight (a hail, the private signal
     answered right, a consort's pendant: `Lookout._identify`), or the words made out of her
-    say it (a pilot's cutter made out is her port's), or she is a ship given the player in play
-    (the appointment names her), or a consort of this ship (of her squadron, or under her
-    orders). What a sail is made out to be, and her colours, never give her name
+    say it (a pilot's cutter made out is her port's), or it is had for certain (`name_sure`).
+    What a sail is made out to be, and her colours, never give her name
     (ships.MADE_OUT_NM: what she is and whose)."""
     name = str(getattr(vessel, "name", "") or "")
     if not name:
@@ -2272,7 +2303,22 @@ def name_had(world: Any, vessel: Any, own: str) -> bool:
     known = str((getattr(look, "_sail_known", None) or {}).get(fid) or "")
     if re.search(rf"(?<![\w]){re.escape(name.lower())}(?![\w])", known.lower()):
         return True  # a word of what is made out (the Ant is not in "a merchant brig")
-    if _given_the_player(world, vessel, own):
+    return name_sure(world, vessel, own)
+
+
+def name_sure(world: Any, vessel: Any, own: str) -> bool:
+    """Whether the deck of the hull `own` has her name for certain, and not by her own word: a
+    ship given the player in play (the appointment names her), a prize of this ship's (her
+    papers do), a consort (of her squadron, or under her orders), or a friend who answered the
+    private signal right. A name hailed across the water may be a liar's, and the deck cannot
+    tell; so a true one hailed is no surer than a false."""
+    if not str(getattr(vessel, "name", "") or ""):
+        return False
+    look = getattr(world, "lookout", None)
+    ident = (getattr(look, "_sail_ident", None) or {}).get(f"sail:{vessel.id}") or {}
+    if ident.get("how") in ("by the private signal", "by her pendant"):
+        return True
+    if _given_the_player(world, vessel, own) or _our_prize(vessel, own):
         return True
     try:
         return bool(_consort(world, vessel, own))
@@ -2326,26 +2372,61 @@ def vessel_in_sight(world: Any, words: str, vessels: Any = None) -> Any:
     return None if v is None or getattr(v, "done", False) else v
 
 
-def sail_known_as(world: Any, words: str, vessels: Any = None) -> Any:
-    """The vessel in sight the deck knows by the name the words are (`Lookout.known_as`), the
-    closest, or None; a boat's people know what her ship's deck does. The finders that look over
-    the whole sea by name ask this first: an order by the name a sail in sight has given is hers,
-    and not a ship's called so in truth that no deck has seen."""
+def sail_known_as(world: Any, words: str, vessels: Any = None, stranger: bool = False) -> Any:
+    """The vessel the deck knows by the name the words are, or None: a ship whose name it has
+    for certain (`name_sure`), in sight or out of it, the nearest; else the closest sail in sight
+    that it knows by the name (`Lookout.known_as`). An order given of a `stranger` takes them the
+    other way about (`Lookout.sails_named`). A boat's people know what her ship's deck does. The
+    finders that look over the whole sea by name ask this first: an order by the name a sail in
+    sight has given is hers, and not a ship's called so in truth that no deck has seen."""
     from freesail.world.boats import ship_of
 
     said = read_sail_words(words) if SAIL_BY_NAME else None
     sea = vessels if vessels is not None else getattr(world, "vessels", None)
     if said is None or not said.name or sea is None:
         return None
-    for deck in (world, ship_of(world, getattr(world, "own", None))):
-        lookout = getattr(deck, "lookout", None)
-        if not hasattr(lookout, "known_as"):
-            continue
-        seen = [s for s in lookout.sails_named(words, deck) if lookout.known_as(s, said.name, deck)]
-        v = sea.get(min(seen, key=lambda s: s.distance_m).feature.modern) if seen else None
-        if v is not None and not getattr(v, "done", False):
+    decks = [world, ship_of(world, getattr(world, "own", None))]
+    sure = (_surely_called(d, said.name, sea) for d in decks if d is not None)
+    seen = (_said_to_be(d, words, said.name, sea, stranger) for d in decks if d is not None)
+    for found in (seen, sure) if stranger else (sure, seen):
+        v = next((v for v in found if v is not None), None)
+        if v is not None:
             return v
     return None
+
+
+def _surely_called(deck: Any, name: str, sea: Any) -> Any:
+    """The nearest ship on the sea of that name whose name the deck has for certain."""
+    own = _deck_id(deck)
+    found = [
+        v
+        for v in getattr(sea, "vessels", ()) or ()
+        if _key(str(v.name)) == _key(name)
+        and not getattr(v, "done", False)
+        and name_sure(deck, v, own)
+    ]
+    return min(found, key=lambda v: _off_m(deck, v)) if found else None
+
+
+def _said_to_be(deck: Any, words: str, name: str, sea: Any, stranger: bool) -> Any:
+    """The closest sail in sight the deck knows by the name."""
+    lookout = getattr(deck, "lookout", None)
+    if not hasattr(lookout, "known_as"):
+        return None
+    seen = [
+        s for s in lookout.sails_named(words, deck, stranger) if lookout.known_as(s, name, deck)
+    ]
+    v = sea.get(min(seen, key=lambda s: s.distance_m).feature.modern) if seen else None
+    return None if v is None or getattr(v, "done", False) else v
+
+
+def _off_m(deck: Any, vessel: Any) -> float:
+    from freesail.world.geo import bearing_and_distance
+
+    here = getattr(deck, "position", None)
+    if here is None or getattr(vessel, "position", None) is None:
+        return math.inf
+    return bearing_and_distance(here, vessel.position)[1]
 
 
 def a_marks_name(world: Any, words: str) -> bool:
