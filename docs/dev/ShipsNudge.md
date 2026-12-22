@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 18:33 UTC (for the view's builder: one case from the saved games' builder's trial merge with step 9, ruled; X-9's two pins and the xebec's five things in the view taken; the chart is named and with its readers; the door still not GO.) Nudge number: 409.
+Latest note: 2026-12-22, 18:45 UTC (three of the six Linux figures: the gale f124558b58d8c6d5 at 1752 lines, thick 4603ff694a4b1e21, the schooner 3180be129f92d576; the other three still sailing; the door still not GO.) Nudge number: 410.

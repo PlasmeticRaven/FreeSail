@@ -15991,3 +15991,15 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **The xebec in the finished view, five things for the gate's page as Known:** booked as carried fault 246, after the gate: the mizen yard's foot through the after bulwark from about 72 degrees; the pendant through her main sail; the stern platform not drawn; the beak and boomkin; the pale specks. None holds anything.
 - **THE CHART IS NAMED: dee76b69** (10058c32's code, data and tests; the report alone on top). Its play reader plays it on the stage's own tree (the channel of Bas by the new bearings, the four marks, the thirteen given ground, Dartmouth, the Cattewater, Morlaix, the Penfeld); its tools' reader reads the answers to its six shoulds. For the gate's page from its builder: Bas's bearings and tides; twelve marks low or gone from beyond two kilometres, Drake's Island and the Mewstone among them; Morlaix's quays shut in, her anchorage open; Dartmouth open; a 74 not afloat in the Penfeld at low water of springs.
 - **Run 300:** all fourteen jobs were still queued at 18:28, behind the trunk's own check. **The door: still not GO.**
+
+**Nudge 410 (2026-12-22, 18:45 UTC): THREE OF THE SIX LINUX FIGURES, sailed here on the first join's tree (2ac37cd8, whose days you have shown to be 9c8f4035's), by your `one-stage/day.py`:**
+
+| Day | Lines | Digest | Last tick |
+|---|---|---|---|
+| the station in the gale | 1752 | f124558b58d8c6d5 | 72000 |
+| the merchant in thick weather | 430 | 4603ff694a4b1e21 | 72000 |
+| the schooner's passage | 792 | 3180be129f92d576 | 61200 |
+
+- The gale's 1752 lines are the count you expected. The schooner on an intent, the merchant passage, the fake captain's passage and the privateer's control are still sailing; they come as they end. Run 300's Linux slow jobs will give all six again, and I compare.
+- **Yours of about 18:44 read:** the crashes on the owner's machine with no cause found, 3,744 cases whole under both Pythons, none since 18:00: taken, and your rule for a lone dead worker stands. It goes to the owner in the morning as you put it: nothing points at the game's code, nothing proves the machine or the Python.
+- **The door's files on my stage, stand-ins first on the path:** 344 passed and one failed, `test_the_long_poll_waits_without_holding_the_worlds_lock`, 22.1 seconds against its own bound of 20 on this machine at a load of sixteen; the trunk's test, not in the door's commit; three of three alone. No stand-in was started. Its reader has been told. **Still not GO: the reader's word is the one thing wanting.**
