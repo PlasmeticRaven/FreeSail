@@ -47,12 +47,16 @@ from __future__ import annotations
 
 import contextlib
 import copy as copy_mod
+import errno
 import gzip
 import hashlib
 import io
 import json
+import os
 import pickle
 import re
+import shutil
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -74,6 +78,8 @@ ShipFactory = Callable[[dict[str, Any], Scenario], Any]
 
 CHECKPOINT_FORMAT = 1
 CHECKPOINT_SUFFIX = ".checkpoint"
+# a save or a checkpoint not yet put in its place (`_put_in_place`)
+PART_SUFFIX = ".part"
 
 
 def checkpoint_path(path: str | Path) -> Path:
@@ -81,20 +87,88 @@ def checkpoint_path(path: str | Path) -> Path:
     return Path(path).with_suffix(CHECKPOINT_SUFFIX)
 
 
+def _place_beside(path: Path) -> tuple[Path, Path]:
+    """Where a file is written, and the name it is then put in place under: a new name beside
+    it, or the file itself where nothing can be put in its place."""
+    if path.is_dir():
+        raise IsADirectoryError(errno.EISDIR, os.strerror(errno.EISDIR), str(path))
+    if path.exists() and not path.is_file():
+        return path, path  # a pipe or a device
+    p = Path(os.path.realpath(path))  # the file a link points to is the one written
+    if p.exists() and not os.access(p, os.W_OK):
+        raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(p))
+    # a name no other file has and not a save's, so that one left by a server's death is
+    # never listed or loaded as a game
+    new = p.with_name(f".{uuid.uuid4().hex[:12]}{PART_SUFFIX}")
+    try:
+        new.touch(exist_ok=False)
+    except PermissionError:
+        if not p.exists():
+            raise
+        return p, p  # a folder that takes no new file: written where it stands
+    if p.exists():
+        shutil.copymode(p, new)
+    return new, p
+
+
+def _put_in_place(path: Path, held: bytes, shortcut: tuple[Path, bytes] | None = None) -> None:
+    """A file written beside its name and put in place in one move (carried fault 162: a save
+    was written where it stood, and the server's death in the middle of it left half a file
+    and no older one). A save's `shortcut` goes with it: both are written and on the disk
+    before the first is moved, and cut short before that the files of before stand as they
+    were. A shortcut whose place is refused it is left out: the save is what is owed."""
+    placed = [(*_place_beside(path), held)]
+    try:
+        if shortcut is not None:
+            with contextlib.suppress(OSError):
+                placed.append((*_place_beside(shortcut[0]), shortcut[1]))
+        for new, _p, what in placed:
+            new.write_bytes(what)
+        for new, p, _what in placed:
+            if new != p:
+                with new.open("rb+") as f:
+                    os.fsync(f.fileno())
+        for n, (new, p, _what) in enumerate(placed):
+            try:
+                if new != p:
+                    os.replace(new, p)
+            except OSError:
+                if n == 0:
+                    raise
+    finally:
+        for new, p, _what in placed:
+            if new != p:
+                with contextlib.suppress(OSError):
+                    new.unlink(missing_ok=True)
+
+
 def save_to_file(world: World, path: str | Path, checkpoint: bool = True) -> Path:
     """Write the save (the journal, the definition) and, beside it, the checkpoint (the
     shortcut); a checkpoint that cannot be taken (a rule holding something that will not
-    pickle) is left out and the save stands alone, as it always did."""
+    pickle, or whatever else goes wrong in the taking) is left out and the save stands
+    alone, as it always did. The save is put in place first (`_put_in_place`), so that a
+    death between the two leaves a checkpoint the loader knows for another save's, by the
+    digest of the save it was written with (`matches`)."""
     path = Path(path)
-    path.write_text(json.dumps(world.save(), indent=2))
+    cp = checkpoint_path(path)
+    saved = world.save()
+    taken: bytes | None = None
     if checkpoint:
-        try:
-            write_checkpoint(world, checkpoint_path(path))
-        except (pickle.PicklingError, TypeError, AttributeError):
-            cp = checkpoint_path(path)
-            if cp.exists():
-                cp.unlink()
+        with contextlib.suppress(Exception):
+            taken = _checkpoint_file(world, saved)
+    held = json.dumps(saved, indent=2).encode("utf-8")
+    _put_in_place(path, held, (cp, taken) if taken is not None else None)
+    if checkpoint and taken is None:
+        with contextlib.suppress(OSError):
+            cp.unlink(missing_ok=True)
     return path
+
+
+def save_digest(data: dict[str, Any]) -> str:
+    """The digest of all a save holds of its game, however its file is spaced; the stamps of
+    what wrote it are no part of the game."""
+    game = {k: v for k, v in data.items() if k not in ("engine", "build", "builds", "system")}
+    return hashlib.sha256(json.dumps(game, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def load_file(path: str | Path) -> dict[str, Any]:
@@ -895,9 +969,15 @@ def trial_copy(world: Any, raising: bool = False) -> Any:
 
 
 def write_checkpoint(world: World, path: str | Path) -> Path:
-    """Write the world's whole state beside its save. The header names the save it
-    belongs to: the seed, the end tick, the journal's length and the log's digest."""
+    """Write the world's whole state beside its save, put in place in one move."""
     path = Path(path)
+    _put_in_place(path, _checkpoint_file(world, world.save()))
+    return path
+
+
+def _checkpoint_file(world: World, saved: dict[str, Any]) -> bytes:
+    """What a checkpoint's file holds. The header names the save it belongs to: the seed,
+    the end tick, the journal's length, the log's digest and the digest of the save."""
     # the seed, the journal and the inputs as the save writes them, the game's first hull's
     # (`World.save`): followed aboard another hull (a prisoner in his captor), the world's
     # per-ship names read hers, and a header of hers was never the save's; the log's digest
@@ -907,19 +987,19 @@ def write_checkpoint(world: World, path: str | Path) -> Path:
         seed, journal_len, inputs_len = world.seed, len(world.journal), len(world.inputs)
     header = {
         "format": CHECKPOINT_FORMAT,
-        "engine": world.save()["engine"],
+        "engine": saved["engine"],
         "build": build_stamp(),  # the build that wrote it (package 37d)
         "seed": seed,
         "end_tick": world.clock.tick,
         "journal_len": journal_len,
         "inputs_len": inputs_len,
         "digest": world.log.digest(),
+        # the save it was written with, whole (carried fault 162): two games from one
+        # beginning, at one tick with as many orders, are told apart by it
+        "save": save_digest(saved),
     }
     body = checkpoint_bytes(world)
-    with gzip.open(path, "wb", compresslevel=1) as f:
-        f.write(json.dumps(header).encode("utf-8") + b"\n")
-        f.write(body)
-    return path
+    return gzip.compress(json.dumps(header).encode("utf-8") + b"\n" + body, compresslevel=1)
 
 
 def read_checkpoint(path: str | Path) -> tuple[dict[str, Any], World]:
@@ -1045,7 +1125,10 @@ def _rebind(world: World, _seen: set[int] | None = None) -> None:
 
 
 def matches(header: dict[str, Any], data: dict[str, Any]) -> bool:
-    """Whether a checkpoint's header belongs to a save's data."""
+    """Whether a checkpoint's header belongs to a save's data: by the digest of the whole
+    save, where the header has it (a checkpoint of before has not)."""
+    if header.get("save") and header["save"] != save_digest(data):
+        return False
     return (
         int(header.get("seed", -1)) == int(data["seed"])
         and int(header.get("end_tick", -1)) == int(data["end_tick"])

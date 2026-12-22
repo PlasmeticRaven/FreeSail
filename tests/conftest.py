@@ -135,6 +135,15 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 138, carried fault 162: truth 7-998's deaths, each a program of its own that
+        # plays and saves twice (8 to 13 s each); the disk that fills stays in the fast tier
+        *(
+            "test_save_in_place.py::test_truth_7_998_a_save_cut_short_by_the_servers_death_"
+            f"leaves_the_old_one_whole[{w}]"
+            for w in ("in the save", "in the checkpoint", "before the first is put in place")
+        ),
+        "test_save_in_place.py::test_truth_7_998_a_death_between_the_two_files_loses_nothing_"
+        "of_the_new_save",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(
