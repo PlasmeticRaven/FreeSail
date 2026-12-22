@@ -1119,7 +1119,7 @@ features:
     height_m: 2
     dries_m: 4.5  # covered at high water: judgement, the head under the high water of springs
     extent_m: 100
-    source: "White 1835, 'Coast of England', pp. 13 and 24 (the Wolf among the principal dangers of the Channel); Trinity House, 'Wolf Rock Lighthouse': an unlighted daymark erected 1795 and soon carried away, an iron beacon 1836 to 1840, the lighthouse lit 1870"
+    source: "White 1835, 'Coast of England', pp. 13 and 24 (the Wolf among the principal dangers of the Channel); Trinity House, 'Wolf Rock Lighthouse': a mark with no light set up in 1795, which the sea soon took; a beacon of iron there from 1836 to 1840; the lighthouse from 1870"
     says: "The Wolf, a rock between the Land's End and Scilly, covered at high water and howling in a sea; a daymark set on it in 1795 was soon carried away, and no light stood on it before 1870."
 
   - id: wolf-rock-light

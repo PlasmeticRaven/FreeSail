@@ -6749,8 +6749,8 @@ and the primer's chapter 21.
   pressed cask; the Britannica's figure reads as a misprint and is not used.)
 - **The Breton sardine**: no period page reached. The Musée de la Pêche at Concarneau's
   text (read 2026-10-17 at artsandculture.google.com) gives the undecked boats, the half of
-  France's catch in the eighteenth century, and the fish "first fished using roe (salted
-  cod eggs) with different types of nets"; Duhamel du Monceau's *Traité des pêches* and
+  France's catch in the eighteenth century, and the salted cod's roe and the nets the fish
+  were taken with; Duhamel du Monceau's *Traité des pêches* and
   Robin's *Pêcheurs bretons sous l'Ancien régime* are the sources to read next. The
   sardine's season (June to October) and its by-day drift are judgement on that.
 - **Not reached**: a period figure for any boat's catch by the hour or the night, for the
@@ -31570,8 +31570,8 @@ Brest, tome 1 (2014), p. 28: "En situation de vive eau, ils dépassent 4 nœuds 
 from the Goulet east-north-east, the greater part bending south for the centre and the
 south-east toward the Aulne, the ebb almost uniform toward the Goulet; p. 35, above 4 knots at
 the pointe des Espagnols at coefficient 85, the flood's axis toward the île Ronde still above
-2; and the FVA's Livret Naviguide voile-aviron 50, Rade de Brest (2019), p. 3: "les courants ne
-dépassent dans la rade que rarement, et localement, les 2 nœuds". The neaps, the axis and the
+2 (a boating booklet read beside it agreed; its sentence was taken out on 2026-12-22, as no
+figure rested on it: docs/gates/README.md, point 7). The neaps, the axis and the
 hour are judgement; the book's figures in the period's form are judgement throughout as the
 Goulet's are (`test_tide` ties a book's rates to a period source), its source naming the
 modern rate and saying that the hydrographic service's atlas of the roads (SHOM) was not read.
@@ -47199,4 +47199,19 @@ These are for the lead's reader to pass.
 - **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
 - **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
 - **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
+
+**Carried fault 170's guards (the lead's ruling of 21 December, 23:02 UTC; report `docs/design/Report-CarriedFault170.md`, section 5):**
+- **The far ship:** `FarCaptain._plan` sails no plan that crosses the land (`ships.land_crossing`, the guard of her making). A ship on the sea told such a passage is refused and keeps her own (`FarCaptain.refuses`).
+- **The game's captain:** `Captain._land_in_the_way` reads the next `NO_WAY_OFFING_NM` (6 miles) of his course every ten minutes. He lays the plan afresh once, then says he finds no way, keeps an offing and tries again every hour.
+- **Standing off, near and far** (`Planner.open_water`, `stands_off`, `across_the_wind`): where she can lie without beating, along a line that comes little nearer the land than she is, to more water about her; else to and fro across the wind. A far ship set in by the stream keeps the place where she is (`FarCaptain._hold_the_offing`).
+- **A far ship close under the land** first has her leg laid again by two fifths of the water she has (`_by_a_nearer_berth`, `NEARER_BERTH_NM` 0.25, the pilots' own least offing): off Ushant the league her captain gives a headland is on the other side of the isle. *Two fifths* is a judgement: it leaves as much again on the other hand, and a little over.
+- **Judgements,** each beside its constant in `captains.py`; nothing was tuned to a run:
+  - *Six miles* (`NO_WAY_OFFING_NM`): the doctrines' own `lee_shore_nm`. His course is read so far ahead, she stands off when the land is nearer, and a line to a place to stand off to keeps so far off where she has it to keep.
+  - *Ten miles of water about her* (`NO_WAY_ROOM_NM`): a night's drift hove to at a knot, and the doctrines' `sea_room_nm`.
+  - *Seventy-five degrees off the wind* (`NO_WAY_FREE_DEG`): freer than any hull here beats (70 at the widest, by their polars), so that she lays the line and makes no boards.
+  - *Four fifths of what she has:* a judgement. Standing off costs her no more than a fifth of her distance from the land.
+  - *A mile more than she has:* a judgement. A gain worth going for; and with it each place chosen in one wind has more water than the last, so she cannot go to and fro between two.
+  - *Ten metres* (`NO_WAY_WATER_M`, the far ship's alone: the game's captain reads his chart's shore and dangers and never its depths): one figure for every hull, because the deepest the game has, the three-decker, draws 7.9 m by her file, and so has two metres under her at the chart's datum; the next, the 74, draws 6.5. Where she has less than that already, four fifths of what she has.
+  - *Every ten minutes and every hour:* plain choices. His line read, and the passage tried again.
+- **One shipped run moves, `blockade.yaml` from tick 11,400** (old beside new in the report): the far squadron goes up the middle of the Fromveur and not over the corner of Ushant, a few cables astern of where the trunk has it from then on. The player's log is the same to 48 hours, digest for digest. **No pin moves:** truth 7-154 stands as it was.
 
