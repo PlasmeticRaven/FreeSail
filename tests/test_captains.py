@@ -20,7 +20,7 @@ from freesail.standing import grammar as standing
 from freesail.world import captains as C
 from freesail.world.geo import Position, destination
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
-from freesail.world.ships import Vessel, vessel_from_spec
+from freesail.world.ships import Vessel, land_crossing, vessel_from_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 INTENT = "data/scenarios/merchant-intent.yaml"
@@ -337,6 +337,29 @@ def test_fault_170_a_far_ship_told_a_passage_across_the_land_is_refused_and_keep
         'ship "Hope": intent bound for Dartmouth via Start Point [reason: the test]', "the test"
     )
     assert e.data["result"] == "done", e.text
+
+
+def test_fault_170_a_ship_in_a_ports_water_goes_out_by_the_ports_own_track():
+    """A brig half a mile without Falmouth's outer road, told she is bound for Brest: the
+    straight way crosses the isles of Ushant, and Falmouth's own track to sea does not. She is
+    given it, and not refused."""
+    w = world_at(49.0, -6.4, "data/ships/frigate-36.yaml", nation="britain")
+    e = w.world_order('ship: a merchant brig "X" of France at 50 07.5 N 5 02 W, bound for Brest')
+    assert e.data["result"] == "done", e.text
+    e = w.world_order('ship "X": intent bound for Brest')
+    assert e.data["result"] == "done", e.text
+    x = w.sea_vessels.find("X")
+    if x.brain.planned is False:
+        x.brain._plan()
+    assert [leg[2] for leg in x.plan[:3]] == [
+        "50 00 N 4 57 W",
+        "49 52 N 5 06 W",
+        "the soundings seven leagues south-west of Ushant",
+    ]
+    assert land_crossing(w, x.position, x.plan) == "" and C.NO_WAY not in x.brain._business
+    planner = C.Planner(w)
+    assert planner.port_of_the_water(x.position).id == "falmouth"
+    assert planner.port_of_the_water(Position(49.9, -5.3)) is None
 
 
 def test_fault_170_a_far_captain_never_sails_a_plan_across_the_land():

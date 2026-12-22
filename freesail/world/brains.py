@@ -613,6 +613,10 @@ class FarCaptain(Judgement):
         words = self.intent.words
         rest = self._rest_of_her_plan() if self._business.get(PLAN_FOR) == words else []
         if crossing and not rest:
+            out = self._by_the_ports_own_way(planner, self.intent)
+            if out:
+                plan, crossing = out, ""
+        if crossing and not rest:
             nearer = self._by_a_nearer_berth(planner, plan)
             if nearer and not land_crossing(self.world, self.vessel.position, nearer):
                 plan, crossing = nearer, ""
@@ -644,6 +648,30 @@ class FarCaptain(Judgement):
         self.vessel.tack = 0.0
         self.planned = True
         return crossing
+
+    def _by_the_ports_own_way(self, planner: Planner, intent: Intent) -> list[tuple[Any, ...]]:
+        """The plan of a ship lying in a port's water as of one that sails from that port, by
+        its own track to sea, where that keeps off the land; [] for none. A brig half a mile
+        without Falmouth's outer road, bound for Brest, was sent straight, over Ushant's isles."""
+        from freesail.world.ships import land_crossing
+
+        port = planner.port_of_the_water(self.vessel.position)
+        if port is None or port.id in (self._departing, intent.destination):
+            return []
+        was, self._departing = self._departing, port.id
+        try:
+            here = self.vessel.position
+            legs = self._weighed_from(
+                planner.legs_for(intent, here, port.id, self._berth_figures())
+            )
+        except ValueError:
+            return []
+        finally:
+            self._departing = was
+        if legs and legs[0].kind == "anchorage" and legs[0].port == port.id:
+            return []  # she would go in to come out
+        plan = _plan_of_legs(legs)
+        return [] if land_crossing(self.world, here, plan) else plan
 
     def _by_a_nearer_berth(self, planner: Planner, plan: list[tuple[Any, ...]]) -> list[Any]:
         """The plan with its first leg laid again round the land in its way by an offing she can
@@ -717,12 +745,12 @@ class FarCaptain(Judgement):
         try:
             intent = read_intent(self.world, words)
             departing = self._departing if self._lying_at(self._departing) else ""
-            legs = Planner(self.world).legs_for(
-                intent, self.vessel.position, departing, self._berth_figures()
-            )
+            planner = Planner(self.world)
+            legs = planner.legs_for(intent, self.vessel.position, departing, self._berth_figures())
         except ValueError:
             return ""
-        return land_crossing(self.world, self.vessel.position, _plan_of_legs(legs))
+        crossing = land_crossing(self.world, self.vessel.position, _plan_of_legs(legs))
+        return "" if crossing and self._by_the_ports_own_way(planner, intent) else crossing
 
     def _berth_figures(self) -> Any:
         """Her figures for a berth, from her ship file (`regimes.figures_of_file`), by

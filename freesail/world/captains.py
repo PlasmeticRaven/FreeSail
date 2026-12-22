@@ -1739,16 +1739,16 @@ class Planner:
             at, track = leg.position, leg.port
         return True
 
-    def in_a_ports_water(self, here: Position) -> bool:
-        """Whether `here` lies no farther from a port's anchorage than its outer road and a
-        mile: its pilots' water, with the land all round."""
+    def port_of_the_water(self, here: Position) -> Any:
+        """The port in whose water `here` lies, no farther from its anchorage than its outer
+        road and a mile (its pilots' water, with the land all round); None for none."""
         dealings = getattr(self.world, "dealings", None)
         for port in (getattr(dealings, "ports", None) or {}).values():
             at = port.anchorage.position
             out = bearing_and_distance(at, port.outer_road.position)[1] + units.NAUTICAL_MILE
             if bearing_and_distance(here, at)[1] <= out:
-                return True
-        return False
+                return port
+        return None
 
     # -- the plan --------------------------------------------------------------------
 
@@ -4743,7 +4743,7 @@ class Captain(Judgement):
         hit = chart.line_shore(
             here, ahead, units.CABLE, skip_start_m=units.CABLE, skip_end_m=units.CABLE
         )
-        if hit is None or not hit[2] or Planner(self.world).in_a_ports_water(here):
+        if hit is None or not hit[2] or Planner(self.world).port_of_the_water(here):
             return False
         if b.get("way_tried") != leg.words:
             b["way_tried"] = leg.words

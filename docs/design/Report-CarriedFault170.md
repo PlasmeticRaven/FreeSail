@@ -106,9 +106,10 @@ The lead ruled the two guards in before the gate and the search after it, in a h
 - **Told a passage across the land, she is refused** in the words of her making ("Hope's plan crosses the land on the leg to 50 19.48 N 3 28.33 W; give her a way by marks: say 'via' and a headland or a position"), and keeps the intent and the plan she had. It is asked before anything of hers is changed (`FarCaptain.refuses`).
 - **However she comes by it, she does not sail it.** `FarCaptain._plan` reads the guard of her making. It is met when a set's goal is given her, when she weighs, or when her plan is laid afresh in the middle of a passage. Then, in this order:
   1. for the same passage, she sails by what is left of the plan she had, where that keeps off the land;
-  2. where the land in her way is close to her, her first leg is laid again round it by **an offing she can have where she is**: two fifths of the water she has, where that is less than the league her captain gives a headland and no less than the pilots' quarter of a mile. Such a mark is passed when she comes within that offing, and not beaten back for;
-  3. at an anchor, she stays there;
-  4. at sea, she stands off (below), says once in her own log that she wants a mark to pass by, and **tries the passage again every hour from there**, except while she is hove to for weather or off after a stranger.
+  2. where she lies in a port's water (no farther out than its outer road and a mile), she goes out by that port's own track to sea, as a ship that sails from it does. She is not refused for want of it either. *This was added at the push check:* a brig half a mile without Falmouth's outer road, told she was bound for Brest, was refused, because the straight way crosses the isles of Ushant. Five tests of the prize court and of the prize money begin so. None of the 105 starts of the bench below lies in a port's water, so its figures stand;
+  3. where the land in her way is close to her, her first leg is laid again round it by **an offing she can have where she is**: two fifths of the water she has, where that is less than the league her captain gives a headland and no less than the pilots' quarter of a mile. Such a mark is passed when she comes within that offing, and not beaten back for;
+  4. at an anchor, she stays there;
+  5. at sea, she stands off (below), says once in her own log that she wants a mark to pass by, and **tries the passage again every hour from there**, except while she is hove to for weather or off after a stranger.
 
 ### What "stands off" steers by (the lead's question of 22 December, 02:56 UTC)
 
@@ -219,6 +220,7 @@ All 49 scenarios and all 17 regatta courses, six hours each or a course's limit,
 | A far ship told the passage is refused, keeps her own, and takes it by way of Start Point | without: she takes it |
 | A far captain who comes by such a plan stands off and on, says so once, and in a day is never within five miles of the land | without: over the Bolt Tail |
 | A plan laid afresh for the same passage: she sails by the rest of the plan she had | without: she takes the new one |
+| Lying off Falmouth's outer road and bound for Brest, she goes out by Falmouth's own track | as first built: refused |
 | Under Ushant, a way by an offing she can have there: up the Fromveur, never in less than five metres | as first built: refused, and among the rocks |
 | On a dead lee shore in the Iroise she never comes nearer than four fifths of where she was | as first built: within a cable of the rocks |
 | Hove to for weather, she is not set sailing by the hourly trial | as first built: she was, and ran over Gomera |
