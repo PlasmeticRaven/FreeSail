@@ -98,6 +98,9 @@ the only one refused for its words, on the trunk; with the follow-up none is.
 | The grammar's book, the kinds of helm, the server, the agents, in-world and parity | 315 passed, 1 expected failure; the two of the size's pin failed and were moved, then the agents' file whole: 94 passed, 1 expected failure |
 | The crew's orders, found on the way, the driver and the evolutions | 213 passed |
 | `tests/test_canvas.py`, its slow tests | 3 passed |
+| Every other test file that names the primer: the model's server, the director, the local runner, the officer, the captain, knowledge and readings | 256 passed |
+| The same: the crews, the date and war, the map, standing, the tackle's orders, the downloads and the harbour | 384 passed, 16 skipped for want of a browser, 1 failed: truth 7-808 makes a symbolic link, which this machine doesn't allow on any tree |
+| `tests/test_known_truths.py`, the ones of the primer, the library, the chapters and the lessons | 6 passed |
 
 **On 86819b35 itself,** whose code this hash has unchanged: `tests/test_orders.py`, 727 passed; in-world
 and the tartane, 161.
