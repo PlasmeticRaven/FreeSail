@@ -48890,6 +48890,361 @@ Branch `claude/pkg-142`, from the trunk at 30f89cf0. The moved pin and the chang
 | truth 7-606's census cases (`tests/test_known_truths.py`, `_census_cases`) | the kept saves, each scenario at ten minutes, a fight, a port, the far world, the wardroom, a practice, a boat away and a shot hole plugged | the same, and `a-boarding` (`census_of_boarding`) and `the-everyday-orders` (`census_of_orders`) | the boarding above, and the everyday orders (the well sounded, cleared for action, hove to and filled away, the colours struck), which give five of the extra stores' register's rows their world |
 | `tests/test_fight.py::test_cast_off_is_refused_while_her_boarders_are_on_our_deck` | `assert f is not None and f.defender is w.ship` | `assert f is not None and B.side_of(f, w.ship, w) == "defender"` | the `Fight` holds no ship: which side a ship is on is asked of `side_of`, by the attacker's id; the same assertion, of the same ship |
 
+## X-9: a lateen ship's orders for the wind go by her own rig, and a tack ordered from off the wind (package 90; carried fault 160; the lead's nudges 295, 297 and 298), 2026-12-21
+
+Built on the words' follow-up as named (`c8934de7`). The owner, from play of 21 December: "The xebec misses stays tacking quite often ... full and by, and trim for close hauled, only brings the xebec barely close hauled, if at all." The xebec's two files are her builder's and not on this branch; she was measured with them laid on the tree, uncommitted. Steady wind from north, seed 7, plain sail, unless another is said.
+
+### The cause: each order eased the other, and the tack believed her sheets
+- **`trim for close hauled` never trimmed a sheet for close hauled.** It reckoned the point's wind and used it only to judge whether a sheet stood at its trim already; the sheet's work was given no angle, and trimmed for the wind she had when the hands came to it. The primer has always said the sheets are trimmed for the point.
+- **Close-hauled was six points for every rig.**
+- **`full and by` hauled no sheet in.** The helmsman keeps her at her sails' mean luff and eight degrees. A lateen's luff is its sheet's angle and eighteen degrees, so she lies where her sheets stand. The watch braces a square rig's yards up for him; nobody hauled a lateen's sheet.
+- **The tack's own refusal read the same luff.** "She is not close-hauled; bring her by the wind before going about" passed her at 124° off, her sheets eased for it, and she was put about from there.
+
+No equation of the physics is concerned, and none is changed.
+
+### Her own point, measured
+Each file steered at a fixed angle under `trim sails` every two minutes, forty minutes, the last ten averaged: her way made good to windward, in knots.
+
+| Ship, wind | 50° | 55° | 60° | 65° | 67.5° | 75° | Best |
+|---|---|---|---|---|---|---|---|
+| xebec, 12 kn | 2.07 | 2.06 | 1.95 | 1.76 | 1.63 | 1.13 | 50° |
+| xebec, 20 kn | 3.32 | 3.30 | 3.12 | 2.77 | 2.55 | 1.75 | 50° |
+| merchant-xebec, 12 kn | 2.07 | 2.07 | 1.96 | 1.76 | 1.63 | 1.13 | 50°, 55° |
+| merchant-xebec, 20 kn | 3.33 | 3.31 | 3.12 | 2.78 | 2.55 | 1.74 | 50° |
+| tartane, 12 kn | 1.16 | 1.26 | 1.30 | 1.25 | 1.19 | 0.88 | 60° |
+| tartane, 20 kn | 1.91 | 2.05 | 2.10 | 2.00 | 1.89 | 1.36 | 60° |
+| coastguard-tartane, 12 kn | 1.15 | 1.24 | 1.30 | 1.24 | 1.19 | 0.88 | 60° |
+| coastguard-tartane, 20 kn | 1.89 | 2.05 | 2.11 | 2.00 | 1.89 | 1.35 | 60° |
+| polacre, 12 kn | 0.94 | 1.13 | 1.24 | 1.25 | 1.21 | 0.93 | 65° |
+| polacre, 20 kn | 1.56 | 1.87 | 2.04 | 2.03 | 1.96 | 1.47 | 60° |
+| polacre-of-war, 12 kn | 0.96 | 1.11 | 1.24 | 1.25 | 1.20 | 0.93 | 65° |
+| polacre-of-war, 20 kn | 1.60 | 1.85 | 2.02 | 2.02 | 1.96 | 1.47 | 60°, 65° |
+
+**The rule (JUDGEMENT, read from the table):** six points, less a point for her whole lateens' share of the canvas set, by area (`scripts.close_hauled_by_her_canvas`). The xebec under her lateens lies at five points (56.25°), the tartanes under plain sail at 61.5°, the polacres at 62.4°. A ship with no whole lateen set is at six, to the last figure. It is read by `trim for close hauled` and by the watch; the judging of courses, the pilots, the captains and the tack's own trims keep `close_hauled_true_angle`.
+
+### The owner's own orders, played again
+The ship session took them from the owner's save (`make_world(7, xebec, wind 225°, 15 kn, gustiness 0.3)`, the other ships left out). One tack is added at the end, where the owner's save stands. Old and new, played on her file as she was named (`f1a6e813`):
+
+| Tick | Order | Old | New |
+|---|---|---|---|
+| 1346 | `Tack ship and leave the lateens` | from 126° off: **missed stays** | from 117° off: "Luff up: she is brought by the wind to go about.", **tacked** at 1806 |
+| 2747 | `tack ship` | from 46° off, 3.0 kn: **missed stays** | from 53° off, 4.1 kn: through the wind at 3362, but fallen off, seven points and a half off it on the new tack; `Wear ship` was given in the midst of it, at 2949, as before |
+| 4305 | `Full and by` | "Steady ... the wind 78° on the larboard bow", 114° off at 5300 | "Steady ... the wind 40° on the larboard bow", 62° off at 5300 |
+| 5300 | `tack ship and leave the lateens` | **missed stays** | **tacked** at 5569 |
+
+### The two orders off a broad reach, and her stays from there
+Settled eleven points off (123.75°) in 15 kn, her sheets trimmed for it (the lateens' 67 to 80°). Then `full and by` for fifteen minutes, or `trim for close hauled` a minute before it; then `tack ship and leave the lateens`. Seeds 1 to 10 on each tack, twenty to a cell: her mean angle and speed before the tack, and what came of it.
+
+| Ship, wind | `full and by`, old | new | `trim for close hauled` first, old | new |
+|---|---|---|---|---|
+| xebec, steady | 95°, 3.4 kn; 20 refused | 57°, 5.3 kn; 20 tacked | 114°, 6.8 kn; 20 missed | 57°, 5.3 kn; 20 tacked |
+| xebec, gusts 0.3 | 97°, 3.3 kn; 13 refused, 7 missed | 58°, 5.3 kn; 20 tacked | 113°, 6.7 kn; 20 missed | 57°, 5.2 kn; 20 tacked |
+| merchant-xebec, steady | 100°, 4.2 kn; 20 refused | 57°, 5.3 kn; 20 tacked | 114°, 6.8 kn; 20 missed | 57°, 5.3 kn; 20 tacked |
+| merchant-xebec, gusts 0.3 | 98°, 3.6 kn; 12 refused, 8 missed | 57°, 5.3 kn; 20 tacked | 114°, 6.7 kn; 20 missed | 57°, 5.2 kn; 20 tacked |
+| tartane, steady | 96°, 3.5 kn; 20 tacked | 64°, 4.2 kn; 20 tacked | 98°, 5.2 kn; 20 tacked | 63°, 3.6 kn; 20 tacked |
+| tartane, gusts 0.3 | 96°, 3.4 kn; 20 tacked | 64°, 4.1 kn; 20 tacked | 98°, 5.1 kn; 20 tacked | 62°, 3.6 kn; 20 tacked |
+| coastguard-tartane, steady | 96°, 3.5 kn; 20 tacked | 63°, 4.1 kn; 20 tacked | 98°, 3.8 kn; 20 tacked | 63°, 3.7 kn; 20 tacked |
+| coastguard-tartane, gusts 0.3 | 96°, 3.4 kn; 20 tacked | 63°, 4.0 kn; 20 tacked | 98°, 3.8 kn; 20 tacked | 63°, 3.6 kn; 20 tacked |
+| polacre, steady | 95°, 3.8 kn; 20 tacked | 95°, 3.8 kn; 20 tacked | 61°, 3.3 kn; 20 tacked | 62°, 3.8 kn; 20 tacked |
+| polacre, gusts 0.3 | 96°, 3.7 kn; 16 tacked, 4 missed | 96°, 3.7 kn; 20 tacked | 61°, 3.3 kn; 20 tacked | 63°, 3.8 kn; 20 tacked |
+
+**The two xebecs' 160 tacks: none came round before, all 160 do now.**
+
+In two other strengths of wind, steady, one seed: her angle off the true wind.
+
+| Ship | 12 kn, `full and by`, old / new | trimmed first, old / new | 20 kn, `full and by`, old / new | trimmed first, old / new |
+|---|---|---|---|---|
+| xebec | 96° / 57° | 114° / 57° | 92° / 57° | 112° / 57° |
+| merchant-xebec | 101° / 57° | 114° / 57° | 94° / 57° | 112° / 57° |
+| tartane | 96° / 63° | 100° / 62° | 96° / 65° | 96° / 63° |
+| coastguard-tartane | 96° / 62° | 98° / 63° | 96° / 64° | 97° / 63° |
+| polacre | 96° / 96° | 60° / 62° | 96° / 96° | 61° / 62° |
+| polacre-of-war | 97° / 97° | 52° / 63° | 96° / 96° | 58° / 63° |
+
+### The two orders from near the wind, old beside new
+Steered six points off, `trim sails`, then `full and by` for fifteen minutes, then `trim for close hauled` for ten: off the true wind, speed, leeway (and way made good to windward, knots).
+
+| Ship, wind | `full and by`, old | new | `trim for close hauled`, old | new |
+|---|---|---|---|---|
+| xebec, 12 kn | 74°, 5.2 kn, 3.1° (1.2) | 58°, 4.4 kn, 4.9° (2.0) | 85°, 5.6 kn, 2.2° (0.3) | 61°, 4.6 kn, 4.5° (1.9) |
+| xebec, 20 kn | 73°, 8.1 kn, 3.4° (1.9) | 59°, 7.1 kn, 5.0° (3.1) | 74°, 8.2 kn, 3.2° (1.8) | 61°, 7.3 kn, 4.7° (3.0) |
+| merchant-xebec, 12 kn | 77°, 5.3 kn, 2.8° (1.0) | 59°, 4.5 kn, 4.8° (1.9) | 87°, 5.6 kn, 2.1° (0.1) | 59°, 4.5 kn, 4.8° (1.9) |
+| merchant-xebec, 20 kn | 64°, 7.5 kn, 4.3° (2.8) | 59°, 7.1 kn, 5.0° (3.1) | 75°, 8.3 kn, 3.1° (1.7) | 61°, 7.2 kn, 4.7° (3.0) |
+| tartane, 12 kn | 76°, 4.2 kn, 2.8° (0.8) | 65°, 3.5 kn, 4.0° (1.3) | 82°, 4.3 kn, 2.3° (0.4) | 66°, 3.2 kn, 4.0° (1.1) |
+| tartane, 20 kn | 46°, 1.5 kn, 25.6° (0.5) | 46°, 1.5 kn, 25.6° (0.5) | 53°, 3.7 kn, 8.1° (1.8) | 68°, 5.4 kn, 3.9° (1.7) |
+| coastguard-tartane, 12 kn | 78°, 4.3 kn, 2.7° (0.7) | 65°, 3.5 kn, 3.9° (1.3) | 79°, 4.1 kn, 2.5° (0.6) | 67°, 3.2 kn, 3.9° (1.1) |
+| coastguard-tartane, 20 kn | 83°, 6.6 kn, 2.8° (0.5) | 64°, 5.5 kn, 4.3° (2.1) | 79°, 6.5 kn, 2.7° (0.9) | 65°, 5.1 kn, 4.3° (1.8) |
+| polacre, 12 kn | 75°, 4.4 kn, 2.9° (0.9) | 75°, 4.4 kn, 2.9° (0.9) | 63°, 3.1 kn, 4.9° (1.2) | 63°, 3.1 kn, 5.4° (1.2) |
+| polacre, 20 kn | 75°, 7.1 kn, 3.0° (1.4) | 75°, 7.1 kn, 3.0° (1.4) | 62°, 5.0 kn, 5.1° (1.9) | 62°, 5.1 kn, 5.5° (1.9) |
+| polacre-of-war, 12 kn | 80°, 4.7 kn, 2.7° (0.6) | 80°, 4.7 kn, 2.7° (0.6) | 62°, 2.8 kn, 5.6° (1.1) | 63°, 3.2 kn, 5.6° (1.2) |
+| polacre-of-war, 20 kn | 79°, 7.1 kn, 3.0° (1.0) | 79°, 7.1 kn, 3.0° (1.0) | 61°, 4.6 kn, 5.8° (1.8) | 63°, 5.3 kn, 5.6° (1.9) |
+
+- **Her stays from there,** ten seeds each way in gusts and shifts of 0.3, six files, 12 and 20 kn: the xebecs' and the tartanes' 320 all tacked, old and new, and none of the 480 missed. The polacres in 20 kn often wear round instead ("Missed stays and wore round"): from `full and by` 38 of 80 before and 38 now, from `trim for close hauled` 4 of 80 before and 9 now. The owner's misses are not to be found from near the wind.
+- **The tartane in 20 kn is an older fault.** She falls into the wind under `trim sails` before either order is given, old and new alike (41.9°, 0.9 kn), and `full and by` does not get her out; `trim for close hauled` does. The brig does the same in 12 kn. Neither is mended here.
+- **The polacre's `full and by` is as it was.** Her helmsman takes his mark from her topsail, and the watch leaves her sheets to it; off a reach it leaves her at 95°.
+- **The nine square-rigged files** (yards on two masts, no whole lateen) are the same in both orders and both winds, figure for figure. Held by `test_x9_a_square_rig_lies_where_she_did`.
+
+### Getting under way
+From Groix road, "Under way ... full and by", where the xebec lies and the way she has ten minutes after it. Old: the words said of her at 110 to 112° off.
+
+| Wind | Old | New |
+|---|---|---|
+| 8 kn | 63°, 0.7 kn | 56°, 1.6 kn |
+| 12 kn | 112°, 4.8 kn | 58°, 4.3 kn |
+| 15 kn | 112°, 6.2 kn | 58°, 5.2 kn |
+| 20 kn | 110°, 8.0 kn | 59°, 6.9 kn |
+
+Nothing aback in any. The tartane's is the same, old and new, in 8 and 12 kn. The weighing's truth in `test_lateen_gale.py` read the last line said, which is now the watch at her sheets; it reads the under-way line itself.
+
+### The watch's haul gives way
+It is the watch's own tending, which carried fault 108 says should yield to an order. An order that waits, or a course given her, ends it with the sheets as far in as they are, and it is taken up again when nothing waits. Before it did, `tack ship` given five seconds or so into the haul waited 44 s in the tartane and 150 s in the xebec; it begins in 2. Any other trim in hand holds an order up as it did (108 stands): in the owner's orders played again, the first tack waits 43 s behind the mainsail's sheet, which the owner's own standing order had put in hand, and not this watch. On the old code the same trim ended twenty seconds before the tack was ordered.
+
+### A tack ordered with the wind abaft the beam (nudge 298)
+Of the lead's two, she is **brought by the wind first**, every rig, where the true wind is abaft her beam (`scripts._wind_abaft_the_beam`).
+- **By practice:** "Luce's tack begins by the wind (1866, ch. XXIV, 'Tacking')", as the code has had it since package 37m, whose road this is: the game already luffs her up for a tack ordered for a course. It was fooled by her sheets too, and called her by the wind at once; now it reads her head, and draws her lateens in with the rest.
+- **By what a player meets:** she luffs, says why, is ready about in a minute to a minute and a half, and tacks. A refusal costs two more orders and a quarter of an hour.
+- **What it leaves:** every ship refused is refused as she was, the frigate and every full square rig among them, by the owner's word of 29 November (carried fault 36). A tack with the wind before the beam is begun as it was.
+
+Thirteen files that the refusal lets through somewhere, ordered to tack from half a point before the beam to three points abaft it, 15 kn, one steady run and three in gusts, 416 tacks:
+
+| | Tacked | Missed stays | Refused | Refused at its turn, having waited for hands |
+|---|---|---|---|---|
+| Old | 257 | 60 | 79 | 20 |
+| New | 317 | 0 | 79 | 20 |
+
+The misses were the xebecs', the polacres', the lugger's and one of the merchant brig's. None was with the wind abeam or before it, which is why the beam is the line. The sixty are the only tacks of the 416 whose end changed. Luffed up first, a ship that came round anyway takes a quarter of a minute to a minute and a half longer on the average of her rig (both xebecs near a minute less); with the wind before the beam not a second.
+
+### What the independent reader found on the first commit (`15260cab`), and what came of it
+A reader who had no part in it read the diff and sailed it, old beside new. Eight findings; each was reproduced, and each mend has a truth that fails on `15260cab`.
+
+| Finding | What was so on `15260cab` | Now |
+|---|---|---|
+| 1. Short of her jib, the watch's haul put a tartane in irons, and the order that `reef the jib` names led there | 18 kn, jib taken in: 43° off, a knot astern (old: 66°, 4.5 kn) | 76°, 4.6 kn. In gusts of 0.3, both tartanes, 12 to 22 kn, two seeds, 320 minutes in all: 6 under half a knot (old: 58) |
+| 2. The xebec with her main in fell off to 96° | 12 and 18 kn: 94° and 96° (old: 63° and 64°) | 70° and 71° |
+| 3. A sheet eased by order was hauled in again the next second, unsaid; `trim sails` was worked twice | the mizen, eased to 37°, back at 22° | it stands at 37° until she hauls it in; `trim sails` trims for the point she is kept at, once |
+| 4. The lugger was told she was luffed up, and was not: her dipping lugs were not drawn with the rest | 96° off, 10 kn: ready about in 120 s, still at 98.6°, 384 m on | ready about in 25 s at 82.6°, 80 m on |
+| 5. The primer gave `trim for close hauled`, `full and by` as every ship's road to the wind | the lugger 125°, the topsail schooner 113°, the cutter in irons | the primer says it of a ship with lateens |
+| 6. A sheet that could not be trimmed was tried every second | 552 notable lines in ten minutes | tried once, and left |
+| 7. "Missed stays and wore round" is an event of the same kind as "Tacked", and the truths and the counts read the kind | a wear passed for a tack | both read the words; the tables here are counted again by them |
+| 8. The tack's data file said that a tack ordered by its own word is never luffed up first | | mended |
+
+**The rule 1 and 2 share (JUDGEMENT, `scripts.carries_her_plain_sail`):** her closer point is her whole suit's. With every fore-and-aft sail of her plain sail set, or the whole smaller suit in their places, she has it. Short of one, or with a small sail among the large, she is a six-point ship, and the watch eases the sheets it had hauled. They are eased at the pin, as `ease the sheet` eases them: a trim waited for the hands who were at the sail coming off her, and she was in irons before they came.
+
+Mean angle off and speed over ten minutes, ten minutes after the sail named was taken in, kept full and by:
+
+| Ship, wind | Taken in | Before X-9 | `15260cab` | Now |
+|---|---|---|---|---|
+| tartane, 12 kn | the jib | 72°, 3.6 kn | 62°, 2.7 kn | 70°, 3.4 kn |
+| tartane, 12 kn | the main lateen | 64°, 2.3 kn | 56°, 1.6 kn | 64°, 2.3 kn |
+| tartane, 12 kn | the mizen lateen | 72°, 3.7 kn | 63°, 3.0 kn | 68°, 3.4 kn |
+| tartane, 18 kn | the jib | 66°, 4.5 kn | 43°, 1.0 kn astern | 76°, 4.6 kn |
+| tartane, 18 kn | the main lateen | 60°, 2.7 kn | 55°, 2.2 kn | 70°, 3.1 kn |
+| tartane, 18 kn | the mizen lateen | 63°, 4.4 kn | 62°, 4.3 kn | 73°, 4.6 kn |
+| xebec, 12 kn | the main | 63°, 2.8 kn | 94°, 2.2 kn | 70°, 3.2 kn |
+| xebec, 12 kn | the mizen | 72°, 4.9 kn | 57°, 4.0 kn | 74°, 4.9 kn |
+| xebec, 18 kn | the main | 64°, 4.3 kn | 96°, 3.4 kn | 71°, 4.8 kn |
+| xebec, 18 kn | the mizen | 71°, 7.0 kn | 58°, 6.0 kn | 74°, 7.2 kn |
+
+With her foresail in, the xebec has no head sail left. Before X-9 she lay in irons in both winds (37° and 39°, a knot astern and more). Now she keeps her way in 12 kn (73°, 3.8 kn), and in 18 kn she is still taken aback and boxed off (57°, 1.3 kn). With the tartane's topsail in, 56° and 59° now, as on `15260cab`: her plain sail's lateens and jib stand.
+
+**Pins moved by the watch's haul,** in `test_lateen_whole.py`, on the xebec's probe:
+
+| Truth | Old | New |
+|---|---|---|
+| `full and by` 900 s after a heave-to that failed, 6 kn | 64.8°, 1.86 kn | 60.56°, 1.76 kn |
+| 900 s after `box her off`, by night | 87.66°, 3.47 kn | 66.46°, 4.60 kn |
+| the same by day | 90.13°, 3.97 kn | 70.22°, 5.13 kn |
+| the wind risen to 6 kn, hove to no longer, 300 s on | 53.97°, 2.74 kn | 53.93°, 2.95 kn |
+
+**A course given by `steer` is as it was** for every ship with no whole lateen set: the reading of "by the wind" that begins its tack is the old one (package 37m), and package 133's truths of the cutter, the brig and the lugger hold to the second. The mend first moved them, and was drawn in.
+
+### What was tried and left out
+- **Her lateens alone sheeted for the point, her jib left eased:** off a broad reach the tartane's after canvas drove her up into the wind, and she lay at 35° with 1.2 kn, refused a tack. Every fore-and-aft sheet is trimmed together.
+- **The watch hauling once an episode:** put full and by as she came round, the xebec was hauled for the knot of way she had then, and lay at 83°. She is hauled again as her trim comes in; the line is said once for each time she is put full and by.
+- **A floor of two knots of way before the haul:** with it and without it, 160 stays and the steady measures came out the same to half a degree.
+
+### A sail with no reef bands (nudge 297)
+`reef` of a sail with no bands, where her sail room holds a smaller one for its place, names the shift, and the shift given next is carried out: "The foresail has no reef bands; it is shortened by the small foresail, in the sail room: 'shift the foresail for the small foresail' shifts it." Old: "The fore lateen has no reef bands; it is set whole or not at all." On the committed files it reaches the jib of the two tartanes, the cutter, the smack, the lugger, both schooners and the hermaphrodite brig (the storm jib), and the polacres' fore staysail (the storm staysail). A sail with no smaller one keeps its words: the smack's topsail and the polacre's mizen topsail among them.
+
+### Her two files as named, sailed old beside new
+On `f1a6e813` (the old code) and on X-9 joined to it. Tacks with `tack ship and leave the lateens`, seeds 1 to 12, both tacks, gusts and shifts of 0.3, twenty-four to a cell: how many came round.
+
+| From | xebec, 15 kn | xebec, 30 kn | merchant-xebec, 15 kn | merchant-xebec, 30 kn |
+|---|---|---|---|---|
+| a broad reach, 115° to 133° off | 0 / **24** | 0 / **18** | 0 / **23** | 0 / **17** |
+| the same, `full and by` fifteen minutes | 0 / **24** | 0 / **16** | 0 / **24** | 0 / **16** |
+| the same, `trim for close hauled` first | 0 / **24** | 0 / **16** | 0 / **24** | 0 / **16** |
+
+- **288 tacks: none came round before, 242 do now, and none is lost.**
+- **The missed stays from 66° off** (seen once, in 30 kn) are not X-9's to mend. From her course six points off, settled and trimmed, old and new are the same on every road: in 30 kn the xebec comes round on 18 of 24 and the merchant xebec on 12, 6 missing and 6 refused; in 20 kn the xebec on 24 of 24. It is her sailing in half a gale.
+- **By the wind,** steady, `full and by` and then `trim for close hauled`: the xebec in 12 kn 73.8° and 84.6° before, 58.5° and 61.0° now; the merchant xebec in 20 kn 64.1° and 74.9° before, 59.0° and 60.7° now.
+- **None of her pinned manoeuvres moves,** to the second: her tack 450 s, her wear 576, put about in 25 kn 569; the merchant's tack 965, wear 970, the two with her lateens left 271 and 290. Nor does her way astern in the midst of them.
+
+### Caught aback and told what serves (carried faults 188, 209 and 214)
+
+**The faults.** A ship can lie going astern for good and be told no order that gets her out.
+- **188:** both tartanes, `set plain sail` given from bare poles on a course six points off, are taken aback as their sails go up. The merchant xebec too, in a breeze and in a gale, a knot astern for 50 minutes.
+- **209:** both polacres in 15 kn and gusts, the wind on the beam, given `trim for close hauled` and then `full and by`, come up, stop, and lie 52° off, a knot astern.
+- **214:** the square-rigged ships, caught as the tartanes are.
+
+**209's road is cured by X-9's trim, and the words are for what is left.** Forty minutes after `full and by`, gusts 0 and 0.3, seeds 37 and 38, both tacks:
+
+| Ship | Before X-9 (`96785262`) | Now |
+|---|---|---|
+| polacre, steady | 62° off, 2.0 kn (4 of 4 sailing) | 62°, 3.8 kn (4 of 4) |
+| polacre, gusts | 3 of 4 astern, 50° to 52°, 0.4 to 1.0 kn | 62° to 63°, 3.8 to 4.0 kn (4 of 4) |
+| polacre-of-war, steady | 4 of 4 astern, 52°, 0.9 kn | 63°, 4.0 kn (4 of 4) |
+| polacre-of-war, gusts | 4 of 4 astern, 51° to 54°, 0.4 to 1.0 kn | 62° to 64°, 4.0 to 4.2 kn (4 of 4) |
+
+Her lateens' sheets stood at 47° to 54° under the old trim and stand at 23° now.
+
+**The line and the order it names** (`scripts._tell_her_astern`, `_serves_her_astern`): "Two minutes going astern and she has not paid off: ... fills her."
+
+| Ship | Kept on a course | Kept full and by |
+|---|---|---|
+| no whole lateen, a square sail set on a head yard | `box her off` | the watch boxes her off itself, as before |
+| the same, with yards on her foremost mast alone (the cutter, the schooners) and no work on her sails in hand | `trim for close hauled` and then `full and by` | the same |
+| no whole lateen, no square sail set forward | nothing is said | as before |
+| whole lateens and a yard (tartanes, polacres) | `wear ship` | tartanes `wear ship`, polacres `trim sails` |
+| the tartanes, the wind before their beam and their jib's sheet still eased 55° or more, as it was set | `trim sails` | `wear ship` |
+| lateens alone (the xebecs) | `trim for close hauled` and then `full and by` | `wear ship` |
+| the xebecs with no lateen standing on the foremost mast | what must come in, then `scud` (`out_of_irons`) | the same |
+
+It is said once an episode, when she has gone astern two minutes together and makes half a knot of it or more, with no manoeuvre in hand, not lying to and free of the anchor and the ground. Ships of whole lateens are told with no work in hand on their sails; the square-rigged with their sails still going up, which is half an hour's work and more.
+
+**What serves, by the state she is in.** From two minutes astern, each order given alone, fifteen minutes watched. "Served" is 1.5 kn of headway reached; in brackets, those under way at the end.
+
+| State | Roads caught | `wear ship` | `trim sails` | `box her off` | Left alone |
+|---|---|---|---|---|---|
+| tartanes, plain sail going up on a course, 12 to 32 kn, all hands | 22 of 64 | **22** (22) | 22 (22) | 20 (20) | 0 |
+| polacres, the same, 12 to 25 kn | 7 of 48 | **7** (7) | 7 (7) | 1 (1) | 0 |
+| tartane on a course, the wind come 2 to 8 points ahead, 10 to 22 kn | 38 of 42 | **38** (38) | 17 (9) | 38 (38) | 0 |
+| polacres, the same | 39 of 84 | **39** (39) | 32 (24) | 39 (39) | 7 (0) |
+| polacres, the same, the fore lateen in | 38 of 60 | **38** (38) | 4 (0) | 19 (19) | 4 (0) |
+| tartane full and by, the wind come ahead | 14 of 42 | **14** (14) | 14 (14) | 14 (14) | 4 (5) |
+| polacres full and by, the wind come ahead | 0 of 84 | | | | |
+| polacres full and by, their sheets let go to where they stood before X-9 | 5 of 5 | 0 | **5** (5) | 5 (5) | 0 |
+| bilander, plain sail going up on a course, 12 and 18 kn | 14 of 24 | 14 (10) | 1 (1) | **14** (14) | 8 (8) |
+| brig, the same | 15 of 24 | 15 (9) | 1 (1) | **15** (14) | 2 (2) |
+| merchant brig, the same | 3 of 16 | 3 (3) | | **2** (2) | 1 (1) |
+| hermaphrodite brig, the same | 5 of 16 | 0 | | **5** (5) | 0 |
+| corvette, the same | 4 of 16 | 1 (1) | | **4** (4) | 0 |
+| frigate, the same | 2 of 16 | 2 (1) | | **2** (2) | 0 |
+
+The merchant xebec, twenty minutes watched:
+
+| State | Roads caught | `wear ship` | `trim sails` alone | `trim for close hauled`, `full and by` |
+|---|---|---|---|---|
+| plain sail going up on a course, 12 and 18 kn | 14 | 0 | 14 (11) | **4** (4) of the 4 tried |
+| the same in 25 to 40 kn | 10 | 0 | 10 (5) | **10** (10) |
+| on a course, the wind come 3 to 7 points ahead | 14 | 5 (5) | 11 (0) | **14** (14) |
+
+`trim sails` alone fills her every time as she makes sail, and on her course she then comes up again: in the gale by the watch it left 1 of 6 under way.
+
+**The line followed, on seeds not measured before.** `set plain sail` from bare poles, 12, 18 and 25 kn, seeds 3 and 4, both tacks, by the watch and by all hands, twenty-four roads a ship. Each order typed as the line names it, twenty minutes watched; none was refused.
+
+| Ship | Told | Way got | Under way at the end |
+|---|---|---|---|
+| merchant xebec | 16 | 16 | 16 |
+| tartane, guarda-costa tartane | 48 | 42 | 42 |
+| polacre-of-war | 5 | 5 | 5 |
+| bilander | 8 | 7 | 7 |
+| brig | 19 | 19 | 14 |
+| corvette | 11 | 11 | 7 |
+| merchant brig | 2 | 2 | 1 |
+| frigate | 3 | 3 | 3 |
+| topsail schooner, privateer schooner | 16 | 16 | 16 |
+| xebec, polacre, hermaphrodite brig | 0 | | |
+
+- **Not served:** the tartanes on 6 roads in 18 and 25 kn. No other order tried from the same 48 did much better: `trim sails` and then `full and by` 44, `trim for close hauled` and then `full and by` 43, `box her off` 31; the bilander on one in 25 kn, which filled when left alone.
+- **Filled, and caught again:** the brig, the corvette and the merchant brig on 10 roads, 7 of them in 25 kn. Why they are caught is their sailing, and is not touched.
+- **With sails taken in, and the wind come 0 to 7 points ahead,** the tartanes and polacres in 10 to 25 kn: 296 roads, 84 told, 84 served, none refused.
+- **Words alone.** The line starts, stops and delays nothing. While the watch of a helm full and by counts for its own boxing off (from a knot astern, or her sails pressed), this line waits for it.
+- **JUDGEMENT:** the half knot. The tartanes' way wavers about it, so the two minutes are counted from the moment she loses headway: counted from the half knot, she lay 25 minutes astern in 15 kn and was told nothing. One stretch stays untold: the guarda-costa, her topsails in, 630 s at 0.4 kn.
+- **Why she stops is not touched.** `full and by` does not get a tartane out once she is caught: in 15 kn she goes astern 92 to 100% of the next half hour, before X-9 and now.
+
+**Tried and left out: the tartanes' `heave to`** (now carried fault 213). Her topsail clewed up and her head luffed, she lay to on 24 of 28 roads in 20 to 45 kn, against 10; her topsail clewed up alone, 22; luffed alone, 8. The tests' hull of her rig lay to on 1 of 7 each way, and 54 standing tests of 1,055 failed.
+
+**What X-9's independent reader found in the line (`cde02b21`), and what came of it.**
+- **Told once and never again.** The watch's own word that it had told her was taken back only while she was kept full and by. The xebec, told `wear ship` and worn, is on a course; caught again there, she lay astern for 1,659 seconds of 1,800 and was told nothing. It is taken back now when she has way on her on a course, for a ship with no yards to box off with.
+- **Her helm shot away,** every order the line names is refused: nothing is said.
+- **The tartanes, making sail in 27 knots and more: `trim sails` now.** Caught as their sails go up, `wear ship` served 7 of 17 in 27 and 32 knots and none of 6 in 38; `trim sails` served all 17. In 15 to 22 knots the two are level, 29 of 30. With her plain sail trimmed and the wind come 3 to 7 points ahead it is the other way about: in 22 to 37 knots `wear ship` served 13 of 13, 13 under way at the end, and `trim sails` 9, 4 at the end. Her sails set, her way and her angle do not part the two; her jib's sheet does. Read at the second she is told, on 49 roads, it stood at 58° to 60° on all 22 caught making sail in 27 knots and more, eased as the jib was set, and at 27° to 52° on the 13 with the wind come ahead, trimmed. The line goes by it: eased 55° or more (`JIB_EASED_DEG`), `trim sails`; less, `wear ship`. The polacres are served by either, 9 of 9 by both as they make sail and 7 of 9 by both with the wind ahead, and keep `wear ship`.
+- **The same on seeds not used to find it,** 71 and 72 in gusts, 64 roads of the two tartanes in 18 to 37 knots. `trim sails` was named on 30 and served 25; `wear ship` was named on 34 and served 33. On three of the five that `trim sails` did not serve, in 27 knots with the wind come ahead, she had fallen off to 113 to 115 degrees, where a jib 60° off is a trimmed jib, not one left as it was set: `wear ship` serves on all three. So the jib is read with the wind before her beam alone, and with it abaft `wear ship` is named. No other of the 64 roads changes: 61 are served, for 58.
+- **The cutter and the schooners with the wind come ahead: the pair now.** Their plain sail trimmed, on a course, the wind come 3, 5 and 7 points ahead in 10, 15, 22 and 28 knots, seeds 61 and 62 in gusts; a knot and a half made in fifteen minutes, and still under way at the end of them:
+
+| Ship | Roads | `box her off` | `trim for close hauled`, `full and by` | Left alone |
+|---|---|---|---|---|
+| cutter | 48 | 34, 24 at the end | 45, 45 | 0 |
+| topsail schooner | 46 | 31, 16 | 39, 40 | 0 |
+| privateer schooner | 46 | 31, 16 | 39, 40 | 0 |
+| hermaphrodite brig | 48 | 48, 39 | 48, 48 | 0 |
+
+  In 28 knots alone the box is the better for the schooners, 12 of 12 against 9, and by the end 6 against 9. Caught as their sails go up in 22 to 28 knots both serve the schooners on all 16, and by the end the box has 16 under way and the pair 12; so with work on her sails in hand the line names the box, as before. The hermaphrodite brig is served by either and keeps the box; the brig is not (making sail in 12 and 18 knots, 16 of 16 by the box and 8 by the pair).
+
+**Short of a sail, a sheet hauled flat by order** (the same reader): the tartane full and by with her jib in, `haul aft the mizen sheet` brought it to 8° and the watch let it out again within the second, to 27°, saying nothing. It is left now where the order put it, until it is let out again by order; she luffs by it, which is the order's doing.
+
+**A tartane kept full and by is hove to under sheets eased for her lie.** X-9's own fault, found by `tests/test_anchor_words.py` (the guarda-costa weighing in 25 knots) when that file was first run on X-9. The watch hauls her sheets in for the helm, to about 23°, and `heave to` trimmed her lateens to the wind she had, which left them so; six points off, where she is to lie, that is too flat, and she fell into irons: "Could not heave to". A ship whose sheets the watch has been minding has them eased, as she is laid to, to the trim of a wind six points on the bow (`HOVE_TO_DRIVER_APPARENT`), and the log says "Trimmed the mainsail and the mizen sheets to lie to." It asks nothing of the wind she has: on 1,200 lays-to, at ten moments each on 120 such roads, it was always nearer than six points. The two tartanes, 8 to 30 knots, steady and in gusts, both tacks, `heave to` a quarter of an hour or more after the last order; hove to of 72 roads:
+
+| Road to `heave to` | Before X-9 (`f1a6e813`) | X-9, sheets as hauled | Now |
+|---|---|---|---|
+| on her course by the wind, sails trimmed | 58 | 58 | 58 |
+| `full and by` | 45 | 34 | **72** |
+| `trim for close hauled`, `full and by` | 54 | 61 | **72** |
+| off the wind, `trim sails`, `full and by` | 69 | 60 | **72** |
+
+  From full and by, `heave to`, and `fill away` twenty minutes later, the tartanes and the tests' hull of their rig, 10 to 25 knots, 60 roads: 30 were hove to with the sheets as hauled and 60 now; under way at more than a knot twenty minutes after `fill away`, 49 and 60. On her course nothing is changed, and 14 roads of 72 in 18 knots and more still fail, as before X-9. The xebecs are refused `heave to`, as before. The two polacres lie to by their yards and are not concerned: 80 roads of 80 hove to, before X-9 and now. Not built: the same easing on every road. It was tried on 18 of her roads on a course, in 8 to 18 knots; all 18 lay to with it and without, and the roads that fail were not reached.
+
+**Carried fault 197.** A dragging ship is told "back her with the stream", and typed so it was refused ("There is no such part as the her with in this ship."). It is now one of the names of `back the anchor` (`data/vocabulary.yaml`).
+
+### The tartane's own tack in 22 knots: a pin moved
+`tests/test_tartane.py`, `OWN_TACK_22` (truth 7-689), kept full and by, the wind steady, seed 7. It was found late: the tartane's slow tests had not been run on X-9's own commits.
+
+| | Before X-9 (`f1a6e813`) | Now | Pin, old | Pin, new |
+|---|---|---|---|---|
+| she lies, at | 71.7° off, 6.79 kn | 64.6°, 6.08 kn | not asserted | not asserted |
+| tacked in | 680 s | 677 s | not asserted | not asserted |
+| her great yard, of its rating | 0.755 | 0.609 | 0.73 | 0.61 |
+| her topsail's cloth | 0.561 | 0.550 | 0.55 | 0.55 |
+| her mizen yard | 0.516 | 0.509 | 0.52 | 0.51 |
+
+The cause is X-9's trim: she lies seven degrees nearer and seven tenths of a knot slower as the tack is ordered. What the truth protects stands: she tacks, no part comes to its rating, nothing is warned.
+
+### Put about with no sail on the main (carried faults 217 and 218)
+
+**217.** The xebec under her fore lateen alone, a lee shore under a mile and a quarter off, 35 knots: `put her about` tacked her, "where wearing would lose the ground". She missed stays and was aground in 21 minutes; `wear ship` from the same second kept her clear.
+
+Each turn given alone at sea, in 6 to 35 knots; the ground is what a wear lost to leeward.
+
+| Ship and sails | `tack ship` came round | `wear ship` came round | Ground lost wearing |
+|---|---|---|---|
+| xebecs, the fore lateen | 0 of 48 | 46 of 48 | 320 to 870 m |
+| xebecs, fore and mizen lateens | 0 of 24 | 24 of 24 | 227 to 790 m |
+| xebecs, fore and main lateens | 12 of 12 | | |
+| xebecs, the main lateen | refused | 12 of 12 | |
+| polacres, the fore lateen, 6 to 10 kn | 0 of 8 | 24 of 24 in 6 to 35 kn | 130 to 370 m |
+| polacres, the fore lateen, 15 to 35 kn | 12 of 16 | as above | as above |
+| polacres, fore and mizen lateens | 12 of 12 | | |
+| tartanes, the great lateen with the jib or the topsail, from 10 kn | every one | every one | 97 to 400 m, against 0 to 77 m tacking |
+| tartanes, the great lateen alone, from 10 kn | none | none | |
+
+**The rule (JUDGEMENT, `scripts.like_to_miss_stays`):** a ship of whole lateens, sail set on her fore mast and none on her main, is worn wherever she lies, unless she is a polacre with her mizen lateen set. `put her about` says so: "Put about: wearing, no sail is set on her main mast, and without it she is like to miss stays." `tack ship` is obeyed, and its warning in a fresh breeze ends "'wear ship' serves" where it named `tack ship and leave the lateens`, which came round no oftener.
+
+**Whom it moves.** Six files carry whole lateens, and the four with a fore mast are moved, under those sails only. The tartanes, with none, choose as before in light airs, fresh breezes and the gale. So does the settee, and every ship without whole lateens. The mend first asked for, by any sail set abaft her foremost mast, would have worn the tartanes under the great lateen and a jib, who tack every time.
+
+**Not claimed:** that she can never come round. With a steady 15 knots off the shore the merchant xebec, fore and mizen lateens set, drifted round with sternway in 645 seconds and the log said "Tacked".
+
+**Not touched:** a wear ordered while a tack waits belays the tack, and the officer of the watch's own rule for clawing off (`judge_course`) reads her sails its own way.
+
+**218 is carried.** `heave to` refused to the tartane going astern under all three sails names two of them, and those two did not serve: 0 of 16 roads in a steady wind, and none in gusts. All three together served all 16, and every road in gusts. The mend is a condition and a new order of the sails in `lets_her_pay_off`, two statements where one was allowed, and is not built.
+
+### For the lead
+- **No pair of orders brings every fore-and-after by the wind from a broad reach.** Steered up to six points and trimmed there, in 12 kn, the cutter and both schooners lose their way and fall into irons (34 to 45°), and the hermaphrodite brig lies at 35°, as they did before X-9. The smack, the lugger and every square rig but the merchant brig come up.
+- **The sheet's fault is every rig's, at every point.** `trim for close hauled`, `the wind abeam`, `the wind large` and `to run` trim a jib, a spanker or a gaff mainsail for the wind at hand. Mended here at close hauled, on a ship with whole lateens set, by the bound that the square rigs do not move.
+- **`full and by` alone, off a broad reach, brings no square rig by the wind either:** the frigate lay at 116°, the brig at 115° and the seventy-four at 110° a quarter of an hour on, in 15 kn, her yards braced for the reach. `trim for close hauled` first brings them to 61 to 64°. The watch braces up for the helm only when the yards stand a point beyond his widest (`BRACE_FOR_HELM_RAD`).
+- **A tack from full and by does not go back to full and by.** She is left on a compass course six points off, and a shift pinches her: the xebec lay at 56° and 2.7 kn a quarter of an hour after one.
+- **An order to take a sail in waits behind its own sheet's trim** (carried fault 108): in 35 kn the xebec's main is three minutes and a half in coming. Every ship's trims are concerned, not the watch's haul here, which gives way.
+- **The refusal reads her sheets the other way too** (carried faults 36, 69 and 113): a ship by the wind with her sheets eased is still refused. Read by the head, as here, it would let her tack; it is the owner's settled word, and is left.
+
 ## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC, and the ruling of 16:28 UTC)
 
 **The fault.** `Planner.legs_for` sailed a destination port's from-sea track whole, wherever she lay. The crewed stranger of `tests/test_ports.py` lies in Carrick Road, bound for Falmouth. So does the Fly of `tests/test_ship_changed.py`. Both were planned out past Pendennis Point and back.
