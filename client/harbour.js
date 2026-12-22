@@ -80,10 +80,52 @@
     });
     try { sessionStorage.setItem("harbour-tab", name); } catch (e) { /* none */ }
     if (name === "maker") drawChart();
+    if (name === "credits") fillCredits();
   }
   document.querySelectorAll("nav.tabs button").forEach(function (b) {
     b.addEventListener("click", function () { tab(b.getAttribute("data-tab")); });
   });
+
+  // -- the credits (carried fault 98; nudges 228, 230 and 241) ----------------------------
+  //
+  // The chart's sources in the words the chart names them by (the manifest's `attribution`),
+  // as the harbour's own state carries them (`game.chart_sources`): whole and set as text,
+  // never as markup and never held in this page. Asked when the tab is opened, and followed
+  // at each reading of the state while the tab stays open, so that a game begun or ended
+  // under it is said at once. Whether the game has a chart is the world's own to say (a
+  // world with a position and no chart region has none), and nothing of the chart itself is
+  // fetched for a sentence (nudge 241, A1 and B2).
+  var NO_GAME = "No game is in play. Begin one, and the sources of its chart are named here.";
+  var NO_CHART = "This game has no chart, so it shows no chart's data and names no chart's sources.";
+  var UNREAD = "The chart's sources couldn't be read just now. Open the tab again to ask for them once more.";
+  function creditWords(g) {
+    if (!g || !g.started) return NO_GAME;
+    if (g.chart_sources === null || g.chart_sources === undefined) return NO_CHART;
+    return g.chart_sources || "The chart names no sources.";
+  }
+  function creditsOpen() {
+    var page = document.querySelector(".tab-page[data-page=credits]");
+    return !!page && !page.hidden;
+  }
+  function showCredits(g) {
+    var says = $("cr-chart");
+    var words = creditWords(g);
+    if (says.textContent !== words) says.textContent = words;
+    harbour.credits = "read";
+  }
+  function fillCredits() {
+    var says = $("cr-chart");
+    says.textContent = "Reading the chart's sources\u2026";
+    harbour.credits = "asking";
+    api("GET", "/api/harbour/state").then(function (s) {
+      showCredits(s.game);
+    }).catch(function () {
+      // the machine's own words (a fetch failed, an answer not to be read) are not the
+      // game's: the player is told what happened and what to do
+      says.textContent = UNREAD;
+      harbour.credits = "refused";
+    });
+  }
 
   // -- the catalogue -------------------------------------------------------------------
 
@@ -332,6 +374,8 @@
 
   function onState(s) {
     var g = s.game;
+    harbour.game = g;
+    if (harbour.credits === "read" && creditsOpen()) showCredits(g); // the tab follows the game
     $("status").textContent = g.started ? "a game in play" : "no game yet";
     $("status").className = "ok";
     $("g-title").textContent = g.started ? g.title || "(a ship file)" : "none yet: start one below";

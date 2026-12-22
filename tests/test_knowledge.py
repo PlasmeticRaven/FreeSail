@@ -119,6 +119,9 @@ def test_every_kind_the_code_writes_is_placed_or_falls_to_the_deck_by_design():
     # a single name left out is one the code still writes, is placed nowhere, and takes
     # no other name of its family out with it
     text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "freesail").rglob("*.py"))
+    # the set itself is pinned: a name added to it hides a kind the code writes from this
+    # guard, so an addition is a change to this line, seen where the test is read
+    assert frozenset({"agents.enabled"}) == K.NOT_KIND_NAMES
     for name in K.NOT_KIND_NAMES:
         assert f'"{name}"' in text, f"{name} is left out of the guard and written nowhere"
         assert name not in K.REACH and name.split(".", 1)[0] not in K.NOT_KINDS
