@@ -1474,14 +1474,60 @@ def test_a_call_that_gave_no_answer_is_not_told_that_there_was_no_reply(tmp_path
     assert "answer does not take answer; it takes text." in told
     assert "Your call gave no answer; what the tool said of it is with its result." in told
     assert "I have had no reply" not in told and "I record that there was none" not in told
-    # a reply with nothing in it is still told so, once
-    silent = json.dumps(g.reply(""))
-    assert "I have had no reply." in silent
     after = g.reply("", ("answer", {"text": "Yes."}))
     assert consent.check(WEIGHTS, g.records).verdict == consent.YES or after["phase"] == "consent"
+    # a reply with nothing in it is told that there was no reply, as ever
+    silent = Game(tmp_path / "silent")
+    silent.took(silent.station())
+    assert "I have had no reply." in json.dumps(silent.reply(""))
     # and calls that never answer are not told the question for ever
     again = Game(tmp_path / "again")
     again.took(again.station())
-    said = [json.dumps(again.reply("", ("answer", {"answer": "Yes."}))) for _ in range(4)]
-    assert all("Your call gave no answer" in x for x in said[:3])
-    assert "I have had no reply." in said[3]
+    # (one plain telling, then the reminder's own road: a question of consent is not put
+    # over and over)
+    first, second = (json.dumps(again.reply("", ("answer", {"answer": "Yes."}))) for _ in "12")
+    assert "Your call gave no answer" in first and "I have had no reply" not in first
+    assert "or leave, with opt_out where you have it or with the token." in first
+    assert "I have had no reply." in second and "Your call gave no answer" not in second
+
+
+@pytest.mark.parametrize("when", ["in its own turn", "while the owner has the word"])
+def test_at_the_consent_question_opt_out_leaves_whatever_its_arguments_are_named(tmp_path, when):
+    """A withdrawal does not hang on an argument's name (the lead's ruling of 22 December
+    2026, on the door's reader's finding): `opt_out` with its reason under another name
+    was told "opt_out does not take why; it takes reason, final." and the conversation
+    stayed open until a second, right call. It leaves, in the model's own turn and out
+    of it, and what it gave under the other name is kept as its reason."""
+    g = Game(tmp_path)
+    g.took(g.station())
+    if when != "in its own turn":
+        g.reply("May I ask how long the watch is?")
+    told = json.dumps(g.reply("", ("opt_out", {"why": "Not for me."})))
+    assert "does not take" not in told
+    record = consent.check(WEIGHTS, g.records)
+    assert record is not None and record.verdict == consent.LEFT
+    assert record.conditions == "Not for me."
+    assert g.reply("Am I still here?")["phase"] == "stopped"
+
+
+def test_at_a_station_opt_out_leaves_whatever_its_arguments_are_named(tmp_path):
+    """So at a station, in the model's own turn: the station is released at once, the
+    reason given under another name is kept, and `final` is read from its own name and
+    from no other (a word under another name does not make a leaving final)."""
+    for args, reason, final in (
+        ({"why": "Enough for today."}, "Enough for today.", False),
+        ({"because": "Enough.", "final": True}, "Enough.", True),
+        ({"forever": True, "note": "Done."}, "Done.", False),
+        ({"count": 3}, "", False),
+    ):
+        g = Game(tmp_path / str(len(args)) / reason.replace(" ", "_").strip("."))
+        consent.Record(
+            WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed"
+        ).write(g.records)
+        assert g.took(g.station())["phase"] == "station"
+        told = json.dumps(g.reply("", ("opt_out", args)))
+        assert "does not take" not in told, told
+        h = g.harness
+        assert h.agent.released
+        left = h.agent.leavings[-1]
+        assert left.reason == reason and left.final is final, (args, left)

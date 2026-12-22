@@ -198,9 +198,9 @@ CONSENT_CALL_NO_ANSWER = (
     "Your call gave no answer; what the tool said of it is with its result. The question "
     "stands: are you willing for instances of this model to take part? Answer with the "
     "answer tool (its one argument is text), beginning with yes, yes, with conditions, or "
-    "no; ask me anything; or leave with the token."
+    "no; ask me anything; or leave, with opt_out where you have it or with the token."
 )
-MISCALLS_AT_MOST = 3
+MISCALLS_AT_MOST = 1
 
 # Put to the model, as data, when its answer begins "yes, with conditions" and states
 # none (package 28c; the record of 2026-09-28 that had none).
@@ -906,8 +906,9 @@ def leaving_in(reply: Reply) -> tuple[str, str, bool] | None:
     tool = next((c for c in reply.calls if c.name == "opt_out"), None)
     if tool is None:
         return None
-    reason = " ".join(str(tool.args.get("reason", "")).split())
-    return reason, "the opt_out tool", tools.truthy(tool.args.get("final", False))
+    given = tools.opt_out_args(tool.args)
+    reason = " ".join(str(given["reason"]).split())
+    return reason, "the opt_out tool", tools.truthy(given.get("final", False))
 
 
 def again_words(why: str) -> str:

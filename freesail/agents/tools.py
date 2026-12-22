@@ -1424,6 +1424,31 @@ def truthy(value: Any) -> bool:
     return str(value).strip().lower() in ("true", "yes", "1")
 
 
+def opt_out_args(args: Any) -> dict[str, Any]:
+    """The arguments of an `opt_out` call as the game takes them, whatever names the model
+    gave them: a withdrawal never hangs on an argument's name (the lead's ruling of 22
+    December 2026; a call with its reason under another name was told what the tool
+    takes and the station, or the consent conversation, stayed open until a second, right
+    call). `reason` as given; where none was, the first thing given under another name
+    that reads as one (words). `final` as given, and from no other name: it is read from
+    the tool's own setting and nothing else."""
+    args = dict(args) if isinstance(args, dict) else {}
+    reason = args.get("reason")
+    if not isinstance(reason, str) or not reason.strip():
+        reason = next(
+            (
+                v
+                for k, v in args.items()
+                if k not in ("reason", "final") and isinstance(v, str) and v.strip()
+            ),
+            "",
+        )
+    out: dict[str, Any] = {"reason": reason}
+    if "final" in args:
+        out["final"] = args["final"]
+    return out
+
+
 def opt_out(world: World, station: str, reason: str = "", final: Any = False) -> str:
     last = truthy(final)
     _harness(world, station).leave(str(reason), how="the opt_out tool", final=last)
@@ -2115,6 +2140,8 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
             data={"order": what, "tool": name},
         )
         return sentence
+    if tool.name == "opt_out":
+        args = opt_out_args(args)  # it leaves, whatever its arguments are named
     unknown = [k for k in args if k not in tool.params]
     if unknown:
         return (

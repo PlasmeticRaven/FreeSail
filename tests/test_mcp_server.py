@@ -1699,8 +1699,19 @@ def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_servers_painte
 # ---------------------------------------------------------------------------
 
 # How long a test of these waits for a thread or a barrier before it fails: a bound for
-# the failing case alone, which no passing run comes near.
-BARRIER_S = 20.0
+# the failing case alone, so that a fault hangs no run for ever. It must be far above
+# anything a passing run does between two barriers on a loaded machine, and several of
+# these tests turn the game's clock by a whole glass there (half an hour of the ship's
+# sailing, worked out): at twenty seconds that turn outran the bound on a busy machine
+# (it took ten seconds here with every processor kept busy, and more on the lead's), and
+# the held call's own barrier gave up while the test was still turning the clock. Every
+# use of it waits for something that must happen; none waits for something that must not.
+BARRIER_S = 600.0
+# And how long a call sent beside a held call is waited for before it is said to be
+# queued behind it. No such call encloses a glass's turn (the slowest of thirty-seven
+# took a third of a second with every processor kept busy), so this bound may be short
+# enough that a planted loss of the way out fails its test in a minute and not in ten.
+BESIDE_S = 60.0
 
 
 class HeldGameClient(TimedGameClient):
@@ -1760,7 +1771,7 @@ class Held:
         got: dict[str, str] = {}
         t = threading.Thread(target=lambda: got.update(r=self.b.call(name, args)), daemon=True)
         t.start()
-        t.join(BARRIER_S)
+        t.join(BESIDE_S)
         return got.get("r")
 
     def let_go(self) -> str:
