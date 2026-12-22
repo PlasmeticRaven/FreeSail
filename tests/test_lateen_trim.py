@@ -631,6 +631,10 @@ CLOSE_FILLS = (
     "Two minutes going astern and she has not paid off: "
     "'trim for close hauled' and then 'full and by' fill her."
 )
+CLOSE_MAY_FILL = (
+    "Two minutes going astern and she has not paid off: "
+    "'trim for close hauled' and then 'full and by' may fill her, but are not sure to."
+)
 BOX_FILLS = "Two minutes going astern and she has not paid off: 'box her off' fills her."
 IN_FIRST = (
     "Two minutes going astern and she has not paid off; 'take in the mizzen lateen' and "
@@ -755,17 +759,20 @@ def test_209_close_hauled_and_then_full_and_by_the_polacres_keep_their_way(name,
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("short", ["", "fore lateen"])
+@pytest.mark.parametrize("short", [(), ("fore lateen",), ("fore lateen", "mizzen lateen")])
 @pytest.mark.parametrize("name", list(POLACRES_EASED))
 def test_209_a_polacre_caught_on_her_course_is_told_the_wear_and_it_fills_her(name, short):
     """The wind come six points ahead of the course she steers, she lies going astern and is told
     what serves from there, which is not what serves her full and by; the same with her fore
-    lateen in."""
+    lateen in, and with both in, where she was told `box her off` as a square-rigged ship and lay
+    without a knot and a half of way on 24 roads of 64 (X-9's first reader)."""
     w = _in_gusts(name, 292.5, 10.0, seed=37)
     run(w, 1200)
+    for sail in short:
+        assert w.submit(f"take in the {sail}").kind == "order.accepted"
     if short:
-        assert w.submit(f"take in the {short}").kind == "order.accepted"
         run(w, 500)
+        assert not any(w.ship.sails[sail.replace(" ", ".")].is_set for sail in short)
     w.wind.follow(math.radians(-6 * 11.25), units.knots_to_ms(10.0))
     assert _told_astern(w, 1200) == [WEAR_FILLS]
     assert w.submit("wear ship").kind == "order.accepted"
@@ -877,6 +884,11 @@ def test_188_she_is_told_from_half_a_knot_and_once_and_the_watchs_own_count_stan
         ("tartane", TARTANE_SAILS, HelmMode.FULL_AND_BY, WEAR_FILLS),
         ("polacre", ("fore.lateen", "main.topsail"), HelmMode.HEADING, WEAR_FILLS),
         ("polacre", ("fore.lateen", "main.topsail"), HelmMode.FULL_AND_BY, TRIM_FILLS),
+        ("polacre", ("main.topsail", "jib"), HelmMode.HEADING, WEAR_FILLS),
+        ("polacre-of-war", ("main.topsail", "jib"), HelmMode.HEADING, WEAR_FILLS),
+        ("tartane", ("main.topsail", "jib"), HelmMode.HEADING, WEAR_FILLS),
+        ("polacre", ("main.topsail", "jib"), HelmMode.FULL_AND_BY, None),
+        ("polacre", ("jib",), HelmMode.HEADING, None),
     ],
 )
 def test_188_209_214_the_order_named_goes_by_her_canvas_and_how_she_is_kept(
@@ -884,7 +896,8 @@ def test_188_209_214_the_order_named_goes_by_her_canvas_and_how_she_is_kept(
 ):
     """What each is told two minutes astern. No order is named to a brig kept full and by, whom the
     watch boxes off itself, nor to a ship with no square sail set forward; a xebec short of her fore
-    lateen is told what must come in first."""
+    lateen is told what must come in first. A polacre goes by her rig, and is told the wear with
+    her lateens in as with one standing (old: `box her off`)."""
     _w, _memo, said = _two_minutes_astern(name, *sails, mode=mode)
     assert said() == ([line] if line else [])
 
@@ -892,8 +905,9 @@ def test_188_209_214_the_order_named_goes_by_her_canvas_and_how_she_is_kept(
 @pytest.mark.parametrize(
     "name, sails, line",
     [
-        ("cutter", ("topsail", "main.sail", "jib"), CLOSE_FILLS),
-        ("topsail-schooner", ("fore.topsail", "main.sail", "jib"), CLOSE_FILLS),
+        ("cutter", ("topsail", "main.sail", "jib"), CLOSE_MAY_FILL),
+        ("topsail-schooner", ("fore.topsail", "main.sail", "jib"), CLOSE_MAY_FILL),
+        ("privateer-schooner", ("fore.topsail", "main.sail", "jib"), CLOSE_MAY_FILL),
         ("hermaphrodite-brig", ("fore.topsail", "main.sail", "jib"), BOX_FILLS),
     ],
 )
@@ -901,8 +915,9 @@ def test_214_a_fore_and_after_is_boxed_off_as_she_makes_sail_and_trimmed_when_ca
     name, sails, line
 ):
     """X-9's independent reader's second finding. With yards on her foremost mast alone, and no work
-    on her sails in hand, `trim for close hauled` and `full and by` served where `box her off` left
-    her; with her sails still going up it is the box, as before. The hermaphrodite brig, with a yard
+    on her sails in hand, `trim for close hauled` and `full and by` served oftener than `box her
+    off`, and in light airs not surely, so they are named and not promised (old: they "fill her");
+    with her sails still going up it is the box, as before. The hermaphrodite brig, with a yard
     on her main mast to brace against them, is served by either, and keeps the box."""
     w, _memo, said = _two_minutes_astern(name, *sails)
     assert said() == [line]

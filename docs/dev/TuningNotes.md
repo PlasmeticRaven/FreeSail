@@ -49112,9 +49112,10 @@ Her lateens' sheets stood at 47° to 54° under the old trim and stand at 23° n
 | Ship | Kept on a course | Kept full and by |
 |---|---|---|
 | no whole lateen, a square sail set on a head yard | `box her off` | the watch boxes her off itself, as before |
-| the same, with yards on her foremost mast alone (the cutter, the schooners) and no work on her sails in hand | `trim for close hauled` and then `full and by` | the same |
+| the same, with yards on her foremost mast alone (the cutter, the schooners) and no work on her sails in hand | `trim for close hauled` and then `full and by`, which "may fill her, but are not sure to" | the watch boxes her off itself |
 | no whole lateen, no square sail set forward | nothing is said | as before |
 | whole lateens and a yard (tartanes, polacres) | `wear ship` | tartanes `wear ship`, polacres `trim sails` |
+| the same ships with every lateen in, a square sail set | `wear ship` | the watch boxes her off itself |
 | the tartanes, the wind before their beam and their jib's sheet still eased 55° or more, as it was set | `trim sails` | `wear ship` |
 | lateens alone (the xebecs) | `trim for close hauled` and then `full and by` | `wear ship` |
 | the xebecs with no lateen standing on the foremost mast | what must come in, then `scud` (`out_of_irons`) | the same |
@@ -49149,6 +49150,21 @@ The merchant xebec, twenty minutes watched:
 | on a course, the wind come 3 to 7 points ahead | 14 | 5 (5) | 11 (0) | **14** (14) |
 
 `trim sails` alone fills her every time as she makes sail, and on her course she then comes up again: in the gale by the watch it left 1 of 6 under way.
+
+**Two promises the line could not keep** (X-9's first reader; `_serves_her_astern`). "Served" is 1.5 kn reached within twenty minutes; in brackets, those under way at the end. Seeds 37 and 11, both tacks, the wind come 4 to 8 points ahead of a ship on a course.
+
+| Told from | Roads told | `wear ship` | `box her off` | `trim for close hauled`, `full and by` | Left alone |
+|---|---|---|---|---|---|
+| the two polacres, both lateens in, 8 to 18 kn | 64 of 120 | **63** (64) | 40 (64) | 34 (48) | 11 (11) |
+| the polacre under topsail and jib, 8 and 12 kn | 35 of 40 | **35** (35) | 14 (35) | 12 (29) | 2 (2) |
+| the tartane, both lateens in, 8 and 15 kn | 20 of 40 | **20** (20) | 10 (20) | 15 (20) | 11 (6) |
+| the topsail schooner, 6 to 10 kn | 55 of 60 | 26 (26) | 32 (49) | 52 (48) | 5 (8) |
+| the same, 15 kn | 19 of 20 | 7 (7) | 19 (19) | 17 (7) | 1 (1) |
+| the cutter, 6 to 10 kn | 42 of 60 | 10 (10) | 34 (42) | 23 (22) | 0 (2) |
+| the same, 15 kn | 12 of 20 | 0 | 6 (9) | 12 (12) | 0 |
+
+- **A ship of lateens goes by her rig.** Only the lateens SET were counted, so the polacres with both in were told, as square-rigged ships, "'box her off' fills her", and the tartane "'trim for close hauled' and then 'full and by' fill her". Now each is told "'wear ship' fills her", as with one lateen standing. Kept full and by, and with no square sail set, nothing is said, as before.
+- **The schooners and the cutter are promised nothing.** Old: "'trim for close hauled' and then 'full and by' fill her." New: "'trim for close hauled' and then 'full and by' may fill her, but are not sure to." It is said so in every wind and not below some wind, for in 15 kn too the two left the schooner without way at the end on 12 roads of 19, and a limit would be crossed by a gust. The orders are still named, since left alone she was under way at the end on 11 roads of 128. `box her off` left more of them under way at the end (119 of 128 against 89) and made a knot and a half on fewer (91 against 104): which of the two should be named is not settled here.
 
 **The line followed, on seeds not measured before.** `set plain sail` from bare poles, 12, 18 and 25 kn, seeds 3 and 4, both tacks, by the watch and by all hands, twenty-four roads a ship. Each order typed as the line names it, twenty minutes watched; none was refused.
 
@@ -49278,7 +49294,7 @@ The two orders together are the slow road on both. Left on her course she is tol
 
 ### Logs and words of other tests that X-9 moves
 
-Found late, two by the ship session on its join and three by the push check on `b93e4b04`: none was in the files X-9's own suites ran. Each was compared line by line with X-9 and without it (`11b9f969`); no line goes out and no tick moves.
+Found late, two by the ship session on its join, three by the push check on `b93e4b04` and one by X-9's own slow runs: none was in the files X-9's own suites ran. Each was compared line by line with X-9 and without it (`11b9f969`); but for the long passage no line goes out and no tick moves.
 
 | Where | Old | New |
 |---|---|---|
@@ -49286,9 +49302,10 @@ Found late, two by the ship session on its join and three by the push check on `
 | `trial-station-lee-shore` (slow) | 1,592 lines | 1,593; on the join 1,593 → 1,594 |
 | `test_replies_placed.py`, truth 7-907, the trunk's saved game of the frigate | 32 lines | 34, at 620 and 916 |
 | `test_replies_placed.py`, truth 7-903, the trunk's saved game with two stations | the trunk's lines | two more, at 595 and 886 |
+| `test_trials_144.py`, truth 7-923, the long passage under the rules captain (slow), her groundings on Linux | 3, at 640,585, 644,034 and 649,836; 8.9 miles to go; 6,361 lines, `f2dd1afc5614276c` | 1, at 640,564; 8.7 miles to go, in its band; she bilges at 646,278; 6,432 lines, `ad84434ffd136ea3`; on the one-stage join (`7eed9b15`) 1, at 640,564, 8.7 miles |
 | `test_driver.py`, `reef the driver` refused | "The mizzen driver has no reef bands; it is set whole or not at all." | "The driver has no reef bands; it is shortened by the mizzen, in the sail room: 'shift the driver for the mizzen' shifts it." |
 
-The first four gain "Two minutes going astern and she has not paid off: 'box her off' fills her." (carried fault 188), words alone. The two days' pins are set where the days are joined, not on X-9's branch. Truths 7-903 and 7-907 still hold every line of the trunk's games to the trunk's own digests, and name the two lines said since in each, so that another build's new word fails it as before. The driver's words are nudge 297's, for a sail with no reef bands and a smaller one to bend; its test gives the order named and sees the mizzen set in the driver's place.
+The first four gain "Two minutes going astern and she has not paid off: 'box her off' fills her." (carried fault 188), words alone. The two days' pins are set where the days are joined, not on X-9's branch. **The long passage is the one that sails otherwise**, and not by a line: the two logs are the same for 632,281 seconds, and then the topsail schooner is put about with the wind abaft her beam, where X-9 luffs her up before the helm goes down, as it does every ship. She is about at 632,551 for 632,548, heading 301° for 300°, and the difference grows from there. **She ends the worse for it:** she takes the ground 21 seconds earlier (640,564 for 640,585), at five knots and a half in both, in one fathom of water where it was two, and at 646,278 she bilges and is lost, where before she floated off, struck twice more and lay aground at the end. The captain runs her ashore in both, and X-9 has no part in that; which of the two follows was already each machine's own (Windows had her aground once, at 641,349, before X-9). One run of each: no more is claimed. Truths 7-903 and 7-907 still hold every line of the trunk's games to the trunk's own digests, and name the two lines said since in each, so that another build's new word fails it as before. The driver's words are nudge 297's, for a sail with no reef bands and a smaller one to bend; its test gives the order named and sees the mizzen set in the driver's place.
 
 ### For the lead
 - **No pair of orders brings every fore-and-after by the wind from a broad reach.** Steered up to six points and trimmed there, in 12 kn, the cutter and both schooners lose their way and fall into irons (34 to 45°), and the hermaphrodite brig lies at 35°, as they did before X-9. The smack, the lugger and every square rig but the merchant brig come up.
