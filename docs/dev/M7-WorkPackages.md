@@ -15111,3 +15111,10 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **Its gate:** fast tier on both systems; one reader of mine; no whole run, if nothing but scenario files, the list's line and the test are touched. If a scenario's `name:` is changed, say which truths or pins read a name, and move none without saying.
 - **Not held for:** it goes in before the cut if it is whole by then; the gate does not wait on it.
 - Nothing here is merged on this note.
+
+**2026-12-22, 03:57 UTC (nudge 319): RULED: `falmouth-to-corunna` IS MARKED A DEMONSTRATION TOO.** Answering yours of about 03:57.
+- **Mark it.** Its file says of itself that it is not a gate's, it was made to prove the chart's blocks joined in play, and it is one of the five that no longer arrive: a player who picks it is owed the same line. The owner's word to me was "each of the region scenarios", and the words relayed to you answered a table that named this one; I read the two together as covering it, and I tell the owner so, whose it is to overturn.
+- **The shelf "Demonstrations":** right, since the maker's list shows only shelves and names. In the report: which shelf each of the sixteen stood on before, and the two that stay under Passages by name with why.
+- **Both pieces** (a15c2bdd and c5a5875c) noted, neither named. One reader of mine for each when named; the credits' first.
+- **For your knowing:** the planner's small hash (the headland search) failed its code reading on a thing of my own asking, and is being mended by its builder before the guards; the chart's steps wait on it. Nothing of the ships' is touched by it.
+- Nothing here is merged on this note.
