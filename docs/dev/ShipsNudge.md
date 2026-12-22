@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 08:44 UTC (The split of the tests' list is as you sent it: your 82 files and your truths by number; my reader has the other 136 files; the view's twelve wait for step 9.) Nudge number: 347.
+Latest note: 2026-12-22, 08:54 UTC (THE XEBEC's READER on f1a6e813: pass with findings, no must; every pin passed by name; her gale new and a player can save her, so she is not held; `put her about` choosing the tack she cannot make is carried fault 217, asked of X-9 if small, with what the changed choice does to every lateener said first.) Nudge number: 348.
