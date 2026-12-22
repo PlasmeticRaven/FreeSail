@@ -208,6 +208,9 @@ def save_and_say(
     save is moved first, so that a death between the moves leaves a checkpoint the loader knows
     was not written with the save (`matches`). Under a new name there is nothing to keep, and
     the save is in its place before the checkpoint is begun."""
+    from freesail.world.hulls import world_of
+
+    world = world_of(world)  # a station's door hands over its hull (carried fault 223)
     path = Path(path)
     cp = checkpoint_path(path)
     over = path.exists() or cp.exists()
@@ -1094,7 +1097,9 @@ def trial_copy(world: Any, raising: bool = False) -> Any:
 
 def write_checkpoint(world: World, path: str | Path) -> Path:
     """Write the world's whole state beside its save, put in place in one move."""
-    path = Path(path)
+    from freesail.world.hulls import world_of
+
+    path, world = Path(path), world_of(world)
     put_in_place(path, _checkpoint_file(world, world.save()))
     return path
 
