@@ -321,66 +321,147 @@ SETTLED = [
 ]
 
 
-def _sun_at(lat: float, start: datetime, sky: dict[str, str] | None = None) -> dict:
-    """The sun a page is served from a World in that latitude at an hour, the game's whole road
-    to it, under a sky pinned."""
-    world = point_world(start, latitude_deg=lat, systems=SETTLED if sky else [], sky=sky)
-    assert sky is None or (world.conditions.sky, world.conditions.weather) == tuple(sky.values())
-    return world.sun_served()
+CHANNEL = {"lat_deg": 49.5, "lon_deg": -5.0}
 
 
-@pytest.mark.parametrize("month", (6, 12))
-def test_the_sun_by_night_is_one_fixed_value_wherever_she_is(month):
-    """Sixty minutes of the sun served from ten at night off the Lizard in June, fitted to its
-    path, gave her latitude within 1.6 miles and her longitude within 1.0. By night every hour
-    and every place are served one value, in June too, when the sun is never eighteen degrees
-    down in the Channel; and by the evening's twilight, which the view is drawn by, the sun is
-    served as it stands."""
-    first = datetime(1805, month, 12, 22, 0)
-    seen = [
-        _sun_at(lat, first + timedelta(minutes=m))
-        for m, lat in ((0, 49.5), (1, 49.5), (60, 49.5), (240, 47.9))
-    ]
-    fixed = {"bearing_deg": SERVED_NIGHT[0], "altitude_deg": SERVED_NIGHT[1]}
-    assert seen == [fixed] * 4
-    sun, dusk = Sun(49.5), 0
-    for m in range(24 * 60):  # every minute of the day and night, from her place
-        when = datetime(1805, month, 12) + timedelta(minutes=m)
-        true = sun.served(when)
-        down = true[1] < -SERVED_NIGHT_DEG
-        assert sun.served_to_her(when) == (SERVED_NIGHT if down else true), (when, true)
-        dusk += -SERVED_NIGHT_DEG <= true[1] < 0.0
-    assert dusk > 60  # and the twilight itself was in it, evening and morning
+def _at_sea(start: datetime, sky: dict[str, str] | None = None, **kw) -> World:
+    """A frigate at a place in the Channel at an hour, under a sky pinned."""
+    kw = {"position": CHANNEL, "wind_speed_kn": 12.0, **kw}
+    scenario = Scenario(start_time=start, systems=SETTLED, sky=sky or FAIR, **kw)
+    w = make_world(7, FRIGATE, scenario)
+    assert (w.conditions.sky, w.conditions.weather) == tuple((sky or FAIR).values())
+    return w
 
 
 THICK = {"sky": "overcast", "weather": "rain"}
 FAIR = {"sky": "clear", "weather": "fine"}
+WRONG_ACCOUNT = "set the reckoning to 49 40 N 8 00 W"  # three degrees west of her
 
 
-def test_the_sun_the_weather_hides_is_served_alike_over_all_her_square():
-    """Nobody aboard sees the sun in rain or under an overcast sky, and what is served is one sun
-    for every place in the square of two degrees she is in, moving as it does and never her own:
-    two ships ninety miles apart are served alike at every minute, and neither sun is the one over
-    her. In clear weather each is served her own."""
-    nine = datetime(1805, 6, 12, 9, 0)
-    hid = [_sun_at(lat, nine, THICK) for lat in (49.9, 48.2)]
-    seen = [_sun_at(lat, nine, FAIR) for lat in (49.9, 48.2)]
-    assert hid[0] == hid[1] and hid[0] not in seen and seen[0] != seen[1], (hid, seen)
-    # through a forenoon and an afternoon, east and west in her square too
-    here, there = (49.9, 0.1), (48.2, 1.9)
-    moved = set()
+def _served(w: World) -> tuple[int, float]:
+    sun = w.sun_served()
+    return sun["bearing_deg"], sun["altitude_deg"]
+
+
+@pytest.mark.parametrize("month", (6, 12))
+def test_the_sun_by_night_is_one_fixed_value_wherever_she_is(month):
+    """An hour of the sun served by night, which nobody aboard can see, fitted to its path, gave
+    her latitude within 1.6 miles and her longitude within 1.0. By night every hour and every place
+    are served one value, in June too, when the sun is never eighteen degrees down in the
+    Channel."""
+    first = datetime(1805, month, 12, 22, 0)
+    for lat, minutes in ((49.5, 0), (49.5, 1), (49.5, 60), (47.9, 240)):
+        w = _at_sea(first + timedelta(minutes=minutes), position={"lat_deg": lat, "lon_deg": -5.0})
+        assert _served(w) == SERVED_NIGHT, (lat, minutes)
+
+
+@pytest.mark.parametrize("month", (6, 12))
+def test_the_sun_under_the_horizon_is_served_from_the_place_by_her_account(month):
+    """The lead's nudge 365: an hour of the evening's twilight, served from where she truly was,
+    gave her place within a mile. Every minute of a day and a night: while the sun is up it is
+    served from her place; under the horizon it is the sun over the place by her own account, and
+    below SERVED_NIGHT_DEG of that sun the one fixed value. Two ships six hundred miles apart whose
+    accounts agree are served alike at every such minute, whatever their true sun does."""
+    here, there, account = (49.5, 0.0), (41.0, 6.0), (47.5, -3.0)
+    suns = [
+        (Sun(lat), e * METRES_PER_DEGREE * math.cos(math.radians(lat)))
+        for lat, e in (here, there, account)
+    ]
+    up = twilight = night = 0
+    for m in range(24 * 60):
+        when = datetime(1805, month, 12) + timedelta(minutes=m)
+        by_account = suns[2][0].served(when, suns[2][1])
+        unseen = SERVED_NIGHT if by_account[1] < -SERVED_NIGHT_DEG else by_account
+        for sun, x in suns[:2]:
+            served = sun.served_to_her(when, x, account)
+            day = sun.phase(when, x) == DAY
+            assert served == (sun.served(when, x) if day else unseen), (when, day)
+            up += day
+            twilight += not day and served != SERVED_NIGHT
+            night += served == SERVED_NIGHT
+    assert up > 600 and twilight > 60 and night > 300  # each of the three was in it
+
+
+def test_the_sun_the_weather_hides_is_served_from_the_place_by_her_account():
+    """Nobody aboard sees the sun in rain or under an overcast sky: a noon of it is served over the
+    place by her own account, moving as the sun does, with no edge at any known place: a ship going
+    north over 50 N by her account sees it move by no more than its own steps (the squares it was
+    served over before stood it down two degrees there in one minute)."""
+    nine, lat = datetime(1805, 6, 12, 9, 0), 49.5
+    account = (47.5, -3.0)
+    sun, own = Sun(lat), Sun(account[0])
+    x = account[1] * METRES_PER_DEGREE * math.cos(math.radians(account[0]))
     for m in range(0, 9 * 60, 7):
-        when, two = nine + timedelta(minutes=m), []
-        for lat, lon in (here, there):
-            sun = Sun(lat)
-            x = lon * METRES_PER_DEGREE * math.cos(math.radians(lat))
-            two.append(sun.served_to_her(when, x, hidden=True))
-            own = sun.served_to_her(when, x)
-            assert own == sun.served(when, x) != two[-1], (when, lat, lon)
-            # as good to draw a thick day by: her own within a few degrees
-            assert abs(own[1] - two[-1][1]) < 2.0 and abs(_turn(own[0] - two[-1][0])) < 6.0
-        assert two[0] == two[1], (when, two)
-        moved.add(two[0])
-    # and it moves as the sun does: one that stood still and stepped would tell its altitude by
-    # the minute it steps
-    assert len(moved) == len(range(0, 9 * 60, 7))
+        when = nine + timedelta(minutes=m)
+        assert sun.served_to_her(when, 0.0, account, hidden=True) == own.served(when, x)
+        assert sun.served_to_her(when, 0.0, account) == sun.served(when, 0.0) != own.served(when, x)
+    last = None
+    for m in range(-30, 31):  # eight knots to the northward, over 50 N and her start meridian
+        when, account = nine + timedelta(minutes=m), (50.0 + m * 8.0 / 3600.0, m / 3600.0)
+        bearing, altitude = sun.served_to_her(when, 0.0, account, hidden=True)
+        if last is not None:
+            assert abs(altitude - last[1]) <= 0.3 and abs(_turn(bearing - last[0])) <= 1, when
+        last = bearing, altitude
+
+
+@pytest.mark.parametrize(
+    ("hour", "sky", "seen"),
+    [((9, 0), FAIR, True), ((9, 0), THICK, False), ((20, 25), FAIR, False)],
+    ids=["a clear forenoon", "a forenoon of rain", "the evening's twilight"],
+)
+def test_a_ships_page_is_served_the_sun_by_her_account_when_nobody_can_see_it(hour, sky, seen):
+    """The game's whole road to it: a frigate whose captain has the reckoning set three
+    degrees from where she is. The next minute's sun is the one over her in a clear forenoon, and in
+    rain or by twilight the one over the place by account the page is served beside it."""
+    from freesail.api import queries
+
+    w = _at_sea(datetime(1805, 6, 12, *hour), sky)
+    w.submit(WRONG_ACCOUNT)
+    w.run(120)
+    snap, when = queries.snapshot(w), w.clock.ship_time
+    account = snap["reckoning"]
+    assert abs(account["lat_deg"] - 49.67) < 0.1 and abs(account["lon_deg"] + 8.0) < 0.1, account
+    lat, east = account["lat_deg"], account["lon_deg"] - CHANNEL["lon_deg"]
+    over_account = Sun(lat).served(when, east * METRES_PER_DEGREE * math.cos(math.radians(lat)))
+    over_her = w.sun.served(when, w.ship_x)
+    assert abs(over_account[1] - over_her[1]) > 0.5  # and the two are not one sun
+    assert (snap["sun"]["bearing_deg"], snap["sun"]["altitude_deg"]) == (
+        over_her if seen else over_account
+    )
+
+
+def test_a_world_with_no_account_is_served_the_unseen_sun_from_the_scenarios_own_place():
+    """On the plane there is no account: by twilight and in rain the sun is the scenario's own
+    place's, wherever she has got to on it."""
+    for hour, sky in (((9, 0), THICK), ((20, 25), FAIR)):
+        w = _at_sea(datetime(1805, 6, 12, *hour), sky, position=None, latitude_deg=49.5)
+        w.ship.dyn.x += 200_000.0  # and a hundred miles to the eastward since
+        w.run(60)
+        when = w.clock.ship_time
+        assert _served(w) == Sun(49.5).served(when) != Sun(49.5).served(when, w.ship_x)
+
+
+def test_each_crewed_ship_is_served_the_unseen_sun_by_her_own_account():
+    """Two ships with people of their own, in the evening's twilight: each is served the sun over
+    the place by her own account, and neither by the other's. It is kept for each hull, as her
+    account is; it was one for all of them, the first to be worked in the minute."""
+    from freesail.api import queries
+    from freesail.world import crews
+    from tests.test_brains import put
+
+    w = _at_sea(datetime(1805, 6, 12, 20, 40), region="channel-west", nation="britain")
+    off = {"lat_deg": 49.52, "lon_deg": -5.0}
+    v = put(w, "cutter", "france", off, "cruising off the Lizard within 10 miles")
+    crews.promote(w, v)
+    w.submit(WRONG_ACCOUNT)
+    w.run(120)
+    when, suns = w.clock.ship_time, []
+    for hull in (w.own, v.crew):
+        with w.as_hull(hull):
+            snap = queries.snapshot(w)
+            at, start = snap["reckoning"], w.origin
+            east = (at["lon_deg"] - start.lon_deg) * math.cos(math.radians(at["lat_deg"]))
+            over = Sun(at["lat_deg"]).served(when, east * METRES_PER_DEGREE)
+            assert (snap["sun"]["bearing_deg"], snap["sun"]["altitude_deg"]) == over, hull.id
+            suns.append(over)
+    assert suns[0] != suns[1] and all(-SERVED_NIGHT_DEG < a < 0.0 for _b, a in suns), suns

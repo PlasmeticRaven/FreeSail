@@ -19,10 +19,12 @@ What is served of each, the nearest first:
 - what the deck can see of her (`snap`, in the snapshot's own shape): her sails and spars, her
   guns as an eye sees them (housed or run out, never loaded nor their count: nudge 291) and the
   rounds she fires as they are fired, her shot holes, the apparent wind at her; her lines within
-  `LINES_M` and her flags within `FLAGS_M` (the pilot's distances, the lead's nudge 203); her
+  `LINES_M` (the pilot's distance, the lead's nudge 203); her flags once the lookout has made out
+  her colours (`COLOURS_MADE_OUT`: a nation not yet made out is in no answer, nudge 365); her
   lights and her night signals as she shows them, with neither their book nor their meaning
   (the lead's ruling 8: reading a signal is a station's work with its book);
-- her length and her roll's period as an eye times it (`ROLL_TIMED_S`), for riding the drawn sea.
+- her length and her roll's period as an eye times it (`ROLL_TIMED_S`) and as she was built
+  (`_as_built`: nothing of the water in her), for riding the drawn sea.
 
 Every one of these is held one level down and to the last by an exact table (`SEEN` for the
 snapshot, `DRAWN` for her drawing; the lead's nudge 334, must 1): what is drawn from is served,
@@ -39,6 +41,7 @@ from a copy of her ship loaded from her file and set by her far body's word, as 
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import weakref
 from types import SimpleNamespace
@@ -51,7 +54,10 @@ from freesail.api import queries, sail_keys, viewer_flags, viewer_guns
 ROLL_TIMED_S = 0.5
 SHIPS_SERVED = 4  # the pilot page's SHIPS_MAX: the nearest four are drawn, and served
 LINES_M = 1_500.0  # her lines within this (the pilot's distance, nudge 203)
-FLAGS_M = 4_000.0  # her flags and hoists within this (the pilot's distance, nudge 203)
+# her flags and hoists from the level at which the lookout has made out her colours, and at no
+# distance of the view's own (`Lookout.made_out`; the lead's nudge 365: within the pilot's 4,000 m
+# the page had a cutter's tricolour while her people had "a cutter", her colours not made out)
+COLOURS_MADE_OUT = 2
 # her shot holes within this, as her lines are (the lead's nudge 291, should (a): her state by
 # distance; a hole a foot across is not seen from a mile and more, judgement)
 HOLES_M = LINES_M
@@ -197,23 +203,26 @@ def _smoke(ship: Any, gun_id: str) -> float:
     return round((filed_charge_lb(charges, gun.kind, gun.pounder) / 6.0) ** (1.0 / 3.0), 1)
 
 
-def _seen(world: Any, ship: Any, snap: dict[str, Any], range_m: float) -> dict[str, Any]:
-    """What an eye sees of her, by `SEEN`: her flags within `FLAGS_M`, and her lights and night
-    signals, as she shows them; each round with the size of its smoke."""
+def _seen(
+    world: Any, ship: Any, snap: dict[str, Any], range_m: float, made_out: int
+) -> dict[str, Any]:
+    """What an eye sees of her, by `SEEN`: her flags once her colours are made out
+    (`COLOURS_MADE_OUT`), and her lights and night signals, as she shows them; each round with
+    the size of its smoke."""
     snap["rounds"] = [{**r, "smoke": _smoke(ship, r["gun"])} for r in snap.get("rounds", [])]
     if range_m > HOLES_M:
         # her shot holes, and whether plugged, only within the near band (should (a))
         snap["damage"] = {"holes": []}
-    near = range_m <= FLAGS_M
-    snap["flags"] = viewer_flags.flags(world, ship) if near else []
-    snap["hoists"] = viewer_flags.hoists(world, ship) if near else []
-    snap["dressed"] = viewer_flags.dressed(world, ship) if near else []
+    read = made_out >= COLOURS_MADE_OUT
+    snap["flags"] = viewer_flags.flags(world, ship) if read else []
+    snap["hoists"] = viewer_flags.hoists(world, ship) if read else []
+    snap["dressed"] = viewer_flags.dressed(world, ship) if read else []
     snap["lights"] = viewer_flags.lights(ship)
     snap["night_signals"] = viewer_flags.night_signals(ship)
     return only(snap, SEEN)
 
 
-def _awake_snap(world: Any, hull: Any, range_m: float) -> dict[str, Any]:
+def _awake_snap(world: Any, hull: Any, range_m: float, made_out: int) -> dict[str, Any]:
     """What the deck can see of a ship awake, from her hull, in the snapshot's shape."""
     ship = hull.ship
     r = hull.readings
@@ -229,7 +238,7 @@ def _awake_snap(world: Any, hull: Any, range_m: float) -> dict[str, Any]:
     action = queries._action_entries(hull, ship)
     for k in ("guns", "rounds", "damage"):
         out[k] = action[k]
-    return _seen(world, ship, out, range_m)
+    return _seen(world, ship, out, range_m, made_out)
 
 
 class _Copies:
@@ -252,7 +261,7 @@ class _Copies:
             self.ships[key] = ship
         return ship
 
-    def snap(self, world: Any, vessel: Any, range_m: float) -> dict[str, Any] | None:
+    def snap(self, world: Any, vessel: Any, range_m: float, made_out: int) -> dict[str, Any] | None:
         """What the deck can see of a far ship: her copy's sail set by her far body's word
         (`crews._set_sail`, the promotion's rule), trimmed to the wind at her heading;
         unheeled, her guns housed, her hull whole."""
@@ -293,7 +302,7 @@ class _Copies:
             out["guns"] = viewer_guns.snapshot_guns(ship.guns.values(), ())
             out["rounds"] = []
             out["damage"] = {"holes": []}
-            return _seen(world, ship, out, range_m)
+            return _seen(world, ship, out, range_m, made_out)
         finally:
             ship.extra.pop("signals", None)
 
@@ -342,6 +351,18 @@ def _in_sight(world: Any) -> list[tuple[dict[str, Any], Any]]:
     return out
 
 
+def _as_built(body: Any) -> Any:
+    """What her roll is worked from: her beam, her length and the stability of her file, the same
+    for every ship of her build and at every hour. As she floats it falls with the water loose in
+    her, and half a centimetre of it moved the frigate's roll by its half second (nudge 365)."""
+    from freesail.physics.motion import Particulars
+
+    spec = getattr(getattr(body, "hull", None), "spec", None)
+    if spec is None:
+        return Particulars()
+    return dataclasses.replace(Particulars.of(body), gm_m=float(spec.gm_m))
+
+
 def ships(world: Any) -> list[dict[str, Any]]:
     """The snapshot's `ships`: each sail in sight, the nearest `SHIPS_SERVED`, as above; none on
     the plane, for an observer with no hull followed, or with no lookout."""
@@ -356,16 +377,17 @@ def ships(world: Any) -> list[dict[str, Any]]:
         hull = getattr(vessel, "crew", None)
         awake = hull is not None and getattr(hull, "awake", False)
         at, dist = relative_place(own_pos, own_heading, hull.position if awake else vessel.position)
-        snap = _awake_snap(world, hull, dist) if awake else _copies(world).snap(world, vessel, dist)
+        level = int(item.get("made_out", 0) or 0)
+        if awake:
+            snap = _awake_snap(world, hull, dist, level)
+        else:
+            snap = _copies(world).snap(world, vessel, dist, level)
         if snap is None:
             continue
-        body = hull.ship if awake else _copies(world).ship_of(vessel)
-        from freesail.physics.motion import Particulars
-
-        particulars = Particulars.of(body) if body is not None else Particulars()
+        particulars = _as_built(hull.ship if awake else _copies(world).ship_of(vessel))
         entry: dict[str, Any] = {
             "key": sail_keys.key_of(world, vessel.id),
-            "made_out": int(item.get("made_out", 0) or 0),
+            "made_out": level,
             "at": [round(at[0], 1), round(at[1], 1)],
             "range_m": round(dist, 1),
             "heading": snap["ship"]["heading"] - own_heading,

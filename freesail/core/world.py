@@ -1983,18 +1983,33 @@ class World:
             own._bell_said = tick
         return bells
 
+    def _place_by_account(self) -> tuple[float, float]:
+        """Where her own people have her, as the page is served it (`reckoning`): her latitude and
+        the degrees she has made east of the start meridian, by the account brought up to now; an
+        observer's own place, which is served as it is; and with no account kept, the scenario's
+        own place. Read-only."""
+        start = self.origin
+        if start is None:
+            return self.scenario.latitude_deg, 0.0
+        nav = getattr(self, "navigation", None)
+        at = self._position if self.is_observer else nav.account_now() if nav is not None else None
+        if at is None:
+            return start.lat_deg, 0.0
+        return at.lat_deg, (at.lon_deg - start.lon_deg + 180.0) % 360.0 - 180.0
+
     def _sun_worked(self) -> tuple[datetime, int, float]:
         """The sun to serve the view now: the moment of the clock's last whole minute, and the
-        sun's bearing and altitude then from her place on this tick (`sun.Sun.served`), as far as
-        anybody aboard can see it: one fixed value by night, and a coarse one while the weather
-        hides it, by the rule that refuses the noon sight (`sun.Sun.served_to_her`)."""
+        sun's bearing and altitude then (`sun.Sun.served_to_her`): from her place on this tick
+        while somebody aboard can see it, and else from the place by her own account, one fixed
+        value by night; hidden by the rule that refuses the noon sight."""
         from freesail.world.sights import sky_allows
 
         when = self.clock.ship_time
         hidden = not sky_allows(self.conditions)[0]
+        by_account = self._place_by_account()
         return (
             served_moment(when),
-            *self._sun_now().served_to_her(when, self.ship_x, hidden=hidden),
+            *self._sun_now().served_to_her(when, self.ship_x, by_account, hidden=hidden),
         )
 
     def sun_served(self) -> dict[str, Any]:

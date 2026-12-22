@@ -158,13 +158,13 @@
   // (`snap.ships`: the nearest four the lookout has in sight, each where she truly lies from her
   // in her own axes, her heading and heel, under a key of her own and her name only as made out;
   // the lead's rules 1, 3 and 4), drawn from her own drawing (`/api/sail/<key>`, asked once while
-  // she is in sight) by the skeleton's own code: her lines within SHIPS_LINES_M, her flags within
-  // SHIPS_FLAGS_M and as cloth within SHIPS_CLOTH_M (the pilot's distances, nudge 203); her rounds'
-  // flashes and smoke as served; her lanterns and night signals as she shows them (their meaning
-  // not served, ruling 8). With them in the fixed view, the scene's eye: in perspective from
-  // SCENE_EYE_M beyond her middle, the air hazing what lies beyond her. They cast no shadow (step
-  // 12's), nor are they lit by her lanterns. Its address switch: `&ships=0` none drawn (the pilot's
-  // key e is not carried, nudge 206).
+  // she is in sight) by the skeleton's own code: her lines within SHIPS_LINES_M, her flags as
+  // served (once her colours are made out, nudge 365) and as cloth within SHIPS_CLOTH_M (the
+  // pilot's distances, nudge 203); her rounds' flashes and smoke as served; her lanterns and night
+  // signals as she shows them (their meaning not served, ruling 8). With them in the fixed view,
+  // the scene's eye: in perspective from SCENE_EYE_M beyond her middle, the air hazing what lies
+  // beyond her. They cast no shadow (step 12's), nor are they lit by her lanterns. Its address
+  // switch: `&ships=0` none drawn (the pilot's key e is not carried, nudge 206).
   var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true, filesWords: "" };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
   var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn as before.";

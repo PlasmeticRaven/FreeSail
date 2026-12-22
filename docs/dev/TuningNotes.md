@@ -47815,11 +47815,13 @@ that fits an hour of what was served, against her own, miles off in latitude and
   18° it was served as before. At 7° the view's own light is gone, and the light drawn is the same
   for every lower sun on any bearing (`lightOf`, `client/shipgl.js`), so that no picture moves.
 - **In weather that hides the sun** (the rule that refuses the noon sight, `sights.sky_allows`):
-  the sun over the middle of the square of two degrees she is in. Coarse steps of her own sun
+  the sun over the middle of the square of two degrees she is in (until nudge 365, below: by her
+  own account now). Coarse steps of her own sun
   would not do: the minute a step turns over tells its height. The sun of the square moves as
   smoothly as the true one, is one for every place in it, and is within a degree and a quarter of
   hers in height.
-- **In clear weather, by day and through the twilight,** the figures stand as they were ruled.
+- **In clear weather, by day and through the twilight,** the figures stand as they were ruled
+  (until nudge 365, below: by day alone now).
 - **Planted, each caught:** the fixed value at 18°; none; from the horizon; from 5°, where there
   is light still; the hidden sun served true; in steps of the true one; by her latitude's square
   alone; by her longitude's alone.
@@ -47868,6 +47870,52 @@ finds nobody. A far ship, whose guns the game does not work, is heard as her sig
 - **No pin has moved.** The captains' trials (8) and the gate days (10: the day under systems
   alone, 5B's passage, the thick, the schooner, 5C's passage and cruise, truth 77's two, 6A's
   intent and truth 78) stand on the pins of 2ae7b70e.
+
+### Nudge 365: another ship's colours and roll, and the sun by her own account (2026-12-22)
+
+**No pin moved.** What is served to the view moves; no figure of the sailing reads it.
+
+- **Another ship's colours** (`viewer_ships.COLOURS_MADE_OUT`) are served from the level at which
+  the lookout has made them out, and at no distance of the view's own. Before, within 4,000 m: a
+  cutter at 3,867 m had her tricolour on the page while the lookout, who reads colours at two
+  miles (3,704 m), had "a cutter". And with a glass on her at 4,704 m he had her nation and the
+  page had no flag; it has now.
+- **The sun** is served from where she truly is only while it is up (the game's own sunset, its
+  upper limb) and the weather shows it. Under the horizon or hidden, it is served as seen from the
+  place by her own account, which the page is served already (`reckoning`), and the fixed value
+  still stands from 7° down. With no account kept (the plane), from the scenario's own place. The
+  squares of two degrees are gone (`SERVED_HIDDEN_SQUARE_DEG`).
+  - At the change-over, sunset or the weather clearing, the served sun moves by the account's
+    error: a mile of it is a sixtieth of a degree. The page eases it.
+  - **Found with it:** `_sun_served` was one field for every crewed ship, so that the first of
+    them worked in a minute gave the others her sun. It is each ship's own now
+    (`hulls.PER_SHIP_FIELDS`).
+- **Another ship's roll** is worked from her file's stability (`_as_built`), and not from that she
+  floats with: 20 tons of water loose in the brig moved it by more than half a second, and half a
+  centimetre of stability turned the frigate's half second.
+- **Her guns' outsides to a tenth of a metre until she is made out, the may: not taken.** Of the
+  18 outsides the files' guns have, 17 are left when rounded so, and 16 of those still belong to
+  one gun: only the long 24- and 32-pounders fall together. It would hide next to nothing.
+
+Tests whose question moved, old beside new:
+
+| Test | What it held | What holds it now |
+|---|---|---|
+| `test_her_lines_and_flags_are_served_within_the_pilots_distances` | her lines within 1,500 m, her flags within 4,000 | her lines, by the same test renamed; her flags by `test_her_colours_are_served_when_the_lookout_has_made_them_out_and_not_before`, at 18, 19.8 and 30 cables with the eye and then with the glass |
+| `test_her_roll_is_served_as_an_eye_times_it` | to the half second, near her true period | the same, and unmoved by water in her |
+| `test_the_sun_the_weather_hides_is_served_alike_over_all_her_square` | one sun for every place in the square | `test_the_sun_the_weather_hides_is_served_from_the_place_by_her_account`: one sun wherever she truly is, with no edge at a square's side |
+| the fixed value by night, by the sun's own working | one value below 7° | the same through the game's whole road, in June and December |
+
+New in `tests/test_sun.py`: the evening's twilight by her account at every minute of a day, two
+ships 600 miles apart served alike on one account; the page's whole road with the reckoning set
+wrong, by twilight, in rain and at noon in clear weather; the plane; and two crewed ships each by
+her own. **Planted, 14, each caught:** the twilight or the hidden sun from her true place; the
+night judged by her true sun; no fixed value; the account by day too; her latitude with the
+account's longitude; its longitude not from her start; the true place for the account; the plane's
+way made good; one sun for every hull; the colours at 4,000 m, at her rig, and only when she is
+known; and the roll as she floats.
+
+### The sails' keys
 
 **The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
 the deck knows by the name said (`lookout.sail_known_as`), and take a mark's or a person's name as

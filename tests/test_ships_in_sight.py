@@ -2,8 +2,9 @@
 
 Each sail the lookout has in sight is served where she truly lies from her, in her own axes,
 while she is seen; under a key of her own for the World, never her id (often her name); her
-name only as the lookout has made it out; her lines and flags within the pilot's distances; her
-night signals as she shows them, with neither their book nor their meaning; the nearest four.
+name only as the lookout has made it out, and her flags once he has made out her colours; her lines
+within the pilot's distance; her night signals as she shows them, with neither their book nor their
+meaning; the nearest four.
 One out of sight is not served, nor is her drawing.
 """
 
@@ -19,6 +20,7 @@ import pytest
 from freesail import units
 from freesail.api import queries, sail_keys, viewer_guns, viewer_ships
 from freesail.world.geo import bearing_and_distance, destination
+from freesail.world.ships import COLOURS_MADE_OUT_NM
 from freesail.world.signals import Hoist, vessel_locker
 from tests.test_brains import put, world_at
 from tests.test_view_geometry import NODE, ROOT, run_js
@@ -180,7 +182,7 @@ def test_a_ship_out_of_sight_is_not_served_nor_her_drawing():
     assert viewer_ships.graph_of(w, sail_keys.key_of(w, v.id)) is None
 
 
-def test_her_lines_and_flags_are_served_within_the_pilots_distances():
+def test_her_lines_are_served_within_the_pilots_distance():
     near, _ = _with_a_cutter(6.0)  # 1,111 m
     mid, _ = _with_a_cutter(18.0)  # 3,334 m
     far, _ = _with_a_cutter(30.0)  # 5,556 m
@@ -189,11 +191,33 @@ def test_her_lines_and_flags_are_served_within_the_pilots_distances():
     (n,), (m,), (f,) = (viewer_ships.ships(w) for w in (near, mid, far))
     assert n["range_m"] <= viewer_ships.LINES_M and n["snap"]["lines"]
     assert m["range_m"] > viewer_ships.LINES_M and m["snap"]["lines"] == []
-    assert m["range_m"] <= viewer_ships.FLAGS_M and m["snap"]["flags"]
-    assert f["range_m"] > viewer_ships.FLAGS_M
-    assert f["snap"]["flags"] == f["snap"]["hoists"] == f["snap"]["dressed"] == []
     # her sails and spars at every distance in sight
     assert all(x["snap"]["sails"] and x["snap"]["spars"] for x in (n, m, f))
+
+
+@pytest.mark.parametrize("cables", (18.0, 19.8, 30.0))
+def test_her_colours_are_served_when_the_lookout_has_made_them_out_and_not_before(cables):
+    """Her flags are in the page's answer when her nation is in her people's, and never sooner (the
+    lead's nudge 365): served within a distance of the view's own, 4,000 m, a cutter's colours were
+    on the page at 3,867 m while the lookout, who reads them at two miles, had "a cutter". So with
+    the plain eye at 3,334, 3,867 and 5,556 m; and once a glass has made them out they are served,
+    at whatever distance."""
+
+    def seen(w):
+        (s,), (item,) = viewer_ships.ships(w), w.readings.value("strangers")["items"]
+        flown = s["snap"]["flags"]
+        assert bool(flown) == (item["nation"] is not None) == (item["made_out"] >= 2), (s, item)
+        assert flown or s["snap"]["hoists"] == s["snap"]["dressed"] == []
+        return bool(flown), s["range_m"]
+
+    w, v = _with_a_cutter(cables)
+    w.run(60)
+    read, off = seen(w)
+    assert read == (off <= COLOURS_MADE_OUT_NM * units.NAUTICAL_MILE), off
+    w.submit("the glass on the sail")
+    w.run(120)
+    read, off = seen(w)
+    assert read, off
 
 
 def test_her_night_signals_are_served_as_she_shows_them_with_no_book_meaning_or_key():
@@ -315,7 +339,7 @@ def test_her_shot_holes_are_served_only_within_the_near_band():
         w.run(60)
         snap = {"damage": {"holes": [{"at": [1.0, 2.0, 3.0], "plugged": False}]}, "guns": []}
         ship = viewer_ships._copies(w).ship_of(v)
-        seen = viewer_ships._seen(w, ship, snap, (6.0 if near else 18.0) * 185.2)
+        seen = viewer_ships._seen(w, ship, snap, (6.0 if near else 18.0) * 185.2, 2)
         assert bool(seen["damage"]["holes"]) is near
 
 
@@ -408,17 +432,27 @@ def test_a_brig_of_war_and_a_merchant_brig_are_served_alike_but_for_what_an_eye_
     assert "part.guns.x_m" in apart  # she has eighteen guns to draw, and the other four
 
 
-def test_her_roll_is_served_as_an_eye_times_it():
+def test_her_roll_is_served_as_an_eye_times_it_and_as_she_was_built():
     """Her roll's period to the hundredth gave back the stability her drawing leaves out (the
-    period goes as her beam over the root of it); an eye with a watch has it to the half second."""
+    period goes as her beam over the root of it); an eye with a watch has it to the half second.
+    And it is worked from her file's own stability: with water loose in her she rolls slower, and
+    half a centimetre of it lost turned the frigate's half second (the lead's nudge 365)."""
     from freesail.physics.motion import Particulars
 
     w, v = _with_a_cutter(6.0)
     w.run(60)
     (s,) = viewer_ships.ships(w)
-    true = Particulars.of(v.crew.ship).roll_period_s
+    hull = v.crew.ship.hull
+    dry = Particulars.of(v.crew.ship).roll_period_s
+    assert hull.free_surface_m == 0.0
     assert s["roll_period_s"] * 2 == int(s["roll_period_s"] * 2)
-    assert abs(s["roll_period_s"] - true) <= 0.25
+    assert abs(s["roll_period_s"] - dry) <= 0.25
+    v.crew.water.state.tons = 20.0
+    w.run(60)
+    wet = Particulars.of(v.crew.ship).roll_period_s
+    assert hull.free_surface_m > 0.0 and wet > dry + 0.5, (dry, wet)  # she is far gone
+    (flooded,) = viewer_ships.ships(w)
+    assert flooded["roll_period_s"] == s["roll_period_s"]
 
 
 # One of each rig's cut and each profile's keys; every file of them is the slow tier's
