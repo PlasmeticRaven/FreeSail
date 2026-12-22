@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 13:22 UTC (The brigs lying a-try: your pick taken, the reefed foresail to 45 knots with no word of the gusts; the whole table restated for the builder; the warning stays for three-masted ships a-try above 40 unless figures take it off.) Nudge number: 374.
+Latest note: 2026-12-22, 13:25 UTC (All taken: the warning stays, the reef stays at 34, the hermaphrodite brig goes with the fore-and-afters; ruled: with her foresail already set lying a-try she is told 'fill away'.) Nudge number: 375.
