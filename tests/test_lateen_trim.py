@@ -226,7 +226,8 @@ def _hauled_in_hand(w) -> list:
 def test_x9_the_watchs_haul_gives_way_to_an_order(order):
     """The haul is the watch's own tending (carried fault 108's kind): an order given while the
     sheets are coming in begins at once, and a course given her ends it. Before it gave way, `tack
-    ship` waited 44 seconds in the tartane and 150 in the xebec, in fifteen knots."""
+    ship` waited 44 seconds in the tartane and 150 in the xebec, in fifteen knots. Behind a sail
+    being taken in the watch goes on with the other sheets, as hands come free for them."""
     w = _under_plain_sail("tartane", 12.0)
     _lies(w, "trim sails", 300)
     w.submit("full and by")
@@ -238,8 +239,11 @@ def test_x9_the_watchs_haul_gives_way_to_an_order(order):
     assert _hauled_in_hand(w)
     assert w.submit(order).kind in ("order.accepted", "helm.order")
     run(w, 3)
-    assert not _hauled_in_hand(w)
-    assert not [i for i in w.ship.extra["evolutions"].instances if i.waiting]
+    others = {"mizzen.lateen", "jib"} if order.startswith("take in") else set()
+    assert {i.subject_id for i in _hauled_in_hand(w)} <= others
+    given = [i for i in w.ship.extra["evolutions"].instances if i not in _hauled_in_hand(w)]
+    assert not [i for i in given if i.waiting]
+    assert not others or [i.subject_id for i in given] == ["main.lateen"]
 
 
 # ---------------------------------------------------------------------------
