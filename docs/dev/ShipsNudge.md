@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 09:02 UTC (The follow-up 1945f697 staged, its rows pass on my stage, my reader passes the two mended tests by name; merges when run 51015476967 is green and read; the tartane's line is carried fault 218; hands aloft tiring at the deck's rate is carried fault 219, after the gate, as you pick.) Nudge number: 349.
+Latest note: 2026-12-22, 12:22 UTC (The demonstrations (9867d80c) and the headland search (834c1245) are on the trunk; a small settings mend on step 9's branch before the cut (an unknown section ignored with a word and written back at a keep, never dropped; carried fault 234); step 9's game-side reader passes with findings and its four shoulds are taken.) Nudge number: 365.

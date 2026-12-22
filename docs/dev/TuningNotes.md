@@ -6749,8 +6749,8 @@ and the primer's chapter 21.
   pressed cask; the Britannica's figure reads as a misprint and is not used.)
 - **The Breton sardine**: no period page reached. The Musée de la Pêche at Concarneau's
   text (read 2026-10-17 at artsandculture.google.com) gives the undecked boats, the half of
-  France's catch in the eighteenth century, and the fish "first fished using roe (salted
-  cod eggs) with different types of nets"; Duhamel du Monceau's *Traité des pêches* and
+  France's catch in the eighteenth century, and the salted cod's roe and the nets the fish
+  were taken with; Duhamel du Monceau's *Traité des pêches* and
   Robin's *Pêcheurs bretons sous l'Ancien régime* are the sources to read next. The
   sardine's season (June to October) and its by-day drift are judgement on that.
 - **Not reached**: a period figure for any boat's catch by the hour or the night, for the
@@ -31570,8 +31570,8 @@ Brest, tome 1 (2014), p. 28: "En situation de vive eau, ils dépassent 4 nœuds 
 from the Goulet east-north-east, the greater part bending south for the centre and the
 south-east toward the Aulne, the ebb almost uniform toward the Goulet; p. 35, above 4 knots at
 the pointe des Espagnols at coefficient 85, the flood's axis toward the île Ronde still above
-2; and the FVA's Livret Naviguide voile-aviron 50, Rade de Brest (2019), p. 3: "les courants ne
-dépassent dans la rade que rarement, et localement, les 2 nœuds". The neaps, the axis and the
+2 (a boating booklet read beside it agreed; its sentence was taken out on 2026-12-22, as no
+figure rested on it: docs/gates/README.md, point 7). The neaps, the axis and the
 hour are judgement; the book's figures in the period's form are judgement throughout as the
 Goulet's are (`test_tide` ties a book's rates to a period source), its source naming the
 modern rate and saying that the hydrographic service's atlas of the roads (SHOM) was not read.
@@ -47194,4 +47194,9 @@ These are for the lead's reader to pass.
 - **The work-round named:** `tests/test_ports.py`'s wait now says it is a work-round of carried fault 138.
 - **Carried, the remainder of fault 135** (report, section 10): a far body lying in her port, bound for it, whose brain sets her departure to it. Both roads were tried and failed: one less safe than the trunk, one unmaking the take-up tests' world.
 - **No pinned day or passage moved.**
+
+**The follow-up (the lead's lists of 21 December, 21:26 to 21:59 UTC; report `docs/design/Report-Package134-InPort-FollowUp.md`):**
+- **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
+- **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
+- **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
 
