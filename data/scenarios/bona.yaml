@@ -1,9 +1,10 @@
-# A DEMONSTRATION OF THE REGION, not a finished scenario: left to her own orders, she may not
-# arrive. Made to prove the region; to be made again from a plain intent when the planner's new
-# design is built (the owner's word, 22 December 2026).
+# A DEMONSTRATION OF THE REGION, not a finished scenario. Made to prove the region; to be
+# made again from a plain intent when the planner's new design is built (the owner's word,
+# 22 December 2026). By her own orders at seed 7 she anchors under the Fort Genois: held by
+# truth 7-519 (tests/test_known_truths.py).
 #
 # FreeSail: the Sardinian sea, Port Mahon to the corn of Bona (package 104). A free passage of
-# the block's water, not a gate's and not pinned: the frigate weighs from the anchorage off
+# the block's water, not a gate's: the frigate weighs from the anchorage off
 # the mouth of Port Mahon, rounds the Isla del Aire, and crosses the open sea between
 # Minorca and Sardinia south-south-eastward to the Barbary shore, makes Cape de Garde (like
 # an island from the west, Berard 1837, p. 130) and anchors under the Fort Genois in
@@ -30,7 +31,7 @@
 # easterly (Berard 1837, p. 66: east winds from May to September), which takes her into the
 # gulf of Bona; JUDGEMENT), so that the passage is the same on every machine; the sea and the motion
 # are kept. Its figures at seed 7 are in docs/dev/TuningNotes.md (package 104), measured
-# once: not a gate's, not pinned.
+# once and not pinned, but for what truth 7-519 holds.
 
 name: The Sardinian sea, Port Mahon to the corn of Bona
 seed: 7

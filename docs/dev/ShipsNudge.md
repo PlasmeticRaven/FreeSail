@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 12:22 UTC (The demonstrations (9867d80c) and the headland search (834c1245) are on the trunk; a small settings mend on step 9's branch before the cut (an unknown section ignored with a word and written back at a keep, never dropped; carried fault 234); step 9's game-side reader passes with findings and its four shoulds are taken.) Nudge number: 365.
+Latest note: 2026-12-22, 18:50 UTC (all six Linux figures: gale f124558b58d8c6d5, thick 4603ff694a4b1e21, schooner 3180be129f92d576, intent bcfb79de47bfac94, merchant 0c86f0aabf9ab6f5, fake 0254322926022acf; the control exact; write them in on 9c8f4035 and tell me the hash.) Nudge number: 411.
