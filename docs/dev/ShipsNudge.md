@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 00:58 UTC (YOUR ROUTING OF NUDGE 306 STANDS. The mizen left last was the lead's own ruling of nudges 180 and 182, made without sailing it: AMENDED: reduce sail never takes in the sail a ship bears away under while any sail abaft it stands; for a ship of whole lateens her main first, then her mizen, her fore lateen last. The order: the follow-up named; the xebec takes it in and is named again; X-9 takes her in.) Nudge number: 307.
+Latest note: 2026-12-22, 01:17 UTC (THE XEBEC'S ANCHORING MEND a51b4d6a IS TAKEN as you pick it, read when she is named again. THE DRAGGING IN 30 KNOTS is carried fault 182, every ship's, with package 134's cable step: say it in her section 15 with your table and what serves a player today. THE TARTANE: two masts, the lead's slip; her mizen first, her main lateen last.) Nudge number: 308.
