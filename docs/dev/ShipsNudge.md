@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 19:06 UTC (for the view's builder: the far cells of S-1 are the banks of the rivers the chart cut; its builder's counts by river; hold the mend's test to the rivers by name. The GO of nudge 412 stands.) Nudge number: 413.
+Latest note: 2026-12-22, 19:20 UTC (d9171797 and X-9 on it at c3448fdb taken and staged; the second run not started; X-9's second reader out; the seat's first lines read, the whole account awaited.) Nudge number: 414.
