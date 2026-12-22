@@ -738,3 +738,27 @@ Only the part from Trinity House's page is given; what the entries take from Fad
 - **The wider fast-tier run of every file that reads what changed wasn't finished here.** I stopped it, as it was on an older tree and mostly sailing. The check in the cloud runs the whole fast tier on this hash.
 - **The trunk has gained only notes since `9aedaa4b`** (nudges 361 to 363), so I haven't merged it again.
 - Lint and format are clean over the whole tree.
+
+## 2026-12-22, after nudge 368: `efe5e437` is named, its check green on both systems; one of the downloads' four jobs never started
+
+**`efe5e43710e956a7d55968c3d19e53bdc1eae68b` is named.** Run 51048144082 (checks 2347), each job read:
+
+| System | Shard 0 | Shard 1 | Shard 2 |
+|---|---|---|---|
+| Linux | 3,371 passed, 16 skipped | 3,616 passed, 7 skipped, 1 expected failure | 4,125 passed, 15 skipped |
+| Windows | 3,371 passed, 16 skipped | 3,615 passed, 8 skipped, 1 expected failure | 4,123 passed, 17 skipped |
+
+Every skip is of a known kind: no browser on the runner, the hulls' base commit not in the clone, and on Windows the downloads' three. The browser tests ran here with Chromium, none skipped.
+
+**The downloads' run (51048119994, number 129) is marked a failure, and it isn't the code's.** Both downloads were built, and the smoke tests on Windows and on a Mac with Intel passed. The one on a Mac with Apple silicon never started: after an hour GitHub gave up, with "The job was not acquired by Runner of type hosted even after multiple attempts". So `efe5e437` has no smoke test on that kind of Mac. I haven't started it again, as that workflow isn't started by hand. The follow-up changes `tools/bundle.py`, so its push runs all four again.
+
+### The follow-up: all five points of nudge 368 are built, and wait for `efe5e437` to be on the trunk
+
+It is one hash with the demonstrations' five, pushed once. Its report will be in `Report-Demonstrations.md`. **Two passages a player reads are changed, the same in the tab and the notice. I show them now, so that you can change them before the push:**
+
+| | Old (`efe5e437`) | New |
+|---|---|---|
+| Jersey | "present-day pages whose own terms do not grant reuse, or could not be read" | "present-day pages whose own terms do not grant reuse, could not be read, or are not clear" |
+| Ifremer | "Ifremer and Figaro Nautisme (the Fromveur's stream)" | "Ifremer (the Fromveur's stream and, through the park's report named below, the way the flood runs in the Rade de Brest), Figaro Nautisme (the Fromveur's stream)" |
+
+The Rade's rate is the park's own, and only the way of its flood is from the study of 1996 that the report cites. So the tab says which. If I hear nothing before the push, they go in as they stand here.
