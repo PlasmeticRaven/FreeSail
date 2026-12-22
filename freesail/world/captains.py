@@ -806,7 +806,7 @@ WAY_BEARINGS = 16
 # ...and the marks tried for a way round the land where no headland or track gives one, by
 # their distance from the leg's two ends (judgement; `Planner._way_round`)
 ROUND_RINGS_NM = (2.0, 4.0, 7.0, 12.0, 20.0)
-ROUND_LINES = 2000  # and no more lines read for one leg than so many (its time, not its reach)
+ROUND_LINES = 5000  # and no more lines read for one leg than so many (its time, not its reach)
 WAY_FAR_NM = 8.0  # the second read of the sea room about a mark (judgement: three leagues)
 # The berth given a mark sailed by: five miles (Norie 1805 and the Channel pilots give
 # Ushant "a berth of two or three leagues"; the planner's offing of a league is a headland's
