@@ -7013,6 +7013,12 @@ The wind is the mean, rounded to the knot as it is spoken. The orders she is tol
 
 ## X-9 is pushed for its reader, and not named yet: `6e95983b` on `claude/pkg-90-lateen-trim`, the xebec's head `d10c969b` and the words' `21d38e8c` in, the trunk `cd581d1c` merged last (carried faults 160, 188, 197, 209, 214 and 217) (2026-12-22, 17:25 UTC)
 
+**X-9 is now at `b93e4b04` on the same branch,** the xebec's `11b9f969` taken in, and by it the words' `3978faf4` and the trunk `7c9a19eb`. What this section says holds for it, and the reading of `6e95983b` need not be begun again: its own code differs from `6e95983b` by one commit, `786660e1`. For that alone, `git show 786660e1`; for X-9 whole, on the xebec's head:
+
+    git diff 11b9f969 b93e4b04 -- . ':!docs/dev/M7-WorkPackages.md' ':!docs/dev/CarriedForward-M7.md' ':!docs/dev/ShipsNudge.md'
+
+**`786660e1`, the tack refused for want of way (nudge 405).** A phrase, so it is in: "She has not way enough on her to stay: 1.9 kn through the water; 'wear ship' brings her round." It is said to the six files that carry whole lateens, with headway on, and where the wear's own file would take the order (half a knot). It is not said to one going astern: there the wear is taken and failed the merchant xebec 4 times of 4, and she has X-9's own line, which names an order. `STAY_MIN_KN` and the two knots of `tack.yaml` are not touched. The figures of the trial, 3 to 9 knots, and the runs on this code are added below as they end.
+
 **It is named when the runs in the table at the end are done.** They run on this code; the reader need not wait for them. If one finds a fault, the mend is a small commit on top, and is said here.
 
 **For X-9's reader, first:**
