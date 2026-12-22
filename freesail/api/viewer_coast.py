@@ -142,6 +142,15 @@ def _read_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...
         return w.heights, w.land, w.built
     heights = np.asarray(layer.window(r0, r1, c0, c1), dtype=np.float32)
     land = _land_of_the_chart(chart, level, r0, r1, c0, c1)
+    missed = np.isfinite(heights) & ~land
+    if missed.any():
+        # a rock smaller than a cell may lie clear of the cell's centre, and the layer holds a
+        # height for it: land too (the Pierre Blanche, 70 m by 45, was open sea from beyond the
+        # near ring; the lead's nudge 394). Where no finer cell within it stands as high as that
+        # height, its own ground is asked against the tide, as of all ground that covers
+        land |= missed
+        covers = missed & (_highest_within(chart, level, r0, r1, c0, c1) < heights)
+        heights = np.where(covers, np.float32(np.nan), heights)
     rows = (np.arange(r0, r1) + layer.offset) * layer.step_sec / 3600.0 - 90.0
     cols = (np.arange(c0, c1) + layer.offset) * layer.step_sec / 3600.0 - 180.0
     built = np.zeros((BLOCK, BLOCK), dtype=bool)
@@ -185,6 +194,19 @@ def _land_of_the_chart(chart: Any, level: Any, r0: int, r1: int, c0: int, c1: in
             e = np.where(np.isnan(e), one, e)
         found = np.where(np.isnan(found), e, found)
     return found >= 0.0  # NaN, where no level knows, is no land
+
+
+def _highest_within(chart: Any, level: Any, r0: int, r1: int, c0: int, c1: int) -> np.ndarray:
+    """The highest ground that the chart's finer levels hold within each cell of a level's window,
+    in metres; -inf where they hold none."""
+    top = np.full((r1 - r0, c1 - c0), -np.inf)
+    for lv in (x for x in chart.levels if x.cell_sec < level.cell_sec):
+        k = round(level.cell_sec / lv.cell_sec)
+        held = _elevations(lv, r0 * k, r1 * k, c0 * k, c1 * k)
+        if held is not None:
+            known = np.where(np.isnan(held), -np.inf, held).reshape(r1 - r0, k, c1 - c0, k)
+            top = np.maximum(top, known.max(axis=(1, 3)))
+    return top
 
 
 def _far(north: np.ndarray, east: np.ndarray) -> np.ndarray:

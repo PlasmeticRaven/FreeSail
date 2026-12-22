@@ -26,7 +26,7 @@ import pytest
 from freesail.api import viewer_coast as V
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
-from freesail.world.geo import Position, bearing_and_distance
+from freesail.world.geo import Position, bearing_and_distance, destination
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT_PIECE = ROOT / "tests" / "fixtures" / "coast-cartagena-pilot.json"
@@ -316,6 +316,81 @@ def test_land_raised_in_the_finer_level_alone_is_never_open_sea(monkeypatch):
     chart = _chart_of_its_own("channel-west", load_manifest())
     _raised(chart, lat, lon, half=0.0012, height_m=7.1)
     assert island(_rings(V.coast_from(chart, *own, 0.0, V.COAST_REACH_M, 0))) == []
+
+
+# the four marks a ship steers by through the channel of Bas: three above every tide, and one that
+# covers (its head is dry five metres above the datum)
+ABOVE_EVERY_TIDE = ("grand-chateau-aux-anglois", "ile-verte-roscoff", "pierre-blanche-bas")
+COVERS = "roche-piguet"
+
+
+def _of_the_mark(served: dict, own: Position, at: Position) -> tuple[float, int, float]:
+    """What is served of a mark at its place: the cell of the ring it is in, and the kind and the
+    height of the highest cell drawn within a cell of it (NONE and nought where none is)."""
+    for ring in _rings(served):
+        ij = _cell(ring, *_offset(own, at))
+        if ij is None or ring["inside"][ij]:
+            continue
+        about = tuple(slice(max(x - 1, 0), x + 2) for x in ij)
+        h = np.where(ring["kind"][about] == V.NONE, 0.0, ring["h"][about])
+        top = np.unravel_index(h.argmax(), h.shape)
+        return ring["cell_m"], int(ring["kind"][about][top]), float(h[top])
+    raise AssertionError("no ring has the mark's place")
+
+
+@pytest.mark.parametrize(
+    ("miles", "cells_m"),
+    [(2.0, {100.0}), (1.0, {25.0, 100.0}), (0.3, {25.0})],  # at a mile the rings' edge is by them
+    ids=["two miles", "a mile", "close to"],
+)
+def test_the_marks_of_the_channel_of_bas_are_drawn_near_and_far(miles, cells_m):
+    """The owner takes his ship through the channel of Bas by eye, by four marks. With the English
+    Castle on 088, at two miles, at a mile and close to, the Castle, the Isle Verte and the Pierre
+    Blanche are drawn as land at the highest tide there is there, 9.33 m; the Roche Piguet is drawn
+    when it is dry, and is open water when it covers. So for each of four origins of the grids,
+    which the salt draws one for each game. (The Pierre Blanche, 70 m by 45, fell clear of the 3"
+    cells' centres, and was open sea from two kilometres and beyond.)"""
+    from freesail.world.chart import load_chart
+    from freesail.world.regimes import tide_span
+    from freesail.world.tide import load_tide
+
+    chart = load_chart("channel-west")
+    marks = {m: chart.features[m].position for m in (*ABOVE_EVERY_TIDE, COVERS)}
+    _low, highest = tide_span(load_tide(), marks[COVERS])
+    assert 9.3 < highest < 9.35
+    own = destination(marks[ABOVE_EVERY_TIDE[0]], 268.0, miles * 1852.0)
+    for k in range(4):  # half the 50 m between the middle ring's samples, each way
+        ground = V.Ground(48.75, 25.0 * (k % 2), 25.0 * (k // 2))
+        for tide in (4.0, highest):
+            served = V.coast_from(chart, own.lat_deg, own.lon_deg, tide, 7000.0, 0, ground)
+            seen = {m: _of_the_mark(served, own, at) for m, at in marks.items()}
+            assert {cell for cell, _, _ in seen.values()} <= cells_m
+            for m in ABOVE_EVERY_TIDE:
+                assert seen[m][1] in (V.BUILT, V.BETWEEN_TIDES) and seen[m][2] > highest, (m, seen)
+            assert seen[ABOVE_EVERY_TIDE[0]][2] > 15.0, seen  # the Castle stands high from afar too
+            covered = tide == highest
+            assert seen[COVERS][1] == (V.NONE if covered else V.BETWEEN_TIDES), (tide, seen)
+            assert covered or seen[COVERS][2] > tide, seen
+
+
+def test_ground_that_covers_is_drawn_by_the_tide_and_not_by_the_height_a_far_cell_holds():
+    """By Falmouth the 3" layer holds 6.2 m where the harbour's finer cells have 1.6 m at their
+    highest: ground that covers. It is drawn when it is dry, at its own height, and is open water
+    at the highest tide, to a ship three kilometres off as to one close by."""
+    from freesail.world.chart import load_chart
+
+    chart = load_chart("channel-west")
+    at = Position(50.15708, -5.01458)
+    r, c = int((at.lat_deg + 90.0) * 1200.0), int((at.lon_deg + 180.0) * 1200.0)
+    held = V._layer(chart, "2").window(r, r + 1, c, c + 1)[0, 0]
+    assert held == pytest.approx(6.2, abs=0.05) and chart.elevation_at(at) < 0.0
+    for off_m, cell_m in ((800.0, 25.0), (3000.0, 100.0)):
+        own = destination(at, 200.0, off_m)
+        for tide, kind, height in ((1.0, V.BETWEEN_TIDES, 1.6), (5.8, V.NONE, 0.0)):
+            served = V.coast_from(chart, own.lat_deg, own.lon_deg, tide, 7000.0, 0)
+            ring = next(x for x in _rings(served) if x["cell_m"] == cell_m)
+            ij = _cell(ring, *_offset(own, at))
+            assert (ring["kind"][ij], ring["h"][ij]) == (kind, pytest.approx(height)), (off_m, tide)
 
 
 def _chart_of_its_own(region: str, manifest: dict):
