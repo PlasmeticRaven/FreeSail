@@ -180,6 +180,73 @@ def test_a_fault_in_the_coasts_reading_leaves_the_picture_and_never_raises(monke
     assert fault == "the coast could not be read: ValueError: list.remove(x): x not in list"
 
 
+@pytest.mark.parametrize(
+    "module, reading, gl",
+    [
+        ("freesail.api.queries", "snapshot", False),
+        ("freesail.api.viewer_ships", "graph_of", True),
+        ("freesail.api.viewer_coast", "what_is_asked", True),
+    ],
+)
+def test_no_reading_of_a_picture_ends_the_clock(module, reading, gl, monkeypatch, capsys):
+    """Step 9's reader: the coast's reading was guarded and the others were not. A seat the driver
+    keeps asks the ship's view within the clock's tick, and each thing the picture reads there
+    raises a fault: the seat is told in words that there is no picture, the clock goes on, and the
+    fault is kept for the owner and said once."""
+    import importlib
+    import threading
+    import time
+
+    from freesail.agents import tools
+    from freesail.ui.server import PICTURES, Driver, create_app
+
+    w = _world(12)
+    off = destination(w.position, 200.0, 4 * units.CABLE)
+    put(w, "merchant brig", "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE)
+    w.run(60)
+    d = Driver(w)
+    painter = create_app(d, canvas=_Kept(), picture=PICTURES[1] if gl else PICTURES[0])
+    painter = painter.state.painter
+    assert painter.gl is gl
+
+    whole = getattr(importlib.import_module(module), reading)
+    asking = threading.Event()  # the picture's own reading, and not the page's snapshots
+
+    def broken(*asked, **kw):
+        if asking.is_set():
+            raise RuntimeError("dictionary changed size during iteration")
+        return whole(*asked, **kw)
+
+    monkeypatch.setattr(importlib.import_module(module), reading, broken)
+    told: list[str] = []
+    died: list[str] = []
+    after = threading.Event()
+    tick = w.tick
+
+    def sampled():
+        tick()
+        if len(told) < 2:
+            asking.set()
+            told.append(str(tools.call(w, "captain", "ship_view", {"facing": "90"})))
+            asking.clear()
+        else:
+            after.set()
+
+    monkeypatch.setattr(w, "tick", sampled)
+    monkeypatch.setattr(threading, "excepthook", lambda a: died.append(repr(a.exc_value)))
+    d.running = True
+    d.start()
+    try:
+        assert after.wait(60.0), (told, died)
+        time.sleep(0.05)
+        assert not died and d._thread.is_alive()
+    finally:
+        d.stop()
+    assert len(told) == 2 and all("by a fault in the game" in t for t in told), told
+    assert painter.last_fault == "RuntimeError: dictionary changed size during iteration"
+    assert capsys.readouterr().err.count("A picture could not be made") == 1
+
+
 # ---------------------------------------------------------------------------
 # The same state, the same picture; the floors; the budget
 # ---------------------------------------------------------------------------

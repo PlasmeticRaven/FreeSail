@@ -37,6 +37,7 @@ import json
 import os
 import queue
 import secrets
+import sys
 import threading
 import time
 import weakref
@@ -117,6 +118,10 @@ CHANNELS: tuple[tuple[str, str], ...] = (
 )
 
 
+# what a seat is told where a fault of the game's own kept its picture from being made
+FAULT_WORDS = "The picture could not be made, by a fault in the game and not in what was asked"
+
+
 class Painter:
     """The server's painter (`pictures.SeatPainter`): a picture drawn from the asking seat's own
     hull by its canvas, and kept under the seat."""
@@ -135,6 +140,8 @@ class Painter:
         self._records: OrderedDict[str, dict[str, Any]] = OrderedDict()
         # each World's chart key: the canvas is sent a game's chart once
         self._charts: weakref.WeakKeyDictionary[Any, str] = weakref.WeakKeyDictionary()
+        # the last fault met in making a picture, for the owner and a developer (`paint_for`)
+        self.last_fault = ""
 
     def _chart_key(self, world: Any) -> str:
         with self._lock:
@@ -148,7 +155,25 @@ class Painter:
     ) -> Any:
         """The seat's own picture of `view`, or the words why there is none. Called in the
         tool's thread with the World's lock held: her data are read here, and the canvas only
-        draws them."""
+        draws them.
+
+        A seat of the driver's own is sampled within the clock's tick, so that a fault raised
+        here would end the clock and the game with it, whichever reading met it: her snapshot,
+        a ship in sight's drawing, the coast's asking or the chart (step 9's reader; the lead's
+        nudge 294). Whatever it is, the seat is told in words that there is no picture, and
+        `last_fault` keeps it for the owner, said once on the server's own window."""
+        try:
+            return self._paint_for(world, seat, view, facing, stamp, span)
+        except Exception as e:  # noqa: BLE001 - kept for the owner; no reading may end the clock
+            fault = f"{type(e).__name__}: {e}"[:500]
+            if fault != self.last_fault:
+                print(f"A picture could not be made: {fault}", file=sys.stderr, flush=True)
+            self.last_fault = fault
+            return FAULT_WORDS
+
+    def _paint_for(
+        self, world: Any, seat: Any, view: str, facing: str, stamp: str, span: str
+    ) -> Any:
         from freesail.agents import pictures as P
         from freesail.api import queries, viewer_coast, viewer_ships
         from freesail.ui.server import ship_drawing
@@ -259,17 +284,16 @@ class Painter:
 
 
 def _coast_read(asked: tuple[Any, ...] | None) -> tuple[dict[str, Any] | None, str]:
-    """The coast for a picture, and the fault that kept it out, or "". A seat of the driver's own
-    samples within the clock's tick, so that a fault in this reading would end the clock and the
-    game with it (the lead's nudge 294: no ask may be able to): the picture is drawn without her
-    coast, and its record keeps the fault for the owner."""
+    """The coast for a picture, and the fault that kept it out, or "": the picture is drawn
+    without her coast, and its record keeps the fault for the owner (`Painter.paint_for`; the
+    lead's nudge 294)."""
     from freesail.api import viewer_coast
 
     if asked is None:
         return None, ""
     try:
         return viewer_coast.coast_from(*asked), ""
-    except Exception as e:  # noqa: BLE001 - kept for the owner; no reading may end the clock
+    except Exception as e:  # noqa: BLE001 - kept for the owner; the picture drawn without it
         return None, f"the coast could not be read: {type(e).__name__}: {e}"[:500]
 
 
