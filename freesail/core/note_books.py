@@ -12,11 +12,13 @@ by the ship it was begun aboard ("of") and its station. A replay writes it there
 **An older save** has neither, and two things in it say whose a note was. It holds the
 journals themselves, each ship's by her stations: words that one of them alone holds are in
 that one. And the act a note was in: a station's act ends with its state, under the name and
-the ship it had then (`OldNotes._closed_by`), though a note written out of turn has none and
-the next act may be another's. A note goes to who the act says, so long as nothing in the
-save says otherwise: never into a journal known to be another's, nor into one the save has
-whole and without it. Where whose it is cannot be known the note is left out, never given to
-who was nearest, and the loader says how many were.
+the the ship it had then (`OldNotes._closed_by`). A note written out of turn has no state after
+it and the next act may be another's: the save's transcripts, which have the words each
+station's model wrote and when, say whose it was. A note goes to who the act says, so long as
+nothing in the save says otherwise: never into a journal known to be another's, nor into one
+the save has whole and without it (one put there before that is known is taken out again).
+Where whose it is cannot be known the note is left out, never given to who was nearest, and
+the loader says how many were.
 """
 
 from __future__ import annotations
@@ -28,6 +30,8 @@ from typing import Any
 
 from freesail.agents.journal import Journal, journal_of
 from freesail.world.hulls import world_of
+
+DIRECTOR = "director"  # the log every station's prose stands in as well
 
 __all__ = ["OldNotes", "journal_key", "journal_of_note"]
 
@@ -50,6 +54,7 @@ def journal_key(world: Any, journal: Any) -> Key | None:
 def _by_key(world: Any, key: Key, station: str) -> Any:
     """The journal of a key, begun where the replay has none yet; None for a ship it has
     not."""
+    from freesail.agents.harness import harnesses_of
     from freesail.core import acts
 
     game = world_of(world)
@@ -62,6 +67,18 @@ def _by_key(world: Any, key: Key, station: str) -> Any:
         return books[key[0]]
     hull = acts.hull_by_act_id(world, key[0])
     if hull is None:
+        return None
+    # nobody's journal: its station may be a named man's by now, and the journal under its name
+    # his (the lead's reader's first must); a harness that began it writes in it still
+    persons = list((getattr(game, "person_journals", None) or {}).values())
+    lying = hull.agent_journals.get(key[1])
+    kept = [h.journal for _aboard, h in harnesses_of(game) if getattr(h, "journal", None)]
+    for journal in [lying, *kept]:
+        if journal is None or any(journal is book for book in persons):
+            continue
+        if (journal.hull, journal.station) == key:
+            return journal
+    if lying is not None and any(lying is book for book in persons):
         return None
     if key[1] not in hull.agent_journals:
         hull.agent_journals[key[1]] = Journal(key[1], key[0])
@@ -87,6 +104,7 @@ class OldNotes:
 
     def __init__(self, data: dict[str, Any], station_acts: list[dict[str, Any]]):
         self._acts = station_acts
+        self._told = _told(data)
         # the save's journals, each with the names it is under: (the ship's id as an act has
         # it, the station's name)
         self.names: list[set[tuple[str, str]]] = []
@@ -222,7 +240,23 @@ class OldNotes:
 
     def _closed_by(self, at: int) -> str:
         """The station whose act a note was in: the next that did anything else aboard that
-        ship in that tick (an act ends with its station's state); "" for none."""
+        ship in that tick (an act ends with its station's state); "" for none. A note out of
+        turn has no state after it, and the next to act may be another: where the save's
+        transcripts have the note's words at that tick, it is one of theirs or nobody's."""
+        note = self._acts[at]
+        next_to_act = self._next_to_act(at)
+        d, ship = note["note"], str(note.get("ship") or "")
+        told = self._told.get((int(note.get("tick") or 0), _words(d.get("text"))))
+        if not told or note.get("station") == DIRECTOR or (ship, next_to_act) in told:
+            return next_to_act
+        # a man is in the save under the name he has at its end: at home, or as a visitor
+        base = {(s, (_visitor(name) or (name,))[0]) for s, name in told}
+        if (_visitor(next_to_act) or (next_to_act,))[0] in {name for _s, name in base}:
+            return next_to_act
+        here = {name for s, name in told if s == ship}
+        return here.pop() if len(told) == len(here) == 1 else ""
+
+    def _next_to_act(self, at: int) -> str:
         note = self._acts[at]
         for a in islice(self._acts, at + 1, None):
             if a.get("tick") != note.get("tick"):
@@ -252,8 +286,26 @@ class OldNotes:
                 continue
             if which is not None:
                 settled[which] = journal
+                self._taken_out(world, journal, which)
+            else:
+                placed = world_of(world).__dict__.setdefault("_notes_placed", [])
+                placed.append((journal, _sig(entry.get("tick"), entry["note"])))
             return journal
         return None
+
+    def _taken_out(self, world: Any, journal: Any, which: int) -> None:
+        """A journal found to be one of the save's, which has it whole: a note given to it
+        before by the act alone, and not in the save's, was another's (the lead's ruling of 22
+        December 2026). It is taken out, and counted with those left out."""
+        game = world_of(world).__dict__
+        for book, sig in game.get("_notes_placed") or []:
+            if book is not journal or sig in self.holds[which]:
+                continue
+            for n, e in enumerate(book.entries):
+                if _sig(e.tick, {"kind": e.kind, "text": e.text, "by": e.by}) == sig:
+                    del book.entries[n]
+                    game["_notes_left"] = int(game.get("_notes_left") or 0) + 1
+                    break
 
     def _may_be(self, world: Any, entry: dict[str, Any], at: int, which: int | None) -> Any:
         """The replay's journals a note may be in, the likeliest first: of who has a name its
@@ -356,6 +408,33 @@ def _visitor(name: str) -> tuple[str, str, str] | None:
     from freesail.core import acts
 
     return acts.visitor_parts(name)
+
+
+def _words(text: Any) -> str:
+    return " ".join(str(text or "").split())  # as a journal keeps them
+
+
+def _told(data: dict[str, Any]) -> dict[tuple[int, str], set[tuple[str, str]]]:
+    """Who wrote what, by the save's transcripts: a note's tick and words, and the stations
+    (the ship's id as an act has it, the name) whose replies or doors have them."""
+    out: dict[tuple[int, str], set[tuple[str, str]]] = {}
+    for ship, block in [("", data)] + [
+        (str(b.get("id") or ""), b) for b in data.get("hulls") or []
+    ]:
+        for record in block.get("agents") or []:
+            name = str((record.get("station") or {}).get("name") or "")
+            for e in record.get("transcript") or []:
+                reply = e.get("reply") or {}
+                said = [reply.get("text")]
+                said += [
+                    (c.get("args") or {}).get("note")
+                    for c in reply.get("calls") or []
+                    if c.get("name") == "journal"
+                ]
+                said += [e.get("reason")] if e.get("door") == "journal" else []
+                for text in filter(None, map(_words, said)):
+                    out.setdefault((int(e.get("tick") or 0), text), set()).add((ship, name))
+    return out
 
 
 def _sig(tick: Any, e: dict[str, Any]) -> tuple[Any, ...]:

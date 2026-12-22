@@ -392,7 +392,7 @@ def _not_held(world: Any, entry: dict[str, Any], station: str) -> bool:
             and r["tick"] <= tick
             and re.search(rf"\b{re.escape(aboard)}\b", str(r["order"]).lower())
         ]
-        # the last that names him, where one does: the order that was to bring him
+        # those that name him, where one does: the order that was to bring him
         him = _named_as(world, home_id, home_station)
         refused = [
             r
@@ -400,7 +400,7 @@ def _not_held(world: Any, entry: dict[str, Any], station: str) -> bool:
             if any(re.search(rf"\b{re.escape(w)}\b(?!')", str(r["order"]).lower()) for w in him)
         ] or refused
         if refused:
-            r = refused[-1]
+            r = refused[0]  # the first: a later one may have been refused in play too
             whose = "its order" if r["station"] == home_station else f"the {r['station']}'s order"
             why = (
                 f"it was never aboard the {host} in the replay, where {whose} "

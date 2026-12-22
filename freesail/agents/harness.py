@@ -1019,6 +1019,10 @@ class Harness:
         world = self.world
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
+        if self._start_at is not None:
+            # built at a replay's beginning and seated now: the journal of who holds the
+            # station now, and not of who held it then (the lead's reader's second must)
+            self.journal = journal_of(world, self.station.name)
         self._start_at = None
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there

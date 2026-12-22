@@ -592,7 +592,8 @@ def replay(
     world.__dict__.pop("_slept", None)
     world.__dict__.pop("_not_held_told", None)
     world.__dict__.pop("_refused_acts", None)
-    world.__dict__.pop("_note_books", None)
+    for key in NOTES:
+        world.__dict__.pop(key, None)
     world.__dict__.pop("_seated_over", None)
     if check_to is not None:
         world.__dict__["_checked"] = checked
@@ -635,6 +636,10 @@ def replay(
     return world
 
 
+# a replay's hand on an older save's notes, which holds the World's own journals (`OldNotes`)
+NOTES = ("_note_books", "_notes_placed")
+
+
 def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> tuple:
     """A copy of a replay as it stands between two ticks (package 138, its third pass): its
     World with every station's playback, the hulls still to be seated and the replay's
@@ -644,7 +649,7 @@ def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> t
     buf = io.BytesIO()
     _CopyPickler(buf, protocol=pickle.HIGHEST_PROTOCOL).dump(
         # the settled notes with it: they hold the World's own journals
-        (world, pending, placing, world.__dict__.get("_note_books"))
+        (world, pending, placing, {k: world.__dict__[k] for k in NOTES if k in world.__dict__})
     )
     copy, pending_copy, placing_copy, books = pickle.loads(buf.getvalue())  # noqa: S301  (our own)
     _rebind(copy)
@@ -656,8 +661,7 @@ def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> t
     for key in ("_replaying", "_slept"):
         if key in world.__dict__:
             d[key] = world.__dict__[key]
-    if books is not None:
-        d["_note_books"] = books
+    d.update(books)
     for key in ("_refused_acts", "_not_held_told", "_seated_over"):
         if key in world.__dict__:
             d[key] = copy_mod.deepcopy(world.__dict__[key])
@@ -842,7 +846,7 @@ class _Pickler(pickle.Pickler):
                 "_checked",
                 "_not_held_told",
                 "_refused_acts",
-                "_note_books",
+                *NOTES,
                 "_seated_over",
                 "_notes_left",
             ):

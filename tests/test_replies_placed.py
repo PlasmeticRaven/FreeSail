@@ -1976,7 +1976,7 @@ def test_truth_7_997_d_a_replay_by_acts_that_parts_does_not_say_it_gave_the_log_
     assert any(w.endswith("which give the log as it was played.") for w in report.words)
 
 
-@pytest.mark.parametrize("kept", ["kept", "old"])
+@pytest.mark.parametrize("kept", ["kept", "old", "old, and refused again"])
 def test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_and_keeps(
     visited, kept, monkeypatch, tmp_path
 ):
@@ -1990,12 +1990,18 @@ def test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_an
     and loaded again it is the first load's game line for line. A save of this build keeps
     whether play refused each order (`kept`), and the parting is said at the refused order;
     one from before, its log unmarked as the owner's was (`old`), is told it at that order too,
-    known once the first visitor's act finds no station."""
+    known once the first visitor's act finds no station; and where a second order for the
+    boat was refused a second later, in play too for all that save can say, at the first."""
     from freesail.world import movement
 
     world, data = visited
     d = _as_form(data, "old", "another")
-    if kept == "old":
+    if kept == "old, and refused again":
+        acts = d["station_acts"]
+        (n,) = [n for n, a in enumerate(acts) if "send the boat" in str(a.get("order"))][:1]
+        after = next(k for k in range(n, len(acts)) if acts[k]["tick"] > acts[n]["tick"])
+        acts.insert(after, {**json.loads(json.dumps(acts[n])), "tick": acts[n]["tick"] + 1})
+    if kept != "kept":
         # as the owner's v3.1-1: whether play refused an order not kept, and the log unmarked
         for a in d["station_acts"]:
             (a.get("order") or {}).pop("refused", None)
@@ -2574,6 +2580,211 @@ def test_truth_7_997_p_a_note_is_its_writers_when_the_station_changes_hands(scen
     loaded, report = replay.load_report(path, ship_factory)
     assert _persons_books(loaded) == play
     assert not any("left out" in t or "parted" in t for t in report.words), report.words
+
+
+def _all_books(world: Any) -> dict[tuple[str, str], list[tuple[int, str, str]]]:
+    """Every journal of the game under every name it is under, and every harness's own."""
+    out = {}
+    for hid, hull in world.hulls.items():
+        books = {name: j for name, j in hull.agent_journals.items()}
+        books |= {f"the harness at {name}": h.journal for name, h in hull.agents.items()}
+        for name, j in books.items():
+            if j.entries:
+                out[(hid, name)] = [(e.tick, e.kind, e.text) for e in j.entries]
+    return out
+
+
+def _loads(world: Any, tmp: Path, forms=("this build", "today's", "older")) -> Any:
+    """The game saved and loaded without its checkpoint: replayed by this build, as another
+    build's by its acts, and as a save from before its notes said whose they are."""
+    own = json.loads(json.dumps(world.save()))
+    for form in forms:
+        d = {
+            "this build": lambda: own,
+            "today's": lambda: _as_form(own, "old", "another"),
+            "older": lambda: _older(world),
+        }[form]()
+        path = tmp / f"{form}.json"
+        path.write_text(json.dumps(d))
+        yield form, path, *replay.load_report(path, ship_factory)
+
+
+def test_truth_7_997_q_a_nobodys_journal_is_not_the_named_mans_who_has_its_station_now(tmp_path):
+    """The lead's reader's first must: the watcher's station bound to nobody, its model stood
+    down, the station given to Mr Pearce by the director, a word told, and the watcher seated
+    again. Its harness writes on in nobody's journal, and as another build's save its notes
+    went into Mr Pearce's, whose the station's name was by then."""
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    officer_now = w.stations.holder(WATCH)
+    w.submit("tell the officer of the watch to mind the glass")
+    h = _seated(w, watcher(every, world=w), _writes("the watcher"))
+    w.run(400)
+    h.door_act("stand_down", "the driver stopped", "the door")
+    e = w.world_order(f'person: "{officer_now.name}" comes aboard as watcher')
+    assert e.data["result"] == "done", e.text
+    w.submit("tell the watcher to look lively")
+    again = Fake([_writes("the watcher, again")], loop=True)
+    h.reseat(again, identity="another fake", door="runner")
+    w.run(700)
+    assert h.journal is not w.agent_journals["watcher"] and len(h.journal.entries) > 4
+    play = _all_books(w)
+    for form, _path, loaded, report in _loads(w, tmp_path):
+        assert _all_books(loaded) == play, form
+        assert not any("differ" in t or "left out" in t for t in report.words), report.words
+
+
+def test_truth_7_997_r_a_station_seated_after_its_man_changed_writes_in_the_new_mans(tmp_path):
+    """The lead's reader's second must: another officer has the watch before a model is seated
+    there. A replay by this build made every harness at its beginning, with the journal of who
+    had the station then, and the new man's notes went into the old man's; and a game loaded
+    to a tick went on so."""
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    before = w.stations.holder(WATCH)
+    after = next(p for p in w.people.people if "lieutenant" in p.role and p is not before)
+    w.run(50)
+    e = w.world_order(f'person: "{after.name}" comes aboard as officer of the watch')
+    assert e.data["result"] == "done", e.text
+    w.run(50)
+    h = _seated(w, officer(every, world=w), _writes("the new officer"))
+    w.run(400)
+    tick, then = w.clock.tick, _all_books(w)
+    w.run(400)
+    play = _all_books(w)
+    assert h.journal.person is after and before.name not in _persons_books(w)
+    for form, path, loaded, report in _loads(w, tmp_path):
+        assert _all_books(loaded) == play, form
+        assert not any("differ" in t for t in report.words), report.words
+        back, _report = replay.load_report(path, ship_factory, until_tick=tick)
+        assert _all_books(back) == then, form
+        assert back.agents[WATCH].journal.person.name == after.name
+
+
+def _odd_note(written: bool, succeeded: bool) -> tuple[Any, Any]:
+    """An officer made captain notes something out of turn as the new officer is stood down;
+    then he is succeeded, so that his journal is under no name in the save."""
+    w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    first = w.stations.holder(WATCH)
+    others = [p for p in w.people.people if "lieutenant" in p.role and p is not first]
+    others += [w.people.by_role("master")] if hasattr(w.people, "by_role") else []
+    others += [p for p in w.people.people if p is not first and p not in others and p.role]
+    w.submit("tell the officer of the watch to mind the glass")
+    w.run(5)
+    w.stations.bind("captain", first)
+    w.stations.bind(WATCH, others[0])
+    cap = _seated(w, captain(every, 3600, world=w), _writes("the captain"))
+    quiet = _writes("the officer") if written else (lambda last, turns: Reply())
+    watch = _seated(w, officer(every, world=w), quiet)
+    w.run(400)
+    cap.door_act("journal", "The captain, out of turn.", "the door")
+    watch.door_act("stand_down", "the driver stopped", "the door")
+    w.run(50)
+    cap.door_act("stand_down", "the driver stopped", "the door")
+    w.stations.bind("captain", others[1])
+    w.submit("tell the captain to come on deck")
+    if succeeded:
+        w.stations.bind(WATCH, others[2])
+        w.submit("tell the officer of the watch to come on deck")
+    w.run(50)
+    return w, cap
+
+
+@pytest.mark.parametrize(
+    "written, succeeded",
+    [(False, False), (False, True), (True, True)],
+    ids=["as described", "the officer succeeded too", "and he had written"],
+)
+def test_truth_7_997_s_an_odd_note_of_an_older_save_is_its_writers(written, succeeded, tmp_path):
+    """The lead's reader's table: the note went into the new officer's journal, and twice of the
+    three nothing said so. The captain's transcript has its words, and it is in his."""
+    w, cap = _odd_note(written, succeeded)
+    play = _persons_books(w)
+    assert "The captain, out of turn." in [t for _, _, t in play[cap.journal.person.name]]
+    ((_form, _path, loaded, report),) = _loads(w, tmp_path, ("older",))
+    assert _persons_books(loaded) == play
+    assert not any("left out" in t or "differ" in t for t in report.words), report.words
+
+
+def test_truth_7_997_t_a_note_the_save_s_own_journal_has_not_is_taken_out_and_said(tmp_path):
+    """The lead's ruling: with no transcript to say whose the odd note is, the act that closed it
+    gives it to the new officer; his own journal in the save has it not, and once that journal
+    is known for his the note is taken out of it and counted."""
+    w, cap = _odd_note(False, False)
+    officers = w.agents[WATCH].journal.person.name
+    d = _older(w)
+    for record in d["agents"]:
+        for e in record["transcript"]:
+            if e.get("door") == "journal":
+                e["reason"] = "Words the journal has not."
+    path = tmp_path / "older.json"
+    path.write_text(json.dumps(d))
+    loaded, report = replay.load_report(path, ship_factory)
+    play, again = _persons_books(w), _persons_books(loaded)
+    assert again[officers] == play[officers]
+    assert again[cap.journal.person.name] == [
+        e for e in play[cap.journal.person.name] if e[2] != "The captain, out of turn."
+    ]
+    assert any(
+        t.startswith("Whose journal 1 of the notes") and "left out" in t for t in report.words
+    ), report.words
+
+
+def test_truth_7_997_u_todays_notes_say_whose_they_are_and_that_is_what_is_read(tmp_path):
+    """Held by no truth till now (the lead's reader's plants): the person a note is kept with,
+    and the ship of a nobody's journal. Two men stood down in the same words, one of them
+    succeeded: an older save cannot tell his line from the other's, and today's does. And
+    the watchers of two ships, bound to nobody on either, each keep their own."""
+    from tests.test_between_hulls import _brig_alongside
+
+    w, _b, x = _brig_alongside()
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    first = w.stations.holder(WATCH)
+    second, third = [p for p in w.people.people if "lieutenant" in p.role and p is not first][:2]
+    w.submit("tell the officer of the watch to mind the glass")
+    w.run(5)
+    w.stations.bind("captain", first)
+    w.stations.bind(WATCH, second)
+    cap = _seated(w, captain(every, 3600, world=w), _writes("the captain"))
+    watch = _seated(w, officer(every, world=w), _writes("the officer"))
+    for hull in (x, w):
+        assert hull.stations.holder("watcher") is None
+        _seated(hull, watcher(every, world=hull), _writes(f"{hull.ship.name}'s watcher"))
+    w.run(400)
+    for h in (cap, watch):
+        h.door_act("stand_down", "the driver stopped", "the door")
+    w.stations.bind("captain", second)
+    w.stations.bind(WATCH, third)
+    w.submit("tell the officer of the watch to keep a look out")
+    w.submit("tell the captain to come on deck")
+    w.run(50)
+    play, books = _persons_books(w), _all_books(w)
+    data = json.loads(json.dumps(w.save()))
+    kept = [a["note"] for a in data["station_acts"] if "note" in a]
+    assert {n.get("whose") for n in kept} >= {first.name, second.name}
+    assert {n["of"] for n in kept if "of" in n} >= {"", x.own.id}
+    for form, _path, loaded, report in _loads(w, tmp_path, ("this build", "today's")):
+        assert _persons_books(loaded) == play and _all_books(loaded) == books, form
+        assert not any("left out" in t or "differ" in t for t in report.words), report.words
+
+
+def test_truth_7_997_v_the_act_a_note_was_in_is_sought_on_its_own_ship():
+    """Held by no truth till now: of an older save, the act that closes a note is the next in
+    that tick aboard the ship the note was written on, whoever acts between on another; and
+    where none is, nobody's."""
+    from freesail.core.note_books import OldNotes
+
+    def note(ship, tick=5):
+        return {"tick": tick, "ship": ship, "station": WATCH, "note": {"kind": "note", "text": "."}}
+
+    def state(ship, station, tick=5):
+        return {"tick": tick, "ship": ship, "station": station, "state": {}}
+
+    acts = [note(""), state("x", "lookout"), state("", "captain"), note(""), state("x", "lookout")]
+    old = OldNotes({}, [*acts, state("", WATCH, 6)])
+    assert old._closed_by(0) == "captain"
+    assert old._closed_by(3) == ""
 
 
 def test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_name(tmp_path):

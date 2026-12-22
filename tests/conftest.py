@@ -209,6 +209,18 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_replies_placed.py::test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_apart",
         # a visitor from one of two ships of one name, played and loaded (20 s)
         "test_replies_placed.py::test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_name",
+        # the lead's reader's scenes: a journal nobody's, a station seated after its man changed,
+        # an odd note, and what today's notes say, each played and loaded two to six times
+        *(
+            f"test_replies_placed.py::test_truth_7_997_{name}"
+            for name in (
+                "q_a_nobodys_journal_is_not_the_named_mans_who_has_its_station_now",
+                "r_a_station_seated_after_its_man_changed_writes_in_the_new_mans",
+                "s_an_odd_note_of_an_older_save_is_its_writers",
+                "t_a_note_the_save_s_own_journal_has_not_is_taken_out_and_said",
+                "u_todays_notes_say_whose_they_are_and_that_is_what_is_read",
+            )
+        ),
         # two men's notes in the same words, played and loaded (21 to 26 s a case)
         "test_replies_placed.py::test_truth_7_997_m_a_note_in_the_words_of_anothers_is_its_writers",
         # notes out of turn, in prose, and by two people at one station in turn (7 to 32 s a case)
