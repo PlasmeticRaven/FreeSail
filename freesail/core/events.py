@@ -38,6 +38,10 @@ class Event:
     actor: str = "sim"
     subject: str | None = None
     data: dict[str, Any] = field(default_factory=dict)
+    # whether a station of the game wrote it, as its World answers when it is logged
+    # (`World.is_station`): for the roll-up (`kept`), no part of what the line says or of the
+    # log's digest. False in a checkpoint from before carried fault 148.
+    station: bool = field(default=False, compare=False)
 
     def line(self) -> str:
         """The log line as a person reads it."""
@@ -163,12 +167,6 @@ ROLLUP_PERIOD_S = 3600
 # would read as lost).
 KEPT_ACTORS = frozenset({"captain", "driver"})
 
-# The stations' actors ("the watcher"; officers, a captain and a director later), each added
-# as its station is defined (`agents.agent.Station`), so a new station needs nothing here: a
-# station's own words are kept as the captain's are, never rolled up (the owner, package
-# 29b: at speed a watcher's `say` went into the hour's roll-up instead of showing at once).
-STATION_ACTORS: set[str] = set()
-
 
 def station_actor(name: str) -> str:
     """The actor a station's lines carry in the log: 'the watcher'."""
@@ -205,8 +203,9 @@ def for_the_record(e: Event) -> bool:
 
 def kept(e: Event) -> bool:
     """A line the roll-up shows as it is: notable and urgent lines, the captain's and the
-    driver's own, and every station's (`STATION_ACTORS`)."""
-    return e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS or e.actor in STATION_ACTORS
+    driver's own, and every station's (the owner, package 29b: at speed a watcher's `say`
+    went into the hour's roll-up instead of showing at once), as the line itself says."""
+    return e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS or e.station
 
 
 @dataclass(frozen=True)

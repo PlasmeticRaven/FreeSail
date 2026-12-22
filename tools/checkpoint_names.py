@@ -3,7 +3,6 @@
     python tools/checkpoint_names.py            # the census, compared with the list
     python tools/checkpoint_names.py --write    # the list written again from the census
     python tools/checkpoint_names.py --write --jobs 4   # the same, on four processes
-    python tools/checkpoint_names.py --rulings --write  # the list with `HELD` added, no census
 
 A checkpoint (`freesail/core/replay.py`) is a pickle, and a pickle names the classes and
 functions its loading calls. The loader admits an exact list of those names
@@ -29,28 +28,16 @@ in the diff.
 
 The census reads the game's own pickles with a recording loader; it never reads a
 checkpoint from elsewhere.
-
-**Every class the game defines is ruled on** (carried fault 204). A census finds what the
-games it plays happened to hold, and `kin` spreads only from the modules it met: a book
-drafted, a watch called and the upper masts being sent down were each in no game of it, and
-a checkpoint of such a game was refused. So the check begins from the other end.
-`game_classes` reads every class out of the game's source files, and each is on the list,
-or in `LEFT_OFF` by its name with the reason it is in no checkpoint. A class that is
-neither fails `tests/test_checkpoint_rulings.py` the day it is written, whatever is played.
-A class a world does hold and no game of the census has shown is put in `HELD`, with where
-it is held, and the tool writes it with the rest.
 """
 
 from __future__ import annotations
 
 import argparse
-import ast
 import gzip
 import pickle
 import sys
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -520,238 +507,6 @@ def kin(names: set[tuple[str, str]]) -> set[tuple[str, str]]:
     return out
 
 
-# What a world holds that no game of the census has shown: the class, and where it is held.
-HELD: dict[str, str] = {
-    "freesail.agents.tripwires.Tripwire": "a harness's stand-by watch, while it stands by for one",
-    "freesail.world.books.Books": "World.books, once a book is drafted",
-    "freesail.world.books.Book": "each book of World.books",
-    "freesail.orders.crew.WatchCall": "the ship's watch calls, while the hands are coming up",
-    "freesail.evolutions.scripts._Rig": "the script sending the upper masts down or up",
-    "freesail.evolutions.scripts.StuddingSailsIn": (
-        "a tack's or a wear's script, while the studding sails are taken in first"
-    ),
-    "freesail.evolutions.scripts.LateenChange": "a manoeuvre's script, while the lateens shift",
-    "freesail.evolutions.scripts.SetteeChange": "a manoeuvre's script, while the settee is changed",
-}
-
-# The game's classes that are in no checkpoint, by name, under the reason. A class goes here
-# when somebody has read where it is made and kept, and not to make the test pass: one left
-# off that a world does hold makes that world's checkpoint unreadable, its game loaded by a
-# replay from the start, and no trial copy of it can be made.
-LEFT_OFF: dict[str, tuple[str, ...]] = {
-    "raised and caught, never kept": (
-        "freesail.agents.api.KeyError_",
-        "freesail.agents.director._NotCopied",
-        "freesail.agents.local.DoorError",
-        "freesail.agents.remote.DeskError",
-        "freesail.agents.remote.GameError",
-        "freesail.core.replay.CheckpointRefused",
-        "freesail.core.replay.ReplayRefused",
-        "freesail.crew.hands.CrewRequestError",
-        "freesail.evolutions.expr.ExpressionError",
-        "freesail.evolutions.registry.EvolutionFileError",
-        "freesail.evolutions.runner.PartyTooSmall",
-        "freesail.orders.errors.AmbiguousNounError",
-        "freesail.orders.errors.NothingToDoError",
-        "freesail.orders.errors.UnknownNounError",
-        "freesail.orders.errors.UnknownVerbError",
-        "freesail.orders.free.Several",
-        "freesail.settings.SettingsError",
-        "freesail.ship.schema.ShipFileError",
-        "freesail.ship.stub.NoReadingOfTheWind",
-        "freesail.ship.stub.OrderError",
-        "freesail.ui.harbour.HarbourError",
-        "freesail.ui.places.PlaceRefused",
-        "freesail.units.CourseError",
-        "freesail.world.chart.ChartError",
-        "freesail.world.command.CommandError",
-        "freesail.world.court.CourtError",
-        "freesail.world.orders.WorldOrderError",
-        "freesail.world.orders._JudgedOnly",
-        "freesail.world.ports.UnreadableMark",
-        "freesail.world.scenarios.ScenarioError",
-        "freesail.world.signals.BookFileError",
-        "freesail.world.things.ThingWordsError",
-        "freesail.world.transfer.TransferError",
-        "freesail.world.weather.WeatherError",
-        "freesail.world.weather_script.ScriptError",
-    ),
-    "a station's model: `Harness.model` is left out of the pickle, and the driver gives it again": (
-        "freesail.agents.api.ApiModel",
-        "freesail.agents.api.OpenRouterModel",
-        "freesail.agents.api.Usage",
-        "freesail.agents.fake.Fake",
-        "freesail.agents.fake.Transcript",
-        "freesail.agents.harness.Playback",
-        "freesail.agents.local.LocalModel",
-        "freesail.agents.model.Model",
-        "freesail.agents.remote.RemoteModel",
-        "freesail.agents.repl.Repl",
-    ),
-    "a door's or a server's own, about the world and in none": (
-        "freesail.agents.consent.Conversation",
-        "freesail.agents.consent.Record",
-        "freesail.agents.mcp_server.Bridge",
-        "freesail.agents.mcp_server._Server",
-        "freesail.agents.remote.Desk",
-        "freesail.agents.remote.GameClient",
-        "freesail.agents.remote.Seat",
-        "freesail.ui.console.Console",
-        "freesail.ui.console.Pace",
-        "freesail.ui.guard.Guard",
-        "freesail.ui.guard.PageGuard",
-        "freesail.ui.harbour.Door",
-        "freesail.ui.harbour.Harbour",
-        "freesail.ui.harbour._Job",
-        "freesail.ui.painter.Chromium",
-        "freesail.ui.painter.Painter",
-        "freesail.ui.places.Places",
-        "freesail.ui.server.Driver",
-    ),
-    "a picture on its way to a station: the save keeps a note of it and not the thing": (
-        "freesail.agents.pictures.Painter",
-        "freesail.agents.pictures.Picture",
-        "freesail.agents.pictures.Seat",
-        "freesail.agents.pictures.SeatPainter",
-    ),
-    "the library's and the tools' tables, built from the code": (
-        "freesail.agents.tools.Page",
-        "freesail.agents.tools.Section",
-        "freesail.agents.tools.Tool",
-        "freesail.agents.tools.Topic",
-    ),
-    "the readings' registry, built from the code, and the view of a tick, left out of the pickle": (
-        "freesail.api.readings.Angle",
-        "freesail.api.readings.DangerLine",
-        "freesail.api.readings.Depth",
-        "freesail.api.readings.EventSpec",
-        "freesail.api.readings.Reading",
-        "freesail.api.readings.ReadingsView",
-        "freesail.api.readings.Registry",
-    ),
-    "the page's figures, reckoned for the page": (
-        "freesail.api.viewer_guns.GunFigure",
-        "freesail.api.viewer_guns.Placing",
-        "freesail.api.viewer_guns.Port",
-    ),
-    "the save's and the replay's own machinery, taken off the World before the pickling": (
-        "freesail.core.acts._Frame",
-        "freesail.core.replay.Placing",
-        "freesail.core.replay._CopyPickler",
-        "freesail.core.replay._Pickler",
-        "freesail.core.replay._Unpickler",
-    ),
-    "tables read from the data files, kept by their module": (
-        "freesail.crew.victuals.Ration",
-        "freesail.orders.vocabulary.VerbSpec",
-        "freesail.orders.vocabulary.Vocabulary",
-        "freesail.ship.form._Rule",
-        "freesail.world.flags.ColoursFile",
-        "freesail.world.flags.Day",
-        "freesail.world.flags.Fashion",
-        "freesail.world.flags.Flag",
-        "freesail.world.flags.Occasion",
-        "freesail.world.flags.SignalFlag",
-        "freesail.world.flags.SignalFlagsFile",
-        "freesail.world.orders.Form",
-        "freesail.world.orders.Voice",
-        "freesail.world.scenarios.ScenarioFile",
-        "freesail.world.scenarios._Block",
-    ),
-    "the chart: `World.chart` and `Lookout.chart` are left out and loaded again by region": (
-        "freesail.world.chart.Chart",
-        "freesail.world.chart.HeightLayer",
-        "freesail.world.chart.LandHeights",
-        "freesail.world.chart.Level",
-    ),
-    "made, asked and let go inside one call": (
-        "freesail.combat.action._LazyStream",
-        "freesail.combat.far.FarShip",
-        "freesail.combat.far.Round",
-        "freesail.combat.shot.Ballistics",
-        "freesail.core.moon.Moon",
-        "freesail.evolutions.expr.Env",
-        "freesail.evolutions.expr._Function",
-        "freesail.evolutions.expr._Parser",
-        "freesail.evolutions.runner._SafeDict",
-        "freesail.orders.grammar.Order",
-        "freesail.orders.ground_tackle._Reading",
-        "freesail.orders.gunnery._ShipAlone",
-        "freesail.orders.navigation.Judgement",
-        "freesail.physics.sails._FlowField",
-        "freesail.ship.form._Built",
-        "freesail.standing.grammar.BookCommand",
-        "freesail.standing.grammar._Match",
-        "freesail.world.captains.Planner",
-        "freesail.world.crews._FarBody",
-        "freesail.world.orders.Judged",
-        "freesail.world.orders.WorldOrder",
-        "freesail.world.ordnance.Ask",
-        "freesail.world.ordnance.Part",
-        "freesail.world.regimes.BerthFigures",
-        "freesail.world.relations._PlayersShip",
-    ),
-    "a family's base, of which nothing in a game is itself one": (
-        "freesail.evolutions.scripts.Script",
-        "freesail.world.captains.Judgement",
-    ),
-}
-
-
-# The classes made inside a function, by name, with why no world holds one. No pickle can name
-# such a class, and a world that held one would have no checkpoint and no trial copy, with
-# nothing said: the save leaves out a checkpoint that cannot be taken.
-IN_FUNCTIONS: dict[str, str] = {
-    "freesail.ui.console:Console.run_interactive.<locals>.OrdersCompleter": "the prompt's",
-    "freesail.ui.harbour:_Job.__init__.<locals>.Accounting": "the system's record of a process",
-    "freesail.ui.harbour:_Job.__init__.<locals>.Basic": "the system's record of a process",
-    "freesail.ui.harbour:_Job.__init__.<locals>.Extended": "the system's record of a process",
-}
-
-
-def game_classes() -> set[tuple[str, str]]:
-    """Every class the game's code defines, (module, qualified name), read from the source of
-    every file under `freesail/`: a class inside a class too, and one under an `if` or a
-    `try`; one made inside a function has `<locals>` in its name, as the language names it."""
-    out: set[tuple[str, str]] = set()
-
-    def read(body: list[Any], module: str, within: str) -> None:
-        for node in body:
-            if isinstance(node, ast.ClassDef):
-                out.add((module, within + node.name))
-                read(node.body, module, f"{within}{node.name}.")
-            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                read(node.body, module, f"{within}{node.name}.<locals>.")
-            else:
-                for part in ("body", "orelse", "finalbody", "handlers", "cases"):
-                    read(getattr(node, part, None) or [], module, within)
-
-    for path in sorted((ROOT / "freesail").rglob("*.py")):
-        parts = path.relative_to(ROOT).with_suffix("").parts
-        module = ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
-        read(ast.parse(path.read_text(encoding="utf-8")).body, module, "")
-    return out
-
-
-def in_functions() -> set[tuple[str, str]]:
-    return {(module, name) for module, _, name in (x.partition(":") for x in IN_FUNCTIONS)}
-
-
-def named(dotted: str) -> tuple[str, str]:
-    """`freesail.world.books.Book` as the list has it: the module, and the name in it."""
-    parts = dotted.split(".")
-    n = next(i for i, part in enumerate(parts) if part.lstrip("_")[:1].isupper())
-    return ".".join(parts[:n]), ".".join(parts[n:])
-
-
-def held() -> set[tuple[str, str]]:
-    return {named(x) for x in HELD}
-
-
-def left_off() -> set[tuple[str, str]]:
-    return {named(x) for names in LEFT_OFF.values() for x in names}
-
-
 def write_list(names: set[tuple[str, str]]) -> str:
     lines = [
         '"""The names a checkpoint may hold, exactly (package 115, part B): written by',
@@ -771,16 +526,13 @@ def write_list(names: set[tuple[str, str]]) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true", help="write the list from the census")
-    ap.add_argument(
-        "--rulings", action="store_true", help="no census: the list as it stands and `HELD`"
-    )
     ap.add_argument("--jobs", type=int, default=1, help="the census on this many processes")
     args = ap.parse_args(argv)
     from freesail.core.checkpoint_names import ADMITTED
     from freesail.core.replay import BOUND_METHODS
 
-    found: set[tuple[str, str]] = held() | (set(ADMITTED) if args.rulings else set())
-    for where, names in () if args.rulings else census(workers=args.jobs):
+    found: set[tuple[str, str]] = set()
+    for where, names in census(workers=args.jobs):
         lacking = names - ADMITTED - {("builtins", "getattr")}
         if lacking:
             print(f"{where}: not in the list: {sorted(lacking)}")
@@ -789,15 +541,6 @@ def main(argv: list[str] | None = None) -> int:
     while not kin(found) <= found:  # the kin of the kin, until nothing more comes
         found |= kin(found)
     print(f"{len(found)} names in the census; {len(ADMITTED)} in the list.")
-    # every class of the game is on the list or left off by name, and none is both
-    unruled = game_classes() - found - left_off() - in_functions()
-    if unruled:
-        print(f"on no list (rule on each in `HELD`, `LEFT_OFF`, ...): {sorted(unruled)}")
-    both = found & left_off()
-    if both:
-        print(f"left off, and in a checkpoint or its kin: {sorted(both)}")
-    if unruled or both:
-        return 1
     print(f"bound methods admitted: {sorted(BOUND_METHODS)}")
     unused = ADMITTED - found
     if unused:

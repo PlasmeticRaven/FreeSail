@@ -1048,8 +1048,9 @@ class LateenChange:
     the change done when the longest is; one after another, **the main first** (the longest yard
     first), where they do not, each by its party's numbers term over them (`party_term`), a
     lateen waiting its turn drawing where it lies. `SetteeChange` has one timer and counts no
-    hands. Built only when a lateen is to be shifted; a checkpoint taken meanwhile holds it (carried
-    fault 204). A lateen taken in or carried away meanwhile is let be."""
+    hands. A plain class, built only when a lateen is to be shifted, so that no checkpoint of the
+    game's own holds one (truth 7-606's census). A lateen taken in or carried away meanwhile is
+    let be."""
 
     def __init__(self, ship: Ship, ids: list[str], side: str):
         self.ship = ship
