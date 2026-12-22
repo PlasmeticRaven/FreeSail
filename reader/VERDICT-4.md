@@ -6,6 +6,8 @@ Read on the stage 9c004bfb, 22 December 2026; the change read is `7538b19e..0778
 
 **My three musts are mended.** One is left, and it is the exception you took for now: such a save loads as another game, and nobody is told. The plain line you have asked for is the mend of it.
 
+**Since then (the postscript at the foot): M1 below is mended enough at 914d03eb to be a should. No must is left.**
+
 ## MUSTS
 
 **M1. The exception: a save made inside a second that keeps its checkpoint is not the game played, and says nothing.** OBSERVED. `freesail/core/replay.py:241`.
@@ -115,3 +117,58 @@ OBSERVED. **My crafted checkpoint is refused**: the World class keeps its figure
 | tests/test_checkpoint.py | 21 passed |
 
 Not run: either tier whole; the desk over a live socket; Windows. `core/gained.py` and the journals' mend are not in this stage and were not read. No command-line agent program was started, and none was on the path of any run.
+
+---
+
+# Postscript: tip 914d03eb, on the stage e9d9ac44
+
+Read later the same day, by the same rules, beside the trunk at 34908271. **PASS WITH FINDINGS, no musts.** Commits 457fccb0, b7235277 and 23c85b7a.
+
+## The line on the exception: PASSED, and M1 is now a should
+
+OBSERVED. My case of M1 again. The desk now says after "Saved to ...": "It was made in the middle of a second, and may be that second short when it is loaded." That is true and plain, and it is right to name no ship.
+
+- **Would a player ever see it?** Whoever watches the terminal the game's server was started in, yes; the desk's words go there. A player at the page, no. Nothing of it is served to a seat.
+- **PS1 (should, what is left of M1).** The one who loads is told nothing: "from its checkpoint", the digest, and no more. By then the line at the save is long gone, and the loader is likelier to be a player. *Least mend:* a mark in the checkpoint's header where the exception is taken, and the same line in the load's words. Not tried.
+
+## Fault 226's table: PASSED for what it does, and one row is not enough
+
+**What was tried.** OBSERVED, each of the three saves of milestone 5c on both trees:
+
+| | Trunk | Stage |
+|---|---|---|
+| `/api/ship` and `/api/state`, at the load and after an hour | both fail: "'Ship' object has no attribute 'guns'" | both answer 200; the page's list of guns is empty |
+| an hour's sailing: every line, the log's digest, the ship's motion, her place, every hand | | the same as the trunk's, all three |
+| 39 orders after it: guns, powder, salutes, boarding, small arms, casks, jettison | | every answer the same, word for word |
+| the player's line | none | once, in the load's words |
+| the line in her log, or before a seat | | no |
+
+**A save made today:** a frigate of 40 guns, a cutter of 6 and an unarmed smack. Nothing is given and no line is said. OBSERVED.
+
+**A crafted ship:** `guns` a word, None or a list is left alone, with no line. No `guns` at all is given the empty set. A ship's name with braces in it comes out as written. OBSERVED.
+
+**The words.** Right, and of the ship's world. Two ships lacking are said together: "the Amazon and the X carry none". Saved again and loaded again, the line is not repeated. OBSERVED.
+
+**The moved pin: PASSED.** Old: one line of the loader, the build's. New: two, the first held as it was, the second held whole, word for word, to be the guns' line. It is stronger than the old. It passes on the stage, and the old one passes on the trunk.
+
+**Does the empty set let anything be done that could not be before? No.** OBSERVED for the orders above, and for an hour and a half with a French privateer put down close by two of the saves (the other gaps below filled by hand on both trees, or neither tree sails it): the same log to the digest. She never opened fire, so a fight was not tried. INFERRED: nothing in the game puts a gun into a ship's set after she is built, so none can be brought aboard. One thing the builder's words do not say: once at quarters, "cast loose the guns" is *accepted* aboard her and finds nothing to do. It is so on the trunk too.
+
+**PS2 (should, old, and the larger thing): these saves lack much more, and fall over by it.** OBSERVED, on the trunk and the stage alike. I put a strange sail near, and within a minute the second raised, in two of the three (I did not try it in the Harpy's):
+- "'Scenario' object has no attribute 'director'"; that given, "'Scenario' object has no attribute 'things'";
+- and, from my verdict above, "'Nation' object has no attribute 'habits'".
+
+A game that meets a sail so cannot go on. I walked each kept checkpoint for every field of a record of the game's that is missing on it and has no default on its class. The Harpy's I did not walk:
+
+| Checkpoint | Lacks |
+|---|---|
+| m5c-cutter, m5c-c-37d-officer | `Scenario` books, director, things, squadrons; `Nation` habits, marines, naval; `ShipSpec` gear, pumps, timing, hands; `CrewSpec` ration; `Crew` dead; `Hold` freights, losses; `Purse` ledger; `Port` tracks; `AgentState` asked, heard; `StrainState` pressed_by; `Lookout` _glass_said |
+| m5c-cutter besides | `Vessel` damage; `Climatology` boxes |
+| the six from before 75, 100 and ruling 13 | `StrainState` pressed_by; `ShipSpec` hands, and in five of them timing |
+
+- Many of these may be asked for by a reader that allows for their absence. I tried only the three named.
+- *A mend tried in a probe:* every one of them has a default of its own in its class (`default_factory`). Given that, by one walk over the loaded game, both saves sailed the hour and a half with the privateer by, and nothing raised. So one general rule could stand where a row for each would: a record's missing field is given its own class's default. What it would not know is which of them is true of the old game and which only harmless, so each wants a look: a nation's habits, for one, should be the table's and not empty.
+- It is not needed for what 226 asks. I would not hold the cut for it; it wants a number.
+
+## What ran, for the postscript
+
+On the stage, with the slow tests: `tests/test_older_checkpoints.py` and `tests/test_checkpoint_rulings.py`, 36 passed; the moved pin in `tests/test_checkpoint.py`, 4 passed, and on the trunk's tree 4 passed. Not run: either tier whole. The journals' mend (914d03eb) was not read.
