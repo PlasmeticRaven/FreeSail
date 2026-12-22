@@ -1264,9 +1264,11 @@ def test_clearing_for_action_gives_no_time_to_her_boat_towing_astern(tmp_path):
 def test_her_heave_to_asks_what_she_carries_and_hove_to_under_plain_sail_she_lies_to():
     """The lead's nudge 43 (A1a's `HeaveToScript.check`, read by what she carries): with her
     great lateen and mizen set and her topsail and jib furled, `heave to` is refused in the
-    words "No head sail is set to haul to windward, nor a topsail to lay aback." Under plain
-    sail, by the wind on the starboard tack in 15 kn, she heaves to with her topsail to the
-    mast and lies to inside truth 12's band, 60 degrees off at 0.8 kn after fifteen minutes.
+    words "No head sail is set to haul to windward, nor a topsail to lay aback", and, as she lies
+    going astern, with what lets her bear away (`scripts.scud_instead`; before nudge 306 the
+    refusal ended at "aback."). Under plain sail, by the wind on the starboard tack in 15 kn, she
+    heaves to with her topsail to the mast and lies to inside truth 12's band, 60 degrees off at
+    0.8 kn after fifteen minutes.
     Measured, not asserted: with her topsail and lateens set and her jib furled she does not
     lie to ("she would not lie to ..."), falling off to the quarter with sternway."""
     from tests.test_known_truths import make, off_wind, settle
@@ -1279,7 +1281,8 @@ def test_her_heave_to_asks_what_she_carries_and_hove_to_under_plain_sail_she_lie
     w.run(60)
     failed = [e.text for e in w.log if e.tick >= t0 and e.kind == "evolution.failed"]
     assert failed == [
-        "Could not heave to: No head sail is set to haul to windward, nor a topsail to lay aback."
+        "Could not heave to: No head sail is set to haul to windward, nor a topsail to lay aback; "
+        "'take in the mizzen lateen' lets her pay off, then 'scud'."
     ]
     w = make(HER, 292.5, 15.0, 5.0, seed=7)
     settle(
