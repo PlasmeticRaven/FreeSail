@@ -48913,7 +48913,7 @@ The two orders together are the slow road on both. Left on her course she is tol
 
 ### Logs and words of other tests that X-9 moves
 
-Found late, two by the ship session on its join and three by the push check on `b93e4b04`: none was in the files X-9's own suites ran. Each was compared line by line with X-9 and without it (`11b9f969`); no line goes out and no tick moves.
+Found late, two by the ship session on its join, three by the push check on `b93e4b04` and one by X-9's own slow runs: none was in the files X-9's own suites ran. Each was compared line by line with X-9 and without it (`11b9f969`); but for the long passage no line goes out and no tick moves.
 
 | Where | Old | New |
 |---|---|---|
@@ -48921,9 +48921,10 @@ Found late, two by the ship session on its join and three by the push check on `
 | `trial-station-lee-shore` (slow) | 1,592 lines | 1,593; on the join 1,593 → 1,594 |
 | `test_replies_placed.py`, truth 7-907, the trunk's saved game of the frigate | 32 lines | 34, at 620 and 916 |
 | `test_replies_placed.py`, truth 7-903, the trunk's saved game with two stations | the trunk's lines | two more, at 595 and 886 |
+| `test_trials_144.py`, truth 7-923, the long passage under the rules captain (slow), her groundings on Linux | 3, at 640,585, 644,034 and 649,836; 8.9 miles to go; 6,361 lines, `f2dd1afc5614276c` | 1, at 640,564; 8.7 miles to go, in its band; she bilges at 646,278; 6,432 lines, `ad84434ffd136ea3`; on the one-stage join (`7eed9b15`) 1, at 640,564, 8.7 miles |
 | `test_driver.py`, `reef the driver` refused | "The mizzen driver has no reef bands; it is set whole or not at all." | "The driver has no reef bands; it is shortened by the mizzen, in the sail room: 'shift the driver for the mizzen' shifts it." |
 
-The first four gain "Two minutes going astern and she has not paid off: 'box her off' fills her." (carried fault 188), words alone. The two days' pins are set where the days are joined, not on X-9's branch. Truths 7-903 and 7-907 still hold every line of the trunk's games to the trunk's own digests, and name the two lines said since in each, so that another build's new word fails it as before. The driver's words are nudge 297's, for a sail with no reef bands and a smaller one to bend; its test gives the order named and sees the mizzen set in the driver's place.
+The first four gain "Two minutes going astern and she has not paid off: 'box her off' fills her." (carried fault 188), words alone. The two days' pins are set where the days are joined, not on X-9's branch. **The long passage is the one that sails otherwise**, and not by a line: the two logs are the same for 632,281 seconds, and then the topsail schooner is put about with the wind abaft her beam, where X-9 luffs her up before the helm goes down, as it does every ship. She is about at 632,551 for 632,548, heading 301° for 300°, and the difference grows from there. **She ends the worse for it:** she takes the ground 21 seconds earlier (640,564 for 640,585), at five knots and a half in both, in one fathom of water where it was two, and at 646,278 she bilges and is lost, where before she floated off, struck twice more and lay aground at the end. The captain runs her ashore in both, and X-9 has no part in that; which of the two follows was already each machine's own (Windows had her aground once, at 641,349, before X-9). One run of each: no more is claimed. Truths 7-903 and 7-907 still hold every line of the trunk's games to the trunk's own digests, and name the two lines said since in each, so that another build's new word fails it as before. The driver's words are nudge 297's, for a sail with no reef bands and a smaller one to bend; its test gives the order named and sees the mizzen set in the driver's place.
 
 ### For the lead
 - **No pair of orders brings every fore-and-after by the wind from a broad reach.** Steered up to six points and trimmed there, in 12 kn, the cutter and both schooners lose their way and fall into irons (34 to 45°), and the hermaphrodite brig lies at 35°, as they did before X-9. The smack, the lugger and every square rig but the merchant brig come up.
