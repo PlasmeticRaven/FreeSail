@@ -360,7 +360,7 @@ def _files_why(e: Exception) -> str:
     not by where the game is installed, nor by its name or the chart's reason, which may hold
     its corner in arc-seconds and so a place the page is not served."""
     words = str(e)
-    layer = re.search(r"/([^\s/]+)/[^\s/]+\.npz", words)
+    layer = re.search(r"[/\\]([^\s/\\]+)[/\\][^\s/\\]+\.npz", words)
     how = "missing" if "not on the disk" in words else "damaged"
     return f"a heights tile of layer {layer.group(1) if layer else 'unknown'} is {how}"
 
