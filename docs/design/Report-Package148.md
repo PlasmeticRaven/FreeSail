@@ -339,7 +339,7 @@ A third probe on the owner's machine (the same build, the door's own command wit
 
 ## 15. Numbers, and what is not built
 
-**The truths' numbers.** This package's are 7-980 to 7-989 and, by the lead's extension of 18 December 2026, 7-996 (7-997 to 7-999 given and not used). On the day of this report the trunk also held three truths of the chart's coast step under 7-980, 7-981 and 7-983 (`tests/test_coast.py`), a collision the lead has ruled: those numbers are this package's, the chart's session renumbers its three to 7-990, 7-991 and 7-993 in its next hash, and nothing was renumbered or touched here.
+**The truths' numbers.** This package's are 7-980 to 7-989 and, by the lead's extension of 18 December 2026, 7-996 (7-997 to 7-999 were given and not used, and are package 138's since 22 December 2026 by the lead's word; 7-1080 to 7-1084 are this package's from then, none used yet). On the day of this report the trunk also held three truths of the chart's coast step under 7-980, 7-981 and 7-983 (`tests/test_coast.py`), a collision the lead has ruled: those numbers are this package's, the chart's session renumbers its three to 7-990, 7-991 and 7-993 in its next hash, and nothing was renumbered or touched here.
 
 **Not built, and why, in one place:**
 
