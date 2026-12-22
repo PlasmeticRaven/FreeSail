@@ -100,15 +100,42 @@ def test_a_source_dropped_from_the_words_is_missed_by_name(manifest):
             assert left_out(sources, words.replace(s["attribution"], "")) == [sid]
 
 
-def test_shoms_levels_are_credited_in_shoms_own_form_with_the_date_its_licence_asks(manifest):
-    """The Licence Ouverte asks for the source and the date of its last update; Shom's catalogue
-    record of the RAM (read 2026-12-22) gives the citation's form and its revision's date."""
-    said = manifest["sources"]["shom_ram"]["attribution"]
-    assert (
+# the credit each source sets for itself, word for word from its own page (all read 2026-12-22):
+# GEBCO's grid page, the Copernicus DEM's licence (its notice for data adapted), PANGAEA's page
+# of the data set ("Always quote citation above when using data!") and Shom's catalogue record of
+# the RAM. The Licence Ouverte asks the date of the last update besides: that record's revision.
+OWN_WORDS = {
+    "gebco_2025": (
+        "GEBCO Compilation Group (2025) GEBCO 2025 Grid "
+        "(doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29)",
+    ),
+    "copernicus_dem_glo30": (
+        "roduced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and "
+        "Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all "
+        "rights reserved",
+    ),
+    "ticon": (
+        "Piccioni, Gaia; Dettmering, Denise; Bosch, Wolfgang; Seitz, Florian (2018): TICON: "
+        "Tidal Constants based on GESLA sea-level records from globally distributed tide gauges "
+        "(data) [dataset]. PANGAEA, https://doi.org/10.1594/PANGAEA.896587, Supplement to: "
+        "Piccioni, G et al. (2019): TICON: TIdal CONstants based on GESLA sea-level records from "
+        "globally located tide gauges. Geoscience Data Journal, 6(2), 97-104, "
+        "https://doi.org/10.1002/gdj3.72",
+    ),
+    "shom_ram": (
         "Shom, 2025. Références Altimétriques Maritimes, "
-        "https://dx.doi.org/10.17183/MAREE_COURANTS_RAM" in said
-    )
-    assert "last updated 6 June 2024" in said and "Licence Ouverte 2.0" in said
+        "https://dx.doi.org/10.17183/MAREE_COURANTS_RAM",
+        "last updated 6 June 2024",
+        "Licence Ouverte 2.0",
+    ),
+}
+
+
+@pytest.mark.parametrize("sid", OWN_WORDS)
+def test_a_source_that_sets_its_own_credit_is_credited_in_its_own_words(manifest, sid):
+    said = manifest["sources"][sid]["attribution"]
+    for words in OWN_WORDS[sid]:
+        assert words in said
 
 
 def test_no_licence_note_says_the_credits_are_unbuilt_or_that_the_manifest_has_every_source():

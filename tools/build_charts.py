@@ -212,10 +212,15 @@ SOURCES: dict[str, dict[str, Any]] = {
         "name": "TICON: TIdal CONstants based on GESLA sea-level records",
         "licence": "CC-BY-4.0",
         "licence_text": "docs/references/licences/cc-by-4.0.txt",
+        # the citation as PANGAEA gives it for the data set and asks to have quoted (its page,
+        # read 2026-12-22): the data's own title and year, then the paper they go with
         "attribution": (
-            "Piccioni, G., Dettmering, D., Bosch, W. and Seitz, F. (2019): TICON: TIdal "
-            "CONstants based on GESLA sea-level records from globally located tide gauges, "
-            "PANGAEA, https://doi.org/10.1594/PANGAEA.896587, licensed under the Creative "
+            "Piccioni, Gaia; Dettmering, Denise; Bosch, Wolfgang; Seitz, Florian (2018): "
+            "TICON: Tidal Constants based on GESLA sea-level records from globally distributed "
+            "tide gauges (data) [dataset]. PANGAEA, https://doi.org/10.1594/PANGAEA.896587, "
+            "Supplement to: Piccioni, G et al. (2019): TICON: TIdal CONstants based on GESLA "
+            "sea-level records from globally located tide gauges. Geoscience Data Journal, "
+            "6(2), 97-104, https://doi.org/10.1002/gdj3.72; licensed under the Creative "
             "Commons Attribution 4.0 International licence (CC BY 4.0, "
             "https://creativecommons.org/licenses/by/4.0/); changed here: selected gauges' "
             "constants interpolated between the gauges."
