@@ -135,6 +135,23 @@ def test_a_tick_that_raises_holds_the_clock_at_the_last_whole_second(monkeypatch
     assert (len(w.log), w.log.digest(), len(w.journal), len(w.inputs)) == before
 
 
+def test_a_keys_shape_in_the_errors_message_is_not_in_the_faults_file(tmp_path):
+    """The message is the error's own, whatever it holds, and the file goes to whoever mends
+    the game: a key's shape is taken out of it wherever it stands, and the file asks to be
+    looked over first."""
+    key = "sk" + "-ant-" + "made0up1for2the3test4"
+    w = frigate_world()
+    w.run(3)
+    try:
+        raise Broken(f"the door said {key} is spent")
+    except Broken as e:
+        fault = fault_mod.between(w, e)
+    page = fault_mod.written(w, fault, tmp_path).read_text(encoding="utf-8")
+    assert key in fault.trace and key not in page
+    assert "Broken: the door said [a key's shape] is spent" in page
+    assert "Look this over before you send it on" in page.splitlines()[1]
+
+
 @pytest.mark.parametrize("stop", [KeyboardInterrupt, SystemExit])
 @pytest.mark.parametrize("by", ["the World", "the server's driver", "the console"])
 def test_an_interrupt_within_a_tick_goes_up_and_the_world_is_held(monkeypatch, tmp_path, by, stop):

@@ -310,6 +310,9 @@ def load_stopped(world: Any, save: str | Path, anyway: bool = False) -> list[str
 
 
 def _page(world: Any, fault: Fault, loading: str = "") -> str:
+    """The fault's file, with the shape of any key an error's message held taken out of it, as
+    of all the doors write (`agents.api.scrub`)."""
+    from freesail.agents.api import scrub
     from freesail.core.world import build_stamp, build_words, system_stamp
 
     system = system_stamp()
@@ -322,6 +325,8 @@ def _page(world: Any, fault: Fault, loading: str = "") -> str:
     )
     out = [
         "FreeSail: the clock stopped by a fault.",
+        "Look this over before you send it on: it has the error's own words, and the names of "
+        "folders on your machine.",
         "",
         second,
         f"Seed {world.seed}; {getattr(world.scenario, 'name', '') or 'no scenario'}; "
@@ -339,4 +344,4 @@ def _page(world: Any, fault: Fault, loading: str = "") -> str:
             *(f"  {ln}" for ln in fault.lines or ("nothing",)),
             "",
         ]
-    return "\n".join([*out, fault.trace.rstrip(), ""])
+    return scrub("\n".join([*out, fault.trace.rstrip(), ""]), "")
