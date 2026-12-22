@@ -82,3 +82,15 @@ F195 any branch starts the downloads	.github/workflows/downloads.yml	KILLED (1 f
 F195 every claude branch asks	.github/workflows/downloads.yml	KILLED (1 failed)	the new hash on dd9d102b
 M3 the workflow step forgiven	.github/workflows/whole-suite.yml	KILLED (1 failed)	the new hash on dd9d102b
 S2 collection errors taken for whole	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+after the reader: a cap of None is other words	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: a floor without its comparison	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: a line of no test let by in the count	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: the marks of the collection let by	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: a listed loose mark let by	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: no whole collection given to the lines	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: files not looked for in the slow tier	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: the reasons spaces as they are	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: a second pyproject by the letter	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: a method or a file below is the listed test	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: the call not a call	.github/workflows/downloads.yml	KILLED (1 failed)	the new hash on dd9d102b, after its reader
+after the reader: the gates name not given	.github/workflows/release.yml	KILLED (1 failed)	the new hash on dd9d102b, after its reader

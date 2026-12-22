@@ -2172,12 +2172,26 @@ def cmd_ran(args) -> None:
             if len(ids) > 20:
                 print(f"  ... and {len(ids) - 20} more")
     whole = None
+    unlisted_marks: list[str] = []
     if args.together and not args.only:
         # the files of tests on the disk, each giving at least one test to a whole
         # collection: what the one conftest drops from the run and from this tool alike
         # (a count of paths named by `--only` says nothing of the files it did not name)
-        whole = chosen if args.tier == "whole" else collect_chosen("whole", "", [])
+        collected = _collected("whole", "", [])
+        whole = {r["nodeid"]: r["xdist_group"] for r in collected.rows}
         nothing = files_that_give_nothing(whole)
+        # and every mark of an expected failure, as the whole collection has it, is a line
+        # of the list and strict: a loose mark on a test that passes says nothing in a
+        # junit file, whoever put it there (a test's file, the conftest, a plugin; the
+        # builder's reader, 2026-12-22)
+        lines = {(m, f, r) for _, m, f, r in meant_xfails()}
+        for nodeid, reason, _conditional, strict in collected.xfails:
+            file, _, rest = nodeid.partition("::")
+            module = re.sub(r"\.py$", "", file).replace("/", ".")
+            if (module, rest.split("[")[0], _one_line(reason)) not in lines:
+                unlisted_marks.append(f"{nodeid}: {_one_line(reason)[:120]}")
+            elif not strict:
+                unlisted_marks.append(f"{nodeid}: listed, and its mark is not strict")
         if nothing:
             bad = True
             print(
@@ -2213,7 +2227,14 @@ def cmd_ran(args) -> None:
             print(f"{len(ids)} {name}:")
             for nid in ids:
                 print(f"  {nid}")
-    if args.together and (unlisted or names_nothing or did_not_fail):
+    if unlisted_marks:
+        print(
+            f"{len(unlisted_marks)} mark(s) of an expected failure in the whole collection "
+            "are not the list's, or are not strict:"
+        )
+        for line in unlisted_marks[:20]:
+            print(f"  {line}")
+    if args.together and (unlisted or names_nothing or did_not_fail or unlisted_marks):
         bad = True
         print(
             "the expected failures are not the list's (tests/xfails-meant.tsv): a failure "
@@ -2243,10 +2264,13 @@ def cmd_ran(args) -> None:
 
 
 # A floor missed, in a pace test's own words: every floor is asserted as
-# `assert best >= FLOOR, f"{best:.0f} ticks a second"` (a cap named after it in one), and
+# `assert best >= FLOOR, f"{best:.0f} ticks a second"` (a cap named after it in one, a
+# number or None: the builder's reader raised that test's floors and its first miss, "under
+# a cap of None", was read as other words), and
 # pytest writes the failure's message as those words and the comparison after them.
 A_FLOOR_MISSED = re.compile(
-    r"AssertionError: \d+ ticks a second(?: under a cap of \d+)?\s+assert \d+(?:\.\d+)? >= \S"
+    r"AssertionError: \d+ ticks a second(?: under a cap of (?:\d+|None))?"
+    r"\s+assert \d+(?:\.\d+)? >= \S"
 )
 
 

@@ -365,6 +365,12 @@ def test_the_count_is_refused_where_options_at_the_root_could_hide_tests(tmp_pat
     below.write_text("[tool.ruff]\nline-length = 100\n", "utf-8")
     assert census.options_that_hide(tmp_path) == []
     below.unlink()
+    capital = tmp_path / "tests" / "deeper" / "Pyproject.toml"
+    capital.write_text('[tool.pytest.ini_options]\npython_functions = "test_the_*"\n', "utf-8")
+    assert census.options_that_hide(tmp_path) == [
+        "tests/deeper/pyproject.toml gives pytest options"
+    ]
+    capital.unlink()
     # and by their letters whatever their case (the reader's, 2026-12-22: Windows does not
     # tell `Pytest.ini` from `pytest.ini`, and pytest would read it there)
     for where in ("Pytest.ini", "tests/PYTEST.INI", "tests/deeper/Tox.ini", "docs/Setup.cfg"):
@@ -763,6 +769,52 @@ def test_the_shards_together_refuse_a_file_of_tests_that_gives_no_test(tmp_path)
     assert "1 file(s) of tests give no test to a whole collection" in together.stdout
     assert "\n  tests/test_moon.py\n" in together.stdout
     assert "every test chosen" not in together.stdout
+    # by the tier the whole suite's and the release's closing jobs name, too
+    slow = _count(
+        "--together", "--tier", "slow", "--junit", str(tmp_path / "less.xml"), cwd=tree, tool=tool
+    )
+    assert slow.returncode != 0 and "\n  tests/test_moon.py\n" in slow.stdout, slow.stdout[-2000:]
+    # The same tree for the list of expected failures, asked of the count itself (the
+    # builder's reader: the functions were held and the refusals in the count were not).
+    # A line that names no test of the suite:
+    sound = conftest.read_text(encoding="utf-8").replace(
+        '\ncollect_ignore = ["test_moon.py"]\n', ""
+    )
+    conftest.write_text(sound, encoding="utf-8")
+    listed = tree / "tests" / "xfails-meant.tsv"
+    head = "\t".join(census.XFAIL_COLUMNS) + "\n"
+    line = ["any", "tests/test_small.py", "test_gone", "a reason", "why; ends when mended", "whose"]
+    listed.write_text(head + "\t".join(line) + "\n", encoding="utf-8")
+    alone, together = run_and_count(tmp_path / "line.xml")
+    assert alone.returncode == 0, alone.stdout[-2000:]
+    assert together.returncode != 0, together.stdout[-2000:]
+    assert (
+        "1 line(s) of tests/xfails-meant.tsv name no test of the suite:\n"
+        "  tests.test_small::test_gone" in together.stdout
+    ), together.stdout[-2000:]
+    # A mark that is not strict, put by the conftest on a test that passes: nothing in the
+    # junit file says it, and the whole collection's marks do
+    listed.write_text(head, encoding="utf-8")
+    loose = (
+        "\n\ndef pytest_itemcollected(item):\n"
+        "    if item.name == 'test_one':\n"
+        "        item.add_marker(pytest.mark.xfail(reason='loose, and passing'))\n"
+    )
+    conftest.write_text(sound + loose, encoding="utf-8")
+    alone, together = run_and_count(tmp_path / "loose.xml")
+    assert alone.returncode == 0 and "0 failed as expected" in alone.stdout, alone.stdout[-2000:]
+    assert together.returncode != 0, together.stdout[-2000:]
+    assert (
+        "1 mark(s) of an expected failure in the whole collection are not the list's, or "
+        "are not strict:\n  tests/test_small.py::test_one: loose, and passing" in together.stdout
+    ), together.stdout[-2000:]
+    # and listed by its reason, still loose
+    line[2:4] = ["test_one", "loose, and passing"]
+    listed.write_text(head + "\t".join(line) + "\n", encoding="utf-8")
+    _, together = run_and_count(tmp_path / "loose.xml")
+    assert together.returncode != 0
+    assert "tests/test_small.py::test_one: listed, and its mark is not strict" in together.stdout
+    conftest.write_text(sound, encoding="utf-8")
     # by the names on the disk: a file in a folder below, and one named `*_test.py`
     (tree / "tests" / "below").mkdir()
     (tree / "tests" / "below" / "other_test.py").write_text("X = 1\n", encoding="utf-8")
@@ -932,8 +984,10 @@ def test_the_shards_together_hold_the_expected_failures_to_their_list(tmp_path):
 
     only = ["--tier", "fast", "--only", agents, "--junit"]
     sound = file("sound.xml", {old: XFAILED.format(in_the_file)})
-    for words in ([], ["--together"]):
-        counted = _count(*words, *only, sound)
+    # the reason by its words, however a file breaks its lines and spaces
+    broken = file("broken.xml", {old: XFAILED.format(in_the_file.replace(" ", "\n  ", 4))})
+    for words, made_so in (([], sound), (["--together"], sound), (["--together"], broken)):
+        counted = _count(*words, *only, made_so)
         assert counted.returncode == 0, counted.stdout[-3000:] + counted.stderr[-2000:]
         assert "1 failed as expected on" in counted.stdout
         assert f"     1  tests.test_agents: {reason[:60]}" in counted.stdout
@@ -989,6 +1043,17 @@ def test_the_shards_together_hold_the_expected_failures_to_their_list(tmp_path):
     for system in ("linux", "darwin"):
         rows, answered = census.xfails_by_file_and_reason([on_windows], system=system)
         assert rows == [("tests.test_known_truths", words, 1, [brig])] and answered == set()
+    # a listed function's name on a method of a class, or in a file of a folder below, is
+    # not the listed test
+    elsewhere = _junit(
+        tmp_path / "elsewhere.xml",
+        [
+            ("tests.test_agents.TestOf", OLD_COUNT, XFAILED.format(in_the_file)),
+            ("tests.below.test_agents", OLD_COUNT, XFAILED.format(in_the_file)),
+        ],
+    )
+    rows, answered = census.xfails_by_file_and_reason([elsewhere], system="linux")
+    assert answered == set() and sorted(n for row in rows for n in row[3]) == [OLD_COUNT] * 2
     # a line of another system, or of a test this run did not choose, wants no answer here;
     # a line that names no test of the suite is refused where the suite whole is counted
     rows = [(m, w, n, []) for m, w, n in [("tests.test_agents", reason, 1)]]
@@ -1045,6 +1110,9 @@ def test_a_junit_file_cut_short_or_empty_is_refused_in_a_sentence(tmp_path):
 
 
 A_FLOOR = "AssertionError: 412 ticks a second\nassert 412.46789711830615 &gt;= 500.0"
+A_FLOOR_OF_NO_CAP = (
+    "AssertionError: 283 ticks a second under a cap of None\nassert 283.2 &gt;= 60.0"
+)
 A_CAPPED_FLOOR = (
     "AssertionError: 58 ticks a second under a cap of 12\nassert 58.4 &gt;= 60.0\n"
     " +  where 60.0 = &lt;module 'freesail.world.crews'&gt;.CREWED_FLOOR_TICKS_S"
@@ -1087,6 +1155,15 @@ def test_a_pace_runs_missed_floors_are_said_in_the_summary_and_fail_nothing(tmp_
         "",
         f'<failure message="{A_FLOOR}">long text</failure>',
         f'<failure message="{A_CAPPED_FLOOR}">long text</failure>',
+    )
+    # truth 7-160's first miss names no cap (the builder's reader, 2026-12-22, by raising
+    # its floors and running it: read as other words until the pattern took "None")
+    no_cap = tmp_path / "no-cap.xml"
+    _pace_file(no_cap, f'<failure message="{A_FLOOR_OF_NO_CAP}">long text</failure>')
+    assert census.pace_summary(no_cap) == (
+        1,
+        [("test_0", "AssertionError: 283 ticks a second under a cap of None assert 283.2 >= 60.0")],
+        [],
     )
     cases, floors, other = census.pace_summary(junit)
     assert (cases, other) == (3, [])
@@ -1142,6 +1219,11 @@ def test_a_pace_run_is_red_for_anything_but_a_missed_floor(tmp_path):
             "a failure in other words",
             ['<failure message="AssertionError: assert 11 == 12">long</failure>'],
             "`test_2`: failed in other words than a floor's: AssertionError: assert 11 == 12",
+        ),
+        (
+            "a floor's first words and no comparison after them",
+            ['<failure message="AssertionError: 5 ticks a second and the day is lost">x</failure>'],
+            "`test_2`: failed in other words than a floor's: AssertionError: 5 ticks",
         ),
         (
             "words that only hold a floor's inside them",

@@ -596,6 +596,17 @@ def test_the_downloads_start_on_the_trunk_and_a_branch_that_asks_and_not_by_a_me
             "pyproject.toml",
         ],
     }
+    # the gate's release is the one road by which a gate's branch gets its downloads now:
+    # the call says it is a call, and gives the gate's name (the builder's reader: either
+    # taken away failed no test)
+    assert on["workflow_call"]["inputs"]["called"]["default"] is True
+    assert on["workflow_call"]["inputs"]["called"]["type"] == "boolean"
+    assert _workflow("release.yml")["jobs"]["downloads"] == {
+        "name": "the downloads",
+        "permissions": {"contents": "write"},
+        "uses": "./.github/workflows/downloads.yml",
+        "with": {"name": "gate-${{ github.event.inputs.gate || github.ref_name }}"},
+    }
     branches = on["push"]["branches"]
     for branch in (trunk, "claude/pkg-130-downloads", "downloads-for-james", "x/downloads/y"):
         assert _branch_starts(branches, branch), branch
