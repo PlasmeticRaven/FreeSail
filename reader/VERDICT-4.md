@@ -8,7 +8,7 @@ Fourth reading: the stage `04cd04ff`, the seven commits `eb5142c6..4109b810`. **
 - There is one exception. If a program steps out of the session on purpose and keeps the error output open, that one line comes late. The account of what was left still comes in its place.
 - On every road by which a session can end, everything the door could see was gone afterwards, and the pane said so truly.
 - Nothing that used to be refused is now let in. I put 22,400 made reports through the old rules and the new, and they agreed on every one.
-- A model that calls the answer tool wrongly is no longer told it said nothing. That is right. It may be asked five more times, though, and the words do not name the plain way out it has at this door.
+- A model that calls the answer tool wrongly is no longer told it said nothing. That is right. It may be asked up to four more times, though, and the words do not name the plain way out it has at this door.
 
 ## Must
 
