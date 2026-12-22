@@ -42,3 +42,43 @@ the limit only where no shard is set	tests/conftest.py	KILLED (1 failed)	after t
 the refusal not made for one files count	tools/test_census.py	KILLED (1 failed)	after the second reading
 the refusal not made for the shards together	tools/test_census.py	KILLED (1 failed)	after the second reading
 the walk not into data docs client	tools/test_census.py	KILLED (1 failed)	after the second reading
+M2 the root not put on the path	tests/conftest.py	KILLED (2 failed)	the new hash on dd9d102b
+M1 no browser in the release's checks	.github/workflows/release.yml	KILLED (1 failed)	the new hash on dd9d102b
+M1 no hour's limit in the release's command	.github/workflows/release.yml	KILLED (1 failed)	the new hash on dd9d102b
+M1 workers born again in the release's command	.github/workflows/release.yml	KILLED (1 failed)	the new hash on dd9d102b
+M3 anything else is green	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+M3 a floors words anywhere in the failure	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+M3 a floor beside a teardown error is a floor	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+M3 no case is green	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+M3 a skip is not seen	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+M3 an error in a floors words is a floor	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b; survived the tests as first written, killed after a case was added for it
+M3 any ticks a second is a floor	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+M4 no file is looked for	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+M4 only test star names	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+M4 no folder below	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S2 not chosen struck	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S2 two machines struck	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S3 repeat struck from the count	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S3 any two cases are one test	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S3 a pair refused too	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S6 the groups tail for a name	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S4 not listed let by	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S4 did not fail let by	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S4 a line of no test let by	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S4 listed by function whatever the words	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S4 listed on any system	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b; survived the tests as first written, killed after a case was added for it
+S4 another systems line wants an answer	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S4 a line with no word read	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S4 a line struck from the list	tests/xfails-meant.tsv	KILLED (1 failed)	the new hash on dd9d102b
+S4 a mark made loose	tests/test_agents.py	KILLED (1 failed)	the new hash on dd9d102b
+S4 a test newly marked	tests/test_ports.py	KILLED (1 failed)	the new hash on dd9d102b
+MAY a cut file by a traceback	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+MAY root options by the letter	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+MAY below options by the letter	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
+S7 a split group fails nothing	tests/conftest.py	KILLED (1 failed)	the new hash on dd9d102b
+S7 a dead entry under workers exits 0	tests/conftest.py	KILLED (1 failed)	the new hash on dd9d102b
+M2 root not first when elsewhere on the path	tests/conftest.py	KILLED (1 failed)	the new hash on dd9d102b
+F195 any branch starts the downloads	.github/workflows/downloads.yml	KILLED (1 failed)	the new hash on dd9d102b
+F195 every claude branch asks	.github/workflows/downloads.yml	KILLED (1 failed)	the new hash on dd9d102b
+M3 the workflow step forgiven	.github/workflows/whole-suite.yml	KILLED (1 failed)	the new hash on dd9d102b
+S2 collection errors taken for whole	tools/test_census.py	KILLED (1 failed)	the new hash on dd9d102b
