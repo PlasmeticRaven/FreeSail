@@ -1650,7 +1650,7 @@ class Harness:
             }
             woke = self._wakes_in([e for e in new if id(e) not in gathered])
             if woke is not None:
-                return f"woken: {woke.text}"
+                return f"woken: {self._as_he_has_it(woke)}"
         if self.agent.has_deck:
             # a station with the deck is woken by a notable line that speaks of danger
             # (package 37g, item 4)
@@ -1850,6 +1850,11 @@ class Harness:
             None,
         )
 
+    def _as_he_has_it(self, e: Event) -> str:
+        """A line's words as the station's person has them where he is: the sound of it
+        where he could not see it (`knowledge.as_heard`), else as written."""
+        return knowledge.as_heard(e, self.senses()) or e.text
+
     def _wakes_in(self, lines: list[Event]) -> Event | None:
         """A line of the kinds that wake a sleeper (`knowledge.WAKES`) by anyone but the
         agent, where it reached him (package 65, step 3; truth 7-372)."""
@@ -2035,7 +2040,7 @@ class Harness:
                 [e for e in lines if not self._under_the_floor() or floor.first_or_change(state, e)]
             )
             if woke is not None:
-                return f"woken: {woke.text} ({_stamp(woke)}, {IN_FLIGHT})"
+                return f"woken: {self._as_he_has_it(woke)} ({_stamp(woke)}, {IN_FLIGHT})"
         if self.agent.has_deck:
             danger = self._danger_in(lines)
             if danger is not None:

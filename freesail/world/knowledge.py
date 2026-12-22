@@ -689,15 +689,27 @@ _HEARD_SAIL: dict[str, str] = {
 }
 
 
+GUNS_CLOSE_ABOARD = "Guns, close aboard."
+
+
 def as_heard(e: Any, senses: Senses) -> str | None:
     """The text a person below hears of a deck line, or None where the line passes as
-    written: in the cabin the sail and yard lines are sounds ("Sail handled overhead.",
+    written: firing inside the close-aboard mile is the sound of it to anyone not on deck
+    or aloft (who fires on whom is the lookout's to see); in the cabin the sail and yard
+    lines are sounds ("Sail handled overhead.",
     "The hands at the braces."), an evolution's lines as written (any seaman below knows a
     tack from a wear by the feel); a line whose data names no sail or yard passes as
     written. Everywhere else, None."""
+    kind = str(getattr(e, "kind", "") or "")
+    if kind == "lookout.firing_close":
+        # package 139: firing inside the close-aboard mile is told on deck in the
+        # lookout's words (who fires on whom); anyone not on deck or aloft, a sleeper among
+        # them, has the sound alone
+        if senses.everything or DECK in senses.tokens or ALOFT in senses.tokens:
+            return None
+        return GUNS_CLOSE_ABOARD
     if senses.everything or CABIN not in senses.tokens or DECK in senses.tokens:
         return None
-    kind = str(getattr(e, "kind", "") or "")
     family = kind.split(".", 1)[0]
     if family not in ("sail", "sails", "yard"):
         return None

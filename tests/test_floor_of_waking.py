@@ -615,7 +615,20 @@ def test_scene_11_firing_inside_the_close_aboard_mile_wakes_the_sleeper_of_itsel
     _firing_seen(w, close=True)
     w.run(2)
     woke = wakes(cap, t0)
-    assert woke and woke[0][1].startswith("woken: The sail on the larboard bow has opened fire")
+    # asleep in his cabin he has the sound of it, not what only the deck could see (the
+    # lead's reader's S3); the lieutenant on deck has the lookout's whole sentence
+    assert woke and woke[0][1] == "woken: Guns, close aboard."
+    told = [
+        line.get("text")
+        for t in cap.turns
+        if t.role == DATA and "tool_results" not in t.content
+        for line in t.content.get("log") or ()
+    ]
+    assert "Guns, close aboard." in told and not any("has opened fire" in str(x) for x in told)
+    seen = wakes(lieutenant, t0)
+    assert seen and seen[0][1].startswith(
+        "a notable event: The sail on the larboard bow has opened fire on the sail right ahead."
+    )
 
 
 def test_scene_11_all_hands_called_again_in_the_same_words_wakes_the_sleeper_each_time():
