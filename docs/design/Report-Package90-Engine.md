@@ -7178,6 +7178,10 @@ On this code (`a4651764`, which this hash differs from in documents alone), Linu
 
 **Another pinned day moves on this branch and not on the join: gate 5c's naval cruise** (`test_known_truths.py`, `test_the_naval_cruise_at_seed_7_has_its_own_constants`, slow). Here 2,274 lines → 2,277, `13272069d20d01bd` → `8a8c60784da932b4`: "Two minutes going astern and she has not paid off: 'box her off' fills her." at 116,134, 116,866 and 117,742, the frigate in light airs after a tack that missed stays; every other line and tick the same. On the join `7eed9b15` her day is another one from its first second (the chart's and the colours' packages), none of the three is said, and she gives 2,194 lines and `d6bf34f5296b8d4d`. I have not moved the pin on this branch, so the test fails here.
 
+**X-9's hash is now `fbef42f4`: its second reader passed it with no must, and one should is taken** (nudge 423; the reader read `b93e4b04` and `c4f2161d`, and the engine is the same since `107c3c44`). Truth 7-903 checks that the trunk's saved game, replayed by its conversation, parts from the game as played. X-9's two lines are in every replay of it, so the two logs always differed and the check could not fail: my doing, in `c4f2161d`. The lines said since are now taken out first, by the same helper. Shown to bite: with the parting taken away (that replay made by the stations' acts, which give the log as played) the check fails; as `2373c057` had it, it passed there; as it is, it passes.
+
+What that reader passed, as the ship session gave it: the thirteen figures and the join's three pins; saves taken in the midst of the new work, by checkpoint and by replay, and three from before X-9; the tack with the wind before the beam, 78 roads of 78 the same second for second. With the wind abeam or abaft, of 24 roads 9 missed stays before X-9, and one brig in gusts now wears round where she tacked. The long passage's pin is with that reader and the must with the first.
+
 **What ran on `107c3c44`** (`2373c057` differs from it in one slow test's figure and in the notes):
 
 | What | Outcome |
