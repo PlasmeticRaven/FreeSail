@@ -574,6 +574,8 @@ OFFING_NM = 3.0
 DANGER_BERTH_NM = 1.0
 # A planner's search stops after this many headlands have been cleared on one leg.
 PLANNER_ROUNDS = 6
+# his note that a way named was given up, she having arrived, kept so that he says it once
+WAY_GIVEN_UP = "way_given_up"
 # In port, by the captain's account: at anchor within this of the port's roads (the
 # port's own rule at the truth is `ports.IN_PORT_NM`, two miles; the same figure).
 IN_PORT_NM = 2.0
@@ -1424,7 +1426,9 @@ class Planner:
     anchorage. A ship bound for a port and given no departure that has already arrived
     (`arrived`: within the anchorage's own ground, in water fit for her where she lies)
     is planned the anchorage alone, and comes to an anchor where she lies rather than go
-    to sea to come in (fault 135, as the lead ruled it on 18 December). A place that is
+    to sea to come in (fault 135, as the lead ruled it on 18 December). Where the intent
+    names a way (`via`), a far ship that has arrived is laid it all the same; the game's
+    captain of a ship at full detail gives it up and says so (`way_kept`). A place that is
     no port is a mark shaped for and reached."""
 
     def __init__(self, world: Any) -> None:
@@ -1572,8 +1576,10 @@ class Planner:
         take: the nearest headland (or island, or danger) to where the line meets the
         land is given an offing to seaward, and the two halves tried again, a few
         rounds at most; what cannot be cleared is left as it is, the master's warning
-        on the course shaped saying what it crosses. The offing and the berth are the
-        captain's at sea unless given (package 45c: the pilot's joining leg)."""
+        on the course shaped saying what it crosses. A search that comes back to a mark it
+        has tried ends there, by the fewest of its marks that serve (`_fewest_that_serve`).
+        The offing and the berth are the captain's at sea unless given (package 45c: the
+        pilot's joining leg)."""
         chart = getattr(self.world, "chart", None)
         if chart is None:
             return []
@@ -1612,8 +1618,40 @@ class Planner:
             mark = (plain_position(off), off)
             if marks and marks[-1][0] == mark[0]:
                 break  # the same headland again: no way round by this rule
+            if any(m[0] == mark[0] for m in marks):
+                # a mark tried before, and not the last: the search goes to and fro between
+                # headlands (carried fault 168). It ends here as at the same headland again,
+                # and she is not sailed to and fro with it
+                return self._fewest_that_serve(start, marks, end)
             marks.append(mark)
             a = off
+        return marks
+
+    def _fewest_that_serve(
+        self, start: Position, marks: list[tuple[str, Position]], end: Position
+    ) -> list[tuple[str, Position]]:
+        """Of the marks a search laid before it came back on itself, the fewest, from the
+        first, by which no leg crosses the land or a charted danger, the straight line to the
+        end last of all; the whole of them, each once, where none does (the guard and the
+        master's warning then say what the course crosses, as they always did)."""
+        chart = self.world.chart
+
+        def serves(run: list[tuple[str, Position]]) -> bool:
+            legs = [start, *(m[1] for m in run), end]
+            for a, b in zip(legs, legs[1:], strict=False):
+                # the land by the far guard's own reading (`ships.land_crossing`)
+                hit = chart.line_shore(
+                    a, b, units.CABLE, skip_start_m=units.CABLE, skip_end_m=units.CABLE
+                )
+                if hit is not None and hit[2]:
+                    return False
+                if any(crosses for _f, _off, crosses in chart.line_passes(a, b, units.CABLE)):
+                    return False
+            return True
+
+        for k in [*range(1, len(marks) + 1), 0]:
+            if serves(marks[:k]):
+                return marks[:k]
         return marks
 
     # -- the plan --------------------------------------------------------------------
@@ -1624,7 +1662,13 @@ class Planner:
         start: Position,
         departing: str = "",
         figures: BerthFigures | None = None,
+        way_kept: bool = True,
     ) -> list[Leg]:
+        """The plan of an intent from `start`. `way_kept`: whether a way named (`via`) is laid
+        for a ship that has arrived where she lies. A far ship is laid it, and sails it. The
+        game's captain of a ship at full detail is not: her book brings her to an anchor in the
+        road whatever leg is in hand, and with the wind southerly the plan round the mark put
+        a schooner ashore in Carrick Road (carried fault 191); he says that he gives it up."""
         legs: list[Leg] = []
         self.found_arrived = False
         port_from = self._port(departing) if departing else None
@@ -1644,7 +1688,12 @@ class Planner:
                 legs.append(Leg(plain_position(mark), mark, "station", intent.radius_nm))
             return legs
         port_to = self._port(intent.destination)
-        if port_to is not None and port_from is None and self.arrived(port_to, start, figures):
+        if (
+            port_to is not None
+            and port_from is None
+            and not (intent.via and way_kept)
+            and self.arrived(port_to, start, figures)
+        ):
             self.found_arrived = True
             return [self._anchorage_leg(port_to)]
         if port_to is not None:
@@ -4581,7 +4630,7 @@ class Captain(Judgement):
         planner = Planner(self.world)
         figures = self._berth_figures()
         try:
-            self.legs = planner.legs_for(self.intent, start, departing, figures)
+            self.legs = planner.legs_for(self.intent, start, departing, figures, way_kept=False)
         except ValueError as e:
             # a mark of the way the chart has not got (package 45): said once, no plan
             self.world.record(
@@ -4601,19 +4650,30 @@ class Captain(Judgement):
             data={"legs": [lg.to_dict() for lg in self.legs]},
         )
         self._reload_leg_book()
+        if planner.found_arrived and self.intent.via and not self._business.get(WAY_GIVEN_UP):
+            self._business[WAY_GIVEN_UP] = True
+            way, port = " and ".join(self.intent.via), planner._port(self.intent.destination)
+            self.world.record(
+                Severity.NOTABLE,
+                "captain.plan",
+                f"{self.name} gives up the way by {way}: the ship is come to {port.name} "
+                "already, and comes to an anchor where she is.",
+                actor=actor_for(self.state or "on passage"),
+                data={"given_up": list(self.intent.via)},
+            )
         return planner.found_arrived and bool(self.legs)
 
     def _berth_figures(self) -> BerthFigures | None:
         """Her figures for a berth (`regimes.figures_of_ship`), by which the planner reads
         whether the water where she lies is fit for her; None where she has no ship."""
-        from freesail.world.regimes import figures_of_ship
+        from freesail.world.regimes import FIGURES_UNREAD, figures_of_ship
 
         ship = getattr(self.world, "ship", None)
         if ship is None or getattr(ship, "hull", None) is None:
             return None
         try:
             return figures_of_ship(ship)
-        except (AttributeError, TypeError, ValueError):
+        except FIGURES_UNREAD:
             return None
 
     def _shape_leg(self, why: str = "") -> None:

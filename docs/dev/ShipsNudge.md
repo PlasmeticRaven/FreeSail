@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-21, 22:55 UTC (RULED: the words' follow-up goes on as it is; the fault in _in_hand that reaches the xebec is mended in X-9's hash, and THE XEBEC AND X-9 COME TO THE GATE TOGETHER: one stage of X-9's hash, one whole run, both merged in one sitting, so she never rests on the trunk with it. The view's last step needs the keys first: understood). Nudge number: 301.
+Latest note: 2026-12-22, 05:24 UTC (THE CREDITS' LAST LIST c5a5875c is staged and with my reader; RULED: one reader for the whole and a second short reading of the mended stations test alone; I read both runs' jobs myself before the merge.) Nudge number: 323.
