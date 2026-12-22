@@ -616,6 +616,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
     ),
     "the save's and the replay's own machinery, taken off the World before the pickling": (
         "freesail.core.acts._Frame",
+        "freesail.core.gained.Gained",
         "freesail.core.replay.Placing",
         "freesail.core.replay._CopyPickler",
         "freesail.core.replay._Pickler",

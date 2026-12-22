@@ -148,6 +148,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "is_begun[in the writing]",
         "test_save_in_place.py::test_truth_7_998_a_new_names_save_is_in_before_its_checkpoint_"
         "is_begun[in the taking]",
+        # package 138, carried fault 226: the greatest of the kept saves
+        "test_older_checkpoints.py::test_every_kept_save_answers_the_page_and_sails_a_minute"
+        "[m5c-b-harpy-tick602100]",
         # package 138, truth 7-998: an hour and a half of two ships, played and replayed; and a
         # station taken again after a load
         *(

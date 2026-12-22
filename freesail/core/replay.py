@@ -1195,6 +1195,9 @@ def read_checkpoint(path: str | Path) -> tuple[dict[str, Any], World]:
         # a station's own stand-down is saved while its reply is being taken, and no reply is
         # in hand after a load: with the marks kept its next model was asked for nothing
         harness._sampling = harness._delivering = False
+    from freesail.core.gained import give_what_is_missing
+
+    header["given"] = give_what_is_missing(world)  # what the load gave her, for the loader to say
     return header, world
 
 
@@ -2382,6 +2385,7 @@ def load_report(
                         f"({build_words(build_stamp())}): the game goes on from where it "
                         "was saved, under this build's rules."
                     ]
+                report.words += header["given"]
                 report.words += followed_body_words(data, "checkpoint")
                 return world, report
     report = check_replay(data, path, replay_anyway, why)

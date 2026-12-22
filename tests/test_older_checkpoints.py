@@ -1,0 +1,71 @@
+"""Carried fault 226: a checkpoint another build wrote was trusted, and what its classes had
+gained since was missing on it: the kept saves of before ships carried guns loaded, and the page
+could be told nothing of them. What a ship lacks is given her; the rest is tried on a copy."""
+could be told nothing of them. What a ship lacks is given her."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from freesail.api.session import ship_factory
+from freesail.core import replay
+from freesail.ship.parts import Gun
+from tests.own_page import PageClient
+
+SAVES = Path(__file__).resolve().parent / "fixtures" / "saves"
+KEPT = sorted(p.stem for p in SAVES.glob("*.checkpoint"))
+BEFORE_GUNS = {
+    "m5c-b-harpy-tick602100",
+    "m5c-c-37d-officer-tick5400",
+    "m5c-cutter-tick34091",
+}
+
+
+def _answers(world):
+    """The page's two questions, asked of the game's own page."""
+    from freesail.ui.server import Driver, create_app
+
+    client = PageClient(create_app(Driver(world)))
+    return client.get("/api/ship"), client.get("/api/state")
+
+
+def test_the_kept_saves_are_all_here():
+    assert len(KEPT) == 9 and BEFORE_GUNS < set(KEPT)
+
+
+@pytest.mark.parametrize("name", KEPT)
+def test_every_kept_save_answers_the_page_and_sails_a_minute(name):
+    path = SAVES / f"{name}.checkpoint"
+    if path.with_suffix(".json").exists():
+        world, report = replay.load_report(path.with_suffix(".json"), ship_factory)
+        assert report.how == "checkpoint", report.words
+        said = [w for w in report.words if "begun before ships carried guns" in w]
+    else:
+        header, world = replay.read_checkpoint(path)
+        said = header["given"]
+    assert len(said) == (name in BEFORE_GUNS)
+    if said:
+        assert said[0].endswith(f"carried guns: the {world.ship.name} carries none.")
+    at = world.clock.tick
+    for _ in range(2):
+        ship, state = _answers(world)
+        assert (ship.status_code, state.status_code) == (200, 200), (ship.text, state.text)
+        assert ship.json()["name"] == world.ship.name
+        assert name not in BEFORE_GUNS or ship.json()["guns"] == []
+        world.run(60)
+    assert world.clock.tick == at + 120
+
+
+@pytest.mark.parametrize("name", sorted(BEFORE_GUNS))
+def test_a_ship_given_no_guns_can_do_nothing_with_them(name):
+    """She is given the empty set, as an unarmed ship made today has it: she has no gun and no
+    part of one, and every order at the guns is refused her in words."""
+    world = replay.load_report(SAVES / f"{name}.json", ship_factory)[0]
+    ship = world.ship
+    assert ship.guns == {} and not any(isinstance(p, Gun) for p in ship.parts.values())
+    for order in ("run out the guns", "load the guns", "cast loose the guns", "fire"):
+        said = world.submit(order)
+        assert said.kind == "order.rejected", (order, said.text)
+    world.run(60)
+    assert ship.guns == {}
