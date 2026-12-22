@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 12:35 UTC (The words' reader has tried the foresail across the gale: to 40 knots, hove to or a-try, the three-masted ships are told how they lie, then 'set the foresail' and 'fill away'; above 40 as now; never 'fill away' alone a-try; the third cause and the family of sails coming in; its section is on its branch at bfa97bb2.) Nudge number: 366.
+Latest note: 2026-12-22, 12:46 UTC (The foresail ruled on three measures, your pick: hove to 30 to 45 knots 'set the foresail', 'reef the foresail' from 34, 'fill away'; a-try the same to 40, and above 40 with a plain word that the sail may not stand in the gusts; the builder may push; the owner's word on rigor asked of the owner's hands.) Nudge number: 367.
