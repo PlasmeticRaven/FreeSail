@@ -40,7 +40,7 @@ MENDS: list[tuple[str, str, str, str, str, str]] = [
         "    return\n    firer = _vessel(world, str(firer_id))\n"
         "    target = _vessel(world, str(target_id))",
         SCENES,
-        "scene_1 or scene_8",
+        "scene_1_ or scene_8",
     ),
     (
         "land inside the close-aboard mile notable (scene 2)",
@@ -85,8 +85,8 @@ MENDS: list[tuple[str, str, str, str, str, str]] = [
     (
         "a thing that goes on gathered (scenes 8, 13)",
         "freesail/agents/floor.py",
-        "    found = thing_of(e)\n    if found is None:",
-        "    found = None\n    if found is None:",
+        "    found = thing_of(e)\n    if found is None:\n        return None if",
+        "    found = None\n    if found is None:\n        return None if",
         SCENES,
         "scene_8_said_nothing or scene_13_aground or told_a_thing_while_awake",
     ),
@@ -116,10 +116,10 @@ MENDS: list[tuple[str, str, str, str, str, str]] = [
         "scene_10",
     ),
     (
-        "a sleeper not woken by the floor (scene 11)",
-        "freesail/agents/harness.py",
-        'if judged is not None and not getattr(sb, "lowered", False) and not asleep:',
-        'if judged is not None and not getattr(sb, "lowered", False):',
+        "firing beyond the mile is the deck's, and reaches no sleeper (scene 11)",
+        "freesail/world/knowledge.py",
+        '    "lookout.firing_close": "wakes",',
+        '    "lookout.firing_close": "wakes",\n    "lookout.firing": "wakes",',
         SCENES,
         "scene_11_the_sleeper",
     ),
