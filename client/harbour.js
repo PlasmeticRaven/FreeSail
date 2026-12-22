@@ -1871,6 +1871,7 @@
     clear(cr);
     (r.credential || []).forEach(function (w) { li(cr, w); });
     if (r.error) show($("st-refusal"), "The settings file could not be read: " + r.error);
+    else if (r.passed_over) show($("st-refusal"), r.passed_over);
     document.querySelectorAll("#settings [data-set]").forEach(function (el) {
       var v = getPath(settings, el.getAttribute("data-set"));
       if (el.type === "checkbox") el.checked = !!v;

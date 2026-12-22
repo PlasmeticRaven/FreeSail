@@ -266,6 +266,41 @@ def test_a_part_that_is_not_on_or_off_or_not_the_views_is_refused_in_words(tmp_p
     assert not path.exists()
 
 
+def test_a_part_of_the_view_a_later_build_kept_costs_the_player_that_part_alone(tmp_path):
+    """A file kept by a build whose view has a part this one has not: the part is passed over and
+    named in words, and every other setting of the file is read as it was kept, the view's own
+    among them (the lead's nudge 334: the whole file was refused, and the harbour came up on its
+    defaults). Given to be kept, the part is still refused; and any other mistake in the file is
+    still refused whole."""
+    path = tmp_path / "settings.yaml"
+    kept = S.save_settings(
+        {
+            "game": {"compression": 6.0},
+            "server": {"port": 8123},
+            "view": {"shadows": False, "hull_light": "smooth"},
+        },
+        path,
+    )
+    mine = S.load_settings(kept)
+    text = path.read_text(encoding="utf-8")
+    assert text.count("view:\n") == 1
+    later = text.replace("view:\n", "view:\n  rain: true\n  rigging: false\n")
+    path.write_text(later, encoding="utf-8")
+    said: list[str] = []
+    assert S.load_settings(path, said) == mine == S.load_settings(path)
+    assert said == [
+        "This build's view has no part rain, rigging, which the settings name; it is passed over, "
+        "and every other setting is kept."
+    ]
+    assert mine["game"]["compression"] == 6.0 and mine["server"]["port"] == 8123
+    assert mine["view"]["shadows"] is False and mine["view"]["hull_light"] == "smooth"
+    with pytest.raises(S.SettingsError, match="The view has no part rain, rigging"):
+        S.check_settings(yaml.safe_load(later))
+    path.write_text(later.replace("shadows: false", "shadows: 3"), encoding="utf-8")
+    with pytest.raises(S.SettingsError, match="The view's shadows is on or off"):
+        S.load_settings(path)
+
+
 def _no_table(name: str, how: str) -> str:
     return (
         f"'{name}' in the settings is a table, each of its fields on a line of its own under it; "

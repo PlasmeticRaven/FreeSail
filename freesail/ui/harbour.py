@@ -563,6 +563,17 @@ class Harbour:
     def settings(self) -> dict[str, Any]:
         return settings_mod.load_settings(self.path)
 
+    def settings_passed_over(self) -> str:
+        """What of the settings' file this build passes over, in words, or "": a part of the view
+        a later build knows (`settings.load_settings`). A file that cannot be read says so
+        elsewhere."""
+        said: list[str] = []
+        try:
+            settings_mod.load_settings(self.path, said)
+        except SettingsError:
+            return ""
+        return " ".join(said)
+
     def settings_or_defaults(self) -> tuple[dict[str, Any], str]:
         try:
             return self.settings(), ""
@@ -2381,6 +2392,7 @@ def harbour_routes(h: Harbour) -> APIRouter:
                 "path": str(h.path),
                 "settings": s,
                 "error": error,
+                "passed_over": h.settings_passed_over(),
                 "credential": settings_mod.credential_words(),
                 "defaults": {
                     "scenarios": str(settings_mod.place(s, "scenarios", h.path)),

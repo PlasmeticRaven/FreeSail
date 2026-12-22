@@ -47828,3 +47828,22 @@ finds nobody. A far ship, whose guns the game does not work, is heard as her sig
 - **Planted, each caught:** every signal heard, fired or not; the lookout's, the far ship's and
   the unseen ship's reading each of what is flying; a ship found by guns not fired; and none heard
   at all.
+
+### The shoulds, and the mays
+
+- **Settings.** A part of the view this build does not know costs the player that part alone: it
+  is passed over in a word, on the settings' page too, and every other setting of the file is
+  kept. Given to be kept it is still refused, and any other mistake in the file still refuses the
+  file. Planted, each caught: the file refused whole; the part passed over in silence; the whole
+  of the view passed over; the word not served; the word not shown.
+- `docs/references/Charts.md` names the pilot's coast fixture as a second copy of the heights, and
+  `tests/test_view_payload.py` no longer names a test that is gone.
+- **The mays, all left.** *The coast for a model's picture read under the World's lock:* the whole
+  of the picture is made under it, as every tool's answer is, and the coast is the smaller part
+  (0.4 s of a second or two, once its blocks are kept). *One answer of the coast kept for a tick
+  and a hull:* its blocks are kept already and a page's ask is read outside the lock. *Another
+  ship's range in whole metres:* she is drawn where she lies, so the picture tells her range as
+  closely as the figure does, and near ones would move in steps.
+- **No pin has moved.** The captains' trials (8) and the gate days (10: the day under systems
+  alone, 5B's passage, the thick, the schooner, 5C's passage and cruise, truth 77's two, 6A's
+  intent and truth 78) stand on the pins of 2ae7b70e.

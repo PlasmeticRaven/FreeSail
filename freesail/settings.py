@@ -525,9 +525,33 @@ def seat_budget_tokens(value: Any, context: int | None) -> int | None:
     )
 
 
-def load_settings(path: str | Path | None = None) -> dict[str, Any]:
+def _known_view(data: Any, passed_over: list[str] | None) -> Any:
+    """The file's settings with any part of the view this build does not know left out, and said
+    in a word (`passed_over`): a file a later build kept costs the player that part alone, and
+    not every other setting (the lead's nudge 334). What is given to be kept is still refused by
+    `check_settings`."""
+    view = data.get("view") if isinstance(data, Mapping) else None
+    if not isinstance(view, Mapping):
+        return data
+    known = {k: v for k, v in view.items() if k in DEFAULTS["view"]}
+    unknown = [str(k) for k in view if k not in known]
+    if not unknown:
+        return data
+    if passed_over is not None:
+        passed_over.append(
+            f"This build's view has no part {', '.join(unknown)}, which the settings name; it is "
+            "passed over, and every other setting is kept."
+        )
+    return {**data, "view": known}
+
+
+def load_settings(
+    path: str | Path | None = None, passed_over: list[str] | None = None
+) -> dict[str, Any]:
     """The settings at `path` (`settings_path()` by default), the defaults where the file
-    is silent or absent. `SettingsError` in words for a file that cannot be read or kept."""
+    is silent or absent. `SettingsError` in words for a file that cannot be read or kept; a
+    part of the view this build does not know is passed over, the words added to `passed_over`
+    where the caller gives it."""
     p = Path(path) if path is not None else settings_path()
     if not p.exists():
         return copy.deepcopy(DEFAULTS)
@@ -535,7 +559,7 @@ def load_settings(path: str | Path | None = None) -> dict[str, Any]:
         data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as e:
         raise SettingsError(f"The settings file {p} could not be read ({e}).") from None
-    return check_settings(data)
+    return check_settings(_known_view(data, passed_over))
 
 
 def save_settings(data: Mapping[str, Any], path: str | Path | None = None) -> Path:

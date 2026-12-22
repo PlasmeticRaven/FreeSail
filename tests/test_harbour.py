@@ -1040,6 +1040,28 @@ def test_the_settings_are_kept_from_the_form_and_a_key_is_refused(port, client):
     assert "api_key" not in port.settings_path.read_text(encoding="utf-8")
 
 
+def test_a_part_of_the_view_this_build_does_not_know_is_said_and_costs_no_other_setting(
+    port, client
+):
+    """The settings' file names a part of the view this build has not: the harbour comes up on
+    the file's other settings, not on its defaults, and says what it passed over (nudge 334);
+    kept again from the form, the file no longer names it and there is nothing to say."""
+    s = client.get("/api/harbour/settings").json()["settings"]
+    s["doors"]["api"]["model"], s["view"]["shadows"] = PLACEHOLDER, False
+    client.post("/api/harbour/settings", json={"settings": s})
+    text = port.settings_path.read_text(encoding="utf-8")
+    port.settings_path.write_text(
+        text.replace("view:\n", "view:\n  rain: true\n"), encoding="utf-8"
+    )
+    got = client.get("/api/harbour/settings").json()
+    assert got["error"] == "" and got["settings"] == s
+    assert got["passed_over"].startswith("This build's view has no part rain, ")
+    r = client.post("/api/harbour/settings", json={"settings": got["settings"]})
+    assert r.status_code == 200
+    assert "rain" not in port.settings_path.read_text(encoding="utf-8")
+    assert client.get("/api/harbour/settings").json()["passed_over"] == ""
+
+
 def test_the_desktop_entries_are_shown_first_and_written_on_the_word(port, client):
     path = port.tmp / "Claude" / "claude_desktop_config.json"
     path.parent.mkdir(parents=True)
@@ -3443,10 +3465,17 @@ def test_in_the_browser_the_views_parts_are_set_in_the_settings_and_read_back(br
         "parts": {**dict.fromkeys(S.VIEW_PARTS, True), "shadows": False, "coast": False},
         "hull_light": "smooth",
     }
+    assert not pg.is_visible("#st-refusal")
+    # a part only a later build knows is said to the player, and the rest stands as kept (n334)
+    text = port.settings_path.read_text(encoding="utf-8")
+    port.settings_path.write_text(
+        text.replace("view:\n", "view:\n  rain: true\n"), encoding="utf-8"
+    )
     pg.reload()
     pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
     pg.click("nav.tabs button[data-tab=settings]")
     assert not pg.is_checked('[data-set="view.shadows"]')
     assert pg.is_checked('[data-set="view.light"]')
     assert pg.input_value('[data-set="view.hull_light"]') == "smooth"
+    assert pg.inner_text("#st-refusal").startswith("This build's view has no part rain, ")
     assert not errors
