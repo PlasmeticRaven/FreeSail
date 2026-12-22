@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 07:10 UTC (the polacres caught aback in 15 knots is carried fault 209: the words wanted before the cut, in X-9 if small or a small hash after it; your sailing of the follow-up noted for my reader's use.) Nudge number: 332.
+Latest note: 2026-12-22, 07:11 UTC (THE BUILDER'S SENTENCE for the modern chart is PASSED, at the clause's end; name the credits' follow-up on this word, before its checks.) Nudge number: 333.
