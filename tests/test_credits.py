@@ -149,8 +149,8 @@ def test_a_source_that_sets_its_own_credit_is_credited_in_its_own_words(manifest
         assert words in said
 
 
-# the weather's source, which is not the chart's and so in no manifest: PANGAEA's citation of its
-# four data sets (each page read 2026-12-22), the licence and the change (carried fault 200)
+# the weather's sources, which are not the chart's and so in no manifest: PANGAEA's citation of the
+# winds' four data sets (each page read 2026-12-22), the licence and the change (carried fault 200)
 WIND = (
     "Mellado-Cano, Javier; Barriopedro, David; García-Herrera, Ricardo; Trigo, Ricardo M (2019): "
     "Monthly wind directional indices based on ships logbooks observations, WI, EI, SI and NI "
@@ -163,43 +163,107 @@ WIND = (
     "changed here: averaged by month, over 1750 to 1854 for west and east winds and 1795 to 1815 "
     "for south and north",
 )
-# what a player must be shown for each file of the game's data, the chart's own folder apart,
-# that says it has figures under a licence that asks for a credit
-# (a file counts as one: a second such source in a file already here is its author's to add)
+# Meteo-France's days of gusts at Ushant (carried fault 202): the source, the edition the figures
+# are of, the licence, the record's own date, and that the two texts contradict each other (the
+# owner, 22 December 2026: "we keep them, and state the contradiction with the credit")
+GUSTS = (
+    "Météo-France, Fiche climatologique, Ouessant-Stiff (station 29155005), the edition of 6 June "
+    "2025, its winds of 1995 to 2020",
+    "under the Licence Ouverte 2.0. Météo-France's record of these sheets, "
+    "https://www.data.gouv.fr/datasets/fiches-climatologiques, was last updated on 6 December 2026",
+    "contradict each other: the sheet's own foot forbids passing its figures on in any form "
+    "without Météo-France's leave, and Météo-France's record of the same sheets gives them under "
+    "that open licence",
+    "docs/references/licences/meteo-france-fiches.md",
+)
+# for each file of the game's data, the chart's own folder apart, that says it has figures under
+# a licence that asks for a credit: each such source, by the name the file has for it beside the
+# licence, and what a player must be shown for it
 CREDITED = {
-    "data/tides/constituents.yaml": OWN_WORDS["ticon"] + OWN_WORDS["shom_ram"],
-    "data/weather/climatology.yaml": WIND,
+    "data/tides/constituents.yaml": {
+        r"TICON|PANGAEA": OWN_WORDS["ticon"],
+        r"Maritimes 2025|RAM_BDD": OWN_WORDS["shom_ram"],
+    },
+    "data/weather/climatology.yaml": {r"Mellado-Cano": WIND, r"Meteo-France": GUSTS},
 }
 ASKS_CREDIT = re.compile(r"CC[ -]BY(?![ -]NC)|Licence Ouverte|Open Government Licence")
+# how far before a licence's name, in characters, its source is named
+BESIDE = 160
+
+
+def unnamed(text: str, sources: Any) -> tuple[list[str], list[str]]:
+    """Of a data file's words: each licence that asks for a credit with none of `sources` named
+    close before it; and each of `sources` with no such licence beside it."""
+    flat = re.sub(r"[\s#]+", " ", text)
+    before = [flat[max(0, m.start() - BESIDE) : m.end()] for m in ASKS_CREDIT.finditer(flat)]
+    return (
+        [b for b in before if not any(re.search(s, b) for s in sources)],
+        [s for s in sources if not any(re.search(s, b) for b in before)],
+    )
 
 
 def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, tmp_path):
-    """Not the chart's sources alone: the weather's was credited nowhere, as nothing looked
-    outside the manifest. A file that names such a licence and isn't in `CREDITED` fails here
-    until the words its source asks for are shown."""
+    """Not the chart's sources alone: the weather's were credited nowhere, as nothing looked
+    outside the manifest. A licence that asks for a credit, named in a data file for a source
+    `CREDITED` doesn't have there, fails here until the words that source asks for are shown."""
     found = {
-        p.relative_to(ROOT).as_posix()
+        p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8")
         for p in sorted((ROOT / "data").rglob("*"))
         if p.suffix in (".yaml", ".json", ".md", ".txt", ".orders")
         and (ROOT / "data" / "charts") not in p.parents
-        and ASKS_CREDIT.search(p.read_text(encoding="utf-8"))
     }
-    assert found == set(CREDITED)
+    found = {name: text for name, text in found.items() if ASKS_CREDIT.search(text)}
+    assert set(found) == set(CREDITED)
+    for name, text in found.items():
+        assert unnamed(text, CREDITED[name]) == ([], []), name
     page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
-    # as a player has it: what is put in a comment is not shown
-    page = html.unescape(re.sub(r"<!--.*?-->", "", page, flags=re.S))
+    # as a player has it: what is put in a comment is not shown, nor is a tag
+    page = re.sub(r"<!--.*?-->", "", page, flags=re.S)
     credits = page.split('data-page="credits"')[1].split("</section>")[0]
+    credits = html.unescape(re.sub(r"<[^>]+>", "", credits))
     # the tab: its own words, and the manifest's, which it is filled with
     tab = " ".join(credits.split()) + " " + manifest["attribution"]
     # and neither says the sources are open: one body's terms restrict reuse (nudge 324)
     assert "open sources" not in tab
-    for name, words in CREDITED.items():
-        assert [w for w in words if w not in tab] == [], name
+    for name, sources in CREDITED.items():
+        for source, words in sources.items():
+            assert [w for w in words if w not in tab] == [], (name, source)
     # the download's notice names the chart's and the tides' sources by the manifest, and says
     # the weather's itself
     bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
     notice = " ".join((tmp_path / "LICENCES.txt").read_text(encoding="utf-8").split())
-    assert [w for w in WIND if w not in notice] == []
+    assert [w for w in WIND + GUSTS if w not in notice] == []
+
+
+def test_a_second_licensed_source_in_a_data_file_already_known_is_missed_by_name():
+    """The check's own teeth, a file at a time: a licence put in beside a source that isn't known
+    there is the one found, and a source gone from the file is said to be gone."""
+    for name, sources in CREDITED.items():
+        text = (ROOT / name).read_text(encoding="utf-8")
+        planted = text + "\n" + "# a figure" * 40 + "\n# from the table of a new body, CC BY 4.0\n"
+        strays, gone = unnamed(planted, sources)
+        assert len(strays) == 1 and "the table of a new body" in strays[0] and gone == []
+        assert unnamed("# nothing taken from anyone", sources) == ([], list(sources))
+
+
+def test_the_two_texts_on_meteo_frances_sheet_are_kept_and_neither_is_left_out():
+    """Both, in their own words, with the page each is from and the day it was read; and the
+    licences' table no longer says the figures are uncredited."""
+    note = (LICENCES / "meteo-france-fiches.md").read_text(encoding="utf-8")
+    flat = re.sub(r"[\s>]+", " ", note)
+    for words in (
+        "La vente, redistribution ou rediffusion des informations reçues en l'état ou sous forme "
+        "de produits dérivés est strictement interdite sans l'accord de METEO-FRANCE",
+        "https://donneespubliques.meteofrance.fr/FichesClim/FICHECLIM_29155005.pdf",
+        '"Licence Ouverte / Open Licence version 2.0"',
+        "https://www.data.gouv.fr/datasets/fiches-climatologiques",
+        "They contradict each other.",
+    ):
+        assert words in flat, words
+    assert flat.count("2026-12-22") >= 3
+    table = " ".join((LICENCES / "shown-and-carried.md").read_text(encoding="utf-8").split())
+    assert "Not credited yet" not in table and "meteo-france-fiches.md" in table
+    assert "docs/references/licences/meteo-france-fiches.md" in bundle.game_files()
 
 
 # the present-day pages some of the chart's features rest on (carried fault 199), by the word a

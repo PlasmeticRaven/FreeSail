@@ -24,6 +24,7 @@ no right to a logo, and none is used).
 | **TICON** (CC BY 4.0; `cc-by-4.0.txt`), the tide's constants in `data/tides/constituents.yaml`, which give the highest tide the heights are held above and the raise to the chart's datum | As for EMODnet: the creators and their citation, the licence named with its URI, and the change (the gauges' constants interpolated between them). | The same notices, retained; no added terms. | Yes. Its attribution, the licence and the change, stands in the attribution (the manifest's source `ticon`). |
 | **Shom, Références Altimétriques Maritimes (RAM)**, 2025 edition (Licence Ouverte 2.0; `licence-ouverte-2.0.md`), the French gauges' mean levels in the same file | "Mentionner la paternité de l'Information": its source, the Shom and the RAM, and **the date of its last update**. The Shom's own record of the RAM sets the form: "Shom, 2025. Références Altimétriques Maritimes, https://dx.doi.org/10.17183/MAREE_COURANTS_RAM". | The same mention; no suggestion of the Shom's endorsement. | Yes. The attribution gives the Shom's citation word for word, the edition, the licence, the change and the date (the manifest's source `shom_ram`). The date is the record's own, its revision of 6 June 2024 (`MAREE_COURANTS_RAM` in the Shom's catalogue at services.data.shom.fr, read 2026-12-22). The 2025 edition's description of its contents, dated July 2025, says the edition brought minor changes and the DOI. |
 | **Monthly wind directional indices**, Mellado-Cano and others, 2019 (CC BY 4.0; `cc-by-4.0.txt`), four data sets on PANGAEA (906063 to 906066), whose averages by month are the Channel's shares of wind in `data/weather/climatology.yaml` | As for TICON: the creators and their citation ("Always quote citation above when using data!", each data set's page, read 2026-12-22), the licence named with its URI, and the change. | The same notices, retained; no added terms. | Yes. They are the weather's and not the chart's, so not in the chart's manifest: the credits tab names them under "The weather's source", and the download's notice (`LICENCES.txt`) names them too, each with PANGAEA's citation, the licence and the change. |
+| **Météo-France's climate sheet for Ouessant-Stiff** (station 29155005), the edition of 6 June 2025, whose days of gusts at Ushant are in `data/weather/climatology.yaml` (`meteo-france-fiches.md`) | **Two texts that contradict each other.** Météo-France's record of the sheets on data.gouv.fr gives them under the Licence Ouverte 2.0: the source and the date of its last update named. The sheet's own foot forbids passing them on in any form without Météo-France's leave. | Under the licence, the same mention, and no suggestion of Météo-France's endorsement. | The licence, yes: the credits tab and the download's notice name Météo-France, the sheet, its date and the record's. The foot, no: no leave has been asked. Both places say that the two contradict each other (the owner's word, 2026-12-22). |
 | **SHOM HOMONIM** (Licence Ouverte 2.0; `licence-ouverte-2.0.md`) | Not in the data: named in the build and not fetched. Were it used, it would ask that the source and the date of its last update be mentioned. | | Nothing is shown today, as nothing is used. |
 | **SHOM-IGN Histolitt** (`shom-ign-histolitt.md`) | Not in the data: named and not fetched. Were it used, "© IGN-Shom 2009" would be shown. | | Nothing is shown today, as nothing is used. |
 
@@ -42,20 +43,6 @@ REDMAR reports, whose terms restrict their reuse (`puertos-del-estado.md`), and 
 the tides are from works the repository names where it uses them. The four present-day pages that
 some of the chart's features rest on have no entry of their own (`period-works.md`). The credits
 tab and the download's notice say so.
-
-**Not credited yet: Météo-France's days of gusts at Ushant.** The Channel's rows in
-`data/weather/climatology.yaml` hold, for each month, the days with a gust of 31 and of 54 knots
-(`ushant_gust31_days`, `ushant_gust54_days`), from Météo-France's climate sheet for Ouessant-Stiff
-(station 29155005, its winds of 1995 to 2020, the edition of 6 June 2025). Neither the credits tab
-nor the download's notice names it. Its terms, read 2026-12-22, contradict each other:
-- **the sheet's own foot** forbids it: "La vente, redistribution ou rediffusion des informations
-  reçues en l'état ou sous forme de produits dérivés est strictement interdite sans l'accord de
-  METEO-FRANCE";
-- **Météo-France's record of the same sheets on data.gouv.fr** ("Fiches climatologiques") gives them
-  under the Licence Ouverte 2.0 (`licence-ouverte-2.0.md`), which allows reuse where the source and
-  the date of its last update are named.
-
-Whether to credit them or to take them out is the owner's to say (carried fault 202).
 
 **CC BY 4.0's items "if supplied"** (section 3(a)(1)(A)): the licensee retains, where the
 licensor supplied them with the material, (i) the creator's identification and the attribution

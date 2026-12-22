@@ -211,9 +211,12 @@ def test_the_credits_set_down_the_charts_sources_as_served_reached_by_the_keyboa
         assert "the chart's data, and the libraries a download carries, are the work" in notices
         assert "MIT" not in notices and "pyproject" not in notices
         assert "The sources the game is built from." in got["notices"]
-        # the weather's source, seen on the tab and not only held in the page (carried fault 200)
+        # the weather's sources, seen on the tab and not only held in the page (carried faults
+        # 200 and 202)
         assert "Mellado-Cano" in notices and "PANGAEA.906066" in notices
         assert "CC BY 4.0" in notices and "averaged by month" in notices
+        assert "Météo-France, Fiche climatologique" in notices
+        assert "contradict each other: the sheet's own foot forbids" in notices
         assert "The letters are drawn in your computer's own fonts." in got["notices"]
         # the words from the harbour's own state: nothing of the chart and nothing of the game
         # page's state fetched for them (nudge 241, B2; on fa7cf2c6 both were, 3.9 MB)
