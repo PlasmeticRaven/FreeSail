@@ -236,7 +236,7 @@ def test_index_serves_the_client(client):
 WEB_ADDRESS = re.compile(
     r"""(?:https?|wss?|ftp):(?![\s"'`])[^\s"'`<>)]*"""
     r"""|(?<![:\w/\\])//[\w-]+(?:\.[\w-]+)+[^\s"'`<>)]*"""
-    r"""|(?<=["'`])/{2,}[\w\[][^\s"'`<>)]*""",
+    r"""|(?<=["'`])/{2,}[^\s/"'`<>)][^\s"'`<>)]*""",
     re.IGNORECASE,
 )
 # two strokes of either kind together, in an attribute or a style: a browser takes a host's name
@@ -285,11 +285,11 @@ def _named(text: str) -> list[str]:
 
 def _style_loads(style: str) -> list[str]:
     """What a style loads that is neither the game's own nor a picture written out in it."""
-    style = STYLE_ESCAPE.sub(lambda m: chr(int(m[1], 16) % 0x110000) if m[1] else m[2], style)
-    style = _joined(style)
-    found = STYLE_LOADS.findall(style)
+    read = STYLE_ESCAPE.sub(lambda m: chr(int(m[1], 16) % 0x110000) if m[1] else m[2], style)
+    found = STYLE_LOADS.findall(_joined(read))
     found = [x for x in found if not (OWN_PATH.fullmatch(x) or x.startswith("data:image/"))]
-    return found + _named(style)
+    # and as it is written: looking ahead for an import, Chromium leaves its escapes as they are
+    return found + _named(read) + _named(style)
 
 
 class _Page(HTMLParser):
@@ -327,7 +327,7 @@ class _Page(HTMLParser):
                 if not (picture or OWN_PATH.fullmatch(value)):
                     self.loads.append(value)
             else:
-                self.loads += _named(value) + _style_loads(value)
+                self.loads += _style_loads(value)
         if tag in ("script", "style") and "the credits" in self.open:
             self.refused = self._why(self.getpos()[0], f"<{tag}> in the credits")
         if tag == "section" and dict(attrs).get("data-page") == "credits":
@@ -425,6 +425,7 @@ LOADS_IN_A_PAGE = {
     'to="ht&#9;tps:host/a"></set></image></svg>',
     "a page sent on, a tab in the scheme": '<meta http-equiv="refresh" '
     'content="0;url=ht&#9;tps:host/a">',
+    "an import, a backslash after a stroke": r"""<style>@import "/\host/a";</style>""",
     "a script in the page, a tab in the scheme": '<script>fetch("ht\ttps:host/a")</script>',
     "a drawing's change": r'<svg><image><set attributeName="href" to="/\host/a"/></image></svg>',
     "a drawing's fill": r'<svg><path fill="url(/\host/a)"></path></svg>',
@@ -467,6 +468,8 @@ LOADS_IN_A_STYLE = {
     "a font": '@font-face { font-family: x; src: url("https://example.org/a.woff2") }',
     "backslashes": r"p { background: url(\\example.org/a.png) }",
     "an import with no scheme, one name": '@import "//example/a.css";',
+    "an import of a style in its own address": '@import "data:text/css,'
+    '@import%20url(https%3A%2F%2Fexample.org%2Fa.css)";',
     "a set, a tab in the scheme": r"p { background: image-set('ht\9 tps:host/a' 1x) }",
     "an import, a line's end in the scheme": '@import "ht\\\ntps:host/a.css";',
 }
@@ -485,6 +488,7 @@ LOADS_IN_A_SCRIPT = {
     "a beacon": 'navigator.sendBeacon("https://example.org/a", "x");',
     "an image": 'new Image().src = "https://example.org/a.png";',
     "a link": 'document.createElement("a").href = "https://example.org/";',
+    "fetch, a percent sign after the strokes": 'fetch("//%68ost.example/a");',
     "fetch, a line's end in the scheme": "fetch(`ht\ntps:host/a`);",
 }
 # a credit's plain words, in each kind of plain markup a list of sources could want
