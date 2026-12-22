@@ -289,7 +289,7 @@ def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, 
     # and neither says the sources are open: one body's terms restrict reuse (nudge 324)
     assert "open sources" not in tab
     # that every source has its licence named is said with what grants no use
-    assert "one list of every source whose terms don't grant the use, or aren't clear." in tab
+    assert "one list of every source whose terms do not grant the use, or are not clear" in tab
     for name, sources in CREDITED.items():
         for source, words in sources.items():
             assert [w for w in words if w not in tab] == [], (name, source)
@@ -389,7 +389,7 @@ def test_the_tab_says_which_present_day_pages_the_features_rest_on(manifest):
 GRANT_NOTHING = (
     "do not grant such use: only single facts were taken from them, such as the year a light was "
     "lit, its height or its position. The game is free and not sold, and the use of them is to be "
-    "resolved if it ever is."
+    "resolved if it ever goes commercial."
 )
 # where the features' positions are from, at the clause's end (the lead's nudge 333): what is
 # said of them, and the words of the files' heads that make it so
@@ -478,18 +478,23 @@ def test_what_the_tab_says_of_the_check_is_so_by_the_entries_own_words():
     assert [n for n, h in heads.items() if "the grid's own land about the mark" in h]
 
 
-# the one list's rows whose places the data's own files can be asked for: the feature or the
-# stream names the source in its entry
+# the one list's rows: how each source is written in the data's own files
 LISTED = {
-    "Trinity House": PAGES["Trinity House's"],
+    # the corporation's notice of 1832 is Imray's, and "the Trinity House" no page
+    "Trinity House": r"(?<!Corporation of )(?<!the )Trinity House",
     "The Lighthouse Directory": PAGES["the Lighthouse Directory's"],
     "The Maritime Archaeology Trust": PAGES["the Maritime Archaeology Trust's"],
     "eOceanic": r"eoceanic",
     "visitMyHarbour": r"visitmyharbour",
     "bateaux.com": r"bateaux\.com",
-    "Ifremer": r"Ifremer",
-    "Figaro Nautisme": r"Figaro Nautisme",
-    "The Armorique park's report": r"Parc naturel régional d'Armorique",
+    "Ifremer": r"(?i)ifremer",
+    "Figaro Nautisme": r"Figaro",
+    "The Government of Jersey": r"Government of Jersey",
+    "The Musée de la Pêche, Concarneau": r"Musée de la Pêche",
+    "Puertos del Estado": r"Puertos del Estado|REDMAR",
+    "Météo-France's sheet for Ouessant-Stiff": r"M[ée]t[ée]o-France",
+    "EPSG's record 10393": r"EPSG",
+    "The Armorique park's report": r"Armorique",
 }
 
 
@@ -509,27 +514,61 @@ def _the_list() -> dict[str, tuple[str, str]]:
     return {name: (terms, rests) for name, terms, rests in rows}
 
 
+def _rests(words: str) -> dict[str, set[str]]:
+    """What a row says rests on its source: each of the data's files it names (a region stands for
+    its features' file), and the entries it names of each."""
+    rests: dict[str, set[str]] = {}
+    named = ""
+    for word in re.findall(r"`([\w./-]+)`", words):
+        path = word if word.startswith("data/") else f"data/charts/features/{word}.yaml"
+        if (ROOT / path).is_file():
+            named = path
+            rests[named] = set()
+        else:
+            rests[named].add(word)
+    return rests
+
+
 def test_the_list_has_every_place_that_rests_on_a_source_whose_terms_do_not_grant_the_use():
-    """The owner means to resolve these if the game is ever sold, so that day's list is held
-    against the features' and the streams' own entries: a place added, or one left out, fails."""
+    """The owner means to resolve these if the game ever goes commercial, so that day's list is held
+    against the data: every file that names the source, and of the chart's features and the
+    streams every entry that does, each in its own file, as fifteen names stand in both."""
     entries = {}
     for p in sorted((ROOT / "data" / "charts" / "features").glob("*.yaml")):
-        for x in yaml.safe_load(p.read_text(encoding="utf-8"))["features"]:
-            entries[x["id"]] = "\n".join(_strings(x))
-    streams = yaml.safe_load((ROOT / "data/tides/streams.yaml").read_text(encoding="utf-8"))
-    for x in streams["areas"]:
-        entries[x["id"]] = "\n".join(_strings(x))
+        entries[p.relative_to(ROOT).as_posix()] = yaml.safe_load(p.read_text(encoding="utf-8"))[
+            "features"
+        ]
+    streams = "data/tides/streams.yaml"
+    entries[streams] = yaml.safe_load((ROOT / streams).read_text(encoding="utf-8"))["areas"]
+    words = {
+        file: [(x["id"], "\n".join(_strings(x))) for x in rows] for file, rows in entries.items()
+    }
     rows = _the_list()
-    assert set(LISTED) < set(rows)
+    assert set(rows) == set(LISTED)
     for name, pattern in LISTED.items():
-        rests = {x for x, words in entries.items() if re.search(pattern, words)}
-        listed = {x for x in re.findall(r"`([\w-]+)`", rows[name][1]) if x in entries}
-        assert rests and listed == rests, name
+        rests = {
+            file: {x for x, said in words.get(file, []) if re.search(pattern, said)}
+            for file, text in _data_files().items()
+            if re.search(pattern, text)
+        }
+        # a file of features whose every mention is of another body has nothing resting on it
+        rests = {file: ids for file, ids in rests.items() if ids or file not in entries}
+        assert _rests(rows[name][1]) == rests and rests, name
+        counted = re.match(r"(?:Part of )?(\d+) (?:feature|stream)", rows[name][1])
+        assert int(counted[1] if counted else 0) == sum(map(len, rests.values())), name
+
+
+# what a row says of its source's terms, by the heading its own words are kept under in the note
+KEPT_UNDER = {
+    "Allow": "Terms that allow the use",
+    "Do not grant it": "Terms that do not grant the use",
+    "No": "No leave found, or terms that are not clear or not read",
+}
 
 
 def test_every_source_on_the_list_is_named_to_a_player_with_what_is_so_of_it(manifest, tmp_path):
-    """On the tab and in the download's notice, but for the two whose terms allow the use; each
-    has its terms kept in a note that goes with the download."""
+    """On the tab and in the download's notice, in the same words; and each has its terms kept in a
+    note that goes with the download, under the heading that says what the list says of them."""
     page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
     own = page.split('data-page="credits"')[1].split("</section>")[0]
     own = " ".join(html.unescape(re.sub(r"<!--.*?-->|<[^>]+>", "", own, flags=re.S)).split())
@@ -539,33 +578,45 @@ def test_every_source_on_the_list_is_named_to_a_player_with_what_is_so_of_it(man
     assert "docs/references/licences/present-day-pages.md" in bundle.game_files()
     for name, (terms, _) in _the_list().items():
         name = re.sub(r"^The |'s (?:sheet|record|report).*", "", name)
-        if not terms.startswith("Allow"):
-            for shown in (own, notice):
-                assert name in shown + " " + manifest["attribution"], name
+        name = name.replace("Armorique park", "Parc naturel régional d'Armorique")
+        for shown in (own, notice):
+            assert name in shown + " " + manifest["attribution"], name
         # its terms: in the note this row names, or in the present-day pages' own
-        noted = re.search(r"`([\w-]+\.md)`", terms)
-        text = (LICENCES / noted[1]).read_text(encoding="utf-8") if noted else kept
-        assert name.replace("Armorique park", "Armorique") in text, name
+        if noted := re.search(r"`([\w-]+\.md)`", terms):
+            assert name in (LICENCES / noted[1]).read_text(encoding="utf-8"), name
+        else:
+            heading = next(h for said, h in KEPT_UNDER.items() if terms.startswith(said))
+            section = kept.split(f"## {heading}\n")[1].split("\n## ")[0]
+            assert re.search(rf"^\*\*(?:The )?{re.escape(name)}", section, re.MULTILINE), name
     for shown in (own, notice, manifest["attribution"]):
         assert "ingle facts were taken from them" in shown
-        assert "The game is free and not sold, and the use of them is to be resolved" in shown
+        # the owner's own condition, which is wider than a sale of the game
+        resolved = "and the use of them is to be resolved if it ever goes commercial."
+        assert f"The game is free and not sold, {resolved}" in shown
+    # the tides' sources, and the two named as their terms ask: one text in both places
+    tides = page.split("<p>Also used for the tides")[1].split("<h3>The weather's sources</h3>")[0]
+    for said in re.findall(r"<p>(.*?)</p>", "<p>Also used for the tides" + tides):
+        assert html.unescape(said) in notice
     # no source is promised a replacement, to a player or in a note: the owner has asked for none
     # (the lead's nudge 357: the Spanish gauges' promise went, the last there was)
     told = {"the tab": own, "the notice": notice, "the clause": manifest["attribution"]}
     for name in ("shown-and-carried", "present-day-pages", "puertos-del-estado", "period-works"):
         told[name] = (LICENCES / f"{name}.md").read_text(encoding="utf-8")
     assert [x for x, words in told.items() if re.search(r"\breplac", words, re.IGNORECASE)] == []
-    # the three levels whose own source is another body's: the same words to a player and in the
-    # list (nudge 358), and it is so by the data's own note
+    # the levels and the streams whose own source is another body's: the same words to a player and
+    # in the list (nudges 358 and 360), and it is so by the data's own words
     levels = (
         "The levels of the sea at Falmouth, Plymouth and St Mary's are read from eOceanic, which "
-        "credits them to the UK Hydrographic Office."
+        "credits them to the UK Hydrographic Office; eOceanic's seven streams come from that "
+        "office's tidal stream atlases"
     )
     assert [
         x for x in ("the tab", "the notice", "shown-and-carried") if levels not in told[x]
     ] == []
     gauges = _flat((ROOT / "data/tides/constituents.yaml").read_text(encoding="utf-8"))
     assert "eoceanic harbour pages crediting UKHO), at Plymouth" in gauges
+    streams = (ROOT / "data/tides/streams.yaml").read_text(encoding="utf-8")
+    assert len(re.findall(r"\(eoceanic, from NP25[057]\)", streams)) == 7
     # what is said of the Spanish gauges in the promise's place, and that it is so
     assert "Puertos del Estado" in _the_list()
     for shown in (own, notice):

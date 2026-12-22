@@ -264,7 +264,7 @@ SOURCES: dict[str, dict[str, Any]] = {
             "Directory's and the Maritime Archaeology Trust's pages do not grant such use: only "
             "single facts were taken from them, such as the year a light was lit, its height or "
             "its position. The game is free and not sold, and the use of them is to be resolved "
-            "if it ever is. Many of the "
+            "if it ever goes commercial. Many of the "
             "features' positions and heights were first set from present-day knowledge of the "
             "coast, which the files call the modern chart or map; other positions are from "
             "Wikipedia's coordinates or from the period works' own bearings, distances and "

@@ -35,11 +35,11 @@ are not distributed here. Some, most of them lights, rest wholly or partly on pr
 Wikipedia's terms leave its facts free to use. Trinity House's, the Lighthouse Directory's and the
 Maritime Archaeology Trust's pages do not grant such use: only single facts were taken from them,
 such as the year a light was lit, its height or its position. The game is free and not sold, and the
-use of them is to be resolved if it ever is. Many of the features' positions and heights were first
-set from present-day knowledge of the coast, which the files call the modern chart or map; other
-positions are from Wikipedia's coordinates or from the period works' own bearings, distances and
-tables. The positions were checked against this chart's own coast and soundings, but for a few whose
-entries say they were not. A place that missed its land or its water was moved, mostly by one stated
-rule, or kept where its sources put it, as some islets, rocks and shoals were that those soundings
-do not show; its entry says which. Some heights are judged from this chart's own land. No modern
-chart is distributed here."
+use of them is to be resolved if it ever goes commercial. Many of the features' positions and
+heights were first set from present-day knowledge of the coast, which the files call the modern
+chart or map; other positions are from Wikipedia's coordinates or from the period works' own
+bearings, distances and tables. The positions were checked against this chart's own coast and
+soundings, but for a few whose entries say they were not. A place that missed its land or its water
+was moved, mostly by one stated rule, or kept where its sources put it, as some islets, rocks and
+shoals were that those soundings do not show; its entry says which. Some heights are judged from
+this chart's own land. No modern chart is distributed here."

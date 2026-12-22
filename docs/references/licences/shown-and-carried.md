@@ -51,28 +51,29 @@ download's notice say so, and name the weather's two themselves.
 ## The one list: every source whose terms do not grant the use, or are unclear
 
 **The owner's ruling** (22 December 2026; `docs/gates/README.md`, point 7): FreeSail is free and a
-hobby project; these sources are cited and kept, and **they are to be resolved if the game is ever
-sold**. This is the list for that day. It covers the chart, the tides, the weather, the ports and the
-fishing grounds. The words of each one's terms are in `present-day-pages.md`, but where another note
-is named. A test (`tests/test_credits.py`) holds the features and the streams named here against the
-data's own files.
+hobby project; these sources are cited and kept, and **they are to be resolved "if it ever goes
+commercial"** (the owner's words). This is the list for that day. It covers the chart, the tides, the
+weather, the ports and the fishing grounds. The words of each one's terms are in
+`present-day-pages.md`, but where another note is named. Each row names the data's files that have
+the source, and in the chart's features (named by their region) and the tidal streams each entry that
+rests on it. A test (`tests/test_credits.py`) holds both against the data itself.
 
 | Source | Its terms | What rests on it |
 |---|---|---|
 | **Trinity House** | Do not grant it | 21 features. `channel-mid`: `berry-head`, `portland-high-light`, `portland-low-light`, `portland-bill-light`, `durlston-head`, `anvil-point-light`, `needles-cliff-light`, `needles-light`, `hurst-light`, `st-catherines-point`, `st-catherines-oratory`, `casquets-lights`. `channel-west`: `lizard-lights`, `st-anthony-light`, `eddystone`, `longships-light`, `wolf-rock`, `wolf-rock-light`, `st-agnes-light`, `bishop-rock-light`, `round-island-scilly` |
 | **The Lighthouse Directory** | Do not grant it | 9 features. `biscay-south`: `cordouan-light`, `igueldo-light`, `machichaco-light-1852`, `cabo-mayor-light-1839`, `penas-light-1852`, `estaca-light-1850`, `hercules-light`, `vilano-light-1854`, `finisterre-light-1853` |
 | **The Maritime Archaeology Trust** | No leave found | 3 features. `channel-east`: `nab-light`, `owers-light`, `north-goodwin-light` |
-| **eOceanic** | Do not grant it | 7 streams in `data/tides/streams.yaml`: `falmouth-entrance`, `the-manacles`, `falmouth-approaches`, `the-lizard`, `start-point`, `scilly-and-lands-end`, `scilly`. The mean sea levels of three gauges in `data/tides/constituents.yaml`: St Mary's, Newlyn (from Falmouth's) and Devonport (from Plymouth's). The levels of the sea at Falmouth, Plymouth and St Mary's are read from eOceanic, which credits them to the UK Hydrographic Office. That office's terms may bind them too, and they grant no reuse without its written permission |
-| **visitMyHarbour** | Do not grant it | 1 stream: `carrick-road` |
-| **bateaux.com** | Do not grant it | 2 streams: `chenal-du-four`, `the-goulet` |
-| **Ifremer** | Do not grant it | Part of 1 stream, its neaps: `the-fromveur` |
-| **Figaro Nautisme** | Not read; Le Figaro's do not grant it | Part of 1 stream, its springs: `the-fromveur` |
-| **The Government of Jersey** | Not read | St Helier's mean sea level in `data/tides/constituents.yaml`, marked UNVERIFIED there |
+| **eOceanic** | Do not grant it | 7 streams. `data/tides/streams.yaml`: `falmouth-entrance`, `the-manacles`, `falmouth-approaches`, `the-lizard`, `start-point`, `scilly-and-lands-end`, `scilly`. The mean sea levels of three gauges in `data/tides/constituents.yaml`: St Mary's, Newlyn (from Falmouth's) and Devonport (from Plymouth's). The levels of the sea at Falmouth, Plymouth and St Mary's are read from eOceanic, which credits them to the UK Hydrographic Office; eOceanic's seven streams come from that office's tidal stream atlases (NP250, NP255 and NP257, by the entries' own words). That office's terms may bind them all too, and they grant no reuse without its written permission |
+| **visitMyHarbour** | Do not grant it | 1 stream. `data/tides/streams.yaml`: `carrick-road` |
+| **bateaux.com** | Do not grant it | 2 streams. `data/tides/streams.yaml`: `chenal-du-four`, `the-goulet` |
+| **Ifremer** | Do not grant it | Part of 2 streams. `data/tides/streams.yaml`: `the-fromveur` (its neaps) and `rade-de-brest` (the way of its flood, which the park's report gives after a study of 1996, Salomon and Breton) |
+| **Figaro Nautisme** | Not read; Le Figaro's bar a substantial extraction | Part of 1 stream, its springs. `data/tides/streams.yaml`: `the-fromveur` |
+| **The Government of Jersey** | Not clear: they allow copies for research, private study and use within an organisation | St Helier's mean sea level in `data/tides/constituents.yaml`, marked UNVERIFIED there |
 | **The Musée de la Pêche, Concarneau** | None found | The sardine fishing of south Brittany, in `data/fishing/biscay-north.yaml` and `data/fishing/channel-west.yaml` |
-| **Puertos del Estado** | Restrict reuse (`puertos-del-estado.md`) | The mean sea levels of most of the Spanish gauges, and the datum of the chart's patch of the bay of Cadiz |
+| **Puertos del Estado** | Restrict reuse (`puertos-del-estado.md`) | The mean sea levels of most of the Spanish gauges, in `data/tides/constituents.yaml`, and the datum of the chart's patch of the bay of Cadiz, in `data/charts/overrides/portugal/cadiz-bay.yaml`. The notes of seven ports quote them: `data/ports/alicante.yaml`, `data/ports/barcelona.yaml`, `data/ports/cabras.yaml`, `data/ports/cadiz.yaml`, `data/ports/santa-cruz-de-tenerife.yaml`, `data/ports/tarragona.yaml`, `data/ports/valencia.yaml` |
 | **Météo-France's sheet for Ouessant-Stiff** | Two texts that contradict each other (`meteo-france-fiches.md`) | The days of gusts at Ushant, in `data/weather/climatology.yaml` |
 | **EPSG's record 10393** | Allow it, but not "for profit" | The Portuguese chart datum below the Cascais datum: one gauge in `data/tides/constituents.yaml`, `data/ports/lisbon.yaml` and `data/ports/setubal.yaml` |
-| **The Armorique park's report** | Allow a quotation; not clear that they cover the report | 1 stream: `rade-de-brest` |
+| **The Armorique park's report** | Allow a quotation; not clear that they cover the report | 1 stream. `data/tides/streams.yaml`: `rade-de-brest` |
 
 **Two features rest on no source that can be named,** but on what the files call the modern chart:
 `padstow` and `le-four-light` (`period-works.md`).
