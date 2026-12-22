@@ -283,3 +283,71 @@ It read d7348089. The mends to its findings came after, and it has not read thos
 | `docs/references/licences/period-works.md` | 4 to 5, and from 21 to the end | Both: this branch's clause first, then the tides' sentence |
 
 A trial merge with `claude/charts` at its present head conflicts in these four files. In the first two, some of the conflicts are the older ones from c5a5875c. `Charts.md` line 8 is still the chart session's to mend.
+
+## 2026-12-22, the follow-up: Météo-France is in, on `8a90d69d`; one question for the lead before it is named
+
+**New since 782c1999:** Météo-France's figures are credited, with the contradiction said; the test of data files outside the chart's folder looks source by source; two counts are corrected. **The sentence about "the modern chart" is not in,** because it isn't true of every features file's head. The words that would be true are below.
+
+The branch is at `8a90d69dfb3e3dedbfee138635961e07a0db2424`, with the trunk at 2965f7e7 merged last. Its push started the Linux check (run 50996957253) and the downloads (run 50996957131). I have not dispatched Windows: the hash changes if the lead passes new words, and I'll dispatch once on the one to be named.
+
+### For the lead: the sentence on the modern chart
+
+**The sentence as passed doesn't hold for these files:**
+
+| File | What its head says |
+|---|---|
+| `biscay-north.yaml`, `portugal.yaml` | First placed "from the encyclopaedia's coordinates or the modern chart as each entry says" |
+| `strait.yaml` | From "the modern chart, the encyclopaedia's coordinates or Tofiño's bearings and distances" |
+| `biscay-south.yaml` | "the positions are the modern chart's", whether or not the period work gives one |
+| `catalan-coast.yaml`, `sardinian-sea.yaml`, `sicily.yaml`, `tunis-coast.yaml` | They call it "the modern map" |
+| `salvages.yaml` | "first placed FROM MEMORY", with no chart named for the positions |
+| `tyrrhenian.yaml` | It doesn't say where the positions were first placed from, only that they were checked |
+
+Many heads also take their heights from the modern chart, which the sentence leaves out.
+
+**Words that are true of all twenty-four:**
+
+> Many of the features' positions and heights were first set from present-day knowledge of the coast, which the files call the modern chart or map; other positions are from Wikipedia's coordinates or from the period works' own bearings, distances and tables. The positions were checked against this chart's own coast and soundings; no modern chart is distributed here.
+
+**I'd put them at the clause's end,** after "Their terms have not yet been gone through." Before it, "Their terms" would no longer point to the four pages.
+
+**The question: shall these words go in, at the end?** If so, I add them to the tool, the manifest and `period-works.md`, with a test, then push and dispatch both systems. If the lead would rather name the hash without them, I dispatch on `8a90d69d` as it stands.
+
+### The modern chart alone: two features
+
+They are Padstow (`channel-west.yaml`) and the light on the plateau du Four (`le-four-light`, `biscay-north.yaml`). Both are for carried fault 199.
+
+**This corrects my count once more.** I had Le Four under Wikipedia, but its entry says that page was never reached. So Wikipedia stands behind 120 features, not 121, and the four pages together behind 149, not 150. Trinity House's 21 and the 57 with no period work are unchanged. I looked for other entries that name a page they didn't read, and found none.
+
+### Météo-France
+
+- **The figures** are unchanged.
+- **The credit** is on the tab, under "The weather's sources", and in the download's notice. It names Météo-France, the Ouessant-Stiff sheet, station 29155005, the winds of 1995 to 2020 and the Licence Ouverte 2.0.
+- **Both dates are named, as they differ.** 6 June 2025 is the date of the edition the figures are from. 6 December 2026 is the last update of the record on data.gouv.fr, read again today.
+- **The contradiction** is said in both places: the sheet's foot forbids passing the figures on in any form without Météo-France's leave, and Météo-France's record gives the same sheets under the open licence.
+- **Both texts** are in `docs/references/licences/meteo-france-fiches.md`, each with its page and the day read. The note goes with the download.
+- **`shown-and-carried.md`** has a table row in place of "Not credited yet". Its sentence on what the credits tab names is still true.
+
+**Rule 7:** the open licence asks for the source and the date of its last update, and the use meets that. The sheet's foot asks for leave. None is recorded, and the use doesn't meet it. The figures stay by the owner's word.
+
+### Tests
+
+- **The one changed assertion** is in `test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none` (`tests/test_page_credits.py`). It expected "The scenario maker draws its coasts from these sources:" and now expects "The game's charts are built from these sources:".
+- **New tests** hold the credit, its licence, its two dates and the contradiction, on the tab and in the notice, and both texts in the note.
+- **The file-by-file limit is mended.** Each licence that asks for a credit, wherever a data file names one, must have a known source named close before it.
+- **One limit is left:** a source named in a data file with no licence beside it is still not seen. Météo-France was such a case until this change wrote its licence there, so this test would not have found fault 202 by itself.
+- **Twelve more plants,** each caught: 26 in all for the follow-up.
+- **Run here on 41c27e73, both tiers, with Chromium: 322 passed, none skipped or failed.** The eight files of before, and `test_weather`. Since then only `period-works.md` and the trunk's documents have changed; `test_credits` passed again on 8a90d69d.
+
+### For the reader: what my own reader hasn't read
+
+My reader read d7348089. These came after it:
+
+1. The name of the period works' entry, in `tools/build_charts.py`, the manifest and `Charts.md`.
+2. The words that the present-day pages have no licence noted: on the tab, in the notice, in `shown-and-carried.md` and in `data/charts/heights/LICENCE.md`.
+3. The counts in `period-works.md`.
+4. In `tests/test_credits.py`: comments and tags on the page don't count as shown; "open sources" may not come back; the harbour patches are read as well as the features.
+5. In `tests/test_page_credits.py`: the weather's credits are looked for in the browser.
+6. Everything about Météo-France, and the search source by source.
+
+**The four files that conflict with the chart session's branch** are unchanged: `data/charts/manifest.yaml`, `tools/build_charts.py`, `docs/references/Charts.md` and `docs/references/licences/period-works.md`. The lines listed above still stand.
