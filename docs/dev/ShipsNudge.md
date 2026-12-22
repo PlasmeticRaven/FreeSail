@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 08:27 UTC (THE WORDS' FOLLOW-UP'S CHECK IS RED: `shorten sail` given to a ship with nothing set is refused, four rows of the orders' table fail on my stages of 96785262 and f1a6e813 and pass on the trunk; neither merges as named; the frame for the mend and a sweep of callers asked.) Nudge number: 344.
+Latest note: 2026-12-22, 08:36 UTC (`shorten sail` with nothing set: your finding stands by my own try on a crewed ship, my sentence in nudge 344 corrected; ruled (a), the four rows mended and a row for the refusal; the owner's word on early tests, a list to the owner, no builder removes a test on it.) Nudge number: 345.
