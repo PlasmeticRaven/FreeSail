@@ -44,7 +44,7 @@ Nothing is admitted by its module: the list gained the eight names and no other,
 
 **What it cannot see:**
 - **a function kept on a thing the world holds,** and another library's class. I looked for both once, by the code: every value stored on an attribute, in a mapping or a list, or handed to a listed class. No library's class was found that the list lacks, and one function: `api.session.attach_crew`, which a replay's ship carries until her World is made and takes off. It is not a standing check;
-- **whether a ruling is right,** as above. I also ran some of the suite with a recorder on every world it made, at a class's first tick alive, every half hour and at each test's end: it was too slow to finish, and in what it did run it met only the books.
+- **whether a ruling is right,** as above. I also ran some of the suite with a recorder on every world it made, at a class's first tick alive, every half hour and at each test's end: it was too slow to finish, and in what it did run it met only the books. It also said once that a world of truth 7.183 (the first action, to the next morning) could not be read back ("AttributeError: world"). I sailed that action 30 and 34 hours, reading its copy back between ticks and at the end of ticks, whichever ship was being worked, and it was read every time. I take the recorder for the cause and have not proved it.
 
 ## 4. The tests
 
@@ -71,4 +71,10 @@ The dry run says the same where it said "(CheckpointRefused)". The class's own n
 
 ## 6. What ran, and the reader
 
-@@RUNS@@
+Python 3.11.18.
+- Lint and format, the whole tree: clean.
+- **Fast and slow, on 5442f2ba: 1,032 passed**: `test_checkpoint_rulings`, `checkpoint`, `replay`, `boarding_checkpoint`, `weigh_signals_checkpoint`, `boat_towed`, `extra_stores`, `conftest_lists`, `lateen_whole`, `director`, `token_doors`, `downloads`; and known truths 7.605 to 7.608 and 7.652: **72 passed**.
+- After it only `tests/test_checkpoint_rulings.py` and this report changed; that file again, whole: 15 passed.
+- Left out: both tiers whole, every other slow test, and the tool's long census (`--write` without `--rulings`), which finds what the games it plays hold and is no part of the new check.
+
+**An independent reader** read it twice. On f260ba19, two musts: `Tripwire` ruled off and held; a class made in a function said to be a loud failure and a quiet one. Both are mended. On 5442f2ba, none; two of the eight scenes could pass wrongly (the stand-by with its watch's memory lost, the watch with copies of the crew's hands). Both compare more now, and both fail with the reader's faults planted. It passed the changed lines of `test_the_change_is_built_only_when_a_lateen_is_to_be_shifted`, old beside new. It has not read the last commit, which holds those two mends to the tests and this report's corrections.
