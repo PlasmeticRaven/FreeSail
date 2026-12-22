@@ -1019,6 +1019,10 @@ class Harness:
         world = self.world
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
+        if self._start_at is not None:
+            # built at a replay's beginning and seated now: the journal of who holds the
+            # station now, and not of who held it then (the lead's reader's second must)
+            self.journal = journal_of(world, self.station.name)
         self._start_at = None
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there
@@ -5792,15 +5796,19 @@ def game_of(world: Any) -> Any:
     return (getattr(world, "__dict__", None) or {}).get("world") or world
 
 
-def note_parting(world: Any, tick: int, why: str, station: str = "", ship: str = "") -> None:
+def note_parting(
+    world: Any, tick: int, why: str, station: str = "", ship: str = "", sure: bool = False
+) -> None:
     """A replay found it has parted from the play (package 138): the tick, the words, the
     station and the hull it was seated on, kept on the replaying World for the loader to
-    say; the earliest is said."""
+    say; the earliest is said. `sure`, a parting the replay knows of itself whatever the
+    log's marks say, said even where the save has none (carried fault 148: an order play
+    carried out refused, a station's act with no station to act)."""
     game = game_of(world)
     if not game.__dict__.get("_replaying"):
         return  # the game played on after a replay: nothing is to be checked against
     found = game.__dict__.setdefault("replay_partings", [])
-    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship})
+    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship, "sure": sure})
 
 
 def placed(world: Any, between: bool = False) -> dict[str, Any]:

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 08:54 UTC (THE XEBEC's READER on f1a6e813: pass with findings, no must; every pin passed by name; her gale new and a player can save her, so she is not held; `put her about` choosing the tack she cannot make is carried fault 217, asked of X-9 if small, with what the changed choice does to every lateener said first.) Nudge number: 348.
+Latest note: 2026-12-22, 09:12 UTC (THE FOLLOW-UP's READER: FAIL on one must left, words only: hove to, `reduce sail` says "she lies to by ..." from the heave-to's record while she goes astern and names no order (the lugger at 36 refusals of 36); the five rows and the tartane's pin PASSED by name on 1945f697; six digests not yet passed; the xebec waits for the mended hash.) Nudge number: 351.

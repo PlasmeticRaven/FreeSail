@@ -50,7 +50,7 @@ from freesail.evolutions.runner import (
     part_name,
 )
 from freesail.orders import crew as crew_orders
-from freesail.orders import errors, resolve, storm, sweeps, work
+from freesail.orders import errors, resolve, storm, work
 from freesail.orders.errors import OrderError
 from freesail.orders.grammar import LATEEN_CLAUSE, LATEEN_OCCASION, LATEENS, Order
 from freesail.orders.grammar import SAIL_ROOM_MARK as _GRAMMAR_SAIL_ROOM_MARK
@@ -134,9 +134,6 @@ def _execute(
     if order.verb in storm.STORM_VERBS:
         _no_stray_modifiers(order, set())
         return storm.set_storm_staysails(ship, order, vocab)  # package 37p
-    if order.verb in sweeps.SWEEP_VERBS:
-        _no_stray_modifiers(order, set())
-        return sweeps.execute(ship, order)  # nudge 180, X5: known, refused in words till A7
     if order.verb == "trim":
         return _trim(ship, order, vocab, skip, group=group)
     if order.verb == "sheet home":
@@ -471,9 +468,6 @@ def _sail_evolution(
         reasons = [r for r in checks.values() if r]
         if len(reasons) == 1:
             raise OrderError(reasons[0][0].upper() + reasons[0][1:].rstrip(".") + ".")
-        said = _all_in_place(ship, verb, sails)
-        if said:
-            raise OrderError(said)
         raise OrderError(f"Nothing done: {errors.sentence_list(reasons)}.")
     runner = runner_of(ship)
     to_start = [sail for sail in sails if not checks[sail.id]]
@@ -757,52 +751,6 @@ def _countermand_the_taking_in(
     return runner.belay(ship, taking)
 
 
-def _all_in_place(ship: Ship, verb: str, sails: list[Sail]) -> str | None:
-    """A set of sails every one unbent with another bent in its place (`storm.in_place_spares`),
-    refused in one line: what her sail room holds and the shift that serves
-    (`storm.sail_room_words`). Before, `set the storm canvas` on the xebec said "... is unbent;
-    there is no sail on the yard. Bend one first" of each of her three small lateens in one line,
-    and `bend` is refused there (the lead's nudge 290)."""
-    from freesail.orders import storm
-
-    if verb != "set" or len(sails) < 2:
-        return None
-    spares = storm.in_place_spares(ship, sails)
-    if len(spares) != len(sails):
-        return None
-    words = storm.sail_room_words(ship, spares, load_vocabulary())
-    return f"None of them is bent: {words}."
-
-
-def _bent_in_its_place(ship: Ship, sail: Sail, vocab: Vocabulary) -> str | None:
-    """An unbent sail with another bent in its place (`storm.in_place_spares`: the xebec's small
-    lateens, each in its large one's), refused a set in words that say so and name the shift that
-    serves (`storm.shift_that_serves`), which given next is carried out: "the main small lateen is
-    unbent, in the sail room, with the main lateen bent in its place; 'shift the mainsail for the
-    small mainsail' shifts it". Before, "... is unbent; there is no sail on the yard. Bend one
-    first", and `bend` is refused there (the lead's nudge 290, the xebec's §38.7). None for every
-    other unbent sail."""
-    from freesail.orders import storm
-
-    if not storm.in_place_spares(ship, [sail]):
-        return None
-    large = storm._in_its_place(ship, sail)
-    if large is None:
-        return None
-    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
-
-    # her own names for the two, as the order names them (the reader of the words' follow-up: "the
-    # fore small lateen ... 'shift the foresail for the small foresail'")
-    said = f"the {part_name(ship, sail.id)} is unbent, in the sail room, with the "
-    said += f"{part_name(ship, large.id)} bent in its place"
-    line = storm.shift_that_serves(ship, [sail], vocab)
-    if line:
-        return f"{said}; '{line}' shifts it"
-    if sail.id in storm._in_hand(ship) or large.id in storm._in_hand(ship):
-        return f"{said}; the shift given is in hand"
-    return said
-
-
 def _sail_check(
     ship: Ship, sail: Sail, verb: str, order: Order, mapping: dict[str, str], vocab: Vocabulary
 ) -> str | None:
@@ -827,9 +775,6 @@ def _sail_check(
     if sail.state is SailState.BLOWN_OUT and verb not in SAIL_SCRIPT_VERBS:
         return f"{name} is blown out and there is no sail to {verb}; shift it for a new one"
     if sail.state is SailState.UNBENT and verb not in SAIL_SCRIPT_VERBS:
-        spare = _bent_in_its_place(ship, sail, vocab) if verb == "set" else None
-        if spare is not None:
-            return spare
         return f"{name} is unbent; there is no sail on the yard. Bend one first"
     if verb == "scandalise":
         if sail.cls != "gaff":
@@ -3712,22 +3657,7 @@ def _shift_spar(ship: Ship, order: Order, vocab: Vocabulary) -> Result:
 # ---------------------------------------------------------------------------
 
 
-def _lateen_in_stays_kn(ship: Ship) -> float | None:
-    """The strong wind an ordered `tack ship` is warned of (`_warn_lateen_in_stays`), or None: a
-    whole lateen set and the mean true wind over `navigation.LATEEN_TACK_KN`, and her head yards
-    not abaft a bare foremast."""
-    from freesail.orders import navigation
-
-    kn = navigation.lateen_strong_wind_kn(ship)
-    if kn is None or not callable(getattr(ship, "note", None)):
-        return None
-    head, _after = scripts.head_and_after_yards(ship)
-    if scripts.head_yards_abaft_a_bare_mast(ship, head):
-        return None
-    return kn
-
-
-def _warn_lateen_in_stays(ship: Ship, kn: float, params: dict[str, Any]) -> None:
+def _warn_lateen_in_stays(ship: Ship) -> None:
     """An ordered `tack ship` with a whole lateen set in a strong wind (over
     `navigation.LATEEN_TACK_KN`, the mean true wind `put her about` reads): obeyed, never turned
     into a wear, and warned once, in words only (package 90, A1c; the lead's ruling; Forfait 1788
@@ -3735,24 +3665,20 @@ def _warn_lateen_in_stays(ship: Ship, kn: float, params: dict[str, Any]) -> None
     choice in a note; `put her about` and the course's judgement wear her there, or say why they
     tack. Not said of a ship whose head yards stand abaft a bare foremast (the polacre's,
     `scripts.head_yards_abaft_a_bare_mast`): her own line at "ready about" says what she will do
-    in a fresh breeze and more (`scripts.READING_TACK_KN`; the lead's nudge 200).
-
-    Where the order shifts her lateens in stays (`scripts.lateen_plan`), the warning says the
-    cause of her slow tack and the order that serves, the tack's own line at "ready about"
-    (`TackScript._say_slow_shift`) not said after it, so that she is warned once (the lead's
-    nudges 286 and 287). Old, the xebec probe in 25 kn: "The wind 25 knots: a lateen is not put
-    in stays in a strong wind; she is put in stays as ordered." """
+    in a fresh breeze and more (`scripts.READING_TACK_KN`; the lead's nudge 200)."""
     from freesail.orders import navigation
 
-    words = (
-        f"The wind {kn:.0f} knots{navigation.LATEEN_STAYS_WORDS}; she is put in stays as ordered"
-    )
-    if scripts.lateen_plan(ship, params, "stays").get("shift"):
-        words += f"; {scripts.LATEENS_SHIFTED_WORDS}; {scripts.LEAVE_LATEENS_SERVES}"
-    ship.note(
+    kn = navigation.lateen_strong_wind_kn(ship)
+    note = getattr(ship, "note", None)
+    if kn is None or not callable(note):
+        return
+    head, _after = scripts.head_and_after_yards(ship)
+    if scripts.head_yards_abaft_a_bare_mast(ship, head):
+        return
+    note(
         "notable",
         "ship.tack_warned",
-        f"{words}.",
+        f"The wind {kn:.0f} knots{navigation.LATEEN_STAYS_WORDS}; she is put in stays as ordered.",
         data={"wind_kn": round(kn, 1), "lateen_tack_kn": navigation.LATEEN_TACK_KN},
     )
 
@@ -3870,11 +3796,6 @@ def _ship_evolution(
     runner = runner_of(ship)
     extra, call = crew_orders.take_hands_from(ship, order, [evo])
     params.update(extra)
-    # an ordered tack warned of a strong wind at the order says it once: the tack is told so, and
-    # says nothing of her lateens at "ready about" (`scripts.STAYS_WARNED`)
-    stays_kn = _lateen_in_stays_kn(ship) if evo == "tack" and not course else None
-    if stays_kn is not None:
-        params[scripts.STAYS_WARNED] = True
     canvas: tuple[str, list[dict[str, Any]]] = ("", [])
     try:
         if evo == "heave_to":
@@ -3892,8 +3813,8 @@ def _ship_evolution(
     if canvas[0]:
         text = canvas[0]  # the reefs and the heave-to behind them, in one line
     _drop_course_pending(ship)  # a manoeuvre ordered gives up a course held for want of way
-    if stays_kn is not None:
-        _warn_lateen_in_stays(ship, stays_kn, params)  # package 90, A1c
+    if evo == "tack" and not course:
+        _warn_lateen_in_stays(ship)  # package 90, A1c
     if order.verb_phrase.split()[0] in ("gybe", "jibe"):
         # The later word for wearing a fore-and-aft vessel: the boom comes
         # over as the wind crosses the stern. The period word is wear.
