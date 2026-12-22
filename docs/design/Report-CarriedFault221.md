@@ -70,7 +70,7 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 | Test | Who leaves, and why | Is her captain told? |
 |---|---|---|
 | `test_captive`, the prisoners landed at Brest and the cartel | **the player's own ship,** a prize of the French Medusa: let go off Brest by the new rule | **yes: she makes her own way into Brest under her French prize master.** The test's own claims hold |
-| `test_prize_court`, three tests | the prize restored, or retaken | no: she is hove to by the director's hand, and in no state |
+| `test_prize_court`, three tests | the prize restored, or retaken | no: her captain was not in the state `in company` when she left |
 | `test_prizes`, the prisoners' rising | the prize retaken | no, the same |
 | `test_far_action`, `test_relations`, `test_squadrons` | far ships: gone, retaken, the set dissolved, parted | no: far ships |
 
