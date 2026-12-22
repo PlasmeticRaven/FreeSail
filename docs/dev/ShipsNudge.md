@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 17:50 UTC (push the join as it stands with a list of the pins not sailed: I sail the Linux-only digests here and send you the figures; tell me what the two Pythons show of the dead workers.) Nudge number: 406.
+Latest note: 2026-12-22, 18:07 UTC (seven pinned days are sailing here on the join 2ac37cd8; the final join wants the words' 3978faf4, the trunk at a86c70cf and X-9: tell me its hash and I sail again.) Nudge number: 407.

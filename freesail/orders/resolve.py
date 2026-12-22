@@ -324,17 +324,6 @@ def build_noun_table(ship: Ship, vocab: Vocabulary | None = None) -> NounTable:
         words = strip_article(key(gname).split())
         for v, phrase in enumerate(_variants(words, vocab)):
             table.add(phrase, Noun(list(members), "group", " ".join(words), _EXPLICIT), v == 0)
-    # 2a. A group of sails each named alike but for its mast ("fore lateen", "main lateen" and
-    # "mizzen lateen"; the xebec's small lateens) is called by that name's plural too, "the
-    # lateens", "the small lateens", where the plural names nothing else (the lead's nudge 290, the
-    # xebec's §38.7: "the small lateens" was not understood, nor "the lateens", and her sails are
-    # named by no file group of that name). It is for any rig and any sail: of the other committed
-    # ships it gives the bilander one name more, "the topmast staysails", her fore and main ones,
-    # and the rest none, their files naming their groups already.
-    for members in ship.groups.values():
-        many = _plural_of_alike(ship, list(members), vocab)
-        if many is not None and table.lookup(many) is None:
-            table.add(many, Noun(list(members), "group", many, _GENERATED), suggest=False)
     for aname, target in ship.aliases.items():
         words = strip_article(key(aname).split())
         shown = " ".join(words)
@@ -365,21 +354,6 @@ def build_noun_table(ship: Ship, vocab: Vocabulary | None = None) -> NounTable:
             for line_id, tail in _lines_under(ship, target):
                 _enter(table, ship, line_id, words + words_of(tail), vocab)
     return table
-
-
-def _plural_of_alike(ship: Ship, members: list[str], vocab: Vocabulary) -> str | None:
-    """The plural of the name shared by every sail of these, two or more, each on its own mast
-    and named alike but for it ("fore lateen", "main lateen": "lateens"), or None."""
-    if len(members) < 2 or not all(isinstance(ship.parts.get(m), Sail) for m in members):
-        return None
-    names = [_family_words(ship, m, vocab) for m in members]
-    if any(len(w) < 2 for w in names):
-        return None
-    tails = {tuple(w[1:]) for w in names}
-    masts = {w[0] for w in names}
-    if len(tails) != 1 or len(masts) != len(members):
-        return None
-    return pluralise(" ".join(next(iter(tails))))
 
 
 def _sided_pair(ship: Ship, group: str) -> dict[str, str] | None:

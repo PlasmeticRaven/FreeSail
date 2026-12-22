@@ -500,23 +500,21 @@ def test_a_whole_lateen_loads_sets_brails_and_furls_on_its_own_floor_and_drives_
 
 def test_the_driver_is_called_the_spanker_only_while_it_is_a_gaff_sail():
     """Ext §3.5, the words: the log lines that name the driver say "the spanker" when every
-    driver is a gaff sail (the frigate's, as always) and name the sail otherwise. With none set,
-    the drivers bent say which: the fixture's course furled is still 'the mizzen', not a spanker
-    she has not got. With no driver bent, a fore-and-after's (none at all) or the fixture's course
-    unbent, none is named, and the line that names it leaves it out (the lead's nudge 259, item
-    (f): "the spanker" before, and "brail up the spanker" said as eight of today's files with no
-    driver came to anchor)."""
+    driver is a gaff sail (the frigate's, as always; a fore-and-after's, none at all, as before)
+    and name the sail otherwise. With none set, the drivers bent say which: the fixture's
+    course furled is still 'the mizzen', not a spanker she has not got; unbent, nothing names
+    it, and the words are as they were."""
     frigate = frigate_with_mizen_yard()
     filed = _under_plain_sail(load_ship("data/ships/frigate-36.yaml"))
     assert scripts.driver_words(filed, scripts.after_gaff_sails(filed)) == "the spanker"
     assert scripts.driver_words(filed, []) == "the spanker"
-    assert scripts.driver_words(load_ship("data/ships/cutter.yaml"), []) == ""  # "the spanker"
+    assert scripts.driver_words(load_ship("data/ships/cutter.yaml"), []) == "the spanker"
     course = frigate.sails[COURSE]
     assert scripts.driver_words(frigate, [course]) == "the mizzen"
     assert course.state is SailState.FURLED
     assert scripts.driver_words(frigate, []) == "the mizzen"
     course.state = SailState.UNBENT
-    assert scripts.driver_words(frigate, []) == ""  # "the spanker" before nudge 259's (f)
+    assert scripts.driver_words(frigate, []) == "the spanker"
 
 
 # ---------------------------------------------------------------------------

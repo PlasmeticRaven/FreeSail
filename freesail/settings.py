@@ -42,7 +42,7 @@ SETTINGS_NAME = "settings.yaml"
 # The doors the harbour knows (docs/agents/Harness.md): the desktop client's MCP bridge,
 # the API door, the local runner and a command-line agent's session (the key `codex`,
 # which the settings file, the page and the world order's 'via codex' all use; package 148).
-DOORS = ("desktop", "api", "local", "codex")
+DOORS = ("desktop", "api", "local", "codex", "claude")
 PACES = ("rule", "lockstep", "free")
 
 DEFAULTS: dict[str, Any] = {
@@ -76,6 +76,9 @@ DEFAULTS: dict[str, Any] = {
         },
         "local": {"endpoint": "http://127.0.0.1:8080", "model": "", "flags": []},
         "codex": {"model": "", "executable": ""},
+        # the second command-line agent's door (`agents/claude_cli.py`): the model's exact
+        # name as its program knows it, and the program's full path where it is not found
+        "claude": {"model": "", "executable": ""},
     },
 }
 
@@ -361,6 +364,11 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         if not isinstance(value, str):
             raise SettingsError(f"The Codex {name} must be text.")
         out["doors"]["codex"][name] = value.strip()
+    for name in ("model", "executable"):
+        value = out["doors"]["claude"].get(name)
+        if not isinstance(value, str):
+            raise SettingsError(f"The Claude Code door's {name} must be text.")
+        out["doors"]["claude"][name] = value.strip()
     api = out["doors"].get("api") or {}
     try:
         callable_models(out)
@@ -462,10 +470,25 @@ def load_settings(path: str | Path | None = None) -> dict[str, Any]:
     return check_settings(data)
 
 
+# A variable's name left in a path as text: PowerShell's form, or the Command Prompt's.
+_UNFILLED = re.compile(r"\$env:[A-Za-z_][A-Za-z0-9_]*|%[A-Za-z_][A-Za-z0-9_()]*%")
+
+
 def save_settings(data: Mapping[str, Any], path: str | Path | None = None) -> Path:
     """Write the settings (checked first, the credential store's keys among what is
     refused), outside the repository only, with the file's head saying what it holds."""
     p = Path(path) if path is not None else settings_path()
+    unfilled = _UNFILLED.search(str(p))
+    if unfilled:
+        # a variable written for another terminal (`$env:APPDATA` typed at the Command
+        # Prompt, `%APPDATA%` in PowerShell) stays as text, and the path is then a folder
+        # of that name beside the game: said as what it is
+        raise SettingsError(
+            f"The settings path holds '{unfilled.group(0)}', a name the terminal did not "
+            "fill in: it was written for another kind of terminal. In the Command Prompt a "
+            "variable is written %NAME%; in PowerShell, $env:NAME. Set it again in the way "
+            "of the window you are in, or leave it unset."
+        )
     if inside_repository(p):
         raise SettingsError(
             f"The settings file {p} would be inside the game's folder; the settings live in "
