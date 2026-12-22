@@ -1,4 +1,4 @@
-"""Package 149's truths, 7-1060 to 7-1072: who is hurt by a shot, by lot and by where it struck;
+"""Package 149's truths, 7-1060 to 7-1077: who is hurt by a shot, by lot and by where it struck;
 and double shot made real (the owner's two asks of 19 December 2026; carried faults 155 and 156).
 
 The checks read the muster, the quarter bill, the log and the magazine by themselves, and never
@@ -508,6 +508,30 @@ def test_truth_7_1073_a_volley_of_musketry_fells_nobody_below():
         quarters, deck = billed[s.id]
         assert deck != "upper" and quarters not in ("powder", "carpenter", "surgeon"), s
         assert s.post not in COCKPIT | {"second lieutenant", "third lieutenant"}
+
+
+def test_truth_7_1077_the_gunnerys_stream_runs_the_same_whoever_of_the_quarterdeck_has_fallen():
+    """Four minutes of the same volleys at a frigate with her quarterdeck standing and with every
+    one of its people down, others standing on her deck to the end of both: the gunnery's
+    stream stands at the same place after both."""
+    after, struck = [], []
+    for fallen in (False, True):
+        w, enemy = at_quarters(FRIGATE), at_quarters(FRIGATE, SEED + 1)
+        people = enemy.ship.extra["crew"].sailors
+        row = [s for s in people if s.post in ("captain", "first lieutenant", "master")]
+        row += [s for s in people if s.quarters == "helm"]
+        assert len(row) == 5
+        for s in row if fallen else ():
+            s.hurt, s.fit = "grave", False
+        quarters_of(w.ship).marines_to_arms()
+        SA.musketry_of(w.ship).mode = "volley"
+        mark = Target("x", "her", math.pi / 2, 30.0, 0.0, 44.0, 0.0, None, enemy.ship, None)
+        rng = w.rng.stream("gunnery")
+        for t in range(1, 241):
+            SA.tick(w, w.ship, mark, None, t, rng)
+        after.append(rng.getstate())
+        struck.append(sum("musket ball" in s.hurt_how for s in people))
+    assert min(struck) >= 20 and after[0] == after[1], struck
 
 
 def test_truth_7_1074_a_double_shotted_ball_strikes_the_softer_and_is_the_sooner_spent():

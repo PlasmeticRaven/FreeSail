@@ -268,14 +268,17 @@ def strike_a_man(
     firer_id: str,
     quarterdeck_share: float = QUARTERDECK_SHARE,
     exposed: tuple[list[Sailor], list[Sailor]] | None = None,
+    lot: Any = None,
 ) -> Sailor | None:
     """One ball or blow on the mark: the man chosen among the exposed (the musketry's given
     by it; else the fight on deck's, `exposed_men`), struck through the hit model (the health
-    keeper's states), counted in her damage keeper."""
+    keeper's states), counted in her damage keeper. The quarterdeck's share is drawn on `lot`
+    where it is given: the draw is made only while one of its people stands, and the gunnery's
+    stream is not to run on by who has fallen (package 149)."""
     from freesail.combat.hits import damage_of, hit_man
 
     quarterdeck, deck = exposed if exposed is not None else exposed_men(body, side)
-    pool = quarterdeck if (quarterdeck and rng.random() < quarterdeck_share) else deck
+    pool = quarterdeck if (quarterdeck and (lot or rng).random() < quarterdeck_share) else deck
     if not pool:
         pool = deck or quarterdeck
     if not pool:
@@ -354,8 +357,9 @@ def tick(world: Any, ship: Any, target: Any, firer: Any, tick_n: int, rng: Any) 
         side = _bearing_side(body, float(target.bearing_rad) + math.pi)
         own = _own_id(world)
         where = "her tops" if m.in_tops else "her deck"
-        from freesail.combat.hits import damage_of
+        from freesail.combat.hits import LOT_STREAM, damage_of
 
+        lot = world.rng.stream(LOT_STREAM)
         keeper = damage_of(body)
         minute_key = tick_n // 60
         if keeper is not None and m.told_minute.get(target.id) != minute_key:
@@ -364,7 +368,10 @@ def tick(world: Any, ship: Any, target: Any, firer: Any, tick_n: int, rng: Any) 
         for _ in range(hits):
             how = BALL_WORDS[int(rng.random() * len(BALL_WORDS)) % len(BALL_WORDS)]
             exposed = exposed_to_musketry(body)
-            if strike_a_man(body, side, rng, tick_n, how, own, exposed=exposed) is not None:
+            if (
+                strike_a_man(body, side, rng, tick_n, how, own, exposed=exposed, lot=lot)
+                is not None
+            ):
                 m.minute_hits += 1
     m.minute_target = target.words
     if minute and (m.minute_volleys or m.minute_hits or volleyed):

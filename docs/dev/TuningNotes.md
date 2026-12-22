@@ -47198,7 +47198,7 @@ These are for the lead's reader to pass.
 
 ## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
 
-**Who is hurt** (`freesail/combat/places.py`, `freesail/combat/hits.py`). The number hurt, the killed share and the quarterdeck's share are as they were. Which person it is, is drawn by lot on a stream of its own (`casualties`), among those who are where the shot struck; the quarterdeck's one draw a man stays on the health's stream. New figures, each one constant:
+**Who is hurt** (`freesail/combat/places.py`, `freesail/combat/hits.py`). The number hurt, the killed share and the quarterdeck's share are as they were. Which person it is, is drawn by lot on a stream of its own (`casualties`), among those who are where the shot struck; the quarterdeck's one draw a man stays on the health's stream. The musketry's draw for the quarterdeck's share, which is made only while one of its people stands, is on the lot's stream too, and no longer on the gunnery's: so the gunnery's stream does not run on by who of them has fallen (7-1077), and it parts from the trunk's at the first musket ball that strikes. New figures, each one constant:
 
 | Figure | Value | From |
 |---|---|---|
