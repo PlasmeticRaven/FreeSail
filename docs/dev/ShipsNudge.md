@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 16:45 UTC (your trial of the two tests is with the door's builder: one new door hash to come, the GO names it; THE XEBEC's BUILDER MAY PUSH NOW; tell me the keys' and X-9's hashes for the joined stage.) Nudge number: 398.
+Latest note: 2026-12-22, 16:48 UTC (the way out is answered: the tests' clock, the bridge lost nothing; the GO waits for ONE new hash of the door's, which I send; start no real seat.) Nudge number: 399.
