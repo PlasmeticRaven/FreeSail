@@ -493,10 +493,16 @@ _DESCRIPTION_WORDS = {
 def description_key(words: str) -> str | None:
     """The description a scenario's words name ('a merchant brig', 'brig-sloop'); None
     for words that name none."""
-    key = " ".join(str(words).lower().replace("_", " ").split())
-    if key in DESCRIPTIONS:
-        return key
-    found = _DESCRIPTION_WORDS.get(key)
+    # a hyphen and a space alike, in the words and in the tables (the lead's nudge 263: "polacre
+    # ship" was no description where her file has "polacre-ship"; "brig sloop" likewise). So the
+    # last word after a hyphen names her below as the last word after a space does: "a
+    # fishing-smack" is a smack, and "a cutter-brig" a merchant brig, as "a cutter brig" was
+    key = " ".join(str(words).lower().replace("_", " ").replace("-", " ").split())
+    rows = {k.replace("-", " "): k for k in DESCRIPTIONS}
+    said = {k.replace("-", " "): v for k, v in _DESCRIPTION_WORDS.items()}
+    if key in rows:
+        return rows[key]
+    found = said.get(key)
     if found is not None:
         return found
     # the description's own words after what qualifies them (package 68; the cold review
@@ -507,10 +513,10 @@ def description_key(words: str) -> str | None:
     parts = key.removeprefix("a ").removeprefix("an ").removeprefix("the ").split()
     for n in range(len(parts), 0, -1):
         tail = " ".join(parts[-n:])
-        if tail in DESCRIPTIONS:
-            return tail
-        if tail in _DESCRIPTION_WORDS:
-            return _DESCRIPTION_WORDS[tail]
+        if tail in rows:
+            return rows[tail]
+        if tail in said:
+            return said[tail]
     return None
 
 
