@@ -575,6 +575,11 @@ class Bridge:
         # the words put before the first result after a reconnection the game took for a
         # cut call (package 68, R-25): the brief is not sent again
         self._reconnected = ""
+        # the ways out sent beside a held call (`_way_out`; carried fault 169): how many
+        # have gone to the game, counted under a lock each holds while it is on its way,
+        # so that a held call about to answer lets one finish and then reads the game
+        self._out = threading.Lock()
+        self._outs = 0
 
     # -- the calls in flight ------------------------------------------------------------
 
@@ -841,13 +846,26 @@ class Bridge:
                 return None
         elif name != "stand_down" or self.phase != STATION or not self.briefed:
             return None
-        try:
-            a = self.game.reply(reply, advance=False)
-        except GameError as e:
-            # what the refusal means for this session is the held call's to settle, when
-            # its own poll is refused the same way
-            self.tell_owner(f"FreeSail: {e.words}")
-            return f"The game did not take the call: {e.words}"
+        consenting = self.phase == CONSENT
+        with self._out:
+            self._outs += 1
+            try:
+                a = self.game.reply(reply, advance=False)
+            except GameError as e:
+                if e.status == 404:
+                    # the game holds no station for this door (it was restarted): the
+                    # held call's poll is answered the same way at once, and this call
+                    # takes its turn after it, where the leaving is settled as for any
+                    # call (nothing to leave, or the seating asked for again is left)
+                    return None
+                # any other refusal (another door holds the station now) is the held
+                # call's to settle, when its own poll is refused the same way
+                self.tell_owner(f"FreeSail: {e.words}")
+                return f"The game did not take the call: {e.words}"
+        if consenting and a.get("released"):
+            # the conversation ended as left: told as the same withdrawal is in its turn
+            # of the lock (`_one`), the held call's to mark the bridge stopped
+            return self._outcome(a, stopped=True)
         results = a.get("results") or []
         if a.get("out_of_turn") and results:
             return _text(results[-1].get("result"))
@@ -937,8 +955,8 @@ class Bridge:
         restarted). The seating is forgotten and asked for again through the ordinary
         gate, the consent step included; the brief comes first, and the call is not run.
         A call that was leaving has nothing left to leave, and no station is asked for."""
+        self.phase = None  # first: no way out goes beside this with the key forgotten
         self.game.reset()
-        self.phase = None
         self.briefed = False
         self.seen = []
         self._shown = 0
@@ -1087,7 +1105,7 @@ class Bridge:
                     parts.append(render_turn(t))
         return "\n\n".join(p for p in parts if p) or str(a.get("words") or "")
 
-    def _outcome(self, a: dict[str, Any]) -> str:
+    def _outcome(self, a: dict[str, Any], stopped: bool | None = None) -> str:
         """The consent answer's result: the tool's result, what the model is told, then
         the station's brief when a yes goes on to it, or why no station is offered."""
         turns = [turn_from_dict(x) for x in a.get("turns") or []]
@@ -1105,7 +1123,7 @@ class Bridge:
                 parts += [str(n) for n in t.content.get("notices") or []]
         if brief_at is not None:
             parts.append(self._render(turns[brief_at:]))
-        elif self.phase == STOPPED:
+        elif self.phase == STOPPED if stopped is None else stopped:
             parts.append(
                 "No station is offered in this session: the consent record for these weights "
                 "is not a yes, and the owner has been told."
@@ -1126,6 +1144,7 @@ class Bridge:
         has the floor, the model's own word, or the same wait continued), then the wait
         for the next turn. The result's first line says whose turn it is."""
         mark = len(self.seen)
+        outs = self._outs
         if name == "say":
             text = " ".join(str(args.get("text") or "").split())
             a, new = self._send(Reply(text=text, raw=raw))
@@ -1182,6 +1201,14 @@ class Bridge:
         if a.get("released"):
             return f"{did}\n\n{a.get('words') or ''}".strip(), True
         got, a, waited = self._wait(call_id, progress)
+        with self._out:  # a way out on its way to the game is let arrive
+            left = self._outs != outs
+        if left and not a.get("released"):
+            # a way out went to the game while this call was held, perhaps after its
+            # last poll had read a turn: the game is read once more, so that a station
+            # released since is answered with the ending and not with that turn
+            a = self.game.turns(wait=0)
+            got += self._take(a)
         if a.get("released"):
             # the ending first: a turn that opened and was closed by the leaving (a way
             # out taken beside this call) is shown as what came, and is not called open

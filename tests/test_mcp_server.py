@@ -1711,12 +1711,18 @@ class HeldGameClient(TimedGameClient):
 
     held: threading.Event
     go: threading.Event
+    # the barrier after the poll has read the game, in place of before it: the held call
+    # has its answer in hand and has not yet made its result of it
+    read_first = False
 
     def turns(self, wait: float = 0.0) -> dict[str, Any]:
         if wait > 0 and not self.held.is_set():
+            answer = super().turns(wait) if self.read_first else None
             self.held.set()
             if not self.go.wait(BARRIER_S):
                 raise AssertionError("the test never let the held poll go")
+            if answer is not None:
+                return answer
         return super().turns(wait)
 
 
@@ -2071,7 +2077,9 @@ def test_a_withdrawal_beside_a_held_question_to_the_owner_ends_the_consent_conve
             assert b.phase == M.CONSENT
             out = held.beside(*way)
             assert out is not None, "the withdrawal was queued behind the held question"
-            assert "it left the conversation" in out
+            assert out.startswith(
+                "You have left the conversation; it is recorded, and no station is offered."
+            )
             assert held.thread.is_alive()
             (station,) = g.http.get("/api/harbour/state").json()["stations"]
             assert station["phase"] == "stopped"
@@ -2079,7 +2087,84 @@ def test_a_withdrawal_beside_a_held_question_to_the_owner_ends_the_consent_conve
             assert consent.LEFT in record.read_text(encoding="utf-8")
         finally:
             ended = held.let_go()
-        assert ended == out and "watcher" not in g.world.agents
+        assert "it left the conversation" in ended and "watcher" not in g.world.agents
         assert b.phase == M.STOPPED
     finally:
         assert g.http.post(path + "/stop", json={}).status_code == 200
+
+
+def test_a_way_out_sent_after_the_held_call_has_read_its_turn_still_ends_it(tmp_path, monkeypatch):
+    """The wake first by a hair (the reader's finding on the first build of this mend):
+    the held call's poll has read the opened turn and has not yet answered when the way
+    out is sent, so the game takes the way out as that turn's reply. The held call reads
+    the game once more before it answers, and gives the ending."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.game.read_first = True
+    b.call("state", {})
+    h = g.harness
+    # the glass turns once the stand-by is in the game, before the held poll reads it
+    b.game.clock.before[len(b.game.clock.polls) + 2] = lambda: g.driver.tick(A_GLASS_S)
+    held = Held(b)
+    try:
+        assert h.open_sample is not None and b.game.cursor > 0
+        out = held.beside("opt_out", {})
+        assert out is not None, "the way out was queued behind the held call"
+        assert h.agent.released and h.journal.entries[-1].kind == "agent.opted_out"
+    finally:
+        ended = held.let_go()
+    assert "Your turn is open" not in ended
+    assert ended.count("== Sample at Morning watch, 1 bell (04:30)") == 1
+    assert ended.endswith(out)
+    copy = replay.replay(json.loads(json.dumps(g.world.save())), ship_factory)
+    assert copy.log.digest() == g.world.log.digest()
+
+
+def test_a_withdrawal_beside_a_held_call_is_not_lost_when_the_game_was_started_again(
+    tmp_path, monkeypatch
+):
+    """The game holds no station for this door any more (it answers the seating's key
+    with 404, as a game started again does) while a call is held (the reader's second
+    finding: the way out was answered "the game did not take the call" and dropped, and
+    the held call seated the model again). The withdrawal takes its turn after the held
+    call, which the game answers at once; the held call asks for the station again, as
+    before this mend, and the withdrawal then leaves that seating: asked once, and left."""
+    from freesail.agents.remote import GameError
+
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    held = Held(b)
+    old_key, refused = b.game.key, threading.Event()
+    real_reply, real_turns = b.game.reply, b.game.turns
+
+    def gone() -> None:
+        if b.game.key == old_key:
+            refused.set()
+            raise GameError("The game holds no station for this door.", 404)
+
+    def reply(r, advance=True, cut_off=None):
+        gone()
+        return real_reply(r, advance=advance, cut_off=cut_off)
+
+    def turns(wait=0.0):
+        if b.game.go.is_set():
+            gone()
+        return real_turns(wait)
+
+    monkeypatch.setattr(b.game, "reply", reply)
+    monkeypatch.setattr(b.game, "turns", turns)
+    got: dict[str, str] = {}
+    leaving = threading.Thread(target=lambda: got.update(r=b.call("opt_out", {})), daemon=True)
+    try:
+        leaving.start()
+        assert refused.wait(BARRIER_S), "the way out never reached the game"
+    finally:
+        ended = held.let_go()
+    leaving.join(BARRIER_S)
+    assert not leaving.is_alive(), "the withdrawal never returned"
+    assert ended.startswith("Your call to stand_by was not run: the game holds no station")
+    assert got["r"].startswith("The station is released: left the game, giving no reason.")
+    assert g.harness.agent.released and stops(g.harness)[-1] == "leave"
