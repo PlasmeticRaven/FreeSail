@@ -230,3 +230,7 @@ Until I hear, the hash leaves them as they are and uncredited, and the licences'
 | July, north | 15 | 21 |
 
 They are in the same yardstick, so nothing in play moves. Truth 53 holds the west and east shares within five points; it should still pass, but I have not run it with the new figures. The study's own table (`docs/design/WeatherSystems.md`, section 1.1) has the same slip. It is the lead's to place.
+
+## 2026-12-22: this report goes on in the follow-up's branch
+
+The follow-up is built: `782c1999` on `claude/pkg-135-credits-follow`, its checks running. This same file on that branch has its report, and the hash will be named there.
