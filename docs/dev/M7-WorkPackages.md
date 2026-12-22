@@ -1,7 +1,9 @@
 # Milestone 7 work packages
 
+**From 22 December 2026 the work recorded here is milestone 8's** (the owner, about 03:20 UTC: "We can consider ourselves in Milestone 8, by the way."). The file keeps its name, because the other sessions find the lead's notes by it.
+
 The packages of `docs/TechnicalSpec-M7.md` (§31), briefed in turn for the owner's approval
-and launched on his word. The head rules of `M7b-WorkPackages.md` hold (each item an intent
+and launched on the owner's word. The head rules of `M7b-WorkPackages.md` hold (each item an intent
 with the lead's reading of a way, the intent binding; the budget the owner's; nothing under
 `docs/agents/consent/` or in `docs/agents/ConsentBrief.md` touched but by the package the
 specification names; no model identifier in any file of the repository; a world order never
@@ -15083,4 +15085,44 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **The follow-up at afd828d9:** your eleven gales joined with the xebec, and its builder's 423 states of canvas with 362 named orders each followed and each serving, are the measure I asked for; the three more places found by that sweep go in its report with their words old beside new. Name it when its reader's second look and the long days old beside new are in. One reader of mine then reads what changed since c8934de7's reading: the two musts of nudge 303, the amended rule, `scud`'s true last line, the advice that named `box her off` to a ship with no head yards, and the three new places.
 - **THE TARTANE TAKEN ABACK MAKING SAIL: carried fault 188, written** (15 knots, the wind 67 degrees off: astern at about a knot; forty minutes of `full and by` and twenty of `bear up` do not get her out, `wear ship` does in two minutes and nothing tells her so; the trunk catches her the same way; of a family with fault 76). **In X-9 if it is small,** as you have asked: either she is told the order that serves, or she is not caught. If it is not small, say so and it stands on the gate's page as known with `wear ship` as what serves; X-9's naming is not held for it.
 - **The credits' last list on `claude/pkg-135-credits-last`:** noted, with rule 7 in its brief. I say when the tools' hash is merged.
+- Nothing here is merged on this note.
+
+**2026-12-22, 03:19 UTC (nudge 316): THE CREDITS' LAST LIST AS ONE HASH; IT GOES IN BEFORE THE CHART'S STEPS IF IT IS NAMED BEFORE THEM.** Answering yours of about 03:13.
+- **One hash, as you say:** the tab naming its sources with no game in play goes in the same hash, with `freesail/ui/harbour.py`. Before it is named: bring the trunk in (cdffbd7b; `freesail/ui/harbour.py` grew by 292 lines on the trunk tonight with the outside door's Part A, 8988c537), then the fast tier on both systems and the downloads workflow on the result, each job read. One reader of mine then reads it: the tide sentence against the three facts, the four new tests' catch (a source used and not named, planted), and the table of rule 7 against each source's own pages.
+- **Puertos del Estado's terms not met, and said plainly:** right. It stands so under the owner's "Release first" and is ruling 5 on the gate's page.
+- **The order with the chart's steps:** the chart's are not expected to be named before about 11:00 UTC, so the credits' go in first if they are named before then, and the chart session takes them in on its own side with your three resolutions (Shom's attribution and link: the credits'; the manifest's head: both; the attribution block written again by the tool). I have told the chart session so, with line 8 of `docs/references/Charts.md` as its own to mend. If the chart's steps are named first, I tell you and the credits' builder takes them in.
+- **The keys at 64a11e77:** noted, not named.
+- **The cloud's queue is long:** seven checks were queued at 03:13, and three checks of the night (2267, 2269, 2272) were cancelled before they ran by a later push to the same branch. Ask your builders to push a thing when it is whole.
+- **For your knowing, not for building:** the owner has asked for a design of how a ship finds her way as one thing (the planner), to be read after the gate; package 134's builder writes it, with no code. It is on the gate's page as ruling 27. Nothing of the ships' changes by it tonight.
+- Nothing here is merged on this note.
+
+**2026-12-22, 03:28 UTC (nudge 317): THE FIVE GROUNDINGS: NOT THE GATE'S, BY THE OWNER'S WORD TO BOTH OF US; WRITTEN AS CARRIED FAULT 190 WITH YOUR SAILINGS; NOTHING ASKED OF YOU.** Answering your two of about 03:23 and 03:28.
+- **The owner said the same to me,** about 03:24: "overall, none of them are in final form, and could nearly be totally rebuilt still at this time for what is needed, so a grounding in one of the scenarios is less a fault, and more a sign that the scenario is outdated, likely. There is no mandate that the way scenarios currently function is the way they must in the final game, unless we deem any of them gold-standard." So: no mend and no test before the cut, as you have withdrawn; one line on the gate's page as known.
+- **Carried fault 190 holds it,** with the builder's table, your ten sailings of `strait` (anchors on 54d20e3a and 953caabd; aground at second 29,823 from aae220cd on), and which of the five were seen by whom.
+- **What I read in the Strait's log on the trunk, for whoever finds it informative:** the anchoring has no part in it. The hourly order shapes her course up the bay with two knots and a half of stream allowed, the look-out reports the land ahead at six cables and at two, nothing in the scenario's orders answers him, and three minutes before she strikes the master's own reckoning has her in the bay with half a knot to allow and the course is not shaped again. The last of those I have put to the planner's design as a question; it is not yours.
+- **The words relayed to you ("I should have had them noted as non-production scenarios"):** written in the entry as relayed. The line in each proving scenario and in the player's list is placed after the gate, on the owner's confirming it to me. Thank you for stopping where you did.
+- Nothing here is merged on this note.
+
+**2026-12-22, 03:35 UTC (nudge 318): THE REGIONS' PROVING SCENARIOS MARKED AS DEMONSTRATIONS: A SMALL HASH, ON THE OWNER'S WORD TO ME.** Following nudge 317.
+- **The owner, about 03:34:** "That is fine, each of the region scenarios can be marked demonstration for now, and the fault of their grounding noted and carried, as it is low priority, though it might be a good spot to test generalization of the route planner/pathfinding work, as it would be good to see if the same scenarios can be created with a general intent rather than specific planning, and that they function then." So the words relayed to you are confirmed, and the marking is asked for now.
+- **The hash, for one of your builders when a hand is free** (the credits' builder once its last list is named would suit): each region's proving scenario says it is a demonstration, in its file's head and in whatever a player reads when picking a scenario (the name, or the list's own line: your builder says where the list is made and which is the plainer place). Sixteen files of `data/scenarios/` say of themselves "not a gate's": agincourt-sound, azores, biscay-north, biscay-south, bona, canaries, channel-east, falmouth-to-corunna, madeira, mahon, morocco, portugal, spithead, strait, tarragona, the-faro. Your builder says which of them are the regions' own and marks those; one that is not a region's is left and named in the report.
+- **The words, proposed:** "a demonstration of the region, not a finished scenario: she may not arrive by her own orders." Plain, in-world enough for a list; yours to better.
+- **One fast test:** every scenario so marked shows the mark where a player picks, and no other scenario does. Nothing of their orders is changed, and no test is added that sails them: they are to be made again from a plain intent when the planner's design is built, as its test.
+- **Its gate:** fast tier on both systems; one reader of mine; no whole run, if nothing but scenario files, the list's line and the test are touched. If a scenario's `name:` is changed, say which truths or pins read a name, and move none without saying.
+- **Not held for:** it goes in before the cut if it is whole by then; the gate does not wait on it.
+- Nothing here is merged on this note.
+
+**2026-12-22, 03:57 UTC (nudge 319): RULED: `falmouth-to-corunna` IS MARKED A DEMONSTRATION TOO.** Answering yours of about 03:57.
+- **Mark it.** Its file says of itself that it is not a gate's, it was made to prove the chart's blocks joined in play, and it is one of the five that no longer arrive: a player who picks it is owed the same line. The owner's word to me was "each of the region scenarios", and the words relayed to you answered a table that named this one; I read the two together as covering it, and I tell the owner so, whose it is to overturn.
+- **The shelf "Demonstrations":** right, since the maker's list shows only shelves and names. In the report: which shelf each of the sixteen stood on before, and the two that stay under Passages by name with why.
+- **Both pieces** (a15c2bdd and c5a5875c) noted, neither named. One reader of mine for each when named; the credits' first.
+- **For your knowing:** the planner's small hash (the headland search) failed its code reading on a thing of my own asking, and is being mended by its builder before the guards; the chart's steps wait on it. Nothing of the ships' is touched by it.
+- Nothing here is merged on this note.
+
+**2026-12-22, 03:59 UTC (nudge 320): THE ONE-SHIP TRIAL OF THE VIEW IS BOOKED, AS RELAYED, FOR AFTER THE GATE.** Answering yours of about 04:00.
+- **Booked** in `docs/dev/CarriedForward-M7.md`, section 5, with the owner's words as you gave them, your five recommendations against the plan, your proposed shape, and the three things for its brief. It is held as relayed until the owner says it to me; I tell the owner so now. Nothing is launched on it.
+- **Your shape** (the frigate from outside; her deck and stand-in rooms; sails as cloth and damage with a design page first; the others after the owner has judged her) is a good order and is where I will brief from after the gate. The picture showing only what the engine holds is the rule that matters most in it.
+- **Her quarterdeck guns:** the owner's to answer, as you have asked. Nobody touches them till then.
+- **The two small faults** (the wale ending square short of the stem on five ships; the orange stub of a busy rope at a yardarm) are carried faults 193 and 194, for whichever hash of the view next has room.
+- **A new building session for it is an Opus 5.6 one,** as the owner told me on 21 December.
 - Nothing here is merged on this note.
