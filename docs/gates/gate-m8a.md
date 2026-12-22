@@ -109,7 +109,50 @@ Once each, in any order, over as many sittings as you like; anything else you pl
 23. **The outside reviewer's proposal:** its ninth and tenth changes (what is kept of distant ships and people; the director's powers named), held by your word; and the words it suggests for a station's brief on a command that goes on through quiet watches, which are yours to judge.
 24. **The names the harbour shows:** its list of captains names every ship with a captain of her own, seen or not. The harbour is yours as owner; say if it should be keyed as the game's pages are.
 25. **Whether ships at sea wear their colours by the hour at all:** the question of source booked on 11 December, still unread.
-26. **Package 149's first findings** *(at the cut, if it has reported)*: where each person stands in action, the shares at which men fall, and double shot's figures. No rate at which men fall is moved without your word.
+26. **Package 149, who is hurt by a shot and double shot made real: its count, for your word before it merges.** It is built and named (c16205cf on its own branch) and merges only after this gate and after you have seen this. The figures are its builder's, from sixty fights a side on the trunk and on its hash; its own independent reader read most of it, and the lead's reader has not yet passed the test figures that moved. No rate at which a shot hurts men was changed: shot for shot the numbers are the trunk's. What changed is WHO is hurt, by lot and by where the shot struck, as you asked on 19 December.
+
+    **Four things to know first**
+    - **The captain falls about half as often.** Frigate against frigate, 120 ships' fights: hurt in 81 before, 44 now; killed in 29 before, 14 now.
+    - **More men are hurt in all: 15 per cent more in that fight (202 to 233 a fight), 23 per cent more in the small ships' (26.8 to 33.0).** The hurt no longer all come out of the gun crews nearest the strike, so the guns stay better manned and more shot is fired (430 rounds a fight to 472).
+    - **In a small ship the one who commands falls more often:** the cutter's and the schooner's master, hurt in 23 of 120 before, 59 now (killed 7, now 10).
+    - **By musketry a frigate's captain is likelier to be hit:** about 1 in 30 of the balls that hit, now 1 in 12.5 (the quarterdeck's share is the same, shared among five people and not twelve).
+
+    **Who fell, two frigates at two cables for thirty minutes, nobody striking (fights of 120 in which each was hurt, and killed)**
+
+    | | before | now |
+    |---|---|---|
+    | captain | 81, 29 | 44, 14 |
+    | first lieutenant | 39, 12 | 47, 15 |
+    | second lieutenant | 19, 7 | 76, 23 |
+    | third lieutenant | 4, 1 | 71, 26 |
+    | master | 0, 0 | 37, 11 |
+    | boatswain | 0, 0 | 22, 9 |
+    | gunner | 0, 0 | 47, 11 |
+    | carpenter | 0, 0 | 48, 15 |
+    | purser | 0, 0 | 40, 15 |
+    | surgeon | 0, 0 | 49, 17 |
+    | sailmaker | 0, 0 | 27, 8 |
+    | master-at-arms | 0, 0 | 85, 27 |
+
+    Anybody aboard is hurt about 44 times in 100 in such a fight, far bloodier than most since nobody strikes. **For you to look at:** the purser and the surgeon, who are below in the cockpit, fall about as often as the rest; the builder says that follows from the rate for a shot through the hull, which was kept, and the few people who are low in her.
+
+    **Double shot against round shot, two frigates, ten minutes, every gun so loaded (men hurt a fight)**
+
+    | range | double | round |
+    |---|---|---|
+    | 46 m, pistol shot | 252 | 142 |
+    | 56 m | 244 | 185 |
+    | one cable | 132 | 156 |
+    | three cables | 5 | 70 |
+
+    Double shot is strong at pistol shot and already loses at a cable; it loads half as slowly again and carries four fifths as far. (The 46 m row overstates it: a fault of the trunk's sends round shot high inside about 46 m.)
+
+    **Yours to say**
+    - **(a) Whether the count is right to your eye:** fewer captains, more lieutenants and warrant officers, more men hurt in all with no rate moved.
+    - **(b) Double shot's restraint, proposed and not built:** nothing but the shot locker, the slower loading and the range restrains it today. The builder's smallest true form, from the Admiralty's regulations of 1808 and Douglas: after some twenty double-shotted rounds running the gunner tells the captain the guns are heating and asks to go back to one shot; if he is not answered, nothing breaks.
+    - **(c) Whether the game's own captains use it, proposed and not built:** today none does. Proposal: a King's ship double-shots her long guns for the first broadside when closing inside a cable, then loads round; never the carronades.
+    - **(d) Grape, found and left:** grape here hurts three times round shot's men at any range and through the hull, where the period's sources give it little beyond 150 to 400 yards. A change to it is a change of the fight's physics and is yours.
+    - **(e) The first action as shipped:** with other people falling, at the scenario's own seed nobody strikes by five o'clock any more. The builder moved its tests to another seed at which she strikes in under two hours and left the scenario's file alone. The lead's advice: the shipped scenario takes the seed the tests pin, so that the short action a new player opens is the one that is tested; a reader passes the moved figures first.
 
 ## What the checks said
 
