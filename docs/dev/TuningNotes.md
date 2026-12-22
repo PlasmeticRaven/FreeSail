@@ -47211,3 +47211,17 @@ signal distance)." is now "By the captain, chasing: showing the private signal (
 within signal distance).", and the order in its data the same. Her place at the end is the same to
 the last figure (48.214147161, -5.674171895). Of the other days, six hours each of the naval cruise
 and of the merchant brig have no such line and are unmoved; the encounter has one, at tick 300.
+
+**The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
+the deck knows by the name said (`lookout.sail_known_as`), and take a mark's or a person's name as
+theirs. No game captain's order names a sail so that another is found by it, and each of the pinned
+days in `tests/test_captain_trials.py` is the same to its digest.
+
+Measured on 68424753 and on the mend, each order by a sail's key, the game's own search read for the
+ship it goes to:
+
+| | before | after |
+|---|---|---|
+| pairs of a kind, all but on one bearing, six kinds, from the deck and the boat | 216 orders, 20 to the other ship, 86 refused | none to the other ship |
+| the same over fourteen kinds | not measured | 468 orders, none to the other ship, 208 refused |
+| six sail at random (seed 11), of all the kinds, some alike | not measured | 2,772 orders, none to another ship, 103 refused |

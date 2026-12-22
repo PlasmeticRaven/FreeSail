@@ -75,13 +75,15 @@ def ship_said(world: Any, words: str) -> Any:
     lookout names her, as the boat and the chase take her (package 95; the lead's nudge 300: a
     page and a station name a sail by her key, which the door puts into those words). Refused
     in words where nothing answers."""
-    from freesail.world.lookout import vessel_in_sight
+    from freesail.world.lookout import sail_known_as, vessel_in_sight
 
     sea = _sea(world)
     low = " ".join(str(words or "").lower().split()).rstrip(".")
     if low in _HER_WORDS or sea is None:
         return None
-    v = sea.find(words) if hasattr(sea, "find") else None
+    v = sail_known_as(world, words, sea)
+    if v is None:
+        v = sea.find(words) if hasattr(sea, "find") else None
     if v is None:
         v = vessel_in_sight(world, words, sea)
     if v is None:

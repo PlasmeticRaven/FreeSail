@@ -1701,7 +1701,11 @@ class Lookout:
         if said is None:
             return []
         if said.name:
-            named = [s for s in sails if said.name in self._names_of(s, world)]
+            named = [s for s in sails if self.called(s, said.name, world)]
+            if len(named) > 1:
+                # two of the name: the one the deck knows by it, before one nobody aboard
+                # knows is called so
+                named = [s for s in named if self.known_as(s, said.name, world)] or named
             if named:
                 return named
         return self.narrowed(sails, said, world)
@@ -1751,7 +1755,17 @@ class Lookout:
 
     def called(self, s: Sighting, name: str, world: Any = None) -> bool:
         """Whether the deck may call a sail in sight by this name (`_names_of`)."""
-        return bool(name) and name in self._names_of(s, world)
+        return bool(name) and _key(name) in self._names_of(s, world)
+
+    def known_as(self, s: Sighting, name: str, world: Any = None) -> bool:
+        """Whether the deck knows a sail in sight by this name: one she has given, a false one
+        too, or her own where it is had (`name_had`)."""
+        name = _key(name)
+        if name and name == _key(self.ident_name(s.feature.id)):
+            return True
+        v = self._vessel(world, s) if world is not None else None
+        own = str(getattr(getattr(world, "own", None), "id", "") or "")
+        return v is not None and name == _key(str(v.name)) and name_had(world, v, own)
 
     def _answers_kind(self, s: Sighting, kind: tuple[str, ...]) -> bool:
         """Whether every word of the kind said is among the words made out of her so far
@@ -2110,7 +2124,8 @@ def _cut(text: str, m: re.Match[str]) -> str:
 def _kind_tokens(text: str) -> list[str]:
     """The words of a kind, as the made-out words are compared: the hyphens parted, the
     period's spellings brought to one ('merchantman' to 'merchant', 'man of war' and 'ship
-    of war' to 'of war'), the small words dropped."""
+    of war' to 'of war'), the accents and the apostrophes as a name's (a chasse-marée, a King's
+    tartane), the small words dropped."""
     low = " ".join(str(text or "").lower().replace("-", " ").split())
     for a, b in (
         ("men of war", "war"),
@@ -2122,7 +2137,7 @@ def _kind_tokens(text: str) -> list[str]:
         ("line of battle ship", "line"),
     ):
         low = low.replace(a, b)
-    return [w for w in re.split(r"[^a-z0-9']+", low) if w and w not in _KIND_STOP]
+    return [w for w in name_words(low) if w not in _KIND_STOP]
 
 
 def _wrap_deg(d: float) -> float:
@@ -2281,6 +2296,39 @@ def vessel_in_sight(world: Any, words: str, vessels: Any = None) -> Any:
         return None
     v = sea.get(s.feature.modern)
     return None if v is None or getattr(v, "done", False) else v
+
+
+def sail_known_as(world: Any, words: str, vessels: Any = None) -> Any:
+    """The vessel in sight the deck knows by the name the words are (`Lookout.known_as`), the
+    closest, or None; a boat's people know what her ship's deck does. The finders that look over
+    the whole sea by name ask this first: an order by the name a sail in sight has given is hers,
+    and not a ship's called so in truth that no deck has seen."""
+    from freesail.world.boats import ship_of
+
+    said = read_sail_words(words) if SAIL_BY_NAME else None
+    sea = vessels if vessels is not None else getattr(world, "vessels", None)
+    if said is None or not said.name or sea is None:
+        return None
+    for deck in (world, ship_of(world, getattr(world, "own", None))):
+        lookout = getattr(deck, "lookout", None)
+        if not hasattr(lookout, "known_as"):
+            continue
+        seen = [s for s in lookout.sails_named(words, deck) if lookout.known_as(s, said.name, deck)]
+        v = sea.get(min(seen, key=lambda s: s.distance_m).feature.modern) if seen else None
+        if v is not None and not getattr(v, "done", False):
+            return v
+    return None
+
+
+def a_marks_name(world: Any, words: str) -> bool:
+    """Whether the words are the whole name of a mark of the chart, and no sail in sight is
+    known by it: Falmouth is the town, whatever ship on the sea is called so."""
+    chart = getattr(world, "chart", None)
+    return (
+        chart is not None
+        and chart.find_feature(words) is not None
+        and sail_known_as(world, words) is None
+    )
 
 
 def _head(name: str) -> str:

@@ -1378,8 +1378,10 @@ def _sail_and_rest(verb_phrase: str, rest: str) -> str | None:
     if kind is None or not lookout.SAIL_BY_NAME:
         return rest
     said = lookout.read_sail_words(rest)
-    if said is not None and not said.name:
-        return f"the {kind} {rest}"  # the clauses alone after the verb: the verb's kind with them
+    if said is not None and (not said.name or said.name.startswith("of ")):
+        # the clauses alone after the verb, or the rest of a ship 'of the line' or 'of war':
+        # the verb's kind with them
+        return f"the {kind} {rest}"
     return rest
 
 
@@ -1890,7 +1892,7 @@ def where_is(world: Any, said: str) -> str | None:
         if len({f.id for f in found}) != 1:
             return None
         feature = found[0]
-    seen = nav.bearing_reading(feature.name)
+    seen = nav.bearing_reading(feature.name, marks=True)
     if seen is not None:
         return f"{_head(feature.name)}: in sight, bearing {seen['words']}"
     from freesail.world.geo import bearing_and_distance
@@ -2332,7 +2334,7 @@ def mark_in_sight(nav: Any, said: str, refuse: bool = True) -> str | None:
         return matches[0].feature.name
     if not refuse:
         return None
-    if not matches and lookout.find(said, world) is not None:
+    if not matches and nav.in_sight_named(said) is not None:
         return said  # a sail in sight in the lookout's own words (package 95; nudge 300)
     heading = float(world.ship.heading)
     if matches:

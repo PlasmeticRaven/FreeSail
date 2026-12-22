@@ -137,6 +137,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
         # given in two seas alike but for the ships' names (42 s)
         "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",
+        "test_sail_keys_pairs.py::test_every_kind_of_ship_is_found_by_her_key_for_every_order",
+        "test_sail_keys_pairs.py::"
+        "test_the_ship_gone_aboard_and_the_boats_mark_are_named_as_the_deck_names_them",
+        "test_sail_keys_pairs.py::test_a_name_a_sail_in_sight_has_given_is_hers_in_the_words_typed",
         "test_sail_keys_orders.py::"
         "test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word[every verb]",
         # and a boat's whole errand to a brig never spoken, her reading taken at every half

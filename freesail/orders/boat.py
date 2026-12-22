@@ -127,9 +127,18 @@ def execute(ship: Any, order: Order) -> Result:
     if verb == "come alongside":
         from freesail.world import boats
 
-        text = boats.come_alongside(world, world.own, rest)
+        text = boats.come_alongside(world, world.own, alongside_words(order.verb_phrase, rest))
         return "boat.alongside", text, _data(oars)
     raise OrderError(f"'{verb}' is no order of the boat's.")
+
+
+def alongside_words(phrase: str, rest: str) -> str:
+    """The words of `come alongside` for the ship: with the lookout's clauses after a set phrase
+    that says 'the ship' ('come alongside the ship' and 'on the larboard bow'), the phrase's own
+    words before them, as a chase reads its own."""
+    from freesail.orders.navigation import _sail_and_rest
+
+    return (_sail_and_rest(phrase, rest) or "") if rest else ""
 
 
 def check_sail_order(ship: Any, order: Order) -> None:
@@ -158,17 +167,23 @@ def sail_said(world: Any, rest: str) -> tuple[Any, Any]:
     """(another hull, a vessel of the sea) the words of `pull for <ship>` name, the one or the
     other: a hull by her name (a ship kept awake, a boat); a vessel by her name, else a sail in
     sight as the lookout names her (package 95: 'pull for the brig on the larboard quarter',
-    'pull for the sail bearing NE')."""
+    'pull for the sail bearing NE'). A sail the deck knows by the name comes before any other
+    called so, near as she may lie."""
     from freesail.world import boats
+    from freesail.world.lookout import sail_known_as
     from freesail.world.ships import name_hidden
 
+    v = sail_known_as(world, rest)
+    known = str(v.id) if v is not None else ""
     low = rest.lower().removeprefix("the ").strip(" .")
     for h in (getattr(world, "hulls", None) or {}).values():
-        if h is world.own or name_hidden(str(getattr(h, "id", "") or "")):
+        hid = str(getattr(h, "id", "") or "")
+        if h is world.own or name_hidden(hid) or (known and hid != known):
             continue
         if boats.hull_name_of(h).lower().removeprefix("the ") == low:
             return h, None
-    v = world.vessels.find(rest)
+    if v is None:
+        v = world.vessels.find(rest)
     return None, v if v is not None else sail_in_sight(world, rest)
 
 

@@ -141,8 +141,12 @@ def _parse(world: Any, rest: str) -> dict[str, Any]:
             raise OrderError("The ship is in no squadron: name the ship to keep station on.")
         flag = sq.leader_of(_own_id(world)) or sq.commander
     else:
+        from freesail.world.lookout import sail_known_as
+
         key = who.removeprefix("the ").strip()
-        v = root.vessels.find(key)
+        v = sail_known_as(world, who, root.vessels)
+        if v is None:
+            v = root.vessels.find(key)
         if v is None and key in ("ship", "player's ship", "us"):
             flag = "the ship"
         elif v is None:

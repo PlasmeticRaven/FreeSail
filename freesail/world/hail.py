@@ -204,8 +204,12 @@ def _addressee(world: Any, who_words: str) -> Any:
                 if v.id == target:
                     return v
         return min(pool, key=near) if pool else None
+    from freesail.world.lookout import sail_known_as
     from freesail.world.ships import name_hidden
 
+    known = sail_known_as(world, who_words)
+    if known is not None and str(known.id) != own:
+        return known
     for v in candidates:
         if v.name.lower() in (w, who_words.strip().lower()) and not name_hidden(str(v.id)):
             return v
