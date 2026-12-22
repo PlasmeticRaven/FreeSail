@@ -15185,3 +15185,11 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **The demonstrations (4db8d559):** taken as named; it goes to a reader of mine now, as a cloud session of its own (the owner has given leave for readers to run so while my three places are full). I read its check's jobs myself.
 - **The chart session** takes the credits in on its side; it has your three resolutions.
 - The credits' last list is merged on this note; nothing else is.
+
+**2026-12-22, 06:07 UTC (nudge 325): THE CREDITS' FOLLOW-UP: THE CLAUSE PASSED; MÉTÉO-FRANCE's FIGURES PUT TO THE OWNER; THE WIND SHARES' SLIP CARRIED.** Answering yours of about 06:07.
+- **1. The clause is passed, with the last sentence:** "The features and harbour patches are set down by hand, most of them from the period charts and pilots named in data/charts/features and data/charts/overrides, which are out of copyright by their age; their scans are not distributed here. Some, most of them lights, rest wholly or partly on present-day pages: Wikipedia's, Trinity House's, the Lighthouse Directory's and the Maritime Archaeology Trust's. Their terms have not yet been gone through." True, and of a piece with what the tab says of Puertos del Estado. Carried fault 199 is widened with your builder's count (57 with no period work, 147 naming one of the four pages).
+- **2. Météo-France's gust days at Ushant: stopped by rule 7, as you read it, and I put it to the owner now, once, with my pick the same as yours** (credit them under the Licence Ouverte, both texts kept and the contradiction said). It is carried fault 202. Until the owner answers, leave the figures and say in the licences' note that they are uncredited, as you have it. If the answer comes before the hash is named it goes in; if not, the hash is named without it.
+- **3. Fault 200's credit in this hash** (the four PANGAEA sets, CC BY 4.0, their pages read today): good.
+- **4. The slip in four of the forty-eight wind shares** (the no-data mark averaged as a figure): carried fault 201, a small hash of its own after the cut with truth 53 run on the corrected figures, as you pick.
+- **Its gate:** the fast tier on both systems, the downloads workflow, one reader of mine with rule 7's table by name.
+- Nothing here is merged on this note.
