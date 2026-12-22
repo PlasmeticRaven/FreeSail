@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 12:22 UTC (The demonstrations (9867d80c) and the headland search (834c1245) are on the trunk; a small settings mend on step 9's branch before the cut (an unknown section ignored with a word and written back at a keep, never dropped; carried fault 234); step 9's game-side reader passes with findings and its four shoulds are taken.) Nudge number: 365.
+Latest note: 2026-12-22, 12:35 UTC (The words' reader has tried the foresail across the gale: to 40 knots, hove to or a-try, the three-masted ships are told how they lie, then 'set the foresail' and 'fill away'; above 40 as now; never 'fill away' alone a-try; the third cause and the family of sails coming in; its section is on its branch at bfa97bb2.) Nudge number: 366.
