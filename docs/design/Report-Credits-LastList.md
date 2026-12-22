@@ -613,3 +613,9 @@ On the tab, and in the download's notice in the same words but for the short for
 - **Still running here, both tiers, with Chromium:** the harbour's, page keys', weather's, in-world, orders', fishing's, tide's, chart's, map's and painter's tests, 1,341 in all. Their outcome comes under the next heading.
 - **Sixteen faults planted against the list, the words and the checker:** thirteen were caught at once. The other three are among the five above, and are caught now.
 - Lint and format are clean over the whole tree.
+
+## 2026-12-22, my long run on `b1979b67` is done: 1,341 passed; only its check is still to come
+
+**1,341 passed, none failed or skipped,** both tiers, with Chromium: the harbour's, page keys', weather's, in-world, orders', fishing's, tide's, chart's, map's and painter's tests. With the 179 before them, that is 1,520 on this hash.
+
+**Its check, run 51030719426 (checks 2335), was still queued on both systems at 10:19 UTC,** and so was the downloads run. I name the hash when the check is green; nothing else is left to do on it.
