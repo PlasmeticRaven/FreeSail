@@ -7080,11 +7080,11 @@ class HeaveToScript(Script):
         if lateens and all_lateen(self.ship):
             # Kept full and by, her sheets hauled in by the watch for a point nearer than six
             # (X-9), they are eased to the trim of a wind six points on the bow, where she is to
-            # lie, if the wind she has is nearer. Left as they were hauled, the tartanes were hove
-            # to from full and by on 155 roads of 216 in 8 to 30 kn, for 168 before the watch
-            # hauled them; eased, on all 216 (docs/dev/TuningNotes.md, X-9).
-            wind = abs(dyn.apparent_wind_angle)
-            hauled = hauled_for_the_helm(self.ship) and wind < HOVE_TO_DRIVER_APPARENT
+            # lie. Left as they were hauled, the tartanes were hove to from full and by on 155 roads
+            # of 216 in 8 to 30 kn, for 168 before the watch hauled them; eased, on all 216. Every
+            # lie taken so was begun with the wind nearer than six points, 1,200 of 1,200
+            # (docs/dev/TuningNotes.md, X-9).
+            hauled = hauled_for_the_helm(self.ship)
             draw_sheets(self.ship, lateens, lee, HOVE_TO_DRIVER_APPARENT if hauled else None)
             names = names_of_sails(self.ship, lateens)
             sheet = "sheet" if len(lateens) == 1 else "sheets"
