@@ -48023,8 +48023,8 @@ The untruth among them that the reader met: the polacre hove to in 30 knots, `ta
 
 | She is out of her lie | She is told how she lies, then |
 |---|---|
-| hove to, or lying a-try to 40 knots, from whatever wind she is told in | 'set the foresail' and then 'fill away' fills her, and she stands on; from 34 knots, a gale: 'set the foresail', 'reef the foresail' and then 'fill away' ... |
-| lying a-try above 40 | the same, "but the foresail may split in the gusts" |
+| hove to in 40 knots or less, or lying a-try in less than 40 | 'set the foresail' and then 'fill away' fills her, and she stands on; from 34 knots, a gale: 'set the foresail', 'reef the foresail' and then 'fill away' ... |
+| lying a-try in 40 knots or more, or hove to in more than 40 (nudge 402; lying a-try above 40 alone before it) | the same, "but the foresail may split in the gusts" |
 | either, the foresail set already, or going up, and reefed as it should be | 'fill away' fills her, and she stands on (the lead's nudge 375) |
 | her foresail lost, to 30 knots | 'set the jib' and then 'fill away' serves her best, and 'set the fore topmast staysail', once the jib is set, helps to keep her going |
 | her foresail lost, above 30, or no jib to set | she has no sail forward that is sure to fill her till it moderates |
@@ -48190,6 +48190,15 @@ The last is not held: in none of the 43 states does her main staysail stand with
 - `tests/test_captain_trials.py`, the lee shore: her digest is not asserted any more, nor written down; her 1,592 lines, her states and that she never takes the ground are.
 - `tests/test_shorten_sail_refusal.py::test_hove_to_she_is_told_how_she_lies_from_her_head_and_her_way`, the frigate in 35 knots: "'set the fore topmast staysail', 'take in the mizzen topsail' and then 'fill away'" → "'set the foresail', 'reef the foresail' and then 'fill away'".
 - The pinned long days: the station gale and the lee shore move in words alone, one refusal in the first (25124) and two in the second (25124 and 26581, each with the same orders named after "out of her lie"), every line at the same tick. The other thirteen are the same line for line: `trial-station-stranger`, `trial-trade-stranger`, `trial-trade-thick`, `gate_day`, `gate_system_day`, `gate_5a`, `gate_5b`, `gate_5b_schooner`, `gate_5b_thick`, `gate_5c_cruise`, `gate_5c_merchant`, `gate_6a_intent` and `gate_6a_fake_captain`.
+
+**The gusts are spoken of hove to as well (nudge 402), 2026-12-22.** The words' reader (`reader/VERDICT-4.md` at `765133f0`) sailed the hove-to states over again. In 45 knots the foresail named to a ship of three masts split in 7 states of 10, and in 4 of 16 on a second set that overlaps it, with nothing said of it; in 40 and under in none of 41. The orders stay, for they serve: 84 hundredths of the hour as told, 48 left alone. Lying a-try in 40 knots itself, where nothing was said either, it split in 3 of 28. The warning is said now hove to above 40 knots, and lying a-try from 40 on. No order changes, and no ship of two masts or fewer is told anything new.
+
+| `test_out_of_her_lie_a_ship_of_three_masts_is_filled_under_her_foresail` | Old end of the line | New |
+|---|---|---|
+| corvette, hove to, 45 knots, seeds 4 and 9 | "... and she stands on." | "... and she stands on, but the foresail may split in the gusts." |
+| corvette, seed 1, and sixty-four, seed 9, lying a-try, 40 knots | "... and she stands on." | the same |
+
+No pinned long day moves. Of the fifteen only the station gale (25124) and the lee shore (25124 and 26581) say "out of her lie", and all three lines carried the warning already.
 
 ### Found, not mended
 - **The list's own reduction can take a ship out of her heave-to,** and it is the trunk's: the brig hove to in 15 knots, then 35, `reduce sail` twice reefs her topsails and takes in her spanker, and she falls off to 95° ("hove to no longer").

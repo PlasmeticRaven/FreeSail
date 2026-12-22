@@ -6974,3 +6974,39 @@ On `4dc0d985`, before the polacres' line was softened and the trunk's last code 
 - **A polacre lying a-try in 33 to 36 knots with neither staysail** has no road that serves: figures at 1 above.
 - **The brigs and the bilander lying a-try with the foresail lost:** no road is named; the nine states at 3 above, and the 16 at 8.
 - **A ship with yards on three masts, lying a-try in 30 knots or less, her foresail lost, her jib and staysail both set,** is told "she has no sail forward that is sure to fill her till it moderates". By the rule as it holds now `fill away` could be named there, the last order of her road. I read it in the code and have not sailed it, and changed no words, as you asked.
+
+## The words' follow-up, its reader's one must mended: the gusts are spoken of hove to as well (nudge 402), one commit on `21d38e8c` on `claude/pkg-90-words-lateen` (2026-12-22, 17:52 UTC)
+
+The reader passed `21d38e8c` with one must, a word (`reader/VERDICT-4.md` at `765133f0`), and the lead ruled it anew. This section is in the commit that mends it, so the hash to read is the one that brings it: `git log -1 -- docs/design/Report-Package90-Engine.md` on that branch.
+
+**1. What changes, and all that changes.** A ship with yards on three masts, out of her lie, is told that "the foresail may split in the gusts":
+
+| | Before | Now |
+|---|---|---|
+| hove to | never | above 40 knots |
+| lying a-try | above 40 knots | from 40 knots on |
+
+The wind is the mean, rounded to the knot as it is spoken. The orders she is told are the same, in the same order. No other rig is told anything new. The code is one condition in `storm._astray_hove_to`.
+
+**2. Why.** The reader's figures: in 45 knots, hove to, the foresail split in 7 states of 10 and in 4 of 16 on a second set, with nothing said; in 40 and under, in none of 41. Lying a-try in 40 it split in 3 of 28. The orders still pay: 84 hundredths of the hour as told, 48 left alone.
+
+**3. The words that move, old beside new.** Four rows of `test_out_of_her_lie_a_ship_of_three_masts_is_filled_under_her_foresail`:
+
+| Row | Old end of the line | New |
+|---|---|---|
+| corvette, hove to, 45 knots, seeds 4 and 9 | "... and she stands on." | "... and she stands on, but the foresail may split in the gusts." |
+| corvette, seed 1, and sixty-four, seed 9, lying a-try, 40 knots | "... and she stands on." | the same |
+
+**4. No pinned day moves.** Of the fifteen long days only two ever say "out of her lie": the station gale once (tick 25124) and the lee shore twice (25124 and 26581). All three lines carried the warning already, and the station gale's digest is the same, `20aa9bf9a5c6b733`. The fifteen are read from the last dump of each on this branch's words. The station gale was sailed again on this commit; the lee shore was not before the push, and is being sailed after it.
+
+**5. Planted wrong, one at a time,** against that truth's rows; each fails in the two rows it should, and in no other:
+
+| The condition planted | Caught by |
+|---|---|
+| the old one: never hove to | corvette, hove to, 45 knots, seeds 4 and 9 |
+| above 40 knots both ways | corvette and sixty-four, a-try, 40 knots |
+| from 40 knots both ways | frigate, hove to, 40 knots, seeds 4 and 9 |
+
+**6. What was run on it:** lint and format, clean; `test_shorten_sail_refusal.py`, slow and fast, 208 passed; `test_orders.py`, 727 passed; the station gale's day, 1 passed. `test_in_world.py`, `test_tartane.py`, `test_lateen_gale.py`, `test_lying_to.py`, `test_lying_to_canvas.py`, `test_gale.py` and the lee shore run after the push, and any failure is said at once. The push check starts with this push.
+
+**7. Not done, as ruled, and booked for after the gate:** close reef for the ships with two reef bands; the gap between the foresail set and its reef in; the foresail lost with jib and staysail both set, lying a-try in 30 knots or less.
