@@ -907,15 +907,16 @@ def test_truth_7_988_the_brief_tool_and_its_words_are_the_launched_bridges_alone
 def test_truth_7_989_the_harbours_list_of_doors_names_all_it_starts(seated):
     """Package 148, item 8 (truth 7-989). The harbour's list of the doors it starts, which
     its catalogue serves to the page, said two when it started three, and so did the
-    refusal of a door it does not know. Both say the three."""
+    refusal of a door it does not know. Both say all of them: four since the second
+    command-line agent's door (`tests/test_claude_door.py`)."""
     s = seated(enabled=False)
-    assert harbour_mod.DOOR_KINDS == ("api", "local", "codex")
+    assert harbour_mod.DOOR_KINDS == ("api", "local", "codex", "claude")
     source = Path(harbour_mod.__file__).read_text(encoding="utf-8")
     assert '"doors": list(DOOR_KINDS),' in source  # what the catalogue serves the page
     refused = s.g.http.post("/api/harbour/doors", json={"door": "pigeon", "station": "watcher"})
     assert refused.status_code == 400
     assert refused.json()["detail"] == (
-        "There is no door 'pigeon'; the harbour starts api, local, codex."
+        "There is no door 'pigeon'; the harbour starts api, local, codex, claude."
     )
 
 

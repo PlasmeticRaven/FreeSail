@@ -683,6 +683,10 @@ class Bridge:
                 self.tell_owner(f"FreeSail: {e.words}")
                 return self.stopped_words
             self.tell_owner(f"FreeSail: {e.words}")
+            if e.status == 425:
+                # reached, and not yet admitted by the harbour: the game's own words,
+                # and the next call asks for the station again
+                return e.words
             return f"The game could not be reached, so nothing was run. {e.words}"
         self.ask_again = False
         self.phase = str(a.get("phase"))
