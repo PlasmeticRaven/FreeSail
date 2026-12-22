@@ -7,6 +7,8 @@ begun before ships carried guns carries none."""
 
 from __future__ import annotations
 
+import copy
+import dataclasses
 from collections.abc import Callable
 from typing import Any, NamedTuple
 
@@ -38,9 +40,45 @@ def ships_of(world: Any) -> list[Any]:
     return [s for s in ships if getattr(s, "spars", None) is not None]
 
 
+# What a nation has had written of her since (`world.nations.Nation`; packages 71 to 73): facts of
+# the table and not of the game, so one that has none of a thing is given what the table says of
+# her today. Without them the first captain who asked how his nation fights stopped the game.
+NATIONS_GAINED = ("habits", "signals_root", "signals_system", "marines", "naval")
+NATIONS_WORDS = (
+    "This game was begun before the nations' ways in action, their marines, their signals and "
+    "their navies were written down: each nation has them now as the game has them today."
+)
+
+
+def _nations_given(world: Any) -> bool:
+    nations = getattr(getattr(world, "nations", None), "nations", None) or {}
+    lacking = [(n, a) for n in nations.values() for a in NATIONS_GAINED if a not in vars(n)]
+    if not lacking:
+        return False
+    from freesail.world.nations import load_nations
+
+    today = load_nations().nations
+    for nation, attribute in lacking:
+        if nation.id in today:
+            vars(nation)[attribute] = copy.deepcopy(getattr(today[nation.id], attribute))
+    return True
+
+
+def _scenario_given(world: Any) -> None:
+    """A scenario from before a thing could be said of one did not say it: it has what one that
+    says nothing of it has today, and there is nothing to tell."""
+    scenario = getattr(world, "scenario", None)
+    if not dataclasses.is_dataclass(scenario):
+        return
+    for f in dataclasses.fields(scenario):
+        if f.name not in vars(scenario) and f.default_factory is not dataclasses.MISSING:
+            vars(scenario)[f.name] = f.default_factory()
+
+
 def give_what_is_missing(world: Any) -> list[str]:
-    """Each ship given what she lacks; the lines that say so."""
-    said = []
+    """Each ship and each nation given what she lacks, and the scenario; the lines that say so."""
+    _scenario_given(world)
+    said = [NATIONS_WORDS] if _nations_given(world) else []
     for g in SHIPS_GAINED:
         lacking = [s for s in ships_of(world) if g.attribute not in s.__dict__]
         for ship in lacking:

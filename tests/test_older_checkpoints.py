@@ -69,3 +69,38 @@ def test_a_ship_given_no_guns_can_do_nothing_with_them(name):
         assert said.kind == "order.rejected", (order, said.text)
     world.run(60)
     assert ship.guns == {}
+
+
+@pytest.mark.parametrize("name", sorted(BEFORE_GUNS))
+def test_an_older_game_goes_on_with_a_second_ship_crewed_in_it(name):
+    """The lead's reader's: the nations of these games were kept before their ways in action were
+    written down, and the first captain who asked for his nation's stopped the game. Each has
+    what the table says of her today, and no other thing of hers is touched."""
+    from freesail.world.crews import station_world
+    from freesail.world.nations import load_nations
+
+    world, report = replay.load_report(SAVES / f"{name}.json", ship_factory)
+    assert sum("the nations' ways in action" in t for t in report.words) == 1
+    today = load_nations().nations
+    assert world.nations.nations
+    for nation in world.nations.nations.values():
+        for what in ("habits", "signals_root", "signals_system", "marines", "naval"):
+            assert getattr(nation, what) == getattr(today[nation.id], what), (nation.id, what)
+            assert getattr(nation, what) is not getattr(today[nation.id], what) or isinstance(
+                getattr(nation, what), str
+            )
+    at = world.position
+    lat, lon = abs(at.lat_deg) - 0.02, abs(at.lon_deg) + 0.02
+    place = (
+        f"{int(lat)} {lat % 1 * 60:.1f} {'N' if at.lat_deg > 0 else 'S'} "
+        f"{int(lon)} {lon % 1 * 60:.1f} {'W' if at.lon_deg < 0 else 'E'}"
+    )
+    for order in (
+        f'ship: a merchant brig "X" of Britain at {place}, bound for Falmouth',
+        'ship "X": intent bound for Falmouth',
+    ):
+        assert world.world_order(order).data["result"] == "done"
+    vessel, _hull = station_world(world, "X")
+    tick = world.clock.tick
+    world.run(3600)
+    assert world.clock.tick == tick + 3600 and vessel.crew is not None

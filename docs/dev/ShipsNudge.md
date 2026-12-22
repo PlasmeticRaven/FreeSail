@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 14:03 UTC (The one-seat trial of the command-line door: when, which hash, the watcher in A first passage, where the model's name is to be read, your own places, the order, how the consent conversation is held, what comes back; NOTHING STARTS until a later note says GO.) Nudge number: 380.
+Latest note: 2026-12-22, 14:51 UTC (FOR THE VIEW's BUILDER AT ONCE: point 2 of nudge 385 is withdrawn, grid_lacks stays an island's alone, a new chart tip is coming, named 17:00 to 18:00; the primer's 5d615747 is with its reader.) Nudge number: 388.

@@ -187,8 +187,11 @@ HALF_A_SECOND = (
     "It was made in the middle of a second and has no checkpoint, so it will be slower to load."
 )
 # where a game made so has its checkpoint all the same, having no other road
+# (the lead's reader's words, at the save and at the load)
 A_SECOND_SHORT = (
-    "It was made in the middle of a second, and may be that second short when it is loaded."
+    "It was made in the middle of a second. What the other ships had still to do in that second "
+    "(a bell, a heave of the log, a standing order due then) is not in it, and the game loaded "
+    "goes on without it."
 )
 # and where this build would not replay the game in it unasked (`check_replay`)
 # (`save`, its whole path, as the line that starts the game wants it)
@@ -1182,6 +1185,8 @@ def _checkpoint_file(world: World, saved: dict[str, Any]) -> bytes:
         # beginning, at one tick with as many orders, are told apart by it
         "save": save_digest(saved),
     }
+    if world.__dict__.get("_in_a_second"):
+        header["second_short"] = True  # for the load to say so (`A_SECOND_SHORT`)
     body = checkpoint_bytes(world)
     return gzip.compress(json.dumps(header).encode("utf-8") + b"\n" + body, compresslevel=1)
 
@@ -2394,6 +2399,8 @@ def load_report(
                         f"({build_words(build_stamp())}): the game goes on from where it "
                         "was saved, under this build's rules."
                     ]
+                if header.get("second_short"):
+                    report.words.append(A_SECOND_SHORT)
                 report.words += header["given"]
                 report.words += followed_body_words(data, "checkpoint")
                 return world, report

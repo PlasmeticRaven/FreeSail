@@ -170,6 +170,10 @@ def _crafted(part, thing):
         "sets, a mapping's none": {"sets": {"a": (expr.parse("params"), "none", number)}},
         "the less of a word": {"condition": expr.parse("-furled")},
         "ramp, not begun": {"ramp": {"a": (expr.parse("sail"), "reefs", number)}},
+        "sets, a figure without end": {
+            "sets": {"a": (expr.parse("sail"), "reefs", ("num", float("inf")))}
+        },
+        "a tree cut short": {"condition": ("cmp", "<")},
     }[part]
     steps = tuple(dataclasses.replace(s, **changed) for s in inst.evo.steps)
     inst.evo = dataclasses.replace(inst.evo, steps=steps)
@@ -207,6 +211,8 @@ def test_a_saved_expression_reads_and_sets_no_more_than_a_ship(part, thing, monk
         "sets, a mapping's none",
         "the less of a word",
         "ramp, not begun",
+        "sets, a figure without end",
+        "a tree cut short",
     ],
 )
 def test_a_crafted_step_ends_its_own_work_and_not_the_second(part):

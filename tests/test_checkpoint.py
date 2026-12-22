@@ -216,12 +216,13 @@ def test_a_playtest_save_loads_from_its_checkpoint_and_runs_on_a_glass(name, tmp
     assert world.clock.tick == tick + A_GLASS
     # written before the stamp: one line says so, and the game is this build's from here
     assert report.build is None and report.checkpoint_build is None
-    # and one that what she lacked was given her (carried fault 226)
-    assert len(report.words) == 2 and report.words[0].startswith(
+    # and one for each thing that was given the game because it lacked it (carried fault 226)
+    assert len(report.words) == 3 and report.words[0].startswith(
         "The checkpoint was written by another build (unstamped, before 37d) and is read by "
         f"this one ({world_mod.BUILD_NAME}, rules "
     )
-    assert report.words[1] == (
+    assert report.words[1].startswith("This game was begun before the nations' ways in action")
+    assert report.words[2] == (
         f"This game was begun before ships carried guns: the {world.ship.name} carries none."
     )
     assert station in report.transcripts and station in world.agents

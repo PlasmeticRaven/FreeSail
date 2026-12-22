@@ -159,6 +159,17 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 138, carried fault 226: the greatest of the kept saves
         "test_older_checkpoints.py::test_every_kept_save_answers_the_page_and_sails_a_minute"
         "[m5c-b-harpy-tick602100]",
+        *(
+            "test_older_checkpoints.py::test_an_older_game_goes_on_with_a_second_ship_crewed_in_it"
+            f"[{name}]"
+            for name in (
+                "m5c-b-harpy-tick602100",
+                "m5c-c-37d-officer-tick5400",
+                "m5c-cutter-tick34091",
+            )
+        ),
+        "test_station_saves.py::test_truth_7_998_a_save_a_second_short_says_so_at_the_save_and_at_"
+        "the_load",
         # package 138, truth 7-998: an hour and a half of two ships, played and replayed; and a
         # station taken again after a load
         *(
