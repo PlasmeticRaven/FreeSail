@@ -1352,6 +1352,8 @@ class Runner:
         186 s behind them on the polacre probe, where the trunk began it at once, short-handed;
         it needs no lateen)."""
         shared = other.holds & work.holds
+        if Runner._beside(work, other) or Runner._beside(other, work):
+            return False  # what a dragging ship is told to do, beside her coming to (fault 185)
         for a, b in ((other, work), (work, other)):
             # a part held only that its setting may be waited for (`LieATryScript.
             # awaits_setting`, package 133): no other work on it is in the way, nor a second
@@ -1369,6 +1371,12 @@ class Runner:
                 if a.params.get(HANDED_ON) and b.evo.id not in HELM_MANOEUVRES:
                     return False
         return bool(shared)
+
+    @staticmethod
+    def _beside(work: Instance, other: Instance) -> bool:
+        """Whether `work` goes on beside `other`, by its script (`_AnchorScript.goes_on_beside`)."""
+        fn = getattr(work.script, "goes_on_beside", None)
+        return callable(fn) and bool(fn(work.evo.id, other))
 
     def _settees_only(self, ship: Ship, manoeuvre: Instance, work: Instance) -> bool:
         """Whether a manoeuvre that belays the step-list work in hand (``belays: true``, with a
@@ -2390,6 +2398,13 @@ class Runner:
         self._top_up_all_hands(crew)
         if want.all_hands:
             self._call_all_hands(ship, inst, crew)
+        # work that goes on beside an all-hands manoeuvre has its party of that manoeuvre's hands,
+        # who are at the anchor already; the rest join it again at the next tick's top-up
+        # (carried fault 185)
+        for other in self.instances:
+            if other.assignment is not None and self._beside(inst, other):
+                hands.release(crew, other.inst_id)
+                other.assignment.hands.clear()
         want = self._quarters_party(ship, inst, crew, want)
         got = hands.request(
             crew,

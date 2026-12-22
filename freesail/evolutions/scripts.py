@@ -11845,6 +11845,25 @@ class _AnchorScript(Script):
     def holds(self) -> set[str]:
         return {self.ship.name}
 
+    def goes_on_beside(self, mine: str, other: Any) -> bool:
+        """Whether this work, its evolution `mine`, goes on beside `other` though both hold the ship
+        (`Runner._in_the_way`, asked of work that waits): an order the game names to a ship whose
+        anchor drags (`DRAGGING_ORDERS`), beside her coming to an anchor, while she drags
+        (carried fault 185)."""
+        return mine in DRAGGING_ORDERS and other.evo.id == "come_to_anchor" and self._drags()
+
+    def _drags(self) -> bool:
+        """Whether she drags by the last that was said of it: from "... is dragging" until "holds
+        again" (`World._dragging`), which is ten minutes past the physics' own mark
+        (`Anchor.dragging`; DRAG_HOLDS_AGAIN_S and DRAG_SETTLE_S). Read by that mark, an order she
+        had been told to give waited out those ten minutes and was then dropped (the lead's nudge
+        335). With no World, the physics' mark."""
+        world = _world_of(self.ship)
+        down = self.tackle.down()
+        if world is None:
+            return any(a.dragging for a in down)
+        return any(a.id in world._dragging for a in down)
+
     def _no_tackle(self) -> str | None:
         if self.tackle is None or not self.tackle.anchors:
             return "she carries no ground tackle"
@@ -11977,6 +11996,14 @@ class _AnchorScript(Script):
 ANCHOR_WORK_KEPT = frozenset(
     {"send_boat", "weigh_anchor", "unmoor", "veer_boat_astern", "hoist_in_boat"}
 )
+# The orders the game names to a ship whose anchor drags (`core.world._dragging_advice`: "veer more
+# cable; let go the small bower, or back her with the stream"). While she drags each is begun at
+# once beside the coming to an anchor and by its hands (`_AnchorScript.goes_on_beside`), and one
+# that waits behind another of them is not belayed as the coming-to ends (carried fault 185: each
+# waited behind it a quarter of an hour, she driving, and was then dropped). While she does not
+# drag, and as she gets under way, they are belayed in words with the rest (the lead's nudge 322:
+# kept then too, she let an anchor go in the second she was under way, her sails set).
+DRAGGING_ORDERS = frozenset({"veer_cable", "let_go_anchor", "back_anchor"})
 # The work a post's leaving held (`Runner._hold`, the lead's ruling 11 of 2026-11-13) that coming to
 # anchor or getting under way does not do away with, by its subject's class: the ship's own work
 # (battening down, the cable, the kedge, the small arms) and her repairs (a spar cut away, fished
@@ -11999,7 +12026,9 @@ def coming_to_anchor(ship: Ship) -> bool:
     )
 
 
-def _belay_held_work(ship: Ship, why: str = "she has come to her anchor") -> None:
+def _belay_held_work(
+    ship: Ship, why: str = "she has come to her anchor", drags: bool = False
+) -> None:
     """The sail work the manoeuvre belayed, or that waited its turn for hands while all
     hands were at the anchor, is not taken up at anchor (the runner resumes a manoeuvre's
     belayed work when all hands are done, decision 25; a sail half set when she came to
@@ -12022,7 +12051,8 @@ def _belay_held_work(ship: Ship, why: str = "she has come to her anchor") -> Non
     bracing the fore yard, bracing the fore topsail yard and 14 more: she has come to her
     anchor."): work told it waited for hands, or held to be taken up again, was otherwise gone
     with no word (fault 81, the trunk's note at b37b133a: never an accepted order dropped
-    unsaid)."""
+    unsaid). `drags` is the coming-to's own, she having come to an anchor that drags: what the
+    game names to such a ship is kept too (`DRAGGING_ORDERS`)."""
     from freesail.evolutions.runner import HELD_BY_POST, MAX_WORK_NAMED
     from freesail.orders.errors import join_names
 
@@ -12030,9 +12060,11 @@ def _belay_held_work(ship: Ship, why: str = "she has come to her anchor") -> Non
     if runner is None or not hasattr(runner, "belay"):
         return
 
+    anchor_work = ANCHOR_WORK_KEPT | DRAGGING_ORDERS if drags else ANCHOR_WORK_KEPT
+
     def kept(i: Any) -> bool:
         evo = getattr(i, "evo", None)
-        if getattr(evo, "id", "") in ANCHOR_WORK_KEPT:
+        if getattr(evo, "id", "") in anchor_work:
             return True
         if getattr(i, "paused", False) and getattr(i, "held_for", None) == HELD_BY_POST:
             cls = str((getattr(evo, "applies_to", None) or {}).get("class"))
@@ -12388,6 +12420,34 @@ def too_little_water(ship: Ship, depth_m: float) -> str | None:
     )
 
 
+def _lateens_that_bring_her_to(ship: Ship) -> list[Sail]:
+    """The whole lateens set on her aftermost mast, another mast forward of it: her mizen, kept as
+    she rounds to her anchor to bring her head to the wind, as a ship's spanker is (Luce 1866 p.
+    569) and a lugger's mizen, and brailed up when her cable is veered (carried fault 181)."""
+    masts = [sp for sp in ship.spars.values() if sp.cls == "mast"]
+    if len(masts) < 2:
+        return []
+    aftermost = min(masts, key=lambda m: m.x_m)
+    return [sl for sl in whole_lateens(ship) if ship.mast_of(sl) is aftermost]
+
+
+def _clew_up_words(ship: Ship, sails: list[Sail]) -> str:
+    """What is taken in as she rounds to her anchor, in her rig's own words. A ship that carries
+    no whole lateen: Luce's words, as they always were. One that does (the tartane, the polacre,
+    the xebec) is told the sails that come in, and no others: her square sails clewed up, her head
+    sails hauled down, her lateens brailed up (carried fault 181; before, she was told of topsail
+    sheets and a jib whatever she carried, and every lateen stayed set to the furl)."""
+    if not any(is_whole_lateen(sl) for sl in ship.sails.values()):
+        return "Let go the topsail sheets; clew up; haul down the jib."
+    told = [
+        ("clew up", [sl for sl in sails if sl.cls == "square"]),
+        ("haul down", [sl for sl in sails if sl.cls == "jibheaded"]),
+        ("brail up", [sl for sl in sails if is_whole_lateen(sl)]),
+    ]
+    words = "; ".join(f"{do} {sails_listed(ship, these)}" for do, these in told if these)
+    return f"{_cap(words)}." if words else ""
+
+
 class ComeToAnchorScript(_AnchorScript):
     """Come to an anchor as Luce has it (data/evolutions/come_to_anchor.yaml).
 
@@ -12471,12 +12531,13 @@ class ComeToAnchorScript(_AnchorScript):
             for sl in ship.sails.values()
             if sl.is_set and (sl.cls == "studding" or _is_upper_square(ship, sl))
         ]
-        for sl in light:
+        taken = light + [sl for sl in lowest_square_sails(ship) if sl.is_set]
+        for sl in taken:
             sl.state = SailState.IN_THE_GEAR
-        for sl in lowest_square_sails(ship):
-            if sl.is_set:
-                sl.state = SailState.IN_THE_GEAR
-        if light or any(True for _ in lowest_square_sails(ship)):
+        if any(is_whole_lateen(sl) for sl in ship.sails.values()):
+            if taken:  # her square sails by name (carried fault 181): she has no studding sails
+                self.note(f"Haul taut! Clew up {sails_listed(ship, taken)}.")
+        elif light or any(True for _ in lowest_square_sails(ship)):
             self.note("Haul taut! In studding sails, royals and topgallants; up courses.")
 
     def _stand_back(self, short: str) -> bool:
@@ -12505,8 +12566,12 @@ class ComeToAnchorScript(_AnchorScript):
         dyn.helm_mode = HelmMode.HEADING
         dyn.target_heading = self._bearing_to_decided()
         dyn.steady = False
+        home = "Sheet home again; stand back"
+        if any(is_whole_lateen(sl) for sl in ship.sails.values()):  # carried fault 181
+            again = f"Set {sails_listed(ship, set_again)} again; " if set_again else ""
+            home = _cap(f"{again}stand back")
         self.note(
-            f"Belay the anchor: {short}. Sheet home again; stand back for "
+            f"Belay the anchor: {short}. {home} for "
             f"{_depth_words(self.decided_depth)}, where the lead called the ground good."
         )
         return True
@@ -12542,10 +12607,12 @@ class ComeToAnchorScript(_AnchorScript):
             dyn.helm_mode = HelmMode.HEADING
             dyn.target_heading = self.heading_target
             dyn.steady = False
-            self.note(
-                f"The lead calls {_depth_words(depth)}. Clew up; haul down the jib. Helm down for "
-                f"{units.point_name(self.heading_target)}."
-            )
+            told = "Clew up; haul down the jib."
+            if any(is_whole_lateen(sl) for sl in ship.sails.values()):  # carried fault 181
+                again = [ship.sails[sid] for sid in self.rounded_in if sid in ship.sails]
+                told = _clew_up_words(ship, again)
+            helm = f"{told} Helm down for {units.point_name(self.heading_target)}.".lstrip()
+            self.note(f"The lead calls {_depth_words(depth)}. {helm}")
             return
         ship.dyn.target_heading = math.atan2(dx, dy) % (2.0 * math.pi)
         if self.phase_t >= STAND_BACK_TIMEOUT_S:
@@ -12594,23 +12661,24 @@ class ComeToAnchorScript(_AnchorScript):
                 # the topsails clewed up and the jib hauled down as she comes to; the
                 # spanker kept to bring her up (Luce p. 569); a lugger's dipping lugs lowered,
                 # her mizen kept (package 43b); a settee in its gear too, which for it is
-                # clewed up with its yard aloft (package 75; Ext §5.8)
+                # clewed up with its yard aloft (package 75; Ext §5.8); a whole lateen brailed
+                # up, the mizen lateen kept to bring her to (carried fault 181)
+                kept = _lateens_that_bring_her_to(ship)
                 rounded_in = []
                 for sl in ship.sails.values():
                     if sl.is_set and (
                         sl.cls == "square"
                         or sl.cls == "jibheaded"
                         or (sl.cls == "lug" and (sl.dipping or bool(sl.sheeted_to)))
+                        or (is_whole_lateen(sl) and sl not in kept)
                     ):
                         sl.state = SailState.IN_THE_GEAR
                         rounded_in.append(sl.id)
                 self.rounded_in = tuple(rounded_in)
                 # the sail work waiting for hands finds no sail now
                 _belay_held_work(ship, "she is coming to her anchor")
-                self.note(
-                    f"Let go the topsail sheets; clew up; haul down the jib. Helm down for "
-                    f"{units.point_name(self.heading_target)}."
-                )
+                told = _clew_up_words(ship, [ship.sails[sid] for sid in rounded_in])
+                self.note(f"{told} Helm down for {units.point_name(self.heading_target)}.".lstrip())
             return
         if self.phase == "round_to":
             depth = _water_depth(ship)
@@ -12656,10 +12724,13 @@ class ComeToAnchorScript(_AnchorScript):
                 self.phase = "brought_up"
                 self.phase_t = 0.0
                 drivers = after_gaff_sails(ship)
-                for sl in drivers:
+                lateens = _lateens_that_bring_her_to(ship)
+                for sl in drivers + lateens:
                     if sl.is_set:
                         sl.state = SailState.IN_THE_GEAR
                 driver = driver_words(ship, drivers)
+                if lateens and not drivers:
+                    driver = sails_listed(ship, lateens)
                 brail = f"; brail up {driver}" if driver else ""
                 if not drivers and any(sl.settee for sl in after_gaff_sails_all(ship)):
                     # a settee, her after sail, was clewed up aloft with the square sails as
@@ -12706,7 +12777,7 @@ class ComeToAnchorScript(_AnchorScript):
                         and not sl.wrecked
                     ):
                         sl.state = SailState.FURLED
-                _belay_held_work(ship)
+                _belay_held_work(ship, drags=self._drags())
                 self.finish()
 
     def remaining_s(self) -> float:
@@ -12858,9 +12929,9 @@ class VeerCableScript(_AnchorScript):
         fathoms = self.params.get("fathoms")
         if fathoms:
             wanted = units.fathoms_to_m(float(fathoms))
-            self.target = wanted if self.params.get("to") else self.anchor.scope_m + wanted
+            self.target = wanted if self.params.get("to") else self._given() + wanted
         else:
-            self.target = self.anchor.scope_m * 4.0 / 3.0
+            self.target = self._given() * 4.0 / 3.0
         if self.target <= self.anchor.scope_m + 1e-6:
             out = _fathoms_words(self.anchor.scope_fathoms)
             return (
@@ -12874,6 +12945,21 @@ class VeerCableScript(_AnchorScript):
             return f"the whole cable is out on {self.anchor.name}, {whole_words}"
         self.target = min(self.target, whole)
         return None
+
+    def _given(self) -> float:
+        """The cable (m) this anchor has or is being given: what is out, or what her coming to an
+        anchor, beside which this is done as she drags, is veering it to still. Reckoned from what
+        was out, `veer cable` gave a frigate a fathom more than she was getting (carried fault
+        196)."""
+        runner = (getattr(self.ship, "extra", None) or {}).get("evolutions")
+        veering = [
+            i.script.target
+            for i in getattr(runner, "instances", None) or ()
+            if i.evo.id == "come_to_anchor"
+            and i.script.phase == "veer"
+            and i.script.anchor is self.anchor
+        ]
+        return max([self.anchor.scope_m, *veering])
 
     def standing(self, words: dict[str, Any]) -> str | None:
         """Through the work: the anchor it veers on still down (`_still_down`), refused in the
