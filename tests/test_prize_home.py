@@ -119,12 +119,13 @@ def test_fault_221_what_the_player_is_told_of_a_prize_aground_and_of_her_loss(of
 
 def test_fault_221_only_a_prize_is_let_go_and_only_off_her_port_or_her_leader_gone_in(off_falmouth):
     """The rule by itself: a prize within two leagues of her own port's outer road by her
-    account; or anywhere, with her leader at an anchor or within a port. A consort who is no
-    prize, a prize at far detail and one sailing alone are as they were."""
+    account; or with the land nearer than the three miles her captain's book gives it; or
+    anywhere, with her leader at an anchor or within a port. A consort who is no prize, a
+    prize at far detail and one sailing alone are as they were."""
     w, prize, sq = _read(off_falmouth)
     vid, port = str(prize.id), w.dealings.ports["falmouth"]
     road = port.outer_road.position
-    at = {"here": Position(road.lat_deg - 6.5 / 60.0, road.lon_deg)}
+    at = {"here": Position(road.lat_deg - 6.5 / 60.0, -4.90)}  # and four miles off the land
     captain = SimpleNamespace(state="in company", intent=SimpleNamespace(destination="falmouth"))
     crew = SimpleNamespace(
         captain=captain, navigation=SimpleNamespace(account_now=lambda: at["here"])
@@ -140,8 +141,19 @@ def test_fault_221_only_a_prize_is_let_go_and_only_off_her_port_or_her_leader_go
     sq.prizes.discard(vid)
     assert sq._own_way_in(w, vid, body) == ""
     sq.prizes.add(vid)
-    # her leader within a port that is not hers
+    # bound for another port than the one off which she is: the land close, by her book's
+    # figure (OLD, 7fbb8f06: led on, and cast away by the Mewstone at 23:17, the Amazon bound
+    # for Plymouth and she for Falmouth)
     captain.intent.destination = "plymouth"
+    close = "the land being close: she makes for Plymouth alone"
+    assert Q._sea_room_nm(w, at["here"]) < 3.0
+    assert sq._own_way_in(w, vid, body) == close
+    captain.doctrine = SimpleNamespace(threshold=lambda key, default=None: 1.0)
+    assert sq._own_way_in(w, vid, body) == ""
+    captain.doctrine = C.load_doctrine("prize-master")
+    assert sq._own_way_in(w, vid, body) == close
+    # her leader within a port that is not hers, and she well off the land
+    at["here"] = Position(49.70, -5.40)
     assert sq._own_way_in(w, vid, body) == ""
     w.players.vessel.position = port.anchorage.position
     assert sq._own_way_in(w, vid, body) == "Amazon being gone in: she makes for Plymouth alone"

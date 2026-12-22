@@ -1180,8 +1180,10 @@ class Squadron:
         221). A ship in company steers by her leader's bearing and distance and by nothing
         else, and under the land she followed the leader ashore, in every play of `prize-home`.
         So within `OWN_WAY_IN_NM` of the outer road of the port she is sent to, by her
-        account, she goes in by her own plan, as a ship alone does; and so when her leader
-        has come to an anchor or is within a port, wherever she is bound."""
+        account, she goes in by her own plan, as a ship alone does; and so when the land is
+        within the offing her captain's book gives it (`offing_nm`), her leader standing into
+        another port or lost to sight; and when he has come to an anchor or is within a port,
+        wherever she is bound."""
         crew = getattr(body, "crew", None)
         captain = getattr(crew, "captain", None)
         if vid not in self.prizes or getattr(captain, "state", None) != IN_COMPANY:
@@ -1193,6 +1195,10 @@ class Squadron:
             off = bearing_and_distance(here, port.outer_road.position)[1]
             if off <= OWN_WAY_IN_NM * units.NAUTICAL_MILE:
                 return f"to make her own way into {port.name}"
+            book = getattr(captain, "doctrine", None)
+            offing_nm = book.threshold("offing_nm", 3.0) if book is not None else 3.0
+            if _sea_room_nm(world, here) < float(offing_nm):
+                return f"the land being close: she makes for {port.name} alone"
         leader = _body(world, self.leader_of(vid))
         if leader is None:
             return ""
@@ -1477,6 +1483,15 @@ def _aground(body: Any) -> bool:
     """Whether a ship at full detail is on the ground (a far one never takes it)."""
     ship = getattr(getattr(body, "crew", None), "ship", None)
     return bool((getattr(ship, "extra", None) or {}).get("aground"))
+
+
+def _sea_room_nm(world: Any, at: Position) -> float:
+    """The miles from a place to the nearest shore on the chart; none, off its field."""
+    try:
+        found = world.chart.coast_distance(at)
+    except Exception:  # noqa: BLE001 - beyond the chart's field, or no chart
+        return math.inf
+    return math.inf if found is None else float(found[0]) / units.NAUTICAL_MILE
 
 
 def _within(port: Any, at: Position) -> bool:

@@ -83,9 +83,8 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 ## 6. Not mended, for the lead
 
 - **A consort who is no prize goes ashore the same way** (carried fault 235). The same passage with a brig-sloop of the Amazon's squadron in the prize's place, on the trunk, no order given: aground at 20:47, 19:23 and 20:48 at the three seeds, between two and three and a half hours after the Amazon anchored. This hash leaves her as she was, by the lead's word. `squadron "...": detach` now serves for her.
-- **A captor bound for another port than hers still leads her ashore.** `prize-home` with the Amazon's own intent changed to Plymouth, seed 7: the prize, bound for Falmouth, was three miles abreast of her as they stood in, and struck by the Mewstone at 23:17, eighteen minutes before the Amazon anchored. She was never within two leagues of her own port, and the Amazon was not yet within hers. No shipped scenario does this; a player may. A third condition for letting her go, the land within the three miles her own book gives it, is built apart and being sailed.
 - **A prize with no port open to her** (her intent is to keep the captor's company) is let go when he goes in, and lies to where she is. That is carried fault 183: hove to, and nothing after.
-- **A prize who loses sight of her captor** goes on by her last course, and nothing looks out for the land for her (`captive.yaml`, above).
+- **A prize who loses sight of her captor** goes on by her last course until the land is within three miles (section 8).
 - **A ship retaken by her own people keeps the prize's errand.** In that same run the Amazon's 264 prisoners rise at 09:05 the next morning and have her again, and Captain Bowen then sails on for Brest, the enemy's port, his intent still "carry the prize to Brest". Seen here only, since on the trunk she is on the rocks by then; this hash does not touch that code (`prizes.retake`).
 - **She does not go in from the outer road.** Nothing sends her a pilot or hands.
 - **At far detail** she keeps her station over the land as before, and never strikes (carried fault 198).
@@ -99,3 +98,23 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 | What is said of a prize aground, and of her loss | "regained her station"; "A merchant brig", an enemy |
 | Only a prize is let go, and only off her port or with her leader gone in | no such rule |
 | The port's track is joined where she is, and ends in the road for a prize | no such rule |
+
+## 8. The third condition: the land close (a hash of its own, after the rest)
+
+**What the rule left open.** A prize was let go off her own port, or when her leader had gone in. Two cases met neither:
+- **A captor bound for another port.** `prize-home` with the Amazon's intent changed to Plymouth, seed 7: the prize, for Falmouth, was three miles abreast of her as they stood in, and struck by the Mewstone at 23:17, eighteen minutes before the Amazon anchored.
+- **A captor lost to sight.** `captive.yaml` on the trunk: the player's Amazon, a prize, lost the Didon at 20:05 and was ashore near Roscoff at 02:15.
+
+**The condition.** A prize in company, at full detail and bound for a port, is let go when the nearest land is within the offing her own book gives it (`offing_nm` in `data/captains/prize-master.yaml`, three miles), by her own account. It is the figure at which that book already said "put her about", and was undone by the next station order. She is told of as before: "Deux Frères parts company, the land being close: she makes for Falmouth alone." A prize with no port to make for is not let go for it.
+
+| Case | 7fbb8f06 | With the condition |
+|---|---|---|
+| The Amazon for Plymouth, seed 7 | led ashore at 23:17 | let go at 22:50, and stands off |
+| The same, seed 42 | not sailed | let go at 22:54, and stands off |
+| The same, seed 11 | not sailed | let go at 23:06, the Amazon having anchored, and stands off |
+| `captive.yaml`, thirty hours | not aground, by chance | let go at 21:40 for Brest, the land close; not aground |
+| `prize-home` as shipped, seeds 7, 11 and 42 | at anchor in the outer road | at anchor in the outer road |
+
+**What it does not give her is a clean passage home alone.** In the Plymouth runs she has a head wind for Falmouth. Some miles from the player she is put to sleep at far detail, where a ship cannot strike, and on her long boards she then goes over Cornwall: for some 210 minutes at seed 11 the next morning, 190 at seed 42, and from 15:40 to the end of the thirty hours at seed 7. That is carried fault 198, met by a prize. The condition keeps her from being led ashore beside the player, and no more.
+
+**Six more seeds and the 49 scenarios** are being measured beside 7fbb8f06, and follow in words only.
