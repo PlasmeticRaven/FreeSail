@@ -1820,6 +1820,24 @@ class Harness:
                 return f"you have come where you were sent for: {e.text}"
         return None
 
+    def _sent_for_while_answering(self, lines: list[Event]) -> str | None:
+        """The station's own person sent for among `lines`, read without moving what the
+        tick's own look keeps (`_sent_for_in` has seen each of them as it fell): the
+        sending where he has not yet come, his coming where he has; None for neither."""
+        pid = getattr(self._line_person(), "id", None)
+        if pid is None:
+            return None
+        found: str | None = None
+        for e in lines:
+            data = e.data or {}
+            who = data.get("person")
+            if e.kind == "person.sent_for" and data.get("due_tick") is not None:
+                if isinstance(who, dict) and who.get("id") == pid:
+                    found = f"you are sent for: {e.text}"
+            elif e.kind == "person.came" and found is not None and data.get("id") == pid:
+                found = f"you have come where you were sent for: {e.text}"
+        return found
+
     def _called_in(self, lines: list[Event]) -> Event | None:
         """A call for the person (`report.called`, package 65, step 3) that reaches this
         station: the officer of the watch sends for the captain below or asleep."""
@@ -2001,6 +2019,23 @@ class Harness:
         )
         if urgent is not None:
             return f"an urgent event: {urgent.text} ({_stamp(urgent)}, {IN_FLIGHT})"
+        # what can never be lowered, looked back for as the urgent line is (package 139,
+        # the lead's reader's second must): a call for the person, his being sent for, and
+        # for one turning in the kinds that wake a sleeper, each fallen while the reply
+        # that stands by was on its way. They were lost on the trunk too; the lowered
+        # stand-by's answer promises "a call", so the promise is kept here
+        called = self._called_in(lines)
+        if called is not None:
+            return f"sent for: {called.text} ({_stamp(called)}, {IN_FLIGHT})"
+        fetched = self._sent_for_while_answering(lines)
+        if fetched is not None:
+            return f"{fetched} ({IN_FLIGHT})"
+        if sb.words in (ASLEEP_BELOW, ASLEEP_WHERE):
+            woke = self._wakes_in(
+                [e for e in lines if not self._under_the_floor() or floor.first_or_change(state, e)]
+            )
+            if woke is not None:
+                return f"woken: {woke.text} ({_stamp(woke)}, {IN_FLIGHT})"
         if self.agent.has_deck:
             danger = self._danger_in(lines)
             if danger is not None:

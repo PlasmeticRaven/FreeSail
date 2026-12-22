@@ -869,6 +869,90 @@ def test_a_notable_line_that_falls_while_the_model_is_answering_wakes_its_stand_
     assert h.agent.standing_by and len(wakes(h, t0)) == 1
 
 
+@pytest.mark.parametrize(
+    "until",
+    ["eight bells", "eight bells; not to be called for less", "asleep below until called"],
+    ids=["plain", "lowered", "turned_in"],
+)
+def test_a_call_that_comes_while_the_reply_is_on_its_way_wakes_whatever_was_lowered(until):
+    """The lead's reader's second must. The captain below, his sample open; the officer of
+    the watch sends for him; then the reply that stands by is handed in. A call is among
+    what can never be lowered, and the lowered answer says so: the stand-by ends at once
+    by it, plain, lowered or turned in."""
+    from freesail.world import reports
+    from tests.test_agents import frigate_world
+
+    w = frigate_world()
+    _tired(w)
+    w.submit("go below")
+    w.run(60)
+    h = _late(w, make=captain)
+    assert h.open_sample is not None
+    w.run(5)
+    assert reports.send_for_the_captain(w, "a strange sail closing", "lookout.closing")
+    w.run(5)
+    h.deliver(reply("", call("stand_by", until=until)))
+    t0 = int(w.clock.tick)
+    w.run(2)
+    woke = wakes(h, t0)
+    assert woke and woke[0][1].startswith("sent for: "), (woke, answers(h))
+    assert "while your call was on its way" in woke[0][1]
+    assert h.open_sample is not None and not h.agent.standing_by
+
+
+def test_a_sleepers_own_kinds_are_looked_back_for_while_the_reply_is_on_its_way():
+    """With it: all hands piped while the reply that turns in was on its way wakes the one
+    turning in at once; a notable line of the deck's in the same moments does not."""
+    from tests.test_agents import frigate_world
+
+    for line, wakes_him in ((("crew.all_hands", "All hands!"), True), (None, False)):
+        w = frigate_world()
+        _tired(w)
+        w.submit("go below")
+        w.run(60)
+        h = _late(w, make=captain)
+        w.run(5)
+        if line is None:
+            _a_notable_line(w)
+        else:
+            w.record(Severity.NOTABLE, *line)
+        w.run(5)
+        h.deliver(reply("", call("stand_by", until="asleep below until called")))
+        t0 = int(w.clock.tick)
+        w.run(2)
+        woke = wakes(h, t0)
+        if wakes_him:
+            assert woke and woke[0][1].startswith("woken: All hands!"), woke
+            assert "while your call was on its way" in woke[0][1]
+        else:
+            assert not woke and h.agent.standing_by, woke
+
+
+def test_an_officer_sent_for_while_the_reply_is_on_its_way_is_woken_at_the_sending():
+    """The reader's S1 (item 4 (a)): sent for while the reply was on its way, the officer's
+    stand-by ends at the sending, not a minute later at the coming; and again at the coming."""
+    from tests.test_agents import frigate_world
+
+    w = frigate_world()
+    w.submit("go below")
+    w.run(120)
+    h = _late(w, make=officer)
+    assert h.open_sample is not None
+    w.run(5)
+    e = w.submit("send for the first lieutenant")
+    assert e.kind == "person.sent_for" and e.data.get("due_tick"), e.text
+    w.run(2)
+    h.deliver(reply("", call("stand_by", until="a sail sighted; not to be called for less")))
+    t0 = int(w.clock.tick)
+    w.run(2)
+    woke = wakes(h, t0)
+    assert woke and woke[0][1].startswith("you are sent for: "), woke
+    assert "while your call was on its way" in woke[0][1]
+    h.deliver(reply("", call("stand_by", until="a sail sighted; not to be called for less")))
+    w.run(600)
+    assert any(r.startswith("you have come where you were sent for: ") for _, r in wakes(h, t0))
+
+
 def test_she_floats_and_her_next_touch_is_a_first_again():
     from tests.test_agents import frigate_world
 
