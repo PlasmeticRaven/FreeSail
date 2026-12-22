@@ -35,5 +35,3 @@ data/charts/tiles/1/*
 # package 37d kept three saves as test fixtures (tests/fixtures/saves/): the rule above would
 # hide them, so they are let through here
 !tests/fixtures/saves/
-# a save not yet put in its place when the server died (core/replay.py)
-.*.part

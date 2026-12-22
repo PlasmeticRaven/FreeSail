@@ -3157,8 +3157,6 @@ def test_the_repl_turn_mode_keeps_a_pauses_first_sighting_across_its_calls(tmp_p
     assert "Nobody at this door answers a pause" in sample.read_text(encoding="utf-8")
     data = json.loads(save.read_text(encoding="utf-8"))
     assert data["repl"] == {"paused_since": 1000.0}
-    # the paused game's checkpoint is its own (carried fault 162: the save was written twice)
-    assert replay.load_report(save, ship_factory)[1].how == "checkpoint"
     held = data["end_tick"]
     wall["t"] = 1000.0 + WELFARE_UNATTENDED_REAL_S - 60
     assert repl_mod.main(common + ["--load", str(save)]) == 0

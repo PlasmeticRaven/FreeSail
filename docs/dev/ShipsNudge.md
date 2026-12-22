@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 19:48 UTC (the real seat's account read and recorded, with thanks; keep the trial's folder as it is for the owner; no second seat; the door's one commit to come, then the six files once more.) Nudge number: 417.
+Latest note: 2026-12-22, 20:13 UTC (7eed9b15 taken for X-9 on the join; the must's commit goes on top of c4f2161d, then one join and I stage once; the three mended tests are with X-9's second reader; fault 250 answered as you read it.) Nudge number: 419.
