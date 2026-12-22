@@ -2524,3 +2524,4 @@ Branch heads 05:45: charts ad0ffa65 (step 3's mend merged with the trunk; NOT ye
 - Puertos del Estado: my reading = ruling covers it; promise goes w/ dem follow-up; gate page ruling 5 says so & asks owner to say if replacement should stay. TELL OWNER in a line.
 - Primer (227): ships names it on words' follow-up's next hash; gate by kind (words+tests): stage, run blocks test + canvas, one reader.
 - Tests list rest-part.md = reader's 3rd writing fdeba420.
+- 10:36: nudge 358 pushed (trunk dbccabf3, docs): yes UKHO named beside eOceanic. NEXT NUDGE 359. 134 told prize-home 10:32 + postscript 10:34 (places: water.py 602 action.enemy_sunk; squadrons.py 1146). 2323: linux 0/1/2 + windows-2 READ GREEN; windows-0 (157509970408), windows-1 (157509970614) running. Door run 51019983847: linux-0 read green 4,244/17. Check-in armed 10:56 (trig_01FSNMwfy1LgfGj1ceNjnCUe). ci.yml cancels in-progress on same ref: never dispatch on a branch with a running check.
