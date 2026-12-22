@@ -10733,8 +10733,8 @@ def _serves_her_astern(ship: Ship) -> str:
       (the schooners under their gaff sails, the topsail loosed) it served none, and left alone
       they filled as it went up;
     - whole lateens and a yard to throw her head off (the tartanes' topsail, the polacres), on a
-      course: `wear ship`, which failed the tartanes on 6 roads of 86, in 18 knots and more; no
-      other order did better on both their roads;
+      course: `wear ship`, which failed the tartanes on 6 roads of 86, in 18 knots and more, where
+      no other order tried did much better;
     - lateens alone, the xebecs, on a course: `trim for close hauled` and then `full and by`.
       `wear ship` did not fill them, nor `trim sails` alone keep them full. Short of the sails
       that bear her off, `out_of_irons` has what must come in first;
