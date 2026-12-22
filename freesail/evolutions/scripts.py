@@ -4113,12 +4113,67 @@ LATEENS_WILL_NOT_LIE_TO = (
 # by Beaufort's scale, the game's own line for one (`world.orders.HAND_GALE_KN`). JUDGEMENT: under
 # it her own next order serves her better.
 SCUD_NAMED_KN = 34.0
+# Before the wind: her apparent wind this far from ahead or further, on her quarter
+ON_HER_QUARTER = math.radians(135.0)
+
+
+def bears_her_off(ship: Ship, sail: Sail) -> bool:
+    """Whether this sail bears her head off the wind, by her build as filed and never by her centre
+    of lateral resistance (a tuned figure: `head_yards_abaft_a_bare_mast`): a head sail before her
+    foremost mast, or a sail of that mast itself. A gaff sail of the foremost mast, its luff on the
+    mast, does so only with another mast abaft it: a cutter's mainsail holds her to the wind, a
+    schooner's foresail does not. Every other sail stands abaft and holds her up (package 90, the
+    lead's nudges 306 and 307)."""
+    masts = [sp for sp in ship.spars.values() if sp.cls == "mast"]
+    if not masts:
+        return True
+    foremost = max(masts, key=lambda m: m.x_m)
+    mast = ship.mast_of(sail)
+    if mast is None or mast.cls != "mast" or sail.x_m > foremost.x_m:
+        return True
+    if mast is not foremost:
+        return False
+    return sail.cls not in ("gaff", "jibheaded") or len(masts) > 1
+
+
+def holding_her_up(ship: Ship) -> list[Sail]:
+    """The sails that keep her head to the wind where nothing stands forward to bear it off
+    (`bears_her_off`), the aftermost first; none with a sail standing forward, or with only sails
+    `scud` brails up itself (`after_gaff_sails`). Under them alone she comes up and goes astern, and
+    neither `scud` nor the helm puts her before the wind (docs/dev/TuningNotes.md, nudge 306)."""
+    brailed = {sl.id for sl in after_gaff_sails(ship)}
+    up = [sl for sl in ship.sails.values() if sl.state in STANDING_STATES and not sl.wrecked]
+    if any(bears_her_off(ship, sl) for sl in up):
+        return []
+    return sorted((sl for sl in up if sl.id not in brailed), key=lambda sl: sl.x_m)
+
+
+def lets_her_pay_off(ship: Ship) -> str:
+    """The orders that let her bear away where the sail she stands under keeps her from it, for a
+    line's end: "'take in the mizzen lateen' lets her pay off, then 'scud'", the sails that hold her
+    up (`holding_her_up`), or the lateens or lugs she stands under alone and has no headway with;
+    "" where she stands under sail that bears her off, or none, or has work on them in hand."""
+    from freesail.orders.resolve import display_name  # local import to avoid a cycle
+
+    up = [sl for sl in ship.sails.values() if sl.state in STANDING_STATES and not sl.wrecked]
+    sails = holding_her_up(ship)
+    if not sails and ship.dyn.u <= 0.0:
+        lone = all(sl.cls in ("lateen", "lug") and bears_her_off(ship, sl) for sl in up)
+        sails = up if lone else []
+    runner = ship.extra.get("evolutions")
+    busy = {getattr(i, "subject_id", None) for i in getattr(runner, "instances", None) or ()}
+    if not sails or any(sl.id in busy for sl in sails):
+        return ""
+    orders = " and ".join(f"'take in the {display_name(ship, sl.id)}'" for sl in sails)
+    return f"{orders} {'lets' if len(sails) == 1 else 'let'} her pay off, then 'scud'"
 
 
 def may_scud(ship: Ship) -> bool:
-    """Whether `scud` is worth naming to her: it blows `SCUD_NAMED_KN` or more, she is free of the
-    ground and her anchors and not lying to, and she does not run before it already (package 90,
-    the lead's nudge 303, should 2)."""
+    """Whether `scud` is worth naming to her: it blows `SCUD_NAMED_KN` or more, the order would be
+    taken and is not in hand, she is free of the ground and her anchors and not lying to, she does
+    not run before it already, and she would bear away (package 90, the lead's nudges 303, should
+    2, and 306): not under after sail alone (`holding_her_up`), nor going astern under lateens or
+    lugs alone, whose helm does nothing for her till she gathers way."""
     wind = ship.extra.get("true_wind_kn")
     if not isinstance(wind, int | float) or wind < SCUD_NAMED_KN:
         return False
@@ -4127,7 +4182,18 @@ def may_scud(ship: Ship) -> bool:
     tackle = ship.extra.get("ground_tackle")
     if tackle is not None and any(a.down for a in tackle.anchors):
         return False
-    return abs(units.wrap_pi(ship.dyn.apparent_wind_angle)) < math.radians(135.0)
+    if abs(units.wrap_pi(ship.dyn.apparent_wind_angle)) >= ON_HER_QUARTER:
+        return False
+    runner = ship.extra.get("evolutions")
+    if any(i.evo.id == "scud" for i in getattr(runner, "instances", None) or ()):
+        return False
+    if hasattr(runner, "refusal") and runner.refusal(ship, "scud", "ship", now=True):
+        return False
+    if holding_her_up(ship):
+        return False
+    up = [sl for sl in ship.sails.values() if sl.state in STANDING_STATES and not sl.wrecked]
+    pays_off = any(sl.cls in ("square", "jibheaded") and bears_her_off(ship, sl) for sl in up)
+    return not up or pays_off or ship.dyn.u > 0.0
 
 
 def scud_instead(ship: Ship) -> str:
@@ -4598,6 +4664,14 @@ def no_head_yards_words(ship: Ship) -> str:
     if any(is_whole_lateen(sl) for sl in ship.sails.values()):
         return LATEEN_NO_HEAD_YARDS
     return NO_HEAD_YARDS
+
+
+def out_of_irons(ship: Ship) -> str:
+    """What serves a ship with no head yards, aback or in irons two minutes, for the end of the
+    line that says so (`keep_full_and_by`): the sail that holds her up taken in
+    (`lets_her_pay_off`), else `wear ship`, which fills her (`LATEEN_NO_HEAD_YARDS`)."""
+    out = lets_her_pay_off(ship)
+    return f"; {out}" if out else ": 'wear ship' fills her"
 
 
 def lateen_astray(ship: Ship, sign: float) -> tuple[str, float] | None:
@@ -8128,7 +8202,7 @@ def _sail_named(ship: Ship, value: Any) -> Sail | None:
         if part_name(ship, sail.id).replace("-", " ").lower() == plain:
             return sail
     # and the grammar's own name for it, where the file's differs ("the fore storm staysail" for
-    # the polacres' storm fore staysail): `set the storm staysails` shifts it in by that name, and
+    # the polacres' fore storm staysail): `set the storm staysails` shifts it in by that name, and
     # from 40 knots each polacre was refused it at every `reduce sail`, "There is no sail called
     # the fore storm staysail ..." (the lead's nudge 303, must 1)
     from freesail.orders.resolve import display_name  # local import to avoid a cycle
@@ -10394,6 +10468,18 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
             return
     memo["boxed_off"] = True
     why = "aback" if aback >= BOX_OFF_AFTER_S else "in irons, going astern,"
+    if not head_and_after_yards(ship)[0]:
+        # she has no head yards to brace abox, and is told what serves her instead (package 90,
+        # the lead's nudge 306); before, "box her off!" and at once "Could not box her off: She
+        # has no head yards to brace abox."
+        ship.note(
+            "notable",
+            "helm.box_off",
+            f"Two minutes {why} and she has not paid off{out_of_irons(ship)}.",
+            ship.name,
+            {"seconds_aback": round(aback), "seconds_in_irons": round(irons)},
+        )
+        return
     ship.note(
         "notable",
         "helm.box_off",
@@ -10899,8 +10985,10 @@ class ScudScript(Script):
     lee); the driver is brailed up so that she will bear up; every yard is
     braced in to the wind as she goes off (``brace_rate_deg_s``). She is
     scudding when steady on that course with the yards trimmed, or after
-    ``scud_timeout_s``. What sail she carries is the captain's order before
-    this one; the helmsman keeps the course afterwards."""
+    ``scud_timeout_s`` with the wind on her quarter and way on her; where she has
+    not paid off by then, the last line says so (`_end`; package 90, nudge 306).
+    What sail she carries is the captain's order before this one; the helmsman
+    keeps the course afterwards."""
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
@@ -10953,7 +11041,24 @@ class ScudScript(Script):
         error = abs(units.wrap_pi(dyn.heading - self.course))
         steady = error <= units.deg_to_rad(self.timing_value("steady_deg", 5.0))
         if (steady and settled) or self.t >= self.timing_value("scud_timeout_s", 600.0):
+            self._end(rel)
+
+    def _end(self, rel: float) -> None:
+        """Her last line read from her head and her way (package 90, the lead's nudge 306, carried
+        fault 180): she scuds with the wind on her quarter (`ON_HER_QUARTER`) and no sternway;
+        else she has not borne up, and is told how she lies and what serves (`lets_her_pay_off`).
+        Before, `scud_timeout_s` ended it with "Scudding before it" however she lay: the xebec under
+        her mizen alone, 67 to 73 degrees off and going astern."""
+        dyn = self.ship.dyn
+        astern = way_yet_words(units.ms_to_knots(dyn.u))
+        if abs(rel) >= ON_HER_QUARTER and not astern:
             self.finish()
+            return
+        off = round(abs(units.rad_to_deg(rel)))
+        going = ", going astern" if astern else ""
+        out = lets_her_pay_off(self.ship)
+        said = f"she has not paid off, and lies {off}° off the wind{going}"
+        self.fail(f"{said}; {out}" if out else said)
 
     def remaining_s(self) -> float:
         return max(0.0, self.timing_value("scud_estimate_s", 180.0) - self.t)

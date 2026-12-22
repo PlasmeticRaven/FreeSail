@@ -1104,7 +1104,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_is_carried_out",
         # her own two files' truths 7-744 and 7-745 on the gale's road (about nine seconds each)
         "test_shorten_sail_refusal.py::test_truth_7_744_7_745_each_polacre_is_told_what_stands_once"
-        "_her_lateens_are_in",
+        "_her_mizen_lateen_is_in",
         # package 90, the words' follow-up (the lead's nudges 286 and 287), each over the suite's
         # five seconds on three loaded workers, 2026-12-18: the brig on the gale's road hove to
         # (8.8 s); the tartanes' tack shifted and left in 17 kn and put about in 15 (11.9 and
@@ -1129,6 +1129,13 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_shorten_sail_refusal.py::test_should_4_while_her_storm_jib_is_shifted_the_words_go_on",
         "test_shorten_sail_refusal.py::test_scud_is_named_in_a_gale_and_not_under_it_nor_before_the"
         "_wind",
+        # the lead's nudges 306 and 307: the lateen ships' road in 20, 30 and 45 kn with every order
+        # named given (two to eight seconds a case on three loaded workers), and a polacre lying
+        # a-try (5.8 s), 2026-12-22
+        "test_shorten_sail_refusal.py::test_a_lateen_ship_is_never_led_into_going_astern_and_each"
+        "_order_named_serves",
+        "test_shorten_sail_refusal.py::test_lying_a_try_her_fore_lateen_comes_in_and_her_mizen_holds"
+        "_her_up",
     }
 )
 

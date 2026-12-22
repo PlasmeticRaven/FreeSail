@@ -205,32 +205,39 @@ def test_a_description_is_read_alike_with_a_hyphen_or_a_space():
 
 
 POLACRE_REFUSED = (
-    BEYOND + "the mainsail, the main topsail close reefed and the mizen topsail; 'reef the "
-    "mainsail' reefs it."
+    BEYOND + "the foresail, the mainsail, the main topsail close reefed and the mizen topsail; "
+    "'reef the foresail' reefs it."
 )
 
 
 @pytest.mark.parametrize("name", ["polacre", "polacre-of-war"])
-def test_truth_7_744_7_745_each_polacre_is_told_what_stands_once_her_lateens_are_in(name):
+def test_truth_7_744_7_745_each_polacre_is_told_what_stands_once_her_mizen_lateen_is_in(name):
     """Truths 7-744 (the trader) and 7-745 (the polacre of war), her own two files: in 35 knots the
-    gale's reduction reefs her main topsail close and takes in her fore lateen and then her mizen
-    (nudge 182), and the ninth `reduce sail` is refused. The refusal says she stands under her
-    mainsail, her main topsail close reefed and her mizen topsail, and names `reef the mainsail`;
-    given next, it reefs her main course (measured, 348 and 350 s), and the refusal after it names
-    `take in the mizen topsail`. On the polacre's stage, without the gale's lateen rule, the
-    reader's fifth was refused with her 141 square metre fore lateen standing and nothing named
-    (the lead's nudge 263)."""
+    gale's reduction hauls down her jib, reefs her main topsail close and takes in her mizen lateen
+    (the lead's nudges 182 and 307), and the next `reduce sail` is refused. The refusal says she
+    stands under her foresail, her mainsail, her main topsail close reefed and her mizen topsail,
+    and names `reef the foresail`, then `reef the mainsail`, then her sails abaft it taken in, the
+    least first, her foresail left last; given next, each serves, and she never goes astern. Old:
+    her fore lateen came in first, and she lay 46 to 53 degrees off going astern one to two knots
+    with nothing said, and in 30 knots `scud` left her so. On the polacre's stage, without the
+    gale's lateen rule, the reader's fifth was refused with her 141 square metre fore lateen
+    standing and nothing named (the lead's nudge 263)."""
     world, refused = _in_the_gale(ROOT / "data" / "ships" / f"{name}.yaml")
     assert refused == POLACRE_REFUSED, refused
-    assert not world.ship.sails["fore.lateen"].is_set
-    assert _named_serves(world, refused) == "reef the mainsail"
-    world.run(120)
-    after = world.submit("reduce sail").text
-    assert after == (
-        BEYOND + "the mainsail close reefed, the main topsail close reefed and the mizen topsail; "
-        "'take in the mizen topsail' takes it in."
-    ), after
-    assert _named_serves(world, after) == "take in the mizen topsail"
+    assert not world.ship.sails["mizzen.lateen"].is_set
+    for order in (
+        "reef the foresail",
+        "reef the mainsail",
+        "take in the mizen topsail",
+        "take in the mainsail",
+        "take in the main topsail",
+    ):
+        assert _named_serves(world, refused) == order
+        world.run(300)
+        assert world.ship.dyn.u > 0.0, order
+        refused = world.submit("reduce sail").text
+    assert " the fore lateen is the last sail she has set" in refused, refused
+    assert SCUD + " under the fore lateen; 'take in the fore lateen' takes it in." in refused
 
 
 # The words' hash read by its own independent reader (b9e0762d; the lead's nudges 285 to 287): the
@@ -360,10 +367,10 @@ def _xebec_shape_in(tmp_path, kn: float):
 def test_reader_2_reduce_sail_given_again_chooses_the_next_lateen(tmp_path):
     """The reader's finding 2: a repeated `reduce sail` chooses the next sail. The xebec's shape
     under her three lateens in 30 kn, `reduce sail` three times in three ticks: her main lateen,
-    then her fore, each brailed up; the third is refused, the work on those two in hand and her
-    mizen left her last sail. On the words' hash each named her main lateen again ("'Take in the
-    mainsail' will follow the same work, which the hands are still at") and the next was never
-    chosen."""
+    then her mizen, each brailed up; the third is refused, the work on those two in hand and her
+    fore left her last sail (the lead's nudge 307; old, her fore came in second). On the words' hash
+    each named her main lateen again ("'Take in the mainsail' will follow the same work, which the
+    hands are still at") and the next was never chosen."""
     world = _xebec_shape_in(tmp_path, 30.0)
     n0 = len(world.log.all())
     assert world.submit("reduce sail").kind == "order.accepted"
@@ -372,11 +379,11 @@ def test_reader_2_reduce_sail_given_again_chooses_the_next_lateen(tmp_path):
     refused = world.submit("reduce sail").text
     assert refused == (
         REFUSED + "nothing of its own is left to take in or reef, and she stands under the "
-        "foresail, the mainsail and the mizen; the work given on the foresail and the mainsail is "
-        "in hand, and leaves the mizen her last sail."
+        "foresail, the mainsail and the mizen; the work given on the mainsail and the mizen is in "
+        "hand, and leaves the foresail her last sail."
     ), refused
     started = [e.text for e in world.log.all()[n0:] if e.kind == "evolution.started"]
-    assert started == ["Hands to the mainsail brails.", "Hands to the foresail brails."], started
+    assert started == ["Hands to the mainsail brails.", "Hands to the mizen brails."], started
 
 
 def test_reader_5_her_lines_asked_alone_never_refuse(tmp_path):
@@ -438,8 +445,13 @@ def _worked(world, most: int = 1500) -> None:
 
 def _led_to_the_end(world) -> str:
     """`reduce sail`, and at each refusal the order it names, till one names none: that refusal.
-    Every refusal on the way says what she stands under, and its order is carried out."""
+    Every refusal on the way says what she stands under, and its order is carried out; and at no
+    step is she left with every sail she bears away under in and one abaft it standing (the lead's
+    nudge 307), unless she lies to."""
+    from freesail.evolutions.scripts import holding_her_up
+
     for _ in range(34):
+        assert "hove_to" in world.ship.extra or not holding_her_up(world.ship)
         result = world.submit("reduce sail")
         if result.kind != "order.rejected":
             _worked(world)
@@ -479,7 +491,7 @@ def test_on_every_file_over_the_storm_line_the_words_lead_her_to_the_end(path):
 def test_must_1_a_polacre_running_in_45_knots_is_led_to_her_last_sail(name):
     """The lead's must 1, off the wind (by the wind: the test before this). Her fore storm staysail
     is shifted in for her fore staysail by the grammar's name for it, which her part's own name
-    ("the storm fore staysail") hid from the shift: "There is no sail called the fore storm staysail
+    ("the storm staysail") hid from the shift: "There is no sail called the fore storm staysail
     to shift the fore staysail for." The words end with her under it alone, left on her."""
     world = _under_plain_sail(ROOT / "data" / "ships" / f"{name}.yaml")
     world.submit("steer south")
@@ -499,7 +511,8 @@ def test_must_1_a_polacre_running_in_45_knots_is_led_to_her_last_sail(name):
 def test_must_2_a_polacre_hove_to_keeps_what_she_lies_by_and_is_told_it(name, kn):
     """The lead's must 2: hove to under her lying-to canvas, then a gale, and `reduce sail` till it
     names no more. She lies to still, her fore and mizen lateens standing, and the words say what
-    she lies to by. Before, it took in the fore lateen she lay to by and said nothing."""
+    she lies to by and what holds her up. Before, it took in the fore lateen she lay to by and said
+    nothing."""
     world = _under_plain_sail(ROOT / "data" / "ships" / f"{name}.yaml")
     assert world.submit("heave to").kind != "order.rejected"
     world.run(900)
@@ -512,7 +525,8 @@ def test_must_2_a_polacre_hove_to_keeps_what_she_lies_by_and_is_told_it(name, kn
     lies_by = "the foresail, the main staysail and the main topsail"
     if kn > 40.0:  # her main staysail comes in over the storm line (package 57)
         lies_by = "the foresail and the main topsail"
-    assert end.endswith(f", which it leaves on her; she lies to by {lies_by}."), end
+    held = f", which it leaves on her; she lies to by {lies_by}, and the mizen holds her head up."
+    assert end.endswith(held), end
 
 
 @pytest.mark.parametrize("name", ["cutter", "hermaphrodite-brig"])
@@ -533,8 +547,10 @@ def test_a_fore_and_after_hove_to_is_not_led_out_of_it(name):
 
 def test_coming_to_her_lateens_are_left_her():
     """The same, given before she lies to: the heave-to in hand waits for her main topsail's reefs,
-    and `reduce sail` is refused, naming no order that takes in what she is about to lie by. Before,
-    her mizen lateen was brailed up as she came to."""
+    and `reduce sail` takes in nothing of what she is about to lie by, her loaded jib with it, and
+    says so; and she is hove to at the end. Before, her mizen lateen was brailed up as she came to;
+    and her jib taken in, so that she never lay to (the reader of nudge 303's mends, its third
+    finding)."""
     world = _under_plain_sail(ROOT / "data" / "ships" / "polacre.yaml")
     _blow(world, 35.0)
     assert world.submit("heave to").kind != "order.rejected"
@@ -546,8 +562,10 @@ def test_coming_to_her_lateens_are_left_her():
         world.run(60)
         if "hove_to" in world.ship.extra:
             break
-        at_work = {i.evo.id for i in runner.instances if i.subject_id.endswith(".lateen")}
-        assert not at_work & {"furl_lateen", "take_in_lateen"}, at_work
+        at_work = {i.evo.id for i in runner.instances if i.subject_id.endswith((".lateen", "jib"))}
+        assert not at_work & storm.TAKES_IT_OFF, at_work
+    world.run(900)
+    assert "hove_to" in world.ship.extra
 
 
 def test_should_4_while_her_storm_jib_is_shifted_the_words_go_on():
@@ -681,3 +699,143 @@ def test_a_sail_being_reefed_is_given_work_and_does_not_come_off():
     world.submit("take in the fore topgallant")
     world.run(5)
     assert storm._coming_off(world.ship) == {"fore.topgallant"}
+
+
+# The lead's nudges 306 and 307, and the independent reader of nudge 303's mends.
+
+
+def _off_and_way(world) -> tuple[float, float]:
+    """How far her head lies off the wind, degrees, and her way, knots."""
+    rel = units.wrap_pi(world.ship.dyn.heading - world.wind.direction_from)
+    return abs(units.rad_to_deg(rel)), units.ms_to_knots(world.ship.dyn.u)
+
+
+@pytest.mark.parametrize("kn", [20.0, 30.0, 45.0], ids=lambda k: f"{k:.0f}kn")
+@pytest.mark.parametrize("name", ["tartane", "polacre", "polacre-of-war", "xebec-shape"])
+def test_a_lateen_ship_is_never_led_into_going_astern_and_each_order_named_serves(
+    name, kn, tmp_path
+):
+    """The lead's nudges 306 and 307, on each kind of lateen ship: `reduce sail` and the orders its
+    refusals name, given till nothing is left set, never leave her going astern, and `scud`, where
+    it is named, runs her before the wind from that very state. Old: the xebec left under her mizen
+    lateen, 65 to 98 degrees off and going astern for good, and the polacres from 30 knots under
+    their square sail and their mizen, 46 to 53 degrees off, one to two knots astern; "Scudding
+    before it" was said of both going astern."""
+    from freesail.core.replay import trial_copy
+    from freesail.evolutions.scripts import holding_her_up
+    from tests.test_lateen_gale import xebec_shape_doc
+
+    path = ROOT / "data" / "ships" / f"{name}.yaml"
+    if name == "xebec-shape":
+        path = write_ship(xebec_shape_doc(), tmp_path, name)
+    world = _under_plain_sail(path)
+    _blow(world, kn)
+    for _ in range(20):
+        result = world.submit("reduce sail")
+        if result.kind == "order.rejected":
+            if "'scud'" in result.text:
+                other = trial_copy(world)
+                assert other.submit("scud").kind == "order.accepted"
+                other.run(900)
+                off, way = _off_and_way(other)
+                assert off > 150.0 and way > 0.0, (off, way, result.text)
+            if not NAMED.search(result.text):
+                break
+            _named_serves(world, result.text, 1800)
+        else:
+            _worked(world)
+        world.run(300)
+        assert not holding_her_up(world.ship)
+        assert _off_and_way(world)[1] > -0.25, (_off_and_way(world), result.text)
+    else:
+        raise AssertionError("the gale's words go in a circle")
+
+
+def test_lying_a_try_her_fore_lateen_comes_in_and_her_mizen_holds_her_up():
+    """The reader's first finding: lying a-try the polacre's lateens are left standing, and with
+    both left on her she ran 126 degrees off at eight knots, "lying a-try". Her fore lateen, which
+    bears her off, comes in, and her mizen, which holds her up, is kept and said so."""
+    world = _under_plain_sail(ROOT / "data" / "ships" / "polacre.yaml")
+    _blow(world, 36.0)
+    for _ in range(3):
+        world.submit("reduce sail")
+        world.run(400)
+    assert world.submit("lie a-try").kind != "order.rejected"
+    world.run(1200)
+    assert world.ship.extra["hove_to"]["how"] == "a-try"
+    sails = world.ship.sails
+    assert sails["fore.lateen"].is_set and sails["mizzen.lateen"].is_set
+    assert world.submit("reduce sail").kind != "order.rejected"
+    world.run(900)
+    assert not sails["fore.lateen"].is_set and sails["mizzen.lateen"].is_set
+    off, way = _off_and_way(world)
+    assert off < 80.0 and abs(way) < 2.0, (off, way)
+    end = _led_to_the_end(world)
+    assert sails["mizzen.lateen"].is_set and "hove_to" in world.ship.extra
+    assert "the main topsail, and the main staysail and the mizen hold her head up" in end, end
+
+
+@pytest.mark.parametrize(
+    "path, order, storm_id",
+    [
+        (BRIG, "bend the fore storm staysail", "fore.storm_staysail"),
+        (CUTTER, "shift the jib for the storm jib", "storm_jib"),
+    ],
+    ids=["bent", "shifted"],
+)
+def test_a_storm_sail_being_bent_is_set_by_the_order_that_sets_them(path, order, storm_id):
+    """The reader's second finding: the storm sail being bent by an order of its own, `set the storm
+    staysails` is taken, and sets it as soon as it is bent. Old: refused, "The storm staysails are
+    set already", and it was bent and left furled."""
+    world = _under_plain_sail(path)
+    world.submit("take in the jib")
+    _worked(world)
+    assert world.submit(order).kind == "order.accepted"
+    world.run(5)
+    for sail in storm.storm_staysails(world.ship):
+        if sail.id != storm_id:
+            sail.state = SailState.SET  # her others stand
+    given = world.submit("set the storm staysails")
+    assert given.kind != "order.rejected", given.text
+    assert not world.ship.sails[storm_id].is_set
+    for _ in range(4):
+        _worked(world)
+    assert world.ship.sails[storm_id].is_set
+
+
+def test_a_sail_going_up_that_the_list_never_reaches_leaves_it_nothing_to_do():
+    """The reader's fifth finding: the tartane in 30 knots, all her list reefs or takes in done, her
+    mizen being set again: `reduce sail` says what stands and that the mizen's work is in hand. Old,
+    the list's own words: "'reef the topsails, one reef': The main topsail is already close reefed
+    (1 reef in)." """
+    world = _under_plain_sail(ROOT / "data" / "ships" / "tartane.yaml")
+    _blow(world, 30.0)
+    assert world.submit("reduce sail").kind != "order.rejected"
+    _worked(world)
+    _carried_out(world, "take in the mizen")
+    assert world.submit("set the mizen").kind != "order.rejected"
+    world.run(2)
+    said = world.submit("reduce sail").text
+    assert said.startswith(BEYOND), said
+    assert "; the work given on the mizen is in hand" in said, said
+
+
+def test_scud_is_not_named_in_hand_nor_with_her_helm_shot_away():
+    """The reader's sixth finding: `scud` in hand is not named again, nor is it named to a ship
+    whose helm is shot away, which it is refused."""
+    from freesail.evolutions.scripts import may_scud
+
+    world = _under_plain_sail(ROOT / "data" / "ships" / "tartane.yaml")
+    world.submit("take in all sail")
+    _worked(world)
+    _blow(world, 35.0)
+    world.run(240)
+    ship = world.ship
+    assert may_scud(ship)
+    ship.extra["helm_lost"] = "wheel"
+    refused = world.submit("scud")
+    assert refused.kind == "order.rejected" and not may_scud(ship), refused.text
+    del ship.extra["helm_lost"]
+    assert world.submit("scud").kind == "order.accepted"
+    world.run(2)
+    assert world.submit("reduce sail").text == REFUSED + "she has no sail set."

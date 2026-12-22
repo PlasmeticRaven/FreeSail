@@ -6,7 +6,9 @@ xebec's three) has nothing on `shorten sail`'s list, no light sail, no reef and 
 refused it ("there is nothing in this ship it applies to") while she lay over 40 degrees in 40
 knots; `take in the mainsail` served (her report §15.3). The order now takes in her largest whole
 lateen set by that order, at the next the next largest, and never her last
-(`storm.lateen_reduction_lines`). Nothing new is built: the brails are `take in the mainsail`'s.
+(`storm.lateen_reduction_lines`); nor the one she bears away under, her fore, while any sail abaft
+it stands (the lead's nudge 307: left under her mizen alone she went astern for good, and `scud`
+did not serve). Nothing new is built: the brails are `take in the mainsail`'s.
 No committed ship is such a ship, and every committed ship's reduction is as before.
 
 The same rule, stated once with the xebec's (the lead's nudge 182): a ship of more than one mast
@@ -53,11 +55,11 @@ XEBEC_SWEEPS = {"number": 16, "men_each": 3, "thrust_n": 50, "power_w": 60, "tir
 # Her last sail kept, and the order that takes it in named; in a gale, `scud` before it (the lead's
 # nudge 303).
 LAST_SAIL = (
-    "Order not carried out ('{order}'): Could not shorten sail: the mizzen lateen is the last sail "
-    "she has set, and 'shorten sail' leaves it on her{scud}; 'take in the mizzen lateen' takes it "
+    "Order not carried out ('{order}'): Could not shorten sail: the fore lateen is the last sail "
+    "she has set, and 'shorten sail' leaves it on her{scud}; 'take in the fore lateen' takes it "
     "in."
 )
-SCUD = "; 'scud' runs her before the wind under the mizzen lateen"
+SCUD = "; 'scud' runs her before the wind under the fore lateen"
 
 
 def xebec_shape_doc() -> dict:
@@ -121,7 +123,7 @@ def _from(settled: bytes):
 
 def _after(world, n0: int) -> list[str]:
     """The lines of the order and its work since `n0`: what the sea does to her under what is
-    left (her sails lifting, or aback under her mizen alone) is the helm's to answer, not this."""
+    left (her sails lifting) is the helm's to answer, not this."""
     kinds = ("order.accepted", "order.rejected", "evolution.started", "sail.taken_in")
     return [e.text for e in world.log.all()[n0:] if e.kind in kinds]
 
@@ -153,10 +155,19 @@ def test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef():
     assert storm.whole_lateens_unreefed(ship_from_dict(xebec_shape_doc(), "xebec-shape"))
 
 
-def test_reduce_sail_takes_in_her_main_lateen_then_her_fore_and_never_her_last(in_a_gale):
-    """The truth of X6's words: `reduce sail` takes in her main lateen by its brails; `shorten
-    sail`, at the next, her fore; and at the next, and at every one after, her mizen is kept and
-    the order refused in words that name the order that takes it in."""
+def _off_and_way(world) -> tuple[float, float]:
+    """How far her head lies off the wind, degrees, and her way, knots."""
+    rel = units.wrap_pi(world.ship.dyn.heading - world.wind.direction_from)
+    return abs(units.rad_to_deg(rel)), units.ms_to_knots(world.ship.dyn.u)
+
+
+def test_reduce_sail_takes_in_her_main_lateen_then_her_mizen_and_leaves_her_her_fore(in_a_gale):
+    """The truth of X6's words, as the lead's nudge 307 corrects them: `reduce sail` takes in her
+    main lateen by its brails; `shorten sail`, at the next, her mizen; and at the next, and at every
+    one after, her fore is kept, the sail she bears away under, and the order refused in words that
+    name the order that takes it in. She never goes astern, and `scud`, named from 34 knots, runs
+    her. Old: her fore came in second and her mizen was left her, 65 to 98 degrees off and going
+    astern a knot and more for as long as she was watched, `scud` leaving her so."""
     world = _from(in_a_gale)
     assert _set(world) == dict.fromkeys(XEBEC_LATEENS, True)
 
@@ -176,10 +187,10 @@ def test_reduce_sail_takes_in_her_main_lateen_then_her_fore_and_never_her_last(i
     world.run(300)
     assert _after(world, n0) == [
         "Order: shorten sail.",
-        "Hands to the foresail brails.",
-        "Took in the foresail; brailed up to its yard.",
+        "Hands to the mizen brails.",
+        "Took in the mizen; brailed up to its yard.",
     ]
-    assert _set(world) == {"fore.lateen": False, "main.lateen": False, "mizzen.lateen": True}
+    assert _set(world) == {"fore.lateen": True, "main.lateen": False, "mizzen.lateen": False}
 
     for order in ("shorten sail", "reduce sail", "take in sail", "snug her down"):
         result = world.submit(order)
@@ -187,7 +198,66 @@ def test_reduce_sail_takes_in_her_main_lateen_then_her_fore_and_never_her_last(i
         scud = SCUD if world.scenario.wind_speed_kn >= SCUD_NAMED_KN else ""
         assert result.text == LAST_SAIL.format(order=order, scud=scud)
         world.run(60)
-        assert _set(world) == {"fore.lateen": False, "main.lateen": False, "mizzen.lateen": True}
+        assert _set(world) == {"fore.lateen": True, "main.lateen": False, "mizzen.lateen": False}
+        assert _off_and_way(world)[1] > 0.0
+    assert world.submit("scud").kind == "order.accepted"
+    world.run(900)
+    off, way = _off_and_way(world)
+    assert off > 150.0 and way > 0.0, (off, way)
+
+
+def test_scud_reads_her_head_and_her_way_and_names_what_lets_her_pay_off(shape_file):
+    """The lead's nudge 306 (carried fault 180): `scud`'s last line is read from how she lies. Her
+    fore and main taken in by the player's own orders, she lies under her mizen alone in 35 knots
+    and goes astern; `scud` does not put her before the wind, and says so, naming the orders that
+    do; given next, they do. Old: "Scudding before it, the wind on the starboard quarter, ..." at
+    `scud_timeout_s`, as she went astern."""
+    world = _from(_settle(shape_file, 35.0))
+    for order in ("take in the mainsail", "take in the foresail"):
+        assert world.submit(order).kind == "order.accepted"
+        world.run(300)
+    off, way = _off_and_way(world)
+    assert off < 100.0 and way < 0.0, (off, way)
+    refused = world.submit("reduce sail").text
+    assert "scud" not in refused, refused  # it would not serve her so
+    n0 = len(world.log.all())
+    assert world.submit("scud").kind == "order.accepted"
+    world.run(700)
+    assert not [e for e in world.log.all()[n0:] if e.kind == "ship.scudding"]
+    (said,) = [e.text for e in world.log.all()[n0:] if e.kind == "evolution.failed"]
+    assert said.startswith("Could not bear up: she has not paid off, and lies "), said
+    assert said.endswith(
+        "° off the wind, going astern; 'take in the mizzen lateen' lets her pay off, then 'scud'."
+    ), said
+    n0 = len(world.log.all())
+    for order, wait in (("take in the mizzen lateen", 300), ("scud", 900)):
+        assert world.submit(order).kind == "order.accepted"
+        world.run(wait)
+    assert [e for e in world.log.all()[n0:] if e.kind == "ship.scudding"]
+    off, way = _off_and_way(world)
+    assert off > 150.0 and way > 0.0, (off, way)
+
+
+def test_a_ship_with_no_head_yards_is_not_told_to_box_her_off(shape_file):
+    """The lead's nudge 306: two minutes in irons or aback, kept full and by, a ship with no head
+    yards is told what serves her. Under her mizen alone in 35 knots, the taking in of it; old:
+    "Two minutes in irons, going astern, and she will not pay off: box her off!" and at once "Could
+    not box her off: She has no head yards to brace abox. ..."."""
+    world = _from(_settle(shape_file, 35.0))
+    world.submit("keep her full and by")
+    for order in ("take in the mainsail", "take in the foresail"):
+        world.submit(order)
+        world.run(300)
+    n0 = 0
+    for _ in range(1200):
+        world.tick()
+        said = [e.text for e in world.log.all()[n0:] if e.kind == "helm.box_off"]
+        if said:
+            break
+    assert said and said[0].endswith(
+        " and she has not paid off; 'take in the mizzen lateen' lets her pay off, then 'scud'."
+    ), said
+    assert not [e for e in world.log if "box her off" in e.text]
 
 
 def test_reduce_sail_does_what_take_in_the_mainsail_does(in_a_gale):
@@ -326,8 +396,10 @@ def test_once_her_reefs_are_gone_reduce_sail_takes_in_her_fore_lateen_then_her_m
     """The truth of nudge 182's words: her main topsail close-reefed and her course reefed,
     `reduce sail` takes in her largest whole lateen, her fore lateen (the foresail), by its brails;
     at the next, her mizen; and at the next the order is refused as before, with her square sail
-    left on her. Old beside new: before, the first of them was refused in those same words with
-    both lateens left set."""
+    left on her. Her fore topmast staysail stands before her foremast through it, for her to bear
+    away under (the lead's nudge 307; her own files' plain sail has none, and their mizen comes in
+    first: `test_shorten_sail_refusal`). Old beside new: before, the first of them was refused in
+    those same words with both lateens left set."""
     world = _from(polacre_close_reefed)
     n0 = len(world.log.all())
     assert world.submit("reduce sail").kind != "order.rejected"
@@ -349,6 +421,9 @@ def test_once_her_reefs_are_gone_reduce_sail_takes_in_her_fore_lateen_then_her_m
     assert refused.kind == "order.rejected"
     assert refused.text.startswith("Order not carried out ('reduce sail'): Could not shorten sail:")
     assert world.ship.sails["main.topsail"].is_set and world.ship.sails["main.course"].is_set
+    assert world.ship.sails["fore.topmast_staysail"].is_set
+    off, way = _off_and_way(world)
+    assert off < 90.0 and way > 3.0, (off, way)
 
     # each refusal says what she stands under and names the order that serves (the lead's nudge
     # 263, `storm.beyond_the_list`): here her lateens in, the old rule's with them standing.
@@ -490,6 +565,9 @@ def test_xebec_3_heave_to_refused_names_scud_which_runs_her_before_the_wind(tmp_
     world.run(900)
     scudding = [e.text for e in world.log.all()[n0:] if e.kind == "ship.scudding"]
     assert scudding and scudding[0].startswith("Scudding before it"), scudding
+    # her head and her way, not the line alone, which was said of her going astern (nudge 306)
+    off, way = _off_and_way(world)
+    assert off > 150.0 and way > 0.0, (off, way)
 
 
 def test_xebec_4_storm_staysails_refused_names_her_sail_room_and_the_shift_that_serves(tmp_path):
@@ -619,7 +697,7 @@ def test_38_7_a_lateen_is_shifted_in_its_own_words(tmp_path, which):
 
 
 def test_38_7_the_gales_road_offers_her_storm_canvas_at_her_last_lateen(tmp_path):
-    """The gale's road (`test_shorten_sail_refusal._in_the_gale`): her main and fore lateens taken
+    """The gale's road (`test_shorten_sail_refusal._in_the_gale`): her main and mizen lateens taken
     in, the refusal at her last offers the storm canvas she carries, and the shift it names is
     carried out next (`storm._storm_canvas_offered`); it ends with her last lateen's own order, as
     before. Before, the road led her to bare poles and never offered her small lateens."""
@@ -628,11 +706,11 @@ def test_38_7_the_gales_road_offers_her_storm_canvas_at_her_last_lateen(tmp_path
 
     world, refused = _in_the_gale(write_ship(xebec_storm_doc(), tmp_path, "xebec-storm"))
     assert refused == (
-        "Order not carried out ('reduce sail'): Could not shorten sail: the mizzen lateen is the "
+        "Order not carried out ('reduce sail'): Could not shorten sail: the fore lateen is the "
         "last sail she has set, and 'shorten sail' leaves it on her; her sail room holds the small "
         "foresail, the small mainsail and the small mizen, each to be bent in its large one's "
         "place: 'shift the mainsail for the small mainsail' shifts it; 'scud' runs her before the "
-        "wind under the mizzen lateen; 'take in the mizzen lateen' takes it in."
+        "wind under the fore lateen; 'take in the fore lateen' takes it in."
     ), refused
     assert world.submit("shift the mainsail for the small mainsail").kind == "order.accepted"
     world.run(1200)
