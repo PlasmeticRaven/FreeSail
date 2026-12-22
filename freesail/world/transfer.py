@@ -440,6 +440,7 @@ def _by_the_boat(
             hands=tuple(first_men),
             join=True,
             loads=tuple((tuple(m), tuple(p)) for m, p in rest),
+            said=str(getattr(getattr(receiver, "ship", None), "name", "") or ""),  # named so
         )
     except OrderError as e:
         raise TransferError(str(e)) from None

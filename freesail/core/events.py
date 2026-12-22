@@ -96,6 +96,14 @@ class Log:
         """Events with tick strictly greater than `tick`."""
         return [e for e in self._events if e.tick > tick]
 
+    def strike_after(self, tick: int) -> list[Event]:
+        """The events later than `tick` taken out of the log and handed back: the one time a
+        line leaves it, when a tick could not be finished (`core.fault`)."""
+        struck = [e for e in self._events if e.tick > tick]
+        if struck:
+            self._events[:] = [e for e in self._events if e.tick <= tick]
+        return struck
+
     def tail(self, n: int) -> list[Event]:
         return self._events[-n:]
 

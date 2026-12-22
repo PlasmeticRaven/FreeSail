@@ -18,9 +18,14 @@ works: positions, depths, heights, names and their words of direction, transcrib
 hand. The scans the facts were read from belong to the libraries that made them, under their own
 terms; none is distributed here. A transcription names its work and its scan in its file.
 
-**What does not rest on them, or not alone.** Of the 1,963 features, 57 name no period work, and
-149, most of them lights, rest wholly or partly on one or more of four present-day pages (counted
-2026-12-22; carried fault 199): Wikipedia's ("the encyclopaedia" in the files; 120 features),
+**The tides' period works.** The master's tide tables and the period's words on the streams
+(`data/tides/establishments.yaml`, `data/tides/streams.yaml`) are taken the same way from Steel
+(1794), Moore (1799), Bowditch (1802), Whewell (1833) and the works named beside each figure, all
+published before 1900; their entry in the manifest is `period_tides`, under the same licence.
+
+**What does not rest on them, or not alone.** Of the 1,968 features, 57 name no period work, and
+151, most of them lights, rest wholly or partly on one or more of four present-day pages (counted
+2026-12-22; carried fault 199): Wikipedia's ("the encyclopaedia" in the files; 122 features),
 Trinity House's (21), the Lighthouse Directory's (9) and the Maritime Archaeology Trust's (3). This
 note does not cover those pages: their terms, read on 2026-12-22, are in `present-day-pages.md`, and
 what rests on those that do not grant the use is listed in `shown-and-carried.md`. Two of the 57
@@ -28,8 +33,11 @@ rest on neither, but on what the files call the modern chart alone: Padstow, and
 plateau du Four. Many of the features' places and heights are the modern chart's too
 (`docs/references/Charts.md`).
 
-**What the credits section shows.** The attribution's last sentences: "The features and harbour
-patches are set down by hand, most of them from the period charts and pilots named in
+**What the credits section shows.** Of the charts and pilots: "The harbours' and the rivers'
+soundings in the western Channel are Greenvile Collins's (Great Britain's Coasting Pilot, 1693),
+Bellin's (Petit Atlas Maritime, 1764, and 5e carte particulière des costes de Bretagne, 1773),
+Faden's (Le Petit Neptune François, 1793), White's (1835) and Imray's (1874). The features and
+harbour patches are set down by hand, most of them from the period charts and pilots named in
 data/charts/features and data/charts/overrides, which are out of copyright by their age; their scans
 are not distributed here. Some, most of them lights, rest wholly or partly on present-day pages.
 Wikipedia's terms leave its facts free to use. Trinity House's, the Lighthouse Directory's and the
@@ -43,3 +51,7 @@ soundings, but for a few whose entries say they were not. A place that missed it
 was moved, mostly by one stated rule, or kept where its sources put it, as some islets, rocks and
 shoals were that those soundings do not show; its entry says which. Some heights are judged from
 this chart's own land. No modern chart is distributed here."
+
+And of the tides: "The master's tide tables and the period's words on the streams are taken from
+Steel (1794), Moore (1799), Bowditch (1802), Whewell (1833) and the works named in data/tides, out
+of copyright by their age."
