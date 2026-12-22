@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 01:32 UTC ("RELEASE FIRST" recorded as relayed, said back to the owner at the cut. THE NOTICE'S SENTENCE on the tide figures goes first on the polacre's builder's credits list, not a fifth commit of the lead's: source named, terms restrict reuse, no leave asked, the figures to be replaced from openly licensed observations where that can be done.) Nudge number: 310.
+Latest note: 2026-12-22, 01:39 UTC (THE XEBEC'S SECOND READING: pass with findings, no must of hers as read; RAISED TO A MUST BY THE LEAD: her new guard on a wind's speed fails honest code (a name bound to a conversion, a direct import, a flat calm, any other two-argument follow) and misses the slip it names; THE GAINS-NOTHING BOUND: the two older cases go back to 0, the new 2-knot case carries its own. Three mays; three things for the follow-up's next reading.) Nudge number: 311.
