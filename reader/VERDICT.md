@@ -110,3 +110,174 @@ An ignored or renamed switch is noticed only where its effect is in the report. 
 - The question of serving another device, and the commits after `e99e8755`, as asked. (Those later commits do not touch `claude_cli.py`.)
 - The whole suite. My runs were on Python 3.13, not 3.11.
 - `test_downloads`, `test_browser_probe` and the other test files were not run with the stand-ins.
+
+---
+
+# The mend: `8a4af71b`, read on the stage `bcac9704`
+
+PASS WITH FINDINGS: M1, M2 and M4 are mended; M3 is mended for every line that is read, and not for a stream that closes, which still leaves an unwatched session seated, and that small mend should go in before the merge.
+
+**The owner's steps: not as they are; they may go to the owner as I have rewritten them below.** The one must left does not hold up a single start with the owner watching.
+
+No real agent program was started. The stand-ins' mark was never written, in any run.
+
+## In plain words
+
+- A refused session is now refused for good, and the game shuts to it at that moment. I tried it with a program that ignored the order to stop: it asked twelve times in six seconds and was given nothing.
+- One gap is left. If the program goes on running but shuts its output, the harbour goes deaf and does not notice. The model keeps its seat with nobody reading over its shoulder.
+- The program's own lines are no longer shown. The *names* it reports are, and an odd one could hold something private. The steps tell the owner what not to copy.
+- I walked the owner's ten steps in a real browser with a stand-in in the program's place. The watcher's station is offered and the door seats there.
+- Several steps said something the page does not do. The worst: one asks the owner to paste a refusal that can hold the name of the owner's Windows folder.
+
+## 1. The four musts
+
+**M1, MENDED.** OBSERVED in the tests and by a planted copy: wrong then right admits nothing, and nothing is read after a refusal. Right then wrong refuses and closes. Two reports in one line are not JSON, so they admit nothing. *One neighbour of it is not covered:* after the owner presses **stop**, a right report still admits. OBSERVED with a stand-in that ignores the stop: `admitted` became true with `stopped` set, and its bridge was given the consent brief, until the stop finished. See SHOULD 1.
+
+**M2, MENDED.** OBSERVED, with the stop ignored for 6.0 s after another model's message: the first call 0.01 s after the refusal, and all twelve after it, were answered that the session had ended. A fresh bridge with the same key got no station. The same from a seated station: `stand_by`, `note`, `look_up`, `say` and `hail` were all told the station is released. `get_brief` still repeats the brief, from the bridge's own memory of what it had been sent (read in the code); nothing new of the game. With the saving made to fail at that moment, the seat was still closed. What cannot be closed is the moment between another model's message being written and read, as the page now says.
+
+**M3, NOT WHOLLY MENDED.**
+
+| What the program does | What happened | Shut? |
+|---|---|---|
+| silent, no report | refused after ninety seconds (its test) | yes |
+| exits before a line, in mid-line, after the report | pane says it ended, the key opens nothing, no reservation left | yes |
+| a line whose shape cannot be read | refused (its test, and two planted copies) | yes |
+| **shuts its output after admission and runs on** | six seconds later: running, not refused, its bridge still answered in the consent conversation | **no** |
+| **a line with no end** (4 MB, another model's message in it) | two seconds later: not read, not refused | **no** |
+| **another model's message with other text before it, two messages in one line, or a message inside a list** | "a line of its own", told, not refused | **no** |
+
+All OBSERVED. The third matters because the program's error output is on the same pipe, so a warning can run into a message.
+
+**MUST (before the merge):** in `harbour.Door._read`, when the output ends and the process has not ended within a second or two, refuse. It is a few lines, with one test. **SHOULD, in the same mend:** read the error output on a pipe of its own; refuse, after admission, a line that is not a JSON object but holds one; and refuse a line over a set length, by reading in bounded pieces.
+
+**M4, MENDED for lines.** OBSERVED not shown: a short key, an address, a Windows path, an escape sequence, 300,000 characters, half a JSON line, and the words of the two kinds of error. **Not so for the names in the report.** OBSERVED shown whole: a key's source of `/home/jane/.key sk-ant-short1`; a server's status of `failed: Jane Doe at Acme`; a permission mode given as an object with a name and a folder in it; an add-on's name holding an escape sequence and a path; a version of `sk-ant-short12345`; a result's kind of `error-Jane-Doe`. The page writes text and not markup, so none of it can act there. See SHOULD 2.
+
+## SHOULD
+
+1. **Close the game at the owner's stop, as at a refusal.** `Harbour.stop_door` closes the launch only after the process has gone. *Mend:* close it first, and have `_judged` admit nothing where `self.stopped`. On Windows the stop ends the program at once, so little is lost there meanwhile (INFERRED).
+2. **Show only known words of the reported names:** the documented statuses, sources and modes, else "another"; a version that begins with a digit; an add-on's or a tool's name only where it is one plain word.
+3. **A message with no writer's name passes.** OBSERVED: no `model` in it, and its text and call were shown as the model's. Consent is by exact name, so refuse.
+4. **Only a part of type `tool_use` counts as a call.** OBSERVED: `server_tool_use` for `web_search` and `mcp_tool_use` for another server were passed over without a word, under the right name and under `<synthetic>`. *Mend:* any part whose type ends in `tool_use` is a call.
+5. **The closing line sends the reader to lines that are no longer shown.** OBSERVED: exit code 1 says "it failed (its last lines say why)", and exit code 3 says "its station was released". Those are the API door's meanings. *Mend:* for the agents' doors, "its program ended with code N; to see why, run it yourself in a terminal".
+6. **The refusal "was not found. Looked for: ..." and "The door could not be started: ..." hold a full path**, and so the owner's folder name (OBSERVED). *Mend:* write the installer's place as "`.local\bin` under your user's folder".
+
+## 2. The builder's open points
+
+- **(a) The placeholder name.** Right as built. No model wrote it, so no consent is crossed, and refusing would hide a usage limit behind a false alarm. A call under it refuses (planted copy, caught). It needs SHOULD 4 to be whole.
+- **(b) The permission mode and the version.** It does **not** fail shut. OBSERVED: with the mode absent, null, or given as `permission_mode: bypassPermissions`, the pane says "not reported" and the seat **is admitted**. By your ruling, absence should refuse. For the one supervised start I would leave it: the exact list of tools stands behind it, and the pane will show whether the name is right. Once it has been seen, require it. The version need only be told.
+- **(c) `mcp_server_errors`.** Right. Anything in it refuses; an empty list passes (planted copy, caught).
+- **(d) The kept station's sentence.** It gives away nothing of the ship, only that the harbour has started a session there. It is not true every time: OBSERVED after the session's model had left and its program still ran, when the session is neither starting nor in play. And that other bridge is then stopped for good, though "while" suggests asking again. *Better:* "... it is given to nobody else until that session has ended. To ask again after that, this session must be started anew."
+
+## 3. What the program is given
+
+The limit holds. OBSERVED withheld: the keys of all the game's other doors, the first door's three, everything of the three families but the two kept, `NODE_OPTIONS`, `AWS_BEARER_TOKEN_BEDROCK`. The settings hold no key by their own rule, and none is put on the command line. The two kept are rightly kept: one is a folder's place and one a shell's, and neither is a credential. Still passed: whatever else the player's own machine holds, such as `GITHUB_TOKEN` or `AWS_SECRET_ACCESS_KEY`. They are not another door's, the session has no tool to read them, and the switches that would make the program use a cloud's keys are withheld. I would add `BUN_OPTIONS` to the list beside `NODE_OPTIONS` (INFERRED: the native program may be built on that runtime). Of the sign-in's answer, only documented words are shown now.
+
+## 4. Copies I planted (against `tests/test_claude_door.py`)
+
+| Planted | Caught by |
+|---|---|
+| a refusal not final, in the watch and the harbour | `..._refuses_the_seat_in_words[a tool...]` |
+| the game not closed at the refusal | `test_a_session_once_refused_is_never_admitted...` |
+| the watch failing open, in both places | `test_a_line_the_watch_cannot_read...` |
+| a line of the program's own shown when it is twelve characters or fewer | **NOT CAUGHT** (no short line in the test; a small gap) |
+| the error words of a result shown | `test_a_line_of_the_programs_own_is_never_shown` |
+| the key's source absent, admitted | `...[a key's source not reported]` |
+| a second report not judged | `test_after_the_first_report_another_model...` |
+| a call under the placeholder name passed | `test_a_message_of_the_programs_own_is_told...` |
+| the `CLAUDE_` family passed on | `test_the_seats_environment_holds_no_key...` |
+| the station kept only until somebody is seated | `test_a_station_the_harbour_started...[reserved]` |
+| the tool servers' errors not read | `...[errors of the tool servers]` |
+| the event of a fallback not read | `test_after_the_first_report_another_model...` |
+| the tablet's warning not in the pane | `test_the_door_starts_with_a_warning...` |
+| no limit on the first report | `test_a_first_report_that_never_comes...` |
+| the game's server not connected, passed | `...[the game's server not connected]` |
+
+Each run stopped at its first failure, so the table names the first test that caught it.
+
+**The job on Windows, from the code only.** `0x2000` is the platform's kill-on-close limit and is set beside the leave to break away. The handle is not made to be inherited, so the harbour's is the last one. The Windows test's shape is right: it kills the holder and reads the held process's output close. Two things remain: a process the program starts in the moment before it is put in the job is outside it, and if Windows refuses the job the session goes on without one, silently. A line in the pane would be better than silence.
+
+## 5. The owner's steps
+
+**Tried** in Chromium against `py -m freesail`'s own server on Linux, with a stand-in in the installer's place that really started the game's bridge. "A first passage" lists **the watcher**, "the game's own", and the door seated there, both by the form and by the table's row, under the name `watcher`. The first report's line was as the steps say.
+
+**What was wrong or missing:**
+- Step 3: the button is "keep the settings"; the page then says "Kept in ..." with a path in it.
+- Step 4: the button reads "begin: A first passage". The way back is the link "harbour" on the ship's page, which opens another tab.
+- Step 5: the watcher is *in* the table, so its row is the plainer way. The pane opens far down the page, under "Model sessions", where the owner would not look. "Paste the refusal whole" can paste a user's folder name.
+- Step 7: the pane does **not** show the model's answer. It shows "model calls answer". Whether it was yes is seen from the words at the pane's head and from the table.
+- Step 8: at the ordinary speed a glass is half an hour of the owner's time. The speed must be raised, and the clock held afterwards, since the model is asked again every glass, on the owner's subscription.
+- Step 9: the harbour itself runs as `python.exe`, and the desktop client may also be `claude.exe`. The owner can only compare a count from before.
+- Step 10: "end the game" is inside a fold called "In play", and a second button must be pressed.
+- "Stop at the first step that fails, nothing after it needs doing" would leave the harbour, and perhaps a session, running.
+
+**What I could not show:** the watcher's *answer* arriving in the log. My stand-in is no model; the question reached it, and its words went to its journal. The words under step 9 are Linux's but for the exit code.
+
+### THE FIRST START OF THE NEW DOOR, BY THE OWNER'S HAND
+
+*Do the steps in order. Where a step says PASTE BACK, copy only what it names. Never paste your name, an address, a key, or anything with a folder in it (it will have `\` marks, such as `C:\Users\...`): write "(a folder)" in its place. If a step does not show what it should, paste back what it says, then go straight to step 9 and step 10, so that nothing is left running.*
+
+**1. Sign in.** Open a terminal and run the Claude Code program as you always do. If it asks you to log in, do so with your own subscription. Then close it.
+*Should show:* its usual prompt. *Paste back:* nothing.
+
+**2. Start the harbour.** In a terminal, in the game's folder, type: `py -m freesail`
+*Should show:* the harbour opens in your browser on the tab **begin**. *Paste back:* nothing. If it does not open, say so and paste the terminal's last line, with any folder taken out.
+
+**3. Name the model.** Press the tab **settings**. Find the box **Claude Code through MCP**. In **Model's exact name** type the model's full name, not a short name for it. Leave **Claude Code executable** empty. At the bottom press **keep the settings**.
+*Should show:* a line beginning "Kept in". *Paste back:* the name you typed, and not that line.
+
+**4. Start a game.** Press the tab **begin**, then the button **begin: A first passage**.
+*Should show:* the ship's page, with "held at 1x". Do not say go yet. *Paste back:* nothing.
+
+**5. Count what is running.** Open the Task Manager (Ctrl+Shift+Esc), the tab **Details**, and press the heading **Name** to sort. Write down how many lines say `claude.exe` and how many say `python.exe`. Leave it open.
+*Paste back:* the two numbers.
+
+**6. Start the seat.** On the ship's page press the link **harbour** at the top; it opens in another tab. Press the tab **stations**. In the table find the row **the watcher**. In that row, under "give it to a model, through", choose **Claude Code (MCP)**, and press **start its door**.
+*Should show, within about ten seconds:* either red words under the table, or a new box far down the page, in the part called **Model sessions**. Scroll down to it. That box is "the pane".
+*Paste back:* if there are red words, paste them, with any folder taken out, then go to step 9. If they say the program was not found: in **settings**, type its full path in **Claude Code executable**, press **keep the settings**, and do this step once more; tell the project that you had to, not the path.
+
+**7. Read the pane.** Wait up to a minute and a half.
+*Should show:* a line beginning "The program's first report of this session:". It gives the program's version, the model answering, "(some number) of the game's, 0 other", "freesail (connected)", its add-ons "none", a key's source "none", and its permission mode. Then one of these:
+ - "It is what was asked: the seat is admitted to the game." Go on.
+ - "== The seat is refused and the session stopped:" and why.
+
+Lines saying "The program wrote a line of its own that the harbour does not show" are expected.
+*Paste back:* every line from the top of the pane to the admission or the refusal. Read them first. Leave out any line that holds a name of yours, an address, a key or a folder, and say that you left one out.
+*If it was refused:* only if it says "enter that exact name as the door's model in Settings", copy the name the program reported into **settings**, press **keep the settings**, and do steps 6 and 7 again, once. Otherwise go to step 9.
+
+**8. The consent question, and one turn.**
+ a. If the model asks you something, its question appears under the pane with a line to type in. Answer as you like and press Enter. If this model has already consented in an earlier game, it may not be asked.
+ b. *Should show:* at the top of the pane, "The Claude Code session at the watcher: seated." In the table, the watcher's row shows the model's name. The pane does not show the answer itself, only "model calls answer". If the model said no, or left, the top of the pane does not say "seated": that is its right and no fault. Tell the project and go to step 9.
+ c. On the ship's page, in the order line at the bottom, type `go` and press Enter. Then type `speed 60` and press Enter. Wait one minute.
+ d. Type `ask the watcher what the wind is doing` and press Enter.
+ e. *Should show:* in the ship's log, "Asked the watcher:", and within a few minutes a line beginning "[watcher]" that speaks of the wind.
+ f. Type `hold` and press Enter. This stops the clock, so that the model is not asked again and again on your subscription.
+
+*Paste back:* the words at the top of the pane; the "[watcher]" lines; and any line of the pane with "error" or "refused" in it. If no answer came in five minutes, say so.
+
+**9. Stop it.** In the pane press **stop**. If the button is grey, the session has already ended. If there is no pane, go on.
+*Should show, within about fifteen seconds:* a last line "== The Claude Code session at the watcher has ended (exit code ...): stopped from the harbour. ==", and in the table the watcher's row says "the game's own". Then look at the Task Manager again and count `claude.exe` and `python.exe`.
+*Should show:* the same two numbers as in step 5, unless you opened or closed something of your own. The harbour itself is one or more of the `python.exe` lines and stays until step 10.
+*Paste back:* the pane's last line, and the two numbers. If there are more than before, wait a minute and count again.
+
+**10. End.** In the harbour press the line **In play** at the top of the page. It opens. Press **end the game**, then **end it, losing what is not saved**. Then go to the terminal and press Ctrl+C.
+*Should show:* the terminal is back at its prompt. *Paste back:* nothing. If something of the session was still running at step 9, say whether it is gone now.
+
+**Not in this first start:** do not start the harbour with `--host`; do not use a tablet; do not leave the clock running and walk away.
+
+## 6. The runs
+
+On the stage, `-p no:cacheprovider -o addopts="" --slow`, with the stand-ins `claude` and `codex` first on the PATH and one in the home folder's `.local/bin`:
+
+- `tests/test_claude_door.py`: 64 passed
+- `tests/test_outside_door.py`: 57 passed
+- `tests/test_token_doors.py`: 72 passed
+- `tests/test_mcp_server.py`: 61 passed
+
+**The mark was not written.**
+
+## Not checked
+
+- Any real program: whether its report names these fields so; whether it lists tools of its own for a server that offers resources, as the game's bridge does (OBSERVED that it offers them), which would refuse the first start; what it writes on its error output.
+- Windows: the job, the stop, the Task Manager's counts, and the browser there.
+- Python 3.11; mine was 3.13. The cloud check's result.
+- In one of my two full walks, a count taken nine seconds after the stop gave one process of the session. It was a bare count, and nothing was there when I looked afterwards. The second walk, listing names, showed none. I cannot explain the first, so step 9 asks for a second count.
