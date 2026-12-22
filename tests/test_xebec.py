@@ -587,3 +587,79 @@ def test_truth_7_1020_7_1021_each_xebec_is_told_her_last_lateen_and_the_order_th
     world.run(120)
     after = world.submit("reduce sail")
     assert after.text == REFUSED + "there is nothing in this ship it applies to.", after.text
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-1022: coming to an anchor, a whole-lateen ship's lateens come in (carried fault 181)
+# ---------------------------------------------------------------------------
+
+# Each committed file with a whole lateen, and what she is told as she rounds to, under her plain
+# sail in 12 knots: her own sails, those that come in and no others
+ROUNDS_TO = {
+    "xebec": "Brail up the foresail and the mainsail.",
+    "merchant-xebec": "Brail up the foresail and the mainsail.",
+    "tartane": "Clew up the topsail; haul down the jib; brail up the mainsail.",
+    "coastguard-tartane": "Clew up the topsail; haul down the jib; brail up the mainsail.",
+    "polacre": "Clew up the main topsail and the mizen topsail; haul down the jib; brail up the "
+    "foresail.",
+    "polacre-of-war": "Clew up the main topsail and the mizen topsail; haul down the jib; brail up "
+    "the foresail.",
+    "brig": "Let go the topsail sheets; clew up; haul down the jib.",  # no whole lateen: as ever
+}
+
+
+@pytest.mark.parametrize("name", sorted(ROUNDS_TO))
+def test_truth_7_1022_coming_to_an_anchor_her_lateens_come_in_as_she_is_told(name):
+    """Truth 7-1022 (carried fault 181, the lead's nudge 306): in Groix road in 12 knots, full and
+    by under plain sail, `come to an anchor`. As she rounds to she is told the sails that come in,
+    and at that tick no sail but her mizen lateen stands; it brings her head to the wind, and she
+    lets go with her way off and her head within three points of the wind; it is brailed up as her
+    cable is veered; and at "Brought up. Stations for furling sail" nothing is set. Each line is
+    read beside her sails, her head and her way. Before, each was told "Let go the topsail sheets;
+    clew up; haul down the jib.", and her lateens, all three of the xebec's, stayed set through the
+    let-go and "Brought up" to the furl's end, some 20 minutes on. A ship with no whole lateen is
+    told what she was."""
+    from freesail import units
+    from tests.test_ports import GROIX_ROAD, world_at
+
+    w = world_at(
+        GROIX_ROAD,
+        ship=f"data/ships/{name}.yaml",
+        heading=292.5,
+        speed=4.0,
+        chart="atlantic-east",
+    )
+    for order in ("call all hands", "set plain sail"):
+        w.submit(order)
+    w.run(660)
+    for order in ("full and by", "trim sails"):
+        w.submit(order)
+    w.run(420)
+    n0 = len(w.log.all())
+    assert w.submit("come to an anchor").kind != "order.rejected"
+    seen: dict[str, tuple[set[str], float, float]] = {}
+    for _ in range(1500):
+        w.tick()
+        for e in w.log.all()[n0:]:
+            if e.kind in ("evolution.step", "ship.anchored"):
+                off = abs(units.relative_bearing(w.ship.dyn.heading, w.wind.direction_from))
+                sails = {sid for sid, sl in w.ship.sails.items() if sl.is_set}
+                way = units.ms_to_knots(w.ship.dyn.u)
+                seen.setdefault(e.text, (sails, math.degrees(off), way))
+        n0 = len(w.log.all())
+        if any(line.startswith("Brought up. Stations") for line in seen):
+            break
+    (told,) = [line for line in seen if "Helm down for" in line]
+    assert told == f"{ROUNDS_TO[name]} Helm down for SW."
+    lateens = {sid for sid, sl in w.ship.sails.items() if sl.cls == "lateen" and not sl.cut_at_mast}
+    assert seen[told][0] & lateens == ({"mizzen.lateen"} if lateens else set())
+    if not lateens:
+        return
+    assert seen[told][0] == {"mizzen.lateen"}
+    (let_go,) = [line for line in seen if " let go in " in line]
+    _, off, way = seen[let_go]
+    assert off <= 34.0 and abs(way) <= 0.5, (off, way)
+    (veered,) = [line for line in seen if line.startswith("Veered to")]
+    assert veered.endswith("; brail up the mizen.") and seen[veered][0] == set()
+    (brought_up,) = [line for line in seen if line.startswith("Brought up. Stations")]
+    assert seen[brought_up][0] == set()

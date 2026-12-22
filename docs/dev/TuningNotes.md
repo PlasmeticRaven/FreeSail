@@ -44881,6 +44881,38 @@ The engine's follow-up speaks from her rig's own facts (nudges 285 to 298). Each
 
 `tests/test_anchor_words.py` conflicted where both sides added: her `xebecs` set in the guard of the whole lateens is kept, with the follow-up's new test after it.
 
+### Coming to an anchor, a whole-lateen ship's lateens come in as she is told (carried fault 181, nudge 306; truth 7-1022, 2026-12-22)
+`ComeToAnchorScript` clewed up square sails, head sails and dipping lugs as she rounded to, and never a whole lateen, and its line was a square rig's for every ship. Now, for a ship that carries a whole lateen (the tartanes, the polacres, the xebecs): each whole lateen is brailed up as she rounds to, but her mizen lateen, kept to bring her head to the wind as a spanker is (Luce 1866 p. 569) and brailed up when the cable is veered; and she is told the sails that come in, by name, and no others. The other ships run the old lines.
+
+Measured: Groix road, wind 225, seed 7, plain sail, full and by, then `come to an anchor`, 21 ships in 12, 20 and 30 knots. **The 45 cases of the 15 ships with no whole lateen are the same, every line, tick, head, way and sail.** The 18 of the six, old then new, at the let-go (seconds from the order, degrees off, knots of way, sails set), and what the anchor came home in 50 minutes:
+
+| Ship, wind | Old | New | Home, old and new |
+|---|---|---|---|
+| The King's xebec, 12 | 348 s, 22, 0.32, 3 set | 322 s, 22, 0.19, 1 | 1.5, 9.4 m |
+| 20 | 333 s, 37, 0.07, 3 | 319 s, 33, 0.28, 1 | 295.8, 36.1 m |
+| 30 | 347 s, 57, 0.18, 3 | 343 s, 62, 0.00, 1 | 137.6, 596.1 m |
+| The merchant xebec, 12 | 323 s, 16, 0.22, 3 | 292 s, 16, 0.16, 1 | 0.7, 7.7 m |
+| 20 | 340 s, 20, 0.33, 3 | 320 s, 21, 0.29, 1 | 12.3, 30.7 m |
+| 30 | **720 s, 45, 4.31, 3** | 349 s, 33, 0.12, 1 | 329.2, 746.0 m |
+| The tartane, 12 | 294 s, 6, 0.23, 2 | 287 s, 1, 0.27, 1 | 10.1, 11.4 m |
+| 20 | 292 s, 10, -0.08, 2 | 286 s, 4, 0.09, 1 | 41.8, 48.1 m |
+| 30 | 321 s, 16, -0.64, 2 | 317 s, 9, -0.11, 1 | 1148, 1413 m |
+| The coastguard tartane, 12 | 298 s, 4, 0.30, 2 | 290 s, 1, 0.33, 1 | 10.1, 11.2 m |
+| 20 | 289 s, 10, 0.27, 2 | 284 s, 5, -0.02, 1 | 43.2, 49.3 m |
+| 30 | 322 s, 15, -0.58, 2 | 318 s, 10, -0.07, 1 | 1230, 1485 m |
+| The polacre, 12 | 309 s, 5, 0.32, 2 | 300 s, 4, 0.34, 1 | 12.5, 13.4 m |
+| 20 | 305 s, 8, 0.08, 2 | 298 s, 6, 0.20, 1 | 50.5, 55.6 m |
+| 30 | 325 s, 17, -0.20, 2 | 321 s, 14, -0.65, 1 | 899, 1198 m |
+| The polacre of war, 12 | 311 s, 7, 0.17, 2 | 302 s, 5, 0.16, 1 | 10.7, 11.6 m |
+| 20 | 303 s, 10, -0.07, 2 | 295 s, 9, 0.02, 1 | 44.4, 49.1 m |
+| 30 | 1,128 s, 44, 0.21, 2 | 851 s, 60, -0.11, 1 | 1320, 1297 m |
+
+The one set at the new let-go is her mizen. From "Veered to ..." nothing is set, where the old stood under her lateens to the furl's end, some 20 minutes on.
+
+**It does not cure the dragging in 30 knots, which is not the lateens'.** There the frigate comes home 1,665 m, the brig 2,309 and the cutter 2,080 with every sail in, old and new alike. A lateen ship set forged up to her anchor and eased the cable, so in 30 knots most of hers come home further with them in. In 20 knots they come home 31 to 56 m, as the frigate's 54 and the brig's 65; the King's xebec, who drove 296 m under her three lateens, now 36.
+
+Left as it was: the order's first line, "All hands, bring ship to anchor! Stand by to take in the light sails.", which every rig is told, and the lugger's words, she carrying no whole lateen.
+
 ## Package 90, the polacre (2026-12-10)
 Her module, `tools/ships/polacre.py`, writes `data/ships/polacre.yaml` (the trader *San Antonio*, sixteen) and `data/ships/polacre-of-war.yaml` (*Angel de la Guarda*, seventy-one), one hull and one rig in two files (Pol-D; her report, `docs/design/Report-Package90-Polacre.md`). Every figure below is measured on her files at seed 7, by the wind on the starboard tack under plain sail, all hands called, unless it says otherwise. Every other ship file stays byte for byte (`python tools/gen_ships.py` into scratch, `cmp`).
 

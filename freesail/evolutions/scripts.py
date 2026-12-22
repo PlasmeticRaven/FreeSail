@@ -12087,6 +12087,34 @@ def too_little_water(ship: Ship, depth_m: float) -> str | None:
     )
 
 
+def _lateens_that_bring_her_to(ship: Ship) -> list[Sail]:
+    """The whole lateens set on her aftermost mast, another mast forward of it: her mizen, kept as
+    she rounds to her anchor to bring her head to the wind, as a ship's spanker is (Luce 1866 p.
+    569) and a lugger's mizen, and brailed up when her cable is veered (carried fault 181)."""
+    masts = [sp for sp in ship.spars.values() if sp.cls == "mast"]
+    if len(masts) < 2:
+        return []
+    aftermost = min(masts, key=lambda m: m.x_m)
+    return [sl for sl in whole_lateens(ship) if ship.mast_of(sl) is aftermost]
+
+
+def _clew_up_words(ship: Ship, sails: list[Sail]) -> str:
+    """What is taken in as she rounds to her anchor, in her rig's own words. A ship that carries
+    no whole lateen: Luce's words, as they always were. One that does (the tartane, the polacre,
+    the xebec) is told the sails that come in, and no others: her square sails clewed up, her head
+    sails hauled down, her lateens brailed up (carried fault 181; before, she was told of topsail
+    sheets and a jib whatever she carried, and every lateen stayed set to the furl)."""
+    if not any(is_whole_lateen(sl) for sl in ship.sails.values()):
+        return "Let go the topsail sheets; clew up; haul down the jib."
+    told = [
+        ("clew up", [sl for sl in sails if sl.cls == "square"]),
+        ("haul down", [sl for sl in sails if sl.cls == "jibheaded"]),
+        ("brail up", [sl for sl in sails if is_whole_lateen(sl)]),
+    ]
+    words = "; ".join(f"{do} {sails_listed(ship, these)}" for do, these in told if these)
+    return f"{_cap(words)}." if words else ""
+
+
 class ComeToAnchorScript(_AnchorScript):
     """Come to an anchor as Luce has it (data/evolutions/come_to_anchor.yaml).
 
@@ -12170,12 +12198,13 @@ class ComeToAnchorScript(_AnchorScript):
             for sl in ship.sails.values()
             if sl.is_set and (sl.cls == "studding" or _is_upper_square(ship, sl))
         ]
-        for sl in light:
+        taken = light + [sl for sl in lowest_square_sails(ship) if sl.is_set]
+        for sl in taken:
             sl.state = SailState.IN_THE_GEAR
-        for sl in lowest_square_sails(ship):
-            if sl.is_set:
-                sl.state = SailState.IN_THE_GEAR
-        if light or any(True for _ in lowest_square_sails(ship)):
+        if any(is_whole_lateen(sl) for sl in ship.sails.values()):
+            if taken:  # her square sails by name (carried fault 181): she has no studding sails
+                self.note(f"Haul taut! Clew up {sails_listed(ship, taken)}.")
+        elif light or any(True for _ in lowest_square_sails(ship)):
             self.note("Haul taut! In studding sails, royals and topgallants; up courses.")
 
     def _stand_back(self, short: str) -> bool:
@@ -12204,8 +12233,12 @@ class ComeToAnchorScript(_AnchorScript):
         dyn.helm_mode = HelmMode.HEADING
         dyn.target_heading = self._bearing_to_decided()
         dyn.steady = False
+        home = "Sheet home again; stand back"
+        if any(is_whole_lateen(sl) for sl in ship.sails.values()):  # carried fault 181
+            again = f"Set {sails_listed(ship, set_again)} again; " if set_again else ""
+            home = _cap(f"{again}stand back")
         self.note(
-            f"Belay the anchor: {short}. Sheet home again; stand back for "
+            f"Belay the anchor: {short}. {home} for "
             f"{_depth_words(self.decided_depth)}, where the lead called the ground good."
         )
         return True
@@ -12241,10 +12274,12 @@ class ComeToAnchorScript(_AnchorScript):
             dyn.helm_mode = HelmMode.HEADING
             dyn.target_heading = self.heading_target
             dyn.steady = False
-            self.note(
-                f"The lead calls {_depth_words(depth)}. Clew up; haul down the jib. Helm down for "
-                f"{units.point_name(self.heading_target)}."
-            )
+            told = "Clew up; haul down the jib."
+            if any(is_whole_lateen(sl) for sl in ship.sails.values()):  # carried fault 181
+                again = [ship.sails[sid] for sid in self.rounded_in if sid in ship.sails]
+                told = _clew_up_words(ship, again)
+            helm = f"{told} Helm down for {units.point_name(self.heading_target)}.".lstrip()
+            self.note(f"The lead calls {_depth_words(depth)}. {helm}")
             return
         ship.dyn.target_heading = math.atan2(dx, dy) % (2.0 * math.pi)
         if self.phase_t >= STAND_BACK_TIMEOUT_S:
@@ -12293,23 +12328,24 @@ class ComeToAnchorScript(_AnchorScript):
                 # the topsails clewed up and the jib hauled down as she comes to; the
                 # spanker kept to bring her up (Luce p. 569); a lugger's dipping lugs lowered,
                 # her mizen kept (package 43b); a settee in its gear too, which for it is
-                # clewed up with its yard aloft (package 75; Ext §5.8)
+                # clewed up with its yard aloft (package 75; Ext §5.8); a whole lateen brailed
+                # up, the mizen lateen kept to bring her to (carried fault 181)
+                kept = _lateens_that_bring_her_to(ship)
                 rounded_in = []
                 for sl in ship.sails.values():
                     if sl.is_set and (
                         sl.cls == "square"
                         or sl.cls == "jibheaded"
                         or (sl.cls == "lug" and (sl.dipping or bool(sl.sheeted_to)))
+                        or (is_whole_lateen(sl) and sl not in kept)
                     ):
                         sl.state = SailState.IN_THE_GEAR
                         rounded_in.append(sl.id)
                 self.rounded_in = tuple(rounded_in)
                 # the sail work waiting for hands finds no sail now
                 _belay_held_work(ship, "she is coming to her anchor")
-                self.note(
-                    f"Let go the topsail sheets; clew up; haul down the jib. Helm down for "
-                    f"{units.point_name(self.heading_target)}."
-                )
+                told = _clew_up_words(ship, [ship.sails[sid] for sid in rounded_in])
+                self.note(f"{told} Helm down for {units.point_name(self.heading_target)}.".lstrip())
             return
         if self.phase == "round_to":
             depth = _water_depth(ship)
@@ -12355,10 +12391,13 @@ class ComeToAnchorScript(_AnchorScript):
                 self.phase = "brought_up"
                 self.phase_t = 0.0
                 drivers = after_gaff_sails(ship)
-                for sl in drivers:
+                lateens = _lateens_that_bring_her_to(ship)
+                for sl in drivers + lateens:
                     if sl.is_set:
                         sl.state = SailState.IN_THE_GEAR
                 driver = driver_words(ship, drivers)
+                if lateens and not drivers:
+                    driver = sails_listed(ship, lateens)
                 brail = f"; brail up {driver}" if driver else ""
                 if not drivers and any(sl.settee for sl in after_gaff_sails_all(ship)):
                     # a settee, her after sail, was clewed up aloft with the square sails as
