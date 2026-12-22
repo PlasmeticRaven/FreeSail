@@ -762,3 +762,22 @@ It is one hash with the demonstrations' five, pushed once. Its report will be in
 | Ifremer | "Ifremer and Figaro Nautisme (the Fromveur's stream)" | "Ifremer (the Fromveur's stream and, through the park's report named below, the way the flood runs in the Rade de Brest), Figaro Nautisme (the Fromveur's stream)" |
 
 The Rade's rate is the park's own, and only the way of its flood is from the study of 1996 that the report cites. So the tab says which. If I hear nothing before the push, they go in as they stand here.
+
+## 2026-12-22, after nudge 395: `dee957eb`, the follow-up, is named; its check is green on both systems
+
+**`dee957eb4ee59fbfbb6ebb74c41ca31224a140d4` is named,** for the demonstrations' five points and the credits' five. Nothing in it waits on me. I write it here and not in `Report-Demonstrations.md`, because nudge 395 asks that nothing more be pushed to `claude/pkg-90-demonstrations-follow`. That branch still ends at `cef622a8`, which is `dee957eb` and its report.
+
+Run 51082342965 (checks 2381), each job read:
+
+| System | Shard 0 | Shard 1 | Shard 2 |
+|---|---|---|---|
+| Linux | 3,363 passed, 15 skipped | 4,470 passed, 16 skipped | 3,293 passed, 7 skipped, 1 expected failure |
+| Windows | 3,362 passed, 16 skipped | 4,470 passed, 16 skipped | 3,291 passed, 9 skipped, 1 expected failure |
+
+**Every skip is of a known kind:** no browser on the runner, the hulls' base commit not in the clone, and on Windows the downloads' launcher, which is bash.
+
+**The browser tests ran here with Chromium, none skipped:** the harbour's and the page keys' among the 209 in the follow-up's report, and today the fast tier's 8 of `test_ship_gl.py`, which that report didn't have. I didn't run that file's 38 slow ones, as nothing the follow-up changes is in the ship's view.
+
+**The downloads' run (51082313773, number 136) isn't finished, and nothing in it has failed.** Both downloads are built, with the changed `tools/bundle.py`, and the smoke tests on Windows and on a Mac with Intel passed. The one on a Mac with Apple silicon has waited for a machine since 14:54 UTC, as `efe5e437`'s did until GitHub gave up. So neither hash has a smoke test on that kind of Mac.
+
+**The reader's verdict: I've read it, and agree with S1.** The comment over `WEB_ADDRESS` claims more than the test sees. For after the gate I'd do M1's mend, and S1's wider pattern with the comment put right, in one commit with the page's own rule against loads from elsewhere. I've changed nothing for them now.
