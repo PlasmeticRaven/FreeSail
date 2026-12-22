@@ -81,3 +81,28 @@ It now holds two kinds of mark, a region's and a passage's, and each file's line
 - **The fast tier: 166 passed,** the same files as before, **and 128 more** in the seven files that name the regatta, since a regatta course and two of its situations start from this scenario. Their slow tests were not run here: read as data, every scenario is the same as on the trunk, and no `.orders` file is changed.
 - None was skipped or failed. Lint and format are clean over the whole tree.
 - A trial merge with the credits' hash, c5a5875c, has no conflict.
+
+## 2026-12-22, last: `4db8d559` is named; every check on it is green
+
+**The hash is `4db8d5598acc7bdb39e85dfa9a4fa8566aa74195`, on `claude/pkg-90-demonstrations`.** Nothing but this report has changed on the branch since.
+
+**The fast tier, both systems (run 50969662842), every job read:**
+
+| Job | Passed | Skipped | Failed |
+|---|---|---|---|
+| Linux, shard 0 (with lint and format, clean) | 3,239 | 15 | 0 |
+| Linux, shard 1 | 4,500 | 15 | 0 |
+| Linux, shard 2 | 3,348 | 8 | 0 |
+| Windows, shard 0 | 3,238 | 16 | 0 |
+| Windows, shard 1 | 4,499 | 16 | 0 |
+| Windows, shard 2 | 3,347 | 9 | 0 |
+
+Shard 0 has one expected failure on each system, and so has the credits' hash. The skips are of three kinds:
+
+- **No browser in the cloud:** 30 on each system, in `test_harbour`, `test_page_keys` and `test_ship_gl`. All three files ran here with Chromium on this same hash, both tiers, and nothing was skipped: the first two among the 83 above, and `test_ship_gl` since then (46 passed).
+- **An old commit the cloud's checkout lacks:** 8 on each system, in the hull tests.
+- **"The trial's launcher is bash":** 3 on Windows alone, in `test_downloads`. They passed on Linux.
+
+**The slow tests not run** are the 12 left out of the first six files and the 75 left out of the seven that name the regatta, for the reason given above: every scenario reads the same as data, and no `.orders` file is changed.
+
+**The trunk** is 13 commits past the one merged here (now at 641713fd). They are documents only, and a trial merge has no conflict, so I didn't push again. A trial merge with the credits' hash, `c5a5875c`, has none either, so the two can go in either order.
