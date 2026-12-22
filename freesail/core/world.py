@@ -117,7 +117,7 @@ def _hull_ship_name(hull: Any) -> str:
     return str(getattr(getattr(hull, "ship", None), "name", "") or "")
 
 
-def log_checks(log: Any, end: int) -> dict[str, Any]:
+def log_checks(log: Any, end: int, whole: bool = True) -> dict[str, Any]:
     """What a save keeps of a log for a load to check its replay by (package 138), in one
     reading of it: `log_end`, its count of lines and its digest at the save's tick (the
     running digest's, as `Log.digest` gives it); `log_marks`, at every `LOG_MARK_EVERY`
@@ -132,7 +132,11 @@ def log_checks(log: Any, end: int) -> dict[str, Any]:
     of the line the player reads: a replay can part by these marks before any line the player
     sees differs, and a long day's last figures, which can differ from one system to another
     (carried faults 74 and 77), part it by them too (package 138, its third pass: the loader
-    says so as a parting, with the system the save was made on where it is another)."""
+    says so as a parting, with the system the save was made on where it is another).
+
+    Where the save is made in the middle of the World's second (not `whole`), the log may have
+    more lines of it to come, which a replay writes: it is held to the lines it has, by a mark at
+    the last of them, and has no `log_end`."""
     import hashlib
     import json
 
@@ -157,6 +161,10 @@ def log_checks(log: Any, end: int) -> dict[str, Any]:
     while due < end:
         ticks.append([due, n, h.hexdigest()[:16]])
         due += LOG_TICK_EVERY
+    if not whole:
+        if n % LOG_MARK_EVERY:
+            marks.append([n, int(e.tick), h.hexdigest()[:16]])
+        return {"log_marks": marks, "log_ticks": ticks}
     return {
         "log_end": {"lines": n, "digest": h.hexdigest()},
         "log_marks": marks,
@@ -2668,6 +2676,19 @@ class World:
             self._tick_weather()
 
     def tick(self) -> None:
+        """Advance the world by one game second (`_a_second`). While the followed hull's second
+        goes on, another hull's within it, the World says so: a save made then finds it half
+        done (`core.replay.save_and_say`)."""
+        if not self.is_followed:
+            self._a_second()
+            return
+        self.__dict__["_in_a_second"] = True
+        try:
+            self._a_second()
+        finally:
+            self.__dict__.pop("_in_a_second", None)
+
+    def _a_second(self) -> None:
         """Advance the world by one game second: the shared parts for the followed hull
         (the clock, the world orders, the far bodies and the other hulls' ticks within them,
         the ports' jobs, the seats' budgets), and the hull's own for whichever hull is
@@ -3022,7 +3043,7 @@ class World:
             # the log at the save's tick, which a load checks its replay against, and the
             # system the game was played on (package 138: a long day's last hours can sail
             # otherwise on another system, and the loader says so where a replay parts)
-            **log_checks(self.log, self.clock.tick),
+            **log_checks(self.log, self.clock.tick, not self.__dict__.get("_in_a_second")),
             "system": system_stamp(),
         }
 
@@ -3063,7 +3084,7 @@ class World:
                     "standing_orders": standing.book.save() if standing is not None else {},
                     "stations": stations.to_dict() if stations is not None else {},
                     # package 138, as the World's
-                    **log_checks(hull.log, self.clock.tick),
+                    **log_checks(hull.log, self.clock.tick, not self.__dict__.get("_in_a_second")),
                 }
             )
         return out
@@ -3082,7 +3103,13 @@ class World:
             if log is None:
                 continue  # an empty log too: her replay's lines are checked against none
             named = {"name": n} if (n := _hull_ship_name(hull)) else {}
-            out.append({"id": str(hid), **named, **log_checks(log, self.clock.tick)})
+            out.append(
+                {
+                    "id": str(hid),
+                    **named,
+                    **log_checks(log, self.clock.tick, not self.__dict__.get("_in_a_second")),
+                }
+            )
         return out
 
     def _director_block(self) -> dict[str, Any]:

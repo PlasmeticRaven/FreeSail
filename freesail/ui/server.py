@@ -785,11 +785,13 @@ class Driver:
             target.parent.mkdir(parents=True, exist_ok=True)
             p, alone = replay_mod.save_and_say(self.world, target)
         except OSError as e:
+            why = str(e.strerror or e)
             return self.world.record_driver(
                 "routine",
                 "driver.refused",
-                f"Could not write {shown_place(target)}: {e.strerror or e}.",
-                data={"path": path},
+                f"Could not write {shown_place(target)}.",
+                # why, beside the line and not in it (below)
+                data={"path": path, "alone": f"{why[:1].upper()}{why[1:]}."},
             )
         # the digest of the log the save holds (this line comes after it), so a replay of
         # the file can be checked against it (spec M4 §21)

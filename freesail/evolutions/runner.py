@@ -466,6 +466,18 @@ QUARTERS_OWN = frozenset({"clear_for_action", "cast_loose_guns", "secure_guns"})
 KEEP_THEIR_STATIONS = frozenset({"helm", "powder", "carpenter", "surgeon"})
 
 
+# What a step that cannot be read or applied may raise: its work ends, said, and the second goes
+# on. The last three are a crafted step's (the lead's reader's), and no file's of the game.
+NOT_TO_BE_DONE = (
+    expr.ExpressionError,
+    TypeError,
+    ValueError,
+    AttributeError,
+    KeyError,
+    RecursionError,
+)
+
+
 def _by_order(inst: Instance) -> float:
     return inst.order
 
@@ -1123,7 +1135,7 @@ class Runner:
             names["line"] = subject
 
         def wrecked(x: Any) -> bool:
-            if x is None:
+            if x is None or isinstance(x, str):  # nothing, or a word that names no part
                 return False
             if isinstance(x, Sail):
                 return x.wrecked or wrecked(ship.spar_chain(x))
@@ -1237,7 +1249,7 @@ class Runner:
         for cond in conditions:
             try:
                 ok = expr.evaluate(cond.tree, env)
-            except expr.ExpressionError as e:
+            except NOT_TO_BE_DONE as e:
                 return f"{inst.evo.id}: the check '{cond.text}' could not be read ({e})"
             if not ok:
                 inst.done_already = cond.done
@@ -1280,7 +1292,7 @@ class Runner:
             for obj_tree, _attr, _value in list(step.sets.values()) + list(step.ramp.values()):
                 try:
                     obj = expr.evaluate(obj_tree, env)
-                except expr.ExpressionError:
+                except NOT_TO_BE_DONE:
                     continue
                 pid = getattr(obj, "id", None)
                 if isinstance(pid, str):
@@ -1759,7 +1771,7 @@ class Runner:
                     expr.of_a_ship(obj, attr)
                     inst.ramp_start[key] = float(getattr(obj, attr))
                     inst.ramp_target[key] = float(expr.evaluate(value_tree, env))
-            except (expr.ExpressionError, TypeError, ValueError) as e:
+            except NOT_TO_BE_DONE as e:
                 self._fail(ship, inst, f"the step '{step.do}' could not be read ({e})")
                 return
             if step.duration_s <= 0:
@@ -1779,7 +1791,7 @@ class Runner:
             inst.progress = 1.0
         try:
             self._apply_ramp(ship, inst, inst.progress)
-        except expr.ExpressionError as e:
+        except NOT_TO_BE_DONE as e:
             self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
             return
         if inst.progress >= 1.0:
@@ -1814,7 +1826,7 @@ class Runner:
                     yard_trim.set_sheet_angle(ship, obj, float(value))
                     continue
                 _assign(obj, attr, value)
-        except (expr.ExpressionError, TypeError, ValueError) as e:
+        except NOT_TO_BE_DONE as e:
             self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
             return
         if step.log:
@@ -2254,7 +2266,7 @@ class Runner:
             try:
                 if expr.evaluate(step.condition, env):
                     return True
-            except expr.ExpressionError:
+            except NOT_TO_BE_DONE:
                 return True
         return False
 
@@ -3148,7 +3160,7 @@ class Runner:
                     if expr.evaluate(s.condition, env):
                         taken.add(s.instead_of)
                         continue
-                except expr.ExpressionError:
+                except NOT_TO_BE_DONE:
                     pass
                 taken.add(s.do)
         later = sum(s.duration_s for s in rest if s.do not in taken)

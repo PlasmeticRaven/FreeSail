@@ -18,7 +18,7 @@ from freesail.core import replay
 from tests.test_crews import hove_to_world
 
 
-def _game(aboard: str):
+def _game(aboard: str, every: int = 300):
     """The frigate and a brig, crewed; an officer who writes a note a turn aboard one of them."""
     w = hove_to_world()
     w.world_order(
@@ -32,7 +32,9 @@ def _game(aboard: str):
         return Reply() if "tool_results" in last else Reply(calls=(call("journal", note="Well."),))
 
     h = Harness(
-        hull, officer(SamplingPolicy.in_lockstep(300, "urgent"), world=hull), Fake([act], loop=True)
+        hull,
+        officer(SamplingPolicy.in_lockstep(every, "urgent"), world=hull),
+        Fake([act], loop=True),
     )
     h.model_name, h.door = "the fake", "runner"
     h.start()
@@ -104,28 +106,110 @@ def test_truth_7_998_a_stations_own_save_loads_from_its_checkpoint_and_sails_on(
         back.tick()
 
 
-@pytest.mark.parametrize("aboard", ["the frigate", "the brig"])
-def test_truth_7_998_a_station_that_stands_down_in_its_own_turn_leaves_a_save_that_loads(
-    aboard, tmp_path
-):
-    """Its turn comes within its ship's own tick, with her the ship the World reads. The game was
-    saved so: the digest the door told was her log's, the file was named by her seed, and the
-    checkpoint, with her log's digest for the game's, was refused at the load."""
+def _desk(folder, said):
     from freesail.agents import remote
 
-    w, h = _game(aboard)
+    desk = SimpleNamespace(saves_dir=folder, say=said.append)
+    return remote.Desk._saver(desk, SimpleNamespace(saves=[]))
+
+
+HOUR = 3600
+STANDS_DOWN = Reply(calls=(call("stand_down", note="Off."),))
+
+
+@pytest.mark.parametrize("followed", ["the frigate", "the brig"])
+@pytest.mark.parametrize("aboard", ["the frigate", "the brig"])
+def test_truth_7_998_a_station_that_stands_down_in_its_own_turn_leaves_the_game_played(
+    aboard, followed, tmp_path
+):
+    """Its turn comes within its ship's own tick, in the middle of the World's second: here at
+    eleven of the forenoon, with six bells still to strike and the log to heave aboard the other
+    ship. A checkpoint of that began at the next second without them, and at noon the account was
+    eight cables out. The save has none, and says so; replayed, it is the game played. The digest
+    the door tells and the file's name are the game's, whichever ship is followed."""
+    w, h = _game(aboard, every=HOUR - 61)  # her turn falls on the hour
+    if followed == "the brig":
+        w.follow("X")
+        assert w.own is w.vessels.find("X").crew.own
     said = []
-    desk = SimpleNamespace(saves_dir=tmp_path, say=said.append)
-    h.save_fn = remote.Desk._saver(desk, SimpleNamespace(saves=[]))
-    h.model = Fake([Reply(calls=(call("stand_down", note="Off."),))], loop=True)
-    w.run(400)
+    h.save_fn = _desk(tmp_path, said)
+
+    def act(last, turns):
+        if "tool_results" in last:
+            return Reply()
+        return STANDS_DOWN if w.clock.tick >= HOUR else Reply(calls=(call("journal", note="W."),))
+
+    h.model = Fake([act], loop=True)
+    w.run(HOUR + 60 - w.clock.tick)
+    assert h.agent.released and h.agent.released_tick == HOUR, h.agent.words()
+    (game,) = tmp_path.iterdir()  # and no checkpoint
+    assert game.name == f"freesail-seed7-tick{HOUR}.json"
+    assert said[0].endswith(
+        "It was made in the middle of a second and has no checkpoint, so it will be slower to load."
+    )
+    back, report = replay.load_report(game, ship_factory)
+    assert report.how == "replay"
+    assert not any("parted" in t or "differ" in t for t in report.words), report.words
+    for world in (w, back):
+        world.run(HOUR + 1800 - world.clock.tick)
+    for hid, hull in w.hulls.items():
+        play = [(e.tick, e.kind, e.text) for e in hull.log]
+        assert [(e.tick, e.kind, e.text) for e in back.hulls[hid].log] == play, hid
+    bells = [e for e in back.hulls["the ship"].log if e.kind == "clock.bell" and e.tick == HOUR]
+    assert bells and "bells" in bells[0].text
+
+
+@pytest.mark.parametrize("how", ["in its own turn", "by a door, between two ticks"])
+def test_truth_7_998_a_station_stood_down_and_loaded_is_taken_again(how, tmp_path, monkeypatch):
+    """The save is made while the reply that stands it down is being taken, and the checkpoint
+    kept the mark of that: loaded, the station's next model was asked for nothing, ever."""
+    from freesail.agents import remote
+
+    w, h = _game("the frigate")
+    said = []
+    h.save_fn = _desk(tmp_path, said)
+    if how == "in its own turn":
+        # as a game this build would not replay unasked, whose one road is its checkpoint
+        monkeypatch.setattr(replay, "_replays", lambda *_a, **_k: False)
+        h.model = Fake([STANDS_DOWN], loop=True)
+        w.run(400)
+    else:
+        h.model = remote.RemoteModel()
+        w.run(400)
+        assert h.open_sample is not None
+        h.deliver(STANDS_DOWN)
     assert h.agent.released
     (game,) = tmp_path.glob("*.json")
-    assert game.name.startswith("freesail-seed7-tick")
     back, report = replay.load_report(game, ship_factory)
     assert report.how == "checkpoint", report.checkpoint
-    assert back.log.digest()[:16] in said[0]
-    back.run(w.clock.tick - back.clock.tick)
-    for hid, hull in w.hulls.items():
-        assert back.hulls[hid].log.digest() == hull.log.digest(), hid
-        assert back.hulls[hid].ship.dyn.heading == hull.ship.dyn.heading
+    asked = []
+    for world in (w, back):
+        world.run(w.clock.tick - world.clock.tick)
+        signals = []
+        model = remote.RemoteModel(lambda signals=signals: signals.append(1))
+        again = world.agents["officer of the watch"]
+        again.reseat(model, identity="another", door="runner")
+        for _ in range(4):
+            world.run(300)
+            if again.open_sample is not None:
+                again.deliver(Reply())
+        asked.append((model.asked, len(signals)))
+    assert asked[0] == asked[1] and asked[0][1] >= 4, asked
+
+
+@pytest.mark.parametrize("aboard", ["the frigate", "the brig"])
+def test_truth_7_998_a_save_in_a_second_keeps_its_checkpoint_where_it_has_no_other_road(
+    aboard, tmp_path, monkeypatch
+):
+    """A game this build would not replay unasked has nothing but its checkpoint: it is written,
+    and loads, whichever ship the station is aboard."""
+    monkeypatch.setattr(replay, "_replays", lambda *_a, **_k: False)
+    w, h = _game(aboard)
+    said = []
+    h.save_fn = _desk(tmp_path, said)
+    h.model = Fake([STANDS_DOWN], loop=True)
+    w.run(400)
+    (game,) = tmp_path.glob("*.json")
+    back, report = replay.load_report(game, ship_factory)
+    assert report.how == "checkpoint", report.checkpoint
+    assert back.log.digest()[:16] in said[0] and "second" not in said[0]
