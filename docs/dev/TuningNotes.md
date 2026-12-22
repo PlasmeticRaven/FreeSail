@@ -48731,9 +48731,10 @@ Her lateens' sheets stood at 47° to 54° under the old trim and stand at 23° n
 | Ship | Kept on a course | Kept full and by |
 |---|---|---|
 | no whole lateen, a square sail set on a head yard | `box her off` | the watch boxes her off itself, as before |
-| the same, with yards on her foremost mast alone (the cutter, the schooners) and no work on her sails in hand | `trim for close hauled` and then `full and by` | the same |
+| the same, with yards on her foremost mast alone (the cutter, the schooners) and no work on her sails in hand | `trim for close hauled` and then `full and by`, which "may fill her, but are not sure to" | the watch boxes her off itself |
 | no whole lateen, no square sail set forward | nothing is said | as before |
 | whole lateens and a yard (tartanes, polacres) | `wear ship` | tartanes `wear ship`, polacres `trim sails` |
+| the same ships with every lateen in, a square sail set | `wear ship` | the watch boxes her off itself |
 | the tartanes, the wind before their beam and their jib's sheet still eased 55° or more, as it was set | `trim sails` | `wear ship` |
 | lateens alone (the xebecs) | `trim for close hauled` and then `full and by` | `wear ship` |
 | the xebecs with no lateen standing on the foremost mast | what must come in, then `scud` (`out_of_irons`) | the same |
@@ -48768,6 +48769,21 @@ The merchant xebec, twenty minutes watched:
 | on a course, the wind come 3 to 7 points ahead | 14 | 5 (5) | 11 (0) | **14** (14) |
 
 `trim sails` alone fills her every time as she makes sail, and on her course she then comes up again: in the gale by the watch it left 1 of 6 under way.
+
+**Two promises the line could not keep** (X-9's first reader; `_serves_her_astern`). "Served" is 1.5 kn reached within twenty minutes; in brackets, those under way at the end. Seeds 37 and 11, both tacks, the wind come 4 to 8 points ahead of a ship on a course.
+
+| Told from | Roads told | `wear ship` | `box her off` | `trim for close hauled`, `full and by` | Left alone |
+|---|---|---|---|---|---|
+| the two polacres, both lateens in, 8 to 18 kn | 64 of 120 | **63** (64) | 40 (64) | 34 (48) | 11 (11) |
+| the polacre under topsail and jib, 8 and 12 kn | 35 of 40 | **35** (35) | 14 (35) | 12 (29) | 2 (2) |
+| the tartane, both lateens in, 8 and 15 kn | 20 of 40 | **20** (20) | 10 (20) | 15 (20) | 11 (6) |
+| the topsail schooner, 6 to 10 kn | 55 of 60 | 26 (26) | 32 (49) | 52 (48) | 5 (8) |
+| the same, 15 kn | 19 of 20 | 7 (7) | 19 (19) | 17 (7) | 1 (1) |
+| the cutter, 6 to 10 kn | 42 of 60 | 10 (10) | 34 (42) | 23 (22) | 0 (2) |
+| the same, 15 kn | 12 of 20 | 0 | 6 (9) | 12 (12) | 0 |
+
+- **A ship of lateens goes by her rig.** Only the lateens SET were counted, so the polacres with both in were told, as square-rigged ships, "'box her off' fills her", and the tartane "'trim for close hauled' and then 'full and by' fill her". Now each is told "'wear ship' fills her", as with one lateen standing. Kept full and by, and with no square sail set, nothing is said, as before.
+- **The schooners and the cutter are promised nothing.** Old: "'trim for close hauled' and then 'full and by' fill her." New: "'trim for close hauled' and then 'full and by' may fill her, but are not sure to." It is said so in every wind and not below some wind, for in 15 kn too the two left the schooner without way at the end on 12 roads of 19, and a limit would be crossed by a gust. The orders are still named, since left alone she was under way at the end on 11 roads of 128. `box her off` left more of them under way at the end (119 of 128 against 89) and made a knot and a half on fewer (91 against 104): which of the two should be named is not settled here.
 
 **The line followed, on seeds not measured before.** `set plain sail` from bare poles, 12, 18 and 25 kn, seeds 3 and 4, both tacks, by the watch and by all hands, twenty-four roads a ship. Each order typed as the line names it, twenty minutes watched; none was refused.
 
