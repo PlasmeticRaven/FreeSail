@@ -537,6 +537,11 @@ known:
   reason: the mark's position stands off the grid's shore, beyond its reach of a cell or a cable (a draft position, or a point the grid smooths)
   owner: package 79d
   most: 1
+- key: g-afloat:eddystone
+  place: 50°11.0′N 4°15.7′W
+  reason: 'the Eddystone rocks are water in the grid and no rock feature stands under the light: a ship may sail through the lighthouse (tried in package 147, step 2b-ii, and taken out: as land it sent every ship for Plymouth round by the Lizard, and as a rock by the light''s own feature it put a ship asleep about on her way east, who never came back to her course; it waits for the planner to keep off it and for her guard to bring her back)'
+  owner: package 32
+  most: 1
 - key: g-afloat:espalmador-tower
   place: 38°47.6′N 1°25.6′E
   reason: the tower's islet (or point) of Espalmador is water in the grid
@@ -551,6 +556,11 @@ known:
   place: 43°06.2′N 5°55.7′E
   reason: the Great Tower's point at Toulon is water in the grid, three cables off
   owner: package 79d
+  most: 1
+- key: g-afloat:longships-light
+  place: 50°04.0′N 5°44.9′W
+  reason: the Longships rocks are water in the grid and no rock feature stands under the light (see g-afloat:eddystone)
+  owner: package 32
   most: 1
 - key: g-afloat:marseille-light
   place: 43°17.7′N 5°21.8′E
@@ -622,9 +632,19 @@ known:
   reason: 'the mark stands in the sea three cables off the grid''s shore (see g-afloat:cape-palos), and nothing under it stands above the tide; mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
   owner: package 147
   most: 1
+- key: g-drowned:eddystone
+  place: 50°11.0′N 4°15.7′W
+  reason: 'nothing stands above the tide under the light, by check (g)''s new part (see g-afloat:eddystone)'
+  owner: package 147
+  most: 1
 - key: g-drowned:ile-plane
   place: 35°46.2′N 0°54.2′W
   reason: 'the islet is under the tide in the grid (0.1 m), and the feature is not given as one the grid lacks: a ship may sail over it; mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+  most: 1
+- key: g-drowned:longships-light
+  place: 50°04.0′N 5°44.9′W
+  reason: 'nothing stands above the tide under the light, by check (g)''s new part (see g-afloat:eddystone)'
   owner: package 147
   most: 1
 - key: g-drowned:mers-el-kebir-linterna

@@ -396,10 +396,11 @@ for a river or have drowned the hills.
   for the shores opens the hills by 45 m, so **an islet narrower than ninety metres is not
   found by it**: name it as a body. A body outside every harbour says `level: 2`. What the land
   model has not either is a `kind: land` patch by a harbour (the castle of the Taureau), and in the
-  open sea a feature's own ground: an islet, or a light for the rock it stands on, with
-  `grid_lacks: true` (below). Land given to the grid is a shore to the captains' planner, which keeps
-  three miles off it: read a table of passages, old beside new, after any such patch (the
-  Eddystone as land sent every ship for Plymouth round by the Lizard, and no test saw it).
+  open sea an islet's own ground by its feature, `grid_lacks: true` (below). **Ground given in a
+  fairway moves ships.** Land is a shore to the captains' planner, which keeps three miles off it;
+  a rock is a danger to a ship's guard, which puts her about for one the planner let her line pass
+  a cable from. So after any such ground read a table of passages, old beside new, and sail truth
+  7-200 (the Eddystone was tried both ways in package 147 and taken out both times).
 - **The marks stand on ground.** An islet, a headland, a castle or a lighthouse whose source
   has it above the highest tide can be sailed over where the grid has it as water: the
   audit's check (g) finds each one in a region whose land has its heights (`g-drowned`), and truth 7-1087

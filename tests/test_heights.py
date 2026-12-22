@@ -1425,7 +1425,7 @@ CW_PORTS = {
     "plymouth": ({"south": 50.28, "north": 50.42, "west": -4.28, "east": -4.05}, 234_234),
     "brest": ({"south": 48.25, "north": 48.42, "west": -4.85, "east": -4.40}, 430_540),
     "st-marys": ({"south": 49.85, "north": 49.99, "west": -6.42, "east": -6.22}, 21_123),
-    "roscoff": ({"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78}, 513_050),
+    "roscoff": ({"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78}, 513_054),
     "dartmouth": ({"south": 50.30, "north": 50.50, "west": -3.66, "east": -3.42}, 308_827),
 }
 
@@ -1459,10 +1459,10 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
     spec = manifest["regions"][CW]["heights"]
     piece = spec["pieces"][CW]
     assert piece["layers"] == ["2"] and piece["box"] == CW_BOUNDS
-    # 4,123,659 bytes since package 147's step 2b-ii (rivers cut, made ground back to water);
+    # 4,123,680 bytes since package 147's step 2b-ii (rivers cut, made ground back to water);
     # 4,123,471 since step 4 (the fill raised: more low land above the tide), 4,106,676 since
     # 2b-i's seam mend, 4,106,681 before
-    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_123_659
+    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_123_680
     layer = [x for x in cw.heights if x.key == "2"][0]
     top = bh.highest_tide_grid(CW_BOUNDS)
     n = HEIGHT_TILE_CELLS
@@ -1485,9 +1485,9 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
         assert (want == got).all(), (t["name"], int((want != got).sum()))
         held += int(got.sum())
         above += int(want.sum())
-    # 3,392,657 since package 147's step 2b-ii; 3,392,903 since step 4 (the fill raised: more
+    # 3,392,661 since package 147's step 2b-ii; 3,392,903 since step 4 (the fill raised: more
     # low land above the tide), 3,374,741 before
-    assert held == above == piece["figures"]["2"]["held"] == 3_392_657
+    assert held == above == piece["figures"]["2"]["held"] == 3_392_661
 
 
 def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at_one_second(
@@ -1504,10 +1504,10 @@ def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at
     assert {k: (v["box"], v["layers"]) for k, v in pieces.items()} == {
         k: (box, ["1s"]) for k, (box, _) in CW_PORTS.items()
     }
-    # 2,248,461 bytes since package 147's step 2b-ii (the ports' high shores held, their rivers
+    # 2,248,468 bytes since package 147's step 2b-ii (the ports' high shores held, their rivers
     # cut); 2,237,599 since step 4 (the fill raised: more low land above the tide), 2,212,270
     # since 2b-i (the marks' ground held, the seam mended), 2,206,067 before
-    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_248_461
+    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_248_468
     layer = [x for x in cw.heights if x.key == "1s"][0]
     rng = np.random.default_rng(970)
     for name, (box, held) in CW_PORTS.items():
@@ -1839,7 +1839,7 @@ WORKS_BY_VALUE = {
         {"area": (739, 25.325), "ring": (4778, 31.639)},
         27.045,
     ),
-    "bloscon-terminal": ("roscoff", {"area": (209, 17.789), "ring": (6242, 25.172)}, 18.208),
+    "bloscon-terminal": ("roscoff", {"area": (209, 17.789), "ring": (6246, 25.162)}, 18.208),
 }
 
 
@@ -1920,7 +1920,7 @@ TILES_BY_VALUE = {
     "1s/174688_-14656": (208638, 67.33),
     "1s/175200_-13632": (3184, 74.86),
     "1s/175200_-14144": (34605, 58.36),
-    "1s/175200_-14656": (60984, 28.5),
+    "1s/175200_-14656": (60988, 28.5),
     "1s/179296_-22848": (10755, 25.11),
     "1s/179296_-23360": (1042, 14.19),
     "1s/179808_-18240": (1410, 28.49),
@@ -1962,7 +1962,7 @@ TILES_BY_VALUE = {
     "2/173664_-19776": (1963, 26.4),
     "2/175200_-12096": (88868, 63.47),
     "2/175200_-13632": (52071, 75.69),
-    "2/175200_-15168": (14317, 35.11),
+    "2/175200_-15168": (14321, 35.1),
     "2/175200_-16704": (477, 13.47),
     "2/178272_-22848": (1086, 24.72),
     "2/178272_-24384": (105, 14.01),
@@ -2072,6 +2072,7 @@ GROUND_CW = {
     "nornour": 48,
     "round-island-scilly": 259,
     "peninnis-head": 995,
+    "grand-chateau-aux-anglois-far": 3,  # at 3 seconds to the cell: the same castle, from afar
     "st-michaels-mount": 13,  # at 3 seconds to the cell
     "looe-island": 15,  # at 3 seconds to the cell
     "ile-de-sein": 6,  # at 3 seconds to the cell

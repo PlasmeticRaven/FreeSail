@@ -18,9 +18,9 @@ passed.
   joined to the chart's own land; water shut in taken; a shore's high ground and no lower.
 - 7-1016: the channel of Bas sailed through from west to east by its marks, under sail: a lugger, a
   brig, a frigate and a 74 at the top of a neap and of a spring; and at low tide no passing at all.
-- 7-1087: every islet, headland and castle that its source has above the tide has ground there; the
-  Eddystone and the Longships stop a ship (7-1087b), and put no trader bound for Plymouth out of
-  her way (7-1087c).
+- 7-1087: every islet, headland and castle that its source has above the tide has ground there, but
+  for three on the known list; and the Eddystone puts no ship out of her way, neither one bound
+  east from Plymouth (7-1087b) nor one bound there from the west (7-1087c).
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ import importlib
 import json
 import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -49,7 +50,7 @@ LAND_CELLS = {
     "plymouth-cawsand": 1694209,
     "scilly": 174831,
     "brest-iroise": 2943479,
-    "roscoff": 426881,
+    "roscoff": 426897,
 }
 
 
@@ -582,6 +583,43 @@ def test_truth_7_1016b_at_low_tide_there_is_no_passing_at_all():
     assert through and least >= BAS_KEEP_M, round(least, 2)
 
 
+def test_truth_7_1016c_the_marks_steered_by_at_bas_are_there_to_be_seen(cw):
+    """The directions through the channel are by the eye, so each mark they name stands in the
+    chart's ground at its place, near and far: the view reads the half-second grid and the 1-second
+    heights close to, and beyond a mile the 3-second grid and heights alone, so each is asked by
+    itself. Three stand above the highest tide; the Roche Piguet covers near high water, and dries
+    more than half of it. (The Pierre Blanche was steered for and was open sea, six metres deep, and
+    the English Castle a ledge from beyond a mile, till the lead asked.)"""
+    from freesail.world.regimes import tide_span
+    from freesail.world.tide import load_tide
+
+    tide = load_tide()
+    grids = {lv.level: lv for lv in cw.levels}
+    heights = {h.key: h for h in cw.heights}
+    for mark in ("grand-chateau-aux-anglois", "ile-verte-roscoff", "pierre-blanche-bas"):
+        here = cw.features[mark].position
+        top = tide_span(tide, here)[1]
+        for level in (3, 2):
+            row, col = (math.floor(x) for x in grids[level].global_cell(here.lat_deg, here.lon_deg))
+            about = [grids[level].value(row + i, col + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+            assert max(about) > top, (mark, level, about)
+        for key, sec in (("1s", 1), ("2", 3)):
+            row = math.floor((here.lat_deg + 90) * 3600 / sec)
+            col = math.floor((here.lon_deg + 180) * 3600 / sec)
+            about = heights[key].window(row - 1, row + 2, col - 1, col + 2)
+            assert np.isfinite(about).any() and np.nanmax(about) > top, (mark, key, about)
+    here = cw.features["roche-piguet"].position
+    assert tide_span(tide, here)[1] / 2 < cw.elevation_at(here) < tide_span(tide, here)[1]
+    # and the first of them is as high from far as from near, to a third: 25 m, and 18
+    castle = cw.features["grand-chateau-aux-anglois"].position
+    tops = []
+    for key, sec, n in (("1s", 1, 4), ("2", 3, 2)):
+        row = math.floor((castle.lat_deg + 90) * 3600 / sec)
+        col = math.floor((castle.lon_deg + 180) * 3600 / sec)
+        tops.append(float(np.nanmax(heights[key].window(row - n, row + n, col - n, col + n))))
+    assert tops[1] > tops[0] * 2 / 3, tops
+
+
 # -- 7-1087: what stands above the tide has its ground ------------------------------------------
 
 
@@ -614,49 +652,81 @@ def test_truth_7_1087_what_stands_above_the_tide_has_its_ground(cw):
     """An islet, a headland, a castle or a tower that its source has above the highest tide stands
     on ground above it, as the chart is built: nothing of them can be sailed over. Fifteen of the
     region's could be, the mark a ship steers for through the channel of Bas among them (the
-    second reading of step 2b-ii). One is left, on the known list: Béniguet, whose ground the chart
-    has, and whose mark stands 6 km from it. The grid drowned again under the first is found."""
-    assert _found_drowned(cw) == ["g-drowned:beniguet"]
+    second reading of step 2b-ii). Three are left, on the known list: Béniguet, whose ground the
+    chart has, and whose mark stands 6 km from it; and the rocks under the Eddystone and the
+    Longships lights, whose cure waits for the captains' planner and the far guard (7-1087b and
+    7-1087c). The grid drowned again under the castle of Bas is found."""
+    left = ["g-drowned:beniguet", "g-drowned:eddystone", "g-drowned:longships-light"]
+    assert _found_drowned(cw) == left
     castle = cw.features["grand-chateau-aux-anglois"]
-    assert _found_drowned(_Drowned(cw, castle.position, 400.0)) == [
-        "g-drowned:beniguet",
-        f"g-drowned:{castle.id}",
-    ]
+    assert _found_drowned(_Drowned(cw, castle.position, 400.0)) == sorted(
+        [*left, f"g-drowned:{castle.id}"]
+    )
 
 
-@pytest.mark.parametrize("light, lies_deep_m", [("eddystone", 10.0), ("longships-light", 10.0)])
-def test_truth_7_1087b_a_ship_strikes_the_rock_under_a_light(cw, light, lies_deep_m):
-    """The two rocks neither the sea bed's grid nor the land model has: the tiles read ten metres
-    and more at the light, and the keel touches there at the top of the highest tide, and a cable
-    off, and not three cables off. (A ship sailed through either tower till this step.)"""
-    from freesail.world.geo import destination
-
-    f = cw.features[light]
-    assert cw.depth_at(f.position) >= lies_deep_m
-    for off, strikes in ((0.0, True), (90.0, True), (560.0, False)):
-        here = destination(f.position, 135.0, off)
-        got = cw.danger_under(here, 0.0, 30.0, 2.0, tide_m=6.0)
-        assert (got is not None) == strikes, (off, got)
-
-
-def test_truth_7_1087c_no_ship_for_plymouth_goes_round_by_the_lizard_for_the_eddystones_sake(cw):
-    """The Eddystone given as land in the grid, as it was first mended, stood 1.4 miles from
-    Plymouth's mark in from the sea, within the planner's offing of three: ships from Brest, Morlaix
-    and the west went round by the Lizard's track, 12 to 27 miles about. As a light's rock it is a
-    danger, given its berth of a mile, and the way from the Iroise is the straight one."""
+def _way(cw, words: str, port: str, *ids: str) -> list[Position]:
+    """The marks of a ship's way from `port`'s anchorage by the captains' planner."""
     from freesail.world.brains import _plan_of_legs
     from freesail.world.captains import Planner, read_intent
-    from freesail.world.geo import bearing_and_distance
     from freesail.world.ports import load_port, port_files
 
-    ports = {i: load_port(port_files()[i], cw) for i in ("brest", "plymouth")}
+    ports = {i: load_port(port_files()[i], cw) for i in (port, *ids)}
     found = SimpleNamespace(
         ports=ports,
         find=lambda t: next((p for p in ports.values() if str(t).lower() == p.name.lower()), None),
     )
     world = SimpleNamespace(chart=cw, dealings=found, ports=found)
-    start = ports["brest"].anchorage.position
-    legs = Planner(world).legs_for(read_intent(world, "bound for Plymouth"), start, "brest")
-    way = [start] + [leg[1] for leg in _plan_of_legs(legs) if isinstance(leg[1], Position)]
+    start = ports[port].anchorage.position
+    legs = Planner(world).legs_for(read_intent(world, words), start, port)
+    return [start] + [leg[1] for leg in _plan_of_legs(legs) if isinstance(leg[1], Position)]
+
+
+def test_truth_7_1087b_a_ship_bound_east_from_plymouth_meets_nothing_her_guard_puts_her_about_for(
+    cw,
+):
+    """Her way to the Start passes a cable from the Eddystone's tower. When the light was made a
+    rock to a keel, the planner let the line by and the guard of a ship asleep did not: she was put
+    about, stood south out of the Channel and never came home (truth 7-200, the owner's tender).
+    The rock waits till both agree; the danger given back is seen here."""
+    from freesail.api.readings import AHEAD_ABEAM_M
+    from freesail.world.geo import bearing_and_distance
+
+    way = _way(cw, "bound for Torbay via the Start", "plymouth", "torbay")
+    mark = cw.features["eddystone"].position
+    out = next(k for k, p in enumerate(way) if bearing_and_distance(p, mark)[1] < 3000.0)
+
+    def met(chart) -> list[str]:
+        found = []
+        for a, b in zip(way[out:], way[out + 1 : out + 3], strict=False):
+            toward, off = bearing_and_distance(a, b)
+            found += chart.dangers_ahead(a, toward, off, AHEAD_ABEAM_M, wants_m=3.0)
+        return [f.id for f, *_ in found]
+
+    assert met(cw) == []
+    rock = replace(cw.features["eddystone"], kind="rock", extent_m=100.0)
+    line_passes = cw.line_passes
+
+    class Given:
+        dangers_ahead = type(cw).dangers_ahead
+
+        def line_passes(self, a, b, within_m):
+            dx, dy = a.offset_to(b)
+            x, y = a.offset_to(rock.position)
+            t = min(1.0, max(0.0, (x * dx + y * dy) / (dx * dx + dy * dy)))
+            off = math.hypot(x - t * dx, y - t * dy)
+            hit = [(rock, off, off <= rock.extent_m)] if off <= within_m + rock.extent_m else []
+            return hit + line_passes(a, b, within_m)
+
+    assert met(Given()) == ["eddystone"]
+
+
+def test_truth_7_1087c_no_ship_for_plymouth_goes_round_by_the_lizard_for_the_eddystones_sake(cw):
+    """The Eddystone given as land in the grid, as it was first mended, stood 1.4 miles from
+    Plymouth's mark in from the sea, within the planner's offing of three: ships from Brest, Morlaix
+    and the west went round by the Lizard's track, 12 to 27 miles about. The way from the Iroise is
+    the straight one."""
+    from freesail.world.geo import bearing_and_distance
+
+    way = _way(cw, "bound for Plymouth", "brest", "plymouth")
     miles = sum(bearing_and_distance(a, b)[1] for a, b in zip(way, way[1:], strict=False)) / 1852
     assert 170.0 < miles < 184.0, miles  # 178.5 by the straight way; 190.3 by the Lizard

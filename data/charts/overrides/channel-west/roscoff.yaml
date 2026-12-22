@@ -120,6 +120,16 @@ patches:
       - [48.7302, -3.9881]
     source: "Bellin 1764, the Isle Verte off the town, an islet with its rocks"
     note: "Returned to the land for the same reason as the town (the grid's hole); its height judgement, an islet above high water."
+  - name: "the Pierre Blanche"
+    kind: land
+    height_m: 10.5
+    polygon:
+      - [48.72965, -3.96845]
+      - [48.72965, -3.96785]
+      - [48.72900, -3.96785]
+      - [48.72900, -3.96845]
+    source: "Bellin 1764, the same sheet: the Pierre Blanche, a small rock outlined as those that stand, alone in clear water at the eastern mouth of the channel"
+    note: "The mark a ship steers for from the narrows, and open water in the grid (6 m at the datum) with no head within the sheet's fit. Its place is Bellin's, about there: 160 to 350 m by the fit (the feature's own words). Some 70 m by 45, so that a cell of the 3-second grid holds it; the height JUDGEMENT, a metre over the highest tide (9.3 m) and no more meant."
   - name: "Bloscon's port, water before it"
     kind: sea
     depth: 2

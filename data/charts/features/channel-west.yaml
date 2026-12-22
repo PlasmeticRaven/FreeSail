@@ -870,8 +870,6 @@ features:
     lat_deg: 50.18290
     lon_deg: -4.26247
     height_m: 22
-    grid_lacks: true   # the tower's rock, water in the grid and in the land model: ground by the feature
-    extent_m: 100      # JUDGEMENT; the reef covers toward high water, the tower's own rock never
     lit: {from: 1759, until: null, range_nm: 13, character: "a fixed light, twenty-four candles in 1805"}
     source: "Trinity House, 'Eddystone Lighthouse': Winstanley's tower lit 1698, Rudyerd's 1709, Smeaton's 1759 to 1877, Douglass's 1882; White 1835, p. 27: 34 to 37 fathoms in the stream of the Eddystone; Imray 1874, p. 77"
     says: "The Eddystone, Smeaton's tower on its rock in the open sea nine miles SSW of Rame Head, its light a fixed one; in thick weather come no nearer than forty-two fathoms and you pass five miles south of it."
@@ -1088,8 +1086,6 @@ features:
     lat_deg: 50.06703
     lon_deg: -5.74757
     height_m: 25
-    grid_lacks: true   # Carn Bras and the rocks about it, water in the grid and in the land model
-    extent_m: 200      # JUDGEMENT: the group's half length, north and south
     lit: {from: 1795, until: null, range_nm: 12, character: "a fixed light"}
     source: "Trinity House, 'Longships Lighthouse': the lease to Lieutenant Henry Smith and the tower on Carn Bras, first lit 1795; Imray 1874, p. 101; White 1835, p. 17 (the Pollard fourteen miles and a half from the Longships lighthouse)"
     says: "The Longships light, a tower on Carn Bras, the largest of the Longships rocks off the Land's End, lit since 1795."
@@ -2355,7 +2351,7 @@ features:
     lat_deg: 48.7293
     lon_deg: -3.9681
     height_m: 1
-    fix: "about there: Bellin's place by the fit of the whole sheet (seven points, residuals 160 to 350 m), on the north edge of the bank off Bloscon, which the grid has drying 0 to 2 m there and no head of a rock within that distance to take the name; its height JUDGEMENT, a rock drawn as standing. It stood at 48.7335 N 3.9703 W, which is the Roche Piguet's place"
+    fix: "about there: Bellin's place by the fit of the whole sheet (seven points, residuals 160 to 350 m), on the north edge of the bank off Bloscon, which the grid has drying 0 to 2 m there and no head of a rock within that distance to take the name; so the grid is given one, small, at that place (the Roscoff sheet's patch), its height JUDGEMENT, a rock drawn as standing. It stood at 48.7335 N 3.9703 W, which is the Roche Piguet's place"
     source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Pierre Blanche, 12 brasses close to the north of it)"
     says: "The Pierre Blanche, a white rock on the south side of the channel of Bas at its eastern mouth, twelve brasses close to the north of it: steer for it from the narrows, on 110, and leave it to starboard going out to the eastward."
 

@@ -4180,8 +4180,8 @@ it says otherwise. Channel-west alone is rebuilt; no other region's tile changes
 - The channel of Bas is sailed from west to east by four marks and the helm: a lugger, a cutter, a brig and a
   frigate about any high water of the month, and a 74 about most. A frigate wants 4.8 m of tide there and has it
   for half of June's hours. (Until the second reading this report said, wrongly, 8.9 m and the springs alone.)
-- No islet, headland, castle or lighthouse of the region can be sailed over, but at Béniguet's mark, which stands
-  in the wrong place and waits till after the gate.
+- No islet, headland or castle of the region can be sailed over, but at Béniguet's mark, which stands in the wrong place.
+  The Eddystone and the Longships still can, as they always could. All three wait till after the gate.
 - **A 74 does not lie afloat in the Penfeld at low water of springs.** By Bellin's sheet she cannot.
 - Of the roads, berths, moorings and tracks of all 127 ports, one changes its depth: Brest's mooring,
   which is that finding.
@@ -4444,6 +4444,41 @@ The ground stays as surveyed, by the lead's ruling of 22 December (10:42). The o
 personally, to tend towards the slightly deeper cut, if only for a tiny bit of grace for pilotage, but I am amenable
 to either, if reasonably accounted for."
 
+**The Pierre Blanche has a head in the grid** (the lead's question of 22 December, 14:38: the directions steer for it, and
+the view showed open sea). Bellin draws it with the sign he gives the Roche Piguet, a small outlined rock, alone in clear
+water with no drying ground about it: so it stands. That it is steered for is these directions' own; the sheet draws no
+leading line. The head is small, 70 m by 45, at the fitted place, and its top a metre over the highest tide, JUDGEMENT.
+The place is still "about there". The water beside it is as it was, 13 to 15 m where Bellin has twelve brasses, and no
+ship below comes nearer it than 260 m.
+
+**The English Castle has her ground in the coarse grid too** (the lead's 22 December, 15:11). The view reads the 1-second
+heights within two kilometres, and beyond that the 3-second grid and heights alone. Her ground had gone into the fine grid
+only, so from the road she was a ledge 9.8 m high that grew sixteen metres as a ship closed to a mile. Three cells of
+three seconds, by the same tool, give her 17.6 m from afar, for 25.6 near. Truth 7-1016c holds each of the four marks to
+be there, asked of each level by itself, depths and heights both.
+
+*The same gap elsewhere, listed and not mended.* All the ground this step gave inside a harbour's patch is in the fine grid
+alone. So these are low or gone in the view from beyond two kilometres, where they stand near to:
+
+| mark | the tide's highest | heights near (1 second) | far (3 seconds) |
+|---|---|---|---|
+| Drake's Island | 5.8 | 29.6 | none held; the depth grid under water |
+| Mount Batten | 5.8 | 27.9 | none held; 1.9 |
+| the Mewstone, Plymouth | 5.8 | 35.9 | none held; 1.8 |
+| Star Castle on the Garrison, St Mary's | 5.9 | 45.7 | none held; under water |
+| Peninnis Head | 5.9 | 34.4 | none held; 1.7 |
+| Round Island | 5.9 | 43.4 | none held; under water |
+| Nornour | 5.9 | 12.3 | none held; 1.9 |
+| Annet | 5.9 | 12.2 | none held; 0.9 |
+| Hugh Town | 5.9 | 10.8 | none held; 1.8 |
+| the castle of Brest | 7.4 | 40.1 | none held; 3.1 |
+| the point of Perharidy, Roscoff | 9.3 | 27.9 | none held; 8.9 |
+| the chapel of St Pol, Bas | 9.3 | 24.5 | none held; 8.9 |
+
+Pendennis has 50.4 m from afar for 65.2 near, and stands. The mend is one rule in the build, a coarse cell being land where
+the fine ground under it is, and wants every one of these places read again: after the gate. (Read with 120 m about each
+mark; channel-west alone, the other regions having no such ground.)
+
 **The directions**, by four marks and the helm alone (truth 7-1016):
 1. From the western entrance, 48.7362 N 4.0480 W, keep the **English Castle** a very little north of east, on
    **088**, through the road.
@@ -4677,8 +4712,11 @@ metre under her and has 0.27; the next is 0.95 m. None is expected red. Step 4's
 - 7-1016, the channel of Bas by four marks, under sail: a lugger, a brig, a frigate and a 74 at the top of a neap and
   of a spring, all with half a metre and more but the 74 at the neap; and 7-1016b, at a spring's low water a
   cutter does not pass, and from half flood she does;
-- 7-1087, what its source has above the tide has ground above it (Béniguet excepted by name), and the English Castle
-  drowned again is found.
+- 7-1016c, the four marks steered by at Bas stand in the chart's ground, in each level of the depths and of the heights by
+  itself: three over the highest tide, and the Roche Piguet drying more than half of it;
+- 7-1087, what its source has above the tide has ground above it (Béniguet, the Eddystone and the Longships excepted by
+  name), and the English Castle drowned again is found; 7-1087b and c, the Eddystone puts no ship out of her way, east
+  from Plymouth or in from the west, and the rock given back is found.
 
 In `tests/test_chart_tools.py`: 7-1017c and d, each river's channel at its own soundings in the tiles, and the reader's
 plant found; 7-1018j, a river in another unit than its sheet; 7-1018h, a tile of the land model of other bytes refused.
@@ -4691,8 +4729,8 @@ In `tests/test_chart_build.py`, new: 7-1088 and 7-1089, a small region built, an
 - 7-991 and 7-1003, the coast's lines: level 3, 431 to 416 (the lakes of the Fal, the Penryn and the Helford
   joined by their rivers);
 - the Falmouth docks' point in `test_chart`: a flat that dries, with water off its edge, for 1 to 5 m;
-- the features' count, 227 for 222; Roscoff's patches, 7 for 5; the region's sheets, 7 for 5, two of which say that no
-  period sheet was read and so have no points of a fit;
+- the features' count, 227 for 222; Roscoff's patches, 8 for 5; the region's sheets, 6 for 5, one of which, the
+  Dart's, says that no period sheet was read and so has no points of a fit;
 - 7-1009 reads every depth tile against its record, for the regions' heights alone before, and the known list may never
   hold a tile's damage;
 - truth 77's two ends, the merchant's and the cruise's, as their days are now sailed;
@@ -4703,8 +4741,8 @@ In `tests/test_chart_build.py`, new: 7-1088 and 7-1089, a small region built, an
 - 7-1006: Roscoff's two passages held to the chart's least depths; the eastern a lane that nowhere dries;
 - the seven days' pins, and truth 7-923's `anchor-tideway-fake`, aground 0 for 1 (above).
 
-**The audit's known list:** two entries leave, the Eddystone and the Longships as lights standing in water; six come in
-by check (g)'s new part, Béniguet and five of the western Mediterranean's. Check (j) finds nothing.
+**The audit's known list:** eight come in by check (g)'s new part: Béniguet, the Eddystone, the Longships and five of the
+western Mediterranean's. The two lights keep the lines they had as lights standing in water. Check (j) finds nothing.
 
 ### The slow tests
 
@@ -4851,6 +4889,11 @@ it), the period charts' name and credit, and the attribution that holds them. Th
 of three of the chart's features (the Needles' cliff light, the Casquets, the Wolf) and of one tidal stream, and moves no
 figure of any.
 
+**After that push (d6db3ae3) three things changed,** and channel-west was built again whole: the two lights' rocks taken out,
+as two slow tests had failed on them; the Pierre Blanche given a head; and the English Castle her ground in the 3-second
+grid (each told below). One tile of each depth level and one of each heights layer move, all at Bas, with the coast lines
+there; `build_hash` is cb661f14c5826292 now.
+
 ### The two readings of this step, and what was mended (the lead's 22 December, 10:16, 10:42 and 10:48)
 
 The lead gave the step to two readers at 3b0bed66. The one who plays failed it on **two musts, both in the channel
@@ -4880,7 +4923,7 @@ channel of Bas, by the eye"), with how I came to be wrong.
 **Second must: the English Castle could be sailed over.** So could others. I swept every feature of the region whose
 source has it above the highest tide against the ground of the chart. Rocks, ledges and drying heads are
 ground to a keel by themselves, wherever the grid has them. **Fifteen islets, headlands, castles and towers were
-not**, and every one now has its ground:
+not**, and thirteen now have their ground. The two lights have not (below).
 
 | mark | the chart held at most, within its reach | what it has now |
 |---|---|---|
@@ -4897,19 +4940,29 @@ not**, and every one now has its ground:
 | Béniguet | open water: the mark stands **6 km** off, by Quéménès | 56, the island at its own place; the mark is left (below) |
 | the Bec de la Chèvre | under the tide | 147 |
 | the castle of the Taureau, Morlaix | 3.6 m | a patch of land on its rock, a hundred metres square, 12 m (JUDGEMENT), the model having none |
-| **the Eddystone** | 10 m of water, and no rock under the tower | the light's own feature is ground to a keel for a hundred metres about it (JUDGEMENT) |
-| **the Longships** | 11 m of water, the same | the same, for two hundred metres (JUDGEMENT) |
+| the Pierre Blanche, Bas (added after the lead's question of 14:38) | 6.1 m of water | a patch of land at Bellin's place, 70 m by 45, 10.5 m, a metre over the highest tide (JUDGEMENT) |
+| **the Eddystone** | 10 m of water, and no rock under the tower | as before, on the known list |
+| **the Longships** | 11 m of water, the same | the same |
 
-- All but the Taureau and the two lights are the land model's own ground, found by the tool that found the drowned
+- All but the Taureau, the Pierre Blanche and the two lights are the land model's own ground, found by the tool that found the drowned
   castles (`data/charts/ground/channel-west.yaml`). It now takes an islet outside every harbour too, in the region's coarser cells.
-- The last two had stood on the audit's known list since package 32: "a ship may sail through the lighthouse". The model
-  has neither. The features already had a way to say so of an islet, `grid_lacks: true` (package 94), and a light may say
-  it now of the rock it stands on: the keel strikes it, the lookout calls it close ahead by its name, and a course
-  shaped by it says how near it passes. Their two lines leave the list (truth 7-1087b).
-- *Tried first and taken out:* a patch of land under each light. It stopped a ship as well, but to the planner land is land:
-  the Eddystone lies 1.4 miles from Plymouth's own mark in from the sea, inside the three miles it keeps from a shore, and
-  it sent every ship from Brest, Morlaix and the west round by the Lizard, 12 to 27 miles about. No test saw it; my table
-  of 88 passages did. Truth 7-1087c holds the way from Brest to Plymouth now, and fails with the patch in.
+- **The Eddystone and the Longships are left as they were, and why.** They have stood on the audit's known list since
+  package 32: "a ship may sail through the lighthouse". The model has neither rock. I made them ground in two ways, and
+  took both out:
+  - *Land in the grid, under each light.* It stops a ship, but to the planner land is land: the Eddystone lies 1.4 miles from
+    Plymouth's own mark in from the sea, inside the three miles it keeps from a shore, and it sent every ship from Brest,
+    Morlaix and the west round by the Lizard, 12 to 27 miles about. No test saw it; my table of 88 passages did.
+  - *A rock to the keel by the light's own feature,* as an islet the grid lacks is one (`grid_lacks`, package 94). **It lost the
+    owner's tender** (truth 7-200). The way east from Plymouth's outer mark passes about 110 m from the tower. The planner
+    lets such a line by: it refuses a danger only where the line crosses it. The guard of a ship asleep and held by a
+    model does not: "The Eddystone ahead by the chart, a mile and a half: the plan puts her about". She went about, her
+    head S by E, and stood on so, past her plan's end, to 49° 34' N 4° 07' W, eighteen hours later. The merchant's trial
+    of a day moved too: 1,400 lines for 1,354. An extent of 300 m for the reef cured neither. **I pushed this at b64a5dc3
+    and d6db3ae3 and told the lead that no slow test had failed, when two had: I had not read the log again.**
+  - *What the cure wants, after the gate:* the planner to give a charted danger the berth its own words promise ("a berth of a
+    mile"), and the far guard to bring a ship back to her course when the danger is past. Then the rocks can go in.
+  - Truth 7-1087b holds that a ship bound east from Plymouth meets nothing her guard would put her about for, and finds
+    the rock when it is given back; 7-1087c holds the way from Brest to Plymouth to the straight one.
 - **Béniguet's mark is not moved, and why.** Faden's "southernmost of the isles" is the isle that bears the name today,
   and the mark stands 6 km from it. I moved it and sailed the pinned days: gate 5c's merchant then fixes by it on
   another line, passes the mark of the Iroise at 1.5 miles by her account where the scenario's book wants less, and
@@ -4917,7 +4970,7 @@ not**, and every one now has its ground:
   ground, the mark waits till after the gate, and it stands on the known list with this reason (`g-drowned:beniguet`).
 - **The check that was asked for** is in the audit, under (g): a mark whose source has it above the tide, with no ground
   above the highest tide within its reach, is found. Truth 7-1087 holds channel-west to it, Béniguet
-  excepted by name, and finds the Castle when it is drowned again.
+  and the two lights excepted by name, and finds the Castle when it is drowned again.
 - The check finds **five more in the western Mediterranean**, the other region whose land has its heights: Cape
   Falcon, Cape Palos, the Hormigas (Île Plane), the Linterna of Mers el-Kébir and Fort Navidad. They are on the known list,
   for that region's next build. The check asks nothing yet of the regions without heights.
@@ -4970,8 +5023,7 @@ Beside 3b0bed66's (8f17ec4b's are the same), on the trunk at 32f328a6 merged, wh
 
 | day | lines, 3b0bed66 → now | what moves |
 |---|---|---|
-| gate 5b's passage, gate 5c's merchant, gate 6a, truth 78's fake captain | 756, 3,155, 2,102, 3,167: the same | nothing, to the last line |
-| gate 5c's cruise | 2,190: the same | one line's words, at 11035: "Shaped a course for 48° 30' N, 5° 30' W: SSW by account, 119 miles; **the line passes the Eddystone within eight cables**." Every other line is the same, and her end the same to the bit. Digest 77f9249d4b9eb690 → a2dd44d33a5d441a |
+| gate 5b's passage, gate 5c's merchant, gate 5c's cruise, gate 6a, truth 78's fake captain | 756, 3,155, 2,190, 2,102, 3,167: the same | nothing, to the last line |
 
 **The passages, for carried fault 170.** Eighty-eight between eight western ports and two places at the edges, planned on
 3b0bed66 before the headland search came, and with it on this chart: 32 refused both times, the same ones, and no plan
@@ -5006,23 +5058,22 @@ for the two.
 
 **`test_chart_audit.py`:** no figure is changed. The known list's own test now refuses an entry of check (i); the made chart of
 (g) says that its region has no heights; truth 7-1009 is new with step 4 and reads every depth tile since 3b0bed66. The
-list itself, `tools/audit_chart_known.yaml`: 120 entries on the trunk, 117 at 3b0bed66, 121 now. Six of the trunk's are gone:
-`a-unowned:channel-west:north-east`, `b-coast:channel-west@180064_-19008`, `f-depth:brest:mooring`, and three marks that stood in
-water, the Eddystone, the Longships and Peninnis Head. Seven are new: `f-shallow:morlaix` (step 4) and the six drowned
-marks above.
+list itself, `tools/audit_chart_known.yaml`: 120 entries on the trunk, 117 at 3b0bed66, 125 now. Four of the trunk's are gone:
+`a-unowned:channel-west:north-east`, `b-coast:channel-west@180064_-19008`, `f-depth:brest:mooring`, and Peninnis Head, a mark
+that stood in water. Nine are new: `f-shallow:morlaix` (step 4) and the eight drowned marks above.
 
 **`test_heights.py`:**
 
 | truth, what is counted | trunk | 3b0bed66 | now |
 |---|---|---|---|
-| 7-969, the bytes of the coarse layer | 4,106,681 | 4,123,029 | 4,123,659 |
-| 7-969, its land cells held | 3,374,741 | 3,392,353 | 3,392,657 |
-| 7-970, the bytes of the ports' layer | 2,206,067 | 2,247,375 | 2,248,461 |
+| 7-969, the bytes of the coarse layer | 4,106,681 | 4,123,029 | 4,123,680 |
+| 7-969, its land cells held | 3,374,741 | 3,392,353 | 3,392,661 |
+| 7-970, the bytes of the ports' layer | 2,206,067 | 2,247,375 | 2,248,468 |
 | 7-970 and 7-974, falmouth's samples held | 652,844 | 656,719 | the same |
 | 7-970 and 7-974, plymouth's samples held | 227,700 | 234,234 | the same |
 | 7-970 and 7-974, brest's samples held | 420,981 | 430,540 | the same |
 | 7-970 and 7-974, st-marys's samples held | 16,087 | 20,625 | 21,123 |
-| 7-970 and 7-974, roscoff's samples held | 498,387 | 513,016 | 513,050 |
+| 7-970 and 7-974, roscoff's samples held | 498,387 | 513,016 | 513,054 |
 | 7-970 and 7-974, dartmouth's samples held | 305,415 | 308,827 | the same |
 | 7-971, Île Longue's sheds taken off its heights (samples, lowered, highest before and after, most lowered) | not there | 4,081, 733, 40.7, 38.9, 12.8 m | the same |
 | 7-975, Menez Hom's band of its source's figure | 297.0 to 363.0 m | 296.5 to 362.4 | the same |
@@ -5043,7 +5094,7 @@ so every ring's count grew, Cartagena's four with nothing else of theirs moved.
 | cattewater-east-works | area 16,040 at 27.686; ring 7,344 at 43.049; without it 28.446 | area 15,828 at 28.26; ring 40,419 at 57.03; without it 29.052 | the same |
 | brest-town-roofs | area 33,691 at 67.499; ring 4,874 at 51.508; except 7,766 at 37.435; without it 68.235 | area 33,130 at 68.516; ring 27,527 at 64.431; except 8,474 at 38.798; without it 69.261 | the same |
 | ile-longue-base | not there | area 739 at 25.325; ring 4,778 at 31.639; without it 27.045 | the same |
-| bloscon-terminal | area 63 at 17.34; ring 518 at 22.646; without it 17.354 | area 209 at 17.789; ring 6,222 at 25.197; without it 18.208 | area 209 at 17.789; ring 6,242 at 25.172; without it 18.208 |
+| bloscon-terminal | area 63 at 17.34; ring 518 at 22.646; without it 17.354 | area 209 at 17.789; ring 6,222 at 25.197; without it 18.208 | area 209 at 17.789; ring 6,246 at 25.162; without it 18.208 |
 
 **7-977, the heights' tiles** (samples held and their mean, metres): 60 of 81 have moved since the trunk, 13 of them in this hash. It is a
 tripwire for a rebuild and no pin, by its own words.
@@ -5061,7 +5112,7 @@ tripwire for a rebuild and no pin, by its own words.
 | 1s/174688_-14656 | 207,922 at 67.51 | 208,638 at 67.33 | the same |
 | 1s/175200_-13632 | 3,178 at 74.98 | 3,184 at 74.86 | the same |
 | 1s/175200_-14144 | 33,261 at 59.99 | 34,591 at 58.38 | 34,605 at 58.36 |
-| 1s/175200_-14656 | 49,473 at 31.64 | 60,964 at 28.51 | 60,984 at 28.5 |
+| 1s/175200_-14656 | 49,473 at 31.64 | 60,964 at 28.51 | 60,988 at 28.5 |
 | 1s/179296_-22848 | 8,303 at 26.57 | 10,527 at 25.13 | 10,755 at 25.11 |
 | 1s/179296_-23360 | 364 at 16.91 | 837 at 14.78 | 1,042 at 14.19 |
 | 1s/179808_-18240 | 1,307 at 30.17 | 1,410 at 28.49 | the same |
@@ -5091,7 +5142,7 @@ tripwire for a rebuild and no pin, by its own words.
 | 2/173664_-19776 | 1,738 at 27.37 | 1,963 at 26.4 | the same |
 | 2/175200_-12096 | 87,525 at 64.19 | 88,868 at 63.47 | the same |
 | 2/175200_-13632 | 51,220 at 76.64 | 52,014 at 75.74 | 52,071 at 75.69 |
-| 2/175200_-15168 | 12,011 at 39.21 | 14,313 at 35.12 | 14,317 at 35.11 |
+| 2/175200_-15168 | 12,011 at 39.21 | 14,313 at 35.12 | 14,321 at 35.1 |
 | 2/175200_-16704 | 162 at 16.93 | 477 at 13.47 | the same |
 | 2/178272_-22848 | 918 at 26.58 | 1,086 at 24.72 | the same |
 | 2/178272_-24384 | 44 at 16.02 | 105 at 14.01 | the same |
@@ -5140,9 +5191,12 @@ others are the second must's (three seconds to the cell where it is said).
   and the chart has them over it: GEBCO's half-kilometre land lying over creeks and shores. Most is older
   than step 4 (2b-i had 67,000, 61,000, 26,000, 4,000 and 6,000). None of the named waters is shut by it. It
   wants a rule after the gate: no harbour cell the model has under the highest tide stands over it.
+- **The harbours' ground in the 3-second grid** (the table under the channel of Bas): twelve marks low or gone from afar.
 - **The drowned hills round Brest and in the Scillies** (above), by the same tool.
 - **Low drowned ground**, under five metres over the tide: a sheet for each.
 - **The six names at Bas**: a better sheet.
+- **The Eddystone and the Longships as rocks**: the planner to keep its berth off a danger, and the far guard to bring a ship
+  back to her course; then the lights' own ground, with truth 7-200 and the merchant's trial sailed on it.
 - **Béniguet's mark**, 6 km from its island: its move, with gate 5c's merchant, 6a and gate 5b's days re-recorded, and the
   cast at the Iroise brought back by the scenario's own book. The lead's ruling (22 December, 13:58): left where it is, and
   moved after the gate together with the test that holds gate 5c's merchant to it.

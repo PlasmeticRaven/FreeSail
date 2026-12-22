@@ -2454,23 +2454,14 @@ def test_an_island_the_grid_lacks_is_ground_and_one_the_grid_holds_is_a_mark():
     great = Feature.from_dict(d | {"height_m": 60, "extent_m": 9000})
     assert not great.is_ground and not great.is_hazard and great.head_above_datum_m() is None
     assert "grid_lacks" not in great.to_dict()
-    # a light whose rock the grid lacks (package 147, step 2b-ii), and no other kind
-    tower = d | {"kind": "light", "height_m": 22, "extent_m": 100, "lit": {"from": 1759}}
-    assert not Feature.from_dict(tower).is_ground
-    rock = Feature.from_dict(tower | {"grid_lacks": True})
-    assert rock.is_ground and rock.is_hazard and rock.head_above_datum_m() == 22.0
-    assert not Feature.from_dict(tower | {"kind": "church", "grid_lacks": True}).is_ground
     whole = load_chart(WHOLE)
     lacking = [f for f in whole.features.values() if f.grid_lacks]
-    lights = {f.id for f in lacking if f.kind == "light"}
-    assert lights == {"eddystone", "longships-light"}
-    assert all(f.kind == "island" for f in lacking if f.id not in lights)
+    assert all(f.kind == "island" for f in lacking)
     assert all(f.height_m and 0 < f.extent_m < 1000 for f in lacking)
     regions = {whole.region_of[f.id] for f in lacking}
     # package 105: the Braccio of Messina's three and Filfla (old: the five regions, 21);
     # package 106a: the West Rock by Clara, north of Lanzarote
     assert regions == {
-        REGION,  # package 147, the two lights
         MEDW,
         BALEARICS,
         "gulf-of-lion",
@@ -2481,8 +2472,7 @@ def test_an_island_the_grid_lacks_is_ground_and_one_the_grid_holds_is_a_mark():
     }
     # package 101: the Medas off the Ter and Tabarca off Cape Santa Pola, two more
     # package 105, step 3: Lampion, one more (old: 25); package 106a: the West Rock, one more
-    # package 147, step 2b-ii: the Eddystone's rock and the Longships, two more (old: 27)
-    assert len(lacking) == 29
+    assert len(lacking) == 27
     for f in lacking:
         assert whole.depth_at(f.position) is not None, f.id
         assert whole.danger_under(f.position, 0.0, 30.0, 3.0) is not None, f.id

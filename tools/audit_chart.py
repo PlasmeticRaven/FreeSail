@@ -1285,10 +1285,7 @@ def check_ports(
 
 def _on_charted_ground(chart: Chart, f: Any, reach_m: float) -> bool:
     """Whether a mark stands on ground the features give (a rock, a ledge, a drying head or
-    an island the grid lacks) within that ground's extent, or the grid's reach, of it; or is
-    such ground itself (a light whose rock the grid lacks)."""
-    if f.is_ground:
-        return True
+    an island the grid lacks) within that ground's extent, or the grid's reach, of it."""
     for g in chart.features.values():
         # every feature, not the index's (an index not rebuilt from its file lacks some)
         if abs(g.lat_deg - f.lat_deg) > 0.03 or abs(g.lon_deg - f.lon_deg) > 0.05:
@@ -1332,7 +1329,7 @@ def check_marks(audit: Audit, chart: Chart, water: Water, tide: T.Tide | None = 
             reach = max(MARK_REACH_CELLS * lv.cell_m, MARK_REACH_LEAST_M)
             top = tide_span(tide, f.position)[1]
             tried += 1
-            if not _on_charted_ground(chart, f, reach):
+            if not f.is_ground and not _on_charted_ground(chart, f, reach):
                 held = highest_ground(chart, f.position, reach)
                 if held < top:
                     audit.add(

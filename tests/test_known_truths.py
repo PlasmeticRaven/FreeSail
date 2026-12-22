@@ -4320,11 +4320,7 @@ GATE_5C_CRUISE_DIGEST = (
     # was 1ef1a38673a90095
     # package 147, step 2b-ii (the Mewstone and Penlee Point, above): 981 lines out and 898 in,
     # her end off Ushant six miles to the south-west of the old: was ad0a9f1d1f2038da
-    # and the same step's second readings (the Eddystone's rock is ground to a keel, by the light's
-    # own feature): one line's words, the course shaped at 11035, "the line passes the Eddystone
-    # within eight cables"; every other line the same and her end the same to the bit: was
-    # 77f9249d4b9eb690
-    "a2dd44d33a5d441a"
+    "77f9249d4b9eb690"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
