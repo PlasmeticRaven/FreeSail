@@ -1775,6 +1775,10 @@ class Lookout:
             names.add(_key(str(given)))
         return {n for n in names if n}
 
+    def called(self, s: Sighting, name: str, world: Any = None) -> bool:
+        """Whether the deck may call a sail in sight by this name (`_names_of`)."""
+        return bool(name) and name in self._names_of(s, world)
+
     def _answers_kind(self, s: Sighting, kind: tuple[str, ...]) -> bool:
         """Whether every word of the kind said is among the words made out of her so far
         (her sighting's name and what the tops and the glass have made out), a rig word
@@ -1935,6 +1939,12 @@ class SailWords:
     bearing_deg: float | None = None
     distance_m: float | None = None
     ward: str | None = None  # 'leeward' or 'windward' of us
+
+    @property
+    def placed(self) -> bool:
+        """Whether the words say where she is, and not what or who she is alone."""
+        clauses = (self.quarter, self.bearing_deg, self.distance_m, self.ward)
+        return any(clause is not None for clause in clauses)
 
 
 def read_sail_words(words: str) -> SailWords | None:
