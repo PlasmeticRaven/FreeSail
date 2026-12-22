@@ -2948,8 +2948,13 @@ class World:
         return out
 
     def _save(self) -> dict[str, Any]:
+        from freesail.api.sail_keys import salt_of
+
         return {
             "format": SAVE_FORMAT,
+            # the door's salt, of which each vessel's served key is made (carried fault 127,
+            # the lead's nudge 253): a replay serves the keys the play served
+            "sail_salt": salt_of(self),
             "engine": ENGINE_VERSION,
             # the build that wrote this save (package 37d): its name and the fingerprint
             # of its rules; a replay is promised only under the same fingerprint

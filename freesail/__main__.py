@@ -147,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
         lockstep=args.lockstep,
         ease_on_station=args.ease_on_station,
         free_running=args.free_running,
+        follow=args.follow,
     )
     url = f"http://localhost:{args.port}"
     harbour = Harbour(

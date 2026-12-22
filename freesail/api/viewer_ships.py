@@ -10,9 +10,12 @@ What is served of each, the nearest first:
   `SHIPS_SERVED`, the most the page draws (the pilot's page's `SHIPS_MAX`);
 - where she truly lies from her, in her own axes: `at`, metres ahead and to starboard, and
   `range_m`; her heading less hers and her heel. A ship seen is seen (rule 1);
-- `key`, a key of her own for this World, drawn at random when she is first served, never her
-  id: a vessel's id is often her name (the naval cruise's `lark`), and her name is served only
-  as the lookout has made it out (`name`, the reading's own), with her `made_out` level;
+- `key`, the key the doors serve her under everywhere else (`sail_keys.key_of`: her sighting by
+  this hull's lookout), never her id: a vessel's id is often her name (the naval cruise's
+  `lark`), and her name is served only as the lookout has made it out (`name`, the reading's
+  own), with her `made_out` level. It is set here and not left to the door (`sail_keys.served`,
+  which passes a key as it is), so that no reader of the snapshot has her id beside her true
+  place;
 - what the deck can see of her (`snap`, in the snapshot's own shape): her sails and spars, her
   guns as an eye sees them (housed or run out, never loaded nor their count: nudge 291) and the
   rounds she fires as they are fired, her shot holes, the apparent wind at her; her lines within
@@ -25,19 +28,17 @@ Never a place on the globe: no latitude or longitude, no port, berth or destinat
 words but those of what she shows. Her drawing is served by her key while she is in sight
 (`graph_of`). A ship awake is read from her hull as her own snapshot reads her; a ship asleep
 from a copy of her ship loaded from her file and set by her far body's word, as the pilot's
-(`_Copies`). Nothing of the world is changed; the keys and copies are kept beside the World,
-never in it.
+(`_Copies`). Nothing of the world is changed; the copies are kept beside the World, never in it.
 """
 
 from __future__ import annotations
 
 import math
-import secrets
 import weakref
 from types import SimpleNamespace
 from typing import Any
 
-from freesail.api import queries, viewer_flags, viewer_guns
+from freesail.api import queries, sail_keys, viewer_flags, viewer_guns
 
 SHIPS_SERVED = 4  # the pilot page's SHIPS_MAX: the nearest four are drawn, and served
 LINES_M = 1_500.0  # her lines within this (the pilot's distance, nudge 203)
@@ -46,29 +47,7 @@ FLAGS_M = 4_000.0  # her flags and hoists within this (the pilot's distance, nud
 # distance; a hole a foot across is not seen from a mile and more, judgement)
 HOLES_M = LINES_M
 
-_KEYS: weakref.WeakKeyDictionary[Any, dict[str, str]] = weakref.WeakKeyDictionary()
 _COPIES: weakref.WeakKeyDictionary[Any, _Copies] = weakref.WeakKeyDictionary()
-
-
-def key_of(world: Any, vessel_id: str) -> str:
-    """The key of hers that this World serves, drawn once, at random: `sail-` and eight hex
-    digits. The same vessel is the same key for as long as the World lives."""
-    keys = _KEYS.setdefault(world, {})
-    key = keys.get(vessel_id)
-    if key is None:
-        taken = set(keys.values())
-        key = f"sail-{secrets.token_hex(4)}"
-        while key in taken:
-            key = f"sail-{secrets.token_hex(4)}"
-        keys[vessel_id] = key
-    return key
-
-
-def _vessel_of_key(world: Any, key: str) -> str | None:
-    for vid, k in (_KEYS.get(world) or {}).items():
-        if k == key:
-            return vid
-    return None
 
 
 def _heading_rad(body: Any) -> float:
@@ -347,7 +326,7 @@ def ships(world: Any) -> list[dict[str, Any]]:
 
         particulars = Particulars.of(body) if body is not None else Particulars()
         entry: dict[str, Any] = {
-            "key": key_of(world, vessel.id),
+            "key": sail_keys.key_of(world, vessel.id),
             "made_out": int(item.get("made_out", 0) or 0),
             "at": [round(at[0], 1), round(at[1], 1)],
             "range_m": round(dist, 1),
@@ -385,16 +364,14 @@ def drawing(ship: Any) -> dict[str, Any]:
 
 
 def graph_of(world: Any, key: str) -> dict[str, Any] | None:
-    """Her drawing (`drawing`) by the key this World serves her under, only while she is in
-    sight; None for any other key."""
-    vid = _vessel_of_key(world, key)
-    if vid is None:
+    """Her drawing (`drawing`) by the key she is served under, only while she is among the sails
+    served; None for any other key, and where two of them answer to it."""
+    hers = [
+        v for _item, v in _in_sight(world)[:SHIPS_SERVED] if sail_keys.key_of(world, v.id) == key
+    ]
+    if len(hers) != 1:
         return None
-    for _item, vessel in _in_sight(world)[:SHIPS_SERVED]:
-        if vessel.id != vid:
-            continue
-        hull = getattr(vessel, "crew", None)
-        awake = hull is not None and getattr(hull, "awake", False)
-        ship = hull.ship if awake else _copies(world).ship_of(vessel)
-        return drawing(ship) if ship is not None else None
-    return None
+    hull = getattr(hers[0], "crew", None)
+    awake = hull is not None and getattr(hull, "awake", False)
+    ship = hull.ship if awake else _copies(world).ship_of(hers[0])
+    return drawing(ship) if ship is not None else None

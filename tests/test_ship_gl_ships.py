@@ -341,7 +341,7 @@ def test_each_ship_is_drawn_at_her_true_bearing_range_and_heading_from_her(gl_br
     worked here from the two positions."""
     import math as m
 
-    from freesail.api import viewer_ships
+    from freesail.api import sail_keys
     from freesail.world.geo import bearing_and_distance
 
     pg = open_page(gl_browser, gl_game, "?view=webgl", width=900, height=600)
@@ -357,7 +357,7 @@ def test_each_ship_is_drawn_at_her_true_bearing_range_and_heading_from_her(gl_br
         with gl_game.driver.lock:
             own, ours = w.position, float(w.readings["heading"])
             for d in drawn:
-                v = w.vessels.get(viewer_ships._vessel_of_key(w, d["key"]))
+                v = sail_keys.in_sight_by_key(w, d["key"])
                 hull = getattr(v, "crew", None)
                 pos = hull.position if hull is not None and hull.awake else v.position
                 bearing, dist = bearing_and_distance(own, pos)

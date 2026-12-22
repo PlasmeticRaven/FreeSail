@@ -175,7 +175,8 @@ class Painter:
         self, world: Any, seat: Any, view: str, facing: str, stamp: str, span: str
     ) -> Any:
         from freesail.agents import pictures as P
-        from freesail.api import queries, viewer_coast, viewer_ships
+        from freesail.agents.agent import DIRECTOR
+        from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
         from freesail.ui.server import ship_drawing
 
         deg, said = P.facing_of(facing) if view == P.SHIP else (None, "")
@@ -186,6 +187,11 @@ class Painter:
         coast_fault = ""
         with world.as_hull(hull):
             snap = queries.snapshot(world)
+            if seat.station != DIRECTOR:
+                # each vessel by her key to this hull, as the doors serve every other answer
+                # (carried fault 127, `api.sail_keys`): the page draws what it is handed, so no
+                # id reaches a picture; the director keeps the true ids, as at `tools.call`
+                snap = sail_keys.served(world, snap)
             drawing = ship_drawing(world) if view == P.SHIP else None
             if view == P.SHIP and self.gl:
                 # what the WebGL picture draws besides her, read here with her snapshot (step 9):

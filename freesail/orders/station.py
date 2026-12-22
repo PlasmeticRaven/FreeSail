@@ -144,6 +144,13 @@ def _parse(world: Any, rest: str) -> dict[str, Any]:
             # 'the ship' was taken)
             v = _named_or_kind(world, root, key)
             if v is None:
+                # a sail in sight in the lookout's own words, her quarter and her bearing with
+                # her kind, as the boat and the chase take her (package 95; the lead's nudge
+                # 300: the door puts a sail's key into those words)
+                from freesail.world.lookout import vessel_in_sight
+
+                v = vessel_in_sight(world, who, root.vessels)
+            if v is None:
                 raise OrderError(
                     f"No ship named {who!r} is on the sea to keep station on, and no sail of "
                     "that kind is in sight."

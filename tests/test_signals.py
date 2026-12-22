@@ -929,7 +929,9 @@ def test_the_hail_names_the_sail_with_or_without_the_colon():
         assert e.kind == "order.rejected" and "A hail is the lookout's" in e.text, words
     assert w.submit("say to the watcher all is well").kind == "agent.told"
     e = w.submit("hail the cutter what ship")
-    assert e.kind == "order.rejected" and "Nothing in sight answers to 'the cutter'" in e.text
+    # the words quoted in one form (nudge 290, `lookout.quoted_words`): was "'the cutter'"; the
+    # closing quote still holds the head to the sail's words alone
+    assert e.kind == "order.rejected" and "Nothing in sight answers to 'cutter'" in e.text
     # the head never crosses a colon or a comma (the lead's finding at the review of
     # items 1 and 2): a word to a station that names a sail after the colon is the
     # station's, and the lookout's hail of the deck that names one is his
@@ -985,7 +987,8 @@ def test_the_hail_is_read_in_any_capitals_by_her_rate_and_with_her_article():
         assert e.kind == "order.rejected" and "A hail is the lookout's" in e.text, words
         assert "'hail the <sail>: <words>'" in e.text, words
     e = w.submit("hail a cutter what ship")
-    assert e.kind == "order.rejected" and "Nothing in sight answers to 'a cutter'" in e.text
+    # one quoted form (nudge 290): was "'a cutter'"
+    assert e.kind == "order.rejected" and "Nothing in sight answers to 'cutter'" in e.text
     # a brig in sight, and the lookout's report of one is his report
     seat = seat_player(w, "lookout", door="browser")
     e = seat.route("hail a brig two points on the lee bow")

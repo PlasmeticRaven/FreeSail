@@ -14,7 +14,7 @@ import math
 from typing import Any
 
 from freesail import units
-from freesail.api import queries, viewer_ships
+from freesail.api import queries, sail_keys, viewer_ships
 from freesail.world.geo import bearing_and_distance, destination
 from freesail.world.signals import Hoist, vessel_locker
 from tests.test_brains import put, world_at
@@ -54,7 +54,7 @@ def test_a_ship_in_sight_is_served_where_she_truly_lies_from_her_under_a_key_of_
     assert len(served) == 1
     s = served[0]
     assert s["key"].startswith("sail-") and len(s["key"]) == 13
-    assert s["key"] == viewer_ships.key_of(w, v.id)
+    assert s["key"] == sail_keys.key_of(w, v.id)
     # where she truly lies, in her own axes, and her heading less hers
     bearing, dist = bearing_and_distance(w.position, v.position)
     rel = math.radians(bearing) - float(w.readings["heading"])
@@ -78,9 +78,13 @@ def test_a_ship_in_sight_is_served_where_she_truly_lies_from_her_under_a_key_of_
     assert all(set(b) == viewer_ships.DRAWN_BOAT_FIELDS for b in graph.get("boats", []))
     drawn = " ".join(_strings(graph)).lower()
     assert "renard" not in drawn and v.id.lower() not in drawn
-    # the snapshot carries the same
+    # the snapshot carries the same, and as the doors serve it the strangers' item is under that
+    # key too: one key for one sail, wherever she is served (the lead's nudges 291 and 300)
     snap = queries.snapshot(w)
     assert [x["key"] for x in snap["ships"]] == [s["key"]]
+    page = sail_keys.served(w, snap)
+    assert page["ships"] == snap["ships"]
+    assert [i["id"] for i in page["strangers"]["items"]] == [s["key"]]
 
 
 def test_her_name_is_served_only_as_the_lookout_has_made_it_out():
@@ -103,7 +107,7 @@ def test_a_ship_out_of_sight_is_not_served_nor_her_drawing():
     w.run(120)
     assert not w.readings.value("strangers")["items"]
     assert viewer_ships.ships(w) == []
-    assert viewer_ships.graph_of(w, viewer_ships.key_of(w, v.id)) is None
+    assert viewer_ships.graph_of(w, sail_keys.key_of(w, v.id)) is None
 
 
 def test_her_lines_and_flags_are_served_within_the_pilots_distances():
