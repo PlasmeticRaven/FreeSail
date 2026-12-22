@@ -1,6 +1,7 @@
 """The blocks' scenarios (spec M6 §26; docs/dev/ChartBlocks.md, item 8): each a free
 passage of its block's stretch on the whole chart, read and begun in the fast tier; their
-runs are measured once and recorded in docs/dev/TuningNotes.md, not pinned (not a gate's).
+runs are measured once and recorded in docs/dev/TuningNotes.md, not pinned (not a gate's),
+but for those a truth of tests/test_known_truths.py sails to their end, as their heads say.
 
 Package 39a: the Channel east, the frigate from Torbay to Guernsey through the Race.
 Package 39d: Portugal and Cadiz, the schooner from Oporto to Lisbon.

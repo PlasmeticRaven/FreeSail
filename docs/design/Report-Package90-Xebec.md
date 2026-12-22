@@ -4,9 +4,9 @@ Her branch is `…/pkg-90-xebec`, cut from the trunk at 136f2923. Her design is
 `docs/design/Design-Ship-Xebec.md` (Xeb-D). Her road is the plan's §8.0 and §8.3
 (`docs/design/Plan-Package90.md`). Her comparator is the brig.
 
-**22 December 2026: named at f1a6e813, and to be named again.** The lead's reader passed her there (nudge 348), but f1a6e813 doesn't merge as named: the words' follow-up it holds left six
-tests red (nudge 344). The follow-up's next hash is awaited (nudge 351), and she is named again with it, nothing else changed. Every pin moved since 2484df4a is in §53.1, her runs are in §53.4,
-and what a gale is for her now is in §15.3.
+**22 December 2026: named, d10c969b.** The words' follow-up is in it as it stands at 21d38e8c, whose reading isn't finished, and the trunk (29cde5fc) last. She is named before her push check is done, by the lead's nudge 398: she rides
+the joined stage's whole run. If the words change, they are merged again and she is named again. **Nothing of hers has changed since f1a6e813,** where the lead's reader passed her (nudge 348); f1a6e813 itself doesn't merge, for six tests of
+the follow-up's (nudge 344). What to read since is in §53.6, every pin moved since 2484df4a in §53.1, her runs in §53.4 and §53.5, and what a gale is for her now in §15.3.
 
 Figures are marked as in her design: **book** (a source's figure), **measured** (on *Liebre*'s
 slide or Forfait's page image, in her measuring notes), **rule** (computed by a rule from
@@ -2317,3 +2317,19 @@ is the trader in 45 knots, seed 2, with gusts to 60: her fore yard carried away 
 | what the follow-up's code touches: `test_captain_trials.py` whole, `test_captains.py`, `test_lateen_gale.py`, `test_lateen_whole.py`, `test_heave_to_guard.py`, `test_lying_to.py`, `test_lying_to_canvas.py`, `test_gale.py`, `test_anchor.py`, `test_sweeps.py`, the slow list's guard | 1,032 passed, none skipped |
 
 **The reader's M1, left:** a second case of nudge 335's test, for `let go the small bower`. All three orders go by the same line, the one case catches the old fault, and she stays as she was read.
+
+#### 53.6 What a reader has to read since f1a6e813
+
+**Nothing of hers.** `git diff f1a6e813 d10c969b` over her ship files, her people, `tools/ships/`, `tests/test_xebec.py`, `tests/test_anchor.py` and `runner.py` is empty. Her own commits since are this report's alone.
+
+| On her line | What it does |
+|---|---|
+| 39cbde43 | merges the words' 86819b35, with 1945f697 in it: how a ship out of her lie is told she lies |
+| f0c79527 | merges the trunk 9aedaa4b: documents |
+| bd4ea470 | merges the words' 21d38e8c: what she is told goes by her rig, and a sail coming in no longer counts as standing. **The one that reaches her,** in words alone (§53.5). It holds the trunk 994ba99e, and so the credits, the demonstrations and the headland search |
+| 86ee9118 | merges the trunk aee92c9f: the trunk's own code since, none of it hers |
+| d10c969b | merges the trunk 29cde5fc: documents |
+
+- **No merge was settled by hand:** each is, byte for byte, what git makes of its two sides.
+- **The words came in whole:** in `storm.py`, `scripts.py`, `scud.yaml` and the tests of the orders, the tartane and the refusals, the change from f1a6e813 to d10c969b is the change from 96785262 to 21d38e8c.
+- **So what is new is how the words fit her,** which is §53.5: her tellings old beside new, and every order named to her followed.
