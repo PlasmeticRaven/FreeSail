@@ -351,3 +351,63 @@ My reader read d7348089. These came after it:
 6. Everything about Météo-France, and the search source by source.
 
 **The four files that conflict with the chart session's branch** are unchanged: `data/charts/manifest.yaml`, `tools/build_charts.py`, `docs/references/Charts.md` and `docs/references/licences/period-works.md`. The lines listed above still stand.
+
+## 2026-12-22, the follow-up: `64c39b6d` is the hash for the lead's reader; its checks are running
+
+**The hash is `64c39b6d2151ae9fc581779d427575358302a743`, on `claude/pkg-135-credits-follow`.** The trunk at 6df107c3 is merged last; what the trunk has had since is documents only. My own independent reader read d7348089, an earlier hash, and has not read this one.
+
+### For the lead's reader
+
+**1. Rule 7's table: `docs/references/licences/shown-and-carried.md`.** Two rows are new:
+
+| Row | What the terms ask | Does the use meet it? |
+|---|---|---|
+| Monthly wind directional indices, Mellado-Cano and others, 2019 (CC BY 4.0, `cc-by-4.0.txt`) | The citation, the licence and the change | Yes, on the tab and in the notice |
+| Météo-France's climate sheet for Ouessant-Stiff (`meteo-france-fiches.md`) | The open licence: the source and the date of its last update. The sheet's foot: Météo-France's leave | The licence, yes. The foot, no: no leave is recorded, and the figures stay by the owner's word |
+
+**2. The one changed assertion** is in `test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none` (`tests/test_page_credits.py`). It expected "The scenario maker draws its coasts from these sources:" and now expects "The game's charts are built from these sources:". Every other change to the tests adds to them.
+
+**3. The mends after d7348089:**
+- The name of the period works' entry, in `tools/build_charts.py`, the manifest and `Charts.md`.
+- The words that the present-day pages have no licence noted: on the tab, in the notice, in `shown-and-carried.md` and in `data/charts/heights/LICENCE.md`.
+- The counts in `period-works.md`: 149 features on the four pages, 120 of them on Wikipedia's, and two on the modern chart alone.
+- `tests/test_credits.py`: what is in a comment on the page doesn't count as shown, "open sources" may not come back, the harbour patches are read as well as the features, and each licence in a data file is looked for source by source.
+- `tests/test_page_credits.py`: the weather's credits are looked for in the browser.
+- Everything about Météo-France, and the new sentence below.
+
+**4. Météo-France's two texts,** both kept in `docs/references/licences/meteo-france-fiches.md` and read on 2026-12-22:
+- The sheet's foot: https://donneespubliques.meteofrance.fr/FichesClim/FICHECLIM_29155005.pdf
+- The record's licence: https://www.data.gouv.fr/datasets/fiches-climatologiques
+
+**5. The new sentence and the twenty-four heads.** The passed words are at the clause's end, word for word, in `tools/build_charts.py`, `data/charts/manifest.yaml` and `period-works.md`. `test_the_tab_says_where_the_features_positions_are_from_as_every_files_head_does` reads every head in `data/charts/features/`:
+- All twenty-four say their positions were checked against the chart.
+- Twenty-three say where the positions were first placed from, and each names something the sentence names. `salvages.yaml` says only "FROM MEMORY".
+- `tyrrhenian.yaml` alone doesn't say. The test names it as the one exception, so another such head would fail.
+
+The test doesn't check that many heights are the modern chart's. I read that in the heads and the entries.
+
+### The limit left in the test, for the list after the gate
+
+A source named in a data file with no licence beside it is still not seen. Météo-France stood like that until this change, so the test would not have found fault 202 by itself. I have not built anything for it.
+
+### The checks
+
+| Check | Where it stands |
+|---|---|
+| Fast tier, Linux and Windows, on 64c39b6d | Run 50998959085, queued |
+| Downloads | Run 50996957131, queued, **on 8a90d69d and not on this hash** |
+| Nine test files here on 64c39b6d, both tiers, with Chromium | 323 passed, none skipped or failed |
+| Planted faults | Six more, each caught: 32 in all for the follow-up |
+
+**Why the downloads are on the hash before.** That workflow starts only on a push that changes the downloads' own files, and the last push changed none. Starting it by hand would publish a pre-release, so I haven't. The list of files a download ships is the same at both hashes, and of those files only `data/charts/manifest.yaml` and `docs/references/licences/period-works.md` differ, in their words. `test_downloads` passed here on 64c39b6d, both tiers. If the lead wants the run on this very hash, it needs a word on how.
+
+### For the chart session: the lines as they now stand
+
+| File | Lines |
+|---|---|
+| `tools/build_charts.py` | 1, 209, 255, 259 to 269, 328 |
+| `data/charts/manifest.yaml` | 17043, 17047 to 17055, and the attribution block from 17063 |
+| `docs/references/Charts.md` | 28 |
+| `docs/references/licences/period-works.md` | 4 to 5, and from 21 to the end |
+
+These replace the lines listed earlier. The same four files conflict, and the wording to keep is as said there. The new test holds on the heads of `claude/charts` at its present head as well, and it allows a tides sentence after these words.
