@@ -1542,6 +1542,15 @@ CLOSE_REEF = 3
 LATEEN_TACK_KN = 22.0
 LATEEN_STAYS_WORDS = ": a lateen is not put in stays in a strong wind"
 
+# Carried fault 217 (the lead's nudge 348): a xebec under her fore lateen alone was tacked near a
+# lee shore, "where wearing would lose the ground"; she missed stays and was aground in 21 minutes,
+# and `wear ship` from the same second kept her clear. A ship of whole lateens like to miss stays
+# (`scripts.like_to_miss_stays`) is worn wherever she lies: a wear lost such a ship 130 to 870 m,
+# 1,070 in that gale, and the tack is no way round for her.
+NO_SAIL_ON_THE_MAIN_WORDS = (
+    "no sail is set on her main mast, and without it she is like to miss stays"
+)
+
 
 def mean_true_wind_kn(ship: Any) -> float | None:
     """The readings' mean true wind in knots (the true wind where it has no mean): the wind
@@ -1659,8 +1668,11 @@ def put_about_choice(ship: Any) -> tuple[str, str]:
 
     """('tack ship' | 'wear ship', why): the rule above, read from the ship and the
     readings (her sails, the wind, the nearest land to leeward, the log's missed stays)."""
+    from freesail.evolutions.scripts import like_to_miss_stays
     from freesail.orders.prompt import world_of
 
+    if like_to_miss_stays(ship):  # carried fault 217: before the land's two returns below
+        return "wear ship", NO_SAIL_ON_THE_MAIN_WORDS
     world = world_of(ship)
     readings = getattr(world, "readings", None)
     reasons: list[str] = []

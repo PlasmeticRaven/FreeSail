@@ -803,6 +803,32 @@ def _bent_in_its_place(ship: Ship, sail: Sail, vocab: Vocabulary) -> str | None:
     return said
 
 
+def _shift_that_shortens(ship: Ship, sail: Sail, vocab: Vocabulary) -> str | None:
+    """A sail with no reef bands, refused a reef in words that say how she does shorten it, where
+    her sail room holds a smaller one for its place (`storm.in_place_spares`): "the foresail has no
+    reef bands; it is shortened by the small foresail, in the sail room: 'shift the foresail for
+    the small foresail' shifts it", the order carried out given next (`storm.shift_that_serves`),
+    both sails by her own names, as the order names them. Before, "... it is set whole or not at
+    all", which told the xebec's captain nothing of her small lateens (the lead's nudge 297). None
+    for a sail with no smaller one to bend, whose words are as they were: the smack's topsail, the
+    polacre's mizen topsail."""
+    spares = [
+        sl
+        for sl in storm.in_place_spares(ship, list(ship.sails.values()))
+        if storm._in_its_place(ship, sl) is sail and sl.area_m2 < sail.area_m2
+    ]
+    line = storm.shift_that_serves(ship, spares, vocab)
+    if line is None:
+        return None
+    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+    spare = max(spares, key=lambda sl: sl.area_m2)
+    return (
+        f"the {part_name(ship, sail.id)} has no reef bands; it is shortened by the "
+        f"{part_name(ship, spare.id)}, in the sail room: '{line}' shifts it"
+    )
+
+
 def _sail_check(
     ship: Ship, sail: Sail, verb: str, order: Order, mapping: dict[str, str], vocab: Vocabulary
 ) -> str | None:
@@ -835,6 +861,11 @@ def _sail_check(
         if sail.cls != "gaff":
             return f"{name} is a {sail.cls} sail; it has no peak to drop"
         return vocab.refusals["scandalise"].format(name=name[4:]).rstrip(".")
+    if verb == "reef" and sail.reef_bands == 0:
+        # before the class is asked for a reef's evolution, which a jib's has none of
+        smaller = _shift_that_shortens(ship, sail, vocab)
+        if smaller is not None:
+            return smaller
     if evolution_key(sail, mapping, bool(order.modifiers.get(SAIL_ROOM_MARK)), ship) not in mapping:
         template = vocab.refusals.get(verb, "'{verb}' has no meaning for a {class} sail")
         return template.format(name=name[4:], **{"class": sail.cls, "verb": verb}).rstrip(".")
@@ -1355,6 +1386,10 @@ def point_wind(ship: Ship, point: str, sign: float) -> float:
     else the tack she is on (`sign`)."""
     d = ship.dyn
     true = 0.0 if point == THE_COURSE else math.radians(POINT_TRUE_WIND_DEG[point])
+    if point == "close hauled" and scripts.whole_lateens_set(ship):
+        # close-hauled by her own canvas, her whole lateens a point nearer the wind (package 90,
+        # X-9; carried fault 160): every ship with none set is six points off, as before
+        true = scripts.close_hauled_by_her_canvas(ship)
     # the true wind from the apparent wind and her way: the apparent wind is the true
     # wind and the wind of her own motion, which blows from ahead at her speed
     ax = d.apparent_wind_speed * math.cos(d.apparent_wind_angle)
@@ -1372,6 +1407,75 @@ def point_wind(ship: Ship, point: str, sign: float) -> float:
     elif point == THE_COURSE:
         return d.apparent_wind_angle  # no course steered, or no wind read: the wind she has
     return sign * math.atan2(tw * math.sin(true), tw * math.cos(true) + way)
+
+
+def _lateen_close_hauled_wind(ship: Ship) -> float:
+    """The apparent wind (signed radians) her close-hauled point by her own canvas gives her at
+    the way she has, on the tack she is on (`point_wind`, `scripts.close_hauled_by_her_canvas`)."""
+    sign = 1.0 if ship.dyn.tack == "starboard" else -1.0
+    return point_wind(ship, "close hauled", sign)
+
+
+def sheets_for_the_helm(ship: Ship) -> list[tuple[Sail, float, float]]:
+    """Her fore-and-aft sails set whose sheet is belayed to leeward, each with the angle it stands
+    at and its trim for her close-hauled point (radians): what the watch keeps for the helm full
+    and by, on a ship with whole lateens set (package 90, X-9;
+    `scripts._haul_lateens_in_for_the_helm`). A sheet let fly or held to windward is another
+    order's, and is left; a lug topsail's is its lower lug's yard (`trim.sheet_host`)."""
+    sheet_evos = load_vocabulary().evolutions.get("trim") or {}
+    awa = _lateen_close_hauled_wind(ship)
+    out = []
+    for sail in ship.sails.values():
+        if not sail.is_set or sail.wrecked or not sail.is_fore_and_aft:
+            continue
+        if sail.cls not in sheet_evos or yard_trim.sheet_host(ship, sail) is not None:
+            continue
+        reading = yard_trim.read_sheet(ship, sail)
+        if reading.free or reading.held_to_windward:
+            continue
+        out.append((sail, reading.angle, yard_trim.wanted_sheet_angle(sail.curve_class, awa)))
+    return out
+
+
+def haul_in_for_the_helm(ship: Ship, sails: list[Sail]) -> tuple[str, list[str]]:
+    """The watch's own: these sails' sheets trimmed for her close-hauled point by her own canvas,
+    as `trim for close hauled` trims them, with the watch's hands (package 90, X-9). Returns the
+    words of it, "Hauling in the sheets of the mainsail, the mizen and the jib for close hauled,
+    48° on the starboard bow.", "" with none begun, and the ids of those that could not be."""
+    from freesail.orders import grammar
+
+    vocab = load_vocabulary()
+    order = grammar.parse(ship, "trim the sheets", vocab)
+    sheet_evos = vocab.evolutions.get("trim") or {}
+    awa = _lateen_close_hauled_wind(ship)
+    extra, call = _hands_params(
+        ship,
+        order,
+        [sheet_evos[sl.cls] for sl in sails],
+        _group_label("trim", "sheets", None) if len(sails) > 1 else None,
+    )
+    runner = runner_of(ship)
+    begun: list[Sail] = []
+    for sail in sails:
+        wanted = yard_trim.wanted_sheet_angle(sail.curve_class, awa)
+        angle = round(units.rad_to_deg(wanted), 2)
+        params = {"sail": sail.id, "angle_deg": angle, "side": None, **extra}
+        params[scripts.FOR_THE_HELM] = True
+        try:
+            runner.start(ship, sheet_evos[sail.cls], sail.id, params)
+        except OrderError:
+            continue
+        begun.append(sail)
+    _settle_call(ship, call, bool(begun))
+    failed = [sl.id for sl in sails if sl not in begun]
+    if not begun:
+        return "", failed
+    names = errors.join_names([_the_sail(ship, sl.id) for sl in begun], "and")
+    return (
+        f"Hauling in the {'sheet' if len(begun) == 1 else 'sheets'} of {names} for close hauled, "
+        f"{units.rad_to_deg(abs(awa)):.0f}° {units.wind_bearing_words(awa)}.",
+        failed,
+    )
 
 
 # The point of sail of `trim_yards_for_the_course`: no named point, but the wind as it will lie
@@ -1674,9 +1778,16 @@ def _trim(
         new_group = getattr(runner, "new_log_group", None)
         if len(candidates) > 1 and new_group is not None:
             extra_s = {**extra_s, "log_group": new_group()}
+        # `trim sails` of a ship kept full and by by her lateens' luff trims for the point she is
+        # kept at, as the watch does, and not for the wind she has, which eased them each time a
+        # little and bore her away (package 90, X-9)
+        for_the_point = point == "close hauled" and bool(scripts.whole_lateens_set(ship))
+        sheet_wind = awa_signed
+        if point is None and order.verb == "trim" and scripts.kept_by_her_lateens(ship):
+            for_the_point, sheet_wind = True, _lateen_close_hauled_wind(ship)
         for sail in candidates:
             name = _the_sail(ship, sail.id)
-            wanted = yard_trim.wanted_sheet_angle(sail.curve_class, awa_signed)
+            wanted = yard_trim.wanted_sheet_angle(sail.curve_class, sheet_wind)
             reading = yard_trim.read_sheet(ship, sail)
             if (
                 not reading.free
@@ -1685,7 +1796,15 @@ def _trim(
             ):
                 standing.append(name)
                 continue
-            params = {"sail": sail.id, "angle_deg": None, "side": None, **extra_s}
+            # close hauled with whole lateens set, every sheet is trimmed for the point's wind, as
+            # a square rig's braces are (package 90, X-9; carried fault 160): before, for the wind
+            # she had when the hands came to it, so that `trim for close hauled` after `full and
+            # by` eased the xebec's sheets and bore her away from 74 degrees to 85. A ship with
+            # none set has her sheets trimmed as they were
+            angle_deg = None
+            if for_the_point:
+                angle_deg = round(units.rad_to_deg(wanted), 2)
+            params = {"sail": sail.id, "angle_deg": angle_deg, "side": None, **extra_s}
             try:
                 runner.start(ship, sheet_evos[sail.cls], sail.id, params)
             except OrderError as e:
@@ -3748,7 +3867,7 @@ def _warn_lateen_in_stays(ship: Ship, kn: float, params: dict[str, Any]) -> None
         f"The wind {kn:.0f} knots{navigation.LATEEN_STAYS_WORDS}; she is put in stays as ordered"
     )
     if scripts.lateen_plan(ship, params, "stays").get("shift"):
-        words += f"; {scripts.LATEENS_SHIFTED_WORDS}; {scripts.LEAVE_LATEENS_SERVES}"
+        words += f"; {scripts.slow_shift_words(ship)}"
     ship.note(
         "notable",
         "ship.tack_warned",
