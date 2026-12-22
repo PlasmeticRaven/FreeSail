@@ -33,7 +33,7 @@ from freesail.world.hulls import world_of
 
 DIRECTOR = "director"  # the log every station's prose stands in as well
 
-__all__ = ["OldNotes", "journal_key", "journal_of_note"]
+__all__ = ["OldNotes", "journal_by_key", "journal_key", "journal_of_note"]
 
 # (its person's key,) or (the ship's id as an act has it, the station)
 Key = tuple[str, ...]
@@ -51,7 +51,7 @@ def journal_key(world: Any, journal: Any) -> Key | None:
     return (journal.hull, journal.station)
 
 
-def _by_key(world: Any, key: Key, station: str) -> Any:
+def journal_by_key(world: Any, key: Key, station: str) -> Any:
     """The journal of a key, begun where the replay has none yet; None for a ship it has
     not."""
     from freesail.agents.harness import harnesses_of
@@ -92,9 +92,9 @@ def journal_of_note(world: Any, entry: dict[str, Any], old: OldNotes | None, at:
     where whose it is cannot be known."""
     d, station = entry["note"], str(entry.get("station") or "")
     if d.get("whose"):
-        return _by_key(world, (str(d["whose"]),), station)
+        return journal_by_key(world, (str(d["whose"]),), station)
     if d.get("of") is not None:
-        return _by_key(world, (str(d["of"]), station), station)
+        return journal_by_key(world, (str(d["of"]), station), station)
     if old is None:
         return journal_of(world, station)
     return old.journal(world, entry, at)

@@ -721,11 +721,11 @@ def give(
             if key is not None and key != was:
                 # it took up another person's journal, being seated again (`Harness.
                 # _take_up_the_holders_journal`), and keeps it when it is stood down
-                from freesail.world.hulls import world_of
+                from freesail.core.note_books import journal_by_key
 
-                persons = getattr(world_of(world), "person_journals", None) or {}
-                if key in persons:
-                    h.journal = world.agent_journals[station] = persons[key]
+                # begun here where nothing has been written in it yet, as its note would begin
+                # it: the key is not told twice (the lead's reader's eighth must)
+                h.journal = world.agent_journals[station] = journal_by_key(world, (key,), station)
         return
     if "seat_state" in entry:
         seat = getattr(world, "player_seat", None)

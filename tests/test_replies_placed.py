@@ -2759,9 +2759,10 @@ def test_truth_7_997_y_a_station_reads_back_the_journal_it_writes_in(tmp_path):
     assert "PRIVATE" in json.dumps(read_journal(w, WATCH))
 
 
-def _relieved(w: Any) -> tuple[Any, Any]:
+def _relieved(w: Any, word: bool = True) -> tuple[Any, Any]:
     """Mr Pearce has the watch and leaves it with a note; Mr Pascoe is made officer of it, and
-    Mr Pearce another thing, where his own model writes and leaves a note as well."""
+    Mr Pearce another thing, where his own model writes and leaves a note as well. The captain's
+    `word` for Mr Pascoe begins his journal; without it he has none yet."""
     every = SamplingPolicy.in_lockstep(300, "urgent")
     first = w.stations.holder(WATCH)
     second = next(p for p in w.people.people if "lieutenant" in p.role and p is not first)
@@ -2783,7 +2784,8 @@ def _relieved(w: Any) -> tuple[Any, Any]:
         e = w.world_order(f'person: "{who.name}" comes aboard as {what}')
         assert e.data["result"] == "done", e.text
     _seated(w, lookout(every, world=w), leaves("PEARCE, aloft", 1600))
-    w.submit("tell the officer of the watch to look to the lee braces")
+    if word:
+        w.submit("tell the officer of the watch to look to the lee braces")
     w.run(1000)
     assert w.agents["lookout"].agent.released  # and his journal ends with that note
     return first, second
@@ -2882,16 +2884,19 @@ def test_truth_7_997_z_a_game_the_trunk_saved_is_mended_too():
     assert not any("PEARCE" in t for _, _, t in books[second.name])
 
 
+@pytest.mark.parametrize("word", [True, False], ids=["a word for him", "no word for him"])
 def test_truth_7_997_z_a_station_the_trunk_handed_on_and_held_at_the_save_is_mended(
-    monkeypatch, tmp_path
+    word, monkeypatch, tmp_path
 ):
     """The lead's reader's seventh must: the trunk's game saved with Mr Pascoe at the station. He
     is not seated again after the load, and his model wrote on in Mr Pearce's journal, and read
-    there what Mr Pearce's wrote elsewhere. What it wrote before the save stays where it is."""
+    there what Mr Pearce's wrote elsewhere. What it wrote before the save stays where it is. And
+    its eighth: where nothing had begun Mr Pascoe's journal, the game saved again with the station
+    empty went back to Mr Pearce's by its acts."""
     from freesail.agents.tools import read_journal
 
     w = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
-    first, second = _relieved(w)
+    first, second = _relieved(w, word)
     with monkeypatch.context() as trunk:  # it knew of no journal but the first seating's
         trunk.setattr(Harness, "_take_up_the_holders_journal", lambda self: None)
         _pascoe_seated(w)
@@ -2914,7 +2919,9 @@ def test_truth_7_997_z_a_station_the_trunk_handed_on_and_held_at_the_save_is_men
     # and it is his still when he has stood down and the game is saved again, by its acts too
     h.door_act("stand_down", "the driver stopped", "the door")
     assert h.agent.released
-    for form, _path, loaded, _report in _loads(g, tmp_path):
+    for form, _path, loaded, report in _loads(g, tmp_path):
+        if form != "this build":  # (which no trunk game is: replayed so, he is seated right)
+            assert not any("entries differ" in t for t in report.words), (form, report.words)
         his = loaded.agents[WATCH].journal
         assert his is loaded.person_journals[second.name], form
         assert any("PASCOE, since" in e.text for e in his.entries), form
