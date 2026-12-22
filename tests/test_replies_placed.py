@@ -390,7 +390,9 @@ def test_truth_7_903_a_save_from_before_with_its_stations_acts_is_replayed_by_th
     data, play = trunk_save("pkg138-trunk-two-stations")
     assert "replies_placed" not in data and replay.acts_whole(data)
     by_transcript = replay.replay(data, ship_factory, road=replay.BY_TRANSCRIPT)
-    assert [list(x) for x in lines(by_transcript)] != play["lines"]  # the fault, as it was
+    # the fault, as it was: the logs differ, and by more than the lines said since
+    parted = as_the_trunk_logged(by_transcript, "pkg138-trunk-two-stations")
+    assert [[e.tick, e.kind, e.text] for e in parted] != play["lines"]
     for own in (False, True):
         d = as_this_builds(data) if own else data
         path = tmp_path / f"trunk-{own}.json"
