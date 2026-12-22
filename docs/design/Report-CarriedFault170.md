@@ -234,3 +234,74 @@ All 49 scenarios and all 17 regatta courses, six hours each or a course's limit,
 - **A far ship's boards and her drift are read against the land by nothing** (carried fault 198), on the trunk or here. Once she has a clear way she may still be over the land: beating, for her long boards do not go along the line; or set by the stream. Six of the 420 runs show it after a way was found: two on a beat (68 minutes over Tarifa, 149 over the south of Sardinia), two set by the stream off Cherbourg (50 and 47 minutes), one a minute inside Dunkirk's own track, and one bound for Algeciras, which I did not see again when I ran it alone. On the trunk a far brig bound for Porto Santo passes within a tenth of a mile of the Desertas on one board.
 - **The refusal to a player who shapes a far ship's course across the land** (`ships.port_course`) ended in a form to fill, "('shape a course for Dartmouth via <a headland or a position>')". By the lead's word of 22 December, 14:35 UTC, it is said in words, in a commit after this hash: "the course for Dartmouth by the tracks crosses the land on the leg to 50 19.48 N 3 28.33 W; give the way by marks: say 'via' and a headland or a position".
 - **The way tried again from the offing cures some of the seventeen by itself**, since a line that is foul from under the land is often plain from ten miles out. It is no substitute for the search: it finds a way only where one straight look from the offing serves.
+
+## 6. A ship near her port comes in (the lead's rulings of 22 December, 17:15, 17:31 and 18:05 UTC)
+
+The guards of section 5, at c0d051d3, were not merged. Truth 7b-106 was red on the whole run: the smack Brothers, done fishing in Gerrans Bay, never came home to Falmouth. The lead's reader then found that brigs told to go into a port they lay near were left at sea. The guard was right that their plans crossed the land, and had nothing to give them but the open sea.
+
+**The smack's own case.** The marks of her fishing ground lie partly on the dry land, and at far detail she works them all the same, on the trunk too (fault 198). Her two hours ended with her over the land, and every way home from there crosses it. So she kept her place on the land and asked again every hour, for ever.
+
+### What a far ship does now, where her plan as first laid crosses the land
+
+One road for her own captain and for the order that asks him (`FarCaptain._way`, `_way_from`), so an order no longer refuses what he would find. In this order:
+
+1. **A port's own marks, from one to the next, are not read as land.** They are its pilots'. The game's captain already read them so. Read as land, they stopped every ship bound to St Malo, Oran, Cartagena or Genoa.
+2. For the same passage, what is left of the plan she had, as before.
+3. **Out by the port's track from the mark nearest her,** where she lies in a port's water. In Brest's outer road she was sent up the Goulet for the track's first mark, and refused.
+4. By a nearer berth, as before.
+5. **Into her port's track at the first mark she can lay for,** where the track begins on the far side of the land; or else **round the land by one mark or two in open water** (`Planner.led_round`, `_way_round`). The marks tried lie in rings about the two ends of the leg, from two miles to twenty. The widest berth that serves is taken: a mile, a half, a quarter, a cable.
+6. **Over the land already, she sails to the nearest water that has a way from it,** and by that way. She is not moved in an instant: her body goes there minute by minute.
+7. **No way found, and within ten miles of the port or place she is bound for: she goes in by the plan as it was laid,** over a corner of the land, as on the trunk. *This is the lesser harm, by the lead's ruling:* a ship who crosses a corner of the land far from any eye, and not one who never arrives. In the measures below it is needed only for the Mole of Girgenti, whose own mark stands on the chart's dry land.
+8. Else she stands off as in section 5, or is refused in words. A way named with `via` that crosses the land is still refused to whoever tells her: he can name a better.
+
+**The draw is as it was.** The world's business puts no ship on the sea whose plan, as first laid, crosses the land (`Business._put`), though a ship at sea told the same is led round. Otherwise every peopled day would have moved.
+
+**The game's captain of the player's ship is not touched.** He reads the land close ahead, as in section 5.
+
+### Measured
+
+**The reader's 155 brigs** (`reader/BRIGS-155.md`, its own script), two to eight miles from a port's outer road, twelve hours, 14 knots from any side:
+
+| | Trunk | c0d051d3 | Now |
+|---|---|---|---|
+| In port | 127 | 115 | **129** |
+| In port on the trunk and stopped | | 12 | **none** |
+| Refused when told by order | | 20 | **none** |
+| Over the land, ships | 61 | 44 | 48 |
+| Over the land, minutes | 4,503 | 1,781 | 1,757 |
+
+**My own draw,** 384 brigs into every port of 21 regions, the same way (three could not be sailed: the order reads no place named "the Goletta, the road of Tunis"):
+
+| Of 381 | Trunk | 7d591192 | Now |
+|---|---|---|---|
+| In port | 344 | 315 | **345** |
+| In port on the trunk and stopped | | 29 | **none** |
+| Refused when told by order | | 47 | **none** |
+| Over the land, ships | 116 | 78 | 94 |
+| Over the land, minutes | 5,061 | 1,962 | 2,367 |
+
+- **Four ships are over the land for longer than on the trunk,** one of the reader's and three of mine: Lipari 17 minutes to 44, the Maddalena 38 to 108, Hyères 13 to 26, Vigo 74 to 84. The way each is given keeps off the land. Her boards, beating along it, do not (fault 198).
+- **Common passages,** those the reader found refused: from the outer road, and from half a mile without it, of Falmouth, Plymouth, Dartmouth, Torbay, St Mary's, Brest, Roscoff and Morlaix, each to the seven others. **All 112 have a way.** Some are long, since a port's track is joined at its beginning: Torbay to Plymouth is 63 miles where the straight line is 27.
+- **The business's own fishermen:** from the eight grounds it draws them on, five places at each, every one has a way home. At 7d591192, 13 of the 40 places had none (Palais and St Mary's).
+- **Of the seventeen passages of section 1, three are still refused:** Plymouth and Dartmouth from the north of Cornwall, which want three marks, and Morlaix from among the rocks of the Iroise. They are for the search.
+- **The four regions of section 3, asked again** by the same script (the chart has changed since, and a few of its starts with it). Of the plans that cross the land as first laid, a far ship is now led round in all but the Strait's:
+
+| Region | Plans | Cross the land as first laid | Still refused |
+|---|---|---|---|
+| channel-west | 96 | 16 | **none** |
+| channel-east | 96 | 13 | **none** |
+| biscay-north | 36 | 17 | **none** |
+| the Strait | 84 | 25 | 12 |
+
+  *The Strait's twelve* are all through it from one sea to the other: Malaga, Algeciras and Ceuta from the Atlantic, Cadiz from the Mediterranean. They want more marks than two. She is refused in words, or stands off and asks for a mark, as by section 5; the trunk sends her over Andalusia or the Rif. For the search.
+- **What it costs:** nothing for a plan that keeps off the land. Where it crosses, the search takes a few tenths of a second to three seconds here, beside the planner's own half second to two.
+
+**The shipped scenarios,** six hours each, on this code: all 49 are the same whole as with section 5's guards, log for log and place for place, so 48 are the trunk's and `blockade.yaml` moves as section 5 says. To 48 hours the Amazon's log in it is still the trunk's, 2,349 lines with one digest (`5ae3d851847556ec`). The 17 regatta courses were not sailed again: no guard acted in any of them, and what is new here is asked only where one does.
+
+### The tests
+
+- `tests/test_captains.py`, new: a brig off St Peter Port and one off Palais come in and are never on the land; a ship over the land is sailed to the water; the Mole of Girgenti, near and far; out from Brest's outer road; the business draws no ship that is led round.
+- **Three of section 5's tests, not yet on the trunk, ask for another passage.** They showed a ship with no way by one bound for Dartmouth or Roscoff, and she now has one. They are now bound for a mark on the high ground of Dartmoor, or in the middle of Brittany. What they hold her to is the same.
+- **The known truths whole, with their slow tests** (`tests/test_known_truths.py --slow`, 921), at 1d4322cf: 905 pass, 8 fail as they are marked to, and 8 failed. **Truth 7b-106 passes:** the smack is home. All eight that failed are floors of speed (truth 51's and its kin, "ticks a second"), measured while five other jobs ran on the same four processors. Run again alone, seven pass. The eighth, `test_the_pace_on_the_gates_day_with_the_region_loaded_holds_truth_51s_floor`, is at the machine's edge on the trunk too: of six timings of each tree turn about, two of the trunk's are under its 500 (478 to 627) and one of this tree's (493 to 618). The two trees do the same work in it, function for function, 38,495,172 calls in 3,000 ticks. The whole run on the stage is to show it.
+- **The slow tests of the files the code is in, and of the captains:** `test_captains`, `test_brains`, `test_squadrons`, `test_business`, `test_weigh_signals_checkpoint`, `test_world_orders`, `test_captain`, `test_captain_rules`, `test_captain_trials`, `test_hull_smack`: 212 pass, none fails. *Left out:* the slow tests of every other file.
+- *Why my gate had not shown it:* I had run the slow tests of the files the code is in, and not the known truths' slow tier, which sails far ships home. The 49 scenarios and 17 courses of section 5 covered the ships those days draw or name, over their first six hours. None of them has a ship given her errand by a test, nor a far ship at the end of her fishing.

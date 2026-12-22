@@ -47214,4 +47214,10 @@ These are for the lead's reader to pass.
   - *Ten metres* (`NO_WAY_WATER_M`, the far ship's alone: the game's captain reads his chart's shore and dangers and never its depths): one figure for every hull, because the deepest the game has, the three-decker, draws 7.9 m by her file, and so has two metres under her at the chart's datum; the next, the 74, draws 6.5. Where she has less than that already, four fifths of what she has.
   - *Every ten minutes and every hour:* plain choices. His line read, and the passage tried again.
 - **One shipped run moves, `blockade.yaml` from tick 11,400** (old beside new in the report): the far squadron goes up the middle of the Fromveur and not over the corner of Ushant, a few cables astern of where the trunk has it from then on. The player's log is the same to 48 hours, digest for digest. **No pin moves:** truth 7-154 stands as it was.
-
+- **A ship near her port comes in (the lead's rulings of 22 December; the report's section 6):** where a far ship's plan crosses the land she is led round it by one road for her captain and the order (`FarCaptain._way`). Judgements, none tuned to a run:
+  - *Ten miles* (`NEAR_HER_PORT_NM`): so near her port with no way found she goes in as on the trunk. The lead's ruling names two to eight miles; ten leaves a margin.
+  - *Rings of 2, 4, 7, 12 and 20 miles, sixteen bearings each* (`ROUND_RINGS_NM`): the marks tried about each end of a leg. The twenty is Cornwall's: with twelve, Falmouth and Roscoff had no way from the north of it.
+  - *Berths of a mile, a half, a quarter and a cable* (`WAY_BERTHS_NM`), the widest that serves: the planner's own for a danger, and at the least the guard's.
+  - *Five thousand lines read for one leg* (`ROUND_LINES`): the search's time and not its reach. At two thousand it gave up on Falmouth from the north of Cornwall.
+  - *Rings from half a mile to sixteen about a ship over the land* (`ASHORE_RINGS_NM`), and the six nearest waters tried.
+- **No pin moves by it:** the business draws by the old rule, and the shipped scenarios are the same as in the bullet above, six hours each and `blockade.yaml` to 48.
