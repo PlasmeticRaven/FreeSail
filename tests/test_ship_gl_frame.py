@@ -28,6 +28,7 @@ from __future__ import annotations
 import base64
 import math
 import time
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -496,24 +497,49 @@ def _within(v: float, ends: list[float], turn: bool) -> bool:
     return min(ends) - 1e-6 <= v <= max(ends) + 1e-6
 
 
-def _standing(seen: list[dict]) -> list[tuple[int, int]]:
-    """Each snapshot that stood whole in `seen` (neither the first, whose start may be missed,
-    nor the last, which stands on past it): the frames the page's loop drew while it stood (its
-    frames less the one drawn as it was taken), and the browser's animation frames in that time
-    (from its first frame to the next snapshot's)."""
-    groups: list[list[dict]] = []
-    for s in seen:
-        if not groups or s["tick"] != groups[-1][0]["tick"]:
-            groups.append([])
-        groups[-1].append(s)
-    return [
-        (len(g) - 1, nxt[0]["frames"] - g[0]["frames"])
-        for g, nxt in zip(groups[1:-1], groups[2:], strict=True)
-    ]
-
-
-LOOP_FRAMES_LEAST = 3  # the loop's frames while each of two whole snapshots stood, at least
+# One snapshot of a running clock, a minute on from the page's last, taken by hand while the
+# game is held and sends none, and no ask of the page's answered (the coast's answer draws too):
+# what is drawn after it is drawn by the page's own loop.
+ONE_STANDS = """() => {
+  const A = window.FreeSailApp, s = JSON.parse(JSON.stringify(A.state.snapshot));
+  s.tick += 60;
+  s.driver = {...s.driver, running: true, compression: 60, snapshot_every: 60};
+  window.fetch = () => new Promise(() => {});
+  A.take(s);
+  window.__seen = [];
+  window.__stood = window.__frames;
+}"""
+LOOP_FRAMES = 30  # the browser's animation frames waited for while one snapshot stands
 LOOP_SHARE_LEAST = 0.5  # the share of the browser's animation frames the loop drew in, at least
+
+
+# The page's clock turned by hand: from a held game, five snapshots a game minute apart at
+# sixty times, each the page's own last one with its sun a degree on and SUN_RISE up, the first
+# far enough on to be drawn at once, and the view drawn at each tenth of a real second between
+# them, however long the machine is in drawing it. The suns drawn, a list for each snapshot.
+SUN_RISE = 0.3
+SUNS_BY_HAND = """(rise) => {
+  const A = window.FreeSailApp, held = JSON.parse(JSON.stringify(A.state.snapshot));
+  const suns = [], drawn = [], first = Math.floor(held.tick / 60) + 60;
+  let ms = performance.now();
+  performance.now = () => ms;
+  A.take({...held, driver: {...held.driver, running: false}});
+  for (let k = 0; k < 5; k++) {
+    const s = JSON.parse(JSON.stringify(held));
+    s.tick = 60 * (first + k);
+    s.ship_time = held.ship_time.replace(/\\d\\d:\\d\\d(\\.\\d+)?$/, 10 + k + ":00");
+    s.sun = {bearing_deg: 100 + k, altitude_deg: 20 + rise * k};
+    s.driver = {...held.driver, running: true, compression: 60, snapshot_every: 60};
+    window.__seen = [];
+    A.take(s);
+    for (let i = 0; i < 9; i++) { ms += 100; A.drawShip(); }
+    ms += 100;
+    suns.push(s.sun);
+    drawn.push(window.__seen);
+  }
+  delete performance.now;
+  return {suns, drawn};
+}"""
 
 
 def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_browser, tmp_path):
@@ -521,12 +547,15 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
     later steps' own tests hold what else moves on the game's clock (the smoke, the cloth, the
     seaway). Held, every frame draws the same sun, to the bit.
     Running at sixty times, a game minute a second, every sun drawn lies between the suns the
-    game served it from, and never past the last served (the lead's ruling, nudge 237); and it
-    moves. The page's own loop draws it between the snapshots, not the snapshots alone: while
-    each of two whole snapshots stood it drew three frames or more, and over the whole snapshots
-    it drew in half the browser's animation frames or more, whatever the machine's pace (the
-    reader's nudge 279: the loop gone, slowed to a frame every three seconds, or stopping after
-    one frame, fails it; docs/dev/TuningNotes.md)."""
+    game served it from, and never past the last served (the lead's ruling, nudge 237).
+    The page's own loop draws it between the snapshots, not the snapshots alone: while one of
+    a running clock stands and no other comes, it draws on, in half the browser's animation
+    frames or more (the reader's nudge 279: the loop gone, slowed to a frame every three
+    seconds, or stopping after one frame, fails it).
+    And it moves: eased between the suns, not stepped. The page's clock is turned by hand, a
+    tenth of a second a frame, and each frame's sun is a small way on from the last one's.
+    Both were counted in the live run and leaned on the machine's speed (nudge 370;
+    docs/dev/TuningNotes.md)."""
     game = LiveGame(tmp_path)
     try:
         game.driver.hold()
@@ -552,6 +581,12 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
             time.sleep(0.25)
         game.driver.hold()
         seen = pg.evaluate("() => window.__seen")
+        pg.wait_for_function("() => !window.FreeSailApp.state.driver.running", timeout=60_000)
+        pg.evaluate(ONE_STANDS)
+        stood = f"() => window.__frames - window.__stood >= {LOOP_FRAMES}"
+        pg.wait_for_function(stood, timeout=60_000)
+        loop, passed = pg.evaluate("() => [window.__seen.length, window.__frames - window.__stood]")
+        by_hand = pg.evaluate(SUNS_BY_HAND, SUN_RISE)
         pg.close()
     finally:
         game.close()
@@ -564,13 +599,17 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
         assert _within(_bearing(s), [x["bearing_deg"] for x in last], turn=True), (s, last)
         assert _within(_altitude(s), [x["altitude_deg"] for x in last], turn=False), (s, last)
     assert len(served) >= 2, "the clock ran three game minutes: the sun served anew"
-    drawn = {round(_altitude(s), 6) for s in seen} | {round(_bearing(s), 6) for s in seen}
-    assert len(drawn) > len(served) + 2, "eased between, not stepped"
-    # the page's own loop, counted while single snapshots stood
-    standing = _standing(seen)
-    assert sum(loop >= LOOP_FRAMES_LEAST for loop, _ in standing) >= 2, standing
-    loop, passed = sum(x for x, _ in standing), sum(y for _, y in standing)
-    assert loop >= LOOP_SHARE_LEAST * passed, standing
+    assert loop >= LOOP_SHARE_LEAST * passed, (loop, passed)
+    # by hand: from the second minute on every sun is the next minute's, and is eased to
+    frames = [s for minute in by_hand["drawn"][1:] for s in minute]
+    assert len(frames) == 40
+    for sun, rise in ((_altitude, SUN_RISE), (_bearing, 1.0)):
+        steps = [sun(b) - sun(a) for a, b in pairwise(frames)]
+        # the clock runs a tenth of a second behind: the first frame is at the first sun still
+        assert all(0.0 < step <= 0.2 * rise for step in steps[1:]), "eased between, not stepped"
+    for (was, now), minute in zip(pairwise(by_hand["suns"]), by_hand["drawn"][1:], strict=True):
+        for s in minute[1:]:
+            assert was["altitude_deg"] - 0.2 * SUN_RISE < _altitude(s) < now["altitude_deg"]
 
 
 # The harbour's view table (step 3b): each part of the view, set off in the settings file and
