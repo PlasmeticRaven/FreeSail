@@ -6790,6 +6790,6 @@ Before the last change, which is the orders named to a ship with yards on three 
 | the slow tests of nine more files that shorten sail or lie to (`test_tartane`, `test_schooner_mast`, `test_handling_133`, `test_words_and_waits`, `test_mends_126`, `test_lateen`, `test_known_truths`, `test_captain_rules`, `test_anchor_words`), by name | 98 passed, 1 expected failure that `test_known_truths.py` has had |
 | the fifteen pinned long days | two moved, thirteen the same |
 
-**Not run whole here:** the slow tier. **Running now:** the browser plans (`test_browser_probe.py --slow`), since the refusals name a ship's sails; their outcome goes under this section.
+**Not run whole here:** the slow tier. **The browser plans** (`test_browser_probe.py --slow`), since the refusals name a ship's sails: 13 passed, on the named hash.
 
 **Next: X-9,** on the xebec's new head when it is sent, with `put her about` near a lee shore (fault 217) and the tartane's refused `heave to` (fault 218), both built and measured in my own tree and not yet pushed.
