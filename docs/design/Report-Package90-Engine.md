@@ -7011,7 +7011,7 @@ The wind is the mean, rounded to the knot as it is spoken. The orders she is tol
 
 **7. Not done, as ruled, and booked for after the gate:** close reef for the ships with two reef bands; the gap between the foresail set and its reef in; the foresail lost with jib and staysail both set, lying a-try in 30 knots or less.
 
-## X-9 is pushed for its reader, and not named yet: `6e95983b` on `claude/pkg-90-lateen-trim`, the xebec's head `d10c969b` and the words' `21d38e8c` in, the trunk `cd581d1c` merged last (carried faults 160, 188, 197, 209, 214 and 217) (2026-12-22, 17:25 UTC)
+## X-9 was pushed for its reader (it is named in the section after this): `6e95983b` on `claude/pkg-90-lateen-trim`, the xebec's head `d10c969b` and the words' `21d38e8c` in, the trunk `cd581d1c` merged last (carried faults 160, 188, 197, 209, 214 and 217) (2026-12-22, 17:25 UTC)
 
 **X-9 is now at `b93e4b04` on the same branch,** the xebec's `11b9f969` taken in, and by it the words' `3978faf4` and the trunk `7c9a19eb`. What this section says holds for it, and the reading of `6e95983b` need not be begun again: its own code differs from `6e95983b` by one commit, `786660e1`. For that alone, `git show 786660e1`; for X-9 whole, on the xebec's head:
 
@@ -7160,3 +7160,31 @@ On this code (`a4651764`, which this hash differs from in documents alone), Linu
 | 274 truths of `test_known_truths.py`, `test_mends_126.py` and eight files more: every pinned day, and all that name a lateen ship, a tack, a wear, irons or lying to | to run |
 | the rest of those files, whole | after the naming |
 | the push check | begun by this push |
+
+## X-9 is named: `2373c057` on `claude/pkg-90-lateen-trim`, its first reader's one must mended (nudge 418) (2026-12-22, 20:39 UTC)
+
+**`2373c057` is X-9's hash.** On `c4f2161d` it is two commits: `107c3c44`, the must, and `2373c057`, one pin of a slow test. No equation, ship file or save is touched. What ran on it and what still runs is at the end of this section.
+
+**The must: "fills her" was said where the order named does not fill her** (`freesail/evolutions/scripts.py`, `_serves_her_astern`; words alone).
+
+- **(a) A ship of whole lateens goes by her rig, not by the lateens set.** The two polacres with both lateens in were told `box her off`; they are told `wear ship`, as with one standing. On my own roads, plain sail with both lateens in, 8 to 18 knots: 64 told; a knot and a half by `wear ship` on 63, by `box her off` on 40. Under topsail and jib, 35 told: 35 and 14. **The tartane had the same fault and is mended by the same line:** her lateens in, she was told `trim for close hauled` and `full and by`, which served on 15 roads of 20; `wear ship` served on 20.
+- **(b) The schooners and the cutter are promised nothing: the order is named as one that may fill her.** "Two minutes going astern and she has not paid off: 'trim for close hauled' and then 'full and by' may fill her, but are not sure to." I chose this over silence because left alone she was under way at the end on 11 roads of 128. It is said in every wind, not only in 6 to 10 knots: in 15 knots too the schooner had no way on her at the end on 12 roads of 19, and a gust would cross any limit.
+- **For after the gate, not built:** on those 128 roads `box her off` left her under way at the end on 119 and the two orders on 89; the two made a knot and a half on 104 and `box her off` on 91. Which should be named is worth a trial of its own.
+- **The tests:** the polacres, by day's rule and by sailing with both lateens in; the tartane; both schooners and the cutter; and nothing said to a polacre kept full and by, or with no square sail set. Four planted faults, each caught.
+
+**The two pinned lines do not move, by reading:** the merchant's at 725 and the lee shore's at 55,632 both say `box her off`, of ships with no lateen, and that branch is untouched. The ship session sails both on the join.
+
+**A pin that X-9 does move, and I had not declared: the long passage, Falmouth to Lisbon, under the rules captain** (`test_trials_144.py`, truth 7-923, slow). Her groundings on Linux: 3 → 1. The two logs are the same for 632,281 seconds; then she is put about with the wind abaft her beam, X-9 luffs her up first, as it does every ship, and the runs part. **She ends the worse for it:** she strikes 21 seconds earlier at the same five knots and a half, in one fathom of water for two, bilges and is lost, where before she came off and struck twice more. Her captain puts her ashore in both. The one-stage join `7eed9b15` gives the same, 1 grounding at 640,564, so the pin on this branch is right for it. Windows' figure, 1, is from before X-9 and has not been sailed there since. I told the ship session earlier that on a ship with no lateens X-9 changes words alone: that was wrong. A tack ordered with the wind abaft the beam is luffed up first in every ship.
+
+**What ran on `107c3c44`** (`2373c057` differs from it in one slow test's figure and in the notes):
+
+| What | Outcome |
+|---|---|
+| lint and format | clean |
+| `test_lateen_trim.py`, `test_tartane.py`, `test_extra_stores.py`, whole, slow with them | 223 passed |
+| `test_orders.py`, `test_in_world.py` | 825 passed |
+| on X-9 before the must: `test_replies_placed.py` whole, and the reef of the driver | 37 and 1 passed |
+| on X-9 before the must: the lateens', the xebecs', the tack reading's and the anchor's files (A1 and B1), slow with them | 212 and 412 passed |
+| on X-9 before the must: lying to, her canvas, the gale, the trials (A2) | 208 passed, 1 failed: the long passage, above |
+
+**What still runs:** the push check on `2373c057`; the pinned long days of `test_known_truths.py` and `test_captain_trials.py` on `107c3c44` (the merchant passage's constants passed; the two days whose pins the join sets fail here, as they must); the handling, sail and replay files.
