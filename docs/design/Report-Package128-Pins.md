@@ -41,11 +41,15 @@ same versions.
 - **playwright 1.66.1** (the browser's driver, from the `agents` extra, `>=1.49`): it is the
   game's own dependency and not the tests' alone, and it fixes which build of the browser
   it drives, which the cloud's jobs fetch to match at each run. Pinning it is a decision on
-  the game's dependencies and on the downloads' locks; put to the lead, not done here.
+  the game's dependencies and on the downloads' locks; the lead takes it up after
+  the cut (ruled 22 December).
 - **pillow 13.0.0** (`>=10`): decodes the pictures' PNGs in one test file; it does not find,
   deal, run or judge tests.
 - **iniconfig 2.3.1, packaging 26.4** (pytest's own): read a settings file and compare
   versions.
+- **anyio 4.16.0** (the game's own dependency, by the server's and the agents' extras): it
+  brings a plugin that pytest loads, the only other third-party one in the cloud's list; no
+  test of the suite uses its marks, so it finds, deals, runs and judges nothing here.
 - **The game's own** (pyyaml 6.0.5, numpy 2.4.6, fastapi 0.168.4, starlette 1.11.2, uvicorn
   0.58.0, httpx 0.29.0, anthropic 1.17.0, and the rest): not this hash's. Noted for the
   parser's hash: the cloud's pyyaml is 6.0.5, the downloads' locks have 6.0.3.
@@ -71,10 +75,51 @@ On this commit's tree, this machine, Python 3.11, in an environment at the pins 
 - in this builder's older environment (pytest-xdist 3.8.0) the new test fails with: "this
   environment is not at the project's pins: pytest-xdist is 3.8.0 here and pinned at 3.9.0.
   Run once in the clone: python -m pip install -e ".[dev,server,agents]"";
-- four changed copies of `pyproject.toml`, each killed: pytest-xdist asked with `>=` (2
+- twelve changed copies of `pyproject.toml`, each killed (eight of them the reader's, after its
+  finding was mended); the first four: pytest-xdist asked with `>=` (2
   failed), pluggy's pin taken out (2), pytest pinned with a star (2), execnet pinned at
   another version than the one installed (1).
 
 **Not done here:** the whole suite under the pins on this tree (the cloud's green shards of
 today ran these same versions; the lead rides this hash on the next whole run); taking the
 conftest's own mend of the groups out, which the lead has put with Stage 2 of the tests.
+
+## Who meets the new test, and what they see (the lead's two conditions, 22 December)
+
+- **No cloud job is turned red by it at the merge.** By job, every workflow, read by the
+  builder's reader: every job that runs pytest or ruff installs `.[dev,server]`
+  (`fast-tier.yml`, which `ci.yml` calls for every shard on both systems; `whole-suite.yml`,
+  its lint, its shards, the browser plans and the pace job; `release.yml`, its lint and its
+  checks), so each has all six at the pins. `downloads.yml` installs no extra and runs no
+  pytest. Nothing in the repository installs pytest by itself; there is no requirements file
+  and no other lock of the test tools.
+- **No player meets it.** A download ships the game's folders (`freesail`, `client`, `data`,
+  the primer, the licences) and three files; it ships no `tests/` and no `pyproject.toml`
+  (`tools/bundle.py`, `GAME_DIRS` and `GAME_FILES`), and its locks are made from the base and
+  the `server` and `agents` extras, never `dev`. `py -m freesail` runs no test and needs
+  nothing of the `dev` extra.
+- **A builder with a NEWER version than a pin sees the same words as one with an older:**
+  "this environment is not at the project's pins: NAME is X here and pinned at Y. Run once in
+  the clone: python -m pip install -e \".[dev,server,agents]\"". The command brings a newer
+  one down as it brings an older one up.
+
+## The builder's independent reader (22 December, on 973c1970)
+
+A reader on the stronger model, told to find what was wrong; it changed nothing in the
+repository. **Its verdict: pass with findings, no must;** nothing found that would turn the
+trunk red at the merge. By its own runs: the pins resolve together on Python 3.11, 3.12 and
+3.13 (pytest wants pluggy 1.6 or later and under 2; pytest-xdist wants execnet 2.1 or later);
+the four jobs' logs show the table's versions; the locks are untouched; the new tests pass
+beside the conftest's own guards, under workers too, and fail as meant in an environment at
+3.8.0. Its five shoulds:
+
+| The finding | Done |
+|---|---|
+| "Named nowhere else" did not hold: a looser asking under another spelling (`pytest_xdist>=3.8`, `Pytest>=8`), before the pin in the same extra, by an address, in a dependency group or in the build's needs passed | Each tool is now held to ONE asking in the whole file, by its name as installers compare names; and any other plugin of pytest's asked for must be pinned. The reader's eight uncaught plants, each tried again: killed |
+| The commit was unproven in the cloud, and a builder's push check runs Linux alone | The check is started by hand with Windows on for the hash that is named |
+| The report understated what a push starts: the trunk's copy of `downloads.yml` has no branch filter, so any branch's push that changes `pyproject.toml` starts it | So it did here, twice, and each run was cancelled by the builder within a minute (carried fault 195; the mend is in the tool's hash). On the trunk the push starts the downloads workflow and the checks on both systems |
+| A comment in `pyproject.toml` said an older pytest-xdist "runs every test still", above a pin whose test fails on an older one | Trimmed |
+| anyio's plugin was not in the list of what is left unpinned | Added above |
+
+**Not looked at by the reader, by its own word:** the whole suite; a real install on Windows,
+the Mac, Python 3.12 or 3.13.

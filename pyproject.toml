@@ -19,8 +19,7 @@ dependencies = [
 # pytest-timeout: the cloud's test jobs end a test that runs past an hour (`--timeout`; package
 # 128, step 2), where a test that waits for ever held its worker to the job's six hours.
 # pytest-xdist 3.8 is the first with `--no-loadscope-reorder`, which tests/conftest.py turns on
-# so that each worker runs its dearest tests first (package 128, step 2); an older one runs
-# every test still, by its own order.
+# so that each worker runs its dearest tests first (package 128, step 2).
 # THE TEST TOOLS ARE PINNED (package 128, step 3; the lead, 2026-12-22), as ruff is: what
 # finds the tests, deals them to workers, runs them and judges them is changed by a commit
 # and never by a release. pytest-xdist 3.9.0 reached every cloud job between two runs of one

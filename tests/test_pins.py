@@ -18,29 +18,54 @@ PINNED = ("pytest", "pytest-xdist", "pytest-timeout", "execnet", "pluggy", "ruff
 THE_COMMAND = 'python -m pip install -e ".[dev,server,agents]"'
 
 
+def _name(asked: str) -> str:
+    """The package an asking names, as the installers compare names: lower case, and any run
+    of `-`, `_` and `.` one `-`."""
+    found = re.match(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)", asked)
+    assert found, asked
+    return re.sub(r"[-_.]+", "-", found.group(1)).lower()
+
+
+def _every_asking() -> list[tuple[str, str, str]]:
+    """(where, the package named, the asking as written) for everything `pyproject.toml`
+    asks an installer for: the project's own dependencies, every extra, every dependency
+    group, and what the build needs."""
+    doc = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    project = doc["project"]
+    places = {"dependencies": project.get("dependencies", [])}
+    places |= {f"extra {k}": v for k, v in project.get("optional-dependencies", {}).items()}
+    places |= {f"group {k}": v for k, v in doc.get("dependency-groups", {}).items()}
+    places["build-system"] = doc.get("build-system", {}).get("requires", [])
+    return [
+        (where, _name(asked), asked)
+        for where, askings in places.items()
+        for asked in askings
+        if isinstance(asked, str)
+    ]
+
+
 def _the_pins() -> dict[str, str]:
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    pins = {}
-    for asked in project["optional-dependencies"]["dev"]:
-        name = re.split(r"[=<>!~\[ ;]", asked, maxsplit=1)[0]
-        pins[name] = asked
-    return pins
+    return {name: asked for where, name, asked in _every_asking() if where == "extra dev"}
 
 
 def test_each_test_tool_is_pinned_to_one_version():
-    """Each by `==` and a whole version, nothing looser beside it (no range, no marker, no
-    star): a new release changes nothing until a commit changes the pin."""
-    pins = _the_pins()
+    """Each by `==` and a whole version, written plainly, and asked for ONCE in the whole
+    file: no second asking in the `dev` extra, another extra, a dependency group or the
+    build's needs, under any spelling of its name (the builder's reader, 2026-12-22: a
+    looser `pytest_xdist>=3.8` or `Pytest>=8` beside the pin passed). A new release changes
+    nothing until a commit changes the pin."""
+    everything = _every_asking()
     for name in PINNED:
-        assert name in pins, f"{name} is not in pyproject.toml's dev extra"
-        assert re.fullmatch(rf"{re.escape(name)}==\d+(\.\d+){{1,3}}", pins[name]), pins[name]
-    # and no other form of any of them elsewhere in the project's own askings
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    everything = list(project.get("dependencies", []))
-    for extra, asked in project["optional-dependencies"].items():
-        everything += [a for a in asked if extra != "dev"]
-    for asked in everything:
-        assert re.split(r"[=<>!~\[ ;]", asked, maxsplit=1)[0] not in PINNED, asked
+        asked = [(where, written) for where, n, written in everything if n == name]
+        assert len(asked) == 1, f"{name} is asked for {len(asked)} times: {asked}"
+        where, written = asked[0]
+        assert where == "extra dev", (name, where)
+        assert re.fullmatch(rf"{re.escape(name)}==\d+(\.\d+){{1,3}}", written), written
+    # and no other plugin of pytest's is asked for unpinned: one that finds, deals, runs or
+    # judges tests is pinned here and added to PINNED in the commit that brings it
+    for where, name, written in everything:
+        if name.startswith("pytest-") or name in ("hypothesis", "coverage", "tox", "nox"):
+            assert name in PINNED, (where, written)
 
 
 def test_the_environment_running_the_tests_is_at_the_pins():
