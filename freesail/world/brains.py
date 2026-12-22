@@ -28,8 +28,6 @@ from freesail.world.captains import (
     FREE,
     IN_PORT_NM,
     JUDGE_EVERY_S,
-    NO_WAY,
-    NO_WAY_AGAIN_S,
     SIZE_RANK,
     STATES,
     Captain,
@@ -42,7 +40,6 @@ from freesail.world.captains import (
     _lee_land_nm,
     _mark,
     load_doctrine,
-    plain_position,
     read_intent,
     station_off,
 )
@@ -336,11 +333,6 @@ _PLAN_STATES = frozenset({"on passage", "beating", "keeping station", "in compan
 PASSAGE_HELD = "passage_held"
 
 
-# the intent the plan on a far body was laid for, among her captain's business (`_plan`)
-PLAN_FOR = "plan_for"
-WAY_AGAIN = "way_again"  # when the passage was last tried, a ship wanting a way (`NO_WAY`)
-
-
 def berth_figures_of(vessel: Any) -> Any:
     """A far vessel's figures for a berth, from her ship file (`regimes.figures_of_file`), by
     which the planner reads whether the water where she lies is fit for her (fault 135); None
@@ -489,10 +481,6 @@ class FarCaptain(Judgement):
             # the switch in the far shape (spec M6 §20): the body is theirs to work; the
             # brain stands in when the door is silent, as the near captain does
             return
-        if NO_WAY in self._business and tick - int(self._business.get(WAY_AGAIN, tick)) >= (
-            NO_WAY_AGAIN_S
-        ):
-            self._plan()  # standing off and on: the passage tried again from the offing
         p = perceive_vessel(world, self.vessel, self)
         self._read_trend(p)
         if self.state is None:
@@ -561,17 +549,13 @@ class FarCaptain(Judgement):
 
     # -- the plan ----------------------------------------------------------------------
 
-    def _plan(self) -> str:
+    def _plan(self) -> None:
         """The intent's legs over the chart from where she is (`Planner`, the ports'
         tracks and the common tracks, a headland given an offing), as the far body's
         plan; refused in words into the vessel's `warning` when a mark is not the
-        chart's. A plan that crosses the land is not sailed (carried fault 170; the guard
-        of her making, `ships.land_crossing`): for the same passage she sails by what is left
-        of the plan she had, where that keeps off the land; else she stands off and on in open
-        water, or stays at the anchor she rides at, says so in her own log, and the leg is
-        returned in the guard's words ("" for a plan laid)."""
+        chart's."""
         if self.intent is None:
-            return ""
+            return
         if self.intent.kind == FREE:
             # a free intent (2026-10-26): no legs to lay, and a plan with none is a voyage
             # done; she lies to where she is until her captain's station sails her
@@ -580,102 +564,27 @@ class FarCaptain(Judgement):
             self.vessel.saved_plan = None
             self.vessel.tack = 0.0
             self.planned = True
-            return ""
+            return
         if self._departing and not self._lying_at(self._departing):
             # a passage laid at sea is laid from where she is: the port she weighed from is
             # forgotten once she is beyond its reach, where its track to sea would turn her back
             self._departing = ""
         figures = self._berth_figures()
-        planner = Planner(self.world)
         try:
-            legs = planner.legs_for(self.intent, self.vessel.position, self._departing, figures)
+            legs = Planner(self.world).legs_for(
+                self.intent, self.vessel.position, self._departing, figures
+            )
         except ValueError as e:
             self.vessel.warning = f"cannot lay the plan for {self.intent.words}: {e}"
             legs = []
         if self._departing:
             legs = self._weighed_from(legs)
-        from freesail.world.ships import land_crossing
-
         plan = _plan_of_legs(legs)
-        crossing = land_crossing(self.world, self.vessel.position, plan)
-        words = self.intent.words
-        rest = self._rest_of_her_plan() if self._business.get(PLAN_FOR) == words else []
-        if crossing and rest:
-            plan, crossing = rest, ""  # the same passage: by what is left of the plan she had
-        elif crossing:
-            had = self.vessel.plan
-            riding = self.state in ("at anchor", "in port") or bool(had and had[0][0] == "anchor")
-            plan = [("anchor", "")] if riding else self._off_and_on(planner)
-            self._business[WAY_AGAIN] = self.world.clock.tick
-            if NO_WAY not in self._business:  # said once, and not at each trial
-                self._business[NO_WAY] = crossing
-                from freesail.world.crews import her_log
-
-                does = "stays at her anchor" if riding else "stands off and on"
-                her_log(
-                    self.world,
-                    self.vessel,
-                    f"No way found round the land, {self.intent.words}: the plan {crossing}. "
-                    f"She {does} and wants a mark to pass by.",
-                )
-        else:
-            self._business.pop(NO_WAY, None)
-            self._business[PLAN_FOR] = words
         self.vessel.plan = plan
-        self.vessel.cycle = bool(crossing) and plan[0][0] == "to"
+        self.vessel.cycle = False
         self.vessel.saved_plan = None
         self.vessel.tack = 0.0
         self.planned = True
-        return crossing
-
-    def _off_and_on(self, planner: Planner) -> list[tuple[Any, ...]]:
-        """Her place at sea while she wants a way: to and fro between two marks a league apart
-        in the nearest open water (`Planner.open_water`), the passage tried again from there
-        every hour. Lying to she would drive a knot to leeward, over the land in time; she is
-        hove to only where there is no such water."""
-        a = planner.open_water(self.vessel.position, self.vessel._wind_at(self.world)[0])
-        if a is None:
-            return [("lie_to", math.inf)]
-        b = next(
-            (
-                q
-                for brg in (0.0, 90.0, 180.0, 270.0)
-                for q in [destination(a, brg, 3.0 * units.NAUTICAL_MILE)]
-                if planner.serves([a, q])
-            ),
-            None,
-        )
-        marks = [a] if b is None else [a, b]
-        return [("to", q, plain_position(q)) for q in marks]
-
-    def _rest_of_her_plan(self) -> list[tuple[Any, ...]]:
-        """What is left of the plan on her body that keeps off the land from where she is:
-        the fewest of its last legs, a mark to sail for the first of them; [] for none."""
-        from freesail.world.ships import land_crossing
-
-        had = list(self.vessel.plan)
-        for k in range(len(had) - 1, -1, -1):
-            if had[k][0] == "to" and not land_crossing(self.world, self.vessel.position, had[k:]):
-                return had[k:]
-        return []
-
-    def refuses(self, words: str) -> str:
-        """The leg of the plan that would cross the land were she given the intent `words`
-        where she is, in the guard's words, or "" (carried fault 170): asked before a ship on
-        the sea is told it, so that the one who tells her is refused as at her making and she
-        keeps the intent and the plan she has. A free intent, or a way whose mark the chart has
-        not got, is not this question's."""
-        from freesail.world.ships import land_crossing
-
-        try:
-            intent = read_intent(self.world, words)
-            departing = self._departing if self._lying_at(self._departing) else ""
-            legs = Planner(self.world).legs_for(
-                intent, self.vessel.position, departing, self._berth_figures()
-            )
-        except ValueError:
-            return ""
-        return land_crossing(self.world, self.vessel.position, _plan_of_legs(legs))
 
     def _berth_figures(self) -> Any:
         """Her figures for a berth, from her ship file (`regimes.figures_of_file`), by
@@ -1319,12 +1228,7 @@ def resolve_state(vessel: Any, state: str, brain: FarCaptain | None = None) -> b
             if mark is not None and brain.intent is not None:
                 vessel.plan = _station_square(mark, brain.intent.radius_nm)
                 vessel.cycle = True
-        elif (
-            vessel.cycle
-            and brain.intent is not None
-            and brain.intent.kind != "station"
-            and NO_WAY not in brain._business  # she stands off and on for want of a way
-        ):
+        elif vessel.cycle and brain.intent is not None and brain.intent.kind != "station":
             vessel.cycle = False
     elif state == "hove to for weather":
         vessel.plan = [("lie_to", math.inf)]

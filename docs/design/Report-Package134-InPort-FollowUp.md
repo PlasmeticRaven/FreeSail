@@ -1,19 +1,39 @@
-# Package 134, the planner: a way named is kept, and the headland search does not go to and fro (report)
+# Package 134, the planner: a way named is kept by the far order and given up aloud by the game's captain, and the headland search does not go to and fro (report)
 
-The lead's lists of 21 December, 21:26 to 21:59 UTC. This is a small hash on the planner, after the mend of carried fault 135 (`Report-Package134-InPort.md`, merged at 3d52a4d3). Every run is on Python 3.11 and on the trunk's own chart.
+The lead's lists of 21 December, 21:26 to 21:59 UTC, and of 22 December, 03:57 UTC. This is a small hash on the planner, after the mend of carried fault 135 (`Report-Package134-InPort.md`, merged at 3d52a4d3). Every run is on Python 3.11 and on the trunk's own chart.
 
-## 1. A way named is kept by a ship that has arrived
+**First named at 2eb4cb06, and sent back:** for a ship at full detail, keeping the way put her ashore. Section 1 is as mended since. The headland search (section 3) is the one read there, unchanged.
+
+## 1. A way named, by a ship that has arrived
 
 **The fault.** The arrived branch of `Planner.legs_for` never read `intent.via`. A schooner lying in Carrick Road "bound for Falmouth via the Lizard" was planned Carrick Road alone, and the mark her orders named was dropped without a word. The far order did the same, while its answer said "via the Lizard".
 
-**The mend.** The arrived branch is not taken where the intent names a way. The plan is then the one she always had.
+**The mend, two ways:**
+- **A far ship keeps the way.** Her plan goes round the mark and in, and she sails it: both of the lead's readers saw the held cutter round her mark and lie at anchor again within seven hours.
+- **The game's captain of a ship at full detail gives it up, and says so once.** His plan is the road alone, as on the trunk, and she comes to an anchor. The line in the ship's log: "Mr Travers gives up the way by the Lizard: the ship is come to Falmouth already, and comes to an anchor where she is."
+
+**Why not keep it for her too.** As first built it was kept for both, and it put her ashore (carried fault 191, found by the lead's code reader). Her book brings her to an anchor in the road whatever leg is in hand, so the way was in the plan and she never sailed it. The topsail schooner at 50 09.9 N 5 02.3 W, "bound for Falmouth via the Lizard", 12 knots, plain sail set, four hours:
+
+| Wind | The trunk (the reader's figures) | As first built, 2eb4cb06 (the reader's) | Now |
+|---|---|---|---|
+| 135 | anchored at 614 | aground at 823 | anchored at 614, brought up |
+| 160 | 637 | aground at 969 | 637, brought up |
+| 180 | 647 | aground at 1191 | 647, brought up |
+| 200 | 645 | aground at 1400 | 645, brought up |
+| 225 | 623 | aground at 1343 | 623, brought up |
+| 0, 90, 270 | where she lay (270 not run) | anchored at 1282, 1069 and 1448 in four fathoms and a half | 475, 479 and 479, brought up |
+
+She never takes the ground in any of the eight now.
 
 | Test | Without the mend |
 |---|---|
-| `test_captains.py::test_fault_135_a_way_named_is_kept_by_a_ship_that_has_arrived` | fails |
-| `test_crews.py::test_fault_135_a_far_course_by_a_way_named_is_sailed_from_the_port_she_lies_in` | fails |
+| `test_captains.py::test_fault_135_a_way_named_is_kept_in_the_plan_of_a_ship_that_has_arrived` (the plan alone) | fails |
+| `test_crews.py::test_fault_135_a_far_course_by_a_way_named_is_sailed_from_the_port_she_lies_in` (a far ship) | fails |
+| `test_captains.py::test_fault_191_a_schooner_come_to_falmouth_gives_up_the_way_named_and_is_brought_up`, sailed, the wind at 180 and at 135 | both fail: she is aground |
 
-**Said, not mended.** The planner does not remember a named mark once she has passed it. A ship that has rounded the Lizard and come in is sent round it again if her plan is laid afresh in the road, for example when the player gives the ship back to the captain ("carry on"). It was so before fault 135's mend. This is read from the code: the plan is cleared in four places in `Captain`, and `legs_for` is given only the intent.
+**Said, not mended:**
+- **A way named, in her own road, at full detail, is still not sailed.** What it should mean goes to the design of how a ship finds her way (carried fault 191).
+- **The planner does not remember a mark once she has passed it.** A ship that has rounded the Lizard and is still outside the anchorage's half mile is sent round it again whenever her plan is laid afresh. The lead's reader sailed one: a merchant brig bound in by the Lizard is sent back three times as she comes near the player and is crewed anew, and at thirty hours has not arrived (carried fault 192; the same on the trunk). Within the half mile the game's captain is no longer sent out, on the trunk since fault 135's mend and here.
 
 ## 2. One list of failures for her figures
 
@@ -42,6 +62,21 @@ The lead's lists of 21 December, 21:26 to 21:59 UTC. This is a small hash on the
 
 The other 25 are still refused. A great headland stands between, or the leg to the first mark crosses the land. That is carried fault 170.
 
+**"Off the land" means that no leg crosses it, and not that she keeps an offing.** How near the chosen ways pass, over a second draw of the same kind (4,301 blocked lines, 36 that cycle, ten of them laid off the land): 0.13, 0.28, 0.88, 1.06, 1.55, 1.62, 1.93, 2.23, 2.44 and 2.76 miles. Of seven of the lead's reader's own lines, four pass within a mile, the nearest 0.04 (75 m).
+
+**That nearest line, sailed** (biscay-north, 47.3790 N 2.6618 W to 47.3737 N 4.7261 W by 47 25.6 N 2 54.6 W, 12 knots). **It is not safe:**
+
+| Ship | Wind | What becomes of her |
+|---|---|---|
+| A far brig, held to the line | north, south, west | the stream sets her off it, and she passes over drying ground for 5, 1 and 13 minutes, saying nothing |
+| The player's brig under her captain, by way of the same mark | north | afloat at six hours, never nearer than a quarter of a mile |
+| the same | south, east | **aground by Quiberon** in the fourth hour, on the marks her captain lays from there on; on the trunk she is aground in the same two winds, within a minute or two of the same time |
+
+**Tried, and not taken: choosing the way that keeps an offing.**
+- *Asking first for the planner's own offing of three miles* changes none of the 36. Where such a choice existed, the search had already ended on it.
+- *Asking for the way that passes farthest off* betters three of the 36 and worsens none: 0.88 to 2.44 miles, 0.13 to 0.56, and 1.55 to 1.65, each of the three also shorter. It has nothing to offer the line above, whose only way is the one of 75 m.
+- It would change a search two readers have passed, for three lines in 4,301. It goes to the design with this measure.
+
 **What else could cycle.** Nothing else in the planner stops by a repeated mark. The tracks' search (`sea_route`) keeps a set of the marks it has been to. The pilot's joining leg uses the same headland search and then tries every leg itself, so it can be given nothing worse.
 
 **The tests** (`tests/test_captains.py`, `test_fault_168_*`), all on the trunk's chart:
@@ -53,6 +88,7 @@ The other 25 are still refused. A great headland stands between, or the leg to t
 | Cornwall in the way: each mark once, the refusal stands | fails |
 | Béniguet, bound for Morlaix: each mark once, the refusal stands | fails |
 | The frigate's old goal among the rocks of Béniguet, kept on purpose: no mark twice, and a way off the land | passes; by the chart session's account it fails on step 4's chart |
+| The order of the choice: one mark before two, the straight line last | no such choice there; fails here with the line tried first |
 
 The last was not run on step 4's chart, which is not pushed.
 
@@ -62,6 +98,8 @@ All 49 scenarios and all 17 regatta courses, six hours each or a course's limit,
 - 328 planner calls and 252 distinct plans, **the same calls and the same plans run for run as the measure of 18 December**.
 - No search cycles in any of them, and no ship is judged arrived in any (asked 156 times).
 - **No pinned day or passage moves.**
+
+The mend of 22 December (section 1) acts only where a ship is judged arrived with a way named, and no shipped run has one, so these stand.
 
 ## 5. What the first report did not say
 
@@ -96,9 +134,10 @@ All 49 scenarios and all 17 regatta courses, six hours each or a course's limit,
 
 ## 7. The tests run
 
-- **Lint and format:** clean.
-- **With `--slow`, on the final code:** 423 passed, none failed.
-  - the tests added: `test_captains.py`, `test_crews.py`;
-  - the planner, its captains and the far brain: `test_captain.py`, `test_captain_rules.py`, `test_captain_trials.py`, `test_via.py`, `test_weigh_signals_checkpoint.py`, `test_brains.py`;
-  - its users: `test_ports.py`, `test_lee_ports.py`, `test_ship_changed.py`, `test_business.py`, and `test_captive.py`, whose goal found fault 168.
+On the final code, with `--slow`; the outcomes are in the message that names the hash.
+- **The tests added:** `test_captains.py` (`test_fault_135_*`, `test_fault_168_*`, `test_fault_191_*`) and `test_crews.py`.
+- **The planner, its captains and the far brain:** `test_captain.py`, `test_captain_rules.py`, `test_captain_trials.py`, `test_via.py`, `test_weigh_signals_checkpoint.py`, `test_brains.py`.
+- **Its users:** `test_ports.py`, `test_lee_ports.py`, `test_ship_changed.py`, `test_business.py`, and `test_captive.py`, whose goal found fault 168.
+- **Planted:** with the captain asking for the way kept, both sailed cases of `test_fault_191` fail; with the straight line tried first, the test of the order fails, and two of fault 168's with it.
 - **Left out:** the scenarios' and the regatta's slow files, whose plans section 4 shows unmoved, and the slow tests that call the planner among much else. The planner is the shared core, and the cloud's whole run covers them.
+- **`tests/conftest.py`** gains two slow tests, the two sailed cases.

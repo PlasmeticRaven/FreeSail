@@ -9638,7 +9638,7 @@ def test_truth_7_154_the_blockade_is_blown_off_brest_and_the_hortense_slips_out_
     over; the French frigate in ordinary slips out when the offing (fifteen miles of the
     road, or the blockade station) has been clear of the King's men of war for an hour
     with the wind under a fresh breeze (data/regimes.yaml). At seed 7: blown off at 11400
-    (the wind 34 knots from 226), the goal restored at 37800 (under 28 knots), the night
+    (the wind 34 knots from 226), the goal restored at 37920 (under 28 knots), the night
     lights at 38640, the Hortense out at 43200; the far Nimble within a cable of her
     station at the end of the gale and at the end of the day; the player's frigate on the
     Ushant station hove to through the gale and keeping her station after it."""
@@ -9655,7 +9655,7 @@ def test_truth_7_154_the_blockade_is_blown_off_brest_and_the_hortense_slips_out_
     assert w.captain.state == "hove to for weather"
     assert max(_off_station_m(w, sq).values()) <= units.CABLE
     w.run(21600)
-    assert any(t == 37800 and "restored" in words for t, words in sq.history), sq.history
+    assert any(t == 37920 and "restored" in words for t, words in sq.history), sq.history
     assert naiad.brain.intent_words == "blockade Brest"
     # the Hortense out at 43200, by her own story (package 118: out of the sight of the
     # Ushant station the sortie is no line of the player's log, and his log is not read)
