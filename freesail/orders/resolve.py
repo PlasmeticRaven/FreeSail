@@ -326,9 +326,11 @@ def build_noun_table(ship: Ship, vocab: Vocabulary | None = None) -> NounTable:
             table.add(phrase, Noun(list(members), "group", " ".join(words), _EXPLICIT), v == 0)
     # 2a. A group of sails each named alike but for its mast ("fore lateen", "main lateen" and
     # "mizzen lateen"; the xebec's small lateens) is called by that name's plural too, "the
-    # lateens", "the small lateens", where the plural names nothing else: her rig's own name for
-    # them (the lead's nudge 290, the xebec's §38.7: "the small lateens" was not understood, nor
-    # "the lateens", and her sails are named by no file group of that name).
+    # lateens", "the small lateens", where the plural names nothing else (the lead's nudge 290, the
+    # xebec's §38.7: "the small lateens" was not understood, nor "the lateens", and her sails are
+    # named by no file group of that name). It is for any rig and any sail: of the other committed
+    # ships it gives the bilander one name more, "the topmast staysails", her fore and main ones,
+    # and the rest none, their files naming their groups already.
     for members in ship.groups.values():
         many = _plural_of_alike(ship, list(members), vocab)
         if many is not None and table.lookup(many) is None:

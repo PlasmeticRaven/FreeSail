@@ -289,6 +289,14 @@ def set_storm_staysails(
     if not subjects:
         if failed:
             raise OrderError(f"Nothing done: {errors.sentence_list(failed)}.")
+        coming = [f"the {_name(ship, sl)}" for sl in storms if not sl.is_set]
+        if coming:
+            # old: "The storm staysails are set already.", with none of them set (the second
+            # reading's should 3)
+            it = "it" if len(coming) == 1 else "them"
+            raise errors.NothingToDoError(
+                f"The work given on {errors.join_names(coming, 'and')} is in hand, and sets {it}."
+            )
         raise errors.NothingToDoError("The storm staysails are set already.")
     text = " ".join(t.strip() for t in texts if t)
     if bending:
@@ -748,19 +756,30 @@ def her_last_forward(ship: Ship, staying: list[Sail]) -> set[str]:
     """The sail she bears away under, while any sail abaft it stands: `reduce sail` takes it in at
     no step, and its refusal names no order that would (the lead's nudges 306 and 307, for every
     rig). Of the sails that will stand when the work in hand is done (`staying`), the only one that
-    bears her head off (`scripts.bears_her_off`), or none with two. Her jibs are not counted, which
-    the list takes in as they load; her storm staysails are. Lying to, she is not to bear away
-    (`holds_her_to`). Before, the xebec was left under her mizen lateen alone, going astern for good
-    with nothing said, and the polacres, their fore lateens in, going astern from 30 kn."""
+    bears her head off (`scripts.bears_her_off`), or none with two. Her head sails are not counted:
+    they help her off and do not bear her off with canvas abaft, so that one of them set does not
+    free the sail on her foremost mast. Nor are her storm staysails, forward or aft: they are the
+    canvas the list leads her to, and are left her whatever else comes in. Lying to, she is not to
+    bear away (`holds_her_to`). Before, the xebec was left under her mizen lateen alone, going
+    astern for good with nothing said, and the polacres, their fore lateens in, going astern from
+    30 kn; and from 40 kn with her fore storm staysail set, in gusts, under her course and
+    topsails, up to two knots astern (the ship session's finding on this rule as first built). With
+    no such sail standing it is the lowest of her head sails: the polacre in 32 kn, her fore lateen
+    in and her jib taken in by the second `reduce sail`, went astern (the second reading's must
+    1)."""
     from freesail.evolutions.scripts import bears_her_off  # local import to avoid a cycle
 
     if "hove_to" in ship.extra:
         return set()
-    jibs = set(ship.groups.get("jibs") or ())
+    stormy = {sl.id for sl in storm_staysails(ship)}
+    staying = [sl for sl in staying if sl.id not in stormy]
     ahead = [sl for sl in staying if bears_her_off(ship, sl)]
-    if len(ahead) == len(staying):
+    if not ahead or len(ahead) == len(staying):
         return set()
-    firm = [sl for sl in ahead if sl.id not in jibs]
+    heads = {sid for group in ("headsails", "jibs") for sid in ship.groups.get(group) or ()}
+    firm = [sl for sl in ahead if sl.id not in heads]
+    if not firm:
+        return {min(ahead, key=lambda sl: sl.x_m).id}
     return {sl.id for sl in firm} if len(firm) == 1 else set()
 
 
@@ -804,7 +823,7 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
     its yard; at the next, the next largest; never her last sail, and never the one she bears away
     under while any sail abaft it stands (`her_last_forward`; the lead's nudge 307). The xebec's
     main lateen, then her mizen, her fore left; the polacre's mizen lateen once her main topsail is
-    close-reefed, and her fore lateen only with her fore storm staysail standing before it. By size
+    close-reefed, and her fore lateen only when no sail stands but it and her head sails. By size
     alone, before, the xebec's fore came in second and the polacre's first.
 
     The xebec was refused the order ("there is nothing in this ship it applies to") while she lay
@@ -1142,6 +1161,11 @@ def shortening_plan(
         # finding: the polacres and the frigate in 33 kn, `reduce sail` given as they came to, their
         # jib taken in, never hove to; so the polacre of war in 42, her fore staysail shifted)
         taken, kept = [], [sl for sl in taken + kept if sl.id in held]
+    # a jib that alone bears her head off is left on her while sail abaft it stands (the lead's
+    # nudge 307), loaded as it is: the storm staysail goes up beside it, as for one strained
+    forward = her_last_forward(ship, _staying(ship))
+    last = [sl for sl in taken if sl.id in forward]
+    taken = [sl for sl in taken if sl.id not in forward]
 
     def jib_lines(jibs: list[Sail]) -> list[str]:
         return [f"take in the {_name(ship, sl)}" for sl in sorted(jibs, key=lambda sl: -sl.x_m)]
@@ -1187,6 +1211,9 @@ def shortening_plan(
         stormed = replaced_by_storm_canvas(ship)
         taken += [sl for sl in kept if sl.id in stormed]
         kept = [sl for sl in kept if sl.id not in stormed]
+    if storm_serves and last:
+        stormed = replaced_by_storm_canvas(ship)  # shifted for the storm sail by its own line
+        last = [sl for sl in last if sl.id not in stormed]
     own = jib_lines(taken) + after + lying + ([STORM_LINE] if storm_serves else [])
     # the lead's nudges 180 (X6) and 182: once nothing of her own is left, her largest whole
     # lateen set
@@ -1194,7 +1221,13 @@ def shortening_plan(
     lines = jib_lines(taken) + after + lying + lateens + ([STORM_LINE] if storm_line else [])
     if refuse and not own and not lateens and own_reduction_spent(ship):
         raise OrderError(beyond_the_list(ship, _storm_canvas_unset(steps)))
-    return lines, kept
+    return lines, kept + last
+
+
+def _staying(ship: Ship) -> list[Sail]:
+    """The sails she will stand under when the work in hand is done."""
+    off = _coming_off(ship)
+    return [sl for sl in ship.sails.values() if standing(sl) and sl.id not in off]
 
 
 def loaded_jibs(ship: Ship) -> tuple[list[Sail], list[Sail]]:
@@ -1248,7 +1281,10 @@ def helm_without(ship: Ship, sails: list[Sail]) -> float:
 def kept_jibs_words(ship: Ship, kept: list[Sail]) -> str:
     """`shorten sail`'s words for the jibs it leaves set (package 125, D), in the deck's words:
     "The jib is left on her: she gripes, and her helm will not hold her without it. It is
-    carried at its limit: the next 'shorten sail' takes it in, or 'take in the jib'." """
+    carried at its limit: the next 'shorten sail' takes it in, or 'take in the jib'." One that
+    alone bears her head off (`her_last_forward`) no `shorten sail` takes in: "The jib is left on
+    her: no other sail forward bears her head off. It is carried at its limit, and the hands take
+    it in before it goes." (`see_kept_jibs_through`)."""
     if not kept:
         return ""
     one = len(kept) == 1
@@ -1258,6 +1294,11 @@ def kept_jibs_words(ship: Ship, kept: list[Sail]) -> str:
     said = f"{names[0].upper()}{names[1:]} {verb} left on her"
     if _heaving_to(ship):
         return f"{said} while she comes to."
+    if {sl.id for sl in kept} <= her_last_forward(ship, _staying(ship)):
+        return (
+            f"{said}: no other sail forward bears her head off. It is carried at its limit, and "
+            "the hands take it in before it goes."
+        )
     orders = errors.join_names([f"'take in the {_name(ship, sl)}'" for sl in kept], "or")
     limit = "It is carried at its limit" if one else "They are carried at their limit"
     return (

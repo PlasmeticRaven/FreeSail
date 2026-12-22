@@ -1144,6 +1144,14 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_order_named_serves",
         "test_shorten_sail_refusal.py::test_lying_a_try_her_fore_lateen_comes_in_and_her_mizen_holds"
         "_her_up",
+        # both polacres' road in a gale's gusts, on more seeds than one (ten to eleven seconds a
+        # case on three loaded workers), and the two dearest of the second reading's (5.6 and
+        # 4.1 s), 2026-12-22
+        "test_shorten_sail_refusal.py::test_in_a_gales_gusts_her_storm_staysail_does_not_free_her"
+        "_fore_lateen",
+        "test_shorten_sail_refusal.py::test_a_jib_alone_forward_is_left_on_her_while_sail_abaft"
+        "_stands",
+        "test_shorten_sail_refusal.py::test_storm_staysails_still_coming_are_not_said_to_be_set",
     }
 )
 

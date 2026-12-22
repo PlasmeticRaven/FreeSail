@@ -390,32 +390,28 @@ def test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the_ones
     assert storm._of_more_than_one_mast(ship_from_dict(polacre_whole_doc(), "polacre"))
 
 
-def test_once_her_reefs_are_gone_reduce_sail_takes_in_her_fore_lateen_then_her_mizen(
+def test_once_her_reefs_are_gone_reduce_sail_takes_in_her_mizen_and_her_fore_lateen_last(
     polacre_close_reefed, monkeypatch
 ):
     """The truth of nudge 182's words: her main topsail close-reefed and her course reefed,
-    `reduce sail` takes in her largest whole lateen, her fore lateen (the foresail), by its brails;
-    at the next, her mizen; and at the next the order is refused as before, with her square sail
-    left on her. Her fore topmast staysail stands before her foremast through it, for her to bear
-    away under (the lead's nudge 307; her own files' plain sail has none, and their mizen comes in
-    first: `test_shorten_sail_refusal`). Old beside new: before, the first of them was refused in
-    those same words with both lateens left set."""
+    `reduce sail` takes in her mizen by its brails; the next is refused as before, with her square
+    sail left on her, and names her square sail in turn; and once that is in, `reduce sail` takes in
+    her fore lateen (the foresail), with her jib and her fore topmast staysail left to bear away
+    under. Old beside new: before, the first of them was refused in those same words with both
+    lateens left set.
+
+    The order of the two moved with the lead's nudge 307 ("whatever she carries forward is the last
+    to come in"): it was her fore lateen first, as the larger, then her mizen. Her head sails do not
+    free it, for with one of them set and canvas abaft she went astern in a gale's gusts
+    (`test_shorten_sail_refusal`, the polacres from 40 knots)."""
     world = _from(polacre_close_reefed)
     n0 = len(world.log.all())
     assert world.submit("reduce sail").kind != "order.rejected"
     world.run(300)
     lines = _after(world, n0)
-    assert "Hands to the foresail brails." in lines
-    assert "Took in the foresail; brailed up to its yard." in lines
-    assert _lateens_set(world) == {"fore.lateen": False, "mizzen.lateen": True}
-
-    n0 = len(world.log.all())
-    assert world.submit("shorten sail").kind != "order.rejected"
-    world.run(300)
-    lines = _after(world, n0)
     assert "Hands to the mizen brails." in lines
     assert "Took in the mizen; brailed up to its yard." in lines
-    assert _lateens_set(world) == {"fore.lateen": False, "mizzen.lateen": False}
+    assert _lateens_set(world) == {"fore.lateen": True, "mizzen.lateen": False}
 
     refused = world.submit("reduce sail")
     assert refused.kind == "order.rejected"
@@ -424,17 +420,35 @@ def test_once_her_reefs_are_gone_reduce_sail_takes_in_her_fore_lateen_then_her_m
     assert world.ship.sails["fore.topmast_staysail"].is_set
     off, way = _off_and_way(world)
     assert off < 90.0 and way > 3.0, (off, way)
-
     # each refusal says what she stands under and names the order that serves (the lead's nudge
-    # 263, `storm.beyond_the_list`): here her lateens in, the old rule's with them standing.
+    # 263, `storm.beyond_the_list`): here her mizen in, the old rule's with both lateens standing.
     # Before, the two were the same words, the list's lines alone, naming nothing that stood.
     beyond = "Could not shorten sail: nothing of its own is left to take in or reef, and she stands"
-    assert beyond in refused.text and "the foresail" not in refused.text, refused.text
+    assert beyond in refused.text and "the mizen" not in refused.text, refused.text
+    assert refused.text.endswith("'take in the mainsail' takes it in."), refused.text
+    assert world.submit("take in the mainsail").kind == "order.accepted"
+    world.run(300)
+    refused = world.submit("reduce sail")
+    assert refused.text.endswith("'take in the main topsail' takes it in."), refused.text
+    assert world.submit("take in the main topsail").kind == "order.accepted"
+    world.run(300)
+    assert _lateens_set(world) == {"fore.lateen": True, "mizzen.lateen": False}
+
+    # no sail abaft it stands now, and it comes in: her head sails are left to bear away under
+    n0 = len(world.log.all())
+    assert world.submit("shorten sail").kind != "order.rejected"
+    world.run(300)
+    lines = _after(world, n0)
+    assert "Hands to the foresail brails." in lines
+    assert "Took in the foresail; brailed up to its yard." in lines
+    assert _lateens_set(world) == {"fore.lateen": False, "mizzen.lateen": False}
+    assert world.ship.sails["fore.topmast_staysail"].is_set
+
     old = _from(polacre_close_reefed)
     monkeypatch.setattr(storm, "_of_more_than_one_mast", lambda ship: False)
     before = old.submit("reduce sail")
     assert before.kind == "order.rejected"
-    assert beyond in before.text and "the foresail" in before.text, before.text
+    assert beyond in before.text and "the mizen" in before.text, before.text
     old.run(300)
     assert _lateens_set(old) == dict.fromkeys(POLACRE_LATEENS, True)
 

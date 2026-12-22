@@ -494,7 +494,9 @@ def description_key(words: str) -> str | None:
     """The description a scenario's words name ('a merchant brig', 'brig-sloop'); None
     for words that name none."""
     # a hyphen and a space alike, in the words and in the tables (the lead's nudge 263: "polacre
-    # ship" was no description where her file has "polacre-ship"; "brig sloop" likewise)
+    # ship" was no description where her file has "polacre-ship"; "brig sloop" likewise). So the
+    # last word after a hyphen names her below as the last word after a space does: "a
+    # fishing-smack" is a smack, and "a cutter-brig" a merchant brig, as "a cutter brig" was
     key = " ".join(str(words).lower().replace("_", " ").replace("-", " ").split())
     rows = {k.replace("-", " "): k for k in DESCRIPTIONS}
     said = {k.replace("-", " "): v for k, v in _DESCRIPTION_WORDS.items()}
