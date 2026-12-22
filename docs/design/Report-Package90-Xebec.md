@@ -4,8 +4,9 @@ Her branch is `…/pkg-90-xebec`, cut from the trunk at 136f2923. Her design is
 `docs/design/Design-Ship-Xebec.md` (Xeb-D). Her road is the plan's §8.0 and §8.3
 (`docs/design/Plan-Package90.md`). Her comparator is the brig.
 
-**22 December 2026: named, f1a6e813.** The words' follow-up (96785262) and the trunk (444bfd3a) are in it. Every pin moved since 2484df4a is in §53.1, her runs are in §53.4, and
-what a gale is for her now is in §15.3.
+**22 December 2026: named at f1a6e813, and to be named again.** The lead's reader passed her there (nudge 348), but f1a6e813 doesn't merge as named: the words' follow-up it holds left six
+tests red (nudge 344). The follow-up's next hash is awaited (nudge 351), and she is named again with it, nothing else changed. Every pin moved since 2484df4a is in §53.1, her runs are in §53.4,
+and what a gale is for her now is in §15.3.
 
 Figures are marked as in her design: **book** (a source's figure), **measured** (on *Liebre*'s
 slide or Forfait's page image, in her measuring notes), **rule** (computed by a rule from
@@ -652,7 +653,11 @@ her mizen, and under it she lay going astern for as long as she was left.
   - **It's the captain's rules, not her words.** Each refusal of `heave to` names what serves from there: `scud`, or on seed 2 `take in the
     mizzen lateen` and then `scud`. His rules don't act on what a refusal names. They want one for a ship that can't lie to, which is not on
     my row.
-  - Before the follow-up she drove astern at a knot instead, and the trader took the ground that day too.
+  - **A player can save her** (the lead's reader, nudge 348). `scud` or `wear ship`, given when the game speaks, kept her clear on all three days she grounded:
+    `wear ship` each time it was tried, on seed 7 as late as 230 s before she struck; `scud` too, but for one at 12.1 h on seed 4, which cleared that shore and, left alone, took the ground
+    near Plymouth 3.2 hours later. **`put her about` does not serve there:** near the land it chooses the tack, which she can't make under her fore lateen alone, and says that wearing
+    "would lose the ground". It is the trunk's rule, and the reader's S1.
+  - Before the follow-up she drove astern instead, 7 to 18 hours of each day, and none of the five ended ashore (the reader). The trader took the ground on seed 7 then.
 - **The trader's first hour is the same before and after.** From `set plain sail` her eighteen set her fore, then her mizen, then
   her main; she comes up to 61° with her sheets still eased, loses her way, and lies astern at a knot for 50 minutes, nothing said.
   **`trim sails` brings her out:** 96° off and 7.7 knots in five minutes. `full and by`, `scud`, `wear ship`, `bear up` and a course to steer do not. The captain doesn't give it.
@@ -2276,6 +2281,16 @@ On f1a6e813, whose code is 07b71d44's; each run whole, with the slow tests:
 | Every test over every hull | 2,172 passed, none skipped |
 | The browser's: `test_ship_gl.py`, `test_harbour.py`, `test_page_keys.py`, `test_page_credits.py`, and the plans (`test_browser_probe.py`) | 142 passed, none skipped |
 | The gale's words, the whole lateens, the sweeps, the heave-to guard and the tack reading, on 9528fc1f, before nudge 335's mend | 1,108 passed, 4 failed: the pins of 53.1, moved since and passing |
-| **Still out:** those again on this hash, with the staying, the captains, their trials and the polacre | running |
-| **Still out:** the slow tests of the six other files whose text gives one of the anchor's three orders | running; they passed on 7f3f1d48 |
-| **Still out:** the push check, the fast tier on Linux (run 51000339526) | begun |
+| The same files again on this hash, with the staying, the captains, their trials (the station gale's moved digest among them) and the polacre | 1,201 passed, none skipped |
+| The slow tests of the six other files whose text gives one of the anchor's three orders | 56 passed, none skipped |
+| The push check, the fast tier on Linux (run 51000339526) | **red on six, the follow-up's,** and on nothing else: four rows of `test_orders.py`, the tartane's refused `heave to`, the catalogue in `test_in_world.py`. 11,482 passed, 1 expected failure, 38 skipped: 30 for want of a browser (run here, above), and 8 `test_hull_*` that want the old commit f5be9110 |
+
+**I named her too soon.** The six were red on f1a6e813, and `tests/test_orders.py`, which holds four of them, was in a set of mine I had stopped to save time, taking it for the push
+check's. Then I named her with that check still out.
+
+#### 53.5 Waiting for the follow-up's next hash (nudge 351)
+
+- **1945f697, tried here and not pushed:** a clean merge. Outside the notes it changes `tests/test_orders.py`, one pin of `tests/test_tartane.py` and a comment in `data/evolutions/scud.yaml`.
+  On it `tests/test_orders.py`, `tests/test_tartane.py`, `tests/test_in_world.py` and `tests/test_xebec.py`, with their slow tests: 932 passed, none skipped.
+- **The next hash** changes what is said of a ship hove to and going astern. No pin in `tests/test_xebec.py` holds those words. The four files run again on it, with `tests/test_shorten_sail_refusal.py`, whose pins do.
+- **The reader's M1, left:** a second case of nudge 335's test, for `let go the small bower`. All three orders go by the same line, the one case catches the old fault, and she stays as she was read.
