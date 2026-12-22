@@ -165,13 +165,14 @@ def test_truth_7_424_a_hulls_facade_read_from_inside_another_hulls_order_reads_h
 
 def test_truth_7_425_a_hail_to_no_sail_in_sight_is_refused_with_the_strangers_words(two_hulls):
     """95's builder's finding: `hail_order`'s refusal said "the strangers are listed" and
-    listed none; it gives the strangers' words as the lookout's refusal does."""
+    listed none; it gives the strangers' words as the lookout's refusal does (the words
+    quoted in one form since the lead's nudge 290: was "'the frigate right astern'")."""
     w, _b, _x = two_hulls
     with w.as_hull(w.players):
         e = w.submit("hail the frigate right astern: what ship is that?")
     assert e.kind == "order.rejected", e.text
     assert e.text.endswith(
-        "Nothing in sight answers to 'the frigate right astern'; the strangers: a brig right "
+        "Nothing in sight answers to 'frigate right astern'; the strangers: a brig right "
         "ahead, bearing N, distant three miles: standing to the north-eastward (NE by N), "
         "under plain sail."
     ), e.text

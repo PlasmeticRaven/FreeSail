@@ -110,9 +110,11 @@ PER_SHIP_FIELDS: tuple[str, ...] = (
     "_wind_swing_ref",
     "_wind_settle_ref",
     "_wind_shifts_said",
-    # the sun at her latitude (spec M4 §5)
+    # the sun at her latitude (spec M4 §5), and as it is served to her view (package 135): from
+    # her own place, or by her own account while nobody aboard can see it
     "sun",
     "_daylight",
+    "_sun_served",
     # her reckoning (spec M5 §13 to §15)
     "navigation",
     "_nav_pending",
