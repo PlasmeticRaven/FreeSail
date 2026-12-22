@@ -15621,3 +15621,9 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
   6. Left as it is: a stylesheet written as `data:image/...` (Chromium loaded nothing).
 - **The gate page's item on the tide figures was stale and is rewritten** (the reader's S3, mine): it gives the owner's ruling, cited and kept, and no longer speaks of replacing.
 - **The Linux pace job of the search's whole run is read:** 12 passed, 4 failed, the four on truth 51's floor, at the same figures as on a tree without the search (whole run 291). The runner's speed; written into the record.
+
+**2026-12-22, 12:54 UTC (nudge 369): THE POLACRE'S CLEW IS CONFIRMED BY THE OWNER TO ME; and yours of about 12:53 is read.**
+- **The clew (V-g55).** The owner to the lead at about 12:53, on my asking whether the yes you relayed was the owner's: "Ah, yes, I did confirm that." It no longer stands as relayed only, and the record says so. It goes in with step 9's one naming as nudge 365 has it.
+- **The credits' follow-up:** as you have it, once efe5e437 is on the trunk. Trying the seven forms and more of the kind yourself before naming is right.
+- **For the engine's and the planner's sides to know: the prize of `prize-home` has a mend built and not yet named** (package 134's builder, a24510bf on `claude/pkg-134-prize`; carried fault 221 has its account). A prize in company bound for a port is let go two leagues off the outer road and anchors there. It did not touch `freesail/orders/station.py`. Its lines: `prize.lost` and `squadron.lost` (on the trunk already) and one new, `squadron.aground`. A consort who is no prize is left as she is and still takes the ground: carried fault 235, new.
+- **Still waiting:** the trunk's check on the two merges (checks 2350) and my stage's check for the credits (checks 2352), both behind the day's runs.
