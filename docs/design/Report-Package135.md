@@ -8,6 +8,9 @@ below this one stand where this one does not speak.
 
 ## In a line
 
+**Since 205d677b, pictures and this report only:** the browser's runs on the joined tree, and
+the xebec looked at in the finished view: section 22.
+
 **What is new since df2ef7bf** (`pkg-135-sea`):
 - **the game-side reader's four shoulds** and two mays (nudge 389), one commit: section 19. With
   them, four old tests that work of mine had broken unseen;
@@ -1245,6 +1248,50 @@ this push, and not here.
 truth 7-284 on Python 3.13, stands as it did.
 
 ---
+
+## 22. The joined tree by the browser, and the xebec looked at (nudge 405)
+
+**The runs,** on the lead's stage ce22fe56, slow ones in, one process each:
+
+| What | Passed | Failed |
+|---|---|---|
+| every `test_ship_gl*.py`, `test_ships_in_sight.py`, `test_view_payload.py` | 221 | 6 |
+| `test_harbour.py`, `test_page_keys.py`, `test_page_credits.py` | 86 | 0 |
+| `test_browser_probe.py` | 13 | 0 |
+
+The six are one test, `test_a_whole_lateens_reef_lies_along_her_yard`, on the two xebecs and all
+three hands, and on one sail: the small mizzen lateen, whose third reef shortens her head by
+0.40 m where the test asks more than half a metre. The half metre was mine and is a length, not a
+share of the sail. The reef itself lies right: each reef's area is the engine's by her corners.
+(The xebecs carry no reef bands: the test gives every whole lateen three.)
+
+**What the eye and the figures say of her,** both files the same:
+- **The yards swing with their sheets,** at every sheet from 0 to 90 degrees on both hands.
+- **No clew is in the water or through the deck:** upright, the fore's is 2.43 m up at every
+  sheet, the main's 4.61 m or more, the mizzen's 5.10 m or more. At 22 knots with the wind on
+  or before the beam her heel brings the fore's down to about 0.2 m over still water.
+- **Her nine ports a side show on the light band,** as our own ship and as another.
+- **The console says nothing** but the browser's own note on speed when a picture is taken. No
+  ask fails and none is refused.
+
+**Four things are not right, or not there. None is mended here:**
+1. **Her mizzen yard's foot goes through her after bulwark** when the sheet is well eased: with
+   the yard to leeward from about 72 degrees of sheet, 1.05 m below the rail at the worst, and on
+   the bad hand between about 48 and 62. The sail's foot goes through with it, up to 1.7 m below
+   the rail. In the game it is so on a broad reach, her sheets at 80. That the foot stands 0.57 m
+   below the after rail with the sheet flat is how she was built: her rail is measured and her
+   mizzen and yard are Forfait's. That the yard passes through the planks is the view's fault.
+2. **The King's xebec's pendant passes through her main sail,** from 2.7 m to 9.6 m along its
+   10 m, close-hauled and on a broad reach: her main yard peaks above the truck it flies from.
+   No other ship with a whole lateen does so. The merchant xebec flies none.
+3. **Her railed platform over the stern is not drawn.** Her file leaves it to the viewer: 3.90 m
+   beyond the counter, to x -23.18. The mizzen's clew is sheeted there, over open water.
+4. **Her beak and boomkin** wait for the bows' own hash, as ruled.
+
+**Pictures** (`docs/design/pictures/package135-step9/`, drawn by `xebec_looks.py` beside them):
+- `s9-15-xebec-close-hauled.webp` and `s9-15-xebec-well-eased.webp`, as our own ship;
+- `s9-15-xebec-another-ship.webp`, a Spaniard on a brig's quarter;
+- `s9-15-xebec-mizzen-yard-at-the-rail.webp`, the first of the four faults, close to.
 
 # Package 135, hash D where it stands: step 8, and C's readers' musts before step 9 (safe copy)
 
