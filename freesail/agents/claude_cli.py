@@ -415,15 +415,16 @@ ASKED_NOT_PROVED = (
 # which would still say yes, and the session would then fail in words the pane does not
 # show. So the pane says what a player can act on.
 NO_WORD_OF_THE_MODELS = (
-    "No message of the model's came before the session ended. If the program was signed "
-    "in when the door asked, the likeliest cause is that this version runs a session of "
-    "this kind without your sign-in (its maker has said a later version will): this door "
-    "seats a model only on your own subscription and cannot then seat one. Run the "
-    "program yourself in a terminal to see what it says, and tell the project its version."
+    "No message of the model's came before the session ended. It may be a limit of your "
+    "subscription's use, a model's name the program does not take, no connection, or a "
+    "version that runs a session of this kind without your sign-in (its maker has said a "
+    "later version will, and this door then cannot seat a model). Run the program "
+    "yourself in a terminal to see what it says, and tell the project its version."
 )
 BUILT_IN_WORDS = (
-    "Those add-ons are parts of the program itself, shipped by its maker: the door cannot "
-    "start the program without them and does not govern them."
+    "By their names, those add-ons are the program's own built-in parts, which the door "
+    "cannot start the program without and does not govern. (The door knows them by the "
+    "name alone: an add-on of your own under such a name would be listed with them.)"
 )
 # The name under which the program writes messages of its own, which no model wrote (as
 # at a usage limit).
@@ -481,6 +482,29 @@ def _not_shown(what: str, text: Any) -> str:
         + (f"; it names the door's own {', '.join(named)}" if named else "")
         + "."
     )
+
+
+def _places(listed: Any, names: list[str]) -> str:
+    """What kind of place the report gives beside each of the named add-ons, and never
+    the place itself: none, a word, or a folder."""
+    kinds = {"none": 0, "a word": 0, "a folder": 0}
+    for item in listed if isinstance(listed, list) else []:
+        if isinstance(item, str):
+            name, path = item, None
+        elif isinstance(item, dict):
+            name, path = item.get("name"), item.get("path")
+        else:
+            continue
+        if name not in names:
+            continue
+        if not isinstance(path, str) or not path:
+            kinds["none"] += 1
+        elif "/" in path or "\\" in path:
+            kinds["a folder"] += 1
+        else:
+            kinds["a word"] += 1
+    said = ", ".join(f"{n} {kind}" for kind, n in kinds.items() if n)
+    return f"The place the report gives for each: {said}."
 
 
 class _Unknown(Exception):
@@ -763,7 +787,7 @@ class Watch:
             )
         shown = ["The program's first report of this session: " + "; ".join(found) + "."]
         if built_in:
-            shown.append(BUILT_IN_WORDS)
+            shown.append(BUILT_IN_WORDS + " " + _places(event.get("plugins"), built_in))
         shown.append(ASKED_NOT_PROVED)
         shown += listed
         if wrong:

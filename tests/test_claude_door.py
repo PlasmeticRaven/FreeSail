@@ -667,8 +667,9 @@ ASKED_NOT_PROVED = (
     "door cannot prove it."
 )
 BUILT_IN_WORDS = (
-    "Those add-ons are parts of the program itself, shipped by its maker: the door cannot "
-    "start the program without them and does not govern them."
+    "By their names, those add-ons are the program's own built-in parts, which the door "
+    "cannot start the program without and does not govern. (The door knows them by the "
+    "name alone: an add-on of your own under such a name would be listed with them.)"
 )
 
 
@@ -688,7 +689,10 @@ def test_the_programs_own_built_in_parts_are_admitted_and_said_as_what_they_are(
     shown = watch.line(json.dumps(first_report(plugins=plugins)))
     assert watch.admitted and not watch.refusal
     assert f"its add-ons: {', '.join(SEVEN)}; a key's source: none" in shown[0]
-    assert shown[1] == BUILT_IN_WORDS and shown[2] == ASKED_NOT_PROVED
+    # what kind of place the report gives for each is said, and never the place
+    places = "7 none" if shape == "names" else "7 a folder"
+    assert shown[1] == f"{BUILT_IN_WORDS} The place the report gives for each: {places}."
+    assert shown[2] == ASKED_NOT_PROVED
     assert shown[-1] == "It is what was asked: the seat is admitted to the game."
     assert "MARKED" not in "\n".join(shown)
     for still in (
@@ -699,6 +703,82 @@ def test_the_programs_own_built_in_parts_are_admitted_and_said_as_what_they_are(
         watch = claude_cli.Watch(MODEL)
         watch.line(json.dumps(first_report(plugins=plugins, **still)))
         assert watch.refusal and not watch.admitted, still
+
+
+def test_the_pane_says_what_kind_of_place_each_built_in_part_is_given_and_never_the_place():
+    """The report gives a place beside each add-on's name. The pane says only its kind:
+    none, a word, or a folder (so that an add-on of the player's own under a built-in
+    name, which lies in a folder of the player's, can be told from the program's)."""
+    plugins = [
+        "cc-plugin-verbs",
+        {"name": "cc-plugin-privacy", "path": "builtin"},
+        {"name": "cc-plugin-flag", "path": None},
+        {"name": "cc-plugin-janes-own", "path": "C:\\Users\\MARKED\\add-ons\\janes"},
+        {"name": "cc-plugin-agents-md", "path": "/MARKED/FOLDER/agents-md"},
+    ]
+    watch = claude_cli.Watch(MODEL)
+    shown = watch.line(json.dumps(first_report(plugins=plugins)))
+    assert watch.admitted
+    assert shown[1].endswith("The place the report gives for each: 2 none, 1 a word, 2 a folder.")
+    assert "MARKED" not in "\n".join(shown)
+
+
+def test_the_stops_account_claims_nothing_it_does_not_know():
+    """The door's account of what a session started, when its program has ended. On
+    Windows it is the job's own count: tried here with a made job (the platform's part
+    is its three answers), since no test catches an account that says none is left when
+    some is. It says how many could not be ended where some could not; where the
+    platform will not say, it says that, and does not say "none is left" or "held no
+    job"; and it says what it cannot see. Elsewhere, of the group."""
+
+    class MadeJob:
+        handle = object()
+
+        def __init__(self, answers: list[tuple[int, int] | None]):
+            self.answers, self.did = list(answers), []
+
+        def account(self):
+            return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+
+        def terminate(self) -> None:
+            self.did.append("terminate")
+
+        def end(self) -> None:
+            self.did.append("end")
+
+    unseen = (
+        "(A program that left the job of itself, or was started before the job held it, is "
+        "not seen.) =="
+    )
+    clean = MadeJob([(4, 0)])
+    said = harbour_mod.job_account(clean, 0.0)
+    assert "4 were started in it" in said and "None is left running. " in said
+    assert said.endswith(unseen) and "still ran" not in said and clean.did == ["end"]
+    ended = MadeJob([(5, 2), (5, 0)])
+    said = harbour_mod.job_account(ended, 0.0)
+    assert "2 of them still ran after the program had ended, and the harbour ended them." in said
+    assert "None is left running. " in said and ended.did == ["terminate", "end"]
+    stuck = MadeJob([(5, 2), (5, 2)])
+    said = harbour_mod.job_account(stuck, 0.0)
+    assert "2 could not be ended and still run: end them in the Task Manager" in said
+    assert "None is left" not in said
+    mute = MadeJob([None])
+    said = harbour_mod.job_account(mute, 0.0)
+    assert "the platform would not say how many it held:" in said
+    assert "None is left" not in said and "held no job" not in said and mute.did == ["end"]
+    mute_after = MadeJob([(5, 2), None])
+    said = harbour_mod.job_account(mute_after, 0.0)
+    assert "would not say how many it held after it was ended" in said
+    assert "None is left" not in said and "could not be ended" not in said
+    assert "held no job" in harbour_mod.job_account(None, 0.0)
+    # the group's account, elsewhere
+    assert "none of it is left running" in harbour_mod.group_account(False, False)
+    left = harbour_mod.group_account(True, True)
+    assert "some of it could not be ended and is still running" in left
+    assert "none of it is left" not in left
+    assert "what was left of it was ended by the harbour; none of it is left running" in (
+        harbour_mod.group_account(True, False)
+    )
 
 
 def test_the_programs_own_tool_that_ends_the_conversation_is_allowed_and_no_other():
@@ -953,8 +1033,14 @@ def test_a_line_of_the_programs_own_is_never_shown():
     early = claude_cli.Watch(MODEL)
     early.line(json.dumps(first_report()))
     first, last = early.line(json.dumps(ended | {"result": "MARKED"}))
-    assert first.startswith("No message of the model's came before the session ended.")
-    assert "without your sign-in" in first and "tell the project its version" in first
+    # four things it may be, and none called the likeliest: a limit looks the same
+    assert first == (
+        "No message of the model's came before the session ended. It may be a limit of "
+        "your subscription's use, a model's name the program does not take, no connection, "
+        "or a version that runs a session of this kind without your sign-in (its maker has "
+        "said a later version will, and this door then cannot seat a model). Run the "
+        "program yourself in a terminal to see what it says, and tell the project its version."
+    )
     spoken = admitted_watch()
     spoken.line(message(MODEL, {"type": "text", "text": "Words."}))
     assert len(spoken.line(json.dumps(ended | {"result": "MARKED"}))) == 1
@@ -1065,7 +1151,8 @@ def test_a_session_with_the_programs_own_parts_loaded_is_admitted_and_given_the_
     assert s.start().status_code == 200
     assert s.admitted.wait(LINE_WAIT_S)
     lines, _ = s.door().output()
-    assert BUILT_IN_WORDS in lines and ASKED_NOT_PROVED in lines
+    assert f"{BUILT_IN_WORDS} The place the report gives for each: 7 none." in lines
+    assert ASKED_NOT_PROVED in lines
     assert any("its add-ons: cc-plugin-agents-md, cc-plugin-telemetry" in x for x in lines)
     b = s.g.bridge(MODEL, wait=0, harbour_mcp=s.launch())
     assert "consent" in b.call("get_brief", {}).lower() and b.phase == M.CONSENT
@@ -1266,7 +1353,7 @@ def test_the_session_stopped_leaves_nothing_its_program_started_running(started,
     (tally,) = [x for x in s.door().output()[0] if x.startswith("== Of ")]
     if os.name == "nt":
         assert "by the job the harbour held them in" in tally
-        assert "were started in all" in tally and tally.endswith("None is left running. ==")
+        assert "were started in it" in tally and "None is left running. (A program" in tally
         assert "still ran after the program had ended, and the harbour ended them." in tally
     else:
         assert tally == (
@@ -1286,7 +1373,7 @@ def test_a_session_that_started_nothing_more_says_that_nothing_is_left(started):
     door._waiter.join(LINE_WAIT_S)
     (tally,) = [x for x in door.output()[0] if x.startswith("== Of ")]
     if os.name == "nt":
-        assert tally.endswith("None is left running. ==") and "still ran" not in tally
+        assert "None is left running. (A program" in tally and "still ran" not in tally
     else:
         assert tally == (
             "== Of what this session's program started, by the process group the harbour "
@@ -1379,6 +1466,9 @@ def test_a_line_with_no_end_is_not_waited_for(started, monkeypatch):
     """A line longer than the harbour reads (here the test's own short limit) is not
     read and not waited for: refused, in words, though another model's message lies in
     it."""
+    # the door's own limit is above the largest line the game may send (a picture of two
+    # million characters); the test's is short
+    assert harbour_mod.LINE_AT_MOST >= 5_000_000
     monkeypatch.setattr(harbour_mod, "LINE_AT_MOST", 4000)
     endless = "x" * 20000 + message(OTHER_MODEL)
     s = started([first_report(), endless])
@@ -1397,16 +1487,13 @@ def test_the_programs_error_output_is_on_a_pipe_of_its_own_and_is_not_shown(star
     there (a program that ends with an error may write dozens: forty-three in a row were
     told one by one at a rehearsal), and which of the door's own switches they name."""
     warning = ERR + "warning: MARKED Jane Doe, --permission-prompts is not known"
-    s = started([warning, first_report(), *[warning] * 42, WAIT])
+    s = started([warning, first_report(), *[warning] * 42, EXIT])
     assert s.start().status_code == 200
-    assert s.admitted.wait(LINE_WAIT_S)
-    door = s.door()
-    door.stop()
-    lines = door.output()[0]
+    lines = s.read_out()
+    assert s.admitted.is_set()
     (told,) = [x for x in lines if "on its error output" in x]
-    # (the stand-in, interrupted, may write a few lines more of its own there)
-    assert told.startswith("The program wrote ") and int(told.split()[3]) >= 43
-    assert " lines on its error output that the harbour does not show (" in told
+    assert told.startswith("The program wrote 43 lines on its error output that the harbour")
+    assert lines.index(told) < len(lines) - 1  # told before the closing line
     assert told.endswith("; they name the door's own --permission-prompts.")
     assert all("MARKED" not in x for x in lines)
     assert not any(x.startswith("== The seat is refused") for x in lines)
