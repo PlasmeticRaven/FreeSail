@@ -113,6 +113,17 @@ LOG_MARK_EVERY = 10  # lines between two marks of a save's log (package 138, its
 LOG_TICK_EVERY = 600
 
 
+def _other_hulls(world: Any) -> list[tuple[str, Any]]:
+    """The hulls a save writes blocks for, by id: each but the game's first, and none that was
+    made within a second that is out of the record (`core.fault`)."""
+    own, fault = world.__dict__.get("_own"), getattr(world, "fault", None)
+    return [
+        (str(hid), hull)
+        for hid, hull in list((world.__dict__.get("hulls") or {}).items())
+        if hull is not own and (fault is None or hid in fault.hulls)
+    ]
+
+
 def _hull_ship_name(hull: Any) -> str:
     """A hull's ship's name as a save keeps it beside her block, or "" (package 138)."""
     return str(getattr(getattr(hull, "ship", None), "name", "") or "")
@@ -3082,19 +3093,9 @@ class World:
                 out.append(h)
         return out
 
-    def _other_hulls(self) -> list[tuple[str, Any]]:
-        """The hulls a save writes blocks for, by id: each but the game's first, and none that
-        was made within a second that is out of the record (`core.fault`)."""
-        own, fault = self.__dict__.get("_own"), self.fault
-        return [
-            (str(hid), hull)
-            for hid, hull in list((self.__dict__.get("hulls") or {}).items())
-            if hull is not own and (fault is None or hid in fault.hulls)
-        ]
-
     def _hull_blocks(self) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
-        for hid, hull in self._other_hulls():
+        for hid, hull in _other_hulls(self):
             agents = self._agents_seated_on(hid)
             journals = hull.__dict__.get("agent_journals") or {}
             if not agents and not journals:
@@ -3121,7 +3122,7 @@ class World:
         """The log checks of each hull the World holds apart from the game's first that
         `_hull_blocks` writes no block for (package 138, its third pass)."""
         out: list[dict[str, Any]] = []
-        for hid, hull in self._other_hulls():
+        for hid, hull in _other_hulls(self):
             if self._agents_seated_on(hid):
                 continue
             if hull.__dict__.get("agent_journals"):
