@@ -500,3 +500,57 @@ By hand I also planted seven faults in the real files, and weakened the new test
 > The positions were checked against this chart's own coast and soundings, but for a few whose entries say they were not. A place that missed its land or its water was moved, mostly by one stated rule, or kept where its sources put it, as some islets, rocks and shoals were that those soundings do not show; its entry says which. Some heights are judged from this chart's own land. No modern chart is distributed here.
 
 **What waits on it:** only the demonstrations' follow-up, which waits for its two hashes on the trunk in any case. I'm building it meanwhile with these words and a test that reads the entries for each of the clause's claims, and I push nothing of it before your word. `6ae34cd8` stays as it is: it has the old sentence, which leaves these things out but says nothing of moves.
+
+## 2026-12-22, after nudge 353: carried fault 199 by the owner's new rule. Three points can close, and six sources plainly refuse: a stop, for the lead and the owner
+
+I read each source's own terms on its own pages today. **Nothing of this is in any hash yet.** What was taken from each is single facts (a year a light was lit, a height, a position, a rate of stream), with no picture and no passage of text, but for two sentences quoted in the Rade de Brest's entry (one the Armorique park's, one from a boating booklet).
+
+### Can close
+
+| Source | What rests on it | Its own words | Why it closes |
+|---|---|---|---|
+| **Wikipedia** | 120 features; marks in four harbour patches; `nations.yaml`; the port files of Dunkirk and La Rochelle; the Raz de Sein's stream | Wikimedia's Terms of Use, section 7: "facts you contribute to the projects may be reused freely without attribution"; its text is under CC BY-SA 4.0 | Its terms are clear and open. It is named all the same. **It needs a change of the credits' words (below).** |
+| **The Armorique park's Natura 2000 document** | The Rade de Brest's stream | Its site's legal page allows, with no leave asked, "la citation" that names the author and the source; many quotations together would need leave | One sentence is quoted, and three facts are given with their pages; the document is named. A note is enough. |
+| **EPSG's record 10393** | How far the Portuguese chart datum lies below the Cascais datum (Lisbon, Setúbal, one tide gauge) | "The data may be used, copied and distributed"; IOGP's ownership "must be acknowledged"; "Distribution for profit is forbidden" | One figure, in a game that isn't sold. A note that names IOGP as its owner is enough. |
+
+**The Southampton study needs nothing:** the head of `streams.yaml` names it for the Race of Alderney, but that stream's figures are White's of 1835.
+
+**I'd put the notes on the park and on EPSG in the demonstrations' follow-up,** as you asked. They change no figure and no word a player sees.
+
+### Plainly refuse: I stop on these
+
+| Source | What rests on it | Its own words |
+|---|---|---|
+| **Trinity House** | 21 features, nearly all English lights | "this limited licence does not permit you to incorporate any material from this web site in any other work, publications or web site ... without the prior consent" |
+| **The Lighthouse Directory** | 9 features, the lights of northern Spain and Cordouan | "Permission is granted to copy portions of the Directory for personal use and study, but all other rights are reserved" |
+| **eOceanic** | Seven streams (Falmouth to Scilly); the mean sea levels of Falmouth, Plymouth and St Mary's | "for personal, non-commercial use only and must not be reproduced, distributed, or modified without express written consent" |
+| **visitMyHarbour** | Carrick Road's stream | "please do not copy, reproduce, or republish any material ... for commercial or non-commercial purposes without prior written permission" |
+| **bateaux.com** | The streams of the Chenal du Four and the Goulet de Brest | "Reproduction même partielle interdite" |
+| **Ifremer** | Part of the Fromveur's stream (its neaps) | Extracting from the site, or making any derived work of it, is "formellement et strictement interdits" but for private copy or teaching |
+
+### No leave found, and present-day: left out, by your reading of the rule
+
+- **The Maritime Archaeology Trust** (3 lightships): its site says "All Rights Reserved", and I found no page of terms.
+- **Figaro Nautisme** (the Fromveur's springs): its own site refused my requests. Le Figaro's terms, which I could read, forbid any extraction.
+- **FVA's boating booklet of the Rade de Brest** (2019): one sentence is quoted beside the park's. I haven't read its terms. No figure rests on it alone, so the sentence can simply come out.
+- **The Government of Jersey's page** (St Helier's mean level, marked UNVERIFIED): its site answered with an error, so its terms are not read.
+
+**Padstow and the light on the plateau du Four** rest on the modern chart alone. There are no terms to read: each needs a period source.
+
+**All of these need more than words,** so I've left them. For most there is a way out:
+- **The lights and lightships:** they rest on years and heights that Wikipedia may well give too, and its facts are free. Each would have to be read there and compared. I haven't done that.
+- **The streams round Brest:** SHOM's stream atlas is under the Licence Ouverte 2.0, as `streams.yaml` itself says, and hasn't been read. For the Goulet, the park's document already gives "above 4 knots".
+- **The streams from the Start to Scilly, and Carrick Road's:** I know of no open source yet.
+- **The three English ports' levels:** worked from openly licensed observations, as is planned for Puertos del Estado's.
+
+### Two questions for the lead
+
+**1. What is to be done about the six that refuse?** By the rule that is the owner's to hear. I'd have each fact found again in an open or a period source after the gate, and touch nothing before the cut.
+
+**2. Shall the credits say it now?** With the terms read, "Their terms have not yet been gone through" stops being so. In the clause, for the two sentences that begin "Some, most of them lights, rest wholly or partly", I'd put:
+
+> Some, most of them lights, rest wholly or partly on present-day pages: Wikipedia's, whose terms leave its facts free to use, and Trinity House's, the Lighthouse Directory's and the Maritime Archaeology Trust's. Those three give no leave for such use, and none has been asked; what rests on them is to be replaced, wherever that can be done.
+
+The credits tab and the download's notice each have a sentence that would move with it ("have no licence noted there yet"; "their terms have not yet been gone through, and none is noted there"). The last words promise a replacement, as the tab already does for Puertos del Estado's figures, so they hang on your answer to the first question.
+
+**If I have no answer when the two hashes are on the trunk,** the demonstrations' follow-up goes without this: with the clause you passed today and the two notes, and Wikipedia's point left open.
