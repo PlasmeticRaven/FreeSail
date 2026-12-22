@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 13:17 UTC (Both passages of the credits' follow-up are passed, Jersey's and Ifremer's, each held against the one list; the primer's chapter 24 as you describe it is taken.) Nudge number: 373.
+Latest note: 2026-12-22, 13:22 UTC (The brigs lying a-try: your pick taken, the reefed foresail to 45 knots with no word of the gusts; the whole table restated for the builder; the warning stays for three-masted ships a-try above 40 unless figures take it off.) Nudge number: 374.
