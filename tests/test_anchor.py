@@ -740,10 +740,10 @@ def _comes_to_in_groix_road(name: str, wind_kn: float):
     return w, n0
 
 
-def _told_she_drags(name: str):
+def _told_she_drags(name: str, wind_kn: float = 30.0):
     """In 30 knots there, at the second she is told that her anchor drags: the World, and where
     the best bower was let go."""
-    w, n0 = _comes_to_in_groix_road(name, 30.0)
+    w, n0 = _comes_to_in_groix_road(name, wind_kn)
     bower = ground_tackle(w.ship).by_words("best bower")
     let_go = None
     for _ in range(1200):
@@ -978,3 +978,28 @@ def test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do(name):
     alone = home[None]
     assert home["veer cable"] <= 0.75 * alone and home["back the anchor"] <= 0.75 * alone, home
     assert home["let go the small bower"] <= min(0.5 * alone, home["veer cable"]), home
+
+
+def test_cable_veered_while_her_coming_to_runs_it_out_is_reckoned_from_what_she_is_given():
+    """Carried fault 196 (nudge 322): the frigate in 40 knots is told that she drags with sixty-six
+    fathoms out of the eighty-seven her coming to an anchor is veering to. Told to veer cable then,
+    she has a third more than the eighty-seven, as she has if she is told when they are out; before,
+    a third more than the sixty-six, and so one fathom more than she was getting. A number of
+    fathoms is so many more, reckoned the same; and a number to veer to is that number."""
+    settled = replay.checkpoint_bytes(_told_she_drags("frigate-36", 40.0)[0])
+    for order, fathoms in (
+        ("veer cable", 116),
+        ("veer 20 fathoms", 107),
+        ("veer to 100 fathoms", 100),
+    ):
+        w = replay._Unpickler(io.BytesIO(settled)).load()
+        replay._rebind(w)
+        hands, bower = w.ship.extra["evolutions"], ground_tackle(w.ship).by_words("best bower")
+        (work,) = [i for i in hands.instances if i.evo.id == "come_to_anchor"]
+        assert work.script.phase == "veer" and bower.scope_fathoms < 70.0
+        assert units.m_to_fathoms(work.script.target) == pytest.approx(87.0, abs=0.5)
+        n0 = len(w.log.all())
+        assert w.submit(order).kind == "order.accepted", order
+        w.run(150)
+        assert [e for e in w.log.all()[n0:] if e.kind == "cable.veered"], order
+        assert bower.scope_fathoms == pytest.approx(fathoms, abs=1.0), order

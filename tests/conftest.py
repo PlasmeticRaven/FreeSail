@@ -145,6 +145,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for order in ("veer cable", "back the anchor", "let go the small bower")
         ),
         "test_anchor.py::test_a_dragging_ship_that_gets_under_way_lets_no_anchor_go_after",
+        # carried fault 196: the frigate come to in 40 kn, her cable veered three ways (10 s)
+        "test_anchor.py::test_cable_veered_while_her_coming_to_runs_it_out_is_reckoned_from_what_she"
+        "_is_given",
         *(
             "test_anchor.py::test_a_ship_that_does_not_drag_is_not_kept_the_orders_of_one_that_does"
             f"[{name}]"

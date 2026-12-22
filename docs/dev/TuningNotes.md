@@ -44935,7 +44935,7 @@ Groix road, 30 knots, seed 7, each given at the second she is told; metres the b
 | The polacre of war | 1,288 | 843 | 705 | 258 |
 | The bilander | 1,146 | 617 | no stream | 285 |
 | The brig | 2,308 | 1,983 | 1,941 | 371 |
-| The hermaphrodite brig | 670 | 214 | 302 | 267 |
+| The hermaphrodite brig | 670 | 218 (214 before carried fault 196's mend, below) | 302 | 267 |
 | The topsail schooner | 1,134 | 974 | 955 | 279 |
 | The lugger | 2,028* | 1,961* | no stream | 994 |
 | The cutter | 3,276 | 2,845* | no stream | 348 |
@@ -44958,6 +44958,16 @@ With none of the three given nothing moves: 21 ships in 12 and 30 knots, 3,000 s
 - **Coming to an anchor and not dragging,** each of the three waits its turn and is belayed in words (209134a6: kept to the end). `let go the anchor` given early is belayed as she rounds to (209134a6: failed at the end, "the best bower is down already"); `veer cable` given while her cable runs out is belayed as she has come to (209134a6: done then).
 - **Coming to an anchor and dragging:** no change from the section above. A second of the three that waits behind the first is kept, and done after it.
 - `test_an_order_to_veer_given_as_she_comes_to_and_does_not_drag_is_done_when_she_has` is gone, and `test_a_ship_that_does_not_drag_is_not_kept_the_orders_of_one_that_does` holds the opposite, as the lead rules.
+
+### `veer cable` while her coming to an anchor is still running the cable out (carried fault 196, nudge 322, 2026-12-22)
+`veer cable` gives a third more than the cable she has. Told she drags before her coming to an anchor has veered what it means to, she had a third more than was out at that second (old), which is about what she was getting anyway; now a third more than what she is being given (`VeerCableScript._given`). A number of fathoms more is reckoned the same; a number to veer *to* is that number still.
+
+| Groix road, seed 7 | Out, of what is being given | `veer cable` at once, old | New | Home in two hours, alone / old / new |
+|---|---|---|---|---|
+| The frigate, 40 kn | 66 of 87 fathoms | 88 | 116 | 2,891 / 2,872 / 2,600 m |
+| The hermaphrodite brig, 30 kn | 85 of 88 | 113 | 118 | 670 / 214 / 218 m |
+
+The other thirteen ships of the table for carried fault 185 are told in 30 knots when the cable is all out, and none of their figures moves; nor does the King's xebec's in 40. Given forty seconds later the two orders came to the new figures before as well (116 and 118 fathoms).
 
 ## Package 90, the polacre (2026-12-10)
 Her module, `tools/ships/polacre.py`, writes `data/ships/polacre.yaml` (the trader *San Antonio*, sixteen) and `data/ships/polacre-of-war.yaml` (*Angel de la Guarda*, seventy-one), one hull and one rig in two files (Pol-D; her report, `docs/design/Report-Package90-Polacre.md`). Every figure below is measured on her files at seed 7, by the wind on the starboard tack under plain sail, all hands called, unless it says otherwise. Every other ship file stays byte for byte (`python tools/gen_ships.py` into scratch, `cmp`).

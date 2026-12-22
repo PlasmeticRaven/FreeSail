@@ -12620,9 +12620,9 @@ class VeerCableScript(_AnchorScript):
         fathoms = self.params.get("fathoms")
         if fathoms:
             wanted = units.fathoms_to_m(float(fathoms))
-            self.target = wanted if self.params.get("to") else self.anchor.scope_m + wanted
+            self.target = wanted if self.params.get("to") else self._given() + wanted
         else:
-            self.target = self.anchor.scope_m * 4.0 / 3.0
+            self.target = self._given() * 4.0 / 3.0
         if self.target <= self.anchor.scope_m + 1e-6:
             out = _fathoms_words(self.anchor.scope_fathoms)
             return (
@@ -12636,6 +12636,21 @@ class VeerCableScript(_AnchorScript):
             return f"the whole cable is out on {self.anchor.name}, {whole_words}"
         self.target = min(self.target, whole)
         return None
+
+    def _given(self) -> float:
+        """The cable (m) this anchor has or is being given: what is out, or what her coming to an
+        anchor, beside which this is done as she drags, is veering it to still. Reckoned from what
+        was out, `veer cable` gave a frigate a fathom more than she was getting (carried fault
+        196)."""
+        runner = (getattr(self.ship, "extra", None) or {}).get("evolutions")
+        veering = [
+            i.script.target
+            for i in getattr(runner, "instances", None) or ()
+            if i.evo.id == "come_to_anchor"
+            and i.script.phase == "veer"
+            and i.script.anchor is self.anchor
+        ]
+        return max([self.anchor.scope_m, *veering])
 
     def standing(self, words: dict[str, Any]) -> str | None:
         """Through the work: the anchor it veers on still down (`_still_down`), refused in the
