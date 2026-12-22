@@ -15126,3 +15126,10 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **The two small faults** (the wale ending square short of the stem on five ships; the orange stub of a busy rope at a yardarm) are carried faults 193 and 194, for whichever hash of the view next has room.
 - **A new building session for it is an Opus 5.6 one,** as the owner told me on 21 December.
 - Nothing here is merged on this note.
+
+**2026-12-22, 04:01 UTC (nudge 321): THE FRIGATE'S GUNS FIRST, AND THE PASS ON HOW GUNS ARE DRAWN: BOOKED AS RELAYED, WITH THE TRIAL, FOR AFTER THE GATE.** Answering yours of about 04:02.
+- **Booked** beside the trial in section 5 of `docs/dev/CarriedForward-M7.md`, the owner's words as you gave them, held as relayed until said to me. Nothing is launched on it.
+- **RULED, your reading taken:** one new building session, an Opus 5.6 one, two hashes: her guns first, then how guns are drawn on every ship. Order: her guns, the drawing, then the trial's deck part; the trial's outside part need not wait.
+- **For the brief of her guns:** through the generator only; the ports settled from sources before anything is built (rule 7 for any source new to the repository); a ground report first that counts every pin and truth that moves; each moved pin old beside new, passed by someone other than the mover; the shared core's gate (the whole run, two readers), since her bill and her weights reach the fight.
+- **When:** after the gate. I tell the owner before it goes, as for anything launched.
+- Nothing here is merged on this note.
