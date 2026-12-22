@@ -2025,3 +2025,50 @@ without its sign, as what she did. §15 now has her head and her way beside each
   what drives her: the manner of bringing up is. I have not shown which part of it. Two to look at: she gathers 3
   to 5 knots of sternway while the cable is veered, and her helm is left steering for the wind until the furl,
   which that builder has already found to matter at Belém.
+
+## 2026-12-22: nudges 309 and 311
+
+### 49. Fault 185, the dropped advice: drafted and measured; **held for a word on `runner.py`**
+
+**The question, for the coordinating session and the lead: may I change `freesail/evolutions/runner.py`?** It
+is not on my row, and the engine's follow-up is changing it too (13 lines at 279b71dd, other functions). I was
+asked to say first before touching even `scripts.py` outside the anchoring. Nothing of this is on the branch.
+
+**Why it can't be done in the anchoring scripts alone.** The runner makes the order wait twice: for the ship, which
+the coming-to holds (`_in_the_way`), and then for hands, since all hands are at the anchor (`_take_hands`). A
+script has a say in neither.
+
+**What I would change,** drafted in a scratch copy:
+- `runner.py`, 17 lines added and none altered:
+  - `_beside`, which asks a piece of work's own script whether it goes on beside another;
+  - `_in_the_way` heeds it;
+  - `_take_hands` gives such work its party out of the coming-to's hands, the rest going back to it the next
+    second.
+- `scripts.py`, the anchoring only: `_AnchorScript.goes_on_beside`, true of the three orders the game names,
+  beside a coming-to, while she drags; and the three added to `ANCHOR_WORK_KEPT`.
+
+No other script answers `goes_on_beside`, so no other work can be moved by it.
+
+**Measured with the draft,** Groix road, 30 knots, each order given the second she is told she drags; what the best
+bower came home in two hours. Left alone is also what every order came to before:
+
+| | Left alone | `veer cable` | `back the anchor` | `let go the small bower` |
+|---|---|---|---|---|
+| The 36-gun frigate | 1,665 m | 958 | 1,084 | 327 |
+| The King's xebec | 595 m | 215 | 288 | 185 |
+| The merchant xebec | 740 m | 197 | 252 | 251 |
+| The tartane | 1,413 m | 1,077 | none carried | 312 |
+| The polacre | 1,198 m | 877 | 610 | 311 |
+| The brig | 2,308 m | 1,983 | 1,941 | 371 |
+| The cutter | 3,272 m | 2,729 | none carried | 348 |
+
+- Each order is begun within a second, and her own coming-to goes on. **Her sails end furled in every case.**
+- **"Less again" with the small bower is not so of the merchant xebec:** veering serves her better, 197 m to 251.
+  The truth holds it for the frigate and the King's xebec, whom the nudge names by kind.
+- `veer cable` given while she comes to and does not drag still waits, as it says, and is then done and not
+  dropped.
+- Truth 7-1023 and two fast guards are written: ten cases, all passing with the draft and all failing on the code as it
+  is. Taking out any one of its parts fails two cases or more.
+
+**Still to come before it could be committed:** old beside new for every test that gives one of these orders. That
+trace is running.
