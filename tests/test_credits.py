@@ -4,8 +4,9 @@ fast tier has no browser (carried fault 145).
 
 What the tab names is the manifest's `attribution` (`data/charts/manifest.yaml`), one block of
 words. It was held only against the build tool's own list, so a source left out of both was
-missed. Here the manifest's sources are read, and each in use is asked for in the block, in the
-words the chart in play gives the page, and among the licences that go with the game."""
+missed. Here the manifest's sources are read, and each in use is asked for in the block, in what
+the harbour gives the page with a chart in play and with none, and among the licences that go
+with the game."""
 
 from __future__ import annotations
 
@@ -17,7 +18,12 @@ from typing import Any
 
 import pytest
 
-from freesail.world.chart import Chart, load_manifest
+pytest.importorskip("fastapi")
+
+from freesail.core.world import World  # noqa: E402
+from freesail.ui.harbour import Harbour  # noqa: E402
+from freesail.ui.server import Driver  # noqa: E402
+from freesail.world.chart import Chart, load_manifest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -53,17 +59,31 @@ def left_out(sources: dict[str, dict], words: str) -> list[str]:
     ]
 
 
-def test_every_source_in_use_is_named_in_the_words_of_the_credits_tab(manifest):
+def test_every_source_in_use_is_named_on_the_credits_tab_with_a_game_in_play_or_none(
+    manifest, tmp_path, monkeypatch
+):
     sources = manifest["sources"]
     in_use = {sid for sid, s in sources.items() if s["status"] != NOT_USED}
     assert in_use >= KNOWN
     # a source with a file fetched for it, or held by hand, is in use whatever its status says
     assert not [sid for sid in set(sources) - in_use if sources[sid]["fetched"]]
-    # the block, and the words a chart gives the page from it (`Chart.attribution`, which the
-    # harbour's state carries to the tab as `chart_sources`)
+    # the block; the words the page is given for a chart in play; and those it is given for
+    # none, from the harbour's catalogue (its lists of ships and ports, which have no part in
+    # this and take twelve seconds, left empty; the manifest read once for the module)
+    for name in ("kinds", "fits", "ports", "posts"):
+        monkeypatch.setattr(Harbour, name, lambda self: [])
+    monkeypatch.setattr("freesail.world.chart.load_manifest", lambda: manifest)
+    harbour = Harbour(
+        Driver(World(seed=1805)),
+        settings_path=tmp_path / "settings.yaml",
+        consent_records=tmp_path / "consent",
+        saves_dir=tmp_path / "saves",
+        started=False,
+    )
     for words in (
         manifest["attribution"],
         Chart.attribution(SimpleNamespace(manifest=manifest)),
+        harbour.catalogue()["chart_sources"],
     ):
         assert left_out(sources, words) == []
     # each one's licence, or the note of what binds, goes with the game

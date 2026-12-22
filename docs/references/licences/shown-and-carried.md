@@ -5,7 +5,7 @@ kept beside this note. This is a reading of the texts for the project and not le
 
 **Where the game shows the notices:** the sources go, whole, into one credits section a player
 can open, out of the way of play (the owner's word of 2026-12-11): the **credits** tab of the
-game's harbour, which shows the manifest's `attribution` for the chart of the game in play.
+game's harbour, which shows the manifest's `attribution` whether a game is in play or not.
 Beside the data, in the repository and in every download, go:
 - the manifest (`data/charts/manifest.yaml`), with each source's licence, attribution,
   retrieval and checksums;
