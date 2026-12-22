@@ -404,3 +404,41 @@ minutes the small run is given. Nothing the test asserted before is taken out.
   written the same day. Pinning the three (as `ruff==0.15.8` is) would make such a change a
   commit; that is `pyproject.toml`, whose change also starts the downloads workflow on the
   trunk, so it is put to the lead and not done here.
+
+## The builder's independent reader on b26a85c6..4ada4173 (22 December)
+
+A reader on the stronger model, told to find what was wrong and not to confirm; it changed
+nothing in the repository and planted its faults in copies, under both versions of
+pytest-xdist. **Its verdict: pass with findings; no must.** By its own runs: no band well
+below its edge turned the pace job green; no start of the new downloads workflow publishes
+without the box ticked; the release's file is unchanged; the owner's words in the list match
+the three records; the five real tests (the two bands' three, truth 51, truth 7-160) passed
+under 3.9.0 and their real failures with forced values were read rightly; the split's test
+and the guard's pass under both versions. Its plants against the conftest's split guard (five)
+and the other-game guard (three), the edges (four), and the workflow (five) were caught.
+
+Its eight shoulds, and what was done in this hash:
+
+| The finding | Done |
+|---|---|
+| 1. A list line's last column could be made false after its opening and the test passed (five falsehoods, "the owner rejected" among them) | Every line's reason and word are held whole, by a digest of the two columns; and every quotation a line gives with its record is looked for in that record, read from the line |
+| 2. Truths 3 and 11 left out the record that cuts against them: the gates' notes from 4c on call the seven "your earlier rulings", these two by name, and the gate of milestone 2 put both to the owner as "judgement calls for you" | Both lines now cite those notes and say no ruling's words were found behind that label. **For the lead, before the owner is asked.** |
+| 3. "The floor is the last statement" was held for a test's top statements alone: a floor in a loop with a check after it, and a check after a band, passed | The check walks the whole test: one floor, the test's last statement, none nested; and the three bands' tests end at their band |
+| 4. The owner's instructions for a build for friends are stale: `docs/dev/M7-WorkPackages.md` ("How the owner makes a build for friends") and `docs/design/Report-Package130.md` say typing a name publishes `preview-NAME`; followed now, nothing is published | **Not done: neither file is this step's to change.** Put to the lead: both want "tick publish" |
+| 5. A branch that has the old workflow file still publishes with no box: GitHub runs the chosen branch's own copy, and a re-run of an old hand-started run uses the old file | Said here: until this hash is on the trunk and merged into a branch, a start by hand from that branch publishes as before. Start by hand only from a branch that holds this hash |
+| 6. The observer's edge was judged on the rounded figures in the words (159.6 against 319.9, 0.4989, came out green as "160 against 320, 0.50") | Judged on the two figures of the comparison itself |
+| 7. Truth 7-160 with a pace that is no number under the cap of twelve would pass (the lesser of 80 and no-number is 80); it cannot happen today | The pace judged is the least of those missed, where any is |
+| 8. Nothing held that a failed band stays out of "The bands that held" | A case in the test |
+
+Not caught, and left: a step added to the downloads' build job that calls the releases'
+address directly (its token can only read, so it could publish nothing; the test's words "the
+only words of a release in the file" are of `gh release create` and `publish=true` alone).
+
+**Changed copies for these:** eight, from the reader's own uncaught plants, every one killed.
+**Not looked at by the reader, by its own word:** the whole suite; the other eleven pace tests
+run for real; Windows or the Mac; any run on GitHub; this report's figures.
+
+**Measured after the reader's findings, this machine, Python 3.11, this commit's tree:** lint
+clean; the six files of the tool's tests with `--slow`, 70 passed under pytest-xdist 3.8.0 and
+70 under 3.9.0; those with `tests/test_api_door.py` under `FREESAIL_SHARD=0/3`, `1/3`, `2/3`
+(3.9.0), 23, 24 and 42 passed.

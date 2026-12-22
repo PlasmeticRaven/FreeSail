@@ -2288,8 +2288,11 @@ A_BAND_MISSED = {
     ),
     # `assert view >= hers, f"the observer's world {view:.0f} against the frigate's {hers:.0f}"`
     "the_observers_world": re.compile(
-        r"AssertionError: the observer's world (\d+) against the frigate's (\d+)"
-        r"\s+assert \d+(?:\.\d+)? >= \d"
+        # the two paces are taken from the comparison, not from the words before it, which
+        # round them (the builder's reader: 159.6 against 319.9 was said as 160 against 320
+        # and judged at the edge)
+        r"AssertionError: the observer's world \d+ against the frigate's \d+"
+        r"\s+assert (\d+(?:\.\d+)?) >= (\d+(?:\.\d+)?)"
     ),
 }
 # Below a lower edge a band missed is red (the lead's second ruling of 2026-12-22, on the

@@ -9866,7 +9866,7 @@ def test_truth_7_160_the_pace_with_the_convoy_of_six_under_the_cap_holds_truth_5
         paces[cap] = best
     assert list(paces) == [None, 12]
     missed = {cap: pace for cap, pace in paces.items() if not pace >= K.CREWED_FLOOR_TICKS_S}
-    best = min(paces.values())
+    best = min(missed.values()) if missed else min(paces.values())
     assert best >= K.CREWED_FLOOR_TICKS_S, " and ".join(
         f"{pace:.0f} ticks a second under a cap of {cap}" for cap, pace in missed.items()
     )

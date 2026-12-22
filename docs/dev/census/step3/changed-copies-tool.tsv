@@ -131,3 +131,11 @@ the downloads: the publishing job on another word	.github/workflows/downloads.ym
 the downloads: unpublished under the published name	.github/workflows/downloads.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
 truth 7-160 judging the better cap (first try, before the least pace was pinned)	tests/test_known_truths.py	SURVIVED, then KILLED (1 failed) with the pin added	the lead's five points of 2026-12-22 09:42
 the split's test: the marks left on the tests (under pytest-xdist 3.9.0)	tests/test_conftest_lists.py	KILLED (1 failed, after 2 min 2 s, in the test's own words); under 3.8.0 it passes, the conftest's mend being the whole of the grouping there	the split's test under pytest-xdist 3.9.0
+the list: a false tail after truth 26's quotation	tests/xfails-meant.tsv	KILLED (1 failed)	the builder's reader on b26a85c6..4ada4173
+the list: truth 3 said approved	tests/xfails-meant.tsv	KILLED (1 failed)	the builder's reader on b26a85c6..4ada4173
+the list: a reason's ending changed	tests/xfails-meant.tsv	KILLED (1 failed)	the builder's reader on b26a85c6..4ada4173
+a floor nested with a check after it	tests/test_known_truths.py	KILLED (1 failed)	the builder's reader on b26a85c6..4ada4173
+a check after the filters' band	tests/test_knowledge.py	KILLED (1 failed)	the builder's reader on b26a85c6..4ada4173
+a failed band written among those that held	tools/test_census.py	KILLED (1 failed)	the builder's reader on b26a85c6..4ada4173
+the observer's edge on the rounded figures	tools/test_census.py	KILLED (1 failed)	the builder's reader on b26a85c6..4ada4173
+truth 7-160 judging the lesser though one is no number	tests/test_known_truths.py	KILLED (1 failed)	the builder's reader on b26a85c6..4ada4173

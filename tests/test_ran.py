@@ -948,6 +948,39 @@ def test_the_failures_expected_are_the_lists_fourteen_each_with_whose_word_it_st
         ),
     ):
         assert words in (ROOT / record).read_text(encoding="utf-8"), record
+    # EVERY LINE'S WORDS WHOLE (the builder's reader, 2026-12-22: only a line's opening was
+    # held, and five falsehoods written after it passed, "the owner rejected" among them):
+    # why it is expected and by whose word, to the letter, by a digest of the two columns.
+    # A line is changed here in the hash that changes it, on the lead's word.
+    import hashlib
+
+    whole = {
+        "test_an_empty_reply_at_an_urgent_event_counts_and_words_end_the_count": "60f13a1ad3c35bff",
+        "test_backing_and_filling_keeps_her_place_and_leaves_her_lying_to": "4cfb3b66b9621308",
+        "test_truth_3_broad_reach_is_the_schooners_fastest_point": "468fe6a08c6c177c",
+        "test_truth_11_wearing_loses_a_quarter_to_half_a_mile_to_leeward": "ccf9399a16484d7e",
+        "test_truth_18_the_watch_and_all_hands_take_the_spec_times": "2066b47d4844fbbc",
+        "test_truth_24_a_quarter_point_closer_or_a_quarter_knot_more": "10c661fb059a2613",
+        "test_truth_26_about_half_a_point": "7b12199f60eb0cf0",
+        "test_truth_28_lying_a_try_under_a_knot_and_a_half": "02b1d4d6f307a307",
+        "test_truth_31_a_quarter_point_closer": "4768dfcf4f26575b",
+        "test_truth_7b_100_old_the_officer_with_the_deck_went_below_and_kept_it": (
+            "66e56885eb539e8c"
+        ),
+    }
+    for system, _file, function, _reason, why, word in lines:
+        digest = hashlib.sha256(f"{why}\t{word}".encode()).hexdigest()[:16]
+        assert digest == ("08b7ebe1466f469d" if system == "win32" else whole[function]), function
+    # and every quotation a line gives with its record is in that record (bold marks and
+    # line breaks apart), read from the line and not from this test
+    plain = {}
+    for _system, _file, function, _reason, _why, word in lines:
+        for quoted, record in re.findall(r'"([^"]+)" \((docs/[A-Za-z0-9_./-]+\.md)', word):
+            if record not in plain:
+                text = (ROOT / record).read_text(encoding="utf-8")
+                plain[record] = " ".join(text.replace("*", "").split())
+            assert " ".join(quoted.replace("*", "").split()) in plain[record], (function, quoted)
+    assert sum(len(re.findall(r'"[^"]+" \(docs/', ln[5])) for ln in lines) >= 14
     those_named = [ln[2] for ln in lines if "no word of the owner's" in ln[5] or no_ruling in ln[5]]
     assert len(those_named) == 4, those_named  # what the lead names to the owner
     # the marks as the files have them
@@ -1226,25 +1259,42 @@ def test_a_pace_runs_missed_floors_are_said_in_the_summary_and_fail_nothing(tmp_
     )[1].split("\n\n\n", 1)[0]
     assert the_160.count("        paces[cap] = best\n    assert list(paces) == [None, 12]\n") == 1
     # the least of the two paces is the one judged
-    assert the_160.count("    best = min(paces.values())\n    assert best >= K.CREWED") == 1
+    assert (
+        the_160.count(
+            "    best = min(missed.values()) if missed else min(paces.values())\n"
+            "    assert best >= K.CREWED"
+        )
+        == 1
+    )
     assert the_160.count("assert ") == 2 and the_160.rstrip().endswith(
         'f"{pace:.0f} ticks a second under a cap of {cap}" for cap, pace in missed.items()\n    )'
     )
     import ast
 
+    # (the builder's reader: the first form read a test's top statements alone, so a floor
+    # inside a loop with a check after it, truth 7-160's own old shape, passed; and a check
+    # put after a band's assertion passed)
+    last_of = {}
     for path in sorted((ROOT / "tests").glob("test_*.py")):
         text = path.read_text(encoding="utf-8")
         if "ticks a second" not in text or path.name == "test_ran.py":
             continue
         for fn in ast.walk(ast.parse(text)):
-            if not isinstance(fn, ast.FunctionDef):
+            if not isinstance(fn, ast.FunctionDef) or not fn.name.startswith("test_"):
                 continue
-            floors_at = [
-                i
-                for i, s in enumerate(fn.body)
+            last_of[fn.name] = ast.unparse(fn.body[-1])
+            floors_in = [
+                s
+                for s in ast.walk(fn)
                 if isinstance(s, ast.Assert) and "ticks a second" in ast.unparse(s)
             ]
-            assert not floors_at or floors_at == [len(fn.body) - 1], (path.name, fn.name)
+            if floors_in:  # one floor, the test's own last statement, none nested
+                assert floors_in == [fn.body[-1]], (path.name, fn.name)
+    assert sum("ticks a second" in last for last in last_of.values()) >= 13
+    # the bands' tests end at their band: the assertion, or the one call of the test that has it
+    assert last_of[FILTERS] == "assert ruled >= 0.7 * free, (ruled, free)"
+    assert last_of[OBSERVER].startswith("assert view >= hers, ")
+    assert last_of[FILTERS_TRUTH] == f"{FILTERS}()"
     cases, floors, bands, other = census.pace_summary(junit)
     assert (cases, bands, other) == (3, [], [])
     assert floors == [
@@ -1382,6 +1432,13 @@ def test_a_band_missed_between_two_paces_of_one_run_is_said_and_fails_nothing(tm
         (FILTERS, a_ratio(0.0, 0.0), "under"),
         (OBSERVER, a_view(160, 320), "at"),
         (OBSERVER, a_view(159, 320), "under"),
+        # judged on the figures compared, not the rounded ones said: 159.6 against 319.9
+        (
+            OBSERVER,
+            "<failure message=\"AssertionError: the observer's world 160 against the "
+            "frigate's 320\nassert 159.6 &gt;= 319.9\">x</failure>",
+            "under",
+        ),
         (OBSERVER, a_view(6, 320), "under"),
     ):
         (cases, floors, bands, other), said = said_of(case(name, inner), case("test_passed", ""))
@@ -1437,6 +1494,15 @@ def test_a_band_missed_between_two_paces_of_one_run_is_said_and_fails_nothing(tm
     assert f"- `{FILTERS}`: 564 ticks a second against 535, 1.05 of it (the band 0.7" in said.stdout
     assert f"- `{OBSERVER}`: 670 ticks a second against 352, 1.90 of it (the band 1" in said.stdout
     assert "test_another`: 1 ticks" not in said.stdout
+    # a band that failed is not written among those that held, whatever it printed
+    (_, _, bands, _), said = said_of(
+        case(
+            FILTERS,
+            a_ratio(400.0, 700.0) + "<system-out>three stations seated: knowledge place 400 "
+            "ticks a second; all 700\n</system-out>",
+        )
+    )
+    assert [n for n, _ in bands] == [FILTERS] and "The bands that held" not in said.stdout
     # and red: a band's words in a test that is not its own, the other band's words, other
     # words in a band's test, a floor's comparison of two, and an error or a skip there
     for name, inner in (
