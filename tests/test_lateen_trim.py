@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -26,9 +27,11 @@ from freesail.core.replay import trial_copy
 from freesail.core.world import Scenario
 from freesail.evolutions import scripts
 from freesail.evolutions import trim as yard_trim
+from freesail.evolutions.scripts import READING_TACK_KN
 from freesail.orders import verbs
+from freesail.orders.navigation import put_about_choice
 from freesail.ship.loader import load_ship, ship_from_dict
-from freesail.ship.parts import HelmMode, SailState
+from freesail.ship.parts import HelmMode, LineState, SailState
 from tests.test_known_truths import make, off_wind, run
 from tests.test_lateen_gale import xebec_shape_doc
 
@@ -321,6 +324,15 @@ def test_x9_short_of_a_sail_of_her_plain_sail_she_is_a_six_point_ship():
     small.state = SailState.SET
     assert _degrees(ship) == pytest.approx(67.5)
 
+    ship = load_ship("data/ships/xebec.yaml")
+    suit = [sl for sl in ship.sails.values() if sl.in_place_of in ship.groups["plain sail"]]
+    assert len(suit) == 3
+    for sl in ship.sails.values():
+        sl.state = SailState.SET if sl in suit else SailState.FURLED
+    assert _degrees(ship) == pytest.approx(56.25)
+    suit[0].state = SailState.FURLED
+    assert _degrees(ship) == pytest.approx(67.5)
+
 
 @pytest.mark.parametrize("order", ["take in the jib", "shift the jib for the storm jib"])
 def test_x9_her_jib_off_her_she_is_eased_and_keeps_her_way(order):
@@ -361,6 +373,28 @@ def test_x9_a_sheet_eased_by_order_is_left_where_it_was_put():
     assert memo["others"] == []
     manned = [e for e in w.log if e.tick > start and e.text == "Man the mizen sheet."]
     assert len(manned) == 1
+
+
+def test_x9_short_of_a_sail_a_sheet_hauled_flat_by_order_is_left_so():
+    """The other way about: her jib in, the watch keeps her sheets eased for the helm, and `haul aft
+    the mizen sheet` is let stand, though she luffs by it. It was let out again on the next second,
+    with a routine line and no word that the order was undone."""
+    w = _full_and_by("tartane", 15.0)
+    assert w.submit("take in the jib").kind == "order.accepted"
+    run(w, 900)
+    mizen = w.ship.sails["mizzen.lateen"]
+    eased = yard_trim.read_sheet(w.ship, mizen).angle
+    assert w.submit("haul aft the mizen sheet").kind != "order.rejected"
+    flat = yard_trim.read_sheet(w.ship, mizen).angle
+    assert flat < eased - math.radians(10.0)
+    run(w, 60)
+    assert yard_trim.read_sheet(w.ship, mizen).angle == pytest.approx(flat)
+    memo = w.ship.extra["hull"].extra["hauled_for_helm"]
+    assert memo["others"] == ["mizzen.lateen"]
+    assert w.submit("trim sails").kind == "sail.trimmed"
+    run(w, 300)
+    assert yard_trim.read_sheet(w.ship, mizen).angle > flat + math.radians(10.0)
+    assert memo["others"] == []
 
 
 def test_x9_a_sheet_that_cannot_be_trimmed_is_tried_once():
@@ -523,6 +557,10 @@ CLOSE_FILLS = (
     "'trim for close hauled' and then 'full and by' fill her."
 )
 BOX_FILLS = "Two minutes going astern and she has not paid off: 'box her off' fills her."
+IN_FIRST = (
+    "Two minutes going astern and she has not paid off; 'take in the mizzen lateen' and "
+    "'take in the main lateen' let her pay off, then 'scud'."
+)
 
 
 def _close_hauled(w, seconds: int) -> None:
@@ -660,51 +698,156 @@ def test_209_a_polacre_caught_on_her_course_is_told_the_wear_and_it_fills_her(na
     assert units.ms_to_knots(w.ship.dyn.u) > 1.5
 
 
-def test_188_a_ship_going_astern_with_work_in_hand_or_lying_to_is_not_told_so():
-    """The line is for a ship left so: not lying to, nor with her sheets or a manoeuvre in hand."""
-    w = _in_gusts("tartane", 292.5, 12.0, seed=2)
-    assert _told_astern(w, 1200)
-    st = w.ship.extra["hull"].extra
+@pytest.mark.slow
+def test_188_told_by_the_watch_and_worn_she_is_told_again_when_she_next_lies_astern():
+    """Kept full and by, the wind come ahead, the xebec is told `wear ship`, and it leaves her on a
+    course with way on her. The watch's word that it had told her stood for good there, being
+    taken back only while she is kept full and by, and caught again on that course she lay astern
+    for 1,659 seconds of 1,800 and was told nothing (X-9's independent reader)."""
+    w = _full_and_by("xebec", 15.0)
+    w.wind.follow(math.radians(-7 * 11.25), units.knots_to_ms(15.0))
+    (first,) = _told_astern(w, 1800)
+    assert first == "Two minutes aback and she has not paid off: 'wear ship' fills her."
+    assert w.submit("wear ship").kind == "order.accepted"
+    run(w, 1200)
+    assert w.ship.dyn.helm_mode is HelmMode.HEADING and w.ship.dyn.u > 1.0
+    w.submit("trim sails")
+    run(w, 600)
+    side = -1.0 if w.ship.dyn.tack == "starboard" else 1.0
+    ahead = w.wind.direction_from + side * math.radians(6 * 11.25)
+    w.wind.follow(ahead, units.knots_to_ms(15.0))
+    assert _told_astern(w, 1200) == [CLOSE_FILLS]
 
-    def told(prepare) -> bool:
-        st.pop("told_astern", None)
-        st["astern_s"] = scripts.BOX_OFF_AFTER_S
-        w.ship.dyn.u = -units.knots_to_ms(1.0)
-        prepare()
-        return bool(_told_astern(w, 1))
 
-    assert told(lambda: None)
-    assert not told(lambda: w.ship.extra.__setitem__("hove_to", {}))
-    del w.ship.extra["hove_to"]
-    assert not told(lambda: w.submit("trim sails"))
-    run(w, 400)
-    assert not told(lambda: w.submit("wear ship"))
+def _two_minutes_astern(name: str, *sails: str, mode: HelmMode = HelmMode.HEADING):
+    """Her file under these sails, at the second that makes it two minutes going astern a knot, and
+    what the line about it says then (`scripts._tell_her_astern`, asked alone, so that each thing
+    that stops it is tried with nothing else in the way)."""
+    w = make(f"data/ships/{name}.yaml", 292.5, 12.0, 4.0)
+    for sl in w.ship.sails.values():
+        sl.state = SailState.SET if sl.id in sails else SailState.FURLED
+    w.ship.dyn.helm_mode = mode
+    w.ship.dyn.u = -units.knots_to_ms(1.0)
+    memo = {"astern_s": scripts.BOX_OFF_AFTER_S - 1.0}
+
+    def said(**kw) -> list[str]:
+        w.ship.drain_notes()
+        scripts._tell_her_astern(w.ship, w.ship.extra["evolutions"], memo, 1.0, **kw)
+        return [note[2] for note in w.ship.drain_notes()]
+
+    return w, memo, said
 
 
-def test_214_nothing_is_named_to_a_ship_with_no_square_sail_set_to_box_her_off_with():
-    """The brig under her topsails, two minutes astern: told, and not with them furled, nor hove
-    to; a smack, which has no order that boxes her off, is never told so."""
+TARTANE_SAILS = ("main.lateen", "mizzen.lateen", "jib")
 
-    def told(name: str, prepare=lambda w: None) -> bool:
-        w = make(f"data/ships/{name}.yaml", 292.5, 12.0, 4.0)
-        for sl in w.ship.sails.values():
-            if sl.id in ("fore.topsail", "main.topsail", "main.sail"):
-                sl.state = SailState.SET
-        prepare(w)
-        run(w, 1)
-        w.ship.dyn.helm_mode = HelmMode.HEADING
-        w.ship.dyn.u = -units.knots_to_ms(1.0)
-        w.ship.extra["hull"].extra["astern_s"] = scripts.BOX_OFF_AFTER_S
-        return _told_astern(w, 1) == [BOX_FILLS]
 
-    def furl(w) -> None:
-        for sl in w.ship.sails.values():
-            sl.state = SailState.FURLED
+def _anchored(w) -> None:
+    w.ship.extra["ground_tackle"] = SimpleNamespace(anchors=[SimpleNamespace(down=True)])
 
-    assert told("brig")
-    assert not told("brig", furl)
-    assert not told("brig", lambda w: w.ship.extra.__setitem__("hove_to", {}))
-    assert not told("smack")
+
+@pytest.mark.parametrize(
+    "stops",
+    [
+        pytest.param(lambda w: w.ship.extra.__setitem__("hove_to", {}), id="hove to"),
+        pytest.param(lambda w: w.ship.extra.__setitem__("aground", True), id="aground"),
+        pytest.param(_anchored, id="at anchor"),
+        pytest.param(lambda w: w.ship.extra.__setitem__("helm_lost", True), id="helm shot away"),
+        pytest.param(lambda w: w.submit("trim sails"), id="a trim in hand"),
+        pytest.param(lambda w: w.submit("wear ship"), id="a manoeuvre in hand"),
+        pytest.param(lambda w: w.submit("take in the mizen"), id="a lateen in hand"),
+    ],
+)
+def test_188_each_thing_that_stops_the_line_of_a_ship_going_astern_and_counts_afresh(stops):
+    """The line is for a ship left so: not lying to, at anchor or aground, her helm whole (every
+    order it names is refused without it), and no work in hand that changes what serves. Each alone
+    stops it, and the two minutes are counted afresh."""
+    _w, memo, said = _two_minutes_astern("tartane", *TARTANE_SAILS)
+    assert said() == [WEAR_FILLS]
+    w, memo, said = _two_minutes_astern("tartane", *TARTANE_SAILS)
+    stops(w)
+    w.ship.dyn.helm_mode = HelmMode.HEADING
+    assert said() == [] and "astern_s" not in memo
+
+
+def test_188_she_is_told_from_half_a_knot_and_once_and_the_watchs_own_count_stands_for_it():
+    """From half a knot astern; not while the watch counts her aback itself (`watched`), which has
+    its own line, nor after that line; once, and again when she has had way on her since."""
+    w, memo, said = _two_minutes_astern("tartane", *TARTANE_SAILS)
+    w.ship.dyn.u = -units.knots_to_ms(0.4)
+    assert said() == []
+    w.ship.dyn.u = -units.knots_to_ms(0.6)
+    assert said(watched=True) == []
+    memo["boxed_off"] = True
+    assert said() == []
+    del memo["boxed_off"]
+    assert said() == [WEAR_FILLS]
+    assert said() == []
+    w.ship.dyn.u = 0.5
+    assert said() == [] and memo == {}
+    w.ship.dyn.u = -units.knots_to_ms(1.0)
+    memo["astern_s"] = scripts.BOX_OFF_AFTER_S
+    assert said() == [WEAR_FILLS]
+
+
+@pytest.mark.parametrize(
+    "name, sails, mode, line",
+    [
+        ("brig", ("fore.topsail", "main.topsail"), HelmMode.HEADING, BOX_FILLS),
+        ("brig", ("fore.topsail", "main.topsail"), HelmMode.FULL_AND_BY, None),
+        ("brig", ("main.topsail",), HelmMode.HEADING, None),
+        ("smack", ("main.sail", "jib"), HelmMode.HEADING, None),
+        ("xebec", ("fore.lateen", "main.lateen", "mizzen.lateen"), HelmMode.HEADING, CLOSE_FILLS),
+        ("xebec", ("main.lateen", "mizzen.lateen"), HelmMode.HEADING, IN_FIRST),
+        ("xebec", ("fore.lateen", "main.lateen"), HelmMode.FULL_AND_BY, WEAR_FILLS),
+        ("tartane", TARTANE_SAILS, HelmMode.FULL_AND_BY, WEAR_FILLS),
+        ("polacre", ("fore.lateen", "main.topsail"), HelmMode.HEADING, WEAR_FILLS),
+        ("polacre", ("fore.lateen", "main.topsail"), HelmMode.FULL_AND_BY, TRIM_FILLS),
+    ],
+)
+def test_188_209_214_the_order_named_goes_by_her_canvas_and_how_she_is_kept(
+    name, sails, mode, line
+):
+    """What each is told two minutes astern. No order is named to a brig kept full and by, whom the
+    watch boxes off itself, nor to a ship with no square sail set forward; a xebec short of her fore
+    lateen is told what must come in first."""
+    _w, _memo, said = _two_minutes_astern(name, *sails, mode=mode)
+    assert said() == ([line] if line else [])
+
+
+@pytest.mark.parametrize(
+    "name, sails, line",
+    [
+        ("cutter", ("topsail", "main.sail", "jib"), CLOSE_FILLS),
+        ("topsail-schooner", ("fore.topsail", "main.sail", "jib"), CLOSE_FILLS),
+        ("hermaphrodite-brig", ("fore.topsail", "main.sail", "jib"), BOX_FILLS),
+    ],
+)
+def test_214_a_fore_and_after_is_boxed_off_as_she_makes_sail_and_trimmed_when_caught_after(
+    name, sails, line
+):
+    """X-9's independent reader's second finding. With yards on her foremost mast alone, and no work
+    on her sails in hand, `trim for close hauled` and `full and by` served where `box her off` left
+    her; with her sails still going up it is the box, as before. The hermaphrodite brig, with a yard
+    on her main mast to brace against them, is served by either, and keeps the box."""
+    w, _memo, said = _two_minutes_astern(name, *sails)
+    assert said() == [line]
+    w, _memo, said = _two_minutes_astern(name, *sails)
+    assert w.submit("take in the jib").kind != "order.rejected"
+    assert said() == [BOX_FILLS]
+
+
+@pytest.mark.parametrize("name", ["tartane", "coastguard-tartane"])
+def test_188_a_tartane_whose_jib_is_not_trimmed_yet_is_told_to_trim(name):
+    """X-9's independent reader's third finding: caught as she makes sail in 27 knots and more a
+    tartane is served by `trim sails`, and with her sails trimmed and the wind come ahead by `wear
+    ship`. Her jib's sheet parts the two: eased as it was set, or trimmed."""
+    for degrees, line in ((60.0, TRIM_FILLS), (56.0, TRIM_FILLS), (52.0, WEAR_FILLS)):
+        w, _memo, said = _two_minutes_astern(name, *TARTANE_SAILS)
+        jib = w.ship.sails["jib"]
+        hauled = yard_trim.sheet_geometry(w.ship, jib).hauled_from_angle(math.radians(degrees))
+        for sheet in w.ship.sheets_of(jib):
+            sheet.state, sheet.hauled = LineState.BELAYED, hauled
+        assert said() == [line], degrees
 
 
 def test_x9_the_square_rigged_files_are_the_ones_named():
@@ -733,6 +876,101 @@ def test_x9_a_square_rig_lies_where_she_did(name):
 # ---------------------------------------------------------------------------
 # A sail with no reef bands is told how she shortens it (the lead's nudge 297)
 # ---------------------------------------------------------------------------
+
+
+# -- put about near a lee shore under her fore lateen alone (carried fault 217) -----------------
+
+A_MILE_OFF_THE_LIZARD = {"lat_deg": 49.935, "lon_deg": -5.205}  # south of it, the wind at south
+
+
+def _off_a_lee_shore(name: str, kn: float, sails: tuple[str, ...]):
+    """Her file by the wind on the larboard tack a mile to windward of the Lizard, under `sails`."""
+    w = make_world(
+        7,
+        f"data/ships/{name}.yaml",
+        Scenario(
+            wind_from_deg=180.0,
+            wind_speed_kn=kn,
+            gustiness=0.0,
+            variability=0.0,
+            position=A_MILE_OFF_THE_LIZARD,
+            chart="channel-west",
+            ship_heading_deg=247.5,
+            ship_speed_kn=3.0,
+        ),
+    )
+    for order in ("call all hands", *(f"set the {sail}" for sail in sails)):
+        w.submit(order)
+    run(w, 400)
+    w.submit("full and by")
+    run(w, 200)
+    return w
+
+
+NO_MAIN = "no sail is set on her main mast, and without it she is like to miss stays"
+
+
+@pytest.mark.parametrize(
+    "name, kn, sails",
+    [
+        ("xebec", 35.0, ("fore lateen",)),
+        ("merchant-xebec", 30.0, ("fore lateen", "mizzen lateen")),
+    ],
+)
+def test_217_a_xebec_with_no_main_is_worn_off_a_lee_shore_and_told_why(name, kn, sails):
+    """Carried fault 217. With no sail on her main mast she has not the after sail to bring her
+    through the wind: of 72 tacks at sea in 6 to 35 kn none brought her round. Near a lee shore
+    `put her about` tacked her, "where wearing would lose the ground"; she missed stays, and in the
+    gale was aground in 21 minutes. It wears her, says why, and she comes round; `tack ship`,
+    obeyed, is told so and misses. With her main lateen set too she tacks as before, for the same
+    land."""
+    w = _off_a_lee_shore(name, kn, sails)
+    land = w.readings.value("nearest_land")["metres"]
+    assert land < 1.2 * units.NAUTICAL_MILE, land
+    ordered = trial_copy(w)
+    start = w.clock.tick
+    assert w.submit("put her about").kind == "order.accepted"
+    run(w, 1200)
+    (said,) = [e.text for e in w.log if e.tick >= start and e.kind == "ship.put_about"]
+    assert said == f"Put about: wearing, {NO_MAIN}."
+    assert [e.kind for e in w.log if e.tick > start and e.kind == "ship.wore"], name
+    run(ordered, 600)  # settled by the wind: before it the tack is refused, not close-hauled
+    assert ordered.submit("tack ship").kind == "order.accepted"
+    run(ordered, 900)
+    assert _stays(ordered, start) == ["Missed stays"]
+    warned = [e.text for e in ordered.log if e.tick >= start and e.kind == "ship.tack_warned"]
+    if kn > READING_TACK_KN:
+        assert len(warned) == 1 and warned[0].endswith(f"{NO_MAIN}: 'wear ship' serves."), warned
+    beside = _off_a_lee_shore(name, kn, (*sails, "main lateen"))
+    verb, why = put_about_choice(beside.ship)
+    assert verb == "tack ship" and why.endswith("where wearing would lose the ground"), why
+
+
+@pytest.mark.parametrize(
+    "name, sails, chosen",
+    [
+        ("polacre", ("fore lateen",), "wear ship"),
+        ("polacre-of-war", ("fore lateen", "jib"), "wear ship"),
+        ("polacre", ("fore lateen", "mizzen lateen"), "tack ship"),
+        ("polacre-of-war", ("fore lateen", "main topsail"), "tack ship"),
+        ("tartane", ("mainsail",), "tack ship"),
+        ("tartane", ("mainsail", "jib"), "tack ship"),
+        ("coastguard-tartane", ("mainsail", "topsail"), "tack ship"),
+        ("brig", ("fore topsail",), "tack ship"),
+    ],
+)
+def test_217_near_a_lee_shore_the_turn_chosen_goes_by_the_masts_she_has_sail_on(
+    name, sails, chosen
+):
+    """The polacres under the fore lateen, a jib with it or not, missed often and lost 1 to 4 km by
+    it, where a wear lost 130 to 370 m; with the mizen lateen or a sail on the main they come round.
+    The least mend first asked for, any ship of whole lateens with no sail set abaft her foremost
+    mast, would have worn the tartanes under the great lateen and a jib or a topsail, who tack every
+    time from 10 kn. A ship with no whole lateen is not read here."""
+    w = _off_a_lee_shore(name, 15.0, sails)
+    verb, why = put_about_choice(w.ship)
+    assert verb == chosen
+    assert why == NO_MAIN if chosen == "wear ship" else why.endswith("would lose the ground"), why
 
 
 def _reef(w, sid: str) -> str:

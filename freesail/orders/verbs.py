@@ -3867,7 +3867,7 @@ def _warn_lateen_in_stays(ship: Ship, kn: float, params: dict[str, Any]) -> None
         f"The wind {kn:.0f} knots{navigation.LATEEN_STAYS_WORDS}; she is put in stays as ordered"
     )
     if scripts.lateen_plan(ship, params, "stays").get("shift"):
-        words += f"; {scripts.LATEENS_SHIFTED_WORDS}; {scripts.LEAVE_LATEENS_SERVES}"
+        words += f"; {scripts.slow_shift_words(ship)}"
     ship.note(
         "notable",
         "ship.tack_warned",
