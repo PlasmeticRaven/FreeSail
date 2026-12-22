@@ -390,6 +390,41 @@ KNOWN_ENDINGS = (
     "error_max_budget_usd",
     "error_max_structured_output_retries",
 )
+# The program's own built-in parts, which its report lists among the add-ons: every one
+# is named with this at its head. The door cannot start the program without them and does
+# not govern them (the lead's ruling of 22 December 2026, on the owner's word and a study
+# of the program's documentation: no list by name, since the set changes with nearly
+# every version). An add-on of any other name is the player's or another's, and refuses.
+BUILT_IN_ADD_ON = "cc-plugin-"
+# The one tool of the program's own that may be listed though its built-in tools are
+# asked off, where a tool server remains (the documentation says so): it can only end
+# the conversation.
+ENDS_THE_CONVERSATION = "EndConversation"
+# What the pane says of what the door asks and cannot prove.
+ASKED_NOT_PROVED = (
+    "The program reads its own configuration and its sign-in as it always does. The door "
+    "has asked it to leave out your settings, memory and instruction files, to run no "
+    "hooks, to refuse a flagged request in place of switching the model, and to take no "
+    "messages from your other sessions; its report does not show whether it did, so the "
+    "door cannot prove it."
+)
+# Said where a session ends with an error before any message of the model's. The
+# program's documentation says that its "bare" mode "will become the default" for
+# sessions of this kind in a future release, and that mode does not use a subscription
+# sign-in: the door's check before the start asks the program whether it is signed in,
+# which would still say yes, and the session would then fail in words the pane does not
+# show. So the pane says what a player can act on.
+NO_WORD_OF_THE_MODELS = (
+    "No message of the model's came before the session ended. If the program was signed "
+    "in when the door asked, the likeliest cause is that this version runs a session of "
+    "this kind without your sign-in (its maker has said a later version will): this door "
+    "seats a model only on your own subscription and cannot then seat one. Run the "
+    "program yourself in a terminal to see what it says, and tell the project its version."
+)
+BUILT_IN_WORDS = (
+    "Those add-ons are parts of the program itself, shipped by its maker: the door cannot "
+    "start the program without them and does not govern them."
+)
 # The name under which the program writes messages of its own, which no model wrote (as
 # at a usage limit).
 PROGRAMS_OWN_NAMES = ("<synthetic>",)
@@ -486,6 +521,7 @@ class Watch:
         self.admitted = False
         self.refusal = ""
         self.reported = False
+        self.spoke = False  # whether a message of the model named has been seen
 
     def _refuse(self, why: str, do: str = DO_COPY) -> None:
         if not self.refusal:
@@ -619,8 +655,17 @@ class Watch:
             unknown("tools", "its tools")
         else:
             ours = [t for t in tools if t in self.tools]
-            others = sorted(t for t in tools if t not in self.tools)
-            found.append(f"its tools: {len(ours)} of the game's, {len(others)} other")
+            ends = ENDS_THE_CONVERSATION in tools
+            others = sorted(t for t in tools if t not in self.tools and t != ENDS_THE_CONVERSATION)
+            found.append(
+                f"its tools: {len(ours)} of the game's, {len(others)} other"
+                + (
+                    f" (and the program's own {ENDS_THE_CONVERSATION}, which can only end "
+                    "the conversation)"
+                    if ends
+                    else ""
+                )
+            )
             if others:
                 wrong.append(
                     "the session has tools that are not the game's (asked for: the game's "
@@ -658,14 +703,20 @@ class Watch:
                 )
         if event.get("mcp_server_errors"):
             wrong.append("the program reports errors of its tool servers (`mcp_server_errors`)")
+        built_in: list[str] = []
         try:
             plugins = _names(event.get("plugins"), "plugins")
         except _Unknown:
             unknown("plugins", "its add-ons")
         else:
             found.append("its add-ons: " + (", ".join(map(_name, plugins)) or "none"))
-            if plugins:
-                wrong.append("the session loaded add-ons: " + ", ".join(map(_name, plugins)))
+            built_in = [p for p in plugins if p.startswith(BUILT_IN_ADD_ON)]
+            foreign = [p for p in plugins if not p.startswith(BUILT_IN_ADD_ON)]
+            if foreign:
+                wrong.append(
+                    "the session loaded add-ons that are not parts of the program itself: "
+                    + ", ".join(map(_name, foreign))
+                )
         source = event.get("apiKeySource")
         if not isinstance(source, str) or not source:
             unknown("apiKeySource", "a key's source")
@@ -690,12 +741,22 @@ class Watch:
                     f"the session's permission mode is {_known(mode, KNOWN_MODES)}, and the "
                     f"one asked for is {PERMISSION_MODE}"
                 )
+        # shown for the record of what a version reports, and not judged: with no tool
+        # but the game's none of these can act
+        for field, said in (
+            ("skills", "skills"),
+            ("slash_commands", "slash commands"),
+            ("agents", "agents"),
+        ):
+            listed_there = event.get(field)
+            found.append(
+                f"its {said}: "
+                + (str(len(listed_there)) if isinstance(listed_there, list) else "not reported")
+            )
         shown = ["The program's first report of this session: " + "; ".join(found) + "."]
-        shown.append(
-            "Asked of the program and not shown by its report (so not confirmed here): no "
-            "hooks, no switching of the model on a flagged request, no messages from your "
-            "other sessions, none of your own settings, memory or instruction files."
-        )
+        if built_in:
+            shown.append(BUILT_IN_WORDS)
+        shown.append(ASKED_NOT_PROVED)
         shown += listed
         if wrong:
             if len(do) < len(wrong):
@@ -765,6 +826,7 @@ class Watch:
                     DO_AGAIN,
                 )
             return []
+        self.spoke = True
         shown = []
         for part in content:
             if not isinstance(part, dict):
@@ -773,6 +835,12 @@ class Watch:
                 shown.append(f"model> {_plain(part['text'])}")
             elif str(part.get("type")).endswith("tool_use"):
                 name = part.get("name")
+                if part.get("type") == "tool_use" and name == ENDS_THE_CONVERSATION:
+                    shown.append(
+                        f"model calls {ENDS_THE_CONVERSATION} (the program's own: it ends "
+                        "the conversation)"
+                    )
+                    continue
                 if part.get("type") != "tool_use" or name not in self.tools:
                     self._refuse(f"the model called a tool that is not the game's ({_name(name)})")
                     return []
@@ -810,6 +878,9 @@ class Watch:
                 + ", ".join(map(_model, others))
                 + "): no message by it was seen. Tell the project."
             )
+        if event.get("is_error") and not self.spoke:
+            # an error before the model has said anything: most often the sign-in
+            shown.append(NO_WORD_OF_THE_MODELS)
         if event.get("is_error"):
             return shown + [
                 _not_shown(

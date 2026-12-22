@@ -65,6 +65,9 @@ def first_report(**changed: Any) -> dict[str, Any]:
         "apiKeySource": "none",
         "permissionMode": "dontAsk",
         "claude_code_version": "9.9.9-test",
+        "skills": ["MARKED-skill-a", "MARKED-skill-b"],
+        "slash_commands": [],
+        "agents": ["MARKED-agent"],
         "cwd": "/MARKED/FOLDER/of/the/session",
         "session_id": "MARKED-SESSION-ID",
         "account": dict(MARKS),
@@ -523,7 +526,17 @@ REFUSALS = {
     ),
     "an add-on": (
         {"plugins": [{"name": "some-add-on", "path": "/MARKED/FOLDER/x"}]},
-        "the session loaded add-ons: some-add-on",
+        "the session loaded add-ons that are not parts of the program itself: some-add-on",
+    ),
+    # the program's own built-in parts are admitted (below); an add-on of any other name
+    # beside them refuses, and only it is named as the fault
+    "an add-on of the player's beside the program's own": (
+        {"plugins": [{"name": "cc-plugin-privacy"}, {"name": "my-own-add-on"}]},
+        "the session loaded add-ons that are not parts of the program itself: my-own-add-on.",
+    ),
+    "an add-on whose name only holds the built-in form": (
+        {"plugins": ["x-cc-plugin-privacy"]},
+        "that are not parts of the program itself: x-cc-plugin-privacy",
     ),
     # the softer rule overturned (the lead's ruling of 22 December 2026): the add-ons
     # and the key's source must be reported, in a shape the door knows, and be right
@@ -588,7 +601,7 @@ REFUSALS = {
     ),
     "an add-on whose name holds a folder": (
         {"plugins": [{"name": "/MARKED/FOLDER/an add-on"}]},
-        "the session loaded add-ons: (a name the harbour does not show)",
+        "that are not parts of the program itself: (a name the harbour does not show)",
     ),
     "a tool whose name holds a folder": (
         {"tools": [*GAME_TOOLS, "/MARKED/FOLDER/tool"]},
@@ -615,8 +628,9 @@ def test_a_first_report_that_is_what_was_asked_admits_the_seat_and_shows_nothing
         "The program's first report of this session: the program's version: 9.9.9-test; "
         f"the model answering: {MODEL}; its tools: 3 of the game's, 0 other; its tool "
         "servers: freesail (connected); its add-ons: none; a key's source: none; its "
-        "permission mode: dontAsk."
+        "permission mode: dontAsk; its skills: 2; its slash commands: 0; its agents: 1."
     )
+    assert shown[1] == ASKED_NOT_PROVED
     assert shown[-1] == "It is what was asked: the seat is admitted to the game."
     assert "MARKED" not in "\n".join(shown)
     # a report without the program's own number is said so and admitted on the rest:
@@ -630,6 +644,90 @@ def test_a_first_report_that_is_what_was_asked_admits_the_seat_and_shows_nothing
         watch = claude_cli.Watch(MODEL)
         shown = watch.line(json.dumps(first_report(claude_code_version=odd)))
         assert watch.admitted and "the program's version: not reported" in shown[0]
+
+
+# The seven add-ons the program's version 2.1.355 reported at the owner's supervised
+# start of 22 December 2026, as the pane gave them.
+SEVEN = [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-privacy",
+    "cc-plugin-plugin-authoring",
+    "cc-plugin-flag-gate",
+    "cc-plugin-flag",
+    "cc-plugin-verbs",
+]
+# This file's own copy of what the pane says of what the door asks and cannot prove,
+# and of the program's own parts.
+ASKED_NOT_PROVED = (
+    "The program reads its own configuration and its sign-in as it always does. The door "
+    "has asked it to leave out your settings, memory and instruction files, to run no "
+    "hooks, to refuse a flagged request in place of switching the model, and to take no "
+    "messages from your other sessions; its report does not show whether it did, so the "
+    "door cannot prove it."
+)
+BUILT_IN_WORDS = (
+    "Those add-ons are parts of the program itself, shipped by its maker: the door cannot "
+    "start the program without them and does not govern them."
+)
+
+
+@pytest.mark.parametrize("shape", ["names", "objects with a name and a path"])
+def test_the_programs_own_built_in_parts_are_admitted_and_said_as_what_they_are(shape):
+    """The owner's supervised start: the program's version reported seven add-ons, all
+    named as its own built-in parts, and the door refused every player on that version.
+    The lead's ruling on the owner's word: a seat is admitted with the program's own
+    parts loaded (every name of the built-in form), listed by name in the pane with
+    plain words that they are the program's, which the door cannot start without and
+    does not govern. Nothing else is loosened: the same report with a tool of another's,
+    a key, or another model still refuses."""
+    plugins: list[Any] = list(SEVEN)
+    if shape != "names":
+        plugins = [{"name": n, "path": f"/MARKED/FOLDER/{n}"} for n in SEVEN]
+    watch = claude_cli.Watch(MODEL)
+    shown = watch.line(json.dumps(first_report(plugins=plugins)))
+    assert watch.admitted and not watch.refusal
+    assert f"its add-ons: {', '.join(SEVEN)}; a key's source: none" in shown[0]
+    assert shown[1] == BUILT_IN_WORDS and shown[2] == ASKED_NOT_PROVED
+    assert shown[-1] == "It is what was asked: the seat is admitted to the game."
+    assert "MARKED" not in "\n".join(shown)
+    for still in (
+        {"tools": [*GAME_TOOLS, "Bash"]},
+        {"apiKeySource": "user"},
+        {"model": OTHER_MODEL},
+    ):
+        watch = claude_cli.Watch(MODEL)
+        watch.line(json.dumps(first_report(plugins=plugins, **still)))
+        assert watch.refusal and not watch.admitted, still
+
+
+def test_the_programs_own_tool_that_ends_the_conversation_is_allowed_and_no_other():
+    """The program may list one tool of its own though its built-in tools are asked off,
+    where a tool server remains (its documentation says so): it can only end the
+    conversation. It is allowed in the report and said as what it is, and a call of it
+    is shown and is no refusal. Any other tool that is not the game's refuses as before,
+    beside it too."""
+    watch = claude_cli.Watch(MODEL)
+    shown = watch.line(json.dumps(first_report(tools=[*GAME_TOOLS, "EndConversation"])))
+    assert watch.admitted and not watch.refusal
+    assert (
+        "its tools: 3 of the game's, 0 other (and the program's own EndConversation, which "
+        "can only end the conversation); its tool servers"
+    ) in shown[0]
+    said = watch.line(message(MODEL, {"type": "tool_use", "name": "EndConversation", "input": {}}))
+    assert said == ["model calls EndConversation (the program's own: it ends the conversation)"]
+    assert watch.admitted and not watch.refusal
+    watch = claude_cli.Watch(MODEL)
+    watch.line(json.dumps(first_report(tools=[*GAME_TOOLS, "EndConversation", "Bash"])))
+    assert not watch.admitted and "found besides: Bash)" in watch.refusal
+    for odd in ("endconversation", "EndConversation2", "mcp__other__EndConversation"):
+        watch = claude_cli.Watch(MODEL)
+        watch.line(json.dumps(first_report(tools=[*GAME_TOOLS, odd])))
+        assert not watch.admitted and f"found besides: {odd})" in watch.refusal
+    # under another type of call it is not the program's plain tool, and refuses
+    watch = admitted_watch()
+    watch.line(message(MODEL, {"type": "server_tool_use", "name": "EndConversation"}))
+    assert watch.refusal
 
 
 def test_the_games_tools_are_the_bridges_own_list_of_names(tmp_path):
@@ -843,12 +941,23 @@ def test_a_line_of_the_programs_own_is_never_shown():
     assert shown.startswith("A call of the game's was answered with an error, in words that")
     assert "MARKED" not in shown and not watch.refusal
     odd = {"type": "result", "subtype": "error-MARKED-Jane", "is_error": True, "result": "x"}
-    (shown,) = admitted_watch().line(json.dumps(odd))
+    *_, shown = admitted_watch().line(json.dumps(odd))
     assert shown.startswith("The session ended with an error (ended), in words")
     ended = {"type": "result", "subtype": "error_during_execution", "is_error": True}
-    (shown,) = watch.line(json.dumps(ended | {"result": "MARKED words of the program"}))
+    *_, shown = watch.line(json.dumps(ended | {"result": "MARKED words of the program"}))
     assert shown.startswith("The session ended with an error (error_during_execution), in words")
     assert "MARKED" not in shown
+    # an error before any message of the model's: the pane says what a player can act on
+    # (the program's maker has said a later version will run such a session without the
+    # subscription's sign-in); after the model has spoken, it does not say so
+    early = claude_cli.Watch(MODEL)
+    early.line(json.dumps(first_report()))
+    first, last = early.line(json.dumps(ended | {"result": "MARKED"}))
+    assert first.startswith("No message of the model's came before the session ended.")
+    assert "without your sign-in" in first and "tell the project its version" in first
+    spoken = admitted_watch()
+    spoken.line(message(MODEL, {"type": "text", "text": "Words."}))
+    assert len(spoken.line(json.dumps(ended | {"result": "MARKED"}))) == 1
     # a session that ends well, with another model named in its account of its use: told
     done = {"type": "result", "subtype": "success", "modelUsage": {MODEL: {}, OTHER_MODEL: {}}}
     told, last = watch.line(json.dumps(done))
@@ -946,6 +1055,20 @@ def test_a_session_whose_first_report_is_not_as_asked_is_refused_and_stopped(sta
     b = s.g.bridge(MODEL, wait=0, harbour_mcp=launch)
     assert "No station is offered" in b.call("get_brief", {})
     assert "watcher" not in s.g.world.agents
+
+
+def test_a_session_with_the_programs_own_parts_loaded_is_admitted_and_given_the_game(started):
+    """Through the harbour, with the report the owner's start gave: admitted, the pane
+    lists the seven and says whose they are, and the session's bridge is given the
+    consent conversation."""
+    s = started([first_report(plugins=list(SEVEN))])
+    assert s.start().status_code == 200
+    assert s.admitted.wait(LINE_WAIT_S)
+    lines, _ = s.door().output()
+    assert BUILT_IN_WORDS in lines and ASKED_NOT_PROVED in lines
+    assert any("its add-ons: cc-plugin-agents-md, cc-plugin-telemetry" in x for x in lines)
+    b = s.g.bridge(MODEL, wait=0, harbour_mcp=s.launch())
+    assert "consent" in b.call("get_brief", {}).lower() and b.phase == M.CONSENT
 
 
 def test_a_model_that_changes_in_the_middle_of_a_session_is_stood_down(started):
