@@ -544,6 +544,9 @@ SAID = (
     "enter in the log: {}",
     "make signal: {}",
     'draft a book "night orders": {}; make sail',
+    'draft a book "{}": make sail',
+    "show the book {}",
+    "the books",
 )
 
 
@@ -575,7 +578,8 @@ def test_a_captains_own_challenge_names_no_stranger_and_goes_to_the_one_he_means
     assert list(locker.challenges) == ["renard", "two-brothers"]
 
 
-def test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word():
+@pytest.mark.parametrize("verbs", [False, True], ids=["said", "every verb"])
+def test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word(verbs):
     """One sea, twice: the same lines with a vessel's id in them, and with a word that is nobody's
     in its place; what a page and a station are served is the same but for the word. By the forms
     in which a person's words are kept, and by every verb of the vocabulary with the word after
@@ -586,7 +590,8 @@ def test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word():
     from tests.test_director import seat_captain
 
     ids = ("quorral", "quorrax")  # the one hers, and the other nobody's
-    lines = [*SAID, *(f"{verb} {{}}" for verb in sorted(load_vocabulary().verbs))]
+    every = sorted(load_vocabulary().verbs) if verbs else ()
+    lines = [*SAID, *(f"{verb} {{}}" for verb in every)]
     seas, answers = [], []
     for word in ids:
         w = _sea(("Zuleka",), FAR_NM)
@@ -609,7 +614,7 @@ def test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word():
         said.append(("kind", tools.call(w, "captain", "read_journal", {"kind": word})))
         seas.append(w)
         answers.append(said)
-    assert len(answers[0]) > 200 and "no authority" not in str(answers[0])
+    assert len(answers[0]) > (200 if verbs else 20) and "no authority" not in str(answers[0])
     for (line, ours), (_line, theirs) in zip(*answers, strict=True):
         as_hers = re.sub(ids[1], lambda m: m.group(0)[:-1] + "l", str(theirs), flags=re.I)
         assert str(ours) == as_hers, line

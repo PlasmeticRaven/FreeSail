@@ -117,6 +117,8 @@ SAID_FIELDS = frozenset(
         "mark",
         "name",
         "title",
+        "book",
+        "books",
         "note",
         "reason",
         "said",
