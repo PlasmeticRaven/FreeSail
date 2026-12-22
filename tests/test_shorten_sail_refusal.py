@@ -1020,11 +1020,15 @@ def test_a_jib_alone_forward_is_left_on_her_while_sail_abaft_stands():
 
 def _one_sail_forward(name: str, kept: str, kn: float):
     """Her plain sail, every sail that bears her head off but `kept` taken in by her player's own
-    orders, and then the wind."""
+    orders, and `kept` set where it was not; and then the wind."""
     from freesail.evolutions.scripts import bears_her_off
 
     world = _under_plain_sail(ROOT / "data" / "ships" / f"{name}.yaml")
     ship = world.ship
+    if not ship.sails[kept].is_set:
+        order = f"set the {storm._name(ship, ship.sails[kept])}"
+        assert world.submit(order).kind == "order.accepted"
+        _worked(world)
     for sail in [sl for sl in ship.sails.values() if sl.is_set and bears_her_off(ship, sl)]:
         if sail.id != kept:
             assert world.submit(f"take in the {storm._name(ship, sail)}").kind == "order.accepted"
@@ -1063,15 +1067,21 @@ def test_her_last_sail_forward_stays_beside_the_storm_staysail_till_what_stands_
     assert jib.state is not SailState.BLOWN_OUT
 
 
-def test_a_fore_staysail_left_on_her_at_its_limit_is_taken_in_before_it_goes():
-    """The brig in 45 knots, her fore topmast staysail alone forward: it is left on her, and said to
-    be, while her storm staysails are bent; the hands take it in before it goes, naming what serves
-    her without it; and she ends under her storm staysails alone. As the jib was first kept so, the
-    staysail was not remembered: it stood at 1.4 of its rating beside the storm staysail till it
-    split, and nothing was said of it."""
-    world = _one_sail_forward("brig", "fore.topmast_staysail", 45.0)
+@pytest.mark.parametrize(
+    ("name", "kept", "kn"),
+    [("brig", "fore.topmast_staysail", 45.0), ("polacre", "fore.staysail", 41.0)],
+    ids=["brig", "polacre"],
+)
+def test_a_fore_staysail_left_on_her_at_its_limit_is_taken_in_before_it_goes(name, kept, kn):
+    """The brig in 45 knots, her fore topmast staysail alone forward, and the polacre in 41, her
+    fore staysail, which her storm staysail is shifted for: it is left on her, and said to be, once;
+    the hands take it in before it goes, naming what serves her without it; and she ends under her
+    storm staysails alone. As the jib was first kept so, the staysail was not remembered: the brig's
+    stood at 1.4 of its rating beside the storm staysail till it split, and the polacre's split with
+    nothing bent in its place; and nothing was said of either."""
+    world = _one_sail_forward(name, kept, kn)
     ship = world.ship
-    staysail = ship.sails["fore.topmast_staysail"]
+    staysail = ship.sails[kept]
     for _ in range(12):
         event = world.submit("reduce sail")
         orders = re.findall(r"'([^']+)' (?:takes it in|reefs it)", event.text)[-1:]
@@ -1081,13 +1091,49 @@ def test_a_fore_staysail_left_on_her_at_its_limit_is_taken_in_before_it_goes():
             break
         world.run(600)
     said = [e.text for e in world.log.all()]
-    left = "The fore topmast staysail is left on her: no other sail forward bears her head off."
-    assert sum(text.startswith(left) for text in said) == 1
-    gripes = "Taking in the fore topmast staysail before it goes: she will gripe without it; "
+    called = storm._name(ship, staysail)
+    left = f"The {called} is left on her: no other sail forward bears her head off."
+    assert sum(left in text for text in said) == 1
+    gripes = f"Taking in the {called} before it goes: she will gripe without it; "
     assert any(text.startswith(gripes) and text.endswith("then 'scud'.") for text in said)
-    assert staysail.state is SailState.IN_THE_GEAR
+    assert not any("split" in text and called in text.lower() for text in said)
     standing = {sl.id for sl in ship.sails.values() if storm.standing(sl)}
-    assert standing == {"fore.storm_staysail", "main.storm_staysail"}
+    assert standing == {sl.id for sl in storm.storm_staysails(ship)}
+
+
+def test_two_head_sails_left_on_her_for_two_reasons_are_said_in_two_sentences():
+    """The brig, her jib kept for her helm and her fore topmast staysail to bear away under: the
+    next `shorten sail` takes in the jib and not the staysail, and only the jib is said to be."""
+    world = _under_plain_sail(ROOT / "data" / "ships" / "brig.yaml")
+    ship = world.ship
+    for sail in ("fore topgallant", "fore topsail", "foresail"):
+        assert world.submit(f"take in the {sail}").kind == "order.accepted"
+    _worked(world)
+    jib, staysail = ship.sails["jib"], ship.sails["fore.topmast_staysail"]
+    assert storm.her_last_forward(ship, storm._staying(ship)) == {staysail.id}
+    said = storm.kept_jibs_words(ship, [staysail, jib])
+    first, second = said.split(" The fore topmast staysail is left on her: ")
+    assert first.startswith("The jib is left on her: she gripes")
+    assert "the next 'shorten sail' takes it in" in first
+    assert second.startswith("no other sail forward bears her head off.")
+
+
+def test_the_storm_canvas_goes_up_as_ever_while_she_comes_to():
+    """The brig in 45 knots, her fore topmast staysail alone forward, `heave to` and `set the storm
+    staysails` one after the other: coming to she is not to bear away, so the staysail is taken in
+    for the storm staysail as on any ship, and nothing is said over and over. As the third look's
+    mend had it, "The fore topmast staysail is left on her while she comes to." was said each second
+    for three minutes."""
+    world = _one_sail_forward("brig", "fore.topmast_staysail", 45.0)
+    before = len(world.log.all())
+    for order in ("heave to", "set the storm staysails"):
+        assert world.submit(order).kind == "order.accepted"
+    world.run(1200)
+    said = [e.text for e in world.log.all()[before:]]
+    assert not any("left on her" in text for text in said)
+    taken = "The fore topmast staysail taken in before the fore storm staysail is up"
+    assert sum(text.startswith(taken) for text in said) == 1
+    assert world.ship.sails["fore.storm_staysail"].is_set
 
 
 def test_over_the_storm_line_her_last_sail_forward_waits_for_what_stands_abaft():

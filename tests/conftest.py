@@ -1167,6 +1167,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_till_what_stands_abaft_is_in",
         "test_shorten_sail_refusal.py::test_a_fore_staysail_left_on_her_at_its_limit_is_taken_in"
         "_before_it_goes",
+        "test_shorten_sail_refusal.py::test_the_storm_canvas_goes_up_as_ever_while_she_comes_to",
         "test_shorten_sail_refusal.py::test_over_the_storm_line_her_last_sail_forward_waits_for"
         "_what_stands_abaft",
         "test_shorten_sail_refusal.py::test_a_last_jib_at_its_limit_is_taken_in_with_the_orders"
