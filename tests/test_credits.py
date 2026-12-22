@@ -13,11 +13,13 @@ from __future__ import annotations
 import html
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
+import yaml
 
 pytest.importorskip("fastapi")
 
@@ -176,9 +178,9 @@ GUSTS = (
     "that open licence",
     "docs/references/licences/meteo-france-fiches.md",
 )
-# for each file of the game's data, the chart's own folder apart, that says it has figures under
-# a licence that asks for a credit: each such source, by the name the file has for it beside the
-# licence, and what a player must be shown for it
+# for each file of the game's data that says it has figures under a licence that asks for a credit:
+# each such source, by the name the file has for it beside the licence, and what a player must be
+# shown for it (the chart's manifest apart, which is held source by source above)
 CREDITED = {
     "data/tides/constituents.yaml": {
         r"TICON|PANGAEA": OWN_WORDS["ticon"],
@@ -186,15 +188,74 @@ CREDITED = {
     },
     "data/weather/climatology.yaml": {r"Mellado-Cano": WIND, r"Meteo-France": GUSTS},
 }
+# and those that name such a licence of something not taken, in the words that say so
+NOT_TAKEN = {
+    "data/tides/streams.yaml": ("would give it and was not read by this package",),
+    "data/charts/unverified-checks.yaml": (
+        "No image from the series is used or committed",
+        "No UKHO survey bathymetry is in the tiles",
+    ),
+}
 ASKS_CREDIT = re.compile(r"CC[ -]BY(?![ -]NC)|Licence Ouverte|Open Government Licence")
 # how far before a licence's name, in characters, its source is named
 BESIDE = 160
+# any licence, by its usual names or by the word alone
+ANY_LICENCE = re.compile(
+    r"licen[cs]|\bCC[ -]?(?:BY|0)\b|creative commons|\bODbL\b|\bOGL\b|\bL?GPL\b|\bGFDL\b", re.I
+)
+# How often each file of the game's data names one. **If this fails on your change:** look at what
+# the new words say. Where figures are taken under a licence that asks for a credit, the credit
+# goes on the tab and in the download's notice, and the source in `CREDITED`; then the count here
+# moves. What it can't see is a source written down with no licence beside it at all.
+SCANS_READ = (  # one each: a period chart's scan, read and not copied (CC BY-NC-SA)
+    *("charts/features/catalan-coast", "charts/overrides/biscay-north/aix-basque-roads"),
+    *("charts/overrides/channel-mid/st-malo", "charts/overrides/channel-west/brest-iroise"),
+    *("charts/overrides/channel-west/roscoff", "charts/overrides/strait/gibraltar-algeciras"),
+    *("ports/alfaques", "ports/algiers", "ports/alicante", "ports/almeria", "ports/barcelona"),
+    *("ports/cartagena", "ports/ivica", "ports/malaga", "ports/oran", "ports/palamos"),
+    *("ports/palma", "ports/port-mahon", "ports/rosas", "ports/tarragona"),
+)
+LICENCES_NAMED = {
+    **{f"data/{name}.yaml": 1 for name in SCANS_READ},
+    "data/charts/unverified-checks.yaml": 13,
+    "data/tides/constituents.yaml": 11,
+    "data/tides/streams.yaml": 1,
+    "data/weather/climatology.yaml": 3,
+    # the word in 1805's sense: a corsair's, a smuggler's, and a signal of the telegraph's
+    "data/nations.yaml": 1,
+    "data/ports/roscoff.yaml": 1,
+    "data/signals/britain/telegraphic.yaml": 1,
+}
+
+
+def _flat(text: str) -> str:
+    """A file's words in one line: a licence's name may be broken over two, with a `#` between."""
+    return re.sub(r"[\s#]+", " ", text)
+
+
+@lru_cache
+def _data_files() -> dict[str, str]:
+    """The words of every file of the game's data but the grids, the chart's manifest and the
+    heights' licence note, which the tests above and below hold by themselves."""
+    apart = {"data/charts/manifest.yaml", "data/charts/heights/LICENCE.md"}
+    files = {p.relative_to(ROOT).as_posix(): p for p in sorted((ROOT / "data").rglob("*"))}
+    return {
+        name: _flat(p.read_text(encoding="utf-8"))
+        for name, p in files.items()
+        if p.is_file() and p.suffix != ".npz" and name not in apart
+    }
+
+
+def _named(files: dict[str, str]) -> dict[str, int]:
+    """How often each of `files` names a licence, those that name none left out."""
+    counts = {name: len(ANY_LICENCE.findall(text)) for name, text in files.items()}
+    return {name: n for name, n in counts.items() if n}
 
 
 def unnamed(text: str, sources: Any) -> tuple[list[str], list[str]]:
     """Of a data file's words: each licence that asks for a credit with none of `sources` named
     close before it; and each of `sources` with no such licence beside it."""
-    flat = re.sub(r"[\s#]+", " ", text)
+    flat = _flat(text)
     before = [flat[max(0, m.start() - BESIDE) : m.end()] for m in ASKS_CREDIT.finditer(flat)]
     return (
         [b for b in before if not any(re.search(s, b) for s in sources)],
@@ -202,20 +263,22 @@ def unnamed(text: str, sources: Any) -> tuple[list[str], list[str]]:
     )
 
 
+def test_every_licence_a_data_file_names_has_been_looked_at():
+    """Fault 200's cause was that nothing looked for a licence outside the chart's manifest, and
+    the first test of it looked for three by name, a source at a time. This counts them all."""
+    assert _named(_data_files()) == LICENCES_NAMED
+
+
 def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, tmp_path):
     """Not the chart's sources alone: the weather's were credited nowhere, as nothing looked
     outside the manifest. A licence that asks for a credit, named in a data file for a source
     `CREDITED` doesn't have there, fails here until the words that source asks for are shown."""
-    found = {
-        p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8")
-        for p in sorted((ROOT / "data").rglob("*"))
-        if p.suffix in (".yaml", ".json", ".md", ".txt", ".orders")
-        and (ROOT / "data" / "charts") not in p.parents
-    }
-    found = {name: text for name, text in found.items() if ASKS_CREDIT.search(text)}
-    assert set(found) == set(CREDITED)
-    for name, text in found.items():
-        assert unnamed(text, CREDITED[name]) == ([], []), name
+    found = {name: text for name, text in _data_files().items() if ASKS_CREDIT.search(text)}
+    assert set(found) == set(CREDITED) | set(NOT_TAKEN)
+    for name, sources in CREDITED.items():
+        assert unnamed(found[name], sources) == ([], []), name
+    for name, words in NOT_TAKEN.items():
+        assert [w for w in words if w not in found[name]] == [], name
     page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
     # as a player has it: what is put in a comment is not shown, nor is a tag
     page = re.sub(r"<!--.*?-->", "", page, flags=re.S)
@@ -225,6 +288,8 @@ def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, 
     tab = " ".join(credits.split()) + " " + manifest["attribution"]
     # and neither says the sources are open: one body's terms restrict reuse (nudge 324)
     assert "open sources" not in tab
+    # that every source has its licence named is said with what has none
+    assert "features rest on have no licence noted there yet." in tab
     for name, sources in CREDITED.items():
         for source, words in sources.items():
             assert [w for w in words if w not in tab] == [], (name, source)
@@ -233,17 +298,29 @@ def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, 
     bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
     notice = " ".join((tmp_path / "LICENCES.txt").read_text(encoding="utf-8").split())
     assert [w for w in WIND + GUSTS if w not in notice] == []
+    assert "their terms have not yet been gone through, and none is noted there." in notice
 
 
-def test_a_second_licensed_source_in_a_data_file_already_known_is_missed_by_name():
-    """The check's own teeth, a file at a time: a licence put in beside a source that isn't known
-    there is the one found, and a source gone from the file is said to be gone."""
-    for name, sources in CREDITED.items():
-        text = (ROOT / name).read_text(encoding="utf-8")
-        planted = text + "\n" + "# a figure" * 40 + "\n# from the table of a new body, CC BY 4.0\n"
-        strays, gone = unnamed(planted, sources)
-        assert len(strays) == 1 and "the table of a new body" in strays[0] and gone == []
-        assert unnamed("# nothing taken from anyone", sources) == ([], list(sources))
+@pytest.mark.parametrize(
+    "where", ["data/weather/climatology.yaml", "data/charts/features/sicily.yaml"]
+)
+@pytest.mark.parametrize(
+    "words",
+    [
+        "Mellado-Cano (S1, CC-BY-4.0) and a new body's table, CC BY 4.0",
+        "a new body's table, Creative Commons Attribution 4.0 International",
+        "a new body's table (ODbL)",
+        "a new body's table, under the Open\n# Database Licence",
+        "a new body's table, data licence Germany, attribution, version 2.0",
+    ],
+)
+def test_a_new_licensed_source_in_any_data_file_is_seen(where, words):
+    """The check's own teeth, by what the reader of 64c39b6d put in and saw missed: a second
+    source close after a known one, a licence spelt out or of another family, and one in the
+    chart's own features."""
+    files = dict(_data_files())
+    files[where] += _flat("\n# from " + words + "\n")
+    assert _named(files)[where] > LICENCES_NAMED.get(where, 0)
 
 
 def test_the_two_texts_on_meteo_frances_sheet_are_kept_and_neither_is_left_out():
@@ -258,11 +335,24 @@ def test_the_two_texts_on_meteo_frances_sheet_are_kept_and_neither_is_left_out()
         '"Licence Ouverte / Open Licence version 2.0"',
         "https://www.data.gouv.fr/datasets/fiches-climatologiques",
         "They contradict each other.",
+        "No leave of Météo-France's is recorded here.",
+        # the two editions, for the year (carried fault 211): the game's figures are the first's
+        "| 6 June 2025, the game's | 177.2 | 20.2 |",
+        "| 6 December 2026, the open record's | 155.1 | 11.1 |",
     ):
         assert words in flat, words
+    months = yaml.safe_load((ROOT / "data/weather/climatology.yaml").read_text(encoding="utf-8"))
+    checks = [m["check"] for m in months["boxes"]["channel"]["months"].values()]
+    # the sheet's own year, and its months as filed, each rounded to a tenth
+    for knots, year in ((31, 177.2), (54, 20.2)):
+        assert abs(sum(c[f"ushant_gust{knots}_days"] for c in checks) - year) < 0.15, knots
     assert flat.count("2026-12-22") >= 3
     table = " ".join((LICENCES / "shown-and-carried.md").read_text(encoding="utf-8").split())
     assert "Not credited yet" not in table and "meteo-france-fiches.md" in table
+    # the table names the tab's headings as they stand there
+    page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
+    quoted = re.findall(r'the credits tab names them under "([^"]+)"', table)
+    assert quoted and [h for h in quoted if f"<h3>{h}</h3>" not in page] == []
     assert "docs/references/licences/meteo-france-fiches.md" in bundle.game_files()
 
 

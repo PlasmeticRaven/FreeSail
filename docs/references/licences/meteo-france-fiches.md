@@ -37,10 +37,17 @@ published under the second still carries the first at its foot. No leave of Mét
 recorded here. The owner's word, 2026-12-22: "For meteo-france's figures, we keep them, and state
 the contradiction with the credit."
 
-**The dates.** 6 June 2025 is the date of the edition the figures are from. 6 December 2026 is the
-date of the record's last update when it was read, and of the edition it then held. That edition
-gives other figures for the same days and the same years: January has 22.0 days with a gust of 31
-knots, where the edition of 6 June 2025 has 23.6.
+**The dates, and two editions that differ.** 6 June 2025 is the date of the edition the figures are
+from. 6 December 2026 is the date of the record's last update when it was read, and of the edition
+it then held. For the same station and the same years, 1995 to 2020, the two give other days in the
+year, on average:
+
+| Edition | Days with a gust of 31 knots | Days with a gust of 54 knots |
+|---|---|---|
+| 6 June 2025, the game's | 177.2 | 20.2 |
+| 6 December 2026, the open record's | 155.1 | 11.1 |
+
+Neither sheet says why (carried fault 211). The game's figures are the first edition's still.
 
 **Where a player reads it.** The credit, its licence, both dates and the contradiction are on the
 credits tab of the game's harbour and in the download's notice (`LICENCES.txt`).
