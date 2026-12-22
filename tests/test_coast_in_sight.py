@@ -18,6 +18,7 @@ import json
 import math
 from collections import OrderedDict
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -230,6 +231,38 @@ def test_the_near_land_stands_when_a_harbours_piece_comes_within_reach(place, ru
     assert _same_ground(before, after, 12_000.0) > 4_000
 
 
+@pytest.mark.parametrize("lon, run", [(-1.0825, 300.0), (-0.8975, -300.0)], ids=["west", "east"])
+def test_a_stand_in_by_the_near_rings_edge_is_met_with_the_built_land_beyond_it(lon, run):
+    """Off either end of Cartagena's built box, its edge just past the near ring's own: the
+    stand-in shore there has the height it has when the ring is laid on and takes the box in. Read
+    no further than its square, 1,387 of its cells rose or fell as she came 300 m nearer from the
+    west, and 1,127 from the east."""
+    from freesail.world.chart import load_chart
+
+    chart, lat = load_chart("mediterranean-west"), 37.59
+    held = V.Ground(round(lat / V.BAND_DEG) * V.BAND_DEG, 137.0, 311.0)
+    kx = V.M_PER_DEG * math.cos(math.radians(lat))
+    before = _on_the_ground(chart, lat, lon, held)
+    after = _on_the_ground(chart, lat, lon + run / kx, held)
+    assert (after[0]["kind"] == V.BUILT).sum() > (before[0]["kind"] == V.BUILT).sum()
+    assert _same_ground(before, after, 12_000.0) > 30_000
+
+
+@pytest.mark.parametrize("seen_m", [1_500.0, 5_000.0, 20_000.0])
+def test_land_is_served_as_far_as_it_is_seen_on_every_side(seen_m):
+    """Each ring's square is laid by whole cells of the next, its middle up to half such a cell from
+    her: the outermost still holds all that is seen on the side she lies farther from."""
+    from freesail.world.chart import load_chart
+
+    chart, (lat, lon) = load_chart("mediterranean-west"), (37.59, -1.0)
+    for north, east in ((0.0, 0.0), (0.45, 0.45), (0.55, 0.45), (0.55, 0.55)):
+        cell = next(r[1] for r in (*V.RINGS[1:], V.RINGS[-1]) if seen_m < 60.0 * r[1])
+        held = V.Ground(round(lat / V.BAND_DEG) * V.BAND_DEG, north * cell, east * cell)
+        last = V.coast_from(chart, lat, lon, 0.0, seen_m, 0, held)["rings"][-1]
+        for mid in last["mid_m"]:
+            assert last["half_m"] - abs(mid) >= seen_m - 1.0, (last["half_m"], mid)
+
+
 def test_the_coasts_land_is_plays_own():
     """The 3" layer's window is read by its whole arrays; which cells are land is play's own test at
     their centres by the finest level built there (`Chart.elevation_at`), as the window's reader
@@ -364,10 +397,13 @@ def test_the_grids_are_held_while_she_lies_on_a_bands_edge():
     for swing in (-1e-4, 1e-4, -1e-4, 2e-4, 0.2 * band):
         assert V._ground(w, edge + swing) == first
 
-    class _AsAnother:  # the World as another hull of it reads it: her ship, the one salt
-        ship, own, sail_salt = other.ship, other.own, w.sail_salt
-
-    hers = V._ground(_AsAnother(), 37.60)
+    # the World as another hull of it reads it: her ship, the one salt
+    another = SimpleNamespace(ship=other.ship, own=other.own, sail_salt=w.sail_salt, followed="v9")
+    hers = V._ground(another, 37.55)
+    assert another.sail_salt == w.sail_salt
+    assert hers[1:] != first[1:]  # an origin of her own, in the one water
+    V._BANDS.pop(other.ship)
+    hers = V._ground(another, 37.60)
     assert abs(hers.lat_deg - 37.60) <= 0.5 * band
     assert V._ground(w, edge) == first
     after = V._ground(w, edge + 0.3 * band)
@@ -417,6 +453,13 @@ def test_the_grids_tell_no_place_on_the_chart(monkeypatch):
     quarters = np.histogram(told, bins=4, range=(0.0, deep))[0]
     assert (quarters >= 1).all() and quarters.max() <= 9, (quarters, told)
     assert phase(f"{3:032x}") == told[3]  # the one game, asked again or replayed
+    # nor do the bands' edges stand at latitudes anybody could look up
+    edges = set()
+    for i in range(16):
+        w.__dict__["sail_salt"] = f"{i:032x}"
+        V._BANDS.pop(w.ship)
+        edges.add(round(V._ground(w, lat).lat_deg % V.BAND_DEG, 6))
+    assert len(edges) == 16
     # each band of latitude, and each ship, has an origin of its own
     here = V._ground(w, lat)
     next_band = V._ground(w, lat + 2 * V.BAND_DEG)
