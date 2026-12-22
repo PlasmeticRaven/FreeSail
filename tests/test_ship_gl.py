@@ -54,6 +54,7 @@ from test_pictures import (  # noqa: E402
 from test_ship_gl_depth import CLIENT, POSES  # noqa: E402
 
 from freesail.api import queries  # noqa: E402
+from freesail.core.sun import SERVED_NIGHT, SERVED_NIGHT_DEG  # noqa: E402
 from freesail.ship.loader import load_ship  # noqa: E402
 from freesail.ship.parts import SailState  # noqa: E402
 
@@ -735,6 +736,25 @@ def test_the_sun_drawn_is_the_sun_served_and_no_true_place_moves_it(gl_browser, 
         assert not pg.errors
     finally:
         pg.close()
+
+
+def test_the_fixed_sun_of_the_night_draws_the_night_any_sun_as_low_draws(gl_harness):
+    """By night the game serves one fixed sun (`SERVED_NIGHT`, the lead's nudge 334) from where
+    the view's own light is gone: the light drawn by it is, to the last figure, the light of the
+    sun served last before it on any bearing and of the lowest that hid behind it, so that nothing
+    is seen to change where it begins."""
+    suns = [_sun(b, a) for a in (-SERVED_NIGHT_DEG, -12.0, -60.0) for b in (0, 75, 180, 300)]
+    fixed = _sun(*SERVED_NIGHT)
+    lit = gl_harness.evaluate(
+        """(suns) => suns.map((s) => [0, 1, 2.5].map((facing) => {
+             const l = window.ShipGL.lightOf(s, facing);
+             delete l.sun; delete l.deg;
+             return JSON.stringify(l);
+           }))""",
+        [fixed, *suns, _sun(75, 1 - SERVED_NIGHT_DEG)],
+    )
+    assert all(x == lit[0] for x in lit[1:-1])
+    assert lit[-1] != lit[0]  # a degree higher there is light still
 
 
 # ---------------------------------------------------------------------------

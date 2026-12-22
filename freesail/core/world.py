@@ -1965,9 +1965,17 @@ class World:
 
     def _sun_worked(self) -> tuple[datetime, int, float]:
         """The sun to serve the view now: the moment of the clock's last whole minute, and the
-        sun's bearing and altitude then from her place on this tick (`sun.Sun.served`)."""
+        sun's bearing and altitude then from her place on this tick (`sun.Sun.served`), as far as
+        anybody aboard can see it: one fixed value by night, and a coarse one while the weather
+        hides it, by the rule that refuses the noon sight (`sun.Sun.served_to_her`)."""
+        from freesail.world.sights import sky_allows
+
         when = self.clock.ship_time
-        return (served_moment(when), *self._sun_now().served(when, self.ship_x))
+        hidden = not sky_allows(self.conditions)[0]
+        return (
+            served_moment(when),
+            *self._sun_now().served_to_her(when, self.ship_x, hidden=hidden),
+        )
 
     def sun_served(self) -> dict[str, Any]:
         """The sun as the view is served it: its true bearing from her and its altitude, in

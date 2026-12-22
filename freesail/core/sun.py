@@ -57,6 +57,9 @@ __all__ = [
     "SERVED_ALTITUDE_STEP_DEG",
     "SERVED_BEARING_STEP_DEG",
     "SERVED_EVERY_S",
+    "SERVED_HIDDEN_SQUARE_DEG",
+    "SERVED_NIGHT",
+    "SERVED_NIGHT_DEG",
     "SUNRISE_ZENITH_DEG",
     "TWILIGHT",
     "Sun",
@@ -88,6 +91,19 @@ METRES_PER_DEGREE = 60.0 * units.nm_to_m(1.0)
 SERVED_ALTITUDE_STEP_DEG = 0.1
 SERVED_BEARING_STEP_DEG = 1.0
 SERVED_EVERY_S = 60
+# What nobody aboard can see gives nobody her place (the lead's ruling, nudge 334: an hour of the
+# sun served by night, fitted to its path, gave her latitude within 1.6 miles and her longitude
+# within 1.0). With the sun more than SERVED_NIGHT_DEG under the horizon one fixed value is served,
+# `SERVED_NIGHT`: from there the view is full night, whatever the sun's height or bearing
+# (`lightOf`, client/shipgl.js). The ruling said about 18 degrees, the last twilight's end; in the
+# Channel in June, where that hour was read, the sun never goes so low.
+# While the weather hides the sun, what is served is the sun over the middle of the square of
+# SERVED_HIDDEN_SQUARE_DEG degrees of latitude and longitude she is in: it moves as smoothly as the
+# true sun and is as good to draw a thick day by, and is one sun for every place in the square.
+# Coarser steps of the true sun would not do: the minute one turns over tells its altitude.
+SERVED_NIGHT_DEG = 7.0
+SERVED_NIGHT = (0, -18.0)
+SERVED_HIDDEN_SQUARE_DEG = 2.0
 
 DAY = "day"
 TWILIGHT = "twilight"
@@ -205,6 +221,24 @@ class Sun:
         bearing = int(bearing * SERVED_BEARING_STEP_DEG) % 360
         altitude = round(self.elevation_deg(at, ship_x_m) / SERVED_ALTITUDE_STEP_DEG)
         return bearing, round(altitude * SERVED_ALTITUDE_STEP_DEG, 6)
+
+    def served_to_her(
+        self, when: datetime, ship_x_m: float = 0.0, hidden: bool = False
+    ) -> tuple[int, float]:
+        """The sun as served from her place: `served`, but over the middle of her square while
+        the weather hides it (`hidden`, SERVED_HIDDEN_SQUARE_DEG), and `SERVED_NIGHT` with it
+        more than SERVED_NIGHT_DEG under the horizon."""
+        over, x = self, ship_x_m
+        if hidden:
+
+            def middle(deg: float) -> float:
+                return (math.floor(deg / SERVED_HIDDEN_SQUARE_DEG) + 0.5) * SERVED_HIDDEN_SQUARE_DEG
+
+            over = Sun(max(-89.0, min(89.0, middle(self.latitude_deg))))
+            x = middle(self.longitude_deg(ship_x_m)) * METRES_PER_DEGREE
+            x *= math.cos(math.radians(over.latitude_deg))
+        bearing, altitude = over.served(when, x)
+        return SERVED_NIGHT if altitude < -SERVED_NIGHT_DEG else (bearing, altitude)
 
     def phase(self, when: datetime, ship_x_m: float = 0.0) -> str:
         """'day', 'twilight' or 'night' at `when`: the `daylight` reading."""

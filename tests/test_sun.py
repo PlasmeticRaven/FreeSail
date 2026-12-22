@@ -6,6 +6,7 @@ high latitudes, and the latitude saved with the scenario.
 
 from __future__ import annotations
 
+import math
 from datetime import date, datetime, timedelta
 
 import pytest
@@ -17,6 +18,8 @@ from freesail.core.sun import (
     DAY,
     METRES_PER_DEGREE,
     NIGHT,
+    SERVED_NIGHT,
+    SERVED_NIGHT_DEG,
     TWILIGHT,
     Sun,
     declination_and_equation_of_time,
@@ -297,3 +300,87 @@ def test_the_sun_the_snapshot_serves_on_the_plane_is_the_almanacs():
         sun = queries.snapshot(w)["sun"]
         assert abs(sun["altitude_deg"] - hc) <= SERVED_ALTITUDE_WITHIN_DEG, (ut, sun)
         assert abs(_turn(sun["bearing_deg"] - zn)) <= SERVED_BEARING_WITHIN_DEG, (ut, sun)
+
+
+# ---------------------------------------------------------------------------
+# What nobody aboard can see gives nobody her place (the lead's nudge 334, must 4)
+# ---------------------------------------------------------------------------
+
+
+# a settled high to pin a sky under
+SETTLED = [
+    {
+        "name": "the high",
+        "kind": "high",
+        "radius_km": 1500,
+        "track": [
+            {"at": "1805-06-12T00:00", "x_km": 500, "y_km": -600, "hpa": 1022},
+            {"at": "1805-06-13T12:00", "x_km": 500, "y_km": -600, "hpa": 1022},
+        ],
+    }
+]
+
+
+def _sun_at(lat: float, start: datetime, sky: dict[str, str] | None = None) -> dict:
+    """The sun a page is served from a World in that latitude at an hour, the game's whole road
+    to it, under a sky pinned."""
+    world = point_world(start, latitude_deg=lat, systems=SETTLED if sky else [], sky=sky)
+    assert sky is None or (world.conditions.sky, world.conditions.weather) == tuple(sky.values())
+    return world.sun_served()
+
+
+@pytest.mark.parametrize("month", (6, 12))
+def test_the_sun_by_night_is_one_fixed_value_wherever_she_is(month):
+    """Sixty minutes of the sun served from ten at night off the Lizard in June, fitted to its
+    path, gave her latitude within 1.6 miles and her longitude within 1.0. By night every hour
+    and every place are served one value, in June too, when the sun is never eighteen degrees
+    down in the Channel; and by the evening's twilight, which the view is drawn by, the sun is
+    served as it stands."""
+    first = datetime(1805, month, 12, 22, 0)
+    seen = [
+        _sun_at(lat, first + timedelta(minutes=m))
+        for m, lat in ((0, 49.5), (1, 49.5), (60, 49.5), (240, 47.9))
+    ]
+    fixed = {"bearing_deg": SERVED_NIGHT[0], "altitude_deg": SERVED_NIGHT[1]}
+    assert seen == [fixed] * 4
+    sun, dusk = Sun(49.5), 0
+    for m in range(24 * 60):  # every minute of the day and night, from her place
+        when = datetime(1805, month, 12) + timedelta(minutes=m)
+        true = sun.served(when)
+        down = true[1] < -SERVED_NIGHT_DEG
+        assert sun.served_to_her(when) == (SERVED_NIGHT if down else true), (when, true)
+        dusk += -SERVED_NIGHT_DEG <= true[1] < 0.0
+    assert dusk > 60  # and the twilight itself was in it, evening and morning
+
+
+THICK = {"sky": "overcast", "weather": "rain"}
+FAIR = {"sky": "clear", "weather": "fine"}
+
+
+def test_the_sun_the_weather_hides_is_served_alike_over_all_her_square():
+    """Nobody aboard sees the sun in rain or under an overcast sky, and what is served is one sun
+    for every place in the square of two degrees she is in, moving as it does and never her own:
+    two ships ninety miles apart are served alike at every minute, and neither sun is the one over
+    her. In clear weather each is served her own."""
+    nine = datetime(1805, 6, 12, 9, 0)
+    hid = [_sun_at(lat, nine, THICK) for lat in (49.9, 48.2)]
+    seen = [_sun_at(lat, nine, FAIR) for lat in (49.9, 48.2)]
+    assert hid[0] == hid[1] and hid[0] not in seen and seen[0] != seen[1], (hid, seen)
+    # through a forenoon and an afternoon, east and west in her square too
+    here, there = (49.9, 0.1), (48.2, 1.9)
+    moved = set()
+    for m in range(0, 9 * 60, 7):
+        when, two = nine + timedelta(minutes=m), []
+        for lat, lon in (here, there):
+            sun = Sun(lat)
+            x = lon * METRES_PER_DEGREE * math.cos(math.radians(lat))
+            two.append(sun.served_to_her(when, x, hidden=True))
+            own = sun.served_to_her(when, x)
+            assert own == sun.served(when, x) != two[-1], (when, lat, lon)
+            # as good to draw a thick day by: her own within a few degrees
+            assert abs(own[1] - two[-1][1]) < 2.0 and abs(_turn(own[0] - two[-1][0])) < 6.0
+        assert two[0] == two[1], (when, two)
+        moved.add(two[0])
+    # and it moves as the sun does: one that stood still and stepped would tell its altitude by
+    # the minute it steps
+    assert len(moved) == len(range(0, 9 * 60, 7))

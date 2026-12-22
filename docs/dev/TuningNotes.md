@@ -47785,3 +47785,29 @@ streams are the same. It takes 14 s and is in the slow tier.
 - **Planted, each caught:** a draw on the lookout's stream by the ships' reading, on the wind's by
   a drawing, on the encounters' by a picture, a new stream made by the coast's; a line in the log
   at a look; her head moved by a millionth at a drawing.
+
+### Must 4: the sun nobody aboard can see
+
+The sun was served to a tenth of a degree and a whole degree of bearing at every hour. The place
+that fits an hour of what was served, against her own, miles off in latitude and longitude:
+
+| The hour | As it was | One value below 18° | One value below 7° (built) |
+|---|---|---|---|
+| June, 22:00 to 23:00 | -0.9, -1.2 | -0.9, -1.2 | one value: no place |
+| June, 20:10 to 22:00 | 1.6, 2.3 | 1.6, 2.3 | -587, -210 |
+| December, 22:00 to 23:00 | 0.0, -0.6 | one value: no place | one value: no place |
+| June, noon, the sun hidden | 0.0, -1.1 | -30.2, -27.7 | -30.2, -27.7 |
+
+- **By night: from 7° under the horizon and not from about 18°, which was the ruling's figure.**
+  The hour the reader read was in June in the Channel, where the sun goes no lower than 17.4°: at
+  18° it was served as before. At 7° the view's own light is gone, and the light drawn is the same
+  for every lower sun on any bearing (`lightOf`, `client/shipgl.js`), so that no picture moves.
+- **In weather that hides the sun** (the rule that refuses the noon sight, `sights.sky_allows`):
+  the sun over the middle of the square of two degrees she is in. Coarse steps of her own sun
+  would not do: the minute a step turns over tells its height. The sun of the square moves as
+  smoothly as the true one, is one for every place in it, and is within a degree and a quarter of
+  hers in height.
+- **In clear weather, by day and through the twilight,** the figures stand as they were ruled.
+- **Planted, each caught:** the fixed value at 18°; none; from the horizon; from 5°, where there
+  is light still; the hidden sun served true; in steps of the true one; by her latitude's square
+  alone; by her longitude's alone.
