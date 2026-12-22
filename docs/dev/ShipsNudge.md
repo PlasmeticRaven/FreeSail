@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 01:25 UTC (THE DROPPED ADVICE TO A DRAGGING SHIP (carried fault 185) IS MENDED BEFORE THE GATE by the xebec's builder on her branch, in a commit of its own: the orders the game names to a dragging ship are done at once while she drags; a truth as a band; moved runs declared. The bringing up (fault 182's corrected cause) stays with package 134's cable step after the gate.) Nudge number: 309.
+Latest note: 2026-12-22, 01:32 UTC ("RELEASE FIRST" recorded as relayed, said back to the owner at the cut. THE NOTICE'S SENTENCE on the tide figures goes first on the polacre's builder's credits list, not a fifth commit of the lead's: source named, terms restrict reuse, no leave asked, the figures to be replaced from openly licensed observations where that can be done.) Nudge number: 310.
