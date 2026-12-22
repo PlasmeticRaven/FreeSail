@@ -40,8 +40,10 @@ figaronautisme.com with Ifremer's figures for the Iroise, read 2026-10-01; the a
 themselves were NOT READ, and the file says so where a timing rests on a summary alone.
 No image, table or text of any of these is copied: the figures are the facts.
 
-**Three of the tide's sources reserve their use, and the matter is with the owner** (carried fault 179;
-the pages read 2026-12-22). Their figures stand as they were until it is settled, and may be replaced.
+**Three of the tide's sources reserve their use** (carried fault 179; the pages read 2026-12-22). The owner keeps
+them, cited, and will resolve them if the game is ever sold (his ruling of that day); they are on the one list in
+`licences/shown-and-carried.md`. What open figures would put in their place is measured in
+`docs/design/Report-Package147.md`, "Fault 179's measure".
 - eOceanic's harbour pages, which give the UKHO's mean heights at Falmouth, Plymouth and St Mary's and
   the summaries of the stream atlases: "personal, non-commercial use only ... must not be reproduced,
   distributed, or modified without express written consent". The UKHO's own site allows no reproduction

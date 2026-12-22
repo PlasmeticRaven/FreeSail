@@ -55,3 +55,20 @@ as far as reasonably practicable. For EMODnet and TICON:
 - **(iii)** the licence named with its URI, in the attribution;
 - **(v)** each one's DOI, in the attribution, as text.
 
+## The chart's and the tides' sources whose terms do not grant the use, or are unclear
+
+The owner, 22 December 2026: "FreeSail is a free, and basically hobby project. If it ever goes commercial, and it would
+probably only be by the selling of content expansions, not the base game, we will resolve the sources in question, but
+for now, we release with them in." So each is cited and kept, and is listed here with what rests on it, to be found on
+that day. All of it is single figures; no image, table or passage is held.
+
+| source | its terms | what rests on it |
+|---|---|---|
+| eOceanic's harbour pages, giving the UKHO's mean heights and summaries of the Admiralty's tidal stream atlases NP250, NP255 and NP257 | do not grant it: "personal, non-commercial use only ... must not be reproduced, distributed, or modified without express written consent"; the UKHO allows no reproduction without permission (both read 2026-12-22) | the mean levels at Newlyn, Devonport and St Mary's (`data/tides/constituents.yaml`); seven stream areas: Falmouth's entrance and approaches, the Manacles, the Lizard, the Start, Scilly and the Land's End, Scilly (`data/tides/streams.yaml`) |
+| Puertos del Estado, REDMAR's reports (`puertos-del-estado.md`) | do not grant it without written leave (read 2026-12-22) | the mean levels of nineteen Spanish gauges (`data/tides/constituents.yaml`); the low water of the bay of Cadiz's patch (`data/charts/overrides/portugal/cadiz-bay.yaml`) |
+| visitMyHarbour, bateaux.com and Ifremer | refuse reuse, by the lead's reading of 2026-12-22; their pages were not read for this note | the streams of Carrick Road, the Four, the Goulet and the Fromveur, in part (`data/tides/streams.yaml`) |
+| Figaro Nautisme; the Parc naturel régional d'Armorique's document on the Rade de Brest (2014) | not read | the Fromveur's rate, in part; the rade's own stream (the same file) |
+| the Internet Archive, for the scans of period works | unclear for a game: access is "for scholarship and research purposes only" (`scans-read.md`) | the period charts and pilots read there, all out of copyright by their age; which, is in `docs/references/Charts.md` and `scans-read.md` |
+
+What would take the place of the first two from open sources is worked out in `docs/design/Report-Package147.md`,
+"Fault 179's measure".

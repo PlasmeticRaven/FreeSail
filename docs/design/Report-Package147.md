@@ -4338,7 +4338,9 @@ At level 2 the four marks are still water, as the reader noted. Play reads level
 
 ### Sources new to the repository in this step, and what their terms ask
 
-By the gate's rule 7 (the owner, 22 December 2026). Each source's terms were read on its own pages that day.
+By the gate's rule 7, as the owner left it on 22 December 2026: open or out-of-copyright sources first, and otherwise
+the source is cited and kept. Each source's terms were read on its own pages that day; those that do not grant the use,
+or are unclear, are on the one list in `docs/references/licences/shown-and-carried.md`.
 
 | source | taken | its terms, and the use |
 |---|---|---|
@@ -4448,9 +4450,10 @@ knots:
 
 Two things the owner should know before he tries. **Nothing warns of the sill beforehand** where no lead is going and no
 pilot is aboard: the lookout names the land and the rocks, and a bank that dries at low water is under water when a ship
-comes to it. **And the master's word is wrong for the frigate**: she struck two minutes before the top of the tide, which
-does not reach her again till the 26th. He judges by whether the tide is rising and not by how far it has to rise. That
-is the engine's (`ground.master`), older than this chart, and not mended here.
+comes to it. **And the master's word is wrong for the frigate.** She struck two minutes before the top of the tide. Left
+where she lay, she was aground still five days later, through tides as much as 7 cm higher, and no
+tide is higher again till the afternoon of the 25th. He judges by whether the tide is rising and not by how far it has to
+rise. That is the engine's (`ground.master`), older than this chart, and not mended here.
 
 *A correction:* I told the lead on 22 December, 01:10, that a frigate wants seven metres and more. That was
 her draught over the cutter's track. The frigate had not been sailed. By the way she can take it is 8.9.
@@ -4744,3 +4747,50 @@ The merge touches no feature, override, port or tide file.
 - **The drowned hills round Brest and in the Scillies** (above), by the same tool.
 - **Low drowned ground**, under five metres over the tide: a sheet for each.
 - **The six names at Bas**, the Gull Rock and Round Island: a better sheet, or a rock given by its feature.
+
+## Fault 179's measure: the tide's reserved figures beside open ones (22 December 2026)
+
+**Nothing of this is built, and nothing is to be.** The owner keeps the sources as they are, cited, and will resolve
+them if the game is ever sold. This is the plan for that day (the lead's 22 December, 09:54).
+
+**How an open level is worked.** Each gauge's own open record (TICON-4, CC BY 4.0: forty constituents) is predicted
+hourly over nineteen years with the moon's node; the lowest hour, under the mean, is the mean level above the lowest
+tide. Tried first on Shom's open levels: 23 tidal French gauges differ by −0.68 to +0.07 m (median −0.20), 13
+Mediterranean by −0.34 to −0.19. So where Shom gives a level, keep it. The 22 below agree far better.
+
+| gauge | held | open | gauge | held | open |
+|---|---|---|---|---|---|
+| Newlyn | 3.00 m | 2.98 | Málaga | 0.43 | 0.40 |
+| Devonport | 3.20 | 3.25 | Motril | 0.39 | 0.37 |
+| St Mary's | 3.20 | 3.04 | Almería | 0.29 | 0.27 |
+| Huelva | 1.96 | 1.89 | Melilla | 0.33 | 0.31 |
+| Bonanza | 1.54 | 1.48 | Ibiza | 0.17 | 0.17 |
+| Arrecife | 1.60 | 1.53 | Formentera | 0.16 | 0.18 |
+| Cabras | 1.53 | 1.47 | Palma | 0.16 | 0.19 |
+| Las Palmas | 1.44 | 1.37 | Alcúdia | 0.19 | 0.20 |
+| Tenerife | 1.37 | 1.32 | Mahón | 0.20 | 0.23 |
+| La Palma | 1.26 | 1.20 | Barcelona | 0.21 | 0.20 |
+| Gomera | 1.18 | 1.12 | La Estaca | 1.17 | 1.11 |
+
+The Cadiz patch's low water over the lowest tide: 0.40 held, 0.41 by TICON's own Cadiz gauge.
+
+**What would move in play.** 32 of the 124 ports with a level, by 2 cm or more, and 13 by 5 cm or more; the most is St
+Mary's, 16 cm less water at every state of the tide. GEBCO's fill is raised by a level blended from every gauge within
+400 nautical miles, so it moves by over 5 cm in parts of channel-west (14% of it), portugal (9%), strait (12%) and
+morocco-sallee (5%), and in all of madeira, canaries, salvages, morocco-mogador and morocco-noun. It is a rebuild of the
+chart and its heights, with the pinned days read again.
+
+**What holds a reserved figure:** `data/tides/constituents.yaml`; `data/charts/overrides/portugal/cadiz-bay.yaml`; the
+notes of seven port files (Barcelona, Tarragona, Valencia, Cadiz, Cabras, Santa Cruz de Tenerife, Alicante);
+`docs/references/Tides.md` and `Charts.md`; `docs/design/Tides1805.md`; `test_tide`'s Santa Cruz, and the truths that read
+a height of tide at those ports. **Built from one:** the fill's raise, the heights' raise, the highest tide (the floor
+of the held ground) and the ways' banks.
+
+**The seven streams** (`data/tides/streams.yaml`, by eOceanic's summaries): Falmouth's entrance 1.0 knot, the Manacles 1.2,
+Falmouth's approaches 0.7, the Lizard 2.3, the Start 3.0, Scilly and the Land's End 1.8, Scilly 1.2. Imray 1874, p. 114,
+gives the Start three knots, the same. For the other six the period's books I have read give the set and the hours and no
+rate. The open source to try is Shom's atlas of streams (Licence Ouverte 2.0), not read yet.
+
+**Is any single figure the better one, and not only the freer?** I would name none. Only St Mary's differs by enough to
+matter, and I cannot say which is right: the open figure takes the chart's datum there to be the lowest tide, and no
+source read says so.
