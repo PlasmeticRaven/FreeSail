@@ -333,6 +333,21 @@ _PLAN_STATES = frozenset({"on passage", "beating", "keeping station", "in compan
 PASSAGE_HELD = "passage_held"
 
 
+def berth_figures_of(vessel: Any) -> Any:
+    """A far vessel's figures for a berth, from her ship file (`regimes.figures_of_file`), by
+    which the planner reads whether the water where she lies is fit for her (fault 135); None
+    where she names no ship file or it cannot be read."""
+    from freesail.world.regimes import figures_of_file
+
+    ship_file = str(getattr(vessel, "ship_file", "") or "")
+    if not ship_file:
+        return None
+    try:
+        return figures_of_file(ship_file)
+    except (OSError, AttributeError, TypeError, ValueError, KeyError):
+        return None
+
+
 def _plan_of_legs(legs: list[Leg]) -> list[tuple[Any, ...]]:
     """The far body's plan from the planner's legs: each mark steered to, and the
     anchorage's mark followed by the anchor."""
@@ -554,8 +569,11 @@ class FarCaptain(Judgement):
             # a passage laid at sea is laid from where she is: the port she weighed from is
             # forgotten once she is beyond its reach, where its track to sea would turn her back
             self._departing = ""
+        figures = self._berth_figures()
         try:
-            legs = Planner(self.world).legs_for(self.intent, self.vessel.position, self._departing)
+            legs = Planner(self.world).legs_for(
+                self.intent, self.vessel.position, self._departing, figures
+            )
         except ValueError as e:
             self.vessel.warning = f"cannot lay the plan for {self.intent.words}: {e}"
             legs = []
@@ -567,6 +585,12 @@ class FarCaptain(Judgement):
         self.vessel.saved_plan = None
         self.vessel.tack = 0.0
         self.planned = True
+
+    def _berth_figures(self) -> Any:
+        """Her figures for a berth, from her ship file (`regimes.figures_of_file`), by
+        which the planner reads whether the water where she lies is fit for her; None
+        where she names no ship file."""
+        return berth_figures_of(self.vessel)
 
     def _lying_at(self, port_id: str) -> bool:
         """Whether she lies within the port's reach (`Ports.in_port_at`)."""
