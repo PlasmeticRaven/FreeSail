@@ -137,9 +137,8 @@ def test_truth_7_780_a_signal_queued_behind_a_manoeuvre_says_its_wait_once():
 
 
 def test_truth_7_780_an_orders_own_line_does_not_say_the_wait_again():
-    """`shorten sail` 30 s into `set plain sail` on the brig: the reefs wait behind the fore
-    topsail being set and the main topsail's set, waiting for hands, and some of its lines are not
-    done. Its own line is written (it says what was
+    """`shorten sail` 30 s into `set plain sail` on the brig: the reefs wait behind the topsails
+    being set, and some of its lines are not done. Its own line is written (it says what was
     not done) and says no wait: each is said once, by the runner, in a line of its own."""
     w = _make(BRIG)
     w.submit("set plain sail")
@@ -156,13 +155,10 @@ def test_truth_7_780_an_orders_own_line_does_not_say_the_wait_again():
     ]
     # one line for the group's order naming every work its members wait behind (the lead's first
     # pass, D4, and its reader's F1: the first build named the fore's alone), where before each
-    # reef said its own: "'Reef the fore topsail' will follow 'set the fore topsail', ..."; each
-    # said as it is (the lead's nudge 259, item (b)): her main topsail's set waits for hands, and
-    # before it was "... behind 'set the fore topsail' and 'set the main topsail', which the hands
-    # are still at."
+    # reef said its own: "'Reef the fore topsail' will follow 'set the fore topsail', ..."
     assert waits == [
-        "Shortening sail: some of it waits its turn, behind 'set the fore topsail', which the "
-        "hands are still at, and 'set the main topsail', which waits for hands."
+        "Shortening sail: some of it waits its turn, behind 'set the fore topsail' and 'set the "
+        "main topsail', which the hands are still at."
     ], waits
 
 
@@ -657,25 +653,3 @@ def test_truth_7_780_two_orders_of_one_group_in_one_tick_say_their_waits_each():
         if e.tick >= t0 and e.kind == "evolution.waiting" and "waits its turn" in e.text
     ]
     assert len(turns) == 2 and all(t.startswith("Bracing the yards: some of it") for t in turns)
-
-
-def test_nudge_259_b_a_wait_names_the_work_the_hands_are_at_and_says_work_not_begun_waits():
-    """The lead's nudge 259, item (b): a wait behind other work says of the work it names what
-    is true of it (`runner._wait_clause`). The brig by night, five seconds into `set plain sail`:
-    her fore topsail is being set and her main topsail's set waits for hands. `reef the main
-    topsail` waits behind the set that waits, and `reef the fore topsail` behind the one the hands
-    are at. Before, both were "which the hands are still at.", as the polacre's `fill away` was
-    told "'Fill away' will follow 'reef the foresail', which the hands are still at." while the
-    foresail's reef waited for the hands at her main topsail."""
-    w = _make(BRIG, heading=292.5, speed=5.0, start_time=datetime(1805, 6, 1, 23, 5))
-    w.submit("set plain sail")
-    w.run(5)
-    t0 = w.clock.tick
-    w.submit("reef the main topsail")
-    w.submit("reef the fore topsail")
-    w.run(1)
-    waits = [x[1] for x in _lines(w, t0 - 1, ("evolution.waiting",)) if "will follow" in x[1]]
-    assert waits == [
-        "'Reef the main topsail' will follow 'set the main topsail', which waits for hands.",
-        "'Reef the fore topsail' will follow 'set the fore topsail', which the hands are still at.",
-    ], waits

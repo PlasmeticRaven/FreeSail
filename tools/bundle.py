@@ -10,11 +10,14 @@ to open at its top (`FreeSail.cmd`, `FreeSail.command`) beside a "start here" pa
 What each download holds, and why (docs/design/Report-Package130.md):
 
 - **The game**, by a rule and not a list (`game_files`): every file git tracks under
-  `freesail/`, `client/`, `data/` and `docs/primer/`, and `README.md` and
-  `docs/agents/ConsentBrief.md`. That is what the game opens when it runs, measured by
+  `freesail/`, `client/`, `data/` and `docs/primer/`, and `README.md`, `LICENSE` beside it
+  and `docs/agents/ConsentBrief.md`. That is what the game opens when it runs, measured by
   Python's audit hook (tests/test_downloads.py, truth 7-800, holds it so: a file the game
-  opens that the rule leaves out fails that test). Not the owner's consent records
-  (`docs/agents/consent/`), the tests, the tools or the rest of the documents.
+  opens that the rule leaves out fails that test). With it, `docs/references/licences/`:
+  the texts of the licences of the chart's and the tides' sources, which the chart's
+  manifest names by those paths and the harbour's credits tab points to (the lead's nudge
+  241). Not the owner's consent records (`docs/agents/consent/`), the tests, the tools or
+  the rest of the documents.
 - **A Python of its own**, every byte pinned by version and checksum (`INTERPRETERS`):
   python.org's embeddable CPython for Windows; for the Mac, python-build-standalone's
   relocatable CPython for Apple silicon and for Intel, both in one download (python.org
@@ -63,8 +66,12 @@ LOCKS = HERE / "locks"
 # What ships of the game
 # ---------------------------------------------------------------------------
 
-GAME_DIRS = ("freesail", "client", "data", "docs/primer")
-GAME_FILES = ("README.md", "docs/agents/ConsentBrief.md")
+# docs/references/licences: the licences' own texts of the chart's and the tides' sources,
+# where the chart's manifest (`licence_text`) and the credits tab say they are (nudge 241)
+GAME_DIRS = ("freesail", "client", "data", "docs/primer", "docs/references/licences")
+# LICENSE: the game's own licence and its notice, beside the README (the PolyForm Noncommercial
+# License 1.0.0, by the owner's word; the lead's nudge 243)
+GAME_FILES = ("README.md", "LICENSE", "docs/agents/ConsentBrief.md")
 # Never shipped, whatever git tracks under the folders above (none is today): the bytes a
 # Python writes beside its code, and a Mac's folder notes.
 NEVER = ("__pycache__", ".DS_Store")
@@ -354,9 +361,25 @@ def licences_readme(
     """LICENCES.txt at the top of the download: what it carries and where each licence is."""
     lines = [
         "The licences of what this download carries (FreeSail's package 130).",
-        "They are all in the folder licences/ beside this file; where, for each:",
+        "They are in the folder licences/ beside this file, but the game's own and those of",
+        "the sources named in the chart's manifest, which go with the game; where, for each:",
         "",
-        "FreeSail itself: the game in game/, under the MIT licence its pyproject.toml names.",
+        "FreeSail itself: the game in game/, under the PolyForm Noncommercial License 1.0.0.",
+        "Its terms and its notice are the file LICENSE beside the game's README, in game/.",
+        "",
+        "The sources of the game's chart and tides: each source in the chart's manifest,",
+        "game/data/charts/manifest.yaml, has its licence named there, and each licence's",
+        "text, or a note of what binds where the text is not kept, is in",
+        "game/docs/references/licences/, where the manifest says it is.",
+        "",
+        "Also used for the tides, and not yet in that manifest: the mean sea levels of",
+        "most of the Spanish tide gauges, and the datum of the chart's patch of the bay of",
+        "Cadiz, are figures read from the reports of Puertos del Estado's REDMAR network",
+        "(in October and November 2026); Puertos del Estado is named here as their source.",
+        "Its published terms restrict the reuse of its content and data, and no leave has",
+        "been asked for these figures: whether to ask it or to replace them is not yet",
+        "decided. Other figures of the tides come from other works, which the game's",
+        "repository names where it uses them and this notice does not list.",
         "",
         "The Python it runs on:",
     ]
