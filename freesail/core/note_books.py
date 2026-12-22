@@ -9,13 +9,14 @@ one ship's officer's notes went into another's.
 the person's, by the key of `World.person_journals` ("whose"), or a journal of nobody named,
 by the ship it was begun aboard ("of") and its station. A replay writes it there.
 
-**An older save** has neither. The act a note was in says it: a station's act ends with
-its state, under the name and the ship it had then (`OldNotes._closed_by`), and the journal
-is that station's, aboard, at home or away. Where the replay has not that station, the save
-says it: it holds the journals themselves, each ship's by her stations, and the tick, the
-kind and the words of a note say which of them it is in, so long as that journal has the
-station's name. Where neither says it the note is left out, never given to who was nearest,
-and the loader says how many were.
+**An older save** has neither, and two things in it say whose a note was. It holds the
+journals themselves, each ship's by her stations: words that one of them alone holds are in
+that one. And the act a note was in: a station's act ends with its state, under the name and
+the ship it had then (`OldNotes._closed_by`), though a note written out of turn has none and
+the next act may be another's. A note goes to who the act says, so long as nothing in the
+save says otherwise: never into a journal known to be another's, nor into one the save has
+whole and without it. Where whose it is cannot be known the note is left out, never given to
+who was nearest, and the loader says how many were.
 """
 
 from __future__ import annotations
@@ -88,6 +89,8 @@ class OldNotes:
         # the save's journals, each with the names it is under: (the ship's id as an act has
         # it, the station's name)
         self.names: list[set[tuple[str, str]]] = []
+        # what each holds: two alike may be one person's, under two names
+        self.holds: list[Counter[Any]] = []
         # the note's place in the acts -> its journal, for each note found in one
         self.which: dict[int, int] = {}
         # the places of the notes that may be in more journals than one
@@ -98,12 +101,13 @@ class OldNotes:
             if "note" in a and "whose" not in a["note"] and "of" not in a["note"]
         ]
         if notes:
-            self._dealt(notes, self._journals(data, Counter(sig for _at, sig in notes)))
+            self._journals(data, Counter(sig for _at, sig in notes))
+            self._dealt(notes)
 
-    def _journals(self, data: dict[str, Any], written: Counter[Any]) -> list[Counter[Any]]:
+    def _journals(self, data: dict[str, Any], written: Counter[Any]) -> None:
         """What each of the save's journals holds. One journal is in the save under every
         name its person had, and two people's may hold the same words (two stood down in one
-        tick): alike, they are one where the acts wrote their words once."""
+        tick): alike, they are one where the acts wrote any of their words once."""
         alike: dict[tuple[Any, ...], list[tuple[str, str]]] = {}
         ships = {"": str((data.get("ship_ref") or {}).get("name") or "").lower()}
         for ship, block in [("", data)] + [
@@ -115,11 +119,12 @@ class OldNotes:
                 if held:
                     alike.setdefault(held, []).append((ship, str(name)))
         holds = {held: Counter(held) for held in alike}
-        out: list[Counter[Any]] = []
         for held, names in alike.items():
-            sig = next((x for x in held if written[x]), None)
-            others = sum(c[sig] for h, c in holds.items() if h != held) if sig else 0
-            if sig is None or written[sig] - others <= holds[held][sig]:
+            mine = [x for x in holds[held] if written[x]]
+            if not mine or any(
+                written[x] - sum(c[x] for h, c in holds.items() if h != held) <= holds[held][x]
+                for x in mine
+            ):
                 groups = [set(names)]
             else:  # each apart, a visitor's with his own at home
                 groups = []
@@ -140,20 +145,24 @@ class OldNotes:
                         groups.append({(ship, name)})
             for group in groups:
                 self.names.append(group)
-                out.append(Counter(held))
-        return out
+                self.holds.append(holds[held])
 
-    def _dealt(self, notes: list[tuple[int, Any]], journals: list[Counter[Any]]) -> None:
-        """Each note given to the journal that holds it, each entry of a journal to one note:
-        of a known station's act, to a journal under that station's name and to no other (the
-        same words may stand in another's); else to the only one that holds it, or the only
-        one begun at the note's station."""
+    def _dealt(self, notes: list[tuple[int, Any]]) -> None:
+        """Each note given to the journal that holds it, each entry of a journal to one note.
+        Words that one journal alone holds, as often as the acts wrote them, are that one's
+        whoever acted next. Else (the same words in two, or written by one whose journal the
+        save has not) a note of a known station's act is given to a journal under that
+        station's name and to no other, and one of nobody's act to the only one there is."""
+        journals = [Counter(held) for held in self.holds]
+        written = Counter(sig for _at, sig in notes)
         begun: dict[int, str] = {}
         later = []
         for at, sig in notes:
             closed_by = (str(self._acts[at].get("ship") or ""), self._closed_by(at))
-            held = [n for n, journal in enumerate(journals) if sig in journal]
-            if closed_by[1]:
+            held = [n for n, journal in enumerate(self.holds) if sig in journal]
+            if len(held) == 1 and written[sig] <= self.holds[held[0]][sig]:
+                pass
+            elif closed_by[1]:
                 held = [n for n in held if closed_by in self.names[n]]
             if len(held) != 1:
                 later.append((at, sig, held))
@@ -192,38 +201,53 @@ class OldNotes:
         return ""
 
     def journal(self, world: Any, entry: dict[str, Any], at: int) -> Any:
-        station, ship = str(entry.get("station") or ""), str(entry.get("ship") or "")
-        # whose journal each is, as far as the replay has come: by the save's journal, and by
-        # the writer (the ship and the name of the station whose act closed the note)
+        station = str(entry.get("station") or "")
+        # whose journal each of the save's is, as far as the replay has come
         settled = world_of(world).__dict__.setdefault("_note_books", {})
-        which, closed_by = self.which.get(at), self._closed_by(at)
+        which = self.which.get(at)
         if which in settled:
             return _by_key(world, settled[which], station)
-        if closed_by:
-            journal = _held_by(world, ship, closed_by, station)
-            if journal is not None:
-                key = journal_key(world, journal)
-                if key is not None:
-                    settled[(ship, closed_by) if which is None else which] = key
-                return journal
-        if which is None and (closed_by or at in self.unsure):
-            return None
-        for journal in self._may_be(world, ship, station, which):
+        for journal in self._may_be(world, entry, at, which):
             key = journal_key(world, journal) if journal is not None else None
-            if key is None or key in settled.values():
+            if key is None or journal.station != station:
+                continue
+            # another's: settled as one of the save's that is not this one, nor alike (one
+            # person's under two names); each of those is whole, and a note in none of them
+            # is in the journal of nobody they are
+            if any(
+                key == k and (which is None or self.holds[n] != self.holds[which])
+                for n, k in settled.items()
+            ):
                 continue
             if which is not None:
                 settled[which] = key
             return journal
         return None
 
-    def _may_be(self, world: Any, ship: str, station: str, which: int | None) -> Any:
-        """The replay's journals a note may be in whose writer it has not, the likeliest
-        first: under one of the names the save has that journal by; and of a note in none of
-        them and in nobody's act, the one journal aboard that was begun at its station."""
+    def _may_be(self, world: Any, entry: dict[str, Any], at: int, which: int | None) -> Any:
+        """The replay's journals a note may be in, the likeliest first: of who acted, where
+        the save's journal has that name; of who has one of the names it has; of who acted
+        all the same; and one held by nobody, under one of its names. Of a note in none of
+        the save's journals and in nobody's act, the one journal aboard begun at its
+        station."""
         from freesail.core import acts
 
-        if which is None:
+        station, ship = str(entry.get("station") or ""), str(entry.get("ship") or "")
+        closed_by = self._closed_by(at)
+        names = self.names[which] if which is not None else set()
+        ordered = sorted(names, key=lambda n: (n != (ship, closed_by), n[0] != ship, n))
+        if closed_by:
+            ordered.append((ship, closed_by))
+        for hid, name in ordered:
+            journal = _held_by(world, hid, name, station)
+            if journal is not None and _anothers_now(world, hid, name, journal):
+                return  # two people at one station, and nothing says which of them wrote
+            yield journal
+        for hid, name in sorted(names, key=lambda n: (n[0] != ship, n)):
+            hull = acts.hull_by_act_id(world, hid)
+            if hull is not None and _visitor(name) is None:
+                yield journal_of(hull, name)
+        if which is None and not closed_by and at not in self.unsure:
             aboard = {
                 id(j): j
                 for h in (getattr(world, "agents", None) or {}).values()
@@ -231,14 +255,20 @@ class OldNotes:
             }
             if len(aboard) < 2:
                 yield next(iter(aboard.values()), None) or journal_of(world, station)
-            return
-        names = sorted(self.names[which], key=lambda n: (n[0] != ship, n))
-        for hid, name in names:
-            yield _held_by(world, hid, name, station)
-        for hid, name in names:  # held by nobody in the replay
-            hull = acts.hull_by_act_id(world, hid)
-            if hull is not None and _visitor(name) is None:
-                yield journal_of(hull, name)
+
+
+def _anothers_now(world: Any, ship: str, name: str, journal: Any) -> bool:
+    """Whether the station is bound in the replay to another person than the one whose
+    journal its harness writes in, where nothing is settled of that journal yet: in play
+    the new holder may have been seated there, and the old one gone."""
+    from freesail.core import acts
+
+    settled = world_of(world).__dict__.get("_note_books") or {}
+    if _visitor(name) is not None or journal_key(world, journal) in settled.values():
+        return False
+    stations = getattr(acts.hull_by_act_id(world, ship), "stations", None)
+    holder = stations.holder(name) if stations is not None else None
+    return holder is not None and journal.person is not None and holder is not journal.person
 
 
 def _held_by(world: Any, ship: str, name: str, station: str) -> Any:

@@ -2267,8 +2267,8 @@ def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_ap
     """My reader's must: a word is kept for the lieutenant at the officer's station, and then
     he has the captain's and a new man the officer's. Both journals were begun at one station
     of one ship, and the new captain's notes went into the new officer's. A note says whose
-    journal it is; in a save from before, the act it was in says whose. A note in nobody's act
-    and in none of the save's journals is no other man's: it is left out, and the load says so."""
+    journal it is; in a save from before, the save's own journals say whose. A note in none of
+    them is no other man's: it is left out, and the load says so."""
     world = make_world(7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12))
     late = world.stations.holder(WATCH)
     new = next(p for p in world.people.people if "lieutenant" in p.role and p is not late)
@@ -2306,17 +2306,6 @@ def test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_ap
     assert len(odd) == 2
     for a in odd:
         a["note"]["text"] = "In no journal."
-    # in no journal of the save, but each in its writer's act: his
-    path.write_text(json.dumps(old))
-    loaded, report = replay.load_report(path, ship_factory)
-    assert not any("left out" in w for w in report.words), report.words
-    assert _own_books(loaded) == {
-        k: [*entries[:-1], (*entries[-1][:2], "In no journal.")] for k, entries in play.items()
-    }
-    # and in nobody's act either: after the last act of their tick
-    rest = [a for a in old["station_acts"] if a not in odd]
-    last = max(n for n, a in enumerate(rest) if a["tick"] <= odd[0]["tick"])
-    old["station_acts"] = [*rest[: last + 1], *odd, *rest[last + 1 :]]
     path.write_text(json.dumps(old))
     loaded, report = replay.load_report(path, ship_factory)
     assert not any("In no journal." in e[2] for b in _own_books(loaded).values() for e in b)
@@ -2425,17 +2414,112 @@ def test_truth_7_997_m_a_note_in_the_words_of_anothers_is_its_writers(scene, mon
         assert len(theirs.journal.entries) > 1 and len(hers.journal.entries) > 1
     play = _persons_books(w)
     assert sum(any(t == "Nothing to report." for _, _, t in b) for b in play.values()) >= 2, play
-    d = _as_form(json.loads(json.dumps(w.save())), "old", "another")
-    for a in d["station_acts"]:
-        for key in ("whose", "of"):
-            (a.get("note") or {}).pop(key, None)
-        (a.get("order") or {}).pop("refused", None)
     path = tmp_path / "words.json"
-    path.write_text(json.dumps(d))
+    path.write_text(json.dumps(_older(w)))
     loaded, report = replay.load_report(path, ship_factory)
     assert report.road == replay.BY_ACTS
     assert _persons_books(loaded) == play
     assert not any("left out" in t or "differ" in t for t in report.words), report.words
+
+
+def _older(world: Any) -> dict[str, Any]:
+    """The save as a build of before would have written it, for a replay by the acts."""
+    d = _as_form(json.loads(json.dumps(world.save())), "old", "another")
+    for a in d["station_acts"]:
+        for key in ("whose", "of"):
+            (a.get("note") or {}).pop(key, None)
+        (a.get("order") or {}).pop("refused", None)
+    return d
+
+
+@pytest.mark.parametrize("scene", ["prose, for the director's log too", "out of turn"])
+def test_truth_7_997_n_a_note_is_not_the_next_ones_to_act(scene, tmp_path):
+    """My reader's musts on an older save: the act that follows a note is not always its
+    writer's. What a station says in prose stands in the director's log as well, in that
+    station's act; and a note asked for out of turn is followed by whoever acts next."""
+    from tests.test_between_hulls import _brig_alongside
+
+    w, _b, x = _brig_alongside()
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    if scene == "out of turn":
+        cap = _seated(w, captain(every, 3600, world=w), _writes("the captain"))
+        watch = _seated(w, officer(every, world=w), _writes("the officer"))
+        w.run(100)
+        cap.door_act("journal", "The captain, out of turn.", "the door")
+        watch.door_act("journal", "The officer, out of turn.", "the door")
+        cap.door_act("stand_down", "the driver stopped", "the door")
+        notes = [n for n, a in enumerate(w.station_acts) if "out of turn" in str(a.get("note"))]
+        after = [a["station"] for a in w.station_acts[notes[-1] + 1 :] if "note" not in a]
+        assert len(notes) == 2 and after[0] == "captain"  # and not the officer
+        w.run(300)
+    else:
+        for hull, station in ((w, captain), (w, officer), (x, captain)):
+            who = f"{hull.ship.name}'s {station.__name__}"
+            said = [
+                Reply(text=f"{who}, prose {n}.", calls=(call("journal", note=f"{who}, note {n}."),))
+                for n in range(3)
+            ]
+            args = (every, 3600) if station is captain else (every,)
+            h = Harness(
+                hull, station(*args, world=hull), Fake([r for a in said for r in (a, Reply())])
+            )
+            h.model_name, h.door = "the fake", "runner"
+            h.start()
+        w.run(700)
+        assert len(w.agent_journals["director"].entries) == 9
+    path = tmp_path / "older.json"
+    path.write_text(json.dumps(_older(w)))
+    loaded, report = replay.load_report(path, ship_factory)
+    for hid, hull in w.hulls.items():
+        books = {name: j.save() for name, j in hull.agent_journals.items() if j.entries}
+        again = loaded.hulls[hid].agent_journals
+        assert {name: j.save() for name, j in again.items() if j.entries} == books
+    assert not any("left out" in t or "parted" in t for t in report.words), report.words
+
+
+@pytest.mark.parametrize("first", ["writes", "is silent"])
+def test_truth_7_997_o_two_people_at_one_station_in_a_replay_that_parts(
+    first, monkeypatch, tmp_path
+):
+    """My reader's must on an older save: an officer went away by boat and another was seated
+    in his place. In a replay that refuses the boat the first is still there, and the notes of
+    the second went into his journal."""
+    from freesail.world import movement
+    from tests.test_between_hulls import _brig_alongside, _run_until
+
+    w, _b, x = _brig_alongside()
+    every = SamplingPolicy.in_lockstep(300, "urgent")
+    gone = w.stations.holder(WATCH)
+    second = next(p for p in w.people.people if "lieutenant" in p.role and p is not gone)
+    silent = Fake([Reply()], loop=True)
+    if first == "writes":
+        _seated(w, officer(every, world=w), _writes("the first"))
+    else:
+        h = Harness(w, officer(every, world=w), silent)
+        h.model_name, h.door = "the fake", "runner"
+        h.start()
+    w.run(200)
+    w.submit(f"send the boat to the X with {gone.name}")
+    _run_until(w, lambda: gone.hull == x.own.id, 2.0)
+    w.run(30)
+    w.stations.bind(WATCH, second)
+    _seated(w, officer(every, world=w), _writes("the second"))
+    w.run(700)
+    play = _persons_books(w)
+    his = [e for e in play[second.name] if e[1] == "note"]
+    assert len(his) >= 2
+    path = tmp_path / "older.json"
+    path.write_text(json.dumps(_older(w)))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert _persons_books(loaded) == play
+    monkeypatch.setattr(movement, "BOAT_BETWEEN_NM", 0.1)
+    loaded, report = replay.load_report(path, ship_factory)
+    assert any("parted" in t for t in report.words)
+    again = _persons_books(loaded)
+    # none of them in the first man's; in his own, or left out and said
+    assert not set(his) & set(again.get(gone.name, [])), again
+    kept = [e for e in again.get(second.name, []) if e[1] == "note"]
+    assert kept == his or any("left out" in t for t in report.words), report.words
 
 
 def test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_name(tmp_path):

@@ -153,11 +153,11 @@ A second road to the same fault was older, and is on the trunk: a visiting capta
 
 Now (`core/note_books.py`):
 - **A save of this build** keeps with each note whose journal it is, as the game keeps them: the person's key (`"whose"`), or for a journal of nobody named the ship it was begun aboard (`"of"`). A replay writes it there and nowhere else.
-- **An older save** has neither. The act a note was in says it: a station's act ends with its state, under the name and on the ship it had then, so the next act of that ship in that tick is the writer's own. The note goes into that station's journal: aboard, gone from her to another ship, or at home where a visitor never came in the replay.
-- **Where the replay has not that station,** the save says it: it holds the journals themselves, and a note's tick, kind and words say which of them it is in, so long as that journal is under the writer's name in the save. The same words in another's journal are not his. All this is dealt before the replay begins, each entry of a journal being one note, and whose journal of the replay each is stays settled.
-- **Where neither says it,** the note is left out, never given to who was nearest, and the load says how many were.
+- **An older save** has neither, and two things in it say whose a note was. It holds the journals themselves: words that one journal alone holds, as often as the acts wrote them, are in that one. And the act the note was in: a station's act ends with its state, under the name and on the ship it had then, so the next act of that ship in that tick is mostly the writer's own. It is not for a note written out of turn, nor for prose, which stands in the director's log too.
+- **A note goes to who the act says, so long as nothing in the save says otherwise.** Never into a journal known to be another's; never into one that the save has whole and without it; and not where the station is bound in the replay to another person than its harness writes for.
+- **Where whose it is cannot be known,** the note is left out, never given to who was nearest, and the load says how many were.
 
-My first form of this (dfa24e60) guessed an older note's writer by the acts about it, and named a journal by its station and ship. The next two asked the save's journals before the acts. My reader showed nine ways in which these went wrong (§9.8).
+My first form of this (dfa24e60) guessed an older note's writer by the acts about it, and named a journal by its station and ship. The next two asked the save's journals and not the acts, the fourth the acts and not the journals. My reader showed twelve ways in which these went wrong (§9.8).
 
 ### 9.2 Held, asked of the act's own ship
 
@@ -199,6 +199,8 @@ The second of a name is "<name>#2" by the order the journals are made. In a repl
 - **7-997 i:** whose order a line names, and the roll-up, after a checkpoint and beside a game with no such station.
 - **7-997 k** (slow): two journals begun at one station of one ship are told apart, in both forms, in their own words and in the same; a note in nobody's act and in no journal is left out and said.
 - **7-997 m** (slow, three cases): two men write the same words in one tick, one of them of a ship since lost, a prize master, or an officer visiting; in an older save every man has his own notes again.
+- **7-997 n** (slow, two cases): in an older save, notes out of turn, followed by another's act, and prose, which the director's log has too, are in their own journals.
+- **7-997 o** (slow, two cases): an officer goes away by boat and another is seated in his place. Where the replay refuses the boat, the second's notes are not in the first's journal, whether or not the first had written any.
 - **7-997 l** (slow): a visitor from one of two ships of one name keeps his notes, and nothing is said to part.
 - **7-997 e** now holds too that no visitor's act is carried out, and that the second visitor is said.
 - **7-997 j:** two people of one name, two journals, after a checkpoint too.
@@ -237,7 +239,16 @@ Both were mended (39fbed5a) by dealing older notes to the save's journals before
 8. A prize master's notes went into the journal of the prize's own officer.
 9. A visitor's notes were left out, and said so, with his harness aboard under his own name.
 
-The three have one cause: the save's journals were asked first, and they cannot tell apart men who wrote alike. The act a note was in is now asked first, as the reader proposed, and the save's journals only where the replay has not that station. What was a guess (the station that acted nearest, the first journal left of several) is gone. 7-997 m holds the three; all its cases fail on 39fbed5a.
+The three have one cause: the save's journals were asked first, and they cannot tell apart men who wrote alike. The act was then asked first (669f6c7c). What was a guess (the station that acted nearest, the first journal left of several) went. 7-997 m holds the three; all its cases fail on 39fbed5a.
+
+**A fourth time,** on 669f6c7c. Three more, in older saves only, the first two new in that commit:
+10. The director's log was left out of a faithful replay: its lines are written in other stations' acts.
+11. Two people at one station in turn, in a replay that parted before the first left: the second's notes went into the first's journal.
+12. A note out of turn went to whoever acted next.
+
+Neither the act nor the journals can be trusted alone, so the two must now agree (§9.1). The reader had only read, and not run, that 11 would still happen where the first man had written nothing; run, it did, and it is mended too. 7-997 n and o hold the four, and all their cases fail on 669f6c7c.
+
+**What can still be left out, and is said:** in an older save, a note in the same words as another man's, written out of turn; the second man's of 11 where the first was silent.
 
 Rows no truth holds, the reader's plants: a note's own "whose" (an older save's road finds the same journal in every scene of the truths); the preference for the order that names the visitor; the settled journals carried to the copy a load to a tick runs on.
 
