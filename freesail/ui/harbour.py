@@ -2058,11 +2058,16 @@ class Harbour:
             ident = f"d{next(self._ids)}"
             made: Path | None = None
             if kind == "codex":
-                if seat_number is None:
-                    try:
+                try:
+                    if seat_number is None:
                         launch = desk.reserve_harbour_mcp(station, ship, model)
-                    except DeskError as e:
-                        raise HarbourError(e.words, e.status) from None
+                    else:
+                        # a director's seat: the game's one rule before its session is
+                        # started, so that a model that left this game for good is sent
+                        # no invitation in it
+                        desk.check_seating(station, ship, model)
+                except DeskError as e:
+                    raise HarbourError(e.words, e.status) from None
             elif kind == "claude":
                 try:
                     # reserved, and not admitted: the game gives this launch no station

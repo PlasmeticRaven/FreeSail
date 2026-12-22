@@ -2414,3 +2414,59 @@ def test_a_withdrawal_after_a_held_question_has_read_the_owners_reply_ends_it(
         assert b.phase == M.STOPPED
     finally:
         assert g.http.post(path + "/stop", json={}).status_code == 200
+
+
+class WayOutInFlight(GameClient):
+    """A door's client with two barriers of the test's: a poll that has read the game
+    waits at `resume` (so the call that made it holds the bridge with its answer in
+    hand), and a reply waits at `let` (so a way out stands sent and not yet arrived)."""
+
+    def __init__(self, *a: Any, **k: Any):
+        super().__init__(*a, **k)
+        self.barriers = False
+        self.polled, self.resume = threading.Event(), threading.Event()
+        self.sending, self.let = threading.Event(), threading.Event()
+
+    def turns(self, wait: float = 0.0) -> dict[str, Any]:
+        answer = super().turns(wait)
+        if self.barriers and not self.polled.is_set():
+            self.polled.set()
+            assert self.resume.wait(BARRIER_S), "the test never let the poll go"
+        return answer
+
+    def reply(self, *a: Any, **k: Any) -> dict[str, Any]:
+        if self.barriers:
+            self.sending.set()
+            assert self.let.wait(BARRIER_S), "the test never let the reply go"
+        return super().reply(*a, **k)
+
+
+def test_a_held_question_waits_for_a_way_out_that_is_on_its_way(tmp_path):
+    """A question to the owner is held with the game's answer in hand; a withdrawal has
+    been sent beside it and has not yet reached the game. The question does not answer
+    as if the conversation went on: it waits for the way out to arrive, reads the game
+    once more and gives the ending. (Its loss was caught by no test: the lead's reader of
+    22 December 2026.) The one bounded wait here is for a call that must NOT return."""
+    g = Game(tmp_path)
+    launch = g.driver.desk.reserve_harbour_mcp("watcher", "", WEIGHTS)
+    client = WayOutInFlight("http://localhost:8000", http=g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0, tell_owner=lambda s: None, harbour_mcp=launch)
+    assert "consent" in b.call("get_brief", {}).lower()
+    assert "owner has your question" in b.call("ask_owner", {"question": "How long?"})
+    client.barriers = True
+    got: dict[str, str] = {}
+    question = threading.Thread(target=lambda: got.update(q=b.call("ask_owner", {})), daemon=True)
+    question.start()
+    assert client.polled.wait(BARRIER_S)  # the question has read the game, and is held
+    way_out = threading.Thread(target=lambda: got.update(w=b.call("opt_out", {})), daemon=True)
+    way_out.start()
+    assert client.sending.wait(BARRIER_S)  # the way out is on its way, not yet arrived
+    client.resume.set()
+    question.join(0.5)
+    assert question.is_alive(), "the question answered while a way out was on its way"
+    client.let.set()
+    question.join(BARRIER_S)
+    way_out.join(BARRIER_S)
+    assert not question.is_alive() and not way_out.is_alive()
+    assert "it left the conversation" in got["q"] and "owner has your question" not in got["q"]
+    assert b.phase == M.STOPPED

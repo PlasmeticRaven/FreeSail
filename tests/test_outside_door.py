@@ -36,7 +36,7 @@ import test_mcp_server as MS  # noqa: E402
 from freesail import settings as settings_mod  # noqa: E402
 from freesail.agents import api, codex, consent, director  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
-from freesail.agents.remote import GameClient  # noqa: E402
+from freesail.agents.remote import DeskError, GameClient  # noqa: E402
 from freesail.ui import harbour as harbour_mod  # noqa: E402
 from freesail.ui import server as server_mod  # noqa: E402
 from freesail.world.orders import director_seats  # noqa: E402
@@ -2098,3 +2098,47 @@ def test_under_a_test_run_the_program_is_not_searched_for_on_the_path(tmp_path, 
     assert codex.executable("") is None
     monkeypatch.setenv("PATH", str(there))
     assert codex.executable("") == os.path.abspath(there / name)
+
+
+# ---------------------------------------------------------------------------
+# A model that left the game for good is sent no invitation (the lead's reader of
+# 22 December 2026: the rule was asked only after the program had been started)
+# ---------------------------------------------------------------------------
+
+
+def test_a_model_that_left_this_game_for_good_is_sent_no_invitation_by_the_player(seated):
+    """The player starts a session for a model that left for good at the consent
+    question of this game: the game's one rule is asked before a launch is reserved,
+    the refusal is the owner's to read, and no program is started."""
+    s = seated(enabled=False)
+    asked = s.g.bridge(MODEL, wait=0)
+    assert "consent" in asked.call("readings", {}).lower()
+    asked.call("opt_out", {"final": True, "reason": "Not this game."})
+    r = s.g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
+    assert r.status_code == 409, r.text
+    assert "left for good at the consent question" in r.text
+    assert "nothing has been sent to it" in r.text
+    assert s.doors() == []
+    with pytest.raises(DeskError, match="left for good at the consent question"):
+        s.g.driver.desk.reserve_harbour_mcp("watcher", "", MODEL)
+    # another model is reserved for as ever
+    assert s.g.driver.desk.reserve_harbour_mcp("watcher", "", "another-made-up-model")
+
+
+def test_a_directors_seat_for_a_model_that_left_for_good_starts_no_session(seated):
+    """So for a seat the director asks for through the door: no session is started for
+    the barred model, and the seat is not asked for twice."""
+    from freesail.agents import harness as harness_mod
+
+    s = seated(enabled=True)
+    s.grant()
+    harness_mod.record_final_at_consent(
+        s.g.world, "watcher", MODEL, "the opt_out tool", "Not this game."
+    )
+    order = f"seat: {MODEL} as watcher for 20 samples via codex, within an hour"
+    assert director.direct(s.g.world, order).startswith("Done")
+    s.harbour.tend_seats()
+    s.harbour.tend_seats()
+    assert s.doors() == []
+    ((door, _number),) = s.harbour.seat_doors.values()
+    assert door is None  # refused, and remembered so

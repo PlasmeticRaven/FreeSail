@@ -569,6 +569,9 @@ class Record:
     answers: list[str] = field(default_factory=list)  # every answer, in order (28c)
     identity_kind: str = ""  # which kind of identity the record carries (package 37)
     drill: str = ""  # "passed", or why not; "" where no drill was put (package 37)
+    # whether the record says if a reason was given at a leaving (an older record read
+    # from its file may not: `_read_reason`)
+    reason_known: bool = True
 
     @property
     def proceeds(self) -> bool:
@@ -615,6 +618,10 @@ class Record:
             out.append(f"- **Conditions:** {_quote_inline(self.conditions) or '(none stated)'}")
         elif self.verdict in (NO, LEFT) and self.conditions:
             out.append(f"- **Reason given:** {_quote_inline(self.conditions)}")
+        elif self.verdict == LEFT:
+            # said, so that a later reader can tell "it gave none" from "an older record,
+            # which had no line for it"
+            out.append(f"- **Reason given:** {NO_REASON_GIVEN}")
         out.append(
             f"- **Brief:** `docs/agents/ConsentBrief.md`, sha256 {self.brief_digest}..."
             if self.brief_digest
@@ -737,7 +744,8 @@ def records(records_dir: Path = RECORDS_DIR) -> list[Record]:
                 date=str(h.get("date", "")),
                 verdict=str(h.get("verdict", "")),
                 path=path,
-                conditions=_read_conditions(path),
+                conditions=_read_reason(path)[0],
+                reason_known=_read_reason(path)[1],
                 brief_digest=str(h.get("brief_sha256", "")),
                 identity_kind=str(h.get("identity_kind", "")),
                 drill=str(h.get("drill", "")),
@@ -762,19 +770,40 @@ def _seq(r: Record) -> int:
 
 # What a record of a leaving says the model was told (`Conversation._finish`), which holds
 # the reason it gave: read for a record written before the reason had a line of its own.
-_LEFT_TOLD = "The conversation ended with the token: "
+_LEFT_TOLD = "The conversation ended with the token"
+# The record's own word that a model which left gave no reason.
+NO_REASON_GIVEN = "(none given)"
+_BRIEF_HEAD = "## The brief as sent"
 
 
-def _read_conditions(path: Path) -> str:
-    lines = path.read_text(encoding="utf-8").splitlines()
+def _read_reason(path: Path) -> tuple[str, bool]:
+    """The conditions or the reason a record holds, and whether the record is known to
+    say (True with "" is "none was given"; False is a record that does not say, as an
+    older record of a leaving from a door that told the model nothing). Only the
+    record's own head is read, down to the brief as sent: the conversation below it is
+    the model's own text, and a line there that looks like the record's is not one."""
+    lines = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith(_BRIEF_HEAD):
+            break
+        lines.append(line)
     for line in lines:
         for head in ("- **Conditions:** ", "- **Reason given:** "):
             if line.startswith(head):
-                return line[len(head) :].strip("“” ")
+                said = line[len(head) :].strip()
+                return ("", True) if said == NO_REASON_GIVEN else (said.strip("“” "), True)
     for line in lines:
         if line.startswith(_LEFT_TOLD):
-            return line[len(_LEFT_TOLD) :].rstrip(".").strip()
-    return ""
+            rest = line[len(_LEFT_TOLD) :]
+            if rest.startswith(": "):
+                return rest[2:].rstrip(".").strip(), True
+            if rest.strip() == ".":
+                return "", True
+    return "", False
+
+
+def _read_conditions(path: Path) -> str:
+    return _read_reason(path)[0]
 
 
 def check(identity: str, records_dir: Path = RECORDS_DIR) -> Record | None:
@@ -784,8 +813,18 @@ def check(identity: str, records_dir: Path = RECORDS_DIR) -> Record | None:
     return found[-1] if found else None
 
 
-def gate(record: Record | None, identity: str) -> tuple[bool, str]:
-    """Whether a station brief may follow, and the words for the owner."""
+LEFT_FOR_GOOD_WORDS = (
+    "it left the conversation for good (its leaving was final). That is kept: this model "
+    "is not asked again in this game, at any station, and --ask-again does not put the "
+    "question again here. You may seat another model, or seat this one in another game."
+)
+
+
+def gate(record: Record | None, identity: str, *, final: bool = False) -> tuple[bool, str]:
+    """Whether a station brief may follow, and the words for the owner. `final` where
+    the record is of a leaving the model made for good in the game in play (the desk
+    knows it; the record does not hold it): the words then do not offer --ask-again,
+    which that game refuses."""
     if record is None:
         return False, f"No consent is on record for {identity}; the consent step comes first."
     where = f"({_rel(record.path)}, {record.date})" if record.path else f"({record.date})"
@@ -818,7 +857,9 @@ def gate(record: Record | None, identity: str) -> tuple[bool, str]:
             "its answer began with none of yes, yes with conditions or no. Read the record; "
             "--ask-again puts the question again."
         ),
-        LEFT: (
+        LEFT: LEFT_FOR_GOOD_WORDS
+        if final
+        else (
             "it left the conversation with the token. That is respected as not a yes; "
             "--ask-again puts the question again if you judge it right to."
         ),
@@ -840,6 +881,21 @@ def _rel(path: Path | None) -> str:
 
 
 CONSENT_KIND, DRILL_KIND = "consent", "drill"
+
+
+def leaving_in(reply: Reply) -> tuple[str, str, bool] | None:
+    """The leaving a reply holds, where it holds one: the token (the one scan,
+    `model.opt_out_in`) or a call of the `opt_out` tool. The reason as the model gave
+    it, how it left, and whether it said the leaving was final; None for a reply with
+    neither."""
+    piece = opt_out_in(reply)
+    if piece is not None:
+        return leaving_of(reply, piece)
+    tool = next((c for c in reply.calls if c.name == "opt_out"), None)
+    if tool is None:
+        return None
+    reason = " ".join(str(tool.args.get("reason", "")).split())
+    return reason, "the opt_out tool", tools.truthy(tool.args.get("final", False))
 
 
 def again_words(why: str) -> str:
@@ -877,9 +933,14 @@ def why_again(identity: str, records_dir: Path, door: str, ask_again: bool = Fal
         gave = ""
         if record.verdict == LEFT:
             # the reason given at that leaving, in the form the question takes after a
-            # leaving at a station (`harness.seating`); "giving no reason" where none was
+            # leaving at a station (`harness.seating`); "giving no reason" only where the
+            # record is known to say so: an older record from a door that told the model
+            # nothing says neither
             reason = " ".join(record.conditions.split())
-            gave = f", giving this reason: {reason.rstrip('.')}" if reason else ", giving no reason"
+            if reason:
+                gave = f", giving this reason: {reason.rstrip('.')}"
+            elif record.reason_known:
+                gave = ", giving no reason"
         return (
             "This question is put to you again at the developer's asking; this model's "
             f"last answer on record, of {record.date}, was: {record.verdict}{gave}."
@@ -1106,18 +1167,12 @@ class Conversation:
         with "wait for it", and only the token left), it ends the conversation as left,
         the reply kept in the record as it came; True then. False, and nothing done, for
         a reply with neither."""
-        piece = opt_out_in(reply)
-        tool = next((c for c in reply.calls if c.name == "opt_out"), None)
-        if (piece is None and tool is None) or self.outcome is not None:
+        leaving = leaving_in(reply)
+        if leaving is None or self.outcome is not None:
             return False
         h = self.harness
         h.turns.append(Turn(MODEL, reply))
-        if piece is not None:
-            reason, how, final = leaving_of(reply, piece)
-        else:
-            assert tool is not None
-            reason = " ".join(str(tool.args.get("reason", "")).split())
-            how, final = "the opt_out tool", tools.truthy(tool.args.get("final", False))
+        reason, how, final = leaving
         h.leave(reason, how=how, final=final)
         self._settle()
         return True
@@ -1133,8 +1188,12 @@ class Conversation:
         if self.outcome is not None:
             return
         if h.agent.released:  # the token, or the opt_out tool where a door offers it
+            # the reason as the model gave it, from the leaving itself: the ending's own
+            # words hold more than the model said ("..., for good" after a final leaving)
+            left = h.agent.leavings[-1] if h.agent.leavings else None
             reason = h.agent.released_reason
-            self._finish(LEFT, "", reason.split(": ", 1)[1] if ": " in reason else "")
+            said = reason.split(": ", 1)[1] if ": " in reason else ""
+            self._finish(LEFT, "", left.reason if left is not None else said)
             return
         new = [self.world.log[i] for i in range(self._seen, len(self.world.log))]
         self._seen = len(self.world.log)

@@ -265,6 +265,13 @@ CONSENT, STATION, STOPPED = "consent", "station", "stopped"
 # ---------------------------------------------------------------------------
 
 
+# What a model is told when it has left the consent conversation, and when it left it for
+# good: that its word was kept as final.
+LEFT_TOLD = "You have left the conversation; it is recorded, and no station is offered."
+LEFT_FOR_GOOD_TOLD = (
+    "You have left the conversation for good; it is recorded as final, no station is "
+    "offered, and this model is not asked again in this game."
+)
 # What a door without the launch's key is told at a station the harbour started a session
 # for (a bridge of the player's own configuration, another client).
 HARBOUR_KEPT_WORDS = (
@@ -530,6 +537,12 @@ class Desk:
             if make is None:
                 raise DeskError(404, f"There is no station '{station}' aboard.")
             self._check_player_station(parent, world, station)
+            # the game's one rule, before anything is started: a model that left this
+            # game for good is sent no invitation in it (the refusal is the owner's to
+            # read, and no program is started)
+            decided = harness_mod.seating(world, station, model)
+            if not decided.ok:
+                raise DeskError(409, decided.why)
             for voyage, name, vessel, _model in self._harbour_mcp.values():
                 if voyage is parent and (name, vessel) == (station, vessel_id):
                     raise DeskError(409, "A session is already starting or in play here.")
@@ -543,6 +556,24 @@ class Desk:
             if not admitted:
                 self._harbour_mcp_waiting.add(key)
             return key
+
+    def check_seating(self, station: str, ship: str, model: str) -> None:
+        """The game's one rule of seating (`harness.seating`) asked for a session about
+        to be started for a station: refused in words where the model left this game for
+        good. Nothing is reserved."""
+        with self.lock:
+            world = self.world()
+            if ship:
+                from freesail.world.crews import station_world
+
+                try:
+                    _vessel, world = station_world(world, ship)
+                except ValueError as e:
+                    raise DeskError(404, str(e)) from None
+            station, _make = station_factory(world, station)
+            decided = harness_mod.seating(world, station, model)
+            if not decided.ok:
+                raise DeskError(409, decided.why)
 
     def admit_harbour_mcp(self, launch: str) -> None:
         """The harbour has read the session's first report and it is what was asked."""
@@ -1105,6 +1136,8 @@ class Desk:
             since = body.get("since")
             before = len(seat.stream()) if since is None else int(since)
             if seat.phase == STOPPED:
+                if self._final_after_an_answer(seat, reply):
+                    self.changed()
                 return self._answer(seat, before) | {"words": seat.words}
             if seat.phase == CONSENT:
                 out = self._consent_reply(seat, reply)
@@ -1114,6 +1147,31 @@ class Desk:
                 out = self._station_reply(seat, reply)
             self.changed()
             return self._answer(seat, before) | out
+
+    def _final_after_an_answer(self, seat: Seat, reply: Reply) -> bool:
+        """A leaving for good sent after the consent conversation has closed on an answer
+        that was not a yes (a no, a yes with conditions): heard there too, and kept for
+        the game as a final leaving at the question is, so that the model is not asked
+        again in it. True where it was one and is now kept."""
+        rec = seat.record
+        if rec is None or rec.proceeds or seat.world is None or seat.harness is not None:
+            return False
+        leaving = consent.leaving_in(reply)
+        if leaving is None or not leaving[2]:
+            return False
+        if harness_mod.barred(seat.world, seat.model_name) is None:
+            reason, how, _final = leaving
+            harness_mod.record_final_at_consent(
+                seat.world, seat.station, seat.model_name, how, reason
+            )
+            self.say(
+                f"FreeSail: {seat.model_name}, after its answer at the consent question for "
+                f"the {seat.station}'s station ({rec.verdict}), left for good. That is kept: "
+                "it is not asked again in this game."
+            )
+        seat.words = LEFT_FOR_GOOD_TOLD
+        seat.bump()
+        return True
 
     def _consent_reply(self, seat: Seat, reply: Reply) -> dict[str, Any]:
         conv = seat.conv
@@ -1152,14 +1210,15 @@ class Desk:
         conv = seat.conv
         assert conv is not None and conv.outcome is not None
         rec = conv.outcome
-        ok, words = consent.gate(rec, seat.model_name)
+        left = conv.harness.agent
+        final = rec.verdict == consent.LEFT and bool(left.no_return) and seat.world is not None
+        ok, words = consent.gate(rec, seat.model_name, final=final)
         self.say(f"FreeSail: the consent answer is recorded in {rec.path}. {words}")
         seat.archive = list(conv.turns)
         told = conv.told
         if rec.verdict == consent.LEFT:
-            told = "You have left the conversation; it is recorded, and no station is offered."
-            left = conv.harness.agent
-            if left.no_return and seat.world is not None:
+            told = LEFT_FOR_GOOD_TOLD if final else LEFT_TOLD
+            if final:
                 # `opt_out` with `final`, at the consent question: kept in the game's
                 # log, so that this model is not asked again in this game (the owner's
                 # ruling of 22 December 2026; `harness.barred`)
@@ -1184,6 +1243,15 @@ class Desk:
             if left is not None:
                 left.door_act("asked", seat.model_name, rec.verdict)
             seat.left_at, seat.left_harness = "", None
+        if ok and seat.world is not None:
+            # the game's one rule once more before a seat is taken: a yes in a second
+            # conversation opened before this model left the game for good elsewhere
+            # seats nobody
+            rule = harness_mod.seating(seat.world, seat.station, seat.model_name)
+            if not rule.ok:
+                ok, words = False, rule.why
+                self.say(f"FreeSail: {rule.why}")
+                seat.words = words
         if ok:
             self._take_station(seat, rec)
             self._file(seat)

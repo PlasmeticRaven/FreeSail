@@ -1192,6 +1192,21 @@ def test_under_a_test_run_the_persons_own_settings_name_no_program(started, tmp_
     assert s.harbour._program_set(s.harbour.settings()["doors"]["claude"]) == s.stub
 
 
+def test_a_model_that_left_this_game_for_good_is_sent_no_invitation_through_this_door(started):
+    """A model that left for good at the consent question is not asked again in that
+    game. The harbour asks the game's one rule before it starts anything: the owner
+    reads the refusal, no program is started, and so no invitation is sent."""
+    s = started([first_report()])
+    asked = s.g.bridge(MODEL, wait=0)
+    assert "consent" in asked.call("readings", {}).lower()
+    asked.call("opt_out", {"final": True, "reason": "Not this game."})
+    r = s.start()
+    assert r.status_code == 409, r.text
+    assert "left for good at the consent question" in r.text
+    assert "nothing has been sent to it" in r.text
+    assert s.harbour.doors == {} and not s.seen_at.exists()
+
+
 # ---------------------------------------------------------------------------
 # For the player's own play: a warning where the game is served to other devices
 # ---------------------------------------------------------------------------
