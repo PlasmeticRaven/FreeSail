@@ -62,14 +62,14 @@ data's own files.
 | **Trinity House** | Do not grant it | 21 features. `channel-mid`: `berry-head`, `portland-high-light`, `portland-low-light`, `portland-bill-light`, `durlston-head`, `anvil-point-light`, `needles-cliff-light`, `needles-light`, `hurst-light`, `st-catherines-point`, `st-catherines-oratory`, `casquets-lights`. `channel-west`: `lizard-lights`, `st-anthony-light`, `eddystone`, `longships-light`, `wolf-rock`, `wolf-rock-light`, `st-agnes-light`, `bishop-rock-light`, `round-island-scilly` |
 | **The Lighthouse Directory** | Do not grant it | 9 features. `biscay-south`: `cordouan-light`, `igueldo-light`, `machichaco-light-1852`, `cabo-mayor-light-1839`, `penas-light-1852`, `estaca-light-1850`, `hercules-light`, `vilano-light-1854`, `finisterre-light-1853` |
 | **The Maritime Archaeology Trust** | No leave found | 3 features. `channel-east`: `nab-light`, `owers-light`, `north-goodwin-light` |
-| **eOceanic** | Do not grant it | 7 streams in `data/tides/streams.yaml`: `falmouth-entrance`, `the-manacles`, `falmouth-approaches`, `the-lizard`, `start-point`, `scilly-and-lands-end`, `scilly`. The mean sea levels of three gauges in `data/tides/constituents.yaml`: St Mary's, Newlyn (from Falmouth's) and Devonport (from Plymouth's) |
+| **eOceanic** | Do not grant it | 7 streams in `data/tides/streams.yaml`: `falmouth-entrance`, `the-manacles`, `falmouth-approaches`, `the-lizard`, `start-point`, `scilly-and-lands-end`, `scilly`. The mean sea levels of three gauges in `data/tides/constituents.yaml`: St Mary's, Newlyn (from Falmouth's) and Devonport (from Plymouth's). Its harbour pages credit the UK Hydrographic Office for these levels, so that office's terms may bind them too, and they grant no reuse without its written permission |
 | **visitMyHarbour** | Do not grant it | 1 stream: `carrick-road` |
 | **bateaux.com** | Do not grant it | 2 streams: `chenal-du-four`, `the-goulet` |
 | **Ifremer** | Do not grant it | Part of 1 stream, its neaps: `the-fromveur` |
 | **Figaro Nautisme** | Not read; Le Figaro's do not grant it | Part of 1 stream, its springs: `the-fromveur` |
 | **The Government of Jersey** | Not read | St Helier's mean sea level in `data/tides/constituents.yaml`, marked UNVERIFIED there |
 | **The Musée de la Pêche, Concarneau** | None found | The sardine fishing of south Brittany, in `data/fishing/biscay-north.yaml` and `data/fishing/channel-west.yaml` |
-| **Puertos del Estado** | Restrict reuse (`puertos-del-estado.md`) | The mean sea levels of most of the Spanish gauges, and the datum of the chart's patch of the bay of Cadiz. The credits say these are to be replaced wherever that can be done |
+| **Puertos del Estado** | Restrict reuse (`puertos-del-estado.md`) | The mean sea levels of most of the Spanish gauges, and the datum of the chart's patch of the bay of Cadiz |
 | **Météo-France's sheet for Ouessant-Stiff** | Two texts that contradict each other (`meteo-france-fiches.md`) | The days of gusts at Ushant, in `data/weather/climatology.yaml` |
 | **EPSG's record 10393** | Allow it, but not "for profit" | The Portuguese chart datum below the Cascais datum: one gauge in `data/tides/constituents.yaml`, `data/ports/lisbon.yaml` and `data/ports/setubal.yaml` |
 | **The Armorique park's report** | Allow a quotation; not clear that they cover the report | 1 stream: `rade-de-brest` |

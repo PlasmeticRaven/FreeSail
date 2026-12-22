@@ -51,6 +51,14 @@ personal use and study, but all other rights are reserved."
 **eOceanic** (https://eoceanic.com/legal, section 3): "The content is for personal, non-commercial
 use only and must not be reproduced, distributed, or modified without express written consent."
 
+Its harbour pages credit the **UK Hydrographic Office** for the levels of the sea at Falmouth,
+Plymouth and St Mary's, so that office's terms may bind those too
+(https://copyright.ukho.gov.uk/): "You may not reproduce, adapt, translate, store or distribute our
+material in any way (including electronically, by photocopying or recording) without our written
+permission." Of what others publish under its licence: "You must always get our permission and the
+permission of the publisher before you can copy it." It offers a free licence, to be applied for,
+for uses that are not navigational and not commercial. None has been asked for.
+
 **visitMyHarbour** (https://www.visitmyharbour.com/Footer-Menu/Copyright-Notice): "please do not
 copy, reproduce, or republish any material – including articles and the full business directory – for
 commercial or non-commercial purposes without prior written permission."

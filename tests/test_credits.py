@@ -549,8 +549,16 @@ def test_every_source_on_the_list_is_named_to_a_player_with_what_is_so_of_it(man
     for shown in (own, notice, manifest["attribution"]):
         assert "ingle facts were taken from them" in shown
         assert "The game is free and not sold, and the use of them is to be resolved" in shown
-    # the one promise of a replacement is the Spanish gauges' (the owner has asked for no other)
-    assert [x.count("to be replaced") for x in (own, notice, manifest["attribution"])] == [1, 1, 0]
+    # no source is promised a replacement, to a player or in a note: the owner has asked for none
+    # (the lead's nudge 357: the Spanish gauges' promise went, the last there was)
+    told = {"the tab": own, "the notice": notice, "the clause": manifest["attribution"]}
+    for name in ("shown-and-carried", "present-day-pages", "puertos-del-estado", "period-works"):
+        told[name] = (LICENCES / f"{name}.md").read_text(encoding="utf-8")
+    assert [x for x, words in told.items() if re.search(r"\breplac", words, re.IGNORECASE)] == []
+    # what is said of them in its place, and that it is so
+    assert "Puertos del Estado" in _the_list()
+    for shown in (own, notice):
+        assert "cited and kept, and Puertos del Estado is in that one list." in shown
 
 
 def test_no_licence_note_says_the_credits_are_unbuilt_or_that_the_manifest_has_every_source():
