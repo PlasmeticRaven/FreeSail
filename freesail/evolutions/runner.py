@@ -95,6 +95,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 from freesail import units
+from freesail.core.slots import fill
 from freesail.crew import bill, hands
 from freesail.crew.model import Crew, Station, Watch, number_words
 from freesail.evolutions import expr, registry
@@ -266,11 +267,6 @@ def _whole_lateen_on_the_mast(ship: Ship, sail: Sail) -> bool:
         return False
     lee = "larboard" if ship.dyn.apparent_wind_angle >= 0.0 else "starboard"
     return sail.lug_side != lee
-
-
-class _SafeDict(dict):
-    def __missing__(self, key: str) -> str:
-        return "{" + key + "}"
 
 
 # ---------------------------------------------------------------------------
@@ -3039,9 +3035,7 @@ class Runner:
         return ctx
 
     def _format(self, inst: Instance, template: str, reason: str = "") -> str:
-        ctx = _SafeDict(self._format_context(inst))
-        ctx["reason"] = reason
-        return template.format_map(ctx)
+        return fill(template, self._format_context(inst) | {"reason": reason})
 
     @staticmethod
     def _parted_gear(ship: Ship, sail: Sail) -> str:

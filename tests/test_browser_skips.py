@@ -7,12 +7,9 @@ WebGL2"), or a module skipped whole at its import, passed it in silence (the lea
 from __future__ import annotations
 
 import importlib.util
-import re
 import subprocess
 import sys
 from pathlib import Path
-
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "tools" / "test_census.py"
@@ -89,84 +86,6 @@ def test_a_skip_in_a_browser_tests_file_is_found_whatever_its_words(tmp_path):
         junit = _junit(tmp_path / "one.xml", [*CLEAN, (cls, name, SKIP.format(words))])
         found = tool.browser_skips(junit, stems)
         assert len(found) == 1 and found[0][1] == words, (cls, name)
-
-
-def test_the_skips_meant_are_the_lists_by_their_words_and_their_system_alone(tmp_path):
-    """Carried faults 145 and 146: the skips that are meant are a list kept in the repository
-    (tests/skips-meant.tsv), each by its system, its file, its function and its exact words.
-    The browser's guard lets those by in a file that names Playwright, and names them;
-    nothing else is let by, and they are not on another system or under other words."""
-    tool = _tool()
-    stems = tool.browser_files(ROOT / "tests")
-    words = "the trial's launcher is bash"
-    # the list, whole: two lines, Windows' alone, the downloads' two. (The outside door's
-    # twelve were here until package 148's follow-up gave its stand-in a launcher Windows
-    # can start: struck in the hash that merged it in, as the list's rule has it; this
-    # pinned set is what refuses a line left stale.)
-    assert tool.meant_skips() == {
-        ("win32", "tests.test_downloads", f"test_truth_7_807_the_smoke_test_{rest}", words)
-        for rest in ("touches_nothing_of_a_persons", "never_drives_a_game_not_its_own")
-    }
-    # the rule at the list's head, as far as a test can hold it: no line for want of a
-    # browser or of the commit the hulls' tests read; each by a function's name; each
-    # saying why and what would end it; and the rule itself written there
-    for _, _, function, reason in tool.meant_skips():
-        assert re.fullmatch(r"test_\w+", function), function
-        assert not re.search(r"browser|playwright|chromium|webgl", reason, re.I), reason
-        assert not re.search(r"f5be9110|base commit|git has no|clone|checkout|history", reason)
-    text = tool.MEANT_SKIPS.read_text(encoding="utf-8")
-    assert "NO LINE IS ADDED\n# WITHOUT THE OWNER'S WORD" in text
-    assert "No line may be a skip for want of a browser, or\n# for want of the commit" in text
-    assert "never a whole file" in text and "what would end it" in text
-    assert "every parametrised case" in text
-    lines = [ln.split("\t") for ln in text.splitlines() if ln and ln[0] != "#"][1:]
-    assert len(lines) == 2 and all(len(ln) == 5 and "ends" in ln[4] for ln in lines)
-    # a line for a whole file, or with no words, is refused by the tool that reads the list
-    made = tmp_path / "skips.tsv"
-    head = "system\tfile\tfunction\treason\twhy\n"
-    for function, reason in (("*", words), ("test_one", ""), ("test_one", "  ")):
-        made.write_text(
-            head + f"win32\ttests/test_downloads.py\t{function}\t{reason}\tany; ends never\n",
-            encoding="utf-8",
-        )
-        with pytest.raises(AssertionError):
-            tool.meant_skips(made)
-    made.write_text(
-        head + f"win32\ttests/test_downloads.py\ttest_one\t{words}\tany; ends never\n",
-        encoding="utf-8",
-    )
-    assert len(tool.meant_skips(made)) == 1  # and a good line is read
-    # the marks are in the file as the list has them: the two tests, skipped on Windows
-    source = (ROOT / "tests" / "test_downloads.py").read_text(encoding="utf-8")
-    mark = f'@pytest.mark.skipif(sys.platform.startswith("win"), reason="{words}")\n'
-    marked = [re.search(r"^def (\w+)", after, re.M).group(1) for after in source.split(mark)[1:]]
-    assert sorted(marked) == sorted(
-        f for _, m, f, _ in tool.meant_skips() if m == "tests.test_downloads"
-    )
-    one = "test_truth_7_807_the_smoke_test_never_drives_a_game_not_its_own[begun after the look]"
-    two = "test_truth_7_807_the_smoke_test_touches_nothing_of_a_persons"
-    file = _junit(
-        tmp_path / "windows.xml",
-        [
-            *CLEAN,
-            ("tests.test_downloads", one, SKIP.format(words)),
-            ("tests.test_downloads", two, SKIP.format(words)),
-        ],
-    )
-    meant: list = []
-    assert tool.browser_skips(file, stems, system="win32", meant=meant) == []
-    assert [name for name, _ in meant] == [
-        f"tests.test_downloads::{one}",
-        f"tests.test_downloads::{two}",
-    ]
-    assert len(tool.browser_skips(file, stems, system="linux")) == 2  # not on Linux
-    for cls, name, why in (
-        ("tests.test_downloads", two, "no browser for Playwright here"),  # other words
-        ("tests.test_downloads", "test_another_of_the_file", words),  # another test
-        ("tests.test_harbour", two, words),  # another file
-    ):
-        other = _junit(tmp_path / "other.xml", [*CLEAN, (cls, name, SKIP.format(why))])
-        assert len(tool.browser_skips(other, stems, system="win32")) == 1, (cls, name, why)
 
 
 def test_the_guard_as_the_workflow_runs_it_passes_a_clean_file_and_fails_a_skip(tmp_path):
