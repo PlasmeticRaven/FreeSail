@@ -44919,6 +44919,32 @@ Left as it was: the order's first line, "All hands, bring ship to anchor! Stand 
 - **`clr_x_m`'s note** in her two files: "by half metres" (old: "by quarter metres"; it was always measured by halves). No figure moves.
 - **`_RIG_WORDS`** in `freesail/world/lookout.py`: "xebec", as "polacre" (nudge 177). The rules-based captain chasing a sail made out a xebec now orders `chase the xebec` (old: `give chase`, the nearest stranger).
 
+### What a dragging ship is told to do is done at once (carried fault 185, nudges 309 and 313; truth 7-1023, 2026-12-22)
+`veer cable`, `let go the small bower` and `back the anchor`, which the game names to a ship whose anchor drags (`core.world._dragging_advice`), are begun at once while she comes to an anchor and drags, with their party out of the hands at the anchor, and are not belayed by the coming-to's end (`DRAGGING_ORDERS`, `ANCHOR_WORK_KEPT`, `_AnchorScript.goes_on_beside`; `Runner._beside`, heeded by `_in_the_way` and `_take_hands`). Old: each waited behind the coming-to for some fifteen minutes, she driving, and was belayed as it ended. Given while she comes to and does not drag, each still waits its turn, and is then done (old: belayed).
+
+Groix road, 30 knots, seed 7, each given at the second she is told; metres the best bower came home in two hours. "Left alone" is also what every order came to before:
+
+| Ship | Left alone | Veered | Backed | The small bower |
+|---|---|---|---|---|
+| The 36-gun frigate | 1,665 | 958 | 1,084 | 327 |
+| The King's xebec | 595 | 215 | 288 | 185 |
+| The merchant xebec | 740 | 197 | 252 | 251 |
+| The tartane | 1,413 | 1,077 | no stream | 312 |
+| The coastguard tartane | 1,485 | 1,148 | no stream | 309 |
+| The polacre | 1,198 | 877 | 610 | 311 |
+| The polacre of war | 1,288 | 843 | 705 | 258 |
+| The bilander | 1,146 | 617 | no stream | 285 |
+| The brig | 2,308 | 1,983 | 1,941 | 371 |
+| The hermaphrodite brig | 670 | 214 | 302 | 267 |
+| The topsail schooner | 1,134 | 974 | 955 | 279 |
+| The lugger | 2,028* | 1,961* | no stream | 994 |
+| The cutter | 3,276 | 2,845* | no stream | 348 |
+| The smack, eight hands | 5,005* | 4,608* | no stream | 338 |
+
+\* Still coming home at the end of the two hours. Every sail is furled at the end of every one. A ship with no stream anchor is not told to back with it, and is refused if she is ordered to.
+
+With none of the three given nothing moves: 21 ships in 12 and 30 knots, 3,000 seconds of coming to an anchor each, the same at every second in place, head, way, sails, anchors, hands and lines, 20 of the 42 roads dragging. No shipped book, scenario, standing order or captain gives any of the three. No pin moves.
+
 ## Package 90, the polacre (2026-12-10)
 Her module, `tools/ships/polacre.py`, writes `data/ships/polacre.yaml` (the trader *San Antonio*, sixteen) and `data/ships/polacre-of-war.yaml` (*Angel de la Guarda*, seventy-one), one hull and one rig in two files (Pol-D; her report, `docs/design/Report-Package90-Polacre.md`). Every figure below is measured on her files at seed 7, by the wind on the starboard tack under plain sail, all hands called, unless it says otherwise. Every other ship file stays byte for byte (`python tools/gen_ships.py` into scratch, `cmp`).
 

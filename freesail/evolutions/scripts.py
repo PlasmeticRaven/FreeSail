@@ -11544,6 +11544,15 @@ class _AnchorScript(Script):
     def holds(self) -> set[str]:
         return {self.ship.name}
 
+    def goes_on_beside(self, mine: str, other: Any) -> bool:
+        """Whether this work, its evolution `mine`, goes on beside `other` though both hold the ship
+        (`Runner._in_the_way`, asked of work that waits): an order the game names to a ship whose
+        anchor drags (`DRAGGING_ORDERS`), beside her coming to an anchor, while she drags
+        (carried fault 185)."""
+        if mine not in DRAGGING_ORDERS or other.evo.id != "come_to_anchor":
+            return False
+        return any(a.dragging for a in self.tackle.down())
+
     def _no_tackle(self) -> str | None:
         if self.tackle is None or not self.tackle.anchors:
             return "she carries no ground tackle"
@@ -11673,9 +11682,19 @@ class _AnchorScript(Script):
 # boat work as her errand is, and goes when the hands are free (fault 81, the trunk's note at
 # b37b133a: given while she came to, it was told "Not hands enough on deck to veer the boat
 # astern" and was then gone as she brought up, with no word; the owner's "ghosted boat" again).
-ANCHOR_WORK_KEPT = frozenset(
-    {"send_boat", "weigh_anchor", "unmoor", "veer_boat_astern", "hoist_in_boat"}
-)
+# The orders the game names to a ship whose anchor drags (`core.world._dragging_advice`: "veer more
+# cable; let go the small bower, or back her with the stream"): begun at once while she drags,
+# beside the coming to an anchor and by its hands (`_AnchorScript.goes_on_beside`), and never
+# belayed by its end (carried fault 185: each waited behind it a quarter of an hour, she driving,
+# and was then dropped).
+DRAGGING_ORDERS = frozenset({"veer_cable", "let_go_anchor", "back_anchor"})
+ANCHOR_WORK_KEPT = DRAGGING_ORDERS | {
+    "send_boat",
+    "weigh_anchor",
+    "unmoor",
+    "veer_boat_astern",
+    "hoist_in_boat",
+}
 # The work a post's leaving held (`Runner._hold`, the lead's ruling 11 of 2026-11-13) that coming to
 # anchor or getting under way does not do away with, by its subject's class: the ship's own work
 # (battening down, the cable, the kedge, the small arms) and her repairs (a spar cut away, fished

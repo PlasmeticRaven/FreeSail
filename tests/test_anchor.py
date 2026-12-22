@@ -6,13 +6,17 @@ scope allows, rides to the tide, and drags in a gale on short scope."""
 
 from __future__ import annotations
 
+import io
+import math
 from datetime import datetime
+from functools import cache
 
 import pytest
 
 from freesail import units
 from freesail.api import readings as R
-from freesail.api.session import make_world
+from freesail.api.session import make_world, ship_factory
+from freesail.core import replay
 from freesail.core.world import Scenario
 from freesail.physics import anchor as A
 from freesail.ship.parts import AnchorState, ground_tackle
@@ -705,3 +709,191 @@ def test_a_let_go_in_short_water_is_belayed_and_she_stands_back_and_lets_go_in_g
 
     assert S.too_little_water(w.ship, float(w.ship.extra["water_depth_m"])) is None
     assert w.at_anchor and not events(w, "ship.aground")
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-1023: what a dragging ship is told to do is done, and done at once (carried fault 185)
+# ---------------------------------------------------------------------------
+
+
+def _comes_to_in_groix_road(name: str, wind_kn: float):
+    """Groix road, full and by under plain sail, `come to an anchor` ordered: the World and the
+    number of its lines before that order."""
+    from tests import test_ports
+
+    w = test_ports.world_at(
+        test_ports.GROIX_ROAD,
+        ship=f"data/ships/{name}.yaml",
+        heading=292.5,
+        speed=4.0,
+        wind_kn=wind_kn,
+        chart="atlantic-east",
+    )
+    for o in ("call all hands", "set plain sail"):
+        w.submit(o)
+    w.run(660)
+    for o in ("full and by", "trim sails"):
+        w.submit(o)
+    w.run(420)
+    n0 = len(w.log.all())
+    assert w.submit("come to an anchor").kind != "order.rejected"
+    return w, n0
+
+
+def _told_she_drags(name: str):
+    """In 30 knots there, at the second she is told that her anchor drags: the World, and where
+    the best bower was let go."""
+    w, n0 = _comes_to_in_groix_road(name, 30.0)
+    bower = ground_tackle(w.ship).by_words("best bower")
+    let_go = None
+    for _ in range(1200):
+        w.tick()
+        if let_go is None and bower.down:
+            let_go = (bower.ground_x, bower.ground_y)
+        if any(e.kind == "anchor.dragging" for e in w.log.all()[n0:]):
+            return w, let_go
+    pytest.fail(f"the {name} was not told that she drags")
+
+
+@cache
+def _dragging(name: str) -> tuple[bytes, tuple[float, float]]:
+    """`_told_she_drags`, kept as a checkpoint, for each order to begin from."""
+    w, let_go = _told_she_drags(name)
+    return replay.checkpoint_bytes(w), let_go
+
+
+def _given_then(name: str, order: str | None, seconds: int):
+    """`order` given at that second. The World `seconds` after, what the best bower has come home
+    by then (metres from where it was let go), the tick of the order, and the lines since."""
+    settled, let_go = _dragging(name)
+    w = replay._Unpickler(io.BytesIO(settled)).load()
+    replay._rebind(w)
+    given, n0 = w.clock.tick, len(w.log.all())
+    if order is not None:
+        assert w.submit(order).kind == "order.accepted"
+    w.run(seconds)
+    bower = ground_tackle(w.ship).by_words("best bower")
+    home = math.dist(let_go, (bower.ground_x, bower.ground_y))
+    return w, home, given, w.log.all()[n0:]
+
+
+# each order the game names to a ship that drags, the kind of the line it begins with, and that it
+# is done with
+TOLD_TO_DO = {
+    "veer cable": ("evolution.started", "cable.veered"),
+    "let go the small bower": ("evolution.started", "ship.anchored"),
+    "back the anchor": ("evolution.started", "anchor.backed"),
+}
+
+
+@pytest.mark.parametrize("order", list(TOLD_TO_DO))
+@pytest.mark.parametrize("name", [pytest.param("frigate-36", marks=pytest.mark.slow), "xebec"])
+def test_what_a_dragging_ship_is_told_to_do_is_begun_at_once(name, order):
+    """Carried fault 185, the fast guard of truth 7-1023: she comes to an anchor in 30 knots and is
+    told "The best bower is dragging: veer more cable; let go the small bower, or back her with the
+    stream." Each of the three, given then, is begun within two seconds and is done inside six
+    minutes, she coming to her anchor all the while, whose own work goes on. Before, each was told
+    "will follow 'come to anchor', which the hands are still at", and was dropped as it ended."""
+    w, _, given, lines = _given_then(name, order, 400)
+    begins, done = TOLD_TO_DO[order]
+    begun = [e.tick - given for e in lines if e.kind == begins]
+    assert begun and begun[0] <= 2, [e.text for e in lines]
+    assert not [e.text for e in lines if "will follow" in e.text]
+    finished = [e.tick - given for e in lines if e.kind == done]
+    assert finished and finished[0] <= 370, [e.text for e in lines]
+    assert [i for i in w.ship.extra["evolutions"].instances if i.evo.id == "come_to_anchor"]
+
+
+@pytest.mark.parametrize("order", ["weigh", "heave in", "heave short", "lay out the kedge"])
+def test_no_other_anchor_work_goes_before_a_dragging_ship_has_come_to(order):
+    """Carried fault 185's edge (nudge 313): of the anchor's work, only what the game names to a
+    ship that drags is done beside her coming to an anchor. Any other, given at that second, waits
+    its turn behind it and says so, as before, and the hands at the anchor are left at it."""
+    w, _, _, lines = _given_then("xebec", order, 60)
+    waits = [e.text for e in lines if e.kind == "evolution.waiting"]
+    behind = ("will follow 'come to anchor'", "waits for the anchor: she is coming to an anchor")
+    assert len(waits) == 1 and any(b in waits[0] for b in behind), [e.text for e in lines]
+    assert not [e.text for e in lines if e.kind == "evolution.started"]
+    work = {i.evo.id: i for i in w.ship.extra["evolutions"].instances}
+    assert len(work) == 2 and [i.waiting for i in work.values()].count(True) == 1
+    at_it = [s for s in w.ship.extra["crew"].sailors if s.at == work["come_to_anchor"].inst_id]
+    assert len(at_it) == work["come_to_anchor"].assignment.got > 100
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", ["frigate-36", "xebec"])
+def test_an_order_to_veer_given_as_she_comes_to_and_does_not_drag_is_done_when_she_has(name):
+    """Carried fault 185, its other half: in 12 knots she does not drag, and `veer cable` given as
+    she comes to waits its turn, as it says; and is then done, where the coming-to's end belayed
+    it."""
+    w, n0 = _comes_to_in_groix_road(name, 12.0)
+    bower = ground_tackle(w.ship).by_words("best bower")
+    while not bower.down:
+        w.tick()
+    w.run(120)
+    out = bower.scope_fathoms
+    w.submit("veer cable")
+    w.run(1500)
+    lines = w.log.all()[n0:]
+    assert not [e for e in lines if e.kind == "anchor.dragging"]
+    assert [e for e in lines if "'Veer the cable' will follow 'come to anchor'" in e.text]
+    (up,) = [e.tick for e in lines if e.kind == "ship.brought_up"]
+    (veered,) = [e.tick for e in lines if e.kind == "cable.veered"]
+    assert veered > up and bower.scope_fathoms > out + 15.0
+    assert not [e.text for e in lines if e.kind == "work.belayed"]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("order", list(TOLD_TO_DO))
+@pytest.mark.parametrize("name", ["frigate-36", "xebec"])
+def test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same(name, order, tmp_path):
+    """Carried fault 185 (nudge 309): saved twenty seconds after the order, the order in hand beside
+    the coming to an anchor, she is loaded from the checkpoint and by the replay; each has both
+    pieces of work in hand, with their hands, and comes to the same log as the game never saved,
+    past the end of both."""
+
+    def in_hand(world):
+        crew = world.ship.extra["crew"]
+        return sorted(
+            (i.evo.id, i.waiting, i.script.phase, sum(s.at == i.inst_id for s in crew.sailors))
+            for i in world.ship.extra["evolutions"].instances
+        )
+
+    w, _ = _told_she_drags(name)
+    assert w.submit(order).kind == "order.accepted"
+    w.run(20)
+    path = tmp_path / "dragging.json"
+    replay.save_to_file(w, path)
+    before = in_hand(w)
+    assert len(before) == 2 and not any(waiting or not n for _, waiting, _, n in before), before
+    loaded, how = replay.load(path, ship_factory)
+    assert how == "checkpoint"
+    replayed = replay.replay(replay.load_file(path), ship_factory)
+    for world in (w, loaded, replayed):
+        assert in_hand(world) == before
+        world.run(1500)
+        assert not world.ship.extra["evolutions"].instances
+    assert loaded.log.digest() == w.log.digest() and replayed.log.digest() == w.log.digest()
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", ["frigate-36", "xebec"])
+def test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do(name):
+    """Truth 7-1023 (carried fault 185, the lead's nudges 309 and 313): each order the game names to
+    a ship that drags, given when she is told, brings her home less than left alone. Held for a
+    frigate and a lateen ship, coming to an anchor in Groix road in 30 knots, an hour and three
+    quarters on: by a quarter at least with `veer cable` or `back the anchor`; by half with `let go
+    the small bower`, which serves these two best (not every ship: the merchant xebec is served
+    better by veering). Whatever was done, every sail is furled and nothing was belayed. Measured,
+    alone, veered, backed, the second anchor: the frigate 1,665, 958, 1,084 and 327 m; the King's
+    xebec 595, 215, 288 and 185. Before, the first figure whatever was ordered."""
+    home = {}
+    for order in (None, *TOLD_TO_DO):
+        w, home[order], _, lines = _given_then(name, order, 6300)
+        assert not [e.text for e in lines if e.kind == "work.belayed"], order
+        left = {k: sl.state.name for k, sl in w.ship.sails.items()}
+        assert set(left.values()) <= {"FURLED", "UNBENT"}, (order, left)
+        assert w.at_anchor
+    alone = home[None]
+    assert home["veer cable"] <= 0.75 * alone and home["back the anchor"] <= 0.75 * alone, home
+    assert home["let go the small bower"] <= min(0.5 * alone, home["veer cable"]), home
