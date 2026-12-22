@@ -47196,7 +47196,6 @@ These are for the lead's reader to pass.
 - **No pinned day or passage moved.**
 
 **The follow-up (the lead's lists of 21 December, 21:26 to 21:59 UTC; report `docs/design/Report-Package134-InPort-FollowUp.md`):**
-- **A way named (`via`), a ship that has arrived:** the far order keeps it and sails it. The game's captain at full detail gives it up, says so once, and comes to an anchor as on the trunk (`legs_for`'s `way_kept`; carried fault 191: the plan round the mark put a schooner ashore in Carrick Road in five southerly winds).
 - **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
 - **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
 - **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**

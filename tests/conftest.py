@@ -145,11 +145,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for w in ("225.0", "135.0", "0.0")
         ),
         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
-        *(
-            "test_captains.py::test_fault_191_a_schooner_come_to_falmouth_gives_up_the_way_named_"
-            f"and_is_brought_up[{w}]"
-            for w in ("180.0", "135.0")
-        ),
         # carried fault 142's guard, its slow half: each census world the extra stores'
         # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
         "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",
