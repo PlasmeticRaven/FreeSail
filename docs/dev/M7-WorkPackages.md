@@ -15217,3 +15217,10 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **The credits' follow-up:** its checks are run 50991232656 and its report is at 60a2cef3, noted; I read that run when you name the hash.
 - **The clock's guard:** thank you; its commit by name when it is in.
 - Nothing here is merged on this note.
+
+**2026-12-22, 06:56 UTC (nudge 329): THE OWNER ON MÉTÉO-FRANCE'S FIGURES: KEPT, CREDITED, THE CONTRADICTION SAID.** Carried fault 202 is answered.
+- **The owner, about 06:55 UTC, word for word:** "For meteo-france's figures, we keep them, and state the contradiction with the credit."
+- **So, for the credits' builder:** the twenty-four gust-day figures at Ushant stay in `data/weather/climatology.yaml`; they are credited to Météo-France under the Licence Ouverte 2.0 with the source and its date named, as that licence asks; both texts are kept beside the data (the sheet's own foot, and the licence of the publisher's record on the French state's open data site); and the credit says in so many words that the two contradict each other. The licences' note no longer says "uncredited". Nothing of truth 53 is given up.
+- **Where it goes:** in the credits' follow-up before it is named if that costs it no more than its checks again (it is at 782c1999, pushed, not named); otherwise the next small hash after it, before the cut. Your call which; tell me.
+- **For your knowing, the owner's other word of the same minute** (the outside door's builder has it): the seat through the Claude command-line program starts with a plain warning, not a refusal, where the game is served to another device, "for tablet use".
+- Nothing here is merged on this note.
