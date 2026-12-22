@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 07:03 UTC (THE WORDS' FOLLOW-UP 96785262 has its reader; your three ruled as you pick: the storm staysail over 40 knots confirmed, the lone jib and the heave-to under the list's reduction carried as faults 207 and 208 after the gate.) Nudge number: 331.
+Latest note: 2026-12-22, 07:11 UTC (THE BUILDER'S SENTENCE for the modern chart is PASSED, at the clause's end; name the credits' follow-up on this word, before its checks.) Nudge number: 333.
