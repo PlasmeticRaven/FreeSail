@@ -6748,7 +6748,7 @@ No order named was refused.
 
 **What is left, and said:**
 - **`fill away` is given to a ship that her gale may yet hurt.** The polacres in 35 knots, one seed: `fill away` ran them at 7 knots for fourteen minutes, then the jib split and they came up.
-- **The ships with yards on three masts.** Under a close-reefed main topsail and storm staysails they make little way, and seven orders of 82 left the corvette or the frigate still going astern. In one such state I tried nine orders and none got her going, so no words would mend it. **Lying a-try, the same ships are told how they lie and no order:** what I would have named got them to a knot and a half in 18 of 77. That is my own choice, beyond the ruling's list of ships; say if you want it otherwise.
+- **The ships with yards on three masts.** Under a close-reefed main topsail and storm staysails they make little way, and seven orders of 82 left the corvette or the frigate still going astern. **I wrote here that in one such state nine orders were tried, none got her going, and no words would mend it. That is wrong; the case is set out under "The corvette's case, for the reader" below.** **Lying a-try, the same ships are told how they lie and no order:** what I would have named got them to a knot and a half in 18 of 77. That is my own choice, beyond the ruling's list of ships; say if you want it otherwise.
 - **A brig told to lie a-try in 45 knots goes six knots with the wind abeam.** The words now say so, where they said she lay to by her main topsail. How she sails there is the trunk's.
 - **A tartane that has lost her topsail in 45 knots pays off and little more:** 0.3 to 3.4 knots ahead.
 - **The lugger at her last sail,** her mizen alone and her storm jib still being bent (40 and 45 knots), is told `take in the mizen`, and not how she lies. Nothing false is said, so I left it.
@@ -6792,4 +6792,54 @@ Before the last change, which is the orders named to a ship with yards on three 
 
 **Not run whole here:** the slow tier. **The browser plans** (`test_browser_probe.py --slow`), since the refusals name a ship's sails: 13 passed, on the named hash.
 
-**Next: X-9,** on the xebec's new head when it is sent, with `put her about` near a lee shore (fault 217) and the tartane's refused `heave to` (fault 218), both built and measured in my own tree and not yet pushed.
+### The corvette's case, for the reader (2026-12-22, 11:32 UTC)
+**I was wrong, and the fault is my words', not the ship's.** I wrote that nine orders were tried in this state and none got her going. Two of the nine did, three were only `fill away` over again, and an order I had not tried keeps her going for most of an hour. `docs/dev/TuningNotes.md` on the named hash says the same wrong thing in its paragraph on the ships with yards on three masts; I correct it with X-9, so that the hash does not move.
+
+**The state,** run again on the named hash:
+- `corvette-20`, seed 1, gusts and shifts 0.3. By the wind on the starboard tack under plain sail in 15 knots, as `_under_plain_sail` in `tests/test_shorten_sail_refusal.py` has it; `heave to`, 1,200 seconds; then the wind put to 30 knots (`_blow`).
+- `reduce sail` every 400 seconds, and the order each refusal names given at once: `take in the mizzen topsail` at the seventh, `take in the fore topsail` at the eighth. **The state is the ninth, at tick 6860.**
+- She stands under the fore topmast staysail, the fore storm staysail, the main topsail close reefed (aback) and the mizzen storm staysail. Her head is 83° off, with 0.9 knots of sternway.
+- She is told: "... sagging to leeward at a knot and a half: out of her lie; 'fill away' fills her, and she stands on."
+
+**The nine orders,** each given to a copy, and her way in knots every 200 seconds from then:
+
+| Orders | Her way | What it was |
+|---|---|---|
+| `fill away` | -0.4, 0.0, -0.8, -1.9, -0.1, -1.4, -1.5, -0.6 | she comes up aback, again and again |
+| `take in the mizzen topsail`, `fill away` | the same | the first was refused: it was in already |
+| `set the fore topmast staysail`, `take in the mizzen topsail`, `fill away` | the same | the first two were refused: the one "already set", the other in |
+| `fill away`, `trim sails` | the same | the second was refused: hove to |
+| `take in the mizzen storm staysail`, `fill away` | -0.4, -0.7, -0.5, -0.9, -1.8, -0.7, -0.5, -1.1 | no better |
+| `bear away`, `trim sails` | -1.3, -1.4, -1.3, -1.3, -1.3, -1.3, -1.3, -1.3 | no better |
+| `set the fore topsail`, `fill away` | -1.5, 1.7, 1.3, 1.2, 0.1, -0.1, -0.3, -1.0 | a little way, lost and got again |
+| `wear ship` | **5.6, 3.4, 2.9**, -0.1, -0.2, -0.5, -0.9, -1.6 | she wore, and was stopped again within a quarter of an hour |
+| `set the jib`, `fill away` | **2.4, 5.2, 3.7, 1.7**, -2.4, 2.1, 4.2, 3.6 | she sails, and is caught aback every four or five minutes |
+
+**What serves.** The next hour, second by second:
+
+| Orders | A knot and a half ahead or more | Going astern | Mean way |
+|---|---|---|---|
+| `fill away` | 1% | 96% | 1.1 kn astern |
+| `set the jib`, `fill away` | 60% | 23% | 1.8 kn ahead |
+| `set the jib`, `fill away`, and 90 seconds on `set the fore topmast staysail` | 95% | 2% | 2.9 kn ahead |
+| the same, the staysail 300 seconds on | 92% | 4% | 2.8 kn ahead |
+
+**Why the words were wrong, in two parts.**
+1. **A sail being hauled down is counted as standing.** At that second the hands are already hauling the fore topmast staysail down, for the shortening, with the storm staysail up in its place: it is in one second later, whatever is ordered. `storm._astray_hove_to` counts it as a head sail standing, so it names `fill away` alone.
+2. **From the next second on she is told of the wrong head sail.** She is then told "'set the fore topmast staysail' and then 'fill away' fills her, and she stands on", which hardly serves her in 30 knots. The jib does:
+
+| Given so long after the state above | As she is told then: the staysail, `fill away` | `set the jib`, `fill away` |
+|---|---|---|
+| 1 second | 18% of the next hour at a knot and a half or more, 40% going astern | 61%, 23% |
+| 30 seconds | 2%, 3% | 98%, 1% |
+| 120 seconds | 1%, 96% | 89%, 3% |
+
+I had measured the staysail in 35 knots, where it served, and named it in 30 as well.
+
+**A mend of the first part, tried in memory only:** a head sail being handed is not counted (`scripts.being_handed`, which the heave-to uses already). At that second she is then told "'set the jib' and then 'fill away' fills her, and she stands on", because the staysail cannot be ordered set: the 60% above. The frigate in 30 knots, steady, seed 7, at her eighth `reduce sail`, is moved the same way: `fill away` alone keeps her at a knot and a half for none of the hour, and with the jib set first for 61%. It is one condition in one line. **It does not mend the second part,** which wants the jib named in winds where the staysail does not do, and that is not measured yet beyond this road.
+
+**Neither is built: the hash is with you, and the lead says whether they go in.** The corvette, the frigate and the sixty-four are being run through the first mend in 30 and 35 knots, three seeds each, and these two states are all it has changed so far. The outcome goes here.
+
+**For your question:** in this state the silence would be wrong, and so are the words. Of the other orders of the seven that left her going astern, and of the same ships lying a-try, I no longer say that nothing serves them, only that what I tried did not: I had not tried the jib.
+
+**Next: X-9,** on the xebec's new head when it is sent, with `put her about` near a lee shore (fault 217), built and measured in my own tree and not yet pushed. The tartane's refused `heave to` (fault 218) stays carried: its mend is two statements, not one line.
