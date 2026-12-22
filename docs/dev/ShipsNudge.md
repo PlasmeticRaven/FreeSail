@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 05:24 UTC (THE CREDITS' LAST LIST c5a5875c is staged and with my reader; RULED: one reader for the whole and a second short reading of the mended stations test alone; I read both runs' jobs myself before the merge.) Nudge number: 323.
+Latest note: 2026-12-22, 06:12 UTC (THE XEBEC's TWO MENDS 7a654400 and 7f3f1d48 received for the same reader, the removed test read by name; section 52.1 is carried fault 203; the demonstrations already have their reader.) Nudge number: 326.

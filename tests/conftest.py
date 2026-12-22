@@ -51,6 +51,8 @@ from pathlib import Path
 
 import pytest
 
+from freesail.core import events as _events
+
 SLOW_THRESHOLD_S = 5.0  # judgement: the fast tier in a few minutes on four loaded cores
 
 # Module-scoped fixtures by the file that defines them: each took over the threshold to
@@ -135,6 +137,15 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
+        # given in two seas alike but for the ships' names (42 s)
+        "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",
+        "test_sail_keys_orders.py::"
+        "test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word[every verb]",
+        # and a boat's whole errand to a brig never spoken, her reading taken at every half
+        # minute of it (25 s)
+        "test_sail_keys_named.py::"
+        "test_the_boat_sent_to_a_brig_never_spoken_names_her_as_the_deck_makes_her_out",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(
@@ -184,27 +195,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_replies_placed.py::test_truth_7_905_e_the_directors_log_keeps_a_seats_admission_in_the_replay",
         # 7-902, two doors in one tick (5.3 to 6.4 s a case)
         "test_replies_placed.py::test_truth_7_902_replies_come_back_in_the_doors_order_after_the_inputs_before_them",
-        # carried fault 148: two visitors aboard, played (16 s, once for the module) and
-        # loaded, saved again and loaded again, twice, in each form and build (23 to 25 s a
-        # case);
-        # a parting by the acts said (17 s)
-        "test_replies_placed.py::test_truth_7_997_a_a_game_loaded_and_saved_again_loads_again_as_the_same_game",
-        "test_replies_placed.py::test_truth_7_997_d_a_replay_by_acts_that_parts_does_not_say_it_gave_the_log_as_played",
-        # carried fault 148, the lead's case (4): the replay that refuses what play did, loaded,
-        # saved again and loaded again (8 s a case)
-        "test_replies_placed.py::test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_and_keeps",
-        # three ships' captains and officers, their journals compared after two replays (a scene
-        # of 30 s once for the module; 20 s a case)
-        "test_replies_placed.py::test_truth_7_997_g_each_ships_stations_notes_are_in_their_own_journals",
-        # a succession of officers, played and loaded three times (10 s)
-        "test_replies_placed.py::test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_apart",
-        # a visitor from one of two ships of one name, played and loaded (20 s)
-        "test_replies_placed.py::test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_name",
-        # two men's notes in the same words, played and loaded (21 to 26 s a case)
-        "test_replies_placed.py::test_truth_7_997_m_a_note_in_the_words_of_anothers_is_its_writers",
-        # notes out of turn, in prose, and by two people at one station in turn (7 to 32 s a case)
-        "test_replies_placed.py::test_truth_7_997_n_a_note_is_not_the_next_ones_to_act",
-        "test_replies_placed.py::test_truth_7_997_o_two_people_at_one_station_in_a_replay_that_parts",
         # package 147, step 2: channel-west's level 2 every cell, and its six ports' pieces
         # every 1" sample, against the chart's own land above the highest tide
         "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
@@ -1713,16 +1703,41 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 # The process-wide state the game grows, put back (package 128, step 2)
 # ---------------------------------------------------------------------------
 
-# One thing the game keeps for the life of the process and never empties: the readings'
-# state by a world's id (`world.reports._STATE_CACHE_BY_ID`). Each test begins with it as the
-# game's imports left it, with only what its own module's module-scoped fixtures (its day,
-# its passage) added in building their worlds: it is put back at each module's start and
-# end, and after each test to what it was at its start. No test reads what another built.
-# (The stations' actors were a second, until each World answered for its own: carried fault
-# 148, `World.is_station`.)
+# Two things the game keeps for the life of the process and never empties: the stations'
+# actors (`core.events.STATION_ACTORS`, which decides whether a line is kept, which words a
+# refusal gives and whether an order is a station's act) and the readings' state by a
+# world's id (`world.reports._STATE_CACHE_BY_ID`). Each test begins with them as the game's
+# imports left them, with only what its own module's module-scoped fixtures (its day, its
+# passage) added in building their worlds: they are put back at each module's start and
+# end, and after each test to what they were at its start. No test reads what another built.
+#
+# "As the game's imports left them": a game module may hold a station of its own, built at
+# its import (`agents.consent.CONSENT_STATION`, "the consent"), and its import may come in
+# the collection or in a test. Those stations are read from the modules themselves, each
+# time the process has imported more, and are never taken away: a fresh process that had
+# imported the same modules would hold them.
+_IMPORTED: list[int] = [0]
+_IMPORT_STATIONS: set[str] = set()
 
 
-def _put_back(cache_keys: frozenset[int]) -> None:
+def _import_stations() -> frozenset[str]:
+    if len(sys.modules) != _IMPORTED[0]:
+        _IMPORTED[0] = len(sys.modules)
+        agent = sys.modules.get("freesail.agents.agent")
+        if agent is not None:
+            for name, module in list(sys.modules.items()):
+                if name.startswith("freesail.") and module is not None:
+                    for value in list(vars(module).values()):
+                        if isinstance(value, agent.Station):
+                            _IMPORT_STATIONS.add(_events.station_actor(value.name))
+    return frozenset(_IMPORT_STATIONS)
+
+
+def _put_back(stations: frozenset[str], cache_keys: frozenset[int]) -> None:
+    stations = stations | _import_stations()
+    if _events.STATION_ACTORS != stations:
+        _events.STATION_ACTORS.clear()
+        _events.STATION_ACTORS.update(stations)
     reports = sys.modules.get("freesail.world.reports")
     cache = reports._STATE_CACHE_BY_ID if reports is not None else {}
     for k in [k for k in cache if k not in cache_keys]:
@@ -1731,17 +1746,18 @@ def _put_back(cache_keys: frozenset[int]) -> None:
 
 @pytest.fixture(autouse=True, scope="module")
 def _the_process_put_back_for_each_module():
-    _put_back(frozenset())
+    _put_back(frozenset(), frozenset())
     yield
-    _put_back(frozenset())
+    _put_back(frozenset(), frozenset())
 
 
 @pytest.fixture(autouse=True)
 def _the_process_put_back_after_each_test():
     reports = sys.modules.get("freesail.world.reports")
     cache_keys = frozenset(reports._STATE_CACHE_BY_ID) if reports is not None else frozenset()
+    stations = frozenset(_events.STATION_ACTORS)
     yield
-    _put_back(cache_keys)
+    _put_back(stations, cache_keys)
 
 
 # ---------------------------------------------------------------------------

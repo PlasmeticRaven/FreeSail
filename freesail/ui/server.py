@@ -123,7 +123,7 @@ from fastapi.staticfiles import StaticFiles
 
 from freesail import units
 from freesail.agents.agent import DIRECTOR
-from freesail.api import queries
+from freesail.api import queries, sail_keys
 from freesail.core import replay as replay_mod
 from freesail.core.events import (
     Event,
@@ -197,6 +197,22 @@ def snapshot_interval(compression: float) -> int:
     return 1
 
 
+# The drivers' `follow` (the owner's word of 2026-12-18, the lead's nudge 287): not a line of
+# normal play outside the director's station. A world with no ship of the player's (`ship:
+# none`, package 82) keeps it, the observer's only way aboard a ship; a trial's or a test's run
+# gives it back with the drivers' switch `--follow` (`Driver(follow=True)`,
+# `Console(follow=True)`). Refused in the game's words, naming no ship.
+FOLLOW_REFUSED = (
+    "'follow' is not a line of play: the readings, the log and the prompt stay with your "
+    "own person (the director's station follows a ship; a trial's run gives it with --follow)."
+)
+
+
+def follow_allowed(world: Any, switched_on: bool) -> bool:
+    """Whether the drivers' `follow` is taken: the switch given, or a world observed."""
+    return bool(switched_on) or bool(getattr(world, "observed", False))
+
+
 def ship_drawing(world: Any) -> dict[str, Any] | None:
     """The drawing of the hull the drivers follow (package 109; the owner's play of
     2026-11-12, note 6: the page drew his first ship's rig with the state of the one he was
@@ -232,6 +248,10 @@ def save_path(line: str) -> str | None:
     return " ".join(words[1:]).strip().strip("\"'")
 
 
+def _refuse_follow(_words: str) -> Event:
+    raise ValueError(FOLLOW_REFUSED)
+
+
 class Driver:
     """Hold, go, compression and tick, around one world, with a lock.
 
@@ -247,8 +267,11 @@ class Driver:
         lockstep: bool = False,
         ease_on_station: bool = False,
         free_running: bool = False,
+        follow: bool = False,
     ):
         self.world = world
+        # `--follow`: the drivers' `follow` given back for a trial or a test (nudge 287)
+        self.follow_on = bool(follow)
         self.compression = clamp_compression(compression)
         self.world.compression = self.compression
         self.lockstep = lockstep
@@ -315,8 +338,22 @@ class Driver:
                 self._listeners.remove(fn)
 
     def _emit(self, message: dict[str, Any]) -> None:
+        message = self.served(message)
         for fn in list(self._listeners):
             fn(message)
+
+    def served(self, message: dict[str, Any]) -> dict[str, Any]:
+        """A message as a page is served it (carried fault 127; the lead's nudge 253): each
+        vessel named by her key to the hull the World follows, a log line's at its own tick
+        (`api.sail_keys`); the game's own log and the director keep her id."""
+        kind = message.get("type")
+        if kind == "event":
+            e = message["event"]
+            return {**message, "event": sail_keys.served(self.world, e, e.get("tick"))}
+        if kind == "rollup":
+            r = message["rollup"]
+            return {**message, "rollup": sail_keys.served(self.world, r, r.get("tick"))}
+        return message
 
     def _on_event(self, e: Event) -> None:
         if (
@@ -401,8 +438,11 @@ class Driver:
         return out
 
     def follow(self, words: str) -> None:
-        """`follow <ship>`: the drivers' centre to her hull (package 84, step 10)."""
+        """`follow <ship>`: the drivers' centre to her hull (package 84, step 10); out of
+        normal play (`follow_allowed`), refused as a ValueError in the game's words."""
         with self.lock:
+            if not follow_allowed(self.world, self.follow_on):
+                raise ValueError(FOLLOW_REFUSED)
             self.world.follow(words)
             self._follow_log()
             self.emit_snapshot()
@@ -438,7 +478,7 @@ class Driver:
             if self.desk is not None:
                 snap["agents"] = self.desk.stations()
             snap["driver"] = self.state()
-            return snap
+            return sail_keys.served(self.world, snap)  # each vessel by her key (fault 127)
 
     def emit_snapshot(self) -> None:
         self._ticks_since_snapshot = 0
@@ -561,7 +601,9 @@ class Driver:
         """The last `n` lines of the store as the client shows them now: rolled up at the
         driver's compression, the hour still open left for the live view to close."""
         return [
-            x.to_dict() if isinstance(x, Rollup) else event_dict(x)
+            self.served({"type": "rollup", "rollup": x.to_dict()})["rollup"]
+            if isinstance(x, Rollup)
+            else self.served({"type": "event", "event": event_dict(x)})["event"]
             for x in rolled(
                 [
                     knowledge.as_the_owner_sees(e)
@@ -628,12 +670,25 @@ class Driver:
                     self.emit_snapshot()
                 return e
             seat = getattr(self.world, "player_seat", None)
+            # at the door (carried fault 127): a sail's key taken into her name or the lookout's
+            # words; her id, or a name the deck has not had, refused to the asker alone where the
+            # order takes a sail's name (`door_order`)
+            active = seat is not None and not seat.agent.released
+            actor = seat.order_actor if active else "captain"
+            given, guess = sail_keys.door_order(self.world, text, actor)
+            if guess is not None:
+                # in the game's own words, actor and data, then the snapshot, as its refusal
+                told = sail_keys.refused(self.world, text, guess, actor)
+                self._emit({"type": "event", "event": event_dict(told)})
+                if not self._ease_for_station():
+                    self.emit_snapshot()
+                return told
             if seat is not None and not seat.agent.released:
                 # the player's seat at a station (package 40): the line is the owner's
                 # where it is his, the seat's otherwise, judged by its authority
-                e = seat.route(text)
+                e = seat.route(given)
             else:
-                e = self.world.submit(text)
+                e = self.world.submit(given)
             self._follow_log()  # `go to the boat` moves the followed hull with the order
             if e is not None and e.kind in UNLOGGED_KINDS:
                 # an answer for the player who asked and not a line of the log (package
@@ -665,6 +720,8 @@ class Driver:
         head = words[0].lower()
         if head == "follow" and len(words) > 1:
             move, arg = self.world.follow, " ".join(words[1:])
+            if not follow_allowed(self.world, self.follow_on):
+                move = _refuse_follow
         elif (
             head == "look"
             and len(words) > 2
@@ -1052,7 +1109,9 @@ def agent_routes(lock: Any, world: Callable[[], World], **desk_options: Any) -> 
     @router.get("/api/agents")
     def api_agents() -> JSONResponse:
         with lock:
-            return JSONResponse({"stations": desk.stations()})
+            # each vessel by her key, the rows of another hull's stations too (nudge 287, (a))
+            rows = sail_keys.served(desk.world(), desk.stations())
+            return JSONResponse({"stations": rows})
 
     @router.post("/api/agents/{station}")
     def api_station(station: str, body: dict[str, Any]) -> JSONResponse:
@@ -1538,7 +1597,10 @@ def create_app(
                 if (not for_the_record(e) or knowledge.owners_world_order(e)) and driver.hears(e)
             ]
             events = events[-max(1, min(limit, 5000)) :]
-            return JSONResponse([event_dict(e) for e in events])
+            # each vessel by her key (carried fault 127)
+            return JSONResponse(
+                [driver.served({"type": "event", "event": event_dict(e)})["event"] for e in events]
+            )
 
     @app.get("/api/director/log")
     def api_director_log() -> JSONResponse:
@@ -1573,7 +1635,8 @@ def create_app(
         text = str(body.get("text") or "").strip()
         if not text:
             raise HTTPException(status_code=400, detail="An order needs some words.")
-        return JSONResponse(event_dict(driver.submit(text)))
+        answer = {"type": "event", "event": event_dict(driver.submit(text))}
+        return JSONResponse(driver.served(answer)["event"])  # as on the socket: by her key
 
     @app.post("/api/driver")
     def api_driver(body: dict[str, Any]) -> JSONResponse:
@@ -1595,6 +1658,8 @@ def create_app(
             elif action == "ease_on_station":  # the instruments' option (package 33d)
                 driver.set_ease_on_station(switched_on(value))
             elif action == "follow":  # the drivers follow a hull (package 84, step 10)
+                if not follow_allowed(driver.world, driver.follow_on):
+                    raise HTTPException(status_code=403, detail=FOLLOW_REFUSED)
                 try:
                     driver.follow(str(value or ""))
                 except ValueError as e:
@@ -1608,13 +1673,22 @@ def create_app(
                 raise HTTPException(
                     status_code=400,
                     detail=(
-                        "Say hold, go, speed N, tick N, standing_orders BOOK, save NAME, "
-                        "follow SHIP, look_at WHERE or ease_on_station on|off to the driver."
+                        "Say hold, go, speed N, tick N, standing_orders BOOK, save NAME or "
+                        "ease_on_station on|off to the driver"
+                        + (
+                            "; follow SHIP or look_at WHERE."
+                            if follow_allowed(driver.world, driver.follow_on)
+                            else "."
+                        )
                     ),
                 )
         except (TypeError, ValueError):
             raise HTTPException(status_code=400, detail=f"'{value}' is not a number.") from None
-        return JSONResponse(driver.state())
+        with driver.lock:
+            # each vessel by her key, as the snapshot's (the lead's nudge 300: a sample open on
+            # another hull named her by her id here alone)
+            state = sail_keys.served(driver.world, driver.state())
+        return JSONResponse(state)
 
     @app.websocket("/ws")
     async def ws(websocket: WebSocket) -> None:
@@ -1777,6 +1851,11 @@ def server_parser(description: str = "FreeSail local server") -> argparse.Argume
         help="ease the clock to 1x whenever a station is sampled or speaks (package 33d)",
     )
     ap.add_argument(
+        "--follow",
+        action="store_true",
+        help="give the drivers' `follow <ship>` back, for a trial or a test (out of play)",
+    )
+    ap.add_argument(
         "--consent-records",
         help="where the consent records are read and written (default docs/agents/consent)",
     )
@@ -1925,6 +2004,7 @@ def main(argv: list[str] | None = None) -> int:
         lockstep=args.lockstep,
         ease_on_station=args.ease_on_station,
         free_running=args.free_running,
+        follow=args.follow,
     )
     app = create_app(
         driver,

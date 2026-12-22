@@ -104,6 +104,10 @@ FAULT_ROWS: frozenset[tuple[str, str]] = frozenset()
 
 REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.agents.seat", "'player_seat'"): (WORLD, "wardroom"),
+    ("freesail.api.sail_keys", "ORDER_ACTOR"): (
+        GONE,
+        "api.sail_keys _as_the_giver takes it out in its finally, the order read at the door",
+    ),
     ("freesail.api.session", "'crew'"): (WORLD, "plugs"),
     ("freesail.api.session", "'on_world'"): (
         GONE,
@@ -144,10 +148,6 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.core.world", "'water'"): (WORLD, "boarding"),
     ("freesail.core.world", "'water_depth_m'"): (WORLD, "boarding"),
     ("freesail.core.world", "ORDER_ACTOR"): (
-        GONE,
-        "core.world World._submit_awake takes it out in its finally, the order carried out",
-    ),
-    ("freesail.core.world", "ORDER_BY_STATION"): (
         GONE,
         "core.world World._submit_awake takes it out in its finally, the order carried out",
     ),

@@ -47195,3 +47195,19 @@ These are for the lead's reader to pass.
 - **Carried, the remainder of fault 135** (report, section 10): a far body lying in her port, bound for it, whose brain sets her departure to it. Both roads were tried and failed: one less safe than the trunk, one unmaking the take-up tests' world.
 - **No pinned day or passage moved.**
 
+## Package 135, the sails' keys: a captain's challenge names no stranger (2026-12-22)
+
+A game captain who makes the private signal to a stranger of his own accord gave the order with her
+true name in it, and the log told it before anybody aboard had had it. The order names no ship now,
+and the ship he means goes with it unsaid. One pin of the suite holds such a line:
+
+| test | before | after |
+|---|---|---|
+| `tests/test_captain_trials.py`, the station stranger | 819 lines; 77e6037f2107c3f8 | 819 lines; a2cb7fe8314d8572 |
+
+The two logs were laid side by side, line by line: 818 lines are the same, and one differs, at tick
+9,720. "By the captain, chasing: showing the private signal to palinure (a strange sail within
+signal distance)." is now "By the captain, chasing: showing the private signal (a strange sail
+within signal distance).", and the order in its data the same. Her place at the end is the same to
+the last figure (48.214147161, -5.674171895). Of the other days, six hours each of the naval cruise
+and of the merchant brig have no such line and are unmoved; the encounter has one, at tick 300.
