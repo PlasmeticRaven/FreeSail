@@ -627,3 +627,17 @@ On the tab, and in the download's notice in the same words but for the short for
 **What I found on the way:** I read the UK Hydrographic Office's own terms today (https://copyright.ukho.gov.uk/). They grant no reuse "without our written permission", even of what others publish under its licence. They also offer a **free licence, to be applied for, for uses that are neither navigational nor commercial.** The list's row and the note say so. Applying for it would be the owner's to do, if ever; nothing waits on it.
 
 **The question: shall a player be told whose levels they are?** The tab and the notice now name only eOceanic for the levels of Falmouth, Plymouth and St Mary's. I'd have them say "the mean sea levels of Falmouth, Plymouth and St Mary's, which its pages credit to the UK Hydrographic Office", since the owner's rule is to cite the source. **If I have no answer when I push the follow-up, it goes without those words.**
+
+## 2026-12-22, after nudge 359: the new hash is in hand; two sentences a player would read, for the lead to pass
+
+The must, the four shoulds and the mays are being built on `b1979b67` as one hash. The list's test, now that it is held file by file, found two things the credits don't say.
+
+**1. The UK Hydrographic Office stands behind eOceanic's seven streams too, not only the three levels.** Each of those streams' entries says so in its own words: "eoceanic, from NP255" (or NP250, or NP257), which are the Admiralty's tidal stream atlases. The list's row will say it in any case. For the tab and the notice, I'd put a second half to the line you ruled:
+
+> The levels of the sea at Falmouth, Plymouth and St Mary's are read from eOceanic, which credits them to the UK Hydrographic Office; its seven streams come from that office's tidal stream atlases.
+
+**2. Two listed sources are named nowhere to a player,** and their terms ask to be: EPSG, which you left to me, and the Armorique park. With this every source on the list is named on the tab, and the test needs no exception:
+
+> Two more are named here as their terms ask: the Parc naturel régional d'Armorique, whose report of 2014 gives the stream of the Rade de Brest; and the EPSG Dataset, owned by the International Association of Oil and Gas Producers (IOGP), which gives how far Portugal's chart datum lies below the Cascais datum.
+
+**My pick is yes to both.** If I have no answer when the hash is ready to push, the first goes with your line as you ruled it, and the second with EPSG's half alone.
