@@ -2587,8 +2587,10 @@ trimmed, and the heights rebuilt on the new mask. Nothing of 2b-ii is built.
   highest tide and a decimetre (the build's floor), after the patches and before the
   distance field. The heights layer then holds the ground. The manifest lists the file and
   the cells (`ground:`), and the ground files enter the build's hash.
-- **The rebuild.** channel-west, through the builder, from the cached EMODnet and GEBCO
-  fetches. `save_tile` now writes a tile only when its arrays differ: the old tiles were
+- **The rebuild.** channel-west, through the builder, from its three fetches (EMODnet's mean and
+  greatest elevation, GEBCO's grid) downloaded again on 18 December 2026. The manifest gives that
+  date and the new files' checksums: the files differ from October's and November's, their values do
+  not (the dry rebuild below). `save_tile` now writes a tile only when its arrays differ: the old tiles were
   written by numpy's own `savez` (zip version 45), so a rebuild could not reproduce them
   byte for byte, though it reproduced their values exactly. A dry rebuild before any
   change left all 2,547 tiles byte-identical.
@@ -2606,7 +2608,7 @@ trimmed, and the heights rebuilt on the new mask. Nothing of 2b-ii is built.
 | brest-chateau | the château and its rock | 1,674 | 0 | 1,674 | 37.1 m |
 | brest-naval-port-trim | Recouvrance's hillside and the plateau over Laninon (79 left water) | 11,878 | | 11,878 | 103.1 m |
 | brest-quays-trim | the château's rock under the commercial port's polygon (260 of the sheds left water) | 1,154 | | 1,154 | 49.7 m |
-| crow-bar-trim | the islands' ground either side of Crow Bar (none left water) | 336 | | 336 | 40.2 m |
+| crow-bar-trim | the islands' ground beside Crow Bar, all on one side of it (none left water) | 336 | | 336 | 40.2 m |
 | **all** | | | | **20,621** | |
 
 **The water beyond the ruled counts** is the 0.0 m cells, which step 3's guard (Should 4)
@@ -2744,24 +2746,46 @@ asked "Shall the chart session move Brest's mooring into the Penfeld as proposed
   river's mouth on the castle's west side. The castle stands on the east bank, and the
   Penfeld runs in north past its west wall to the arsenal. The file says so in its own
   words; the mooring's name is unchanged, as it now agrees with its point.
-- **The water**: the chart's 7.6 m at its datum there, about four fathoms
-  (`depth_fathoms: 4`), and nearly five at the game's low water of mean springs (1.34 m over
-  the datum; 1805's lowest 0.95 m). The old six fathoms was a judgement, and the file says
-  so.
-- **What a player is served differently: where a ship is berthed at Brest.** Brest's mooring
-  has no deep-draught limit, so every ship sent to moor there lies at the new point. Under
-  her keel:
+- **The water is a hole, and carried fault 134 stands** (corrected 21 December, from the first
+  reader's measure and mine after it; this section said "hours aground in 1805: 0" and "2.5 m under
+  her keel", both read at the one point). The 7.6 m at the datum is one block of 49 cells, 108 m by
+  72 m, and all the river round it is shoaler. The least water on the way in from the Bay is **1.0 m**
+  at the datum on 2b-i's chart. On step 4's, whose fill is raised, the river **dries 3.1 m**
+  (48.3815 N 4.4959 W), and the pool is the same.
+- **Lying on the point, a long hull has an end over the bank.** The headings, with their opposites,
+  on which she touches at low water of mean springs (1.34 m over the datum):
 
-  | ship (draught) | at low water of mean springs | at 1805's lowest | hours aground in 1805 |
+  | ship (length, draught) | under her at the point | 2b-i's chart | step 4's chart |
   |---|---|---|---|
-  | the frigate (4.6 m) | 4.34 m | 3.95 m | 0 |
-  | the 74 (6.46 m) | 2.48 m | 2.09 m | 0 |
-  | the three-decker (7.94 m) | 1.00 m | 0.61 m | 0 |
+  | smack, lugger, cutter, schooner, brig, corvette (12 to 35 m; 1.9 to 3.8 m) | 5.2 to 7.0 m | none | none |
+  | the frigate (41.8 m; 4.60 m) | 4.34 m | none (085 to 095 at 1805's lowest) | 065 to 115 |
+  | the 74 (51.2 m; 6.46 m) | 2.48 m | 050 to 130 | 045 to 135 |
+  | the three-decker (61.3 m; 7.94 m) | 1.00 m | 035 to 145 | 035 to 145 |
 
-  At the old point every ship lay on land.
-- **The audit**: f-dry is gone, and so is the known f-depth entry for Brest's mooring (the
-  grid holds the file's depth there now). Its known-list entry is taken out, and the full
-  sweep is the known list exactly. This also takes Brest's mooring out of fault 134's list.
+- **At a single anchor no hull lies there, on either chart.** The game's 27 fathoms of cable carry her
+  clear of the pool, and the castle's bank is 56 m to the eastward. In twelve knots from the
+  south-west, for fourteen hours from 14 June 1805, the smack, the lugger, the cutter, the frigate and
+  the 74 each touched the pool's rim or that bank inside two minutes, struck 10 to 22 times, and lay
+  aground for 819 to 837 minutes of the 840. A ship lay in the Penfeld made fast ahead and astern, which the game does
+  not yet do.
+- **What the file says now** (`data/ports/brest.yaml`). The point stays (the lead's ruling of 21
+  December, 23:49) and the four fathoms stay as the pool's. The comment says what the pool is and
+  what lies round it, and `deep_draught_ft: 6` sends a ship that draws more to the Bay. The six feet
+  come from both charts:
+  - On 2b-i's it is the metre in the river, with 1.34 m of tide over it and half a metre to spare.
+  - On step 4's, a vessel of six feet crosses the bank with half a metre to spare on nine high waters
+    in ten of 1805, one of nine feet on half of them, the frigate on none.
+  - No engine code reads the limit yet (`Port.mooring_for` has no caller), so no day moves for it.
+- **What a player is served differently**: nothing shipped puts a ship on this point. A player who
+  takes one there finds the hole.
+- **The cure is step 2b-ii's.** Bellin's chart of 1773 has soundings in the river: 1½ brasses at its
+  mouth under the castle, then 3, 3 and 3 up to the arsenal, with 3¼ and 4 outside. The river is to be
+  cut from the Bay to the arsenal, each piece at its own sounding, as the road of Aix was.
+- **The audit**: f-dry is gone. The known f-depth entry is out too, because the grid holds the file's
+  depth at the point and the known list may carry only what the sweep finds. The audit reads the point
+  alone and cannot see a hole. A note stands in the entry's place in `tools/audit_chart_known.yaml`,
+  and **Brest's mooring stays on fault 134's list** until 2b-ii. The old point (the paragraph above)
+  held 1.38 m at the datum before this step.
 
 **The pinned days that move, old beside new.** Each is traced, and each pin is re-recorded
 with the old value beside the new, measured on the trunk 76c976ea (package 134's pilot's
@@ -2774,8 +2798,22 @@ let-go among it) and on that trunk with 2b-i merged:
 | gate 6a, the schooner on an intent (constants; truth 77) | the castle is raised off the Goulet on another bearing; her fixes, and so her track, part there. She anchors a tick sooner and is brought up three sooner, 60 m on (48.326109 N 4.706457 W for 48.325934 N 4.705702 W). 35 lines out and 35 in, of 2,111. | anchored [57, 110305] → [57, 110304]; brought up 111238 → 111235; digest bf2abd9170d3c4b6 → 3e72dacc25572720 |
 | truth 78, the fake captain's merchant passage | the merchant passage's line | lines 3,163 → 3,164 (the merchant's and twelve); digest 9753920965f6a76c → e08023b637e9a610 |
 
-No pinned day moves for Brest's mooring: the gate passes whole but for the brig, and every
-moved line above is a sighting of one of the two features, or follows from one.
+No pinned day moves for Brest's mooring: the gate passes whole, the brig's test in Carrick Road
+with it (below), and every moved line above is a sighting of one of the two features, or follows
+from one.
+
+**The shipped days with the world's business in them, which no pin holds** (the first reader's second
+must). Every shipped scenario of the region with `business: on`, nine of them, sailed for twelve hours at
+seed 7 on the tree before this step (155cc207) and on it. A list, not a pin. Four part and five are the
+same to the digest:
+
+| scenario | lines, old → new | digest, old → new | where it parts, and what moves |
+|---|---|---|---|
+| dispatches-falmouth | 971 → 910 | e405516b11fe7e13 → a4e48420c9943229 | tick 1260, words; at 2400 **the player's own ship sails otherwise**. Pendennis Point is land now: the captain, beating out, has it five cables ahead and puts her about, where he shaped a new course for land at eight. She is up to 4.4 km from her old track, and lets go in the Sound at 30524 for 32052, 420 m from the old place |
+| merchant-schooner-plymouth | 138 → 140 | 2a2ed53a754a971a → 6ea56010b0079c04 | tick 12600. The Sao Pedro (`business-2`) takes her bearings on Drake's Island at its new place from tick 3600, and is up to 867 m off her old track at 21000; `business-3` up to 155 m at 24000. The player's ship does not move |
+| merchant-ship | 164 → 164 | 354561ba668f456f → 74ea8f47faf544d9 | tick 0: the lookout names the land about Pendennis Point, eight cables. Two lines out and two in; no vessel moves |
+| prize-home | 861 → 862 | f9b2dc00bce5a5ac → 18203042a81b7d8b | tick 27540: the lookout calls land ahead. One line out and two in; no vessel moves |
+| lugger-roscoff, merchant-brig, merchant-cutter, smack-falmouth, the-channel-observed | 115, 120, 117, 132, 41 | the same | nothing |
 
 **Windows' pins** (the lead's question of 2026-12-21, 22:10). One test may turn red on Windows
 alone, and none other is expected to:
@@ -3380,6 +3418,47 @@ Each block: the trunk's lines (−), then 2b-i's (+), as `tick` · actor · kind
 
 ```
 
+### What the second reading found (the data; the lead's 2026-12-22, 00:03), and where each is cured
+
+The reader worked all 20,621 cells and 75 heights tiles again and found the counts, the checksums, the
+build's hash and the four marks right. These are the exceptions. **Each stands in this step as built and
+is cured in step 2b-ii's rebuild.**
+
+- **A quay apron at Brest made land as "the château and its rock"**: 48.3795 to 48.3812 N, 4.4940 to
+  4.4895 W, 275 of the entry's 1,674 cells, 4.4 hectares. It was water 1.1 to 8.0 m deep and is held a
+  median 3.1 m over the highest tide. It ends in a straight line where the polygon of the commercial
+  port's quays begins. `body` in `tools/marks_ground.py` has no test against quays; only `trim` has.
+  Bellin 1773 has the castle's bastions standing in the water there, with 1½ and 3¼ brasses at their foot
+  and 1 to 4 to the eastward, so the apron goes back to water: the quays' polygon is to be carried west.
+- **An islet of nine cells alone in the naval port's water**, 48.3791 to 48.3792 N, 4.5016 to 4.5010 W,
+  in `brest-naval-port-trim` (11,869 cells and these 9). It was 6.5 m of water and stands 15.5 to 17.9 m
+  above the datum: a building on made ground, which the rule's own words refuse. The rule asks for high
+  ground outside the polygon in the model and never that the chart has land there. It is to ask that.
+- **Falmouth docks' ground raised from water under Pendennis's entry**: about 50.1510 to 50.1530 N,
+  5.0505 to 5.0473 W, 234 cells, 3.6 hectares, water 2.2 to 6.0 m deep before. The eighty-four samples
+  left for 2b-ii (above) are heights; that water was made land there was not said, and is said here. It
+  is cured with the docks of step 4's known faults.
+- **Water shut in by a body.** Hugh Town's new isthmus encloses a pool of 43 cells to 2.6 m deep (49.9152
+  to 49.9156 N, 6.3145 to 6.3127 W); there is one cell at 49.9145 N 6.3152 W (2.5 m) and there are three at
+  48.3804 N 4.4917 W (5.4 m). Water wholly enclosed by a mark's body becomes its ground.
+- **Two castles' marks do not stand on their castles.** The Star Castle's feature is at 49.9125 N 6.3225 W,
+  340 m south-west of the castle (49.9153 N 6.3206 W, carried fault 122's own place). Pendennis Castle's
+  is at 50.14631 N 5.04966 W, 230 m south-west of the keep (50.1472 N 5.0468 W), where the ground holds
+  58.0 m and not 23.8. This step moved the two marks that stood in the water or across it and did not ask
+  the same of these two, whose ground was right. That was an oversight. They move in 2b-ii, with every day
+  that moves for them.
+- **No test catches open channel raised to dry.** One cell, or a block of six by six, made land in the
+  middle of Plymouth Sound passed every test of the chart. 2b-ii brings a count of each harbour's land
+  cells and a fresh trace of its coast, each of which must fail on the reader's three plants.
+- **At level 2 all four marks are still water** (Drake's Island 7.1 m, Pendennis and the Garrison 5.4 and
+  6.8 m, Brest 1.0 m). Play reads level 3 first, so play is right. A window of the heights at level 2 over
+  the marks has 218 land cells, 209 of them with no height. Nothing calls that window yet; the view's
+  builder should know it.
+- **A second derivation gives the same cells.** `tools/marks_ground.py` was run again on this step's own
+  tree on 22 December: the ground file came out the same byte for byte, in 23 seconds.
+- **`height_m`** 20, 40 and 40 for Drake's Island, the Garrison and Brest are the roofs of 7-1000's bands
+  and a judgement. The features file is to say so with 2b-ii.
+
 ## Step 4: the sheets' soundings to the datum, GEBCO's fill raised, two tracks re-laid (the lead's rulings of 2026-12-18, 23:07 and 23:18, of 2026-12-19, 00:11 and 00:23, and of 2026-12-21, 20:45)
 
 Built on 2b-i's tree. Measured old (2b-i) beside new with the trunk merged at dc820c27; every
@@ -3420,6 +3499,9 @@ figure below is measured on those two trees unless it says otherwise. The trunk 
   (i) reads every heights tile whole against the manifest's bytes and SHA-256 (7-1009).
 - **Rebuilt:** channel-west, channel-mid, Biscay north, Portugal and the Strait from their
   sources, then channel-west's seven heights pieces on the new land.
+- **The manifest's `build_hash` is the last build's** (a6e031beefae5a3b). The sheets' notes and the ground
+  file's words were set right after it, so the hash worked from the files today differs. No cell, line or
+  height depends on those words. 2b-ii's rebuild writes it anew.
 
 ### What the rebuild changed
 
@@ -3702,6 +3784,21 @@ three on both trees, and gate 5c's two, 6a and truth 78 give the same lines as o
 | gate 6a | 3e72dacc25572720 → 094193e883b0482b |
 | truth 78 | e08023b637e9a610 → 980527cb4bac10ae |
 
+**The shipped days with the world's business in them**, sailed as 2b-i's section has them (twelve hours at
+seed 7), on 2b-i's tree and on this step's. No pin holds them. Seven part, and in one of the seven the
+player's own ship moves:
+
+| scenario | lines, 2b-i → step 4 | digest, 2b-i → step 4 | what moves |
+|---|---|---|---|
+| lugger-roscoff | 115 → 116 | f67bce577b83e8b3 → f5b09ffd3df4852d | tick 0, the lookout's bearing of the Isle of Bas. The player's ship up to 101 m off her old track, 13 m at the end; `business-1` 10 km at the end of the day |
+| merchant-schooner-plymouth | 140 → 138 | 6ea56010b0079c04 → 1ac1722bb96140c9 | tick 10080, a stranger's tack. `business-15` up to 5.8 km, `business-3` 3.7 km; the player's ship under a metre |
+| prize-home | 862 → 862 | 18203042a81b7d8b → 05a31cbbf83a0bed | tick 27660, the pilot warns of one fathom where he said two. `business-1` up to 2.6 km, `business-24` 2.3 km |
+| merchant-cutter | 117 → 117 | bc1319d76f7b27d1 → d27b355030f0efb5 | no word of the log. The Hirondelle 11 km off by the end; `business-14`, gone by 39000 before, still at sea |
+| merchant-ship | 164 → 164 | 74ea8f47faf544d9 → 2e2be1761eebdb28 | no word. `business-20` up to 5.0 km, `business-22` 2.2 km |
+| merchant-brig | 120 → 120 | e99ac8e076dae11b → be0aa0571a55ac0f | no word. `business-15` up to 322 m, the Hirondelle 281 m |
+| dispatches-falmouth | 910 → 910 | a4e48420c9943229 → a153519fedeac912 | no word and no vessel; figures in a sighting alone |
+| smack-falmouth, the-channel-observed | 132, 41 | the same | nothing |
+
 ### Windows: what is expected red there alone, and why (the lead's question of 2026-12-21, 22:10)
 
 **Expected red, one test:**
@@ -3872,6 +3969,55 @@ stays on it and reads better, the brig −3.11 → −0.87 m: the mark is shoale
 her cable is shorter and her circle smaller (103 → 96 m), and it no longer reaches the shore 103 m
 off. Every other port reads the same old and new.
 
+### Known faults of this step: waters cut from the sea, and later ground come up
+
+Found on 21 December, after the slow tests, and sent to the lead at 23:51. His ruling of 22 December,
+00:00: the step goes in as it stands with these written, step 2b-ii opens the waters and takes the
+ground back to water before anything else, and **no build goes to the owner with this step and without
+those two works**. No port's track, trader, test or pinned day goes into any of the waters below.
+
+**Waters shut off, or nearly, by the raise.** GEBCO's fill is the bed wherever EMODnet is silent, and a
+river's narrows are where it is silent. The sill is the least water on the best way in from the open sea,
+at the datum; "dries" is above it.
+
+| water | the sill before | the sill after | where, after | the tide there, lowest to highest |
+|---|---|---|---|---|
+| the Penfeld, to Brest's mooring | 1.0 m | **dries 3.1 m** | 48.3815 N 4.4959 W | 0.9 to 7.4 m |
+| the Truro river, to King Harry reach | 0.3 m | **dries 1.6 m** | 50.2115 N 5.0270 W | 0.7 to 5.8 m |
+| the Percuil, above St Mawes | 1.7 m | **dries 0.9 m** | 50.1563 N 5.0041 W | 0.7 to 5.8 m |
+| the Aulne, above Landévennec | 0.7 m | **dries 0.9 m** | 48.2587 N 4.2213 W | 1.1 to 7.4 m |
+| the Dart, above Dartmouth, on the western Channel's chart alone | 1.2 m | **dries 2.0 m** | 50.3513 N 3.5737 W | 0.8 to 5.6 m |
+| the Penryn river | 3.8 m | 0.6 m | 50.1633 N 5.0770 W | 0.7 to 5.8 m |
+| Old Grimsby, Scilly | 2.2 m | 0.2 m | 49.9613 N 6.3191 W | |
+
+On the whole chart (`atlantic-east`) the Dart is joined, at 1.1 m before and after: there
+channel-mid's own Dart stands, whose fill was raised long since. The scenarios of this region load
+channel-west alone.
+
+Two small pieces besides are cut on the chart's coarser level, of 26 cells at 48.3413 N 4.2979 W and 23
+cells at 48.8188 N 3.4312 W, each by 0.1 to 0.2 m. The naval port of Brest behind its modern moles is
+cut too, and is a later work. Three waters of the lead's list of 17 December were shut at the datum
+**before** this step, and are shut now: the Lynher (dries 5.7 m, unmoved), the Laira (6.8 m) and Sutton
+Pool (4.8 m), the last two by more than 8 m now. They are 2b-ii's as well.
+
+**Ground made after 1805 that came up with the land**, in cells of 15 m by 10 now above the datum:
+
+| place | cells |
+|---|---|
+| Falmouth docks | 692 |
+| the Royal William Yard, Stonehouse | 732 |
+| the Cattewater's east side | 997 |
+| the Bloscon terminal, Roscoff | 722 |
+| round Île Longue, outside Bellin's outline | 3,870, of them 2,082 over the highest tide |
+| Laninon and the naval port, a box | 1,996 |
+| the commercial port of Brest to the Moulin Blanc, a box | 6,116, part of it old shore, not yet sorted |
+
+**Why it was missed.** I read the depth of every road, berth, mark and track, old beside new, and each
+was sound. I never asked whether a water still joined the sea, because no point the game uses lies up
+these rivers. The slow tests could not say it either, since no ship sails there. The measure that finds it
+is a different one: from each named water, the least depth on the best way to the sea, before and after.
+It takes a quarter of a minute a harbour, and 2b-ii holds it as a truth.
+
 ### Carried, not mended here
 
 - **Fault 152** (the lead's 23:55 and 00:11): a ship placed, or bound, by a name that is
@@ -3989,10 +4135,15 @@ of the land as raised: its bearing, its distance, or the minute it is called.
   `long-passage-fake`.
 - In four a line or two of the lookout's change and nothing else: `anchor-tideway-rules`,
   `casualty-spar-rules`, `chased-rules`, `chased-fake`.
-- In four she sails otherwise from there: `anchor-tideway-fake`, `gale-sea-room-rules`, and these two,
-  which end otherwise:
-  - `casualty-spar-fake` tacks two minutes sooner off Black Head (43560 for 43680). Three hours and
-    three quarters later, ten minutes before her limit, she strikes the Stags, a charted ledge off the
-    Lizard whose mark and water step 4 leaves as they were. Before, she ended in 84 m, four miles off.
-  - `errand-rules` goes about a minute sooner off Black Head (7081 for 7141), and in Scilly on the
-    second day touches once for twice.
+- In four she sails otherwise from there: `anchor-tideway-fake`, `gale-sea-room-rules`, and the two of
+  the next paragraph, which end otherwise.
+
+**For the trials' package: two situations that end otherwise.** Findings, not the chart's to mend (the
+lead's ruling of 2026-12-21, 23:44). Neither moves a pin.
+- **`casualty-spar-fake`** strikes a rock where she struck none. She tacks off Black Head at tick 43560
+  (43680 before), and at **tick 57001** strikes the Stags, a charted ledge off the Lizard, at
+  **49.94908 N 5.20725 W**, ten minutes before her limit of 57600. Step 4 leaves the ledge's mark and
+  water as they were. Before, she ended in 84 m, four miles off, and never touched.
+- **`errand-rules`** touches once for twice. She goes about off Black Head at tick 7081 (7141 before), and
+  in Scilly on the second day touches at **tick 126075, 49.92186 N 6.30849 W**. Before, she touched at
+  tick 125494, 49.92383 N 6.31168 W, and again at 127752.

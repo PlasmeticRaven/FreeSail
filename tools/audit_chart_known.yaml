@@ -335,6 +335,10 @@ known:
   reason: 'no stream area of the world''s over Madeira''s water: no pilot''s rate was read'
   owner: package 39e
   most: 1733
+# Brest's mooring stood here (f-depth:brest:mooring, package 35's) until package 147's step 2b-i moved
+# it into the Penfeld. The audit no longer finds it, and it is NOT mended: it reads the depth at the
+# point alone, and the point is a pool of 7.6 m, 108 by 72 m, in a river that dries 3.1 m round it.
+# Owned: carried fault 134, package 147's step 2b-ii, which gives the river its water from Bellin 1773.
 - key: f-depth:gaeta:anchorage
   place: 41°13.2′N 13°35.3′E
   reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding

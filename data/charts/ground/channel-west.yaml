@@ -28,7 +28,8 @@ bodies:
   seed: [50.14631, -5.04966]
   clip: {west: -5.0505}
   why: the headland east of 5.0505 W alone (the lead, 21:24); the waterfront west of it, whose edge is
-    the later docks' ground, is 2b-ii's
+    the later docks' ground, is 2b-ii's. The entry HOLDS MADE GROUND, 234 cells north of about 50.1510 N,
+    water 2 to 6 m deep before it and the docks' since 1858, to go back to water in 2b-ii
   runs:
   - [1009033, 1259686, 1259691]
   - [1009034, 1259684, 1259694]

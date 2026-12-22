@@ -36,10 +36,17 @@ mooring:
   # 4.4935 W, which lay east of the castle on its own rock, now land.
   lat_deg: 48.3848
   lon_deg: -4.4961
-  # The chart's 7.6 m at its datum at this point, about four fathoms; nearly five at the
-  # game's low water of mean springs (1.34 m over the datum). The old six fathoms was a
-  # judgement. A 74 has 2.5 m under her keel at that low water, a frigate 4.3 m.
+  # What the chart holds here is a pool, not a river (carried fault 134): 7.6 m at the datum, about
+  # four fathoms, over 108 by 72 m, and round it the river's bed, which dries 3.1 m. The castle's
+  # bank is 56 m to the eastward. A vessel riding to a single anchor here takes the ground, whatever
+  # she draws; made fast ahead and astern, a frigate keeps 4.3 m under her at the low water of mean
+  # springs (1.34 m over the datum) and a 74 has 2.5 m, but both her ends touch the bank unless she
+  # lies nearly north and south. The old six fathoms was a judgement.
+  # Bellin 1773 has 1½ brasses at the river's mouth and 3 above it, up to the arsenal: the chart is
+  # to be given that water (package 147, step 2b-ii).
   depth_fathoms: 4
+  deep_draught_ft: 6  # judgement, till then: six feet cross the bank with half a metre to spare on nine
+  # high waters in ten of 1805, nine feet on half of them, a frigate on none; a ship lies in the Bay
   bottom: mud
 shore:
   feature: brest-town

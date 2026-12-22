@@ -37,16 +37,16 @@ reads the manifest against it.
 ## The named heights the heights layer is checked against (package 147, 2b-i)
 
 Not built into anything: figures read by hand into the truths of `tests/test_heights.py`
-(7-975's heads, 7-986's thirty-one, 7-984's marks), each a surveyed height a seaman could
+(7-975's heads, 7-1002's thirty-one, 7-1000's marks), each a surveyed height a seaman could
 name, against which the layer's values are banded (the lead's list of 2026-12-17, 22:02, 2).
 Nothing downloaded is committed.
 
 | Source | Taken | Licence |
 |---|---|---|
-| **Ordnance Survey, the triangulation archive** (`CompleteTrigArchive.zip` from `https://www.ordnancesurvey.co.uk/documents/gps/`, its CSV of 2015-09-17, read 2026-12-18) | Twenty-three pillars and stations by their names and numbers (PP176 the Dodman, PP203 Yes Tor, SW63/T15 Carn Marth, SV91/1 St Martin's Head and the rest, listed in 7-986), each its easting, northing and height in metres; heights above Newlyn's datum (the archive's levelling datum "N"), St Martin's Head's above the islands' own ("H"). The pillars' positions converted from the National Grid to latitude and longitude by the Ordnance Survey's published Helmert transformation (a few metres, inside the band). | Open Government Licence v3.0 (OS OpenData). |
+| **Ordnance Survey, the triangulation archive** (`CompleteTrigArchive.zip` from `https://www.ordnancesurvey.co.uk/documents/gps/`, its CSV of 2015-09-17, read 2026-12-18) | Twenty-three pillars and stations by their names and numbers (PP176 the Dodman, PP203 Yes Tor, SW63/T15 Carn Marth, SV91/1 St Martin's Head and the rest, listed in 7-1002), each its easting, northing and height in metres; heights above Newlyn's datum (the archive's levelling datum "N"), St Martin's Head's above the islands' own ("H"). The pillars' positions converted from the National Grid to latitude and longitude by the Ordnance Survey's published Helmert transformation (a few metres, inside the band). | Open Government Licence v3.0 (OS OpenData). |
 | **IGN, the French geodetic network** (the sites' fiches, `https://data.geopf.fr/annexes/geodesie/pt-rsgf-<id>.pdf`, and the network's WFS layer `GEODESIE:data_geod` at `https://data.geopf.fr/wfs/ows`, read 2026-12-18) | The Ménez-Hom (site 62973, 329.43 m) and seven sites in the Brest and Roscoff pieces (62672 the Pointe de Pen-Hir, 64638, 63701, 64455, 63626, 65083, 62683), each its position and its altitude above NGF-IGN69. | Licence Ouverte 2.0 (Etalab). |
 | **IGN, RGE ALTI by the altimetry service** (`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json`, resource `ign_rge_alti_wld`, read 2026-12-18) | The Île de Batz's highest point, 31.94 m at 48.743823 N 4.005289 W: IGN's own 1 m terrain model, not a surveyed mark, so the island's figure is a model's at second hand. | Licence Ouverte 2.0 (Etalab). |
-| **Imray 1874**, *Sailing Directions for the English Channel* (in `pilots/`) | Pendennis Castle "stands on an elevation of 233 feet above high water" (p. 88): 7-984's band for the castle's headland. For Drake's Island, the Garrison of St Mary's and the castle of Brest no source in `pilots/` or read by the web reader gives a height: their bands are a judgement, said so in the truth. | As the period works. |
+| **Imray 1874**, *Sailing Directions for the English Channel* (in `pilots/`) | Pendennis Castle "stands on an elevation of 233 feet above high water" (p. 88): 7-1000's band for the castle's headland. For Drake's Island, the Garrison of St Mary's and the castle of Brest no source in `pilots/` or read by the web reader gives a height: their bands are a judgement, said so in the truth. | As the period works. |
 
 ## The period charts and pilots in the hand-made files
 
