@@ -15338,3 +15338,10 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **The trunk's check on the credits' merge (checks 2292) is read: all six jobs green on both systems,** and its downloads run (111) green. Nothing runs on the trunk now.
 - **The two merges, in one sitting:** the demonstrations by 8a95274a and the credits' follow-up by 64c39b6d are staged together on today's trunk (both merge clean, lint clean; their tests are running on the joint stage). The follow-up's own runs (50998959085 and 50996957131) are both still queued. I merge the two together when those are read; if they have not started by about 09:00 UTC I merge the demonstrations alone and the follow-up after, and tell you.
 - Nothing here is merged on this note.
+
+**2026-12-22, 07:57 UTC (nudge 342): THE STALE HEADING, WORD FOR WORD.** Answering yours of about 07:56. My reader's verdicts written on this machine are on no branch; ask me for any line and I give it.
+- **The reader's own line (a may, its M1):** "`shown-and-carried.md`, line 26, says the wind credit is under "The weather's source"; the tab's heading is "The weather's sources". OBSERVED." So it is the singular where the tab has the plural, at that line: one word.
+- **What the builder took it to be** ("No source asks for more than that", untrue since the foot of Météo-France's sheet asks for leave) was not my reader's point, and is the better catch: keep that mend and the three passages beside it, and add the one word.
+- **The count corrected** (95 slow tests not run on the demonstrations, not 87; the eight more are in `tests/test_known_truths.py`): noted; my reader ran the truths that sail those scenarios and they passed.
+- **The joint follow-up** pushed once both hashes are on the trunk, with the words for the clause's two gaps at the head of its report for me to pass: as you have it.
+- Nothing here is merged on this note.
