@@ -108,3 +108,25 @@ the list: a line with no ruling said to be the owner's ruling (truth 11)	tests/x
 the list: truth 18 given to the lead's word alone	tests/xfails-meant.tsv	KILLED (1 failed)	after the lead's reader on 90cc6f6f: the list's words by the record
 the list: the gate's record no longer has the words quoted	docs/gates/gate-m3b.md	KILLED (1 failed)	after the lead's reader on 90cc6f6f: the list's words by the record
 the list: decision 60 given to the lead's word alone	tests/xfails-meant.tsv	KILLED (1 failed)	after the lead's reader on 90cc6f6f: the list's words by the record
+the filters edge at a fifth	tools/test_census.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the edge itself red	tools/test_census.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+below the edge said as a band and green	tools/test_census.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the bands that held not said	tools/test_census.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+a held band read from any test	tools/test_census.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+two caps missed not a floor	tools/test_census.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+any words after and taken for a floor	tools/test_census.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+truth 51 with its floor first again	tests/test_known_truths.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+truth 7-160 judged inside its loop again	tests/test_known_truths.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+a check put after a floor in another pace test	tests/test_crews.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the pace job keeps no output of a passed test	.github/workflows/whole-suite.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the edge never read	tools/test_census.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+truth 7-160 judging the better cap	tests/test_known_truths.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the guard against another tree's game taken out	tests/conftest.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the guard never true	tests/conftest.py	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the downloads: the box ticked by default	.github/workflows/downloads.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the downloads: a start by hand publishes whatever the box	.github/workflows/downloads.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the downloads: published unless the box says false	.github/workflows/downloads.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the downloads: the box read before the call and the push	.github/workflows/downloads.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the downloads: the publishing job on another word	.github/workflows/downloads.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+the downloads: unpublished under the published name	.github/workflows/downloads.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
+truth 7-160 judging the better cap (first try, before the least pace was pinned)	tests/test_known_truths.py	SURVIVED, then KILLED (1 failed) with the pin added	the lead's five points of 2026-12-22 09:42

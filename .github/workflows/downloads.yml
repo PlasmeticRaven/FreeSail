@@ -8,8 +8,12 @@ name: downloads
 # It runs in three ways:
 #
 # 1. "Run workflow" in the Actions tab, on any branch, with a name typed (e.g. for-james):
-#    builds both, smoke-tests them, and publishes them as the pre-release `preview-NAME`
+#    builds both and smoke-tests them as `trial-NAME`, and PUBLISHES NOTHING unless the box
+#    "publish" is ticked; ticked, it publishes them as the pre-release `preview-NAME`
 #    (replacing an earlier one of that name), for handing to friends between gates.
+#    Publishing speaks outside the repository and is the owner's word every time, so it is
+#    asked for by name and never the default (the lead, 2026-12-22: a start by hand at a
+#    gate, to prove a merge that touched these files, must be able to publish nothing).
 # 2. Called by the gate's release (.github/workflows/release.yml), which attaches both
 #    downloads beside the project's zip once their smoke tests have passed.
 # 3. A push that changes the downloads' own files (the paths below): builds and smoke-tests
@@ -35,6 +39,10 @@ on:
       name:
         description: "The downloads' name: letters, figures, dots and dashes (e.g. for-james)"
         required: true
+      publish:
+        description: "Publish the pre-release preview-NAME (unticked: build and smoke-test only)"
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       name:
@@ -81,14 +89,17 @@ jobs:
         env:
           GIVEN: ${{ inputs.name }}
           CALLED: ${{ inputs.called }}
+          PUBLISH: ${{ inputs.publish }}
           EVENT: ${{ github.event_name }}
           SHA: ${{ github.sha }}
         run: |
           publish=false
           if [ "$CALLED" = "true" ]; then
             name="${GIVEN/gates\//}"           # the gate's release: gate-gates/m7 -> gate-m7
-          elif [ "$EVENT" = "workflow_dispatch" ]; then
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ "$PUBLISH" = "true" ]; then
             name="preview-$GIVEN"; publish=true
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            name="trial-$GIVEN"                # by hand, the box unticked: nothing published
           else
             name="trial-${SHA:0:12}"
           fi

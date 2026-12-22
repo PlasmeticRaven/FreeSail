@@ -1199,6 +1199,52 @@ def test_a_pace_runs_missed_floors_are_said_in_the_summary_and_fail_nothing(tmp_
         [],
         [],
     )
+    # Truth 7-160 measures both caps before it judges either, and names each one missed
+    # (the lead's reader, 2026-12-22: a floor missed under the default cap ended the test
+    # and the cap of twelve was never run); both missed is a floor missed, in its words.
+    both = tmp_path / "both-caps.xml"
+    _pace_file(
+        both,
+        '<failure message="AssertionError: 41 ticks a second under a cap of None and 58 ticks '
+        'a second under a cap of 12\nassert 41.3 &gt;= 60.0">long text</failure>',
+        '<failure message="AssertionError: 41 ticks a second under a cap of None and '
+        'the convoy lost a ship\nassert 41.3 &gt;= 60.0">long text</failure>',
+    )
+    cases, floors, bands, other = census.pace_summary(both)
+    assert [n for n, _ in floors] == ["test_0"] and [n for n, *_ in other] == ["test_1"]
+    # The tests as the files have them: in each pace test the floor is the LAST thing
+    # asserted, so that a floor missed hides no other check of the test (truth 51's
+    # constants stood after its floor, and were never read on a runner that missed it).
+    truths = (ROOT / "tests" / "test_known_truths.py").read_text(encoding="utf-8")
+    assert (
+        "    assert TICKS_PER_SECOND_HEADLESS / OWNER_TO_BUILD_RATIO > BUILD_MACHINE_MEASURED\n"
+        '    assert best >= BUILD_MACHINE_FLOOR, f"{best:.0f} ticks a second"\n\n\n' in truths
+    )
+    the_160 = truths.split(
+        "def test_truth_7_160_the_pace_with_the_convoy_of_six_under_the_cap_holds_truth_51s_floor",
+        1,
+    )[1].split("\n\n\n", 1)[0]
+    assert the_160.count("        paces[cap] = best\n    assert list(paces) == [None, 12]\n") == 1
+    # the least of the two paces is the one judged
+    assert the_160.count("    best = min(paces.values())\n    assert best >= K.CREWED") == 1
+    assert the_160.count("assert ") == 2 and the_160.rstrip().endswith(
+        'f"{pace:.0f} ticks a second under a cap of {cap}" for cap, pace in missed.items()\n    )'
+    )
+    import ast
+
+    for path in sorted((ROOT / "tests").glob("test_*.py")):
+        text = path.read_text(encoding="utf-8")
+        if "ticks a second" not in text or path.name == "test_ran.py":
+            continue
+        for fn in ast.walk(ast.parse(text)):
+            if not isinstance(fn, ast.FunctionDef):
+                continue
+            floors_at = [
+                i
+                for i, s in enumerate(fn.body)
+                if isinstance(s, ast.Assert) and "ticks a second" in ast.unparse(s)
+            ]
+            assert not floors_at or floors_at == [len(fn.body) - 1], (path.name, fn.name)
     cases, floors, bands, other = census.pace_summary(junit)
     assert (cases, bands, other) == (3, [], [])
     assert floors == [
@@ -1299,8 +1345,98 @@ def test_a_band_missed_between_two_paces_of_one_run_is_said_and_fails_nothing(tm
     for text in (said.stdout, summary):
         assert "1 of 5 missed their floor" in text
         assert "3 missed a band between two paces measured in the one run" in text
-        assert f"- `{OBSERVER}`: AssertionError: the observer's world 300 against" in text
+        # the two paces of each miss, the share, the band's figure and its lower edge
+        assert (
+            f"- `{OBSERVER}`: 300 ticks a second against 320, 0.94 of it "
+            "(the band 1, red below 0.5)" in text
+        )
+        assert (
+            f"- `{FILTERS}`: 412 ticks a second against 701, 0.59 of it "
+            "(the band 0.7, red below 0.35)" in text
+        )
         assert "the job is red" not in text
+    # BELOW A LOWER EDGE A BAND MISSED IS RED (the lead's second ruling of 2026-12-22: both
+    # paces come from the one run, so a band far missed more likely means the game changed;
+    # the reader forced one down to a fiftieth and the job stayed green). The edges are half
+    # each band's figure; at the edge it is said and green, a hair under it red, by name
+    # and with the two paces.
+    assert census.BAND_EDGES == {"the_filters_cost": (0.7, 0.35), "the_observers_world": (1.0, 0.5)}
+
+    def a_ratio(ruled: float, free: float) -> str:
+        return (
+            f'<failure message="AssertionError: ({ruled}, {free})\n'
+            f'assert {ruled} &gt;= (0.7 * {free})">x</failure>'
+        )
+
+    def a_view(view: int, hers: int) -> str:
+        return (
+            f"<failure message=\"AssertionError: the observer's world {view} against the "
+            f"frigate's {hers}\nassert {view}.2 &gt;= {hers}.4\">x</failure>"
+        )
+
+    for name, inner, edge in (
+        (FILTERS, a_ratio(350.0, 1000.0), "at"),
+        (FILTERS, a_ratio(349.9, 1000.0), "under"),
+        (FILTERS, a_ratio(14.0, 700.0), "under"),  # the reader's fiftieth
+        (FILTERS_TRUTH, a_ratio(100.0, 700.0), "under"),
+        (FILTERS, a_ratio(0.0, 0.0), "under"),
+        (OBSERVER, a_view(160, 320), "at"),
+        (OBSERVER, a_view(159, 320), "under"),
+        (OBSERVER, a_view(6, 320), "under"),
+    ):
+        (cases, floors, bands, other), said = said_of(case(name, inner), case("test_passed", ""))
+        if edge == "at":
+            assert [n for n, _ in bands] == [name] and other == [], (name, inner)
+            assert said.returncode == 0 and "the job is red" not in said.stdout, (name, inner)
+        else:
+            assert (floors, bands) == ([], []), (name, inner)
+            assert [(n, what) for n, what, _ in other] == [
+                (name, "a band missed below its lower edge")
+            ], (name, inner)
+            assert said.returncode == 1 and "the job is red" in said.stdout, (name, inner)
+            assert f"`{name}`: a band missed below its lower edge: " in said.stdout
+            assert "ticks a second against" in said.stdout and "red below" in said.stdout
+    (_, _, _, other), said = said_of(case(FILTERS, a_ratio(14.0, 700.0)))
+    assert "14 ticks a second against 700, 0.02 of it (the band 0.7, red below 0.35)" in said.stdout
+    # A BAND THAT HELD IS WRITTEN DOWN WITH ITS TWO PACES, from what its test prints (the
+    # pace job keeps a passed test's output in the junit file): the record an edge is set
+    # from, which no run kept before. The prints are the tests' own, as the files have them.
+    assert (
+        knowledge.count(
+            '    print(f"three stations seated: knowledge place {ruled:.0f} ticks a second; '
+            'all {free:.0f}")\n'
+        )
+        == 1
+    )
+    assert (
+        body.count(
+            'the Channel observed {view:.0f}; "\n'
+            '        f"the same Channel with the frigate at the view {hers:.0f}"\n'
+        )
+        == 1
+    )
+    (cases, floors, bands, other), said = said_of(
+        case(
+            FILTERS,
+            "<system-out>three stations seated: knowledge place 564 ticks a second; "
+            "all 535\n</system-out>",
+        ),
+        case(
+            OBSERVER,
+            "<system-out>the frigate alone 526 ticks a second; the Channel observed 670; the "
+            "same Channel with the frigate at the view 352\n</system-out>",
+        ),
+        case(
+            "test_another",
+            "<system-out>the Channel observed 1; the same Channel with the "
+            "frigate at the view 9</system-out>",
+        ),
+    )
+    assert (cases, floors, bands, other) == (3, [], [], []) and said.returncode == 0
+    assert "The bands that held, as measured:" in said.stdout
+    assert f"- `{FILTERS}`: 564 ticks a second against 535, 1.05 of it (the band 0.7" in said.stdout
+    assert f"- `{OBSERVER}`: 670 ticks a second against 352, 1.90 of it (the band 1" in said.stdout
+    assert "test_another`: 1 ticks" not in said.stdout
     # and red: a band's words in a test that is not its own, the other band's words, other
     # words in a band's test, a floor's comparison of two, and an error or a skip there
     for name, inner in (

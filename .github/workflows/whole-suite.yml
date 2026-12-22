@@ -274,7 +274,7 @@ jobs:
         run: >-
           python -m pytest --slow -m pace -rfEs -p no:cacheprovider
           --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
-          --junitxml junit-pace.xml
+          --junitxml junit-pace.xml -o junit_logging=system-out
       - name: The floors missed, said in the summary; anything else is red
         if: ${{ !cancelled() }}
         run: python tools/test_census.py pace-summary --junit junit-pace.xml

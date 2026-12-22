@@ -420,3 +420,47 @@ def test_a_run_started_from_another_folder_tests_the_game_of_the_tests_own_tree(
             assert ran.returncode == 1, (workers, path_too, ran.stdout[-3000:], ran.stderr[-2000:])
             failed = [ln for ln in ran.stdout.splitlines() if ln.startswith("FAILED ")]
             assert len(failed) == 4, (workers, path_too, ran.stdout[-3000:])  # of the five
+
+
+def test_a_game_of_another_tree_already_loaded_stops_the_run_in_words(tmp_path):
+    """The conftest's guard (the lead's reader, 2026-12-22: it worked by hand and no test
+    held it). Putting the tests' own tree first on the path does nothing for a game already
+    imported: a plugin, a start-up file or a caller that ran pytest inside its own process
+    may have loaded another checkout's, and every test would then test that one. A process
+    that imports the game of this repository and then runs the small tree's tests in
+    itself is stopped before any test is collected, the other game's file and the small
+    tree named; the same process with nothing imported first runs them and passes."""
+    import subprocess
+    import sys
+
+    tree = _small_tree(tmp_path / "tree")
+    theirs = TESTS.parent
+
+    def run(first: str):
+        return subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                f"import sys\nsys.path.insert(0, {str(theirs)!r})\n{first}\nimport pytest\n"
+                "sys.exit(pytest.main(['-p', 'no:cacheprovider', 'tests']))",
+            ],
+            cwd=str(tree),
+            env={k: v for k, v in _whole_run().items() if k != "PYTHONPATH"},
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+
+    stopped = run("import freesail")
+    said = stopped.stdout + stopped.stderr
+    assert stopped.returncode != 0, said[-3000:]
+    assert "RuntimeError: the game was imported from" in said, said[-3000:]
+    assert str(theirs / "freesail" / "__init__.py") in said, said[-3000:]
+    assert "before the tests' own conftest could name its own tree" in said
+    assert str(tree.resolve()) in said and "the tests would test another game" in said
+    assert "passed" not in said, said[-3000:]
+
+    sound = run("pass")
+    assert sound.returncode == 0, sound.stdout[-3000:] + sound.stderr[-2000:]
+    assert " passed" in sound.stdout and "RuntimeError" not in sound.stdout + sound.stderr

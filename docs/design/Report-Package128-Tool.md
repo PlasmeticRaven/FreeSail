@@ -266,3 +266,89 @@ nothing could be split and the guard was not tried", and the small run's own out
 them. Shown on a changed copy in scratch (the wait cut to a second, the small run on one
 worker): the test failed with those words. A red job with those words is the runner's; one
 that says "assert 0 == 1" under a run that names two workers is the guard's.
+
+## The lead's five points on the reader's verdict (22 December, 09:42), for the hash after b26a85c6
+
+Built on b26a85c6. The release's file is not touched. Every figure below is on this machine,
+Python 3.11, on the tree of the commit that carries this section.
+
+**1. The list of expected failures said "no ruling" where the record has the owner's.** Mended
+in `tests/xfails-meant.tsv` (six lines' last column, and the reason each ends), in the table
+under S4 above, and in the test, which before took any of three openings for any line and now
+holds each line to its own kind of word, reads the three quotations in the records they are
+quoted from, and counts the four left for the lead to name to the owner (truths 3 and 11, the
+catalogue's backing and filling, truth 7b-100's old reading). Truth 7b-100's line says the
+refusal it rests on is the lead's ruling.
+
+**2. The bands: red below a lower edge (the lead's second ruling).** A band missed above its
+edge is said and green, as before; below it the pace job is red, by the test's name, "a band
+missed below its lower edge". Of any miss, green or red, the summary gives the two paces, the
+share, the band's figure and the edge.
+
+| Band | Its figure | Edge before | Edge now | On each system |
+|---|---|---|---|---|
+| the filter's cost (two tests) | the ruled pace at least 0.7 of the free | none | red below 0.35 | the same on both |
+| the observer's world | at least the frigate's (1.0) | none | red below 0.5 | the same on both |
+
+- **The edges are half each band's figure, the lowest the ruling allows, and are not set from
+  the cloud's record, because there is none.** The pace job printed a passed test's output
+  nowhere and kept no result file, and in the 24 pace jobs' logs I could fetch (14 whole runs,
+  both systems) no band was ever missed: the only figures there are floors missed. So no run
+  says how low a band has stood on either system.
+- **The record begins with this hash:** the pace job keeps a passed test's output in its
+  result file (`-o junit_logging=system-out`, `whole-suite.yml` alone), and the summary writes
+  "The bands that held, as measured" with the two paces of each. When some runs have been
+  kept, the edges can be set nearer and per system, as the ruling asks.
+- **On this machine,** three runs of each: the filter's cost 1.02 to 1.11 of the free pace
+  (564/535, 612/551, 559/548); the observer's world 1.90 to 2.28 of the frigate's (670/352,
+  838/373, 772/339). The summary on a real result file of the three tests read them so.
+
+**3. A floor missed hid what its test checked after it.** Two tests had a check after a floor:
+truth 51 (its constants) and truth 7-160 (its second cap, never run when the first missed).
+
+- **Before:** truth 51 asserted its floor, then its constants. Truth 7-160 measured and judged
+  the default cap, then the cap of twelve.
+- **After:** truth 51 asserts its constants, then its floor. Truth 7-160 measures both caps,
+  then judges the lesser pace against the floor, its words naming each cap missed ("41 ticks
+  a second under a cap of None and 58 ticks a second under a cap of 12"), which the tool
+  reads as a floor missed. Every assertion stands, and nothing is easier to pass.
+- **Held:** a test reads every test file and fails where a floor is not the last thing a test
+  asserts. Nested floors (inside a loop) it does not see; truth 7-160, the one there was, is
+  held by its own lines.
+- **Run for real:** truth 51 and its two kin, truth 7-160 and two more, passed (6 passed); in
+  the same run truth 7-159 missed its floor on this machine while other work ran beside it,
+  a test this hash does not touch.
+
+**4. The guard against another tree's game already loaded** has its test: a process that
+imports this repository's game and then runs a small tree's tests in itself is stopped before
+collection, the other game's file and the small tree named; with nothing imported first the
+same process runs them and passes.
+
+**5. The downloads: a start by hand publishes nothing unless asked by name.** The start by
+hand has a box, `publish`, off by default. Unticked it builds and smoke-tests `trial-NAME` and
+the publishing job does not run; ticked it publishes `preview-NAME` as before. The step that
+names the downloads is run by a test as the runner runs it, for each way of starting. On
+Windows the test holds what it reads from the file and does not run the script (the step runs
+on Linux alone; `bash` there may be the launcher of a Linux not installed).
+
+- **What a push-started run does today on a scratch branch:** on a branch with `downloads` in
+  its name, when the push changes one of the downloads' files, it builds both, smoke-tests
+  them on Windows and both Macs as `trial-` and the commit's first twelve characters, and
+  publishes nothing. On a branch of any other name it does not start at all.
+- **At the merge:** this hash changes `downloads.yml`, so its push to the trunk starts that
+  workflow by itself, publishing nothing.
+
+**Changed copies for these five:** 27 (5 of the list, 13 of the bands and floors, 2 of the
+guard, 6 of the downloads, and one more of the floors after a pin was added), every one
+killed; one survived at first (truth 7-160 judging the better of its two paces) and was killed
+once the test pinned the lesser. The table now holds them all.
+
+**Left as it was:** moving a test between tiers is still held by nothing (the lead: for Stage
+2 of the tests).
+
+**Measured for these five, this machine, Python 3.11, this commit's tree:** lint clean (`ruff
+check`, `ruff format --check`); `tests/test_ran.py`, `test_workflows.py`,
+`test_conftest_lists.py`, `test_downloads.py`, `test_browser_skips.py` and `test_own_page.py`
+with `--slow`, 70 passed; the same with `tests/test_api_door.py` under `FREESAIL_SHARD=0/3`,
+`1/3` and `2/3`, 23, 24 and 42 passed; the whole suite collects; the test that no file holds
+the shape of a key passed.

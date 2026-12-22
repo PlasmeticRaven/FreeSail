@@ -2223,8 +2223,10 @@ def test_truth_51_the_frigate_under_the_starter_routines_ticks_at_the_build_mach
         t0 = time.perf_counter()
         world.run(1000)
         best = max(best, 1000 / (time.perf_counter() - t0))
-    assert best >= BUILD_MACHINE_FLOOR, f"{best:.0f} ticks a second"
+    # the constants first, the floor last (the lead's reader, 2026-12-22): the pace job says a
+    # floor missed alone and is green, and a floor asserted first hid the check after it
     assert TICKS_PER_SECOND_HEADLESS / OWNER_TO_BUILD_RATIO > BUILD_MACHINE_MEASURED
+    assert best >= BUILD_MACHINE_FLOOR, f"{best:.0f} ticks a second"
 
 
 # ---------------------------------------------------------------------------
@@ -9848,6 +9850,9 @@ def test_truth_7_160_the_pace_with_the_convoy_of_six_under_the_cap_holds_truth_5
 
     from freesail.world import crews as K
 
+    # both caps measured before either is judged (the lead's reader, 2026-12-22): a floor
+    # missed under the default cap ended the test, and the cap of twelve was never run
+    paces: dict[int | None, float] = {}
     for cap in (None, 12):
         w = _scenario_world(CONVOY_SIX)
         if cap is not None:
@@ -9858,7 +9863,13 @@ def test_truth_7_160_the_pace_with_the_convoy_of_six_under_the_cap_holds_truth_5
             t0 = time.perf_counter()
             w.run(1000)
             best = max(best, 1000 / (time.perf_counter() - t0))
-        assert best >= K.CREWED_FLOOR_TICKS_S, f"{best:.0f} ticks a second under a cap of {cap}"
+        paces[cap] = best
+    assert list(paces) == [None, 12]
+    missed = {cap: pace for cap, pace in paces.items() if not pace >= K.CREWED_FLOOR_TICKS_S}
+    best = min(paces.values())
+    assert best >= K.CREWED_FLOOR_TICKS_S, " and ".join(
+        f"{pace:.0f} ticks a second under a cap of {cap}" for cap, pace in missed.items()
+    )
 
 
 # ---------------------------------------------------------------------------

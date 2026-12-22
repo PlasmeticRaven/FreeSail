@@ -2270,23 +2270,45 @@ def cmd_ran(args) -> None:
 # pytest writes the failure's message as those words and the comparison after them.
 A_FLOOR_MISSED = re.compile(
     r"AssertionError: \d+ ticks a second(?: under a cap of (?:\d+|None))?"
+    # truth 7-160 measures two caps before it judges either, and names each one missed
+    r"(?: and \d+ ticks a second under a cap of (?:\d+|None))?"
     r"\s+assert \d+(?:\.\d+)? >= \S"
 )
 
 
 # A band missed: the two pace tests that compare two paces measured in the one run, each by
 # its function and its assertion's own words (the lead's ruling of 2026-12-22: floors of
-# their own kind; a band missed there is a miss of pace, said and not red).
+# their own kind; a band missed there is a miss of pace, said and not red). Each pattern
+# takes the two paces, the one judged and the one it is judged against.
 A_BAND_MISSED = {
     # `assert ruled >= 0.7 * free, (ruled, free)`
     "the_filters_cost": re.compile(
-        r"AssertionError: \(\d+(?:\.\d+)?, \d+(?:\.\d+)?\)"
+        r"AssertionError: \((\d+(?:\.\d+)?), (\d+(?:\.\d+)?)\)"
         r"\s+assert \d+(?:\.\d+)? >= \(0\.7 \* \d+(?:\.\d+)?\)"
     ),
     # `assert view >= hers, f"the observer's world {view:.0f} against the frigate's {hers:.0f}"`
     "the_observers_world": re.compile(
-        r"AssertionError: the observer's world \d+ against the frigate's \d+"
+        r"AssertionError: the observer's world (\d+) against the frigate's (\d+)"
         r"\s+assert \d+(?:\.\d+)? >= \d"
+    ),
+}
+# Below a lower edge a band missed is red (the lead's second ruling of 2026-12-22, on the
+# reader's point: both paces of a band come from the one run, so a slow machine slows both,
+# and a band far missed more likely means the game changed; a band forced down to a fiftieth
+# had left the job green). Each band's own figure and its edge, as the share the first pace
+# must be of the second. The edges are HALF THE BAND'S FIGURE, the lowest the ruling
+# allows: the cloud's runs kept no figure of a band that held, and none ever missed there,
+# so there was no record to set them nearer from (the report says so; the pace job keeps
+# the figures from this hash on, `the_bands_as_measured`).
+BAND_EDGES = {"the_filters_cost": (0.7, 0.35), "the_observers_world": (1.0, 0.5)}
+# The two paces of a band as its test prints them when it holds (kept in the junit file by
+# the pace job's `-o junit_logging=system-out`), the one judged first.
+A_BAND_MEASURED = {
+    "the_filters_cost": re.compile(
+        r"three stations seated: knowledge place (\d+) ticks a second; all (\d+)"
+    ),
+    "the_observers_world": re.compile(
+        r"the Channel observed (\d+); the same Channel with the frigate at the view (\d+)"
     ),
 }
 BAND_TESTS = {
@@ -2300,12 +2322,33 @@ BAND_TESTS = {
 }
 
 
+def _the_band_of(name: str) -> str:
+    return BAND_TESTS.get(name.split("[")[0].split("@")[0], "")
+
+
+def _two_paces(band: str, judged: str, against: str) -> str:
+    """A band's two paces in words: each, the share, the band's figure and its edge."""
+    figure, edge = BAND_EDGES[band]
+    share = float(judged) / float(against) if float(against) else 0.0
+    return (
+        f"{float(judged):.0f} ticks a second against {float(against):.0f}, {share:.2f} of it "
+        f"(the band {figure:g}, red below {edge:g})"
+    )
+
+
 def _a_pace_missed(name: str, whole: str) -> str:
-    """ "floor", "band" or "" for a failure's message in the pace test `name`."""
+    """ "floor", "band", "band below its edge" or "" for a failure's message in the pace
+    test `name`."""
     if A_FLOOR_MISSED.match(whole):
         return "floor"
-    band = BAND_TESTS.get(name.split("[")[0].split("@")[0])
-    return "band" if band and A_BAND_MISSED[band].match(whole) else ""
+    band = _the_band_of(name)
+    found = A_BAND_MISSED[band].match(whole) if band else None
+    if not found:
+        return ""
+    judged, against = float(found.group(1)), float(found.group(2))
+    return (
+        "band" if against > 0 and judged >= BAND_EDGES[band][1] * against else "band below its edge"
+    )
 
 
 def pace_summary(
@@ -2329,12 +2372,32 @@ def pace_summary(
             whole = child.get("message") or child.text or ""
             words = " ".join(whole.split())[:300]
             missed = _a_pace_missed(name, whole.strip()) if child.tag == "failure" else ""
-            if missed and len(said) == 1:
+            if missed.startswith("band"):
+                found = A_BAND_MISSED[_the_band_of(name)].match(whole.strip())
+                words = _two_paces(_the_band_of(name), found.group(1), found.group(2))
+            if missed in ("floor", "band") and len(said) == 1:
                 (floors if missed == "floor" else bands).append((name, words))
+            elif missed == "band below its edge":
+                other.append((name, "a band missed below its lower edge", words))
             else:
                 what = {"failure": "failed in other words than a floor's", "error": "an error"}
                 other.append((name, what.get(child.tag, "skipped"), words))
     return cases, floors, bands, other
+
+
+def the_bands_as_measured(junit: Path) -> list[tuple[str, str]]:
+    """(test, its two paces in words) for each band's test that passed and whose printed
+    figures the junit file kept: the record a band's edge is set from."""
+    held = []
+    for case in ET.parse(junit).getroot().iter("testcase"):
+        name = _test_as_said(case)
+        band = _the_band_of(name)
+        if not band or any(c.tag in ("failure", "error", "skipped") for c in case):
+            continue
+        found = A_BAND_MEASURED[band].search(case.findtext("system-out") or "")
+        if found:
+            held.append((name, _two_paces(band, found.group(1), found.group(2))))
+    return held
 
 
 def cmd_pace_summary(args) -> None:
@@ -2347,10 +2410,11 @@ def cmd_pace_summary(args) -> None:
     run in no other job; made result files with a crash, with every test dead at its
     import, and with every test skipped had each left the job green)."""
     junit = Path(args.junit)
-    cases, floors, bands, other = None, [], [], []
+    cases, floors, bands, other, held = None, [], [], [], []
     if junit.is_file():
         try:
             cases, floors, bands, other = pace_summary(junit)
+            held = the_bands_as_measured(junit)
         except ET.ParseError:
             cases = -1
     red = []
@@ -2375,16 +2439,20 @@ def cmd_pace_summary(args) -> None:
             lines += [
                 "",
                 f"**{len(bands)} missed a band between two paces measured in the one run** "
-                "(a miss of pace too, and nothing waits on it):",
+                "(above its lower edge: a miss of pace too, and nothing waits on it):",
                 "",
             ]
             lines += [f"- `{name}`: {words}" for name, words in bands]
+        if held:
+            lines += ["", "The bands that held, as measured:", ""]
+            lines += [f"- `{name}`: {words}" for name, words in held]
     if red:
         lines += [
             "",
             f"**Not a floor missed, and the job is red for it ({len(red)}):** a pace test "
             "that was skipped, that ended in an error, that failed in other words than a "
-            "floor's, or that was not run is a fault to look at, not the runner's pace.",
+            "floor's, that missed a band below its lower edge, or that was not run is a fault "
+            "to look at, not the runner's pace.",
             "",
         ]
         lines += [f"- {line}" for line in red]

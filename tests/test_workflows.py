@@ -9,7 +9,9 @@ files call. The runs that showed them on the runners are named in the package's 
 
 from __future__ import annotations
 
+import os
 import re
+import sys
 from pathlib import Path
 
 import yaml
@@ -70,7 +72,11 @@ PACE = (
     "python -m pytest --slow -m pace -rfEs -p no:cacheprovider --timeout 3600 "
     "--max-worker-restart 0"
 )
-PACE_JUNIT = " --junitxml junit-pace.xml"
+# a passed test's output kept in the result file: the two bands' paces are printed by
+# their tests, and the summary's record of a band that held is read from there (the lead's
+# second ruling of 2026-12-22: the edge below which a band missed is red is set from the
+# record, and no run had kept one)
+PACE_JUNIT = " --junitxml junit-pace.xml -o junit_logging=system-out"
 # The step outside pytest that every test job ends its tests with (the lead's ask of
 # 2026-12-18): the junit file holds the tests the tier's own collection chooses, every one
 # and no other, and at least one. What the tool does is held in tests/test_ran.py.
@@ -764,3 +770,91 @@ def test_the_commit_fetched_for_the_hulls_tests_is_the_one_they_read():
     ]
     for file, bases in named.items():
         assert len(bases) == 1 and fetched.startswith(bases[0]), (file, bases)
+
+
+def test_a_start_of_the_downloads_by_hand_publishes_nothing_unless_asked_by_name(tmp_path):
+    """The lead, 2026-12-22: a start by hand published a pre-release of the name typed,
+    every time; publishing speaks outside the repository and is the owner's word, so a
+    hand's start at a gate, to prove a merge that touched the downloads' files, could not
+    be used. The start by hand has a box, `publish`, off unless ticked; the step that
+    names the downloads is run here as the runner runs it (its own script, in bash), for
+    each way the workflow starts: only a start by hand with the box ticked publishes, as
+    `preview-NAME`; unticked it is `trial-NAME`; a push is `trial-` and its commit; the
+    gate's call takes the gate's name and publishes nothing itself. The publishing job
+    runs on that step's word alone and after the smoke tests."""
+    import shutil
+    import subprocess
+
+    downloads = _workflow("downloads.yml")
+    asked = downloads["on"]["workflow_dispatch"]["inputs"]
+    assert set(asked) == {"name", "publish"}
+    assert asked["publish"]["type"] == "boolean" and asked["publish"]["default"] is False
+    assert set(downloads["on"]["workflow_call"]["inputs"]) == {"name", "called"}
+    jobs = downloads["jobs"]
+    assert jobs["publish"]["if"] == "needs.build.outputs.publish == 'true'"
+    assert jobs["publish"]["needs"] == ["build", "smoke"]
+    assert jobs["build"]["outputs"]["publish"] == "${{ steps.name.outputs.publish }}"
+    # the only job that may write, and the only words of a release in the file
+    assert downloads["permissions"] == {"contents": "read"}
+    assert [j for j, job in jobs.items() if "permissions" in job] == ["publish"]
+    text = (WORKFLOWS / "downloads.yml").read_text(encoding="utf-8")
+    assert text.count("gh release create") == 1 and text.count("publish=true") == 1
+    step = next(s for s in jobs["build"]["steps"] if s.get("id") == "name")
+    assert step["env"] == {
+        "GIVEN": "${{ inputs.name }}",
+        "CALLED": "${{ inputs.called }}",
+        "PUBLISH": "${{ inputs.publish }}",
+        "EVENT": "${{ github.event_name }}",
+        "SHA": "${{ github.sha }}",
+    }
+    assert jobs["build"]["runs-on"] == "ubuntu-24.04"
+    if sys.platform == "win32":
+        # The step runs on Linux alone (the line above), and so does its script here: on a
+        # Windows machine `bash` may be the launcher of a Linux that is not installed. What
+        # is read from the file above is held on every system.
+        return
+    bash = shutil.which("bash")
+    assert bash, "bash runs the workflow's own script here, as on the runner"
+
+    def named(**env: str) -> tuple[int, dict[str, str]]:
+        out = tmp_path / "output"
+        out.write_text("", encoding="utf-8")
+        ran = subprocess.run(
+            [bash, "-e", "-o", "pipefail", "-c", step["run"]],
+            env={
+                "PATH": os.environ["PATH"],
+                "GITHUB_OUTPUT": str(out),
+                "SHA": "0123456789abcdef0123456789abcdef01234567",
+                "GIVEN": "",
+                "CALLED": "",
+                "PUBLISH": "",
+                **env,
+            },
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        return ran.returncode, dict(
+            ln.split("=", 1) for ln in out.read_text(encoding="utf-8").splitlines()
+        )
+
+    by_hand = {"EVENT": "workflow_dispatch", "GIVEN": "for-james"}
+    # as GitHub gives a box: the words true and false; and nothing, from an older caller
+    assert named(**by_hand, PUBLISH="false") == (0, {"name": "trial-for-james", "publish": "false"})
+    assert named(**by_hand) == (0, {"name": "trial-for-james", "publish": "false"})
+    assert named(**by_hand, PUBLISH="true") == (0, {"name": "preview-for-james", "publish": "true"})
+    for word in ("True", "yes", "1", "on", " true"):
+        assert named(**by_hand, PUBLISH=word)[1]["publish"] == "false", word
+    assert named(EVENT="push") == (0, {"name": "trial-0123456789ab", "publish": "false"})
+    assert named(EVENT="push", PUBLISH="true", GIVEN="x")[1]["publish"] == "false"
+    # the gate's release calls it: a called workflow sees its caller's event, a start by hand
+    for event in ("workflow_dispatch", "push"):
+        assert named(EVENT=event, CALLED="true", GIVEN="gate-gates/m7", PUBLISH="true") == (
+            0,
+            {"name": "gate-m7", "publish": "false"},
+        )
+    # a name that is not letters, figures, dots and dashes is refused, published or not
+    for publish in ("true", "false"):
+        code, said = named(**{**by_hand, "GIVEN": "for james; rm"}, PUBLISH=publish)
+        assert code == 1 and said == {}
