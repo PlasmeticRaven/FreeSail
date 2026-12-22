@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 07:32 UTC (THE OWNER'S REFUSAL OF P-10 recorded as relayed; the drawing goes back as you have asked; the low clew on the gate's page as known.) Nudge number: 337.
+Latest note: 2026-12-22, 07:41 UTC (THE DEMONSTRATIONS READ: PASS WITH FINDINGS, no must; NAME 8a95274a, the report's correction, and it merges when the trunk's check is done; a small follow-up after.) Nudge number: 338.
