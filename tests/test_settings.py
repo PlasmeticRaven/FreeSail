@@ -10,6 +10,7 @@ The model names here are placeholders; the credential store is the tests' own.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path, PureWindowsPath
 
 import pytest
@@ -266,39 +267,143 @@ def test_a_part_that_is_not_on_or_off_or_not_the_views_is_refused_in_words(tmp_p
     assert not path.exists()
 
 
-def test_a_part_of_the_view_a_later_build_kept_costs_the_player_that_part_alone(tmp_path):
-    """A file kept by a build whose view has a part this one has not: the part is passed over and
-    named in words, and every other setting of the file is read as it was kept, the view's own
-    among them (the lead's nudge 334: the whole file was refused, and the harbour came up on its
-    defaults). Given to be kept, the part is still refused; and any other mistake in the file is
-    still refused whole."""
+MINE = {
+    "game": {"compression": 6.0},
+    "server": {"port": 8123},
+    "view": {"shadows": False, "hull_light": "smooth"},
+}
+# what a later build may have kept beside them: a section, a part of the view, a door and a field
+LATER = {
+    "weather": {"rain": True, "gusts": [1, 2.5, "a squall"], "until": None},
+    "view": {"rain": True, "rigging": False},
+    "doors": {"telegraph": {"model": "", "arms": 2}},
+    "game": {"crewed": {"boats": 3}},
+}
+
+
+def _kept_by_a_later_build(path):
+    """A settings file with `MINE` in it and `LATER` beside, as a later build would write it, and
+    what this build makes of `MINE` alone."""
+    S.save_settings(MINE, path)
+    mine = S.load_settings(path)
+    path.write_text(yaml.safe_dump(S._merge(mine, LATER), sort_keys=False), encoding="utf-8")
+    return mine
+
+
+def test_what_a_later_build_kept_costs_the_player_that_alone(tmp_path):
+    """A file kept by a build with a section, a part of the view, a door or a field this one has
+    not: each is passed over and named in words, and every other setting of the file is read as it
+    was kept (the lead's nudge 334 and carried fault 234: the whole file was refused, and the
+    harbour came up on its defaults). Given to be kept, a section, a part or a door is still
+    refused; and any other mistake in the file is still refused whole."""
     path = tmp_path / "settings.yaml"
-    kept = S.save_settings(
-        {
-            "game": {"compression": 6.0},
-            "server": {"port": 8123},
-            "view": {"shadows": False, "hull_light": "smooth"},
-        },
-        path,
-    )
-    mine = S.load_settings(kept)
-    text = path.read_text(encoding="utf-8")
-    assert text.count("view:\n") == 1
-    later = text.replace("view:\n", "view:\n  rain: true\n  rigging: false\n")
-    path.write_text(later, encoding="utf-8")
+    mine = _kept_by_a_later_build(path)
     said: list[str] = []
     assert S.load_settings(path, said) == mine == S.load_settings(path)
     assert said == [
-        "This build's view has no part rain, rigging, which the settings name; it is passed over, "
-        "and every other setting is kept."
+        "This build does not know game.crewed.boats, doors.telegraph, view.rain, view.rigging, "
+        "weather, which the settings file names: passed over here, and left in the file as found "
+        "when the settings are kept."
     ]
     assert mine["game"]["compression"] == 6.0 and mine["server"]["port"] == 8123
     assert mine["view"]["shadows"] is False and mine["view"]["hull_light"] == "smooth"
-    with pytest.raises(S.SettingsError, match="The view has no part rain, rigging"):
-        S.check_settings(yaml.safe_load(later))
+    for more, words in (
+        ({"view": LATER["view"]}, "The view has no part rain, rigging"),
+        ({"weather": LATER["weather"]}, "The settings have no section weather"),
+        ({"doors": LATER["doors"]}, "There is no door 'telegraph'"),
+    ):
+        with pytest.raises(S.SettingsError, match=words):
+            S.check_settings(more)
+    later = path.read_text(encoding="utf-8")
     path.write_text(later.replace("shadows: false", "shadows: 3"), encoding="utf-8")
     with pytest.raises(S.SettingsError, match="The view's shadows is on or off"):
         S.load_settings(path)
+
+
+def test_what_this_build_does_not_know_is_in_the_file_after_a_keep(tmp_path):
+    """The settings kept over a file holding what this build does not know: each is written back
+    as it was found, beside what was changed, and is there again after a second keep (carried
+    fault 234: the section was dropped, and the later build that made it lost its choices)."""
+    path = tmp_path / "settings.yaml"
+    mine = _kept_by_a_later_build(path)
+    for compression in (2.0, 3.0):
+        changed = S._merge(mine, {"game": {"compression": compression}})
+        assert S.save_settings(changed, path) == path
+        assert S.load_settings(path) == changed
+        found = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert found == S._merge(changed, LATER)
+        assert found["weather"] == LATER["weather"]
+        assert found["view"]["rain"] is True and found["doors"]["telegraph"]["arms"] == 2
+    assert list(tmp_path.iterdir()) == [path]  # and no copy was wanted
+
+
+def test_what_this_build_does_not_know_may_hold_no_key_either(tmp_path):
+    """A key in a section this build does not know is a key: the file is refused as ever, never
+    passed over with it nor written back (truth 7b-110)."""
+    path = tmp_path / "settings.yaml"
+    for held in ({"token": "x"}, {"word": "sk-" + "a1B2" * 6}):
+        path.write_text(yaml.safe_dump({"weather": held}), encoding="utf-8")
+        with pytest.raises(S.SettingsError, match="the settings hold no key|hold no key"):
+            S.load_settings(path)
+        with pytest.raises(S.SettingsNotRead):
+            S.save_settings(MINE, path)
+
+
+REFUSED = {
+    "a pace of a later build's": (
+        "game:\n  pace: tidal\n  seat: master\nserver:\n  port: 9000\nweather: {rain: true}\n",
+        "The pace is one of",
+        "The file's own game.pace, game.seat, server.port, weather would be lost to the game.",
+    ),
+    "a section left empty": (
+        "view:\nserver:\n  port: 8000\n",
+        "'view' in",
+        "The file's own view, server.port would be",
+    ),
+    "a list": ("- one\n- two\n", "The settings are a mapping", "What it holds cannot be told."),
+    "no YAML": ("game: {pace: rule\n", "could not be read", "What it holds cannot be told."),
+    "no text": (b"\xff\xfe\x00g", "could not be read", "What it holds cannot be told."),
+}
+
+
+@pytest.mark.parametrize("case", REFUSED)
+def test_a_refused_file_is_never_written_over_in_silence(tmp_path, case):
+    """A settings file refused, for any reason, is left byte for byte as it was by a keep, and the
+    refusal says why and what of it would be lost. On the player's word it is kept over, and the
+    old file is beside it, whole, under the date and the hour; and a second in the same second
+    takes no other copy's name (carried fault 234: the harbour was up on its defaults, and "keep
+    the settings" wrote them over every choice the file held)."""
+    held, why, lost = REFUSED[case]
+    held = held if isinstance(held, bytes) else held.encode()
+    path = tmp_path / "settings.yaml"
+    for copies in (1, 2):
+        path.write_bytes(held)
+        with pytest.raises(S.SettingsNotRead) as refused:
+            S.save_settings(MINE, path)
+        words = str(refused.value)
+        assert words.startswith("Not kept: ") and why in words and lost in words, words
+        assert path.read_bytes() == held and len(list(tmp_path.iterdir())) == copies
+        said: list[str] = []
+        S.save_settings(MINE, path, True, said)
+        assert S.load_settings(path)["server"]["port"] == 8123
+        aside = [p for p in tmp_path.iterdir() if p != path]
+        assert len(aside) == copies and all(p.read_bytes() == held for p in aside)
+        assert re.fullmatch(r"settings-\d{4}-\d\d-\d\d-\d{6}(-2)?\.yaml", aside[-1].name)
+        assert len(said) == 1 and any(str(p) in said[0] for p in aside)
+
+
+def test_a_refused_file_that_cannot_be_copied_is_not_written_over(tmp_path, monkeypatch):
+    """The old file's copy first: where it cannot be made nothing is written, whatever the word."""
+    path = tmp_path / "settings.yaml"
+    path.write_text("game: {pace: tidal}\n", encoding="utf-8")
+
+    def full(*_a, **_k):
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(S.shutil, "copy2", full)
+    with pytest.raises(S.SettingsError, match="nothing was written over it"):
+        S.save_settings(MINE, path, True)
+    assert path.read_text(encoding="utf-8") == "game: {pace: tidal}\n"
 
 
 def _no_table(name: str, how: str) -> str:

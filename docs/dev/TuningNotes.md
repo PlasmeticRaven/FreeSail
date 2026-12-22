@@ -47845,7 +47845,8 @@ finds nobody. A far ship, whose guns the game does not work, is heard as her sig
 
 ### The shoulds, and the mays
 
-- **Settings.** A part of the view this build does not know costs the player that part alone: it
+- **Settings** (the rule is wider since carried fault 234, below). A part of the view this build
+  does not know costs the player that part alone: it
   is passed over in a word, on the settings' page too, and every other setting of the file is
   kept. Given to be kept it is still refused, and any other mistake in the file still refuses the
   file. Planted, each caught: the file refused whole; the part passed over in silence; the whole
@@ -47914,6 +47915,29 @@ night judged by her true sun; no fixed value; the account by day too; her latitu
 account's longitude; its longitude not from her start; the true place for the account; the plane's
 way made good; one sun for every hull; the colours at 4,000 m, at her rig, and only when she is
 known; and the roll as she floats.
+
+### The settings of another build, and of a refused file (carried fault 234, 2026-12-22)
+
+No figure of the game is in it. `freesail/settings.py`, the harbour's settings page and its door.
+
+| | At 92170387 | Now |
+|---|---|---|
+| a part of the view this build does not know | passed over, said; gone at the next keep | passed over, said; written back as found |
+| a whole section, a door, or a field of one | the whole file refused | the same as a part of the view |
+| a refused file, at a keep | written over by the defaults, in silence | not written over: the page says what would be lost and offers to keep in its place, which first copies the old file beside itself under the date and the hour |
+
+- What is passed over is searched for a key first, as the rest is, and is refused with it.
+- What is GIVEN to be kept is held to the same rules as before: an unknown section there is
+  refused. The file's own unknown parts are laid back under it.
+- Two tests ask of every kind of unknown thing what they asked of a part of the view, and are
+  renamed so: `test_what_a_later_build_kept_costs_the_player_that_alone` (`tests/test_settings.py`)
+  and `test_what_this_build_does_not_know_is_said_and_costs_no_other_setting`
+  (`tests/test_harbour.py`). The second held that the unknown part was gone from the file after a
+  keep; by the ruling it holds that it is there.
+- **Planted, ten, each caught:** the unknown gone at a keep; an unknown section refused again;
+  passed over in silence; a key let through in one; a refused file written over in silence;
+  written over with no copy; the copy over an older one; the door keeping it without being told
+  to; the page asking for that at once; the second button never shown.
 
 ### The sails' keys
 

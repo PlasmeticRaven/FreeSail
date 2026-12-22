@@ -20,7 +20,11 @@
     }
     return fetch(path, opts).then(function (r) {
       return r.json().then(function (j) {
-        if (!r.ok) throw new Error(j.detail || r.statusText);
+        if (!r.ok) {
+          var refused = new Error(j.detail || r.statusText);
+          refused.status = r.status;
+          throw refused;
+        }
         return j;
       });
     });
@@ -1920,8 +1924,9 @@
   }
 
   function loadSettings() { return api("GET", "/api/harbour/settings").then(fillSettings); }
-  $("settings").addEventListener("submit", function (ev) {
-    ev.preventDefault();
+  /** The form's settings kept. Over a file that was refused (409) they are kept only when the
+   *  player says so, having been told what would be lost (carried fault 234). */
+  function keepSettings(replace) {
     var s = deep(settings) || {};
     document.querySelectorAll("#settings [data-set]").forEach(function (el) {
       var k = el.getAttribute("data-set"), v;
@@ -1939,11 +1944,20 @@
       return parts[1] ? { name: parts[0], dialect: parts[1] } : parts[0];
     }).filter(Boolean));
     show($("st-refusal"), "");
-    api("POST", "/api/harbour/settings", { settings: s }).then(function (r) {
-      show($("st-words"), "Kept in " + r.path + ".");
+    $("btn-settings-sure").hidden = true;
+    api("POST", "/api/harbour/settings", { settings: s, replace: !!replace }).then(function (r) {
+      show($("st-words"), ["Kept in " + r.path + "."].concat(r.said || []).join("\n"));
       return loadSettings().then(loadCatalogue);
-    }).catch(function (e) { show($("st-refusal"), e.message); });
+    }).catch(function (e) {
+      show($("st-refusal"), e.message);
+      $("btn-settings-sure").hidden = e.status !== 409;
+    });
+  }
+  $("settings").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    keepSettings(false);
   });
+  $("btn-settings-sure").addEventListener("click", function () { keepSettings(true); });
   $("btn-shortcut-show").addEventListener("click", function () {
     api("POST", "/api/harbour/shortcut", {}).then(function (r) {
       show($("st-words"), "The shortcut would be " + r.path + ":\n\n" + r.text);

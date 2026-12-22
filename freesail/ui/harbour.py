@@ -35,7 +35,8 @@ Routes (`harbour_routes`):
                                            director_brief, standing_orders, wind, heading}
                                            -> the game
     GET  /api/harbour/settings             the settings and where they are kept
-    POST /api/harbour/settings             {settings} -> kept (no key, truth 7b-110)
+    POST /api/harbour/settings             {settings, replace} -> kept (no key, truth 7b-110);
+                                           over a file that was refused, only with replace
     GET  /api/harbour/view                 the view's table alone, for the game's page
     POST /api/harbour/desktop              {stations: [...], ship?, write?} -> the entries
                                            and the client's file as it would be; written
@@ -564,8 +565,8 @@ class Harbour:
         return settings_mod.load_settings(self.path)
 
     def settings_passed_over(self) -> str:
-        """What of the settings' file this build passes over, in words, or "": a part of the view
-        a later build knows (`settings.load_settings`). A file that cannot be read says so
+        """What of the settings' file this build passes over, in words, or "": a section or a
+        field a later build knows (`settings.load_settings`). A file that cannot be read says so
         elsewhere."""
         said: list[str] = []
         try:
@@ -2411,9 +2412,18 @@ def harbour_routes(h: Harbour) -> APIRouter:
 
     @router.post("/api/harbour/settings")
     def api_settings_save(body: dict[str, Any]) -> JSONResponse:
+        """The page's settings kept. Over a file that was refused they are kept only on the
+        player's word (`replace`): 409 before it, with what would be lost, in words."""
+
         def save() -> dict[str, Any]:
-            path = settings_mod.save_settings(body.get("settings") or {}, h.path)
-            return {"path": str(path), "settings": h.settings()}
+            said: list[str] = []
+            try:
+                path = settings_mod.save_settings(
+                    body.get("settings") or {}, h.path, bool(body.get("replace")), said
+                )
+            except settings_mod.SettingsNotRead as e:
+                raise HarbourError(str(e), 409) from None
+            return {"path": str(path), "settings": h.settings(), "said": said}
 
         return call(save)
 

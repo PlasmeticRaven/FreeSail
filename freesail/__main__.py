@@ -100,8 +100,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     first, _ = ap.parse_known_args(argv)
     settings_path = Path(first.settings).expanduser() if first.settings else None
+    passed_over: list[str] = []
     try:
-        settings = settings_mod.load_settings(settings_path)
+        settings = settings_mod.load_settings(settings_path, passed_over)
         error = ""
     except settings_mod.SettingsError as e:
         settings, error = copy.deepcopy(settings_mod.DEFAULTS), str(e)
@@ -176,6 +177,8 @@ def main(argv: list[str] | None = None) -> int:
     for line in server.elsewhere_words(app.state.guard, args.host, args.port, "/harbour"):
         print(line, flush=True)
     print(f"The settings: {path}" + (f" (not read: {error})" if error else ""))
+    for line in passed_over:
+        print(line)
     print(
         "The clock is held until the driver says go (the game page's button, or 'go' at "
         "its order line)."

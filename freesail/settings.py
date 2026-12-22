@@ -28,8 +28,10 @@ import copy
 import json
 import os
 import re
+import shutil
 import sys
 from collections.abc import Mapping
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -114,6 +116,11 @@ _LONG_TOKEN = re.compile(r"^[A-Za-z0-9_\-]{40,}$")
 
 class SettingsError(ValueError):
     """Settings that cannot be read or kept, in words."""
+
+
+class SettingsNotRead(SettingsError):
+    """Settings not kept, since the file they would be written over was refused: in words, with
+    what it holds that would be lost (carried fault 234). Kept over it only on the player's word."""
 
 
 # ---------------------------------------------------------------------------
@@ -345,15 +352,10 @@ def credential_words() -> list[str]:
     return out
 
 
-def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> dict[str, Any]:
-    """The settings as kept: the defaults under what was given, every field checked. A
-    field named for a key, a value with a key's shape, or a value holding a key the
-    credential store has (`keys`), is refused in words (truth 7b-110); so is an unknown
-    pace or door, a compression that is no number, a section or a table within one that is
-    no table, or a place inside the repository for the player's scenarios or the settings'
-    own folders."""
-    if not isinstance(data, Mapping):
-        raise SettingsError("The settings are a mapping of server, game, places, doors and view.")
+def _no_key(data: Any, keys: list[str] | None = None) -> None:
+    """Refuse, in words, a field named for a key, a value with a key's shape, or one holding a key
+    the credential store has (`keys`): anywhere in the settings, known to this build or not
+    (truth 7b-110)."""
     for where, value in _walk(data):
         leaf = re.split(r"[.\[]", where)[-1].rstrip("]").lower()
         if leaf in KEY_FIELDS:
@@ -370,6 +372,18 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
             raise SettingsError(
                 f"'{where}' holds the key the credential store has; the settings hold no key."
             )
+
+
+def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> dict[str, Any]:
+    """The settings as kept: the defaults under what was given, every field checked. A
+    field named for a key, a value with a key's shape, or a value holding a key the
+    credential store has (`keys`), is refused in words (truth 7b-110); so is an unknown
+    pace or door, a compression that is no number, a section or a table within one that is
+    no table, or a place inside the repository for the player's scenarios or the settings'
+    own folders."""
+    if not isinstance(data, Mapping):
+        raise SettingsError("The settings are a mapping of server, game, places, doors and view.")
+    _no_key(data, keys)
     unknown = [k for k in data if k not in DEFAULTS]
     if unknown:
         raise SettingsError(
@@ -525,24 +539,70 @@ def seat_budget_tokens(value: Any, context: int | None) -> int | None:
     )
 
 
-def _known_view(data: Any, passed_over: list[str] | None) -> Any:
-    """The file's settings with any part of the view this build does not know left out, and said
-    in a word (`passed_over`): a file a later build kept costs the player that part alone, and
-    not every other setting (the lead's nudge 334). What is given to be kept is still refused by
-    `check_settings`."""
-    view = data.get("view") if isinstance(data, Mapping) else None
-    if not isinstance(view, Mapping):
-        return data
-    known = {k: v for k, v in view.items() if k in DEFAULTS["view"]}
-    unknown = [str(k) for k in view if k not in known]
+def _unknown(data: Any, base: Mapping[str, Any] = DEFAULTS) -> dict[str, Any]:
+    """What a settings file holds that this build does not know, in the file's own shape and as it
+    was found: a whole section, or a field of one (a part of the view, a door, any other)."""
+    out: dict[str, Any] = {}
+    for k, v in data.items() if isinstance(data, Mapping) else ():
+        if k not in base:
+            out[k] = v
+        elif isinstance(v, Mapping) and isinstance(base[k], Mapping):
+            within = _unknown(v, base[k])
+            if within:
+                out[k] = within
+    return out
+
+
+def _less(data: Mapping[str, Any], unknown: Mapping[str, Any], base: Mapping[str, Any] = DEFAULTS):
+    """`data` with what this build does not know (`_unknown`) left out."""
+    out = {}
+    for k, v in data.items():
+        if k not in unknown:
+            out[k] = v
+        elif k in base:
+            out[k] = _less(v, unknown[k], base[k])
+    return out
+
+
+def _fields(data: Any, base: Mapping[str, Any] | None = None, where: str = "") -> dict[str, Any]:
+    """Every field of the settings by its name as a line of words would have it (`server.port`),
+    a list whole; within `base`, a table it does not know named whole."""
+    out: dict[str, Any] = {}
+    for k, v in data.items() if isinstance(data, Mapping) else ():
+        name = f"{where}.{k}" if where else str(k)
+        known = base is None or isinstance(base.get(k), Mapping)
+        if isinstance(v, Mapping) and v and known:
+            out |= _fields(v, None if base is None else base[k], name)
+        else:
+            out[name] = v
+    return out
+
+
+def _read_file(p: Path) -> Any:
+    """What the settings file at `p` holds, unchecked; `SettingsError` where it cannot be read."""
+    try:
+        return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    except (OSError, UnicodeError, yaml.YAMLError) as e:
+        raise SettingsError(f"The settings file {p} could not be read ({e}).") from None
+
+
+def _checked(data: Any, passed_over: list[str] | None = None) -> dict[str, Any]:
+    """A settings file's settings, checked, with what this build does not know passed over and
+    said in a word (`passed_over`): a file a later build kept costs the player that alone, and
+    not every other setting (the lead's nudge 334; whole sections too, carried fault 234). What is
+    given to be kept is still refused by `check_settings`."""
+    unknown = _unknown(data)
     if not unknown:
-        return data
+        return check_settings(data)
+    _no_key(data)  # what is passed over holds no key either
+    kept = check_settings(_less(data, unknown))
     if passed_over is not None:
+        names = ", ".join(_fields(unknown, DEFAULTS))
         passed_over.append(
-            f"This build's view has no part {', '.join(unknown)}, which the settings name; it is "
-            "passed over, and every other setting is kept."
+            f"This build does not know {names}, which the settings file names: passed over here, "
+            "and left in the file as found when the settings are kept."
         )
-    return {**data, "view": known}
+    return kept
 
 
 def load_settings(
@@ -550,28 +610,85 @@ def load_settings(
 ) -> dict[str, Any]:
     """The settings at `path` (`settings_path()` by default), the defaults where the file
     is silent or absent. `SettingsError` in words for a file that cannot be read or kept; a
-    part of the view this build does not know is passed over, the words added to `passed_over`
-    where the caller gives it."""
+    section, or a field of one, that this build does not know is passed over, the words added to
+    `passed_over` where the caller gives it."""
     p = Path(path) if path is not None else settings_path()
     if not p.exists():
         return copy.deepcopy(DEFAULTS)
+    return _checked(_read_file(p), passed_over)
+
+
+def _set_aside(p: Path) -> Path:
+    """The settings file at `p` copied beside itself under the hour's name, over no other file."""
+    stem = f"{p.stem}-{datetime.now():%Y-%m-%d-%H%M%S}"
+    aside, n = p.with_name(stem + p.suffix), 2
+    while aside.exists():
+        aside, n = p.with_name(f"{stem}-{n}{p.suffix}"), n + 1
     try:
-        data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-    except (OSError, yaml.YAMLError) as e:
-        raise SettingsError(f"The settings file {p} could not be read ({e}).") from None
-    return check_settings(_known_view(data, passed_over))
+        shutil.copy2(p, aside)
+    except OSError as e:
+        raise SettingsError(
+            f"The settings file {p} could not be copied beside itself ({e}), so nothing was "
+            "written over it."
+        ) from None
+    return aside
 
 
-def save_settings(data: Mapping[str, Any], path: str | Path | None = None) -> Path:
+def _refused_words(p: Path, why: str, kept: Mapping[str, Any]) -> str:
+    """Why settings are not kept over a file that was refused, and what would be lost by it."""
+    try:
+        found = _fields(_read_file(p), DEFAULTS)
+    except SettingsError:
+        found = {}
+    ours = _fields(kept)
+    lost = [name for name, v in found.items() if name not in ours or ours[name] != v]
+    holds = (
+        f"The file's own {', '.join(lost)} would be lost to the game."
+        if lost
+        else "What it holds cannot be told."
+        if not found
+        else "It holds nothing these have not."
+    )
+    return (
+        f"Not kept: the settings file there was refused, and these would take its place. {why} "
+        f"{holds} Kept in its place all the same, the file as it is now is first copied beside "
+        "itself, under the date and the hour."
+    )
+
+
+def save_settings(
+    data: Mapping[str, Any],
+    path: str | Path | None = None,
+    replace: bool = False,
+    said: list[str] | None = None,
+) -> Path:
     """Write the settings (checked first, the credential store's keys among what is
-    refused), outside the repository only, with the file's head saying what it holds."""
+    refused), outside the repository only, with the file's head saying what it holds. What the
+    file there holds that this build does not know is written back as it was found. A file there
+    that was refused, for any reason, is written over only on the player's word (`replace`; else
+    `SettingsNotRead`, saying what would be lost), and is first copied beside itself, the copy
+    named in `said` (carried fault 234: one button from every choice kept by a later build)."""
     p = Path(path) if path is not None else settings_path()
     if inside_repository(p):
         raise SettingsError(
             f"The settings file {p} would be inside the game's folder; the settings live in "
             "the player's own place, outside the repository."
         )
-    kept = check_settings(data, keys=stored_keys())
+    keys = stored_keys()
+    kept = check_settings(data, keys=keys)
+    if p.exists():
+        try:
+            found = _read_file(p)
+            _checked(found)
+        except SettingsError as e:
+            if not replace:
+                raise SettingsNotRead(_refused_words(p, str(e), kept)) from None
+            aside = _set_aside(p)
+            if said is not None:
+                said.append(f"The file that was there is kept beside it: {aside}.")
+        else:
+            kept = _merge(kept, _unknown(found))
+            _no_key(kept, keys)
     p.parent.mkdir(parents=True, exist_ok=True)
     body = yaml.safe_dump(kept, sort_keys=False, allow_unicode=True, default_flow_style=False)
     p.write_text(HEAD + body, encoding="utf-8")
