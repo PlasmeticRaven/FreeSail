@@ -498,6 +498,17 @@ def test_a_key_goes_in_the_book_as_a_name_only_where_no_other_sail_has_it():
     assert guess is None and given.endswith("chase the Nancy")
 
 
+def test_a_key_goes_not_in_the_book_as_a_name_another_in_sight_has_given():
+    """The Nancy in truth, and a liar beside her who has called herself the Nancy."""
+    w = _sea(("Nancy", "Quorra"), NEAR_NM)
+    ours = {v.name: v for v in w.vessels.vessels if v.name in ("Nancy", "Quorra")}
+    line = IN_THE_BOOK.format("chase {}")
+    _gives_her_name_as(w, ours["Nancy"], "Nancy")
+    assert _given(w, line, ours["Nancy"])[1] is None
+    _gives_her_name_as(w, ours["Quorra"], "Nancy")
+    assert _given(w, line, ours["Nancy"])[1] == sail_keys.NAMED_ALIKE.format(words="the Nancy")
+
+
 @pytest.mark.parametrize("truly", [True, False], ids=["her own", "a false one"])
 def test_a_name_had_goes_in_the_book_though_a_ship_unseen_is_called_so(truly):
     """The reading's should B: Nancy is a name many ships bear. One in sight has given it; the
