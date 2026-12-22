@@ -435,6 +435,18 @@ class _Job:
             return False
         return told.ActiveProcesses > 0
 
+    def account(self) -> tuple[int, int] | None:
+        """The platform's own account of the job: how many processes it has ever held,
+        and how many of them run now. None where there is no job or it will not say."""
+        if self.handle is None:
+            return None
+        told = self._accounting()
+        if not self._k32.QueryInformationJobObject(
+            self.handle, 1, self._byref(told), self._sizeof(told), None
+        ):
+            return None
+        return int(told.TotalProcesses), int(told.ActiveProcesses)
+
     def end(self) -> None:
         """Every process still in the job ended, and the job let go."""
         if self.handle is not None:
@@ -448,6 +460,25 @@ class _Job:
 # before the seat is refused: a session whose output is shut is no longer watched.
 LINE_AT_MOST = 1_000_000
 STREAM_GRACE_S = 2.0
+# The door's own account of what a session started, said in its pane when the session's
+# program has ended: on Windows from the job's count kept by the platform, elsewhere of
+# the session's process group. How long an ended job or group is given to be gone.
+TALLY_WAIT_S = 2.0
+JOB_TALLY_WORDS = (
+    "== Of this session's processes, by the job the harbour held them in: {total} were "
+    "started in all (the program, and what it started).{was} {now}. =="
+)
+JOB_ENDED_WORDS = (
+    " {left} of them still ran after the program had ended, and the harbour ended them."
+)
+JOB_NO_TALLY_WORDS = (
+    "== The harbour held no job for this session, so it cannot say what the session's "
+    "program started or that all of it has ended; the program itself has ended. =="
+)
+GROUP_TALLY_WORDS = (
+    "== Of what this session's program started, by the process group the harbour started "
+    "it in: {was}; {now}. (A program that left the group of itself is not seen.) =="
+)
 JOB_REFUSED_WORDS = (
     "== The platform would not put this session in a job of its own: what its program "
     "starts cannot be ended with it, and the session would outlive a harbour that is "
@@ -818,16 +849,62 @@ class Door:
             until = time.monotonic() + GROUP_GRACE_S
             while self._group_left() and time.monotonic() < until:
                 time.sleep(0.05)
+            said = ""
             try:
                 if sys.platform.startswith("win"):
-                    if self._job is not None:
-                        with contextlib.suppress(Exception):
-                            self._job.end()
-                elif self._group_left():
-                    with contextlib.suppress(OSError):
-                        os.killpg(self.proc.pid, signal.SIGKILL)
+                    said = self._end_job()
+                else:
+                    left = self._group_left()
+                    if left:
+                        with contextlib.suppress(OSError):
+                            os.killpg(self.proc.pid, signal.SIGKILL)
+                        until = time.monotonic() + TALLY_WAIT_S
+                        while self._group_left() and time.monotonic() < until:
+                            time.sleep(0.05)
+                    said = GROUP_TALLY_WORDS.format(
+                        was="what was left of it was ended by the harbour" if left else "",
+                        now="some of it could not be ended and is still running"
+                        if self._group_left()
+                        else "none of it is left running",
+                    ).replace(": ;", ":")
             finally:
                 self._group_done = True
+            if said and self.watch is not None:
+                # the door's own account of what the session started, in its pane: the
+                # stop is proved by what the door holds, not by a count of names
+                self._add(said)
+
+    def _end_job(self) -> str:
+        """On Windows: the job ended, and its account in words (the platform's own count
+        of the processes it ever held, how many still ran when the program had ended
+        and were ended here, and how many run now)."""
+        job = self._job
+        before = job.account() if job is not None else None
+        if job is None or before is None:
+            if job is not None:
+                with contextlib.suppress(Exception):
+                    job.end()
+            return JOB_NO_TALLY_WORDS
+        total, left = before
+        now = left
+        with contextlib.suppress(Exception):
+            if left:
+                job._k32.TerminateJobObject(job.handle, 1)
+                until = time.monotonic() + TALLY_WAIT_S
+                while time.monotonic() < until:
+                    after = job.account()
+                    now = after[1] if after is not None else now
+                    if not now:
+                        break
+                    time.sleep(0.05)
+            job.end()
+        return JOB_TALLY_WORDS.format(
+            total=total,
+            was=JOB_ENDED_WORDS.format(left=left) if left else "",
+            now=f"{now} could not be ended and still run: end them in the Task Manager"
+            if now
+            else "None is left running",
+        )
 
     def stop(self) -> None:
         """The door's own Ctrl-C where the platform has one (it releases its station and

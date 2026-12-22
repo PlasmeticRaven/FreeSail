@@ -470,10 +470,25 @@ def load_settings(path: str | Path | None = None) -> dict[str, Any]:
     return check_settings(data)
 
 
+# A variable's name left in a path as text: PowerShell's form, or the Command Prompt's.
+_UNFILLED = re.compile(r"\$env:[A-Za-z_][A-Za-z0-9_]*|%[A-Za-z_][A-Za-z0-9_()]*%")
+
+
 def save_settings(data: Mapping[str, Any], path: str | Path | None = None) -> Path:
     """Write the settings (checked first, the credential store's keys among what is
     refused), outside the repository only, with the file's head saying what it holds."""
     p = Path(path) if path is not None else settings_path()
+    unfilled = _UNFILLED.search(str(p))
+    if unfilled:
+        # a variable written for another terminal (`$env:APPDATA` typed at the Command
+        # Prompt, `%APPDATA%` in PowerShell) stays as text, and the path is then a folder
+        # of that name beside the game: said as what it is
+        raise SettingsError(
+            f"The settings path holds '{unfilled.group(0)}', a name the terminal did not "
+            "fill in: it was written for another kind of terminal. In the Command Prompt a "
+            "variable is written %NAME%; in PowerShell, $env:NAME. Set it again in the way "
+            "of the window you are in, or leave it unset."
+        )
     if inside_repository(p):
         raise SettingsError(
             f"The settings file {p} would be inside the game's folder; the settings live in "

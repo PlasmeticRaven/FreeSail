@@ -570,7 +570,21 @@ REFUSALS = {
     ),
     "a permission mode that is no word": (
         {"permissionMode": {"mode": "dontAsk", "folder": "/MARKED/FOLDER"}},
+        f"gives `permissionMode` {UNKNOWN}",
+    ),
+    "a permission mode that holds a folder": (
+        {"permissionMode": "/MARKED/FOLDER/mode"},
         "the session's permission mode is another, and the one asked for is dontAsk",
+    ),
+    # required since the owner's first start showed the field (22 December 2026)
+    "the permission mode not reported": (
+        {"permissionMode": ...},
+        f"gives `permissionMode` {UNKNOWN}",
+    ),
+    "the permission mode null": ({"permissionMode": None}, f"gives `permissionMode` {UNKNOWN}"),
+    "the permission mode under another name": (
+        {"permissionMode": ..., "permission_mode": "bypassPermissions"},
+        f"gives `permissionMode` {UNKNOWN}",
     ),
     "an add-on whose name holds a folder": (
         {"plugins": [{"name": "/MARKED/FOLDER/an add-on"}]},
@@ -605,13 +619,12 @@ def test_a_first_report_that_is_what_was_asked_admits_the_seat_and_shows_nothing
     )
     assert shown[-1] == "It is what was asked: the seat is admitted to the game."
     assert "MARKED" not in "\n".join(shown)
-    # a version that reports neither its own number nor the permission mode is said so
-    # and admitted on the rest: nothing of the seat's confinement is read from those two
+    # a report without the program's own number is said so and admitted on the rest:
+    # nothing of the seat's confinement is read from it
     watch = claude_cli.Watch(MODEL)
-    shown = watch.line(json.dumps(first_report(permissionMode=..., claude_code_version=...)))
+    shown = watch.line(json.dumps(first_report(claude_code_version=...)))
     assert watch.admitted
     assert "the program's version: not reported" in shown[0]
-    assert "its permission mode: not reported" in shown[0]
     # a version that is no plain short word is not shown
     for odd in ("1.0 MARKED for a person", "sk" + "-ant-MARKED12345", "v-MARKED"):
         watch = claude_cli.Watch(MODEL)
@@ -1124,6 +1137,39 @@ def test_the_session_stopped_leaves_nothing_its_program_started_running(started,
                 left = b""  # the line broken and not closed: the child is gone as well
             assert left == b""
     assert not s.door().running
+    # and the pane says so of the door's own knowledge: what it started the session in
+    # (the job on Windows, the process group elsewhere), not a count of names
+    s.door()._waiter.join(LINE_WAIT_S)
+    (tally,) = [x for x in s.door().output()[0] if x.startswith("== Of ")]
+    if os.name == "nt":
+        assert "by the job the harbour held them in" in tally
+        assert "were started in all" in tally and tally.endswith("None is left running. ==")
+        assert "still ran after the program had ended, and the harbour ended them." in tally
+    else:
+        assert tally == (
+            "== Of what this session's program started, by the process group the harbour "
+            "started it in: what was left of it was ended by the harbour; none of it is "
+            "left running. (A program that left the group of itself is not seen.) =="
+        )
+
+
+def test_a_session_that_started_nothing_more_says_that_nothing_is_left(started):
+    """A session stopped that left nothing behind says so in its pane, once."""
+    s = started([first_report()])
+    assert s.start().status_code == 200
+    assert s.admitted.wait(LINE_WAIT_S)
+    door = s.door()
+    door.stop()
+    door._waiter.join(LINE_WAIT_S)
+    (tally,) = [x for x in door.output()[0] if x.startswith("== Of ")]
+    if os.name == "nt":
+        assert tally.endswith("None is left running. ==") and "still ran" not in tally
+    else:
+        assert tally == (
+            "== Of what this session's program started, by the process group the harbour "
+            "started it in: none of it is left running. (A program that left the group "
+            "of itself is not seen.) =="
+        )
 
 
 def test_on_windows_a_harbour_killed_outright_takes_its_sessions_with_it(tmp_path):

@@ -678,9 +678,11 @@ class Watch:
                     "subscription sign-in"
                 )
                 do.append(DO_SIGN_IN)
+        # required, as the add-ons and the key's source are: the owner's first start
+        # showed the field under this name (22 December 2026, version 2.1.355)
         mode = event.get("permissionMode")
-        if mode is None:
-            found.append("its permission mode: not reported")
+        if not isinstance(mode, str) or not mode:
+            unknown("permissionMode", "its permission mode")
         else:
             found.append(f"its permission mode: {_known(mode, KNOWN_MODES)}")
             if mode != PERMISSION_MODE:
