@@ -233,3 +233,52 @@ The environment is this builder's older one (pytest-xdist 3.8.0; the pins are an
   does what the measure foretold (which was 45% fewer test seconds for the C parser on every
   data file, and four fifths of that for these two loaders).
 - **Not run:** the whole suite and the slow tier beyond the files named; Windows and the Mac.
+
+## The check on both systems (22 December, on 5fae45e6)
+
+Run 51074747024, six jobs, all green, each under pytest-xdist 3.9.0 and Python 3.11:
+
+| The job | Passed | Skipped | Expected failures | Time |
+|---|---|---|---|---|
+| Linux, shard 0 of 3 | 3,316 | 17 | 1 | 49 min 46 s |
+| Linux, shard 1 of 3 | 3,632 | 15 | 0 | 51 min 21 s |
+| Linux, shard 2 of 3 | 4,191 | 6 | 0 | 46 min 33 s |
+| Windows, shard 0 of 3 | 3,314 | 19 | 1 | 30 min 54 s |
+| Windows, shard 1 of 3 | 3,631 | 16 | 0 | 38 min 18 s |
+| Windows, shard 2 of 3 | 4,191 | 6 | 0 | 32 min 24 s |
+
+Linux in all 11,139 passed, 38 skipped, 1 expected failure; Windows 11,136, 41 and 1. No group
+split. The branch is from the trunk, so it has no closing job. The times say nothing of the
+change by themselves: the runners were queued an hour and more that afternoon.
+
+## A job under the locks' own YAML library: what it would cost, what it would have caught
+
+The lead ruled it out for now and asked for this account.
+
+- **What it would be:** one more job on each system that installs the project and then
+  PyYAML at the version the downloads' locks pin (6.0.3 today, read from the lock, not written
+  a second time), and runs `tests/test_datafile.py` and the loaders' own tests.
+- **What it would cost:** the install the other jobs already pay (two to three minutes on a
+  runner) and the tests: `tests/test_datafile.py` alone is 16 seconds here; with
+  `tests/test_ship_loader.py` and `tests/test_ports.py`, a few minutes. Two runners for about
+  five minutes each on every check, and one more place where a version is read from the locks.
+- **What it would have caught:** the one finding the reader made by hand, that the older C
+  library (libyaml 0.2.5) has no limit on nesting and ends the process on a text thousands
+  deep, where the newer one refuses it. Before the depth check, the test of too-deep text
+  would have ended that job's Python outright under 6.0.3 and passed under 6.0.4 and 6.0.5.
+  Nothing else: the reader's 120 probes found no other text on which the two versions part.
+- **What stands in its place today:** the depth check, which keeps such a text from the C
+  parser under any version, and its tests. Run once by hand on this hash, on this machine
+  (Linux), with PyYAML 6.0.3 and its libyaml 0.2.5 put before the environment's own:
+  `tests/test_datafile.py` 34 passed in 17 seconds. Not run so: Windows, a Mac, the cloud.
+- **What it would catch later:** a change of the locks' version, or of the depth check, that
+  opens the same hole again. The by-hand run above is repeated when the locks' PyYAML moves.
+
+## A condition of naming this hash for merging: the smoke test's line on Windows and the Macs
+
+The smoke test's new line has run on no Windows machine and no Mac. The lead's ruling: after
+the release's cut, and only when the lead says the cut is made, the downloads run this
+branch's push started and the builder cancelled at once (run 51074660329; started by hand it
+publishes nothing) is run again, all four of its jobs are read, and the line's answer on
+Windows and on both Macs is written here. Until then this hash is checked, not named for
+merging.
