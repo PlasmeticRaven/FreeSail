@@ -688,13 +688,28 @@ def test_lying_a_try_with_her_foresail_set_a_ship_is_told_to_fill_away(name, kn,
 
 @pytest.mark.parametrize("name", ["brig", "merchant-brig"])
 def test_a_brig_going_ahead_a_try_with_her_foresail_lost_is_not_told_to_fill_away(name):
-    """The lead's nudges 372 and 375: `fill away` alone is never named to a square-rigged ship going
-    ahead well lying a-try with no foresail set, for it stops her. Her foresail blown out, she is
-    told how she lies and no more, and goes on ahead with no order."""
+    """The lead's nudge 377: lying a-try, `fill away` is never named alone to a ship that has no
+    square foresail set. Her foresail blown out, a brig going ahead is told how she lies and no
+    more, and goes on ahead with no order; `fill away` stops her."""
     world, said = _out_of_her_lie(name, "lie a-try", 28.0, 4, 0.3, lost=True)
     assert _off_and_way(world)[1] >= 1.5
     assert said.endswith(": out of her lie."), said
     assert _hour_under(world, []) > 2400
+
+
+def test_a_brig_with_no_way_on_her_a_try_with_her_foresail_lost_is_not_told_to_fill_away():
+    """The same rule for one making half a knot, asked again as she comes up: she was told "'fill
+    away' fills her, and she stands on", which gave her a knot and a half in 13 hundredths of the
+    hour that followed, for 35 left as she lay."""
+    from freesail.core.replay import trial_copy
+
+    world, said = _out_of_her_lie("brig", "lie a-try", 35.0, 1, 0.3, lost=True)
+    assert said.endswith(": out of her lie."), said
+    world.run(400)
+    said = world.submit("reduce sail").text
+    assert -1.5 < _off_and_way(world)[1] < 1.5
+    assert said.endswith(": out of her lie."), said
+    assert _hour_under(trial_copy(world), ["fill away"]) < _hour_under(world, [])
 
 
 @pytest.mark.parametrize(

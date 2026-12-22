@@ -1139,6 +1139,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_away",
         "test_shorten_sail_refusal.py::test_a_brig_going_ahead_a_try_with_her_foresail_lost_is_not"
         "_told_to_fill_away",
+        "test_shorten_sail_refusal.py::test_a_brig_with_no_way_on_her_a_try_with_her_foresail_lost"
+        "_is_not_told_to_fill_away",
         "test_shorten_sail_refusal.py::test_a_fore_and_after_with_no_jib_standing_is_told_of_her"
         "_mainsail_first",
         "test_shorten_sail_refusal.py::test_hove_to_with_her_jib_in_a_ship_of_three_masts_is_filled"

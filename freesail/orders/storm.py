@@ -1236,11 +1236,6 @@ FORESAIL_REEFED_KN = 34.0
 # in 45 kn the foresail, reefed, blew out in 4 states of 19
 MAY_SPLIT = ", but the foresail may split in the gusts"
 
-# Headway (knots) from which a square-rigged ship lying a-try with no foresail set is going ahead
-# well by herself, and is not told `fill away` alone: it stopped the corvette, the frigate and the
-# brigs (the lead's nudges 372 and 375)
-AHEAD_KN = 1.5
-
 # The most wind (knots, as spoken) in which one whose foresail is lost is told of her jib: nothing
 # tried in 35 filled every ship (the lead's nudge 366)
 JIB_FILLS_HER_KN = 30.0
@@ -1390,9 +1385,9 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
     mainsail comes in first in any wind (nudge 372). A polacre lying a-try, a staysail standing
     abaft her foremast, is filled under her fore lateen (nudge 377). Lying a-try, `fill away` alone
     is named only to a ship under the foresail or the fore lateen that fills her, and to a
-    fore-and-after under her jib: any other going ahead then is told how she lies and no more. Hove
-    to, it is named alone wherever it was measured to serve (nudges 374, 375 and 377). Each order
-    followed from the refusal on, in docs/dev/TuningNotes.md.
+    fore-and-after under her jib or with her mainsail in: any other is told how she lies and no
+    more, for it stopped the brigs (nudge 377). Hove to, it is named alone wherever it was measured
+    to serve. Each order followed from the refusal on, in docs/dev/TuningNotes.md.
     """
     from freesail.evolutions import scripts  # local import to avoid a cycle
 
@@ -1439,8 +1434,7 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
     headed = bool(fills_her & stay)
     if headed and (true_wind_kn(ship) or 0.0) < STORM_CANVAS_KN:
         orders = []
-    ahead = ship.dyn.u >= units.knots_to_ms(AHEAD_KN)
-    if a_try and ahead and not orders and not fore_and_after:
+    if a_try and not orders and not fore_and_after:
         return lies
     first = f"{', '.join(orders)} and then " if orders else ""
     return f"{lies}; {first}'fill away' fills her, and she stands on"
