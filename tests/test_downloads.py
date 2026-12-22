@@ -236,6 +236,27 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
     assert "game/docs/references/licences/" in said
     assert "under the PolyForm Noncommercial License 1.0.0." in said
     assert "Its terms and its notice are the file LICENSE beside the game's README" in said
+    # it claims no more of the sources than is so (the lead's reader at the credits' gate,
+    # 21 December 2026: a source the tides use is in no manifest yet, and the notice said
+    # each was named there): the source is named in the notice itself, and on the credits tab
+    # (read with every run of white space as one space: the notice is wrapped by hand)
+    flat = " ".join(said.split())
+    assert "each is named, with its licence" not in flat
+    assert "each licence's own text" not in flat
+    assert "Puertos del Estado" in flat and "REDMAR" in flat
+    assert "not yet in that manifest" in flat
+    tab = " ".join((ROOT / "client" / "harbour.html").read_text(encoding="utf-8").split())
+    assert "Puertos del Estado" in tab and "REDMAR" in tab
+    assert "not yet in that manifest" in tab
+    assert "each licence's own text is kept" not in tab
+    # and neither claims a licence for that source that nobody has read it to have (the
+    # chart's builder read its terms on 22 December 2026 and found no open-data terms)
+    assert "open-data terms" not in flat and "open-data terms" not in tab
+    assert "no leave has been asked" in flat and "no leave has been asked" in tab
+    # nor does its opening say that source's licence goes with the game: only those of the
+    # sources named in the manifest do
+    assert "the tides' sources, which go with the game" not in flat
+    assert "the sources named in the chart's manifest, which go with the game" in flat
 
 
 # The text files of the game a download ships, read for what they say of its licence: the
