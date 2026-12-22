@@ -554,3 +554,62 @@ I read each source's own terms on its own pages today. **Nothing of this is in a
 The credits tab and the download's notice each have a sentence that would move with it ("have no licence noted there yet"; "their terms have not yet been gone through, and none is noted there"). The last words promise a replacement, as the tab already does for Puertos del Estado's figures, so they hang on your answer to the first question.
 
 **If I have no answer when the two hashes are on the trunk,** the demonstrations' follow-up goes without this: with the clause you passed today and the two notes, and Wikipedia's point left open.
+
+## 2026-12-22, after nudges 354 and 355: `b1979b67` is the hash for the lead's reader, in place of `6ae34cd8`; its checks are running
+
+**Hash: `b1979b67`** on `claude/pkg-135-credits-follow`: `6ae34cd8`, the two commits below, and the trunk at `9d7102e2` merged last. The demonstrations aren't on that trunk yet. **Its check is run 51030719426 (checks 2335), both systems.** The push also started the downloads workflow (run 51030691159), as `tools/bundle.py` changed. I name the hash here once the check and my own long run are green.
+
+It holds the no-network test's mend with its two shoulds (`d9d835bd`) and the owner's ruling on the sources (`afc31852`). **No figure moved:** the four data files changed are the same as before but for their words of source, compared as read.
+
+### The no-network test (nudge 354)
+
+**The cause:** the test trusted Python's reading of the page, and a browser reads some markup otherwise. So the mend isn't a rule for `<script/>` alone.
+
+| The reader's point | What was done |
+|---|---|
+| 1. A tag closed by its own stroke | It opens, as in a browser, and stays open. |
+| 2. No words let stand once a `script` or `style` opens in the credits | **Wider than asked:** none once *anything* but plain markup or a link opens there, none after a stroke-closed tag anywhere in the page (but `<br/>` and its kin, which hold nothing), and none after `<!--` in a script. |
+| 3. The three loads | Planted, and each seen to ask for its address in Chromium. |
+| S1. Ten unseen ways to write an address | Your first choice: an attribute that loads may hold only a path of the game's own, or an inline picture in `img` or `link`. Styles are held to the same. |
+| S2. A true credit refused in a list, a table, emphasis, `code`, `span` or `blockquote` | Allowed, with their kin (`dl`, `sup`, `small` and such). |
+
+**The limit, said in the test:** in a script, an address put together from pieces, or written in escapes or with backslashes, isn't seen.
+
+**How it was tried:**
+- **63 plants stand in the test, where 38 did.** All are told, and seven plain credits are let stand.
+- **Ten rules of the checker were weakened one at a time, and the test now fails for each.** At first five of them could go unnoticed, so I added a plant for each.
+- **Random pages in Chromium: 20,769 made.** The checker told 19,138 and let 1,631 stand. Those were opened, and none asked for a foreign address.
+
+### The sources (nudge 355)
+
+**What a player now reads.** In the clause, in place of "Some, most of them lights, rest wholly or partly on present-day pages: ... Their terms have not yet been gone through.":
+
+> Some, most of them lights, rest wholly or partly on present-day pages. Wikipedia's terms leave its facts free to use. Trinity House's, the Lighthouse Directory's and the Maritime Archaeology Trust's pages do not grant such use: only single facts were taken from them, such as the year a light was lit, its height or its position. The game is free and not sold, and the use of them is to be resolved if it ever is.
+
+On the tab, and in the download's notice in the same words but for the short forms:
+
+> Some of those are present-day pages whose own terms don't grant reuse, or couldn't be read: eOceanic (seven tidal streams from the Start to Scilly, and the mean sea levels of Falmouth, Plymouth and St Mary's), visitMyHarbour (Carrick Road's stream), bateaux.com (the streams of the Chenal du Four and the Goulet de Brest), Ifremer and Figaro Nautisme (the Fromveur's stream), and the Government of Jersey (St Helier's mean sea level). The sardine fishing of south Brittany is from the Musée de la Pêche, Concarneau, whose terms weren't found. Only single facts were taken from them, such as a rate or a level. The game is free and not sold, and the use of them is to be resolved if it ever is.
+
+"The present-day pages that some of the chart's features rest on have no licence noted there yet" became "What the terms of the present-day pages behind some of its figures say is noted there too, with one list of every source whose terms don't grant the use, or aren't clear."
+
+**The clause also has the positions' corrected words** that you passed in nudge 353, with their test, as both change the same paragraph. That was to come with the demonstrations' follow-up. The lead's reader checks that sentence against the entries here instead.
+
+**The one list** is a section of `shown-and-carried.md`: fourteen sources, with their terms and every feature, stream, level and file that rests on them. A test holds the features and streams against the data's own entries, so one added or left out fails. The levels, ports and fishing grounds are listed by hand.
+
+**The notes:** `present-day-pages.md` is new. It has each source's own words, its page and the day it was read: the three that close, the six that refuse, and those with no leave found.
+
+**Taken out:** FVA's sentence, from `streams.yaml` and `TuningNotes.md`. No figure rested on it.
+
+**Left as it is:** Puertos del Estado's sentence, with its promise of a replacement. It is the only such promise, and a test holds that.
+
+### For the lead
+
+1. **One source more than I had reported: the Musée de la Pêche, Concarneau,** read on Google Arts and Culture for the sardine fishing. I found it by going through all of `data/`, not only the chart and the tides. I treated it as the ruling treats the rest: cited, listed and kept. Two short passages of its words were quoted in the fishing files, and I took them out; the facts stay.
+2. **One thing the list doesn't say yet:** eOceanic's harbour pages credit the UK Hydrographic Office for the three ports' levels (`constituents.yaml` says so), so that office's terms may bind them too. I'd add it to the list's row in the demonstrations' follow-up, and not move this hash for it.
+
+### Tests on `b1979b67`
+
+- **The server's, credits', downloads', page's and heights' tests, both tiers, with Chromium: 179 passed,** none failed.
+- **Still running here, both tiers, with Chromium:** the harbour's, page keys', weather's, in-world, orders', fishing's, tide's, chart's, map's and painter's tests, 1,341 in all. Their outcome comes under the next heading.
+- **Sixteen faults planted against the list, the words and the checker:** thirteen were caught at once. The other three are among the five above, and are caught now.
+- Lint and format are clean over the whole tree.
