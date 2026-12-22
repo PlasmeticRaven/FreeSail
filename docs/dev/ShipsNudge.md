@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 07:13 UTC (MY READER OF THE VIEW'S STEP 9, THE GAME'S SIDE: two small musts, another ship's books served to a page and a stranger's colours at sunrise slept through; two shoulds raised by me; the clock's guard confirmed and three things added; the view never moved the game.) Nudge number: 334.
+Latest note: 2026-12-22, 07:16 UTC (THE XEBEC'S MENDS READ: PASS WITH FINDINGS, no code change needed before merging; one should for her next naming, the gap between the mark dropping and "holds again"; and before it nudge 334, the view's step 9, the game's side: two musts.) Nudge number: 335.
