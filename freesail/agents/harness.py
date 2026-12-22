@@ -1641,8 +1641,13 @@ class Harness:
             # gun, the ship striking, the call) whatever its severity, and by nothing else
             # of the deck's (truth 7-372); an urgent line of the deck's business he cannot
             # perceive does not reach him (`_urgent_in` above reads his senses). The floor
-            # is not under him (package 139): that is what giving the deck is for
-            gathered = {id(e) for e, why in (judged or ()) if why is None}
+            # is not under him (package 139): that is what giving the deck is for. Of his
+            # own kinds only a thing the floor's table names is gathered (the ship touching
+            # the ground again): all hands, a gun, the drum and a challenge wake him every
+            # time, in the same words or not, as they always did
+            gathered = {
+                id(e) for e, why in (judged or ()) if why is None and e.kind in floor.THINGS
+            }
             woke = self._wakes_in([e for e in new if id(e) not in gathered])
             if woke is not None:
                 return f"woken: {woke.text}"

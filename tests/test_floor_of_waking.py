@@ -616,6 +616,38 @@ def test_scene_11_firing_inside_the_close_aboard_mile_wakes_the_sleeper_of_itsel
     assert woke and woke[0][1].startswith("woken: The sail on the larboard bow has opened fire")
 
 
+def test_scene_11_all_hands_called_again_in_the_same_words_wakes_the_sleeper_each_time():
+    """The lead's reader's first must: a sleeper's own kinds are not things that go on. All
+    hands called three times in the same words, a hundred seconds apart, wakes the master
+    asleep below three times (it did on the trunk; the floor's gathering had made it once);
+    so do a gun and the drum written twice each in the same words."""
+    from freesail.agents.agent import master
+
+    w = the_frigate()
+    n = w.needs.take_in_hand(w.people.find("the master"))
+    n.awake_h, n.at = 16.0, int(w.clock.tick)  # tired enough to be let turn in each time
+    h = seat(w, "asleep below until called", make=master)
+    w.run(2)
+    assert h.agent.standing_by and h.agent.stand_by.words == "asleep below until called"
+    t0 = int(w.clock.tick)
+    for _ in range(3):
+        w.submit("call all hands")
+        w.run(50)
+        w.submit("pipe down")
+        w.run(50)
+    called = [e.text for e in w.log if e.kind == "crew.all_hands" and e.tick >= t0]
+    assert len(called) == 3 and len(set(called)) == 1, called  # the same words each time
+    woke = [r for _, r in wakes(h, t0) if r.startswith("woken: All hands!")]
+    assert len(woke) == 3, wakes(h, t0)
+    t1 = int(w.clock.tick)
+    for kind, text in (("guns.salute", "A gun fired in salute."), ("quarters.beat", "The drum.")):
+        for _ in range(2):
+            w.record(Severity.NOTABLE, kind, text)
+            w.run(120)
+    woke = [r for _, r in wakes(h, t1) if r.startswith("woken: ")]
+    assert woke == ["woken: A gun fired in salute."] * 2 + ["woken: The drum."] * 2, woke
+
+
 def test_the_close_aboard_mile_of_the_firing_is_the_lookouts_own():
     """A real opening four cables off is the close kind; a mile and a half off, the plain."""
     from freesail.world import firing
