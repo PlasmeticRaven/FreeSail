@@ -1325,6 +1325,38 @@ EVERY_SCENARIO_TESTS: frozenset[str] = frozenset(
     }
 )
 
+# The tests given a longer limit than the cloud's hour (`--timeout 3600` in the workflows'
+# commands: a test that runs past it is ended as a failure, by a thread on Windows, which
+# ends its worker's process and with it the shard). The hour measures the machine: it is
+# about twice the dearest test the cloud had timed when it was set. A test that sails
+# longer than that on a system is named here with its own limit in seconds and the reason,
+# and nowhere else: never a mark in a test's file, where nobody reads the limits together.
+# Each entry is a whole node id, its parameters with it, and must name a test collected
+# (the guard on the lists below); the lead rules each figure in.
+#
+# - the long passage under the rules captain, two hours (the lead, 2026-12-18): Falmouth
+#   to Lisbon, about 186 hours of the game, sailed twice to be "twice the same". 2,484 s
+#   on the cloud's Linux and about seventy minutes on its Windows runner (its siblings run
+#   1.6 to 1.7 times Linux's time there): on run 50387033336 it met the hour at 62
+#   minutes on Windows slow shard 0, its worker was ended, and 2,599 tests of the shard
+#   were not run. The limit was an hour for it as for every test; it is two hours.
+# - the long passage under the scripted fake, two hours (the lead, 2026-12-18): the same
+#   passage sailed twice with the fake at the conn. 2,106 s on the cloud's Linux and
+#   3,497 s on its Windows runner on that run, 103 s inside the hour: the next to fall.
+#   One hour before; two hours.
+LONG_LIMITS_S: dict[str, float] = {
+    "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same"
+    "[long-passage-rules]": 7200.0,
+    "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same"
+    "[long-passage-fake]": 7200.0,
+}
+
+
+def long_limit_s(nodeid: str) -> float | None:
+    """The test's own limit in seconds, if it has one; None for the run's (the hour)."""
+    return LONG_LIMITS_S.get(nodeid.removeprefix("tests/"))
+
+
 SLOW_HINT = "run them with: python -m pytest --slow (the slow tier alone: -m slow)"
 
 _LEFT_OUT = pytest.StashKey[int]()
@@ -1550,6 +1582,11 @@ def _entries_that_name_nothing(config: pytest.Config, items: list[pytest.Item]) 
             for entry in entries
             if entry.split("::", 1)[0] in by_file and entry not in functions
         ]
+    nothing += [
+        f"LONG_LIMITS_S: {entry}"
+        for entry in LONG_LIMITS_S
+        if entry.split("::", 1)[0] in by_file and entry not in names
+    ]
     for file, fixtures in DAY_FIXTURES.items():
         if file in by_file:
             read = {name for item in by_file[file] for name in item.fixturenames}
@@ -1627,7 +1664,11 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     config.stash[_TIMINGS_WORD] = word
     if hasattr(config, "workerinput"):  # an xdist worker: the controller says it
         config.workeroutput["freesail_timings_word"] = word
+    timed = config.pluginmanager.hasplugin("timeout")  # pytest-timeout, where installed
     for item in items:
+        limit = long_limit_s(item.nodeid)
+        if limit is not None and timed:
+            item.add_marker(pytest.mark.timeout(limit))
         if _is_slow(item):
             item.add_marker(pytest.mark.slow)
         function = item.nodeid.removeprefix("tests/").split("[", 1)[0]
@@ -1831,6 +1872,21 @@ _WORKERS_UNHEARD = pytest.StashKey[list]()
 @pytest.hookimpl(trylast=True)
 def pytest_sessionstart(session: pytest.Session) -> None:
     config = session.config
+    # The suite finds its data by its own place (the lead, 2026-12-18): the game looks for
+    # its ship files and scenarios from the folder a run is started in, and so did every
+    # test that names one ("data/ships/frigate-36.yaml"); a run started from another folder,
+    # the tests named by their paths, failed by where it stood. Each session, and each
+    # worker's, goes to the repository's root before it collects. The game's own lookup is
+    # left as it is (a player starts it from its folder). A test that wants to stand
+    # elsewhere says so itself (`monkeypatch.chdir`). Here and not at this file's import:
+    # by now pytest has made what the command line named (a junit file's path) whole.
+    # Not on the controller of a run with workers: this hook runs before xdist's own, and
+    # workers born at the root were handed the command line's relative paths as they were
+    # typed, so that a run from another folder by a relative path ran nothing (the reader's,
+    # 2026-12-22). The controller collects nothing; each worker is born where the run was
+    # started, reads its paths there, and goes to the root in its own session's start.
+    if not config.pluginmanager.hasplugin("dsession"):
+        os.chdir(Path(__file__).resolve().parents[1])
     if hasattr(config, "workerinput") and config.getvalue("loadgroup"):
         config.pluginmanager.register(_GroupsOnTheirWorker(config), "freesail-groups-whole")
 

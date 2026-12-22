@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ast
 import importlib
+import os
 import re
 from functools import cache
 from pathlib import Path
@@ -141,3 +142,129 @@ def test_every_day_fixture_is_a_fixture_its_file_defines():
         if name not in _fixtures(file)
     }
     assert missing == set(), sorted(missing)
+
+
+def _whole_run() -> dict:
+    """The environment for a run this file starts: this one's, less what would make the
+    child a part of a run (on a cloud shard `FREESAIL_SHARD` is set, and a child that kept
+    it ran a third of its tests: both tests below failed so on their first cloud check)."""
+    return {k: v for k, v in os.environ.items() if k not in ("FREESAIL_SHARD", "PYTEST_ADDOPTS")}
+
+
+def test_the_tests_with_a_limit_of_their_own_are_named_whole_and_given_it(tmp_path):
+    """The cloud ends a test at an hour (`--timeout 3600`), and on Windows that ends its
+    worker and the shard (run 50387033336: the long passage at 62 minutes, 2,599 tests not
+    run). The tests with a longer limit are a list in conftest.py with the reason for each,
+    never a mark in a test's file: each entry a whole node id that its file defines, its
+    limit above the hour and no more than four; and the limit reaches the test as the
+    timeout's own mark, which the run's `--timeout` does not override."""
+    import subprocess
+    import sys
+
+    conftest = importlib.import_module("tests.conftest")
+    limits = conftest.LONG_LIMITS_S
+    long_passage = (
+        "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same"
+        "[long-passage-rules]"
+    )
+    fake = long_passage.replace("rules", "fake")
+    # the list whole: the long passage under each of its two captains, two hours each
+    assert limits == {long_passage: 7200.0, fake: 7200.0}
+    for entry, limit in limits.items():
+        node = NODE.match(entry)
+        assert node is not None and node["name"] in _defined(node["file"]), entry
+        assert node["params"], entry  # a case by name, not a function's every case
+        assert 3600.0 < limit <= 4 * 3600.0, (entry, limit)
+    assert conftest.long_limit_s("tests/" + long_passage) == 7200.0
+    assert conftest.long_limit_s("tests/" + fake) == 7200.0
+    errand = long_passage.replace("long-passage", "errand")
+    assert conftest.long_limit_s("tests/" + errand) is None
+    # no test file gives itself a limit: the list is the one place
+    marked = [
+        file.name
+        for file in sorted(TESTS.glob("test_*.py"))
+        if "mark.timeout" in file.read_text(encoding="utf-8") and file.name != Path(__file__).name
+    ]
+    assert marked == [], marked
+    # the mark as the run has it, read by a plugin of this test's own at a real collection,
+    # each of the ways the cloud collects: alone; under a shard's setting; on workers (the
+    # reader's of 2026-12-22: a mark given only where no shard is set, or only outside a
+    # worker, passed this test, and the cloud runs neither way). The plugin writes to a
+    # file: a worker's own words do not reach the run's.
+    (tmp_path / "limits_shown.py").write_text(
+        "import os\n"
+        "def pytest_collection_finish(session):\n"
+        "    if session.config.pluginmanager.hasplugin('dsession'):\n"
+        "        return  # the controller of a run with workers: the workers say theirs\n"
+        "    with open(os.environ['LIMITS_SHOWN'], 'a', encoding='utf-8') as f:\n"
+        "        for item in session.items:\n"
+        "            mark = item.get_closest_marker('timeout')\n"
+        "            said = (mark.args, sorted(mark.kwargs)) if mark else None\n"
+        "            f.write(f'LIMIT {item.nodeid.split(\"@\")[0]} {said}\\n')\n",
+        encoding="utf-8",
+    )
+    wanted = [
+        f"LIMIT tests/{errand.replace('rules', 'fake')} None",
+        f"LIMIT tests/{errand} None",
+        f"LIMIT tests/{fake} ((7200.0,), [])",  # the seconds and nothing else: no other
+        f"LIMIT tests/{long_passage} ((7200.0,), [])",  # method, not the call alone
+    ]
+    for way, words, more in (
+        ("alone", ["--collect-only"], {}),
+        ("under a shard's setting", ["--collect-only"], {"FREESAIL_SHARD": "0/1"}),
+        # a collection alone is made by the controller; `--setup-plan` has each worker
+        # collect and then run no test's body nor any fixture
+        ("on two workers", ["--setup-plan", "-n", "2"], {}),
+    ):
+        said = tmp_path / f"limits-{len(words)}-{len(more)}.txt"
+        shown = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+            + ["-p", "limits_shown", "--slow", "--timeout", "3600", *words]
+            + ["-k", "long-passage or errand", "tests/test_trials_144.py"],
+            cwd=str(TESTS.parent),
+            env={**_whole_run(), **more, "PYTHONPATH": str(tmp_path), "LIMITS_SHOWN": str(said)},
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+        lines = sorted(set(said.read_text(encoding="utf-8").splitlines())) if said.exists() else []
+        assert lines == wanted, (way, shown.stdout[-2000:])
+
+
+def test_a_run_started_from_another_folder_finds_the_games_data(tmp_path):
+    """The lead, 2026-12-18: tests named by their paths and started from a folder outside
+    the repository failed with "data/ships/...: no such ship file": the game finds its data
+    from the folder a run is started in, and so did the tests. Each session goes to the
+    repository's root before it collects (conftest's `pytest_sessionstart`). A small file of
+    tests that read boats' files by such paths, started from an empty folder elsewhere, in
+    one process and under two workers; and the junit file named beside the start lands
+    there, not in the repository."""
+    import subprocess
+    import sys
+
+    root = TESTS.parent
+    # by its whole path from a folder elsewhere, and by a relative path from the tests' own
+    # folder (the reader's of 2026-12-22: with workers, a relative path ran nothing, the
+    # workers having been born at the root and handed the path as it was typed)
+    for workers, where, path in (
+        ([], tmp_path, str(TESTS / "test_boat_drawing.py")),
+        (["-n", "2"], tmp_path, str(TESTS / "test_boat_drawing.py")),
+        ([], TESTS, "test_boat_drawing.py"),
+        (["-n", "2"], TESTS, "test_boat_drawing.py"),
+    ):
+        junit = tmp_path / f"junit-{len(workers)}-{where.name}.xml"
+        ran = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *workers]
+            + ["--junitxml", str(junit) if where == TESTS else junit.name, path],
+            cwd=str(where),
+            env={**_whole_run(), "PYTHONPATH": str(root)},
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+        assert ran.returncode == 0, ran.stdout[-3000:]
+        assert "......." in ran.stdout and "F" not in ran.stdout.split("[")[0], ran.stdout
+        assert junit.is_file() and not (root / junit.name).exists()
+        assert 'tests="7"' in junit.read_text(encoding="utf-8"), (workers, where)  # all seven

@@ -52,6 +52,7 @@ import argparse
 import ast
 import csv
 import datetime as _dt
+import glob
 import json
 import os
 import platform
@@ -1684,11 +1685,90 @@ def browser_files(tests_dir: Path) -> list[str]:
     )
 
 
-def browser_skips(junit: Path, stems: list[str]) -> list[tuple[str, str]]:
+# The skips that are meant on the cloud's jobs, kept in the repository and read here
+# (tests/skips-meant.tsv says what a line is). Any other skip in a browser test's file
+# fails its shard, and any other skip at all fails the job that adds the shards together.
+MEANT_SKIPS = ROOT / "tests" / "skips-meant.tsv"
+
+
+def meant_skips(path: Path = MEANT_SKIPS) -> set[tuple[str, str, str, str]]:
+    """(system, module's dotted name, function, the skip's words) of each line."""
+    out = set()
+    rows = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln and ln[0] != "#"]
+    assert rows[0].split("\t") == ["system", "file", "function", "reason", "why"], rows[0]
+    for ln in rows[1:]:
+        system, file, function, reason, why = ln.split("\t")
+        assert system in ("linux", "win32", "darwin") and file.endswith(".py") and why, ln
+        # by a function's name, never a whole file: another test of the file skipping by
+        # the same words is not meant (the lead's ruling of 2026-12-18)
+        assert re.fullmatch(r"test_\w+", function), ln
+        assert reason.strip(), ln  # a skip's words, never none
+        out.add((system, re.sub(r"\.py$", "", file).replace("/", "."), function, reason))
+    return out
+
+
+def _module_and_function(case) -> tuple[str, str]:
+    """A junit case's test file as a dotted name ("tests.test_x") and its test's function,
+    or "" for the function where the case is not a plain function of a file of tests/: a
+    method of a class, a module skipped whole, a file in a folder below. A test in an xdist
+    group is spelt with its function at the end of the class name, before the "@" (see
+    `_junit_addresses`); any other with its function as its name."""
+    classname, name = case.get("classname") or "", case.get("name") or ""
+    grouped = "@" in classname
+    parts = classname.split("@")[0].split(".")
+    if grouped:
+        parts, function = parts[:-1], parts[-1]
+    else:
+        function = name.split("@")[0]
+    module = ".".join(parts[:2]) if parts[0] == "tests" else (parts[0] or name.split("@")[0])
+    plain = len(parts) == 2 and parts[0] == "tests"
+    return module, function.split("[")[0] if plain else ""
+
+
+def _meant(case, why: str, system: str, meant: set | None = None) -> bool:
+    meant = meant_skips() if meant is None else meant
+    module, function = _module_and_function(case)
+    return (system, module, function, why) in meant
+
+
+def skips_by_file_and_reason(junit: list[str], system: str = sys.platform):
+    """Every skip of the junit files (an expected failure is not one): how many of each
+    (module, the skip's words), and whether each is meant on this system."""
+    meant = meant_skips()
+    count: dict[tuple[str, str], int] = defaultdict(int)
+    is_meant: dict[tuple[str, str], bool] = {}
+    unmeant: dict[tuple[str, str], list[str]] = defaultdict(list)
+    for path in junit:
+        for case in ET.parse(path).getroot().iter("testcase"):
+            skipped = case.find("skipped")
+            if skipped is None or skipped.get("type") == "pytest.xfail":
+                continue
+            why = skipped.get("message") or ""
+            key = (_module_and_function(case)[0], why)
+            count[key] += 1
+            this = _meant(case, why, system, meant)
+            is_meant[key] = is_meant.get(key, True) and this
+            if not this:
+                unmeant[key].append(case.get("name") or "")
+    UNMEANT_TESTS.clear()
+    UNMEANT_TESTS.update(unmeant)
+    return [(m, w, n, is_meant[(m, w)]) for (m, w), n in sorted(count.items())]
+
+
+# the tests of each (file, reason) whose skip was not meant, of the last reading: for the
+# closing job's words, which name them
+UNMEANT_TESTS: dict[tuple[str, str], list[str]] = {}
+
+
+def browser_skips(
+    junit: Path, stems: list[str], system: str = sys.platform, meant: list | None = None
+) -> list[tuple[str, str]]:
     """Every case of a junit file that was skipped in one of the browser tests' files, by
     its name and the skip's words: whatever the words are (a skip worded anew, a module
     skipped whole at its import). An expected failure is not a skip. On the cloud's shards,
-    which install a browser, these files skip nothing, so the count wanted is none."""
+    which install a browser, these files skip nothing, so the count wanted is none; but
+    for the skips meant on this system (tests/skips-meant.tsv), which are put in `meant`
+    where a list is given, and not returned."""
     import xml.etree.ElementTree as ET
 
     out = []
@@ -1701,7 +1781,12 @@ def browser_skips(junit: Path, stems: list[str]) -> list[tuple[str, str]]:
         where = (case.get("classname") or case.get("name") or "").split("@")[0]
         if any(part in stems for part in re.split(r"[.:/\\]+", where)):
             name = f"{case.get('classname') or ''}::{case.get('name') or ''}".strip(":")
-            out.append((name, (skipped.get("message") or "")[:200]))
+            why = skipped.get("message") or ""
+            if _meant(case, why, system):
+                if meant is not None:
+                    meant.append((name, why))
+                continue
+            out.append((name, why[:200]))
     return out
 
 
@@ -1712,7 +1797,10 @@ def cmd_browser_skips(args) -> None:
     stems = browser_files(ROOT / "tests")
     if not stems:
         raise SystemExit("no test file names Playwright: the guard has nothing to guard")
-    found = [row for j in args.junit for row in browser_skips(Path(j), stems)]
+    meant: list[tuple[str, str]] = []
+    found = [row for j in args.junit for row in browser_skips(Path(j), stems, meant=meant)]
+    for name, why in meant:
+        print(f"skipped as meant here (tests/skips-meant.tsv): {name}: {why}")
     for name, why in found:
         print(f"skipped in a browser test's file: {name}: {why}")
     if found:
@@ -1725,6 +1813,264 @@ def cmd_browser_skips(args) -> None:
             "make what it wants present on the shard."
         )
     print(f"no test skipped in the files that want a browser ({', '.join(stems)})")
+
+
+# What each tier's run is to choose, in pytest's own words (the workflows' commands hold the
+# same words; tests/test_workflows.py holds both).
+TIERS = {
+    "fast": [],
+    "whole": ["--slow"],
+    "slow": ["--slow", "-m", "not pace"],
+    "pace": ["--slow", "-m", "pace"],
+}
+
+
+def collect_chosen(tier: str, shard: str, only: list[str]) -> dict[str, str]:
+    """The tests a run of `tier` is to run, each id with its xdist group: collected here, in
+    this process, by the tier's own words and nothing else. The project's `addopts` are set
+    aside (`-o addopts=`) and `PYTEST_ADDOPTS` and `PYTEST_PLUGINS` are taken out of the
+    environment, so that a
+    word written into either (`--collect-only`, `-k`, `--ignore`, `--deselect`) narrows the
+    run and not this collection, and the two then differ. `shard` is `FREESAIL_SHARD`'s
+    value, or "" for the whole tier."""
+    rec = _Recorder()
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    aside = ("FREESAIL_SHARD", "PYTEST_ADDOPTS", "PYTEST_PLUGINS")
+    before = {k: os.environ.pop(k, None) for k in aside}
+    if shard:
+        os.environ["FREESAIL_SHARD"] = shard
+    try:
+        code = pytest.main(
+            ["--collect-only", "-qq", "-o", "addopts=", "-p", "no:cacheprovider"]
+            + TIERS[tier]
+            + only,
+            plugins=[rec],
+        )
+    finally:
+        os.environ.pop("FREESAIL_SHARD", None)
+        for k, v in before.items():
+            if v is not None:
+                os.environ[k] = v
+    if code not in (0, 5):
+        raise SystemExit(f"collection failed ({code})")
+    return {r["nodeid"]: r["xdist_group"] for r in rec.rows}
+
+
+def ran_against_chosen(
+    chosen: dict[str, str], junit: list[str]
+) -> tuple[list[str], list[str], list[str], int]:
+    """(chosen and not run, run and not chosen, run in more than one file, cases in all).
+    A test named twice in one file is one test (pytest writes a second case for a test
+    whose teardown fails after its call did); a test in two files was run on two machines."""
+    files_of: dict[str, set[str]] = {}
+    cases = 0
+    for path in junit:
+        for nid, _outcome, _msg, _t in _junit_cases([path], chosen):
+            cases += 1
+            files_of.setdefault(nid, set()).add(path)
+    missing = sorted(set(chosen) - set(files_of))
+    extra = sorted(set(files_of) - set(chosen))
+    twice = sorted(n for n, fs in files_of.items() if len(fs) > 1)
+    return missing, extra, twice, cases
+
+
+def junit_tests_said(junit: list[str]) -> int:
+    """The tests each file says of itself that it ran (`<testsuite tests="...">`), summed."""
+    return sum(
+        int(suite.get("tests") or 0)
+        for path in junit
+        for suite in ET.parse(path).getroot().iter("testsuite")
+    )
+
+
+# The files pytest reads its options from before `pyproject.toml`, or beside it.
+OPTIONS_FILES = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml", "tox.ini", "setup.cfg")
+OPTIONS_KEYS = {"addopts", "markers", "testpaths"}
+# folders that are no part of the suite's tree: another's packages, what a build leaves
+OUTSIDE_THE_SUITE = {"node_modules", "__pycache__", "build", "dist", "venv"}
+
+
+def options_that_hide(root: Path = ROOT) -> list[str]:
+    """What at the root would give pytest options this tool's own collection shares with
+    the run, and so could narrow both alike and unseen (the lead's reader, 2026-12-18: a
+    `pytest.ini` with `python_functions = test_the_*` dropped four tests of twenty-five,
+    the count said every test chosen was run, and the test that forbids such a file was
+    itself not collected). Said here, outside pytest's reach: an options file other than
+    `pyproject.toml`, a conftest above the tests' own, or a key of the project's options
+    other than the three."""
+    import tomllib
+
+    found = [
+        f"{name} at the root" for name in (*OPTIONS_FILES, "conftest.py") if (root / name).exists()
+    ]
+    # and anywhere below: pytest reads an options file beside a path a run names (the
+    # browser plans' job names its file, and so does a builder's run of one file), and a
+    # conftest of any folder of tests (the lead's reader, 2026-12-18: `tests/pytest.ini`
+    # narrowed a run of one file and its count alike). The one conftest is the tests' own.
+    for folder, folders, files in os.walk(root):
+        folders[:] = [d for d in folders if d[0] != "." and d not in OUTSIDE_THE_SUITE]
+        if Path(folder) == root:
+            continue
+        where = Path(folder).relative_to(root).as_posix()
+        found += [
+            f"{where}/{name}"
+            for name in (*OPTIONS_FILES, "conftest.py")
+            if name in files and f"{where}/{name}" != "tests/conftest.py"
+        ]
+        # a second pyproject.toml that gives pytest options is an options file too (the
+        # reader's, 2026-12-22: `tests/pyproject.toml` narrowed a run by path and its count)
+        if "pyproject.toml" in files:
+            try:
+                below = tomllib.loads((Path(folder) / "pyproject.toml").read_text("utf-8"))
+            except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+                below = {"tool": {"pytest": "unreadable"}}
+            if "pytest" in below.get("tool", {}):
+                found.append(f"{where}/pyproject.toml gives pytest options")
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    pytest_table = project.get("tool", {}).get("pytest", {})
+    found += [
+        f"[tool.pytest] {key} in pyproject.toml"
+        for key in sorted(set(pytest_table) - {"ini_options"})
+    ]
+    keys = set(pytest_table.get("ini_options", {}))
+    found += [
+        f"the key {key} in pyproject.toml's pytest options" for key in sorted(keys - OPTIONS_KEYS)
+    ]
+    found += [f"no {key} in pyproject.toml's pytest options" for key in sorted(OPTIONS_KEYS - keys)]
+    # and the one key of the three whose value narrows both alike: the tool's collection
+    # sets `addopts` aside and `markers` narrows nothing, but a `testpaths` of one file is
+    # read by the run and by this tool, and the test that pins it is then not collected
+    # (the reader's, 2026-12-18)
+    paths = pytest_table.get("ini_options", {}).get("testpaths")
+    if "testpaths" in keys and paths != ["tests"]:
+        found.append(f"testpaths is {paths!r} in pyproject.toml's pytest options, not ['tests']")
+    return found
+
+
+def cmd_ran(args) -> None:
+    """Fail unless the junit files hold the tests the tier's own collection chooses: every
+    one, no other, none on two machines, and at least one (the lead's ask of 2026-12-18,
+    carried fault 140's last road: a word in the project's own options that stops tests
+    running stops the guards too, and a run of nothing is green). For one shard's file
+    (`FREESAIL_SHARD` in the environment, as the job has it) or, with `--together`, for all
+    the shards' files against the whole tier."""
+    # the files as named from where the tool was called, before it goes to the root
+    files = [
+        str(Path(f).resolve())
+        for pattern in args.junit
+        for f in sorted(glob.glob(pattern)) or [pattern]
+    ]
+    os.chdir(ROOT)
+    absent = [f for f in files if not Path(f).is_file()]
+    if absent:
+        raise SystemExit(f"no junit file: {', '.join(absent)} (the tests' step wrote none)")
+    hidden = options_that_hide()
+    if hidden:
+        raise SystemExit(
+            "the count is refused: " + "; ".join(hidden) + ". Such options are read by the "
+            "run and by this tool's own collection alike, and could leave tests out of both "
+            "unseen. The project's pytest options are addopts, markers and testpaths in "
+            "pyproject.toml, and no other file gives any."
+        )
+    shard = "" if args.together else os.environ.get("FREESAIL_SHARD", "").strip()
+    chosen = collect_chosen(args.tier, shard, args.only or [])
+    missing, extra, twice, cases = ran_against_chosen(chosen, files)
+    what = f"the {args.tier} tier" + (f", shard {shard}" if shard else ", whole")
+    if args.only:
+        what += f", {' '.join(args.only)}"
+    print(f"{what}: {len(chosen)} tests chosen; {cases} cases in {len(files)} junit file(s)")
+    bad = False
+    if not chosen:
+        bad = True
+        print("the collection chose no test: nothing is held by a run of nothing")
+    if cases == 0:
+        bad = True
+        print("the junit file holds no case: no test was run")
+    said = junit_tests_said(files)
+    if said != cases:
+        # `--setup-only` and `--setup-plan` write a case for every test and run none: the
+        # file's own count of tests run then says 0 beside its cases (the reader's)
+        bad = True
+        print(
+            f"the junit file's own count of tests run is {said} beside its {cases} cases: "
+            "cases were written for tests that were not run"
+        )
+    for name, ids in (
+        ("chosen and not run", missing),
+        ("run and not chosen", extra),
+        ("run on more than one machine", twice),
+    ):
+        if ids:
+            bad = True
+            print(f"{len(ids)} {name}:")
+            for nid in ids[:20]:
+                print(f"  {nid}")
+            if len(ids) > 20:
+                print(f"  ... and {len(ids) - 20} more")
+    # the skips, by file and reason, counted by the machine and not read by eye from one
+    # job of several (the lead's, 2026-12-18); the shards together fail on one not meant
+    skips = skips_by_file_and_reason(files)
+    print(f"{sum(n for _, _, n, _ in skips)} skipped on {sys.platform}, by file and reason:")
+    for module, why, n, meant in skips:
+        print(f"  {n:4d}  {module}: {why}{'' if meant else '   <-- not meant'}")
+        for test in UNMEANT_TESTS.get((module, why), [])[:10]:
+            print(f"          not meant: {test}")
+    unmeant = [(m, w, n) for m, w, n, meant in skips if not meant]
+    if unmeant and args.together:
+        bad = True
+        print(
+            f"{sum(n for _, _, n in unmeant)} skipped for {len(unmeant)} reasons that are not "
+            "in tests/skips-meant.tsv: a test that should run here did not. Make what it "
+            "wants present on the job, or, if the skip is meant on this system, write its "
+            "line there with why."
+        )
+    if bad:
+        raise SystemExit(1)
+    print("every test chosen was run, once, and no other")
+
+
+def pace_summary(junit: Path) -> tuple[int, list[tuple[str, str]]]:
+    """(the cases of a pace run's junit file, those that failed or errored as (test, the
+    failure's first words))."""
+    cases, missed = 0, []
+    for case in ET.parse(junit).getroot().iter("testcase"):
+        cases += 1
+        for child in case:
+            if child.tag in ("failure", "error"):
+                words = " ".join((child.get("message") or child.text or "").split())
+                missed.append((case.get("name") or "", words[:300]))
+                break
+    return cases, missed
+
+
+def cmd_pace_summary(args) -> None:
+    """Say a pace run's misses, in the log and in the job's summary, and fail nothing: the
+    pace tests' floors are the build machine's, and a cloud runner's miss is information
+    (the whole-suite workflow's pace job; the lead's ruling of 2026-12-21)."""
+    junit = Path(args.junit)
+    try:
+        cases, missed = pace_summary(junit) if junit.is_file() else (None, [])
+    except ET.ParseError:
+        cases, missed = -1, []
+    if cases is None:
+        lines = ["**The pace tests wrote no junit file**: they were not run."]
+    elif cases < 0:
+        lines = ["**The pace tests' junit file cannot be read** (cut short or empty)."]
+    else:
+        head = f"**The pace tests on {platform.system()}: {len(missed)} of {cases} missed.**"
+        lines = [
+            head,
+            "",
+            "Informative: the floors are the build machine's; nothing waits on this.",
+        ]
+        lines += [""] + [f"- `{name}`: {words}" for name, words in missed]
+    text = "\n".join(lines) + "\n"
+    print(text)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(text)
 
 
 def cmd_timings(args) -> None:
@@ -1936,6 +2282,15 @@ def main(argv: list[str] | None = None) -> None:
     )
     tm.set_defaults(fn=cmd_timings)
 
+    ps = sub.add_parser("pace-summary")
+    ps.add_argument("--junit", required=True)
+    ps.set_defaults(fn=cmd_pace_summary)
+    rn = sub.add_parser("ran")
+    rn.add_argument("--junit", nargs="+", required=True)
+    rn.add_argument("--tier", choices=sorted(TIERS), required=True)
+    rn.add_argument("--together", action="store_true")
+    rn.add_argument("--only", nargs="*")
+    rn.set_defaults(fn=cmd_ran)
     bs = sub.add_parser("browser-skips")
     bs.add_argument("--junit", nargs="+", required=True)
     bs.set_defaults(fn=cmd_browser_skips)

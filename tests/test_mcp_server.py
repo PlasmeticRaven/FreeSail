@@ -1089,6 +1089,32 @@ def test_what_is_folded_into_the_open_turn_goes_with_the_next_result(tmp_path):
     assert "Hands are up." in g.notes()
 
 
+def test_the_seconds_a_wait_is_said_in_fall_to_the_nearer_whole_second():
+    """The words a wait's length is said in (`_seconds_words`), at their edges, by figures
+    given and no clock (the lead's reader, 2026-12-18: no test held where "0 seconds" becomes
+    "a second", and the continued stand-by's failure under load was a wait measured across
+    that edge, 0.51 s where the test awaited the words of 0.4 s). The nearer whole second,
+    a half falling to the even one as Python's `round` has it (0.5 to none, 1.5 to two);
+    seconds below five minutes, so that the door's wait reads as set; minutes from there."""
+    said = {
+        0.0: "0 seconds",
+        0.4: "0 seconds",
+        0.5: "0 seconds",
+        0.51: "a second",
+        1.0: "a second",
+        1.49: "a second",
+        1.5: "2 seconds",
+        2.5: "2 seconds",
+        2.51: "3 seconds",
+        200.0: "200 seconds",
+        299.4: "299 seconds",
+        299.5: "5 minutes",
+        300.0: "5 minutes",
+        600.0: "10 minutes",
+    }
+    assert {seconds: M._seconds_words(seconds) for seconds in said} == said
+
+
 def test_a_wait_is_polled_in_slices_and_its_last_poll_ends_at_the_ceiling(tmp_path, monkeypatch):
     """Package 128, step 3 (a reader's finding on the three clock tests: in none of them
     was the ceiling a part of a slice, so a last poll that ran past the ceiling passed

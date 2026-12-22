@@ -47195,9 +47195,3 @@ These are for the lead's reader to pass.
 - **Carried, the remainder of fault 135** (report, section 10): a far body lying in her port, bound for it, whose brain sets her departure to it. Both roads were tried and failed: one less safe than the trunk, one unmaking the take-up tests' world.
 - **No pinned day or passage moved.**
 
-**The follow-up (the lead's lists of 21 December, 21:26 to 21:59 UTC; report `docs/design/Report-Package134-InPort-FollowUp.md`):**
-- **A way named is kept:** the arrived branch is not taken where the intent names a `via`, at both roads (the captain's plan and `port_course`).
-- **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
-- **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
-- **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
-

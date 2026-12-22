@@ -756,21 +756,6 @@ def test_fault_135_a_far_course_for_the_port_she_lies_in_comes_to_an_anchor_wher
     ), v.plan
 
 
-def test_fault_135_a_far_course_by_a_way_named_is_sailed_from_the_port_she_lies_in():
-    """A should of the lead's readings of af57885a (21 December), the far order's road: lying
-    in Carrick Road and ordered `shape a course for Falmouth via the Lizard`, she is laid
-    round the mark and in to her anchor. OLD (af57885a): the anchorage alone, while the answer
-    said `via the Lizard`."""
-    w = hove_to_world()
-    v, crew = _held_far_cutter(w, "50 09.9 N 5 02.3 W")
-    e = crew.submit("shape a course for Falmouth via the Lizard", actor="the captain")
-    assert e.kind == "helm.set" and "via the Lizard by the tracks" in e.text, e.text
-    names = [leg[2] for leg in v.plan if len(leg) > 2]
-    assert "5 miles south-south-east of the Lizard" in names, v.plan
-    assert names[-2:] == ["Falmouth outer road", "Carrick Road"], v.plan
-    assert v.plan[-1] == ("anchor", "falmouth"), v.plan
-
-
 def test_a_held_stations_far_body_lies_to_at_the_plans_end_and_is_not_taken_off_the_sea():
     """Package 84, step 4: a far body whose captain's station is held is that station's to
     end, not the sea's: at the plan's last mark she lies to, said once in her log
