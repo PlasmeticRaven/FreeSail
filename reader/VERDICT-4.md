@@ -139,7 +139,7 @@ OBSERVED. My case of M1 again. The desk now says after "Saved to ...": "It was m
 |---|---|---|
 | `/api/ship` and `/api/state`, at the load and after an hour | both fail: "'Ship' object has no attribute 'guns'" | both answer 200; the page's list of guns is empty |
 | an hour's sailing: every line, the log's digest, the ship's motion, her place, every hand | | the same as the trunk's, all three |
-| 39 orders after it: guns, powder, salutes, boarding, small arms, casks, jettison | | every answer the same, word for word |
+| 44 orders after it: guns, powder, salutes, boarding, small arms, casks, jettison | | every answer the same, word for word |
 | the player's line | none | once, in the load's words |
 | the line in her log, or before a seat | | no |
 
