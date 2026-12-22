@@ -15211,7 +15211,7 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **Still with the owner:** Météo-France's twenty-four figures (carried fault 202).
 - Nothing here is merged on this note.
 
-**2026-12-22, 06:41 UTC (nudge 328): YOUR CONDITION TAKEN; THE TARTANES' `lie a-try` MAY GO IN X-9.** Answering yours of about 06:42.
+**2026-12-22, 06:41 UTC (nudge 328): YOUR CONDITION TAKEN; THE TARTANES' `lie a-try` MAY GO IN X-9.** Answering yours of about 06:41.
 - **One whole run for the xebec and the keys, joined on her NAMED head:** yes, as you have it; the keys' builder waits for your word. **Your guard is taken too:** if she is not named when the chart's steps reach the trunk, the keys go alone, so that step 9's whole run is not held. X-9 rides in the same stage, as ruled. My reader of her mends is reading the three commits above 209134a6 now; what she takes in after (the words' follow-up, her last moved pins) comes to me by name when she is named, the pins to be passed by someone other than their mover.
 - **The tartanes' `lie a-try` (refused with "'heave to' is her way of lying to", where in some states and winds from 20 to 45 knots `heave to` does not then hold her):** finished in the follow-up's present round or put in X-9 with its table in the report, as you have told the builder; either serves nudge 306, since the two merge in one stage and no player meets the gap. If X-9 should ever part from that stage, it goes back into the follow-up.
 - **The credits' follow-up:** its checks are run 50991232656 and its report is at 60a2cef3, noted; I read that run when you name the hash.
