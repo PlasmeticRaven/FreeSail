@@ -1,0 +1,76 @@
+THE OWNER'S RESULTS, SWEPT BY THE LEAD (22 December 2026). The e-mail address, the organisation's name and ids and the Windows user's name are blanked; <me> stands for the user's own folder. The raw paste stays with the lead.
+
+1. Get-Command claude -All
+   Name: claude.exe   CommandType: Application   Source: C:\Users\<me>\.local\bin\claude.exe   Version: 2.1.354.0
+   (one entry only: no other program of that name)
+2. where.exe claude
+   C:\Users\<me>\.local\bin\claude.exe
+3. claude --version
+   2.1.354 (Claude Code)
+4. claude auth status   (the exit number was not pasted)
+   {
+     "loggedIn": true,
+     "authMethod": "claude.ai",
+     "apiProvider": "firstParty",
+     "analyticsDisabled": false,
+     "projectsDirectory": "C:\\Users\\<me>\\.claude\\projects",
+     "configDirectory": "C:\\Users\\<me>\\.claude",
+     "loginExpiresAt": "<a date and time, about four weeks on>",
+     "consoleProfileSignInOffered": true,
+     "consoleProfileSignInFirst": true,
+     "email": "<blanked: the person's e-mail address>",
+     "orgId": "<blanked: a uuid>",
+     "orgName": "<blanked: contains the e-mail address>",
+     "subscriptionType": "<a plan's short name>",
+     "storedClaudeAiLogin": true,
+     "planTier": "<a plan's tier>",
+     "storedLoginOrganizationUuid": "<blanked: a uuid>"
+   }
+6. Names of variables matching the door's withheld set: nothing printed (none set in that window).
+7. Test-Path: user settings.json True; .claude.json True; managed-settings.json False.
+   (The owner had never run the command-line program before that hour: the desktop app had already written the first two.)
+8. Windows 10.0.26300.0; PowerShell 5.1.26100.10248.
+9. python.exe -> C:\Users\<me>\AppData\Local\Microsoft\WindowsApps\python.exe, Version 0.0.0.0 (the Store's placeholder, not a Python)
+   py.exe -> C:\Users\<me>\AppData\Local\Programs\Python\Launcher\py.exe, Version 3.12.150.1013
+Before these: the program was installed that hour by the maker's PowerShell installer, and `claude` was NOT found until the owner added <me>\.local\bin to the user's PATH by the maker's own troubleshooting page (the installer leaves the PATH alone and says so in a note).
+
+5. claude --help (2.1.354), abridged by the lead: every option's name, and the words of those the door may lean on.
+   Usage: claude [options] [command] [prompt]
+   "starts an interactive session by default, use -p/--print for non-interactive output"
+   OPTIONS PRESENT: --add-dir, --agent, --agents, --allow-account-switch, --allow-dangerously-skip-permissions, --allowedTools/--allowed-tools, --append-system-prompt, --autocompact, --ax-screen-reader, --bg/--background, --bare, --betas, --brief, --chrome, --cloud, -c/--continue, --dangerously-skip-permissions, -d/--debug, --debug-file, --desktop, --disable-slash-commands, --disallowedTools/--disallowed-tools, --effort, --environment, --exclude-dynamic-system-prompt-sections, --fallback-model, --file, --fork-session, --forward-subagent-text, --from-pr, -h/--help, --ide, --include-hook-events, --include-partial-messages, --input-format, --json-schema, --max-budget-usd, --mcp-config, --model, -n/--name, --no-chrome, --no-session-persistence, --output-format, --permission-mode, --permission-prompts, --plugin-dir, --plugin-url, -p/--print, --prompt-suggestions, --remote-control, --remote-control-session-name-prefix, --replay-user-messages, --restricted, -r/--resume, --safe-mode, --session-id, --setting-sources, --settings, --strict-mcp-config, --system-prompt, --system-prompt-snapshot, --teleport, --tmux, --tools, --verbose, -v/--version, -w/--worktree.
+   NOT LISTED in this help (the study names them; the help is known not to list every switch): --max-turns, --system-prompt-file, --append-system-prompt-file.
+   VERBATIM:
+   --allowedTools, --allowed-tools <tools...>   Comma or space-separated list of tool names to allow (e.g. "Bash(git *) Edit")
+   --disallowedTools, --disallowed-tools <tools...>   Comma or space-separated list of tool names to deny (e.g. "Bash(git *) Edit")
+   --tools <tools...>   Built-in tools to make available: "" for none, "default" for the default set, or tool names (e.g. "Bash,Edit,Read")
+   --mcp-config <configs...>   Load MCP servers from JSON files or strings (space-separated)
+   --strict-mcp-config   Only use built-in MCP servers and those from --mcp-config, ignoring all other MCP configurations
+   --setting-sources <sources>   Comma-separated list of setting sources to load (user, project, local).
+   --settings <file-or-json>   Settings file or JSON string to load more settings from
+   --permission-mode <mode>   Permission mode to use for the session (choices: "acceptEdits", "auto", "bypassPermissions", "manual", "dontAsk", "plan")
+   --permission-prompts <target>   Who answers permission prompts with --print: "host" (the SDK host or --permission-prompt-tool) or "none" (nobody: anything that would prompt is denied automatically; the permission mode still decides everything else) (choices: "host", "none", default: "host")
+   --no-session-persistence   Don't save sessions to disk; they can't be resumed (only works with --print)
+   --output-format <format>   Output format (only works with --print): "text" (default), "json" (single result), or "stream-json" (realtime streaming)
+   --input-format <format>   Input format (only works with --print): "text" (default), or "stream-json" (realtime streaming input)
+   --model <model>   Model for the current session. Use an alias for the latest model [...] or a model's full name.
+   --fallback-model <model>   Models to fall back to when the main model is busy or unavailable (comma-separated, in order). The main model is tried again at the start of each turn.
+   --disable-slash-commands   Disable all skills and commands
+   --system-prompt <prompt>   System prompt to use for the session
+   --append-system-prompt <prompt>   Add text to the end of the default system prompt
+   --session-id <uuid>   Use a specific session ID for the conversation (must be a valid UUID)
+   --max-budget-usd <amount>   Maximum dollar amount to spend on API calls (only works with --print)
+   -p, --print   Print response and exit (useful for pipes). Note: The workspace trust dialog is skipped when Claude is run in non-interactive mode (via -p, or when stdout is not a TTY, e.g. piped or redirected output). Only use this in directories you trust. Settings files that fail validation are silently ignored in this mode (no error dialog is shown).
+   --bare   Minimal mode: skip hooks (those defined in settings and by installed plugins; features built into Claude Code and the hooks of your organization's managed plugins are unaffected), LSP, plugin sync, attribution, auto-memory, background prefetches, keychain reads, and CLAUDE.md auto-discovery. Sets CLAUDE_CODE_SIMPLE=1. Anthropic auth is strictly ANTHROPIC_API_KEY or apiKeyHelper via --settings (OAuth and keychain are never read). Third-party providers (Bedrock/Vertex/Foundry) use their own credentials. Skills still resolve via /skill-name. Explicitly provide context via: --system-prompt[-file], --append-system-prompt[-file], --add-dir (CLAUDE.md dirs), --mcp-config, --settings, --agents, --plugin-dir.
+   --restricted   Restricted mode: removes the built-in tools that run commands or code (Bash, PowerShell and the other code-running tools) and WebFetch unless --tools names them, and ignores user, project and local settings files (managed settings and --settings still apply; add --strict-mcp-config to skip MCP servers too). Also starts no plugin language servers, confines the file tools to the working directories (--add-dir included), refuses bypassPermissions, and lets only a person or the configured permission handler approve writes to settings, git and tool-configuration files.
+   --safe-mode   Start with all customizations (CLAUDE.md, skills, installed plugins, hooks, MCP servers, custom commands and agents, output styles, workflows, custom themes, keybindings, and more) disabled - useful for troubleshooting a broken configuration. Admin-managed (policy) settings and the hooks of managed plugins still apply. Auth, model selection, built-in tools and plugins, and permissions work normally. Sets CLAUDE_CODE_SAFE_MODE=1.
+   --bg, --background   Start the session in the background and return immediately. Prints the id that `claude attach`, `logs`, `stop` and `rm` take; `claude agents` lists them. [...]
+   --brief   Turn on the SendUserMessage tool, which Claude uses to message you
+   --chrome / --no-chrome   Turn on / off Claude in Chrome
+   --remote-control [name]   Start an interactive session with Remote Control enabled (optionally named)
+   COMMANDS PRESENT: accept-program, agents, attach, auth, auto-mode, doctor, gateway, import, install, logs, mcp, plugin|plugins, purge, respawn, rm, setup-token, stop|kill, ultrareview, update|upgrade.
+   VERBATIM:
+   doctor   Check the health of your Claude Code installation. Reads settings files in the current directory without a trust prompt.
+   stop|kill <id>   Stop a background session. Its conversation is kept: `claude attach <id>` opens it again, `claude --resume` works once it is stopped
+   logs <id|name>   Print a background session's recent terminal output
+   attach <id|name>   Open a background session in this terminal. [...]
+   purge [options] [path]   Delete a project's Claude Code data (transcripts, tasks, file history, and its entry in ~/.claude.json) from this computer only
