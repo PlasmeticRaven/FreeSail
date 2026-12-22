@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 16:45 UTC (your trial of the two tests is with the door's builder: one new door hash to come, the GO names it; THE XEBEC's BUILDER MAY PUSH NOW; tell me the keys' and X-9's hashes for the joined stage.) Nudge number: 398.
+Latest note: 2026-12-22, 16:52 UTC (the xebec d10c969b is staged and goes to her reader; the keys are taken as 3cf8c2c4: send me how you settled the three files; the stage does not wait for X-9.) Nudge number: 400.
