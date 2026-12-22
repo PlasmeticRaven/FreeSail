@@ -2218,3 +2218,8 @@ Getting under way belays waiting work once, as she makes sail. **An order given 
 ceceea27, with none of my code: the frigate in 12 knots, `get under way`, and `let go the small bower` 1,100 s after it. She is under way at 1,590 s and
 the anchor is let go at 1,669 s, five sails set. 7a654400 is the same. It is nudge 322's fault by a later door, and older than fault 185. I have changed
 nothing for it.
+
+### 53. 22 December: the words' follow-up is in, her pins are moved, and she waits on her runs
+
+The follow-up as named (96785262), nudge 335's should, and the trunk, last. Rule 1's runs are going. Her hash, the pins and what a gale is
+now come here with them.
