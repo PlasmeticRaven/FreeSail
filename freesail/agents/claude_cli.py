@@ -190,12 +190,15 @@ def signed_in(cli: str, env: Mapping[str, str]) -> str | None:
         )
     except (OSError, subprocess.TimeoutExpired):
         return "The Claude Code program did not answer when asked whether it is signed in."
+    three: tuple[Any, Any, Any] = (None, None, None)
     try:
         said = json.loads(result.stdout.decode("utf-8", "replace"))
-        three = (said.get(SIGNED_IN), said.get(AUTH_METHOD), said.get(API_PROVIDER))
-    except (ValueError, AttributeError):
-        three = (None, None, None)
-    del result  # nothing else of the answer is kept
+        if isinstance(said, dict):
+            three = (said.get(SIGNED_IN), said.get(AUTH_METHOD), said.get(API_PROVIDER))
+        del said  # the three fields are taken; nothing else of the answer is kept
+    except ValueError:
+        pass
+    del result
     logged_in, method, provider = three
     if logged_in is not True:
         return (
