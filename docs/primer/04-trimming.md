@@ -343,8 +343,9 @@ The lower shrouds, spreading from the mast to the channels, are what the lee yar
 
 ```orders frigate plain-sail
 swifter in the catharpins on the main
-swifter in the catharpins
 # rejected: ease the catharpins on the fore
+swifter in the catharpins
+ease the catharpins
 ```
 
 ```
