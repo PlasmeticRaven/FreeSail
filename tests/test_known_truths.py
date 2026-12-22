@@ -9310,7 +9310,10 @@ def test_truth_7_147_a_signal_made_in_fog_is_a_gun_and_not_a_flag():
     the fog book's signal, a gun fired by the battery, heard and read by ear by a ship two
     miles off beyond the visibility (a near body at that distance, her lookout's sound
     sighting), answered and obeyed when she is under our orders; a bell at anchor is
-    heard within the mile."""
+    heard within the mile.
+
+    Her guns are cast loose and empty: at quarters, as they were here, every one is loaded, none
+    is fired for a signal (nudge 288), and guns not fired are not heard (nudge 334)."""
     from tests.test_brains import put
 
     w = _sea_at(
@@ -9337,8 +9340,9 @@ def test_truth_7_147_a_signal_made_in_fog_is_a_gun_and_not_a_flag():
     )
     v.under_orders_of = "the ship"
     w.run(60)
-    _guns_ready(w)
-    w.run(10)
+    for gun in w.ship.guns.values():
+        gun.cast_loose, gun.loaded = True, None
+    w.run(215)
     said = w.submit("make the signal to heave to")
     # the fog book is the 1796 book's from the page (package 76): No. 14, "To lie to on the
     # starboard tack", six guns slow and two quick; 71's made hoist was "four guns, bring to"
@@ -9349,6 +9353,7 @@ def test_truth_7_147_a_signal_made_in_fog_is_a_gun_and_not_a_flag():
     assert [e for e in w.log if e.kind == "signal.made"].__len__() == 1  # told once
     for _ in range(8):
         w.run(60)
+    assert not [e for e in w.log if e.kind == "signal.unfired"]
     near = v.crew
     assert near is not None, "a sail two miles off is a near body (CREWED_NM)"
     kinds = [(e.kind, e.text) for e in near.log]

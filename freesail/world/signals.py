@@ -887,6 +887,24 @@ class Locker:
         return [h for h in self.flying if h.flying(tick)]
 
 
+def gun_heard(body: Any, h: Hoist) -> bool:
+    """Whether a signal of `body`'s has been given as far as its guns go: a signal in fog is its
+    guns and nothing else, so it is heard from the first of them fired, and one of which none was
+    fired is read by nobody (the lead's ruling, nudge 334: a ship with her guns secured was told
+    "No gun fired for the signal", and the next ship heard three). A ship whose guns the game
+    does not work, a far body's, is heard as her signal says."""
+    if h.book != "fog" or h.guns_fired:
+        return True
+    crew = getattr(body, "crew", None)
+    return not (h.unfired_said or (crew is not None and getattr(crew, "awake", True)))
+
+
+def flying_to_read(body: Any, locker: Locker, tick: int) -> list[Hoist]:
+    """The signals `body` has flying as another ship's people may read them: those of fog only
+    as their guns are fired (`gun_heard`)."""
+    return [h for h in locker.flying_now(tick) if gun_heard(body, h)]
+
+
 def locker_of(ship: Any) -> Locker:
     """The ship's locker, made on first asking (a near body); the far body's is the
     vessel's own (`vessel_locker`)."""
@@ -1077,7 +1095,8 @@ def read_flying(
     light: 'she makes a signal' when a hoist is first seen, its meaning `read_s` later
     when the reader holds the sender's book (her own root, or a captured one), and the
     private signal's words by their form; nothing beyond the flags' range. A fog signal
-    (a gun) is heard at `GUN_HEARD_NM`; a night signal's lights seen at `LIGHT_SEEN_NM`."""
+    (a gun) is heard at `GUN_HEARD_NM`; a night signal's lights seen at `LIGHT_SEEN_NM`.
+    `hoists` are what she has given to be read (`flying_to_read`)."""
     out: list[Seen] = []
     nm = distance_m / units.NAUTICAL_MILE
     for h in hoists:

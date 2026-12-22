@@ -389,3 +389,88 @@ def test_a_battery_and_a_hoist_pickled_before_step_4_load_and_hold_nothing_new()
     old_h = S.Hoist.__new__(S.Hoist)
     old_h.__dict__.update(state)
     assert old_h.guns_fired == 0
+
+
+# Who hears a fog signal and how: the maker of it (the player's ship, or the first of the others),
+# the others by their distance east of her in miles, how many of them are crewed, and the hearer
+# (the player's own people, or the last of the others)
+FOG_HEARD = {
+    "by a crewed ship, unseen": ("ours", (1.5,), 3, "theirs"),
+    "by our own people, unseen": ("theirs", (1.5,), 3, "ours"),
+    "by a crewed ship in sight": ("ours", (0.05,), 3, "theirs"),
+    "by a far ship, unseen": ("ours", (1.5,), 0, "theirs"),
+    "by a far ship in sight": ("theirs", (0.5, 0.52), 1, "theirs"),
+}
+
+
+@pytest.mark.parametrize("loose", (False, True), ids=("secured", "cast loose"))
+@pytest.mark.parametrize("how", FOG_HEARD)
+def test_a_signal_in_fog_is_heard_by_the_guns_fired_and_by_no_others(how, loose):
+    """The lead's ruling of nudge 334: a signal's guns that were not fired are not heard, and a
+    fog signal is read from the guns fired. A crewed ship in a fog makes the signal to heave to.
+    With every gun secured she is told that none was fired for it, and nobody hears a gun or reads
+    a signal, where they read her eight guns and answered them; with her guns cast loose and empty
+    they read it, and not before the first is fired."""
+    from freesail import units
+    from freesail.world.geo import destination
+    from tests.test_brains import put
+    from tests.test_known_truths import CUTTER, _sea_at
+
+    maker, miles, crewed, hearer = FOG_HEARD[how]
+    w = _sea_at(
+        49.5,
+        -5.5,
+        CUTTER,
+        datetime(1805, 6, 12, 10, 0),
+        climatology=True,
+        sky={"weather": "fog", "visibility": "a cable"},
+        crewed={"cap": crewed},
+    )
+    words, others = "bound for Falmouth", []
+    for i, nm in enumerate(miles):
+        off = destination(w.position, 90.0, nm * units.NAUTICAL_MILE)
+        at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+        others.append(
+            put(w, "brig-sloop", "britain", at, words, intent=words, name=("Harpy", "Fly")[i])
+        )
+    w.run(60)
+    assert [v.crew is not None for v in others] == [i < crewed for i in range(len(others))]
+    last = others[-1]
+    by = w if maker == "ours" else others[0].crew
+    if loose:
+        _cast_loose_and_empty(by)
+    began = {id(x): len(x.log) for x in (w, last.crew) if x is not None}
+
+    def run(seconds: int) -> None:
+        """The game sailed on, a far ship in sight kept where she was seen (they part else)."""
+        for _ in range(seconds):
+            if len(others) == 2:
+                last.position = destination(others[0].position, 90.0, 0.02 * units.NAUTICAL_MILE)
+            w.run(1)
+
+    def heard() -> list[str]:
+        """What the hearer's people have of it since: the signal read, or a gun by which a ship
+        unseen is found."""
+        to = w if hearer == "ours" else last.crew
+        if to is None:
+            return [x for _, x in last.story if "guns slow" in x]
+        return [
+            e.text
+            for e in to.log[began[id(to)] :]
+            if (e.kind.startswith("signal.") and "guns slow" in e.text)
+            or (e.kind == "lookout.sighting" and "gun" in e.text)
+        ]
+
+    said = by.submit("make the fog signal to heave to")
+    assert said.kind == "signal.made", said.text
+    (h,) = [h for h in S.player_locker(by).flying if h.book == "fog"]
+    run(h.breaks_out - int(w.clock.tick) - 1)
+    assert h.guns_fired == 0 and heard() == []  # not a gun of it yet
+    run(300)
+    unfired = [e for e in by.log if e.kind == "signal.unfired"]
+    if loose:
+        assert h.guns_fired == 8 and unfired == []
+        assert any("six guns slow" in x for x in heard()), heard()
+    else:
+        assert h.guns_fired == 0 and len(unfired) == 1
+        assert heard() == []

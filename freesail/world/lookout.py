@@ -1068,7 +1068,7 @@ class Lookout:
         if locker is None or not locker.flying:
             return []
         tick = int(world.clock.tick)
-        hoists = locker.flying_now(tick)
+        hoists = S.flying_to_read(v, locker, tick)
         if not hoists:
             return []
         reader = S.player_locker(world)

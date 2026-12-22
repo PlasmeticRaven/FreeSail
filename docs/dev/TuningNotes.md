@@ -47811,3 +47811,20 @@ that fits an hour of what was served, against her own, miles off in latitude and
 - **Planted, each caught:** the fixed value at 18°; none; from the horizon; from 5°, where there
   is light still; the hidden sun served true; in steps of the true one; by her latitude's square
   alone; by her longitude's alone.
+
+### Ruled: a signal's guns that were not fired are not heard
+
+A ship with her guns secured was told "No gun fired for the signal", and the next ship heard them
+and answered. A signal in fog is given to be read from the first of its guns fired
+(`Hoist.guns_fired`, `signals.gun_heard`), and one of which none was fired is read by nobody and
+finds nobody. A far ship, whose guns the game does not work, is heard as her signal says.
+
+- **Truth 7-147 is mended at its setting:** its cutter was at quarters with every gun shotted, so
+  that since nudge 288 she fired none for her signal, and the brig still answered it. Her guns are
+  cast loose and empty there now, and the truth asks what it asked.
+- **Held for each way a signal in fog is heard or read:** by a crewed ship, unseen and in sight;
+  by the player's people; by a far ship's, unseen and in sight; each with the guns secured and
+  cast loose, and never before the first is fired.
+- **Planted, each caught:** every signal heard, fired or not; the lookout's, the far ship's and
+  the unseen ship's reading each of what is flying; a ship found by guns not fired; and none heard
+  at all.

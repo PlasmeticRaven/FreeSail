@@ -2571,12 +2571,12 @@ def _sound_of(v: Vessel, nm: float) -> str:
     """What is heard of a far vessel in fog at this distance (package 71): 'a bell' at
     anchor within the mile, 'a gun' under way in company within three, 'a drum' alone
     within the mile, while she keeps the fog signals; '' otherwise."""
-    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM
+    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM, gun_heard
 
     locker = getattr(v, "signals", None)
     if locker is None:
         return ""
-    fog_gun = any(h.book == "fog" and h.down is None for h in locker.flying)
+    fog_gun = any(h.book == "fog" and h.down is None and gun_heard(v, h) for h in locker.flying)
     if fog_gun and nm <= GUN_HEARD_NM:
         return "a gun"
     if not locker.fog_signals:
