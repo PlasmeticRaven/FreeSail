@@ -47731,3 +47731,37 @@ and of the merchant brig have no such line and are unmoved; the encounter has on
 **On step 9's tree,** where her colours come down at sunset by a line of the log (step 3): 820 lines,
 a705bbf489e4fde2 before the keys' mend and ebef78a326bbf017 after. Laid beside the keys' own log it
 has that one line more, at tick 57,697, and no other difference.
+
+## Package 135, step 9's hash: nudge 334's musts and the guns' ruling (2026-12-22)
+
+The lead's nudge 334, over 2ae7b70e. Every number here was measured on the build machine.
+
+### Must 1: another ship is served as she is seen, and nothing out of her books
+
+- **What was served.** The snapshot's entry of a ship in sight and her drawing were cut at their
+  top level alone. Within them came her guns by name, calibre, bore and charge, her tons, her
+  draught and her stability, what a spar bears and how badly it is hurt, and a hoist's key, which
+  begins with the id of the ship that made it (this last not in the reader's list).
+- **What is served.** Two exact tables, `SEEN` and `DRAWN` (`freesail/api/viewer_ships.py`), field
+  by field to the last.
+- **What the page drew from and is not served any more,** and what it draws from now:
+
+| Drawn | From, before | From, now | Moved by |
+|---|---|---|---|
+| a round's flash | the gun's bore | her muzzle's outside over 2.2 calibres | 0.8 to 9.0 %; the privateer schooner's 13.5 % |
+| a round's smoke | the gun's charge | the round's own `smoke`, the cube root of the charge against 6 lb, to a tenth | with the flash's |
+| her roll's period | to the hundredth of a second | to the half second | a quarter of a second at the most |
+| a gun's words | "bow chaser, a long 9-pounder" | "a gun" | |
+
+- **Her roll's period to the hundredth gave back her stability:** it goes as her beam, which is
+  drawn, over the root of it. An eye with a watch has it to the half second.
+- **All 24 ship files** draw the same figures, and the same meshes in the WebGL view, from the cut
+  drawing as from the whole. Six of them lost their channel wales on the way (`channel_wales_m`,
+  added), which is what that test is for.
+- **What still tells.** A gun's length and its outside at the breech and the muzzle are drawn from
+  and stay (the lead's ruling): one who measures them has her calibre.
+- **Planted, each caught:** a spar's condition; a gun's calibre, words, bore and charge; her tons,
+  draught and stability; the whole of her hull; the whole of a spar; a gun loaded and its last
+  tick; a round told a signal's; a hoist's key; a night signal's meaning; the table not kept to;
+  the charge in the smoke's place, and the smoke unrounded; her roll to the hundredth; her channel
+  wales left out; a gun's muzzle left out; the page naming a gun that has no name.

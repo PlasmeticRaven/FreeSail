@@ -72,6 +72,7 @@
         var f = kept[id];
         if (!f) {
           f = kept[id] = { gun: r.gun, tick: r.tick + (r.moment || 0), signal: !!r.signal };
+          if (r.smoke) f.smoke = r.smoke; // another ship's: the size of its smoke, and no charge
           if (place) place(f);
         }
         seen[id] = true;
@@ -304,7 +305,6 @@
     function flashesFor(o, t, heel) {
       var fs = o.rounds, g = o.graph;
       if (!fs.length || !g) return [];
-      var charge = chargeOf(g);
       return P.effects(g, o.served.snap, fs, t, {})
         .figures.filter(function (f) {
           return f.cls === "flash";
@@ -312,7 +312,7 @@
         .map(function (f) {
           var round = fs[Number(f.id.split(".")[1])];
           var left = 1 - (t - round.tick) / P.constants.FLASH_S;
-          return { at: root.ShipGL.intoHers(f.at, o, heel), radius: f.radius, strength: left * left * ((charge[round.gun] || 6) / 6) };
+          return { at: root.ShipGL.intoHers(f.at, o, heel), radius: f.radius, strength: left * left * Math.pow(round.smoke || 1, 3) };
         });
     }
 
@@ -321,7 +321,7 @@
     function roundsFor(o, heel) {
       var out = [], fs = o.rounds, g = o.graph, sn = o.served.snap;
       if (!fs.length || !g) return out;
-      var drift = airDrift(sn), charge = chargeOf(g);
+      var drift = airDrift(sn);
       fs.forEach(function (f) {
         if (!f.smokeFrom) {
           var plume = P.effects(g, sn, [f], f.tick + 1, {}).figures.filter(function (x) {
@@ -334,7 +334,7 @@
           (o.key + String(f.gun)).split("").forEach(function (ch) {
             seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
           });
-          f.smokeFrom = { muzzle: plume.origin, dir: [go[0] / n, go[1] / n, go[2] / n], scale: Math.pow((charge[f.gun] || 6) / 6, 1 / 3), seed: ((seed + f.tick * 7.31) % 1000) / 10 };
+          f.smokeFrom = { muzzle: plume.origin, dir: [go[0] / n, go[1] / n, go[2] / n], scale: f.smoke || 1, seed: ((seed + f.tick * 7.31) % 1000) / 10 };
         }
         var k = f.smokeFrom;
         out.push({ tick: f.tick, muzzle: root.ShipGL.intoHers(k.muzzle, o, heel), dir: root.ShipGL.intoHers(k.dir, o, heel, true), scale: k.scale, seed: k.seed });

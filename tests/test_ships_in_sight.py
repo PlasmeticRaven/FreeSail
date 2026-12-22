@@ -11,13 +11,17 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
 from typing import Any
 
+import pytest
+
 from freesail import units
-from freesail.api import queries, sail_keys, viewer_ships
+from freesail.api import queries, sail_keys, viewer_guns, viewer_ships
 from freesail.world.geo import bearing_and_distance, destination
 from freesail.world.signals import Hoist, vessel_locker
 from tests.test_brains import put, world_at
+from tests.test_view_geometry import NODE, ROOT, run_js
 
 
 def _with_a_cutter(cables: float, bearing_deg: float = 180.0, name: str = "Renard") -> tuple:
@@ -37,6 +41,72 @@ def _with_a_cutter(cables: float, bearing_deg: float = 180.0, name: str = "Renar
         name=name,
     )
     return w, v
+
+
+# What is served of another ship, to the last field: every path of her entry in the snapshot and
+# of her drawing (the lead's nudge 334, must 1). A field added later is one of these changed, and
+# seen at a gate. A part's own id, a mast's role or a deck's word is a key of the file's and no
+# field: `roles`, `ports` and the decks are followed no further.
+SERVED = frozenset(
+    """key made_out at range_m heading heel roll_period_s length_m name
+    snap.ship.heading snap.ship.heel snap.ship.tack
+    snap.wind.apparent_angle snap.wind.apparent_speed snap.wind.mean_speed
+    snap.sails.id snap.sails.class snap.sails.state snap.sails.reefs snap.sails.backed
+    snap.sails.shivering snap.sails.sheet_angle snap.sails.lug_side snap.sails.yard_lowered
+    snap.sails.shifting snap.sails.sheet_side
+    snap.spars.id snap.spars.class snap.spars.state snap.spars.brace_angle snap.spars.rigged_out
+    snap.lines snap.lines.id snap.lines.class snap.lines.state snap.lines.hauled
+    snap.guns snap.guns.id snap.guns.state snap.guns.shut snap.guns.train_deg
+    snap.rounds snap.rounds.gun snap.rounds.tick snap.rounds.moment snap.rounds.smoke
+    snap.damage.holes snap.damage.holes.side snap.damage.holes.x_m snap.damage.holes.z_m
+    snap.damage.holes.diameter_m snap.damage.holes.plugged
+    snap.flags snap.flags.place snap.flags.name snap.flags.nation snap.flags.words
+    snap.flags.drawing
+    snap.hoists snap.hoists.place snap.hoists.words snap.hoists.flags.name
+    snap.hoists.flags.words snap.hoists.flags.drawing
+    snap.dressed snap.lights
+    snap.night_signals snap.night_signals.shown snap.night_signals.since
+    snap.night_signals.breaks_out""".split()
+)
+DRAWN = frozenset(
+    """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations
+    hull.profile.rail_m hull.profile.breadth_m hull.profile.stem_m hull.profile.stern_m
+    hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m hull.profile.section_m
+    hull.profile.decks_m hull.profile.ports_m hull.profile.port_size_m
+    hull.profile.form.head hull.profile.form.stern.type hull.profile.form.stern.knuckle_z_m
+    hull.profile.form.stern.transom_hb_m hull.profile.form.stern.round_up_m
+    hull.profile.form.stern.lights_m hull.profile.form.stern.galleries_m
+    spars.id spars.class spars.x_m spars.height_m spars.length_m spars.parent spars.side
+    spars.brace_angle spars.rake spars.rigged_out
+    sails.id sails.class sails.roles sails.area_m2 sails.x_m sails.centre_height_m
+    sails.reef_bands sails.reef_factor sails.side sails.state sails.reefs sails.sheet_angle
+    sails.dipping sails.flying sails.sheeted_to sails.corners_m sails.settee sails.cut_at_mast
+    lines.id lines.class lines.of lines.side lines.state lines.hauled
+    guns guns.id guns.kind guns.place guns.side guns.how guns.x_m guns.axis_z_m guns.deck_z_m
+    guns.train_deg guns.length_m guns.breech_m guns.muzzle_m
+    ports ports.deck ports.x_m ports.sill_m ports.width_m ports.top_m ports.guns
+    boats.id boats.towed boats.length_m""".split()
+)
+WITHIN = ("roles", "guns", "decks_m", "ports_m", "port_size_m", "drawing", "dressed")
+
+
+def paths(value: Any, at: str = "") -> set[str]:
+    """Every field served, by its path; a list by what is in it, or by itself where it is empty
+    or holds figures; those of `WITHIN` that are mappings are one field."""
+    return {p for p, _ in served_leaves(value, at)}
+
+
+def served_leaves(value: Any, at: str = "") -> list[tuple[str, Any]]:
+    if isinstance(value, dict) and not (at and at.split(".")[-1] in WITHIN):
+        return [
+            leaf for k, v in value.items() for leaf in served_leaves(v, f"{at}.{k}" if at else k)
+        ]
+    if isinstance(value, list) and value and isinstance(value[0], dict):
+        if at.split(".")[-1] not in ("drawing", "dressed"):
+            return [
+                leaf for v in value for k, x in v.items() for leaf in served_leaves(x, f"{at}.{k}")
+            ]
+    return [(at, value)]
 
 
 def _strings(value: Any) -> list[str]:
@@ -73,9 +143,9 @@ def test_a_ship_in_sight_is_served_where_she_truly_lies_from_her_under_a_key_of_
     assert viewer_ships.graph_of(w, "sail-00000000") is None
     # her drawing names her not at all, by the exact set of its fields (the lead's nudge 291,
     # must 1: it served "Renard", and a far ship's copy her file's name): a field added later is
-    # this test changed, and seen at a gate
-    assert set(graph) == viewer_ships.DRAWING_FIELDS - ({"boats"} - set(graph)), sorted(graph)
-    assert all(set(b) == viewer_ships.DRAWN_BOAT_FIELDS for b in graph.get("boats", []))
+    # this test's `DRAWN` changed, and seen at a gate
+    assert paths(graph) <= DRAWN, paths(graph) - DRAWN
+    assert set(graph) == {p.split(".")[0] for p in DRAWN} - ({"boats"} - set(graph))
     drawn = " ".join(_strings(graph)).lower()
     assert "renard" not in drawn and v.id.lower() not in drawn
     # the snapshot carries the same, and as the doors serve it the strangers' item is under that
@@ -180,9 +250,8 @@ def test_her_guns_are_served_as_an_eye_sees_them_and_her_rounds_as_they_are_fire
         w.run(60)
         (s,) = viewer_ships.ships(w)
         guns = s["snap"]["guns"]
-        assert guns and all(set(g) <= set(viewer_ships.SEEN_GUN_FIELDS) for g in guns), guns[0]
+        assert guns and all(set(g) <= {"id", "state", "shut", "train_deg"} for g in guns), guns[0]
         assert all("state" in g for g in guns)
-        assert all(set(r) == set(viewer_ships.SEEN_ROUND_FIELDS) for r in s["snap"]["rounds"])
     books = {
         "guns": [
             {
@@ -196,9 +265,28 @@ def test_her_guns_are_served_as_an_eye_sees_them_and_her_rounds_as_they_are_fire
         ],
         "rounds": [{"gun": "g1", "tick": 90, "moment": 0.25, "signal": True}],
     }
-    seen = viewer_ships._seen_guns(books)
+    seen = viewer_ships.only(books, viewer_ships.SEEN)
     assert seen["guns"] == [{"id": "g1", "state": "run out", "shut": False}]
     assert seen["rounds"] == [{"gun": "g1", "tick": 90, "moment": 0.25}]
+
+
+def test_a_round_she_fires_is_served_by_its_smoke_and_not_its_charge():
+    """Nudge 334, must 1: her drawing leaves out her guns' charges, which tell their calibre; a
+    round is seen as it is fired, so it carries the size of its smoke (the page's plume, the cube
+    root of the charge against six pounds'), to a tenth."""
+    from freesail.combat.guns import battery_of
+    from freesail.ship.parts import filed_charge_lb
+
+    w, v = _with_a_cutter(6.0)
+    w.run(60)
+    ship = v.crew.ship
+    gun = next(g for g in ship.guns.values() if g.serves)
+    battery_of(ship).signal_round(gun.id, w.clock.tick)
+    (s,) = viewer_ships.ships(w)
+    (fired,) = s["snap"]["rounds"]
+    assert set(fired) == {"gun", "tick", "moment", "smoke"} and fired["gun"] == gun.id
+    charge = filed_charge_lb(getattr(ship.fit_spec, "charges", None), gun.kind, gun.pounder)
+    assert fired["smoke"] == round((charge / 6.0) ** (1 / 3), 1) != 1.0
 
 
 def test_a_far_ships_guns_are_drawn_as_the_lookout_has_made_them_out():
@@ -229,3 +317,158 @@ def test_her_shot_holes_are_served_only_within_the_near_band():
         ship = viewer_ships._copies(w).ship_of(v)
         seen = viewer_ships._seen(w, ship, snap, (6.0 if near else 18.0) * 185.2)
         assert bool(seen["damage"]["holes"]) is near
+
+
+# ---------------------------------------------------------------------------
+# What an eye sees, and nothing out of her books (the lead's nudge 334, must 1)
+# ---------------------------------------------------------------------------
+
+
+def test_what_is_served_of_another_ship_is_these_fields_to_the_last():
+    """Another ship's guns came to the page by calibre, her tons, her stability and how sound a
+    spar was, at miles off, the exact set of her drawing's fields being held at the top level
+    alone. Every field is held here, whatever it lies within: of her entry in the snapshot, near
+    (her hull awake, her lines, a hole, a hoist and a night signal) and far, and of her drawing."""
+    seen: set[str] = set()
+    for cables in (6.0, 30.0, 100.0):
+        w, v = _with_a_cutter(cables)
+        w.run(60)
+        ship = getattr(v.crew, "ship", None)
+        if ship is not None:
+            ship.spars["main.mast" if "main.mast" in ship.spars else "mast"].condition = 61.5
+        tick = w.clock.tick
+        vessel_locker(v).flying.append(
+            Hoist(book="night", meaning="to tack", by=v.id, since=tick, breaks_out=tick, shown="x")
+        )
+        (s,) = viewer_ships.ships(w)
+        assert paths(s) <= SERVED, paths(s) - SERVED
+        seen |= paths(s)
+        graph = viewer_ships.graph_of(w, s["key"])
+        assert paths(graph) <= DRAWN, paths(graph) - DRAWN
+        assert "61.5" not in json.dumps(s)
+    assert {"snap.lines.id", "snap.guns.state", "snap.flags.drawing"} <= seen
+    # and by the tables they are served by, so that a field no scenario here shows is seen too
+    assert _of_the_table(viewer_ships.DRAWN) == {p for p in DRAWN if p not in ("guns", "ports")}
+    holding = {"snap." + p for p in _of_the_table(viewer_ships.SEEN)}
+    assert holding == {
+        p
+        for p in SERVED
+        if p.startswith("snap.") and not any(q.startswith(p + ".") for q in SERVED)
+    }
+
+
+def _of_the_table(fields: dict[str, Any], at: str = "") -> set[str]:
+    return {
+        leaf
+        for k, within in fields.items()
+        for leaf in ({f"{at}{k}"} if within is None else _of_the_table(within, f"{at}{k}."))
+    }
+
+
+# What an eye three miles off could tell a brig of war by from a merchant brig, or could not help
+# seeing: how she lies and moves, what she has set, and the size and shape of her parts, her guns
+# among them as pieces of iron so long and so thick.
+AN_EYE_TELLS = frozenset(
+    """key at range_m heading heel roll_period_s length_m
+    snap.ship.heading snap.ship.heel snap.ship.tack
+    snap.wind.apparent_angle snap.wind.apparent_speed snap.wind.mean_speed
+    snap.sails.id snap.sails.class snap.sails.state snap.sails.reefs snap.sails.backed
+    snap.sails.shivering snap.sails.sheet_angle snap.sails.lug_side
+    snap.spars.id snap.spars.class snap.spars.state snap.spars.brace_angle snap.spars.rigged_out
+    snap.guns.id snap.guns.state snap.guns.shut""".split()
+) | {f"part.{p}" for p in DRAWN}
+
+
+def test_a_brig_of_war_and_a_merchant_brig_are_served_alike_but_for_what_an_eye_could_tell():
+    """The lookout has "a brig" of either, nearly three miles off (`made_out` 1), and so has the
+    page: the same fields of both, the same words, and apart in nothing but what an eye could
+    tell. (Before, eighteen guns by calibre of the one, four long 6-pounders of the other.)"""
+    w = world_at(49.5, -5.5)
+    w.run(60)
+    for bearing, kind in ((180.0, "brig-sloop"), (0.0, "merchant brig")):
+        off = destination(w.position, bearing, 28.0 * units.CABLE)
+        at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+        put(w, kind, "britain", at, "bound for Falmouth", intent="bound for Falmouth", name=kind)
+    w.run(120)
+    said = {}
+    for (item, v), s in zip(viewer_ships._in_sight(w), viewer_ships.ships(w), strict=True):
+        assert s["made_out"] == item["made_out"] == 1 and "name" not in s, item
+        served = {**s, "part": viewer_ships.graph_of(w, s["key"])}
+        assert "pounder" not in json.dumps(served)
+        said[Path(v.ship_file).stem] = served_leaves(served)
+    assert set(said) == {"brig", "merchant-brig"}
+    war, trade = said["brig"], said["merchant-brig"]
+    assert {p for p, _ in war} == {p for p, _ in trade}
+    by_path = [
+        {p: [v for q, v in leaves if q == p] for p in {p for p, _ in leaves}}
+        for leaves in (war, trade)
+    ]
+    apart = {p for p in by_path[0] if by_path[0][p] != by_path[1][p]}
+    assert apart <= AN_EYE_TELLS, apart - AN_EYE_TELLS
+    assert "part.guns.x_m" in apart  # she has eighteen guns to draw, and the other four
+
+
+def test_her_roll_is_served_as_an_eye_times_it():
+    """Her roll's period to the hundredth gave back the stability her drawing leaves out (the
+    period goes as her beam over the root of it); an eye with a watch has it to the half second."""
+    from freesail.physics.motion import Particulars
+
+    w, v = _with_a_cutter(6.0)
+    w.run(60)
+    (s,) = viewer_ships.ships(w)
+    true = Particulars.of(v.crew.ship).roll_period_s
+    assert s["roll_period_s"] * 2 == int(s["roll_period_s"] * 2)
+    assert abs(s["roll_period_s"] - true) <= 0.25
+
+
+# One of each rig's cut and each profile's keys; every file of them is the slow tier's
+DRAWN_HERE = ("cutter", "frigate-36", "lugger", "tartane", "merchant-brig", "boat-launch-25")
+
+
+@pytest.mark.skipif(NODE is None, reason="no Node to run the page's own drawing code")
+@pytest.mark.parametrize("which", ["some", "every"])
+def test_a_ship_is_drawn_from_what_is_served_of_her_as_from_her_whole_file(tmp_path, which):
+    """What her drawing leaves out is drawn from nowhere: of every ship file, the page's own code
+    makes the same figures from the cut drawing and snapshot as from the whole, but for their
+    words (a gun of hers is "a gun"). A key the drawing comes to need later is seen here."""
+    from freesail.ship.loader import load_ship
+
+    files = sorted((ROOT / "data" / "ships").glob("*.yaml"))
+    if which == "some":
+        files = [f for f in files if f.stem in DRAWN_HERE]
+    assert len(files) >= {"some": len(DRAWN_HERE), "every": 23}[which]
+    whole, cut = {}, {}
+    for f in files:
+        ship = load_ship(str(f))
+        snap = {
+            "ship": {"heading": 0.0, "heel": 0.05, "tack": "starboard"},
+            "wind": {"apparent_angle": 1.2, "apparent_speed": 8.0, "mean_speed": 8.0},
+            **viewer_ships._rig(ship, queries._sail_state, True),
+            "guns": viewer_guns.snapshot_guns(ship.guns.values(), ()),
+        }
+        for g in snap["guns"]:
+            g["state"] = "run out"
+        graph = queries.ship_graph(ship)
+        whole[f.stem] = {"graph": graph, "snap": snap}
+        cut[f.stem] = {
+            "graph": viewer_ships.only(graph, viewer_ships.DRAWN),
+            "snap": viewer_ships.only(snap, viewer_ships.SEEN),
+        }
+    apart = run_js(
+        tmp_path,
+        {"whole": whole, "cut": cut},
+        """
+        const bare = (k, v) => (k === "words" || k === "spec" ? undefined : v);
+        const drawn = (x) => JSON.stringify(P.buildSkeleton(x.graph, x.snap).figures, bare);
+        const out = { apart: [], said: [] };
+        for (const n in d.whole) {
+          if (drawn(d.whole[n]) !== drawn(d.cut[n])) out.apart.push(n);
+          P.buildSkeleton(d.cut[n].graph, d.cut[n].snap).figures.forEach((f) => {
+            if (f.kind === "gun" && out.said.indexOf(f.words) < 0) out.said.push(f.words);
+          });
+        }
+        return out;
+        """,
+    )
+    assert apart["apart"] == []
+    assert apart["said"] == ["a gun: run out"]

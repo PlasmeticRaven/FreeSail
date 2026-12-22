@@ -22,7 +22,13 @@ What is served of each, the nearest first:
   `LINES_M` and her flags within `FLAGS_M` (the pilot's distances, the lead's nudge 203); her
   lights and her night signals as she shows them, with neither their book nor their meaning
   (the lead's ruling 8: reading a signal is a station's work with its book);
-- her length and natural roll period, for riding the drawn sea.
+- her length and her roll's period as an eye times it (`ROLL_TIMED_S`), for riding the drawn sea.
+
+Every one of these is held one level down and to the last by an exact table (`SEEN` for the
+snapshot, `DRAWN` for her drawing; the lead's nudge 334, must 1): what is drawn from is served,
+and what only her own people have of her, in her books or by sounding a spar, is not. Her guns'
+calibres and names, her tons, her draught, her stability, what a spar will bear and how badly it
+is hurt are the lookout's to make out and a prize's to be told.
 
 Never a place on the globe: no latitude or longitude, no port, berth or destination of hers, no
 words but those of what she shows. Her drawing is served by her key while she is in sight
@@ -40,6 +46,9 @@ from typing import Any
 
 from freesail.api import queries, sail_keys, viewer_flags, viewer_guns
 
+# Her roll as an eye with a watch has it, to the half second: to the hundredth it gave back the
+# stability her drawing leaves out (T = 2 pi k / sqrt(g GM), her beam being drawn).
+ROLL_TIMED_S = 0.5
 SHIPS_SERVED = 4  # the pilot page's SHIPS_MAX: the nearest four are drawn, and served
 LINES_M = 1_500.0  # her lines within this (the pilot's distance, nudge 203)
 FLAGS_M = 4_000.0  # her flags and hoists within this (the pilot's distance, nudge 203)
@@ -86,15 +95,6 @@ def _locker(vessel: Any) -> Any:
     )
 
 
-def shown_signals(ship: Any) -> list[dict[str, Any]]:
-    """Her night signals as she shows them: `viewer_flags.night_signals`, the words of what is
-    shown or fired and when, with neither the book nor the meaning (the lead's ruling 8)."""
-    return [
-        {k: v for k, v in s.items() if k not in ("book", "meaning", "key")}
-        for s in viewer_flags.night_signals(ship)
-    ]
-
-
 def _sails(ship: Any, state_of: Any) -> list[dict[str, Any]]:
     from freesail.evolutions.scripts import lateens_shifting
 
@@ -126,7 +126,6 @@ def _rig(ship: Any, state_of: Any, near: bool) -> dict[str, Any]:
                 "id": s.id,
                 "class": s.cls,
                 "state": queries._spar_state(s),
-                "condition": s.condition,
                 "brace_angle": s.brace_angle,
                 "rigged_out": s.rigged_out,
             }
@@ -141,28 +140,67 @@ def _rig(ship: Any, state_of: Any, near: bool) -> dict[str, Any]:
     }
 
 
-# What an eye sees of another ship's guns (the lead's nudge 291, must 3): each gun housed, run out
-# or cast loose, its port shut by the sea, a pivot's training; never whether it is loaded, how
-# many rounds it has fired, nor the tick of its last: those are her gunner's books. A round she
-# fires is seen as it is fired: her rounds of the last half minute, each its gun, its tick and its
-# moment, and not whether it was a signal's (a blank and a shotted round look alike).
-SEEN_GUN_FIELDS = ("id", "state", "shut", "train_deg")
-SEEN_ROUND_FIELDS = ("gun", "tick", "moment")
+# What an eye sees of another ship as she sails, field by field to the last (the lead's nudges 291
+# and 334): a None is served as it stands, a table is the exact set within, in a list or alone.
+# - Her guns: each housed, run out or cast loose, its port shut by the sea, a pivot's training;
+#   never whether it is loaded, how many rounds it has fired, nor the tick of its last: those are
+#   her gunner's books.
+# - A round she fires is seen as it is fired: her rounds of the last half minute, each its gun, its
+#   tick, its moment and the size of its smoke (`smoke`), and not whether it was a signal's (a
+#   blank and a shotted round look alike) nor its charge.
+# - Her spars: standing, wrecked or sent down; never how sound (`condition`), which her carpenter
+#   sounds for.
+# - A hoist by its place and its flags; never its key, which begins with who made it: her id.
+SEEN: dict[str, Any] = {
+    "ship": {"heading": None, "heel": None, "tack": None},
+    "wind": {"apparent_angle": None, "apparent_speed": None, "mean_speed": None},
+    "sails": dict.fromkeys(
+        ("id", "class", "state", "reefs", "backed", "shivering", "sheet_angle", "lug_side")
+        + ("yard_lowered", "shifting", "sheet_side")
+    ),
+    "spars": dict.fromkeys(("id", "class", "state", "brace_angle", "rigged_out")),
+    "lines": dict.fromkeys(("id", "class", "state", "hauled")),
+    "guns": dict.fromkeys(("id", "state", "shut", "train_deg")),
+    "rounds": dict.fromkeys(("gun", "tick", "moment", "smoke")),
+    "damage": {"holes": dict.fromkeys(("side", "x_m", "z_m", "diameter_m", "plugged"))},
+    "flags": dict.fromkeys(("place", "name", "nation", "words", "drawing")),
+    "hoists": {
+        "place": None,
+        "words": None,
+        "flags": dict.fromkeys(("name", "words", "drawing")),
+    },
+    "dressed": None,
+    "lights": None,
+    "night_signals": dict.fromkeys(("shown", "since", "breaks_out")),
+}
 
 
-def _seen_guns(snap: dict[str, Any]) -> dict[str, Any]:
-    """Her guns and rounds as an eye sees them (`SEEN_GUN_FIELDS`, `SEEN_ROUND_FIELDS`)."""
-    snap["guns"] = [{k: g[k] for k in SEEN_GUN_FIELDS if k in g} for g in snap.get("guns", [])]
-    snap["rounds"] = [
-        {k: r[k] for k in SEEN_ROUND_FIELDS if k in r} for r in snap.get("rounds", [])
-    ]
-    return snap
+def only(value: Any, fields: Any) -> Any:
+    """`value` by the exact table `fields` (`SEEN`, `DRAWN`): a mapping cut to the table's own
+    keys and each of them by its own table, a list one by one; None serves it as it stands."""
+    if fields is None or value is None:
+        return value
+    if isinstance(value, dict):
+        return {k: only(value[k], within) for k, within in fields.items() if k in value}
+    return [only(v, fields) for v in value]
+
+
+def _smoke(ship: Any, gun_id: str) -> float:
+    """The size of a round's smoke as an eye has it, against a charge of six pounds', to a tenth:
+    the page's own plume (the cube root of the charge, `projection.js`), and no charge."""
+    from freesail.ship.parts import filed_charge_lb
+
+    gun = ship.guns.get(gun_id)
+    if gun is None:
+        return 1.0
+    charges = getattr(getattr(ship, "fit_spec", None), "charges", None)
+    return round((filed_charge_lb(charges, gun.kind, gun.pounder) / 6.0) ** (1.0 / 3.0), 1)
 
 
 def _seen(world: Any, ship: Any, snap: dict[str, Any], range_m: float) -> dict[str, Any]:
-    """Her flags within `FLAGS_M`, and her lights and night signals, as she shows them; her guns
-    and rounds as an eye sees them (`_seen_guns`)."""
-    _seen_guns(snap)
+    """What an eye sees of her, by `SEEN`: her flags within `FLAGS_M`, and her lights and night
+    signals, as she shows them; each round with the size of its smoke."""
+    snap["rounds"] = [{**r, "smoke": _smoke(ship, r["gun"])} for r in snap.get("rounds", [])]
     if range_m > HOLES_M:
         # her shot holes, and whether plugged, only within the near band (should (a))
         snap["damage"] = {"holes": []}
@@ -171,8 +209,8 @@ def _seen(world: Any, ship: Any, snap: dict[str, Any], range_m: float) -> dict[s
     snap["hoists"] = viewer_flags.hoists(world, ship) if near else []
     snap["dressed"] = viewer_flags.dressed(world, ship) if near else []
     snap["lights"] = viewer_flags.lights(ship)
-    snap["night_signals"] = shown_signals(ship)
-    return snap
+    snap["night_signals"] = viewer_flags.night_signals(ship)
+    return only(snap, SEEN)
 
 
 def _awake_snap(world: Any, hull: Any, range_m: float) -> dict[str, Any]:
@@ -333,7 +371,7 @@ def ships(world: Any) -> list[dict[str, Any]]:
             "heading": snap["ship"]["heading"] - own_heading,
             "heel": snap["ship"]["heel"],
             "snap": snap,
-            "roll_period_s": round(particulars.roll_period_s, 2),
+            "roll_period_s": round(particulars.roll_period_s / ROLL_TIMED_S) * ROLL_TIMED_S,
             "length_m": round(particulars.length_m, 2),
         }
         if item.get("name"):
@@ -342,25 +380,55 @@ def ships(world: Any) -> list[dict[str, Any]]:
     return out
 
 
-# The fields of her drawing, exactly (the lead's nudge 291, must 1): her parts and their sizes in
-# her own frame and nothing that names her. Her name is served only as the lookout has made it
+# The fields of her drawing, exactly and to the last (the lead's nudges 291, must 1, and 334, must
+# 1), as `SEEN`'s: the parts the page draws her from and their sizes in her own frame, nothing
+# that names her and nothing out of her books. Her name is served only as the lookout has made it
 # out, in the snapshot's `ships` (`name`); a far ship's copy carries her ship file's name, which
 # is no name of hers at all (the naval cruise's Lark served as "Sherbourne").
-DRAWING_FIELDS = frozenset(
-    {"rig", "hull", "spars", "sails", "lines", "groups", "aliases", "guns", "ports", "boats"}
-)
-DRAWN_BOAT_FIELDS = frozenset({"id", "towed", "length_m"})
+# Left out: of her hull, what she weighs, her stability, her draught, the draughtsman's lines the
+# drawn stations were made from and the marks of what he judged; of a spar, what it bears and how
+# far it braces; of a gun, its name, its calibre by any word (`pounder`, `kind_words`, `bore_m`)
+# and its charge. A gun's length and its outside at the breech and the muzzle are drawn from and
+# stay, and its kind (the lead's ruling, nudge 334).
+DRAWN: dict[str, Any] = {
+    "hull": {
+        **dict.fromkeys(("length_waterline_m", "beam_m", "deck_height_m", "stations")),
+        "profile": {
+            **dict.fromkeys(
+                ("rail_m", "breadth_m", "stem_m", "stern_m", "wales_m", "channel_wales_m", "head_m")
+                + ("section_m", "decks_m", "ports_m", "port_size_m")
+            ),
+            "form": {
+                "head": None,
+                "stern": dict.fromkeys(
+                    ("type", "knuckle_z_m", "transom_hb_m", "round_up_m", "lights_m", "galleries_m")
+                ),
+            },
+        },
+    },
+    "spars": dict.fromkeys(
+        ("id", "class", "x_m", "height_m", "length_m", "parent", "side", "brace_angle", "rake")
+        + ("rigged_out",)
+    ),
+    "sails": dict.fromkeys(
+        ("id", "class", "roles", "area_m2", "x_m", "centre_height_m", "reef_bands", "reef_factor")
+        + ("side", "state", "reefs", "sheet_angle", "dipping", "flying", "sheeted_to")
+        + ("corners_m", "settee", "cut_at_mast")
+    ),
+    "lines": dict.fromkeys(("id", "class", "of", "side", "state", "hauled")),
+    "guns": dict.fromkeys(
+        ("id", "kind", "place", "side", "how", "x_m", "axis_z_m", "deck_z_m", "train_deg")
+        + ("length_m", "breech_m", "muzzle_m")
+    ),
+    "ports": dict.fromkeys(("deck", "x_m", "sill_m", "width_m", "top_m", "guns")),
+    "boats": dict.fromkeys(("id", "towed", "length_m")),
+}
 
 
 def drawing(ship: Any) -> dict[str, Any]:
-    """Her drawing as a page is served it: `queries.ship_graph` with her name left out, and her
-    boats by their part and length alone (a boat's name is her ship's: "the Renard's launch")."""
-    graph = {k: v for k, v in queries.ship_graph(ship).items() if k in DRAWING_FIELDS}
-    if "boats" in graph:
-        graph["boats"] = [
-            {k: v for k, v in b.items() if k in DRAWN_BOAT_FIELDS} for b in graph["boats"]
-        ]
-    return graph
+    """Her drawing as a page is served it: `queries.ship_graph` by `DRAWN`, her boats by their
+    part and length alone (a boat's name is her ship's: "the Renard's launch")."""
+    return only(queries.ship_graph(ship), DRAWN)
 
 
 def graph_of(world: Any, key: str) -> dict[str, Any] | None:

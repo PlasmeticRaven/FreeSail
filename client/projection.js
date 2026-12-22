@@ -4600,6 +4600,8 @@
   // §4.2 (judgement, to be held against the period's words: R3, R6)
   var FLASH_S = 0.15;
   var FLASH_CALIBRES = 6;
+  // a gun's outside at the muzzle in calibres of her bore (`viewer_guns.MUZZLE_CALIBRES`)
+  var MUZZLE_CALIBRES = 2.2;
   var THROW_M = 4; // the smoke thrown out along the barrel at 6 lb of powder
   var PLUME_GROW_S = 2.5;
   var PLUME_RADIUS_M = 3; // at 6 lb of powder, grown
@@ -4868,7 +4870,7 @@
   function gunFiguresAt(hull, gun, st, out) {
     var m = gunMount(hull, gun, st);
     var L = gun.length_m, rb = gun.breech_m / 2, rm = gun.muzzle_m / 2;
-    var words = gun.name + ", a " + gun.kind_words + ": " + (st.shut ? "run in, the sea at its port" : st.state);
+    var words = (gun.name ? gun.name + ", a " + gun.kind_words : "a gun") + ": " + (st.shut ? "run in, the sea at its port" : st.state);
     var base = { kind: "gun", id: gun.id, cls: gun.kind, state: st.state.replace(/ /g, "_"), side: gun.side, words: words };
     function fig(part, pts, piece) {
       var f = {};
@@ -5457,19 +5459,22 @@
         var k = age / RECOIL_S;
         moving[gun.id] = outNow + (muzzleOut(gun, "run in") - outNow) * k;
       }
-      var scale = Math.pow((gun.charge_lb || PLUME_CHARGE_LB) / PLUME_CHARGE_LB, 1 / 3);
+      // another ship's round is served by the size of its smoke, and her guns with no charge
+      var scale = f.smoke || Math.pow((gun.charge_lb || PLUME_CHARGE_LB) / PLUME_CHARGE_LB, 1 / 3);
+      var ofIt = gun.name || "a gun";
       if (age < FLASH_S) {
         // a star at the muzzle, drawn facing the viewer (`projectEffects`)
-        var fr = (gun.bore_m * FLASH_CALIBRES) / 2;
+        // the flash by the gun's bore, or by her muzzle's outside where no bore is served
+        var fr = ((gun.bore_m || gun.muzzle_m / MUZZLE_CALIBRES) * FLASH_CALIBRES) / 2;
         var fc = add(muzzle, mul(m.d, fr * 0.6));
-        figs.push({ kind: "effect", id: "flash." + n, cls: "flash", at: fc, radius: fr, star: true, words: "the flash of " + gun.name });
+        figs.push({ kind: "effect", id: "flash." + n, cls: "flash", at: fc, radius: fr, star: true, words: "the flash of " + ofIt });
       }
       var grow = Math.min(age / PLUME_GROW_S, 1);
       var radius = PLUME_RADIUS_M * scale * (0.25 + 0.75 * grow) * (1 + PLUME_SPREAD * Math.max(age - PLUME_GROW_S, 0));
       var thrown = mul(m.d, THROW_M * scale * Math.sqrt(grow));
       var away = add(thrown, mul(drift, age)); // in the air from the muzzle as heeled
       var thin = 1 - age / PLUME_LIFE_S;
-      figs.push({ kind: "effect", id: "plume." + n, cls: "plume", origin: muzzle, centre: away, radius: radius, opacity: Math.max(thin, 0) * 0.85, air: true, words: "the smoke of " + gun.name });
+      figs.push({ kind: "effect", id: "plume." + n, cls: "plume", origin: muzzle, centre: away, radius: radius, opacity: Math.max(thin, 0) * 0.85, air: true, words: "the smoke of " + ofIt });
     });
     Object.keys(runs || {}).forEach(function (id) {
       var gun = byId[id];

@@ -145,6 +145,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 135, step 9: the lugger at anchor in the stream at Roscoff (23 s, her world's
         # making the most of it)
         "test_coast_in_sight.py::test_at_anchor_in_a_stream_she_goes_nowhere_while_it_runs_by_her",
+        # package 135, step 9 (nudge 334): every ship's file drawn as another ship's and as her
+        # own, figure by figure (8 s; four of them in the fast tier beside it)
+        "test_ships_in_sight.py::"
+        "test_a_ship_is_drawn_from_what_is_served_of_her_as_from_her_whole_file[every]",
         # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
         # given in two seas alike but for the ships' names (42 s)
         "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",
