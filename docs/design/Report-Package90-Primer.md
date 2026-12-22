@@ -174,3 +174,36 @@ one it takes, so my first check passed any.
 | `tests/test_known_truths.py`, the ones of the primer, the library, the chapters and the lessons | 6 passed |
 
 **No pin moves.** Chapter 3 isn't touched, so its size in `tests/test_agents.py` stays as `d5c95294` has it.
+
+## 7. The reader's three shoulds on `1e169901` (nudge 384), 2026-12-22
+
+The reader passed `1e169901` with no must. This is the one small commit more, on it. Nothing of the
+game itself is changed.
+
+| Should | What was done |
+|---|---|
+| Chapter 6's last line taught nothing: the fore topsail was set by then, so she answered that it was | Her two refused lines come first in the schooner's block. She now says "There are no marines in this ship." and "There are no main topmen in this ship." The frigate's marines and her main topsail are put first in their block too: "The marines do not go aloft; send topmen, or a watch, to work aloft." |
+| The check on work in hand passed work given up | A line fails if the log says that work was belayed after it (`evolution.belayed` or `work.belayed`), unless the line is itself a belay. No line of the book does |
+| Chapter 24 didn't say that her standing orders are belayed first | It says so, with the order that does it, and what is different with her own book kept |
+
+**The mays:**
+- The signals' block has a sentence of its own on the *Harpy* and her convoy of six, with the scenario's
+  file.
+- In the *Amazon*'s block the flagship's station is refused after a station has been named, and taken
+  right after the `world:` line. So it is that line that changes the answer.
+- The ship under all sail keeps her ringtail boom in, as her ringtail isn't set.
+
+**Plants, each caught:** a standing order that belays all work each minute (kept as a small case, the
+thirteenth); and the schooner's block without `call all hands`, still red in her own words.
+
+### Runs, all here
+
+| What | Result |
+|---|---|
+| Lint and format | clean |
+| `tests/test_primer.py`, whole | 1,137 passed |
+| `tests/test_canvas.py`, both tiers | 57 and 3 passed |
+| The 25 other test files that name the primer | 2,437 passed, 16 skipped, 1 expected failure, 1 failed: truth 7-808 again, which makes a symbolic link |
+| `tests/test_known_truths.py`, the ones of the primer, the library, the chapters and the lessons | 6 passed |
+
+No pin moves.

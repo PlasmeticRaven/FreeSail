@@ -25,17 +25,17 @@ A member reads her own station: "Our station is two cables astern of the Medusa 
 
 The far body keeps station by a leg of her plan (`station`), laid every minute from the commander's course and the formation's slot, at the set's pace. Promoted to a full crew under the cap she keeps it by her captain's book: the state `in company` gives the order every two minutes, and you can give it yourself in a ship of your own.
 
-It is given with other sail in company, and what she takes depends on whether she is of the squadron. In `data/scenarios/squadron.yaml` yours is the *Amazon*, frigate, in sight of the Channel squadron and not of it, so she has no station of her own and no flagship: name the ship to keep station on. The `world:` line is yours as the game's owner, or the director's (chapter 20), and joins her to the squadron; from then the set gives her a station, and `keep station` alone is enough.
+It is given with other sail in company, and what she takes depends on whether she is of the squadron. In `data/scenarios/squadron.yaml` yours is the *Amazon*, frigate, in sight of the Channel squadron and not of it, so she has no station of her own and no flagship: name the ship to keep station on. The `world:` line is yours as the game's owner, or the director's (chapter 20), and joins her to the squadron; from then the set gives her a station, and `keep station` alone is enough. Her standing orders are belayed before these lines (`belay all standing orders`), so that what she does is by them alone; with her own book kept she takes each line the same, and her book trims her sails besides.
 
 ```orders frigate squadron
 # rejected: keep station
-# rejected: keep station on the larboard beam of the flagship
 keep station two cables astern of the Medusa
 keep station a cable to windward of the Medusa
+# rejected: keep station on the larboard beam of the flagship
 world: squadron "the Channel squadron": join the Amazon
+keep station on the larboard beam of the flagship
 keep station
 keep your station
-keep station on the larboard beam of the flagship
 ```
 
 ```
@@ -47,7 +47,7 @@ The order reads the lookout's bearing and distance of the flag (never the truth)
 
 ## The commodore's book, and the signals
 
-The commander reads a book of rules in data (`data/squadrons/convoy.yaml`, `squadron.yaml`, `blockade.yaml`), each rule a stimulus, a signal or an order and a re-arming: a straggler ten minutes out of her station is signalled to make more sail (No. 20); an enemy made out within the convoy's distance closes the convoy round the commodore and the escort covers the ship she bears for; night hoists the lights; a westerly gale on a blockade bears the squadron up for its rendezvous and brings it back when the wind moderates. The book runs on your own rules captain when no model is seated at your commodore's station, on a crewed commodore's captain, and on a far commodore's brain; a model at the flagship commands by the signals of chapter 23 and the book says nothing while his seat is live.
+The commander reads a book of rules in data (`data/squadrons/convoy.yaml`, `squadron.yaml`, `blockade.yaml`), each rule a stimulus, a signal or an order and a re-arming: a straggler ten minutes out of her station is signalled to make more sail (No. 20); an enemy made out within the convoy's distance closes the convoy round the commodore and the escort covers the ship she bears for; night hoists the lights; a westerly gale on a blockade bears the squadron up for its rendezvous and brings it back when the wind moderates. The book runs on your own rules captain when no model is seated at your commodore's station, on a crewed commodore's captain, and on a far commodore's brain; a model at the flagship commands by the signals of chapter 23 and the book says nothing while his seat is live. The signals below are the *Harpy*'s, brig, with her convoy of six (`data/scenarios/convoy-six.yaml`).
 
 ```orders brig convoy-six
 make the signal: the convoy to close round the commodore

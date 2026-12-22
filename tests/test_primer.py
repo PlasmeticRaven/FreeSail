@@ -291,7 +291,7 @@ def under_sail(ship: Ship, preset: str, sign: float) -> None:
             yard.brace_angle = 0.0 if preset == "all-sail" else sign * yard.brace_limit
     if preset == "all-sail":
         for spar in ship.spars.values():
-            if spar.cls == "studdingsail_boom":
+            if spar.cls == "studdingsail_boom" and spar.id != "ringtail_boom":
                 spar.rigged_out = True
     if preset == "reefed":
         for sail in ship.sails.values():
@@ -452,6 +452,8 @@ def test_the_primer_shows_enough_orders():
 # An order's work is run to its end, or for an hour and a half of the ship's time: a
 # boarding or a chase has none in these waters.
 WORK_S = 5400
+# What the log calls work that was begun and let go: no work is in hand after it either.
+GIVEN_UP = {"evolution.belayed", "work.belayed"}
 
 
 def crewed_world(block: Block) -> World:
@@ -578,6 +580,10 @@ def sail_block(block: Block) -> None:
             worked = work_out(world)
             failed = [e.text for e in world.log.all()[said:] if e.kind == "evolution.failed"]
             assert not failed, f"{where}: {text!r} was taken, and failed: {failed}"
+            given_up = [e.text for e in world.log.all()[said:] if e.kind in GIVEN_UP]
+            assert not given_up or text.startswith("belay"), (
+                f"{where}: {text!r} was taken, and its work given up: {given_up}"
+            )
             waits = [e.text for e in world.log.all()[said:] if "ot hands enough" in e.text]
             assert not runner.work(), (
                 f"{where}: {text!r} was taken, and is still in hand after {worked} s: {waits}"
@@ -592,6 +598,7 @@ def test_orders_block(block: Block):
 
 
 TOPMEN = "send the fore topmen aloft to loose the fore topsail"
+GIVES_UP = 'standing order "give up": every minute then belay all work'
 
 
 @pytest.mark.parametrize(
@@ -608,6 +615,7 @@ TOPMEN = "send the fore topmen aloft to loose the fore topsail"
         ("cutter", ["# rejected: set the spanker", "# rejected: by and large"], None),
         ("schooner", [TOPMEN], "still in hand after .*three hands for it"),
         ("schooner", ["call all hands", TOPMEN], None),
+        ("schooner", ["call all hands", GIVES_UP, TOPMEN], "its work given up"),
         ("frigate", ['world: squadron "the Channel squadron": join the Amazon'], "was refused"),
     ],
     ids=[
@@ -622,13 +630,14 @@ TOPMEN = "send the fore topmen aloft to loose the fore topsail"
         "another ship's part, and words taught",
         "never done",
         "done with all hands",
+        "begun and given up",
         "no squadron to join",
     ],
 )
 def test_a_block_that_differs_from_the_ship_fails(ship: str, lines: list[str], words: str | None):
     """The blocks' test has teeth: a line the ship refuses, printed as taken, fails, and so
-    does one she takes, printed as refused, or takes and never does, or a refusal of words
-    that are no order; and `# or` gives the lines under it afresh."""
+    does one she takes, printed as refused, or takes and never does or gives up, or a refusal
+    of words that are no order; and `# or` gives the lines under it afresh."""
     block = Block("by hand", 0, False, ship, "furled", "starboard", lines)
     if words is None:
         sail_block(block)
@@ -658,8 +667,9 @@ def test_presets_put_the_ship_in_the_state_the_chapters_assume():
     # under all sail she is as a ship can be that has set it: the booms out, the yards square
     everything = make_ship("frigate", "all-sail", "starboard")
     assert everything.sails["fore.topmast.studdingsail.larboard"].is_set
-    booms = [s for s in everything.spars.values() if s.cls == "studdingsail_boom"]
-    assert booms and all(s.rigged_out for s in booms)
+    booms = {s.id: s.rigged_out for s in everything.spars.values() if s.cls == "studdingsail_boom"}
+    # the ringtail is not set, and its boom is in
+    assert len(booms) > 1 and booms.pop("ringtail_boom") is False and all(booms.values())
     assert everything.spars["fore.yard"].brace_angle == 0.0
 
 
