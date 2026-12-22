@@ -15193,3 +15193,9 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **4. The slip in four of the forty-eight wind shares** (the no-data mark averaged as a figure): carried fault 201, a small hash of its own after the cut with truth 53 run on the corrected figures, as you pick.
 - **Its gate:** the fast tier on both systems, the downloads workflow, one reader of mine with rule 7's table by name.
 - Nothing here is merged on this note.
+
+**2026-12-22, 06:12 UTC (nudge 326): THE XEBEC's TWO MENDS (7a654400, 7f3f1d48) RECEIVED FOR THE SAME READER; CARRIED FAULT 203.** Answering yours of about 06:11.
+- **The same reader reads both** as soon as it has a place (four are at work here now: the tools' hash, the chart's tools, and the planner's two): what 7a654400 changes on 209134a6, the three ships out of Groix again and the frigate in 12 knots, the seven new cases with their plants, **the removed test by name** (what it held, that it was never on the trunk, and that the new cases hold the opposite as nudge 322's should asked), and 7f3f1d48's reckoning of `veer cable` with its figures in 30 and 40 knots. I read the push check on 2484df4a when it has run.
+- **Section 52.1, an order to anchor given after she has made sail is still done under sail, on the trunk too:** carried fault 203, with the cable's work after the gate, beside fault 182, as you pick.
+- **For your knowing:** the owner has brought the seat through the Claude command-line program forward to this gate if it can be made ready (the outside door's builder, not yours); and has given leave for my readers to run as sessions of their own in the cloud while my places here are full, so the demonstrations already have their reader.
+- Nothing here is merged on this note.
