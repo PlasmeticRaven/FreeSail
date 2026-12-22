@@ -1642,6 +1642,14 @@ class Lookout:
                 continue  # the shore close aboard is no mark of the chart
             if key in (_key(f.name), _key(f.modern), _key(f.id.replace("-", " "))):
                 return s
+        # another name a mark goes by (`also`: the English Castle at Bas), after every mark's own. A
+        # name the chart has as another mark's own is that one's, in sight or not, as it is for an
+        # order (`Chart.find_feature`)
+        for s in self.sightings:
+            if key in {_key(other) for other in s.feature.also}:
+                known = self.chart.find_feature(name)
+                if known is not None and known.id == s.feature.id:
+                    return s
         # a sail named as the lookout names her (package 95): by her name, or by the words
         # made out of her with her quarter, her bearing and her distance; only where the
         # words above found nothing, so that every naming that resolved before resolves so,
