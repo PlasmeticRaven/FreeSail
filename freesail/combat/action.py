@@ -279,8 +279,27 @@ def _fired_on(world: Any, battery: Battery, target: Target, tick: int, opened_be
         if signal:
             return
         R.fired(world, firer_id, target.id)
+    _colours_for_the_action(world)
     if first:
         _recognition(world, target)
+
+
+def _colours_for_the_action(world: Any) -> None:
+    """Her true colours hoisted as she opens fire by night where they are down by the hour
+    alone, one line in the log (package 135, step 3; the lead's nudge 239), before the shot is
+    judged: `_recognition`'s rule is unchanged, and colours struck or hauled down by order stay
+    down (`signals.colours_for_the_action`)."""
+    from freesail.world.signals import colours_for_the_action, player_locker
+
+    words = colours_for_the_action(world)
+    if words:
+        colours = player_locker(world).colours
+        world.record(
+            Severity.NOTABLE,
+            "colours.action",
+            words,
+            data={"state": colours.state, "nation": colours.nation},
+        )
 
 
 def _recognition(world: Any, target: Target) -> None:

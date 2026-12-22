@@ -79,6 +79,15 @@ works:
       stand 13 m over their ground at 48.7256 N 3.9714 W in the build's picture. The town of
       Roscoff and its church's belfry (of the 1550s) lie west of the area.
 
+  - id: ile-longue-base
+    name: the naval base of Île Longue
+    area: {south: 48.2965, north: 48.3112, west: -4.5200, east: -4.4985}
+    reason: >-
+      The submarine base, built from 1967: its sheds and quays on the island and on the ground
+      made about it. In the period the island was fields and a battery, inside Bellin 1773's
+      outline, which the ground file holds (the lead's ruling of 2026-12-17, 21:54); the made
+      ground outside it is water in the harbour's patch and holds no height.
+
 # What stays unmended, and why. In the pieces built:
 unmended:
   - piece: plymouth

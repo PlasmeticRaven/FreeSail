@@ -56,6 +56,13 @@ That run is 32c's "before" figure on this machine. If a test trips on encoding, 
 `PYTHONUTF8=1` in the shell, as gate 5a found. Build 32c first (it is smaller and its
 "before" is the run you have just made), then 32d.
 
+**The test tools are pinned** (`pyproject.toml`, the `dev` extra: pytest, pytest-xdist,
+pytest-timeout, execnet, pluggy and ruff, each by `==`). An environment made before a pin
+moved has the old version and deals or judges tests differently from the cloud: run the same
+command again, `py -m pip install -e ".[dev,server,agents]"`, which brings it to the pins,
+whenever `tests/test_pins.py` says the environment is not at them. Every builder and reader
+does this once after the pins of 22 December 2026 (pytest-xdist went from 3.8 to 3.9.0).
+
 ## Package 32c: the suite in two tiers, the days built once, a Windows job
 
 ```text

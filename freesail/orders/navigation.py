@@ -1378,8 +1378,10 @@ def _sail_and_rest(verb_phrase: str, rest: str) -> str | None:
     if kind is None or not lookout.SAIL_BY_NAME:
         return rest
     said = lookout.read_sail_words(rest)
-    if said is not None and not said.name:
-        return f"the {kind} {rest}"  # the clauses alone after the verb: the verb's kind with them
+    if said is not None and (not said.name or said.name.startswith("of ")):
+        # the clauses alone after the verb, or the rest of a ship 'of the line' or 'of war':
+        # the verb's kind with them
+        return f"the {kind} {rest}"
     return rest
 
 
@@ -1540,6 +1542,15 @@ CLOSE_REEF = 3
 LATEEN_TACK_KN = 22.0
 LATEEN_STAYS_WORDS = ": a lateen is not put in stays in a strong wind"
 
+# Carried fault 217 (the lead's nudge 348): a xebec under her fore lateen alone was tacked near a
+# lee shore, "where wearing would lose the ground"; she missed stays and was aground in 21 minutes,
+# and `wear ship` from the same second kept her clear. A ship of whole lateens like to miss stays
+# (`scripts.like_to_miss_stays`) is worn wherever she lies: a wear lost such a ship 130 to 870 m,
+# 1,070 in that gale, and the tack is no way round for her.
+NO_SAIL_ON_THE_MAIN_WORDS = (
+    "no sail is set on her main mast, and without it she is like to miss stays"
+)
+
 
 def mean_true_wind_kn(ship: Any) -> float | None:
     """The readings' mean true wind in knots (the true wind where it has no mean): the wind
@@ -1657,8 +1668,11 @@ def put_about_choice(ship: Any) -> tuple[str, str]:
 
     """('tack ship' | 'wear ship', why): the rule above, read from the ship and the
     readings (her sails, the wind, the nearest land to leeward, the log's missed stays)."""
+    from freesail.evolutions.scripts import like_to_miss_stays
     from freesail.orders.prompt import world_of
 
+    if like_to_miss_stays(ship):  # carried fault 217: before the land's two returns below
+        return "wear ship", NO_SAIL_ON_THE_MAIN_WORDS
     world = world_of(ship)
     readings = getattr(world, "readings", None)
     reasons: list[str] = []
@@ -1890,7 +1904,7 @@ def where_is(world: Any, said: str) -> str | None:
         if len({f.id for f in found}) != 1:
             return None
         feature = found[0]
-    seen = nav.bearing_reading(feature.name)
+    seen = nav.bearing_reading(feature.name, marks=True)
     if seen is not None:
         return f"{_head(feature.name)}: in sight, bearing {seen['words']}"
     from freesail.world.geo import bearing_and_distance
@@ -2200,14 +2214,9 @@ def execute(ship: Any, order: Order) -> Result:
         return station.execute(ship, order)
     if verb == "give chase":
         world = _world_with_lookout(ship)
-        which = _sail_and_rest(order.verb_phrase, rest)
         lookout = world.lookout
+        sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
         sails = [s for s in lookout.sightings if s.seen_as == "sail"]
-        if not sails:
-            raise OrderError("No sail in sight to chase.")
-        sighting = lookout.find(which, world) if which else None
-        if which and sighting is None:
-            raise OrderError(lookout.sail_refusal(which, float(world.ship.heading), world))
         if sighting is None:
             # the chase in hand is kept while she is in sight and a stranger (a second sail
             # nearer does not take the helm from her); else the nearest stranger; else the
@@ -2337,6 +2346,8 @@ def mark_in_sight(nav: Any, said: str, refuse: bool = True) -> str | None:
         return matches[0].feature.name
     if not refuse:
         return None
+    if not matches and nav.in_sight_named(said) is not None:
+        return said  # a sail in sight in the lookout's own words (package 95; nudge 300)
     heading = float(world.ship.heading)
     if matches:
         which = errors.join_names(
