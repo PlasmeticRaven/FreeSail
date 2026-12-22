@@ -31570,8 +31570,8 @@ Brest, tome 1 (2014), p. 28: "En situation de vive eau, ils dépassent 4 nœuds 
 from the Goulet east-north-east, the greater part bending south for the centre and the
 south-east toward the Aulne, the ebb almost uniform toward the Goulet; p. 35, above 4 knots at
 the pointe des Espagnols at coefficient 85, the flood's axis toward the île Ronde still above
-2 (a boating booklet read beside it agreed; its sentence was taken out on 2026-12-22, as no
-figure rested on it: docs/gates/README.md, point 7). The neaps, the axis and the
+2; and the FVA's Livret Naviguide voile-aviron 50, Rade de Brest (2019), p. 3: "les courants ne
+dépassent dans la rade que rarement, et localement, les 2 nœuds". The neaps, the axis and the
 hour are judgement; the book's figures in the period's form are judgement throughout as the
 Goulet's are (`test_tide` ties a book's rates to a period source), its source naming the
 modern rate and saying that the hydrographic service's atlas of the roads (SHOM) was not read.
@@ -39422,7 +39422,7 @@ No other pin moves (the tiers' compare in the report). New: A1b's part of `tests
 ### Recorded
 
 - Found at the step's end, before its tiers: `leave the lateens in stays` given in a standing order was refused as the book read it whole ("There is no such part as the the lateens in this ship": `orders.read_whole` seeks a sail order's object as a part, and "the lateens" is a group only of a hull's file that names it). Mended at its cause in the grammar: "the lateens" said of the practice is a mark (`the_lateens`), the order's object left empty, as the sail room's "for" is a mark. The standing order is entered and sets the practice at the glass ("By standing order 'lateens': leaving the lateens in wearing."; `test_a_standing_order_sets_the_practice_as_any_order`).
-- A checkpoint taken while a `LateenChange` is in hand is refused as it is loaded (`CheckpointRefused`), as one taken while a `SetteeChange` is in hand always was: neither is admitted by truth 7-606's census, which A1b leaves unmoved by construction. No scenario of the card sails a lateen hull; admitting it is the step that first does.
+- A checkpoint taken while a `LateenChange` is in hand is refused as it is loaded (`CheckpointRefused`), as one taken while a `SetteeChange` is in hand always was: neither is admitted by truth 7-606's census, which A1b leaves unmoved by construction. No scenario of the card sails a lateen hull; admitting it is the step that first does. (Both admitted since: carried fault 204.)
 
 Built by the engine track's builder; to be passed by an independent reader (the plan's §10.4).
 

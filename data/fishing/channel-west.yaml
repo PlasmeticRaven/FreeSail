@@ -82,7 +82,7 @@ grounds:
     radius_nm: 3.0
     source: "the chart's feature; the Breton sardine of the Brest and Douarnenez boats (judgement on the place)"
     fish:
-      - {fish: sardines, gear: drift nets, months: [6, 7, 8, 9, 10], when: day, tons_per_hour: 0.15, source: "judgement: the Breton sardine taken in drift nets by day with salted cod's roe ('rogue') thrown to raise it, the undecked boats of the coast (the Musée de la Pêche, Concarneau, read 2026-10-17 at artsandculture.google.com); the season and the yield judgement"}
+      - {fish: sardines, gear: drift nets, months: [6, 7, 8, 9, 10], when: day, tons_per_hour: 0.15, source: "judgement: the Breton sardine taken in drift nets by day with salted cod's roe ('rogue') thrown to raise it, the undecked boats of the coast (the Musée de la Pêche, Concarneau, read 2026-10-17 at artsandculture.google.com: 'first fished using roe (salted cod eggs) with different types of nets'); the season and the yield judgement"}
       - {fish: ling and conger, gear: lines, months: all, when: any, tons_per_hour: 0.03, source: "judgement"}
   - id: soundings-off-ushant
     name: the soundings south-west of Ushant
