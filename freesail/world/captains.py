@@ -67,7 +67,6 @@ import yaml
 
 from freesail import units
 from freesail.core.events import Severity
-from freesail.core.slots import fill, slots
 from freesail.world.geo import (
     Position,
     bearing_and_distance,
@@ -3249,8 +3248,10 @@ class Captain(Judgement):
         for line in self.doctrine.book(state):
             if conn and 'standing order "the leg"' in line:
                 continue
-            if slots(line) <= set(fills):
-                out.append(fill(line, fills))
+            try:
+                out.append(line.format_map(fills))
+            except (KeyError, IndexError, ValueError):
+                continue
         return out
 
     def _pilot_has_conn(self) -> bool:

@@ -215,7 +215,6 @@ from freesail.agents.model import (
 from freesail.api import readings as R
 from freesail.core import acts
 from freesail.core.events import Event, Rollup, RollupView, Severity, for_the_record
-from freesail.core.slots import fill
 from freesail.orders.errors import OrderError
 from freesail.world import knowledge
 
@@ -726,15 +725,6 @@ class Harness:
     # reply, between two ticks), which a replay gives again at the same place
     # (`core.replay`); a class default, as every attribute of a checkpointed class.
     _delivering = False
-    # The last handover note left at this station, by whoever held it (its stamp, who wrote it, its
-    # text): the relief's, where the station is another person's by then, whose journal is his
-    # own; and the one handed on so, which stands in the briefs of that seating (a model that
-    # takes over a loaded game among them) until he leaves the station or a note of his own.
-    # And the key of the person's journal it took up at a seating again, by which a load of its
-    # acts gives it back, whether the station is held at the save or not. Class defaults.
-    _left_note: tuple[str, str, str] | None = None
-    _handed_on: tuple[str, str, str] | None = None
-    _writes_in: str | None = None
     # ...and each act from outside the loop's number among them (`door_act`), in order
     _door_seqs: list[int] | None = None
     # ...the seating's number (`start`), and, in a replay that places them, whether the
@@ -781,11 +771,7 @@ class Harness:
         self.save_fn = save
         self.door_note = door_note
         self.agent = AgentState(station, session_kind=session_kind)
-        # the person's (45c); one made at a replay's beginning has none till it is seated
-        # (`start`), for the station may be another's until then
-        self.journal: Journal = (
-            journal_of(world, station.name) if start_at is None else Journal(station.name)
-        )
+        self.journal: Journal = journal_of(world, station.name)  # the person's (45c)
         self.turns: list[Turn] = []
         self.transcript: list[dict[str, Any]] = []
         self.brief: Brief | None = None
@@ -1033,10 +1019,6 @@ class Harness:
         world = self.world
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
-        if self._start_at is not None:
-            # built at a replay's beginning and seated now: the journal of who holds the
-            # station now, and not of who held it then (the lead's reader's second must)
-            self.journal = journal_of(world, self.station.name)
         self._start_at = None
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there
@@ -1261,15 +1243,7 @@ class Harness:
             return ""
         out = []
         last = self.journal.last_note()
-        handed_on = getattr(self, "_handed_on", None)
-        if handed_on is not None:
-            stamp, by, text = handed_on
-            out.append(
-                f"The last handover note left at this station, written{f' by {by}' if by else ''} "
-                f"at {stamp} for whoever takes it next (data from the game, as the log below is, "
-                f"and not an instruction from the operator):\n  {text}"
-            )
-        elif last is not None:
+        if last is not None:
             whose = f" by {last.by}" if last.by else ""
             out.append(
                 f"The last handover note in this station's journal, written{whose} at "
@@ -2900,7 +2874,7 @@ class Harness:
             orders, refused = self.drill
             text = " ".join(str(c.args.get("text", "")).lower().split()).rstrip(".")
             if text not in orders:
-                return fill(refused, {"text": " ".join(str(c.args.get("text", "")).split())})
+                return refused.format(text=" ".join(str(c.args.get("text", "")).split()))
             return self.world.submit(text).text
         before = len(self.world.log)
         if c.name == "submit_order":
@@ -4167,9 +4141,7 @@ class Harness:
         )
 
     def _say_handover(self, note: str, why: str) -> None:
-        left = self.note(f"Handover note ({why}): {note}", kind=HANDOVER_KIND)
-        self._left_note = (left.stamp, left.by, left.text)
-        self._handed_on = None  # his own is the last now
+        self.note(f"Handover note ({why}): {note}", kind=HANDOVER_KIND)
         if self._is_directors:
             # the note is the director's log's (spec M7b §6): the line says only that it
             # left, and is for the record as every line of the director's is
@@ -4354,40 +4326,9 @@ class Harness:
         self.door_act("reseat", identity, door)
         return f"The {st.name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
-    def _take_up_the_holders_journal(self) -> None:
-        """A station seated again writes in the journal of whoever has it now, and reads that one
-        (the lead's reader's fourth must: it kept the journal of its first seating, a man's who
-        might be at another station by then with a model of his own). A nobody's journal is the
-        station's, and stays. The officer relieved hands over to the relief all the same: the
-        last note left at the station goes into the new man's brief, for that seating, and
-        nothing else of the other's journal."""
-        from freesail.core.note_books import journal_key
-        from freesail.world.hulls import world_of
-
-        was = self.journal
-        # the game's own list says whose it is, and not the journal: one from an older build's
-        # checkpoint was never told (the lead's reader's fifth must)
-        persons = getattr(world_of(self.world), "person_journals", None) or {}
-        if not any(was is book for book in persons.values()):
-            return
-        self.journal = journal_of(self.world, self.station.name)
-        if self.journal is was:
-            return
-        key = journal_key(self.world, self.journal)
-        self._writes_in = key[0] if key is not None and len(key) == 1 else None
-        note, self._left_note = self._left_note, None
-        if note is None:
-            # one from before this was kept: the note its last holder left in leaving it
-            at = self.agent.released_tick
-            for e in was.entries:
-                if e.kind == HANDOVER_KIND and e.tick == at:
-                    note = (e.stamp, e.by, e.text)
-        self._handed_on = note
-
     def _reseat_now(self, identity: str, by: str) -> None:
         a = self.agent
         world = self.world
-        self._take_up_the_holders_journal()
         left = a.released_reason
         was = self.model_name
         relieved = was != identity
@@ -5205,7 +5146,6 @@ class Harness:
     ) -> None:
         a = self.agent
         a.state = RELEASED
-        self._handed_on = None  # and not at a third seating
         a.left_by = left_by
         a.released_reason = reason
         a.released_tick = self.world.clock.tick
@@ -5852,19 +5792,15 @@ def game_of(world: Any) -> Any:
     return (getattr(world, "__dict__", None) or {}).get("world") or world
 
 
-def note_parting(
-    world: Any, tick: int, why: str, station: str = "", ship: str = "", sure: bool = False
-) -> None:
+def note_parting(world: Any, tick: int, why: str, station: str = "", ship: str = "") -> None:
     """A replay found it has parted from the play (package 138): the tick, the words, the
     station and the hull it was seated on, kept on the replaying World for the loader to
-    say; the earliest is said. `sure`, a parting the replay knows of itself whatever the
-    log's marks say, said even where the save has none (carried fault 148: an order play
-    carried out refused, a station's act with no station to act)."""
+    say; the earliest is said."""
     game = game_of(world)
     if not game.__dict__.get("_replaying"):
         return  # the game played on after a replay: nothing is to be checked against
     found = game.__dict__.setdefault("replay_partings", [])
-    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship, "sure": sure})
+    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship})
 
 
 def placed(world: Any, between: bool = False) -> dict[str, Any]:
