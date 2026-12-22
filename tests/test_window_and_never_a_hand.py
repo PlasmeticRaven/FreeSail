@@ -88,8 +88,8 @@ def _state(world: Any) -> dict[str, Any]:
         "log": world.log.digest(),
         "save": json.dumps(world.save(), sort_keys=True, default=str),
         "place": (world.position.lat_deg, world.position.lon_deg),
-        # an object's address is taken out of its words; in capitals too, as Python 3.11 on
-        # Windows prints it ("0x0000016F67298CD0"; whole run 300, Windows slow shard 0)
+        # an object's address is taken out of its words; in capitals too, as Windows prints it
+        # ("0x0000016F67298CD0"; whole run 300, Windows slow shard 0; so under 3.11 and 3.12)
         "notes": {k: hash(re.sub(r"0x[0-9a-fA-F]+", "", v)) for k, v in sorted(notes.items())},
         "streams": {name: hash(s.getstate()) for name, s in sorted(streams.items())},
     }

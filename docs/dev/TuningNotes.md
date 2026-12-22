@@ -49294,18 +49294,19 @@ The two orders together are the slow road on both. Left on her course she is tol
 
 ### Logs and words of other tests that X-9 moves
 
-Found late, two by the ship session on its join, three by the push check on `b93e4b04` and one by X-9's own slow runs: none was in the files X-9's own suites ran. Each was compared line by line with X-9 and without it (`11b9f969`); but for the long passage no line goes out and no tick moves.
+Found late, two by the ship session on its join, three by the push check on `b93e4b04` and two by X-9's own slow runs: none was in the files X-9's own suites ran. Each was compared line by line with X-9 and without it (`11b9f969`); but for the long passage no line goes out and no tick moves.
 
 | Where | Old | New |
 |---|---|---|
 | `trial-trade-stranger`, the merchant and the privateer (slow) | 1,354 lines, `0b1dc5860e8812ab` | 1,355, `21802186cc99f709`; on the one-stage join 1,355, `b271c7aa447c96a4` → 1,356, `71086bd222bea759` |
 | `trial-station-lee-shore` (slow) | 1,592 lines | 1,593; on the join 1,593 → 1,594 |
+| `test_known_truths.py`, gate 5c's naval cruise (slow) | 2,274 lines, `13272069d20d01bd` | 2,277, `8a8c60784da932b4`, at 116,134, 116,866 and 117,742; on the one-stage join (`7eed9b15`) the day is another and none of the three is said: 2,194, `d6bf34f5296b8d4d` |
 | `test_replies_placed.py`, truth 7-907, the trunk's saved game of the frigate | 32 lines | 34, at 620 and 916 |
 | `test_replies_placed.py`, truth 7-903, the trunk's saved game with two stations | the trunk's lines | two more, at 595 and 886 |
 | `test_trials_144.py`, truth 7-923, the long passage under the rules captain (slow), her groundings on Linux | 3, at 640,585, 644,034 and 649,836; 8.9 miles to go; 6,361 lines, `f2dd1afc5614276c` | 1, at 640,564; 8.7 miles to go, in its band; she bilges at 646,278; 6,432 lines, `ad84434ffd136ea3`; on the one-stage join (`7eed9b15`) 1, at 640,564, 8.7 miles |
 | `test_driver.py`, `reef the driver` refused | "The mizzen driver has no reef bands; it is set whole or not at all." | "The driver has no reef bands; it is shortened by the mizzen, in the sail room: 'shift the driver for the mizzen' shifts it." |
 
-The first four gain "Two minutes going astern and she has not paid off: 'box her off' fills her." (carried fault 188), words alone. The two days' pins are set where the days are joined, not on X-9's branch. **The long passage is the one that sails otherwise**, and not by a line: the two logs are the same for 632,281 seconds, and then the topsail schooner is put about with the wind abaft her beam, where X-9 luffs her up before the helm goes down, as it does every ship. She is about at 632,551 for 632,548, heading 301° for 300°, and the difference grows from there. **She ends the worse for it:** she takes the ground 21 seconds earlier (640,564 for 640,585), at five knots and a half in both, in one fathom of water where it was two, and at 646,278 she bilges and is lost, where before she floated off, struck twice more and lay aground at the end. The captain runs her ashore in both, and X-9 has no part in that; which of the two follows was already each machine's own (Windows had her aground once, at 641,349, before X-9). One run of each: no more is claimed. Truths 7-903 and 7-907 still hold every line of the trunk's games to the trunk's own digests, and name the two lines said since in each, so that another build's new word fails it as before. The driver's words are nudge 297's, for a sail with no reef bands and a smaller one to bend; its test gives the order named and sees the mizzen set in the driver's place.
+The first five gain "Two minutes going astern and she has not paid off: 'box her off' fills her." (carried fault 188), words alone. The two days' pins are set where the days are joined, not on X-9's branch; and the naval cruise's is left as it was on that branch, where it fails by the three lines, since on the join it does not move. **The long passage is the one that sails otherwise**, and not by a line: the two logs are the same for 632,281 seconds, and then the topsail schooner is put about with the wind abaft her beam, where X-9 luffs her up before the helm goes down, as it does every ship. She is about at 632,551 for 632,548, heading 301° for 300°, and the difference grows from there. **She ends the worse for it:** she takes the ground 21 seconds earlier (640,564 for 640,585), at five knots and a half in both, in one fathom of water where it was two, and at 646,278 she bilges and is lost, where before she floated off, struck twice more and lay aground at the end. The captain runs her ashore in both, and X-9 has no part in that; which of the two follows was already each machine's own (Windows had her aground once, at 641,349, before X-9). One run of each: no more is claimed. Truths 7-903 and 7-907 still hold every line of the trunk's games to the trunk's own digests, and name the two lines said since in each, so that another build's new word fails it as before. The driver's words are nudge 297's, for a sail with no reef bands and a smaller one to bend; its test gives the order named and sees the mizzen set in the driver's place.
 
 ### For the lead
 - **No pair of orders brings every fore-and-after by the wind from a broad reach.** Steered up to six points and trimmed there, in 12 kn, the cutter and both schooners lose their way and fall into irons (34 to 45°), and the hermaphrodite brig lies at 35°, as they did before X-9. The smack, the lugger and every square rig but the merchant brig come up.
@@ -49870,7 +49871,7 @@ machine's speed as well as the view's.
 | What it protects | Old | New |
 |---|---|---|
 | held, every frame draws the same sun | the live page, held | the same |
-| running, no sun drawn past those served | every sun drawn within the last three served | the same |
+| running, no sun drawn past those served | every sun drawn within the last three served | the same; since nudge 421, within all served since the clock was let go (below) |
 | the sun eases, and does not step | more suns drawn than served, by three or more | the page's clock turned by hand, a tenth of a second a frame: each of 39 steps on, and none more than a fifth of the way to the next sun served |
 | the page's own loop draws between snapshots | in two whole snapshots of the live run three frames or more each, and half the browser's frames over all | one snapshot stands, no other comes and the server answers nothing: over 30 of the browser's frames it draws in half or more |
 | and the sun it draws moves (nudge 394) | not asked of the loop | in half those frames or more it is a sun not drawn before |
@@ -49892,6 +49893,42 @@ sixty times, and the sun had reached its place in a second. The coast's answers 
 well as the loop, so no ask is answered while the one snapshot stands. With twelve busy processes
 beside it on four cores the old test failed twice of twice, 6 suns drawn against 4 served and 2,
 the second reader's own figures; the new passed twice of twice.
+
+**The live run's window, mended after the cloud's run 300 (nudge 421).** The test failed there on
+one Linux machine: a sun drawn at 99.887 degrees with the last three served all at 100. The view is
+sound. The bearing is served in whole degrees and stands for some minutes, and each minute's sun
+is eased to from the one drawn, over that minute, on a page clock a tenth of a second behind. So the
+sun drawn closes on suns served alike, about nine tenths of what is left in each minute, and is not
+quite on them; once three alike have come, it lies outside them by what is left. A page that keeps
+time has a hundredth of a degree or less left by then. That machine's had 0.113: it was behind, and
+had covered less of its minutes. So a slow page fails the window by more and sooner, and any page
+fails it by a little where the run goes on long enough:
+
+| The clock let run at full speed on this machine | Old | New |
+|---|---|---|
+| 4 seconds, as the test has it | passed | passed |
+| 14 seconds | **failed once of twice**, 100.9997 against three of 101 | passed twice of twice |
+
+The live run now asks that every sun drawn lie within the suns served since the clock was let go,
+the one she was held under among them, and that they go one way about, so that the last served is
+the bound. How far behind the last it may be is held by the page's clock turned by hand, where every
+sun drawn lies below the next served and no more than a fifth of a minute's step before the last,
+and by the loop.
+
+| Planted in `client/app.js` | Old | New |
+|---|---|---|
+| the sun stepped to each one served | caught | caught |
+| the sun in three steps a minute | caught | caught |
+| the sun eased past the one served, by three tenths | caught | caught |
+| the page's loop gone | caught | caught |
+| the loop a frame every three seconds | caught | caught |
+| the loop draws on, one still sun | caught | caught |
+| the sun held at the first one served | caught, live | caught, by the loop, and by hand alone |
+| the sun four minutes behind | caught, live | caught, by the loop, and by hand alone |
+| the sun half a minute late | caught, by the loop | caught, by the loop, and by hand alone |
+
+What the old window caught and the new does not: a sun more than three behind the last served in the
+live run and in neither of the other two, as where the game's snapshots came late to a sound view.
 
 ### The chart's step 2b-ii taken in: the pinned days sailed again (2026-12-22)
 
