@@ -308,4 +308,11 @@ When a ship leaves the sea, a model's seat aboard her goes with her: it still re
 
 ### 10.7 What ran
 
-@@RUNS@@
+Python 3.11.18. The trunk is as merged in 9aee58f5: it has moved since, and these commits stand on that hash as the lead asked.
+- Lint and format, the whole tree: clean.
+- **Fast and slow, on e7e0cd95: 645 passed and 1 expected failure**: `test_replies_placed`, `replay`, `checkpoint`, `between_hulls`, `aboard_another`, `visitor_name`, `boarding_checkpoint`, `extra_stores`, `rollup`, `agents`, `officer`, `people`, `door_follows`, `company_moved`, `captive`, `conftest_lists`, `console`, `director`, `server`, `date_and_war`, `captain`, `harness_instruments`; and known truths 50, 7.384, 7.392, 7.458, 7.605, 7.606, 7.607 and 85: **76 passed**.
+- My reader's 31 scenes again: no note in another man's journal; left out and said as before.
+- My reader's random games, new ones: 60 of one ship, every journal exact. Of two ships 22 finished before my time limit: 21 exact, and one, in the older form, left out three of a visitor's notes and said so. 9aee58f5 leaves out the same three. A visiting officer and another model seated since at his own station aboard his ship both write in his journal, in the same words as others.
+- Left out: both tiers whole, every other slow test, and the owner's saves.
+
+No reader has read this hash yet: it is for the lead's.
