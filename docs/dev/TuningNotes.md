@@ -49454,7 +49454,7 @@ machine's speed as well as the view's.
 | What it protects | Old | New |
 |---|---|---|
 | held, every frame draws the same sun | the live page, held | the same |
-| running, no sun drawn past those served | every sun drawn within the last three served | the same |
+| running, no sun drawn past those served | every sun drawn within the last three served | the same; since nudge 421, within all served since the clock was let go (below) |
 | the sun eases, and does not step | more suns drawn than served, by three or more | the page's clock turned by hand, a tenth of a second a frame: each of 39 steps on, and none more than a fifth of the way to the next sun served |
 | the page's own loop draws between snapshots | in two whole snapshots of the live run three frames or more each, and half the browser's frames over all | one snapshot stands, no other comes and the server answers nothing: over 30 of the browser's frames it draws in half or more |
 | and the sun it draws moves (nudge 394) | not asked of the loop | in half those frames or more it is a sun not drawn before |
@@ -49476,6 +49476,42 @@ sixty times, and the sun had reached its place in a second. The coast's answers 
 well as the loop, so no ask is answered while the one snapshot stands. With twelve busy processes
 beside it on four cores the old test failed twice of twice, 6 suns drawn against 4 served and 2,
 the second reader's own figures; the new passed twice of twice.
+
+**The live run's window, mended after the cloud's run 300 (nudge 421).** The test failed there on
+one Linux machine: a sun drawn at 99.887 degrees with the last three served all at 100. The view is
+sound. The bearing is served in whole degrees and stands for some minutes, and each minute's sun
+is eased to from the one drawn, over that minute, on a page clock a tenth of a second behind. So the
+sun drawn closes on suns served alike, about nine tenths of what is left in each minute, and is not
+quite on them; once three alike have come, it lies outside them by what is left. A page that keeps
+time has a hundredth of a degree or less left by then. That machine's had 0.113: it was behind, and
+had covered less of its minutes. So a slow page fails the window by more and sooner, and any page
+fails it by a little where the run goes on long enough:
+
+| The clock let run at full speed on this machine | Old | New |
+|---|---|---|
+| 4 seconds, as the test has it | passed | passed |
+| 14 seconds | **failed once of twice**, 100.9997 against three of 101 | passed twice of twice |
+
+The live run now asks that every sun drawn lie within the suns served since the clock was let go,
+the one she was held under among them, and that they go one way about, so that the last served is
+the bound. How far behind the last it may be is held by the page's clock turned by hand, where every
+sun drawn lies below the next served and no more than a fifth of a minute's step before the last,
+and by the loop.
+
+| Planted in `client/app.js` | Old | New |
+|---|---|---|
+| the sun stepped to each one served | caught | caught |
+| the sun in three steps a minute | caught | caught |
+| the sun eased past the one served, by three tenths | caught | caught |
+| the page's loop gone | caught | caught |
+| the loop a frame every three seconds | caught | caught |
+| the loop draws on, one still sun | caught | caught |
+| the sun held at the first one served | caught, live | caught, by the loop, and by hand alone |
+| the sun four minutes behind | caught, live | caught, by the loop, and by hand alone |
+| the sun half a minute late | caught, by the loop | caught, by the loop, and by hand alone |
+
+What the old window caught and the new does not: a sun more than three behind the last served in the
+live run and in neither of the other two, as where the game's snapshots came late to a sound view.
 
 ### The chart's step 2b-ii taken in: the pinned days sailed again (2026-12-22)
 
