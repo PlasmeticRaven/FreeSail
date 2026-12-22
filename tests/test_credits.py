@@ -555,7 +555,18 @@ def test_every_source_on_the_list_is_named_to_a_player_with_what_is_so_of_it(man
     for name in ("shown-and-carried", "present-day-pages", "puertos-del-estado", "period-works"):
         told[name] = (LICENCES / f"{name}.md").read_text(encoding="utf-8")
     assert [x for x, words in told.items() if re.search(r"\breplac", words, re.IGNORECASE)] == []
-    # what is said of them in its place, and that it is so
+    # the three levels whose own source is another body's: the same words to a player and in the
+    # list (nudge 358), and it is so by the data's own note
+    levels = (
+        "The levels of the sea at Falmouth, Plymouth and St Mary's are read from eOceanic, which "
+        "credits them to the UK Hydrographic Office."
+    )
+    assert [
+        x for x in ("the tab", "the notice", "shown-and-carried") if levels not in told[x]
+    ] == []
+    gauges = _flat((ROOT / "data/tides/constituents.yaml").read_text(encoding="utf-8"))
+    assert "eoceanic harbour pages crediting UKHO), at Plymouth" in gauges
+    # what is said of the Spanish gauges in the promise's place, and that it is so
     assert "Puertos del Estado" in _the_list()
     for shown in (own, notice):
         assert "cited and kept, and Puertos del Estado is in that one list." in shown
