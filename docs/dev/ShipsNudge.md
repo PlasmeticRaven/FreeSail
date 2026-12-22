@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 20:53 UTC (fede40e0 staged; the view's commit with its reader; FOR THE VIEW'S BUILDER NOW: a test-only mend of the sun's audit, which failed on a slow cloud runner; five of six Linux figures agree in the cloud; the door clashes with step 9 and its builder settles it.) Nudge number: 421.
+Latest note: 2026-12-22, 20:56 UTC (run 300's Windows failure of the watched game's test is the test's own: a pattern that takes out an address in lower case only; mended on the stage; please try that one test under Python 3.11.9 on the owner's machine, with and without the line.) Nudge number: 422.
