@@ -27,7 +27,8 @@
 # averaging of the Channel indices of Mellado-Cano et al. (S1, verified, CC-BY-4.0; the
 # 1750 to 1854 row for west and east, the 1795 to 1815 row for south and north, which
 # the longer row does not give) and the Ushant gust-day counts are Meteo-France's normals
-# (S4, verified); everything else is a judgement set so that the check passes, to be
+# (S4, verified; Licence Ouverte 2.0 by Meteo-France's own record of the sheet, and forbidden
+# by the sheet's own foot: docs/references/licences/meteo-france-fiches.md); everything else is a judgement set so that the check passes, to be
 # replaced by the Channel Pilot's climatic tables when the owner has a printed copy (S2)
 # and by the CLIWOC extraction (W §1.5) if the first pass proves wrong. The number of lows
 # a month is the study's guess ("perhaps six to eight a month in winter and three to four

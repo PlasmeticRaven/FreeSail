@@ -516,8 +516,8 @@ features:
     lon_deg: -1.57889
     height_m: 144
     lit: {from: 1786, until: 1859, range_nm: 20, character: "a fixed light, often lost in the mist at its height"}
-    fix: "Trinity House: atop the cliff overhanging Scratchell's Bay; placed on the cliff top east of the rocks, unverified within a cable or two"
-    source: "Trinity House, 'Needles Lighthouse': erected 1785 to R. Jupp's design and lit 29 September 1786 atop the cliff overhanging Scratchell's Bay, 144 m above sea level, often obscured by sea mists; replaced 1859 by the tower on the outermost rock"
+    fix: "Trinity House puts it on the cliff above Scratchell's Bay; placed on the cliff top east of the rocks, unverified within a cable or two"
+    source: "Trinity House, 'Needles Lighthouse': built 1785 (R. Jupp's design), first lit 29 September 1786; on the cliff above Scratchell's Bay, 144 m up, where mist often hid it; its place taken in 1859 by the tower on the outer rock"
     says: "The Needles light on the high cliff above the rocks, lit since 1786, which the mist often hides at its great height."
 
   - id: needles-light
@@ -621,7 +621,7 @@ features:
     height_m: 30
     lit: {from: 1724, until: null, range_nm: 12, character: "three fixed lights in a triangle (Argand lamps since 1790; revolving from 1818)"}
     fix: "the rock is smaller than the grid's cell, whose least depth is 3.3 m; the lights stand where the modern chart has the lighthouse"
-    source: "Trinity House, 'Casquets Lighthouse': three towers with closed coal fires in a horizontal triangle, St Peter, St Thomas and Dungeon, first exhibited 30 October 1724; Argand lamps and reflectors 25 November 1790; a revolving apparatus in each tower 1818; Faden 1793, p. 30: three light-houses in the form of a triangle which may be seen 5 or 6 miles off in a dark night; White 1835, p. 38: all three of equal height, 80 feet above high water, appearing as two from six bearings; the range a judgement between Faden's fires and the elevation"
+    source: "Trinity House, 'Casquets Lighthouse': three towers set in a triangle, named St Peter, St Thomas and Dungeon, their coal fires glazed in, lit from 30 October 1724; oil lamps of Argand's kind with reflectors from 25 November 1790; all three made to revolve in 1818; Faden 1793, p. 30: three light-houses in the form of a triangle which may be seen 5 or 6 miles off in a dark night; White 1835, p. 38: all three of equal height, 80 feet above high water, appearing as two from six bearings; the range a judgement between Faden's fires and the elevation"
     says: "The three lights of the Casquets, in a triangle on the great rock; from some bearings they show as two, and a stranger may take the Casquets for Portland."
 
   - id: ortac
