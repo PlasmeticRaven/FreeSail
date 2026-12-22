@@ -147,6 +147,10 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
         GONE,
         "core.world World._submit_awake takes it out in its finally, the order carried out",
     ),
+    ("freesail.core.world", "ORDER_BY_STATION"): (
+        GONE,
+        "core.world World._submit_awake takes it out in its finally, the order carried out",
+    ),
     ("freesail.crew.health", "'health'"): (WORLD, "plugs"),
     ("freesail.crew.quarters", "'quarters'"): (WORLD, "plugs"),
     ("freesail.evolutions.action_scripts", "'cleared'"): (WORLD, "orders"),
