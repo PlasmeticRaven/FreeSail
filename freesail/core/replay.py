@@ -925,7 +925,7 @@ def _bound_method(obj: Any, name: str) -> Any:
     cls = type(obj)
     if (f"{cls.__module__}.{cls.__qualname__}", name) not in BOUND_METHODS:
         raise CheckpointRefused(
-            f"the checkpoint asks for {cls.__qualname__}.{name}, which a checkpoint may not hold"
+            f"it holds a thing of a kind a checkpoint may not hold, '{cls.__qualname__}.{name}'"
         )
     return getattr(obj, name)
 
@@ -936,9 +936,7 @@ class _Unpickler(pickle.Unpickler):
             return _bound_method
         if (module, name) in ADMITTED:
             return super().find_class(module, name)
-        raise CheckpointRefused(
-            f"the checkpoint names {module}.{name}, which a checkpoint may not hold"
-        )
+        raise CheckpointRefused(f"it holds a thing of a kind a checkpoint may not hold, '{name}'")
 
 
 def checkpoint_bytes(world: World) -> bytes:
@@ -2153,7 +2151,9 @@ def load_report(
         except Exception as e:  # noqa: BLE001  (an import error, a class reshaped, a bad file)
             header, world = {}, None
             said = " ".join(str(e).split()) or "no words"
-            why = f"{COULD_NOT_BE_READ} ({type(e).__name__}: {said})"
+            # one the list has not is said in the game's words (carried fault 204)
+            error = "" if isinstance(e, CheckpointRefused) else f"{type(e).__name__}: "
+            why = f"{COULD_NOT_BE_READ} ({error}{said})"
         if world is not None:
             if not matches(header, data):
                 why = (

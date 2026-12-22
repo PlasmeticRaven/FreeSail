@@ -1115,6 +1115,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # loaded cores), 2026-12-11
         "test_lying_to_canvas.py::test_her_canvas_reef_given_as_she_weighs_counts_its_wait_from"
         "_its_own_turn",
+        # package 138, carried fault 204: a game saved with each piece of work in hand, sailed on
+        # second by second from the checkpoint and from the journal
+        "test_checkpoint_rulings.py::test_truth_7_999_a_game_saved_with_it_in_hand_goes_on_as_the_game_never_saved",
+        "test_checkpoint_rulings.py::test_truth_7_999_with_a_yard_being_changed_a_world_order_is_tried_before_it_is_done",
     }
 )
 

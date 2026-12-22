@@ -8,7 +8,9 @@ MB, is never fetched for a sentence), and the harbour's sixth tab, `credits`, se
 whole, as text, with the game's own notices; nothing of them stands on the ship's page while
 she sails. The tab is a button among the harbour's tabs, reached by the keyboard as they are,
 with a focus that can be seen. A game with no chart says so, whether she sails the open plane
-or has a position and no chart region (A1); with no game in play the tab says that (B1); the
+or has a position and no chart region (A1); with no game in play the tab says that (B1); and in
+both it names the sources all the same, since the scenario maker draws its coasts from them
+(carried fault 179; `tests/test_credits.py` holds, with no browser, that none is left out); the
 words follow the game begun or ended with the tab left open (B4); and a failure to read them is
 said in the game's words and asked again by opening the tab again, never in the machine's (A2).
 
@@ -38,6 +40,7 @@ from freesail.api.queries import chart_block, reckoning_block  # noqa: E402
 from freesail.core.world import Scenario, World  # noqa: E402
 from freesail.ui.harbour import Harbour  # noqa: E402
 from freesail.ui.server import Driver, create_app  # noqa: E402
+from freesail.world.chart import load_manifest  # noqa: E402
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -203,6 +206,7 @@ def test_the_credits_set_down_the_charts_sources_as_served_reached_by_the_keyboa
         assert "under the PolyForm Noncommercial License 1.0.0" in notices
         assert "are in the file LICENSE that comes with the game" in notices
         assert "not to be sold or used commercially without the leave of the FreeSail" in notices
+        assert "the chart's data, and the libraries a download carries, are the work" in notices
         assert "MIT" not in notices and "pyproject" not in notices
         assert "The sources the game is built from." in got["notices"]
         assert "The letters are drawn in your computer's own fonts." in got["notices"]
@@ -240,6 +244,8 @@ def test_markup_in_the_served_words_is_shown_as_text_and_never_made_or_run(brows
 # words the tab says first; then what is done with the tab left open, and the words it follows
 # to (B4). A position alone is no chart: on fa7cf2c6 the tab took a reckoning for a chart,
 # asked for it, was answered 404 and showed "The chart's sources could not be read: ...".
+# In every one of them the sources are named after those words, as the scenario maker draws its
+# coasts from them (carried fault 179; old: no source named without a chart in play).
 NO_CHART = {
     "no game in play": (Scenario(), False, "No game is in play.", "begin", "has no chart"),
     "the open plane": (Scenario(), True, "has no chart", "end", "No game is in play."),
@@ -258,6 +264,7 @@ BEGIN = {"ship": "data/ships/cutter.yaml", "seed": 7, "wind": "0, 15", "heading"
 @pytest.mark.parametrize("which", list(NO_CHART))
 def test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none(browser, tmp_path, which):
     scenario, started, first, then, follows = NO_CHART[which]
+    sources = load_manifest()["attribution"]
     world = World(seed=1805, scenario=scenario)  # as `py -m freesail` starts, with no game
     assert chart_block(world) is None
     if which == "a position alone":
@@ -267,9 +274,9 @@ def test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none(browser, t
         try:
             got = _by_the_keyboard(pg)
             assert got["open"] and got["state"] == "read"
-            assert first in got["words"]
-            if "has no chart" in first:
-                assert "no chart's sources" in got["words"]
+            assert first in got["words"] and got["elements"] == 0
+            assert "The scenario maker draws its coasts from these sources:" in got["words"]
+            assert got["words"].endswith("\n" + sources)
             assert "the file LICENSE" in got["notices"]  # the game's own notices stand either way
             # the game begun or ended with the tab left open: the words follow it at the
             # state's next reading, the tab not opened again
@@ -286,6 +293,7 @@ def test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none(browser, t
                 arg=follows,
                 timeout=20_000,
             )
+            assert pg.text_content("#cr-chart").endswith("\n" + sources)
             assert pg.evaluate("window.freesailHarbour.credits") == "read"
             assert pg.is_visible(".tab-page[data-page=credits]")
             assert asked == [] and errors == []
