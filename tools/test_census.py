@@ -152,6 +152,9 @@ class _Recorder:
 
     def __init__(self) -> None:
         self.rows: list[dict] = []
+        # (node id, the mark's reason, whether it has a condition, whether it is strict) of
+        # every mark of an expected failure
+        self.xfails: list[tuple[str, str, bool, bool]] = []
 
     @pytest.hookimpl(wrapper=True)
     def pytest_collection_modifyitems(self, session, config, items):  # noqa: ARG002
@@ -191,6 +194,16 @@ class _Recorder:
             ]
             xfail_reasons = [
                 str(m.kwargs.get("reason", "")) for m in item.iter_markers() if m.name == "xfail"
+            ]
+            self.xfails += [
+                (
+                    item.nodeid,
+                    str(m.kwargs.get("reason", "")),
+                    bool(m.args) or "condition" in m.kwargs,
+                    bool(m.kwargs.get("strict", False)),
+                )
+                for m in item.iter_markers()
+                if m.name == "xfail"
             ]
             try:
                 skipped_here = evaluate_skip_marks(item)
@@ -1773,6 +1786,87 @@ def skips_by_file_and_reason(junit: list[str], system: str = sys.platform):
 UNMEANT_TESTS: dict[tuple[str, str], list[str]] = {}
 
 
+# The failures that are expected, kept in the repository as the skips are and read here
+# (tests/xfails-meant.tsv says what a line is and by what rule one is added or struck).
+MEANT_XFAILS = ROOT / "tests" / "xfails-meant.tsv"
+XFAIL_COLUMNS = ["system", "file", "function", "reason", "why", "word"]
+
+
+def _one_line(words: str) -> str:
+    return " ".join(words.split())
+
+
+def meant_xfails(path: Path = MEANT_XFAILS) -> set[tuple[str, str, str, str]]:
+    """(system or "any", module's dotted name, function, the mark's reason) of each line."""
+    out = set()
+    rows = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln and ln[0] != "#"]
+    assert rows[0].split("\t") == XFAIL_COLUMNS, rows[0]
+    for ln in rows[1:]:
+        system, file, function, reason, why, word = ln.split("\t")
+        assert system in ("any", "linux", "win32", "darwin") and file.endswith(".py"), ln
+        assert re.fullmatch(r"test_\w+", function), ln  # a function, never a whole file
+        assert reason.strip() and why.strip() and word.strip(), ln  # each said, never none
+        assert "ends" in why, ln  # what would end it
+        out.add((system, re.sub(r"\.py$", "", file).replace("/", "."), function, _one_line(reason)))
+    return out
+
+
+def xfails_by_file_and_reason(junit: list[str], system: str = sys.platform):
+    """Every expected failure of the junit files: how many of each (module, the mark's
+    reason), whether each is on the list for this system, and the tests of those that are
+    not; and the (module, function) of every one, for the lines that want an answer."""
+    meant = meant_xfails()
+    count: dict[tuple[str, str], int] = defaultdict(int)
+    unmeant: dict[tuple[str, str], list[str]] = defaultdict(list)
+    failed_as_expected: set[tuple[str, str]] = set()
+    for path in junit:
+        for case in ET.parse(path).getroot().iter("testcase"):
+            skipped = case.find("skipped")
+            if skipped is None or skipped.get("type") != "pytest.xfail":
+                continue
+            why = _one_line(skipped.get("message") or "")
+            module, function = _module_and_function(case)
+            count[(module, why)] += 1
+            if {(system, module, function, why), ("any", module, function, why)} & meant:
+                failed_as_expected.add((module, function))
+            else:
+                unmeant[(module, why)].append(_test_as_said(case))
+    rows = [(m, w, n, unmeant.get((m, w), [])) for (m, w), n in sorted(count.items())]
+    return rows, failed_as_expected
+
+
+def xfail_lines_unanswered(
+    chosen: dict[str, str],
+    whole: dict[str, str] | None,
+    failed_as_expected: set[tuple[str, str]],
+    system: str = sys.platform,
+) -> tuple[list[str], list[str]]:
+    """(the list's lines that name no test of the suite, where a whole collection is given;
+    the lines of this system whose test was chosen for this run and did not fail as
+    expected). The second is how a test marked without `strict` that has come to pass is
+    seen: its mark says nothing in the junit file then."""
+
+    def functions(ids) -> set[tuple[str, str]]:
+        out = set()
+        for nodeid in ids:
+            file, _, rest = nodeid.partition("::")
+            out.add((re.sub(r"\.py$", "", file).replace("/", "."), rest.split("[")[0]))
+        return out
+
+    lines = sorted({(s, m, f) for s, m, f, _ in meant_xfails()})
+    in_suite = functions(whole) if whole is not None else None
+    ran = functions(chosen)
+    names_nothing = [
+        f"{m}::{f}" for _, m, f in lines if in_suite is not None and (m, f) not in in_suite
+    ]
+    did_not_fail = [
+        f"{m}::{f}"
+        for s, m, f in lines
+        if s in ("any", system) and (m, f) in ran and (m, f) not in failed_as_expected
+    ]
+    return sorted(set(names_nothing)), sorted(set(did_not_fail))
+
+
 def browser_skips(
     junit: Path, stems: list[str], system: str = sys.platform, meant: list | None = None
 ) -> list[tuple[str, str]]:
@@ -1846,6 +1940,17 @@ def collect_chosen(tier: str, shard: str, only: list[str]) -> dict[str, str]:
     word written into either (`--collect-only`, `-k`, `--ignore`, `--deselect`) narrows the
     run and not this collection, and the two then differ. `shard` is `FREESAIL_SHARD`'s
     value, or "" for the whole tier."""
+    return {r["nodeid"]: r["xdist_group"] for r in _collected(tier, shard, only).rows}
+
+
+def marked_as_expected_to_fail(only: list[str]) -> list[tuple[str, str, bool, bool]]:
+    """(node id, the mark's reason, whether the mark has a condition, whether it is strict)
+    of every mark of an expected failure on the tests of `only` (the whole suite for
+    none), by a whole collection: the marks as the files have them, whatever a run shows."""
+    return _collected("whole", "", only).xfails
+
+
+def _collected(tier: str, shard: str, only: list[str]) -> _Recorder:
     rec = _Recorder()
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -1867,7 +1972,7 @@ def collect_chosen(tier: str, shard: str, only: list[str]) -> dict[str, str]:
                 os.environ[k] = v
     if code not in (0, 5):
         raise SystemExit(f"collection failed ({code})")
-    return {r["nodeid"]: r["xdist_group"] for r in rec.rows}
+    return rec
 
 
 def ran_against_chosen(
@@ -1925,8 +2030,13 @@ def options_that_hide(root: Path = ROOT) -> list[str]:
     other than the three."""
     import tomllib
 
+    # by their letters whatever their case: Windows does not tell `Pytest.ini` from
+    # `pytest.ini`, and pytest reads it there (the reader's, 2026-12-22)
+    names = {*OPTIONS_FILES, "conftest.py"}
     found = [
-        f"{name} at the root" for name in (*OPTIONS_FILES, "conftest.py") if (root / name).exists()
+        f"{f.name} at the root"
+        for f in sorted(root.iterdir())
+        if f.name.lower() in names and f.is_file()
     ]
     # and anywhere below: pytest reads an options file beside a path a run names (the
     # browser plans' job names its file, and so does a builder's run of one file), and a
@@ -1939,14 +2049,14 @@ def options_that_hide(root: Path = ROOT) -> list[str]:
         where = Path(folder).relative_to(root).as_posix()
         found += [
             f"{where}/{name}"
-            for name in (*OPTIONS_FILES, "conftest.py")
-            if name in files and f"{where}/{name}" != "tests/conftest.py"
+            for name in sorted(files)
+            if name.lower() in names and f"{where}/{name}" != "tests/conftest.py"
         ]
         # a second pyproject.toml that gives pytest options is an options file too (the
         # reader's, 2026-12-22: `tests/pyproject.toml` narrowed a run by path and its count)
-        if "pyproject.toml" in files:
+        for project in [name for name in files if name.lower() == "pyproject.toml"]:
             try:
-                below = tomllib.loads((Path(folder) / "pyproject.toml").read_text("utf-8"))
+                below = tomllib.loads((Path(folder) / project).read_text("utf-8"))
             except (tomllib.TOMLDecodeError, UnicodeDecodeError):
                 below = {"tool": {"pytest": "unreadable"}}
             if "pytest" in below.get("tool", {}):
@@ -2008,6 +2118,15 @@ def cmd_ran(args) -> None:
     absent = [f for f in files if not Path(f).is_file()]
     if absent:
         raise SystemExit(f"no junit file: {', '.join(absent)} (the tests' step wrote none)")
+    for f in files:
+        # said in a sentence, not by a traceback (the reader's, 2026-12-22)
+        try:
+            ET.parse(f)
+        except ET.ParseError as e:
+            raise SystemExit(
+                f"the junit file {f} cannot be read (cut short or empty: {e}): the tests' "
+                "step did not end its file, and nothing is known of what it ran"
+            ) from None
     hidden = options_that_hide()
     if hidden:
         raise SystemExit(
@@ -2052,6 +2171,7 @@ def cmd_ran(args) -> None:
                 print(f"  {nid}")
             if len(ids) > 20:
                 print(f"  ... and {len(ids) - 20} more")
+    whole = None
     if args.together and not args.only:
         # the files of tests on the disk, each giving at least one test to a whole
         # collection: what the one conftest drops from the run and from this tool alike
@@ -2067,6 +2187,39 @@ def cmd_ran(args) -> None:
             )
             for name in nothing:
                 print(f"  {name}")
+    # the expected failures, by file and reason, held to their list as the skips to theirs
+    # (the lead's reader, 2026-12-22: a test newly marked as expected to fail passed the
+    # shard's count and the closing job unsaid)
+    xfails, failed_as_expected = xfails_by_file_and_reason(files)
+    print(
+        f"{sum(n for _, _, n, _ in xfails)} failed as expected on {sys.platform}, "
+        "by file and reason:"
+    )
+    for module, why, n, not_listed in xfails:
+        print(f"  {n:4d}  {module}: {why[:160]}{'   <-- not on the list' if not_listed else ''}")
+        for test in not_listed[:10]:
+            print(f"          not on the list: {test}")
+    unlisted = sum(len(tests) for _, _, _, tests in xfails)
+    names_nothing, did_not_fail = xfail_lines_unanswered(chosen, whole, failed_as_expected)
+    for name, ids in (
+        ("line(s) of tests/xfails-meant.tsv name no test of the suite", names_nothing),
+        (
+            "test(s) on tests/xfails-meant.tsv for this system ran and did not fail as "
+            "expected, by the listed reason",
+            did_not_fail,
+        ),
+    ):
+        if ids:
+            print(f"{len(ids)} {name}:")
+            for nid in ids:
+                print(f"  {nid}")
+    if args.together and (unlisted or names_nothing or did_not_fail):
+        bad = True
+        print(
+            "the expected failures are not the list's (tests/xfails-meant.tsv): a failure "
+            "newly marked as expected wants the owner's word and its line there; a line "
+            "whose test passes now, or is gone, is struck in the hash that made it so."
+        )
     # the skips, by file and reason, counted by the machine and not read by eye from one
     # job of several (the lead's, 2026-12-18); the shards together fail on one not meant
     skips = skips_by_file_and_reason(files)

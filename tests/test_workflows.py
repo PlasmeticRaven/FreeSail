@@ -563,6 +563,58 @@ def test_the_whole_suites_shards_run_the_slow_tier_whole_and_no_other_command():
     ]
 
 
+def _branch_starts(patterns: list[str], branch: str) -> bool:
+    """A push's `branches` filter as GitHub reads it: `**` any run of characters, `*` any
+    run without a "/", the rest by the letter."""
+    for pattern in patterns:
+        parts = re.split(r"(\*\*|\*)", pattern)
+        as_re = "".join({"**": ".*", "*": "[^/]*"}.get(part, re.escape(part)) for part in parts)
+        if re.fullmatch(as_re, branch):
+            return True
+    return False
+
+
+def test_the_downloads_start_on_the_trunk_and_a_branch_that_asks_and_not_by_a_merge_of_it():
+    """Carried fault 195 (the lead, 2026-12-22): `downloads.yml` started on any branch's
+    push that brought the downloads' files in by merging the trunk, proved nothing of that
+    branch, and its four jobs, two on the Macs, stood in the queue ahead of checks a gate
+    waited on. A push starts it on the trunk and on a branch that asks by its name, where
+    the downloads' own files changed; a builder's branch of another name, a gate's branch
+    (whose release calls it) and a tag start nothing by a push."""
+    on = _workflow("downloads.yml")["on"]
+    assert set(on) == {"workflow_dispatch", "workflow_call", "push"}
+    trunk = "claude/dreamy-darwin-d77nty"
+    assert f"github.ref == 'refs/heads/{trunk}'" in (WORKFLOWS / "ci.yml").read_text("utf-8")
+    assert on["push"] == {
+        "branches": [trunk, "**downloads**"],
+        "paths": [
+            "tools/bundle.py",
+            "tools/bundle/**",
+            "tools/bundle_smoke.py",
+            ".github/workflows/downloads.yml",
+            "tests/test_downloads.py",
+            "pyproject.toml",
+        ],
+    }
+    branches = on["push"]["branches"]
+    for branch in (trunk, "claude/pkg-130-downloads", "downloads-for-james", "x/downloads/y"):
+        assert _branch_starts(branches, branch), branch
+    for branch in (
+        "claude/pkg-128-tool",
+        "claude/stage-128-tool",
+        "gates/m8",
+        trunk + "-2",
+        "claude/dreamy-darwin",
+        "main",
+    ):
+        assert not _branch_starts(branches, branch), branch
+    # the filter's reader here, held on patterns of both kinds
+    assert _branch_starts(["gates/**"], "gates/m8/b") and not _branch_starts(["gates/*"], "a/b")
+    assert _branch_starts(["claude/*"], "claude/x") and not _branch_starts(
+        ["claude/*"], "claude/x/y"
+    )
+
+
 RELEASE = (
     'python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfE -p no:cacheprovider '
     "--timeout 3600 --max-worker-restart 0"

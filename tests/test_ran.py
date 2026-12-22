@@ -365,6 +365,13 @@ def test_the_count_is_refused_where_options_at_the_root_could_hide_tests(tmp_pat
     below.write_text("[tool.ruff]\nline-length = 100\n", "utf-8")
     assert census.options_that_hide(tmp_path) == []
     below.unlink()
+    # and by their letters whatever their case (the reader's, 2026-12-22: Windows does not
+    # tell `Pytest.ini` from `pytest.ini`, and pytest would read it there)
+    for where in ("Pytest.ini", "tests/PYTEST.INI", "tests/deeper/Tox.ini", "docs/Setup.cfg"):
+        (tmp_path / where).write_text("", encoding="utf-8")
+        said = where if "/" in where else f"{where} at the root"
+        assert census.options_that_hide(tmp_path) == [said], where
+        (tmp_path / where).unlink()
     # folders that are no part of the suite are not looked into, each by its name
     for outside in (*sorted(census.OUTSIDE_THE_SUITE), ".hidden"):
         (tmp_path / outside / "a").mkdir(parents=True)
@@ -715,6 +722,10 @@ def test_the_shards_together_refuse_a_file_of_tests_that_gives_no_test(tmp_path)
     for name in ("tests/test_moon.py", "tools/test_census.py", "pyproject.toml"):
         (tree / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, tree / name)
+    # the tree's own list of expected failures: none (the suite's fourteen are not its tests)
+    (tree / "tests" / "xfails-meant.tsv").write_text(
+        "\t".join(census.XFAIL_COLUMNS) + "\n", encoding="utf-8"
+    )
     (tree / "tests" / "test_small.py").write_text(
         "def test_one():\n    assert 1 + 1 == 2\n", encoding="utf-8"
     )
@@ -763,10 +774,274 @@ def test_the_shards_together_refuse_a_file_of_tests_that_gives_no_test(tmp_path)
     ]
 
 
+XFAILED = '<skipped type="pytest.xfail" message="{}"/>'
+OLD_COUNT = "test_an_empty_reply_at_an_urgent_event_counts_and_words_end_the_count"
+THE_LIST = {
+    ("any", "tests.test_agents", OLD_COUNT): "decision 60 (package 65, step 2): a reply's",
+    (
+        "any",
+        "tests.test_catalogue",
+        "test_backing_and_filling_keeps_her_place_and_leaves_her_lying_to",
+    ): "Package 37p, for the lead: backing the main topsail",
+    **{
+        ("any", "tests.test_known_truths", name): words
+        for name, words in (
+            (
+                "test_truth_3_broad_reach_is_the_schooners_fastest_point",
+                "The schooner's polar peaks with the true wind abeam",
+            ),
+            (
+                "test_truth_11_wearing_loses_a_quarter_to_half_a_mile_to_leeward",
+                "The wear script comes to as soon as the wind is aft",
+            ),
+            (
+                "test_truth_18_the_watch_and_all_hands_take_the_spec_times",
+                "The frigate's watch sets plain sail in 16.4 minutes",
+            ),
+            (
+                "test_truth_24_a_quarter_point_closer_or_a_quarter_knot_more",
+                "Owner's ruling (spec 3b §9, truth 24).",
+            ),
+            ("test_truth_26_about_half_a_point", "Owner's ruling (spec 3b §9, truth 26)."),
+            (
+                "test_truth_28_lying_a_try_under_a_knot_and_a_half",
+                "Owner's ruling (spec 3b §9, truth 28).",
+            ),
+            ("test_truth_31_a_quarter_point_closer", "Owner's ruling (spec 3b §9, truth 31)."),
+            (
+                "test_truth_7b_100_old_the_officer_with_the_deck_went_below_and_kept_it",
+                "package 65 (the lead's ruling of 2026-10-31, decision 59's rule)",
+            ),
+        )
+    },
+    **{
+        ("win32", "tests.test_known_truths", name): "carried fault 88: on Windows the merchant"
+        for name in (
+            "test_the_merchant_passage_at_seed_7_has_its_own_constants",
+            "test_truth_77_the_two_scenarios_sail_under_their_books_with_the_captain_named_and_aside",
+            "test_truth_78_the_fake_captain_commands_the_merchant_passage_by_its_book_and_six_orders",
+            "test_truth_79_a_silent_captains_door_passes_the_deck_to_the_book_and_the_book_"
+            "brings_her_in",
+        )
+    },
+}
+
+
+def test_the_failures_expected_are_the_lists_fourteen_each_with_whose_word_it_stands_on(tmp_path):
+    """The lead's ask of 2026-12-22 (S4): the failures that are expected are a list kept in
+    the repository (tests/xfails-meant.tsv) as the skips are, each by its system, its file,
+    its function and its mark's reason to the letter, with why, what would end it, and by
+    whose word. The fourteen, pinned: a line added or struck changes this test in the same
+    hash. And the marks in the files are the list's: every test that carries a mark of an
+    expected failure, in every file of tests that names one, is a line, by its reason,
+    strict, and on every system unless its mark has a condition."""
+    import re
+
+    listed = census.meant_xfails()
+    assert {(s, m, f) for s, m, f, _ in listed} == set(THE_LIST) and len(listed) == 14
+    for system, module, function, reason in listed:
+        assert reason.startswith(THE_LIST[(system, module, function)]), function
+    text = census.MEANT_XFAILS.read_text(encoding="utf-8")
+    assert "A NEW LINE IS A FAILURE MARKED AS EXPECTED AND WANTS\n# THE OWNER'S WORD" in text
+    assert "struck in the hash that makes\n# its test pass or takes the old reading away" in text
+    assert "never a\n# whole file" in text
+    lines = [ln.split("\t") for ln in text.splitlines() if ln and ln[0] != "#"][1:]
+    assert len(lines) == 14 and all(len(ln) == 6 for ln in lines)
+    # by whose word, in the record's words: the owner's for carried fault 88's four, and
+    # said plainly where the record has the lead's word alone or no ruling of the owner's
+    for system, _file, function, _reason, why, word in lines:
+        assert "ends when" in why, function
+        if system == "win32":
+            assert word.startswith(
+                "the owner's word: \"The owner on 11 December: yes, a strict expected "
+                'failure on Windows only, naming this fault, until it is mended"'
+            ), function
+        else:
+            assert re.match(
+                r"(the lead's word alone, no word of the owner's in the record: "
+                r"|a known gap marked by its builder for the owner, no ruling of the owner's "
+                r"found in the record: "
+                r"|put to the owner for a ruling, no ruling of the owner's found in the "
+                r"record: )",
+                word,
+            ), function
+    # the marks as the files have them
+    files = sorted(
+        f"tests/{f.name}"
+        for f in (ROOT / "tests").glob("test_*.py")
+        if re.search(r"\bxfail\b", f.read_text(encoding="utf-8"))
+    )
+    assert {"tests/test_agents.py", "tests/test_catalogue.py", "tests/test_known_truths.py"} < set(
+        files
+    )
+    marks = census.marked_as_expected_to_fail(files)
+    as_listed = set()
+    for nodeid, reason, conditional, strict in marks:
+        file, _, rest = nodeid.partition("::")
+        module, function = file[:-3].replace("/", "."), rest.split("[")[0]
+        assert strict, nodeid  # a failure expected loosely says nothing the day it passes
+        system = [s for s, m, f, _ in listed if (m, f) == (module, function)]
+        assert len(system) == 1, nodeid  # on the list, once
+        assert (system[0] == "any") == (not conditional), nodeid
+        as_listed.add((system[0], module, function, " ".join(reason.split())))
+    assert as_listed == listed
+    # a line with a part left out is refused by the tool that reads the list
+    made = tmp_path / "xfails.tsv"
+    head = "\t".join(census.XFAIL_COLUMNS) + "\n"
+    good = ["any", "tests/test_a.py", "test_one", "a reason", "why; ends when mended", "whose"]
+    made.write_text(head + "\t".join(good) + "\n", encoding="utf-8")
+    assert census.meant_xfails(made) == {("any", "tests.test_a", "test_one", "a reason")}
+    for at, bad in (
+        (0, "everywhere"),
+        (2, "*"),
+        (3, " "),
+        (4, "why, with no end said"),
+        (4, ""),
+        (5, " "),
+    ):
+        made.write_text(
+            head + "\t".join(bad if i == at else part for i, part in enumerate(good)) + "\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(AssertionError):
+            census.meant_xfails(made)
+
+
+def test_the_shards_together_hold_the_expected_failures_to_their_list(tmp_path):
+    """A test newly marked as expected to fail passed the shard's count and the closing job
+    unsaid (the lead's reader, 2026-12-22). Every expected failure of the files is said by
+    file and reason; the shards together refuse one that is not on the list, a listed one
+    under other words or in another function, and a listed test of this system that ran
+    and did not fail as expected (a loose mark the day its test passes); a shard alone
+    says each and fails for none, as with the skips."""
+    from xml.sax.saxutils import escape
+
+    reason = next(r for _, m, f, r in census.meant_xfails() if f == OLD_COUNT)
+    in_the_file = escape(reason, {'"': "&quot;"})
+    agents = "tests/test_agents.py"
+    names = sorted(census.collect_chosen("fast", "", [agents]))
+    old = f"{agents}::{OLD_COUNT}"
+    assert old in names
+
+    def file(name: str, inside: dict[str, str]) -> str:
+        cases = [
+            ("tests.test_agents", escape(n.split("::")[1], {'"': "&quot;"}), inside.get(n, ""))
+            for n in names
+        ]
+        return _junit(tmp_path / name, cases)
+
+    only = ["--tier", "fast", "--only", agents, "--junit"]
+    sound = file("sound.xml", {old: XFAILED.format(in_the_file)})
+    for words in ([], ["--together"]):
+        counted = _count(*words, *only, sound)
+        assert counted.returncode == 0, counted.stdout[-3000:] + counted.stderr[-2000:]
+        assert "1 failed as expected on" in counted.stdout
+        assert f"     1  tests.test_agents: {reason[:60]}" in counted.stdout
+        assert "not on the list" not in counted.stdout
+    for name, inside, says in (
+        (
+            "another test marked",
+            {old: XFAILED.format(in_the_file), names[0]: XFAILED.format("a fault found today")},
+            f"not on the list: {names[0].split('::')[1]}",
+        ),
+        (
+            "another test under the listed test's own words",
+            {old: XFAILED.format(in_the_file), names[0]: XFAILED.format(in_the_file)},
+            f"not on the list: {names[0].split('::')[1]}",
+        ),
+        (
+            "the listed test under other words",
+            {old: XFAILED.format("another reason than the list's")},
+            f"not on the list: {OLD_COUNT}",
+        ),
+        (
+            "the listed test passed",
+            {},
+            "ran and did not fail as expected, by the listed reason:\n  tests.test_agents::"
+            + OLD_COUNT,
+        ),
+        (
+            "the listed test skipped",
+            {old: '<skipped type="pytest.skip" message="why"/>'},
+            "ran and did not fail as expected",
+        ),
+    ):
+        made = file("made.xml", inside)
+        together = _count("--together", *only, made)
+        assert together.returncode != 0, (name, together.stdout[-3000:])
+        assert says in together.stdout, (name, together.stdout[-3000:])
+        assert "the expected failures are not the list's" in together.stdout, name
+        assert "every test chosen" not in together.stdout, name
+        alone = _count(*only, made)
+        assert says in alone.stdout, (name, alone.stdout[-3000:])  # said by a shard too
+        if "skipped" not in name:
+            assert alone.returncode == 0, (name, alone.stdout[-3000:])
+    # a line is its own system's: carried fault 88's four are Windows' alone, and the same
+    # failure under the same words on another system is not on the list
+    brig = "test_the_merchant_passage_at_seed_7_has_its_own_constants"
+    words = next(r for _, m, f, r in census.meant_xfails() if f == brig)
+    on_windows = _junit(
+        tmp_path / "brig.xml", [("tests.test_known_truths", brig, XFAILED.format(words))]
+    )
+    rows, answered = census.xfails_by_file_and_reason([on_windows], system="win32")
+    assert rows == [("tests.test_known_truths", words, 1, [])]
+    assert answered == {("tests.test_known_truths", brig)}
+    for system in ("linux", "darwin"):
+        rows, answered = census.xfails_by_file_and_reason([on_windows], system=system)
+        assert rows == [("tests.test_known_truths", words, 1, [brig])] and answered == set()
+    # a line of another system, or of a test this run did not choose, wants no answer here;
+    # a line that names no test of the suite is refused where the suite whole is counted
+    rows = [(m, w, n, []) for m, w, n in [("tests.test_agents", reason, 1)]]
+    assert rows  # (the shape `xfails_by_file_and_reason` gives)
+    chosen = {old: "", "tests/test_known_truths.py::test_truth_77_x": ""}
+    other = "linux" if sys.platform == "win32" else "win32"
+    listed = {
+        ("any", "tests.test_agents", OLD_COUNT, reason),
+        (other, "tests.test_known_truths", "test_truth_77_x", "on another system"),
+        ("any", "tests.test_catalogue", "test_not_chosen_here", "slow"),
+        ("any", "tests.test_gone", "test_gone", "its test renamed"),
+    }
+    whole = {**chosen, "tests/test_catalogue.py::test_not_chosen_here[a]": ""}
+    monkey = pytest.MonkeyPatch()
+    try:
+        monkey.setattr(census, "meant_xfails", lambda: listed)
+        answered = {("tests.test_agents", OLD_COUNT)}
+        assert census.xfail_lines_unanswered(chosen, whole, answered) == (
+            ["tests.test_gone::test_gone"],
+            [],
+        )
+        assert census.xfail_lines_unanswered(chosen, None, answered) == ([], [])
+        assert census.xfail_lines_unanswered(chosen, whole, set()) == (
+            ["tests.test_gone::test_gone"],
+            [f"tests.test_agents::{OLD_COUNT}"],
+        )
+        assert census.xfail_lines_unanswered(chosen, whole, answered, system=other)[1] == [
+            "tests.test_known_truths::test_truth_77_x"
+        ]
+    finally:
+        monkey.undo()
+
+
 def test_a_junit_file_that_was_never_written_fails_the_count(tmp_path):
     counted = _counted(tmp_path / "none.xml")
     assert counted.returncode != 0
     assert "no junit file" in (counted.stdout + counted.stderr)
+
+
+def test_a_junit_file_cut_short_or_empty_is_refused_in_a_sentence(tmp_path):
+    """The reader's, 2026-12-22: a cut or empty junit file was refused by a Python
+    traceback. It is refused, by its name, in words, alone and among the shards' files."""
+    sound = tmp_path / "junit-shard-0.xml"
+    assert _run(sound).returncode == 0
+    cut = tmp_path / "junit-shard-1.xml"
+    for text in ("", sound.read_text(encoding="utf-8")[:400]):
+        cut.write_text(text, encoding="utf-8")
+        for words in ([str(cut)], ["--together", str(sound), str(cut)]):
+            counted = _count("--tier", "fast", "--only", ONE, "--junit", *words[-2:], *words[:-2])
+            said = counted.stdout + counted.stderr
+            assert counted.returncode != 0, said[-2000:]
+            assert "junit-shard-1.xml cannot be read (cut short or empty" in said, said[-2000:]
+            assert "Traceback" not in said and "every test chosen" not in said, said[-2000:]
 
 
 A_FLOOR = "AssertionError: 412 ticks a second\nassert 412.46789711830615 &gt;= 500.0"
@@ -872,6 +1147,11 @@ def test_a_pace_run_is_red_for_anything_but_a_missed_floor(tmp_path):
             "words that only hold a floor's inside them",
             [f'<failure message="RuntimeError: the world fell; {A_FLOOR}">long</failure>'],
             "`test_2`: failed in other words than a floor's: RuntimeError",
+        ),
+        (
+            "an error, in a fixture, that says a floor's words",
+            [f'<error message="{A_FLOOR}">long</error>'],
+            "`test_2`: an error: AssertionError: 412 ticks a second",
         ),
         (
             "a floor missed and then an error in its teardown",

@@ -16,7 +16,13 @@ name: downloads
 #    them (and when pyproject.toml, whose dependencies the locks follow, changes), so that
 #    the macOS runners run when a download has changed and not on every push. A push
 #    publishes nothing: a release is made by a hand (1) or by a gate (2), never by the words
-#    of a commit.
+#    of a commit. On the trunk, and on a branch that asks for it by its name (one with
+#    `downloads` in it), and on no other (carried fault 195, the lead, 2026-12-22): GitHub
+#    reads the paths of everything a push brings, so every branch that merged the trunk
+#    after the downloads' files changed there started this workflow, which proved nothing
+#    of that branch; five such runs of four jobs each, two on the Macs, stood in the queue
+#    one night ahead of checks a gate waited on. A branch of any other name that changes
+#    these files is proven when it is merged, or by a hand (1).
 #
 # Every action is pinned by its commit (the tag it was in the comment beside it); every
 # third-party file a download carries is pinned by version and sha256 in tools/bundle.py
@@ -40,6 +46,9 @@ on:
         type: boolean
         default: true
   push:
+    branches:
+      - "claude/dreamy-darwin-d77nty" # the trunk
+      - "**downloads**" # a branch that asks by its name
     paths:
       - "tools/bundle.py"
       - "tools/bundle/**"
