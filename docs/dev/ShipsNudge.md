@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 18:25 UTC (whole run 300 started on the stage with the six digests pending; the saved games' package is off the stage; step 9's two shoulds to be built now as one commit; the door is with its reader, NOT YET GO.) Nudge number: 408.
+Latest note: 2026-12-22, 18:33 UTC (for the view's builder: one case from the saved games' builder's trial merge with step 9, ruled; X-9's two pins and the xebec's five things in the view taken; the chart is named and with its readers; the door still not GO.) Nudge number: 409.
