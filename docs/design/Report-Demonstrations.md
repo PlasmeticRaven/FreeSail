@@ -47,3 +47,37 @@ I put five faults in, one at a time, and each was caught: a marked file's head t
 - **Both tiers, with Chromium here: 83 passed.** `test_harbour`, `test_page_keys`, `test_page_credits` and truth 7-402 (the list by its shelves).
 - **The fast tier: 166 passed.** `test_scenarios`, `test_range_audit`, `test_chart_audit`, `test_mends_109`, `test_downloads` and `test_words_and_waits`. Their 12 slow tests were not run here, as no order or setting is changed.
 - None was skipped or failed. Lint and format are clean over the whole tree.
+
+## 2026-12-22, later: `4db8d559` replaces `a15c2bdd`, with `falmouth-to-corunna` marked too
+
+**The hash is `4db8d5598acc7bdb39e85dfa9a4fa8566aa74195`.** It isn't named yet: the fast tier on Linux and Windows is queued on it (run 50969662842). The trunk at 6b82b97c is merged last; the trunk has since gained three commits, all documents.
+
+By the lead's ruling (nudge 319) all sixteen are now marked. Where this section and the one above differ, this one holds.
+
+### `falmouth-to-corunna`'s own words
+
+It is a passage and no region's own, so it doesn't say that it is.
+
+| Place | What it says |
+|---|---|
+| Its head | "A DEMONSTRATION OF A PASSAGE ACROSS THE REGIONS, not a finished scenario: left to her own orders, she may not arrive." Then that it was made to prove the chart's blocks joined in play, and is to be made again. |
+| Its line | "An American schooner from Falmouth round Ushant and across the Bay for Corunna, by your own courses. Made to show a passage across the regions, not a finished scenario: left to her own orders, she may not arrive." |
+
+### Which shelf each stood on before
+
+**All sixteen stood under Passages.** All sixteen now stand under Demonstrations, in the order they had: channel-east, spithead, falmouth-to-corunna, biscay-north, biscay-south, portugal, strait, madeira, azores, canaries, morocco, mahon, tarragona, agincourt-sound, bona and the-faro.
+
+**One stays under Passages, not two: `naval-cruise`.** The other of the two was `falmouth-to-corunna`, before the ruling. `naval-cruise` stays because it wasn't made to prove a region. It is the frigate Amazon's cruise from Plymouth to her station off Ushant (package 36), it doesn't say of itself that it is not a gate's, and it isn't one of the five in carried fault 190.
+
+So the Passages shelf holds one game until the sixteen are made again.
+
+### The test
+
+It now holds two kinds of mark, a region's and a passage's, and each file's line must match its own head. I put four more faults in, and each was caught: `falmouth-to-corunna` with its head taken out, its line given the region's words, its head given the region's words, and the scenario put back under Passages.
+
+### Tests, on 4db8d559
+
+- **Both tiers, with Chromium here: 83 passed.** The same files as before.
+- **The fast tier: 166 passed,** the same files as before, **and 128 more** in the seven files that name the regatta, since a regatta course and two of its situations start from this scenario. Their slow tests were not run here: read as data, every scenario is the same as on the trunk, and no `.orders` file is changed.
+- None was skipped or failed. Lint and format are clean over the whole tree.
+- A trial merge with the credits' hash, c5a5875c, has no conflict.
