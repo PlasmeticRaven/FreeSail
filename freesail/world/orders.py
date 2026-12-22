@@ -1190,7 +1190,7 @@ def _doubt_taken(world: Any, m: re.Match[str]) -> str | None:
 
 
 def _ship(world: Any, body: str) -> tuple[str, dict[str, Any]]:
-    from freesail.world.ships import vessel_from_spec
+    from freesail.world.ships import WANTS_MARKS, vessel_from_spec
 
     tm = _SHIP_TAKEN.match(body)
     if tm is not None:
@@ -1217,6 +1217,14 @@ def _ship(world: Any, body: str) -> tuple[str, dict[str, Any]]:
                 read_intent(world, im.group("words"))
             except ValueError as e:
                 refused = str(e)
+            # a plan across the land is refused as at a ship's making (carried fault 170: she took
+            # the intent and sailed over the Bolt Tail), before anything of hers is changed
+            asked = vessel.brain
+            if asked is None:
+                asked = FarCaptain(world, vessel, im.group("words"), free=True)
+            crossing = "" if refused else asked.refuses(im.group("words"))
+            if crossing:
+                raise WorldOrderError(f"{vessel.name}'s plan {crossing}; {WANTS_MARKS}")
             try:
                 vessel.warning = ""  # the guard's word on her goal's legs: her captain plans anew
                 if vessel.brain is None:

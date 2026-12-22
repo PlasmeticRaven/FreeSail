@@ -1110,7 +1110,8 @@ class Vessel:
             arrive_m = (float(leg[1]) if len(leg) > 1 else units.CABLE * 2.0) * ARRIVE_FRACTION
         else:
             target = leg[1]
-            arrive_m = units.CABLE
+            # a cable, or as near as the leg gives (`FarCaptain._by_a_nearer_berth`)
+            arrive_m = float(leg[3]) if len(leg) > 3 else units.CABLE
         bearing, distance = bearing_and_distance(self.position, target)
         if distance <= arrive_m + 1.0:  # a metre: she stops at the mark
             self._arrived(world, leg)
@@ -1850,14 +1851,13 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
             # lying in a port (the world's business, package 43b): her plan goes out by
             # the port's track, as a ship's that sails from it does
             vessel.brain._departing = str(spec["departing"])
-        vessel.brain._plan()
+        crossing = vessel.brain._plan()
         if vessel.warning:
             raise ValueError(vessel.warning)
-        crossing = land_crossing(world, vessel.position, vessel.plan)
         if crossing:
             # the far-detail guard (spec M6 §19): a captain's plan across the land is
             # refused at her making, not sailed
-            raise ValueError(f"{name}'s plan {crossing}; give her a way by marks (via)")
+            raise ValueError(f"{name}'s plan {crossing}; {WANTS_MARKS}")
         vessel.heading_deg = (
             bearing_and_distance(position, vessel.plan[0][1])[0]
             if vessel.plan and len(vessel.plan[0]) > 1 and isinstance(vessel.plan[0][1], Position)
@@ -1872,6 +1872,11 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
         if crossing:
             vessel.warning = f"her plan {crossing}"
     return vessel
+
+
+# what a ship refused a plan across the land wants (carried fault 170), said by the guard of her
+# making and to whoever tells her such a passage on the sea
+WANTS_MARKS = "give her a way by marks: say 'via' and a headland or a position"
 
 
 def land_crossing(world: Any, start: Position, plan: list[tuple[Any, ...]]) -> str:

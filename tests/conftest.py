@@ -145,6 +145,19 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for w in ("225.0", "135.0", "0.0")
         ),
         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
+        # carried fault 191's sailed half: the player's schooner told a way in Carrick Road, four
+        # hours in two winds
+        *(
+            "test_captains.py::test_fault_191_a_schooner_come_to_falmouth_and_told_a_way_is_"
+            f"brought_up_where_she_lies[{w}]"
+            for w in ("180.0", "135.0")
+        ),
+        # carried fault 170's guards: the game's captain six hours off the Bolt Head (about
+        # 20 s on the cloud's machines) and a far ship standing off and on for a day (35 s)
+        "test_captains.py::test_fault_170_the_games_captain_does_not_run_her_ashore_by_the_bolt_head",
+        "test_captains.py::test_fault_170_a_far_captain_never_sails_a_plan_across_the_land",
+        "test_captains.py::test_fault_170_the_games_captain_stands_off_north_cornwall_in_a_gale_dead_on_shore",
+        "test_captains.py::test_fault_170_a_far_ship_stands_off_a_lee_shore_and_not_among_the_rocks",
         # carried fault 142's guard, its slow half: each census world the extra stores'
         # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
         "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",
