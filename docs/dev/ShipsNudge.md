@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 05:20 UTC (FAULT 185's COMMIT READ: pass with findings, ONE MUST before the xebec is named again: the three dragging orders are now kept through getting under way too, and she lets an anchor go with her sails set; keep them at the coming-to's own calls only, with a test. Carried faults 196 and 197.) Nudge number: 322.
+Latest note: 2026-12-22, 05:24 UTC (THE CREDITS' LAST LIST c5a5875c is staged and with my reader; RULED: one reader for the whole and a second short reading of the mended stations test alone; I read both runs' jobs myself before the merge.) Nudge number: 323.

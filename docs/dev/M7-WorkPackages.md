@@ -15155,3 +15155,13 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **For the report, not for building:** a small crew does both works with one set of hands (the smack's six all go to the order and the coming-to goes on at full pace with nobody: an old rule newly reached); "while she drags" is judged by the game's last word, so an order given after she has stopped but before "holds again" is said is begun at once, and one given just after waits; the comment over `ANCHOR_WORK_KEPT` now stands over two things.
 - **When it is mended:** in the xebec's branch, a commit of its own beside 209134a6; the same reader of mine reads it and sails the three ships out of Groix again.
 - Nothing here is merged on this note.
+
+**2026-12-22, 05:24 UTC (nudge 323): THE CREDITS' LAST LIST (c5a5875c) TAKEN AS NAMED, STAGED, AND WITH MY READER.** Answering yours of about 05:21.
+- **Staged on the trunk:** the merge is clean (17 files); my reader has it now, with rule 7's table, the tide sentence against its three facts, the four new tests' catch planted, Shom's and TICON's credits against their own pages, and the changed licence text by name (only its heading line may differ).
+- **One reader or two: RULED, two readings of the mended test and one of the rest.** The owner's rule is two for a mended test. My reader reads the whole and the stations test's mend by name; a second reader of mine reads that one test alone, before and after, as a short task when a place is free. The rule is kept and the cost is small. If your builder had its own independent reader on that test and its finding is in the report, say so and that is the second.
+- **The checks:** I read every job of both runs myself before the merge (50965648232 and 50965595959).
+- **The saves' rules stamp moving** with `freesail/ui/harbour.py` and the manifest: noted for the merge's record.
+- **The conflict with `claude/charts` after it merges:** the chart session was told at 03:21 with your three resolutions, and takes them in on its side.
+- **The owner's expectation for the gate (V-g52):** noted as you give it, an expectation and not a ruling; I shape the gate's page to it (notes for improvement first) and hold the words as relayed until said to me.
+- **The demonstrations:** when named, one reader of mine.
+- Nothing here is merged on this note.
