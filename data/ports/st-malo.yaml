@@ -142,7 +142,14 @@ crew_pool:
 
 closed_to: []                    # the table's war with Britain makes the stance
 
+# The Grande Porte, "from the west or Cape Fréhel" (Faden 1793, p. 40), the beacon of the
+# Jardin to larboard coming in; with the Petite Porte one of "the only channels navigable at
+# low water" (White 1835, p. 86). Package 147's mend of carried fault 184: the track before it
+# ran over Cézembre itself (ground drying 8.7 m), and the game's guard let no ship in or out.
+# The marks are laid in the chart's own water: the least on it is 6.2 m at the datum from the
+# sea to the road, and 4.1 m at the road's own mark. The outermost stands five miles off the
+# land, beyond the captains' offing (`captains.OFFING_NM`), where a track at sea can join it.
 tracks:
-  to_sea: [st-malo-road, 48 39 N 2 03 W, 48 40 N 2 04 W, 48 41 N 2 05 W]
-  from_sea: [48 41 N 2 05 W, 48 40 N 2 04 W, 48 39 N 2 03 W, st-malo-road]
+  to_sea: [st-malo-road, 48 38.99 N 2 02.93 W, 48 39.80 N 2 04.28 W, 48 40.37 N 2 06.11 W, 48 41.10 N 2 06.90 W, 48 44.50 N 2 11.00 W]
+  from_sea: [48 44.50 N 2 11.00 W, 48 41.10 N 2 06.90 W, 48 40.37 N 2 06.11 W, 48 39.80 N 2 04.28 W, 48 38.99 N 2 02.93 W, st-malo-road]
   in: [st-malo-road]

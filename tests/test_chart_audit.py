@@ -9,7 +9,8 @@ the slow tier runs the full sweep and fails as well on a listed finding no longe
 on a count above its ceiling, so that a mend takes its entry out and a new block comes in
 clean or says what it adds. The checks are proved by planting: a port's mooring on the
 land, a headland in the sea, a bound drawn short, a climatology with a box missing, a
-scenario started ashore, a block's gauge taken away, each found by its check.
+scenario started ashore, a block's gauge taken away, a river's mouth raised, each found by its
+check.
 Truths 7-560 to 7-566 are in test_known_truths.py.
 """
 
@@ -478,3 +479,109 @@ def test_truth_7_1009_the_audit_reads_every_tile_whole_against_the_manifest(tmp_
     assert f"{key}/{first['name']} not its SHA-256" in f.worst
     assert f"{key}/{second['name']} 100 bytes, not {second['bytes']}" in f.worst
     assert f"{key}/{third['name']} not on the disk" in f.worst
+
+
+# -- (k) the berths joined, and St Malo's track (package 147, carried fault 184) ----------------
+
+
+def test_truth_7_1085_st_malo_is_entered_and_left_by_the_grande_porte(chart):
+    """St Malo's track ran over Cézembre, on ground that dries 8.7 m, and the game's guard let no
+    ship in or out: every trader the business drew for her was refused. She goes by the Grande
+    Porte now (Faden 1793, p. 40, "from the west or Cape Fréhel", the beacon of the Jardin to
+    larboard; White 1835, p. 86, one of the two channels navigable at low water): clear of the
+    land both ways, the least on it between four and seven metres at the datum, the Jardin and
+    Cézembre left on her larboard hand coming in, and her first mark from the sea beyond the
+    captains' offing, where a passage can be shaped for it."""
+    from freesail.world.brains import _plan_of_legs
+    from freesail.world.captains import OFFING_NM, Planner
+    from freesail.world.ports import load_port, port_files
+    from freesail.world.ships import approach_plan, land_crossing
+
+    world = SimpleNamespace(chart=chart, dealings=None)
+    port = load_port(port_files()["st-malo"], chart)
+    way_in = approach_plan(world, port)
+    sea = way_in[0][1]
+    out = _plan_of_legs(Planner(world)._port_track(port, "to_sea"))
+    assert land_crossing(world, sea, way_in[1:]) == ""
+    assert land_crossing(world, port.anchorage.position, out) == ""
+    legs = A._least_depth(chart, sea, way_in[1:]) + A._least_depth(
+        chart, port.anchorage.position, out
+    )
+    assert 4.0 <= min(d for d, _, _ in legs) <= 7.0
+    assert chart.nearest_shore(sea).distance_m > OFFING_NM * 1852.0
+    for name in ("le-grand-jardin", "cezembre"):
+        mark = chart.feature(name).position
+        near = min(
+            (
+                (A.bearing_and_distance(p, mark), course)
+                for p, course in _along([sea] + [leg[1] for leg in way_in[1:] if leg[0] == "to"])
+            ),
+            key=lambda x: x[0][1],
+        )
+        (bearing, off), course = near
+        assert off > 370.0, (name, round(off))  # two cables
+        assert 0.0 < (course - bearing) % 360.0 < 180.0, name  # to larboard, coming in
+
+
+def _along(marks, step_m: float = 50.0):
+    """Every `step_m` along a plan: the place, and her course there."""
+    for a, b in zip(marks, marks[1:], strict=False):
+        course, run = A.bearing_and_distance(a, b)
+        for k in range(int(run // step_m) + 1):
+            yield A.destination(a, course, k * step_m), course
+
+
+class _Raised:
+    """A chart with its ground raised within a box, as a rebuild raises it."""
+
+    def __init__(self, chart, box, by_m):
+        self._chart, self._box, self._by = chart, box, by_m
+
+    def __getattr__(self, name):
+        return getattr(self._chart, name)
+
+    def _by_here(self, p):
+        s, n, w, e = self._box
+        return self._by if s <= p.lat_deg <= n and w <= p.lon_deg <= e else 0.0
+
+    def elevation_at(self, p):
+        e = self._chart.elevation_at(p)
+        return None if e is None else e + self._by_here(p)
+
+    def least_depth_along(self, a, b):
+        """The chart's own reading, piece by piece of ten metres, each less the raise there."""
+        course, run = A.bearing_and_distance(a, b)
+        n = max(1, int(run // 10.0))
+        at = [A.destination(a, course, run * k / n) for k in range(n)] + [b]
+        got = [(self._chart.least_depth_along(p, q), p) for p, q in zip(at, at[1:], strict=False)]
+        read = [(g[0] - self._by_here(p), g[1]) for g, p in got if g is not None]
+        return min(read, key=lambda r: r[0]) if read else None
+
+
+def test_truth_7_1086_a_berth_shut_in_by_its_rivers_mouth_is_found(tmp_path, chart):
+    """(k) The Penfeld's mouth raised by three metres, as this package's step 4 raised it: Brest's
+    mooring is as deep as ever and no other check of the ports says a word; the ship that lies
+    there cannot leave, and this one does. The river as it is, nothing."""
+    folder = _port_file(tmp_path, "brest", lambda d: None)
+    tide = A.T.load_tide()
+    shut, whole = A.Audit(), A.Audit()
+    raised = _Raised(chart, (48.3800, 48.3835, -4.5000, -4.4940), 6.0)
+    A.check_berths(shut, raised, tide, folder)
+    A.check_berths(whole, chart, tide, folder)
+    assert [f.key for f in shut.findings] == ["k-shut:brest:mooring"]
+    assert whole.findings == []
+
+
+def test_truth_7_1086b_a_berth_whose_way_out_goes_round_is_no_finding(tmp_path, chart, monkeypatch):
+    """(k) Santander's way to her outer road, sought by the water alone (her own track taken from
+    the file), goes round outside the first box it is sought in: the box is widened before a berth
+    is said to be shut in, and without that she is a finding."""
+    folder = _port_file(tmp_path, "santander", lambda d: d.pop("tracks"))
+    tide = A.T.load_tide()
+    wide, narrow = A.Audit(), A.Audit()
+    A.check_berths(wide, chart, tide, folder)
+    assert wide.findings == []
+    assert wide.info == ["(k) 1 berths tried for the ship that lies there"]
+    monkeypatch.setattr(A, "BERTH_PAD_MOST_DEG", A.BERTH_PAD_LEAST_DEG)
+    A.check_berths(narrow, chart, tide, folder)
+    assert [f.key for f in narrow.findings] == ["k-shut:santander:anchorage"]

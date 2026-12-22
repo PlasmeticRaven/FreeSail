@@ -9854,7 +9854,21 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         variability=0.0,
         position={"lat_deg": 49.6, "lon_deg": -3.2},
         region="channel-west",
-        ports=["falmouth", "plymouth", "brest", "dartmouth", "weymouth", "st-malo"],
+        # Poole and Portsmouth beside Weymouth and St Malo (package 147, carried fault 184): old,
+        # the last two alone, and St Malo shut by her own track, so that every ship drawn was
+        # Weymouth's; open now, she takes the draw's tries, and no passage from her to Weymouth
+        # is planned round the islands, so that none was drawn at all. That none is drawn from
+        # Weymouth and St Malo alone is carried fault 170's: when it is mended, take the two out
+        ports=[
+            "falmouth",
+            "plymouth",
+            "brest",
+            "dartmouth",
+            "weymouth",
+            "poole",
+            "portsmouth",
+            "st-malo",
+        ],
         nation="britain",
         business="on",
         ship_heading_deg=110.0,
@@ -19245,10 +19259,11 @@ def test_truth_7_562_the_tides_level_by_sea_and_the_four_blocks_that_read_the_el
 def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     """Package 111 (f), reachable: of the ninety ports, the business's way in from the sea
     (`ships.approach_plan`, the land guard `ships.land_crossing`) crosses the grid's land for
-    four and the way out by the track to sea for four: Genoa's, Cartagena's and Oran's, whose
-    harbours the grid's modern moles close, and St Malo's, whose only way over the grid's water
-    is the Décollées along the coast, Faden's passage for small vessels (the lead's rulings of
-    2026-11-13: they stay shut);
+    three and the way out by the track to sea for three: Genoa's, Cartagena's and Oran's, whose
+    harbours the grid's modern moles close (the lead's rulings of 2026-11-13: they stay shut).
+    Old: St Malo's too, held shut because her only way over the grid's water was said to be the
+    Décollées; the grid has the Grande Porte, and her track goes by it (package 147, carried
+    fault 184; 7-1085);
     every other port has a way in and out clear of the land, and every way in but Royan's
     begins with open water in reach. Package 111's step 2b gave 21 ports tracks over the grid's
     water. Old: twenty-four in and twenty-four out (St Malo's, Dartmouth's, Toulon's, Lisbon's
@@ -19260,7 +19275,8 @@ def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     ins = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-in:")}
     outs = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-out:")}
     opens = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-open:")}
-    assert ins == outs == {"genoa", "cartagena", "oran", "st-malo"}  # old: 24 and 24
+    # old: 24 and 24; then these and St Malo
+    assert ins == outs == {"genoa", "cartagena", "oran"}
     assert opens == {"royan"}  # old: {"paimboeuf", "royan"}
     for pid in ("falmouth", "plymouth", "brest", "cadiz", "gibraltar", "bona", "barcelona"):
         assert pid not in ins | outs, pid

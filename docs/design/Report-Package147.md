@@ -5275,3 +5275,107 @@ rate. The open source to try is Shom's atlas of streams (Licence Ouverte 2.0), n
 **Is any single figure the better one, and not only the freer?** I would name none. Only St Mary's differs by enough to
 matter, and I cannot say which is right: the open figure takes the chart's datum there to be the lowest tide, and no
 source read says so.
+
+## Carried fault 184: St Malo's track, and every port's berths joined to the sea (22 December 2026)
+
+A step of its own, after 2b-ii. No tile moves.
+
+### St Malo
+
+Her track ran from the road over Cézembre itself, on ground that dries 8.7 m, so the game's guard let no ship in or
+out: of 127 ports she was the one whose own track crossed the land. The audit's known list held her shut for a reason
+that was wrong: "The only way the grid's water allows is ... the Décollées". It allows the Grande Porte, on this chart
+and on the trunk's before it.
+
+| leg, going out | least depth at the datum |
+|---|---|
+| the road's own mark | 4.1 m |
+| to 48°38.99′N 2°02.93′W | 7.8 m |
+| to 48°39.80′N 2°04.28′W | 6.2 m |
+| to 48°40.37′N 2°06.11′W, the Jardin to starboard | 8.2 m |
+| to 48°41.10′N 2°06.90′W, then the sea at 48°44.50′N 2°11.00′W | 17.0 m |
+
+By Faden 1793, p. 40 (the Grande Porte "from the west or Cape Fréhel", the beacon of the Jardin to larboard coming in)
+and White 1835, p. 86 (with the Petite Porte, one of "the only channels navigable at low water"). The outermost mark
+stands five miles off the land, beyond the captains' offing of three. Her last course out is 322°, the pilot's own
+being 320. Her three entries leave the known list.
+
+**What it does in play.** The middle Channel peopled at the start under eight seeds, St Malo shut and open: 48
+merchantmen, now 44; she has ships of her own in three of the eight. The fall is not the track's. The planner finds no
+way round the Channel Islands from her, or from St Helier today, to the ports north and east of them, so a trader
+drawn for one of those passages is refused and the draw's try is spent. That is carried fault 170 (below).
+
+**No sea-track was added for the gulf.** One was tried, by four marks west of the Minquiers, Guernsey and the Casquets,
+clear of the land by the captains' own offing on every leg. It opens Portsmouth, Weymouth and St Helier to her. But
+the planner takes any track's mark as a stepping stone at any cost in miles, and it sent Dartmouth's ships to Plymouth
+by the Casquets.
+
+### Fault 170, measured further
+
+By `Planner.legs_for` and `ships.land_crossing`, on 3b0bed66's chart: 32 of 88 passages between eight ports of the
+western Channel (Falmouth, Plymouth, Torbay, Dartmouth, Brest, Roscoff, Morlaix, St Mary's) and two places at its edges
+are refused, Torbay to Plymouth and Falmouth to Dartmouth among them; and from St Malo and from St Helier 8 of 10
+each. Also, 83 of the 127 ports have their first mark from the sea within three miles of the land. The planner's test
+of a clear line forgives the offing at her starting point and not at her goal, so no track can be joined to such a port.
+
+### The berths
+
+Nothing asked of a berth whether a ship could leave it. Brest's mooring was a pool in a river that dried round it, and
+was found by a reader. Check (k) of the audit asks it of every port, from the mooring to the anchorage and from the
+anchorage to the outer road: at the highest of the tide, does the best way by water hold the draught of the deepest of
+the game's ships that floats there at the lowest (at a mooring, no more than its file lets in)? No room under her keel
+is asked, so what it finds is a berth no such ship can leave at all.
+
+125 berths are tried, in about 17 seconds. Fifteen are shut in, at fourteen ports:
+
+| port | the berth | the best way holds | the cause |
+|---|---|---|---|
+| Cartagena, Oran | the anchorage | dries 0.2 and 0.5 m | a modern mole; ruled on 13 November: they stay shut |
+| Genoa | the anchorage; the mooring | dries 0.5 m; 0.6 m | the same |
+| Civita Vecchia | the anchorage | dries 0.4 m | modern moles; the tide read there is another sea's |
+| Boulogne, Dunkirk | the mooring | dries 8.5 and 8.9 m | modern port ground over the period's channel |
+| La Rochelle, Morlaix | the mooring | dries 9.1 and 41.7 m | the grid has no channel or river to the town |
+| Barcelona | the mooring | 2.1 m | the modern port over the period's bar, which let in 12 feet |
+| Catania | the mooring | 5.0 m | the grid's sill, or the file's 18 feet too much for the mole |
+| Palermo, Palma | the anchorage | 5.3 and 3.5 m | modern port works |
+| Syracuse | the anchorage | 5.0 m | the grid shoals the Great Harbour's mouth, where Nelson's fleet went in |
+| the Alfaques | the anchorage | 5.5 m | the delta's sands; short by a tenth of a metre |
+
+Each is on the known list with its cause. None is mended here: each wants its period's plan, as 2b-ii's rivers did.
+Dunkirk, La Rochelle, Morlaix and Boulogne are of 2b-ii's kind, and its `ways` would cure them.
+
+The search for the best way (`best_way`, check (j)'s too) now heads for its goal among ways equally deep. The named waters
+hold the same least depths as before.
+
+### The tests
+
+- **7-1085:** St Malo by the Grande Porte: clear both ways, its least depth, the Jardin and Cézembre to larboard coming
+  in, its first mark beyond the offing.
+- **7-1086:** the Penfeld's mouth raised: Brest's mooring is found shut in. **7-1086b:** a way out that goes round is
+  no finding, and is one if the search is not widened.
+- **Changed by design:** the crossing at 3° W (`test_squadrons`, and truth 7-157). Its world had two ports in the middle
+  Channel, Weymouth and St Malo. St Malo was shut, so every ship drawn there was Weymouth's: three. With her open none
+  was drawn, by the planner's refusals. It now has Poole and Portsmouth too, and the region is peopled with four
+  merchantmen and a convoy. That none is drawn from Weymouth and St Malo alone is carried fault 170's; the test says so,
+  and that the two added ports come out when it is mended.
+- **Changed by design:** truth 7-563, the ports the land guard refuses: Genoa, Cartagena and Oran, where it had St Malo
+  too.
+
+**What the crossing test protected, and whether it does still.** Planted in the business's code, on the tree before St Malo
+opened with the test as it was, and on this one with the test as it is:
+
+| the fault planted | before | now |
+|---|---|---|
+| no ship is carried over the edge with the player (what the test is for) | found | found |
+| every ship is carried over, near or far | found | found |
+| the business stays in the region she has left | found | found |
+| the region she enters is not peopled | found | **not found**, when the two ports were first added; found, as the test is now |
+
+*The last was a loss, and I had not seen it.* The test asked only that more ships be drawn than before, and the ordinary
+draw of the hour brings one at the same moment. Before, the fault showed by chance: with nobody drawn, a later line found
+no trader to look at. The test now asks for what the peopling alone brings, a convoy and her escort beside the traders.
+
+Run on this tree, with their slow tests: `test_chart_audit`, `test_chart_waters`, `test_ports`, `test_squadrons`,
+`test_business`, `test_via`, `test_places` and `test_nations`, 197 passed; and the truths of the middle Channel and of
+the audit (7-157, 7-270, 7-274, 7-275, 7-282, 7-283, 7-314, 7-560 to 7-565) with 7-200, the owner's tender, 14 passed. The
+plants above were made on this tree, each found. No shipped day begins in the middle Channel with the business on, so none is moved.
