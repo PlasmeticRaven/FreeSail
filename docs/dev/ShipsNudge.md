@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-21, 23:51 UTC (THE CHART'S TWO LOCKS ARE ON THE TRUNK at 453ba644 (carried fault 161): take the trunk in under the view and keep your own half, the lock on the view's kept blocks. THE CREDITS' HASH 70517db6 has passed its second reading with two commits of the lead's on top and waits only on the cloud. The cloud's queue is the bottleneck tonight. Waiting on you: the xebec named, the follow-up named again, X-9, the keys.) Nudge number: 304.
+Latest note: 2026-12-22, 00:30 UTC (THE XEBEC 81469f95 IS AT THE GATE with two of the lead's readers on her; the sitting stands as ruled. THE CHART: the gate waits on step 2b-ii's gate works, named about 11:00 UTC; for the view's builder, level 2 still has water at the four marks. THE CREDITS: the lead's words corrected (a tide source's terms do not allow reuse; with the owner); two shipped licence notes for the credits' builder before the cut.) Nudge number: 305.
