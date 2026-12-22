@@ -33,7 +33,7 @@ BOOK = 'draft a book "the passage": We made the Lizard at noon; all well.'
 
 def test_truth_7_999_every_class_of_the_game_is_on_the_list_or_left_off_by_name():
     """A class that is neither fails here, whatever games are played, and the failure says what
-    to do. An error and a class of the interface are left off by their kind."""
+    to do. An error is left off by its kind."""
     classes, listed, off = C.game_classes(), set(ADMITTED), C.left_off()
     assert len(classes) > 400
     wanting = C.unruled(listed)
@@ -63,7 +63,7 @@ def test_truth_7_999_every_class_of_the_game_is_on_the_list_or_left_off_by_name(
             "class Lost(Exception):\n    pass\n\n\nclass Quite(Lost):\n    pass",
             None,
         ),
-        ("ui/console.py", "class Lamp:\n    pass", None),
+        ("ui/console.py", "class Lamp:\n    pass", "freesail.ui.console.Lamp"),
     ],
     ids=[
         "the world's",
@@ -76,7 +76,7 @@ def test_truth_7_999_every_class_of_the_game_is_on_the_list_or_left_off_by_name(
 )
 def test_truth_7_999_a_new_class_nobody_ruled_on_is_named(file, line, wanted, tmp_path):
     """A class written into a copy of the game: a plain one is asked after by its name and the
-    line to write, and an error or a class of the interface asks for none."""
+    line to write, whatever its folder, and an error asks for none."""
     import shutil
 
     for part in ("freesail", "tools"):
@@ -444,3 +444,6 @@ def test_truth_7_999_a_refused_checkpoint_is_said_in_the_games_words(monkeypatch
     said = "it holds a thing of a kind a checkpoint may not hold, 'Books'"
     assert report.checkpoint == f"{replay.COULD_NOT_BE_READ} ({said})"
     assert f"could not be copied to try it ({said})" in D.dry_run(w, "weather: a gale")
+    with pytest.raises(replay.CheckpointRefused) as refused:
+        replay.trial_copy(w, raising=True)
+    assert (refused.value.module, refused.value.name) == ("freesail.world.books", "Books")

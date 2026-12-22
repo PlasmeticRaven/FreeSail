@@ -922,15 +922,19 @@ BOUND_METHODS: frozenset[tuple[str, str]] = frozenset(
 
 
 class CheckpointRefused(pickle.UnpicklingError):
-    """A checkpoint that holds what the game's own checkpoints never hold."""
+    """A checkpoint that holds what the game's own checkpoints never hold. Its words are the
+    player's; `module` and `name` say which, for whoever mends it (two classes of the game may
+    have one name)."""
+
+    def __init__(self, module: str, name: str):
+        super().__init__(f"it holds a thing of a kind a checkpoint may not hold, '{name}'")
+        self.module, self.name = module, name
 
 
 def _bound_method(obj: Any, name: str) -> Any:
     cls = type(obj)
     if (f"{cls.__module__}.{cls.__qualname__}", name) not in BOUND_METHODS:
-        raise CheckpointRefused(
-            f"it holds a thing of a kind a checkpoint may not hold, '{cls.__qualname__}.{name}'"
-        )
+        raise CheckpointRefused(cls.__module__, f"{cls.__qualname__}.{name}")
     return getattr(obj, name)
 
 
@@ -940,7 +944,7 @@ class _Unpickler(pickle.Unpickler):
             return _bound_method
         if (module, name) in ADMITTED:
             return super().find_class(module, name)
-        raise CheckpointRefused(f"it holds a thing of a kind a checkpoint may not hold, '{name}'")
+        raise CheckpointRefused(module, name)
 
 
 def checkpoint_bytes(world: World) -> bytes:

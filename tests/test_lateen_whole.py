@@ -937,7 +937,8 @@ def test_the_change_is_built_only_when_a_lateen_is_to_be_shifted(xebec):
         for w in (busy, back)
     )
     assert type(again) is scripts.LateenChange and not change.done
-    assert (again.ids, again.left, again.side) == (change.ids, change.left, change.side)
+    for held in ("ids", "left", "side", "active", "queue"):
+        assert getattr(again, held) == getattr(change, held), held
 
 
 def test_the_reading_and_the_verb_are_named_in_the_going_about_chapter():

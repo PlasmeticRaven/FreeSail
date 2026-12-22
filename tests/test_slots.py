@@ -16,7 +16,7 @@ from freesail.core.slots import fill, slots
 from freesail.core.world import Scenario
 
 ROOT = Path(__file__).resolve().parents[1]
-WALK = "{side.__class__.__name__} {ship.__class__} {side!r} {side:>9} {0} {side[0]}"
+WALK = "{side.__class__.__name__} {ship.__class__} {side!r}"
 
 
 class Told:
@@ -40,7 +40,9 @@ def test_a_slot_is_filled_and_nothing_else_is_read():
     )
     assert told.walked == []
     assert fill("{a}", {"a": "{b}", "b": "no"}) == "{b}"  # a value is not read for slots
-    assert fill(WALK, {"side": "larboard", "ship": told}) == WALK and told.walked == []
+    odd = WALK + " {side:>9} {0} {side[0]} {} {{side} }"
+    assert fill(odd, {"side": "larboard", "ship": told}) == odd.replace("{{side}", "{larboard")
+    assert told.walked == []
 
 
 def _texts(node):

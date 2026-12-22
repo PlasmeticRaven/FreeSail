@@ -36,7 +36,7 @@ drafted, a watch called and the upper masts being sent down were each in no game
 a checkpoint of such a game was refused. So the check begins from the other end.
 `game_classes` reads every class out of the game's source files, and each is on the list,
 or in `LEFT_OFF` by its name with the reason it is in no checkpoint, or left off by its kind
-(`by_kind`: an error, and the interface's own). A class that is none of these fails
+(`by_kind`: an error). A class that is none of these fails
 `tests/test_checkpoint_rulings.py` the day it is written, whatever is played. A class a
 world does hold and no game of the census has shown is put in `HELD`, with where it is
 held, and the tool writes it with the rest.
@@ -560,6 +560,21 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.agents.remote.Desk",
         "freesail.agents.remote.GameClient",
         "freesail.agents.remote.Seat",
+        "freesail.ui.console.Console",
+        "freesail.ui.console.Console.run_interactive.<locals>.OrdersCompleter",
+        "freesail.ui.console.Pace",
+        "freesail.ui.guard.Guard",
+        "freesail.ui.guard.PageGuard",
+        "freesail.ui.harbour.Door",
+        "freesail.ui.harbour.Harbour",
+        "freesail.ui.harbour._Job",
+        "freesail.ui.harbour._Job.__init__.<locals>.Accounting",
+        "freesail.ui.harbour._Job.__init__.<locals>.Basic",
+        "freesail.ui.harbour._Job.__init__.<locals>.Extended",
+        "freesail.ui.painter.Chromium",
+        "freesail.ui.painter.Painter",
+        "freesail.ui.places.Places",
+        "freesail.ui.server.Driver",
     ),
     "a picture on its way to a station: the save keeps a note of it and not the thing": (
         "freesail.agents.pictures.Painter",
@@ -651,10 +666,10 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
 }
 
 
-# Left off by their kind, with no row each: why, and which. A class of either kind that a world
-# does come to hold is refused at the load by its name, as any other is, until it is in `HELD`.
+# Left off by its kind, with no row each. An error that a world does come to hold is refused at
+# the load by its name, as any other class is, until it is in `HELD`. No place is ruled whole:
+# `agents.tripwires` would have been, in one line, and its one class is held.
 RAISED = "an error: raised and caught, never kept"
-INTERFACE = "the interface's own (`freesail/ui`): about the world and in none"
 
 
 def game_classes() -> set[tuple[str, str]]:
@@ -662,7 +677,9 @@ def game_classes() -> set[tuple[str, str]]:
     every file under `freesail/`: a class inside a class too, and one under an `if` or a
     `try`; one made inside a function has `<locals>` in its name, as the language names it. No
     pickle can name such a one, and a world that held it would have no checkpoint and no trial
-    copy, with nothing said: it is ruled on like any other."""
+    copy, with nothing said: it is ruled on like any other. One made by a call
+    (`type(...)`, `namedtuple(...)`) is not read here: at a module's top the import test of
+    truth 7-999 finds it, and inside a function nothing does. Write a class as a class."""
     out: set[tuple[str, str]] = set()
 
     def read(body: list[Any], module: str, within: str) -> None:
@@ -695,14 +712,12 @@ def named(dotted: str) -> tuple[str, str]:
 
 
 def by_kind(classes: set[tuple[str, str]]) -> dict[tuple[str, str], str]:
-    """Those of `classes` left off by their kind, each with the reason."""
+    """Those of `classes` left off by their kind (an error), each with the reason."""
     import importlib
 
     out: dict[tuple[str, str], str] = {}
     for module, name in classes:
-        if module.startswith("freesail.ui.") or module == "freesail.ui":
-            out[(module, name)] = INTERFACE
-        elif "<locals>" not in name and not module.endswith("__main__"):
+        if "<locals>" not in name and not module.endswith("__main__"):
             thing: Any = importlib.import_module(module)
             for part in name.split("."):
                 thing = getattr(thing, part, None)
