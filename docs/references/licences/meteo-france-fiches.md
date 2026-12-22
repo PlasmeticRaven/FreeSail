@@ -33,9 +33,9 @@ text is in `licence-ouverte-2.0.md`: it allows reuse where the source and the da
 update are named.
 
 **They contradict each other.** The first forbids what the second allows, and the copy of the sheet
-published under the second still carries the first at its foot. No leave has been asked of
-Météo-France. The owner's word, 2026-12-22: "For meteo-france's figures, we keep them, and state the
-contradiction with the credit."
+published under the second still carries the first at its foot. No leave of Météo-France's is
+recorded here. The owner's word, 2026-12-22: "For meteo-france's figures, we keep them, and state
+the contradiction with the credit."
 
 **The dates.** 6 June 2025 is the date of the edition the figures are from. 6 December 2026 is the
 date of the record's last update when it was read, and of the edition it then held. That edition
