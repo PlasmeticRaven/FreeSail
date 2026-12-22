@@ -100,7 +100,7 @@ Mr Pascoe's model is seated and given Mr Pearce's note. The game is saved, and l
 
 - Four loads in a row, with the officer's station and the master's handed on between them: right in this build's form and by the acts.
 - The note in flight, left and not yet handed on: given by the checkpoint, by transcripts and by the acts, where the station had not been handed on before. Where it had, M6.
-- Random games, five, loaded after every step by the checkpoint alone and by transcripts alone: every one the same as play. By the acts, four were loaded so, and one went wrong, by M6.
+- Random games, five, loaded after every step by the checkpoint alone and by transcripts alone: every one the same as play. By the acts, the same five: four right, and one wrong, by M6.
 - A save from before this commit: by its acts, right. From a trunk checkpoint, M5.
 - I first made "older" saves by stripping `whose` from games played under the new rule, and those went wrong. No build can write such a save, so I do not count them.
 
