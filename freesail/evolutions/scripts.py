@@ -10816,6 +10816,11 @@ LIES_ASTERN_KN = 0.5
 
 
 CLOSE_HAULED_FILLS_HER = ": 'trim for close hauled' and then 'full and by' fill her"
+# The same two orders where they serve on some roads and not on others, and are not promised: a
+# fore-and-after with yards on her foremost mast alone (`_serves_her_astern`).
+CLOSE_HAULED_MAY_FILL_HER = (
+    ": 'trim for close hauled' and then 'full and by' may fill her, but are not sure to"
+)
 
 # A tartane's jib is eased as it was set, and not trimmed to the wind, with its sheet so far off her
 # keel (degrees). Read at the second she is told, 49 roads in 22 to 37 knots: 58 to 60 on
@@ -10837,9 +10842,12 @@ def _serves_her_astern(ship: Ship) -> str:
       they filled as it went up. A fore-and-after with yards on her foremost mast alone (the
       schooners, the cutter) is boxed off as her sails go up; caught with no work on them in hand,
       the wind come ahead, `trim for close hauled` and `full and by` served on 123 roads of 140
-      and `box her off` on 96;
+      and `box her off` on 96. In 6 to 10 knots they served on 75 of 97 and `box her off` on 66,
+      and no order tried was sure, so they are named as orders that may fill her;
     - whole lateens and a yard to throw her head off (the tartanes' topsail, the polacres), on a
-      course: `wear ship`; the tartanes with their jib's sheet still eased as they made sail
+      course: `wear ship`, and so by her rig with every lateen in and a square sail set, where the
+      polacres made a knot and a half by it on 63 roads of 64 and by `box her off` on 40; the
+      tartanes with their jib's sheet still eased as they made sail
       (`JIB_EASED_DEG`), `trim sails`. With her plain sail trimmed and the wind come ahead `wear
       ship` served them on 13 roads of 13 and `trim sails` on 9; caught making sail in 27 and 32
       knots, on 7 of 17 and on all;
@@ -10857,11 +10865,13 @@ def _serves_her_astern(ship: Ship) -> str:
         )
         if not boxes or full_and_by:
             return ""
+        if has_whole_lateen(ship):
+            return WEAR_FILLS_HER
         runner = ship.extra.get("evolutions")
         at_sails = any(i.subject_id in ship.sails for i in getattr(runner, "instances", None) or ())
         if at_sails or head_and_after_yards(ship)[1]:
             return ": 'box her off' fills her"
-        return CLOSE_HAULED_FILLS_HER
+        return CLOSE_HAULED_MAY_FILL_HER
     if not all_lateen(ship):
         return ": 'trim sails' fills her" if full_and_by else WEAR_FILLS_HER
     out = out_of_irons(ship)
