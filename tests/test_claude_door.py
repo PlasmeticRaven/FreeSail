@@ -1493,7 +1493,8 @@ def test_the_programs_error_output_is_on_a_pipe_of_its_own_and_is_not_shown(star
     assert s.admitted.is_set()
     (told,) = [x for x in lines if "on its error output" in x]
     assert told.startswith("The program wrote 43 lines on its error output that the harbour")
-    assert lines.index(told) < len(lines) - 1  # told before the closing line
+    (closing,) = [x for x in lines if "has ended (exit code" in x]
+    assert lines.index(told) < lines.index(closing)  # told before the closing line
     assert told.endswith("; they name the door's own --permission-prompts.")
     assert all("MARKED" not in x for x in lines)
     assert not any(x.startswith("== The seat is refused") for x in lines)
