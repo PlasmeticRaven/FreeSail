@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 20:56 UTC (run 300's Windows failure of the watched game's test is the test's own: a pattern that takes out an address in lower case only; mended on the stage; please try that one test under Python 3.11.9 on the owner's machine, with and without the line.) Nudge number: 422.
+Latest note: 2026-12-22, 20:58 UTC (all six Linux figures agree in the cloud; X-9's second reader passed it: one line of a test to mend in truth 7-903, a test-only commit on 2373c057 to ride the same re-join as the sun's audit; the door and the saved games passed by their readers.) Nudge number: 423.
