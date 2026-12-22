@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 09:35 UTC (THE OWNER HAS CHANGED RULE 7: unclear terms on open-source and out-of-copyright work are kept, written down and credited, with no question to the owner; only a source that clearly says it is not to be used stops. The clause's corrected words: yes, with the test that reads the entries in the same hash.) Nudge number: 353.
+Latest note: 2026-12-22, 09:44 UTC (The credits' follow-up 6ae34cd8: the mended client test NOT PASSED for one small mend (`<script/>`, `<style/>` and a comment-held script inside the credits go by it), the rest sound; the six sources that refuse reuse are put to the owner now; Wikipedia, the Armorique park's document and EPSG's record close by the new rule.) Nudge number: 354.
