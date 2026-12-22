@@ -763,20 +763,20 @@ def holds_her_to(ship: Ship) -> set[str]:
 
 
 def her_last_forward(ship: Ship, staying: list[Sail]) -> set[str]:
-    """The sail she bears away under, while any sail abaft it stands: `reduce sail` takes it in at
-    no step, and its refusal names no order that would (the lead's nudges 306 and 307, for every
-    rig). Of the sails that will stand when the work in hand is done (`staying`), the only one that
-    bears her head off (`scripts.bears_her_off`), or none with two. Her head sails are not counted:
-    they help her off and do not bear her off with canvas abaft, so that one of them set does not
-    free the sail on her foremost mast. Nor are her storm staysails, forward or aft: they are the
-    canvas the list leads her to, and are left her whatever else comes in. Lying to, she is not to
-    bear away (`holds_her_to`). Before, the xebec was left under her mizen lateen alone, going
-    astern for good with nothing said, and the polacres, their fore lateens in, going astern from
-    30 kn; and from 40 kn with her fore storm staysail set, in gusts, under her course and
-    topsails, up to two knots astern (the ship session's finding on this rule as first built). With
-    no such sail standing it is the lowest of her head sails: the polacre in 32 kn, her fore lateen
-    in and her jib taken in by the second `reduce sail`, went astern (the second reading's must
-    1)."""
+    """The lead's rule, for every rig (nudges 306, 307 and 315): `reduce sail` never takes in the
+    sail a ship bears away under while any working sail abaft it stands; under storm canvas alone
+    she has reached her end. Nor does its refusal name an order that would. Of the sails that will
+    stand when the work in hand is done (`staying`), the only one that bears her head off
+    (`scripts.bears_her_off`), or none with two. Her head sails are not counted: they help her off
+    and do not bear her off with canvas abaft, so that one of them set does not free the sail on her
+    foremost mast. Nor are her storm staysails, forward or aft: they are the canvas the list leads
+    her to, and are left her whatever else comes in. Lying to, she is not to bear away
+    (`holds_her_to`). Before, the xebec was left under her mizen lateen alone, going astern for good
+    with nothing said, and the polacres, their fore lateens in, going astern from 30 kn; and from 40
+    kn with her fore storm staysail set, in gusts, under her course and topsails, up to two knots
+    astern (the ship session's finding on this rule as first built). With no such sail standing it
+    is the lowest of her head sails: the polacre in 32 kn, her fore lateen in and her jib taken in
+    by the second `reduce sail`, went astern (the second reading's must 1)."""
     from freesail.evolutions.scripts import bears_her_off  # local import to avoid a cycle
 
     if "hove_to" in ship.extra:

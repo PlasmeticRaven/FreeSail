@@ -4705,6 +4705,23 @@ def come_round_way_out(ship: Ship, short_up: bool, closer: bool, aback: bool = F
 LATEEN_NO_TRY = (
     "Her lateens would drive her on under the topsail; 'heave to' is her way of lying to."
 )
+
+
+def lateen_no_try_words(ship: Ship) -> str:
+    """`lie a-try` refused an all-lateen hull: her heave-to named (`LATEEN_NO_TRY`), or, where that
+    would be refused as she stands, its refusal, which says what she wants and names what serves
+    (`scud_instead`). The tartanes with their topsail and jib in, in 36 kn going astern, were told
+    `heave to`, and it was refused (the lead's nudge 306: every order a refusal names serves)."""
+    runner = ship.extra.get("evolutions")
+    if not hasattr(runner, "refusal"):
+        return LATEEN_NO_TRY
+    refused = runner.refusal(ship, "heave_to", "ship", now=True)
+    if not refused:
+        return LATEEN_NO_TRY
+    refused = refused[:1].lower() + refused[1:]
+    return f"Her lateens would drive her on, and she cannot heave to: {refused}"
+
+
 # with her head in the wind and no headway, `box her off` pays it off (`lateen_wear_given_up`;
 # filled away and come up head to wind, `lateen_astray`)
 LATEEN_BOX_OFF = "'Box her off' pays her head off and fills her"
@@ -4721,10 +4738,15 @@ LATEEN_NO_HEAD_YARDS = f"{NO_HEAD_YARDS} Taken aback, 'wear ship' fills her."
 
 def no_head_yards_words(ship: Ship) -> str:
     """The refusal of `box her off` to a ship with no head yards: with whole lateens, the order that
-    fills her named (`LATEEN_NO_HEAD_YARDS`); else the words as before."""
-    if any(is_whole_lateen(sl) for sl in ship.sails.values()):
+    fills her named (`LATEEN_NO_HEAD_YARDS`), or, her fore lateen in and sail standing abaft it,
+    what lets her pay off, since `wear ship` does not always fill her so (`out_of_irons`); else the
+    words as before."""
+    if not any(is_whole_lateen(sl) for sl in ship.sails.values()):
+        return NO_HEAD_YARDS
+    out = out_of_irons(ship)[2:]
+    if not out.startswith("'take in"):
         return LATEEN_NO_HEAD_YARDS
-    return NO_HEAD_YARDS
+    return f"{NO_HEAD_YARDS} {_opening(out)}."
 
 
 def _opening(out: str) -> str:
@@ -10933,7 +10955,9 @@ class LieATryScript(Script):
             # With none set, read from her rig since fault 79 (`lateens_unset`), the lateens to
             # set are named with it: under her topsail alone she was said "Lying a-try" running
             # 110 to 132 degrees off at up to 4.7 knots
-            return lateens_unset_refusal(self.ship, "then 'heave to'") or LATEEN_NO_TRY
+            return lateens_unset_refusal(self.ship, "then 'heave to'") or lateen_no_try_words(
+                self.ship
+            )
         if not any(s.is_set for s in self.topsails):
             # close-reefed where it has the bands to be (package 90, A5: the smack's topsail,
             # a topsail by its level now, has none)

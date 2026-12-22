@@ -999,21 +999,26 @@ def test_a_jib_alone_forward_is_left_on_her_while_sail_abaft_stands():
     assert storm_staysail.is_set and world.ship.sails["main.topsail"].is_set
 
 
-@pytest.mark.parametrize("kn", [36.0, 40.0, 45.0], ids=lambda k: f"{k:.0f}kn")
-def test_the_refused_heave_to_names_what_puts_her_before_the_wind(kn):
+@pytest.mark.parametrize(
+    ("order", "kn"),
+    [("heave to", 36.0), ("heave to", 40.0), ("heave to", 45.0), ("lie a-try", 36.0)],
+    ids=lambda v: v if isinstance(v, str) else f"{v:.0f}",
+)
+def test_the_refused_heave_to_names_what_puts_her_before_the_wind(order, kn):
     """The tartane under her main lateen and her mizen, `heave to` refused as the gale comes on:
     what it names, given next, has her before the wind. Old: "'scud' runs her before the wind
     instead", and given with a knot or two of way on her it ended with her 65 to 70 degrees off and
-    going astern, naming nothing."""
+    going astern, naming nothing. `lie a-try` was refused with "'heave to' is her way of lying to",
+    which was refused in its turn."""
     world = _after_sail_first("tartane", "take in the jib", "take in the topsail", kn=kn)
-    refused = world.submit("heave to")
+    refused = world.submit(order)
     assert refused.kind == "order.rejected"
     tail = refused.text.partition("; ")[2]
     orders = re.findall(r"'([^']+)'", tail)
     assert orders[-1] == "scud", refused.text
-    for order in orders:
-        assert world.submit(order).kind == "order.accepted", order
-        world.run(300 if order != "scud" else 700)
+    for given in orders:
+        assert world.submit(given).kind == "order.accepted", given
+        world.run(300 if given != "scud" else 700)
     off, way = _off_and_way(world)
     assert off > 150.0 and way > 3.0, (off, way, refused.text)
 
@@ -1116,22 +1121,30 @@ def test_a_lateen_ship_going_astern_is_told_what_serves(name, kn, taken, order):
     assert _off_and_way(world)[0] > 150.0, text
 
 
-@pytest.mark.parametrize("order", ["heave to", "lie a-try"])
+@pytest.mark.parametrize("order", ["heave to", "lie a-try", "box her off"])
 def test_the_xebec_under_after_sail_refused_is_told_what_lets_her_scud(order, tmp_path):
-    """The xebec's shape in 36 knots, her fore lateen in: refused `heave to` or `lie a-try`, she is
-    told her mizen and her main are to come in and then `scud`, and they serve. Old: "'scud' runs
-    her before the wind instead", which left her 39 degrees off, going astern. With her fore lateen
-    standing `scud` alone is named, as before."""
+    """The xebec's shape in 36 knots, her fore lateen in: refused `heave to`, `lie a-try` or `box
+    her off`, she is told her mizen and her main are to come in and then `scud`, and they serve.
+    Old: "'scud' runs her before the wind instead", which left her 39 degrees off, going astern, and
+    "'wear ship' fills her", which it does not always under after sail alone. With her fore lateen
+    standing `scud` alone is named, or `wear ship`, as before."""
     from tests.test_lateen_gale import xebec_shape_doc
 
     world = _under_plain_sail(write_ship(xebec_shape_doc(), tmp_path, "xebec-shape"))
     _blow(world, 36.0)
-    assert world.submit(order).text.endswith("; 'scud' runs her before the wind instead.")
+    before = "Taken aback, 'wear ship' fills her."
+    if order != "box her off":
+        before = "; 'scud' runs her before the wind instead."
+    assert world.submit(order).text.endswith(before)
     world.submit("take in the fore lateen")
     _worked(world)
     refused = world.submit(order).text
-    named = re.findall(r"'([^']+)'", refused.partition("; ")[2])
-    assert named == ["take in the mizzen lateen", "take in the main lateen", "scud"], refused
+    named = re.findall(r"'([^']+)'", refused.partition("): ")[2])
+    assert [n.lower() for n in named] == [
+        "take in the mizzen lateen",
+        "take in the main lateen",
+        "scud",
+    ], refused
     for given in named:
         assert world.submit(given).kind == "order.accepted", given
         world.run(300 if given != "scud" else 700)

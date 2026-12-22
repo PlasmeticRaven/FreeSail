@@ -47605,7 +47605,7 @@ The reader's finding 3, met in a long day. The station gale's digest moves (abov
 The follow-up's hash `c8934de7` was read by the lead's reader and sent back with two musts. Both are of the polacres in a gale, and both had a wider cause than the polacres. The code is in `freesail/orders/storm.py`, `freesail/evolutions/scripts.py` (`_sail_named`, `may_scud`, `lets_her_pay_off`, `out_of_irons`), `freesail/evolutions/runner.py` (`Runner.refusal`, `now`) and `freesail/orders/sweeps.py`; the truths are in `tests/test_shorten_sail_refusal.py`.
 
 ### The sail she bears away under is the last to come in (nudges 306 and 307)
-**The rule, the lead's:** `reduce sail` never takes in the sail a ship bears away under while any sail abaft it stands. It replaces nudge 182's order by size, "her largest whole lateen, then the next", which was ruled and never sailed to its end.
+**The rule, the lead's, in full (nudges 307 and 315):** *`reduce sail` never takes in the sail a ship bears away under while any working sail abaft it stands; under storm canvas alone she has reached her end.* It replaces nudge 182's order by size, "her largest whole lateen, then the next", which was ruled and never sailed to its end.
 
 **What was wrong,** on the words' hash and on the trunk's rule alike. With her last sail abaft the turn of her hull, a ship comes up and goes astern, and `scud` could not bear her up, though it said "Scudding before it" when its ten minutes ran out. Seed 7, steady wind, close-hauled under plain sail, all hands, `reduce sail` every so often and then each order the refusal names; how far off the wind she lies and her way when the work is done and five minutes have gone:
 
@@ -47665,7 +47665,12 @@ The merchant xebec and the polacre of war went the same way. Old, the first lay 
 
 **Where the gale splits her fore lateen before the first order, she goes astern under either rule,** for 109 to 659 seconds: there is no sail left to keep. She is told "Foresail split ..." and "Her sails aback; she had no way on to lose.", and `scud` given then runs her 163° to 166° off at 9 to 10 knots.
 
-(This measure is running; it is put here when it is done.)
+**The xebecs and the polacres, 20 to 45 knots by fives, gusts of 0.3, seeds 1, 3 and 5 on the starboard tack and 2, 4 and 6 on the larboard:** 144 roads, her way read each second through every order and for five minutes after it.
+- **The merchant xebec** never goes astern: her least way is 0.8 knots ahead.
+- **The xebec** does on one seed of the six (3), in the first order, from 25 knots: the gale takes her aback before her main lateen is in. Given no order she lies aback there for 479 to 642 of the 700 seconds; `reduce sail` has her sailing again in 50 to 206.
+- **The polacres** do at bare poles, once the fore lateen, the last sail of all, has been taken in as named: 16 to 55 seconds at 0.7 knots or less. They do too where the gale split the fore lateen before the first order, on four roads in 45 knots, for 266 to 782 seconds. Every other road has none.
+- `scud` given at the end of each of the 144 was taken, and had her 152° to 175° off at 3.6 knots or more in fifteen minutes.
+- Greatest heel in a gust, before she is shortened: the xebecs 51°, the polacre 37°, the polacre of war 47°.
 
 **The tartanes: her mizen in before her jib** (`storm.mizen_lateen_first`, `mizen_before_head_sail`). Her great lateen stands near the middle of her, and it is her jib that keeps her head off against her mizen. `reduce sail` hauled the jib down as loaded, or shifted it for her storm jib, with the mizen standing whole. In a steady wind she bore it; in gusts she came up, was taken aback, and lay so for up to 14 minutes. Given no order in the same gale she never went astern.
 - **Now** the order that takes in her jib, or shifts it, takes in her mizen first of all, before the topsail's reef, so that no hands are waited for. Where her jib is not to come in, the refusal names `take in the mizen` before `reef the mainsail`. Not while she lies to or is coming to.
@@ -47704,7 +47709,7 @@ The merchant xebec and the polacre of war went the same way. Old, the first lay 
 | sixty-four, 5 | 311, then 497 | 204, then 466 | 87, then **0** |
 
 - **No ship is worse off than before.**
-- **The third column is the letter of the rule,** a storm staysail aft counted as a sail abaft: the fore topsail is then never taken in while the main or mizen storm staysail stands, and nine square-rigged ships end their road under it, close reefed, in 45 knots. It is better sailing for the four there that yaw astern under their storm staysails alone, and heels the nine up to 12° more in a gust. It was not taken: `test_on_every_file_over_the_storm_line_the_words_lead_her_to_the_end` holds that the words lead every ship to her storm canvas, and that is not given up here.
+- **The third column is the letter of the rule,** a storm staysail aft counted as a sail abaft: the fore topsail is then never taken in while the main or mizen storm staysail stands, and nine square-rigged ships end their road under it, close reefed, in 45 knots. It is better sailing for the four there that yaw astern under their storm staysails alone, and heels the nine up to 12° more in a gust. It was not taken, and the lead has ruled so (nudge 315): under storm canvas alone she has reached her end, which is what a player expects of the last step, and `test_on_every_file_over_the_storm_line_the_words_lead_her_to_the_end` holds it. That those four would lie better with the fore topsail kept is a finding.
 
 ### `scud`, the wear's end, and "box her off!"
 - **`scud`'s last line reads her head and her way** (carried fault 180). "Scudding before it, ..." is said only with the wind on her quarter (135° or more) and no sternway. At ten minutes without that it is "Could not bear up: she has not paid off, and lies 71° off the wind, going astern; 'take in the mizzen lateen' lets her pay off, then 'scud'.", the orders named by the sails that hold her up. It was every rig's: the hermaphrodite brig was told it going astern.
@@ -47765,7 +47770,7 @@ Twenty-one files: the nineteen of the trunk that are no boat, and the xebec's tw
 
 | Ship | Old | How long | New, at the same place |
 |---|---|---|---|
-| polacre | the list's words, her lateens, main course and topsail standing | 40 minutes and more | (This measure is running; it is put here when it is done.) |
+| polacre | the list's words, her lateens, main course and topsail standing | 40 minutes and more | "she stands under the storm staysail, the foresail, the mainsail and the main topsail close reefed; 'reef the foresail' reefs it" (her mizen is in; running, her mizen topsail still stands and is named too) |
 | polacre of war | the same | 37 minutes (till her jib was loaded and came in); running, 40 and more | the same |
 | cutter | the list's words while her storm jib was shifted | 7 minutes | "she stands under the foresail, the mainsail and the topsail close reefed; the work given on the storm jib is in hand; 'reef the mainsail' reefs it" |
 | tartane | the same | 9 minutes | "she stands under the mainsail and the topsail close reefed; the work given on the storm jib is in hand; 'reef the mainsail' reefs it" |
