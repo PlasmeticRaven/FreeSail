@@ -1332,7 +1332,12 @@ def test_the_session_stopped_leaves_nothing_its_program_started_running(started,
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
         listener.settimeout(LINE_WAIT_S)
-        monkeypatch.setenv("FREESAIL_TEST_CHILD", HOLDING.format(port=listener.getsockname()[1]))
+        # the child does not leave at the stop's ask (as a tool that has work to finish
+        # would not), so that it is surely still there when the grace has run out: the
+        # account's words then do not hang on how fast a machine ends a process (on a slow
+        # runner the plain child had gone of itself, and the account truthfully said so)
+        stays = "import signal; signal.signal(signal.SIGINT, signal.SIG_IGN); " + HOLDING
+        monkeypatch.setenv("FREESAIL_TEST_CHILD", stays.format(port=listener.getsockname()[1]))
         s = started([first_report(), CHILD])
         r = s.start()
         assert r.status_code == 200, r.text
