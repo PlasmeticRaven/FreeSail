@@ -19,7 +19,7 @@ from freesail import units
 from freesail.evolutions import EVOLUTIONS, Runner, expr, part_name, registry, weather_factor
 from freesail.physics.wind import Wind, WindParams
 from freesail.ship.loader import load_ship
-from freesail.ship.parts import HelmMode, LineState, Part, SailState
+from freesail.ship.parts import HelmMode, LineState, SailState
 from freesail.ship.stub import OrderError
 
 FRIGATE = "data/ships/frigate-36.yaml"
@@ -226,7 +226,7 @@ def test_nominal_durations_are_realistic():
 # ---------------------------------------------------------------------------
 
 
-class _Thing(Part):  # an expression touches a ship's parts alone
+class _Thing:
     def __init__(self):
         self.state = SailState.FURLED
         self.reefs = 1

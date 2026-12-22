@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -527,7 +528,21 @@ def test_every_new_sail_loads_bends_sets_and_takes_in(path):
     for sid in new:
         sail = ship.sails[sid]
         assert sail.state is SailState.UNBENT and sail.canvas_no is not None
-        with pytest.raises(OrderError, match="is unbent; there is no sail on the yard"):
+        # a sail with its working sail bent in its place (the file's `in_place_of`) is refused
+        # naming the shift that serves, in her own names, word for word (the lead's nudge 290:
+        # `verbs._bent_in_its_place`); old, as every other, "... is unbent; there is no sail on
+        # the yard. Bend one first", where `bend` is refused. Read from the file alone, not from
+        # the code that says it (the follow-up's own reader: the first pin took its words from
+        # `storm.in_place_spares` and matched the names with wildcards)
+        below = "is unbent; there is no sail on the yard"
+        place = ship.sails[sail.in_place_of] if sail.in_place_of else None
+        if place is not None and place.state is not SailState.UNBENT:
+            spare, large = runner_name(ship, sid), runner_name(ship, place.id)
+            below = re.escape(
+                f"{spare} is unbent, in the sail room, with the {large} bent in its place; "
+                f"'shift the {large} for the {spare}' shifts it"
+            )
+        with pytest.raises(OrderError, match=below):
             orders.handle(ship, f"set the {runner_name(ship, sid)}")
         bend_in_place(runner, ship, wind, sid)
         if sail.cls == "studding":

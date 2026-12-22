@@ -783,15 +783,13 @@ class Driver:
             )
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            p, alone = replay_mod.save_and_say(self.world, target)
+            p = replay_mod.save_to_file(self.world, target)
         except OSError as e:
-            why = str(e.strerror or e)
             return self.world.record_driver(
                 "routine",
                 "driver.refused",
-                f"Could not write {shown_place(target)}.",
-                # why, beside the line and not in it (below)
-                data={"path": path, "alone": f"{why[:1].upper()}{why[1:]}."},
+                f"Could not write {shown_place(target)}: {e.strerror or e}.",
+                data={"path": path},
             )
         # the digest of the log the save holds (this line comes after it), so a replay of
         # the file can be checked against it (spec M4 §21)
@@ -800,10 +798,7 @@ class Driver:
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
             f"{self.world.log.digest()[:16]}.",
-            # what the page adds to the line for the player: the line itself is in the ship's
-            # log, and wakes the stations aboard
-            data={"path": str(p), "tick": self.world.clock.tick}
-            | ({"alone": alone} if alone else {}),
+            data={"path": str(p), "tick": self.world.clock.tick},
         )
         self._mark_kept("saved")
         return said

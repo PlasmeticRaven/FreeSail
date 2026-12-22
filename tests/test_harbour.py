@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -576,24 +577,41 @@ def test_a_region_s_demonstration_says_so_where_a_player_picks_and_no_other_scen
     a player picks, each in the words that are true of it. The begin panel's list shows
     the shelf, the name and, of the one chosen, its line; the scenario maker's shows the shelf
     and the name alone: so the mark is on both the shelf and the line. What is held is that the
-    three agree, both ways, over every scenario of the game, whichever is marked."""
+    three agree, both ways, over every scenario of the game; and that the marked are those whose
+    heads say "not a gate's", as each region's scenario has said since it was made. So one with no
+    mark anywhere fails, and so does a finished one with all three marks. (A new region's scenario
+    whose head leaves those words out would still pass unmarked.) That she may not arrive is said
+    of all but those whose head names the truth that sails her to her end, and that truth is one
+    that loads her."""
     from freesail.ui.harbour import Harbour
 
-    words = "not a finished scenario: left to her own orders, she may not arrive."
+    truths = (ROOT / "tests" / "test_known_truths.py").read_text(encoding="utf-8")
     # what a head says it is a demonstration of, beside what its line says it was made to show
     shows = {
         "THE REGION": "the region",
         "A PASSAGE ACROSS THE REGIONS": "a passage across the regions",
     }
     marked: dict[str, str] = {}  # each marked scenario, with the words its line ends in
+    no_gates: set[str] = set()
     for path in SCENARIOS.glob("*.yaml"):
         head = path.read_text(encoding="utf-8").split("\nname:")[0]
         said = " ".join(line.lstrip("#").strip() for line in head.splitlines())
+        if "not a gate's" in said:
+            no_gates.add(path.stem)
         if "demonstration of" in said.lower():
             of = said.removeprefix("A DEMONSTRATION OF ").split(",")[0]
+            words = "not a finished scenario: left to her own orders, she may not arrive."
+            if held := re.search(
+                r"held by truth (\d+)-(\d+) \(tests/test_known_truths\.py\)", said
+            ):
+                words = "not a finished scenario."
+                test = truths.split(f"\ndef test_truth_{held[1]}_{held[2]}_")[1:]
+                sails = [t.split("\ndef ")[0] for t in test]
+                assert any(f'"{path.name}"' in t and "ship.aground" in t for t in sails), path.stem
             assert of in shows and said.startswith(f"A DEMONSTRATION OF {of}, {words}"), path.stem
             marked[path.stem] = f"Made to show {shows[of]}, {words}"
     assert marked
+    assert set(marked) == no_gates
     shelves = {s["id"]: s for s in Harbour.shelves(None)}
     assert set(marked) == {s["file"] for s in shelves["demonstrations"]["scenarios"]}
     assert shelves["demonstrations"]["title"] == "Demonstrations"
