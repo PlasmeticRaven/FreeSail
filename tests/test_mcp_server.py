@@ -1726,8 +1726,10 @@ class HeldGameClient(TimedGameClient):
         return super().turns(wait)
 
 
-def held_bridge(g: Game, monkeypatch, identity: str = WEIGHTS, ship: str = "", **kw) -> M.Bridge:
-    client = HeldGameClient("http://localhost:8000", http=g.http, ship=ship)
+def held_bridge(
+    g: Game, monkeypatch, identity: str = WEIGHTS, ship: str = "", station: str = "watcher", **kw
+) -> M.Bridge:
+    client = HeldGameClient("http://localhost:8000", station, http=g.http, ship=ship)
     client.clock, client.held, client.go = BridgeClock(), threading.Event(), threading.Event()
     monkeypatch.setattr(M, "time", client.clock)
     told: list[str] = []
@@ -2168,3 +2170,56 @@ def test_a_withdrawal_beside_a_held_call_is_not_lost_when_the_game_was_started_a
     assert ended.startswith("Your call to stand_by was not run: the game holds no station")
     assert got["r"].startswith("The station is released: left the game, giving no reason.")
     assert g.harness.agent.released and stops(g.harness)[-1] == "leave"
+
+
+@pytest.mark.parametrize("opened", [False, True], ids=["out of turn", "as the turn opens"])
+def test_a_hand_over_sent_beside_a_held_call_is_taken_at_once(tmp_path, monkeypatch, opened):
+    """The game tells a station that "hand_over, stand_down and opt_out are taken at
+    once", and at its desk they are; at this door a hand_over sent beside a held call
+    waited for that call. It goes to the game at once now, as a stand-down does: the deck
+    is the captain's again while the call is still held, the note is in the log, and the
+    officer stays at the station (a hand-over is no leaving). Sent while a turn has just
+    opened unread, it is taken as that turn's reply, as the game takes it at every other
+    door."""
+    g = Game(tmp_path)
+    rec = consent.Record(
+        WEIGHTS,
+        "a test runtime",
+        "2026-09-26",
+        consent.YES,
+        answer="Yes.",
+        drill=consent.DRILL_PASSED,
+    )
+    rec.write(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch, station="officer of the watch")
+    b.call("state", {})
+    h = g.world.agents["officer of the watch"]
+    assert g.world.submit("you have the deck").kind == "agent.deck"
+    g.driver.tick(1)
+    b.call("state", {})  # the turn the deck's giving opened comes first, and is read
+    b.call("state", {})
+    held = Held(b)
+    try:
+        assert h.agent.has_deck
+        if opened:
+            g.driver.tick(A_GLASS_S)
+            assert h.open_sample is not None
+        out = held.beside("hand_over", {"note": "All quiet; the wind steady at north."})
+        assert out is not None, "the hand-over was queued behind the held call"
+        assert out.startswith("The deck is handed over with your note, and you stay at your")
+        assert [t["door"] for t in h.transcript if t.get("door") == "hand_over"] == (
+            [] if opened else ["hand_over"]  # in an open turn it is that turn's reply
+        )
+        assert not h.agent.has_deck and not h.agent.released
+        assert held.thread.is_alive()
+        assert any("All quiet; the wind steady at north." in e.text for e in g.world.log)
+        if not opened:
+            g.driver.tick(A_GLASS_S)
+    finally:
+        ended = held.let_go()
+    # the station goes on: the held call brings the glass's turn, once, and it is open
+    assert ended.startswith("Your turn is open: sample at Morning watch (04:30) (a glass).")
+    assert ended.count("== Sample at") == 1
+    assert h.open_sample is not None and not h.agent.released and not h.agent.has_deck
+    copy = replay.replay(json.loads(json.dumps(g.world.save())), ship_factory)
+    assert copy.log.digest() == g.world.log.digest()

@@ -90,7 +90,8 @@ looks for it in a call that comes when the floor is not the model's.
 **A way out never waits for a held call** (carried fault 169). A `say` or a `stand_by`
 holds the bridge while it waits for the next turn, for as long as the bridge waits (four
 hours at the most). A withdrawal (`opt_out`, or the token in any argument of any call)
-and, at a station, `stand_down` sent beside it go to the game at once (`Bridge._way_out`)
+and, at a station, `stand_down` and `hand_over` sent beside it go to the game at once
+(`Bridge._way_out`)
 and are taken there as at any time, out of turn or as the reply of a turn that has just
 opened; the game settles it once, under its own lock, and the held call's next poll
 reads the station released and returns the ending, never "your turn is open". Every
@@ -829,7 +830,9 @@ class Bridge:
 
     def _way_out(self, name: str, args: dict[str, Any]) -> str | None:
         """A way out called while another call holds the bridge: a withdrawal (`opt_out`,
-        or the token in any argument of any call) and `stand_down` at a station go to the
+        or the token in any argument of any call) and, at a station, `stand_down` and
+        `hand_over` (the deck given back, which the game takes out of turn in the same
+        branch as a stand-down and says is "taken at once") go to the
         game now, as the same reply the call would be in its turn of the lock, and the
         game takes them as it takes any (out of turn at once; in a turn that has just
         opened, as that turn's reply). The game settles it under its own lock, once: the
@@ -844,7 +847,7 @@ class Bridge:
         if name == "opt_out" or opt_out_in(reply) is not None:
             if self.phase not in (CONSENT, STATION):
                 return None
-        elif name != "stand_down" or self.phase != STATION or not self.briefed:
+        elif name not in ("stand_down", "hand_over") or self.phase != STATION or not self.briefed:
             return None
         consenting = self.phase == CONSENT
         with self._out:
