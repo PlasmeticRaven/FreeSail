@@ -14,7 +14,8 @@ passed.
   at the midpoints; joined at every level; its bed no higher than its banks.
 - 7-1015: the marks' ground (`tools/marks_ground.py`): derived from a chart without it; a trim
   joined to the chart's own land; water shut in taken; a shore's high ground and no lower.
-- 7-1016: the channel of Bas sailed through from west to east by its marks, on the flood.
+- 7-1016: the channel of Bas sailed through from west to east by its marks: the cutter on the flood,
+  a brig and a frigate by the middle of its eastern gap when the tide serves.
 """
 
 from __future__ import annotations
@@ -380,7 +381,7 @@ def test_truth_7_1015d_the_ground_is_not_derived_from_a_chart_that_holds_it(spec
 # The fairway her track must keep to: the line of the English Castle from the western entrance, and
 # from the Isle Verte the middle between the Castle and the Pierre Blanche; a cable either hand
 BAS_FAIRWAY = ((48.7360, -4.0480), (48.7363, -3.9875), (48.7344, -3.9735), (48.7350, -3.9620))
-CUTTER_KEEP_M, FRIGATE_KEEP_M = 0.5, 0.5
+CUTTER_KEEP_M = 0.5
 
 
 def _bearing(a: Position, b: Position) -> float:
@@ -406,8 +407,8 @@ def test_truth_7_1016_the_cutter_goes_through_the_channel_of_bas_by_its_marks():
     one bearing, a little north of east, through the road and the neck the owner ringed, till the
     Isle Verte bears south; then the Pierre Blanche is brought on the bow, and she passes between
     the two. She touches nothing, keeps half a metre and more under her, and keeps the fairway.
-    At low water there is no passing (Faden 1793, p. 45), and a frigate needs the tide this test
-    works out for her: seven metres and more, which neaps do not give."""
+    At low water there is no passing (Faden 1793, p. 45). She rounds the south end of the eastern
+    gap's sill; a longer ship crosses it (7-1016b)."""
     from datetime import datetime
 
     from freesail.api.session import make_world
@@ -468,9 +469,86 @@ def test_truth_7_1016_the_cutter_goes_through_the_channel_of_bas_by_its_marks():
     assert leg == 4 and world.position.lon_deg > -3.962
     assert least >= CUTTER_KEEP_M, round(least, 2)
     assert wide <= 185.2, round(wide)
-    # nothing passes at low water, and the frigate's tide: her 4.6 m on the cutter's track
-    assert 1.0 <= driest <= 3.5, round(driest, 1)
-    assert 6.5 <= driest + 4.6 + FRIGATE_KEEP_M <= 8.5
+    assert 1.0 <= driest <= 3.5, round(driest, 1)  # nothing passes at low water
+
+
+# Ships that draw more than the cutter, by the middle of the eastern gap: its sill dries 3.8 m from
+# the English Castle to the Pierre Blanche's own ground, and is lower only at its southern end,
+# where a long ship has no room to turn. (the ship, June 1805, seventy-five minutes before high
+# water, and that high water): the brig near the middle of the month's tides, the frigate at the
+# springs; at the neaps' seven metres neither has the water there
+BY_THE_MIDDLE = (
+    ("brig", (24, 13, 55), 7.9),
+    ("frigate-36", (28, 16, 55), 9.3),
+)
+
+
+@pytest.mark.parametrize(("ship", "at", "high"), BY_THE_MIDDLE, ids=[b[0] for b in BY_THE_MIDDLE])
+def test_truth_7_1016b_a_brig_and_a_frigate_go_through_by_the_middle_when_the_tide_serves(
+    ship, at, high
+):
+    """The same channel for a larger ship: the English Castle on 086 through the road and the neck,
+    whose north bank is steep; from the Isle Verte bearing south, the Castle and the Pierre
+    Blanche held equally open on either bow, so that the stream, which sets to the north
+    toward high water, is leaned against; past them, east. She touches nothing and has half a
+    metre under her over the sill."""
+    from datetime import datetime
+
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    day, hour, minute = at
+    world = make_world(
+        7,
+        str(ROOT / "data" / "ships" / f"{ship}.yaml"),
+        Scenario(
+            start_time=datetime(1805, 6, day, hour, minute),
+            wind_from_deg=270.0,
+            wind_speed_kn=12.0,
+            gustiness=0.0,
+            variability=0.0,
+            ship_heading_deg=90.0,
+            ship_speed_kn=4.0,
+            position={"lat_deg": 48.7360, "lon_deg": -4.0480},
+            chart=CW,
+            ports=["roscoff"],
+            nation="britain",
+        ),
+    )
+    marks = world.chart.features
+    castle = marks["grand-chateau-aux-anglois"].position
+    white = marks["pierre-blanche-bas"].position
+    verte = marks["ile-verte-roscoff"].position
+    draught = float(world.ship.hull.spec.draught_m)
+    leg, steered, sill, least, highest = 1, None, -math.inf, math.inf, 0.0
+    for _half_minute in range(200):
+        here = world.position
+        if leg == 1 and here.lon_deg > -4.0 and _bearing(here, verte) > 175.0:
+            leg = 2  # the Isle Verte bears south
+        if leg == 2 and _bearing(here, white) > 170.0:
+            leg = 3  # between the two and past them
+        if leg == 1:
+            course = _kept(_bearing(here, castle), 86.0, 25.0)
+        elif leg == 2 and _bearing(here, castle) < 90.0:
+            middle = (_bearing(here, castle) + _bearing(here, white)) / 2
+            course = (middle + min(max(4.0 * (middle - 90.0), -30.0), 30.0)) % 360.0
+        else:
+            course = 90.0
+        if round(course) != steered:
+            steered = round(course)
+            assert world.submit(f"steer {steered:03d}").kind != "order.rejected"
+        world.run(30)
+        here = world.position
+        assert not world.ground.aground, (leg, here.lat_deg, here.lon_deg)
+        ground = -world.chart.depth_at(here)
+        sill, highest = max(sill, ground), max(highest, world.tide_height_m)
+        least = min(least, world.tide_height_m - ground - draught)
+        if here.lon_deg > -3.962:
+            break
+    assert leg == 3 and world.position.lon_deg > -3.962
+    assert least >= 0.5, round(least, 2)
+    assert 3.5 <= sill <= 4.0, round(sill, 2)  # the sill she crosses, whatever she draws
+    assert abs(highest - high) <= 0.2, round(highest, 2)
 
 
 def _kept(bearing: float, on: float, most: float) -> float:

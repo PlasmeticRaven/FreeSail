@@ -3764,7 +3764,7 @@ ships sail the ports' tracks.
 | gate 5b's passage | 753 → 753 | 1, 1 | the lookout's sighting of Manacle Point a minute sooner and a mile nearer, the land there as raised |
 | the passage in thick weather | 474 → 474 | 1, 1 | the land lost to sight a minute later, 53460 for 53400; her end the same to the bit |
 | the gale off a lee shore (`trial-station-gale`) | 1,749 → 1,749 | 3, 3 | the land ahead a minute sooner, 7260 for 7320, "right ahead" for "fine on the larboard bow", and with it the book's order and the putting about (7261 for 7321); her end the same to the bit |
-| gate 5c's merchant passage | 3,152 → 3,152 | 13, 13 | the lookout's sightings by Brest (St Matthew's Point, Portzic), the land as raised; her end 3 cm on, her heading 3e-6 of a radian (truth 77's end) |
+| gate 5c's merchant passage | 3,152 → 3,152 | 13, 13 | the pilot of Brest, on the ground as raised, warns five minutes sooner of shoal water nine cables ahead, 100260 for 100560, and she lets go by the order that waits on his warning: the hands called at 100311 for 100312, a cast of the lead at 104199 for 104198, the anchor at 100616 as before. Three of the 13 out and two of the 13 in are the lookout's (94800, 100260, 112380). Her end 3 cm on, her heading 3e-6 of a radian (truth 77's end) |
 | gate 5c's cruise | 2,274 → 2,274 | 1, 1 | the world order's Palinure "bound for the Start" adds "(her plan crosses the land on the leg to the Start)": the Start's foreshore now dries beyond the guard's last cable; she sails exactly as before for six hours sampled |
 | gate 6a, the schooner on an intent | 2,111 → 2,102 | 104, 95 | her plan from the Iroise by the mark east of Bertheaume's fort; in the road two minutes later (110430 for 110304) and in ten fathoms and a half (ten) |
 | truth 78, the fake captain | 3,164 → 3,164 | 13, 13 | as gate 5c's merchant passage |
@@ -3790,13 +3790,13 @@ player's own ship moves:
 
 | scenario | lines, 2b-i → step 4 | digest, 2b-i → step 4 | what moves |
 |---|---|---|---|
-| lugger-roscoff | 115 → 116 | f67bce577b83e8b3 → f5b09ffd3df4852d | tick 0, the lookout's bearing of the Isle of Bas. The player's ship up to 101 m off her old track, 13 m at the end; `business-1` 10 km at the end of the day |
+| lugger-roscoff | 115 → 116 | f67bce577b83e8b3 → f5b09ffd3df4852d | tick 0, the lookout's bearing of the Isle of Bas. The player's ship up to 101 m off her old track read every ten minutes (115 m every five, at 30300), 13 m at the end; `business-1` 10 km at the end of the day |
 | merchant-schooner-plymouth | 140 → 138 | 6ea56010b0079c04 → 1ac1722bb96140c9 | tick 10080, a stranger's tack. `business-15` up to 5.8 km, `business-3` 3.7 km; the player's ship under a metre |
 | prize-home | 862 → 862 | 18203042a81b7d8b → 05a31cbbf83a0bed | tick 27660, the pilot warns of one fathom where he said two. `business-1` up to 2.6 km, `business-24` 2.3 km |
 | merchant-cutter | 117 → 117 | bc1319d76f7b27d1 → d27b355030f0efb5 | no word of the log. The Hirondelle 11 km off by the end; `business-14`, gone by 39000 before, still at sea |
 | merchant-ship | 164 → 164 | 74ea8f47faf544d9 → 2e2be1761eebdb28 | no word. `business-20` up to 5.0 km, `business-22` 2.2 km |
 | merchant-brig | 120 → 120 | e99ac8e076dae11b → be0aa0571a55ac0f | no word. `business-15` up to 322 m, the Hirondelle 281 m |
-| dispatches-falmouth | 910 → 910 | a4e48420c9943229 → a153519fedeac912 | no word and no vessel; figures in a sighting alone |
+| dispatches-falmouth | 910 → 910 | a4e48420c9943229 → a153519fedeac912 | no word and no vessel; the figures of a sighting, of a shaped course's distance off the shore and of a sounding |
 | smack-falmouth, the-channel-observed | 132, 41 | the same | nothing |
 
 ### Windows: what is expected red there alone, and why (the lead's question of 2026-12-21, 22:10)
@@ -3891,7 +3891,17 @@ the five rebuilt regions and those of the others first by name:
   in 8.4 m in the channel west of the road (the berth table's row is re-recorded). The laying-up
   rule finds it by its own search; the port's file names no deep berth. The water is package 35b's
   patch of Bellin's six brasses, 11.0 m before step 4.
-- No other port and hull.
+- **St Malo**, besides: the razee, the 64 and the 74 lie farther off the mark, 198, 220 and 234 m before and 457,
+  467 and 484 m now, in 9.9 m for 8.8.
+- **Roscoff**, besides: the three-decker, never at the mark, 701 m before in 11.0 m and 1,239 m now in 12.7.
+- **Dartmouth**: the corvette lies 671 m from the mark for 850, in 19.3 m for 8.5; the schooners, the brigs, the
+  polacres and the bilander 11 to 21 m from where they lay. The frigate where she lay.
+- **Rochefort**, besides, uncut: the razee and the 64 lie 10 and 5 m from where they lay.
+- No other berth moves: 2,640 cases, by the place itself.
+
+*A correction:* this list ended "No other port and hull". I had compared only whether a ship lay at the mark, was
+moved or was refused, and not where. The gate's reader found it. Every ship above floats with her fathom at the
+lowest tide.
 
 **The class: patches that took the least of several soundings.** Five more did. No hull loses a berth
 by them, and they are left:
@@ -3983,12 +3993,16 @@ at the datum; "dries" is above it.
 | water | the sill before | the sill after | where, after | the tide there, lowest to highest |
 |---|---|---|---|---|
 | the Penfeld, to Brest's mooring | 1.0 m | **dries 3.1 m** | 48.3815 N 4.4959 W | 0.9 to 7.4 m |
-| the Truro river, to King Harry reach | 0.3 m | **dries 1.6 m** | 50.2115 N 5.0270 W | 0.7 to 5.8 m |
+| the Truro river, to King Harry reach (note) | 0.3 m | **dries 1.6 m** | 50.2115 N 5.0270 W | 0.7 to 5.8 m |
 | the Percuil, above St Mawes | 1.7 m | **dries 0.9 m** | 50.1563 N 5.0041 W | 0.7 to 5.8 m |
 | the Aulne, above Landévennec | 0.7 m | **dries 0.9 m** | 48.2587 N 4.2213 W | 1.1 to 7.4 m |
 | the Dart, above Dartmouth, on the western Channel's chart alone | 1.2 m | **dries 2.0 m** | 50.3513 N 3.5737 W | 0.8 to 5.6 m |
 | the Penryn river | 3.8 m | 0.6 m | 50.1633 N 5.0770 W | 0.7 to 5.8 m |
 | Old Grimsby, Scilly | 2.2 m | 0.2 m | 49.9613 N 6.3191 W | |
+
+*Note.* These sills join cell to cell by their edges, not their corners. The game's own water is drawn smooth between
+the cells' middles. So by `depth_at` the Truro river keeps a throat a few metres wide, 2 to 3 m deep at the datum,
+at 50.2094 N 5.0260 W, where two deep blocks meet at a corner. No ship passes it.
 
 On the whole chart (`atlantic-east`) the Dart is joined, at 1.1 m before and after: there
 channel-mid's own Dart stands, whose fill was raised long since. The scenarios of this region load
@@ -4159,7 +4173,8 @@ it says otherwise. Channel-west alone is rebuilt; no other region's tile changes
 - No made ground later than the period stands above the tide at Falmouth, Plymouth, Brest or Roscoff in
   the places step 4 listed. What stands there now is hills the period had.
 - The high ground that was drowned round Falmouth, Plymouth and Roscoff is land.
-- The cutter goes through the channel of Bas from west to east by her helm and the marks.
+- The cutter goes through the channel of Bas from west to east by her helm and the marks, from half flood; a
+  brig round most high waters, and a frigate round high water at the springs alone.
 - **A 74 does not lie afloat in the Penfeld at low water of springs.** By Bellin's sheet she cannot.
 - Of the roads, berths, moorings and tracks of all 127 ports, one changes its depth: Brest's mooring,
   which is that finding.
@@ -4318,6 +4333,20 @@ tide in the three. Ground lower than that stays as it was: it would want a sheet
 
 At level 2 the four marks are still water, as the reader noted. Play reads level 3 first.
 
+### Sources new to the repository in this step, and what their terms ask
+
+By the gate's rule 7 (the owner, 22 December 2026). Each source's terms were read on its own pages that day.
+
+| source | taken | its terms, and the use |
+|---|---|---|
+| Collins 1693, the Internet Archive's scan from microfilm | soundings, names and directions for Falmouth and Plymouth | the item names no licence; the Archive's terms grant access "for scholarship and research purposes only", for noninfringing use, and ask to be listed. The work is out of copyright by its age; facts are held and no image; the Archive is listed |
+| Bellin 1764, *Port de Plimouth*, the David Rumsey Map Collection's scan at the Archive | a comparison only: it is a copy of Collins | CC BY-NC-SA 3.0 on the image, with a credit; no image is held, and the credit is given |
+| Bellin 1773 and Bellin 1764, *Isle de Bas*, the same collection's, read before this step too | the Penfeld, the Aulne, St Marc's shore, Île Longue; the shore of Bloscon | the same |
+| EPSG's record 10393 (its figure held since October, its entry new) | the Portuguese datum under Cascais and Lagos | IOGP's terms: free use with the ownership acknowledged, the dataset not sold; the acknowledgement is in the manifest and the credits |
+
+The notes are `docs/references/licences/scans-read.md` and `epsg-terms-of-use.md`. The rule is written into the
+method (`docs/design/Method-Coastline-Heights.md`, section 8).
+
 ### The marks moved, and the marks of the channel of Bas
 
 Nine marks stood off their ground. Each keeps its old point in its source.
@@ -4345,24 +4374,56 @@ The Gull Rock and Round Island still stand in the chart's water: the grid has ne
 ### The channel of Bas, by the eye
 
 The owner, 17 December: "I would be glad to see that the channel of Bas is navigable straight through from
-west to east using visual navigation." Truth 7-1016 sails it, by helm orders alone and four marks:
+west to east using visual navigation." Truth 7-1016 sails it in the cutter, by helm orders alone and four
+marks:
 1. From the western entrance, 48.7360 N 4.0480 W, on the flood at half tide (25 June 1805, 12:36), wind W
    12 knots: keep the **English Castle** a little north of east, bearing 088½, through the road and the neck.
 2. When the **Isle Verte** bears south, bring the **Pierre Blanche** on 100.
 3. Two cables from her steer 084, and pass between her and the Castle.
 4. Past her, east.
 
-The cutter touches nothing, has 1.97 m under her at the least and is never 60 m from the fairway.
-The ground dries on the way, so at low water nothing passes, as Faden says. **A frigate wants seven metres
-and more of tide**, which the neaps do not give. Roscoff's file now has the two passages with their least
-depths and tides: the western 3.6 m at the datum, at every tide; the eastern dries 1.2 m at its best, for
-the tide only. No captain plans by them yet (carried fault 149).
+She touches nothing, has 1.97 m under her at the least and is never 60 m from the fairway. The ground dries
+on the way, so at low water nothing passes, as Faden says.
+
+**What tide each ship needs.** The gap between the Castle and the Pierre Blanche has a sill that dries
+**3.8 m** across its middle. It is lower, 0.8 m, only at its southern end, hard by the Pierre Blanche's own
+ground, which dries 4 m and more. The cutter rounds that end. A longer ship may not, and crosses the middle:
+she wants 3.8 m, her draught, and half a metre.
+
+| ship (draught) | tide wanted | when, in June 1805 (high water, metres) |
+|---|---|---|
+| cutter (2.6 m) | 5.1 by the south end; 6.9 by the middle | any day, from half flood |
+| schooner (3.3 m) | 7.6 | round high water, but not from the 4th to the 9th, nor from the evening of the 18th to the 23rd |
+| brig, merchant brig (3.5 m) | 7.8 | round high water on the 1st to the 3rd, the evening of the 10th to the 17th, the afternoon of the 24th to the 30th |
+| frigate (4.6 m) | 8.9 | round high water at the springs: the morning of the 1st, and from the evening of the 26th to the 30th |
+| a 74 (6.4 m) | 10.7 | never: the month's highest is 9.3 |
+
+**For a larger ship** (truth 7-1016b, a brig and the frigate):
+1. Begin an hour and a quarter before high water. At four knots she is at the gap at the top of the tide.
+2. Keep the English Castle on **086** through the road and the neck, not 088½. The neck's north bank is a wall,
+   from 1.3 m of water to 5.7 m of dry ground in one cell, and toward high water the stream sets her on it.
+3. When the Isle Verte bears south, hold the **Castle and the Pierre Blanche equally open on either bow**,
+   leaning to the south against the stream, till she is between them. Then east.
+
+The frigate has 0.87 m under her on the evening of the 28th, and 0.07 m on the 25th at 8.5 m of tide. On the
+cutter's bearings she struck on all eight tides tried, on the neck's north bank or on the Pierre Blanche's
+ground.
+
+*A correction:* I told the lead on 22 December, 01:10, that a frigate wants seven metres and more. That was
+her draught over the cutter's track. The frigate had not been sailed. By the way she can take it is 8.9.
+
+Roscoff's file now has the two passages with their least depths and tides: the western 3.6 m at the datum, at
+every tide; the eastern dries 1.2 m at its best, for the tide only. No captain plans by them yet (carried
+fault 149).
 
 ### Every road, berth and track in play, old beside new
 
 All 127 ports, the two common tracks, the 37 scenarios' starts and the 336 anchorages and roads of the
 whole chart were read on both trees. **Two readings move:** Brest's mooring, above; and at Plymouth the
 straight line from the anchorage to the mooring, which crosses land on both (3.5 m up, now 4.0).
+
+**No ship's berth moves.** The laying-up rule for every ship file at the region's eight ports (Brest, Dartmouth,
+Falmouth, Morlaix, Plymouth, Roscoff, St Mary's, Torbay), 192 cases, compared by the place itself: all the same.
 
 **No water is newly cut off.** Separate waters under the datum in each harbour's patch, old and new:
 Falmouth 19 and 14, Plymouth 13 and 11, Scilly 13 and 13, Brest 18 and 10, Roscoff 8 and 8. Every cell that
@@ -4381,6 +4442,7 @@ Falmouth docks and the Royal William Yard (2,467), and the beds' banks at Truro 
 | gate 5c's cruise | 2,274 → 2,190 | 981, 898 | the same to 10800. There she fixes by Penlee Point and the Mewstone where she had Rame Head, the Mewstone and the Eddystone. The letter three minutes later; the Palinure sighted and chased at the same ticks, spoken at 108093 for 107736 and lost astern at 112020 for 119700; her end six miles off |
 | gate 6a, the schooner on an intent | 2,102 → 2,102 | 1, 1 | one line's words, the fix of 19920: "Pendennis castle NNW" for "NW by N"; her end the same to the bit |
 | truth 78, the fake captain | 3,164 → 3,167 | as the merchant's | as gate 5c's merchant passage |
+| the merchant's trial of a day (`trial-trade-stranger`) | 1,354 → 1,354 | 1, 1 | the Mewstone sighted sooner (below); her end the same to the bit |
 
 **It is the marks that move them**, Pendennis Castle's 230 m and the Mewstone's 650, not the ground. None
 of these ships goes aground, on either tree.
@@ -4400,11 +4462,63 @@ Two things in them to know:
 | gate 5c's cruise | ad0a9f1d1f2038da → 77f9249d4b9eb690 |
 | gate 6a | 094193e883b0482b → 944a928976c75462 |
 | truth 78 | 980527cb4bac10ae → 927502dd72912c64 |
+| the merchant's trial of a day | 0b1dc5860e8812ab → 19b89421b9738236 |
 
-**The shipped days with the world's business in them** are being sailed as this is written. Their table
-comes with this section's last commit, before the step is named.
+**The shipped days with the world's business in them**, sailed as step 4's section has them (twelve hours at
+seed 7), on step 4's tree and on this one. No pin holds them. Five part, and in one the player's own ship moves:
 
-**Truth 7-923's trial situations** are among the slow tests below.
+| scenario | lines, step 4 → now | digest, step 4 → now | what moves |
+|---|---|---|---|
+| prize-home | 862 → 879 | 05a31cbbf83a0bed → ab6cdec40eb0dab5 | tick 240, Pendennis Castle sighted two minutes sooner than before; at 22680 the fix off the Manacles takes her, and the course for the road. The player's ship up to 162 m off her old track, 99 m at the end; the prize is lost in another place (below) |
+| merchant-schooner-plymouth | 138 → 140 | 1ac1722bb96140c9 → 880fb7b51cdeda1e | tick 13200, a stranger seen in the glass. `business-2` up to 6.4 km, `business-3` 4.3 km; the player's ship not at all |
+| merchant-ship | 164 → 164 | 2e2be1761eebdb28 → f29a5f7d349c073f | tick 31800, a sail lost to sight. `business-3` up to 4.1 km; the player's ship not at all |
+| lugger-roscoff | 116 → 116 | f5b09ffd3df4852d → 3923b108f0f53dfe | tick 0, Perharidy a mile off for seven cables. `business-15` up to 514 m; the player's ship not at all |
+| dispatches-falmouth | 910 → 910 | a153519fedeac912 → 452b723f23aeec96 | seven lines of the lookout's: the Mewstone and Pendennis Castle; no vessel moves |
+| merchant-brig, merchant-cutter, smack-falmouth, the-channel-observed | 120, 117, 132, 41 | the same | nothing |
+
+**A fault this sweep found, older than the chart: the prize in "prize-home" is cast away at Falmouth on every
+tree.** The player's Amazon anchors in the outer road by her book, about 500 m from the Black Rock, and the
+Deux Frères, in company, sails up to take her station and does not stop or look for ground.
+- On the trunk, on 2b-i and on step 4 she runs past, strikes under Trefusis Point (50.16435 N 5.04992 W, 2.7
+  km inside) by tick 32300, and lies there in distress to the end of the day. The log says nothing of it.
+- On this chart she comes up later, on another line, strikes at the Black Rock (50.14041 N 5.03258 W, 197 m
+  from its mark) by tick 35300, and goes down at 37646: "A merchant brig has gone down; her people are in
+  the water and her boats."
+
+It is a scenario the owner may play. The fault is in how a ship in company keeps station on a leader who has
+anchored, and is the world's, not the chart's: nothing here mends it.
+
+**The merchant's trial of a day** (`test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind`,
+in `tests/test_captain_trials.py`): 1,354 → 1,354 lines, one out and one in. The lookout has the Mewstone at
+46080 bearing N by E, where he had her at 47400 bearing N, for she stands on her own rock now. Her end is the
+same to the bit. The digest, 0b1dc5860e8812ab → 19b89421b9738236, is re-recorded old beside new.
+
+**Truth 7-923's trial situations**, 28 cases, each sailed twice, set beside step 4's logs. In 19 the log is the
+same to the digest. In seven more a line or two of the lookout's change, and her track is the same to the metre:
+
+| case | what the lookout says otherwise |
+|---|---|
+| `casualty-spar`, `chased`, both captains | Pendennis Castle a minute or two later, or a point more to the east |
+| `errand-fake` | the Mewstone four minutes sooner, Mount Batten tower two |
+| `lee-shore-fake` | the Mewstone two minutes sooner, Mount Batten tower one |
+| `convoy-station-rules` | St Martin's four leagues for three |
+
+Two sail otherwise, and one of them moves a pin.
+- **`anchor-tideway-fake`: aground 1 → 0.** The scripted captain brings a schooner into Carrick Road, lies there
+  through the tide and goes out on the ebb.
+  1. Coming in, the lookout now hails land two cables off, fine on the starboard bow, at 2340 (0 h 39 m). It is
+     the shore north of St Mawes castle, which this step gives back as land. Before, it was a foreshore with
+     three metres over it at that tide, and he said nothing.
+  2. The hail wakes the captain, who counts his ten minutes from there. He lets go at 3245 for 3361, 280 m to
+     the south, in 16 fathoms for seven and a half.
+  3. Before, she weighed from the northern berth, went stern first up the road for forty minutes and took the
+     mud at 50.1894 N 5.0282 W, at 41804. The chart has the same mud there now, 1.5 m at the datum. From the new
+     berth she drifts out to the eastward and brings up again in 15 fathoms, never touching.
+
+  In both she never reaches the outer road she was ordered to. The trial still tries what it tried.
+- **`errand-rules`: aground 1, as pinned, at another place.** Off Scilly at 86700 she fixes by Hugh Town where
+  she had St Mary's, and stands on 500 m from her old line at the most. She touches at 126209, 49.91964 N 6.3094 W,
+  for 126075, 49.92186 N 6.30849 W, both on sand with a fathom and a half by the chart.
 
 ### Windows: what may be red there alone, and why
 
@@ -4427,7 +4541,7 @@ in. If she does, the four are red by passing, and the marks come off.
 
 **New here:** `tests/test_chart_waters.py::test_truth_7_1016_the_cutter_goes_through_the_channel_of_bas_by_its_marks`
 holds bands and no digest (half a metre under her, a cable of the fairway) and has 1.5 m and 120 m to spare
-on Linux. It is not expected red. Step 4's two of the road of Bas and its two trials stand as listed there.
+on Linux. It is not expected red. 7-1016b's frigate has 0.37 m to spare and its brig 0.23. Step 4's two of the road of Bas and its two trials stand as listed there.
 
 ### The tests
 
@@ -4439,7 +4553,7 @@ on Linux. It is not expected red. Step 4's two of the road of Bas and its two tr
 - 7-1014, a way's pieces at their own soundings, joined at every level, its bank no higher than it should;
 - 7-1015, the ground tool: refused on a chart built with its ground, a trim joined to the chart's own land,
   water shut in taken, a shore's high ground and no lower;
-- 7-1016, the cutter through the channel of Bas.
+- 7-1016, the cutter through the channel of Bas; and a brig and a frigate, by the middle of its gap.
 
 **Changed, each with old beside new in its comment:**
 - 7-1000: the twelve entries' cells, the two castles' points and heights. It read each cell's floor against
@@ -4449,15 +4563,35 @@ on Linux. It is not expected red. Step 4's two of the road of Bas and its two tr
   joined by their rivers);
 - the Falmouth docks' point in `test_chart`: a flat that dries, with water off its edge, for 1 to 5 m;
 - the features' count, 226 for 222; Roscoff's patches, 6 for 5;
+- 7-810's two places at Falmouth town: the nearest water NE by N for NNE and NNE for N by E, five cables both
+  times, by the town's hill held and the Penryn river cut; a third place added that still gives N by E;
 - 7-1006: Roscoff's two passages held to the chart's least depths;
-- the six days' pins (above).
+- the seven days' pins, and truth 7-923's `anchor-tideway-fake`, aground 0 for 1 (above).
 
 **The audit's known list does not change**: the full sweep finds what it found, and check (j) finds nothing.
 
 ### The slow tests
 
-Chosen by step 4's rule, for channel-west alone: 425 tests beside the pinned days. **Running as this is
-written.** Their outcomes, by name, come with this section's last commit, before the step is named.
+Chosen by step 4's rule, for channel-west alone, and run on this tree, on Linux, on 22 December. **684 cases:
+682 passed or failed as expected, and two failed, each by a pin that moves.** Both are re-recorded old beside
+new and pass.
+
+| what was run | outcome |
+|---|---|
+| the long ones apart: `test_laid_afloat`'s berths and rides through a tide, `test_mends_126`'s 7-779 and 7-779b, `test_via`'s frigate by Ushant and Finisterre, the schooner's day | 77 passed |
+| 607 cases of 65 test files, truth 7-923's 28 and 15 pace tests among them | 601 passed, 4 expected failures, 2 failed |
+| the pinned days' own tests, their figures re-recorded first | 63 passed, 1 expected failure, and the schooner's failed: its figures were re-recorded and it is among the 77 |
+| `test_chart_audit` whole, the full sweep in it, and `test_chart_waters` | passed; the known list unchanged |
+
+**The two that failed:** the merchant's trial of a day and `anchor-tideway-fake`, both above.
+
+**How the 607 were run, said plainly.** My own time limit cut the first run of them short after 579, with three
+failures and no names. I ran again, by name, every case that could be one of the three or had not finished, 107
+of them. Two are the two above. The third can only have been a pace test, sailed beside three others: alone on
+the machine, one after another, all 15 passed.
+
+**Left out:** every other slow test, by the rule. None of them names this region, nor a port or a scenario in it,
+nor lists a folder of them. And everything on Windows, which the one whole run gives.
 
 ### Left, each with what it wants
 

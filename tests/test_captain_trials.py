@@ -453,7 +453,10 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # lines as above
     # package 136, pass 2: was b671f1c835ad9076; the seven lines of the lookout and the report
     # above, every other line, tick and figure the same (TuningNotes, Package 136, pass 2)
-    "0b1dc5860e8812ab"
+    # package 147, step 2b-ii (the Mewstone at its own rock, 650 m south of its old point): one
+    # line, "The Mewstone bearing N by E, distant four leagues." at 46080 for "bearing N" at
+    # 47400; every other line, her states and her end the same to the bit: was 0b1dc5860e8812ab
+    "19b89421b9738236"
     # 02313d83240a11d5 at 84 step 6; 11b8a45bdc8c935a at 73)
     # package 90, A2 (the words of a rig with no yards, at their cause): the schooner, whose
     # yards are head yards alone, mans her head braces to heave to and fill away (11094, 12493,

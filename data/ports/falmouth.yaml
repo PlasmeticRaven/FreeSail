@@ -50,7 +50,9 @@ mooring:
   # low water 0.6 m over it (FROM MEMORY); 4.0 m at the game's low water of mean springs,
   # 3.7 m at 1805's lowest. Old: 50.1545 N 5.0560 W on the docks' foreshore patch (a
   # judged fathom and a half, 2.1 m at the datum), 3 fathoms and 15 ft, which read Imray's
-  # entrance as the berth: a schooner, a brig and a corvette lay aground there at low water.
+  # entrance as the berth. On the chart before (3.3 m there) a schooner, a brig and a
+  # corvette floated at the lowest of the tide, by 0.62, 0.42 and 0.14 m; on the patch at its
+  # own sounding all three take the ground at low water.
   lat_deg: 50.1560
   lon_deg: -5.0630
   depth_fathoms: 1.7    # the chart's 3.1 m at its datum

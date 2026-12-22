@@ -4516,9 +4516,14 @@ GATE_5C_MERCHANT_DIGEST = (
     # words), every moment the same: 2b2a2783387bd7de on its own branch
     # the two together (GATE_5C_MERCHANT_LINES's): was 1523532f018480c4 on the trunk at 136
     # package 147, 2b-i, the castle of Brest's point (the lines above): was 9af0040e9721e5bb
-    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): the
-    # lookout's sightings by Brest (St Matthew's Point, Portzic) on the land as raised, 13 lines out
-    # and 13 in of 3,152, every count the same: was 736dbf45778377b4
+    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): 13
+    # lines out and 13 in of 3,152, every count the same. Three out and two in are the
+    # lookout's (94800; 100260 and 112380). The rest are the pilot's and the let-go's: he warns
+    # five minutes sooner of ground nine cables ahead ("two fathoms, ...; the deeper water is to
+    # starboard" at 100260, for "two fathoms and a half, two cables ahead; ... to larboard" at
+    # 100560), so the standing order to let go at his warning begins there, the hands are called
+    # at 100311 for 100312 and a cast of the lead falls at 104199 for 104198; the anchor goes
+    # at 100616 as before: was 736dbf45778377b4
     # package 147, step 2b-ii (Pendennis castle, GATE_5C_MERCHANT_LINES's): 856 lines out and
     # 866 in: was eb835123abc310cb
     "97224d7b8acd470c"
@@ -5337,7 +5342,8 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # the two together (GATE_5C_MERCHANT_DIGEST's): was 5ad83f27ccd6e5f9 on the trunk at 136
     # package 147, 2b-i, the merchant passage's castle of Brest (its lines): was 9753920965f6a76c
     # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): the
-    # merchant passage's 13 lines of the lookout, as GATE_5C_MERCHANT_DIGEST's: was e08023b637e9a610
+    # merchant passage's 13 lines, the pilot's and the let-go's the most of them, as
+    # GATE_5C_MERCHANT_DIGEST's: was e08023b637e9a610
     # package 147, step 2b-ii: the merchant passage's new line, as GATE_5C_MERCHANT_DIGEST's: was
     # 980527cb4bac10ae
     "927502dd72912c64"

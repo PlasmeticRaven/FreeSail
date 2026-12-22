@@ -2372,7 +2372,13 @@ PINS: dict[tuple[str, str], Any] = {
         _limit,
         lambda r: _m(r, "brought up in Carrick Road")["first_tick"] is not None,
         lambda r: _m(r, "weighed before half past four")["n"] == 0,
-        _grounded(1),  # on the ebb going out, the course across the Lugo rock as told (11 h 37 m)
+        # Package 147, step 2b-ii: 0; 1 before (going out on the ebb, set stern first up the road
+        # on to the mud's edge at 50.1894 N 5.0282 W, 11 h 37 m, where the chart has the same mud
+        # now). The shore north of St Mawes castle is land again, a foreshore three metres under
+        # at that tide before: coming in, the lookout hails it at 0 h 39 m, two cables, and wakes
+        # him; his glass runs from there, he lets go two minutes sooner, 280 m to the south and in
+        # 16 fathoms for seven and a half, and from that berth she drifts out clear
+        _grounded(0),
     ),
     ("casualty-leak", "fake"): _pins(
         lambda r: _m(r, "foundered")["n"] == 0,
