@@ -87,6 +87,16 @@ count is one the model has not read.
 argument of every tool call, and `opt_out` is always listed. Out of turn too: the game
 looks for it in a call that comes when the floor is not the model's.
 
+**A way out never waits for a held call** (carried fault 169). A `say` or a `stand_by`
+holds the bridge while it waits for the next turn, for as long as the bridge waits (four
+hours at the most). A withdrawal (`opt_out`, or the token in any argument of any call)
+and, at a station, `stand_down` sent beside it go to the game at once (`Bridge._way_out`)
+and are taken there as at any time, out of turn or as the reply of a turn that has just
+opened; the game settles it once, under its own lock, and the held call's next poll
+reads the station released and returns the ending, never "your turn is open". Every
+other call beside a held one is answered aside (the reads, a note, `shelve`) or waits
+its turn, as before.
+
 **The seating's key, and a game that has none for this door** (package 37g, items 1 and
 8). The game gives the door a key when it stations, and the `GameClient` sends it with
 every call; a call the game refuses for want of it (another door holds the station now)
@@ -772,6 +782,12 @@ class Bridge:
             if aside is not None:
                 self._finished(call_id, name, aside, False)
                 return aside
+            # and a way out never waits for it (carried fault 169: a withdrawal sent
+            # beside a held stand-by was taken only when that wait returned)
+            out = self._way_out(name, args)
+            if out is not None:
+                self._finished(call_id, name, out, True)
+                return out
             self.lock.acquire()
         try:
             text, brought = self._call(name, args, client, call_id, progress)
@@ -804,6 +820,39 @@ class Bridge:
         if a.get("out_of_turn"):
             results = a.get("results") or []
             return _text(results[-1].get("result")) if results else str(a.get("words") or "")
+        return self._result(a)
+
+    def _way_out(self, name: str, args: dict[str, Any]) -> str | None:
+        """A way out called while another call holds the bridge: a withdrawal (`opt_out`,
+        or the token in any argument of any call) and `stand_down` at a station go to the
+        game now, as the same reply the call would be in its turn of the lock, and the
+        game takes them as it takes any (out of turn at once; in a turn that has just
+        opened, as that turn's reply). The game settles it under its own lock, once: the
+        held call's next poll reads the station released and returns its ending answer.
+        The cursor is not moved and nothing of the bridge's is changed here, so the held
+        call reads every turn as before. None when the call is no way out, or there is
+        no seating to leave (the brief not read yet, for a stand-down: it comes first,
+        as for any call but a withdrawal)."""
+        raw = _raw_of(name, args)
+        args = {k: v for k, v in (args or {}).items() if v is not None}
+        reply = Reply(calls=(ToolCall(name, args),), raw=raw)
+        if name == "opt_out" or opt_out_in(reply) is not None:
+            if self.phase not in (CONSENT, STATION):
+                return None
+        elif name != "stand_down" or self.phase != STATION or not self.briefed:
+            return None
+        try:
+            a = self.game.reply(reply, advance=False)
+        except GameError as e:
+            # what the refusal means for this session is the held call's to settle, when
+            # its own poll is refused the same way
+            self.tell_owner(f"FreeSail: {e.words}")
+            return f"The game did not take the call: {e.words}"
+        results = a.get("results") or []
+        if a.get("out_of_turn") and results:
+            return _text(results[-1].get("result"))
+        if a.get("out_of_turn") or a.get("released"):
+            return str(a.get("words") or "")
         return self._result(a)
 
     def _call(
@@ -1133,12 +1182,14 @@ class Bridge:
         if a.get("released"):
             return f"{did}\n\n{a.get('words') or ''}".strip(), True
         got, a, waited = self._wait(call_id, progress)
+        if a.get("released"):
+            # the ending first: a turn that opened and was closed by the leaving (a way
+            # out taken beside this call) is shown as what came, and is not called open
+            parts = (did, self._render(got), str(a.get("words") or ""))
+            return "\n\n".join(p for p in parts if p), True
         opened = [t for t in got if _is_sample(t)]
         if opened:
             return self._turn_open(opened, did), True
-        if a.get("released"):
-            shown = self._render(got)
-            return f"{did}\n\n{shown}\n\n{a.get('words') or ''}".strip(), True
         floor = "The game has the floor; the next sample follows when your turn opens."
         interim = a.get("interim")
         # the wait's notable lines already given by an earlier result of the same wait

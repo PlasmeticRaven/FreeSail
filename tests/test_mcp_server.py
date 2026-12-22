@@ -1692,3 +1692,392 @@ def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_servers_painte
     assert painter.get(pid).station == "watcher"
     got = g.http.get(f"/api/agents/watcher/picture/{pid}")
     assert got.status_code == 409  # no key: refused in words
+
+
+# ---------------------------------------------------------------------------
+# A way out beside a held call (carried fault 169)
+# ---------------------------------------------------------------------------
+
+# How long a test of these waits for a thread or a barrier before it fails: a bound for
+# the failing case alone, which no passing run comes near.
+BARRIER_S = 20.0
+
+
+class HeldGameClient(TimedGameClient):
+    """A door's client whose first waiting poll stops at a barrier of the test's: `held`
+    is set when the bridge's call has reached it (the call holds the bridge and the game
+    has its stand-by), and the poll goes on when the test sets `go`. The game's clock is
+    the test's to turn, so nothing moves while the call is held but what the test sends."""
+
+    held: threading.Event
+    go: threading.Event
+
+    def turns(self, wait: float = 0.0) -> dict[str, Any]:
+        if wait > 0 and not self.held.is_set():
+            self.held.set()
+            if not self.go.wait(BARRIER_S):
+                raise AssertionError("the test never let the held poll go")
+        return super().turns(wait)
+
+
+def held_bridge(g: Game, monkeypatch, identity: str = WEIGHTS, ship: str = "", **kw) -> M.Bridge:
+    client = HeldGameClient("http://localhost:8000", http=g.http, ship=ship)
+    client.clock, client.held, client.go = BridgeClock(), threading.Event(), threading.Event()
+    monkeypatch.setattr(M, "time", client.clock)
+    told: list[str] = []
+    b = M.Bridge(client, identity, wait=30, tell_owner=told.append, **kw)
+    b.told_owner = told  # type: ignore[attr-defined]
+    return b
+
+
+class Held:
+    """A `stand_by` of the bridge's held at the barrier on its own thread, and the calls
+    the test sends beside it, each on a thread joined within `BARRIER_S`."""
+
+    def __init__(self, b: M.Bridge, name: str = "stand_by", args: dict[str, Any] | None = None):
+        self.b = b
+        self.result: dict[str, str] = {}
+        self.call_id = b.begin_call()
+        args = {"until": "a glass"} if args is None else args
+        self.thread = threading.Thread(
+            target=lambda: self.result.update(r=b.call(name, args, call_id=self.call_id)),
+            daemon=True,
+        )
+        self.thread.start()
+        assert b.game.held.wait(BARRIER_S), "the held call never reached its first poll"
+
+    def beside(self, name: str, args: dict[str, Any]) -> str | None:
+        """The call's result, or None when it had not returned within the bound (it is
+        queued behind the held call)."""
+        got: dict[str, str] = {}
+        t = threading.Thread(target=lambda: got.update(r=self.b.call(name, args)), daemon=True)
+        t.start()
+        t.join(BARRIER_S)
+        return got.get("r")
+
+    def let_go(self) -> str:
+        self.b.game.go.set()
+        self.thread.join(BARRIER_S)
+        assert not self.thread.is_alive(), "the held call never returned"
+        return self.result["r"]
+
+
+def stops(h) -> list[str]:
+    """The harness's own acts that ended the seating, as its transcript recorded them."""
+    return [
+        str(t["door"]) for t in h.transcript if t.get("door") in ("leave", "stand_down_note")
+    ] + [str(t["door"]) for t in h.transcript if t.get("door") in ("stand_down", "hand_over")]
+
+
+WAYS_OUT = {
+    "the opt_out tool, no reason given": ("opt_out", {}),
+    "the token in a note": ("journal", {"note": f"{OPT_OUT_TOKEN}"}),
+    "the token in a say": ("say", {"text": f"I am done. {OPT_OUT_TOKEN}"}),
+    "the token in an argument the tool does not take": (
+        "readings",
+        {"why": f"{OPT_OUT_TOKEN} enough"},
+    ),
+    "stand_down with its note": ("stand_down", {"note": "All quiet; nothing in hand."}),
+}
+
+
+@pytest.mark.parametrize("way", list(WAYS_OUT))
+def test_a_way_out_sent_beside_a_held_call_is_taken_at_once_and_the_held_call_ends(
+    tmp_path, monkeypatch, way
+):
+    """Carried fault 169: a withdrawal (the tool, or the token in any argument of any
+    call) or a stand-down sent while an earlier call's wait was still held was not taken
+    until that wait returned. The held call stops at a barrier with the game's clock
+    stopped; the way out returns while it is still there, and the game has it already:
+    the seat released, the save written, the journal and the record saying which way it
+    was. The held call, let go, is given the ending and not a turn; the matter is in the
+    record once, and a replay of the save comes to the same log."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    held = Held(b)
+    h = g.harness
+    name, args = WAYS_OUT[way]
+    try:
+        assert h.agent.standing_by and not h.agent.released
+        out = held.beside(name, args)
+        assert out is not None, "the way out was queued behind the held call"
+        assert held.thread.is_alive()  # the wait is still held: nothing let it go
+        assert h.agent.released
+        saved = list((tmp_path / "saves").glob("*.json"))
+        # the save holds the exit (it is written last): the journal's last entry is in it
+        assert json.dumps(h.journal.entries[-1].text) in saved[0].read_text(encoding="utf-8")
+        if name == "stand_down":
+            assert out.startswith("You have stood down")
+            assert stops(h) == ["stand_down_note"]
+            assert h.journal.entries[-1].kind == "agent.stopped"
+            assert any("All quiet; nothing in hand." in e.text for e in h.journal.entries)
+            assert h.agent.released_reason.startswith("stood down")
+        else:
+            assert out.startswith("The station is released: left the game")
+            assert stops(h) == ["leave"]
+            assert h.journal.entries[-1].text.startswith("Left the game by the ")
+        reason = h.agent.released_reason
+    finally:
+        ended = held.let_go()
+    assert ended == (
+        "Standing by until a glass; you will be sampled then.\n\n"
+        f"The station is released: {reason}. The game is saved; nothing more is asked of "
+        "you here."
+    )
+    # settled once: a second leaving, and the clock run on, add nothing to the record
+    again = b.call("opt_out", {})
+    assert "released" in again
+    g.driver.tick(A_GLASS_S)
+    assert len(stops(h)) == 1 and h.open_sample is None
+    copy = replay.replay(json.loads(json.dumps(g.world.save())), ship_factory)
+    assert copy.log.digest() == g.world.log.digest()
+
+
+@pytest.mark.parametrize("way", ["the opt_out tool, no reason given", "stand_down with its note"])
+def test_a_way_out_sent_as_the_turn_opens_is_settled_once_and_the_held_call_is_not_told_a_turn(
+    tmp_path, monkeypatch, way
+):
+    """The wake and the departure together: the glass turns while the call is held, so the
+    turn is open in the game and the held call has not read it, and then the way out is
+    sent. The game takes it as that turn's reply; the held call is given what came and
+    the ending, and is not told that its turn is open, since it is not."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    held = Held(b)
+    h = g.harness
+    name, args = WAYS_OUT[way]
+    try:
+        g.driver.tick(A_GLASS_S)
+        assert h.open_sample is not None  # the turn is open, unread by the held call
+        out = held.beside(name, args)
+        assert out is not None, "the way out was queued behind the held call"
+        assert h.agent.released and h.open_sample is None
+        assert list((tmp_path / "saves").glob("*.json"))
+        reason = h.agent.released_reason
+    finally:
+        ended = held.let_go()
+    assert ended.startswith("Standing by until a glass; you will be sampled then.\n\n")
+    assert "Your turn is open" not in ended
+    assert ended.count("== Sample at Morning watch, 1 bell (04:30)") == 1
+    assert ended.endswith(
+        f"The station is released: {reason}. The game is saved; nothing more is asked of you here."
+    )
+    assert h.journal.entries[-1].kind == (
+        "agent.stopped" if name == "stand_down" else "agent.opted_out"
+    )
+    g.driver.tick(A_GLASS_S)
+    assert h.open_sample is None  # nothing opens for a station that has gone
+    copy = replay.replay(json.loads(json.dumps(g.world.save())), ship_factory)
+    assert copy.log.digest() == g.world.log.digest()
+
+
+def test_a_way_out_beside_a_held_call_the_client_has_cut_is_settled_once(tmp_path, monkeypatch):
+    """The departure and the client's cutting-off together: the client gives the held call
+    up, and the way out is sent before the bridge's wait has noticed. The game has the
+    leaving at once and once; the cut call's ending is kept as any cut call's result is,
+    and comes first to whatever is called next."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    held = Held(b)
+    h = g.harness
+    try:
+        b.cut_off(held.call_id)
+        out = held.beside("opt_out", {})
+        assert out is not None, "the way out was queued behind the held call"
+        assert h.agent.released and stops(h) == ["leave"]
+    finally:
+        ended = held.let_go()
+    assert "The station is released: left the game, giving no reason." in ended
+    nxt = b.call("state", {})
+    assert nxt.startswith("Your call to state was not run: your last call was cut off")
+    assert ended in nxt
+    assert stops(h) == ["leave"]
+
+
+def test_a_late_call_of_an_earlier_seating_changes_nothing_of_the_seating_after_it(
+    tmp_path, monkeypatch
+):
+    """A reseating while a call of the earlier seating is still held: another door takes
+    the station under the same model's name. The earlier door's way out, sent beside its
+    held call, is refused by the game in words (its key is not the seating's any more)
+    and the held call, let go, is refused the same way and stops its bridge; the seating
+    after it is not released, has no leaving in its record, and is answered as before."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    held = Held(b)
+    h = g.harness
+    try:
+        after = g.bridge()  # the machine's clock is the first bridge's stand-in: no wait here
+        assert "watcher" in after.call("state", {})
+        before = (len(h.transcript), len(h.journal.entries), g.world.log.digest())
+        for name, args in WAYS_OUT.values():
+            out = held.beside(name, args)
+            assert out is not None, "the way out was queued behind the held call"
+            assert out.startswith("The game did not take the call: ")
+        assert not h.agent.released
+        assert before == (len(h.transcript), len(h.journal.entries), g.world.log.digest())
+    finally:
+        ended = held.let_go()
+    assert ended.startswith("The game did not take the call: ")
+    assert b.phase == M.STOPPED
+    assert not g.harness.agent.released and stops(g.harness) == []
+    assert "true_wind_speed" in after.call("readings", {})
+
+
+def test_a_way_out_on_one_ship_leaves_the_station_of_the_same_name_on_another(
+    tmp_path, monkeypatch
+):
+    """Two ships, a watcher on each through a door of its own, each with a call held: the
+    way out sent at the brig's door releases the brig's watcher and ends the brig's held
+    call; the frigate's watcher stands by as before and her held call is still held."""
+    from tests.test_between_hulls import _brig_alongside
+
+    w, brig, hull = _brig_alongside()
+    g = Game(tmp_path, world=w)
+    yes_on_record(tmp_path / "consent")
+    own = held_bridge(g, monkeypatch)
+    far = held_bridge(g, monkeypatch, ship="X")
+    own.game.clock = far.game.clock  # one stand-in clock, the one the bridge's module reads
+    own.call("state", {})
+    far.call("state", {})
+    held_own, held_far = Held(own), Held(far)
+    h_own, h_far = w.own.agents["watcher"], hull.agents["watcher"]
+    try:
+        assert h_own is not h_far and h_own.agent.standing_by and h_far.agent.standing_by
+        out = held_far.beside("opt_out", {})
+        assert out is not None, "the way out was queued behind the held call"
+        assert h_far.agent.released and not h_own.agent.released
+        assert h_own.agent.standing_by and stops(h_own) == []
+        assert held_own.thread.is_alive()
+        assert "The station is released: left the game" in held_far.let_go()
+        assert held_own.thread.is_alive() and not h_own.agent.released
+    finally:
+        held_far.let_go()
+        held_own.let_go()
+    assert not h_own.agent.released
+
+
+def test_reads_and_notes_stay_usable_beside_a_held_call(tmp_path, monkeypatch):
+    """What was so before the mend and stays so: a read and a note sent beside a held call
+    are answered while it is held, end no stand-by, and the held call then reads its
+    turn whole."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    held = Held(b)
+    h = g.harness
+    try:
+        read = held.beside("readings", {})
+        noted = held.beside("journal", {"note": "Kept while standing by."})
+        assert read is not None and "true_wind_speed" in json.loads(read)
+        assert noted is not None
+        assert any("Kept while standing by." in e.text for e in h.journal.entries)
+        assert h.agent.standing_by and not h.agent.released and held.thread.is_alive()
+        g.driver.tick(A_GLASS_S)
+    finally:
+        ended = held.let_go()
+    assert ended.startswith("Your turn is open: sample at Morning watch, 1 bell (04:30) (a glass).")
+    assert ended.count("== Sample at") == 1
+
+
+def test_a_way_out_beside_a_held_call_is_taken_at_once_through_the_protocol(tmp_path, monkeypatch):
+    """The same through the MCP server and a client that runs two calls at once, as the
+    outside programs do: `opt_out` is answered while the `stand_by` is held at the
+    barrier, and the `stand_by` then returns the ending."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+
+    async def script(c):
+        await c.call_tool("state", {})
+        out: dict[str, Any] = {}
+
+        async def held() -> None:
+            out["held"] = text(await c.call_tool("stand_by", {"until": "a glass"}))
+
+        try:
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(held)
+                assert await anyio.to_thread.run_sync(b.game.held.wait, BARRIER_S)
+                with anyio.move_on_after(BARRIER_S):
+                    out["left"] = text(await c.call_tool("opt_out", {}))
+                out["released_while_held"] = g.harness.agent.released and "held" not in out
+                b.game.go.set()
+        finally:
+            b.game.go.set()
+        return out
+
+    out = session(b, script)
+    assert "left" in out, "the way out was queued behind the held call"
+    assert out["released_while_held"]
+    assert out["left"].startswith("The station is released: left the game, giving no reason.")
+    assert out["held"].endswith(out["left"])
+
+
+@pytest.mark.parametrize(
+    "way",
+    [("ask_owner", {"question": f"{OPT_OUT_TOKEN}"})],
+    ids=["the token in a question"],
+)
+def test_a_withdrawal_beside_a_held_question_to_the_owner_ends_the_consent_conversation(
+    tmp_path, monkeypatch, way
+):
+    """Before any station: a session the player started has put a question to the owner
+    and its `ask_owner` is held for the reply. A withdrawal sent beside it ends the
+    conversation as left, at once, and the held question is given the ending."""
+    from freesail import settings
+    from freesail.agents import codex
+
+    g = Game(tmp_path)
+    model = "test-player-codex"
+    harbour = g.http.app.state.harbour
+    harbour.settings_path = tmp_path / "settings.yaml"
+    config = settings.load_settings(harbour.settings_path)
+    config["doors"]["codex"] = {"model": model, "executable": "my-codex"}
+    settings.save_settings(config, harbour.settings_path)
+    monkeypatch.delenv("FREESAIL_CODEX_SEATS", raising=False)
+    monkeypatch.setattr(codex, "executable", lambda configured: configured)
+    monkeypatch.setattr(codex, "signed_in_to_chatgpt", lambda cli, env: cli == "my-codex")
+    command = codex.seat_command
+    launched = []
+
+    def stand_in(*args, **kwargs):
+        launched.append(command(*args, **kwargs))
+        return [sys.executable, "-c", "import time; time.sleep(120)"]
+
+    monkeypatch.setattr(codex, "seat_command", stand_in)
+    response = g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
+    assert response.status_code == 200, response.text
+    path = f"/api/harbour/doors/{response.json()['id']}"
+    try:
+        (argv,) = launched
+        mcp = next(a.split("=", 1)[1] for a in argv if a.startswith("mcp_servers.freesail.args="))
+        launch = next(a.split("=", 1)[1] for a in json.loads(mcp) if a.startswith("--harbour-mcp="))
+        b = held_bridge(g, monkeypatch, model, harbour_mcp=launch)
+        assert "consent" in b.call("get_brief", {}).lower()
+        held = Held(b, "ask_owner", {"question": "How long is the test?"})
+        try:
+            assert b.phase == M.CONSENT
+            out = held.beside(*way)
+            assert out is not None, "the withdrawal was queued behind the held question"
+            assert "it left the conversation" in out
+            assert held.thread.is_alive()
+            (station,) = g.http.get("/api/harbour/state").json()["stations"]
+            assert station["phase"] == "stopped"
+            (record,) = (tmp_path / "consent").glob("*.md")
+            assert consent.LEFT in record.read_text(encoding="utf-8")
+        finally:
+            ended = held.let_go()
+        assert ended == out and "watcher" not in g.world.agents
+        assert b.phase == M.STOPPED
+    finally:
+        assert g.http.post(path + "/stop", json={}).status_code == 200
