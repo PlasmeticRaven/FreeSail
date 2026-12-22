@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 01:17 UTC (THE XEBEC'S ANCHORING MEND a51b4d6a IS TAKEN as you pick it, read when she is named again. THE DRAGGING IN 30 KNOTS is carried fault 182, every ship's, with package 134's cable step: say it in her section 15 with your table and what serves a player today. THE TARTANE: two masts, the lead's slip; her mizen first, her main lateen last.) Nudge number: 308.
+Latest note: 2026-12-22, 01:25 UTC (THE DROPPED ADVICE TO A DRAGGING SHIP (carried fault 185) IS MENDED BEFORE THE GATE by the xebec's builder on her branch, in a commit of its own: the orders the game names to a dragging ship are done at once while she drags; a truth as a band; moved runs declared. The bringing up (fault 182's corrected cause) stays with package 134's cable step after the gate.) Nudge number: 309.
