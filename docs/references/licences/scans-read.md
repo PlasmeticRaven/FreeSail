@@ -26,9 +26,14 @@ in `docs/references/Charts.md` all the same.
 research purposes only"; the reader certifies that the use "will be limited to noninfringing or fair use
 under copyright law"; and "we request that, according to standard academic practice, if you use the
 Archive's Collections for any research that results in an article, a book, or other publication, you list
-the Archive as a resource in your bibliography." *What binds:* the reading is research into the coast as
-it was sounded in 1693, the work is out of copyright, and the Archive is listed, here and in
-`docs/references/Charts.md`.
+the Archive as a resource in your bibliography." Read on that page on 22 December 2026.
+
+*What is unclear, and why it was read as allowing the use.* "For scholarship and research purposes only"
+does not say whether a game made from the reading is within it. It was read as allowing this use for four
+reasons: every work taken from the Archive is of the period and out of copyright by its age; what is taken is
+figures and words read from it, which is research into the coast as it was sounded; no page image is held
+or shown; and the Archive asks to be listed, and is, here and in `docs/references/Charts.md`, beside each work
+read there. The owner, asked on 22 December 2026 whether such works might be kept: "Yes, keep the sources."
 
 **If an image of one of these sheets is ever wanted in the game or its pages,** this note does not cover
 it: the collection's terms are read again for that use, and the lead is asked.

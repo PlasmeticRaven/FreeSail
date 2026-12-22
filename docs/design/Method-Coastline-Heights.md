@@ -630,8 +630,13 @@ gates a merge" in `docs/gates/README.md`. For this work it means, in this order:
 4. **Enter the source** in the builder's `SOURCES`, so the manifest, the credits and the allowed-licence
    check have it, though not a byte was fetched by a tool. A figure copied by hand is a figure taken.
 5. **Say in the report** what the terms ask and how the use meets it.
-6. **Stop on that source, and tell the lead,** if the terms forbid the use, are unclear, or cannot be
-   reached. Go on with the rest.
+6. **Where the terms clearly say the source is not to be used, stop on it and tell the lead.** Go on with the
+   rest. Where they are unclear, a work that is open-source or out of copyright is kept: credit it to the work
+   and to where it was read, write the unclear term down with the reason it was read as allowing the use, and
+   name it in the report. A present-day work in copyright, with no open licence named, is left out where its
+   terms are unclear. (The owner's change of 22 December 2026: "tend on the side of keeping open-source and out
+   of copyright work, and only asking me when the source seems to clearly say not to be used, with no
+   uncertainty.")
 7. **A figure is a judgement only when we judged it.** One read from a table is named by its table, whatever
    its terms.
 

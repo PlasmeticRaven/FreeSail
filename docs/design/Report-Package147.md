@@ -4347,10 +4347,11 @@ By the gate's rule 7 (the owner, 22 December 2026). Each source's terms were rea
 | Bellin 1773 and Bellin 1764, *Isle de Bas*, the same collection's, read before this step too | the Penfeld, the Aulne, St Marc's shore, Île Longue; the shore of Bloscon | the same |
 | EPSG's record 10393 (its figure held since October, its entry new) | the Portuguese datum under Cascais and Lagos | IOGP's terms: free use with the ownership acknowledged, the dataset not sold; the acknowledgement is in the manifest and the credits |
 
-**What was read at the Internet Archive for this hash and is not on the trunk** (the lead's 22 December, 09:21, 3:
-the Archive's terms are before the owner, and this is what his answer touches). Every one is a figure or a word
-read off a work out of copyright; no image is held. Figures marked JUDGEMENT are mine, where the work gives words
-or none.
+**What was read at the Internet Archive for this hash and is not on the trunk** (the lead's 22 December, 09:21, 3).
+Two works are new to the repository with this step: **Collins 1693** and **Bellin's Port de Plimouth of 1764**. The
+owner keeps them ("Yes, keep the sources", 22 December): the Archive's term is unclear for a game, and why it was read
+as allowing this is in `docs/references/licences/scans-read.md`. Every entry below is a figure or a word read off a work
+out of copyright; no image is held. Figures marked JUDGEMENT are mine, where the work gives words or none.
 
 | work, and its item | what is taken | where |
 |---|---|---|
@@ -4362,10 +4363,6 @@ or none.
 | **Bellin 1764, the Charente** (Rumsey 6903.572). On the trunk, its soundings with it | nothing new is read: the trunk's one patch at 5 brasses is cut into three, at the sheet's 6, 5 and 9, all of them in the trunk's own notes | `overrides/biscay-north/aix-basque-roads.yaml` |
 | **Bellin 1764, Port de Plimouth** (`dr_carte-de-la-baye-et-port-de-plimouth-engraved-by-croisey-sculp-6903359`). New | no figure: compared with Collins, whose copy it is | the note on scans |
 | the pilots' texts: Faden 1793, White 1835, Imray 1874, Norie 1839. All on the trunk | no figure new to the chart; their words, on the tide at Morlaix and Bas and beside the marks moved | the port files, `features/channel-west.yaml` |
-
-If the answer were no, what goes is the first two rows' eleven waters and two foreshores, and the Penfeld, the Aulne,
-St Marc and Île Longue: Falmouth's and Plymouth's rivers would be shut again, as step 4 left them, until another copy
-of the two works is read. I have not looked for one.
 
 The notes are `docs/references/licences/scans-read.md` and `epsg-terms-of-use.md`. The rule is written into the
 method (`docs/design/Method-Coastline-Heights.md`, section 8).
