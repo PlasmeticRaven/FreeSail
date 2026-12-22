@@ -1198,6 +1198,13 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_what_stands_abaft",
         "test_shorten_sail_refusal.py::test_a_last_jib_at_its_limit_is_taken_in_with_the_orders"
         "_that_serve",
+        # the lead's nudge 351: nine ships hove to in a gale and told how they lie, the orders named
+        # given (ten to twenty seconds a case on two loaded workers), and the polacres' last jib
+        # split before it is in (ten to twelve), 2026-12-22
+        "test_shorten_sail_refusal.py::test_hove_to_she_is_told_how_she_lies_from_her_head_and_her"
+        "_way",
+        "test_shorten_sail_refusal.py::test_a_last_jib_that_splits_first_is_told_with_the_orders"
+        "_that_serve",
     }
 )
 

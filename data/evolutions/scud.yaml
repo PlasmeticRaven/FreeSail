@@ -9,10 +9,10 @@
 #            than dead aft, where a yaw would bring her by the lee.
 # She is scudding when steady on that course with the yards trimmed, or after
 # scud_timeout_s with the wind on her quarter and way on; if she has not paid off
-# by then the log says so, and what lets her (package 90, nudge 306). The helmsman
-# keeps the course from then on, and a new helm order ends it. Which sails she scuds under (Luce: "a close-reefed main
-# topsail, and single or double-reefed foresail ... the fore topmast staysail
-# should always be set") is the captain's order before this one.
+# by then the log says so, and what lets her. The helmsman keeps the course from
+# then on, and a new helm order ends it. Which sails she scuds under (Luce: "a
+# close-reefed main topsail, and single or double-reefed foresail ... the fore
+# topmast staysail should always be set") is the captain's order before this one.
 id: scud
 verb: scud
 applies_to: {class: ship}
