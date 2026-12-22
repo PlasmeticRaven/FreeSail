@@ -363,7 +363,7 @@ A player is served nothing new by this round, and a director nothing but item 3'
 | contradictory clauses; "a notable event" lowered | refused, 13a item 5 | `test_scene_9_clauses_that_would_make_the_answer_untrue_are_refused` |
 | `sail.backed` (the lead's ruling) | 13a item 6 | `test_a_sail_taken_aback_is_a_thing_of_its_own_and_wakes_at_its_first_line` |
 | the false comment in `test_officer.py` | replaced | |
-| `test_letters.py`'s name says "replays to its old digests" | **the name is kept**, since `tests/timings.csv` (the shards' own table) and the census name the test by it; its docstring now says what the name means today. Say if it should be renamed with the table's row | |
+| `test_letters.py`'s name says "replays to its old digests" | **the name is kept**, since `tests/timings.csv` (the shards' own table) and the census name the test by it; its docstring now says what the name means today (the lead, 08:56: "keeps its name; the docstring is enough") | |
 | the plain answer "pinned whole" | it was not; it is now (section 11) | `test_the_stand_bys_answer_names_the_floor_and_what_will_not_wake_it` |
 | the hash my reader read; the lead's list | e099bf75 (section 11); appendix A | |
 
@@ -385,7 +385,7 @@ The lead has put the count to the owner with the reader's least rule as the lead
 ### 13d. This round's gate
 
 - Lint and format clean. The floor's file now holds 44 test functions, 46 cases (36 before), the clock's 13 functions, 23 cases (22 before); all pass on 3.11 with `--slow`, each new one run alone and failing with its mend out where the table says so.
-- Run here with `--slow` on this round's tree, whole: the four added files, the twelve files of changed tests, and `test_wardroom.py`, `test_captain.py`, `test_api_door.py`, `test_outside_door.py`, `test_stand_by_words_and_action_flow.py`, `test_in_world.py`: 770 passed, one failed, one expected failure that is the trunk's. **The one that failed is changed, old beside new, for another to pass:** `test_officer.py::test_the_handover_note_is_asked_for_at_the_budgets_fraction_and_folds_the_conversation`, whose budget each package that lengthened the brief has raised by five hundred (its own comment lists eleven). M3's restored sentence took the conversation at the seat to 14,116 tokens, over six tenths of 23,500 (14,100). OLD 23,500; NEW 24,000, and the ask's words with it. What it holds (the note asked for at the fraction, the fold) is untouched.
+- Run here with `--slow` on this round's tree, whole: the four added files, the twelve files of changed tests, and `test_wardroom.py`, `test_captain.py`, `test_api_door.py`, `test_outside_door.py`, `test_stand_by_words_and_action_flow.py`, `test_in_world.py`: 770 passed, one failed, one expected failure that is the trunk's. **The one that failed is changed, old beside new, for another to pass:** `test_officer.py::test_the_handover_note_is_asked_for_at_the_budgets_fraction_and_folds_the_conversation`, whose budget each package that lengthened the brief has raised by five hundred (its own comment lists eleven). M3's restored sentence took the conversation at the seat to 14,116 tokens, over six tenths of 23,500 (14,100). OLD 23,500; NEW 24,000, and the ask's words with it. What it holds (the note asked for at the fraction, the fold) is untouched. **Superseded by section 15a: at the lead's word the figure is no longer written in the test at all.**
 - The push check of this round's head is said in the message that reports it. The trunk is not merged in again, at the lead's word of 05:42.
 - **Not run:** the pinned days again; a whole tier. The lead's reader has read none of this round.
 
@@ -443,6 +443,47 @@ A player is served nothing different, nor a director (under no floor). The words
 | (b) and (d) | the two named in 14c |
 
 The convoy's test and the save's are slow by the project's line and are in `tests/conftest.py`'s list. Run here with `--slow`, whole, on this tree: the four added files (the floor's now 51 test functions, the saves' 4, the count's 2), the twelve files of changed tests and eleven more of the stations' and the standing orders': **1061 passed**, and the one expected failure that is the trunk's. The sentence added to the stations' words came after that run began; the tests that measure those words (the handover budget among them, which stands at 24,000) were run again after it and pass. Lint and format clean. Not run: the pinned days, a whole tier. The lead's reader has read none of section 13's or this section's code.
+
+## 15. The handover test's budget, and what the seat is given to read (the lead's word of 22 December, 08:56 UTC)
+
+### 15a. The test that every package moved, mended; for the lead's reader to pass by name
+
+`tests/test_officer.py::test_the_handover_note_is_asked_for_at_the_budgets_fraction_and_folds_the_conversation`.
+
+- **OLD:** the budget a figure written in the test, 23,500 at the trunk, which eleven packages had each raised by five hundred as the brief grew past six tenths of it; in section 13 I raised it a twelfth time, to 24,000. The lead: "do not raise it a twelfth time by hand. A figure every package must move is the brittle shape."
+- **NEW:** the budget is taken from the conversation's own measured size. A sample adds some thousands of tokens at a stroke (the readings), so the figure is found in two steps: with a budget far out of reach one sample is taken, to measure the step; then the budget is set so that six tenths of it falls half a step beyond the conversation as it stands. The door's reserve is said as half its context, so that the fraction and not the reserve governs at any size (under the old figures it did because the default reserve of 14,000 is more than four tenths of any budget under 35,000; a measured budget may pass that as the brief grows). The six tenths is written out in the test, not read from the code.
+- **What it held, it holds:** the note asked for at the fraction (its words, with the budget's own figure in them), journaled, the older exchanges folded into one data turn with the readings as they stood, the brief and the last turns kept, the revision moved, the deck kept; and `HANDOVER_AT_FRACTION == 0.6`.
+- **What it holds that it did not:** *where* the ask comes. Below the fraction, though within a seventh of it, the end of a turn asks nothing; the threshold the harness says is six tenths of the budget; the ask's own figure is at or past the fraction; and it comes within two samples of the conversation passing it.
+- **That it still bites, each planted alone in the harness and taken out again:**
+
+| Planted | The test |
+|---|---|
+| `HANDOVER_AT_FRACTION` 0.5, and 0.75 | fails: the threshold is not six tenths of the budget (`14294 == 17152`; `21441 == 17152`) |
+| the ask made at 0.88 of the threshold (early) | fails: "asked before the fraction" |
+| the ask made at 1.4 of the threshold (late) | fails: "past the fraction for two samples, and no ask" |
+| the fold left out (`_fold_handover` returning at once) | fails: the revision never moves, "past the fraction for two samples, and no ask" |
+
+With the written figure, the early and the late plant both passed wherever the next sample happened to carry the conversation past both marks, which at a step of three and a half thousand tokens was the usual case.
+
+### 15b. What the seat is given to read
+
+The conversation at an officer of the watch's seat on the frigate, by the harness's own count (`Harness._conversation_size`, four characters a token), after the brief, the situation and the first sample answered with one `readings` call: the measure the handover test has always used. Each figure from a worktree of its hash.
+
+| Tree | The conversation at the seat | The stand-by's paragraph in the brief | The `stand_by` tool's own words (sent with the tools, not counted in the conversation) |
+|---|---|---|---|
+| the trunk, cb701eee | 13,920 | 1,316 | 1,638 |
+| 3d5b902a (the floor as first reported) | 14,090 | 1,486 | 1,850 |
+| 8ce7828d (after the lead's reader's round) | 14,116 | 1,512 | 1,876 |
+| this head (with the run of sail-handling) | **14,153** | 1,549 | 1,913 |
+
+**This package adds 233 tokens to the conversation at the seat (1.7 per cent), and 275 to the `stand_by` tool's words**, which every door sends beside the conversation: 508 in all where a door counts both. Which words added most, in order:
+
+1. **The floor's paragraph** (`floor.FLOOR_BRIEF`, in the brief's stand-by paragraph and in the tool's words alike): 206 tokens at 3d5b902a, in place of a sentence of 36 that it made untrue; net 170 in each place. It says the floor, the things that go on with the spans, the four clauses, and the warning.
+2. **The run of sail-handling's sentence** (section 14): 37 in each place.
+3. **The restored sentence that lines left through come counted and listed** (M3): 26 in each place, with 1 for the wording about it.
+4. The tool's words alone gained a further 42 at 3d5b902a: `'the firing in sight'` in its list of events, and the four clauses' forms.
+
+The paragraph as it stands is 270 tokens. Nothing is cut, as the lead said; it is here for the owner to see. If the owner wants it shorter, the cheapest cut is the list of clauses in the brief (the tool's own words carry them, and a refusal names them): about 90 tokens of the brief, at the cost of a model at a door that shows the brief and not the tools' words not knowing it may ask to be kept told.
 
 ## Appendix A. The lead's words this report relies on
 
@@ -502,3 +543,11 @@ On the reader's question of the bell: the ruling that a wait which cannot come i
 > NOT ON THIS WORD: the ship's own action (about 187 a watch by rate, by the reader; not in your table). Measure it with the tool and report it; build nothing to gather it. It goes to the owner as its own question.
 >
 > SAY IN THE REPORT what the gathered spell does, if anything, to: (a) a station asleep; (b) a station under a lowered floor; (c) the clock's return to the set compression after a station's sample; (d) a save or a replay made in the middle of a spell (does the spell's state live anywhere that is saved, and is a replay the same tick for tick). If any of the four changes, say it before you name the hash.
+
+**22 December 2026, 08:56 UTC** (the parts acted on):
+
+> 3. THE MOVED TEST [...]: do not raise it a twelfth time by hand. A figure every package must move is the brittle shape. Mend the test so that it takes its budget from the conversation's own measured size at the seat (so that the handover falls where the test means it to whatever the words come to), keeping what it holds: the note asked for at the fraction, the conversation folded. Show that it still bites: with the fraction's trigger moved, or the fold left out, it fails. Old beside new in the report; my reader passes it by name. [...]
+>
+> 4. WHAT THE SEAT IS GIVEN TO READ. 14,116 tokens at the seat is a cost of its own for a small model on the owner's machine. Put in the report: the figure at 3d5b902a, at 8ce7828d, and after the least rule; and which of this round's words added most. Cut nothing on this; it is for the owner to see.
+>
+> 5. `test_letters.py`'s test keeps its name; the docstring is enough. The far sound of guns at its first and at the bound, as ruled on 21 December: left, rightly.

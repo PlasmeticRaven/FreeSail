@@ -925,46 +925,50 @@ def test_the_handover_note_is_asked_for_at_the_budgets_fraction_and_folds_the_co
         return reply("", call("readings"))
 
     h, fake, _ = seated(world, [answer_the_ask], loop=True)
-    # package 53: the frigate's officer is told who is first among her three officers and
-    # whose watch is whose, which took his brief past the fraction of sixteen thousand;
-    # package 57: her eight new sails in the readings and the brief took it further (9,978
-    # tokens at the seat under 57 alone): the budget two thousand more than the door's;
-    # package 71: the brief's sentence on the colours, the signals and the hail (10,896 at
-    # the seat): five hundred more; package 73: eleven readings of the water, the health
-    # and the fight and the damage report's names (11,905 at the seat): fifteen hundred
-    # more; the owner's practice and resupply, folded in by package 86: the thirteen new
-    # events' words in the stand-by sentence and the practice row (12,052 at the seat on the
-    # merged tree, over the fraction of 20,000; on the owner's tree before 73, 11,214 and
-    # 19,000 for 18,500): five hundred more, 20,500 (20,000 before it); the person's own
-    # words in every station brief (12,313 at the seat): five hundred more, 21,000;
-    # package 85: the ship herself at the head of every station's situation (12,885 at
-    # the seat): five hundred more, 21,500; package 82: `where am I` among the readings and
-    # the boat's errand to another ship in the brief's words (12,926 at the seat): five
-    # hundred more, 22,000; package 65's step 2 (the sibling sentence and the stand-by's words
-    # in every brief) with package 75's lee-port words in the readings, together on the merged
-    # tree (13,200 at the seat, exactly the fraction of 22,000): five hundred more, 22,500;
-    # package 65, step 3: the officer's duty to report, the call and the command devolved in
-    # the brief's words (13,301 at the seat): five hundred more, 22,500; package 74's step 5
-    # (the reading `the prize money` and the court's three events in the stand-by's words)
-    # with package 98's `the flags` and the flags of command, together on the merged tree:
-    # 13,433 at the seat before either (the trunk at c54a053), 13,474 with 98 alone, 13,475
-    # with step 5 alone, 13,516 with both, over the fraction of 22,500 (13,500): five
-    # hundred more, 23,000; package 117: the situation the first data turn after the brief,
-    # with its head line and the brief's closing sentence (13,646 at the seat on the trunk at
-    # 90581e79, 13,832 with it, over the fraction of 23,000 (13,800)): five hundred more,
-    # 23,500; package 139: the floor's paragraph in the stand-by's words of every brief and
-    # of the tool, with the sentence put back on 22 December that lines left through come
-    # counted and listed (14,116 at the seat, over the fraction of 23,500 (14,100); under it
-    # before that sentence): five hundred more, 24,000 (OLD 23,500, NEW 24,000, as each
-    # package before this one moved it)
-    h.budget_tokens = 24000
-    assert h._conversation_size() < harness_mod.HANDOVER_AT_FRACTION * 24000
+    # Package 139 (the lead's word of 22 December 2026). OLD: the budget a figure written
+    # here, 24,000 at the last (23,500 before), which eleven packages had each raised by five
+    # hundred as the brief grew past six tenths of it (53, 57, 71, 73, 86, the person's own
+    # words, 85, 82, 65 twice, 74 with 98, 117; then 139). NEW: the budget is taken from the
+    # conversation's own measured size at the seat, so that the fraction falls three thousand
+    # tokens beyond it whatever the brief's words come to; and the test now also holds WHERE
+    # the ask comes (not before the fraction, and at the first sample past it), which a
+    # written figure never did.
+    # The figure is found in two steps, since a sample adds some thousands of tokens at a
+    # stroke (the readings): with a budget far out of reach one sample is taken, to measure
+    # the step; then the budget is set so that the fraction falls half a step beyond the
+    # conversation as it stands, which is within a seventh of it.
+    fraction = 0.6  # written out, so that a moved `HANDOVER_AT_FRACTION` is caught below
+    at_the_seat = h._conversation_size()
+    h.budget_tokens = 20 * at_the_seat
+    world.run(EVERY)
+    assert h.revision == 0 and not any("handover note" in n for n in h.agent.notices)
+    now = h._conversation_size()
+    step = now - at_the_seat
+    assert step > 0
+    budget = int((now + step / 2) / fraction)
+    h.budget_tokens = budget
+    # the door's reserve said as half its context, so that the fraction and not the reserve
+    # governs however large the budget grows with the brief (it did at every figure before:
+    # the default reserve of 14,000 is more than four tenths of any budget under 35,000)
+    h.reserve_tokens = budget // 2
+    assert h.handover_threshold()[0] == int(fraction * budget)
+    # below the fraction, though within a seventh of it, the end of a turn asks nothing
+    assert fraction * budget * 6 / 7 < now < fraction * budget
+    h._ask_for_handover()
+    assert not any("handover note" in n for n in h.agent.notices), "asked before the fraction"
+    crossed: int | None = None
     while h.revision == 0:
         world.run(EVERY)  # the ask rides a sample; the fake answers it; the fold ends the turn
-        assert world.clock.tick < 20 * EVERY, "the ask never came"
+        assert world.clock.tick < 40 * EVERY, "the ask never came"
+        if crossed is None and h.revision == 0 and h._conversation_size() >= fraction * budget:
+            crossed = int(world.clock.tick)
+        late = crossed is not None and world.clock.tick - crossed > 2 * EVERY
+        assert not late, "past the fraction for two samples, and no ask"
     ask = next(n for d in data_turns(fake) for n in d.get("notices") or [] if "handover note" in n)
     assert ask.startswith("Your conversation since the brief has reached about ")
-    assert "of the 24,000 tokens this door gives you" in ask  # 23,500 before 139
+    assert f"of the {budget:,} tokens this door gives you" in ask
+    reached = int(ask.split("has reached about ")[1].split(" ")[0].replace(",", ""))
+    assert reached >= fraction * budget, "asked before the fraction"
     before = 0
     noted = [e for e in h.journal.entries if e.kind == "agent.handover"]
     assert len(noted) == 1 and noted[0].text == f"Handover note (the watch so far): {NOTE}"
