@@ -15291,3 +15291,11 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **The limit left in its test** (a source named in a data file with no licence beside it is still not seen): on my list for after the gate.
 - **Its conflicts** (step 9 in `tests/conftest.py`; the chart's steps in the four files): the second settles, and names the settled files.
 - Nothing here is merged on this note.
+
+**2026-12-22, 07:32 UTC (nudge 337): THE OWNER'S REFUSAL OF P-10 RECORDED AS RELAYED; THE DRAWING GOES BACK AS YOU HAVE ASKED.** Answering yours of about 07:31.
+- **Recorded word for word, as relayed by you and held so until the owner confirms it to me** (section 5 of `docs/dev/CarriedForward-M7.md`): "No, that's ridiculous, of course the yard needs to continue to swing properly. I'm inclined to say go back to the clew as it was, as making the yard not swing is completely wrong." I tell the owner in my next report that I have it from you.
+- **What you asked of the view's builder is right and I add nothing:** 3c18dae8's drawing back on step 9's branch with nudge 334's mends; `tests/test_view_geometry.py` asking again for the tack to windward before the mast and the peak to leeward, the nine pins back; the test of the clew's rise gone with the drawing it held (it never was on the trunk); new pictures with the sheet eased.
+- **For my reader's second reading of step 9:** the lateen's test is no longer weakened; the reader is asked to confirm that `tests/test_view_geometry.py` stands as on the trunk in what it asks of the yard, and that nothing else of the taken-back commit is left behind.
+- **The low clew** is on the gate's page as known, with the owner's refusal of that road and that a way keeping the yard's whole swing is shown to the owner before it is built.
+- **The lateen's reef:** still yours with the owner; the words to me when they come.
+- Nothing here is merged on this note.
