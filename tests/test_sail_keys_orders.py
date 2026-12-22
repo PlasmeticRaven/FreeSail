@@ -436,9 +436,12 @@ def test_the_whole_of_a_ships_name_in_a_standing_order_is_a_guess(words):
     for form in (*KEYED.values(), "take a fix by {} and the Lizard"):
         given, guess = sail_keys.door_order(w, IN_THE_BOOK.format(form.format(words)))
         assert guess is not None and guess.startswith("Nothing in sight answers to"), given
-    # a mark is a mark only where a mark is taken
-    given, guess = sail_keys.door_order(w, IN_THE_BOOK.format("chase the Lizard"))
-    assert guess is not None, given
+    # a mark is a mark only where a mark is taken; and the lookout's own mark for a sail in sight
+    # ('sail', and her id) is a guess at her id
+    hope = next(v for v in w.vessels.vessels if v.name == "Hope")
+    for line in ("chase the Lizard", f"chase {hope.id}", f"make out sail {hope.id}"):
+        given, guess = sail_keys.door_order(w, IN_THE_BOOK.format(line))
+        assert guess is not None, given
 
 
 def test_a_standing_order_takes_a_sail_by_a_name_had_whatever_her_id():
@@ -540,7 +543,36 @@ SAID = (
     'cancel standing order "{}"',
     "enter in the log: {}",
     "make signal: {}",
+    'draft a book "night orders": {}; make sail',
 )
+
+
+def test_a_captains_own_challenge_names_no_stranger_and_goes_to_the_one_he_means():
+    """The encounter's first five minutes: the frigate's captain, no order given him, makes the
+    private signal to the brig in sight. His order was given and logged with her true name in it,
+    which nobody aboard had had ("showing the private signal to renard"); it names no ship now,
+    and the ship he means goes with it, whichever is nearest."""
+    from freesail.ui.server import Driver
+    from tests.test_sail_keys import ENCOUNTER, _world
+
+    w = _world(ENCOUNTER)
+    d = Driver(w)
+    d.hold()
+    served: list[Any] = []
+    d.add_listener(served.append)
+    d.tick(360)
+    mine = [m["event"] for m in served if "private signal" in str(m.get("event", {}).get("text"))]
+    assert any(e["text"].startswith("By the captain") for e in mine), mine
+    strangers = [v for v in w.vessels.vessels if v is not w.vessels.own]
+    told = re.compile("|".join(re.escape(x) for v in strangers for x in (v.id, v.name)), re.I)
+    assert not told.search(repr(served)), told.search(repr(served))
+    locker = w.ship.extra["signals"]
+    assert list(locker.challenges) == ["renard"] and locker.in_hand == ""
+
+    locker.in_hand = "two-brothers"  # she isn't the nearest
+    e = w.submit("show the private signal")
+    assert e.kind == "signal.ordered", e.text
+    assert list(locker.challenges) == ["renard", "two-brothers"]
 
 
 def test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word():
@@ -574,6 +606,7 @@ def test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word():
             tools.call(w, "captain", "journal", {"note": note.format(word)})
         for name in ("readings", "state", "read_journal"):
             said.append((name, tools.call(w, "captain", name, {})))
+        said.append(("kind", tools.call(w, "captain", "read_journal", {"kind": word})))
         seas.append(w)
         answers.append(said)
     assert len(answers[0]) > 200 and "no authority" not in str(answers[0])

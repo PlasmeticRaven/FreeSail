@@ -787,6 +787,11 @@ class Locker:
     # the day the first lieutenant last reminded the captain of a day his nation keeps
     # (package 102, step 5: 'YYYY-MM-DD'); '' for none, left out of the pickle while ''
     day_said: str = ""
+    # package 135: the stranger the captain's next challenge is meant for, by her id, while his
+    # order is being given (`signalling._challenge_strangers`): his order names no ship, so that
+    # the log tells no name the deck has not had. '' at every other time, and left out of the
+    # pickle while ''
+    in_hand: str = ""
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the dressing only while she is dressed (package
@@ -797,6 +802,8 @@ class Locker:
             state.pop("dressed_since", None)
         if not state.get("day_said"):
             state.pop("day_said", None)
+        if not state.get("in_hand"):
+            state.pop("in_hand", None)
         return state
 
     def next_serial(self) -> int:
