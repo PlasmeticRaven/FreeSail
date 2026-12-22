@@ -1765,11 +1765,15 @@ class Lookout:
         where the words are no name or another sail in sight has it too. A stranger who said the
         name was hers takes it with her when she goes (into the smoke, over the horizon), and the
         same words would lay the guns on our own ship. Whoever means her names her by her kind."""
-        ours = [(s, self._vessel(world, s)) for s in self._so_called(words, world, stranger=True)]
-        if not ours or not all(_ours(world, v, _deck_id(world)) for _, v in ours):
-            return ""
-        _, v = min(ours, key=lambda pair: pair[0].distance_m)
-        return f"The {v.name} is {_ours(world, v, _deck_id(world))}."
+        called = sorted(self._so_called(words, world, stranger=True), key=lambda s: s.distance_m)
+        ours = [self.surely_ours(world, self._vessel(world, s)) for s in called]
+        return ours[0] if ours and all(ours) else ""
+
+    def surely_ours(self, world: Any, v: Any) -> str:
+        """What the refusal of an order given of a stranger says of a sail that is surely ours: "The
+        Active is our own consort."; '' of any other."""
+        whose = _ours(world, v, _deck_id(world))
+        return f"The {v.name} is {whose}." if whose else ""
 
     def narrowed(self, sails: list[Sighting], said: SailWords, world: Any = None) -> list[Sighting]:
         """The sails among `sails` that answer to every clause said (the kind, the quarter,

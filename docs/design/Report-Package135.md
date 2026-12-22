@@ -8,8 +8,11 @@ below this one stand where this one does not speak.
 
 ## In a line
 
-**Since 205d677b, pictures and this report only:** the browser's runs on the joined tree, and
-the xebec looked at in the finished view: section 22.
+**What is new since 205d677b** (`pkg-135-sea`):
+- **one commit for the whole run:** the game-side reader's last two shoulds and a may, and the
+  reef's test mended for the xebecs (nudge 408): section 23;
+- **the browser's runs on the joined tree,** and the xebec looked at in the finished view, pictures
+  and this report only: section 22.
 
 **What is new since df2ef7bf** (`pkg-135-sea`):
 - **the game-side reader's four shoulds** and two mays (nudge 389), one commit: section 19. With
@@ -1292,6 +1295,116 @@ share of the sail. The reef itself lies right: each reef's area is the engine's 
 - `s9-15-xebec-close-hauled.webp` and `s9-15-xebec-well-eased.webp`, as our own ship;
 - `s9-15-xebec-another-ship.webp`, a Spaniard on a brig's quarter;
 - `s9-15-xebec-mizzen-yard-at-the-rail.webp`, the first of the four faults, close to.
+
+## 23. The reader's last two shoulds, and the reef's step (nudge 408)
+
+The game-side reader passed 205d677b with no must. This is **one commit on it** (1864531b between
+them is this report's section 22 and pictures).
+
+**S-1, ground that covers is no longer drawn dry from afar** (`viewer_coast._covers`). The cells are
+the banks of the rivers that the chart's last step cut in its finest level alone (nudge 413). They
+lie at 1.6 m, and the far layer has them at the least it can hold there, 6.1 or 6.2 m.
+- **The rule:** a far cell is left without a height, and is drawn by the tide as the near ring draws
+  it, where all the ground under it lies below the highest tide of its place. So it is too where the
+  ground at its middle does, with land that stands beside it. A rock or a point by itself keeps its
+  height, so the marks of the channel of Bas are where they were.
+- **More than the reader's least mend.** That mend, the first half of the rule, was built first and
+  left a quarter of the looks above Malpas on dry land (42 of 176): where a bank's cell has a piece
+  of the shore in it.
+
+| Harbour | Cells changed | The chart's count | By river: changed (the chart's count) |
+|---|---|---|---|
+| Falmouth | 277 | 268 | the Truro river 105 (108), the Helford 63 (52), the Percuil 51 (51), the Penryn 25 (28), by none 33 (29) |
+| Plymouth | 207 | 218 | the Lynher 92 (99), the Laira 64 (66), the Cattewater 24 (25), Sutton Pool 14 (14), Mill Bay 6 (6), by none 7 (8) |
+| Brest | 57 | 55 | |
+| Scilly | 30 | 40 | |
+| Roscoff | 22 | 29 | |
+| elsewhere | 5 | not given | |
+
+  598 in all. The two counts are made by two rules, and a cell where two rivers meet is given to
+  the nearer. **None in the western Mediterranean**, of 9,104 cells with finer ground under them.
+- **The rivers from afar,** at the highest tide from 3 km: of 392 looks along the Truro river 38
+  fell on land that is not there, and 7 do now; above it to the town 54 of 176, and 1 now; on the
+  Lynher 8 of 268, and none now. The Helford, the Percuil, the Penryn and the Laira are clear too.
+- **What is left, 19 looks:** Sutton Pool 8, the Truro river 7, Mill Bay 3 and above the Truro river
+  1. The middle of the far layer's cell stands above the tide there, with water beside it in the
+  same cell. That is the build's to mend, after the gate.
+- **The hills are as they were:** 131,995 cells more have finer ground lower than the layer has it,
+  and keep the layer's height to the bit.
+- **The test holds the rivers by name** and holds no count: eight of them, along their lines in the
+  chart's own files, are open water at high water from close by. From 3 km they are open but where
+  ground that stands is under the look, or at the middle of the far layer's cell it reads: so it
+  lets the 19 above pass, and would catch any other.
+- **What moves:** the coast served at the start of fourteen shipped scenarios, of the 31 that have a
+  place of their own. They lie by Falmouth, Plymouth, the Lizard and Roscoff.
+- **No committed picture needs drawing again.** Those with a coast are Cartagena's, served the same
+  byte for byte, and Bas's four. Each game lays its cells from an origin of its own (section 10's
+  mend, so that the page cannot work out her place), so no two drawings of Bas are alike. Drawn from
+  one origin, old and new, three are the same to the pixel, and the fourth differs in 21 pixels of
+  a distant flat.
+- **No pinned day moves:** the game does not read the view's coast.
+- **The cost** is in the first read of a block, up to 30 ms.
+
+**S-2, our own ship is no mark by her key** (`sail_keys._ours_by_a_key`). `engage`, `chase` and `lay
+her aboard`, by the key of a ship surely ours, are refused at the door in the words of her name:
+"The Active is our own consort." A key is hers alone, so she is refused by it with the stranger who
+gave her name in sight, too. Every other order by her key goes to her. By her kind she may still
+be named, and a friend by the private signal may be chased.
+- Where the order would be refused before any name is read (`engage` with the people not at
+  quarters), it is refused in those words still.
+- A standing order by her key is put in the book by her name, as before, and is refused by that name
+  when it comes to be given.
+
+**The may, taken:** `chase`, `chase her` and `lay her aboard` with no name are never for a ship of
+ours. The stranger is taken though our consort is nearer; with no other sail in sight they are
+refused: "There is no stranger in sight to chase: name the sail to chase her." It is one rule for
+the three, before the pick, and four lines. The primer's chapter 15 says both.
+
+**The reef's test.** Its fixed half metre is a share of the head now, 3 per cent, and each reefed
+head is held to one length at every sheet, which was not asked before. So it passes the xebecs,
+whose drawing was right, and catches two faults on every ship that the old one let by. Old beside
+new is in `docs/dev/TuningNotes.md`, "Nudge 408".
+
+**The may of nudge 416, left:** a world with no chart region still answers the page's ask for the
+coast with 404, and the browser's console shows a failed load. It is more than a line: the page
+takes that status as its word to ask no more, and an empty answer in its place would be asked for
+again and again. The server, the page and the payload's test change together, after the gate.
+
+**Planted, eighteen, each caught** by a test of this commit or by one it stands beside:
+- the coast, eight: the old rule; the reader's least mend alone; a rock by itself asked too; the
+  reader's warning (the finest ground lower than the layer); a quarter of the highest tide; a cell
+  with no finer ground taken for one that covers; the land beside not read over a block's edge;
+  every far height left out;
+- the orders, six: the key's refusal left out; our own ship refused to every order; `engage` left
+  off the list; a friend taken for ours; refused before the people are at quarters; the nearest sail
+  chased, ours or not;
+- the reef, four: the head left whole, at every sheet and eased alone; and shortened, eased,
+  by a half and by nine tenths of what the reef takes.
+
+**Runs, on the join for the one stage,** each file with its slow tests, one process a file list:
+- **the final tree on d9171797:** the browser's probe, the view's scenes, ships and frame, the
+  harbour, the page's keys and every sail of every ship, 181 passed; the coast, the payload, the
+  model captains' picture, the reef, the orders' keys at every door, the watched game, the captains'
+  trials, the hull forms and the lists, 269 passed and one failed;
+- **the one is a wall clock's,** the picture's 1.5 seconds. It ran beside two browsers of mine.
+  Under that load it fails as often without this commit (two of three, each); on a quiet machine it
+  passes with it and without it, twice each;
+- **the first form of the coast's rule on 9c8f4035,** the same code but for that rule: 871 passed,
+  among them the reef on both xebecs with the three hands, squadrons, prizes, the lookout, the far
+  action, the director and the naval cruise's pinned day. The captains' trials had two fail there,
+  on pins the join had not yet been given: the figures sailed are the two that d9171797 gives.
+- `tests/test_trials_144.py` on the join is still running as this is written; none has failed.
+- **The documents' tests,** every form of order in the primer among them: 1,209 passed.
+- **Older runs of step 9:** the whole of the branch before it ended with 627 passed and one failed,
+  the carried fault 146 below, and the last of the browser's with 198 passed. The captains' files
+  are at 145 passed, none failed, and still going.
+
+**The pale specks** the lead's session saw on the xebec's dark side are on every hull looked at: a
+brig has 14, a tartane 17, a polacre 14 and the xebec 19 to 23, single pixels each. They are for
+after the gate with her five things.
+
+**Read by me and by no independent reader.** Carried fault 146, truth 7-284 on Python 3.13, stands
+as it did.
 
 # Package 135, hash D where it stands: step 8, and C's readers' musts before step 9 (safe copy)
 

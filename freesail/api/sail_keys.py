@@ -439,7 +439,8 @@ def door_order(world: Any, text: str, actor: str = "captain") -> tuple[str, str 
       name where the deck has had it, else by the lookout's words for her, else by those with
       her distance (`_calls`), and each is tried by the game's own search before it is given;
       where none finds her alone the order is refused (`TWO_ANSWER`). A key that names no sail in
-      sight stays, and the game finds nothing by it.
+      sight stays, and the game finds nothing by it. The key of a ship surely ours is refused
+      where her name is (`_ours_by_a_key`).
     - **A standing order** is judged order by order after its 'then', by the words that stand
       where each takes a sail's name: they are read when it fires, and not now. A guess there
       is the whole of a ship's name (`_called_in`), as a finder matches one: 'the Hope', and
@@ -500,6 +501,9 @@ def _with_the_keys_sails(world: Any, ship: Any, line: str) -> tuple[str, str | N
     calls = {k: c for k, c in calls.items() if c}
     if not calls:
         return line, None
+    ours = _ours_by_a_key(world, ship, line, {k: (keys[k], c[0]) for k, c in calls.items()})
+    if ours:
+        return line, ours
     for chosen in itertools.product(*calls.values()):
         said = dict(zip(calls, chosen, strict=True))
         given = _put(line, said)
@@ -527,6 +531,27 @@ def _with_the_keys_sails(world: Any, ship: Any, line: str) -> tuple[str, str | N
     if lost:
         return line, TWO_ANSWER.format(words=said[lost[0]])
     return given, None
+
+
+def _ours_by_a_key(world: Any, ship: Any, line: str, sails_said: dict[str, tuple[Any, str]]) -> str:
+    """The refusal of an order given of a stranger (engage her, chase her, lay her aboard) by the
+    key of a ship surely ours, in the words of its refusal by her name
+    (`Lookout.ours_so_called`); '' for any other. A key is hers alone, whoever else has given her
+    name; and the lookout's words for her, tried where the game had refused her name, laid our
+    guns on our own consort (the view's game-side reader; the lead's nudge 408). An order that is
+    refused before it reads a name (`engage` with the people not at quarters) is the game's to
+    refuse."""
+    from freesail.orders import sails
+
+    look = getattr(world, "lookout", None)
+    given = _put(line, {k: words for k, (_, words) in sails_said.items()})
+    if not hasattr(look, "surely_ours") or not sails.takes_a_stranger(ship, given):
+        return ""
+    if _finds(ship, given)[0] == []:
+        return ""
+    place = _norm(" ".join(sails.words_of(ship, given)))
+    named = [v for v, w in sails_said.values() if _stands_in(_norm(w).removeprefix("the "), place)]
+    return next((said for v in named if (said := look.surely_ours(world, v))), "")
 
 
 def _put(line: str, said: dict[str, str]) -> str:
