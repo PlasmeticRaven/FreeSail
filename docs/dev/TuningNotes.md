@@ -47938,6 +47938,11 @@ account's longitude; its longitude not from her start; the true place for the ac
 way made good; one sun for every hull; the colours at 4,000 m, at her rig, and only when she is
 known; and the roll as she floats.
 
+`test_a_game_watched_throughout_is_the_game_nobody_looks_at` holds the notes kept in each crewed
+ship too (`ship.extra`, 40 to 45 in each of the encounter's four), beside the log, the save, her
+place and the random streams: the reader's look that only left a note there passed it. Planted, a
+note and a count left by a look, each caught. Its file says that it is a slow test.
+
 ### The settings of another build, and of a refused file (carried fault 234, 2026-12-22)
 
 No figure of the game is in it. `freesail/settings.py`, the harbour's settings page and its door.

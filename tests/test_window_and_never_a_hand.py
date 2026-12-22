@@ -1,15 +1,19 @@
 """Package 135: the view is a window and never a hand (the plan's first rule).
 
 The game sails alike whether she is looked at or not: watched throughout by a page and by a
-model's picture, her log, her save, her place and every one of the game's random streams are
-those of the same game sailed with nobody looking. (Step 9's reader made the ships in sight's
-reading draw on the game's random streams, and nine of the view's test files passed: the lead's
-nudge 334, must 3.)
+model's picture, her log, her save, her place, every note kept in each crewed ship and every one of
+the game's random streams are those of the same game sailed with nobody looking. (Step 9's reader
+made the ships in sight's reading draw on the game's random streams, and nine of the view's test
+files passed: the lead's nudge 334, must 3.)
+
+It is a slow test (`SLOW_TESTS`, tests/conftest.py): a run of this file without `--slow` runs
+nothing.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 import pytest
@@ -61,14 +65,19 @@ def _sailed(name: str, watched: bool) -> tuple[Any, dict[str, int]]:
 
 
 def _state(world: Any) -> dict[str, Any]:
-    """What a look might have moved: the log, the save, her place, and where each random stream
-    of the game's stands (one that a look alone made would be a stream more)."""
+    """What a look might have moved: the log, the save, her place, the notes kept in each crewed
+    ship (`ship.extra`, where an object without words of its own is told by its kind), and where
+    each random stream of the game's stands (one that a look alone made would be a stream more)."""
     streams = world.rng._streams
+    ships = {"her own": world.ship}
+    ships |= {v.id: v.crew.ship for v in world.vessels.vessels if v.crew is not None}
+    notes = {f"{who}, {k}": repr(v) for who, ship in ships.items() for k, v in ship.extra.items()}
     return {
         "lines": len(world.log),
         "log": world.log.digest(),
         "save": json.dumps(world.save(), sort_keys=True, default=str),
         "place": (world.position.lat_deg, world.position.lon_deg),
+        "notes": {k: hash(re.sub(r"0x[0-9a-f]+", "", v)) for k, v in sorted(notes.items())},
         "streams": {name: hash(s.getstate()) for name, s in sorted(streams.items())},
     }
 
