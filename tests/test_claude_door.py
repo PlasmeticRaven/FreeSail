@@ -1355,7 +1355,13 @@ def test_the_session_stopped_leaves_nothing_its_program_started_running(started,
     # and the pane says so of the door's own knowledge: what it started the session in
     # (the job on Windows, the process group elsewhere), not a count of names
     s.door()._waiter.join(LINE_WAIT_S)
-    (tally,) = [x for x in s.door().output()[0] if x.startswith("== Of ")]
+    s.door()._reader.join(LINE_WAIT_S)
+    lines = s.door().output()[0]
+    (tally,) = [x for x in lines if x.startswith("== Of ")]
+    # the account comes before the session's closing line, which is the pane's last on
+    # every machine: here the child is surely still there when the program has ended, so
+    # the account is surely the later of the two to be ready, and the closing waits for it
+    assert "has ended (exit code" in lines[-1] and lines.index(tally) == len(lines) - 2
     if os.name == "nt":
         assert "by the job the harbour held them in" in tally
         assert "were started in it" in tally and "None is left running. (A program" in tally

@@ -671,7 +671,6 @@ class Door:
             self._report_timer.daemon = True
             self._report_timer.start()
         self._reader = threading.Thread(target=self._read, daemon=True)
-        self._reader.start()
         # what the session's program started is ended when the program itself ends, and
         # once (`_end_group`): by a waiter on the process, never by the reader of its
         # output, which a child of the program can hold open
@@ -681,6 +680,8 @@ class Door:
         if kind in AGENT_KINDS:
             self._waiter = threading.Thread(target=self._wait_out, daemon=True)
             self._waiter.start()
+        # the reader last: it looks at the waiter when the output has ended
+        self._reader.start()
 
     def _wait_out(self) -> None:
         self.proc.wait()
@@ -718,6 +719,12 @@ class Door:
         if self._errors is not None:
             # what is told of the error output comes before the closing line
             self._errors.join(timeout=STOP_WAIT_S)
+        if self._waiter is not None:
+            # and so does the account of what the session started: the closing line is
+            # the pane's last, on every machine (the order was whichever thread came
+            # first: the account came after it wherever the program runs through a
+            # launcher of its own, as on the owner's machine)
+            self._waiter.join(timeout=GROUP_GRACE_S + TALLY_WAIT_S + STOP_WAIT_S)
         self._close(code)
 
     def _read_errors(self) -> None:
