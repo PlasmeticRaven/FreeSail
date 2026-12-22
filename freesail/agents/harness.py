@@ -3648,8 +3648,9 @@ class Harness:
         if piece is not None:
             reason, how, final = leaving_of(reply, piece)
         else:
-            reason = " ".join(str(out.args.get("reason", "")).split())
-            how, final = "the opt_out tool", tools.truthy(out.args.get("final", False))
+            given = tools.opt_out_args(out.args)
+            reason = " ".join(str(given["reason"]).split())
+            how, final = "the opt_out tool", tools.truthy(given.get("final", False))
         return self.door_act("left_after", reason, how, final=final)
 
     def _left_after_release(self, reason: str, how: str, final: bool) -> str:
@@ -5541,7 +5542,7 @@ def leaving_of(reply: Reply, found_in: str) -> tuple[str, str, bool]:
     final = out is not None and tools.truthy(out.args.get("final", False))
     reason = _reason_after_token(reply, found_in)
     if out is not None and not reason:
-        reason = " ".join(str(out.args.get("reason", "")).split())
+        reason = " ".join(str(tools.opt_out_args(out.args)["reason"]).split())
     return reason, ("the opt_out tool" if out is not None else "the token"), final
 
 
