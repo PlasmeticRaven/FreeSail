@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-21, 20:55 UTC (THE OWNER'S FOUR NOTES ON THE NEW SHIPS, ROUTED: P-10, every lateen swung about its yard, in the viewer's next hash; X-9, the lateen ships borne away by full and by and by the close-hauled trim: the engine's next hash after the words' follow-up, BEFORE THE GATE, no equation changed, the shared core; V-g49, the ports on the band, the viewer's next hash; X-10, the sweeps placed after the gate. The order of your hashes for the gate). Nudge number: 295.
+Latest note: 2026-12-22, 01:25 UTC (THE DROPPED ADVICE TO A DRAGGING SHIP (carried fault 185) IS MENDED BEFORE THE GATE by the xebec's builder on her branch, in a commit of its own: the orders the game names to a dragging ship are done at once while she drags; a truth as a band; moved runs declared. The bringing up (fault 182's corrected cause) stays with package 134's cable step after the gate.) Nudge number: 309.
