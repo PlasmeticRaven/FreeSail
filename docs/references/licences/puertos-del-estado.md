@@ -18,7 +18,7 @@ quote them.
   los datos para el propósito específico de la descarga, y, en ningún caso, se permite la
   transferencia de los datos a terceros", and the source is to be named.
 
-**Where it stands.** No leave has been asked. The figures are to be replaced, wherever that can be
-done, by levels worked from openly licensed observations (the owner's direction of 2026-12-22).
-Until then Puertos del Estado is named as their source in the credits tab and in the download's
-notice.
+**Where it stands.** Its terms restrict reuse, and no leave has been asked. The figures are cited
+and kept (the owner's ruling of 2026-12-22; `docs/gates/README.md`, point 7): Puertos del Estado is
+named as their source in the credits tab and in the download's notice, and it is entered in the one
+list of such sources, in `shown-and-carried.md`.

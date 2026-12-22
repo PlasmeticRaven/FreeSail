@@ -28,6 +28,7 @@ staysails were in the sail room and nothing set them.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 from freesail import units
@@ -755,7 +756,7 @@ def lies_by(ship: Ship) -> set[str]:
     if record.get("headsail"):
         ids.add(str(record["headsail"]))
         head = ship.sails.get(str(record["headsail"]))
-        if head is None or not standing(head):
+        if head is None or not standing(head) or head.id in coming_off(ship):
             # her storm jib or fore storm staysail set in its place since she was hove to
             ids.update(sl.id for sl in storm_staysails(ship)[:1] if standing(sl))
     for yid in record.get("yards") or ():
@@ -782,7 +783,7 @@ def holds_her_to(ship: Ship) -> set[str]:
     record = ship.extra.get("hove_to")
     yards = record.get("yards") or () if isinstance(record, dict) else ()
     aback = {getattr(ship.mast_of(yid), "id", "") for yid in yards if yid in ship.spars}
-    up = [sl for sl in ship.sails.values() if sl.is_set and sl.cls not in ("square", "studding")]
+    up = [sl for sl in _staying(ship) if sl.is_set and sl.cls not in ("square", "studding")]
     holding = [
         sl
         for sl in up
@@ -1145,12 +1146,15 @@ def beyond_the_list(ship: Ship, unset: str = "") -> str:
     busy, off = _in_hand(ship), coming_off(ship)
     kept = lies_by(ship)
     stormy = {sl.id for sl in storm_staysails(ship)}
+    astray = _astray_hove_to(ship, order_for)
     if len(up) == 1:
         (last,) = up
         if last.id in busy:
             in_hand = "the work given on it is in hand"
             return f"{lead} stands under {said} alone, her last sail{unset}; {in_hand}."
         if last.id in kept:
+            if astray:
+                return f"{lead} stands under {said} alone, her last sail{unset}; {astray}."
             return f"{lead} stands under {said} alone, her last sail, and lies to by it."
         scud = unset + _scud_named(ship, "it")
         if last.id in stormy:
@@ -1176,6 +1180,9 @@ def beyond_the_list(ship: Ship, unset: str = "") -> str:
         # coming to: what she will lie by is not yet known, and no order that takes any of it is
         # named
         return f"{lead} stands under {said}, which it leaves on her while she comes to."
+    if astray:
+        # hove to by her record, and not lying to: how she lies, and what serves
+        return f"{lead} stands under {said}{unset}; {astray}."
     # a head sail that is not set (its sheet parted, flogging) holds nothing, and is named
     left = stormy | {sl.id for sl in up if sl.id in heads and sl.is_set} | kept | busy
     held_up = []
@@ -1184,13 +1191,13 @@ def beyond_the_list(ship: Ship, unset: str = "") -> str:
         # her record names only the forward part of it: the cutter and the hermaphrodite brig hove
         # to in 35 and 45 kn, told to reef the mainsail and given it two or three times, fell off
         # and lay to no longer, as the lugger did for her mizen (the lead's nudge 303, must 2)
-        held_up = [sl for sl in up if sl.id in holds_her_to(ship) - kept - stormy]
+        held_up = [sl for sl in staying if sl.id in holds_her_to(ship) - kept - stormy]
         left |= {sl.id for sl in held_up}
     candidates = [sl for sl in staying if sl.id not in left]
     # the sail she bears away under is reefed, and taken in by no order named here while any sail
     # abaft it stands (the lead's nudge 307)
     forward = her_last_forward(ship, staying)
-    lying = [sl for sl in up if sl.id in kept]
+    lying = [sl for sl in staying if sl.id in kept]
     lies = f"; she lies to by {joined(lying)}" if lying else ""
     if held_up:
         holds = "holds" if len(held_up) == 1 else "hold"
@@ -1217,6 +1224,226 @@ def beyond_the_list(ship: Ship, unset: str = "") -> str:
         return f"{lead} stands under {said}, which it leaves on her{lies}."
     scud = unset + _scud_named(ship, "them")
     return f"{lead} stands under {said}, which it leaves on her{scud}."
+
+
+# The mean true wind (knots) from which a ship filled under her foresail is told to reef it too: a
+# gale. Whole, it blew out within the hour in none of 31 states in 35 kn, in 8 of 48 in 40 and in 27
+# of 44 in 45; reefed, in none, 1 and 6 (docs/dev/TuningNotes.md, nudge 363). JUDGEMENT, and the
+# lead's ruling (nudge 367).
+FORESAIL_REEFED_KN = 34.0
+
+# Said behind those orders to one lying a-try over the storm line (the lead's nudge 367): in gusts
+# in 45 kn the foresail, reefed, blew out in 4 states of 19
+MAY_SPLIT = ", but the foresail may split in the gusts"
+
+# The most wind (knots, as spoken) in which one whose foresail is lost is told of her jib: nothing
+# tried in 35 filled every ship (the lead's nudge 366)
+JIB_FILLS_HER_KN = 30.0
+
+# Said to one on three masts in more than `JIB_FILLS_HER_KN`, or with no jib to set
+NOTHING_FORWARD = "she has no sail forward that is sure to fill her till it moderates"
+
+
+def _her_foresail(ship: Ship) -> Sail | None:
+    """The lowest square sail on a yard of her foremost mast; None where she has none, or it is
+    wrecked."""
+    from freesail.evolutions import scripts  # local import to avoid a cycle
+
+    head = {y.id for y in scripts.head_and_after_yards(ship)[0]}
+    on_it = (sl for sl in scripts.lowest_square_sails(ship) if sl.roles.get("yard") in head)
+    sail = next(on_it, None)
+    return None if sail is None or sail.wrecked else sail
+
+
+def _brig_rigged(ship: Ship) -> bool:
+    """Whether she has yards on two masts, the foremost of them her foremast: the brigs and the
+    bilander; not a hermaphrodite brig, a fore-and-after here (`Ship.on_schooner_mast`), nor a
+    polacre, whose foremast carries a lateen."""
+    from freesail.evolutions import scripts  # local import to avoid a cycle
+
+    yarded = scripts.masts_with_yards_as_built(ship)
+    if len(yarded) != 2:
+        return False
+    foremost = max((sp for sp in ship.spars.values() if sp.cls == "mast"), key=lambda m: m.x_m)
+    return any(mast is foremost for mast in yarded)
+
+
+def _under_her_foresail(ship: Ship, order_for: Callable[[str, Sail], str | None]) -> list[str]:
+    """The orders, quoted, that fill a ship from a heave-to or a lie a-try she lies to no longer,
+    under her foresail (the lead's nudges 363 and 374; `_astray_hove_to` has which ships): "'set the
+    foresail'", in a gale "'reef the foresail'", "'fill away'"; empty where her foresail cannot be
+    set. It bears her head off as no head sail does. The corvette, the frigate and the sixty-four in
+    30 to 45 kn stood on under it for nine tenths of the hour that followed in the mean of 150
+    states, where `fill away` alone, or behind a staysail, kept them going for a third of it in 30.
+    One set already, or being set, is not named."""
+    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+    foresail = _her_foresail(ship)
+    if foresail is None:
+        return []
+    orders: list[str] = []
+    work = {evo for evo, sid in _work_on_sails(ship) if sid == foresail.id}
+    going_up = any(evo.startswith("set_") for evo in work)
+    stands = foresail in _staying(ship)
+    if not going_up and not stands:
+        order = order_for("set", foresail)
+        if order is None:
+            return []
+        orders.append(order)
+    reefing = any(evo.startswith("reef_") for evo in work)
+    whole = foresail.reef_bands and not foresail.reefs and not reefing
+    if whole and (true_wind_kn(ship) or 0.0) >= FORESAIL_REEFED_KN:
+        # behind the order that sets it, or its setting in hand, it is taken and waits for that
+        called = f"reef the {part_name(ship, foresail.id)}"
+        reef = order_for("reef", foresail) if stands else called
+        orders += [reef] if reef else []
+    return [f"'{order}'" for order in (*orders, "fill away")]
+
+
+def _under_her_fore_lateen(ship: Ship, order_for: Callable[[str, Sail], str | None]) -> list[str]:
+    """The same for a polacre lying a-try with a staysail standing abaft her foremast (the lead's
+    nudge 377), under her fore lateen: "'set the foresail'", as she calls it, "'take in the mizen'",
+    "'fill away'". Empty with no such staysail, where the lateen, set behind the mizen, did not
+    serve in five states of 14; with her storm staysail standing, where she was served without it;
+    and with no lateen on her foremast that can be set (docs/dev/TuningNotes.md, "Under her
+    foresail")."""
+    from freesail.evolutions import scripts  # local import to avoid a cycle
+
+    lateens = [sl for sl in ship.sails.values() if scripts.is_whole_lateen(sl) and not sl.wrecked]
+    fore = next((sl for sl in lateens if scripts.bears_her_off(ship, sl)), None)
+    abaft = scripts.abaft_her_foremast(ship)
+    if fore is None or not any(sl.cls == "jibheaded" for sl in abaft):
+        return []
+    if any(standing(sl) for sl in storm_staysails(ship)):
+        return []
+    going_up = any(sid == fore.id and evo.startswith("set_") for evo, sid in _work_on_sails(ship))
+    orders: list[str | None] = []
+    if not going_up and fore not in _staying(ship):
+        orders = [order_for("set", fore)]
+        if orders == [None]:
+            return []
+    orders += [order_for("take in", sl) for sl in abaft if sl in lateens]
+    return [f"'{order}'" for order in (*orders, "fill away") if order]
+
+
+def _under_her_jib(ship: Ship, order_for: Callable[[str, Sail], str | None]) -> str:
+    """The same for one whose foresail is lost, to `JIB_FILLS_HER_KN`, as it is said: "'set the jib'
+    and then 'fill away' serves her best, and 'set the fore topmast staysail', once the jib is set,
+    helps to keep her going"; "" in more wind, or with no jib to set. `fill away` alone, or behind
+    her staysail, left the corvette and the frigate going astern in 30 kn; the staysail set with the
+    jib slowed it; and as they are named she had a knot and a half in 39 to 99 hundredths of the
+    hour (docs/dev/TuningNotes.md, nudge 363)."""
+    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+    if round(true_wind_kn(ship) or 0.0) > JIB_FILLS_HER_KN:
+        return ""
+    stands = {sl.id for sl in _staying(ship)}
+    going_up = {sid for evo, sid in _work_on_sails(ship) if evo.startswith("set_")}
+    jibs = ship.groups.get("jibs") or ()
+    heads = sorted(
+        (ship.sails[sid] for sid in ship.groups.get("headsails") or () if sid in ship.sails),
+        key=lambda sl: sl.x_m,
+    )
+    first, jib = (
+        "",
+        next((sl for sl in heads if sl.id in jibs and sl.id in stands | going_up), None),
+    )
+    if jib is None:
+        settable = ((sl, order_for("set", sl)) for sl in heads if sl.id in jibs)
+        jib, order = next(((sl, order) for sl, order in settable if order), (None, None))
+        if jib is None:
+            return ""
+        first = f"'{order}' and then "
+    staysail = next((sl for sl in reversed(heads) if sl.id not in jibs), None)
+    behind = None
+    if staysail is not None and staysail.id not in stands | going_up:
+        behind = order_for("set", staysail)
+    if behind is None:
+        # `fill away` alone is not named to her lying a-try
+        a_try = ship.extra["hove_to"].get("how") == "a-try"
+        return "" if a_try and not first else f"{first}'fill away' serves her best"
+    once = "" if jib.id in stands else f", once the {part_name(ship, jib.id)} is set,"
+    return f"{first}'fill away' serves her best, and '{behind}'{once} helps to keep her going"
+
+
+def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) -> str:
+    """How a ship on record as hove to lies where she does not lie to (`scripts.out_of_her_lie`),
+    and what serves; "" while she lies to. The refusal said "she lies to by the jib, and the mizen
+    holds her head up" from the record alone: of the lugger, 86 degrees off and going four knots
+    astern, with no order named (must 2 of the lateen words' follow-up, the lead's nudge 351).
+
+    `fill away` fills her; over the storm line, or with no head sail standing, with what holds her
+    head up taken in first, but not what she lies by (it left the cutter and the hermaphrodite brig
+    in 40 kn, and the polacres in 35 and 40 with their jibs gone, in the wind's eye going astern:
+    the mainsail of the first two, the mizen and the mizen topsail of the others). But for a ship
+    going astern with no yard laid aback, the lugger: that taken in she pays off, and `fill away`
+    left her astern in 45 kn. A ship with yards on three masts, hove to or lying a-try, is filled
+    under her foresail (the lead's nudges 363, 366 and 367), or with that lost under her jib, or is
+    told that nothing is sure to fill her till it moderates; and one with yards on two, the foremost
+    her foremast, lying a-try (nudge 374), where `fill away` alone stopped her: a brig hove to it
+    serves. A fore-and-after stands on by her jib, not her staysail: with no jib standing her
+    mainsail comes in first in any wind (nudge 372). A polacre lying a-try, a staysail standing
+    abaft her foremast, is filled under her fore lateen (nudge 377); with neither that nor her storm
+    staysail no road is sure to fill her, and the line says so. Lying a-try, `fill away` is never
+    the whole of a road for a ship with no square foresail set, or no jib for a fore-and-after: it
+    is named alone only where it is the last order of her own road and the earlier ones are done
+    (nudge 387), and a ship with no road is told how she lies and no more. Hove to, it is named
+    alone wherever it was measured to serve. Each order followed from the refusal on, in
+    docs/dev/TuningNotes.md.
+    """
+    from freesail.evolutions import scripts  # local import to avoid a cycle
+
+    lies = scripts.out_of_her_lie(ship)
+    if not lies:
+        return ""
+    lies += ": out of her lie"
+    after = [ship.mast_of(y) for y in scripts.head_and_after_yards(ship)[1]]
+    three = len({mast.id for mast in after if mast is not None}) > 1  # yards on three masts
+    a_try = ship.extra["hove_to"].get("how") == "a-try"
+    if three or (a_try and _brig_rigged(ship)):
+        under = _under_her_foresail(ship, order_for)
+        if under:
+            gale = round(true_wind_kn(ship) or 0.0) > STORM_CANVAS_KN
+            may_split = MAY_SPLIT if three and a_try and gale else ""
+            named_so = errors.join_names(under, "and then")
+            return f"{lies}; {named_so} fills her, and she stands on{may_split}"
+        if three:
+            return f"{lies}; {_under_her_jib(ship, order_for) or NOTHING_FORWARD}"
+    fore_and_after = len(scripts.masts_with_yards_as_built(ship)) < 2
+    if a_try and not fore_and_after and (under := _under_her_fore_lateen(ship, order_for)):
+        return f"{lies}; {errors.join_names(under, 'and then')} fills her, and she stands on"
+
+    def named(sails: list[Sail]) -> list[str]:
+        return [f"'{order}'" for order in (order_for("take in", sl) for sl in sails) if order]
+
+    needed = lies_by(ship) | {sl.id for sl in storm_staysails(ship)}
+    abaft = [sl for sl in scripts.abaft_her_foremast(ship) if sl.id not in needed]
+    astern = ship.dyn.u < 0.0 and not ship.extra["hove_to"].get("yards")
+    stay = {sl.id for sl in _staying(ship)}  # a sail the hands are hauling down will not fill her
+    forward = {sid for name in ("headsails", "jibs") for sid in ship.groups.get(name) or ()}
+    if fore_and_after and not (needed | forward) & stay:
+        # nothing she lay by stands, nor any head sail: the tartane, her topsail blown out and her
+        # jib in for her storm jib, under her two lateens alone; both hold her head up
+        abaft = sorted((sl for sl in ship.sails.values() if standing(sl)), key=lambda sl: sl.x_m)
+        astern = True
+    if fore_and_after and any(sl.cls == "gaff" for sl in abaft):
+        abaft = [sl for sl in abaft if sl.cls == "gaff"]  # a staysail abaft her foremast may stand
+    orders = named(abaft)
+    if orders and astern:
+        does = "lets" if len(orders) == 1 else "let"
+        return f"{lies}; {errors.join_names(orders, 'and')} {does} her pay off"
+    fills_her = set(ship.groups.get("jibs") or ()) if fore_and_after else forward
+    headed = bool(fills_her & stay)
+    if headed and (true_wind_kn(ship) or 0.0) < STORM_CANVAS_KN:
+        orders = []
+    if a_try and not orders and not fore_and_after:
+        return lies
+    first = f"{', '.join(orders)} and then " if orders else ""
+    # a polacre a-try with no staysail up: in 33 and 36 kn she made a knot or so by it (nudge 387)
+    stormy = any(standing(sl) for sl in storm_staysails(ship))
+    sure = not a_try or fore_and_after or stormy
+    fills = "fills her, and she stands on" if sure else "may fill her, but is not sure to"
+    return f"{lies}; {first}'fill away' {fills}"
 
 
 def _storm_canvas_unset(steps: list[tuple[str, str]]) -> str:
@@ -1319,9 +1546,10 @@ def shortening_plan(
 
 
 def _staying(ship: Ship) -> list[Sail]:
-    """The sails she will stand under when the work in hand is done."""
-    off = coming_off(ship)
-    return [sl for sl in ship.sails.values() if standing(sl) and sl.id not in off]
+    """The sails she will stand under when the work in hand is done (`scripts.left_standing`)."""
+    from freesail.evolutions.scripts import left_standing  # local import to avoid a cycle
+
+    return left_standing(ship)
 
 
 def loaded_jibs(ship: Ship) -> tuple[list[Sail], list[Sail]]:
@@ -1332,18 +1560,21 @@ def loaded_jibs(ship: Ship) -> tuple[list[Sail], list[Sail]]:
     only while it is under its whole rating; one over its rating is taken in as before, and so
     is one an earlier `shorten sail` left on her (`KEPT`): it is kept once, at its limit. A kept
     jib is not a "strained" head sail for the storm staysails, which would take it in in their
-    place. The player's own `take in the jib` is an order of its own and is obeyed as ever."""
+    place. The player's own `take in the jib` is an order of its own and is obeyed as ever, and a
+    jib the hands are taking in is one it takes in, and not left on her (the tartane in 36 kn was
+    told "The jib is left on her" as hers came in; the reader of the lead's nudge 366)."""
     taken: list[Sail] = []
     kept: list[Sail] = []
     before = ship.extra.get(KEPT) or {}
     jibs = [ship.sails[sid] for sid in ship.groups.get("jibs") or [] if sid in ship.sails]
+    coming_in = coming_off(ship)
     for sail in sorted(jibs, key=lambda sl: -sl.x_m):
         if not sail.is_set:
             continue
         rating = sail.effective_cloth_rating_kn
         if rating <= 0.0 or sail.load_kn / rating < HEAD_SAIL_IN_RATIO:
             continue
-        if sail.id in before:
+        if sail.id in before or sail.id in coming_in:
             taken.append(sail)
             continue
         stop = ship.hull.spec.rudder.max_angle_deg
@@ -1480,7 +1711,9 @@ def see_kept_jibs_through(ship: Ship) -> None:
     belayed or is refused is taken up again at its next dire line, one line a dire line (the
     lead's list of 2026-11-28, 09:35, (1)). A jib set again by the player's own order is his,
     and is not kept. Where nothing else forward bears her head off (`her_last_forward`) the line
-    names what lets her pay off without it (`scripts.lets_her_pay_off`)."""
+    names what lets her pay off without it (`scripts.lets_her_pay_off`), and the same is said where
+    the jib splits before the hands have it in: the polacre in 45 kn went astern for 1,148 seconds
+    from then with nothing said (the reader of the lateen words' follow-up, its first should)."""
     from freesail.evolutions.scripts import lets_her_pay_off  # local import to avoid a cycle
 
     marks = ship.extra.get(KEPT)
@@ -1491,16 +1724,21 @@ def see_kept_jibs_through(ship: Ship) -> None:
     for sid in list(marks):
         sail = ship.sails.get(sid)
         rec = seen.get(sid)
-        if sail is None or not sail.is_set or not isinstance(rec, dict):
+        if sail is None or not isinstance(rec, dict):
             continue
+        split = sail.state is SailState.BLOWN_OUT  # said once: the runner forgets it this second
         dire = _strain_lines(ship, sid)["dire"]
-        if dire is None or dire == rec.get("dire"):
+        if not split and (not sail.is_set or dire is None or dire == rec.get("dire")):
             continue
         rec["dire"] = dire
         name = _name(ship, sail)
         others = [sl for sl in _staying(ship) if sl is not sail]
         out = lets_her_pay_off(ship) if sid in her_last_forward(ship, [sail, *others]) else ""
         gripes = f"she will gripe without it{f'; {out}' if out else ''}."
+        if split:
+            if out:
+                ship.note("notable", "sail.kept_jib", f"The {name} has split: {gripes}", sid)
+            continue
         if _handed_by_begun_work(ship, sid):
             # work the hands are at is taking it in with the rest (`lie a-try`'s shortening of
             # sail): no take in of its own is given to wait behind that work and to find, when
