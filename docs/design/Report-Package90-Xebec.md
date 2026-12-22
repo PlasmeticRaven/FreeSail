@@ -2077,7 +2077,7 @@ bower came home in two hours. Left alone is also what every order came to before
 - **"Less again" with the small bower is not so of the merchant xebec:** veering serves her better, 197 m to 251.
   The truth holds it for the frigate and the King's xebec, whom the nudge names by kind.
 - `veer cable` given while she comes to and does not drag still waits, as it says, and is then done and not
-  dropped.
+  dropped. (Since nudge 322 it is belayed in words, as before, §52.)
 - Truth 7-1023 and two fast guards are written: ten cases, all passing with the draft and all failing on the code as it
   is. Taking out any one of its parts fails two cases or more.
 
@@ -2130,7 +2130,8 @@ trace is running.
    frigate and the King's, each of the three orders: **6 of 6** loaded from the checkpoint and 6 of 6 replayed come to the
    same log as the game never saved, 25 minutes on, past the end of both. It is a test, and slow.
 
-**What else could reach the new lines.** Only a script with `goes_on_beside` is asked. The twelve anchor scripts have it
+**What else could reach the new lines** (**corrected after nudge 322:** this looked at who asks `goes_on_beside`, and missed that
+getting under way reads `ANCHOR_WORK_KEPT` too; mended, §52). Only a script with `goes_on_beside` is asked. The twelve anchor scripts have it
 from their base, and it answers yes for three evolutions by name, beside `come_to_anchor` alone, while an anchor drags.
 `weigh`, `heave in`, `heave short` and `lay out the kedge`, given to a ship that drags, wait their turn as before: a guard
 holds it, which I wrote after a planted fault there passed unnoticed. `_in_the_way` is asked from four places and
@@ -2178,3 +2179,42 @@ Not hers and not the mend's. Each stops at the same minute, with the same words,
   anchored, so they get nearly there. "When it was made" is from the tuning notes.
 - **They stay aground, or never go on:** eight days on, none of the five has come to an anchor.
 - Nothing here is on my row, and I have changed nothing for it.
+
+### 52. Nudge 322, the reading of fault 185's commit: the must, the should, and carried fault 196
+
+Two commits beside 209134a6, so that either comes out whole.
+
+**7a654400, the must and the should.** The reader was right on all three ships and in 12 knots; I reproduced each before mending it.
+- **The cause was mine:** I had put the three orders in a set that getting under way reads as well as coming to an anchor, and §51's
+  search for what could reach the new lines did not ask who read the set.
+- **The mend:** `ANCHOR_WORK_KEPT` holds its old five again. The three are kept at one place, the end of her coming to an anchor, and only
+  while an anchor drags.
+- **Getting under way is as it was before 209134a6,** every line and every second, in the six cases I sailed on both trees: the frigate, the
+  King's and the topsail schooner in 30 knots, and the frigate with each of the three orders in 12.
+- **A coming-to that does not drag belays all three in words,** early or late. So `veer cable` given in an ordinary coming-to is no longer done
+  after it, as 209134a6 had it: it is told that it will follow, and is then belayed, as on the trunk. My test that held the opposite is gone.
+- **What the set is still for:** the second of two such orders, waiting behind the first as the coming-to ends, she dragging still. It has its test.
+- **Tests:** seven cases, the lugger among them, who makes sail by a road of her own. On 209134a6 the six that get under way fail.
+- **Planted faults,** on the commit: four of five are caught, each by one to six of the seven. The fifth keeps the orders as she makes sail if she drags then,
+  and changes nothing: an anchor being hove in is never said to drag, and of nine more ships none was said to drag at that moment.
+
+**7f3f1d48, carried fault 196.** It was small: `veer cable` is reckoned from what she is being given, not from what is out. The frigate in 40 knots
+has 116 fathoms at once for 88, and comes home 2,600 m for 2,872. Of the ships in 30 knots only the hermaphrodite brig's figure moves, 214 to 218 m.
+
+**The reader's three remarks.**
+- **A small crew does both works with one set of hands.** I counted the smack's: her six at the anchor all go to `let go the small bower`, and her
+  coming-to goes on with nobody at it for more than a minute, and ends no later (1,075 s for 1,121). The frigate's go twelve from 252. The rule that work goes on
+  at its pace without hands is an old one, newly reached here.
+- **"While she drags" is the game's last word,** not the anchor's motion that second. An order given after she has stopped, and before "holds
+  again" is said, is begun at once; one given just after waits.
+- **The comment over `ANCHOR_WORK_KEPT` stood over two things.** Each set has its own now.
+
+**Runs, on 7f3f1d48:** every test outside `tests/test_anchor.py` whose text gives one of the three orders, with the held-work, anchor-words and
+xebec files, fast and slow: **372 pass, none skipped.** `tests/test_anchor.py` and the lists' guard: 57 pass. The push check follows.
+
+#### 52.1 Found on the way, for the lead: the trunk lets an anchor go under sail too, if the order comes later
+
+Getting under way belays waiting work once, as she makes sail. **An order given after that waits to the end and is done under sail.** On the trunk at
+ceceea27, with none of my code: the frigate in 12 knots, `get under way`, and `let go the small bower` 1,100 s after it. She is under way at 1,590 s and
+the anchor is let go at 1,669 s, five sails set. 7a654400 is the same. It is nudge 322's fault by a later door, and older than fault 185. I have changed
+nothing for it.
