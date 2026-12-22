@@ -29,7 +29,8 @@ Routes (`harbour_routes`):
                                            sentence, in the shelves' order), the shelves,
                                            the first game the page names,
                                            the ships, seats, stations, briefs, books, ports,
-                                           regions and nations
+                                           regions and nations, and the words that name the
+                                           sources of the chart's data
     POST /api/harbour/start                {scenario | ship | load, seed, seat, aboard,
                                            time, pace, crewed_cap, crewed_range, business,
                                            director_brief, standing_orders, wind, heading}
@@ -902,6 +903,7 @@ class Harbour:
 
     def catalogue(self) -> dict[str, Any]:
         from freesail.agents import director as director_mod
+        from freesail.world.chart import load_manifest
         from freesail.world.nations import load_nations
         from freesail.world.scenarios import STATION_HOLDERS
         from freesail.world.ships import DESCRIPTIONS
@@ -913,6 +915,7 @@ class Harbour:
         if own.is_dir():
             scenarios += [self._scenario_entry(p, own=True) for p in sorted(own.glob("*.yaml"))]
         shelves = self._shelve(scenarios)
+        manifest = load_manifest()
         books = [_rel(p) for p in sorted(GAME_BOOKS.glob("*.orders"))]
         if own.is_dir():
             books += [str(p) for p in sorted(own.glob("*.orders"))]
@@ -948,7 +951,11 @@ class Harbour:
             ),
             "fits": self.fits(),
             "nations": list(load_nations().nations),
-            "regions": self.regions(),
+            "regions": self.regions(manifest),
+            # the sources of the chart's data in the manifest's words, for the credits' tab
+            # where the game in play has no chart to name them, or none is in play: the
+            # scenario maker draws its coasts from the same data (carried fault 179)
+            "chart_sources": str(manifest.get("attribution") or ""),
             "ports": self.ports(),
             "scenarios_place": str(own),
         }
@@ -1231,10 +1238,12 @@ class Harbour:
                 )
         return out
 
-    def regions(self) -> list[dict[str, Any]]:
+    def regions(self, manifest: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+        """The chart's regions, from the manifest given or else read here."""
         from freesail.world.chart import load_manifest
 
-        manifest = load_manifest()
+        if manifest is None:
+            manifest = load_manifest()
         return [
             {"id": rid, "title": str(spec.get("title") or rid), "bounds": spec.get("bounds")}
             for rid, spec in (manifest.get("regions") or {}).items()

@@ -2931,11 +2931,14 @@ def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered
     assert made == [200, 200]
     master = pg.locator("#t-stations tr[data-row='master|']")
     raven = pg.locator("#t-stations tr[data-row='captain|Raven']")
-    pg.wait_for_function(
-        "document.querySelector(\"#t-stations tr[data-row='master|'] .t-held\").textContent"
-        ".indexOf('asked, not yet answered (made-up-a)') === 0",
-        timeout=10_000,
-    )
+    # both rows waited for: the two posts are answered one after the other, and a reading of
+    # the state that falls between them draws the master's row and leaves the Raven's to the next
+    for row, name in (("master|", "made-up-a"), ("captain|Raven", "made-up-b")):
+        pg.wait_for_function(
+            f"document.querySelector(\"#t-stations tr[data-row='{row}'] .t-held\").textContent"
+            f".indexOf('asked, not yet answered ({name})') === 0",
+            timeout=10_000,
+        )
     assert raven.locator(".t-held").inner_text() == "asked, not yet answered (made-up-b)"
     assert master.locator(".t-start").is_disabled() and raven.locator(".t-start").is_disabled()
     own = pg.locator("#t-stations tr[data-row='captain|'] .t-held").inner_text()
@@ -2944,11 +2947,13 @@ def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered
     for held in [s for s in desk.seats.values() if s.model_name.startswith("made-up-")]:
         with port.driver.lock:
             desk.release(held.station, "stopped by the test", held.key, held.ship)
-    pg.wait_for_function(
-        "document.querySelector(\"#t-stations tr[data-row='master|'] .t-held\").textContent"
-        ' === "the game\'s own"',
-        timeout=10_000,
-    )
+    # and both again, for the two are released one after the other
+    for row in ("master|", "captain|Raven"):
+        pg.wait_for_function(
+            f"document.querySelector(\"#t-stations tr[data-row='{row}'] .t-held\").textContent"
+            ' === "the game\'s own"',
+            timeout=10_000,
+        )
     assert raven.locator(".t-held").inner_text() == "the game's own"
     assert not master.locator(".t-start").is_disabled()
     assert not raven.locator(".t-start").is_disabled()

@@ -9,6 +9,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var cat = null; // the catalogue
+  var catRead = null; // its last reading, a promise
   var paneSince = {}; // each door pane's next line
   var harbour = (window.freesailHarbour = { ready: false, cat: null, loaded: null });
 
@@ -94,14 +95,19 @@
   // at each reading of the state while the tab stays open, so that a game begun or ended
   // under it is said at once. Whether the game has a chart is the world's own to say (a
   // world with a position and no chart region has none), and nothing of the chart itself is
-  // fetched for a sentence (nudge 241, A1 and B2).
-  var NO_GAME = "No game is in play. Begin one, and the sources of its chart are named here.";
-  var NO_CHART = "This game has no chart, so it shows no chart's data and names no chart's sources.";
+  // fetched for a sentence (nudge 241, A1 and B2). With no chart in play the sources are
+  // named all the same, in the catalogue's words (`cat.chart_sources`, the same
+  // `attribution`): the scenario maker draws its coasts from them whether a game is in play
+  // or not (carried fault 179).
+  var MAKER = "The scenario maker draws its coasts from these sources:";
+  var NO_GAME = "No game is in play. " + MAKER;
+  var NO_CHART = "This game has no chart, so it shows no chart's data. " + MAKER;
   var UNREAD = "The chart's sources couldn't be read just now. Open the tab again to ask for them once more.";
   function creditWords(g) {
-    if (!g || !g.started) return NO_GAME;
-    if (g.chart_sources === null || g.chart_sources === undefined) return NO_CHART;
-    return g.chart_sources || "The chart names no sources.";
+    var none = "The chart names no sources.";
+    if (!g || !g.started) return NO_GAME + "\n" + (cat.chart_sources || none);
+    if (g.chart_sources === null || g.chart_sources === undefined) return NO_CHART + "\n" + (cat.chart_sources || none);
+    return g.chart_sources || none;
   }
   function creditsOpen() {
     var page = document.querySelector(".tab-page[data-page=credits]");
@@ -117,8 +123,9 @@
     var says = $("cr-chart");
     says.textContent = "Reading the chart's sources\u2026";
     harbour.credits = "asking";
-    api("GET", "/api/harbour/state").then(function (s) {
-      showCredits(s.game);
+    // the catalogue too, which is still on its way if the tab is opened as the page loads
+    Promise.all([api("GET", "/api/harbour/state"), cat || catRead]).then(function (r) {
+      showCredits(r[0].game);
     }).catch(function () {
       // the machine's own words (a fetch failed, an answer not to be read) are not the
       // game's: the player is told what happened and what to do
@@ -359,13 +366,14 @@
   }
 
   function loadCatalogue() {
-    return api("GET", "/api/harbour/catalogue").then(function (c) {
+    catRead = api("GET", "/api/harbour/catalogue").then(function (c) {
       cat = c;
       var keep = { s: $("s-scenario").value, m: $("m-pick").value };
       fillCatalogue();
       if (keep.s) $("s-scenario").value = keep.s;
       if (keep.m) $("m-pick").value = keep.m;
     });
+    return catRead;
   }
 
   // -- the game ------------------------------------------------------------------------

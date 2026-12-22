@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 05:24 UTC (THE CREDITS' LAST LIST c5a5875c is staged and with my reader; RULED: one reader for the whole and a second short reading of the mended stations test alone; I read both runs' jobs myself before the merge.) Nudge number: 323.
+Latest note: 2026-12-22, 06:41 UTC (the xebec and the keys joined on her NAMED head, your guard taken, X-9 in the same stage; the tartanes' lie a-try may go in X-9; the credits' follow-up's run noted.) Nudge number: 328.
