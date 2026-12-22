@@ -1305,6 +1305,32 @@ def _under_her_foresail(ship: Ship, order_for: Callable[[str, Sail], str | None]
     return [f"'{order}'" for order in (*orders, "fill away")]
 
 
+def _under_her_fore_lateen(ship: Ship, order_for: Callable[[str, Sail], str | None]) -> list[str]:
+    """The same for a polacre lying a-try with a staysail standing abaft her foremast (the lead's
+    nudge 377), under her fore lateen: "'set the foresail'", as she calls it, "'take in the mizen'",
+    "'fill away'". Empty with no such staysail, where the lateen, set behind the mizen, did not
+    serve in five states of 14; with her storm staysail standing, where she was served without it;
+    and with no lateen on her foremast that can be set (docs/dev/TuningNotes.md, "Under her
+    foresail")."""
+    from freesail.evolutions import scripts  # local import to avoid a cycle
+
+    lateens = [sl for sl in ship.sails.values() if scripts.is_whole_lateen(sl) and not sl.wrecked]
+    fore = next((sl for sl in lateens if scripts.bears_her_off(ship, sl)), None)
+    abaft = scripts.abaft_her_foremast(ship)
+    if fore is None or not any(sl.cls == "jibheaded" for sl in abaft):
+        return []
+    if any(standing(sl) for sl in storm_staysails(ship)):
+        return []
+    going_up = any(sid == fore.id and evo.startswith("set_") for evo, sid in _work_on_sails(ship))
+    orders: list[str | None] = []
+    if not going_up and fore not in _staying(ship):
+        orders = [order_for("set", fore)]
+        if orders == [None]:
+            return []
+    orders += [order_for("take in", sl) for sl in abaft if sl in lateens]
+    return [f"'{order}'" for order in (*orders, "fill away") if order]
+
+
 def _under_her_jib(ship: Ship, order_for: Callable[[str, Sail], str | None]) -> str:
     """The same for one whose foresail is lost, to `JIB_FILLS_HER_KN`, as it is said: "'set the jib'
     and then 'fill away' serves her best, and 'set the fore topmast staysail', once the jib is set,
@@ -1360,11 +1386,13 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
     under her foresail (the lead's nudges 363, 366 and 367), or with that lost under her jib, or is
     told that nothing is sure to fill her till it moderates; and one with yards on two, the foremost
     her foremast, lying a-try (nudge 374), where `fill away` alone stopped her: a brig hove to it
-    serves. A fore-and-after stands on by her jib, not her staysail: with no jib
-    standing her mainsail comes in first in any wind (nudge 372). `fill away` alone is for a ship
-    under her foresail, a fore-and-after under her jib, and a brig or a polacre hove to (nudges 374
-    and 375); one of the last two going ahead lying a-try is told how she lies and no more. Each
-    order followed from the refusal on, in docs/dev/TuningNotes.md.
+    serves. A fore-and-after stands on by her jib, not her staysail: with no jib standing her
+    mainsail comes in first in any wind (nudge 372). A polacre lying a-try, a staysail standing
+    abaft her foremast, is filled under her fore lateen (nudge 377). Lying a-try, `fill away` alone
+    is named only to a ship under the foresail or the fore lateen that fills her, and to a
+    fore-and-after under her jib: any other going ahead then is told how she lies and no more. Hove
+    to, it is named alone wherever it was measured to serve (nudges 374, 375 and 377). Each order
+    followed from the refusal on, in docs/dev/TuningNotes.md.
     """
     from freesail.evolutions import scripts  # local import to avoid a cycle
 
@@ -1384,6 +1412,9 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
             return f"{lies}; {named_so} fills her, and she stands on{may_split}"
         if three:
             return f"{lies}; {_under_her_jib(ship, order_for) or NOTHING_FORWARD}"
+    fore_and_after = len(scripts.masts_with_yards_as_built(ship)) < 2
+    if a_try and not fore_and_after and (under := _under_her_fore_lateen(ship, order_for)):
+        return f"{lies}; {errors.join_names(under, 'and then')} fills her, and she stands on"
 
     def named(sails: list[Sail]) -> list[str]:
         return [f"'{order}'" for order in (order_for("take in", sl) for sl in sails) if order]
@@ -1397,7 +1428,6 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
         # jib, under her two lateens alone; both hold her head up
         abaft = sorted((sl for sl in ship.sails.values() if standing(sl)), key=lambda sl: sl.x_m)
         astern = True
-    fore_and_after = len(scripts.masts_with_yards_as_built(ship)) < 2
     if fore_and_after and any(sl.cls == "gaff" for sl in abaft):
         abaft = [sl for sl in abaft if sl.cls == "gaff"]  # a staysail abaft her foremast may stand
     orders = named(abaft)

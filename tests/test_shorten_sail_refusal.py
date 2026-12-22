@@ -742,6 +742,27 @@ def test_hove_to_with_her_jib_in_a_ship_of_three_masts_is_filled_under_her_fores
     assert _hour_under(world, UNDER_HER_FORESAIL) > 2100
 
 
+@pytest.mark.parametrize(
+    ("name", "kn", "seed"),
+    [("polacre-of-war", 28.0, 4), ("polacre", 36.0, 4), ("polacre-of-war", 36.0, 6)],
+)
+def test_a_polacre_lying_a_try_is_filled_under_her_fore_lateen(name, kn, seed):
+    """The lead's nudge 377: out of her lie a-try with her main staysail standing, a polacre is told
+    of her fore lateen, "the foresail" as she calls it, before her mizen comes in, and stands on.
+    Old: 'take in the mizen', 'take in the main staysail' and then 'fill away', and she had a knot
+    and a half in 4 to 44 hundredths of the hour that followed, a knot or so of way and no more.
+
+    Known, and not held here: with neither that staysail nor her storm staysail standing, in 33 and
+    36 knots, she is told 'take in the mizen' and then 'fill away', and makes a knot or so."""
+    world, said = _out_of_her_lie(name, "lie a-try", kn, seed, 0.3)
+    orders = ["set the foresail", "take in the mizen", "fill away"]
+    assert _orders_that_serve(said) == orders, said
+    assert said.endswith("'fill away' fills her, and she stands on."), said
+    assert _hour_under(world, orders) > 3200
+    assert world.ship.sails["fore.lateen"].is_set
+    assert not world.ship.sails["mizzen.lateen"].is_set
+
+
 @pytest.mark.parametrize(("name", "kn", "seed"), [("brig", 35.0, 4), ("brig", 35.0, 9)])
 def test_hove_to_with_her_jib_in_a_brig_is_served_by_fill_away(name, kn, seed):
     """The reader's 36 states of 36, kept (the lead's nudges 372 and 374): hove to, `fill away`
