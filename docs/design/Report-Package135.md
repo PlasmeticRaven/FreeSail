@@ -8,7 +8,35 @@ below this one stand where this one does not speak.
 
 ## In a line
 
-**What is new since 2ae7b70e, each a commit of its own** (`pkg-135-sea`):
+**What is new since 92170387, each a commit of its own** (`pkg-135-sea`; section 18):
+
+| What | Commit |
+|---|---|
+| Nudge 365's shoulds: another ship's colours as made out, the unseen sun by her own account, her roll as built | af852ba6 |
+| the settings of another build kept, and a refused file never written over in silence (carried fault 234) | 2b475d90 |
+| the polacre's fore clew never below the height it is cut at, the owner's yes (V-g55) | ed8d4e2f |
+| the sails' keys' owed commit (nudge 362): a ship truly known keeps her name | 3cf8c2c4, merged at 45cc070d |
+| the window's test holds each ship's notes, and says it is slow (the reader's mays) | ea5a5fff |
+| Nudge 370's musts: the guard's words say what a stopped game's save still holds, and a test holds the list | d06af508, 45c00a15 |
+| its shoulds: a load that meets a fault says which second and the line round it | 00f41198 |
+| a fault said once, the window told last, an exit said too, the three plants' tests, `Save x` | 110ff849 |
+| the fault's file has a key's shape taken out, and asks to be looked over | b567a84f |
+| **a mended test,** the sun's: it no longer leans on the machine's speed | 5946c33f |
+| the tuning notes on nudge 370 | 496426b3 |
+
+- **For the owner, two pictures of the polacre's fore clew,** the old on the left and the new on
+  the right of each, with its height above the water written over it:
+  - at 60 degrees of sheet, 1.68 m before and 2.15 m now:
+    `docs/design/pictures/package135-step9/s9-12-polacre-fore-clew-60-old-new.webp`
+  - at 85 degrees, 1.29 m before and 2.15 m now:
+    `docs/design/pictures/package135-step9/s9-12-polacre-fore-clew-85-old-new.webp`
+  - The owner spoke of about half a metre: it is that at 60, and nearer 0.9 at 85.
+- **For both readers:** section 18 says which commits are whose. The flash and smoke, old beside
+  new, are `s9-13`, with the script that makes them.
+- **One thing found that the second reader had not:** a station that leaves inside a second that
+  then breaks is at its station again when the held save is loaded. No model at a door can do so.
+
+**What was new at 92170387 since 2ae7b70e, each a commit of its own:**
 
 | What | Commit |
 |---|---|
@@ -29,8 +57,8 @@ here (nudge 305); the name waits for that.
 - **For the owner, four pictures** (`docs/design/pictures/package135-step9/`): the yard swinging
   with its sheet, `s9-5` (the polacre) and `s9-6` (the tartane); and the reef along the yard,
   `s9-10-lateen-reefed-close-hauled` and `s9-10-lateen-reefed-well-eased`.
-- **One more, of a thing not built:** `s9-11`, the one way I found to raise the polacre's low clew
-  that keeps the yard's whole swing (section 11).
+- **`s9-11`,** the one way I found to raise the polacre's low clew that keeps the yard's whole
+  swing: the owner has said yes, and it is built (section 18).
 - **Step 9 is built:** the ship's view a model is shown is drawn by the server's painter with the
   WebGL view's own code at the pilot's standard, the ships in sight, the coast, the light, the
   seaway and her cloth with it (section 1). One code now draws the page's view and the model's
@@ -44,7 +72,7 @@ here (nudge 305); the name waits for that.
   with step 9. No fault in that reading can end the clock now (section 9).
 - **The clock's guard is built (nudges 327 and 334):** a tick that raises holds the clock for
   good, is said to the player and to every seat, is written for the owner, and leaves a save that
-  loads and no checkpoint (section 15).
+  loads and no checkpoint (section 15; its words made true and its edges mended since, section 18).
 - **The eighth must:** another ship's colours moved by the sun say so, routine, and wake no
   station and no stand-by (section 12).
 - **The owner's notes:**
@@ -52,8 +80,7 @@ here (nudge 305); the name waits for that.
     to ask (section 10).
   - **4, reefs on lateens:** drawn along the yard, as the owner chose (section 10).
   - **The yard (P-10):** my still yard was wrong and is taken back: every lateen's yard swings
-    with its sheet as before. The clew hangs as low as it did, the owner's note, open (section
-    11).
+    with its sheet as before. The low clew is mended since, with the owner's yes (section 18).
   - **The ports under the band (V-g49):** mended, and not the polacre's alone: on 11 of 16 ships
     (section 11).
 - **Not in this hash:** the bows (V-g48), a small hash of their own: the shared half and the
@@ -68,8 +95,9 @@ here (nudge 305); the name waits for that.
   browser file with its slow tests, the view's, the payload's and the doors' pass on the joined
   tree, but for the picture's budget, which a loaded machine failed and a quiet one passes; the
   whole run is owed (section 7). **Reader:** one, my own and independent, over the diff from
-  2e27db8b to 9ee2b444; its must, five shoulds and two mays are all mended (section 13). What is
-  new since 2ae7b70e has been read by me and by no independent reader.
+  2e27db8b to 9ee2b444; its must, five shoulds and two mays are all mended (section 13). What was
+  new at 92170387 has been read by two more, whose findings are answered in section 18. What is
+  new since has been read by me and by no independent reader.
 - **Carried fault 146:** truth 7-284 on Python 3.13 here, said again.
 
 ## 0. The hash
@@ -430,8 +458,8 @@ as making the yard not swing is completely wrong."
   whole lateen's drawn yard is turned by its sheet's angle at 8, 20, 45 and 70 degrees, on either
   hand. The still yard, planted, fails it on all four ships.
 
-**The low clew stays open, the owner's note, not mended.** The polacre's fore clew above the
-water:
+**The low clew** (open at 92170387, and mended since with the owner's yes: section 18). The
+polacre's fore clew above the water, before that mend:
 
 | Sheet | 8° | 20° | 45° | 60° | 70° | 85° |
 |---|---|---|---|---|---|---|
@@ -440,8 +468,8 @@ water:
 I looked for a way that keeps the yard's whole swing. One was no use: the cloth turned about its
 swung yard goes forward and not out. **One would serve in part:** the clew never let below the
 height it is cut at (2.15 m). It gains 0.47 m at 60° and 0.86 m at 85°, on the polacre's fore
-lateen alone, and nothing on the tartane. `s9-11` shows it. It is not built, and waits for the
-owner. What remains after it is her file's own cut.
+lateen alone, and nothing on the tartane. `s9-11` shows it. What remains after it is her file's
+own cut.
 
 **V-g49, the ports under the band: mended, and it was not theirs alone** (331f025e, 5d87a78e).
 - A port was a flat figure, 30 mm nearer than her band; where her side rounds within its width the
@@ -553,9 +581,10 @@ first plant of section 15's list is that old code: caught.
 **How the save stays loadable.** The broken second is taken out of the record at the cause: the
 clock goes back to the last whole second, and what the second had written goes from every hull's
 log, the journal, the inputs, the world orders, the stations' acts, transcripts and journals; a
-station seated or a hull made within it is in no save. So the save needs no form of its own: it is
-the save the game would have written a second before, its log's digest a clean game's to that
-second, and it loads by both roads and sails on as a clean game does.
+station seated or a hull made within it is in no save. So the save needs no form of its own: its
+log's digest is a clean game's to that second, and it loads by its journal and sails on as a clean
+game does. A few figures of the broken second are still written in it, for whoever reads the file;
+section 18 has the list.
 
 **A model may still leave, at once,** by the token, `opt_out` or `stand_down`, on an open turn or
 none, and even where the broken world would break the act itself. Its leaving is kept in the save.
@@ -583,7 +612,7 @@ taken, no station is told, and `go` runs it on. The thread outlives either kind.
 - **A saver inside the tick:** a station that stands down within a tick saves as it goes, before
   the tick is over. If a later part of that same tick then raises, that save and its checkpoint
   stand as they were written, by a second not yet known to be broken. That is as before; it is
-  carried fault 204's neighbour (package 138), and I have not touched it.
+  carried fault 236 now, and I have not touched it.
 - **An interrupt** (Ctrl-C) that lands inside a tick holds the World too, being as much part of a
   tick; the programs that take one end on it, as before.
 - **The terminal's door** has an exit code of its own for it, 6.
@@ -635,9 +664,10 @@ a model's picture). The log, the save, her place and all eight random streams ar
   hour your reader read was in June in the Channel, where the sun goes no lower than 17.4: at 18
   it was served as before, and gave the place as before (measured, the tuning notes). From 7 down
   the view's light is full night whatever the sun does, so no picture moves.
-- **While the weather hides it,** the sun over the middle of the square of two degrees she is in.
-  Coarse steps of her own sun would not do, since the minute a step turns over tells its height.
-  The rule for "hidden" is the one that refuses the noon sight.
+- **While the weather hides it,** the sun over the middle of the square of two degrees she is in
+  (until nudge 365: by her own account now, and the twilight with it, section 18). Coarse steps of
+  her own sun would not do, since the minute a step turns over tells its height. The rule for
+  "hidden" is the one that refuses the noon sight.
 - **The place fitted from an hour of it:** in June by night, 1.6 and 2.3 miles off before, now
   none can be fitted; at noon behind cloud, 0.0 and 1.1 miles before, 30 and 28 now.
 
@@ -650,7 +680,7 @@ fired, and one of which none was fired is read by nobody and finds nobody.
 **The shoulds (d30fe5d4).** All three are in.
 - An unknown part of the view in the settings costs the player that part alone: it is passed over
   with a word, on the settings' page too. Given to be kept, it is still refused. When the settings
-  are next saved from the harbour, that part goes from the file.
+  were next saved from the harbour, that part went from the file; it stays now (section 18).
 - `docs/references/Charts.md` names the pilot's coast fixture as a second copy of the heights.
 - `tests/test_view_payload.py` no longer names a test that is gone.
 
@@ -695,6 +725,245 @@ and its assertions where the two looked apart. None is removed.
   too, and have tests of their own. Its words are mended; what it asserts held, and holds.
 - **This was a first look and not the reading you mean to make:** I did not plant faults against
   the older files, `tests/test_view_geometry.py` and `tests/test_view_action.py` above all.
+
+## 18. Since 92170387: nudges 362, 365 and 370, and the owner's yes to the clew (V-g55)
+
+### The reader's shoulds, as ruled (af852ba6)
+
+**S-1, another ship's colours.** Her flags, hoists and dressing are served where her `made_out` is
+2 or more, and the 4,000 m is gone. The reader's cutter at 3,867 m has no flag on the page until
+the lookout has her colours. It works the other way too: with a glass on a ship at 4,704 m he had
+her nation and the page had no flag, and now it has.
+
+**S-2 and S-3, the sun.** It was small, and is built as you ruled it.
+- By day in clear weather the true sun stands. Under the horizon, or hidden by the weather, it is
+  served as seen from the place by her own account, with the fixed value below 7 degrees. The
+  squares of two degrees are gone.
+- A world that keeps no account uses the scenario's own place.
+- **"Under the horizon" is the game's own sunset,** the upper limb gone. When it sets, or the
+  weather clears, the served sun moves by the account's error, a sixtieth of a degree for each
+  mile. The page eases it, and no eye will see it.
+- **Found with it, and mended:** the sun served was one field shared by every crewed ship, so the
+  first to ask in a minute gave the others her sun. By her own account that would have told one
+  ship where another's people think they are. Each ship has her own now.
+
+**S-4, another ship's roll,** is worked from her file's stability, the same for every ship of her
+build. Water loose in her no longer shows in it.
+
+**The may, her guns' outsides: not taken.** Rounded to a tenth of a metre, 17 of the 18 outsides
+are still told apart, and 16 of those still belong to one gun. Only the long 24- and 32-pounders
+fall together, so it would hide next to nothing.
+
+**Fourteen plants, each caught. No pin moved.** Two old tests in `tests/test_sun.py` are replaced
+and two in `tests/test_ships_in_sight.py` are widened; what each protected, old beside new, is in
+the tuning notes.
+
+**The reader's two mays on the window's test are taken** (ea5a5fff). It holds every note kept in
+each crewed ship, which a look could have left unseen, and its file says that it is slow. Two
+plants, each caught.
+
+### The settings, carried fault 234 (2b475d90)
+
+It was within the hour, and is here.
+- **Your question:** no, at 92170387 a section that step 9 did not know was still refused, and the
+  whole file with it. Only an unknown part of the view was passed over. Now a section, a door, or
+  a field of any section is passed over with a word, and the rest of the file is read.
+- **At a keep, each is written back as it was found,** a part as a section. What is passed over is
+  searched for a key like everything else, and a key in it refuses the file.
+- **A refused file is not written over by a keep.** The page says why it was refused and which of
+  its settings would be lost, and shows a second button, "keep these in its place". That copies
+  the old file beside itself first, under the date and the hour. If the copy can't be made,
+  nothing is written.
+- **One thing to know:** the copy is the whole old file. If it was refused because it held a key,
+  the copy holds the key too.
+- **Your two truths** are `test_what_this_build_does_not_know_is_in_the_file_after_a_keep` and
+  `test_a_refused_file_is_never_written_over_in_silence` in `tests/test_settings.py`, with the
+  same two through the harbour's door and in a browser. I took no truth numbers for them. Ten
+  plants, each caught.
+
+### The polacre's fore clew, V-g55 (ed8d4e2f)
+
+The owner has confirmed it to you too.
+
+Her fore lateen's clew is never let below the height it is cut at, 2.15 m above her water. Her
+fore mast is raked forward, and the swing about it was what let the clew down.
+
+| Sheet | 8° | 20° | 45° | 60° | 70° | 85° |
+|---|---|---|---|---|---|---|
+| As it was, m | 2.14 | 2.09 | 1.87 | 1.68 | 1.53 | 1.29 |
+| Raised by, m | 0.01 | 0.06 | 0.28 | 0.47 | 0.62 | 0.86 |
+
+- **It costs the yard nothing.** I compared every whole lateen before and after at twelve angles
+  from 0 to 90 degrees, on both hands, set and aback, whole and reefed: no yard moved, to the last
+  figure, and no corner but this clew.
+- **It is a rule by what is filed and not by her name,** so the Spanish polacre of war, which has
+  the same rig, is mended with her (2.43 m). The tartanes' lateens and both polacres' mizzens are
+  as they were.
+- **With her reef in,** the clew is cut higher and is held there, 4.44 m.
+- **The xebec, measured on her file at f1a6e813:** her fore mast is raked forward too, so her fore
+  lateen's clew stays at 2.43 m, raised by 0.45 m at 60 degrees and 0.82 at 85. Her small fore
+  lateen's stays at 3.79 m, by 0.25 and 0.45. Her main and mizzen don't move. The new test passes
+  on both xebecs. I'll say it again on the joined head.
+- **The drawing only:** no figure of the engine's reads it.
+- **The test** is in `tests/test_ship_gl_lateen.py`: the clew's floor on every whole lateen, and
+  each yard where it lies with the sail hauled up in its gear, which nothing holds. Four plants,
+  each caught. No other pin moved, and `tests/test_view_geometry.py` is not touched.
+
+### The keys' owed commit, nudge 362 (3cf8c2c4)
+
+It is one commit on 227b7fa3, so it reaches this branch by a merge and the joined keys' head by
+another. There is no second copy of it.
+- **A ship truly known comes before a liar.** A name goes first to the ship the deck knows it of
+  for certain: a consort, our prize, a ship given to the player, a friend who answered the private
+  signal rightly. The prize's orders look to our own prize before any other. Each case has its
+  test through play (`tests/test_sail_keys_ours.py`, 17).
+- **Turned round for orders given of a stranger, for you to pass:** chase, engage, lay her aboard,
+  take possession and the private signals. `chase the Hope` with our prize the Hope in company and
+  a stranger who says she is the Hope goes to the stranger.
+- **One small edge is left:** a friend who gave her name by hail and has not yet answered the
+  private signal is not known for certain.
+- **The three plants of the reader's** are held.
+- **Found beside it:** `come alongside the Nancy`, to a stranger lying about her name who has no
+  captain of her own, was refused by her true name, which told it. It is refused by the name or
+  mark the deck has.
+- **Both mays are taken:** `hail the sail KEY`, and the primer's line on two of a kind too near to
+  be told apart in words. The primer's chapter 3 goes from 11,750 tokens to 11,860.
+- **Twenty-six plants, each caught.** Over random seas with names shared and lied about, 1,599
+  orders by a name went to the right ship, where 46 of 611 had gone wrong. Of 3,432 by a key none
+  went to another ship and 65 were refused. No pin moved.
+- **The keys' report:** its first part was written afresh at 0fcffe92, and the reader read the
+  file at 227b7fa3, before that. 8a07c27d stands only in the older report under it. I bring the
+  first part up to this commit when the joined head is named.
+- **The cloud's check of 0fcffe92 is read to its end:** six failures in three shards (3,378, 4,541
+  and 3,695 passed), all of them the six of the words' follow-up that f1a6e813 has itself.
+
+### The clock's guard and the second reader's verdict, nudge 370
+
+**Must 1, a save written inside the second that then breaks: carried, fault 236.** Not mended
+here. `fault.py` and `Harness.md` say now that such a save stays on the disk, and that the player
+loads their own and not that one. After your word on nudge 376 they promise nothing of how it
+loads.
+
+**Must 2, true words and no more machinery (d06af508, 45c00a15).** `fault.py` said that the broken
+second is in no save, and that was not so. It says now which figures of it a held save keeps, and
+that the save loads and runs as the game of the second before. The list is `OF_THE_BROKEN_SECOND`,
+and `test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it` holds it over
+430 ticks of the first action, both ways: a figure not on the list fails it, and so does one on
+the list that no longer differs.
+- **On the reader's list:** the standing orders' counts and last ticks, and a station's last
+  sample tick.
+- **Two more, which the test found:** a station that left inside the broken second is written with
+  its state and its words, and a load has it at its station again, since its leaving went with
+  that second. Only a station answered inside the tick can do so: a script's, or the terminal's.
+  Every model's reply by a door is taken between two ticks.
+- **One figure a load does read from the save:** the count of a Python order whose own file is not
+  there, which it lists and does not run.
+
+**The shoulds:**
+
+| | What is so now | Commit |
+|---|---|---|
+| 1, a load that meets a fault | says at which tick and ship's time, writes the fault's file, and ends on the line to type, `--load "SAVE" --until N`: at the start with `--load`, at the console's `replay` and in the harbour, and at the terminal's door too. The console keeps the game in hand, still running | 00f41198 |
+| 2, a fault whose words change | said once, and its file written once, while it holds the clock | 110ff849 |
+| 3, the server's window | told last, inside the guarded loop; the page and the stations are told first | 110ff849 |
+| 4, an exit in the clock's thread | the one line: it is said, and the clock is held | 110ff849 |
+| 5, the three plants nothing caught | a test for each: the World held at an interrupt, the interrupt let through by the driver, the unattended check inside the guard | 110ff849 |
+| 6, a hold between two seconds | by design, as you ruled; nothing done | |
+| 7, the sun's test | **a mended test,** below | 5946c33f |
+
+- **A tool that replays a save for itself** (`tools/regatta.py`) ends on an error that says the
+  tick, with the first error above it.
+- **Left by the ruling on the fourth:** the page's state still says "running" after an exit has
+  ended the clock's thread, until the next word is asked of the driver.
+- **Mays taken:** the fault's file passes through the doors' own scrub for a key's shape, and its
+  second line and `Harness.md` say to look it over before sending it (b567a84f). `Save x`, with a
+  capital, is taken in the browser as at the console (110ff849).
+- **Mays not taken:** the half-moved world shown under the last whole tick's number; the band that
+  stands after a tick by hand until `go`; and the dark at five degrees under the horizon, which is
+  the pilot's light.
+- **Twenty-one plants, each caught.** One was not at first (a broken window that ends the round),
+  and its test is wider for it.
+
+**The mended test,** `test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served`.
+It protects what it did. How it does has changed in two places where it counted what a live page
+drew in four seconds, and so held the machine's speed too:
+- **The easing** is held with the page's clock turned by hand, a tenth of a second a frame.
+- **The page's own loop** is held while one snapshot stands and the server answers nothing.
+- **Old beside new:** five faults planted. The new catches all five; the old passed one of them, a
+  sun that goes in three steps a minute. With twelve busy processes beside it the old failed twice
+  of twice, with the reader's own figures (6 against 4 and 2), and the new passed twice of twice.
+- **It is a mended test, so it wants two readers** by nudge 284.
+
+### For both readers
+
+- **For the first,** the game-side reader: af852ba6, 2b475d90, ed8d4e2f, 3cf8c2c4 and ea5a5fff.
+- **For the second,** the guard's: d06af508, 00f41198, 110ff849, b567a84f, 5946c33f and 45c00a15,
+  with their figures in the tuning notes at 496426b3.
+- **The five points asked of the second by name:** the twilight above 7 degrees and the roll's
+  period are both changed here, as above. The night's fixed value stands. Truth 7-147 and the
+  seaway's test are as they were.
+- **Another ship's flash and smoke, old beside new:** `s9-13-another-ships-broadside-day` and
+  `-night`, 2ae7b70e above and 92170387 below, at the shot and three and eight seconds after. They
+  were drawn by the script beside them, `flash_pair.py`, run from each tree's folder; its head
+  says how. A French brig-sloop fires her broadside at three quarters of a cable.
+- **What moved,** in pixels of 960 by 720 that changed by more than 8 of 255: by night 284 at the
+  flash, 1,165 in the smoke at three seconds and 737 at eight; by day 2,707 and 2,562 in the
+  smoke. By eye they are the same.
+
+### What the view reads of the chart's features, for the taking-in (nudge 378)
+
+Read on b64a5dc3, and tried on a throwaway join of it with this branch. Nothing of it is in this
+push.
+
+| What changes | What the view does with it |
+|---|---|
+| `also`, other names | nothing reads it: the coast is served with no name, and the chart's panel is sent the period name alone |
+| `grid_lacks: true` on a light | nothing reads it: see below |
+| the Pierre Blanche moved, the Roche Piguet new | the chart's panel draws each where the file puts it |
+| the new islets of land | drawn, as any land the grid holds |
+
+- **A gap of mine found by it, and older than the chart's step: the view draws only the land that
+  the grid holds.** A rock or an island that is ground by its own feature is open sea in the view,
+  though the keel strikes it, the lookout names it, and the chart's panel has it.
+- **How many:** eleven islands with `grid_lacks` in three regions (the Isla Grosa, 95 m high; the
+  islet St Stefano, 82 m; the Medas, 77 m), and in the western Channel most of the rocks that
+  stand above the water (the Gull rock, 38 m; the Brisons, 27 m; the Four, 12 m). The Eddystone and
+  the Longships are not drawn today, and will not be with the chart's step.
+- **I would leave it for after the gate, for you to say.** It harms no sailing and is no worse for
+  the chart's step. And it isn't a few lines: a rock served at its true place from her, and known
+  by its height, would give the page her true place, which the coast is built not to tell. It
+  wants a rule for that, pictures, and a reader.
+- **The clash:** four files, and no code of the game's. `docs/dev/TuningNotes.md` and
+  `tests/conftest.py` keep both sides' words. `tests/test_captain_trials.py` and
+  `tests/test_known_truths.py` have eight long days that both sides moved, mine by the colours at
+  sunset and sunrise; each is sailed again on the joined tree.
+
+### Runs
+
+All here (Linux, Python 3.13), slow tests with them. No run of the whole suite: it rides the one
+that step 9 owes.
+
+**On the last code (496426b3; what follows it is pictures and this report):**
+
+| What | Result |
+|---|---|
+| Lint, check and format | clean |
+| The guard, the console, the driver, the server, replays, checkpoints, the standing orders, with `--slow` | 509 passed |
+| The stations and every door (the harness, the bridge, the local runner, the API door, the terminal's, consent), the downloads, what is in-world, the lists of slow tests, with `--slow` | 560 passed, 1 expected failure, known |
+| The harbour, the page's keys and the browser's plans, in a browser, with `--slow` | 91 passed |
+| The ship's view and its frame (the mended test with them) in a browser, checkpoints at sea and boarding, letters, the observer, the wardroom's doors, with `--slow` | 146 passed |
+| Twenty-three files that drive or replay a game or draw its picture (the regatta, scenarios, the director, hulls, the sun, the ships in sight, the painter and others), fast tier | 368 passed |
+
+**On ea5a5fff, before the guard's commits,** which touch nothing that the view draws:
+
+| What | Result |
+|---|---|
+| Every other file of the WebGL view, its picture and the window's test, with `--slow` | 186 passed, **1 failed: the picture's budget,** 1,659 ms for 1,500 beside three other suites; the known one that a loaded machine fails |
+| The harbour, the page's keys, the browser's plans and the coast in sight, with `--slow` | 125 passed |
+| The keys, the ships in sight, the sun, the primer and what is in-world, with `--slow` | 1,300 passed |
+| The captains' trials and the keys' doors, guards, names, orders and pairs, with `--slow` | 137 passed |
+
+**Read by me and by no independent reader:** every commit in the table at the top.
 
 ---
 
