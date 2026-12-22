@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import json
 import math
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -854,6 +855,60 @@ def test_two_readers_of_one_block_at_once_keep_one_entry(cartagena, monkeypatch)
     a, b = _together(V._block, chart, *key)
     assert a is b
     assert list(V._BLOCKS[chart]).count(key) == 1
+
+
+def test_the_kept_blocks_are_changed_under_their_lock_alone(cartagena, monkeypatch):
+    """Every reading and every change of the view's kept blocks, a hit put to the end and the
+    oldest let go among them, is made with their lock held (`viewer_coast._BLOCKS_LOCK`): two asks
+    made outside the game's lock run together, and an unguarded change is seen here at the change
+    itself, whatever the two threads do."""
+    w, _served = cartagena
+    seen: dict[str, int] = {}
+
+    class Watched(OrderedDict):
+        def _held(self, what):
+            assert V._BLOCKS_LOCK.locked(), f"the kept blocks' {what} outside their lock"
+            seen[what] = seen.get(what, 0) + 1
+
+        def get(self, *a):
+            self._held("get")
+            return super().get(*a)
+
+        def __setitem__(self, *a):
+            self._held("set")
+            super().__setitem__(*a)
+
+        def move_to_end(self, *a, **k):
+            self._held("move")
+            super().move_to_end(*a, **k)
+
+        def popitem(self, *a, **k):
+            self._held("pop")
+            return super().popitem(*a, **k)
+
+    asked = V.what_is_asked(w)
+    alone = V.coast_from(*asked)
+    monkeypatch.setitem(V._BLOCKS, w.chart, Watched())
+    monkeypatch.setattr(V, "BLOCKS_KEPT", 2)
+    assert V.coast_from(*asked) == alone
+    assert min(seen.get(k, 0) for k in ("get", "set", "move", "pop")) > 0, seen
+
+
+def test_a_game_taken_up_from_her_checkpoint_reads_the_same_coast(tmp_path):
+    """The chart's two caches each hold a lock, and a lock cannot be written in a checkpoint: the
+    coast read first, the checkpoint is written and read as before (the chart is left out of it),
+    and the game taken up serves the coast she was served, cell for cell, her grids held to the
+    same ground (the salt is the game's own)."""
+    from freesail.core import replay
+
+    w = _world(*ROAD_OF_BAS, region="channel-west")
+    w.run(5)
+    served = V.coast_view(w)
+    assert served["rings"]
+    path = replay.write_checkpoint(w, tmp_path / "her.checkpoint")
+    _header, again = replay.read_checkpoint(path)
+    assert again.ship is not w.ship  # her band of latitude is found anew
+    assert V.coast_view(again) == served
 
 
 def test_the_clock_ticking_beside_the_coasts_reader_never_dies():
