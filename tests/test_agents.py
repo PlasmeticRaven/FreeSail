@@ -222,12 +222,23 @@ def test_the_documentation_item_explains_folding_and_standing_by():
     for words in ("'5 minutes'", "'ten minutes'", "'a notable event'", "'an urgent event'"):
         assert words in described
     assert "An urgent line in the log ends any stand-by" in described
-    # package 139: OLD, "the notable lines logged while you stood by come with the sample
-    # that wakes you, counted and listed"; NEW, a notable line wakes (the floor), and the
-    # lines of a thing that goes on are the ones counted in the next wake
+    # package 139: OLD, "An urgent line in the log wakes you whatever you stand by for, and
+    # the notable lines logged while you stood by come with the sample that wakes you,
+    # counted and listed". NEW: a notable line wakes too (the floor), the lines of a thing
+    # that goes on are counted in the next wake, and the old catch is kept where it is still
+    # true: left through notable lines by 'not to be called for less', a model is told they
+    # come counted and listed with the sample that wakes it (the lead's reader's third must;
+    # the behaviour is `test_an_urgent_line_wakes_any_stand_by_and_the_notable_ones_come_
+    # bundled_and_listed`)
     assert "a notable line that reaches you wakes you too (the floor of waking)" in described
     assert "the lines between counted in the next wake" in described
-    assert "the floor of waking" in agent_mod.STAND_BY_WORDS
+    counted = (
+        "the notable lines logged while you stood by then come with the sample that wakes "
+        "you, counted and listed"
+    )
+    for said in (described, agent_mod.STAND_BY_WORDS):
+        assert "the floor of waking" in said
+        assert counted in said and said.index("not to be called for less") < said.index(counted)
 
 
 def test_the_head_discloses_the_game_the_model_the_station_and_the_session():

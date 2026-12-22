@@ -92,8 +92,9 @@ CLAUSE_FORMS = (
 LOWERED_WARNING = (
     "notable events will NOT wake you this once. Keep the floor on unless you are "
     "absolutely sure nothing is happening. Still waking you: an urgent line, a line of "
-    "danger while you have the deck, a word said to you, a call. Your next stand-by stands "
-    "on the floor again unless you say it again."
+    "danger while you have the deck, a word said to you, a call. The notable lines you are "
+    "left through come counted and listed with the sample that wakes you. Your next "
+    "stand-by stands on the floor again unless you say it again."
 )
 
 
@@ -107,8 +108,10 @@ FLOOR_BRIEF = (
     "next wake. After your conditions and a semicolon you may say 'keep me told at every "
     "line' or 'keep me told every 2 minutes' to be woken by such a thing oftener, 'the "
     "clock kept at 1x' to have the clock held when your turn closes, or 'not to be called "
-    "for less' to be left through notable lines for that one stand-by: keep the floor on "
-    "unless you are absolutely sure nothing is happening. The director's station is under "
+    "for less' to be left through notable lines for that one stand-by (the notable lines "
+    "logged while you stood by then come with the sample that wakes you, counted and "
+    "listed): keep the floor on unless you are absolutely sure nothing is happening. The "
+    "director's station is under "
     "no floor and takes no clause."
 )
 
