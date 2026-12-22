@@ -113,10 +113,10 @@ def _alike(v: Any, answers: dict[str, str], orders: list[str]) -> None:
 
 
 def test_the_page_door_serves_keys_and_refuses_her_id_as_any_unknown_name(tmp_path):
-    """The page: the socket's hello, `/api/state`, `/api/log` and every message the driver sends
-    the page while the clock runs, scanned; then each order at `/api/order`: the id's and the
-    name's answers, and the event the socket carries after each, are the unknown name's field
-    for field (a snapshot following each), and the key gives chase."""
+    """The page: the socket's hello, `/api/state`, `/api/log`, a ship's drawing, the coast and
+    every message the driver sends the page while the clock runs, scanned; then each order at
+    `/api/order`: the id's and the name's answers, and the event the socket carries after each,
+    are the unknown name's field for field (a snapshot following each), and the key gives chase."""
     w, v = _scene()
     d = Driver(w)
     d.hold()
@@ -136,9 +136,16 @@ def test_the_page_door_serves_keys_and_refuses_her_id_as_any_unknown_name(tmp_pa
         "log": page.get("/api/log").json(),
         "sent": list(sent),
     }
+    # what the ship's view asks for besides (package 135, steps 6 and 7): her drawing by her
+    # key, and the coast
+    key = sail_keys.key_of(w, v.id)
+    drawing, coast = page.get(f"/api/sail/{key}"), page.get("/api/coast")
+    assert drawing.status_code == 200 and coast.status_code in (200, 404)
+    served |= {"drawing": drawing.json(), "coast": coast.json()}
     assert _leaks(w, served) == []
-    keys = {i["id"] for i in served["state"]["strangers"]["items"]}
-    assert sail_keys.key_of(w, v.id) in keys
+    assert key in {i["id"] for i in served["state"]["strangers"]["items"]}
+    assert key in {s["key"] for s in served["state"]["ships"]}  # the one key wherever served
+    assert page.get(f"/api/sail/{v.id}").status_code == 404
     orders = _orders(w, v)
     answers: dict[str, str] = {}
     after: dict[str, list[dict[str, Any]]] = {}

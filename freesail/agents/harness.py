@@ -5260,6 +5260,15 @@ class Harness:
             )
         )
 
+    def tell_stopped(self, words: str) -> None:
+        """The clock stopped by a fault (`core.fault`), said to the station: a turn of the
+        game's own in its conversation, and its door's open wait ended to bring it. It opens
+        no turn of the station's and is in no transcript, since no replay stops there."""
+        self.turns.append(Turn(DATA, {"stopped": words, "reason": "the clock is stopped"}))
+        signal = getattr(self.model, "signal", None)
+        if signal is not None:
+            signal()
+
     def snapshot(self) -> dict[str, Any]:
         """For `queries.snapshot`: the station, its state, when it was last sampled, and
         the question a pause puts to the human."""
@@ -5992,6 +6001,8 @@ def conversation_text(content: dict[str, Any]) -> str | None:
         return None
     if "situation" in content:  # the situation at the seating: the game's words, as data
         return str(content["situation"])
+    if "stopped" in content:  # the clock stopped by a fault: the game's words too
+        return str(content["stopped"])
     parts = [str(n) for n in content.get("notices") or []]
     if content.get("question"):
         parts.append(str(content["question"]))

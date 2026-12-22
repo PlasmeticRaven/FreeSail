@@ -8,6 +8,7 @@ import re
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import Any
 
 import pytest
 from own_page import PageClient, receive_json
@@ -1256,3 +1257,50 @@ def test_the_driver_sends_the_followed_hulls_lines_to_the_pages_after_follow():
     d.submit("set the royals")
     texts = [m["event"]["text"] for m in got if m.get("type") == "event"]
     assert "Order: set the royals." in texts
+
+
+# ---------------------------------------------------------------------------
+# The two starts of the one server: `python -m freesail` and `python -m freesail.ui.server`
+# ---------------------------------------------------------------------------
+
+
+def _flags_read(module: Any) -> set[str]:
+    """The command line's flags a module's `main` reads (`args.<name>`)."""
+    import ast
+    import inspect
+    import textwrap
+
+    tree = ast.parse(textwrap.dedent(inspect.getsource(module.main)))
+    return {
+        n.attr
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "args"
+    }
+
+
+def test_the_launcher_reads_every_flag_the_servers_own_start_reads():
+    """Both starts take the one parser (`server_parser`), so the harbour's launcher takes every
+    flag of the server's: one it does not read is taken without a word and does nothing (step 9's
+    `--picture webgl`, dropped so at 9ee2b444; and the sails' keys' `--follow` before it)."""
+    import freesail.__main__ as launcher
+    from freesail.ui import server
+
+    dropped = _flags_read(server) - _flags_read(launcher)
+    assert not dropped, f"the launcher takes and drops: {sorted(dropped)}"
+
+
+@pytest.mark.parametrize("given, webgl", [([], False), (["--picture", "webgl"], True)])
+def test_the_launchers_picture_reaches_the_painter(tmp_path, monkeypatch, given, webgl):
+    """A player starts the game with `python -m freesail --picture webgl`: the painter a model's
+    picture is drawn by is told so, and today's picture stays the default (step 9)."""
+    import uvicorn
+
+    import freesail.__main__ as launcher
+
+    ran: list[Any] = []
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: ran.append(app))
+    monkeypatch.setenv("FREESAIL_SETTINGS", str(tmp_path / "settings.yaml"))
+    monkeypatch.chdir(ROOT)
+    assert launcher.main(["--no-browser", "--port", "0", *given]) == 0
+    (app,) = ran
+    assert app.state.painter.gl is webgl

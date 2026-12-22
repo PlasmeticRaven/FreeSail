@@ -59,6 +59,7 @@ from typing import Any
 
 from freesail.agents.harness import Playback, note_parting
 from freesail.core import acts as acts_mod
+from freesail.core.fault import fault_of
 from freesail.core.world import (
     SAVE_FORMAT,
     Scenario,
@@ -82,13 +83,14 @@ def checkpoint_path(path: str | Path) -> Path:
 def save_to_file(world: World, path: str | Path, checkpoint: bool = True) -> Path:
     """Write the save (the journal, the definition) and, beside it, the checkpoint (the
     shortcut); a checkpoint that cannot be taken (a rule holding something that will not
-    pickle) is left out and the save stands alone, as it always did."""
+    pickle) is left out and the save stands alone, as it always did; and so is one of a
+    world left part-way through a tick (`core.fault`), whose save is of the last whole one."""
     path = Path(path)
     path.write_text(json.dumps(world.save(), indent=2))
     if checkpoint:
         try:
             write_checkpoint(world, checkpoint_path(path))
-        except (pickle.PicklingError, TypeError, AttributeError):
+        except (PartWay, pickle.PicklingError, TypeError, AttributeError):
             cp = checkpoint_path(path)
             if cp.exists():
                 cp.unlink()
@@ -463,7 +465,10 @@ def replay(
                 give_placed()
             if world.clock.tick >= stop:
                 break
-            world.tick()
+            try:
+                world.tick()
+            except Exception as e:
+                raise ReplayStopped(world) from e
             if on_tick is not None and on_tick(world):
                 break
 
@@ -826,8 +831,16 @@ class _Unpickler(pickle.Unpickler):
         )
 
 
+class PartWay(ValueError):
+    """A checkpoint asked of a world whose last tick was not finished (`core.fault`)."""
+
+
 def checkpoint_bytes(world: World) -> bytes:
-    """The world's state as a checkpoint, in memory (the tests time it)."""
+    """The world's state as a checkpoint, in memory (the tests time it). Refused (`PartWay`)
+    of a world left part-way through a tick: what a checkpoint keeps is a whole second's
+    state, and a game taken up from half of one is another game than its save's."""
+    if fault_of(world) is not None:
+        raise PartWay("the world was left part-way through a tick, and has no whole state to keep")
     buf = io.BytesIO()
     _Pickler(buf, protocol=pickle.HIGHEST_PROTOCOL).dump(world)
     return buf.getvalue()
@@ -1040,6 +1053,16 @@ NOT_ASKED = "this door replays a save from its journal and reads no checkpoint"
 # why a load to a tick reads no checkpoint (`LoadReport.checkpoint`); said after "since" in
 # the loader's words by `_why_words`
 UNTIL_WHY = "not read: the game is replayed to tick {tick}, short of its end"
+
+
+class ReplayStopped(ValueError):
+    """A replay whose tick could not be finished: a fault in the game (`core.fault`), which has
+    stopped the clock of the World it was making (`world`). A door says so in words that name
+    the second and the way round it (`fault.load_stopped`), and keeps the game it has in hand."""
+
+    def __init__(self, world: World):
+        super().__init__(f"The replay was stopped at tick {world.clock.tick} by a fault.")
+        self.world = world
 
 
 class ReplayRefused(ValueError):

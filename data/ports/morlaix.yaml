@@ -127,7 +127,22 @@ closed_to: []
 #   to_sea: [morlaix-river, 48 42 N 3 53 W]
 #   from_sea: [48 42 N 3 53 W, morlaix-river]
 #   in: [morlaix-river]
+# Package 147, step 4 (the lead's ruling of 2026-12-18, 23:18): A TIDE-PORT'S RIVER (Faden
+# p. 44: "they are all tide-ports"). The way past the Taureau re-laid by one mark west of
+# the castle, 48 40.62 N 3 53.49 W, in place of 48 40.90 N 3 53.37 W and 48 40.67 N
+# 3 53.07 W (in) and 48 41.07 N 3 53.33 W (to_sea), which brushed the castle's rock, which
+# EMODnet is silent on: with GEBCO's fill raised to the datum there they held 1.0 to 1.6 m
+# (3.0 to 3.9 m before). The least depth the way holds: 2.8 m at the datum (`track_notes`
+# below), where the river of Morlaix's anchorage holds 8 m; a merchant brig of 3.5 m keeps
+# 0.2 m under her keel at the year's lowest tide (0.94 m over the datum), a ship drawing
+# more waits for the flood.
 tracks:
-  to_sea: [48 41.07 N 3 53.33 W, 48 41.62 N 3 53.37 W, 48 42.00 N 3 52.80 W, 48 45.00 N 3 52.80 W]
+  to_sea: [48 40.62 N 3 53.49 W, 48 41.62 N 3 53.33 W, 48 42.00 N 3 52.80 W, 48 45.00 N 3 52.80 W]
   from_sea: [48 45.00 N 3 52.80 W, 48 42.00 N 3 52.80 W]
-  in: [48 42.00 N 3 52.80 W, 48 41.62 N 3 53.33 W, 48 40.90 N 3 53.37 W, 48 40.67 N 3 53.07 W, morlaix-river]
+  in: [48 42.00 N 3 52.80 W, 48 41.62 N 3 53.33 W, 48 40.62 N 3 53.49 W, morlaix-river]
+# What each track's own data says of it (freesail/world/ports.py `track_notes`): its least
+# depth at the chart's datum as the planner sails it (tests/test_ports.py holds it to the
+# chart's), and its tide.
+track_notes:
+  in: {least_m: 2.76, tide: "a tide-port's river (Faden p. 44: 'they are all tide-ports'): where the way holds less than her draught at the hour, a ship waits for the flood"}
+  to_sea: {least_m: 2.76, tide: "a tide-port's river (Faden p. 44: 'they are all tide-ports'): where the way holds less than her draught at the hour, a ship waits for the flood"}
