@@ -73,7 +73,21 @@ def test_the_games_own_folders_are_data_and_client_and_hold_the_files_dealt_belo
         OWN_FILES
     )
     assert len(OWN_FILES["data/ports"]) >= 127 and len(OWN_FILES["data/ships"]) >= 24
-    assert sum(map(len, OWN_FILES.values())) >= 460
+    # every YAML file there is, found a second way (the builder's reader: with one folder
+    # left out of the dealing, 27 files of 487, every test here passed)
+    import os
+
+    walked = {
+        Path(folder) / name
+        for own in datafile.OWN_FOLDERS
+        for folder, _folders, names in os.walk(own)
+        for name in names
+        if name.lower().endswith((".yaml", ".yml"))
+    }
+    dealt = [path for paths in OWN_FILES.values() for path in paths]
+    assert len(dealt) == len(set(dealt)) and set(dealt) == walked and len(walked) >= 487
+    # and none named with capitals, which the dealing's own search would pass over
+    assert all(path.suffix in (".yaml", ".yml") for path in walked)
 
 
 @pytest.mark.parametrize("folder", sorted(OWN_FILES))
@@ -266,6 +280,74 @@ def test_where_the_two_parsers_part_on_a_malformed_text_is_known_and_kept_to_the
     assert datafile.read_yaml(own / "c-only.yaml") == {"id": "trim_\taff_sheet"}
     with pytest.raises(yaml.YAMLError):
         datafile.read_yaml(theirs / "c-only.yaml")
+
+
+def test_a_text_nested_deeper_than_any_data_file_goes_to_the_python_parser(tmp_path, monkeypatch):
+    """The C library the downloads carry ends the whole process on a text nested some
+    thousands deep (the builder's reader, on the locks' PyYAML 6.0.3: 2,000 brackets deep
+    on a thread's stack), where the Python parser raises an error the game can tell. A text
+    nested past `TOO_DEEP`, by brackets, braces or a line's indent, never reaches the C
+    parser, in the game's own folders as anywhere; no file of the game's is near it."""
+    assert datafile.TOO_DEEP == 100
+    deepest = 0
+    for paths in OWN_FILES.values():
+        for path in paths:
+            text = path.read_text(encoding="utf-8")
+            assert not datafile.is_too_deep(text), path
+            depth = most = 0
+            for mark in text:
+                depth += mark in "[{"
+                most = max(most, depth)
+                depth -= mark in "]}" and depth > 0
+            deepest = max(deepest, most)
+    assert deepest <= 10, deepest  # a tenth of the limit, counted as plainly as it counts
+    monkeypatch.setattr(datafile, "OWN_FOLDERS", (tmp_path,))
+    spy = _Spy(monkeypatch)
+    for name, text, deep in (
+        ("at the limit", "a: " + "[" * 100 + "]" * 100 + "\n", False),
+        ("one past it", "a: " + "[" * 101 + "]" * 101 + "\n", True),
+        ("braces and brackets together", "a: " + "{b: [" * 51 + "]}" * 51 + "\n", True),
+        ("side by side, not nested", "a: [" + "[1], {b: 2}, " * 400 + "3]\n", False),
+        ("an indent past it", "a:\n" + " " * 200 + "b: 1\n", True),
+        ("an indent at it", "a:\n" + " " * 199 + "b: 1\n", False),
+        ("thousands deep", "[" * 5000, True),
+    ):
+        path = tmp_path / "deep.yaml"
+        path.write_text(text, encoding="utf-8")
+        assert datafile.is_too_deep(text) is deep, name
+        del spy.asked[:]
+        try:
+            datafile.read_yaml(path)
+        except (yaml.YAMLError, RecursionError):
+            pass  # as the Python parser always answered such a text
+        assert spy.asked[0] == ("safe_load" if deep else "CSafeLoader"), name
+        assert "CSafeLoader" not in spy.asked or not deep, name
+
+
+def test_the_text_a_caller_has_read_is_the_text_parsed_and_any_error_of_the_c_parser_falls_back(
+    tmp_path, monkeypatch
+):
+    """`read_yaml(path, text)` parses `text` and does not read the file again (the ship's
+    loader reads it first, to answer for a missing file in its own words). And an error of
+    the C parser's that is not a refusal of YAML (a character it cannot encode) is answered
+    as the Python parser answers it, not let through."""
+    monkeypatch.setattr(datafile, "OWN_FOLDERS", (tmp_path,))
+    path = tmp_path / "ship.yaml"
+    path.write_text("name: on the disk\n", encoding="utf-8")
+    assert datafile.read_yaml(path, "name: as read\n") == {"name": "as read"}
+    assert datafile.read_yaml(tmp_path / "no-such.yaml", "a: 1\n") == {"a": 1}
+    outside = tmp_path.parent / "outside-the-own.yaml"
+    answers = []
+    for where in (path, outside):
+        try:
+            answers.append(repr(datafile.read_yaml(where, 'a: "\ud800"\n')))
+        except Exception as e:  # noqa: BLE001
+            answers.append(type(e).__name__)
+    assert answers[0] == answers[1], answers
+    loop = tmp_path / "loop.yaml"
+    if sys.platform != "win32":
+        loop.symlink_to(loop)
+        assert datafile.is_the_games_own(loop) is False
 
 
 def test_nothing_is_kept_between_two_readings(tmp_path, monkeypatch):

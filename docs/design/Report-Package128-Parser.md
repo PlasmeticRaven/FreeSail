@@ -69,9 +69,8 @@ books in his scenarios place (the settings' `places`; by default `saves/` and `s
 beside the settings file, in his own folder and not the game's); a save alone may also lie
 in the game's folder or its `saves/`. The harbour writes a scenario and a book into the
 player's scenarios place and nowhere under `data/` (`freesail/ui/harbour.py`, three writes
-read). **Not read:** whether the settings would take a scenarios place that lies inside the
-game's `data/`. If they would, a player's scenario there is still read by `load_scenario`,
-which this hash does not touch.
+read). The settings refuse a scenarios place inside the game's folder (the builder's reader tried the
+game's `data/scenarios` and the game's folder itself: a `SettingsError` each time).
 
 **What can come to the new function.** A ship's file, by the path a scenario or a command
 line names, and a port's file from `data/ports/` alone. A ship's file reaches the C parser
@@ -82,7 +81,7 @@ refused before. Nothing the game writes puts a file there.
 
 ## Known differences between the two parsers
 
-- **On the repository's own files, none.** All 518 YAML files of the repository (464 under
+- **On the repository's own files, none.** All 518 YAML files of the repository (486 under
   `data/`, one under `client/`) gave the same document under both, with the same types and
   the same order of keys (measured on the tool's branch); the test here holds every file
   under `data/` and `client/` to it at each push.
@@ -100,7 +99,7 @@ refused before. Nothing the game writes puts a file there.
   the same line; the Python parser quotes the line and marks the place, the C parser does
   not. A person is told in the Python parser's words.
 
-## The tests (`tests/test_datafile.py`, fast tier, 32 cases)
+## The tests (`tests/test_datafile.py`, fast tier, 34 cases)
 
 - Every YAML file under `data/` and `client/` gives the same document under both parsers and
   through `read_yaml`, dealt by folder (18 folders; the dearest, the ships', about 3 s).
@@ -116,6 +115,10 @@ refused before. Nothing the game writes puts a file there.
   (six mistakes).
 - Where the two parsers part is kept to the game's own folders (one text of each kind).
 - Nothing is kept between two readings.
+- A text nested deeper than any data file goes to the Python parser (below).
+- The text a caller has read is the text parsed; an error of the C parser's of any kind
+  falls back; a link that leads to itself is not the game's own.
+- The files dealt to the folders' cases are every YAML file there is, found a second way.
 - The smoke test's question, run here, gives its one right answer, and "NO" with the C
   parser taken away.
 
@@ -147,3 +150,57 @@ added):**
   descriptions, the captains' tracks, the papers, the evolutions): a second hash. With it
   goes the test that no file under `freesail/` calls the library but the one.
 - **The seven test files that parse every ship at collection:** Stage 2 of the tests.
+
+## The builder's independent reader (22 December, on 1b18a03b), and what it changed
+
+A reader on the stronger model, told to be hard on it; it changed nothing in the repository
+and worked in a copy, on Linux. **Its verdict: pass with findings, no must. It found no file
+of the repository whose document changes.**
+
+**What it showed, by its own runs:**
+- About 120 probes of valid YAML under PyYAML 6.0.3 and 6.0.4 (anchors, merges, tags, dates,
+  numbers, booleans, block scalars, other alphabets, Windows line ends, duplicate keys,
+  document marks, empty files): where both parsers took a text they gave the same document.
+  Ten data files use anchors; none has a merge key, a tag, a tab, a byte-order mark or a
+  document mark. Every ship and port file with Windows line ends gave the same document.
+- The path test: `..`, a NUL, a neighbour named `data-x`, and links leading out are judged
+  not the game's own. On Windows and the Mac, by reading: a spelling in another case or an
+  odd prefix can only cost speed, never bring a foreign file in.
+- Six threads over all ships and ports: no mismatch. `tests/test_harbour.py`: 62 passed.
+- The cost of the path test over the 127 ports: 6 to 9 ms, beside 107 to 190 ms for the
+  reading by the C parser and 943 to 1,298 ms by the Python parser.
+- **The smoke test's line, the one thing that must not turn a downloads run red:** the
+  download's Python asked with `-I -c` finds the game exactly as the launcher's `-I -m` does,
+  through `python311._pth` on Windows and `freesail-game.pth` on the Mac, which `-I` does
+  not turn off. A Linux imitation of the Mac's layout, with the launcher's poisoned
+  environment and folder, gave the right answer and left the folder's digest unchanged. The
+  call comes after the one count of interpreters and ends before the test goes on. **Still
+  not run on Windows or a Mac:** the first downloads run on the trunk shows it.
+
+**Its findings, all shoulds, and what was done:**
+
+| The finding | Done |
+|---|---|
+| **The downloads carry an older C library than the tests ran, and it can end the whole process.** The locks pin PyYAML 6.0.3 (libyaml 0.2.5); this machine has 6.0.4 (0.2.6) and the cloud 6.0.5. 0.2.6 refuses a text nested too deep; 0.2.5 has no limit and the process dies (first seen at 2,000 brackets deep on a thread's half-megabyte stack, 5,000 on one megabyte; 1,000 held everywhere). The Python parser raised an error the game catches. Only a pathological file put into `data/ships` or `data/ports` by hand reaches it | **A depth check before the C parser:** a text nested past 100 by brackets and braces, or indented past 200 spaces, is the Python parser's, as before. No file of the game nests deeper than 10 by the same plain count. It costs 10 ms over the 127 ports and 16 ms over the 24 ships, beside 102 and 274 ms for the C parser itself. Not done: the tests run in the cloud under the locks' own version |
+| The test of every YAML file could lose a folder unseen (with `data/people` left out, all passed) | The files dealt are compared with every YAML file found a second way |
+| The report said 464 files under `data/`; there are 486 | Corrected above |
+| "Not read: whether the settings take a scenarios place inside `data/`" could be closed: they refuse it | Said above |
+| A link that leads to itself made the path test raise where it promises an answer | Answered: not the game's own |
+| An error of the C parser's that is not a refusal of YAML (a character it cannot encode) skipped the second parse | Any error of the C parser's is now followed by the Python parser, whose answer is the old one |
+| With the text a caller had read ignored and the file read again, every test passed | A test gives a text that differs from the file |
+
+**Changed copies after the reader, each killed (8):** the depth never looked at; the limit at
+ten thousand; braces not counted; the indent not looked at; the text given ignored; only a
+refusal of YAML falling back; a link to itself not answered; one folder left out of the
+dealing. With the first 14, 22 in all.
+
+**Known and left:** inside the game's own folders a text the C parser takes and the Python
+parser refuses (a tab before a comment or after a value, which is valid YAML by the
+standard, and `?` in brackets) is taken. Between about 100 and the older library's limit
+nothing changes; past 100 the Python parser answers as it always did. A file named with
+capitals (`X.YAML`) would be read by the loaders and is not in the test of every file; there
+is none, and the test fails if one is added.
+
+**Not looked at by the reader, by its own word:** real Windows or Mac behaviour; a built
+download; permission errors; the figures of the 48,506 spoiled files; the tiers' timings; the
+slow tests and the whole suite.
