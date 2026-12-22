@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 14:13 UTC (Your words to the model are passed, with two sentences added: what else it will be asked, and that what it says is kept for the owner to read; the door's builder has your two findings, so the named hash may be one commit past eb5142c6; STILL NOT GO.) Nudge number: 382.
+Latest note: 2026-12-22, 14:22 UTC (THE CREDITS ARE ON THE TRUNK, merged at 2863c2d5 by efe5e437 and at 27ca3851 the branch's head; the follow-up may go up; the chart takes the trunk in and its tip comes to you for step 9.) Nudge number: 383.
