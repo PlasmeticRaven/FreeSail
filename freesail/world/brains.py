@@ -34,6 +34,7 @@ from freesail.world.captains import (
     OFFING_NM,
     SIZE_RANK,
     STATES,
+    WAY_BEARINGS,
     Captain,
     Doctrine,
     Intent,
@@ -347,6 +348,16 @@ NEARER_BERTH_NM = (
     0.25  # no nearer a headland than the pilots lay a leg (`ports.PILOT_JOIN_OFFING_NM`)
 )
 NO_WAY_WATER_M = 10.0  # she stands off in water for any ship's draught at low water (judgement)
+# ...and a ship over the land looks so far about her for water (judgement: Cornwall is some
+# fifteen miles through where a far ship's boards have crossed it)
+ASHORE_RINGS_NM = (0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0)
+ASHORE_WATERS = 6  # and no more than so many tried, for each is a passage laid
+# the berths a way round the land is tried by, the widest first: a danger's at sea, its half and
+# quarter, and a cable, the guard's own (`ships.land_crossing`)
+WAY_BERTHS_NM = (1.0, 0.5, 0.25, 0.1)
+# this near the port she is bound into, a far ship with no way found goes in by the plan as it
+# was laid (the lead's ruling of 22 December: she wants a way in, and not the open sea)
+NEAR_HER_PORT_NM = 10.0
 
 
 def berth_figures_of(vessel: Any) -> Any:
@@ -376,6 +387,12 @@ def _plan_of_legs(legs: list[Leg]) -> list[tuple[Any, ...]]:
         if leg.kind == "anchorage":
             plan.append(("anchor", leg.port or ""))
     return plan
+
+
+def _sailed_m(here: Position, plan: list[tuple[Any, ...]]) -> float:
+    """The length of a far body's plan from `here`, mark to mark, in metres."""
+    marks = [here, *(leg[1] for leg in plan if len(leg) > 1 and isinstance(leg[1], Position))]
+    return sum(bearing_and_distance(a, b)[1] for a, b in zip(marks, marks[1:], strict=False))
 
 
 def _station_square(mark: Position, radius_nm: float) -> list[tuple[Any, ...]]:
@@ -432,6 +449,9 @@ class FarCaptain(Judgement):
         self._departing = ""
         self.history: list[tuple[int, str]] = []
         self.planned = False  # the intent's plan laid on the body
+        # the last way asked for was not the plan as first laid but one found round the land
+        # (`_way_from`): the world's business draws no such ship (`Business._put`)
+        self.led = False
 
     # -- who and what ------------------------------------------------------------------
 
@@ -597,35 +617,16 @@ class FarCaptain(Judgement):
             # a passage laid at sea is laid from where she is: the port she weighed from is
             # forgotten once she is beyond its reach, where its track to sea would turn her back
             self._departing = ""
-        figures = self._berth_figures()
         planner = Planner(self.world)
+        riding, ashore = self._riding(), []
         try:
-            legs = planner.legs_for(self.intent, self.vessel.position, self._departing, figures)
+            plan, crossing, ashore = self._way(planner, self.intent, self._departing)
         except ValueError as e:
             self.vessel.warning = f"cannot lay the plan for {self.intent.words}: {e}"
-            legs = []
-        if self._departing:
-            legs = self._weighed_from(legs)
-        from freesail.world.ships import land_crossing
-
-        plan = _plan_of_legs(legs)
-        crossing = land_crossing(self.world, self.vessel.position, plan)
+            plan, crossing = [], ""
         words = self.intent.words
-        rest = self._rest_of_her_plan() if self._business.get(PLAN_FOR) == words else []
-        if crossing and not rest:
-            out = self._by_the_ports_own_way(planner, self.intent)
-            if out:
-                plan, crossing = out, ""
-        if crossing and not rest:
-            nearer = self._by_a_nearer_berth(planner, plan)
-            if nearer and not land_crossing(self.world, self.vessel.position, nearer):
-                plan, crossing = nearer, ""
-        if crossing and rest:
-            plan, crossing = rest, ""  # the same passage: by what is left of the plan she had
-        elif crossing:
-            had = self.vessel.plan
-            riding = self.state in ("at anchor", "in port") or bool(had and had[0][0] == "anchor")
-            plan = [("anchor", "")] if riding else self._off_and_on(planner)
+        if crossing:
+            plan = [("anchor", "")] if riding else self._off_and_on(planner, ashore)
             does = "stays at her anchor" if riding else "stands off and on"
             self._business[WAY_AGAIN] = self.world.clock.tick
             if NO_WAY not in self._business:  # said once, and not at each trial
@@ -649,58 +650,155 @@ class FarCaptain(Judgement):
         self.planned = True
         return crossing
 
-    def _by_the_ports_own_way(self, planner: Planner, intent: Intent) -> list[tuple[Any, ...]]:
-        """The plan of a ship lying in a port's water as of one that sails from that port, by
-        its own track to sea, where that keeps off the land; [] for none. A brig half a mile
-        without Falmouth's outer road, bound for Brest, was sent straight, over Ushant's isles."""
-        from freesail.world.ships import land_crossing
+    def _way_from(
+        self, planner: Planner, intent: Intent, departing: str, here: Position
+    ) -> tuple[list[tuple[Any, ...]], str]:
+        """The plan of an intent laid from `here`, and the leg of it that crosses the land in
+        the guard's words, "" when it keeps off. Where the legs cross she goes, for the same
+        passage, by what is left of the plan she had; else out by the track of the port in whose
+        water she lies, or in by her own port's from a mark she can lay for, or by a nearer
+        berth. The one road for her own captain and for the order that asks him (`refuses`)."""
+        legs = planner.legs_for(intent, here, departing, self._berth_figures())
+        if departing:
+            legs = self._weighed_from(legs, departing, intent)
+        # the outer road is passed on the way out and is no mark of the body's (`_plan_of_legs`)
+        legs = [leg for leg in legs if leg.kind != "out"]
+        plan = _plan_of_legs(legs)
+        crossing = planner.crossing(here, legs, departing)
+        self.led = bool(crossing)
+        if not crossing:
+            return plan, ""
+        if self._business.get(PLAN_FOR) == intent.words:
+            rest = self._rest_of_her_plan(here)
+            if rest:
+                return rest, ""
+        outs = self._out_by_the_track(planner, intent, departing, here)
+        found = next((_plan_of_legs(r) for r in outs if not planner.crossing(here, r)), [])
+        found = found or self._by_a_nearer_berth(planner, plan, here)
+        straight = bearing_and_distance(here, legs[-1].position)[1]
+        if found and _sailed_m(here, found) <= 2.0 * straight:
+            return found, ""
+        for berth_nm in WAY_BERTHS_NM:
+            # a way named (`via`) is not left out for a shorter one
+            other = [] if intent.via else planner.joined(here, legs, intent.destination, berth_nm)
+            for run in outs[:1] or [legs]:
+                other = other or planner.led_round(here, run, berth_nm, departing)
+            if other:
+                # from Morlaix to Brest by the common tracks is the Lizard and back
+                ways = [found, _plan_of_legs(other)] if found else [_plan_of_legs(other)]
+                return min(ways, key=lambda way: _sailed_m(here, way)), ""
+        return (found, "") if found else (plan, crossing)
 
-        port = planner.port_of_the_water(self.vessel.position)
-        if port is None or port.id in (self._departing, intent.destination):
+    def _way(
+        self, planner: Planner, intent: Intent, departing: str, told: bool = False
+    ) -> tuple[list[tuple[Any, ...]], str, list[Position]]:
+        """The plan of an intent from where she is, the leg of it that crosses the land, "" for
+        none, and the waters nearest her when she is over the land herself (`_nearest_waters`),
+        to the first of which with a way from it she is sailed. No way found, a ship at sea near
+        the port or the place she is bound for goes in by the plan as it was laid: over a corner
+        of the land at far detail is a lesser harm than a ship who never comes in; but one who
+        is `told` a way by marks is refused it, and may be told a better."""
+        here = self.vessel.position
+        plan, crossing = self._way_from(planner, intent, departing, here)
+        waters = self._nearest_waters() if crossing else []
+        for at in waters:
+            out, over = self._way_from(planner, intent, departing, at)
+            if not over:
+                return [("to", at, plain_position(at)), *out], "", waters
+        if crossing and not self._riding() and not (told and intent.via):
+            port = planner._port(intent.destination) if intent.destination else None
+            marks = [leg[1] for leg in plan if len(leg) > 1 and isinstance(leg[1], Position)]
+            bound = port.outer_road.position if port is not None else marks[-1]
+            if bearing_and_distance(here, bound)[1] <= NEAR_HER_PORT_NM * units.NAUTICAL_MILE:
+                return plan, "", waters
+        return plan, crossing, waters
+
+    def _riding(self) -> bool:
+        """Whether she rides at an anchor, by her state or her plan."""
+        had = self.vessel.plan
+        return self.state in ("at anchor", "in port") or bool(had and had[0][0] == "anchor")
+
+    def _nearest_waters(self) -> list[Position]:
+        """The waters nearest a ship who is over the dry land, by rings about her, the two of
+        each ring with the most room; [] for one afloat or at her anchor. A far ship's boards,
+        and the marks of her station, are read against no shore: a smack two hours on the seine
+        ground in Gerrans Bay was on the land when her fishing ended, whence every way home
+        crosses it. She is taken first to the water her passage can begin from."""
+        chart, here = self.world.chart, self.vessel.position
+        depth = None if chart is None or self._riding() else chart.depth_at(here)
+        if depth is None or depth >= 0.0:
             return []
-        was, self._departing = self._departing, port.id
+        out: list[Position] = []
+        for miles in ASHORE_RINGS_NM:
+            ring = [
+                destination(here, 360.0 * i / WAY_BEARINGS, miles * units.NAUTICAL_MILE)
+                for i in range(WAY_BEARINGS)
+            ]
+            wet = [q for q in ring if (chart.depth_at(q) or 0.0) >= NO_WAY_WATER_M]
+            out += sorted(wet, key=lambda q: -_sea_room_m(chart, q))[:2]
+            if len(out) >= ASHORE_WATERS:
+                break
+        return out
+
+    def _out_by_the_track(
+        self, planner: Planner, intent: Intent, departing: str, here: Position
+    ) -> list[list[Leg]]:
+        """The legs of a ship lying in a port's water as of one that sails from that port: its
+        track to sea joined at the mark nearest her, or at one beyond it, each that she can lay
+        for clear of the land; [] for none. A brig half a mile without Falmouth's outer road,
+        bound for Brest, was sent straight, over Ushant's isles; and one in Brest's outer road
+        was sent up the Goulet for the track's first mark, and refused."""
+        port = planner.port_of_the_water(here)
+        if port is None or port.id in (departing, intent.destination):
+            return []
         try:
-            here = self.vessel.position
-            legs = self._weighed_from(
-                planner.legs_for(intent, here, port.id, self._berth_figures())
-            )
+            legs = planner.legs_for(intent, here, port.id, self._berth_figures())
         except ValueError:
             return []
-        finally:
-            self._departing = was
-        if legs and legs[0].kind == "anchorage" and legs[0].port == port.id:
-            return []  # she would go in to come out
-        plan = _plan_of_legs(legs)
-        return [] if land_crossing(self.world, here, plan) else plan
+        legs = [leg for leg in legs if leg.kind != "out"]
+        n = next((i for i, leg in enumerate(legs) if leg.port != port.id), len(legs))
+        marks = [i for i in range(n) if legs[i].kind != "anchorage"]  # not in to come out
+        near = min(marks, key=lambda i: bearing_and_distance(here, legs[i].position)[1], default=n)
+        runs = [legs[i:] for i in range(near, n + 1) if legs[i:]]
+        return [run for run in runs if not planner.crossing(here, run[:1])]
 
-    def _by_a_nearer_berth(self, planner: Planner, plan: list[tuple[Any, ...]]) -> list[Any]:
+    def _by_a_nearer_berth(
+        self, planner: Planner, plan: list[tuple[Any, ...]], here: Position
+    ) -> list[Any]:
         """The plan with its first leg laid again round the land in its way by an offing she can
         have where she is, two fifths of what she has now, where that is less than the league
-        her captain gives a headland; [] for none. Under Ushant the league is on the other side
-        of the isle, and the Fromveur a mile and a half wide."""
-        room_nm = _sea_room_m(self.world.chart, self.vessel.position) / units.NAUTICAL_MILE
+        her captain gives a headland; [] for none, or where it crosses the land. Under Ushant
+        the league is on the other side of the isle, and the Fromveur a mile and a half wide."""
+        room_nm = _sea_room_m(self.world.chart, here) / units.NAUTICAL_MILE
         offing = 0.4 * room_nm
         if not plan or plan[0][0] != "to" or not NEARER_BERTH_NM <= offing < OFFING_NM:
             return []
         cable_nm = units.CABLE / units.NAUTICAL_MILE
-        marks = planner._round_headland(self.vessel.position, plan[0][1], offing, cable_nm)
+        marks = planner._round_headland(here, plan[0][1], offing, cable_nm)
         # a mark in so narrow a water is passed and not beaten back for: reached within its offing
         near_m = offing * units.NAUTICAL_MILE
-        return [("to", p, words, near_m) for words, p in marks] + plan if marks else []
+        nearer = [("to", p, words, near_m) for words, p in marks] + plan
+        from freesail.world.ships import land_crossing
 
-    def _off_and_on(self, planner: Planner) -> list[tuple[Any, ...]]:
+        return nearer if marks and not land_crossing(self.world, here, nearer) else []
+
+    def _off_and_on(self, planner: Planner, ashore: list[Position]) -> list[tuple[Any, ...]]:
         """Her place at sea while she wants a way: to and fro across the wind between two marks
         a league apart, which she lays on either tack, in the water she can best stand off to
         (`Planner.open_water`), or where she is when there is none better; the passage tried
         again from there every hour, and her place with it. Lying to she would drive a knot to
-        leeward, over the land in time."""
-        here = self.vessel.position
+        leeward, over the land in time. One over the land already (`ashore`, the waters
+        nearest her) stands off from the nearest of them."""
+        here = ashore[0] if ashore else self.vessel.position
         wind = self.vessel._wind_at(self.world)[0]
+        if ashore:
+            self._business[WAY_ROOM] = 0.0  # none yet: she is not held where she is
         self._business.setdefault(WAY_ROOM, _sea_room_m(self.world.chart, here))
         planner.water_enough = self._water_enough
         a = planner.open_water(here, wind) or here
         marks = [a, planner.across_the_wind(a, wind)]
-        return [("to", q, plain_position(q)) for q in marks if q is not None]
+        marks = [*ashore[:1], *(q for q in marks if q is not None and q not in ashore[:1])]
+        return [("to", q, plain_position(q)) for q in marks]
 
     def _water_enough(self, here: Position, at: Position) -> bool:
         """Whether the line from `here` to `at` has `NO_WAY_WATER_M` of water at the datum all
@@ -723,14 +821,14 @@ class FarCaptain(Judgement):
                 self.vessel.plan = [("to", here, plain_position(here))]
                 self.vessel.cycle = True
 
-    def _rest_of_her_plan(self) -> list[tuple[Any, ...]]:
-        """What is left of the plan on her body that keeps off the land from where she is:
+    def _rest_of_her_plan(self, here: Position) -> list[tuple[Any, ...]]:
+        """What is left of the plan on her body that keeps off the land from `here`:
         the fewest of its last legs, a mark to sail for the first of them; [] for none."""
         from freesail.world.ships import land_crossing
 
         had = list(self.vessel.plan)
         for k in range(len(had) - 1, -1, -1):
-            if had[k][0] == "to" and not land_crossing(self.world, self.vessel.position, had[k:]):
+            if had[k][0] == "to" and not land_crossing(self.world, here, had[k:]):
                 return had[k:]
         return []
 
@@ -740,17 +838,20 @@ class FarCaptain(Judgement):
         the sea is told it, so that the one who tells her is refused as at her making and she
         keeps the intent and the plan she has. A free intent, or a way whose mark the chart has
         not got, is not this question's."""
-        from freesail.world.ships import land_crossing
-
         try:
             intent = read_intent(self.world, words)
             departing = self._departing if self._lying_at(self._departing) else ""
             planner = Planner(self.world)
-            legs = planner.legs_for(intent, self.vessel.position, departing, self._berth_figures())
+            if getattr(getattr(self.vessel, "crew", None), "captain", None) is None:
+                return self._way(planner, intent, departing, told=True)[1]
+            # her captain aboard lays his own plan, without a far ship's ways round
+            here = self.vessel.position
+            legs = planner.legs_for(intent, here, departing, self._berth_figures())
+            crossing = planner.crossing(here, legs, departing)
+            outs = self._out_by_the_track(planner, intent, departing, here) if crossing else []
+            return "" if any(not planner.crossing(here, run) for run in outs) else crossing
         except ValueError:
             return ""
-        crossing = land_crossing(self.world, self.vessel.position, _plan_of_legs(legs))
-        return "" if crossing and self._by_the_ports_own_way(planner, intent) else crossing
 
     def _berth_figures(self) -> Any:
         """Her figures for a berth, from her ship file (`regimes.figures_of_file`), by
@@ -766,7 +867,9 @@ class FarCaptain(Judgement):
         lying = ports.in_port_at(self.vessel.position)
         return lying is not None and lying.id == port_id
 
-    def _weighed_from(self, legs: list[Leg]) -> list[Leg]:
+    def _weighed_from(
+        self, legs: list[Leg], departing: str | None = None, intent: Intent | None = None
+    ) -> list[Leg]:
         """The legs out of the port she weighs from. Every port's track to sea begins at its
         anchorage (the Havre's at the Little Road, beyond the port's reach of its Great
         Road): where she lies at it, it is where she is, not a mark to anchor at, and it is
@@ -774,8 +877,10 @@ class FarCaptain(Judgement):
         Where it was the only anchorage of the legs, the destination's is laid at their end,
         as the planner lays it when the tracks give none (`Planner.legs_for`), so that she
         comes to in the port she is bound for and does not end her voyage off it."""
+        departing = self._departing if departing is None else departing
+        intent = self.intent if intent is None else intent
         first = legs[0] if legs else None
-        if first is None or first.kind != "anchorage" or first.port != self._departing:
+        if first is None or first.kind != "anchorage" or first.port != departing:
             return legs
         _, off = bearing_and_distance(self.vessel.position, first.position)
         if off / units.NAUTICAL_MILE > first.reached_nm:
@@ -783,7 +888,6 @@ class FarCaptain(Judgement):
         out = legs[1:]
         if any(leg.kind == "anchorage" for leg in out):
             return out
-        intent = self.intent
         if intent is None or intent.kind in ("station", "fish"):
             return out
         port = Planner(self.world)._port(intent.destination)

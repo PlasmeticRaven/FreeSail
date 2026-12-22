@@ -1226,6 +1226,11 @@ class Business:
             vessel = vessel_from_spec(world, spec, world.vessels.serial + 1)
         except ValueError:
             return None  # a plan the guard refuses (across the land): not drawn
+        brain = vessel.brain
+        if brain is not None and (brain.led or land_crossing(world, where, vessel.plan)):
+            # nor one whose plan, as first laid, crosses it, though a ship at sea is led round
+            # (carried fault 170): the draw, and every peopled day with it, stays as it was
+            return None
         self.serial += 1
         world.vessels.serial += 1
         world.vessels.add(vessel)

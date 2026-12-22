@@ -803,6 +803,10 @@ def _part_marks(world: Any, words: str) -> list[str]:
 # a sounding, a transit, a named stretch of sea or a pricked position) is sailed to itself.
 WATER_KINDS = frozenset({"anchorage", "road", "bottom", "transit", "place"})
 WAY_BEARINGS = 16
+# ...and the marks tried for a way round the land where no headland or track gives one, by
+# their distance from the leg's two ends (judgement; `Planner._way_round`)
+ROUND_RINGS_NM = (2.0, 4.0, 7.0, 12.0, 20.0)
+ROUND_LINES = 2000  # and no more lines read for one leg than so many (its time, not its reach)
 WAY_FAR_NM = 8.0  # the second read of the sea room about a mark (judgement: three leagues)
 # The berth given a mark sailed by: five miles (Norie 1805 and the Channel pilots give
 # Ushant "a berth of two or three leagues"; the planner's offing of a league is a headland's
@@ -1727,17 +1731,119 @@ class Planner:
         return self.water_enough is None or bool(self.water_enough(here, at))
 
     def keeps_off_the_land(self, start: Position, legs: list[Leg]) -> bool:
-        """Whether no leg at sea of a plan from `start` crosses the land by the guard's own
-        reading (`ships.land_crossing`); a port's track, from mark to mark, is its own."""
+        """Whether no leg at sea of a plan from `start` crosses the land (`crossing`)."""
+        return not self.crossing(start, legs)
+
+    def crossing(self, start: Position, legs: list[Leg], lying_in: str = "") -> str:
+        """The first leg at sea of a plan from `start` that crosses the land by the guard's own
+        reading (`ships.land_crossing`), in its words, "" for none; a port's track, from mark to
+        mark, is its own, and from her berth when she is `lying_in` that port."""
         from freesail.world.ships import land_crossing
 
-        at, track = start, ""
+        at, track = start, lying_in
         for leg in legs:
             if not (leg.port and leg.port == track):
-                if land_crossing(self.world, at, [("to", leg.position, leg.words)]):
-                    return False
+                hit = land_crossing(self.world, at, [("to", leg.position, leg.words)])
+                if hit:
+                    return hit
             at, track = leg.position, leg.port
-        return True
+        return ""
+
+    def joined(self, start: Position, legs: list[Leg], port_id: str, berth_nm: float) -> list[Leg]:
+        """The plan taken up at the first mark of the track of `port_id` that she can lay for
+        clear of the land by `berth_nm`, where the way to the track's beginning is across the
+        land; [] for none. A brig four miles off St Peter Port, bound in, was left at sea
+        because the track begins on the far side of the island."""
+        for i in [i for i, leg in enumerate(legs) if leg.port == port_id][1:]:
+            run = legs[i:]
+            if self.clear(start, run[0].position, berth_nm, berth_nm) and not self.crossing(
+                start, run
+            ):
+                return run
+        return []
+
+    def led_round(
+        self, start: Position, legs: list[Leg], berth_nm: float, lying_in: str = ""
+    ) -> list[Leg]:
+        """The plan with its legs at sea laid again, each clear of the shore and the dangers by
+        `berth_nm`, straight or by a mark or two in open water (`_way_round`); [] where one
+        cannot be. The marks the headlands gave are left out, for they are what has failed; the
+        ports' tracks and a way named are kept."""
+        out: list[Leg] = []
+        at, track = start, lying_in
+        for leg in legs:
+            if not leg.port and leg.kind == "to" and leg is not legs[-1]:
+                continue
+            if not (leg.port and leg.port == track):
+                if not self.clear(at, leg.position, berth_nm, berth_nm):
+                    marks = self._way_round(at, leg.position, berth_nm)
+                    if not marks:
+                        return []
+                    out += [Leg(plain_position(q), q, "to", 2.0) for q in marks]
+            out.append(leg)
+            at, track = leg.position, leg.port
+        return out
+
+    def _way_round(self, a: Position, b: Position, berth_nm: float) -> list[Position]:
+        """The shortest way from a to b by one mark or two, of those that lie about the one and
+        the other (`ROUND_RINGS_NM`), every leg clear of the shore and the charted dangers by
+        `berth_nm`; [] for none. Asked only where the headlands and the tracks have given no way
+        (`sea_route`): Palais lies on the far side of its island from a fisherman off it."""
+        chart, room = self.world.chart, berth_nm * units.NAUTICAL_MILE
+
+        def about(place: Position) -> list[Position]:
+            ring = [
+                destination(place, 360.0 * i / WAY_BEARINGS, miles * units.NAUTICAL_MILE)
+                for miles in ROUND_RINGS_NM
+                for i in range(WAY_BEARINGS)
+            ]
+            return [q for q in ring if _sea_room_m(chart, q) >= room]
+
+        read: dict[tuple[int, int], bool] = {}
+
+        def free(p: Position, q: Position) -> bool:
+            """The line clear of the shore by the chart's field of its distance, each read once:
+            stepped along by the room there is to spare, so that open water costs little."""
+            key = (id(p), id(q))
+            if key not in read:
+                bearing, d = bearing_and_distance(p, q)
+                run = room if p is a else 0.0  # the skips are `clear`'s
+                while run < d - units.CABLE:
+                    spare = _sea_room_m(chart, destination(p, bearing, run)) - room
+                    if spare < 0.0:
+                        break
+                    run += max(spare, 2.0 * units.CABLE)
+                read[key] = run >= d - units.CABLE
+            return read[key]
+
+        def sound(legs: list[Position]) -> bool:
+            """Every leg of a way found so read as any leg is, the dangers with it (`clear`)."""
+            for p, q in zip(legs, legs[1:], strict=False):
+                if not self.clear(p, q, berth_nm, berth_nm):
+                    read[(id(p), id(q))] = False
+                    return False
+            return True
+
+        def far(p: Position, q: Position) -> float:
+            return bearing_and_distance(p, q)[1]
+
+        out = [(far(a, q), q) for q in about(a)]
+        home = [(far(q, b), q) for q in about(b)]
+        ways = [(d + far(q, b), [q]) for d, q in out] + [(far(a, q) + d, [q]) for d, q in home]
+        ways += [(d + far(p, q) + e, [p, q]) for d, p in out for e, q in home]
+        for _, marks in sorted(ways, key=lambda way: way[0]):
+            if len(read) > ROUND_LINES:
+                break
+            # the two ends first, each read once for all the ways that share it
+            legs = [a, *marks, b]
+            if (
+                free(a, marks[0])
+                and free(marks[-1], b)
+                and (len(marks) == 1 or free(marks[0], marks[1]))
+                and sound(legs)
+            ):
+                return marks
+        return []
 
     def port_of_the_water(self, here: Position) -> Any:
         """The port in whose water `here` lies, no farther from its anchorage than its outer
