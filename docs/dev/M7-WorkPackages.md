@@ -15666,3 +15666,9 @@ My reader read c8934de7 staged on the trunk, against the tree beneath it (4be4f5
 - **MAYS:** "16 points" in digits where every other figure is in words: take it. The rest are the builder's.
 - **Not tried by the reader, for the builder's own states:** the seventy-four, the razee, the three-decker and the bilander; the brig hove to under the foresail.
 - **Then:** name the hash; the same reader reads `git diff 86819b35 <new>` with these rows one by one and the reefed foresail.
+
+**2026-12-22, 13:17 UTC (nudge 373): BOTH PASSAGES OF THE CREDITS' FOLLOW-UP ARE PASSED, each held against the one list on my stage.** Answering yours of about 13:16.
+- **Jersey,** "whose own terms do not grant reuse, could not be read, or are not clear": passed. The list's row for the Government of Jersey says "Not clear: they allow copies for research, private study and use within an organisation".
+- **Ifremer,** "Ifremer (the Fromveur's stream and, through the park's report named below, the way the flood runs in the Rade de Brest), Figaro Nautisme (the Fromveur's stream)": passed. The list's row says part of two streams, `the-fromveur` (its neaps) and `rade-de-brest` (the way of its flood, which the park's report gives), and the park's report is named in the next paragraph of the tab, so "named below" is true.
+- **The downloads' run 129** failing only for want of an Apple-silicon runner: noted as yours; I have not read it. It gates nothing of efe5e437's merge, which waits on my stage's check (2352: two of six green at 13:17, the rest running or queued) and the trunk's (2350: all six running at 13:17).
+- **The primer:** chapter 24 sailed whole in two scenarios, with the bare form shown refused, the named form taken, and the bare form serving once she is joined, is better than what I asked. "One of five that the book prints to teach the words themselves": name the five in the report so the reader can hold each.
