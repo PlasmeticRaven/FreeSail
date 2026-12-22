@@ -294,6 +294,52 @@ def test_the_tab_says_which_present_day_pages_the_features_rest_on(manifest):
     assert words in " ".join(note.split())
 
 
+# where the features' positions are from, at the clause's end (the lead's nudge 333): what is
+# said of them, and the words of the files' heads that make it so
+PLACES = (
+    " Many of the features' positions and heights were first set from present-day knowledge of the "
+    "coast, which the files call the modern chart or map; other positions are from Wikipedia's "
+    "coordinates or from the period works' own bearings, distances and tables. The positions were "
+    "checked against this chart's own coast and soundings; no modern chart is distributed here."
+)
+FIRST_PLACED = {
+    "the modern chart": r"modern chart",
+    "the modern map": r"modern map",
+    "Wikipedia's coordinates": r"encyclopaedia's coordinates",
+    "the period works' bearings and distances": r"bearings? and distances?",
+    "the period works' tables": r"Smyth's table",
+}
+# the one head that says the positions were checked and not where they were first placed from
+UNSAID = {"tyrrhenian.yaml"}
+
+
+def test_the_tab_says_where_the_features_positions_are_from_as_every_files_head_does(manifest):
+    """A sentence true of most files' heads was nearly put here. Each head is read: that the
+    positions were checked against the chart, and that they were first placed from something the
+    clause names."""
+    clause = manifest["sources"]["period_charts_and_pilots"]["attribution"]
+    assert clause.endswith("Their terms have not yet been gone through." + PLACES)
+    assert PLACES in manifest["attribution"]
+    heads = {}
+    for p in sorted((ROOT / "data" / "charts" / "features").glob("*.yaml")):
+        head = re.match(r"(?:#.*\n|\s*\n)*", p.read_text(encoding="utf-8"))[0]
+        heads[p.name] = re.sub(r"[\s#]+", " ", head)
+    assert heads
+    unsaid = set()
+    for name, head in heads.items():
+        said = re.search(r"[Pp]ositions (?:are )?in the modern frame.{0,400}?checked against", head)
+        assert said, f"{name}: its head doesn't say its positions were checked against the chart"
+        placed = re.search(r"first placed (?:from|FROM MEMORY).*", said[0])
+        if placed is None:
+            unsaid.add(name)
+        else:
+            known = "|".join([*FIRST_PLACED.values(), "MEMORY", "pilot's bearing"])
+            assert re.search(known, placed[0]), f"{name}: {placed[0]}"
+    assert unsaid == UNSAID
+    for what, pattern in FIRST_PLACED.items():
+        assert any(re.search(pattern, head) for head in heads.values()), what
+
+
 def test_no_licence_note_says_the_credits_are_unbuilt_or_that_the_manifest_has_every_source():
     """The notes the download carries, the manifest's head and the tab's own words claim no more
     than is so: the credits tab stands, and one source of the tides is in no manifest yet."""

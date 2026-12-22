@@ -261,7 +261,12 @@ SOURCES: dict[str, dict[str, Any]] = {
             "which are out of copyright by their age; their scans are not distributed here. "
             "Some, most of them lights, rest wholly or partly on present-day pages: "
             "Wikipedia's, Trinity House's, the Lighthouse Directory's and the Maritime "
-            "Archaeology Trust's. Their terms have not yet been gone through."
+            "Archaeology Trust's. Their terms have not yet been gone through. Many of the "
+            "features' positions and heights were first set from present-day knowledge of the "
+            "coast, which the files call the modern chart or map; other positions are from "
+            "Wikipedia's coordinates or from the period works' own bearings, distances and "
+            "tables. The positions were checked against this chart's own coast and soundings; "
+            "no modern chart is distributed here."
         ),
         "datum": "each work's own, as each patch says",
         "home": "docs/references/Charts.md",
