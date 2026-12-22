@@ -2114,7 +2114,7 @@ class Harness:
             "standing_by": a.standing_by,
             "notable": len(lines),
             "lines": lines,
-        }
+        } | self._answer_kept()
 
     def _resume_from_stand_by(self, reason: str) -> None:
         a = self.agent
@@ -2137,6 +2137,7 @@ class Harness:
                 )
         a.state = STATIONED
         a.stand_by = None
+        self._stood_said = ""
         self._stand_by_due, self._stand_by_watch = None, None
         a.last_heard_tick = self.world.clock.tick
         self.world.record(
@@ -4748,9 +4749,46 @@ class Harness:
         # then it is delivered at once, at the next tick, not skipped to the next of it
         self._stand_by_watch = None
         self._stand_by_due = self._in_flight(sb, out_of_turn)
-        return (
+        self._stood_said = (
             f"Standing by until {words}{asked}{replaced}; you will be sampled then."
             f"{self._what_ends_it(sb)}"
+        )
+        return self._stood_said
+
+    # the game's answer to the stand-by the station is in (package 139, item 5), kept for
+    # a door that composes its own words for a stand-by taken in its turn (`interim`); a
+    # class default, so that a harness from a checkpoint of before has it
+    _stood_said: str = ""
+
+    def _answer_kept(self) -> dict[str, str]:
+        """The game's answer to the stand-by the station is in, for `interim`; nothing where
+        it stands by for another reason than its last `stand_by` (asleep where it stood)."""
+        sb = self.agent.stand_by
+        said = self._stood_said
+        if not self.agent.standing_by or sb is None or not said:
+            return {}
+        if not said.startswith(f"Standing by until {sb.words}"):
+            return {}
+        return {"answer": said}
+
+    def same_stand_by(self, until: str) -> bool:
+        """Whether `until` asks the stand-by the station is in already, its conditions and
+        its clauses alike (a door's call re-issued after its client cut the last one goes
+        on with the same wait; package 139: the clauses are part of what was asked)."""
+        sb = self.agent.stand_by
+        if sb is None:
+            return False
+        split = floor.read_clauses(until, _duration)
+        if isinstance(split, str):
+            return False
+        head, clauses = split
+        read = self._read_stand_by(head)
+        if isinstance(read, str) or read.words != sb.words:
+            return False
+        return (clauses.lowered, clauses.told, clauses.clock_kept) == (
+            bool(getattr(sb, "lowered", False)),
+            getattr(sb, "told", None),
+            bool(getattr(sb, "clock_kept", False)),
         )
 
     def _what_ends_it(self, sb: StandBy) -> str:
@@ -4910,6 +4948,7 @@ class Harness:
         self._sample_repeated = False
         self._stand_by_watch = None
         self._stand_by_due = self._in_flight(sb, out_of_turn)
+        self._stood_said = ""  # the turning in is answered in its own words, below
         return (
             f"Turned in below, {where}; you sleep until you are called, an urgent line wakes you, "
             "and you wake of yourself when you are rested. Also waking you: a gun, the ship "

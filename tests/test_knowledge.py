@@ -419,7 +419,9 @@ def test_a_tripwire_judged_below_wakes_as_the_officers_call():
     h2 = seated(w2, [reply("", call("stand_by", until="speed under 20 knots"))])
     w2.run(130)
     woke2 = [e.text for e in w2.log if e.kind == "agent.resumed"]
-    assert woke2 and "sends down" not in woke2[-1] and "speed under 20 knots" in woke2[-1].lower()
+    # package 139: OLD, `woke2[-1]`, the one wake there was; NEW, `woke2[0]`: the floor wakes
+    # her again afterwards for the sails setting, and it is the tripwire's wake that is meant
+    assert woke2 and "sends down" not in woke2[0] and "speed under 20 knots" in woke2[0].lower()
     assert h.agent.state == h2.agent.state
 
 

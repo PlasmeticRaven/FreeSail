@@ -47,6 +47,7 @@ from freesail.core.events import Severity
 
 __all__ = [
     "CLAUSE_FORMS",
+    "FLOOR_BRIEF",
     "LOWERED_WARNING",
     "SPANS",
     "THINGS",
@@ -92,6 +93,22 @@ LOWERED_WARNING = (
 )
 
 
+# What a station's brief, the stand-by tool's own words and the library's page of the
+# stand-by say of the floor, in one place so that the three cannot disagree.
+FLOOR_BRIEF = (
+    "Whatever you stand by for, a notable line that reaches you wakes you too (the floor of "
+    "waking), as an urgent line, a word or a question to you and a call do. A thing that "
+    "goes on (an action in sight, the ship touching the ground, a hoist repeated) wakes you "
+    "at its first line, at each change, and {spans}, the lines between counted in the "
+    "next wake. After your conditions and a semicolon you may say 'keep me told at every "
+    "line' or 'keep me told every 2 minutes' to be woken by such a thing oftener, 'the "
+    "clock kept at 1x' to have the clock held when your turn closes, or 'not to be called "
+    "for less' to be left through notable lines for that one stand-by: keep the floor on "
+    "unless you are absolutely sure nothing is happening. The director's station is under "
+    "no floor and takes no clause."
+)
+
+
 @dataclass(frozen=True)
 class Clauses:
     """What a stand-by's clauses ask: the floor lowered, how often a thing that goes on
@@ -131,6 +148,8 @@ def spans_words() -> str:
     head = ", ".join(str(m) for m in minutes[:-2]) + f" and {minutes[-2]}"
     return f"after {head} minutes, then every {minutes[-1]}"
 
+
+FLOOR_BRIEF = FLOOR_BRIEF.format(spans=spans_words())
 
 _TOLD_EVERY = re.compile(r"^keep me told every (?P<span>.+)$")
 

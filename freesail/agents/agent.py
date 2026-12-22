@@ -45,6 +45,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from freesail.agents.floor import FLOOR_BRIEF
 from freesail.api import readings as R
 from freesail.core.events import STATION_ACTORS, Severity, station_actor
 
@@ -2262,8 +2263,7 @@ STAND_BY_WORDS = (
     "whip' included. "
     + WEATHER_EVENT_WORDS
     + " What you stand by for that came while your call was on its way wakes you at once. "
-    "An urgent line in the log wakes you whatever you stand by for, and the notable lines "
-    "logged while you stood by come with the sample that wakes you, counted and listed."
+    + FLOOR_BRIEF
 )
 
 # The shelf (package 28d; spec M4 open item 9, the owner and the lead, 2026-09-28): a

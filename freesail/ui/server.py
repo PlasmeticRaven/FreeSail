@@ -267,6 +267,7 @@ class Driver:
         # or speaks, as an urgent line eases it; off unless asked for
         self.ease_on_station = bool(ease_on_station)
         self._heard: tuple[str, str] | None = None  # (station, why) seen while running fast
+        self._spoke: tuple[str, str] | None = None  # the word to the player of that look
         # the setting brought to 1x for a station's sample under the option, to be given
         # back when the last closes (package 139): what it was, the station, and whether a
         # station spoke to the player meanwhile; None while nothing is held
@@ -548,6 +549,7 @@ class Driver:
         `speaks`), or None. Looked at after every tick and every order, option or not, so
         that switching the option on does not ease for what is past."""
         heard, self._heard = self._heard, None
+        self._spoke = heard  # a station's word to the player, whatever was sampled beside it
         now = self._samples_now()
         for name, n in now.items():
             if n > self._samples_seen.get(name, 0):
@@ -607,7 +609,11 @@ class Driver:
             return False
         station, why = heard
         if why == "sampled" and station not in self._open_here():
-            return False  # answered within the tick: nothing to hold the clock for
+            # answered within the tick: nothing to hold the clock for; but a word it said
+            # to the player in that tick eases the clock as any station's word does
+            if self._spoke is None:
+                return False
+            station, why = self._spoke
         was = self.compression
         self._set_compression(ALARM_SPEED)
         tick = self.world.clock.tick
