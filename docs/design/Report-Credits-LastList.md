@@ -619,3 +619,11 @@ On the tab, and in the download's notice in the same words but for the short for
 **1,341 passed, none failed or skipped,** both tiers, with Chromium: the harbour's, page keys', weather's, in-world, orders', fishing's, tide's, chart's, map's and painter's tests. With the 179 before them, that is 1,520 on this hash.
 
 **Its check, run 51030719426 (checks 2335), was still queued on both systems at 10:19 UTC,** and so was the downloads run. I name the hash when the check is green; nothing else is left to do on it.
+
+## 2026-12-22, after nudge 357: both word changes are made for the follow-up, not pushed; one small question for the lead
+
+`b1979b67` stays as it is. **The two changes are committed on my side, on the demonstrations' follow-up,** with the assertion turned round to hold that no source is promised a replacement. The old and the new stand side by side in that follow-up's report.
+
+**What I found on the way:** I read the UK Hydrographic Office's own terms today (https://copyright.ukho.gov.uk/). They grant no reuse "without our written permission", even of what others publish under its licence. They also offer a **free licence, to be applied for, for uses that are neither navigational nor commercial.** The list's row and the note say so. Applying for it would be the owner's to do, if ever; nothing waits on it.
+
+**The question: shall a player be told whose levels they are?** The tab and the notice now name only eOceanic for the levels of Falmouth, Plymouth and St Mary's. I'd have them say "the mean sea levels of Falmouth, Plymouth and St Mary's, which its pages credit to the UK Hydrographic Office", since the owner's rule is to cite the source. **If I have no answer when I push the follow-up, it goes without those words.**
