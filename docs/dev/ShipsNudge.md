@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 10:30 UTC (The credits' b1979b67 staged with the demonstrations and with its reader; the owner's word on the tests' list: after the gate, in pieces and by area, mending first and striking last; Puertos del Estado's promise goes with the next follow-up; `prize-home` loses its prize in every play (221); the chart's step failed on two musts in Bas; faults 228 to 230; the primer: yes, before the cut, on the follow-up's next hash.) Nudge number: 357.
+Latest note: 2026-12-22, 12:22 UTC (The demonstrations (9867d80c) and the headland search (834c1245) are on the trunk; a small settings mend on step 9's branch before the cut (an unknown section ignored with a word and written back at a keep, never dropped; carried fault 234); step 9's game-side reader passes with findings and its four shoulds are taken.) Nudge number: 365.
