@@ -67,3 +67,62 @@ The chart session's branch doesn't enter Puertos del Estado in the manifest, so 
 **It is built and tried, and is not on this branch.** I had written it into a local commit before I noticed the file wasn't mine to edit. I took it out before anything was pushed. With it in, the tab's tests passed, and the only failure in that run was the stations test above.
 
 **If yes,** it is a second hash of about 60 lines in five files. **If no, or not before the cut,** `ffd090cd` stands without it, and the tab goes on asking the player to begin a game to see the sources.
+
+## 2026-12-22, later: `c5a5875c` is the one hash, with the no-game step in it; its checks are running
+
+**The hash is `c5a5875c6d71ae22d668df429a4cebba2623207f`, and it replaces `ffd090cd`.** The trunk at a99d0b48 is merged last. It isn't named yet: the fast tier on Linux and Windows (run 50965648232) and the downloads (run 50965595959) are queued on it. Their outcome goes under a new heading below.
+
+What follows is what has changed since the section above. Where the two differ, this one holds.
+
+### The step that was held is in
+
+- **With no game in play** the tab says "No game is in play. The scenario maker draws its coasts from these sources:" and names them.
+- **With a game that has no chart** it says "This game has no chart, so it shows no chart's data." and then the same. This changes nudge 241's A1, which had it name no sources.
+- The words come from the harbour's catalogue, which already read the manifest for its list of regions. Nothing more is fetched. If the tab is opened before the catalogue is in, it waits for it.
+- `tests/test_credits.py` holds this case too, and the file still takes about 3 seconds.
+- Package 148's change to `freesail/ui/harbour.py` was already under this branch, and the two don't meet.
+
+### The other sources' pages, read again, and one credit that was wrong
+
+I read each source's own page on 2026-12-22 and compared the text we keep with it, sentence by sentence.
+
+| Source | Its own page, read 2026-12-22 | What it showed |
+|---|---|---|
+| GEBCO 2025 | gebco.net: the terms of use, and the 2025 grid's page | Every term we keep stands there still. Our credit has the form it asks. |
+| EMODnet DTM 2024 | the record at emodnet.ec.europa.eu, and its copy at sextant.ifremer.fr | Creative Commons Attribution 4.0, and "DO NOT USE FOR NAVIGATION". Our credit has the author, year, title and DOI of its "Citation proposal". |
+| CC BY 4.0 (EMODnet and TICON) | creativecommons.org, the legal code | The text we keep is the same. |
+| Copernicus DEM GLO-30 | dataspace.copernicus.eu: the licence document (dated 21/02/2025) and the collection's page | The notice for changed data and the liability sentence are in our credit word for word. |
+| TICON | doi.pangaea.de, the data set's page | CC BY 4.0. **Our credit was wrong; mended below.** |
+| Shom's RAM | Shom's product page, its catalogue record, and its description of July 2025 | As in the section above. |
+| Licence Ouverte 2.0 (Shom) | Etalab's own repository on GitHub, and the French state's page on the licence, now at ia.numerique.gouv.fr | The text we keep is the same as the repository's. Etalab's old address didn't answer from this machine, nor did the PDF the new page links. |
+| Puertos del Estado | puertos.es: the legal notice and the oceanography questions | As in the section above: not met, no leave asked. |
+| The period charts and pilots | none to read | `period-works.md` rests on the works' age. |
+
+**TICON's credit gave the wrong title and year.** PANGAEA's page says "Always quote citation above when using data!". Ours named the data set by the title and year of the paper that came later (2019), where the data set's own are 2018 and a slightly different title. The credit now has PANGAEA's citation word for word, which names the paper too. It was the same fault as Shom's: a credit not in the form its source sets. So the fast test now holds all four sources that set their own words (GEBCO, Copernicus, TICON and Shom) to those words.
+
+### Item 2, one more place
+
+The description of truth 7-801, in `tests/test_downloads.py`, made the same claim as the two notes: that the licences folder has the text for every source of the chart and the tides. It now says what is so. The test also requires the new Puertos del Estado note to be in the downloads.
+
+### The stations test is mended
+
+It read the Raven's row after waiting only for the master's. It did this twice: when the two seats are asked, and again when they are released. It now waits for both rows each time. **Nothing it protects is given up:** every assertion stands as it was, and the Raven's row is held to the same words.
+
+| With a pause put between the two | The old test | The mended test |
+|---|---|---|
+| when they are asked | failed 3 of 3 | passed 3 of 3 |
+| when they are released | failed 3 of 3 | passed 3 of 3 |
+
+No other browser test posts twice in this way.
+
+### For the chart session
+
+The list in the section above stands, with two additions:
+
+- **TICON's credit** in `tools/build_charts.py` and the manifest: keep this branch's. The chart session hasn't changed that entry, so it should merge by itself; the attribution block is written again by the tool in any case.
+- **`docs/references/Charts.md`, line 8** is the chart session's to mend.
+
+### Tests, on c5a5875c
+
+- **Both tiers, with Chromium here: 297 passed, none skipped or failed.** The same eight files as before. Lint and format are clean over the whole tree.
+- **The downloads' workflow** runs only when a push changes certain files, and `tests/test_downloads.py` is one of them. I did not start it by hand, because started that way it publishes a pre-release.
