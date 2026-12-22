@@ -1423,9 +1423,10 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
     abaft = [sl for sl in scripts.abaft_her_foremast(ship) if sl.id not in needed]
     astern = ship.dyn.u < 0.0 and not ship.extra["hove_to"].get("yards")
     stay = {sl.id for sl in _staying(ship)}  # a sail the hands are hauling down will not fill her
-    if not needed & stay:
-        # nothing she lay by stands: the tartane, her topsail blown out and her jib in for her storm
-        # jib, under her two lateens alone; both hold her head up
+    forward = {sid for name in ("headsails", "jibs") for sid in ship.groups.get(name) or ()}
+    if fore_and_after and not (needed | forward) & stay:
+        # nothing she lay by stands, nor any head sail: the tartane, her topsail blown out and her
+        # jib in for her storm jib, under her two lateens alone; both hold her head up
         abaft = sorted((sl for sl in ship.sails.values() if standing(sl)), key=lambda sl: sl.x_m)
         astern = True
     if fore_and_after and any(sl.cls == "gaff" for sl in abaft):
@@ -1434,10 +1435,8 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
     if orders and astern:
         does = "lets" if len(orders) == 1 else "let"
         return f"{lies}; {errors.join_names(orders, 'and')} {does} her pay off"
-    groups = ("jibs",) if fore_and_after else ("headsails", "jibs")
-    ids = {sid for name in groups for sid in ship.groups.get(name) or ()}
-    heads = sorted((ship.sails[sid] for sid in ids if sid in ship.sails), key=lambda sl: sl.x_m)
-    headed = any(sl.id in stay for sl in heads)
+    fills_her = set(ship.groups.get("jibs") or ()) if fore_and_after else forward
+    headed = bool(fills_her & stay)
     if headed and (true_wind_kn(ship) or 0.0) < STORM_CANVAS_KN:
         orders = []
     ahead = ship.dyn.u >= units.knots_to_ms(AHEAD_KN)

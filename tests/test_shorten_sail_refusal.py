@@ -883,6 +883,16 @@ def test_a_sail_coming_in_is_not_counted_on_where_an_order_is_named(tmp_path):
     assert ship.sails["jib"].is_set
     assert [[sl.id for sl in jibs] for jibs in storm.loaded_jibs(ship)] == [["jib"], []]
 
+    # the sail she lay by coming in, her head sails fill a brig and a smack yet: neither is told of
+    # every sail that stands, as a tartane is with nothing forward ("let her pay off")
+    for name, sail in (("brig", "main topsail"), ("smack", "fore staysail")):
+        world, said = _out_of_her_lie(name, "heave to", 30.0, 7, 0.0)
+        assert _orders_that_serve(said) == ["fill away"], said
+        assert world.submit(f"take in the {sail}").kind == "order.accepted"
+        world.run(2)
+        said = world.submit("reduce sail").text
+        assert said.endswith(": out of her lie; 'fill away' fills her, and she stands on."), said
+
 
 # The words' hash sent back (the lead's nudge 303): over the storm line the plan counted on `set the
 # storm staysails` wherever one was not set, so that where it could do nothing the refusal went back
