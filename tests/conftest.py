@@ -161,6 +161,26 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_it_holds_again",
         "test_anchor.py::test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same",
         "test_anchor.py::test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do",
+        # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
+        # given in two seas alike but for the ships' names (42 s)
+        "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",
+        "test_sail_keys_pairs.py::test_every_kind_of_ship_is_found_by_her_key_for_every_order",
+        "test_sail_keys_pairs.py::"
+        "test_the_ship_gone_aboard_and_the_boats_mark_are_named_as_the_deck_names_them",
+        "test_sail_keys_pairs.py::test_a_name_a_sail_in_sight_has_given_is_hers_in_the_words_typed",
+        # a prize taken in play, with a stranger who says the name is hers (5 to 16 s)
+        "test_sail_keys_ours.py::"
+        "test_our_prize_keeps_her_name_beside_a_stranger_who_says_it_is_hers[in company]",
+        "test_sail_keys_ours.py::"
+        "test_our_prize_is_scuttled_by_her_name_with_a_consort_of_it_nearer",
+        "test_sail_keys_ours.py::"
+        "test_the_guns_and_the_challenge_are_for_the_stranger_and_never_our_consort",
+        "test_sail_keys_orders.py::"
+        "test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word[every verb]",
+        # and a boat's whole errand to a brig never spoken, her reading taken at every half
+        # minute of it (25 s)
+        "test_sail_keys_named.py::"
+        "test_the_boat_sent_to_a_brig_never_spoken_names_her_as_the_deck_makes_her_out",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(

@@ -123,7 +123,7 @@ TRIAL_STATION_STRANGER_DIGEST = (
     # hands are still at, and the same work, which waits for hands." for "... behind 'wear
     # ship' and the same work, which the hands are still at."; the 819 lines, every tick
     # and kind the same: was 77e6037f2107c3f8 on the trunk `465cf6da`
-    "6b96bcc15e720789"
+    "cb2dfddcfabaffdc"
 )
 
 

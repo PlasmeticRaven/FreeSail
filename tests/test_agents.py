@@ -1073,8 +1073,15 @@ def _gusty_world(seed: int = 7) -> World:
     return World(seed=seed, scenario=Scenario())  # the default gusts: the seed matters
 
 
+# The door's salt for the lockstep runs: a game's salt is drawn at random, outside the rules'
+# random numbers, and kept in its save (carried fault 127; the lead's nudge 253), so it is an
+# input to a run as its seed is, and two runs given the same inputs are given the same salt
+LOCKSTEP_SALT = "0123456789abcdef0123456789abcdef"
+
+
 def _lockstep_run(seed: int, world_of=_gusty_world, ticks: int = 4 * A_GLASS_S) -> World:
     world = world_of(seed)
+    world.__dict__["sail_salt"] = LOCKSTEP_SALT
     h, fake, _ = stationed(world, DETERMINISM_SCRIPT)
     world.run(ticks)
     return world
