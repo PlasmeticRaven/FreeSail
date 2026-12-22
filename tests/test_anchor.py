@@ -787,7 +787,7 @@ TOLD_TO_DO = {
 
 
 @pytest.mark.parametrize("order", list(TOLD_TO_DO))
-@pytest.mark.parametrize("name", [pytest.param("frigate-36", marks=pytest.mark.slow), "xebec"])
+@pytest.mark.parametrize("name", ["frigate-36", "xebec"])
 def test_what_a_dragging_ship_is_told_to_do_is_begun_at_once(name, order):
     """Carried fault 185, the fast guard of truth 7-1023: she comes to an anchor in 30 knots and is
     told "The best bower is dragging: veer more cable; let go the small bower, or back her with the
@@ -820,7 +820,6 @@ def test_no_other_anchor_work_goes_before_a_dragging_ship_has_come_to(order):
     assert len(at_it) == work["come_to_anchor"].assignment.got > 100
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("name", ["frigate-36", "xebec"])
 def test_an_order_to_veer_given_as_she_comes_to_and_does_not_drag_is_done_when_she_has(name):
     """Carried fault 185, its other half: in 12 knots she does not drag, and `veer cable` given as
@@ -843,7 +842,6 @@ def test_an_order_to_veer_given_as_she_comes_to_and_does_not_drag_is_done_when_s
     assert not [e.text for e in lines if e.kind == "work.belayed"]
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("order", list(TOLD_TO_DO))
 @pytest.mark.parametrize("name", ["frigate-36", "xebec"])
 def test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same(name, order, tmp_path):
@@ -876,7 +874,6 @@ def test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same(name, ord
     assert loaded.log.digest() == w.log.digest() and replayed.log.digest() == w.log.digest()
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("name", ["frigate-36", "xebec"])
 def test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do(name):
     """Truth 7-1023 (carried fault 185, the lead's nudges 309 and 313): each order the game names to

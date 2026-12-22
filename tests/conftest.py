@@ -134,6 +134,19 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 185 (the lead's nudge 309): the frigate coming to an anchor in 30 kn till
+        # she drags (five seconds, built once a worker) and given each order the game names; a
+        # veer given in 12 kn, waiting its turn; a save with such an order in hand, loaded and
+        # replayed; and truth 7-1023, two hours at anchor four ways (24 and 15 s), 2026-12-22
+        *(
+            "test_anchor.py::test_what_a_dragging_ship_is_told_to_do_is_begun_at_once"
+            f"[frigate-36-{order}]"
+            for order in ("veer cable", "back the anchor", "let go the small bower")
+        ),
+        "test_anchor.py::test_an_order_to_veer_given_as_she_comes_to_and_does_not_drag_is_done_when"
+        "_she_has",
+        "test_anchor.py::test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same",
+        "test_anchor.py::test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(

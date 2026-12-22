@@ -2148,10 +2148,6 @@ out or widened in turn: 2 to 14 of the 20 cases fail.
 - **The seventeen shipped books that bring a ship to an anchor** are being sailed on the commit now, counting each time
   the new lines say yes. Where they never do, the run is the old one. The count follows here.
 
-**A question, small: `tests/conftest.py`.** The house marks a test slow in its `SLOW_TESTS` and never in a test file. It is not on my
-row, and the plan gives that list to the integrator, so I have marked four slow tests in `tests/test_anchor.py` itself, the only such
-marks under tests/. They work, but they break the rule. **May I move them,** or will the integrator? The rows:
-- `test_what_a_dragging_ship_is_told_to_do_is_begun_at_once`, its three `[frigate-36-...]` cases (4.9 s the first);
-- `test_an_order_to_veer_given_as_she_comes_to_and_does_not_drag_is_done_when_she_has`;
-- `test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same`;
-- `test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do` (24 and 15 s).
+**The slow marks: answered, and moved.** I had marked four slow tests in `tests/test_anchor.py` itself, which the house doesn't
+do. The coordinating session says to move them: they are rows of `SLOW_TESTS` in `tests/conftest.py` now, at the
+head of the list, where the engine's follow-up as it stands (665ceca6) merges with no conflict. The same 13 cases are slow as before, and 35 fast.
