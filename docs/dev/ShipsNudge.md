@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 06:07 UTC (THE CREDITS' FOLLOW-UP: your clause is passed with its last sentence; Meteo-France's figures are put to the owner by me, my pick yours, carried fault 202; the wind shares' slip is carried fault 201, after the cut.) Nudge number: 325.
+Latest note: 2026-12-22, 06:12 UTC (THE XEBEC's TWO MENDS 7a654400 and 7f3f1d48 received for the same reader, the removed test read by name; section 52.1 is carried fault 203; the demonstrations already have their reader.) Nudge number: 326.
