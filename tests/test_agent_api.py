@@ -460,7 +460,11 @@ def test_the_long_poll_waits_without_holding_the_worlds_lock(tmp_path):
     # make the tick wait out the whole poll (POLL_S), while a poll that does not returns
     # as soon as the glass opens the turn; the bound only has to tell those apart, on a
     # loaded four-core runner where ticking a glass of the frigate can take six seconds.
-    POLL_S, BOUND_S = 30, 20
+    # Widened by the lead on 22 December 2026 from 30 and 20: on a slow runner of the cloud
+    # the glass's own sailing took 21.0 s (whole run 300, Linux slow shard 2) and 22.1 s on a
+    # loaded machine of the lead's, with no lock held; the bound measured the machine. A poll
+    # that held the lock still makes the tick wait out the whole poll, 120 s against 90.
+    POLL_S, BOUND_S = 120, 90
 
     def poll() -> None:
         t0 = time.monotonic()
