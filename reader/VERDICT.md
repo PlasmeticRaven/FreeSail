@@ -5,7 +5,7 @@ Read at 2ae7b70e (`claude/pkg-135-sea`) against 333590d3; Linux, Python 3.13, 4 
 ## In plain words
 
 - **Looking does not change the game.** With the picture off, on, or asked for all the time, the same game was sailed, saved and replayed.
-- **The page is told too much about other ships.** A sail the lookout can only call "a ship", two miles off, is sent to the page as forty guns with every calibre, her weight and her stability. The page draws none of those figures.
+- **The page is told too much about other ships.** A sail the lookout can only call "a ship", two miles off, is sent to the page as forty guns with every calibre, her weight and her stability. The page needs none of those figures to draw her.
 - **One event can be slept through.** A ship first met in the dark, with no colours up, hoists French colours at sunrise. The log calls that routine, and nobody waiting for "she hoists her colours" is woken.
 - **Many pages reading at once slow the game's clock but do not stop or bend it.**
 - **If a fault ever happens inside the clock, the game freezes and says nothing.** The page still says it is running and still takes orders. This is older than this work.
