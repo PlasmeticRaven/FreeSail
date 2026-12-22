@@ -572,35 +572,41 @@ def test_the_door_refuses_in_words_before_anything_is_started(started, tmp_path)
 
 
 # ---------------------------------------------------------------------------
-# For the player's own play: no session while the game is served to other devices
+# For the player's own play: a warning where the game is served to other devices
 # ---------------------------------------------------------------------------
+
+WARNING = (
+    "This game is served to other devices. A seat through this door is on your own "
+    "subscription, for your own play: the other device is for you (a tablet of your own), "
+    "and another person's questions to such a seat are outside what this door is for."
+)
 
 
 @pytest.mark.parametrize("host", ["0.0.0.0", "192.168.1.20", "the-machines-name", "::"])
-def test_the_door_starts_no_session_while_the_game_is_served_to_other_devices(started, host):
-    """The door's limit is each player on their own account for their own play. A game
-    served beyond the machine itself can be played by another person from another device,
-    and what that person asked a station held through this door would be answered on the
-    player's own subscription. So the door starts no session there, and says so; nothing
-    is started, reserved or asked of the program."""
+def test_the_door_starts_with_a_warning_while_the_game_is_served_to_other_devices(started, host):
+    """The owner's word: "The command-line door should start with a warning in the case
+    given, for tablet use." A game served beyond the machine itself can be played from
+    another device; the door starts there as anywhere, and says, on the page before the
+    start and as the first line of the session's pane for as long as it runs, that the
+    seat is on the player's own subscription for the player's own play."""
     s = started([first_report()])
     s.harbour.served_hosts = (host,)
-    r = s.start()
-    assert r.status_code == 409
-    assert r.json()["detail"] == (
-        "This door seats a model on your own subscription for your own play: it starts no "
-        "session while the game is served to other devices. Start the game for this machine "
-        "alone to use it."
-    )
-    assert s.harbour.doors == {} and not s.seen_at.exists()
+    assert s.g.http.get("/api/harbour/state").json()["own_play_warning"] == WARNING
+    assert s.start().status_code == 200
+    assert s.admitted.wait(LINE_WAIT_S)
+    lines, _ = s.door().output()
+    assert lines[0] == f"== {WARNING} =="
+    assert any(line.endswith("the seat is admitted to the game.") for line in lines)
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "::1"])
-def test_a_game_served_to_this_machine_alone_has_the_door(started, host):
+def test_a_game_served_to_this_machine_alone_has_the_door_and_no_warning(started, host):
     s = started([first_report()])
     s.harbour.served_hosts = (host,)
+    assert s.g.http.get("/api/harbour/state").json()["own_play_warning"] == ""
     assert s.start().status_code == 200
     assert s.admitted.wait(LINE_WAIT_S)
+    assert not any("served to other devices" in line for line in s.door().output()[0])
 
 
 def test_the_server_tells_the_harbour_the_address_it_was_started_at(tmp_path):

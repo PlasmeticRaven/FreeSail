@@ -615,6 +615,7 @@
     $("t-claude-status").textContent = claudeModel
       ? "Choose Claude Code (MCP) at an open station and start its door. The harbour starts your own Claude Code program, on your own subscription sign-in, for " + claudeModel + ". Its pane says what the program reports of the session; consent questions appear there."
       : "Enter the model's exact name in Settings to start a session of your own Claude Code program at an open station.";
+    if (s.own_play_warning) $("t-claude-status").textContent += " " + s.own_play_warning;
     $("btn-door-claude").disabled = claudeStarting || !g.started || !claudeModel;
     Object.keys(pendingRows).forEach(function (id) {
       // the door asked for is in the state now (running, ended or stopped): no longer pending

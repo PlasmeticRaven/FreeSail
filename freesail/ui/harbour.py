@@ -119,11 +119,13 @@ STATIONS = ("captain", "officer", "master", "lookout", "director", "watcher", "p
 # The doors the harbour starts as its own processes: the API door, the local runner, and a
 # session of a command-line agent with the game's MCP bridge as its tools (package 148).
 DOOR_KINDS = ("api", "local", "codex", "claude")
-# What the second command-line agent's door says where the game is served to other devices.
+# What the second command-line agent's door says where the game is served to other
+# devices: a warning and not a refusal, by the owner's word of 22 December 2026 ("The
+# command-line door should start with a warning in the case given, for tablet use.").
 OWN_PLAY_ONLY_WORDS = (
-    "This door seats a model on your own subscription for your own play: it starts no "
-    "session while the game is served to other devices. Start the game for this machine "
-    "alone to use it."
+    "This game is served to other devices. A seat through this door is on your own "
+    "subscription, for your own play: the other device is for you (a tablet of your own), "
+    "and another person's questions to such a seat are outside what this door is for."
 )
 # The doors that are a session of an outside command-line agent: each leads a group (a job
 # on Windows) of its own, and what its program started is ended with it.
@@ -446,6 +448,7 @@ class Door:
         stdin_text: str = "",
         on_admit: Callable[[], None] | None = None,
         scratch: Path | None = None,
+        first_line: str = "",
     ):
         self.id = ident
         self.kind = kind
@@ -516,6 +519,8 @@ class Door:
                 self.proc.stdin.write(stdin_text)
             with contextlib.suppress(OSError, ValueError):
                 self.proc.stdin.close()
+        if first_line:
+            self._add(first_line)  # before anything the session says
         self._reader = threading.Thread(target=self._read, daemon=True)
         self._reader.start()
         # what the session's program started is ended when the program itself ends, and
@@ -1691,6 +1696,9 @@ class Harbour:
             "credential": settings_mod.credential_words(),
             "desktop": {"path": str(desktop), "entries": present},
             "url": self.game_url,
+            # said on the page beside the door that is for the player's own play, where
+            # the game is served to other devices; "" otherwise
+            "own_play_warning": OWN_PLAY_ONLY_WORDS if self.served_beyond_this_machine() else "",
         }
 
     # -- the doors -----------------------------------------------------------------
@@ -1944,12 +1952,6 @@ class Harbour:
             if seat_number is not None or seat or by:
                 # the director's road through this door is not built yet
                 raise HarbourError("This door seats the player's own station only, as yet.")
-            if self.served_beyond_this_machine():
-                # the door's limit, the owner's word of 22 December 2026 (each player on
-                # their own account, for their own play): a game served to other devices
-                # can be played by another person, whose questions to a station this
-                # session held would be answered on the player's own subscription
-                raise HarbourError(OWN_PLAY_ONLY_WORDS, 409)
             station = " ".join(station.lower().split())
             ship = " ".join(ship.split())
             if not station:
@@ -2017,6 +2019,10 @@ class Harbour:
                         "scratch": scratch,
                         "cwd": scratch,
                     }
+                    if self.served_beyond_this_machine():
+                        # the door's limit said in the session's pane, its first line,
+                        # there for as long as the session runs
+                        more["first_line"] = f"== {OWN_PLAY_ONLY_WORDS} =="
                 door = Door(
                     ident,
                     kind,
