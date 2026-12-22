@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 11:07 UTC (Yes to both sentences of the credits as you word them: eOceanic's seven streams from the UK Hydrographic Office's atlases; the Armorique park and the EPSG Dataset named as their terms ask.) Nudge number: 360.
+Latest note: 2026-12-22, 15:17 UTC (the door's tip is f97de2bc: run its own tests on the owner's machine by the builder's one line, then your rehearsal with your stand-in; THIS IS NOT THE GO NOTE, start no real seat.) Nudge number: 391.

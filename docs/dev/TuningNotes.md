@@ -6749,8 +6749,8 @@ and the primer's chapter 21.
   pressed cask; the Britannica's figure reads as a misprint and is not used.)
 - **The Breton sardine**: no period page reached. The Musée de la Pêche at Concarneau's
   text (read 2026-10-17 at artsandculture.google.com) gives the undecked boats, the half of
-  France's catch in the eighteenth century, and the fish "first fished using roe (salted
-  cod eggs) with different types of nets"; Duhamel du Monceau's *Traité des pêches* and
+  France's catch in the eighteenth century, and the salted cod's roe and the nets the fish
+  were taken with; Duhamel du Monceau's *Traité des pêches* and
   Robin's *Pêcheurs bretons sous l'Ancien régime* are the sources to read next. The
   sardine's season (June to October) and its by-day drift are judgement on that.
 - **Not reached**: a period figure for any boat's catch by the hour or the night, for the
@@ -31570,8 +31570,8 @@ Brest, tome 1 (2014), p. 28: "En situation de vive eau, ils dépassent 4 nœuds 
 from the Goulet east-north-east, the greater part bending south for the centre and the
 south-east toward the Aulne, the ebb almost uniform toward the Goulet; p. 35, above 4 knots at
 the pointe des Espagnols at coefficient 85, the flood's axis toward the île Ronde still above
-2; and the FVA's Livret Naviguide voile-aviron 50, Rade de Brest (2019), p. 3: "les courants ne
-dépassent dans la rade que rarement, et localement, les 2 nœuds". The neaps, the axis and the
+2 (a boating booklet read beside it agreed; its sentence was taken out on 2026-12-22, as no
+figure rested on it: docs/gates/README.md, point 7). The neaps, the axis and the
 hour are judgement; the book's figures in the period's form are judgement throughout as the
 Goulet's are (`test_tide` ties a book's rates to a period source), its source naming the
 modern rate and saying that the hydrographic service's atlas of the roads (SHOM) was not read.
@@ -48241,9 +48241,9 @@ Otherwise she is told how she lies, in the watch's own words, and what serves: "
 - **over the storm line, 40 knots:** the cutter (two of three seeds) and the hermaphrodite brig (seeds 1 and 2) came up into the wind and went 1.8 to 2.0 knots astern for twenty minutes. With the mainsail taken in first, both filled and stood on;
 - **with no head sail standing:** the polacres in 35 and 40 knots, their jibs gone. With the mizen, or the mizen topsail, taken in first they stood on;
 - **so over that line, or with no head sail, what holds her head up is named first:** "'take in the mainsail' and then 'fill away' fills her, and she stands on.";
-- **a ship with yards on three masts and no jib or staysail of her own standing, under that line,** has one set first: the corvette in 35 knots was left in the wind's eye, going astern, by `fill away` with the mizzen topsail in or not, and with "'set the fore topmast staysail', 'take in the mizzen topsail' and then 'fill away'" she stood on at 1.2 to 3.4 knots in all four states met;
+- **a ship with yards on three masts and no jib or staysail of her own standing, under that line,** has one set first: the corvette in 35 knots was left in the wind's eye, going astern, by `fill away` with the mizzen topsail in or not, and with "'set the fore topmast staysail', 'take in the mizzen topsail' and then 'fill away'" she stood on at 1.2 to 3.4 knots in all four states met (that has given way to her foresail: "Under her foresail", below);
 - **with no yard laid aback and going astern,** the lugger: the mizen alone, as the ruling has it;
-- **with nothing she lay by still standing,** the tartanes in 45 and 50 knots, the topsail blown out and the jib in for the storm jib: "'take in the mizen' and 'take in the mainsail' let her pay off." There the merchant tartane was not filled by `fill away`, with the mizen in first or not, in 11 of 13: up in the wind and going astern in three, and no more than 1.1 knots ahead in eight. By the new line both tartanes paid off in 17 of 17, from the tenth minute 73° to 97° off with 0.3 to 3.4 knots ahead (a knot and a half or more in ten). It is a poor best in a gale that has taken her other canvas, and "pay off" is all that is said.
+- **with nothing she lay by still standing, nor any head sail,** the tartanes in 45 and 50 knots, the topsail blown out and the jib in for the storm jib: "'take in the mizen' and 'take in the mainsail' let her pay off." There the merchant tartane was not filled by `fill away`, with the mizen in first or not, in 11 of 13: up in the wind and going astern in three, and no more than 1.1 knots ahead in eight. By the new line both tartanes paid off in 17 of 17, from the tenth minute 73° to 97° off with 0.3 to 3.4 knots ahead (a knot and a half or more in ten). It is a poor best in a gale that has taken her other canvas, and "pay off" is all that is said.
 
 **After it,** hove to before the gale and in it, 20, 30, 35, 40 and 45 knots, seeds 7 steady, 1 and 2 in gusts, `reduce sail` nine times 400 seconds apart, and the first three orders named on each road given to a copy:
 
@@ -48267,9 +48267,9 @@ The lugger, the coastguard tartane and the polacres in all five winds and three 
 
 "Said false" is "lies to" said with her head outside 40° to 82° or more than two knots of way. "Served" is more than a knot and a half ahead, the mean of five minutes from the fifteenth. No order named was refused. The polacres' two misses are one state, 35 knots, seed 1: `fill away` ran them at 6.7 to 7 knots for fourteen minutes, then the jib split and they came up. The brig's made 0.8.
 
-**The ships with yards on three masts are the weak part.** Under a close-reefed main topsail and storm staysails they make little way: the frigate mostly 0.4 to 1.2 knots ahead, and seven orders of 82 left her still going astern a quarter of an hour on (the corvette's five in 30 knots, the frigate's two). In one of those states, the corvette in 30 knots, seed 1, nine orders were tried and none got her going. The heave-to's old words named her none either.
+**The ships with yards on three masts are the weak part.** Under a close-reefed main topsail and storm staysails they make little way: the frigate mostly 0.4 to 1.2 knots ahead, and seven orders of 82 left her still going astern a quarter of an hour on (the corvette's five in 30 knots, the frigate's two). Those words were wrong, and are mended below ("Under her foresail"). This paragraph said that in one of those states, the corvette in 30 knots, seed 1, nine orders were tried and none got her going. That was false: `wear ship` got her 5.6 knots for a few minutes, `set the jib` and `fill away` kept her at a knot and a half or more for 60 seconds of every 100 in the hour that followed, and `set the foresail` and `fill away`, not tried then, does so for 92.
 
-**Lying a-try she is read the same.** Sent to lie a-try in 30 knots or in the gale, 35 to 45 knots: no "lies to" was false. Told how she lies and given the orders, the brig went ahead on 24 of 24 (a knot and a half or more on 18) and the polacre on 20 of 20 (seven). The ships with yards on three masts did not: the corvette went ahead on 5 of 10, the frigate on 26 of 42 and the sixty-four on 25 of 25, but at a knot and a half on 18 of the 77. So lying a-try they are told how they lie, and no order: "she stands on" would be said falsely three times in four.
+**Lying a-try she is read the same.** Sent to lie a-try in 30 knots or in the gale, 35 to 45 knots: no "lies to" was false. Told how she lies and given the orders, the brig went ahead on 24 of 24 (a knot and a half or more on 18) and the polacre on 20 of 20 (seven). The ships with yards on three masts did not: the corvette went ahead on 5 of 10, the frigate on 26 of 42 and the sixty-four on 25 of 25, but at a knot and a half on 18 of the 77. So lying a-try they were told how they lie, and no order. The foresail had not been tried: it serves them, and is named now (below).
 
 **A last jib that splits before the hands have it in** (the reader's first should; the same few lines, `storm.see_kept_jibs_through`): the line that names the way out hung on the hands' taking it in. It is said now as it splits, once: "The jib has split: she will gripe without it; 'take in the mizzen lateen', 'take in the mizzen topsail', 'take in the main topsail' and 'take in the main course' let her pay off, then 'scud'." Given then, the polacre in 45 knots, seed 5, is 163° off at 7.8 knots within twenty-five minutes, and the polacre of war, seed 3, within five. Before, nothing was said, and the polacre went astern for 1,148 seconds.
 
@@ -48291,6 +48291,195 @@ The lugger, the coastguard tartane and the polacres in all five winds and three 
 - `tests/test_captain_trials.py`, `TRIAL_STATION_GALE_LINES` and `TRIAL_STATION_GALE_DIGEST`: 1,750 → 1,751 lines, 1a2908e3c931ca17 → 545c63c8c33d23be. At 25124 the standing order's refusal ends "...; she lies with her head four points and a half from the wind, with two knots of sternway: out of her lie." for "..., which it leaves on her; she lies to by the main topsail."; at 26581 she lies to again and is told so, a line more since the last had other words. Every other line is the same at the same tick.
 - `tests/test_captain_trials.py`, `TRIAL_STATION_LEE_SHORE_LINES`: 1,591 → 1,592 (the digest is not asserted), for the same two refusals: at 25124 "...; she has fallen off, her head eight points from the wind, sagging to leeward at two knots: out of her lie." for "..., which it leaves on her; she lies to by the main topsail.", and at 26581, nine points off, a line more. Every other line is the same at the same tick, the states and no grounding with them. Her lie is the trunk's; the old words said she lay to.
 - The other thirteen pinned long days are the same line for line beside 1945f697's code: `trial-station-stranger`, `trial-trade-stranger`, `trial-trade-thick`, `gate_day`, `gate_system_day`, `gate_5a`, `gate_5b`, `gate_5b_schooner`, `gate_5b_thick`, `gate_5c_cruise`, `gate_5c_merchant`, `gate_6a_intent` and `gate_6a_fake_captain`. (They were sailed before the last change, the orders of the ships with yards on three masts; none of them has a refusal of this kind in it.)
+
+**Under her foresail (nudges 363, 366, 367, 372, 374, 375, 377 and 387), 2026-12-22.** The corvette's case, set out for the reader in `docs/design/Report-Package90-Engine.md`: hove to in 30 knots, seed 1 in gusts, at the ninth `reduce sail` (tick 6860), 83° off with 0.9 knots of sternway, she was told "'fill away' fills her, and she stands on", and under it went astern for 96 hundredths of the hour that followed. Three causes, all mended.
+
+**1. A sail being hauled down was counted as standing.** The hands were hauling her fore topmast staysail down, a second from being in, and it was read as the head sail she would fill under. What a line that names an order counts on is now `scripts.left_standing`: the sails that will stand when the work in hand has in what it takes in. The tellings that read it, each found by reading every use of a sail's standing in `storm.py` and `scripts.py`:
+
+| Where | What it says | What changes, with a sail coming in |
+|---|---|---|
+| `storm._astray_hove_to` | out of her lie, and what fills her | a head sail coming in is not one to fill under; nor is a sail she lay by, coming in, one she lies by yet |
+| `storm.beyond_the_list` | "she lies to by ...", "... holds her head up" | a sail coming in is left out of both |
+| `storm.lies_by`, `storm.holds_her_to` | what `reduce sail` leaves on a ship lying to, and the two lines above | the storm staysail up in the place of a head sail coming in is one she lies by; another sail holds her head up when the one that does is coming in |
+| `scripts.would_bear_up`, and by it `may_scud`, `scud_instead` and `lateens_will_not` | whether `scud` serves her, in the refusals of `heave to`, `lie a-try` and `reduce sail` | both what stands now and what will be left must let her bear away: with the last sail forward coming in, `scud` is named behind the orders that let her pay off; with both her after sails coming in, `scud` is still told "once" they are in |
+| `scripts.out_of_irons` | what serves a ship of no head yards in irons | her fore lateen coming in, not `wear ship` but what holds her up, to come in first |
+| `storm.loaded_jibs` | which jibs `reduce sail` takes in, and which it leaves on her ("The jib is left on her: ...") | a jib coming in is counted among those taken in: the tartane in 36 knots was told that hers was left on her with the hands at it (the reader of nudge 366) |
+
+The untruth among them that the reader met: the polacre hove to in 30 knots, `take in the mizen` begun, was told "and the mizen holds her head up" while it was being brailed up. She is not now. `her_last_forward` and `lets_her_pay_off` had it right already. In the `scud` row the old word served too, where it was tried: a ship of three lateens in 28 and 36 knots, her fore lateen coming in and seven to nine knots of way on her, was run before the wind by `scud` alone given 3, 30, 60, 120 or 240 seconds after, and by the three orders named now. They are more than she needs there while she keeps her way.
+
+**2. What was named in 30 knots had been measured in 35.** The frigate in 30, told of her staysail and `fill away`, had a knot and a half in half the hour or less.
+
+**3. The rule looked only among her head sails (the larger cause; the reader's, nudge 366).** With no work in hand, the staysail truly standing, `fill away` still gave the corvette nothing for the hour. A ship with yards on three masts wants drive forward of her main mast, and her foresail gives it. She is told of it now, as the lead ruled (nudge 367):
+
+| She is out of her lie | She is told how she lies, then |
+|---|---|
+| hove to, or lying a-try to 40 knots, from whatever wind she is told in | 'set the foresail' and then 'fill away' fills her, and she stands on; from 34 knots, a gale: 'set the foresail', 'reef the foresail' and then 'fill away' ... |
+| lying a-try above 40 | the same, "but the foresail may split in the gusts" |
+| either, the foresail set already, or going up, and reefed as it should be | 'fill away' fills her, and she stands on (the lead's nudge 375) |
+| her foresail lost, to 30 knots | 'set the jib' and then 'fill away' serves her best, and 'set the fore topmast staysail', once the jib is set, helps to keep her going |
+| her foresail lost, above 30, or no jib to set | she has no sail forward that is sure to fill her till it moderates |
+
+The orders given together are taken, and the reef waits for the setting.
+
+**Measured,** the corvette, the frigate and the sixty-four, 30, 35, 40 and 45 knots; seeds 7 steady, 1 and 2 in gusts, and in 40 and 45 the reader's 4 and 9 too; hove to in 15 knots before the gale (each road both with the orders its refusals name given and with none), or sent to lie a-try in 30; the first two states on each road where she was told she was out of her lie, 150 in all. In a steady wind two seeds are often one road, so such rows count for fewer states than they show; seed 7 alone was run steady. **Each order followed for the hour that came after, second by second: the hundredths of it with a knot and a half of headway or more, the least to the most, and the mean.** Then the most her foresail's cloth bore, of its rating, and how often it split. Hove to:
+
+| Ship | Wind, kn | States | As told before | Told now | The foresail the other way | Left as she lay |
+|---|---|---|---|---|---|---|
+| corvette | 30 | 4 | 0 to 11 (4) | whole: 91 to 99 (95), 0.84 | reefed: 71 to 99 (86), 0.76 | 0 to 2 (1) |
+| corvette | 35 | 5 | 64 to 99 (81) | reefed: 62 to 98 (90), 1.06 | whole: 94 to 98 (96), 1.19 | 0 |
+| corvette | 45 | 11 | 14 to 99 (62) | reefed: 87 to 100 (97), 1.71, split 1 | whole: 43 to 99 (83), 1.79, split 7 | 0 to 48 (12) |
+| frigate | 30 | 6 | 0 to 98 (55) | whole: 79 to 94 (89), 0.88 | reefed: 76 to 94 (85), 0.87 | 0 |
+| frigate | 35 | 6 | 8 to 99 (68) | reefed: 67 to 99 (87), 1.15 | whole: 80 to 99 (94), 1.25 | 0 to 44 (14) |
+| frigate | 40 | 13 | 16 to 99 (52) | reefed: 67 to 100 (88), 1.61 | whole: 77 to 100 (92), 1.63 | 0 to 59 (23) |
+| frigate | 45 | 7 | 57 to 99 (71) | reefed: 26 to 100 (87), 1.47, split 1 | whole: 26 to 100 (87), 1.77, split 1 | 15 to 60 (28) |
+| sixty-four | 30 | 6 | 13 to 94 (36) | whole: 91 to 99 (96), 1.13 | reefed: 78 to 99 (92), 0.97 | 0 to 2 (0) |
+| sixty-four | 35 | 6 | 44 to 99 (78) | reefed: 95 to 100 (98), 1.3 | whole: 95 to 100 (98), 1.54 | 0 to 62 (11) |
+| sixty-four | 40 | 9 | 39 to 100 (84) | reefed: 94 to 100 (99), 1.73 | whole: 50 to 100 (91), 1.79, split 4 | 0 to 96 (55) |
+| sixty-four | 45 | 1 | 59 | reefed: 99, 1.37 | whole: 99, 1.37 | 35 |
+
+(The corvette in 40 knots was never out of her lie by these roads; nor was any of the three hove to in 50, seeds 7, 4 and 9.) Lying a-try, where she was told how she lay and no order:
+
+| Ship | Wind, kn | States | Told now | The foresail the other way | Left as she lay |
+|---|---|---|---|---|---|
+| corvette | 30 | 2 | whole: 86 to 97 (92), 0.75 | reefed: 65 to 97 (81), 0.68 | 0 to 1 (0) |
+| corvette | 35 | 4 | reefed: 70 to 96 (86), 0.95 | whole: 86 to 96 (92), 1.19 | 0 to 1 (0) |
+| corvette | 40 | 10 | reefed: 76 to 97 (89), 1.38 | whole: 93 to 97 (95), 1.71 | 0 to 17 (6) |
+| corvette | 45 | 9 | reefed: 74 to 96 (92), 1.73 | whole: 20 to 97 (59), 1.74, split 6 | 1 to 37 (19) |
+| frigate | 30 | 6 | whole: 78 to 97 (90), 0.93 | reefed: 75 to 97 (89), 0.75 | 0 to 26 (14) |
+| frigate | 35 | 6 | reefed: 68 to 96 (84), 0.96 | whole: 77 to 96 (90), 1.26 | 29 to 50 (42) |
+| frigate | 40 | 10 | reefed: 70 to 96 (84), 1.37 | whole: 79 to 96 (89), 1.71 | 48 to 54 (50) |
+| frigate | 45 | 10 | reefed: 52 to 97 (83), 1.64, split 1 | whole: 42 to 97 (72), 1.79, split 7 | 51 to 58 (54) |
+| sixty-four | 30 | 3 | whole: 98 to 100 (99), 1.21 | reefed: 98 to 100 (99), 0.8 | 31 to 40 (37) |
+| sixty-four | 35 | 4 | reefed: 98 to 99 (98), 1.35 | whole: 98 to 99 (98), 1.73 | 45 to 50 (48) |
+| sixty-four | 40 | 6 | reefed: 52 to 99 (90), 1.77, split 1 | whole: 52 to 99 (74), 1.77, split 4 | 49 to 53 (51) |
+| sixty-four | 45 | 6 | reefed: 56 to 99 (79), 1.76, split 3 | whole: 46 to 97 (68), 1.8, split 6 | 52 to 57 (54) |
+
+- **The order is taken every time,** and the foresail stands at the hour's end in 143 of 150. No other sail, spar or rope was lost.
+- **What is told now serves for two thirds of the hour or more in 72 of 74 states hove to and 71 of 76 a-try;** the old words did in 36 of the 74. In one state it is worse than lying as she is by more than a hundredth (the frigate a-try in 45 knots, seed 4: 52, for 54), so nowhere is she told that nothing serves till it moderates.
+- **The seven it does not:** in six the foresail split, reefed (the frigate hove to in 45 knots, seed 2, and a-try, seed 4; the sixty-four a-try in 40, seed 2, and three times in 45, seeds 2 and 9). The seventh is the corvette in 35 knots, steady: 62, and whole 94.
+- **Known, and left so (nudge 367): the frigate hove to in 45 knots in gusts, seed 2, loses her foresail, whole or reefed, and does worse than as told before:** 26 hundredths of the hour, for 57 by `take in the mizzen topsail` and `fill away`. In seven states more of the 74 the old words did a little better: by 13 in one (the frigate in 30 knots, seed 2, 95 for 82), by 1 to 6 in the rest.
+- **Why the reef.** Whole, the foresail split in none of 31 states in 35 knots, 8 of 48 in 40 and 27 of 44 in 45; reefed, in none, 1 and 6. In gusts in 45, lying a-try, whole in 17 of 19 and reefed in 4. In 35 the reef saves nothing yet and costs the corvette and the frigate about 6 hundredths of the hour, but whole the sixty-four's bore up to 1.73 of its rating there. That it begins at 34 is JUDGEMENT.
+- **Above 40, hove to, the old words were not the better** where the mizzen topsail stood to be taken in: 57, 58, 67, 76, 77, 96, 99 and 99, for 26, 96, 95, 97, 97, 98, 99 and 99 under the reefed foresail. Where it did not stand she was told `fill away` alone: 14 to 96.
+- **`fill away` alone, lying a-try with no foresail set,** in 40 and 45 knots, seeds 4 and 9, 20 states: a knot and a half in 24 hundredths of the hour, for 35 left alone, and worse than that in 14.
+- **With her foresail set already, lying a-try,** 13 states in 30 to 45 knots, seeds 4 and 9: ten and twenty minutes after she was sent the two orders, the corvette and the frigate had a knot and a half in 80 to 100 hundredths of the hour with no order more, and the sixty-four in 57 to 62, though she was read as lying to then and is not told. `fill away` given there served 81 to 100, 97 in the mean for 83 with no order, and stopped none; given a minute after, the sail going up, 98 to 100 for 59 and 60. So it is named (nudge 375): it is with no foresail set that it stops her.
+- **`reduce sail` does not take it off her again.** A quarter of an hour after, and four times more, 400 seconds apart: in 30 and 35 knots it reefs the foresail, if whole, and after is refused; in 40 and 45 it is refused, or gives the sixty-four's its second reef. The refusals name the main or the mizzen topsail; to the sixty-four in 40 knots, both reefs in, `take in the foresail`.
+
+**The other three ships with yards on three masts,** whom the rule reaches by their rig, seeds 7 steady and 1 in gusts, one state on a road: the razee and the seventy-four hove to in 30, 35, 40 and 45 knots, the three-decker in 30 and 40, and all three lying a-try in 40. By the words told now, 94 to 100 hundredths of the hour in all 22 states, and no foresail split; as told before, hove to, 0 to 100, and 50 or less in five states of the 16. The three-decker is served by the old words too in 30 knots (96 and 100); in 40 she lay to throughout, and in 35 and 45 she was not run hove to.
+
+**In lighter winds** the corvette, the frigate and the sixty-four, hove to in 20 and 25 knots, seeds 7 and 1, are filled under the foresail in all twelve states (100 in eleven). The old words did as well in ten; in 25 knots, seed 1, they gave the corvette 0, for 80 under the foresail, and the sixty-four 78, for 100.
+
+**With her foresail lost,** a ship with yards on three masts, blown out before the first `reduce sail`, the same hour, seeds 4 and 9 and lying a-try 1 and 2 besides; "none" where she was never out of her lie on that road:
+
+| 30 kn | Orders | Corvette | Frigate | Sixty-four |
+|---|---|---|---|---|
+| hove to, 4 and 9 | `set the jib`, `fill away` | 96, 96 | 70, 93 | 44, 39 |
+| | **and the staysail once the jib is set (it stood already in four of the six)** | 99, 99 | 96, 96 | 59, 39 |
+| | left as she lay | 0, 0 | 0, 0 | 0, 0 |
+| a-try, 1, 2, 4 and 9 | `set the jib`, `fill away` | 97, none | 24, 96, 95, 95 | none, 55, none, 41 |
+| | **and the staysail once the jib is set** | 100, none | 53, 99, 98, 99 | none, 80, none, 79 |
+| | left as she lay | 0, none | 7, 12, 1, 3 | none, 33, none, 20 |
+
+The staysail given with the jib and not after it slowed the jib: 57 for the frigate and 40 for the sixty-four, for 96 and 79. She does not stand on in every one, so she is told what serves best. Above 30 nothing tried served every ship, hove to: in 35 knots the lowest of her head sails set, `take in the mizzen topsail` and `fill away`, which the old words named, gave the corvette 0, the frigate 63 and 78 and the sixty-four 98 and 95; the jib in its place 0, 61 and 64, 98 and 99; in 42 `fill away` with what holds her head up taken in first gave 44 to 58, and the sixty-four 91 and 12; left as they lay, 0 but for one state (50). By the ruling (nudge 366) no order is named there.
+
+**4. The brigs, the fore-and-afters and the polacres (nudges 372, 374, 375, 377 and 387).** The reader found two kinds of ship more that the words did not serve, and the cause was in the same rule: for the brigs lying a-try the foresail again, and for the fore-and-afters that the fore staysail was counted as a head sail to fill under, where it is the jib that bears one off. The ship session found a third, the polacres lying a-try.
+
+| Ship, out of her lie | What serves, and is told |
+|---|---|
+| yards on two masts, the foremost her foremast (the brigs, the bilander), lying a-try | 'set the foresail', from 34 knots 'reef the foresail', and then 'fill away' |
+| the same, hove to | 'fill away', as before |
+| a fore-and-after with no jib standing (the cutter, the smack, the schooners, the hermaphrodite brig), either lie, in any wind | 'take in the mainsail' and then 'fill away' |
+| a polacre lying a-try, her main staysail standing and no storm staysail | 'set the foresail' (her own name for her fore lateen), 'take in the mizen' and then 'fill away' |
+| a polacre lying a-try, neither standing | the orders as before, 'take in the mizen' and then 'fill away', but "may fill her, but is not sure to" for "fills her, and she stands on" |
+| a ship with yards on two masts lying a-try with no foresail to set, and nothing to take in that holds her up | how she lies, and no order |
+| every other | as before |
+
+**The rule (nudge 387):** lying a-try, `fill away` is never the whole of a road for a ship with no square foresail set, or no jib for a fore-and-after. It may be named alone where it is the last order of her own road and the earlier orders of that road are already done: a polacre with her fore lateen set and her mizen in, a fore-and-after with no jib and her mainsail in, a ship whose foresail is already set. Hove to, it is named alone wherever the figures have it serve.
+
+**The two roads sailed one order at a time.** The polacres in 28 to 36 knots, main staysail standing, five states: 400 seconds after `set the foresail` and `take in the mizen` they were 62° off in one and before the wind in four, going 6.1 to 8.1 knots, and `fill away`, the last order, gave them 100 hundredths of the hour, as none did. The fore-and-afters asked again 400 seconds after the mainsail came in, the cutter, the two schooners and the hermaphrodite brig in 28 to 45 knots, 20 states: it gave them 91 to 100, and none gave 100, for they were off before the wind already. (`reduce sail` given again then, and not `fill away`, takes in the polacre's main staysail and after it her fore lateen, as the order asks.)
+
+Measured as above, seeds 4 and 9 in gusts, one state on a road; the jib taken in by order before the wind came on where it says so. Hundredths of the hour, the least to the most, and the mean:
+
+| Ship, and how she lay | Winds, kn | States | As told before | Told now | `fill away` alone | Left as she lay |
+|---|---|---|---|---|---|---|
+| brig, lying a-try | 28, 35, 40, 45 | 8 | 3 to 98 (70) | 99 to 100 (100) | 3 to 100 (71) | 52 to 100 (94) |
+| merchant brig, lying a-try | 28, 35, 40, 45 | 8 | 3 to 92 (45) | 97 to 100 (99) | 3 to 92 (45) | 62 to 100 (86) |
+| bilander, lying a-try | 28, 35, 40, 45 | 8 | 41 to 100 (88) | 75 to 100 (94) | 41 to 100 (88) | 45 to 100 (87) |
+| brig, hove to | 28, 35 | 4 | 99 to 100 (100) | 99 to 100 (100) | 99 to 100 (100) | 67 to 99 (82) |
+| brig, hove to, her jib in | 35 | 2 | 100 | 100 | 100 | 97 to 99 (98) |
+| cutter, lying a-try | 28, 35, 45 | 6 | 0 to 95 (32) | 95 | 0 to 77 (26) | 0 to 78 (26) |
+| cutter, hove to, her jib in | 28, 35, 45 | 6 | 0 to 96 (48) | 96 | 0 to 94 (42) | 0 to 23 (7) |
+| topsail schooner, lying a-try | 28, 35, 45 | 6 | 0 to 81 (27) | 81 to 83 (82) | 0 to 62 (20) | 0 to 62 (20) |
+| privateer schooner, lying a-try | 28, 35, 45 | 6 | 0 to 81 (27) | 81 to 83 (82) | 0 to 62 (20) | 0 to 62 (20) |
+| hermaphrodite brig, lying a-try | 28, 35, 40, 45 | 8 | 0 to 95 (48) | 95 | 0 | 0 |
+| hermaphrodite brig, hove to, her jib in | 45 | 3 | 95 | 95 | 0 | 19 to 26 (22) |
+| razee, hove to, her jib in | 28, 35 | 4 | 17 to 98 (60) | 94 to 98 (96) | 0 to 81 (44) | 0 |
+| seventy-four, hove to, her jib in | 28, 35 | 4 | 34 to 99 (82) | 94 to 100 (98) | 4 to 98 (62) | 0 to 54 (14) |
+| three-decker, hove to, her jib in | 28, 35 | 4 | 93 to 100 (98) | 99 to 100 (100) | 93 to 100 (97) | 4 to 80 (54) |
+
+- **The brigs and the bilander lying a-try in 50 knots,** past where the ruling's own states end, six states: reefed 88 to 100 (94), the sail standing in all six; whole 58 to 99, split in four; `fill away` alone 45 to 100 (70); left alone 55 to 100 (66). So the row has no upper wind; the figures go to 50 knots and no farther.
+- **The ship session's 18 states** of the two brigs in 40 and 45 knots, seeds 1 to 4 in gusts and 1 steady: reefed 99 and 100, none lost; whole 92 in gusts in 45, two lost; `fill away` alone 61 and 70.
+- **With her foresail lost, a brig lying a-try:** in 28, 35 and 45 knots, 16 states of the two brigs and the bilander, with no order she had a knot and a half in 43 to 100 hundredths of the hour (86 in the mean), by `fill away` alone 3 to 100 (60), and by `set the jib` and `fill away` 10 to 100 (74). So she is told how she lies, and no order.
+- **The hermaphrodite brig** goes with the fore-and-afters, though she has a foresail: in 28 to 45 knots a-try it left her astern for the whole hour in all eight states, as `fill away` alone did.
+- **`set the jib`, then `fill away`,** serves a fore-and-after as well under the storm line, and is not named: in 45 knots it is refused to the cutter and the schooners, and the hermaphrodite brig lost the jib and the mainsail by it in all four states a-try in 40 and 45.
+- **With her foresail lost and little way on her,** a brig is told how she lies and no more, whatever her way, by the rule. `fill away` alone was kept at first only from a ship going ahead at a knot and a half or more. Nine states with less way, or going astern, were met after, in 35 and 45 knots, seeds 1, 4 and 9, the two brigs and the bilander: by it a knot and a half in 8 to 96 hundredths of the hour (59), and left as she lay in 17 to 96 (47); better by it in five, worse in three (the brig in 35 knots, seed 1: 13, for 35), the same in one. So no order is named there; the lead took that cost (nudge 387), and a road for those states is for after the gate.
+- **The polacres hove to are left as they were:** what they are told served 95 to 100 in seven states of eight, for 2 to 81 left alone (the eighth, the polacre of war in 35 knots, seed 4: 33, her jib lost, for 1).
+- **The polacres lying a-try,** 28 to 45 knots, seeds 1 to 6 and 9 in gusts, up to three states on a road. By what stands:
+
+| What stands | States | As told before | Told now | Fore lateen, mizen, `fill away` | Mizen, fore lateen, `fill away` | Left as she lay |
+|---|---|---|---|---|---|---|
+| her main staysail, 28 to 36 kn | 10 | 4 to 44 (27) | 95 to 98 (97) | the same | 95 to 98 (97) | 0 |
+| neither it nor her storm staysail, 33 to 36 kn | 14 | 3 to 30 (12) | as before | 0 to 98 (44) | 0 to 97 (63) | 0 |
+| the same, 40 and 45 kn | 4 | 79 to 97 (89) | as before | 49 to 94 (62) | 50 to 97 (84) | 22 to 90 (57) |
+| her fore storm staysail, 40 and 45 kn, told orders | 12 | 71 to 96 (87) | as before | 51 to 99 (86) | 40 to 98 (82) | 4 to 96 (62) |
+
+- **With neither staysail she is told the same orders, and no longer that they fill her** (nudge 387; nudge 377's row for her is withdrawn). The lateen set behind the mizen served in nine of the 14 states and not in five (0 to 22). What she is told, 'take in the mizen' and then 'fill away', gave 3 to 30 (12 in the mean) there, for 0 left alone; the line had it that it "fills her, and she stands on". **Found, and not built:** her fore staysail set too, behind the lateen, gave 6 to 98 (80 in the mean) in the same 14, 67 or more in 11, and that staysail split in eight of the 12 in 36 knots: no road, by the lead's word. It is for after the gate.
+- **The main staysail is not taken in:** the old words named it with the mizen. Standing, it did no harm behind the lateen.
+- **No figure here is past 50 knots,** the brigs' and the bilander's; the rest end at 45.
+
+**Every ship's words, old beside new,** the 19 ships of the reader's list, hove to in 20, 30 and 42 knots or on the wind in 30 and 42, each of her sails coming in by order in turn, asked `reduce sail` and `heave to` or `scud` after: 4,687 tellings. Her sailing is the same in all of them. 493 tellings have other words, each of one of the kinds above:
+
+| Telling | How many | Ships |
+|---|---|---|
+| "lies to by ..." and "... holds her head up" leave out the sail coming in | 218 | the tartanes, the cutter, the schooners, the hermaphrodite brig, the polacres |
+| out of her lie, her foresail named | 156 | the six with yards on three masts |
+| out of her lie, her mainsail named before `fill away` | 64 | the cutter, the smack, the schooners, the hermaphrodite brig |
+| out of her lie, the polacres' mizen and mizen topsail named before it, the jib coming in | 4 | the polacres |
+| the sail she lay by coming in, not said to be what she lies to by | 30 | the brig, the polacres, the six with yards on three masts |
+| "The jib is left on her" not said of one coming in | 13 | the brig, the hermaphrodite brig, the six with yards on three masts |
+| the rest: `scud` named behind the sails that let her pay off, or the list's own words | 8 | the lugger, the smack, the hermaphrodite brig |
+
+**Found by it, and mended:** the line for a ship under nothing she lay by, "'take in ...' let her pay off", is the tartanes', under their lateens alone. With a sail coming in no longer counted, a brig hove to whose main topsail was coming in was told by it to take in every sail she had (five states), and a smack whose fore staysail was, her mainsail (21). It is said now only to a fore-and-after with no head sail standing.
+
+**The truths, and the faults planted back,** one at a time, each run against the truths that should catch it:
+
+| Planted | What fails |
+|---|---|
+| the code of 4fc6e357, whole | 54 of 74 |
+| a sail coming in counted as standing | the truth of a sail coming in |
+| never reefed | 15 of 30, the cases from 35 knots up |
+| three masts a-try told as the others are | 11 of 27 |
+| the brigs a-try told as the others are | 7 of 12 |
+| the word of the gusts said to every ship | 3 of 7, the brigs' and the bilander's over the storm line |
+| the staysail counted for a jib | all nine of the fore-and-afters' |
+| `fill away` alone named to any ship a-try | 3 of 10 |
+| the same, kept only from one going ahead | 1 of 10, the brig with no way on her |
+| her foresail set, how she lies and no more | all four |
+| the hermaphrodite brig read as a brig | the six a-try of nine |
+| her foresail lost in a gale, nothing said | all three |
+| the polacres a-try as before | all three |
+| their road said to be sure with no staysail up | its truth |
+| the tartanes' line said to any ship | the truth of a sail coming in |
+| `scud` read by what will be left alone | one, both after sails coming in |
+| `scud` read by what stands now alone | the truth of a sail coming in |
+| the polacres' lateen named under the storm staysail too | **nothing** |
+
+The last is not held: in none of the 43 states does her main staysail stand with her storm staysail, and in four roads sailed to bring them together it did not come about, so the condition that keeps the lateen from her there has no truth of its own. It is the ruling's word, kept for the case.
+
+**Pins moved, old beside new:**
+- `tests/test_captain_trials.py`, `TRIAL_STATION_GALE_DIGEST`: 545c63c8c33d23be → 20aa9bf9a5c6b733, the same 1,751 lines at the same ticks. One text: the standing order's refusal at 25124, lying a-try, ends "...: out of her lie; 'set the foresail' and then 'fill away' fills her, and she stands on, but the foresail may split in the gusts." for "...: out of her lie." (No reef is named: hers is in already.)
+- `tests/test_captain_trials.py`, the lee shore: her digest is not asserted any more, nor written down; her 1,592 lines, her states and that she never takes the ground are.
+- `tests/test_shorten_sail_refusal.py::test_hove_to_she_is_told_how_she_lies_from_her_head_and_her_way`, the frigate in 35 knots: "'set the fore topmast staysail', 'take in the mizzen topsail' and then 'fill away'" → "'set the foresail', 'reef the foresail' and then 'fill away'".
+- The pinned long days: the station gale and the lee shore move in words alone, one refusal in the first (25124) and two in the second (25124 and 26581, each with the same orders named after "out of her lie"), every line at the same tick. The other thirteen are the same line for line: `trial-station-stranger`, `trial-trade-stranger`, `trial-trade-thick`, `gate_day`, `gate_system_day`, `gate_5a`, `gate_5b`, `gate_5b_schooner`, `gate_5b_thick`, `gate_5c_cruise`, `gate_5c_merchant`, `gate_6a_intent` and `gate_6a_fake_captain`.
 
 ### Found, not mended
 - **The list's own reduction can take a ship out of her heave-to,** and it is the trunk's: the brig hove to in 15 knots, then 35, `reduce sail` twice reefs her topsails and takes in her spanker, and she falls off to 95° ("hove to no longer").
@@ -48355,4 +48544,9 @@ These are for the lead's reader to pass.
 - **The work-round named:** `tests/test_ports.py`'s wait now says it is a work-round of carried fault 138.
 - **Carried, the remainder of fault 135** (report, section 10): a far body lying in her port, bound for it, whose brain sets her departure to it. Both roads were tried and failed: one less safe than the trunk, one unmaking the take-up tests' world.
 - **No pinned day or passage moved.**
+
+**The follow-up (the lead's lists of 21 December, 21:26 to 21:59 UTC; report `docs/design/Report-Package134-InPort-FollowUp.md`):**
+- **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
+- **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
+- **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
 
