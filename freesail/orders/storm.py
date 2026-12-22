@@ -1383,11 +1383,13 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
     her foremast, lying a-try (nudge 374), where `fill away` alone stopped her: a brig hove to it
     serves. A fore-and-after stands on by her jib, not her staysail: with no jib standing her
     mainsail comes in first in any wind (nudge 372). A polacre lying a-try, a staysail standing
-    abaft her foremast, is filled under her fore lateen (nudge 377). Lying a-try, `fill away` alone
-    is named only to a ship under the foresail or the fore lateen that fills her, and to a
-    fore-and-after under her jib or with her mainsail in: any other is told how she lies and no
-    more, for it stopped the brigs (nudge 377). Hove to, it is named alone wherever it was measured
-    to serve. Each order followed from the refusal on, in docs/dev/TuningNotes.md.
+    abaft her foremast, is filled under her fore lateen (nudge 377); with neither that nor her storm
+    staysail no road is sure to fill her, and the line says so. Lying a-try, `fill away` is never
+    the whole of a road for a ship with no square foresail set, or no jib for a fore-and-after: it
+    is named alone only where it is the last order of her own road and the earlier ones are done
+    (nudge 387), and a ship with no road is told how she lies and no more. Hove to, it is named
+    alone wherever it was measured to serve. Each order followed from the refusal on, in
+    docs/dev/TuningNotes.md.
     """
     from freesail.evolutions import scripts  # local import to avoid a cycle
 
@@ -1437,7 +1439,11 @@ def _astray_hove_to(ship: Ship, order_for: Callable[[str, Sail], str | None]) ->
     if a_try and not orders and not fore_and_after:
         return lies
     first = f"{', '.join(orders)} and then " if orders else ""
-    return f"{lies}; {first}'fill away' fills her, and she stands on"
+    # a polacre a-try with no staysail up: in 33 and 36 kn she made a knot or so by it (nudge 387)
+    stormy = any(standing(sl) for sl in storm_staysails(ship))
+    sure = not a_try or fore_and_after or stormy
+    fills = "fills her, and she stands on" if sure else "may fill her, but is not sure to"
+    return f"{lies}; {first}'fill away' {fills}"
 
 
 def _storm_canvas_unset(steps: list[tuple[str, str]]) -> str:

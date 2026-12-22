@@ -688,9 +688,9 @@ def test_lying_a_try_with_her_foresail_set_a_ship_is_told_to_fill_away(name, kn,
 
 @pytest.mark.parametrize("name", ["brig", "merchant-brig"])
 def test_a_brig_going_ahead_a_try_with_her_foresail_lost_is_not_told_to_fill_away(name):
-    """The lead's nudge 377: lying a-try, `fill away` is never named alone to a ship that has no
-    square foresail set. Her foresail blown out, a brig going ahead is told how she lies and no
-    more, and goes on ahead with no order; `fill away` stops her."""
+    """The lead's nudges 377 and 387: lying a-try, `fill away` is never the whole of a road for a
+    ship with no square foresail set. Her foresail blown out, a brig going ahead is told how she
+    lies and no more, and goes on ahead with no order; `fill away` stops her."""
     world, said = _out_of_her_lie(name, "lie a-try", 28.0, 4, 0.3, lost=True)
     assert _off_and_way(world)[1] >= 1.5
     assert said.endswith(": out of her lie."), said
@@ -766,9 +766,7 @@ def test_a_polacre_lying_a_try_is_filled_under_her_fore_lateen(name, kn, seed):
     of her fore lateen, "the foresail" as she calls it, before her mizen comes in, and stands on.
     Old: 'take in the mizen', 'take in the main staysail' and then 'fill away', and she had a knot
     and a half in 4 to 44 hundredths of the hour that followed, a knot or so of way and no more.
-
-    Known, and not held here: with neither that staysail nor her storm staysail standing, in 33 and
-    36 knots, she is told 'take in the mizen' and then 'fill away', and makes a knot or so."""
+    """
     world, said = _out_of_her_lie(name, "lie a-try", kn, seed, 0.3)
     orders = ["set the foresail", "take in the mizen", "fill away"]
     assert _orders_that_serve(said) == orders, said
@@ -776,6 +774,28 @@ def test_a_polacre_lying_a_try_is_filled_under_her_fore_lateen(name, kn, seed):
     assert _hour_under(world, orders) > 3200
     assert world.ship.sails["fore.lateen"].is_set
     assert not world.ship.sails["mizzen.lateen"].is_set
+
+
+@pytest.mark.parametrize(
+    ("name", "kn", "seed"), [("polacre-of-war", 40.0, 2), ("polacre", 45.0, 4)]
+)
+def test_a_polacre_a_try_under_her_storm_staysail_is_filled_without_her_fore_lateen(name, kn, seed):
+    """The lead's nudge 377, the other half: with her fore storm staysail standing she is served by
+    what she was told before, her mizen in and `fill away`, and no lateen is named to her."""
+    world, said = _out_of_her_lie(name, "lie a-try", kn, seed, 0.3)
+    orders = ["take in the mizen", "fill away"]
+    assert _orders_that_serve(said) == orders, said
+    assert "foresail" not in said.rpartition("out of her lie")[2], said
+    assert _hour_under(world, orders) > 2900
+
+
+def test_a_polacre_a_try_with_no_staysail_up_is_not_told_that_a_road_is_sure_to_fill_her():
+    """The lead's nudge 387: with neither her main nor her storm staysail standing, 'take in the
+    mizen' and then 'fill away' gave the polacres a knot and a half in 3 to 30 hundredths of the
+    hour that followed, in 14 states, and the line said that it "fills her, and she stands on"."""
+    _world, said = _out_of_her_lie("polacre", "lie a-try", 36.0, 1, 0.3)
+    road = "'take in the mizen' and then 'fill away' may fill her, but is not sure to."
+    assert said.endswith(f": out of her lie; {road}"), said
 
 
 @pytest.mark.parametrize(("name", "kn", "seed"), [("brig", 35.0, 4), ("brig", 35.0, 9)])

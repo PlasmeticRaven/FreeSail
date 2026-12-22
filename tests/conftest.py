@@ -1147,6 +1147,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_under_her_foresail",
         "test_shorten_sail_refusal.py::test_hove_to_with_her_jib_in_a_brig_is_served_by_fill_away",
         "test_shorten_sail_refusal.py::test_a_polacre_lying_a_try_is_filled_under_her_fore_lateen",
+        "test_shorten_sail_refusal.py::test_a_polacre_a_try_under_her_storm_staysail_is_filled"
+        "_without_her_fore_lateen",
+        "test_shorten_sail_refusal.py::test_a_polacre_a_try_with_no_staysail_up_is_not_told_that_a"
+        "_road_is_sure_to_fill_her",
         "test_tack_reading.py::test_xebec_1_the_tack_that_will_be_slow_is_told_at_ready_about_by"
         "_its_cause",
         "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"

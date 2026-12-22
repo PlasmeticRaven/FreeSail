@@ -257,7 +257,12 @@ TRIAL_STATION_GALE_DIGEST = (
     # with two knots of sternway: out of her lie." for "..., which it leaves on her; she lies to by
     # the main topsail."; at 26581 she lies to again, and is told so (1751 lines for 1750, every
     # other line the same at the same tick)
-    "545c63c8c33d23be"
+    # Package 90, out of her lie she is told her foresail (the lead's nudges 366 and 367), words
+    # alone: 545c63c8c33d23be before, 20aa9bf9a5c6b733 now; the same 1751 lines at the same ticks,
+    # one text changed: the refusal at 25124, lying a-try, ends "...: out of her lie; 'set the
+    # foresail' and then 'fill away' fills her, and she stands on, but the foresail may split in the
+    # gusts." for "...: out of her lie."
+    "20aa9bf9a5c6b733"
 )
 
 
