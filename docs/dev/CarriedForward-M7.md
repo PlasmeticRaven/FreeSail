@@ -1,6 +1,8 @@
 # Carried forward from milestone 7
 
-Milestone 7 was closed by the owner on 2026-11-24, **closed, with a list** (`docs/gates/gate-m7.md`). This page is what it still owes, in one place, and is the first input to the shape of milestone 8 (`docs/DesignProposal.md`, section 11). Nothing here is launched by being written here: each package is proposed to the owner in a few lines and begins at his word.
+Milestone 7 was closed by the owner on 2026-11-24, **closed, with a list** (`docs/gates/gate-m7.md`). This page is what it still owes, in one place, and is the first input to the shape of milestone 8 (`docs/DesignProposal.md`, section 11). Nothing here is launched by being written here: each package is proposed to the owner in a few lines and begins at the owner's word.
+
+**The work is milestone 8's (the owner, 22 December 2026, about 03:20 UTC):** "We can consider ourselves in Milestone 8, by the way." The gate in hand, M8a, is the first gate of milestone 8 (`docs/gates/gate-m8a.md`). This page and `docs/dev/M7-WorkPackages.md` keep their names, because the other sessions find the lead's notes by them; what is written in them from here on is milestone 8's work.
 
 ## 1. The owner's list: mended first in milestone 8
 

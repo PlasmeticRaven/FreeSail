@@ -1,7 +1,9 @@
 # Milestone 7 work packages
 
+**From 22 December 2026 the work recorded here is milestone 8's** (the owner, about 03:20 UTC: "We can consider ourselves in Milestone 8, by the way."). The file keeps its name, because the other sessions find the lead's notes by it.
+
 The packages of `docs/TechnicalSpec-M7.md` (§31), briefed in turn for the owner's approval
-and launched on his word. The head rules of `M7b-WorkPackages.md` hold (each item an intent
+and launched on the owner's word. The head rules of `M7b-WorkPackages.md` hold (each item an intent
 with the lead's reading of a way, the intent binding; the budget the owner's; nothing under
 `docs/agents/consent/` or in `docs/agents/ConsentBrief.md` touched but by the package the
 specification names; no model identifier in any file of the repository; a world order never
