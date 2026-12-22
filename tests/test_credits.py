@@ -10,6 +10,7 @@ with the game."""
 
 from __future__ import annotations
 
+import html
 import re
 import sys
 from pathlib import Path
@@ -104,6 +105,13 @@ def test_a_source_dropped_from_the_words_is_missed_by_name(manifest):
 # GEBCO's grid page, the Copernicus DEM's licence (its notice for data adapted), PANGAEA's page
 # of the data set ("Always quote citation above when using data!") and Shom's catalogue record of
 # the RAM. The Licence Ouverte asks the date of the last update besides: that record's revision.
+# With them, the words a licence asks for besides (CC BY 4.0, 3(a)(1)(B) and (C): the licence
+# with its address, and the change made), so that they can't be dropped unseen either;
+# EMODnet's and the Copernicus DEM's are held in truth 7-961.
+CC_BY = (
+    "licensed under the Creative Commons Attribution 4.0 International licence "
+    "(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)"
+)
 OWN_WORDS = {
     "gebco_2025": (
         "GEBCO Compilation Group (2025) GEBCO 2025 Grid "
@@ -121,12 +129,15 @@ OWN_WORDS = {
         "Piccioni, G et al. (2019): TICON: TIdal CONstants based on GESLA sea-level records from "
         "globally located tide gauges. Geoscience Data Journal, 6(2), 97-104, "
         "https://doi.org/10.1002/gdj3.72",
+        CC_BY,
+        "changed here: selected gauges' constants interpolated between the gauges",
     ),
     "shom_ram": (
         "Shom, 2025. Références Altimétriques Maritimes, "
         "https://dx.doi.org/10.17183/MAREE_COURANTS_RAM",
         "last updated 6 June 2024",
         "Licence Ouverte 2.0",
+        "changed here: the French gauges' mean levels taken for the tide",
     ),
 }
 
@@ -136,6 +147,54 @@ def test_a_source_that_sets_its_own_credit_is_credited_in_its_own_words(manifest
     said = manifest["sources"][sid]["attribution"]
     for words in OWN_WORDS[sid]:
         assert words in said
+
+
+# the weather's source, which is not the chart's and so in no manifest: PANGAEA's citation of its
+# four data sets (each page read 2026-12-22), the licence and the change (carried fault 200)
+WIND = (
+    "Mellado-Cano, Javier; Barriopedro, David; García-Herrera, Ricardo; Trigo, Ricardo M (2019): "
+    "Monthly wind directional indices based on ships logbooks observations, WI, EI, SI and NI "
+    "[datasets]. PANGAEA, https://doi.org/10.1594/PANGAEA.906066, "
+    "https://doi.org/10.1594/PANGAEA.906063, https://doi.org/10.1594/PANGAEA.906065 and "
+    "https://doi.org/10.1594/PANGAEA.906064, In supplement to: Mellado-Cano, J et al. (2020): New "
+    "observational insights into the atmospheric circulation over the Euro-Atlantic sector since "
+    "1685. Climate Dynamics, 54(1-2), 823-841, https://doi.org/10.1007/s00382-019-05029-z",
+    CC_BY,
+    "changed here: averaged by month, over 1750 to 1854 for west and east winds and 1795 to 1815 "
+    "for south and north",
+)
+# what a player must be shown for each file of the game's data, the chart's own folder apart,
+# that says it has figures under a licence that asks for a credit
+CREDITED = {
+    "data/tides/constituents.yaml": OWN_WORDS["ticon"] + OWN_WORDS["shom_ram"],
+    "data/weather/climatology.yaml": WIND,
+}
+ASKS_CREDIT = re.compile(r"CC[ -]BY(?![ -]NC)|Licence Ouverte|Open Government Licence")
+
+
+def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, tmp_path):
+    """Not the chart's sources alone: the weather's was credited nowhere, as nothing looked
+    outside the manifest. A file that names such a licence and isn't in `CREDITED` fails here
+    until the words its source asks for are shown."""
+    found = {
+        p.relative_to(ROOT).as_posix()
+        for p in sorted((ROOT / "data").rglob("*"))
+        if p.suffix in (".yaml", ".json", ".md", ".txt", ".orders")
+        and (ROOT / "data" / "charts") not in p.parents
+        and ASKS_CREDIT.search(p.read_text(encoding="utf-8"))
+    }
+    assert found == set(CREDITED)
+    page = html.unescape((ROOT / "client" / "harbour.html").read_text(encoding="utf-8"))
+    credits = page.split('data-page="credits"')[1].split("</section>")[0]
+    # the tab: its own words, and the manifest's, which it is filled with
+    tab = " ".join(credits.split()) + " " + manifest["attribution"]
+    for name, words in CREDITED.items():
+        assert [w for w in words if w not in tab] == [], name
+    # the download's notice names the chart's and the tides' sources by the manifest, and says
+    # the weather's itself
+    bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
+    notice = " ".join((tmp_path / "LICENCES.txt").read_text(encoding="utf-8").split())
+    assert [w for w in WIND if w not in notice] == []
 
 
 def test_no_licence_note_says_the_credits_are_unbuilt_or_that_the_manifest_has_every_source():

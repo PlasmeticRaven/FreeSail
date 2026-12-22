@@ -1,4 +1,4 @@
-"""Build the chart data of `data/charts/` from the open sources and the hand-made period
+"""Build the chart data of `data/charts/` from its sources (`SOURCES`) and the hand-made period
 files (spec M5 §10; the study `docs/design/ChartData.md` §5.4; package 32).
 
     python tools/build_charts.py [--cache DIR] [--region channel-west] [--world]
@@ -317,7 +317,7 @@ def attribution_text() -> str:
     chart's data are made from, the period sources, and (package 147) the land's height
     model's notice and the liability sentence its licence requires in the notice the data
     go out under."""
-    return "Chart data built from open sources, not for navigation. " + " ".join(
+    return "The chart's data are not for navigation. " + " ".join(
         SOURCES[sid]["attribution"] for sid in ATTRIBUTED
     )
 
