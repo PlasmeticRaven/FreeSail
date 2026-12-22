@@ -602,9 +602,20 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.api.viewer_guns.Placing",
         "freesail.api.viewer_guns.Port",
     ),
+    "a replay's own, made for one replay and let go with it, and on no World at any time": (
+        "freesail.core.note_books.OldNotes",
+    ),
+    "an error that carries more than its words: raised and caught, and kept by no world": (
+        "freesail.agents.remote.DeskError",
+        "freesail.agents.remote.GameError",
+        "freesail.core.replay.CheckpointRefused",
+        "freesail.core.replay.ReplayRefused",
+        "freesail.orders.free.Several",
+        "freesail.ui.harbour.HarbourError",
+        "freesail.world.orders._JudgedOnly",
+    ),
     "the save's and the replay's own machinery, taken off the World before the pickling": (
         "freesail.core.acts._Frame",
-        "freesail.core.note_books.OldNotes",
         "freesail.core.replay.Placing",
         "freesail.core.replay._CopyPickler",
         "freesail.core.replay._Pickler",
@@ -667,7 +678,8 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
 
 
 # Left off by its kind, with no row each. An error that a world does come to hold is refused at
-# the load by its name, as any other class is, until it is in `HELD`. No place is ruled whole:
+# the load by its name, as any other class is, until it is in `HELD`. One that carries more than
+# its words, by a field or a method of its own, is asked for by name. No place is ruled whole:
 # `agents.tripwires` would have been, in one line, and its one class is held.
 RAISED = "an error: raised and caught, never kept"
 
@@ -711,6 +723,13 @@ def named(dotted: str) -> tuple[str, str]:
     return ".".join(parts[:-1]), parts[-1]
 
 
+def _plain(error: type) -> bool:
+    """Whether an error has nothing of its own beside its words, nor any it is a kind of."""
+    said = {"__module__", "__qualname__", "__doc__", "__dict__", "__weakref__"}
+    ours = [c for c in error.__mro__ if c.__module__.split(".")[0] == "freesail"]
+    return not any(set(vars(c)) - said for c in ours)
+
+
 def by_kind(classes: set[tuple[str, str]]) -> dict[tuple[str, str], str]:
     """Those of `classes` left off by their kind (an error), each with the reason."""
     import importlib
@@ -721,7 +740,7 @@ def by_kind(classes: set[tuple[str, str]]) -> dict[tuple[str, str], str]:
             thing: Any = importlib.import_module(module)
             for part in name.split("."):
                 thing = getattr(thing, part, None)
-            if isinstance(thing, type) and issubclass(thing, BaseException):
+            if isinstance(thing, type) and issubclass(thing, BaseException) and _plain(thing):
                 out[(module, name)] = RAISED
     return out
 

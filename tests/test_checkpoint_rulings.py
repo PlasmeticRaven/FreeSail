@@ -64,6 +64,16 @@ def test_truth_7_999_every_class_of_the_game_is_on_the_list_or_left_off_by_name(
             None,
         ),
         ("ui/console.py", "class Lamp:\n    pass", "freesail.ui.console.Lamp"),
+        (
+            "world/books.py",
+            "class Lost(Exception):\n    def __init__(self, world):\n        self.world = world",
+            "freesail.world.books.Lost",
+        ),
+        (
+            "world/orders.py",
+            "class Quite(_JudgedOnly):\n    pass",
+            "freesail.world.orders.Quite",
+        ),
     ],
     ids=[
         "the world's",
@@ -72,6 +82,8 @@ def test_truth_7_999_every_class_of_the_game_is_on_the_list_or_left_off_by_name(
         "an error",
         "an error's kin",
         "the interface's",
+        "an error that carries more",
+        "the kin of one",
     ],
 )
 def test_truth_7_999_a_new_class_nobody_ruled_on_is_named(file, line, wanted, tmp_path):
