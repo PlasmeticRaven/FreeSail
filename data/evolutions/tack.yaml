@@ -34,7 +34,7 @@ work: tack ship
 applies_to: {class: ship}
 script: tack
 preconditions:
-  - {check: dyn.speed >= knots(2), reason: "She has not way enough on her to stay: {speed} through the water."}
+  - {check: dyn.speed >= knots(2), reason: "She has not way enough on her to stay: {speed} through the water{wear_serves}."}
   - {check: close_hauled() or params.course_deg != none, reason: "She is not close-hauled; bring her by the wind before going about."}
 timing:
   brace_s: 45            # to swing the after yards, and again the head yards; and to square them on a miss
@@ -69,7 +69,8 @@ on_start: {log: "All hands about ship."}
 # course shaped or a chase (`orders.navigation.judge_course`), given her when she is round
 # (paying off to it, her yards trimmed, when it lies off the wind); `full_and_by`, kept
 # full and by on the new tack. With a course the tack is taken off the wind too, luffed up
-# and braced up first. Ordered by its own word she has neither, and ends as she always has.
+# and braced up first. Ordered by its own word she has neither: she ends as she always has, and
+# is luffed up first only with the true wind abaft her beam (package 90, X-9).
 # (no defaults declared: absent, they read as none, `freesail/evolutions/expr.py`)
 # {lateens_said} (package 90, A1b): ", the mainsail on the mast" where a whole lateen ends on the
 # weather side of its mast, left by the order or the practice, and ", but she has not paid off:
