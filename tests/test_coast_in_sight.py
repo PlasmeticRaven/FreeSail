@@ -373,24 +373,180 @@ def test_the_marks_of_the_channel_of_bas_are_drawn_near_and_far(miles, cells_m):
             assert covered or seen[COVERS][2] > tide, seen
 
 
-def test_ground_that_covers_is_drawn_by_the_tide_and_not_by_the_height_a_far_cell_holds():
-    """By Falmouth the 3" layer holds 6.2 m where the harbour's finer cells have 1.6 m at their
-    highest: ground that covers. It is drawn when it is dry, at its own height, and is open water
-    at the highest tide, to a ship three kilometres off as to one close by."""
+# ground that covers, under far cells that hold 6 m: one whose centre is water, by Falmouth, and two
+# whose centres are land, by Falmouth and by Plymouth
+BANKS = {
+    "clear of the centre": (50.15708, -5.01458),
+    "falmouth": (50.09708, -5.15292),
+    "plymouth": (50.37208, -4.10958),
+}
+
+
+@pytest.mark.parametrize("bank", BANKS)
+def test_ground_that_covers_is_drawn_by_the_tide_and_not_by_the_height_a_far_cell_holds(bank):
+    """By Falmouth and Plymouth the 3" layer holds 6.1 and 6.2 m where the harbours' finer cells
+    have 1.6 m at their highest: ground that covers. It is drawn when it is dry, at its own height,
+    and is open water at the highest tide, to a ship three kilometres off as to one close by."""
     from freesail.world.chart import load_chart
 
     chart = load_chart("channel-west")
-    at = Position(50.15708, -5.01458)
+    at = Position(*BANKS[bank])
     r, c = int((at.lat_deg + 90.0) * 1200.0), int((at.lon_deg + 180.0) * 1200.0)
     held = V._layer(chart, "2").window(r, r + 1, c, c + 1)[0, 0]
-    assert held == pytest.approx(6.2, abs=0.05) and chart.elevation_at(at) < 0.0
+    assert held == pytest.approx(6.15, abs=0.1)
+    assert (chart.elevation_at(at) < 0.0) == (bank == "clear of the centre")
     for off_m, cell_m in ((800.0, 25.0), (3000.0, 100.0)):
         own = destination(at, 200.0, off_m)
-        for tide, kind, height in ((1.0, V.BETWEEN_TIDES, 1.6), (5.8, V.NONE, 0.0)):
+        for tide, kind, height in ((1.0, V.BETWEEN_TIDES, 1.6), (5.82, V.NONE, 0.0)):
             served = V.coast_from(chart, own.lat_deg, own.lon_deg, tide, 7000.0, 0)
             ring = next(x for x in _rings(served) if x["cell_m"] == cell_m)
             ij = _cell(ring, *_offset(own, at))
             assert (ring["kind"][ij], ring["h"][ij]) == (kind, pytest.approx(height)), (off_m, tide)
+
+
+# the rivers and creeks of Falmouth and Plymouth, by the names the chart's own files give their ways
+RIVERS = {
+    "falmouth-helford": (
+        "truro-river",
+        "truro-to-the-town",
+        "percuil",
+        "penryn-river",
+        "helford-river",
+    ),
+    "plymouth-cawsand": ("lynher", "laira", "cattewater"),
+}
+
+
+def _way(harbour: str, river: str) -> list[Position]:
+    """Places along a river's own line in the chart's files, every 200 m."""
+    import yaml
+
+    file = ROOT / "data" / "charts" / "overrides" / "channel-west" / f"{harbour}.yaml"
+    ways = yaml.safe_load(file.read_text(encoding="utf-8"))["ways"]
+    line = [Position(*p[:2]) for p in next(w for w in ways if w["id"] == river)["line"]]
+    out, left = [], 0.0
+    for a, b in zip(line, line[1:], strict=False):
+        course, run = bearing_and_distance(a, b)
+        while left < run:
+            out.append(destination(a, course, left))
+            left += 200.0
+        left -= run
+    return out
+
+
+@pytest.mark.parametrize(
+    ("harbour", "river"), [(h, r) for h, rivers in RIVERS.items() for r in rivers]
+)
+def test_a_river_is_open_water_at_high_water_from_afar_as_from_close_by(harbour, river):
+    """The rivers are cut in the chart's finest level alone, and their banks cover (the lead's
+    nudge 413). Along each, at the highest tide of the place: open water at every place from close
+    by; and from three kilometres off, where a cell is 100 m and the highest of its four samples,
+    land only where one of the four has land that stands under it, at the sample itself or at the
+    middle of the 3" cell it reads."""
+    from freesail.world.chart import load_chart
+    from freesail.world.regimes import tide_span
+    from freesail.world.tide import load_tide
+
+    chart, tide = load_chart("channel-west"), load_tide()
+
+    def stands(lat: float, lon: float, high: float) -> bool:
+        cell = [
+            (math.floor((x + o) * 1200.0) + 0.5) / 1200.0 - o for x, o in ((lat, 90), (lon, 180))
+        ]
+        ground = [chart.elevation_at(Position(*at)) for at in ((lat, lon), cell)]
+        return any(e is not None and e > high for e in ground)
+
+    looks = shut = 0
+    for at in _way(harbour, river):
+        _low, high = tide_span(tide, at)
+        for bearing in (20.0, 200.0):
+            for off_m, cell_m in ((600.0, 25.0), (3000.0, 100.0)):
+                own = destination(at, bearing, off_m)
+                served = V.coast_from(chart, own.lat_deg, own.lon_deg, high, 4000.0, 0)
+                ring = next(x for x in _rings(served) if x["cell_m"] == cell_m)
+                i, j = _cell(ring, *_offset(own, at))
+                if cell_m == 25.0:
+                    assert ring["kind"][i, j] == V.NONE, (at, bearing)
+                    continue
+                looks += 1
+                if ring["kind"][i, j] == V.NONE:
+                    continue
+                shut += 1
+                kx = V.M_PER_DEG * math.cos(
+                    math.radians(round(own.lat_deg / V.BAND_DEG) * V.BAND_DEG)
+                )
+                south = own.lat_deg * V.M_PER_DEG + ring["mid_m"][0] - ring["half_m"] + 100.0 * i
+                west = own.lon_deg * kx + ring["mid_m"][1] - ring["half_m"] + 100.0 * j
+                samples = [
+                    ((south + n) / V.M_PER_DEG, (west + e) / kx) for n in (25, 75) for e in (25, 75)
+                ]
+                assert any(stands(*sample, high) for sample in samples), (at, bearing)
+    print(f"\n{river}: {looks} looks from afar, {shut} with land that stands under them")
+    assert looks >= 14
+
+
+# blocks of the 3" layer: the Helford, the Penryn, the Truro river, the Percuil, Plymouth's rivers
+# (two), the road of Brest and Bas
+BLOCKS = ((1313, 1639), (1314, 1639), (1314, 1640), (1313, 1640), (1316, 1647), (1316, 1648))
+BLOCKS += ((1297, 1645), (1300, 1650))
+
+
+def test_a_far_cell_keeps_its_height_but_over_ground_that_covers():
+    """Cell by cell of eight blocks, each by its own ground and its own place's tide. A far cell is
+    left without a height, for the tide to be asked of its ground, where the whole of that ground
+    lies under the highest tide, and where its middle does with land beside it that keeps its
+    height. Every other keeps the layer's height to the bit: the hills, though their finest ground
+    is lower than the layer has it, and a rock or a point by itself."""
+    from freesail.world.chart import load_chart
+    from freesail.world.regimes import tide_span
+    from freesail.world.tide import load_tide
+
+    chart, tide = load_chart("channel-west"), load_tide()
+    layer, n = V._layer(chart, "2"), V.BLOCK
+    level = V._level_of(chart, layer.step_sec)
+    covered, alone, lower = [], 0, 0
+    for br, bc in BLOCKS:
+        wide = (br * n - 1, (br + 1) * n + 1, bc * n - 1, (bc + 1) * n + 1)
+        held = np.asarray(layer.window(*wide), dtype=np.float32)
+        finest = V._highest_within(chart, level, *wide)
+        # the block's own cells and the row beside them on each side: whole under the tide, or by
+        # the middle; the land that stands is all the rest that the layer holds
+        whole, middle = np.zeros(held.shape, dtype=bool), np.zeros(held.shape, dtype=bool)
+        for i, j in zip(*np.nonzero(np.isfinite(held) & np.isfinite(finest)), strict=True):
+            lat, lon = (br * n + i - 0.5) / 1200.0 - 90.0, (bc * n + j - 0.5) / 1200.0 - 180.0
+            _low, high = tide_span(tide, Position(lat, lon))
+            whole[i, j] = finest[i, j] < high
+            middle[i, j] = chart.elevation_at(Position(lat, lon)) < high
+        stands = np.isfinite(held) & ~whole & ~middle
+        beside = np.zeros((n, n), dtype=bool)
+        for a in range(3):
+            for b in range(3):
+                beside |= stands[a : a + n, b : b + n]
+        inner = (slice(1, -1), slice(1, -1))
+        covers = whole[inner] | (middle[inner] & beside)
+        heights, land, _built = V._read_block(chart, "2", br, bc)
+        assert land[np.isfinite(held[inner])].all()
+        assert np.array_equal(heights, np.where(covers, np.nan, held[inner]), equal_nan=True)
+        covered.append(int(covers.sum()))
+        alone += int((middle & ~whole)[inner][~covers].sum())
+        lower += int((finest < held)[inner][~covers].sum())
+    assert all(covered) and alone and lower > 1000, (covered, alone, lower)
+
+
+def test_what_covers_does_not_hang_on_where_a_blocks_edges_fall():
+    """The land beside a cell is read over its block's edge: a block laid anywhere about the Truro
+    river finds the same cells over ground that covers as the four it lies across."""
+    from freesail.world.chart import load_chart
+
+    chart, n = load_chart("channel-west"), V.BLOCK
+    layer = V._layer(chart, "2")
+    level = V._level_of(chart, layer.step_sec)
+    r0, c0 = 1313 * n, 1639 * n
+    four = [[V._covers(chart, level, layer, r0 + a, c0 + b) for b in (0, n)] for a in (0, n)]
+    whole = np.block(four)
+    for k in range(4, n, 8):
+        laid = V._covers(chart, level, layer, r0 + k, c0 + k)
+        assert laid.any() and np.array_equal(laid, whole[k : k + n, k : k + n]), k
 
 
 def _chart_of_its_own(region: str, manifest: dict):

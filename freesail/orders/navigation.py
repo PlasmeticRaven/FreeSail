@@ -2218,6 +2218,12 @@ def execute(ship: Any, order: Order) -> Result:
         sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
         sails = [s for s in lookout.sightings if s.seen_as == "sail"]
         if sighting is None:
+            # never a ship of ours, whom the order by her name refuses (the lead's nudge 408)
+            sails = [s for s in sails if not lookout.surely_ours(world, lookout._vessel(world, s))]
+            if not sails:
+                raise OrderError(
+                    "There is no stranger in sight to chase: name the sail to chase her."
+                )
             # the chase in hand is kept while she is in sight and a stranger (a second sail
             # nearer does not take the helm from her); else the nearest stranger; else the
             # nearest sail. Package 45c: a sail spoken, or whose colours are made out for
