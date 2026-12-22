@@ -574,8 +574,6 @@ OFFING_NM = 3.0
 DANGER_BERTH_NM = 1.0
 # A planner's search stops after this many headlands have been cleared on one leg.
 PLANNER_ROUNDS = 6
-# his note that a way named was given up, she having arrived, kept so that he says it once
-WAY_GIVEN_UP = "way_given_up"
 # In port, by the captain's account: at anchor within this of the port's roads (the
 # port's own rule at the truth is `ports.IN_PORT_NM`, two miles; the same figure).
 IN_PORT_NM = 2.0
@@ -1426,9 +1424,7 @@ class Planner:
     anchorage. A ship bound for a port and given no departure that has already arrived
     (`arrived`: within the anchorage's own ground, in water fit for her where she lies)
     is planned the anchorage alone, and comes to an anchor where she lies rather than go
-    to sea to come in (fault 135, as the lead ruled it on 18 December). Where the intent
-    names a way (`via`), a far ship that has arrived is laid it all the same; the game's
-    captain of a ship at full detail gives it up and says so (`way_kept`). A place that is
+    to sea to come in (fault 135, as the lead ruled it on 18 December). A place that is
     no port is a mark shaped for and reached."""
 
     def __init__(self, world: Any) -> None:
@@ -1662,13 +1658,7 @@ class Planner:
         start: Position,
         departing: str = "",
         figures: BerthFigures | None = None,
-        way_kept: bool = True,
     ) -> list[Leg]:
-        """The plan of an intent from `start`. `way_kept`: whether a way named (`via`) is laid
-        for a ship that has arrived where she lies. A far ship is laid it, and sails it. The
-        game's captain of a ship at full detail is not: her book brings her to an anchor in the
-        road whatever leg is in hand, and with the wind southerly the plan round the mark put
-        a schooner ashore in Carrick Road (carried fault 191); he says that he gives it up."""
         legs: list[Leg] = []
         self.found_arrived = False
         port_from = self._port(departing) if departing else None
@@ -1688,12 +1678,7 @@ class Planner:
                 legs.append(Leg(plain_position(mark), mark, "station", intent.radius_nm))
             return legs
         port_to = self._port(intent.destination)
-        if (
-            port_to is not None
-            and port_from is None
-            and not (intent.via and way_kept)
-            and self.arrived(port_to, start, figures)
-        ):
+        if port_to is not None and port_from is None and self.arrived(port_to, start, figures):
             self.found_arrived = True
             return [self._anchorage_leg(port_to)]
         if port_to is not None:
@@ -4630,7 +4615,7 @@ class Captain(Judgement):
         planner = Planner(self.world)
         figures = self._berth_figures()
         try:
-            self.legs = planner.legs_for(self.intent, start, departing, figures, way_kept=False)
+            self.legs = planner.legs_for(self.intent, start, departing, figures)
         except ValueError as e:
             # a mark of the way the chart has not got (package 45): said once, no plan
             self.world.record(
@@ -4650,17 +4635,6 @@ class Captain(Judgement):
             data={"legs": [lg.to_dict() for lg in self.legs]},
         )
         self._reload_leg_book()
-        if planner.found_arrived and self.intent.via and not self._business.get(WAY_GIVEN_UP):
-            self._business[WAY_GIVEN_UP] = True
-            way, port = " and ".join(self.intent.via), planner._port(self.intent.destination)
-            self.world.record(
-                Severity.NOTABLE,
-                "captain.plan",
-                f"{self.name} gives up the way by {way}: the ship is come to {port.name} "
-                "already, and comes to an anchor where she is.",
-                actor=actor_for(self.state or "on passage"),
-                data={"given_up": list(self.intent.via)},
-            )
         return planner.found_arrived and bool(self.legs)
 
     def _berth_figures(self) -> BerthFigures | None:
