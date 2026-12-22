@@ -257,7 +257,9 @@ def body(h: Harbour, entry: dict[str, Any], sea: np.ndarray) -> np.ndarray:
     mark's point itself, where the ground opened by 45 m stands a metre over the tide: the
     castle's own site, which the chart holds at half a metre. Low land is never reached
     from the water, so a body does not run along the next shore (the Garrison's did, through
-    Hugh Town to Peninnis, before this rule), and land joins no second body of water."""
+    Hugh Town to Peninnis, before this rule), and land joins no second body of water. On the
+    3-second grid the disk of 45 m is less than a cell and opens nothing: a roof or a wood there
+    would be taken for ground. It serves for an islet, and would not for a town's shore."""
     over = np.nan_to_num(h.ground - h.top, nan=-50.0)
     wet = h.water & (over >= BODY_OVER_TIDE_M) & ~sea
     low = np.isfinite(h.el) & ~h.water & (h.el <= h.top) & ~sea

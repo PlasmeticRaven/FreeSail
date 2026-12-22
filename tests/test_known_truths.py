@@ -4526,7 +4526,10 @@ GATE_5C_MERCHANT_DIGEST = (
     # at 100616 as before: was 736dbf45778377b4
     # package 147, step 2b-ii (Pendennis castle, GATE_5C_MERCHANT_LINES's): 856 lines out and
     # 866 in: was eb835123abc310cb
-    "97224d7b8acd470c"
+    # package 147, the small hash after 2b-ii (Brest's pilot told a ship of the line that the
+    # Penfeld is her berth, where she takes the ground): words alone, his, one line as he comes
+    # aboard at 96540; the other 3,154 lines, every tick and her end the same: was 97224d7b8acd470c
+    "8fa9ba5534f763b9"
 )
 
 
@@ -5063,7 +5066,9 @@ GATE_6A_INTENT_DIGEST = (
     # package 147, step 2b-ii (Pendennis castle at its own keep): one line's words, the fix of
     # 19920, "Pendennis castle NNW" for "NW by N"; her end the same to the bit: was
     # 094193e883b0482b
-    "944a928976c75462"
+    # package 147, the small hash after 2b-ii: Brest's pilot's words as he comes aboard at 108480,
+    # as GATE_5C_MERCHANT_DIGEST's; the other 2,101 lines the same: was 944a928976c75462
+    "94952e892fe6c361"
 )
 
 
@@ -5346,7 +5351,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's: was e08023b637e9a610
     # package 147, step 2b-ii: the merchant passage's new line, as GATE_5C_MERCHANT_DIGEST's: was
     # 980527cb4bac10ae
-    "927502dd72912c64"
+    # package 147, the small hash after 2b-ii: Brest's pilot's words at 96540, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 3,166 lines the same: was 927502dd72912c64
+    "0185d22726bde859"
 )
 
 

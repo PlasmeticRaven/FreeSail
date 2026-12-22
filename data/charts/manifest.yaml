@@ -7,7 +7,7 @@
 format: 1
 built: '2026-12-22'
 tool: tools/build_charts.py
-build_hash: cb661f14c5826292
+build_hash: 829adddc73520b44
 levels:
   '0':
     cell_sec: 150.0
@@ -427,8 +427,8 @@ regions:
         south_sec: 179808
         west_sec: -15168
         min_depth_m: -9.6
-        bytes: 179087
-        sha256: 96a29845c2e948a3154762d9a95fcdd2dd959865bcab593990935bf84a050c1e
+        bytes: 179083
+        sha256: cdcfbac7915d322e75f9da930b8a49b153169f60286a459614e74d9535f375d0
       - name: 179808_-13632
         south_sec: 179808
         west_sec: -13632
@@ -776,9 +776,9 @@ regions:
         south_sec: 181088
         west_sec: -14912
         min_depth_m: -10.4
-        bytes: 80747
+        bytes: 80719
         harbour: plymouth-cawsand
-        sha256: 75f0e40d579d9e0d0a686b777a96733a7cf2724af8ba7e7dbfd1d1c18bf23920
+        sha256: f828363468610ecaa4b47f5ae18bfca80b018f6f5cd4c226187a43f7c70eb1ed
       - name: 181088_-14656
         south_sec: 181088
         west_sec: -14656
