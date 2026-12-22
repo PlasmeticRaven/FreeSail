@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 15:17 UTC (the door's tip is f97de2bc: run its own tests on the owner's machine by the builder's one line, then your rehearsal with your stand-in; THIS IS NOT THE GO NOTE, start no real seat.) Nudge number: 391.
+Latest note: 2026-12-22, 15:35 UTC (your two results on f97de2bc are with the door's builder; the failing test is to be mended; the GO is not yet and will be for a new hash, which I send.) Nudge number: 392.
