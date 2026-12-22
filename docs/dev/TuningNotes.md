@@ -47966,6 +47966,56 @@ No figure of the game is in it. `freesail/settings.py`, the harbour's settings p
   written over with no copy; the copy over an older one; the door keeping it without being told
   to; the page asking for that at once; the second button never shown.
 
+### The clock's guard on nudge 370, and the sun's test (2026-12-22)
+
+**No pin moved.** The guard is read only where a tick has raised, or a replay has.
+
+**What a stopped game's save keeps of the broken second.** The save of a game stopped at a second
+was laid beside the save of the same game a second earlier, figure by figure, over 430 ticks of the
+first action with the watcher standing down at tick 390, each second broken after it had written
+all it writes. What differs, and nothing else:
+
+| In the save | When |
+|---|---|
+| `standing_orders` | an order fired in the second, or a book was read or put by in it |
+| `agents[].last_sample_tick` | a station sampled in it |
+| `agents[].state`, `agents[].state_words` | a station left in it |
+
+The list is `fault.OF_THE_BROKEN_SECOND`, and
+`test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it` fails on a figure
+that is not in it, and on one in it that no longer differs. The last two rows were on nobody's
+list before the test found them: a station that left inside the broken second is at its station
+again when the save is loaded. A load makes the others again from the record.
+
+**Planted, each caught:** the list, 3; a load that meets a fault, 6; the drivers (an exit in the
+clock's thread, a fault said once, the window told last, a capital on `Save`), 11; the fault's
+file, 1.
+
+**The sun's test, mended in how it protects and not in what.**
+`test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served`
+(`tests/test_ship_gl_frame.py`) counted what a live page drew in four seconds, and so held the
+machine's speed as well as the view's.
+
+| What it protects | Old | New |
+|---|---|---|
+| held, every frame draws the same sun | the live page, held | the same |
+| running, no sun drawn past those served | every sun drawn within the last three served | the same |
+| the sun eases, and does not step | more suns drawn than served, by three or more | the page's clock turned by hand, a tenth of a second a frame: each of 39 steps on, and none more than a fifth of the way to the next sun served |
+| the page's own loop draws between snapshots | in two whole snapshots of the live run three frames or more each, and half the browser's frames over all | one snapshot stands, no other comes and the server answers nothing: over 30 of the browser's frames it draws in half or more |
+
+| Planted in `client/app.js` | Old | New |
+|---|---|---|
+| the sun stepped to each one served | caught | caught |
+| the sun in three steps a minute | **passed** | caught |
+| the sun eased past the one served | caught | caught |
+| the page's loop gone | caught, 3 drawings in 53 frames | caught, 2 in 30 |
+| the loop a frame every three seconds | caught, 2 or 3 in 57 | caught, 1 in 30 |
+
+With the loop sound it drew 31 times in 30 of the browser's frames. The coast's answers draw as
+well as the loop, so no ask is answered while the one snapshot stands. With twelve busy processes
+beside it on four cores the old test failed twice of twice, 6 suns drawn against 4 served and 2,
+the second reader's own figures; the new passed twice of twice.
+
 ### The sails' keys
 
 **The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
