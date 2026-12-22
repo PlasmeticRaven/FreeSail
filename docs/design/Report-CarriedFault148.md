@@ -316,3 +316,59 @@ Python 3.11.18. The trunk is as merged in 9aee58f5: it has moved since, and thes
 - Left out: both tiers whole, every other slow test, and the owner's saves.
 
 No reader has read this hash yet: it is for the lead's.
+
+## 11. The lead's reader on the third hash (22 December, 11:56)
+
+FAIL on one must, in code. It is no regression: the trunk goes wrong at the first load of the same game.
+
+- **The third must: load, save, update, load.** Another officer has the watch before a model is seated there. The game is loaded by this build, right, and saved again; and that save, loaded by its acts, gave the new officer's model the old one's journal, a private word in it. A replay makes every harness at its beginning, and the first thing each did was put down as its seating. The mend is the reader's, both parts: a harness made for a replay and not yet seated puts nothing down until it is seated (`acts.frame`), and has no journal of anybody's until then (`Harness.__init__`). Truth 7-997 w: the game loaded whole and to a tick, saved again, loaded in the three forms, and each of those saved and loaded a third time; and what the model reads back. It fails on the hash before.
+- **The first must's own guard** (`note_books._by_key`: a person's journal is not taken for a nobody's). Truth 7-997 x, by the reader's scene of two ships; it fails with the guard taken out.
+- **The station bound to nobody when its model is seated** (the reader's S1) is cured by the same mend.
+- **An older save whose transcript has been lost can still misplace the odd note, and says nothing** (S3): both men succeeded since, the note goes to the new officer. With whole transcripts it is right, and the reader found no ordinary way to lose one. It stands.
+- **A replay by this build has every model aboard from its first tick** (S4). Older than this package, and carried by the lead.
+- An empty journal still written in is looked at too (the reader's may), and a doubled word is out.
+
+**Carried fault 231, in play and with no save.** A watcher of nobody's stood down, its station given to Mr Pearce, whose own model writes in his journal; seated again, the watcher read Mr Pearce's private notes, and not its own. `read_journal` looked by the station's name. It reads what the harness writes in now (`agents/tools.py`). Truth 7-997 y.
+
+**What ran:** `Report-CarriedFault162.md` §6.
+
+## 12. The same reader, a fourth time (22 December, 13:49)
+
+FAIL on 7538b19e, one must; its last one stays mended through four saves and loads in a row.
+
+**The mend of fault 231 turned it round for a named officer's station.** Mr Pearce's model stood down, the watch given to Mr Pascoe, Mr Pearce made master with a model of his own, the officer's station seated again: Mr Pascoe's model wrote in Mr Pearce's journal (so on the trunk), and read there what Mr Pearce's model was writing as master (new with fault 231's mend); and the captain's word to Mr Pascoe was never passed (so on the trunk). A harness took its journal at its first seating and kept it.
+
+- **A station seated again takes the journal of whoever has it now** (`Harness._take_up_the_holders_journal`; the reader's mend A). A nobody's journal is the station's, and stays. After a load by the acts the same is done at its end.
+- **The handover note is the relief's,** by the lead's ruling. Where the station is another person's, his brief opens with the last note left at that station, that note and nothing else of the other's journal, once: "The last handover note left at this station, written by ... at ... for whoever takes it next". It is kept by the station (`_left_note`, among a station's journaled state) and not looked for in the former man's journal, which may end with a note he left at another station since.
+- **A checkpoint from before** has no note kept so. The one its last holder left in leaving is found by the time he left; where he left none, none is given.
+- **Truth 7-997 z:** the reader's scene in play, and saved before the new man is seated and after, loaded by the checkpoint and in the three forms: the same journals and the same note handed on. It fails on the code of before. And a truth for the plant nothing caught: a harness made for a replay has nobody's journal till it is seated.
+
+**A player's seat** is made anew each time it is taken, with the journal of who has the station then. Read, not tried.
+
+## 13. The same reader, a fifth time (22 December, 15:15)
+
+FAIL on 914d03eb, two musts on two kinds of load; in play the fourth is mended and the new words pass. Both are taken by the reader's mend, which it tried on eight random games, each loaded after every step in three ways: 24 the same as play.
+
+- **A game the trunk saved, loaded from its checkpoint** (M5). Its journals were never told whose they are, and passed for a nobody's. The game's own list of persons' journals is asked now, and not the journal. Tried besides on a checkpoint written by the trunk's own code at this day's head: Mr Pascoe writes in his own journal, and has Mr Pearce's note.
+- **A game saved while a handed-on station stands empty, loaded by its acts** (M6). The station keeps the key of the journal it took up (`_writes_in`, among its journaled state), and a load gives it back, held or not. What is done at the end of a load by the acts stays, for saves made before.
+- **The note is the relief's for the whole seating** (the lead's ruling on S1): a model that takes over a loaded game has it in its new conversation. It is gone when he leaves the station, and when he leaves a note of his own, which is the last then.
+- **Three truths more under 7-997 z:** a game with a trunk's journals; the station handed on and empty at the save, by the checkpoint and the three forms; and the model that takes over, in the truth there was. Each fails on the code of before.
+- **It stands,** as on the trunk: "The last handover note in this station's journal" is the last of the *person's* journal. An officer who leaves the watch, leaves a note as master, and has the watch again with nobody between, is given his own note as master.
+
+## 14. The same reader, a sixth time (22 December, 17:19)
+
+FAIL on 940e8848, one must, the rest of M5; what was said of that commit held, and both its additions pass.
+
+- **A game the trunk saved with a handed-on station held** (M7). Loaded from its checkpoint, Mr Pascoe's model wrote on in Mr Pearce's journal, for it is never seated again; by its acts the same save was right. The load gives each held station that writes in one of the persons' journals the journal of whoever has it now (`Harness.write_in_the_holders_journal`, from `read_checkpoint`), and the station keeps its key, so that a later save with the station empty comes back right by its acts. What was written before the save stays where it is. In this build a held station cannot be given to another person, so only an older build's game is touched. Tried on a save written by the trunk's own code, before and after.
+- **Two truths more under 7-997 z:** that game, and the officer's own note taking the place of the one handed on (the reader's plant p5, which nothing caught). Each fails with its line taken out.
+- **Left, by the lead's ruling:** a save by 914d03eb or 9fcdec1e with a handed-on station empty, loaded by its acts, goes back to the first man's journal (neither hash was ever named, so it is counted as no player's save); and a journal given back by a load is not told whose it is until it is next asked for, which matters only with two people of one name.
+
+## 15. The same reader, a seventh time (22 December, 18:33)
+
+FAIL on a20cf098, one narrow must; M7 is mended on the reader's own trunk game, its eight random games are 24 of 24 equal to play, and both new tests hold what they say.
+
+- **The key kept at the load was thrown away where the new officer had no journal yet** (M8). A trunk game loaded from its checkpoint, the watch stood down, saved, and loaded by its acts: the empty watch went back to Mr Pearce's journal. The replay looked for Mr Pascoe's, found none begun, and passed on; the key is told once. The truth had not seen it, since the captain's word in its scene had begun that journal. The mend is the reader's: the journal is begun there (`acts.give`, by `note_books.journal_by_key`). **What else that changes:** a journal is begun empty a little before its first note, as in play; and it is not told whose it is until it is next asked for, as with every journal a note begins. The truth has both cases, with the captain's word and without, and the second fails without the lines. Tried besides on a save written by the trunk's own code, before and after.
+- **A rank could pass a held station to another** (S1). A ship's file binds some stations by rank, to the first of her people who has it. `person: "Mr Pearce" comes aboard as second lieutenant` was done with a model at the second officer's station, which was then Mr Pearce's, with Mr Pascoe's model at it; and the load moved it to his journal. The order is refused now, as it is by the station's name: "the second officer's station is held by a model, and goes with that rank: nobody binds another person to a station a model or the player holds" (`orders._held_station_a_rank_passes`).
+  - **Refused:** a rank for a person nobody holds, who stands earlier in the list than the man at a held station that goes with it, on any ship.
+  - **Not refused:** the same rank for one who stands later; a rank no held station goes with; a held station's rank where nobody has it; and any of them where nobody holds the station. The player at the prompt is not counted, and a rank given over his head is as before.
+  - A game of before that did it, replayed, has it refused, as with any rule changed since.

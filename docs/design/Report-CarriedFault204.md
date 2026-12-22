@@ -92,3 +92,44 @@ Python 3.11.18.
 **Carried fault 223: a station's own save never loaded from its checkpoint.** When a model stands down, or a door saves for it, the saver is given the harness's `world`, which is its hull. The checkpoint was of what it was given; read back, the World was built before the hull had one, and the game was replayed from its start. It was so at all four doors that save for a station (the runner, a seat at the desk, the desk by itself, the console's watcher), and aboard any ship. The saving now takes the World of whatever it is given (`save_and_say`, `write_checkpoint`). Truth 7-998, `tests/test_station_saves.py`: each door, aboard the frigate and aboard the brig, a station stood down; the save loads from its checkpoint and is the game sailed on, second by second for five minutes, both hulls. All eight fail on the code of before.
 
 **What ran on the tip that holds all of this, 2c508488:** 2,036 tests passed with 2 expected failures, and 114 known truths with 1; the files and what was left out are in `Report-CarriedFault162.md` §5. No reader has read this section's changes yet.
+
+## 8. The checkpoint's reader, a second time (22 December, 11:56)
+
+PASS WITH FINDINGS, no must.
+
+**The fifth road: a saved expression is evaluated.** A work in hand is kept with the read trees of its conditions and of what its steps set. By one from elsewhere a walk could begin at whatever the work was given and read, or set, whatever the game holds. Now what an expression may read and set is said, and nothing else is (`expr.of_a_ship`): nothing, a mapping, a plain value, or an instance of a class of `freesail.ship`. A hidden name is refused of any.
+
+- **More than the reader's one line:** a step's gradual change (`ramp`) read and set an attribute by the language's own `getattr` and `setattr`, past both the evaluator and `_assign`, a hidden name too. The same check stands at both. And a ramp that cannot be applied ends its work, said, where it would have stopped the tick.
+- **The first form of the rule said what was refused, and let a class by:** by one from elsewhere a figure of the World's class was changed for every game after it in the program (the reader's M3). A stand-in in `tests/test_evolutions.py` is a kind of a ship's part now; what that test asserts is as it was.
+- **A crafted step spoils its own work alone:** whatever error its reading or its applying raises ends the work, said, and the second goes on (the reader's S2).
+- **The sweep:** every evolution of steps on every part of every ship's file, both sides, 24 ships and 46 evolutions, 2,476,176 expressions: none refused.
+- **The game's own files lose nothing:** their 116 evolutions hold 192 such reads, all of a sail, a yard, a spar, a line, the ship's motion or the work's own `params`.
+- `tests/test_slots.py`, twenty-six more: by a condition, a line, what is set and what is changed gradually, each from the World, a class, a class of a ship's, a module and a function; and six crafted steps. The walks are harmless.
+
+**An error that carries more than its words is asked for by name.** By its kind an error is left off only where neither it nor any of the game's errors it is a kind of has a field or a method of its own. Seven carry more, each ruled off by name. Two more cases of truth 7-999.
+
+**OldNotes** has its own reason: made for one replay, and on no World at any time.
+
+**A station's save told another ship's digest,** and was named by her seed (S4). The desk's two savers and the console's watcher take the game's own.
+
+**And worse, found in looking at it: fault 223 was not wholly mended.** A station on a second ship that stands down in its own turn, and not by a door, acts within her tick, with her the ship the World reads. The checkpoint was then kept with her log's digest for the game's, and refused at the load: replayed from the beginning again. Every save is made now with the followed ship current (`hulls.at_rest`); and see §9.
+
+What ran: `Report-CarriedFault162.md` §6.
+
+## 9. The same reader, a third time (22 December, 13:28)
+
+FAIL on 7538b19e, three musts. The third is in §8 above.
+
+**A station stood down and saved could not be taken again after a load** (M1). The save is made while the reply that stands it down is being taken; the checkpoint kept the mark of that, and the next model was asked for nothing, ever. No reply is in hand after a load: the marks are cleared there, so older checkpoints are mended by it too. Truth 7-998: stood down in its own turn, and by a door between two ticks; saved, loaded, taken again, and asked as often as the game never saved.
+
+**A save made in the middle of the World's second loaded as another game** (M2). A second ship's tick runs within the followed ship's, and what the followed ship had still to do in that second was not in the checkpoint: at eleven o'clock the six bells, and the heave of the log. By the lead's ruling such a save has no checkpoint now, and its replay is the game played.
+
+- **What a player loses:** the quick load of a save that a station made in its own turn. The door says: "It was made in the middle of a second and has no checkpoint, so it will be slower to load."
+- **But a game this build would not replay unasked keeps its checkpoint,** a second short, for it has no other road. It is marked so in its header, and the player is told at the save and at the load: "It was made in the middle of a second. What the other ships had still to do in that second (a bell, a heave of the log, a standing order due then) is not in it, and the game loaded goes on without it." (The reader's words, from its fourth verdict, 14:28: the first form said neither what is lost nor anything at the load.) A test: the reader's case, on the kept save of package 37d. The mend at the cause, the save put off to the second's end, is carried fault 236.
+- **Found in testing it: the replay was called another game's.** The save counted the followed ship's log at half a second, and the replay finishes the second. A save made so holds each log to the lines it has, by a mark at the last, and not to its end (`world.log_checks`).
+- **The digest a door tells for such a save** is the log's at half a second, and the replay prints another where the second had more to write. It stands, for carried fault 236.
+- Truth 7-998: a station aboard either ship, either followed, stood down at eleven: line for line the game played, half an hour on, both ships, the bells struck, and no word of a parting.
+
+**The file's name** has the game's seed whichever ship is followed (S3). **Not taken:** a checkpoint from before the digest, beside another game's save, where the followed second ship's log is the same in both (S1); after the cut, by the lead's word.
+
+**The reader's fourth verdict** (14:28), on dbb53271: PASS WITH FINDINGS, the three musts mended and one left, at that exception, mended above. It carried the save on the hour to two in the afternoon, both ways about: every line, both digests and both ships' places the same by replay. Four checkpoints written before are cured on loading. The loader's check passes no parting as the game played; what the save could not know, it says is not checked. No true evolution reads a list or a tuple by a dot, the tests' own rigs among them. Taken after it: two more errors a crafted step may raise (a figure without end, a tree cut short) end its own work and not the second.
