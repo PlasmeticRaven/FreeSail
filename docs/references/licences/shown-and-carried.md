@@ -34,8 +34,8 @@ Copernicus licence gives no right to a logo, and none is used).
 **The period charts and pilots** most of the features and patches are transcribed from are a source
 of their own in the manifest (`period_charts_and_pilots`), out of copyright by their age
 (`period-works.md`), and named in the attribution's last sentences, which name too the present-day
-pages that some of the features rest on, and say that those pages' terms have not yet been gone
-through. Their scans are not
+pages that some of the features rest on, and say which of them grant no such use
+(`present-day-pages.md`). Their scans are not
 distributed, and the facts read from them are not licensed matter (`docs/references/Charts.md`:
 "the image is licensed; the facts on it are not"). So each source named in the manifest has
 its licence named there, and a test checks it of each.
@@ -44,9 +44,38 @@ its licence named there, and a test checks it of each.
 gauges, and the datum of the chart's patch of the bay of Cadiz, are read from Puertos del Estado's
 REDMAR reports, whose terms restrict their reuse (`puertos-del-estado.md`), and other figures of
 the tides are from works the repository names where it uses them. The four present-day pages that
-some of the chart's features rest on have no entry of their own (`period-works.md`), and the
+some of the chart's features rest on have no entry of their own (`present-day-pages.md`), and the
 weather's two sources are no part of the chart, so not in its manifest. The credits tab and the
 download's notice say so, and name the weather's two themselves.
+
+## The one list: every source whose terms do not grant the use, or are unclear
+
+**The owner's ruling** (22 December 2026; `docs/gates/README.md`, point 7): FreeSail is free and a
+hobby project; these sources are cited and kept, and **they are to be resolved if the game is ever
+sold**. This is the list for that day. It covers the chart, the tides, the weather, the ports and the
+fishing grounds. The words of each one's terms are in `present-day-pages.md`, but where another note
+is named. A test (`tests/test_credits.py`) holds the features and the streams named here against the
+data's own files.
+
+| Source | Its terms | What rests on it |
+|---|---|---|
+| **Trinity House** | Do not grant it | 21 features. `channel-mid`: `berry-head`, `portland-high-light`, `portland-low-light`, `portland-bill-light`, `durlston-head`, `anvil-point-light`, `needles-cliff-light`, `needles-light`, `hurst-light`, `st-catherines-point`, `st-catherines-oratory`, `casquets-lights`. `channel-west`: `lizard-lights`, `st-anthony-light`, `eddystone`, `longships-light`, `wolf-rock`, `wolf-rock-light`, `st-agnes-light`, `bishop-rock-light`, `round-island-scilly` |
+| **The Lighthouse Directory** | Do not grant it | 9 features. `biscay-south`: `cordouan-light`, `igueldo-light`, `machichaco-light-1852`, `cabo-mayor-light-1839`, `penas-light-1852`, `estaca-light-1850`, `hercules-light`, `vilano-light-1854`, `finisterre-light-1853` |
+| **The Maritime Archaeology Trust** | No leave found | 3 features. `channel-east`: `nab-light`, `owers-light`, `north-goodwin-light` |
+| **eOceanic** | Do not grant it | 7 streams in `data/tides/streams.yaml`: `falmouth-entrance`, `the-manacles`, `falmouth-approaches`, `the-lizard`, `start-point`, `scilly-and-lands-end`, `scilly`. The mean sea levels of three gauges in `data/tides/constituents.yaml`: St Mary's, Newlyn (from Falmouth's) and Devonport (from Plymouth's) |
+| **visitMyHarbour** | Do not grant it | 1 stream: `carrick-road` |
+| **bateaux.com** | Do not grant it | 2 streams: `chenal-du-four`, `the-goulet` |
+| **Ifremer** | Do not grant it | Part of 1 stream, its neaps: `the-fromveur` |
+| **Figaro Nautisme** | Not read; Le Figaro's do not grant it | Part of 1 stream, its springs: `the-fromveur` |
+| **The Government of Jersey** | Not read | St Helier's mean sea level in `data/tides/constituents.yaml`, marked UNVERIFIED there |
+| **The Musée de la Pêche, Concarneau** | None found | The sardine fishing of south Brittany, in `data/fishing/biscay-north.yaml` and `data/fishing/channel-west.yaml` |
+| **Puertos del Estado** | Restrict reuse (`puertos-del-estado.md`) | The mean sea levels of most of the Spanish gauges, and the datum of the chart's patch of the bay of Cadiz. The credits say these are to be replaced wherever that can be done |
+| **Météo-France's sheet for Ouessant-Stiff** | Two texts that contradict each other (`meteo-france-fiches.md`) | The days of gusts at Ushant, in `data/weather/climatology.yaml` |
+| **EPSG's record 10393** | Allow it, but not "for profit" | The Portuguese chart datum below the Cascais datum: one gauge in `data/tides/constituents.yaml`, `data/ports/lisbon.yaml` and `data/ports/setubal.yaml` |
+| **The Armorique park's report** | Allow a quotation; not clear that they cover the report | 1 stream: `rade-de-brest` |
+
+**Two features rest on no source that can be named,** but on what the files call the modern chart:
+`padstow` and `le-four-light` (`period-works.md`).
 
 **CC BY 4.0's items "if supplied"** (section 3(a)(1)(A)): the licensee retains, where the
 licensor supplied them with the material, (i) the creator's identification and the attribution

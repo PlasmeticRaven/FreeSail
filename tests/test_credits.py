@@ -288,8 +288,8 @@ def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, 
     tab = " ".join(credits.split()) + " " + manifest["attribution"]
     # and neither says the sources are open: one body's terms restrict reuse (nudge 324)
     assert "open sources" not in tab
-    # that every source has its licence named is said with what has none
-    assert "features rest on have no licence noted there yet." in tab
+    # that every source has its licence named is said with what grants no use
+    assert "one list of every source whose terms don't grant the use, or aren't clear." in tab
     for name, sources in CREDITED.items():
         for source, words in sources.items():
             assert [w for w in words if w not in tab] == [], (name, source)
@@ -298,7 +298,7 @@ def test_a_data_file_whose_source_asks_for_a_credit_has_it_on_the_tab(manifest, 
     bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
     notice = " ".join((tmp_path / "LICENCES.txt").read_text(encoding="utf-8").split())
     assert [w for w in WIND + GUSTS if w not in notice] == []
-    assert "their terms have not yet been gone through, and none is noted there." in notice
+    assert "every source whose terms do not grant the use, or are not clear" in notice
 
 
 @pytest.mark.parametrize(
@@ -360,7 +360,7 @@ def test_the_two_texts_on_meteo_frances_sheet_are_kept_and_neither_is_left_out()
 # feature's file has for each
 PAGES = {
     "Wikipedia's": r"encyclopa?edia|wikipedia",
-    "Trinity House's": r"Trinity House, '|\(Trinity House\)",
+    "Trinity House's": r"(?<!Corporation of )Trinity House",
     "the Lighthouse Directory's": r"Lighthouse Directory",
     "the Maritime Archaeology Trust's": r"Maritime Archaeology Trust",
 }
@@ -378,19 +378,30 @@ def test_the_tab_says_which_present_day_pages_the_features_rest_on(manifest):
     for page, pattern in PAGES.items():
         assert bool(re.search(pattern, cited)) == (page in words), page
     assert "most of them from the period charts and pilots" in words
-    assert "Their terms have not yet been gone through." in words
+    assert GRANT_NOTHING in words
     # the licence's note quotes the clause as it is shown
     note = (LICENCES / "period-works.md").read_text(encoding="utf-8")
     assert words in " ".join(note.split())
 
 
+# what the clause says of the pages whose terms don't grant the use (the owner's ruling of 22
+# December 2026, the lead's nudge 355): what is so, and no promise that they will be replaced
+GRANT_NOTHING = (
+    "do not grant such use: only single facts were taken from them, such as the year a light was "
+    "lit, its height or its position. The game is free and not sold, and the use of them is to be "
+    "resolved if it ever is."
+)
 # where the features' positions are from, at the clause's end (the lead's nudge 333): what is
 # said of them, and the words of the files' heads that make it so
 PLACES = (
     " Many of the features' positions and heights were first set from present-day knowledge of the "
     "coast, which the files call the modern chart or map; other positions are from Wikipedia's "
     "coordinates or from the period works' own bearings, distances and tables. The positions were "
-    "checked against this chart's own coast and soundings; no modern chart is distributed here."
+    "checked against this chart's own coast and soundings, but for a few whose entries say they "
+    "were not. A place that missed its land or its water was moved, mostly by one stated rule, or "
+    "kept where its sources put it, as some islets, rocks and shoals were that those soundings do "
+    "not show; its entry says which. Some heights are judged from this chart's own land. No modern "
+    "chart is distributed here."
 )
 FIRST_PLACED = {
     "the modern chart": r"modern chart",
@@ -408,7 +419,7 @@ def test_the_tab_says_where_the_features_positions_are_from_as_every_files_head_
     positions were checked against the chart, and that they were first placed from something the
     clause names."""
     clause = manifest["sources"]["period_charts_and_pilots"]["attribution"]
-    assert clause.endswith("Their terms have not yet been gone through." + PLACES)
+    assert clause.endswith(GRANT_NOTHING + PLACES)
     assert PLACES in manifest["attribution"]
     heads = {}
     for p in sorted((ROOT / "data" / "charts" / "features").glob("*.yaml")):
@@ -428,6 +439,118 @@ def test_the_tab_says_where_the_features_positions_are_from_as_every_files_head_
     assert unsaid == UNSAID
     for what, pattern in FIRST_PLACED.items():
         assert any(re.search(pattern, head) for head in heads.values()), what
+
+
+def test_what_the_tab_says_of_the_check_is_so_by_the_entries_own_words():
+    """The clause's sentences on the check (the lead's nudges 339 and 352), each read from the
+    features' entries: a few not checked, the moved mostly within the rule, and some kept where
+    their sources put them. "Nearly always" and "a place that missed was moved" were nearly put
+    here, and neither was so."""
+    fixes, heads = {}, {}
+    for p in sorted((ROOT / "data" / "charts" / "features").glob("*.yaml")):
+        text = p.read_text(encoding="utf-8")
+        heads[p.stem] = re.sub(r"[\s#]+", " ", re.match(r"(?:#.*\n|\s*\n)*", text)[0])
+        for x in yaml.safe_load(text)["features"]:
+            fixes[p.stem, x["id"]] = str(x.get("fix", ""))
+    # a few whose entries say they were not checked: fewer than one in a hundred, and not none
+    unchecked = [k for k, fix in fixes.items() if "not checked against" in fix]
+    assert 0 < len(unchecked) < len(fixes) / 100, unchecked
+    # moved, mostly by the rule at the head of channel-west: 400 m to a shoal head, 800 m else
+    assert "moved by a stated rule" in heads["channel-west"]
+    moved = {k: fix for k, fix in fixes.items() if re.search(r"\bmoved\b", fix)}
+    farther = []
+    for k, fix in moved.items():
+        metres = [int(m.replace(",", "")) for m in re.findall(r"moved ([\d,]+) m\b", fix)]
+        if max(metres, default=0) > (400 if re.search(r"shoal|\bhead\b", fix) else 800):
+            farther.append(k)
+    assert 0 < len(farther) < len(moved) / 4, (len(farther), len(moved))
+    # kept where the sources put them, as the soundings do not show them
+    kept = [
+        k
+        for k, fix in fixes.items()
+        if k not in moved
+        and re.search(
+            r"left (?:at|where)|kept where|grid lacks|does not resolve|no shoal here", fix
+        )
+    ]
+    assert kept
+    # some heights judged from the chart's own land
+    assert [n for n, h in heads.items() if "the grid's own land about the mark" in h]
+
+
+# the one list's rows whose places the data's own files can be asked for: the feature or the
+# stream names the source in its entry
+LISTED = {
+    "Trinity House": PAGES["Trinity House's"],
+    "The Lighthouse Directory": PAGES["the Lighthouse Directory's"],
+    "The Maritime Archaeology Trust": PAGES["the Maritime Archaeology Trust's"],
+    "eOceanic": r"eoceanic",
+    "visitMyHarbour": r"visitmyharbour",
+    "bateaux.com": r"bateaux\.com",
+    "Ifremer": r"Ifremer",
+    "Figaro Nautisme": r"Figaro Nautisme",
+    "The Armorique park's report": r"Parc naturel régional d'Armorique",
+}
+
+
+def _strings(value) -> list[str]:
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, list):
+        return [s for v in value for s in _strings(v)]
+    return [value] if isinstance(value, str) else []
+
+
+def _the_list() -> dict[str, tuple[str, str]]:
+    """The one list: each source's terms, and what rests on it."""
+    text = (LICENCES / "shown-and-carried.md").read_text(encoding="utf-8")
+    table = text.split("## The one list:")[1]
+    rows = re.findall(r"^\| \*\*(.+?)\*\* \| (.+?) \| (.+) \|$", table, flags=re.M)
+    return {name: (terms, rests) for name, terms, rests in rows}
+
+
+def test_the_list_has_every_place_that_rests_on_a_source_whose_terms_do_not_grant_the_use():
+    """The owner means to resolve these if the game is ever sold, so that day's list is held
+    against the features' and the streams' own entries: a place added, or one left out, fails."""
+    entries = {}
+    for p in sorted((ROOT / "data" / "charts" / "features").glob("*.yaml")):
+        for x in yaml.safe_load(p.read_text(encoding="utf-8"))["features"]:
+            entries[x["id"]] = "\n".join(_strings(x))
+    streams = yaml.safe_load((ROOT / "data/tides/streams.yaml").read_text(encoding="utf-8"))
+    for x in streams["areas"]:
+        entries[x["id"]] = "\n".join(_strings(x))
+    rows = _the_list()
+    assert set(LISTED) < set(rows)
+    for name, pattern in LISTED.items():
+        rests = {x for x, words in entries.items() if re.search(pattern, words)}
+        listed = {x for x in re.findall(r"`([\w-]+)`", rows[name][1]) if x in entries}
+        assert rests and listed == rests, name
+
+
+def test_every_source_on_the_list_is_named_to_a_player_with_what_is_so_of_it(manifest, tmp_path):
+    """On the tab and in the download's notice, but for the two whose terms allow the use; each
+    has its terms kept in a note that goes with the download."""
+    page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
+    own = page.split('data-page="credits"')[1].split("</section>")[0]
+    own = " ".join(html.unescape(re.sub(r"<!--.*?-->|<[^>]+>", "", own, flags=re.S)).split())
+    bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
+    notice = " ".join((tmp_path / "LICENCES.txt").read_text(encoding="utf-8").split())
+    kept = (LICENCES / "present-day-pages.md").read_text(encoding="utf-8")
+    assert "docs/references/licences/present-day-pages.md" in bundle.game_files()
+    for name, (terms, _) in _the_list().items():
+        name = re.sub(r"^The |'s (?:sheet|record|report).*", "", name)
+        if not terms.startswith("Allow"):
+            for shown in (own, notice):
+                assert name in shown + " " + manifest["attribution"], name
+        # its terms: in the note this row names, or in the present-day pages' own
+        noted = re.search(r"`([\w-]+\.md)`", terms)
+        text = (LICENCES / noted[1]).read_text(encoding="utf-8") if noted else kept
+        assert name.replace("Armorique park", "Armorique") in text, name
+    for shown in (own, notice, manifest["attribution"]):
+        assert "ingle facts were taken from them" in shown
+        assert "The game is free and not sold, and the use of them is to be resolved" in shown
+    # the one promise of a replacement is the Spanish gauges' (the owner has asked for no other)
+    assert [x.count("to be replaced") for x in (own, notice, manifest["attribution"])] == [1, 1, 0]
 
 
 def test_no_licence_note_says_the_credits_are_unbuilt_or_that_the_manifest_has_every_source():
