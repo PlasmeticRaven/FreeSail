@@ -4207,12 +4207,12 @@ def would_bear_up(ship: Ship) -> bool:
     return not up or pays_off or ship.dyn.u > 0.0
 
 
-def scud_is_open(ship: Ship) -> bool:
-    """Whether `scud` would be taken from her and is worth it in this wind: it blows
-    `SCUD_NAMED_KN` or more, the order is not refused nor in hand, she is free of the ground and
-    her anchors and not lying to, and she does not run before it already."""
+def scud_is_open(ship: Ship, least_kn: float = SCUD_NAMED_KN) -> bool:
+    """Whether `scud` would be taken from her and is worth it in this wind: it blows `least_kn` or
+    more, the order is not refused nor in hand, she is free of the ground and her anchors and not
+    lying to, and she does not run before it already."""
     wind = ship.extra.get("true_wind_kn")
-    if not isinstance(wind, int | float) or wind < SCUD_NAMED_KN:
+    if not isinstance(wind, int | float) or wind < least_kn:
         return False
     if "hove_to" in ship.extra or ship.extra.get("aground"):
         return False
@@ -4240,10 +4240,13 @@ def scud_instead(ship: Ship) -> str:
     """The heave-to's refusal in a gale names what serves instead, as a rig of lateens' does
     (`LATEENS_WILL_NOT_LIE_TO`): "; 'scud' runs her before the wind instead"; where she would not
     bear up as she stands, what lets her first (`lets_her_pay_off`: the tartane under her main
-    lateen and her mizen, told `scud`, lay 65 degrees off going astern at its end); or ""."""
+    lateen and her mizen, told `scud`, lay 65 degrees off going astern at its end); or "". A ship of
+    lateens going astern is told it in any wind (the lead's nudge 306: from 20 kn she is not left
+    so with nothing said; the tartanes under the mizen alone in 22 and 28 were)."""
     if may_scud(ship):
         return "; 'scud' runs her before the wind instead"
-    out = lets_her_pay_off(ship) if scud_is_open(ship) else ""
+    astern = has_whole_lateen(ship) and ship.dyn.u < 0.0
+    out = lets_her_pay_off(ship) if scud_is_open(ship, 0.0 if astern else SCUD_NAMED_KN) else ""
     return f"; {out}" if out else ""
 
 
@@ -4349,12 +4352,15 @@ def lateen_wear_given_up(ship: Ship, off: float | None = None) -> str:
     this wind, and she lies as she is" wherever she had no headway, which of the probe's 213 was
     so in 35. With headway, and for every other ship, the words as before. A hull with no head
     yards to brace abox is told what lets her pay off (`lets_her_pay_off`): both xebecs, their fore
-    lateens in, were named `box her off`, which they are refused."""
-    if not all_lateen(ship) or ship.dyn.u >= units.knots_to_ms(1.5):
+    lateens in, were named `box her off`, which they are refused. So are the polacres, no
+    all-lateen hull, which were told "she would not come round" and nothing more, going astern."""
+    if not has_whole_lateen(ship) or ship.dyn.u >= units.knots_to_ms(1.5):
         return ""
-    if not head_and_after_yards(ship)[0]:
+    if not (all_lateen(ship) and head_and_after_yards(ship)[0]):
         out = lets_her_pay_off(ship)
-        return f", nor pay off; {out}" if out else ", nor pay off"
+        if out:
+            return f", nor pay off; {out}"
+        return ", nor pay off" if all_lateen(ship) else ""
     dyn = ship.dyn
     if off is None:
         world = _world_of(ship)

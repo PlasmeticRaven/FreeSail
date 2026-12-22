@@ -1018,6 +1018,40 @@ def test_a_boat_in_irons_under_her_one_lug_is_told_to_wear_and_it_fills_her():
     assert off > 50.0 and way > 1.0, (off, way)
 
 
+@pytest.mark.parametrize(
+    ("name", "kn", "taken", "order"),
+    [
+        ("tartane", 22.0, ("the topsail", "the jib", "the mainsail"), "heave to"),
+        ("polacre", 22.0, ("the jib", "the fore lateen"), "wear ship"),
+        ("polacre-of-war", 36.0, ("the jib", "the fore lateen"), "wear ship"),
+    ],
+    ids=["tartane", "polacre", "polacre-of-war"],
+)
+def test_a_lateen_ship_going_astern_is_told_what_serves(name, kn, taken, order):
+    """From 20 knots, under after sail alone and going astern, a lateen ship's refused `heave to`
+    and her wear given up name what serves, under a gale as in one (the lead's nudge 306). Old: "No
+    head sail is set to haul to windward, nor a topsail to lay aback." and "Could not wear: she
+    would not come round.", naming nothing."""
+    world = _after_sail_first(name, *(f"take in {sail}" for sail in taken), kn=kn)
+    world.run(300)
+    assert _off_and_way(world)[1] < 0.0
+    n0 = len(world.log.all())
+    text = world.submit(order).text
+    for _ in range(1200 if order == "wear ship" else 0):
+        world.tick()
+        failed = [e.text for e in world.log.all()[n0:] if e.kind == "evolution.failed"]
+        if failed:
+            text = failed[-1]
+            break
+    named = re.findall(r"'([^']+)'", text.partition("; ")[2])
+    assert named and named[-1] == "scud", text
+    for given in named:
+        assert world.submit(given).kind == "order.accepted", given
+        _worked(world)
+    world.run(700)
+    assert _off_and_way(world)[0] > 150.0, text
+
+
 @pytest.mark.parametrize("order", ["heave to", "lie a-try"])
 def test_the_xebec_under_after_sail_refused_is_told_what_lets_her_scud(order, tmp_path):
     """The xebec's shape in 36 knots, her fore lateen in: refused `heave to` or `lie a-try`, she is
