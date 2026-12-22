@@ -62,6 +62,7 @@ from __future__ import annotations
 
 import math
 import re
+import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -449,11 +450,16 @@ def test_the_primer_shows_enough_orders():
     assert TAUGHT_AS_NO_ORDER <= refused, "a line is listed that no chapter prints"
 
 
+# The wind the blocks are sailed in.
+WIND_KN = 15.0
 # An order's work is run to its end, or for an hour and a half of the ship's time: a
 # boarding or a chase has none in these waters.
 WORK_S = 5400
 # What the log calls work that was begun and let go: no work is in hand after it either.
 GIVEN_UP = {"evolution.belayed", "work.belayed"}
+# What it calls work that failed: an evolution's failure, and a tack that missed stays, the one
+# evolution whose failure has a kind of its own (`data/evolutions/tack.yaml`).
+FAILED = {"evolution.failed", "ship.fell_off"}
 
 
 def crewed_world(block: Block) -> World:
@@ -478,7 +484,7 @@ def crewed_world(block: Block) -> World:
             position=dict(PLACES[block.place]),
             region="channel-west",
             wind_from_deg=(heading + sign * off) % 360.0,
-            wind_speed_kn=15.0,
+            wind_speed_kn=WIND_KN,
             gustiness=0.0,
             variability=0.0,
             ship_heading_deg=heading,
@@ -578,7 +584,7 @@ def sail_block(block: Block) -> None:
             assert not refused, f"{where}: {text!r} was refused: {answer.text}"
             assert answer.text[0].isupper(), f"{where}: log line {answer.text!r}"
             worked = work_out(world)
-            failed = [e.text for e in world.log.all()[said:] if e.kind == "evolution.failed"]
+            failed = [e.text for e in world.log.all()[said:] if e.kind in FAILED]
             assert not failed, f"{where}: {text!r} was taken, and failed: {failed}"
             given_up = [e.text for e in world.log.all()[said:] if e.kind in GIVEN_UP]
             assert not given_up or text.startswith("belay"), (
@@ -643,6 +649,20 @@ def test_a_block_that_differs_from_the_ship_fails(ship: str, lines: list[str], w
         sail_block(block)
         return
     with pytest.raises(AssertionError, match=words):
+        sail_block(block)
+
+
+@pytest.mark.parametrize("wind_kn,misses", [(15.0, False), (34.0, True)])
+def test_a_tack_that_misses_stays_fails_its_block(monkeypatch, wind_kn: float, misses: bool):
+    """Begun at four knots under plain sail, the frigate goes about in fifteen knots of wind and
+    misses stays in thirty-four. The order is taken both times and its work comes to an end, and
+    a missed tack is no `evolution.failed`: the block passed (the reader of 5d615747)."""
+    monkeypatch.setattr(sys.modules[__name__], "WIND_KN", wind_kn)
+    block = Block("by hand", 0, False, "frigate", "plain-sail", "starboard", ["tack ship"])
+    if not misses:
+        sail_block(block)
+        return
+    with pytest.raises(AssertionError, match="was taken, and failed: .*she fell off"):
         sail_block(block)
 
 

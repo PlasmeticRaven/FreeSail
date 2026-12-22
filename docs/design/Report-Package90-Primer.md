@@ -207,3 +207,18 @@ thirteenth); and the schooner's block without `call all hands`, still red in her
 | `tests/test_known_truths.py`, the ones of the primer, the library, the chapters and the lessons | 6 passed |
 
 No pin moves.
+
+## 8. After the reader of 5d615747: a tack that misses stays (nudge 393)
+
+The reader passed `5d615747` with no must and one should. It is done here, in the test alone.
+
+- **What got by:** the blocks' test looked for `evolution.failed`, and a tack that misses stays is
+  logged as `ship.missed_stays` and `ship.fell_off`. So a block of `tack ship` that missed was green.
+- **What it does now:** `ship.fell_off` counts as a failure too. Of the evolutions in
+  `data/evolutions`, `tack.yaml` is the only one whose failure has a kind of its own.
+- **Held by** a small test: under plain sail the frigate goes about in 15 knots, and misses stays in 34.
+  Without the change it fails.
+- No line of the book misses stays: `tests/test_primer.py`, whole, 1,139 passed. Lint and format are
+  clean, and no pin moves.
+- The reader's may is left, as the lead has it: any line that begins with `belay` is let off the check
+  on work given up.
