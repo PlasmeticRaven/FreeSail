@@ -64,6 +64,14 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 135, step 1: the WebGL view's page on a game served (Chromium and the game, 7 s),
     # and the view's payload over the encounter and the Channel observed (11 to 14 s each)
     "test_ship_gl.py": frozenset({"gl_game"}),
+    # package 135, step 3: the same page for the frame's tests (its own, by the same file's code)
+    "test_ship_gl_frame.py": frozenset({"gl_game"}),
+    # package 135, step 4: the same page for the rounds' and night signals' tests
+    "test_ship_gl_rounds.py": frozenset({"gl_game"}),
+    # package 135, step 5: the same page for the flags' check and the cloth's switch
+    "test_ship_gl_cloth.py": frozenset({"gl_game"}),
+    # package 135, step 6: the encounter served, its sails in sight drawn by the page
+    "test_ship_gl_ships.py": frozenset({"gl_game"}),
     # package 135, the credits: the harbour served on Falmouth's world and opened in Chromium
     # (6 s to build), its tab's two tests on it
     "test_page_credits.py": frozenset({"charted"}),
@@ -161,6 +169,28 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_it_holds_again",
         "test_anchor.py::test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same",
         "test_anchor.py::test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do",
+        # package 135, step 9: the lugger at anchor in the stream at Roscoff (23 s, her world's
+        # making the most of it)
+        "test_coast_in_sight.py::test_at_anchor_in_a_stream_she_goes_nowhere_while_it_runs_by_her",
+        # package 135, step 9 (nudge 334): every ship's file drawn as another ship's and as her
+        # own, figure by figure (8 s; four of them in the fast tier beside it)
+        "test_ships_in_sight.py::"
+        "test_a_ship_is_drawn_from_what_is_served_of_her_as_from_her_whole_file[every]",
+        # package 135, step 9 (nudge 334): one game sailed twice, watched and not (14 s, two
+        # worlds of crewed ships made)
+        "test_window_and_never_a_hand.py::"
+        "test_a_game_watched_throughout_is_the_game_nobody_looks_at[encounter]",
+        # package 135, step 9 (carried fault 205): a crewed ship's part of a tick raises (10 s,
+        # her world's making the most of it)
+        "test_clock_fault.py::test_a_tick_that_raises_in_another_ships_part_holds_the_whole_game",
+        # an action of seven minutes twice over, a copy of the game broken and saved at each of
+        # some thirty of its seconds (14 s beside four other runs)
+        "test_clock_fault.py::"
+        "test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it",
+        # the captive's scenario as shipped, begun and run to her striking (11 s)
+        "test_clock_fault.py::"
+        "test_a_station_let_go_a_deck_passed_and_a_directors_sample_are_on_the_list"
+        "[her ship strikes]",
         # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
         # given in two seas alike but for the ships' names (42 s)
         "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",
@@ -235,6 +265,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
         "test_heights.py::test_truth_7_974_every_sample_of_channel_wests_ports_is_held_exactly_where_the_chart_has_land",
         "test_heights.py::test_truth_7_955b_on_channel_west_no_reader_but_the_heights_reads_the_layer",
+        # package 147, 2b-i: the marks' ground cell by cell, and the named heads with every
+        # region's spike bound
+        "test_heights.py::test_truth_7_1000_the_four_marks_stand_on_their_ground_and_the_trims_on_old_ground",
+        "test_heights.py::test_truth_7_1002_named_heads_stand_at_their_heights_and_no_spike_or_moved_crown",
         # package 147, step 3: every region's drawn coast against its own tiles
         "test_coast.py::test_truth_7_990_no_drawn_line_crosses_open_water_or_meets_another_in_any_region",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
@@ -245,6 +279,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 135, step 2: every ship file's sails held by her masts in six states (nudge
         # 215, items 2 to 4: 0.2 to 12.2 s a file, the 22 files in two minutes)
         "test_ship_gl.py::test_every_sail_of_every_ship_is_held_by_her_masts",
+        # package 135, step 3: the clock's audit, a game of its own served and run four seconds
+        "test_ship_gl_frame.py::"
+        "test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served",
+        # package 135, step 4: a signal's guns fired in a game of its own, and a page opened on it
+        "test_ship_gl_rounds.py::test_a_signals_guns_fired_by_the_game_are_drawn_on_a_fresh_page",
         # package 135, step 2: the server's painter, three hulls' stations against a stand-in
         # for its browser, and two hulls' in the real one (8.2 to 8.5 s each under load)
         "test_painter.py::test_each_hulls_station_painted_from_her_own_hull_and_given_its_own",

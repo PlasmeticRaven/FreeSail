@@ -11,7 +11,8 @@ played and none of it set by hand:
    order of a ship is hers by her name, and the prize's orders do to her what they say.
 2. **A consort of our squadron**, in sight or below the horizon: the same.
 3. **An order given of a stranger** (chase, engage, take possession, the private signal) goes the
-   other way: the guns are never laid on our own ship while another says she is of that name.
+   other way: the guns are never laid on our own ship while another says she is of that name; and
+   with no other by, an order to chase, engage or board her by it is refused in words.
 4. **A friend by the private signal, and a ship given to the player**, are as sure as a consort.
 5. **Of two who have each only said so**, the nearer, whichever says true: the deck cannot tell.
 6. **`come alongside`**, by what the boat then does, and by the words it is refused in.
@@ -28,11 +29,12 @@ from freesail import units
 from freesail.api import sail_keys
 from freesail.orders import sails
 from freesail.orders import signals as signal_orders
+from freesail.orders.errors import OrderError
 from freesail.world import boats, lookout
 from freesail.world import prizes as P
 from freesail.world import signals as S
 from freesail.world.command import give
-from freesail.world.geo import destination
+from freesail.world.geo import Position, destination
 from freesail.world.knowledge import players_person
 from freesail.world.scenarios import load_scenario, make_scenario_world
 from tests.test_brains import put, world_at
@@ -191,13 +193,13 @@ UNDER_US = "name: Active\n    under_the_orders_of: the ship"
 
 
 def _a_consort_and_a_liar(
-    tmp_path: Any, tender: str, scenario: str = SQUADRON
+    tmp_path: Any, tender: str, scenario: str = SQUADRON, filed: str = "tender"
 ) -> tuple[Any, Any, Any]:
     path = tmp_path / "squadron.yaml"
     path.write_text(scenario.format(tender=tender), encoding="utf-8")
     w = make_scenario_world(load_scenario(path))
     w.run(60)
-    consort, liar = w.vessels.get("tender"), w.vessels.get("renard")
+    consort, liar = w.vessels.get(filed), w.vessels.get("renard")
     _called_so_too(w, liar, "Active")
     return w, consort, liar
 
@@ -256,6 +258,93 @@ def test_the_guns_and_the_challenge_are_for_the_stranger_and_never_our_consort(
     assert w.ship.extra["battery"].target == liar.id
 
 
+# the orders that would lay our guns, our helm or our side on her, as they are given
+TO_FIGHT = ("engage the {} on both sides", "chase the {}", "lay her aboard: the {}")
+
+
+def _out_of_sight(w: Any, gone: Any, ours: Any) -> None:
+    """The stranger is below the horizon, and ours is where she was."""
+    gone.position = Position(50.5, -8.0)
+    if getattr(gone, "crew", None) is not None:
+        gone.crew._position = gone.position
+    w.run(61)
+    in_sight = {str(s.feature.modern) for s in w.lookout.sightings}
+    assert ours.id in in_sight and gone.id not in in_sight
+
+
+def _refused_by_name(w: Any, ours: Any, name: str, words: str) -> None:
+    """Each order to fight her, by our own ship's name: refused in those words, at the page and
+    at the console, and nothing is laid on her or steered for her."""
+    battery = w.ship.extra["battery"]
+    battery.target, w.ship.extra["laying_aboard"] = None, None
+    for form in TO_FIGHT:
+        for given in (_at_the_page, lambda w, line: w.submit(line)):
+            e = given(w, form.format(name))
+            assert e.kind == "order.rejected" and e.data["reason"] == words, (form, e.text)
+    assert battery.target is None and w.ship.extra["laying_aboard"] is None
+    assert ours.id not in str(w.ship.extra.get("chase"))
+
+
+def test_our_consort_is_not_fired_into_by_her_name_when_the_stranger_who_gave_it_is_gone(tmp_path):
+    """The view's game-side reader: with the cutter gone, `engage the Active` took our own Active
+    and fired into her. By her kind she may still be named, as any ship may."""
+    w, consort, liar = _a_consort_and_a_liar(tmp_path, "49 30.05 N 5 29.95 W")
+    assert w.submit("beat to quarters").kind != "order.rejected"
+    w.run(900)
+    # the stranger by: hers, by every one of the three
+    for form in TO_FIGHT:
+        assert sails.named(w.ship, form.format("Active")) == [liar.id], form
+    e = _at_the_page(w, "engage the Active on both sides")
+    assert e.kind != "order.rejected" and w.ship.extra["battery"].target == liar.id, e.text
+    assert w.submit("cease firing").kind != "order.rejected"
+    # the stranger gone: nobody's but ours, and refused
+    _out_of_sight(w, liar, consort)
+    _refused_by_name(w, consort, "Active", "The Active is our own consort.")
+    shot = [e for e in w.log if e.kind.startswith("guns.") and consort.id in str(e.data)]
+    w.run(120)
+    assert not shot and w.ship.extra["battery"].target != consort.id
+    # an order that is not given of a stranger is hers by her name still; and by her kind the
+    # three find her
+    assert sails.named(w.ship, "keep station two cables astern of the Active") == [consort.id]
+    for form in TO_FIGHT:
+        assert sails.named(w.ship, form.format("brig")) == [consort.id], form
+
+
+def test_a_consorts_id_that_is_her_name_is_no_answer_to_a_strangers_order(tmp_path):
+    """A scenario may file a ship under her name: with the stranger by, the name is hers at the
+    page and at the console all the same."""
+    filed = SQUADRON.replace("id: tender", "id: active").replace("[tender]", "[active]")
+    w, consort, liar = _a_consort_and_a_liar(tmp_path, "49 30.05 N 5 29.95 W", filed, "active")
+    assert w.submit("beat to quarters").kind != "order.rejected"
+    w.run(900)
+    for form in TO_FIGHT:
+        assert sails.named(w.ship, form.format("Active")) == [liar.id], form
+    assert sails.named(w.ship, "keep station two cables astern of the Active") == [consort.id]
+    _out_of_sight(w, liar, consort)
+    _refused_by_name(w, consort, "Active", "The Active is our own consort.")
+
+
+@pytest.mark.parametrize("whose", ["our own prize", "your own ship"])
+def test_nor_our_prize_nor_a_ship_given_to_the_player(whose):
+    """The stranger by, the order is hers; gone, it is refused, and says whose the ship is."""
+    if whose == "our own prize":
+        w, ours, liar = _a_prize_and_a_liar(PRIVATEER)
+        name = "Hope"
+    else:
+        w = world_at(49.5, -5.5)
+        w.run(60)
+        ours, liar, name = _brig(w, "Nancy", 90.0, 0.8), _brig(w, "Zuleka", 180.0, 0.4), "Nancy"
+        give(w, ours, players_person(w), by="the director")
+        w.run(120)
+        _gives_her_name_as(w, liar, name)
+    assert w.submit("beat to quarters").kind != "order.rejected"
+    w.run(900)
+    for form in TO_FIGHT:
+        assert sails.named(w.ship, form.format(name)) == [liar.id], form
+    _out_of_sight(w, liar, ours)
+    _refused_by_name(w, ours, name, f"The {name} is {whose}.")
+
+
 def test_a_consort_below_the_horizon_is_still_the_ship_of_the_name(tmp_path):
     """Under our orders and out of our squadron, which no ship so far off is kept in. An order
     over the whole sea is hers; one of a sail in sight can only be the stranger's."""
@@ -292,7 +381,8 @@ def test_a_friend_and_a_ship_given_to_the_player_keep_their_names(how):
 
 def test_a_ship_of_ours_is_sure_of_her_own_name_and_not_of_one_she_has_given():
     """The Zuleka said she was the Nancy, and was given to the player after: she is no surer of
-    that name than the nearer brig who says it."""
+    that name than the nearer brig who says it. By her own name every order is hers, but those
+    to fight her."""
     w = world_at(49.5, -5.5)
     w.run(60)
     ours, near = _brig(w, "Zuleka", 90.0, 0.8), _brig(w, "Nancy", 180.0, 0.4)
@@ -300,9 +390,13 @@ def test_a_ship_of_ours_is_sure_of_her_own_name_and_not_of_one_she_has_given():
     for v in (ours, near):
         _gives_her_name_as(w, v, "Nancy")
     give(w, ours, players_person(w), by="the director")
-    for form in KEYED.values():
+    for verb, form in KEYED.items():
         assert sails.named(w.ship, form.format("the Nancy")) == [near.id], form
-        assert sails.named(w.ship, form.format("the Zuleka")) == [ours.id], form
+        if verb in ("give chase", "lay her aboard"):
+            with pytest.raises(OrderError, match="^The Zuleka is your own ship.$"):
+                sails.named(w.ship, form.format("the Zuleka"))
+        else:
+            assert sails.named(w.ship, form.format("the Zuleka")) == [ours.id], form
 
 
 # ---------------------------------------------------------------------------

@@ -47259,6 +47259,7 @@ New: the guard of each of today's files' heave-to (`tests/test_heave_to_guard.py
 
 ### The guard of today's files (A6)
 `tests/test_heave_to_guard.py` holds each of today's twenty-two files' heave-to at one wind. Each file is settled in 15 kn by day on truth 7-722's road (seed 7, all hands called, plain sail braced sharp up on the starboard tack, half an hour run and ten minutes more trimmed every two), then `heave to` and fifteen minutes run. The guard holds every line with its tick from the order, the count of each kind, her hove-to record, and her way and head at the end, written out as states and counts and not as a digest. It was written out by a scratch harness that runs each file as above, and was read file by file before it was committed. Generated on the hash's tree, on its base `55622aea` and on the trunk `70dd81c0`, the three are byte for byte the same. A file held and gone fails; a file added since is not held (her two, when they land, are her own builder's to hold). A change that says another rig's "Hove to" ten seconds late fails here.
+
 ## Package 135, step 2: the seats' step (2026-12-11)
 
 Each seat's picture and chart is drawn from its own ship by the server's own painter
@@ -48500,6 +48501,386 @@ No pinned long day moves. Of the fifteen only the station gale (25124) and the l
 - **At anchor in a gale, `reduce sail` sets the polacre's storm staysail,** the trunk's.
 - **A tartane going astern under both her lateens, refused `heave to`, is not served by the first pair of orders named.** Her topsail and jib furled, by the wind in 15, 20, 24 and 30 knots, seed 7, both files: 30° to 45° off and going 1.1 to 2.0 knots astern, told on seven roads of the eight "'take in the mizzen lateen' lets her pay off, then 'scud'." With her mizen in she still goes astern under her great lateen, and `scud` gives up after ten minutes on six of the seven; on the seventh (the guarda-costa, 30 knots) she lay 82° off with way on. Its last line then names the rest: "'take in the main lateen' lets her pay off, then 'scud'", and that ran her before the wind on all six, in 169 to 304 seconds. So every line leads to the next and the last serves, but the first promises too much. Before this follow-up the refusal named nothing. X-9 has the same. A mend would name both lateens at once where she goes astern under lateens alone; it is left for the lead's word, since the truths of nudge 306 hold the mizen's order alone where it was measured to serve.
 
+
+## Package 135, step 3: the frame and the light (2026-12-12)
+
+The plan's step 3 (`docs/design/Plan-Package135-Steps.md`, on the package's plan branch), with
+the lead's rulings of nudges 205 to 208 and the sun's rule of nudge 237. The view behind
+`?view=webgl` opens in the orbit at home, carries the pilot's eye, sea, placing, lanterns, haze
+and hull light, and draws the sun the engine serves. The engine serves the sun, her lights and
+her night signals in the snapshot, and hauls her colours down at sunset and hoists them at
+sunrise. The rules' fingerprint moves (`core.world.fingerprint_of`): dfe98f0968a3a8eb on step 2
+(0e7c5565), 4ad727cc496dd152 on the hash. Every picture is on the suite's Chromium (SwiftShader), at
+one pixel to the page's pixel unless named.
+
+### The sun served (the lead's ruling, nudge 237), and the view's easing
+
+- **The figures, as named constants** (`freesail/core/sun.py`), so that the owner may overturn
+  them: `SERVED_ALTITUDE_STEP_DEG = 0.1`, `SERVED_BEARING_STEP_DEG = 1.0`, `SERVED_EVERY_S = 60`.
+  The World works the sun on the tick its game minute begins, from her place on that tick, and
+  keeps it with the minute it stands for (`World.sun_served`); the snapshot serves what was kept.
+- **The view's easing** (`client/app.js`, `takeSun` and `sunDrawn`; `SUN_EASE_S = 60`): a sun
+  served for the minute after the last is eased to from the sun drawn at that moment, linearly
+  in bearing (the short way round) and altitude, over 60 s of the game's clock from the minute's
+  tick. The fraction is held to 1, so the drawn sun never passes the served; it reaches each
+  served value a minute after it is served. A fresh page, or a clock moved on by more than a
+  minute or moved back, draws the served sun at once. Held, the clock does not move, and nor
+  does the drawn sun.
+- **The bearing stepping a degree and holding:** measured with the engine's sun
+  (`Sun.served`, every minute of the day from the sun at −1°), the served bearing holds between
+  its whole-degree steps for (shortest to longest, and the mean, in minutes):
+
+  | Where, and the day | Sun under 10° | 10° to 40° | Over 40° |
+  |---|---|---|---|
+  | 37.5° N, 14 June | 1 to 7, mean 6.5 | 6 to 8, mean 7.2 | 1 to 7, mean 2.5 |
+  | 50° N, 21 June | 1 to 6, mean 5.2 | 4 to 6, mean 5.3 | 1 to 5, mean 2.8 |
+  | 50° N, 21 December | 4 to 6, mean 4.9 | 4 to 5, mean 4.3 | (the sun never so high) |
+
+  The hold of a minute under 10° is the first, cut short where the count begins; over 40° it is
+  near noon, where the bearing turns fastest.
+  So the drawn sun, and her shadows with it, creep for one game minute after each step of a
+  degree and then stand for four to seven minutes while the sun is low. The altitude's tenth
+  steps about every 35 to 48 s near the horizon, so at a low sun the altitude moves most
+  minutes while the bearing stands.
+- **What I would change: nothing within the ruling.** Easing over the last hold's length would
+  smooth the creep into a steady turn, but the drawn sun would then run up to seven minutes
+  behind the served, against the ruling's minute. Smoother is only to be had by a finer bearing,
+  (b'), which is the lead's to weigh (below).
+
+### The low sun, a whole degree beside a tenth (n236b, n237)
+
+The view draws no land and no other ship until steps 6 and 7, so the check is her own rig and
+her shadow over the water; steps 6 and 7 look again with the coast and the other ships. The
+frigate in the first pair's pose (off Cartagena, the clock held), the sun put by the tester's
+switch at 2° and at bearings of 300.0°, 300.1° and 301.0° (`&sun=`):
+
+| View | Pixels changed by 0.1° | Pixels changed by 1.0° |
+|---|---|---|
+| The fixed view, facing 90° | 245 (0.065%) | 1,319 (0.35%) |
+| The orbit, facing 135°, tilted 20°, zoomed 0.6 | 1,038 (0.28%) | 4,229 (1.13%) |
+
+The long shadows' edges on the water move 2 to 6 px for a degree at the view's edge (columns
+600, 750 and 900) and 1 px or less for a tenth. **A degree shows**, as a small creep of the
+long shadows, so it is brought back to the lead by the ruling's own word, and (b') is weighed
+again there. The picture: `docs/design/pictures/package135-step3/s3-sun-low-a-whole-degree.webp`.
+
+### 1b's seams in her shadow, mended at the cause
+
+The acne where her strips meet came from the shadow's lift, a fixed 1.5 texels along the face's
+normal (`SHADOW_LIFT`), too little where her face turns from the sun and its depth in the map
+slopes steeply. Mended: the lift is SHADOW_LIFT texels where the face is square to the sun,
+over the cosine as it turns away, to at most `SHADOW_LIFT_MOST = 8` texels (`client/shipgl.js`,
+`SHADOWED`). Measured on the tartane with her bouffette, at eight facings, the sun at 115° and
+35°: pixels differing from a fixed lift of 8 texels by more than 12 in the three channels'
+sum (8 texels lifts every seam clear):
+
+| The lift | Pixels apart from 8 texels | Pixels in shadow |
+|---|---|---|
+| Old: 1.5 texels, fixed (the pilot's) | 134,587 | 228,795 |
+| A fixed 4 texels | 42,940 | |
+| New: 1.5 over the cosine, to 8 | 28,481 | 130,741 |
+| A fixed 8 texels | 0 | 122,816 |
+
+The sails' true shadows, the arcs one sail casts on another, stand in every one. A fixed 8
+texels lifts the shadow off the faces square to the sun as well, where the lift grown by the
+cosine keeps them. The picture, old and new beside the pilot's:
+`docs/design/pictures/package135-step3/s3-tartane-seams-before-after-pilot.webp`.
+
+### The figures' pass, weighed at the picture's samples, and not built
+
+1b found the jib and the fore topmast staysail named wrongly where the picture is read (the
+figures' pass reads one sample, the pixel's centre). Weighed: a pass of 2 by 2 samples to a
+pixel, the figure the majority's, against the centre alone, on the frigate under working sail.
+The pixels where the centre is not the majority:
+
+| Facing | Of the pixels drawn | Of them, the jib's or the fore topmast staysail's |
+|---|---|---|
+| 120° | 502 of 113,155 | 323 |
+| 60° | 330 | 178 |
+| 90° | 325 | 199 |
+| 270° | 332 | 207 |
+
+The pass takes a median 3.5 to 3.8 ms at one sample and 6.0 to 7.1 ms at four. Where the two
+sails overlap, a pixel's samples fall on both, and the majority still names one; the pass's
+time nearly doubles for a third of a percent of the pixels. **Not built;** the lead's to weigh.
+Seen with it: the words name "fore topmast_staysail", the key's underscore unturned (before
+this step, and not mended here).
+
+### The driver's stall
+
+The browser's "GPU stall due to ReadPixels" is given four times by each fresh browser (once
+with the clock held, three times running), in the fixed view, in the orbit and with the light
+off alike. The page calls `readPixels` no time in any of them; the frame loop adds no read. The
+warning is the browser's own, at its start.
+
+### Pins moved, old beside new (n237: her colours by the hour)
+
+Each long day pinned in the tests was run on step 2 (0e7c5565) and on step 3, and its whole log
+read event by event. On step 3 each is step 2's log, line for line, data and all, with the
+colours' lines alone added where her day crosses sunset or sunrise (`colours.hour`, ROUTINE). No
+state, tick or other line moves.
+
+| The day | Step 2 | Step 3 | The lines added |
+|---|---|---|---|
+| `GATE_5A_DAY` (`tests/test_known_truths.py`) | 683, 1ff738c8bf48ed2d | 685, e51b6cee436d8eae | hauled down 56986, hoisted 85195 |
+| `TRIAL_STATION_STRANGER` (`tests/test_captain_trials.py`) | 818, 44c4e7636c10355d | 819, 843b7eacc0707614 | hauled down 57697 |
+| `TRIAL_STATION_LEE_SHORE` (the same) | 1591, ed2d603670162bf4 | 1592, f2bcbafd225aaca0 | hauled down 57651 |
+| The stranger's first day, the same fixture (not pinned) | 713, 8d9c62f1ae992f6b | the same | none (no crossing) |
+| `GATE_5B_THICK` (`tests/test_known_truths.py`) | 474, 631bf1138e0f502e | the same | none |
+
+The lee shore's digest is not asserted (the lead at package 88); its line count is, and moves.
+Its pinned comment's 6e88e97cbdffac7b was already stale on step 2 here (ed2d603670162bf4). The
+old letters' save (`tests/test_letters.py`) and the officer's brief (`tests/test_officer.py`)
+pass unmoved. The other long days, the trunk and step 2 beside step 3, are in the report's
+section 0 from the tiers.
+
+### Step 3's second hash (nudge 239): the shot by night, the top lights, a game begun by night
+
+The lead's nudge 239 ruled step 3's questions: items 1, 2 and 4 built here, the sun's whole
+degree standing. The rules' fingerprint moves again: 4ad727cc496dd152 on the first hash
+(44d95e36), 2c71b53dad58cc3f on this one. Each rule of the game here is the owner's to overturn,
+and each lives in one function:
+- her colours by the hour, her own or false, down at sunset and up at sunrise as they were:
+  `freesail/world/signals.py`, `colours_by_the_hour` (false colours stood at sunset on the
+  first hash; they come down now);
+- her true colours hoisted for the action at a shot fired while they are down by the hour alone:
+  `colours_for_the_action`, called from `freesail/combat/action.py`, `_colours_for_the_action`;
+  struck stays struck, and colours hauled down by order stay down;
+- a game begun by night begins with them down by the hour unless the scenario says:
+  `player_locker`, with `World.began_in` (`freesail/core/world.py`);
+- an order's colours stand: `freesail/orders/signals.py`, `_haul_down_colours`, which takes
+  colours down by the hour into the order's keeping;
+- what flies where is set again at once when the sun or the action moves her colours
+  (`_flags_follow`), as at an order;
+- fault 112: `hoist the lights` reads its form by its verb, and the top lights are hoisted.
+
+**Every pinned long day, the first hash (44d95e36) beside this one: the same.** There are 20
+logs of 17 tests, each the same event for event (the report's section 5 lists them). None
+fights or begins by night. The two squadron files' days, truths 7-154 and 7-155, are the same
+in every hull's log. On both hashes the blockade's commodore shows her top lights at 38640: a
+ship under the squadron's orders performs that order by its words (`far_perform`), and fault
+112's form was never on her road.
+
+**Pins moved: the first hash's colours by the hour, left behind there.** Nine days failed on
+44d95e36 as they do here before the move: the colours' lines at sunset and sunrise, one to four
+a day, were added to days whose pins the first hash did not move. Each new log is step 2's
+(0e7c5565) event for event, its tick, kind, words and data, with the colours' lines alone
+added. Truth 77 and the fake captain's lines follow the cruise's and the merchant's pins.
+
+| The pin | Step 2 | Now | The lines added (tick) |
+|---|---|---|---|
+| `GATE_5B_LINES`, `_DIGEST` | 751, d3792881deae512b | 752, 37f536d64462baa6 | down 58060 |
+| `GATE_5B_SCHOONER_LINES`, `_DIGEST` | 790, bdb723da75ff6a69 | 791, 7016a563d1e34f31 | down 58060 |
+| `GATE_5C_CRUISE_LINES`, `_DIGEST` | 2268, 2d6f7f84bed551da | 2272, fd440ab13c88234a | down 50841, 137238; up 79271, 165777 |
+| `GATE_5C_MERCHANT_LINES`, `_DIGEST` | 3139, fdae7756e8885464 | 3141, af2743b60faff292 | down 54259; up 82722 |
+| `GATE_6A_INTENT_LINES`, `_DIGEST` | 2108, de33d6ed41f12624 | 2110, a9852f60ae096994 | down 54277; up 82776 |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (its lines the merchant's and 12) | 3151, f6b4bac4104526ad | 3153, 0759b38cdc3c2bea | down 54259; up 82722 |
+| `TRIAL_STATION_GALE_LINES`, `_DIGEST` | 1749, e33d489c0666e887 | 1750, f3142a6028431da4 | down 57582 |
+| `TRIAL_TRADE_STRANGER_LINES`, `_DIGEST` | 1347, b671f1c835ad9076 | 1348, 41d9f99dada4391e | down 57820 |
+| `TRIAL_TRADE_THICK_LINES`, `_DIGEST` | 429, 254ad5d9aa78d1ce | 430, 230c27ef633c1df3 | down 50976 |
+
+
+## Package 135, step 3 merged with package 136 (2026-12-12)
+
+Step 3's fourth hash (71c7c067) with the trunk merged at 21cb4e84: package 136 (friend and foe,
+the fight's small words) and the lead's nudges 247 and 248. The two met in nine pinned long days
+alone, each moved by both: step 3's colours by the hour and 136's lookout. The rules'
+fingerprint is a9b641329046f560 on the merged tree (16ec5d91326c79b1 on 71c7c067,
+96d392e93f19597c on the trunk).
+
+**How measured, not worked out by reading.** The ten tests that sail the nine days (truth 77
+reads two of them) were run whole on three trees: step 3, the trunk, and the merged tree. Every
+log was written out line by line, its tick, kind, words and data, and the merged tree's set beside
+each of the other two.
+
+**Each merged day is the trunk's, line for line, with step 3's colours lines added**, at the
+ticks step 3's own notes give (above); nothing else differs, in words, tick or data. **And it is
+step 3's with 136's lines added**, as 136's notes give them (its pass 2's table): the lookout's
+lines of a sail standing towards her, and of the guns run out, and the report of one; on the
+station stranger, also 136's lines of the private signal's reply (four out and five in by their
+words), and the sixteen downstream that differ in their data alone at the digest's nine figures.
+No colours line falls on a line 136 moved.
+
+| The pin | Step 3 | The trunk (136) | Merged | Step 3's lines (tick) | 136's lines |
+|---|---|---|---|---|---|
+| `TRIAL_STATION_STRANGER_LINES`, `_DIGEST` | 819, 843b7eacc0707614 | 819, 77e6037f2107c3f8 | 820, a705bbf489e4fde2 | down 57697 | the private signal's reply and the lookout's (its passes 1 and 2) |
+| `TRIAL_TRADE_STRANGER_LINES`, `_DIGEST` | 1348, 41d9f99dada4391e | 1354, 0b1dc5860e8812ab | 1355, b19cdf22cb1015db | down 57820 | seven: the lookout's six and the report |
+| `TRIAL_TRADE_THICK_LINES`, `_DIGEST` | 430, 230c27ef633c1df3 | 431, 2a7827a0c5c7f9f1 | 432, 5352bffc8784e977 | down 50976 | two |
+| `GATE_5B_LINES`, `_DIGEST` | 752, 37f536d64462baa6 | 753, 6a9b0a33e23385b7 | 754, 462777cb2aaf14fe | down 58060 | two |
+| `GATE_5B_SCHOONER_LINES`, `_DIGEST` | 791, 7016a563d1e34f31 | 791, 12b707c5f095cb57 | 792, d0a0c74f5501b439 | down 58060 | one |
+| `GATE_5C_CRUISE_LINES`, `_DIGEST` (and truth 77) | 2272, fd440ab13c88234a | 2274, 3072cf0b83a8bee2 | 2278, feb705e62627619f | down 50841, 137238; up 79271, 165777 | six |
+| `GATE_5C_MERCHANT_LINES`, `_DIGEST` (and truth 77) | 3141, af2743b60faff292 | 3144, 1523532f018480c4 | 3146, e8321fad7e412b0a | down 54259; up 82722 | five |
+| `GATE_6A_INTENT_LINES`, `_DIGEST` | 2110, a9852f60ae096994 | 2111, bf2abd9170d3c4b6 | 2113, c67b8d961428b7ef | down 54277; up 82776 | three |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (truth 78; the merchant's lines and 12) | 3153, 0759b38cdc3c2bea | 3156, 5ad83f27ccd6e5f9 | 3158, 7787a32ea862fa9e | down 54259; up 82722 | the merchant's five |
+
+The station stranger's second log (the station again, from 9000), not pinned, is the trunk's on
+the merged tree, 714 lines (713 on step 3): 136's lines there, and no colours line. The trade
+stranger's second log (from 5100), not pinned, is step 3's, 1364 lines (1363 on the trunk): its
+colours line, and no line of 136's.
+
+**The other pinned days sailed on the merged tree pass, each as one side left it.** Gate 5a's
+day (685, e51b6cee436d8eae), the gale with sea room (1750, f3142a6028431da4), Ushant under her
+lee (1592, f2bcbafd225aaca0), the passage in thick weather (474, 631bf1138e0f502e) and the
+blockade's day (truth 7-154; 942, d60f4799ef02181a) are step 3's: 136 moved none of them. The
+squadron's day (truth 7-155), pinned by no digest, is the trunk's line for line in all four of its
+logs (216, 506, 245 and 393 lines; step 3's 215, 506, 243 and 427): 136 moved it, the private
+signal's reply made at once by the signal hands, and step 3 adds nothing to its two hours by day.
+
+## Package 135, step 3 merged with the trunk at cc672108 (2026-12-18)
+
+Step 3 (7fc11fc6) with its dressing mend (below), and the trunk merged at cc672108: the tack
+reading's wear with its own end (the lead's nudges 249 to 251), package 144's trials, package
+147's heights of the western Channel, the polacre's heave-to, and the owner's words since. The
+lead's nudge 257 named the two days the two meet in: the station gale and Ushant under her lee.
+The rules' fingerprint on the merged tree is given in the merge's report; it is
+775d1e9b700d1bce on step 3 with the mend and eea5b7b34bf066e3 on the trunk.
+
+**How measured, not worked out by reading.** The two tests were sailed whole on the trunk and on
+the merged tree, and every log written out line by line, its tick, kind, words and data. The
+merged tree's logs were set beside the trunk's and beside step 3's with the mend (sailed the same
+way for nudge 257). A trial merge with the trunk at 50c07e4d gave the same two logs byte for byte.
+
+**Each day is the trunk's with step 3's colours line added, and step 3's with the trunk's wear
+words**; nothing else differs, in words, tick or data. The colours are hauled down at sunset by
+the hour (step 3's rule, its notes above); the wear that ends with way astern says so (the
+trunk's, nudges 249 and 251). Neither falls on a line the other moved.
+
+| The pin | Step 3 | The trunk | Merged | Step 3's line (tick) | The trunk's line (tick) |
+|---|---|---|---|---|---|
+| `TRIAL_STATION_GALE_LINES`, `_DIGEST` | 1750, f3142a6028431da4 | 1749, ae39c66eeca93425 | 1750, eee052c5279e5ab0 | "The colours hauled down at sunset." (57582) | the wear's "; she has sternway yet." (36704) |
+| `TRIAL_STATION_LEE_SHORE_LINES` (its digest not asserted) | 1592, f2bcbafd225aaca0 | 1591, c8bc661526e3ea55 | 1592, 8d683f0dbe140dbf | "The colours hauled down at sunset." (57651) | the wear's "; she has sternway yet." (8346) |
+
+### The dressing at sunset with her colours down by the hour (step 3's tiers on 7fc11fc6)
+
+Step 3's tiers found two faults of its own colours by the hour, in one test of the flags'
+drawings and in truth 7-504. With her colours hauled down by the sun, the dressing came down in
+the words of colours hauled down by order ("a ship is not dressed with her colours down"), and
+'dress ship' by night was refused for her colours before the night. Mended at the cause:
+`flags.dressing_tick` takes the sunset's words where her colours are down by the hour alone
+(`signals.down_by_the_hour`), and `orders/signals._dress` tells a ship by night that she dresses
+by day before it tells her to hoist her colours. No pin moved: the two days above, sailed with the
+mend, are step 3's line for line.
+
+## Package 135, step 3: its frame test's two waits (2026-12-18)
+
+The same kind as carried fault 139 (the lead's nudges 267 and 268), in step 3's own test,
+`tests/test_ship_gl_frame.py`. The sun as the clock runs ran the clock four seconds by the
+machine's clock and then asked for more than twenty frames drawn. On d868379e's slow run, beside
+fault 139's measures, the page drew 19 and the test failed (`assert 19 > 20`).
+- **The sun's frames.** The clock now runs four seconds and on until more than twenty frames are
+  drawn, within a minute: a tripwire, the assertion the same. A page just opened drew 4 to 7
+  frames in its first four seconds, and its twenty-first after 6.4 to 8.1 s, at a load of 10 to
+  12 on four cores (a scratch test, not committed).
+- **The orbit's wheel** waited fifty milliseconds before it read the frame. It now waits for the
+  frame, within thirty seconds. The wheel's handler draws it at once; 0.34 to 0.48 s passed from
+  the wheel's call to the frame read, at the same load.
+- The file's thirteen tests passed three times of three at a load of 13 to 14.
+
+## Package 135, step 3 merged with the trunk at acaa7d02 and with carried fault 139 (2026-12-18)
+
+Step 3 at d868379e with its frame test's waits (above), merged with carried fault 139's hash
+(3ac7eda5), which holds the trunk at 6943e905: the polacre and her heave-to's words, package 134's
+road, and the owner's words since. Three pins of `tests/test_known_truths.py` were moved by both
+sides, step 3's colours by the hour and package 134's let-go, and met in the merge.
+
+**How measured, not worked out by reading.** The three tests were sailed whole on the trunk
+(acaa7d02), on step 3 (d868379e) and on the merged tree, each log written out line by line.
+
+| The pin | Step 3 | The trunk | Merged |
+|---|---|---|---|
+| `GATE_5C_MERCHANT_LINES` | 3146 | 3151 | 3153 |
+| `GATE_5C_MERCHANT_DIGEST` | e8321fad7e412b0a | 9af0040e9721e5bb | 4ff726816de47480 |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (3165 lines, the merchant's and twelve) | 7787a32ea862fa9e | 9753920965f6a76c | 3765b77fc3728c71 |
+
+- **Against the trunk,** each merged log is the trunk's with step 3's two colours lines added: "The
+  colours hauled down at sunset." (54259) and "The colours hoisted at sunrise." (82722).
+- **Against step 3,** it is step 3's with package 134's let-go: seven lines (its entry at tick 0,
+  2; its three holds at 16260, 109980 and 112800; its use at 100560 and its wait at 100561), and
+  the belay at 101524 in its words ("Belayed coming to anchor and heaving the lead").
+- Nothing else differs, in words, tick or data. Truth 77's log of the other scenario is step 3's
+  line for line.
+- **The station gale and Ushant under her lee,** sailed again on the merged tree and on the trunk
+  at 6943e905, are byte for byte as at the merge with a50438d5: the gale 1750, eee052c5279e5ab0
+  (the trunk's 1749, ae39c66eeca93425); Ushant 1592, 8d683f0dbe140dbf (the trunk's 1591,
+  c8bc661526e3ea55). No pin of theirs moves.
+
+## Package 135, step 3 merged with the trunk at 2dcb5725 (2026-12-18)
+
+At the start of step 3b, step 3 (77117259) merged with the trunk at 2dcb5725: package 128's tide
+by `math.hypot` (carried fault 74's patch), package 148, the polacre's clew and package 138. One
+pin of `tests/test_captain_trials.py` was moved by both sides: the trade in thick weather, by step
+3's colours by the hour and by the tide's patch.
+
+**How measured.** The test was sailed whole on the trunk, on step 3 and on the merged tree, each
+log written out line by line.
+
+| The pin | Step 3 | The trunk | Merged |
+|---|---|---|---|
+| `TRIAL_TRADE_THICK_LINES` | 432 | 429 | 430 |
+| `TRIAL_TRADE_THICK_DIGEST` | 5352bffc8784e977 | ef35633f381e890a | 874691eb314a7cdd |
+
+Against the trunk, the merged log is the trunk's with step 3's colours line added: "The colours
+hauled down at sunset." (50976). Against step 3, it is step 3's with the tide patch's moves (61
+lines out, 59 in, as the trunk's notes above describe them). Nothing else differs.
+
+## Package 135, step 3's frame test: the loop counted, the wheel in its handling (2026-12-18)
+
+The page reader's must (the lead's nudge 279, rule 6 of `docs/gates/README.md`): the two waits
+of 640b2848 (above) gave up catches. Frames come from two places: the snapshots, and the page's
+own loop between them, and the waits were satisfied by the snapshots alone. Mended in
+`tests/test_ship_gl_frame.py`. Both waits stay as tripwires; what they guard is now counted in
+the page's terms, not timed by the machine's clock.
+- **The sun as the clock runs.** The page's animation frames are counted, and each frame drawn
+  carries the count. For each snapshot that stood whole in the record, the test counts the frames
+  the loop drew while it stood (its frames less the one drawn as it was taken). It also counts
+  the browser's animation frames in that time. While each of two whole snapshots stood the loop
+  must draw three frames or more. Over the whole snapshots it must draw in half the animation
+  frames or more. The tripwire runs four seconds and on until more than twenty frames are drawn
+  over four snapshots, within a minute.
+- **The wheel's frame** is read on the document as the wheel event leaves the page, after the
+  canvas's own handler, in the same dispatch: it must be the wheel's. The wait for the event to
+  reach the page stays, thirty seconds.
+
+Measured on hash C (aa5e3cc4, the cloth on, so the loop runs while the clock does), from a
+scratch test, not committed. Each figure is the loop's frames while each whole snapshot stood,
+then the loop's frames over the browser's animation frames:
+
+| The page | Load (4 cores) | Per snapshot | Loop over animation frames |
+|---|---|---|---|
+| as built | 0.6 to 0.7 | 13 to 23 | 75/75 and 84/84, 1.00 |
+| as built | 9.9 to 11.7 | 19 to 32 | 55/55, 64/64, 65/65, 1.00 |
+| the loop gone (`clothFrame` returns at once) | 1.0 | 1 each | 5/330, 0.02 |
+| the loop slowed to a frame every 3 s | 1.0 | 1 or 2 | 7/314, 0.02 |
+| the loop stopping after one frame | 1.6 | 2 each | 10/297, 0.03 |
+
+The healthy page's loop draws in every animation frame at either load: the browser's frames slow
+with the machine, and the loop's with them. The one frame per snapshot left with the loop gone
+is the action's frame after the snapshot.
+
+The plants, against three forms of the two tests: the first (before 640b2848: twenty frames in
+four seconds, the wheel read after fifty milliseconds), 640b2848's, and the mended:
+
+| The page | First | 640b2848 | Mended |
+|---|---|---|---|
+| as built | passes | passes | passes |
+| the loop gone | fails | passes | fails |
+| the loop slowed to a frame every 3 s | fails | passes | fails |
+| the loop stopping after one frame | fails | passes | fails |
+| the wheel's frame drawn 5 s late (`setTimeout`) | fails | passes | fails |
+
+- **What lateness of the wheel's frame the test catches, old beside new:**
+  - the first form, a frame later than fifty milliseconds of the machine's clock (with the read's
+    own round trip);
+  - 640b2848's, later than thirty seconds;
+  - the mended form, any frame not drawn in the wheel's own handling: put off by a timer of any
+    length, or to the next animation frame. The page draws the wheel's frame in its handler, as
+    built, and no machine's pace enters.
+- **The sun as the clock runs:** the mended form fails the three loop plants because the loop
+  drew in 2 to 3 per cent of the animation frames. Four snapshots took 4 to 5 s at a load of 0.6
+  and some 8 s at 10 to 12.
+- **Runs:** the two mended tests passed three times of three at a load of 13 (twelve busy
+  processes on four cores). The file passed whole (below, with hash C's runs).
+
 ## Package 138's follow-ups: truth 7-606's list, moved by carried fault 123 (2026-12-18)
 
 Carried fault 123 (a ship's store of shot plugs, in no checkpoint) was mended in package 138 at 70a6f960 and merged with it (3a9231a9, at 239f246b). Its one moved pin is declared here, old beside new, as the earlier moves of the list were. It was measured by the builder and is read by the lead's code reader at the gate of 18 December, whose reading stands as the second: the move is the census's new world and nothing else (recorded in the lead's message to the builder of 18 December, 15:28 UTC, and in package 138's record in `docs/dev/M7-WorkPackages.md`).
@@ -48559,6 +48940,174 @@ These are for the lead's reader to pass.
 - **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
 - **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
 
+## Package 135, step 9's hash: her ports, the lateens' reefs, a drawing taken back (2026-12-21)
+
+The lead's nudge 295, items 1 and 2, from the owner's two view notes on the trial-5 version.
+Measured by the builder at the tree over 90558022.
+
+### Item 1: a whole lateen's yard swings with its sheet, as it did (P-10, taken back on 2026-12-22)
+
+- **What was tried** (3c18dae8), to raise the polacre's low clew: on the good hand the yard stood
+  still in its slings' fore-and-aft plane and the cloth turned about it. The clew rose as it was
+  eased, and nine pins moved with it.
+- **The owner's word:** "No, that's ridiculous, of course the yard needs to continue to swing
+  properly. I'm inclined to say go back to the clew as it was, as making the yard not swing is
+  completely wrong."
+- **So it is taken back.** On the good hand the whole cut, its yard with it, swings about its
+  mast's raked line by its sheet's angle, and its clew is held out to leeward by its sheet, as
+  package 90 drew it (T-v4b). `tests/test_view_geometry.py` is the trunk's again, all nine pins
+  and "the tack to windward, before the mast" and "the peak to leeward" with them. **No pin has
+  moved.**
+- **The swing is held on every ship now.** The probe's tests asked it of one made ship;
+  `tests/test_ship_gl_lateen.py` asks it of each committed ship's whole lateens, from the strokes
+  the WebGL view lays: at 8, 20, 45 and 70 degrees of sheet each yard is turned by that angle to
+  a tenth of a degree, about its mast's raked line on the good hand and upright on the bad. The
+  drawing taken back, planted, fails on all four ships.
+- **The low clew, mended after it with the owner's yes** (V-g55, 2026-12-22: "Yes, the foresail fix
+  by raising the clew by about half a metre is fine."). On the good hand a whole lateen's clew is
+  never let below the height it is cut at (`lateenCut`). Her fore mast is raked forward, and the
+  swing about it lets down what lies abaft it. The clew's height above the water, metres, the
+  polacre's fore lateen:
+
+| Sheet | 8° | 20° | 45° | 60° | 70° | 85° |
+|---|---|---|---|---|---|---|
+| As it was | 2.14 | 2.09 | 1.87 | 1.68 | 1.53 | 1.29 |
+| Now | 2.15 | 2.15 | 2.15 | 2.15 | 2.15 | 2.15 |
+| Raised by | 0.01 | 0.06 | 0.28 | 0.47 | 0.62 | 0.86 |
+
+  - **With her reef in** her clew is cut 2.3 m higher and is held there: 4.44 m, by 0.53 m at 60°
+    and 0.97 at 85°. The Spanish polacre of war has the same rig and is mended with her, 2.43 m.
+  - **The yard has none of it.** Over 12 angles of sheet from 0 to 90°, both hands, set flat or
+    aback, whole and reefed, on the four ships with whole lateens, no yard and no other corner
+    of a lateen moved, to the last figure. The tartanes' lateens and the polacres' mizzen
+    are unmoved: their masts are upright or raked aft, where the swing never lets a clew down.
+  - **The xebec,** measured on her file from her own branch, not yet here: her fore mast is raked
+    forward too, and her fore lateen's clew stays at 2.43 m, raised by 0.45 m at 60° and 0.82 at
+    85°, her small fore lateen's at 3.79 m, by 0.25 and 0.45. Her main and mizzen are unmoved.
+  - Her cloth's corners bound 178.3 m² at 60° for 180.4, and 186.7 for 190.9 at 85°; hauled flat,
+    141.5 as before. Her engine's figures read none of it.
+  - **The test,** `test_a_whole_lateens_clew_is_never_let_below_the_height_it_is_cut_at`
+    (`tests/test_ship_gl_lateen.py`), reads the floor, which masts need it, and each yard against
+    the same yard with the sail in its gear. No other pin has moved. Planted, each caught: no
+    floor; the whole cut's floor with a reef in; the clew raised 0.3 m above it; the yard's foot
+    raised with it.
+
+### Item 2: every port laid on her side (V-g49)
+
+- **The fault.** A port was a flat figure with its corners on her drawn side, laid one layer (30
+  mm) nearer than her band. Where her side rounds within the port's width, her side and her band
+  stand in front of its middle: 0.16 m at the polacre's foremost port, 0.31 m at the corvette's
+  aftermost, 0.74 m at the three-decker's.
+- **It is not the polacre's alone.** Of 1,518 views of a port (16 ships, six bearings), 356 had
+  her own side, band or wale drawn over the port, on 11 ships.
+- **The cure.** The WebGL view lays a port's fill on her drawn side itself: a grid of points, a
+  column at each of her stations within it, as few rows as lie within 4 mm of her side, each point
+  held to her rail. The plain view and the ports' corners are as they were.
+- **Her side too.** Where two stations turn different ways the piece between them is twisted, and
+  its two triangles stood up to 0.07 m past the form's rule (the corvette, 13.49 m abaft the
+  middle). It is laid on the diagonal whose middle lies the nearer inboard, so that her side never
+  stands past what is laid on it.
+
+| Tree | Port-views under her own side, of 1,518 | Ships |
+|---|---|---|
+| The old code | 356 | brig 6, corvette 20, frigate 12, hermaphrodite brig 2, merchant brig 6, polacre of war 8, polacre 8, razee 64, 74 56, 64 64, three-decker 110 |
+| The cure | 0 | |
+| Planted: no column at her stations | 152 | the same 11 |
+| Planted: one row | 188 | razee 54, 74 46, 64 44, three-decker 44 |
+| Planted: not held to her rail | 2 | hermaphrodite brig |
+| Planted: a twisted piece on one diagonal always | 6 | corvette |
+| Planted: the port's face not read | 358 | the same 11 |
+
+- **Nothing else moved.** Over eight bearings of each ship, what the ports gained her band lost, and
+  no ship's bands and wales lost more than 0.2 per cent beyond it.
+- **What it costs.** The first form cut the twisted pieces finer instead, and laid eight rows to
+  every port: 82,315 triangles in a three-decker's hull for 11,911, and the model's picture 1.50 to
+  1.55 s for 1.28 to 1.32, over its budget of 1.5. This form has 13,803, and each port's face is
+  worked once.
+
+| The model's picture, median of 8, ms (a quiet machine) | frigate | three-decker | razee |
+|---|---|---|---|
+| Before (90558022), four measures | 1,063; 1,057; 1,135; 1,075 | 1,278; 1,319; 1,304; 1,248 | 1,003; 1,020; 1,020; 1,015 |
+| Now | 1,040 | 1,336 | 1,003 |
+
+The truth is `tests/test_ship_gl_ports.py`. A point where her side is seen within 6° of edge on is
+not judged; at least nine points in ten are judged on every ship. Her gallery, transom, head, guns
+and the round of her own side elsewhere may stand before a port, as they do.
+
+### The owner's note 4: a lateen's reef drawn, along her yard
+
+- **The fault.** A whole lateen's cut never read her reefs: reefed, she was drawn whole, by her
+  class's word alone. Every square, gaff and jib-headed sail's foot is raised by hers.
+- **The two ways shown to the owner,** the foot raised (bb2f8cd3) and the reef along the yard, and
+  their word on 22 December: "For the reef, we can go with the "along the yard" for lateens."
+- **What is drawn.** Her bands lie obliquely (Lescallier 1791, "un ris placé obliquement"), each
+  from her throat to her leech. A reef taken in is the wedge of cloth above its band, rolled along
+  the yard; the band is the head then, on the yard from the throat as far as it is long, and the
+  cloth below is as it was cut, turned up about the throat, her tack at its place. Each band is
+  where it leaves the engine's share of her area. The yard swings with her sheet, reefed or whole.
+- **In the drawing only:** the engine's reefs, areas and centres are as they were.
+
+| One reef in (the engine leaves 0.75 of her area) | Her head on the yard | Her clew rises |
+|---|---|---|
+| polacre and polacre of war, fore | 22.26 to 16.81 m | 2.29 m |
+| the same, mizen | 11.18 to 8.40 m | 0.59 m |
+| tartane and the guarda costas's, great | 23.63 to 18.57 m | 0.60 m |
+| the same, mizen | 14.62 to 11.26 m | 0.25 m |
+
+- **The share** is the engine's to a millionth by her corners in her cut's plane. The triangles
+  drawn are 0.056 of the whole under it at the most, with three made-up reefs of a fifth each:
+  every edge bellies and the foot hangs by the leech's length, so the whole cloth's more. On the
+  bad hand a clew forward of her mast is held on it, as it was, and the share is not read there.
+- **Nothing else moves:** the 24 ship files with their sails whole make the same figures, and no
+  frame of the view is wider or higher, a reefed clew reaching no farther than the yard's ends.
+- **The test** (`tests/test_ship_gl_lateen.py`, 21 cases) asks, of every whole lateen with one,
+  two and three reefs in, on both hands and aback, hauled flat, close-hauled and well eased: the
+  head on the drawn yard's own line at both ends, shorter with each reef; the cloth below as it
+  was cut; the clew higher with each; the area; and the yard where her sheet has it, reefed as
+  whole.
+- **Its assertions, old beside new.** Old: a clew half a metre higher at the least, and the drawn
+  share within 0.02 with one reef in. New: those above; the least rise is 0.25 m, the mizen's of
+  the tartane, and each reef must raise it.
+- **Planted, each caught:** the foot raised and the head left whole; no reef drawn; the band
+  placed by the leech's share and not the area's; the band left where it is cut; its end hung off
+  the yard; the tack turned with the cloth; one reef drawn for any number; the yard still while
+  she is reefed; the clew let down where it was cut.
+- **Pictures:** `s9-10-lateen-reefed-close-hauled` and `s9-10-lateen-reefed-well-eased`, the
+  polacre.
+- **Left as it was, and said:** the lugs cut from their files (the lugger's and the smack's) have
+  the same gap: reefed, they are drawn whole.
+
+### The owner's note 1: the coast's grids held to the ground
+
+"The land appears to 'jiggle' or 'morph' slightly in the viewer, seemingly depending on time."
+
+- **The fault, measured in the road of Bas** (48.7356 N, 4.0160 W), an ask from her place and one
+  from 7 m further east:
+
+| Ring | Cells turned from land to sea or back | Heights changed by more than 2 m |
+|---|---|---|
+| 25 m cells, the grid centred on her (90558022) | 253 | 134 |
+| the same, moved by a whole cell of 25 m | 5 | |
+| 25, 100 and 400 m cells, the grids held to the ground | 0 | 0 |
+
+- **The cure:** each cell at a whole count of cells north and east of the chart's own origin, a
+  degree of longitude as wide as at the middle of her band of latitude (0.05°), held until she is
+  a quarter of a band past its edge; each ring's middle served from her in whole metres (`mid_m`).
+- **What it puts out of place:** at the most, in the Channel, the land 24 km off lies 18 m from
+  where it is, in cells of 400 m; at 2 km, 1.5 m.
+
+Readers moved with it, old beside new; what each asks is as it was:
+
+| Test | Old | New |
+|---|---|---|
+| `test_coast_in_sight.py`: `_cell`, `_land_cells`, the stand-in's centres | a ring's square about her | about its own middle (`mid_m`) |
+| `test_the_surface_moves_by_her_own_run_when_she_moves` | 500 m of run moves the cells by 500 m | by 500 m and the difference of the two middles, a whole count of cells |
+| `test_the_coast_served_names_no_place_and_no_degree`, `test_view_payload.py`'s coast route | five fields a ring | six: `mid_m`, two whole numbers, neither past half a cell of the ring beyond |
+| the two that take `what_is_asked` apart | seven values | eight: the latitude the grids are held at |
+
+- **Planted, each caught:** the grid centred on her; a degree as wide as where she is; the offset
+  not served; the band taken anew at its edge; and, at the painter, the coast's fault let through.
+
 ## Package 135, the sails' keys: a captain's challenge names no stranger (2026-12-22)
 
 A game captain who makes the private signal to a stranger of his own accord gave the order with her
@@ -48575,6 +49124,388 @@ signal distance)." is now "By the captain, chasing: showing the private signal (
 within signal distance).", and the order in its data the same. Her place at the end is the same to
 the last figure (48.214147161, -5.674171895). Of the other days, six hours each of the naval cruise
 and of the merchant brig have no such line and are unmoved; the encounter has one, at tick 300.
+
+**On step 9's tree,** where her colours come down at sunset by a line of the log (step 3): 820 lines,
+a705bbf489e4fde2 before the keys' mend and ebef78a326bbf017 after. Laid beside the keys' own log it
+has that one line more, at tick 57,697, and no other difference.
+
+## Package 135, step 9's hash: nudge 334's musts and the guns' ruling (2026-12-22)
+
+The lead's nudge 334, over 2ae7b70e. Every number here was measured on the build machine.
+
+### Must 1: another ship is served as she is seen, and nothing out of her books
+
+- **What was served.** The snapshot's entry of a ship in sight and her drawing were cut at their
+  top level alone. Within them came her guns by name, calibre, bore and charge, her tons, her
+  draught and her stability, what a spar bears and how badly it is hurt, and a hoist's key, which
+  begins with the id of the ship that made it (this last not in the reader's list).
+- **What is served.** Two exact tables, `SEEN` and `DRAWN` (`freesail/api/viewer_ships.py`), field
+  by field to the last.
+- **What the page drew from and is not served any more,** and what it draws from now:
+
+| Drawn | From, before | From, now | Moved by |
+|---|---|---|---|
+| a round's flash | the gun's bore | her muzzle's outside over 2.2 calibres | 0.8 to 9.0 %; the privateer schooner's 13.5 % |
+| a round's smoke | the gun's charge | the round's own `smoke`, the cube root of the charge against 6 lb, to a tenth | with the flash's |
+| her roll's period | to the hundredth of a second | to the half second | a quarter of a second at the most |
+| a gun's words | "bow chaser, a long 9-pounder" | "a gun" | |
+
+- **Her roll's period to the hundredth gave back her stability:** it goes as her beam, which is
+  drawn, over the root of it. An eye with a watch has it to the half second.
+- **All 24 ship files** draw the same figures, and the same meshes in the WebGL view, from the cut
+  drawing as from the whole. Six of them lost their channel wales on the way (`channel_wales_m`,
+  added), which is what that test is for.
+- **What still tells.** A gun's length and its outside at the breech and the muzzle are drawn from
+  and stay (the lead's ruling): one who measures them has her calibre.
+- **Planted, each caught:** a spar's condition; a gun's calibre, words, bore and charge; her tons,
+  draught and stability; the whole of her hull; the whole of a spar; a gun loaded and its last
+  tick; a round told a signal's; a hoist's key; a night signal's meaning; the table not kept to;
+  the charge in the smoke's place, and the smoke unrounded; her roll to the hundredth; her channel
+  wales left out; a gun's muzzle left out; the page naming a gun that has no name.
+
+### Must 2: colours first seen by the hour are news
+
+Another ship's colours hoisted at sunrise were told as routine when nobody aboard had yet seen her
+show any, and a nation is what a watch wakes for. They are routine now only where she shows the
+nation she was last seen to show (`last == shown`). The test's third case is a ship never seen by
+day before. Planted, each caught: the old rule (`last in (None, shown)`), and every nation told as
+routine.
+
+### Must 3: a window and never a hand
+
+`tests/test_window_and_never_a_hand.py` sails the encounter twice for seven minutes, two crewed
+ships in sight and the coast by: once with nobody looking, and once with a snapshot, each ship's
+drawing, the coast and a model's picture asked every twenty seconds (21 looks, 42 drawings, 21
+coasts, 21 pictures). The log, the save, her place and the state of every one of the eight random
+streams are the same. It takes 14 s and is in the slow tier.
+
+- **Planted, each caught:** a draw on the lookout's stream by the ships' reading, on the wind's by
+  a drawing, on the encounters' by a picture, a new stream made by the coast's; a line in the log
+  at a look; her head moved by a millionth at a drawing.
+
+### Must 4: the sun nobody aboard can see
+
+The sun was served to a tenth of a degree and a whole degree of bearing at every hour. The place
+that fits an hour of what was served, against her own, miles off in latitude and longitude:
+
+| The hour | As it was | One value below 18° | One value below 7° (built) |
+|---|---|---|---|
+| June, 22:00 to 23:00 | -0.9, -1.2 | -0.9, -1.2 | one value: no place |
+| June, 20:10 to 22:00 | 1.6, 2.3 | 1.6, 2.3 | -587, -210 |
+| December, 22:00 to 23:00 | 0.0, -0.6 | one value: no place | one value: no place |
+| June, noon, the sun hidden | 0.0, -1.1 | -30.2, -27.7 | -30.2, -27.7 |
+
+- **By night: from 7° under the horizon and not from about 18°, which was the ruling's figure.**
+  The hour the reader read was in June in the Channel, where the sun goes no lower than 17.4°: at
+  18° it was served as before. At 7° the view's own light is gone, and the light drawn is the same
+  for every lower sun on any bearing (`lightOf`, `client/shipgl.js`), so that no picture moves.
+- **In weather that hides the sun** (the rule that refuses the noon sight, `sights.sky_allows`):
+  the sun over the middle of the square of two degrees she is in (until nudge 365, below: by her
+  own account now). Coarse steps of her own sun
+  would not do: the minute a step turns over tells its height. The sun of the square moves as
+  smoothly as the true one, is one for every place in it, and is within a degree and a quarter of
+  hers in height.
+- **In clear weather, by day and through the twilight,** the figures stand as they were ruled
+  (until nudge 365, below: by day alone now).
+- **Planted, each caught:** the fixed value at 18°; none; from the horizon; from 5°, where there
+  is light still; the hidden sun served true; in steps of the true one; by her latitude's square
+  alone; by her longitude's alone.
+
+### Ruled: a signal's guns that were not fired are not heard
+
+A ship with her guns secured was told "No gun fired for the signal", and the next ship heard them
+and answered. A signal in fog is given to be read from the first of its guns fired
+(`Hoist.guns_fired`, `signals.gun_heard`), and one of which none was fired is read by nobody and
+finds nobody. A far ship, whose guns the game does not work, is heard as her signal says.
+
+- **Truth 7-147 is mended at its setting:** its cutter was at quarters with every gun shotted, so
+  that since nudge 288 she fired none for her signal, and the brig still answered it. Her guns are
+  cast loose and empty there now, and the truth asks what it asked.
+- **Held for each way a signal in fog is heard or read:** by a crewed ship, unseen and in sight;
+  by the player's people; by a far ship's, unseen and in sight; each with the guns secured and
+  cast loose, and never before the first is fired.
+- **Planted, each caught:** every signal heard, fired or not; the lookout's, the far ship's and
+  the unseen ship's reading each of what is flying; a ship found by guns not fired; and none heard
+  at all.
+
+### The shoulds, and the mays
+
+- **Settings** (the rule is wider since carried fault 234, below). A part of the view this build
+  does not know costs the player that part alone: it
+  is passed over in a word, on the settings' page too, and every other setting of the file is
+  kept. Given to be kept it is still refused, and any other mistake in the file still refuses the
+  file. Planted, each caught: the file refused whole; the part passed over in silence; the whole
+  of the view passed over; the word not served; the word not shown.
+- `docs/references/Charts.md` names the pilot's coast fixture as a second copy of the heights, and
+  `tests/test_view_payload.py` no longer names a test that is gone.
+- **The mays, all left.** *The coast for a model's picture read under the World's lock:* the whole
+  of the picture is made under it, as every tool's answer is, and the coast is the smaller part
+  (0.4 s of a second or two, once its blocks are kept). *One answer of the coast kept for a tick
+  and a hull:* its blocks are kept already and a page's ask is read outside the lock. *Another
+  ship's range in whole metres:* she is drawn where she lies, so the picture tells her range as
+  closely as the figure does, and near ones would move in steps.
+- **A test of the view that held nothing true, mended in its place.** In
+  `tests/test_ship_gl_frame.py` one test held that the seaway's setting "changes nothing", the
+  seaway being still to build. Step 8 built it, the setting takes it off, and no test held that:
+  the old one passed only because its list of parts left the sea out. It is
+  `test_the_seaways_setting_takes_the_sea_off_and_nothing_else` now, and the parts' table has the
+  sea. Old: the setting read, five parts and the light unchanged. New: the waves drawn with it on
+  and none with it off, all else unchanged, `&sea=1` over it, and no part of the table without
+  its test. Planted, each caught: the setting not read; the address's switch not over it; the sea
+  drawn whatever it says; no waves at all.
+- **No pin has moved.** The captains' trials (8) and the gate days (10: the day under systems
+  alone, 5B's passage, the thick, the schooner, 5C's passage and cruise, truth 77's two, 6A's
+  intent and truth 78) stand on the pins of 2ae7b70e.
+
+### Nudge 365: another ship's colours and roll, and the sun by her own account (2026-12-22)
+
+**No pin moved.** What is served to the view moves; no figure of the sailing reads it.
+
+- **Another ship's colours** (`viewer_ships.COLOURS_MADE_OUT`) are served from the level at which
+  the lookout has made them out, and at no distance of the view's own. Before, within 4,000 m: a
+  cutter at 3,867 m had her tricolour on the page while the lookout, who reads colours at two
+  miles (3,704 m), had "a cutter". And with a glass on her at 4,704 m he had her nation and the
+  page had no flag; it has now.
+- **The sun** is served from where she truly is only while it is up (the game's own sunset, its
+  upper limb) and the weather shows it. Under the horizon or hidden, it is served as seen from the
+  place by her own account, which the page is served already (`reckoning`), and the fixed value
+  still stands from 7° down. With no account kept (the plane), from the scenario's own place. The
+  squares of two degrees are gone (`SERVED_HIDDEN_SQUARE_DEG`).
+  - At the change-over, sunset or the weather clearing, the served sun moves by the account's
+    error: a mile of it is a sixtieth of a degree. The page eases it.
+  - **Found with it:** `_sun_served` was one field for every crewed ship, so that the first of
+    them worked in a minute gave the others her sun. It is each ship's own now
+    (`hulls.PER_SHIP_FIELDS`).
+- **Another ship's roll** is worked from her file's stability (`_as_built`), and not from that she
+  floats with: 20 tons of water loose in the brig moved it by more than half a second, and half a
+  centimetre of stability turned the frigate's half second.
+- **Her guns' outsides to a tenth of a metre until she is made out, the may: not taken.** Of the
+  18 outsides the files' guns have, 17 are left when rounded so, and 16 of those still belong to
+  one gun: only the long 24- and 32-pounders fall together. It would hide next to nothing.
+
+Tests whose question moved, old beside new:
+
+| Test | What it held | What holds it now |
+|---|---|---|
+| `test_her_lines_and_flags_are_served_within_the_pilots_distances` | her lines within 1,500 m, her flags within 4,000 | her lines, by the same test renamed; her flags by `test_her_colours_are_served_when_the_lookout_has_made_them_out_and_not_before`, at 18, 19.8 and 30 cables with the eye and then with the glass |
+| `test_her_roll_is_served_as_an_eye_times_it` | to the half second, near her true period | the same, and unmoved by water in her |
+| `test_the_sun_the_weather_hides_is_served_alike_over_all_her_square` | one sun for every place in the square | `test_the_sun_the_weather_hides_is_served_from_the_place_by_her_account`: one sun wherever she truly is, with no edge at a square's side |
+| the fixed value by night, by the sun's own working | one value below 7° | the same through the game's whole road, in June and December |
+
+New in `tests/test_sun.py`: the evening's twilight by her account at every minute of a day, two
+ships 600 miles apart served alike on one account; the page's whole road with the reckoning set
+wrong, by twilight, in rain and at noon in clear weather; the plane; and two crewed ships each by
+her own. **Planted, 14, each caught:** the twilight or the hidden sun from her true place; the
+night judged by her true sun; no fixed value; the account by day too; her latitude with the
+account's longitude; its longitude not from her start; the true place for the account; the plane's
+way made good; one sun for every hull; the colours at 4,000 m, at her rig, and only when she is
+known; and the roll as she floats.
+
+`test_a_game_watched_throughout_is_the_game_nobody_looks_at` holds the notes kept in each crewed
+ship too (`ship.extra`, 40 to 45 in each of the encounter's four), beside the log, the save, her
+place and the random streams: the reader's look that only left a note there passed it. Planted, a
+note and a count left by a look, each caught. Its file says that it is a slow test.
+
+### The settings of another build, and of a refused file (carried fault 234, 2026-12-22)
+
+No figure of the game is in it. `freesail/settings.py`, the harbour's settings page and its door.
+
+| | At 92170387 | Now |
+|---|---|---|
+| a part of the view this build does not know | passed over, said; gone at the next keep | passed over, said; written back as found |
+| a whole section, a door, or a field of one | the whole file refused | the same as a part of the view |
+| a refused file, at a keep | written over by the defaults, in silence | not written over: the page says what would be lost and offers to keep in its place, which first copies the old file beside itself under the date and the hour |
+
+- What is passed over is searched for a key first, as the rest is, and is refused with it.
+- What is GIVEN to be kept is held to the same rules as before: an unknown section there is
+  refused. The file's own unknown parts are laid back under it.
+- Two tests ask of every kind of unknown thing what they asked of a part of the view, and are
+  renamed so: `test_what_a_later_build_kept_costs_the_player_that_alone` (`tests/test_settings.py`)
+  and `test_what_this_build_does_not_know_is_said_and_costs_no_other_setting`
+  (`tests/test_harbour.py`). The second held that the unknown part was gone from the file after a
+  keep; by the ruling it holds that it is there.
+- **Planted, ten, each caught:** the unknown gone at a keep; an unknown section refused again;
+  passed over in silence; a key let through in one; a refused file written over in silence;
+  written over with no copy; the copy over an older one; the door keeping it without being told
+  to; the page asking for that at once; the second button never shown.
+
+### Nudge 389: four shoulds and two mays of the view's game-side reader (2026-12-22)
+
+**No pin moved.** Three orders are refused that were taken, and only where they name a ship of ours.
+
+- **An order to fight her, by a name only a ship of ours answers to,** is refused in words
+  (`Lookout.ours_so_called`): engage, chase and lay her aboard, for a consort, our prize and a ship
+  given to the player. With the stranger of the name in sight it goes to her, as before. The
+  reader's case: the stranger gone, `engage the Active on both sides` fired ten rounds into our own
+  consort in 400 seconds.
+  - A friend known only by the private signal is no ship of ours, and may be engaged by name.
+  - An order by the page's or a station's key names her by her kind, and is taken, as it was.
+  - **No shipped orders file and no pinned day gives one of the three to a ship by name.** Of the
+    22 `.orders` files of `data/scenarios` and the two books of standing orders, the naval cruise's
+    alone has one of the three verbs, `give chase` twice, with no name. The captains' files have the
+    same, with none; the captains' program says "chase the" with a kind; and the pinned days say
+    "engage her", or name a cask or a kind.
+  - Beside it: a stranger's order asks for a name before an id, which a scenario may have made the
+    same word; and an order to lay her aboard that is refused leaves no note that it was given.
+- **A key's shape** is looked for in the names of sections and fields as in values
+  (`freesail/settings.py`), and is told by its place and never by its words. A file that is no YAML
+  is told by its line and column. Found with it: a day that is none (`2026-13-45`) broke the
+  reading with an error of the code's, and is refused in words now.
+- **The copy of a file refused for a key** is said to hold the key, in the refusal and after the
+  keep.
+- **Her hoists and her dressing** are held to the lookout's reading of her colours, with a signal
+  flying and the cutter dressed.
+- **The mays, both taken:** a field of one of the API door's models that this build does not know is
+  named, and goes back with its model at a keep; and the window's test holds what is kept on each
+  part of every crewed ship, her motion among them.
+
+**Nineteen faults planted, each caught.**
+
+**Four old tests were broken by mends of this package's view, and nobody had seen it.** Two by
+nudge 334's must 4 (54430bbf). The sun
+served asks each minute whether the weather hides the sun, by the weather's own words. Two tests put
+a stand-in for the weather that had a visibility and no words, so that the second broke. Neither
+file was among those run since. Both ask what they asked; the stand-in has its words now.
+
+| Test | The stand-in, old | New |
+|---|---|---|
+| `test_in_thick_weather_he_cannot_see_his_marks_and_warns_by_the_lead` (`tests/test_ports.py`) | visibility 0.2 miles | the same, and the sky thick, the weather fog |
+| `test_the_cask_lost_in_the_haze_says_so` (`tests/test_practice_lookout.py`) | visibility 0.4 miles | the same, and the sky thick, the weather haze |
+
+The third by nudge 334's must 1 (b7058bf8),
+`test_nothing_but_the_schema_the_form_and_the_server_reads_the_shape_keys`
+(`tests/test_hull_form.py`). It holds that a hull's drawn shape is read by three modules alone, so
+that the drawing never changes how a ship sails or fights. The table of what a page is served of
+another ship's drawing names two of the keys, the head's and the channel wales', and so tripped it,
+though the module reads neither.
+
+| What it protects | Old | New |
+|---|---|---|
+| no module but the three reads a shape key | every module's source searched, the three left out | the same, and in `freesail/api/viewer_ships.py` all but its one table, `DRAWN` |
+
+Planted, each caught: a read of the head in that module outside its table; the table under another
+name; a read under `physics/`.
+
+The fourth by step 7 (801bf072), truth 7-840 (`tests/test_one_arithmetic.py`), and there the code
+was at fault and not the test. The coast took its distances by numpy's `hypot`, which is each
+machine's own C library's, and which that truth keeps out of the game. They are a square root now
+(`viewer_coast._far`), which every machine rounds alike. The coast served is the same byte for byte
+in 120 views of 120, at random places and tides by Cartagena and in the western Channel.
+
+### The clock's guard on nudge 370, and the sun's test (2026-12-22)
+
+**No pin moved.** The guard is read only where a tick has raised, or a replay has.
+
+**What a stopped game's save keeps of the broken second.** The save of a game stopped at a second
+was laid beside the save of the same game a second earlier, figure by figure, over 430 ticks of the
+first action with the watcher standing down at tick 390, each second broken after it had written
+all it writes. What differs, and nothing else:
+
+| In the save | When |
+|---|---|
+| `standing_orders` | an order fired in the second, or a book was read or put by in it |
+| `agents[].last_sample_tick` | a station sampled in it |
+| `agents[].state`, `agents[].state_words` | a station left in it, or was let go by the game |
+| `stations` | a station bound or unbound in it, as when a ship strikes (added on nudge 394) |
+| `agents[].deck` | the deck passed in it, as at the change of the watch (nudge 394) |
+| `director.budget` | the director sampled in it (nudge 394) |
+
+The list is `fault.OF_THE_BROKEN_SECOND`, and
+`test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it` fails on a figure
+that is not in it, and on one in it that no longer differs. The rows of a station that left were on
+nobody's list before the test found them: one let go inside the broken second is at its station
+again when the save is loaded. A load makes the others again from the record.
+
+The last three rows were the guard's second reader's finding (nudge 394), for the first action has
+no second in which a ship strikes, a watch changes or a director is sampled. Each has a game of its
+own now, broken at that one second
+(`test_a_station_let_go_a_deck_passed_and_a_directors_sample_are_on_the_list`):
+
+| The game | The second | What differs |
+|---|---|---|
+| `captive.yaml` as shipped, two stations held | 120, the ship strikes: the game lets the officer of the watch go | `stations`, `agents[].state`, `agents[].state_words` |
+| the frigate at noon, two lieutenants at their stations | 60, the watch changes | `agents[].deck`, `agents[].state_words`, `agents[].last_sample_tick` |
+| the frigate with a director | 30, the director sampled | `director.budget`, `agents[].last_sample_tick` |
+
+And I had written that only a station answered inside the tick could be let go in a broken second.
+That was not so: the game itself lets a station go in the tick, whichever door holds it.
+
+**Planted, each caught:** the list, 3; a load that meets a fault, 6; the drivers (an exit in the
+clock's thread, a fault said once, the window told last, a capital on `Save`), 11; the fault's
+file, 1. On nudge 394: the list, 4 (each new name off it, and one on it that never differs); a
+thread for the clock after an exit, 4 (none made; none made till `go`; one made at every `go`; the
+exit not said); the shape of a key, 2.
+
+**One test asks more than it did (nudge 394).**
+`test_a_clocks_thread_ended_within_a_tick_is_said_at_the_next_word` is
+`test_a_clocks_thread_ended_within_a_tick_is_said_at_once`:
+
+| What it protects | Old | New |
+|---|---|---|
+| an exit in the clock's thread is said | at the next word asked of the game | at once, before anything is asked |
+| said once to the page, the window and each station | held | held |
+| the stopped game's clock is not started again | not asked | `go` is refused, and makes no thread |
+
+**The sun's test, mended in how it protects and not in what.**
+`test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served`
+(`tests/test_ship_gl_frame.py`) counted what a live page drew in four seconds, and so held the
+machine's speed as well as the view's.
+
+| What it protects | Old | New |
+|---|---|---|
+| held, every frame draws the same sun | the live page, held | the same |
+| running, no sun drawn past those served | every sun drawn within the last three served | the same |
+| the sun eases, and does not step | more suns drawn than served, by three or more | the page's clock turned by hand, a tenth of a second a frame: each of 39 steps on, and none more than a fifth of the way to the next sun served |
+| the page's own loop draws between snapshots | in two whole snapshots of the live run three frames or more each, and half the browser's frames over all | one snapshot stands, no other comes and the server answers nothing: over 30 of the browser's frames it draws in half or more |
+| and the sun it draws moves (nudge 394) | not asked of the loop | in half those frames or more it is a sun not drawn before |
+
+| Planted in `client/app.js` | Old | New |
+|---|---|---|
+| the sun stepped to each one served | caught | caught |
+| the sun in three steps a minute | **passed** | caught |
+| the sun eased past the one served | caught | caught |
+| the page's loop gone | caught, 3 drawings in 53 frames | caught, 2 in 30 |
+| the loop a frame every three seconds | caught, 2 or 3 in 57 | caught, 1 in 30 |
+| the loop draws on, one still sun (nudge 394) | not tried | **passed** till nudge 394; caught, 2 suns in 30 |
+
+With the loop sound it drew 31 times in 30 of the browser's frames, and since nudge 394 31 suns,
+three times of three. For that the standing snapshot's sun is a degree on from the last, the game
+is at the ship's own pace, and the page's clock goes on a fiftieth of a second with each of the
+browser's frames. With the clock left to the machine it drew 5 or 6 suns: the snapshot stood at
+sixty times, and the sun had reached its place in a second. The coast's answers draw as
+well as the loop, so no ask is answered while the one snapshot stands. With twelve busy processes
+beside it on four cores the old test failed twice of twice, 6 suns drawn against 4 served and 2,
+the second reader's own figures; the new passed twice of twice.
+
+### The chart's step 2b-ii taken in: the pinned days sailed again (2026-12-22)
+
+Package 147's step 2b-ii (10058c32) moves places, heights and marks in the western Channel, and step
+9 writes the lines of the colours by the hour. Every long day that either side moved was sailed on
+the joined tree. Each day's log was read twice: whole, and with the colours' lines left out. Without
+them each has the chart's own pinned digest, but for one, which has step 9's own. So no day moves
+for the two together that did not move for one of them. The digest, and the lines of the log:
+
+| Day | Before both | The chart's | Step 9's | Joined | What the joined day is |
+|---|---|---|---|---|---|
+| the cruiser's station and the stranger | 77e6037f2107c3f8 (819) | 77e6037f2107c3f8 (819) | ebef78a326bbf017 (820) | ebef78a326bbf017 (820) | step 9's own day: the chart does not move it |
+| the cruiser in the gale | ae39c66eeca93425 (1,749) | 8083965e04057929 (1,749) | eee052c5279e5ab0 (1,750) | 979460a9e738ace3 (1,750) | the chart's day line for line, 1 line of the colours added |
+| the merchant and the privateer | 0b1dc5860e8812ab (1,354) | 19b89421b9738236 (1,354) | b19cdf22cb1015db (1,355) | b271c7aa447c96a4 (1,355) | the chart's day line for line, 1 line of the colours added |
+| the merchant in thick weather | ef35633f381e890a (429) | ef35633f381e890a (429) | 874691eb314a7cdd (430) | 874691eb314a7cdd (430) | the chart's day line for line, 1 line of the colours added |
+| gate 5a's day | 1ff738c8bf48ed2d (683) | 1ff738c8bf48ed2d (683) | e51b6cee436d8eae (685) | e51b6cee436d8eae (685) | the chart's day line for line, 2 lines of the colours added |
+| gate 5b's passage | 6a9b0a33e23385b7 (753) | 76a5c595792e1a8f (756) | 462777cb2aaf14fe (754) | 7b442c5d05a008e5 (757) | the chart's day line for line, 1 line of the colours added |
+| the schooner's passage | 12b707c5f095cb57 (791) | f94c8d0cf96580a1 (791) | d0a0c74f5501b439 (792) | 2afa27d0cdd789c5 (792) | the chart's day line for line, 1 line of the colours added |
+| the passage in thick weather | 631bf1138e0f502e (474) | a0492d07fbf05ac7 (474) | 631bf1138e0f502e (474) | a0492d07fbf05ac7 (474) | the chart's day line for line, nothing added |
+| the naval cruise | 3072cf0b83a8bee2 (2,274) | 77f9249d4b9eb690 (2,190) | feb705e62627619f (2,278) | a206011e25a47e32 (2,194) | the chart's day line for line, 4 lines of the colours added |
+| the merchant passage | 9af0040e9721e5bb (3,151) | 97224d7b8acd470c (3,155) | 4ff726816de47480 (3,153) | 40348b766468916d (3,157) | the chart's day line for line, 2 lines of the colours added |
+| the schooner on an intent | bf2abd9170d3c4b6 (2,111) | 944a928976c75462 (2,102) | c67b8d961428b7ef (2,113) | d34689afb67f3817 (2,104) | the chart's day line for line, 2 lines of the colours added |
+| the fake captain's passage | 9753920965f6a76c (3,163) | 927502dd72912c64 (3,167) | 3765b77fc3728c71 (3,165) | 69f73c6972b4d7e9 (3,169) | the chart's day line for line, 2 lines of the colours added |
+
+- **The cruiser's station and the stranger:** the chart leaves her day as it was, and the joined day
+  is step 9's to the digest. It parts from the chart's in more than the colours, by the one line
+  that the sails' keys' mend moved (above).
+- **Each count of lines** pinned beside a digest is the chart's and the colours' lines of that day.
+
+### The sails' keys
 
 **The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
 the deck knows by the name said (`lookout.sail_known_as`), and take a mark's or a person's name as
@@ -48608,3 +49539,8 @@ from the game, from the scene alone:
 
 `docs/primer/15-other-sail.md` says the rule, and how near two of a kind must be for the lookout's
 words not to part them.
+
+**The follow-up (the lead's lists of 21 December, 21:26 to 21:59 UTC; report `docs/design/Report-Package134-InPort-FollowUp.md`):**
+- **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
+- **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
+- **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
