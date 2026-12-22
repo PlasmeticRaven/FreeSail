@@ -54,7 +54,7 @@ OWN_PROVIDER = "firstParty"
 # (`seat_env`). Nobody here knows every variable the program reads, so the families go
 # whole, and the few kept are named with their reason.
 WITHHELD_PREFIXES = ("ANTHROPIC_", "CLAUDE_", "MCP_")
-WITHHELD_ENV = ("AWS_BEARER_TOKEN_BEDROCK", "NODE_OPTIONS")
+WITHHELD_ENV = ("AWS_BEARER_TOKEN_BEDROCK", "NODE_OPTIONS", "BUN_OPTIONS")
 # Kept of those families: where the player's own sign-in lies when the player has moved
 # the program's folder (without it the program would not find the sign-in the door is
 # for), and where the program finds the shell it needs to start at all on Windows.
@@ -149,14 +149,16 @@ def searching() -> bool:
 
 
 def places(configured: str = "") -> list[str]:
-    """Where the program is looked for: the path the owner set, and only there when one
-    is set; else the place its maker's installer puts it (which leaves the PATH alone),
-    then the PATH. The door does not lean on the PATH: on the owner's machine the
-    installer's place was not on it."""
+    """Where the program is looked for, in words that hold no folder of the person's own
+    (a refusal is pasted back to the project): the path the owner set, and only there
+    when one is set; else the place its maker's installer puts it (which leaves the PATH
+    alone), then the PATH. The door does not lean on the PATH: on the owner's machine
+    the installer's place was not on it."""
     name = PROGRAM + ".exe" if os.name == "nt" else PROGRAM
     if configured.strip():
-        return [configured.strip()]  # the owner's own path, and nowhere else
-    return [str(Path.home() / ".local" / "bin" / name), f"{name} on the PATH"]
+        return ["the path in Settings"]  # the owner's own path, and nowhere else
+    sep = "\\" if os.name == "nt" else "/"
+    return [f"{name} in .local{sep}bin under your user's folder", f"{name} on the PATH"]
 
 
 def executable(configured: str = "") -> str | None:
@@ -368,8 +370,26 @@ def game_tools() -> frozenset[str]:
 _ADDRESS = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _LONG_RUN = re.compile(r"[A-Za-z0-9_\-]{32,}")
 SHOWN_AT_MOST = 2000
-# A version as the pane shows it: digits, letters and a few marks, and short.
-_VERSION = re.compile(r"[0-9A-Za-z][0-9A-Za-z.+_-]{0,39}")
+# A version as the pane shows it: it begins with a digit, and is short and plain.
+_VERSION = re.compile(r"[0-9][0-9A-Za-z.+_-]{0,39}")
+# A name the program reports is shown only where it is one plain word (a tool's, a
+# server's, an add-on's) or a model's name as such names are written; anything else may
+# hold what is the person's own (a folder, a name), and is not shown.
+_PLAIN_WORD = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]{0,99}")
+_MODEL_NAME = re.compile(r"[A-Za-z0-9_<][A-Za-z0-9_.:<>\[\]-]{0,119}")
+NOT_SHOWN_NAME = "(a name the harbour does not show)"
+# The words the documentation gives for a tool server's state, a key's source, a
+# permission mode and a session's ending: only these are shown, else "another".
+KNOWN_STATUSES = ("connected", "failed", "needs-auth", "pending", "disabled")
+KNOWN_SOURCES = ("none", "user", "project", "org", "temporary")
+KNOWN_MODES = ("default", "manual", "acceptEdits", "plan", "auto", "dontAsk", "bypassPermissions")
+KNOWN_ENDINGS = (
+    "success",
+    "error_max_turns",
+    "error_during_execution",
+    "error_max_budget_usd",
+    "error_max_structured_output_retries",
+)
 # The name under which the program writes messages of its own, which no model wrote (as
 # at a usage limit).
 PROGRAMS_OWN_NAMES = ("<synthetic>",)
@@ -399,11 +419,21 @@ def _plain(text: Any) -> str:
 
 
 def _name(text: Any) -> str:
-    """A name the program reports (a model, a tool, a server, an add-on) as the pane shows
-    it: whole, since consent and the refusals turn on its exact letters, but one line,
-    bounded, and with anything shaped like an address blanked."""
-    said = _ADDRESS.sub("<an address>", " ".join(str(text).split()))
-    return said if len(said) <= 160 else said[:160] + " ..."
+    """A name the program reports (a tool, a server, an add-on) as the pane shows it:
+    whole where it is one plain word, since the refusals turn on its exact letters; not
+    shown otherwise."""
+    return text if isinstance(text, str) and _PLAIN_WORD.fullmatch(text) else NOT_SHOWN_NAME
+
+
+def _model(text: Any) -> str:
+    """A model's name as the pane shows it: whole where it is written as such names are
+    (consent turns on its exact letters); not shown otherwise."""
+    return text if isinstance(text, str) and _MODEL_NAME.fullmatch(text) else NOT_SHOWN_NAME
+
+
+def _known(text: Any, known: tuple[str, ...]) -> str:
+    """One of the documented words, or "another"."""
+    return text if isinstance(text, str) and text in known else "another"
 
 
 def _not_shown(what: str, text: Any) -> str:
@@ -466,6 +496,28 @@ class Watch:
         """A line that could not be read at all: the seat is refused."""
         self._refuse("the program wrote a line the harbour could not read")
 
+    def too_long(self, at_most: int) -> None:
+        """A line longer than the harbour reads: not waited for, and not read."""
+        self._refuse(
+            f"the program wrote a line longer than {at_most} characters, which is not read"
+        )
+
+    def stream_closed(self) -> None:
+        """The program's output has ended and the program runs on: it is no longer
+        watched, so the seat is not kept."""
+        self._refuse(
+            "the program closed its output and went on running, so the harbour can no "
+            "longer read what the session does",
+            DO_AGAIN,
+        )
+
+    def error_line(self, raw: str) -> list[str]:
+        """A line of the program's error output: told, never shown."""
+        raw = raw.strip()
+        if not raw or self.refusal:
+            return []
+        return [_not_shown("The program wrote a line on its error output", raw)]
+
     def never_reported(self, seconds: float) -> None:
         """The session's first report has not come in the time allowed."""
         if not self.reported:
@@ -495,12 +547,21 @@ class Watch:
         except ValueError:
             event = None
         if not isinstance(event, dict):
+            if self.admitted and "{" in raw:
+                # after admission, a line that is no report and yet holds one (a message
+                # with other text before it, two in one line, one inside a list): what
+                # it holds was not read, so it is not trusted
+                self._refuse(
+                    "the program wrote a line that is not a report of its own and holds "
+                    "one, which the harbour could not read as it must"
+                )
+                return []
             return [_not_shown("The program wrote a line of its own", raw)]
         kind, subtype = event.get("type"), event.get("subtype")
         if kind == "system" and subtype == "init":
             return self._first_report(event)
         if "fallback" in str(subtype or "") or "fallback_model" in event:
-            other = _name(event.get("fallback_model") or "another model")
+            other = _model(event.get("fallback_model") or "another model")
             self._refuse(
                 f"the program switched the session to another model ({other}); consent is "
                 f"kept for {self.model} and for no other",
@@ -543,10 +604,10 @@ class Watch:
         )
         model = event.get("model")
         named = isinstance(model, str) and bool(model)
-        found.append(f"the model answering: {_name(model) if named else 'not reported'}")
+        found.append(f"the model answering: {_model(model) if named else 'not reported'}")
         if model != self.model:
             wrong.append(
-                f"the model answering is {_name(model) if named else 'not reported'}, and "
+                f"the model answering is {_model(model) if named else 'not reported'}, and "
                 f"the model asked for is {self.model} (consent is kept by the exact name, "
                 "letter for letter)"
             )
@@ -583,14 +644,17 @@ class Watch:
             said = [(s["name"], str(s.get("status"))) for s in servers]
             found.append(
                 "its tool servers: "
-                + (", ".join(f"{_name(n)} ({_name(s)})" for n, s in said) or "none")
+                + (
+                    ", ".join(f"{_name(n)} ({_known(s, KNOWN_STATUSES)})" for n, s in said)
+                    or "none"
+                )
             )
             if [n for n, _ in said] != [SERVER]:
                 wrong.append("the session's tool servers are not the game's one server alone")
             elif said[0][1] != "connected":
                 wrong.append(
                     "the game's tool server is not connected (the program says: "
-                    f"{_name(said[0][1])})"
+                    f"{_known(said[0][1], KNOWN_STATUSES)})"
                 )
         if event.get("mcp_server_errors"):
             wrong.append("the program reports errors of its tool servers (`mcp_server_errors`)")
@@ -606,10 +670,11 @@ class Watch:
         if not isinstance(source, str) or not source:
             unknown("apiKeySource", "a key's source")
         else:
-            found.append(f"a key's source: {_name(source)}")
+            found.append(f"a key's source: {_known(source, KNOWN_SOURCES)}")
             if source != "none":
                 wrong.append(
-                    f"the session is on a key ({_name(source)}) and not on your own "
+                    "the session is on a key (the program says its source is: "
+                    f"{_known(source, KNOWN_SOURCES)}) and not on your own "
                     "subscription sign-in"
                 )
                 do.append(DO_SIGN_IN)
@@ -617,11 +682,11 @@ class Watch:
         if mode is None:
             found.append("its permission mode: not reported")
         else:
-            found.append(f"its permission mode: {_name(mode)}")
+            found.append(f"its permission mode: {_known(mode, KNOWN_MODES)}")
             if mode != PERMISSION_MODE:
                 wrong.append(
-                    f"the session's permission mode is {_name(mode)}, and the one asked "
-                    f"for is {PERMISSION_MODE}"
+                    f"the session's permission mode is {_known(mode, KNOWN_MODES)}, and the "
+                    f"one asked for is {PERMISSION_MODE}"
                 )
         shown = ["The program's first report of this session: " + "; ".join(found) + "."]
         shown.append(
@@ -651,7 +716,11 @@ class Watch:
             content = []
         if not isinstance(content, list):
             raise _Unknown("content")
-        calls = [p for p in content if isinstance(p, dict) and p.get("type") == "tool_use"]
+        # a call is any part whose type ends in "tool_use", however the program types it
+        # (a tool of the service's own, a tool of another server): none is passed over
+        calls = [
+            p for p in content if isinstance(p, dict) and str(p.get("type")).endswith("tool_use")
+        ]
         if model in PROGRAMS_OWN_NAMES and not calls:
             # the program's own words under its placeholder name, which no model wrote
             # (as at a usage limit): told, and not shown; a call under that name is not
@@ -665,8 +734,16 @@ class Watch:
                     [p.get("text") for p in content if isinstance(p, dict)],
                 )
             ]
-        if model is not None and model != self.model:
-            written = _name(model)
+        if model is None:
+            # consent is by the exact name: a message that names no writer is nobody's
+            self._refuse(
+                "a message was written that names no model as its writer; consent is kept "
+                f"for {self.model} and for no other",
+                DO_AGAIN,
+            )
+            return []
+        if model != self.model:
+            written = _model(model)
             if isinstance(model, str) and (
                 model.lower().startswith(self.model.lower())
                 or self.model.lower().startswith(model.lower())
@@ -692,9 +769,9 @@ class Watch:
                 continue
             if part.get("type") == "text" and str(part.get("text") or "").strip():
                 shown.append(f"model> {_plain(part['text'])}")
-            elif part.get("type") == "tool_use":
+            elif str(part.get("type")).endswith("tool_use"):
                 name = part.get("name")
-                if name not in self.tools:
+                if part.get("type") != "tool_use" or name not in self.tools:
                     self._refuse(f"the model called a tool that is not the game's ({_name(name)})")
                     return []
                 shown.append(f"model calls {name[len(TOOL_PREFIX) :]}")
@@ -719,7 +796,7 @@ class Watch:
 
     def _result(self, event: dict[str, Any]) -> list[str]:
         subtype = event.get("subtype")
-        ended = subtype if isinstance(subtype, str) and _VERSION.fullmatch(subtype) else "ended"
+        ended = subtype if subtype in KNOWN_ENDINGS else "ended"
         shown = []
         usage = event.get("modelUsage")
         others = [m for m in usage if m != self.model] if isinstance(usage, dict) else []
@@ -728,7 +805,7 @@ class Watch:
             # message of another model's was seen
             shown.append(
                 "The program's account of the session names another model in its use ("
-                + ", ".join(map(_name, others))
+                + ", ".join(map(_model, others))
                 + "): no message by it was seen. Tell the project."
             )
         if event.get("is_error"):

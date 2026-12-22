@@ -276,7 +276,8 @@ LEFT_FOR_GOOD_TOLD = (
 # for (a bridge of the player's own configuration, another client).
 HARBOUR_KEPT_WORDS = (
     "The station of the {name} is kept for a session the harbour has started; it is given "
-    "to nobody else while that session is starting or in play."
+    "to nobody else until that session has ended. To ask again after that, this session "
+    "must be started anew."
 )
 # What a session's bridge is told while the harbour has not yet admitted its launch (it is
 # reading the program's own first report of the session, or has refused it).

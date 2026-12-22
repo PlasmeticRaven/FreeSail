@@ -443,6 +443,16 @@ class _Job:
             self.handle = None
 
 
+# The longest line of a session that reports itself that is read (a line with no end is
+# never waited for), and how long its process may run on after its output has ended
+# before the seat is refused: a session whose output is shut is no longer watched.
+LINE_AT_MOST = 1_000_000
+STREAM_GRACE_S = 2.0
+JOB_REFUSED_WORDS = (
+    "== The platform would not put this session in a job of its own: what its program "
+    "starts cannot be ended with it, and the session would outlive a harbour that is "
+    "killed. Stop the session from here before you close the harbour. =="
+)
 # How long a session that reports itself is waited for its first report before the seat
 # is refused in words (the reader of package 148's second part: without end, before).
 REPORT_WAIT_S = 90.0
@@ -523,7 +533,10 @@ class Door:
                 cwd=str(cwd),
                 stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
                 stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
+                # a session that reports itself has its error output on a pipe of its
+                # own, so that a warning of the program's cannot run into a line the
+                # watch must read whole
+                stderr=subprocess.PIPE if watch is not None else subprocess.STDOUT,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
@@ -549,6 +562,14 @@ class Door:
                 self.proc.stdin.close()
         if first_line:
             self._add(first_line)  # before anything the session says
+        if kind in AGENT_KINDS and sys.platform.startswith("win"):
+            if self._job is None or self._job.handle is None:
+                # said, and not passed over in silence: what the session's program
+                # starts cannot then be ended with it, nor the session with the harbour
+                self._add(JOB_REFUSED_WORDS)
+        self._stop_asked = False
+        if watch is not None:
+            threading.Thread(target=self._read_errors, daemon=True).start()
         if watch is not None:
             # a first report that never comes is not waited for without end
             self._report_timer = threading.Timer(REPORT_WAIT_S, self._no_report)
@@ -577,12 +598,51 @@ class Door:
 
     def _read(self) -> None:
         assert self.proc.stdout is not None
-        for line in self.proc.stdout:
-            if self.watch is None:
+        if self.watch is None:
+            for line in self.proc.stdout:
                 self._add(line.rstrip("\n"))
-            else:
-                self._watched(line)
-        self._close(self.proc.wait())
+            self._close(self.proc.wait())
+            return
+        # a session that reports itself is read in bounded pieces: a line with no end
+        # is never waited for, and is a refusal
+        while True:
+            piece = self.proc.stdout.readline(LINE_AT_MOST + 1)
+            if not piece:
+                break
+            if len(piece) > LINE_AT_MOST and not piece.endswith("\n"):
+                self._refuse_as(lambda: self.watch.too_long(LINE_AT_MOST))
+                continue  # read on, so that the program is not held at a full pipe
+            self._watched(piece)
+        # the output has ended. A program that shut its output and runs on is no longer
+        # watched: unless it ends at once, the seat is refused and the game closed to it
+        try:
+            code = self.proc.wait(timeout=STREAM_GRACE_S)
+        except subprocess.TimeoutExpired:
+            self._refuse_as(self.watch.stream_closed)
+            code = self.proc.wait()
+        self._close(code)
+
+    def _read_errors(self) -> None:
+        """The error output of a session that reports itself: nothing of it is shown.
+        The pane says that lines were written there, and which of the door's own
+        switches a line names (`claude_cli.Watch.error_line`)."""
+        assert self.proc.stderr is not None
+        with contextlib.suppress(OSError, ValueError):
+            while True:
+                piece = self.proc.stderr.readline(LINE_AT_MOST + 1)
+                if not piece:
+                    break
+                with self._watching:
+                    if not self._refused:
+                        for said in self.watch.error_line(piece):
+                            self._add(said)
+
+    def _refuse_as(self, refuse: Callable[[], None]) -> None:
+        with self._watching:
+            if self._refused or self._stop_asked or self.code is not None:
+                return
+            refuse()
+            self._judged()
 
     def _watched(self, line: str) -> None:
         """A line of a session that reports itself: what the watch makes of it is shown,
@@ -590,8 +650,10 @@ class Door:
         refusal, then or later, is final. A line the watch cannot read, for whatever
         reason, is a refusal: the reading fails shut."""
         with self._watching:
-            if self._refused:
-                return  # nothing is read after a refusal, and nothing admits after one
+            if self._refused or self._stop_asked:
+                # nothing is read after a refusal, and nothing admits after one; nor
+                # after the owner has asked the session to stop
+                return
             try:
                 shown = self.watch.line(line)
             except Exception:
@@ -620,7 +682,8 @@ class Door:
             self._add(f"== The seat is refused and the session stopped: {self.watch.refusal} ==")
             # off this thread: a stop waits for this reader
             threading.Thread(target=self.stop, daemon=True).start()
-        elif self.watch.admitted and not self._admitted:
+        elif self.watch.admitted and not self._admitted and not self._stop_asked:
+            # (nothing is admitted once the owner has asked the session to stop)
             self._admitted = True
             if self._on_admit is not None:
                 self._on_admit()
@@ -629,6 +692,10 @@ class Door:
         """Her closing line and then her exit code, once: the code after the line, never
         before it, so "ended" is never said with the code and without the last line."""
         why = _exit_words().get(code, "it died")
+        if self.watch is not None and code != 0:
+            # the other doors' codes are not this program's, and its last lines are not
+            # shown: said as what is known
+            why = f"its program ended with code {code}; to see why, run it yourself in a terminal"
         with self._closing:
             if self.code is not None:
                 return
@@ -768,6 +835,7 @@ class Door:
         session is stopped with whatever its program started: that is ended when the
         program's own process ends (`_wait_out`), which the stop waits for, before the
         session's last lines are waited for, since what it started may hold its pipe."""
+        self._stop_asked = True
         self._stop()
 
     def _group_ended(self) -> None:
@@ -2140,7 +2208,12 @@ class Harbour:
                     desk.close_harbour_mcp(launch)
                 if made is not None:  # the session's empty folder, with no session
                     shutil.rmtree(made, ignore_errors=True)
-                if isinstance(e, (OSError, ValueError)):
+                if isinstance(e, OSError):
+                    # the platform's words without the path it names (a folder of the
+                    # person's own): a refusal is pasted back to the project
+                    said = e.strerror or type(e).__name__
+                    raise HarbourError(f"The door could not be started: {said}.") from None
+                if isinstance(e, ValueError):
                     raise HarbourError(f"The door could not be started: {e}") from None
                 raise
             self.doors[ident] = door
@@ -2358,6 +2431,11 @@ class Harbour:
 
     def stop_door(self, ident: str) -> dict[str, Any]:
         door = self.door(ident)
+        if door.watch is not None:
+            # a session that reports itself: the game is closed to it first, as at a
+            # refusal, and not when its process has gone
+            door._stop_asked = True
+            self._release(door)
         door.stop()
         self._release(door)
         return self.door_state(door)

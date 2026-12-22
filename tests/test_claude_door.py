@@ -81,6 +81,9 @@ def first_report(**changed: Any) -> dict[str, Any]:
 # file the test makes), at CHILD it starts a program of its own that the test gave it, at
 # EXIT it ends of itself.
 WAIT, CHILD, EXIT = "<<wait for the test>>", "<<start a child>>", "<<end>>"
+# and three more: SHUT closes its output and runs on, FAIL ends with code 1, and a line
+# that begins with ERR is written on its error output
+SHUT, FAIL, ERR = "<<shut the output>>", "<<fail>>", "<<error output>>"
 STUB = """import json, os, subprocess, sys, time
 if sys.argv[1:3] == ["auth", "status"]:
     print(json.dumps({status!r}))
@@ -104,6 +107,13 @@ for line in {lines!r}:
         )
     elif line == {end!r}:
         raise SystemExit(0)
+    elif line == {fail!r}:
+        raise SystemExit(1)
+    elif line == {shut!r}:
+        sys.stdout.flush()
+        os.close(1)
+    elif line.startswith({err!r}):
+        print(line[len({err!r}):], file=sys.stderr, flush=True)
     else:
         print(line, flush=True)
 time.sleep(3600)
@@ -117,7 +127,17 @@ def stub_program(tmp_path: Path, lines: list[Any], status: dict[str, Any] | None
     return write_stub(
         tmp_path,
         "stub-second-agent",
-        STUB.format(status=status, code=code, lines=written, wait=WAIT, child=CHILD, end=EXIT),
+        STUB.format(
+            status=status,
+            code=code,
+            lines=written,
+            wait=WAIT,
+            child=CHILD,
+            end=EXIT,
+            fail=FAIL,
+            shut=SHUT,
+            err=ERR,
+        ),  # fmt: skip
     )
 
 
@@ -325,6 +345,7 @@ def test_the_seats_environment_holds_no_key_and_nothing_that_puts_it_elsewhere()
         "CLAUDE_AUTO_BACKGROUND_TASKS": "1",
         "MCP_TOOL_TIMEOUT": "1",
         "NODE_OPTIONS": "--require x",
+        "BUN_OPTIONS": "--preload x",
         "OPENAI_API_KEY": "k",
         # and the keys of the game's other doors
         "FREESAIL_API_KEY": "k",
@@ -371,7 +392,10 @@ def test_the_program_is_found_where_its_installer_puts_it_without_the_path(tmp_p
     monkeypatch.setattr(claude_cli, "SEARCH_UNDER_TEST", True)
     assert claude_cli.executable("") is None
     words = claude_cli.not_found_words("")
-    assert str(place / name) in words and "on the PATH" in words and "Settings" in words
+    # where it looked is said without the person's own folder: a refusal is pasted back
+    sep = "\\" if os.name == "nt" else "/"
+    assert f"{name} in .local{sep}bin under your user's folder" in words
+    assert "on the PATH" in words and "Settings" in words and str(tmp_path) not in words
     (place / name).write_bytes(b"")
     assert claude_cli.executable("") == os.path.abspath(place / name)
     own = tmp_path / ("own-copy.exe" if os.name == "nt" else "own-copy")
@@ -380,8 +404,10 @@ def test_the_program_is_found_where_its_installer_puts_it_without_the_path(tmp_p
     # a path the owner set is the only place looked in: a wrong one is said, and the
     # program in the installer's place is not started in its stead
     wrong = str(tmp_path / "not-there")
-    assert claude_cli.executable(wrong) is None and claude_cli.places(wrong) == [wrong]
-    assert wrong in claude_cli.not_found_words(wrong)
+    assert claude_cli.executable(wrong) is None
+    assert claude_cli.places(wrong) == ["the path in Settings"]
+    said = claude_cli.not_found_words(wrong)
+    assert "Looked for: the path in Settings." in said and str(tmp_path) not in said
 
 
 # ---------------------------------------------------------------------------
@@ -528,13 +554,38 @@ REFUSALS = {
         f"the model answering is {MODEL.upper()}, and the model asked for is {MODEL}",
     ),
     "the model not reported": ({"model": ...}, "the model answering is not reported"),
-    "a key": ({"apiKeySource": "ANTHROPIC_API_KEY"}, "the session is on a key"),
+    "a key": (
+        {"apiKeySource": "user"},
+        "the session is on a key (the program says its source is: user)",
+    ),
+    # what the report names is shown only in known words: anything else may hold what is
+    # the person's own, and is said as "another" or not shown
+    "a key's source that holds a folder": (
+        {"apiKeySource": "/home/MARKED-person/.key sk-x"},
+        "the session is on a key (the program says its source is: another)",
+    ),
+    "a server's state that holds a name": (
+        {"mcp_servers": [{"name": "freesail", "status": "failed: MARKED Jane at Acme"}]},
+        "the game's tool server is not connected (the program says: another)",
+    ),
+    "a permission mode that is no word": (
+        {"permissionMode": {"mode": "dontAsk", "folder": "/MARKED/FOLDER"}},
+        "the session's permission mode is another, and the one asked for is dontAsk",
+    ),
+    "an add-on whose name holds a folder": (
+        {"plugins": [{"name": "/MARKED/FOLDER/an add-on"}]},
+        "the session loaded add-ons: (a name the harbour does not show)",
+    ),
+    "a tool whose name holds a folder": (
+        {"tools": [*GAME_TOOLS, "/MARKED/FOLDER/tool"]},
+        "found besides: (a name the harbour does not show))",
+    ),
     "a permission mode that was not asked": (
         {"permissionMode": "bypassPermissions"},
         "the session's permission mode is bypassPermissions, and the one asked for is dontAsk",
     ),
 }  # fmt: skip
-ENDINGS = {"a key": DO_SIGN_IN} | {
+ENDINGS = {what: DO_SIGN_IN for what, (_, words) in REFUSALS.items() if "is on a key" in words} | {
     what: DO_NAME for what in REFUSALS if "model" in what and what != "the model not reported"
 }
 
@@ -562,9 +613,10 @@ def test_a_first_report_that_is_what_was_asked_admits_the_seat_and_shows_nothing
     assert "the program's version: not reported" in shown[0]
     assert "its permission mode: not reported" in shown[0]
     # a version that is no plain short word is not shown
-    watch = claude_cli.Watch(MODEL)
-    shown = watch.line(json.dumps(first_report(claude_code_version="1.0 MARKED for a person")))
-    assert watch.admitted and "the program's version: not reported" in shown[0]
+    for odd in ("1.0 MARKED for a person", "sk" + "-ant-MARKED12345", "v-MARKED"):
+        watch = claude_cli.Watch(MODEL)
+        shown = watch.line(json.dumps(first_report(claude_code_version=odd)))
+        assert watch.admitted and "the program's version: not reported" in shown[0]
 
 
 def test_the_games_tools_are_the_bridges_own_list_of_names(tmp_path):
@@ -644,11 +696,32 @@ def test_after_the_first_report_another_model_or_a_tool_not_the_games_ends_the_s
     watch.line(json.dumps({"type": "system", "subtype": "model_refusal_fallback",
                            "original_model": MODEL, "fallback_model": OTHER_MODEL}))  # fmt: skip
     assert f"the program switched the session to another model ({OTHER_MODEL})" in watch.refusal
-    for tool in ("Bash", "mcp__freesail__run_shell", "mcp__other__get_brief", 7):
+    hidden = "(a name the harbour does not show)"
+    for tool, shown in (
+        ("Bash", "Bash"),
+        ("mcp__freesail__run_shell", "mcp__freesail__run_shell"),
+        ("mcp__other__get_brief", "mcp__other__get_brief"),
+        (7, hidden),
+        ("/MARKED/FOLDER/a tool", hidden),
+    ):
         watch = admitted_watch()
         watch.line(message(MODEL, {"type": "tool_use", "name": tool, "input": {"command": "x"}}))
-        assert f"the model called a tool that is not the game's ({tool})" in watch.refusal
-        assert watch.refusal.endswith(DO_COPY)
+        assert f"the model called a tool that is not the game's ({shown})" in watch.refusal
+        assert watch.refusal.endswith(DO_COPY) and "MARKED" not in watch.refusal
+    # a call is a call however the program types it: a tool of the service's own, or of
+    # another server, is not passed over, under the model's name or the placeholder's,
+    # and not where it bears the name of one of the game's
+    for kind in ("server_tool_use", "mcp_tool_use"):
+        for name in ("web_search", "mcp__freesail__get_brief"):
+            for writer in (MODEL, "<synthetic>"):
+                watch = admitted_watch()
+                assert watch.line(message(writer, {"type": kind, "name": name})) == []
+                assert watch.refusal and not watch.admitted, (kind, name, writer)
+    # a message that names no writer is nobody's: consent is by the exact name
+    watch = admitted_watch()
+    unnamed = {"type": "assistant", "message": {"content": [{"type": "text", "text": "Words."}]}}
+    assert watch.line(json.dumps(unnamed)) == []
+    assert "a message was written that names no model as its writer" in watch.refusal
     # a model that speaks before any first report is refused, and a right report after
     # that admits nothing
     watch = claude_cli.Watch(MODEL)
@@ -703,6 +776,8 @@ def test_a_message_of_the_programs_own_is_told_and_not_taken_for_another_models(
 # them: a person's name, an organisation's, a folder of a person's own, a short key, a
 # token broken by dots, an address with no ending, and the game's own sentence.
 PROGRAMS_OWN_LINES = (
+    "ok",  # a short line is no more shown than a long one
+    "MARKED Jane",
     "Welcome back MARKED Jane Doe (MARKED Acme Shipping Ltd)",
     "/home/MARKED-person/.config/the-program/settings.json",
     "sk" + "-ant-MARKED12345",  # in pieces: this file is no match of the key scan's
@@ -727,6 +802,15 @@ def test_a_line_of_the_programs_own_is_never_shown():
                 f"({len(raw)} characters)."
             ]
             assert watch.admitted == before and not watch.refusal
+    # after admission, a line that is no report of the program's and yet holds one is a
+    # refusal: another model's message with other text before it, two messages in one
+    # line, a message inside a list. What it holds was not read
+    other = message(OTHER_MODEL, {"type": "text", "text": "Words."})
+    for raw in (f"warning: something {other}", f"{other}{other}", f"[{other}]"):
+        watch = admitted_watch()
+        assert watch.line(raw) == []
+        assert "is not a report of its own and holds one" in watch.refusal
+        assert watch.refusal.endswith(DO_COPY) and not watch.admitted
     cut = json.dumps(first_report())[:-40]
     watch = claude_cli.Watch(MODEL)
     (shown,) = watch.line(cut)
@@ -745,6 +829,9 @@ def test_a_line_of_the_programs_own_is_never_shown():
     (shown,) = watch.line(json.dumps({"type": "user", "message": {"content": [error]}}))
     assert shown.startswith("A call of the game's was answered with an error, in words that")
     assert "MARKED" not in shown and not watch.refusal
+    odd = {"type": "result", "subtype": "error-MARKED-Jane", "is_error": True, "result": "x"}
+    (shown,) = admitted_watch().line(json.dumps(odd))
+    assert shown.startswith("The session ended with an error (ended), in words")
     ended = {"type": "result", "subtype": "error_during_execution", "is_error": True}
     (shown,) = watch.line(json.dumps(ended | {"result": "MARKED words of the program"}))
     assert shown.startswith("The session ended with an error (error_during_execution), in words")
@@ -1084,6 +1171,102 @@ def test_on_windows_a_harbour_killed_outright_takes_its_sessions_with_it(tmp_pat
 
 
 # ---------------------------------------------------------------------------
+# The watch that does not go deaf (the lead's reader on the mend, 22 December 2026)
+# ---------------------------------------------------------------------------
+
+
+def test_a_program_that_shuts_its_output_and_runs_on_is_refused(started, monkeypatch):
+    """Admitted, and then the program closes its output and goes on running: the harbour
+    can no longer read what the session does, and the model would keep its seat with
+    nobody reading. Unless the program ends at once (the test's own short grace), the
+    seat is refused, the game closed to it and the session stopped. A program that ends
+    of itself when its output ends is not refused."""
+    monkeypatch.setattr(harbour_mod, "STREAM_GRACE_S", 0.05)
+    s = started([first_report(), SHUT])
+    assert s.start().status_code == 200
+    assert s.admitted.wait(LINE_WAIT_S)
+    launch = s.launch()
+    lines = s.read_out()
+    (refused,) = [x for x in lines if x.startswith("== The seat is refused")]
+    assert "the program closed its output and went on running" in refused
+    assert refused.endswith(f"{DO_AGAIN} ==") and s.door().stopped
+    b = s.g.bridge(MODEL, wait=0, harbour_mcp=launch)
+    assert "No station is offered" in b.call("get_brief", {})
+    s.close()
+    monkeypatch.setattr(harbour_mod, "STREAM_GRACE_S", LINE_WAIT_S)
+    t = started([first_report(), FAIL])
+    t.harbour.doors.clear()
+    assert t.start().status_code == 200
+    lines = t.read_out()
+    assert not any(x.startswith("== The seat is refused") for x in lines)
+    # and its ending is said as what is known: the program's lines are not shown
+    assert lines[-1].endswith(
+        "has ended (exit code 1): its program ended with code 1; to see why, run it "
+        "yourself in a terminal. =="
+    )
+
+
+def test_a_line_with_no_end_is_not_waited_for(started, monkeypatch):
+    """A line longer than the harbour reads (here the test's own short limit) is not
+    read and not waited for: refused, in words, though another model's message lies in
+    it."""
+    monkeypatch.setattr(harbour_mod, "LINE_AT_MOST", 4000)
+    endless = "x" * 20000 + message(OTHER_MODEL)
+    s = started([first_report(), endless])
+    assert s.start().status_code == 200
+    lines = s.read_out()
+    (refused,) = [x for x in lines if x.startswith("== The seat is refused")]
+    assert "the program wrote a line longer than 4000 characters, which is not read" in refused
+    assert "xxxx" not in "\n".join(lines) and s.door().stopped
+    assert harbour_mod.LINE_AT_MOST == 4000 and len(json.dumps(first_report())) < 4000
+
+
+def test_the_programs_error_output_is_on_a_pipe_of_its_own_and_is_not_shown(started):
+    """The program's error output does not run into the lines the watch must read whole:
+    it is read apart, told, and not shown. A warning written there between two reports
+    spoils neither."""
+    warning = ERR + "warning: MARKED Jane Doe, --permission-prompts is not known"
+    s = started([warning, first_report(), warning, WAIT])
+    assert s.start().status_code == 200
+    assert s.admitted.wait(LINE_WAIT_S)
+    door = s.door()
+    door.stop()
+    lines = door.output()[0]
+    told = [x for x in lines if x.startswith("The program wrote a line on its error output")]
+    assert told and all("MARKED" not in x for x in lines)
+    assert told[0].endswith("; it names the door's own --permission-prompts.")
+    assert not any(x.startswith("== The seat is refused") for x in lines)
+
+
+def test_the_owners_stop_closes_the_game_to_the_session_as_a_refusal_does(started):
+    """The owner presses stop while the program has not yet reported, and the program is
+    slow to end (the stop is held back here): the game is closed to the session at once,
+    and a right report that comes after the stop admits nothing and is not read."""
+    s = started([WAIT, first_report(), EXIT])
+    r = s.start()
+    assert r.status_code == 200
+    door, launch = s.door(), s.door().harbour_mcp
+    asked = s.hold_the_stop()
+    stopping = threading.Thread(
+        target=lambda: s.g.http.post(f"/api/harbour/doors/{r.json()['id']}/stop", json={}),
+        daemon=True,
+    )
+    stopping.start()
+    assert asked.wait(LINE_WAIT_S)  # the stop is asked, and the process still runs
+    assert door.running
+    b = s.g.bridge(MODEL, wait=0, harbour_mcp=launch)
+    assert "No station is offered" in b.call("get_brief", {})  # closed already
+    s.go()  # the right report is written now, and the stand-in then ends of itself
+    lines = s.read_out()
+    assert not s.admitted.is_set()
+    assert not any("first report" in x or "admitted to the game" in x for x in lines)
+    for let in s.stops:
+        let.set()
+    stopping.join(LINE_WAIT_S)
+    assert not stopping.is_alive()
+
+
+# ---------------------------------------------------------------------------
 # Names on their way to the program; the station kept; the guard's two other roads
 # ---------------------------------------------------------------------------
 
@@ -1120,14 +1303,16 @@ def test_a_name_the_program_could_read_as_its_own_is_refused_before_anything_sta
     def no_door(*a: Any, **k: Any) -> None:
         folders.append(k["scratch"])
         assert k["scratch"].is_dir()
-        raise OSError("the platform would not start it")
+        raise OSError(2, "No such file or directory", "/MARKED/FOLDER/of/the/person/prog")
 
     monkeypatch.setattr(harbour_mod, "Door", no_door)
     config = settings_mod.load_settings(s.harbour.settings_path)
     config["doors"]["claude"]["model"] = MODEL
     settings_mod.save_settings(config, s.harbour.settings_path)
     r = s.start()
-    assert r.status_code == 400 and "could not be started" in r.text, r.text
+    # the platform's words, without the path it names
+    assert r.status_code == 400, r.text
+    assert r.json()["detail"] == "The door could not be started: No such file or directory."
     assert [f.parent for f in folders] == [made] and list(made.iterdir()) == []
     assert "No station is offered" in s.g.bridge(MODEL, wait=0, harbour_mcp="x").call(
         "get_brief", {}
@@ -1150,8 +1335,8 @@ def test_a_station_the_harbour_started_a_session_for_goes_to_nobody_without_its_
         said = g.bridge(model, wait=0).call("readings", {})
         assert said == (
             "No station is offered in this session: The station of the watcher is kept "
-            "for a session the harbour has started; it is given to nobody else while that "
-            "session is starting or in play."
+            "for a session the harbour has started; it is given to nobody else until that "
+            "session has ended. To ask again after that, this session must be started anew."
         )
     assert "watcher" not in g.world.agents and list((tmp_path / "consent").glob("*.md")) == []
     desk.admit_harbour_mcp(launch)

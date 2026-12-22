@@ -1433,3 +1433,28 @@ def test_the_repl_does_not_ask_again_a_model_that_left_a_loaded_game_for_good(
     assert repl_mod.main(common + turn + other) == repl_mod.EXIT_NO_CONSENT
     said = sample.read_text(encoding="utf-8")
     assert words not in said and "Call this door with --turn" in said
+
+
+def test_at_the_regatta_too_a_model_that_left_for_good_is_seated_at_no_station(tmp_path):
+    """The regatta's seats come by the same desk (with its rule that only a model whose
+    consent is on record is run): the game's one rule of seating is asked there before
+    any seat is made, so a model that left that game for good is refused in the rule's
+    words though its yes is on record, and another model on record is seated."""
+    from freesail.agents import harness as harness_mod
+
+    g = Game(tmp_path)
+    g.desk.on_record_only, g.desk.race = True, True
+    for name in (WEIGHTS, "another-made-up-model"):
+        consent.Record(name, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+            g.records
+        )
+    harness_mod.record_final_at_consent(
+        g.world, "watcher", WEIGHTS, "the opt_out tool", "Not this game."
+    )
+    for station in ("watcher", "captain"):
+        r = g.http.post(f"/api/agents/{station}", json={"model_name": WEIGHTS, "door": "runner"})
+        assert r.status_code == 409 and "left for good at the consent question" in r.text
+    assert "watcher" not in g.world.agents
+    assert (
+        g.took(g.station(model_name="another-made-up-model", door="runner"))["phase"] == "station"
+    )
