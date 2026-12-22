@@ -4,6 +4,8 @@ Read: `git diff 2c508488 7538b19e`, on the stage 693285f8. Python 3.11.18, four 
 
 **For the lead's decision.** The MUST has two halves. The writing half is old: the trunk does it too. The reading half is new with eedde016. If you want this package to go with only what it brought, one line takes the new half back (below, mend B). The old half would then need its own number.
 
+**The builder's branch has moved.** `claude/pkg-138` now has 0778e5df after 7538b19e. It changes no file of the journals. I ran three scenes on it (OBSERVED): M3 is still mended, M4 is still there, and the save made in the other ship's turn still comes back right, but by replay, since that commit no longer writes a checkpoint in the middle of a second. All else here is of 693285f8.
+
 ## MUST
 
 ### M4. A named officer's station handed on and seated again: two people's records in one journal. OBSERVED
@@ -92,7 +94,7 @@ The human asking is allowed. But a model that asks is refused, with the words th
 
 **A game loaded to a tick before the seating**, played on, saved and loaded: right. OBSERVED.
 
-**2. eedde016, fault 231.** The case I gave is mended: the watcher reads its own notes and not Mr Pearce's. OBSERVED. A named officer's station is M4. Other ways to another's notes: I called every reading tool from six stations on two ships, with each station's secret marked. Only `read_log` showed any, by S1. A model's own `show the master's journal` is refused while the master is held.
+**2. eedde016, fault 231.** The case I gave is mended: the watcher reads its own notes and not Mr Pearce's. OBSERVED. A named officer's station is M4. Other ways to another's notes: I called every reading tool from six stations on two ships, with each station's secret marked. Only `read_log` showed any, by S1. A model that asks `show the officer's journal` itself is refused while the officer's station is held.
 
 **The other three commits, against what I passed before:**
 
