@@ -2145,9 +2145,31 @@ out or widened in turn: 2 to 14 of the 20 cases fail.
   with `let go the best bower` have no coming-to in hand.
 - **Traced:** the 206 test functions whose text gives one, 302 cases fast and slow, all pass, and only the new tests here
   reach the new code. **No pin moves.** (The trace was on the wider draft, which says yes wherever the commit does.)
-- **The seventeen shipped books that bring a ship to an anchor** are being sailed on the commit now, counting each time
-  the new lines say yes. Where they never do, the run is the old one. The count follows here.
+- **The seventeen shipped books that bring a ship to an anchor, sailed on the commit,** seed 7, up to eight days each: **the new lines
+  said yes in none.** Twelve come to an anchor, 14 times in all, and none drags. The other five take the ground first (§51.1).
+  - None of the three orders is given after the opening `let go the best bower` that ten of them begin with.
+  - So each run is the old one. I counted on the one tree, and compared both only for the five that ground: the same minute and the
+    same words, and the Strait's the same log.
 
 **The slow marks: answered, and moved.** I had marked four slow tests in `tests/test_anchor.py` itself, which the house doesn't
 do. The coordinating session says to move them: they are rows of `SLOW_TESTS` in `tests/conftest.py` now, at the
 head of the list, where the engine's follow-up as it stands (665ceca6) merges with no conflict. The same 13 cases are slow as before, and 35 fast.
+
+#### 51.1 Found on the way, for the lead: five shipped books take the ground, on the trunk too
+
+Not hers and not the mend's. Each stops at the same minute, with the same words, on the trunk at ceceea27 and on 209134a6. Seed 7:
+
+| Book | Ship | Takes the ground | When it was made |
+|---|---|---|---|
+| `strait` | the frigate | 8.3 h, in the bay of Gibraltar, 3½ kn | at anchor off the Old Mole at 7.9 h |
+| `falmouth-to-corunna` | the schooner | 15.6 h, off Ushant, a mile from the Keller, 8 kn; loses her fore topmast | I found no figure |
+| `channel-east` | the frigate | 20.9 h, "among the islands", 2 kn | at anchor in the Great Road at 16.0 h |
+| `biscay-south` | the cutter | 21.1 h, going in to Corunna, 5 kn | at anchor there at 20.7 h |
+| `portugal` | the schooner | 30.8 h, the pilot aboard and warning, 6½ kn | at anchor in the road of Belém at 29.9 h |
+
+- **They are shipped scenarios a player can choose,** each with its book. Their files say they are not a gate's and not
+  pinned, and I found no test that sails one to her anchorage, so nothing said when they stopped arriving.
+- **I have not looked for the cause,** nor for the hash that did it. Four of the five go aground within five hours of when they once
+  anchored, so they get nearly there. "When it was made" is from the tuning notes.
+- **They stay aground, or never go on:** eight days on, none of the five has come to an anchor.
+- Nothing here is on my row, and I have changed nothing for it.
