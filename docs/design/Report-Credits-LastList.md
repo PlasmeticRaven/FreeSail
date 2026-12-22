@@ -485,5 +485,5 @@ By hand I also planted seven faults in the real files, and weakened the new test
 ### Tests
 
 - **`test_server` and `test_credits` whole, both tiers, on this hash:** 85 passed, none skipped.
-- **Still running here, both tiers, with Chromium:** those two again with the harbour's, the page's (its keys and its credits), the downloads', the heights', the weather's, the map's and the painter's tests, 333 in all. The outcome goes below with the check's.
+- **Both tiers, with Chromium, on this hash: 333 passed, none skipped or failed.** That is those two again with the harbour's, the page's (its keys and its credits), the downloads', the heights', the weather's, the map's and the painter's tests.
 - Lint and format are clean over the whole tree. `client/`, `data/`, `freesail/` and `tools/` are as on 64c39b6d.
