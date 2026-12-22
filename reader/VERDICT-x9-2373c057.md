@@ -1,4 +1,4 @@
-PASS WITH FINDINGS. The long passage's pin is passed: its reason is true, and the luff-up alone is what moves it; no other pinned day or passage of a ship with no lateen that I sailed meets such a tack; there is no MUST of mine.
+PASS WITH FINDINGS. The long passage's pin is passed: its reason is true, and the luff-up alone is what moves it; no other pin moves in any day or passage I sailed, though one shipped scenario, `prize-home`, meets such a tack too; there is no MUST of mine.
 
 X-9 as named, 2373c057, on the tree that would be cut, 75367348, beside its base d9171797. This adds to `reader/VERDICT-x9-b93e4b04.md`, which stands: its three points, and the three mended tests. Python 3.11.18, Linux.
 
@@ -57,7 +57,7 @@ None.
 - **Other ships,** from the roads of my first verdict, 20 and 25 knots, the wind a few degrees abaft the beam, both codes round: the frigate loses 7 to 15 m more to leeward, the corvette 8 and 60, the brig 80 to 137 less, the merchant brig 31 and 75 less. No rule in it.
 - **From a quarter** the old way missed stays in every road I sailed.
 
-## (c) Does any other pinned day or passage meet it? None that I found
+## (c) Does any other pinned day or passage meet it? One scenario does, and no pin of it moves
 
 **Who gives such a tack.** The captains' rules never say `tack ship`. They say `put her about`:
 - in the books of `data/captains/`: 'the offing', and in some 'land ahead' and 'land close ahead';
@@ -72,14 +72,21 @@ It goes through off the wind only where her sheets or yards read as close hauled
 | the long passage, under its rules captain | 6 | **1, this one** |
 | the other thirteen situations of `test_trials_144.py`, under theirs, on both codes | 18 | none |
 | on c3448fdb: the five captain's trials of `test_captain_trials.py`, and the gates' days and passages of `test_known_truths.py` | 3 | none |
-| four shipped scenarios, twelve hours each: `lesson-falmouth`, `first-action`, `tender`, `merchant-cutter` | none or before the beam | none |
+| nineteen shipped scenarios, twelve hours each | 0 to 26 a scenario | none |
+| `prize-home`, twelve hours | 1 | **1, the prize *Deux Frères*, at 26,700 s** |
 
+- **`prize-home`** (added after my first push):
+  - The prize's 'the offing' puts her about in Falmouth's approaches. She is luffed up first, and is about at 26,987.
+  - With the luff-up switched off, the old run comes back whole, so it is the only cause.
+  - **What becomes of her is carried fault 221, and it is not the same now.** Before, she goes down at 37,646 s ("A merchant brig has gone down"). With X-9 she takes the ground on mud at 31,364 s, and at the end of the twelve hours she is still there, aground, her pumps gaining on the leak. She takes the ground on both; I sailed one run of each, and no further.
+  - The Amazon's own log is the same until 27,000, and she anchors at the same second, 28,423.
+  - So the figures and the words of carried fault 221, that she is cast away in every play, want reading again on the final tree.
+  - **No pin moves.** The one test that sails it that far, truth 7-623 of `test_known_truths.py`, meets the tack and passes; it asserts the recruits' numbers and no tick of hers. `test_prize_scenarios.py` passes, and runs only its first minutes.
 - **The other thirteen situations, old beside new:** ten give the same digest. Three gain X-9's one line for a ship going astern, and every other line is the same: `errand`, `gale-sea-room` and `lee-shore`. No pin of theirs holds a count of lines or a digest, so **no other pin of that file moves,** though these three were not declared.
-- **Still sailing as I write:** sixteen more shipped scenarios. I write again only if one of them meets it.
 
 ## Tests on 75367348
 
-`test_captain_trials.py`, `test_driver.py` and `test_replies_placed.py`, with `--slow`: 60 passed and none failed when I wrote this, and the rest still running. On c3448fdb and 7eed9b15 all of them passed (first verdict). I write again only if one fails.
+With `--slow`: `test_captain_trials.py`, `test_driver.py` and `test_replies_placed.py`, 132 passed; truth 7-623 and `test_prize_scenarios.py`, 6 passed. None failed or was skipped.
 
 ## Not checked
 
