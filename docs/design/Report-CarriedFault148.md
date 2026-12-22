@@ -154,7 +154,7 @@ A second road to the same fault was older, and is on the trunk: a visiting capta
 Now (`core/note_books.py`):
 - **A save of this build** keeps with each note whose journal it is, as the game keeps them: the person's key (`"whose"`), or for a journal of nobody named the ship it was begun aboard (`"of"`). A replay writes it there and nowhere else.
 - **An older save** has neither, and two things in it say whose a note was. It holds the journals themselves: words that one journal alone holds, as often as the acts wrote them, are in that one. And the act the note was in: a station's act ends with its state, under the name and on the ship it had then, so the next act of that ship in that tick is mostly the writer's own. It is not for a note written out of turn, nor for prose, which stands in the director's log too.
-- **A note goes to who the act says, so long as nothing in the save says otherwise.** Never into a journal known to be another's; never into one that the save has whole and without it; and not where another was seated at the station in play whom the replay had no place for. The names a journal's writer had are read from the notes its words alone place in it, as the game went, and from the save's end only where none follows.
+- **A note goes to who the act says, so long as nothing in the save says otherwise.** Never into a journal already settled as another's, nor, where the note is in none of the save's journals, into any journal already settled as one of them (the save has those whole); and not where another was seated at the station in play whom the replay had no place for. The names a journal's writer had are read from the notes its words alone place in it, as the game went, and from the save's end only where none follows.
 - **Where whose it is cannot be known,** the note is left out, never given to who was nearest, and the load says how many were.
 
 My first form of this (dfa24e60) guessed an older note's writer by the acts about it, and named a journal by its station and ship. The next two asked the save's journals and not the acts, the fourth the acts and not the journals. My reader showed fifteen ways in which these went wrong (§9.8).
@@ -197,7 +197,7 @@ The second of a name is "<name>#2" by the order the journals are made. In a repl
 - **7-997 g** (slow, four cases): three ships, a captain and an officer held on each, one captain visiting. After a replay every ship's own journals are the play's, entry for entry, and the notes in all are as many as the acts gave. With the boat gone and refused, for a save of today's and one from before, and again after a re-save.
 - **7-997 h:** a station away from its ship is said, dated, its order given, its note in its own journal.
 - **7-997 i:** whose order a line names, and the roll-up, after a checkpoint and beside a game with no such station.
-- **7-997 k** (slow): two journals begun at one station of one ship are told apart, in both forms, in their own words and in the same; a note in nobody's act and in no journal is left out and said.
+- **7-997 k** (slow): two journals begun at one station of one ship are told apart, in both forms, in their own words and in the same; a note in none of the save's journals is left out and said.
 - **7-997 m** (slow, three cases): two men write the same words in one tick, one of them of a ship since lost, a prize master, or an officer visiting; in an older save every man has his own notes again.
 - **7-997 n** (slow, two cases): in an older save, notes out of turn, followed by another's act, and prose, which the director's log has too, are in their own journals.
 - **7-997 o** (slow, two cases): an officer goes away by boat and another is seated in his place. Where the replay refuses the boat, the second's notes are not in the first's journal, whether or not the first had written any.
@@ -256,8 +256,16 @@ Neither the act nor the journals can be trusted alone, so the two must now agree
 
 The reader judged that the last two could wait. They put one man's notes in another's journal, which is what this hash is to end, so all three are mended: 13 and 15 on the reader's lines; 14 by reading a writer's names as the game went, which also mends the two successions where both men begin with the same words (the reader's own form of it leaves that one wrong). 7-997 p holds them, and all its cases fail on cb8b6bca.
 
-**What can still be left out, and is said:** in an older save, a note in the same words as another man's, written out of turn; the second man's of 11 where the first was silent.
+**A sixth time,** on 7a661187: about 270 random games of one ship and of two (stations seated, stood down, reseated and rebound, words kept, notes out of turn, visitors; the same words and different ones), each loaded in both forms and, in the old form, to a tick. No note was lost or misplaced. The same script finds the faults of cb8b6bca. The reader would let the one that follows wait.
+
+**What can still go wrong, in an older save only:**
+- **One note in another man's journal, and not said** (the reader's scene Y2). An officer becomes captain; the new officer has written nothing; the captain notes something out of turn, and the officer is stood down in the same tick; later the captain is succeeded too, so that his journal is under no name in the save. That one note goes into the new officer's journal. The reader's proposal, not tried: leave out a note in none of the save's journals where the act that closes it also closes one that is surely in another's.
+- **Left out, and said:** two men's stood-down lines in the same words, where one has since been succeeded; a note out of turn by a man whose journal is under no name in the save; a note out of turn in the same words as another's; the second man's of 11 where the first was silent.
 
 Rows no truth holds, the reader's plants: a note's own "whose" (an older save's road finds the same journal in every scene of the truths); the preference for the order that names the visitor; the settled journals carried to the copy a load to a tick runs on.
 
-SECTION RUNS 2.
+**What ran on 7a661187** (Python 3.11.18, the trunk merged first):
+- Lint and format, the whole tree: clean.
+- Fast and slow tests of what changed and of its direct consumers, 607 passed and 1 expected failure: `test_replies_placed`, `replay`, `checkpoint`, `between_hulls`, `aboard_another`, `visitor_name`, `boarding_checkpoint`, `extra_stores`, `rollup`, `agents`, `officer`, `people`, `door_follows`, `company_moved`, `captive`, `conftest_lists`, `console`, `director`, `server`.
+- Known truths 50, 7.384, 7.392, 7.458, 7.605, 7.606 and 7.607: 74 passed.
+- Left out: both tiers whole, every other slow test, and the owner's save, which is the lead's to read.
