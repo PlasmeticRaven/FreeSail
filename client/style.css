@@ -80,6 +80,8 @@ header .sep { display: inline-block; width: 10px; }
 #status { font-size: 12px; }
 #status.ok { color: var(--ink-soft); }
 #status.bad { color: var(--urgent); }
+.clock-fault { flex: none; padding: 6px 14px; color: var(--urgent); background: var(--panel); border-bottom: 1px solid var(--rule); line-height: 1.5; }
+.clock-fault[hidden] { display: none; }
 
 button {
   font: inherit;

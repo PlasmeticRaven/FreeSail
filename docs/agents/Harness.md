@@ -238,6 +238,7 @@ Either game takes `--lockstep`: then the clock **holds while the model has its t
 | Consent records | `docs/agents/consent/<date>-<weights>.md` in the gate folder, written by the game (or where its `--consent-records` says): the brief as sent, every turn verbatim, the answer, the verdict and any conditions quoted, and a *Runtime* line naming the game, the door and its client. A second record the same day gets `-2`. The newest record for a name decides. Copy new records back into the repository with the gate report. |
 | Saves | `saves/freesail-seed<seed>-tick<tick>.json` in the gate folder (git ignores this folder), or where the game's `--saves` says. A save is written whenever a station is released: the token, `opt_out`, a stand-down (yours, or the model's own `stand_down`), the door closing. The deck given back or taken releases nothing and saves nothing. The game's terminal names the file and the log's digest at that moment. |
 | Journals | In the save (`agent_journals`), shown by `show the watcher's journal`, and written again by a replay. |
+| A fault in the game | `saves/freesail-fault-seed<seed>-tick<tick>.txt`, beside the saves, when the game's clock is stopped by a fault of its own (section 11): the second it failed at, the build, what that second had written, and the whole of the error. Send it with the save. The console without `--agents-port` writes it in the folder it was started from. |
 | The log | The browser and the console show the watcher's lines under `[watcher]`; the save holds everything to replay it, the model's replies and the moments they came included. |
 
 ## 11. How to stop
@@ -248,6 +249,14 @@ Either game takes `--lockstep`: then the clock **holds while the model has its t
 - **Close the door.** Quit Claude Desktop, close Claude Code, or press Ctrl-C in the runner's terminal: the door releases the station, the game saves, and you sail on.
 - **Stop llama-server** with Ctrl-C in its own terminal: the runner then releases the station, saying the model server could not be used.
 - If the harness sees the watcher stuck (the same order three times with nothing changing, or its turn left open with no reply for a watch of ship's time), it nudges, then pauses and asks you in the log and in the instruments (`resume the watcher` or `stand down the watcher`), and only if nobody answers within ten real minutes, however fast the ship's clock runs, does it stand the watcher down itself. The minutes are the game's own clock's, counted whether the ship's clock runs or is stopped (package 31c, the owner's ruling of 2026-09-30: until then a watch of ship's time stood it down too, whichever came first, and at 300x a watch is under a minute). At the REPL, where nobody at the door answers a pause (the terminal is the station's), the clock holds while it is paused and the ten minutes decide.
+
+**When a fault in the game stops its clock.** The game never goes on from part of a second. If a second cannot be finished, the clock is held for good; the page says so in a band above it, the console at its prompt and the server on its own window, with the file the fault is written in (section 10). That second is taken out of the record, so `save NAME` keeps the game as it stood at the last whole second, and the save loads as any other; no checkpoint is made of the half-done second. No order is taken and no station is seated.
+
+Every model at a station is told at once, one that is waiting among them: *The clock is stopped, by a fault in the game and nothing you or anybody aboard did ...* Nothing is asked of it, nothing it sends is run, and it may leave as ever, at once, by `stand_down`, by `opt_out` or by the token; the bridge ends its open call with those words, and the local runner and the API door put them to their model once. The REPL shows them, saves the game to that second and ends (exit code 6 in turn mode and at the prompt).
+
+To sail on, load the save: `--load SAVE`, the harbour's list, or the console's `replay SAVE`. If the same second fails again, load it with `--until TICK` to a little before and take another course, and send the file and the save.
+
+A fault of the driver's own, between two seconds, is said the same way and leaves the game whole: the words say `go` runs it on, and no station is told.
 
 ## 12. What the harness does not do
 
