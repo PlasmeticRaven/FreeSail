@@ -269,11 +269,19 @@ def test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_th
     """The conftest's two guards that speak on the controller of a run with workers, from
     what the workers send back (the lead's reader, 2026-12-22: held by no test). In a small
     tree of its own, a file of twelve tests that share a module's fixture, on two workers:
-    the run as it is passes, the group whole on one worker; with the mend that gives each
-    id its group's suffix taken out of that tree's conftest the group is dealt over both
-    workers, every test passes, and the run fails for the split, by the group's name; and
-    with a list's entry that names no test, no test is run and the run ends as an error
-    of its use, the entry named."""
+    the run as it is passes, the group whole on one worker; with the scheduler kept from
+    knowing the group, in that tree's conftest, the twelve are dealt over both workers,
+    every test passes, and the run fails for the split, by the group's name; and with a
+    list's entry that names no test, no test is run and the run ends as an error of its
+    use, the entry named.
+
+    How the scheduler is kept from knowing, whichever pytest-xdist runs (the test's first
+    form took out the conftest's own mend alone, which splits the group under 3.8; the
+    cloud had gone to 3.9.0, which carries a group's name to the scheduler by itself from
+    the test's `xdist_group` mark, so nothing was split there and the test failed on both
+    systems, runs 51007785649 and 51037537037): the mend is taken out AND, once the
+    conftest's guard has written down each test's group, the marks are taken off the
+    tests."""
     tree = _small_tree(tmp_path / "tree")
     (tree / "tests" / "test_grouped.py").write_text(
         "import pathlib\nimport time\n\nimport pytest\n\n"
@@ -283,8 +291,14 @@ def test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_th
         "def test_of_the_day(day, i, worker_id):\n"
         "    if SEEN.is_dir():\n"
         "        (SEEN / worker_id).write_text('', encoding='utf-8')\n"
-        "        until = time.monotonic() + 120\n"
-        "        while i < 9 and len(list(SEEN.iterdir())) < 2 and time.monotonic() < until:\n"
+        "        first = SEEN / 'first'\n"
+        "        if not first.exists():\n"
+        "            first.write_text(str(time.time()), encoding='utf-8')\n"
+        "        try:\n"
+        "            until = float(first.read_text(encoding='utf-8')) + 120\n"
+        "        except ValueError:\n"
+        "            until = time.time() + 120\n"
+        "        while i < 9 and len(list(SEEN.iterdir())) < 3 and time.time() < until:\n"
         "            time.sleep(0.05)\n"
         "    else:\n        time.sleep(0.05)\n"
         "    assert day == 1\n",
@@ -299,17 +313,30 @@ def test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_th
 
     head = "def _give_the_suffix(item: pytest.Item, suffix: str) -> bool:\n"
     assert sound.count(head) == 1
-    conftest.write_text(sound.replace(head, head + "    return False\n"), encoding="utf-8")
-    # Which worker is given which test is the scheduler's, by who is free: on a loaded
-    # machine one worker ran all twelve while the other was still at its first test, and
-    # nothing was split (the cloud's Windows shard, run 51007785649). So in this run each of
-    # the first nine waits, two minutes at most, until a second worker has run one of them:
-    # ungrouped, the scheduler gives the free worker the next.
+    written = "            self.group_of[item.nodeid] = group\n"
+    assert sound.count(written) == 1
+    conftest.write_text(
+        sound.replace(head, head + "    return False\n").replace(
+            written,
+            written
+            + "            item.own_markers = "
+            + "[m for m in item.own_markers if m.name != 'xdist_group']\n",
+        ),
+        encoding="utf-8",
+    )
+    # Which worker is given which test is then the scheduler's, by who is free. So that the
+    # split does not hang on that, each of the first nine waits until a second worker has
+    # run one of the twelve: ungrouped, the scheduler gives the free worker the next. The
+    # waiting ends two minutes after the first of them began, whatever happens, so that a
+    # run where no second worker comes ends well inside this test's own limit and is told
+    # apart below.
     (tree / "tests" / "seen").mkdir()
     split = _run_in(tree, "-n", "2")
-    assert len(list((tree / "tests" / "seen").iterdir())) == 2, (
-        "THE RUNNER, NOT THE GUARD: in two minutes no second worker ran any of the twelve "
-        "tests, so nothing could be split and the guard was not tried. " + split.stdout[-3000:]
+    workers_seen = sorted(p.name for p in (tree / "tests" / "seen").iterdir() if p.name != "first")
+    assert len(workers_seen) == 2, (
+        "NOT THE GUARD: in two minutes no second worker ran any of the twelve tests, so "
+        "nothing was split and the guard was not tried (a starved runner, or a pytest-xdist "
+        "that still knows the group: see this test's first lines). " + split.stdout[-3000:]
     )
     shutil.rmtree(tree / "tests" / "seen")
     assert split.returncode == 1, split.stdout[-3000:]

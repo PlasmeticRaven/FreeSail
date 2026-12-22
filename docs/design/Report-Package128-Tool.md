@@ -232,6 +232,17 @@ Not in this hash, by the lead's word of 22 December: one refresh, after the ship
 
 ## A test of the tool's own that failed on Windows by who was free (22 December, after 90cc6f6f)
 
+**CORRECTED the same day: the cause given in this section was wrong.** It was not which worker
+was free. The cloud's jobs had gone from pytest-xdist 3.8 to 3.9.0 (the project asks for
+`pytest-xdist>=3.8`, no upper bound; this machine's environment, made on 10 December, has
+3.8.0). Version 3.9.0 carries a group's name from the test's `xdist_group` mark to the
+scheduler by itself, so taking the conftest's own mend out of the small tree split nothing
+there, on either system. The waiting added below then made it worse: on run 51037537037
+(b26a85c6) the test failed on BOTH systems, Linux shard 1 and Windows shard 1, ended by its
+own ten-minute limit while nine tests each waited two minutes for a second worker that the
+scheduler would never send. What was found and done is in "The split's test under
+pytest-xdist 3.9.0" below. The two sections that follow are left as they were written.
+
 Run 51007785649 on 90cc6f6f (both systems) was red in one job: Windows, the fast tier's shard
 1 of 3, 1 failed and 3,271 passed, 1 skipped. The test was this hash's own,
 `tests/test_conftest_lists.py::test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_the_run`.
@@ -352,3 +363,44 @@ check`, `ruff format --check`); `tests/test_ran.py`, `test_workflows.py`,
 with `--slow`, 70 passed; the same with `tests/test_api_door.py` under `FREESAIL_SHARD=0/3`,
 `1/3` and `2/3`, 23, 24 and 42 passed; the whole suite collects; the test that no file holds
 the shape of a key passed.
+
+## The split's test under pytest-xdist 3.9.0 (22 December, after b26a85c6)
+
+**What the cloud showed.** Run 51037537037 (b26a85c6, both systems): four shards green, two
+red, each by the one test, `test_under_workers_a_group_split_and_a_list_entry_that_names_nothing_fail_the_run`:
+Linux shard 1, 1 failed and 3,272 passed; Windows shard 1, 1 failed, 3,271 passed, 1 skipped.
+Both logs install `pytest-xdist-3.9.0`.
+
+**The cause, shown here.** A second environment on this machine with the cloud's versions
+(pytest 9.2.0, pytest-xdist 3.9.0). The test's form at b26a85c6, run under each: under 3.8.0
+it passes in 4 seconds; under 3.9.0 it fails after 2 minutes with "no second worker ran any of
+the twelve". The two versions' code differs where it matters: 3.9.0's workers send each test's
+group name beside its id (`remote.py`) and its scheduler joins them (`scheduler/loadgroup.py`,
+`add_node_collection`), which is the mend the conftest has carried since step 2.
+
+**The mend.** In the small tree, the scheduler is kept from knowing the group whichever
+version runs: the conftest's mend is taken out as before AND, once the conftest's guard has
+written down each test's group, the `xdist_group` marks are taken off the tests. The waiting
+now ends two minutes after the first waiting test began, for all of them together, so that a
+run with no second worker ends in about two minutes and fails in words ("NOT THE GUARD: ...
+a starved runner, or a pytest-xdist that still knows the group"), well inside the ten
+minutes the small run is given. Nothing the test asserted before is taken out.
+
+- **Under both versions, this machine, Python 3.11:** the mended test passes under 3.8.0 and
+  under 3.9.0.
+- **A changed copy:** the taking-off of the marks removed from the test: under 3.9.0 it fails
+  after 2 minutes 2 seconds with those words; under 3.8.0 it passes (the conftest's mend is
+  the whole of the grouping there).
+
+**What follows from it, for the lead.**
+- **The conftest's mend is not needed under 3.9.0** and does no harm there: the cloud's
+  green shards on 3.9.0 still say "33 whole on one worker, 0 split; ids given their group's
+  suffix by tests/conftest.py: 249". The conftest's own comment says the mend can go the day
+  that line reads 0; it will never read 0 while the mend runs first. Taking it out wants
+  `pytest-xdist>=3.9` in `pyproject.toml` and is not done here.
+- **The test tools are not pinned.** `pytest>=8.0`, `pytest-xdist>=3.8`, `pytest-timeout>=2.3`:
+  a new release reaches every cloud job the day it is published, between two runs of one
+  hash. This one changed how groups are dealt, and the only thing that noticed was a test
+  written the same day. Pinning the three (as `ruff==0.15.8` is) would make such a change a
+  commit; that is `pyproject.toml`, whose change also starts the downloads workflow on the
+  trunk, so it is put to the lead and not done here.

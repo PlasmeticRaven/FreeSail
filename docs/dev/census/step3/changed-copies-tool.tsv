@@ -130,3 +130,4 @@ the downloads: the box read before the call and the push	.github/workflows/downl
 the downloads: the publishing job on another word	.github/workflows/downloads.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
 the downloads: unpublished under the published name	.github/workflows/downloads.yml	KILLED (1 failed)	the lead's five points of 2026-12-22 09:42
 truth 7-160 judging the better cap (first try, before the least pace was pinned)	tests/test_known_truths.py	SURVIVED, then KILLED (1 failed) with the pin added	the lead's five points of 2026-12-22 09:42
+the split's test: the marks left on the tests (under pytest-xdist 3.9.0)	tests/test_conftest_lists.py	KILLED (1 failed, after 2 min 2 s, in the test's own words); under 3.8.0 it passes, the conftest's mend being the whole of the grouping there	the split's test under pytest-xdist 3.9.0
