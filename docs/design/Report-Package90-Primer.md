@@ -2,7 +2,7 @@
 
 The ships session, 22 December 2026, for the lead. Placed by nudge 355: the words mended, and the
 test made to sail the blocks on a crewed ship, before the cut if it is small. It is small: words in
-nine files and two tests. Nothing of the game itself is changed.
+nine files, two tests, and one pinned size. Nothing of the game itself is changed.
 
 ## In a line
 
@@ -55,6 +55,12 @@ knots of steady wind, and a line fails if she refuses it, or if she takes it and
 - **The cost:** about 610 seconds of one processor for the blocks, where it was 400; a minute here on
   sixteen workers.
 
+## Pin moved, old beside new
+
+| Pin | Old | New | Cause |
+|---|---|---|---|
+| `tests/test_agents.py`, chapter 3's size as the library tells it to a model (in two tests) | "about 11,750 tokens" | "about 11,860 tokens" | the chapter's added lines: the refusals' words, and what must come first |
+
 ## 3. The order a refusal advises
 
 `shift the mainsail for the taille-vent` was refused with "There is no sail called the taille vent",
@@ -81,15 +87,21 @@ the only one refused for its words, on the trunk; with the follow-up none is.
 
 ## 5. Runs, all here
 
-**On the words' follow-up at 1945f697, merged in:**
+**On the hash that is named,** which is the words' follow-up at 86819b35 with this work on it:
 
 | What | Result |
 |---|---|
 | Lint and format | clean |
-| `tests/test_primer.py`: every block, and the small cases beside them | 183 passed |
+| `tests/test_primer.py`: every block, and the small cases beside them | 177 passed |
+| The same file's forms, and the rest of it | 949 passed |
 | `tests/test_canvas.py`, fast tier | 57 passed |
+| The grammar's book, the kinds of helm, the server, the agents, in-world and parity | 315 passed, 1 expected failure; the two of the size's pin failed and were moved, then the agents' file whole: 94 passed, 1 expected failure |
+| The crew's orders, found on the way, the driver and the evolutions | 213 passed |
+| `tests/test_canvas.py`, its slow tests | 3 passed |
 
-**On the trunk alone, before the follow-up was merged in:** the primer's forms and the rest of its file,
-954 passed; `tests/test_orders.py`, 726; the driver, the crew's orders, the evolutions, the canvas and
-found on the way, 270; the grammar's book, the kinds of helm, the server, in-world and parity, 223;
-the whole lateens, 656. They are run again on the hash that is named.
+**On 86819b35 itself,** whose code this hash has unchanged: `tests/test_orders.py`, 727 passed; in-world
+and the tartane, 161.
+
+**With the xebec (fcf59ce0) and the sails' keys merged in as well, on a trial tree:** the order that a
+refusal advises, on every ship and both xebecs, and the blocks of the chapters those two branches
+change, 45 passed.
