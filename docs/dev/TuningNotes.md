@@ -47649,25 +47649,48 @@ The truth is `tests/test_ship_gl_ports.py`. A point where her side is seen withi
 not judged; at least nine points in ten are judged on every ship. Her gallery, transom, head, guns
 and the round of her own side elsewhere may stand before a port, as they do.
 
-### The owner's note 4: a lateen's reef drawn
+### The owner's note 4: a lateen's reef drawn, along her yard
 
 - **The fault.** A whole lateen's cut never read her reefs: reefed, she was drawn whole, by her
   class's word alone. Every square, gaff and jib-headed sail's foot is raised by hers.
-- **The cure.** The foot is raised parallel to itself, as the engine reefs it, its ends up the luff
-  and then along the yard, and up the leech, as far as leaves the engine's share of her area.
-- **Measured on the yard's swing** (2026-12-22). The share is read with the sheet hauled flat,
-  where the cloth lies in its cut's own plane. At 35° it read 0.70 to 0.73: the sheet holds the
-  clew out square, which stretches the drawn cloth, the whole one's more than the reefed one's.
-  The rise is read flat and at 35°.
+- **The two ways shown him,** the foot raised (bb2f8cd3) and the reef along the yard, and his word
+  on 22 December: "For the reef, we can go with the "along the yard" for lateens."
+- **What is drawn.** Her bands lie obliquely (Lescallier 1791, "un ris placé obliquement"), each
+  from her throat to her leech. A reef taken in is the wedge of cloth above its band, rolled along
+  the yard; the band is the head then, on the yard from the throat as far as it is long, and the
+  cloth below is as it was cut, turned up about the throat, her tack at its place. Each band is
+  where it leaves the engine's share of her area. The yard swings with her sheet, reefed or whole.
+- **In the drawing only:** the engine's reefs, areas and centres are as they were.
 
-| One reef in | Share of the area drawn (the engine's 0.75) | The clew rises, flat; at 35° |
+| One reef in (the engine leaves 0.75 of her area) | Her head on the yard | Her clew rises |
 |---|---|---|
-| polacre and polacre of war, fore; mizen | 0.752; 0.755 | 3.43, 3.43 m; 1.61, 1.60 m |
-| tartane and the guarda costas's, great; mizen | 0.754; 0.756 | 2.27, 2.27 m; 1.40, 1.43 m |
+| polacre and polacre of war, fore | 22.26 to 16.81 m | 2.29 m |
+| the same, mizen | 11.18 to 8.40 m | 0.59 m |
+| tartane and the guarda costas's, great | 23.63 to 18.57 m | 0.60 m |
+| the same, mizen | 14.62 to 11.26 m | 0.25 m |
 
-- **Planted:** the cut before it fails the truth on all four ships (`tests/test_ship_gl_lateen.py`).
+- **The share** is the engine's to a millionth by her corners in her cut's plane. The triangles
+  drawn are 0.056 of the whole under it at the most, with three made-up reefs of a fifth each:
+  every edge bellies and the foot hangs by the leech's length, so the whole cloth's more. On the
+  bad hand a clew forward of her mast is held on it, as it was, and the share is not read there.
+- **Nothing else moves:** the 24 ship files with their sails whole make the same figures, and no
+  frame of the view is wider or higher, a reefed clew reaching no farther than the yard's ends.
+- **The test** (`tests/test_ship_gl_lateen.py`, 21 cases) asks, of every whole lateen with one,
+  two and three reefs in, on both hands and aback, hauled flat, close-hauled and well eased: the
+  head on the drawn yard's own line at both ends, shorter with each reef; the cloth below as it
+  was cut; the clew higher with each; the area; and the yard where her sheet has it, reefed as
+  whole.
+- **Its assertions, old beside new.** Old: a clew half a metre higher at the least, and the drawn
+  share within 0.02 with one reef in. New: those above; the least rise is 0.25 m, the mizen's of
+  the tartane, and each reef must raise it.
+- **Planted, each caught:** the foot raised and the head left whole; no reef drawn; the band
+  placed by the leech's share and not the area's; the band left where it is cut; its end hung off
+  the yard; the tack turned with the cloth; one reef drawn for any number; the yard still while
+  she is reefed; the clew let down where it was cut.
+- **Pictures:** `s9-10-lateen-reefed-close-hauled` and `s9-10-lateen-reefed-well-eased`, the
+  polacre.
 - **Left as it was, and said:** the lugs cut from their files (the lugger's and the smack's) have
-  the same gap, and the same function would draw their reefs.
+  the same gap: reefed, they are drawn whole.
 
 ### The owner's note 1: the coast's grids held to the ground
 

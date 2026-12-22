@@ -676,14 +676,19 @@
       var cx = car[0] - (2 * (spec.area_m2 || 0) - under) / Math.max(penne[1] - car[1], 1e-6);
       return [car, car, penne, [Math.min(Math.max(cx, penne[0]), car[0]), cz]];
     }
-    /** The owner's note 4 of 2026-12-21 ("Visible reefs for lateens in the new viewer"): a sail's
-     *  corners [tack, throat, peak, clew] in its file's plane with its reefs in, its foot raised
-     *  parallel to itself (the engine's reef; Lescallier 1791: a lateen's band oblique), the foot's
-     *  ends up the luff, and past the throat along the head, and up the leech, as far as leaves the
-     *  share `left` of its area, the engine's (`reefFraction`). Its throat goes with its tack where
-     *  the foot has passed it: the cloth before it is rolled in the reef along the yard. */
+    /** The owner's note 4 of 2026-12-21 ("Visible reefs for lateens in the new viewer") and his word
+     *  of the 22nd ("For the reef, we can go with the "along the yard" for lateens"): a sail's
+     *  corners [tack, throat, peak, clew] in its file's plane with its reefs in, its reef taken in
+     *  along its yard. Its bands lie obliquely (Lescallier 1791, "un ris placé obliquement"), each
+     *  from its throat to its leech, so many of them as leave the share `left` of its area, the
+     *  engine's (`reefFraction`): the wedge of cloth above the band is rolled along the yard, and
+     *  the band is the head, on the yard from the throat as far as it is long; the cloth below it
+     *  is as it was cut, turned up about the throat, its clew with it, its tack at its place. */
     function reefedCut(c, left) {
       if (!(left < 1)) return c;
+      var tack0 = c[0], T = c[1], P = c[2], C = c[3];
+      var head = [P[0] - T[0], P[1] - T[1]], headL = Math.hypot(head[0], head[1]);
+      if (headL < 1e-9) return c;
       function areaOf(p) {
         var a = 0;
         for (var i = 0; i < p.length; i++) {
@@ -692,28 +697,26 @@
         }
         return Math.abs(a) / 2;
       }
-      var foot = [c[3][0] - c[0][0], c[3][1] - c[0][1]], long = Math.hypot(foot[0], foot[1]);
-      if (long < 1e-9) return c;
-      function up(p) { // how far a point stands from the foot's line, toward the peak
-        return ((p[0] - c[0][0]) * foot[1] - (p[1] - c[0][1]) * foot[0]) / long;
+      function tied(s) { // reefed on the band that meets the leech a share `s` of its length down
+        var bx = P[0] + (C[0] - P[0]) * s - T[0], bz = P[1] + (C[1] - P[1]) * s - T[1];
+        var long = Math.hypot(bx, bz);
+        // the turn that lays the band along the head
+        var co = (bx * head[0] + bz * head[1]) / (long * headL), si = (bx * head[1] - bz * head[0]) / (long * headL);
+        var x = C[0] - T[0], z = C[1] - T[1];
+        return [
+          tack0,
+          T,
+          [T[0] + (head[0] * long) / headL, T[1] + (head[1] * long) / headL],
+          [T[0] + x * co - z * si, T[1] + x * si + z * co],
+        ];
       }
-      var side = up(c[2]) < 0 ? -1 : 1;
-      function at(a, b, h) { // where the edge a to b stands `h` from the foot's line
-        var ha = side * up(a), hb = side * up(b), t = Math.abs(hb - ha) < 1e-12 ? 0 : (h - ha) / (hb - ha);
-        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-      }
-      function raised(h) {
-        var throatAt = side * up(c[1]);
-        var fore = h <= throatAt ? at(c[0], c[1], h) : at(c[1], c[2], h);
-        return [fore, h <= throatAt ? c[1] : fore, c[2], at(c[3], c[2], h)];
-      }
-      var whole = areaOf(c), lo = 0, hi = side * up(c[2]);
+      var whole = areaOf(c), lo = 0, hi = 1;
       for (var i = 0; i < 50; i++) {
         var mid = (lo + hi) / 2;
-        if (areaOf(raised(mid)) > left * whole) lo = mid;
+        if (areaOf(tied(mid)) > left * whole) lo = mid;
         else hi = mid;
       }
-      return raised((lo + hi) / 2);
+      return tied((lo + hi) / 2);
     }
     /** A whole lateen drawn (V1): three corners on its yard, the yard slung a third of its length
      *  from its car (the lower, fore end) on its mast's raked line, where its head crosses the
@@ -808,7 +811,7 @@
       // its sheet holds its clew while its cloth stands on it: brailed up in its gear, loosed or
       // furled, the cloth hangs from its yard as cut, on its swing
       var sheeted = !inPlane && !GATHERED[dyn.state] && !FURLED_ISH[dyn.state];
-      // its reefs in, while its cloth stands on its sheet: its foot raised (`reefedCut`)
+      // its reefs in, while its cloth stands on its sheet: tied up along its yard (`reefedCut`)
       var cut = sheeted ? reefedCut(c, reefFraction(spec, dyn)) : c;
       var pts = cut.map(place);
       if (clear && sheeted) {
@@ -822,11 +825,14 @@
       if (pressed && sheeted && mastX !== null && cut[3][0] > mastX) pts[3] = v(mastX, ss * lugLee, deck + cut[3][1]);
       // its reach about its slings and the heights it reaches, swung any way on either hand: on
       // the good hand each point about its mast's raked line, which carries it up or down as far
-      // as it lies off that line times the rake's sine; on the bad hand a clew may lie on its mast
+      // as it lies off that line times the rake's sine; on the bad hand a clew may lie on its mast.
+      // Every reef it can take in is in it too, its clew turned up and aft (`reefedCut`)
       var reach = clewX === null ? 0 : Math.abs(clewX - mx);
       var heights = [deck + carQ[1], deck + penneQ[1], deck + c[0][1], deck + c[3][1]];
       var rake = Math.sqrt(Math.max(0, 1 - axis[2] * axis[2]));
-      [carQ, penneQ].concat(c).forEach(function (q) {
+      var clews = [c[3]];
+      for (var n = 1; n <= (spec.reef_bands || 0); n++) clews.push(reefedCut(c, reefFraction(spec, { reefs: n }))[3]);
+      [carQ, penneQ].concat(c, clews).forEach(function (q) {
         var r = v(q[0] - sx, 0, q[1] - sz);
         var par = dot(axis, r), off = len(sub(r, mul(axis, par)));
         reach = Math.max(reach, Math.abs(q[0] - sx), Math.abs(par) * rake + off);
@@ -834,12 +840,14 @@
       });
       // and its clew held out by its sheet on the good hand, as far as it goes at any sheet: swung
       // about the raked line, its hold square to the cloth's fore-and-aft plane (by the degree)
-      var rc = v(c[3][0] - sx, 0, c[3][1] - sz), bh = belowHead(c[3]);
-      for (var deg = 0; deg <= 90; deg++) {
-        var cg = Math.cos((deg * Math.PI) / 180), sg = Math.sin((deg * Math.PI) / 180);
-        var pc = add(add(mul(rc, cg), mul(cross(axis, rc), sg)), mul(axis, dot(axis, rc) * (1 - cg)));
-        reach = Math.max(reach, Math.hypot(pc[0], Math.max(Math.abs(pc[1]), bh * sg)));
-      }
+      clews.forEach(function (q) {
+        var rc = v(q[0] - sx, 0, q[1] - sz), bh = belowHead(q);
+        for (var deg = 0; deg <= 90; deg++) {
+          var cg = Math.cos((deg * Math.PI) / 180), sg = Math.sin((deg * Math.PI) / 180);
+          var pc = add(add(mul(rc, cg), mul(cross(axis, rc), sg)), mul(axis, dot(axis, rc) * (1 - cg)));
+          reach = Math.max(reach, Math.hypot(pc[0], Math.max(Math.abs(pc[1]), bh * sg)));
+        }
+      });
       var along = [-ca, sw * sa, 0];
       return {
         pts: pts,
