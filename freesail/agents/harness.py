@@ -254,6 +254,7 @@ __all__ = [
     "full_stop",
     "holder_of",
     "open_samples",
+    "station_said",
     "restore",
     "seating",
 ]
@@ -5933,6 +5934,20 @@ def open_samples(world: Any) -> list[dict[str, Any]]:
             row["vessel"] = str(vessel.id)
         out.append(row)
     return out
+
+
+def station_said(world: Any, row: dict[str, Any]) -> str:
+    """An open sample's station (`open_samples`) in a line of words, where no key can stand for
+    her ship: another ship's by her name only where the deck has had it, else 'the lookout of
+    another ship' (carried fault 127; the lead's nudge 300)."""
+    from freesail.api import sail_keys
+
+    name, vid = str(row["station"]), row.get("vessel")
+    vessel = world.vessels.get(vid) if vid and hasattr(world.vessels, "get") else None
+    if vessel is None or sail_keys.name_known(world, vessel):
+        return name
+    # 'lookout of Renard'; and a visitor's, 'mate, of the Raven, aboard the Renard'
+    return name.removesuffix(f" of {vessel.name}").split(", of the ")[0] + " of another ship"
 
 
 def _stamp(e: Event) -> str:

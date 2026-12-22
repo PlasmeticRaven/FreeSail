@@ -1295,7 +1295,9 @@ def where_am_i(world: Any, person: Any) -> str:
             for_words = f", made fast alongside {mark.get('name') or 'the ship'}"
         elif mark.get("alongside"):
             # her own ship, or another as her people name her (the lead's nudge 290)
-            for_words = f", pulling for {mark.get('name') if mark.get('board') else 'the ship'}"
+            # (a mark of an older save has no name for her: the ship)
+            other = mark.get("name") if mark.get("board") else None
+            for_words = f", pulling for {other or 'the ship'}"
         elif mark.get("quay"):
             for_words = ", pulling for the quay"
         elif mark:

@@ -3837,7 +3837,7 @@ def _pace(world: Any, _: str | None) -> dict[str, Any]:
     """`the pace` (spec M6 §12): the compression the driver has set, the rule it runs
     under (the pace rule, lockstep or free-running), which samples are open and since
     when, and whether the clock is held at 1x for them now."""
-    from freesail.agents.harness import open_samples
+    from freesail.agents.harness import open_samples, station_said
 
     compression = float(getattr(world, "compression", 1.0) or 1.0)
     rule = str(getattr(world, "pace_rule", "pace") or "pace")
@@ -3853,7 +3853,7 @@ def _pace(world: Any, _: str | None) -> dict[str, Any]:
         words = f"the clock runs at {compression:g}x; no sample is open"
     if held:
         words += ": " + "; ".join(
-            f"the {o['station']}'s since {o['since']} ({o['reason']})" for o in held
+            f"the {station_said(world, o)}'s since {o['since']} ({o['reason']})" for o in held
         )
     return {
         "words": words,
@@ -3973,7 +3973,9 @@ def describe_value(reading: Reading, value: Any) -> str:
         from freesail.world.chart import fathoms_words
 
         return fathoms_words(value)
-    if kind in ("position", "distance", "person", "well", "state"):
+    if kind in ("position", "distance", "person", "well", "state", "driver"):
+        # the pace in its words (`the pace` said its rows as they are kept, a vessel's id in
+        # them: the lead's nudge 300)
         return str(value["words"])
     if kind in ("ground", "query"):
         return str(value.get("said") or value["words"])

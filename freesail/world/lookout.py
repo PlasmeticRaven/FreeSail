@@ -75,6 +75,7 @@ from freesail import units
 from freesail.core.events import Severity
 from freesail.world.chart import CHART_EDGE_NM, NIGHT_LAND_NM, Chart, Feature, Sighting
 from freesail.world.geo import Position, estimate_words, name_words
+from freesail.world.ships import id_hidden, name_hidden
 
 __all__ = [
     "CLOSING_FRACTION",
@@ -1213,19 +1214,29 @@ class Lookout:
         }
         return Severity.ROUTINE, "lookout.made_out", text, data
 
+    def sail_said(self, world: Any, which: str | None, to: str) -> Sighting | None:
+        """The sail in sight an order's words name (`give chase`, `make her out`, `the glass
+        on`), None where they name none and the order takes its own; refused in words with no
+        sail in sight `to` chase or make out, or with none answering to the words. Nothing is
+        done: the order, and the door before it (`orders.sails.named`), read it alike."""
+        from freesail.orders.errors import OrderError
+
+        if not any(s.seen_as == "sail" for s in self.sightings):
+            raise OrderError(f"No sail in sight to {to}.")
+        if not which:
+            return None
+        s = self.find(which, world)
+        if s is None:
+            raise OrderError(self.sail_refusal(which, float(world.ship.heading), world))
+        return s
+
     def make_out(self, world: Any, which: str | None = None) -> tuple[str, dict[str, Any]]:
         """`make her out`: a glass sent aloft, and the answer at once with what the
         distance allows (`ships.GLASS_FACTOR` further than the eye); refused in words
         with no sail in sight. Returns (the line, its data)."""
-        from freesail.orders.errors import OrderError
-
-        sails = [s for s in self.sightings if s.seen_as == "sail"]
-        if not sails:
-            raise OrderError("No sail in sight to make out.")
-        s = self.find(which, world) if which else None
-        if which and s is None:
-            raise OrderError(self.sail_refusal(which, float(world.ship.heading), world))
+        s = self.sail_said(world, which, "make out")
         if s is None:
+            sails = [x for x in self.sightings if x.seen_as == "sail"]
             s = min(sails, key=lambda x: x.distance_m)
         v = self._vessel(world, s)
         heading = float(world.ship.heading)
@@ -1656,7 +1667,11 @@ class Lookout:
             f = s.feature
             if f.id == SHORE_ID:
                 continue  # the shore close aboard is no mark of the chart
-            if key in (_key(f.name), _key(f.modern), _key(f.id.replace("-", " "))):
+            if key == _key(f.name):
+                return s
+            if s.seen_as == "sail" and id_hidden(str(f.modern)):
+                continue  # her id, at a door whose deck has not had it (carried fault 127)
+            if key in (_key(f.modern), _key(f.id.replace("-", " "))):
                 return s
         # a sail named as the lookout names her (package 95): by her name, or by the words
         # made out of her with her quarter, her bearing and her distance; only where the
@@ -1722,8 +1737,9 @@ class Lookout:
     def _names_of(self, s: Sighting, world: Any = None) -> set[str]:
         """The names the deck may call a sail in sight by: her own (the scenario's ships and
         the consorts are named so) and her id, and a name she has given (step 2's)."""
-        names = {_key(s.feature.modern)}
-        if world is not None:
+        vid = str(s.feature.modern)
+        names = set() if id_hidden(vid) else {_key(vid)}
+        if world is not None and not name_hidden(vid):
             v = self._vessel(world, s)
             if v is not None and getattr(v, "name", ""):
                 names.add(_key(str(v.name)))

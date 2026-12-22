@@ -37,13 +37,23 @@ def _leaks(w: Any, payload: Any, v: Any) -> list[tuple[str, str]]:
     return [(p, s) for p, s in _strings(payload) if any(rx.search(s) for rx in words)]
 
 
-def _the_cutter_with_her_lookout_seated(tmp_path: Any) -> tuple[Any, Any, Driver, Any]:
+class _Thinking:
+    """A model that has the floor and has not answered yet: the sample stays open."""
+
+    def reply(self, turns: Any) -> None:
+        return None
+
+
+def _the_cutter_with_her_lookout_seated(
+    tmp_path: Any, model: Any = None
+) -> tuple[Any, Any, Driver, Any]:
     w, v = _with_a_cutter(6.0)
     w.__dict__["sail_salt"] = SALT
     w.run(120)
     assert not sail_keys.name_known(w, v)
     _vessel, hull = K.station_world(w, "Renard")
-    h = Harness(hull, lookout(SamplingPolicy.in_lockstep(600), world=hull), Fake([]), save=None)
+    policy = SamplingPolicy.in_lockstep(600)
+    h = Harness(hull, lookout(policy, world=hull), model or Fake([]), save=None)
     h.model_name, h.door = "the fake at her masthead", "runner"
     h.start()
     d = Driver(w)
@@ -69,6 +79,63 @@ def test_a_station_of_another_hull_is_keyed_in_the_stations_table(tmp_path):
         # the game's own table keeps the truth
         own = [r for r in d.desk.stations() if r.get("vessel")]
         assert own[0]["vessel"] == v.id and own[0]["ship"] == "Renard"
+
+
+def test_a_sample_open_on_another_hull_is_served_by_her_key_at_the_drivers_door(tmp_path):
+    """The lead's nudge 300, must 3: the row of a sample open on another hull carries her id beside
+    her name; the snapshot was served by key, and `/api/driver`'s answer was the driver's state
+    as it is kept. Every answer of that door is scanned, and the row is there to be found."""
+    from freesail.agents.harness import open_samples
+
+    w, v, d, app = _the_cutter_with_her_lookout_seated(tmp_path, _Thinking())
+    kept = open_samples(w)
+    assert [r.get("vessel") for r in kept] == [v.id] and "Renard" in kept[0]["station"], kept
+    key = sail_keys.key_of(w, v.id)
+    with PageClient(app) as page:
+        for body in ({"action": "speed", "value": 10}, {"action": "tick"}):
+            r = page.post("/api/driver", json=body)
+            assert r.status_code == 200, r.text
+            answer = r.json()
+            assert _leaks(w, answer, v) == [], (body, _leaks(w, answer, v)[:3])
+            key = sail_keys.key_of(w, v.id)
+            assert [o["vessel"] for o in answer["pace"]["open"]] == [key], answer["pace"]
+            assert answer["pace"]["open"][0]["station"] == f"lookout of {key}"
+        assert answer["pace"] == d.snapshot()["driver"]["pace"]
+
+
+def test_the_pace_is_said_in_words_that_hold_no_vessels_id_or_name_not_had(tmp_path):
+    """And `the pace`, asked at the order line: its text was the rows as they are kept. It says
+    her station, by her name only where the deck has had it; so do the driver's own line and the
+    line of a long hold, which go to the log and a console."""
+    from freesail.ui import console
+
+    w, v, d, app = _the_cutter_with_her_lookout_seated(tmp_path, _Thinking())
+    with PageClient(app) as page:
+        said = page.post("/api/order", json={"text": "the pace"}).json()
+    words = "the lookout of another ship's since "
+    assert said["kind"] == "query.reading" and words in said["text"], said["text"]
+    lines = [said["text"], d.pace.words(d.compression)]
+    d.pace.rate(10.0, now=0.0)
+    d.pace.rate(10.0, now=console.PACE_HELD_SAID_S + 1.0)
+    held = [e for e in w.log if e.kind == "driver.pace"]
+    assert len(held) == 1 and "for the lookout of another ship for" in held[0].text
+    lines.append(held[0].text)
+    assert _leaks(w, [*lines, sail_keys.served(w, held[0].to_dict())], v) == [], lines
+    assert "{" not in said["text"]
+    # her name had, she is named
+    w.lookout._sail_known[f"sail:{v.id}"] = "a cutter, the Renard"
+    assert sail_keys.name_known(w, v)
+    assert "the lookout of Renard's since " in d.pace.words(d.compression)
+
+
+def test_the_drivers_door_offers_follow_only_where_it_is_taken(tmp_path):
+    w, _v, d, app = _the_cutter_with_her_lookout_seated(tmp_path)
+    with PageClient(app) as page:
+        r = page.post("/api/driver", json={"action": "dance"})
+        assert r.status_code == 400 and "follow" not in r.json()["detail"], r.text
+        assert "ease_on_station on|off" in r.json()["detail"]
+        d.follow_on = True
+        assert "follow SHIP" in page.post("/api/driver", json={"action": "dance"}).json()["detail"]
 
 
 def test_a_watcher_is_served_no_vessels_id_or_name_not_had(monkeypatch):

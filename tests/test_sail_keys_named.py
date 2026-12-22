@@ -292,3 +292,45 @@ def test_where_am_i_while_pulling_for_the_brig_names_her_as_her_people_do():
     assert d.submit("come alongside the brig").kind == "boat.alongside"
     here = d.submit("where am I").text
     assert "pulling for the merchant brig" in here and "X" not in here, here
+
+
+def test_where_am_i_in_an_older_save_pulling_for_another_ship_says_no_none():
+    """The lead's nudge 300: a game saved before the marks had names, with the boat pulling for
+    another ship, was answered "pulling for None"."""
+    w, d, _x = _brig_off_the_launch()
+    assert d.submit("come alongside the brig").kind == "boat.alongside"
+    boat = w.hulls[w.followed]
+    del oars_of(boat.ship).pulling_for["name"]  # as the older save holds the mark
+    here = d.submit("where am I").text
+    assert "pulling for the ship" in here and "None" not in here, here
+
+
+def test_a_hail_to_the_brig_to_leeward_is_hers_and_the_rest_is_said_to_her():
+    """The lead's nudge 300: primer 15 names a sail's side by the wind among the clauses that
+    narrow her, and a hail without a colon did not count it one: the words after the clause were
+    lost with it."""
+    from freesail.orders import sails
+    from freesail.orders import signals as S
+
+    w = world_at(49.5, -5.5)  # the wind at W
+    w.run(60)
+    for name, bearing in (("Nancy", 95.0), ("Sally", 265.0)):
+        off = destination(w.position, bearing, 3.0 * units.CABLE)
+        put(
+            w,
+            "merchant brig",
+            "britain",
+            {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg},
+            "bound for Falmouth",
+            intent="bound for Falmouth",
+            name=name,
+        )
+    w.run(120)
+    for ward, name in (("leeward", "Nancy"), ("windward", "Sally")):
+        her = w.vessels.find(name)
+        for line in (
+            f"hail the brig to {ward}: what ship is that?",
+            f"hail the brig to {ward} what ship is that?",
+        ):
+            assert S.sail_words(w.ship, line, "hail") == f"the brig to {ward}", line
+            assert sails.named(w.ship, line) == [her.id], line

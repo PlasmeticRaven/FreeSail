@@ -377,6 +377,8 @@ class Pace:
             self.since.clear()
             self.said.clear()
             return compression
+        from freesail.agents.harness import station_said
+
         now = time.monotonic() if now is None else now
         held = self.open()
         names = {o["station"] for o in held}
@@ -394,9 +396,11 @@ class Pace:
                 self.world.record_driver(
                     "routine",
                     "driver.pace",
-                    f"The clock has been held at 1x for the {name} for {int(for_s)} real "
+                    f"The clock has been held at 1x for the {station_said(self.world, o)} for "
+                    f"{int(for_s)} real "
                     f"seconds; its sample has been open since {o['since']} ({o['reason']}).",
-                    data={"station": name, "for_s": int(for_s), "since": o["since"]},
+                    data={"station": name, "for_s": int(for_s), "since": o["since"]}
+                    | ({"vessel": o["vessel"]} if o.get("vessel") else {}),
                 )
         return 1.0 if names else compression
 
@@ -416,6 +420,8 @@ class Pace:
     def words(self, compression: float) -> str:
         """One line for the owner: 'The clock runs at 60x; held at 1x while the captain's
         sample is open (since 04:10, the glass).'"""
+        from freesail.agents.harness import station_said
+
         d = self.state(compression)
         if d["rule"] == PACE_LOCKSTEP:
             return (
@@ -427,7 +433,8 @@ class Pace:
         if not d["open"]:
             return f"The clock runs at {compression:g}x; no sample is open."
         held = "; ".join(
-            f"the {o['station']}'s since {o['since']} ({o['reason']}, {o['for_s']} s)"
+            f"the {station_said(self.world, o)}'s since {o['since']} "
+            f"({o['reason']}, {o['for_s']} s)"
             for o in d["open"]
         )
         return f"The clock is held at 1x (set {compression:g}x) while a sample is open: {held}."
@@ -755,15 +762,17 @@ class Console:
             if e.data.get("result") == "refused":
                 self._print(e.text)
         else:
-            # at the door (carried fault 127): a sail's key taken into the lookout's words; her
-            # id, or a name the deck has not had, refused to the asker alone (`door_order`)
+            # at the door (carried fault 127): a sail's key taken into her name or the lookout's
+            # words; her id, or a name the deck has not had, refused to the asker alone where the
+            # order takes a sail's name (`door_order`)
             from freesail.api import sail_keys
 
             seat = getattr(self.world, "player_seat", None)
-            line, guess = sail_keys.door_order(self.world, line)
+            active = seat is not None and not seat.agent.released
+            actor = seat.order_actor if active else "captain"
+            line, guess = sail_keys.door_order(self.world, line, actor)
             if guess is not None:
-                actor = seat.order_actor if seat is not None and not seat.agent.released else None
-                self._print(sail_keys.refused(self.world, line, guess, actor or "captain").line())
+                self._print(sail_keys.refused(self.world, line, guess, actor).line())
                 return True
             if seat is not None and not seat.agent.released:
                 # the player's seat at a station (package 40): the line is the owner's

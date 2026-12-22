@@ -69,6 +69,26 @@ def _distance_nm(world: Any, v: Any) -> float:
     return bearing_and_distance(here, v.position)[1] / units.NAUTICAL_MILE
 
 
+def ship_said(world: Any, words: str) -> Any:
+    """The ship an order of the prize's names, or None where the words name none and it is the
+    mark or the prize in hand: a ship of the sea by her name, else a sail in sight as the
+    lookout names her, as the boat and the chase take her (package 95; the lead's nudge 300: a
+    page and a station name a sail by her key, which the door puts into those words). Refused
+    in words where nothing answers."""
+    from freesail.world.lookout import vessel_in_sight
+
+    sea = _sea(world)
+    low = " ".join(str(words or "").lower().split()).rstrip(".")
+    if low in _HER_WORDS or sea is None:
+        return None
+    v = sea.find(words) if hasattr(sea, "find") else None
+    if v is None:
+        v = vessel_in_sight(world, words, sea)
+    if v is None:
+        raise OrderError(f"No ship named {words!r} is in sight.")
+    return v
+
+
 def _struck_mark(world: Any, words: str, verb: str) -> Any:
     """The ship named, or the struck mark in hand: the battery's mark where she has struck,
     else the nearest struck enemy within a boat's pull."""
@@ -80,12 +100,9 @@ def _struck_mark(world: Any, words: str, verb: str) -> Any:
         raise OrderError("There is no other sail on this sea to take possession of.")
     own = _own_vessel(world)
     own_id = str(getattr(own, "id", "") or "")
-    low = " ".join(str(words or "").lower().split()).rstrip(".")
-    if low not in _HER_WORDS:
-        v = sea.find(words) if hasattr(sea, "find") else None
-        if v is None:
-            raise OrderError(f"No ship named {words!r} is in sight.")
-        return v
+    said = ship_said(world, words)
+    if said is not None:
+        return said
     battery = (getattr(getattr(world, "ship", None), "extra", None) or {}).get("battery")
     target = getattr(battery, "target", None) if battery is not None else None
     if target:
@@ -114,13 +131,9 @@ def _our_prize(world: Any, words: str, verb: str) -> Any:
     from freesail.world.prizes import prizes_of
 
     own = _own_vessel(world)
-    sea = _sea(world)
-    low = " ".join(str(words or "").lower().split()).rstrip(".")
-    if low not in _HER_WORDS and sea is not None:
-        v = sea.find(words) if hasattr(sea, "find") else None
-        if v is None:
-            raise OrderError(f"No ship named {words!r} is in sight.")
-        return v
+    said = ship_said(world, words)
+    if said is not None:
+        return said
     mine = prizes_of(world, str(getattr(own, "id", "") or ""))
     near = [v for v in mine if _distance_nm(world, v) <= BOAT_BETWEEN_NM]
     if not near:
@@ -130,6 +143,30 @@ def _our_prize(world: Any, words: str, verb: str) -> Any:
             + f"; '{verb}' wants one close aboard, or a ship named."
         )
     return min(near, key=lambda v: _distance_nm(world, v))
+
+
+def _prisoners_from(words: str) -> tuple[int | None, str]:
+    """(how many, None for them all; the words of the ship they are taken out of) of `take the
+    prisoners aboard`'s words."""
+    n: int | None = None
+    m = _N_OF.match(words)
+    rest = words
+    if m:
+        from freesail.orders.numbers import read_all
+
+        n = read_all(m.group("n"))
+        if n is None or n <= 0:
+            raise OrderError(f"'{m.group('n')}' is no number of prisoners.")
+        rest = words[m.end() :].strip(" ,")
+        rest = rest.removeprefix("aboard").strip()
+    return n, rest.removeprefix("from").removeprefix("out of").strip()
+
+
+def sail_words(verb: str, words: str) -> str:
+    """The words of a prize's order that name the ship ("" where it names none by them)."""
+    if verb == "say to the court":
+        return ""
+    return _prisoners_from(words)[1] if verb == "take the prisoners aboard" else words
 
 
 def _boat_ready(world: Any) -> None:
@@ -205,20 +242,7 @@ def execute(ship: Any, order: Order) -> Result:
             | {k: v for k, v in rec.items() if k in ("crew", "prisoners", "master", "goal")},
         )
     if verb == "take the prisoners aboard":
-        n: int | None = None
-        m = _N_OF.match(words)
-        rest = words
-        if m:
-            from freesail.orders.numbers import read_all
-
-            n = read_all(m.group("n"))
-            if n is None or n <= 0:
-                raise OrderError(f"'{m.group('n')}' is no number of prisoners.")
-            rest = words[m.end() :].strip(" ,")
-            rest = rest.removeprefix("aboard").strip()
-            rest = rest.removeprefix("from").removeprefix("out of").strip()
-        else:
-            rest = rest.removeprefix("from").removeprefix("out of").strip()
+        n, rest = _prisoners_from(words)
         prize = _our_prize(world, rest, verb)
         _boat_ready(world)
         took = P.take_prisoners_aboard(world, own, prize, n, said=False)

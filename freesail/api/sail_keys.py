@@ -21,18 +21,22 @@ it told the page and every station what the deck could not. So, at the door:
   without one has one drawn at the first key served from it or at its next save, whichever
   comes first, and keeps it from then (the lead's nudge 291, (b): not at its loading).
 - **What comes back** (`door_order`): an order given at a page or a station names a sail by
-  her key (put into the lookout's own words for her), by the name the deck knows her by, or by
-  the lookout's words; a vessel's id, or a name the deck has not had, is refused in the
-  lookout's own words for any sail nothing answers to, so that the door cannot be used to try
-  names.
+  her key, by the name the deck knows her by, or by the lookout's words. A key is put into words
+  that the game's own search finds the key's sail by, and the order is refused where there are
+  none (two like sail on one bearing). A vessel's id, or a name the deck has not had, is a guess
+  only where the order takes a sail's name (the lead's nudge 300): refused in the words of a
+  name nothing answers to, so that the door cannot be used to try names; and a ship on the sea
+  called by an ordinary word stops no order that says the word.
 """
 
 from __future__ import annotations
 
 import hashlib
 import hmac
+import itertools
 import re
 import secrets
+from contextlib import contextmanager
 from typing import Any
 
 KEY_PREFIX = "sail-"
@@ -199,54 +203,259 @@ def _boats_ship(world: Any, observer: str) -> Any:
 
 
 def _norm(words: str) -> str:
-    """Words as an order's are read: lower case, a hyphen a space, the article left off."""
-    w = " ".join(str(words or "").lower().replace("-", " ").replace("'", " ").split())
-    return w.removeprefix("the ").strip()
+    """Words as a search by name might read them: lower case, letters and figures alone."""
+    return " ".join(re.sub(r"[\W_]+", " ", str(words or "").lower()).split())
 
 
-def _lookout_words(world: Any, vessel: Any) -> str | None:
-    """The lookout's own words for a sail in sight ('the cutter on the larboard quarter,
-    bearing S'), which the game's orders read back (`Lookout.sail_named`)."""
+def _stands_in(word: str, words: str) -> bool:
+    """Whether `word` (normalised) stands whole among `words` (normalised)."""
+    return bool(word) and f" {word} " in f" {words} "
+
+
+def _not_had(world: Any) -> dict[str, bool]:
+    """Every vessel's id but his own, and whether the deck has had her name: what a search by
+    name is to pass over for the asker (`world.ships.names_not_had`)."""
+    vessels = getattr(_root(world), "vessels", None)
+    own = _own_ids(world)
+    return {
+        str(v.id): name_known(world, v)
+        for v in getattr(vessels, "vessels", ()) or ()
+        if str(v.id) not in own
+    }
+
+
+def _guessed_in(world: Any, words: str, hidden: dict[str, bool]) -> bool:
+    """Whether an id, or a name the deck has not had, stands anywhere in the words."""
+    said = _norm(words)
+    for vid, known in hidden.items():
+        if _stands_in(_norm(vid), said):
+            return True
+        if not known:
+            name = _norm(getattr(_vessel(world, vid), "name", "") or "")
+            if _stands_in(name.removeprefix("the "), said):
+                return True
+    return False
+
+
+# The refusals of the door's own, for a key that can be put into no words of the game's
+TWO_ANSWER = (
+    "Two sail in sight answer to {words!r}, the lookout's words for her, and the order would "
+    "go to the other: it is not given. Give it when they bear apart, or when her name is had."
+)
+IN_THE_BOOK = (
+    "A standing order cannot name a sail the deck knows by no name of her own: the lookout's "
+    "words for her now ({words!r}) may be another sail's when the order comes to be given. "
+    "Say 'the sail' for the nearest, or give the order when the time comes."
+)
+
+
+def _calls(world: Any, vessel: Any) -> list[str]:
+    """What a sail in sight may be called in an order to the game, shortest first: her name
+    where the deck has had it; the lookout's own words for her, her kind, her quarter and her
+    bearing ('the cutter on the larboard quarter bearing S', no comma: a comma ends the head of
+    a hail); and the same with her distance."""
+    out: list[str] = []
+    name = str(getattr(vessel, "name", "") or "")
+    if name and name_known(world, vessel):
+        out.append("the " + name.removeprefix("the ").removeprefix("The "))
     try:
         items = (world.readings["strangers"] or {}).get("items", [])
     except Exception:  # noqa: BLE001 - no lookout, no words
-        return None
+        return out
     for item in items:
-        if item.get("id") == vessel.id:
-            words = str(item.get("words") or "").split(", distant")[0]
-            return "the " + words.removeprefix("a ").removeprefix("an ") if words else None
+        words = str(item.get("words") or "") if item.get("id") == vessel.id else ""
+        if name:
+            words = words.removeprefix(f"the {name}, ")
+        words = words.removeprefix("a ").removeprefix("an ")
+        if words:
+            whole = words.split(": ")[0]  # no farther: how she stands is no part of a name
+            near = whole.split(", distant")[0]
+            out += ["the " + w.replace(",", "") for w in dict.fromkeys((near, whole))]
+    return out
+
+
+def _as_the_giver(world: Any, actor: str) -> Any:
+    """The order's giver on the ship while the door reads it, as `World.submit` keeps him there
+    while the game does (`core.world.ORDER_ACTOR`): who may order it, and where he stands."""
+    from freesail.core.world import ORDER_ACTOR
+
+    @contextmanager
+    def standing() -> Any:
+        extra = getattr(getattr(world, "ship", None), "extra", None)
+        if not isinstance(extra, dict):
+            yield
+            return
+        before = extra.get(ORDER_ACTOR)
+        extra[ORDER_ACTOR] = actor
+        try:
+            yield
+        finally:
+            if before is None:
+                extra.pop(ORDER_ACTOR, None)
+            else:
+                extra[ORDER_ACTOR] = before
+
+    return standing()
+
+
+def _finds(ship: Any, line: str, hidden: dict[str, bool] | None = None) -> tuple[Any, str]:
+    """(the ids of the vessels the order names, "") by the game's own search, or (None, the
+    refusal) where the game refuses the words; with the ids and names of `hidden` passed over."""
+    from freesail.orders import sails
+    from freesail.orders.errors import OrderError
+    from freesail.world.ships import names_not_had
+
+    try:
+        if hidden is None:
+            return sails.named(ship, line), ""
+        with names_not_had(hidden):
+            return sails.named(ship, line), ""
+    except OrderError as e:
+        return None, str(e)
+
+
+def door_order(world: Any, text: str, actor: str = "captain") -> tuple[str, str | None]:
+    """An order given at a page or a station, at the door (carried fault 127; the lead's nudge
+    300): the words the game is given, and the refusal where the order guesses at a sail.
+
+    - **A name or an id the deck has not had** is refused where the order takes a sail's name,
+      and there alone. The game's own search for the ship is read twice and nothing done
+      (`orders.sails.named`): as the game will read it, and with what the deck has not had
+      passed over (`world.ships.names_not_had`). Where the two find the same, the words name
+      no ship by what the deck cannot know, and the order is the game's, whatever ship on the
+      sea is called Fly, Hope or Union: `let fly the jib sheet`, `say to the master: I hope to
+      raise Ushant by dawn`. Where they differ it is a guess: refused in the words the second
+      reading was refused in, those of a name nothing answers to, said to the asker alone and
+      kept out of the log and the journal.
+    - **A key the door served** goes to the key's own sail or to none: she is called by her
+      name where the deck has had it, else by the lookout's words for her, else by those with
+      her distance (`_calls`), and each is tried by the game's own search before it is given;
+      where none finds her alone the order is refused (`TWO_ANSWER`). A key that names no sail in
+      sight stays, and the game finds nothing by it.
+    - **A standing order** is judged order by order after its 'then', by the words that stand
+      where each takes a sail's name: they are read when it fires, and not now. A key there
+      is taken where the deck has had her name, and refused otherwise (`IN_THE_BOOK`)."""
+    from freesail.standing import grammar as standing
+
+    line = str(text)
+    ship = getattr(world, "ship", None)
+    if ship is None or getattr(world, "is_observer", False):
+        return line, None
+    keyed = KEY_RE.search(line) is not None
+    hidden = _not_had(world)
+    if not keyed and not _guessed_in(world, line, hidden):
+        return line, None
+    with _as_the_giver(world, actor):
+        actions = standing.actions_said(line)
+        if actions:
+            return _book_order(world, ship, line, actions, hidden)
+        if keyed:
+            line, refusal = _with_the_keys_sails(world, ship, line)
+            if refusal is not None:
+                return text, refusal
+            if not _guessed_in(world, line, hidden):
+                return line, None
+        plain, _why = _finds(ship, line)
+        decks, why = _finds(ship, line, hidden)
+        if (plain, _why) == (decks, why):
+            return line, None
+        if decks:
+            # the deck's words find a sail in sight, and the game's search another first by a
+            # name the deck has not had ('the brig', and a ship called the Brig): hers
+            found = _renamed(world, ship, line, decks, hidden)
+            if found is not None:
+                return found, None
+        return text, why or _unknown_sail(world, _sail_words(ship, line))
+
+
+def _sail_words(ship: Any, line: str) -> str:
+    from freesail.orders import sails
+
+    return " ".join(sails.words_of(ship, line)) or line
+
+
+def _with_the_keys_sails(world: Any, ship: Any, line: str) -> tuple[str, str | None]:
+    """The line with each key of a sail in sight put into words that find her, and the refusal
+    where no words do."""
+    from freesail.orders import sails
+
+    keys = {k: in_sight_by_key(world, k) for k in dict.fromkeys(KEY_RE.findall(line))}
+    calls = {k: _calls(world, v) for k, v in keys.items() if v is not None}
+    calls = {k: c for k, c in calls.items() if c}
+    if not calls:
+        return line, None
+    for chosen in itertools.product(*calls.values()):
+        said = dict(zip(calls, chosen, strict=True))
+        given = KEY_RE.sub(lambda m, s=said: s.get(m.group(0), m.group(0)), line)
+        found, _why = _finds(ship, given)
+        place = _norm(" ".join(sails.words_of(ship, given)))
+        # the keys that stand where the order takes a sail's name; any other is in words said
+        # to a person or written, which find no ship
+        named = {k for k, w in said.items() if _stands_in(_norm(w), place)}
+        if found is not None and all(
+            str(keys[k].id) in found if k in named else _hers_alone(world, w, keys[k])
+            for k, w in said.items()
+        ):
+            return given, None
+    # the fullest words for her: another sail found by them, or the game's own answer to them
+    # (the order refused for a reason of its own, or no order that takes her there)
+    lost = [k for k in named if found and str(keys[k].id) not in found]
+    if lost:
+        return line, TWO_ANSWER.format(words=said[lost[0]])
+    return given, None
+
+
+def _hers_alone(world: Any, words: str, vessel: Any) -> bool:
+    """Whether the lookout finds that vessel, and no other in sight, by the words."""
+    lookout = getattr(world, "lookout", None)
+    if not hasattr(lookout, "sails_named"):
+        return True
+    found = {str(s.feature.modern) for s in lookout.sails_named(words, world)}
+    return found == {str(vessel.id)}
+
+
+def _renamed(
+    world: Any, ship: Any, line: str, decks: list[str], hidden: dict[str, bool]
+) -> str | None:
+    """The line with the words that name one sail put into other words that find her in the
+    game's own search too, or None."""
+    from freesail.orders import sails
+    from freesail.world.ships import names_not_had
+
+    with names_not_had(hidden):
+        said = sails.words_of(ship, line)
+    vessel = _vessel(world, decks[0]) if len(decks) == 1 else None
+    if vessel is None or len(said) != 1:
+        return None
+    for call in _calls(world, vessel):
+        given = re.sub(re.escape(said[0]), lambda _m, c=call: c, line, count=1, flags=re.I)
+        if given != line and _finds(ship, given)[0] == decks:
+            return given
     return None
 
 
-def door_order(world: Any, text: str) -> tuple[str, str | None]:
-    """An order given at a page or a station, at the door (carried fault 127): the words the
-    game is given, and the refusal where the order guesses at a sail. A key the door served
-    is taken, put into the lookout's own words for her; a key that names no sail in sight
-    stays, and the game finds nothing by it. A vessel's id, or a name the deck has not had,
-    is a guess: refused in the lookout's words for any sail that nothing answers to, said to
-    the asker alone and kept out of the log and the journal, so that the replay of the game
-    is the game's (the game's own lookout reads a sail's id and her name by design: package
-    95's `Lookout._names_of`)."""
+def _book_order(
+    world: Any, ship: Any, line: str, actions: list[str], hidden: dict[str, bool]
+) -> tuple[str, str | None]:
+    """A standing order at the door (`door_order`)."""
+    from freesail.orders import sails
 
-    def taken(m: re.Match[str]) -> str:
-        v = in_sight_by_key(world, m.group(0))
-        words = _lookout_words(world, v) if v is not None else None
-        return words or m.group(0)
-
-    given = KEY_RE.sub(taken, str(text))
-    said = _norm(given)
-    vessels = getattr(_root(world), "vessels", None)
-    own = _own_ids(world)
-    for v in getattr(vessels, "vessels", ()) or ():
-        if str(v.id) in own:
-            continue
-        name = _norm(getattr(v, "name", "") or "")
-        for word in (_norm(str(v.id)), name):
-            if not word or not re.search(rf"(?<![\w]){re.escape(word)}(?![\w])", said):
+    given = " ".join(line.split())
+    for action in actions:
+        said = action
+        for key in dict.fromkeys(KEY_RE.findall(action)):
+            vessel = in_sight_by_key(world, key)
+            calls = _calls(world, vessel) if vessel is not None else []
+            if not calls:
                 continue
-            if word == name and name_known(world, v):
-                continue
-            return text, _unknown_sail(world, word)
+            said = said.replace(key, calls[0])
+            place = _norm(" ".join(sails.words_of(ship, said)))
+            if _stands_in(_norm(calls[0]), place) and not name_known(world, vessel):
+                return given, IN_THE_BOOK.format(words=calls[0])
+        place = " ".join(sails.words_of(ship, said))
+        if place and _guessed_in(world, place, hidden):
+            return given, _unknown_sail(world, place)
+        given = given.replace(action, said)
     return given, None
 
 

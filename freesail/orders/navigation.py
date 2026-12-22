@@ -2200,14 +2200,9 @@ def execute(ship: Any, order: Order) -> Result:
         return station.execute(ship, order)
     if verb == "give chase":
         world = _world_with_lookout(ship)
-        which = _sail_and_rest(order.verb_phrase, rest)
         lookout = world.lookout
+        sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
         sails = [s for s in lookout.sightings if s.seen_as == "sail"]
-        if not sails:
-            raise OrderError("No sail in sight to chase.")
-        sighting = lookout.find(which, world) if which else None
-        if which and sighting is None:
-            raise OrderError(lookout.sail_refusal(which, float(world.ship.heading), world))
         if sighting is None:
             # the chase in hand is kept while she is in sight and a stranger (a second sail
             # nearer does not take the helm from her); else the nearest stranger; else the
@@ -2337,6 +2332,8 @@ def mark_in_sight(nav: Any, said: str, refuse: bool = True) -> str | None:
         return matches[0].feature.name
     if not refuse:
         return None
+    if not matches and lookout.find(said, world) is not None:
+        return said  # a sail in sight in the lookout's own words (package 95; nudge 300)
     heading = float(world.ship.heading)
     if matches:
         which = errors.join_names(

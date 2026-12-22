@@ -669,15 +669,15 @@ class Driver:
                     self.emit_snapshot()
                 return e
             seat = getattr(self.world, "player_seat", None)
-            # at the door (carried fault 127): a sail's key taken into the lookout's words; her
-            # id, or a name the deck has not had, refused to the asker alone (`door_order`)
-            given, guess = sail_keys.door_order(self.world, text)
+            # at the door (carried fault 127): a sail's key taken into her name or the lookout's
+            # words; her id, or a name the deck has not had, refused to the asker alone where the
+            # order takes a sail's name (`door_order`)
+            active = seat is not None and not seat.agent.released
+            actor = seat.order_actor if active else "captain"
+            given, guess = sail_keys.door_order(self.world, text, actor)
             if guess is not None:
                 # in the game's own words, actor and data, then the snapshot, as its refusal
-                active = seat is not None and not seat.agent.released
-                told = sail_keys.refused(
-                    self.world, text, guess, seat.order_actor if active else "captain"
-                )
+                told = sail_keys.refused(self.world, text, guess, actor)
                 self._emit({"type": "event", "event": event_dict(told)})
                 if not self._ease_for_station():
                     self.emit_snapshot()
@@ -1671,13 +1671,22 @@ def create_app(
                 raise HTTPException(
                     status_code=400,
                     detail=(
-                        "Say hold, go, speed N, tick N, standing_orders BOOK, save NAME, "
-                        "follow SHIP, look_at WHERE or ease_on_station on|off to the driver."
+                        "Say hold, go, speed N, tick N, standing_orders BOOK, save NAME or "
+                        "ease_on_station on|off to the driver"
+                        + (
+                            "; follow SHIP or look_at WHERE."
+                            if follow_allowed(driver.world, driver.follow_on)
+                            else "."
+                        )
                     ),
                 )
         except (TypeError, ValueError):
             raise HTTPException(status_code=400, detail=f"'{value}' is not a number.") from None
-        return JSONResponse(driver.state())
+        with driver.lock:
+            # each vessel by her key, as the snapshot's (the lead's nudge 300: a sample open on
+            # another hull named her by her id here alone)
+            state = sail_keys.served(driver.world, driver.state())
+        return JSONResponse(state)
 
     @app.websocket("/ws")
     async def ws(websocket: WebSocket) -> None:

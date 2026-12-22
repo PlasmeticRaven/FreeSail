@@ -785,13 +785,19 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     return f"Pulling for {mark['name']}, {distance_words(distance or 0.0)} off; {then}."
 
 
+def other_ship_words(words: str) -> str:
+    """The words of `come alongside` that name another ship; "" for the boat's own ship."""
+    key = " ".join(str(words or "").split()).strip('"')
+    return "" if key.lower() in ("the ship", "ship", "her", "us", "our ship") else key
+
+
 def _other_ship(world: Any, hull: Any, ship_hull: Any, words: str) -> Any:
     """The other ship `come alongside <her name>` names: her hull, None for the boat's own
     ship or no words; refused in words for a ship not on the sea."""
-    key = " ".join(str(words or "").split()).strip('"')
-    if not key or key.lower() in ("the ship", "ship", "her", "us", "our ship"):
+    key = other_ship_words(words)
+    if not key:
         return None
-    from freesail.world.orders import WorldOrderError, hull_named
+    from freesail.world.orders import WorldOrderError, hull_named, vessel_named
 
     root = _root(world)
     try:
@@ -807,12 +813,7 @@ def _other_ship(world: Any, hull: Any, ship_hull: Any, words: str) -> Any:
         # a ship found and no going aboard her (no captain of her own to keep a hull): said
         # as her people name her, never in the owner's words that name her (my reader's
         # finding 4: "Nancy has no captain of her own ...")
-        vessels = getattr(root, "vessels", None)
-        found = vessels.find(key) if vessels is not None else None
-        if found is None:
-            from freesail.world.lookout import vessel_in_sight
-
-            found = vessel_in_sight(root, key)
+        found = vessel_named(root, key)
         if found is not None:
             raise OrderError(
                 f"The {called(world, hull, found)} has no captain of her own to receive a "
