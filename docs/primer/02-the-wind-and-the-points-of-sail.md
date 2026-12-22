@@ -185,7 +185,7 @@ shift the mainsail for the taille-vent
 take in the mizen
 ```
 
-The refusals: "The foresail lies to leeward of its mast already", as a lug does until the wind crosses her stern; and "The mainsail is bent in the taille-vent's place; unbend it first, or shift the mainsail for the taille-vent."
+The refusals: "The foresail lies to leeward of its mast already", as a lug does until the wind crosses her bow or her stern; and "The mainsail is bent in the taille-vent's place; unbend it first, or shift the mainsail for the taille-vent."
 
 **The smack** (`data/ships/smack.yaml`), the Culloden smack of 1746 as Steel gives her spars, is a cutter-rigged fishing vessel with a well amidships, eight men and forty-six tons; she sails as the cutter does, in a smaller way: six knots and a quarter with the wind abeam, her best to windward at 58° and 46° her nearest. Both are on the sea in the world's business (chapter 15) as fishermen.
 

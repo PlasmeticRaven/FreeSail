@@ -4,9 +4,12 @@ The ships session, 22 December 2026, for the lead. Placed by nudge 355: the word
 test made to sail the blocks on a crewed ship, before the cut if it is small. It is small: words in
 nine files, two tests, and one pinned size. Nothing of the game itself is changed.
 
+**The reader of `d5c95294` passed it with one must and five shoulds (nudge 371): section 6 has what was
+done for each, and where it differs from the sections above it, it is what stands.**
+
 ## In a line
 
-- **Every order block of the primer but chapter 24's is now sailed as printed,** on a ship with her
+- **Every order block of the primer is now sailed as printed,** chapter 24's since section 6, on a ship with her
   people aboard and the real evolutions, each order worked to its end before the next is given.
 - **The words are mended in nine files.** On the old words and the old code, 18 of the blocks fail the
   new test.
@@ -108,3 +111,66 @@ and the tartane, 161.
 **With the xebec (fcf59ce0) and the sails' keys merged in as well, on a trial tree:** the order that a
 refusal advises, on every ship and both xebecs, and the blocks of the chapters those two branches
 change, 45 passed.
+
+## 6. After the reader (nudge 371): one hash on `d5c95294`
+
+The reader passed `d5c95294` with one must and five shoulds. All are done, chapter 24 with them, and
+the mays. Nothing of the game itself is changed.
+
+### The must: an order taken and never done
+
+Chapter 6 gave the schooner `send the fore topmen aloft to loose the fore topsail`. She took it, and
+the work waited for hands for as long as anyone sailed her on.
+
+- **The words:** all hands are called first, and the chapter says why, with the line she says when they
+  are not.
+- **The test:** after each order's work it asks that nothing is still in hand, and tells what the ship
+  is waiting for if something is. No other line of the book needed a change for it.
+
+### Chapter 24 is sailed whole, and is no longer an exception
+
+- **A fence may name a scenario,** `convoy-six` or `squadron`: the block is then sailed in it, begun as
+  a driver begins it, with the ship and the wind the scenario has. A fence that names another ship than
+  the scenario's fails, and so does one that adds a state or a tack.
+- **The readings and the signals** are the *Harpy*'s, with her convoy of six.
+- **Keeping station:** no shipped scenario puts the player's own ship under a flag. So the block is the
+  *Amazon*'s in `squadron.yaml`, and shows both: in no squadron the bare order is refused and a ship
+  must be named; joined to the Channel squadron by a `world:` line, she takes the bare order. The test
+  gives a `world:` line as the console does, and fails if the world refuses it.
+- **`blockade <port>`** is out of the table of what you say, and among the director's forms.
+- **Her standing orders are belayed before a scenario's block,** so that what she does is by the block's
+  lines. With them kept, one harmless line came between: the book's `tend the sheets` fell while the
+  spanker was being taken in, and said "Could not trim the spanker sheet: The spanker is in the gear;
+  there is no sail to trim."
+
+### The shoulds
+
+| Should | What was done |
+|---|---|
+| Chapter 18's opening | It says "or off Falmouth where the block says `road`", and no longer that orders at anchor are refused |
+| The wind | The README says fifteen knots of steady wind, or the scenario's own, and that in a light air or a hard blow she may refuse some of it |
+| The ship under all sail | Her booms are rigged out, her yards square and the wind two points on her quarter. All four blocks sail as printed |
+| A refusal of words alone | A line printed as refused must be an order that one of the primer's ships knows. Five are printed to teach the words themselves, and are listed in the test: `by and large`, `club haul`, `as you were`, `set the mizzen topgallant studdingsail`, and the standing order with a misspelt sail. A line on the list that no chapter prints fails, and so does one that some ship knows. **It doesn't see** an order she knows, said wrongly after its verb |
+| The shifts' advice | It must be of the sail asked for |
+
+**The mays:** a sentence under chapter 18's `# or`; a clause on `# or` in chapter 13; the lug's lee side
+"until the wind crosses her bow or her stern"; and `# Or` with a capital begins a block again.
+
+### The test's own small cases, twelve where there were five
+
+New: the topmen's order never done, and done with all hands; `frobnicate the binnacle` and `set the
+frobnicator`; another ship's sail, and words the book teaches; `# Or`; and a `world:` line the world
+refuses. **The last caught a fault of mine:** the world logs an order it refuses under the same kind as
+one it takes, so my first check passed any.
+
+### Runs on this hash, all here
+
+| What | Result |
+|---|---|
+| Lint and format | clean |
+| `tests/test_primer.py`, whole: every block, the small cases, every form of the tables | 1,136 passed |
+| `tests/test_canvas.py`, both tiers | 57 and 3 passed |
+| Every other test file that names the primer, 25 of them, `test_orders.py`, `test_agents.py` and `test_server.py` among them | 2,437 passed, 16 skipped (13 want a browser, 3 are of a launcher that is bash alone), 1 expected failure, 1 failed: truth 7-808 makes a symbolic link, which this machine doesn't allow on any tree |
+| `tests/test_known_truths.py`, the ones of the primer, the library, the chapters and the lessons | 6 passed |
+
+**No pin moves.** Chapter 3 isn't touched, so its size in `tests/test_agents.py` stays as `d5c95294` has it.

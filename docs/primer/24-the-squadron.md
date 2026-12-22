@@ -4,9 +4,9 @@ Ships in company, in the player's words. A ship of 1805 seldom sailed alone on t
 
 ## The set, and your place in it
 
-A squadron or a convoy is named in a scenario (`squadrons:` beside `ships:`, or a ship's `squadron: <id>` key) or made by the director; you command it, or you are a member of it under the flag. The reading says which.
+A squadron or a convoy is named in a scenario (`squadrons:` beside `ships:`, or a ship's `squadron: <id>` key) or made by the director; you command it, or you are a member of it under the flag. The reading says which. Here you are in the *Harpy*, brig, with six merchantmen under your orders (`data/scenarios/convoy-six.yaml`); a ship in no squadron answers that she is in none.
 
-```orders brig
+```orders brig convoy-six
 the squadron
 the convoy
 the order of sailing
@@ -25,12 +25,17 @@ A member reads her own station: "Our station is two cables astern of the Medusa 
 
 The far body keeps station by a leg of her plan (`station`), laid every minute from the commander's course and the formation's slot, at the set's pace. Promoted to a full crew under the cap she keeps it by her captain's book: the state `in company` gives the order every two minutes, and you can give it yourself in a ship of your own.
 
-```orders cutter
+It is given with other sail in company, and what she takes depends on whether she is of the squadron. In `data/scenarios/squadron.yaml` yours is the *Amazon*, frigate, in sight of the Channel squadron and not of it, so she has no station of her own and no flagship: name the ship to keep station on. The `world:` line is yours as the game's owner, or the director's (chapter 20), and joins her to the squadron; from then the set gives her a station, and `keep station` alone is enough.
+
+```orders frigate squadron
+# rejected: keep station
+# rejected: keep station on the larboard beam of the flagship
+keep station two cables astern of the Medusa
+keep station a cable to windward of the Medusa
+world: squadron "the Channel squadron": join the Amazon
 keep station
 keep your station
-keep station two cables astern of the Harpy
 keep station on the larboard beam of the flagship
-keep station a cable to windward of the Harpy
 ```
 
 ```
@@ -44,7 +49,7 @@ The order reads the lookout's bearing and distance of the flag (never the truth)
 
 The commander reads a book of rules in data (`data/squadrons/convoy.yaml`, `squadron.yaml`, `blockade.yaml`), each rule a stimulus, a signal or an order and a re-arming: a straggler ten minutes out of her station is signalled to make more sail (No. 20); an enemy made out within the convoy's distance closes the convoy round the commodore and the escort covers the ship she bears for; night hoists the lights; a westerly gale on a blockade bears the squadron up for its rendezvous and brings it back when the wind moderates. The book runs on your own rules captain when no model is seated at your commodore's station, on a crewed commodore's captain, and on a far commodore's brain; a model at the flagship commands by the signals of chapter 23 and the book says nothing while his seat is live.
 
-```orders brig
+```orders brig convoy-six
 make the signal: the convoy to close round the commodore
 make the signal to make more sail
 make the signal to tack in succession
@@ -62,7 +67,7 @@ A nation's ships are in port, in ordinary, on station, on passage, in convoy or 
 ship "Fortitude": intent blockade Brest
 ```
 
-That is the director's to say of a ship on the sea (chapter 20), never an order at your own prompt. The intent `blockade <port>` keeps the port's blockade station (`data/ports/brest.yaml`: off the Black Rocks within six miles; the road of Bertheaume lies behind Saint-Mathieu from seaward), and the blockade's book does the rest.
+That is the director's to say of a ship on the sea (chapter 20), or yours as the game's owner with `world:` before it; your own ship does not take it as an order. The intent `blockade <port>` keeps the port's blockade station (`data/ports/brest.yaml`: off the Black Rocks within six miles; the road of Bertheaume lies behind Saint-Mathieu from seaward), and the blockade's book does the rest.
 
 ## The three days at seed 7
 
@@ -80,6 +85,5 @@ That is the director's to say of a ship on the sea (chapter 20), never an order 
 | `keep station`, `keep your station` | the station the set gives you |
 | `keep station <n> cables <astern / ahead / to windward / to leeward / on the larboard beam / on the starboard quarter ...> of the <ship / flagship>` | a station of your own naming |
 | `make the signal: <the convoy's or the squadron's instruction>` | chapter 23's signals, which the set performs |
-| `blockade <port>` (an intent) | the port's blockade station, under the blockade's book |
 
-The director's forms: `squadron: "<name>" of <nation> under the <ship> with the <ships>, <intent>`, `squadron "<name>": <join the Harpy / detach the Nimble and the Sparrow in chase / recall the division / form line abreast / the signal <words>>`, `convoy: ...` (a convoy drawn whole), `ship "X": in ordinary at <port>`, `ship "X": commissioned for <intent>`.
+The director's forms: `squadron: "<name>" of <nation> under the <ship> with the <ships>, <intent>`, `squadron "<name>": <join the Harpy / detach the Nimble and the Sparrow in chase / recall the division / form line abreast / the signal <words>>`, `convoy: ...` (a convoy drawn whole), `ship "X": intent blockade <port>` (the port's blockade station, under the blockade's book), `ship "X": in ordinary at <port>`, `ship "X": commissioned for <intent>`.

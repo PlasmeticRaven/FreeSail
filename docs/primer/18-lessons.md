@@ -8,7 +8,7 @@ Each lesson gives the duty; the rule of the period with its source; the orders i
 python -m freesail.ui.console --scenario data/scenarios/lesson-landfall.yaml
 ```
 
-and type the orders at the minutes given; `tools/lesson_run.py` gives them for you and prints the log, and at another seed, or another minute, the lines are other lines. As everywhere in this book, a block of orders is checked against the frigate off the Lizard at ten in the forenoon (the README says how), so an order a lesson gives at sunrise or at anchor, which that ship refuses at that hour, is shown `# rejected:` and the text says when it is taken.
+and type the orders at the minutes given; `tools/lesson_run.py` gives them for you and prints the log, and at another seed, or another minute, the lines are other lines. As everywhere in this book, a block of orders is checked against the frigate off the Lizard at ten in the forenoon, or off Falmouth where the block says `road` (the README says how), so an order a lesson gives at sunrise, which that ship refuses at that hour, is shown `# rejected:` and the text says when it is taken.
 
 ## 1. A landfall on one headland
 
@@ -231,6 +231,8 @@ the nearest land
 # or, if she misses stays
 wear ship
 ```
+
+`wear ship` takes the place of `tack ship` alone, when she has missed stays; the rest is given as before.
 
 **The run** (`data/scenarios/lesson-lee-shore.yaml`, seed 7): the frigate twelve miles south of the Nare Head at eight in the evening of 14 June, a fresh southerly blowing straight on the coast between the Lizard and the Deadman. Braced up, the topgallants taken in and the topsails reefed before dark, a night order to go about at the lookout's warning of land, `wear ship` ready if she missed stays, and a board of two hours each way:
 

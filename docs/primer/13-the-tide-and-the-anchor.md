@@ -92,6 +92,8 @@ The anchors are named as the forecastle names them: `the best bower` (the starbo
 
 One order does the whole of Luce's evolution (ch. XXXIV, 'Having a leading wind, to run in and anchor'): all hands are called, the studding sails, royals, topgallants and courses come in, the helm goes down for the stronger of the wind and the tide (she is brought head to a stream over a knot and a half, else head to wind), the topsails are clewed up and the jib hauled down as she comes to, and when her way over the ground is gone, "Stand clear of the cable! Stream the buoy! Let go the best bower!" The cable is veered roundly to five times the depth the lead calls, as far as the cable bent allows; when it comes taut and her way is stopped she is brought up, the spanker is brailed up, and all hands furl sail and square the yards.
 
+These are three ways to do it, one or another and never one after another: a line `# or` begins the block again, here and below.
+
 ```orders frigate plain-sail road
 come to an anchor
 # or

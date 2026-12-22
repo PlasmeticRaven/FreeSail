@@ -594,6 +594,8 @@ def test_the_shift_a_refusal_advises_is_taken_in_its_own_words(path):
             orders.handle(ship, f"bend the {runner_name(ship, sail.id)}")
         advised = re.search(r", or (shift the .+ for the .+)\.", str(refusal.value))
         assert advised, str(refusal.value)
+        # the advice is of the sail she asked for, and not of another she could shift
+        assert advised[1].endswith(f" for the {runner_name(ship, sail.id)}"), advised[1]
         if (path.stem, sail.id) in NO_SPARE:
             with pytest.raises(OrderError, match="no spare sail left in the sail room"):
                 orders.handle(ship, advised[1])

@@ -82,10 +82,12 @@ pipe down
 # rejected: send the larboard watch aloft
 ```
 
-Marines and idlers do not go aloft; the ship's evolutions (tacking, wearing) take all hands and no smaller party; and a level-0 order such as hauling a brace is the officer's own adjustment, with no hands to name. The schooner has no marines and no main top:
+Marines and idlers do not go aloft; the ship's evolutions (tacking, wearing) take all hands and no smaller party; and a level-0 order such as hauling a brace is the officer's own adjustment, with no hands to name. The schooner has no marines and no main top, and her watch on deck has but three hands for the fore topsail, too few to set it, so all hands are called first. Without them she takes the order and the work waits: *Not hands enough on deck to set the fore topsail; the watch on deck has but three hands for it, and it waits for the watch to be relieved or all hands called.*
 
 ```orders schooner
+call all hands
 send the fore topmen aloft to loose the fore topsail
+pipe down
 set the foresail with the larboard watch
 # rejected: set the mainsail with the marines
 # rejected: send the main topmen to loose the fore topsail
