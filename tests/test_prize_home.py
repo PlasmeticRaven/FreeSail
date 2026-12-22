@@ -11,6 +11,7 @@ import pytest
 
 from freesail import units
 from freesail.core import replay
+from freesail.ship.parts import SailState
 from freesail.world import captains as C
 from freesail.world import squadrons as Q
 from freesail.world.geo import Position, bearing_and_distance
@@ -44,12 +45,14 @@ def _read(path):
     return w, _hull(w), w.squadrons.commanded_by(w.players.id)
 
 
-@pytest.mark.parametrize("seed", [7, 11, 42])
+@pytest.mark.parametrize("seed", [7, 11, 42, 101, 31, 9001])
 def test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after(seed):
     """Carried fault 221: `prize-home` as shipped, no order given to the prize, played to
     20:00. She never takes the ground, and lies at an anchor of her own in Falmouth's outer
     road at the end; the player is told once that she parts company, and why. OLD (1fb32c39):
-    cast away at every seed, at 18:54, 19:24 and 17:16."""
+    cast away at every seed. OLDER OF THIS MEND (fefc7d5c): at 101 and 31 her order to anchor
+    waited behind a cast of the lead, and she ran by the road on to the Black Rock and the mud;
+    at 9001 she was let go in stays, and sailed off full and by."""
     sf = load_scenario(HOME)
     sf.scenario.seed = seed
     w = make_scenario_world(sf)
@@ -182,3 +185,119 @@ def test_fault_221_the_ports_track_is_joined_where_she_is_and_ends_in_the_road_f
     short = planner.no_farther_than_the_road(joined)
     assert [(leg.words, leg.reached_nm) for leg in short] == [("Falmouth outer road", 0.5)]
     assert Q.OWN_WAY_IN_NM == 6.0
+
+
+def _let_go(off_falmouth):
+    """The prize let go to make her own way in, her passage laid."""
+    w, prize, sq = _read(off_falmouth)
+    sq.leave(w, prize.id, "to make her own way into Falmouth")
+    sq.made[f"sent in {prize.id}"] = int(w.clock.tick)
+    w.run(300)
+    assert prize.captain.legs[-1].kind == "road" and prize.captain.state == "on passage"
+    return w, prize, sq
+
+
+def test_fault_221_the_order_to_anchor_does_not_wait_for_the_lead(off_falmouth):
+    """Her few hands at the lead, he puts the cast off and orders her to an anchor, and all
+    hands are called to it at once. OLD: "'Come to anchor' will follow 'heave the lead', which
+    the hands are still at", for five minutes and for seven, at seven knots."""
+    w, prize, _sq = _let_go(off_falmouth)
+    prize.submit("heave the lead")
+    captain, n = prize.captain, len(prize.log)
+    captain.leg_i = len(captain.legs) - 1
+    with w.as_hull(prize):
+        captain._leg_reached(captain.legs[-1], C.Perception.read(prize))
+    w.run(5)
+    said = [(e.kind, e.text) for e in prize.log[n:]]
+    assert ("crew.all_hands", "All hands! (to come to anchor)") in said, said
+    assert not [t for _k, t in said if "'Come to anchor' will follow" in t], said
+
+
+def test_fault_221_a_league_from_the_road_she_is_brought_to_an_easy_sail(off_falmouth):
+    """By the account, once: royals and topgallants, and with the wind free for the leg the
+    courses and the staysails too; by the wind she keeps them, or she would not lie her
+    course. A ship that is no prize let go is as she was."""
+    w, prize, _sq = _let_go(off_falmouth)
+    captain, given = prize.captain, []
+    captain.give = lambda order, why="": given.append(order)
+    plain = ("course", "topsail", "topgallant", "staysail")
+    for name, sail in prize.ship.sails.items():
+        if name == "jib" or name.endswith(plain) and "storm" not in name:
+            sail.state = SailState.SET
+    leg, p = captain.legs[-1], C.Perception.read(prize)
+    here = prize.navigation.account_now()
+    toward = bearing_and_distance(here, leg.position)[0]
+    captain._ease_in(leg, C.EASY_SAIL_NM + 0.1, p)
+    assert given == []
+    p.wind_from_deg = (toward + 180.0) % 360.0
+    free = captain._more_than_topsails(leg, p)
+    p.wind_from_deg = (toward + 65.0) % 360.0
+    by_the_wind = captain._more_than_topsails(leg, p)
+    assert "courses" in free and "staysails" in free, free
+    assert "courses" not in by_the_wind and set(by_the_wind) < set(free)
+    captain._ease_in(leg, C.EASY_SAIL_NM, p)
+    assert given == [f"take in the {words}" for words in by_the_wind]
+    captain._ease_in(leg, C.EASY_SAIL_NM - 0.1, p)
+    assert len(given) == len(by_the_wind)  # once
+    captain._business = {"from_company": True}
+    captain._ease_in(leg, 1.0, p)
+    assert len(given) == len(by_the_wind)
+
+
+@pytest.mark.parametrize(
+    "order", ["intent bound for Falmouth", "intent carry the prize to Falmouth", "order heave to"]
+)
+def test_fault_221_an_order_to_her_does_not_send_her_back_to_sea(off_falmouth, order):
+    """Let go five miles off, and then given an order: her plan is laid again from where she
+    is, to the road and no farther. OLD: the port's whole track, by marks ten miles behind her,
+    and on to Carrick Road; at midnight she was four to sixteen miles off."""
+    w, prize, _sq = _let_go(off_falmouth)
+    e = w.world_order(f'ship "{PRIZE}": {order}', "the test")
+    assert e.data["result"] == "done", e.text
+    if order == "order heave to":
+        prize.captain.take_up_again()
+    assert prize.captain._business.get("from_company") == C.PRIZE
+    prize.navigation.set_reckoning(Position(50.04, -4.98))
+    with w.as_hull(prize):
+        prize.captain._plan(C.Perception.read(prize))
+    assert [leg.words for leg in prize.captain.legs] == ["Falmouth outer road"]
+
+
+def test_fault_221_a_prize_let_go_who_strikes_is_spoken_of_and_not_before_she_is_seen(
+    off_falmouth, monkeypatch
+):
+    """She is watched till she is at an anchor. OLD: nothing was said of her wreck, only that
+    she was "at anchor; coming to anchor"; and a line that could not be seen as she struck was
+    never said."""
+    w, prize, sq = _let_go(off_falmouth)
+    assert not sq.others()  # his one prize gone, he is a set of one, and still told
+
+    def said():
+        return [ln[2] for ln in w.squadrons.tick(w) if ln[1] == "squadron.aground"]
+
+    prize.ship.extra["aground"] = {"since": w.clock.tick}
+    from freesail.world import ships
+
+    with monkeypatch.context() as blind:
+        blind.setattr(ships, "_seen_from_her_deck", lambda world, line: False)
+        assert said() == []
+    assert said() == [f"The prize {PRIZE} has taken the ground."]
+    assert said() == []
+    del prize.ship.extra["aground"]
+    prize.vessel.done = True
+    assert said() == [] and f"sent in {prize.id}" not in sq.made
+
+
+def test_fault_221_a_consort_aground_and_no_prize_is_lost_to_the_set_as_before(off_falmouth):
+    """Aground nine miles off her leader, she is spoken of, and lost to his company in the
+    same minute as any ship beyond the flags' reach. OLD (7fbb8f06): a member for ever, and
+    his squadron's reading three cables out of her station."""
+    w, prize, sq = _read(off_falmouth)
+    vid = str(prize.id)
+    sq.prizes.discard(vid)
+    prize.vessel.prize = None
+    prize.ship.extra["aground"] = {"since": w.clock.tick}
+    here = w.players.vessel.position
+    prize.vessel.position = Position(here.lat_deg - 9.0 / 60.0, here.lon_deg)
+    lines = [ln[1] for ln in sq.minute(w) if ln[3].get("id") == vid]
+    assert vid not in sq.members and "squadron.lost" in lines, lines

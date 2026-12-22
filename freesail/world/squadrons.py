@@ -630,17 +630,18 @@ class Squadron:
             why = self._own_way_in(world, m, body)
             if why:
                 self.leave(world, m, why)
+                self.made[f"sent in {m}"] = tick  # spoken of till she is in (`_sent_in`)
                 brain = getattr(body, "brain", None)
                 if brain is not None:
                     brain.planned, brain.state = False, None
                 lines.append(self._parted_line(world, m, f"parts company, {why}"))
                 continue
             if _aground(body):
-                if f"aground {m}" not in self.made:
-                    self.made[f"aground {m}"] = tick
-                    lines.append(self._aground_line(world, m))
-                continue  # neither out of her station nor in it
-            self.made.pop(f"aground {m}", None)
+                lines += self._aground_lines(world, m)
+                if m in self.prizes:
+                    continue  # neither out of her station nor in it; any other as she was
+            else:
+                self.made.pop(f"aground {m}", None)
             _, off = bearing_and_distance(body.position, at)
             self.off_station_m[m] = off
             on_detour = not _in_station_leg(body)
@@ -658,6 +659,7 @@ class Squadron:
                 if m in self.stragglers:
                     del self.stragglers[m]
                     lines.append(self._regained_line(world, m))
+        lines.extend(self._sent_in(world))
         self._cap_the_pace(world)
         lines.extend(self._released(world))
         self._read_commanders_signals(world)
@@ -1164,16 +1166,44 @@ class Squadron:
             {"id": vid, "squadron": self.id},
         )
 
-    def _aground_line(self, world: Any, vid: str) -> tuple[Any, ...]:
+    def _aground_lines(self, world: Any, vid: str, prize: bool = False) -> list[tuple[Any, ...]]:
+        """That a ship of the set has taken the ground, said once for each time she does; and
+        when she cannot be made out as she strikes, said when she is seen to lie there."""
         from freesail.core.events import Severity
+        from freesail.world.ships import _seen_from_her_deck
 
-        prize = "The prize " if vid in self.prizes else ""
-        return (
+        if f"aground {vid}" in self.made:
+            return []
+        whose = "The prize " if prize or vid in self.prizes else ""
+        line = (
             Severity.URGENT,
             "squadron.aground",
-            f"{prize}{self._name_of(world, vid)} has taken the ground.",
+            f"{whose}{self._name_of(world, vid)} has taken the ground.",
             {"id": vid, "squadron": self.id},
         )
+        if not _seen_from_her_deck(world, line):
+            return []
+        self.made[f"aground {vid}"] = int(world.clock.tick)
+        return [line]
+
+    def _sent_in(self, world: Any) -> list[tuple[Any, ...]]:
+        """The prizes let go to make their own way in, watched till they are at an anchor or
+        gone from the sea: one that takes the ground on her way is spoken of as one in company
+        is (carried fault 221)."""
+        lines: list[tuple[Any, ...]] = []
+        for key in [k for k in self.made if k.startswith("sent in ")]:
+            vid = key.removeprefix("sent in ")
+            body = _body(world, vid)
+            crew = getattr(body, "crew", None)
+            if body is None or getattr(body, "done", False) or vid in self.members:
+                del self.made[key]
+            elif _aground(body):
+                lines += self._aground_lines(world, vid, prize=True)
+            else:
+                self.made.pop(f"aground {vid}", None)
+                if getattr(crew, "at_anchor", False) or body.state in ("in port", "at anchor"):
+                    del self.made[key]
+        return lines
 
     def _own_way_in(self, world: Any, vid: str, body: Any) -> str:
         """Why a prize at full detail is let go to find her own way in, or "" (carried fault
@@ -1415,6 +1445,7 @@ class Squadrons:
         lines: list[tuple[Any, ...]] = []
         for s in list(self.sets):
             if not s.others():
+                lines.extend(s._sent_in(world))  # his one prize let go, he is a set of one
                 continue
             lines.extend(s.minute(world))
         lines.extend(far_captures(world))
