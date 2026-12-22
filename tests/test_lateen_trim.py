@@ -862,14 +862,22 @@ def test_214_a_fore_and_after_is_boxed_off_as_she_makes_sail_and_trimmed_when_ca
 def test_188_a_tartane_whose_jib_is_not_trimmed_yet_is_told_to_trim(name):
     """X-9's independent reader's third finding: caught as she makes sail in 27 knots and more a
     tartane is served by `trim sails`, and with her sails trimmed and the wind come ahead by `wear
-    ship`. Her jib's sheet parts the two: eased as it was set, or trimmed."""
-    for degrees, line in ((60.0, TRIM_FILLS), (56.0, TRIM_FILLS), (52.0, WEAR_FILLS)):
+    ship`. Her jib's sheet parts the two: eased as it was set, or trimmed. Fallen off with the wind
+    abaft her beam, the jib is trimmed so far off, and `wear ship` serves her."""
+    for off, degrees, line in (
+        (67.5, 60.0, TRIM_FILLS),
+        (67.5, 56.0, TRIM_FILLS),
+        (67.5, 52.0, WEAR_FILLS),
+        (114.0, 60.0, WEAR_FILLS),
+    ):
         w, _memo, said = _two_minutes_astern(name, *TARTANE_SAILS)
         jib = w.ship.sails["jib"]
         hauled = yard_trim.sheet_geometry(w.ship, jib).hauled_from_angle(math.radians(degrees))
         for sheet in w.ship.sheets_of(jib):
             sheet.state, sheet.hauled = LineState.BELAYED, hauled
-        assert said() == [line], degrees
+        w.ship.dyn.apparent_wind_angle = math.radians(off)
+        w.ship.dyn.apparent_wind_speed = units.knots_to_ms(27.0)
+        assert said() == [line], (off, degrees)
 
 
 def test_x9_the_square_rigged_files_are_the_ones_named():

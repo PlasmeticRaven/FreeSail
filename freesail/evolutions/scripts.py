@@ -10821,6 +10821,8 @@ CLOSE_HAULED_FILLS_HER = ": 'trim for close hauled' and then 'full and by' fill 
 # keel (degrees). Read at the second she is told, 49 roads in 22 to 37 knots: 58 to 60 on
 # every one of the 22 in 27 knots and more caught as she made sail, 27 to 52 on the 13 with her
 # sails trimmed and the wind come ahead (docs/dev/TuningNotes.md, X-9). JUDGEMENT between the two.
+# With the wind abaft her beam a jib so far off is trimmed: on three roads in 27 knots, the wind
+# come ahead, she lay so, 113 to 115 degrees off; `wear ship` served on all, `trim sails` on none.
 JIB_EASED_DEG = 55.0
 
 
@@ -10867,7 +10869,7 @@ def _serves_her_astern(ship: Ship) -> str:
         return out
     if head:
         jibs = [ship.sails[sid] for sid in ship.groups.get("jibs") or () if sid in ship.sails]
-        eased = any(
+        eased = not _wind_abaft_the_beam(ship) and any(
             sl.is_set and math.degrees(yard_trim.read_sheet(ship, sl).angle) >= JIB_EASED_DEG
             for sl in jibs
         )
