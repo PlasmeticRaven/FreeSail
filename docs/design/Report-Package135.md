@@ -1,3 +1,284 @@
+# Package 135, the sails' keys on nudge 300's three musts (report)
+
+The pilot's builder, 22 December 2026, for the lead. It answers nudge 300 on b9d03507 and nudge
+301's question of the road. The reports below this one stand where this one does not speak.
+
+## In a line
+
+**Named: the head of `pkg-135-sail-keys`, the commit this report is in; the code is 8a07c27d. It
+replaces b9d03507.** Everything it is read by here has passed on that code; the cloud's check of
+it begins with this push and is let run to its end.
+- **Which road (nudge 301): the keys alone, first.** They are whole now; step 9 is built to its
+  end on its own branch and waits for the chart's steps for its one whole run (nudge 305). The
+  hours I expect: the keys' check green by about 09:00 UTC on 22 December, as the queue stands;
+  step 9 named about four hours after the chart's steps join the trunk, so about 15:00 if they
+  join at 11:00.
+- **Must 1: a ship's name stops no order that does not name a ship.** The door no longer looks for
+  names in the line. It has the game's own search for a ship read the order twice, as the game
+  will and with what the deck has not had passed over; only where the two differ is it a guess.
+- **Must 2: a key goes to its own sail, or the order is refused** and says that two sail answer.
+- **Must 3: no id of a vessel is served by the driver's door or said by the pace.**
+- **The four shoulds** are in the same hash, and it holds its own report.
+- **An independent reading found nine musts more and five shoulds, and every one is mended here**
+  (sections 2a and 8). The earlier commits of this branch, 16006c43 among them, are not to be
+  named.
+- **Carried fault 186 is in:** `hail the <name>` finds a sail by the false name she has given.
+- **Planted:** fifty-seven faults, each caught (section 5).
+- **The days:** six hours of the naval cruise and of the merchant brig, orders given through the
+  door, are line for line the trunk's but for the words of a refusal. One pin of the suite moves,
+  by one line of 819: a captain's own order that told a stranger's name (section 6).
+- **Readers:** one, independent, over the whole change and each commit since; its findings are in
+  section 8, and nudge 312 counts it as one reading. The lead's is owed: the three musts and the
+  two slips the tests caught.
+- **Carried fault 146:** truth 7-284 on Python 3.13 here, said again.
+
+## 0. The hash
+
+From b9d03507 (its report 7986e2ee):
+- **8cdaf9d7** the mends and their tests.
+- **8b9b4e63** merges the trunk at c77e6781 (one conflict, in the slow tier's list of tests, both
+  sides kept).
+- **5a935ae2** merges the trunk at 333590d3 (records alone).
+- **a7d2df25** the register's row for the order's giver.
+- **16006c43** two slips of the mends that the suite caught: the brig called by her rig for `keep
+  station`, and a key of a sail that has given a false name.
+- **d7680e2b** the reading's first seven, and carried fault 186.
+- **64a11e77** a list of a person's words, the lookout's own mark for a sail, a captain's
+  challenge.
+- **7bfc54be** a drafted book's title.
+- **8af9734e** the reading's shoulds, tests for the guards it found unheld, and the one pin.
+- **8a07c27d** the test of one guard more.
+- This report on top of it.
+
+## 1. Must 1: what is a guess
+
+**The rule before:** any word of the order that was some ship's name, not had, refused the order.
+With a Fly on the sea `let fly the jib sheet` was refused, and with a Hope anything said to the
+master with the word hope in it.
+
+**The rule now** (`sail_keys.door_order`): the game's own search for the ship an order names is
+read twice, and nothing is done by it.
+- As the game will read it.
+- With every id, and every name the deck has not had, passed over (`ships.names_not_had`: the one
+  search all the finders use asks it).
+- **Where both find the same, the order is the game's,** whatever ship is called what.
+- **Where they differ it is a guess,** refused in the words the second reading was refused in,
+  which are those of a name nothing answers to. It is said to the asker alone, as before.
+
+**The orders that take a sail's name are one table** (`freesail/orders/sails.py`, new): each verb
+with the words of it that name a sail, and the finder the game itself uses, drawn out of the
+verb's handler so that there is one of it and not two. A verb that comes to take a ship by name
+and is left out of the table fails a test: every phrase of the vocabulary that is not in it is
+given in two seas alike but for the ships' names, and must be answered alike in both.
+
+**The tests** (`tests/test_sail_keys_orders.py`): a Fly, a Union, a Hope and a Swift, first out of
+sight and then in sight and not yet named; each of nudge 300's orders is answered as in a twin sea
+where the ships have other names; and each name, where an order does take a sail, is still refused
+as a nonsense word is.
+
+## 2. Must 2: a key to its own sail
+
+The lookout's words for a sail were given to the game with her distance cut off, and the game took
+the nearest that answered to them. Now each way of calling her is tried by the game's own search
+before it is given, the shortest first: 1. her name, where the deck has had it; 2. the lookout's
+words: her kind, her quarter and her bearing; 3. the same with her distance.
+
+Where none finds the key's own sail and no other, the order is refused: "Two sail in sight answer
+to 'the merchant brig on the starboard bow bearing SE distant four cables', the lookout's words
+for her, and the order would go to the other: it is not given. Give it when they bear apart, or
+when her name is had."
+
+**The tests:** two like brigs on one bearing, each ordered by her key, by every verb of the table
+(chase, the glass, make out, a bearing, station, the boat, the guns, a private signal), the game's
+own record of the order read for which brig it went to; and two so close that no words part them,
+where the farther is refused by name of the reason and the nearer obeyed.
+
+**A standing order** names a sail in words read when it fires. So a key there is taken only for a
+ship whose name the deck has had, and is refused otherwise, saying why.
+
+**The limit, for the lead to know:** the game's lookout allows for the error of a distance by eye.
+In a body of like sail closer together than that, only the nearest can be ordered by key; the
+others are refused in words. To hand the game the vessel herself would need every order's grammar
+to take one, and an order in the log no person could have said.
+
+## 2a. What the reading found, and what it led to
+
+| | What was wrong | Now |
+|---|---|---|
+| 1 | In the boat, `pull for` a key could go to the other of two like sail, unrefused: the order's words were read without their "the", and the door looked for them with it. | Read as the order's own grammar has them; refused where the other would be taken. |
+| 2 | A key in a standing order went into the book as her bare name, though another ship in sight was called the same. | Refused where another has the name, saying so. |
+| 3 | A standing order on a ship whose name was had was refused, where a scenario's id for her is that name. | A name that is had is no guess. |
+| 4 | **A standing order that names no sail was refused when a mark, a person or an errand had a ship's name in it** (`take a bearing of Hope's Nose`, with a Hope on the sea). This was must 1, still open in the book. | Judged by the words that stand for the sail, alone and whole. A mark of the chart is a mark. |
+| 5 | `POST /api/order` answered with the vessel's own id. Older than this branch. | Served as the socket is. |
+| 6 | The prize's orders, `keep station` and an errand of the boat answered with a stranger's true name when ordered by the lookout's words. The first came with this branch; the others are the trunk's. | They call her as the deck knows her. |
+| 7 | **The serving itself told a true id from a nonsense word:** a person's own words, sent back to them, had a key put in where the word was some ship's id. | What a person says or writes is served as it was said. |
+| 8 | The seventh's first mend missed words kept as a list: a drafted book's lines. | Lists of them with them; and, looked for from there, a book's title and the kind of entry a station asks its journal for. |
+| 9 | A standing order could name a stranger by the lookout's own mark for her (`sail lark`: `sail` and her id). | A guess, as her id alone is. |
+
+**How it was made sure that no more such fields are left:** every phrase of the vocabulary in
+twenty forms (12,020 lines), everything a person may name named so, and then every reading, tool
+and route, each in two seas alike but that the word is a true id in one and nobody's in the other.
+What still differs is carried fault 175's (section 7).
+
+**The seventh's mend uncovered one more, the trunk's own.** A game captain who challenges a
+strange sail gave his order with her true name in it, so that the log said "By the captain,
+investigating a stranger: showing the private signal to renard" five minutes into the encounter,
+before anyone had had her name. The keys had been hiding it on the page and nowhere else. **He now
+gives the order with no name in it** and the ship he means goes with it. Every scenario, played
+seventy minutes and read whole as a page is served it, tells no stranger's name now. One pin holds
+such a line, the station trial's in `tests/test_captain_trials.py`: 77e6037f2107c3f8 is
+a2cb7fe8314d8572, one line of 819, written old beside new in the test and in `TuningNotes.md`.
+**An older save with such a challenge in its day replays to a log with that one line changed.**
+
+**The reading's shoulds,** mended too:
+
+| | What was wrong | Now |
+|---|---|---|
+| B | A standing order by a name that is had was refused when a ship nobody had seen bore the same name (Nancy, Hope); and the refusal of a key there said that another sail was called so. | A name the deck has is no guess. The refusal says that the name may be another sail's, and tells of none. |
+| C | A ship whose station is kept became "the sail" once she was lost to sight. | She is called what she was when it was last kept. |
+| D | A full-rigged stranger was "the ship", which is our own: "Keeping two cables astern of the ship: the ship bears SW". | "the strange ship", in every deck's words. |
+| E | **The door mustered the ship's company** at the day's first order, by asking for the player's person where no ship had been given him; a replay, which knows no door, mustered it later, and the day could differ. | The person is asked for only where a ship was given. |
+| F | With our colours struck, a prize's order told a true name from a nonsense word. | The door reads no name there, as the game does not. |
+
+What is left of E: `ask <name>` and `take command of <name>`, refused at the door for a name not
+had, still muster the company, since the order's own search does. Any reading at a page or a
+station does the same on the trunk.
+
+**Carried fault 186:** a sail that has given a false name can be hailed by it, as every other
+order already found her.
+
+## 3. Must 3: the driver's door and the pace
+
+- **`POST /api/driver`** answers through `sail_keys.served`, as the snapshot is, and is in the
+  door's scan.
+- **`the pace`** builds its text from a hull's name only where the deck has had it, and else says
+  "the captain of another ship" or as the station is (`harness.station_said`), and not from the
+  raw rows.
+
+## 4. The shoulds
+
+1. `where am I` in an older save, the boat away: "pulling for the ship", and no more "pulling for
+None". 2. `to leeward` and `to windward` in a hail count as a clause of whom it is to. 3.
+`/api/driver`'s refusal offers `follow SHIP` and `look_at SHIP` only where following is allowed.
+4. The hash named holds its own report.
+
+**With them,** since a key is put into the lookout's words, every order that takes a sail must
+take those words, and two did not: `keep station` and `take a bearing of` now do. Primer 15's
+paragraph on the keys says what is built.
+
+## 5. The tests and the faults planted
+
+- `tests/test_sail_keys_orders.py` (new), and more in `test_sail_keys_guards.py` (the driver's
+  door, the pace, the 400's words) and `test_sail_keys_named.py` (the older save, the hail to
+  leeward).
+- **Fifty-seven faults planted, one at a time, each caught.**
+  - Fifteen on the first mends: the old rule put back; the shortest words taken unread; no refusal
+    where two answer; a guess let through; a standing order's guess let through; a key in the book
+    taken by today's words; a verb left out of the table; the giver's place not the game's;
+    `/api/driver` unserved; the pace's raw rows; the pace naming her ship; "None"; `to leeward` no
+    clause; the 400 offering `follow`; `take a bearing` deaf to the lookout's words.
+  - Sixteen on the reading's first seven, and six on what followed: a list of a person's words
+    scanned; the journal's kind scanned; the lookout's mark let into the book; the challenge given
+    by her name; made to the nearest; the ship in hand kept after the order.
+  - Twenty on the rest: a book's title scanned; each of the shoulds undone; and **the ten guards
+    the reading found held by no test**, which have theirs now: who gives the order, at the page,
+    the console and a station; every search by a name or an id that passes over what the deck has
+    not had; a key in words said to a person; a bearing of `the merchant brig astern`.
+- **The door beside the game, over the vocabulary:** the 601 phrases in nine forms, with a name in
+  sight and one not, from the deck, from the boat and at the guns; the door's answer to a real
+  name not had against the game's to a nonsense word. They differ only where section 7 says.
+- Three of the tests are in the slow tier: the vocabulary's (47 s), the serving's over every verb
+  (9 s), and the boat's errand to a brig never spoken, which was already here and takes 25 s.
+
+## 6. Rule 1's runs
+
+All here (Linux, Python 3.13) at 8af9734e; 8a07c27d adds one test to it and no code, and what ran
+at 8a07c27d itself is marked *.
+
+| What | Result |
+|---|---|
+| Lint, check and format | clean |
+| The 31 files related to the change (the keys' five; boats, hails, prizes, squadrons, station, standing orders, people, crews; the lists and the registers), fast tier | 1,046 passed |
+| The browser's plans, with `--slow` (rule 1), and the page's keys | 22 passed |
+| The ship's view and the harbour, in a browser | 69 passed |
+| The slow tests of the keys' files, crews, squadrons and sails by name, the twelve-hour scan among them | 9 passed |
+| The signal files and the captains' trials, whole, with their slow tests * | 245 passed, the moved pin among them |
+| Every scenario but the two long ones, 1.2 hours each, the encounter 1.5 and the naval cruise 1.9, read whole as served (64a11e77 to 7bfc54be) | no stranger's name or id told |
+
+**Six hours beside the trunk's** (c77e6781), the same twelve orders given through the door here
+and to the game there; the log without its refusals, whose words the door changes:
+
+| Scenario | The trunk | Here |
+|---|---|---|
+| naval cruise | 79 lines, e0deba251a40d31f | 79 lines, e0deba251a40d31f |
+| merchant brig | 110 lines, 65a0d15bb243a666 | 110 lines, 65a0d15bb243a666 |
+| encounter | 124 lines, 86d094d1d93dce4e | 128 lines, 9ef8791c789d5ce2 |
+
+Each ends at the same place to the last figure. The encounter's differ in her captain's challenge
+at tick 300, which names no ship now, and in the four lines that follow one order the trunk
+refuses and this obeys (`make the private signal to the sail`).
+
+**The cloud:** 64a11e77, with every must but a book's title mended, was green on all three shards.
+The check of this hash is owed when this is written: it is the commit's own, and no other push of
+mine will stand before it (nudge 316).
+
+## 7. What is left, and where it goes
+
+- **To carried fault 175, after the gate:** `hail X`, `send the boat to X`, `the bearing of X`,
+  `say to the X: ...` and, in the boat, `pull for X` answer a real name not had in other words
+  than a nonsense word, so that a name can still be told from none by the refusal's form. In a
+  standing order the same is so of the order's own grammar.
+- **A refused guess at a sail is kept nowhere** and said to the asker alone, where a refused order
+  of any other kind stands in the log: that silence is the same fault's.
+- **A mark's name in a standing order is taken as the mark's** even where a ship has it (the
+  Lizard): the book then holds the mark, and no ship is found by it.
+- **`take command of` and `transfer` take a ship by her name alone,** and `take a fix` takes no
+  sail: a key does nothing there that a name would not.
+
+**Two lines the order asked for, no code:**
+- An older save, from before the keys, can replay to a different log: a refused order's words are
+  quoted now without their "the" ("Nothing in sight answers to 'nearest sail'"), and a refused
+  hail says what is in sight. Ruled no must.
+- `chase the sail to windward` and `make the private signal to the sail`, which the trunk refuses,
+  are now obeyed.
+
+## 8. The reader
+
+**One reader, my own and independent** (nudge 284 rule 3): given the code, nudge 300's words and
+the questions, and not my conclusions. It read 8b9b4e63, then each commit to 64a11e77.
+
+- **Its nine musts** are section 2a's table: seven at 8b9b4e63, one at d7680e2b (the lookout's
+  mark, with the lines of a book in the seventh), and one at 64a11e77 (a book's title, which I had
+  found and mended in 7bfc54be before its last word came).
+- **Its five shoulds** are the second table there.
+- **Its mays:** the sail in hand is out of the pickle always (done). **Left as they are:** a ship
+  whose id is a mark's name (none in the data is); a name with a hyphen or an accent, which no
+  typed order finds, on the trunk too; `hail Hope what ship is that?` with neither article nor
+  colon; three like sails on one bearing, the farthest refused by key (section 2's limit).
+- **The tests:** it undid the first change in 38 places and the later mends in 22. Of the ten
+  guards held by no test, and one clause more (a key in the book where another sail in sight has
+  *given* the name), all have one now, each shown by undoing it (section 5).
+- **What it did not do:** no stress run of threads (the door runs under the driver's lock, read
+  only); the full twin run in the boat and at quarters. The first is as on the trunk; the boat and
+  the quarters have the smaller runs and `test_no_order_of_a_stranger_is_answered_...`.
+- **It has not read 7bfc54be and 8af9734e**, which mend what it found: the lead's reading will.
+- **For the lead, outside this change:** on the trunk, `trial_copy` refuses a game in which a book
+  has been drafted (`CheckpointRefused`, `Books`). It did not follow what that does to a save.
+
+## 9. Files
+
+Beside those nudge 300 names, and since the finders are the game's own: `freesail/orders/`
+`sails.py` (new), `boat.py`, `command.py`, `glass.py`, `gunnery.py`, `navigation.py`, `port.py`,
+`prize.py`, `signals.py`, `station.py`; `freesail/core/extra_stores.py`; `freesail/world/`
+`boats.py`, `crews.py`, `hail.py`, `lookout.py`, `movement.py`, `orders.py`, `reckoning.py`,
+`ships.py`, `signalling.py`, `signals.py`; `freesail/standing/grammar.py`; `freesail/agents/`
+`harness.py`, `tools.py`; `freesail/api/` `readings.py`, `sail_keys.py`; `freesail/ui/`
+`console.py`, `server.py`; `docs/primer/15-other-sail.md`; `tests/conftest.py`,
+`tests/test_captain_trials.py` (the pin) with `docs/dev/TuningNotes.md`, and the three test files
+above.
+
+---
+
 # Package 135, the sails' keys named again: the names a person can say, follow out of play (report)
 
 The pilot's builder, 18 to 21 December 2026, for the lead. Nudge 290 held the keys (41f40619)
@@ -651,16 +932,17 @@ fields.** Its tiers are owed, after hash B's.
 
 - **An order given at the page, at the console or by a station** (`door_order`, before the game
   is given it):
-  - a key the door served is taken, put into the lookout's own words for her ("the cutter on the
-    larboard quarter, bearing S"), which the game's orders read back;
-  - a vessel's id, or a name the deck has not had, is refused in the lookout's own words for a
-    sail nothing answers to: measured, "chase ship-1" (her id) and "chase Renard" (her name, not
-    made out) are answered word for word as "chase ship-99" is: "Order not carried out ('chase
-    ship-1'): Nothing in sight answers to 'ship 1'; the strangers: a cutter on the larboard
-    quarter, ...". On the trunk both gave chase. The refusal is sent with the game's own fields
-    (`sail_keys.refused`, as `World.submit` makes its refusal: the actor, the data of the order
-    and the reason, the stamp), printed at the console as the game's line is, and followed at
-    the page by the snapshot that follows any order.
+  - a key the door served is taken and put into words that the game's own search finds her by, or
+    the order is refused where none do (since nudge 300: this file's first report, sections 1 and
+    2);
+  - a vessel's id, or a name the deck has not had, standing where the order takes a sail's name, is
+    refused in the lookout's own words for a sail nothing answers to: measured, "chase ship-1" (her
+    id) and "chase Renard" (her name, not made out) are answered word for word as "chase ship-99"
+    is: "Order not carried out ('chase ship-1'): Nothing in sight answers to 'ship 1'; the
+    strangers: a cutter on the larboard quarter, ...". On the trunk both gave chase. The refusal is
+    sent with the game's own fields (`sail_keys.refused`, as `World.submit` makes its refusal: the
+    actor, the data of the order and the reason, the stamp), printed at the console as the game's
+    line is, and followed at the page by the snapshot that follows any order.
 - **A name the deck has** passes: the lookout knows her by it, or her own words made out say it
   (a pilot's cutter made out is her port's), or she is a consort of the ship.
 
