@@ -2,7 +2,6 @@
 gained since was missing on it: the kept saves of before ships carried guns loaded, and the page
 could be told nothing of them. What a ship lacks is given her."""
 
-
 from __future__ import annotations
 
 from pathlib import Path
