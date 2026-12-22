@@ -1164,9 +1164,10 @@ def test_a_pace_runs_missed_floors_are_said_in_the_summary_and_fail_nothing(tmp_
         1,
         [("test_0", "AssertionError: 283 ticks a second under a cap of None assert 283.2 >= 60.0")],
         [],
+        [],
     )
-    cases, floors, other = census.pace_summary(junit)
-    assert (cases, other) == (3, [])
+    cases, floors, bands, other = census.pace_summary(junit)
+    assert (cases, bands, other) == (3, [], [])
     assert floors == [
         ("test_1", "AssertionError: 412 ticks a second assert 412.46789711830615 >= 500.0"),
         (
@@ -1189,6 +1190,100 @@ def test_a_pace_runs_missed_floors_are_said_in_the_summary_and_fail_nothing(tmp_
     _pace_file(junit, "", "")
     said = _pace_said(junit, summary)
     assert said.returncode == 0 and "0 of 2 missed their floor" in said.stdout
+
+
+A_RATIO = "AssertionError: (412.3456, 700.9876)\nassert 412.3456 &gt;= (0.7 * 700.9876)"
+A_VIEW = (
+    "AssertionError: the observer's world 300 against the frigate's 320\nassert 300.12 &gt;= 320.5"
+)
+FILTERS = "test_the_filters_cost_measured_with_three_stations_seated"
+FILTERS_TRUTH = "test_truth_7_386_the_filters_cost_with_three_stations_seated_is_within_a_fifth"
+OBSERVER = (
+    "test_truth_7_334_the_observers_world_costs_no_more_than_the_same_world_with_a_frigate_in_it"
+)
+
+
+def test_a_band_missed_between_two_paces_of_one_run_is_said_and_fails_nothing(tmp_path):
+    """The lead's ruling of 2026-12-22: the two pace tests that compare two paces measured
+    in the one run are floors of their own kind. A band missed there is a miss of pace:
+    said in the summary by name, and not red. It is known by the test's own function and
+    its assertion's own words together (as pytest writes them: tried on the two assertions
+    as they stand), so that the same words in another test, another's words in these, and
+    anything else in these (an error, a skip, a failure in other words) are red."""
+    import re
+
+    assert census.BAND_TESTS == {
+        FILTERS: "the_filters_cost",
+        FILTERS_TRUTH: "the_filters_cost",
+        OBSERVER: "the_observers_world",
+    }
+    # the tests and their assertions as the files have them: a test renamed or an
+    # assertion worded anew fails here, in the hash that does it
+    knowledge = (ROOT / "tests" / "test_knowledge.py").read_text(encoding="utf-8")
+    truths = (ROOT / "tests" / "test_known_truths.py").read_text(encoding="utf-8")
+    assert f"@pytest.mark.pace\ndef {FILTERS}():" in knowledge
+    assert knowledge.count("    assert ruled >= 0.7 * free, (ruled, free)\n") == 1
+    assert re.search(rf"def {FILTERS_TRUTH}\(\):\n(?:    .*\n|\n)*?    {FILTERS}\(\)\n", truths)
+    body = truths.split(f"def {OBSERVER}(", 1)[1].split("\ndef test_", 1)[0]
+    assert (
+        body.count(
+            "    assert view >= hers, "
+            "f\"the observer's world {view:.0f} against the frigate's {hers:.0f}\"\n"
+        )
+        == 1
+        and body.count("    assert view ") == 1
+    )
+
+    def case(name: str, inner: str, classname: str = "tests.test_x") -> str:
+        return f'<testcase classname="{classname}" name="{name}" time="1">{inner}</testcase>'
+
+    def said_of(*cases: str):
+        junit = tmp_path / "junit-pace.xml"
+        junit.write_text(
+            f'<testsuites><testsuite name="pytest" tests="{len(cases)}">{"".join(cases)}'
+            "</testsuite></testsuites>",
+            encoding="utf-8",
+        )
+        return census.pace_summary(junit), _pace_said(junit, tmp_path / "summary.md")
+
+    ratio, view = (
+        f'<failure message="{A_RATIO}">x</failure>',
+        f'<failure message="{A_VIEW}">x</failure>',
+    )
+    floor = f'<failure message="{A_FLOOR}">x</failure>'
+    # the three by their names, one of them as a test in a group is written; a floor beside
+    (cases, floors, bands, other), said = said_of(
+        case(FILTERS, ratio),
+        case("day", ratio, f"tests.test_known_truths.{FILTERS_TRUTH}@test_known_truths.py"),
+        case(OBSERVER, view),
+        case("test_a_floor", floor),
+        case("test_passed", ""),
+    )
+    assert (cases, other) == (5, []) and [n for n, _ in floors] == ["test_a_floor"]
+    assert [n for n, _ in bands] == [FILTERS, FILTERS_TRUTH, OBSERVER]
+    assert said.returncode == 0, said.stdout[-2000:]
+    summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    for text in (said.stdout, summary):
+        assert "1 of 5 missed their floor" in text
+        assert "3 missed a band between two paces measured in the one run" in text
+        assert f"- `{OBSERVER}`: AssertionError: the observer's world 300 against" in text
+        assert "the job is red" not in text
+    # and red: a band's words in a test that is not its own, the other band's words, other
+    # words in a band's test, a floor's comparison of two, and an error or a skip there
+    for name, inner in (
+        ("test_another", ratio),
+        ("test_another", view),
+        (FILTERS, view),
+        (OBSERVER, ratio),
+        (OBSERVER, '<failure message="AssertionError: assert observed.is_observer">x</failure>'),
+        (FILTERS, '<failure message="AssertionError: (1.0, 2.0)\nassert 1.0 == 2.0">x</failure>'),
+        (FILTERS, f'<error message="{A_RATIO}">x</error>'),
+        (FILTERS, f'{ratio}<error message="teardown broke"/>'),
+        (OBSERVER, '<skipped type="pytest.skip" message="why"/>'),
+    ):
+        (cases, floors, bands, other), said = said_of(case(name, inner), case("test_passed", ""))
+        assert (floors, bands) == ([], []) and [n for n, *_ in other][0] == name, (name, inner)
+        assert said.returncode == 1 and "the job is red" in said.stdout, (name, inner)
 
 
 def test_a_pace_run_is_red_for_anything_but_a_missed_floor(tmp_path):

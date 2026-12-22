@@ -2274,28 +2274,67 @@ A_FLOOR_MISSED = re.compile(
 )
 
 
-def pace_summary(junit: Path) -> tuple[int, list[tuple[str, str]], list[tuple[str, str, str]]]:
+# A band missed: the two pace tests that compare two paces measured in the one run, each by
+# its function and its assertion's own words (the lead's ruling of 2026-12-22: floors of
+# their own kind; a band missed there is a miss of pace, said and not red).
+A_BAND_MISSED = {
+    # `assert ruled >= 0.7 * free, (ruled, free)`
+    "the_filters_cost": re.compile(
+        r"AssertionError: \(\d+(?:\.\d+)?, \d+(?:\.\d+)?\)"
+        r"\s+assert \d+(?:\.\d+)? >= \(0\.7 \* \d+(?:\.\d+)?\)"
+    ),
+    # `assert view >= hers, f"the observer's world {view:.0f} against the frigate's {hers:.0f}"`
+    "the_observers_world": re.compile(
+        r"AssertionError: the observer's world \d+ against the frigate's \d+"
+        r"\s+assert \d+(?:\.\d+)? >= \d"
+    ),
+}
+BAND_TESTS = {
+    "test_the_filters_cost_measured_with_three_stations_seated": "the_filters_cost",
+    "test_truth_7_386_the_filters_cost_with_three_stations_seated_is_within_a_fifth": (
+        "the_filters_cost"
+    ),
+    "test_truth_7_334_the_observers_world_costs_no_more_than_the_same_world_with_a_frigate_in_it": (
+        "the_observers_world"
+    ),
+}
+
+
+def _a_pace_missed(name: str, whole: str) -> str:
+    """ "floor", "band" or "" for a failure's message in the pace test `name`."""
+    if A_FLOOR_MISSED.match(whole):
+        return "floor"
+    band = BAND_TESTS.get(name.split("[")[0].split("@")[0])
+    return "band" if band and A_BAND_MISSED[band].match(whole) else ""
+
+
+def pace_summary(
+    junit: Path,
+) -> tuple[int, list[tuple[str, str]], list[tuple[str, str]], list[tuple[str, str, str]]]:
     """(the cases of a pace run's junit file; the floors missed as (test, the failure's
-    first words); whatever else is not a pass as (test, what, its words)). A floor missed
+    first words); the bands missed, the same; whatever else is not a pass as (test, what,
+    its words)). A band missed is the same of one of the two tests that compare two paces
+    measured in the one run, by its own words in its own test. A floor missed
     is a failure, of the test's call, whose words are a floor's (`A_FLOOR_MISSED`) and
     nothing beside it in the case. Anything else that is not a pass is another matter: a
     skip, an expected failure, an error (a fixture, a teardown, an import), and a failure
     in other words, which is a truth the test holds beside its speed and not the machine's
     pace."""
-    cases, floors, other = 0, [], []
+    cases, floors, bands, other = 0, [], [], []
     for case in ET.parse(junit).getroot().iter("testcase"):
         cases += 1
-        name = case.get("name") or ""
+        name = _test_as_said(case)
         said = [c for c in case if c.tag in ("failure", "error", "skipped")]
         for child in said:
             whole = child.get("message") or child.text or ""
             words = " ".join(whole.split())[:300]
-            if child.tag == "failure" and len(said) == 1 and A_FLOOR_MISSED.match(whole.strip()):
-                floors.append((name, words))
+            missed = _a_pace_missed(name, whole.strip()) if child.tag == "failure" else ""
+            if missed and len(said) == 1:
+                (floors if missed == "floor" else bands).append((name, words))
             else:
                 what = {"failure": "failed in other words than a floor's", "error": "an error"}
                 other.append((name, what.get(child.tag, "skipped"), words))
-    return cases, floors, other
+    return cases, floors, bands, other
 
 
 def cmd_pace_summary(args) -> None:
@@ -2308,10 +2347,10 @@ def cmd_pace_summary(args) -> None:
     run in no other job; made result files with a crash, with every test dead at its
     import, and with every test skipped had each left the job green)."""
     junit = Path(args.junit)
-    cases, floors, other = None, [], []
+    cases, floors, bands, other = None, [], [], []
     if junit.is_file():
         try:
-            cases, floors, other = pace_summary(junit)
+            cases, floors, bands, other = pace_summary(junit)
         except ET.ParseError:
             cases = -1
     red = []
@@ -2332,6 +2371,14 @@ def cmd_pace_summary(args) -> None:
             "",
         ]
         lines += [f"- `{name}`: {words}" for name, words in floors]
+        if bands:
+            lines += [
+                "",
+                f"**{len(bands)} missed a band between two paces measured in the one run** "
+                "(a miss of pace too, and nothing waits on it):",
+                "",
+            ]
+            lines += [f"- `{name}`: {words}" for name, words in bands]
     if red:
         lines += [
             "",
