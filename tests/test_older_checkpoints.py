@@ -1,7 +1,8 @@
 """Carried fault 226: a checkpoint another build wrote was trusted, and what its classes had
 gained since was missing on it: the kept saves of before ships carried guns loaded, and the page
-could be told nothing of them. What a ship lacks is given her; the rest is tried on a copy."""
 could be told nothing of them. What a ship lacks is given her."""
+
+
 from __future__ import annotations
 
 from pathlib import Path
