@@ -1425,7 +1425,7 @@ class World:
                 actor=actor,
                 subject=subject,
                 data=data or {},
-                station=actor.startswith("the ") and self.is_station(actor),
+                station=str(actor).startswith("the ") and self.is_station(actor),
             )
         )
         if self._acts_frames:

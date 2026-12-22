@@ -268,4 +268,5 @@ Rows no truth holds, the reader's plants: a note's own "whose" (an older save's 
 - Lint and format, the whole tree: clean.
 - Fast and slow tests of what changed and of its direct consumers, 607 passed and 1 expected failure: `test_replies_placed`, `replay`, `checkpoint`, `between_hulls`, `aboard_another`, `visitor_name`, `boarding_checkpoint`, `extra_stores`, `rollup`, `agents`, `officer`, `people`, `door_follows`, `company_moved`, `captive`, `conftest_lists`, `console`, `director`, `server`.
 - Known truths 50, 7.384, 7.392, 7.458, 7.605, 7.606 and 7.607: 74 passed.
+- The push check on 7a661187 failed on one test I had not run, `test_date_and_war`'s pilot's news: it gives `World.record` a dict where the actor goes, and the new `Event.station` asked it for its first words. The code takes it again as it did; the test is as it was. For an actor that is text the line does what it did, so of the list above only the tests that read `Event.station` were run again.
 - Left out: both tiers whole, every other slow test, and the owner's save, which is the lead's to read.
