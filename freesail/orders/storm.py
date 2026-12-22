@@ -749,11 +749,17 @@ def holds_her_to(ship: Ship) -> set[str]:
     bears_her_off`). Her sails forward of those may come in: lying a-try in 36 kn with both her
     lateens left on her the polacre ran 126 degrees off at eight knots; with her fore lateen in and
     her mizen lateen kept she lies 67 degrees off with a knot of sternway (the reader of nudge
-    303's mends, its first finding)."""
+    303's mends, its first finding). With no such sail set it is the aftermost she has but her head
+    sails: the tartane hove to in 35 kn with her mizen in lies by her topsail aback against her
+    great lateen, and a reef of that lateen ended it."""
     from freesail.evolutions.scripts import bears_her_off  # local import to avoid a cycle
 
     up = [sl for sl in ship.sails.values() if sl.is_set and sl.cls not in ("square", "studding")]
-    return lies_by(ship) | {sl.id for sl in up if not bears_her_off(ship, sl)}
+    holding = [sl for sl in up if not bears_her_off(ship, sl)]
+    if not holding:
+        heads = set(ship.groups.get("headsails") or [])
+        holding = sorted((sl for sl in up if sl.id not in heads), key=lambda sl: sl.x_m)[:1]
+    return lies_by(ship) | {sl.id for sl in holding}
 
 
 def her_last_forward(ship: Ship, staying: list[Sail]) -> set[str]:

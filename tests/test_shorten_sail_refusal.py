@@ -549,6 +549,29 @@ def test_a_fore_and_after_hove_to_is_not_led_out_of_it(name):
     assert "hove_to" in world.ship.extra and world.ship.sails["main.sail"].is_set
 
 
+@pytest.mark.parametrize("name", ["tartane", "coastguard-tartane"])
+def test_a_tartane_told_to_heave_to_in_the_gale_lies_to_and_is_not_led_out_of_it(name):
+    """The tartanes led by `reduce sail` till it is refused, her mizen the first in, then told to
+    heave to: she lies to by her topsail aback, and with no mizen it is her great lateen that holds
+    her head up. The refusal says so and names no reef of it, which ended her heave-to when it was
+    named. Before her mizen came in first she never lay to there at all: 44 to 53 degrees off, going
+    astern."""
+    world = _under_plain_sail(ROOT / "data" / "ships" / f"{name}.yaml")
+    _blow(world, 35.0)
+    for _ in range(10):
+        if world.submit("reduce sail").kind == "order.rejected":
+            break
+        world.run(400)
+    assert world.submit("heave to").kind != "order.rejected"
+    world.run(900)
+    assert "hove_to" in world.ship.extra
+    end = _led_to_the_end(world)
+    assert end.endswith("; she lies to by the topsail, and the mainsail holds her head up."), end
+    world.run(600)
+    off, way = _off_and_way(world)
+    assert "hove_to" in world.ship.extra and off < 80.0 and abs(way) < 2.0, (off, way)
+
+
 def test_coming_to_her_lateens_are_left_her():
     """The same, given before she lies to: the heave-to in hand waits for her main topsail's reefs,
     and `reduce sail` takes in nothing of what she is about to lie by, her loaded jib with it, and
