@@ -7,7 +7,7 @@
 format: 1
 built: '2026-12-22'
 tool: tools/build_charts.py
-build_hash: 98c0329593d6f5ed
+build_hash: 0de608a5f95defbe
 levels:
   '0':
     cell_sec: 150.0
@@ -301,14 +301,14 @@ regions:
         south_sec: 176736
         west_sec: -16704
         min_depth_m: 72.5
-        bytes: 154696
-        sha256: 99f7da3d526a41e2f0c6b93619d024718707514cd7af78f9a40f0fc3c26cf3f6
+        bytes: 154539
+        sha256: 8e08be32985fc6a81581dc9c3a95d2ef9d787f1d950977180afc891228dbc63a
       - name: 176736_-15168
         south_sec: 176736
         west_sec: -15168
         min_depth_m: 71.6
-        bytes: 158980
-        sha256: 714f0585b22ddcaa95c9232ea565b40b1945c7c66cbd50acb64c38c070d6b050
+        bytes: 158854
+        sha256: 80feda0b139ebfaa4b31b496d8355cb0cf3327c34d17459a7a7ce86ebb522062
       - name: 176736_-13632
         south_sec: 176736
         west_sec: -13632
@@ -337,14 +337,14 @@ regions:
         south_sec: 178272
         west_sec: -22848
         min_depth_m: -3.6
-        bytes: 132905
-        sha256: 020350cc51c6426489c223a1e5bfc59cdfe1a9a0a3499105fd45273f885db3bb
+        bytes: 132931
+        sha256: c3ba525b9986e0980486b85622c784dd234a2856132cea135d233cff5494b427
       - name: 178272_-21312
         south_sec: 178272
         west_sec: -21312
         min_depth_m: 34.4
-        bytes: 105339
-        sha256: f574c0db848e4e3719716ade502c32f5eec579ca540ef05430e2e55f1d700654
+        bytes: 104712
+        sha256: 0335ee5e68ace095f13b9aca14c179e03b9f9d43c681c43bd4b877839df4a760
       - name: 178272_-19776
         south_sec: 178272
         west_sec: -19776
@@ -361,14 +361,14 @@ regions:
         south_sec: 178272
         west_sec: -16704
         min_depth_m: 68.1
-        bytes: 129725
-        sha256: 90fd9caca295a59d1370740a7e239c76761e2963e25fe2b5bdddb4a567dc80af
+        bytes: 136219
+        sha256: c429490009b017a06e3700679c5febd673f1637e0fc52cc41747d4387cc83347
       - name: 178272_-15168
         south_sec: 178272
         west_sec: -15168
         min_depth_m: 65.5
-        bytes: 153948
-        sha256: 262d25b1351b6be7615f818db5988ae7af3309b898ec303b5865793c10184451
+        bytes: 150928
+        sha256: 33519d653ce486f1edc4459685bb6829b18d4ebc64d6e49be3595ba288e20c94
       - name: 178272_-13632
         south_sec: 178272
         west_sec: -13632
@@ -397,14 +397,14 @@ regions:
         south_sec: 179808
         west_sec: -22848
         min_depth_m: -4.4
-        bytes: 171974
-        sha256: 35714851cab2e76c6b95c08cc6af7eb32024bcdfeafdf7ce7d396c151a9e678a
+        bytes: 170843
+        sha256: e3a53dd13bea7c551b7d46330db8f52cd402eebfdf5420d66c633ccc9530fd56
       - name: 179808_-21312
         south_sec: 179808
         west_sec: -21312
         min_depth_m: -3.0
-        bytes: 183924
-        sha256: 16a5f4f89b0e1e2262bed05dd2f71413f256255dc46db7b0a1982f622c65e511
+        bytes: 182491
+        sha256: 74278ad99ad7080ffbf4c05600629d4f31f6cb6d6f3fe1a5866ab72da2531d2a
       - name: 179808_-19776
         south_sec: 179808
         west_sec: -19776
@@ -421,14 +421,14 @@ regions:
         south_sec: 179808
         west_sec: -16704
         min_depth_m: -3.6
-        bytes: 143304
-        sha256: f660d75b3da4bd72c56906ae8fc9c44344fe743a063cacc43268ece3e56408a4
+        bytes: 142541
+        sha256: a4ce78669271338300d11a89bba4847608921c5ef28f7997524c8d05450dc8c3
       - name: 179808_-15168
         south_sec: 179808
         west_sec: -15168
         min_depth_m: -9.6
-        bytes: 177646
-        sha256: 280e56994f61eb7af566b685107ae451dc6109afcef7a356627a84e32902db1c
+        bytes: 179087
+        sha256: 96a29845c2e948a3154762d9a95fcdd2dd959865bcab593990935bf84a050c1e
       - name: 179808_-13632
         south_sec: 179808
         west_sec: -13632
@@ -1208,16 +1208,6 @@ regions:
         note: tower, unmoved
       patches: 3
       ways: 6
-    - file: overrides/channel-west/rocks-under-lights.yaml
-      sheet: 'no period sheet read: the rocks are the pilots'' words and the lights'' own places'
-      source: White 1835, 'Coast of England', pp. 17 and 27; Imray 1874, pp. 77 and 101; Trinity House,
-        'Eddystone Lighthouse' and 'Longships Lighthouse'
-      units: metres
-      datum: 'the chart''s own: the heights are given over it, and no sounding is taken'
-      datum_above_chart_datum_m: 0.0
-      datum_above_sure: JUDGEMENT
-      control_points: null
-      patches: 2
     - file: overrides/channel-west/roscoff.yaml
       sheet: Bellin 1764, 'Carte de l'entrée des rivières de Morlaix, de St Paul de Léon, et Isle de Bas',
         Petit Atlas Maritime t. V no. 51 (David Rumsey 6903.538, Internet Archive dr_carte-de-ientree-des-rivieres-de-morlaix-de-st-paul-de-leon-et-isle-de-ba-6903538),
@@ -1383,9 +1373,9 @@ regions:
           figures:
             '2':
               cells: 17280000
-              held: 3392665
+              held: 3392657
               intertidal: 83104
-              at_floor: 25284
+              at_floor: 25276
               highest_m: 618.9
             works: []
         falmouth:
@@ -1964,9 +1954,9 @@ regions:
         - name: 179808_-16704
           south_sec: 179808
           west_sec: -16704
-          held: 18368
-          bytes: 27876
-          sha256: fa171c47fb14bdde2c7277cdb3d41c25336cf208af6695e5d16d6e93bff3abcd
+          held: 18366
+          bytes: 27864
+          sha256: 68d73bb189568b3af2dd8c3034e3ccbf8a33f36a4c4db499e32541751d698a08
         - name: 179808_-18240
           south_sec: 179808
           west_sec: -18240
@@ -1982,9 +1972,9 @@ regions:
         - name: 179808_-21312
           south_sec: 179808
           west_sec: -21312
-          held: 36844
-          bytes: 49708
-          sha256: 891c81008e31a4c3aa6502ab1ebd7b9a712c87b3544006ccff75220aaad89191
+          held: 36838
+          bytes: 49692
+          sha256: 5770f8fd465b2b6ba0059a959cdc5b18889a6bc71b731d32d7494d7c36a7f5d7
         - name: 179808_-22848
           south_sec: 179808
           west_sec: -22848

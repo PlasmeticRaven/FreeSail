@@ -212,16 +212,19 @@ DANGER_KINDS = frozenset({"rock", "ledge", "drying"})
 # as she takes a rock that stands above the water (`Feature.is_ground`), the pilot and the
 # captain's chart as a danger on the line; the lookout sees it as the land it is and calls
 # it by its name. An island the grid holds (Belle Isle, its `extent_m` the isle's size) is
-# the tiles' ground and the feature's mark alone, as before.
+# the tiles' ground and the feature's mark alone, as before. And a light whose rock the grid lacks
+# (package 147, step 2b-ii: the Eddystone and the Longships, which a ship sailed through): the
+# feature is the tower and the rock under it, seen as the light it is.
 ISLAND_KIND = "island"
+GRID_LACKS_KINDS = frozenset({ISLAND_KIND, "light"})
 
 
 # The kinds whose `bottom:` is a note of the ground (`Chart.bottom_near`; the road since
 # package 94).
 BOTTOM_NOTE_KINDS = frozenset({"bottom", "anchorage", "road"})
 
-_GROUND_SEARCH_KINDS = DANGER_KINDS | {ISLAND_KIND}
-_HAZARD_SEARCH_KINDS = HAZARD_KINDS | {ISLAND_KIND}
+_GROUND_SEARCH_KINDS = DANGER_KINDS | GRID_LACKS_KINDS
+_HAZARD_SEARCH_KINDS = HAZARD_KINDS | GRID_LACKS_KINDS
 
 
 # How far either side of a shoal ahead the pilot looks for the deeper water (package 45c;
@@ -337,7 +340,7 @@ class Feature:
     # see it) and whether there is water over it for the keel (the aground test). None: a
     # rock or ledge taken as awash at the datum, a bank as nothing.
     dries_m: float | None = None
-    # An island the grid lacks (package 94, `ISLAND_KIND`): its ground is the feature's
+    # An island, or a light's rock, the grid lacks (`GRID_LACKS_KINDS`): its ground is the feature's
     grid_lacks: bool = False
     also: tuple[str, ...] = ()  # other names it goes by, for the orders alone
 
@@ -348,22 +351,26 @@ class Feature:
     @property
     def is_ground(self) -> bool:
         """Whether the keel can touch it by the feature itself: a danger (a rock, a ledge,
-        a drying rock), or an island the grid lacks (package 94)."""
-        return self.kind in DANGER_KINDS or (self.kind == ISLAND_KIND and self.grid_lacks)
+        a drying rock), or an island or a light's rock the grid lacks (package 94)."""
+        return self.kind in DANGER_KINDS or self._lacked
 
     @property
     def is_hazard(self) -> bool:
         """Whether the pilot and the captain's chart name it on the line: the hazards'
-        kinds (`HAZARD_KINDS`), and an island the grid lacks (package 94)."""
-        return self.kind in HAZARD_KINDS or (self.kind == ISLAND_KIND and self.grid_lacks)
+        kinds (`HAZARD_KINDS`), and an island or a light's rock the grid lacks (package 94)."""
+        return self.kind in HAZARD_KINDS or self._lacked
+
+    @property
+    def _lacked(self) -> bool:
+        return self.grid_lacks and self.kind in GRID_LACKS_KINDS
 
     def head_above_datum_m(self) -> float | None:
         """A danger's head above the datum: `dries_m` (the pilot's figure for the water
         over it at low water, or how far it dries), else its height above the water for
         a rock that stands above it, else the datum itself for a rock or a ledge the pilot
-        gives no figure for; an island the grid lacks by its height, as a rock that stands
-        (package 94); None for a kind that is no danger."""
-        if self.kind == ISLAND_KIND and self.grid_lacks:
+        gives no figure for; an island or a light's rock the grid lacks by its height, as a
+        rock that stands (package 94); None for a kind that is no danger."""
+        if self._lacked:
             return self.height
         if self.kind not in DANGER_KINDS:
             return None

@@ -18,7 +18,9 @@ passed.
   joined to the chart's own land; water shut in taken; a shore's high ground and no lower.
 - 7-1016: the channel of Bas sailed through from west to east by its marks, under sail: a lugger, a
   brig, a frigate and a 74 at the top of a neap and of a spring; and at low tide no passing at all.
-- 7-1087: every islet, headland and castle that its source has above the tide has ground there.
+- 7-1087: every islet, headland and castle that its source has above the tide has ground there; the
+  Eddystone and the Longships stop a ship (7-1087b), and put no trader bound for Plymouth out of
+  her way (7-1087c).
 """
 
 from __future__ import annotations
@@ -620,3 +622,41 @@ def test_truth_7_1087_what_stands_above_the_tide_has_its_ground(cw):
         "g-drowned:beniguet",
         f"g-drowned:{castle.id}",
     ]
+
+
+@pytest.mark.parametrize("light, lies_deep_m", [("eddystone", 10.0), ("longships-light", 10.0)])
+def test_truth_7_1087b_a_ship_strikes_the_rock_under_a_light(cw, light, lies_deep_m):
+    """The two rocks neither the sea bed's grid nor the land model has: the tiles read ten metres
+    and more at the light, and the keel touches there at the top of the highest tide, and a cable
+    off, and not three cables off. (A ship sailed through either tower till this step.)"""
+    from freesail.world.geo import destination
+
+    f = cw.features[light]
+    assert cw.depth_at(f.position) >= lies_deep_m
+    for off, strikes in ((0.0, True), (90.0, True), (560.0, False)):
+        here = destination(f.position, 135.0, off)
+        got = cw.danger_under(here, 0.0, 30.0, 2.0, tide_m=6.0)
+        assert (got is not None) == strikes, (off, got)
+
+
+def test_truth_7_1087c_no_ship_for_plymouth_goes_round_by_the_lizard_for_the_eddystones_sake(cw):
+    """The Eddystone given as land in the grid, as it was first mended, stood 1.4 miles from
+    Plymouth's mark in from the sea, within the planner's offing of three: ships from Brest, Morlaix
+    and the west went round by the Lizard's track, 12 to 27 miles about. As a light's rock it is a
+    danger, given its berth of a mile, and the way from the Iroise is the straight one."""
+    from freesail.world.brains import _plan_of_legs
+    from freesail.world.captains import Planner, read_intent
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.ports import load_port, port_files
+
+    ports = {i: load_port(port_files()[i], cw) for i in ("brest", "plymouth")}
+    found = SimpleNamespace(
+        ports=ports,
+        find=lambda t: next((p for p in ports.values() if str(t).lower() == p.name.lower()), None),
+    )
+    world = SimpleNamespace(chart=cw, dealings=found, ports=found)
+    start = ports["brest"].anchorage.position
+    legs = Planner(world).legs_for(read_intent(world, "bound for Plymouth"), start, "brest")
+    way = [start] + [leg[1] for leg in _plan_of_legs(legs) if isinstance(leg[1], Position)]
+    miles = sum(bearing_and_distance(a, b)[1] for a, b in zip(way, way[1:], strict=False)) / 1852
+    assert 170.0 < miles < 184.0, miles  # 178.5 by the straight way; 190.3 by the Lizard

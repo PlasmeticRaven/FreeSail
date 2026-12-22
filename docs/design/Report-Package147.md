@@ -4869,13 +4869,19 @@ not**, and every one now has its ground:
 | Béniguet | open water: the mark stands **6 km** off, by Quéménès | 56, the island at its own place; the mark is left (below) |
 | the Bec de la Chèvre | under the tide | 147 |
 | the castle of the Taureau, Morlaix | 3.6 m | a patch of land on its rock, a hundred metres square, 12 m (JUDGEMENT), the model having none |
-| **the Eddystone** | 10 m of water, and no rock under the tower | a patch of land under the light, 120 m by 90, a metre over the highest tide (JUDGEMENT) |
-| **the Longships** | 11 m of water, the same | a patch of land, 270 m by 100, 12 m (JUDGEMENT) |
+| **the Eddystone** | 10 m of water, and no rock under the tower | the light's own feature is ground to a keel for a hundred metres about it (JUDGEMENT) |
+| **the Longships** | 11 m of water, the same | the same, for two hundred metres (JUDGEMENT) |
 
 - All but the Taureau and the two lights are the land model's own ground, found by the tool that found the drowned
   castles (`data/charts/ground/channel-west.yaml`). It now takes an islet outside every harbour too, in the region's coarser cells.
 - The last two had stood on the audit's known list since package 32: "a ship may sail through the lighthouse". The model
-  has neither, so each is a patch (`overrides/channel-west/rocks-under-lights.yaml`), and their two lines leave the list.
+  has neither. The features already had a way to say so of an islet, `grid_lacks: true` (package 94), and a light may say
+  it now of the rock it stands on: the keel strikes it, the lookout calls it close ahead by its name, and a course
+  shaped by it says how near it passes. Their two lines leave the list (truth 7-1087b).
+- *Tried first and taken out:* a patch of land under each light. It stopped a ship as well, but to the planner land is land:
+  the Eddystone lies 1.4 miles from Plymouth's own mark in from the sea, inside the three miles it keeps from a shore, and
+  it sent every ship from Brest, Morlaix and the west round by the Lizard, 12 to 27 miles about. No test saw it; my table
+  of 88 passages did. Truth 7-1087c holds the way from Brest to Plymouth now, and fails with the patch in.
 - **Béniguet's mark is not moved, and why.** Faden's "southernmost of the isles" is the isle that bears the name today,
   and the mark stands 6 km from it. I moved it and sailed the pinned days: gate 5c's merchant then fixes by it on
   another line, passes the mark of the Iroise at 1.5 miles by her account where the scenario's book wants less, and
@@ -4937,11 +4943,18 @@ Beside 3b0bed66's (8f17ec4b's are the same), on the trunk at 32f328a6 merged, wh
 | day | lines, 3b0bed66 → now | what moves |
 |---|---|---|
 | gate 5b's passage, gate 5c's merchant, gate 6a, truth 78's fake captain | 756, 3,155, 2,102, 3,167: the same | nothing, to the last line |
-| gate 5c's cruise | 2,190 → 2,191 | one line in, at 13560: "The land on the starboard bow, bearing WSW, distant three miles", which is the Eddystone's rock. One line's words, at 102600: the *Palinure* is put on the sea "bound for the Start" and no longer "(her plan crosses the land on the leg to the Start)". Every other line is the same, and her end the same to the bit. Digest 77f9249d4b9eb690 → 6fb19bbc333bae69 |
+| gate 5c's cruise | 2,190: the same | one line's words, at 11035: "Shaped a course for 48° 30' N, 5° 30' W: SSW by account, 119 miles; **the line passes the Eddystone within eight cables**." Every other line is the same, and her end the same to the bit. Digest 77f9249d4b9eb690 → a2dd44d33a5d441a |
 
-*Why the words on the Palinure change:* the guard walks a line in steps set by how far the nearest land lies. The
-Eddystone is land now, so the steps fall otherwise, and the last of them no longer touches the Start's own shore, 207 m
-from the point she is bound for, where the guard leaves off at 185. Her way is the same.
+**The passages, for carried fault 170.** Eighty-eight between eight western ports and two places at the edges, planned before
+the headland search came and with it, on this chart: 32 refused both times, the same ones, and no plan changed but
+two refused ones, which no longer lay one mark three times. The search opens none of them.
+
+**Package 134's own cases on this chart.** The fifth, the frigate off the Lizard bound among the rocks of Béniguet, passes: one mark
+and a way off the land. Two of the others were written with the marks of the chart before this one, and are
+re-recorded, old beside new, in `tests/test_captains.py`. Off the Penmarks the search no longer went to and fro, the isle
+of Sein being land, so a place that still does stands for what that case is about, found with the old search itself on
+this chart; the first place is kept beside it. The way to Morlaix has its second mark by St Matthew's. With the old
+search put back, three of the five fail.
 
 The shipped days with the world's business in them, and truth 7-923's trials, are being sailed again as this is written;
 their table follows here.
@@ -4963,8 +4976,8 @@ marks above.
 
 | truth, what is counted | trunk | 3b0bed66 | now |
 |---|---|---|---|
-| 7-969, the bytes of the coarse layer | 4,106,681 | 4,123,029 | 4,123,687 |
-| 7-969, its land cells held | 3,374,741 | 3,392,353 | 3,392,665 |
+| 7-969, the bytes of the coarse layer | 4,106,681 | 4,123,029 | 4,123,659 |
+| 7-969, its land cells held | 3,374,741 | 3,392,353 | 3,392,657 |
 | 7-970, the bytes of the ports' layer | 2,206,067 | 2,247,375 | 2,248,461 |
 | 7-970 and 7-974, falmouth's samples held | 652,844 | 656,719 | the same |
 | 7-970 and 7-974, plymouth's samples held | 227,700 | 234,234 | the same |
@@ -4993,7 +5006,7 @@ so every ring's count grew, Cartagena's four with nothing else of theirs moved.
 | ile-longue-base | not there | area 739 at 25.325; ring 4,778 at 31.639; without it 27.045 | the same |
 | bloscon-terminal | area 63 at 17.34; ring 518 at 22.646; without it 17.354 | area 209 at 17.789; ring 6,222 at 25.197; without it 18.208 | area 209 at 17.789; ring 6,242 at 25.172; without it 18.208 |
 
-**7-977, the heights' tiles** (samples held and their mean, metres): 60 of 81 have moved since the trunk, 14 of them in this hash. It is a
+**7-977, the heights' tiles** (samples held and their mean, metres): 60 of 81 have moved since the trunk, 13 of them in this hash. It is a
 tripwire for a rebuild and no pin, by its own words.
 
 | tile | trunk | 3b0bed66 | now |
@@ -5045,10 +5058,10 @@ tripwire for a rebuild and no pin, by its own words.
 | 2/178272_-24384 | 44 at 16.02 | 105 at 14.01 | the same |
 | 2/179808_-13632 | 39,182 at 98.77 | 39,595 at 97.88 | the same |
 | 2/179808_-15168 | 46,250 at 72.92 | 46,604 at 72.48 | the same |
-| 2/179808_-16704 | 18,263 at 81.57 | 18,351 at 81.24 | 18,368 at 81.18 |
+| 2/179808_-16704 | 18,263 at 81.57 | 18,351 at 81.24 | 18,366 at 81.19 |
 | 2/179808_-18240 | 79,732 at 79.21 | 80,079 at 78.94 | the same |
 | 2/179808_-19776 | 141,197 at 87.93 | 141,727 at 87.66 | 141,740 at 87.65 |
-| 2/179808_-21312 | 36,604 at 120.9 | 36,838 at 120.23 | 36,844 at 120.21 |
+| 2/179808_-21312 | 36,604 at 120.9 | 36,838 at 120.23 | the same |
 | 2/179808_-22848 | 701 at 20.02 | 854 at 18.63 | the same |
 | 2/179808_-24384 | 134 at 17.14 | 194 at 16.77 | the same |
 | 2/181344_-12096 | 64,799 at 104.75 | 65,116 at 104.28 | the same |

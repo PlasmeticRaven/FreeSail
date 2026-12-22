@@ -1459,10 +1459,10 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
     spec = manifest["regions"][CW]["heights"]
     piece = spec["pieces"][CW]
     assert piece["layers"] == ["2"] and piece["box"] == CW_BOUNDS
-    # 4,123,687 bytes since package 147's step 2b-ii (rivers cut, made ground back to water);
+    # 4,123,659 bytes since package 147's step 2b-ii (rivers cut, made ground back to water);
     # 4,123,471 since step 4 (the fill raised: more low land above the tide), 4,106,676 since
     # 2b-i's seam mend, 4,106,681 before
-    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_123_687
+    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_123_659
     layer = [x for x in cw.heights if x.key == "2"][0]
     top = bh.highest_tide_grid(CW_BOUNDS)
     n = HEIGHT_TILE_CELLS
@@ -1485,9 +1485,9 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
         assert (want == got).all(), (t["name"], int((want != got).sum()))
         held += int(got.sum())
         above += int(want.sum())
-    # 3,392,665 since package 147's step 2b-ii; 3,392,903 since step 4 (the fill raised: more
+    # 3,392,657 since package 147's step 2b-ii; 3,392,903 since step 4 (the fill raised: more
     # low land above the tide), 3,374,741 before
-    assert held == above == piece["figures"]["2"]["held"] == 3_392_665
+    assert held == above == piece["figures"]["2"]["held"] == 3_392_657
 
 
 def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at_one_second(
@@ -1968,10 +1968,10 @@ TILES_BY_VALUE = {
     "2/178272_-24384": (105, 14.01),
     "2/179808_-13632": (39595, 97.88),
     "2/179808_-15168": (46604, 72.48),
-    "2/179808_-16704": (18368, 81.18),
+    "2/179808_-16704": (18366, 81.19),
     "2/179808_-18240": (80079, 78.94),
     "2/179808_-19776": (141740, 87.65),
-    "2/179808_-21312": (36844, 120.21),
+    "2/179808_-21312": (36838, 120.23),
     "2/179808_-22848": (854, 18.63),
     "2/179808_-24384": (194, 16.77),
     "2/181344_-12096": (65116, 104.28),
