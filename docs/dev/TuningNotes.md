@@ -44920,7 +44920,7 @@ Left as it was: the order's first line, "All hands, bring ship to anchor! Stand 
 - **`_RIG_WORDS`** in `freesail/world/lookout.py`: "xebec", as "polacre" (nudge 177). The rules-based captain chasing a sail made out a xebec now orders `chase the xebec` (old: `give chase`, the nearest stranger).
 
 ### What a dragging ship is told to do is done at once (carried fault 185, nudges 309 and 313; truth 7-1023, 2026-12-22)
-`veer cable`, `let go the small bower` and `back the anchor`, which the game names to a ship whose anchor drags (`core.world._dragging_advice`), are begun at once while she comes to an anchor and drags, with their party out of the hands at the anchor, and are not belayed by the coming-to's end (`DRAGGING_ORDERS`, `ANCHOR_WORK_KEPT`, `_AnchorScript.goes_on_beside`; `Runner._beside`, heeded by `_in_the_way` and `_take_hands`). Old: each waited behind the coming-to for some fifteen minutes, she driving, and was belayed as it ended. Given while she comes to and does not drag, each still waits its turn, and is then done (old: belayed).
+`veer cable`, `let go the small bower` and `back the anchor`, which the game names to a ship whose anchor drags (`core.world._dragging_advice`), are begun at once while she comes to an anchor and drags, with their party out of the hands at the anchor, and are not belayed by the coming-to's end while she drags (`DRAGGING_ORDERS`, `_AnchorScript.goes_on_beside`; `Runner._beside`, heeded by `_in_the_way` and `_take_hands`). Old: each waited behind the coming-to for some fifteen minutes, she driving, and was belayed as it ended. Given while she comes to and does not drag, each still waits its turn and is belayed in words, as it always was (the next section).
 
 Groix road, 30 knots, seed 7, each given at the second she is told; metres the best bower came home in two hours. "Left alone" is also what every order came to before:
 
@@ -44944,6 +44944,20 @@ Groix road, 30 knots, seed 7, each given at the second she is told; metres the b
 \* Still coming home at the end of the two hours. Every sail is furled at the end of every one. A ship with no stream anchor is not told to back with it, and is refused if she is ordered to.
 
 With none of the three given nothing moves: 21 ships in 12 and 30 knots, 3,000 seconds of coming to an anchor each, the same at every second in place, head, way, sails, anchors, hands and lines, 20 of the 42 roads dragging. No shipped book, scenario, standing order or captain gives any of the three. No pin moves.
+
+### The dragging orders are kept while she drags, and never as she gets under way (nudge 322, 2026-12-22)
+209134a6 put the three orders in `ANCHOR_WORK_KEPT`, which getting under way reads as well as coming to an anchor. So a `let go the small bower` given a minute after `get under way` was kept through it, and the anchor was let go in the second she was under way, her sails set. Now that set holds its five again, and the three are kept at one place alone: the end of her coming to an anchor, while an anchor drags (`_belay_held_work`'s `drags`). **Getting under way belays them in words, as it did before 209134a6.** Groix road, seed 7, `let go the small bower` a minute after `get under way`:
+
+| Ship | Before 209134a6, and now | At 209134a6 |
+|---|---|---|
+| The 36-gun frigate, 30 kn, dragging | belayed at 1,305 s "she is getting under way"; under way at 2,208 s | let go as she is under way, five sails set; drags |
+| The King's xebec, the same | belayed at 1,437 s; under way at 2,252 s | the same, three sails set |
+| The topsail schooner, the same | belayed at 1,264 s; under way at 2,194 s | the same, three sails set |
+| The frigate, 12 kn, not dragging | belayed at 1,008 s; under way at 1,590 s | let go as she is under way, five sails set |
+
+- **Coming to an anchor and not dragging,** each of the three waits its turn and is belayed in words (209134a6: kept to the end). `let go the anchor` given early is belayed as she rounds to (209134a6: failed at the end, "the best bower is down already"); `veer cable` given while her cable runs out is belayed as she has come to (209134a6: done then).
+- **Coming to an anchor and dragging:** no change from the section above. A second of the three that waits behind the first is kept, and done after it.
+- `test_an_order_to_veer_given_as_she_comes_to_and_does_not_drag_is_done_when_she_has` is gone, and `test_a_ship_that_does_not_drag_is_not_kept_the_orders_of_one_that_does` holds the opposite, as the lead rules.
 
 ## Package 90, the polacre (2026-12-10)
 Her module, `tools/ships/polacre.py`, writes `data/ships/polacre.yaml` (the trader *San Antonio*, sixteen) and `data/ships/polacre-of-war.yaml` (*Angel de la Guarda*, seventy-one), one hull and one rig in two files (Pol-D; her report, `docs/design/Report-Package90-Polacre.md`). Every figure below is measured on her files at seed 7, by the wind on the starboard tack under plain sail, all hands called, unless it says otherwise. Every other ship file stays byte for byte (`python tools/gen_ships.py` into scratch, `cmp`).

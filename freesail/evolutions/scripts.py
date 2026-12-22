@@ -11549,8 +11549,10 @@ class _AnchorScript(Script):
         (`Runner._in_the_way`, asked of work that waits): an order the game names to a ship whose
         anchor drags (`DRAGGING_ORDERS`), beside her coming to an anchor, while she drags
         (carried fault 185)."""
-        if mine not in DRAGGING_ORDERS or other.evo.id != "come_to_anchor":
-            return False
+        return mine in DRAGGING_ORDERS and other.evo.id == "come_to_anchor" and self._drags()
+
+    def _drags(self) -> bool:
+        """Whether an anchor she has down drags, by the last that was said of it."""
         return any(a.dragging for a in self.tackle.down())
 
     def _no_tackle(self) -> str | None:
@@ -11682,19 +11684,17 @@ class _AnchorScript(Script):
 # boat work as her errand is, and goes when the hands are free (fault 81, the trunk's note at
 # b37b133a: given while she came to, it was told "Not hands enough on deck to veer the boat
 # astern" and was then gone as she brought up, with no word; the owner's "ghosted boat" again).
+ANCHOR_WORK_KEPT = frozenset(
+    {"send_boat", "weigh_anchor", "unmoor", "veer_boat_astern", "hoist_in_boat"}
+)
 # The orders the game names to a ship whose anchor drags (`core.world._dragging_advice`: "veer more
-# cable; let go the small bower, or back her with the stream"): begun at once while she drags,
-# beside the coming to an anchor and by its hands (`_AnchorScript.goes_on_beside`), and never
-# belayed by its end (carried fault 185: each waited behind it a quarter of an hour, she driving,
-# and was then dropped).
+# cable; let go the small bower, or back her with the stream"). While she drags each is begun at
+# once beside the coming to an anchor and by its hands (`_AnchorScript.goes_on_beside`), and one
+# that waits behind another of them is not belayed as the coming-to ends (carried fault 185: each
+# waited behind it a quarter of an hour, she driving, and was then dropped). While she does not
+# drag, and as she gets under way, they are belayed in words with the rest (the lead's nudge 322:
+# kept then too, she let an anchor go in the second she was under way, her sails set).
 DRAGGING_ORDERS = frozenset({"veer_cable", "let_go_anchor", "back_anchor"})
-ANCHOR_WORK_KEPT = DRAGGING_ORDERS | {
-    "send_boat",
-    "weigh_anchor",
-    "unmoor",
-    "veer_boat_astern",
-    "hoist_in_boat",
-}
 # The work a post's leaving held (`Runner._hold`, the lead's ruling 11 of 2026-11-13) that coming to
 # anchor or getting under way does not do away with, by its subject's class: the ship's own work
 # (battening down, the cable, the kedge, the small arms) and her repairs (a spar cut away, fished
@@ -11717,7 +11717,9 @@ def coming_to_anchor(ship: Ship) -> bool:
     )
 
 
-def _belay_held_work(ship: Ship, why: str = "she has come to her anchor") -> None:
+def _belay_held_work(
+    ship: Ship, why: str = "she has come to her anchor", drags: bool = False
+) -> None:
     """The sail work the manoeuvre belayed, or that waited its turn for hands while all
     hands were at the anchor, is not taken up at anchor (the runner resumes a manoeuvre's
     belayed work when all hands are done, decision 25; a sail half set when she came to
@@ -11740,7 +11742,8 @@ def _belay_held_work(ship: Ship, why: str = "she has come to her anchor") -> Non
     bracing the fore yard, bracing the fore topsail yard and 14 more: she has come to her
     anchor."): work told it waited for hands, or held to be taken up again, was otherwise gone
     with no word (fault 81, the trunk's note at b37b133a: never an accepted order dropped
-    unsaid)."""
+    unsaid). `drags` is the coming-to's own, she having come to an anchor that drags: what the
+    game names to such a ship is kept too (`DRAGGING_ORDERS`)."""
     from freesail.evolutions.runner import HELD_BY_POST, MAX_WORK_NAMED
     from freesail.orders.errors import join_names
 
@@ -11748,9 +11751,11 @@ def _belay_held_work(ship: Ship, why: str = "she has come to her anchor") -> Non
     if runner is None or not hasattr(runner, "belay"):
         return
 
+    anchor_work = ANCHOR_WORK_KEPT | DRAGGING_ORDERS if drags else ANCHOR_WORK_KEPT
+
     def kept(i: Any) -> bool:
         evo = getattr(i, "evo", None)
-        if getattr(evo, "id", "") in ANCHOR_WORK_KEPT:
+        if getattr(evo, "id", "") in anchor_work:
             return True
         if getattr(i, "paused", False) and getattr(i, "held_for", None) == HELD_BY_POST:
             cls = str((getattr(evo, "applies_to", None) or {}).get("class"))
@@ -12463,7 +12468,7 @@ class ComeToAnchorScript(_AnchorScript):
                         and not sl.wrecked
                     ):
                         sl.state = SailState.FURLED
-                _belay_held_work(ship)
+                _belay_held_work(ship, drags=self._drags())
                 self.finish()
 
     def remaining_s(self) -> float:

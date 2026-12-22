@@ -820,26 +820,110 @@ def test_no_other_anchor_work_goes_before_a_dragging_ship_has_come_to(order):
     assert len(at_it) == work["come_to_anchor"].assignment.got > 100
 
 
-@pytest.mark.parametrize("name", ["frigate-36", "xebec"])
-def test_an_order_to_veer_given_as_she_comes_to_and_does_not_drag_is_done_when_she_has(name):
-    """Carried fault 185, its other half: in 12 knots she does not drag, and `veer cable` given as
-    she comes to waits its turn, as it says; and is then done, where the coming-to's end belayed
-    it."""
-    w, n0 = _comes_to_in_groix_road(name, 12.0)
-    bower = ground_tackle(w.ship).by_words("best bower")
-    while not bower.down:
+def _belayed(lines) -> list[str]:
+    return [e.text for e in lines if e.kind == "work.belayed"]
+
+
+@pytest.mark.parametrize("name", ["frigate-36", "topsail-schooner", "xebec"])
+def test_a_dragging_ship_that_gets_under_way_lets_no_anchor_go_after(name):
+    """The lead's nudge 322, its must: come to in 30 knots and dragging still, she is ordered to get
+    under way, and a minute later to let go the small bower, as she was told to while she lay
+    there. It waits its turn, is belayed in words as she makes sail, and she gets under way and
+    stays so. For one commit (209134a6) it was kept through getting under way, and the anchor was
+    let go in the second she was under way, with three to five sails set."""
+    settled, _ = _dragging(name)
+    w = replay._Unpickler(io.BytesIO(settled)).load()
+    replay._rebind(w)
+    hands = w.ship.extra["evolutions"]
+    while hands.instances:
         w.tick()
-    w.run(120)
-    out = bower.scope_fathoms
-    w.submit("veer cable")
-    w.run(1500)
+    assert any(a.dragging for a in ground_tackle(w.ship).down())
+    n0 = len(w.log.all())
+    assert w.submit("get under way").kind == "order.accepted"
+    w.run(60)
+    assert w.submit("let go the small bower").kind == "order.accepted"
+    while [i for i in hands.instances if i.evo.id == "get_under_way"]:
+        w.tick()
+    w.run(300)
     lines = w.log.all()[n0:]
-    assert not [e for e in lines if e.kind == "anchor.dragging"]
-    assert [e for e in lines if "'Veer the cable' will follow 'come to anchor'" in e.text]
-    (up,) = [e.tick for e in lines if e.kind == "ship.brought_up"]
-    (veered,) = [e.tick for e in lines if e.kind == "cable.veered"]
-    assert veered > up and bower.scope_fathoms > out + 15.0
-    assert not [e.text for e in lines if e.kind == "work.belayed"]
+    assert _belayed(lines) == ["Belayed letting go the anchor: she is getting under way."]
+    assert [e for e in lines if e.kind == "ship.under_way"]
+    assert not [e.text for e in lines if e.kind == "ship.anchored"]
+    assert not ground_tackle(w.ship).down() and any(sl.is_set for sl in w.ship.sails.values())
+
+
+@pytest.mark.parametrize("name", ["frigate-36", "lugger", "xebec"])
+def test_a_ship_that_does_not_drag_is_not_kept_the_orders_of_one_that_does(name):
+    """Nudge 322: in 12 knots she does not drag, and the three orders are belayed in words, as all
+    work that waits is: `let go the anchor`, given early, as she rounds to; the three, given while
+    her cable runs out, as she has come to; and the three again, given a minute after `get under
+    way`, as she makes sail. Kept to the end (209134a6), the first failed there, the best bower
+    "down already", and the last let the small bower go with her sails set. The lugger, who makes
+    sail by a road of her own, has no stream anchor to back with."""
+    w, n0 = _comes_to_in_groix_road(name, 12.0)
+    hands, tackle = w.ship.extra["evolutions"], ground_tackle(w.ship)
+    orders, three = (
+        list(TOLD_TO_DO),
+        "veering the cable, letting go the anchor and backing the anchor",
+    )
+    if name == "lugger":
+        orders, three = orders[:2], "veering the cable and letting go the anchor"
+    assert w.submit("let go the anchor").kind == "order.accepted"
+    while not tackle.down():
+        w.tick()
+    assert _belayed(w.log.all()[n0:]) == [
+        "Belayed letting go the anchor: she is coming to her anchor."
+    ]
+    w.run(30)
+    for order in orders:
+        assert w.submit(order).kind == "order.accepted"
+    while hands.instances:
+        w.tick()
+    assert _belayed(w.log.all()[n0:])[1:] == [f"Belayed {three}: she has come to her anchor."]
+    n1 = len(w.log.all())
+    assert w.submit("get under way").kind == "order.accepted"
+    w.run(60)
+    for order in orders:
+        assert w.submit(order).kind == "order.accepted"
+    while [i for i in hands.instances if i.evo.id == "get_under_way"]:
+        w.tick()
+    w.run(300)
+    lines = w.log.all()
+    assert _belayed(lines[n1:]) == [f"Belayed {three}: she is getting under way."]
+    assert not [e for e in lines[n0:] if e.kind in ("anchor.dragging", "evolution.failed")]
+    assert len([e for e in lines[n0:] if e.kind == "ship.anchored"]) == 1
+    assert not tackle.down()
+
+
+def test_the_second_of_two_such_orders_is_kept_as_she_has_come_to_while_she_drags():
+    """Carried fault 185's other half: half a minute before her coming to an anchor ends she is told
+    to veer to 150 fathoms and to let go the small bower. The second waits behind the first, and she
+    drags still: it is kept, and done when the cable is veered."""
+    settled, _ = _dragging("xebec")
+    ends = None
+    for given in (False, True):
+        w = replay._Unpickler(io.BytesIO(settled)).load()
+        replay._rebind(w)
+        hands, n0 = w.ship.extra["evolutions"], len(w.log.all())
+        if given:
+            w.run(ends - w.clock.tick - 30)
+            for order in ("veer to 150 fathoms", "let go the small bower"):
+                assert w.submit(order).kind == "order.accepted"
+        while [i for i in hands.instances if i.evo.id == "come_to_anchor"]:
+            w.tick()
+        ends = w.clock.tick
+    assert any(a.dragging for a in ground_tackle(w.ship).down())
+    assert [(i.evo.id, i.waiting) for i in hands.instances] == [
+        ("veer_cable", False),
+        ("let_go_anchor", True),
+    ]
+    w.run(300)
+    lines = w.log.all()[n0:]
+    assert not _belayed(lines)
+    assert [e.kind for e in lines if e.kind in ("cable.veered", "ship.anchored")] == [
+        "cable.veered",
+        "ship.anchored",
+    ]
 
 
 @pytest.mark.parametrize("order", list(TOLD_TO_DO))
