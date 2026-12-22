@@ -417,8 +417,9 @@ def keep_storm_canvas(ship: Ship) -> None:
     """Once a tick, from the runner, for `set the storm staysails`: a storm staysail that
     was being bent is set as soon as it is bent (furled on its stay); one being set, when
     it is set, has what it replaces taken in (`_replaced`), but for the sail she bears away under
-    (`her_last_forward`). One that will not be (blown
-    out, carried away, taken in again) is let go from the record. Meanwhile, over the
+    (`her_last_forward`), which is left on her as `shorten sail` leaves one (`_leave_on_her`). One
+    that will not be (blown out, carried away, taken in again) is let go from the record.
+    Meanwhile, over the
     storm line, a head sail the fore storm staysail is to replace that comes to
     `HEAD_SAIL_IN_RATIO` of its rating is taken in at once,
     the storm staysail not yet up (the day under systems: the bending waited for the hands
@@ -467,9 +468,11 @@ def keep_storm_canvas(ship: Ship) -> None:
         pending.pop(sid, None)
         # but not the sail she bears away under while sail abaft it stands (`her_last_forward`): it
         # stays beside the storm staysail, which does not bear her off alone (the hermaphrodite brig
-        # in 42 kn, her jib alone forward, went astern under the two of them for 597 seconds)
+        # in 42 kn, her jib taken in for it with her mainsail standing, went astern for 597 seconds)
         forward = her_last_forward(ship, _staying(ship))
-        replaced = [sl for sl in _replaced(ship, sail, sid == foremost) if sl.id not in forward]
+        replaced = _replaced(ship, sail, sid == foremost)
+        left = [sl for sl in replaced if sl.id in forward]
+        replaced = [sl for sl in replaced if sl.id not in forward]
         taken: list[str] = []
         for sl in replaced:
             try:
@@ -486,6 +489,8 @@ def keep_storm_canvas(ship: Ship) -> None:
                 ship.name,
                 {"sail": sid, "replaced": [sl.id for sl in replaced]},
             )
+        if words := kept_jibs_words(ship, _leave_on_her(ship, left)):
+            ship.note("routine", "sail.storm_canvas", words, ship.name)
     if not pending:
         ship.extra.pop(PENDING, None)
 
@@ -499,16 +504,18 @@ def _ease_the_loaded(ship: Ship, storm: Sail, vocab: Vocabulary) -> None:
     while the hands bent the storm staysails, and she drove onto Ushant in the evening. Nor over
     the line is it the sail she bears away under with sail abaft it (`her_last_forward`): the
     polacre in 40 knots, her fore lateen in, her jib so taken in 1,900 seconds before the storm
-    staysail was up, went astern under her mizen, course and topsails for 1,864 of them."""
+    staysail was up, went astern under her mizen, course and topsails for 1,864 of them. It is left
+    on her as `shorten sail` leaves one (`_leave_on_her`)."""
     wind = true_wind_kn(ship)
     if wind is None or wind < STORM_CANVAS_KN:
         return
     forward = her_last_forward(ship, _staying(ship))
     for sl in _replaced(ship, storm, True):
-        if sl.id in forward:
+        if not _at_its_limit(sl) or _work_on(ship, sl.id):
             continue
-        rating = sl.effective_cloth_rating_kn
-        if rating <= 0.0 or sl.load_kn / rating < HEAD_SAIL_IN_RATIO or _work_on(ship, sl.id):
+        if sl.id in forward:
+            if words := kept_jibs_words(ship, _leave_on_her(ship, [sl])):
+                ship.note("routine", "sail.storm_canvas", words, ship.name)
             continue
         try:
             _run(ship, f"take in the {_name(ship, sl)}", vocab)
@@ -793,7 +800,8 @@ def her_last_forward(ship: Ship, staying: list[Sail]) -> set[str]:
     sail a ship bears away under while any working sail abaft it stands; under storm canvas alone
     she has reached her end. Nor does its refusal name an order that would. Of the sails that will
     stand when the work in hand is done (`staying`), the only one that bears her head off
-    (`scripts.bears_her_off`), or none with two. Her head sails are not counted: they help her off
+    (`scripts.bears_her_off`), or none with two, a ship of one mast apart (below). Her head sails
+    are not counted: they help her off
     and do not bear her off with canvas abaft, so that one of them set does not free the sail on her
     foremost mast. Nor are her storm staysails, forward or aft: they are the canvas the list leads
     her to, and are left her whatever else comes in. Lying to, she is not to bear away
@@ -1365,9 +1373,11 @@ def kept_jibs_words(ship: Ship, kept: list[Sail]) -> str:
     """`shorten sail`'s words for the jibs it leaves set (package 125, D), in the deck's words:
     "The jib is left on her: she gripes, and her helm will not hold her without it. It is
     carried at its limit: the next 'shorten sail' takes it in, or 'take in the jib'." One that
-    alone bears her head off (`her_last_forward`) no `shorten sail` takes in: "The jib is left on
-    her: no other sail forward bears her head off. It is carried at its limit, and the hands take
-    it in before it goes." (`see_kept_jibs_through`)."""
+    alone bears her head off (`her_last_forward`) no `shorten sail` takes in while sail abaft it
+    stands: "The jib is left on her: no other sail forward bears her head off. It is carried at its
+    limit, and the hands take it in before it goes." (`see_kept_jibs_through`); under its limit,
+    beside a storm staysail (`keep_storm_canvas`): "... It comes in when no sail stands abaft
+    it, by 'shorten sail'."."""
     from freesail.evolutions.scripts import bears_her_off  # local import to avoid a cycle
 
     if not kept:
@@ -1382,10 +1392,12 @@ def kept_jibs_words(ship: Ship, kept: list[Sail]) -> str:
     if {sl.id for sl in kept} <= her_last_forward(ship, _staying(ship)):
         ahead = [sl for sl in storm_staysails(ship) if standing(sl) and bears_her_off(ship, sl)]
         but = f" but the {_name(ship, ahead[0])}" if ahead else ""
-        return (
-            f"{said}: no other sail forward{but} bears her head off. It is carried at its limit, "
-            "and the hands take it in before it goes."
+        then = (
+            "It is carried at its limit, and the hands take it in before it goes."
+            if any(_at_its_limit(sl) for sl in kept)
+            else "It comes in when no sail stands abaft it, by 'shorten sail'."
         )
+        return f"{said}: no other sail forward{but} bears her head off. {then}"
     orders = errors.join_names([f"'take in the {_name(ship, sl)}'" for sl in kept], "or")
     limit = "It is carried at its limit" if one else "They are carried at their limit"
     return (
@@ -1410,6 +1422,25 @@ def keep_jibs(ship: Ship, kept: list[Sail]) -> None:
         for sl in kept:
             marks[sl.id] = True
             seen[sl.id] = _strain_lines(ship, sl.id)
+
+
+def _leave_on_her(ship: Ship, sails: list[Sail]) -> list[Sail]:
+    """Those of the sails that a storm staysail would have replaced, left standing because she bears
+    away under them (`her_last_forward`), that are not marked as left already: marked as `shorten
+    sail` marks a jib (`keep_jibs`), so that the hands take one in before it goes and the next
+    `shorten sail` takes it in once nothing stands abaft it. Unmarked, a fore staysail was never
+    taken in (the third look: the brig in 45 knots, her fore topmast staysail at 1.4 of its rating,
+    stood under it and both storm staysails till it split)."""
+    marked = ship.extra.get(KEPT) or {}
+    fresh = [sl for sl in sails if sl.id not in marked]
+    keep_jibs(ship, fresh)
+    return fresh
+
+
+def _at_its_limit(sail: Sail) -> bool:
+    """Loaded to `HEAD_SAIL_IN_RATIO` of its rating."""
+    rating = sail.effective_cloth_rating_kn
+    return rating > 0.0 and sail.load_kn / rating >= HEAD_SAIL_IN_RATIO
 
 
 def _strain_lines(ship: Ship, sid: str) -> dict[str, float | None]:

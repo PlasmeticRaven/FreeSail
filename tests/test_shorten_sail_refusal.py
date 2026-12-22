@@ -1018,21 +1018,35 @@ def test_a_jib_alone_forward_is_left_on_her_while_sail_abaft_stands():
     assert storm_staysail.is_set and world.ship.sails["main.topsail"].is_set
 
 
-def test_her_last_sail_forward_stays_beside_the_storm_staysail_till_what_stands_abaft_is_in():
-    """The hermaphrodite brig in 42 knots, her jib alone forward by her player's own orders: it is
-    left on her with the fore storm staysail up beside it, and comes in when her mainsail is in; her
-    way is read each second. Old: it came in as the storm staysail was set, or before it, and she
-    went astern for 597 to 658 seconds."""
+def _one_sail_forward(name: str, kept: str, kn: float):
+    """Her plain sail, every sail that bears her head off but `kept` taken in by her player's own
+    orders, and then the wind."""
     from freesail.evolutions.scripts import bears_her_off
 
-    world = _under_plain_sail(ROOT / "data" / "ships" / "hermaphrodite-brig.yaml")
+    world = _under_plain_sail(ROOT / "data" / "ships" / f"{name}.yaml")
     ship = world.ship
-    jib, main = ship.sails["jib"], ship.sails["main.sail"]
     for sail in [sl for sl in ship.sails.values() if sl.is_set and bears_her_off(ship, sl)]:
-        if sail is not jib:
+        if sail.id != kept:
             assert world.submit(f"take in the {storm._name(ship, sail)}").kind == "order.accepted"
     _worked(world)
-    _blow(world, 42.0)
+    _blow(world, kn)
+    return world
+
+
+@pytest.mark.parametrize(("kept", "kn"), [("jib", 42.0), ("fore.staysail", 45.0)])
+def test_her_last_sail_forward_stays_beside_the_storm_staysail_till_what_stands_abaft_is_in(
+    kept, kn
+):
+    """The hermaphrodite brig, her jib or her fore staysail alone forward by her player's own
+    orders: it is left on her with the fore storm staysail up beside it, and `reduce sail` takes it
+    in when her mainsail is in. Under the jib her way is read each second; the staysail alone does
+    not hold her off her whole mainsail even in the 15 knots before. Old: the jib came in as the
+    storm staysail was set, or before it, and she went astern for 597 to 658 seconds; the staysail,
+    as this was first mended, was never taken in at all."""
+    world = _one_sail_forward("hermaphrodite-brig", kept, kn)
+    ship = world.ship
+    sailing = kept == "jib"
+    jib, main = ship.sails[kept], ship.sails["main.sail"]
     beside = 0
     for _ in range(12):
         said = world.submit("reduce sail").text
@@ -1042,17 +1056,45 @@ def test_her_last_sail_forward_stays_beside_the_storm_staysail_till_what_stands_
             world.tick()
             beside += jib.is_set and ship.sails["fore.storm_staysail"].is_set
             assert jib.is_set or not main.is_set
-            assert _off_and_way(world)[1] > -0.25 or not main.is_set
+            assert _off_and_way(world)[1] > -0.25 or not (sailing and main.is_set)
         if not jib.is_set:
             break
     assert beside > 600 and not jib.is_set, beside
+    assert jib.state is not SailState.BLOWN_OUT
+
+
+def test_a_fore_staysail_left_on_her_at_its_limit_is_taken_in_before_it_goes():
+    """The brig in 45 knots, her fore topmast staysail alone forward: it is left on her, and said to
+    be, while her storm staysails are bent; the hands take it in before it goes, naming what serves
+    her without it; and she ends under her storm staysails alone. As the jib was first kept so, the
+    staysail was not remembered: it stood at 1.4 of its rating beside the storm staysail till it
+    split, and nothing was said of it."""
+    world = _one_sail_forward("brig", "fore.topmast_staysail", 45.0)
+    ship = world.ship
+    staysail = ship.sails["fore.topmast_staysail"]
+    for _ in range(12):
+        event = world.submit("reduce sail")
+        orders = re.findall(r"'([^']+)' (?:takes it in|reefs it)", event.text)[-1:]
+        for order in orders:
+            assert world.submit(order).kind == "order.accepted", event.text
+        if event.kind == "order.rejected" and not orders and "in hand" not in event.text:
+            break
+        world.run(600)
+    said = [e.text for e in world.log.all()]
+    left = "The fore topmast staysail is left on her: no other sail forward bears her head off."
+    assert sum(text.startswith(left) for text in said) == 1
+    gripes = "Taking in the fore topmast staysail before it goes: she will gripe without it; "
+    assert any(text.startswith(gripes) and text.endswith("then 'scud'.") for text in said)
+    assert staysail.state is SailState.IN_THE_GEAR
+    standing = {sl.id for sl in ship.sails.values() if storm.standing(sl)}
+    assert standing == {"fore.storm_staysail", "main.storm_staysail"}
 
 
 def test_over_the_storm_line_her_last_sail_forward_waits_for_what_stands_abaft():
     """The cutter in 45 knots, her foresail in by her player's own order: `reduce sail` does not
-    shift her jib for her storm jib with her mainsail or her topsail standing. It names what takes
-    them in, and shifts the jib then; her way is read each second. Old: the jib was shifted at once,
-    and she lay aback under her topsail and mainsail for 1,300 seconds."""
+    shift her jib for her storm jib till her mainsail and her topsail are in, or coming in. It names
+    what takes them in, and shifts the jib then; her way is read each second. Old: the jib was
+    shifted at once, and she lay aback under her topsail and mainsail for 1,300 seconds."""
     world = _after_sail_first("cutter", "take in the foresail", kn=45.0)
     main, topsail, storm_jib = (world.ship.sails[s] for s in ("main.sail", "topsail", "storm_jib"))
     astern = 0
