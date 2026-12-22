@@ -44876,7 +44876,7 @@ The engine's follow-up speaks from her rig's own facts (nudges 285 to 298). Each
 | Pin | Old | New |
 |---|---|---|
 | `tests/test_xebec.py`, `test_her_heave_to_is_refused_in_words` | "... She will not lie to under her lateens: there is no sail to bring her to." | "... there is no sail to bring her to; 'scud' runs her before the wind instead."; and `scud`, given next under her three lateens in 15 knots, scuds her: 165 degrees off and 3.2 knots ahead at 300 s, read by her head and her way since nudge 306 (before it, by the line alone) |
-| Truths 7-1020 and 7-1021, the refusal at her last lateen | "... 'shorten sail' leaves it on her; 'take in the mizzen lateen' takes it in." | "... leaves it on her; her sail room holds the small foresail, the small mainsail and the small mizen, each to be bent in its large one's place: 'shift the mainsail for the small mainsail' shifts it; 'take in the mizzen lateen' takes it in."; the shift, given next, is carried out (944 s the King's, 945 the trader), the refusal after it names the foresail's shift, and the take-in is then carried out as before |
+| Truths 7-1020 and 7-1021, the refusal at her last lateen | "... 'shorten sail' leaves it on her; 'take in the mizzen lateen' takes it in." | "... leaves it on her; her sail room holds the small foresail, the small mainsail and the small mizen, each to be bent in its large one's place: 'shift the mainsail for the small mainsail' shifts it; 'take in the mizzen lateen' takes it in."; the shift, given next, is carried out (944 s the King's, 945 the trader), the refusal after it names the foresail's shift, and the take-in is then carried out as before. **Moved again with the follow-up as named (96785262): her fore is her last, below** |
 | `tests/test_heave_to_guard.py`, her two rows | the first line above | the second; her way (6.14 and 6.16 knots) and her head (67.5 degrees off) unmoved |
 
 `tests/test_anchor_words.py` conflicted where both sides added: her `xebecs` set in the guard of the whole lateens is kept, with the follow-up's new test after it.
@@ -44968,6 +44968,38 @@ With none of the three given nothing moves: 21 ships in 12 and 30 knots, 3,000 s
 | The hermaphrodite brig, 30 kn | 85 of 88 | 113 | 118 | 670 / 214 / 218 m |
 
 The other thirteen ships of the table for carried fault 185 are told in 30 knots when the cable is all out, and none of their figures moves; nor does the King's xebec's in 40. Given forty seconds later the two orders came to the new figures before as well (116 and 118 fathoms).
+
+### The words' follow-up taken in (96785262, the trunk e272879d in it): her last lateen is her fore, and she sails in a gale (2026-12-22)
+
+The rule and its measures are the engine's ("The lead's rule, in full", under the follow-up's own heading). These are her two files' pins and figures under it.
+
+| Pin | Old, on 2484df4a | New |
+|---|---|---|
+| Truths 7-1020 and 7-1021, the order of the reduction | "Took in the mainsail; ...", "Took in the foresail; ...", her mizen left | "Took in the mainsail; ...", "Took in the mizen; ...", her fore left |
+| The refusal at her last lateen | "the mizzen lateen is the last sail she has set, ...: 'shift the mainsail for the small mainsail' shifts it; 'take in the mizzen lateen' takes it in." | "the fore lateen is the last sail she has set, ...: 'shift the mainsail for the small mainsail' shifts it; 'scud' runs her before the wind under the fore lateen; 'take in the fore lateen' takes it in." |
+| The refusal after the first shift | "the mizzen lateen is ...; 'take in the mizzen lateen' takes it in." | "the fore lateen is ...; 'take in the fore lateen' takes it in."; no `scud`, the wind on her quarter by then |
+| The refusal with nothing set | "there is nothing in this ship it applies to." | "she has no sail set; 'scud' runs her before the wind." |
+
+Two rows for her in tests over every file:
+
+| Row | Old, on 2484df4a | New |
+|---|---|---|
+| `tests/test_sweeps.py`, `CARRIES_SWEEPS`, the King's | "She carries sixteen sweeps, three men to each, but working them is not yet in the game, and in a calm she lies at her drift as any sailing ship does." | "Her sixteen sweeps, three men to each, are kept lashed inboard this cruise; in a calm she lies at her drift till a wind comes." |
+| `tests/test_lateen_whole.py`, `test_a_wear_given_up_by_a_ship_of_today_says_what_it_said`, both her files | "..., nor pay off. 'Box her off' pays her head off and fills her", as the tartanes'; and `box her off`, given next, was refused her | "..., nor pay off", with nothing standing; she has no head yards to brace abox |
+
+- **Not pins but in the truth's words:** the shift takes 1,005 s the King's and 995 the trader (944 and 945), and the last lateen is in 152 and 128 s after its order, as before.
+- **The truth reads her head and her way now,** at three places, where it read the lines alone: 110 and 114 degrees off and 7.2 knots ahead at the refusal; ahead after the shift; ahead under bare poles. Old, she lay 71 to 78 degrees off going 1.3 to 1.9 knots astern, and the truth passed.
+- **A new truth beside it,** `test_scud_named_at_her_last_lateen_runs_her_before_the_gale`: 165 degrees off and 7.3 and 7.2 knots, 15 minutes after the order.
+- **Not moved:** her tack's and her wear's times, her heave-to's refusal, her rounding to, the lookout's words and `tests/test_heave_to_guard.py`'s two rows.
+
+**Her wear goes astern in the middle** (the engine's finding on the trader, the same on `c8934de7`). `wear ship` from plain sail by the wind, seed 7, steady: seconds with sternway, the most of it, and when she has worn.
+
+| | 12 kn | 15 kn | 16 kn | 20 kn |
+|---|---|---|---|---|
+| The trader | 153 s, 0.9 kn, worn at 930 | 201 s, 1.3 kn, 970 | 215 s, 1.4 kn, 983 | 267 s, 1.5 kn, 1,053 |
+| The King's | none, 448 | 73 s, 0.9 kn, 576 | 85 s, 1.2 kn, 453 | 121 s, 1.8 kn, 557 |
+
+It is said in the trader's wear test, and held by none. Its cure, if there is one, is X-9's or later.
 
 ## Package 90, the polacre (2026-12-10)
 Her module, `tools/ships/polacre.py`, writes `data/ships/polacre.yaml` (the trader *San Antonio*, sixteen) and `data/ships/polacre-of-war.yaml` (*Angel de la Guarda*, seventy-one), one hull and one rig in two files (Pol-D; her report, `docs/design/Report-Package90-Polacre.md`). Every figure below is measured on her files at seed 7, by the wind on the starboard tack under plain sail, all hands called, unless it says otherwise. Every other ship file stays byte for byte (`python tools/gen_ships.py` into scratch, `cmp`).

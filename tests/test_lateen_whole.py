@@ -5813,18 +5813,21 @@ def test_a_wear_given_up_by_a_ship_of_today_says_what_it_said(xebec):
     adds nothing to it. Fault 79 (the lead's nudge 172): a lateen hull is one by her rig, so the
     two tartane files are all-lateen hulls as they load, their lateens furled; with no way and
     nothing to the mast the give-up adds the box-off. Old: nothing from either, read as they lay
-    with no lateen set (docs/dev/TuningNotes.md, "the tiers on the hash")."""
+    with no lateen set (docs/dev/TuningNotes.md, "the tiers on the hash"). The two xebecs have no
+    head yards to brace abox, so no box-off is named to them (the words' follow-up, 96785262; old,
+    before it: the tartanes' line, and `box her off` was refused her)."""
     box_off = ", nor pay off. 'Box her off' pays her head off and fills her"
+    no_head_yards = {"merchant-xebec", "xebec"}
     lateen = set()
     for path in SHIP_FILES:
         ship = load_ship(str(path))
         said = scripts.lateen_wear_given_up(ship)
         if scripts.all_lateen(ship):
             lateen.add(path.stem)
-            assert said == box_off, path.stem
+            assert said == (", nor pay off" if path.stem in no_head_yards else box_off), path.stem
         else:
             assert said == "", path.stem
-    assert {"coastguard-tartane", "tartane"} <= lateen, lateen
+    assert {"coastguard-tartane", "tartane"} | no_head_yards <= lateen, lateen
 
 
 # The lead's nudge 141, item 3: the watch's line that an all-lateen hull hove to is so no longer

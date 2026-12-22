@@ -24,6 +24,7 @@ from pathlib import Path
 
 import pytest
 
+from freesail import units
 from freesail.ship.loader import load_ship, load_spec
 from freesail.world import captains
 from freesail.world import ships as S
@@ -445,7 +446,10 @@ def test_the_traders_wear_with_her_lateens_changed_wears_her_past_the_wears_900_
     it ordered is in hand, and she wears at 970 s, her mizen shifted, the three on the new lee.
     Old, before the hash: given up at 901 s, "Could not wear: she would not come round", her
     mizen left in its gear and not said (her report, §19). Her design reckoned the three in turn
-    at 695 s; her tack takes 965. With her lateens left she wears in 290 s (the test before)."""
+    at 695 s; her tack takes 965. With her lateens left she wears in 290 s (the test before).
+    In the middle of it, her foresail and her mizen shifting, she goes astern: 201 s of it here, to
+    1.3 knots, and 153 to 267 s in 12 to 20 knots; the King's 73 s in 15 knots, none in 12. It is
+    not held here, one way or the other (the engine's finding; its cure is X-9's or later)."""
     from tests.test_known_truths import make, settle
 
     w = make(TRADER, 292.5, 15.0, 5.0, seed=7)
@@ -532,50 +536,63 @@ def test_her_heave_to_is_refused_in_words():
 # ---------------------------------------------------------------------------
 
 # The refusal at her last lateen, on the gale's road of `tests/test_shorten_sail_refusal.py`: her
-# small lateens named first, each to be bent in its large one's place (the engine's words'
-# follow-up; old: "...; 'take in the mizzen lateen' takes it in." alone, her report §38.5's
-# finding 4), and the refusal after the first shift
+# small lateens named first, each to be bent in its large one's place, then `scud`, which bears her
+# up under it, and the order that takes it in; and the refusal after the first shift, the wind then
+# on her quarter, so with no `scud`. Old, on the words' hash c8934de7: her last was her mizen, and
+# both lines named "the mizzen lateen", 'take in the mizzen lateen' and no `scud`
 XEBEC_LAST_SAIL = (
-    "Order not carried out ('reduce sail'): Could not shorten sail: the mizzen lateen is the last "
+    "Order not carried out ('reduce sail'): Could not shorten sail: the fore lateen is the last "
     "sail she has set, and 'shorten sail' leaves it on her; her sail room holds the small "
     "foresail, the small mainsail and the small mizen, each to be bent in its large one's place: "
-    "'shift the mainsail for the small mainsail' shifts it; 'take in the mizzen lateen' takes it "
-    "in."
+    "'shift the mainsail for the small mainsail' shifts it; 'scud' runs her before the wind under "
+    "the fore lateen; 'take in the fore lateen' takes it in."
 )
 XEBEC_LAST_SAIL_SHIFTED = (
-    "Order not carried out ('reduce sail'): Could not shorten sail: the mizzen lateen is the last "
+    "Order not carried out ('reduce sail'): Could not shorten sail: the fore lateen is the last "
     "sail she has set, and 'shorten sail' leaves it on her; her sail room holds the small "
     "foresail and the small mizen, each to be bent in its large one's place: 'shift the foresail "
-    "for the small foresail' shifts it; 'take in the mizzen lateen' takes it in."
+    "for the small foresail' shifts it; 'take in the fore lateen' takes it in."
 )
+
+
+def _off_and_way(w) -> tuple[float, float]:
+    """How far her head lies off the wind, in degrees, and her way in knots, astern negative."""
+    dyn = w.ship.dyn
+    off = abs(units.relative_bearing(dyn.heading, w.wind.direction_from))
+    return math.degrees(off), units.ms_to_knots(dyn.u)
 
 
 @pytest.mark.parametrize("path", [HER, TRADER], ids=["xebec", "merchant-xebec"])
 def test_truth_7_1020_7_1021_each_xebec_is_told_her_last_lateen_and_the_order_that_serves(path):
     """Truths 7-1020 (the King's) and 7-1021 (the trader), her own two files, as the polacre's
-    7-744 and 7-745: in 35 knots the gale's reduction takes in her main lateen and then her fore
-    lateen, the main first and never her last sail (the lead's nudge 180, X6), her heel 20 degrees
-    and then 9 to 10; the third `reduce sail` is refused with her mizen lateen standing. The
-    refusal says it is the last sail she has set and that `shorten sail` leaves it on her, and
-    names `take in the mizzen lateen`; given next, it is carried out (measured, 152 s and 128 s),
-    and the refusal after it says that nothing in her is left for it. With the engine's words'
-    follow-up the refusal first names her small lateens in her sail room, and the shift of the
-    small mainsail for the large; given next, it is carried out (measured, 944 and 945 s: the yard
-    lowered on deck, the mainsail unbent and the small one bent and furled), and the refusal after
-    it names the foresail's shift and still `take in the mizzen lateen` (old: the take-in alone).
-    Before the words hash, on the same road, the first `reduce sail` was refused with her three
-    lateens standing and nothing named: "Could not shorten sail: there is nothing in this ship it
-    applies to." (carried fault 137, as her report's §20 met it on her gale day)."""
+    7-744 and 7-745: in 35 knots the gale's reduction takes in her main lateen and then her mizen,
+    and leaves her under her fore lateen, the sail she bears away under (the lead's nudges 307 and
+    315): 110 and 114 degrees off the wind and 7.2 knots ahead, heeled 17 and 16 degrees. The third
+    `reduce sail` is refused. The refusal says it is the last sail she has set and that `shorten
+    sail` leaves it on her, and names her small lateens in her sail room, the shift of the small
+    mainsail for the large, `scud`, and `take in the fore lateen`. The shift, given next, is
+    carried out (measured, 1005 and 995 s: the yard lowered on deck, the mainsail unbent and the
+    small one bent and furled), and the refusal after it names the foresail's shift and still `take
+    in the fore lateen`; given next, that is carried out (152 and 128 s), and the refusal after it
+    says she has no sail set, and names `scud`. She goes astern at no step of it.
+    Old, on the words' hash (c8934de7): her fore came in second and her mizen was her last, under
+    which she lay 71 to 78 degrees off and went astern at 1.3 to 1.9 knots, and the truth read no
+    way of hers; the shift took 944 and 945 s; the last refusal, "there is nothing in this ship it
+    applies to.". Before the words hash, on the same road, the first `reduce sail` was refused with
+    her three lateens standing and nothing named: "Could not shorten sail: there is nothing in this
+    ship it applies to." (carried fault 137, as her report's §20 met it on her gale day)."""
     from tests.test_shorten_sail_refusal import REFUSED, _carried_out, _in_the_gale, _named_serves
 
     world, refused = _in_the_gale(ROOT / path)
     assert refused == XEBEC_LAST_SAIL, refused
-    assert [sid for sid, sl in world.ship.sails.items() if sl.is_set] == ["mizzen.lateen"]
+    assert [sid for sid, sl in world.ship.sails.items() if sl.is_set] == ["fore.lateen"]
     taken_in = [e.text for e in world.log.all() if e.kind == "sail.taken_in"]
     assert taken_in == [
         "Took in the mainsail; brailed up to its yard.",
-        "Took in the foresail; brailed up to its yard.",
+        "Took in the mizen; brailed up to its yard.",
     ]
+    off, way = _off_and_way(world)
+    assert 90.0 < off < 135.0 and way > 5.0, (off, way)
     n0 = len(world.log.all())
     _carried_out(world, "shift the mainsail for the small mainsail", most=1800)
     shifted = [e.text for e in world.log.all()[n0:] if e.kind == "sail.shifted"]
@@ -585,10 +602,31 @@ def test_truth_7_1020_7_1021_each_xebec_is_told_her_last_lateen_and_the_order_th
     world.run(120)
     refused = world.submit("reduce sail").text
     assert refused == XEBEC_LAST_SAIL_SHIFTED, refused
-    assert _named_serves(world, refused) == "take in the mizzen lateen"
+    assert _off_and_way(world)[1] > 5.0, _off_and_way(world)
+    assert _named_serves(world, refused) == "take in the fore lateen"
     world.run(120)
+    assert _off_and_way(world)[1] > 0.0, _off_and_way(world)
     after = world.submit("reduce sail")
-    assert after.text == REFUSED + "there is nothing in this ship it applies to.", after.text
+    assert after.text == REFUSED + "she has no sail set; 'scud' runs her before the wind.", (
+        after.text
+    )
+
+
+@pytest.mark.parametrize("path", [HER, TRADER], ids=["xebec", "merchant-xebec"])
+def test_scud_named_at_her_last_lateen_runs_her_before_the_gale(path):
+    """`scud`, as the refusal at her last lateen names it, given next: she is before the wind under
+    her fore lateen, the wind on her quarter, going ahead (measured in 15 minutes: 165 degrees off
+    and 7.3 and 7.2 knots). Read by her head and her way, not by the line (nudge 306): under her
+    mizen, her last until the engine's follow-up, she was told the same line at 90 degrees off,
+    going astern."""
+    from tests.test_shorten_sail_refusal import _in_the_gale
+
+    world, refused = _in_the_gale(ROOT / path)
+    assert "'scud' runs her before the wind under the fore lateen" in refused, refused
+    assert world.submit("scud").kind == "order.accepted"
+    world.run(900)
+    off, way = _off_and_way(world)
+    assert off > 150.0 and way > 5.0, (off, way)
 
 
 # ---------------------------------------------------------------------------

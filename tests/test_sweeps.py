@@ -79,10 +79,9 @@ def test_a_fit_that_ships_no_sweeps_says_so(tmp_path):
 # (step A7): the xebec's, sixteen (package 90, her builder, her files on the tree; old: none). Her
 # trader, on the same hull, lists none.
 CARRIES_SWEEPS = {
-    "xebec": (
-        "She carries sixteen sweeps, three men to each, but working them is not yet in the game, "
-        "and in a calm she lies at her drift as any sailing ship does."
-    ),
+    # old, on 2484df4a: "She carries sixteen sweeps, three men to each, but working them is not yet
+    # in the game, and in a calm she lies at her drift as any sailing ship does."
+    "xebec": KEPT_INBOARD,
 }
 
 
@@ -90,7 +89,7 @@ CARRIES_SWEEPS = {
 def test_every_committed_ship_says_what_sweeps_she_carries(path):
     """The truth of 'carries none': every committed file that lists no sweeps says so, a boat that
     she pulls her oars; and a file that lists them (`CARRIES_SWEEPS`, the xebec's) says what she
-    carries and that working them is not yet in the game. Renamed when her two files reached the
+    carries and that they are kept inboard. Renamed when her two files reached the
     tree (her builder; old: "test_every_committed_ship_says_she_carries_none", untrue with hers on
     it)."""
     world = _world(path)
