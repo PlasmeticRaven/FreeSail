@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 06:41 UTC (the xebec and the keys joined on her NAMED head, your guard taken, X-9 in the same stage; the tartanes' lie a-try may go in X-9; the credits' follow-up's run noted.) Nudge number: 328.
+Latest note: 2026-12-22, 07:47 UTC (the owner's choice of the lateen's reef recorded as relayed; the trunk's check on the credits' merge green; the demonstrations and the credits' follow-up merge together when the follow-up's own runs are read; before it nudge 340, the keys' two musts and X-9's rulings.) Nudge number: 341.
