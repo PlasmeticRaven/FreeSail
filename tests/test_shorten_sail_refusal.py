@@ -568,6 +568,25 @@ def test_should_4_while_her_storm_jib_is_shifted_the_words_go_on():
     assert NAMED.search(result.text).group(1) == "reef the mainsail", result.text
 
 
+def test_a_topsail_going_up_is_reefed_before_a_lateen_comes_in():
+    """The polacre in 20 knots, `reduce sail` given 400 s into `set plain sail`, her main topsail
+    going up: its reef waits behind its setting, and her fore lateen is left her. Before, the same
+    order gave the fore lateen in to the hands, before the topsail had a reef."""
+    path = str(ROOT / "data" / "ships" / "polacre.yaml")
+    wind = {"wind_from_deg": 0.0, "wind_speed_kn": 20.0, "gustiness": 0.0, "variability": 0.0}
+    world = make_world(7, path, Scenario(ship_heading_deg=292.5, ship_speed_kn=5.0, **wind))
+    world.submit("call all hands")
+    world.submit("set plain sail")
+    world.run(400)
+    runner = world.ship.extra["evolutions"]
+    at_work = {(i.evo.id, i.subject_id) for i in runner.instances}
+    assert ("set_square", "main.topsail") in at_work and world.ship.sails["fore.lateen"].is_set
+    assert world.submit("reduce sail").kind != "order.rejected"
+    world.run(2)
+    given = {(i.evo.id, i.subject_id) for i in runner.instances} - at_work
+    assert given == {("reef_square", "main.topsail")}, given
+
+
 def test_storm_canvas_that_cannot_be_set_is_said_and_the_next_order_named():
     """The cutter over the storm line, her storm jib blown out: `reduce sail` says so, and names the
     order that serves, last."""
