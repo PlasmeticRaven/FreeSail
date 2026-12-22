@@ -6661,3 +6661,52 @@ On `466c31257`, whose code is this hash's but for two docstrings and the harbour
 **For the xebec's builder:** her last-lateen refusal names her fore lateen now, and `reduce sail` takes her mizen in second. Her pins of both are hers to move as she takes this hash in.
 
 Ship session: the words' follow-up is named, `96785262`, and the lead's reader can begin on it now. The push check's outcome follows here.
+
+## The words' follow-up is named a third time: `1945f697` on `claude/pkg-90-words-lateen` (nudges 344 and 345) (2026-12-22, 08:52 UTC)
+
+**Named: `1945f697`.** It is `96785262` with its push check's failures mended.
+- **Only tests changed, and one comment.** The comment opens `data/evolutions/scud.yaml`, and the library's catalogue prints it. No order, rule, number or word said in the game is touched, so the runs made on `96785262` stand.
+- **The trunk is not merged again.** Since `e272879d`, which is in it, the trunk has moved in `docs/` alone (read at `01d7b409`).
+- **Run on this hash, here:** `tests/test_orders.py`, `tests/test_in_world.py` and `tests/test_tartane.py` on the fast tier, 888 passed; one slow test of the tartane's left out, none skipped. Ruff clean.
+- **Its push check:** started by this push. It has to be green and read before the hash merges, and I add its outcome here when it ends.
+
+**The check on `96785262` (run 50995525358) failed on more than you read.** You read one shard of three. All three have ended: 11,209 passed and six failed, the four rows and two more. I named that hash before its check had been read, and had not run these three files. `tests/test_orders.py` now runs before I name anything that touches the orders.
+
+| What failed | Cause | Mend, old beside new |
+|---|---|---|
+| `tests/test_orders.py`, `shorten sail` for the frigate, the schooner, the cutter and the brig | the order is refused with nothing set, and the table's ship has nothing set | the ship had nothing set → she has her topsails set before the order. The reefs begun (three, one, one, two) and the words asked for are as they were. One row is added: the frigate with nothing set, "Could not shorten sail: she has no sail set." |
+| `tests/test_in_world.py`, the catalogue | my comment in `scud.yaml` named a package and a nudge, and the catalogue is read in the game | "...and what lets her (package 90, nudge 306)." → "...and what lets her." |
+| `tests/test_tartane.py`, the refused `heave to` | nudge 306's rule tells a lateen ship going astern what serves, and I had not moved this pin | "...nor a topsail to lay aback." → "...nor a topsail to lay aback; 'take in the mizzen lateen' lets her pay off, then 'scud'." |
+
+**The four rows as they stood held nothing true of the game.** The table's stand-in runner takes any order, so it began reefs in furled topsails, which a crew refuses. On the trunk the frigate, the schooner, the cutter and the brig start the same reefs from their topsails as they do here, in the same words.
+
+### Who else gives `shorten sail` to a ship with nothing standing
+**The refusal fires nowhere it should not.** I gave the order by each road on the trunk (`e272879d`) and here, on the trunk's nineteen ships unless a row says otherwise. No sail moves here that did not move there, but for the polacres' storm staysail (below the table).
+
+| Who gives it | On the trunk | Here | Where the refusal goes |
+|---|---|---|---|
+| The order itself, 24 kn | refused, 19 of 19 | the same | the reply |
+| The first lieutenant's own order, by the station's tool | refused, 19 | the same | back to the station, as the tool's answer |
+| `tell the first lieutenant to shorten sail` | passed to that officer on 8 ships, not understood on 11 that have none | the same | nothing is ordered until the officer orders it, by the row above |
+| A standing order | refused, 19 | the same | a routine line in the log |
+| The rules-based captain, started with nothing set, in 24, 34 and 44 kn for an hour and a half | he makes sail first, so he gives it with nothing standing only while sail is going up: 53 taken and 4 refused on 57 roads (the lugger and the smack, 34 and 44 kn) | the same 53 and 4, at the same ticks, and every other order of his the same | a routine line in the log; he goes on as before |
+| The same, stripped and sent to lie to in 44 kn (six ships) | the order bends her storm canvas on five, and the polacre is refused; his standing order five minutes on is refused on all six | the order bends it on all six; the standing order is refused on all six | the same line at the same tick |
+| The director, to a ship crewed near | refused: "X's captain could not give it as said: ..." | the same | the channel's line, and her own log |
+| The director, to a far ship | taken: she is marked under reefed topsails | the same | none: a far ship has no sails to ask, and the plan's refusal is never reached |
+| Keeping station, ahead of it | refused and passed over in silence; tried again at the next judgement | the same | nowhere, as on the trunk |
+| `take the pilot`, his boat having asked for less sail | the pilot is taken, "('shorten sail' not carried out: ...)" | the same | the end of that reply |
+
+- **Only the words move.** On the trunk the refusal is the list's: "'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; ...". Here it is "she has no sail set."
+- **The polacres' storm staysail:** over the storm line the trunk refuses it by its name and this follow-up bends it. That is must 1's mend, declared before, and is the only way the captain's roads differ: two of the 57, both polacres in 44 knots, end with that staysail set.
+
+**With sails loosed or going up,** in 18 knots: her topsails loosed; `set the topsails` 5 and 60 seconds before; `set plain sail` 5 and 90 seconds before; 95 cases on the nineteen ships.
+- **Taken on the trunk, 86; taken here, the same 86,** in the same words and with the same sails moved.
+- **Refused on both, 9:** the lugger's four of work begun, and the smack's five. Neither has a topsail the list can reef, and neither has a light sail up.
+- **What those nine are told is truer:** the smack was told "The topsail has no reef bands; it is set whole or not at all" and is told "she has no sail set; the work given on the topsail is in hand."
+
+### Found on the way, for the lead
+**A tartane going astern under both lateens is promised too much by her refused `heave to`.** "'take in the mizzen lateen' lets her pay off, then 'scud'" was said on seven roads of eight (both files, topsail and jib furled, 15 to 30 knots). Given both, she did not bear away on six of the seven: ten minutes on, `scud` says so and names her great lateen, "then 'scud'", and that ran her before the wind on all six. So each line leads to the next and the last serves. Before this follow-up she was told nothing.
+- **Not mended here:** it would change the code under a hash whose runs stand. X-9 has the same words.
+- **The mend I would make:** name both lateens at once where she goes astern under lateens alone. Nudge 306's truths hold the mizen alone where that was measured to serve, in 22 knots and more, so it wants its own measure.
+
+**Early tests that hold little, for the list the lead draws up** (none removed): the rest of `tests/test_orders.py`'s table stands on the same runner. Its rows that take in, reef, tack, wear or heave to, on a ship with nothing set and no way, show how an order is read and nothing of whether a crew would take it.
