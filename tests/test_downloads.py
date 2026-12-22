@@ -199,11 +199,11 @@ def test_truth_7_800_holds_whatever_ran_before_it_in_its_process(tmp_path):
 def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records(tmp_path):
     """Truth 7-801: the game's files a download ships are every file git tracks under
     freesail/, client/, data/ and docs/primer/ (every ship, scenario and chart, however
-    many there are), README.md and the consent brief, and the licences' own texts of the
-    chart's and the tides' sources in docs/references/licences/ (the lead's nudge 241: the
-    chart's manifest names each by that path, and the credits tab says they are kept there);
-    and not the owner's consent records, the tests, the tools, the rest of the documents, nor
-    any compiled file."""
+    many there are), README.md and the consent brief, and docs/references/licences/ (the lead's
+    nudge 241): the licence's text, or a note of what binds, of each source the chart's
+    manifest names, by the path it names it by, and the note of what binds of the one source
+    the credits tab names that is not in the manifest yet; and not the owner's consent
+    records, the tests, the tools, the rest of the documents, nor any compiled file."""
     files = bundle.game_files()
     assert files == sorted(set(files))
     tracked_ships = sorted(p.as_posix() for p in Path(ROOT, "data", "ships").glob("*.yaml"))
@@ -220,6 +220,8 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
     )
     assert len(set(named)) >= 5
     assert set(named) <= set(files)
+    # and the note of the terms of the tide figures' source, which no manifest names yet
+    assert "docs/references/licences/puertos-del-estado.md" in files
     for f in files:
         assert f.split("/")[0] in ("freesail", "client", "data", "docs", "README.md", "LICENSE"), f
         assert not f.startswith(("docs/agents/consent/", "tests/", "tools/")), f
