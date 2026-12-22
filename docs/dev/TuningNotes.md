@@ -49505,6 +49505,66 @@ for the two together that did not move for one of them. The digest, and the line
   that the sails' keys' mend moved (above).
 - **Each count of lines** pinned beside a digest is the chart's and the colours' lines of that day.
 
+### Nudge 408: far ground that covers, our own ships by their keys, and the reef's step (2026-12-22)
+
+**No pinned day moved and no committed picture.** Three things of the view's.
+
+- **Ground that covers, from afar** (`viewer_coast._covers`). The rivers of Falmouth and Plymouth
+  are cut in the chart's finest level alone. Their banks lie at 1.6 m, and the 3" layer has them at
+  6.1 or 6.2 m, the least it can hold there. So from beyond the near ring they stood dry at every
+  tide. A cell over finer ground is now left no height, and its ground is drawn by the tide, where
+  the whole of that ground lies under the place's highest tide (`regimes.tide_span`), and where its
+  middle does with land that stands beside it. A rock or a point by itself keeps its height.
+  Old: only the cells whose centre is water were asked, and against the layer's own height.
+
+| The layer's cells | Western Channel | Western Mediterranean |
+|---|---|---|
+| with a finer level under them | 246,552 | 9,104 |
+| of them, finest ground lower than the layer has it | 132,240 | 2,756 |
+| the whole of it under the highest tide | 237 | 0 |
+| its middle under that tide, and some of it above | 377 | 0 |
+| of those, with no land beside: kept | 16 | 0 |
+| **left no height** | **598** | **0** |
+
+  Judged on the rivers by name: each is walked every 80 m along its line in the chart's files, and
+  looked at from 3 km on four bearings at the highest tide. A look is false where land is drawn and
+  no ground above that tide lies under any of the drawn cell's four samples.
+
+| River or creek | Looks | False land, old | New |
+|---|---|---|---|
+| the Truro river | 392 | 38 | 7 |
+| above it, to the town | 176 | 54 | 1 |
+| the Percuil | 240 | 36 | 0 |
+| the Penryn | 176 | 5 | 0 |
+| the Helford | 160 | 38 | 0 |
+| the Lynher | 268 | 8 | 0 |
+| the Laira | 160 | 8 | 0 |
+| the Cattewater | 176 | 0 | 0 |
+| Sutton Pool | 60 | 14 | 8 |
+| Stonehouse | 68 | 0 | 0 |
+| Mill Bay | 36 | 3 | 3 |
+
+  The 19 left are in cells of the 3" layer whose own middle stands above the tide, with water under
+  the sample. The chart's build is to mend those. The first read of a block of 128 cells a side
+  takes up to 30 ms longer.
+- **Our own ships by their keys** (`sail_keys._ours_by_a_key`): `engage`, `chase` and `lay her
+  aboard`, by the key of a consort, our prize or a ship given to the player, are refused in the
+  words of her name. The note on nudge 389 above, that such an order is taken, held until this.
+  `chase` and `lay her aboard` with no name are never for her either: with no other sail in sight,
+  "There is no stranger in sight to chase: name the sail to chase her."
+- **The reef's step on a whole lateen's head** (`tests/test_ship_gl_lateen.py`). The old bound was a
+  length, and the xebecs' small mizzen lateen has a third reef of 0.40 m, drawn right.
+
+| What it protects | Old | New |
+|---|---|---|
+| each reef shortens the head | by more than 0.5 m | by more than 3 per cent of the whole head |
+| and as much with the sheet eased as flat, where the area is measured | not asked | to 5 mm, at 15 and 65 degrees |
+
+  The smallest step drawn is 3.6 per cent, that same sail's; on the tartane's main it is 17. For a
+  head longer than 16.7 m the new step is the harder to pass. Planted with the sheet eased, a head
+  shortened by a half, or by nine tenths, of what the reef takes passed the old test on all four
+  ships and three hands, and fails the new one on all.
+
 ### The sails' keys
 
 **The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
