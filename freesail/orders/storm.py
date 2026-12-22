@@ -566,9 +566,13 @@ def bowsprit_sail_lines(ship: Ship) -> list[str]:
     outermost first as the jibs are (judgement: Lever gives no order between them), with the
     royals as the wind rises (Lever 1808, OCR l. 9962-9966: "... prudent to take in Sail. The
     Royals, Top Gallant Studding Sails, Spritsail ..."). They are none of the courses or the
-    topsails, so the list never reefs them."""
+    topsails, so the list never reefs them. Before them, as the list's very first, a tartane's
+    mizen where her jib is to come in (`mizen_before_head_sail`)."""
     sails = [sl for sl in ship.sails.values() if sl.is_set and ship.under_bowsprit(sl)]
-    return [f"take in the {_name(ship, sl)}" for sl in sorted(sails, key=lambda sl: -sl.x_m)]
+    outermost_first = sorted(sails, key=lambda sl: -sl.x_m)
+    return mizen_before_head_sail(ship) + [
+        f"take in the {_name(ship, sl)}" for sl in outermost_first
+    ]
 
 
 def whole_lateens_unreefed(ship: Ship) -> bool:
@@ -783,6 +787,41 @@ def her_last_forward(ship: Ship, staying: list[Sail]) -> set[str]:
     return {sl.id for sl in firm} if len(firm) == 1 else set()
 
 
+def mizen_lateen_first(ship: Ship) -> Sail | None:
+    """The mizen lateen of a ship of whole lateens with one mast forward of her mizen (the tartane;
+    `_of_more_than_one_mast`), which comes in before any head sail of hers does and before a reef of
+    her main; None for any other ship, with it in or its taking in in hand, with no other sail
+    standing, and lying to or coming to. Her great lateen stands near the middle of her, and it is
+    her jib that keeps her from coming up against her mizen (the lead's nudge 307: her mizen first,
+    her main last). Measured (docs/dev/TuningNotes.md): both tartanes in 20 to 45 kn, in gusts, 72
+    roads. With a working sail whole and standing she went astern on 11 of them, for up to 860
+    seconds, her jib in or being shifted for her storm jib and her mizen set; with the mizen in
+    first, on none."""
+    from freesail.evolutions.scripts import bears_her_off, is_whole_lateen
+
+    if _of_more_than_one_mast(ship) or "hove_to" in ship.extra or _heaving_to(ship):
+        return None
+    staying = _staying(ship)
+    after = [sl for sl in staying if is_whole_lateen(sl) and not bears_her_off(ship, sl)]
+    return after[0] if after and len(staying) > 1 else None
+
+
+def mizen_before_head_sail(ship: Ship) -> list[str]:
+    """`shorten sail`'s first line in a tartane, before the topsail's reefs, where the order is to
+    take in her jib or shift it for her storm jib (loaded, left on her by the last, or over the
+    storm line with a storm sail not set): her mizen lateen taken in (`mizen_lateen_first`). Given
+    after the reefs it waited for their hands, and the jib came in before it."""
+    mizen = mizen_lateen_first(ship)
+    if mizen is None:
+        return []
+    wind = true_wind_kn(ship)
+    over_the_line = wind is not None and wind >= STORM_CANVAS_KN
+    to_set = over_the_line and any(not sl.is_set for sl in storm_staysails(ship))
+    if not (to_set or kept_jibs(ship) or any(loaded_jibs(ship))):
+        return []
+    return [f"take in the {_name(ship, mizen)}"]
+
+
 def own_reduction_spent(ship: Ship) -> bool:
     """Nothing of `shorten sail`'s own list left to do (the lead's nudge 182: "no reef, no
     course"): no line of the vocabulary's list, as this ship takes it (`listed_lines`, with her
@@ -984,7 +1023,8 @@ def beyond_the_list(ship: Ship, unset: str = "") -> str:
     before it is handed); else the least she stands under, taken in (JUDGEMENT: the lesser sails
     handed first, the one she lies under kept); never her storm staysails, which the list sets for
     her to lie under, nor her head sails, which the list judges (package 125, D: a jib her helm
-    needs is kept), and her last sail named as her last; never a sail with work given on it, begun
+    needs is kept), and her last sail named as her last; the tartane's mizen before any reef
+    (`mizen_lateen_first`); never a sail with work given on it, begun
     or waiting (the order named next is said given and in hand: the lead's nudge 264, "no refusal
     names an order that is itself refused" nor one already in hand); only an order the grammar
     takes for that sail alone, in her own name for it where the grammar takes that. With nothing
@@ -1113,7 +1153,9 @@ def beyond_the_list(ship: Ship, unset: str = "") -> str:
     reefable = [sl for sl in candidates if sl.is_set and not sl.flying and sl.reefs < sl.reef_bands]
     # a reef first, of the largest with a band left; else the least taken in, the lesser sails
     # handed first and the one she lies under kept
-    tries = [("reef", "reefs it", sl) for sl in sorted(reefable, key=lambda sl: -sl.area_m2)]
+    mizen = mizen_lateen_first(ship)
+    tries = [("take in", "takes it in", mizen)] if mizen is not None else []
+    tries += [("reef", "reefs it", sl) for sl in sorted(reefable, key=lambda sl: -sl.area_m2)]
     tries += [
         ("take in", "takes it in", sl)
         for sl in sorted(candidates, key=lambda sl: sl.area_m2)

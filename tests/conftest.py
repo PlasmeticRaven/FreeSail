@@ -1152,6 +1152,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_shorten_sail_refusal.py::test_a_jib_alone_forward_is_left_on_her_while_sail_abaft"
         "_stands",
         "test_shorten_sail_refusal.py::test_storm_staysails_still_coming_are_not_said_to_be_set",
+        # both tartanes' road in gusts (two to six seconds a case on three loaded workers),
+        # 2026-12-22
+        "test_shorten_sail_refusal.py::test_a_tartanes_mizen_comes_in_before_her_jib_and_she_is"
+        "_not_brought_up_aback",
     }
 )
 

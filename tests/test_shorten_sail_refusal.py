@@ -43,20 +43,20 @@ SCUD = "; 'scud' runs her before the wind"
 NOTHING_SET = REFUSED + "she has no sail set" + SCUD + "."
 
 
-def _under_plain_sail(path: Path | str, seed: int = 7, gusts: float = 0.0):
-    """Her plain sail by the wind on the starboard tack in 15 knots, forty minutes, trimmed; the
-    wind steady, or in gusts (0.3 is a scenario's own)."""
+def _under_plain_sail(path: Path | str, seed: int = 7, gusts: float = 0.0, tack: str = "starboard"):
+    """Her plain sail by the wind on the starboard tack, or the other, in 15 knots, forty minutes,
+    trimmed; the wind steady, or in gusts (0.3 is a scenario's own)."""
     scenario = Scenario(
         wind_from_deg=0.0,
         wind_speed_kn=15.0,
         gustiness=gusts,
         variability=gusts,
-        ship_heading_deg=292.5,
+        ship_heading_deg=292.5 if tack == "starboard" else 67.5,
         ship_speed_kn=5.0,
         start_time=datetime(1805, 6, 1, 10, 0, 0),
     )
     world = make_world(seed, str(path), scenario)
-    for order in ("call all hands", "set plain sail", "brace sharp up on the starboard tack"):
+    for order in ("call all hands", "set plain sail", f"brace sharp up on the {tack} tack"):
         world.submit(order)
     world.run(1800)
     for i in range(600):
@@ -123,25 +123,28 @@ def _named_serves(world, refusal: str, most: int = 900) -> str:
 
 
 TARTANE_REFUSED = (
-    BEYOND + "the mainsail, the topsail close reefed and the mizen; 'reef the mainsail' reefs it."
+    BEYOND + "the mainsail and the topsail close reefed; 'reef the mainsail' reefs it."
 )
 
 
 @pytest.mark.parametrize("name", ["tartane", "coastguard-tartane"])
 def test_truth_7_741_7_742_each_tartane_is_told_what_stands_and_the_reef_that_serves(name):
     """Truths 7-741 (the tartane) and 7-742 (the coastguard tartane): in 35 knots her gale's
-    reduction reefs her topsail and hauls down her jib, and the next `reduce sail` is refused. The
-    refusal says she stands under her great lateen, her topsail close reefed and her mizen, and
-    names `reef the mainsail`; given next, it reefs her great lateen (measured, 336 to 419 s, her
-    heel 18.2 to 16.6 degrees). Given again at once, while that reef is in hand, the refusal does
-    not name it again, but the next: `reef the mizen`. Before: "Could not shorten sail: 'reef the
-    topsails, one reef': The main topsail is already close reefed (1 reef in)." and nothing named
-    of her two lateens."""
+    reduction takes in her mizen, reefs her topsail and hauls down her jib, and the next `reduce
+    sail` is refused. The refusal says she stands under her great lateen and her topsail close
+    reefed, and names `reef the mainsail`; given next, it reefs her great lateen (measured, 342 to
+    412 s). Given again at once, while that reef is in hand, the refusal does not name it again:
+    the trader is told the next, `take in the topsail`, and the coastguard, whose hands have begun
+    on it, that the work is in hand. Before: "Could not shorten sail: 'reef the topsails, one
+    reef': The main topsail is already close reefed (1 reef in)." and nothing named of her two
+    lateens. Her mizen stood till after the great lateen's reef, and was named to be reefed then,
+    until it was seen to bring her up aback in gusts (the test of the tartanes' jib)."""
     world, refused = _in_the_gale(ROOT / "data" / "ships" / f"{name}.yaml")
     assert refused == TARTANE_REFUSED
     assert world.submit("reef the mainsail").kind != "order.rejected"
     again = world.submit("reduce sail")
-    assert again.kind == "order.rejected" and again.text.endswith("'reef the mizen' reefs it."), (
+    assert again.kind == "order.rejected" and "'reef the mainsail'" not in again.text, again.text
+    assert again.text.endswith(("'take in the topsail' takes it in.", "the topsail is in hand.")), (
         again.text
     )
     runner = world.ship.extra["evolutions"]
@@ -152,10 +155,10 @@ def test_truth_7_741_7_742_each_tartane_is_told_what_stands_and_the_reef_that_se
     assert world.ship.sails["main.lateen"].reefs == 1
     after = world.submit("reduce sail").text
     assert after == (
-        BEYOND + "the mainsail close reefed, the topsail close reefed and the mizen; 'reef the "
-        "mizen' reefs it."
+        BEYOND + "the mainsail close reefed and the topsail close reefed; 'take in the topsail' "
+        "takes it in."
     ), after
-    assert _named_serves(world, after) == "reef the mizen"
+    assert _named_serves(world, after) == "take in the topsail"
 
 
 def test_truth_7_743_the_polacre_probe_under_her_fore_lateen_is_told_it_stands(tmp_path):
@@ -809,6 +812,44 @@ def test_in_a_gales_gusts_her_storm_staysail_does_not_free_her_fore_lateen(name,
         raise AssertionError("the gale's words go in a circle")
     assert not storm.standing(fore) and "the storm staysail, which it leaves on her" in result.text
     assert _least_way(world, 1800) > -0.25
+
+
+@pytest.mark.parametrize(
+    ("name", "kn", "seed", "tack"),
+    [
+        ("tartane", 35.0, 5, "starboard"),
+        ("tartane", 40.0, 6, "larboard"),
+        ("coastguard-tartane", 40.0, 6, "larboard"),
+    ],
+    ids=lambda v: v if isinstance(v, str) else f"{v:g}",
+)
+def test_a_tartanes_mizen_comes_in_before_her_jib_and_she_is_not_brought_up_aback(
+    name, kn, seed, tack
+):
+    """The tartanes in the scenario's own gusts, led by `reduce sail` and the orders it names till
+    nothing is left her but her storm jib or no sail: her mizen comes in before her jib does, or is
+    shifted for her storm jib, and before her great lateen has a reef, and she never goes astern,
+    her way read each second. Old: the jib came in first, with her mizen standing whole; the mizen
+    brought her head up, she was taken aback, and lay going astern for 717, 676 and 860 seconds of
+    these three roads. With no order given she never did."""
+    world = _under_plain_sail(ROOT / "data" / "ships" / f"{name}.yaml", seed, 0.3, tack)
+    _blow(world, kn)
+    sails = world.ship.sails
+    assert sails["jib"].is_set and sails["mizzen.lateen"].is_set
+    for _ in range(20):
+        result = world.submit("reduce sail")
+        if result.kind == "order.rejected":
+            named = NAMED.search(result.text)
+            if named is None:
+                break
+            assert world.submit(named.group(1)).kind != "order.rejected", result.text
+        assert _least_way(world, 300) > -0.25, (_off_and_way(world), result.text)
+        whole = sails["jib"].is_set and not sails["main.lateen"].reefs
+        assert whole or not storm.standing(sails["mizzen.lateen"]), result.text
+    else:
+        raise AssertionError("the gale's words go in a circle")
+    assert not storm.standing(sails["main.lateen"])
+    assert sails["main.lateen"].state is not SailState.BLOWN_OUT  # or the case shows nothing
 
 
 def test_lying_a_try_her_fore_lateen_comes_in_and_her_mizen_holds_her_up():

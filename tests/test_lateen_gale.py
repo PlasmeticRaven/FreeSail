@@ -453,13 +453,14 @@ def test_once_her_reefs_are_gone_reduce_sail_takes_in_her_mizen_and_her_fore_lat
     assert _lateens_set(old) == dict.fromkeys(POLACRE_LATEENS, True)
 
 
-def test_the_tartane_is_outside_it_and_her_reduction_is_as_before():
-    """The tartane, of one mast forward of her mizen: in 35 knots her `reduce sail`s reef her
-    topsail and haul down her jib, and the next is refused, as before, with her two lateens left
-    on her. The refusal's words moved (the lead's nudge 263; truths 7-741 and 7-742,
-    `tests/test_shorten_sail_refusal.py`): it says what she stands under and names `reef the
-    mainsail`, where it was "Could not shorten sail: 'reef the topsails, one reef': The main
-    topsail is already close reefed (1 reef in)." before."""
+def test_the_tartanes_great_lateen_is_outside_it_and_her_mizen_comes_in_with_her_jib():
+    """The tartane, of one mast forward of her mizen: in 35 knots her `reduce sail`s take in her
+    mizen, reef her topsail and haul down her jib, and the next is refused with her great lateen
+    left on her whole. Her mizen was left on her too till the lead's nudges 306 and 307 ("her
+    mizen first, her main lateen last"): with it standing and her jib in, she was taken aback in
+    gusts (`tests/test_shorten_sail_refusal.py`). The refusal says what she stands under and names
+    `reef the mainsail` (nudge 263; truths 7-741 and 7-742), where it was "Could not shorten sail:
+    'reef the topsails, one reef': The main topsail is already close reefed (1 reef in)." before."""
     world = _from(_settle(Path("data/ships/tartane.yaml"), 35.0))
     refused = None
     for _ in range(5):
@@ -471,10 +472,10 @@ def test_the_tartane_is_outside_it_and_her_reduction_is_as_before():
     assert refused is not None
     assert refused.text == (
         "Order not carried out ('reduce sail'): Could not shorten sail: nothing of its own is left "
-        "to take in or reef, and she stands under the mainsail, the topsail close reefed and the "
-        "mizen; 'reef the mainsail' reefs it."
+        "to take in or reef, and she stands under the mainsail and the topsail close reefed; 'reef "
+        "the mainsail' reefs it."
     )
-    assert world.ship.sails["main.lateen"].is_set and world.ship.sails["mizzen.lateen"].is_set
+    assert world.ship.sails["main.lateen"].is_set and not world.ship.sails["mizzen.lateen"].is_set
 
 
 # The xebec's findings 2 to 4 (the lead's nudges 286 and 287), on her shape: no jib named at her

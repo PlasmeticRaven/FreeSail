@@ -47053,7 +47053,7 @@ Measured with seed 7, close-hauled on the starboard tack, 67.5 degrees off, unde
   - The sixth brails up her mizen. The seventh is refused as the fifth was before, in the same words.
   - **She does not sail on with her fore lateen in:** with no head sail left (her jib was taken in by the plan as loaded, and in 35 kn she is under the storm line), the trader lies 48 to 67 degrees off over the fifteen minutes after, with 0.7 to 1.8 kn of sternway, her helm working between 25 degrees one way and 3 the other, nothing aback. With her mizen in too, 44 to 71 degrees off with 0.45 to 1.86 kn astern, and her mizen topsail straining.
   - The polacre probe, her lateens made whole (dipping), keeps her way with her jibs or her storm staysails set: 5.7 kn in 35 kn, and 7.1 in 40, after her fore lateen is in.
-- **The tartane in 35 kn**, as before: two `reduce sail`s reef her topsail and haul down her jib, and the third is refused, "Could not shorten sail: 'reef the topsails, one reef': The main topsail is already close reefed (1 reef in).", with both her lateens set.
+- **The tartane in 35 kn**, as before *(her mizen comes in first since 2026-12-22: "the words' follow-up sent back")*: two `reduce sail`s reef her topsail and haul down her jib, and the third is refused, "Could not shorten sail: 'reef the topsails, one reef': The main topsail is already close reefed (1 reef in).", with both her lateens set.
 - **Every committed ship's reduction is as before, byte for byte:** the 22 files in 30 and 40 kn, settled fifteen minutes under plain sail, then `shorten sail`, `reduce sail` and `shorten sail` five minutes apart. Each order's reply, every line from the first order on, her sails' states and reefs, and her heel, way and heading are the same on the trunk at `8553e17c` and on this branch, 44 of 44. No committed file carries a whole lateen on a ship of three masts, and no committed file is a ship of whole lateens with no reef (the guards in `tests/test_lateen_gale.py`). *(So when it was measured. The polacre and the polacre of war have come to the trunk since, and their `reduce sail` moves: see the section on nudge 303.)*
 - **Found, not mended:** the polacre's files never have their main course reefed by `shorten sail`. `_after_sail_lines` finds her topsails by a topmast above their yards, and her masts are pole masts with none. It is the course's reef of every rig with topsails (the lead's ruling 4 of 2026-11-06), and her files are not on this branch. Carried for the lead.
 
@@ -47354,7 +47354,7 @@ Built on the words' hash after `3e8f82e8`. Her two files measured in scratch wit
 - **The fifteen pinned long days** beside nudge 259's build: thirteen the same, line for line. Two move, each in the gale's refusals alone, by their captain's standing orders and rule giving `shorten sail` in the gale. The lee shore (1,591 lines) at 9720, 15060, 25124, 32160 and 32460: "Could not shorten sail: 'take in the studdingsails': Nothing done: ..." is now "Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the fore storm staysail, ...", every tick, kind and count as before. The station gale at 11763, 15060, 25124 and 41880 the same; and at 38935 one refusal more is said (1,750 lines for 1,749), where the list's lines were the same words as the last refusal's and went unsaid (the log says a repeated refusal once), and the words now name what she stands under, which has changed since. Its line count and digest, pinned in `tests/test_captain_trials.py`, move old beside new: 1749 to 1750, 6e199c2f176f357e to 8ac90700552d60f1.
 
 ### Pins moved, old beside new
-- `test_lateen_gale.py::test_the_tartane_is_outside_it_and_her_reduction_is_as_before`: her refusal, the list's line for the topsail's reef, now what she stands under and `reef the mainsail`.
+- `test_lateen_gale.py::test_the_tartane_is_outside_it_and_her_reduction_is_as_before` (since 2026-12-22 `test_the_tartanes_great_lateen_is_outside_it_and_her_mizen_comes_in_with_her_jib`): her refusal, the list's line for the topsail's reef, now what she stands under and `reef the mainsail`.
 - `test_lateen_gale.py::test_once_her_reefs_are_gone_reduce_sail_takes_in_her_fore_lateen_then_her_mizen`: its two refusals, the same words before, now each what stands, her lateens standing in the old rule's and not in the new. (Renamed 2026-12-22 `..._takes_in_her_mizen_and_her_fore_lateen_last`, with the order it holds.)
 - `test_lateen_whole.py::test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so` (three seeds): the warning with its clause.
 - `test_lateen_whole.py::test_where_she_has_not_paid_off_to_the_course_the_line_gives_her_head`: "four points" for "44°".
@@ -47625,7 +47625,7 @@ The merchant xebec and the polacre of war went the same way. Old, the first lay 
 **Her road by the words now:**
 - **The xebecs:** her main lateen, then her mizen; her fore left. The third `reduce sail` is refused, naming the shift to her small lateens, `scud` in a gale, and `take in the fore lateen`.
 - **The polacres:** the topsail's three reefs, then her mizen lateen. Refused, she is told `reef the foresail`, `reef the mainsail`, `take in the mizen topsail`, `take in the mainsail`, `take in the main topsail`, and at the last `take in the fore lateen`. Over the storm line her fore storm staysail is set beside it, and the order is the same: her fore lateen comes in when nothing stands abaft it, and she is left under the staysail (96° off at 3.3 knots, and `scud` runs her at 8.3).
-- **The tartanes,** two masts: her mizen in third, her main lateen the last of them, as before this rule. Held by a truth.
+- **The tartanes,** two masts: her mizen first, her main lateen the last of them, as the lead has it. On the trunk and as this rule was first built her mizen came in third, after her jib and the reef of her great lateen; in gusts that brought her up aback (below).
 - In a steady wind, seed 7, at no step of any of the six ships' roads in 20, 30, 35 and 45 knots does she go astern, and each `scud` named ran her: 165° off or more, 6.2 to 9.0 knots. In gusts, below.
 
 **How the words know.** `scripts.bears_her_off` reads her build: a head sail, or a sail on her foremost mast, bears her off; a gaff or jib-headed sail of that mast only where another mast stands abaft it. Every other sail holds her up (`holding_her_up`). The order and the refusal both read it (`storm.her_last_forward`), and no order naming that sail is given while one abaft it stands. Reefs of it are named.
@@ -47666,6 +47666,23 @@ The merchant xebec and the polacre of war went the same way. Old, the first lay 
 **Where the gale splits her fore lateen before the first order, she goes astern under either rule,** for 109 to 659 seconds: there is no sail left to keep. She is told "Foresail split ..." and "Her sails aback; she had no way on to lose.", and `scud` given then runs her 163° to 166° off at 9 to 10 knots.
 
 (This measure is running; it is put here when it is done.)
+
+**The tartanes: her mizen in before her jib** (`storm.mizen_lateen_first`, `mizen_before_head_sail`). Her great lateen stands near the middle of her, and it is her jib that keeps her head off against her mizen. `reduce sail` hauled the jib down as loaded, or shifted it for her storm jib, with the mizen standing whole. In a steady wind she bore it; in gusts she came up, was taken aback, and lay so for up to 14 minutes. Given no order in the same gale she never went astern.
+- **Now** the order that takes in her jib, or shifts it, takes in her mizen first of all, before the topsail's reef, so that no hands are waited for. Where her jib is not to come in, the refusal names `take in the mizen` before `reef the mainsail`. Not while she lies to or is coming to.
+- **It reaches the two tartanes and no other** of the twenty-four files: a whole lateen abaft the turn of her hull, on a ship of one mast forward of her mizen.
+- **Both tartanes, 20, 25, 30, 35, 40 and 45 knots, gusts of 0.3, seeds 1, 3 and 5 on the starboard tack and 2, 4 and 6 on the larboard:** 72 roads, her way read each second through every order and for five minutes after it. Seconds going astern (over a quarter of a knot), and on how many roads:
+
+| What stood | Old | New |
+|---|---|---|
+| A working sail, whole | 6,256 s, 11 roads (at most 860 s) | **none** |
+| Her great lateen split by the gale | 215 s, 2 roads | 441 s, 3 roads (at most 211 s) |
+| Her storm jib alone | none | 192 s, 2 roads (at most 102 s) |
+| No sail at all, her last taken in | 395 s, 6 roads | 919 s, 12 roads (at most 212 s) |
+
+  - Under her storm jib alone, in 40 and 45 knots, she comes up and falls off, and goes astern now and then, up to 450 seconds of the half hour after; at bare poles too, at a knot or less. It is the end of her road, and she is told `scud`; given there it ran her on all 72, 157° to 175° off at 3.7 knots or more.
+  - Her greatest heel is 39° in 45 knots, where it was 41°, and fewer sails split: 32 before, 19 now.
+- **Pins moved** (`tests/test_shorten_sail_refusal.py`, truths 7-741 and 7-742; `tests/test_lateen_gale.py`, the tartane's reduction). In 35 knots, old: "she stands under the mainsail, the topsail close reefed and the mizen; 'reef the mainsail' reefs it.", then "'reef the mizen' reefs it." New: "she stands under the mainsail and the topsail close reefed; 'reef the mainsail' reefs it.", then "'take in the topsail' takes it in." They still hold what they held: she is told what stands, and each order named serves.
+- **New:** `test_a_tartanes_mizen_comes_in_before_her_jib_and_she_is_not_brought_up_aback`, three roads that went astern for 717, 676 and 860 seconds.
 
 ### Every other rig, by the same rule
 **Up to the storm line it changes nothing for them.** On all twenty-one ships' roads in 35 knots, by the wind, running, hove to and told to heave to, no square-rigged ship and no fore-and-after was left by `reduce sail`, or by an order it named, under after sail alone.
@@ -47749,7 +47766,7 @@ Twenty-one files: the nineteen of the trunk that are no boat, and the xebec's tw
 | polacre | the list's words, her lateens, main course and topsail standing | 40 minutes and more | (This measure is running; it is put here when it is done.) |
 | polacre of war | the same | 37 minutes (till her jib was loaded and came in); running, 40 and more | the same |
 | cutter | the list's words while her storm jib was shifted | 7 minutes | "she stands under the foresail, the mainsail and the topsail close reefed; the work given on the storm jib is in hand; 'reef the mainsail' reefs it" |
-| tartane | the same | 9 minutes | "she stands under the mainsail, the topsail close reefed and the mizen; the work given on the storm jib is in hand; 'reef the mainsail' reefs it" |
+| tartane | the same | 9 minutes | "she stands under the mainsail and the topsail close reefed; the work given on the storm jib is in hand; 'reef the mainsail' reefs it" |
 | coastguard tartane | the same | 7 minutes | the same |
 | smack | the same, by the wind only | 3 minutes | "she stands under the foresail and the mainsail; the work given on the storm jib is in hand; 'reef the mainsail' reefs it" |
 | merchant brig | the list's words while her fore storm staysail was set, by the wind only | 2 minutes | "she stands under the fore storm staysail loosed, the foresail close reefed, the fore topsail close reefed, the main storm staysail and the main topsail close reefed; 'take in the foresail' takes it in" |
