@@ -59,6 +59,7 @@ Read and sailed: the stage `501a4bfa` (hash `96785262` on the trunk `7ae86f64`),
 1. `_named_serves` in `tests/test_shorten_sail_refusal.py` now takes a reef as done if a sheet has parted, where it wanted the sail set. Name the one ship it is for.
 2. The tartanes' second refusal is pinned as either of two endings; each ship's own could be pinned.
 3. The brief says the station gale's digest moves for two reworded refusals only. That is true against `c8934de7`, not against the trunk (point 6).
+4. Over 40 knots a standing `shorten sail` sets storm canvas on a ship lying at anchor. The trunk does it on the brig and the tartane; the polacres now do it too.
 
 ## The nine points
 
@@ -152,7 +153,51 @@ Read and sailed: the stage `501a4bfa` (hash `96785262` on the trunk `7ae86f64`),
 
 - `test_shorten_sail_refusal.py`, `test_lateen_gale.py`, `test_sweeps.py` and `test_rig_words.py`, slow with fast: 269 passed.
 - The thirteen files of point 6 but `test_known_truths.py`, fast tier: all passed but the four of MUST 1. Of their slow tier, 109 chosen by the changed tests' names: passed, the station gale among them.
-- The fast tier of the other files that name these orders: still running as this was first pushed; its result follows here.
+- The fast tier of the other 38 test files that name these orders or `scud` (`test_known_truths.py` left out): 3,551 passed, 1 expected failure.
+
+## Added at the lead's word of 08:28: what else "she has no sail set" changes
+
+**In short: nothing a ship does is lost, nothing raises where it used to pass, and the refusal is right. The four rows keep their whole catch if the table's ship is given her topsails first.**
+
+**Every ship, every state. OBSERVED.** `shorten sail` on all 24 files, 21 states of canvas (bare; topsails, plain sail or all of it loosed, sheeted, in the gear, goose-winged or blown out; going up at 3, 60 and 300 seconds; `furl all` at 30 and 200), in 10, 34, 36 and 45 knots: 2,016 cases on each tree.
+
+| Trunk | Stage | Cases | What they are |
+|---|---|---|---|
+| the same outcome and the same work | | 1,914 | |
+| refused | taken | 32 | the two polacres: her fore storm staysail in 45 knots (must 1's mend), or her mizen lateen loosed |
+| taken | taken, with more work | 20 | the polacres' storm staysail, the tartanes' mizen |
+| **taken** | **refused** | **50** | below |
+
+- **23 of the 50** are `furl all` in hand, every sail in the gear. On the frigate, the cutter and the tartane, followed to the end, the trunk's order waited and then failed: "Could not reef the fore topsail: The fore topsail is furled; it must be set to be reefed." The refusal is the better answer.
+- **The other 27** have the royals left in the gear, a state I forced. The brig brought down by her own orders did not come to it, and is refused on both trees.
+- **At bare poles** the trunk refused already in the list's words, up to 40 knots. It took the order only for the table's stand-in runner, which does not ask whether a topsail is set.
+- **Loosed or going up** is not "no sail set": the order is taken as before.
+- No case raised anything but the refusal.
+
+**Each caller, at bare poles, both trees:**
+
+| Caller | Trunk | Stage | Where the refusal goes |
+|---|---|---|---|
+| A standing order at sea: brig 35 kn, cutter 36 | refused | refused | One `order.rejected` line, routine, said once a watch for each reason. The next order after `then` is given. OBSERVED |
+| The same, polacre 45 kn | refused | **taken**: fore storm staysail set | OBSERVED |
+| A standing order at anchor: brig, polacre, tartane, 35 kn | refused | refused | the same line, with no `scud`. OBSERVED |
+| The same, 45 kn | brig and tartane set their storm canvas at anchor; polacre refused | the same, and **the polacre sets hers too** | OBSERVED (MAY 4) |
+| The rules captain's own order, and his entering "hove to for weather" (frigate, station gale day) | refused | refused | He goes on; an hour later the same sail, heading and way on both. OBSERVED |
+| Three stations through the door's `submit_order` (captain, officer of the watch, sailing master) | refused | refused | Returned as the answer. OBSERVED |
+| A world order to a far ship (`ship "Nancy": order shorten sail`) | taken | taken, the same words | It never reads this code at far detail. OBSERVED |
+| The signal to the convoy to shorten sail | made | made | OBSERVED for the making; I did not see a near ship obey it |
+| The director | | | Its orders to ships are world orders, as above. INFERRED |
+| A near ship's captain, and a routine | | | They give through `World.submit`, which catches the refusal and returns `order.rejected`. INFERRED from the code |
+
+- **Nothing comes out of the tick,** and no routine or plan was seen to stop.
+- **One small change in the log. OBSERVED:** a standing order's refusal is said once a watch for each *reason*, and the reason now names what stands. As her canvas changes, it is said again. That is the station gale's one line more (38935).
+- **A wake:** the refusal stays a routine line of the same kind, so I expect none new. INFERRED; no model or agent was run.
+
+**My judgement.**
+- The refusal is right for a ship with nothing set. There is nothing to shorten, the words are true, and in a gale at sea they name `scud`.
+- **The four rows, given their topsails first, pass unchanged. OBSERVED** on both trees: three, one, one and two `reef_square`, "Not done" still in the frigate's. They catch what they caught, on a ship that could really be given the order.
+- Set the topsails and not all plain sail: with plain sail the topgallants come in too, and three of the four counts would have to move.
+- **Worth adding:** one row each for the ship with no sail set, refused in these words, so that both halves are held.
 
 ## Not checked
 
