@@ -1392,18 +1392,23 @@ def test_a_line_with_no_end_is_not_waited_for(started, monkeypatch):
 
 def test_the_programs_error_output_is_on_a_pipe_of_its_own_and_is_not_shown(started):
     """The program's error output does not run into the lines the watch must read whole:
-    it is read apart, told, and not shown. A warning written there between two reports
-    spoils neither."""
+    it is read apart and not shown. A warning written there between two reports spoils
+    neither. When the session has ended the pane says once how many lines were written
+    there (a program that ends with an error may write dozens: forty-three in a row were
+    told one by one at a rehearsal), and which of the door's own switches they name."""
     warning = ERR + "warning: MARKED Jane Doe, --permission-prompts is not known"
-    s = started([warning, first_report(), warning, WAIT])
+    s = started([warning, first_report(), *[warning] * 42, WAIT])
     assert s.start().status_code == 200
     assert s.admitted.wait(LINE_WAIT_S)
     door = s.door()
     door.stop()
     lines = door.output()[0]
-    told = [x for x in lines if x.startswith("The program wrote a line on its error output")]
-    assert told and all("MARKED" not in x for x in lines)
-    assert told[0].endswith("; it names the door's own --permission-prompts.")
+    (told,) = [x for x in lines if "on its error output" in x]
+    # (the stand-in, interrupted, may write a few lines more of its own there)
+    assert told.startswith("The program wrote ") and int(told.split()[3]) >= 43
+    assert " lines on its error output that the harbour does not show (" in told
+    assert told.endswith("; they name the door's own --permission-prompts.")
+    assert all("MARKED" not in x for x in lines)
     assert not any(x.startswith("== The seat is refused") for x in lines)
 
 

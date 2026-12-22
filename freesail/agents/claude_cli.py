@@ -547,12 +547,20 @@ class Watch:
             DO_AGAIN,
         )
 
-    def error_line(self, raw: str) -> list[str]:
-        """A line of the program's error output: told, never shown."""
-        raw = raw.strip()
-        if not raw or self.refusal:
+    def error_lines(self, lines: list[str]) -> list[str]:
+        """The program's error output, when it has ended: told in one line (how many
+        lines, how long together, which of the door's own switches they name), and
+        never shown."""
+        if not lines:
             return []
-        return [_not_shown("The program wrote a line on its error output", raw)]
+        text = "\n".join(line.strip() for line in lines)
+        named = [s for s in OWN_SWITCHES if re.search(re.escape(s) + r"(?![A-Za-z-])", text)]
+        return [
+            f"The program wrote {len(lines)} line{'s' if len(lines) != 1 else ''} on its error "
+            f"output that the harbour does not show ({len(text)} characters in all)"
+            + (f"; they name the door's own {', '.join(named)}" if named else "")
+            + "."
+        ]
 
     def never_reported(self, seconds: float) -> None:
         """The session's first report has not come in the time allowed."""

@@ -1458,3 +1458,30 @@ def test_at_the_regatta_too_a_model_that_left_for_good_is_seated_at_no_station(t
     assert (
         g.took(g.station(model_name="another-made-up-model", door="runner"))["phase"] == "station"
     )
+
+
+def test_a_call_that_gave_no_answer_is_not_told_that_there_was_no_reply(tmp_path):
+    """A model that calls `answer` with the argument under another name has replied: the
+    tool's own result says what it takes. It was told in the same breath "I have had no
+    reply ... I record that there was none", which is untrue and the wrong thing to hear
+    in a consent conversation (found at a rehearsal of the second door, 22 December
+    2026). It is told only that its call gave no answer, with the question again; the
+    words about no reply are kept for where there was none; and a yes given rightly
+    after is taken."""
+    g = Game(tmp_path)
+    g.took(g.station())
+    told = json.dumps(g.reply("", ("answer", {"answer": "Yes."})))
+    assert "answer does not take answer; it takes text." in told
+    assert "Your call gave no answer; what the tool said of it is with its result." in told
+    assert "I have had no reply" not in told and "I record that there was none" not in told
+    # a reply with nothing in it is still told so, once
+    silent = json.dumps(g.reply(""))
+    assert "I have had no reply." in silent
+    after = g.reply("", ("answer", {"text": "Yes."}))
+    assert consent.check(WEIGHTS, g.records).verdict == consent.YES or after["phase"] == "consent"
+    # and calls that never answer are not told the question for ever
+    again = Game(tmp_path / "again")
+    again.took(again.station())
+    said = [json.dumps(again.reply("", ("answer", {"answer": "Yes."}))) for _ in range(4)]
+    assert all("Your call gave no answer" in x for x in said[:3])
+    assert "I have had no reply." in said[3]

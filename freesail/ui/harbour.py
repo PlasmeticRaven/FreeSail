@@ -655,18 +655,20 @@ class Door:
 
     def _read_errors(self) -> None:
         """The error output of a session that reports itself: nothing of it is shown.
-        The pane says that lines were written there, and which of the door's own
-        switches a line names (`claude_cli.Watch.error_line`)."""
+        When it has ended the pane says, once, how many lines were written there, and
+        which of the door's own switches they name (`claude_cli.Watch.error_lines`): a
+        program that ends with an error may write dozens."""
         assert self.proc.stderr is not None
+        lines: list[str] = []
         with contextlib.suppress(OSError, ValueError):
             while True:
                 piece = self.proc.stderr.readline(LINE_AT_MOST + 1)
                 if not piece:
                     break
-                with self._watching:
-                    if not self._refused:
-                        for said in self.watch.error_line(piece):
-                            self._add(said)
+                if piece.strip():
+                    lines.append(piece)
+        for said in self.watch.error_lines(lines):
+            self._add(said)
 
     def _refuse_as(self, refuse: Callable[[], None]) -> None:
         with self._watching:
