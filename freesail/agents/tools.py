@@ -1429,15 +1429,19 @@ def opt_out_args(args: Any) -> dict[str, Any]:
     gave them: a withdrawal never hangs on an argument's name (the lead's ruling of 22
     December 2026; a call with its reason under another name was told what the tool
     takes and the station, or the consent conversation, stayed open until a second, right
-    call). `reason` as given; where none was, the first thing given under another name
-    that reads as one (words). `final` as given, and from no other name: it is read from
-    the tool's own setting and nothing else."""
+    call). The record says what the model gave and no more: what is under `reason` is
+    kept as text whatever it is (a number, a list), unless it is absent, null or blank;
+    where it is, the first words given under another name are kept with that name beside
+    them ("(given as `why`)"), since nothing says they were meant as a reason. `final` as
+    given, and from no other name: it is read from the tool's own setting and nothing
+    else."""
     args = dict(args) if isinstance(args, dict) else {}
-    reason = args.get("reason")
-    if not isinstance(reason, str) or not reason.strip():
+    given = args.get("reason")
+    reason = "" if given is None else given if isinstance(given, str) else str(given)
+    if not reason.strip():
         reason = next(
             (
-                v
+                f"{v.strip()} (given as `{k}`)"
                 for k, v in args.items()
                 if k not in ("reason", "final") and isinstance(v, str) and v.strip()
             ),

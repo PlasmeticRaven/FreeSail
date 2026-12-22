@@ -751,7 +751,7 @@ After that the seat is as at every door: a model whose consent is not on record 
 
 **If the harbour itself is killed outright** (not closed, not stopped: ended by the Task Manager or a crash): on Windows the platform ends the session and everything it started with it. On other systems the session is left running, and you end it yourself. Where Windows will not give the session a job of its own, the pane says so in its first lines, and the session should be stopped from the harbour before the harbour is closed.
 
-**What is not built yet.** The director cannot start a seat through this door (`seat: ... via codex` of section 19b is the other door's); only you can, from the harbour. A call held for hours (a long stand-by) is given the time on the command line and has not been tried against the real program.
+**What is not built yet.** The director cannot start a seat through this door (`seat: ... via codex` of section 19b is the other door's); only you can, from the harbour. A call held for hours (a long stand-by) is given the time on the command line and has been tried against the real program once: a stand-by of thirty-five and a half minutes came back whole (the first real seat, 22 December 2026). Hours have not been tried.
 
 **To be confirmed on your own machine at your first session** (tell the project what the pane said):
 
@@ -760,6 +760,10 @@ After that the seat is as at every door: a model whose consent is not on record 
 - that the model's calls of the game's tools are carried out (an error of the program's own at a call is told in the pane as *A call of the game's was answered with an error*);
 - that *stop* leaves nothing of the session running: when the session's program has ended the pane says, of the door's own knowledge, how many processes the session started in the job the harbour held them in (on Windows; elsewhere, of the session's process group) and that none of them is left running. That line, and not a count of names in the Task Manager, is the door's account, and it says its own limit: a program that left the job or the group of itself, or was started in the instant before the job held it, is not seen. Where the platform will not say how many there were, the pane says that and claims nothing. the door ends only the one process it started and what that process started, by the platform's own handles, and never anything by its name;
 - what a stand-by longer than half an hour does.
+
+**A session stopped from the harbour** ends its pane with "== The Claude Code session at the watcher has ended: stopped from the harbour. ==". The program's exit code is shown only where the harbour did not stop it: after a stop it is whatever the platform gave a program that was ended, and reads as a fault that is none.
+
+**A tool's words longer than the program cuts them.** A command-line agent's program cuts a tool's description at about two thousand characters (2,048, by its documentation; the first real seat's model reported `stand_by`'s description cut off partway through its list of events, which is where that length falls). The bridge sends no description longer: `stand_by`'s list of events, and what the weather's events mean, are sent whole under its argument `until`, and its description says so. Whether the program also cuts an argument's words is not known; the library's topic `tools` has every tool's words whole, and a stand-by for a word that is no event is answered with the whole list.
 
 ## 20. The needs: hunger, thirst and sleep at a station (package 54)
 

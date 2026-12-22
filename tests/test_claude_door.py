@@ -1361,7 +1361,16 @@ def test_the_session_stopped_leaves_nothing_its_program_started_running(started,
     # the account comes before the session's closing line, which is the pane's last on
     # every machine: here the child is surely still there when the program has ended, so
     # the account is surely the later of the two to be ready, and the closing waits for it
-    assert "has ended (exit code" in lines[-1] and lines.index(tally) == len(lines) - 2
+    assert lines.index(tally) == len(lines) - 2
+    # a stop from the harbour is said as one, and the program's code after it is not
+    # shown, which a player may take for a fault (package 148, the first real seat); the
+    # code is shown where the harbour did not stop the session (the test of a program
+    # that ended of itself, below)
+    assert (
+        lines[-1]
+        == "== The Claude Code session at the watcher has ended: stopped from the harbour. =="
+    )
+    assert all("exit code" not in x for x in lines)
     if os.name == "nt":
         assert "by the job the harbour held them in" in tally
         assert "were started in it" in tally and "None is left running. (A program" in tally

@@ -806,10 +806,16 @@ class Door:
         with self._closing:
             if self.code is not None:
                 return
-            self._add(
-                f"== The {self.words()} has ended (exit code {code}): "
-                f"{'stopped from the harbour' if self.stopped else why}. =="
-            )
+            if self.stopped and self.watch is not None:
+                # a stop from the harbour is no fault of the program's, and its code
+                # after one reads as a fault (package 148, the first real seat): the
+                # code is shown only where the harbour did not stop it
+                self._add(f"== The {self.words()} has ended: stopped from the harbour. ==")
+            else:
+                self._add(
+                    f"== The {self.words()} has ended (exit code {code}): "
+                    f"{'stopped from the harbour' if self.stopped else why}. =="
+                )
             self.code = code
         if self._report_timer is not None:
             self._report_timer.cancel()

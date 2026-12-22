@@ -240,6 +240,45 @@ RECONNECTED_WORDS = (
     "resource freesail://brief, should your conversation have lost it)."
 )
 
+# The length a tool's description is kept within at this bridge (package 148, the first
+# real seat's own finding: the `stand_by` tool's words reached the model cut off partway
+# through the list of events). A command-line agent's program cuts a tool's description
+# that is longer; the cut seen fell where 2,048 characters of the words sent end, which
+# is the length the program's own documentation gives. Counted in bytes, the stricter.
+DESCRIPTION_AT_MOST = 2048
+
+# Where the words of `stand_by` that do not fit are sent whole: under its one argument.
+STAND_BY_LISTED_WORDS = (
+    "every one listed under `until`, with what each of the weather's events means; the "
+    "library's topic 'tools' has this tool's words whole"
+)
+
+
+def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]]:
+    """A game's tool as this bridge sends it: its words and its arguments' schema. The
+    table's own (`tools.description_of`, `tools.parameters_schema`) wherever the words
+    fit in `DESCRIPTION_AT_MOST`. `stand_by`'s do not: its list of events and what the
+    weather's events mean go under its argument `until`, whole, and its description says
+    so; nothing of them is left out of what is sent."""
+    words, schema = tools.description_of(name, director=director), tools.parameters_schema(name)
+    if len(words.encode()) <= DESCRIPTION_AT_MOST or name != "stand_by":
+        return words, schema
+    events, weather = f"({tools.STAND_BY_EVENTS})", f"{tools.WEATHER_EVENT_WORDS} "
+    if words.count(events) != 1 or words.count(weather) != 1:
+        return words, schema  # the table's words have changed shape: sent as they are
+    short = words.replace(events, f"({STAND_BY_LISTED_WORDS})").replace(weather, "")
+    until = dict(schema["properties"]["until"])
+    until["description"] = (
+        f"{until['description']}. The events: {tools.STAND_BY_EVENTS}. {tools.WEATHER_EVENT_WORDS}"
+    )
+    schema = {**schema, "properties": {**schema["properties"], "until": until}}
+    return short, schema
+
+
+# A stand-by's sentence as a result gives it: while the wait is ahead, and once it is over
+STANDING_BY_WORDS, STAND_BY_AHEAD_WORDS = "Standing by until ", "; you will be sampled then."
+STOOD_BY_WORDS, STAND_BY_OVER_WORDS = "You stood by until ", "; that wait is over."
+
 SAY_DESCRIPTION = (
     "Write a note in your journal under your mark, or nothing (leave text out), and hand "
     "the floor back: the game runs on to your next turn and this returns it when it "
@@ -1204,7 +1243,7 @@ class Bridge:
             else:
                 # a stand-by taken ends the turn in the game, with no result (package 28c)
                 until = (a.get("interim") or {}).get("until") or args.get("until")
-                did = f"Standing by until {until}; you will be sampled then."
+                did = f"{STANDING_BY_WORDS}{until}{STAND_BY_AHEAD_WORDS}"
                 if a.get("floor") == "model":  # a game that still waits for the turn's end
                     a, more = self._send(Reply())
                     new += more
@@ -1273,6 +1312,13 @@ class Bridge:
     def _turn_open(self, opened: list[Turn], did: str) -> str:
         first = opened[0].content
         line = f"Your turn is open: sample at {first.get('stamp')} ({first.get('reason')})."
+        # a stand-by's own sentence is read here after the wait it speaks of is over
+        # (package 148, the first real seat's finding: "you will be sampled then" under
+        # "Your turn is open" read as a contradiction): said in the tense that is true
+        if did.startswith(STANDING_BY_WORDS) and STAND_BY_AHEAD_WORDS in did:
+            did = STOOD_BY_WORDS + did[len(STANDING_BY_WORDS) :].replace(
+                STAND_BY_AHEAD_WORDS, STAND_BY_OVER_WORDS, 1
+            )
         body = self._render(opened)
         return f"{line}\n{did}\n\n{body}" if did else f"{line}\n\n{body}"
 
@@ -1508,13 +1554,7 @@ def build_server(bridge: Bridge) -> MCPServer:
     director = bridge.game.name == "director"
     offered = _game_tool_names(director)
     mcp_tools = [
-        _tool(
-            bridge,
-            name,
-            tools.description_of(name, director=director),
-            tools.parameters_schema(name),
-            list(t.params),
-        )
+        _tool(bridge, name, *described(name, director=director), list(t.params))
         for name, t in tools.TOOLS.items()
         if name in offered
     ]

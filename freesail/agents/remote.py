@@ -1285,8 +1285,9 @@ class Desk:
             return {"out_of_turn": True, "words": self.released_words(seat)}
         leave = next((c for c in reply.calls if c.name == "opt_out"), None)
         if leave is not None:
-            why = " ".join(str(leave.args.get("reason", "")).split())
-            final = tools.truthy(leave.args.get("final", False))
+            given = tools.opt_out_args(leave.args)  # whatever its arguments are named
+            why = " ".join(str(given["reason"]).split())
+            final = tools.truthy(given.get("final", False))
             h.door_act("leave", why, "the opt_out tool", final=final)
             return {"out_of_turn": True, "words": self.released_words(seat)}
         # the two other ways of stopping never wait for a turn either (package 37g, item

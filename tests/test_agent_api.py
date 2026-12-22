@@ -1506,27 +1506,43 @@ def test_at_the_consent_question_opt_out_leaves_whatever_its_arguments_are_named
     assert "does not take" not in told
     record = consent.check(WEIGHTS, g.records)
     assert record is not None and record.verdict == consent.LEFT
-    assert record.conditions == "Not for me."
+    assert record.conditions == "Not for me. (given as `why`)"
     assert g.reply("Am I still here?")["phase"] == "stopped"
 
 
-def test_at_a_station_opt_out_leaves_whatever_its_arguments_are_named(tmp_path):
-    """So at a station, in the model's own turn: the station is released at once, the
-    reason given under another name is kept, and `final` is read from its own name and
-    from no other (a word under another name does not make a leaving final)."""
-    for args, reason, final in (
-        ({"why": "Enough for today."}, "Enough for today.", False),
-        ({"because": "Enough.", "final": True}, "Enough.", True),
-        ({"forever": True, "note": "Done."}, "Done.", False),
-        ({"count": 3}, "", False),
+@pytest.mark.parametrize("when", ["in its own turn", "out of turn"])
+def test_at_a_station_opt_out_leaves_whatever_its_arguments_are_named(tmp_path, when):
+    """So at a station, in the model's own turn and out of it (standing by, where a model
+    usually is: the road the door's reader found unmended): the station is released at
+    once, and the record says what the model gave and no more. What is under `reason` is
+    kept as text whatever it is; words under another name are kept with that name beside
+    them; `final` is read from its own name and from no other (a word under another name
+    does not make a leaving final)."""
+    for n, (args, reason, final) in enumerate(
+        (
+            ({"why": "Enough for today."}, "Enough for today. (given as `why`)", False),
+            ({"because": "Enough.", "final": True}, "Enough. (given as `because`)", True),
+            ({"forever": True, "note": "Done."}, "Done. (given as `note`)", False),
+            ({"finall": "true"}, "true (given as `finall`)", False),
+            ({"reason": "  ", "station": "watcher"}, "watcher (given as `station`)", False),
+            ({"reason": "Tired.", "why": "Other."}, "Tired.", False),
+            ({"reason": 3}, "3", False),
+            ({"reason": ["a", "b"]}, "['a', 'b']", False),
+            ({"reason": None}, "", False),
+            ({"count": 3}, "", False),
+        )
     ):
-        g = Game(tmp_path / str(len(args)) / reason.replace(" ", "_").strip("."))
+        g = Game(tmp_path / str(n))
         consent.Record(
             WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed"
         ).write(g.records)
         assert g.took(g.station())["phase"] == "station"
-        told = json.dumps(g.reply("", ("opt_out", args)))
-        assert "does not take" not in told, told
+        if when == "out of turn":
+            g.driver.tick(1)
+            assert g.reply("", ("stand_by", {"until": "a glass"}))["floor"] == "game"
+        a = g.reply("", ("opt_out", args))
+        assert bool(a.get("out_of_turn")) is (when == "out of turn"), a
+        assert "does not take" not in json.dumps(a), a
         h = g.harness
         assert h.agent.released
         left = h.agent.leavings[-1]

@@ -228,6 +228,8 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
     for name, t in TOOLS.items():
         if t.director_only:
             continue
+        if name == "stand_by":
+            continue  # its words are longer than this bridge sends in one piece: below
         assert listed[name].description == t.description
         assert listed[name].input_schema == tools.parameters_schema(name)
     assert listed["say"].description == M.SAY_DESCRIPTION
@@ -237,6 +239,56 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
     listed = {t.name for t in session(d, script)}
     assert "world_order" in listed and "truth" in listed
     assert listed == {*tools.tool_names(pictures=True, director=True), "say"}
+
+
+# The length at which a command-line agent's program cuts a tool's description: written
+# here in the test's own figures, not read from the bridge's.
+CUT_AT_BYTES = 2048
+
+
+@pytest.mark.parametrize("station", ["watcher", "director"])
+@pytest.mark.parametrize("launched", [False, True])
+def test_no_tools_words_at_this_bridge_are_longer_than_a_program_cuts_them(
+    tmp_path, station, launched
+):
+    """The first real seat through the second door found `stand_by`'s description cut
+    off partway through its list of events: the model could not read what wakes it. No
+    tool's description this bridge lists, for a station or the director, for a session
+    the harbour started or another, is longer than the program's cut; nor are the
+    server's own instructions. And nothing of `stand_by`'s words is lost by it: every
+    event the table's description names, and what the weather's events mean, is in what
+    is sent under its argument."""
+    g = Game(tmp_path)
+    b = M.Bridge(GameClient("http://localhost:8000", station, http=g.http), WEIGHTS, wait=5.0)
+    b.launched = b.harbour_mcp = launched
+
+    async def script(c):
+        return (await c.list_tools()).tools
+
+    listed = {t.name: t for t in session(b, script)}
+    assert "stand_by" in listed and ("get_brief" in listed) is launched
+    for name, t in listed.items():
+        assert len(t.description.encode()) <= CUT_AT_BYTES, (name, len(t.description.encode()))
+    for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
+        assert len(words.encode()) <= CUT_AT_BYTES
+    # the table's words are longer than the cut (were they not, this test would prove
+    # nothing of the mend), and each piece of them is somewhere in what is sent
+    whole = TOOLS["stand_by"].description
+    assert len(whole.encode()) > CUT_AT_BYTES
+    sent = listed["stand_by"].description
+    under = listed["stand_by"].input_schema["properties"]["until"]["description"]
+    from freesail.api import readings as R
+
+    events = [w for w, spec in R.EVENTS.items() if not spec.absent]
+    assert len(events) > 100
+    for w in events:
+        assert f"'{w}'" in under, w
+    assert tools.WEATHER_EVENT_WORDS in under and "listed under `until`" in sent
+    # what is left of the description is the table's own, in its order: every sentence
+    # of it that is not the list or the weather's is in the table's words as it stands
+    for piece in sent.replace(f"({M.STAND_BY_LISTED_WORDS})", "\x00").split("\x00"):
+        assert piece in whole.replace(f"{tools.WEATHER_EVENT_WORDS} ", ""), piece[:80]
+    assert listed["stand_by"].input_schema["required"] == ["until"]
 
 
 def test_a_director_at_an_mcp_door_has_a_session_started_for_its_numbered_seat(
@@ -1237,6 +1289,10 @@ def test_a_read_beside_a_held_call_is_answered_at_once(tmp_path):
     assert out["held"].startswith(
         "Your turn is open: sample at Morning watch, 1 bell (04:30) (a glass)."
     )
+    # the stand-by's own sentence is read after its wait is over, and says so (package
+    # 148, the first real seat: "you will be sampled then" read under "Your turn is open")
+    assert out["held"].split("\n")[1] == "You stood by until a glass; that wait is over."
+    assert "you will be sampled then" not in out["held"]
     assert out["held"].count("== Sample at") == 1
 
 
