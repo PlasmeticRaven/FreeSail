@@ -23,8 +23,8 @@ Two things of the broken second do reach the disk, and are left there:
   file is the count of a Python order whose own file is not there (`standing.restore_absent`),
   which it lists and does not run.
 - **A save written inside the second before it broke**, by a station that left in it
-  (`Harness._save`): it ends at the broken second, with a checkpoint beside it, and stays where
-  it was written (carried fault 236).
+  (`Harness._save`): it ends at the broken second, and stays where it was written (carried
+  fault 236). Nothing is promised here of how it loads.
 
 **The drivers say it** (`ui.server.Driver`, `ui.console.Console`, `agents.repl`): to the player
 (`player_words`), to every station (`tell_stations`, `station_words`), and to whoever mends the
