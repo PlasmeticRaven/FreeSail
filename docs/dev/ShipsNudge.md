@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 10:47 UTC (The credits' b1979b67 not merged: the reader fails the no-network test on one point (a comment or CDATA hiding a script), with a tried mend; the shoulds taken; ONE new hash on top of b1979b67 with the two word changes of 76a6375a; the verdict is on claude/trial-6 at 2e28c6f5.) Nudge number: 359.
+Latest note: 2026-12-22, 13:32 UTC (The primer's 1e169901 is staged and its reader goes out on green quick tests; truth 7-808 tried on my stage; the two things seen are carried fault 238, after the gate; package 138's tip failed its first reader on three musts.) Nudge number: 376.
