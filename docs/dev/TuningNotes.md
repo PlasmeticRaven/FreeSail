@@ -48638,7 +48638,7 @@ A reader who had no part in it read the diff and sailed it, old beside new. Eigh
 
 | Finding | What was so on `15260cab` | Now |
 |---|---|---|
-| 1. Short of her jib, the watch's haul put a tartane in irons, and the order that `reef the jib` names led there | 18 kn, jib taken in: 43° off, a knot astern (old: 66°, 4.5 kn) | 70°, 5.0 kn. In gusts of 0.3, both tartanes, 12 to 22 kn, two seeds, 320 minutes in all: 6 under half a knot (old: 58) |
+| 1. Short of her jib, the watch's haul put a tartane in irons, and the order that `reef the jib` names led there | 18 kn, jib taken in: 43° off, a knot astern (old: 66°, 4.5 kn) | 76°, 4.6 kn. In gusts of 0.3, both tartanes, 12 to 22 kn, two seeds, 320 minutes in all: 6 under half a knot (old: 58) |
 | 2. The xebec with her main in fell off to 96° | 12 and 18 kn: 94° and 96° (old: 63° and 64°) | 70° and 71° |
 | 3. A sheet eased by order was hauled in again the next second, unsaid; `trim sails` was worked twice | the mizen, eased to 37°, back at 22° | it stands at 37° until she hauls it in; `trim sails` trims for the point she is kept at, once |
 | 4. The lugger was told she was luffed up, and was not: her dipping lugs were not drawn with the rest | 96° off, 10 kn: ready about in 120 s, still at 98.6°, 384 m on | ready about in 25 s at 82.6°, 80 m on |
@@ -48722,8 +48722,10 @@ Her lateens' sheets stood at 47° to 54° under the old trim and stand at 23° n
 | Ship | Kept on a course | Kept full and by |
 |---|---|---|
 | no whole lateen, a square sail set on a head yard | `box her off` | the watch boxes her off itself, as before |
+| the same, with yards on her foremost mast alone (the cutter, the schooners) and no work on her sails in hand | `trim for close hauled` and then `full and by` | the same |
 | no whole lateen, no square sail set forward | nothing is said | as before |
 | whole lateens and a yard (tartanes, polacres) | `wear ship` | tartanes `wear ship`, polacres `trim sails` |
+| the tartanes, their jib's sheet still eased 55° or more, as it was set | `trim sails` | `wear ship` |
 | lateens alone (the xebecs) | `trim for close hauled` and then `full and by` | `wear ship` |
 | the xebecs with no lateen standing on the foremost mast | what must come in, then `scud` (`out_of_irons`) | the same |
 
