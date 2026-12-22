@@ -113,6 +113,8 @@ window.freesailHarbourWords = {
   "[data-set=\"doors.desktop.wait\"]": "How many seconds a tool of the desktop client waits for the game before it answers.",
   "[data-set=\"doors.codex.model\"]": "The exact model ID for a Codex session you start from Stations. FreeSail uses it for consent.",
   "[data-set=\"doors.codex.executable\"]": "The path to the Codex CLI, if the harbour cannot find it on PATH.",
+  "[data-set=\"doors.codex.effort\"]": "How hard a Codex session is asked to reason: one word as Codex knows it, a level your model supports. It goes to every new Codex session, the director's seats among them. Empty: medium. \"unset\": nothing is said of it, and Codex uses its own.",
+  "#t-codex-effort": "The reasoning effort for this one session. Empty: as in Settings.",
   "[data-set=\"doors.api.model\"]": "The model the API door calls, exactly as the API knows it. It has no default.",
   "[data-set=\"doors.api.dialect\"]": "Which API the door speaks.",
   "[data-set=\"doors.api.effort\"]": "How hard the model is asked to think, where the API takes that. Empty: the API's own.",
