@@ -4452,8 +4452,11 @@ to either, if reasonably accounted for."
 3. When the **Roche Piguet** bears **070**, steer **east**, between the two, to the open water.
 
 Each bearing may be a degree out and she still comes through at every hour tried: the Castle on 086 to 089, the turn
-with the Isle Verte on 115 to 125, the Pierre Blanche on 108 to 111, the last turn on 065 to 075. With the Castle on
-090 a 74 at the top of a spring is set on the narrows' north bank, for the stream runs hard there.
+with the Isle Verte on 115 to 125, the Pierre Blanche on 108 to 111, the last turn on 065 to 075.
+
+**The first bearings struck a 74 at a spring.** As first drawn up from the sheet, and as first sent to the lead, they had
+the Castle on 090. Sailed so at the top of a spring, a 74 is set on the narrows' north bank, for the stream runs hard
+there. That is why it is 088.
 
 Sailed so in a westerly of 12 knots, about 45 minutes from entrance to open water:
 
@@ -4823,6 +4826,31 @@ here. Three files conflicted, and the trunk's credits stand as the trunk has the
 depth tile, heights tile, coast line and ground cell is byte for byte 3b0bed66's, and the 24 waters are in their bands.
 The merge touches no feature, override, port or tide file.
 
+### The credits' follow-up taken in, and what the settlement changed (the lead's 22 December, 13:53)
+
+The credits' follow-up (`claude/pkg-135-credits-follow`, 90db51ed) is merged on top of the readings' mends. Five files
+conflicted. The credits' words stand as the follow-up has them, with this step's added.
+
+| file | what was settled |
+|---|---|
+| `tools/build_charts.py` | the period charts' credit: the follow-up's text whole, and before it this step's sentence that names Collins, Bellin, Faden, White and Imray by work and year. The comment that three of the tides' sources were "with the owner" now says what he ruled, and where they are named |
+| `docs/references/Charts.md` | this branch's rows (Shom's with the date of its last update, EPSG, the tides' period works); the follow-up's name for the period charts' row, "most of the features and overrides" |
+| `docs/references/licences/shown-and-carried.md` | the table: this branch's three rows and the follow-up's two. **There were two lists of the sources whose terms do not grant the use, one from each branch: there is one now, the follow-up's,** which its test holds against the data. The rows here for eOceanic, Puertos del Estado, visitMyHarbour, bateaux.com, Ifremer, Figaro Nautisme and the Armorique park were in it already and are gone; the three on scans (the Internet Archive, its Collins, the Rumsey collection's Bellin) follow it, and no test reads those |
+| `docs/references/licences/period-works.md` | both sides' paragraphs, and the credit quoted as it is now shown. Its counts are of the chart with this step's five new features: 1,968 for 1,963, and 151 for 149 that rest on a present-day page, 122 for 120 of them Wikipedia's (the church of Bas and the chapel of St Pol) |
+| `data/charts/manifest.yaml` | written again by the tool |
+
+**The tides' three sources have no entry in the manifest,** where I had said that they would. The follow-up names them to
+a player on the credits tab and in the download's notice, with what their terms say, as sources that are *not* in the
+manifest, and its tests hold those words. An entry would need a licence that none of them gives, would show each of them
+twice, and would make the tab's words untrue.
+
+**Channel-west was built again whole** on the merged tree: the ground, the depths, the seven pieces of heights. No depth
+tile, heights tile, coast line or ground cell moves, and the 25 waters are in their bands. The manifest differs in four
+places: `build_hash` (0de608a5f95defbe → 38c4e65f30afcc28, since the tool's own bytes and the words of three features are in
+it), the period charts' name and credit, and the attribution that holds them. The follow-up rewords the sources
+of three of the chart's features (the Needles' cliff light, the Casquets, the Wolf) and of one tidal stream, and moves no
+figure of any.
+
 ### The two readings of this step, and what was mended (the lead's 22 December, 10:16, 10:42 and 10:48)
 
 The lead gave the step to two readers at 3b0bed66. The one who plays failed it on **two musts, both in the channel
@@ -4945,9 +4973,10 @@ Beside 3b0bed66's (8f17ec4b's are the same), on the trunk at 32f328a6 merged, wh
 | gate 5b's passage, gate 5c's merchant, gate 6a, truth 78's fake captain | 756, 3,155, 2,102, 3,167: the same | nothing, to the last line |
 | gate 5c's cruise | 2,190: the same | one line's words, at 11035: "Shaped a course for 48° 30' N, 5° 30' W: SSW by account, 119 miles; **the line passes the Eddystone within eight cables**." Every other line is the same, and her end the same to the bit. Digest 77f9249d4b9eb690 → a2dd44d33a5d441a |
 
-**The passages, for carried fault 170.** Eighty-eight between eight western ports and two places at the edges, planned before
-the headland search came and with it, on this chart: 32 refused both times, the same ones, and no plan changed but
-two refused ones, which no longer lay one mark three times. The search opens none of them.
+**The passages, for carried fault 170.** Eighty-eight between eight western ports and two places at the edges, planned on
+3b0bed66 before the headland search came, and with it on this chart: 32 refused both times, the same ones, and no plan
+changed but two refused ones, which no longer lay one mark three times. Neither the search nor the readings' mends open
+any of them.
 
 **Package 134's own cases on this chart.** The fifth, the frigate off the Lizard bound among the rocks of Béniguet, passes: one mark
 and a way off the land. Two of the others were written with the marks of the chart before this one, and are
@@ -4956,8 +4985,18 @@ of Sein being land, so a place that still does stands for what that case is abou
 this chart; the first place is kept beside it. The way to Morlaix has its second mark by St Matthew's. With the old
 search put back, three of the five fail.
 
-The shipped days with the world's business in them, and truth 7-923's trials, are being sailed again as this is written;
-their table follows here.
+**The shipped days with the world's business in them,** sailed as step 4's section has them (twelve
+hours at seed 7), 3b0bed66 → now:
+
+| scenario | lines | digest | what moves |
+|---|---|---|---|
+| `prize-home` | 879 | ab6cdec40eb0dab5 → aba6fd8ac62284b0 | one line: Looe Island is sighted at 25200 for 25320, two minutes sooner, her mark being on her islet now |
+| `dispatches-falmouth` | 910 → 920 | 452b723f23aeec96 → eba3883a2bd07fe8 | Looe Island a minute sooner, at 4320 for 4380; so other bearings and another fix at 18480; so she is at her anchor in the Sound at 30162 for 30524, six minutes sooner, about 120 m from the old berth, with the same pilot; never over 944 m from her old track |
+| `lugger-roscoff` | 116 | 3923b108f0f53dfe → c5e271870ca97dc8 | one line at the start: the lookout names the Pierre Blanche, "distant two miles: a danger", for a point of the land inshore; one of the world's traders is up to 687 m from her old track |
+| `merchant-schooner-plymouth` | 140 | 880fb7b51cdeda1e → be49e4393f5fe2a8 | no line and nothing of hers; the French schooner `hirondelle` is up to 343 m from her old track |
+| `merchant-ship`, `merchant-brig`, `merchant-cutter`, `smack-falmouth`, `the-channel-observed` | 164, 120, 117, 132, 41 | the same | nothing of the player's |
+
+Truth 7-923's trials are under "The slow tests on the mended chart", below.
 
 ### Every figure moved in `tests/test_heights.py` and `tests/test_chart_audit.py`, old beside new
 
@@ -5105,7 +5144,8 @@ others are the second must's (three seconds to the cell where it is said).
 - **Low drowned ground**, under five metres over the tide: a sheet for each.
 - **The six names at Bas**: a better sheet.
 - **Béniguet's mark**, 6 km from its island: its move, with gate 5c's merchant, 6a and gate 5b's days re-recorded, and the
-  cast at the Iroise brought back by the scenario's own book.
+  cast at the Iroise brought back by the scenario's own book. The lead's ruling (22 December, 13:58): left where it is, and
+  moved after the gate together with the test that holds gate 5c's merchant to it.
 - **The Dart above the pool**: the grid's own river, three metres and four to 50.36 N, and shut beyond.
 
 ## Fault 179's measure: the tide's reserved figures beside open ones (22 December 2026)
