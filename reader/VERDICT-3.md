@@ -70,7 +70,7 @@ By night the page has what the lookout has. That he reads a flag at eight cables
 
 **4. The settings: as told, but for S-2 and S-3.** Tried with thirteen files.
 - An unknown section, a door and fields of a door, the game and the view: each named in the word, and each written back as found.
-- A refused file was untouched without the second button in all eight cases: a key in a value (two), a pace, a list, no text, no YAML, a section of the wrong kind, and a key in an unknown section.
+- A refused file was untouched without the second button in all seven cases: a key in a value (in a door, and in an unknown section), a pace, a list, no text, no YAML, and a section of the wrong kind.
 - **The copy** is beside the old file, `settings-2026-12-22-145129.yaml`, the same bytes and the same permissions.
 - **A key as a value** reached no words and no file but its own copy. I read the road and saw no log and no save that takes these words.
 
@@ -97,7 +97,7 @@ By night the page has what the lookout has. That he reads a flag at eight cables
 
 **The sun drawn, as one of its two readers: I pass it.** I read it whole. The old told easing by counting suns; the new holds each step's size, which is stronger. It fails on a sun eased past the served, one in three steps, one eased twice as fast and then still, and one whose bearing alone jumps. It passes here.
 
-**My plants, 21 that tell something:**
+**My plants, 22 that tell something:**
 
 | Planted | |
 |---|---|
