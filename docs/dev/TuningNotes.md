@@ -47665,7 +47665,7 @@ The merchant xebec and the polacre of war went the same way. Old, the first lay 
 
 **Where the gale splits her fore lateen before the first order, she goes astern under either rule,** for 109 to 659 seconds: there is no sail left to keep. She is told "Foresail split ..." and "Her sails aback; she had no way on to lose.", and `scud` given then runs her 163° to 166° off at 9 to 10 knots.
 
-@@WIDE@@
+(This measure is running; it is put here when it is done.)
 
 ### Every other rig, by the same rule
 **Up to the storm line it changes nothing for them.** On all twenty-one ships' roads in 35 knots, by the wind, running, hove to and told to heave to, no square-rigged ship and no fore-and-after was left by `reduce sail`, or by an order it named, under after sail alone.
@@ -47692,7 +47692,10 @@ The merchant xebec and the polacre of war went the same way. Old, the first lay 
 - **Every sail that holds her up is named,** the aftermost first, whatever stands forward: "'take in the mizen', 'take in the main topsail' and 'take in the mainsail' let her pay off, then 'scud'." Before, a jib or a topsail still standing forward had her told how she lay and no more.
 - **It is named only where it would run her:** not with after sail alone standing, nor in hand, nor with her helm shot away, **nor with sail abaft and less than 4 knots of way** (`WAY_TO_BEAR_UP_KN`). Measured on thirteen ships in 36 and 42 knots, 351 scuds from many states of their canvas: 225 ran her and 126 failed. Every failure had sail abaft and at most 3.7 knots of way; with those sails in, `scud` ran her in all 126. So the tartane refused `heave to` with a knot of way on her is told "'take in the mizen' lets her pay off, then 'scud'." where she was told `scud` alone, which left her 65° to 70° off going astern.
 - **`wear ship`'s end is not the same lines** (`WearScript`), and reads her head and her way already: "Wore ship; ...; she has sternway yet.", or "Could not wear: she came round and lies 50° off the wind in irons, with a knot and three quarters of sternway." Under her mizen alone the xebec wears and says so truly, and ten minutes on she is astern again; the rule above is what keeps her from being there. The first of the two lines names no order.
-- **A wear given up by a ship with no head yards** was told "'Box her off' pays her head off and fills her", which she is refused, or nothing. She is told the sails that hold her up and then `scud`: the xebec under her main and mizen lateens in 16 and 25 knots.
+- **A wear given up by a ship with no head yards** was told "'Box her off' pays her head off and fills her", which she is refused, or nothing. She is told the sails that hold her up and then `scud`: the xebec under her main and mizen lateens in 16 and 25 knots. **So are the polacres,** whose line was "Could not wear: she would not come round." and no more, going astern under after sail in 22 knots and over.
+- **The refused `heave to` and `lie a-try`** name the same, wherever `scud` would not bear her up as she stands. The xebec in 36 knots, her fore lateen in, was told "'scud' runs her before the wind instead", and it left her 39° off going astern. A ship of whole lateens going astern is told it in any wind; the tartanes under the mizen alone in 22 and 28 knots were told nothing that served.
+
+(This measure is running; it is put here when it is done.)
 - **"Box her off!"** is not said to a ship with no head yards. The xebecs, the lugger and the boats, the wind shifted seven points ahead in 10, 16 and 25 knots, from each state of their canvas:
   - with her foremost mast's own lateen standing, or no sail abaft that mast (the boats' lone lug), `wear ship` is named: "Two minutes aback and she has not paid off: 'wear ship' fills her." It filled the xebecs in all 8 met so;
   - otherwise the sails that hold her up are named, then `scud`. `wear ship` filled the xebecs in 12 of 18 met so, and the lugger in 2 of 9; this ran her in all 27.
@@ -47743,7 +47746,7 @@ Twenty-one files: the nineteen of the trunk that are no boat, and the xebec's tw
 
 | Ship | Old | How long | New, at the same place |
 |---|---|---|---|
-| polacre | the list's words, her lateens, main course and topsail standing | 40 minutes and more | @@POLROW@@ |
+| polacre | the list's words, her lateens, main course and topsail standing | 40 minutes and more | (This measure is running; it is put here when it is done.) |
 | polacre of war | the same | 37 minutes (till her jib was loaded and came in); running, 40 and more | the same |
 | cutter | the list's words while her storm jib was shifted | 7 minutes | "she stands under the foresail, the mainsail and the topsail close reefed; the work given on the storm jib is in hand; 'reef the mainsail' reefs it" |
 | tartane | the same | 9 minutes | "she stands under the mainsail, the topsail close reefed and the mizen; the work given on the storm jib is in hand; 'reef the mainsail' reefs it" |
