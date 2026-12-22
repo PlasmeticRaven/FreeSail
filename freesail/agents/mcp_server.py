@@ -865,9 +865,15 @@ class Bridge:
                 # call's to settle, when its own poll is refused the same way
                 self.tell_owner(f"FreeSail: {e.words}")
                 return f"The game did not take the call: {e.words}"
-        if consenting and a.get("released"):
+        if consenting and a.get("phase") == STOPPED:
             # the conversation ended as left: told as the same withdrawal is in its turn
-            # of the lock (`_one`), the held call's to mark the bridge stopped
+            # of the lock (`_one`), the held call's to mark the bridge stopped. Only where
+            # the game says the seat is stopped: a withdrawal sent in the same moment as
+            # the consent answer may find the game past the conversation, the model
+            # seated, and then it is the station that was left and the game's words for
+            # that are the answer (the lead's reader of 8e59fc69: the bridge still
+            # believed it was in the conversation and answered with the yes and the
+            # brief, and nowhere that the station was released)
             return self._outcome(a, stopped=True)
         results = a.get("results") or []
         if a.get("out_of_turn") and results:
@@ -1039,11 +1045,21 @@ class Bridge:
         game whole, as every leaving does (`_call_seated`)."""
         if self.phase != CONSENT:
             return "This tool is for questions during the consent conversation."
+        outs = self._outs
         if question.strip() and self.game.last.get("waiting") == "model":
             self._send(Reply(text=question, raw=raw))
         waiting = self.game.last.get("waiting") == "owner"
         answer = self.game.turns(wait=min(self.wait, 25) if waiting else 0)
         turns = self._take(answer)
+        with self._out:  # a way out on its way to the game is let arrive
+            left = self._outs != outs
+        if left and not answer.get("released"):
+            # as a held stand-by does (`_hand_back`): a withdrawal went to the game while
+            # this question was held, perhaps after its poll had read the owner's reply;
+            # the game is read once more, so that a conversation ended since is answered
+            # with its ending and the bridge marked stopped
+            answer = self.game.turns(wait=0)
+            turns += self._take(answer)
         if answer.get("released"):
             self.phase = STOPPED
             self.stopped_words = str(answer.get("words") or "The consent conversation ended.")
