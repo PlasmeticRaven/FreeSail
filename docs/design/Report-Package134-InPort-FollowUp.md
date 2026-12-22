@@ -15,7 +15,7 @@ It was mended twice, and each mend uncovered one more case:
 | 2eb4cb06: the way kept for every ship | the player's schooner aground in Carrick Road in five southerly winds (carried fault 191) |
 | bf77a515: kept for a far ship, given up aloud by the game's captain | a far schooner at anchor in Torbay, told to come by the Bolt Head, over the land for 154 minutes and 146 m up it; the like from Plymouth and Brest (carried fault 210) |
 
-**The trunk is not free of the second.** A far schooner put on Torbay's anchorage mark, which the planner does not count as arrived there, is sent out by the Bolt Head on the trunk too: with the wind at 180 she is over the land for 98 minutes and 141 m up it, and the same to the minute here. What the trunk's rule cures is the ship it counts as arrived.
+**The trunk is not free of the second.** A far schooner that has lain a while at her anchor in Torbay is taken by her own captain as departing from it, and the arrived rule asks for a ship with no departure. So told, she is sent out by the Bolt Head on the trunk too, and here the same to the minute: with the wind at 180, 98 minutes over the land and 141 m up it. Her line is clear of the land; it is her boards, beating down to the mark, that are not (carried fault 198).
 
 It goes to the design of how a ship finds her way (`docs/design/PassageFinding.md`), with those cases as its tests. The faults the change was meant to cure stand as they were: the mark dropped in silence (191), and a ship sent round her mark again each time her plan is laid afresh (192).
 
