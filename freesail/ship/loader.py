@@ -7,6 +7,7 @@ from typing import Any
 
 import yaml
 
+from freesail.datafile import read_yaml
 from freesail.ship.graph import Ship
 from freesail.ship.schema import ShipFileError, ShipSpec, parse_ship
 
@@ -24,7 +25,7 @@ def load_spec(path: str | Path) -> ShipSpec:
         # the scenario maker's refusal read `data\\ships\\nope.yaml` on Windows)
         raise ShipFileError(f"{path.as_posix()}: no such ship file.") from None
     try:
-        data = yaml.safe_load(text)
+        data = read_yaml(path, text)
     except yaml.YAMLError as e:
         raise ShipFileError(f"{path.as_posix()}: the file is not valid YAML ({e}).") from None
     return parse_ship(data, source=path.as_posix())

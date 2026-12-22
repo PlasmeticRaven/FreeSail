@@ -313,6 +313,28 @@ def launcher_env(
     return env
 
 
+# What the download's own Python is asked, and its one right answer (`main`): that the
+# game's reader has the C parser, and that a ship's file read through it is the document
+# the Python parser makes of the same text.
+ASK_THE_C_PARSER = (
+    "import yaml\n"
+    "from freesail import datafile\n"
+    "ship = sorted((datafile.GAME / 'data' / 'ships').glob('*.yaml'))[0]\n"
+    "have = datafile.c_parser() is not None and datafile.is_the_games_own(ship)\n"
+    "same = datafile.read_yaml(ship) == yaml.safe_load(ship.read_text(encoding='utf-8'))\n"
+    "print('the C parser:', 'yes' if have else 'NO', '- the same document:', "
+    "'yes' if same else 'NO')\n"
+)
+C_PARSER_ANSWER = "the C parser: yes - the same document: yes"
+
+
+def its_python(top: Path, machine: str) -> Path:
+    """The download's own interpreter, as its launcher names it for this machine."""
+    if WINDOWS:
+        return top / "python" / "python.exe"
+    return top / f"python-{'arm64' if machine == 'arm64' else 'x86_64'}" / "bin" / "python3.11"
+
+
 def this_system() -> str:
     return "windows" if WINDOWS else "mac" if MAC else "linux"
 
@@ -697,6 +719,26 @@ def main(argv: list[str] | None = None) -> int:
             bool(running) and len(inside) == len(running),
             "the game runs on the download's own Python",
             "; ".join(exe for exe, _ in running) or "no interpreter found",
+        )
+        # The game reads its own data with the YAML library's parser written in C (package
+        # 128, step 3: `freesail/datafile.py`), which the wheels the locks pin carry for
+        # each of the three platforms; without it the game is right and several times slower
+        # to make a world, and nothing else would say so. Asked of the download's own Python
+        # as its launcher starts it.
+        asked = subprocess.run(
+            [str(its_python(top, machine)), "-I", "-B", "-X", "utf8", "-c", ASK_THE_C_PARSER],
+            env=env,
+            cwd=str(started_from),
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        f.check(
+            asked.returncode == 0 and asked.stdout.strip() == C_PARSER_ANSWER,
+            "the download's Python has the YAML library's C parser, and the game reads a "
+            "ship's file with it to the same document",
+            (asked.stdout.strip() or asked.stderr.strip()[-300:] or "no answer"),
         )
         left = sorted(p.name for p in marks.iterdir())
         f.check(

@@ -79,9 +79,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from freesail import units
+from freesail.datafile import read_yaml
 from freesail.world import ordnance
 from freesail.world.geo import Position, bearing_and_distance, parse_position
 from freesail.world.people import Message
@@ -717,7 +716,7 @@ def load_port(
     names one (`feature:`), else from its own latitude and longitude; `state` is the
     scenario's for this port (closures, letters waiting, news)."""
     p = Path(path)
-    doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    doc = read_yaml(p) or {}
     where = str(p)
 
     def spot(key: str) -> Spot:
