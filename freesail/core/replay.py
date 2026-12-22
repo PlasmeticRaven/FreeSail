@@ -186,6 +186,10 @@ NOT_MADE = "Its checkpoint could not be written, so it will be slower to load."
 HALF_A_SECOND = (
     "It was made in the middle of a second and has no checkpoint, so it will be slower to load."
 )
+# where a game made so has its checkpoint all the same, having no other road
+A_SECOND_SHORT = (
+    "It was made in the middle of a second, and may be that second short when it is loaded."
+)
 # and where this build would not replay the game in it unasked (`check_replay`)
 # (`save`, its whole path, as the line that starts the game wants it)
 WANTS_ASKING = (
@@ -204,7 +208,7 @@ def save_and_say(
 ) -> tuple[Path, str]:
     """Write the save (the journal, the definition; `beside` is a door's own note in it) and
     beside it the checkpoint (the shortcut). Returns the save's path, and what the player is
-    told where a checkpoint was asked for and there is none ("" else).
+    told where a checkpoint was asked for and there is none, or it is a second short ("" else).
 
     The save is what is owed. A checkpoint that cannot be taken (a rule holding something that
     will not pickle, or whatever else goes wrong in the taking), that finds no room or whose
@@ -223,7 +227,10 @@ def save_and_say(
     from freesail.world.hulls import at_rest
 
     with at_rest(world) as game:  # a station's door hands over its hull (carried fault 223)
-        return _saved(game, Path(path), checkpoint, beside)
+        path, said = _saved(game, Path(path), checkpoint, beside)
+        if checkpoint and not said and game.__dict__.get("_in_a_second"):
+            said = A_SECOND_SHORT
+        return path, said
 
 
 def _saved(

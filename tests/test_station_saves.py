@@ -212,4 +212,7 @@ def test_truth_7_998_a_save_in_a_second_keeps_its_checkpoint_where_it_has_no_oth
     (game,) = tmp_path.glob("*.json")
     back, report = replay.load_report(game, ship_factory)
     assert report.how == "checkpoint", report.checkpoint
-    assert back.log.digest()[:16] in said[0] and "second" not in said[0]
+    assert back.log.digest()[:16] in said[0]
+    assert said[0].endswith(
+        "It was made in the middle of a second, and may be that second short when it is loaded."
+    )
