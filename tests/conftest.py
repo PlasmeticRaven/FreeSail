@@ -137,6 +137,30 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 185 (the lead's nudge 309): the frigate coming to an anchor in 30 kn till
+        # she drags (five seconds, built once a worker) and given each order the game names; a
+        # save with such an order in hand, loaded and replayed; truth 7-1023, two hours at anchor
+        # four ways (24 and 15 s); and nudge 322's, got under way from there, dragging (up to
+        # twelve seconds a ship) and in 12 kn not dragging (5 and 6 s), 2026-12-22
+        *(
+            "test_anchor.py::test_what_a_dragging_ship_is_told_to_do_is_begun_at_once"
+            f"[frigate-36-{order}]"
+            for order in ("veer cable", "back the anchor", "let go the small bower")
+        ),
+        "test_anchor.py::test_a_dragging_ship_that_gets_under_way_lets_no_anchor_go_after",
+        # carried fault 196: the frigate come to in 40 kn, her cable veered three ways (10 s)
+        "test_anchor.py::test_cable_veered_while_her_coming_to_runs_it_out_is_reckoned_from_what_she"
+        "_is_given",
+        *(
+            "test_anchor.py::test_a_ship_that_does_not_drag_is_not_kept_the_orders_of_one_that_does"
+            f"[{name}]"
+            for name in ("frigate-36", "lugger")
+        ),
+        # the lead's nudge 335: the frigate in 26 kn of gusts, her anchor held five minutes (9 s)
+        "test_anchor.py::test_an_order_she_was_told_to_give_is_begun_at_once_until_she_is_told_that"
+        "_it_holds_again",
+        "test_anchor.py::test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same",
+        "test_anchor.py::test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do",
         # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
         # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
         *(
@@ -1207,7 +1231,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_and_lid",
         "test_lateen_whole.py::test_a_wear_given_up_by_a_ship_of_today_says_what_it_said",
         "test_probes_90.py::test_the_table_of_carriers_names_committed_files_and_the_four_keys",
-        "test_schooner_mast.py::test_the_guard_reads_twenty_four_files_her_three_parts_and_the"
+        "test_schooner_mast.py::test_the_guard_reads_twenty_six_files_her_three_parts_and_the"
         "_brigs_main_yards_among_them",
         "test_view_action.py::test_a_port_guns_inboard_figures_paint_behind_its_side_and_lid"
         "_from_outboard",
@@ -1414,17 +1438,18 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_shorten_sail_refusal.py::test_on_every_file_over_the_storm_line_the_words_lead_her_to"
         "_the_end",
         # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
-        # reaches no committed ship, and each says she carries no sweeps
-        "test_lateen_gale.py::test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef",
+        # reaches the xebec's two of the committed ships, and each says what sweeps she carries
+        # (renamed with her files on the tree, her builder)
+        "test_lateen_gale.py::test_the_committed_ships_of_whole_lateens_with_no_reef_are_the_xebecs",
         "test_lateen_gale.py::test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the"
         "_ones_named",
-        "test_sweeps.py::test_every_committed_ship_says_she_carries_none",
         # package 90, X-9 (nudges 295 and 297): every file with no whole lateen close-hauled where
         # she was, every square rig named, and the reef refused naming the shift that shortens
         "test_lateen_trim.py::test_x9_no_ship_without_a_whole_lateen_has_another_point",
         "test_lateen_trim.py::test_x9_the_square_rigged_files_are_the_ones_named",
         "test_lateen_trim.py::test_297_on_every_file_a_sail_with_no_bands_names_a_shift_only_where_one"
         "_serves",
+        "test_sweeps.py::test_every_committed_ship_says_what_sweeps_she_carries",
     }
 )
 

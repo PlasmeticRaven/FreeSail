@@ -142,14 +142,25 @@ def in_a_gale(request, shape_file) -> bytes:
     return _settle(shape_file, request.param)
 
 
-def test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef():
-    """The guard: no committed file's plain sail is whole lateens with no reef, so no committed
-    ship's `shorten sail` reaches the new lines; nor the tartane probe's (her topsail and her jib
-    in her plain sail), nor the xebec probe as filed (her jibs in hers). Her shape is one."""
+# The committed files whose plain sail is whole lateens with no reef, so that their `shorten sail`
+# reaches the new lines: the xebec's two, the shape the lines were written for (package 90, her
+# builder, her files on the tree; old: none)
+UNREEFED_LATEEN_FILES = {"merchant-xebec", "xebec"}
+
+
+def test_the_committed_ships_of_whole_lateens_with_no_reef_are_the_xebecs():
+    """The guard: of the committed files, those whose plain sail is whole lateens with no reef,
+    whose `shorten sail` reaches the new lines, are the xebec's two (`UNREEFED_LATEEN_FILES`); no
+    other committed ship's is, nor the tartane probe's (her topsail and her jib in her plain sail),
+    nor the xebec probe as filed (her jibs in hers). Her shape is one. Renamed when her two files
+    reached the tree, its body reading them by name (her builder; old:
+    "test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef", every file read as none,
+    untrue with them on it)."""
     paths = sorted(Path("data/ships").glob("*.yaml"))
     assert len(paths) >= 22
     for path in paths:
-        assert not storm.whole_lateens_unreefed(load_ship(path)), path
+        unreefed = bool(storm.whole_lateens_unreefed(load_ship(path)))
+        assert unreefed == (path.stem in UNREEFED_LATEEN_FILES), path
     assert not storm.whole_lateens_unreefed(ship_from_dict(tartane_probe_doc(), "tartane"))
     assert not storm.whole_lateens_unreefed(ship_from_dict(xebec_probe_doc(), "xebec"))
     assert storm.whole_lateens_unreefed(ship_from_dict(xebec_shape_doc(), "xebec-shape"))
@@ -361,16 +372,20 @@ def polacre_close_reefed(tmp_path_factory) -> bytes:
 
 # The committed files the rule of more than one mast reaches, by name: a ship's builder whose file
 # it reaches adds her file here (the polacre's two, on the trunk since her merge at 74665df1).
-REACHED_BY_MORE_THAN_ONE_MAST = {"polacre", "polacre-of-war"}
+# and the xebec's two, her fore and main lateens forward of her mizen (package 90, her builder;
+# old: the polacre's two alone)
+REACHED_BY_MORE_THAN_ONE_MAST = {"polacre", "polacre-of-war", "merchant-xebec", "xebec"}
 
 
 def test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the_ones_named():
     """The guard: of the committed ships with a whole lateen, those of more than one mast forward of
     her mizen are the ones named (`REACHED_BY_MORE_THAN_ONE_MAST`). The tartane and her coastguard
     sister have two (her main and her mizen), one by that count, and are outside it. The polacre
-    probe, her lateens whole, is reached. Renamed when her two files reached the trunk, its body
-    reading them by name: its old name, "..._no_committed_ship_is_reached_by_the_rule_of_more_than
-    _one_mast", was untrue with them on it."""
+    probe, her lateens whole, is reached; and the xebec's two files, her fore and main lateens
+    forward of her mizen (her builder; old: not on the tree). Renamed when the polacre's two files
+    reached the trunk, its body reading them by name: its old name,
+    "..._no_committed_ship_is_reached_by_the_rule_of_more_than_one_mast", was untrue with them on
+    it."""
     paths = sorted(Path("data/ships").glob("*.yaml"))
     assert len(paths) >= 22
     lateen_ships, reached = [], set()
