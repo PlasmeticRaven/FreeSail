@@ -3737,9 +3737,10 @@ They are tried together, so one Windows run gives them all (2b-i).
 - `tests/test_ports.py::test_the_pilot_boards_a_neutral_off_the_isle_of_bas_and_she_anchors_in_the_road`
   and `test_at_the_springs_the_master_will_not_let_go_in_the_road_of_bas_for_the_schooner`, whose
   words of fathoms are measured on Linux alone.
-- `tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]`,
-  whose count of groundings is each system's own (three on Linux, one on Windows), a week's sail from
-  Carrick Road for Corunna.
+- `tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[lee-shore-fake]`
+  and `[landfall-haze-fake]`, whose new counts of groundings are measured on Linux alone (the old ones
+  held on both systems). The same test's `[long-passage-rules]`, whose count is each system's own, is
+  not among them: her week is the same on both charts, line for line.
 
 The gale's digest is asserted on Linux alone; its states and its 1,749 lines, held on both systems, do
 not move.
@@ -3948,6 +3949,50 @@ The first choice, of 18 December, read the names in each test's own file alone. 
 - the slow tests of `test_captive`, `test_chart_audit`, `test_court`, `test_laid_afloat` and
   `test_ship_changed`, and truths 7-308, 7-355, 7-356, 7-366 and 7-565, whole files with their fast
   tests: 160 passed;
-- the seven pinned days, sailed (above).
+- the 83 that the first choice passed over, 140 cases: all passed;
+- the seven pinned days, sailed (above);
+- the first choice, on 18 to 21 December before the cut at Aix, 1,468 tests: 16 failed. Two fail
+  without step 4 too (the Carrick Road, fault 135, mended since; 7-284, fault 146), one was the order
+  they were run in (the rule's third line), and the 13 of step 4's are answered above: three at Aix,
+  three the Medusa's, two the audit's list, 7-308, and four pinned days;
+- the fast tests of the files it touches: one failed of 275, the count of the Aix sheet's patches (two
+  for four), and was mended with the cut;
+- truth 7-923, 28 cases, below.
 
-The outcomes of the 83, of 7-923 and of the touched files' tests are set down below when they are in.
+### The trial situations (truth 7-923), sailed on both charts
+
+All 14 situations lie in channel-west. Each is sailed under the rules-based captain and the scripted
+one ("fake"), twice: 28 cases. 2b-i passed all 28. On step 4, 26
+passed as they were pinned and two did not. The logs of 15 are the same on both charts to the digest,
+the rules captain's long passage for Corunna and his lee shore among them.
+
+**The two pins that move**, both under the scripted captain, both by GEBCO's fill as raised (fault 149):
+
+| case | the pin, old → new | what moved it |
+|---|---|---|
+| `lee-shore-fake` | aground 2, ran to her limit → aground 1, ended by `ship.foundered` at 66202 (18 h 23 m) | she strikes at the same tick (42013) at the foot of Plymouth Hoe, 50.3624 N 4.1379 W, at ten knots and a half. The water off it is 6.0 m, old and new, and in no patch; the land ahead is 3.2 m higher. Half a fathom under her bow for two, so she stays, bilges and is lost; before, she came off at 48420 and touched again |
+| `landfall-haze-fake` | aground 10 → 9 | by Porthleven on the land as raised: the first three ticks sooner, the least water 2.7 m for 2.5 |
+
+**Is the lee shore still a fair trial for a seat that commands alone** (the lead's question of
+2026-12-21, 23:18)? Yes.
+1. The rules-based captain, from the same start, keeps the sea the whole day on step 4's ground: never
+   aground, never nearer Ushant than 3.07 miles, his track and log the same at every minute as before.
+2. The shore the situation tries her on is Ushant's. The scripted captain does not strike there: his
+   drill trims and reefs and never alters course, so she runs on one heading for eleven hours and a
+   half, across the Channel into Plymouth Sound.
+3. What has changed is the price of going ashore: the land stands higher at the water's edge, so a ship
+   that strikes there may stay where she floated off before.
+
+**The other eleven that part move no pin.** In each, the first thing that parts is the lookout's reading
+of the land as raised: its bearing, its distance, or the minute it is called.
+- In three no word of the log changes, only a sighting's figures: `casualty-leak-rules`, `errand-fake`,
+  `long-passage-fake`.
+- In four a line or two of the lookout's change and nothing else: `anchor-tideway-rules`,
+  `casualty-spar-rules`, `chased-rules`, `chased-fake`.
+- In four she sails otherwise from there: `anchor-tideway-fake`, `gale-sea-room-rules`, and these two,
+  which end otherwise:
+  - `casualty-spar-fake` tacks two minutes sooner off Black Head (43560 for 43680). Three hours and
+    three quarters later, ten minutes before her limit, she strikes the Stags, a charted ledge off the
+    Lizard whose mark and water step 4 leaves as they were. Before, she ended in 84 m, four miles off.
+  - `errand-rules` goes about a minute sooner off Black Head (7081 for 7141), and in Scilly on the
+    second day touches once for twice.
