@@ -1371,6 +1371,8 @@ def test_the_session_stopped_leaves_nothing_its_program_started_running(started,
         == "== The Claude Code session at the watcher has ended: stopped from the harbour. =="
     )
     assert all("exit code" not in x for x in lines)
+    # nor in the pane's heading, the line a player sees first (the reader's should)
+    assert s.door().state()["words"] == "The Claude Code session at the watcher: stopped."
     if os.name == "nt":
         assert "by the job the harbour held them in" in tally
         assert "were started in it" in tally and "None is left running. (A program" in tally
@@ -1480,6 +1482,8 @@ def test_a_program_that_shuts_its_output_and_runs_on_is_refused(started, monkeyp
         "has ended (exit code 1): its program ended with code 1; to see why, run it "
         "yourself in a terminal. =="
     )
+    # a session the harbour did not stop keeps its code in the heading, as in that line
+    assert t.door().state()["words"].endswith(": ended (exit code 1).")
 
 
 def test_a_line_with_no_end_is_not_waited_for(started, monkeypatch):

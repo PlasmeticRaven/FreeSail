@@ -2268,8 +2268,8 @@ features:
     lon_deg: -3.9875
     height_m: 10
     fix: "Bellin's Isle Verte georeferenced to 48.7315, -3.9842; the modern grid's land 190 m west-south-west of it"
-    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (I. Verte). The point: by the islet's head in the land model (48.7316 N), 60 m from Bellin's place by a second fit of the sheet (package 147, step 2b-ii); it stood at 48.7309 N 3.9867 W"
-    says: "The Isle Verte, an islet with its rocks off the town of Roscoff, on the south side of the channel's eastern narrows. Going out to the eastward, leave steering for the English Castle when it bears 120 true. From the eastward, steer for it on 270 true to come in between the Roche Piguet and the Pierre Blanche."
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (I. Verte). The point: by the islet's head in the land model (48.7316 N), 60 m from Bellin's place by a second fit of the sheet (package 147, step 2b-ii); it stood at 48.7309 N 3.9867 W; the bearings in its words are package 147's own, found by sailing them (truths 7-1016 to h), for neither Bellin nor Faden gives any"
+    says: "The Isle Verte, an islet with its rocks off the town of Roscoff, on the south side of the channel's eastern narrows. Going out to the eastward, leave steering for the English Castle when it bears 120 true. From the eastward, steer for it on 272 true to come in between the Roche Piguet and the Pierre Blanche."
 
   - id: perharidy-point
     kind: headland
@@ -2289,7 +2289,7 @@ features:
     lon_deg: -4.0453
     height_m: 2
     fix: "Bellin's Petite and Grande Lavandière georeferenced to 48.7321, -4.0388 and 48.7314, -4.0431; the modern grid's shoal head 3.8 m under the datum at 48.7327, -4.0453, within 400 m (the grid smooths a rock Faden's pilot pushed off with an oar); the height above the datum judgement on Faden's 'a single rock'"
-    source: "Faden 1793, 'Isle de Bas', p. 46: a single rock about a third of the distance between the end of the isle and the main land; 'you must steer close by it, and push it with a long oar; it is very safe'; at twice a ship's length from it is another rock under water, called Le Couillon; pass between them with the Lavandière on the starboard side and the Couillon on the larboard; Bellin 1764 (Petite and Grande Lavandière)"
+    source: "Faden 1793, 'Isle de Bas', p. 46: a single rock about a third of the distance between the end of the isle and the main land; 'you must steer close by it, and push it with a long oar; it is very safe'; at twice a ship's length from it is another rock under water, called Le Couillon; pass between them with the Lavandière on the starboard side and the Couillon on the larboard; Bellin 1764 (Petite and Grande Lavandière); the bearings in its words are package 147's own, found by sailing them (truths 7-1016 to h), for neither Bellin nor Faden gives any"
     says: "The Lavandière, a single rock at the western entrance of the channel of Bas, a third of the way from the island to the main: steer close by it and keep it to starboard going in, for the Couillon lies under water twice a ship's length from it on the other hand. The spires of St Pol de Léon on with it bear 140 true: what your compass answers over that is its error."
 
   # The marks a pilot takes through the channel of Bas (package 147, step 2b-ii; the lead's ruling of
@@ -2328,7 +2328,7 @@ features:
     lon_deg: -3.9706
     height_m: 13
     fix: "Bellin's place 48.7384 N 3.9733 W by the sheet's fit; the islet the land model holds 305 m south-east of it, 13.8 m over the highest tide, whose ground the chart is given (data/charts/ground/channel-west.yaml)"
-    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Grand Chateau aux Anglois)"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Grand Chateau aux Anglois); the bearings in its words are package 147's own, found by sailing them (truths 7-1016 to h), for neither Bellin nor Faden gives any"
     says: "The English Castle, a high islet on the north side of the channel of Bas at its eastern end, the mark to steer for through the road: keep it a very little to the north of east, on 087. The way out is well to the south of it, between the Roche Piguet and the Pierre Blanche: turn east when it bears 040. Bound to the westward, keep it astern on 086 and no more. These bearings are true: add to each what your own compass is out, which the spires of St Pol de Léon will tell you at either entrance, on with the Lavandière or with the Pierre Blanche."
 
   # The channel's eastern mouth is between these two, with Bellin's 12 brasses in it (package 147, the
@@ -2352,7 +2352,7 @@ features:
     lon_deg: -3.9681
     height_m: 1
     fix: "about there: Bellin's place by the fit of the whole sheet (seven points, residuals 160 to 350 m), on the north edge of the bank off Bloscon, which the grid has drying 0 to 2 m there and no head of a rock within that distance to take the name; so the grid is given one, small, at that place (the Roscoff sheet's patch), its height JUDGEMENT, a rock drawn as standing. It stood at 48.7335 N 3.9703 W, which is the Roche Piguet's place"
-    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Pierre Blanche, 12 brasses close to the north of it)"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Pierre Blanche, 12 brasses close to the north of it); the bearings in its words are package 147's own, found by sailing them (truths 7-1016 to h), for neither Bellin nor Faden gives any"
     says: "The Pierre Blanche, a white rock on the south side of the channel of Bas at its eastern mouth, twelve brasses close to the north of it: steer for it from the narrows, on 109, and leave it to starboard going out to the eastward. Bound to the westward, keep it astern on 109 from where the English Castle bears 040. The spires of St Pol de Léon on with it bear 195 true."
 
   - id: batz-western-entrance

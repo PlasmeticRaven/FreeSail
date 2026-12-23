@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 02:02 UTC (the view's reader passed 1027d147: one should for the commit on top, polling on the page's two waits and what the page had; carried fault 256 measured, worse than booked, moved up ahead of the lugs; the game's own stop tried clean on Linux.) Nudge number: 431.
+Latest note: 2026-12-23, 04:46 UTC (asked: the value of world.crewed_settings in the checkpoint beside the owner's save, for fault 264; Part F's V-g55 lacks a clause in your copy; the owner's rule that no new package goes out until the gate's verdict, so package 150 is held at its first report; the doors' three merged.) Nudge number: 436.
