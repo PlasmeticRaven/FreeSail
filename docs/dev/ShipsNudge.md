@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 14:38 UTC (both readers on carried fault 303's mend: ab8a8c49 no must; 0044a55d TWO musts, a consort's boat to her own name goes to the player's ship, and the first ship's name finds the player's once the player commands another; the visitor who says "go ashore" aboard another ship is asked for under 303 before the whole run; the `[replayed]` case tries nothing; carried faults 307 and 309; the one mending commit's new shape is taken, with what the report must say of it). Nudge number: 471.
+Latest note: 2026-12-23, 14:22 UTC (the code reader's second must on your tip, "cease firing and tack ship", and its tried cure at 71dc439c on `claude/trial-6`; a grant by name is taken back by a told "do not" or "belay that"; "belay my last"; the whole content of the one commit listed; the harbour's wait 4185f080 has two readers and no must). Nudge number: 470.
