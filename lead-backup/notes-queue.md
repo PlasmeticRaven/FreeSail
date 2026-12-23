@@ -2914,3 +2914,8 @@ TRIAL MERGE READY: /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-041
 - 148 NAMED 8fa45ef6 (fault 289) at 11:15; bridge's 47dc0cea + 9c1e7296 not named yet. Stage both together when the bridge's is named.
 - SHIPS' FAST TIER ALL SIX READ GREEN (L0 4,567/58/1xf + budget 1 passed). Trunk check 2489 five read green; L1 (158451169772) running at 11:21.
 - $S/rec_ships2.py READY (args: merge1 merge2 "check sentence"). Check-in re-armed for 11:57 (trig_01P7qdhUTEcNyV8ysaxv8EWz).
+
+== 23 Dec 11:31 UTC ==
+- GUARD's READER on f4bb1255: FAIL on the SAME one must, no second; S7 (ships_gone does not outlive a replay by transcripts) ruled a condition of the third road. Passed to 138 (fired 11:25); recorded under 252; pushed. wt138v now has NO reader (both verdicts in): removable; a new stage when 138 names the commit.
+- 148 NAMED the bridge's 47dc0cea, tip b2eab9f7 (11:27). To the door's reader (fired 11:29) on the builder's branch; 148 told (fired 11:31). In-memory join of b2eab9f7 with wtShips6's head: NO CLASH. STAGE b2eab9f7 ON THE TRUNK AFTER THE SHIPS' TWO MERGE (new dir $S/wt148n), lint, tell the door's reader its place. (a)(b)(c) not mended: rule after the reader's view. A test owed for the unlisted tool's cut.
+- Trunk check 2489 L1 (158451169772) STILL RUNNING at 11:31 (started 10:33). A background watcher is on it.
