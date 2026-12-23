@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from freesail.agents.codex import ASK_OWNER_WORDS, SEAT_PROMPT
+from freesail.settings import CLAUDE_EFFORT_UNSET, CLAUDE_EFFORTS
 
 # The program's name; on Windows the native executable, its ending added where it is used.
 PROGRAM = "claude"
@@ -288,8 +289,12 @@ def seat_command(
     model: str,
     *,
     harbour_mcp: str = "",
+    effort: str = "",
 ) -> list[str]:
-    """The argv of one seat's session. Every name the owner or a scenario gave (the
+    """The argv of one seat's session. `effort` is the reasoning effort asked of the
+    program for this one session (`--effort=LEVEL`, one of `settings.CLAUDE_EFFORTS`), or
+    empty or `unset` to say nothing of it and leave the program's own default for the
+    model. Every name the owner or a scenario gave (the
     station, the ship, the model) is one item of the bridge's own argument list, inside
     one JSON argument, and the model's name is one item with its switch, so that no name
     can become a switch of either program; a model's name that begins with a dash is
@@ -332,8 +337,36 @@ def seat_command(
     argv.extend(("--disallowedTools", ",".join(DENIED_TOOLS)))
     argv.extend(("--settings", json.dumps(CONFINING_SETTINGS)))
     argv.append(f"--model={model}")
+    if effort and effort != CLAUDE_EFFORT_UNSET:
+        if effort not in CLAUDE_EFFORTS:
+            raise ValueError("an effort is one of the program's own levels")
+        argv.append(f"{EFFORT_FLAG}={effort}")
     argv.extend(("--mcp-config", json.dumps(servers, ensure_ascii=False)))
     return argv
+
+
+# The program's switch for the reasoning effort of one session, and what the pane says of
+# it. By the program's documentation the effort in force is in neither its first report
+# nor its last, and a variable of its own in the environment would overrule the switch;
+# the seat is not handed that variable (`seat_env` withholds every name that begins
+# CLAUDE_ but the two it keeps), and the pane says what was asked, never what is in force.
+EFFORT_FLAG = "--effort"
+EFFORT_ASKED_WORDS = (
+    "== Asked of the program for this session: the reasoning effort {effort}. The program "
+    "does not report the effort it uses, so the harbour cannot check it; where the model "
+    "has no such level, the program takes the nearest below it and says nothing. =="
+)
+EFFORT_UNSET_WORDS = (
+    "== Nothing is asked of the program about reasoning effort for this session: its own "
+    "default for the model stands, which the program does not report. =="
+)
+
+
+def effort_words(effort: str) -> str:
+    """The pane's line on the effort a session was started with: what was asked."""
+    if not effort or effort == CLAUDE_EFFORT_UNSET:
+        return EFFORT_UNSET_WORDS
+    return EFFORT_ASKED_WORDS.format(effort=effort)
 
 
 # The door's own switches, by name: a line of the program's own that the harbour does not
@@ -345,6 +378,7 @@ OWN_SWITCHES = (
     "--disallowedTools",
     "--settings",
     "--model",
+    "--effort",
     "--mcp-config",
 )
 
