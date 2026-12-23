@@ -1457,11 +1457,17 @@
     "  return vec3(p.x, p.y * c + p.z * s, -p.y * s + p.z * c); }",
     "vec3 turned(vec3 q) { return vec3(q.x * uTurn.x - q.y * uTurn.y, q.x * uTurn.y + q.y * uTurn.x, q.z); }",
     "vec3 world(vec3 p, float up) { vec3 w = turned(heelP(p, up)) + uAt; w.z -= dot(w.xy, w.xy) * uCurve; return w; }",
-    "float onEye(float m) { m = max(m, 1e-4); return (uClip.y + uClip.x - 2.0 * uClip.x * uClip.y / m) / (uClip.y - uClip.x); }",
+    // the depth of a point `m` metres before the eye, times its `w` (m over uEye), nudged `by` metres
+    // nearer: a straight line in m through the eye and behind it, so that a face which runs from
+    // before the eye to behind it is cut at the near plane, and not let go whole (the deck underfoot;
+    // the owner's hotfix, 23 December). The nudge is held at the near plane's for a point behind it
+    "float onEye(float m, float by) { float n = uClip.x, f = uClip.y;",
+    "  return ((f + n) * m - 2.0 * n * f - 2.0 * n * f * by / max(m - by, n)) / ((f - n) * uEye); }",
     "vec4 place(vec3 p, float up, float layer) { vec3 q = world(p, up) - uFrom; float d = dot(q, uToShip);",
     "  float w = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
-    "  float z = uOrbit > 0.5 ? onEye(d + uEye - layer * " + LAYER_M.toFixed(2) + ")",
-    "    : (d - uDepth.x) / (uDepth.y - uDepth.x) * 2.0 - 1.0 - layer * uLayer;",
+    "  if (uOrbit > 0.5) return vec4(dot(q, uRight) * uNdc.x + uNdc.y * w, -dot(q, uUp) * uNdc.z + uNdc.w * w,",
+    "    onEye(d + uEye, layer * " + LAYER_M.toFixed(2) + "), w);",
+    "  float z = (d - uDepth.x) / (uDepth.y - uDepth.x) * 2.0 - 1.0 - layer * uLayer;",
     "  return vec4(dot(q, uRight) * uNdc.x + uNdc.y * w, -dot(q, uUp) * uNdc.z + uNdc.w * w, z * w, w); }",
     "float culled(vec3 o, float up, vec3 q) { if (dot(o, o) == 0.0) return 0.0;",
     // from her own deck her sides are seen from within, and none of her faces is let go
