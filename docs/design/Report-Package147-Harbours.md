@@ -197,6 +197,25 @@ own, and asks the view the same question.
 | the same, `[plymouth]` | the same, off Plymouth | the same | the same |
 | `test_land_raised_in_the_finer_level_alone_is_never_open_sea` | an island raised at 50.3558 N 4.1535 W, water in the far grid; it is Drake's Island, and the far grid has it now, 20.5 m | an island raised in open water at 50.3450 N 4.1480 W | land read by the level's own cells alone (`_land_of_the_chart`) |
 
+**Two more had lost their case and passed without a word;** the view's reader found the first (its ninth verdict) and measured the loss of
+both. The shipped far layer had held land over ground that covers, and with the harbours' rule it holds none: right for the chart, and
+nothing left for these to judge.
+
+| test | it met before the rule | after it | now |
+|---|---|---|---|
+| `test_a_far_cell_keeps_its_height_but_over_ground_that_covers` | 183 far cells whole under the tide, in eight blocks | none | 476, put into a chart of its own, by twos; it asserts that it met them in every block |
+| `test_a_river_is_open_water_at_high_water_from_afar_as_from_close_by`, eight rivers | rivers filled in the far layer | rivers cut in it | each filled again in a chart of its own, 56 to 199 far cells; it asserts that it did |
+
+*What it gains, by the tests of this file that fail when a fault is planted in the view:*
+
+| planted in `_covers` | on the trunk (the reader's count) | with the rule, before this | now |
+|---|---|---|---|
+| dropped whole | 11 | 4 | 12 |
+| its first half: ground that lies whole under the tide | 7 | 2 | 11 |
+
+And one is added, by the reader's leave: `test_a_harbours_mark_stands_at_its_height_from_afar`, Drake's Island, the Star Castle and the castle
+of Brest as the page is given them from three kilometres. On the chart before this step all three fail it.
+
 ## On the trunk again
 
 The trunk at 7733e3d0 was taken in (the crewing pause, and the ships in view): no file changed on both sides. Run here on the merged tree, with the
