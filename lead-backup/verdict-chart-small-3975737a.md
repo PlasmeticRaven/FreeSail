@@ -57,3 +57,36 @@ B3: the old land counts for Scilly and Roscoff now stand beside the new, with ca
 # Not checked
 
 The build itself; the other pinned days; the schooner's day into Plymouth; the ships, ports, captains and credits files; anything on Windows; the sheets themselves. Of the channel of Bas I ran the truths and judged nothing. My copies are removed; nothing was changed or pushed.
+
+# The commit on top, cfbb125d
+
+**PASS.** Read on the stage 7e7feeaa (tree bbf8a4de), in a copy of my own. **MUST: none. SHOULD: none. MAY: one.**
+
+**MAY.** The new bearing going west trades one danger for another, and only the report says so. By the chart as built (OBSERVED), the Isle Verte on 272 passes 277 m from the Roche Piguet's point, where 270 passed 233; but just before the turn (3.9766 W) it crosses a bank that dries 1.2 m, where on 270 it dries 0.4. That fits the report's own figures: a frigate's 1.43 m at a neap for 2.09, and a 74 now striking there for 0.18 m before. The report says a 74 has not the water at a neap. The trade is a fair one at a spring; it is the other reader's to judge in play.
+
+**1. S1 and S2: both mended (OBSERVED).** Planted one at a time, all caught by 7-1090b:
+
+| breakage | |
+|---|---|
+| the gathering of other regions taken out of `check_region` (my first) | caught |
+| the check looking one way, a new block's own name being another's `also` (my second) | caught |
+| the other way round: only other regions' `also` looked at | caught |
+| the clash found and not refused | caught |
+| two other regions' clash stopping this block | caught |
+| modern names left out (my earlier MAY) | caught |
+
+7-1016h also catches its fault: with the old figure asked, the 74 has 0.64 m and the truth fails.
+
+**2. Nothing standing is refused (OBSERVED).** All 24 feature files, each taken as the block: no name shared. `check_region`'s own line says "none shared" for every one. Only the English Castle has `also` names today. The guide's sentence now says what is held.
+
+**3. The data (OBSERVED).** All 2,630 tile records match the disk in bytes and SHA-256. The build hash worked again from the files is the manifest's, 3ab76ab22709981e. In `data/charts/`, between bb6ca9dc and cfbb125d, two files moved: `features/channel-west.yaml` (five lines: four `source`, one `says`) and `manifest.yaml` (two lines: `build_hash`, and `built`, the day, which the claim leaves out). The folders of tiles, heights, coast, ground, overrides and works are the same git trees at bb6ca9dc, at cfbb125d and on the stage.
+
+**4. `tools/build_charts.py` (READ).** Its changed lines are the names check, its words and one line of the build's printed report. None touches a tile, so the bytes written should be the same (INFERRED). I still could not run the build: the fetched grids are not on this machine.
+
+**5. The changed lines.** *Morlaix*: the figure is kept and marked as the period's; "forty metres of hill" is true (42 m there). "No ship reaches them" is true of the ground; that her boat goes to the quays I did not try. *The feature file*: 272 lies between the two rocks as built (the Isle Verte bears 259 from the one and 279 from the other). The four sources now say that the bearings are the package's own: my earlier MAY, answered.
+
+**6. The three pinned days: unmoved (OBSERVED).** 3 passed on the stage, at the three digests claimed; the commit does not touch the file that holds them.
+
+**What I ran**: seven breakages, all caught; the truths 7-1014, 7-1016, 7-1017, 7-1019 and 7-1090 with their slow cases, 54 passed; the pinned days, 3 passed; my own readings of manifest, names and ground.
+
+**Not checked**: the build; the other pinned days; the Plymouth days again; the report's table of depths at Bas beyond the truths; Windows. My copies are removed; nothing was changed or pushed.
