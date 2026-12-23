@@ -172,6 +172,20 @@
   </div>
 
   <div class="panel">
+    <div class="panel-head"><span>Claude Code through MCP</span></div>
+    <p class="note" id="t-claude-status"></p>
+    <form class="form-grid" id="t-claude-form">
+      <label>Station outside the table <input id="t-claude-station" type="text" required></label>
+      <label>On another ship <input id="t-claude-ship" type="text" placeholder="ship name or ID"></label>
+      <div class="form-actions wide">
+        <button id="btn-door-claude" type="submit" disabled>start Claude Code through MCP</button>
+        <button id="btn-claude-settings" type="button">Claude Code settings</button>
+      </div>
+    </form>
+    <p id="t-claude-error" class="refusal" hidden></p>
+  </div>
+
+  <div class="panel">
     <div class="panel-head"><span>The stations for the desktop client's entries, and a door by hand</span><span class="hint">one desktop entry, or one door, per station ticked</span></div>
     <div class="form-grid">
       <fieldset class="checks" id="d-stations"></fieldset>
@@ -406,6 +420,20 @@
         <label class="wide">Consent records <input data-set="places.consent_records" type="text" placeholder="the game's own (docs/agents/consent); read at the server's start"></label>
         <label class="wide">The desktop client's file <input data-set="places.desktop_config" type="text"></label>
       </fieldset>
+      <fieldset class="wide" id="st-view"><legend>The new view of the ship</legend>
+        <p class="note wide">Each part the new view draws, on or off (the view is behind its tester's key until it is made the default). A switch in the page's address wins over its setting for that page. A part not yet built is kept here, and drawn as set when it is built. With the guns' flashes or the smoke off, the fixed view still shows the older drawn smoke of today's view beneath it, and the orbit shows none: off is the new view's own drawing left out, not every flash and puff.</p>
+        <label class="check"><input data-set="view.light" type="checkbox"> the light</label>
+        <label class="check"><input data-set="view.shadows" type="checkbox"> the shadows</label>
+        <label class="check"><input data-set="view.lanterns" type="checkbox"> her lanterns</label>
+        <label class="check"><input data-set="view.flashes" type="checkbox"> the guns' flashes</label>
+        <label class="check"><input data-set="view.smoke" type="checkbox"> the smoke</label>
+        <label class="check"><input data-set="view.cloth" type="checkbox"> the flags as cloth</label>
+        <label class="check"><input data-set="view.held_sails" type="checkbox"> the sails held by her masts</label>
+        <label class="check"><input data-set="view.ships" type="checkbox"> the ships in sight</label>
+        <label class="check"><input data-set="view.coast" type="checkbox"> the coast</label>
+        <label class="check"><input data-set="view.seaway" type="checkbox"> the seaway</label>
+        <label>The hull's light <select data-set="view.hull_light"><option>flat</option><option>smooth</option></select></label>
+      </fieldset>
       <fieldset class="wide"><legend>The desktop client's bridge</legend>
         <label class="wide">Model's name <input data-set="doors.desktop.model_name" type="text" placeholder="exactly as the client's model menu shows it"></label>
         <label>Command <input data-set="doors.desktop.command" type="text" placeholder="py on Windows, python3 elsewhere"></label>
@@ -415,6 +443,11 @@
         <label>Model ID <input data-set="doors.codex.model" type="text" placeholder="exactly as Codex knows it"></label>
         <label class="wide">Codex executable <input data-set="doors.codex.executable" type="text" placeholder="optional full path to codex.exe or codex"></label>
         <p class="note wide">Sign in to the Codex CLI with ChatGPT. If the executable field is blank, the harbour looks for Codex on its PATH. The launch environment can override this path.</p>
+      </fieldset>
+      <fieldset class="wide" id="st-claude"><legend>Claude Code through MCP</legend>
+        <label>Model's exact name <input data-set="doors.claude.model" type="text" placeholder="exactly as the program reports it"></label>
+        <label class="wide">Claude Code executable <input data-set="doors.claude.executable" type="text" placeholder="optional full path to the program"></label>
+        <p class="note wide">For your own play, on your own subscription: sign the Claude Code program in yourself, in a terminal; the harbour handles no key and no sign-in. It starts your own program for one station and admits the session only when the program's own first report shows no tools but the game's (and the program's own way to end the conversation), no key, and no add-ons but the program's own built-in parts. This project has not run the program: watch your first session's pane.</p>
       </fieldset>
       <fieldset class="wide"><legend>The API door</legend>
         <label class="wide">Model <input data-set="doors.api.model" type="text" placeholder="exactly as the API knows it"></label>
@@ -437,6 +470,7 @@
       </fieldset>
       <div class="form-actions wide">
         <button id="btn-settings-save" type="submit">keep the settings</button>
+        <button id="btn-settings-sure" type="button" hidden>keep these in its place</button>
         <button id="btn-shortcut-show" type="button">a shortcut to the harbour</button>
         <button id="btn-shortcut-write" type="button" hidden>write the shortcut</button>
       </div>
@@ -461,7 +495,7 @@
       <h3>Their licences</h3>
       <p>Each source in the chart's manifest (<code>data/charts/manifest.yaml</code>, its sources) has its licence named there, and each licence's text, or a note of what binds where the text is not kept, is among the game's files, in <code>docs/references/licences</code>: in the game's repository, and in the download's <code>game</code> folder. What the terms of the present-day pages behind some of its figures say is noted there too, with one list of every source whose terms do not grant the use, or are not clear (<code>shown-and-carried.md</code>).</p>
       <p>Also used for the tides, and not yet in that manifest: the mean sea levels of most of the Spanish tide gauges, and the datum of the chart's patch of the bay of Cadiz, are figures read from the reports of Puertos del Estado's REDMAR network (in October and November 2026); Puertos del Estado is named here as their source. Its published terms restrict the reuse of its content and data, and no leave has been asked for these figures. They are cited and kept, and Puertos del Estado is in that one list. Other figures of the tides come from other works, which the game's repository names where it uses them.</p>
-      <p>Some of those are present-day pages whose own terms do not grant reuse, or could not be read: eOceanic (seven tidal streams from the Start to Scilly, and three levels of the sea), visitMyHarbour (Carrick Road's stream), bateaux.com (the streams of the Chenal du Four and the Goulet de Brest), Ifremer and Figaro Nautisme (the Fromveur's stream), and the Government of Jersey (St Helier's mean sea level). The levels of the sea at Falmouth, Plymouth and St Mary's are read from eOceanic, which credits them to the UK Hydrographic Office; eOceanic's seven streams come from that office's tidal stream atlases. The sardine fishing of south Brittany is from the Musée de la Pêche, Concarneau, whose terms were not found. Only single facts were taken from them, such as a rate or a level. The game is free and not sold, and the use of them is to be resolved if it ever goes commercial.</p>
+      <p>Some of those are present-day pages whose own terms do not grant reuse, could not be read, or are not clear: eOceanic (seven tidal streams from the Start to Scilly, and three levels of the sea), visitMyHarbour (Carrick Road's stream), bateaux.com (the streams of the Chenal du Four and the Goulet de Brest), Ifremer (the Fromveur's stream and, through the park's report named below, the way the flood runs in the Rade de Brest), Figaro Nautisme (the Fromveur's stream), and the Government of Jersey (St Helier's mean sea level). The levels of the sea at Falmouth, Plymouth and St Mary's are read from eOceanic, which credits them to the UK Hydrographic Office; eOceanic's seven streams come from that office's tidal stream atlases. The sardine fishing of south Brittany is from the Musée de la Pêche, Concarneau, whose terms were not found. Only single facts were taken from them, such as a rate or a level. The game is free and not sold, and the use of them is to be resolved if it ever goes commercial.</p>
       <p>Two more are named here as their terms ask: the Parc naturel régional d'Armorique, whose report of 2014 gives the strength of the spring stream in the Rade de Brest; and the EPSG Dataset, owned by the International Association of Oil and Gas Producers (IOGP), which gives how far Portugal's chart datum lies below the Cascais datum.</p>
       <h3>The weather's sources</h3>
       <p>The share of days the wind blows from each quarter in the Channel, month by month, which the game's weather is checked against, is worked from: Mellado-Cano, Javier; Barriopedro, David; García-Herrera, Ricardo; Trigo, Ricardo M (2019): Monthly wind directional indices based on ships logbooks observations, WI, EI, SI and NI [datasets]. PANGAEA, https://doi.org/10.1594/PANGAEA.906066, https://doi.org/10.1594/PANGAEA.906063, https://doi.org/10.1594/PANGAEA.906065 and https://doi.org/10.1594/PANGAEA.906064, In supplement to: Mellado-Cano, J et al. (2020): New observational insights into the atmospheric circulation over the Euro-Atlantic sector since 1685. Climate Dynamics, 54(1-2), 823-841, https://doi.org/10.1007/s00382-019-05029-z; licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/); changed here: averaged by month, over 1750 to 1854 for west and east winds and 1795 to 1815 for south and north.</p>

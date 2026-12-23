@@ -2581,14 +2581,17 @@ GATE_5A_SEA_TICKS = {
 # the well's order gone from the starter book, and its two held lines with it (2026-10-21)
 # package 127: one dire warning added (623 before), the states unmoved
 # package 133 (27a, above): 683 lines (624 before)
-GATE_5A_DAY_LINES = 683  # 624 before package 133 (625 at 57; 620 at 45c, 621 at 45)
+# package 135, step 3: 685 lines for 683, her colours hauled down at sunset (56986) and hoisted
+# at sunrise (85195) by the lead's ruling 3; every other line the same (TuningNotes, step 3)
+GATE_5A_DAY_LINES = 685  # 683 before package 135 step 3 (624 before 133; 625 at 57; 620 at 45c)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
 # the same, proved by bisection (the base head 93a15ee5 gives 1680cb1391720dd8; TuningNotes)
 # package 127, words alone, the states unmoved: was 0325e18ce782b58b
 # (the trim's words (1680cb1391720dd8 before))
 # package 133 (27a, above; a day of other minutes): was b08d96950c77baac
-GATE_5A_DAY_DIGEST = "1ff738c8bf48ed2d"
+# package 135, step 3 (her colours by the hour, the two lines above): was 1ff738c8bf48ed2d
+GATE_5A_DAY_DIGEST = "e51b6cee436d8eae"
 
 
 def the_gate_day_under_systems(until: int = GATE_5A_DAY_TICKS, saves=GATE_5A_DAY_SAVES):
@@ -3005,7 +3008,8 @@ GATE_5B_HOVE_TO_TICK = 29012  # "Hove to on the larboard tack", her way off firs
 GATE_5B_LANDFALL_TICK = 43800  # package 133 (45180 since 37j; 44820 before it)
 GATE_5B_ROADS_TICK = 57097  # the outer road, the first cast under twenty fathoms (58299 before 133)
 GATE_5B_ANCHORED_TICK = 57436  # the best bower let go (package 133; 58651 at 57)
-GATE_5B_BROUGHT_UP_TICK = 58390  # brought up, the sails furled (package 133; 59603 at 57)
+# package 147, step 2b-ii: 58384 (58390 before), in thirteen fathoms for fourteen
+GATE_5B_BROUGHT_UP_TICK = 58384  # brought up, the sails furled (package 133; 59603 at 57)
 # Package 33c (spec M5 open item 15): every tick held, every line but the standing
 # runtime's own the same; the lines moved by the held lines said the first time and then
 # once a watch (the frigate 157 to 18, the schooner 155 to 15, the thick passage 31 to
@@ -3043,9 +3047,13 @@ GATE_5B_BROUGHT_UP_TICK = 58390  # brought up, the sails furled (package 133; 59
 
 # (37j merged after 37h and 37k, 2026-10-09: the figures below are 37j's as measured on
 # its branch; the six passages are re-measured on the merged tree by the lead, below.)
-GATE_5B_SAIL_SIGHTED_TICK = 54240  # "Sail ho! A sail right ahead" (package 133; 55620 at 57)
-GATE_5B_PILOT_HAIL_TICK = 55920  # the cutter hails within four cables (package 133; 57240 at 57)
-GATE_5B_PILOT_ABOARD_TICK = 55980  # the pilot aboard, a minute after (package 133; 57300 at 57)
+# package 147, step 2b-ii (Pendennis castle at its own keep, 230 m to the east of its old point,
+# and the shores of Falmouth raised): at 50400 she fixes by Lowland Point, the Beast and the
+# castle where she had Coverack, the Beast and Rosemullion Head, and stands in on another line:
+# the sail 54180 (54240 before), the hail 55800 (55920) and the pilot 55860 (55980)
+GATE_5B_SAIL_SIGHTED_TICK = 54180  # "Sail ho! A sail right ahead" (package 133; 55620 at 57)
+GATE_5B_PILOT_HAIL_TICK = 55800  # the cutter hails within four cables (package 133; 57240 at 57)
+GATE_5B_PILOT_ABOARD_TICK = 55860  # the pilot aboard, a minute after (package 133; 57300 at 57)
 # package 127: 15 turn-waits (731 before), the states unmoved
 # package 133 (27a, above): 750 lines (746 since the well's order went, 2026-10-21; 733 at 56)
 # package 90, fault 81 (the lead's nudge 196): 751, the standing order's lead, waiting behind her
@@ -3055,7 +3063,18 @@ GATE_5B_PILOT_ABOARD_TICK = 55980  # the pilot aboard, a minute after (package 1
 # Falmouth pilot's cutter coming to her, "The cutter right ahead stands towards us." (55,440)
 # and, the pilot aboard, "The Falmouth pilot's cutter right astern bears down on us." (56,640);
 # every other line, tick and figure the same (751 before; TuningNotes, Package 136, pass 2)
-GATE_5B_LINES = 753
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 752, the colours hauled down at sunset (58060), the sun's own lines; every other line
+# the same (751 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 754 (step 3's 752, the trunk's 753): the trunk's day line for line with step 3's colours
+# line added (down 58060), and step 3's with package 136's its two lookout lines; every other line,
+# tick and figure the same.
+# package 147, step 2b-ii: 756, two lines of her leeway and one of a sail closing (753 before)
+# package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
+# 757 (the chart's 756, step 9's 754): the chart's day line for line, with the colours hauled down
+# at sunset (58061)
+GATE_5B_LINES = 757
 # decision 45, the pilot's news: 750b3c658d6973c3 before; package 37p (9a0c4168d6987405 before)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
@@ -3066,7 +3085,21 @@ GATE_5B_DIGEST = (
     # words; 9a1f2802ba7c6533 before, the well, 2026-10-21); package 90, fault 81's belay
     # (above): was 642140ecfe415383; package 136, pass 2, the two lines above: was
     # d3792881deae512b
-    "6a9b0a33e23385b7"
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (58060); every other line the same: was
+    # d3792881deae512b
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: 462777cb2aaf14fe, the same day (step 3's 37f536d64462baa6, the trunk's
+    # 6a9b0a33e23385b7).
+    # d3792881deae512b; package 147, step 4 (GEBCO's fill raised in the western Channel, fault
+    # 149): one line, the land about Manacle Point raised at 55800, "distant two miles", for
+    # 55860, "distant three miles"; her end the same to the bit: was 6a9b0a33e23385b7
+    # package 147, step 2b-ii (the marks above): the same to 50400, then 102 lines out and 105
+    # in; she brings up 300 m from her old berth: was 42f28f02a2b3205e
+    # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+    # tree: the chart's day line for line, the colours added; 76a5c595792e1a8f on the chart's step,
+    # 462777cb2aaf14fe on step 9
+    "7b442c5d05a008e5"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -3134,7 +3167,14 @@ GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58224  # brought up (58213 before package 37p
 # (55,440), the Falmouth pilot's cutter coming to her; every other line, tick and figure the same
 # (790 before; 788 before that (127: 21 turn-waits, 1 fill-away, 766 before; the well, 768 at 56,
 # 763 at 45))
-GATE_5B_SCHOONER_LINES = 791
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 791, the colours hauled down at sunset (58060), the sun's own lines; every other line
+# the same (790 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 792 (step 3's 791, the trunk's 791): the trunk's day line for line with step 3's colours
+# line added (down 58060), and step 3's with package 136's its one lookout line; every other line,
+# tick and figure the same.
+GATE_5B_SCHOONER_LINES = 792
 # decision 45, the pilot's news: 70018ada5004a81e before; package 37p (d6031efa9808a2b1 before)
 # package 58a, the recurring lines: a trim waiting for hands or the lead's cast said again in
 # the same words is routine, not notable; every tick and line the same (TuningNotes, 58a)
@@ -3157,7 +3197,29 @@ GATE_5B_SCHOONER_DIGEST = (
     # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2; package 90, fault 81's
     # two belays (above): was 636d72442bc90ccf; package 136, pass 2, the lookout's line
     # (above): was bdb723da75ff6a69
-    "12b707c5f095cb57"
+    # package 90, the waits said as they are and no driver named where she has none (the
+    # lead's nudge 259, items (b) and (f)), words alone: three waits end "..., which waits
+    # for hands." for "..., which the hands are still at." (52201, 54001, 56720), and the
+    # veer at 57323 is "Veered to fifty-nine fathoms." where it went on "; brail up the
+    # spanker.", a sail she has not got; the 791 lines, every tick and kind the same: was
+    # 12b707c5f095cb57 on the trunk `465cf6da`
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (58060); every other line the same: was
+    # bdb723da75ff6a69
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: d0a0c74f5501b439, the same day (step 3's 7016a563d1e34f31, the trunk's
+    # 12b707c5f095cb57).
+    # package 147, step 2b-ii (Pendennis castle at its own keep): no word of the log moves, only
+    # the figures of its sighting at 50760, 342.0 degrees and 22,176 m for 341.4 and 22,146; her
+    # end the same to the bit: was 12b707c5f095cb57
+    # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+    # tree: the chart's day line for line, the colours added; f94c8d0cf96580a1 on the chart's step,
+    # d0a0c74f5501b439 on step 9
+    # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+    # joined tree: step 9's day with the three waits (52201, 54001, 56720) and the veer (57323) in
+    # the ships' words; every other line and figure the same. 9fe33b6f0b5c5f79 on the ships' side,
+    # 2afa27d0cdd789c5 on step 9
+    "3180be129f92d576"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -3186,7 +3248,9 @@ GATE_5B_THICK_LINES = 474  # package 133 (475 since the well's order went, 2026-
 # package 127, words alone, the states unmoved: was f119ec763d2b442e
 # (the trim's words (9ce8174ebc6948c6 at ruling 2))
 # package 133, the course-bracing from the departure (27a, above): was 9bb89611336bcc3c
-GATE_5B_THICK_DIGEST = "631bf1138e0f502e"
+# package 147, step 4 (GEBCO's fill raised in the western Channel, fault 149): one line, the
+# land out of sight at 53460 for 53400; her end the same to the bit: was 631bf1138e0f502e
+GATE_5B_THICK_DIGEST = "a0492d07fbf05ac7"
 
 
 def the_landfall(log):
@@ -4144,7 +4208,9 @@ GATE_5C_CRUISE_HOURS = 48
 GATE_5C_MERCHANT_SAVE_TICK = 12 * 3600  # 17:00 on the 12th, the Channel crossing
 # 08:00 on the 13th (09:00 before package 37d; the chase in hand then, and since package
 # 37e lost half an hour before)
-GATE_5C_CRUISE_SAVE_TICK = 30 * 3600  # 12:00 on the 13th, the brig spoken (26 h before 45c)
+# 13:00 on the 13th, the brig spoken (package 147, step 2b-ii: she is spoken at 12:01, a minute
+# and a half after the old save; 30 h before, 26 h before 45c)
+GATE_5C_CRUISE_SAVE_TICK = 31 * 3600
 GATE_5C_SHIPS = 12  # the dozen ships of each scenario, the player's not among them
 # the naval cruise's ticks at seed 7
 GATE_5C_CRUISE_YARD_TICK = 5460  # thirty days' provisions off from the King's yard
@@ -4199,10 +4265,16 @@ GATE_5C_CRUISE_WORLD_ORDERS = [
 # hail 83423 → 84631 and the letter read 83483 → 84691; the Palinure sighted and chased
 # at 90000 as before, spoken 93979 → 93663, out of sight astern 98040 → 97560; thirteen
 # wears and a tack in the two days (fourteen wears); 2065 → 2083 lines.
+# Package 147, step 2b-ii (the Mewstone at its own rock, 650 m south of its old point in the
+# Sound's water, and Penlee Point on the raised shore): at 10800 she fixes by Penlee Point and the
+# Mewstone where she had Rame Head, the Mewstone and the Eddystone, and the two days part there:
+# the cutter's hail 91023 -> 91210, the letter 91083 -> 91270, the Palinure sighted and chased at
+# the same ticks, spoken 107736 -> 108093 and lost astern 119700 -> 112020 (she is not taken
+# aback after it, and is further from her sooner); twelve wears as before.
 GATE_5C_CRUISE_CUTTER_HAIL_TICK = (
-    91023  # the admiral's cutter within hail on the 13th (package 57; 91024 before)
+    91210  # the admiral's cutter within hail on the 13th (package 147; 91023 at 57)
 )
-GATE_5C_CRUISE_LETTER_READ_TICK = 91083  # the letter read a minute after (package 57; 91084)
+GATE_5C_CRUISE_LETTER_READ_TICK = 91270  # the letter read a minute after (147; 91083 at 57)
 # Package 37d: the departure fixed by cross bearings off Plymouth and the account a line
 # from each bearing after; every tick to the first noon stands, the station is reached on
 # another track, the Palinure is raised on the larboard bow seven minutes later (91380;
@@ -4242,8 +4314,8 @@ GATE_5C_CRUISE_LETTER_READ_TICK = 91083  # the letter read a minute after (packa
 # under no colours and lost astern at 15:23; twelve wears in the two days.
 GATE_5C_CRUISE_STRANGER_SIGHTED_TICK = 103560  # the Palinure on the bow (package 57; 103500)
 GATE_5C_CRUISE_CHASE_TICK = 103561  # the chase given at the sighting (package 57; 103501)
-GATE_5C_CRUISE_SPOKEN_TICK = 107736  # within hail under no colours (package 57; 107738)
-GATE_5C_CRUISE_CHASE_LOST_TICK = 119700  # the brig out of sight astern (package 57; 120180)
+GATE_5C_CRUISE_SPOKEN_TICK = 108093  # within hail under no colours (147; 107736 at 57)
+GATE_5C_CRUISE_CHASE_LOST_TICK = 112020  # the brig out of sight astern (147; 119700 at 57)
 GATE_5C_CRUISE_NOON_TICKS = [21600, 108240]
 GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the chase
 # Package 37k (2026-10-09): every tick and the true track held; two lines more, "Her sails
@@ -4260,8 +4332,20 @@ GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the 
 # abeam to starboard bears down on us." (9600), "The cutter on the larboard quarter stands
 # towards us." (15480), "The cutter right ahead bears down on us." (90480) and "The brig right
 # ahead bears down on us." (107160)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 2272, the colours hauled down at sunset (50841, 137238) and hoisted at sunrise
+# (79271, 165777), the sun's own lines; every other line the same (2268 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 2278 (step 3's 2272, the trunk's 2274): the trunk's day line for line with step 3's colours
+# lines added (down 50841, 137238; up 79271, 165777), and step 3's with package 136's its six
+# lookout lines; every other line, tick and figure the same.
+# package 147, step 2b-ii: 2190 (2274 before), the two days parted at 10800, above
 GATE_5C_CRUISE_LINES = (
-    2274  # 2268 at 127: 26 turn-waits (2242 before); package 56, the glass (2225 at package 57)
+    # 2274 at 136; 2268 at 127: 26 turn-waits (2242 before); package 56, the glass (2225 at 57)
+    # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+    # tree: 2194 (the chart's 2190, step 9's 2278): the chart's day line for line, with the colours
+    # hauled down at sunset (50841, 137217) and hoisted at sunrise (79272, 165827)
+    2194
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4286,7 +4370,33 @@ GATE_5C_CRUISE_DIGEST = (
     # 96ed44410bfc8e9c
     # package 136, pass 2: the lookout's six lines above (GATE_5C_CRUISE_LINES's), every other
     # line, tick and figure the same: was 2d6f7f84bed551da
-    "3072cf0b83a8bee2"
+    # package 90, the waits said as they are (the lead's nudge 259, item (b)), words alone:
+    # the wait at 115208 is "... behind 'wear ship', which waits its turn, and the same
+    # work, which the hands are still at." for "... behind 'wear ship' and the same work,
+    # which the hands are still at."; the 2,274 lines, every tick and kind the same: was
+    # 3072cf0b83a8bee2 on the trunk `465cf6da`
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (50841, 137238) and hoisted at sunrise
+    # (79271, 165777); every other line the same: was 2d6f7f84bed551da
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: feb705e62627619f, the same day (step 3's fd440ab13c88234a, the trunk's
+    # 3072cf0b83a8bee2).
+    # package 147, 2b-i: Drake's Island at its own rock (moved 430 m from Devil's Point), her
+    # bearings from the start in the Sound N by W nine cables for NNW a mile; seven lines'
+    # words, the lines and end state the same: was 3072cf0b83a8bee2
+    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): one
+    # line's words, the world order's Palinure "bound for the Start (her plan crosses the land on
+    # the leg to the Start)", the Start's foreshore drying; she sails as before (the step's report):
+    # was 1ef1a38673a90095
+    # package 147, step 2b-ii (the Mewstone and Penlee Point, above): 981 lines out and 898 in,
+    # her end off Ushant six miles to the south-west of the old: was ad0a9f1d1f2038da
+    # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+    # tree: the chart's day line for line, the colours added; 77f9249d4b9eb690 on the chart's step,
+    # feb705e62627619f on step 9
+    # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+    # joined tree: step 9's day with the wait at 115208 in the ships' words; every other line and
+    # figure the same. 13272069d20d01bd on the ships' side, a206011e25a47e32 on step 9
+    "d6bf34f5296b8d4d"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4366,7 +4476,7 @@ GATE_5C_MERCHANT_PILOT_ABOARD_TICKS = [
 # as at 28f7788e) gives every old figure, the toggle (docs/dev/TuningNotes.md, package 98).
 GATE_5C_MERCHANT_PILOT_LEFT_TICKS = [
     18300,
-    118860,  # package 98, step 5: the Rade's own stream (121620 at 45c, 121500 at 45)
+    119040,  # package 147, step 2b-ii (118860 at 98, step 5; 121620 at 45c, 121500 at 45)
 ]  # Mr Tregenza put off beyond the outer road, the ship hove to for it; Mr Le Floch at the
 # anchor in the Bay of Brest, from the quay (package 37h)
 GATE_5C_MERCHANT_SAIL_OFF_LIZARD_TICK = (
@@ -4374,11 +4484,14 @@ GATE_5C_MERCHANT_SAIL_OFF_LIZARD_TICK = (
 )
 GATE_5C_MERCHANT_NOON_TICKS = [25200, 111660]
 # the cast at the Iroise's mark, 13th (90240 on Windows); not made since package 37j
-GATE_5C_MERCHANT_IROISE_CAST_TICK = 90318  # package 45 (90241 at 37p)
+GATE_5C_MERCHANT_IROISE_CAST_TICK = 90250  # package 147, step 2b-ii (90318 at 45, 90241 at 37p)
+# on Windows a second later on that chart (90318 on both before it), measured on the ships and
+# step 9 joined for the gate of milestone 8a, and the same on step 9 alone
+GATE_5C_MERCHANT_IROISE_CAST_TICK_WINDOWS = 90251
 GATE_5C_MERCHANT_ANCHORED_TICKS = [
     57,
-    100616,  # package 45 (98515 at 37p, 98814 before it)
-    115907,  # package 98, step 5: the Rade's own stream, in fifteen (115547 at 45c, in 14)
+    100336,  # package 147, step 2b-ii, in ten and a half (100616 at 45, in eight and a half)
+    116006,  # package 147, step 2b-ii (115907 at 98, step 5, in fifteen; 115547 at 45c, in 14)
 ]  # Carrick Road; the road of Bertheaume on the 13th; the Bay
 GATE_5C_MERCHANT_FLOOD_TICK = (
     108960  # the turn to the flood at Bertheaume, 11:16 on the 13th, by daylight
@@ -4390,8 +4503,9 @@ GATE_5C_MERCHANT_FLOOD_TICK = (
 # re-measured at 37j's merge, the tuning notes saying both.)
 # (37j merged after 37h and 37k, 2026-10-09: the figures below are 37j's as measured on
 # its branch; the six passages are re-measured on the merged tree by the lead, below.)
-GATE_5C_MERCHANT_GOULET_TICK = 112142  # the mouth of the Goulet (112189 at 37p)
-GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 125387 at 45)
+# package 147, step 2b-ii: 112227 (112142 before), and the tin sold at 124970 (124710)
+GATE_5C_MERCHANT_GOULET_TICK = 112227  # the mouth of the Goulet (112189 at 37p)
+GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c, 125387 at 45)
 # Package 37m (2026-10-09): every tick stands; at anchor in the Bay at 129600 the hourly
 # course for the Iroise, on the other tack with no way on her, is refused as keeping her
 # full and by ("'keep her full and by' must wait till she weighs", the refusal of 126000,
@@ -4427,6 +4541,13 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # Brest pilot's cutter right ahead stands towards us." (96000), "The Brest pilot's cutter
 # right astern bears down on us." (97200) and "The cutter abeam to starboard bears down on us."
 # (117360)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 3141, the colours hauled down at sunset (54259) and hoisted at sunrise (82722), the
+# sun's own lines; every other line the same (3139 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 3146 (step 3's 3141, the trunk's 3144): the trunk's day line for line with step 3's colours
+# lines added (down 54259; up 82722), and step 3's with package 136's its five lookout lines; every
+# other line, tick and figure the same.
 # package 134 (carried fault 96), the pilot's let-go: seven lines more, its entry in the book
 # (2 at tick 0), its three holds (16260 "...109 miles by account...", 109980 "...the speed is 1
 # knots, not over 2 knots." and 112800 "...3 miles by account...") and its use at 100560 (2:
@@ -4438,7 +4559,24 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # the two together, sailed on the merged tree (the trunk 74cea572 with the road): 3151, the
 # trunk's 3144 and the let-go's seven; against the trunk the log differs by the let-go's seven
 # lines and the belay's words alone, and 136's five lines stand at their ticks
-GATE_5C_MERCHANT_LINES = 3151  # 134 and 136 (3144 at 136, 3146 at 134, 3139 at 90 faults 79-81)
+# package 135, step 3, merged with the trunk at acaa7d02 (package 134's let-go in it), sailed
+# again on the merged tree: 3153, the trunk's 3151 with step 3's colours lines added (down
+# 54259; up 82722), and step 3's 3146 with the let-go's seven lines and the belay's words; every
+# other line, tick and figure the same.
+# package 147, 2b-i: 3152, the castle of Brest at its own rock (moved 250 m from the foreshore
+# west of the Penfeld): raised three minutes later (97020 for 96840), and in the Goulet's
+# fixes the castle and the town named the other way about; words alone, one line more, her
+# ticks and end state the same to the bit (sailed on the trunk 76c976ea with 2b-i)
+# package 147, step 2b-ii: 3155. Pendennis castle at its own keep (its old point 230 m to the
+# west): at 18000 she fixes by the Black Rock where she had the castle, and crosses the Channel
+# on another line; the pilot of Brest aboard at the same tick. In the Bay she brings up 220 m
+# from her old berth, on the edge of the book's own mark for letting go, which she swings across
+# at anchor: "Could not come to an anchor: she is at anchor already", five times
+# (3152 at 2b-i; 3151 at 134 and 136, 3144 at 136, 3146 at 134, 3139 at 90)
+# package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
+# 3157 (the chart's 3155, step 9's 3153): the chart's day line for line, with the colours hauled
+# down at sunset (54259) and hoisted at sunrise (82722)
+GATE_5C_MERCHANT_LINES = 3157
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4467,10 +4605,47 @@ GATE_5C_MERCHANT_DIGEST = (
     # the 3,134 lines' words, every tick and every kind the same: was a0147facde00afaa
     # package 136, pass 2: the lookout's five lines (GATE_5C_MERCHANT_LINES's), every other
     # line, tick and figure the same: was fdae7756e8885464
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (54259) and hoisted at sunrise (82722);
+    # every other line the same: was fdae7756e8885464
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: e8321fad7e412b0a, the same day (step 3's af2743b60faff292, the trunk's
+    # 1523532f018480c4).
     # package 134, the pilot's let-go (GATE_5C_MERCHANT_LINES's seven lines and one belay's
     # words), every moment the same: 2b2a2783387bd7de on its own branch
     # the two together (GATE_5C_MERCHANT_LINES's): was 1523532f018480c4 on the trunk at 136
-    "9af0040e9721e5bb"
+    # package 90, the waits said as they are and no driver named where she has none (the
+    # lead's nudge 259, items (b) and (f)), words alone: three waits end "..., which waits
+    # for hands." for "..., which the hands are still at." (16381, 16573, 57629), and her
+    # two veers, "Veered to forty-four fathoms." (100662) and "Veered to seventy-six
+    # fathoms." (115979), no longer go on "; brail up the spanker.": the topsail schooner
+    # has no driver; the 3,151 lines, every tick and kind the same: was 9af0040e9721e5bb on
+    # the trunk `465cf6da`
+    # package 135, step 3, merged with the trunk at acaa7d02 (package 134's let-go in it), sailed
+    # again on the merged tree: 4ff726816de47480, the same day (step 3's e8321fad7e412b0a, the
+    # trunk's 9af0040e9721e5bb).
+    # package 147, 2b-i, the castle of Brest's point (the lines above): was 9af0040e9721e5bb
+    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): 13
+    # lines out and 13 in of 3,152, every count the same. Three out and two in are the
+    # lookout's (94800; 100260 and 112380). The rest are the pilot's and the let-go's: he warns
+    # five minutes sooner of ground nine cables ahead ("two fathoms, ...; the deeper water is to
+    # starboard" at 100260, for "two fathoms and a half, two cables ahead; ... to larboard" at
+    # 100560), so the standing order to let go at his warning begins there, the hands are called
+    # at 100311 for 100312 and a cast of the lead falls at 104199 for 104198; the anchor goes
+    # at 100616 as before: was 736dbf45778377b4
+    # package 147, step 2b-ii (Pendennis castle, GATE_5C_MERCHANT_LINES's): 856 lines out and
+    # 866 in: was eb835123abc310cb
+    # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+    # tree: the chart's day line for line, the colours added; 97224d7b8acd470c on the chart's step,
+    # 4ff726816de47480 on step 9
+    # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+    # joined tree: step 9's day with its waits for hands and its two veers in the ships' words;
+    # every other line and figure the same. a21b864fecdc4cfd on the ships' side, 40348b766468916d on
+    # step 9
+    # package 147, the small hash after 2b-ii (Brest's pilot told a ship of the line that the
+    # Penfeld is her berth, where she takes the ground): words alone, his, one line as he comes
+    # aboard at 96540; the other 3,156 lines, every tick and her end the same: was 0c86f0aabf9ab6f5
+    "3238f4ed0f59a9d2"
 )
 
 
@@ -4636,8 +4811,9 @@ def test_the_merchant_passage_at_seed_7_has_its_own_constants(gate_5c_merchant):
     ] == GATE_5C_MERCHANT_ANCHORED_TICKS  # Carrick Road, Bertheaume, Brest
     # package 37j: at the first cast under thirteen fathoms, the lead's (nine since package
     # 37p, eight and a half before)
-    # package 45: eight fathoms and a half in the road of Bertheaume (nine at 37p)
-    assert "in eight fathoms and a half" in anchored[1].text
+    # package 45: eight fathoms and a half in the road of Bertheaume (nine at 37p); package 147,
+    # step 2b-ii: ten and a half, five minutes sooner
+    assert "in ten fathoms and a half" in anchored[1].text
     assert aboard[1].tick < anchored[1].tick
     # package 37e: standing in from the second point the course for the road is worked
     # again every five minutes, for the water she is then in
@@ -4712,7 +4888,11 @@ def test_the_merchant_passage_casts_the_deep_sea_lead_at_the_iroises_mark(gate_5
     reads the Iroise in her chart's words (thirty-eight fathoms at 90241)."""
     world, _moments, _saved = gate_5c_merchant
     deep = [e for e in world.log if e.kind == "sounding" and e.data.get("deep")]
-    assert [e.tick for e in deep] == [GATE_5C_MERCHANT_IROISE_CAST_TICK]
+    assert as_pinned(
+        [e.tick for e in deep],
+        linux=[GATE_5C_MERCHANT_IROISE_CAST_TICK],
+        windows=[GATE_5C_MERCHANT_IROISE_CAST_TICK_WINDOWS],
+    )
 
 
 def test_the_naval_cruise_at_seed_7_has_its_own_constants(gate_5c_cruise):
@@ -4916,7 +5096,9 @@ GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by nam
     (28020, "on passage"),  # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p)
     # package 43b to 56: (103980, "at anchor") in the road of Bertheaume for the tide and
     # (104340, "in port") from the road; package 68: in the Bay at 110880 (111420 at 45c)
-    (110340, "in port"),  # package 58b: in the road of Bertheaume, the pilot waiting
+    # package 58b: in the road of Bertheaume, the pilot waiting; package 147, step 4: 110460,
+    # by the mark east of Bertheaume's fort (110340 before)
+    (110460, "in port"),
 ]
 # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
 GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
@@ -4927,8 +5109,14 @@ GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
 # for 110,305 (in ten fathoms on both); in port at 110,400 for 110,340; brought up at
 # 111,302 for 111,238; the boat for the prices at 111,420 for 111,300; 2,127 lines for
 # 2,108. Each pinned exactly for its own system (`tests/systems.py`).
-GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110400, "in port")]
-GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110371]
+# Package 147, step 4 (the mark east of Bertheaume's fort, as on Linux), measured on Windows with
+# Python 3.12 on the ships and step 9 joined for the gate of milestone 8a: in port at 110,640 for
+# 110,400; the bower let go at 110,603 for 110,371; the pilot's wait said at 110,280 for 110,040;
+# brought up at 111,525 for 111,302; the boat for the prices at 111,600 for 111,420; 2,125 lines
+# for 2,130. The same machine gives all six of the old figures on package 90's side of the join,
+# which has not the step, and all six of the new on package 135's step 9, which has.
+GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110640, "in port")]
+GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
 # With package 136 on the trunk (the lookout's line of a sail standing towards her: three
 # lines more on Linux, 2,111 for 2,108): 2,130 on Windows for 2,127, three more there too,
 # as whole-suite run 50137689627 read it on Windows (`as_pinned(2130, linux=2111,
@@ -4937,7 +5125,7 @@ GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110371]
 # bringing up, the boat for the prices. The run gives the count and not the lines: that the
 # three are the same three lookout lines is read from the count and from Linux, not from
 # a Windows log.
-GATE_6A_INTENT_LINES_WINDOWS = 2130  # 2,127 before package 136
+GATE_6A_INTENT_LINES_WINDOWS = 2125  # package 147, step 4 (2,130 at package 136, 2,127 before)
 # package 45c: the pilot of Brest given the conn at 104220 cons her by his track from his
 # station, Bertheaume, leg by leg through the Goulet (two hours, the book's bearings every
 # five minutes the while: two hundred and forty lines more), the berth said at 111120 on the
@@ -4949,11 +5137,15 @@ GATE_6A_INTENT_PILOT_LEFT_TICKS = [19920]
 GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
 # Carrick Road; the Bay of Brest (Bertheaume 104295 at 43b to 56; the Bay 111370 at 45c)
 # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
-GATE_6A_INTENT_ANCHORED_TICKS = [57, 110305]
+# package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
+# package 147, step 4: 110430, by the mark east of Bertheaume's fort (110304 before)
+GATE_6A_INTENT_ANCHORED_TICKS = [57, 110430]
 # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
-GATE_6A_INTENT_BROUGHT_UP_TICK = 111238
+# package 147, step 4: 111355 (111235 at 2b-i, 111238 before)
+GATE_6A_INTENT_BROUGHT_UP_TICK = 111355
 # the boat for the prices (111780 at 68, 105360 at 43b)
-GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111300
+# package 147, step 4: 111420 (111300 before)
+GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111420
 # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
 GATE_6A_INTENT_SOLD_TICK = None
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
@@ -4962,7 +5154,20 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 136, pass 2 (item 3, the lookout's line of a sail standing towards us): 2111 for 2108,
 # three lines more and none other moved: "The cutter on the larboard bow stands towards us."
 # (17220, 107820) and "The Falmouth pilot's cutter abeam to starboard bears down on us." (19260)
-GATE_6A_INTENT_LINES = 2111  # 2108 at 65 step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 2110, the colours hauled down at sunset (54277) and hoisted at sunrise (82776), the
+# sun's own lines; every other line the same (2108 before)
+# package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
+# tree: 2113 (step 3's 2110, the trunk's 2111): the trunk's day line for line with step 3's colours
+# lines added (down 54277; up 82776), and step 3's with package 136's its three lookout lines; every
+# other line, tick and figure the same.
+# package 147, step 4: 2102, her plan by the mark east of Bertheaume's fort (104 lines out,
+# 95 in)
+# 2111 at 136; 2108 at 65 step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
+# package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
+# 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
+# down at sunset (54277) and hoisted at sunrise (82776)
+GATE_6A_INTENT_LINES = 2104
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -4988,7 +5193,37 @@ GATE_6A_INTENT_DIGEST = (
     # 75517a6246a755f4
     # package 136, pass 2: the lookout's three lines (GATE_6A_INTENT_LINES's), every other line,
     # tick and figure the same: was de33d6ed41f12624
-    "bf2abd9170d3c4b6"
+    # package 90, the waits said as they are and no driver named where she has none (the
+    # lead's nudge 259, items (b) and (f)), words alone: three waits end "..., which waits
+    # for hands." for "..., which the hands are still at." (60441, 85648, 95383), and the
+    # veer at 110353 is "Veered to fifty-one fathoms.", without "; brail up the spanker."
+    # for the schooner has none; the 2,111 lines, every tick and kind the same: was
+    # bf2abd9170d3c4b6 on the trunk `465cf6da`
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (54277) and hoisted at sunrise (82776);
+    # every other line the same: was de33d6ed41f12624
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: c67b8d961428b7ef, the same day (step 3's a9852f60ae096994, the trunk's
+    # bf2abd9170d3c4b6).
+    # package 147, 2b-i: the castle of Brest at its own rock, raised off the Goulet on
+    # another bearing; her fixes and track part there, anchored a tick sooner and brought up
+    # three, 35 lines out and 35 in of 2111: was bf2abd9170d3c4b6
+    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): her plan
+    # by the mark east of Bertheaume's fort, in the road two minutes later and in ten fathoms and a
+    # half, 104 lines out and 95 in of 2,111: was 3e72dacc25572720
+    # package 147, step 2b-ii (Pendennis castle at its own keep): one line's words, the fix of
+    # 19920, "Pendennis castle NNW" for "NW by N"; her end the same to the bit: was
+    # 094193e883b0482b
+    # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+    # tree: the chart's day line for line, the colours added; 944a928976c75462 on the chart's step,
+    # c67b8d961428b7ef on step 9
+    # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+    # joined tree: step 9's day with its waits for hands and its veer in the ships' words; every
+    # other line and figure the same. 1aa44ec619c3f289 on the ships' side, d34689afb67f3817 on step
+    # 9
+    # package 147, the small hash after 2b-ii: Brest's pilot's words as he comes aboard at 108480,
+    # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
+    "df452077bf7d1012"
 )
 
 
@@ -5003,8 +5238,13 @@ def _by_rule(log):
 
 # her line count, her last tick, her position, and her heading and way at the end
 TRUTH_77_ENDS = {
-    "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.328859, -4.496049), (5.833137, -0.088528)),
-    "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.687572, -5.580345), (6.238577, 1.281860)),
+    # package 147, step 4 (GEBCO's fill raised in the western Channel, fault 149): her end some
+    # three centimetres on and her heading 3e-6 of a radian; was 48.328859 N and 5.833137
+    # step 2b-ii (the marks' moves, GATE_5C_MERCHANT_LINES's and GATE_5C_CRUISE_CUTTER_HAIL's):
+    # was (48.328858, -4.496049), (5.833134, -0.088528), and for the cruise (48.687572,
+    # -5.580345), (6.238577, 1.281860)
+    "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.327275, -4.494187), (5.832736, -0.088575)),
+    "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.611408, -5.679675), (0.000104, 1.570039)),
 }
 
 
@@ -5076,8 +5316,42 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     cap = world.captain
     assert cap.intent is not None and cap.intent.words == "trade tin from Falmouth to Brest"
     assert cap.active and cap.commands and cap.state == "in port"
-    states = [(e.tick, e.data["state"]) for e in log if e.kind == "captain.state"]
-    assert as_pinned(states, linux=GATE_6A_INTENT_STATES, windows=GATE_6A_INTENT_STATES_WINDOWS)
+    # the figures that are each system's own, (read, Linux's, Windows'), tried together: every
+    # one that parts is said at once, so that one run on a system gives them all (package 147;
+    # each was an assertion of its own before, and a run said the first alone)
+    waits = [e for e in log if e.kind == "port.pilot_waits"]
+    prices = [e for e in _by_rule(log) if "for the prices" in e.text]
+    figures = {
+        "states": (
+            [(e.tick, e.data["state"]) for e in log if e.kind == "captain.state"],
+            GATE_6A_INTENT_STATES,
+            GATE_6A_INTENT_STATES_WINDOWS,
+        ),
+        "anchored": (
+            [e.tick for e in log if e.kind == "ship.anchored"],
+            GATE_6A_INTENT_ANCHORED_TICKS,
+            GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
+        ),
+        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040)
+        "the pilot waits": ([e.tick for e in waits], [110100], [110280]),
+        "brought up": (
+            [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
+            [GATE_6A_INTENT_BROUGHT_UP_TICK],
+            [111525],  # package 147, step 4 (111302 before)
+        ),
+        "the boat for the prices": (
+            [e.tick for e in prices][:1],
+            [GATE_6A_INTENT_BOAT_FOR_PRICES_TICK],
+            [111600],  # package 147, step 4 (111420 before)
+        ),
+        "lines": (len(log), GATE_6A_INTENT_LINES, GATE_6A_INTENT_LINES_WINDOWS),
+    }
+    parted = {
+        name: got
+        for name, (got, linux, windows) in figures.items()
+        if not as_pinned(got, linux=linux, windows=windows)
+    }
+    assert not parted, parted
     bargains = [e for e in log if e.kind == "market.bargain"]
     # package 58b: the tin unsold in the 36 hours, the pilot waiting in the road
     assert [e.tick for e in bargains] == [GATE_6A_INTENT_BOUGHT_TICK]
@@ -5092,11 +5366,6 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     assert aboard == GATE_6A_INTENT_PILOT_ABOARD_TICKS
     assert [e.tick for e in log if e.kind == "port.pilot_left"] == GATE_6A_INTENT_PILOT_LEFT_TICKS
     assert [e.tick for e in log if e.kind == "reckoning.noon"] == GATE_6A_INTENT_NOON_TICKS
-    assert as_pinned(
-        [e.tick for e in log if e.kind == "ship.anchored"],
-        linux=GATE_6A_INTENT_ANCHORED_TICKS,
-        windows=GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
-    )
     # package 37p: in 13 fathoms (twelve and a half before)
     # package 45: twelve fathoms where the pilot conned her to (13 at 37p)
     # package 45c: the Bay's road on its twelve fathoms, let go in thirteen and a half
@@ -5105,15 +5374,7 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # pilot's berth writes it)
     # package 58b: in the road of Bertheaume, brought up by the pilot to wait, in ten
     assert "in ten fathoms" in [e for e in log if e.kind == "ship.anchored"][1].text
-    waits = [e for e in log if e.kind == "port.pilot_waits"]
-    assert as_pinned([e.tick for e in waits], linux=[109980], windows=[110040])
     assert "wait for the flood to slacken" in waits[0].text
-    brought = [e.tick for e in log if e.kind == "ship.brought_up"]
-    assert as_pinned(brought[-1], linux=GATE_6A_INTENT_BROUGHT_UP_TICK, windows=111302)
-    prices = [e for e in _by_rule(log) if "for the prices" in e.text]
-    assert prices and as_pinned(
-        prices[0].tick, linux=GATE_6A_INTENT_BOAT_FOR_PRICES_TICK, windows=111420
-    )
     assert not [e for e in log if e.kind == "ship.aground"]
     # package 68: the best bower let go in the Bay drags from 110962 and holds again,
     # having come home twenty fathoms, before she is brought up (no dragging before 68)
@@ -5123,7 +5384,6 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # and never journaled
     assert any(e.kind == "order.accepted" for e in _by_rule(log))
     assert {actor for _, actor, _ in world.journal} <= {"captain"}
-    assert as_pinned(len(log), linux=GATE_6A_INTENT_LINES, windows=GATE_6A_INTENT_LINES_WINDOWS)
     assert digest_as_pinned(log.digest()[:16], GATE_6A_INTENT_DIGEST)  # the reference system's
 
 
@@ -5235,11 +5495,42 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # package 136, pass 2: the merchant passage's five lines of the lookout, as
     # GATE_5C_MERCHANT_DIGEST's, every other line, tick and figure the same: was
     # f6b4bac4104526ad
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (54259) and hoisted at sunrise (82722);
+    # every other line the same: was f6b4bac4104526ad
+    # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
+    # merged tree: 7787a32ea862fa9e, 3158 lines (step 3's 0759b38cdc3c2bea and 3153, the trunk's
+    # 5ad83f27ccd6e5f9 and 3156): the trunk's day line for line with step 3's colours lines added
+    # (down 54259; up 82722), and step 3's with package 136's five lookout lines; every other line,
+    # tick and figure the same.
     # package 134, the pilot's let-go: the merchant passage's seven lines and one belay's
     # words, as GATE_5C_MERCHANT_DIGEST's (her log, the station's lines aside, is the book's
     # line for line): 861c16665c7f8fee on its own branch
     # the two together (GATE_5C_MERCHANT_DIGEST's): was 5ad83f27ccd6e5f9 on the trunk at 136
-    "9753920965f6a76c"
+    # package 90, the lead's nudge 259, items (b) and (f): the merchant passage's three
+    # waits and two veers, as GATE_5C_MERCHANT_DIGEST's, at the same ticks; the 3,163
+    # lines, every tick and kind the same: was 9753920965f6a76c on the trunk `465cf6da`
+    # package 135, step 3, merged with the trunk at acaa7d02 (package 134's let-go in it), sailed
+    # again on the merged tree: 3765b77fc3728c71, 3165 lines (step 3's 7787a32ea862fa9e and 3158,
+    # the trunk's 9753920965f6a76c and 3163): the trunk's day with step 3's colours lines added
+    # (down 54259; up 82722), and step 3's with the let-go's seven lines and the belay's words;
+    # every other line, tick and figure the same.
+    # package 147, 2b-i, the merchant passage's castle of Brest (its lines): was 9753920965f6a76c
+    # package 147, step 4 (GEBCO's fill raised, the soundings to the datum, Brest's mark): the
+    # merchant passage's 13 lines, the pilot's and the let-go's the most of them, as
+    # GATE_5C_MERCHANT_DIGEST's: was e08023b637e9a610
+    # package 147, step 2b-ii: the merchant passage's new line, as GATE_5C_MERCHANT_DIGEST's: was
+    # 980527cb4bac10ae
+    # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+    # tree: the chart's day line for line, the colours hauled down at sunset (54259) and hoisted at
+    # sunrise (82722); 927502dd72912c64 on the chart's step, 3765b77fc3728c71 on step 9
+    # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+    # joined tree: step 9's day with the merchant passage's waits and veers in the ships' words, as
+    # GATE_5C_MERCHANT_DIGEST's; every other line and figure the same. 88a0a82aba8c2504 on the
+    # ships' side, 69f73c6972b4d7e9 on step 9
+    # package 147, the small hash after 2b-ii: Brest's pilot's words at 96540, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
+    "5ab38507d792a633"
 )
 
 
@@ -9222,7 +9513,10 @@ def test_truth_7_147_a_signal_made_in_fog_is_a_gun_and_not_a_flag():
     the fog book's signal, a gun fired by the battery, heard and read by ear by a ship two
     miles off beyond the visibility (a near body at that distance, her lookout's sound
     sighting), answered and obeyed when she is under our orders; a bell at anchor is
-    heard within the mile."""
+    heard within the mile.
+
+    Her guns are cast loose and empty: at quarters, as they were here, every one is loaded, none
+    is fired for a signal (nudge 288), and guns not fired are not heard (nudge 334)."""
     from tests.test_brains import put
 
     w = _sea_at(
@@ -9249,8 +9543,9 @@ def test_truth_7_147_a_signal_made_in_fog_is_a_gun_and_not_a_flag():
     )
     v.under_orders_of = "the ship"
     w.run(60)
-    _guns_ready(w)
-    w.run(10)
+    for gun in w.ship.guns.values():
+        gun.cast_loose, gun.loaded = True, None
+    w.run(215)
     said = w.submit("make the signal to heave to")
     # the fog book is the 1796 book's from the page (package 76): No. 14, "To lie to on the
     # starboard tack", six guns slow and two quick; 71's made hoist was "four guns, bring to"
@@ -9261,6 +9556,7 @@ def test_truth_7_147_a_signal_made_in_fog_is_a_gun_and_not_a_flag():
     assert [e for e in w.log if e.kind == "signal.made"].__len__() == 1  # told once
     for _ in range(8):
         w.run(60)
+    assert not [e for e in w.log if e.kind == "signal.unfired"]
     near = v.crew
     assert near is not None, "a sail two miles off is a near body (CREWED_NM)"
     kinds = [(e.kind, e.text) for e in near.log]
@@ -11594,11 +11890,12 @@ def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_r
     14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
     the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
     guarda-costa tartane's 14.53, the Diana's 18.50, the Concepción's lower deck's 11.33 and the
-    polacre of war's 12.80 degrees (±0.05; the guarda-costa's and the Diana's since package 90's
-    files, the Concepción's since hers, the polacre of war's since hers: 8.36 while her file was
-    laden as the trader, 12.80 floating lighter, the owner's P-6). With no roll, no port
-    of that deck shut half a degree below that heel, and that port shut a degree above it, with
-    4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6 and 3 of the deck's lee ports; with a
+    polacre of war's 12.80 and the xebec's 16.94 degrees (±0.05; the guarda-costa's and the
+    Diana's since package 90's files, the Concepción's since hers, the polacre of war's since
+    hers: 8.36 while her file was laden as the trader, 12.80 floating lighter, the owner's P-6;
+    the xebec's since hers). With no roll, no port of that deck shut half a degree below that
+    heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6, 3 and 3
+    of the deck's lee ports; with a
     roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's
     amplitude, by the same counts. Her weather side open throughout; upright with no roll, every
     port open again once the minute's hold has run (the lead's ruling of 2026-11-06; at once
@@ -11681,9 +11978,10 @@ def test_truth_7_190_covers_every_armed_file():
     B7; old: eight files), the guarda-costa tartane (package 90, the tartane's builder), the
     Diana (package 90, her builder; old: nine files) and the Concepción (package 90, her
     builder; old: ten files, then eleven with the Concepción's or the guarda-costa tartane's);
-    and the thirteenth, the polacre of war (package 90, her builder; old: twelve files); the
-    bilander's guns are her armed fit's, not her default (unarmed), and the tartane trader and
-    the polacre trader have none. Drafted in
+    and the thirteenth, the polacre of war (package 90, her builder; old: twelve files); and the
+    fourteenth, the xebec (package 90, her builder; old: thirteen files); the bilander's guns are
+    her armed fit's, not her default (unarmed), and the tartane trader, the polacre trader and
+    the merchant xebec have none. Drafted in
     `tests/test_lee_ports.py` and moved here at Phase 5, as above."""
     from freesail.combat import ports
     from freesail.ship.loader import load_ship
@@ -11696,8 +11994,8 @@ def test_truth_7_190_covers_every_armed_file():
     }
     assert armed == {row[0] for row in LOWEST_LEE_PORT}
     # old: 9 before the Diana's file, 10 with it, 11 with the Concepción's or the guarda-costa
-    # tartane's, 12 with both, before the polacre of war's
-    assert len(armed) == 13
+    # tartane's, 12 with both, before the polacre of war's; 13 before the xebec's
+    assert len(armed) == 14
 
 
 def test_truth_7_191_an_indiaman_holds_her_colours_through_a_merchantmans_striking_broadside():
@@ -15012,9 +15310,10 @@ def test_truth_7_307_a_bay_and_a_harbour_cover_and_dry_by_their_own_blocks_tide(
 def test_truth_7_308_the_raise_outside_every_block_is_unchanged_to_the_centimetre():
     """The brief's truth (93): outside every block the fill's raise is the eleven's alone, as
     every tile there was built by (the Channel west, the Western Approaches, the ocean west
-    of Portugal's 10 W), to the centimetre and in fact to the bit; and channel-west's
-    recipe still has no raise and channel-mid's tiles are not rebuilt (the manifest's
-    entries say so)."""
+    of Portugal's 10 W), to the centimetre and in fact to the bit. Channel-west's own raise
+    is package 147's, step 4 (fault 149, the lead's ruling of 2026-12-18, 23:07: the raise
+    whole); the truth's clause that its recipe and its manifest entry had none (93: the block
+    not rebuilt) is turned about with it, and truth 7-1005 holds every block to the raise."""
     from freesail.world.geo import Position
     from freesail.world.tide import load_tide
 
@@ -15034,13 +15333,13 @@ def test_truth_7_308_the_raise_outside_every_block_is_unchanged_to_the_centimetr
                 assert float(grid.values[r, c]) == pytest.approx(
                     eleven.constants_at(p)[0], abs=0.005
                 )
-    assert not tool.REGIONS["channel-west"].get("fill_to_chart_datum")
+    assert tool.REGIONS["channel-west"]["fill_to_chart_datum"] is True  # was: none
     manifest = yaml.safe_load(
         (Path(__file__).resolve().parents[1] / "data/charts/manifest.yaml").read_text(
             encoding="utf-8"
         )
     )
-    assert "fill_to_chart_datum" not in manifest["regions"]["channel-west"]
+    assert manifest["regions"]["channel-west"]["fill_to_chart_datum"] is True  # was: no key
 
 
 def test_truth_7_309_the_strait_and_the_islands_raise_as_the_rule_gives_them():
@@ -22314,9 +22613,12 @@ def test_truth_7_609_another_device_opens_the_printed_address_and_not_the_machin
     with TestClient(app, base_url="http://192.0.2.1:8000", client=device) as other:
         assert other.get("/harbour").status_code == 403
         assert other.get("/api/state").status_code == 403
+        # the view's table, as every reading (package 135, step 3b; the A2 reader's nudge 283)
+        assert other.get("/api/harbour/view").status_code == 403
         page = other.get(f"/harbour?page={mark}")
         assert page.status_code == 200 and mark in page.text
         assert other.get("/api/harbour/state").status_code == 200  # the cookie kept it
+        assert other.get("/api/harbour/view").status_code == 200
         own = {"x-freesail-page": mark, "origin": "http://192.0.2.1:8000"}
         for route, body in (
             ("/api/harbour/settings", {"settings": {}}),
@@ -23637,15 +23939,18 @@ _MUSTERED_BEFORE_119 = {
 # watched by turns. The Concepción's (package 90, her builder): 398 and 398. The tartane's
 # (package 90, the tartane's builder): the trader 4 and 3, the boy to the starboard (her bill
 # mended at the lead's nudge 41), the guarda-costa 15 and 14. The polacre's (package 90, her
-# builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. Old:
-# none.
+# builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. The
+# xebec's (package 90, her builder): the King's 49 and 49, the trader's 8 and 7, her afterguard
+# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers.
 _MUSTERED_AFTER_119 = {
     "coastguard-tartane.yaml": (15, 14),
     "corvette-20.yaml": (71, 70),
+    "merchant-xebec.yaml": (8, 7),
     "polacre-of-war.yaml": (31, 31),
     "polacre.yaml": (6, 6),
     "tartane.yaml": (4, 3),
     "three-decker.yaml": (398, 398),
+    "xebec.yaml": (49, 49),
 }
 
 
@@ -23685,7 +23990,8 @@ def test_truth_7_700_every_ship_files_two_watches_are_equal_or_one_apart():
     old: the Diana's alone), and the tartane trader's seven 4 and 3 and the guarda-costa's 29 15
     and 14 (package 90; old: the Diana's alone, then with the Concepción's), and the polacre
     trader's twelve 6 and 6 and the polacre of war's 62 31 and 31 (package 90; old: the four
-    before them)."""
+    before them), and the xebec's 98 in her watches 49 and 49 and her trader's 15 8 and 7
+    (package 90; old: the six before them)."""
     import glob
 
     from freesail.crew.model import Watch

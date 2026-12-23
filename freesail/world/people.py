@@ -1185,6 +1185,17 @@ class People:
                 return p
         return None
 
+    def answers_to(self, words: str) -> bool:
+        """Whether somebody aboard answers to the words (`find`), and nobody mustered to know it:
+        a company not yet asked for is read from her posts, so that a door that asks changes
+        nothing a replay without it would not have."""
+        if self._built:
+            return self.find(words) is not None
+        key = _words(words).removeprefix("mr ").removeprefix("mister ")
+        crew = (getattr(self.world.ship, "extra", None) or {}).get("crew")
+        posts = (getattr(crew, "posts", None) or {}).values()
+        return key in ROLE_WORDS or any(_words(s.name).split()[-1:] == [key] for s in posts)
+
     def find_anywhere(self, words: str) -> Person | None:
         """A person by the words among this company first (`find`), then among everyone
         else of the world by his name, his surname or his role (package 84, step 2): the

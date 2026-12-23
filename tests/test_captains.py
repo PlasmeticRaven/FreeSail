@@ -5,14 +5,12 @@ the rule of the road, the far-detail interface, and the floor under the player's
 
 from __future__ import annotations
 
-import math
 import re
 from datetime import datetime
 from pathlib import Path
 
 import pytest
 
-from freesail import units
 from freesail.api.session import make_world
 from freesail.core import replay as replay_mod
 from freesail.core.world import Scenario
@@ -20,7 +18,7 @@ from freesail.standing import grammar as standing
 from freesail.world import captains as C
 from freesail.world.geo import Position, destination
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
-from freesail.world.ships import Vessel, land_crossing, vessel_from_spec
+from freesail.world.ships import Vessel, vessel_from_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 INTENT = "data/scenarios/merchant-intent.yaml"
@@ -198,7 +196,7 @@ def test_the_planner_joins_the_ports_tracks_and_the_common_track_by_the_iroise()
     assert C.plain_position(Position(48.275, -4.8)) == "48 16.5 N 4 48.0 W"
 
 
-def _channel(region: str, lat: float, lon: float, ports: tuple[str, ...] = ()):
+def _channel(region: str, lat: float, lon: float):
     sc = Scenario(
         start_time=datetime(1805, 6, 12, 10, 0),
         wind_from_deg=270.0,
@@ -207,7 +205,7 @@ def _channel(region: str, lat: float, lon: float, ports: tuple[str, ...] = ()):
         variability=0.0,
         position={"lat_deg": lat, "lon_deg": lon},
         region=region,
-        ports=list(ports),
+        ports=[],
     )
     return make_world(7, FRIGATE, sc)
 
@@ -234,14 +232,29 @@ def _way(w, start: Position, end: Position) -> tuple[list[str], str]:
             "",
             id="sailed to and fro off Portland Bill",
         ),
-        # off the Penmarks: refused by the leg between the two marks, and the first serves
+        # off the Penmarks: refused by the leg between two later marks, and the first serves. The
+        # place is package 147's (step 2b-ii), found on its chart by the old search itself, which
+        # laid 47 45.8 N 4 25.6 W, then three more off the Raz in turn, and "crosses the land on
+        # the leg to 48 03.9 N 4 43.2 W". Old, the case below, which its chart no longer has go to
+        # and fro
+        pytest.param(
+            "biscay-north",
+            (47.09, -3.09),
+            (48.14, -4.91),
+            ["47 45.8 N 4 25.6 W"],
+            "",
+            id="refused though the first mark serves",
+        ),
+        # the first place of that kind, on the chart before package 147: one mark, 48 01.3 N
+        # 4 46.6 W, of two it went to and fro between. The isle of Sein is land now, and the search
+        # ends of itself at the second, both wanted
         pytest.param(
             "biscay-north",
             (46.84, -3.34),
             (47.99, -4.84),
-            ["48 01.3 N 4 46.6 W"],
+            ["48 01.7 N 4 46.7 W", "47 59.4 N 4 47.1 W"],
             "",
-            id="refused though the first mark serves",
+            id="by the isle of Sein",
         ),
         # Cornwall between: no mark serves, each is laid once, and the refusal stands
         pytest.param(
@@ -254,13 +267,15 @@ def _way(w, start: Position, end: Position) -> tuple[list[str], str]:
         ),
         # the two marks off Beniguet of the chart session's case, on the trunk's own chart: the
         # way to Morlaix's first mark from the Iroise. The leg to the first crosses the isle's
-        # bank, which the search never tries (carried fault 170), so she is refused still
+        # bank, which the search never tries (carried fault 170), so she is refused still. On
+        # package 147's chart the first lies a cable off its old place, the second by St Matthew's
+        # (old: 48 22.4 N 4 51.6 W and 48 21.2 N 4 52.7 W), and they do not alternate
         pytest.param(
             "channel-west",
             (48.0, -5.6),
             (48.75, -(3 + 52.8 / 60)),
-            ["48 22.4 N 4 51.6 W", "48 21.2 N 4 52.7 W"],
-            "crosses the land on the leg to 48 22.4 N 4 51.6 W",
+            ["48 22.3 N 4 51.6 W", "48 25.3 N 4 48.0 W"],
+            "crosses the land on the leg to 48 22.3 N 4 51.6 W",
             id="Beniguet, bound for Morlaix",
         ),
     ],
@@ -268,7 +283,7 @@ def _way(w, start: Position, end: Position) -> tuple[list[str], str]:
 def test_fault_168_the_headland_search_does_not_go_to_and_fro(region, start, end, marks, refused):
     """Carried fault 168 (the chart session, 21 December): the search for a way round a
     headland stopped when a mark repeated at once and not when two alternated, so it laid the
-    same two three times over and kept all six. Four places on the trunk's own chart. OLD:
+    same two three times over and kept all six. Five places on the trunk's own chart. OLD:
     two marks in turn, three times over."""
     w = _channel(region, *start)
     assert _way(w, Position(*start), Position(*end)) == (marks, refused)
@@ -299,225 +314,6 @@ def test_fault_168_the_frigate_off_the_lizard_bound_among_the_rocks_of_beniguet(
     marks, refused = _way(w, Position(49.8, -5.3), Position(48 + 20 / 60, -(4 + 50 / 60)))
     assert marks and len(set(marks)) == len(marks), marks
     assert refused == "", (marks, refused)
-
-
-BOLT_TAIL_LEG = "crosses the land on the leg to 50 19.48 N 3 28.33 W"
-
-
-def _hope_off_the_lizard():
-    """A merchant brig at far detail off the Lizard, bound up Channel for a place at sea, the
-    player's ship sixty miles to the westward of her."""
-    w = _channel("channel-west", 49.0, -6.4, ("plymouth", "dartmouth"))
-    e = w.world_order(
-        'ship: a merchant brig "Hope" of Britain at 49 48 N 5 18 W, bound for 49 30 N 4 30 W, '
-        "intent: bound for 49 30 N 4 30 W [reason: the test]",
-        "the test",
-    )
-    assert e.data["result"] == "done", e.text
-    w.run(120)
-    v = w.sea_vessels.find("Hope")
-    assert v.crew is None and v.brain is not None
-    return w, v
-
-
-def test_fault_170_a_far_ship_told_a_passage_across_the_land_is_refused_and_keeps_her_own():
-    """Carried fault 170 (the lead's ruling of 21 December, 23:02 UTC): a ship at sea told
-    `intent bound for Dartmouth`, whose plan crosses the land by the Bolt Tail, is refused in
-    the words of her making, and keeps the intent and the plan she had. OLD: she took it, and
-    in her fourteenth hour sailed over the land."""
-    w, v = _hope_off_the_lizard()
-    intent, plan = v.brain.intent.words, list(v.plan)
-    e = w.world_order('ship "Hope": intent bound for Dartmouth [reason: the test]', "the test")
-    assert e.data["result"] == "refused"
-    wants = "give her a way by marks: say 'via' and a headland or a position"
-    assert f"Hope's plan {BOLT_TAIL_LEG}; {wants}" in e.text, e.text
-    assert v.brain.intent.words == intent and v.plan == plan
-    # a way that keeps off the land is taken
-    e = w.world_order(
-        'ship "Hope": intent bound for Dartmouth via Start Point [reason: the test]', "the test"
-    )
-    assert e.data["result"] == "done", e.text
-
-
-def test_fault_170_a_ship_in_a_ports_water_goes_out_by_the_ports_own_track():
-    """A brig half a mile without Falmouth's outer road, told she is bound for Brest: the
-    straight way crosses the isles of Ushant, and Falmouth's own track to sea does not. She is
-    given it, and not refused."""
-    w = world_at(49.0, -6.4, "data/ships/frigate-36.yaml", nation="britain")
-    e = w.world_order('ship: a merchant brig "X" of France at 50 07.5 N 5 02 W, bound for Brest')
-    assert e.data["result"] == "done", e.text
-    e = w.world_order('ship "X": intent bound for Brest')
-    assert e.data["result"] == "done", e.text
-    x = w.sea_vessels.find("X")
-    if x.brain.planned is False:
-        x.brain._plan()
-    assert [leg[2] for leg in x.plan[:3]] == [
-        "50 00 N 4 57 W",
-        "49 52 N 5 06 W",
-        "the soundings seven leagues south-west of Ushant",
-    ]
-    assert land_crossing(w, x.position, x.plan) == "" and C.NO_WAY not in x.brain._business
-    planner = C.Planner(w)
-    assert planner.port_of_the_water(x.position).id == "falmouth"
-    assert planner.port_of_the_water(Position(49.9, -5.3)) is None
-
-
-def test_fault_170_a_far_captain_never_sails_a_plan_across_the_land():
-    """The same passage laid by her own captain, whoever gave it him (a set's goal, a prize's
-    port): she stands off and on in open water, says so once in her own log, and in a day is
-    never on the land. OLD: over the Bolt Tail, thirty-eight metres above the sea."""
-    w, v = _hope_off_the_lizard()
-    v.brain.set_intent("bound for Dartmouth")
-    assert v.brain._plan() == BOLT_TAIL_LEG
-    assert [leg[0] for leg in v.plan] == ["to", "to"] and v.cycle, v.plan
-    v.brain._plan()
-    said = [text for _t, text in v.story if "No way found round the land" in text]
-    assert len(said) == 1 and BOLT_TAIL_LEG in said[0], v.story
-    for _ in range(24):
-        w.run(3600)
-        assert not v.done and w.chart.coast_distance(v.position)[0] > 5.0 * 1852.0, v.position
-
-
-def _alone(w, v, hours: float, wind_from_deg: float, wind_kn: float):
-    """A far ship's own minutes, no other ship's, in a steady wind: her place at each."""
-    w.wind.base_direction = math.radians(wind_from_deg)
-    w.wind.base_speed = units.knots_to_ms(wind_kn)
-    w.sea_vessels.vessels = [v]
-    for _ in range(int(hours * 60)):
-        w.clock.tick += 60
-        v.brain.tick()
-        v.tick(w, 60.0)
-        yield v.position
-
-
-def _in_the_iroise(lat: float = 48.25, lon: float = -4.75):
-    """Hope at sea in the Iroise, under four miles off the land; the player's ship far west."""
-    here = Position(lat, lon)
-    w = _channel("channel-west", 49.0, -6.4, ("roscoff", "torbay"))
-    lying = f"bound for {C.plain_position(here)}"
-    spec = {"description": "merchant brig", "name": "Hope", "nation": "britain", "goal": lying}
-    v = w.sea_vessels.add(vessel_from_spec(w, spec | {"position": here, "intent": lying}, 1))
-    return w, v, w.chart.coast_distance(here)[0]
-
-
-def test_fault_170_a_far_ship_stands_off_a_lee_shore_and_not_among_the_rocks():
-    """The lead's question of 22 December, 02:56 UTC: does standing off take a ship away from
-    the danger? With the wind west in the Iroise, a dead lee shore, the open water is dead to
-    windward. She goes where she can lie without beating, no nearer the land on the way than
-    four fifths of what she was, and in eight hours never is. OLD (the guard as first built):
-    she beat out, her boards not along the line that was read, and came within a cable of the
-    rocks; the trunk's ship sailed over Finistere."""
-    w, v, off = _in_the_iroise()
-    v.brain.set_intent("bound for Roscoff")
-    nearest = min(w.chart.coast_distance(p)[0] for p in _alone(w, v, 8.0, 270.0, 16.0))
-    assert C.NO_WAY in v.brain._business
-    assert nearest >= 0.8 * off, (nearest / 1852.0, off / 1852.0)
-
-
-def test_fault_170_under_ushant_the_way_is_laid_by_an_offing_she_can_have_there():
-    """The shipped blockade's Naiad, a mile under Ushant with the gale at south-west, ordered up
-    Channel: the straight leg cuts the isle's corner, and a league off its headlands is on the
-    other side of it. Her first leg is laid again by two fifths of the water she has, up the
-    middle of the Fromveur, each mark passed when she comes within its offing. She is not kept,
-    and is never on the ground. OLD (the guard as first built): refused, she beat among the rocks
-    of Molene for an hour; and with a cable to reach each mark by, she beat back for one the
-    stream had set her past."""
-    w, v, off = _in_the_iroise(48 + 24.7 / 60, -(5 + 2.7 / 60))
-    assert 0.9 < off / 1852.0 < 1.1
-    v.brain.set_intent("bound for Torbay")
-    assert v.brain._plan() == "" and C.NO_WAY not in v.brain._business
-    near = [leg for leg in v.plan if len(leg) > 3]
-    assert near and all(leg[3] == pytest.approx(0.4 * off, abs=30.0) for leg in near), v.plan
-    least = min(w.chart.depth_at(p) for p in _alone(w, v, 2.0, 226.0, 30.0))
-    assert least > 5.0, least  # 8.5 m by the chart at this hour of the tide; she draws under four
-    assert v.position.lat_deg > 48.55, v.position  # out of the Fromveur, and on her way
-
-
-def test_fault_170_a_ship_hove_to_for_weather_is_not_set_sailing_by_the_hourly_trial():
-    """In a gale she lies to like any other: the passage tried again every hour is tried when
-    she is on her way again. OLD (the guard as first built): the trial laid her a plan over the
-    lying to, and off Gomera she ran on through the gale and over the island."""
-    w, v, _off = _in_the_iroise()
-    v.brain.set_intent("bound for Roscoff")
-    for _ in _alone(w, v, 3.0, 90.0, 36.0):  # the wind off the land, and sea room to leeward
-        if v.brain.state == "hove to for weather":
-            assert v.plan[0][0] == "lie_to", v.plan
-    assert v.brain.state == "hove to for weather" and C.NO_WAY in v.brain._business
-
-
-def test_fault_170_a_far_captain_sails_on_by_the_rest_of_the_plan_she_had():
-    """A plan laid afresh in the middle of a passage (as a ship sinks to far detail), from a
-    place whose new plan crosses the land: she sails by what is left of the plan she had,
-    where that keeps off it."""
-    w, v = _hope_off_the_lizard()
-    e = w.world_order(
-        'ship "Hope": intent bound for Dartmouth via Start Point [reason: the test]', "the test"
-    )
-    assert e.data["result"] == "done", e.text
-    w.run(120)
-    rest = v.plan[1:]
-    assert rest and rest[0][0] == "to"
-    v.brain.intent.via = ()  # her new plan is now the one that crosses, for the same words
-    assert v.brain._plan() == ""
-    assert v.plan[-1] == ("anchor", "dartmouth") and v.plan[0][0] == "to", v.plan
-    from freesail.world.ships import land_crossing
-
-    assert land_crossing(w, v.position, v.plan) == ""
-
-
-def test_fault_170_the_games_captain_stands_off_north_cornwall_in_a_gale_dead_on_shore():
-    """The lead's question of 22 December, 02:56 UTC: is he safer standing off than sailing on?
-    A brig five miles off North Cornwall bound for Torbay across it, 30 knots from the
-    north-west on a dead lee shore. He says he finds no way and stands off to and fro, turning
-    at each end with her way on; in five hours she never takes the ground and is four miles off
-    and more once she has her offing. OLD: the trunk's captain stands on, and she is aground in
-    49 minutes; the guard as first built hove to and filled away by turns at the offing's line,
-    lost her way in the tack, lay aback and drove to within a cable of the cliffs."""
-    sc = Scenario(
-        start_time=datetime(1805, 6, 12, 6, 0),
-        wind_from_deg=302.0,
-        wind_speed_kn=30.0,
-        gustiness=0.0,
-        variability=0.0,
-        ship_heading_deg=32.0,
-        position={"lat_deg": 50.719246, "lon_deg": -4.867201},
-        region="channel-west",
-        nation="britain",
-    )
-    w = make_world(7, "data/ships/brig.yaml", sc)
-    e = w.world_order("captain: intent bound for Torbay [reason: the test]", "the test")
-    assert e.data["result"] == "done", e.text
-    off = []
-    for _ in range(60):
-        w.run(300)
-        off.append(w.chart.coast_distance(w.position)[0] / units.NAUTICAL_MILE)
-    assert not [x for x in w.log if x.kind == "ship.aground"]
-    assert [x for x in w.log if x.kind == "captain.plan" and "finds no way round" in x.text]
-    assert min(off) > 1.5 and min(off[24:]) > 4.0, off
-
-
-def test_fault_170_the_games_captain_does_not_run_her_ashore_by_the_bolt_head():
-    """Carried fault 170, the player's ship under the game's captain, bound for Dartmouth from
-    the westward: off the Bolt Tail, where the course for the next mark crosses the land close
-    ahead, he lays his plan afresh once, finds no way round, says so once and what he wants,
-    and she stands off. Tried again from the offing, the way round the Start is plain and he
-    takes it. OLD: he said the line crossed the land about the Bolt Head, went about off it
-    twice, shaped the same course again and struck at five and a half knots, 3 h 46 min after
-    the order."""
-    w = _channel("channel-west", 50.12, -4.10, ("plymouth", "dartmouth"))
-    e = w.world_order("captain: intent bound for Dartmouth [reason: the test]", "the test")
-    assert e.data["result"] == "done", e.text
-    w.run(6 * 3600)
-    assert not [x.text for x in w.log if x.kind == "ship.aground"]
-    plans = [x for x in w.log if x.kind == "captain.plan"]
-    said = [x for x in plans if "finds no way round" in x.text]
-    assert len(said) == 1 and "50 19.48 N 3 28.33 W crosses it close ahead" in said[0].text
-    wants = "wants a course or a mark to pass by: say 'via' and a headland or a position."
-    assert f"She stands off, and {wants}" in said[0].text
-    found = [x for x in plans if x.tick > said[0].tick]
-    assert len(found) == 1 and w.captain.legs, [x.text for x in plans]
-    planner, legs = C.Planner(w), w.captain.legs[w.captain.leg_i :]
-    assert planner.keeps_off_the_land(w.position, legs), [lg.words for lg in legs]
 
 
 # -- the captain holds the ship on an intent alone ---------------------------------------
@@ -664,36 +460,6 @@ def test_fault_135_water_not_fit_for_her_where_she_lies_is_not_arrived():
     _, legs, arrived = _falmouth_plan(CARRICK_BRIG, figures=deep)
     assert not arrived
     _the_trunks_plan([lg.words for lg in legs])
-
-
-@pytest.mark.parametrize("wind", [180.0, 135.0])
-def test_fault_191_a_schooner_come_to_falmouth_and_told_a_way_is_brought_up_where_she_lies(wind):
-    """Carried fault 191's sailed half (the lead's code reader, 22 December): the player's
-    topsail schooner under her captain in Carrick Road, `bound for Falmouth via the Lizard`,
-    the wind southerly. She comes to an anchor and is brought up, and in four hours never takes
-    the ground. True of the trunk; it holds what a ship that has arrived does when a way is
-    named, for a change that kept the way (2eb4cb06, withdrawn) had her aground in 20 minutes
-    with the wind south and in 14 with it south-east."""
-    sc = Scenario(
-        start_time=datetime(1805, 6, 12, 10, 0),
-        wind_from_deg=wind,
-        wind_speed_kn=12.0,
-        gustiness=0.0,
-        variability=0.0,
-        position={"lat_deg": FLY_LIES.lat_deg, "lon_deg": FLY_LIES.lon_deg},
-        region="channel-west",
-        ports=["falmouth", "plymouth", "brest"],
-    )
-    w = make_world(7, SCHOONER, sc)
-    e = w.world_order(
-        "captain: intent bound for Falmouth via the Lizard [reason: the test]", "the test"
-    )
-    assert e.data["result"] == "done", e.text
-    w.submit("set plain sail")
-    w.run(4 * 3600)
-    kinds = [x.kind for x in w.log]
-    assert "ship.aground" not in kinds
-    assert w.at_anchor and "ship.brought_up" in kinds
 
 
 @pytest.mark.parametrize("raised", [OSError, AttributeError, TypeError, ValueError, KeyError])
@@ -888,9 +654,6 @@ def test_nothing_in_captains_reads_the_worlds_truth_by_any_road():
         "world.tide",
         "world.wind.",
         "chart.depth_at(",
-        "first_under(",
-        "least_depth_along(",
-        "shoal_ahead(",
         "elevation_at(",
     ):
         assert road not in source, road

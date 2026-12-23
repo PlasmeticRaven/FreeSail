@@ -83,10 +83,6 @@ DROP_BACK_KN = 1.5
 STRAGGLER_NM = 1.0
 STRAGGLER_MINUTES = 10
 LOST_NM = 6.0
-# A prize is let go to make her own way in at this distance from the outer road of the port
-# she is sent to (`Squadron._own_way_in`; judgement: two leagues, the distance at which the
-# captains' books count the land to leeward near, and more than an hour's sail).
-OWN_WAY_IN_NM = 6.0
 SEPARATED_NM = 10.0
 
 # The states of a member's machine that mean she is at her station (the plan states map
@@ -308,12 +304,6 @@ class Squadron:
             crew = getattr(body, "crew", None)
             if crew is not None:
                 crew.under_orders_of = ""
-                captain = getattr(crew, "captain", None)
-                if captain is not None:
-                    captain.leave_company()
-            record = getattr(body, "prize", None)
-            if isinstance(record, dict) and record.get("company") == self.id:
-                record["company"] = ""  # parted, in the prize's reading
         if vid == self.commander and self.members:
             self.commander = self.members[0]
         self._rewrite_orders(world)
@@ -627,20 +617,6 @@ class Squadron:
             if getattr(body, "done", False):
                 self.leave(world, m, "gone")
                 continue
-            why = self._own_way_in(world, m, body)
-            if why:
-                self.leave(world, m, why)
-                brain = getattr(body, "brain", None)
-                if brain is not None:
-                    brain.planned, brain.state = False, None
-                lines.append(self._parted_line(world, m, f"parts company, {why}"))
-                continue
-            if _aground(body):
-                if f"aground {m}" not in self.made:
-                    self.made[f"aground {m}"] = tick
-                    lines.append(self._aground_line(world, m))
-                continue  # neither out of her station nor in it
-            self.made.pop(f"aground {m}", None)
             _, off = bearing_and_distance(body.position, at)
             self.off_station_m[m] = off
             on_detour = not _in_station_leg(body)
@@ -676,7 +652,14 @@ class Squadron:
                 continue
             if str(getattr(body, "under_orders_of", "") or "") != self.leader_of(m):
                 self.leave(world, m, "released by signal")
-                lines.append(self._parted_line(world, m, f"has parted company with {self.name}"))
+                lines.append(
+                    (
+                        Severity.ROUTINE,
+                        "squadron.parted",
+                        f"{self._name_of(world, m)} has parted company with {self.name}.",
+                        {"id": m, "squadron": self.id},
+                    )
+                )
         return lines
 
     def _read_commanders_signals(self, world: Any) -> None:
@@ -1154,54 +1137,6 @@ class Squadron:
             {"id": vid, "squadron": self.id, "off_m": round(off_m)},
         )
 
-    def _parted_line(self, world: Any, vid: str, words: str) -> tuple[Any, ...]:
-        from freesail.core.events import Severity
-
-        return (
-            Severity.ROUTINE,
-            "squadron.parted",
-            f"{self._name_of(world, vid)} {words}.",
-            {"id": vid, "squadron": self.id},
-        )
-
-    def _aground_line(self, world: Any, vid: str) -> tuple[Any, ...]:
-        from freesail.core.events import Severity
-
-        prize = "The prize " if vid in self.prizes else ""
-        return (
-            Severity.URGENT,
-            "squadron.aground",
-            f"{prize}{self._name_of(world, vid)} has taken the ground.",
-            {"id": vid, "squadron": self.id},
-        )
-
-    def _own_way_in(self, world: Any, vid: str, body: Any) -> str:
-        """Why a prize at full detail is let go to find her own way in, or "" (carried fault
-        221). A ship in company steers by her leader's bearing and distance and by nothing
-        else, and under the land she followed the leader ashore, in every play of `prize-home`.
-        So within `OWN_WAY_IN_NM` of the outer road of the port she is sent to, by her
-        account, she goes in by her own plan, as a ship alone does; and so when her leader
-        has come to an anchor or is within a port, wherever she is bound."""
-        crew = getattr(body, "crew", None)
-        captain = getattr(crew, "captain", None)
-        if vid not in self.prizes or getattr(captain, "state", None) != IN_COMPANY:
-            return ""
-        ports = getattr(getattr(world, "dealings", None), "ports", None) or {}
-        port = ports.get(getattr(captain.intent, "destination", ""))
-        if port is not None:
-            here = crew.navigation.account_now()
-            off = bearing_and_distance(here, port.outer_road.position)[1]
-            if off <= OWN_WAY_IN_NM * units.NAUTICAL_MILE:
-                return f"to make her own way into {port.name}"
-        leader = _body(world, self.leader_of(vid))
-        if leader is None:
-            return ""
-        anchored = bool(getattr(getattr(leader, "crew", None), "at_anchor", False))
-        if anchored or any(_within(p, leader.position) for p in ports.values()):
-            bound = f": she makes for {port.name} alone" if port is not None else ""
-            return f"{self._name_of(world, self.leader_of(vid))} being gone in{bound}"
-        return ""
-
     def _regained_line(self, world: Any, vid: str) -> tuple[Any, ...]:
         from freesail.core.events import Severity
 
@@ -1471,19 +1406,6 @@ def _body(world: Any, vid: str) -> Any:
     step 7: `Vessels.own`, under `PLAYER_ID`)."""
     sea = getattr(world, "vessels", None)
     return sea.get(vid) if sea is not None else None
-
-
-def _aground(body: Any) -> bool:
-    """Whether a ship at full detail is on the ground (a far one never takes it)."""
-    ship = getattr(getattr(body, "crew", None), "ship", None)
-    return bool((getattr(ship, "extra", None) or {}).get("aground"))
-
-
-def _within(port: Any, at: Position) -> bool:
-    """Whether a place lies no farther from a port's anchorage than its outer road."""
-    anchorage = port.anchorage.position
-    out = bearing_and_distance(anchorage, port.outer_road.position)[1]
-    return bearing_and_distance(anchorage, at)[1] <= out
 
 
 def _followed_hull(body: Any) -> Any:

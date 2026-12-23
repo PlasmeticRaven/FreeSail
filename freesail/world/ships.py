@@ -52,8 +52,9 @@ from __future__ import annotations
 import functools
 import math
 import random
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -301,6 +302,25 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
         "rig": "a tartane",
         "what": "a King's tartane, armed, a guarda-costa",
     },
+    # package 90 (docs/design/Design-Ship-Xebec.md §9, §10): the Spanish navy's xebec under three
+    # lateens, the King's; her privateer's fit and role in the same file; and the merchant xebec of
+    # the same hull in a file of her own (one class in two files). The tops make out a xebec at the
+    # rig's distance (three masts, long lateen yards, the fore raked far forward)
+    "xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec of war, nine ports a side",
+    },
+    "privateer xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, pierced for guns, full of men",
+    },
+    "merchant xebec": {
+        "file": "data/ships/merchant-xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, deep laden",
+    },
     # package 90 (docs/design/Design-Ship-Polacre.md §9): the polacre, the Mediterranean trader
     # under a lateen fore, a square pole main and a lateen mizen, and the armed trader of her own
     # file; the Spanish navy's polacre of war of the same hull in a file of her own (one class in
@@ -451,6 +471,20 @@ _DESCRIPTION_WORDS = {
     "garda-costa": "guarda-costa tartane",
     "a guarda-costa tartane": "guarda-costa tartane",
     "guarda-costa tartane": "guarda-costa tartane",
+    # package 90 (Design-Ship-Xebec.md §10): her rig's word and the period's spellings, the English
+    # "chebec" and "zebec" and the Spanish "jabeque"; her sub-types' by their roles
+    "a xebec": "xebec",
+    "xebec": "xebec",
+    "a chebec": "xebec",
+    "chebec": "xebec",
+    "a zebec": "xebec",
+    "zebec": "xebec",
+    "a jabeque": "xebec",
+    "jabeque": "xebec",
+    "a privateer xebec": "privateer xebec",
+    "privateer xebec": "privateer xebec",
+    "a merchant xebec": "merchant xebec",
+    "merchant xebec": "merchant xebec",
     # package 90 (Design-Ship-Polacre.md §9): her rig's word, the Italian ("polacca"), the Spanish
     # ("polacra") and James's "polacre-ship"; the armed trader's and the polacre of war's
     "a polacre": "polacre",
@@ -493,10 +527,16 @@ _DESCRIPTION_WORDS = {
 def description_key(words: str) -> str | None:
     """The description a scenario's words name ('a merchant brig', 'brig-sloop'); None
     for words that name none."""
-    key = " ".join(str(words).lower().replace("_", " ").split())
-    if key in DESCRIPTIONS:
-        return key
-    found = _DESCRIPTION_WORDS.get(key)
+    # a hyphen and a space alike, in the words and in the tables (the lead's nudge 263: "polacre
+    # ship" was no description where her file has "polacre-ship"; "brig sloop" likewise). So the
+    # last word after a hyphen names her below as the last word after a space does: "a
+    # fishing-smack" is a smack, and "a cutter-brig" a merchant brig, as "a cutter brig" was
+    key = " ".join(str(words).lower().replace("_", " ").replace("-", " ").split())
+    rows = {k.replace("-", " "): k for k in DESCRIPTIONS}
+    said = {k.replace("-", " "): v for k, v in _DESCRIPTION_WORDS.items()}
+    if key in rows:
+        return rows[key]
+    found = said.get(key)
     if found is not None:
         return found
     # the description's own words after what qualifies them (package 68; the cold review
@@ -507,10 +547,10 @@ def description_key(words: str) -> str | None:
     parts = key.removeprefix("a ").removeprefix("an ").removeprefix("the ").split()
     for n in range(len(parts), 0, -1):
         tail = " ".join(parts[-n:])
-        if tail in DESCRIPTIONS:
-            return tail
-        if tail in _DESCRIPTION_WORDS:
-            return _DESCRIPTION_WORDS[tail]
+        if tail in rows:
+            return rows[tail]
+        if tail in said:
+            return said[tail]
     return None
 
 
@@ -1110,8 +1150,7 @@ class Vessel:
             arrive_m = (float(leg[1]) if len(leg) > 1 else units.CABLE * 2.0) * ARRIVE_FRACTION
         else:
             target = leg[1]
-            # a cable, or as near as the leg gives (`FarCaptain._by_a_nearer_berth`)
-            arrive_m = float(leg[3]) if len(leg) > 3 else units.CABLE
+            arrive_m = units.CABLE
         bearing, distance = bearing_and_distance(self.position, target)
         if distance <= arrive_m + 1.0:  # a metre: she stops at the mark
             self._arrived(world, leg)
@@ -1851,13 +1890,14 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
             # lying in a port (the world's business, package 43b): her plan goes out by
             # the port's track, as a ship's that sails from it does
             vessel.brain._departing = str(spec["departing"])
-        crossing = vessel.brain._plan()
+        vessel.brain._plan()
         if vessel.warning:
             raise ValueError(vessel.warning)
+        crossing = land_crossing(world, vessel.position, vessel.plan)
         if crossing:
             # the far-detail guard (spec M6 §19): a captain's plan across the land is
             # refused at her making, not sailed
-            raise ValueError(f"{name}'s plan {crossing}; {WANTS_MARKS}")
+            raise ValueError(f"{name}'s plan {crossing}; give her a way by marks (via)")
         vessel.heading_deg = (
             bearing_and_distance(position, vessel.plan[0][1])[0]
             if vessel.plan and len(vessel.plan[0]) > 1 and isinstance(vessel.plan[0][1], Position)
@@ -1872,11 +1912,6 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
         if crossing:
             vessel.warning = f"her plan {crossing}"
     return vessel
-
-
-# what a ship refused a plan across the land wants (carried fault 170), said by the guard of her
-# making and to whoever tells her such a passage on the sea
-WANTS_MARKS = "give her a way by marks: say 'via' and a headland or a position"
 
 
 def land_crossing(world: Any, start: Position, plan: list[tuple[Any, ...]]) -> str:
@@ -1930,7 +1965,6 @@ _FAR_LINES_SEEN_AT: dict[str, int] = {
     "regime.sortie": 2,
     "squadron.straggler": 1,
     "squadron.in_station": 1,
-    "squadron.aground": 1,
     "squadron.lost": 1,
     "squadron.parted": 1,
 }
@@ -1972,6 +2006,51 @@ def _seen_from_her_deck(world: Any, line: tuple[Any, ...]) -> bool:
         if seen is None or seen < level:
             return False
     return True
+
+
+# ---------------------------------------------------------------------------
+# What a vessel answers to in a search by name, and what an asker has not had (carried fault
+# 127; the lead's nudge 300). The game reads a ship's own name and her id by design (package
+# 95). At a page's or a station's door an order is read once as the game reads it, and once with
+# the ids and names its deck has not had hidden from every such search: the two readings the
+# same, no sail is named by what the deck could not know, and the order is the game's
+# (`api.sail_keys.door_order`).
+# ---------------------------------------------------------------------------
+
+_NOT_HAD: ContextVar[Mapping[str, bool] | None] = ContextVar("names_not_had", default=None)
+
+
+@contextmanager
+def names_not_had(vessels: Mapping[str, bool]) -> Iterator[None]:
+    """While this stands (in this thread alone), each vessel whose id is a key of `vessels`
+    answers to her id in no search by name, and to her name only where her value says the asker
+    has had it."""
+    token = _NOT_HAD.set(vessels)
+    try:
+        yield
+    finally:
+        _NOT_HAD.reset(token)
+
+
+def id_hidden(vessel_id: str) -> bool:
+    """Whether a search by name passes over a vessel's id now (`names_not_had`)."""
+    hidden = _NOT_HAD.get()
+    return hidden is not None and vessel_id in hidden
+
+
+def name_hidden(vessel_id: str) -> bool:
+    """Whether a search by name passes over a vessel's name now (`names_not_had`)."""
+    hidden = _NOT_HAD.get()
+    return hidden is not None and hidden.get(vessel_id) is False
+
+
+def answers_to(vessel: Any, key: str) -> bool:
+    """Whether a vessel answers to `key` (lower case, the article off): her id or her name, the
+    article and the case disregarded; less what is hidden from the asker (`names_not_had`)."""
+    if key == vessel.id.lower() and not id_hidden(vessel.id):
+        return True
+    name = vessel.name.lower()
+    return key in (name, name.removeprefix("the ")) and not name_hidden(vessel.id)
 
 
 class Vessels:
@@ -2028,7 +2107,7 @@ class Vessels:
         """A vessel by her id or her name, the article and the case disregarded."""
         key = " ".join(str(words).lower().split()).removeprefix("the ")
         for v in self.vessels:
-            if key in (v.id.lower(), v.name.lower(), v.name.lower().removeprefix("the ")):
+            if answers_to(v, key):
                 return v
         return None
 
@@ -2531,12 +2610,12 @@ def _sound_of(v: Vessel, nm: float) -> str:
     """What is heard of a far vessel in fog at this distance (package 71): 'a bell' at
     anchor within the mile, 'a gun' under way in company within three, 'a drum' alone
     within the mile, while she keeps the fog signals; '' otherwise."""
-    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM
+    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM, gun_heard
 
     locker = getattr(v, "signals", None)
     if locker is None:
         return ""
-    fog_gun = any(h.book == "fog" and h.down is None for h in locker.flying)
+    fog_gun = any(h.book == "fog" and h.down is None and gun_heard(v, h) for h in locker.flying)
     if fog_gun and nm <= GUN_HEARD_NM:
         return "a gun"
     if not locker.fog_signals:

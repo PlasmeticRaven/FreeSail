@@ -23,8 +23,6 @@ The boat crosses with a prize master and a prize crew, and the log says what was
 
 **Her people are her prisoners**, confined below under the prize crew's guard: her seamen in the hold, her officers in the cabin, where the game's rule of the places keeps them (chapter 26's rule of the visitor turned about: a prisoner reads what his place gives him and no more). Her captain's command passes to the prize master; her colours are yours, hoisted over hers for a day as the practice was and then alone; her goal is your doctrine's, the nearest port open to your nation (Falmouth or Plymouth from the Channel for a King's ship, home for a privateer who has one), and her intent is her prize master's: "carry the prize to Falmouth". She keeps your company while she is bound the same way, as a member of your set (chapter 24), unless your doctrine parts from her at once, as a privateer's does; the line says which.
 
-**In company she follows you, and looks to nothing else.** She steers by where you are, and not by the land, so do not take her close under it. Two leagues off the port she is for, or as soon as you go in anywhere or come to an anchor, she parts company and makes her own way ("Deux Frères parts company, to make her own way into Falmouth"). With her few hands she goes no farther than the outer road, and lies there at her anchor for the court.
-
 A ship that cannot spare a prize crew does not take possession: the refusal says so, and a prize not worth her men is burnt (below).
 
 ## The readings
@@ -78,7 +76,7 @@ The captain's doctrine burns of itself what it will not man (`burns_when: not wo
 
 ## The events
 
-For the standing book and the stand-by (chapter 16): `she is taken` (possession taken of a prize, on the captor), `possession taken` (on the prize herself), `the prisoners aboard` (a boat's load of them), `the prisoners rising`, `the prize retaken`, `a prize lost` (retaken, by her people or by a cruiser, when you learn of it; or gone down), `a prize burnt`, `a captive aboard` (a prisoner of rank brought aboard), `the parole asked` and `the parole given` (given or refused), `the prisoners landed` and `the cartel` (a cartel alongside, her persons taken off); `the sound of guns` (an action heard off the horizon); `the court sits`, `the sentence` and `the prize money` (the court's days, its sentence and the money paid); `the exchange`, `the court martial sits`, `the verdict` and `a new command` (the captive exchanged, the court martial sat, its sentence read, the scenario written).
+For the standing book and the stand-by (chapter 16): `she is taken` (possession taken of a prize, on the captor), `possession taken` (on the prize herself), `the prisoners aboard` (a boat's load of them), `the prisoners rising`, `the prize retaken`, `a prize lost` (retaken, by her people or by a cruiser, when you learn of it), `a prize burnt`, `a captive aboard` (a prisoner of rank brought aboard), `the parole asked` and `the parole given` (given or refused), `the prisoners landed` and `the cartel` (a cartel alongside, her persons taken off); `the sound of guns` (an action heard off the horizon); `the court sits`, `the sentence` and `the prize money` (the court's days, its sentence and the money paid); `the exchange`, `the court martial sits`, `the verdict` and `a new command` (the captive exchanged, the court martial sat, its sentence read, the scenario written).
 
 ```
 standing order "the prize": at she is taken then take the prisoners aboard

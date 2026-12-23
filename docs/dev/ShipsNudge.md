@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 14:29 UTC (THE CHART's TIP WITH THE CREDITS IN IS d6db3ae3 on claude/charts: the view's builder takes it into step 9 now; the five things a reader of the features must know; Bas's new leading marks.) Nudge number: 385.
+Latest note: 2026-12-23, 02:02 UTC (the view's reader passed 1027d147: one should for the commit on top, polling on the page's two waits and what the page had; carried fault 256 measured, worse than booked, moved up ahead of the lugs; the game's own stop tried clean on Linux.) Nudge number: 431.

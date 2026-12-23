@@ -293,10 +293,10 @@ features:
     kind: castle
     name: Pendennis castle
     modern: Pendennis Castle
-    lat_deg: 50.14631
-    lon_deg: -5.04966
+    lat_deg: 50.1472
+    lon_deg: -5.0468
     height_m: 71
-    source: "Imray 1874, 'Plymouth to Land's End', p. 88: Pendennis castle on the western side of the entrance, 233 feet above high water"
+    source: "Imray 1874, 'Plymouth to Land's End', p. 88: Pendennis castle on the western side of the entrance, 233 feet above high water. The point: the keep on the headland's top, 52 m over the highest tide in the model; the old point was the hill's south-western slope (package 147, step 2b-ii); it stood at 50.14631 N 5.04966 W"
     says: "Pendennis castle, on its height on the western side of the entrance, two hundred and thirty feet above the water."
     view: "Serres 1801, plate 13, 'Pendennis Castle'"
 
@@ -562,10 +562,10 @@ features:
     kind: rock
     name: the Gull rock
     modern: Gull Rock (off Nare Head)
-    lat_deg: 50.20206
-    lon_deg: -4.90655
+    lat_deg: 50.1956
+    lon_deg: -4.9049
     height_m: 38
-    source: "Imray 1874, 'Plymouth to Land's End', p. 87"
+    source: "Imray 1874, 'Plymouth to Land's End', p. 87. The point: the islet as the land model sets it, 17 m over the highest tide (package 147, step 2b-ii); it stood at 50.20206 N 4.90655 W"
     says: "The Gull rock, a high rock off the Nare Head."
 
   - id: the-bizzies
@@ -655,10 +655,10 @@ features:
     kind: island
     name: Looe Island
     modern: Looe Island (St George's Island)
-    lat_deg: 50.3400
-    lon_deg: -4.4510
+    lat_deg: 50.33708
+    lon_deg: -4.45125
     height_m: 45
-    source: "White 1835, 'Coast of England', p. 27: Looe Island bearing N 7 E marks the western extremity of the oozy ground off the Eddystone; Imray 1874, p. 85"
+    source: "White 1835, 'Coast of England', p. 27: Looe Island bearing N 7 E marks the western extremity of the oozy ground off the Eddystone; Imray 1874, p. 85. The point: the island's top as the land model sets it, 39 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 50.3400 N 4.4510 W"
     says: "Looe Island, off the town of Looe; a mark for the oozy ground to seaward."
 
   - id: rame-head
@@ -782,10 +782,10 @@ features:
     kind: island
     name: the Mewstone
     modern: Great Mew Stone (Plymouth)
-    lat_deg: 50.31315
-    lon_deg: -4.10683
+    lat_deg: 50.3073
+    lon_deg: -4.1067
     height_m: 59
-    source: "White 1835, 'Coast of England', pp. 34 to 35: the Bolt Head in sight south of the Mewstone keeps you without all the shoals; Imray 1874, p. 78"
+    source: "White 1835, 'Coast of England', pp. 34 to 35: the Bolt Head in sight south of the Mewstone keeps you without all the shoals; Imray 1874, p. 78. The point: the islet's top as the land model sets it, 29 m over the highest tide (package 147, step 2b-ii); it stood at 50.31315 N 4.10683 W"
     says: "The Mewstone, a high islet on the eastern side of the approach to Plymouth: while the Bolt Head is in sight to the southward of it you are without all the shoals."
 
   - id: plymouth-western-channel
@@ -803,10 +803,10 @@ features:
     kind: island
     name: Drake's Island
     modern: Drake's Island
-    lat_deg: 50.36211
-    lon_deg: -4.16060
-    height_m: 20
-    source: "White 1835, 'Coast of England', p. 32 (the barrack chimneys on its west end a mark); Imray 1874, p. 82"
+    lat_deg: 50.3554
+    lon_deg: -4.1535
+    height_m: 20   # JUDGEMENT: the roof of truth 7-1000's band; no source read gives one
+    source: "White 1835, 'Coast of England', p. 32 (the barrack chimneys on its west end a mark; in the middle of the Sound's head); Imray 1874, p. 82. The point: the island's rock as the land model sets it, its centre, as the Plymouth patch's checkpoint now is (package 147, 2b-i, the lead's ruling of 2026-12-17, 21:32); it stood at 50.36211 N 4.16060 W, 430 m north-west on Devil's Point's foreshore"
     says: "Drake's Island, with its battery, in the middle of the Sound's head; its west end shut in with Redding Point is the limit of Cawsand Bay's anchorage."
 
   - id: plymouth-sound-anchorage
@@ -825,10 +825,10 @@ features:
     kind: tower
     name: Mount Batten tower
     modern: Mount Batten Tower
-    lat_deg: 50.35900
-    lon_deg: -4.12505
+    lat_deg: 50.3590
+    lon_deg: -4.1290
     height_m: 25
-    source: "White 1835, 'Coast of England', p. 32 (the Tower on Mount Batten a mark for the western channel)"
+    source: "White 1835, 'Coast of England', p. 32 (the Tower on Mount Batten a mark for the western channel). The point: the tower on its knoll, the Plymouth patch's own checkpoint (package 147, step 2b-ii); it stood at 50.35900 N 4.12505 W"
     says: "The tower on Mount Batten, at the mouth of the Catwater."
 
   - id: plymouth-citadel
@@ -1278,10 +1278,10 @@ features:
     kind: castle
     name: the Garrison
     modern: Star Castle and the Garrison, St Mary's
-    lat_deg: 49.9125
-    lon_deg: -6.3225
-    height_m: 40
-    source: "White 1835, 'Coast of England', p. 14"
+    lat_deg: 49.9153
+    lon_deg: -6.3206
+    height_m: 40   # JUDGEMENT: the roof of truth 7-1000's band; no source read gives one
+    source: "White 1835, 'Coast of England', p. 14. The point: the castle, on the hill the model has at 32 m over the highest tide; the old point was the hill's southern slope (package 147, step 2b-ii); it stood at 49.9125 N 6.3225 W"
     says: "The Garrison of St Mary's, with Star Castle on its hill above Hugh Town."
 
   - id: peninnis-head
@@ -1320,20 +1320,20 @@ features:
     kind: beacon
     name: the daymark on St Martin's
     modern: St Martin's Daymark
-    lat_deg: 49.96532
-    lon_deg: -6.27762
+    lat_deg: 49.9666
+    lon_deg: -6.2660
     height_m: 67
-    source: "White 1835, 'Coast of England', p. 14: on the eastern point of St Martin's an obelisk, whitewashed, somewhat in the form of a cone, 220 feet above the sea; p. 17: the Pollard bears from it ENE 1/4 E seven miles"
+    source: "White 1835, 'Coast of England', p. 14: on the eastern point of St Martin's an obelisk, whitewashed, somewhat in the form of a cone, 220 feet above the sea; p. 17: the Pollard bears from it ENE 1/4 E seven miles. The point: the top of Chapel Down, where the daymark stands (package 147, step 2b-ii); it stood at 49.96532 N 6.27762 W"
     says: "The whitewashed obelisk on the east point of St Martin's, two hundred and twenty feet above the sea, the daymark of the islands."
 
   - id: st-martins-island
     kind: island
     name: St Martin's
     modern: St Martin's, Isles of Scilly
-    lat_deg: 49.9600
-    lon_deg: -6.2950
+    lat_deg: 49.9635
+    lon_deg: -6.2802
     height_m: 45
-    source: "White 1835, 'Coast of England', pp. 14 to 16"
+    source: "White 1835, 'Coast of England', pp. 14 to 16. The point: the island's height as the land model sets it (package 147, step 2b-ii); it stood at 49.9600 N 6.295 W"
     says: "St Martin's, the north-eastern island, with the daymark on its eastern point."
 
   - id: st-marys-road
@@ -1479,10 +1479,10 @@ features:
     kind: island
     name: Nornour
     modern: Nornour (the Eastern Isles)
-    lat_deg: 49.94800
-    lon_deg: -6.26224
+    lat_deg: 49.94687
+    lon_deg: -6.26507
     height_m: 25
-    source: "White 1835, 'Coast of England', p. 16"
+    source: "White 1835, 'Coast of England', p. 16. The point: the islet's height as the land model sets it, 5.9 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 49.94800 N 6.26224 W"
     says: "Nornour, one of the eastern isles, the leading mark for Broad Sound."
 
   - id: crow-bar
@@ -1571,10 +1571,10 @@ features:
     kind: island
     name: Round Island
     modern: Round Island (Scilly)
-    lat_deg: 49.97692
-    lon_deg: -6.32300
+    lat_deg: 49.9784
+    lon_deg: -6.3224
     height_m: 40
-    source: "Trinity House, 'Round Island Lighthouse' (the lighthouse dates from 1887); White 1835 names the island among the northern isles"
+    source: "Trinity House, 'Round Island Lighthouse' (the lighthouse dates from 1887); White 1835 names the island among the northern isles. The point: the island's top as the land model sets it (package 147, step 2b-ii); it stood at 49.97692 N 6.323 W"
     says: "Round Island, the northernmost rock of Scilly; its lighthouse came in 1887."
 
   - id: scilly-tides
@@ -1717,7 +1717,7 @@ features:
     lat_deg: 48.37100
     lon_deg: -4.93096
     height_m: 20
-    source: "Faden 1793, 'Directions for sailing to the Island of Ushant', pp. 54 to 55: the last and southernmost of the isles, three leagues SW of Ushant; a great rocky bank runs half a league north of it"
+    source: "Faden 1793, 'Directions for sailing to the Island of Ushant', pp. 54 to 55: the last and southernmost of the isles, three leagues SW of Ushant; a great rocky bank runs half a league north of it. The point stands by Quéménès, 6 km north-west of the isle that bears the name today (48.3438 N 4.8596 W, whose ground the chart has: package 147, step 2b-ii), and is left till after the gate: moved, it takes gate 5c's merchant 30 m outside the Iroise's mark, and she casts no lead there"
     says: "Béniguet, the southernmost of the isles, three leagues south-west of Ushant, kept clear of St Matthew's Point to pass wide of the Parquette; a rocky bank half a league to its north."
 
   - id: pierres-noires
@@ -2001,10 +2001,10 @@ features:
     kind: castle
     name: the castle of Brest
     modern: Château de Brest
-    lat_deg: 48.38294
-    lon_deg: -4.49824
-    height_m: 40
-    source: "Faden 1793, 'Bay of Brest', p. 57: keep the castle of Brest in full view, clear of Penaleuch point, sailing through the south channel"
+    lat_deg: 48.3825
+    lon_deg: -4.4945
+    height_m: 40   # JUDGEMENT: the roof of truth 7-1000's band; no source read gives one
+    source: "Faden 1793, 'Bay of Brest', p. 57: keep the castle of Brest in full view, clear of Penaleuch point, sailing through the south channel. The point: the castle on its rock at the Penfeld's mouth as the Brest patch's checkpoint sets it (Bellin 1773 draws the château there, his fit's residual on Brest's north shore 0 to 100 m; package 147, 2b-i, the lead's ruling of 2026-12-17, 21:24); it stood at 48.38294 N 4.49824 W, 250 m west on the foreshore west of the Penfeld"
     says: "The castle of Brest, at the mouth of the Penfeld with the dockyard behind it; kept in full view clear of Penaleuch point it leads through the south channel of the Goulet."
 
   - id: brest-town
@@ -2170,10 +2170,10 @@ features:
     kind: island
     name: the Isle of Saints
     modern: Île de Sein
-    lat_deg: 48.03708
-    lon_deg: -4.84720
+    lat_deg: 48.03875
+    lon_deg: -4.85125
     height_m: 6
-    source: "Faden 1793, 'Toulinguet Rocks', p. 58 ('the Raz des Saints'); the French encyclopaedia's 'Phare de l'île de Sein' (the light dates from 1839)"
+    source: "Faden 1793, 'Toulinguet Rocks', p. 58 ('the Raz des Saints'); the French encyclopaedia's 'Phare de l'île de Sein' (the light dates from 1839). The point: the isle as the land model sets it, 3 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 48.03708 N 4.84720 W"
     says: "The Isle of Saints, low and beset with a chaussée of rocks running leagues to the westward, no light on it before 1839."
 
   - id: ar-men
@@ -2218,10 +2218,10 @@ features:
     kind: island
     name: the Isle Vierge
     modern: Île Vierge
-    lat_deg: 48.63779
-    lon_deg: -4.56280
+    lat_deg: 48.63875
+    lon_deg: -4.56792
     height_m: 10
-    source: "White 1835, 'Coast of England', p. 13 (the rocks of Abrevrach among the dangers of the French shore); the French encyclopaedia's 'Phare de l'île Vierge' (the first light 1845)"
+    source: "White 1835, 'Coast of England', p. 13 (the rocks of Abrevrach among the dangers of the French shore); the French encyclopaedia's 'Phare de l'île Vierge' (the first light 1845). The point: the isle as the land model sets it, 3 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 48.63779 N 4.56280 W"
     says: "The Isle Vierge at the mouth of the Aber Wrac'h, the rocks of Abervrach about it; no light on it before 1845."
 
   - id: ile-de-batz
@@ -2264,12 +2264,12 @@ features:
     kind: island
     name: the Isle Verte
     modern: Île Verte (Roscoff)
-    lat_deg: 48.7309
-    lon_deg: -3.9867
+    lat_deg: 48.7314
+    lon_deg: -3.9875
     height_m: 10
     fix: "Bellin's Isle Verte georeferenced to 48.7315, -3.9842; the modern grid's land 190 m west-south-west of it"
-    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (I. Verte)"
-    says: "The Isle Verte, an islet with its rocks off the town of Roscoff, on the south side of the channel's eastern narrows."
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (I. Verte). The point: by the islet's head in the land model (48.7316 N), 60 m from Bellin's place by a second fit of the sheet (package 147, step 2b-ii); it stood at 48.7309 N 3.9867 W"
+    says: "The Isle Verte, an islet with its rocks off the town of Roscoff, on the south side of the channel's eastern narrows. Going out to the eastward, leave steering for the English Castle when it bears 120 true. From the eastward, steer for it on 270 true to come in between the Roche Piguet and the Pierre Blanche."
 
   - id: perharidy-point
     kind: headland
@@ -2290,7 +2290,70 @@ features:
     height_m: 2
     fix: "Bellin's Petite and Grande Lavandière georeferenced to 48.7321, -4.0388 and 48.7314, -4.0431; the modern grid's shoal head 3.8 m under the datum at 48.7327, -4.0453, within 400 m (the grid smooths a rock Faden's pilot pushed off with an oar); the height above the datum judgement on Faden's 'a single rock'"
     source: "Faden 1793, 'Isle de Bas', p. 46: a single rock about a third of the distance between the end of the isle and the main land; 'you must steer close by it, and push it with a long oar; it is very safe'; at twice a ship's length from it is another rock under water, called Le Couillon; pass between them with the Lavandière on the starboard side and the Couillon on the larboard; Bellin 1764 (Petite and Grande Lavandière)"
-    says: "The Lavandière, a single rock at the western entrance of the channel of Bas, a third of the way from the island to the main: steer close by it and keep it to starboard going in, for the Couillon lies under water twice a ship's length from it on the other hand."
+    says: "The Lavandière, a single rock at the western entrance of the channel of Bas, a third of the way from the island to the main: steer close by it and keep it to starboard going in, for the Couillon lies under water twice a ship's length from it on the other hand. The spires of St Pol de Léon on with it bear 140 true: what your compass answers over that is its error."
+
+  # The marks a pilot takes through the channel of Bas (package 147, step 2b-ii; the lead's ruling of
+  # 2026-12-17, 22:04, 5), from Bellin 1764 and the land model. NOT PLACED within a cable, and so not
+  # here: Faden's Couillon, which covers ("at twice a ship's length" from the Lavandière, whose words
+  # carry it), and his Saddle Rock at the eastern entrance; Bellin's Roche Porz, Le Loup, the Isle
+  # Ledanet and the Pointe Porzou, 250 to 370 m out by the sheet's own fit there.
+  - id: batz-church
+    kind: church
+    name: the church of the Isle of Bas
+    modern: the parish church of the Île de Batz
+    lat_deg: 48.745278
+    lon_deg: -4.009722
+    height_m: 25
+    fix: "a checkpoint of the Roscoff sheet: the position of the commune in the French encyclopaedia's 'Île-de-Batz' (fr.wikipedia, read 2026-10-02 and 2026-12-22); the height JUDGEMENT"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (N.D. de Bon Secours)"
+    says: "The church of the Isle of Bas, above the great cove with its houses in the middle of the island: abreast of it is the road."
+
+  - id: batz-st-pol
+    kind: church
+    name: the chapel of St Pol
+    modern: the ruined chapel of Sainte-Anne, Île de Batz
+    lat_deg: 48.741927
+    lon_deg: -3.993230
+    height_m: 15
+    fix: "a checkpoint of the Roscoff sheet: the position in the French encyclopaedia's 'Chapelle Sainte-Anne de l'Île-de-Batz' (fr.wikipedia, read 2026-10-02 and 2026-12-22); the height JUDGEMENT"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (N.D. de St Paul)"
+    says: "The old chapel of St Pol on the eastern end of the Isle of Bas, over the north side of the channel's narrows."
+
+  - id: grand-chateau-aux-anglois
+    kind: island
+    name: the Grand Château aux Anglois
+    also: [the English Castle, the Great English Castle]
+    modern: Ti Saozon (off the east end of the Île de Batz)
+    lat_deg: 48.7363
+    lon_deg: -3.9706
+    height_m: 13
+    fix: "Bellin's place 48.7384 N 3.9733 W by the sheet's fit; the islet the land model holds 305 m south-east of it, 13.8 m over the highest tide, whose ground the chart is given (data/charts/ground/channel-west.yaml)"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Grand Chateau aux Anglois)"
+    says: "The English Castle, a high islet on the north side of the channel of Bas at its eastern end, the mark to steer for through the road: keep it a very little to the north of east, on 087. The way out is well to the south of it, between the Roche Piguet and the Pierre Blanche: turn east when it bears 040. Bound to the westward, keep it astern on 086 and no more. These bearings are true: add to each what your own compass is out, which the spires of St Pol de Léon will tell you at either entrance, on with the Lavandière or with the Pierre Blanche."
+
+  # The channel's eastern mouth is between these two, with Bellin's 12 brasses in it (package 147, the
+  # second reading of step 2b-ii). Until then the northern rock was called the Pierre Blanche here.
+  - id: roche-piguet
+    kind: mark
+    name: the Roche Piguet
+    modern: "Ar Pigued, by the tower of Ar Chaden (UNVERIFIED, and the position with it: a caption of the Breton heritage inventory's dossier on Roscoff's sea marks, as a search told it on 2026-12-22; the dossier was not opened)"
+    lat_deg: 48.7335
+    lon_deg: -3.9703
+    height_m: 0
+    fix: "Bellin's place 48.7336 N 3.9704 W by the fit of the whole sheet (seven points, residuals 160 to 350 m); the grid's rock head within 20 m of it, which dries 7.1 m: the ground is the grid's own, which takes the name"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Roche Piguet)"
+    says: "The Roche Piguet, a rock at the south end of the bank that runs from the English Castle, DANGEROUS about high water, when it covers: do not wait to see it, but turn by the English Castle, and leave it to larboard going out to the eastward."
+
+  - id: pierre-blanche-bas
+    kind: rock
+    name: the Pierre Blanche
+    modern: Men Guen Bras, the great white stone (from memory, UNVERIFIED)
+    lat_deg: 48.7293
+    lon_deg: -3.9681
+    height_m: 1
+    fix: "about there: Bellin's place by the fit of the whole sheet (seven points, residuals 160 to 350 m), on the north edge of the bank off Bloscon, which the grid has drying 0 to 2 m there and no head of a rock within that distance to take the name; so the grid is given one, small, at that place (the Roscoff sheet's patch), its height JUDGEMENT, a rock drawn as standing. It stood at 48.7335 N 3.9703 W, which is the Roche Piguet's place"
+    source: "Bellin 1764, Petit Atlas Maritime t. V no. 51 (Pierre Blanche, 12 brasses close to the north of it)"
+    says: "The Pierre Blanche, a white rock on the south side of the channel of Bas at its eastern mouth, twelve brasses close to the north of it: steer for it from the narrows, on 109, and leave it to starboard going out to the eastward. Bound to the westward, keep it astern on 109 from where the English Castle bears 040. The spires of St Pol de Léon on with it bear 195 true."
 
   - id: batz-western-entrance
     kind: anchorage
@@ -2311,10 +2374,10 @@ features:
     lat_deg: 48.7356
     lon_deg: -4.0160
     height_m: 0
-    depth_fathoms: 3
+    depth_fathoms: 2   # package 147, step 4: Bellin's three brasses at low water of springs, 3.6 m at the chart's datum (roscoff.yaml's anchorage); old: 3, the pilots' words
     bottom: "sand"
     source: "Faden 1793, 'Isle de Bas', p. 46: 'about the middle of the isle you see a great cove, with several houses on it, over-against which you may anchor in 4 fathoms at low water'; La Barre 1825, 'Ile de Bass', p. 40: three to four fathoms with sandy bottom; Bellin 1764, the soundings of 3 brasses in the channel south of the island's middle"
-    says: "The road of the Isle of Bas, over against the great cove with its houses in the middle of the island: three or four fathoms at low water on sand, the island between it and the sea."
+    says: "The road of the Isle of Bas, over against the great cove with its houses in the middle of the island: three brasses at low water of the springs on sand, the island between it and the sea."
 
   - id: les-triagoz
     kind: rock
@@ -2331,10 +2394,10 @@ features:
     kind: island
     name: the Seven Islands
     modern: Les Sept-Îles
-    lat_deg: 48.88031
-    lon_deg: -3.46973
+    lat_deg: 48.88292
+    lon_deg: -3.47792
     height_m: 50
-    source: "White 1835, 'Coast of England', p. 13 ('the Sept Isles'); the light on the Île aux Moines dates from 1835"
+    source: "White 1835, 'Coast of England', p. 13 ('the Sept Isles'); the light on the Île aux Moines dates from 1835. The point: the largest of them, the Île Bono of today, as the land model sets it, 41 m over the highest tide (package 147, the second reading of step 2b-ii); it stood at 48.88031 N 3.46973 W"
     says: "The Seven Islands, off Perros on the north coast of Brittany; their light came in 1835."
 
   # The river of Morlaix (package 39a; data/ports/morlaix.yaml): the marks of the port,
