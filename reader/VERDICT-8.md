@@ -144,3 +144,95 @@ The empty box, "as many as at full detail": true, as a count. There are never fe
 
 - **Run clean:** `test_picture_gl` (14), and the harbour's two browser tests of the view's setting (2). All passed.
 - **Not checked:** the whole suite, Windows, a real card, the stage's merge (7966d8b5), and a real model's seat.
+
+---
+
+# afb2d6a5, the harbour's words: PASS
+
+One line, my should's own words. True of both pictures while the bound was four. The next commit replaces it.
+
+# cd5c355e, the picture by the cap, twelve at most: FAIL, one must
+
+The count does what the commit says, and the test holds it. The must is about the time limit, by the rule the lead gave: a model gets no picture where it got one before. OBSERVED unless I say otherwise.
+
+## The must: a picture that takes over five seconds ends every later picture of the game
+
+**The limit.** The tool waits `PAINT_WAIT_S`, five seconds, for a picture (`freesail/agents/pictures.py`, 100). Past it the painter calls its browser dead, and **every picture after is refused at once until the game's server is started again** (`Chromium.draw`, `freesail/ui/painter.py`, 351 to 376). The page has a gentler bound of its own at four seconds, meant to lose one picture and no more. It cannot act here: the new view is drawn in one piece, and the page's timer does not run until the piece is done.
+
+**It is reached.** Fourteen ships in sight, a cap of 12, no graphics card, the player's own page open and drawing, the game at ten times. Six pictures asked for in turn:
+
+| The machine | Four pictured | Twelve pictured |
+|---|---|---|
+| this one, 4 cores | all came, 1.3 to 1.9 s | all came, 2.9 to 4.0 s |
+| held to 2 cores | all came, 1.8 to 2.8 s | all came, 2.9 to 4.4 s |
+| held to 1 core | **all six came**, 3.6 to 5.8 s | **none of six, in both of two runs** |
+
+The times are the whole call's, so a first one holds the browser's start as well. The words the model had: "The painter's browser stopped answering: a picture asked of it was not drawn in 5 seconds, and none is drawn now until the game's server is started again".
+
+- To see that it is the time and nothing else, I cut the wait to 1.2 s on the quiet machine. The first picture was lost the same way, and the next two were refused in 0.2 s, with the browser sound.
+- **How likely:** one core is a hard case, and four ships came near the limit there too. But with twelve, a picture that would have taken half the limit now takes most of it, and one slow picture is enough to end them all. The owner's own machine, at 1.3 s, is far from it.
+- **The cure is not the count, which is the owner's.** Either of these would do: a longer wait for the new view's picture (thirty seconds, as the browser's start has), or a late picture that costs itself alone and not those after. A test with a slow page would hold it.
+- No other limit is near: the doors' calls wait 150 s or more.
+- The World's lock is held while a picture is drawn, so the game stands still for that time: 2 to 3 s here with twelve, 1 to 1.5 with four. That is older than this commit, and longer by it.
+
+## 1. The count: right
+
+Fourteen in sight. The player's number at two, at fourteen and empty changed nothing in the picture. The nearest were always the ones kept, with a drawing for each.
+
+| The cap | 0 | none set | 3 | 8 | 10 | 12 | 40 |
+|---|---|---|---|---|---|---|---|
+| in the picture | 4 | 5 | 5 | 10 | 12 | 12 | 12 |
+
+With three in sight, three at every cap.
+
+## 2. For the owner: what the words ask, and what was built
+
+The owner asked for "the amount of full-detail ships currently allowed, or 12, whichever is lower". Read strictly, that is the cap. What was built differs under a cap of twelve:
+
+| The cap | The words read strictly | Built |
+|---|---|---|
+| 0 | none | 4 |
+| 3, the usual | **3** | **5** |
+| 8 | 8 | 10 |
+| 12 and over | 12 | 12 |
+
+- **The two over the cap:** the game does allow them, but only to ships a model holds. With no such ship about, three is the most there can be at full detail, and five is two more than that.
+- **The floor of four** is the page's old number, kept.
+- Either is a fair reading. It is the owner's to choose, and at the usual cap the picture has more ships than the words say and not fewer.
+
+## 3. The harbour's sentence: SHOULD
+
+"A picture given to a model goes by the empty box's number, whatever is set here, and never has more than twelve." True of the new view's picture. Of the plain one, the default, "goes by the empty box's number" is not true: it draws no other ship. "Never has more ships than the empty box would give, nor more than twelve, whatever is set here" is true of both.
+
+## 4. The cost, on a software renderer and not the owner's card
+
+The median of the first three, in the page, fourteen in sight:
+
+| In the picture | 4 | 5 | 8 | 12 |
+|---|---|---|---|---|
+| seconds | 0.95 | 1.43 | 1.74 | 2.05 |
+
+My machine was less steady than before: a first run gave 1.81 for five and 2.04 for eight. So here five is about at the owner's 1.5 s, and eight and twelve are past it. That is the owner's known cost.
+
+## 5. The new test
+
+| Planted | Result |
+|---|---|
+| the twelve taken away | caught |
+| the cap passed over | caught |
+| the floor of four gone | caught |
+| the two over the cap gone | caught |
+| the drawings kept at four | caught |
+| the drawings taken from the farthest | caught |
+| the whole order turned about, for page and picture both | passed here |
+
+The last is no gap: `test_ships_in_sight` asks for the nearest first, and this test for the page's own order.
+
+## 6. The picture's time with ships in sight: nothing holds it
+
+**SHOULD.** The budget's test has no ship in sight, so it holds the ship and the coast alone. The owner has accepted that twelve take longer on the card, so the 1.5 s is not the measure for them. What would hold it: the same pace test again with twelve in sight, against a limit the owner or the lead names, measured on the same machine of the cloud.
+
+## What I ran, and did not
+
+- **Run clean:** `test_picture_gl` (14), all passed.
+- **Not checked:** the whole suite, Windows, a real card, the branch with the trunk taken in, and a real model's seat. The one-core figures are this machine held to one core, and not a real small machine.
