@@ -23,7 +23,8 @@ passed.
 - 7-1087: every islet, headland and castle that its source has above the tide has ground there, but
   for three on the known list; and the Eddystone puts no ship out of her way, neither one bound
   east from Plymouth (7-1087b) nor one bound there from the west (7-1087c).
-- 7-1101: the two rocks before Dartmouth lie by Imray's bearings and distances.
+- 7-1101: the two rocks before Dartmouth lie by Imray's bearings and distances; 7-1102: the open
+  Channel's stream does not run through the river, and runs as it did outside the Range.
 """
 
 from __future__ import annotations
@@ -1042,3 +1043,25 @@ def test_truth_7_1101_the_blackstone_and_the_homestone_lie_by_imrays_marks(cm):
     assert off == pytest.approx(4 * 185.2, abs=60.0)
     assert (bears + 21.5) % 360.0 == pytest.approx(33.75, abs=3.0)
     assert bearing_and_distance(home, combe)[1] == pytest.approx(463.0, abs=80.0)
+
+
+def test_truth_7_1102_the_open_channels_stream_does_not_run_through_the_dart():
+    """At the low water of a spring the open Channel's stream, 1.4 knots W S W, ran across the river
+    and through its hills. The Range has "very little tide" (Imray 1874, p. 73), and the river is
+    held as slack; outside the line of the Blackstone and Froward Point, and off to the east of the
+    point, the stream runs as it did."""
+    from datetime import datetime
+
+    from freesail import units
+    from freesail.world.tide import load_tide
+
+    tide, low = load_tide(), datetime(1805, 6, 14, 13)
+
+    def knots(lat: float, lon: float) -> float:
+        return units.ms_to_knots(math.hypot(*tide.stream_at(Position(lat, lon), low)))
+
+    within = ((50.3503, -3.5744), (50.3450, -3.5700), (50.3420, -3.5637), (50.3345, -3.5490))
+    for lat, lon in within:
+        assert knots(lat, lon) < 0.25, (lat, lon)
+    for lat, lon in ((50.3330, -3.5490), (50.3170, -3.5490), (50.3345, -3.5300)):
+        assert knots(lat, lon) == pytest.approx(1.4, abs=0.1), (lat, lon)
