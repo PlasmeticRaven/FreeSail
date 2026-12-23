@@ -2540,6 +2540,12 @@ TOLD_IN_TURN = (
     (("aim at the masts and rigging",), "aim at the masts", True),
     (("just before sunset, take an amplitude for the compass",), "take an amplitude", True),
     (("steer two points to starboard",), "steer two points to starboard", True),
+    (
+        ("Shape a course to 48 17 N 4 48 W via 48 36 N 4 52 W, then 48 23 N 4 49 W",),
+        "shape a course for 48 17 N 4 48 W via 48 36 N 4 52 W then 48 23 N 4 49 W",
+        True,
+    ),
+    (("One more division may fire once we are wore round.",), "fire", True),
     # what is said of another is no order, and ends none; a course by several positions is one
     (("steer SSW", "ease the main sheet a touch. She'll steer easier"), "steer SSW", True),
     (("keep her full and by", "the helmsman will bear off as he does"), "full and by", True),
