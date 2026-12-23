@@ -260,6 +260,8 @@ One road for her own captain and for the order that asks him (`FarCaptain._way`,
 
 ### Measured
 
+*On the trunk as gate m8a left it (a945f8c2), with the chart's step 2b-ii and X-9 in it, and before that on the trunk of 22 December (f6e2035a). The figures are of the later unless it is said. The columns of c0d051d3 and 7d591192 are of the earlier.*
+
 **The reader's 155 brigs** (`reader/BRIGS-155.md`, its own script), two to eight miles from a port's outer road, twelve hours, 14 knots from any side:
 
 | | Trunk | c0d051d3 | Now |
@@ -267,8 +269,8 @@ One road for her own captain and for the order that asks him (`FarCaptain._way`,
 | In port | 127 | 115 | **129** |
 | In port on the trunk and stopped | | 12 | **none** |
 | Refused when told by order | | 20 | **none** |
-| Over the land, ships | 61 | 44 | 48 |
-| Over the land, minutes | 4,503 | 1,781 | 1,757 |
+| Over the land, ships | 62 | 44 | 49 |
+| Over the land, minutes | 4,484 | 1,781 | 1,736 |
 
 **My own draw,** 384 brigs into every port of 21 regions, the same way (three could not be sailed: the order reads no place named "the Goletta, the road of Tunis"):
 
@@ -277,8 +279,10 @@ One road for her own captain and for the order that asks him (`FarCaptain._way`,
 | In port | 344 | 315 | **345** |
 | In port on the trunk and stopped | | 29 | **none** |
 | Refused when told by order | | 47 | **none** |
-| Over the land, ships | 116 | 78 | 94 |
-| Over the land, minutes | 5,061 | 1,962 | 2,367 |
+| Over the land, ships | 115 | 78 | 93 |
+| Over the land, minutes | 5,052 | 1,962 | 2,357 |
+
+On the earlier trunk both counts of ships in port were the same, and those over the land within one ship and 21 minutes.
 
 - **Four ships are over the land for longer than on the trunk,** one of the reader's and three of mine: Lipari 17 minutes to 44, the Maddalena 38 to 108, Hyères 13 to 26, Vigo 74 to 84. The way each is given keeps off the land. Her boards, beating along it, do not (fault 198).
 - **Common passages,** those the reader found refused: from the outer road, and from half a mile without it, of Falmouth, Plymouth, Dartmouth, Torbay, St Mary's, Brest, Roscoff and Morlaix, each to the seven others. **All 112 have a way.** Some are long, since a port's track is joined at its beginning: Torbay to Plymouth is 63 miles where the straight line is 27.
@@ -294,14 +298,14 @@ One road for her own captain and for the order that asks him (`FarCaptain._way`,
 | the Strait | 84 | 25 | 12 |
 
   *The Strait's twelve* are all through it from one sea to the other: Malaga, Algeciras and Ceuta from the Atlantic, Cadiz from the Mediterranean. They want more marks than two. She is refused in words, or stands off and asks for a mark, as by section 5; the trunk sends her over Andalusia or the Rif. For the search.
-- **What it costs:** nothing for a plan that keeps off the land. Where it crosses, the search takes a few tenths of a second to three seconds here, beside the planner's own half second to two.
+- **What it costs:** nothing for a plan that keeps off the land. Where it crosses, the search takes from a few tenths of a second to four seconds here, beside the planner's own half second to two. The longest are those that find nothing. A ship standing off asks again every hour, so each such ship costs up to four seconds of the machine's time for every hour of hers; a day is a minute and a half. No ship in a shipped scenario does it in the six hours sailed.
 
-**The shipped scenarios,** six hours each, on this code: all 49 are the same whole as with section 5's guards, log for log and place for place, so 48 are the trunk's and `blockade.yaml` moves as section 5 says. To 48 hours the Amazon's log in it is still the trunk's, 2,349 lines with one digest (`5ae3d851847556ec`). The 17 regatta courses were not sailed again: no guard acted in any of them, and what is new here is asked only where one does.
+**The shipped scenarios,** six hours each, on db92082d beside the new trunk: 48 of the 49 are the trunk's whole, log for log and place for place at every hour. `blockade.yaml` moves as section 5 says and by as much: the Naiad and the Nimble are a fifth of a mile astern of the trunk's at four, six and twelve hours, and an eighth of a mile from them at 48. The Amazon's log and her place in it are the trunk's at every hour to the 48th. It is 2,353 lines with one digest on both trees (`18cf3af6f4d33259`); section 5's figures of it (2,349, `5ae3d851847556ec`) are of the earlier trunk. The 17 regatta courses were not sailed again: no guard acted in any of them, and what is new here is asked only where one does.
 
 ### The tests
 
 - `tests/test_captains.py`, new: a brig off St Peter Port and one off Palais come in and are never on the land; a ship over the land is sailed to the water; the Mole of Girgenti, near and far; out from Brest's outer road; the business draws no ship that is led round.
 - **Three of section 5's tests, not yet on the trunk, ask for another passage.** They showed a ship with no way by one bound for Dartmouth or Roscoff, and she now has one. They are now bound for a mark on the high ground of Dartmoor, or in the middle of Brittany. What they hold her to is the same.
 - **The known truths whole, with their slow tests** (`tests/test_known_truths.py --slow`, 921), at 1d4322cf: 905 pass, 8 fail as they are marked to, and 8 failed. **Truth 7b-106 passes:** the smack is home. All eight that failed are floors of speed (truth 51's and its kin, "ticks a second"), measured while five other jobs ran on the same four processors. Run again alone, seven pass. The eighth, `test_the_pace_on_the_gates_day_with_the_region_loaded_holds_truth_51s_floor`, is at the machine's edge on the trunk too: of six timings of each tree turn about, two of the trunk's are under its 500 (478 to 627) and one of this tree's (493 to 618). The two trees do the same work in it, function for function, 38,495,172 calls in 3,000 ticks. The whole run on the stage is to show it.
-- **The slow tests of the files the code is in, and of the captains:** `test_captains`, `test_brains`, `test_squadrons`, `test_business`, `test_weigh_signals_checkpoint`, `test_world_orders`, `test_captain`, `test_captain_rules`, `test_captain_trials`, `test_hull_smack`: 212 pass, none fails. *Left out:* the slow tests of every other file.
+- **The slow tests of the files the code is in, and of the captains:** `test_captains`, `test_brains`, `test_squadrons`, `test_business`, `test_weigh_signals_checkpoint`, `test_world_orders`, `test_captain`, `test_captain_rules`, `test_captain_trials`, `test_hull_smack`: 213 pass on db92082d, none fails (212 at 1d4322cf). *Left out:* the slow tests of every other file.
 - *Why my gate had not shown it:* I had run the slow tests of the files the code is in, and not the known truths' slow tier, which sails far ships home. The 49 scenarios and 17 courses of section 5 covered the ships those days draw or name, over their first six hours. None of them has a ship given her errand by a test, nor a far ship at the end of her fishing.
