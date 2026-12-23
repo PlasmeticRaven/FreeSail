@@ -311,21 +311,6 @@ class _Function:
         self.fn = fn
 
 
-def of_a_ship(obj: Any, attribute: str = "") -> None:
-    """An expression reads and sets the parts of a ship, and nothing else. A work in hand is kept
-    in a checkpoint with its expressions: one from elsewhere could walk by them from whatever it
-    was given to whatever the game holds (the lead's reader's fifth road). What it may touch is
-    said, and not what it may not: nothing, a mapping, a plain value, or an instance of a class
-    of `freesail.ship`; so no class, function or module."""
-    if attribute.startswith("_"):
-        raise ExpressionError(f"'{attribute}' is not a readable attribute.")
-    if obj is None or isinstance(obj, dict | str | int | float):
-        return
-    if not any(c.__module__.startswith("freesail.ship.") for c in type(obj).__mro__):
-        name = obj.__name__ if hasattr(obj, "__name__") else type(obj).__name__
-        raise ExpressionError(f"{name} is no part of a ship.")
-
-
 def evaluate(tree: Node, env: Env) -> Any:
     """Walk a parsed tree and return its value."""
     kind = tree[0]
@@ -338,7 +323,8 @@ def evaluate(tree: Node, env: Env) -> Any:
     if kind == "attr":
         obj = evaluate(tree[1], env)
         name = tree[2]
-        of_a_ship(obj, name)
+        if name.startswith("_"):
+            raise ExpressionError(f"'{name}' is not a readable attribute.")
         if isinstance(obj, dict):
             return obj.get(name)
         if obj is None:

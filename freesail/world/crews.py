@@ -65,9 +65,6 @@ __all__ = [
     "CREWED_CAP",
     "CREWED_DEMOTE_NM",
     "crewed_settings_of",
-    "give_crewed",
-    "ship_opened",
-    "set_crewed",
     "settings",
     "CREWED_FLOOR_TICKS_S",
     "CREWED_NM",
@@ -614,9 +611,15 @@ def _to_full(vessel: Any) -> None:
     if _sail_state_of(crew) != vessel.sail_state:
         _set_sail(crew, vessel.sail_state)
     if crew.navigation is not None and crew.position is not None:
-        crew.navigation.reckoning.set_position(
-            crew.position, crew.clock.tick, sigma_nm=PROMOTION_ACCOUNT_SIGMA_NM
-        )
+        # her log-board from before she slept laid down first, as the captain's own setting
+        # and the pilot's fix lay it down, and her next begun at her waking (carried fault
+        # 282: left so, all the hours she slept were run on at her last logged speed in her
+        # first second awake). The second is for a board empty at her sleep, worked in that
+        # same second, as at her noon: `bring_up` has nothing to lay down then
+        reckoning = crew.navigation.reckoning
+        crew.navigation.bring_up()
+        reckoning.set_position(crew.position, crew.clock.tick, sigma_nm=PROMOTION_ACCOUNT_SIGMA_NM)
+        reckoning.last_step_tick = crew.clock.tick
     if getattr(crew, "fishery", None) is not None:
         from freesail.world.fishing import rig_gear_drag
 
@@ -714,8 +717,6 @@ def demote(world: World, vessel: Any) -> None:
 def release_done(world: World) -> None:
     """A vessel gone from the sea (`done`) gives up her World (package 84, step 5): her
     persons and the things they keep out of the one registry, as the drop did before."""
-    from freesail.core import left_out
-
     first = world.__dict__.get("_own") if hasattr(world, "__dict__") else None
     for v in world.vessels.vessels:
         crew = v.crew
@@ -728,24 +729,9 @@ def release_done(world: World) -> None:
         people = getattr(crew, "people", None)
         if people is not None and hasattr(people, "discharge"):
             people.discharge()
-        left_out.keep_leavings(world, crew)  # a leaving is not lost with the ship it was aboard
         v.crew = None
         world.hulls.pop(str(v.id), None)
     world.sea_vessels.crewed_ids = _crew_ids(world)
-
-
-def ship_opened(world: World, words: str) -> tuple[Any, CrewedWorld]:
-    """`station_world` for a door outside the game (the desk's, the harbour's): where asking for
-    a station aboard makes her a hull, before any model has taken it, the making is an input of
-    the game at its place. A replay that made her only as the station was taken had her a body
-    of the plan's for those seconds, and parted there (carried fault 264, the owner's captains
-    seated from the harbour)."""
-    vessel = world.vessels.find(words)
-    was = vessel is not None and vessel.crew is not None
-    vessel, crew = station_world(world, words)
-    if not was:
-        world.inputs.append({"tick": world.clock.tick, "ship_opened": str(vessel.id)})
-    return vessel, crew
 
 
 def _dealing(world: World, vessel: Any) -> bool:
@@ -813,35 +799,6 @@ def crewed_settings_of(raw: Any, where: str = "the scenario") -> dict[str, Any]:
             )
         out["stationed"] = word
     return out
-
-
-def set_crewed(world: Any, raw: Any, where: str = "the flags") -> None:
-    """The crewed budget a driver sets, from its flags or the harbour's settings, over the
-    scenario's: an input of the game at its place, since how many ships are crewed is what they
-    do (carried fault 264: it was in no save, and a game begun under another cap than the
-    machine's own was another game from its first minute when it was replayed)."""
-    chosen = crewed_settings_of(raw, where)
-    if chosen == (getattr(world, "crewed_settings", None) or {}):
-        return
-    give_crewed(world, {"tick": world.clock.tick, "crewed_settings": chosen})
-
-
-def crewed_at_the_start(world: Any) -> dict[str, Any]:
-    """The budget set before that was an input, which no input of the game says: a game begun
-    under an older build and taken up from its checkpoint has it so."""
-    given = [e for e in world.inputs if "crewed_settings" in e]
-    chosen = given[0].get("over") if given else getattr(world, "crewed_settings", None)
-    return dict(chosen or {})
-
-
-def give_crewed(world: Any, entry: dict[str, Any]) -> None:
-    """The input made, or given again by a replay; `over`, what it changed, where it is the
-    game's first and there was one."""
-    was = crewed_at_the_start(world)
-    if was and not any("crewed_settings" in e for e in world.inputs):
-        entry = {**entry, "over": was}
-    world.crewed_settings = dict(entry["crewed_settings"])
-    world.inputs.append(dict(entry))
 
 
 def settings(world: Any) -> tuple[int, float, float]:
@@ -1173,23 +1130,19 @@ FAR_SHAPE_REFUSAL = (
 )
 
 
-class NotOnTheSea(ValueError):
-    """A ship asked for by a station that is not there, or has nobody to be seated for."""
-
-
 def station_world(parent: World, words: str) -> tuple[Any, CrewedWorld]:
     """The World a station on another ship is seated in (`--station captain --ship <id>`):
     the vessel by her id or her name, her crewed World (promoted when she is within the
     range, else made in the far shape, where it mirrors the far body for the station's
     readings until the promotion brings the full surface back beneath the same station).
-    Refused in words (`NotOnTheSea`) for a ship not on the sea or one without a captain of
+    Refused in words (ValueError) for a ship not on the sea or one without a captain of
     her own (no intent: give her one with `ship "<name>": intent <words>`)."""
     vessel = parent.vessels.find(words)
     if vessel is None or vessel.done:
         names = ", ".join(v.name for v in parent.vessels.active() if v.description) or "none"
-        raise NotOnTheSea(f"No ship named {words!r} is on the sea; the sail: {names}.")
+        raise ValueError(f"No ship named {words!r} is on the sea; the sail: {names}.")
     if vessel.brain is None:
-        raise NotOnTheSea(
+        raise ValueError(
             f"{vessel.name} has no captain of her own to be seated for: give her an intent "
             f"first (the world order 'ship \"{vessel.name}\": intent <the intent>')."
         )

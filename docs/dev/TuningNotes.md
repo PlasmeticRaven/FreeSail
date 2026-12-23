@@ -39422,7 +39422,7 @@ No other pin moves (the tiers' compare in the report). New: A1b's part of `tests
 ### Recorded
 
 - Found at the step's end, before its tiers: `leave the lateens in stays` given in a standing order was refused as the book read it whole ("There is no such part as the the lateens in this ship": `orders.read_whole` seeks a sail order's object as a part, and "the lateens" is a group only of a hull's file that names it). Mended at its cause in the grammar: "the lateens" said of the practice is a mark (`the_lateens`), the order's object left empty, as the sail room's "for" is a mark. The standing order is entered and sets the practice at the glass ("By standing order 'lateens': leaving the lateens in wearing."; `test_a_standing_order_sets_the_practice_as_any_order`).
-- A checkpoint taken while a `LateenChange` is in hand is refused as it is loaded (`CheckpointRefused`), as one taken while a `SetteeChange` is in hand always was: neither is admitted by truth 7-606's census, which A1b leaves unmoved by construction. No scenario of the card sails a lateen hull; admitting it is the step that first does. (Both admitted since: carried fault 204.)
+- A checkpoint taken while a `LateenChange` is in hand is refused as it is loaded (`CheckpointRefused`), as one taken while a `SetteeChange` is in hand always was: neither is admitted by truth 7-606's census, which A1b leaves unmoved by construction. No scenario of the card sails a lateen hull; admitting it is the step that first does.
 
 Built by the engine track's builder; to be passed by an independent reader (the plan's §10.4).
 
@@ -49327,6 +49327,15 @@ The first five gain "Two minutes going astern and she has not paid off: 'box her
 - **A tack from full and by does not go back to full and by.** She is left on a compass course six points off, and a shift pinches her: the xebec lay at 56° and 2.7 kn a quarter of an hour after one.
 - **An order to take a sail in waits behind its own sheet's trim** (carried fault 108): in 35 kn the xebec's main is three minutes and a half in coming. Every ship's trims are concerned, not the watch's haul here, which gives way.
 - **The refusal reads her sheets the other way too** (carried faults 36, 69 and 113): a ship by the wind with her sheets eased is still refused. Read by the head, as here, it would let her tack; it is the owner's settled word, and is left.
+
+## Carried fault 282: a ship woken a second time believes herself where she is (2026-12-23)
+
+`crews._to_full` lays her log-board down (`navigation.bring_up`) before her account is set, and begins her next board at her waking (`reckoning.last_step_tick`). The report is `docs/design/Report-CarriedFault282.md`.
+
+- **No number is set or changed.** The doubt she wakes with is `PROMOTION_ACCOUNT_SIGMA_NM`, as it was.
+- **How far out she woke, before and after:** an hour asleep, 6.0 miles and 0.0. Asleep from her noon for two hours, 13.0 and under a quarter of a mile. In a day of dispatches-falmouth seven wakings, 6.1 to 55.9 and 0.1 at the most.
+- **The days that move:** squadron, encounter, convoy-six and dispatches-falmouth, of the 49 shipped scenarios. In the other 45 no ship is woken a second time.
+- **The pins:** none moved. Truths 7-240, 7-320, 7-321, 7-360, 7-385, 7-400 and 7-484 wake a ship a second time and pass as they are written.
 
 ## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC, and the ruling of 16:28 UTC)
 
