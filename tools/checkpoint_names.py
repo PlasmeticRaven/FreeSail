@@ -129,7 +129,8 @@ def wardroom_world(run_s: int = 3600):
             return Reply()
         if orders:
             return Reply(calls=(call("submit_order", text=orders.pop(0)),))
-        return Reply(calls=(call("stand_by", until="eight bells"),))
+        # on a tripwire of the ship's own state as well, which the stand-by holds while it waits
+        return Reply(calls=(call("stand_by", until="eight bells or the wind over 60 knots"),))
 
     oh = Harness(world, officer(policy, world=world), Fake([keep_her], loop=True), save=None)
     oh.start()
