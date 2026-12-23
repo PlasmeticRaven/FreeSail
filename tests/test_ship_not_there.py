@@ -488,3 +488,217 @@ def test_a_visitors_kept_leaving_names_each_ship_once():
         "captain of the Amazon's launch"
     )
     assert left_out._station_said("captain", "", []) == "captain"
+
+
+# ---------------------------------------------------------------------------
+# A model whose ship is gone before it leaves (the guard's reader's must)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("final", [True, False], ids=["for good", "by its own word"])
+@pytest.mark.parametrize("held", ["aboard still", "stood down aboard her"])
+def test_truth_7_998_a_leaving_after_the_ship_is_gone_is_held_to(held, final, tmp_path):
+    """By the game's own door: a model at the launch's watch, the launch hoisted in, and only
+    then the model leaves. It is refused our own watch if it left for good, and asked first if it
+    did not: in play, from the checkpoint, and by both replays."""
+    from tests.test_agent_api import WEIGHTS, At, Game
+
+    g = Game(tmp_path, world=hove_to_world())
+    w = g.world
+    w.run(30)
+    w.submit("go to the launch")
+    boat = w.own
+    w.run(10)
+    at = At(g, "officer of the watch")  # the player is in her, and she is the ship followed
+    assert at.asked.status_code == 200, at.asked.text
+    assert at.yes_and_the_drill()["phase"] == "station"
+    h = boat.agents["officer of the watch"]
+    at.reply("", ("stand_by", {"until": "eight bells"}))
+    if held == "stood down aboard her":
+        h.door_act("stand_down", "the watch is over", "the captain")
+        assert h.agent.released
+    w.submit("steer north-west")
+    w.submit("give way")
+    w.run(60)
+    w.submit("come alongside")
+    for _ in range(600):
+        w.run(1)
+        if boat.id not in w.hulls:
+            break
+    assert set(w.hulls) == {"the ship"} and h.agent.released is (held != "aboard still")
+    w.run(5)
+    said = at.reply("", ("opt_out", {"final": final, "reason": "Enough."}))
+    assert "Enough" in json.dumps(said) or "own withdrawal" in json.dumps(said), said
+    kept = [k["leaving"] for k in w.leavings_kept]
+    assert (kept[-1]["identity"], kept[-1]["final"]) == (WEIGHTS, final)
+
+    def held_to(game: Any) -> None:
+        rule = seating(game, "officer of the watch", WEIGHTS)
+        assert rule.ok is not final and rule.ask_again is not final
+        assert "of the Amazon's launch" in rule.left_at
+
+    held_to(w)
+    asked = At(g, "officer of the watch")
+    if final:
+        assert asked.asked.status_code == 409, asked.asked.text
+        assert "left this game for good" in asked.asked.text
+        assert "officer of the watch" not in w.agents
+    else:
+        # not seated unasked, though its yes is on record: the question first, and why
+        assert asked.asked.json()["phase"] == "consent"
+        assert "left this game by its own word" in asked.asked.text
+    path = replay.save_to_file(w, tmp_path / "game.json", checkpoint=True)
+    got, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint", report.words
+    held_to(got)
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        held_to(replay.replay(json.loads(json.dumps(w.save())), ship_factory, road=road))
+
+
+@pytest.mark.parametrize("form", FORMS)
+def test_truth_7_998_what_is_done_after_the_ship_is_gone_is_not_called_a_parting(form, tmp_path):
+    """The launch hoisted in, and her officer speaks and leaves after it: the replay had her as
+    long as the game did, and is the game played. (Our own watch is held as well, so that another
+    build's save is replayed by the acts.)"""
+    w = hove_to_world()
+    w.run(20)
+    _seated(w, officer(EVERY, world=w), call("journal", note="Aboard."))
+    w.run(10)
+    w.submit("go to the launch")
+    boat = w.own
+    w.run(10)
+    h = _seated(boat, officer(EVERY, world=boat), call("journal", note="In her."))
+    w.submit("steer north-west")
+    w.submit("give way")
+    w.run(60)
+    w.submit("come alongside")
+    for _ in range(600):
+        w.run(1)
+        if boat.id not in w.hulls:
+            break
+    h.model_name = "another"
+    w.run(5)
+    h.door_act("leave", "Enough.", "the opt_out tool", final=True)
+    w.run(20)
+    d = json.loads(json.dumps(w.save()))
+    assert any(
+        a.get("ship") and "state" in a and a["tick"] >= w.clock.tick - 20 for a in w.station_acts
+    )
+    if form == "another's":
+        d["build"], d["builds"] = dict(ANOTHER), [dict(ANOTHER)]
+    got, report = _loaded(d, tmp_path)
+    assert report.road == (replay.BY_TRANSCRIPT if form == "this build's" else replay.BY_ACTS)
+    assert got.log.digest() == w.log.digest()
+    assert not any("parted" in ln or "not there" in ln for ln in report.words), report.words
+    assert got.left_out is None and not seating(got, "captain", "another").ok
+
+
+@pytest.fixture(scope="module")
+def followed() -> dict[str, Any]:
+    """The X followed by the player, who gives her two orders from the prompt, naming no ship;
+    then an order to the frigate by her own handle."""
+    w = hove_to_world()
+    w.world_order(BRIG)
+    w.run(61)
+    w.follow("X")
+    assert w.submit("take in the jib").kind != "order.rejected"
+    w.run(20)
+    w.submit("set the jib")
+    with w.as_hull(w.first_hull):
+        w.submit("set the spanker")
+    w.run(30)
+    return json.loads(json.dumps(w.save()))
+
+
+@pytest.mark.parametrize("form", FORMS)
+def test_truth_7_998_a_ship_the_player_followed_and_who_is_not_there(form, followed, tmp_path):
+    """The load goes on, and says so. The orders the player gave her are hers and are not carried
+    out aboard the frigate; the frigate's own are. And so again when it is saved and loaded, with
+    what the player has ordered since."""
+    d = _without(followed, form, BRIG)
+    w, report = _loaded(d, tmp_path)
+    assert w.clock.tick == d["end_tick"] and w.followed == "the ship"
+    (said,) = [ln for ln in report.words if "was not there in the replay" in ln]
+    assert "the X was not there in the replay" in said and ", 2 orders among it" in said
+    assert said.endswith("You were following her, and are following the Amazon now."), said
+    orders = [e.text for e in w.log if e.kind.startswith("order.")]
+    assert any("spanker" in t for t in orders) and not any("jib" in t for t in orders), orders
+    assert [e.get("order") for e in w.inputs] == [e.get("order") for e in d["inputs"]]
+    w.submit("set the flying jib")
+    w.run(10)
+    for n in range(2):
+        path = replay.save_to_file(w, tmp_path / f"again{n}.json", checkpoint=False)
+        again, report = replay.load_report(path, ship_factory)
+        assert again.log.digest() == w.log.digest(), report.words
+        assert not any("not there" in ln or "parted" in ln for ln in report.words), report.words
+        assert any("flying jib" in e.text for e in again.log)
+        w = again
+
+
+@pytest.mark.parametrize("form", FORMS)
+def test_truth_7_998_an_observers_view_goes_on_where_the_ship_followed_is_not_there(form, tmp_path):
+    """A world with no ship of the player's: one followed, let go, and the view moved."""
+    from tests.test_observer import observed_world
+
+    w, _file = observed_world()
+    w.world_order(BRIG)
+    w.run(61)
+    w.follow("X")
+    w.submit("take in the jib")
+    w.run(10)
+    w.follow("nobody")
+    w.look_at("49 40 N 5 20 W")
+    w.run(10)
+    got, report = _loaded(_without(json.loads(json.dumps(w.save())), form, BRIG), tmp_path)
+    assert got.clock.tick == w.clock.tick and got.followed is None
+    assert got.view_words == w.view_words
+    assert any("the X was not there" in ln for ln in report.words), report.words
+    assert not any("You were following her" in ln for ln in report.words)
+
+
+@pytest.mark.parametrize("form", FORMS)
+def test_truth_7_998_a_ship_with_a_missing_ships_number_is_not_given_her_stations(form, tmp_path):
+    """Two brigs made, and the replay has only the second: she has the first's number. Neither
+    has the other's station, nor her orders, nor her leaving."""
+    other = BRIG.replace('"X"', '"Y"').replace("5 29 W", "5 27 W")
+    w = hove_to_world()
+    w.world_order(BRIG)
+    w.world_order(other)
+    w.run(61)
+    first, second = w.vessels.find("X").crew, w.vessels.find("Y")
+    assert (first.id, second.id) == ("ship-1", "ship-2")
+    _leaves(w, first, officer(EVERY, world=first), "one who left", final=True)
+    with w.as_hull(first):
+        w.submit("set the jib")
+    w.run(20)
+    d = _without(json.loads(json.dumps(w.save())), form, BRIG)
+    w, report = _loaded(d, tmp_path)
+    here = w.vessels.find("Y")
+    assert here.id == "ship-1" and w.vessels.find("X") is None
+    assert not (here.crew and here.crew.agents), "the X's officer aboard the Y"
+    assert not (here.crew and any("jib" in e.text for e in here.crew.log))
+    assert any("the X was not there in the replay" in ln for ln in report.words), report.words
+    rule = seating(w, "captain", "one who left")
+    assert not rule.ok and rule.left_at == "officer of the watch of the X"
+
+
+def test_an_answer_given_after_the_ship_is_gone_is_kept():
+    """The question put again while the launch is out, and answered when she is in."""
+    w, boat = _pulling_for_the_ship()
+    rule = seating(w, "officer of the watch", "one who left")
+    assert rule.ask_again
+    for _ in range(600):
+        w.run(1)
+        if boat.id not in w.hulls:
+            break
+    rule.left_harness.door_act("asked", "one who left", "a no")
+    after = seating(w, "officer of the watch", "one who left")
+    assert not after.ask_again and after.left.asked == "a no"
+
+
+def test_two_leavings_in_one_second_are_kept_apart_by_which_was_for_good():
+    from freesail.agents.agent import OPTED_OUT, Leaving
+    from freesail.core import left_out
+
+    first = Leaving("one", OPTED_OUT, 50, "", final=False)
+    assert left_out._key(first) != left_out._key(Leaving("one", OPTED_OUT, 50, "", final=True))

@@ -851,7 +851,7 @@ def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> t
         if key in world.__dict__:
             d[key] = world.__dict__[key]
     d.update(books)
-    for key in ("_refused_acts", "_not_held_told", "_seated_over", "_ships_left_out"):
+    for key in ("_refused_acts", "_not_held_told", "_seated_over", *left_out.HAND):
         if key in world.__dict__:
             d[key] = copy_mod.deepcopy(world.__dict__[key])
     if "_placing" in world.__dict__:
@@ -918,12 +918,20 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
     """One input again: an order to the ship, a world order from outside the scenario
     (package 36: at its tick with its source, truth 72), or a driver's line to the log.
     `at`, its place among the inputs."""
+    if left_out.aboard_one_away(world, entry, at):
+        world.inputs.append(dict(entry))
+        return
     if "order" in entry:
         # another hull's order to her (package 84, step 8: the hull on each input)
         if left_out.passed_over(world, str(entry.get("ship") or ""), int(entry["tick"]), given=at):
             world.inputs.append(dict(entry))  # kept: what came after counts the inputs before it
             return
+        n = len(world.inputs)
         acts_mod.target_of(world, entry).submit(str(entry["order"]), actor=str(entry["actor"]))
+        if left_out.AWAY in world.__dict__ and entry.get("ship") and len(world.inputs) > n:
+            # hers by name in play, another being followed; followed here, she is named still,
+            # or the next load would take it for the other's
+            world.inputs[n]["ship"] = str(entry["ship"])
         return
     if "world_order" in entry:
         world.world_order(
@@ -989,6 +997,9 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
     data = line.get("data") or {}
     if line["kind"] == "driver.follow":
         # the drivers' centre moved to a hull (package 84, step 10), the line written by it
+        if not left_out.follows(world, str(data.get("ship") or ""), int(entry["tick"]), at):
+            world.inputs.append(dict(entry))  # she is not there: whoever is followed is still
+            return
         world.follow(str(data.get("ship") or data.get("name") or ""))
         return
     if line["kind"] == "driver.look_at":
@@ -1038,7 +1049,7 @@ class _Pickler(pickle.Pickler):
                 "_slept",
                 "_checked",
                 "_not_held_told",
-                "_ships_left_out",
+                *left_out.HAND,
                 "_refused_acts",
                 *NOTES,
                 "_seated_over",
@@ -1917,24 +1928,32 @@ def _the(name: str) -> str:
     return name if name.startswith("the ") else f"the {name}"
 
 
+def _sea(world: Any) -> list[Any]:
+    return list(getattr(getattr(world, "sea_vessels", None), "vessels", None) or [])
+
+
 def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, reach: int) -> str:
     """What the loader says of a ship of the save's that was not there in the replay when
     something was first to be done aboard her (`left_out.passed_over`)."""
     block = next((b for b in data.get("hulls") or [] if str(b.get("id") or "") == ship), {})
-    name = str(block.get("name") or _ship_names(data).get(ship) or "")
+    name = left_out.names_of(data).get(ship, "")
     seated = [str((r.get("station") or {}).get("name") or "") for r in block.get("agents") or []]
-    hers = [
-        e
-        for e in [*(data.get("station_acts") or []), *(data.get("inputs") or [])]
-        if str(e.get("ship") or "") == ship and tick <= int(e.get("tick") or 0) <= reach
-    ]
+    given, followed = left_out.inputs_aboard(data, ship)
+    acts = [a for a in data.get("station_acts") or [] if str(a.get("ship") or "") == ship]
+    hers = [e for e in [*acts, *given] if tick <= int(e.get("tick") or 0) <= reach]
     seated += [str(e.get("station") or "") for e in hers if "seated" in e]
     n = sum("order" in e for e in hers)
     orders = f", {n} order{'' if n == 1 else 's'} among it" if n else ""
+    # one of her name is there where the replay made its ships in another order, by another number
+    alike = bool(name) and any(v.name == name for v in _sea(world))
     said = (
-        f"{_the(name) if name else 'a ship of the save'} was not there in the replay, and what "
+        f"{_the(name) if name else 'a ship of the save'} was not "
+        f"{'known for herself' if alike else 'there'} in the replay, and what "
         f"was done aboard her from then is left out{orders}"
     )
+    own = str(getattr(getattr(getattr(world, "own", None), "ship", None), "name", "") or "")
+    if followed and own:
+        said += f". You were following her, and are following {_the(own)} now"
     stations = [s for s in dict.fromkeys(seated) if s]
     if not stations:
         return said
@@ -1956,9 +1975,8 @@ def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, rea
     ]
     if free:
         own = _ship_name(world, "", mother)
-        said += (
-            f"; {'it' if len(stations) == 1 else ' and '.join(free)} may be taken up aboard {own}"
-        )
+        which = "it" if len(stations) == 1 else " and ".join(f"the {s}'s" for s in free)
+        said += f"; {which} may be taken up aboard {own}"
     return said
 
 

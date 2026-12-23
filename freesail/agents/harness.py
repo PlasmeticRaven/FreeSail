@@ -3731,8 +3731,7 @@ class Harness:
             actor=self.actor,
             data=data,
         )
-        a.leavings = (
-            *a.leavings,
+        self._has_left(
             Leaving(
                 identity,
                 OPTED_OUT,
@@ -3741,7 +3740,7 @@ class Harness:
                 reason=reason,
                 final=bool(final),
                 by=how,
-            ),
+            )
         )
         if final:
             a.no_return = True
@@ -3784,6 +3783,7 @@ class Harness:
                 )
             )
         a.leavings = tuple(kept)
+        self._answered_when_gone(identity, verdict)
         self.world.record(
             Severity.ROUTINE,
             "agent.asked_again",
@@ -5246,8 +5246,7 @@ class Harness:
         self._sync_captain()  # the captain's station released: the rules hold her (40)
         if left_by:
             # how this identity left, kept by identity (package 37g, items 13 and 14)
-            a.leavings = (
-                *a.leavings,
+            self._has_left(
                 Leaving(
                     self.model_name,
                     left_by,
@@ -5256,8 +5255,33 @@ class Harness:
                     reason=reason if gave is None else gave,
                     final=bool(final),
                     by=by,
-                ),
+                )
             )
+
+    def _in_the_game(self) -> bool:
+        return any(h is self for _hull, h in harnesses_of(game_of(self.world)))
+
+    def _answered_when_gone(self, identity: str, verdict: str) -> None:
+        """The answer to the question put again, its ship gone while it was put: kept beside the
+        leaving on the game, or the question was put once more."""
+        if self._in_the_game():
+            return
+        game = game_of(self.world)
+        for kept in reversed(game.leavings_kept or []):
+            left = kept["leaving"]
+            if left["identity"] == identity and left["how"] == OPTED_OUT:
+                _KeptLeaving(game, kept).door_act("asked", identity, verdict)
+                return
+
+    def _has_left(self, left: Leaving) -> None:
+        """A leaving kept on the station; and on the game too where the station is no longer in
+        it, its ship done with and the model at it still: the rule of seating walks the stations
+        there are, and whoever left for good from one that is gone was seated again."""
+        self.agent.leavings = (*self.agent.leavings, left)
+        if not self._in_the_game():
+            from freesail.core.left_out import keep_on_the_game
+
+            keep_on_the_game(self.world, self.station.name, [left])
 
     def _save(self, reason: str) -> None:
         """The game saved, by the saver the door gave, else by the game's own default
