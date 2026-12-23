@@ -4645,11 +4645,7 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 147, the small hash after 2b-ii (Brest's pilot told a ship of the line that the
     # Penfeld is her berth, where she takes the ground): words alone, his, one line as he comes
     # aboard at 96540; the other 3,156 lines, every tick and her end the same: was 0c86f0aabf9ab6f5
-    # package 147, the step after the gate (the Bec de la Chèvre's mark on its own headland, 425 m
-    # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
-    # another bearing and distance under them; the other 3,156 lines, every tick and her end the
-    # same: was 3238f4ed0f59a9d2
-    "df9e0d2e3f011897"
+    "3238f4ed0f59a9d2"
 )
 
 
@@ -5227,9 +5223,7 @@ GATE_6A_INTENT_DIGEST = (
     # 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words as he comes aboard at 108480,
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
-    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
-    # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
-    "22afe7363d153f4c"
+    "df452077bf7d1012"
 )
 
 
@@ -5536,9 +5530,7 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # ships' side, 69f73c6972b4d7e9 on step 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words at 96540, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
-    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
-    # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
-    "9ab5c2beb3aca2a3"
+    "5ab38507d792a633"
 )
 
 
@@ -13294,14 +13286,10 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     run_until(lambda: stage["n"] >= 6, 3.0)
     assert skipper.aboard and skipper.hull == raven.id
     assert TH.keeper_of(w, packet) is skipper and TH.place_of(w, packet)[3] == raven.id
-    # 7. past a ship the director placed: made out, not fought. A lookout makes out a rig at four
-    # miles (`ships.RIG_MADE_OUT_NM`), and no part of her beat is over 3.2 from the tender's track,
-    # so she is made out wherever on it the tender finds her. (Old, before package 147: at 50 09 N
-    # 3 44 W, "patrolling off 50 08 N 3 42 W within 3 miles", a beat that reached 5.7 miles off the
-    # track; she was passed at 4.0, and a few minutes' difference in the tender's day lost her.)
+    # 7. past a ship the director placed: made out, not fought
     w.world_order(
-        'ship: a lugger "Renard" of France at 50 08.5 N 3 43 W, '
-        "patrolling off 50 08.5 N 3 42 W within 1 mile, no colours"
+        'ship: a lugger "Renard" of France at 50 09 N 3 44 W, '
+        "patrolling off 50 08 N 3 42 W within 3 miles, no colours"
     )
     # 8. home to report: within hail of the frigate, heard on her quarterdeck
     run_until(lambda: stage["n"] >= 7, 18.0)
@@ -22744,6 +22732,9 @@ def _census_cases():
     # carried fault 142: a boarding, the fight on deck
     cases += [pytest.param("boarding", None, 0, (), id="a-boarding")]
     cases += [pytest.param("orders", None, 0, (), id="the-everyday-orders")]
+    # the play reader, 23 December 2026: a book drafted, and the upper yards coming down
+    cases += [pytest.param("book", None, 0, (), id="a-book-drafted")]
+    cases += [pytest.param("spars", None, 0, (), id="the-topgallant-yards-coming-down")]
     cases += [pytest.param("kin", None, 0, (), id="the-list-holds-its-kin")]
     return cases
 
@@ -22779,6 +22770,8 @@ def test_truth_7_606_every_checkpoint_of_the_games_own_holds_only_names_the_list
         names = C.kin(set(ADMITTED))  # every class of the game kin to one the list admits
     elif kind == "wardroom":
         names = C.census_of_wardroom()
+    elif kind in ("book", "spars"):
+        names = C.run_job((kind,))[1]
     elif kind == "fixture":
         names = C.names_of_file(path)
     else:

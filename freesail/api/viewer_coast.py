@@ -162,9 +162,8 @@ def _read_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...
 def _land_of_the_chart(chart: Any, level: Any, r0: int, r1: int, c0: int, c1: int) -> np.ndarray:
     """Which cells of a level's window are land as play has them: the chart's own test at each
     cell's centre. The level's own cells alone gave open sea where a harbour's finer cells have
-    land: Drake's Island, the castles of Falmouth and a mole of Brest, raised there, were water at
-    3" (the lead's nudge 305) until the harbours' rule (package 147's step 0), and in a region that
-    has not the rule such land may be so still."""
+    land: Drake's Island, the castles of Falmouth and a mole of Brest, once they are raised there,
+    are water still at 3" (the lead's nudge 305)."""
     # NaN, where no level knows, is no land
     return _ground_at_the_centres(chart, level, r0, r1, c0, c1) >= 0.0
 
@@ -206,10 +205,8 @@ def _covers(chart: Any, level: Any, layer: Any, r0: int, c0: int) -> np.ndarray:
     """Which cells of a layer's block, from row `r0` and column `c0`, stand over ground that covers,
     by the ground of the chart's finer levels. Such a cell is left no height, and its own ground
     is asked against the tide, as the 1" layer does for the near ring. The rivers of Falmouth and
-    Plymouth were cut in the finest level alone, and from beyond the near ring their banks of 1.6 m
-    stood 6 m high at every tide (step 9's reader; the lead's nudges 408 and 413). By the harbours'
-    rule (package 147's step 0) the far grid has the western Channel's rivers too; a region that
-    has not the rule may have such banks still.
+    Plymouth are cut in the finest level alone, and from beyond the near ring their banks of 1.6 m
+    stood 6 m high at every tide (step 9's reader; the lead's nudges 408 and 413).
 
     A cell covers where the highest of its ground lies under the highest tide of the place
     (`regimes.tide_span`), and where the ground at its middle does, if land that stands is beside

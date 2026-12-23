@@ -1300,10 +1300,9 @@ def test_the_roscoff_patch_gives_the_sheets_depths_and_cites_its_sheet_in_the_ma
     assert record["sheet"].startswith("Bellin 1764") and record["units"] == "brasses"
     assert record["datum_above_chart_datum_m"] == ROSCOFF_DATUM_M
     assert record["datum_above_sure"] == "AT SECOND HAND"
-    # nine since the step after the gate laid the road to Bellin's second sounding; eight since
-    # package 147's step 2b-ii gave Bloscon's port back to water, the castle of
+    # eight patches since package 147's step 2b-ii gave Bloscon's port back to water, the castle of
     # the Taureau its rock and the Pierre Blanche its head, five before
-    assert len(record["control_points"]) >= 5 and record["patches"] == 9
+    assert len(record["control_points"]) >= 5 and record["patches"] == 8
     for sid, s in manifest["sources"].items():
         assert s["licence"] in tool.ALLOWED_LICENCES, sid
     patches, _ = tool.load_overrides("channel-west")

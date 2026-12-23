@@ -457,6 +457,18 @@ bodies:
   - [1007342, 1250619, 1250621]
   cells: 995
   highest_over_tide_m: 29.1
+- id: grand-chateau-aux-anglois-far
+  name: the Great English Castle on the 3-second grid
+  level: 2
+  mark: grand-chateau-aux-anglois
+  seed: [48.7363, -3.9706]
+  why: the first mark steered by through the channel of Bas; from beyond a mile and more the view reads
+    this grid alone, where she was a low ledge (the lead, 2026-12-22, 15:11)
+  runs:
+  - [166483, 211234, 211235]
+  - [166484, 211235, 211235]
+  cells: 3
+  highest_over_tide_m: 8.4
 - id: st-michaels-mount
   name: St Michael's Mount
   level: 2
@@ -464,7 +476,7 @@ bodies:
   seed: [50.11708, -5.47792]
   why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
     10:16); outside every harbour patch, on the 3-second grid; the seed is the islet the land model has,
-    where the mark was moved (the step after the gate)
+    240 m west of the mark
   runs:
   - [168139, 209424, 209427]
   - [168140, 209424, 209428]
@@ -582,9 +594,9 @@ bodies:
   level: 2
   mark: bec-de-la-chevre
   seed: [48.17042, -4.55125]
-  why: its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
-    10:16); outside every harbour patch, on the 3-second grid; the seed is on the headland the land model
-    has, where the mark was moved (the step after the gate)
+  why: 'its source has it stand above the highest tide and the chart held it under (the lead, 2026-12-22,
+    10:16); outside every harbour patch, on the 3-second grid; the seed is the islet the land model has,
+    520 m north-east of the mark: the headland''s own height'
   runs:
   - [165801, 210534, 210538]
   - [165802, 210534, 210549]

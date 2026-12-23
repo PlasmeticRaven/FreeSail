@@ -1,8 +1,8 @@
 """The chart's building tools held to their rules on cases made here, and the built tiles held to
 the sheets (package 147, the second reading of step 4). The reader broke the building tool and its
 helpers in eight ways, and one was caught: the tests read the committed tiles, which a broken tool
-had not written. The reader put Plymouth Sound 1.6 m too deep in the tiles, which is what the wrong
-sign of a sheet's low water had done to every patch (carried fault 130), and every test passed.
+had not written. He put Plymouth Sound 1.6 m too deep in the tiles, which is what the wrong sign of
+a sheet's low water had done to every patch (carried fault 130), and every test passed.
 
 - 7-1017: every patch of every sheet, in every region, read from the built tiles: a sounding `d`
   taken at a low water standing `above` over the chart's datum is ground at `above - d`; and every
@@ -14,10 +14,6 @@ sign of a sheet's low water had done to every patch (carried fault 130), and eve
 - 7-1019: the records of the tiles: a tile that is not its record's stops a build, one of another
   region's with it; a build that dies leaves the last manifest; the heights' builder runs with a
   heights tile lost.
-- 7-1093: the harbours' rule: a coarse cell whole on a harbour's patch is what most of the ground
-  under it is, and no piece of land of a quarter of a cell is lost from afar.
-- 7-1094: and so are the built tiles, of every region whose recipe has the rule, by its own patches
-  and its neighbours' as they stand on the disk.
 - 7-1090: the other names a feature goes by (`also`): found by an order, never in another's place,
   and a block refused that gives one another feature has.
 """
@@ -97,24 +93,11 @@ def _patches_by_hand(region: str) -> list[tuple[str, float, np.ndarray]]:
     return out
 
 
-def _on_a_harbours_patch(lats: np.ndarray, lons: np.ndarray, span: float) -> np.ndarray:
-    """The cells of a coarse grid whose centre lies on a harbour's fine tile, of any region."""
-    out = np.zeros((len(lats), len(lons)), dtype=bool)
-    for spec in load_manifest()["regions"].values():
-        for t in spec["tiles"].get("3") or []:
-            south, west = t["south_sec"] / 3600, t["west_sec"] / 3600
-            rows = slice(*np.searchsorted(lats, (south, south + span)))
-            cols = slice(*np.searchsorted(lons, (west, west + span)))
-            out[rows, cols] = True
-    return out
-
-
 def _sheets_amiss(region: str, spec: dict, bc, load, only=None) -> tuple[dict, dict]:
     """Every cell of the region's tiles at both levels (or of the tiles `only` names) whose centre a
     sheet's patch covers, and that no later patch, no way's water and none of the marks' ground
     does, against the sheet: (the cells read, by patch; the first cell amiss, by patch). A centre
-    on a polygon's own edge is either side's and is not read. Where the region has the harbours'
-    rule a coarse cell on a harbour's patch is the patch's, and truth 7-1094 reads it there."""
+    on a polygon's own edge is either side's and is not read."""
     patches = _patches_by_hand(region)
     ways = bc.load_ways(region)
     beds = bc.load_beds(region)
@@ -158,8 +141,6 @@ def _sheets_amiss(region: str, spec: dict, bc, load, only=None) -> tuple[dict, d
                 water = far <= max(way.width_m / 2, cell * 30.9 * 0.75)
                 bed = bc.bed_mask(beds.get(way.id), lats[rows], lons[cols])
                 whose[rows, cols][water if bed is None else water | bed] = -1
-            if level == 2 and spec.get("coarse_of_harbours"):
-                whose[_on_a_harbours_patch(lats, lons, bc.tile_span_sec(3) / 3600)] = -1
             if level == 3:
                 row0 = round((south + 90 * 3600) / cell)
                 col0 = round((west + 180 * 3600) / cell)
@@ -761,98 +742,3 @@ def test_truth_7_1090b_a_block_whose_other_name_is_anothers_is_refused(bc, tmp_p
         [f("isle", "an isle", ["Looe Island"])],
         "isle's, of beside, 'Looe Island' .looe-island.",
     )
-
-
-# -- 7-1093: the harbours' ground in the coarse grid ----------------------------------------------
-
-
-def test_truth_7_1093_a_coarse_cell_is_what_most_of_the_harbours_ground_under_it_is(bc):
-    """The harbours' hills were raised and their rivers cut in the fine grid alone, and from beyond
-    two kilometres twelve marks sank and six rivers were filled. A patch laid askew of the coarse
-    cells, off Plymouth, water of five metres with a hill, a river through it and islets: the hill
-    stands, the river runs, and an islet is kept by its own size, within one cell or across four."""
-    n = 6
-    south, west = 181248, -15360
-    # the patch's corner ten seconds and a half in: its first whole coarse row and column are the
-    # block's fifth, three fine cells in
-    first, skew = 4, 3
-    fine = np.full((200, 200), -5.0)
-
-    def cells(row: float, col: float, rows: float, cols: float) -> tuple[slice, slice]:
-        """The fine cells of a box in coarse cells, from the first whole one."""
-        i, j = skew + round(row * n), skew + round(col * n)
-        return slice(i, i + round(rows * n)), slice(j, j + round(cols * n))
-
-    fine[cells(2, 2, 6, 8)] = 40.0  # a hill
-    fine[cells(2, 5, 6, 1)] = -3.0  # a river as wide as a cell, through it
-    fine[cells(12, 2, 3 / n, 3 / n)] = 12.0  # an islet of nine cells within a coarse cell
-    fine[cells(12 + 4 / n, 8 + 4 / n, 4 / n, 4 / n)] = 13.0  # and one of sixteen across four
-    fine[cells(12, 14, 2 / n, 4 / n)] = 14.0  # a rock of eight cells: not seen from afar
-    fine[cells(16, 2, 1, 4 / n)] = 2.0  # a bank the tide covers, over most of a cell
-    fine[cells(20, 2, 1, 1)] = np.nan  # ground the patch does not know
-    coarse = np.full((60, 60), 7.0)
-    new, taken = bc.coarse_of_fine(coarse, south, west, [(south + 10.5, west + 10.5, fine)])
-
-    at = lambda row, col: float(new[first + row, first + col])  # noqa: E731
-    assert (new[first + 2 : first + 8, first + 2 : first + 5] == 40.0).all()
-    assert (new[first + 2 : first + 8, first + 5] == -3.0).all()
-    assert at(12, 2) == 12.0
-    assert sorted(at(12 + i, 8 + j) for i in (0, 1) for j in (0, 1)) == [-5.0, -5.0, -5.0, 13.0]
-    assert at(12, 14) == -5.0
-    assert at(16, 2) == 2.0
-    # what the patch does not know, and what lies on it in part or not at all, is as it was
-    assert at(20, 2) == 7.0 and not taken[first + 20, first + 2]
-    whole = np.zeros(coarse.shape, dtype=bool)
-    whole[first : first + 32, first : first + 32] = True
-    whole[first + 20, first + 2] = False
-    assert (taken == whole).all() and (new[~whole] == 7.0).all()
-    # a neighbour's patch: beside the block it changes nothing, and across its edge it counts
-    beside, none = bc.coarse_of_fine(coarse, south, west, [(south, west - 100, fine)])
-    assert (beside == 7.0).all() and not none.any()
-    across, some = bc.coarse_of_fine(coarse, south, west, [(south, west - 60, fine)])
-    assert some[:33, :13].any() and not some[:, 14:].any() and across[some].min() < 0.0
-
-
-def test_truth_7_1094_the_built_coarse_grid_is_the_harbours_ground(bc):
-    """Every region whose recipe has the harbours' rule, its coarse tiles read beside the fine ones
-    as shipped, its own patches' and its neighbours': each coarse cell whole on a patch is what the
-    rule makes of it, with the named rivers cut through it and the marks' own ground at that level
-    over it. So a patch built again, and not the region it lies under, is found."""
-    regions = load_manifest()["regions"]
-    ruled = [r for r, spec in regions.items() if spec.get("coarse_of_harbours")]
-    assert ruled == [r for r in regions if bc.REGIONS[r].get("coarse_of_harbours")]
-    assert CW in ruled
-    span, cell = round(bc.tile_span_sec(2)), bc.LEVELS[2]["cell_sec"]
-    for region in ruled:
-        tiles = regions[region]["tiles"]["2"]
-        south, west = (min(t[k] for t in tiles) for k in ("south_sec", "west_sec"))
-        north, east = (max(t[k] for t in tiles) for k in ("south_sec", "west_sec"))
-        rows, cols = (north - south) // span + 1, (east - west) // span + 1
-        built = np.full((rows * bc.TILE, cols * bc.TILE), np.nan)
-        for t in tiles:
-            i, j = (t["south_sec"] - south) // span * bc.TILE, (t["west_sec"] - west) // span
-            j *= bc.TILE
-            path = CHARTS / "tiles" / "2" / f"{t['name']}.npz"
-            built[i : i + bc.TILE, j : j + bc.TILE] = bc.tile_elevation(path)
-        patches = bc.harbours_elsewhere("", regions)
-        ruled_so, taken = bc.coarse_of_fine(built, south, west, patches)
-        lats = (south + (np.arange(built.shape[0]) + 0.5) * cell) / 3600.0
-        lons = (west + (np.arange(built.shape[1]) + 0.5) * cell) / 3600.0
-        ways, beds = bc.load_ways(region), bc.load_beds(region)
-        quiet = lambda line: None  # noqa: E731
-        ruled_so, _ = bc.apply_ways(ruled_so, lats, lons, ways, beds, taken, quiet)
-        own = np.zeros(built.shape, dtype=bool)
-        for e in bc.ground_of(bc.load_ground(region), 2):
-            for r, a, b in e["runs"]:
-                i = r - round((south + 90 * 3600) / cell)
-                j = round((west + 180 * 3600) / cell)
-                own[i, a - j : b - j + 1] = True
-        # the tiles hold decimetres, and the build took the median before it rounded
-        off = taken & np.isfinite(built) & (np.abs(ruled_so - built) > 0.11)
-        off &= ~(own & (built > ruled_so))
-        where = [
-            f"{(south + (i + 0.5) * cell) / 3600:.4f} N {(west + (j + 0.5) * cell) / 3600:.4f}: "
-            f"{built[i, j]:.1f}, by the rule {ruled_so[i, j]:.1f}"
-            for i, j in np.argwhere(off)
-        ]
-        assert taken.sum() > 100_000 and not where, (region, len(where), where[:20])

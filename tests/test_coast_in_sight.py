@@ -296,10 +296,7 @@ def test_land_raised_in_the_finer_level_alone_is_never_open_sea(monkeypatch):
     height the finer cells give it, where she was served open sea."""
     from freesail.world.chart import Level, load_manifest
 
-    # in the Sound, water in every level before the raise, and no land within the cells about it (it
-    # was at 50.3558 N 4.1535 W, on Drake's Island, water when this was written: that stands in the
-    # far grid too since package 147's step 0, 20.5 m, and was read there for the raised one)
-    lat, lon = 50.3450, -4.1480
+    lat, lon = 50.3558, -4.1535  # in the Sound, water in every level before the raise
     chart = _chart_of_its_own("channel-west", load_manifest())
     raised = _raised(chart, lat, lon, half=0.0012, height_m=7.1)
     assert raised > 100
@@ -376,31 +373,8 @@ def test_the_marks_of_the_channel_of_bas_are_drawn_near_and_far(miles, cells_m):
             assert covered or seen[COVERS][2] > tide, seen
 
 
-@pytest.mark.parametrize(
-    ("mark", "at_least_m", "before_m"),
-    [("drakes-island", 15.0, 6.2), ("star-castle", 35.0, 6.3), ("brest-castle", 28.0, 7.8)],
-)
-def test_a_harbours_mark_stands_at_its_height_from_afar(mark, at_least_m, before_m):
-    """Three marks of three harbours as the page is given them, from three kilometres off on two
-    bearings at the highest tide: at the height of their own hills, by the harbours' rule (package
-    147's step 0). Read off the old far grid they were served no higher than `before_m`."""
-    from freesail.world.chart import load_chart
-    from freesail.world.regimes import tide_span
-    from freesail.world.tide import load_tide
-
-    chart = load_chart("channel-west")
-    at = chart.features[mark].position
-    _low, high = tide_span(load_tide(), at)
-    for bearing in (200.0, 290.0):
-        own = destination(at, bearing, 3000.0)
-        served = V.coast_from(chart, own.lat_deg, own.lon_deg, high, 7000.0, 0)
-        cell_m, kind, height = _of_the_mark(served, own, at)
-        assert height > at_least_m > 2 * before_m, (bearing, height)
-        assert (cell_m, kind) == (100.0, V.BUILT), (bearing, kind)
-
-
-# ground that covers, under far cells that are given 6 m: one whose centre is water, by Falmouth,
-# and two whose centres are land, by Falmouth and by Plymouth
+# ground that covers, under far cells that hold 6 m: one whose centre is water, by Falmouth, and two
+# whose centres are land, by Falmouth and by Plymouth
 BANKS = {
     "clear of the centre": (50.15708, -5.01458),
     "falmouth": (50.09708, -5.15292),
@@ -410,21 +384,16 @@ BANKS = {
 
 @pytest.mark.parametrize("bank", BANKS)
 def test_ground_that_covers_is_drawn_by_the_tide_and_not_by_the_height_a_far_cell_holds(bank):
-    """By Falmouth and Plymouth the 3" layer is given 6.1 m where the harbours' finer cells have
-    1.6 m at their highest: ground that covers. It is drawn when it is dry, at its own height,
-    and is open water at the highest tide, to a ship three kilometres off as to one close by. (The
-    shipped layer held 6.1 and 6.2 m at the three, which was a fault of the chart's: the harbours'
-    rule, package 147's step 0, took them out, and the case is made here. A chart of a region that
-    has not the rule may hold it still.)"""
-    from freesail.world.chart import load_manifest
+    """By Falmouth and Plymouth the 3" layer holds 6.1 and 6.2 m where the harbours' finer cells
+    have 1.6 m at their highest: ground that covers. It is drawn when it is dry, at its own height,
+    and is open water at the highest tide, to a ship three kilometres off as to one close by."""
+    from freesail.world.chart import load_chart
 
-    chart = _chart_of_its_own("channel-west", load_manifest())
+    chart = load_chart("channel-west")
     at = Position(*BANKS[bank])
     r, c = int((at.lat_deg + 90.0) * 1200.0), int((at.lon_deg + 180.0) * 1200.0)
-    far = V._layer(chart, "2")
-    assert np.isnan(far.window(r, r + 1, c, c + 1)[0, 0])
-    _held_from_afar(far, r, c, 6.1)
-    assert far.window(r, r + 1, c, c + 1)[0, 0] == pytest.approx(6.1, abs=0.05)
+    held = V._layer(chart, "2").window(r, r + 1, c, c + 1)[0, 0]
+    assert held == pytest.approx(6.15, abs=0.1)
     assert (chart.elevation_at(at) < 0.0) == (bank == "clear of the centre")
     for off_m, cell_m in ((800.0, 25.0), (3000.0, 100.0)):
         own = destination(at, 200.0, off_m)
@@ -469,30 +438,16 @@ def _way(harbour: str, river: str) -> list[Position]:
     ("harbour", "river"), [(h, r) for h, rivers in RIVERS.items() for r in rivers]
 )
 def test_a_river_is_open_water_at_high_water_from_afar_as_from_close_by(harbour, river):
-    """A river cut in a harbour's finest cells, with banks that cover, and filled in the far layer
-    of the heights (the lead's nudge 413). Along each, at the highest tide of the place: open water
-    at every place from close by; and from three kilometres off, where a cell is 100 m and the
-    highest of its four samples, land only where one of the four has land that stands under it, at
-    the sample itself or at the middle of the 3" cell it reads.
-
-    The shipped layer filled these rivers until the harbours' rule cut them there too (package 147's
-    step 0). They are filled again here, in a chart of the test's own, for a region that has not the
-    rule; or the view would be asked nothing."""
-    from freesail.world.chart import load_manifest
+    """The rivers are cut in the chart's finest level alone, and their banks cover (the lead's
+    nudge 413). Along each, at the highest tide of the place: open water at every place from close
+    by; and from three kilometres off, where a cell is 100 m and the highest of its four samples,
+    land only where one of the four has land that stands under it, at the sample itself or at the
+    middle of the 3" cell it reads."""
+    from freesail.world.chart import load_chart
     from freesail.world.regimes import tide_span
     from freesail.world.tide import load_tide
 
-    chart, tide = _chart_of_its_own("channel-west", load_manifest()), load_tide()
-    layer = V._layer(chart, "2")
-    about = {
-        (int((at.lat_deg + 90.0) * 1200.0) + a, int((at.lon_deg + 180.0) * 1200.0) + b)
-        for at in _way(harbour, river)
-        for a in (-1, 0, 1)
-        for b in (-1, 0, 1)
-    }
-    level = V._level_of(chart, layer.step_sec)
-    filled = _filled_from_afar(chart, layer, level, tide, sorted(about))
-    assert filled >= 20, filled
+    chart, tide = load_chart("channel-west"), load_tide()
 
     def stands(lat: float, lon: float, high: float) -> bool:
         cell = [
@@ -526,7 +481,7 @@ def test_a_river_is_open_water_at_high_water_from_afar_as_from_close_by(harbour,
                     ((south + n) / V.M_PER_DEG, (west + e) / kx) for n in (25, 75) for e in (25, 75)
                 ]
                 assert any(stands(*sample, high) for sample in samples), (at, bearing)
-    print(f"\n{river}: {filled} far cells filled, {looks} looks from afar, {shut} with land there")
+    print(f"\n{river}: {looks} looks from afar, {shut} with land that stands under them")
     assert looks >= 14
 
 
@@ -541,26 +496,16 @@ def test_a_far_cell_keeps_its_height_but_over_ground_that_covers():
     left without a height, for the tide to be asked of its ground, where the whole of that ground
     lies under the highest tide, and where its middle does with land beside it that keeps its
     height. Every other keeps the layer's height to the bit: the hills, though their finest ground
-    is lower than the layer has it, and a rock or a point by itself.
-
-    The shipped layer has no cell whole under the tide in these blocks since the harbours' rule
-    (package 147's step 0; it had 183, and with none this test went by that half of the rule without
-    a word). So some are put into each block, by twos, in a chart of the test's own, and it counts
-    those that it met."""
-    from freesail.world.chart import load_manifest
+    is lower than the layer has it, and a rock or a point by itself."""
+    from freesail.world.chart import load_chart
     from freesail.world.regimes import tide_span
     from freesail.world.tide import load_tide
 
-    chart, tide = _chart_of_its_own("channel-west", load_manifest()), load_tide()
+    chart, tide = load_chart("channel-west"), load_tide()
     layer, n = V._layer(chart, "2"), V.BLOCK
     level = V._level_of(chart, layer.step_sec)
-    covered, met, alone, lower = [], [], 0, 0
+    covered, alone, lower = [], 0, 0
     for br, bc in BLOCKS:
-        # ground that dries and covers (the least of the highest tides here is 5.7 m): two cells in
-        # every twenty, one beside the other as a rule
-        ground = V._highest_within(chart, level, br * n, (br + 1) * n, bc * n, (bc + 1) * n)
-        banks = np.argwhere((ground > 0.0) & (ground < 5.0)) + (br * n, bc * n)
-        put = _filled_from_afar(chart, layer, level, tide, [*banks[0::20], *banks[1::20]])
         wide = (br * n - 1, (br + 1) * n + 1, bc * n - 1, (bc + 1) * n + 1)
         held = np.asarray(layer.window(*wide), dtype=np.float32)
         finest = V._highest_within(chart, level, *wide)
@@ -583,11 +528,8 @@ def test_a_far_cell_keeps_its_height_but_over_ground_that_covers():
         assert land[np.isfinite(held[inner])].all()
         assert np.array_equal(heights, np.where(covers, np.nan, held[inner]), equal_nan=True)
         covered.append(int(covers.sum()))
-        met.append(int(whole[inner].sum()))
-        assert met[-1] >= put > 0, (br, bc, put)
         alone += int((middle & ~whole)[inner][~covers].sum())
         lower += int((finest < held)[inner][~covers].sum())
-    print(f"\ncells whole under the tide met in each block: {met}")
     assert all(covered) and alone and lower > 1000, (covered, alone, lower)
 
 
@@ -628,31 +570,6 @@ def _raised(chart, lat: float, lon: float, half: float, height_m: float) -> int:
             tile.elevation[r % n, c % n] = round(height_m / tile.unit_m)
             count += 1
     return count
-
-
-def _held_from_afar(layer, row: int, col: int, height_m: float) -> None:
-    """A height put into a heights layer's own kept tile, at a global row and column."""
-    from freesail.world.chart import HEIGHT_TILE_CELLS, HEIGHT_UNIT_M
-
-    n = HEIGHT_TILE_CELLS
-    layer._array(row // n, col // n)[row % n, col % n] = round(height_m / HEIGHT_UNIT_M)
-
-
-def _filled_from_afar(chart, layer, level, tide, cells) -> int:
-    """The far layer given land where it has none, as it had before the harbours' rule: at each of
-    the cells that has no height, and whose ground the finer levels have whole under the highest
-    tide of the place, 0.4 m over that tide. How many: a test that meets no case asks nothing."""
-    from freesail.world.regimes import tide_span
-
-    put = 0
-    for r, c in cells:
-        place = Position((r + 0.5) / 1200.0 - 90.0, (c + 0.5) / 1200.0 - 180.0)
-        _low, high = tide_span(tide, place)
-        held = layer.window(r, r + 1, c, c + 1)[0, 0]
-        if np.isnan(held) and V._highest_within(chart, level, r, r + 1, c, c + 1)[0, 0] < high:
-            _held_from_afar(layer, r, c, high + 0.4)
-            put += 1
-    return put
 
 
 def test_a_ship_held_to_the_ground_is_served_so():

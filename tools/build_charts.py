@@ -491,12 +491,6 @@ def attribution_text() -> str:
 #              a far gauge's (over Portugal Le Conquet's 3.98 to 4.38 m, against the
 #              coast's 2.0); since package 89 the world's tide is the block's own, and no
 #              recipe sets it (package 93 took it out of Biscay south's and Portugal's)
-#   coarse_of_harbours
-#              (package 147; false where absent) a level-2 cell whole on a harbour patch, this
-#              region's or a neighbour's, is what most of the patch's ground under it is
-#              (`coarse_of_fine`): the harbours' hills stand and their rivers run in the grid the
-#              view reads from afar. Every region sets it as it is next built; a region that
-#              does is built again after a neighbour whose patch lies under its edge
 #   skip_dry_tiles
 #              (package 39d; optional, false where absent) a level-2 tile with no cell at
 #              or below the chart's datum (all land: the interior of Portugal and Spain)
@@ -535,8 +529,6 @@ REGIONS: dict[str, dict[str, Any]] = {
         # the datum, some 3 to 5 m too deep: 129,841 level-3 cells of the five harbours
         # that dry when raised read as water, the brig of fault 149 put on 4.6 m that dries
         "fill_to_chart_datum": True,
-        # package 147, the harbours' rule: twelve marks sank and five rivers filled from afar
-        "coarse_of_harbours": True,
     },
     # package 39a (spec M6 §26, block 1): abutting channel-west at 3 W exactly; the south
     # bound lowered from the brief's 49 N to 48.5 N so that St Malo and its approaches
@@ -2639,117 +2631,6 @@ def apply_ground(
     return out, written | mask
 
 
-def coarse_of_fine(
-    elevation: np.ndarray, south_sec: int, west_sec: int, fine: list[tuple[int, int, np.ndarray]]
-) -> tuple[np.ndarray, np.ndarray]:
-    """Level 2's block with the harbours' ground in it (package 147, the harbours' rule): a cell
-    that lies whole on a harbour patch is what most of the ground under it is, the median of the
-    patch's cells there, land or water, and never a sounding of its own. `fine` is each patch's
-    block (its south and west corner in seconds, its elevations). Returns the new block and the
-    cells so taken. A patch had been cut and raised at level 3 alone, so from beyond two kilometres,
-    where the view reads level 2, its hills sank and its rivers were filled.
-
-    And no piece of land is lost for being small: one that stands over the highest tide and is
-    the most of no cell keeps the cell that holds the most of it, at its own height there, if it
-    is a quarter of a cell or more in all (`SMALLEST_FROM_AFAR`; the Pierre Blanche, 16 cells)."""
-    out = elevation.copy()
-    taken = np.zeros(elevation.shape, dtype=bool)
-    cell, small = LEVELS[2]["cell_sec"], LEVELS[3]["cell_sec"]
-    n = round(cell / small)
-    for south, west, ground in fine:
-        # the first coarse row and column whole on the patch, and how many
-        i0 = max(math.ceil((south - south_sec) / cell), 0)
-        j0 = max(math.ceil((west - west_sec) / cell), 0)
-        fi = round((i0 * cell + south_sec - south) / small)
-        fj = round((j0 * cell + west_sec - west) / small)
-        rows = min((ground.shape[0] - fi) // n, elevation.shape[0] - i0)
-        cols = min((ground.shape[1] - fj) // n, elevation.shape[1] - j0)
-        if rows <= 0 or cols <= 0:
-            continue  # another region's patch, beside this block
-        part = ground[fi : fi + rows * n, fj : fj + cols * n]
-        under = part.reshape(rows, n, cols, n).transpose(0, 2, 1, 3).reshape(rows, cols, n * n)
-        most = np.median(under, axis=2)
-        most = _small_pieces(part, most, south_sec + i0 * cell, west_sec + j0 * cell)
-        known = np.isfinite(most)
-        block = out[i0 : i0 + rows, j0 : j0 + cols]
-        block[known] = most[known]
-        taken[i0 : i0 + rows, j0 : j0 + cols] |= known
-    return out, taken
-
-
-# the least piece of land seen from afar (`coarse_of_fine`), as a part of a coarse cell's ground: a
-# quarter, some 45 m by 30. By its own size, and not by what lies in one cell, or one across four
-# cells would be lost where one within a cell is kept. JUDGEMENT: a cell is 93 m by 60, and a lesser
-# rock would be drawn many times its size
-SMALLEST_FROM_AFAR = 0.25
-
-
-def _small_pieces(part: np.ndarray, most: np.ndarray, south: float, west: float) -> np.ndarray:
-    """`coarse_of_fine`'s second line: `most` with a cell for each piece of land in `part` that
-    has none."""
-    import build_heights
-    import marks_ground
-
-    rows, cols = most.shape
-    n = part.shape[0] // rows
-    cell = LEVELS[2]["cell_sec"]
-    lats = (south + (np.arange(rows) + 0.5) * cell) / 3600.0
-    lons = (west + (np.arange(cols) + 0.5) * cell) / 3600.0
-    box = {"south": lats[0], "north": lats[-1], "west": lons[0], "east": lons[-1]}
-    tide = np.asarray(build_heights.highest_tide_grid(box).sample(lats, lons), dtype=float)
-    wide = np.ones((n, n))
-    land = part > np.kron(tide, wide)
-    out = most.copy()
-    rest = land & ~marks_ground._flood(land, land & (np.kron(out > tide, wide) > 0), True)
-    while True:
-        held = rest.reshape(rows, n, cols, n).sum(axis=(1, 3))
-        i, j = np.unravel_index(int(held.argmax()), held.shape)
-        if held[i, j] == 0:
-            return out
-        block = np.zeros_like(rest)
-        block[i * n : (i + 1) * n, j * n : (j + 1) * n] = True
-        piece = marks_ground._flood(land, rest & block, True)
-        if piece.sum() >= SMALLEST_FROM_AFAR * n * n:
-            out[i, j] = np.median(part[rest & block])
-        rest &= ~piece
-
-
-def tile_elevation(path: Path) -> np.ndarray:
-    """A built tile's elevations in metres, NaN where it knows nothing."""
-    from freesail.world.chart import Tile
-
-    t = Tile.load(path)
-    return np.where(t.elevation == t.nodata, np.nan, t.elevation * t.unit_m)
-
-
-def harbours_elsewhere(
-    region: str, others: dict[str, Any] | None = None, folder: Path | None = None
-) -> list[tuple[int, int, np.ndarray]]:
-    """The harbour patches of the last manifest's other regions as `coarse_of_fine` takes them,
-    read from their tiles: a patch may lie under its neighbour's level 2 (Dartmouth's, the middle
-    Channel's, under the western Channel's edge). NaN where a patch has no tile or knows nothing."""
-    if others is None:
-        others = _last_manifest().get("regions") or {}
-    folder = folder or CHARTS_DIR / "tiles" / "3"
-    span = round(tile_span_sec(3))
-    out = []
-    for other, spec in others.items():
-        patches: dict[str, list[dict[str, Any]]] = {}
-        for t in (spec.get("tiles") or {}).get("3") or [] if other != region else []:
-            patches.setdefault(str(t.get("harbour")), []).append(t)
-        for records in patches.values():
-            south, west = (min(int(t[k]) for t in records) for k in ("south_sec", "west_sec"))
-            north, east = (max(int(t[k]) for t in records) for k in ("south_sec", "west_sec"))
-            shape = ((north - south) // span * TILE + TILE, (east - west) // span * TILE + TILE)
-            block = np.full(shape, np.nan)
-            for t in records:
-                i = (int(t["south_sec"]) - south) // span * TILE
-                j = (int(t["west_sec"]) - west) // span * TILE
-                block[i : i + TILE, j : j + TILE] = tile_elevation(folder / f"{t['name']}.npz")
-            out.append((south, west, block))
-    return out
-
-
 def point_in_polygon(lats: np.ndarray, lons: np.ndarray, poly: np.ndarray) -> np.ndarray:
     """An even-odd test of the grid of cell centres `lats` x `lons` against a polygon
     of (lat, lon) vertices: a boolean array (len(lats), len(lons))."""
@@ -3015,9 +2896,20 @@ class Build:
                     )
         if recipe.get("skip_dry_tiles"):
             out["skip_dry_tiles"] = True
-        # the harbours first: the region's own grid takes the ground under it from theirs, where
-        # the recipe says so (`coarse_of_harbours`); a region built before the rule does not
-        fine: list[tuple[int, int, np.ndarray]] = []
+        out["tiles"]["2"] = self._build_level(
+            2,
+            tiles2,
+            g_emod,
+            g_emod_max,
+            g_gebco,
+            patches,
+            True,
+            region,
+            taken=taken,
+            fill_level=fill_level,
+            kept_fill=kept_fill,
+            skip_dry=bool(recipe.get("skip_dry_tiles")),
+        )
         level3: list[dict[str, Any]] = []
         for hname, ts in harbour_tiles.items():
             self.log(f"  harbour patch {hname}")
@@ -3034,28 +2926,7 @@ class Build:
                 taken=taken,
                 fill_level=fill_level,
                 kept_fill=kept_fill,
-                keep=fine,
             )
-        if recipe.get("coarse_of_harbours"):
-            out["coarse_of_harbours"] = True
-            fine += harbours_elsewhere(region)
-        else:
-            fine = []
-        out["tiles"]["2"] = self._build_level(
-            2,
-            tiles2,
-            g_emod,
-            g_emod_max,
-            g_gebco,
-            patches,
-            True,
-            region,
-            taken=taken,
-            fill_level=fill_level,
-            kept_fill=kept_fill,
-            skip_dry=bool(recipe.get("skip_dry_tiles")),
-            fine=fine,
-        )
         # a tile two harbours of the region share is written by both, the last one's standing:
         # each lists it as it is on the disk
         out["tiles"]["3"] = [
@@ -3097,8 +2968,6 @@ class Build:
         fill_level: Grid | None = None,
         kept_fill: list[tuple[dict[str, float], Grid]] | None = None,
         skip_dry: bool = False,
-        fine: list[tuple[int, int, np.ndarray]] | None = None,
-        keep: list[tuple[int, int, np.ndarray]] | None = None,
     ) -> list[dict[str, Any]]:
         """The tiles of one level over the region or a harbour patch: EMODnet sampled,
         GEBCO under it where EMODnet is unknown, the overrides written, the distance
@@ -3107,8 +2976,7 @@ class Build:
         another region's: the seam) is computed with the block and is not written,
         listed or drawn in the coast. With `skip_dry` (the recipe's `skip_dry_tiles`), a
         tile all of whose cells stand above the datum is computed and not written or
-        listed either (package 39d). `fine` holds the harbours' blocks a level-2 cell takes its
-        ground from (`coarse_of_fine`); `keep` is given this block's, for that."""
+        listed either (package 39d)."""
         cell_sec = LEVELS[level]["cell_sec"]
         unit_m = LEVELS[level]["unit_m"]
         souths = sorted({s for s, _ in tiles})
@@ -3142,12 +3010,6 @@ class Build:
             self._sweep_fill(unknown, under, lats, lons)
         shoal = g_emod_max.sample(lats, lons)
         elev, written = apply_patches(elev, lats, lons, patches, self.log)
-        if fine:
-            # before the ways: a river narrower than half a coarse cell is the most of none, and
-            # is cut through the harbours' ground as it is at every level
-            elev, took = coarse_of_fine(elev, south0, west0, fine)
-            written = written | took
-            self.log(f"    {int(took.sum()):,} cells take the harbours' ground under them")
         elev, written = apply_ways(
             elev, lats, lons, load_ways(region), load_beds(region), written, self.log
         )
@@ -3155,12 +3017,6 @@ class Build:
             # the marks' ground (package 147, 2b-i), after the patches: it trims them
             elev, written = apply_ground(
                 load_ground(region), elev, lats, lons, written, self.log, level
-            )
-        if keep is not None:
-            # as the tiles hold it, so that a patch read back from them gives the same
-            unit = float(np.float32(unit_m))
-            keep.append(
-                (south0, west0, np.where(np.isnan(elev), np.nan, to_int16(elev, unit) * unit))
             )
         shoal = np.where(written, elev, shoal)
         land = (elev > 0.0) & ~np.isnan(elev)
