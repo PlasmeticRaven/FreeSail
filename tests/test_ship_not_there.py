@@ -1144,9 +1144,54 @@ def test_truth_7_998_where_no_name_tells_a_seat_is_left_empty_and_said(to, tmp_p
         assert _held_aboard_others(got) == [], n
         assert not got.agents["officer of the watch"].agent.released
         assert "Aboard the X." not in json.dumps(got.save()["hulls"])
+        (part,) = [b for b in got.save()["left_out"] if b["agents"]]  # his part is kept
+        assert "Aboard the X." in json.dumps(part["agent_journals"]["officer of the watch"])
         got.run(5)
         got, report = _loaded(_by_acts(json.loads(json.dumps(got.save()))), tmp_path, f"{n}.json")
         assert not any("could not be placed" in ln for ln in report.words), report.words
+
+
+@pytest.mark.parametrize("to", [150, 200, 260])
+def test_truth_7_998_a_seat_that_was_rightly_held_at_that_tick_is_not_emptied(to, tmp_path):
+    """The journals' reader's: the X's watch held from 61, and she goes at 300. An early order is
+    another's, so that the log parts; and the game is loaded to a tick at which she was there."""
+    w = hove_to_world()
+    _seated(w, officer(EVERY, world=w), call("journal", note="At home."))
+    _made(w, (0, "X"))
+    w.submit("say all well")
+    x = w.vessels.find("X").crew
+    _seated(x, officer(EVERY, world=x), call("journal", note="Aboard the X."))
+    w.run(239)
+    x.vessel.done = True
+    w.run(61)
+    d = _by_acts(json.loads(json.dumps(w.save())))
+    assert [(g["name"], g["gone"] >= 300) for g in d["ships_gone"]] == [("X", True)]
+    early = next(e for e in d["inputs"] if e.get("order") == "say all well")
+    early["order"] = "say another thing"
+    got, report = _loaded(d, tmp_path, until_tick=to)
+    assert any("parted" in ln for ln in report.words), report.words
+    assert _held_aboard_others(got) == ["officer of the watch of the X"]
+    assert not any("left empty" in ln for ln in report.words), report.words
+    (hers,) = [b for b in got.save()["hulls"] if b["id"] == "ship-1"]
+    assert "Aboard the X." in json.dumps(hers["agent_journals"])
+
+
+def test_truth_7_998_a_seat_left_empty_is_said_by_her_name_where_the_save_has_it(tmp_path):
+    """The X done with by hand, so that the replay keeps her at sea to the end."""
+    w = hove_to_world()
+    _seated(w, officer(EVERY, world=w), call("journal", note="At home."))
+    _made(w, (0, "X"))
+    x = w.vessels.find("X").crew
+    _seated(x, officer(EVERY, world=x), call("journal", note="Aboard the X."))
+    w.run(70)
+    _done_with(w, "X")
+    got, report = _loaded(_by_acts(json.loads(json.dumps(w.save()))), tmp_path)
+    (said,) = [ln for ln in report.words if "left empty" in ln]
+    assert said.endswith(
+        "the officer of the watch's station of the X is left empty: she was gone by the time of "
+        "the save."
+    )
+    assert _held_aboard_others(got) == []
 
 
 @WRITTEN

@@ -221,11 +221,11 @@ def end(world: Any, data: dict[str, Any], by_acts: bool) -> None:
         world.__dict__.pop(key, None)
     left = world.__dict__.pop(LEFT, None) or {}
     here = {s for s, (n, _i) in left.items() if n == math.inf}
-    for ship, station in _not_to_be_held(world, data, until) if by_acts else ():
+    emptied = _not_to_be_held(world, data, until) if by_acts else []
+    for ship, station, _seat, _notes in emptied:
         here.add(ship)
-        world.__dict__.setdefault("replay_partings", []).append(
-            {"tick": until, "why": UNPLACED, "station": station, "ship": ship, "sure": False}
-        )
+        noted = {"tick": until, "why": UNPLACED, "station": station, "ship": ship, "sure": False}
+        world.__dict__.setdefault("replay_partings", []).append(noted)
     record = world.station_acts
     if left and not by_acts and record is not None:
         # (a replay by the acts has put each in the record as it passed it over)
@@ -243,6 +243,12 @@ def end(world: Any, data: dict[str, Any], by_acts: bool) -> None:
         for b in data.get("left_out") or []
     ]
     kept += [{**_block(data, s, until), "acts": acts, "inputs": inputs} for s in sorted(here)]
+    for ship, station, seat, notes in emptied:
+        # the part of a seat left empty is kept as a missing ship's is, its journal above all
+        block = next(b for b in reversed(kept) if b["id"] == ship)
+        block["agents"].append(seat)
+        if notes is not None:
+            block["agent_journals"][station] = notes
     world.left_out = kept or None
     world.leavings_kept = _leavings_not_there(world, data, until) or None
 
@@ -337,12 +343,16 @@ def _key_of(leaving: dict[str, Any]) -> Key:
     return _key(Leaving(**leaving))
 
 
-def _not_to_be_held(world: Any, data: dict[str, Any], until: int) -> list[tuple[str, str]]:
+def _not_to_be_held(
+    world: Any, data: dict[str, Any], until: int
+) -> list[tuple[str, str, dict[str, Any], Any]]:
     """The stations of ships the save has not at its end, held in the replay all the same, let
-    go: (her number, the station). The save has a part for every ship with a station held; one
-    who has not was done with in play, and nobody was at her watch. Another ship has her number
-    here, or she outlived the play. A load to an earlier tick, which the save's end does not
-    speak for, lets them go where the log has parted by then."""
+    go: (her number, the station, its part of a save, its journal). The save has a part for
+    every ship with a station held; one who has not was done with in play, and nobody was at her
+    watch. Another ship has her number here, or she outlived the play. A load to an earlier
+    tick, which the save's end does not speak for, lets them go where the log has parted by
+    then; but not aboard a ship the save has written down by her name as gone later than that,
+    who is herself and there as in play."""
     from freesail.core.replay import log_parting
 
     first, end = world.first_hull, int(data["end_tick"])
@@ -353,13 +363,19 @@ def _not_to_be_held(world: Any, data: dict[str, Any], until: int) -> list[tuple[
     for ship, hull in world.hulls.items():
         if hull is first or ship in known or ship.startswith(f"{first.id}:"):
             continue
+        if any(
+            (str(g["id"]), g["name"]) == (ship, _name(hull)) and int(g["gone"]) > until
+            for g in data.get("ships_gone") or []
+        ):
+            continue
         for name, h in list((hull.__dict__.get("agents") or {}).items()):
             if h.agent.released or h._home is not None:  # (a visitor is his own ship's)
                 continue
+            seat = h.save()
             h._release("the save has not her ship")
             del hull.agents[name]
-            (hull.__dict__.get("agent_journals") or {}).pop(name, None)
-            out.append((ship, name))
+            notes = (hull.__dict__.get("agent_journals") or {}).pop(name, None)
+            out.append((ship, name, seat, notes.save() if notes is not None else None))
     return out
 
 

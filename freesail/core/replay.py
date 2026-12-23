@@ -2148,10 +2148,14 @@ def _parting_words(
         ]
     for f in [f for f in noted if f["why"] == left_out.UNPLACED]:
         noted.remove(f)  # no parting of itself: what is said of the game handed over
+        name = left_out.names_now(data).get(str(f["ship"]), "")
         f["why"] = (
-            f"the {f['station']}'s station of a ship the save has no name for could not be placed, "
-            "and is left empty: she was gone by the time of the save, and what was done aboard her "
-            "may have been done aboard another in the replay"
+            f"the {f['station']}'s station of {_the(name)} is left empty: she was gone by the time "
+            "of the save"
+            if name
+            else f"the {f['station']}'s station of a ship the save has no name for could not be "
+            "placed, and is left empty: she was gone by the time of the save, and what was done "
+            "aboard her may have been done aboard another in the replay"
         )
         gone.append(f)
     for f in [f for f in noted if f["why"] == left_out.NOT_THERE]:

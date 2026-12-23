@@ -162,6 +162,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_ship_not_there.py::test_truth_7_998_a_no_kept_on_the_game_is_kept_where_the_replay_"
         "has_the_ship",
         "test_ship_not_there.py::test_the_games_first_ship_is_herself_whatever_a_build_calls_her",
+        "test_ship_not_there.py::test_truth_7_998_a_seat_left_empty_is_said_by_her_name_where_the_"
+        "save_has_it",
         *(
             f"test_ship_not_there.py::test_truth_7_998_{t}[{w}]"
             for t in (
@@ -169,6 +171,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "an_officer_of_a_ship_gone_before_the_save_is_put_aboard_no_other",
             )
             for w in ("written down", "as before")
+        ),
+        *(
+            "test_ship_not_there.py::test_truth_7_998_a_seat_that_was_rightly_held_at_that_tick_is_"
+            f"not_emptied[{to}]"
+            for to in (150, 200, 260)
         ),
         *(
             "test_ship_not_there.py::test_truth_7_998_where_no_name_tells_a_seat_is_left_empty_"
