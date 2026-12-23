@@ -1,10 +1,8 @@
 # The reader's sixteenth verdict: the officer of the watch's leave, the stations' side (4ac9d4d1)
 
-**DRAFT. The planted faults and two test runs are still going; their counts come with the next commit.**
-
 Read and run on the stage 4bbab65d (tree 32bc9c80), beside the trunk e4f77855 and the gate a945f8c2. OBSERVED unless I say READ or INFERRED. No real agent program was started.
 
-**PASS WITH FINDINGS: one must, one should, four mays.**
+**PASS WITH FINDINGS: one must, one should, five mays.**
 
 The rule holds through the page, the console and the captain's tools; through a save made on this build and loaded by either road, and saved again. **But leave the captain gave one officer now passes to the next one to take the station.** On the trunk a named leave lapsed there, and the log still says it did.
 
@@ -25,7 +23,7 @@ This breaks three things the game says: the officer's brief and the primer ("unt
 Cause (READ): three places clear `grants`, `allowances` and `general` when a station is left or taken again, and none clears the new `leaves`, `ordered`, `heard_upto` and `bidden`. They are `harness.py:4359`, `harness.py:5184` and `seat.py:437`.
 
 Least mend: clear those four in the same three places, and `told` with them. I tried that in a copy: the new officer may do nothing in all three cases (told, named, general). Two things to add with it:
-- **A test.** None of the tests I have read catches this; the full runs are still going.
+- **A test.** No test catches this fault: with it in place 456 tests pass, and with my trial mend the 44 tests of leave, grants and stand-downs pass too.
 - **The log's line.** "What the captain's word allowed lapsed with it" lists named leaves only (`harness.py:5181`). A thing told lapses unsaid; it should be named too.
 
 ## SHOULD
@@ -49,7 +47,8 @@ Least mend: when an old checkpoint is loaded, let a told "do not" or "belay" end
 1. **The general authority without the deck.** The refusal tells the officer to get the deck or a named leave. It does not say that he already has the general authority and that it waits only for the deck. The reading does say so.
 2. **A consort's officer** is told two things in one breath: "the captain gives it with 'you have the deck' …; but her captain here goes by his own orders, and answers no question". Only the second is of use to him.
 3. **A player who is captain** and answers by "tell the officer Yes." is not told that a bare yes is no leave. That note comes only by the `answer` tool.
-4. **The page's list** says "may set (the royals)" in one place and "may set the royals" in another.
+4. **The words of a leave** read "may set (the royals)" in one place and "may set the royals" in another.
+5. **The fourth plant below** wants a test.
 
 ## What you asked
 
@@ -69,15 +68,27 @@ Least mend: when an old checkpoint is loaded, let a told "do not" or "belay" end
 
 ## Planted faults, in copies
 
-Still running; not yet in.
+Four planted, three caught.
+
+| planted | |
+|---|---|
+| a leave taken back by "do not" leaves the named grant standing | caught |
+| another station's word counted as the captain's | caught |
+| a consort's officer told to ask a captain who answers nobody | caught |
+| an old save's named leaves dropped at loading (`reports.py:963`) | **not caught**, by the knowledge, officer and checkpoint tests |
+
+The last one is a may: a test that loads a record with `grants` set and `leaves` None would hold it. S1's mend will want one anyway.
 
 ## Tests run on the stage
 
-Still running; not yet in.
+- `test_officer`, `test_checkpoint`, `test_mcp_server`, `test_agent_api`, `test_token_doors`: 297 passed.
+- `test_knowledge`, `test_captain`, `test_between_hulls`, `test_consent`: 159 passed.
+- `test_the_filters_cost_measured_with_three_stations_seated` failed once, in an earlier partial run while five test workers shared four cores (261 against 381 ticks a second, where 0.7 is asked). It passed in the full run above, and again by itself (384 against 462). I count it as the crowded machine.
+- No other test failed. In these files, no test that holds a digest broke.
 
 ## Not checked
 
 - The reading of sentences itself: the other reader has it. I report only what fell out of the saves.
 - The real API service and the real command-line program. For them I used the captain's tools they call, with scripted replies.
 - The digest for games other than mine; the full truths.
-- My trial mend of M1 against the whole suite.
+- My trial mend of M1 against the whole suite: only the 44 tests named above.
