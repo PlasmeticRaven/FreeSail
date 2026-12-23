@@ -1581,6 +1581,11 @@ NO_SETTINGS_FILE = Path(__file__).resolve() / "no settings file" / "settings.yam
 # default would else look for in the person's own place (`settings.desktop_config_path`)
 DESKTOP_CONFIG = "FREESAIL_DESKTOP_CONFIG"
 NO_DESKTOP_CONFIG = NO_SETTINGS_FILE.with_name("claude_desktop_config.json")
+# And for the folder in which the API door's client library looks for a profile of the
+# person's own when it is built (its own variable for that folder): a folder that is
+# not there, so that no test opens the library's files in the person's configuration
+LIBRARYS_FOLDER = "ANTHROPIC_CONFIG_DIR"
+NO_LIBRARYS_FOLDER = NO_SETTINGS_FILE.with_name("the library's folder")
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -1594,6 +1599,7 @@ def pytest_configure(config: pytest.Config) -> None:
     # file names it itself.
     os.environ[MACHINES_SETTINGS] = str(NO_SETTINGS_FILE)
     os.environ[DESKTOP_CONFIG] = str(NO_DESKTOP_CONFIG)
+    os.environ[LIBRARYS_FOLDER] = str(NO_LIBRARYS_FOLDER)
     config.stash[_LEFT_OUT] = 0
     # The units go to the workers in the order this file gives them (dearest first, under
     # `-n`): xdist's own reordering, by the number of tests in a unit, is turned off.

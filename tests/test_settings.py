@@ -582,6 +582,9 @@ def test_a_settings_path_with_a_variable_the_terminal_did_not_fill_in_is_said_as
 # which is at collection, before any test or fixture of the run
 SETTINGS_NAMED_AT_COLLECTION = os.environ.get("FREESAIL_SETTINGS")
 DESKTOP_NAMED_AT_COLLECTION = os.environ.get("FREESAIL_DESKTOP_CONFIG")
+# (the variable by which the API door's client library is told its folder of profiles)
+LIBRARYS_FOLDER = "ANTHROPIC_CONFIG_DIR"
+LIBRARYS_FOLDER_AT_COLLECTION = os.environ.get(LIBRARYS_FOLDER)
 
 
 def test_no_test_runs_under_a_settings_file_of_the_machines():
@@ -619,6 +622,11 @@ def test_no_test_runs_under_a_settings_file_of_the_machines():
         environ={k: v for k, v in os.environ.items() if k != "FREESAIL_DESKTOP_CONFIG"}
     )
     assert theirs != desktop and tests not in theirs.parents
+    # and of the folder the API door's client library reads a person's profile from:
+    # the library's own variable names one beside those files, which is not there
+    folder = os.environ.get(LIBRARYS_FOLDER)
+    assert folder and folder == LIBRARYS_FOLDER_AT_COLLECTION
+    assert Path(folder).parent == path.parent and not Path(folder).exists()
 
 
 def test_a_variable_names_the_desktop_clients_file_where_the_settings_name_none(tmp_path):
@@ -642,7 +650,12 @@ def inner_environment(profile: Path) -> dict[str, str]:
     one is started."""
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "FREESAIL_"))}
     desktop = profile.with_name("claude_desktop_config.json")
-    return {**env, "FREESAIL_SETTINGS": str(profile), "FREESAIL_DESKTOP_CONFIG": str(desktop)}
+    theirs = {
+        "FREESAIL_SETTINGS": str(profile),
+        "FREESAIL_DESKTOP_CONFIG": str(desktop),
+        LIBRARYS_FOLDER: str(profile.with_name("the machine's own profiles")),
+    }
+    return {**env, **theirs}
 
 
 def test_the_inner_runs_environment_holds_nothing_of_this_runs_own(tmp_path, monkeypatch):
@@ -664,6 +677,7 @@ def test_the_inner_runs_environment_holds_nothing_of_this_runs_own(tmp_path, mon
     ours = sorted(k for k in env if k.startswith("FREESAIL_"))
     assert ours == ["FREESAIL_DESKTOP_CONFIG", "FREESAIL_SETTINGS"]
     assert env["FREESAIL_DESKTOP_CONFIG"] == str(tmp_path / "claude_desktop_config.json")
+    assert env[LIBRARYS_FOLDER] == str(tmp_path / "the machine's own profiles")
     assert env["FREESAIL_SETTINGS"] == str(tmp_path / "settings.yaml")
     assert env["PATH"] == os.environ["PATH"]  # the machine's own is kept
 
