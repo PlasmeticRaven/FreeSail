@@ -163,6 +163,7 @@
     <form class="form-grid" id="t-codex-form">
       <label>Station outside the table <input id="t-codex-station" type="text" required></label>
       <label>On another ship <input id="t-codex-ship" type="text" placeholder="ship name or ID"></label>
+      <label>Reasoning effort for this session <input id="t-codex-effort" type="text" placeholder="as in Settings"></label>
       <div class="form-actions wide">
         <button id="btn-door-codex" type="submit" disabled>start Codex through MCP</button>
         <button id="btn-codex-settings" type="button">Codex settings</button>
@@ -177,6 +178,7 @@
     <form class="form-grid" id="t-claude-form">
       <label>Station outside the table <input id="t-claude-station" type="text" required></label>
       <label>On another ship <input id="t-claude-ship" type="text" placeholder="ship name or ID"></label>
+      <label>Reasoning effort for this session <input id="t-claude-effort" type="text" placeholder="as in Settings"></label>
       <div class="form-actions wide">
         <button id="btn-door-claude" type="submit" disabled>start Claude Code through MCP</button>
         <button id="btn-claude-settings" type="button">Claude Code settings</button>
@@ -441,11 +443,13 @@
       </fieldset>
       <fieldset class="wide" id="st-codex"><legend>Codex through MCP</legend>
         <label>Model ID <input data-set="doors.codex.model" type="text" placeholder="exactly as Codex knows it"></label>
+        <label>Reasoning effort <input data-set="doors.codex.effort" type="text" placeholder="medium"></label>
         <label class="wide">Codex executable <input data-set="doors.codex.executable" type="text" placeholder="optional full path to codex.exe or codex"></label>
         <p class="note wide">Sign in to the Codex CLI with ChatGPT. If the executable field is blank, the harbour looks for Codex on its PATH. The launch environment can override this path.</p>
       </fieldset>
       <fieldset class="wide" id="st-claude"><legend>Claude Code through MCP</legend>
         <label>Model's exact name <input data-set="doors.claude.model" type="text" placeholder="exactly as the program reports it"></label>
+        <label>Reasoning effort <input data-set="doors.claude.effort" type="text" placeholder="medium"></label>
         <label class="wide">Claude Code executable <input data-set="doors.claude.executable" type="text" placeholder="optional full path to the program"></label>
         <p class="note wide">For your own play, on your own subscription: sign the Claude Code program in yourself, in a terminal; the harbour handles no key and no sign-in. It starts your own program for one station and admits the session only when the program's own first report shows no tools but the game's (and the program's own way to end the conversation), no key, and no add-ons but the program's own built-in parts. This project has not run the program: watch your first session's pane.</p>
       </fieldset>

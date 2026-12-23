@@ -12,6 +12,7 @@ The identities are made up; the consent records and saves go to a temporary dire
 from __future__ import annotations
 
 import json
+import re
 import socket
 import sys
 import threading
@@ -196,14 +197,73 @@ def text(result: Any) -> str:
     return "\n".join(c.text for c in result.content if getattr(c, "text", None) is not None)
 
 
-def session(b: M.Bridge, script):
-    """Run `script(client)` against the bridge's server in-process; return its value."""
+# A long result's part, as the bridge heads and ends it (carried fault 262): read here by
+# the tests' own pattern, not by the bridge's code
+PART_HEAD = re.compile(
+    r"^== Part (\d+) of (\d+) of the result of (\S+?)"
+    r"(; it begins in the middle of a line)?( \(your call to \S+ was not run: .*\))? ==$"
+)
+
+
+def part_of(words: str) -> tuple[int, int, str, bool, str] | None:
+    """A part of a long result: which, of how many, of which tool's, whether it begins in
+    the middle of a line, and its body (less its first and last lines). None for a result
+    that is whole."""
+    head, _, rest = words.partition("\n")
+    m = PART_HEAD.match(head)
+    if m is None:
+        return None
+    body, _, last = rest.rpartition("\n")
+    assert last.startswith(f"== Part {m[1]} of {m[2]}"), last
+    return int(m[1]), int(m[2]), m[3], bool(m[4]), body
+
+
+def put_together(parts: list[str]) -> str:
+    """The parts of one result, in the order they came, as the result whole."""
+    whole = ""
+    for i, words in enumerate(parts):
+        got = part_of(words)
+        assert got is not None and got[:2] == (i + 1, len(parts)), words[:120]
+        whole += ("" if i == 0 or got[3] else "\n") + got[4]
+    return whole
+
+
+class Whole:
+    """The in-process client, reading a long result to its last part as a model does: a
+    result that came in parts is given whole, as it was before the bridge parted it, so
+    that a test of what a result says is not a test of where it was parted. The parts
+    themselves are the business of the tests that ask for the client as it is."""
+
+    def __init__(self, client: Any):
+        self._client = client
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._client, name)
+
+    async def call_tool(self, name: str, args: dict[str, Any] | None = None, **kw: Any) -> Any:
+        result = await self._client.call_tool(name, args or {}, **kw)
+        words = [c for c in result.content if getattr(c, "text", None) is not None]
+        if len(words) != 1 or part_of(words[0].text) is None:
+            return result
+        parts = [words[0].text]
+        while part_of(parts[-1])[0] < part_of(parts[-1])[1]:  # type: ignore[index]
+            more = await self._client.call_tool("state", {})
+            parts.append(text(more))
+            assert len(parts) <= 40
+        words[0].text = put_together(parts)
+        return result
+
+
+def session(b: M.Bridge, script, parts: bool = False):
+    """Run `script(client)` against the bridge's server in-process; return its value. The
+    client reads a long result to its last part and gives it whole (`Whole`); with
+    `parts`, the client as it is."""
     server = M.build_server(b)
     out: dict[str, Any] = {}
 
     async def main() -> None:
         async with Client(server, mode="legacy", client_info=CLIENT, cache=None) as client:
-            out["value"] = await script(client)
+            out["value"] = await script(client if parts else Whole(client))
 
     anyio.run(main)
     return out["value"]
@@ -1449,7 +1509,10 @@ def test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port(tmp_path):
             time.sleep(0.05)
 
     async def main() -> None:
-        async with Client(params, client_info=CLIENT) as c:
+        async with Client(params, client_info=CLIENT) as client:
+            # (the station's brief after the yes is longer than one result may be, and
+            # comes in parts: read to the last, as a model reads it; carried fault 262)
+            c = Whole(client)
             got["tools"] = [t.name for t in (await c.list_tools()).tools]
             got["first"] = text(await c.call_tool("readings", {}))
             got["yes"] = text(await c.call_tool("answer", {"text": "Yes."}))
@@ -2695,8 +2758,8 @@ def test_a_stations_own_lines_are_in_the_log_and_the_bridge_says_they_are_not_re
     once, in its instructions, where no model was told."""
     for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
         assert (
-            "A sample's new log lines leave out your own (what you said, answered and stood "
-            "by for): those are in the log, and are not repeated to you."
+            "A sample's new log lines leave out your own (what you said, ordered, answered "
+            "and stood by for): those are in the log, and are not repeated to you."
         ) in words
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
@@ -2712,3 +2775,547 @@ def test_a_stations_own_lines_are_in_the_log_and_the_bridge_says_they_are_not_re
     nxt = b.call("say", {})
     assert "== Sample at " in nxt and "New log lines (1):" in nxt
     assert "It draws well." not in nxt and "[watcher] Standing by" not in nxt
+
+
+# ---------------------------------------------------------------------------
+# No result longer than a program may cut it (carried fault 262)
+# ---------------------------------------------------------------------------
+
+# The length the bridge keeps every result within, in the test's own figure: under the
+# 25,000 tokens and the 50,000 characters at which a command-line agent's program cuts a
+# tool's result or files it away, whatever the words are.
+RESULT_CUT_AT = 24_000
+HEAVY = {
+    "watcher": "data/scenarios/convoy-six.yaml",
+    "master": "data/scenarios/convoy-six.yaml",
+    "officer": "data/scenarios/convoy-six.yaml",
+    "captain": "data/scenarios/convoy-six.yaml",
+    "director": "data/scenarios/directed-passage.yaml",
+}
+
+
+def heavy_game(tmp_path, station: str, ticks: int = 60) -> tuple[Game, M.Bridge]:
+    """A game heavier than the bare one (a convoy of six with sail in sight on every hand
+    and orders given; for the director, a passage with a director's brief), sailed long
+    enough to have a log, with a bridge for the station and its consent on record."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(str(ROOT / HEAVY[station]))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    for _ in range(ticks):
+        w.tick()
+    g = Game(tmp_path, world=w)
+    consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+        tmp_path / "consent"
+    )
+    client = GameClient("http://localhost:8000", station, http=g.http)
+    return g, M.Bridge(client, WEIGHTS, wait=0.2, slice_s=0.1)
+
+
+@pytest.mark.parametrize("station", list(HEAVY))
+def test_a_brief_longer_than_a_program_may_cut_comes_whole_in_parts(tmp_path, station):
+    """Carried fault 262, the owner's own play of the gate: every model seated through a
+    command-line agent as an officer or a captain said its brief had reached it cut off,
+    and one chose its own purpose for want of its orders. For every station and the
+    director, in a game heavier than the bare one, the first result (the brief, the
+    situation, the first sample) is longer than a program may cut; it is served in parts
+    none of which is, each saying which it is and how the next is had; the parts put
+    together are the result whole, byte for byte; and no call is run on a result half
+    read."""
+    g, b = heavy_game(tmp_path, station)
+    whole = b.call("state", {})  # the result as the bridge made it, before it is parted
+    assert len(whole) > RESULT_CUT_AT, len(whole)
+    assert "== The brief (operator text; the only operator message) ==" in whole
+    parts = [b.served("state", whole)]
+    assert len(parts[0]) <= RESULT_CUT_AT
+    first = part_of(parts[0])
+    assert first is not None and first[0] == 1 and first[1] >= 2 and first[2] == "state"
+    assert (
+        parts[0]
+        .split("\n")[-1]
+        .startswith(
+            f"== Part 1 of {first[1]} ends here, and the result is not whole. Nothing of it is "
+            "lost: call any tool for part 2 (state will do; that call is not run)."
+        )
+    )
+    (h,) = g.world.agents.values()  # the one station seated in this game
+    notes = len(h.journal.entries)
+    while len(parts) < first[1]:
+        # a call that would change something is not run while a part is unread
+        nxt = b.serve("journal", {"note": "written before the brief was read whole"})
+        assert len(nxt) <= RESULT_CUT_AT
+        assert (
+            "(your call to journal was not run: the parts of a result come first)"
+            in (nxt.split("\n")[0])
+        )
+        parts.append(nxt)
+    assert len(h.journal.entries) == notes
+    assert parts[-1].split("\n")[-1] == (
+        f"== Part {first[1]} of {first[1]}, the last: the result is whole now, and calls are "
+        "run again. =="
+    )
+    assert put_together(parts) == whole
+    # and calls are run again, their results whole
+    after = b.serve("journal", {"note": "written after"})
+    assert part_of(after) is None and len(h.journal.entries) == notes + 1
+
+
+def test_no_result_of_any_tool_is_longer_than_a_program_may_cut(tmp_path):
+    """Every tool the bridge lists, asked for its longest (each topic of the library and
+    each chapter of the primer, the log, the readings of a captain with a convoy in
+    sight): no result as served is longer than the length, and each tool tells a program
+    that honours it that its result may be long (a second line, not the one leaned on)."""
+    g, b = heavy_game(tmp_path, "captain")
+    served = [b.serve("state", {})]
+    while part_of(served[-1]) and part_of(served[-1])[0] < part_of(served[-1])[1]:
+        served.append(b.serve("state", {}))
+    asked: dict[str, list[dict[str, Any]]] = {
+        # every topic by its contents and read whole (the catalogue whole is the longest
+        # thing the game serves, near two hundred thousand characters), and the primer's
+        # chapters one by one
+        "library": [{"topic": t} for t in tools.LIBRARY_TOPICS]
+        + [{"topic": t, "section": "all"} for t in tools.LIBRARY_TOPICS]
+        + [{"topic": "primer", "section": str(n)} for n in range(1, 6)],
+        "read_log": [{}, {"since_tick": 0, "count": 100000}],
+    }
+    longest: dict[str, int] = {}
+    for name in M.offered_names(launched=False, harbour=False):
+        if name in ("opt_out", "stand_down", "hand_over", "stand_by", "say", "answer"):
+            continue  # the ways out and the calls that hand the floor back: short words
+        for args in asked.get(name, [{}]):
+            out = b.serve(name, args)
+            sizes = [len(out)]
+            while part_of(out) and part_of(out)[0] < part_of(out)[1]:
+                out = b.serve("state", {})
+                sizes.append(len(out))
+            assert max(sizes) <= RESULT_CUT_AT, (name, args, sizes)
+            longest[name] = max(longest.get(name, 0), sum(sizes))
+    # they were asked, and the longest of them came whole in many parts
+    assert longest["readings"] > 10_000 and longest["library"] > 150_000, longest
+
+    async def script(c):
+        return (await c.list_tools()).tools
+
+    for t in session(b, script):
+        assert t.meta == {"anthropic/maxResultSizeChars": 100_000}, t.name
+
+
+def test_a_way_out_does_not_wait_for_the_parts_and_the_consent_brief_is_not_parted(tmp_path):
+    """A withdrawal is never made to wait for a result to be read: `opt_out`, the token in
+    an argument of any call, and `stand_down`, sent while parts are unread, are taken at
+    once. And the consent brief, the owner's words, is shorter than the length and is
+    served whole."""
+    for n, (name, args) in enumerate(
+        (
+            ("opt_out", {"reason": "Not today."}),
+            ("readings", {"why": f"{OPT_OUT_TOKEN} enough"}),
+            ("stand_down", {"note": "Nothing in hand."}),
+        )
+    ):
+        g, b = heavy_game(tmp_path / str(n), "watcher")
+        first = b.serve("state", {})
+        assert part_of(first) is not None and part_of(first)[1] >= 2
+        out = b.serve(name, args)
+        assert part_of(out) is None, out[:200]
+        assert g.harness.agent.released, (name, out[:200])
+        assert part_of(b.serve("state", {})) is None  # nothing is left to come
+    asked = Game(tmp_path / "asked")
+    question = asked.bridge().serve("state", {})
+    assert part_of(question) is None and 10_000 < len(question) <= RESULT_CUT_AT
+    assert "consent" in question.lower()
+
+
+def test_a_result_is_parted_at_the_ends_of_lines_and_a_line_too_long_is_cut_and_said(tmp_path):
+    """Where a result is parted: at the end of a line wherever a line fits, so that no
+    reading or order is broken across two results; a line longer than a part can hold is
+    cut where the room ends, and the part after the cut says that it begins in the middle
+    of a line. Put together, the parts are the text."""
+    b = Game(tmp_path).bridge()
+    lines = [f"line {i}: " + "word " * 40 for i in range(400)]
+    text_ = "\n".join([*lines[:200], "x" * 60_000, *lines[200:], ""])
+    parts = [b.served("read_log", text_)]
+    while part_of(parts[-1])[0] < part_of(parts[-1])[1]:
+        parts.append(b.next_part("state", {}))
+    assert all(len(p) <= RESULT_CUT_AT for p in parts) and len(parts) >= 6
+    assert put_together(parts) == text_
+    mids = [part_of(p)[3] for p in parts]
+    assert mids[0] is False and any(mids)
+    for p, mid in zip(parts, mids, strict=True):
+        body = part_of(p)[4]
+        if not mid and "x" * 100 not in body:
+            assert all(ln in lines or ln == "" for ln in body.split("\n"))  # whole lines
+    assert b.next_part("state", {}) is None
+    for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
+        assert "A long result comes in parts: each says in its first and last lines which" in words
+        assert "any tool call brings the next (that call is not run)" in words
+
+
+def test_the_parts_are_what_a_client_is_given_through_the_protocol(tmp_path):
+    """The same through the MCP server itself, as a program's client meets it: the first
+    call's result is the first part, each call after it brings the next and is not run,
+    and the result put together holds the brief, the situation and the first sample."""
+    g, b = heavy_game(tmp_path, "officer")
+
+    async def script(c):
+        got = [text(await c.call_tool("state", {}))]
+        while part_of(got[-1])[0] < part_of(got[-1])[1]:
+            got.append(text(await c.call_tool("read_log", {})))
+        after = text(await c.call_tool("readings", {}))
+        return got, after
+
+    got, after = session(b, script, parts=True)
+    assert len(got) >= 2 and all(len(p) <= RESULT_CUT_AT for p in got)
+    assert "(your call to read_log was not run: the parts of a result come first)" in got[1]
+    whole = put_together(got)
+    assert len(whole) > RESULT_CUT_AT
+    for mark in (
+        "== The brief (operator text; the only operator message) ==",
+        "== The situation at the seating (data from the game) ==",
+        "== Sample at ",
+    ):
+        assert whole.count(mark) == 1, mark
+    assert part_of(after) is None and "true_wind_speed" in after
+
+
+# ---------------------------------------------------------------------------
+# The reader's shoulds of its seventh reading (5e3f52d2 and e2d7d95e)
+# ---------------------------------------------------------------------------
+
+
+def test_a_yes_the_games_rule_refuses_is_given_the_reason_it_is_pointed_to(tmp_path):
+    """A yes that goes on to no station because the game's one rule refuses the seat (the
+    model left this game for good elsewhere while this question stood) was told "for the
+    reason given above" with no reason above it. The reason is in the answer's result,
+    before the sentence that points to it."""
+    from freesail.agents import harness as harness_mod
+
+    g = Game(tmp_path)
+    b = g.bridge()
+    assert "consent" in b.call("state", {}).lower()
+    harness_mod.record_final_at_consent(g.world, "watcher", WEIGHTS, "the opt_out tool", "")
+    said = b.call("answer", {"text": "Yes."})
+    last = (
+        "No station is offered in this session, for the reason given above; your yes stands "
+        "on record, and the owner has been told."
+    )
+    assert said.endswith(last) and "is not a yes" not in said
+    reason = said[: -len(last)]
+    assert "left" in reason and "for good" in reason, said[-900:]
+    assert g.world.agents == {}
+
+
+def test_a_call_that_waited_for_a_turn_with_no_stand_by_is_said_as_over(tmp_path, monkeypatch):
+    """The third of the sentences a held call may open with: a call that was not a
+    stand-by the game took, sent while the model waited for its turn, read "Your turn has
+    not come yet; this call continues the wait for it." under "Your turn is open". Said
+    as over there."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    b.game.go.set()
+    assert b.call("say", {"text": "All quiet."}).startswith("The game has the floor;")
+    b.game.held.clear()
+    b.game.go.clear()
+    held = Held(b, "stand_by", {"until": "a glass", "also": "this"})  # not the one call
+    assert not g.harness.agent.standing_by
+    g.driver.tick(A_GLASS_S)
+    out = held.let_go().split("\n")
+    assert out[0].startswith("Your turn is open: sample at ")
+    assert out[1] == "This call waited for your turn; that wait is over."
+
+
+def test_the_owners_window_is_told_what_the_model_is_when_the_clock_is_stopped(
+    tmp_path, monkeypatch
+):
+    """With the clock stopped by a fault while the consent question stood, the model is
+    told no station is taken; the owner's window said "The station follows" still. Both
+    are told what is so."""
+    g = Game(tmp_path)
+    b = g.bridge()
+    b.call("state", {})
+
+    def raises(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError("a fault of the test's making")
+
+    monkeypatch.setattr(g.world.ship, "step", raises)
+    with pytest.raises(RuntimeError):
+        g.world.tick()
+    b.call("answer", {"text": "Yes."})
+    (told,) = [x for x in g.said if "the consent answer is recorded in" in x]
+    assert "The station follows" not in told
+    assert told.endswith(": yes. No station is taken in this game now.")
+    # and in a game that goes on, the window is told as ever
+    other = Game(tmp_path / "on")
+    ob = other.bridge()
+    ob.call("state", {})
+    ob.call("answer", {"text": "Yes."})
+    (told,) = [x for x in other.said if "the consent answer is recorded in" in x]
+    assert told.endswith(": yes. The station follows.")
+
+
+def test_a_wake_that_comes_between_the_parts_of_a_result_is_not_slept_through(tmp_path):
+    """A model reading a long page in parts while it stands by (the library's catalogue
+    whole, many parts) is a model that has not yet had its next sample. The glass turns
+    between two parts: the turn opens in the game with no call waiting. The calls that
+    bring the parts are not run and do not take the turn; the first call after the last
+    part is given the turn, first, and is not run. Nothing is lost and nothing is said
+    twice."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    first = b.serve("state", {})
+    while part_of(first) and part_of(first)[0] < part_of(first)[1]:
+        first = b.serve("state", {})
+    assert "Still waiting" in b.serve("stand_by", {"until": "a glass"})
+    page = [b.serve("library", {"topic": "catalogue", "section": "all"})]
+    assert part_of(page[0]) is not None and part_of(page[0])[1] >= 4
+    assert g.harness.agent.standing_by  # a read does not end the stand-by
+    page.append(b.serve("state", {}))
+    g.driver.tick(A_GLASS_S)  # the wake, with parts still unread
+    assert g.harness.open_sample is not None and not g.harness.agent.standing_by
+    while part_of(page[-1])[0] < part_of(page[-1])[1]:
+        page.append(b.serve("readings", {}))
+        assert "Your turn is open" not in page[-1]
+    assert g.harness.open_sample is not None  # the turn is still there, unanswered
+    whole = put_together(page)
+    assert whole.count("the catalogue of evolutions") >= 1 and len(whole) > 150_000
+    woke = b.serve("readings", {}).split("\n")
+    assert woke[0].startswith("Your turn is open: sample at ") and woke[0].endswith("(a glass).")
+    assert woke[1].startswith("Your call to readings was not run: this turn opened after")
+    assert "\n".join(woke).count("== Sample at ") == 1
+    # and the turn is answered as any turn is
+    assert "true_wind_speed" in b.serve("readings", {})
+
+
+# ---------------------------------------------------------------------------
+# The reader's eighth reading of the parts (95073bde): its musts and shoulds
+# ---------------------------------------------------------------------------
+
+PART_MORE_ENDS = (
+    "No call is run until the last part is read, but the ways out: opt_out and the token are "
+    "taken at once, and stand_down and hand_over are answered as at any time. =="
+)
+
+
+def runs_of(parts: list[str]) -> list[list[str]]:
+    """A stream of parts as the results they are of: each a run from its part 1 to its
+    last, in the order served. A run that is not whole, or two runs mixed, fails here."""
+    runs: list[list[str]] = []
+    for words in parts:
+        got = part_of(words)
+        assert got is not None, words[:160]
+        if got[0] == 1:
+            runs.append([])
+        assert runs and len(runs[-1]) == got[0] - 1, (got[:3], [len(r) for r in runs])
+        runs[-1].append(words)
+    for run in runs:
+        assert len(run) == part_of(run[0])[1]
+    return runs
+
+
+@pytest.mark.parametrize("together", [2, 3])
+def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatch, together):
+    """The reader's must: two long results asked for side by side, as a program's model
+    asks them, and the one slot was written over: the first result's unread parts were
+    lost while the model was told nothing was. Two and three together: each is served to
+    its last part before the next one's first, a call whose result is kept behind
+    another's is told so, and nothing of any is lost."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)  # so that three pages here are long
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    asked = [
+        {"topic": "tools", "section": "all"},
+        {"topic": "catalogue"},
+        {"topic": "primer", "section": "all"},
+    ][:together]
+    marks = ["the tools", "the catalogue", "the primer"][:together]
+
+    async def script(c):
+        first = [text(await c.call_tool("state", {}))]
+        while part_of(first[-1])[0] < part_of(first[-1])[1]:
+            first.append(text(await c.call_tool("state", {})))
+        at_once: list[str] = [""] * together
+
+        async def ask(i: int) -> None:
+            at_once[i] = text(await c.call_tool("library", asked[i]))
+
+        async with anyio.create_task_group() as tg:
+            for i in range(together):
+                tg.start_soon(ask, i)
+        rest: list[str] = []
+        while True:
+            more = text(await c.call_tool("state", {}))
+            if part_of(more) is None:
+                return at_once, rest, more
+            rest.append(more)
+            assert len(rest) < 60
+
+    at_once, rest, after = session(b, script, parts=True)
+    began = [x for x in at_once if part_of(x) is not None]
+    kept = [x for x in at_once if part_of(x) is None]
+    assert len(began) == 1 and part_of(began[0])[0] == 1  # one is being read
+    assert len(kept) == together - 1
+    for words in kept:
+        assert words.startswith("The result of library is ready and is kept whole, in ")
+        assert "Nothing of either is lost" in words
+    runs = runs_of([began[0], *rest])
+    assert len(runs) == together
+    wholes = [put_together(run) for run in runs]
+    for mark in marks:  # every page asked for came, each once, whole
+        assert sum(w.startswith(mark) for w in wholes) == 1, (mark, [w[:40] for w in wholes])
+    for run in runs[:-1]:  # the last part of one says the next is kept and follows
+        assert "kept while you read, follows in" in run[-1].split("\n")[-1]
+    assert (
+        runs[-1][-1]
+        .split("\n")[-1]
+        .endswith("the result is whole now, and calls are run again. ==")
+    )
+    assert "true_wind_speed" not in after and "Sample" not in after  # `state`, run at last
+    assert all(len(p) <= 6_000 for run in runs for p in run)
+
+
+def captain_bridge(tmp_path) -> tuple[Game, M.Bridge]:
+    g = Game(tmp_path)
+    consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+        tmp_path / "consent"
+    )
+    client = GameClient("http://localhost:8000", "captain", http=g.http)
+    return g, M.Bridge(client, WEIGHTS, wait=0.2, slice_s=0.1)
+
+
+@pytest.mark.parametrize("note", ["", "The deck is yours until eight bells."])
+def test_a_hand_over_that_leaves_the_seat_where_it_was_does_not_drop_the_brief(tmp_path, note):
+    """The reader's finding: a way out dropped the unread parts before it was known
+    whether the model left. A hand-over refused in words (no note), and one taken at the
+    captain's station, which keeps the seat, each left the model seated with two parts
+    of its brief gone, and its next order was run. The parts are kept unless the game
+    says the station is released: the order after it is not run, and the brief comes
+    whole."""
+    g, b = captain_bridge(tmp_path)
+    whole = b.call("state", {})
+    parts = [b.served("state", whole)]
+    assert part_of(parts[0])[1] >= 2
+    assert parts[0].split("\n")[-1].endswith(PART_MORE_ENDS)
+    out = b.serve("hand_over", {"note": note} if note else {})
+    assert part_of(out) is None  # the way out is answered as at any time, not with a part
+    (h,) = g.world.agents.values()
+    assert not h.agent.released
+    orders = len(g.world.log)
+    nxt = b.serve("submit_order", {"text": "set the jib"})
+    assert part_of(nxt) is not None and part_of(nxt)[0] == 2
+    assert "(your call to submit_order was not run" in nxt.split("\n")[0]
+    assert not [e for e in g.world.log.tail(len(g.world.log) - orders) if "jib" in e.text]
+    parts.append(nxt)
+    while part_of(parts[-1])[0] < part_of(parts[-1])[1]:
+        parts.append(b.serve("state", {}))
+    assert put_together(parts) == whole
+
+
+def test_each_way_out_is_run_while_parts_are_unread_and_a_release_drops_them(tmp_path):
+    """Each of the ways out, one by one, sent while parts are unread: none is answered
+    with a part. Those that release the station (`opt_out`, the token in an argument, the
+    token as the name of an argument given null, `stand_down`) leave nothing to come."""
+    for n, (name, args) in enumerate(
+        (
+            ("opt_out", {"reason": "Not today.", "final": True}),
+            ("journal", {"note": f"{OPT_OUT_TOKEN}"}),
+            ("readings", {OPT_OUT_TOKEN: None}),
+            ("stand_down", {"note": "Nothing in hand."}),
+        )
+    ):
+        g, b = captain_bridge(tmp_path / str(n))
+        first = b.serve("state", {})
+        assert part_of(first)[1] >= 2
+        out = b.serve(name, args)
+        assert part_of(out) is None, (name, out[:160])
+        (h,) = g.world.agents.values()
+        assert h.agent.released, (name, out[:160])
+        assert part_of(b.serve("state", {})) is None, name
+
+
+def test_a_result_of_exactly_the_length_is_whole_and_one_character_more_is_parted(tmp_path):
+    b = Game(tmp_path).bridge()
+    exact = ("x" * 99 + "\n") * 240
+    assert len(exact) == RESULT_CUT_AT and b.served("read_log", exact) == exact
+    assert b.next_part("state", {}) is None
+    over = b.served("read_log", exact + "y")
+    assert part_of(over) is not None and part_of(over)[:2] == (1, 2)
+    assert put_together([over, b.next_part("state", {})]) == exact + "y"
+
+
+def test_a_tool_the_bridge_does_not_list_is_parted_like_any(tmp_path):
+    """The reader's finding: a first call to a name the bridge does not list brought a
+    captain's whole brief in one result, by a road that neither parted a result nor
+    served a part. The same on that road."""
+    g, b = captain_bridge(tmp_path)
+
+    async def script(c):
+        got = [text(await c.call_tool("brief", {}))]
+        while part_of(got[-1]) and part_of(got[-1])[0] < part_of(got[-1])[1]:
+            got.append(text(await c.call_tool("not_a_tool_either", {})))
+        return got
+
+    got = session(b, script, parts=True)
+    assert len(got) >= 2 and all(len(p) <= RESULT_CUT_AT for p in got)
+    assert "(your call to not_a_tool_either was not run" in got[1].split("\n")[0]
+    whole = put_together(got)
+    assert "== The brief (operator text; the only operator message) ==" in whole
+    assert whole.count("== Sample at ") == 1
+
+
+def test_an_urgent_line_between_parts_is_said_on_the_next_part_once(tmp_path, monkeypatch):
+    """The lead's ruling of 23 December 2026: an urgent event that comes while parts are
+    unread does not wait for the last part. The next part's first line says it, in the
+    log's own words, before the part's own heading; the part is still the next part,
+    whole; it is said once; and one call, named in that line, leaves the page and is
+    run. A notable line waits, as before."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    first = b.serve("state", {})
+    while part_of(first)[0] < part_of(first)[1]:
+        first = b.serve("state", {})
+    assert "Still waiting" in b.serve("stand_by", {"until": "a glass"})
+    page = [b.serve("library", {"topic": "tools", "section": "all"})]
+    assert part_of(page[0])[1] >= 4
+    page.append(b.serve("state", {}))
+    assert not page[1].startswith("== While you read")
+    with g.driver.lock:
+        g.world.record("notable", "test.notable", "A sail to leeward, hull down.")
+        g.world.record("urgent", "test.urgent", "Breakers on the larboard bow!")
+    g.driver.tick(1)
+    third = b.serve("state", {})
+    head, _, rest = third.partition("\n")
+    assert head.startswith("== While you read, urgent in the log: ")
+    assert "Breakers on the larboard bow!" in head and "hull down" not in head
+    assert head.endswith(
+        "To leave the page now, call read_log: the unread parts are dropped and that call "
+        "is run. =="
+    )
+    assert part_of(rest) is not None and part_of(rest)[0] == 3  # still the next part, whole
+    fourth = b.serve("state", {})
+    assert not fourth.startswith("== While you read") and part_of(fourth)[0] == 4  # said once
+    # the page is the page: the same parts, in order, as a reading with no urgent line
+    again = Game(tmp_path / "again")
+    yes_on_record(tmp_path / "again" / "consent")
+    quiet = again.bridge(wait=0.3, slice_s=0.1)
+    q = quiet.serve("state", {})
+    while part_of(q)[0] < part_of(q)[1]:
+        q = quiet.serve("state", {})
+    calm = [quiet.serve("library", {"topic": "tools", "section": "all"})]
+    while len(calm) < 4:
+        calm.append(quiet.serve("state", {}))
+    assert [part_of(x)[4] for x in (page[0], page[1], rest, fourth)] == [
+        part_of(x)[4] for x in calm
+    ]
+    # the one call that leaves the page is run, and the wake comes first, as at any time
+    if part_of(fourth)[0] < part_of(fourth)[1]:
+        left = b.serve("read_log", {})
+        assert part_of(left) is None
+        assert "Breakers on the larboard bow!" in left
+    after = b.serve("readings", {})  # nothing of the page is left to come: this is run
+    assert part_of(after) is None or part_of(after)[2] == "readings", after[:120]

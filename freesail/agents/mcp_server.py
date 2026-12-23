@@ -265,8 +265,8 @@ STAND_BY_WEATHER_WORDS = f"For the stand_by tool: {tools.WEATHER_EVENT_WORDS}"
 # samples' new log lines showed neither. Both are so: a station's own lines are in the
 # log and are not repeated to it, `Harness._build_sample`).
 OWN_LINES_WORDS = (
-    "A sample's new log lines leave out your own (what you said, answered and stood by "
-    "for): those are in the log, and are not repeated to you."
+    "A sample's new log lines leave out your own (what you said, ordered, answered and "
+    "stood by for): those are in the log, and are not repeated to you."
 )
 
 
@@ -304,6 +304,103 @@ STANDING_ALREADY_WORDS = "You are standing by already, until "
 CONTINUES_WORDS = "; this call continues that wait."
 NOT_YET_WORDS = "Your turn has not come yet; this call continues the wait for it."
 WAITED_WORDS = "This call waited for your turn; that wait is over."
+
+
+# The length no result of a tool of this bridge passes (carried fault 262, the owner's own
+# play of the gate: every model seated through a command-line agent as an officer or a
+# captain said its brief had reached it cut off). A command-line agent's program does not
+# give its model a long result whole: by the documentation of the one whose model said so
+# (read for the project on 23 December 2026), a text result longer than 50,000 characters
+# is saved to a file and its name given in the result's place, which a seat with no tool
+# of the program's own cannot open; and a second limit is counted in tokens, 25,000 by
+# default. 24,000 characters is under both for words in plain letters, where no token is
+# shorter than a character (a character outside them can be several tokens: the briefs
+# hold about twenty such, the library's longest page as many, which is nothing against a
+# thousand to spare); it is above the consent brief as sent (about 20,000, which is
+# known to have arrived whole and is the owner's words, not to be parted where it need
+# not be); and it is under half of the first limit. A longer result is served in parts.
+RESULT_AT_MOST = 24_000
+# What a tool tells a program that honours it: the result may be this long (the
+# program's own allowance for a tool, declared in the tools' list; a second line, and not
+# the thing leaned on: no result is longer than `RESULT_AT_MOST` whether it is honoured
+# or not).
+RESULT_ALLOWANCE = {"anthropic/maxResultSizeChars": 100_000}
+# The room a part's first and last lines are given within `RESULT_AT_MOST`
+PART_LINES_ROOM = 1_000
+PART_HEAD = "== Part {k} of {n} of the result of {name}{how} =="
+PART_MID_LINE = "; it begins in the middle of a line"
+PART_NOT_RUN = " (your call to {name} was not run: the parts of a result come first)"
+PART_MORE = (
+    "== Part {k} of {n} ends here, and the result is not whole. Nothing of it is lost: "
+    "call any tool for part {next} (state will do; that call is not run). No call is run "
+    "until the last part is read, but the ways out: opt_out and the token are taken at "
+    "once, and stand_down and hand_over are answered as at any time. =="
+)
+PART_LAST = "== Part {n} of {n}, the last: the result is whole now, and calls are run again. =="
+# The last part of one result where another long result, asked for side by side with it,
+# is kept behind it (the door's reader, on 95073bde: the one slot was written over, and
+# the first result's unread parts were lost while the model was told nothing was)
+PART_LAST_THEN = (
+    "== Part {n} of {n}, the last: this result is whole now. The result of {then}, kept "
+    "while you read, follows in {m} parts: call any tool for its first. No call is run "
+    "until it too is read. =="
+)
+# What a call is given whose own long result is kept behind another's unread parts
+PART_KEPT = (
+    "The result of {name} is ready and is kept whole, in {m} parts: the result of {first} "
+    "is still being read ({left} of its parts to come), and its parts come first. Nothing "
+    "of either is lost: call any tool for the next part (that call is not run)."
+)
+# An urgent line that comes while parts are unread is said at the head of the next part,
+# once, in the log's own words (the lead's ruling of 23 December 2026: a false-alarm wake
+# is better than an event slept through, and a model reading a long page with the ship in
+# danger is asleep to it). The part below it is still the next part, whole. One call
+# leaves the page: `read_log`, which is then run, the unread parts dropped.
+URGENT_BETWEEN = (
+    "== While you read, urgent in the log: {lines} The part below is the next part, "
+    "whole; the turn this opened is given after the last part. To leave the page now, "
+    "call {leave}: the unread parts are dropped and that call is run. =="
+)
+LEAVE_PAGE_TOOL = "read_log"
+# The ways out, which never wait for a result's parts to be read
+WAYS_OUT_NAMES = ("opt_out", "stand_down", "hand_over")
+# Told beforehand, in the server's instructions (`{again}` is how the brief is read again)
+PARTS_WORDS = (
+    "A long result comes in parts: each says in its first and last lines which part it "
+    "is, and any tool call brings the next (that call is not run). Should a result reach "
+    "you cut short all the same, nothing is lost in the game: {again}, and readings, "
+    "read_log and read_journal give the rest again."
+)
+
+
+def in_parts(text: str, room: int) -> list[tuple[str, bool]]:
+    """`text` as pieces of at most `room` characters, in order, each with whether it
+    begins in the middle of a line. A piece ends at the end of a line wherever a line
+    fits (the line's end is not kept: the pieces of whole lines, joined by a new line,
+    are the text); a line longer than `room` is cut where the room ends, and the piece
+    after the cut is joined to it by nothing."""
+    pieces: list[tuple[str, bool]] = []
+    now: list[str] = []
+    size = 0
+    mid = False
+
+    def close(next_mid: bool) -> None:
+        nonlocal now, size, mid
+        pieces.append(("\n".join(now), mid))
+        now, size, mid = [], 0, next_mid
+
+    for line in text.split("\n"):
+        while len(line) > room:  # a line that fits in no piece: cut where the room ends
+            if now:
+                close(False)
+            pieces.append((line[:room], mid))
+            line, mid = line[room:], True
+        if now and size + 1 + len(line) > room:
+            close(False)
+        size += len(line) + (1 if now else 0)
+        now.append(line)
+    close(False)
+    return pieces
 
 
 # The first sample's readings where the situation at the seating, read just above it in
@@ -519,7 +616,9 @@ INSTRUCTIONS = (
     "of the first tool call (any tool; that call is not run), the prompt 'brief', and the "
     "resource freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} {STAND_BY_WEATHER_WORDS}"
+    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} "
+    + PARTS_WORDS.format(again="the brief is read again as the prompt 'brief'")
+    + f" {STAND_BY_WEATHER_WORDS}"
 )
 
 # The same words for a bridge the harbour started for a seat through a command-line agent
@@ -532,7 +631,9 @@ LAUNCHED_INSTRUCTIONS = (
     "tool reads it. It is also available as the prompt 'brief' and the resource "
     "freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} {STAND_BY_WEATHER_WORDS}"
+    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} "
+    + PARTS_WORDS.format(again="get_brief reads the brief again")
+    + f" {STAND_BY_WEATHER_WORDS}"
 )
 
 # What the owner may put in the chat to start a watch (the `keep_watch` prompt, which
@@ -729,6 +830,138 @@ class Bridge:
         # so that a held call about to answer lets one finish and then reads the game
         self._out = threading.Lock()
         self._outs = 0
+        # the parts of a long result not yet read (carried fault 262; `served`): the
+        # tool's name, the parts' count, and those still to come, each with whether it
+        # begins in the middle of a line
+        self._parts_lock = threading.Lock()
+        self._parts: list[tuple[str, int, list[tuple[str, bool]]]] = []
+        # the urgent lines already said at the head of a part, and whether one has been
+        # (after which `LEAVE_PAGE_TOOL` leaves the page); and whether the game has said
+        # the station is released since the parts began
+        self._urgent_told: set[tuple[str, str]] = set()
+        self._may_leave_page = False
+        self._released_seen = False
+
+    # -- a long result, in parts (carried fault 262) ------------------------------------
+
+    def _is_way_out(self, name: str, args: dict[str, Any] | None) -> bool:
+        raw = _raw_of(name, args)
+        given = {k: v for k, v in (args or {}).items() if v is not None}
+        token = opt_out_in(Reply(calls=(ToolCall(name, given),), raw=raw)) is not None
+        return name in WAYS_OUT_NAMES or token
+
+    def next_part(self, name: str, args: dict[str, Any] | None) -> str | None:
+        """The next part of a result this bridge is still serving, in place of running the
+        call: a model has not read a result until it has read its last part, and no call
+        is run on a result half read (a turn it has not seen whole, a brief without its
+        orders). None where nothing is pending. None too for a way out (`opt_out`, the
+        token in any argument, `stand_down`, `hand_over`), which is never held back by
+        the parts: it is run, and the parts are dropped only if it released the station
+        (`after_a_way_out`; a hand-over refused, or taken at a station that is kept,
+        leaves the seat where it was with its brief still to read). And None for the one
+        call that leaves a page after an urgent line has been said (`LEAVE_PAGE_TOOL`)."""
+        with self._parts_lock:
+            if not self._parts:
+                return None
+            if self._is_way_out(name, args):
+                return None
+            if self._may_leave_page and name == LEAVE_PAGE_TOOL:
+                self._parts, self._may_leave_page = [], False
+                return None
+            urgent = self._urgent_since()
+            of, n, left = self._parts[0]
+            body, mid = left.pop(0)
+            k = n - len(left)
+            then = ""
+            if not left:
+                self._parts.pop(0)
+                if self._parts:
+                    then = PART_LAST_THEN.format(
+                        n=n, then=self._parts[0][0], m=len(self._parts[0][2])
+                    )
+            how = (PART_MID_LINE if mid else "") + PART_NOT_RUN.format(name=name)
+            part = self._part(of, k, n, body, how, then)
+            if urgent and self._parts:
+                self._may_leave_page = True
+                said = URGENT_BETWEEN.format(lines=" ".join(urgent), leave=LEAVE_PAGE_TOOL)
+                part = f"{said}\n{part}"
+            if not self._parts:
+                self._may_leave_page = False
+            return part
+
+    def _urgent_since(self) -> list[str]:
+        """The urgent lines the game has logged for this station that no result and no
+        part has yet said, in the log's own words, each once. The game is asked as it is
+        before any call at a station (`_unread_turn`): what it sends is kept, unread,
+        for the result that follows the last part. Nothing where the bridge is held by
+        another call, or holds no station."""
+        if self.phase != STATION or not self.briefed:
+            return []
+        if not self.lock.acquire(blocking=False):
+            return []
+        try:
+            try:
+                self._take(self.game.turns(wait=0))
+            except GameError:
+                return []
+            lines: list[str] = []
+            for t in self._unread():
+                for e in t.content.get("log") or []:
+                    key = (str(e.get("stamp")), str(e.get("text")))
+                    if e.get("severity") == "urgent" and key not in self._urgent_told:
+                        self._urgent_told.add(key)
+                        lines.append(f"{key[0]}  {key[1]}")
+            return lines
+        finally:
+            self.lock.release()
+
+    @staticmethod
+    def _part(of: str, k: int, n: int, body: str, how: str, then: str = "") -> str:
+        head = PART_HEAD.format(k=k, n=n, name=of, how=how)
+        last = PART_MORE.format(k=k, n=n, next=k + 1) if k < n else then or PART_LAST.format(n=n)
+        return f"{head}\n{body}\n{last}"
+
+    def served(self, name: str, text: Any) -> Any:
+        """A tool's result as the client is given it: whole where it is no longer than
+        `RESULT_AT_MOST`, else its first part, the rest kept for the calls that follow
+        (`next_part`). Where another result's parts are still unread (two long results
+        asked for side by side), this one is kept whole behind it, and the call is told
+        so: each result's parts are served to its last before the next one's first. A
+        result that is not words alone (words with pictures) is given as it is. Nothing
+        of the text is lost or reordered: the parts, less their first and last lines,
+        are the text."""
+        if not isinstance(text, str) or len(text) <= RESULT_AT_MOST:
+            return text
+        pieces = in_parts(text, RESULT_AT_MOST - PART_LINES_ROOM)
+        with self._parts_lock:
+            if self._parts:
+                first, _n, left = self._parts[0]
+                self._parts.append((name, len(pieces), pieces))
+                return PART_KEPT.format(name=name, m=len(pieces), first=first, left=len(left))
+            self._parts.append((name, len(pieces), pieces[1:]))
+            self._released_seen = False
+        return self._part(name, 1, len(pieces), pieces[0][0], "")
+
+    def after_a_way_out(self, name: str, args: dict[str, Any] | None) -> None:
+        """After a way out was run while parts were unread: the parts are dropped if the
+        game has said the station is released (or the session has closed), and kept
+        otherwise, so that no call is run on a brief half read after a hand-over that
+        left the seat where it was."""
+        with self._parts_lock:
+            if self._parts and self._is_way_out(name, args):
+                if self._released_seen or self.phase == STOPPED:
+                    self._parts, self._may_leave_page = [], False
+
+    def serve(self, name: str, args: dict[str, Any] | None = None, **kw: Any) -> Any:
+        """One call as the MCP server answers it (`_tool`, and `_Server.call_tool` for a
+        tool it does not list): a pending part first, else the call run and its result
+        served. For a caller that is not the MCP server (a test)."""
+        part = self.next_part(name, args)
+        if part is not None:
+            return part
+        out = self.call(name, args or {}, **kw)
+        self.after_a_way_out(name, args)
+        return self.served(name, out)
 
     # -- the calls in flight ------------------------------------------------------------
 
@@ -864,6 +1097,8 @@ class Bridge:
             self.seen = [turn_from_dict(t) for t in self.game.reread()]
         if a.get("phase") and self.phase != STOPPED:
             self.phase = str(a["phase"])
+        if a.get("released"):
+            self._released_seen = True  # (for the parts of a long result: `after_a_way_out`)
         return new
 
     # -- the brief ----------------------------------------------------------------------
@@ -1025,6 +1260,8 @@ class Bridge:
                 # call's to settle, when its own poll is refused the same way
                 self.tell_owner(f"FreeSail: {e.words}")
                 return f"The game did not take the call: {e.words}"
+        if a.get("released"):
+            self._released_seen = True
         if consenting and a.get("phase") == STOPPED:
             # the conversation ended as left: told as the same withdrawal is in its turn
             # of the lock (`_one`), the held call's to mark the bridge stopped. Only where
@@ -1594,6 +1831,9 @@ def _tool(bridge: Bridge, name: str, description: str, schema: dict[str, Any], p
         args = _raw_arguments(ctx)
         if args is None:
             args = {k: v for k, v in kwargs.items() if v is not None}
+        part = bridge.next_part(name, args)  # a long result's next part comes first
+        if part is not None:
+            return part
         call_id = bridge.begin_call()
         call = functools.partial(
             bridge.call, name, args, _client(ctx), call_id=call_id, progress=_progress(ctx)
@@ -1607,7 +1847,8 @@ def _tool(bridge: Bridge, name: str, description: str, schema: dict[str, Any], p
             bridge.cut_off(call_id)
             raise
         bridge.delivered(call_id)  # no await after this: the SDK answers the call now
-        return out
+        bridge.after_a_way_out(name, args)
+        return bridge.served(name, out)
 
     fn.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
         [inspect.Parameter("ctx", inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=Context)]
@@ -1617,7 +1858,13 @@ def _tool(bridge: Bridge, name: str, description: str, schema: dict[str, Any], p
         ],
         return_annotation=str,
     )
-    tool = McpTool.from_function(fn, name=name, description=description, structured_output=False)
+    tool = McpTool.from_function(
+        fn,
+        name=name,
+        description=description,
+        structured_output=False,
+        meta=dict(RESULT_ALLOWANCE),
+    )
     tool.parameters = schema  # the table's own words, as the local runner sends them
     return tool
 
@@ -1655,11 +1902,20 @@ class _Server(MCPServer):
         from mcp.types import CallToolResult, TextContent
 
         bridge = self.bridge
+        given = dict(arguments or {})
+        # (a long result's parts, on this road as on a listed tool's: the door's reader
+        # found a first call to an unlisted name bringing a captain's brief whole)
+        part = bridge.next_part(name, given)
+        if part is not None:
+            return CallToolResult(content=[TextContent(type="text", text=part)])
         call_id = bridge.begin_call()
-        call = functools.partial(bridge.call, name, dict(arguments or {}), None, call_id=call_id)
+        call = functools.partial(bridge.call, name, given, None, call_id=call_id)
         out = await anyio.to_thread.run_sync(call, abandon_on_cancel=True)
         bridge.delivered(call_id)
-        return CallToolResult(content=[TextContent(type="text", text=str(out))])
+        bridge.after_a_way_out(name, given)
+        return CallToolResult(
+            content=[TextContent(type="text", text=bridge.served(name, str(out)))]
+        )
 
 
 def _game_tool_names(director: bool) -> Any:
