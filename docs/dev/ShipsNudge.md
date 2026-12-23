@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 13:49 UTC (ONE MUST on the tip f6335e53: an order whose own words hold an "and", as "full and by", is refused though told word for word, or kept though taken back; one mending commit asked; the play copy's next version wants it first). Nudge number: 467.
+Latest note: 2026-12-23, 13:52 UTC (the play reader's three musts on e097d99e beside the code reader's one: ONE mending commit under four rules and a backstop, the line of what leave stands true each time; the answer's sentence goes in it; S4 a commit of its own). Nudge number: 468.
