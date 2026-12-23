@@ -927,13 +927,41 @@ def _norm(text: str) -> str:
     return " ".join(text.split())
 
 
+# How a station's word stands in the one list of a checkpoint from before the captain's were kept
+# apart (`PlayerSeat.put_word`, `harness.deliver_answer`): "The master (Mr Harvey), on the
+# quarterdeck: ..."; "The master (Mr Harvey) answers your question (...?): ...". A model captain's
+# stands so too, and is the captain's
+_BY_A_STATION = re.compile(
+    r"^The ([^,:()]+?)(?: \([^)]*\))?(?:, the player)?"
+    r"(?:, (?:on|in|from|ashore)\b[^:]*: | answers your question \()"
+)
+
+
 def captains_words(agent: Any) -> list[str]:
     """What the captain told a station, his words alone: the player at a station keeps what
     anyone tells him with them, to read (`AgentState.told`), and a master's word or a lookout's
     question is no leave to work the ship (carried fault 298). A checkpoint from before they were
-    kept apart has the one list."""
+    kept apart has the one list, and the others' in it are known by how they begin."""
     kept = getattr(agent, "bidden", None)
-    return list(kept if kept is not None else getattr(agent, "told", None) or ())
+    if kept is not None:
+        return list(kept)
+    out = []
+    for t in getattr(agent, "told", None) or ():
+        by = _BY_A_STATION.match(str(t))
+        if by is None:
+            out.append(str(t))
+        elif by[1] == "captain" and not by[0].endswith("("):
+            out.append(str(t)[by.end() :])
+    return out
+
+
+def keep_captains_word(agent: Any, words: str, speaker: dict[str, str] | None = None) -> None:
+    """The captain's word to a station kept as his: the player's or the rules captain's, who
+    speak as the captain himself (`speaker` None), or a model's at the captain's station. Any
+    other station's is not, and is left where it is kept to be read."""
+    if speaker is not None and speaker.get("station") != "captain":
+        return
+    agent.bidden = [*captains_words(agent), words]
 
 
 # Words that forbid what follows them, to the end of their sentence or a "but"; and those that

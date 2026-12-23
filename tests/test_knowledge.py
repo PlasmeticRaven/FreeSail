@@ -2142,9 +2142,38 @@ def test_another_stations_word_is_no_leave_to_work_the_ship(who):
     s.put_word("tack ship")
     assert tools.off_watch_order(w, his, "tack ship")
     assert s.agent.told[-1] == "tack ship" == s.agent.bidden[-1]
-    # a checkpoint from before they were kept apart has the one list, and it is read
+    # a checkpoint from before they were kept apart has the one list: the captain's are read out
+    # of it, and the master's are not
     s.agent.bidden = None
     assert tools.off_watch_order(w, his, "tack ship")
+    assert not tools.off_watch_order(w, his, "set the royals")
+
+
+@pytest.mark.parametrize("who", ["the player", "a model"])
+def test_a_model_captains_word_is_the_captains(who):
+    """The owner plays the officer under a model captain: what it tells him through its own tools
+    is the captain's word, as the player's own as captain is, and so for a model officer under it
+    (the ships session, 23 December: kept apart by who spoke, it was leave for neither)."""
+    w = world_at()
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(w, captain(policy, 3600, world=w), Fake([reply("")], loop=True))
+    h.start()
+    s = seat_player(w, "officer", door="browser") if who == "the player" else _officer_seated(w)
+    his = s.station.name
+
+    def told(words: str) -> None:
+        tools.call(w, h.station.name, "submit_order", {"text": f"tell the {his} {words}"})
+        assert s.agent.bidden[-1] == words
+
+    told("set the royals")
+    assert tools.off_watch_order(w, his, "set the royals")
+    if who == "the player":  # and out of the one list of a checkpoint from before
+        assert s.agent.told[-1].startswith("The captain (")
+        s.agent.bidden = None
+        assert tools.off_watch_order(w, his, "set the royals")
+    told("do not set the royals")
+    assert not tools.off_watch_order(w, his, "set the royals")
+    assert len(s.agent.bidden) == 2
 
 
 @pytest.mark.parametrize("who", ["the player", "a model"])
