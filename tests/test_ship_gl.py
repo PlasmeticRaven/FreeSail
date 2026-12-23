@@ -36,6 +36,10 @@ import base64
 import io
 import json
 import math
+import time
+import urllib.error
+import urllib.request
+import warnings
 from collections import Counter
 
 import pytest
@@ -134,51 +138,133 @@ SHE_IS_DRAWN = (
     "!document.getElementById('ship-gl').hidden"
     " || document.querySelectorAll('#ship-view g.rig > *').length > 0"
 )
-# what a page that did not open has, for the failure's words
-PAGE_HAS = """() => ({
+# what a page that did not open has, for the failure's words: whether she is drawn among them, so
+# that a page drawn and not seen to be is told from one that never drew
+PAGE_HAS = (
+    """() => ({
   status: document.getElementById('status').textContent,
   notice: document.getElementById('ship-notice').textContent,
   snapshot: !!window.FreeSailApp.state.snapshot,
   ship: !!window.FreeSailApp.state.ship,
+  drawn: """
+    + SHE_IS_DRAWN
+    + """,
 })"""
+)
+# whether the browser gives the page an animation frame within two seconds
+FRAMES_COME = """() => new Promise((say) => {
+  setTimeout(() => say(false), 2000);
+  requestAnimationFrame(() => say(true));
+})"""
+SLOW_OPENING_S = 30.0  # an opening longer than this is said in the run's warnings
 
 
 def open_page(browser, game, query="", width=1280, height=900, init=None):
     """The game's page, connected, its ship drawn: waited for as long as a slow machine takes
-    (`PAGE_OPEN_MS`). A page that does not open fails with what it had by then: its status and
-    notice, whether the game's first message had come and been read, and its errors (the cloud's
-    run 301 said none of it; nudge 427)."""
+    (`PAGE_OPEN_MS`), and looked at every tenth of a second. Playwright's own way is to look at once
+    and then in each animation frame, and the page draws her without one: where the browser gave no
+    frames she was drawn and never seen to be (nudge 431; it fits the cloud's run 301, and is not
+    proved).
+
+    A page that does not open fails with the step that held; what the page had by then, she drawn
+    or not among it; whether frames come to it; what it asked that was not answered; its errors;
+    and whether the game answers another who asks."""
     pg = browser.new_page(viewport={"width": width, "height": height})
     errors: list[str] = []
     came: list[int] = []
+    asked: dict[object, str] = {}  # what it has asked and not been answered
+    pg.on("request", lambda r: asked.update({r: r.url.removeprefix(game.url)}))
+    pg.on("requestfinished", lambda r: asked.pop(r, None))
+    pg.on("requestfailed", lambda r: asked.update({r: f"{asked.get(r)} (failed: {r.failure})"}))
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.on("crash", lambda _: errors.append("the page crashed"))
     pg.on("websocket", lambda ws: ws.on("framereceived", lambda data: came.append(len(data))))
     if init:
         pg.add_init_script(init)
+    began = time.monotonic()
+    step = "loaded"
     try:
         pg.goto(game.url + "/" + query, timeout=PAGE_OPEN_MS)
-        pg.wait_for_function(CONNECTED, timeout=PAGE_OPEN_MS)
-        pg.wait_for_function(SHE_IS_DRAWN, timeout=PAGE_OPEN_MS)
+        step = "connected"
+        pg.wait_for_function(CONNECTED, timeout=PAGE_OPEN_MS, polling=100)
+        step = "drawn"
+        pg.wait_for_function(SHE_IS_DRAWN, timeout=PAGE_OPEN_MS, polling=100)
     except sync_api.TimeoutError as e:
         had = _page_has(pg)
         pg.close()  # left open, a page that answers nothing holds the browser's own closing
         raise AssertionError(
-            f"the page {query or '/'} did not open in {PAGE_OPEN_MS / 1000:g} s: it had {had}; "
-            f"{len(came)} messages came by its socket; its errors: {errors}"
+            f"the page {query or '/'} was not {step} in {PAGE_OPEN_MS / 1000:g} s: it had {had}; "
+            f"{len(came)} messages came by its socket; not answered: {sorted(asked.values())}; "
+            f"its errors: {errors}; the game, asked by another: {_game_answers(game)}"
         ) from e
+    took = time.monotonic() - began
+    if took > SLOW_OPENING_S:
+        warnings.warn(f"the page {query or '/'} took {took:.0f} s to open", stacklevel=2)
     pg.evaluate("document.activeElement && document.activeElement.blur()")
     pg.errors = errors  # type: ignore[attr-defined]
     return pg
 
 
 def _page_has(pg):
-    """`PAGE_HAS` as the page answers it, or that it answers nothing: asked with a wait of its
-    own, since a page whose script never returns would hold a plain asking for ever."""
+    """`PAGE_HAS` as the page answers it, and whether frames come to it; or that it answers
+    nothing. The asking has a wait of its own, for a page that is slow to answer. One whose script
+    never returns mostly holds it for good, wait or no wait, and only the run's own time limit
+    ends that test (both readers, nudge 431)."""
     try:
-        return pg.wait_for_function(PAGE_HAS, timeout=10_000, polling=100).json_value()
+        had = pg.wait_for_function(PAGE_HAS, timeout=10_000, polling=100).json_value()
+        return {**had, "frames": pg.evaluate(FRAMES_COME)}
     except sync_api.Error as e:
         return f"no answer ({str(e).splitlines()[0]})"
+
+
+def _game_answers(game):
+    """Whether the game's server answers a plain asking of its page, apart from the browser."""
+    straight = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    began = time.monotonic()
+    try:
+        with straight.open(game.url + "/", timeout=10) as answer:
+            said = str(answer.status)
+    except urllib.error.HTTPError as e:
+        said = str(e.code)
+    except OSError as e:
+        said = f"no answer ({e})"
+    return f"{said} in {time.monotonic() - began:.1f} s"
+
+
+# the browser gives the page no animation frame, and the game's messages are handled a second and a
+# half after they come, so that she is not drawn yet when the opening first looks
+NO_FRAMES = """window.requestAnimationFrame = () => 0;
+const said = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage');
+Object.defineProperty(WebSocket.prototype, 'onmessage', {
+  set(handle) { said.set.call(this, (e) => setTimeout(() => handle(e), 1500)); },
+});"""
+# the game's messages come to the page and are never handled
+NOTHING_READ = """Object.defineProperty(WebSocket.prototype, 'onmessage', {set: () => {}});"""
+
+
+def test_a_page_the_browser_gives_no_animation_frames_still_opens(gl_browser, gl_game):
+    """Old: looked for once and then in each animation frame, she was drawn a little later and never
+    seen to be, and the opening failed at its whole wait (nudge 431, the view's reader)."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", init=NO_FRAMES)
+    try:
+        assert not pg.evaluate("document.getElementById('ship-gl').hidden")
+        assert pg.evaluate(FRAMES_COME) is False
+    finally:
+        pg.close()
+
+
+def test_a_page_that_does_not_open_says_which_step_held_and_what_it_had(
+    gl_browser, gl_game, monkeypatch
+):
+    monkeypatch.setattr("test_ship_gl.PAGE_OPEN_MS", 4_000)
+    with pytest.raises(AssertionError) as failed:
+        open_page(gl_browser, gl_game, "?view=webgl", init=NOTHING_READ)
+    said = str(failed.value)
+    assert "the page ?view=webgl was not drawn in 4 s" in said, said
+    for had in ("'status': 'connected'", "'snapshot': False", "'drawn': False", "'frames': True"):
+        assert had in said, said
+    assert " 1 messages came" in said and "not answered: []" in said, said
+    assert "asked by another: 200 in " in said, said
 
 
 HARNESS = (

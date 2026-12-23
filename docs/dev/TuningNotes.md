@@ -49968,6 +49968,47 @@ comment of mine in `tests/test_downloads.py` named it. That file's three launche
 Windows, so three of the Windows shards ended red with no test failed (runs 297, 299, 300 and 301).
 The comment is reworded, and the guard's own test holds that the file is not counted.
 
+**The budget measured wherever it was, and the opening's likely cause (nudges 430 and 431, on both
+readers' findings).** Test-only; no pin moved.
+
+*Where the budget is measured.* Made a pace test, it had left the push check and the release with no
+word said. Did it truly measure there? The push check of a945f8c2 on the trunk (run 51209031074)
+says so in its own results: it ran and passed on Linux (9.5 s with its painter's start) and on
+Windows (10.2 s). In those same jobs the page's tests skipped, naming Playwright's browser as
+missing. So the painter had drawn it with the browser the runner came with, Chrome or Edge; the log
+does not say which. The release keeps no such file and prints no skip, so of its runs I cannot tell.
+
+| Where it is measured | Before nudge 427 | At 1027d147 | Now |
+|---|---|---|---|
+| the whole suite's shards | beside the workers | alone, gating | alone, gating |
+| the push check, Linux, and Windows where it runs | beside the workers | not | alone, gating |
+| the whole suite's Windows fast tier | beside the workers | not | alone, gating |
+| the release | beside the workers, not proved | not | alone, gating |
+
+Each is the same step on its first shard's machine, once the shard has ended, with the browser
+installed after the shard, so that what the shard runs and skips is as it was. A hand's dispatch of
+the push check with `slow` ticked leaves this one test out of its shards by name, where it was
+timed beside the workers. The workflows' test holds the step in all three files. Planted in each:
+the step gone, or never run; a shell of its own with `+e`; a failure let by, two ways; the skips'
+line gone; no browser. All 21 fail it, the shell's now too.
+
+*The page's opening.* The view's reader found a road that fits run 301. Playwright looks at once and
+then in each animation frame, and the page draws her without one. Where the browser gives no frames,
+a page not yet drawn at the first look is drawn and never seen to be. Both waits now look every
+tenth of a second. With the frames taken away and the game's first message handled 1.5 s late, the
+page opens; looked at the old way it failed 3 times of 3. **That run 301's browser gave no frames is
+not proved.** The failure now names the step that held, and says whether she is drawn, whether
+frames come, what the page asked and was not answered, and whether the game answers another who
+asks:
+
+> the page ?view=webgl was not connected in 9 s: it had {'status': 'connected', ... 'drawn': True,
+> 'frames': False}; 1 messages came by its socket; not answered: []; its errors: []; the game, asked
+> by another: 200 in 0.0 s
+
+An opening longer than 30 s is said in the run's warnings, since the longer wait would pass it in
+silence. A page whose script never returns mostly holds its test till the run's own limit, as it did
+before.
+
 ### The chart's step 2b-ii taken in: the pinned days sailed again (2026-12-22)
 
 Package 147's step 2b-ii (10058c32) moves places, heights and marks in the western Channel, and step
