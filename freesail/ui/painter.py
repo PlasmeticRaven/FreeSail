@@ -61,14 +61,17 @@ START_WAIT_S = 30.0
 # The page's own bound on a paint, as a share of the tool's wait (the lead's nudge 258, item 3):
 # a paint that never resolves is cut off in the page before the tool stops waiting, so that the
 # browser's thread is free for the next; only a page that stops answering altogether outlasts
-# it, and then the browser is wedged and every later picture refused at once
-# (`Chromium.draw`). Judgement: four fifths leaves the reply time to cross back.
+# it, and then every picture asked while it is still held is refused at once, and the next after
+# it is let go is drawn (`Chromium.draw`; nudge 444: one late picture had ended them all).
+# Judgement: four fifths leaves the reply time to cross back.
 PAGE_BOUND = 0.8
 
-# The words for a browser that stopped answering, said for every picture after (nudge 258).
-WEDGED_WORDS = (
-    "The painter's browser stopped answering: a picture asked of it was not drawn in {wait:g} "
-    "seconds, and none is drawn now until the game's server is started again"
+# The words for a picture the browser did not draw in time, and for one asked while the browser is
+# still held by it, which costs its asker nothing (nudges 258 and 444).
+LATE_WORDS = "The picture was not drawn in {wait:g} seconds; ask for it again in a little while"
+BUSY_WORDS = (
+    "The painter has not done with a picture that was asked before and came late; ask again in "
+    "a little while"
 )
 
 # A paint and a chart, each bounded in the page by a timer of its own (nudge 258, item 3).
@@ -186,7 +189,8 @@ class Painter:
         asked: Any = None
         coast_fault = ""
         with world.as_hull(hull):
-            snap = queries.snapshot(world)
+            most = viewer_ships.most_pictured(world)  # the world's own, not the page's setting
+            snap = queries.snapshot(world, most)
             if seat.station != DIRECTOR:
                 # each vessel by her key to this hull, as the doors serve every other answer
                 # (carried fault 127, `api.sail_keys`): the page draws what it is handed, so no
@@ -197,7 +201,7 @@ class Painter:
                 # what the WebGL picture draws besides her, read here with her snapshot (step 9):
                 # each ship in sight's drawing by her key, and where the coast is read from
                 for s in snap.get("ships") or []:
-                    g = viewer_ships.graph_of(world, s.get("key", ""))
+                    g = viewer_ships.graph_of(world, s.get("key", ""), most)
                     if g is not None:
                         graphs[s["key"]] = g
                 asked = viewer_coast.what_is_asked(world)
@@ -337,6 +341,7 @@ class Chromium:
         self._ready = threading.Event()
         self._why_not = ""  # why no browser draws: none could be started, or it stopped
         self._chart_key = ""  # the chart the page holds
+        self._late: Future[Any] | None = None  # a picture its asker gave up on, still being drawn
         self.which = ""  # the browser started, in words
         self.chart_s = 0.0  # how long the page took to take the last chart, for a measure
         # the browser's or the page's own words for the last failure, for the owner and a
@@ -358,6 +363,10 @@ class Chromium:
             return f"The painter's browser did not start within {self.start_wait_s:g} seconds"
         if self._why_not:
             return self._why_not
+        if self._late is not None and not self._late.done():
+            # refused at once: behind a page that never answers each would wait its full time,
+            # holding the World's lock (the lead's nudge 258, item 3)
+            return BUSY_WORDS
         if request.get("chart") is not None:
             # the game's chart goes to the page once, with its first chart: waited for as
             # the browser's start is (its 3.9 MB took seconds on a loaded machine)
@@ -367,13 +376,13 @@ class Chromium:
         try:
             return dict(done.result(timeout=wait_s))
         except FutureTimeout:
-            # the page's own bound did not answer either: the browser's thread is held by a
-            # page that stopped answering, and every picture after would wait its full time
-            # behind it, holding the World's lock (the lead's nudge 258, item 3)
+            # the page's own bound did not answer either: the browser's thread is held, by a
+            # picture drawn in one piece on a slow machine or by a page that has stopped. This
+            # picture is lost; those after it wait for nothing until the thread is let go
             done.cancel()
+            self._late = done
             self.last_error = f"no answer from the page in {wait_s:g} s"
-            self._why_not = WEDGED_WORDS.format(wait=wait_s)
-            return self._why_not
+            return LATE_WORDS.format(wait=wait_s)
         except CancelledError:
             return "The painter stopped before it drew it"
         except Exception as e:  # noqa: BLE001 - kept for the owner, not handed to a model
