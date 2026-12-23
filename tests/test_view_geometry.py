@@ -8035,6 +8035,110 @@ def test_the_frame_reaches_about_the_whole_lateen_no_farther_than_it_goes(tmp_pa
     assert far < reach.pop() < far + LUG_LEE_OF_BEAM * beam + 0.1
 
 
+# A lateen yard's foot and her bulwark (carried fault 246, item 1): each whole lateen's yard swung
+# from hauled flat to square off, a degree at a time, on either hand.
+YARD_OVER_RAIL_M = 0.15  # the least a yard stands over her rail where it crosses it
+FOOT_BY_ITS_SWING = 1.3  # the most its foot moves in a degree, in degrees of its arm: 1.16
+TACK_UNDER_RAIL_M = 1.1  # the lowest its sail's tack hangs under her rail outside it: 1.81 before
+LATEENS_SWUNG = """
+  const at = (rows, col, x) => {
+    const s = rows.slice().sort((a, b) => a[0] - b[0]);
+    if (x <= s[0][0]) return s[0][col];
+    for (let i = 0; i + 1 < s.length; i++) {
+      if (x > s[i + 1][0]) continue;
+      const t = (x - s[i][0]) / ((s[i + 1][0] - s[i][0]) || 1);
+      return s[i][col] + t * (s[i + 1][col] - s[i][col]);
+    }
+    return s[s.length - 1][col];
+  };
+  return d.map(({ graph, snap, sails, to }) => {
+    const { rail_m: rail, breadth_m: breadth } = graph.hull.profile, out = {};
+    for (const [sid, yard] of sails) for (const hand of ['larboard', 'starboard']) {
+      const row = out[yard + ' ' + hand] =
+        { least: null, at: null, step: 0, arm: 0, far: -1e9, bent: 0, tack: null };
+      let last = null;
+      for (let deg = 0; deg <= 90; deg++) {
+        const its = snap.sails.find(s => s.id === sid);
+        its.sheet_angle = deg * Math.PI / 180;
+        its.lug_side = hand;
+        snap.wind.apparent_angle = to * Math.min(deg + 25, 170) * Math.PI / 180;
+        const sk = P.buildSkeleton(graph, snap), y = sk.spars[yard], s = y.pivot || y.centre;
+        const ends = sk.figures.find(f => f.kind === 'spar' && f.id === yard).pts;
+        const [foot, peak] = ends[0][2] < ends[1][2] ? ends : [ends[1], ends[0]];
+        if (last) row.step = Math.max(row.step, Math.hypot(...foot.map((c, i) => c - last[i])));
+        last = foot;
+        for (const e of [foot, peak]) {
+          row.far = Math.max(row.far, Math.hypot(e[0] - s[0], e[1] - s[1]) - y.reach);
+        }
+        // whole and straight, slung a third of its length from its foot
+        const third = foot.map((c, i) => c + (peak[i] - c) / 3 - s[i]);
+        const long = graph.spars.find(p => p.id === yard).length_m;
+        const len = Math.hypot(...foot.map((c, i) => peak[i] - c));
+        row.bent = Math.max(row.bent, Math.hypot(...third), Math.abs(len - long));
+        row.arm = Math.max(row.arm, Math.hypot(...foot.map((c, i) => c - s[i])));
+        const tack = sk.figures.find(f => f.kind === 'sail' && f.id === sid).corners[3];
+        if (Math.abs(tack[1]) >= at(breadth, 2, tack[0])) {
+          row.tack = Math.min(row.tack === null ? 1e9 : row.tack, tack[2] - at(rail, 1, tack[0]));
+        }
+        // down the yard from its slings to its foot: over her rail as it comes to it
+        for (let k = 0; k <= 400; k++) {
+          const q = foot.map((c, i) => s[i] + (c - s[i]) * k / 400);
+          if (Math.abs(q[1]) < at(breadth, 2, q[0])) continue;
+          const over = q[2] - at(rail, 1, q[0]);
+          if (row.least === null || over < row.least) [row.least, row.at] = [over, deg];
+          break;
+        }
+      }
+    }
+    return out;
+  });
+"""
+
+
+@needs_node
+def test_a_lateen_yard_swings_over_her_rail_and_not_through_her_bulwark(tmp_path):
+    """Carried fault 246, item 1: the xebecs' mizen yard's foot stands inside a rail higher than it
+    is, as she was built, and swung out with its sheet it went through her after bulwark, up to
+    0.95 m under the rail on the good hand and 0.61 m on the bad. On every committed ship with a
+    whole lateen, on either tack and hand and at every degree of its sheet, its yard is over her
+    rail where it comes to it, whole and slung where it was; its foot goes there by degrees, with
+    no jump; its sail's tack comes up with it; and the fixed frame reaches as far as the yard does.
+    Her rail and her breadth at it are read from her file's own profile."""
+    posed, names = [], []
+    for fname in EVERY_SHIP:
+        ship = make_ship(fname)
+        lateens: dict[str, str] = {}  # each yard's own sail, the first her file sets on it
+        for s in ship_state(ship)["graph"]["sails"]:
+            if s.get("class") == "lateen" and s.get("dipping") and not s.get("cut_at_mast"):
+                lateens.setdefault(s["roles"]["yard"], s["id"])
+        if not lateens:
+            continue
+        for sail in ship.sails.values():
+            sail.state = SailState.SET if sail.id in lateens.values() else SailState.UNBENT
+        for tack, to in (("starboard", 1), ("larboard", -1)):
+            data = ship_state(ship, tack=tack)
+            posed.append({**data, "to": to, "sails": [(s, yard) for yard, s in lateens.items()]})
+            names.append(f"{Path(fname).stem} on the {tack} tack")
+    got = dict(zip(names, run_js(tmp_path, posed, LATEENS_SWUNG), strict=True))
+    over = {
+        (name, swing): (round(row["least"], 3), row["at"])
+        for name, rows in got.items()
+        for swing, row in rows.items()
+        if row["least"] is not None
+    }
+    print(f"\neach yard that comes to her rail, over it at the least, and at what sheet: {over}")
+    mizen = [k for k in over if k[0].startswith("xebec") and k[1].startswith("mizzen")]
+    assert len(mizen) == 4  # hers comes to her rail on either tack and hand
+    for name, rows in got.items():
+        for swing, row in rows.items():
+            assert row["least"] is None or row["least"] > YARD_OVER_RAIL_M, (name, swing, row)
+            swung = row["step"] / (row["arm"] * math.radians(1.0))
+            assert swung < FOOT_BY_ITS_SWING, (name, swing, row)
+            assert row["far"] < 1e-6, (name, swing, row)
+            assert row["bent"] < 1e-6, (name, swing, row)
+            assert row["tack"] is None or row["tack"] > -TACK_UNDER_RAIL_M, (name, swing, row)
+
+
 def _great_lateen_in_the_frame(tmp_path, states: dict, facing_deg: float) -> dict:
     """Each state's views at `facing_deg` and HEELS: the frame's box, how far the great lateen's
     points (its sail, its yard and its lines) stand outside it at most and how many there are, the

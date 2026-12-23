@@ -50136,3 +50136,32 @@ words not to part them.
 - **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
 - **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
 - **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
+
+## Package 135: the xebecs' mizen yard over her rail (carried fault 246, item 1; 2026-12-23)
+
+Swung out on her sheet, a lateen yard's lower arm goes outboard. The xebecs' mizen stands far aft,
+where her bulwark is high, and from about 25° the yard's foot went through her planks. Both views
+now lift the foot over the rail as the yard comes to it and let it down again when it is hauled
+in. The yard turns about its slings in its own sail's plane, so that its swing stays her sheet's
+angle at every degree. Nothing of the swing is given up.
+
+| Measured at every whole degree of sheet, both tacks and both hands | Old | New |
+|---|---|---|
+| the yard at her rail, the good hand, the worst (61°) | 0.95 m under it | 0.19 m over at the least |
+| the same, the bad hand (41°) | 0.61 m under | 0.19 m over at the least |
+| the tack under her rail, outside her: bad hand, good hand | 1.81 m, 1.58 m | 0.79 m, 1.00 m |
+| the most the foot goes in a quarter of a degree | 1.5 cm | 2.6 cm |
+| the peak, at the most | | 1.4 m lower |
+| the car, at the most | | 0.7 m higher |
+
+- **Whom it touches:** a whole lateen whose foot, hauled flat, stands within her bulwarks. Of 4,368
+  poses (every whole lateen of every file, every degree, both tacks and hands, aback or not) the
+  two xebecs' mizen yard, `mizzen.lateen` and `mizzen.small_lateen` move, and nothing else.
+- **Judged:** the yard 0.2 m over her rail; the lift beginning at half the way to it; the tack taken
+  up with the foot as far as her rail, by 0.6 m at the most. The corner of the sail still hangs
+  a little under her rail outside her, as cloth may.
+- **New truth:** `test_a_lateen_yard_swings_over_her_rail_and_not_through_her_bulwark`, on every
+  ship with a whole lateen. No pin moved.
+- **Planted, each caught:** never lifted; lifted half as far; lifted all at once at the rail; lifted
+  over a stem-head; one side of her only; the peak left; lifted about the foot; the tack not taken
+  up; the head left behind its yard; the yard slewed as it lifts; the tack hauled up to its throat.
