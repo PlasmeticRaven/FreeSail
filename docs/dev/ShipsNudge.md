@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 11:11 UTC (the play reader's verdict on your three: one MUST, `world.books.Books` and `Book` not on the checkpoint's list, and `evolutions.scripts._Rig` with it: one commit now; then carried fault 296, a word that forbids an order lets the officer give it, a commit of its own, tried first; 295 after those.) Nudge number: 452.
+Latest note: 2026-12-23, 11:14 UTC (a MUST on da224d45 from the code reader: a model that leaves a consort by its own reply, inside the tick, still writes a checkpoint that is refused, the World's seed and log then being the consort's; a commit of its own, with that test; do not offer da224d45 for the play copy as the whole cure. Nudge 452's two commits stand as asked.) Nudge number: 453.
