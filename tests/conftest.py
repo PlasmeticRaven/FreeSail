@@ -143,6 +143,25 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 138, carried faults 252 and 281: truth 7-998's games loaded two and three times
+        # over, and an observer's world (7 to 27 s each); the others of the file are fast
+        *(
+            f"test_ship_not_there.py::test_truth_7_998_{t}[{form}]"
+            for t in (
+                "an_observers_view_goes_on_where_the_ship_followed_is_not_there",
+                "a_number_handed_on_twice_puts_no_ship_in_anothers_place",
+                "a_ship_with_a_missing_ships_number_is_played_on",
+            )
+            for form in ("this build's", "another's")
+        ),
+        *(
+            "test_ship_not_there.py::test_truth_7_998_a_final_no_at_the_question_is_held_to_"
+            f"whoever_is_followed[{ship}]"
+            for ship in ("the launch", "the X")
+        ),
+        "test_ship_not_there.py::test_truth_7_998_a_no_kept_on_the_game_is_kept_where_the_replay_"
+        "has_the_ship",
+        "test_ship_not_there.py::test_the_games_first_ship_is_herself_whatever_a_build_calls_her",
         # package 138, carried fault 162: truth 7-998's deaths, each a program of its own that
         # plays and saves twice (8 to 13 s each); the disk that fills stays in the fast tier
         *(
