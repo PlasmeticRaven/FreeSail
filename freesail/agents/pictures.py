@@ -169,6 +169,7 @@ class Picture:
     span: str = ""  # the chart's span (package 45): a key of SPANS, or "" fitted to her track
     hull: str = ""
     station: str = ""
+    about: str = ""  # what it has of the ships in sight, said with it (the orbit's pilot)
 
     def note(self) -> dict[str, Any]:
         """What is kept of it in the transcript: everything but the picture."""
@@ -198,8 +199,9 @@ class Picture:
             )
         else:
             what = f"The ship as the viewer shows her, seen from {self.facing}"
+        about = f"{self.about} " if self.about else ""
         return (
-            f"{what}, at {self.stamp}: a picture of {self.width} by {self.height} pixels. It "
+            f"{what}, at {self.stamp}: a picture of {self.width} by {self.height} pixels. {about}It "
             "is a book that stays until you put it back (it never goes back by itself): "
             "write in your journal what it shows, then shelve it with a note of what you saw; "
             "your conversation then holds a line with the time it was open and your note, "

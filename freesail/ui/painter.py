@@ -118,6 +118,33 @@ CHANNELS: tuple[tuple[str, str], ...] = (
 )
 
 
+# The pilot of the orbit's picture (the owner, V-g61: "in orbit ideally, with a fixed height and zoom
+# for now"): the eye's height as degrees above the water, its distance as the page's orbit counts
+# it (1: she fills the view at any bearing), and the picture's size, wide as the page's own panel
+# is. The owner's to change.
+ORBIT: dict[str, Any] = {"tilt_deg": 8.0, "zoom": 1.0, "px": [1280, 720]}
+
+
+def _about(framed: Any) -> str:
+    """The words of what the orbit's picture has of the ships in sight, for the model it is shown:
+    how many are in it, and the place to stand that takes in more ("" with none in sight)."""
+    if not isinstance(framed, dict) or not framed.get("of"):
+        return ""
+    of, shown = int(framed["of"]), int(framed["shown"])
+    ships = "The one other ship" if of == 1 else f"Of the {of} other ships"
+    said = f"{ships} drawn about her, " + (
+        ("is" if shown else "is not") + " in the picture"
+        if of == 1
+        else f"{shown or 'none'} {'is' if shown == 1 else 'are'} in the picture"
+    )
+    if int(framed.get("best_shown") or 0) > shown:
+        said += (
+            f"; from {int(framed['best'])} degrees it would have "
+            + ("her" if of == 1 else str(int(framed["best_shown"])))
+        )
+    return said + ". You look past her from where you stand: to see a ship, stand opposite it."
+
+
 # what a seat is told where a fault of the game's own kept its picture from being made
 FAULT_WORDS = "The picture could not be made, by a fault in the game and not in what was asked"
 
@@ -126,7 +153,13 @@ class Painter:
     """The server's painter (`pictures.SeatPainter`): a picture drawn from the asking seat's own
     hull by its canvas, and kept under the seat."""
 
-    def __init__(self, canvas: Any = None, wait_s: float | None = None, gl: bool = False) -> None:
+    def __init__(
+        self,
+        canvas: Any = None,
+        wait_s: float | None = None,
+        gl: bool = False,
+        orbit: dict[str, Any] | None = None,
+    ) -> None:
         from freesail.agents import pictures
 
         self.canvas = canvas if canvas is not None else Chromium()
@@ -229,6 +262,9 @@ class Painter:
             request["gl"] = True
             request["graphs"] = graphs
             request["coast"], coast_fault = _coast_read(asked)
+            if self.orbit and not getattr(seat, "afloat", False):
+                # the pilot: from the orbit's eye; from a boat still from the water's level
+                request["orbit"] = self.orbit
         if view == P.SHIP and getattr(seat, "afloat", False):
             # from a boat: her as a man in her boat sees her, no heel in degrees (nudge 260)
             request["from_boat"] = True
