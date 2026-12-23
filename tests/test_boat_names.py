@@ -98,7 +98,7 @@ def test_a_person_of_another_ship_named_in_the_order_is_refused_in_words():
 OFFICER = "the officer of the watch"  # who sends for his captain
 
 
-def two_captains_visiting():
+def two_captains_visiting(by_hand=True):
     """The frigate hove to, two more frigates with their own companies close by her, and both
     captains aboard the frigate, as the owner's squadron had its captains aboard the flagship."""
     w = hove_to_world()
@@ -115,9 +115,19 @@ def two_captains_visiting():
     hulls = [w.vessels.find(n).crew for n in ("Lynx", "Swift")]
     assert all(h is not None and h.shape == "full" for h in hulls)
     visitors = [h.people.captain for h in hulls]
-    for p in visitors:
+    for p in visitors if by_hand else ():
         M.put_aboard(w, p, w.own, "quarterdeck")
     return w, hulls, visitors
+
+
+def come_visiting(w, hulls):
+    """Both captains sent aboard the frigate in their own boats by orders, as a game's record has
+    it, so that a replay has them there as well."""
+    for h in hulls:
+        e = h.submit(f"send the boat to the {w.ship.name} with the captain")
+        assert h.dealings.boat.away, e.text
+    _run_until(w, lambda: not any(h.dealings.boat.away for h in hulls), 1.5)
+    assert all(str(h.people.captain.hull) == str(w.own.id) for h in hulls)
 
 
 def _where(w):
@@ -127,12 +137,18 @@ def _where(w):
 
 
 @pytest.mark.parametrize("saved", ["", "loaded from its checkpoint", "replayed"])
-def test_a_boat_sent_for_a_visiting_captain_brings_him_and_not_her_own(saved, tmp_path):
+def test_a_boat_sent_for_a_visiting_captain_brings_him_and_not_her_own(
+    saved, tmp_path, monkeypatch
+):
     """The owner's squadron game, 23 December: a boat sent to the flagship "for Captain
     Campbell" brought away the flagship's own captain, whose id is "captain" too, and another
     out at the same time put him aboard a third ship. Each ship's boat brings her own captain
     home, both out at once, and the frigate's captain never leaves her deck."""
-    w, (lynx, swift), (hers, his) = two_captains_visiting()
+    w, (lynx, swift), (hers, his) = two_captains_visiting(by_hand=saved != "replayed")
+    if saved == "replayed":
+        # hove to they draw apart while the captains go visiting; a longer pull keeps the scene
+        monkeypatch.setattr(M, "BOAT_BETWEEN_NM", 3.0)
+        come_visiting(w, (lynx, swift))
     mine = w.people.captain
     assert mine.id == hers.id == his.id
     three = w.ship.name
@@ -220,3 +236,29 @@ def test_a_consorts_boat_goes_to_the_worlds_first_ship_by_her_name(monkeypatch):
     e = w.submit(f"send the boat to the {name} with the master")
     assert e.kind == "order.rejected" and "not to her own" in e.text, e.text
     assert not w.dealings.boat.away
+
+
+@pytest.mark.parametrize("name", ["Lynx", "ship", "us", "her"])
+def test_a_consorts_boat_is_not_sent_to_her_own_ship_by_any_name(name, monkeypatch):
+    """Both readers, 23 December: the World answers for its first ship and for the giver's own
+    alike, and each was taken for the first: told to send her boat to the Lynx, the Lynx sent it,
+    and her boatswain, to the frigate."""
+    w, (lynx, _swift), _ = two_captains_visiting()
+    boatswain = _of(lynx, "boatswain")
+    words = name if name in ("us", "her") else f"the {name}"
+    e = lynx.submit(f"send the boat to {words} with the boatswain", actor=OFFICER)
+    assert e.kind == "order.rejected", e.text
+    assert not lynx.dealings.boat.away and str(boatswain.hull) == str(lynx.id)
+
+
+def test_the_first_ship_is_found_by_her_name_whichever_ship_the_player_commands(monkeypatch):
+    """Both readers: with the player in another ship, a boat sent to the game's first by her name
+    went to the player's."""
+    from freesail.world import lookout
+
+    w, (lynx, swift), _ = two_captains_visiting()
+    name, own = w.ship.name, lookout.name_sure
+    monkeypatch.setattr(lookout, "name_sure", lambda d, v, o: v.name == name or own(d, v, o))
+    monkeypatch.setattr(type(w), "players", property(lambda self: swift))
+    e = lynx.submit(f"send the boat to the {name} with the boatswain", actor=OFFICER)
+    assert lynx.dealings.boat.away and lynx.dealings.boat.to_hull == str(w.first_hull.id), e.text
