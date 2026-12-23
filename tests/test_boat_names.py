@@ -262,3 +262,41 @@ def test_the_first_ship_is_found_by_her_name_whichever_ship_the_player_commands(
     monkeypatch.setattr(type(w), "players", property(lambda self: swift))
     e = lynx.submit(f"send the boat to the {name} with the boatswain", actor=OFFICER)
     assert lynx.dealings.boat.away and lynx.dealings.boat.to_hull == str(w.first_hull.id), e.text
+
+
+def test_a_visitor_goes_ashore_himself_and_comes_off_to_the_ship_he_visits():
+    """Both readers (S1): a visiting captain who said "go ashore" stayed in the boat, in no ship for
+    good, and the host's own captain was landed in his place. The shore's boat looks for a man by
+    his ship too: he is landed, he comes off again, and the host's captain never leaves her."""
+    from tests.test_ports import CARRICK_ROAD, at_anchor_in
+
+    w = at_anchor_in(CARRICK_ROAD)
+    e = w.world_order('ship: a frigate "Lynx" of Britain at 49 45 N 5 0 W, bound for Brest')
+    assert e.data.get("result") == "done", e.text
+    w.world_order('ship "Lynx": intent bound for Brest')
+    K.station_world(w, "Lynx")
+    lynx = w.vessels.find("Lynx").crew
+    visitor, mine = lynx.people.captain, w.people.captain
+    assert visitor.id == mine.id
+    M.put_aboard(w, visitor, w.own, "quarterdeck")
+    M.go_ashore(w, visitor)
+    _run_until(w, lambda: not w.dealings.boat.away, 3.0)
+    assert visitor.where == "shore" and visitor.port, (visitor.where, visitor.port)
+    assert str(mine.hull) == str(w.own.id) and mine.where != "shore"
+    M.come_aboard(w, visitor)
+    _run_until(w, lambda: not w.dealings.boat.away, 3.0)
+    assert str(visitor.hull) == str(w.own.id) and visitor.home == lynx.id
+    assert str(mine.hull) == str(w.own.id)
+
+
+def test_a_boat_whose_list_has_the_wrong_ship_leaves_nobody_in_no_ship():
+    """The chart's reader (S3): a save taken to a build from before and back may hold a list whose
+    ships are no longer its people's. The man in the boat is brought aboard by his id then; but not
+    one who is in another ship's boat."""
+    w, (lynx, swift), (hers, his) = two_captains_visiting()
+    for h, who in ((lynx, hers), (swift, his)):
+        h.submit(f"send the boat to the {w.ship.name} for {who.name}", actor=OFFICER)
+    _run_until(w, lambda: bool(lynx.dealings.boat.people and swift.dealings.boat.people), 1.5)
+    lynx.dealings.boat.people_of = ("a ship that is gone",)
+    _run_until(w, lambda: not lynx.dealings.boat.away and not swift.dealings.boat.away, 1.5)
+    assert _where(w) == [(h.ship.name, str(h.id)) for h in (w.own, lynx, swift)]
