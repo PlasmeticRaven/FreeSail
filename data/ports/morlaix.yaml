@@ -49,12 +49,13 @@ mooring:
   name: the quays of Morlaix
   lat_deg: 48.5800
   lon_deg: -3.8290
-  depth_fathoms: -1.5  # dries: the town's quays are tidal (judgement)
+  depth_fathoms: -1.5  # the period's: the town's quays are tidal and dry (judgement). This chart has forty metres of hill there
   bottom: mud
   # The coasters of the period went up to these quays on the flood, and the pilot said so till package
   # 147's play reader found him wrong of this chart, where they stand on forty metres of hill, near
-  # two miles above the last of the river's bed: neither ship nor boat reaches them at any tide. His
-  # words come back when the river is cut, a step after package 147's gate.
+  # two miles above the last of the river's bed: no ship reaches them at any tide (her boat goes to
+  # them for the prices and comes back, as the game's boats do). His words come back when the river is
+  # cut, a step after package 147's gate.
   deep_draught_ft: 10  # judgement: a ship lies in the river below
 shore:
   name: the quay at Morlaix

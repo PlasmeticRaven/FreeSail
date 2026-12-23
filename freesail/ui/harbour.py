@@ -1030,8 +1030,14 @@ class Door:
             "ship": self.ship,
             "state": state,
             "code": self.code,
+            # (the code after a stop from the harbour is not the program's own word and
+            # reads as a fault: left out of this door's heading as of its closing line)
             "words": f"The {self.words()}: {state}"
-            + ("" if self.code is None else f" (exit code {self.code})")
+            + (
+                ""
+                if self.code is None or (self.stopped and self.watch is not None)
+                else f" (exit code {self.code})"
+            )
             + ".",
             "lines": self.count,
             "by": self.by,

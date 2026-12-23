@@ -32,6 +32,8 @@ pytest.importorskip("fastapi")
 pytest.importorskip("uvicorn")
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
 
+from own_page import PAGE_OPEN_MS, close_served  # noqa: E402
+
 from freesail.ui.server import Driver, create_app  # noqa: E402
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world  # noqa: E402
 
@@ -101,8 +103,7 @@ def site(tmp_path_factory):
             browser.close()
             pw.stop()
     finally:
-        server.should_exit = True
-        thread.join(timeout=10)
+        close_served(server, thread)
 
 
 @pytest.fixture
@@ -112,12 +113,13 @@ def page(site):
     browser, url = site
     pg = browser.new_page(viewport={"width": 1280, "height": 900})
     try:
-        with pg.expect_response(lambda r: r.url.endswith("/api/chart"), timeout=30_000):
-            pg.goto(url)
+        with pg.expect_response(lambda r: r.url.endswith("/api/chart"), timeout=PAGE_OPEN_MS):
+            pg.goto(url, timeout=PAGE_OPEN_MS)
         pg.wait_for_function(
             "document.getElementById('status').textContent === 'connected'"
             " && FreeSailApp.state.snapshot"
-            " && document.querySelector('#ship-view .caption')"
+            " && document.querySelector('#ship-view .caption')",
+            timeout=PAGE_OPEN_MS,
         )
         start = _seen(pg)
         assert start["active"] == [] and not start["laying"] and start["marksHidden"]

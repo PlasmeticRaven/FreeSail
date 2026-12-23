@@ -4493,7 +4493,7 @@ chart's variation allowed, which is two degrees and a half out by 1805, and her 
 
 | from east to west | true | as asked, seed 7 |
 |---|---|---|
-| 1. from the open water, 48.7316 N 3.9560 W, steer for the **Isle Verte**, kept on, between the same two rocks | **270** | **272** |
+| 1. from the open water, 48.7316 N 3.9560 W, steer for the **Isle Verte**, kept on, between the same two rocks | **272** | **274** |
 | 2. when the **English Castle** bears | **040** | **042** |
 | keep the **Pierre Blanche** astern on | **109** | **111** |
 | 3. when the **English Castle** bears | **086** | **088** |
@@ -4505,7 +4505,7 @@ Bellin's sheet draws no leading line. The figures are this package's, found by s
 **In another game her compass is another.** The figures as asked are the shipped games' alone. Of eight seeds tried with a
 frigate, three tides each, they serve six both ways and at every tide, seeds 3 and 13 with a hand's breadth at the neap.
 At seed 1, whose compass is nearly true going east, she strikes at all three; at seed 2 at the spring and on 12 June; and
-going west both strike at the neap. **What serves any ship is the true figure with her own compass's error added**, and the channel gives her that at either end: the two spires
+going west at seed 1 at the neap. **What serves any ship is the true figure with her own compass's error added**, and the channel gives her that at either end: the two spires
 of **St Pol de Léon** come on with the **Lavandière**, at the western entrance, bearing **140** true, and with the **Pierre
 Blanche**, at the eastern, bearing **195**. What she answers over that is her error (truths 7-1016f and 7-1016g). Of 80
 passages so made, eight seeds and both ways, 79 came through; a frigate at seed 1 struck, eastbound at a spring. The error
@@ -4513,7 +4513,7 @@ is had to about a degree and no better, for the lookout looks once a minute and 
 
 *How nice each must be*, a frigate at three tides and a 74 at the spring, one bearing at a time, all true. Going east: the
 Castle on 085 to 090, the turn with the Isle Verte on 115 to 125, the Pierre Blanche on 107 to 112, the last turn on 025 to
-050. Going west: the Isle Verte on 267 to 273, the turn on 030 to 050, the Pierre Blanche on 107 to 112, the Castle astern
+050. Going west: the Isle Verte on 268 to 274, the turn on 030 to 050, the Pierre Blanche on 107 to 112, the Castle astern
 on 084 to 088: **on 089 a frigate and a 74 strike at a spring.** Without the Isle Verte ahead, steering west alone, the
 stream sets every ship on the Roche Piguet's bank at a neap.
 
@@ -4521,20 +4521,25 @@ stream sets every ship on the Roche Piguet's bank at a neap.
 of tide a player's eye finds no rock, though the lookout still gives her bearing (a carried fault of the lookout's). The
 Castle stood on 088 and the Pierre Blanche on 110, which come through steered closely, but the pair is near the top of what
 serves: with the Pierre Blanche on 112 a frigate was ashore at a spring. And the directions did not say that they were true,
-so a frigate steered by asking for them struck at the top of a neap (the play reader's three verdicts, 22 December).
+so a frigate steered by asking for them struck at the top of a neap (the play reader's three verdicts, 22 December). *And
+his fourth, on 3975737a (23 December), moved the first bearing of the road west by two degrees, 270 to 272 true and 272 to
+274 as asked:* on the old one a 74 passed close under the Roche Piguet, and by a slack helm, two degrees of course for each
+a mark is out, once a minute, he put her on its south end at a spring. By that helm in the truth's own ship she has 0.64 m
+on the old figure, 0.94 on the new, and strikes on one degree less than the old (truth 7-1016h). The price is some of a
+frigate's water at the neap by a close helm, 1.43 m for 2.09.
 
 Sailed so in 12 knots of wind from astern, 45 minutes to 80 from end to end. The least water under her:
 
 | ship, her sail | east, true: neap, 21 June (6.9 m) | spring, 28 June (9.3 m) | east, asked: neap | spring | west, true: neap | spring | west, asked: neap | spring |
 |---|---|---|---|---|---|---|---|---|
-| lugger, plain sail | 3.78 m | 6.91 | 4.06 | 6.61 | 3.81 | 5.82 | 3.96 | 5.70 |
-| cutter, plain sail | 3.05 | 6.38 | 3.62 | 6.18 | 3.42 | 5.25 | 2.95 | 5.28 |
-| schooner, topsails | 3.20 | 4.69 | 3.23 | 4.47 | 3.05 | 4.02 | 2.80 | 4.00 |
-| brig, topsails | 2.78 | 4.79 | 3.06 | 4.63 | 3.04 | 4.30 | 3.07 | 4.15 |
-| frigate, topsails | 1.84 | 3.78 | 1.86 | 3.49 | 2.09 | 3.27 | 1.90 | 3.08 |
-| a 74, topsails | **strikes** | 2.00 | **strikes** | 1.52 | 0.18 | 1.38 | 0.10 | 1.20 |
+| lugger, plain sail | 3.78 m | 6.91 | 4.06 | 6.61 | 3.45 | 5.99 | 3.36 | 5.78 |
+| cutter, plain sail | 3.05 | 6.38 | 3.62 | 6.18 | 3.09 | 5.36 | 2.88 | 5.26 |
+| schooner, topsails | 3.20 | 4.69 | 3.23 | 4.47 | 2.82 | 4.02 | 2.92 | 4.06 |
+| brig, topsails | 2.78 | 4.79 | 3.06 | 4.63 | 2.50 | 4.19 | 2.88 | 4.15 |
+| frigate, topsails | 1.84 | 3.78 | 1.86 | 3.49 | 1.43 | 3.24 | 1.71 | 3.24 |
+| a 74, topsails | **strikes** | 2.00 | **strikes** | 1.52 | **strikes** | 1.30 | **strikes** | 1.27 |
 
-On 12 June, from 16:40, a frigate has 3.36 m going east by the true figures and 3.07 asked, and 2.52 going west asked. A 74
+On 12 June, from 16:40, a frigate has 3.36 m going east by the true figures and 3.07 asked, and 2.56 going west asked. A 74
 has not the water at a neap, by any figures. A three-decker was sailed by the old pair alone, going east at the spring, and
 struck in the narrows with 0.24 m under her middle; by depth alone she would pass, and the lead's reader took one through
 that evening with 0.56 m, by marks of his own.
@@ -5282,6 +5287,9 @@ The tools' reader passed dee76b69 with three shoulds and five mays, no must.
 | finding | what is done |
 |---|---|
 | B1, another region's damaged tile could be recorded as sound unseen by any test | truth 7-1019d: a kept region's tile, and a corridor's, that is not its record stops the build, and the last manifest stands |
+| the tools' reader's S1 (on 3975737a), the check's gathering of the other regions' features was held by no test | truth 7-1090b goes through the block's own check, with a second region beside it |
+| his S2, the check looked one way: a new block's feature whose own name another region's feature goes by was let in | it looks both ways, as the guide says; two other regions' clash is theirs |
+| his mays | *all three taken:* modern names are compared in the truth; the four marks' entries say that their bearings are this package's own; Morlaix's mooring says that its figure is the period's and the chart has a hill there |
 | B2, `also` has no test, and a name another feature has is passed over in silence | truth 7-1090: the English Castle is found by her other names, and another feature's own name is never taken. The block's check refuses an `also` that is another feature's, in any region (`names_taken`, truth 7-1090b), and the guide says so |
 | B3, figures not old beside new | the land counted in each harbour's patch (7-1012): Scilly 172,725 → 174,831, by Annet, Nornour, Round Island and Peninnis Head; Roscoff 426,801 → 426,897, by the English Castle's 80 cells and the Pierre Blanche's 16. The marks' table has its 28th entry |
 | may 1, 38 cells of the Cattewater at 4.7 m where the river is sounded 8.3 | where two channels cross the deeper stands, whichever is laid first (truth 7-1014e) |
@@ -5292,6 +5300,8 @@ The tools' reader passed dee76b69 with three shoulds and five mays, no must.
 | his F2, out of sight the English Castle refused in other words by that name than by the chart's | one refusal by any of her names (truth 7-1092; `mark_in_sight`, `freesail/orders/navigation.py`). *Left:* "The Grand Château aux Anglois are not in sight", the verb taken from the name's last letter, older |
 | the play reader's S3, two pilots' words that are not true of this chart | Brest's says that a ship of the line takes the mud in the Penfeld at low water of the springs and lies better in the bay, and that stays: it is what Bellin sounds. Morlaix's no longer sends the coasters up to the town: on this chart the river's bed ends near 48.61 N, close on two miles below the quays, which stand on forty metres of hill. The old words come back when Morlaix's step cuts the river |
 | the play reader's S2 and S4, Morlaix's outer road without a feature and Dartmouth's tight anchorage | left, by the lead's word: with Morlaix's step, and with the harbours' |
+| his S1 (the fourth reading, on 3975737a), the first bearing of the road west carries a 74 close under the Roche Piguet | 272 true and 274 as asked, for 270 and 272; truth 7-1016h, by a slack helm. The Isle Verte's words on the chart give the true one. Neither pilot gives a figure |
+| his mays on it | *taken:* Morlaix's file said that no boat reaches the quays, and the game's boat does. *Left:* "three leagues up", which are Faden's words for a way the chart has at two, and come true or not when the river is cut; the English Castle without her capitals when a fix is refused at night, as every mark is; and "are not in sight" |
 | mays 3 and 5 | left: `--no-ground` laying coarse ground, an islet sought in one tile, and `bed_mask` on a block of one row |
 
 **What the 38 cells move.** Measured before it was built, over every river of the region: 38 cells of half a second at
@@ -5311,18 +5321,20 @@ the trunk as cut (a945f8c2) and on this hash merged with it.
 | truth 78 | 96540, of 3,169 | 0254322926022acf → 5ab38507d792a633 |
 
 
-*Run on it, merged with the trunk as cut (3975737a), on Linux:* the chart's files, `test_ports`, `test_places`,
-`test_captains`, `test_reckoning`, `test_orders`, `test_lookout` and the credits' whole with their slow tests and the audit's
-full sweep, 1,456 passed; the 22 tests of the pinned days with truth 7-200 and the merchant's trial of a day, 24 passed; and
-the two shipped days that come into Plymouth, `dispatches-falmouth` and `merchant-schooner-plymouth`, the same byte for byte
-as on the trunk as cut. The words of the marks at Bas moved the build's hash and nothing else: every tile, height and coast
+*Run on it, merged with the trunk as cut (3975737a) and again with the two readers' shoulds on top (23 December), on Linux:*
+the chart's files, `test_ports`, `test_places`, `test_captains`, `test_reckoning`, `test_orders`, `test_lookout` and the
+credits' whole with their slow tests and the audit's full sweep, 1,456 passed and then 1,458; the 22 tests of the pinned days
+with truth 7-200 and the merchant's trial of a day, 24 passed both times, the three logs above at the same figures; and the
+two shipped days that come into Plymouth, `dispatches-falmouth` and `merchant-schooner-plymouth`, the same byte for byte as
+on the trunk as cut. The words of the marks at Bas moved the build's hash and nothing else: every tile, height and coast
 line is the same byte for byte.
 
 Each breakage was put in again, one at a time, in a copy: the later channel standing, the regions' tiles unread, the
 corridors', `also` not looked up, `also` before the features' own names, a clash let by. Each truth fails on its own.
 So do the later ones: her other names not tried in the refusal, or marks offered for her by the words said (7-1092); the
 figures first written, asked of the ship, going east and going west (7-1016e); no error taken from the line, or seed 7's
-kept at every seed (7-1016f); a line three degrees out (7-1016g).
+kept at every seed (7-1016f); a line three degrees out (7-1016g); the first bearing of the road west as it was
+(7-1016h); the block's own region alone compared, the check looking one way, and modern names left out (7-1090b).
 
 ## Fault 179's measure: the tide's reserved figures beside open ones (22 December 2026)
 

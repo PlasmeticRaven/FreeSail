@@ -59,6 +59,8 @@ def test_the_files_that_want_a_browser_are_found_by_reading():
         "test_ship_gl_depth",
     } <= set(stems)
     assert "test_hull_brig" not in stems and "conftest" not in stems
+    # it wants no browser, and two of its truths skip on Windows (a launcher in bash)
+    assert "test_downloads" not in stems
 
 
 def test_a_file_that_names_the_browser_with_a_capital_alone_is_found(tmp_path):
