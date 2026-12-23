@@ -2907,3 +2907,10 @@ TRIAL MERGE READY: /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-041
 - NO WHOLE RUN on the officer's stage until the must's commit is named, staged afresh and read.
 - off1-three.txt (test_knowledge, test_officer, test_captain --slow on wtOff1): 143 dots to 100%, no F, no count line (-qq), exit code not kept. off1-truths.txt started.
 - Trunk check 2489: W2 now ended success (to read); L0, L1 running. Ships fast tier: L0 running.
+
+== 23 Dec 11:22 UTC ==
+- NUDGE 453 PUSHED: code reader's early MUST on da224d45 (own-reply leaving inside the tick). Play reader told (11:17). NEXT NUDGE 454. NEXT FAULT 298.
+- FAULT 297 booked (138's: a save failing as a model leaves is raised at the model); 138 told 11:20; its lock answers under 162.
+- 148 NAMED 8fa45ef6 (fault 289) at 11:15; bridge's 47dc0cea + 9c1e7296 not named yet. Stage both together when the bridge's is named.
+- SHIPS' FAST TIER ALL SIX READ GREEN (L0 4,567/58/1xf + budget 1 passed). Trunk check 2489 five read green; L1 (158451169772) running at 11:21.
+- $S/rec_ships2.py READY (args: merge1 merge2 "check sentence"). Check-in re-armed for 11:57 (trig_01P7qdhUTEcNyV8ysaxv8EWz).
