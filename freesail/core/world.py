@@ -2775,12 +2775,12 @@ class World:
             return
         if self.fault is not None:
             raise fault_mod.ClockStopped(fault_mod.player_words(self.fault))
-        kept, hulls = self.clock.tick, dict(self.__dict__.get("hulls") or {})
+        kept, held = self.clock.tick, fault_mod.held_now(self)
         self.__dict__["_in_a_second"] = True
         try:
             self._second()
         except BaseException as e:  # an interrupt leaves the second as much undone
-            fault_mod.stopped(self, e, kept, hulls)
+            fault_mod.stopped(self, e, kept, held)
             raise
         finally:
             self.__dict__.pop("_in_a_second", None)
