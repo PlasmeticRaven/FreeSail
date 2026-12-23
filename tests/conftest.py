@@ -328,6 +328,13 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "a stand-down and no note",
             )
         ),
+        *(
+            "test_leaving_in_a_broken_second.py::test_truth_7_998_no_models_leaving_is_lost_by_the_"
+            f"failure_of_anothers[{fails}]"
+            for fails in ("a model aboard us", "a model aboard the X")
+        ),
+        "test_leaving_in_a_broken_second.py::test_truth_7_998_one_carried_to_another_ship_who_then_"
+        "stands_down_has_left",
         # carried fault 249: a boat's whole errand sailed twice, the second time to the second
         # that breaks (12 to 42 s)
         *(

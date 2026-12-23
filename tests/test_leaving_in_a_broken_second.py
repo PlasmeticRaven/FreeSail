@@ -18,7 +18,16 @@ from freesail.agents.harness import seating
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.core.world import World
-from tests.test_clock_fault import ROADS, SAID, Broken, _held, frigate_world, tick_breaks
+from tests.test_between_hulls import _brig_alongside
+from tests.test_clock_fault import (
+    ROADS,
+    SAID,
+    Broken,
+    _goes_across,
+    _held,
+    frigate_world,
+    tick_breaks,
+)
 from tests.test_crews import hove_to_world
 
 BRIG = (
@@ -26,6 +35,7 @@ BRIG = (
     "bound for Falmouth"
 )
 OURS, HERS = "a model aboard us", "a model aboard the X"
+FAILS = "the leaving would not be written"
 NOTE = "Nothing in sight, and the glass steady."
 WAYS = {
     "for good": Reply(calls=(call("opt_out", reason="Enough.", final=True),)),
@@ -35,11 +45,9 @@ WAYS = {
 }
 
 
-@pytest.mark.parametrize("way", WAYS)
-@pytest.mark.parametrize("who", [OURS, HERS])
-def test_truth_7_998_a_model_that_leaves_in_a_second_that_breaks_has_left(
-    who, way, monkeypatch, tmp_path
-):
+def _broken_as_they_leave(leavers: list[str], way: str, monkeypatch: Any, fails: str = "") -> Any:
+    """Our officer and the X's, each a model's, and the second in which the leavers have left broken
+    at its end; the act of the one who `fails`, made again, made to raise. The game and the two."""
     w = hove_to_world()
     w.world_order(BRIG)
     w.run(61)
@@ -59,23 +67,31 @@ def test_truth_7_998_a_model_that_leaves_in_a_second_that_breaks_has_left(
 
     held = {OURS: seated(w.first_hull, OURS), HERS: seated(w.vessels.find("X").crew, HERS)}
     w.run(70)
-    goes.add(who)
-    whole, gone = World._second, held[who].agent
+    goes.update(leavers)
+    whole = World._second
 
-    def breaks_as_it_leaves(self: World) -> None:
+    def breaks_as_they_leave(self: World) -> None:
         whole(self)
-        if self.is_followed and gone.released:
+        if self.is_followed and all(held[n].agent.released for n in leavers):
             raise Broken(SAID)
 
+    def cannot(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError(FAILS)
+
     with monkeypatch.context() as m:
-        m.setattr(World, "_second", breaks_as_it_leaves)
-        for _ in range(61):
-            if gone.leavings:
-                break
-            try:
-                w.tick()
-            except Broken:
-                break
+        m.setattr(World, "_second", breaks_as_they_leave)
+        if fails:
+            m.setattr(held[fails], "door_act", cannot, raising=False)
+        with pytest.raises(Broken, match=SAID):
+            w.run(61)
+    return w, held
+
+
+@pytest.mark.parametrize("way", WAYS)
+@pytest.mark.parametrize("who", [OURS, HERS])
+def test_truth_7_998_a_model_that_leaves_in_a_second_that_breaks_has_left(who, way, monkeypatch):
+    w, held = _broken_as_they_leave([who], way, monkeypatch)
+    gone = held[who].agent
     kept = w.fault.kept
     assert w.clock.tick == kept and gone.released
     (left,) = gone.leavings  # once, and of the last whole second
@@ -138,3 +154,71 @@ def test_truth_7_998_with_the_deck_a_stand_down_and_a_leaving_after_it_are_both_
         assert a.released and not a.deck and game.log.digest() == w.log.digest()
         assert not seating(game, "captain", h.model_name).ok
         assert any(NOTE in e.text for e in game.log.all() if e.tick == 29)
+
+
+@pytest.mark.parametrize("fails", [OURS, HERS])
+def test_truth_7_998_no_models_leaving_is_lost_by_the_failure_of_anothers(fails, monkeypatch):
+    """The journals' reader's: both leave for good in the second that breaks, and the one's leaving
+    cannot be made again. The other's is, and it is barred by both roads. The one is not held
+    again in the stopped game, and the fault's own account says what failed."""
+    w, held = _broken_as_they_leave([OURS, HERS], "for good", monkeypatch, fails=fails)
+    (other,) = {OURS, HERS} - {fails}
+    assert [x.tick for x in held[other].agent.leavings] == [w.fault.kept]
+    assert FAILS in w.fault.trace and fails in w.fault.trace and other not in w.fault.trace
+    for h in held.values():
+        assert h.agent.released and not seating(w, "captain", h.model_name).ok
+    saved = json.loads(json.dumps(w.save()))
+    for road in ROADS:
+        got = replay.replay(saved, ship_factory, road=road)
+        assert not seating(got, "captain", other).ok, road
+        on_watch = [h for x in got.hulls.values() for h in x.agents.values()]
+        assert [h.agent.released for h in on_watch if h.model_name == other] == [True], road
+
+
+@pytest.mark.parametrize("by", ["the captain", "the ship"])
+def test_truth_7_998_anothers_stand_down_is_undone_whatever_reason_it_gives(by, monkeypatch):
+    """Whose word it was is told by who gave it, and not by the reason's words alone."""
+    w = frigate_world()
+    h = _held(w, "second officer", every=30)
+    w.run(20)
+    whole = World._second
+
+    def stood_down(self: World) -> None:
+        whole(self)
+        h.stand_down("its own word", by=by)
+        raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", stood_down)
+        tick_breaks(w)
+    saved = json.loads(json.dumps(w.save()))
+    for road in ROADS:
+        got = replay.replay(saved, ship_factory, road=road)
+        assert not got.agents["second officer"].agent.released, road
+        assert got.log.digest() == w.log.digest(), road
+
+
+def test_truth_7_998_one_carried_to_another_ship_who_then_stands_down_has_left(monkeypatch):
+    """A boat puts our officer aboard the brig in the second that breaks, and he stands down there,
+    by another station's name: his own word still, kept at the station where he was."""
+    w, _vessel, _brig = _brig_alongside()
+    h, across = _goes_across(w)
+    home, whole = h.station.name, World._second
+
+    def lands_and_leaves(self: World) -> None:
+        whole(self)
+        if self.is_followed and across():
+            assert h.station.name != home
+            h.stand_down_by_word(NOTE)
+            raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", lands_and_leaves)
+        with pytest.raises(Broken, match=SAID):
+            w.run(3600)
+    assert h.station.name == home and [x.tick for x in h.agent.leavings] == [w.fault.kept]
+    saved = json.loads(json.dumps(w.save()))
+    for road in ROADS:
+        got = replay.replay(saved, ship_factory, road=road)
+        assert got.agents[home].agent.released, road
+        assert got.log.digest() == w.log.digest(), road
