@@ -3061,3 +3061,13 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 148 (15:07): the fifteenth's mends BUILT AND PUSHED NOT NAMED: 60dc9731 (two musts + finally + 09a9ae87's head), 2026882f (two page shoulds), above 0454875c; gate on 3.11 running. Keys put aside: no test reads either from the machine; it will put aside ALL FIVE names (door's own list OTHER_DOORS_KEY_ENV + token) unless I say two -> I say nothing: five is right. Gated with the tip.
 - TO RECORD at next push: e39aa900 named/staged (which fault? 147's walk: grep "7-200"), chart session's St Malo fact under 184, 148's note under 262/299.
 - 15:13 FIRED: view reader + play reader on e39aa900, with the correction of my figure to each.
+
+== 15:30 UTC 23 Dec ==
+- 134 NAMED 282's CURE 27222192 (15:09): stage $S/wt282 = trunk 5fdbe0dc + 27222192, head 630aeead, tree ba02e444, trial-3 276a89c6. FIRED 15:18: chart's reader (VERDICT-9, sailing), journals' reader (VERDICT-20, saves/stream/tests), 134 (287 (a) held unpushed; guards next; six speed floors asked). Recorded + pushed c04f0caa (282, 287, 288 walk, 184 St Malo worse, 262).
+- STILL TO TELL THE OWNER: 282's cure changes `encounter` with no orders (the enemy cutter gets away where she was a prize at 12.58 h) + convoy-six, squadron, dispatches-falmouth. Told not asked.
+- SHIPS SESSION (~15:21) NAMED 303's MENDS: three above 0044a55d, tip a6c1ad4c4 (ffe78b17b two musts + replayed case; 6af5f1106 go ashore + S3; a6c1ad4c4 waterman, not asked, TAKEN). Stage $S/wt303c = wt303 head d38ac683 + a6c1ad4c4: head 63f882c6, tree da787527, lint clean, test_boat_names 15 passed 2 deselected (mine); trial-2 65f29232 (no run started). FIRED 15:28: play reader (VERDICT-303-a6c1ad4c.md, after the walk; trig_017TSNeEaswvhg1Vy9rASc8g), chart's reader (VERDICT-10, after its ninth; trig_017BHXf3bFfSsZp4k1TR4xTw).
+- MY RULING: a man left in no ship: neither road built under 303; the once-a-minute finder goes into the boats' package's draft (shown to the owner with it).
+- NUDGE 472 pushed. NEXT NUDGE 473. NEXT FREE FAULT 311.
+- Runs at 15:24: 313 = 11 success, 3 in progress; 314 = 3 success, 11 in progress; aabbd977's check 51352495034 = 2 in progress, 1 queued.
+- Officer's three commits + report: awaited from the ships session ("no pinned day moved; saves made at 7dc09f82 load right by both roads": its account).
+- CLOUD READERS: view reader (walk V11), play reader (walk, then 303), chart's reader (282 V9, then 303 V10), journals' reader (282 V20); door's reader free. LOCAL: af7a (step 0 tools), a30e (2a98904c); aefd, ac31 free.
