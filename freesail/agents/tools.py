@@ -1005,13 +1005,17 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
         # what is ashore
         return text, "", DOMAIN
     why = domain.why_not(order.verb, spec.object, spec.level)
+    if _puts_a_glass(order, spec) and why is None and not harness.agent.has_deck:
+        # looking, for whoever has not the deck: from where he stands. One who has it sends a
+        # glass aloft by his order, wherever he is
+        return text, "" if domain.is_captains else _no_glass_here(world, station, who), DOMAIN
     if why is None:
         return text, "", DOMAIN
     agent = harness.agent
     if commands:
         # the command devolved on the station (decision 63): the captain's authority whole
         return text, "", COMMAND
-    if reports.told_covers(ship, getattr(agent, "told", ()), text, order, vocab):
+    if reports.told_covers(ship, reports.captains_words(agent), text, order, vocab):
         # an order the captain told the station to carry out is his word for it (decision
         # 63): never refused for what he was told to do
         return text, "", TOLD
@@ -1038,7 +1042,7 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
         return text, "", DANGER
     if isinstance(granted, str):
         return text, f"{who} may not {text}: {granted}", ""
-    said = f"{who} may not {text} without the captain: {why}."
+    said = f"{who} may not {text} without the captain: {why}.{_how_allowed(world, harness, text)}"
     if danger and not opens:
         said += (
             " The officer's own word to avoid a danger opens the helm, heaving to and "
@@ -1105,6 +1109,57 @@ def own_order(world: World, text: str) -> bool:
     return spec is not None and spec.object in ("free", "needs")
 
 
+def off_watch_order(world: World, station: str, text: str) -> bool:
+    """Whether an order is one a station gives with the deck or without: its own
+    reckoning, the deck's conversation, its own moves and the books, a person's own needs
+    and free lines, a glass put on a sail, and what the captain told it to do. The one
+    list of them, for a model at the station (`call`) and for the player at it
+    (`agents.seat.PlayerSeat.submit`): kept in two places, the player's was without the
+    moves, the needs and the told, and an officer with no deck could neither go below nor
+    eat, drink, sleep or ask how he was (the owner, 23 December)."""
+    return (
+        own_reckoning_order(world, text)
+        or conversation_order(world, text)
+        or reach_order(world, text)
+        or own_order(world, text)
+        or glass_order(world, station, text)
+        or told_order(world, station, text)
+    )
+
+
+def _puts_a_glass(order: Any, spec: Any) -> bool:
+    return getattr(spec, "object", "") == "glass" or order.verb == "make her out"
+
+
+def glass_order(world: World, station: str, text: str) -> bool:
+    """Whether an order puts a glass on a sail (`the glass on ...`, `make her out`), which is
+    looking and no order to the ship: an officer with no charge of her may use one as he may
+    take a bearing (carried fault 295). By his place, as a reading is (`_no_glass_here`). Not
+    the captain's station, whose order takes back the deck lent to his book, as it did."""
+    try:
+        from freesail.orders import grammar as imperative
+
+        vocab = load_vocabulary()
+        order = imperative.parse(world.ship, text, vocab)
+        captains = _holder(world, station).domain.is_captains
+    except Exception:  # noqa: BLE001  (words the grammar refuses, a point ship, no domain)
+        return False
+    return not captains and _puts_a_glass(order, vocab.verbs.get(order.verb))
+
+
+def _no_glass_here(world: World, station: str, who: str) -> str:
+    """Why a station has no glass on a sail from where it stands, "" where it has one: what is
+    to be had of a sail is had where `the strangers` are."""
+    from freesail.world import knowledge
+
+    senses = _senses_of(world, station)
+    rows = R.REGISTRY.by_words("the strangers")
+    if senses is None or any(knowledge.reading_here(r, senses) for r in rows):
+        return ""
+    where = knowledge.where_words(rows[0])
+    return f"A sight of a sail is {where}, and {who[:1].lower()}{who[1:]} is {senses.words()}."
+
+
 def told_order(world: World, station: str, text: str) -> bool:
     """Whether an order is one the captain told the station to carry out (decision 63;
     package 65, step 3): his word for that thing, given with the deck or without, and the
@@ -1117,7 +1172,7 @@ def told_order(world: World, station: str, text: str) -> bool:
         if seat is None or seat.station.name != station:
             return False
         harness = seat
-    told = getattr(harness.agent, "told", None) or ()
+    told = reports.captains_words(harness.agent)
     if not told:
         return False
     try:
@@ -1146,6 +1201,34 @@ def reach_order(world: World, text: str) -> bool:
     except Exception:  # noqa: BLE001  (words the grammar refuses, or a point ship)
         return False
     return order.verb in REACH_VERBS
+
+
+def nobody_is_captain(world: World, harness: Any) -> bool:
+    """Whether it is the player who asks and nobody else is at the captain's station: the
+    captain's sentences are his own to give then, from his seat (`PlayerSeat.route`)."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import holder_of
+
+    return harness is getattr(world, "player_seat", None) and holder_of(world, CAPTAIN) is None
+
+
+def _how_allowed(world: World, harness: Any, text: str) -> str:
+    """How an order out of a station's domain is allowed, for the refusal of it (the play
+    reader, 23 December: it named whose the order is and stopped). `you may ...` speaks to the
+    officer of the watch alone; any other station has the captain's word by being told."""
+    from freesail.agents.agent import OFFICER
+
+    station = harness.station.name
+    alone = nobody_is_captain(world, harness)
+    if alone:  # from his own seat he cannot tell himself (`Harness.put_word`)
+        return (
+            " Nobody else is at the captain's station, and his word is yours to give: 'you may "
+            f"{text}' allows it."
+            if station == OFFICER
+            else ""
+        )
+    word = f"you may {text}" if station == OFFICER else f"tell the {station} to {text}"
+    return f" The captain allows it with '{word}'; ask him with 'ask the captain ...'."
 
 
 def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> bool | str | None:
@@ -2080,14 +2163,7 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     # without); and a station with no deck at all (the master's, the lookout's, a
     # passenger's) is judged by its domain alone
     needs_deck = tool.needs_deck and not (
-        name == "submit_order"
-        and (
-            own_reckoning_order(world, str(args.get("text", "")))
-            or conversation_order(world, str(args.get("text", "")))
-            or reach_order(world, str(args.get("text", "")))
-            or own_order(world, str(args.get("text", "")))
-            or told_order(world, station, str(args.get("text", "")))
-        )
+        name == "submit_order" and off_watch_order(world, station, str(args.get("text", "")))
     )
     if (
         needs_deck
@@ -2118,8 +2194,9 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     ):
         # a station with a domain but not the deck (package 37): the captain gives it
         sentence = (
-            f"The {station} has not the deck: the captain gives it with 'you have the "
-            "deck', and until then no order is given."
+            f"The {station} has not the deck: the captain gives it with 'you have the deck'. "
+            f"Until then the {station} gives the ship only what the captain has told him to; ask "
+            "for either with 'ask the captain ...'."
         )
         if harness.agent.deck_lost and harness.domain is not None and harness.domain.is_captains:
             # the captain's station paused (package 40): the deck is his book's, and the

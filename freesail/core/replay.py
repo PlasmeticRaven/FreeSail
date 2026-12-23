@@ -80,12 +80,71 @@ def checkpoint_path(path: str | Path) -> Path:
     return Path(path).with_suffix(CHECKPOINT_SUFFIX)
 
 
-def save_to_file(world: World, path: str | Path, checkpoint: bool = True) -> Path:
+def save_name(world: Any) -> str:
+    """The name a save the game makes of itself is given: by the game's seed, its first ship's,
+    whichever hull is asked or current, and its tick."""
+    from freesail.world.hulls import world_of
+
+    world = world_of(world)
+    first = world.__dict__.get("_own")
+    with world.as_hull(first) if first is not None else contextlib.nullcontext():
+        return f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
+
+
+def save_to_file(
+    world: World,
+    path: str | Path,
+    checkpoint: bool = True,
+    then: Callable[[World], None] | None = None,
+    failed: Callable[[OSError], None] | None = None,
+    folder: bool = False,
+) -> Path:
     """Write the save (the journal, the definition) and, beside it, the checkpoint (the
     shortcut); a checkpoint that cannot be taken (a rule holding something that will not
     pickle) is left out and the save stands alone, as it always did; and so is one of a
-    world left part-way through a tick (`core.fault`), whose save is of the last whole one."""
+    world left part-way through a tick (`core.fault`), whose save is of the last whole one.
+    A game is saved whole whoever asks: handed a hull, as a station aboard a consort holds her
+    for its world, it is her World's (carried fault 294: a checkpoint whose root was a hull was
+    written at every model's leaving a consort, and none of them could be read); and it is read
+    with the followed hull current, as the drivers' own save is, for the log's digest is hers.
+
+    Asked in the middle of a second, by a model that leaves by its own reply, it is written when
+    the second is whole (`World.when_whole`): a consort's part of it is played within the followed
+    ship's, and a checkpoint taken there would be of half a second. `folder`: the place it goes to
+    is made for it where there is none, which the disk may refuse as well. `then` is called with
+    the World once it is written, for the words of it. A disk that will not take it is raised to
+    the caller, who is still there to hear it, where it is written at once; at the second's end it
+    is `failed` that is told, and nothing of it is in the game: a log that knew of a disk would
+    not be the log its own replay writes."""
+    from freesail.world.hulls import world_of
+
+    world = world_of(world)
     path = Path(path)
+
+    heard = True  # whether the caller is still here
+
+    def write() -> None:
+        d = world.__dict__
+        followed = (d.get("hulls") or {}).get(d.get("followed")) or d.get("_own")
+        with world.as_hull(followed) if followed is not None else contextlib.nullcontext():
+            try:
+                if folder:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                _write_save(world, path, checkpoint)
+            except OSError as e:
+                if heard or failed is None:
+                    raise
+                failed(e)
+                return
+            if then is not None:
+                then(world)
+
+    world.when_whole(write)
+    heard = False
+    return path
+
+
+def _write_save(world: World, path: Path, checkpoint: bool) -> None:
     path.write_text(json.dumps(world.save(), indent=2))
     if checkpoint:
         try:
@@ -94,7 +153,6 @@ def save_to_file(world: World, path: str | Path, checkpoint: bool = True) -> Pat
             cp = checkpoint_path(path)
             if cp.exists():
                 cp.unlink()
-    return path
 
 
 def load_file(path: str | Path) -> dict[str, Any]:
@@ -788,7 +846,7 @@ def _new(cls: type) -> Any:
 # What a checkpoint may name (package 115, part B; the cold review's 5.4): an exact list of
 # the classes and functions the game's own checkpoints hold (`core/checkpoint_names.py`,
 # written from the census of `tools/checkpoint_names.py` and held to it by
-# `tests/test_checkpoint_names.py`), and nothing else: no module admitted by its name, so
+# `tests/test_known_truths.py`, truth 7-606), and nothing else: no module admitted by its name, so
 # nothing a module of the game has itself imported, and no dotted name walked from one.
 # The cause it mends: the loader admitted any name in any module beginning `freesail.`
 # and `numpy`, and `builtins.getattr`, and so whatever those modules import (a hand-made

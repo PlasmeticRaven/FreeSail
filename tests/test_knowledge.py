@@ -2076,6 +2076,490 @@ def test_a_seat_without_the_deck_is_answered_its_readings_and_refused_its_orders
     assert e.kind == "agent.refused" and "has not the deck" in e.text
 
 
+def test_a_seated_officer_without_the_deck_sees_to_himself():
+    """The owner, playing the gate as the officer while a model had the deck (23 December): "when I
+    don't have the deck, I can't perform any self orders (how am I, go to the gunroom, eat, drink,
+    sleep)". A person's own moves and needs are his with the deck or without, for the player at a
+    station as for a model there, from the one list of them; the ship's orders still wait for it."""
+    from freesail.agents import tools
+    from freesail.ui.server import Driver
+    from freesail.world.needs import needs_of
+
+    w = world_at()
+    s = seat_player(w, "officer", door="browser")
+    assert not s.agent.deck
+    d = Driver(w)
+    d.tick(60)
+    me = w.needs.person_of(s.order_actor)[0]
+    for line in ("how am I", "eat", "drink"):
+        e = d.submit(line)
+        assert e.kind == "needs.answer" and "has not the deck" not in e.text, (line, e.kind, e.text)
+    for line, there in (("go to the gunroom", "gunroom"), ("come on deck", "quarterdeck")):
+        e = d.submit(line)
+        assert e.kind not in ("agent.refused", "order.rejected"), (line, e.kind, e.text)
+        d.tick(300)
+        assert me.where == there, (line, me.where)
+    d.submit("go below")
+    d.tick(300)
+    needs_of(me).awake_h = 16.0  # a long day: he may sleep
+    e = d.submit("sleep")
+    assert e.kind == "needs.answer" and e.text.startswith("You turn in below"), (e.kind, e.text)
+    for line in ("set the royals", "tack ship", "drop the anchor"):
+        e = d.submit(line)
+        assert e.kind == "agent.refused" and "has not the deck" in e.text, (line, e.kind, e.text)
+    # the one list, whoever holds the station, each of its kinds (the glass has its own test)
+    his = s.station.name
+    for line in ("how am I", "sleep", "go below", "draft a book", "say good morning"):
+        assert tools.off_watch_order(w, his, line), line
+    for line in ("work my reckoning", "my reckoning is 49 55 N 4 59 W"):
+        assert tools.off_watch_order(w, his, line), line
+    for line in ("set the royals", "tack ship", "the officer may go below"):
+        assert not tools.off_watch_order(w, his, line), line
+    assert w.submit("tell the officer to tack ship").kind == "agent.told"
+    assert tools.off_watch_order(w, his, "tack ship")
+    assert not tools.off_watch_order(w, his, "set the royals")
+
+
+@pytest.mark.parametrize("who", ["the player", "a model"])
+def test_another_stations_word_is_no_leave_to_work_the_ship(who):
+    """Carried fault 298, the code reader's of 23 December: the player at the officer's station
+    keeps what anyone tells him, to read, and the master's "set the royals" was taken for the
+    captain's leave to set them; a model there kept the captain's words alone. The captain's are
+    kept by themselves for both, and none is thrown away."""
+    w = world_at()
+    if who == "the player":
+        s = seat_player(w, "officer", door="browser")
+    else:
+        s = _officer_seated(w)
+    his = s.station.name
+    master = {"station": "sailing master", "words": "the sailing master", "place": "on deck"}
+    s.put_word("set the royals", speaker=master)
+    assert not tools.off_watch_order(w, his, "set the royals")
+    assert tools.judge(w, his, "set the royals")[2] != "the captain's word, told"
+    if who == "the player":
+        assert s.submit("set the royals").kind == "agent.refused"
+        assert any("the sailing master" in x.lower() for x in s.agent.told)  # his to read still
+    s.put_word("tack ship")
+    assert tools.off_watch_order(w, his, "tack ship")
+    assert s.agent.told[-1] == "tack ship" == s.agent.bidden[-1]
+    # a checkpoint from before they were kept apart has the one list: the captain's are read out
+    # of it, and the master's are not
+    s.agent.bidden = None
+    assert tools.off_watch_order(w, his, "tack ship")
+    assert not tools.off_watch_order(w, his, "set the royals")
+
+
+@pytest.mark.parametrize("who", ["the player", "a model"])
+def test_a_model_captains_word_is_the_captains(who):
+    """The owner plays the officer under a model captain: what it tells him through its own tools
+    is the captain's word, as the player's own as captain is, and so for a model officer under it
+    (the ships session, 23 December: kept apart by who spoke, it was leave for neither)."""
+    w = world_at()
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(w, captain(policy, 3600, world=w), Fake([reply("")], loop=True))
+    h.start()
+    s = seat_player(w, "officer", door="browser") if who == "the player" else _officer_seated(w)
+    his = s.station.name
+
+    def told(words: str) -> None:
+        tools.call(w, h.station.name, "submit_order", {"text": f"tell the {his} {words}"})
+        assert s.agent.bidden[-1] == words
+
+    told("set the royals")
+    assert tools.off_watch_order(w, his, "set the royals")
+    if who == "the player":  # and out of the one list of a checkpoint from before
+        assert s.agent.told[-1].startswith("The captain (")
+        s.agent.bidden = None
+        assert tools.off_watch_order(w, his, "set the royals")
+    told("I forbid you to set the royals")
+    assert not tools.off_watch_order(w, his, "set the royals")
+    assert len(s.agent.bidden) == 2
+
+
+@pytest.mark.parametrize("who", ["the player", "a model"])
+def test_an_officer_off_watch_puts_a_glass_on_a_sail_from_where_she_is_to_be_seen(who):
+    """Carried fault 295 (the owner's squadron game of 23 December: "the glass on harpy" refused
+    for want of the deck): looking is no order to the ship. Off watch on deck he is shown what the
+    officer with the deck is shown, word for word; from the gunroom nothing, and where to go."""
+    from tests.test_brains import put
+
+    asked = ("the glass on the sail", "make her out")
+
+    def scene(deck: bool):  # type: ignore[no-untyped-def]
+        w = world_at()
+        put(w, "brig", "britain", "49 50 N 5 9 W", "bound for Brest", name="Hope")
+        s = seat_player(w, "officer", door="browser") if who == "the player" else _officer_seated(w)
+        w.run(130)  # the masthead has her in sight
+        if deck:
+            w.submit("you have the deck")
+        assert s.agent.deck is deck
+
+        def give(text: str) -> str:
+            if who == "the player":
+                return s.submit(text).text
+            return str(tools.call(w, s.station.name, "submit_order", {"text": text}))
+
+        return w, s, give
+
+    _w, _s, with_it = scene(True)
+    w, s, without = scene(False)
+    shown = [with_it(x) for x in asked]
+    assert all("glass aloft makes out" in x for x in shown), shown
+    assert [without(x) for x in asked] == shown
+    assert not tools.off_watch_order(w, s.station.name, "give chase")
+    without("go to the gunroom")
+    w.run(120)
+    for x in asked:
+        said = without(x)
+        assert "is to be had on deck or aloft" in said and "in the gunroom" in said, said
+        assert "makes out" not in said and "deck: the captain gives" not in said, said
+    without("come on deck")
+    w.run(120)
+    assert "glass aloft makes out" in without(asked[0])
+
+
+# An order out of the officer's domain, each of a kind, which the captain allows by naming it
+ALLOWED_BY_NAME = ("tack ship", "heave to", "steer SE", "all hands")  # one of the course serves all
+
+
+@pytest.mark.parametrize("who", ["the player", "a model", "the player under a captain"])
+def test_an_officer_refused_is_told_how_leave_is_had_and_it_is_had_so(who):
+    """The play reader, 23 December: the refusal named whose the order is and stopped, and told a
+    model that no order is given without the deck, where what the captain told is. It names the way
+    now, and the way is so; and the player with nobody at the captain's station is told that the
+    captain's word is his own."""
+    w = world_at()
+    if who == "the player under a captain":
+        policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+        Harness(w, captain(policy, 3600, world=w), Fake([reply("")], loop=True)).start()
+    s = _officer_seated(w) if who == "a model" else seat_player(w, "officer", door="browser")
+    his = s.station.name
+
+    def give(text: str) -> str:
+        if who == "a model":
+            return str(tools.call(w, his, "submit_order", {"text": text}))
+        return s.submit(text).text
+
+    alone = who == "the player"
+    said = give("set the royals")
+    assert "until then no order is given" not in said and "'you have the deck'" in said, said
+    if alone:
+        assert "yours to say: nobody else is at the captain's station" in said, said
+        s.route("you have the deck")
+    else:
+        assert "ask" in said and "'ask the captain ...'" in said, said
+        w.submit("you have the deck")
+    assert s.agent.deck
+    for text in ALLOWED_BY_NAME:
+        said = give(text)
+        assert f"'you may {text}'" in said, said
+        assert ("his word is yours to give" in said) is alone, said
+        assert ("'ask the captain ...'" in said) is not alone, said
+        (s.route if alone else w.submit)(f"you may {text}")
+        assert not tools.judge(w, his, text)[1], text
+
+
+def test_a_master_refused_is_told_the_way_that_is_his():
+    """`you may ...` speaks to the officer of the watch: a master has the captain's word by being
+    told, and his refusal says so. The player there with no captain has neither, and is told so
+    by its saying nothing of either."""
+    from freesail.agents.agent import master
+
+    w = world_at()
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(w, master(policy, world=w), Fake([reply("")], loop=True))
+    h.start()
+    his = h.station.name
+    said = tools.judge(w, his, "tack ship")[1]
+    assert f"'tell the {his} to tack ship'" in said and "'you may" not in said, said
+    assert w.submit(f"tell the {his} to tack ship").kind == "agent.told"
+    assert not tools.judge(w, his, "tack ship")[1]
+    alone = world_at()
+    s = seat_player(alone, "master", door="browser")
+    said = s.submit("tack ship").text
+    assert "without the captain" in said and "'you may" not in said and "'tell" not in said, said
+
+
+@pytest.mark.parametrize("who", ["sailing master", "passenger"])
+def test_a_master_or_a_passenger_has_the_glass_on_deck_and_not_below(who):
+    """Carried fault 295's wider half: the glass was every station's from anywhere, so that a
+    master at his berth was told what the brig in the offing did. It is had on deck, and below he
+    is told where a sight of her is to be had."""
+    from freesail.agents.agent import master, passenger
+    from tests.test_brains import put
+
+    w = world_at()
+    put(w, "brig", "britain", "49 50 N 5 9 W", "bound for Brest", name="Hope")
+    if who == "passenger":
+        w.stations.bind("passenger", w.people.find("the surgeon"))
+    made = {"sailing master": master, "passenger": passenger}[who](world=w)
+    h = Harness(w, made, Fake([reply("")], loop=True))
+    h.start()
+    w.run(130)
+    his = h.station.name
+
+    def glass() -> str:
+        return str(tools.call(w, his, "submit_order", {"text": "the glass on the sail"}))
+
+    if who == "passenger":  # the surgeon's place is below
+        tools.call(w, his, "submit_order", {"text": "come on deck"})
+        w.run(120)
+    assert h.senses().words() == "on the quarterdeck"
+    assert "glass aloft makes out" in glass()
+    said = str(tools.call(w, his, "submit_order", {"text": "go to the gunroom"}))
+    w.run(120)
+    assert h.senses().words() == "in the gunroom", said
+    said = glass()
+    assert f"to be had on deck or aloft, and the {his} is in the gunroom." in said, said
+    assert "makes out" not in said
+
+
+def test_a_captain_below_sends_a_glass_aloft_by_his_order_as_he_did():
+    """The place is asked of whoever has not the deck: the captain at his table orders a glass
+    aloft (`make her out`), which an officer below with no charge of her cannot."""
+    from tests.test_brains import put
+
+    w = world_at()
+    put(w, "brig", "britain", "49 50 N 5 9 W", "bound for Brest", name="Hope")
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(w, captain(policy, 3600, world=w), Fake([reply("")], loop=True))
+    h.start()
+    w.run(130)
+    tools.call(w, h.station.name, "submit_order", {"text": "go to the cabin"})
+    w.run(120)
+    assert h.agent.deck and h.senses().words() == "in the cabin"
+    said = tools.call(w, h.station.name, "submit_order", {"text": "make her out"})
+    assert "glass aloft makes out" in str(said), said
+
+
+# What the captain has told the officer, an order, and whether his words are leave for it. The
+# whole sentences are from the kept playtests of this repository, or as near; the rest are made
+TOLD_AND_ASKED = (
+    # as captains have said it in play: in a sentence, with others, politely
+    ("set the royals", "set the royals", True),
+    ("please set the royals when you can", "set the royals", True),
+    ("set the royals and tack ship", "tack ship", True),
+    ("Clew up the foresail and the topgallants, if you please.", "clew up the topgallants", True),
+    ("have the hands clew up the topgallants and courses", "clew up the courses", True),
+    ("We tack ship now, for a bit of southing.", "tack ship", True),
+    ("No, Mr Pearce, we'll tack ship now.", "tack ship", True),
+    ("make sure to take a lunar if it serves", "take a lunar", True),
+    ("I'll go below to rest, and you may tack ship", "tack ship", True),
+    ("steer west", "steer west", True),
+    # another thing, or a word within a word
+    ("set the royals", "set the topgallants", False),
+    ("have the hands clew up the topgallants and courses", "set the courses", False),
+    ("haul the weather bowlines", "eat", False),
+    ("she'll steer easier", "steer e", False),
+    # forbidden, or the captain's own
+    ("do not set the royals on any account", "set the royals", False),
+    ("do not, on any account, set the royals", "set the royals", False),
+    ("you are not to set the royals and tack ship", "tack ship", False),
+    ("never tack ship at night", "tack ship", False),
+    ("no need to set the royals", "set the royals", False),
+    ("I shall tack ship myself at noon", "tack ship", False),
+    ("do not set the royals, but take in the topgallants", "take in the topgallants", True),
+    ("don't tack ship; wear ship", "wear ship", True),
+    ("don't tack ship; wear ship", "tack ship", False),
+    ("rather than tack ship, wear ship", "wear ship", True),
+    ("rather than tack ship, wear ship", "tack ship", False),
+    # another course
+    ("steer west", "steer north", False),
+    ("steer west by north", "steer west", False),
+    ("Steer S by W \u00bd W; steer small", "steer S by W", False),
+)
+
+
+# The captain's words in turn, oldest first (the play reader's scenes of 23 December, and others
+# beside them), an order, and whether they are leave for it
+TOLD_IN_TURN = (
+    # forbidden in other words
+    (("I forbid you to set the royals",), "set the royals", False),
+    (("you are forbidden to tack ship",), "tack ship", False),
+    (("forbear to tack ship",), "tack ship", False),
+    (("leave off trying to tack ship",), "tack ship", False),
+    (("refrain from setting; do not set the royals",), "set the royals", False),
+    # held till he says
+    (("call me before you set the royals",), "set the royals", False),
+    (("before you tack ship, call me",), "tack ship", False),
+    (("wait to tack ship till I come up",), "tack ship", False),
+    (("wait till I come up, then tack ship",), "tack ship", False),
+    (("tack ship when I give the word",), "tack ship", False),
+    (("when I give the word, tack ship",), "tack ship", False),
+    (("tack ship, but not till I say",), "tack ship", False),
+    (("when I say, tack ship",), "tack ship", False),
+    # ...and an order with a time to it is an order
+    (("steer west till I come up",), "steer west", True),
+    (("keep her full until I relieve you",), "keep her full", True),
+    (("before you go below, tack ship",), "tack ship", True),
+    # taken back
+    (("tack ship", "belay that"), "tack ship", False),
+    (("tack ship", "as you were"), "tack ship", False),
+    (("tack ship", "Belay that, Mr Ray; I spoke too fast."), "tack ship", False),
+    (("tack ship", "very good", "belay that"), "tack ship", False),
+    (("please set the royals", "belay that"), "set the royals", False),
+    (("tack ship; no, belay that",), "tack ship", False),
+    (("set the royals", "please set the topgallants", "belay that"), "set the royals", True),
+    (("tack ship", "belay that", "tack ship"), "tack ship", True),
+    (("tack ship", "Belay that, heave the deep-sea lead instead"), "tack ship", False),
+    (("tack ship", "Belay that, heave the deep-sea lead instead"), "heave the deep-sea lead", True),
+    (("set the royals and tack ship", "belay that"), "set the royals", False),
+    # the newest word of a thing, and no other's
+    (("steer west", "steer north"), "steer west", False),
+    (("steer west", "steer north"), "steer north", True),
+    (("steer west", "please steer north now"), "steer west", False),
+    (("set the royals", "take in the royals"), "set the royals", False),
+    (("set the royals", "take in the royals"), "take in the royals", True),
+    (("heave to", "fill away"), "heave to", False),
+    (("bear away two points", "come up two points"), "bear away two points", False),
+    (("steer west until noon, then steer south",), "steer west", True),
+    (("steer west until noon, then steer south",), "steer south", True),
+    (("brace the yards square", "brace the yards sharp up"), "brace the yards square", False),
+    (("steer west", "do not steer north"), "steer west", True),
+    (("set the royals", "set the topgallants"), "set the royals", True),
+    (("steer west", "I shall steer north myself"), "steer west", True),
+    (("steer west", "check her, and drop astern of the frigate"), "steer west", True),
+    (("steer west", "if she closes our course ahead, luff"), "steer west", True),
+    (("steer west", "shape a course for Falmouth"), "steer west", False),
+    # plain orders with a word in them that forbids, or the captain's own doing before them
+    (("do not fail to tack ship at eight bells",), "tack ship", True),
+    (("do not forget to heave the log",), "heave the log", True),
+    (("don't hesitate to reef the topsails",), "reef the topsails", True),
+    (("never mind the royals, set the topgallants",), "set the topgallants", True),
+    (("never mind the royals, set the topgallants",), "set the royals", False),
+    (("do not wait for me, tack ship",), "tack ship", True),
+    (("I must sleep, tack ship at eight bells",), "tack ship", True),
+    (("I have marked the chart, steer west",), "steer west", True),
+    (
+        ("No need to fight for the exact mark, you can keep her full",),
+        "keep her full",
+        True,
+    ),
+    (("why not set the royals",), "set the royals", True),
+    (("don't call me, just tack ship",), "tack ship", True),
+    # what forbids goes on where it did
+    (("do not tack ship, wear ship, or heave to without me",), "wear ship", False),
+    (("do not tack ship, wear ship, or heave to without me",), "heave to", False),
+    (("do not set the royals, tack ship",), "tack ship", True),
+    (("never, in my absence, tack ship",), "tack ship", False),
+    (("under no circumstances, Mr Ray, tack ship",), "tack ship", False),
+    (("do not set the royals", "belay that"), "set the royals", False),
+)
+
+
+@pytest.fixture(scope="module")
+def her():
+    from freesail.api.session import make_world
+    from freesail.orders.vocabulary import load_vocabulary
+
+    return make_world(7, "data/ships/frigate-36.yaml").ship, load_vocabulary()
+
+
+@pytest.mark.parametrize(
+    "scenes",
+    [
+        pytest.param([((told,), asked, leave) for told, asked, leave in TOLD_AND_ASKED], id="one"),
+        pytest.param(TOLD_IN_TURN, id="in turn"),
+    ],
+)
+def test_what_the_captain_told_is_leave_for_what_he_told_and_no_more(scenes, her):
+    """Carried fault 296, the play reader's of 23 December: a word that forbade an order held the
+    order's words, and was leave to give it. His words are read in clauses, as captains speak
+    them in the kept games: what forbids, waits on him, keeps to himself or names another course
+    is no leave; "belay that" ends the word before it; and his newest word of a thing stands."""
+    from freesail.orders import grammar
+    from freesail.world.reports import told_covers
+
+    ship, vocab = her
+    wrong = [
+        (told, asked, leave)
+        for told, asked, leave in scenes
+        if told_covers(ship, told, asked, grammar.parse(ship, asked, vocab), vocab) is not leave
+    ]
+    assert not wrong, wrong
+
+
+def test_an_order_never_told_is_judged_without_reading_every_word_by_the_grammar(her, monkeypatch):
+    """A long game's officer has hundreds of clauses told him, and the grammar takes thousandths
+    of a second to refuse each: it is asked only of those that begin with an order's words."""
+    from freesail.orders import grammar
+    from freesail.world.reports import told_covers
+
+    ship, vocab = her
+    order = grammar.parse(ship, "let go the best bower", vocab)
+    asked: list[str] = []
+    real = grammar.parse
+    monkeypatch.setattr(grammar, "parse", lambda s, x, v: (asked.append(x), real(s, x, v))[1])
+    told = ["Very good, Mr Pearce, I am happy with that; the night is fine.", "steer west"] * 50
+    assert not told_covers(ship, told, "let go the best bower", order, vocab)
+    assert set(asked) == {"steer west"}
+
+
+@pytest.mark.parametrize("who", ["the player", "a model"])
+def test_the_captains_newest_word_stands_and_nobody_elses_is_leave(who):
+    """Carried fault 296, in play: told the thing, the officer without the deck does it; told
+    after it not to, he does not; and told by the lookout, or asked by him, he never could."""
+    from freesail.agents import tools
+
+    w = world_at()
+    if who == "the player":
+        s = seat_player(w, "officer", door="browser")
+        give = s.submit
+    else:
+        s = _officer_seated(w)
+        give = lambda text: tools.call(w, s.station.name, "submit_order", {"text": text})  # noqa: E731
+
+    told: list[str] = []
+
+    def given(text: str) -> bool:
+        said = give(text)
+        words = said.text if hasattr(said, "text") else str(said)
+        told.append(words)
+        return "has not the deck" not in words and "without the captain" not in words
+
+    looks = {"station": "lookout", "words": "the lookout", "place": "at the masthead"}
+    s.put_word("sir, will you set the royals?", speaker=looks)
+    assert not given("set the royals")
+    assert w.submit("tell the officer to set the royals").kind == "agent.told"
+    assert given("set the royals")
+    assert w.submit("tell the officer do not set the royals on any account").kind == "agent.told"
+    assert not given("set the royals")
+    # and he is told why, and what gives him leave
+    assert "'you have the deck'" in told[-1], told[-1]
+    assert w.submit("tell the officer to steer west").kind == "agent.told"
+    assert given("steer west") and not given("steer north")
+    # with the deck, a manoeuvre is the captain's still, and forbidden it he is told whose it is
+    assert w.submit("you have the deck").kind == "agent.deck"
+    assert w.submit("tell the officer never tack ship in the night").kind == "agent.told"
+    assert not given("tack ship") and "without the captain" in told[-1], told[-1]
+
+
+@pytest.mark.parametrize("deck", [False, True])
+def test_a_seated_officer_sees_to_himself_in_a_game_taken_up_by_a_new_server(tmp_path, deck):
+    """The owner's save of 23 December, taken up by a server just started: nobody has been seated
+    in that process, and the officer at his station is still a person who eats and drinks, with
+    the deck or without it."""
+    from freesail.core import events, replay
+    from freesail.ui.server import Driver
+
+    w = world_at()
+    s = seat_player(w, "officer", door="browser")
+    if deck:
+        assert w.submit("you have the deck").kind == "agent.deck"
+    w.run(60)
+    path = replay.save_to_file(w, tmp_path / "officer.json")
+    events.STATION_ACTORS.clear()  # as a process just started has them
+    again, report = replay.load_report(path)
+    assert report.how == "checkpoint", report.checkpoint
+    seat = again.player_seat
+    assert seat.station.name == s.station.name and seat.agent.deck is deck
+    d = Driver(again)
+    for line in ("how am I", "eat", "drink"):
+        e = d.submit(line)
+        assert e.kind == "needs.answer", (line, e.kind, e.text)
+    assert seat.station.title in events.STATION_ACTORS
+
+
 def test_a_visitors_word_to_the_captain_goes_to_her_captain_and_is_shown_him():
     """Truth 7-458, (b) (package 98, the lead's addition of 2026-11-10): the player a visitor
     aboard another ship (no captive) says and asks his word to her captain, a line of her log
