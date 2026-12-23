@@ -69,6 +69,7 @@ A second call is answered in words and changes nothing (*All hands are called al
 Any order that sets men to work can name the hands for it: the request is then filled from that watch or that station alone. Said Luce's way, `send the ... to ...`; or with the hands after the order, `... with the starboard watch`. A watch that is below is **turned up** for the work, coming up as all hands do (*Turned up the larboard watch.*, at the start of a voyage), and stays up until piped down.
 
 ```orders frigate
+# rejected: send the marines aloft to loose the main topsail
 send the larboard watch aloft to loose the fore topsail
 send the fore topmen aloft to furl the fore topsail
 set the jib with the forecastlemen
@@ -76,19 +77,20 @@ brace the main yard sharp up with the afterguard
 set the spanker with the marines
 set plain sail with the starboard watch
 pipe down
-# rejected: send the marines aloft to loose the main topsail
 # rejected: tack ship with the larboard watch
 # rejected: haul the main brace with the starboard watch
 # rejected: send the larboard watch aloft
 ```
 
-Marines and idlers do not go aloft; the ship's evolutions (tacking, wearing) take all hands and no smaller party; and a level-0 order such as hauling a brace is the officer's own adjustment, with no hands to name. The schooner has no marines and no main top:
+Marines and idlers do not go aloft; the ship's evolutions (tacking, wearing) take all hands and no smaller party; and a level-0 order such as hauling a brace is the officer's own adjustment, with no hands to name. The schooner has no marines and no main top, and her watch on deck has but three hands for the fore topsail, too few to set it, so all hands are called first. Without them she takes the order and the work waits: *Not hands enough on deck to set the fore topsail; the watch on deck has but three hands for it, and it waits for the watch to be relieved or all hands called.*
 
 ```orders schooner
-send the fore topmen aloft to loose the fore topsail
-set the foresail with the larboard watch
 # rejected: set the mainsail with the marines
 # rejected: send the main topmen to loose the fore topsail
+call all hands
+send the fore topmen aloft to loose the fore topsail
+pipe down
+set the foresail with the larboard watch
 ```
 
 A party too small for the work is refused at once, with the numbers, since waiting would not make it larger: by day, `reef the mainsail, one reef with the idlers` in the schooner is answered *The idlers are four; reefing the mainsail wants ten. Call all hands, or name the watch.* The watch on deck short of hands because some are at other work is another matter: the work waits for them (chapter 3), and they come.

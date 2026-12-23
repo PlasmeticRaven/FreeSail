@@ -34,7 +34,9 @@ timing:
   send_up_s: 150   # lower the old down to leeward, sway the new aloft (judgement)
   bend_s: 240      # bring to and bend, the gear shifted (judgement)
   set_s: 120       # let fall and sheet home, when the old sail was drawing: between the set evolutions' 75 and 150 s (judgement)
-on_start: {log: "Stand by to shift the {sail}! Aloft topmen; lay out, furl and unbend."}
+# the first line by the sail (`scripts.ShiftScript.words`: a whole lateen's yard lowered on deck to
+# unbend and bend there, every other sail by topmen aloft as before)
+on_start: {log: "Stand by to shift the {sail}! {how_shifted}"}
 on_complete: {log: "Shifted the {sail}; the {bent} bent ({canvas}) and {left}, {spare_sails} left in the sail room.", kind: sail.shifted, severity: notable}
 on_fail: {log: "Could not shift the {sail}: {reason}", kind: evolution.failed, severity: notable}
 # crew: the men of the sail's part of the ship, aloft and at the burtons and buntlines

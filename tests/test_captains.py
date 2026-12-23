@@ -235,14 +235,29 @@ def _way(w, start: Position, end: Position) -> tuple[list[str], str]:
             "",
             id="sailed to and fro off Portland Bill",
         ),
-        # off the Penmarks: refused by the leg between the two marks, and the first serves
+        # off the Penmarks: refused by the leg between two later marks, and the first serves. The
+        # place is package 147's (step 2b-ii), found on its chart by the old search itself, which
+        # laid 47 45.8 N 4 25.6 W, then three more off the Raz in turn, and "crosses the land on
+        # the leg to 48 03.9 N 4 43.2 W". Old, the case below, which its chart no longer has go to
+        # and fro
+        pytest.param(
+            "biscay-north",
+            (47.09, -3.09),
+            (48.14, -4.91),
+            ["47 45.8 N 4 25.6 W"],
+            "",
+            id="refused though the first mark serves",
+        ),
+        # the first place of that kind, on the chart before package 147: one mark, 48 01.3 N
+        # 4 46.6 W, of two it went to and fro between. The isle of Sein is land now, and the search
+        # ends of itself at the second, both wanted
         pytest.param(
             "biscay-north",
             (46.84, -3.34),
             (47.99, -4.84),
-            ["48 01.3 N 4 46.6 W"],
+            ["48 01.7 N 4 46.7 W", "47 59.4 N 4 47.1 W"],
             "",
-            id="refused though the first mark serves",
+            id="by the isle of Sein",
         ),
         # Cornwall between: no mark serves, each is laid once, and the refusal stands
         pytest.param(
@@ -255,13 +270,15 @@ def _way(w, start: Position, end: Position) -> tuple[list[str], str]:
         ),
         # the two marks off Beniguet of the chart session's case, on the trunk's own chart: the
         # way to Morlaix's first mark from the Iroise. The leg to the first crosses the isle's
-        # bank, which the search never tries (carried fault 170), so she is refused still
+        # bank, which the search never tries (carried fault 170), so she is refused still. On
+        # package 147's chart the first lies a cable off its old place, the second by St Matthew's
+        # (old: 48 22.4 N 4 51.6 W and 48 21.2 N 4 52.7 W), and they do not alternate
         pytest.param(
             "channel-west",
             (48.0, -5.6),
             (48.75, -(3 + 52.8 / 60)),
-            ["48 22.4 N 4 51.6 W", "48 21.2 N 4 52.7 W"],
-            "crosses the land on the leg to 48 22.4 N 4 51.6 W",
+            ["48 22.3 N 4 51.6 W", "48 25.3 N 4 48.0 W"],
+            "crosses the land on the leg to 48 22.3 N 4 51.6 W",
             id="Beniguet, bound for Morlaix",
         ),
     ],
@@ -269,7 +286,7 @@ def _way(w, start: Position, end: Position) -> tuple[list[str], str]:
 def test_fault_168_the_headland_search_does_not_go_to_and_fro(region, start, end, marks, refused):
     """Carried fault 168 (the chart session, 21 December): the search for a way round a
     headland stopped when a mark repeated at once and not when two alternated, so it laid the
-    same two three times over and kept all six. Four places on the trunk's own chart. OLD:
+    same two three times over and kept all six. Five places on the trunk's own chart. OLD:
     two marks in turn, three times over."""
     w = _channel(region, *start)
     assert _way(w, Position(*start), Position(*end)) == (marks, refused)

@@ -676,6 +676,48 @@
       var cx = car[0] - (2 * (spec.area_m2 || 0) - under) / Math.max(penne[1] - car[1], 1e-6);
       return [car, car, penne, [Math.min(Math.max(cx, penne[0]), car[0]), cz]];
     }
+    /** The owner's note 4 of 2026-12-21 ("Visible reefs for lateens in the new viewer") and their word
+     *  of the 22nd ("For the reef, we can go with the "along the yard" for lateens"): a sail's
+     *  corners [tack, throat, peak, clew] in its file's plane with its reefs in, its reef taken in
+     *  along its yard. Its bands lie obliquely (Lescallier 1791, "un ris placé obliquement"), each
+     *  from its throat to its leech, so many of them as leave the share `left` of its area, the
+     *  engine's (`reefFraction`): the wedge of cloth above the band is rolled along the yard, and
+     *  the band is the head, on the yard from the throat as far as it is long; the cloth below it
+     *  is as it was cut, turned up about the throat, its clew with it, its tack at its place. */
+    function reefedCut(c, left) {
+      if (!(left < 1)) return c;
+      var tack0 = c[0], T = c[1], P = c[2], C = c[3];
+      var head = [P[0] - T[0], P[1] - T[1]], headL = Math.hypot(head[0], head[1]);
+      if (headL < 1e-9) return c;
+      function areaOf(p) {
+        var a = 0;
+        for (var i = 0; i < p.length; i++) {
+          var q = p[(i + 1) % p.length];
+          a += p[i][0] * q[1] - q[0] * p[i][1];
+        }
+        return Math.abs(a) / 2;
+      }
+      function tied(s) { // reefed on the band that meets the leech a share `s` of its length down
+        var bx = P[0] + (C[0] - P[0]) * s - T[0], bz = P[1] + (C[1] - P[1]) * s - T[1];
+        var long = Math.hypot(bx, bz);
+        // the turn that lays the band along the head
+        var co = (bx * head[0] + bz * head[1]) / (long * headL), si = (bx * head[1] - bz * head[0]) / (long * headL);
+        var x = C[0] - T[0], z = C[1] - T[1];
+        return [
+          tack0,
+          T,
+          [T[0] + (head[0] * long) / headL, T[1] + (head[1] * long) / headL],
+          [T[0] + x * co - z * si, T[1] + x * si + z * co],
+        ];
+      }
+      var whole = areaOf(c), lo = 0, hi = 1;
+      for (var i = 0; i < 50; i++) {
+        var mid = (lo + hi) / 2;
+        if (areaOf(tied(mid)) > left * whole) lo = mid;
+        else hi = mid;
+      }
+      return tied((lo + hi) / 2);
+    }
     /** A whole lateen drawn (V1): three corners on its yard, the yard slung a third of its length
      *  from its car (the lower, fore end) on its mast's raked line, where its head crosses the
      *  yard's height in its file's cut (Lescallier 1791 p. 379; tools/ships/lateen.py), a mast's
@@ -706,7 +748,10 @@
      *  the good hand, the cloth hinged on its yard: off its slings' fore-and-aft plane by its
      *  distance below the head's line times the sine of the sheet's angle (`belowHead`), where the
      *  swing leaves it short of that, its height and its place fore and aft as cut; its tack stays
-     *  at the car. On the bad hand, not aback, it is pressed on its mast, where its yard lies to
+     *  at the car. Her clew is never let below the height it is cut at: the polacre's fore mast is
+     *  raked forward, and the swing about it let her clew down 0.47 m with her sheet at 60 degrees
+     *  and 0.86 at 85 (the owner's word of 22 December: the clew up, the yard's swing whole). On the
+     *  bad hand, not aback, it is pressed on its mast, where its yard lies to
      *  windward: a clew forward of its mast at its own height is held on the mast there, on the
      *  face its yard is on (the bouffette's). One at or abaft it stands where the swing about the
      *  slings' upright puts it, as before: the great lateen's, under its slings at its upright
@@ -766,25 +811,34 @@
       function up(d) {
         return add(base, mul(axis, d));
       }
-      var pts = c.map(place);
       // its sheet holds its clew while its cloth stands on it: brailed up in its gear, loosed or
       // furled, the cloth hangs from its yard as cut, on its swing
       var sheeted = !inPlane && !GATHERED[dyn.state] && !FURLED_ISH[dyn.state];
+      // its reefs in, while its cloth stands on its sheet: tied up along its yard (`reefedCut`)
+      var cut = sheeted ? reefedCut(c, reefFraction(spec, dyn)) : c;
+      var pts = cut.map(place);
       if (clear && sheeted) {
         // its clew out to leeward with its sheet, as far as the cloth hinged on its yard holds it
         // off its slings' plane, where the swing leaves it short of that
-        var held = belowHead(c[3]) * sa, off = sw * (pts[3][1] - ss * lugLee);
+        var held = belowHead(cut[3]) * sa, off = sw * (pts[3][1] - ss * lugLee);
         if (held > off) pts[3][1] += sw * (held - off);
+        // and never let below the height it is cut at: about a mast raked forward the swing lets it
+        // down as it goes out (the owner's word of 22 December; the yard's swing is untouched)
+        if (deck + cut[3][1] - pts[3][2] > 1e-9) pts[3][2] = deck + cut[3][1];
       }
       var clewX = M && M.xAt ? M.xAt(deck + c[3][1]) : null;
-      if (pressed && sheeted && clewX !== null && c[3][0] > clewX) pts[3] = v(clewX, ss * lugLee, deck + c[3][1]);
+      var mastX = M && M.xAt ? M.xAt(deck + cut[3][1]) : null; // the mast at its clew's height, reefed or whole
+      if (pressed && sheeted && mastX !== null && cut[3][0] > mastX) pts[3] = v(mastX, ss * lugLee, deck + cut[3][1]);
       // its reach about its slings and the heights it reaches, swung any way on either hand: on
       // the good hand each point about its mast's raked line, which carries it up or down as far
-      // as it lies off that line times the rake's sine; on the bad hand a clew may lie on its mast
+      // as it lies off that line times the rake's sine; on the bad hand a clew may lie on its mast.
+      // Every reef it can take in is in it too, its clew turned up and aft (`reefedCut`)
       var reach = clewX === null ? 0 : Math.abs(clewX - mx);
       var heights = [deck + carQ[1], deck + penneQ[1], deck + c[0][1], deck + c[3][1]];
       var rake = Math.sqrt(Math.max(0, 1 - axis[2] * axis[2]));
-      [carQ, penneQ].concat(c).forEach(function (q) {
+      var clews = [c[3]];
+      for (var n = 1; n <= (spec.reef_bands || 0); n++) clews.push(reefedCut(c, reefFraction(spec, { reefs: n }))[3]);
+      [carQ, penneQ].concat(c, clews).forEach(function (q) {
         var r = v(q[0] - sx, 0, q[1] - sz);
         var par = dot(axis, r), off = len(sub(r, mul(axis, par)));
         reach = Math.max(reach, Math.abs(q[0] - sx), Math.abs(par) * rake + off);
@@ -792,12 +846,14 @@
       });
       // and its clew held out by its sheet on the good hand, as far as it goes at any sheet: swung
       // about the raked line, its hold square to the cloth's fore-and-aft plane (by the degree)
-      var rc = v(c[3][0] - sx, 0, c[3][1] - sz), bh = belowHead(c[3]);
-      for (var deg = 0; deg <= 90; deg++) {
-        var cg = Math.cos((deg * Math.PI) / 180), sg = Math.sin((deg * Math.PI) / 180);
-        var pc = add(add(mul(rc, cg), mul(cross(axis, rc), sg)), mul(axis, dot(axis, rc) * (1 - cg)));
-        reach = Math.max(reach, Math.hypot(pc[0], Math.max(Math.abs(pc[1]), bh * sg)));
-      }
+      clews.forEach(function (q) {
+        var rc = v(q[0] - sx, 0, q[1] - sz), bh = belowHead(q);
+        for (var deg = 0; deg <= 90; deg++) {
+          var cg = Math.cos((deg * Math.PI) / 180), sg = Math.sin((deg * Math.PI) / 180);
+          var pc = add(add(mul(rc, cg), mul(cross(axis, rc), sg)), mul(axis, dot(axis, rc) * (1 - cg)));
+          reach = Math.max(reach, Math.hypot(pc[0], Math.max(Math.abs(pc[1]), bh * sg)));
+        }
+      });
       var along = [-ca, sw * sa, 0];
       return {
         pts: pts,
@@ -4523,6 +4579,12 @@
 
   // §2.5, §3.3 (judgement; the questions to the owner's shelf, §11.2)
   var LID_OPEN_DEG = 70; // a lid hauled up from hanging shut, outboard
+  // nudge 295, item 2 (V-g49): a port's face laid on her drawn side (`portFace`): a column at each
+  // of her stations within it, between which her side runs straight (FACE_COLS even ones on a hull
+  // with none served), and as few rows, up to FACE_ROWS, as lay it within FACE_OFF_M of her side,
+  // well inside a layer of the WebGL view's (30 mm): in three rows the 64's port at 21.09 m abaft
+  // the middle lay 26 mm within it, and her wale was drawn over the port from off her bow
+  var FACE_COLS = 6, FACE_ROWS = 8, FACE_OFF_M = 0.004;
   // package 90, V4: a port is named by its deck as the log names it ("the lee lower-deck ports",
   // `freesail/combat/ports.py`'s `_DECKS_SAID_SO`): these decks with "-deck", every other deck
   // its own word ("a quarterdeck port"); "a lower-deck port", "a middle-deck port"
@@ -4544,6 +4606,8 @@
   // §4.2 (judgement, to be held against the period's words: R3, R6)
   var FLASH_S = 0.15;
   var FLASH_CALIBRES = 6;
+  // a gun's outside at the muzzle in calibres of her bore (`viewer_guns.MUZZLE_CALIBRES`)
+  var MUZZLE_CALIBRES = 2.2;
   var THROW_M = 4; // the smoke thrown out along the barrel at 6 lb of powder
   var PLUME_GROW_S = 2.5;
   var PLUME_RADIUS_M = 3; // at 6 lb of powder, grown
@@ -4624,14 +4688,81 @@
     return !st.shut && st.state !== "secured";
   }
 
+  /** Nudge 295, item 2 (V-g49, the owner's note: "The gun ports are hidden underneath the light
+   *  streak on the sides of xebec, and possibly the polacre"): a port's face on her drawn side,
+   *  its corners `pts` [sill aft, sill forward, top forward, top aft] on her side `sign` (+1
+   *  starboard): rows of points from its sill to its top, at its ends and at each of her stations
+   *  within its width (`stationsX`), each on her drawn side (`hbAt`, the form's rule her strips
+   *  and her band are laid by) at its own place fore and aft and its height. The port is a flat
+   *  figure with its corners on her side; where her side rounds within its width, at her bows and
+   *  her quarters, her side and her band stood in front of its middle (the polacre's foremost
+   *  port's 0.16 m, the three-decker's aftermost 0.74 m), and the WebGL view, laying it a layer
+   *  nearer than her band, drew her band over it. That view lays its fill on this face, the
+   *  surface her band is laid on, so that it is drawn on her band as the plain view draws it; its
+   *  corners and its outline are as before. */
+  function portFace(pts, sign, hbAt, railAt, stationsX) {
+    var x0 = pts[0][0], x1 = pts[1][0], cols = [0, 1];
+    stationsX.forEach(function (x) {
+      if (x1 - x0 > 1e-9 && x > x0 && x < x1) cols.push((x - x0) / (x1 - x0));
+    });
+    if (!stationsX.length) for (var i = 1; i < FACE_COLS; i++) cols.push(i / FACE_COLS);
+    cols.sort(function (a, b) {
+      return a - b;
+    });
+    cols = cols.filter(function (u, k) {
+      return k === 0 || u - cols[k - 1] > 1e-6; // two stations at one place, once
+    });
+    function at(u, w) {
+      var p = lerp(lerp(pts[0], pts[1], u), lerp(pts[3], pts[2], u), w);
+      // held to her rail as its corners are: her sheer dips below a straight edge between them,
+      // and above her side `hbAt` gives none
+      var z = Math.min(p[2], railAt(p[0]).z - ON_LINE_M);
+      return v(p[0], sign * hbAt(p[0], z), z);
+    }
+    function rowsOf(n) {
+      var rows = [];
+      for (var j = 0; j <= n; j++) {
+        rows.push(cols.map(function (u) {
+          return at(u, j / n);
+        }));
+      }
+      return rows;
+    }
+    // how far her side stands off the face laid in these rows: at the middle of each edge up it,
+    // and of each cell, whose two triangles meet on its middle
+    function off(rows) {
+      var most = 0, n = rows.length - 1;
+      for (var j = 0; j < n; j++) {
+        cols.forEach(function (u, k) {
+          var a = rows[j][k], up = rows[j + 1][k];
+          most = Math.max(most, Math.abs(at(u, (j + 0.5) / n)[1] - (a[1] + up[1]) / 2));
+          if (k + 1 < cols.length) most = Math.max(most, Math.abs(at((u + cols[k + 1]) / 2, (j + 0.5) / n)[1] - (a[1] + rows[j + 1][k + 1][1]) / 2));
+        });
+      }
+      return most;
+    }
+    var n = 1, rows = rowsOf(n);
+    while (n < FACE_ROWS && off(rows) > FACE_OFF_M) rows = rowsOf((n *= 2));
+    return rows;
+  }
+  // each port's face, worked once: the same on her side whatever she does
+  var FACES = typeof WeakMap === "function" ? new WeakMap() : null;
+
   function portFigures(hull, graph, snapshot) {
     var ports = (graph && graph.ports) || [];
     if (!ports.length) return [];
     var profile = drawnProfile(hull);
     var hbAt = drawnSideAt(hull);
     var railAt = drawnRailAt(hull);
+    var stationsX = servedStations(hull)
+      ? formHull(hull).stations.map(function (st) {
+          return st.x;
+        })
+      : [];
     var figs = [];
     ports.forEach(function (port) {
+      var faces = (FACES && FACES.get(port)) || {};
+      if (FACES) FACES.set(port, faces);
       // a port cut to the rail follows it where it steps down within the port's width (the
       // 64's foremost quarterdeck port, at her breast)
       var corners = portCorners(profile, port).map(function (c, i) {
@@ -4642,13 +4773,14 @@
         var pts = corners.map(function (c) {
           return v(c[0], sign * hbAt(c[0], c[1]), c[1]);
         });
+        if (!faces[side]) faces[side] = portFace(pts, sign, hbAt, railAt, stationsX);
         var mid = stripMid(hull, side, port.x_m, centroid(pts));
         var open = portOpen(port, side, snapshot);
         var gid = port.guns[side] || port.guns.both;
         var deckWords = (DECKS_SAID_SO.indexOf(port.deck) >= 0 ? port.deck + "-deck" : port.deck) + " port";
         var aPort = (/^[aeiou]/.test(deckWords) ? "an " : "a ") + deckWords;
         var words = open ? aPort + ", open" : !gid ? "an empty " + deckWords + ", its lid shut" : gunState(snapshot, gid).shut ? aPort + ", shut, the sea at its sill" : aPort + ", its lid shut";
-        figs.push({ kind: "hull", part: open ? "port" : "lid", side: side, cls: open ? "open" : "shut", pts: pts, sortAt: mid, outward: faceOut(pts, sign), sea: true, words: words, deck: port.deck, at_x: port.x_m });
+        figs.push({ kind: "hull", part: open ? "port" : "lid", side: side, cls: open ? "open" : "shut", pts: pts, sortAt: mid, outward: faceOut(pts, sign), sea: true, words: words, deck: port.deck, at_x: port.x_m, face: faces[side] });
         if (open) {
           // the lid hauled up outboard about its hinge along the port's top
           var a = (LID_OPEN_DEG * Math.PI) / 180;
@@ -4744,7 +4876,7 @@
   function gunFiguresAt(hull, gun, st, out) {
     var m = gunMount(hull, gun, st);
     var L = gun.length_m, rb = gun.breech_m / 2, rm = gun.muzzle_m / 2;
-    var words = gun.name + ", a " + gun.kind_words + ": " + (st.shut ? "run in, the sea at its port" : st.state);
+    var words = (gun.name ? gun.name + ", a " + gun.kind_words : "a gun") + ": " + (st.shut ? "run in, the sea at its port" : st.state);
     var base = { kind: "gun", id: gun.id, cls: gun.kind, state: st.state.replace(/ /g, "_"), side: gun.side, words: words };
     function fig(part, pts, piece) {
       var f = {};
@@ -5333,19 +5465,22 @@
         var k = age / RECOIL_S;
         moving[gun.id] = outNow + (muzzleOut(gun, "run in") - outNow) * k;
       }
-      var scale = Math.pow((gun.charge_lb || PLUME_CHARGE_LB) / PLUME_CHARGE_LB, 1 / 3);
+      // another ship's round is served by the size of its smoke, and her guns with no charge
+      var scale = f.smoke || Math.pow((gun.charge_lb || PLUME_CHARGE_LB) / PLUME_CHARGE_LB, 1 / 3);
+      var ofIt = gun.name || "a gun";
       if (age < FLASH_S) {
         // a star at the muzzle, drawn facing the viewer (`projectEffects`)
-        var fr = (gun.bore_m * FLASH_CALIBRES) / 2;
+        // the flash by the gun's bore, or by her muzzle's outside where no bore is served
+        var fr = ((gun.bore_m || gun.muzzle_m / MUZZLE_CALIBRES) * FLASH_CALIBRES) / 2;
         var fc = add(muzzle, mul(m.d, fr * 0.6));
-        figs.push({ kind: "effect", id: "flash." + n, cls: "flash", at: fc, radius: fr, star: true, words: "the flash of " + gun.name });
+        figs.push({ kind: "effect", id: "flash." + n, cls: "flash", at: fc, radius: fr, star: true, words: "the flash of " + ofIt });
       }
       var grow = Math.min(age / PLUME_GROW_S, 1);
       var radius = PLUME_RADIUS_M * scale * (0.25 + 0.75 * grow) * (1 + PLUME_SPREAD * Math.max(age - PLUME_GROW_S, 0));
       var thrown = mul(m.d, THROW_M * scale * Math.sqrt(grow));
       var away = add(thrown, mul(drift, age)); // in the air from the muzzle as heeled
       var thin = 1 - age / PLUME_LIFE_S;
-      figs.push({ kind: "effect", id: "plume." + n, cls: "plume", origin: muzzle, centre: away, radius: radius, opacity: Math.max(thin, 0) * 0.85, air: true, words: "the smoke of " + gun.name });
+      figs.push({ kind: "effect", id: "plume." + n, cls: "plume", origin: muzzle, centre: away, radius: radius, opacity: Math.max(thin, 0) * 0.85, air: true, words: "the smoke of " + ofIt });
     });
     Object.keys(runs || {}).forEach(function (id) {
       var gun = byId[id];

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import math
 import random
+import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -527,7 +529,21 @@ def test_every_new_sail_loads_bends_sets_and_takes_in(path):
     for sid in new:
         sail = ship.sails[sid]
         assert sail.state is SailState.UNBENT and sail.canvas_no is not None
-        with pytest.raises(OrderError, match="is unbent; there is no sail on the yard"):
+        # a sail with its working sail bent in its place (the file's `in_place_of`) is refused
+        # naming the shift that serves, in her own names, word for word (the lead's nudge 290:
+        # `verbs._bent_in_its_place`); old, as every other, "... is unbent; there is no sail on
+        # the yard. Bend one first", where `bend` is refused. Read from the file alone, not from
+        # the code that says it (the follow-up's own reader: the first pin took its words from
+        # `storm.in_place_spares` and matched the names with wildcards)
+        below = "is unbent; there is no sail on the yard"
+        place = ship.sails[sail.in_place_of] if sail.in_place_of else None
+        if place is not None and place.state is not SailState.UNBENT:
+            spare, large = runner_name(ship, sid), runner_name(ship, place.id)
+            below = re.escape(
+                f"{spare} is unbent, in the sail room, with the {large} bent in its place; "
+                f"'shift the {large} for the {spare}' shifts it"
+            )
+        with pytest.raises(OrderError, match=below):
             orders.handle(ship, f"set the {runner_name(ship, sid)}")
         bend_in_place(runner, ship, wind, sid)
         if sail.cls == "studding":
@@ -557,6 +573,35 @@ def test_every_new_sail_loads_bends_sets_and_takes_in(path):
             work(runner, ship, wind, "shift_sail", sid, **{"for": sail.in_place_of})
             assert ship.sails[sail.in_place_of].state is SailState.FURLED
             assert sail.state is SailState.UNBENT
+
+
+# Her storm trysail is in her rig and not in her sail room: carried, for her own file's mend.
+NO_SPARE = {("merchant-brig", "storm_trysail")}
+
+
+@pytest.mark.parametrize("path", sorted(Path("data/ships").glob("*.yaml")), ids=lambda p: p.stem)
+def test_the_shift_a_refusal_advises_is_taken_in_its_own_words(path):
+    """A sail that is bent in another's place is refused by `bend` with the order that does it,
+    "or shift the mainsail for the taille-vent"; said in those words, she takes it. The lugger
+    refused hers until carried fault 227's hash: an order's hyphens are read as spaces, and the
+    sail was sought by its name with one."""
+    from freesail.api.session import make_ship
+
+    sails = make_ship(str(path)).sails.values()
+    for sail in [s for s in sails if s.in_place_of and s.state is SailState.UNBENT]:
+        ship = make_ship(str(path))  # afresh: two may go in one sail's place
+        with pytest.raises(OrderError) as refusal:
+            orders.handle(ship, f"bend the {runner_name(ship, sail.id)}")
+        advised = re.search(r", or (shift the .+ for the .+)\.", str(refusal.value))
+        assert advised, str(refusal.value)
+        # the advice is of the sail she asked for, and not of another she could shift
+        assert advised[1].endswith(f" for the {runner_name(ship, sail.id)}"), advised[1]
+        if (path.stem, sail.id) in NO_SPARE:
+            with pytest.raises(OrderError, match="no spare sail left in the sail room"):
+                orders.handle(ship, advised[1])
+            continue
+        kind, log, _data = orders.handle(ship, advised[1])
+        assert kind and log, advised[1]
 
 
 def test_the_ringtail_and_water_sail_draw_running():
