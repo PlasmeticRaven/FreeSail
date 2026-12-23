@@ -21,6 +21,7 @@ import pytest
 
 from freesail.agents import Fake, Harness, SamplingPolicy, call
 from freesail.agents.agent import captain as captain_station
+from freesail.agents.agent import master as master_station
 from freesail.agents.model import Reply
 from freesail.api.session import ship_factory
 from freesail.core import replay
@@ -414,7 +415,12 @@ def test_the_save_written_when_a_model_leaves_a_consort_opens_in_a_new_process(t
 
 @pytest.mark.parametrize(
     ("aboard", "more_s"),
-    [("a consort", 900), ("the first ship", 900), ("a consort, the first ship's speaking", 0)],
+    [
+        ("a consort", 900),
+        ("the first ship", 900),
+        ("a consort, the first ship's speaking", 0),
+        ("the first ship, her master asked in the same second", 0),
+    ],
 )
 def test_the_save_of_a_model_that_leaves_by_its_own_reply_is_of_a_whole_second(
     aboard, more_s, tmp_path, monkeypatch
@@ -445,7 +451,17 @@ def test_the_save_of_a_model_that_leaves_by_its_own_reply_is_of_a_whole_second(
         asked.append(w.clock.tick)
         return Reply(calls=(call("opt_out"),)) if len(asked) == 2 else Reply()
 
-    h = _seat(w.own if aboard == "the first ship" else hull, leaves)
+    h = _seat(w.own if aboard.startswith("the first ship") else hull, leaves)
+    heard: list[int] = []
+    if "her master" in aboard:
+        # two stations of one ship are asked in the same seconds, the one that leaves first
+
+        def noted(last, turns):  # type: ignore[no-untyped-def]
+            heard.append(w.clock.tick)
+            return Reply(text=f"The {len(heard)}. word of the master's.")
+
+        policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+        Harness(w.own, master_station(policy, world=w.own), Fake([noted], loop=True)).start()
     if "speaking" in aboard:
         # the first ship's stations come last in the second, the consort's tick being within it:
         # her captain says a word in the second the consort's model leaves in
@@ -477,8 +493,10 @@ def test_the_save_of_a_model_that_leaves_by_its_own_reply_is_of_a_whole_second(
     how, why, at_first, after = json.loads(read.stdout.splitlines()[-1])
     assert how == "checkpoint", why
     assert at_first == _whole_game(w)
-    if not more_s:
+    if "speaking" in aboard:
         assert any(e.tick == asked[-1] and "all is well" in e.text for e in w.own.log)
+    if "her master" in aboard:
+        assert heard[-1] == asked[-1] and len(heard) == 2  # and it is in the save, as compared
     w.run(more_s)
     assert after == _whole_game(w)
 
@@ -522,12 +540,74 @@ def test_a_save_asked_in_a_second_that_is_never_finished_is_of_the_last_whole_on
     assert again.log.digest() == w.log.digest()
 
 
+@pytest.mark.parametrize("why", ["no space left", "no folder can be made"])
+def test_a_disk_that_will_not_take_a_leaving_save_is_told_and_is_nothing_in_the_game(
+    why, tmp_path, monkeypatch
+):
+    """Nudges 456 and 459: a model leaves by its own reply and the save asked then cannot be
+    written, for want of space or because a file stands where its folder should be. The
+    owner is told on the server's window, the seat keeps no name of a file that is not there, the
+    clock goes on, and nothing of it is in the game: saved later, its replay is the same."""
+    import threading
+    from types import SimpleNamespace
+
+    from freesail.agents.remote import Desk
+
+    w, _b, hull = _brig_alongside()
+    said: list[str] = []
+    (tmp_path / "a file").write_text("in the way", encoding="utf-8")
+    place = tmp_path / ("saves" if why == "no space left" else "a file/saves")
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=place, say=said.append)
+    seat = SimpleNamespace(saves=["an earlier one"])
+    asked: list[int] = []
+
+    def leaves(last, turns):  # type: ignore[no-untyped-def]
+        asked.append(w.clock.tick)
+        return Reply(calls=(call("opt_out"),)) if len(asked) == 2 else Reply()
+
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    model = Fake([leaves], loop=True)
+    h = Harness(hull, captain_station(policy, 3600, world=hull), model, save=desk._saver(seat))
+    h.model_name, h.door = "the fake", "runner"
+    h.start()
+
+    def full(*_a, **_k):  # type: ignore[no-untyped-def]
+        raise OSError(28, "No space left on device")
+
+    if why == "no space left":
+        monkeypatch.setattr(replay, "_write_save", full)
+    w.run(300)
+    assert h.agent.released and w.fault is None
+    assert seat.saves == ["an earlier one"]
+    assert len(said) == 1 and "could not be saved" in said[0], said
+    assert why != "no space left" or "No space left" in said[0]
+    # asked between ticks it is the asker's to hear, as it was
+    monkeypatch.setattr(replay, "_write_save", full)
+    with pytest.raises(OSError):
+        replay.save_to_file(w, tmp_path / "now.json", failed=lambda e: None)
+    monkeypatch.undo()
+    w.run(60)
+    path = replay.save_to_file(w, tmp_path / "later.json", checkpoint=False)
+    again, report = replay.load_report(path, ship_factory)
+    assert report.how == "replay" and _whole_game(again)[1] == _whole_game(w)[1]
+    assert not any("space" in e.text.lower() for x in w.hulls.values() for e in x.log)
+
+
 def _whole_game(w):
-    """Every ship's place, heading and log, and the time."""
+    """Every ship's place, heading, reckoning and log, what each of her stations has been asked
+    and has written, and the time."""
     ships = {}
     for name, h in sorted(w.hulls.items()):
         p = h.position
-        ships[name] = [p.lat_deg, p.lon_deg, float(h.ship.heading), h.log.digest()]
+        stations = {
+            who: [a.agent.samples, a.agent.released, len(a.journal.entries), a.agent.word]
+            for who, a in sorted(h.agents.items())
+        }
+        nav = getattr(h, "navigation", None)
+        by_account = nav.account_now() if nav is not None else None
+        account = [by_account.lat_deg, by_account.lon_deg] if by_account is not None else None
+        at = [p.lat_deg, p.lon_deg, float(h.ship.heading)]
+        ships[name] = [at, account, h.log.digest(), stations]
     return [w.clock.tick, ships]
 
 

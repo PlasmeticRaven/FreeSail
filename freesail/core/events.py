@@ -176,6 +176,8 @@ KEPT_ACTORS = frozenset({"captain", "driver"})
 # station's own words are kept as the captain's are, never rolled up (the owner, package
 # 29b: at speed a watcher's `say` went into the hour's roll-up instead of showing at once).
 STATION_ACTORS: set[str] = set()
+# What the player's actor at a station has after the station's (`agents.seat.seat_actor`)
+PLAYER_SUFFIX = " (the player)"
 
 
 def station_actor(name: str) -> str:
@@ -213,8 +215,10 @@ def for_the_record(e: Event) -> bool:
 
 def kept(e: Event) -> bool:
     """A line the roll-up shows as it is: notable and urgent lines, the captain's and the
-    driver's own, and every station's (`STATION_ACTORS`)."""
-    return e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS or e.actor in STATION_ACTORS
+    driver's own, and every station's (`STATION_ACTORS`), whether a model holds it or the player
+    ("the officer of the watch (the player)", whose own lines were rolled up at speed)."""
+    who = e.actor.removesuffix(PLAYER_SUFFIX)
+    return e.severity is not Severity.ROUTINE or who in KEPT_ACTORS or who in STATION_ACTORS
 
 
 @dataclass(frozen=True)

@@ -776,6 +776,11 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
             # package 45c (the owner's interview of 2026-10-15): the masthead answers from
             # what is in sight when nobody holds the station, as its own hails are made
             return _the_masthead_answers(ship, station, question, speaker, said_by)
+        if station == CAPTAIN and speaker is not None and _held(agents, station, seat) is None:
+            raise OrderError(
+                "Her captain here goes by his own orders, and answers no question; nobody else is "
+                "at the captain's station."
+            )
         agent = _manned(agents, station, seat)
         if speaker is not None and speaker["station"] == station:
             raise OrderError(f"The {station} asks itself nothing; ask another station.")
@@ -1115,12 +1120,29 @@ def _player_captain(ship: Any, station: str, agents: dict[str, Any], seat: Any) 
     from freesail.world.orders import held_stations
 
     world = world_of(ship)
-    if world is None:
-        return False
+    if world is None or not _the_players(world):
+        return False  # a consort's captain is the game's own, and no question reaches the player
     return any(
         name == CAPTAIN and who == "the player at the prompt"
         for name, _person, who in held_stations(world)
     )
+
+
+def _the_players(world: Any) -> bool:
+    """Whether the hull at hand is the one the player at the prompt commands."""
+    players = getattr(world, "players", None)
+    own = getattr(world, "own", world)
+    return players is None or players is own or players is world
+
+
+def captain_answers(world: Any) -> bool:
+    """Whether a question to the captain of the hull at hand reaches anyone: a model at his
+    station, the player seated there or at the prompt."""
+    from freesail.agents.harness import holder_of
+
+    if holder_of(world, CAPTAIN) is not None:
+        return True
+    return _player_captain(world.ship, CAPTAIN, getattr(world, "agents", None) or {}, None)
 
 
 def _to_the_player_captain(
@@ -1277,16 +1299,26 @@ def _deck(
     assert m is not None
     rest = m.group("rest").strip(" .")
     grant = read_grant(ship, None, rest, said=True, station=target)
+    from freesail.world import reports
+
+    held = agent.agent  # his state: the named leave is his word like any other (`world.leave`)
     if verb == "you may not":
-        return (
-            "agent.deck",
-            agent.disallow(grant.verb, grant=grant),
-            {"station": target, "disallowed": grant.verb, "thing": grant.thing},
-        )
-    _not_his_already(agent, grant, rest)
+        data = {"station": target, "disallowed": grant.verb, "thing": grant.thing}
+        if not any(g.verb == grant.verb for g in agent.grants()):
+            # leave he gave by telling him, and not by name, is ended by the same words
+            change = reports.keep_captains_word(ship, held, f"you may not {rest}")
+            if change.ended:
+                return "agent.deck", agent.told_no(rest, change), data
+        said = agent.disallow(grant.verb, grant=grant)
+        reports.keep_captains_word(ship, held, f"you may not {rest}")
+        return "agent.deck", said, data
+    if held.has_deck or not agent.station.has_authority:
+        _not_his_already(agent, grant, rest)
+    said = agent.allow(grant.verb, grant.words, grant=grant)
+    reports.keep_captains_word(ship, held, f"you may {rest}")
     return (
         "agent.deck",
-        agent.allow(grant.verb, grant.words, grant=grant),
+        said,
         {"station": target, "allowed": grant.verb, "words": grant.words, "thing": grant.thing},
     )
 

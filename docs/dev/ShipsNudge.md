@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 13:30 UTC (the tip f6335e53 is taken as named, staged and with both readers; a captain's plain yes does not count, the answer's result says so to the captain, a commit of its own after the merge; fault 301 is 189's). Nudge number: 465.
+Latest note: 2026-12-23, 15:28 UTC (carried fault 303's three mending commits, tip a6c1ad4c4, are staged on `claude/trial-2` at 65f29232 and the same two readers asked; the waterman's commit is taken; a man already left in no ship: neither road built under 303, the finder goes into the boats' package's draft; name the two [xebec] cases; the officer's three commits awaited). Nudge number: 472.

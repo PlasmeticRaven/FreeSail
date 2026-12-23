@@ -122,15 +122,6 @@ def _names_a_boat(words: str) -> bool:
     return key in ("boat", "launch", "cutter", "yawl", "jolly boat", "gig", "pinnace", "barge")
 
 
-def _home_of(person: Any) -> str:
-    return str(getattr(person, "home", "") or "")
-
-
-def _is_of(person: Any, home: str | None) -> bool:
-    """Whether a person is of that ship; any is, where the ship is not known."""
-    return home is None or _home_of(person) == home
-
-
 class Dealings:
     """**One hull's dealings with the ports** (package 84, step 3; the design's §2.4):
     the pilot's coming and going and his conn, the cutter sent for her, her boat and its
@@ -2576,7 +2567,7 @@ class Dealings:
             return
         if job.kind == "waterman":
             # the waterman's pull done (package 68): landed at the quay, or aboard
-            p = self._person(str(job.payload.get("person") or ""), job.payload.get("of"))
+            p = world.people.find(str(job.payload.get("person") or ""))
             if p is None or p.where != "boat":
                 return
             if job.payload.get("to") == "shore":
@@ -2588,7 +2579,7 @@ class Dealings:
                     {"person": p.name, "port": port.id},
                 )
             else:
-                self._aboard_again(p, "quarterdeck")
+                p.aboard, p.where = True, "quarterdeck"
                 self._record(
                     Severity.NOTABLE,
                     "person.aboard",
@@ -2794,10 +2785,8 @@ class Dealings:
         errand: str,
         carrying: list[dict[str, Any]],
         people: list[str] | None = None,
-        of: tuple[str, ...] = (),
     ) -> str:
-        """Start the boat's evolution (`data/evolutions/send_boat.yaml`) on its errand; `of`, the
-        ship each of `people` is of, where a visitor may be among them."""
+        """Start the boat's evolution (`data/evolutions/send_boat.yaml`) on its errand."""
         from freesail.orders.errors import OrderError
 
         world = self.world
@@ -2816,7 +2805,7 @@ class Dealings:
         if runner is None:
             raise OrderError("There is no one to man the boat: no evolution runner is fitted.")
         if self.coarse:
-            return self._send_boat_coarse(port, boat, errand, carrying, list(people or []), of)
+            return self._send_boat_coarse(port, boat, errand, carrying, list(people or []))
         was = self.boat
         self.boat = BoatState(
             away=True,
@@ -2828,27 +2817,18 @@ class Dealings:
             phase=_out_phase(boat),
             since_tick=world.clock.tick,
             people=list(people or []),
-            people_of=of,
         )
         try:
             return runner.start(world.ship, "send_boat", "her", {"errand": errand, "port": port.id})
         except OrderError:
             # the order refused (package 45c): the boat stays at the booms, and nobody is
             # left sitting in her
-            back = self._of_the_boat()
             self.boat = was
-            for p in back:
-                self._aboard_again(p)
+            self._people_back(people or [])
             raise
 
     def _send_boat_coarse(
-        self,
-        port: Port,
-        boat: Any,
-        errand: str,
-        carrying: list[dict[str, Any]],
-        people: list[str],
-        of: tuple[str, ...] = (),
+        self, port: Port, boat: Any, errand: str, carrying: list[dict[str, Any]], people: list[str]
     ) -> str:
         """The boat's errand on a sleeping hull (package 84, step 4; the design's §2.5): a job
         of the port with the boat's time and no hands, hoisted out, the pull to the quay at the
@@ -2871,7 +2851,6 @@ class Dealings:
             phase="pulling for the shore",
             since_tick=now,
             people=list(people),
-            people_of=of,
         )
         self.jobs.append(Job(ashore_at, "boat", port.id, {"stage": "ashore"}, hull=self.hull_id))
         self.jobs.append(Job(back_at, "boat", port.id, {"stage": "back"}, hull=self.hull_id))
@@ -3048,23 +3027,12 @@ class Dealings:
                 found.append(person)
         return found
 
-    def _of_the_boat(self, which: str = "people") -> list[Any]:
-        """The persons of the boat's lists on an errand to the shore, each himself: a visitor by
-        the ship he is of, and not the man of this company with the same post."""
-        return [
-            p for p in (self._person(i, of) for i, of in self.boat.each(which)) if p is not None
-        ]
-
-    def _person(self, pid: str, of: str | None) -> Any:
-        own = self.world.people.find(pid)
-        if of is None or (own is not None and _home_of(own) == of):
-            return own
-        registry = getattr(self.world, "registry", None)
-        everyone = registry.persons() if registry is not None else ()
-        him = next((p for p in everyone if p.id == pid and _home_of(p) == of), None)
-        # none of that ship: her own man of the post only where he is in no ship himself, and so may
-        # be the one a list told wrong is of; never one taken off her deck for him
-        return him or (own if own is not None and own.hull is None else None)
+    def _people_back(self, people: list[str]) -> None:
+        for pid in people:
+            p = self.world.people.find(pid)
+            if p is not None:
+                p.aboard = True
+                p.where = "deck"
 
     def _boat_kept(self) -> None:
         """The boat's state kept with her work (package 45c; the owner's note 3 of gate
@@ -3098,10 +3066,12 @@ class Dealings:
             for severity, kind, text, data in self._boat_back(port):
                 self._record(severity, kind, text, data)
             return
-        back = self._of_the_boat()
-        people = [p.name for p in back]
-        for p in back:
-            self._aboard_again(p)
+        people = [
+            self.world.people.find(pid).name
+            for pid in self.boat.people
+            if self.world.people.find(pid) is not None
+        ]
+        self._people_back(self.boat.people)
         errand = _errand_words(self.boat.errand)
         towed = self._towed()
         self.boat = BoatState(boat_name=name, boat_id=self.boat.boat_id)
@@ -3170,6 +3140,7 @@ class Dealings:
     def boat_phase(self, phase: str) -> list[tuple[Severity, str, str, dict[str, Any]]]:
         """The boat's script says where it is (`SendBoatScript`): the lines, and what the
         boat does ashore and brings back."""
+        world = self.world
         port = self.ports.get(self.boat.port_id)
         if port is None:
             return []
@@ -3184,7 +3155,11 @@ class Dealings:
         if phase == "away":
             who = ""
             if self.boat.people:
-                names = [p.name for p in self._of_the_boat()]
+                names = [
+                    world.people.find(pid).name
+                    for pid in self.boat.people
+                    if world.people.find(pid)
+                ]
                 who = f" with {_and(names)}" if names else ""
             lines.append(
                 (
@@ -3206,8 +3181,10 @@ class Dealings:
                     {"port": port.id},
                 )
             )
-            for p in self._of_the_boat():
-                p.where = "shore"
+            for pid in self.boat.people:
+                p = world.people.find(pid)
+                if p is not None:
+                    p.where = "shore"
             for item in self.boat.carrying:
                 if item.get("kind") == "letter_out" and item.get("thing"):
                     lines.extend(self._letter_ashore(str(item["thing"]), port))
@@ -3234,8 +3211,10 @@ class Dealings:
                     self.boat.bringing.append(item)
             self.boat.carrying = []
         elif phase == "returning":
-            for p in self._of_the_boat():
-                p.where = "boat"
+            for pid in self.boat.people:
+                p = world.people.find(pid)
+                if p is not None:
+                    p.where = "boat"
             lines.append(
                 (
                     Severity.ROUTINE,
@@ -3260,16 +3239,19 @@ class Dealings:
                 {"port": port.id, "errand": self.boat.errand},
             )
         ]
-        for p in self._of_the_boat():
-            self._aboard_again(p)
-            lines.append(
-                (
-                    Severity.ROUTINE,
-                    "person.came",
-                    f"{p.name} came aboard from the boat.",
-                    p.to_dict(),
+        for pid in self.boat.people:
+            p = world.people.find(pid)
+            if p is not None:
+                p.aboard = True
+                p.where = "deck"
+                lines.append(
+                    (
+                        Severity.ROUTINE,
+                        "person.came",
+                        f"{p.name} came aboard from the boat.",
+                        p.to_dict(),
+                    )
                 )
-            )
         for item in self.boat.bringing:
             kind = item.get("kind")
             if kind == "prices":
@@ -3405,8 +3387,8 @@ class Dealings:
             boat,
             target,
             metres,
-            people=carrying,
-            fetching=fetching,
+            people=[p.id for p in carrying],
+            fetching=tuple(p.id for p in fetching),
             hands=tuple(hands),
             joining=tuple(p.id for p in carrying) if join else (),
             loads=tuple(loads),
@@ -3449,8 +3431,8 @@ class Dealings:
         target: Any,
         metres: float,
         *,
-        people: list[Any],
-        fetching: list[Any] | tuple[Any, ...] = (),
+        people: list[str],
+        fetching: tuple[str, ...] = (),
         hands: tuple[Any, ...] = (),
         joining: tuple[str, ...] = (),
         loads: tuple[Any, ...] = (),
@@ -3475,12 +3457,9 @@ class Dealings:
             port_id="",
             phase=f"pulling for the {her}",
             since_tick=now,
-            people=[p.id for p in people],
-            landing=tuple(p.id for p in people),
-            fetching=tuple(p.id for p in fetching),
-            people_of=tuple(_home_of(p) for p in people),
-            landing_of=tuple(_home_of(p) for p in people),
-            fetching_of=tuple(_home_of(p) for p in fetching),
+            people=list(people),
+            landing=tuple(people),
+            fetching=tuple(fetching),
             to_hull=str(target.id),
             to_name=her,
             hands=tuple(hands),
@@ -3512,31 +3491,22 @@ class Dealings:
         everyone = list(registry.persons() if registry is not None else [])
         to_hull = str(job.payload.get("hull") or self.boat.to_hull or "")
 
-        def in_boat(pid: str, of: str | None) -> Any:
-            # a person in a boat by his id, which is his post's and so shared by every hull's
-            # company, and the ship he is of. Where the boat was not told that (a checkpoint
-            # from before): of her own company first, then of the ship she went to (package
-            # 82b, item 5)
-            found = [
-                p
-                for p in everyone
-                if p.id == pid and p.hull is None and p.where == "boat" and _is_of(p, of)
-            ]
+        def in_boat(pid: str) -> Any:
+            # a person in this boat by his id, which is his post's and so shared by every
+            # hull's company (package 82b, item 5: the owner's sixteen names, landed as the
+            # far brigs' people of the same posts by an id map over every hull): one in a
+            # boat, of her own company first, then of the ship she went to
+            found = [p for p in everyone if p.id == pid and p.hull is None and p.where == "boat"]
             for home in (str(self.hull_id), to_hull):
-                mine = [p for p in found if _is_of(p, home)]
+                mine = [p for p in found if str(getattr(p, "home", "") or "") == home]
                 if mine:
                     return mine[0]
             return found[0] if found else None
 
-        def aboard_her(pid: str, of: str | None) -> Any:
-            # a person fetched: aboard the ship she went to; where the boat was not told whose
-            # he is, of that ship's company first
-            found = [
-                p
-                for p in everyone
-                if p.id == pid and str(p.hull or "") == to_hull and _is_of(p, of)
-            ]
-            hers = [p for p in found if _is_of(p, to_hull)]
+        def aboard_her(pid: str) -> Any:
+            # a person fetched: aboard the ship she went to, of that ship's company first
+            found = [p for p in everyone if p.id == pid and str(p.hull or "") == to_hull]
+            hers = [p for p in found if str(getattr(p, "home", "") or "") == to_hull]
             return (hers or found or [None])[0]
 
         stage = job.payload.get("stage")
@@ -3563,11 +3533,11 @@ class Dealings:
                 {"ship": str(target.id)},
             )
             joined: list[Any] = []
-            for pid, of in self.boat.each("landing"):
-                p = in_boat(pid, of)
+            for pid in self.boat.landing:
+                p = in_boat(pid)
                 if p is None:
                     continue
-                self._out_of_the_boat(pid, of)
+                self.boat.people = [x for x in self.boat.people if x != pid]
                 if pid in self.boat.joining:
                     # of her company from here (package 60), rehomed before he is put aboard,
                     # as a prize master is: a station held through him comes as her own
@@ -3577,25 +3547,25 @@ class Dealings:
                     joined.append(p)
                     continue
                 put_aboard(world, p, target, "quarterdeck", by=f"the {hull_name(world.own)}'s boat")
-            self.boat.landing = self.boat.landing_of = ()
+            self.boat.landing = ()
             self.boat.joining = ()
             if moving:
                 self._came_aboard(target, joined)
-            for pid, of in self.boat.each("fetching"):
-                p = aboard_her(pid, of)
+            for pid in self.boat.fetching:
+                p = aboard_her(pid)
                 if p is None or str(getattr(p, "hull", "") or "") != str(target.id):
                     continue
                 p.hull = None
                 p.where = "boat"
                 p.port = None
-                self._into_the_boat(p)
+                self.boat.people = [*self.boat.people, pid]
                 target.record(
                     Severity.ROUTINE,
                     "person.moved",
                     f"{p.name} went down into the {hull_name(world.own)}'s boat.",
                     data={"person": p.to_dict(), "ship": str(self.hull_id)},
                 )
-            self.boat.fetching = self.boat.fetching_of = ()
+            self.boat.fetching = ()
             self.boat.phase = "pulling back to the ship"
             return
         if stage == "back":
@@ -3633,14 +3603,10 @@ class Dealings:
                 )
             if moving and self.boat.loads:
                 self._loads_stand_down()
-            for pid, of in self.boat.each("people"):
-                p = in_boat(pid, of)
+            for pid in list(self.boat.people):
+                p = in_boat(pid)
                 if p is None:
-                    # by his id alone, and no other boat's man: a list a build from before has gone
-                    # on with, its ships no longer her people's, leaves nobody in no ship
-                    p = in_boat(pid, None)
-                    if p is None or self._in_another_boat(p):
-                        continue
+                    continue
                 put_aboard(world, p, own, "deck", by="the boat", said=False)
                 lines.append(
                     (
@@ -3655,38 +3621,6 @@ class Dealings:
                 self._record(severity, kind, text, data)
 
     # -- the company moved by the boat (package 60, step 2) --------------------------------
-
-    def _in_another_boat(self, person: Any) -> bool:
-        """Whether another ship's boat has him by his id and his ship."""
-        him = (person.id, _home_of(person))
-        hulls = (getattr(self.world, "hulls", None) or {}).values()
-        boats = [getattr(getattr(h, "dealings", None), "boat", None) for h in hulls]
-        return any(him in b.each("people") for b in boats if b is not None and b is not self.boat)
-
-    def _into_the_boat(self, person: Any) -> None:
-        known = [home for _, home in self.boat.each("people")]
-        self.boat.people = [*self.boat.people, person.id]
-        self.boat.people_of = (*known, _home_of(person)) if None not in known else ()
-
-    def _aboard_again(self, person: Any, place: str = "deck") -> None:
-        """One of the boat's people aboard this ship from the shore: a visitor aboard her still,
-        and not his own."""
-        from freesail.world.movement import put_aboard
-
-        if _home_of(person) in ("", str(self.hull_id)):
-            person.aboard = True
-            person.where = place
-            return
-        put_aboard(self.world, person, self.world.own, place, by="the boat", said=False)
-
-    def _out_of_the_boat(self, pid: str, of: str | None) -> None:
-        """One person out of her lists: he, and not another ship's man of the same post."""
-        left = self.boat.each("people")
-        mine = [x for x in left if x == (pid, of)] or [x for x in left if x[0] == pid]
-        for x in mine[:1]:
-            left.remove(x)
-        self.boat.people = [i for i, _ in left]
-        self.boat.people_of = tuple(h for _, h in left if h is not None)
 
     def _in_the_boat(self) -> bool:
         return bool(self.boat.hands) or bool(self.boat.people)
@@ -3735,7 +3669,7 @@ class Dealings:
             boat,
             target,
             metres,
-            people=persons,
+            people=[p.id for p in persons],
             hands=tuple(hands),
             joining=tuple(p.id for p in persons),
             loads=tuple(rest),
@@ -3818,15 +3752,15 @@ class Dealings:
             raise OrderError(f"{port.name} is hostile to her; a boat sent in would be taken.")
         if person.occupied:
             raise OrderError(f"You are at the {person.task}.")
-        was_where, was_hull = person.where, person.hull
+        was_where = person.where
         person.aboard = False
         person.where = "boat"
         try:
-            text = self._send_boat(port, "landing", [], [person.id], (_home_of(person),))
+            text = self._send_boat(port, "landing", [], [person.id])
         except OrderError:
-            person.aboard, person.where, person.hull = True, was_where, was_hull
+            person.aboard, person.where = True, was_where
             raise
-        self.boat.landing, self.boat.landing_of = (person.id,), (_home_of(person),)
+        self.boat.landing = (person.id,)
         return (
             "evolution.started",
             text,
@@ -3878,14 +3812,12 @@ class Dealings:
         person.aboard, person.where = False, "boat"
         if to == "ship":
             person.ashore_at = ""
-        home = _home_of(person)  # a visitor by his ship, and not her own man of the same post
-        visitor = {"of": home} if home not in ("", str(self.hull_id)) else {}
         self.jobs.append(
             Job(
                 due,
                 "waterman",
                 port.id,
-                {"person": person.id, "to": to, "was": was} | visitor,
+                {"person": person.id, "to": to, "was": was},
                 hull=self.hull_id,
             )
         )
@@ -3924,7 +3856,7 @@ class Dealings:
             name = self.boat.boat_name
             raise OrderError(f"{name[:1].upper()}{name[1:]} is away; wait for her at the quay.")
         text = self._send_boat(port, "fetch", [], [])
-        self.boat.fetching, self.boat.fetching_of = (person.id,), (_home_of(person),)
+        self.boat.fetching = (person.id,)
         return (
             "evolution.started",
             f"{person.name} sent off for the boat from {port.shore.name}: {text}",
@@ -3952,11 +3884,11 @@ class Dealings:
                     {"thing": t.id, "port": port.id},
                 )
             )
-        for pid, of in self.boat.each("landing"):
-            p = self._person(pid, of)
+        for pid in getattr(self.boat, "landing", ()) or ():
+            p = world.people.find(pid)
             if p is None:
                 continue
-            self._out_of_the_boat(pid, of)
+            self.boat.people = [x for x in self.boat.people if x != pid]
             p.aboard, p.where, p.port, p.ashore_at = False, "shore", port.id, "quay"
             lines.append(
                 (
@@ -3966,13 +3898,13 @@ class Dealings:
                     {"person": p.name, "port": port.id},
                 )
             )
-        self.boat.landing = self.boat.landing_of = ()
-        for pid, of in self.boat.each("fetching"):
-            p = self._person(pid, of)
+        self.boat.landing = ()
+        for pid in getattr(self.boat, "fetching", ()) or ():
+            p = world.people.find(pid)
             if p is None or p.aboard or p.where != "shore" or p.port != port.id:
                 continue
             p.where, p.ashore_at = "boat", ""
-            self._into_the_boat(p)
+            self.boat.people = [*self.boat.people, pid]
             lines.append(
                 (
                     Severity.ROUTINE,
@@ -3981,7 +3913,7 @@ class Dealings:
                     {"person": p.name, "port": port.id},
                 )
             )
-        self.boat.fetching = self.boat.fetching_of = ()
+        self.boat.fetching = ()
         return lines
 
     def trade_list(
