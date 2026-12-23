@@ -296,7 +296,10 @@ def test_land_raised_in_the_finer_level_alone_is_never_open_sea(monkeypatch):
     height the finer cells give it, where she was served open sea."""
     from freesail.world.chart import Level, load_manifest
 
-    lat, lon = 50.3558, -4.1535  # in the Sound, water in every level before the raise
+    # in the Sound, water in every level before the raise, and no land within the cells about it (it
+    # was at 50.3558 N 4.1535 W, on Drake's Island, water when this was written: that stands in the
+    # far grid too since package 147's step 0, 20.5 m, and was read there for the raised one)
+    lat, lon = 50.3450, -4.1480
     chart = _chart_of_its_own("channel-west", load_manifest())
     raised = _raised(chart, lat, lon, half=0.0012, height_m=7.1)
     assert raised > 100
@@ -373,8 +376,8 @@ def test_the_marks_of_the_channel_of_bas_are_drawn_near_and_far(miles, cells_m):
             assert covered or seen[COVERS][2] > tide, seen
 
 
-# ground that covers, under far cells that hold 6 m: one whose centre is water, by Falmouth, and two
-# whose centres are land, by Falmouth and by Plymouth
+# ground that covers, under far cells that are given 6 m: one whose centre is water, by Falmouth,
+# and two whose centres are land, by Falmouth and by Plymouth
 BANKS = {
     "clear of the centre": (50.15708, -5.01458),
     "falmouth": (50.09708, -5.15292),
@@ -384,16 +387,21 @@ BANKS = {
 
 @pytest.mark.parametrize("bank", BANKS)
 def test_ground_that_covers_is_drawn_by_the_tide_and_not_by_the_height_a_far_cell_holds(bank):
-    """By Falmouth and Plymouth the 3" layer holds 6.1 and 6.2 m where the harbours' finer cells
-    have 1.6 m at their highest: ground that covers. It is drawn when it is dry, at its own height,
-    and is open water at the highest tide, to a ship three kilometres off as to one close by."""
-    from freesail.world.chart import load_chart
+    """By Falmouth and Plymouth the 3" layer is given 6.1 m where the harbours' finer cells have
+    1.6 m at their highest: ground that covers. It is drawn when it is dry, at its own height,
+    and is open water at the highest tide, to a ship three kilometres off as to one close by. (The
+    shipped layer held 6.1 and 6.2 m at the three, which was a fault of the chart's: the harbours'
+    rule, package 147's step 0, took them out, and the case is made here. A chart of a region that
+    has not the rule may hold it still.)"""
+    from freesail.world.chart import load_manifest
 
-    chart = load_chart("channel-west")
+    chart = _chart_of_its_own("channel-west", load_manifest())
     at = Position(*BANKS[bank])
     r, c = int((at.lat_deg + 90.0) * 1200.0), int((at.lon_deg + 180.0) * 1200.0)
-    held = V._layer(chart, "2").window(r, r + 1, c, c + 1)[0, 0]
-    assert held == pytest.approx(6.15, abs=0.1)
+    far = V._layer(chart, "2")
+    assert np.isnan(far.window(r, r + 1, c, c + 1)[0, 0])
+    _held_from_afar(far, r, c, 6.1)
+    assert far.window(r, r + 1, c, c + 1)[0, 0] == pytest.approx(6.1, abs=0.05)
     assert (chart.elevation_at(at) < 0.0) == (bank == "clear of the centre")
     for off_m, cell_m in ((800.0, 25.0), (3000.0, 100.0)):
         own = destination(at, 200.0, off_m)
@@ -570,6 +578,14 @@ def _raised(chart, lat: float, lon: float, half: float, height_m: float) -> int:
             tile.elevation[r % n, c % n] = round(height_m / tile.unit_m)
             count += 1
     return count
+
+
+def _held_from_afar(layer, row: int, col: int, height_m: float) -> None:
+    """A height put into a heights layer's own kept tile, at a global row and column."""
+    from freesail.world.chart import HEIGHT_TILE_CELLS, HEIGHT_UNIT_M
+
+    n = HEIGHT_TILE_CELLS
+    layer._array(row // n, col // n)[row % n, col % n] = round(height_m / HEIGHT_UNIT_M)
 
 
 def test_a_ship_held_to_the_ground_is_served_so():

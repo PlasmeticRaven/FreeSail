@@ -76,6 +76,13 @@ days were sailed again, old beside new: see "What moves in the days".
 - *Changed:* 7-1017 read each sheet's sounding in every coarse cell too. On a harbour's patch, where a region has the rule,
   those cells are 7-1094's; it reads every fine cell as before, and its plants are found.
 
+- *Changed, the view's own* (`tests/test_coast_in_sight.py`; the cloud's push check found it, and my list had not the file): four
+  tests stood on what this step takes out of the shipped chart. **Ground that covers under a far height of 6 m** was found at
+  three places by Falmouth and Plymouth. That height was the chart's fault and is gone, so the test puts it back in a chart of
+  its own and asks of the view what it asked. **Land raised in the finer cells alone** was raised on Drake's Island, water when
+  the test was written; the island stands in the far grid now and was read for it, so it is raised in open water. Planted in
+  the view's code, each fault the four are for is found as before.
+
 ## Counts that move, old beside new
 
 | | before | now |
