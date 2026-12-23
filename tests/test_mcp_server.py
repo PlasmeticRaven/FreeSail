@@ -3087,3 +3087,235 @@ def test_a_wake_that_comes_between_the_parts_of_a_result_is_not_slept_through(tm
     assert "\n".join(woke).count("== Sample at ") == 1
     # and the turn is answered as any turn is
     assert "true_wind_speed" in b.serve("readings", {})
+
+
+# ---------------------------------------------------------------------------
+# The reader's eighth reading of the parts (95073bde): its musts and shoulds
+# ---------------------------------------------------------------------------
+
+PART_MORE_ENDS = (
+    "No call is run until the last part is read, but the ways out: opt_out and the token are "
+    "taken at once, and stand_down and hand_over are answered as at any time. =="
+)
+
+
+def runs_of(parts: list[str]) -> list[list[str]]:
+    """A stream of parts as the results they are of: each a run from its part 1 to its
+    last, in the order served. A run that is not whole, or two runs mixed, fails here."""
+    runs: list[list[str]] = []
+    for words in parts:
+        got = part_of(words)
+        assert got is not None, words[:160]
+        if got[0] == 1:
+            runs.append([])
+        assert runs and len(runs[-1]) == got[0] - 1, (got[:3], [len(r) for r in runs])
+        runs[-1].append(words)
+    for run in runs:
+        assert len(run) == part_of(run[0])[1]
+    return runs
+
+
+@pytest.mark.parametrize("together", [2, 3])
+def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatch, together):
+    """The reader's must: two long results asked for side by side, as a program's model
+    asks them, and the one slot was written over: the first result's unread parts were
+    lost while the model was told nothing was. Two and three together: each is served to
+    its last part before the next one's first, a call whose result is kept behind
+    another's is told so, and nothing of any is lost."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)  # so that three pages here are long
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    asked = [
+        {"topic": "tools", "section": "all"},
+        {"topic": "catalogue"},
+        {"topic": "primer", "section": "all"},
+    ][:together]
+    marks = ["the tools", "the catalogue", "the primer"][:together]
+
+    async def script(c):
+        first = [text(await c.call_tool("state", {}))]
+        while part_of(first[-1])[0] < part_of(first[-1])[1]:
+            first.append(text(await c.call_tool("state", {})))
+        at_once: list[str] = [""] * together
+
+        async def ask(i: int) -> None:
+            at_once[i] = text(await c.call_tool("library", asked[i]))
+
+        async with anyio.create_task_group() as tg:
+            for i in range(together):
+                tg.start_soon(ask, i)
+        rest: list[str] = []
+        while True:
+            more = text(await c.call_tool("state", {}))
+            if part_of(more) is None:
+                return at_once, rest, more
+            rest.append(more)
+            assert len(rest) < 60
+
+    at_once, rest, after = session(b, script, parts=True)
+    began = [x for x in at_once if part_of(x) is not None]
+    kept = [x for x in at_once if part_of(x) is None]
+    assert len(began) == 1 and part_of(began[0])[0] == 1  # one is being read
+    assert len(kept) == together - 1
+    for words in kept:
+        assert words.startswith("The result of library is ready and is kept whole, in ")
+        assert "Nothing of either is lost" in words
+    runs = runs_of([began[0], *rest])
+    assert len(runs) == together
+    wholes = [put_together(run) for run in runs]
+    for mark in marks:  # every page asked for came, each once, whole
+        assert sum(w.startswith(mark) for w in wholes) == 1, (mark, [w[:40] for w in wholes])
+    for run in runs[:-1]:  # the last part of one says the next is kept and follows
+        assert "kept while you read, follows in" in run[-1].split("\n")[-1]
+    assert (
+        runs[-1][-1]
+        .split("\n")[-1]
+        .endswith("the result is whole now, and calls are run again. ==")
+    )
+    assert "true_wind_speed" not in after and "Sample" not in after  # `state`, run at last
+    assert all(len(p) <= 6_000 for run in runs for p in run)
+
+
+def captain_bridge(tmp_path) -> tuple[Game, M.Bridge]:
+    g = Game(tmp_path)
+    consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+        tmp_path / "consent"
+    )
+    client = GameClient("http://localhost:8000", "captain", http=g.http)
+    return g, M.Bridge(client, WEIGHTS, wait=0.2, slice_s=0.1)
+
+
+@pytest.mark.parametrize("note", ["", "The deck is yours until eight bells."])
+def test_a_hand_over_that_leaves_the_seat_where_it_was_does_not_drop_the_brief(tmp_path, note):
+    """The reader's finding: a way out dropped the unread parts before it was known
+    whether the model left. A hand-over refused in words (no note), and one taken at the
+    captain's station, which keeps the seat, each left the model seated with two parts
+    of its brief gone, and its next order was run. The parts are kept unless the game
+    says the station is released: the order after it is not run, and the brief comes
+    whole."""
+    g, b = captain_bridge(tmp_path)
+    whole = b.call("state", {})
+    parts = [b.served("state", whole)]
+    assert part_of(parts[0])[1] >= 2
+    assert parts[0].split("\n")[-1].endswith(PART_MORE_ENDS)
+    out = b.serve("hand_over", {"note": note} if note else {})
+    assert part_of(out) is None  # the way out is answered as at any time, not with a part
+    (h,) = g.world.agents.values()
+    assert not h.agent.released
+    orders = len(g.world.log)
+    nxt = b.serve("submit_order", {"text": "set the jib"})
+    assert part_of(nxt) is not None and part_of(nxt)[0] == 2
+    assert "(your call to submit_order was not run" in nxt.split("\n")[0]
+    assert not [e for e in g.world.log.tail(len(g.world.log) - orders) if "jib" in e.text]
+    parts.append(nxt)
+    while part_of(parts[-1])[0] < part_of(parts[-1])[1]:
+        parts.append(b.serve("state", {}))
+    assert put_together(parts) == whole
+
+
+def test_each_way_out_is_run_while_parts_are_unread_and_a_release_drops_them(tmp_path):
+    """Each of the ways out, one by one, sent while parts are unread: none is answered
+    with a part. Those that release the station (`opt_out`, the token in an argument, the
+    token as the name of an argument given null, `stand_down`) leave nothing to come."""
+    for n, (name, args) in enumerate(
+        (
+            ("opt_out", {"reason": "Not today.", "final": True}),
+            ("journal", {"note": f"{OPT_OUT_TOKEN}"}),
+            ("readings", {OPT_OUT_TOKEN: None}),
+            ("stand_down", {"note": "Nothing in hand."}),
+        )
+    ):
+        g, b = captain_bridge(tmp_path / str(n))
+        first = b.serve("state", {})
+        assert part_of(first)[1] >= 2
+        out = b.serve(name, args)
+        assert part_of(out) is None, (name, out[:160])
+        (h,) = g.world.agents.values()
+        assert h.agent.released, (name, out[:160])
+        assert part_of(b.serve("state", {})) is None, name
+
+
+def test_a_result_of_exactly_the_length_is_whole_and_one_character_more_is_parted(tmp_path):
+    b = Game(tmp_path).bridge()
+    exact = ("x" * 99 + "\n") * 240
+    assert len(exact) == RESULT_CUT_AT and b.served("read_log", exact) == exact
+    assert b.next_part("state", {}) is None
+    over = b.served("read_log", exact + "y")
+    assert part_of(over) is not None and part_of(over)[:2] == (1, 2)
+    assert put_together([over, b.next_part("state", {})]) == exact + "y"
+
+
+def test_a_tool_the_bridge_does_not_list_is_parted_like_any(tmp_path):
+    """The reader's finding: a first call to a name the bridge does not list brought a
+    captain's whole brief in one result, by a road that neither parted a result nor
+    served a part. The same on that road."""
+    g, b = captain_bridge(tmp_path)
+
+    async def script(c):
+        got = [text(await c.call_tool("brief", {}))]
+        while part_of(got[-1]) and part_of(got[-1])[0] < part_of(got[-1])[1]:
+            got.append(text(await c.call_tool("not_a_tool_either", {})))
+        return got
+
+    got = session(b, script, parts=True)
+    assert len(got) >= 2 and all(len(p) <= RESULT_CUT_AT for p in got)
+    assert "(your call to not_a_tool_either was not run" in got[1].split("\n")[0]
+    whole = put_together(got)
+    assert "== The brief (operator text; the only operator message) ==" in whole
+    assert whole.count("== Sample at ") == 1
+
+
+def test_an_urgent_line_between_parts_is_said_on_the_next_part_once(tmp_path, monkeypatch):
+    """The lead's ruling of 23 December 2026: an urgent event that comes while parts are
+    unread does not wait for the last part. The next part's first line says it, in the
+    log's own words, before the part's own heading; the part is still the next part,
+    whole; it is said once; and one call, named in that line, leaves the page and is
+    run. A notable line waits, as before."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    first = b.serve("state", {})
+    while part_of(first)[0] < part_of(first)[1]:
+        first = b.serve("state", {})
+    assert "Still waiting" in b.serve("stand_by", {"until": "a glass"})
+    page = [b.serve("library", {"topic": "tools", "section": "all"})]
+    assert part_of(page[0])[1] >= 4
+    page.append(b.serve("state", {}))
+    assert not page[1].startswith("== While you read")
+    with g.driver.lock:
+        g.world.record("notable", "test.notable", "A sail to leeward, hull down.")
+        g.world.record("urgent", "test.urgent", "Breakers on the larboard bow!")
+    g.driver.tick(1)
+    third = b.serve("state", {})
+    head, _, rest = third.partition("\n")
+    assert head.startswith("== While you read, urgent in the log: ")
+    assert "Breakers on the larboard bow!" in head and "hull down" not in head
+    assert head.endswith(
+        "To leave the page now, call read_log: the unread parts are dropped and that call "
+        "is run. =="
+    )
+    assert part_of(rest) is not None and part_of(rest)[0] == 3  # still the next part, whole
+    fourth = b.serve("state", {})
+    assert not fourth.startswith("== While you read") and part_of(fourth)[0] == 4  # said once
+    # the page is the page: the same parts, in order, as a reading with no urgent line
+    again = Game(tmp_path / "again")
+    yes_on_record(tmp_path / "again" / "consent")
+    quiet = again.bridge(wait=0.3, slice_s=0.1)
+    q = quiet.serve("state", {})
+    while part_of(q)[0] < part_of(q)[1]:
+        q = quiet.serve("state", {})
+    calm = [quiet.serve("library", {"topic": "tools", "section": "all"})]
+    while len(calm) < 4:
+        calm.append(quiet.serve("state", {}))
+    assert [part_of(x)[4] for x in (page[0], page[1], rest, fourth)] == [
+        part_of(x)[4] for x in calm
+    ]
+    # the one call that leaves the page is run, and the wake comes first, as at any time
+    if part_of(fourth)[0] < part_of(fourth)[1]:
+        left = b.serve("read_log", {})
+        assert part_of(left) is None
+        assert "Breakers on the larboard bow!" in left
+    after = b.serve("readings", {})  # nothing of the page is left to come: this is run
+    assert part_of(after) is None or part_of(after)[2] == "readings", after[:120]
