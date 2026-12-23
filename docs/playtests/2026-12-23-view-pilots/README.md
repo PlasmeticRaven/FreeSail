@@ -27,3 +27,13 @@ Seen and left: a furled sail is a thin grey strip on its mast close to; from a t
 three-decker's quarterdeck the poop hides what is astern, from the page's fixed place as in life; in
 that morning's rain the land is hardly seen, by the glass or without; a ship other than the player's
 has a flat sea about her (fault 260). Not tried: night, a fight, a gale, every ship's deck.
+
+## The owner's hotfix (the same day)
+
+"Sending back for a hotfix: certain nearby elements are culled out while the view looks directly at
+them." (V-g63), with three pictures from the San Josef's quarterdeck, looking down
+(`owner-hotfix-1.webp` to `-3.webp`). The deck underfoot was not drawn, and the gun decks were seen
+through it. A face that ran from before the eye to behind it was let go whole: a point behind the eye
+was given a false depth. Mended at that cause in the view's shader, for every face
+(`4-the-hotfix-from-the-same-places.jpg`); a test stands on every ship's deck and poop and looks
+down in 72 ways, and failed on many ships before.
