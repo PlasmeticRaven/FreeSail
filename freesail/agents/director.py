@@ -1690,8 +1690,7 @@ def _read(
         order.channel == "say"
         and pending_for(world, getattr(world_orders.say_as_person(world, order.text), "name", ""))
     )
-    uncallable = None
-    if order.channel == "seat" and not _replaying(world):
+    if order.channel == "seat":
         uncallable = uncallable_seat(world, order.text)
         if uncallable:
             return _stopped(UNCALLABLE, uncallable, order, free=free)
@@ -1723,24 +1722,7 @@ def _read(
     if malformed:
         return _stopped(MALFORMED, malformed, order, judgement, free)
     doubted = world_orders.doubt(subject, order)
-    if order.channel == "seat" and not doubted and _never_reached(world, order.text):
-        return _stopped(UNCALLABLE, "it was refused so in play", order, free=free)
     return _stopped(DOUBT if doubted else GO, doubted or "", order, judgement, free)
-
-
-def _replaying(world: Any) -> bool:
-    return bool(world_of(world).__dict__.get("_replaying"))
-
-
-def _never_reached(world: Any, text: str) -> bool:
-    """Whether a replay's seat order, which nothing in the game stops, was never given to the
-    World in play: the harbour refused it there (`uncallable_seat`), and a replay has no harbour
-    to ask (carried fault 264: a seat held in play through a command-line agent was refused for
-    want of one, and a seat the settings had refused was held)."""
-    if not _replaying(world):
-        return False
-    given = getattr(world_of(world), "replayed_orders", None) or {}
-    return (int(world.clock.tick), " ".join(str(text).split())) not in given
 
 
 def _reached_words(judgement: Any) -> str:
@@ -2115,8 +2097,7 @@ def _copy(world: Any) -> Any:
         # that a form that writes a file writes none on the copy (74)
         return replay.trial_copy(world, raising=True)
     except Exception as e:  # noqa: BLE001  (a world that cannot be copied: said so)
-        why = str(e) if isinstance(e, replay.CheckpointRefused) else type(e).__name__
-        return f"{NOT_TRIED}the world could not be copied to try it ({why})"
+        return f"{NOT_TRIED}the world could not be copied to try it ({type(e).__name__})"
 
 
 def _would_do(copy: Any, text: str) -> str:

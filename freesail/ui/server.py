@@ -880,15 +880,13 @@ class Driver(FaultKeeper):
             )
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            p, alone = replay_mod.save_and_say(self.world, target)
+            p = replay_mod.save_to_file(self.world, target)
         except OSError as e:
-            why = str(e.strerror or e)
             return self.world.record_driver(
                 "routine",
                 "driver.refused",
-                f"Could not write {shown_place(target)}.",
-                # why, beside the line and not in it (below)
-                data={"path": path, "alone": f"{why[:1].upper()}{why[1:]}."},
+                f"Could not write {shown_place(target)}: {e.strerror or e}.",
+                data={"path": path},
             )
         # the digest of the log the save holds (this line comes after it), so a replay of
         # the file can be checked against it (spec M4 §21)
@@ -897,10 +895,7 @@ class Driver(FaultKeeper):
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
             f"{self.world.log.digest()[:16]}.{fault_mod.saved_words(self.world)}",
-            # what the page adds to the line for the player: the line itself is in the ship's
-            # log, and wakes the stations aboard
-            data={"path": str(p), "tick": self.world.clock.tick}
-            | ({"alone": alone} if alone else {}),
+            data={"path": str(p), "tick": self.world.clock.tick},
         )
         self._mark_kept("saved")
         return said
@@ -2027,9 +2022,11 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
     if getattr(args, "standing_orders", None):
         read_standing_orders(world, args.standing_orders)
     if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import set_crewed
+        from freesail.world.crews import crewed_settings_of
 
-        set_crewed(world, {"cap": args.crewed_cap, "range_nm": args.crewed_range})
+        world.crewed_settings = crewed_settings_of(
+            {"cap": args.crewed_cap, "range_nm": args.crewed_range}, "the flags"
+        )
     if getattr(args, "director_brief", None):
         for line in give_director_brief(world, args.director_brief, "the player"):
             say(line)
