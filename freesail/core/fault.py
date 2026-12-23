@@ -147,20 +147,32 @@ def _of(error: BaseException) -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 
 
-# The hulls by id, and of each its stations in their places: (the harness, its world, its
-# station, its home while it visits, its journal). A few references and no copies.
-Held = tuple[dict[str, Any], dict[str, list[tuple[Any, ...]]]]
+# The hulls by id; of each that has any, its stations and the player's seat in their places (the
+# harness, its world, its station, its home while it visits, its journal) and its journals by
+# station; and the hull followed. A few references and no copies.
+Placed = tuple[Any, ...]
+Held = tuple[dict[str, Any], dict[str, tuple[list[Placed], Placed | None, dict[str, Any]]], Any]
+
+
+def _placed(h: Any) -> Placed:
+    return h, h.world, h.station, h._home, h.journal
 
 
 def held_now(world: Any) -> Held:
     """The game's hulls and where every station is, held through each second (`World.tick`)."""
     hulls = dict(world.__dict__.get("hulls") or {})
-    seats = {}
+    aboard = {}
     for hid, hull in hulls.items():
-        agents = hull.__dict__.get("agents")
-        if agents:
-            seats[hid] = [(h, h.world, h.station, h._home, h.journal) for h in agents.values()]
-    return hulls, seats
+        own = hull.__dict__
+        agents, seat = own.get("agents"), own.get("player_seat")
+        journals = own.get("agent_journals")
+        if agents or seat is not None or journals:
+            aboard[hid] = (
+                [_placed(h) for h in agents.values()] if agents else [],
+                _placed(seat) if seat is not None else None,
+                dict(journals or {}),
+            )
+    return hulls, aboard, world.__dict__.get("followed")
 
 
 def stopped(world: Any, error: BaseException, kept: int, held: Held) -> Fault:
@@ -191,7 +203,7 @@ def stopped(world: Any, error: BaseException, kept: int, held: Held) -> Fault:
     return fault
 
 
-def _put_back(world: Any, hulls: dict[str, Any], seats: dict[str, list[tuple[Any, ...]]]) -> None:
+def _put_back(world: Any, hulls: dict[str, Any], aboard: dict[str, Any], followed: Any) -> None:
     """The ships the broken second sank or was done with (`crews.release_done`), among the
     game's hulls again and in their places: her log, her stations' replies, a visitor's aboard
     her and her own people's elsewhere are the record's to the second before, and a save without
@@ -199,7 +211,10 @@ def _put_back(world: Any, hulls: dict[str, Any], seats: dict[str, list[tuple[Any
 
     And each station where it was, which a boat may have carried to another ship or home
     (`Harness.move_to`): left where the second put it, it left the game from there, and a load by
-    the acts, whose record has it where it was, lost the leaving."""
+    the acts, whose record has it where it was, lost the leaving. The journals kept under each
+    ship's stations with them (an officer's went into the save twice, under his ship and under
+    the one he had come to), and the player's seat and the ship followed: a stopped game is shown
+    as it was at the second it is kept at."""
     now = world.__dict__.get("hulls")
     if now is None:
         return
@@ -207,20 +222,48 @@ def _put_back(world: Any, hulls: dict[str, Any], seats: dict[str, list[tuple[Any
         made = {hid: hull for hid, hull in now.items() if hid not in hulls}
         now.clear()
         now.update({**hulls, **made})
-    before = {id(seat[0]) for of_her in seats.values() for seat in of_her}
+    nothing: tuple[Any, ...] = ([], None, {})
+    before = {id(placed[0]) for stations, _seat, _books in aboard.values() for placed in stations}
     for hid, hull in now.items():
+        stations, seat, books = aboard.get(hid, nothing)
         agents = hull.__dict__.get("agents")
-        if agents is None:
-            continue
-        # one seated in the broken second stays where it is, and is in no save (`World.save`)
-        new = {name: h for name, h in agents.items() if id(h) not in before}
-        agents.clear()
-        for h, its_world, station, home, journal in seats.get(hid) or ():
-            h.world, h.station, h.agent.station, h._home = its_world, station, station, home
-            h.journal = journal
-            agents[station.name] = h
-        for name, h in new.items():
-            agents.setdefault(name, h)
+        if agents is not None:
+            # one seated in the broken second stays where it is, and is in no save (`World.save`)
+            new = {name: h for name, h in agents.items() if id(h) not in before}
+            agents.clear()
+            for placed in stations:
+                agents[_there(*placed)] = placed[0]
+            for name, h in new.items():
+                agents.setdefault(name, h)
+        journals = hull.__dict__.get("agent_journals")
+        if journals is not None and hid in hulls:
+            journals.clear()
+            journals.update(books)
+        if hid in hulls:
+            _seat_put_back(hull, seat)
+    if world.__dict__.get("followed") != followed:
+        world.followed = followed
+
+
+def _there(h: Any, its_world: Any, station: Any, home: Any, journal: Any) -> str:
+    h.world, h.station, h.agent.station, h._home = its_world, station, station, home
+    h.journal = journal
+    return str(station.name)
+
+
+def _seat_put_back(hull: Any, placed: Placed | None) -> None:
+    """The player's seat on this hull as it was, or none (`PlayerSeat.move_to`)."""
+    seat = placed[0] if placed is not None else None
+    if placed is not None:
+        _there(*placed)
+    if hull.__dict__.get("player_seat") is seat:
+        return
+    hull.player_seat = seat
+    extra = getattr(getattr(hull, "ship", None), "extra", None)
+    if isinstance(extra, dict):
+        extra.pop("player_seat", None)
+        if seat is not None:
+            extra["player_seat"] = seat
 
 
 def _asks(world: Any) -> bool:

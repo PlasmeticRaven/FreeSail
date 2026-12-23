@@ -592,6 +592,23 @@ def _hoisted_in(w: World) -> tuple[Harness, Any]:
     return h, lambda: boat.id not in w.hulls
 
 
+def _a_nobodys_journal_goes_across(w: World) -> tuple[Harness, Any]:
+    """A watcher of nobody's, its station given since to a man of ours, who is sent aboard the
+    brig: it writes in the journal it began, and would be given his as it is carried."""
+    h = _held(w, "watcher", every=30)
+    w.run(5)
+    h.door_act("stand_down", "the driver stopped", "the door")
+    him = w.stations.holder("second officer")
+    w.submit(f"tell {him.name} to mind the glass")  # so he has a journal of his own
+    e = w.world_order(f'person: "{him.name}" comes aboard as watcher')
+    assert e.data["result"] == "done", e.text
+    h.reseat(Fake([reply("")], loop=True), identity=WEIGHTS, door="runner")
+    assert h.journal is not person_journal(w, him)
+    assert w.submit(f"send the boat to the X with {him.name}").kind != "order.rejected"
+    brig = w.vessels.find("X").crew
+    return h, lambda: h in brig.agents.values()
+
+
 def _her_captains(w: World) -> tuple[Harness, Any]:
     """The brig's captain, and she done with."""
     h = _held(w.vessels.find("X").crew, "captain", every=30)
@@ -602,6 +619,7 @@ CARRIED = {
     "our officer goes across": _goes_across,
     "our officer comes home": _comes_home,
     "the launch is hoisted in": _hoisted_in,
+    "a nobody's journal goes across": _a_nobodys_journal_goes_across,
     "her captain's ship is lost": _her_captains,
 }
 
@@ -636,7 +654,8 @@ def test_a_station_moved_in_the_broken_second_leaves_from_where_it_was(who, monk
         w.run(at - 1 - w.clock.tick)
         assert not _moved()
     where = [(hid, list(x.agents.items())) for hid, x in w.hulls.items()]
-    was, whole = (h.world, h.station.name), World._second
+    was, whole = (h.world, h.station.name, h.journal, w.followed), World._second
+    before = w.save()
 
     def in_it(self: World) -> None:
         whole(self)
@@ -652,7 +671,9 @@ def test_a_station_moved_in_the_broken_second_leaves_from_where_it_was(who, monk
         m.setattr(World, "_second", in_it)
         tick_breaks(w)
     assert [(hid, list(x.agents.items())) for hid, x in w.hulls.items()] == where
-    assert (h.world, h.station.name) == was
+    assert (h.world, h.station.name, h.journal, w.followed) == was
+    apart = set(_apart(before, w.save()))
+    assert not [p for p in apart if not _listed(p)], apart  # and in the save but once
     h.door_act("leave", "Enough.", "the opt_out tool", final=True)
     assert not seating(w, "officer of the watch", WEIGHTS).ok
     data = json.loads(json.dumps(w.save()))
@@ -666,6 +687,63 @@ def test_a_station_moved_in_the_broken_second_leaves_from_where_it_was(who, monk
         assert {hid: x.log.digest() for hid, x in again.hulls.items()} == {
             hid: x.log.digest() for hid, x in w.hulls.items()
         }, road
+
+
+@pytest.mark.parametrize("seated", ["second officer", ""], ids=["seated", "the captain"])
+def test_the_player_moved_in_the_broken_second_is_shown_where_he_was(seated, monkeypatch, tmp_path):
+    """A boat puts the player aboard the brig in the second that breaks, seated as an officer or
+    the captain at the prompt, whom the page follows there: the stopped game is of the second
+    before, and has him aboard the frigate, as its save has."""
+    from freesail.agents.seat import seat_player
+    from tests.test_between_hulls import _brig_alongside
+
+    def begun() -> tuple[World, Any, Any]:
+        w, _vessel, brig = _brig_alongside()
+        if seated:
+            seat_player(w, seated)
+        him = w.stations.holder(seated) if seated else w.people.captain
+        assert w.submit(f"send the boat to the X with {him.name}").kind != "order.rejected"
+        return w, brig, him
+
+    w, brig, him = begun()
+    for _ in range(3600):
+        w.run(1)
+        if him.hull == brig.id:
+            break
+    at, went = w.clock.tick, w.followed
+    assert at > 100 and (went == brig.id) is (not seated)
+    w, brig, him = begun()
+    w.run(at - 1 - w.clock.tick)
+    ours = w.players
+    seat = ours.player_seat
+
+    def shown() -> tuple[Any, ...]:
+        placed = (seat.world, seat.station, seat.journal) if seat is not None else None
+        extras = [h.ship.extra.get("player_seat") for h in (ours, brig)]
+        return placed, w.followed, w.own, ours.player_seat, brig.player_seat, extras
+
+    was, before, whole = shown(), w.save(), World._second
+
+    def in_it(self: World) -> None:
+        whole(self)
+        if self.is_followed or him.hull == brig.id:
+            assert shown() != was
+            raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", in_it)
+        tick_breaks(w)
+    assert shown() == was
+    apart = set(_apart(before, w.save()))
+    assert not [p for p in apart if not _listed(p)], apart
+    path = replay.save_to_file(w, tmp_path / "game.json")
+    again, report = replay.load_report(path, ship_factory)
+    if seated:
+        assert again.player_seat.station.name == seated, report.words
+    assert again.followed == w.followed
+    assert {hid: x.log.digest() for hid, x in again.hulls.items()} == {
+        hid: x.log.digest() for hid, x in w.hulls.items()
+    }
 
 
 def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(

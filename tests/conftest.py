@@ -282,8 +282,14 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "our officer goes across",
                 "our officer comes home",
                 "the launch is hoisted in",
+                "a nobody's journal goes across",
                 "her captain's ship is lost",
             )
+        ),
+        *(
+            "test_clock_fault.py::test_the_player_moved_in_the_broken_second_is_shown_where_he_was"
+            f"[{who}]"
+            for who in ("seated", "the captain")
         ),
         # carried fault 249: a brig crewed, done with in the broken second, saved and loaded
         *(
