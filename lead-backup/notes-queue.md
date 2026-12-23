@@ -2964,3 +2964,6 @@ WHOLE RUN 313: label says queued but JOBS RUNNING (13:21: lint + browser plans p
 SUITE READER ac31 on bca3207b: PASS WITH FINDINGS no must (S1 = V14's S1, in c3af4e1e). FINISHED: its worktrees removed by it. FAULT 301 = FAULT 189 (my error; joined). 4185f080 still to stage alone + two readers (ac31 has the baseline counts: use it when a local slot frees).
 CHART TOOLS READER af7a sent 13:30 on step 0 (stage wtCh0; verdict to $S/verdict-chart-step0-tools.md; copies under $S/rdCh0/).
 LOCAL OUT: aefd, a30e, af7a = 3. CLOUD OUT: journals' (300), view game-side + chart play (step 0), play reader (officer tip) = 4.
+[13:32] FAULT 300: GUARD READER a30e: PASS WITH FINDINGS, NO MUST, no should, three mays (verdict $S/verdict-300-guard-0a3b8c56.md; unmended output beside). The gate's build a945f8c2 loads the "ship" key rightly: TRIED (13 saves, 78 loads). MY OWN GATE: 164 passed exit 0 ($S/p300/gate-own.log). AWAIT journals' VERDICT-17, then WHOLE RUN on trial-4 8c7e4ec5.
+FAULT 189/301 MEND 4185f080: STAGE $S/wt189 head c62457f5 tree c151229c (lint clean; NOT pushed). ac31 sent 13:33 (verdict to $S/verdict-189-suite-4185f080.md; copies $S/rd189/). SECOND READER OWED (a30e when a local slot frees).
+LOCAL OUT: aefd, af7a, ac31 = 3.
