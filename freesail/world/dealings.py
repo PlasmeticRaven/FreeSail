@@ -2576,7 +2576,7 @@ class Dealings:
             return
         if job.kind == "waterman":
             # the waterman's pull done (package 68): landed at the quay, or aboard
-            p = world.people.find(str(job.payload.get("person") or ""))
+            p = self._person(str(job.payload.get("person") or ""), job.payload.get("of"))
             if p is None or p.where != "boat":
                 return
             if job.payload.get("to") == "shore":
@@ -2588,7 +2588,7 @@ class Dealings:
                     {"person": p.name, "port": port.id},
                 )
             else:
-                p.aboard, p.where = True, "quarterdeck"
+                self._aboard_again(p, "quarterdeck")
                 self._record(
                     Severity.NOTABLE,
                     "person.aboard",
@@ -3670,16 +3670,16 @@ class Dealings:
         self.boat.people = [*self.boat.people, person.id]
         self.boat.people_of = (*known, _home_of(person)) if None not in known else ()
 
-    def _aboard_again(self, person: Any) -> None:
+    def _aboard_again(self, person: Any, place: str = "deck") -> None:
         """One of the boat's people aboard this ship from the shore: a visitor aboard her still,
         and not his own."""
         from freesail.world.movement import put_aboard
 
         if _home_of(person) in ("", str(self.hull_id)):
             person.aboard = True
-            person.where = "deck"
+            person.where = place
             return
-        put_aboard(self.world, person, self.world.own, "deck", by="the boat", said=False)
+        put_aboard(self.world, person, self.world.own, place, by="the boat", said=False)
 
     def _out_of_the_boat(self, pid: str, of: str | None) -> None:
         """One person out of her lists: he, and not another ship's man of the same post."""
@@ -3880,12 +3880,14 @@ class Dealings:
         person.aboard, person.where = False, "boat"
         if to == "ship":
             person.ashore_at = ""
+        home = _home_of(person)  # a visitor by his ship, and not her own man of the same post
+        visitor = {"of": home} if home not in ("", str(self.hull_id)) else {}
         self.jobs.append(
             Job(
                 due,
                 "waterman",
                 port.id,
-                {"person": person.id, "to": to, "was": was},
+                {"person": person.id, "to": to, "was": was} | visitor,
                 hull=self.hull_id,
             )
         )
