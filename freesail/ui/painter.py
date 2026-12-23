@@ -68,10 +68,18 @@ PAGE_BOUND = 0.8
 
 # The words for a picture the browser did not draw in time, and for one asked while the browser is
 # still held by it, which costs its asker nothing (nudges 258 and 444).
-LATE_WORDS = "The picture was not drawn in {wait:g} seconds; ask for it again in a little while"
+LATE_WORDS = "The picture was not drawn in {wait:g} seconds (ask again in a little while)"
 BUSY_WORDS = (
-    "The painter has not done with a picture that was asked before and came late; ask again in "
-    "a little while"
+    "The painter is still held by a picture asked before, which came late (ask again in a "
+    "little while)"
+)
+# How long after a late picture was asked its browser is taken to have stopped, and the words from
+# then on, said once on the server's own window too (nudge 446): "ask again" for ever told nobody.
+# Should it answer after all, the next picture is drawn.
+HELD_S = 60.0
+STOPPED_WORDS = (
+    "The painter's browser has stopped answering, and no picture is drawn until the game's "
+    "server is started again"
 )
 
 # A paint and a chart, each bounded in the page by a timer of its own (nudge 258, item 3).
@@ -137,6 +145,8 @@ class Painter:
         # page cannot draw it
         self.gl = bool(gl)
         self.wait_s = pictures.PAINT_WAIT_S if wait_s is None else float(wait_s)
+        # the new view's picture is waited for longer (nudge 446)
+        self.gl_wait_s = pictures.PAINT_WAIT_GL_S if wait_s is None else float(wait_s)
         self._lock = threading.Lock()
         self._kept: OrderedDict[str, Any] = OrderedDict()
         # what the page says it drew, by the picture's id (the hull, the centre, the marks)
@@ -158,7 +168,9 @@ class Painter:
     ) -> Any:
         """The seat's own picture of `view`, or the words why there is none. Called in the
         tool's thread with the World's lock held: her data are read here, and the canvas only
-        draws them.
+        draws them. The lock is the caller's (a door's call, or the clock's own tick for a seat it
+        samples) and is held until the picture is drawn or given up, `wait_s` or `gl_wait_s` at
+        most, because the tool's answer is made whole within the call that reads for it.
 
         A seat of the driver's own is sampled within the clock's tick, so that a fault raised
         here would end the clock and the game with it, whichever reading met it: her snapshot,
@@ -182,6 +194,11 @@ class Painter:
         from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
         from freesail.ui.server import ship_drawing
 
+        # asked before anything is read: a picture that cannot be drawn costs the World nothing
+        held = getattr(self.canvas, "held", None)
+        why = held() if held is not None else ""
+        if why:
+            return why
         deg, said = P.facing_of(facing) if view == P.SHIP else (None, "")
         span = span if view == P.CHART else ""
         hull = seat.hull if seat.hull is not None else world.own
@@ -240,7 +257,8 @@ class Painter:
             request["chart_key"] = key
             if self.canvas.wants_chart(key):
                 request["chart"] = queries.chart_block(world)
-        made = self.canvas.draw(request, self.wait_s)
+        gl = view == P.SHIP and self.gl
+        made = self.canvas.draw(request, self.gl_wait_s if gl else self.wait_s)
         if isinstance(made, str):
             return made
         url = str(made.get("png") or "")
@@ -342,6 +360,8 @@ class Chromium:
         self._why_not = ""  # why no browser draws: none could be started, or it stopped
         self._chart_key = ""  # the chart the page holds
         self._late: Future[Any] | None = None  # a picture its asker gave up on, still being drawn
+        self._late_asked = 0.0  # when it was asked, by the monotonic clock
+        self._late_said = False  # that its browser has stopped, on the server's window
         self.which = ""  # the browser started, in words
         self.chart_s = 0.0  # how long the page took to take the last chart, for a measure
         # the browser's or the page's own words for the last failure, for the owner and a
@@ -351,6 +371,18 @@ class Chromium:
 
     def wants_chart(self, key: str) -> bool:
         return bool(key) and key != self._chart_key
+
+    def held(self) -> str:
+        """Why no picture can be drawn just now, "" where one can: the page is still held by a
+        picture its asker gave up on, a while (`BUSY_WORDS`) or past `HELD_S` (`STOPPED_WORDS`)."""
+        if self._late is None or self._late.done():
+            return ""
+        if time.monotonic() - self._late_asked < HELD_S:
+            return BUSY_WORDS
+        if not self._late_said:
+            self._late_said = True
+            print(f"{STOPPED_WORDS}.", file=sys.stderr, flush=True)
+        return STOPPED_WORDS
 
     def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any] | str:
         with self._lock:
@@ -363,15 +395,17 @@ class Chromium:
             return f"The painter's browser did not start within {self.start_wait_s:g} seconds"
         if self._why_not:
             return self._why_not
-        if self._late is not None and not self._late.done():
+        why = self.held()
+        if why:
             # refused at once: behind a page that never answers each would wait its full time,
             # holding the World's lock (the lead's nudge 258, item 3)
-            return BUSY_WORDS
+            return why
         if request.get("chart") is not None:
             # the game's chart goes to the page once, with its first chart: waited for as
             # the browser's start is (its 3.9 MB took seconds on a loaded machine)
             wait_s = max(wait_s, self.start_wait_s)
         done: Future[Any] = Future()
+        asked = time.monotonic()
         self._jobs.put((request, done, wait_s))
         try:
             return dict(done.result(timeout=wait_s))
@@ -380,7 +414,7 @@ class Chromium:
             # picture drawn in one piece on a slow machine or by a page that has stopped. This
             # picture is lost; those after it wait for nothing until the thread is let go
             done.cancel()
-            self._late = done
+            self._late, self._late_asked, self._late_said = done, asked, False
             self.last_error = f"no answer from the page in {wait_s:g} s"
             return LATE_WORDS.format(wait=wait_s)
         except CancelledError:

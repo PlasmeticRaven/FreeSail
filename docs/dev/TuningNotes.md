@@ -47501,7 +47501,12 @@ past the tool's wait is no longer taken for dead until the server is started aga
 while it is held is refused at once (`BUSY_WORDS`), and the next after it is let go is drawn. The
 three times below stand as they are; where they say "the wedged words", the test now has the late
 words for the first and the busy words for the second, and two pictures more after the page's three
-seconds.
+seconds. A page still held a minute after its
+picture was asked (`HELD_S`, 60 s, judgement: ten times the longest a picture was seen to take on one
+core) is said to have stopped, in words that ask for the server to be started again, once on the
+server's window as well (nudge 446). The new view's picture is waited for ten seconds
+(`PAINT_WAIT_GL_S`): on one core with no graphics card twelve ships took 5.0 to 6.1 s, and none came
+within five (the view's reader).
 
 **The wedged page's three times** (`test_a_painters_page_that_never_answers_...`). Over its own
 time each old bound measured up to 60 ms at load 17 to 18 on the trunk. Each is now a claim with

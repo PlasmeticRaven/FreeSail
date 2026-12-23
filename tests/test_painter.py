@@ -501,15 +501,16 @@ STUB_PAINTER_JS = """
 
 
 def test_a_painters_page_that_never_answers_is_bounded_and_a_late_picture_costs_itself_alone(
-    tmp_path,
+    tmp_path, monkeypatch, capsys
 ):
     """The lead's nudge 258, item 3, in the pre-installed Chromium: a paint that never resolves
     is cut off by the page's own bound inside the tool's wait, in words that hand over nothing
     of the browser's own, and the browser draws the next; a page that does not return in time
     (its thread held) is refused after the tool's wait, a picture asked while it is still held is
     refused at once, never waiting its full time, and once it is let go the next is drawn: a late
-    picture costs that picture alone (nudge 444). Its page reaches nothing outside its
-    own files (the hardening). Skipped where Playwright or a browser for it is missing."""
+    picture costs that picture alone (nudge 444). A page held past `HELD_S` is said to have
+    stopped, to whoever asks and once on the server's window (nudge 446). Its page reaches
+    nothing outside its own files (the hardening). Skipped where Playwright or a browser for it is missing."""
     import shutil
     import time
 
@@ -550,6 +551,12 @@ def test_a_painters_page_that_never_answers_is_bounded_and_a_late_picture_costs_
         t0 = time.monotonic()
         assert canvas.draw({"view": "ok"}, 5.0) == painter_mod.BUSY_WORDS
         assert canvas._jobs.empty() and time.monotonic() - t0 < 0.25
+        assert "stopped answering" not in capsys.readouterr().err
+        # held past the time a browser is given: stopped, said to each and once on the window
+        monkeypatch.setattr(painter_mod, "HELD_S", 0.5)
+        for _ in range(2):
+            assert canvas.draw({"view": "ok"}, 5.0) == painter_mod.STOPPED_WORDS
+        assert capsys.readouterr().err.count("has stopped answering") == 1
         # let go: the next is drawn, its own and not the late one's, and so is the one after
         assert canvas._late is not None
         canvas._late.exception(timeout=30.0)
@@ -558,6 +565,51 @@ def test_a_painters_page_that_never_answers_is_bounded_and_a_late_picture_costs_
             assert isinstance(after, dict) and after["record"] == {"view": "ok"}, after
     finally:
         canvas.close()
+
+
+def test_the_new_views_picture_is_waited_for_longer_and_a_held_painter_reads_nothing(monkeypatch):
+    """Nudge 446: the new view's picture of the ship is waited for ten seconds, the plain one and
+    the chart five as before; and while the painter's page is held, a picture is refused before her
+    snapshot is read, for the World's lock is held while it is."""
+    from freesail.agents import pictures as P
+    from freesail.api import queries
+    from freesail.api.session import make_world
+    from freesail.ui import painter as painter_mod
+
+    w = make_world(7, "data/ships/brig.yaml")
+    waited: list[tuple[str, float]] = []
+
+    class Canvas:
+        why = ""
+
+        def held(self) -> str:
+            return self.why
+
+        def wants_chart(self, key: str) -> bool:
+            return False
+
+        def draw(self, request, wait_s):
+            waited.append((request["view"], wait_s))
+            return "not drawn"
+
+    seat = P.Seat(None, "own", "captain")
+    for gl, ship_wait in ((False, P.PAINT_WAIT_S), (True, P.PAINT_WAIT_GL_S)):
+        waited.clear()
+        p = painter_mod.Painter(canvas=Canvas(), gl=gl)
+        for view in (P.SHIP, P.CHART):
+            assert p.paint_for(w, seat, view, "", "now") == "not drawn", p.last_fault
+        assert waited == [(P.SHIP, ship_wait), (P.CHART, P.PAINT_WAIT_S)]
+    assert (P.PAINT_WAIT_S, P.PAINT_WAIT_GL_S) == (5.0, 10.0)
+
+    def read(*_a, **_k):
+        raise AssertionError("her snapshot was read for a picture that cannot be drawn")
+
+    monkeypatch.setattr(queries, "snapshot", read)
+    p.canvas.why = painter_mod.BUSY_WORDS
+    waited.clear()
+    for view in (P.SHIP, P.CHART):
+        assert p.paint_for(w, seat, view, "", "now") == painter_mod.BUSY_WORDS
+    assert waited == [] and p.last_fault == ""
 
 
 def test_the_painters_page_asks_for_its_own_files_alone():
