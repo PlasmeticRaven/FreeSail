@@ -611,6 +611,11 @@ class World:
     # and replayed without a word. None as the class default: a checkpoint from before
     # the stamp loads with it and is given [None, this build].
     played_under: list[Any] | None = None
+    # Carried fault 252 (`core.left_out`): each ship a load went on without, as the save had her,
+    # and each leaving no station of the game has. None in a game with none, and in every
+    # checkpoint from before.
+    left_out: list[dict[str, Any]] | None = None
+    leavings_kept: list[dict[str, Any]] | None = None
     # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
     # raised; None while every tick was whole. No save and no checkpoint holds one.
     fault: fault_mod.Fault | None = None
@@ -2775,12 +2780,12 @@ class World:
             return
         if self.fault is not None:
             raise fault_mod.ClockStopped(fault_mod.player_words(self.fault))
-        kept, hulls = self.clock.tick, dict(self.__dict__.get("hulls") or {})
+        kept, held = self.clock.tick, fault_mod.held_now(self)
         self.__dict__["_in_a_second"] = True
         try:
             self._second()
         except BaseException as e:  # an interrupt leaves the second as much undone
-            fault_mod.stopped(self, e, kept, hulls)
+            fault_mod.stopped(self, e, kept, held)
             raise
         finally:
             self.__dict__.pop("_in_a_second", None)
@@ -3140,6 +3145,10 @@ class World:
             # journals, her book and her bindings, as the World's own are above; her log is
             # rebuilt by the replay as the World's is, and the checkpoint keeps it
             "hulls": self._hull_blocks(),
+            # what a load went on without, and the leavings no station of the game has
+            # (`core.left_out`; package 138, carried fault 252)
+            **({"left_out": [dict(b) for b in self.left_out]} if self.left_out else {}),
+            **({"leavings_kept": kept} if (kept := self.leavings_kept) else {}),
             # the log of each other hull with no block (package 138, its third pass: a ship
             # followed with no station aboard), for a load to check her replay's by
             **({"hull_logs": logs} if (logs := self._hull_logs()) else {}),

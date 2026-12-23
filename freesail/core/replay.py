@@ -65,6 +65,7 @@ from typing import Any
 
 from freesail.agents.harness import Playback, note_parting
 from freesail.core import acts as acts_mod
+from freesail.core import left_out
 from freesail.core.fault import fault_of
 from freesail.core.note_books import OldNotes
 from freesail.core.world import (
@@ -486,6 +487,7 @@ def build_world(
     # a replay is running: a recorded entry given late is noted as a parting (package 138),
     # and not once the game is played on from it
     world.__dict__["_replaying"] = True
+    left_out.begin(world, data)
     # where each station fell asleep where he stood in play, by the save's journals (package
     # 138, its second pass): a station driven by its acts has no turn open to keep him awake,
     # and falls asleep only where the play's did (`Harness.fall_asleep`)
@@ -590,7 +592,8 @@ def replay(
             if world.clock.tick < due_tick or i < after:
                 continue
             pending_hulls.remove(block)
-            restore_hull(world, block)
+            if not left_out.passed_over(world, str(block.get("id") or ""), world.clock.tick):
+                restore_hull(world, block)
 
     def give_acts(within: tuple[int, str] | None = None) -> None:
         # the stations' acts due here: of this tick, after as many inputs as are given;
@@ -710,7 +713,7 @@ def replay(
                     # where they came, before the binding's own line (package 42)
                     give_acts(within=(i + 1, str(inputs[i]["binding"]["name"])))
                 try:
-                    _give(world, inputs[i])
+                    _give(world, inputs[i], i)
                 except Exception:
                     if not _raised_in_play(world, inputs[i]):
                         raise
@@ -818,6 +821,7 @@ def replay(
                 start = (records.get(name) or {}).get("stationed_seq")
                 if start is not None:
                     h._start_seq = int(start)
+    left_out.end(world, data, road == BY_ACTS)
     return world
 
 
@@ -847,7 +851,7 @@ def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> t
         if key in world.__dict__:
             d[key] = world.__dict__[key]
     d.update(books)
-    for key in ("_refused_acts", "_not_held_told", "_seated_over"):
+    for key in ("_refused_acts", "_not_held_told", "_seated_over", "_ships_left_out"):
         if key in world.__dict__:
             d[key] = copy_mod.deepcopy(world.__dict__[key])
     if "_placing" in world.__dict__:
@@ -910,11 +914,15 @@ def restore_hull(world: World, block: dict[str, Any]) -> Any:
     return hull
 
 
-def _give(world: World, entry: dict[str, Any]) -> None:
+def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
     """One input again: an order to the ship, a world order from outside the scenario
-    (package 36: at its tick with its source, truth 72), or a driver's line to the log."""
+    (package 36: at its tick with its source, truth 72), or a driver's line to the log.
+    `at`, its place among the inputs."""
     if "order" in entry:
         # another hull's order to her (package 84, step 8: the hull on each input)
+        if left_out.passed_over(world, str(entry.get("ship") or ""), int(entry["tick"]), given=at):
+            world.inputs.append(dict(entry))  # kept: what came after counts the inputs before it
+            return
         acts_mod.target_of(world, entry).submit(str(entry["order"]), actor=str(entry["actor"]))
         return
     if "world_order" in entry:
@@ -1030,6 +1038,7 @@ class _Pickler(pickle.Pickler):
                 "_slept",
                 "_checked",
                 "_not_held_told",
+                "_ships_left_out",
                 "_refused_acts",
                 *NOTES,
                 "_seated_over",
@@ -1903,7 +1912,53 @@ def _entries_differ(
     return int(first or 0), differ
 
 
-def _missing_hulls(data: dict[str, Any], world: Any) -> list[str]:
+def _the(name: str) -> str:
+    """A ship's name in a sentence: "the Renard"; a boat's is said so already."""
+    return name if name.startswith("the ") else f"the {name}"
+
+
+def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, reach: int) -> str:
+    """What the loader says of a ship of the save's that was not there in the replay when
+    something was first to be done aboard her (`left_out.passed_over`)."""
+    block = next((b for b in data.get("hulls") or [] if str(b.get("id") or "") == ship), {})
+    name = str(block.get("name") or _ship_names(data).get(ship) or "")
+    seated = [str((r.get("station") or {}).get("name") or "") for r in block.get("agents") or []]
+    hers = [
+        e
+        for e in [*(data.get("station_acts") or []), *(data.get("inputs") or [])]
+        if str(e.get("ship") or "") == ship and tick <= int(e.get("tick") or 0) <= reach
+    ]
+    seated += [str(e.get("station") or "") for e in hers if "seated" in e]
+    n = sum("order" in e for e in hers)
+    orders = f", {n} order{'' if n == 1 else 's'} among it" if n else ""
+    said = (
+        f"{_the(name) if name else 'a ship of the save'} was not there in the replay, and what "
+        f"was done aboard her from then is left out{orders}"
+    )
+    stations = [s for s in dict.fromkeys(seated) if s]
+    if not stations:
+        return said
+    if len(stations) == 1:
+        said += f". The {stations[0]}'s station aboard her is left empty"
+    else:
+        named = f"{', '.join(stations[:-1])} and {stations[-1]}"
+        said += f". The stations aboard her are left empty ({named})"
+    # and where one gone down into a boat may be taken up again: aboard the ship herself
+    ours, held = getattr(world, "stations", None), getattr(world, "agents", None) or {}
+    free = [
+        s
+        for s in stations
+        if ours is not None and ours.aboard(s) and (s not in held or held[s].agent.released)
+    ]
+    if free:
+        own = _ship_name(world, "", getattr(world, "own", None))
+        said += (
+            f"; {'it' if len(stations) == 1 else ' and '.join(free)} may be taken up aboard {own}"
+        )
+    return said
+
+
+def _missing_hulls(data: dict[str, Any], world: Any, said: set[str]) -> list[str]:
     """What the loader says of each ship the save holds as a hull of her own (a block or a
     hull log) that a whole replay did not make one of: that the save keeps her log, as a
     ship crewed in the game as it was played, and that the replay never crewed her; named
@@ -1915,11 +1970,11 @@ def _missing_hulls(data: dict[str, Any], world: Any) -> list[str]:
     tail = "never crewed her: the game is not the one played."
     out = []
     for hid, block in _log_blocks(data)[1:]:
-        if not hid or hid in hulls:
+        if not hid or hid in hulls or hid in said:
             continue
         name = str(block.get("name") or names.get(hid) or "")
         held = _ship_name(world, hid, None) if not name else ""
-        whose = f"the {name}" if name else "a ship"
+        whose = _the(name) if name else "a ship"
         replay_has = f"holds her as {held} and " if held and held != "a sail" else ""
         out.append(
             f"The save keeps a log of {whose}, crewed as a ship of her own in the game as it "
@@ -2007,6 +2062,20 @@ def _cap(words: str) -> str:
 
 
 def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> list[str]:
+    """`_parting_words`, and each ship the replay had not to go on with (`left_out.passed_over`)
+    said whatever parted before her: her stations are empty in the game handed over."""
+    gone: list[dict[str, Any]] = []
+    out = _parting_words(data, world, until_tick, gone)
+    for f in gone:
+        if not any(f["why"] in ln for ln in out):
+            t = int(f["tick"])
+            out.append(f"At {stamp_at(data, t)}, tick {t}, {f['why']}.")
+    return out
+
+
+def _parting_words(
+    data: dict[str, Any], world: Any, until_tick: int | None, gone: list[dict[str, Any]]
+) -> list[str]:
     """The loader's words where its replay has parted from the play (package 138; its
     second pass, the lead's rule: the log is said to part only where the log is shown to
     part). Each hull's log is checked against the save's marks and its log at the end: where
@@ -2037,6 +2106,13 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
             if (until < int(f["tick"]) or f.get("sure")) and int(f["tick"]) <= reach
             if f not in noted
         ]
+    for f in [f for f in noted if f["why"] == left_out.NOT_THERE]:
+        ship, t = str(f["ship"]), int(f["tick"])
+        if any(ship == g["ship"] for g in gone):
+            noted.remove(f)  # by the copy that ran on, once more
+            continue
+        f["why"] = _not_there_words(data, logs, ship, t, reach)
+        gone.append(f)
     notes = journal_notes(data, world, until)
     reached: list[tuple[int | None, str, Any]] = []
     parts = []
@@ -2048,7 +2124,7 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
         reached.append((checked_to, hid, hull))
         if where is not None:
             parts.append((where, hid, hull))
-    missing = _missing_hulls(data, logs) if reach >= end else []
+    missing = _missing_hulls(data, logs, {str(f["ship"]) for f in gone}) if reach >= end else []
     out: list[str] = []
     unmarked = not marked(data) and not (whole and isinstance(data.get("log_end"), dict))
     if unmarked:

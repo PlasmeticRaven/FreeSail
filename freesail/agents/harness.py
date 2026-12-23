@@ -3686,7 +3686,7 @@ class Harness:
         before it is seated, or bars it; journaled, in the log, and saved."""
         a = self.agent
         identity = self.model_name
-        mine = [x for x in _leavings(self) if x.identity == identity]
+        mine = [x for x in leavings_on(self) if x.identity == identity]
         last = mine[-1] if mine else None
         if last is not None and last.how == OPTED_OUT and (last.final or not final):
             return (
@@ -5648,7 +5648,7 @@ class Seating:
     left_harness: Any = field(default=None, compare=False)
 
 
-def _leavings(h: Harness) -> list[Leaving]:
+def leavings_on(h: Harness) -> list[Leaving]:
     """A station's leavings. A checkpoint from before package 37g holds none: the one it
     was last left by is read from what was kept then (`left_by`, `no_return`), and an
     opt-out saved before package 37b, which kept no record of how the station was left,
@@ -5751,20 +5751,53 @@ def barred(world: Any, identity: str) -> tuple[str, Leaving] | None:
     of the game is walked (package 117: it walked the one hull asked of, so an identity
     that left one ship for good was seated on another). A final leaving made at the
     consent question, before any station was taken, bars as one made at a station does
-    (`record_final_at_consent`)."""
+    (`record_final_at_consent`); and so does one kept on the game, whose station a load
+    went on without (`core.left_out`)."""
+    from freesail.core.left_out import leavings_of
+
     for name, h in _every_station(world):
-        for left in _leavings(h):
+        for left in leavings_on(h):
             if left.final and left.identity == identity:
                 return name, left
+    for name, left in leavings_of(world):
+        if left.final and left.identity == identity:
+            return name, left
     return _final_at_consent(world, identity)
 
 
 def _harness_of_leaving(world: Any, left: Leaving) -> Any:
     """The harness a leaving is kept on, on whichever hull (package 117)."""
     for _name, h in _every_station(world):
-        if any(x is left for x in _leavings(h)):
+        if any(x is left for x in leavings_on(h)):
             return h
+    from freesail.world.hulls import world_of
+
+    for kept in getattr(world_of(world), "leavings_kept", None) or []:
+        if Leaving(**kept["leaving"]) == left:
+            return _KeptLeaving(world_of(world), kept)
     return None
+
+
+class _KeptLeaving:
+    """The harness of a leaving kept on the game, for the one act a door makes on it: the
+    answer to the consent question put again, kept beside the leaving (`Harness._asked`)."""
+
+    def __init__(self, game: Any, kept: dict[str, Any]):
+        self.game, self.kept = game, kept
+
+    def door_act(self, act: str, identity: str, verdict: str) -> None:
+        assert act == "asked", act
+        at = self.kept["station"]
+        # said first: a load is given what the save keeps, and this line as it was
+        self.game.record_driver(
+            "routine",
+            "agent.asked_again",
+            f"The consent question was put again to {identity or 'the model'}, an instance of "
+            f"which had left the {at}'s station by its own word: the answer is recorded as "
+            f"{verdict or 'no answer'}.",
+            data={"station": at, "identity": identity, "verdict": verdict},
+        )
+        self.kept["leaving"]["asked"] = verdict or "no answer"
 
 
 def seating(world: Any, station: str, identity: str) -> Seating:
@@ -5783,6 +5816,8 @@ def seating(world: Any, station: str, identity: str) -> Seating:
 
     Whether the station is held now is the caller's to see (a station that is held is
     taken by nobody else); so is the consent record."""
+    from freesail.core.left_out import leavings_of
+
     bar = barred(world, identity)
     if bar is not None and _final_at_consent(world, identity) == bar:
         at, left = bar
@@ -5811,9 +5846,12 @@ def seating(world: Any, station: str, identity: str) -> Seating:
         )
     latest: tuple[str, Leaving] | None = None
     for name, h in _every_station(world):
-        for left in _leavings(h):
+        for left in leavings_on(h):
             if left.identity == identity and (latest is None or left.tick >= latest[1].tick):
                 latest = (name, left)
+    for name, left in leavings_of(world):
+        if left.identity == identity and (latest is None or left.tick >= latest[1].tick):
+            latest = (name, left)
     if latest is None:
         return Seating(True)
     at, left = latest

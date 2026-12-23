@@ -13,10 +13,11 @@ browser's clock, the console's, a terminal's, a tool's. It keeps the fault (`Wor
 whole second, and what the broken one had written goes from the logs, the journal, the inputs,
 the world orders, the stations' acts, transcripts and journals, so that a save of the stopped
 game loads, and runs, as the game of the second before. A ship sunk or done with in that second,
-which the game had let go of, is in the record again with all that was hers (`_put_back`;
-carried fault 249). What a station does after (it may always leave) is of that second too, and
-is kept. The world's own state is what
-the broken second left, and no checkpoint is made of it (`replay.write_checkpoint`).
+which the game had let go of, is in the record again with all that was hers, and a station that
+a boat put aboard another ship is where it was (`_put_back`; carried fault 249). What a station
+does after (it may always leave) is of the last whole second too, and is kept. The world's own
+state is what the broken second left, and no checkpoint is made of it
+(`replay.write_checkpoint`).
 
 Two things of the broken second do reach the disk, and are left there:
 
@@ -146,18 +147,34 @@ def _of(error: BaseException) -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 
 
-def stopped(world: Any, error: BaseException, kept: int, hulls: dict[str, Any]) -> Fault:
+# The hulls by id, and of each its stations in their places: (the harness, its world, its
+# station, its home while it visits, its journal). A few references and no copies.
+Held = tuple[dict[str, Any], dict[str, list[tuple[Any, ...]]]]
+
+
+def held_now(world: Any) -> Held:
+    """The game's hulls and where every station is, held through each second (`World.tick`)."""
+    hulls = dict(world.__dict__.get("hulls") or {})
+    seats = {}
+    for hid, hull in hulls.items():
+        agents = hull.__dict__.get("agents")
+        if agents:
+            seats[hid] = [(h, h.world, h.station, h._home, h.journal) for h in agents.values()]
+    return hulls, seats
+
+
+def stopped(world: Any, error: BaseException, kept: int, held: Held) -> Fault:
     """The World's tick raised: the clock stopped, and the broken second out of the record.
-    `kept` is the tick the clock stood at before it and `hulls` the hulls by id then. The
+    `kept` is the tick the clock stood at before it and `held` what the game had then. The
     fault is on the World before anything else is done, so that it ticks no more whatever
     comes of the rest."""
     head, trace = _of(error)
     tick = world.clock.tick
-    world.__dict__["fault"] = Fault(tick, kept, "", head, trace, hulls=tuple(hulls))
+    world.__dict__["fault"] = Fault(tick, kept, "", head, trace, hulls=tuple(held[0]))
     world.clock.tick = kept
     lines: list[str] = []
     try:
-        _put_back(world, hulls)
+        _put_back(world, *held)
         for hull in list((world.__dict__.get("hulls") or {}).values()):
             lines += [e.line() for e in _hull_struck(hull, kept)]
         _record_struck(world, kept)
@@ -174,17 +191,36 @@ def stopped(world: Any, error: BaseException, kept: int, hulls: dict[str, Any]) 
     return fault
 
 
-def _put_back(world: Any, hulls: dict[str, Any]) -> None:
+def _put_back(world: Any, hulls: dict[str, Any], seats: dict[str, list[tuple[Any, ...]]]) -> None:
     """The ships the broken second sank or was done with (`crews.release_done`), among the
     game's hulls again and in their places: her log, her stations' replies, a visitor's aboard
     her and her own people's elsewhere are the record's to the second before, and a save without
-    them was another game's that did not always say so. Her body is as the second left it."""
+    them was another game's that did not always say so. Her body is as the second left it.
+
+    And each station where it was, which a boat may have carried to another ship or home
+    (`Harness.move_to`): left where the second put it, it left the game from there, and a load by
+    the acts, whose record has it where it was, lost the leaving."""
     now = world.__dict__.get("hulls")
-    if now is None or all(hid in now for hid in hulls):
+    if now is None:
         return
-    made = {hid: hull for hid, hull in now.items() if hid not in hulls}
-    now.clear()
-    now.update({**hulls, **made})
+    if any(hid not in now for hid in hulls):
+        made = {hid: hull for hid, hull in now.items() if hid not in hulls}
+        now.clear()
+        now.update({**hulls, **made})
+    before = {id(seat[0]) for of_her in seats.values() for seat in of_her}
+    for hid, hull in now.items():
+        agents = hull.__dict__.get("agents")
+        if agents is None:
+            continue
+        # one seated in the broken second stays where it is, and is in no save (`World.save`)
+        new = {name: h for name, h in agents.items() if id(h) not in before}
+        agents.clear()
+        for h, its_world, station, home, journal in seats.get(hid) or ():
+            h.world, h.station, h.agent.station, h._home = its_world, station, station, home
+            h.journal = journal
+            agents[station.name] = h
+        for name, h in new.items():
+            agents.setdefault(name, h)
 
 
 def _asks(world: Any) -> bool:

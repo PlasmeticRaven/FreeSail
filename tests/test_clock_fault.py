@@ -564,6 +564,110 @@ def test_a_ship_done_with_in_the_broken_second_is_in_the_save_as_before_it(
     assert not any("parted" in ln or "differ" in ln for ln in report.words), report.words
 
 
+def _goes_across(w: World) -> tuple[Harness, Any]:
+    """Our officer sent aboard the brig: till our boat puts him there."""
+    h = _held(w, "second officer", every=30)
+    him = w.stations.holder("second officer")
+    assert w.submit(f"send the boat to the X with {him.name}").kind != "order.rejected"
+    brig = w.vessels.find("X").crew
+    return h, lambda: h in brig.agents.values()
+
+
+def _comes_home(w: World) -> tuple[Harness, Any]:
+    """Our officer aboard the brig, sent for: till a boat brings him home."""
+    h, across = _goes_across(w)
+    while not across():
+        w.run(1)
+    h.model = Fake([_orders("come aboard")], loop=True)
+    return h, lambda: h not in w.vessels.find("X").crew.agents.values()
+
+
+def _hoisted_in(w: World) -> tuple[Harness, Any]:
+    """An officer in our launch: till she is alongside and hoisted in."""
+    assert w.submit("go to the launch").kind != "order.rejected"
+    boat = w.own
+    w.run(10)
+    h = _held(boat, "officer of the watch", every=30)
+    w.submit("come alongside")
+    return h, lambda: boat.id not in w.hulls
+
+
+def _her_captains(w: World) -> tuple[Harness, Any]:
+    """The brig's captain, and she done with."""
+    h = _held(w.vessels.find("X").crew, "captain", every=30)
+    return h, None
+
+
+CARRIED = {
+    "our officer goes across": _goes_across,
+    "our officer comes home": _comes_home,
+    "the launch is hoisted in": _hoisted_in,
+    "her captain's ship is lost": _her_captains,
+}
+
+
+@pytest.mark.parametrize("who", CARRIED)
+def test_a_station_moved_in_the_broken_second_leaves_from_where_it_was(who, monkeypatch, tmp_path):
+    """The lead's reader's: a boat puts an officer aboard another ship, or home, or is hoisted in
+    with him, in the second that breaks; or his ship is lost in it. His station is where it was,
+    and when its model leaves the game for good the leaving is kept by a load of either road,
+    and the game is the one played."""
+    from freesail.agents.harness import seating
+    from freesail.world import crews
+    from tests.test_between_hulls import _brig_alongside
+
+    def begun() -> tuple[World, Harness, Any]:
+        w, _vessel, _brig = _brig_alongside()
+        return w, *CARRIED[who](w)
+
+    w, h, moved = begun()
+    if moved is None:
+        w.run(30)
+        vessel = w.vessels.find("X")
+    else:  # the second itself, found in a game the same
+        for _ in range(3600):
+            w.run(1)
+            if moved():
+                break
+        else:
+            raise AssertionError("no boat moved him")
+        at = w.clock.tick
+        w, h, _moved = begun()
+        w.run(at - 1 - w.clock.tick)
+        assert not _moved()
+    where = [(hid, list(x.agents.items())) for hid, x in w.hulls.items()]
+    was, whole = (h.world, h.station.name), World._second
+
+    def in_it(self: World) -> None:
+        whole(self)
+        if self.is_followed:
+            if moved is None:
+                vessel.done = True
+                crews.release_done(self)
+            else:
+                assert _moved()
+            raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", in_it)
+        tick_breaks(w)
+    assert [(hid, list(x.agents.items())) for hid, x in w.hulls.items()] == where
+    assert (h.world, h.station.name) == was
+    h.door_act("leave", "Enough.", "the opt_out tool", final=True)
+    assert not seating(w, "officer of the watch", WEIGHTS).ok
+    data = json.loads(json.dumps(w.save()))
+    for road in ROADS:
+        path = tmp_path / f"{road}.json"
+        path.write_text(json.dumps(data))
+        again = loaded(path, road)
+        assert again.clock.tick == w.fault.kept
+        rule = seating(again, "officer of the watch", WEIGHTS)
+        assert not rule.ok and "left this game for good" in rule.why, road
+        assert {hid: x.log.digest() for hid, x in again.hulls.items()} == {
+            hid: x.log.digest() for hid, x in w.hulls.items()
+        }, road
+
+
 def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
     monkeypatch, tmp_path
 ):

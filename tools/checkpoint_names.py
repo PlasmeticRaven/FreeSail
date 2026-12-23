@@ -708,6 +708,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.world.chart.Level",
     ),
     "made, asked and let go inside one call": (
+        "freesail.agents.harness._KeptLeaving",
         "freesail.combat.action._LazyStream",
         "freesail.combat.far.FarShip",
         "freesail.combat.far.Round",
