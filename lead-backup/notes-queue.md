@@ -3007,3 +3007,8 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 4185f080 (189): SECOND READER (door's reader) PASS no must: reader/VERDICT-harbour-wait-4185f080.md at e4545c3b. TWO READERS NO MUST -> merges in its turn after 313/314's merges (re-stage on the new trunk; read jobs of builder's check 51336243076).
 - CHECK-IN re-armed: trig_018jksfkHaPVmbYc1j3LjwMQ fires 15:02 UTC (the 14:19 one has fired).
 - View reader: fired 14:21 (aabbd977 first, VERDICT-9b; then St Malo VERDICT-10).
+
+== 14:27 UTC 23 Dec ==
+- Trunk tip fb179a7d (docs only; record of 262/299). NEXT NUDGE 471. NEXT FREE FAULT 305.
+- 148: TIP 0454875c NAMED (efb13d6a, c3af4e1e named; 09a9ae87 + 8646a895 accounts asked again). Stage $S/wt148t = trunk 3e6be174 + 0454875c: head 7bb7e8b5, tree 1a89d0b7, lint clean; pushed claude/trial-3 46c802d3 (138's stage fb868af0 still reachable under it). Door's reader FIFTEENTH fired 14:27 (VERDICT-15). SECOND READER OWED on efb13d6a (conftest): suite reader ac31 when a local place frees. 148 answer trig_01VpAzXtYdAvpvRawPCPABCU stamped 14:28 TO FIRE.
+- Cloud readers out: journals' (138 V18), play reader (303), chart's reader (303 V7), view reader (9b then St Malo V10), door's reader (148 V15). Local: aefd, af7a, a30e.
