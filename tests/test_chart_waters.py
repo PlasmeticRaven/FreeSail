@@ -12,12 +12,14 @@ passed.
 - 7-1012: each harbour's land, counted; and the plants are found.
 - 7-1013: the coast committed is the coast its tiles draw; and the plants are found.
 - 7-1014: a way (`tools/build_charts.py`, `apply_ways`): each piece at its own sounding, parted
-  at the midpoints; joined at every level; its bed no higher than its banks, and no bank in
-  another way's channel.
+  at the midpoints; joined at every level; its bed no higher than its banks, no bank in
+  another way's channel, and the deeper of two channels where they cross.
 - 7-1015: the marks' ground (`tools/marks_ground.py`): derived from a chart without it; a trim
   joined to the chart's own land; water shut in taken; a shore's high ground and no lower.
 - 7-1016: the channel of Bas sailed through from west to east by its marks, under sail: a lugger, a
-  brig, a frigate and a 74 at the top of a neap and of a spring; and at low tide no passing at all.
+  brig, a frigate and a 74 at the top of a neap and of a spring; at low tide no passing at all; the
+  same ships from east to west (7-1016d); and both ways by what the ship answers when she is asked
+  the bearings, in the shipped games and with other compasses (7-1016e to g).
 - 7-1087: every islet, headland and castle that its source has above the tide has ground there, but
   for three on the known list; and the Eddystone puts no ship out of her way, neither one bound
   east from Plymouth (7-1087b) nor one bound there from the west (7-1087c).
@@ -28,6 +30,7 @@ from __future__ import annotations
 import importlib
 import json
 import math
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -44,7 +47,10 @@ CHARTS = ROOT / "data" / "charts"
 CW = "channel-west"
 
 # Each harbour patch's cells of land (above the datum), as built, with the region's one step that
-# last moved them: re-counted by whoever changes a patch, a way or the marks' ground.
+# last moved them: re-counted by whoever changes a patch, a way or the marks' ground. Moved by the
+# second readings of package 147's step 2b-ii, by the chart alone: Scilly 172,725 before (Annet,
+# Nornour, Round Island and Peninnis Head given their ground); Roscoff 426,801 before (the English
+# Castle's 80 cells that the grid had under the datum, and the Pierre Blanche's 16).
 LAND_CELLS = {
     "falmouth-helford": 4221022,
     "plymouth-cawsand": 1694209,
@@ -375,6 +381,28 @@ def test_truth_7_1014d_a_pools_banks_are_not_laid_in_its_rivers_channel(monkeypa
     assert shoaled.any() and not (shoaled & channel).any()
 
 
+def test_truth_7_1014e_where_two_channels_cross_the_deeper_stands_whichever_is_laid_first():
+    """A gut of two metres across a river of nine: the river keeps its nine where they cross, in
+    either order of the file, and each its own sounding beside. (Sutton Pool's channel crossed the
+    Cattewater's, and 38 cells of the river's mouth stood at three fathoms for five.)"""
+    bc = _tool("build_charts")
+    river = _way(bc)
+    line = np.array([[49.9985, -4.9950], [50.0015, -4.9950]])
+    gut = bc.Way("gut", "made", "", line, np.array([0.0, 333.0]), np.array([-2.0, -2.0]), 30.0)
+    cell = 0.5 / 3600
+    lats = 49.998 + (np.arange(29) + 0.5) * cell
+    lons = -5.004 + (np.arange(345) + 0.5) * cell
+    across = bc.off_the_way(gut.line, lats, lons)[0] <= 15.0
+    along = bc.off_the_way(river.line, lats, lons)[0] <= 30.0
+    assert (across & along).any() and (across & ~along).any()
+    for ways in ([river, gut], [gut, river]):
+        ground = np.full((len(lats), len(lons)), 20.0)
+        written = np.zeros(ground.shape, dtype=bool)
+        out, _ = bc.apply_ways(ground, lats, lons, ways, {}, written, lambda _line: None)
+        assert set(np.unique(out[across & along])) == {-9.0}, [w.id for w in ways]
+        assert set(np.unique(out[across & ~along])) == {-2.0}, [w.id for w in ways]
+
+
 # -- 7-1015: the marks' ground ----------------------------------------------------------------
 
 
@@ -452,11 +480,24 @@ def test_truth_7_1015d_the_ground_is_not_derived_from_a_chart_that_holds_it(spec
 
 # -- 7-1016: the channel of Bas by the eye, and under sail -------------------------------------
 
-# Bellin's channel (1764), as a ship is taken through it by bearings: from the western entrance the
-# English Castle on 088; from where the Isle Verte bears 120, the Pierre Blanche on 110; from where
-# the Roche Piguet bears 070, east between the two. Each may be a degree out and she comes through
-# (the Castle two); with the Castle on 090 the spring's stream sets a 74 on the neck's north bank.
-CASTLE_ON, VERTE_BEARS, BLANCHE_ON, PIGUET_BEARS = 88.0, 120.0, 110.0, 70.0
+# Bellin's channel (1764), as a ship is taken through it by bearings, TRUE ones, each window's
+# middle; the figures are this package's, for neither Bellin nor Faden gives any. From the western
+# entrance the English Castle on 087 (she comes through on 085 to 090); from where the Isle Verte
+# bears 120, the Pierre Blanche on 109 (107 to 112); from where the Castle bears 040, east between
+# the two rocks. (Till the play reader's findings on dee76b69 and 5b38584c the Castle stood on 088
+# and the Pierre Blanche on 110, near the top of what serves, and the turn was the Roche Piguet's
+# on 070, who is covered from 7.5 m of tide.)
+BAS_EAST = (87.0, 120.0, 109.0, 40.0)
+# And from the east, by the same marks: the Isle Verte ahead on 270, between the two rocks; from
+# where the Castle bears 040, the Pierre Blanche astern on 109; from where the Castle bears 086,
+# the Castle astern. Kept astern on 089 she puts a frigate and a 74 aground at a spring.
+BAS_WEST = (270.0, 40.0, 109.0, 86.0)
+# The same as the ship answers them at seed 7, the shipped games': `the bearing of <mark>` has the
+# old chart's variation in it, two degrees and a half out, and the ship's own iron.
+BAS_EAST_ASKED, BAS_WEST_ASKED = (90.0, 122.0, 112.0, 42.0), (272.0, 42.0, 111.0, 88.0)
+# The spires of St Pol de Léon on with the Lavandière, at the western entrance, and on with the
+# Pierre Blanche, at the eastern: what a compass answers over these is its error.
+ST_POL_ON = {"la-lavandiere": 140.0, "pierre-blanche-bas": 195.0}
 # her sill: his two half-brasses in the narrows, and the ground between them. The water a ship wants
 # there beyond her draught
 BAS_KEEP_M = 0.5
@@ -486,68 +527,113 @@ def _kept(bearing: float, on: float, most: float) -> float:
     return (bearing + min(max(6.0 * (bearing - on), -most), most)) % 360.0
 
 
-def _through_bas(ship: str, sail: str, at: tuple[int, int, int]) -> tuple[bool, float, float]:
+def _from_astern(bearing: float, on: float, most: float) -> float:
+    """The course that keeps a mark astern on a bearing."""
+    return (on + 180.0 - min(max(3.0 * (bearing - on), -most), most)) % 360.0
+
+
+def _asked(world, feature) -> float:
+    """What the ship answers to `the bearing of <mark>`, in degrees."""
+    answer = world.submit(f"the bearing of {feature.name}")
+    said = re.search(r"\((\d+)°", answer.text)
+    assert said, answer.text
+    return float(said.group(1))
+
+
+def _through_bas(
+    ship: str,
+    sail: str,
+    at: tuple[int, int, int],
+    west: bool = False,
+    asked: tuple[float, float, float, float] | None = None,
+    seed: int = 7,
+    own_error: bool = False,
+) -> tuple[bool, float, float]:
     """She is sailed from the western entrance to the open water in the east by the bearings above
-    and helm orders alone, the wind west, twelve knots: (whether she came through, the least water
-    under her keel, the highest of the tide). It ends where she takes the ground."""
+    and helm orders alone, the wind west, twelve knots, or the other way with the wind east:
+    (whether she came through, the least water under her keel, the highest of the tide). It ends
+    where she takes the ground. The bearings are the true ones, three times a minute; or with
+    `asked`, those figures, and the ship asked for each once a minute; or with `own_error`, the
+    ship asked, and the true figures with her own compass's error added, had once from the spires
+    of St Pol on with the first rock she passes."""
     from datetime import datetime
 
     from freesail.api.session import make_world
     from freesail.core.world import Scenario
 
     day, hour, minute = at
+    lat, lon = (48.7316, -3.9560) if west else (48.7362, -4.0500 if own_error else -4.0480)
     world = make_world(
-        7,
+        seed,
         str(ROOT / "data" / "ships" / f"{ship}.yaml"),
         Scenario(
             start_time=datetime(1805, 6, day, hour, minute),
-            wind_from_deg=270.0,
+            wind_from_deg=90.0 if west else 270.0,
             wind_speed_kn=12.0,
             gustiness=0.0,
             variability=0.0,
-            ship_heading_deg=90.0,
+            ship_heading_deg=270.0 if west else 90.0,
             ship_speed_kn=4.0,
-            position={"lat_deg": 48.7362, "lon_deg": -4.0480},
+            position={"lat_deg": lat, "lon_deg": lon},
             chart=CW,
             ports=["roscoff"],
             nation="britain",
         ),
     )
     f = world.chart.features
-    castle, verte, blanche, piguet = (
-        f[i].position
-        for i in (
-            "grand-chateau-aux-anglois",
-            "ile-verte-roscoff",
-            "pierre-blanche-bas",
-            "roche-piguet",
-        )
+    castle, verte, blanche = (
+        f[i] for i in ("grand-chateau-aux-anglois", "ile-verte-roscoff", "pierre-blanche-bas")
     )
+    spires, rock = f["st-pol-de-leon"], f["pierre-blanche-bas" if west else "la-lavandiere"]
+    by_asking = asked is not None or own_error
+
+    def bearing(mark) -> float:
+        return _asked(world, mark) if by_asking else _bearing(world.position, mark.position)
+
+    figures = asked or (BAS_WEST if west else BAS_EAST)
+    # till she has her own error, the old chart's variation, which every master's compass has
+    over, opened = (2.5 if own_error else 0.0), None
     assert world.submit(sail).kind != "order.rejected"
     draught = float(world.ship.hull.spec.draught_m)
     leg, steered, least, highest = 1, None, math.inf, 0.0
-    for _third_of_a_minute in range(400):
-        here = world.position
-        if leg == 1 and here.lon_deg > -4.005 and _bearing(here, verte) > VERTE_BEARS:
-            leg = 2
-        if leg == 2 and here.lon_deg > -3.990 and _bearing(here, piguet) < PIGUET_BEARS:
-            leg = 3
-        if leg == 1:
-            course = _kept(_bearing(here, castle), CASTLE_ON, 25.0)
-        elif leg == 2:
-            course = _kept(_bearing(here, blanche), BLANCHE_ON, 30.0)
-        else:
-            course = 90.0
-        if round(course) != steered:
-            steered = round(course)
-            assert world.submit(f"steer {steered:03d}").kind != "order.rejected"
+    for third_of_a_minute in range(400):
+        if not by_asking or third_of_a_minute % 3 == 0:
+            if own_error and opened is not math.inf:
+                gap = bearing(rock) - bearing(spires)
+                if opened is not None and gap * opened <= 0.0 and abs(gap) < 40.0:
+                    over, opened = bearing(spires) - ST_POL_ON[rock.id], math.inf
+                else:
+                    opened = gap
+            first, second, third, fourth = (x + over for x in figures)
+            bears = bearing(castle)
+            if west:
+                leg = 2 if leg == 1 and second <= bears < 180.0 else leg
+                leg = 3 if leg == 2 and fourth <= bears < 180.0 else leg
+            else:
+                leg = 2 if leg == 1 and bearing(verte) > second else leg
+                leg = 3 if leg == 2 and bears < fourth else leg
+            if west and leg == 1:
+                course = _kept(bearing(verte), first, 40.0)
+            elif west and leg == 2:
+                course = _from_astern(bearing(blanche), third, 30.0)
+            elif west:
+                course = _from_astern(bears, fourth, 25.0)
+            elif leg == 1:
+                course = _kept(bears, first, 25.0)
+            elif leg == 2:
+                course = _kept(bearing(blanche), third, 30.0)
+            else:
+                course = 90.0
+            if round(course) % 360 != steered:
+                steered = round(course) % 360
+                assert world.submit(f"steer {steered:03d}").kind != "order.rejected"
         world.run(20)
         here = world.position
         least = min(least, world.tide_height_m + world.chart.depth_at(here) - draught)
         highest = max(highest, world.tide_height_m)
         if world.ground.aground:
             return False, least, highest
-        if here.lon_deg > -3.958:
+        if here.lon_deg < -4.040 if west else here.lon_deg > -3.958:
             return leg == 3, least, highest
     raise AssertionError(f"{ship} is neither through nor aground: {world.position}")
 
@@ -559,7 +645,7 @@ def _through_bas(ship: str, sail: str, at: tuple[int, int, int]) -> tuple[bool, 
 )
 def test_truth_7_1016_the_channel_of_bas_is_sailed_through_by_its_marks(ship, sail, at, serves):
     """The owner's word of 2026-12-17: "I would be glad to see that the channel of Bas is navigable
-    straight through from west to east using visual navigation." By four marks and helm orders
+    straight through from west to east using visual navigation." By three marks and helm orders
     alone, under sail, at the top of a neap and of a spring: a lugger, a brig and a frigate at
     either, with half a metre and more under them; a 74 at the spring, and not at the neap, where
     she has not that water (Faden 1793, p. 45: "at high water you have 7 or 8 fathoms"). Old: this
@@ -581,6 +667,71 @@ def test_truth_7_1016b_at_low_tide_there_is_no_passing_at_all():
     assert not through and highest < 1.6
     through, least, _ = _through_bas("cutter", "set plain sail", (25, 12, 36))
     assert through and least >= BAS_KEEP_M, round(least, 2)
+
+
+@pytest.mark.parametrize(
+    ("ship", "sail", "at", "serves"),
+    THROUGH_BAS,
+    ids=[f"{s}-{'neap' if at is BAS_NEAP else 'spring'}" for s, _, at, _ in THROUGH_BAS],
+)
+def test_truth_7_1016d_the_channel_of_bas_is_sailed_from_east_to_west(ship, sail, at, serves):
+    """The road home, which the owner's word did not ask and the directions did not give till the
+    play reader's finding on dee76b69: by the same three marks, the wind east, the same ships as go
+    the other way, and the 74 at the spring alone."""
+    through, least, highest = _through_bas(ship, sail, at, west=True)
+    assert abs(highest - (6.9 if at is BAS_NEAP else 9.3)) <= 0.2, round(highest, 2)
+    if serves:
+        assert through and least >= BAS_KEEP_M, round(least, 2)
+    else:
+        assert least < BAS_KEEP_M, round(least, 2)
+
+
+ASKED_AT_BAS = [
+    ("lugger", "set plain sail", BAS_NEAP),
+    ("frigate-36", "set the topsails", BAS_NEAP),
+    ("frigate-36", "set the topsails", BAS_SPRING),
+    ("seventy-four", "set the topsails", BAS_SPRING),
+]
+
+
+@pytest.mark.parametrize("west", [False, True], ids=["east", "west"])
+@pytest.mark.parametrize(
+    ("ship", "sail", "at"),
+    ASKED_AT_BAS,
+    ids=[f"{s}-{'neap' if at is BAS_NEAP else 'spring'}" for s, _, at in ASKED_AT_BAS],
+)
+def test_truth_7_1016e_the_channel_of_bas_is_sailed_by_asking_the_ship(ship, sail, at, west):
+    """The play reader's finding on 5b38584c: the bearings of 7-1016 are true, and a captain has
+    only what his ship answers, by her compass; a frigate steered by asking for the figures then
+    written struck at the top of a neap. By the figures as she answers them in the shipped games
+    (seed 7), asked once a minute, she comes through both ways, and with a metre under her: by the
+    figures first written the frigate has 0.67 m at the neap by this helm, and struck by his."""
+    asked = BAS_WEST_ASKED if west else BAS_EAST_ASKED
+    through, least, _ = _through_bas(ship, sail, at, west=west, asked=asked)
+    assert through and least >= 1.0, round(least, 2)
+
+
+@pytest.mark.parametrize("west", [False, True], ids=["east", "west"])
+@pytest.mark.parametrize("seed", [1, 13])
+def test_truth_7_1016f_two_marks_in_line_give_her_compass_its_error_and_she_comes_through(
+    seed, west
+):
+    """Every ship has iron of her own, and the shipped games' figures do not serve them all: at
+    seed 1, whose compass is nearly true going east, a frigate steered by them struck at each of
+    three tides. The spires of St Pol de Léon on with the rock at either entrance bear what the
+    chart says; what she answers over that is her error, and with it added to the true figures she
+    comes through, at the compass nearly true and at the one six degrees out."""
+    through, least, _ = _through_bas(
+        "frigate-36", "set the topsails", (12, 16, 40), west=west, seed=seed, own_error=True
+    )
+    assert through and least >= BAS_KEEP_M, round(least, 2)
+
+
+def test_truth_7_1016g_the_spires_of_st_pol_bear_as_written_on_with_each_rock():
+    """The two lines of 7-1016f are the chart's own marks', to half a degree."""
+    f = load_chart(CW).features
+    for rock, on in ST_POL_ON.items():
+        assert abs(_bearing(f[rock].position, f["st-pol-de-leon"].position) - on) <= 0.5, rock
 
 
 def test_truth_7_1016c_the_marks_steered_by_at_bas_are_there_to_be_seen(cw):

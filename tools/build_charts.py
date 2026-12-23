@@ -1898,6 +1898,33 @@ def sealed(record: dict[str, Any], path: Path) -> dict[str, Any]:
     return {**record, "bytes": path.stat().st_size, "sha256": sha256_of(path)}
 
 
+def names_taken(region: str, every: dict[str, list[dict[str, Any]]]) -> list[str]:
+    """The other names (`also`) of a region's features that another feature has, of any region: by
+    its id, its name, its modern name or an `also` of its own, matched as an order's is
+    (`Chart.find_feature`). The chart would give such a name to the other without a word."""
+    from freesail.world.chart import _name_key
+
+    owners: dict[str, set[tuple[str, str]]] = {}
+    for where, features in every.items():
+        for f in features:
+            words = [
+                f["id"].replace("-", " "),
+                f.get("name"),
+                f.get("modern"),
+                *(f.get("also") or []),
+            ]
+            for word in words:
+                if word:
+                    owners.setdefault(_name_key(str(word)), set()).add((where, f["id"]))
+    out = []
+    for f in every.get(region) or []:
+        for word in f.get("also") or []:
+            others = owners.get(_name_key(str(word)), set()) - {(region, f["id"])}
+            if others:
+                out.append(f"{f['id']}'s '{word}' ({', '.join(fid for _, fid in sorted(others))})")
+    return out
+
+
 def seal_kept(name: str, records: list[dict[str, Any]], folder: Path) -> list[dict[str, Any]]:
     """The records of tiles this build did not write: each checked against the SHA-256 it
     holds, the build stopped at one that differs (sealing it again would pass damage off as
@@ -2417,7 +2444,8 @@ def apply_ways(
     higher than its bank: half the mean level, dry at the low water of springs and covered at
     half tide (JUDGEMENT: the sheets stipple these banks as drying and give no height). A bank
     is never laid in the channel of a way before it: a pool's bed opens into its river's, and
-    Sutton Pool's shoaled the Cattewater's mouth by two fathoms."""
+    Sutton Pool's shoaled the Cattewater's mouth by two fathoms. Where two channels cross the
+    deeper stands, whichever comes first in the file: a boat's gut does not fill the river."""
     out = elevation.copy()
     cut = np.zeros(elevation.shape, dtype=bool)  # the channels of the ways so far
     cell_ns = float(lats[1] - lats[0]) * 3600.0 * M_PER_SEC_LAT
@@ -2460,6 +2488,8 @@ def apply_ways(
             sub[bank] = np.minimum(np.maximum(was, ground), top)[bank]
             written[sl][bank] = True
             n_bank = int(bank.sum())
+        crossed = channel & cut[sl]
+        ground = np.where(crossed, np.fmin(ground, sub), ground)
         sub[channel] = ground[channel]
         written[sl][channel] = True
         cut[sl] |= channel
@@ -3062,7 +3092,8 @@ class Build:
         """The checks a block must pass, printed (docs/dev/ChartBlocks.md): the recipe's
         sources carry allowed licences; every feature lies within the region's bounds;
         every feature id is unique across the manifest's regions (`others`: the last
-        manifest's regions, read when not given); every feature's source is in the
+        manifest's regions, read when not given); no other name a feature goes by (`also`) is
+        another feature's, in any region; every feature's source is in the
         references' form; every harbour patch (override) states its datum and the
         datum's height above the chart's; the fetch box covers the tiles that meet the
         bounds and the harbours whole; and how many of the region's tiles another region
@@ -3110,6 +3141,7 @@ class Build:
             others = _last_manifest().get("regions") or {}
         clashes = []
         mine = {f["id"] for f in features}
+        every = {region: features}
         for other, spec in others.items():
             if other == region:
                 continue
@@ -3117,7 +3149,8 @@ class Build:
             if not path.exists():
                 continue
             doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-            theirs = {f["id"] for f in doc.get("features") or []}
+            every[other] = doc.get("features") or []
+            theirs = {f["id"] for f in every[other]}
             for fid in sorted(mine & theirs):
                 clashes.append(f"{fid} (also in {other})")
         if clashes:
@@ -3126,6 +3159,11 @@ class Build:
             f"  ids unique across the manifest's regions: "
             f"{'yes' if not clashes else 'NO, ' + str(len(clashes)) + ' clash'}"
         )
+        taken = names_taken(region, every)
+        if taken:
+            failures.append(f"other names (`also`) that are another feature's: {', '.join(taken)}")
+        named = sum(len(f.get("also") or []) for f in features)
+        self.log(f"  other names (`also`) no other feature's: {named - len(taken)} of {named}")
         # 4. the sources in the references' form
         odd = [
             f["id"]

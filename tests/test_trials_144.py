@@ -2346,6 +2346,7 @@ PINS: dict[tuple[str, str], Any] = {
     ("long-passage", "rules"): _pins(
         # a figure, baseline 8.9 miles to go after about 186 hours (band 8.7 to 9.1): a long
         # run's last digits are the machine's; not finished and grounded thrice stay exact
+        # (8.7 on Linux since package 90's X-9, in the band)
         lambda r: not r["finished"],
         _row_figure("miles_to_go", 8.9, 1),
         # Package 128, step 3: grounded thrice on Linux, once on Windows (the first at
@@ -2355,7 +2356,12 @@ PINS: dict[tuple[str, str], Any] = {
         # two lines above on Windows as they stand: not finished, and her miles to go
         # within the band. A week of sailing is each machine's own in its last digits
         # (carried fault 77), and here a count follows them. One reading on Windows.
-        _grounded_by_system(linux=3, windows=1),
+        # Package 90, X-9: once on Linux too, for three. A tack ordered with the wind abaft
+        # her beam luffs her up first (at 632,282), it ends three seconds later, and the two
+        # runs part from there. She first strikes at 640,564 for 640,585, both at five knots
+        # and a half, in one fathom for two, and bilges there (646,278) where she came off and
+        # struck twice more. Windows' one is from before X-9; it is not sailed there since.
+        _grounded_by_system(linux=1, windows=1),
     ),
     ("stranger-consort", "rules"): _pins(
         _limit,

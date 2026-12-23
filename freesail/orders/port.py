@@ -143,13 +143,9 @@ _TO_SHIP_FIRST = re.compile(
 )
 
 
-def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], list[Any]] | None:
-    """`send the boat to the <ship> [with <persons>] [for <persons>]` (package 82): the
-    hull named, the persons of this company she carries and the persons of hers she is
-    sent for; None when the words name no ship on the sea (the shore's errands then)."""
-    from freesail.world.movement import hull_of
-    from freesail.world.orders import WorldOrderError, hull_named
-
+def _sent_to(phrase: str, rest: str) -> re.Match[str] | None:
+    """The words of `send the boat to the <ship> ...` read (`ship`, `with`, `before`, `carry`,
+    `fetch`), or None where they name no ship to send her to (the shore's errands)."""
     text = " ".join(f"{phrase} {rest}".split())
     for lead in ("send the boat ashore", "send a boat ashore", "send the boat", "send a boat"):
         if text.lower().startswith(lead):
@@ -162,15 +158,52 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
     m = (_TO_SHIP_FIRST.match(text) if lookout.SAIL_BY_NAME else None) or _TO_SHIP.match(text)
     if m is None or not m.group("ship"):
         return None
-    name = m.group("ship").strip()
-    low = name.lower()
+    low = m.group("ship").strip().lower()
     if low in ("shore", "quay", "port", "yard", "market") or low.startswith(("shore ", "quay ")):
         return None
+    return m
+
+
+def sail_words(phrase: str, rest: str) -> str:
+    """The words of `send the boat` that name the ship she is sent to; "" for the shore."""
+    m = _sent_to(phrase, rest)
+    return m.group("ship").strip() if m is not None else ""
+
+
+def vessel_sent_to(world: Any, words: str) -> Any:
+    """The vessel the boat is sent to by those words: a sail in sight known by the name, else by
+    `orders.vessel_named`; None for the name of a mark or a town of the chart, which is the
+    shore's errand whatever ship is called so."""
+    from freesail.world.lookout import a_marks_name, sail_known_as
+    from freesail.world.orders import vessel_named
+
+    if a_marks_name(world, words):
+        return None
+    v = sail_known_as(world, words)
+    return v if v is not None else vessel_named(world, words)
+
+
+def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], list[Any]] | None:
+    """`send the boat to the <ship> [with <persons>] [for <persons>]` (package 82): the
+    hull named, the persons of this company she carries and the persons of hers she is
+    sent for; None when the words name no ship on the sea (the shore's errands then)."""
+    from freesail.world.boats import _called_hull, called
+    from freesail.world.lookout import a_marks_name, sail_known_as
+    from freesail.world.movement import hull_of
+    from freesail.world.orders import WorldOrderError, hull_named
+
+    m = _sent_to(phrase, rest)
+    if m is None:
+        return None
+    name = m.group("ship").strip()
+    if a_marks_name(world, name):
+        return None
+    known = sail_known_as(world, name)
     # the hull named, made only when the boat goes (the lead's finding on step 1: a refused
     # order left a far body promoted for nothing): a ship with no hull yet is measured by
     # her far body and refused beyond a boat's pull before any hull is made
     try:
-        target = hull_named(world, name, make=False)
+        target = hull_named(world, str(known.id) if known is not None else name, make=False)
     except WorldOrderError as e:
         if "no hull of her own yet" not in str(e):
             return None
@@ -178,21 +211,24 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
         from freesail.world.geo import bearing_and_distance, distance_words
         from freesail.world.movement import BOAT_BETWEEN_NM
 
-        vessel = world.vessels.find(name.strip('"'))
-        if vessel is None:
-            from freesail.world.lookout import vessel_in_sight
-
-            vessel = vessel_in_sight(world, name)  # a sail in sight by the lookout's words
+        vessel = vessel_sent_to(world, name)
         here = getattr(world, "position", None)
         if vessel is None or here is None:
             return None
         metres = bearing_and_distance(here, vessel.position)[1]
         if metres / units.NAUTICAL_MILE > BOAT_BETWEEN_NM:
             raise OrderError(
-                f"The {vessel.name} is {distance_words(metres)} off, beyond a boat's pull "
-                f"({BOAT_BETWEEN_NM:g} mile); close her first."
+                f"The {called(world, world, vessel, name)} is {distance_words(metres)} off, "
+                f"beyond a boat's pull ({BOAT_BETWEEN_NM:g} mile); close her first."
             ) from None
-        target = hull_named(world, vessel.id)  # within reach: her hull made as the boat goes
+        try:
+            target = hull_named(world, vessel.id)  # within reach: her hull made as the boat goes
+        except WorldOrderError:
+            # carried fault 212: she has no captain of her own to keep a hull (a convoy's ship)
+            raise OrderError(
+                f"The {called(world, world, vessel, name)} has no captain of her own to receive "
+                "the boat; it is not sent."
+            ) from None
     if target is world or target is getattr(world, "own", None):
         raise OrderError("The boat is sent to another ship, not to her own.")
     if not isinstance(target, type(getattr(world, "own", None))):
@@ -229,8 +265,8 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
             p = her_people.find_aboard(who)
         if p is None:
             raise OrderError(
-                f"Nobody aboard the {getattr(getattr(target, 'ship', None), 'name', 'other ship')} "
-                f"answers to '{who}'; the boat is not sent."
+                f"Nobody aboard the {_called_hull(world, world, target, name)} answers to "
+                f"'{who}'; the boat is not sent."
             )
         if p not in fetching:
             fetching.append(p)
@@ -332,7 +368,9 @@ def execute(ship: Any, order: Order) -> Result:
             # package 82: the boat to another ship lying within a boat's pull, with the
             # persons named and for the persons named
             target, carrying, fetching = to_ship
-            text, data = ports.send_boat_to(target, carrying, fetching)
+            text, data = ports.send_boat_to(
+                target, carrying, fetching, said=sail_words(phrase, rest)
+            )
             return (
                 "evolution.started",
                 text,
