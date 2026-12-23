@@ -165,6 +165,22 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_ship_not_there.py::test_truth_7_998_a_seat_left_empty_is_said_by_her_name_where_the_"
         "save_has_it",
         *(
+            "test_ship_not_there.py::test_truth_7_998_the_next_at_an_emptied_seat_is_not_given_the_"
+            f"last_ones_journal[{w}]"
+            for w in ("held", "had left for good")
+        ),
+        "test_ship_not_there.py::test_a_second_man_of_the_name_at_an_emptied_seat_keeps_his_journal",
+        *(
+            "test_ship_not_there.py::test_truth_7_998_a_right_seat_is_kept_by_an_older_save_that_"
+            f"knows_her_name[{w}]"
+            for w in ("followed once", "never followed")
+        ),
+        *(
+            "test_ship_not_there.py::test_a_seat_is_held_to_the_tick_before_she_went_and_not_at_"
+            f"it[{w}]"
+            for w in ("the tick before", "the tick itself", "the tick itself, an older save")
+        ),
+        *(
             f"test_ship_not_there.py::test_truth_7_998_{t}[{w}]"
             for t in (
                 "a_number_handed_on_twice_and_its_ship_gone_before_the_save",

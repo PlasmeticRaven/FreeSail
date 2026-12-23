@@ -343,16 +343,43 @@ def _key_of(leaving: dict[str, Any]) -> Key:
     return _key(Leaving(**leaving))
 
 
+def _there_in_play(data: dict[str, Any], ship: str, name: str, until: int) -> bool:
+    """Whether the save says that a ship of that number and name was there in play after a tick:
+    by the record of her going; or, in a save from before that record was kept, where it knows
+    her name otherwise (she was followed once), by what a station aboard her did later."""
+    gone = [g for g in data.get("ships_gone") or [] if (str(g["id"]), g["name"]) == (ship, name)]
+    if gone:
+        return any(int(g["gone"]) > until for g in gone)
+    return names_now(data).get(ship) == name and any(
+        str(a.get("ship") or "") == ship and int(a["tick"]) > until
+        for a in data.get("station_acts") or []
+    )
+
+
+def _begun_anew(world: Any, *journals: Any) -> None:
+    """The person at an emptied seat has a journal with nothing in it, so that whoever takes the
+    seat next is not handed another's notes as the station's own. It is put in the old one's
+    place and not only taken away: a second person of that name is found by the first's
+    (`journal._book`)."""
+    from freesail.agents.journal import Journal
+
+    books = getattr(world, "person_journals", None) or {}
+    for who, book in list(books.items()):
+        if any(book is j for j in journals):
+            books[who] = Journal(book.station, book.hull)
+            books[who].person = book.person
+
+
 def _not_to_be_held(
     world: Any, data: dict[str, Any], until: int
 ) -> list[tuple[str, str, dict[str, Any], Any]]:
-    """The stations of ships the save has not at its end, held in the replay all the same, let
+    """The stations of ships the save has not at its end, seated in the replay all the same, let
     go: (her number, the station, its part of a save, its journal). The save has a part for
     every ship with a station held; one who has not was done with in play, and nobody was at her
     watch. Another ship has her number here, or she outlived the play. A load to an earlier
     tick, which the save's end does not speak for, lets them go where the log has parted by
-    then; but not aboard a ship the save has written down by her name as gone later than that,
-    who is herself and there as in play."""
+    then; but not aboard one the save knows by her name to have been there in play later than
+    that, who is herself."""
     from freesail.core.replay import log_parting
 
     first, end = world.first_hull, int(data["end_tick"])
@@ -363,18 +390,19 @@ def _not_to_be_held(
     for ship, hull in world.hulls.items():
         if hull is first or ship in known or ship.startswith(f"{first.id}:"):
             continue
-        if any(
-            (str(g["id"]), g["name"]) == (ship, _name(hull)) and int(g["gone"]) > until
-            for g in data.get("ships_gone") or []
-        ):
+        if _there_in_play(data, ship, _name(hull), until):
             continue
         for name, h in list((hull.__dict__.get("agents") or {}).items()):
-            if h.agent.released or h._home is not None:  # (a visitor is his own ship's)
+            if h._home is not None:  # (a visitor is his own ship's)
                 continue
+            # one who had left already goes with the rest: his journal is no more this ship's
+            # than another's, and his leaving is said of the ship it was from
             seat = h.save()
-            h._release("the save has not her ship")
+            if not h.agent.released:
+                h._release("the save has not her ship")
             del hull.agents[name]
             notes = (hull.__dict__.get("agent_journals") or {}).pop(name, None)
+            _begun_anew(world, notes, h.journal)
             out.append((ship, name, seat, notes.save() if notes is not None else None))
     return out
 
