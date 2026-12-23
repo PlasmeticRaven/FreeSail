@@ -3121,3 +3121,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - V16 (door's reader, officer stations' side): one must (= M5 inheriting), one should (old saves: taken-back leave stands, two roads disagree) RULED MENDED WITH THE MUSTS (owner's playtest is such a save); NUDGE 479 sent, trunk 4a3eda5f. NEXT NUDGE 480. Door's reader on V17 (148, stage 9ba2a13a).
 - 16:28: V21 (journals' reader on 138's b2abc2e4): PASS no must no should two mays; recorded, trunk 6751a642. a30e on the same delta STILL OUT -> then whole run on 138's stack. Journals' reader FREE.
 - 16:30: ac31 on b740c0ee: PASS WITH FINDINGS no must no should three mays; recorded (trunk ec19d3c6). ac31 RESUMED 16:28 on ac5d20f5 at /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wt148v -> /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/verdict-148-fault311-ac5d20f5.md (copies rd8/). 148's whole run waits: door's reader V17 (whole stack) + ac31 on 311. Mays to 148 with V17.
+
+== 16:35 UTC 23 Dec ==
+- CHECK-IN CHAIN: 16:31 fired; RE-ARMED ONE: trig_01BnHHbTWzbVZK9JftcLfxgo fires 17:13 UTC.
+- a30e on b2abc2e4: PASS WITH FINDINGS no must no should three mays; recorded under 302 (trunk 395850ac); verdict + plants copied to lead-backup. BOTH 138 COMMITS: two readers, no must.
+- 138's STAGE FOR THE WHOLE RUN COULD NOT BE MADE: b2abc2e4 conflicts with 0a3b8c56 (ahead in merge order) in remote.py, core/replay.py, core/world.py, ui/console.py, tests/conftest.py (part at 97fadf8a). 138 ASKED 16:34: merge 0a3b8c56 into its tip, then the trunk; resolve; name the join; + a30e's may 1 mend with test, may 2 clause, each own commit. Then two readers on the resolution (a30e + journals' reader, both free), then whole run on trial-3.
+- A directory $S/wt138w ALREADY EXISTED (an old stage): the check caught it. Throwaway wt138run made and removed.
+- Runs 16:30: trunk check 4 running 2 queued; 314 10 green 4 running.
