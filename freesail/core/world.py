@@ -2775,7 +2775,7 @@ class World:
             return
         if self.fault is not None:
             raise fault_mod.ClockStopped(fault_mod.player_words(self.fault))
-        kept, hulls = self.clock.tick, tuple(self.__dict__.get("hulls") or ())
+        kept, hulls = self.clock.tick, dict(self.__dict__.get("hulls") or {})
         self.__dict__["_in_a_second"] = True
         try:
             self._second()

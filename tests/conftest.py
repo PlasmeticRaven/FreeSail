@@ -241,10 +241,17 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 135, step 9 (carried fault 205): a crewed ship's part of a tick raises (10 s,
         # her world's making the most of it)
         "test_clock_fault.py::test_a_tick_that_raises_in_another_ships_part_holds_the_whole_game",
-        # carried fault 249: a brig crewed, done with in the broken second, saved and loaded (9 s)
+        # carried fault 249: a brig crewed, done with in the broken second, saved and loaded
         *(
-            f"test_clock_fault.py::test_a_ship_done_with_in_the_broken_second_is_on_the_list[{held}]"
-            for held in ("no station aboard", "a station aboard")
+            "test_clock_fault.py::test_a_ship_done_with_in_the_broken_second_is_in_the_save_as_"
+            f"before_it[{who}]"
+            for who in (
+                "nobody held aboard",
+                "her captain",
+                "her captain, stood down",
+                "our officer aboard her",
+                "her people aboard us",
+            )
         ),
         # an action of seven minutes twice over, a copy of the game broken and saved at each of
         # some thirty of its seconds (14 s beside four other runs)
