@@ -5385,3 +5385,26 @@ rate. The open source to try is Shom's atlas of streams (Licence Ouverte 2.0), n
 **Is any single figure the better one, and not only the freer?** I would name none. Only St Mary's differs by enough to
 matter, and I cannot say which is right: the open figure takes the chart's datum there to be the lowest tide, and no
 source read says so.
+
+## The staging of the owner's walk with the tender (truth 7-200; the lead's ruling of 23 December 2026, 12:46)
+
+A commit of its own, before Dartmouth's. No tile moves, and no assertion of the walk is touched, added or taken away: one thing changes, where the
+director puts the French lugger that the tender passes on her way home.
+
+| | the lugger is put | her beat | its farthest point from the tender's track | she is passed at |
+|---|---|---|---|---|
+| before | at 50 09 N 3 44 W | "patrolling off 50 08 N 3 42 W within 3 miles" | 5.7 miles | 4.0 miles |
+| now | at 50 08.5 N 3 43 W | "patrolling off 50 08.5 N 3 42 W within 1 mile" | 3.2 miles | 1.6 miles |
+
+**What the walk protects:** that the tender's lookout makes the lugger out by name of rig, that she is not fought, and that she stands in the tender's
+log and not in the player's.
+
+**Why it wanted mending.** A lookout makes out a rig at four miles (`ships.RIG_MADE_OUT_NM`) and no farther. The lugger beats round four
+marks while the tender goes by, so how far off she is passed is a matter of the minute; and the old beat reached 5.7 miles from the
+tender's track. She was passed at 4.0, on the very edge. With Dartmouth's step in, the tender is six minutes later on the road, passes
+her at 4.7, and sees "a sail" and no more.
+
+**How near to chance it is now.** No point of the new beat is over 3.2 miles from the tender's track, so she is made out wherever on it the
+tender finds her. Tried: the lugger put at the place above, and at the north, the east, the south and the west of her beat, on this
+chart and on Dartmouth's. The whole walk passes all ten times; she is made out by rig at 3.8 to 4.0 miles and passed at 1.4 to 2.5, still beating to
+and fro.

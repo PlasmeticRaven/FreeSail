@@ -13294,10 +13294,14 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     run_until(lambda: stage["n"] >= 6, 3.0)
     assert skipper.aboard and skipper.hull == raven.id
     assert TH.keeper_of(w, packet) is skipper and TH.place_of(w, packet)[3] == raven.id
-    # 7. past a ship the director placed: made out, not fought
+    # 7. past a ship the director placed: made out, not fought. A lookout makes out a rig at four
+    # miles (`ships.RIG_MADE_OUT_NM`), and no part of her beat is over 3.2 from the tender's track,
+    # so she is made out wherever on it the tender finds her. (Old, before package 147: at 50 09 N
+    # 3 44 W, "patrolling off 50 08 N 3 42 W within 3 miles", a beat that reached 5.7 miles off the
+    # track; she was passed at 4.0, and a few minutes' difference in the tender's day lost her.)
     w.world_order(
-        'ship: a lugger "Renard" of France at 50 09 N 3 44 W, '
-        "patrolling off 50 08 N 3 42 W within 3 miles, no colours"
+        'ship: a lugger "Renard" of France at 50 08.5 N 3 43 W, '
+        "patrolling off 50 08.5 N 3 42 W within 1 mile, no colours"
     )
     # 8. home to report: within hail of the frigate, heard on her quarterdeck
     run_until(lambda: stage["n"] >= 7, 18.0)
