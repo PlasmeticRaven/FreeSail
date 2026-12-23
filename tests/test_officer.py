@@ -799,7 +799,7 @@ def test_a_game_saved_while_a_model_waits_on_a_tripwire_opens_from_its_checkpoin
     world.run(30)
     path = replay.save_to_file(world, tmp_path / "waiting.json")
     again, report = replay.load_report(path)
-    assert report.how == "checkpoint", report.why
+    assert report.how == "checkpoint", report.checkpoint
     a = again.agents[h.station.name].agent
     assert a.standing_by and a.stand_by.words == h.agent.stand_by.words
     assert again.log.digest() == world.log.digest()
