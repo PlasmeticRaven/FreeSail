@@ -15,7 +15,9 @@ the world orders, the stations' acts, transcripts and journals, so that a save o
 game loads, and runs, as the game of the second before. A ship sunk or done with in that second,
 which the game had let go of, is in the record again with all that was hers, and a station that
 a boat put aboard another ship is where it was (`_put_back`; carried fault 249). What a station
-does after (it may always leave) is of the last whole second too, and is kept. The world's own
+does after (it may always leave) is of the last whole second too, and is kept; and so is a model's
+own leaving in the broken second itself, made again as of the last whole one (`_left_again`;
+carried fault 302). The world's own
 state is what the broken second left, and no checkpoint is made of it
 (`replay.write_checkpoint`).
 
@@ -82,8 +84,9 @@ OF_THE_BROKEN_SECOND = (
     "standing_orders",
     "agents[].last_sample_tick",  # where a station sampled in it
     "director.budget",  # where the director did: its samples and acts of the day
-    # where a station was let go in it, by its own answer there or by the game (its ship struck
-    # or taken, its person killed), whichever door holds it: a load has it at its station again
+    # where a station was let go in it by the game (its ship struck or taken, its person killed)
+    # or stood down by another, whichever door holds it: a load has it at its station again. One
+    # that left by its own word has left by the record too (`_left_again`)
     "agents[].state",
     "agents[].state_words",
     "stations",  # and where a station was bound or unbound in it, as when a ship strikes
@@ -148,14 +151,14 @@ def _of(error: BaseException) -> tuple[str, str]:
 
 
 # The hulls by id; of each that has any, its stations and the player's seat in their places (the
-# harness, its world, its station, its home while it visits, its journal) and its journals by
-# station; and the hull followed. A few references and no copies.
+# harness, its world, its station, its home while it visits, its journal, its state as its last act
+# left it) and its journals by station; and the hull followed. A few references and no copies.
 Placed = tuple[Any, ...]
 Held = tuple[dict[str, Any], dict[str, tuple[list[Placed], Placed | None, dict[str, Any]]], Any]
 
 
 def _placed(h: Any) -> Placed:
-    return h, h.world, h.station, h._home, h.journal
+    return h, h.world, h.station, h._home, h.journal, getattr(h, "_acts_last", None)
 
 
 def held_now(world: Any) -> Held:
@@ -190,6 +193,9 @@ def stopped(world: Any, error: BaseException, kept: int, held: Held) -> Fault:
         for hull in list((world.__dict__.get("hulls") or {}).values()):
             lines += [e.line() for e in _hull_struck(hull, kept)]
         _record_struck(world, kept)
+        for stations, _seat, _books in held[1].values():
+            for h, *_where, state in stations:
+                _left_again(h, kept, state)
     except Exception as again:  # noqa: BLE001  (the first error is the one to be told)
         trace += f"\nand the second could not be taken out of the record:\n{_of(again)[1]}"
     fault = replace(
@@ -245,7 +251,7 @@ def _put_back(world: Any, hulls: dict[str, Any], aboard: dict[str, Any], followe
         world.followed = followed
 
 
-def _there(h: Any, its_world: Any, station: Any, home: Any, journal: Any) -> str:
+def _there(h: Any, its_world: Any, station: Any, home: Any, journal: Any, _state: Any) -> str:
     h.world, h.station, h.agent.station, h._home = its_world, station, station, home
     h.journal = journal
     return str(station.name)
@@ -320,6 +326,67 @@ def _record_struck(world: Any, kept: int) -> None:
     for journal in list((getattr(world, "person_journals", None) or {}).values()):
         journal.entries[:] = [e for e in journal.entries if e.tick <= kept]
     left_out.given_back(world)  # a ship put back has her leavings with her
+
+
+# How a door makes a leaving (`Harness.door_act`): the act, its reason, whose or by which way, and
+# whether it was for good.
+Left = tuple[str, str, str, bool]
+
+
+def _own_leavings(h: Any, kept: int, state: dict[str, Any] | None) -> list[Left]:
+    """What a station's model left by in the broken second, by its own word: the token, `opt_out`,
+    or its own `stand_down` with its note. A station the game let go, or another stood down, is
+    not among them: that was the second's doing, and is undone with it."""
+    from freesail.agents.agent import OPTED_OUT, STOOD_DOWN
+
+    out: list[Left] = []
+    if h.conversation:
+        return out
+    for left in h.agent.leavings:
+        if int(left.tick) <= kept:
+            continue
+        if left.how == OPTED_OUT:
+            out.append(("leave", left.reason, left.by, bool(left.final)))
+        elif left.how == STOOD_DOWN and left.reason == f"stood down by {left.by}: its own word":
+            last, note = h._left_note, ""
+            if last is not None and last != (state or {}).get("_left_note"):
+                head, _, words = last[2].partition("): ")
+                note = words if head.startswith("Handover note (standing down") else ""
+            out.append(("stand_down_note", note, "its own word", False))
+    return out
+
+
+def _left_again(h: Any, kept: int, state: dict[str, Any] | None) -> None:
+    """A model's own leaving in the broken second, made again as of the last whole one (carried
+    fault 302): it is the model's word and none of the second's work, and a load of the stopped
+    game had the station held again, and seated unasked whoever had left for good. The station is
+    as its last act before the second left it, and leaves by the road a door takes after a fault.
+    Nothing is saved here: the leaving's own save was written as it left, and the next has it."""
+    from freesail.agents.agent import STATIONED
+    from freesail.core import acts
+
+    lefts = _own_leavings(h, kept, state)
+    if not lefts:
+        return
+    now, saver = acts.state_of(h), h.save_fn
+    before = state
+    if before is None:  # a game whose stations' acts are in no record
+        earlier = tuple(x for x in h.agent.leavings if int(x.tick) <= kept)
+        before = {"agent.state": STATIONED, "agent.leavings": earlier}
+    h.save_fn = lambda *_: h.last_save
+    try:
+        acts.set_state(h, before)
+        if state is not None:
+            h._acts_last = state
+        for act, reason, by, final in lefts:
+            if act == "leave" and h.agent.released:
+                act = "left_after"
+            h.door_act(act, reason, by, final=final)
+    except Exception:
+        acts.set_state(h, now)  # not held again, whatever comes
+        raise
+    finally:
+        h.save_fn = saver
 
 
 def refused(world: Any, text: str, actor: str) -> Any:

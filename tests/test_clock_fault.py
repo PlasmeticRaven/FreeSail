@@ -774,7 +774,17 @@ def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
     for t in range(1, max(seconds) + 1):
         if t in seconds:
             copy = replay._replay_copy(w, 0, 0, [], None)[0]  # its station's model with it
-            _before, apart = _second_worked_and_broken(copy, monkeypatch)
+            before, apart = _second_worked_and_broken(copy, monkeypatch)
+            if t == ACTION_LEFT:
+                # its leaving is no part of the second's work (carried fault 302): beside the
+                # save of a game it left by a door as the second before ended
+                left = replay._replay_copy(w, 0, 0, [], None)[0]
+                left.agents["watcher"].door_act(
+                    "stand_down_note", "Enough for today.", "its own word"
+                )
+                # the copies' own salts, and the act's number, the second's reply having had one
+                apart = set(_apart(left.save(), copy.save()))
+                apart -= {"sail_salt", "agents[].door_seqs[]"}
             if not fired and t % 30 and "standing_orders[].fired" in apart:
                 fired = t
                 replay.save_to_file(copy, tmp_path / "game.json")
@@ -782,6 +792,7 @@ def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
         w.tick()
     assert not [p for p in found if not _listed(p)]
     elsewhere = {"stations", "agents[].deck", "director.budget"}
+    elsewhere |= {"agents[].state", "agents[].state_words"}  # as her ship strikes
     assert {n for p in found for n in _listed(p)} == {*fault_mod.OF_THE_BROKEN_SECOND} - elsewhere
 
     again = loaded(tmp_path / "game.json")

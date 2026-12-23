@@ -315,6 +315,19 @@ SLOW_TESTS: frozenset[str] = frozenset(
         ),
         "test_set_from_outside.py::test_truth_7_998_an_older_game_taken_up_from_its_checkpoint_"
         "keeps_its_budget",
+        # carried fault 302: two ships crewed, the game stopped as a model leaves one of them, and
+        # replayed by both roads (9 to 28 s each under load)
+        *(
+            "test_leaving_in_a_broken_second.py::test_truth_7_998_a_model_that_leaves_in_a_second_"
+            f"that_breaks_has_left[{who}-{way}]"
+            for who in ("a model aboard us", "a model aboard the X")
+            for way in (
+                "for good",
+                "by the token",
+                "a stand-down with a note",
+                "a stand-down and no note",
+            )
+        ),
         # carried fault 249: a boat's whole errand sailed twice, the second time to the second
         # that breaks (12 to 42 s)
         *(

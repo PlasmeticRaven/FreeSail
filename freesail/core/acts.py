@@ -642,6 +642,11 @@ def _set(h: Any, state: dict[str, Any]) -> None:
             setattr(h, k, v)
 
 
+def set_state(h: Any, state: dict[str, Any]) -> None:
+    """A state as `state_of` gives it, set on a harness again; the state itself is left alone."""
+    _set(h, {k: _copy(v) for k, v in state.items()})
+
+
 def _asleep(h: Any) -> bool:
     """Whether a harness's station stands by asleep, below or where he stood."""
     from freesail.agents.harness import ASLEEP_BELOW, ASLEEP_WHERE
