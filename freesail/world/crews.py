@@ -301,6 +301,9 @@ def _crew_scenario(parent: World, vessel: Any) -> Scenario:
         ports=[],
         ships=[],
         world_orders=[],
+        # the trade is the one World's: a World built with it on peoples the whole region with
+        # ships of its own, which are thrown away with it (ten seconds and more for each ship)
+        business=None,
         intent=str(vessel.intent_words or ""),
         books=[],
         fit=(getattr(vessel, "fit", "") or None),  # her own fit of guns, not the player's
