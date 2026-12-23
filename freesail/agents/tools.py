@@ -1511,6 +1511,8 @@ def _picture(
         # picture says so and gives them (`pictures.not_shown`); one that shows it drops them
         return {"picture": made.note(), "words": made.words(), "readings": shown}
     what = "the chart" if view == P.CHART else f"the ship seen from {said}"
+    if aim:
+        what = "that view"
     return {
         "words": f"{made}, so there is no picture of {what}; the readings it would have "
         "shown, in words, instead.",
