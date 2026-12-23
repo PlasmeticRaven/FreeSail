@@ -58,7 +58,7 @@ Cause: `served` (`freesail/agents/mcp_server.py`) keeps any long result behind t
 
 ## d0fd96b8
 
-**The command line, as the stand-in saw it.** Nothing chosen: `--effort=medium`. Each of the five levels, from Settings or for one session, goes as one item. `unset` puts nothing. Twelve other values (the sixth word, `auto`, a second switch, a new line, a null byte, a number, a list, a wide letter, and others) were each refused in words with nothing started.
+**The command line, as the stand-in saw it.** Nothing chosen: `--effort=medium` (my own trial). Each of the five levels goes as one item, and `unset` puts nothing (the builder's tests, which I read and ran). Ten other values I sent (the sixth word, `auto`, a second switch, a new line, a null byte, a number, a list, a wide letter, and others) were each refused in words with nothing started.
 
 **No real program is started by any test.** What stands in is a small Python script the test writes in its own temporary folder, set as the door's program. It writes down its arguments and environment, prints a report made up by the test, and ends.
 
