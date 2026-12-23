@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 21:05 UTC (a damaged heights tile is named "layer unknown" on Windows: one line of the view's, to ride the sun's commit; the door's merge is dad5a8ed: the six files once more, and no real program.) Nudge number: 424.
+Latest note: 2026-12-23, 02:45 UTC (the owner's save of the gate's first play is with me and parts on Linux: please replay it on the owner's machine when the owner is not playing and send four things word for word; the owner's notes are carried faults 255 and 257 to 260; the heights' order is ruled.) Nudge number: 432.
