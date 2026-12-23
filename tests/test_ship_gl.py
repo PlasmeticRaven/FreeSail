@@ -44,6 +44,7 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not 
 PIL_Image = pytest.importorskip("PIL.Image", reason="Pillow decodes the pictures")
 
 import numpy as np  # noqa: E402
+from own_page import PAGE_OPEN_MS  # noqa: E402
 from test_pictures import (  # noqa: E402
     BLANK_STD,
     DARK_FRACTION,
@@ -128,22 +129,56 @@ def gl_game(tmp_path_factory):
     yield from held_game(tmp_path_factory.mktemp("ship-gl"))
 
 
+CONNECTED = "document.getElementById('status').textContent === 'connected'"
+SHE_IS_DRAWN = (
+    "!document.getElementById('ship-gl').hidden"
+    " || document.querySelectorAll('#ship-view g.rig > *').length > 0"
+)
+# what a page that did not open has, for the failure's words
+PAGE_HAS = """() => ({
+  status: document.getElementById('status').textContent,
+  notice: document.getElementById('ship-notice').textContent,
+  snapshot: !!window.FreeSailApp.state.snapshot,
+  ship: !!window.FreeSailApp.state.ship,
+})"""
+
+
 def open_page(browser, game, query="", width=1280, height=900, init=None):
-    """The game's page, connected, its ship drawn."""
+    """The game's page, connected, its ship drawn: waited for as long as a slow machine takes
+    (`PAGE_OPEN_MS`). A page that does not open fails with what it had by then: its status and
+    notice, whether the game's first message had come and been read, and its errors (the cloud's
+    run 301 said none of it; nudge 427)."""
     pg = browser.new_page(viewport={"width": width, "height": height})
     errors: list[str] = []
+    came: list[int] = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.on("crash", lambda _: errors.append("the page crashed"))
+    pg.on("websocket", lambda ws: ws.on("framereceived", lambda data: came.append(len(data))))
     if init:
         pg.add_init_script(init)
-    pg.goto(game.url + "/" + query)
-    pg.wait_for_function("document.getElementById('status').textContent === 'connected'")
-    pg.wait_for_function(
-        "!document.getElementById('ship-gl').hidden"
-        " || document.querySelectorAll('#ship-view g.rig > *').length > 0"
-    )
+    try:
+        pg.goto(game.url + "/" + query, timeout=PAGE_OPEN_MS)
+        pg.wait_for_function(CONNECTED, timeout=PAGE_OPEN_MS)
+        pg.wait_for_function(SHE_IS_DRAWN, timeout=PAGE_OPEN_MS)
+    except sync_api.TimeoutError as e:
+        had = _page_has(pg)
+        pg.close()  # left open, a page that answers nothing holds the browser's own closing
+        raise AssertionError(
+            f"the page {query or '/'} did not open in {PAGE_OPEN_MS / 1000:g} s: it had {had}; "
+            f"{len(came)} messages came by its socket; its errors: {errors}"
+        ) from e
     pg.evaluate("document.activeElement && document.activeElement.blur()")
     pg.errors = errors  # type: ignore[attr-defined]
     return pg
+
+
+def _page_has(pg):
+    """`PAGE_HAS` as the page answers it, or that it answers nothing: asked with a wait of its
+    own, since a page whose script never returns would hold a plain asking for ever."""
+    try:
+        return pg.wait_for_function(PAGE_HAS, timeout=10_000, polling=100).json_value()
+    except sync_api.Error as e:
+        return f"no answer ({str(e).splitlines()[0]})"
 
 
 HARNESS = (
