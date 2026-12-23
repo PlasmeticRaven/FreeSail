@@ -11,13 +11,17 @@ a sheet's low water had done to every patch (carried fault 130), and every test 
   its own cells, raising and never lowering; a level built whole, with its sheet, its ground, its
   records and its seam; a tile saved; a body kept in its bounds; the ground derived from a chart
   without it, from a whole land model and with the ways' beds first.
-- 7-1019: the records of the tiles: a tile that is not its record's stops a build; a build that dies
-  leaves the last manifest; the heights' builder runs with a heights tile lost.
+- 7-1019: the records of the tiles: a tile that is not its record's stops a build, one of another
+  region's with it; a build that dies leaves the last manifest; the heights' builder runs with a
+  heights tile lost.
+- 7-1090: the other names a feature goes by (`also`): found by an order, never in another's place,
+  and a block refused that gives one another feature has.
 """
 
 from __future__ import annotations
 
 import copy
+import dataclasses
 import hashlib
 import importlib
 import sys
@@ -624,6 +628,32 @@ def test_truth_7_1019b_a_build_that_dies_late_leaves_the_last_manifest(bc, tmp_p
     assert [p.name for p in tmp_path.iterdir()] == ["manifest.yaml"]
 
 
+@pytest.mark.parametrize("kind", ["regions", "corridors"])
+def test_truth_7_1019d_another_regions_damaged_tile_stops_the_build(
+    kind, bc, tmp_path, monkeypatch
+):
+    """The tiles of the regions a build keeps are read against their records before the manifest
+    lists them again: the Channel built over a damaged tile of Biscay would have passed the damage
+    off as the tile (the reader's breakage no test caught: the call taken out, and all passed)."""
+    monkeypatch.setattr(bc, "CHARTS_DIR", tmp_path)
+    monkeypatch.setattr(bc.Build, "open_stretches", lambda self, path, m: {"stretches": []})
+    folder = tmp_path / "tiles" / ("2" if kind == "regions" else "made")
+    folder.mkdir(parents=True)
+    (folder / "0_0.npz").write_bytes(b"a tile")
+    whole = hashlib.sha256(b"a tile").hexdigest()
+    record = {"name": "0_0", "bytes": 6, "sha256": whole, "south_sec": 0, "west_sec": 0}
+    if kind == "regions":
+        kept = {next(r for r in bc.REGIONS if r != CW): {"tiles": {"2": [record]}}}
+    else:
+        kept = {next(iter(bc.CORRIDORS)): {"folder": "tiles/made", "tiles": [record]}}
+    last = yaml.safe_dump({"format": 1, kind: kept})
+    (tmp_path / "manifest.yaml").write_text(last, encoding="utf-8")
+    (folder / "0_0.npz").write_bytes(b"a tyle")
+    with pytest.raises(SystemExit, match="not its SHA-256"):
+        bc.Build(tmp_path, True, []).write_manifest({}, {}, {})
+    assert (tmp_path / "manifest.yaml").read_text(encoding="utf-8") == last
+
+
 def test_truth_7_1019c_the_heights_builder_reads_a_chart_whose_heights_are_lost(bh):
     """The chart's load refuses a heights tile that is not on the disk, and the tool to build
     it again loads the chart: it reads the depth tiles alone."""
@@ -638,3 +668,77 @@ def test_truth_7_1019c_the_heights_builder_reads_a_chart_whose_heights_are_lost(
         lv.level for lv in Chart(CW, load_manifest()).levels
     ]
     assert not chart.heights and lost["regions"][CW]["heights"]["tiles"][key][-1]["name"]
+
+
+# -- 7-1090: the other names a feature goes by ----------------------------------------------------
+
+
+def test_truth_7_1090_a_feature_answers_to_its_other_names_and_never_to_anothers():
+    """`also`: the English Castle by the names a seaman would give her; and a name that is another
+    feature's own stays that feature's, whichever the chart lists first."""
+    chart = Chart(CW, load_manifest(), CHARTS)
+    for name in ("the English Castle", "Great English Castle", "the Grand Château aux Anglois"):
+        assert chart.find_feature(name).id == "grand-chateau-aux-anglois", name
+    castle = chart.features["grand-chateau-aux-anglois"]
+    chart.features = {
+        castle.id: dataclasses.replace(castle, also=("the Eddystone", "a made name")),
+        "eddystone": chart.features["eddystone"],
+    }
+    del chart._name_index
+    assert chart.find_feature("the Eddystone").id == "eddystone"
+    assert chart.find_feature("a made name").id == castle.id
+
+
+def test_truth_7_1090b_a_block_whose_other_name_is_anothers_is_refused(bc, tmp_path):
+    """The chart gives such a name to the other feature without a word, and an order would go there.
+    The block's check says it, of its own region and of another, and whichever of the two features
+    is the block's; a name of the feature's own is let by."""
+
+    def f(fid, name, also=(), modern=""):
+        return {"id": fid, "name": name, "modern": modern, "also": list(also)}
+
+    here = [
+        f("castle", "the Castle", ["the Old Fort", "the Beacon", "Castle"]),
+        f("fort", "Old Fort"),
+    ]
+    there = [f("beacon-rock", "a rock", ["The Beacon"])]
+    assert bc.names_taken("a", {"a": here, "b": there}) == [
+        "castle's 'the Old Fort' (fort)",
+        "castle's 'the Beacon' (beacon-rock)",
+        "beacon-rock's, of b, 'The Beacon' (castle)",
+    ]
+    assert bc.names_taken("a", {"a": here[:1]}) == []
+    # by a modern name too; and from the other side, where the block's feature has the name and
+    # another region's goes by it
+    today = [f("fort-hill", "a hill", modern="Old Fort")]
+    assert bc.names_taken("a", {"a": here[:1], "b": today}) == [
+        "castle's 'the Old Fort' (fort-hill)"
+    ]
+    assert bc.names_taken("b", {"a": here[:1], "b": today}) == [
+        "castle's, of a, 'the Old Fort' (fort-hill)"
+    ]
+    # two others' clash is theirs, and does not stop this block
+    assert bc.names_taken("c", {"a": here[:1], "b": today, "c": [f("x", "an isle")]}) == []
+    features = yaml.safe_load((CHARTS / "features" / f"{CW}.yaml").read_text(encoding="utf-8"))
+    mine = copy.deepcopy(features["features"])
+    next(x for x in mine if x["id"] == "looe-island")["also"] = ["the Mewstone"]
+    with pytest.raises(SystemExit, match="another feature's: looe-island's 'the Mewstone'"):
+        bc.Build(tmp_path, True, []).check_region(CW, mine, [], others={})
+
+    # and by the block's check itself, with a region beside it whose features it must gather
+    def refused(ours: list[dict], theirs: list[dict], match: str) -> None:
+        beside = tmp_path / "beside.yaml"
+        beside.write_text(yaml.safe_dump({"features": theirs}), encoding="utf-8")
+        with pytest.raises(SystemExit, match=match):
+            bc.Build(tmp_path, True, []).check_region(
+                CW, ours, [], others={"beside": {"features": str(beside)}}
+            )
+
+    mine = copy.deepcopy(features["features"])
+    next(x for x in mine if x["id"] == "looe-island")["also"] = ["a made name"]
+    refused(mine, [f("isle", "A Made Name")], "looe-island's 'a made name' .isle.")
+    refused(
+        copy.deepcopy(features["features"]),
+        [f("isle", "an isle", ["Looe Island"])],
+        "isle's, of beside, 'Looe Island' .looe-island.",
+    )

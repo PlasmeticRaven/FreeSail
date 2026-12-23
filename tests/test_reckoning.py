@@ -457,6 +457,21 @@ def test_truth_7_1091_a_marks_bearing_is_asked_and_taken_by_its_other_names(monk
     assert w.submit("take a bearing of the Eddystone").kind == "order.rejected"
 
 
+def test_truth_7_1092_a_mark_out_of_sight_is_refused_in_the_same_words_by_any_of_its_names():
+    """Off the Lizard the English Castle is not in sight, and is refused as the Grand Château aux
+    Anglois is, a mark of the chart; she was "the english castle", and Pendennis castle was offered
+    for her (the play reader's finding on 5b38584c)."""
+    w = chart_world(49.80, -5.20)
+    w.run(60)
+    for order in ("take a bearing of {}", "take a fix by {} and the Lizard"):
+        by_chart = w.submit(order.format("the Grand Château aux Anglois"))
+        assert by_chart.kind == "order.rejected" and "(a mark of the chart)" in by_chart.text
+        for name in ("the English Castle", "english castle", "the Great English Castle"):
+            refused = w.submit(order.format(name))
+            assert refused.kind == by_chart.kind, name
+            assert refused.text.split("): ", 1)[1] == by_chart.text.split("): ", 1)[1], name
+
+
 def test_the_bearing_is_by_compass_and_carries_the_ships_errors():
     """The master lays a bearing down as he reads it, with the chart's variation error
     and the deviation on her heading (N §3); the lookout's bearing is the truth's."""
