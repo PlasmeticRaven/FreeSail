@@ -291,6 +291,8 @@ def _saved_in(folder: Path, world: Any, reason: str) -> tuple[str, str]:
 
 # What a model is told when it has left the consent conversation, and when it left it for
 # good: that its word was kept as final.
+# The last words of the gate's sentence for a yes on record (`consent.gate`)
+STATION_FOLLOWS_WORDS = " The station follows."
 LEFT_TOLD = "You have left the conversation; it is recorded, and no station is offered."
 LEFT_FOR_GOOD_TOLD = (
     "You have left the conversation for good; it is recorded as final, no station is "
@@ -1173,12 +1175,15 @@ class Desk:
             return self._answer(seat, before) | out
 
     def _final_after_an_answer(self, seat: Seat, reply: Reply) -> bool:
-        """A leaving for good sent after the consent conversation has closed on an answer
-        that was not a yes (a no, a yes with conditions): heard there too, and kept for
-        the game as a final leaving at the question is, so that the model is not asked
-        again in it. True where it was one and is now kept."""
+        """A leaving for good sent after the consent conversation has closed with no
+        station taken (a no, a yes with conditions; and a yes that went on to none: the
+        clock stopped by a fault in the moment of the question, or the game's one rule
+        refusing the seat): heard there too, and kept for the game as a final leaving at
+        the question is, so that the model is not asked again in it. What is asked is
+        whether a station was taken, not what the record says. True where it was one and
+        is now kept."""
         rec = seat.record
-        if rec is None or rec.proceeds or seat.world is None or seat.harness is not None:
+        if rec is None or seat.world is None or seat.harness is not None:
             return False
         leaving = consent.leaving_in(reply)
         if leaving is None or not leaving[2]:
@@ -1283,7 +1288,9 @@ class Desk:
             if ok:
                 # the clock was stopped by a fault while the question was put: the answer
                 # stands on record, and there is no station to go on to in this game
-                seat.words = f"{words} No station is taken in this game now. {stopped}"
+                # (said without the gate's "The station follows", which is not so here)
+                said = words.removesuffix(STATION_FOLLOWS_WORDS).rstrip()
+                seat.words = f"{said} No station is taken in this game now. {stopped}"
                 seat.archive.append(
                     Turn(DATA, {"reason": "the clock is stopped", "notices": [seat.words]})
                 )
@@ -1393,8 +1400,9 @@ class Desk:
             why, how, final = harness_mod.leaving_of(reply, piece)
             self._leave_stopped(h, "leave", why, how, final)
         elif leave is not None:
-            why = " ".join(str(leave.args.get("reason", "")).split())
-            final = tools.truthy(leave.args.get("final", False))
+            given = tools.opt_out_args(leave.args)  # whatever its arguments are named
+            why = " ".join(str(given["reason"]).split())
+            final = tools.truthy(given.get("final", False))
             self._leave_stopped(h, "leave", why, "the opt_out tool", final)
         elif down is not None:
             # with its note as at any time; and with none, where a station with the deck
@@ -1859,6 +1867,7 @@ class Desk:
         if seat.record is not None and seat.record.path is not None:
             out["consent"] = {
                 "verdict": seat.record.verdict,
+                "proceeds": seat.record.proceeds,
                 "record": consent._rel(seat.record.path),
             }
         return out

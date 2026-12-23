@@ -214,7 +214,14 @@ from freesail.agents.model import (
 )
 from freesail.api import readings as R
 from freesail.core import acts
-from freesail.core.events import Event, Rollup, RollupView, Severity, for_the_record
+from freesail.core.events import (
+    ASKED_AGAIN_KEPT,
+    Event,
+    Rollup,
+    RollupView,
+    Severity,
+    for_the_record,
+)
 from freesail.core.slots import fill
 from freesail.orders.errors import OrderError
 from freesail.world import knowledge
@@ -5788,10 +5795,12 @@ class _KeptLeaving:
     def door_act(self, act: str, identity: str, verdict: str) -> None:
         assert act == "asked", act
         at = self.kept["station"]
-        # said first: a load is given what the save keeps, and this line as it was
+        # said first: a load is given what the save keeps, and this line as it was. For the
+        # record only: there is no log of her ship's for it, and the game's is another ship's,
+        # whose stations are to learn nothing of hers by it
         self.game.record_driver(
             "routine",
-            "agent.asked_again",
+            ASKED_AGAIN_KEPT,
             f"The consent question was put again to {identity or 'the model'}, an instance of "
             f"which had left the {at}'s station by its own word: the answer is recorded as "
             f"{verdict or 'no answer'}.",

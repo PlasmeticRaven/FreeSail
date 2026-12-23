@@ -1943,15 +1943,19 @@ def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, rea
     else:
         named = f"{', '.join(stations[:-1])} and {stations[-1]}"
         said += f". The stations aboard her are left empty ({named})"
-    # and where one gone down into a boat may be taken up again: aboard the ship herself
-    ours, held = getattr(world, "stations", None), getattr(world, "agents", None) or {}
+    # and where one gone down into a boat of the game's first ship may be taken up again: aboard
+    # the ship herself. Another ship's station of the same name is not hers to give
+    mother = getattr(world, "first_hull", None)
+    if mother is None or not ship.startswith(f"{mother.id}:"):
+        return said
+    ours, held = getattr(mother, "stations", None), getattr(mother, "agents", None) or {}
     free = [
         s
         for s in stations
         if ours is not None and ours.aboard(s) and (s not in held or held[s].agent.released)
     ]
     if free:
-        own = _ship_name(world, "", getattr(world, "own", None))
+        own = _ship_name(world, "", mother)
         said += (
             f"; {'it' if len(stations) == 1 else ' and '.join(free)} may be taken up aboard {own}"
         )

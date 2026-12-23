@@ -708,6 +708,8 @@ def demote(world: World, vessel: Any) -> None:
 def release_done(world: World) -> None:
     """A vessel gone from the sea (`done`) gives up her World (package 84, step 5): her
     persons and the things they keep out of the one registry, as the drop did before."""
+    from freesail.core import left_out
+
     first = world.__dict__.get("_own") if hasattr(world, "__dict__") else None
     for v in world.vessels.vessels:
         crew = v.crew
@@ -720,6 +722,7 @@ def release_done(world: World) -> None:
         people = getattr(crew, "people", None)
         if people is not None and hasattr(people, "discharge"):
             people.discharge()
+        left_out.keep_leavings(world, crew)  # a leaving is not lost with the ship it was aboard
         v.crew = None
         world.hulls.pop(str(v.id), None)
     world.sea_vessels.crewed_ids = _crew_ids(world)

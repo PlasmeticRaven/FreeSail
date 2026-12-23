@@ -15,14 +15,23 @@ before) goes on without her: what was done aboard her, and the orders given her,
   the save's record holds, of whichever ship, that no station of the replay has is kept on the game
   itself (`World.leavings_kept`, the save's `leavings_kept`), and the rule of seating reads it
   there: a station aboard a ship left out, a visitor's who never came, or any the replay parted
-  from before it was made."""
+  from before it was made. Nor is one lost in play: a ship done with leaves hers there
+  (`keep_leavings`)."""
 
 from __future__ import annotations
 
 import math
 from typing import Any
 
-__all__ = ["NOT_THERE", "begin", "end", "leavings_of", "passed_over"]
+__all__ = [
+    "NOT_THERE",
+    "begin",
+    "end",
+    "given_back",
+    "keep_leavings",
+    "leavings_of",
+    "passed_over",
+]
 
 NOT_THERE = "a ship of the save is not there in the replay"  # the loader's words are longer
 LEFT = "_ships_left_out"  # on a replaying World: each ship's id, and how much is passed over
@@ -116,32 +125,82 @@ def _key(left: Any) -> tuple[str, int, str]:
     return str(left.identity), int(left.tick), str(left.how)
 
 
+def _station_said(station: str, ship: str, names: Any) -> str:
+    """A station and her ship as a refusal says them ("the officer of the watch of the X"'s
+    station); a visitor's by its own ship, each once: his station's name has both ships in it, in
+    small letters ("officer of the watch, of the amazon, aboard the ...")."""
+    if ", of the " in station and ", aboard the " in station:
+        station, _, rest = station.partition(", of the ")
+        ship = rest.partition(", aboard the ")[0]
+        ship = next((n for n in names if n.lower() == ship.lower()), ship.title())
+    ship = ship.removeprefix("the ")
+    return f"{station} of the {ship}" if ship else station
+
+
+def _name(hull: Any) -> str:
+    return str(getattr(getattr(hull, "ship", None), "name", "") or "")
+
+
+def keep_leavings(world: Any, hull: Any) -> None:
+    """The leavings of a ship the game lets go of, kept on the game: the rule of seating walks
+    the ships there are."""
+    from freesail.agents.harness import leavings_on
+    from freesail.world.hulls import world_of
+
+    game = world_of(world)
+    names = [_name(h) for h in [*game.hulls.values(), hull]]
+    kept = [
+        {"station": _station_said(str(name), _name(hull), names), "leaving": dict(vars(left))}
+        for name, h in (hull.__dict__.get("agents") or {}).items()
+        for left in leavings_on(h)
+    ]
+    if kept:
+        game.leavings_kept = [*(game.leavings_kept or []), *kept]
+
+
+def given_back(world: Any) -> None:
+    """The leavings kept on the game, less those a station has again."""
+    if world.leavings_kept:
+        there = _on_stations(world)
+        world.leavings_kept = [
+            k for k in world.leavings_kept if _key_of(k["leaving"]) not in there
+        ] or None
+
+
+def _on_stations(world: Any) -> set[tuple[str, int, str]]:
+    from freesail.agents.harness import harnesses_of, leavings_on
+
+    return {_key(x) for _hull, h in harnesses_of(world) for x in leavings_on(h)}
+
+
+def _key_of(leaving: dict[str, Any]) -> tuple[str, int, str]:
+    from freesail.agents.agent import Leaving
+
+    return _key(Leaving(**leaving))
+
+
 def _leavings_not_there(world: Any, data: dict[str, Any], until: int) -> list[dict[str, Any]]:
     """Every leaving in the save's record to `until` that no station of the game has now: those
-    the save kept on the game already, with what was answered since, and those its stations'
-    acts say."""
-    from freesail.agents.agent import Leaving
-    from freesail.agents.harness import harnesses_of, leavings_on
+    its stations' acts say, those the replay kept as it let a ship go, and those the save kept on
+    the game already, with what was answered since."""
     from freesail.core.acts import decode
 
-    names = {
-        str(b.get("id") or ""): str(b.get("name") or "").removeprefix("the ")
-        for b in [*(data.get("hulls") or []), *(data.get("left_out") or [])]
-    }
+    blocks = [*(data.get("hulls") or []), *(data.get("left_out") or [])]
+    names = {str(b.get("id") or ""): str(b.get("name") or "") for b in blocks}
+    known = [*names.values(), *(_name(h) for h in world.hulls.values())]
     found: dict[tuple[str, int, str], dict[str, Any]] = {}
     for a in data.get("station_acts") or []:
         state = a.get("state") or (a.get("seated") or {}).get("state") or {}
         if "agent.leavings" not in state or int(a.get("tick") or 0) > until:
             continue
-        station, ship = str(a.get("station") or ""), names.get(str(a.get("ship") or ""), "")
+        said = _station_said(
+            str(a.get("station") or ""), names.get(str(a.get("ship") or ""), ""), known
+        )
         for left in decode(state["agent.leavings"]) or ():
-            found[_key(left)] = {
-                "station": f"{station} of the {ship}" if ship else station,
-                "leaving": dict(vars(left)),
-            }
-    for k in data.get("leavings_kept") or []:
-        found[_key(Leaving(**k["leaving"]))] = {**k, "leaving": dict(k["leaving"])}
-    there = {_key(x) for _hull, h in harnesses_of(world) for x in leavings_on(h)}
+            found[_key(left)] = {"station": said, "leaving": dict(vars(left))}
+    for k in [*(world.leavings_kept or []), *(data.get("leavings_kept") or [])]:
+        found[_key_of(k["leaving"])] = {**k, "leaving": dict(k["leaving"])}
+    there = _on_stations(world)
     return [k for key, k in found.items() if key not in there and key[1] <= until]
 
 

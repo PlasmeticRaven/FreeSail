@@ -267,6 +267,8 @@ def _hull_struck(hull: Any, kept: int) -> list[Any]:
 
 def _record_struck(world: Any, kept: int) -> None:
     """What the broken second wrote in the game's one record, taken out."""
+    from freesail.core import left_out
+
     world.journal[:] = [e for e in world.journal if int(e[0]) <= kept]
     for name in ("inputs", "world_orders", "station_acts"):
         entries = getattr(world, name, None)
@@ -274,6 +276,7 @@ def _record_struck(world: Any, kept: int) -> None:
             entries[:] = [e for e in entries if int(e.get("tick") or 0) <= kept]
     for journal in list((getattr(world, "person_journals", None) or {}).values()):
         journal.entries[:] = [e for e in journal.entries if e.tick <= kept]
+    left_out.given_back(world)  # a ship put back has her leavings with her
 
 
 def refused(world: Any, text: str, actor: str) -> Any:

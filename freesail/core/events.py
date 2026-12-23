@@ -193,7 +193,10 @@ def rolls_up(compression: float) -> bool:
 # the full record (the log's store, the save, the replay, the director's view) and never
 # in a station's sample, its `read_log` or the browser's play log, which carry only its
 # effects as they are met. Marked by kind, so that no line's words or digest move.
-RECORD_ONLY_KINDS = frozenset({"world.order", "director.revealed"})
+# So is the consent question put again to a model whose leaving is kept on the game, its ship
+# gone (package 138, carried fault 252): no station aboard another ship is to read of hers.
+ASKED_AGAIN_KEPT = "agent.asked_again_kept"
+RECORD_ONLY_KINDS = frozenset({"world.order", "director.revealed", ASKED_AGAIN_KEPT})
 # ...and the actors whose every line is for the record (spec M7b §6; package 50): the
 # director's station, whose seating, stand-bys and leaving no station and no play log
 # sees (a director you can see coming is not a director); added as its station is made
