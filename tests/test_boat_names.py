@@ -264,13 +264,14 @@ def test_the_first_ship_is_found_by_her_name_whichever_ship_the_player_commands(
     assert lynx.dealings.boat.away and lynx.dealings.boat.to_hull == str(w.first_hull.id), e.text
 
 
-def test_a_visitor_goes_ashore_himself_and_comes_off_to_the_ship_he_visits():
+@pytest.mark.parametrize("by", ["the ship's boat", "a waterman"])
+def test_a_visitor_goes_ashore_himself_and_comes_off_to_the_ship_he_visits(by):
     """Both readers (S1): a visiting captain who said "go ashore" stayed in the boat, in no ship for
     good, and the host's own captain was landed in his place. The shore's boat looks for a man by
     his ship too: he is landed, he comes off again, and the host's captain never leaves her."""
     from tests.test_ports import CARRICK_ROAD, at_anchor_in
 
-    w = at_anchor_in(CARRICK_ROAD)
+    w = at_anchor_in(CARRICK_ROAD, cargo={"purse_pounds": 10.0})
     e = w.world_order('ship: a frigate "Lynx" of Britain at 49 45 N 5 0 W, bound for Brest')
     assert e.data.get("result") == "done", e.text
     w.world_order('ship "Lynx": intent bound for Brest')
@@ -279,12 +280,13 @@ def test_a_visitor_goes_ashore_himself_and_comes_off_to_the_ship_he_visits():
     visitor, mine = lynx.people.captain, w.people.captain
     assert visitor.id == mine.id
     M.put_aboard(w, visitor, w.own, "quarterdeck")
-    M.go_ashore(w, visitor)
-    _run_until(w, lambda: not w.dealings.boat.away, 3.0)
+    ashore, off = (M.go_ashore, M.come_aboard) if by != "a waterman" else (M.by_waterman,) * 2
+    ashore(w, visitor)
+    _run_until(w, lambda: visitor.where == "shore" and not w.dealings.boat.away, 3.0)
     assert visitor.where == "shore" and visitor.port, (visitor.where, visitor.port)
     assert str(mine.hull) == str(w.own.id) and mine.where != "shore"
-    M.come_aboard(w, visitor)
-    _run_until(w, lambda: not w.dealings.boat.away, 3.0)
+    off(w, visitor)
+    _run_until(w, lambda: visitor.where != "boat" and not w.dealings.boat.away, 3.0)
     assert str(visitor.hull) == str(w.own.id) and visitor.home == lynx.id
     assert str(mine.hull) == str(w.own.id)
 
