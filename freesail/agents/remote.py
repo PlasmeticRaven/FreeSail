@@ -283,7 +283,7 @@ def _saved_in(folder: Path, world: Any, reason: str) -> tuple[str, str]:
     with at_rest(world) as game:  # the game's file and log, and not one ship's
         path = folder / f"freesail-seed{seed_of(game)}-tick{game.clock.tick}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        p, alone = replay_mod.save_and_say(game, path)
+        p, alone = replay_mod.save_and_say(game, path, leaving=True)
         digest = game.log.digest()[:16]
     said = f"FreeSail: saved to {p} ({reason}); the log's digest is {digest}. {alone}".strip()
     return str(p), said
@@ -629,8 +629,16 @@ class Desk:
             if seat is not None and not seat.released:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
 
+    def _saved_or_not(self, world: Any, reason: str) -> tuple[str, str]:
+        from freesail.core.replay import NotSaved
+
+        try:
+            return _saved_in(self.saves_dir, world, reason)
+        except OSError as e:
+            raise NotSaved(e, self.say) from e
+
     def _default_save(self, world: Any, reason: str) -> str:
-        written, said = _saved_in(self.saves_dir, world, reason)
+        written, said = self._saved_or_not(world, reason)
         self.say(said)
         return written
 
@@ -1090,7 +1098,7 @@ class Desk:
 
     def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
         def save(world: Any, reason: str) -> str:
-            written, said = _saved_in(self.saves_dir, world, reason)
+            written, said = self._saved_or_not(world, reason)
             seat.saves.append(written)
             self.say(said)
             return written

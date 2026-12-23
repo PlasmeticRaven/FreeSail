@@ -430,7 +430,10 @@ def _station(args: argparse.Namespace, world: World | None = None) -> Station:
 
 def _save_fn(path: str, beside: dict[str, Any] | None = None):
     def save(world: World, reason: str) -> str:
-        p, alone = replay_mod.save_and_say(world, path, beside=beside)
+        try:
+            p, alone = replay_mod.save_and_say(world, path, beside=beside, leaving=True)
+        except OSError as e:
+            raise replay_mod.NotSaved(e, lambda said: print(said, file=sys.stderr)) from e
         if alone:
             # to whoever runs it, and not into what the model is served
             print(f"Saved to {p}. {alone}", file=sys.stderr)
@@ -583,6 +586,7 @@ def run_interactive(
     if model.closed and not h.agent.released:
         h.stand_down("the terminal closed", by="the terminal")
     model.show_new(h.turns)
+    harness_mod.save_owed(world, last=True)
     if h.agent.released:
         print(f"== The station is released: {h.agent.released_reason}. ==", file=out, flush=True)
     return 3 if h.agent.released else 0

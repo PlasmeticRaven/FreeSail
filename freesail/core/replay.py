@@ -207,11 +207,21 @@ WANTS_ASKING = (
 OLD_KEPT = "{why}, and without it this game would not load unasked; the older save stands"
 
 
+class NotSaved(OSError):
+    """A station's game could not be saved as it left: why, and `say`, by which the door that
+    saves for the station tells whoever runs the game."""
+
+    def __init__(self, e: OSError, say: Callable[[str], Any]):
+        super().__init__(e.errno, str(e.strerror or e))
+        self.say = say
+
+
 def save_and_say(
     world: World,
     path: str | Path,
     checkpoint: bool = True,
     beside: dict[str, Any] | None = None,
+    leaving: bool = False,
 ) -> tuple[Path, str]:
     """Write the save (the journal, the definition; `beside` is a door's own note in it) and
     beside it the checkpoint (the shortcut). Returns the save's path, and what the player is
@@ -220,7 +230,9 @@ def save_and_say(
     The save is what is owed. A checkpoint that cannot be taken (a rule holding something that
     will not pickle, or whatever else goes wrong in the taking), that finds no room or whose
     place refuses it is left out, and the save stands alone; but over an older save, where this
-    build would not replay the new one, the older pair is kept and the save refused.
+    build would not replay the new one, the older pair is kept and the save refused. Not so at a
+    station's leaving (`leaving`) where the older is the same game's at the same tick, as when two
+    leave in one second: the later has the other's leaving and its own, and is written over it.
 
     Nor is one taken in the middle of the World's second, as where a station stands down in its
     own turn: the ships whose part of it is still to come would go on without it, and the game
@@ -231,17 +243,35 @@ def save_and_say(
     save is moved first, so that a death between the moves leaves a checkpoint the loader knows
     was not written with the save (`matches`). Under a new name there is nothing to keep, and
     the save is in its place before the checkpoint is taken."""
+    from freesail.agents.harness import SAVES_OWED
     from freesail.world.hulls import at_rest
 
     with at_rest(world) as game:  # a station's door hands over its hull (carried fault 223)
-        path, said = _saved(game, Path(path), checkpoint, beside)
+        path, said = _saved(game, Path(path), checkpoint, beside, leaving)
         if checkpoint and not said and game.__dict__.get("_in_a_second"):
             said = A_SECOND_SHORT
+        SAVES_OWED.pop(game, None)  # whatever leaving's save was owed, this one has the leaving
         return path, said
 
 
+def _holds_more(saved: dict[str, Any], path: Path) -> bool:
+    """Whether a save is the game's in the file, at the same tick, with all that is in it."""
+    try:
+        older = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if any(older.get(k) != saved.get(k) for k in ("seed", "end_tick", "scenario")):
+        return False
+    now = json.loads(json.dumps({k: saved.get(k) for k in ("inputs", "station_acts")}))
+    return all((now[k] or [])[: len(older.get(k) or [])] == (older.get(k) or []) for k in now)
+
+
 def _saved(
-    world: World, path: Path, checkpoint: bool, beside: dict[str, Any] | None
+    world: World,
+    path: Path,
+    checkpoint: bool,
+    beside: dict[str, Any] | None,
+    leaving: bool = False,
 ) -> tuple[Path, str]:
     cp = checkpoint_path(path)
     over = path.exists() or cp.exists()
@@ -273,7 +303,8 @@ def _saved(
         except OSError as e:
             said = _why_alone(e)
     # (a save written where it stands, in a folder that takes no new file, has no older one)
-    if said and new[0] != new[1] and path.is_file() and not _replays(held):
+    kept = said and new[0] != new[1] and path.is_file() and not _replays(held)
+    if kept and not (leaving and _holds_more(saved, path)):
         _cleared(*new)
         why = said.split(", so")[0]
         raise OSError(

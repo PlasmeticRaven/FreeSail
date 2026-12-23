@@ -1062,6 +1062,10 @@ class Driver(FaultKeeper):
         if self._thread is not None:
             self._thread.join(timeout=2.0)
             self._thread, self._thread_ended = None, False
+        from freesail.agents.harness import save_owed
+
+        with self.lock:
+            save_owed(self.world, last=True)  # a leaving's save, tried once more
 
     # -- a new game in place (package 59: the harbour) ---------------------------------
 
@@ -1086,7 +1090,9 @@ class Driver(FaultKeeper):
             if old_needs is not None:
                 old_needs.unlisten(self._on_need)
             from freesail.agents import director as director_mod
+            from freesail.agents import harness as harness_mod
 
+            harness_mod.save_owed(old, last=True)  # a leaving's save, tried once more
             director_mod.unlisten(old, self._on_channel)
             director_mod.listen(world, self._on_channel)
             self.world = world

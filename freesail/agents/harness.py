@@ -148,6 +148,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import re
+import sys
 import time
 import weakref
 from collections.abc import Callable
@@ -5289,7 +5290,22 @@ class Harness:
         and "the game is saved" was said when nothing was written; the agent API's desk
         gives the World its saves, `remote.Desk.mark`, kept beside the World in
         `DEFAULT_SAVERS` and never on it, so that a checkpoint holds no desk); a World with
-        neither is saved in memory only, as a test's is."""
+        neither is saved in memory only, as a test's is.
+
+        A save that cannot be written is not raised at the model, which has left whatever comes
+        of it (carried fault 297: its `opt_out` was answered by an error). Whoever runs the game
+        is told, and the save is owed, and tried again (`save_owed`)."""
+        from freesail.world.hulls import world_of
+
+        try:
+            self._save_by_the_saver(reason)
+        except OSError as e:
+            self.last_save = None
+            owed = SaveOwed(weakref.ref(self), reason, time.monotonic() + SAVE_AGAIN_S, [])
+            SAVES_OWED[world_of(self.world)] = owed
+            owed.tell(e, NOT_SAVED_WORDS)
+
+    def _save_by_the_saver(self, reason: str) -> None:
         if self.save_fn is not None:
             self.last_save = self.save_fn(self.world, reason)
             return
@@ -5713,6 +5729,63 @@ def leavings_on(h: Harness) -> list[Leaving]:
 DEFAULT_SAVERS: weakref.WeakKeyDictionary[Any, Callable[[Any, str], str]] = (
     weakref.WeakKeyDictionary()
 )
+
+# A leaving's save that could not be written (carried fault 297), by its World as the savers
+# are: one is enough, since any save of the game after it has every leaving there has been.
+SAVE_AGAIN_S = 10.0  # real seconds between two tries (JUDGEMENT)
+# To whoever runs the game, on the window the door writes to.
+NOT_SAVED_WORDS = (
+    "FreeSail: the game could not be saved ({reason}): {why}. The leaving is kept in the game as "
+    "it runs, and the save is tried again until it is written."
+)
+NEVER_SAVED_WORDS = (
+    "FreeSail: the game ends, and could not be saved ({reason}): {why}. That leaving is in no save."
+)
+
+
+@dataclass
+class SaveOwed:
+    """A leaving's save to be tried again: whose leaving, why it saves, the real time of the next
+    try, and what whoever runs the game has been told of it, each thing once."""
+
+    harness: weakref.ref[Any]
+    reason: str
+    due: float
+    told: list[str]
+
+    def tell(self, e: OSError, words: str) -> None:
+        said = words.format(reason=self.reason, why=str(e.strerror or e))
+        if said not in self.told:
+            self.told.append(said)
+            say = getattr(e, "say", None)
+            if say is None:  # a saver that has nobody to tell
+                print(said, file=sys.stderr)
+            else:
+                say(said)
+
+
+SAVES_OWED: weakref.WeakKeyDictionary[Any, SaveOwed] = weakref.WeakKeyDictionary()
+
+
+def save_owed(world: Any, now: float | None = None, last: bool = False) -> None:
+    """The save owed for a leaving, tried again where it is due (the drivers' clocks call this
+    each period, running or not), and once more at the game's end (`last`). Any save of the game
+    that is written meanwhile has the leaving, and pays it."""
+    owed = SAVES_OWED.get(world)
+    if owed is None:
+        return
+    now = time.monotonic() if now is None else now
+    h = owed.harness()
+    if h is None or not (last or now >= owed.due):
+        return
+    owed.due = now + SAVE_AGAIN_S
+    try:
+        h._save_by_the_saver(owed.reason)
+    except OSError as e:
+        owed.tell(e, NEVER_SAVED_WORDS if last else NOT_SAVED_WORDS)
+        if not last:
+            return
+    SAVES_OWED.pop(world, None)
 
 
 def _every_station(world: Any) -> list[tuple[str, Any]]:

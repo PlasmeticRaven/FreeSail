@@ -209,7 +209,12 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
         from freesail.world.hulls import at_rest
 
         with at_rest(w) as game:  # the game's file and log, and not one ship's
-            p, alone = replay_mod.save_and_say(game, agent_save_path(game))
+            try:
+                p, alone = replay_mod.save_and_say(game, agent_save_path(game), leaving=True)
+            except OSError as e:
+                raise replay_mod.NotSaved(
+                    e, lambda said: print(said, file=out or sys.stderr, flush=True)
+                ) from e
             digest = game.log.digest()[:16]
         if out is not None:
             # the digest, so a replay of the file can be checked against it (`replay`)
@@ -332,11 +337,13 @@ def give_director_brief(world: World, words: str, source: str) -> list[str]:
 
 def check_agents_unattended(world: World) -> None:
     """The driver's half of the unattended bound (spec M4 §11): ten real minutes of a
-    pause with no answer stands the agent down. Called from the drivers' clock loops."""
-    from freesail.agents.harness import all_agents
+    pause with no answer stands the agent down. Called from the drivers' clock loops. And a
+    leaving's save that could not be written is tried again (`harness.save_owed`)."""
+    from freesail.agents.harness import all_agents, save_owed
 
     for _name, agent, _w in all_agents(world):
         agent.check_unattended()
+    save_owed(world)
 
 
 # The pace rule (spec M6 §12; decision 39, ruling 2; package 41). The owner's testing
@@ -1128,6 +1135,10 @@ class Console(FaultKeeper):
     def close(self) -> None:
         """The console's own leaving: the painter's browser stopped with it (the lead's nudge
         258: `--agents-port` made a painter the console never closed)."""
+        from freesail.agents.harness import save_owed
+
+        with self.lock:
+            save_owed(self.world, last=True)  # a leaving's save, tried once more
         if self.painter is not None:
             self.painter.close()
             self.painter = None
