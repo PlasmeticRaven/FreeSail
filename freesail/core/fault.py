@@ -1,0 +1,397 @@
+"""The clock stopped by a fault (carried fault 205; package 135, step 9).
+
+A tick is one second of the game worked through from the weather to the stations, and it is
+whole or it is nothing: a world whose tick raised has had its wind and not its water, its ship
+and not her neighbours. Before this the exception went up through the driver's clock, which
+died of it without a word: the page stood, the buttons did nothing, and a save written then
+had a checkpoint of the half-done second beside it, which a load took up and sailed on from.
+
+**The World holds itself** (`stopped`, called by `World.tick`), whoever ran the tick: the
+browser's clock, the console's, a terminal's, a tool's. It keeps the fault (`World.fault`, a
+`Fault`), and from then on it ticks no more (`ClockStopped`) and takes no order
+(`refused`). The broken second is **taken out of the record**: the clock goes back to the last
+whole second, and what the broken one had written goes from the logs, the journal, the inputs,
+the world orders, the stations' acts, transcripts and journals, so that a save of the stopped
+game loads, and runs, as the game of the second before; but for one in which a ship with a
+station held aboard her was sunk or done with, whose stations' replies are gone with her: its
+replay parts from the game, and the loader says so (carried fault 249). What a station does
+after (it may always leave) is of that second too, and is kept. The world's own state is what
+the broken second left, and no checkpoint is made of it (`replay.write_checkpoint`).
+
+Two things of the broken second do reach the disk, and are left there:
+
+- **A few figures in the save of the stopped game** (`OF_THE_BROKEN_SECOND`), written for
+  whoever reads the file. A load makes them again from the record; the one it takes from the
+  file is the count of a Python order whose own file is not there (`standing.restore_absent`),
+  which it lists and does not run.
+- **A save written inside the second before it broke**, by a station that left in it
+  (`Harness._save`): it ends at the broken second, and stays where it was written (carried
+  fault 236). Nothing is promised here of how it loads.
+
+**The drivers say it** (`ui.server.Driver`, `ui.console.Console`, `agents.repl`): to the player
+(`player_words`), to every station (`tell_stations`, `station_words`), and to whoever mends the
+game, in a file beside the saves (`written`) with the second, the build and the whole of the
+error. A driver whose own round raised between two seconds (a snapshot, a station's welfare
+check) holds its clock by the same road with the world whole (`between`), and may run on. An
+exit, which no driver may stop, ends the clock's thread: it is said by the same road first, and
+a game run after it in the same server has a thread of its own.
+
+**A load whose replay meets a fault** (`replay.ReplayStopped`) says which second, and the line
+that takes the game up before it (`load_stopped`): at the start with `--load`, at the console's
+`replay`, in the harbour and at the terminal's door. The game in hand is kept.
+"""
+
+from __future__ import annotations
+
+import sys
+import traceback
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any
+
+from freesail import units
+
+__all__ = [
+    "ClockStopped",
+    "Fault",
+    "HELD_KIND",
+    "OF_THE_BROKEN_SECOND",
+    "between",
+    "error_words",
+    "fault_of",
+    "load_stopped",
+    "player_words",
+    "refused",
+    "saved_words",
+    "station_words",
+    "stopped",
+    "tell_stations",
+    "written",
+]
+
+# The kind of the line that answers an order given to a stopped game: the asker's alone and
+# never the log's (`core.world.UNLOGGED_KINDS`).
+HELD_KIND = "clock.stopped"
+
+# What a save of a stopped game still holds of the broken second, by the save's own names, of
+# whichever hull (`tests/test_clock_fault.py` holds the list to what a save has):
+OF_THE_BROKEN_SECOND = (
+    # her book as it stood when the second broke: an order's `fired` and `last_fired_tick`, and
+    # the orders themselves where a book was read or put by in it
+    "standing_orders",
+    "agents[].last_sample_tick",  # where a station sampled in it
+    "director.budget",  # where the director did: its samples and acts of the day
+    # where a station was let go in it, by its own answer there or by the game (its ship struck
+    # or taken, its person killed), whichever door holds it: a load has it at its station again
+    "agents[].state",
+    "agents[].state_words",
+    "stations",  # and where a station was bound or unbound in it, as when a ship strikes
+    "agents[].deck",  # where the deck passed in it, as at the change of the watch
+    # where a ship was sunk or done with in it: her part of the save is gone with her
+    "hulls",  # with a station held aboard her, or held once
+    "hull_logs",  # with none
+)
+
+
+@dataclass(frozen=True)
+class Fault:
+    """What stopped the clock. `kept` is the last whole tick, where the record ends; `tick`
+    the one that failed, the same where the world is whole (`part_way` false: a driver's own
+    fault between two ticks). `hulls` are the ids of the hulls there were before the broken
+    tick, and `lines` what it had written in the logs, taken out of them; `asks`, whether a save
+    of the stopped game loads only by a replay asked for (an older build's game)."""
+
+    tick: int
+    kept: int
+    when: str  # the ship's time of the last whole tick, with its day
+    error: str
+    trace: str
+    part_way: bool = True
+    hulls: tuple[str, ...] = ()
+    lines: tuple[str, ...] = ()
+    asks: bool = False
+
+
+def error_words(fault: Fault) -> str:
+    """The error whole, for a window or a file: with the shape of any key its message held taken
+    out of it, as of all the doors write (`agents.api.scrub`)."""
+    from freesail.agents.api import scrub
+
+    return scrub(fault.trace, "")
+
+
+class ClockStopped(RuntimeError):
+    """A tick asked of a world whose clock is stopped by a fault."""
+
+
+def fault_of(handle: Any) -> Fault | None:
+    """The fault the game's clock is stopped by, of a World or any hull of hers; None for a
+    game whose last tick was whole."""
+    from freesail.world.hulls import world_of
+
+    return getattr(world_of(handle), "__dict__", {}).get("fault")
+
+
+def _when(world: Any) -> str:
+    t = world.clock.ship_time
+    return f"{units.time_stamp(t)}, {t.day} {t.strftime('%B')} {t.year}"
+
+
+def _of(error: BaseException) -> tuple[str, str]:
+    """An error in a line, and whole."""
+    said = " ".join(str(error).split())
+    head = f"{type(error).__name__}: {said}" if said else type(error).__name__
+    return head, "".join(traceback.format_exception(type(error), error, error.__traceback__))
+
+
+# ---------------------------------------------------------------------------
+# The World's half
+# ---------------------------------------------------------------------------
+
+
+def stopped(world: Any, error: BaseException, kept: int, hulls: tuple[str, ...]) -> Fault:
+    """The World's tick raised: the clock stopped, and the broken second out of the record.
+    `kept` is the tick the clock stood at before it and `hulls` the ids of the hulls then. The
+    fault is on the World before anything else is done, so that it ticks no more whatever
+    comes of the rest."""
+    head, trace = _of(error)
+    tick = world.clock.tick
+    world.__dict__["fault"] = Fault(tick, kept, "", head, trace, hulls=hulls)
+    world.clock.tick = kept
+    lines: list[str] = []
+    try:
+        for hull in list((world.__dict__.get("hulls") or {}).values()):
+            lines += [e.line() for e in _hull_struck(hull, kept)]
+        _record_struck(world, kept)
+    except Exception as again:  # noqa: BLE001  (the first error is the one to be told)
+        trace += f"\nand the second could not be taken out of the record:\n{_of(again)[1]}"
+    fault = replace(
+        world.__dict__["fault"],
+        when=_when(world),
+        trace=trace,
+        lines=tuple(lines),
+        asks=_asks(world),
+    )
+    world.__dict__["fault"] = fault
+    return fault
+
+
+def _asks(world: Any) -> bool:
+    """Whether this build would replay the game's save only when asked, as its loader judges it:
+    never so of a game no other build had a part in."""
+    from freesail.core import replay
+
+    try:
+        if all(replay.same_build(b) for b in world.played_under or ()):
+            return False
+        return not replay.replays_unasked(world.save())
+    except Exception:  # noqa: BLE001  (a world too far gone to tell: the save says it, if there is one)
+        return False
+
+
+def _hull_struck(hull: Any, kept: int) -> list[Any]:
+    """What the broken second wrote in one hull's log, her stations' transcripts and their
+    journals, taken out; the log's lines handed back."""
+    own = getattr(hull, "__dict__", {})
+    for h in list((own.get("agents") or {}).values()):
+        # the journal it writes in, which is in no list where another has its station since
+        journal = getattr(h, "journal", None)
+        if journal is not None:
+            journal.entries[:] = [e for e in journal.entries if e.tick <= kept]
+        transcript = getattr(h, "transcript", None)
+        if transcript is None:
+            continue
+        transcript[:] = [e for e in transcript if int(e.get("tick") or 0) <= kept]
+        seqs = getattr(h, "_door_seqs", None)
+        if seqs:
+            # each act from outside the loop has its number beside the transcript (package 138)
+            del seqs[sum(1 for e in transcript if "door" in e) :]
+        # its state as it is now has been journaled as far as the record goes: what a save
+        # finds changed is what the station does after this (`acts.saved`)
+        if getattr(h, "_acts_last", None) is not None:
+            from freesail.core import acts
+
+            h._acts_last = acts.state_of(h)
+    for journal in list((own.get("agent_journals") or {}).values()):
+        journal.entries[:] = [e for e in journal.entries if e.tick <= kept]
+    log = own.get("log")
+    return log.strike_after(kept) if log is not None else []
+
+
+def _record_struck(world: Any, kept: int) -> None:
+    """What the broken second wrote in the game's one record, taken out."""
+    world.journal[:] = [e for e in world.journal if int(e[0]) <= kept]
+    for name in ("inputs", "world_orders", "station_acts"):
+        entries = getattr(world, name, None)
+        if entries:
+            entries[:] = [e for e in entries if int(e.get("tick") or 0) <= kept]
+    for journal in list((getattr(world, "person_journals", None) or {}).values()):
+        journal.entries[:] = [e for e in journal.entries if e.tick <= kept]
+
+
+def refused(world: Any, text: str, actor: str) -> Any:
+    """The answer to an order given to a stopped game: the asker's alone, and in no record."""
+    from freesail.core.events import Event, Severity
+
+    fault = fault_of(world)
+    assert fault is not None
+    return Event(
+        tick=world.clock.tick,
+        ship_time=world.clock.ship_time,
+        severity=Severity.ROUTINE,
+        kind=HELD_KIND,
+        text=player_words(fault),
+        actor=actor,
+        data={"order": text, "result": "refused"},
+    )
+
+
+# ---------------------------------------------------------------------------
+# The drivers' half
+# ---------------------------------------------------------------------------
+
+
+def between(world: Any, error: BaseException) -> Fault:
+    """A driver's own round raised between two ticks: the world is whole."""
+    head, trace = _of(error)
+    tick = world.clock.tick
+    return Fault(tick, tick, _when(world), head, trace, part_way=False)
+
+
+def player_words(fault: Fault, where: str = "") -> str:
+    """What the player is told, at the page and at the prompt; `where` the fault is written."""
+    noted = f" What went wrong is written in {where}." if where else ""
+    if not fault.part_way:
+        return (
+            "The clock is held, by a fault in the game and nothing you did, between two "
+            f"seconds at {fault.when}. The game is whole, and 'go' runs it on.{noted}"
+        )
+    keeps = (
+        # over its older save it is refused (`replay.save_and_say`), having no checkpoint
+        "'save NAME', under a new name, keeps the game as it stood before it, and the save "
+        "loads only by a replay you ask for."
+        if fault.asks
+        else "'save NAME' keeps the game as it stood before it, and the save loads as any other."
+    )
+    return (
+        "The clock is stopped, by a fault in the game and nothing you did: the second after "
+        f"{fault.when} could not be finished, and the game cannot go on from it. That second "
+        f"is out of the record, and no order is taken. {keeps}{noted}"
+    )
+
+
+def saved_words(world: Any) -> str:
+    """What the answer to a save adds in a stopped game, after a space; "" in any other."""
+    if fault_of(world) is None:
+        return ""
+    return (
+        " It is the game as it stood at the last whole second, before the one a fault in the "
+        "game stopped."
+    )
+
+
+def station_words(fault: Fault) -> str:
+    """What each station is told, and what every reply of its but a leaving is answered."""
+    return (
+        "The clock is stopped, by a fault in the game and nothing you or anybody aboard did: "
+        f"the second after {fault.when} could not be finished, and the game cannot go on from "
+        "it. No turn will open here, nothing you send is run, and nothing is asked of you. "
+        "Everything to that second is kept, your journal and your words with it. You may "
+        "leave as ever, and at once: by stand_down, by opt_out, or by the token."
+    )
+
+
+def tell_stations(world: Any) -> None:
+    """The words put before every station of the game, on every hull: a turn of the game's own
+    in its conversation, which a door's open wait brings it at once (`remote.Desk.turns`)."""
+    from freesail.agents.harness import harnesses_of
+
+    fault = fault_of(world)
+    if fault is None:
+        return
+    for _hull, h in harnesses_of(world):
+        if not h.agent.released:
+            h.tell_stopped(station_words(fault))
+
+
+def written(world: Any, fault: Fault, folder: str | Path, loading: str = "") -> Path | None:
+    """The fault in a file for whoever mends the game: the second, the build, what the second
+    had written, the error whole; `loading`, the save whose replay met it, in a file of its own
+    beside the play's. None where the file cannot be written (the caller says the error on its
+    own window)."""
+    try:
+        folder = Path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+        met = "-loading" if loading else ""
+        path = folder / f"freesail-fault-seed{world.seed}-tick{fault.tick}{met}.txt"
+        path.write_text(_page(world, fault, loading), encoding="utf-8", newline="\n")
+        return path
+    except Exception:  # noqa: BLE001  (a full disk, a folder not to be written in, a world too far gone)
+        return None
+
+
+def _from_here(path: Path) -> str:
+    """A path as the player types it: from the folder the game runs in where it lies there."""
+    path = path.resolve()
+    here = Path.cwd().resolve()
+    return path.relative_to(here).as_posix() if path.is_relative_to(here) else str(path)
+
+
+def load_stopped(world: Any, save: str | Path, anyway: bool = False) -> list[str]:
+    """What a door says, a line each, of a save whose replay met a fault, `world` as far as it
+    came: which second; where the fault is written, beside the save (on the error stream where
+    it cannot be); and last the line that takes the game up before it (`anyway`, asked for with
+    `--replay-anyway`, and to be asked for so again)."""
+    fault = fault_of(world)
+    assert fault is not None
+    save = Path(save)
+    path = written(world, fault, save.parent, loading=save.name)
+    if path is None:
+        print(error_words(fault), file=sys.stderr, flush=True)
+    line = f'py -m freesail --load "{_from_here(save)}" --until {fault.kept}'
+    return [
+        f"{save.name} could not be loaded: a fault in the game, and nothing you did, stops its "
+        f"replay at tick {fault.tick}, the second after {fault.when}.",
+        *([f"What went wrong is written in {_from_here(path)}."] if path is not None else []),
+        f"Load it with --until {fault.kept} to take the game up at the last whole second before "
+        "that, and sail her another way from there. At the command line: "
+        f"{line}{' --replay-anyway' if anyway else ''}",
+    ]
+
+
+def _page(world: Any, fault: Fault, loading: str = "") -> str:
+    """The fault's file, with the shape of any key an error's message held taken out of it, as
+    of all the doors write (`agents.api.scrub`)."""
+    from freesail.agents.api import scrub
+    from freesail.core.world import build_stamp, build_words, system_stamp
+
+    system = system_stamp()
+    second = (
+        f"Tick {fault.tick} could not be finished. The last whole tick is {fault.kept}, "
+        f"{fault.when}, where the game's record now ends."
+        if fault.part_way
+        else f"The driver failed between two ticks, at tick {fault.tick}, {fault.when}. The "
+        "game is whole."
+    )
+    out = [
+        "FreeSail: the clock stopped by a fault.",
+        "Look this over before you send it on: it has the error's own words, and the names of "
+        "folders on your machine.",
+        "",
+        second,
+        f"Seed {world.seed}; {getattr(world.scenario, 'name', '') or 'no scenario'}; "
+        f"{len(world.inputs)} inputs.",
+        f"Build {build_words(build_stamp())}; {system['kind']}, Python {system['python']}.",
+        "",
+    ]
+    if fault.part_way:
+        out += [
+            f"To meet it again: load {loading}, whose replay met it."
+            if loading
+            else "To meet it again: save the game, load the save, and run the clock on one tick.",
+            "",
+            "What the tick had written before it failed (taken out of the record):",
+            *(f"  {ln}" for ln in fault.lines or ("nothing",)),
+            "",
+        ]
+    return scrub("\n".join([*out, fault.trace.rstrip(), ""]), "")

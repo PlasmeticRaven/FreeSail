@@ -870,3 +870,16 @@ The model was asked what was unclear; the lead ruled each point. Three are taken
 **Changed copies,** each in a scratch tree, each caught. Of the reader's findings, five: the desk's road unmended; a reason not words dropped; the name not said; a null reason written as a word; another name's words taken over a reason given. Of the trial's, five: `stand_by`'s words sent whole; the weather's words lost from what is sent; the list lost from what is sent; the stand-by's sentence still ahead when the turn is open; a stop told with the program's code.
 
 **What ran on this commit's tree** (Python 3.11, a tree of its own). `ruff check .` and `ruff format --check .` clean. The fast tier over the nineteen files: 832 cases, none failed, the trunk's one expected failure. The slow tier over the same reach: 90 cases and, of the known truths, 17; none failed. **What did not run:** the whole suite here (the cloud's check runs it, on both systems); anything on a real program or a real model, by me. The cloud's check on 64356088, the commit before this one, was green on all six jobs (run 51131991197).
+
+### A correction to the above, and the figure from its source (the lead's note of 22 December 2026, 20:28 UTC; a documents-only commit after cfb04469)
+
+What this section says above of the length of the cut was from my memory and is partly untrue. The lead had the program's documentation read (code.claude.com/docs/en/mcp, the section "Tool search for MCP server authors", as read on 22 December 2026): "Claude Code cuts a tool description or server instructions that run past these default limits, and Claude sees only the text before the cut."
+
+- Tool descriptions and server instructions loaded at the start are cut at 4,096 characters; tool descriptions loaded through tool search at 16,384. Counted in characters.
+- Before the program's version 2.1.296 the shorter limit was 2,048 characters, and before 2.1.295 it applied to every tool description.
+- The owner's program reported 2.1.355, so the cut the model met was at 4,096, not 2,048. Both lengths fall inside `stand_by`'s list of events, so the fact I offered as agreeing with 2,048 proved nothing between them.
+- The program has a switch of its own that changes both limits. The door does not set it: it asks nothing of the program that it need not.
+- Whether an argument's words in a tool's schema are cut is not documented. That stays unknown, and the second road stays: the library's topic `tools`, and the answer to a stand-by for a word that is no event.
+
+The bridge's bound and the test's stay at 2,048 by the lead's word, the older and stricter figure, so that a player on an older program is served too. **A comment in the code is not yet true to this:** the comment above `DESCRIPTION_AT_MOST` in `freesail/agents/mcp_server.py` says 2,048 is the length the documentation gives; it is the older of two. It is words in a comment and no behaviour, and is left for the next commit that touches code.
+

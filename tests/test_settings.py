@@ -10,9 +10,11 @@ The model names here are placeholders; the credential store is the tests' own.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path, PureWindowsPath
 
 import pytest
+import yaml
 
 from freesail import settings as S
 
@@ -212,6 +214,344 @@ def test_the_entries_go_into_the_clients_file_beside_its_other_servers(tmp_path)
         S.write_desktop_config(path, entries)
     with pytest.raises(S.SettingsError, match="inside the game's folder"):
         S.write_desktop_config(ROOT / "claude_desktop_config.json", entries)
+
+
+# ---------------------------------------------------------------------------
+# The view's parts (package 135, step 3b; the lead's nudges 205 and 208)
+# ---------------------------------------------------------------------------
+
+
+def test_the_views_table_has_every_part_on_and_the_flat_light_by_default():
+    """Every part the new view draws is on by default, as the owner played the pilot, and the
+    hull's light is the pilot's flat one (nudge 205); the table names every part, built or not."""
+    view = S.check_settings({})["view"]
+    assert {k for k in view if k != "hull_light"} == set(S.VIEW_PARTS)
+    assert all(view[part] is True for part in S.VIEW_PARTS)
+    assert view["hull_light"] == "flat"
+    assert S.view_table({}) == {"parts": dict.fromkeys(S.VIEW_PARTS, True), "hull_light": "flat"}
+
+
+def test_a_settings_file_without_the_views_table_reads_as_every_part_on(tmp_path):
+    """A file written before the table, or with no `view` in it, reads as every part on."""
+    path = tmp_path / "settings.yaml"
+    path.write_text("game:\n  pace: rule\n", encoding="utf-8")
+    s = S.load_settings(path)
+    assert S.view_table(s) == {"parts": dict.fromkeys(S.VIEW_PARTS, True), "hull_light": "flat"}
+
+
+def test_a_part_and_the_hulls_light_are_kept_and_read_back(tmp_path):
+    """A part set off and the smooth light are kept in the file and read back; the other parts
+    stay on."""
+    path = tmp_path / "settings.yaml"
+    S.save_settings({"view": {"shadows": False, "coast": False, "hull_light": "smooth"}}, path)
+    table = S.view_table(S.load_settings(path))
+    assert table["hull_light"] == "smooth"
+    assert [p for p, on in table["parts"].items() if not on] == ["shadows", "coast"]
+
+
+@pytest.mark.parametrize(
+    ("view", "words"),
+    [
+        ({"light": "no"}, "The view's light is on or off (true or false)."),
+        ({"sky": True}, "The view has no part sky"),
+        ({"hull_light": "bright"}, "The hull's light is flat or smooth, not 'bright'."),
+    ],
+)
+def test_a_part_that_is_not_on_or_off_or_not_the_views_is_refused_in_words(tmp_path, view, words):
+    """A part's setting is true or false, the hull's light one of its two words, and a name
+    that is no part of the view is refused; nothing is written."""
+    path = tmp_path / "settings.yaml"
+    with pytest.raises(S.SettingsError) as refused:
+        S.save_settings({"view": view}, path)
+    assert words in str(refused.value)
+    assert not path.exists()
+
+
+MINE = {
+    "game": {"compression": 6.0},
+    "server": {"port": 8123},
+    "view": {"shadows": False, "hull_light": "smooth"},
+}
+# what a later build may have kept beside them: a section, a part of the view, a door and a field
+LATER = {
+    "weather": {"rain": True, "gusts": [1, 2.5, "a squall"], "until": None},
+    "view": {"rain": True, "rigging": False},
+    "doors": {"telegraph": {"model": "", "arms": 2}},
+    "game": {"crewed": {"boats": 3}},
+}
+
+
+def _kept_by_a_later_build(path):
+    """A settings file with `MINE` in it and `LATER` beside, as a later build would write it, and
+    what this build makes of `MINE` alone."""
+    S.save_settings(MINE, path)
+    mine = S.load_settings(path)
+    path.write_text(yaml.safe_dump(S._merge(mine, LATER), sort_keys=False), encoding="utf-8")
+    return mine
+
+
+def test_what_a_later_build_kept_costs_the_player_that_alone(tmp_path):
+    """A file kept by a build with a section, a part of the view, a door or a field this one has
+    not: each is passed over and named in words, and every other setting of the file is read as it
+    was kept (the lead's nudge 334 and carried fault 234: the whole file was refused, and the
+    harbour came up on its defaults). Given to be kept, a section, a part or a door is still
+    refused; and any other mistake in the file is still refused whole."""
+    path = tmp_path / "settings.yaml"
+    mine = _kept_by_a_later_build(path)
+    said: list[str] = []
+    assert S.load_settings(path, said) == mine == S.load_settings(path)
+    assert said == [
+        "This build does not know game.crewed.boats, doors.telegraph, view.rain, view.rigging, "
+        "weather, which the settings file names: passed over here, and left in the file as found "
+        "when the settings are kept."
+    ]
+    assert mine["game"]["compression"] == 6.0 and mine["server"]["port"] == 8123
+    assert mine["view"]["shadows"] is False and mine["view"]["hull_light"] == "smooth"
+    for more, words in (
+        ({"view": LATER["view"]}, "The view has no part rain, rigging"),
+        ({"weather": LATER["weather"]}, "The settings have no section weather"),
+        ({"doors": LATER["doors"]}, "There is no door 'telegraph'"),
+    ):
+        with pytest.raises(S.SettingsError, match=words):
+            S.check_settings(more)
+    later = path.read_text(encoding="utf-8")
+    path.write_text(later.replace("shadows: false", "shadows: 3"), encoding="utf-8")
+    with pytest.raises(S.SettingsError, match="The view's shadows is on or off"):
+        S.load_settings(path)
+
+
+def test_what_this_build_does_not_know_is_in_the_file_after_a_keep(tmp_path):
+    """The settings kept over a file holding what this build does not know: each is written back
+    as it was found, beside what was changed, and is there again after a second keep (carried
+    fault 234: the section was dropped, and the later build that made it lost its choices)."""
+    path = tmp_path / "settings.yaml"
+    mine = _kept_by_a_later_build(path)
+    for compression in (2.0, 3.0):
+        changed = S._merge(mine, {"game": {"compression": compression}})
+        assert S.save_settings(changed, path) == path
+        assert S.load_settings(path) == changed
+        found = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert found == S._merge(changed, LATER)
+        assert found["weather"] == LATER["weather"]
+        assert found["view"]["rain"] is True and found["doors"]["telegraph"]["arms"] == 2
+    assert list(tmp_path.iterdir()) == [path]  # and no copy was wanted
+
+
+def test_what_a_model_holds_that_this_build_does_not_know_is_kept_with_her(tmp_path):
+    """The API door's models are a list, and a field in one that this build does not know was read
+    without a word and lost at the next keep. It is named, and goes back to the model it was
+    found in, wherever she now stands in the list, however she is written there (the harbour's
+    page keeps a name alone, or a name and a dialect), and goes out with her."""
+    path = tmp_path / "settings.yaml"
+    models = ["alone", {"name": "far", "reach": 3}, {"name": "near", "dialect": "openrouter"}]
+    models += [{"name": "gone", "arms": 2}]
+    held = {"doors": {"api": {"models": models}}}
+    path.write_text(yaml.safe_dump(held), encoding="utf-8")
+    said: list[str] = []
+    settings = S.load_settings(path, said)
+    assert settings["doors"]["api"]["models"] == models
+    assert said and "does not know doors.api.models.arms, doors.api.models.reach," in said[0]
+    for now, kept in (
+        (["near", "alone", "far"], ["near", "alone", {"reach": 3, "name": "far"}]),
+        (
+            [{"name": "far", "dialect": "openrouter"}],
+            [{"reach": 3, "name": "far", "dialect": "openrouter"}],
+        ),
+    ):
+        settings["doors"]["api"]["models"] = now
+        S.save_settings(settings, path)
+        found = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert found["doors"]["api"]["models"] == kept
+
+
+def test_what_this_build_does_not_know_may_hold_no_key_either(tmp_path):
+    """A key in a section this build does not know is a key: the file is refused as ever, never
+    passed over with it nor written back (truth 7b-110)."""
+    path = tmp_path / "settings.yaml"
+    for held in ({"token": "x"}, {"word": "sk-" + "a1B2" * 6}):
+        path.write_text(yaml.safe_dump({"weather": held}), encoding="utf-8")
+        with pytest.raises(S.SettingsError, match="the settings hold no key|hold no key"):
+            S.load_settings(path)
+        with pytest.raises(S.SettingsNotRead):
+            S.save_settings(MINE, path)
+
+
+# a made-up string with a key's shape, which is nobody's
+A_KEY = "sk-" + "a1B2" * 6
+# a file with it in the wrong place, and where the words say it is
+MISPLACED = {
+    "a value": (f"doors: {{api: {{model: {A_KEY}}}}}\n", "'doors.api.model' has the shape"),
+    "a value in a list": (
+        f"doors: {{api: {{models: [{{name: {A_KEY}}}]}}}}\n",
+        "'doors.api.models[0].name' has",
+    ),
+    "a section's name": (f"{A_KEY}: 1\n", "The name of a section has the shape of a key"),
+    "a section's name, a table": (f"{A_KEY}: {{pace: rule}}\n", "The name of a section has"),
+    "a field's name": (
+        f"view: {{{A_KEY}: true}}\n",
+        "The name of a field of 'view' has the shape",
+    ),
+    "a field's name, deeper": (
+        f"doors: {{api: {{{A_KEY}: 1}}}}\n",
+        "The name of a field of 'doors.api' has",
+    ),
+    "a field's name, in a list": (
+        f"doors: {{api: {{models: [{{name: far, {A_KEY}: 1}}]}}}}\n",
+        "The name of a field of 'doors.api.models[0]' has",
+    ),
+    "a door's name": (f"doors: {{{A_KEY}: {{}}}}\n", "The name of a field of 'doors' has"),
+    "a line that is no YAML": (f"game: {{}}\n  {A_KEY}: : 1\n", "is no YAML at line 2, column"),
+    "a word that stands alone": (f"game: {{}}\n{A_KEY}\n", "is no YAML at line "),
+    "a mark of YAML's own": (f"game: {{}}\nview: *{A_KEY}\n", "is no YAML at line 2, column 7"),
+    "a tag of YAML's own": (f"game: !{A_KEY} 1\n", "is no YAML at line 1, column 7"),
+}
+
+
+@pytest.mark.parametrize("case", MISPLACED)
+def test_a_key_in_the_wrong_part_of_the_file_is_told_by_its_place_alone(tmp_path, caplog, case):
+    """A key's shape is looked for in the names of sections and fields too, and a file that is no
+    YAML is told by its line and its column: at the reading, at the refusal of a keep over it, and
+    after a keep on the player's word, the words say where it is and never what (the parser's
+    words quote the line, and a section this build does not know was named whole)."""
+    text, words = MISPLACED[case]
+    path = tmp_path / "settings.yaml"
+    path.write_text(text, encoding="utf-8")
+    passed_over: list[str] = []
+    with pytest.raises(S.SettingsError) as read:
+        S.load_settings(path, passed_over)
+    assert words in str(read.value), str(read.value)
+    with pytest.raises(S.SettingsNotRead) as refused:
+        S.save_settings(MINE, path)
+    assert words in str(refused.value)
+    said: list[str] = []
+    S.save_settings(MINE, path, True, said)
+    everything = [str(read.value), str(refused.value), *passed_over, *said, caplog.text]
+    everything += [path.read_text(encoding="utf-8")]
+    assert not [w for w in everything if A_KEY[3:] in w or "a1B2a1B2" in w]
+
+
+def test_the_copy_of_a_file_refused_for_a_key_is_said_to_hold_it(tmp_path, monkeypatch):
+    """The old file is copied as it was, its key with it: both answers say so, and what to do.
+    Said of no file refused for another reason. The credential store's own key is one as well,
+    whatever its shape, in a value or a name of a section this build does not know."""
+    path = tmp_path / "settings.yaml"
+    monkeypatch.setattr(S, "stored_keys", lambda: ["the-store's-own"])
+    held = [text for text, words in MISPLACED.values() if "no YAML" not in words]
+    held += ["game: {token: x}\n", 'weather: {rain: "it is the-store\'s-own"}\n']
+    held += ['weather: {"the-store\'s-own": 1}\n']
+    more = "The copy holds that key too: take it out, or delete the copy."
+    for text, holds in [*((t, True) for t in held), ("game: {pace: tidal}\n", False)]:
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(S.SettingsNotRead) as refused:
+            S.save_settings(MINE, path)
+        assert str(refused.value).endswith(" " + more) is holds, text
+        said: list[str] = []
+        S.save_settings(MINE, path, True, said)
+        assert said[0].startswith("The file that was there is kept beside it: ")
+        assert said[1:] == ([more] if holds else []), text
+        assert "the-store's-own" not in "".join([str(refused.value), *said])
+
+
+REFUSED = {
+    "a pace of a later build's": (
+        "game:\n  pace: tidal\n  seat: master\nserver:\n  port: 9000\nweather: {rain: true}\n",
+        "The pace is one of",
+        "The file's own game.pace, game.seat, server.port, weather would be lost to the game.",
+    ),
+    "a section left empty": (
+        "view:\nserver:\n  port: 8000\n",
+        "'view' in",
+        "The file's own view, server.port would be",
+    ),
+    "a list": ("- one\n- two\n", "The settings are a mapping", "What it holds cannot be told."),
+    "no YAML": ("game: {pace: rule\n", "could not be read", "What it holds cannot be told."),
+    "no text": (b"\xff\xfe\x00g", "could not be read", "What it holds cannot be told."),
+    "a day that is none": (
+        "weather: {until: 2026-13-45}\n",
+        "could not be read (it is no YAML)",
+        "What it holds cannot be told.",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", REFUSED)
+def test_a_refused_file_is_never_written_over_in_silence(tmp_path, case):
+    """A settings file refused, for any reason, is left byte for byte as it was by a keep, and the
+    refusal says why and what of it would be lost. On the player's word it is kept over, and the
+    old file is beside it, whole, under the date and the hour; and a second in the same second
+    takes no other copy's name (carried fault 234: the harbour was up on its defaults, and "keep
+    the settings" wrote them over every choice the file held)."""
+    held, why, lost = REFUSED[case]
+    held = held if isinstance(held, bytes) else held.encode()
+    path = tmp_path / "settings.yaml"
+    for copies in (1, 2):
+        path.write_bytes(held)
+        with pytest.raises(S.SettingsNotRead) as refused:
+            S.save_settings(MINE, path)
+        words = str(refused.value)
+        assert words.startswith("Not kept: ") and why in words and lost in words, words
+        assert path.read_bytes() == held and len(list(tmp_path.iterdir())) == copies
+        said: list[str] = []
+        S.save_settings(MINE, path, True, said)
+        assert S.load_settings(path)["server"]["port"] == 8123
+        aside = [p for p in tmp_path.iterdir() if p != path]
+        assert len(aside) == copies and all(p.read_bytes() == held for p in aside)
+        assert re.fullmatch(r"settings-\d{4}-\d\d-\d\d-\d{6}(-2)?\.yaml", aside[-1].name)
+        assert len(said) == 1 and any(str(p) in said[0] for p in aside)
+
+
+def test_a_refused_file_that_cannot_be_copied_is_not_written_over(tmp_path, monkeypatch):
+    """The old file's copy first: where it cannot be made nothing is written, whatever the word."""
+    path = tmp_path / "settings.yaml"
+    path.write_text("game: {pace: tidal}\n", encoding="utf-8")
+
+    def full(*_a, **_k):
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(S.shutil, "copy2", full)
+    with pytest.raises(S.SettingsError, match="nothing was written over it"):
+        S.save_settings(MINE, path, True)
+    assert path.read_text(encoding="utf-8") == "game: {pace: tidal}\n"
+
+
+def _no_table(name: str, how: str) -> str:
+    return (
+        f"'{name}' in the settings is a table, each of its fields on a line of its own under it; "
+        f"it was {how}."
+    )
+
+
+NO_TABLES = [
+    *[(f"{section}:\n", _no_table(section, "left empty")) for section in S.DEFAULTS],
+    *[(f"doors:\n  {door}:\n", _no_table(f"doors.{door}", "left empty")) for door in S.DOORS],
+    ("game:\n  crewed:\n", _no_table("game.crewed", "left empty")),
+    ("game:\n  crewed: 5\n", _no_table("game.crewed", "given as '5'")),
+    ("view: true\n", _no_table("view", "given as true")),
+    ("view: off\n", _no_table("view", "given as false")),
+    ("view: [light]\n", _no_table("view", "given as a list")),
+    ("game: lockstep\n", _no_table("game", "given as 'lockstep'")),
+]
+
+
+@pytest.mark.parametrize(
+    ("text", "words"), NO_TABLES, ids=[" ".join(t.split()) for t, _ in NO_TABLES]
+)
+def test_a_section_left_empty_or_given_as_one_value_is_refused_in_words(tmp_path, text, words):
+    """Each section of the file, each door and the crewed budget is a table of its fields: one
+    left empty (`view:` with nothing under it), or given as a single value or a list, is
+    refused in words when the file is read, as every other mistake is, never raised as an
+    error of the code (the A2 reader's nudge 283: the harbour did not come up); and the same
+    given to be kept writes nothing."""
+    path = tmp_path / "settings.yaml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(S.SettingsError) as refused:
+        S.load_settings(path)
+    assert str(refused.value) == words
+    kept = tmp_path / "kept.yaml"
+    with pytest.raises(S.SettingsError) as refused:
+        S.save_settings(yaml.safe_load(text), kept)
+    assert str(refused.value) == words
+    assert not kept.exists()
 
 
 def test_a_settings_path_with_a_variable_the_terminal_did_not_fill_in_is_said_as_that(tmp_path):

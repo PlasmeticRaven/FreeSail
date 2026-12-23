@@ -65,7 +65,13 @@ def _channel_world(ship: str = FRIGATE, **kw):
         # the two the carried list names: said "W" and "SE" before, the first word of the point
         (9.75, 1.25, "W by S", 3),
         (6.25, 6.00, "SE by E", 3),
-        (9.00, 4.75, "N by E", 4),  # said "N"
+        # "N by E", 4 before package 147's step 4 raised GEBCO's fill about Falmouth town by three
+        # metres (once said "N"); the three metres she floats in lie a cable farther out now
+        # ("NNE", 5); package 147's step 2b-ii holds the town's hill and cuts the Penryn river by
+        # its sheet, and the water is a point farther round
+        (9.00, 4.75, "NE by N", 5),
+        (9.25, 5.50, "NNE", 5),  # half a mile west of it: "N by E", 5 at step 4
+        (9.25, 5.25, "N by E", 5),  # between the two, so that a point N by E is still tried
         (6.00, 6.00, "SE", 1),  # a point of one word, as it was
     ],
 )

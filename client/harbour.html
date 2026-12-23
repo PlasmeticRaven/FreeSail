@@ -420,6 +420,20 @@
         <label class="wide">Consent records <input data-set="places.consent_records" type="text" placeholder="the game's own (docs/agents/consent); read at the server's start"></label>
         <label class="wide">The desktop client's file <input data-set="places.desktop_config" type="text"></label>
       </fieldset>
+      <fieldset class="wide" id="st-view"><legend>The new view of the ship</legend>
+        <p class="note wide">Each part the new view draws, on or off (the view is behind its tester's key until it is made the default). A switch in the page's address wins over its setting for that page. A part not yet built is kept here, and drawn as set when it is built. With the guns' flashes or the smoke off, the fixed view still shows the older drawn smoke of today's view beneath it, and the orbit shows none: off is the new view's own drawing left out, not every flash and puff.</p>
+        <label class="check"><input data-set="view.light" type="checkbox"> the light</label>
+        <label class="check"><input data-set="view.shadows" type="checkbox"> the shadows</label>
+        <label class="check"><input data-set="view.lanterns" type="checkbox"> her lanterns</label>
+        <label class="check"><input data-set="view.flashes" type="checkbox"> the guns' flashes</label>
+        <label class="check"><input data-set="view.smoke" type="checkbox"> the smoke</label>
+        <label class="check"><input data-set="view.cloth" type="checkbox"> the flags as cloth</label>
+        <label class="check"><input data-set="view.held_sails" type="checkbox"> the sails held by her masts</label>
+        <label class="check"><input data-set="view.ships" type="checkbox"> the ships in sight</label>
+        <label class="check"><input data-set="view.coast" type="checkbox"> the coast</label>
+        <label class="check"><input data-set="view.seaway" type="checkbox"> the seaway</label>
+        <label>The hull's light <select data-set="view.hull_light"><option>flat</option><option>smooth</option></select></label>
+      </fieldset>
       <fieldset class="wide"><legend>The desktop client's bridge</legend>
         <label class="wide">Model's name <input data-set="doors.desktop.model_name" type="text" placeholder="exactly as the client's model menu shows it"></label>
         <label>Command <input data-set="doors.desktop.command" type="text" placeholder="py on Windows, python3 elsewhere"></label>
@@ -456,6 +470,7 @@
       </fieldset>
       <div class="form-actions wide">
         <button id="btn-settings-save" type="submit">keep the settings</button>
+        <button id="btn-settings-sure" type="button" hidden>keep these in its place</button>
         <button id="btn-shortcut-show" type="button">a shortcut to the harbour</button>
         <button id="btn-shortcut-write" type="button" hidden>write the shortcut</button>
       </div>
