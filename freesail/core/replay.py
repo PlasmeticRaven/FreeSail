@@ -829,7 +829,7 @@ def _new(cls: type) -> Any:
 # What a checkpoint may name (package 115, part B; the cold review's 5.4): an exact list of
 # the classes and functions the game's own checkpoints hold (`core/checkpoint_names.py`,
 # written from the census of `tools/checkpoint_names.py` and held to it by
-# `tests/test_checkpoint_names.py`), and nothing else: no module admitted by its name, so
+# `tests/test_known_truths.py`, truth 7-606), and nothing else: no module admitted by its name, so
 # nothing a module of the game has itself imported, and no dotted name walked from one.
 # The cause it mends: the loader admitted any name in any module beginning `freesail.`
 # and `numpy`, and `builtins.getattr`, and so whatever those modules import (a hand-made

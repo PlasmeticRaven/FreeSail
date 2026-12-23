@@ -1226,10 +1226,11 @@ class Station:
     outline: str = ""
 
     def __setstate__(self, state: dict[str, Any]) -> None:
-        """A station read from a checkpoint is known for one as a station made is: the lists of
-        their actors are the process's and in no save, so that in a game taken up by a server
-        just started the officer's own needs were refused as a standing order's (the owner, 23
-        December), his lines rolled up at speed, and the director's read as a man's."""
+        """A station read from a checkpoint is known for one as a station made is: the list of
+        their actors is the process's and in no save, so that in a game taken up by a server just
+        started the officer's own needs were refused as a standing order's (the owner, 23
+        December), a model's lines were rolled up at speed, and his orders were journaled for the
+        captain's as well as for his own acts."""
         self.__dict__.update(state)
         self.__post_init__()
 
