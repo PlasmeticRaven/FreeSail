@@ -2893,3 +2893,10 @@ TRIAL MERGE READY: /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-041
 - Local: off2 test_between_hulls --slow on wtOff2: 9 dots to 100%, exit 0 (file off2-hulls-b.txt). NOTE addopts has -q: my "-q" makes -qq and NO summary line; run without -q to get the count.
 - off1-three.txt still running (past 50%, no F).  off1-truths.txt starts after.
 - 148m-quick (twelve files on wt148m) DID NOT FINISH: 64 dots, none failed, silent from 10:35, gone by 11:04 (my 3000 s limit or memory; unknown). A rerun at 11:05 met a kernel memory kill; I stopped my own rerun (pids in wt148m only). NOT CLAIMED. Leave the settings files to reader ac31 + the cloud fast tier. DO NOT start more local test runs while three readers run theirs.
+
+== 23 Dec 11:10 UTC ==
+- JOURNALS' READER VERDICT-15 on f4bb1255: FAIL, one must M1 (left_out._not_to_be_held: a right seat emptied on an early-tick load after the log parted); V14 must MET. Ruling sent to 138 (fired 11:09): M1 + S1 + S3 in one commit on 168c6028 UNDER 264's two (6038d406, 49655bc0: unpushed, held, hashes will change); S2 not built, by trial; prize + second launch by hand. Recorded in faults 252, 264; pushed (docs only).
+- Guard's reader a30e told of M1 for context (11:09); its verdict on f4bb1255 still wanted -> $S/verdict-138-guard-f4bb1255.md. NO WHOLE RUN on wt138v now (a must stands); new stage when 138 names the commit.
+- 148 (10:58): its whole fast tier on e8cb8719 NOT RUN (stopped at its 2 h limit). Three commits pushed above e8cb8719, NOT NAMED, do not stage: 8fa45ef6 (fault 289), 47dc0cea (bridge), 9c1e7296 (report). It names each when its gate ends.
+- 138 (11:01): third road's four things shown by hand (no answer needed): officer gone for good alone 15/15; with a second model at his station NEEDS A REPLAY CHANGE (two records one station); save growth +26% (110,345 on 417,349) in an 8 h fake game; proposed sentence for an older save.
+- In wtbackup: just `git add` then lanepush (do not `git commit` there; I did once at 11:07, harmless).
