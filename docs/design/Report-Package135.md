@@ -1,7 +1,7 @@
 # Package 135, the lugs and the settee clear of their raked masts (carried fault 254; report)
 
-The pilot's builder, 23 December 2026, for the lead. One commit on the trunk at 2d45e2e1, on
-`pkg-135-lugs`: the owner's ruling of 5 December (V-l, built on package 90's branch at 69c257d0),
+The pilot's builder, 23 December 2026, for the lead. On the trunk at 2d45e2e1, on
+`pkg-135-lugs`, one commit and this report's words: the owner's ruling of 5 December (V-l, built on package 90's branch at 69c257d0),
 brought onto today's view. The reports below this one stand where this one does not speak.
 
 ## In a line
@@ -9,9 +9,9 @@ brought onto today's view. The reports below this one stand where this one does 
 The lugger's lugs and the bilander's settee now hang clear beside their raked masts, in both views.
 Their yards swing as they did, and no other ship's drawing moves at all.
 
-![The lugger with her sheets eased 45 degrees, the trunk on the left and this commit on the right: the
-WebGL view from her starboard bow and from nearly ahead, the plain view from the same bow and from
-leeward](pictures/package135-lugs/the-luggers-lugs-before-and-after.webp)
+![The lugger with her sheets eased 45 degrees, the trunk on the left and this branch on the right:
+the WebGL view from her starboard bow and from nearly ahead, the plain view from the same bow and
+from leeward](pictures/package135-lugs/the-luggers-lugs-before-and-after.webp)
 
 ## 1. What was wrong, and what was built
 
