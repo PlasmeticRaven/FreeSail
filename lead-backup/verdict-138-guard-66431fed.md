@@ -130,3 +130,78 @@ Python 3.11.18, Linux, slow tests in, at most two workers.
 ## Not checked
 
 Your six files' run and the cloud's; Windows; a real browser; two ships lost in one second; a reader on another thread at the moment the dict is refilled; 249 (b), which is not in this commit. No command-line agent program was started.
+
+# The second commit on top, 470deecb
+
+PASS WITH FINDINGS (no MUST; one SHOULD)
+
+Read and run on the lead's stage a70d487e, which holds 1aac5c5b above it. A station moved in the second that breaks is back where it was, and its leaving is kept by a load of either road.
+
+## 1. Is the promise true where the second moved a station? Yes, for what a save loads as (OBSERVED)
+
+| Moved in the broken second | Loads as the second before, both roads | Leaving for good kept, both roads |
+|---|---|---|
+| our officer, by boat across; with a note in his journal too | yes | yes |
+| our officer, by boat home | yes | yes |
+| the launch hoisted in, a station in her | yes | yes |
+| our officer made master of a prize | yes | yes |
+| two visitors put home, and their ship then lost | yes | his leaving loads; the bar not asked |
+| a station handed to another man | yes | yes |
+| an officer stood down as a captive; a ship striking | the station is held again, as the guard's list says | yes |
+| the player's own seat, by boat across | yes, seat and all | it has none |
+
+"Loads as" means: every ship's lines and digest, every station's place, no word of a parting. The striking ship was tried for the leaving alone. An officer of ours in the launch as she is hoisted in was tried without a load: he is back in her and nothing is off the list.
+
+**The player's seat** is not put back in the stopped game. The save is right all the same: it loads him at his own station. Until then the stopped game has his seat aboard the other ship.
+
+## SHOULD
+
+**S3. A trace of the second stays in the save, off the guard's list.** OBSERVED, for the officer across, the prize's master and the player's seat. Moving a station enters its journal under a new name aboard the ship it goes to (`journal_of`, called by `move_to`), and that entry is not taken out. So the brig goes from `hull_logs` to `hulls` in the save, with our officer's journal under her as well as under ours. `OF_THE_BROKEN_SECOND` does not name it. No load was harmed and the loader said nothing. It is older than this commit (INFERRED: the move is untouched). Least mend: hold each ship's `agent_journals` with her stations and put it back; or name it on the list.
+
+## 2. What the World holds each second
+
+- **Stale or shared:** no. New lists are made at the start of each second and dropped at its end; they hold references, and only a fault reads them (reading). A station released in the second is put back as it now is, released. One seated in it stays, and is in no save. A ship made in it keeps her place at the end.
+- **While no second breaks:** nothing is changed (reading).
+- **Cost, two ships and two visitors:** 1.3 millionths of a second, against 0.24 for the hulls alone. That game's second took some 8,900 on this busy machine. The builder's figure is higher than mine; both are nothing beside the second.
+
+## 3. Roads by which it could go wrong
+
+- **Put back to a ship gone for good:** only ships that were there the second before are put back, so none.
+- **Bound twice:** no. In every probe each station was in one place only, under its own name, with its world and its agent agreeing (OBSERVED).
+- **Another's journal:** no. The journals each ship lists were as before in every probe, but for S3's second entry, which is the same man's.
+- **A station seated in the broken second under a name that one put back needs** is dropped from the ship. I know of no road in a tick that does it (INFERRED).
+
+## 4. The tests
+
+| Taken out | Across | Home | Launch | Captain's ship lost |
+|---|---|---|---|---|
+| the stations' part alone | fails | fails | passes | passes |
+| the whole of `_put_back` | fails | fails | fails | fails |
+| the journal's line alone | passes | passes | passes | passes |
+
+This is as the builder says. Each boat case is run to the very second the boat moves him, and asserts it. In the launch case the station is the launch's own and does not move: it is the ship that is put back.
+
+## 5. `tests/conftest.py`
+
+Whole: the four new entries name real cases, by the check at collection and the lists' own test.
+
+## 1aac5c5b and the guard
+
+Read only where it touches. It adds two fields to a save (`left_out`, `leavings_kept`), written by a load and never by a tick, so the guard has nothing of theirs to strike. I found no clash.
+
+## MAY
+
+- The save's `station_acts` lacks the player's seat's last state when the seat was moved. The load did not need it.
+- The line that puts back the journal is held by no test.
+- A test of our own officer in the launch as she is hoisted in would show a station moved there; it works by my probe.
+
+## What I ran
+
+Python 3.11.18, Linux, slow tests in.
+- `test_clock_fault`, `test_stopped_saves`, `test_conftest_lists`: 89 passed.
+- 13 probes that count, one of them the cost. One other was wrongly asked (a kind of station that does not exist) and was done again rightly.
+- Three plants, each on the four new cases.
+
+## Not checked
+
+Your eight files and the cloud's run; Windows; a real browser; the player's seat coming home; a prize truly taken (I called the game's own function for the station's move); a leaving in a game whose ship the replay has not (1aac5c5b's own ground). No command-line agent program was started.
