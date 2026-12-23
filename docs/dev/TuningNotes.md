@@ -50165,3 +50165,34 @@ angle at every degree. Nothing of the swing is given up.
 - **Planted, each caught:** never lifted; lifted half as far; lifted all at once at the rail; lifted
   over a stem-head; one side of her only; the peak left; lifted about the foot; the tack not taken
   up; the head left behind its yard; the yard slewed as it lifts; the tack hauled up to its throat.
+
+## Package 135: her plates meet at their seams (carried fault 246, item 5; 2026-12-23)
+
+The pale specks on the xebec's dark side were the sky seen through her. Her side is laid in strips
+from station to station, each cut at the heights of its own outline: along a seam one strip had a
+corner where its neighbour had a straight edge, and rounded to the card's numbers the two missed
+by a hair. Every ship had them; hers is black and showed them. The new view now gives each strip
+its neighbours' corners, at the very same points.
+
+| Measured | Old | New |
+|---|---|---|
+| corners of one plate standing on another's edge: xebec, tartane, sixty-four | 292, 2,186, 2,198 | 0, 0, 0 |
+| holes in the 26 hulls, six views of each, 1,920 by 1,200 | 626 | 6 |
+| the same, the lugger; the xebec | 110; 32 | 0; 0 |
+| triangles in the whole ship: xebec, tartane, sixty-four, seventy-four | 2,451, 9,337, 11,389, 23,814 | 3,013, 11,777, 15,545, 30,818 |
+| laying her the first time, the same four, warm | about 13, 25, 25, 55 ms | about 12, 65, 60, 130 ms |
+| laying her again | the same | the same: her plates are kept |
+
+- **The six left** are no seams: five are the ends of true gaps with sky beside them, and one lies
+  between the bilander's figurehead and the knee behind it.
+- **What else moves:** with the hull's own light (the game's), nothing but the specks and, where a
+  wale and a band stood at one depth, the pattern of their quarrel (the next note ends it). With the
+  tester's smooth light (`&hull=smooth`) the shade also runs a little otherwise, and more evenly,
+  over some hulls, the xebecs' most, the new corners having normals of their own.
+- **New truths,** in `tests/test_ship_gl_plates.py`: every plate has its neighbours' corners and
+  covers what its strip covers, every ship and both lights; the plates kept are the same strips' own; no
+  light comes through the four hulls that had the most. No pin moved.
+- **Planted, each caught:** no corner shared; the very same x asked for (two strips' reckonings of
+  one station differ in the last digit); ear-clipped strips left out; wales and bands left out; one
+  edge of three looked along; half of a cut triangle dropped; a cut edge's halves not looked along
+  again; a corner taken off its line; one hand left; another hull's plates kept.
