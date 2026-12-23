@@ -12,7 +12,8 @@ played and none of it set by hand:
 2. **A consort of our squadron**, in sight or below the horizon: the same.
 3. **An order given of a stranger** (chase, engage, take possession, the private signal) goes the
    other way: the guns are never laid on our own ship while another says she is of that name; and
-   with no other by, an order to chase, engage or board her by it is refused in words.
+   with no other by, an order to chase, engage or board her by it is refused in words. By her key
+   it is refused in the same words, whoever is by; and with no name it is never for her.
 4. **A friend by the private signal, and a ship given to the player**, are as sure as a consort.
 5. **Of two who have each only said so**, the nearer, whichever says true: the deck cannot tell.
 6. **`come alongside`**, by what the boat then does, and by the words it is refused in.
@@ -99,17 +100,21 @@ def _a_prize_and_a_liar(papers: dict[str, str]) -> tuple[Any, Any, Any]:
 KINGS, PRIVATEER = {"service": "kings"}, {"service": "privateer"}
 
 
-def _hers_by_name(w: Any, ours: Any, liar: Any, name: str) -> None:
+def _hers_by_name(w: Any, ours: Any, liar: Any, name: str, whose: str) -> None:
     """Every order by the name finds ours, or the liar where it is given of a stranger; and each
-    is still ordered by her own key."""
+    is still ordered by her own key, but that no order to fight is given by the key of one who is
+    surely ours (`whose` she is; '' of a friend)."""
     for stranger, one in ((False, ours), (True, liar)):
         for form in _forms(stranger).values():
             line = form.format(f"the {name}")
             assert sail_keys.door_order(w, line) == (line, None)
             assert sails.named(w.ship, line) == [one.id], line
-    for form in KEYED.values():
+    for verb, form in KEYED.items():
         for v in (ours, liar):
             line, refused = sail_keys.door_order(w, form.format(sail_keys.key_of(w, v.id)))
+            if whose and v is ours and verb in ("give chase", "lay her aboard"):
+                assert refused == f"The {name} is {whose}.", (form, refused)
+                continue
             assert refused is None and sails.named(w.ship, line) == [v.id], (form, v.name, refused)
 
 
@@ -125,7 +130,7 @@ def test_our_prize_keeps_her_name_beside_a_stranger_who_says_it_is_hers(papers):
     assert lookout._consort(w, prize, w.own.id) == (papers is KINGS)
     # her captor's, and no other ship's
     assert lookout._our_prize(prize, w.own.id) and not lookout._our_prize(prize, liar.id)
-    _hers_by_name(w, prize, liar, "Hope")
+    _hers_by_name(w, prize, liar, "Hope", "our own prize")
     aboard = P.prisoners_of(prize.crew.ship).count
     e = _at_the_page(w, "take the prisoners aboard from the Hope")
     assert e.kind == "prize.prisoners_aboard" and e.data["prize"] == prize.id, e.text
@@ -208,7 +213,7 @@ def test_a_consort_keeps_her_name_beside_a_stranger_who_says_it_is_hers(tmp_path
     w, consort, liar = _a_consort_and_a_liar(tmp_path, "49 30.4 N 5 29.9 W")
     off_m = {str(s.feature.modern): s.distance_m for s in w.lookout.sightings}
     assert off_m[liar.id] < off_m[consort.id]
-    _hers_by_name(w, consort, liar, "Active")
+    _hers_by_name(w, consort, liar, "Active", "our own consort")
     e = _at_the_page(w, "hail the Active: what ship is that?")
     assert e.kind == "hail.answered" and e.data["id"] == consort.id, e.text
     e = _at_the_page(w, "keep station two cables astern of the Active")
@@ -243,7 +248,7 @@ def test_the_guns_and_the_challenge_are_for_the_stranger_and_never_our_consort(
     w, consort, liar = _a_consort_and_a_liar(tmp_path, "49 30.05 N 5 29.95 W")
     off_m = {str(s.feature.modern): s.distance_m for s in w.lookout.sightings}
     assert off_m[consort.id] < off_m[liar.id]
-    _hers_by_name(w, consort, liar, "Active")
+    _hers_by_name(w, consort, liar, "Active", "our own consort")
     with monkeypatch.context() as m:  # with a table aboard, as `test_the_private_signal_...`
         m.setattr(S, "table_of", lambda world: object())
         m.setattr(S, "held_tables", lambda world: {"france": object()})
@@ -272,14 +277,23 @@ def _out_of_sight(w: Any, gone: Any, ours: Any) -> None:
     assert ours.id in in_sight and gone.id not in in_sight
 
 
-def _refused_by_name(w: Any, ours: Any, name: str, words: str) -> None:
-    """Each order to fight her, by our own ship's name: refused in those words, at the page and
-    at the console, and nothing is laid on her or steered for her."""
+def _refused(w: Any, ours: Any, name: str, words: str) -> None:
+    """Each order to fight her, by our own ship's name and by her key: refused in those words, at
+    the page and (by her name) at the console, and nothing is laid on her or steered for her."""
+    _refused_as(w, ours, name, words, _at_the_page, lambda w, line: w.submit(line))
+    _refused_by_her_key(w, ours, words)
+
+
+def _refused_by_her_key(w: Any, ours: Any, words: str) -> None:
+    _refused_as(w, ours, sail_keys.key_of(w, ours.id), words, _at_the_page)
+
+
+def _refused_as(w: Any, ours: Any, called: str, words: str, *doors: Any) -> None:
     battery = w.ship.extra["battery"]
     battery.target, w.ship.extra["laying_aboard"] = None, None
     for form in TO_FIGHT:
-        for given in (_at_the_page, lambda w, line: w.submit(line)):
-            e = given(w, form.format(name))
+        for given in doors:
+            e = given(w, form.format(called))
             assert e.kind == "order.rejected" and e.data["reason"] == words, (form, e.text)
     assert battery.target is None and w.ship.extra["laying_aboard"] is None
     assert ours.id not in str(w.ship.extra.get("chase"))
@@ -287,8 +301,17 @@ def _refused_by_name(w: Any, ours: Any, name: str, words: str) -> None:
 
 def test_our_consort_is_not_fired_into_by_her_name_when_the_stranger_who_gave_it_is_gone(tmp_path):
     """The view's game-side reader: with the cutter gone, `engage the Active` took our own Active
-    and fired into her. By her kind she may still be named, as any ship may."""
+    and fired into her. By her kind she may still be named, as any ship may. By her key, which is
+    hers alone, the order went to her with the cutter by or gone (`engage KEY`: her name refused,
+    the door tried the lookout's words for her next, and laid the guns on her)."""
     w, consort, liar = _a_consort_and_a_liar(tmp_path, "49 30.05 N 5 29.95 W")
+    ours = "The Active is our own consort."
+    # the people not at quarters: refused before any name is read, by her key as by her name
+    whys = [
+        _at_the_page(w, f"engage {called} on both sides").data["reason"]
+        for called in ("the Active", sail_keys.key_of(w, consort.id))
+    ]
+    assert whys[0] == whys[1] != ours and "quarters" in whys[0], whys
     assert w.submit("beat to quarters").kind != "order.rejected"
     w.run(900)
     # the stranger by: hers, by every one of the three
@@ -297,9 +320,10 @@ def test_our_consort_is_not_fired_into_by_her_name_when_the_stranger_who_gave_it
     e = _at_the_page(w, "engage the Active on both sides")
     assert e.kind != "order.rejected" and w.ship.extra["battery"].target == liar.id, e.text
     assert w.submit("cease firing").kind != "order.rejected"
+    _refused_by_her_key(w, consort, ours)
     # the stranger gone: nobody's but ours, and refused
     _out_of_sight(w, liar, consort)
-    _refused_by_name(w, consort, "Active", "The Active is our own consort.")
+    _refused(w, consort, "Active", ours)
     shot = [e for e in w.log if e.kind.startswith("guns.") and consort.id in str(e.data)]
     w.run(120)
     assert not shot and w.ship.extra["battery"].target != consort.id
@@ -308,6 +332,53 @@ def test_our_consort_is_not_fired_into_by_her_name_when_the_stranger_who_gave_it
     assert sails.named(w.ship, "keep station two cables astern of the Active") == [consort.id]
     for form in TO_FIGHT:
         assert sails.named(w.ship, form.format("brig")) == [consort.id], form
+
+
+def test_the_orders_given_of_a_stranger_are_those_that_refuse_our_own_by_name(
+    tmp_path, monkeypatch
+):
+    """The door's list of them (`sails.takes_a_stranger`) against what each order does: with our
+    consort alone in sight, those that refuse her by her name are in it, and no other is."""
+    w, consort, liar = _a_consort_and_a_liar(tmp_path, "49 30.05 N 5 29.95 W")
+    assert w.submit("beat to quarters").kind != "order.rejected"
+    w.run(900)
+    _out_of_sight(w, liar, consort)
+    monkeypatch.setattr(S, "table_of", lambda world: object())
+    monkeypatch.setattr(S, "held_tables", lambda world: {"france": object()})
+    refusing = set()
+    forms = {**KEYED, **AT_QUARTERS, **FROM_THE_TABLE}
+    for verb, form in forms.items():
+        line = form.format("the Active")
+        try:
+            sails.named(w.ship, line)
+        except OrderError as e:
+            assert str(e) == "The Active is our own consort.", (verb, str(e))
+            refusing.add(verb)
+        assert sails.takes_a_stranger(w.ship, line) == (verb in refusing), verb
+    assert refusing == set(sails._STRANGERS)
+
+
+def test_an_order_to_chase_with_no_name_is_never_for_a_ship_of_ours(tmp_path):
+    """`chase her` and `lay her aboard` took the nearest sail, our consort where she was the only
+    one; `engage her` was refused there. The stranger is taken with our consort the nearer, and with
+    her alone in sight all three are refused."""
+    w, consort, liar = _a_consort_and_a_liar(tmp_path, "49 30.05 N 5 29.95 W")
+    off_m = {str(s.feature.modern): s.distance_m for s in w.lookout.sightings}
+    assert off_m[consort.id] < off_m[liar.id]
+    assert w.submit("beat to quarters").kind != "order.rejected"
+    w.run(900)
+    nameless = ("chase", "chase her", "lay her aboard")
+    for line in nameless:
+        e = w.submit(line)
+        assert e.kind != "order.rejected" and e.data["id"] == liar.id, (line, e.text)
+    _out_of_sight(w, liar, consort)
+    w.ship.extra["laying_aboard"] = None
+    for line in (*nameless, "engage her"):
+        e = w.submit(line)
+        what = "enemy in sight to engage" if line == "engage her" else "stranger in sight to chase"
+        assert e.kind == "order.rejected", (line, e.text)
+        assert e.data["reason"].startswith(f"There is no {what}: name the sail"), e.text
+    assert w.ship.extra["laying_aboard"] is None
 
 
 def test_a_consorts_id_that_is_her_name_is_no_answer_to_a_strangers_order(tmp_path):
@@ -321,7 +392,7 @@ def test_a_consorts_id_that_is_her_name_is_no_answer_to_a_strangers_order(tmp_pa
         assert sails.named(w.ship, form.format("Active")) == [liar.id], form
     assert sails.named(w.ship, "keep station two cables astern of the Active") == [consort.id]
     _out_of_sight(w, liar, consort)
-    _refused_by_name(w, consort, "Active", "The Active is our own consort.")
+    _refused(w, consort, "Active", "The Active is our own consort.")
 
 
 @pytest.mark.parametrize("whose", ["our own prize", "your own ship"])
@@ -342,7 +413,7 @@ def test_nor_our_prize_nor_a_ship_given_to_the_player(whose):
     for form in TO_FIGHT:
         assert sails.named(w.ship, form.format(name)) == [liar.id], form
     _out_of_sight(w, liar, ours)
-    _refused_by_name(w, ours, name, f"The {name} is {whose}.")
+    _refused(w, ours, name, f"The {name} is {whose}.")
 
 
 def test_a_consort_below_the_horizon_is_still_the_ship_of_the_name(tmp_path):
@@ -376,7 +447,8 @@ def test_a_friend_and_a_ship_given_to_the_player_keep_their_names(how):
         give(w, ours, players_person(w), by="the director")
     w.run(120)
     _gives_her_name_as(w, liar, "Nancy")
-    _hers_by_name(w, ours, liar, "Nancy")
+    # a friend is no ship of ours: she may be chased, by her key as by her name with no other by
+    _hers_by_name(w, ours, liar, "Nancy", "" if how == "a friend" else "your own ship")
 
 
 def test_a_ship_of_ours_is_sure_of_her_own_name_and_not_of_one_she_has_given():

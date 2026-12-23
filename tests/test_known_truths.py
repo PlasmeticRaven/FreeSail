@@ -3219,7 +3219,7 @@ GATE_5B_SCHOONER_DIGEST = (
     # joined tree: step 9's day with the three waits (52201, 54001, 56720) and the veer (57323) in
     # the ships' words; every other line and figure the same. 9fe33b6f0b5c5f79 on the ships' side,
     # 2afa27d0cdd789c5 on step 9
-    "0000000000000000"
+    "3180be129f92d576"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4485,6 +4485,9 @@ GATE_5C_MERCHANT_SAIL_OFF_LIZARD_TICK = (
 GATE_5C_MERCHANT_NOON_TICKS = [25200, 111660]
 # the cast at the Iroise's mark, 13th (90240 on Windows); not made since package 37j
 GATE_5C_MERCHANT_IROISE_CAST_TICK = 90250  # package 147, step 2b-ii (90318 at 45, 90241 at 37p)
+# on Windows a second later on that chart (90318 on both before it), measured on the ships and
+# step 9 joined for the gate of milestone 8a, and the same on step 9 alone
+GATE_5C_MERCHANT_IROISE_CAST_TICK_WINDOWS = 90251
 GATE_5C_MERCHANT_ANCHORED_TICKS = [
     57,
     100336,  # package 147, step 2b-ii, in ten and a half (100616 at 45, in eight and a half)
@@ -4639,7 +4642,7 @@ GATE_5C_MERCHANT_DIGEST = (
     # joined tree: step 9's day with its waits for hands and its two veers in the ships' words;
     # every other line and figure the same. a21b864fecdc4cfd on the ships' side, 40348b766468916d on
     # step 9
-    "0000000000000000"
+    "0c86f0aabf9ab6f5"
 )
 
 
@@ -4882,7 +4885,11 @@ def test_the_merchant_passage_casts_the_deep_sea_lead_at_the_iroises_mark(gate_5
     reads the Iroise in her chart's words (thirty-eight fathoms at 90241)."""
     world, _moments, _saved = gate_5c_merchant
     deep = [e for e in world.log if e.kind == "sounding" and e.data.get("deep")]
-    assert [e.tick for e in deep] == [GATE_5C_MERCHANT_IROISE_CAST_TICK]
+    assert as_pinned(
+        [e.tick for e in deep],
+        linux=[GATE_5C_MERCHANT_IROISE_CAST_TICK],
+        windows=[GATE_5C_MERCHANT_IROISE_CAST_TICK_WINDOWS],
+    )
 
 
 def test_the_naval_cruise_at_seed_7_has_its_own_constants(gate_5c_cruise):
@@ -5099,8 +5106,14 @@ GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
 # for 110,305 (in ten fathoms on both); in port at 110,400 for 110,340; brought up at
 # 111,302 for 111,238; the boat for the prices at 111,420 for 111,300; 2,127 lines for
 # 2,108. Each pinned exactly for its own system (`tests/systems.py`).
-GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110400, "in port")]
-GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110371]
+# Package 147, step 4 (the mark east of Bertheaume's fort, as on Linux), measured on Windows with
+# Python 3.12 on the ships and step 9 joined for the gate of milestone 8a: in port at 110,640 for
+# 110,400; the bower let go at 110,603 for 110,371; the pilot's wait said at 110,280 for 110,040;
+# brought up at 111,525 for 111,302; the boat for the prices at 111,600 for 111,420; 2,125 lines
+# for 2,130. The same machine gives all six of the old figures on package 90's side of the join,
+# which has not the step, and all six of the new on package 135's step 9, which has.
+GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110640, "in port")]
+GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
 # With package 136 on the trunk (the lookout's line of a sail standing towards her: three
 # lines more on Linux, 2,111 for 2,108): 2,130 on Windows for 2,127, three more there too,
 # as whole-suite run 50137689627 read it on Windows (`as_pinned(2130, linux=2111,
@@ -5109,7 +5122,7 @@ GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110371]
 # bringing up, the boat for the prices. The run gives the count and not the lines: that the
 # three are the same three lookout lines is read from the count and from Linux, not from
 # a Windows log.
-GATE_6A_INTENT_LINES_WINDOWS = 2130  # 2,127 before package 136
+GATE_6A_INTENT_LINES_WINDOWS = 2125  # package 147, step 4 (2,130 at package 136, 2,127 before)
 # package 45c: the pilot of Brest given the conn at 104220 cons her by his track from his
 # station, Bertheaume, leg by leg through the Goulet (two hours, the book's bearings every
 # five minutes the while: two hundred and forty lines more), the berth said at 111120 on the
@@ -5205,7 +5218,7 @@ GATE_6A_INTENT_DIGEST = (
     # joined tree: step 9's day with its waits for hands and its veer in the ships' words; every
     # other line and figure the same. 1aa44ec619c3f289 on the ships' side, d34689afb67f3817 on step
     # 9
-    "0000000000000000"
+    "bcfb79de47bfac94"
 )
 
 
@@ -5314,18 +5327,17 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
             GATE_6A_INTENT_ANCHORED_TICKS,
             GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
         ),
-        # package 147, step 4: 110100 on Linux (109980 before); Windows' figures here are the
-        # trunk's from before step 4, not measured on this chart
-        "the pilot waits": ([e.tick for e in waits], [110100], [110040]),
+        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040)
+        "the pilot waits": ([e.tick for e in waits], [110100], [110280]),
         "brought up": (
             [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
             [GATE_6A_INTENT_BROUGHT_UP_TICK],
-            [111302],
+            [111525],  # package 147, step 4 (111302 before)
         ),
         "the boat for the prices": (
             [e.tick for e in prices][:1],
             [GATE_6A_INTENT_BOAT_FOR_PRICES_TICK],
-            [111420],
+            [111600],  # package 147, step 4 (111420 before)
         ),
         "lines": (len(log), GATE_6A_INTENT_LINES, GATE_6A_INTENT_LINES_WINDOWS),
     }
@@ -5511,7 +5523,7 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # joined tree: step 9's day with the merchant passage's waits and veers in the ships' words, as
     # GATE_5C_MERCHANT_DIGEST's; every other line and figure the same. 88a0a82aba8c2504 on the
     # ships' side, 69f73c6972b4d7e9 on step 9
-    "0000000000000000"
+    "0254322926022acf"
 )
 
 

@@ -284,6 +284,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served",
         # package 135, step 4: a signal's guns fired in a game of its own, and a page opened on it
         "test_ship_gl_rounds.py::test_a_signals_guns_fired_by_the_game_are_drawn_on_a_fresh_page",
+        # nudge 427: a served game of its own, stopped (8.6 s, 2026-12-23)
+        "test_pictures.py::test_a_served_game_is_stopped_only_once_its_pages_are_gone",
         # package 135, step 2: the server's painter, three hulls' stations against a stand-in
         # for its browser, and two hulls' in the real one (8.2 to 8.5 s each under load)
         "test_painter.py::test_each_hulls_station_painted_from_her_own_hull_and_given_its_own",
@@ -1238,6 +1240,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_its_cause",
         "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"
         "_under_her_lateens",
+        # package 90, X-9 (the lead's nudge 295): each of the nine square rigs by the wind under two
+        # orders in two winds, eight to seventeen seconds on two loaded workers, 2026-12-21
+        "test_lateen_trim.py::test_x9_a_square_rig_lies_where_she_did",
         # the lead's nudge 303, the gale's words over the storm line and hove to: by the wind on
         # every committed file (six to thirty-eight seconds a file; with `every_hull`), and on the
         # polacres, the cutter, the hermaphrodite brig and the tartane (seven to seventeen on
@@ -1533,6 +1538,12 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_lateen_gale.py::test_the_committed_ships_of_whole_lateens_with_no_reef_are_the_xebecs",
         "test_lateen_gale.py::test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the"
         "_ones_named",
+        # package 90, X-9 (nudges 295 and 297): every file with no whole lateen close-hauled where
+        # she was, every square rig named, and the reef refused naming the shift that shortens
+        "test_lateen_trim.py::test_x9_no_ship_without_a_whole_lateen_has_another_point",
+        "test_lateen_trim.py::test_x9_the_square_rigged_files_are_the_ones_named",
+        "test_lateen_trim.py::test_297_on_every_file_a_sail_with_no_bands_names_a_shift_only_where_one"
+        "_serves",
         "test_sweeps.py::test_every_committed_ship_says_what_sweeps_she_carries",
     }
 )

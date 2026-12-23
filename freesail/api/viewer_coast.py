@@ -141,16 +141,12 @@ def _read_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...
         w = chart.land_heights_window(key, r0, r1, c0, c1)
         return w.heights, w.land, w.built
     heights = np.asarray(layer.window(r0, r1, c0, c1), dtype=np.float32)
-    land = _land_of_the_chart(chart, level, r0, r1, c0, c1)
-    missed = np.isfinite(heights) & ~land
-    if missed.any():
-        # a rock smaller than a cell may lie clear of the cell's centre, and the layer holds a
-        # height for it: land too (the Pierre Blanche, 70 m by 45, was open sea from beyond the
-        # near ring; the lead's nudge 394). Where no finer cell within it stands as high as that
-        # height, its own ground is asked against the tide, as of all ground that covers
-        land |= missed
-        covers = missed & (_highest_within(chart, level, r0, r1, c0, c1) < heights)
-        heights = np.where(covers, np.float32(np.nan), heights)
+    # a rock smaller than a cell may lie clear of the cell's centre, and the layer holds a height
+    # for it: land too (the Pierre Blanche, 70 m by 45, was open sea from beyond the near ring; the
+    # lead's nudge 394)
+    held = np.isfinite(heights)
+    land = _land_of_the_chart(chart, level, r0, r1, c0, c1) | held
+    heights = np.where(_covers(chart, level, layer, r0, c0), np.float32(np.nan), heights)
     rows = (np.arange(r0, r1) + layer.offset) * layer.step_sec / 3600.0 - 90.0
     cols = (np.arange(c0, c1) + layer.offset) * layer.step_sec / 3600.0 - 180.0
     built = np.zeros((BLOCK, BLOCK), dtype=bool)
@@ -165,10 +161,19 @@ def _read_block(chart: Any, key: str, br: int, bc: int) -> tuple[np.ndarray, ...
 
 def _land_of_the_chart(chart: Any, level: Any, r0: int, r1: int, c0: int, c1: int) -> np.ndarray:
     """Which cells of a level's window are land as play has them: the chart's own test at each
-    cell's centre by the finest level with a tile there (`Chart.elevation_at`; the window's reader
-    has the same), read by whole arrays. The level's own cells alone gave open sea where a
-    harbour's finer cells have land: Drake's Island, the castles of Falmouth and a mole of Brest,
-    once they are raised there, are water still at 3" (the lead's nudge 305)."""
+    cell's centre. The level's own cells alone gave open sea where a harbour's finer cells have
+    land: Drake's Island, the castles of Falmouth and a mole of Brest, once they are raised there,
+    are water still at 3" (the lead's nudge 305)."""
+    # NaN, where no level knows, is no land
+    return _ground_at_the_centres(chart, level, r0, r1, c0, c1) >= 0.0
+
+
+def _ground_at_the_centres(
+    chart: Any, level: Any, r0: int, r1: int, c0: int, c1: int
+) -> np.ndarray:
+    """The chart's elevation at the centre of each cell of a level's window, by the finest level
+    with a tile there (`Chart.elevation_at`; the window's reader has the same), read by whole
+    arrays; NaN where no level knows."""
     step = level.cell_sec
     found = np.full((r1 - r0, c1 - c0), np.nan)
     for lv in sorted((x for x in chart.levels if x.cell_sec <= step), key=_by_cell):
@@ -193,7 +198,56 @@ def _land_of_the_chart(chart: Any, level: Any, r0: int, r1: int, c0: int, c1: in
         for one in (near, *about):
             e = np.where(np.isnan(e), one, e)
         found = np.where(np.isnan(found), e, found)
-    return found >= 0.0  # NaN, where no level knows, is no land
+    return found
+
+
+def _covers(chart: Any, level: Any, layer: Any, r0: int, c0: int) -> np.ndarray:
+    """Which cells of a layer's block, from row `r0` and column `c0`, stand over ground that covers,
+    by the ground of the chart's finer levels. Such a cell is left no height, and its own ground
+    is asked against the tide, as the 1" layer does for the near ring. The rivers of Falmouth and
+    Plymouth are cut in the finest level alone, and from beyond the near ring their banks of 1.6 m
+    stood 6 m high at every tide (step 9's reader; the lead's nudges 408 and 413).
+
+    A cell covers where the highest of its ground lies under the highest tide of the place
+    (`regimes.tide_span`), and where the ground at its middle does, if land that stands is beside
+    it: a rock or a point by itself keeps the height it has. Where no finer level lies, the
+    layer's height stands."""
+    # a cell more on each side, for the land beside
+    r0, r1, c0, c1 = r0 - 1, r0 + BLOCK + 1, c0 - 1, c0 + BLOCK + 1
+    heights = np.asarray(layer.window(r0, r1, c0, c1))
+    top = _highest_within(chart, level, r0, r1, c0, c1)
+    asked = np.isfinite(heights) & np.isfinite(top)
+    if not asked.any():
+        return asked[1:-1, 1:-1]
+    high = _highest_tides(asked, r0, c0, level.cell_sec / 3600.0)
+    under = asked & (top < high)
+    edge = asked & ~under & (_ground_at_the_centres(chart, level, r0, r1, c0, c1) < high)
+    stands = np.isfinite(heights) & ~under & ~edge
+    beside = np.zeros_like(stands)
+    for a, b in ((i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+        beside |= np.roll(stands, (a, b), axis=(0, 1))
+    return (under | (edge & beside))[1:-1, 1:-1]
+
+
+def _highest_tides(asked: np.ndarray, r0: int, c0: int, step: float) -> np.ndarray:
+    """The highest tide at the `asked` cells of a window from row `r0` and column `c0`, NaN at the
+    others. One ask for each cell the tide's own tables are kept by: cell by cell
+    of the layer's, a block took a tenth of a second."""
+    from freesail.core.world import _tide_table
+    from freesail.world.geo import Position
+    from freesail.world.regimes import tide_span
+    from freesail.world.tide import CONSTANTS_CELL_DEG, load_tide
+
+    tide = _tide_table(load_tide)
+    i, j = np.nonzero(asked)
+    lat, lon = (r0 + i + 0.5) * step - 90.0, (c0 + j + 0.5) * step - 180.0
+    places = np.floor(np.stack([lat, lon], axis=1) / CONSTANTS_CELL_DEG)
+    kept, which = np.unique(places, axis=0, return_inverse=True)
+    middles = (kept + 0.5) * CONSTANTS_CELL_DEG
+    high = np.array([tide_span(tide, Position(float(a), float(b)))[1] for a, b in middles])
+    out = np.full(asked.shape, np.nan)
+    out[i, j] = high[which.ravel()]
+    return out
 
 
 def _highest_within(chart: Any, level: Any, r0: int, r1: int, c0: int, c1: int) -> np.ndarray:
@@ -306,7 +360,7 @@ def _files_why(e: Exception) -> str:
     not by where the game is installed, nor by its name or the chart's reason, which may hold
     its corner in arc-seconds and so a place the page is not served."""
     words = str(e)
-    layer = re.search(r"/([^\s/]+)/[^\s/]+\.npz", words)
+    layer = re.search(r"[/\\]([^\s/\\]+)[/\\][^\s/\\]+\.npz", words)
     how = "missing" if "not on the disk" in words else "damaged"
     return f"a heights tile of layer {layer.group(1) if layer else 'unknown'} is {how}"
 

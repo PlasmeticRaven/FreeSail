@@ -255,11 +255,12 @@ def test_a_ship_with_no_head_yards_is_not_told_to_box_her_off(shape_file):
     "Two minutes in irons, going astern, and she will not pay off: box her off!" and at once "Could
     not box her off: She has no head yards to brace abox. ..."."""
     world = _from(_settle(shape_file, 35.0))
+    # from here on: on her course before it she lay astern, and was told what serves there (X-9)
+    n0 = len(world.log.all())
     world.submit("keep her full and by")
     for order in ("take in the mainsail", "take in the foresail"):
         world.submit(order)
         world.run(300)
-    n0 = 0
     for _ in range(1200):
         world.tick()
         said = [e.text for e in world.log.all()[n0:] if e.kind == "helm.box_off"]
@@ -574,7 +575,10 @@ def test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way_under_
         f"She has paid off; right the helm, hoist away {lateens} to larboard.",
     ):
         assert line in said, (line, said)
-    assert said[-1].startswith(f"Under way on the starboard tack, under {lateens};"), said[-1]
+    # the line itself, not the last said: the watch hauls her sheets in for the helm straight after
+    # it (package 90, X-9), "Man the mainsail sheet."
+    (under_way,) = [e.text for e in world.log.all()[n0:] if e.kind == "ship.under_way"]
+    assert under_way.startswith(f"Under way on the starboard tack, under {lateens};"), under_way
     assert {sid for sid, sl in world.ship.sails.items() if sl.is_set} == set(XEBEC_LATEENS)
 
 

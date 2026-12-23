@@ -37,6 +37,7 @@ import pytest
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
 PIL_Image = pytest.importorskip("PIL.Image", reason="Pillow decodes the pictures")
 
+from own_page import PAGE_OPEN_MS  # noqa: E402
 from test_pictures import LiveGame  # noqa: E402
 from test_ship_gl import chromium, decode, held_game, open_page  # noqa: E402
 
@@ -553,7 +554,12 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
     later steps' own tests hold what else moves on the game's clock (the smoke, the cloth, the
     seaway). Held, every frame draws the same sun, to the bit.
     Running at sixty times, a game minute a second, every sun drawn lies between the suns the
-    game served it from, and never past the last served (the lead's ruling, nudge 237).
+    game has served since the clock was let go, and never past the last served (the lead's ruling,
+    nudge 237). How far behind the last it may be is not asked here: the bearing is served in whole
+    degrees and stands for some minutes, and each minute's sun is eased to from the one drawn, so
+    the sun drawn comes ever nearer to suns served alike and is not yet on them: a slow page by
+    more, and any page by a little (nudge 421; docs/dev/TuningNotes.md). That is asked with the
+    page's clock turned by hand (below), of that minute's own two.
     The page's own loop draws it between the snapshots, not the snapshots alone: while one of
     a running clock stands and no other comes, it draws on, in half the browser's animation
     frames or more, a sun that has moved in as many (the reader's nudge 279: the loop gone,
@@ -574,7 +580,10 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
         held = pg.evaluate("() => window.__seen.map(s => s.light)")
         assert held and all(h == held[0] for h in held)
         pg.evaluate(ANIMATION_FRAMES)
-        pg.evaluate("() => { window.__seen = []; }")
+        # the sun she was held under, which the first of the run's is eased from
+        first = pg.evaluate(
+            "() => { window.__seen = []; return window.FreeSailApp.state.snapshot.sun; }"
+        )
         game.driver.go()
         # four seconds, four game minutes, and on until the page has drawn more than twenty
         # frames over four snapshots, within a minute: a tripwire against a page that draws none,
@@ -600,14 +609,17 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
     finally:
         game.close()
     assert len(seen) > 20
-    served: list[dict] = []
+    served = [first]
     for s in seen:
-        if not served or s["served"] != served[-1]:
+        if s["served"] != served[-1]:
             served.append(s["served"])
-        last = served[-3:]
-        assert _within(_bearing(s), [x["bearing_deg"] for x in last], turn=True), (s, last)
-        assert _within(_altitude(s), [x["altitude_deg"] for x in last], turn=False), (s, last)
-    assert len(served) >= 2, "the clock ran three game minutes: the sun served anew"
+        assert _within(_bearing(s), [x["bearing_deg"] for x in served], turn=True), (s, served)
+        assert _within(_altitude(s), [x["altitude_deg"] for x in served], turn=False), (s, served)
+    # the suns served go one way about, so the last of them is the bound no drawn sun has passed
+    turns = [b["bearing_deg"] - a["bearing_deg"] for a, b in pairwise(served)]
+    assert all(turn >= 0.0 for turn in turns), served
+    anew = {(s["served"]["bearing_deg"], s["served"]["altitude_deg"]) for s in seen}
+    assert len(anew) >= 2, "the clock ran three game minutes: the sun served anew"
     moved = len({tuple(s) for s in by_loop})
     assert len(by_loop) >= LOOP_SHARE_LEAST * passed, (len(by_loop), passed)
     assert moved >= LOOP_SHARE_LEAST * passed, ("the loop draws a sun that moves", moved, passed)
@@ -657,7 +669,7 @@ def _drawn(gl_browser: Any, gl_game: Any, query: str = "") -> dict[str, Any]:
     she shows a stern lantern, the hull's light and the press, and the table it read."""
     pg = open_page(gl_browser, gl_game, "?view=webgl" + query)
     try:
-        pg.wait_for_function(SETTINGS_READ, timeout=30_000)
+        pg.wait_for_function(SETTINGS_READ, timeout=PAGE_OPEN_MS)
         pg.evaluate(WATCH)
         opts = pg.evaluate(MESH_OPTS)
         last = pg.evaluate(LAST)

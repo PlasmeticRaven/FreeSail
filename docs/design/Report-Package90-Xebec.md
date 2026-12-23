@@ -4,9 +4,9 @@ Her branch is `…/pkg-90-xebec`, cut from the trunk at 136f2923. Her design is
 `docs/design/Design-Ship-Xebec.md` (Xeb-D). Her road is the plan's §8.0 and §8.3
 (`docs/design/Plan-Package90.md`). Her comparator is the brig.
 
-**22 December 2026: named, d10c969b.** The words' follow-up is in it as it stands at 21d38e8c, whose reading isn't finished, and the trunk (29cde5fc) last. She is named before her push check is done, by the lead's nudge 398: she rides
-the joined stage's whole run. If the words change, they are merged again and she is named again. **Nothing of hers has changed since f1a6e813,** where the lead's reader passed her (nudge 348); f1a6e813 itself doesn't merge, for six tests of
-the follow-up's (nudge 344). What to read since is in §53.6, every pin moved since 2484df4a in §53.1, her runs in §53.4 and §53.5, and what a gale is for her now in §15.3.
+**22 December 2026: named, 11b9f969.** It is d10c969b with the words' last commit (3978faf4) and the trunk (7c9a19eb) last. She is named before her push check is done, by the lead's nudge 398. **Nothing of hers has changed since f1a6e813,**
+where the lead's reader passed her (nudge 348); f1a6e813 itself doesn't merge, for six tests of the follow-up's (nudge 344). What to read since is in §53.6 and §53.7, every pin moved since 2484df4a in §53.1, her runs in §53.4, §53.5 and §53.7,
+and what a gale is for her now in §15.3.
 
 Figures are marked as in her design: **book** (a source's figure), **measured** (on *Liebre*'s
 slide or Forfait's page image, in her measuring notes), **rule** (computed by a rule from
@@ -2333,3 +2333,14 @@ is the trader in 45 knots, seed 2, with gusts to 60: her fore yard carried away 
 - **No merge was settled by hand:** each is, byte for byte, what git makes of its two sides.
 - **The words came in whole:** in `storm.py`, `scripts.py`, `scud.yaml` and the tests of the orders, the tartane and the refusals, the change from f1a6e813 to d10c969b is the change from 96785262 to 21d38e8c.
 - **So what is new is how the words fit her,** which is §53.5: her tellings old beside new, and every order named to her followed.
+
+#### 53.7 The words' last commit on her: 11b9f969
+
+- **What came in since d10c969b:** e28f0456 merges the words' 3978faf4, one condition in `storm.py`: a ship with yards on three masts is told that her foresail may split in the gusts, lying a-try from 40 knots on and hove to above 40. 11b9f969 merges the trunk 7c9a19eb: its
+  own files, none of them hers. Each merge is, byte for byte, what git makes of its two sides.
+- **It doesn't reach her, and shouldn't.** She has three masts and not one yard of the kind meant: her foresail is a lateen, and `heave to` and `lie a-try` are refused her. At 40 and 45 knots, both files, she is told the same as on d10c969b, line for line: twelve gale roads, and
+  eight with a lateen coming in.
+- **The control:** the frigate and the corvette, on the same roads, gain the warning lying a-try at 40 knots and hove to at 45, and not hove to at 40.
+- **Run on it, slow tests and all:** `test_orders.py`, `test_xebec.py`, `test_shorten_sail_refusal.py`, `test_lateen_gale.py`, `test_gale.py`, `test_tartane.py`, `test_in_world.py`: 1,200 passed, none skipped.
+- **Her rows in `test_laid_afloat.py` on a new chart:** the metres (Dartmouth 667, Morlaix 61, Lisbon 125, Oporto 623) stand in a comment, and no test holds them. What is held is where she is moved and where refused, and the counts. New heights in the western Channel may move the first two ports, and are no cause
+  for Lisbon or Oporto to move. A figure or a row that moves is measured again by the rule and written old beside new with its cause. **A refusal, or a hull that grounds or drags in the truth, is a finding and not a figure to write anew.**

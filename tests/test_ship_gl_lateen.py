@@ -36,6 +36,7 @@ AREA_GIVE = 0.06  # her cloth's drawn area: its edges belly and its foot hangs, 
 ON_THE_YARD_M = 5e-3  # her head's ends off her yard's drawn line: her file's whole centimetres
 REEFS = (0, 1, 2, 3)  # no lateen of the files has more than one band: three are tried on each
 REEF_TAKES = 0.2  # the share each of those three takes in
+HEAD_STEP = 0.03  # the least each reef takes off her head, a share of the whole head
 
 
 @pytest.fixture(scope="module")
@@ -286,7 +287,7 @@ def test_a_whole_lateens_reef_lies_along_her_yard(gl_harness, fname, hand):
     cloth, spars = gl_harness.evaluate(CLOTH, d), gl_harness.evaluate(SPARS, d)
     print(f"\n{fname}, {hand}: head, m, clew's height, m, and share of area by corners and drawn")
     for sid, yard in yards.items():
-        flat = {}
+        flat, cut = {}, []
         for a in REEF_SHEETS_DEG:
             whole, heads, clews = cloth[f"0 {a:g}"][sid], [], []
             for n in REEFS:
@@ -315,7 +316,12 @@ def test_a_whole_lateens_reef_lies_along_her_yard(gl_harness, fname, hand):
                     assert share[1] == pytest.approx(left, abs=1e-6), (at, share)
                     assert share[0] == pytest.approx(left, abs=AREA_GIVE), (at, share)
                     print(f"  {sid}, {n}: {heads[-1]:.2f}, {clew[2]:.2f}, {share}")
-            assert all(x > y + 0.5 for x, y in zip(heads, heads[1:], strict=False)), (sid, heads)
+            # each reef shortens her head by a share of it, on the least lateen as on the greatest;
+            # and by as much with her sheet eased as with it flat, where her area is measured
+            least = HEAD_STEP * heads[0]
+            assert all(x > y + least for x, y in zip(heads, heads[1:], strict=False)), (sid, heads)
+            cut = cut or heads
+            assert heads == pytest.approx(cut, abs=ON_THE_YARD_M), (sid, a, heads, cut)
             assert all(x < y for x, y in zip(clews, clews[1:], strict=False)), (sid, a, clews)
     assert not gl_harness.errors
 

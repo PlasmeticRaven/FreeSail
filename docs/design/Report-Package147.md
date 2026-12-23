@@ -5026,9 +5026,9 @@ Beside 3b0bed66's (8f17ec4b's are the same), on the trunk at 32f328a6 merged, wh
 | gate 5b's passage, gate 5c's merchant, gate 5c's cruise, gate 6a, truth 78's fake captain | 756, 3,155, 2,190, 2,102, 3,167: the same | nothing, to the last line |
 
 **The passages, for carried fault 170.** Eighty-eight between eight western ports and two places at the edges, planned on
-3b0bed66 before the headland search came, and with it on this chart: 32 refused both times, the same ones, and no plan
-changed but two refused ones, which no longer lay one mark three times. Neither the search nor the readings' mends open
-any of them.
+3b0bed66 before the headland search came, and on this hash with it: 32 refused both times, the same ones. No plan that
+stands changes. Three refused ones do (Torbay and Dartmouth for Brest, Roscoff for Morlaix), each by one mark that moves
+less than half a mile. Neither the search nor the readings' mends open any of them.
 
 **Package 134's own cases on this chart.** The fifth, the frigate off the Lizard bound among the rocks of Béniguet, passes: one mark
 and a way off the land. Two of the others were written with the marks of the chart before this one, and are
@@ -5049,6 +5049,33 @@ hours at seed 7), 3b0bed66 → now:
 | `merchant-ship`, `merchant-brig`, `merchant-cutter`, `smack-falmouth`, `the-channel-observed` | 164, 120, 117, 132, 41 | the same | nothing of the player's |
 
 Truth 7-923's trials are under "The slow tests on the mended chart", below.
+
+### The slow tests on the mended chart
+
+By step 4's rule, for channel-west alone, on Linux, on 22 December. This table stands for the hash as it is named; the one
+under "The slow tests", above, is of 3b0bed66.
+
+| what was run | on which tree | outcome |
+|---|---|---|
+| the slow tests the rule chooses, first part, 394 cases, truth 7-923's 28 among them | the two lights' rocks out; before the head of the Pierre Blanche and the Castle's coarse cells | 390 passed, 4 expected failures |
+| the rest, 170 cases | 9e43c637 | 170 passed |
+| the pinned days' own tests, 22 | the head in; before the Castle's coarse cells | 22 passed, no digest moved from 3b0bed66's |
+| the nine shipped days | the same; `lugger-roscoff`, which lies at Bas, on 9e43c637 as well | the table above |
+| the chart's files, `test_ports`, `test_places`, `test_captains` and the credits' whole, their slow tests and the audit's full sweep with them, 426 cases | 9e43c637 | 423 passed; three failed by a helper's name, below |
+| `test_chart_waters` whole, 56 | 10058c32 | passed |
+| the 15 pace tests, alone on the machine | 9e43c637 | 14 passed; 7-159 read 491 ticks a second for its floor of 500 |
+
+- **Truth 7-923's trials:** all 28 are 3b0bed66's, line for line.
+- **7-159, the pace with a convoy of six.** Timed again by itself, turn about with the trunk's tree: this one 550, 547 and 553
+  ticks a second, the trunk 560, 555 and 531. The test passes run alone. The low reading came late in a run of fifteen in
+  one process, and is not the chart's.
+- **The three that failed by a name:** 7-1014, 7-1014c and 7-1014d, on 9e43c637 alone. A new helper in the same file had
+  taken their helper's name. It has its own at 10058c32.
+- **The run before these** was on b64a5dc3, with the two rocks in: 206 passed and two failed, truth 7-200 and the merchant's
+  trial of a day, told under the second must. It was stopped there and begun again on the mended chart.
+- **Where two trees differ,** they differ at Bas: a head of sixteen fine cells in open water, and three coarse cells inside
+  the fine grid, which no ship's keel reads there.
+- **Left out:** every other slow test, by the rule, and everything on Windows, which the one whole run gives.
 
 ### Every figure moved in `tests/test_heights.py` and `tests/test_chart_audit.py`, old beside new
 

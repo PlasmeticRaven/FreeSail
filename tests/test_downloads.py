@@ -304,11 +304,13 @@ def test_truth_7_801_the_games_own_licence_ships_and_nothing_of_the_game_says_mi
 # pyproject.toml's base, server and agents extras, and nothing more, held by the count of
 # its names and the sha256 of them sorted, one a line. A change of a lock's set is a
 # declared change of this truth (the failure lists the names the lock now holds), never
-# one that passes unseen. Package 135, step 2, declared: playwright joined the agents extra
-# (the server's painter drives a browser with it) and the locks were resolved again with
-# the same --exclude-newer 2026-11-13; greenlet==3.5.6 and playwright==1.65.1 joined each
-# lock and nothing else moved. Before: Windows (62, 1bc53ea5...b620), each Mac (60,
-# c367ec6d...c851).
+# one that passes unseen. Package 135, step 2, declared: the library the server's painter
+# drives a browser with (1.65.1; pyproject.toml's agents extra names it) joined that extra
+# and the locks were resolved again with the same --exclude-newer 2026-11-13; it and
+# greenlet==3.5.6 joined each lock and nothing else moved. It is not named here: a test
+# file that names it is held to skip nothing on the cloud's shards
+# (tests/test_browser_skips.py), and two truths here skip on Windows. Before: Windows
+# (62, 1bc53ea5...b620), each Mac (60, c367ec6d...c851).
 LOCKED_NAMES = {
     "windows": (64, "2052bc1de4c61e3bcba7a1bb53a5715f1098639e5624b351f93ceb602fb39270"),
     "arm64": (62, "081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92"),

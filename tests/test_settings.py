@@ -552,3 +552,24 @@ def test_a_section_left_empty_or_given_as_one_value_is_refused_in_words(tmp_path
         S.save_settings(yaml.safe_load(text), kept)
     assert str(refused.value) == words
     assert not kept.exists()
+
+
+def test_a_settings_path_with_a_variable_the_terminal_did_not_fill_in_is_said_as_that(tmp_path):
+    """A variable written for another kind of terminal stays in the path as text (the
+    owner typed PowerShell's form at the Command Prompt, 22 December 2026): the settings
+    would then be written in a folder of that name beside the game, and the refusal said
+    only that the file "would be inside the game's folder". It says what happened."""
+    data = S.load_settings(tmp_path / "none.yaml")
+    for odd, name in (
+        ("$env:APPDATA/FreeSail/settings.yaml", "$env:APPDATA"),
+        ("%APPDATA%/FreeSail/settings.yaml", "%APPDATA%"),
+        (str(tmp_path / "%LOCALAPPDATA%" / "settings.yaml"), "%LOCALAPPDATA%"),
+    ):
+        with pytest.raises(S.SettingsError) as refused:
+            S.save_settings(data, odd)
+        said = str(refused.value)
+        assert f"The settings path holds '{name}', a name the terminal did not fill in" in said
+        assert "%NAME%" in said and "$env:NAME" in said
+    # a path that merely holds a percent sign or a dollar is written as ever
+    plain = tmp_path / "100% mine $" / "settings.yaml"
+    assert S.save_settings(data, plain) == plain

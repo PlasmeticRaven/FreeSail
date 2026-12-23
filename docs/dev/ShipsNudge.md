@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 18:07 UTC (seven pinned days are sailing here on the join 2ac37cd8; the final join wants the words' 3978faf4, the trunk at a86c70cf and X-9: tell me its hash and I sail again.) Nudge number: 407.
+Latest note: 2026-12-23, 00:40 UTC (leave given: the view's builder brings up the boat drawn astern and then the lugs, each its own hash with a reader, after its test-only piece; tried here: a reload draws the boat; carried faults 253 and 254.) Nudge number: 428.
