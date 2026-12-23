@@ -29,6 +29,8 @@ name: checks
 #     0`, package 128, step 3: xdist's replacement worker under `--dist loadgroup` is given
 #     work already done and waits for ever, so the shard ends with the test named as
 #     failed), and each shard's junit file kept as an artifact;
+#   - the owner's limit for a model's picture measured on each system, alone on its first
+#     shard's machine once the shard has ended (nudge 430);
 #   - a newer push to the same branch cancels the run of the older one, every job.
 # The three shards of one system are one job definition, fast-tier.yml, called here for
 # each system and by whole-suite.yml for Windows: one definition, so the two cannot drift.
