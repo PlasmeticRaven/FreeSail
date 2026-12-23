@@ -84,7 +84,13 @@ def save_to_file(world: World, path: str | Path, checkpoint: bool = True) -> Pat
     """Write the save (the journal, the definition) and, beside it, the checkpoint (the
     shortcut); a checkpoint that cannot be taken (a rule holding something that will not
     pickle) is left out and the save stands alone, as it always did; and so is one of a
-    world left part-way through a tick (`core.fault`), whose save is of the last whole one."""
+    world left part-way through a tick (`core.fault`), whose save is of the last whole one.
+    A game is saved whole whoever asks: handed a hull, as a station aboard a consort holds her
+    for its world, it is her World's (carried fault 294: a checkpoint whose root was a hull was
+    written at every model's leaving a consort, and none of them could be read)."""
+    from freesail.world.hulls import world_of
+
+    world = world_of(world)
     path = Path(path)
     path.write_text(json.dumps(world.save(), indent=2))
     if checkpoint:
