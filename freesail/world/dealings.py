@@ -122,6 +122,15 @@ def _names_a_boat(words: str) -> bool:
     return key in ("boat", "launch", "cutter", "yawl", "jolly boat", "gig", "pinnace", "barge")
 
 
+def _home_of(person: Any) -> str:
+    return str(getattr(person, "home", "") or "")
+
+
+def _is_of(person: Any, home: str | None) -> bool:
+    """Whether a person is of that ship; any is, where the ship is not known."""
+    return home is None or _home_of(person) == home
+
+
 class Dealings:
     """**One hull's dealings with the ports** (package 84, step 3; the design's §2.4):
     the pilot's coming and going and his conn, the cutter sent for her, her boat and its
@@ -3387,8 +3396,8 @@ class Dealings:
             boat,
             target,
             metres,
-            people=[p.id for p in carrying],
-            fetching=tuple(p.id for p in fetching),
+            people=carrying,
+            fetching=fetching,
             hands=tuple(hands),
             joining=tuple(p.id for p in carrying) if join else (),
             loads=tuple(loads),
@@ -3431,8 +3440,8 @@ class Dealings:
         target: Any,
         metres: float,
         *,
-        people: list[str],
-        fetching: tuple[str, ...] = (),
+        people: list[Any],
+        fetching: list[Any] | tuple[Any, ...] = (),
         hands: tuple[Any, ...] = (),
         joining: tuple[str, ...] = (),
         loads: tuple[Any, ...] = (),
@@ -3457,9 +3466,12 @@ class Dealings:
             port_id="",
             phase=f"pulling for the {her}",
             since_tick=now,
-            people=list(people),
-            landing=tuple(people),
-            fetching=tuple(fetching),
+            people=[p.id for p in people],
+            landing=tuple(p.id for p in people),
+            fetching=tuple(p.id for p in fetching),
+            people_of=tuple(_home_of(p) for p in people),
+            landing_of=tuple(_home_of(p) for p in people),
+            fetching_of=tuple(_home_of(p) for p in fetching),
             to_hull=str(target.id),
             to_name=her,
             hands=tuple(hands),
@@ -3491,22 +3503,31 @@ class Dealings:
         everyone = list(registry.persons() if registry is not None else [])
         to_hull = str(job.payload.get("hull") or self.boat.to_hull or "")
 
-        def in_boat(pid: str) -> Any:
-            # a person in this boat by his id, which is his post's and so shared by every
-            # hull's company (package 82b, item 5: the owner's sixteen names, landed as the
-            # far brigs' people of the same posts by an id map over every hull): one in a
-            # boat, of her own company first, then of the ship she went to
-            found = [p for p in everyone if p.id == pid and p.hull is None and p.where == "boat"]
+        def in_boat(pid: str, of: str | None) -> Any:
+            # a person in a boat by his id, which is his post's and so shared by every hull's
+            # company, and the ship he is of. Where the boat was not told that (a checkpoint
+            # from before): of her own company first, then of the ship she went to (package
+            # 82b, item 5)
+            found = [
+                p
+                for p in everyone
+                if p.id == pid and p.hull is None and p.where == "boat" and _is_of(p, of)
+            ]
             for home in (str(self.hull_id), to_hull):
-                mine = [p for p in found if str(getattr(p, "home", "") or "") == home]
+                mine = [p for p in found if _is_of(p, home)]
                 if mine:
                     return mine[0]
             return found[0] if found else None
 
-        def aboard_her(pid: str) -> Any:
-            # a person fetched: aboard the ship she went to, of that ship's company first
-            found = [p for p in everyone if p.id == pid and str(p.hull or "") == to_hull]
-            hers = [p for p in found if str(getattr(p, "home", "") or "") == to_hull]
+        def aboard_her(pid: str, of: str | None) -> Any:
+            # a person fetched: aboard the ship she went to; where the boat was not told whose
+            # he is, of that ship's company first
+            found = [
+                p
+                for p in everyone
+                if p.id == pid and str(p.hull or "") == to_hull and _is_of(p, of)
+            ]
+            hers = [p for p in found if _is_of(p, to_hull)]
             return (hers or found or [None])[0]
 
         stage = job.payload.get("stage")
@@ -3533,11 +3554,11 @@ class Dealings:
                 {"ship": str(target.id)},
             )
             joined: list[Any] = []
-            for pid in self.boat.landing:
-                p = in_boat(pid)
+            for pid, of in self.boat.each("landing"):
+                p = in_boat(pid, of)
                 if p is None:
                     continue
-                self.boat.people = [x for x in self.boat.people if x != pid]
+                self._out_of_the_boat(pid, of)
                 if pid in self.boat.joining:
                     # of her company from here (package 60), rehomed before he is put aboard,
                     # as a prize master is: a station held through him comes as her own
@@ -3547,25 +3568,27 @@ class Dealings:
                     joined.append(p)
                     continue
                 put_aboard(world, p, target, "quarterdeck", by=f"the {hull_name(world.own)}'s boat")
-            self.boat.landing = ()
+            self.boat.landing = self.boat.landing_of = ()
             self.boat.joining = ()
             if moving:
                 self._came_aboard(target, joined)
-            for pid in self.boat.fetching:
-                p = aboard_her(pid)
+            for pid, of in self.boat.each("fetching"):
+                p = aboard_her(pid, of)
                 if p is None or str(getattr(p, "hull", "") or "") != str(target.id):
                     continue
                 p.hull = None
                 p.where = "boat"
                 p.port = None
+                known = [home for _, home in self.boat.each("people")]
                 self.boat.people = [*self.boat.people, pid]
+                self.boat.people_of = (*known, _home_of(p)) if None not in known else ()
                 target.record(
                     Severity.ROUTINE,
                     "person.moved",
                     f"{p.name} went down into the {hull_name(world.own)}'s boat.",
                     data={"person": p.to_dict(), "ship": str(self.hull_id)},
                 )
-            self.boat.fetching = ()
+            self.boat.fetching = self.boat.fetching_of = ()
             self.boat.phase = "pulling back to the ship"
             return
         if stage == "back":
@@ -3603,8 +3626,8 @@ class Dealings:
                 )
             if moving and self.boat.loads:
                 self._loads_stand_down()
-            for pid in list(self.boat.people):
-                p = in_boat(pid)
+            for pid, of in self.boat.each("people"):
+                p = in_boat(pid, of)
                 if p is None:
                     continue
                 put_aboard(world, p, own, "deck", by="the boat", said=False)
@@ -3621,6 +3644,15 @@ class Dealings:
                 self._record(severity, kind, text, data)
 
     # -- the company moved by the boat (package 60, step 2) --------------------------------
+
+    def _out_of_the_boat(self, pid: str, of: str | None) -> None:
+        """One person out of her lists: he, and not another ship's man of the same post."""
+        left = self.boat.each("people")
+        mine = [x for x in left if x == (pid, of)] or [x for x in left if x[0] == pid]
+        for x in mine[:1]:
+            left.remove(x)
+        self.boat.people = [i for i, _ in left]
+        self.boat.people_of = tuple(h for _, h in left if h is not None)
 
     def _in_the_boat(self) -> bool:
         return bool(self.boat.hands) or bool(self.boat.people)
@@ -3669,7 +3701,7 @@ class Dealings:
             boat,
             target,
             metres,
-            people=[p.id for p in persons],
+            people=persons,
             hands=tuple(hands),
             joining=tuple(p.id for p in persons),
             loads=tuple(rest),
