@@ -12,6 +12,8 @@ You are the builder of one package of FreeSail, a text-first simulation of the a
 
 So: **one rule for every ship.** A crewed ship has her own sea, raised by her own wind at her own place, and her own motion on it, and everything that reads a sea or a motion acts for her exactly as it acts for the player's first ship. No ship is spared the sea and none is given a kinder one. The measure the owner holds every piece to: true to the sea, and good enough to play by. And the tenet: the game should become less brittle over time, not more.
 
+**Added by the lead on 23 December, 06:31 UTC, on the owner's further word.** The first report showed that nine shipped scenarios keep no sea at all, for the player's ship either (a sea is made only where the weather's systems drive the wind with no script, or the file says so). Asked whether those should be given one, the owner said, word for word: **"Yes, let's make the sea a standard element for scenarios, and for every hull."** So the scope gains one piece, as its own commit after the sea for every hull: **every scenario keeps a sea.** Say in the report what raises it where the wind is scripted; whether a file may still say it keeps none, and for what (a test's quiet water, never a shipped game); and for each of the nine shipped scenarios, the player's own ship's day old beside new, sailed to its end. The lead's one list of 05:57 and its answers of 06:20 and 06:31 stand with this (her wind when followed first and alone; her sea at her making; the boats' swamping behind a switch, off; the far sum; older checkpoints).
+
 ## What stands today (read by the lead and by the ships session on the gate's code; confirm each before you build on it)
 
 - `World.__init__` makes `self.sea` and `self.motion` only where the scenario keeps a sea; `_crew_scenario` says `sea=False` for every crewed ship but the first, so on her hull both are None.
@@ -87,6 +89,14 @@ By the owner's rules of 18 December (`docs/gates/README.md`). **Yours:** lint an
 Report to the lead by `create_trigger` (persistent_session_id `session_01DTAvj6mwzAZMm2fER1Bi3U`, initiation `human_request`, a short name, **your whole message as the trigger's own prompt**, beginning "From package 150:", and no `run_once_at`) and then `fire_trigger` on the id it returns, **with no `text`**. If `create_trigger` is refused, say so in your branch's report and go on; do not look for another road.
 
 Each report is one message. **The lead gates the hash you have reported, never one you have merely pushed.** Your own estimates of time are not deadlines. Correct in your next message anything you told the lead that proved untrue. The lead manages this session and may rule a named change in by message.
+
+**Added by the lead on 23 December, 06:53 UTC: the boats' form, the owner's choice.** The owner, word for word, about 06:50 UTC: "Agreed, B is reasonable, but we should account for losses in heavy seas: a crew should still be given the opportunity to move into the boat, or be moved into it with the stationed people preferred and by seniority to capacity when the ship goes down, and, if possible, we should consider whether multiple boats can be created from a ship to represent each actual boat it has."
+
+So the boats' commit of this package is **form B, built, with the switch on once it is gated**: no boat is manned or sent in a sea above her weather, and the refusal says why in the game's own words; a boat already away when the sea gets up is warned in the ship's log and her own, urgently, and has a stated number of minutes to come alongside before she is lost; one that stays out past the warning is lost as the rule has it. Three things beside it:
+
+- **Leave the way out open.** B's refusal must be written so that a later order to leave a ship that is going down can man a boat in any sea: one named place where the refusal is decided, with its reason, and a test that the place is the only one. Do not build the leaving of a ship.
+- **Not in this package:** leaving a ship that goes down (the stationed people first, then by seniority, to each boat's number), and a boat on the sea for each boat a ship really carries. Both are a boats' package of their own, to be put before the owner. Report what you meet in the code that bears on them (how many of a ship's boats may be hulls at once; which boats have no file; what happens to a ship's people today when she founders), as findings and not as work.
+- **The number of minutes and the words of the warning** are yours to propose in your report with what you tried; the lead rules them in or carries them to the owner.
 
 ## The rules that hold whatever else (not for bargaining)
 
