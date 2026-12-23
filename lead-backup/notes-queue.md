@@ -2986,3 +2986,12 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Chart's reader VERDICT-6 (ace0eeec): step 0 no must; S1 Black Rock's mark for next step; chart told (trigger trig_01SpMkbKxuZHwKJ8QDt9K75o stamped 14:03, TO FIRE). Step 0 waits on tests-only commit + tools reader af7a.
 - Whole run 313 (51333813164): at 13:57 lint, browser, ubuntu shard 4 passed; eleven shards running. 314 (51345140401): one running, rest queued.
 - Check-in: trig_01XVqAMDH3UsHN5LqKrL2yaT fires 14:19.
+
+== 14:08 UTC 23 Dec ==
+- Trunk tip 08051164 (docs only; record of 184/189/302). Code still 7733e3d0. NEXT NUDGE 470. NEXT FREE FAULT 305.
+- ST MALO named bdb0f25e (claude/charts-st-malo). Stage $S/wtMalo head cca50fdf tree 077468d7 (trunk + bdb0f25e; same as builder's tip outside docs/dev). Readers: view reader (VERDICT-10; fired 14:06); second = chart's reader AFTER its VERDICT-7 (303). Chart told (trig_011JRuY7yJdLdiSJircemPxp stamped 14:09 TO FIRE). Asked chart: is any of the fifteen shut berths used by a shipped scenario.
+- 4185f080 (189): suite reader ac31 NO MUST (verdict-189-suite-4185f080.md; to back up to trial-6). Second reader: DOOR's READER (cloud; reader/VERDICT-harbour-wait-4185f080.md), fired 14:08. Merges on two no-must + green check. May 1: comment says 301 should say 189 (ask ships session to fix with next touch).
+- 138's three: SECOND READER a30e resumed 14:05 on $S/wt138x (verdict $S/verdict-138-guard-3fbb2016.md; copies $S/rd138x/). Journals' reader VERDICT-18 to come.
+- 302 open half: builder's facts recorded; (b) NOT built until owner says whether a leaving for good holds at a moment loaded to before it. QUESTION FOR THE OWNER (new): put in the next update. Asked 138 one more reading (non-final leaving: is the question put again after a load to before).
+- Local readers running: aefd (officer tip; second verdict file to come), af7a (chart step 0 tools), a30e (138 guard). ac31 FREE.
+- Cloud readers out: journals' (138, V18), play reader (303), chart's reader (303, V7), view reader (St Malo, V10), door's reader (189). Five.
