@@ -454,3 +454,95 @@ def test_where_the_browser_gives_no_webgl_todays_picture_is_drawn(tmp_path):
     assert got["record"]["gl"] == {"drawn": False, "why": "no WebGL2"}, got["record"]
     assert got["record"]["caption"].startswith("Amazon")
     assert got["png"].startswith("data:image/png;base64,")
+
+
+# ---------------------------------------------------------------------------
+# The pilots: the orbit's picture, from her deck, and focused on a thing in sight (V-g61)
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def with_a_brig():
+    """The frigate off Cartagena at noon, a brig seven cables on her starboard bow, 40 degrees."""
+    w = _world(12, heading=90.0)
+    off = destination(w.position, 130.0, 7 * units.CABLE)
+    put(w, "merchant brig", "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE)
+    w.run(60)
+    return w
+
+
+def _asked(w, facing: str = "", **aim: Any) -> Any:
+    from freesail.ui.painter import ORBIT
+
+    kept = _Kept()
+    p = Painter(canvas=kept, gl=True, orbit=ORBIT)
+    made = p.paint_for(w, _seat(w), SHIP, facing, "now", "", aim or None)
+    return made if isinstance(made, str) else (made, kept.asked[-1])
+
+
+def test_a_picture_from_her_deck_looks_any_way_and_at_a_thing_in_sight(with_a_brig):
+    """The owner's words of 23 December: from the quarterdeck at a man's height, any degrees from
+    her bow, and "focused on" a sail or a mark in sight, by the glass; refused in words for a
+    thing not in sight."""
+    w = with_a_brig
+    for facing, turn, said in (
+        ("", 0.0, "ahead"),
+        ("40", 40.0, "40 degrees from the bow to starboard"),
+        ("350", 350.0, "10 degrees from the bow to larboard"),
+        ("270", 270.0, "to larboard"),
+    ):
+        pic, asked = _asked(w, facing, deck=True)
+        assert asked["aim"]["turn_deg"] == turn and asked["aim"]["glass"] == 0
+        assert pic.facing == f"from her deck, looking {said}" and pic.from_deck
+        assert pic.words().startswith(f"What is seen from her deck, looking {said}, at now")
+    pic, asked = _asked(w, "", deck=True, focused_on="the brig")
+    aim = asked["aim"]
+    assert aim["turn_deg"] == pytest.approx(40.0, abs=6.0) and aim["glass"] in (1, 2)
+    assert "through the glass" in pic.facing and aim["target"]["dist_m"] > 500.0
+    pic, asked = _asked(w, "", focused_on="the brig")
+    assert not asked["aim"]["deck"] and not pic.from_deck
+    assert (asked["facing"] - aim["turn_deg"]) % 360.0 == pytest.approx(180.0, abs=0.01)
+    assert _asked(w, "", deck=True, focused_on="the Victory").startswith("Nothing in sight")
+
+
+def test_the_deck_is_not_offered_where_the_plain_picture_is_drawn(with_a_brig):
+    w = with_a_brig
+    for p in (Painter(canvas=_Kept()), Painter(canvas=_Kept(), gl=True)):
+        told = p.paint_for(w, _seat(w), SHIP, "", "now", "", {"deck": True})
+        assert isinstance(told, str) and "from the deck" in told
+        pic = p.paint_for(w, _seat(w), SHIP, "90", "now")
+        assert not isinstance(pic, str) and pic.about == ""
+
+
+def test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig(with_a_brig):
+    """Drawn by the page itself: from off her on the brig's far side she is in the frame, from the
+    side she lies on she is not, and the words say so and where to stand; from her deck she is in
+    it when looked at, by the eye and by the glass."""
+    from freesail.ui.painter import ORBIT
+
+    w = with_a_brig
+    p = Painter(gl=True, wait_s=60.0, orbit=ORBIT)
+    try:
+
+        def drawn(facing: str = "", **aim: Any):
+            pic = p.paint_for(w, _seat(w), SHIP, facing, "now", "", aim or None)
+            assert not isinstance(pic, str), (pic, p.last_fault)
+            gl = _drawn_or_skip(p.record(pic.id) or {})
+            assert [pic.width, pic.height] == ORBIT["px"]
+            assert _pixels(pic.data).std() > 5.0
+            return pic, gl["in_frame"]["shown"]
+
+        over, there = drawn("220")
+        assert there == 1 and "is in the picture" in over.about
+        away, there = drawn("40")
+        assert there == 0 and "is not in the picture; from " in away.about
+        for aim in (
+            {"deck": True, "focused_on": "the brig"},
+            {"deck": True, "focused_on": "the brig", "glass": "high"},
+            {"focused_on": "the brig"},
+        ):
+            assert drawn("", **aim)[1] == 1, aim
+        assert drawn("40", deck=True)[1] == 1
+        assert drawn("220", deck=True)[1] == 0
+    finally:
+        p.close()

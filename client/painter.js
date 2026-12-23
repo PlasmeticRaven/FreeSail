@@ -181,7 +181,7 @@
     var on = function (a) {
       return v[0] * a[0] + v[1] * a[1] + v[2] * a[2];
     };
-    var f = on(cam.F), k = Math.tan(root.ShipGL.ORBIT_FOV / 2);
+    var f = on(cam.F), k = Math.tan(cam.fov / 2);
     return f > 0 && Math.abs(on(cam.R)) < f * k * aspect && Math.abs(on(cam.U)) < f * k;
   }
 
@@ -209,6 +209,29 @@
     return { of: others.length, shown: here, best: deg, best_shown: most };
   }
 
+  /** Where the eye on her deck looks (`req.aim`): `ShipGL.deckOf`'s {at, turn, rise, glass}. With a
+   *  target the eye goes to her rail on its side, up on the poop for one abaft the beam, and looks
+   *  at half its height. */
+  function deckLook(aim, drawing) {
+    var turn = U.rad(aim.turn_deg || 0), rise = 0, t = aim.target;
+    var stand = P.deckStand(drawing, !!t && Math.cos(turn) < 0), at = stand.at;
+    if (t) {
+      at = [at[0], Math.sin(turn) * Math.max(stand.half - RAIL_IN_M, 0), at[2]];
+      // it lies so from her middle, and is looked at from where the eye stands
+      var x = t.dist_m * Math.cos(turn) - at[0], y = t.dist_m * Math.sin(turn) - at[1];
+      turn = Math.atan2(y, x);
+      rise = Math.atan2(t.high_m / 2 - at[2], Math.max(Math.hypot(x, y), 1));
+    }
+    return { at: at, turn: turn, rise: rise, glass: aim.glass || 0 };
+  }
+  var RAIL_IN_M = 0.6; // an eye at her rail stands this far within her side (judgement)
+
+  /** What of the ships in sight is in the frame from her deck: {of, shown}. */
+  function deckShips(others, deck, heel, heave, aspect) {
+    var cam = root.ShipGL.deckOf(deck, heel, heave, 0);
+    return { of: others.length, shown: others.filter(function (s) { return inFrame(s, cam, aspect); }).length };
+  }
+
   /** The model's picture by the WebGL (above): a promise of {canvas, span: "", ms, caption, gl},
    *  or null where the browser gives no WebGL2 or the view would not start. */
   function glPicture(req) {
@@ -216,8 +239,10 @@
     if (!G || !Sc || !drawing || !snap || typeof snap.ship.heading !== "number") return null;
     var t0 = now(), t = snap.tick, ss = PICTURE_SS;
     var o = req.orbit || null, eye = o ? { tilt: U.rad(o.tilt_deg), zoom: o.zoom } : null;
+    // from her deck (`req.aim`, a pilot: `ship_view`'s from_deck and focused_on)
+    var aim = req.aim || null, deck = aim && aim.deck ? deckLook(aim, drawing) : null;
     var w = (o ? o.px : SHIP_PX)[0], h = (o ? o.px : SHIP_PX)[1], hv = h - CAPTION_BAND_PX;
-    var rad = req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
+    var rad = deck ? deck.turn + Math.PI : req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
     var scene = Sc.make({
       ship: function () {
         return drawing;
@@ -257,6 +282,7 @@
       coast: coast,
       eye: o ? 0 : Sc.SCENE_EYE_M,
       orbit: eye,
+      deck: deck,
       heave: o && made.sea ? made.sea.heave : 0,
       waves: o && made.sea ? made.sea.waves : null,
       hull: ALL_ON.hull,
@@ -270,10 +296,10 @@
     var between = !o && made.others.some(function (s) {
       return lyingBetween(s, rad, herHalf);
     });
-    var framed = o ? framedShips(made.others, skeleton, rad, heel, eye, w / hv) : null;
+    var framed = !o ? null : deck ? deckShips(made.others, deck, heel, made.sea ? made.sea.heave : 0, w / hv) : framedShips(made.others, skeleton, rad, heel, eye, w / hv);
     var caption = [
       drawing.name,
-      "viewed from " + (req.facing_words || facingWords(rad)),
+      deck ? aim.words : "viewed from " + (req.facing_words || facingWords(rad)),
       req.from_boat ? "" : "heel " + U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
       between ? BETWEEN_WORDS : "",
     ]
@@ -385,10 +411,16 @@
       }
     }
     return made.then(function (got) {
-      var c = fitted(got.canvas, req.max_px);
+      var c = fitted(got.canvas, req.max_px), png = c.toDataURL("image/png");
+      // a picture past the bound the server keeps is drawn smaller, not lost: a rough sea to the
+      // horizon packs badly (the orbit's and the deck's pilot)
+      for (var px = Math.max(c.width, c.height) * 0.85; req.orbit && req.max_bytes && png.length * 0.75 > req.max_bytes && px > 400; px *= 0.85) {
+        c = fitted(got.canvas, px);
+        png = c.toDataURL("image/png");
+      }
       var rk = snap.reckoning;
       return {
-        png: c.toDataURL("image/png"),
+        png: png,
         width: c.width,
         height: c.height,
         span: got.span,
