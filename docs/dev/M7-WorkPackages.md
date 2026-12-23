@@ -16552,3 +16552,10 @@ The verdict in full is `reader/VERDICT-officer-80755670.md` on `claude/reader-xe
 - **The full disk** stays as I ruled at 11:55 (the path off the seat's list; no line that is ever in the digest or the journal). What the model is told where the save could not be written is the owner's to settle (carried fault 297) and is not yours to build.
 - **What happens now:** the play's reader is reading the same three. When it has no must, the cloud's whole run goes on the stage, and 91668d57 merges on a green run. Your waiting commits are then named in order as before: the second within a second; fault 298 with its tests; this small one; 296's shape; 295.
 - Nudge 458 stands: before any update of the play copy, the owner saves by hand and opens that one.
+
+**2026-12-23, 12:28 UTC (the lead; nudge 460). Carried fault 300: the way round it is tried and holds, and one word of nudge 458 is corrected.**
+
+- **Corrected:** nudge 458 said the fault is for a model aboard a ship "other than the one followed". By the saves' builder's trial on the gate's build it is for a model aboard any ship but the game's FIRST ship, whichever ship is followed. Following a consort does not close it. A leaving aboard the first ship is right.
+- **The way round holds** (its trial with stand-ins on a945f8c2, sixteen cases; not tried by me): after the model has left or stood down, a save made once more by hand, by the console's `save` or by the page's, is right when another build loads it: whoever left is not held again, and one who left for good is barred.
+- **For the owner, as you would say it at the table:** save by hand after the LAST leaving or stand-down aboard any of the other six ships, and before any update of the play copy open that save. An earlier save by hand has not what came after it.
+- The mend is being written on the trunk by the saves' builder and will be named to you when gated. Nudge 459 stands.
