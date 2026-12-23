@@ -109,4 +109,10 @@ Right: words of the brief and two tests. The brief is what a model is told, so a
 | `--slow -m slow tests/test_checkpoint.py` | 9 passed, exit 0 |
 | `--slow -m slow tests/test_harbour.py` | 4 passed, exit 0 |
 | `--slow -m slow tests/test_knowledge.py` | 19 passed, exit 0 |
-@@REST@@
+| `--slow -m slow tests/test_officer.py tests/test_rollup.py` | 4 passed, exit 0 |
+| Truth 7-606, two cases: a book, the topgallant yards | with one name taken out, the case of the book fails as it should |
+| `tests/test_known_truths.py --slow`, **101 of its 293 slow tests** | 89 passed, 8 failed as expected (xfail), 4 failed |
+
+**The four that failed are floors of speed**, 500 ticks a second or so: truth 51 for the frigate, and the same floor on the gate's day, on the passage and on the day under systems. Other runs had this machine at a load of 4.5 to 7.5 on its four processors. Two of them run again at 4.5 gave 424 and 445 ticks a second; the output is in `scratchpad/verdict-officer-f6335e53-pace.txt`. I do not hold them against the branch, but I have not shown that they pass here on a quiet machine, nor what the trunk gives.
+
+**Not run:** the other 192 slow tests of `test_known_truths`. I began them all and stopped, for at that load they would have taken many hours. The 101 are the first 63 in the file, 11 more, and 27 chosen for the officer, the captain, stations and replays; those 27 gave 26 passed and 1 xfail, exit 0. The branch changes five lines of that file, all in truth 7-606. Nor did I run truth 7-606 whole on this tip (70 passed at 4485b2b8), the census of names, or the whole suite.
