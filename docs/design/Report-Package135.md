@@ -1,3 +1,74 @@
+# Package 135, her boat drawn astern in both views (carried fault 253, nudge 428; report)
+
+The pilot's builder, 23 December 2026, for the lead. One commit on the trunk at 57d3aef6, on
+`pkg-135-boat`. The reports below this one stand where this one does not speak.
+
+## In a line
+
+Veer the boat astern and she is drawn there, towing on her painter; hoist her in and she goes. The
+view is rescaled in a step each time, and the page need not be loaded again. It holds in the plain
+view and in the WebGL.
+
+## 1. December's work, as it was read
+
+ca45d94a and 770cc05e went on without a conflict, and nothing in them is redesigned: she is drawn
+while her served `place` is "in_tow", and her frame holds her box only then (the owner's B-7). Their
+passage of the notes, with its reader's findings, is brought in whole
+(`docs/dev/TuningNotes.md`, "The boat's viewer list").
+
+## 2. What I added, because today's view needed it
+
+December's drawing was made for a level view on a flat sea. The WebGL view now opens in the orbit,
+which looks down on her over a moving one. Three things are new, and are for the reader to look at
+hardest:
+
+1. **She floats on the drawn water.** She rose with the ship and not with the water under her, by up
+   to 1.5 m in 18 knots of wind, her sides standing half a metre and less out of it. She now lies on
+   the water's own line where she is (`afloatOf`).
+2. **She has an inside.** From above she was a hollow hoop with the sea showing through. She has the
+   inner faces of her sides and her bottom boards now, seen from above alone. Their size is my
+   judgement, for the look.
+3. **The pointer finds a thing where it is drawn.** An old fault met on the way: in a sea, the words
+   under the pointer were found as if the ship had not risen or fallen (`lastPass`).
+
+The plain view and the fixed WebGL view draw none of the inside and have no sea to float her on.
+
+## 3. The pictures
+
+`docs/design/pictures/package135-boat/`, each a strip of three: her boat aboard, veered astern, and
+hoisted in again, on one page never loaded again. The brig and the cutter, each in the plain view
+(`-plain`), the WebGL as it opens (`-webgl`) and the fixed WebGL (`-webgl-fixed`). Each ship is hove
+to before the boat is hoisted in, so her sails differ in the third. `boat_looks.py` makes them.
+
+**What the step costs the eye:** as the WebGL opens, the ship is drawn at 0.79 of her size (the
+smack) to 0.95 (the razee) while the boat tows. The notes have every ship.
+
+## 4. What was run
+
+Each file whole, with the slow tests, one worker, on the tree this report is committed with
+(Python 3.13, Linux, the browser there). None failed and none was skipped.
+
+| Files | Passed | Time |
+|---|---|---|
+| `test_view_geometry.py` | 1,727 | 21 min 54 s |
+| `test_ship_gl.py`, `_boat`, `_frame`, `_lateen`, `_ports` | 135 | 5 min 53 s |
+| `test_ship_gl_cloth.py`, `_depth`, `_rounds`, `_scene`, `_ships`, `test_seaway.py`, `test_view_payload.py` | 84 | 8 min 59 s |
+| `test_harbour.py`, `test_page_keys.py`, `test_pictures.py`, `test_conftest_lists.py`, `test_in_world.py`, `test_workflows.py`, `test_browser_skips.py` | 190 | 8 min 4 s |
+| `test_picture_gl.py`, alone, the budget with it | 13 | 1 min 17 s |
+
+**Not run:** the whole suite, Windows, and the long days. The page and its drawing are all that is
+changed; no rule of the game, no ship file and nothing served is touched. **Carried fault 146**
+stands: truth 7-284 on Python 3.13.
+
+## 5. Left
+
+- **The boat on her booms** is not drawn while she is aboard, and the rescale is a step and not
+  eased: both as December left them, the second by the owner's B-7.
+- **One water line serves all the boats in tow.** No ship tows two today. If one ever does, each
+  wants its own.
+- **She keeps in line astern.** She does not yaw or sheer on her painter, nor roll across the sea.
+- **Carried fault 146,** said again as asked: truth 7-284 on Python 3.13.
+
 # Package 135, hash D: step 9, the model's picture at the pilot's standard (report)
 
 The pilot's builder, 19 to 22 December 2026, for the lead. Hash D holds steps 8 and 9 on hash C
