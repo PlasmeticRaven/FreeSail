@@ -143,7 +143,8 @@ old digest.
 the ground up the Carrick road (50.2010 N 5.0339 W) and lay there to the day's end; now she stops by the Black Rock (50.1434 N
 5.0320 W) and goes down at 42,615 s. The depths along her track are the same on both. In `merchant-schooner-plymouth` another of
 the world's ships lies aground at one place on both (50.3187 N 4.1219 W). The planner's first leg out of Falmouth crosses the
-Black Rock on either chart (in `dispatches-falmouth` the ship's own answer says so of her line); that is older than this step.
+Black Rock on either chart (in `dispatches-falmouth` the ship's own answer says so of her line). Her loss is the planner's by
+this session's reading, and not proved; it is carried with fault 287, a captain who shapes a course over a rock and stands on.
 
 **The planner's passages:** the 88 between eight ports and the two edges of the chart, laid on both. The same 32 are refused on
 both. In 21 a turning mark is laid elsewhere, for the coast's lie at its headland is read a little differently: off the Isles of
