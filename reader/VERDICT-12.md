@@ -84,3 +84,28 @@ Python 3.13, stand-ins only, fast and slow; the mark mine leave if started was n
 ## Not checked
 
 The whole suite, Windows, any real program or model. Twelve scenarios' names. What the session of "Mr Fox" can do once seated: my stand-in's launch had ended before I could ask. e8cb8719, which another reader has. The library's sentences of my tenth: by reading and by the builder's tests, not by trials of my own.
+
+---
+
+# The stage: 2af49577 on `claude/trial-3`
+
+**Nothing I found differs on the stage, for better or worse. The verdicts above stand, and the must is in it.** (`b2eab9f7`, the builder's tip, adds the report alone.)
+
+The bridge, the watch, the desk, the consent files and the door's and bridge's own tests are the same, byte for byte, as at 47dc0cea.
+
+**One correction to the note that came with it.** It says the trunk's side changed nothing of the doors. It did change `freesail/ui/harbour.py` and `freesail/settings.py`: a new setting for the most ships the view draws (`view.ships_most`), which the harbour hands to the game's driver. I read those changes. They do not touch how a door is started, judged or stopped. One thing follows from them for the suite's commit: a harbour now reads its settings file as soon as it is made (READ), so more tests than the four I counted in my tenth will open the person's own default file. It reads only, and falls back to the defaults if the file is broken.
+
+**Tried again on the stage**, all OBSERVED:
+
+| | What came |
+|---|---|
+| The must: an order, then a `stand_by`, in the same instant | of 20: 10 run at once, 1 late, **9 not run**; 2 ms and 10 ms apart, all run at once |
+| The eleventh's must, both roads; the last parts and an order together | the order not run, the parts in order |
+| A way out beside a part, a game at 3 seconds an answer | 0.1 s, each of the four |
+| The refused call that is cut | still "it was run" |
+| "Mr Fox", bound to the director's station | still admitted with a ship's list |
+| The director's tools as later calls at ships' stations | refused |
+
+**What ran on the stage.** Fast and slow: `test_mcp_server`, `test_token_doors`: 181 passed; `test_claude_door`, `test_outside_door`, `test_agent_api`, `test_pictures`, `test_sail_keys_doors`, `test_clock_fault`, `test_consent`, `test_consent_promises`: 342 passed. Fast only: `test_settings`, `test_harbour`: 145 passed. None failed.
+
+**Not checked on the stage.** The whole suite. `test_crews`: I started it and it did not end in the time I gave it, so it counts as not run. The trunk's own changes, but for the two files above.
