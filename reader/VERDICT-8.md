@@ -93,3 +93,54 @@ The live page:
 ## Not checked
 
 The whole suite, Windows, a real graphics card, the stage's merge (3d704e64), the scenario the owner played, and a real model's seat.
+
+---
+
+# The commit on top, b9b7f6f1: PASS WITH FINDINGS. No must, one should, no may.
+
+Read at b9b7f6f1, one commit on 7b9e1395. The must and the two shoulds held over from above are met. OBSERVED unless I say otherwise.
+
+**SHOULD: one of the new words is not true of the picture most games give.** The harbour now says "A picture given to a model has the nearest four, whatever is set here." That is so of the new picture (`--picture webgl`). The default is the plain one, and it draws no other ship at all: I had it painted with six ships in sight, and she stands alone in it. "A picture given to a model never has more than the nearest four" is true of both. Only the words need changing.
+
+## 1. My four faults that passed: all four are caught now
+
+| Planted | Result |
+|---|---|
+| the page's own four put back | caught |
+| the driver passes over the setting | caught |
+| the drawing's route passes over the setting | caught |
+| no redraw as the setting is kept | caught |
+| the picture's snapshot without its bound | caught |
+| the picture's bound at six | caught |
+
+The first four by the new browser test, the last two by the new picture's test. The new browser test waits up to a minute for each count, so it fails after a minute and not at once; that is fair.
+
+## 2. The picture's time: back under the budget
+
+Twelve ships in sight, all awake, a cap of 12. A software renderer's figures, not the owner's card's:
+
+| | Drawn | The first three, median | All six |
+|---|---|---|---|
+| the parent, e09eddae | 4 | 0.95 s | 0.91 to 1.03 |
+| 7b9e1395 | 12 | **2.07 s** | 1.96 to 2.20 |
+| b9b7f6f1 | 4 | 0.92 s | 0.89 to 0.96 |
+
+The budget's own test, with those twelve ships put into it, passes; at 7b9e1395 it failed.
+
+## 3. The page the owner looks at still draws them all
+
+Six in sight at a cap of 4: six drawn. Twelve at a cap of 12: twelve drawn. A frame took 77 and 93 to 97 ms, about as before.
+
+## 4. The other changed words
+
+The empty box, "as many as at full detail": true, as a count. There are never fewer than four, as the longer words beside it say.
+
+## 5. The bound is on what the painter is handed
+
+- With twelve in sight and the player's number at twelve, the page is served twelve. The painter is handed four ships and four drawings, for the ship's view and the chart's.
+- **The fifth ship on is still in what the painter is handed, in one other way:** the lookout's own report of the strangers, which goes with every snapshot: her key, her bearing, the distance as he judges it, and what he has made out. That is older than both commits, and the chart draws from it. It is not her true place nor her drawing, and a model at a station has the same report from its own readings. A model gets the painted picture and not this data. I count it no fault.
+
+## What I ran, and did not
+
+- **Run clean:** `test_picture_gl` (14), and the harbour's two browser tests of the view's setting (2). All passed.
+- **Not checked:** the whole suite, Windows, a real card, the stage's merge (7966d8b5), and a real model's seat.
