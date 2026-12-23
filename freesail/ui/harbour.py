@@ -577,6 +577,7 @@ class Door:
         on_refuse: Callable[[], None] | None = None,
         scratch: Path | None = None,
         first_line: str = "",
+        asked_line: str = "",
     ):
         self.id = ident
         self.kind = kind
@@ -657,6 +658,8 @@ class Door:
                 self.proc.stdin.close()
         if first_line:
             self._add(first_line)  # before anything the session says
+        if asked_line:
+            self._add(asked_line)
         if kind in AGENT_KINDS and sys.platform.startswith("win"):
             if self._job is None or self._job.handle is None:
                 # said, and not passed over in silence: what the session's program
@@ -2194,7 +2197,7 @@ class Harbour:
             env.pop(name, None)
         if why := claude_cli.signed_in(cli, env):
             raise HarbourError(why)
-        return {"cli": cli, "model": model, "env": env}
+        return {"cli": cli, "model": model, "env": env, "effort": config["effort"]}
 
     def start_door(
         self,
@@ -2262,6 +2265,12 @@ class Harbour:
             if ready is None:
                 ready = self.claude_ready()
             cli, model, env = ready["cli"], ready["model"], dict(ready["env"])
+            try:
+                # this session's own effort where one was chosen at its start, else the
+                # settings' (medium where they say nothing)
+                effort = settings_mod.claude_effort(effort, default=ready["effort"])
+            except SettingsError as e:
+                raise HarbourError(str(e)) from None
         else:
             env = dict(os.environ)
             argv = self.door_argv(kind, station, ship, seat_model=seat_model, model=model)
@@ -2317,7 +2326,14 @@ class Harbour:
                 more: dict[str, Any] = {}
                 if kind == "claude":
                     argv = claude_cli.seat_command(
-                        cli, ROOT, self.game_url, station, ship, model, harbour_mcp=launch
+                        cli,
+                        ROOT,
+                        self.game_url,
+                        station,
+                        ship,
+                        model,
+                        harbour_mcp=launch,
+                        effort=effort,
                     )
                     scratch = made = Path(tempfile.mkdtemp(prefix="freesail-seat-"))
                     more = {
@@ -2327,6 +2343,9 @@ class Harbour:
                         "on_refuse": functools.partial(desk.close_harbour_mcp, launch),
                         "scratch": scratch,
                         "cwd": scratch,
+                        # what was asked of the program, said in the pane: never what is
+                        # in force, which the program does not report
+                        "asked_line": claude_cli.effort_words(effort),
                     }
                     if self.served_beyond_this_machine():
                         # the door's limit said in the session's pane, its first line,

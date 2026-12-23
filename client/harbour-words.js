@@ -128,6 +128,8 @@ window.freesailHarbourWords = {
   "#t-claude-ship": "For a station aboard another ship: her name or her id. Empty: your own ship.",
   "[data-set=\"doors.claude.model\"]": "The model's exact name for a Claude Code session you start from Stations, as the program itself reports it. FreeSail keeps consent by this name, and refuses a session whose program reports another.",
   "[data-set=\"doors.claude.executable\"]": "The full path to the Claude Code program. Empty: the harbour looks where its installer puts it, then on the PATH.",
+  "[data-set=\"doors.claude.effort\"]": "How hard a Claude Code session is asked to reason: low, medium, high, xhigh or max, as the program knows them. Empty: medium. \"unset\": nothing is said of it, and the program's own default for the model stands. The program does not report the effort it uses, so the harbour says what it asked and cannot check it; where the model has no such level, the program takes the nearest below.",
+  "#t-claude-effort": "The reasoning effort for this one session: low, medium, high, xhigh, max, or unset. Empty: as in Settings.",
   "[data-set=\"doors.codex.effort\"]": "How hard a Codex session is asked to reason: one word as Codex knows it, a level your model supports. It goes to every new Codex session, the director's seats among them. Empty: medium. \"unset\": nothing is said of it, and Codex uses its own.",
   "#t-codex-effort": "The reasoning effort for this one session. Empty: as in Settings.",
   "[data-set=\"doors.api.model\"]": "The model the API door calls, exactly as the API knows it. It has no default.",

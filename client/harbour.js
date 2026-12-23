@@ -787,6 +787,7 @@
       door: "claude",
       station: $("t-claude-station").value.trim(),
       ship: $("t-claude-ship").value.trim(),
+      effort: $("t-claude-effort").value.trim(),
     }).then(paneFor).catch(function (e) {
       show($("t-claude-error"), e.message);
     }).finally(function () {

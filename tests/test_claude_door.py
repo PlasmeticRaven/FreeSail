@@ -1726,3 +1726,146 @@ def test_the_server_tells_the_harbour_the_address_it_was_started_at(tmp_path):
     assert made.state.harbour.served_beyond_this_machine()
     plain = create_app(Driver(MS.frigate_world()), saves_dir=tmp_path)
     assert not plain.state.harbour.served_beyond_this_machine()
+
+
+# ---------------------------------------------------------------------------
+# The reasoning effort of a session at this door (carried fault 157)
+# ---------------------------------------------------------------------------
+
+LEVELS = ("low", "medium", "high", "xhigh", "max")
+
+
+def test_the_command_line_asks_the_effort_by_the_programs_own_switch_or_says_nothing():
+    """The effort of one session is one item of the command line, the program's own
+    switch with its level, before the tool server's configuration; `unset` and nothing
+    leave it out, so that the program's own default for the model stands; and no word
+    but one of the program's five levels is put on the line."""
+    for level in LEVELS:
+        argv = claude_cli.seat_command("prog", Path("/g"), "u", "watcher", "", MODEL, effort=level)
+        assert argv.count(f"--effort={level}") == 1
+        assert [a for a in argv if a.startswith("--effort")] == [f"--effort={level}"]
+        assert argv.index(f"--effort={level}") < argv.index("--mcp-config")
+    for nothing in ("", "unset"):
+        argv = claude_cli.seat_command(
+            "prog", Path("/g"), "u", "watcher", "", MODEL, effort=nothing
+        )
+        assert not [a for a in argv if "effort" in a and not a.startswith("{")]
+    for bad in ("ultracode", "--verbose", "very high", "High"):
+        with pytest.raises(ValueError):
+            claude_cli.seat_command("prog", Path("/g"), "u", "watcher", "", MODEL, effort=bad)
+
+
+def test_the_doors_effort_is_a_setting_with_five_levels_medium_by_default():
+    """The door's setting: medium where nothing is chosen (the owner's note of 19 December
+    2026), any of the program's five levels, `unset` to leave it to the program, in small
+    letters with its ends stripped; anything else is refused in words that name the
+    levels. The sixth word the program knows, which turns on a setting besides, is not
+    among them."""
+    assert settings_mod.DEFAULTS["doors"]["claude"]["effort"] == "medium"
+    assert (
+        settings_mod.claude_effort("") == "medium" and settings_mod.claude_effort("  ") == "medium"
+    )
+    assert settings_mod.claude_effort("", default="high") == "high"
+    for level in (*LEVELS, "unset"):
+        assert settings_mod.claude_effort(f"  {level.upper()} ") == level
+    for bad in ("ultracode", "very high", "auto", "5", "--effort"):
+        with pytest.raises(settings_mod.SettingsError) as refused:
+            settings_mod.claude_effort(bad)
+        assert "low, medium, high, xhigh, max" in str(refused.value)
+        assert "'unset' leaves it to the program" in str(refused.value)
+    with pytest.raises(settings_mod.SettingsError, match="must be text"):
+        settings_mod.claude_effort(3)
+
+
+def effort_started(started, monkeypatch, setting: str | None, **body: Any):
+    """One session through the harbour with the stand-in, the door's setting as given
+    (None: as the settings come), and what the stand-in saw and the pane showed."""
+    s = started([first_report(), EXIT])
+    if setting is not None:
+        config = settings_mod.load_settings(s.harbour.settings_path)
+        config["doors"]["claude"]["effort"] = setting
+        settings_mod.save_settings(config, s.harbour.settings_path)
+    # a variable of the program's own that would overrule the switch, in the harbour's
+    # environment: it must not reach the seat
+    monkeypatch.setenv("CLAUDE_CODE_EFFORT_LEVEL", "max")
+    r = s.start(**body)
+    return s, r
+
+
+@pytest.mark.parametrize(
+    "setting, chosen, asked",
+    [
+        (None, "", "medium"),
+        ("high", "", "high"),
+        ("low", "xhigh", "xhigh"),
+        ("unset", "MAX ", "max"),
+    ],
+)
+def test_a_session_is_started_with_the_effort_asked_and_the_pane_says_what_was_asked(
+    started, monkeypatch, setting, chosen, asked
+):
+    """A session is started with the door's effort, or its own where one was chosen at
+    its start; the program's own variable for it in the harbour's environment is not
+    handed to the seat, where it would overrule the switch; and the pane says what was
+    asked and that the harbour cannot check what is in force, never that it is in force."""
+    s, r = effort_started(started, monkeypatch, setting, effort=chosen)
+    assert r.status_code == 200, r.text
+    lines = s.read_out()
+    seen = s.seen()
+    assert [a for a in seen["argv"] if a.startswith("--effort")] == [f"--effort={asked}"]
+    assert "CLAUDE_CODE_EFFORT_LEVEL" not in seen["env"]
+    (said,) = [x for x in lines if "reasoning effort" in x]
+    assert said == (
+        f"== Asked of the program for this session: the reasoning effort {asked}. The program "
+        "does not report the effort it uses, so the harbour cannot check it; where the model "
+        "has no such level, the program takes the nearest below it and says nothing. =="
+    )
+    assert not any("in force" in x or "is using" in x for x in lines)
+
+
+def test_an_effort_left_to_the_program_is_not_on_the_command_line_and_the_pane_says_so(
+    started, monkeypatch
+):
+    """`unset`, as the door's setting or for one session: nothing of effort is on the
+    command line, the program's variable is still not handed over, and the pane says
+    that nothing was asked."""
+    for setting, chosen in (("unset", ""), ("high", "unset")):
+        s, r = effort_started(started, monkeypatch, setting, effort=chosen)
+        assert r.status_code == 200, r.text
+        lines = s.read_out()
+        seen = s.seen()
+        assert not [a for a in seen["argv"] if a.startswith("--effort")]
+        assert "CLAUDE_CODE_EFFORT_LEVEL" not in seen["env"]
+        (said,) = [x for x in lines if "reasoning effort" in x]
+        assert said.startswith("== Nothing is asked of the program about reasoning effort")
+        s.close()
+        s.harbour.doors.clear()
+
+
+def test_a_word_that_is_no_level_is_refused_in_words_and_nothing_is_started(started, monkeypatch):
+    """A word that is not one of the program's levels, the sixth of its own among them,
+    is refused in words before anything is started."""
+    for bad in ("ultracode", "very high"):
+        s, r = effort_started(started, monkeypatch, None, effort=bad)
+        assert r.status_code == 400, r.text
+        assert "low, medium, high, xhigh, max" in r.text
+        assert not s.seen_at.exists() and not s.harbour.doors
+
+
+def test_the_harbours_page_offers_this_doors_effort_and_says_what_it_is():
+    """Where the door's settings are offered the effort is among them, with words that
+    name the five levels, say that empty is medium, how to leave it to the program, and
+    that the harbour says what it asked and cannot check it; and the form that starts
+    one session has a field for that session's own, which the page sends."""
+    client = Path(harbour_mod.__file__).resolve().parents[2] / "client"
+    page = (client / "harbour.html").read_text(encoding="utf-8")
+    words = (client / "harbour-words.js").read_text(encoding="utf-8")
+    script = (client / "harbour.js").read_text(encoding="utf-8")
+    assert 'data-set="doors.claude.effort"' in page and 'id="t-claude-effort"' in page
+    (setting,) = [line for line in words.splitlines() if "doors.claude.effort" in line]
+    for said in ("low, medium, high, xhigh or max", "Empty: medium", "unset", "cannot check"):
+        assert said in setting, said
+    assert "ultracode" not in words and "ultracode" not in page
+    (one,) = [line for line in words.splitlines() if '"#t-claude-effort"' in line]
+    assert "this one session" in one and "as in Settings" in one
+    assert 'effort: $("t-claude-effort").value.trim()' in script
