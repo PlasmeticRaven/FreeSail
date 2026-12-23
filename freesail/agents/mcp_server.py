@@ -413,6 +413,10 @@ READ_LOG_TOOL = "read_log"
 TURN_OPENS = ("Your turn is open", "A turn of yours opened")
 # The ways out, which never wait for a result's parts to be read
 WAYS_OUT_NAMES = ("opt_out", "stand_down", "hand_over")
+# How long a call waits for an earlier arrival to have its try at the bridge before it
+# goes on without it (`Bridge._my_turn`): within it, calls sent together are taken in
+# the order they arrived; past it, a number never given up holds nobody
+GATE_WAIT_S = 5.0
 # A call that reached the bridge before another call of the same batch had been given the
 # brief, a turn or a part: the model sent it having read none of that, and it is not run
 # (the door's reader, on 1ec4149a: an order sent side by side with the first call was run
@@ -906,6 +910,15 @@ class Bridge:
         # the givings still on their way to the client (made on a worker thread, not yet
         # answered or known to be cut): a call that arrives meanwhile was sent before them
         self._flying: set[Any] = set()
+        # the order of arrival (the door's reader, on 47dc0cea: an order sent before a
+        # stand_by in one batch lost the race for the bridge to it, waited out the whole
+        # wait and was then refused as sent too soon). Each call takes a number as it
+        # reaches the server; `_at_gate` are the numbers that have not yet had their try
+        # at the bridge, `_in_line` those that must wait for it, in their order
+        self._turn = threading.Condition()
+        self._arrivals = 0
+        self._at_gate: set[int] = set()
+        self._in_line: list[int] = []
         # set where a call gives the brief again with nothing else changed (a restart)
         self._gave_again = False
 
@@ -916,6 +929,32 @@ class Bridge:
         given = {k: v for k, v in (args or {}).items() if v is not None}
         token = opt_out_in(Reply(calls=(ToolCall(name, given),), raw=raw)) is not None
         return name in WAYS_OUT_NAMES or token
+
+    def arrive(self) -> int:
+        """A call has reached the bridge: its number in the order of arrival, taken
+        before anything is waited for. The bridge is tried for, and waited for, in that
+        order (`_call_as_asked`); `passed` gives the number up."""
+        with self._turn:
+            self._arrivals += 1
+            self._at_gate.add(self._arrivals)
+            return self._arrivals
+
+    def passed(self, ticket: int | None) -> None:
+        """The call of this number has had its try at the bridge, or will have none (it
+        was answered with a part, or cut before its work began). Said twice, it is
+        said once."""
+        with self._turn:
+            if ticket in self._at_gate:
+                self._at_gate.discard(ticket)
+                self._turn.notify_all()
+
+    def _my_turn(self, ticket: int) -> None:
+        """Wait until every call that arrived before this one has had its try at the
+        bridge, or `GATE_WAIT_S` at most."""
+        with self._turn:
+            self._turn.wait_for(
+                lambda: not any(t < ticket for t in self._at_gate), timeout=GATE_WAIT_S
+            )
 
     def given(self) -> int:
         """A mark of what this bridge's results have given the model so far: it changes
@@ -1385,8 +1424,11 @@ class Bridge:
         call_id: int | None = None,
         progress: Progress | None = None,
         sent_at: int | None = None,
+        ticket: int | None = None,
     ) -> str:
-        """One tool call from the client, as one reply to the game. `sent_at` is the
+        """One tool call from the client, as one reply to the game. `ticket` is its
+        number in the order of arrival (`arrive`; taken here where none is given, for a
+        caller that is not the server), by which the bridge is given. `sent_at` is the
         bridge's mark when the call reached it (`given`): a call that was sent before
         another was given the brief or a turn is not run (`_sent_before`). `call_id` (from
         `begin_call`) lets a cut-off call's result go to the next call; `progress` is
@@ -1403,7 +1445,14 @@ class Bridge:
             return f"{refusal}\n\n{text}" if page and text.startswith(f"the {page}") else text
 
         return self._call_as_asked(
-            name, asked, client, as_served, call_id=call_id, progress=progress, sent_at=sent_at
+            name,
+            asked,
+            client,
+            as_served,
+            call_id=call_id,
+            progress=progress,
+            sent_at=sent_at,
+            ticket=self.arrive() if ticket is None else ticket,
         )
 
     @staticmethod
@@ -1471,13 +1520,25 @@ class Bridge:
         call_id: int | None = None,
         progress: Progress | None = None,
         sent_at: int | None = None,
+        ticket: int = 0,
     ) -> str:
-        if not self.lock.acquire(blocking=False):
+        # the bridge is tried for in the order the calls arrived: this call's try comes
+        # when every earlier arrival has had its own. A call that finds the bridge held,
+        # or others waiting for it, takes its place behind them before the next arrival
+        # has its try, and asks the game nothing until that try is passed
+        self._my_turn(ticket)
+        with self._turn:
+            got = not self._in_line and self.lock.acquire(blocking=False)
+            if not got:
+                self._in_line.append(ticket)
+        self.passed(ticket)
+        if not got:
             # another call holds the bridge (a say or a stand_by waiting for the next
             # turn, perhaps for long): a read-only tool is answered beside it rather than
             # after it, and changes nothing the waiting call reads
             aside = self._aside(name, args)
             if aside is not None:
+                self._wait_no_more(ticket)
                 aside = as_served(aside)
                 self._finished(call_id, name, aside, False)
                 return aside
@@ -1485,9 +1546,14 @@ class Bridge:
             # beside a held stand-by was taken only when that wait returned)
             out = self._way_out(name, args)
             if out is not None:
+                self._wait_no_more(ticket)
                 self._finished(call_id, name, out, True)
                 return out
+            # it waits for the bridge, behind those that arrived before it
+            with self._turn:
+                self._turn.wait_for(lambda: self._in_line[0] == ticket)
             self.lock.acquire()
+            self._wait_no_more(ticket)
         try:
             # the call has the bridge: look again at what has been given since it was sent.
             # Not where a cut-off call's result is waiting to be handed on: that was
@@ -1510,6 +1576,11 @@ class Bridge:
             return text
         finally:
             self.lock.release()
+
+    def _wait_no_more(self, ticket: int) -> None:
+        with self._turn:
+            self._in_line.remove(ticket)
+            self._turn.notify_all()
 
     def _aside(self, name: str, args: dict[str, Any]) -> str | None:
         """A read-only tool (or shelve) while another call holds the bridge: delivered to the game
@@ -2146,32 +2217,38 @@ def _tool(bridge: Bridge, name: str, description: str, schema: dict[str, Any], p
         args = _raw_arguments(ctx)
         if args is None:
             args = {k: v for k, v in kwargs.items() if v is not None}
-        sent_at = bridge.given()  # before anything is waited for: as the call arrived
-        # a long result's next part comes first
-        part = await bridge.part_for(name, args)
-        if part is not None:
-            return part
-        call_id = bridge.begin_call()
-        call = functools.partial(
-            bridge.call,
-            name,
-            args,
-            _client(ctx),
-            call_id=call_id,
-            progress=_progress(ctx),
-            sent_at=sent_at,
-        )
-        run = functools.partial(_with_pictures, bridge, call)
+        # before anything is waited for, as the call arrived: its number in the order of
+        # arrival, and the mark of what had been given
+        ticket, sent_at = bridge.arrive(), bridge.given()
         try:
-            # the call runs on a worker thread; a cancellation from the client leaves it
-            # to finish there and marks it cut off, so its result goes to the next call
-            out = await anyio.to_thread.run_sync(run, abandon_on_cancel=True)
-        except anyio.get_cancelled_exc_class():
-            bridge.cut_off(call_id)
-            raise
-        except BaseException:
-            bridge.delivered(call_id)  # (nothing of it is on its way any more)
-            raise
+            # a long result's next part comes first
+            part = await bridge.part_for(name, args)
+            if part is not None:
+                return part
+            call_id = bridge.begin_call()
+            call = functools.partial(
+                bridge.call,
+                name,
+                args,
+                _client(ctx),
+                call_id=call_id,
+                progress=_progress(ctx),
+                sent_at=sent_at,
+                ticket=ticket,
+            )
+            run = functools.partial(_with_pictures, bridge, call)
+            try:
+                # the call runs on a worker thread; a cancellation from the client leaves
+                # it to finish there and marks it cut off, so its result goes to the next
+                out = await anyio.to_thread.run_sync(run, abandon_on_cancel=True)
+            except anyio.get_cancelled_exc_class():
+                bridge.cut_off(call_id)
+                raise
+            except BaseException:
+                bridge.delivered(call_id)  # (nothing of it is on its way any more)
+                raise
+        finally:
+            bridge.passed(ticket)  # (if it never had its try: a part, or cut before it)
         bridge.delivered(call_id)  # no await after this: the SDK answers the call now
         bridge.after_a_way_out(name, args)
         return bridge.served(name, out, args)
@@ -2231,17 +2308,22 @@ class _Server(MCPServer):
         given = dict(arguments or {})
         # (a long result's parts, on this road as on a listed tool's: the door's reader
         # found a first call to an unlisted name bringing a captain's brief whole)
-        sent_at = bridge.given()
-        part = await bridge.part_for(name, given)
-        if part is not None:
-            return CallToolResult(content=[TextContent(type="text", text=part)])
-        call_id = bridge.begin_call()
-        call = functools.partial(bridge.call, name, given, None, call_id=call_id, sent_at=sent_at)
+        ticket, sent_at = bridge.arrive(), bridge.given()
         try:
-            out = await anyio.to_thread.run_sync(call, abandon_on_cancel=True)
-        except anyio.get_cancelled_exc_class():
-            bridge.cut_off(call_id)  # (as on a listed tool's road: its result is kept)
-            raise
+            part = await bridge.part_for(name, given)
+            if part is not None:
+                return CallToolResult(content=[TextContent(type="text", text=part)])
+            call_id = bridge.begin_call()
+            call = functools.partial(
+                bridge.call, name, given, None, call_id=call_id, sent_at=sent_at, ticket=ticket
+            )
+            try:
+                out = await anyio.to_thread.run_sync(call, abandon_on_cancel=True)
+            except anyio.get_cancelled_exc_class():
+                bridge.cut_off(call_id)  # (as on a listed tool's road: its result is kept)
+                raise
+        finally:
+            bridge.passed(ticket)
         bridge.delivered(call_id)
         bridge.after_a_way_out(name, given)
         return CallToolResult(

@@ -3843,6 +3843,100 @@ def test_parts_cut_together_come_back_in_their_order_under_their_own_numbers(tmp
     assert b.next_part("state", {}) is None
 
 
+def given_to_the_game(g: Game) -> list[str]:
+    """The calls the game was given at the watcher's station, in the order it took them."""
+    return [c["name"] for e in g.harness.transcript for c in e.get("reply", {}).get("calls", [])]
+
+
+# How many games the batch is sent in (the door's reader, on 47dc0cea: in twenty such
+# batches the stand_by took the bridge first in seven, and the order was then late or
+# not run at all; a bridge that leaves it to the threads passes thirty by luck about
+# once in forty thousand)
+BATCHES = 30
+
+
+def test_an_order_sent_before_a_stand_by_in_one_batch_is_run_first_every_time(tmp_path):
+    """The reader's twelfth reading, its must. "Set the jib, and stand by" is one batch,
+    in the right order. The two calls raced for the bridge on their own threads; where
+    the stand_by won, the order waited out the whole wait and was then told it had been
+    sent too soon. The bridge is given in the order the calls arrived. In every one of
+    thirty games, the order's message written before the stand_by's in one turn of the
+    client's loop with nothing awaited between: the game is given the order first, and
+    the order's result is the game's own answer to it, not a refusal."""
+    for i in range(BATCHES):
+        folder = tmp_path / f"game {i}"
+        folder.mkdir()
+        g = Game(folder)
+        yes_on_record(folder / "consent")
+        b = g.bridge(wait=0.2, slice_s=0.1)
+        got: dict[str, str] = {}
+
+        async def script(c, got=got):
+            await c.call_tool("state", {})  # the brief, with the first turn open
+
+            async def one(key: str, name: str, args: dict[str, Any]) -> None:
+                got[key] = text(await c.call_tool(name, args))
+
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(one, "order", "submit_order", {"text": "steer north"})
+                tg.start_soon(one, "wait", "stand_by", {"until": "a glass"})
+
+        session(b, script)
+        given = given_to_the_game(g)
+        assert given[:2] == ["submit_order", "stand_by"], (i, given, got)
+        assert "not run" not in got["order"] and "Standing by until" in got["wait"], (i, got)
+
+
+def test_calls_that_wait_for_the_bridge_are_given_it_in_the_order_they_arrived(
+    tmp_path, monkeypatch
+):
+    """On the bridge alone, by force. A stand_by holds the bridge. Three calls arrive
+    in their order and their work begins in the opposite order: an order, a note for
+    the journal, another order. The note is answered beside the held call, as ever,
+    and waits for nobody. The two orders wait, and when the bridge is free they are
+    given it in the order they arrived, not the order their threads came to it. A call
+    that arrives later still, finding the bridge free and others waiting, does not pass
+    them. And a number given up without a try holds nobody."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    held = Held(b)
+    first, note, second = b.arrive(), b.arrive(), b.arrive()
+    got: dict[str, str] = {}
+
+    def start(key: str, name: str, args: dict[str, Any], ticket: int) -> threading.Thread:
+        t = threading.Thread(
+            target=lambda: got.update({key: b.call(name, args, ticket=ticket)}), daemon=True
+        )
+        t.start()
+        return t
+
+    # begun in the opposite order: each waits at the gate for those that arrived before
+    threads = [
+        start("second", "submit_order", {"text": "steer south"}, second),
+        start("note", "journal", {"note": "beside the held call"}, note),
+        start("first", "submit_order", {"text": "steer north"}, first),
+    ]
+    threads[1].join(BARRIER_S)
+    assert got["note"].startswith("Noted") and "first" not in got and "second" not in got
+    # both orders are waiting, in their order; a later arrival finds them and waits too
+    gone = b.arrive()
+    b.passed(gone)  # (a number given up: nobody waits for it)
+    later = start("later", "submit_order", {"text": "steer east"}, b.arrive())
+    held.let_go()
+    for t in (*threads, later):
+        t.join(BARRIER_S)
+        assert not t.is_alive()
+    orders = [
+        c["args"]["text"]
+        for e in g.harness.transcript
+        for c in e.get("reply", {}).get("calls", [])
+        if c["name"] == "submit_order"
+    ]
+    assert orders == ["steer north", "steer south", "steer east"], (orders, got)
+
+
 def test_a_cut_call_to_a_tool_the_bridge_does_not_list_is_kept_for_the_next_call(
     tmp_path, monkeypatch
 ):
