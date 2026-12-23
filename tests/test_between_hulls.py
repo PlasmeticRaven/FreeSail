@@ -540,6 +540,52 @@ def test_a_save_asked_in_a_second_that_is_never_finished_is_of_the_last_whole_on
     assert again.log.digest() == w.log.digest()
 
 
+def test_a_disk_that_will_not_take_a_leaving_save_is_told_and_is_nothing_in_the_game(
+    tmp_path, monkeypatch
+):
+    """Nudge 456: a model leaves by its own reply and the save asked then cannot be written. The
+    owner is told on the server's window, the seat keeps no name of a file that is not there, the
+    clock goes on, and nothing of it is in the game: saved later, its replay is the same."""
+    import threading
+    from types import SimpleNamespace
+
+    from freesail.agents.remote import Desk
+
+    w, _b, hull = _brig_alongside()
+    said: list[str] = []
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path / "saves", say=said.append)
+    seat = SimpleNamespace(saves=["an earlier one"])
+    asked: list[int] = []
+
+    def leaves(last, turns):  # type: ignore[no-untyped-def]
+        asked.append(w.clock.tick)
+        return Reply(calls=(call("opt_out"),)) if len(asked) == 2 else Reply()
+
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    model = Fake([leaves], loop=True)
+    h = Harness(hull, captain_station(policy, 3600, world=hull), model, save=desk._saver(seat))
+    h.model_name, h.door = "the fake", "runner"
+    h.start()
+
+    def full(*_a, **_k):  # type: ignore[no-untyped-def]
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(replay, "_write_save", full)
+    w.run(300)
+    assert h.agent.released and w.fault is None
+    assert seat.saves == ["an earlier one"]
+    assert [s for s in said if "could not be saved" in s and "No space left" in s] == said
+    # asked between ticks it is the asker's to hear, as it was
+    with pytest.raises(OSError):
+        replay.save_to_file(w, tmp_path / "now.json", failed=lambda e: None)
+    monkeypatch.undo()
+    w.run(60)
+    path = replay.save_to_file(w, tmp_path / "later.json", checkpoint=False)
+    again, report = replay.load_report(path, ship_factory)
+    assert report.how == "replay" and _whole_game(again)[1] == _whole_game(w)[1]
+    assert not any("space" in e.text.lower() for x in w.hulls.values() for e in x.log)
+
+
 def _whole_game(w):
     """Every ship's place, heading and log, what each of her stations has been asked and has
     written, and the time."""
