@@ -2114,6 +2114,32 @@ def test_a_seated_officer_without_the_deck_sees_to_himself():
         assert not tools.off_watch_order(w, "officer", line), line
 
 
+@pytest.mark.parametrize("deck", [False, True])
+def test_a_seated_officer_sees_to_himself_in_a_game_taken_up_by_a_new_server(tmp_path, deck):
+    """The owner's save of 23 December, taken up by a server just started: nobody has been seated
+    in that process, and the officer at his station is still a person who eats and drinks, with
+    the deck or without it."""
+    from freesail.core import events, replay
+    from freesail.ui.server import Driver
+
+    w = world_at()
+    s = seat_player(w, "officer", door="browser")
+    if deck:
+        assert w.submit("you have the deck").kind == "agent.deck"
+    w.run(60)
+    path = replay.save_to_file(w, tmp_path / "officer.json")
+    events.STATION_ACTORS.clear()  # as a process just started has them
+    again, report = replay.load_report(path)
+    assert report.how == "checkpoint", report.why
+    seat = again.player_seat
+    assert seat.station.name == s.station.name and seat.agent.deck is deck
+    d = Driver(again)
+    for line in ("how am I", "eat", "drink"):
+        e = d.submit(line)
+        assert e.kind == "needs.answer", (line, e.kind, e.text)
+    assert seat.station.title in events.STATION_ACTORS
+
+
 def test_a_visitors_word_to_the_captain_goes_to_her_captain_and_is_shown_him():
     """Truth 7-458, (b) (package 98, the lead's addition of 2026-11-10): the player a visitor
     aboard another ship (no captive) says and asks his word to her captain, a line of her log
