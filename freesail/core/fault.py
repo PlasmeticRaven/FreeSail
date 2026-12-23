@@ -12,10 +12,10 @@ browser's clock, the console's, a terminal's, a tool's. It keeps the fault (`Wor
 (`refused`). The broken second is **taken out of the record**: the clock goes back to the last
 whole second, and what the broken one had written goes from the logs, the journal, the inputs,
 the world orders, the stations' acts, transcripts and journals, so that a save of the stopped
-game loads, and runs, as the game of the second before; but for one in which a ship with a
-station held aboard her was sunk or done with, whose stations' replies are gone with her: its
-replay parts from the game, and the loader says so (carried fault 249). What a station does
-after (it may always leave) is of that second too, and is kept. The world's own state is what
+game loads, and runs, as the game of the second before. A ship sunk or done with in that second,
+which the game had let go of, is in the record again with all that was hers (`_put_back`;
+carried fault 249). What a station does after (it may always leave) is of that second too, and
+is kept. The world's own state is what
 the broken second left, and no checkpoint is made of it (`replay.write_checkpoint`).
 
 Two things of the broken second do reach the disk, and are left there:
@@ -87,9 +87,6 @@ OF_THE_BROKEN_SECOND = (
     "agents[].state_words",
     "stations",  # and where a station was bound or unbound in it, as when a ship strikes
     "agents[].deck",  # where the deck passed in it, as at the change of the watch
-    # where a ship was sunk or done with in it: her part of the save is gone with her
-    "hulls",  # with a station held aboard her, or held once
-    "hull_logs",  # with none
 )
 
 
@@ -149,17 +146,18 @@ def _of(error: BaseException) -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 
 
-def stopped(world: Any, error: BaseException, kept: int, hulls: tuple[str, ...]) -> Fault:
+def stopped(world: Any, error: BaseException, kept: int, hulls: dict[str, Any]) -> Fault:
     """The World's tick raised: the clock stopped, and the broken second out of the record.
-    `kept` is the tick the clock stood at before it and `hulls` the ids of the hulls then. The
+    `kept` is the tick the clock stood at before it and `hulls` the hulls by id then. The
     fault is on the World before anything else is done, so that it ticks no more whatever
     comes of the rest."""
     head, trace = _of(error)
     tick = world.clock.tick
-    world.__dict__["fault"] = Fault(tick, kept, "", head, trace, hulls=hulls)
+    world.__dict__["fault"] = Fault(tick, kept, "", head, trace, hulls=tuple(hulls))
     world.clock.tick = kept
     lines: list[str] = []
     try:
+        _put_back(world, hulls)
         for hull in list((world.__dict__.get("hulls") or {}).values()):
             lines += [e.line() for e in _hull_struck(hull, kept)]
         _record_struck(world, kept)
@@ -174,6 +172,19 @@ def stopped(world: Any, error: BaseException, kept: int, hulls: tuple[str, ...])
     )
     world.__dict__["fault"] = fault
     return fault
+
+
+def _put_back(world: Any, hulls: dict[str, Any]) -> None:
+    """The ships the broken second sank or was done with (`crews.release_done`), among the
+    game's hulls again and in their places: her log, her stations' replies, a visitor's aboard
+    her and her own people's elsewhere are the record's to the second before, and a save without
+    them was another game's that did not always say so. Her body is as the second left it."""
+    now = world.__dict__.get("hulls")
+    if now is None or all(hid in now for hid in hulls):
+        return
+    made = {hid: hull for hid, hull in now.items() if hid not in hulls}
+    now.clear()
+    now.update({**hulls, **made})
 
 
 def _asks(world: Any) -> bool:

@@ -21,19 +21,27 @@ Both sides are kept in each.
 
 ## 3. Carried fault 249 (a)
 
-A ship sunk or done with in the second that breaks is gone from the stopped game's save. `hulls` and `hull_logs` are on the guard's list (`OF_THE_BROKEN_SECOND`), and the sentence that such a save loads as the game of the second before has its exception: with a station held aboard her, her stations' replies are gone with her, the replay parts, and the loader says so. (b) is not here; it goes with carried fault 216.
+A ship sunk or done with in the second that breaks was gone from the stopped game's save, with her log and every reply given aboard her.
+
+**First form, and why it went.** `hulls` and `hull_logs` were put on the guard's list, and the promise that such a save loads as the game of the second before had an exception: with a station aboard her the replay parts, "and the loader says so". The guard's reader failed it: her captain gave one silent order, and the save loaded with her log short and nobody at her station, and not a word said. The player's own sentence and `Harness.md` had no exception at all.
+
+**As it is now** the promise is kept and has no exception. The World's hulls are held through the second, and where it breaks, a ship it let go of is among them again, in her place (`fault._put_back`), before the second is struck from the logs. So her block, her log, her stations' replies, a visitor's aboard her and her own people's elsewhere are in the save as they were. The two names are off the list, and the sentences in `fault.py`, on the page and in `Harness.md` are true as they stand. It is smaller than having the loader name what was lost, and it covers the reader's visitors and the station stood down before.
+
+- **Tried by hand with a true foundering** in the second that breaks, a captain held aboard her: the save differs in nothing from the one before, and loads to the same logs. She is told that the clock is stopped, as every station is (she was not told before, being gone); the page's state is served; and when she leaves, her leaving is in the next save.
+- **(b) is not here.** Once a ship is gone in a second that was whole, her stations' replies leave every later save. The guard's reader found that such saves, replayed by the stations' acts, gave the player's log as played in every probe, and the brig's own log and captain in the one compared. That may be the road for (b).
 
 ## 4. Tests
 
 - **New, `tests/test_stopped_saves.py`,** five under truth 7-998: what a stopped game's save is and says, at the function and at the page; an older build's game; a save made inside the second that breaks; and the nobody's journal.
-- **New in `tests/test_clock_fault.py`:** a ship done with in the broken second, with a station aboard and without; it fails without the two names.
+- **New in `tests/test_clock_fault.py`:** a ship done with in the broken second, five ways: nobody held aboard; her captain, who gives silent orders that move her; the same stood down before; our officer aboard her; and her people aboard us. Every ship's log and heading and every station are as before the second. All five fail with the mend taken out.
 - **Changed in `tests/test_clock_fault.py`:** `test_the_console_says_it_and_takes_no_tick_and_no_order` held that the answer to a save ends with the guard's sentence. It holds that sentence and this package's after it.
-- **Changed too, the test that holds the guard's list to one action:** `hulls` and `hull_logs` are among the names another test has a second for (§5).
 
 ## 5. What ran
 
 Python 3.11.18 on Linux, slow tests in, on the merge 649e1e6f: the guard, the saves, the checkpoints, the replay, the journals, the stations, the world orders, the people, the doors, the server, the console and the harbour, 43 files: 1,411 passed, 1 expected failure, and one failed.
 
-The one was `test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it`, and my own work broke it: it holds that its action finds every name on the guard's list but those another test has a second for, and the two names of fault 249 are such. They are among its exceptions now, held by the new test of §3, and the file passes whole, slow tests in (77 passed with the lists' own test). Nothing else changed after the merge.
+The one was `test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it`, broken by the first form of fault 249 (a), whose two names its action never finds. It is as it was on the trunk, but for a word of its description, now that the names are gone.
+
+On the commit that mends the guard's reader's must (§3): `test_clock_fault`, `test_stopped_saves`, `test_checkpoint_rulings` and `test_conftest_lists`, slow tests in: 108 passed.
 
 Left out here: both tiers whole, the known truths, the pinned days, the evolutions, Windows. The whole run on both systems covers them.
