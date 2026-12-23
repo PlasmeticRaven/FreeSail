@@ -1,7 +1,7 @@
 # Step 0 after the gate: the harbours' ground seen from afar (package 147; the lead's 23 December 2026, 02:35)
 
 **This page says what the rule is, before any data is rebuilt.** The figures are from one trial build in a tree of its own.
-No tile, height or feature of it is committed.
+No tile, height or feature of it is committed. The lead agreed the rule and the three things below it on 23 December, 02:57.
 
 ## The fault
 
@@ -16,7 +16,11 @@ the Truro river, the Helford, the Percuil, the Penryn, the Lynher and the Laira 
 1. **A coarse cell that lies whole on a harbour's fine patch is what most of the ground under it is:** the median of the
    36 fine cells there, land or water. It has no sounding of its own.
 2. **No piece of land is lost for being small.** One that stands over the highest tide, and is the most of no cell, keeps
-   the cell that holds the most of it, if that is a quarter of the cell or more (45 m by 45; JUDGEMENT).
+   the cell that holds the most of it, if it is a quarter of a cell or more in all (some 45 m by 30; JUDGEMENT). It is
+   judged by its own size: by what lies in one cell, an islet across four would be lost and its like within one kept.
+
+The named rivers are cut through that ground afterwards, as they are at every level: a river narrower than half a coarse
+cell is the most of none, and the rule alone would close the Penryn and the Penfeld in places.
 
 A neighbour's patch counts where it lies under this region's edge: Dartmouth's belongs to the middle Channel. A region takes
 the rule when it is next built, by a switch in its recipe (`coarse_of_harbours`), so no other region's tiles part from the
@@ -37,7 +41,7 @@ keeps 18 cells, the Pierre Blanche's one of them; without it the first line sink
 But the sea breeze takes the lie of the coast from the coarse grid, so pinned days near these harbours may move. They are
 moved once, at the end, old beside new.
 
-## Three smaller things in the same rebuild, each wanting a yes
+## Three smaller things in the same rebuild, each ruled yes
 
 - **The bank in Roscoff's road** (48.7377 N 4.0119 W; it dries 2.4 m, and struck a lugger that let go late). It is GEBCO's
   fill, and came up with step 4's raise. Bellin writes **three brasses** twice in open water there: the nearer falls 81 m
