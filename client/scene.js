@@ -22,7 +22,7 @@
 
   // the air's haze where no visibility is served (the pilot's scene's), in sea miles
   var SCENE_VISIBILITY_NM = 10;
-  var SHIPS_MAX = 4, SHIPS_LINES_M = 1500, SHIPS_CLOTH_M = 1000, SCENE_EYE_M = 400;
+  var SHIPS_LINES_M = 1500, SHIPS_CLOTH_M = 1000, SCENE_EYE_M = 400;
   // the step at which a night signal's whole show is read for the picture's frame (judgement: a
   // rocket's stars move a few metres in a quarter of a second)
   var NIGHT_FRAME_S = 0.25;
@@ -269,13 +269,14 @@
       });
     }
 
-    /** The ships in sight for the WebGL's `others`, nearest first: each one's skeleton and mesh
+    /** The ships in sight for the WebGL's `others`, nearest first, every one that is served (how
+     *  many is the game's to say: `viewer_ships.most_served`): each one's skeleton and mesh
      *  made anew only as what is served of her changes, with her place, heading and heel as
      *  served, her lanterns, and her flags' cloth within SHIPS_CLOTH_M; those no longer served let
      *  go. The pilot's, reading the snapshot. */
     function shipsIn(snap, t) {
       var out = [], served = {};
-      (snap.ships || []).slice(0, SHIPS_MAX).forEach(function (s) {
+      (snap.ships || []).forEach(function (s) {
         served[s.key] = true;
         var g = env.graphs[s.key];
         if (!g || g.undrawn) return;
@@ -455,6 +456,5 @@
     sunVectorOf: sunVectorOf,
     SCENE_EYE_M: SCENE_EYE_M,
     SCENE_VISIBILITY_NM: SCENE_VISIBILITY_NM,
-    SHIPS_MAX: SHIPS_MAX,
   };
 })(typeof window !== "undefined" ? window : this);

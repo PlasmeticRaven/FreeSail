@@ -49,9 +49,14 @@ mooring:
   name: the quays of Morlaix
   lat_deg: 48.5800
   lon_deg: -3.8290
-  depth_fathoms: -1.5  # dries: the town's quays are tidal (judgement)
+  depth_fathoms: -1.5  # the period's: the town's quays are tidal and dry (judgement). This chart has forty metres of hill there
   bottom: mud
-  deep_draught_ft: 10  # judgement: the coasters go up on the flood; a ship lies in the river below
+  # The coasters of the period went up to these quays on the flood, and the pilot said so till package
+  # 147's play reader found him wrong of this chart, where they stand on forty metres of hill, near
+  # two miles above the last of the river's bed: no ship reaches them at any tide (her boat goes to
+  # them for the prices and comes back, as the game's boats do). His words come back when the river is
+  # cut, a step after package 147's gate.
+  deep_draught_ft: 10  # judgement: a ship lies in the river below
 shore:
   name: the quay at Morlaix
   lat_deg: 48.5780
@@ -75,7 +80,7 @@ pilot:
   words:
     channel: "From the eastward bring the horned rock off Lannion river east of you three miles and steer west-south-west for the eastern point of the bay till within a mile of its rocks; then south by west for the small island off the point on the east side of the river's mouth. Leave all the rocks with beacons on the larboard hand and the Reguel islands and Women's Island on the starboard."
     marks: "The castle of the Taureau on its rock in the mouth of the river; the two spires of St Pol de Léon to the westward, with the Isle of Bas between them seen from the sea."
-    anchorage: "From the small island proceed up till you are above the point on the other side, and anchor in six or seven fathoms. The town's quays are three leagues up and dry; the coasters go up on the flood."
+    anchorage: "From the small island proceed up till you are above the point on the other side, and anchor in six or seven fathoms. The town's quays are three leagues up and dry, and no ship goes up to them: she lies in the river below."
     tide: "The flood comes from the north-west. It is high water about a quarter past five at full and change, and the springs rise four fathoms: it is a tide-port, like every port of this coast."
 
 tide:

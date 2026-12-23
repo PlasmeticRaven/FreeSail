@@ -4,7 +4,7 @@ Each sail the lookout has in sight is served where she truly lies from her, in h
 while she is seen; under a key of her own for the World, never her id (often her name); her
 name only as the lookout has made it out, and her flags once he has made out her colours; her lines
 within the pilot's distance; her night signals as she shows them, with neither their book nor their
-meaning; the nearest four.
+meaning; the nearest so many, by the player's setting or the world's full-detail cap.
 One out of sight is not served, nor is her drawing.
 """
 
@@ -240,7 +240,13 @@ def test_her_night_signals_are_served_as_she_shows_them_with_no_book_meaning_or_
     assert "to tack" not in json.dumps(s) and v.id not in json.dumps(s)
 
 
-def test_the_nearest_four_are_served_nearest_first():
+def test_the_nearest_are_served_nearest_first_as_many_as_may_be_at_full_detail_or_as_set():
+    """The owner's word of 2026-12-22: the view showed the nearest four whatever the cap. With no
+    number set it is the full-detail cap in force with the hulls a model holds over it, and never
+    fewer than four; a number set is that number, nought among them; and a ship's drawing is served
+    to the same limit as she is."""
+    from freesail.world import crews
+
     w, _ = _with_a_cutter(6.0)
     for i, cables in enumerate((14.0, 8.0, 20.0, 11.0)):
         off = destination(w.position, 60.0 * (i + 1), cables * units.CABLE)
@@ -255,11 +261,27 @@ def test_the_nearest_four_are_served_nearest_first():
         )
     w.run(120)
     assert len(w.readings.value("strangers")["items"]) == 5
-    served = viewer_ships.ships(w)
-    assert len(served) == viewer_ships.SHIPS_SERVED == 4
+    for crewed, most in (
+        ({}, crews.CREWED_CAP + crews.HELD_OVER_CAP),
+        ({"cap": 12}, 12 + crews.HELD_OVER_CAP),
+        ({"cap": 1}, viewer_ships.SHIPS_LEAST),
+        ({"cap": 0}, viewer_ships.SHIPS_LEAST),
+    ):
+        w.crewed_settings = crewed
+        assert viewer_ships.most_served(w) == most, crewed
+        served = viewer_ships.ships(w)
+        assert len(served) == min(5, most), crewed
+    assert viewer_ships.SHIPS_LEAST == 4 == len(served)
     ranges = [s["range_m"] for s in served]
     assert ranges == sorted(ranges) and ranges[-1] < 20.0 * units.CABLE
     assert len({s["key"] for s in served}) == 4
+    w.crewed_settings = {"cap": 12}
+    every = [s["key"] for s in viewer_ships.ships(w)]
+    for most in (0, 2, 5, 9):
+        keys = [s["key"] for s in queries.snapshot(w, most)["ships"]]
+        assert keys == every[:most], most
+        drawn = [k for k in every if viewer_ships.graph_of(w, k, most) is not None]
+        assert drawn == keys, most
 
 
 def test_none_are_served_on_the_plane():
