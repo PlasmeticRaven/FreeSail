@@ -311,6 +311,8 @@ class PlayerSeat:
         with what he was told, as the reading says them, and the captain's by themselves
         besides, for they alone are leave to do a thing. `speaker` (package 41) is another
         station telling him."""
+        from freesail.world import reports
+
         a = self.agent
         words = " ".join(str(words).split())
         if not words:
@@ -321,12 +323,12 @@ class PlayerSeat:
             )
         if speaker is not None:
             who = f"{speaker['words'][:1].upper()}{speaker['words'][1:]}"
+            reports.keep_captains_word(a, words, speaker)
             a.told.append(f"{who}, {speaker['place']}: {words}")
             self.note(f"Told by {speaker['words']}: {words}", kind="agent.told")
             return f"{who}, {speaker['place']}, to the {self.station.name}: {words}"
+        reports.keep_captains_word(a, words)
         a.told.append(words)
-        if getattr(a, "bidden", None) is not None:
-            a.bidden.append(words)
         self.note(f"Told by {by or officer}: {words}", kind="agent.told")
         if by:
             return f"By {by}: {officer} to the {self.station.name}: {words}"
