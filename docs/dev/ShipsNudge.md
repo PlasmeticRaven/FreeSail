@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 05:06 UTC (yours of about 04:58 read: the checkpoint's reading closes 264; the pause is carried fault 268, the letters 269, the owner's ships in the view 270; how the pause's mend and the owner's change come to the trunk; the joined copy is the owner's to play and gives the one proof of the brief in parts: send me what a real captain says of it.) Nudge number: 437.
+Latest note: 2026-12-23, 05:15 UTC (95073bde, which is in the owner's play copy, has two musts against it from its reader: two long results asked for together lose the first one's parts while the model is told nothing is lost; tell the owner plainly; it is not merged.) Nudge number: 438.
