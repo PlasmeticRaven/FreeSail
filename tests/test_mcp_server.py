@@ -3843,6 +3843,50 @@ def test_parts_cut_together_come_back_in_their_order_under_their_own_numbers(tmp
     assert b.next_part("state", {}) is None
 
 
+def test_a_cut_call_to_a_tool_the_bridge_does_not_list_is_kept_for_the_next_call(
+    tmp_path, monkeypatch
+):
+    """A call to a name the bridge does not list goes to the game through the bridge (the
+    token is read in it first), on a road of its own in the server. Cut by the client
+    there, it was not booked as cut: its result, the brief if it was the first call, was
+    kept for nobody, and the next call was run with the brief never read. Through the
+    SDK, with a real cancellation and the game slow at the test's word: the next call
+    is not run, and is handed the cut call's result, the brief in it."""
+    g, b = slow_bridge(tmp_path / "game")
+    b.game.slow_at = "station"
+    kept = threading.Event()
+    cut_off, finished = b.cut_off, b._finished
+
+    def say_when_kept(inner):
+        def wrapped(*args, **kwargs):
+            try:
+                return inner(*args, **kwargs)
+            finally:
+                if b._lost:
+                    kept.set()
+
+        return wrapped
+
+    monkeypatch.setattr(b, "cut_off", say_when_kept(cut_off))
+    monkeypatch.setattr(b, "_finished", say_when_kept(finished))
+
+    async def script(c):
+        with pytest.raises(Exception):  # noqa: B017 (the SDK's timeout error)
+            await c.call_tool("no_such_tool", {"x": 1}, read_timeout_seconds=0.3)
+        assert await anyio.to_thread.run_sync(b.game.held.wait, 30)
+        b.game.go.set()
+        assert await anyio.to_thread.run_sync(kept.wait, 30), "the cut call's result was not kept"
+        return text(await c.call_tool("journal", {"note": "written with the brief unread"}))
+
+    nxt = session(b, script)
+    assert nxt.startswith(
+        "Your call to journal was not run: your last call was cut off by the client before "
+        "its result reached you, and that result comes first."
+    )
+    assert "== The brief (operator text; the only operator message) ==" in nxt
+    assert "written with the brief unread" not in [e.text for e in g.harness.journal.entries]
+
+
 def test_a_cut_call_for_a_long_page_is_handed_on_in_the_doors_own_words(tmp_path):
     """A call for the catalogue whole that the client cut: the next call is handed its
     result as this bridge serves it, the refusal and the contents, with no word that
