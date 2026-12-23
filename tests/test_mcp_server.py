@@ -2758,8 +2758,8 @@ def test_a_stations_own_lines_are_in_the_log_and_the_bridge_says_they_are_not_re
     once, in its instructions, where no model was told."""
     for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
         assert (
-            "A sample's new log lines leave out your own (what you said, answered and stood "
-            "by for): those are in the log, and are not repeated to you."
+            "A sample's new log lines leave out your own (what you said, ordered, answered "
+            "and stood by for): those are in the log, and are not repeated to you."
         ) in words
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
@@ -2976,3 +2976,114 @@ def test_the_parts_are_what_a_client_is_given_through_the_protocol(tmp_path):
     ):
         assert whole.count(mark) == 1, mark
     assert part_of(after) is None and "true_wind_speed" in after
+
+
+# ---------------------------------------------------------------------------
+# The reader's shoulds of its seventh reading (5e3f52d2 and e2d7d95e)
+# ---------------------------------------------------------------------------
+
+
+def test_a_yes_the_games_rule_refuses_is_given_the_reason_it_is_pointed_to(tmp_path):
+    """A yes that goes on to no station because the game's one rule refuses the seat (the
+    model left this game for good elsewhere while this question stood) was told "for the
+    reason given above" with no reason above it. The reason is in the answer's result,
+    before the sentence that points to it."""
+    from freesail.agents import harness as harness_mod
+
+    g = Game(tmp_path)
+    b = g.bridge()
+    assert "consent" in b.call("state", {}).lower()
+    harness_mod.record_final_at_consent(g.world, "watcher", WEIGHTS, "the opt_out tool", "")
+    said = b.call("answer", {"text": "Yes."})
+    last = (
+        "No station is offered in this session, for the reason given above; your yes stands "
+        "on record, and the owner has been told."
+    )
+    assert said.endswith(last) and "is not a yes" not in said
+    reason = said[: -len(last)]
+    assert "left" in reason and "for good" in reason, said[-900:]
+    assert g.world.agents == {}
+
+
+def test_a_call_that_waited_for_a_turn_with_no_stand_by_is_said_as_over(tmp_path, monkeypatch):
+    """The third of the sentences a held call may open with: a call that was not a
+    stand-by the game took, sent while the model waited for its turn, read "Your turn has
+    not come yet; this call continues the wait for it." under "Your turn is open". Said
+    as over there."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    b.game.go.set()
+    assert b.call("say", {"text": "All quiet."}).startswith("The game has the floor;")
+    b.game.held.clear()
+    b.game.go.clear()
+    held = Held(b, "stand_by", {"until": "a glass", "also": "this"})  # not the one call
+    assert not g.harness.agent.standing_by
+    g.driver.tick(A_GLASS_S)
+    out = held.let_go().split("\n")
+    assert out[0].startswith("Your turn is open: sample at ")
+    assert out[1] == "This call waited for your turn; that wait is over."
+
+
+def test_the_owners_window_is_told_what_the_model_is_when_the_clock_is_stopped(
+    tmp_path, monkeypatch
+):
+    """With the clock stopped by a fault while the consent question stood, the model is
+    told no station is taken; the owner's window said "The station follows" still. Both
+    are told what is so."""
+    g = Game(tmp_path)
+    b = g.bridge()
+    b.call("state", {})
+
+    def raises(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError("a fault of the test's making")
+
+    monkeypatch.setattr(g.world.ship, "step", raises)
+    with pytest.raises(RuntimeError):
+        g.world.tick()
+    b.call("answer", {"text": "Yes."})
+    (told,) = [x for x in g.said if "the consent answer is recorded in" in x]
+    assert "The station follows" not in told
+    assert told.endswith(": yes. No station is taken in this game now.")
+    # and in a game that goes on, the window is told as ever
+    other = Game(tmp_path / "on")
+    ob = other.bridge()
+    ob.call("state", {})
+    ob.call("answer", {"text": "Yes."})
+    (told,) = [x for x in other.said if "the consent answer is recorded in" in x]
+    assert told.endswith(": yes. The station follows.")
+
+
+def test_a_wake_that_comes_between_the_parts_of_a_result_is_not_slept_through(tmp_path):
+    """A model reading a long page in parts while it stands by (the library's catalogue
+    whole, many parts) is a model that has not yet had its next sample. The glass turns
+    between two parts: the turn opens in the game with no call waiting. The calls that
+    bring the parts are not run and do not take the turn; the first call after the last
+    part is given the turn, first, and is not run. Nothing is lost and nothing is said
+    twice."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    first = b.serve("state", {})
+    while part_of(first) and part_of(first)[0] < part_of(first)[1]:
+        first = b.serve("state", {})
+    assert "Still waiting" in b.serve("stand_by", {"until": "a glass"})
+    page = [b.serve("library", {"topic": "catalogue", "section": "all"})]
+    assert part_of(page[0]) is not None and part_of(page[0])[1] >= 4
+    assert g.harness.agent.standing_by  # a read does not end the stand-by
+    page.append(b.serve("state", {}))
+    g.driver.tick(A_GLASS_S)  # the wake, with parts still unread
+    assert g.harness.open_sample is not None and not g.harness.agent.standing_by
+    while part_of(page[-1])[0] < part_of(page[-1])[1]:
+        page.append(b.serve("readings", {}))
+        assert "Your turn is open" not in page[-1]
+    assert g.harness.open_sample is not None  # the turn is still there, unanswered
+    whole = put_together(page)
+    assert whole.count("the catalogue of evolutions") >= 1 and len(whole) > 150_000
+    woke = b.serve("readings", {}).split("\n")
+    assert woke[0].startswith("Your turn is open: sample at ") and woke[0].endswith("(a glass).")
+    assert woke[1].startswith("Your call to readings was not run: this turn opened after")
+    assert "\n".join(woke).count("== Sample at ") == 1
+    # and the turn is answered as any turn is
+    assert "true_wind_speed" in b.serve("readings", {})
