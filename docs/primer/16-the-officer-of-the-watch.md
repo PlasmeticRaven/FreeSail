@@ -59,9 +59,11 @@ An order outside it is refused in words that say why, and the refusal is in the 
 
 ```
   Middle watch (01:40)  The officer of the watch may not tack ship without the captain: a
-  manoeuvre (tacking, wearing, heaving to, filling away) is the captain's. 'tack ship' not
-  carried out.
+  manoeuvre (tacking, wearing, heaving to, filling away) is the captain's. The captain allows
+  it with 'you may tack ship'; ask him with 'ask the captain ...'. 'tack ship' not carried out.
 ```
+
+Without the deck he gives the ship what the captain has told him to give, and no more: `tell the officer to set the royals` is leave to set them. "Do not", "never" and "I forbid you" are not; nor is "call me before you tack ship", nor what the captain says he will do himself. `tell the officer belay that` ends the word before it, and a later word of the same thing ends the earlier: told to steer north, he may no longer steer west.
 
 A world order, a misspelt sail, a sentence the grammar will not take: the officer meets the same refusal the captain would, in the same words, since his orders go through the same grammar.
 

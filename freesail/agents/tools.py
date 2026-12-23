@@ -1042,7 +1042,7 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
         return text, "", DANGER
     if isinstance(granted, str):
         return text, f"{who} may not {text}: {granted}", ""
-    said = f"{who} may not {text} without the captain: {why}."
+    said = f"{who} may not {text} without the captain: {why}.{_how_allowed(world, harness, text)}"
     if danger and not opens:
         said += (
             " The officer's own word to avoid a danger opens the helm, heaving to and "
@@ -1201,6 +1201,34 @@ def reach_order(world: World, text: str) -> bool:
     except Exception:  # noqa: BLE001  (words the grammar refuses, or a point ship)
         return False
     return order.verb in REACH_VERBS
+
+
+def nobody_is_captain(world: World, harness: Any) -> bool:
+    """Whether it is the player who asks and nobody else is at the captain's station: the
+    captain's sentences are his own to give then, from his seat (`PlayerSeat.route`)."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import holder_of
+
+    return harness is getattr(world, "player_seat", None) and holder_of(world, CAPTAIN) is None
+
+
+def _how_allowed(world: World, harness: Any, text: str) -> str:
+    """How an order out of a station's domain is allowed, for the refusal of it (the play
+    reader, 23 December: it named whose the order is and stopped). `you may ...` speaks to the
+    officer of the watch alone; any other station has the captain's word by being told."""
+    from freesail.agents.agent import OFFICER
+
+    station = harness.station.name
+    alone = nobody_is_captain(world, harness)
+    if alone:  # from his own seat he cannot tell himself (`Harness.put_word`)
+        return (
+            " Nobody else is at the captain's station, and his word is yours to give: 'you may "
+            f"{text}' allows it."
+            if station == OFFICER
+            else ""
+        )
+    word = f"you may {text}" if station == OFFICER else f"tell the {station} to {text}"
+    return f" The captain allows it with '{word}'; ask him with 'ask the captain ...'."
 
 
 def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> bool | str | None:
@@ -2200,8 +2228,9 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     ):
         # a station with a domain but not the deck (package 37): the captain gives it
         sentence = (
-            f"The {station} has not the deck: the captain gives it with 'you have the "
-            "deck', and until then no order is given."
+            f"The {station} has not the deck: the captain gives it with 'you have the deck'. "
+            f"Until then the {station} gives the ship only what the captain has told him to; ask "
+            "for either with 'ask the captain ...'."
         )
         if harness.agent.deck_lost and harness.domain is not None and harness.domain.is_captains:
             # the captain's station paused (package 40): the deck is his book's, and the
