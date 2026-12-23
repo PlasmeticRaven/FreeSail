@@ -9,7 +9,8 @@ view's own code (`client/scene.js`, `client/shipgl.js`; `client/painter.js`, `gl
   measures of (f), as a test).
 - **By day and at dusk it passes the pictures' floors** (`test_pictures`: not blank, dark strokes
   on it; the lead's ruling 3); by night it is measured and said, the floor there the lead's.
-- **Within V-g28's budget,** 1.5 s in the page for a picture on a painter already started.
+- **Within V-g28's budget,** 1.5 s in the page for a picture on a painter already started:
+  the owner's limit, measured with the machine to itself (a pace test; nudge 427).
 - **Its frame, by the lead's ruling 9:** a ship between the eye and her drawn where she is, and
   the caption saying one lies between; a night signal of hers still alive taken into the frame
   whole; the caption in a band of its own above the view.
@@ -284,10 +285,17 @@ def test_by_day_and_at_dusk_the_picture_passes_the_pictures_floors(painter, hour
     assert got["std"] > 0 and got["dark"] > 0
 
 
+@pytest.mark.pace
 def test_the_picture_is_drawn_within_its_budget(painter):
     """V-g28's budget: the picture drawn in the page in 1.5 s at most (the median of three, on a
     painter already started; its browser's start and the coast's first reading are not the
-    picture's)."""
+    picture's).
+
+    The time is the page's own clock's, which runs on while other programs hold the cores:
+    beside a shard's workers it read them and not the picture. So it is a pace test, run apart
+    from the workers, and the whole suite's workflow runs it alone, where it gates on both
+    systems (nudge 427; docs/dev/TuningNotes.md has the figures). To run it here:
+    `python -m pytest --slow -m pace tests/test_picture_gl.py`, on a quiet machine."""
     w = _world(12)
     w.run(60)
     _paint(painter, w)  # started, the coast's blocks read

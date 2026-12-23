@@ -167,6 +167,32 @@ def test_the_fast_tier_is_one_job_called_by_both_workflows():
             assert "matrix.shard }}/3" not in other.read_text(encoding="utf-8"), other.name
 
 
+def test_the_pictures_budget_is_measured_alone_and_gates_on_every_system_of_the_shards():
+    """The owner's limit for a model's picture (nudge 427): a pace test, so that no shard's
+    workers run beside it, measured in a step of the first shard's job once they have ended. The
+    job is the shards' own, so it is measured on each system they run on, and it gates."""
+    jobs = _workflow("whole-suite.yml")["jobs"]
+    slow = jobs["slow"]
+    steps = slow["steps"]
+    names = [step.get("name", "") for step in steps]
+    at = names.index("The picture's budget, alone on the first shard's machine")
+    shard = names.index("The slow tier, this shard, without the pace tests")
+    assert at > shard and '-m "not pace"' in steps[shard]["run"]
+    step = steps[at]
+    assert step["if"] == "!cancelled() && matrix.shard == 0"  # after a red shard too
+    assert step["env"] == {"FREESAIL_SHARD": ""}  # dealt to no shard: this machine has it
+    lines = step["run"].replace("\\\n", " ").splitlines()
+    assert [" ".join(line.split()) for line in lines] == [
+        "python -m pytest --slow -m pace -rfEs -p no:cacheprovider --timeout 600 "
+        "--junitxml junit-budget.xml tests/test_picture_gl.py",
+        "python tools/test_census.py browser-skips --junit junit-budget.xml",
+    ]
+    assert not any("continue-on-error" in s for s in steps) and "continue-on-error" not in slow
+    # the pace job has no browser and gates nothing: it leaves the picture's to the step above
+    (pace,) = [s["run"] for s in jobs["pace"]["steps"] if "pytest" in s.get("run", "")]
+    assert "--ignore tests/test_picture_gl.py" in pace and jobs["pace"]["continue-on-error"] is True
+
+
 def test_the_whole_suite_runs_the_windows_fast_tier_at_a_dispatch_unless_switched_off():
     whole = _workflow("whole-suite.yml")
     asked = whole["on"]["workflow_dispatch"]["inputs"]
