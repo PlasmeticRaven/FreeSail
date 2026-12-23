@@ -54,7 +54,9 @@ region's, its tide and its weather are rows in tables that already reach its wat
    against the coast and the shoalest cells; heights for the horizon; a light's `lit`
    dates; `dries_m` for a danger's head; `says` the line the log can say; `also` other
    names it goes by, for the orders alone). Every id is
-   unique across the manifest (`check_region` refuses a clash), every source in the
+   unique across the manifest (`check_region` refuses a clash), no `also` is a name another
+   feature has in any region (refused too, whichever of the two is the block's: the chart
+   would give the order to one of them without a word), every source in the
    references' form (`docs/references/README.md`: a work and its year, a section and a
    page; or a named modern reference), and the lights dated so that 1805 sees what 1805
    had. A danger's `extent_m` is a radius within which its head stands solid
