@@ -1,4 +1,4 @@
-**FAIL**, on one MUST: when the launch is manned a second time and that second trip is missing in the replay, a load by the acts drops the model's replies and journal of that trip from the next save, and does not say so. The commit before (ccf102e9) kept them, so this is new. The mend is a few lines, tried. **My must of verdict 12 is met.** Beside the must: three shoulds, one may. The player gone down into a missing launch is **rightly carried**, not a must against this commit.
+**FAIL**, on one MUST: when the launch is manned a second time and that second trip is missing in the replay, a load by the acts drops the model's replies and journal of that trip from the next save, and does not say so. The commit before (ccf102e9) kept them, so this is new. The mend is a few lines, tried. **My must of verdict 12 is met.** Beside the must: three shoulds, no may. The player gone down into a missing launch is **rightly carried**, not a must against this commit.
 
 Read: d24a1b6f2 on `claude/pkg-138`, compared with ccf102e9. Python 3.11, four cores, scratch copies; the tests' own stand-ins for models, no real one. OBSERVED = I ran it and saw it. INFERRED = I read it and reasoned. "By its acts" is how a save is loaded after an update; "by transcripts" is how this build loads its own.
 
@@ -68,7 +68,7 @@ It is older than this commit, which neither made it nor made it worse. The save 
 
 ## MAY
 
-**Y1.** Give `LET_GO` a test for the case it was made for beside the one in M1: a station still held when its ship goes, whose last note is no parting. It works. OBSERVED: ccf102e9 falsely said "a ship of the save was not there", and this commit does not.
+None. The silence that M1 abuses is right in the case it was made for, a station still held when its ship goes, and the builder has a test of that. OBSERVED: there ccf102e9 falsely said "a ship of the save was not there", and this commit does not.
 
 ## The lead's three questions
 
@@ -94,6 +94,6 @@ The evidence moves me part of the way, not over. It shows the mixed road can bri
 
 - The whole suite, the stage `claude/trial-4`, and the builder's other twenty test files.
 - The builder's mixed prototype, which is pushed nowhere: I judge it by its description.
-- An observer's `driver.look_at` line; a binding or a seat given while following a missing ship (read, not run).
+- An observer's `driver.look_at` line by a scene of my own (the builder's test of it passed); a binding or a seat given while following a missing ship (read, not run).
 - The seating rule itself, which is the guard's reader's.
 - Any real model, and any saved game of the owner's.
