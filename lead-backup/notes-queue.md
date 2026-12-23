@@ -3000,3 +3000,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - CHART STEP 0: tests-only commit aabbd977 on claude/charts-harbours (above b19a84af), PUSHED, its check 51352495034 waiting for a runner; builder "names it when green". viewer_coast.py changed in comments/docstrings alone (checked by ast). NEW STAGE $S/wtCh0b = trunk 08051164 + aabbd977: head 5a886f06, tree e8dfdd0b, lint clean. View reader told (trig_01DFHasKuP4qJiRJD1KZspgx stamped 14:21, TO FIRE): VERDICT-9b before St Malo. Tools reader af7a still on wtCh0 (1bb84705). Whole run on step 0 when: aabbd977 named green + 9b no must + af7a no must.
 - Owner asked at 14:09 (new question): should a model that left for good stay barred when its save is loaded to a moment before it left? + 297's two sentences still waiting.
 - Runs at 14:19: 313 four passed, ten running; 314 one passed, one running, twelve queued.
+
+== 14:24 UTC 23 Dec ==
+- NUDGE 470 = 3e6be174 (trunk tip, docs only). NEXT NUDGE 471. NEXT FREE FAULT 305.
+- aefd (code reader) on officer's tip: TWO musts (M1 "and"; M2 cease/avoid/leave off) + S2 ruled must (grant by name not taken back by told do not/belay that); cure rd5-cure.md + verdicts at trial-6 71dc439c. Told ships session in nudge 470; the one commit's whole content listed there.
+- 4185f080 (189): SECOND READER (door's reader) PASS no must: reader/VERDICT-harbour-wait-4185f080.md at e4545c3b. TWO READERS NO MUST -> merges in its turn after 313/314's merges (re-stage on the new trunk; read jobs of builder's check 51336243076).
+- CHECK-IN re-armed: trig_018jksfkHaPVmbYc1j3LjwMQ fires 15:02 UTC (the 14:19 one has fired).
+- View reader: fired 14:21 (aabbd977 first, VERDICT-9b; then St Malo VERDICT-10).
