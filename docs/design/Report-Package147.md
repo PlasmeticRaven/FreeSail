@@ -5311,11 +5311,12 @@ the trunk as cut (a945f8c2) and on this hash merged with it.
 | truth 78 | 96540, of 3,169 | 0254322926022acf → 5ab38507d792a633 |
 
 
-*Run on it, on Linux:* the chart's files, `test_ports`, `test_places`, `test_captains`, `test_reckoning`, `test_orders`,
-`test_lookout` and the credits' whole with their slow tests and the audit's full sweep, 1,453 passed; the 22 tests of the pinned days with truth 7-200 and the merchant's trial of a
-day, 24 passed; and the two shipped days that come into Plymouth, `dispatches-falmouth` and `merchant-schooner-plymouth`,
-the same line for line and place for place. The words of the marks at Bas moved the build's hash and nothing else:
-every tile, height and coast line is the same byte for byte.
+*Run on it, merged with the trunk as cut (3975737a), on Linux:* the chart's files, `test_ports`, `test_places`,
+`test_captains`, `test_reckoning`, `test_orders`, `test_lookout` and the credits' whole with their slow tests and the audit's
+full sweep, 1,456 passed; the 22 tests of the pinned days with truth 7-200 and the merchant's trial of a day, 24 passed; and
+the two shipped days that come into Plymouth, `dispatches-falmouth` and `merchant-schooner-plymouth`, the same byte for byte
+as on the trunk as cut. The words of the marks at Bas moved the build's hash and nothing else: every tile, height and coast
+line is the same byte for byte.
 
 Each breakage was put in again, one at a time, in a copy: the later channel standing, the regions' tiles unread, the
 corridors', `also` not looked up, `also` before the features' own names, a clash let by. Each truth fails on its own.
