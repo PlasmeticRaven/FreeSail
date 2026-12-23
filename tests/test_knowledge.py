@@ -2317,6 +2317,50 @@ def test_a_master_or_a_passenger_has_the_glass_on_deck_and_not_below(who):
     assert "makes out" not in said
 
 
+@pytest.mark.parametrize("who", ["a model", "the player's page", "the player's prompt"])
+def test_from_below_a_true_name_is_answered_as_a_false_one_is(who):
+    """The play reader, 23 December (S4): a master in the gunroom who put a glass on the Medusa, a
+    name his log had not shown, was told that nothing in sight answered to it and all that was in
+    sight; and of the Zebra, no ship's name, that a sight of a sail is to be had on deck. The place
+    is asked before the name."""
+    import io
+
+    from freesail.agents.agent import master
+    from freesail.ui.console import Console
+    from freesail.ui.server import Driver
+    from tests.test_brains import put
+
+    w = world_at()
+    put(w, "frigate", "britain", "49 50 N 5 9 W", "bound for Brest", name="Medusa")
+    if who == "a model":
+        h = Harness(w, master(world=w), Fake([reply("")], loop=True))
+        h.start()
+
+        def give(text: str) -> str:
+            return str(tools.call(w, h.station.name, "submit_order", {"text": text}))
+
+    else:
+        h = seat_player(w, "officer", door="browser")
+        out = io.StringIO()
+        door = Driver(w) if who == "the player's page" else Console(w, out=out)
+
+        def give(text: str) -> str:
+            if who == "the player's page":
+                return door.submit(text).text
+            out.truncate(0)
+            door.handle_line(text)
+            return out.getvalue()
+
+    w.run(130)
+    give("go to the gunroom")
+    w.run(120)
+    assert tools._senses_of(w, h.station.name).words() == "in the gunroom"
+    said = {n: give(f"the glass on the {n}") for n in ("Medusa", "Zebra")}
+    for name, words in said.items():
+        assert "A sight of a sail is to be had on deck or aloft" in words, (name, words)
+        assert "strangers" not in words and "bearing" not in words, (name, words)
+
+
 def test_a_captain_below_sends_a_glass_aloft_by_his_order_as_he_did():
     """The place is asked of whoever has not the deck: the captain at his table orders a glass
     aloft (`make her out`), which an officer below with no charge of her cannot."""
@@ -2538,14 +2582,14 @@ TOLD_IN_TURN = (
     (("under no circumstances set the royals",), "set the royals", False),
     (("aim at the masts and rigging",), "aim at the masts and rigging", True),
     (("aim at the masts and rigging",), "aim at the masts", True),
-    (("just before sunset, take an amplitude for the compass",), "take an amplitude", True),
-    (("steer two points to starboard",), "steer two points to starboard", True),
     (
         ("Shape a course to 48 17 N 4 48 W via 48 36 N 4 52 W, then 48 23 N 4 49 W",),
         "shape a course for 48 17 N 4 48 W via 48 36 N 4 52 W then 48 23 N 4 49 W",
         True,
     ),
     (("One more division may fire once we are wore round.",), "fire", True),
+    (("just before sunset, take an amplitude for the compass",), "take an amplitude", True),
+    (("steer two points to starboard",), "steer two points to starboard", True),
     # what is said of another is no order, and ends none; a course by several positions is one
     (("steer SSW", "ease the main sheet a touch. She'll steer easier"), "steer SSW", True),
     (("keep her full and by", "the helmsman will bear off as he does"), "full and by", True),
