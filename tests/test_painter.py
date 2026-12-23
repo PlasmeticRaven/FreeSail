@@ -510,7 +510,8 @@ def test_a_painters_page_that_never_answers_is_bounded_and_a_late_picture_costs_
     refused at once, never waiting its full time, and once it is let go the next is drawn: a late
     picture costs that picture alone (nudge 444). A page held past `HELD_S` is said to have
     stopped, to whoever asks and once on the server's window (nudge 446). Its page reaches
-    nothing outside its own files (the hardening). Skipped where Playwright or a browser for it is missing."""
+    nothing outside its own files (the hardening). Skipped where Playwright or a
+    browser for it is missing."""
     import shutil
     import time
 
