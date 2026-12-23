@@ -1869,3 +1869,19 @@ def test_the_harbours_page_offers_this_doors_effort_and_says_what_it_is():
     (one,) = [line for line in words.splitlines() if '"#t-claude-effort"' in line]
     assert "this one session" in one and "as in Settings" in one
     assert 'effort: $("t-claude-effort").value.trim()' in script
+
+
+def test_the_efforts_switch_is_among_the_doors_own_so_that_a_refusal_of_it_is_named(started):
+    """How an owner learns that their program refuses the switch: a line of the program's
+    error output is not shown, but the pane says which of the door's own switches it
+    names. The effort's switch is on that list (the reader's should: with it taken out,
+    no test failed)."""
+    assert "--effort" in claude_cli.OWN_SWITCHES
+    warning = ERR + "error: unknown option '--effort=medium'"
+    s = started([warning, first_report(), EXIT])
+    assert s.start().status_code == 200
+    lines = s.read_out()
+    (told,) = [x for x in lines if "on its error output" in x]
+    assert told.endswith("; it names the door's own --effort.") or told.endswith(
+        "; they name the door's own --effort."
+    ), told

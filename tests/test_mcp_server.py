@@ -3174,8 +3174,8 @@ def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatc
     wholes = [put_together(run) for run in runs]
     for mark in marks:  # every page asked for came, each once, whole
         assert sum(w.startswith(mark) for w in wholes) == 1, (mark, [w[:40] for w in wholes])
-    for run in runs[:-1]:  # the last part of one says the next is kept and follows
-        assert "kept while you read, follows in" in run[-1].split("\n")[-1]
+    for run in runs[:-1]:  # the last part of one says the next is still to read, whole
+        assert " is still to read, from its part 1 (" in run[-1].split("\n")[-1]
     assert (
         runs[-1][-1]
         .split("\n")[-1]
@@ -3275,11 +3275,12 @@ def test_a_tool_the_bridge_does_not_list_is_parted_like_any(tmp_path):
 
 
 def test_an_urgent_line_between_parts_is_said_on_the_next_part_once(tmp_path, monkeypatch):
-    """The lead's ruling of 23 December 2026: an urgent event that comes while parts are
-    unread does not wait for the last part. The next part's first line says it, in the
-    log's own words, before the part's own heading; the part is still the next part,
-    whole; it is said once; and one call, named in that line, leaves the page and is
-    run. A notable line waits, as before."""
+    """The lead's ruling of 23 December 2026, as changed on the reader's ninth reading: an
+    urgent event that comes while parts are unread does not wait for the last part. The
+    next part's first line says it, in the log's own words, before the part's own
+    heading; the part is still the next part, whole; it is said once. After it
+    `read_log` is answered, once, and the parts go on: nothing is dropped. Before it,
+    `read_log` brings the next part like any call. A notable line waits, as before."""
     monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
@@ -3289,9 +3290,12 @@ def test_an_urgent_line_between_parts_is_said_on_the_next_part_once(tmp_path, mo
         first = b.serve("state", {})
     assert "Still waiting" in b.serve("stand_by", {"until": "a glass"})
     page = [b.serve("library", {"topic": "tools", "section": "all"})]
-    assert part_of(page[0])[1] >= 4
-    page.append(b.serve("state", {}))
-    assert not page[1].startswith("== While you read")
+    n = part_of(page[0])[1]
+    assert n >= 5
+    # with no urgent line said, read_log brings the next part and is not run
+    page.append(b.serve("read_log", {}))
+    assert part_of(page[1])[:3] == (2, n, "library")
+    assert "(your call to read_log was not run" in page[1].split("\n")[0]
     with g.driver.lock:
         g.world.record("notable", "test.notable", "A sail to leeward, hull down.")
         g.world.record("urgent", "test.urgent", "Breakers on the larboard bow!")
@@ -3301,13 +3305,30 @@ def test_an_urgent_line_between_parts_is_said_on_the_next_part_once(tmp_path, mo
     assert head.startswith("== While you read, urgent in the log: ")
     assert "Breakers on the larboard bow!" in head and "hull down" not in head
     assert head.endswith(
-        "To leave the page now, call read_log: the unread parts are dropped and that call "
-        "is run. =="
+        "The part below is the next part, whole. You may call read_log now: it is answered, "
+        "and the parts go on after it; no other call is run until the last part is read. =="
     )
-    assert part_of(rest) is not None and part_of(rest)[0] == 3  # still the next part, whole
-    fourth = b.serve("state", {})
-    assert not fourth.startswith("== While you read") and part_of(fourth)[0] == 4  # said once
-    # the page is the page: the same parts, in order, as a reading with no urgent line
+    assert part_of(rest)[:3] == (3, n, "library")  # still the next part, whole
+    page.append(rest)
+    # read_log is answered (here with the turn the line opened, first, as at any time),
+    # in parts of its own if it is long, and the page then goes on where it was
+    log = [b.serve("read_log", {})]
+    assert part_of(log[0]) is None or part_of(log[0])[2] == "read_log"
+    while part_of(log[-1]) and part_of(log[-1])[0] < part_of(log[-1])[1]:
+        log.append(b.serve("state", {}))
+        assert part_of(log[-1])[2] == "read_log"
+    answered = put_together(log) if part_of(log[0]) else log[0]
+    assert "Breakers on the larboard bow!" in answered
+    if part_of(log[0]):  # its last part says the page is still to read, and from where
+        assert " is still to read, from its part 4 (" in log[-1].split("\n")[-1]
+    # a second read_log, with nothing new urgent, is not run: the page's next part comes
+    fourth = b.serve("read_log", {})
+    assert part_of(fourth)[:3] == (4, n, "library")
+    assert not fourth.startswith("== While you read")  # the line was said once
+    page.append(fourth)
+    while part_of(page[-1])[0] < n:
+        page.append(b.serve("state", {}))
+    # the page is the page: the same as a reading with no urgent line and no read_log
     again = Game(tmp_path / "again")
     yes_on_record(tmp_path / "again" / "consent")
     quiet = again.bridge(wait=0.3, slice_s=0.1)
@@ -3315,18 +3336,174 @@ def test_an_urgent_line_between_parts_is_said_on_the_next_part_once(tmp_path, mo
     while part_of(q)[0] < part_of(q)[1]:
         q = quiet.serve("state", {})
     calm = [quiet.serve("library", {"topic": "tools", "section": "all"})]
-    while len(calm) < 4:
+    while part_of(calm[-1])[0] < part_of(calm[-1])[1]:
         calm.append(quiet.serve("state", {}))
-    assert [part_of(x)[4] for x in (page[0], page[1], rest, fourth)] == [
-        part_of(x)[4] for x in calm
-    ]
-    # the one call that leaves the page is run, and the wake comes first, as at any time
-    if part_of(fourth)[0] < part_of(fourth)[1]:
-        left = b.serve("read_log", {})
-        assert part_of(left) is None
-        assert "Breakers on the larboard bow!" in left
-    after = b.serve("readings", {})  # nothing of the page is left to come: this is run
-    assert part_of(after) is None or part_of(after)[2] == "readings", after[:120]
+    assert put_together(page) == put_together(calm)
+    assert g.harness.open_sample is not None or not g.harness.agent.standing_by
+
+
+def test_an_urgent_line_is_said_on_the_last_part_too_and_fits_in_the_part(tmp_path):
+    """The reader's finding: a captain's brief in the bare game is two parts, and an
+    urgent line that came after the first was not said on the second, which ends "calls
+    are run again": the next call, an order, was run before the line was read. It is
+    said on the last part too, without the words on `read_log`, which serve no more. And
+    however many urgent lines there are, the part with them is no longer than the
+    length: those that do not fit are counted, and `read_log` has them."""
+    g, b = captain_bridge(tmp_path)
+    first = b.serve("state", {})
+    assert part_of(first)[:2] == (1, 2)
+    with g.driver.lock:
+        for i in range(60):
+            g.world.record(
+                "urgent", "test.urgent", f"Shot number {i:02d} strikes her: " + "x" * 150
+            )
+    g.driver.tick(1)
+    (h,) = g.world.agents.values()
+    orders = len(g.world.log)
+    last = b.serve("submit_order", {"text": "set the jib"})
+    assert len(last) <= RESULT_CUT_AT
+    head, _, rest = last.partition("\n")
+    assert head.startswith("== While you read, urgent in the log: ")
+    assert "Shot number 00 strikes her" in head
+    assert head.endswith("The part below is the last part. ==") and "read_log now" not in head
+    said = head.count("Shot number")
+    assert 1 <= said < 60
+    assert f"(and {60 - said} more urgent, which read_log has)" in head
+    assert part_of(rest)[:2] == (2, 2) and "(your call to submit_order was not run" in rest
+    assert not [e for e in g.world.log.tail(len(g.world.log) - orders) if "jib" in e.text]
+    assert not h.agent.released
+
+
+def test_a_way_out_that_was_not_run_is_answered_first_and_not_kept_behind_a_page(
+    tmp_path, monkeypatch
+):
+    """The reader's must: a model standing by reads a long page in parts; a turn opens,
+    longer than one result; it sends `stand_down`. The call is not run (the turn comes
+    first, as at any time) and its answer, being long, was kept behind the page: all the
+    model read was "The result of stand_down is ready and is kept", with the station
+    still in its name and the words that say so eight parts away. A way out's own answer
+    comes first: what a model reads after sending one says whether it left."""
+    # (lengths lowered for the test, so that the answer to a turn that has just opened,
+    # about a thousand characters in the bare game, is longer than one result)
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 900)
+    monkeypatch.setattr(M, "PART_LINES_ROOM", 500)
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    first = b.serve("state", {})
+    while part_of(first)[0] < part_of(first)[1]:
+        first = b.serve("state", {})
+    assert "Still waiting" in b.serve("stand_by", {"until": "a glass"})
+    page = [b.serve("library", {"topic": "tools", "section": "all"}), b.serve("state", {})]
+    n = part_of(page[0])[1]
+    g.driver.tick(A_GLASS_S)  # the turn opens, parts unread
+    for name, args in (("stand_down", {"note": "Nothing in hand."}), ("hand_over", {"note": "x"})):
+        out = [b.serve(name, args)]
+        got = part_of(out[0])
+        if got is None:  # short enough to be one result: it is the answer itself
+            assert "ready and is kept" not in out[0]
+            continue
+        assert got[0] == 1 and got[2] == name, out[0][:200]
+        body = got[4]
+        assert body.startswith("Your turn is open: sample at ")
+        assert f"Your call to {name} was not run: this turn opened after" in body
+        assert not g.harness.agent.released
+        while part_of(out[-1])[0] < part_of(out[-1])[1]:
+            out.append(b.serve("state", {}))
+            assert part_of(out[-1])[2] == name
+        assert f" is still to read, from its part {len(page) + 1} (" in out[-1].split("\n")[-1]
+        assert put_together(out).count("== Sample at ") == 1
+        break
+    else:
+        raise AssertionError("no way out's answer was long enough to be parted")
+    while part_of(page[-1])[0] < n:  # and the page goes on where it was, to its end
+        page.append(b.serve("state", {}))
+        assert part_of(page[-1])[2] == "library"
+    assert put_together(page).startswith("the tools")
+
+
+def test_what_comes_first_and_what_is_kept_behind_a_page_and_in_what_order(tmp_path):
+    """The queue by itself: with a page being read, a long result that brings a turn comes
+    first (an urgent wake is never read ten parts late); any other long result is kept
+    behind, told how many of the page's parts are still to come, exactly; and results
+    kept behind are served in the order they came, each whole before the next."""
+    b = Game(tmp_path).bridge()
+    line = "a line of the page " * 5
+    page = "\n".join([f"page {i}: {line}" for i in range(700)])
+    wake = "Your turn is open: sample at 04:30 (urgent).\n" + "\n".join(
+        [f"wake {i}: {line}" for i in range(400)]
+    )
+    second = "\n".join([f"second {i}: {line}" for i in range(400)])
+    third = "\n".join([f"third {i}: {line}" for i in range(400)])
+    first = b.served("library", page)
+    n = part_of(first)[1]
+    assert n >= 3
+    kept2 = b.served("readings", second)
+    assert kept2.startswith("The result of readings is ready and is kept whole, in ")
+    assert f"the result of library is still being read ({n - 1} of its parts to come)" in kept2
+    kept3 = b.served("read_journal", third)
+    assert kept3.startswith("The result of read_journal is ready and is kept whole, in ")
+    # a way out's own long answer comes first, whatever it says
+    leaving = "\n".join([f"leaving {i}: {line}" for i in range(400)])
+    left = b.served("hand_over", leaving, {"note": "x"})
+    assert part_of(left)[:3] == (1, part_of(left)[1], "hand_over")
+    rest = [left]
+    while part_of(rest[-1])[0] < part_of(rest[-1])[1]:
+        rest.append(b.next_part("state", {}))
+    assert put_together(rest) == leaving
+    assert " is still to read, from its part 2 (" in rest[-1].split("\n")[-1]
+    woke = b.served("stand_by", wake)  # a held call's answer, bringing a turn
+    assert part_of(woke)[:3] == (1, part_of(woke)[1], "stand_by")
+    assert part_of(woke)[4].startswith("Your turn is open: sample at 04:30 (urgent).")
+    stream = [woke]
+    while (nxt := b.next_part("state", {})) is not None:
+        stream.append(nxt)
+    names = [part_of(x)[2] for x in stream if part_of(x)[0] == 1]
+    assert names == ["stand_by", "readings", "read_journal"]  # the page's own part 1 came before
+    order = []
+    for x in stream:
+        if not order or order[-1] != part_of(x)[2]:
+            order.append(part_of(x)[2])
+    assert order == ["stand_by", "library", "readings", "read_journal"]
+    by_name = {name: [x for x in stream if part_of(x)[2] == name] for name in order}
+    assert put_together(by_name["stand_by"]) == wake
+    assert put_together([first, *by_name["library"]]) == page
+    assert put_together(by_name["readings"]) == second
+    assert put_together(by_name["read_journal"]) == third
+
+
+def test_no_result_tells_a_model_to_ask_for_what_this_bridge_refuses(tmp_path):
+    """The contents of the library's two long pages are the game's own and say that the
+    whole may be asked for with section='all', which this bridge refuses. In what the
+    bridge serves of those two pages (their contents, a section, the refusal with its
+    contents) no such words are left, and the door's truth stands in their place; the
+    pages that are served whole keep theirs."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    first = b.serve("state", {})
+    while part_of(first)[0] < part_of(first)[1]:
+        first = b.serve("state", {})
+
+    def whole(args: dict[str, Any]) -> str:
+        got = [b.serve("library", args)]
+        while part_of(got[-1]) and part_of(got[-1])[0] < part_of(got[-1])[1]:
+            got.append(b.serve("state", {}))
+        return put_together(got) if part_of(got[0]) else got[0]
+
+    for page in ("catalogue", "grammar"):
+        for args in (
+            {"topic": page},
+            {"topic": page, "section": "all"},
+            {"topic": page, "section": "1"},
+        ):
+            out = whole(args)
+            assert out.startswith((f"the {page}", f"The {page} is not given whole")), out[:80]
+            assert "section='all'" not in out, (args, out[:300])
+        contents = whole({"topic": page})
+        assert "(not given whole at this door: ask for a section)." in contents
+        assert "; the whole is not given at this door;" in contents
+    assert "section='all'" in b.serve("library", {"topic": "primer"})  # served whole, as it says
 
 
 def test_the_two_long_pages_read_whole_are_answered_with_their_contents(tmp_path):
