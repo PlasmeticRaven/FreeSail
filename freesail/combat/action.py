@@ -279,8 +279,27 @@ def _fired_on(world: Any, battery: Battery, target: Target, tick: int, opened_be
         if signal:
             return
         R.fired(world, firer_id, target.id)
+    _colours_for_the_action(world)
     if first:
         _recognition(world, target)
+
+
+def _colours_for_the_action(world: Any) -> None:
+    """Her true colours hoisted as she opens fire by night where they are down by the hour
+    alone, one line in the log (package 135, step 3; the lead's nudge 239), before the shot is
+    judged: `_recognition`'s rule is unchanged, and colours struck or hauled down by order stay
+    down (`signals.colours_for_the_action`)."""
+    from freesail.world.signals import colours_for_the_action, player_locker
+
+    words = colours_for_the_action(world)
+    if words:
+        colours = player_locker(world).colours
+        world.record(
+            Severity.NOTABLE,
+            "colours.action",
+            words,
+            data={"state": colours.state, "nation": colours.nation},
+        )
 
 
 def _recognition(world: Any, target: Target) -> None:
@@ -513,6 +532,7 @@ def strike(world: Any, by_rule: bool, words: str = "") -> str:
         battery.single = []
         if battery.exercise:
             battery.end_exercise()  # practice and resupply: the dumb show ends with the colours
+    arms = _hold_small_arms(ship)  # package 136 (the owner's note 14): the muskets too
     vessel = getattr(world, "vessel", None)
     if vessel is not None:
         vessel.struck = True
@@ -524,13 +544,15 @@ def strike(world: Any, by_rule: bool, words: str = "") -> str:
         why = m.reasons if m is not None else "the hands will not stand to the guns"
         text = (
             f"The colours are struck: {why}; the hands will not stand to the guns. The guns "
-            "fall silent and she lies to for her captor."
+            + ("and the small arms " if arms else "")
+            + "fall silent and she lies to for her captor."
         )
     else:
         text = (
             "The colours are struck"
             + (f" ({words})" if words else "")
-            + ": the guns fall silent and she lies to for her captor."
+            + (": the guns and the small arms fall silent" if arms else ": the guns fall silent")
+            + " and she lies to for her captor."
         )
     world.record(
         Severity.URGENT,
@@ -577,6 +599,22 @@ def _watch_struck(world: Any, battery: Battery, tick: int) -> None:
         if battery.target == v.id:
             battery.mode = FireMode.HOLD
             battery.word = None
+            _hold_small_arms(world.ship)  # package 136: the marines and the small arms too
+
+
+def _hold_small_arms(ship: Any) -> bool:
+    """The marines and the small-arms men told to hold their fire (package 136, the owner's
+    note 14: after the colours came down the musketry went on); True when they were firing or
+    ready to, as `_watch_changed_hands` holds them for a mark that has changed hands."""
+    from freesail.combat.small_arms import Musketry
+
+    m = (getattr(ship, "extra", None) or {}).get("musketry")
+    if not isinstance(m, Musketry):
+        return False
+    firing = m.mode != "hold" or (m.served and m.small_arms_mode != "hold")
+    m.mode = "hold"
+    m.small_arms_mode = "hold"
+    return bool(firing)
 
 
 def _watch_changed_hands(world: Any, battery: Battery) -> None:

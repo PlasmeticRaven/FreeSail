@@ -1,5 +1,61 @@
 # Design: the xebec, the Spanish navy's and the regency's cruiser under three lateens (package 90, third draft)
 
+**Revised 2026-12-05 on her step 1 and the owner's rulings of that day** (`Decisions-Package90-2026-11.md`
+Part F, "Decided by the owner while the gate was closed": X-1 to X-5, X-L, X-L2, X-R, X-R2, X-G,
+X-2b and X-D, and X-6 and X-7, which answered this revision's two questions the same day; this
+revision by G-2, documents only: no ship file, generator, engine or test changed). Her step 1 measured three sources, each in its note in `docs/design/ships-design/`:
+- *Minorca* (RMG ZAZ4270) with Forfait's Table IV read on the page image (`pages-zaz4270.md`,
+  **Pg**);
+- Chapman's Algerine xebec, Pl. LVIII No. 17 (`pages-chapman-pl58-17.md`, **Ch**);
+- at the owner's word (X-L), the Spanish *Liebre*, Cartagena, 4 February 1750, of the *Cazador*
+  class (AGS M. P. y D. 24-001, on the Murcia archive's 626-px slide; `pages-liebre.md`, **Lie**).
+
+Its list of changes (`design-changes-xebec-step1.md`, **DC**) was written before *Liebre* was
+measured. **Where DC and *Liebre* or the later rulings differ, the rulings stand**, each case said
+where it falls. The owner's aim rules the blend (X-G): "a realistic and accurate Spanish Xebec",
+true to her type before any one ship, her sources blended for it (X-L2). Old beside new:
+- **Her hull is *Liebre*'s, at *Liebre*'s own size** (X-4 (a), X-5 (a)): **33.32 × 8.34 m**
+  (58 × 14½ codos de ribera; Winfield et al. 2023, pp. 1141-1158), was *Minorca*'s 29.49 × 9.30 m;
+  4.0 beams long, was 3.2. *Minorca* becomes a comparator, her ten measured sections kept only for
+  the fineness of the ends (X-4). **X-1's 4.45 m on *Minorca*'s hull is retired by X-4**, and with
+  it DC rows 2 to 9 (§2.1).
+- **Her water is *Liebre*'s drawn line**, straight and level with the keel within 0.1°:
+  - draught **3.10 m** to the keel's lower edge, level (0.093 L), was 3.0 m JUDGEMENT (DC's 4.45);
+  - waterline **33.2 m**, was 28.5 (DC's 30.13);
+  - displacement about **360 t**, JUDGEMENT on the coefficient, was 330 (DC's 700);
+  - the deck at side **0.64 m**, was 1.2 (DC's 1.06);
+  - her port sills about **1.5 m** above the water, as X-4 has them (§2.1, §3.4, §7.2).
+- **Her masts at Forfait's places** (X-2b): the main at the middle, the fore and the mizen 0.407 L
+  before and abaft, **±13.56 m**. X-2's *Minorca* places are superseded (DC row 21). *Liebre*'s
+  masts stand within 0.02 L of Forfait's. Forfait's rakes read: 7.1° forward, 6.3° aft, 6.3° aft,
+  were 7°, 1° and 3° JUDGEMENT (§4.1).
+- **Her spars and canvas by Forfait on her new particulars** (§4.1, §4.2):
+  - masts **21.11, 19.17 and 11.11 m**;
+  - yards **33.89, 30.49 and 15.53 m**, the mizen at 0.466 L as read (was 0.458);
+  - Forfait's sail **581 m²** (2.093 of her length times her breadth), where the design checked
+    against 463 m² scaled by the length squared;
+  - the yards' change at the lead's rate **295, 265 and 135 s with 14, 12 and 6 hands** (were 261,
+    235 and 117 s with 12, 11 and 5) (§5, §8.2).
+- **Her features kept** (X-3): the long beak, the nearly level boomkin and no bowsprit, the railed
+  stern platform, the sweep ports. *Liebre* draws the first three (§3.2, §3.4):
+  - the beak **5.65 m** before the stem head (0.170 L);
+  - a nearly level spar beyond it;
+  - a railed platform **3.90 m** beyond the hull's stern (0.117 L).
+
+  *Minorca*'s knee head, steeved spar and square stern with a gallery are recorded beside them.
+- **Found** (§3.1, §18.3):
+  - Chapman's 9⅔ Swedish ft is his xebec's after draught, 9.76 ft measured (Ch), as the lead
+    ruled;
+  - *Gitano*'s draught was sought and not reached: the Biblioteca Virtual de Defensa showed only
+    its maintenance page;
+  - *Le Requin* and her *Indiscret* class are a further avenue (X-R, X-R2). Llinares' thesis,
+    vol. 2 (X-D), was reached and gives neither a dimension (§18.3 item 6b).
+- **Answered by the owner** (X-6, X-7; §18.1 items 6 and 7):
+  - **her default guns are her class's of 1759, 18 eight-pounders**, nine a side, one at every
+    port ("cazador 1759"), was the Regulation's 14 four-pounders, kept as a fit (§7.1);
+  - **nine gunports a side**, 2.35 m apart over *Liebre*'s run, **with a smaller sweep port between
+    each pair**; *Liebre*'s twelve read as both kinds, open to a sharp Simancas copy (§7.2).
+
 **Revised 2026-11-19 on Winfield's passages sent by the owner, and the owner's answers of that
 day.** The xebecs after 1750 (Winfield et al. 2023, pp. 1141-1158), the complements of 1788 (p.
 1446 and following) and the místicos (pp. 1195-1201) came, set down in
@@ -94,15 +150,18 @@ the line). Its research note is `Research-Xebec-2026-11.md` (**Xeb**, cited by s
 
 **Marks.** As Xeb's: *read*, *read (OCR)*, *catalogue*, *observed* (a scratch probe run from this
 tree with `py`, its scripts under the session's scratch folder `p90/xebec/`, not filed: Xeb §9),
-*secondary*, *memory*, *judgement*. A figure the design takes on judgement is marked
-**JUDGEMENT**. Rungs: **A** the period's own (plans, plates, tables, texts), **B** a historian's
+*secondary*, *memory*, *judgement*; since 2026-12-05 also Lie's and Pg's *measured* (off an
+image by a script or a gridded crop, its error stated), *computed* (arithmetic on measured or read
+figures) and *book* (Winfield et al. 2023 by page). A figure the design takes on judgement is
+marked **JUDGEMENT**. Rungs: **A** the period's own (plans, plates, tables, texts), **B** a historian's
 particular, **C** judgement; for the hull's lines Build-Ships §5.0's **S**, **S†**, **R**, **T**
 and the file's `sourced`, `stand-in`, `rule`, `judged`. "Plainly:" marks a departure from a rule
 or the brief, with its reason. Every `file:line` is at 68e769ef.
 
 **One sentence.** One module writes two files of one class in two roles: a xebec of the small
-class (Winfield's 14 to 22 guns) on the hull of Greenwich's *Minorca* of 1778 at her own size
-(29.5 m on deck, 9.3 m broad), rigged by Forfait's table of the *Caméléon* applied to her
+class (Winfield's 14 to 22 guns) on the proportions and at the size of the Spanish *Liebre* of
+1750 (33.3 m of eslora, 8.3 m broad, 3.1 m of draught; was *Minorca*'s hull at her 29.5 m: the
+owner's X-4 and X-5, 2026-12-05), rigged by Forfait's table of the *Caméléon* applied to her
 particulars, a whole lateen on each of her three masts, the fore raked forward, her sweeps an
 option of her fits by a key of the ship's own; the King's xebec of the 1752 Regulation by default, with *África*'s fit of
 1799, the regency's of 1815 and a privateer's, and a trader as her second file.
@@ -113,16 +172,16 @@ option of her fits by a key of the ship's own; the King's xebec of the 1752 Regu
 
 | # | Decision | Why, in short |
 |---|---|---|
-| 1 | **The small class for the file** (Winfield's 14 to 22 guns), the 30 booked as a later file | The record of the period is the small class's (Xeb §2.3: *África*, *Vives*, the 22-gun xebec of 1801, the regency's 18 of 1815); the one plan of her type at hand is of the small class (*Minorca*); her sweeps decide fights at her size and less at the 30's; all four of her roles fit the one hull. The question to the owner (§18, 1) |
+| 1 | **The small class for the file** (Winfield's 14 to 22 guns), the 30 booked as a later file | The record of the period is the small class's (Xeb §2.3: *África*, *Vives*, the 22-gun xebec of 1801, the regency's 18 of 1815); the one plan of her type at hand is of the small class (*Minorca*); her sweeps decide fights at her size and less at the 30's; all four of her roles fit the one hull. The question to the owner (§18, 1). **2026-12-05:** *Liebre*'s *Cazador* class, 16 then 18 eight-pounders, is inside the small class (X-5), and her plan is now the one at hand |
 | 2 | One module, `tools/ships/xebec.py`, writing `data/ships/xebec.yaml` and `data/ships/merchant-xebec.yaml`; the whole lateen's cut in a pure shared `tools/ships/lateen.py` (the tartane's and the polacre's too) | The lead's per-ship modules; the company is a file's, not a fit's (the lead's (5) of 2026-11-07 on the coasting cutter), so the trader is her own file, one class in two roles (§5.0 principle 10) |
-| 3 | **Her hull is *Minorca*'s** (RMG ZAZ4270) at the plan's own size: 96 ft 9 in on the lower deck, 30 ft 6 in extreme (29.49 × 9.30 m); her waterline, draught and shape measured off the plan at step 1: **S† (`stand-in`) once read; until then R or T, to read: ZAZ4270** (only its catalogue figures are read, Xeb §0.3) | §5.0 principle 3: a period plan of her type, and a source on file but unread is no rung; Winfield's Spanish plans asked for (§18) |
-| 4 | Masts and yards by **Forfait's Table IV** ratios on her particulars (rule, R): main mast 2.533 B, fore 2.300 B, mizen 1.333 B; main lateen yard 1.017 L, fore 0.915 L, mizen 0.458 L; the main at the middle, the fore and mizen 0.407 L before and abaft | Xeb §3.2; the one period table of a xebec's spars; read on the page image before it is a constant |
+| 3 | **Her hull is *Liebre*'s** (AGS M. P. y D. 24-001, Cartagena 1750) **on her proportions and at her own size**, 33.32 × 8.34 m (58 × 14½ codos de ribera, Winfield pp. 1141-1158; was *Minorca*'s, RMG ZAZ4270, at 29.49 × 9.30 m), her waterline drawn level at 3.10 m: **S† (`stand-in`), measured** on the 626-px slide (Lie); *Minorca*'s measured sections for the fineness of her ends only (Pg §5.5); the rule's figures (Forfait) where the slide gives none (§2.1, §3) | the owner's X-4 (a) and X-5 (a), 2026-12-05 (X-1's *Minorca* draught retired); X-L2: *Liebre* for rough dimensions and the look, blended with ruled figures; X-G. *Minorca* was a British design (Pg §8); *Liebre* is a Spanish xebec of the small class whose plan and book agree within 4% (Lie §3.3) |
+| 4 | Masts and yards by **Forfait's Table IV** ratios on her particulars (rule, R): main mast 2.533 B, fore 2.300 B, mizen 1.333 B; main lateen yard 1.017 L, fore 0.915 L, mizen **0.466 L** (was 0.458 L); the main at the middle, the fore and mizen 0.407 L before and abaft; **raked 16 lignes a pied aft (main, mizen) and 18 forward (fore)**. **2026-12-05:** read on the page image (p. 136, Pg §7), on *Liebre*'s particulars (L 33.32 m, B 8.34 m); the places kept by the owner's X-2b | Xeb §3.2; the one period table of a xebec's spars; read on the page image before it is a constant. *Liebre*'s *Cazador* proportion (4.00 beams long) is the *Caméléon*'s own within 2% (118 by 30 pieds, 3.93): Forfait's ratios meet the hull they were tabled for |
 | 5 | **A whole lateen on each mast**, class `lateen` with no key (Ext §3.7), four corners with a short luff, on a `lateen_yard` slung at a third; the fore mast raked forward; the fore and main block masts with no tops; the mizen with a small top and a bare topmast | Lescallier pp. 377 to 380, 398 to 399; Steel 1794 I p. 237; Forfait pp. 128 to 129; the brief |
-| 6 | **No bowsprit and no headsail**; a boomkin on the beak for the bowlines and the fore tack | Steel; Röding; Forfait p. 128. **Plainly:** today she then cannot heave to (§5, item 5) |
+| 6 | **No bowsprit and no headsail**; a boomkin on the beak for the bowlines and the fore tack | Steel; Röding; Forfait p. 128; **2026-12-05:** *Liebre* draws a nearly level spar beyond her beak, steeved about 5° (Lie §5.1), and the owner kept the boomkin (X-3). **Plainly:** today she then cannot heave to (§5, item 5) |
 | 7 | **A second suit of small lateens**, unbent, each `in_place_of` its lateen (package 75's bending rule), in "storm canvas"; no reef band on the large lateens; the square sails for running booked | Falconer, Fincham, Steel; she changes sails rather than reefing (Xeb §3.5); the rule runs today (Xeb §9 item 7) |
 | 8 | **She tacks and wears as other vessels do** (the owner's answer to question 3, 2026-11-18). Each yard is changed round its mast, the column shrouds shifted, in stays once her head is through the wind or in the wear at the wind aft, by the order's clause or her practice ("shift" in both by default); or it is left, the lateen on the bad hand until shifted. Her mizen lateen is eased as she pays off from a tack, since she carries no head sail. The change is the plan's A1a to A1c, with A1d (taken aback and on the bad hand, built by the owner's decision of 2026-11-18), designed once for the three lateen hulls | The owner (Dec 3, Part F); "pour virer de bord", either way (Lescallier p. 378; Steel; Fincham p. 60); no text read says a xebec tacked or that she never did (Xeb §3.4), and James's armed xebec of 1811 "tacked" (B; GA §2.3); the mizen "to keep them better to the wind" (Steel I p. 237). Question 2, answered |
 | 9 | **Her sweeps an option of the fit** (the brief), each fit saying whether she carries them and how many; their law's figures a key of the ship's own, `sweeps:`, never package 82's `oars:` (which makes a hull a boat: Xeb §9 item 8); package 82's oar law reused; her own orders, her own hands, sail and sweep together allowed | the brief; Xeb §4; the engine note §5; the owner's question (§18, 3) |
-| 10 | Fits: **"regulation 1752"** the default (14 × 4-pdr, 20 pedreros); **"africa 1799"**; **"regency 1815"** (18 guns); **"privateer"**; the trader's file **"unarmed"** with an armed merchant fit | Xeb §§2.1, 2.3, 5 |
+| 10 | Fits: **"cazador 1759"** the default since 2026-12-05 (X-6: 18 × 8-pdr, 14 pedreros), was **"regulation 1752"** (14 × 4-pdr, 20 pedreros), kept as a fit; **"africa 1799"**; **"regency 1815"** (18 guns); **"privateer"**; the trader's file **"unarmed"** with an armed merchant fit | Xeb §§2.1, 2.3, 5 |
 | 11 | Roles: the King's xebec `kings-ship`, `cruiser`, `commodore`; the regency's `corsair`, a new captain's file on package 116's road; the privateer `privateer`; the trader `merchant` | §9; `Design-SlaveryAndSuppression.md` §8 |
 | 12 | Company **113** in the King's file (*África*'s 75 seamen and 38 soldiers), **18** in the trader's (JUDGEMENT); the regency's 150 and the privateer's 59 recorded as departures until the ship's configuration gives a number | Xeb §6; the coasting cutter's road |
 | 13 | Steered by **a wheel** (JUDGEMENT, the brig-sloop's of her size), so that package 116's wheel and its repair stand unchanged; Winfield asked, and a tiller, if the book shows one, takes the engine note's helm key (its §10) | §12 |
@@ -135,7 +194,7 @@ option of her fits by a key of the ship's own; the King's xebec of the 1752 Regu
 
 | Finding | What the first draft said | This draft |
 |---|---|---|
-| F9: rungs before reading | *Minorca* "S†" | **Held.** S† once ZAZ4270 is read at step 1; R or T until then, to read (decision 3, §3.1) |
+| F9: rungs before reading | *Minorca* "S†" | **Held.** S† once ZAZ4270 is read at step 1; R or T until then, to read (decision 3, §3.1). **2026-12-05:** read, and *Liebre*'s plan read beside it; S† on *Liebre* (decision 3) |
 | F10: the 30's length | "the *Gamo*'s size, about 38 m" | **Held.** No length of a 30 is known (the *Gamo*'s is not given); Winfield's X2 is asked. The 38 to 39 m hulls are 20-gun xebecs, inside the small class (§18.1; Xeb §2.2) |
 | F15: B3.4's limits | "Her mixed rigs meet the rule's two limits exactly as the polacre does ... the polacre's problem" | **Held.** Neither limit reaches the chebec (her main the foremost mast with yards) or the chambequín (a ship), as Pol-D §5.4 now states once for the package (§4.3) |
 | F16: her words | "A xebec under her lateens lies to by no sail of hers that the game yet knows" | **Held.** "She will not lie to under her lateens: there is no sail to bring her to." (§5) |
@@ -171,7 +230,7 @@ answered on 2026-11-18: 1, 3 to 5 as picked, 2 in the owner's own shape.
 
 | File | What | Kind |
 |---|---|---|
-| `tools/ships/xebec.py` | her particulars as data in the sources' units (Forfait's *pieds*, *Minorca*'s English feet and the plan's measured points, Winfield's metres), converted once; `build(out_dir)` writing two files | generator module |
+| `tools/ships/xebec.py` | her particulars as data in the sources' units (Forfait's *pieds*; Winfield's codos de ribera of 0.574685 m and pies de Burgos of 0.278635 m with the book's metres; *Liebre*'s measured points at 8.127 cm a pixel; *Minorca*'s English feet for her sections' fineness), converted once; `build(out_dir)` writing two files | generator module |
 | `tools/ships/lateen.py` | the whole lateen's cut (tack, throat, peak, clew from the yard, the mast's raked line, the slinging at a third and the luff's share), pure, shared with the tartane and the polacre | generator module |
 | `data/ships/xebec.yaml`, `data/ships/merchant-xebec.yaml` | the two files, written by the generator only | generated |
 | `data/people/xebec.yaml`, `data/people/merchant-xebec.yaml` | her people files | hand-written data |
@@ -194,51 +253,87 @@ answered on 2026-11-18: 1, 3 to 5 as picked, 2 in the owner's own shape.
 
 The generator asserts, as the settee's and the mizen course's are asserted (Ext §3.4): each
 lateen's tack and throat on its mast's raked line within 0.1 m and its head along its yard; the
-yard slung at a third (within 2%); the three masts' places as Forfait's within the plan's
-measuring error; every port triple at a gun's `x_m` (package 81, item 2); and the file's units
+yard slung at a third (within 2%); the three masts' places as Forfait's (the owner's X-2b), and
+within 0.02 L of *Liebre*'s drawn masts (Lie §5.4: mizen −14.33, main +0.02, fore +13.76 m in her
+file's frame, against Forfait's −13.56, 0.00 and +13.56); every port triple at a gun's `x_m` (package 81, item 2); and the file's units
 said in its note.
 
 ## 2. The hull blocks
 
-### 2.1 The figures (the small class on *Minorca*'s hull)
+### 2.1 The figures (the small class on *Liebre*'s hull at her own size; revised 2026-12-05)
 
-| Key | Figure | Rung, source | Mark |
+On the owner's X-4 (a) and X-5 (a): *Liebre*'s proportions at *Liebre*'s own size. Her size is the
+book's class figures, which her plan's proportions confirm within 4% (Lie §3.3); her table's own
+digits are not legible at 626 px (Lie §2). Old beside new:
+
+| Key | Figure (old → new) | Rung, source | Mark |
 |---|---|---|---|
-| Length on the lower deck | 96 ft 9 in, 29.49 m | A, ZAZ4270 (read by package 43b) | stand-in |
-| Keel for tonnage | 78 ft 6 in, 23.93 m | A, the same | stand-in |
-| `beam_m` | 9.30 m extreme (30 ft 6 in); 9.19 moulded | A, the same | stand-in |
-| Depth in the hold | 10 ft 0 in, 3.05 m | A, the same | stand-in |
-| Burthen | 388 40/94 tons (the Navy's rule, checked: 78.5 × 30.5 × 15.25 / 94 = 388.4) | A, the same | — |
-| `length_waterline_m` | **28.5 m** to start; measured at step 1 | C, JUDGEMENT (the beak and the stern platform overhang her water: Falconer) | judged until measured |
-| `draught_m` | **3.0 m** to start; measured at step 1 | C, JUDGEMENT ("shallow draught", Winfield; Chapman's 9⅔ Swedish ft on a hull a third longer). **2026-11-20:** that 9⅔ ft is probably an after draught too, as the tartane's 6⅔ ft proved on her plate (`ships-design/pages-tartane.md` §4.2, §8); to be measured on Pl. LVIII No. 17 at her own step 1 (the lead's ruling, nudge 29) | judged until measured |
-| `displacement_kg` | about **330 t** (Cb 0.42 on the figures above) | C, JUDGEMENT by the brig file's methods ("a narrow floor", Falconer) | judged |
-| `gm_m` | about **1.0 m** ("a great breadth ... without danger of overturning", Falconer) | C, JUDGEMENT | judged |
-| `deck_height_m` | about **1.2 m** ("usually very low-built", Falconer) | C, measured at step 1 | judged until measured |
+| Eslora (on the lowest deck, rabbet to rabbet) | 29.49 m (*Minorca*'s 96 ft 9 in on the lower deck) → **33.32 m** (58 codos de ribera; 119 pies 7 pulgadas) | B, Winfield et al. 2023, pp. 1141-1158, the *Cazador* class (book, by Lie §0, §3.1); the plan's eslora is 410 px, the scale **8.127 cm a pixel** (±1.5%), checked by its quilla within 0.1% | sourced |
+| Quilla (the straight keel) | 23.93 m (*Minorca*'s keel for tonnage) → **28.17 m** (49 codos) | B, the same; the plan's quilla over eslora 0.844 against the book's 0.845 (measured, Lie §3.3) | sourced |
+| `beam_m` | 9.30 m extreme → **8.34 m** (14½ codos; whether over the plank is not said) | B, the same; the plan's deck plan 8.03 m (−3.7%), its section 7.50 m (measured, Lie §3.3) | sourced |
+| Puntal (depth in hold) | 3.05 m → **3.53 m** (12 pies 8 pulgadas) | B, the same; the inch figure garbled in the owner's copy and read as 8 by two other rows of the page (JUDGEMENT on the digit, Lie §2); the plan's line A fits it within 2 px (Lie §3.3) | sourced |
+| Burthen | 388 40/94 tons (*Minorca*'s) → **about 370 tons** by the old English measure | C, computed on her figures (109.3 ft less three-fifths of 27.35 ft, by 27.35, by 13.68, over 94), as the polacre's row applies it (Pol-D §2.1): the generator's helpers want an English burthen; Winfield gives her none | — |
+| `length_waterline_m` | 28.5 m, JUDGEMENT → **33.2 m** (±0.35 m) | S†, measured on *Liebre*'s line C from the stern's two drawn lines (32.90 m from the inner, 33.59 m from the outer) to the cutwater; their mean taken (JUDGEMENT on which line is the post's after face: a post and a rudder, or a post 0.7 m fore and aft; Lie §4.2, §5.1) | stand-in |
+| `draught_m` | 3.0 m, JUDGEMENT → **3.10 m** to the keel's lower edge, **level** (±0.08 m) | S†, measured: line C, straight, parallel to the keel within 0.1° (38.5, 38.1 and 37.8 px aft, amidships and forward), 0.093 of the eslora, 0.371 of the book's breadth (Lie §4). *judgement*, strongly supported, that C is the load line: the only straight line across the hull, drawn post to stem, where the section's wash begins (Lie §4.1) | stand-in |
+| `displacement_kg` | about 330 t (Cb 0.42) → **about 360 t** (band 340 to 380 t, X-5's) | C, JUDGEMENT on the coefficient: Cb 0.42 to 0.45 moulded, *Minorca*'s measured light lines (Pg §4.2), on her waterline, her book breadth and her moulded draught to the keel's upper line (2.71 m), gives 324 to 347 t moulded and **351 to 376 t** with keel and plank at *Minorca*'s 8% (computed). Her slide gives one section only (Lie §4.2) | judged |
+| `gm_m` | about 1.0 m → **stands, JUDGEMENT** (Falconer) | C. A check, never filed: KM about **4.8 to 4.95 m** above the keel's lower edge, M about 1.7 to 1.85 m above the water (computed: *Minorca*'s measured BM at C, Pg §4.3, scaled by length × breadth³ / volume to her figures; KB at 0.57 of her moulded draught over her keel for her flat floor, JUDGEMENT). Her narrower beam lowers BM by about a sixth against *Minorca* floated as light. Measured on her drawn hull at the build | judged |
+| `deck_height_m` | about 1.2 m, "measured at step 1" → **0.64 m** (the deck at side amidships) | S†, measured: line A amidships, 7.9 px above C (Lie §4.2, §5.2); *judgement* that A is the deck at side: the book's puntal fits it, the section's crossing line stands at its height (Lie §3.3, §7). **Plainly:** her drawn port sills then stand 0.89 m above it, high for carriage guns; the deck may lie higher (Lie §5.2, not settled), and §7.2 says what follows | stand-in |
+| `lateral_area_m2` | the generator's rule (not stated) → **about 98 m²** (97 to 99) | computed on Lie §5.1's measured points, keel to C, the rudder's band left out; JUDGEMENT on the forefoot's curve (a quarter-ellipse from its tangent to C) and on which stern line is the post. The generator's 0.85 rule gives 88 m². Measured again on her drawn profile at the build by the drawn hulls' method (`pages-diana.md` §5.6, D29 (b)) | judged until drawn |
 | `hull_speed_kn` | by the generator's rule on her waterline | R | rule |
 
-**Plainly:** the Spanish xebec of 14 may have been smaller than *Minorca*; the file is the small class
-at *Minorca*'s size, its 18 ports carrying the 14's guns in fourteen of them, until Winfield's entries
-give a Spanish hull (§18.2, item 1). Her figures move then by principle 12, her behaviour pinned
-only where measured. **2026-11-19:** the entries came (VR-Sp §13). The Spanish 14s and 18s were
-**shorter or no longer, and narrower**: *Gitano* (14 guns) 27.43 × 6.71 m, *Nuestra Señora de
-África* (ii) (18 guns, all lateen) 23.85 × 6.34 m, *Caballo Blanco* (14) 27.58 × 6.90 m, against
-*Minorca*'s 29.49 × 9.30 m. They give no plan the tree can read yet, so **her figures do not move**
-(the owner's Dec 5: *Minorca*'s hull); *Gitano*'s draught, if found and read, is the Spanish hull
-principle 12 waits for (§3.1). Her beam and her stability are where *Minorca* is furthest from the
-Spanish rows (§2.2).
+**Retired by the owner's X-4** (recorded, not hers): *Minorca* floated at X-1's reading A, the
+period's British rules on a British hull: draught 4.45 m, about 700 t, waterline 30.13 m, deck at
+side 1.06 m, lateral area 131.7 m², Cb 0.56, KM 5.00 m (Pg §4.3; DC rows 2 to 9). And her readings
+B (3.32 m, about 437 t) and C (3.0 m, about 365 t), which floated her light and showed 2.7 to 3.0 m
+of side under her ports (Pg §4.3).
+
+**The cause, mended at it** (Lie §9). DC's rows 2 to 9 came from *Minorca*'s depth of side: a
+British designer's hull, 0.203 of her length from the keel to her sills against *Liebre*'s 0.139.
+On that hull the type's light draught and its low ports cannot both be had. The same cause runs
+through every place *Minorca* was the outlier, each now *Liebre*'s, with Forfait or *Le Requin*
+agreeing:
+- her breadth: 3.17 beams long against 4.0 to 4.6 (§2.2);
+- her V floor and upright side, against *Liebre*'s flat floor and strong tumblehome (§3.1);
+- her mast places (§4.1);
+- her knee head and her square stern with a gallery (§3.2);
+- her lower deck under the water at A.
+
+**The other causes the package has met, looked for here** (Lie §4.1, §8; Ch; Pg §8):
+- **A load line drawn inclined to the keel and taken level** (the *Diana*'s): looked for, and it
+  does not arise. *Liebre*'s C is level within 0.1°; a drag of under 0.7 px (5 cm) can be neither
+  shown nor excluded.
+- **A stated draught that is an after draught** (the tartane's): it holds on Chapman's xebec, whose
+  9⅔ ft is 9.76 ft measured at the after perpendicular (Ch §3), and it is not used here. *Le
+  Requin*'s "8 pieds" may be her depth of hold taken for a draught, mean or aft unsaid: not used
+  until a firmer source gives it.
+- **A line taken for a waterline that is not one** (the *Concepción*'s): *Liebre*'s wash edge, B,
+  curves with the sheer and meets C only amidships. Taking B would have made her water curved and
+  rising at the ends. It is not taken.
+
+**Plainly:** the file is the small class at *Liebre*'s size, a third larger than the 14s
+(*Gitano*, 27.43 × 6.71 m, 4.1 beams long, *Liebre*'s proportion within 3%). The *Cazador* class
+carried 16 eight-pounders and 14 pedreros as built and 18 eight-pounders by 1759 (book, Winfield
+pp. 1141-1158, by Lie §0): inside the small class of 14 to 22 guns (X-5), her eslora *Gavilán*'s,
+her beam broader than every row of 14 to 22 guns (Lie §8). Her default fit is her class's 18
+eight-pounders of 1759, by the owner's X-6 (§7.1). **The slide's limits**: a pixel is 8 cm of her, so lines
+stand to ±3 to 4 cm and the ends of lengths to ±25 to 50 cm (Lie §0); a sharp copy from Simancas
+would read her table, her ports and her stern's post (Lie §10).
 
 ### 2.2 Her comparators
 
 The brig-sloop (26.8 m on the water, 8.6 m broad, 3.5 m draught, 413 t; `data/ships/brig.yaml`) is
-the nearest committed hull, and the one her truths set her against (§15): about the same length, a
-little broader, a little shallower, a fifth lighter.
+the nearest committed hull, and the one her truths set her against (§15). **2026-12-05, on
+*Liebre*'s figures:** a quarter longer on the water (33.2 m), a little narrower (8.34 m), a little
+shallower (3.10 m), about a seventh lighter (about 360 t).
 
 **The Spanish xebecs, added 2026-11-19** (Winfield et al. 2023, pp. 1141-1158; the book's metres;
 the beams' ratio computed; VR-Sp §13 has the rows whole). Comparators, not her figures:
 
 | Xebec | Guns | Eslora × manga (m) | Beams long | Depth in hold (m) | Men | Note |
 |---|---|---|---|---|---|---|
-| ***Minorca*** (hers, RMG ZAZ4270) | 18 | 29.49 × 9.30 (English feet, on the lower deck, extreme) | **3.2** | 3.05 | — | a British design built at Mahón |
+| ***Liebre*** (hers since 2026-12-05; *Cazador* class, Cartagena 1750) | 16, then 18 by 1759 (8-pdrs) | **33.32 × 8.34** | **4.0** | 3.53 | — | her plan, AGS M. P. y D. 24-001, measured (Lie); the book's class figures |
+| ***Minorca*** (hers until 2026-12-05, RMG ZAZ4270) | 18 | 29.49 × 9.30 (English feet, on the lower deck, extreme) | 3.2 | 3.05 | — | a British design built at Mahón; measured (Pg); a comparator, her sections for the ends' fineness |
+| *Le Requin* (French, Toulon 1750-51; X-R) | 24 | about 37.0 to 37.4 × 8.1 to 8.4 (114 to 115 × 25 to 26 pieds du roi) | 4.4 to 4.6 | 2.6 to 2.8 (creux 8 to 8⅔ pieds) | — | **secondary**, not checked (Lie §8); larger than the small class; her class, the *Indiscret*, a further avenue (X-R2) |
 | *Gitano* (1753) | 14 | 27.43 × 6.71 (English feet as designed) | 4.1 | 3.10 | — | **her draught reproduced, PB_album_06_05** |
 | *Nuestra Señora de África* (ii) (1775) | 18 | 23.85 × 6.34 | 3.8 | 2.41 | **127** | **all lateen sails**; 14 × 4 mounted |
 | *Caballo Blanco* (an Algerian prize, 1768) | 14/24 | 27.58 × 6.90 | 4.0 | 2.83 | — | 155 t |
@@ -248,14 +343,16 @@ the beams' ratio computed; VR-Sp §13 has the rows whole). Comparators, not her 
 | ***Gamo*** (1770; the *Speedy*'s prize, 1801) | 30/32 | 38.92 × 9.38 | 4.15 | 3.53 | — | 435 t; the 30 |
 | *Mallorquín* class (1786) | 26/28 | 36.08 × 10.03 | 3.6 | 3.90 | 251 | lateen-rigged |
 
-- **Her beam is the outlier** (computed): *Minorca* is broader for her length than any Spanish row of
+- **_Minorca_'s beam was the outlier** (computed): broader for her length than any Spanish row of
   14 to 22 guns built from 1749 to 1779 (3.8 to 5.0 beams long), as broad as the *Gamo* of 30; only
-  the later small *Diligente* (3.25) and *Muralla* (8 guns, 2.95) come near her. Her GM of about 1.0
-  m (§2.1, from Falconer's "great breadth") is set on her breadth; a Spanish hull would want it
-  measured again (JUDGEMENT).
-- **Her depth in hold** (3.05 m) is inside the Spanish small class's 2.1 to 3.2 m; the book's rule
-  of a depth about half the beam does not hold for xebecs, whose depths run from three-tenths of
-  their beam to under a half (computed).
+  the later small *Diligente* (3.25) and *Muralla* (8 guns, 2.95) come near her. **2026-12-05:**
+  *Liebre*, 4.0 beams long, lies inside the rows, and *Le Requin* (4.4 to 4.6, secondary) beside
+  them. Her GM of about 1.0 m (§2.1, from Falconer's "great breadth") stays JUDGEMENT, checked
+  against her narrower hull's KM (§2.1) and measured on her drawn hull.
+- **Her depth in hold**: *Minorca*'s 3.05 m was inside the Spanish small class's 2.1 to 3.2 m;
+  **_Liebre_'s 3.53 m is deeper than the 14-to-22 rows' 2.14 to 3.16**, as deep as the 30-gun
+  *Gamo*'s (Lie §8). The book's rule of a depth about half the beam does not hold for xebecs, whose depths run
+  from three-tenths of their beam to under a half (computed); *Liebre*'s is 0.42 of hers.
 - ***África* (ii)** is the Spanish lateen small class itself: all lateen, 18 guns with fourteen
   4-pounders mounted, 127 men, launched at Ceuta in 1775, her fate not known. Whether she is
   James's *África* of 1799 (her fit "africa 1799", §7.1) her entry does not say.
@@ -264,13 +361,18 @@ the beams' ratio computed; VR-Sp §13 has the rows whole). Comparators, not her 
 
 ### 3.1 What the sources give, by rung
 
+**Revised 2026-12-05** (the owner's X-4, X-L2): read at her step 1, the rung by line.
+
 | Line | Source | Rung |
 |---|---|---|
-| Sheer, stem, stern, wales, ports, half-breadths, body plan | *Minorca*'s draught, ZAZ4270 (body plan, sheer, half-breadth, 1:48; Greenwich's free 1280 px image read at step 1, kept outside the repository) | S† (her type's plan at its own size) once read; until then T, to read: ZAZ4270 |
-| The beak | the plan; Forfait's *éperon* of 0.187 L (6.8 to 7.1 m on the *Caméléon*) as the check | S† once the plan is read; R (Forfait) until then |
-| The stern platform | the plan; Falconer ("a sort of railed platform or gallery") | S† once read; T until then |
-| The deck's camber and gratings | Falconer | words only (not drawn: §5.0 principle 2) |
-| Her body under the water | the plan's half-breadths and body plan | S† once read; T until then, to read: ZAZ4270 |
+| Waterline, draught, sheer, top of side, deck at side, stem, stern, ports' height, the masts' places (a check), the deck plan's outline | ***Liebre*'s plan**, AGS M. P. y D. 24-001 (Cartagena, 4 February 1750; profile, half section, deck plan, a table), on the Murcia archive's 626-px slide (FR,AGS,Diapositiva,133), the owner's copy, kept outside the repository; measured, Lie §4 to §6 | **S†** (her type's plan at its own size), measured: lines ±3 to 4 cm, the ends of lengths ±25 to 50 cm, the scale ±1.5% |
+| Her midship section's shape | *Liebre*'s half section: a flat floor (about 6° of rise), a round bilge, the greatest breadth from the water to 1.6 m above it, a tumblehome of 0.30 of the half-breadth, an upright bulwark (Lie §7) | S†, the shape; its breadth 10% under the book's and 7% under the deck plan's, so scaled to her beam (JUDGEMENT) |
+| The fineness of her ends (the waterline's half-breadths along her length) | ***Minorca*'s ten measured sections** (RMG ZAZ4270 at 12,021 px; Pg §5.5), each as a fraction of her greatest at the height of *Liebre*'s draught-to-breadth ratio, set at the same fraction of the length (X-4) | S†, measured on *Minorca*, for the fineness only (JUDGEMENT on the blend, X-L2) |
+| The beak | *Liebre*: 5.65 m before the stem head (0.170 L), nearly level, a spar beyond it (Lie §5.1); Forfait's *éperon* of 0.187 L, read on the page as **22 pieds**, 7.15 m on the *Caméléon* and 6.23 m on her length, the rule's check | S† |
+| The stern platform | *Liebre*: railed with balusters, its rail rising aft, 3.90 m beyond the hull's stern at the rail (0.117 L; Lie §5.1); Falconer ("a sort of railed platform or gallery") | S† |
+| The deck's camber and gratings | *Liebre*'s deck plan: gratings over nine-tenths of the breadth amidships, two hatches (read, Lie §6); Falconer | words only (not drawn: §5.0 principle 2) |
+| Her body under the water | the three above blended: *Liebre*'s waterline and section, *Minorca*'s fineness; the builder's points in §3.4 | S† blended (JUDGEMENT on the blend) |
+| *Minorca*'s sheet, beside her | measured whole (Pg): no load line drawn; a knee head, a steeved spar, a square stern with a gallery, nine ports, no sweep ports | a comparator; her sections as above |
 
 **Plainly:** *Minorca* was designed for building at Port Mahon for the Royal Navy, not for Spain. She
 is the plan of the type nearest the small class that is at hand (her 18 guns are the Regulation's
@@ -283,37 +385,156 @@ the Museo Naval's albums are served (the Biblioteca Virtual de Defensa serves th
 under CC BY 4.0, as PB-039 and the *Diana*'s are). If it is found and read, it is the Spanish plan
 this paragraph waits for; since the owner chose *Minorca*'s hull (Dec 5), the change goes to the
 lead, and through them to the owner, with the comparators of §2.2 (JUDGEMENT on the road).
+**2026-12-05:** *Gitano*'s draught was sought at her step 1 and **not reached**: the Biblioteca
+Virtual de Defensa answered every request with its maintenance page (about 12:45 to 13:41 UTC; DC
+row 35). Meanwhile the owner found **_Liebre_'s plan** (X-L), of the *Cazador* class this paragraph
+names, and chose her proportions and her size (X-4, X-5). *Liebre* is now the Spanish plan this
+paragraph waited for. *Gitano*'s draught, if read later, is a comparator for the 14 and is put to
+the owner only if it moves a figure. Two more sources of *Liebre*'s class are named in the book
+(Winfield pp. 1141-1158, by Lie §10), **neither held**:
+- plate 17 of the Marqués de la Victoria's album (Museo Naval), the four Cartagena xebecs of 1750;
+- the Museo Naval's model of *Cazador*, MNM 0367.
 
 ### 3.2 What the drawing must show her to be
 
-Distinct from every hull of the eighteen files (§5.0 principle 1): longer and lower than the brig at
-the same length on deck, the rail low amidships; a **long pointed beak** forward in place of a
-head and bowsprit, the fore lateen's tack at its end; a **railed platform** at the stern running
-out well abaft the counter, the mizen's sheet led to its end; nine gunports a side with a small
-**sweep port** between each pair (Willaumez; drawn by the viewer, §11); no channels for the fore and
-main (column shrouds to eyebolts on the gunwale), a channel for the mizen (Lescallier p. 398); no
-figurehead unless the plan shows one (the catalogue's "scroll figurehead": a scroll, then).
+Distinct from every hull of the eighteen files (§5.0 principle 1). **Revised 2026-12-05 on
+*Liebre*'s plan** (Lie §5 to §7), the owner keeping the xebec's features (X-3):
+- **long, low and narrow**: four beams long, the brig's length on deck and a quarter more. The
+  waist's top of side is low and nearly level, 2.2 m above the water amidships, rising 0.5 m aft
+  and 0.8 m forward. A raised, carved bulwark runs aft to the platform.
+- **a long pointed beak** forward in place of a head and bowsprit, 5.65 m before the stem head, the
+  fore lateen's tack at its end, and a nearly level boomkin beyond it.
+- **a railed platform** at the stern, 3.9 m abaft the hull's stern at the rail, its rail rising aft,
+  the mizen's sheet led to its end.
+- **a stern raked about 29°** from the upright (measured on its drawn line), no quarter gallery.
+- **nine gunports a side**, sills about 1.5 m above the water, with a small **sweep port** between
+  each pair (Willaumez; drawn by the viewer, §11). Neither plan draws a separate row of sweep ports.
+  *Liebre*'s twelve small ports a side are not identified (Lie §5.3). The owner kept nine gunports
+  with the sweep ports between and reads the twelve as both kinds (X-7); a sharp Simancas copy may
+  settle them later.
+- no channels for the fore and main (column shrouds to eyebolts on the gunwale), a channel for the
+  mizen (Lescallier p. 398).
+- **no figurehead**: *Liebre*'s stem head is a post with a knob, her beak beyond it (read).
+
+**_Minorca_'s differences, recorded beside them** (X-3: "Keep the xebec features"):
+- a short knee head to a scroll, 2.68 m before the stem;
+- a spar steeved about 26° through it;
+- a raked square stern with a quarter gallery of three lights;
+- no sweep ports (Pg §5.2 to §5.4).
 
 ### 3.3 Her measuring tasks (step 1)
 
 1. *Minorca*'s waterline, draught forward and aft, rail, wales, ports (count, x, sill, size) and any
    sweep ports, the beak's length and the stern platform's, off the 1280 px image, the scale from the
    plan's own length on the lower deck (96 ft 9 in) and checked by its breadth (30 ft 6 in).
+   **Done 2026-12-05** (Pg), on the museum's original scan at 12,021 px. The scale was taken from
+   the breadth, 100.0 px a foot, and checked by the length within 0.08%. **No load line is drawn**
+   (Pg §4.1). The rest is measured, and the hull is a comparator since X-4.
 2. Her half-breadths and body plan, for `breadth_m`, `section_m`, `sections_m` (the brig's form).
+   **Done** on *Minorca* (Pg §5.5, §6.3), and on *Liebre*'s deck plan and half section (Lie §6,
+   §7). They are blended as §3.1 says, with the points in §3.4.
 3. Forfait's Table IV on the page image (IA `bub_gb_AQUHAAAAQAAJ`, p. 136): every ratio of column 1,
-   the mizen yard, the rakes and their unit, the sail area and the column it belongs to.
+   the mizen yard, the rakes and their unit, the sail area and the column it belongs to. **Done**
+   (Pg §7; the polacre's step read it too, `pages-polacre.md` §5.3). The mizen yard reads 0.466 L;
+   the rakes are in lignes a pied (16 aft, 16 aft, 18 forward); the 7,408 square pieds are column
+   1's, taken on the length times the breadth.
+4. **Added at the step:**
+   - Chapman's Pl. LVIII No. 17, his draught forward and aft (Ch): 9.76 ft at the after
+     perpendicular, so his stated 9⅔ is the after draught;
+   - **_Liebre_'s plan** at the owner's word (X-L; Lie);
+   - *Gitano*'s draught sought (not reached, §3.1).
+
+### 3.4 Her profile in metres, for the builder (added 2026-12-05)
+
+**The frame** (Build-Ships §5.1): x in metres forward of the middle of her waterline, C, between
+the mean of the stern's two drawn lines and the cutwater at C. That middle is 0.43 m forward of the
+eslora's middle. z is in metres above C, square to it; C is level with the keel. Every figure is
+**measured** off *Liebre*'s slide (Lie §4 to §7) and **computed** into metres at 8.127 cm a pixel
+(the book's eslora over the plan's 410 px; ±1.5%, Lie §3.2), unless marked. The errors: ±3 to
+4 cm on a traced line, ±25 to 50 cm on the end of a length. They are the builder's starting line,
+faired by `freesail/ship/form.py` and the owner's eye, as the polacre's are (`pages-polacre.md`
+§4.1).
+
+```
+keel_m (the keel's lower edge, level; its depth 0.37 m):
+  [-14.94, -3.10] (the heel), [13.18, -3.10] (the forefoot's tangent)
+stern_m (the stern's outer drawn line, raked about 29°; JUDGEMENT joining it above the wale):
+  [-15.19, -3.10], [-16.97, 0.00] (at C; the inner line, 0.69 m forward, at -16.28),
+  [-19.28, 4.11] (the hull's stern at the rail, the counter's top)
+stem_m (the forward outline; JUDGEMENT on the forefoot's curve between its tangent and C):
+  [13.18, -3.10], [16.62, 0.00] (the cutwater at C), [16.27, 1.60] to [16.27, 3.56] (the stem's
+  fore face, upright), the stem head about 3.7 to 4.0 above C (1.0 to 1.3 m over the top of side)
+head_m (the beak): from the bow at about [15.8, 1.5] (line B's end, the beak's upper edge) rising
+  6° to its tip at [21.92, 2.0] (JUDGEMENT on the height: the slope measured, Lie §5.1); 5.65 m
+  before the stem head; the boomkin beyond it, steeved about 5°, at least 3.9 m (cut by the
+  sheet's edge: its length JUDGEMENT)
+the platform: its end at x -23.18 (3.90 m abaft the counter's top), its rail about 5.1 above C
+  (the after rail's 2.4-m climb from the band's end, Lie §5.2)
+rail_m (the after rail along the carved band, then the waist's top of side):
+  [-23.18, 5.1], [-15.91, 4.97], [-11.85, 4.45], [-7.78, 4.01], (the band's scroll end)
+  [-6.56, 2.70], [-3.72, 2.41], [0.34, 2.25], [2.78, 2.21] (lowest), [8.47, 2.61],
+  [10.91, 3.05] (a hump), [12.53, 2.72], [16.27, 3.7] (the stem head, about)
+decks_m.upper (line A, the deck at side, *judgement*):
+  [-15.91, 1.97], [-11.85, 1.29], [-7.78, 0.96], [-3.72, 0.75], [0.34, 0.65], [2.78, 0.63],
+  [8.47, 0.86], [12.53, 1.37], [15.78, 2.09]
+wales_m (the band between A and line B, 0.65 m deep amidships: a wale or the heights of breadth,
+  *judgement*, as on Minorca; B merges with C from about x -3.7 to +6.0):
+  B: [-15.91, 0.95], [-11.85, 0.60], [-7.78, 0.31], [8.47, 0.24], [12.53, 0.73], [15.78, 1.46]
+breadth_m (half-breadths at the greatest breadth: the deck plan's outline, scaled by 1.038 to
+  the book's manga, JUDGEMENT; its square stern at x -18.67, 0.72 of the greatest across):
+  [-15.91, 3.25], [-11.85, 3.67], [-7.78, 3.95], [-3.72, 4.10], [0.34, 4.17], [4.41, 4.06],
+  [8.47, 3.67], [12.53, 2.49], [14.97, 1.14], [16.27, 0.00]
+the waterline's half-breadths (Minorca's fineness at 3.05 m above her base, her nearest line to
+  Liebre's draught over breadth, as fractions of her greatest, 4.58 m; times Liebre's at C, 4.12 m;
+  at Minorca's stations' fractions of her length; JUDGEMENT on the blend, X-4):
+  [-13.22, 2.72], [-9.56, 3.70], [-5.87, 3.97], [-2.17, 4.12], [1.55, 4.12], [2.27, 4.10],
+  [4.47, 4.10], [7.41, 3.98], [10.35, 3.63], [13.29, 2.43]
+section_m (Liebre's half section, Lie §7: its heights less C's 38.1 px, its half-breadths scaled
+  by 1.112 to her beam, JUDGEMENT; its bottom the keel's lower edge as Lie §7 fits it, though it
+  draws no keel):
+  [-2.93, 1.68], [-2.77, 2.22], [-2.61, 2.50], [-2.45, 2.77], [-2.12, 3.13], [-1.47, 3.49],
+  [-0.66, 3.94], [0.00, 4.12], [0.64, 4.17], [1.62, 4.17], [2.27, 3.67], [3.08, 3.04],
+  [3.89, 2.86], [5.11, 3.04] (the bulwark's top, at the poop's height: Lie §7)
+the drawn ports (Lie §5.3; twelve a side, not identified): centres x -8.88 to +9.89, 1.71 m apart;
+  sills above C 1.98, 1.83, 1.75, 1.67, 1.59, 1.52, 1.53, 1.53, 1.54, 1.62, 1.71, 1.87; about
+  0.4 m square
+the masts as drawn (stumps; Lie §5.4): mizen -14.33, main +0.02, fore +13.76; the fore raked
+  about 20° forward, the main 3° forward (a check for the eye: §4.1)
+form.head: beak (the xebec's; X-3); form.stern: raked, with the railed platform (X-3)
+```
+
+**What the slide cannot give** (Lie §10): her table's figures, so her size rests on the book. It
+cannot say what the twelve ports are, whether the stern's two lines are a post and a rudder, which
+line is the deck, the masts' rakes as meant, or the spar's length. A sharp copy from Simancas, about
+fourteen times the slide's resolution, would read them. So would Barrero's covering letter
+(Simancas, Marina leg. 318).
 
 ## 4. The rig, mast by mast
 
-### 4.1 The masts (R, Forfait's ratios on her particulars; L 29.49 m, B 9.30 m)
+### 4.1 The masts (R, Forfait's ratios on her particulars; L 33.32 m, B 8.34 m; revised 2026-12-05)
 
-| Spar | Class | Figure | Source |
+Old beside new: the particulars were *Minorca*'s (L 29.49 m, B 9.30 m); they are *Liebre*'s (X-5).
+Forfait's Table IV is read on the page image, p. 136, leaf n181 (Pg §7). The places are Forfait's
+by the owner's X-2b, which supersedes X-2's *Minorca* places. The rakes are Forfait's as read,
+16 lignes a pied aft for the main and the mizen and 18 forward for the fore, a slope over 144
+lignes. x is in her file's frame (§3.4).
+
+| Spar | Class | Figure (old → new) | Source |
 |---|---|---|---|
-| `fore.mast` | mast | 21.39 m whole (2.300 B), raked forward **7°** (JUDGEMENT until the table's rake is read), stepped 12.00 m before the middle (0.407 L) | Forfait Table IV; Lescallier p. 398; Steel |
-| `main.mast` | mast | 23.56 m whole (2.533 B), nearly upright (**1°** aft, JUDGEMENT), at the middle | the same |
-| `mizzen.mast` | mast | 12.40 m whole (1.333 B), raked aft **3°** (JUDGEMENT), 12.00 m abaft the middle | the same; Forfait p. 129 (the after mast raked aft) |
-| `mizzen.topmast` | topmast | one piece, no topgallant; its length JUDGEMENT (0.4 of the mizen) | Lescallier pp. 398 to 399; Steel ("lately added") |
-| `boomkin` | bowsprit class, short and nearly level on the beak | to the beak's end (§3.3 item 1) | Steel ("a sort of boomkin woolded and confined to the prow") |
+| `fore.mast` | mast | 21.39 → **19.17 m** whole (2.300 B; 69 pieds, head 6, on the *Caméléon*); raked forward 7° (JUDGEMENT) → **7.13°** (18 lignes a pied); stepped 12.00 → **13.56 m** before the middle (0.407 L) | Forfait Table IV (R); Lescallier p. 398; Steel. *Liebre*'s fore is drawn at +13.76 m and raked about 20° forward, the owner's "check for the eye" (X-2b), not a figure |
+| `main.mast` | mast | 23.56 → **21.11 m** whole (2.533 B; 76 pieds, head 7); nearly upright, 1° aft (JUDGEMENT) → **6.34° aft** (16 lignes a pied); at the middle | the same. **Plainly:** Steel's "nearly upright", *Minorca*'s upright main and *Liebre*'s stump 3° forward disagree with the table; the owner ruled Forfait's rakes (X-2, X-2b). *Liebre*'s main at +0.02 m |
+| `mizzen.mast` | mast | 12.40 → **11.11 m** whole (1.333 B; 40 pieds, head 4); raked aft 3° (JUDGEMENT) → **6.34° aft** (16 lignes a pied); 12.00 → **13.56 m** abaft the middle | the same; Forfait p. 129 (the after mast raked aft). *Liebre*'s mizen at −14.33 m |
+| `mizzen.topmast` | topmast | one piece, no topgallant; its length JUDGEMENT (0.4 of the mizen: 4.96 → **4.44 m**) | Lescallier pp. 398 to 399; Steel ("lately added"); Table IV's column 1 gives none |
+| `boomkin` | bowsprit class, short and nearly level on the beak | beyond the beak's end, which stands 5.65 m before the stem head; at least 3.9 m beyond it on *Liebre*, steeved about 5° (cut by the sheet's edge: its length JUDGEMENT) | Steel ("a sort of boomkin woolded and confined to the prow"); *Liebre* (Lie §5.1); the owner's X-3 |
+
+**Their places beside the plans** (computed, as fractions of the length from the middle; Lie §5.4,
+Pg §5.6). Forfait's places are taken as her file's:
+
+| | Mizen | Main | Fore |
+|---|---|---|---|
+| Forfait (Table IV, column 1) | −0.407 | 0 | +0.407 |
+| *Liebre* (drawn) | −0.417 | +0.013 | +0.426 |
+| *Minorca* (drawn) | −0.328 | −0.089 | +0.389 |
 
 The heights above the deck are the whole lengths less their housing, by the generator's rule for
 masts (R). No tops, caps or crosstrees on the fore and main (block masts; Steel, Fincham).
@@ -322,17 +543,32 @@ masts (R). No tops, caps or crosstrees on the fore and main (block masts; Steel,
 
 | Spar / sail | Class | Figure (JUDGEMENT where marked) | Plain sail | Source |
 |---|---|---|---|---|
-| `fore.yard` | lateen_yard | 26.98 m (0.915 L), two pieces fished; slung at a third | — | Forfait; Lescallier p. 378 |
-| `fore.lateen` | lateen (whole) | about **160 m²** (JUDGEMENT, cut at step 1 from the corners); tack to the boomkin's end; `reef_bands: 0` | yes | Forfait p. 128 (tacked on the beak) |
-| `main.yard` | lateen_yard | 29.99 m (1.017 L) | — | Forfait |
-| `main.lateen` | lateen (whole) | about **200 m²** (JUDGEMENT) | yes | |
-| `mizzen.yard` | lateen_yard | 13.51 m (0.458 L, the table's figure to be read) | — | Forfait; Fincham's 0.45 of the main |
-| `mizzen.lateen` | lateen (whole) | about **40 m²** (JUDGEMENT); its sheet to the stern platform's end | yes | |
+| `fore.yard` | lateen_yard | 26.98 → **30.49 m** (0.915 L; 108 pieds, 10½ pouces, ends 4 pieds), two pieces fished; slung at a third | — | Forfait (R, read, Pg §7); Lescallier p. 378 |
+| `fore.lateen` | lateen (whole) | about 160 → **about 233 m²** (JUDGEMENT until cut: see below); tack to the boomkin's end; `reef_bands: 0` | yes | Forfait p. 128 (tacked on the beak) |
+| `main.yard` | lateen_yard | 29.99 → **33.89 m** (1.017 L; 120 pieds, 11½ pouces, ends 4 and 1¼ pieds) | — | Forfait (R, read) |
+| `main.lateen` | lateen (whole) | about 200 → **about 288 m²** (JUDGEMENT until cut) | yes | |
+| `mizzen.yard` | lateen_yard | 13.51 m (0.458 L, "the table's figure to be read") → **15.53 m (0.466 L**; 55 pieds, 6 pouces, ends 2 pieds) | — | Forfait (R, read on the page image: 0.458 is column 2's square main topsail yard, set beside the mizen by the OCR, Pg §7); Fincham's 0.45 of the main |
+| `mizzen.lateen` | lateen (whole) | about 40 → **about 60 m²** (JUDGEMENT until cut); its sheet to the stern platform's end | yes | |
 | `fore.small_lateen`, `main.small_lateen`, `mizzen.small_lateen` | lateen (whole), `bent: false`, `in_place_of` the large | about **0.6** of each (JUDGEMENT: Forfait's "two square sails of half the area" for the trade's vessels, p. 129, the nearest figure) | no; "storm canvas" | Falconer; Fincham p. 60; Steel; Lescallier p. 395 (the *bouffette*) |
 
-**The total**: about 400 m² of lateens in plain sail (JUDGEMENT), against Forfait's 7,408 square
-*pieds* (782 m²) on the *Caméléon* scaled by her length squared (463 m²) as the check, and the
-brig's 766 m² of plain sail on 413 t.
+**The total** (revised 2026-12-05): **about 581 m²** of lateens in plain sail, **Forfait's own
+ratio**. Table IV gives column 1's sail (the all-lateen *Caméléon*) as 7,408 square pieds, 2.093
+of her length times her breadth (read on the page image, Pg §7), so 2.093 × 33.32 × 8.34 m.
+
+It was about 400 m², JUDGEMENT, checked against 463 m² ("782 m² scaled by her length squared").
+That check divided by the wrong measure, the length squared and not the length times the breadth,
+and on *Minorca*'s particulars (DC row 28 gives 574 m² on them). **The cause, mended**: the check
+is now the table's own ratio on her own figures. It was looked for in the other ratios of the
+table, which are to the breadth (masts) or the length (yards, places, éperon) as printed, and found
+nowhere else (Pg §7: each ratio checks against its length).
+
+**The split among the three is JUDGEMENT until cut**: by the squares of their yards, about 288, 233
+and 60 m². The table gives the total only (Pg §7). The cut by `tools/ships/lateen.py` on Forfait's
+yards and her masts' raked lines decides each sail's area, and Forfait's 581 m² is its check
+within the cut's error. Against the brig's 766 m² of plain sail on 413 t: about 1.6 m² a tonne,
+the brig 1.85. **A second check for the cut** (DC row 31, Pg §7): Table IV puts column 1's centre
+of effort 0.011 L before the middle and 1.656 B high, so about **0.37 m forward and 13.8 m high** on
+her figures (computed; the height's datum is not stated, JUDGEMENT: above the water).
 
 **The cut** (`tools/ships/lateen.py`): four corners `[tack, throat, peak, clew]` above the deck; the
 throat on the mast's raked line at the truss, a third of the yard before it; the peak along the yard
@@ -401,11 +637,14 @@ except A2, which is a cause's mend for every rig:**
   lateen's yard passed round its mast to the new lee side, or left by the order's clause or her
   practice, its column shrouds shifted in the words. The hands and seconds are the engine note's,
   **ruled by the lead on 2026-11-18** (no period figure; JUDGEMENT, Eng §2.4.4): the lugger's rate,
-  8.7 seconds a metre of yard, one able hand for 2½ m, at least four. **Her main's 30.0-m yard 261 s
-  and twelve hands, her fore's 27.0-m 235 s and eleven, her mizen's 13.5-m 117 s and five** (the
-  third draft's 225, 202 and 101 s at 7½). In the King's file the three are changed together by
-  three parties, 28 of her 75 seamen, done in 261 s. In the trader (eighteen) they go in turn, main,
-  fore, mizen (JUDGEMENT on the order), 613 s in all, each waiting its turn drawing on the bad hand.
+  8.7 seconds a metre of yard, one able hand for 2½ m, at least four. **2026-12-05, on Forfait's
+  yards on *Liebre*'s length (§4.2): her main's 33.89-m yard 295 s and fourteen hands, her fore's
+  30.49-m 265 s and twelve, her mizen's 15.53-m 135 s and six** (computed at the ruled rate; were
+  261, 235 and 117 s with twelve, eleven and five on *Minorca*'s 30.0, 27.0 and 13.5 m; the third
+  draft's 225, 202 and 101 s at 7½). In the King's file the three are changed together by three
+  parties, **32** of her 75 seamen (was 28), done in 295 s. In the trader (eighteen) they go in
+  turn, main, fore, mizen (JUDGEMENT on the order), **695 s** in all (was 613), each waiting its
+  turn drawing on the bad hand.
   The car passes abaft the mast (ruled: Willaumez). `LateenChange` carries the parties and the order
   (Eng §2.3). The lugger's `dipping_lugs` and every lug-keyed path stay the lug's (Ext §5.4's list
   is the checklist).
@@ -425,7 +664,8 @@ except A2, which is a cause's mend for every rig:**
     half an hour on the bad hand, as the engine note gives it (§2.3 item 6), their figures read
     with defaults (ruled).
   - **The cost in the game** on her probe with the brig's head sails, 15 knots, the first
-    quarter-hour (Eng §2.2a, run again at 5b987acd with her own seconds). Today a tack loses 205 m
+    quarter-hour (Eng §2.2a, run again at 5b987acd with her own seconds of then, 261, 235 and
+    117 s; **measured again on her file at the 2026-12-05 seconds**, old beside new). Today a tack loses 205 m
     and a wear 519. With her yards handled: tacked with them left, 309 m; tacked and changed in
     stays, 370 and 443 m at the lugger's and the settee's seconds, **500 m at the King's own
     (464 m with the trader's eighteen in turn)**; worn and changed, 548 and 575 m, **641 m at the
@@ -468,7 +708,12 @@ on a xebec of 28 guns (Chapman); the oarsmen between the gunports on the gun dec
 oars and foresail together (Monleón); six or seven men to a galleass's oar (Falconer); the galley's
 best speed, a league and a half in the first hour and half to three quarters of a league an hour for
 a few more, then nothing (Forfait p. 126); a xebec "having more sweeps and more men" out-pulling a
-brig at hers (James III p. 149).
+brig at hers (James III p. 149). **2026-12-05, the two plans** (Lie §5.3, §7; Pg §5.4): neither
+draws a separate row of sweep ports. *Liebre* draws a round port in her section's bulwark
+(*judgement*: an oar port) and a round port aft, and her twelve small square ports a side are not
+identified: gunports drawn small, oar ports, or both. The owner kept the sweep ports (X-3) and
+their count, a smaller sweep port between each pair of the nine gunports, *Liebre*'s twelve read as
+both kinds (X-7). So the figures below stand on Willaumez.
 
 **Her figures** (JUDGEMENT throughout, until Winfield's entries give her *remos*). **2026-11-19:**
 the xebecs' entries give no oars (VR-Sp §13); the only oars in the passages are the místico
@@ -481,7 +726,7 @@ the xebecs' entries give no oars (VR-Sp §13); the only oars in the passages are
 | Hands at the sweeps | 48 | |
 | A man's pull and power | package 82's 50 N and 60 W (`physics/oars.py`, the boats' figures, themselves judgement) | one law for every oar in the game |
 | `tiring_h` | fitted so that her speed falls by about half in three hours | Forfait's galley's shape |
-| Her speed in a calm | about **2.5 knots** fresh, falling to 1.5 at three hours | below the galley's 4.5 the first hour (a galley is built to the oar: Forfait p. 126); the probe's 28 sweeps of three men on the heavier brig's hull made 2.9 knots (observed), so her 16 on a lighter hull are expected near 2.5, measured at the build |
+| Her speed in a calm | about **2.5 knots** fresh, falling to 1.5 at three hours | below the galley's 4.5 the first hour (a galley is built to the oar: Forfait p. 126); the probe's 28 sweeps of three men on the heavier brig's hull made 2.9 knots (observed), so her 16 on a lighter hull are expected near 2.5, measured at the build. **2026-12-05:** her hull is now about 360 t and 33.2 m on the water (§2.1), still lighter than the brig's 413 t and longer: the expectation stands |
 
 **The key** (a sketch for the second draft and the lead):
 
@@ -523,26 +768,63 @@ sweeps:              # package 90 (the xebec's design §6): a ship's own sweeps;
 
 | Fit | Guns | Source | Note |
 |---|---|---|---|
-| **"regulation 1752"** (the default) | 14 × 4-pdr long guns, broadside, 7 a side, at the seven ports of nine nearest midships; 20 × 2-pdr pedreros (swivels) on the rail, 10 a side | Winfield pp. 1134 to 1136 (B), the Regulation of 5 August 1752 | the foremost and the aftermost port of each side empty (JUDGEMENT: the weight amidships) |
-| "regulation 1752, of 18" | 18 × 6-pdr, 9 a side, a gun at every port; 30 pedreros | the same | the Regulation's xebec of 18, *Minorca*'s own count |
+| **"cazador 1759"** (the default since 2026-12-05, X-6) | 18 × 8-pdr long guns (the Armada's iron), broadside, 9 a side, a gun at every port; 14 pedreros on the rail, 7 a side | Winfield pp. 1141-1158 (B), the *Cazador* class by 1759 (by Lie §0); the owner's X-6, "18 eight-pounders (Recommended)" | the pedreros' 14 are the class's as built in 1750 (JUDGEMENT for 1759: the book gives none then); the 8's weight to be read (below) |
+| **"regulation 1752"** (the default until 2026-12-05, kept as a fit) | 14 × 4-pdr long guns, broadside, 7 a side, at the seven ports of nine nearest midships; 20 × 2-pdr pedreros (swivels) on the rail, 10 a side | Winfield pp. 1134 to 1136 (B), the Regulation of 5 August 1752 | the foremost and the aftermost port of each side empty (JUDGEMENT: the weight amidships) |
+| "regulation 1752, of 18" | 18 × 6-pdr, 9 a side, a gun at every port; 30 pedreros | the same | the Regulation's xebec of 18, *Minorca*'s own count, and *Liebre*'s class's count by 1759 |
 | **"africa 1799"** | 14 long Spanish 4-pdr, 4 brass 4-pdr swivels | James II p. 365 (B) | |
 | **"regency 1815"** | 18 guns, 9 a side (6-pdrs, JUDGEMENT: the Regulation's 18 the nearest sourced pounder), swivels JUDGEMENT | *Niles* VIII p. 280 (B) | "taken from the Portuguese, ten years old": her guns not given |
 | **"privateer"** | 4 long 4-pdrs and 6 swivels (JUDGEMENT on the *César*'s four guns, James V p. 128) | B, C | |
 | `merchant-xebec.yaml`: **"unarmed"** (default), **"armed merchant"** | none; 2 long 4-pdrs and 4 swivels (JUDGEMENT, the bilander's road) | | |
 
+**Her own class's guns, recorded 2026-12-05** (book: Winfield pp. 1141-1158, by Lie §0): the
+*Cazador* class, whose hull she now is, carried **16 eight-pounders and 14 pedreros as built
+(1750), and 18 eight-pounders by 1759**. **By the owner's X-6 the 1759 guns are her default**, the
+fit "cazador 1759" above; the 1750 count of 16 is recorded, not filed. The Armada's iron
+eight-pounder has its
+weight in the treatises the polacre's step 1 opened (Ibáñez and Barela 1770, p. 133, the iron
+ordinance of 1728; Ciscar 1830, pp. 43-46), not taken out there (`ships-design/pages-polacre.md` §7.1, which read
+the bronze series). Until it is read, the gun is filed at the nearest weight in Adye's tables with the weight
+listed (package 81's item 4).
+
 ### 7.2 By the checklist (Build-Ships §6's postscript)
 
-1. `hull.profile` with `rail_m`, `breadth_m` and `decks_m.upper` (one gun deck) from §3's measuring.
-2. `ports_m.upper`: nine triples [x, sill, half-breadth] a side from *Minorca*'s sheet; every
-   broadside gun's `x_m` at its port's x within 0.01 m; the empty ports in a fit are the checker's
-   report, not a fault.
+1. `hull.profile` with `rail_m`, `breadth_m` and `decks_m.upper` (one gun deck) from §3's measuring:
+   **§3.4's points**, measured on *Liebre*.
+2. `ports_m.upper`: nine triples [x, sill, half-breadth] a side. **Revised 2026-12-05**: no longer
+   *Minorca*'s sheet (Pg §6.2, DC row 16). They are **nine ports evenly over *Liebre*'s drawn run of
+   ports** (x −8.88 to +9.89, 2.35 m apart), the count by the owner's X-7 ("Nine gunports + sweeps
+   (Recommended)"), with a smaller sweep port between each pair (§6, §11 item 5). Their sills
+   follow *Liebre*'s drawn sills at each x (measured, Lie §5.3), as X-4 has them, about 1.5 m above
+   the water. Their half-breadths are §3.4's greatest breadths at each x (JUDGEMENT: the sills lie
+   at the top of her greatest breadth):
+
+   ```
+   [-8.88, 1.98, 3.87], [-6.53, 1.79, 4.00], [-4.19, 1.69, 4.09], [-1.84, 1.58, 4.14],
+   [0.51, 1.52, 4.17], [2.85, 1.53, 4.10], [5.20, 1.56, 3.98], [7.55, 1.67, 3.76],
+   [9.89, 1.87, 3.25]
+   ```
+
+   Every broadside gun's `x_m` is at its port's x within 0.01 m; the empty ports in a fit are the
+   checker's report, not a fault. The midship lee port dips at about **20°** of heel (1.52 over
+   4.17 m, the design's rule; *Minorca* at X-1's A 19.2°, the brig 17.1°). **Plainly:** the sills
+   stand 0.89 m above the deck at side as line A puts it (§2.1), high for a carriage gun (*Minorca*'s
+   0.49 m). The deck may lie higher than A, or the drawn ports may be oar ports (Lie §5.2, §5.3).
+   The sills are kept at the drawn height, which is what the owner's X-4 names; the builder sets
+   the guns' `deck: upper` heights on the deck as filed and says the gap in the note (JUDGEMENT;
+   for the lead, §18.3 item 6c).
 3. `port_size_m.upper`: [width, depth] off the sheet (one size: her guns are of one deck); about
-   [0.60, 0.55] m until measured (JUDGEMENT for 4- and 6-pounders).
-4. Every gun's `kind` (`long gun`, `swivel`), `pounder` (4, 6, 2: **the nominal Spanish pounder**, the
+   [0.60, 0.55] m until measured (JUDGEMENT for 4- and 6-pounders). **2026-12-05: [0.61, 0.59] m**,
+   *Minorca*'s measured 6-pounder ports (Pg §5.4), JUDGEMENT for her 4- to 8-pounders. *Liebre*'s
+   drawn ports, about 0.4 m square, are too small for her class's eight-pounders and not
+   identified (Lie §5.3).
+4. Every gun's `kind` (`long gun`, `swivel`), `pounder` (8, 4, 6, 2: **the nominal Spanish pounder**, the
    *libra*; a note says so and gives Winfield's pair of libras and English pounds where the book gives one:
    for the lead, §18.3), `place` (`broadside`; the pedreros `rail`), `side`, `x_m`, `weight_cwt`
    (Adye's British pattern of the nominal pounder, no Spanish weight being found: Xeb §5, so the
-   checker lists nothing), `deck: upper` for the broadside guns.
+   checker lists nothing), `deck: upper` for the broadside guns. **2026-12-05:** the default's 8 has
+   no British pattern in Adye's tables (the British run 6 and 9). Until the Spanish iron 8's weight
+   is read (§7.1), it is filed at the nearest weight there and the weight is listed (package 81's
+   item 4).
 5. `python tools/check_viewer_guns.py data/ships/xebec.yaml` clean, and the test.
 
 **Chase guns**: none (no source read gives a xebec's; Xeb §5). **Closed or hanging ports**: the
@@ -553,7 +835,9 @@ sweeps:              # package 90 (the xebec's design §6): a ship's own sweeps;
 By package 70's shape: the gun crews by the new ships' rule (Falconer's numbers for the gun's size,
 D31 (c)); the pedreros one man each; the magazine a cruiser's for the King's fits and a trader's
 (`MERCHANT_ROUNDS`) for the armed merchant; the quarter bill on one deck, the soldiers at small arms
-and the sweeps (§6).
+and the sweeps (§6). **2026-12-05:** her default now works nine 8-pounders a side (X-6), heavier
+than the four-pounders the bill was first drawn for. The builder checks her 113 against their crews
+by the rule and says any shortfall in the note as a departure (JUDGEMENT).
 
 ## 8. The company and her watches
 
@@ -581,7 +865,8 @@ and the sweeps (§6).
 - **The King's**: the 75 seamen in two watches (the generator's muster); the soldiers their own
   station, at small arms in action and at the sweeps by the bill (§6). Going about calls all hands
   (observed today for any tack or wear), and so does a change of suit (the three yards' work); the
-  change of her three yards in stays or in the wear takes 28 of her 75 seamen (§5, A1b).
+  change of her three yards in stays or in the wear takes 28 of her 75 seamen (§5, A1b); **32 since
+  2026-12-05**, Forfait's yards on her new length (§4.2).
 - **The trader** (the lead's ruling 11 of 2026-11-13, as built): her master and her mate are posts
   heading the larboard and the starboard watch (`watch:` in her people file), counted a hand of
   their own watch for deck work only where the watch's whole number is under the work's want, never
@@ -611,7 +896,7 @@ The regency's cruiser's people are not named but her rais, and the rais by a sou
 
 | Row | File | Fit | Roles | Who sails her |
 |---|---|---|---|---|
-| `xebec` | `xebec.yaml` | regulation 1752 | `kings-ship`, `cruiser`, `commodore` | Spain's navy: the coastguard against the Barbary corsairs and the British cruisers, the escort of the coasting convoys (James III p. 135, Oropesa) |
+| `xebec` | `xebec.yaml` | cazador 1759 (X-6; was regulation 1752) | `kings-ship`, `cruiser`, `commodore` | Spain's navy: the coastguard against the Barbary corsairs and the British cruisers, the escort of the coasting convoys (James III p. 135, Oropesa) |
 | `regency xebec` | `xebec.yaml` | regency 1815 | `corsair` | Algiers (and Tunis, Tripoli by the scenario), under the regency's flag; the dated windows and the wars of `Design-SlaveryAndSuppression.md` §7.1 |
 | `privateer xebec` | `xebec.yaml` | privateer | `privateer` | Barcelona's (the *César*), France's (the *Espérance*), an American's (the *Ultor*) |
 | `merchant xebec` | `merchant-xebec.yaml` | unarmed | `merchant` | the coasting trade of Catalonia, the Balearics, Genoa and Malta |
@@ -684,9 +969,13 @@ glass):
    nearly upright, the mizen raked aft; block mastheads with no tops on the fore and main; the
    mizen's small top and its bare topmast.
 4. **The beak and the boomkin**, the fore tack at its end; **the stern platform** with its rail.
+   **2026-12-05:** as *Liebre* draws them (§3.4): the beak 5.65 m before the stem head, nearly
+   level; the boomkin beyond it at about 5°; the platform 3.9 m abaft the counter's top, railed
+   with balusters, its rail rising aft; the stern raked about 29°.
 5. **Nine gunports a side** by package 81's rule, and **the sweep ports** between them: a new drawn
    feature (a key `sweep_ports_m` of x's, or the sweeps' number spread between the ports by rule:
-   the viewer's next owner's, for the lead).
+   the viewer's next owner's, for the lead). The count is the owner's X-7: a sweep port between each
+   pair of the nine gunports (§18.1 item 7).
 6. **The sweeps out**, as lines from the sweep ports to the water, while `sweeps.out` is served.
 7. **The small lateens** on the same yards when bent.
 8. Nothing of the deck's camber or gratings (below the rail; §5.0 principle 2).
@@ -701,7 +990,9 @@ tiller-steered hull (§10 there: the cutter's own file says she steers by a till
 wheel is shot away): "the tiller shot away", the relieving tackles hooked to the tiller as now, the
 repair a spare tiller shipped; nothing else of hers moves. **2026-11-19:** the entries sent say
 nothing of her steering, and the plans they reproduce are not read: the wheel stands, JUDGEMENT, by
-the owner's word, until *Gitano*'s draught is read (§3.1).
+the owner's word, until *Gitano*'s draught is read (§3.1). **2026-12-05:** neither plan read at her
+step 1 shows her helm. *Minorca*'s sheet draws the rudder and no tiller or wheel (Pg §9). *Liebre*'s
+slide shows no helm on its deck plan at 626 px (Lie §6). The wheel stands, JUDGEMENT.
 
 ## 13. The harbour's shelves (package 96), and her scenarios
 
@@ -720,14 +1011,15 @@ line in `client/harbour-shelves.yaml`, a sentence each (proposed):
 By the generator's rules for her tonnage, as the brig's and the bilander's are, each said: two bowers
 and a stream (the brig's rule scaled); one boat on deck (a launch for the King's, her boat in tow for
 the trader: JUDGEMENT, the tartane's "boat in tow" the nearest word of the brief); two pumps; the hold
-the trader's by her depth of 10 ft (her burthen for her cargo by the generator's rule). No source read
+the trader's by her depth of 10 ft (her burthen for her cargo by the generator's rule); **since
+2026-12-05 by *Liebre*'s puntal, 3.53 m, and her burthen of about 370 tons** (§2.1). No source read
 gives a xebec's.
 
 ## 15. Truths proposed (numbered by the build document)
 
 | | The truth | Its source | Today |
 |---|---|---|---|
-| X1 | Her particulars hold their sources: every figure in its source's unit, converted once (the *pied du roi* 0.3248 m, the English foot, Winfield's metres) | Xeb §§2, 3 | to build |
+| X1 | Her particulars hold their sources: every figure in its source's unit, converted once (the *pied du roi* 0.3248 m, the English foot, Winfield's metres; since 2026-12-05 the codo de ribera 0.574685 m and the pie de Burgos 0.278635 m, Winfield pp. 41-46, and *Liebre*'s measured points at 8.127 cm a pixel) | Xeb §§2, 3; Lie; Pg | to build |
 | X2 | Close-hauled in a moderate breeze and a smooth sea she lies **a point nearer the wind** than the brig: her closest angle with a knot of way at least 11° under the brig's | Lescallier p. 380; Steel 1794 I p. 237 | passes on the probe (40° against 50°) |
 | X3 | **Before the wind in a sea** she loses more of her best than the brig: her speed at 180° over her best below the brig's | Forfait p. 129; Fincham p. 59 | **fails** on the probe (0.83 against 0.72): A8 |
 | X4 | **She tacks and wears, her yards changed or left**: `tack ship` tacks her, her mizen eased as she pays off, and she comes out full and by on the new board; by her practice each yard is changed round its mast in stays or in the wear; a lateen not changed lies against its mast and draws less; `put her about` wears her over 22 knots | the owner's answer to question 3; Lescallier p. 378; Steel I p. 237; Fincham p. 59 | fails: she tacks for nothing and stalls 39° off (A1a, A1b); measured again after A1d, which moves her probe's tack by 1 to 2 m in 15 knots with her lateens drawn over or changed at "let go and haul" (Eng §2.2b) |
@@ -761,7 +1053,11 @@ gives a xebec's.
 2. **Her hull is a stand-in** (*Minorca*, a British design); a Spanish plan may move her figures.
    *Mitigation*: principle 12; only measured pins move. **2026-11-19:** the Spanish rows show
    *Minorca* broader for her length than any Spanish xebec of her class (§2.2); *Gitano*'s draught
-   is the Spanish plan to seek (§3.1).
+   is the Spanish plan to seek (§3.1). **2026-12-05: met in part.** Her hull is now *Liebre*'s, a
+   Spanish plan of her class (X-4, X-5). The risk that stays is the slide's: 626 px, a pixel 8 cm
+   of her, her table unread, her size the book's. Her ends are blended from *Minorca*'s sections.
+   *Mitigation*: the book and the plan agree within 4% (Lie §3.3). A sharp copy from Simancas
+   would make her S† to the centimetre, moving figures by principle 12.
 3. **The sweeps touch the hands**: men at the sweeps are men not at the sails or the guns, and the
    runner's pools and the quarter bill must say so without moving any existing ship's hands.
    *Mitigation*: keyed on `sweeps:`, which no file carries.
@@ -786,7 +1082,9 @@ gives a xebec's.
    length with three long yards over her; the large one is longer and heavier, by how much the book
    will say. The 20-gun xebecs of 38 to 39 m are of the small class, Xeb §2.2.) *Answered
    2026-11-18 as picked. 2026-11-19:* the book now says: the *Gamo*, 38.92 m of eslora by 9.38 m,
-   435 t, a third longer than *Minorca* (VR-Sp §13).
+   435 t, a third longer than *Minorca* (VR-Sp §13). *2026-12-05:* the small class's hull is
+   *Liebre*'s at her own 33.3 m (X-5 (a), "Liebre's own, 33.3 m (Recommended)"), not *Minorca*'s
+   29.5 m nor *Gitano*'s 27.4 m.
 2. **How does she go about?** *Answered by the owner, 2026-11-18* (Dec 3, Part F), in their own
    shape: she tacks and wears as other vessels do, her yards changed round their masts in stays or
    in the wear, or left; the change "preferred but not necessary". **Plainly:** the pick, `tack
@@ -801,6 +1099,29 @@ gives a xebec's.
 5. **The trader.** *My pick: her own file* (`merchant-xebec.yaml`, eighteen men, the same hull), as the
    merchant brig is the brig's. *Or*: a fit of the King's file carrying the King's 113, the departure
    recorded, as the coasting cutter's is today.
+6. **Added 2026-12-05. Which guns does she carry by default, now that her hull is *Liebre*'s?** Her
+   hull is a *Cazador*-class xebec's, 33.3 m, and that class carried 16 eight-pounders as built in
+   1750 and 18 by 1759 (Winfield pp. 1141-1158). Her default fit is still the Regulation's xebec of
+   14 four-pounders (§7.1), written when she was *Minorca*'s 29.5 m. *My pick: her class's own, 18
+   eight-pounders as the default* ("cazador 1759"; her pedreros 14 as built, JUDGEMENT for 1759),
+   with the Regulation's 14 four-pounders kept as a fit. A player would see nine guns a side, one at
+   every port, her broadside 72 Spanish pounds of shot, about two and a half times the default's.
+   *Or*: the Regulation's 14 four-pounders stay her default and her class's 8s are a fit; the player
+   sees seven light guns a side, the foremost and aftermost ports empty, a broadside of 28 pounds.
+   The 8's weight is to be read either way (§7.1). *Answered 2026-12-05 as picked* (X-6, "18
+   eight-pounders (Recommended)"): her class's guns of 1759 her default, the 14 four-pounders kept
+   as a fit, the Spanish iron 8's weight still to be read (§7.1, §7.2 item 4).
+7. **Added 2026-12-05. How many ports a side?** *Liebre* draws twelve small square ports a side
+   (Lie §5.3), not identified: gunports drawn small, oar ports, or both. The design has nine gunports
+   a side with sweep ports between them (X-3; §7.2). *My pick: nine gunports a side, the sweep ports
+   between* (JUDGEMENT): the Regulation's and *Minorca*'s nine, and *Liebre*'s twelve read as both
+   kinds. A player would see nine gun-ports and eight smaller sweep ports in a row along her side,
+   the guns spaced 2.35 m apart. *Or*: twelve gunports a side, as she is drawn, the sweeps pulled
+   through them or over the rail; the player sees a closer row of twelve, and a fit of 18 leaves three
+   empty a side. Nothing else moves either way; the count is drawn and counted only. *Answered
+   2026-12-05 as picked* (X-7, "Nine gunports + sweeps (Recommended)"): nine gunports a side 2.35 m
+   apart over *Liebre*'s run, a smaller sweep port between each pair; a sharp Simancas copy may
+   settle the twelve later (§7.2).
 
 ### 18.2 Winfield's passages to ask for (by title and class)
 
@@ -841,7 +1162,29 @@ research or judgement.
 6a. **2026-11-19: *Gitano*'s draught** (§3.1): whether to seek it at her step 1, and if it is read,
    whether her hull moves from *Minorca*'s to it (the owner's choice of hull, Dec 5, put back to
    them with the comparators of §2.2). The pick: seek it; the hull's change put to the owner only
-   once it is read.
+   once it is read. **2026-12-05: left open, smaller.** *Gitano*'s draught was not reached: the
+   Biblioteca Virtual de Defensa was in maintenance (Decisions, Part F's note). The owner chose
+   *Liebre*'s hull and size (X-4, X-5), so *Gitano* is a check on her proportions now, not her hull.
+   Seek it when the library is open, with the polacre's polacra plan (Pol-D §17.2).
+6b. **Added 2026-12-05: *Le Requin* and the *Indiscret* class** (X-R, X-R2, X-D). The owner named the
+   French chébec as a reference for her dimensions and her class as an avenue for plans, and asked
+   that Llinares' thesis, vol. 2 (1994, HAL halshs-00699191v1, open access), be downloaded and kept
+   outside the repository. **Reached** by the coordinating session (vol. 2, 222 pp., kept outside
+   the tree) and **it gives no new dimension**: *Le Requin* is listed with no figures in its aviso
+   table (p. 283); the *Caméléon*'s 1751 row is garbled in the scan's text layer; and it names
+   Ozanne's drawing of a 12-gun corvette and a 14-gun chébec (Musée de la Marine J718, 1765-70),
+   for the eye only. *Le Requin*'s and the *Indiscret* class's figures are left to another source.
+   The figures given in the
+   ruling (about 114 to 115 pieds long, 25 to 26 broad, 8 of draught: 37.0-37.4 by 8.1-8.4 m,
+   2.6 m) are secondary and are not used yet. They make her about 4.4 to 4.6 beams long, near
+   *Liebre*'s 4.0 and longer. Boudriot and Berti's monograph (Ancre 1987) is the firmer source, not in
+   hand. For the next step: that monograph or another source for *Le Requin*'s row in §2.2 beside
+   *Liebre*'s, by page.
+6c. **Added 2026-12-05: her deck at side against her drawn sills** (§2.1, §7.2 item 2). Line A on
+   *Liebre* puts the deck at side 0.64 m above the water (judgement, the puntal fits it). The drawn
+   sills stand 0.89 m above it, high for a carriage gun. The builder files A and the drawn sills and
+   says the gap. If the lead reads the ports as oar ports, or the deck as higher, the deck moves to
+   about 1.0 m and the lee port's dip does not move (it rests on the sill).
 7. **Item 37**: her lines and spars are rated by the generator's own copy of the sail-force law,
    `PEAK_COEFF["lateen"] = 1.25` (`tools/gen_ships.py:140`); nothing of hers asks it changed, and her
    file is generated after the owner settles it (Dec 2; the plan's A0).
@@ -849,7 +1192,11 @@ research or judgement.
    `VesselReferences-2026-10.md` §3.3 gives Fincham's xebec as a source beside Forfait's, where
    Fincham's own footnote makes the table Forfait's; the pictures to hold, once their artists' dates
    are settled (Baugean's *Chebec espagnol* of 1814; Roux's Levant xebec of 1796), want the images
-   README's lines.
+   README's lines. **Added 2026-12-05:** *Minorca*'s warrant is dated **18 November 1777** on the
+   large image, not the 10 November that package 43b read at catalogue resolution (Pg §2.1). The
+   10th stands in `VesselReferences-2026-10.md` §3.3 and in `Research-Xebec-2026-11.md`'s sources
+   table. This design does not give the date, so nothing here moves; those two lines are the lead's
+   to correct.
 
 ## 19. Found on the way
 

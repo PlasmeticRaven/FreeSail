@@ -14,7 +14,7 @@ Verbatim, recorded in `docs/design/Decisions-Package90-2026-11.md` Part F, row T
 > when on the correct tack, though, whereas they should fill to their normal shape when on the
 > correct side of the mast."
 
-And his guess at the cause, the same day:
+And the owner's guess at the cause, the same day:
 
 > "If I had to guess, it is something relating to how the sail is rendered to press against the
 > mast on the wrong tack, as it appears correctly when on the wrong side, it just doesn't fill out
@@ -31,7 +31,7 @@ And his guess at the cause, the same day:
    on the larboard tack.
 4. **The good hand, from the quarter** (`pictures/4-good-hand-from-the-quarter.jpg`), 05:13: on the
    starboard tack heading WNW, both lateens shifted by the owner to leeward of their masts. This
-   is the view he had when he gave his note.
+   is the view the owner had when giving the note.
 5. **The good hand, close up** (`pictures/5-good-hand-the-pinch-close-up.jpg`): the same moment from
    the larboard beam (her lee side). It is the ship view's own drawing, set large in the browser
    for the picture (no game state changed). The great lateen's leech bows in toward the foot of

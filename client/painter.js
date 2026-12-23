@@ -1,0 +1,382 @@
+/* painter.js: the chart and the ship's view as pictures (package 42, item 4; package 45;
+ * package 135, step 2).
+ *
+ * Each picture is drawn on an offscreen canvas of a fixed size that owes nothing to a page's
+ * layout: the chart 1200 by 900, by the map's own renderer (`map.js`, `SeaMap.paint`); the
+ * ship's view 960 by 720, the viewer's drawing (`projection.js`, `shipview.js`) in an
+ * offscreen <svg> with the stylesheet's class, its computed styles written into it, drawn
+ * through an Image onto a canvas filled first with the view's own sky (package 45: the page's
+ * own canvas was the picture before, and the ship's copy was blank).
+ *
+ * Package 135, step 2: these drawings were the player's page's (`app.js`), which painted for
+ * every station the hull it followed, with its zoom and its pencil. They are drawn now in a
+ * page the game's server keeps for itself (`painter.html`; `freesail/ui/painter.py`), fed
+ * each request's data (the asking hull's own snapshot and drawing) and never a socket: the
+ * chart with no pencil, fitted to her track when no span is asked. The player's page keeps
+ * `FreeSailApp.picture` for a measure of its own, drawn by the same functions here.
+ */
+(function (root) {
+  "use strict";
+
+  var U = root.Units;
+  var P = root.Projection;
+
+  var CHART_PX = [1200, 900];
+  var SHIP_PX = [960, 720];
+  // the styles written into the ship's picture, which an image does not read from the page
+  var STYLED = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "vector-effect", "opacity", "font-size", "font-family", "display", "visibility"];
+
+  function now() {
+    return root.performance ? root.performance.now() : 0;
+  }
+
+  /** A canvas no larger than `maxPx` on its longer side, drawn from `source`. */
+  function fitted(source, maxPx) {
+    var w = source.width, h = source.height;
+    var k = Math.min(1, (maxPx || 1568) / Math.max(w, h, 1));
+    if (k >= 1) return source;
+    var c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    c.getContext("2d").drawImage(source, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  /** Where the viewer stands, in words, from the facing in radians from the bow. */
+  function facingWords(facing) {
+    var d = Math.round(U.deg(U.wrap2pi(facing)));
+    if (d === 90) return "the starboard beam";
+    if (d === 270) return "the larboard beam";
+    if (d === 0) return "right ahead";
+    if (d === 180) return "right astern";
+    return (d < 180 ? "starboard" : "larboard") + ", " + Math.min(d, 360 - d) + "° from the bow";
+  }
+
+  /** The chart as a picture: an offscreen canvas of CHART_PX, drawn by `map` (a SeaMap)
+   *  from `snap`, centred on the account at the span asked (harbour, coast, passage, whole),
+   *  or, with none said, at the map's own view (the player's page) or fitted to the track
+   *  (a map that has drawn nothing, as the painter's). {canvas, span, ms}. */
+  function chartPicture(map, snap, span) {
+    if (!snap) throw new Error("the chart has no snapshot yet");
+    var c = document.createElement("canvas");
+    c.width = CHART_PX[0];
+    c.height = CHART_PX[1];
+    var t0 = now();
+    var said = map.paint(snap, c, span || "");
+    return { canvas: c, span: said, ms: now() - t0 };
+  }
+
+  /** The ship's view as a picture: the viewer's drawing of `drawing` in `snap`'s state at
+   *  `facing` (degrees from the bow; null or undefined for abeam to leeward), on SHIP_PX.
+   *  A promise of {canvas, span: "", ms}. */
+  function shipPicture(drawing, snap, facing, words, fromBoat) {
+    if (!drawing || !snap) return Promise.reject(new Error("the viewer has no ship drawn yet"));
+    var rad = facing === null || facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(facing);
+    var w = SHIP_PX[0], h = SHIP_PX[1];
+    var t0 = now();
+    // the holder hides the copy; the copy's own style carries nothing but the viewer's
+    var holder = document.createElement("div");
+    holder.style.position = "absolute";
+    holder.style.left = "-10000px";
+    holder.style.top = "0";
+    holder.style.width = w + "px";
+    holder.style.height = h + "px";
+    var off = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    off.setAttribute("class", "ship-view");
+    off.setAttribute("width", w);
+    off.setAttribute("height", h);
+    holder.appendChild(off);
+    document.body.appendChild(holder);
+    var sky, text, caption = "";
+    try {
+      var scene = P.project(P.buildSkeleton(drawing, snap), rad, snap.ship.heel);
+      root.ShipView.render(off, scene, {
+        name: drawing.name,
+        facingWords: words || facingWords(rad),
+        // from a boat, her as a man in her boat sees her, with no instrument's figure (nudge 260)
+        heelWords: fromBoat ? "" : U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
+      });
+      var cap = off.querySelector("text.caption");
+      caption = cap ? cap.textContent : "";
+      sky = getComputedStyle(off).backgroundColor;
+      // the page's styles written into the picture, which an image does not read
+      Array.prototype.forEach.call(off.querySelectorAll("*"), function (node) {
+        var cs = getComputedStyle(node);
+        var said = STYLED.map(function (k) { return k + ":" + cs.getPropertyValue(k); }).join(";");
+        node.setAttribute("style", said);
+      });
+      text = new XMLSerializer().serializeToString(off);
+    } catch (e) {
+      return Promise.reject(e);
+    } finally {
+      document.body.removeChild(holder);
+    }
+    return new Promise(function (ok, no) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = sky && sky !== "rgba(0, 0, 0, 0)" ? sky : "#dfe7ea";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        ok({ canvas: c, span: "", ms: now() - t0, caption: caption });
+      };
+      img.onerror = function () { no(new Error("the ship's view did not draw")); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text);
+    });
+  }
+
+  // -- the model's picture at the pilot's standard (package 135, step 9) -------------------
+
+  // The ship's view as a model is shown it, drawn by the WebGL view's own code (`shipgl.js`,
+  // `scene.js`) with every part on, whatever a page's own switches: the light by the hour and her
+  // shadows, her lanterns and night signals, her rounds' flashes and smoke, the ships in sight and
+  // the coast at their true places from the scene's eye (SCENE_EYE_M, as the pilot's picture took
+  // it), the seaway and the ships riding it, and her flags as cloth. Drawn on request, not at a
+  // frame rate, and the same state gives the same picture (the pilot's experiment (f), V-g28):
+  // - everything at the snapshot's own tick;
+  // - a scene of its own for each picture (`Scene.make`), so that nothing is carried from one
+  //   picture to the next: the smoke's puffs placed by each round's own numbers, the cloth made
+  //   anew and let settle from rest in the served wind;
+  // - the ships in sight's drawings and the coast handed with the request, read under the game's
+  //   lock with her snapshot (the painter asks no route: V-g39).
+  // Its frame (the lead's ruling 9): a night signal of hers still alive is taken into the frame
+  // whole, its show's every point over its life, and so held until its last star is out; a ship
+  // between the eye and her is drawn where she is, and the caption says one lies between; the
+  // caption has a band of its own above the view, as the live view's has. Twice the pixels each
+  // way, scaled down (the pilot's `&pss=2`), and the sun's map of 2,048 (`&pshadow`). Where the
+  // browser gives no WebGL2, or the view would not start in it, today's picture is drawn (the
+  // lead's ruling 1).
+  var PICTURE_SS = 2, PICTURE_SHADOW_PX = 2048;
+  var CAPTION_BAND_PX = 30; // the caption's band above the view (judgement: the page's 13 px line)
+  var CAPTION_FONT = "15px Georgia, 'Times New Roman', serif";
+  var ALL_ON = { on: true, flash: true, smoke: true, light: true, cloth: true, aback: true, hull: "flat", sea: true, ships: true };
+  // the caption's words when a ship in sight lies between the eye and her
+  var BETWEEN_WORDS = "another ship lies between the eye and her";
+
+  /** Whether a ship in sight (`o`, from `Scene.compose`) lies between the eye and her: nearer the
+   *  eye than she is, and standing before some of her as the eye sees them (the angles across the
+   *  eye's line that each spans, she `herHalf` metres each way of her middle, the other her own
+   *  half length each way of hers, overlap). */
+  function lyingBetween(o, facing, herHalf) {
+    var E = root.Scene.SCENE_EYE_M, c = Math.cos(facing), s = Math.sin(facing), at = o.at;
+    var along = at[0] * c + at[1] * s, across = -at[0] * s + at[1] * c;
+    if (!(along > 0 && along < E)) return false;
+    var half = ((o.served && o.served.length_m) || 30) / 2, d = E - along;
+    return (across - half) / d < herHalf / E && (across + half) / d > -herHalf / E;
+  }
+
+  /** The model's picture by the WebGL (above): a promise of {canvas, span: "", ms, caption, gl},
+   *  or null where the browser gives no WebGL2 or the view would not start. */
+  function glPicture(req) {
+    var G = root.ShipGL, Sc = root.Scene, snap = req.snapshot, drawing = req.ship;
+    if (!G || !Sc || !drawing || !snap || typeof snap.ship.heading !== "number") return null;
+    var t0 = now(), t = snap.tick, ss = PICTURE_SS;
+    var w = SHIP_PX[0], h = SHIP_PX[1], hv = h - CAPTION_BAND_PX;
+    var rad = req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
+    var scene = Sc.make({
+      ship: function () {
+        return drawing;
+      },
+      sw: ALL_ON,
+      graphs: req.graphs || {},
+      wall: function () {
+        return 0;
+      },
+    });
+    var skeleton = P.buildSkeleton(drawing, snap);
+    // a night signal of hers alive: its whole show taken into the frame (ruling 9)
+    var lit = scene.nightFrame(snap, skeleton, t);
+    if (lit.length) skeleton.frame = (skeleton.frame || []).concat(lit);
+    var mesh = G.meshOf(skeleton, { hull: ALL_ON.hull, aback: true, noFlags: true });
+    var made = scene.compose(snap, skeleton, t, { live: false, heaving: false });
+    var sun = snap.sun && typeof snap.sun.bearing_deg === "number" ? Sc.sunVectorOf({ azimuth: U.rad(snap.sun.bearing_deg), elevation: U.rad(snap.sun.altitude_deg) }, snap.ship.heading) : null;
+    var coast = req.coast ? { served: req.coast, turn: -snap.ship.heading, at: [0, 0], mesh: null } : null;
+    var gc = document.createElement("canvas");
+    gc.width = w * ss;
+    gc.height = hv * ss;
+    var drawn = G.render(gc, skeleton, rad, snap.ship.heel + (made.sea ? made.sea.roll : 0), {
+      mesh: mesh,
+      pxRatio: ss,
+      light: sun,
+      shadow: true,
+      shadowPx: PICTURE_SHADOW_PX,
+      lanterns: snap.lights && snap.lights !== "none" ? snap.lights : null,
+      signalLamps: made.night.lamps,
+      haze: scene.hazeOf(snap),
+      wind: snap.wind ? snap.wind.mean_speed : 0,
+      flashes: made.flashes,
+      smoke: made.smoke,
+      cloth: scene.clothIn(snap, t),
+      others: made.others,
+      coast: coast,
+      eye: Sc.SCENE_EYE_M,
+      hull: ALL_ON.hull,
+      aback: true,
+      preserve: true,
+      finish: true,
+    });
+    if (!drawn) return null;
+    var herHalf = Math.max((drawn.bounds.maxX - drawn.bounds.minX) / 2, 10);
+    var between = made.others.some(function (o) {
+      return lyingBetween(o, rad, herHalf);
+    });
+    var caption = [
+      drawing.name,
+      "viewed from " + (req.facing_words || facingWords(rad)),
+      req.from_boat ? "" : "heel " + U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
+      between ? BETWEEN_WORDS : "",
+    ]
+      .filter(Boolean)
+      .join("  ·  ");
+    var c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    var ctx = c.getContext("2d");
+    // the caption's band (ruling 9), in the page's colours
+    var cs = getComputedStyle(document.body);
+    ctx.fillStyle = cs.getPropertyValue("--paper").trim() || "#f4f1e8";
+    ctx.fillRect(0, 0, w, CAPTION_BAND_PX);
+    ctx.fillStyle = cs.getPropertyValue("--ink-soft").trim() || "#4a5560";
+    var size = 15;
+    ctx.font = CAPTION_FONT;
+    while (ctx.measureText(caption).width > w - 16 && size > 9) {
+      size -= 1;
+      ctx.font = size + "px Georgia, 'Times New Roman', serif";
+    }
+    ctx.textBaseline = "middle";
+    ctx.fillText(caption, 8, CAPTION_BAND_PX / 2);
+    // the sky by the hour behind her (the WebGL leaves it clear), then the view scaled down
+    ctx.fillStyle = drawn.light ? drawn.light.sky : "#dfe7ea";
+    ctx.fillRect(0, CAPTION_BAND_PX, w, hv);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(gc, 0, CAPTION_BAND_PX, w, hv);
+    var ms = now() - t0;
+    var top = lit.reduce(function (a, p) {
+      return Math.max(a, p[2]);
+    }, 0);
+    return Promise.resolve({
+      canvas: c,
+      span: "",
+      ms: ms,
+      caption: caption,
+      // what it drew besides her, for the owner and the tests (never handed to a model)
+      gl: {
+        drawn: true,
+        ships: made.others.length,
+        between: between,
+        coast: !!coast,
+        flashes: made.flashes.length,
+        lamps: made.night.lamps.length,
+        framed: lit.length,
+        framed_top: top,
+        bounds: drawn.bounds,
+        band_px: CAPTION_BAND_PX,
+        roll: made.sea ? made.sea.roll : null,
+        ss: ss,
+        shadow_px: PICTURE_SHADOW_PX,
+        total_ms: ms,
+        ms: drawn.ms,
+      },
+    });
+  }
+
+  // -- the painter's own page (painter.html) --------------------------------------------
+
+  var seaMap = null;
+  var tracks = {}; // each hull's track on the plane, from the pictures she asked
+
+  /** The chart's data, once a game (`/api/chart`'s answer, sent by the server). */
+  function setChart(chart) {
+    seaMap.setChart(chart);
+    tracks = {}; // a new game
+  }
+
+  /** The picture a request asks, drawn from its data alone: a promise of
+   *  {png (a data URL), width, height, span, ms, record}. The record says what was drawn:
+   *  the hull's id, the centre (by account on the chart, the plane's metres without one),
+   *  the span in words, and the pencil's marks on it (none: the map is never given any). */
+  function paint(req) {
+    var snap = req.snapshot;
+    var made;
+    if (req.view === "chart") {
+      // the plane's track is the map's own; each hull keeps hers
+      var t = tracks[req.hull] || (tracks[req.hull] = { track: [], lastTick: -1 });
+      seaMap.track = t.track;
+      seaMap.lastTick = t.lastTick;
+      seaMap.record(snap);
+      t.track = seaMap.track;
+      t.lastTick = seaMap.lastTick;
+      try {
+        made = Promise.resolve(chartPicture(seaMap, snap, req.span || ""));
+      } catch (e) {
+        made = Promise.reject(e);
+      }
+    } else {
+      // the model's picture by the WebGL where it is asked and can be drawn (step 9), else today's
+      var gl = null, why = "";
+      if (req.gl) {
+        try {
+          gl = glPicture(req);
+          if (!gl) why = "no WebGL2";
+        } catch (e) {
+          // today's picture, as where the view would not start (ruling 1); why, for the owner
+          why = "it failed: " + String((e && e.message) || e).slice(0, 200);
+        }
+      }
+      made = gl || shipPicture(req.ship, snap, req.facing, req.facing_words, req.from_boat);
+      if (req.gl && !gl) {
+        made = made.then(function (got) {
+          got.gl = { drawn: false, why: why };
+          return got;
+        });
+      }
+    }
+    return made.then(function (got) {
+      var c = fitted(got.canvas, req.max_px);
+      var rk = snap.reckoning;
+      return {
+        png: c.toDataURL("image/png"),
+        width: c.width,
+        height: c.height,
+        span: got.span,
+        ms: got.ms,
+        record: {
+          hull: req.hull,
+          name: snap.ship && snap.ship.name,
+          centre: rk ? { lat: rk.lat_deg, lon: rk.lon_deg } : { x: snap.ship.x, y: snap.ship.y },
+          // the map calls its own view "the page's view"; the painter's has none, and is fitted
+          span: req.view === "chart" && !req.span ? "fitted to her track" : got.span,
+          marks: req.view === "chart" ? seaMap.marks.length : 0,
+          caption: got.caption || "",
+          // the WebGL picture's own record (step 9): what it drew besides her; none for today's
+          gl: got.gl || null,
+        },
+      };
+    });
+  }
+
+  function start() {
+    var c = document.createElement("canvas");
+    c.width = CHART_PX[0];
+    c.height = CHART_PX[1];
+    seaMap = new root.SeaMap(c);
+    root.FreeSailPainter.ready = true;
+  }
+
+  root.FreeSailPainter = {
+    ready: false,
+    CHART_PX: CHART_PX,
+    SHIP_PX: SHIP_PX,
+    fitted: fitted,
+    facingWords: facingWords,
+    chartPicture: chartPicture,
+    shipPicture: shipPicture,
+    glPicture: glPicture,
+    setChart: setChart,
+    paint: paint,
+    start: start,
+  };
+})(typeof window !== "undefined" ? window : this);

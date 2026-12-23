@@ -324,11 +324,15 @@ def test_a_third_ships_boat_alongside_her_waits_on_when_he_takes_command():
     hind.ship.dyn.u = 0.0  # her way off her, by hand, for the boat to be hoisted out
     jolly, _said = boats.man_boat(w, hind, "")
     boats.board_from_boat(w, jolly, w.hulls[str(fly.id)])
+    # the launch that brought him, found before the command passes (fault 135: the Fly now
+    # comes to an anchor where she lies, four cables from the Amazon and not a mile, and
+    # the launch sent home is alongside and hoisted in within the ten minutes, her hull
+    # gone from the world; her log is read from the hull held here)
+    launch = next(h for h in w.hulls.values() if movement_boat(h) and h is not jolly)
     assert w.submit("take command of her").kind == "ship.taken_up"
     w.run(600)
     mark = dict(boats._oars(jolly).pulling_for or {})
     assert str(jolly.id) in w.hulls and mark.get("fast") and mark.get("hull") == str(fly.id)
-    launch = next(h for h in w.hulls.values() if movement_boat(h) and h is not jolly)
     assert any(x.kind == "boat.mark" and "nobody to wait for" in x.text for x in launch.log)
 
 

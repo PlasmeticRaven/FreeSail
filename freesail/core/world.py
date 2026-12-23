@@ -18,11 +18,12 @@ from typing import Any
 
 from freesail import units
 from freesail.core import acts
+from freesail.core import fault as fault_mod
 from freesail.core.clock import TICK_SECONDS as TICK_S
 from freesail.core.clock import Clock
 from freesail.core.events import STATION_ACTORS, Event, Log, Severity
 from freesail.core.rng import Rng
-from freesail.core.sun import DAY, DEFAULT_LATITUDE_DEG, Sun
+from freesail.core.sun import DAY, DEFAULT_LATITUDE_DEG, Sun, served_moment
 from freesail.physics.wind import AIR_MASSES, Wind, WindParams, WindRecord
 from freesail.ship.stub import NoReadingOfTheWind, OrderError, PointShip
 from freesail.world.geo import Position
@@ -40,15 +41,17 @@ FOLLOWED_BODY = "at her truth"
 # packages 37b to 37g). The fingerprint of the rules is computed once a process,
 # at the first World made (`rules_fingerprint`), from the game's own code and the data a
 # replay reads: every `freesail/**/*.py` and every file under `data/` but the chart's
-# tiles (`data/charts/tiles/`, binary and large; the manifest that lists them is in), in
-# the order of their paths written with forward slashes from the folder that holds
+# tiles (`data/charts/tiles/`) and its heights' tiles (`data/charts/heights/**/*.npz`,
+# package 147: binary and large, and the manifest that lists each with its bytes and its
+# SHA-256 is in, so a tile changed moves the stamp by its line there), in the order of
+# their paths written with forward slashes from the folder that holds
 # `freesail/` and `data/`; for each the path, a zero byte, the file's bytes with every
 # CR LF made LF (so that a Windows checkout and a Linux one agree), a zero byte; the
 # first sixteen hex digits of the SHA-256 of the whole. `ENGINE_VERSION` and
 # `SAVE_FORMAT` do not move for it, and a save without a stamp is read as "unstamped,
 # before 37d" (`UNSTAMPED_WORDS`). A replay is promised only on the build that wrote the
 # save (`core.replay.load`): the same fingerprint.
-BUILD_NAME = "m7"
+BUILD_NAME = "m8a"
 BUILD_RULES_DIGITS = 16
 UNSTAMPED_WORDS = "unstamped, before 37d"
 
@@ -65,9 +68,16 @@ def fingerprint_of(root: Any) -> str:
     code = root / "freesail"
     data = root / "data"
     tiles = data / "charts" / "tiles"
+    heights = data / "charts" / "heights"
     files = [p for p in code.rglob("*.py") if "__pycache__" not in p.parts]
     if data.is_dir():
-        files += [p for p in data.rglob("*") if p.is_file() and tiles not in p.parents]
+        files += [
+            p
+            for p in data.rglob("*")
+            if p.is_file()
+            and tiles not in p.parents
+            and not (heights in p.parents and p.suffix == ".npz")
+        ]
     h = hashlib.sha256()
     for name, path in sorted((p.relative_to(root).as_posix(), p) for p in files):
         h.update(name.encode("utf-8") + b"\0")
@@ -89,6 +99,90 @@ def rules_fingerprint() -> str:
 def build_stamp() -> dict[str, str]:
     """This build's stamp as a save and a checkpoint carry it: {"name", "rules"}."""
     return {"name": BUILD_NAME, "rules": rules_fingerprint()}
+
+
+def log_end_of(log: Any) -> dict[str, Any]:
+    """A log's count of lines and its digest, as a save keeps them at its tick (package
+    138), for the load to check its replay by."""
+    return {"lines": len(log), "digest": log.digest()}
+
+
+LOG_MARK_EVERY = 10  # lines between two marks of a save's log (package 138, its second pass)
+# ticks between two of its marks by the clock (package 138, its third pass): ten minutes of
+# the game, so that a load to a tick checks its log on to a mark at most this far past it
+LOG_TICK_EVERY = 600
+
+
+def _other_hulls(world: Any) -> list[tuple[str, Any]]:
+    """The hulls a save writes blocks for, by id: each but the game's first, and none that was
+    made within a second that is out of the record (`core.fault`)."""
+    own, fault = world.__dict__.get("_own"), getattr(world, "fault", None)
+    return [
+        (str(hid), hull)
+        for hid, hull in list((world.__dict__.get("hulls") or {}).items())
+        if hull is not own and (fault is None or hid in fault.hulls)
+    ]
+
+
+def _hull_ship_name(hull: Any) -> str:
+    """A hull's ship's name as a save keeps it beside her block, or "" (package 138)."""
+    return str(getattr(getattr(hull, "ship", None), "name", "") or "")
+
+
+def log_checks(log: Any, end: int) -> dict[str, Any]:
+    """What a save keeps of a log for a load to check its replay by (package 138), in one
+    reading of it: `log_end`, its count of lines and its digest at the save's tick (the
+    running digest's, as `Log.digest` gives it); `log_marks`, at every `LOG_MARK_EVERY`
+    lines the count, the tick of the last of them and the first sixteen figures of the
+    digest of the log to there; and `log_ticks`, at every `LOG_TICK_EVERY` ticks of the
+    clock before `end` (its log at the end is checked there), the tick, the count of the
+    lines of that tick and before, and the digest of them (its third pass: a quiet game
+    writes no line for hours, and a load to a tick between two of its line marks is checked
+    on to one of these).
+
+    The digest is of each event's whole record (`Event.to_dict`), its data with it, and not
+    of the line the player reads: a replay can part by these marks before any line the player
+    sees differs, and a long day's last figures, which can differ from one system to another
+    (carried faults 74 and 77), part it by them too (package 138, its third pass: the loader
+    says so as a parting, with the system the save was made on where it is another)."""
+    import hashlib
+    import json
+
+    from freesail.core.events import _canonical, _json_default
+
+    h = hashlib.sha256()
+    marks: list[list[Any]] = []
+    ticks: list[list[Any]] = []
+    n = 0
+    due = LOG_TICK_EVERY  # the next tick of the clock to mark
+    for e in log:
+        while int(e.tick) > due and due < end:
+            ticks.append([due, n, h.hexdigest()[:16]])
+            due += LOG_TICK_EVERY
+        n += 1
+        h.update(
+            json.dumps(_canonical(e.to_dict()), sort_keys=True, default=_json_default).encode()
+        )
+        h.update(b"\n")
+        if n % LOG_MARK_EVERY == 0:
+            marks.append([n, int(e.tick), h.hexdigest()[:16]])
+    while due < end:
+        ticks.append([due, n, h.hexdigest()[:16]])
+        due += LOG_TICK_EVERY
+    return {
+        "log_end": {"lines": n, "digest": h.hexdigest()},
+        "log_marks": marks,
+        "log_ticks": ticks,
+    }
+
+
+def system_stamp() -> dict[str, str]:
+    """The system a game was played on, as a save keeps it (package 138): the kind of
+    system and Python's minor version, and nothing that names a person or a machine."""
+    import platform
+    import sys
+
+    return {"kind": platform.system(), "python": f"{sys.version_info[0]}.{sys.version_info[1]}"}
 
 
 def build_words(stamp: Any) -> str:
@@ -365,7 +459,8 @@ RULE_ACTOR_PREFIXES = (STANDING_ACTOR_PREFIX, CAPTAIN_RULE_PREFIX)
 # result, and the console and the browser show it to the player who asked.
 # A person's own needs (package 54: `eat`, `drink`, `sleep`, `how am I`) are answered to
 # him the same way: the needs show only to the person stationed, never in the log.
-UNLOGGED_KINDS = frozenset({"query.slate", "director.answer", "needs.answer"})
+# An order to a game whose clock is stopped by a fault is answered so too (`core.fault`).
+UNLOGGED_KINDS = frozenset({"query.slate", "director.answer", "needs.answer", fault_mod.HELD_KIND})
 # The keys of an order's result that the World reads and takes out before the line is written
 # (package 100): the order's words as the log says them, and the lines after its own.
 ORDER_AS_SAID = "order_as_said"
@@ -490,6 +585,9 @@ class World:
     # and replayed without a word. None as the class default: a checkpoint from before
     # the stamp loads with it and is given [None, this build].
     played_under: list[Any] | None = None
+    # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
+    # raised; None while every tick was whole. No save and no checkpoint holds one.
+    fault: fault_mod.Fault | None = None
     # Package 60 (docs/design/Design-ShipBought.md §2): the id of the player's ship once he
     # has taken command of another than the game's first hull (`world.command.take_up`);
     # None, the first hull, until then and in every save and checkpoint from before.
@@ -508,6 +606,13 @@ class World:
     # it journals no station's acts (a station of before has acts in no list).
     station_acts: list[dict[str, Any]] | None = None
     _acts_frames: list[Any] | None = None
+    # Package 138: the count of the stations' replies and acts from outside the loop on
+    # every hull (`harness.placed`), each transcript entry's place among them; and whether
+    # every reply of the game was kept with its place from its start (a new game; one
+    # replayed from a save that was), which its save says by `replies_placed`. Class
+    # defaults: a checkpoint from before has neither, and a save of it says it.
+    replies_seq: int = 0
+    replies_placed: bool = False
     # Package 43 (spec M6 §23): the director's seats held on the other ships, by the
     # ship's id (`world.orders.director_seats`), how many were made in the voyage, and
     # the consent records' directory the seat hook reads (the drivers set it from
@@ -615,6 +720,7 @@ class World:
         (a `ValueError`) for a ship not on the sea or one with no captain of her own."""
         from freesail.world.orders import WorldOrderError, hull_named
 
+        self._refuse_if_stopped()
         key = " ".join(str(words).split()).strip('"').lower()
         if key in ("nobody", "none", "no ship", "no one", "unfollow", "the view"):
             # the observer's world (package 82, item 1): the view given back
@@ -699,6 +805,7 @@ class World:
         the chart has not got."""
         from freesail.world.geo import format_position, parse_position
 
+        self._refuse_if_stopped()
         if not self.observed:
             raise ValueError(
                 "The view is the ship's: there is a ship of the player's in this world "
@@ -916,6 +1023,7 @@ class World:
         self.inputs: list[InputEntry] = []
         self.station_acts = []  # the stations' acts (package 42; `core.acts`)
         self._acts_frames = []
+        self.replies_placed = True  # every reply kept with its place (package 138)
         # The compression the driver runs the clock at (game seconds a real second). The
         # World never reads it: the log's views do (the roll-up in an agent's samples, spec
         # M4 §20 and open item 8), and the driver sets it. Not saved, not in the digest.
@@ -968,6 +1076,12 @@ class World:
             self.origin.lat_deg if self.origin is not None else self.scenario.latitude_deg
         )
         self._daylight = self.daylight
+        # The light the game began in (package 135, step 3; the lead's nudge 239): a game
+        # begun by night begins with her colours down by the hour (`signals.player_locker`)
+        self.began_in = self._daylight
+        # The sun served to the view (package 135, step 3; `sun.Sun.served`): worked on the
+        # tick its whole minute begins and kept, the moment it stands for beside it
+        self._sun_served: tuple[datetime, int, float] = self._sun_worked()
         # The reckoning (spec M5 §13 to §15; package 33a; `freesail.world.reckoning`): the
         # captain's account of where she is, kept beside the truth from the first tick
         # wherever the world has a position; the master, the log-line and the lead, the
@@ -1679,6 +1793,10 @@ class World:
         if self.lookout is not None and self.clock.ship_time.second == 0:
             for severity, kind, text, data in self.lookout.look(self.own):
                 self.record(severity, kind, text, data=data)
+        elif self.lookout is not None:
+            # a sail's guns run out between the looks (package 136, `Lookout.between_looks`)
+            for severity, kind, text, data in self.lookout.between_looks(self.own):
+                self.record(severity, kind, text, data=data)
 
     def _tick_vessels(self) -> None:
         """The other sail (spec M5 §25, package 36): every far-detail vessel once a game
@@ -1722,6 +1840,8 @@ class World:
         acts; a replay by the transcript gives it again through the tool), never an
         input, as a station's orders to the ship are."""
         text = " ".join(str(text).split())
+        if self.fault is not None:
+            return fault_mod.refused(self, text, "driver")  # as an order to the ship is
         if acts.capturing(self):
             acts.record(
                 self, acts.acting_station(self), "world_order", {"text": text, "source": source}
@@ -1863,16 +1983,75 @@ class World:
             own._bell_said = tick
         return bells
 
+    def _place_by_account(self) -> tuple[float, float]:
+        """Where her own people have her, as the page is served it (`reckoning`): her latitude and
+        the degrees she has made east of the start meridian, by the account brought up to now; an
+        observer's own place, which is served as it is; and with no account kept, the scenario's
+        own place. Read-only."""
+        start = self.origin
+        if start is None:
+            return self.scenario.latitude_deg, 0.0
+        nav = getattr(self, "navigation", None)
+        at = self._position if self.is_observer else nav.account_now() if nav is not None else None
+        if at is None:
+            return start.lat_deg, 0.0
+        return at.lat_deg, (at.lon_deg - start.lon_deg + 180.0) % 360.0 - 180.0
+
+    def _sun_worked(self) -> tuple[datetime, int, float]:
+        """The sun to serve the view now: the moment of the clock's last whole minute, and the
+        sun's bearing and altitude then (`sun.Sun.served_to_her`): from her place on this tick
+        while somebody aboard can see it, and else from the place by her own account, one fixed
+        value by night; hidden by the rule that refuses the noon sight."""
+        from freesail.world.sights import sky_allows
+
+        when = self.clock.ship_time
+        hidden = not sky_allows(self.conditions)[0]
+        by_account = self._place_by_account()
+        return (
+            served_moment(when),
+            *self._sun_now().served_to_her(when, self.ship_x, by_account, hidden=hidden),
+        )
+
+    def sun_served(self) -> dict[str, Any]:
+        """The sun as the view is served it: its true bearing from her and its altitude, in
+        degrees, as worked on the tick its minute began (`_tick_sun`); worked here, and not
+        kept, only where none was worked for this minute (a checkpoint written before it was
+        kept). Read-only."""
+        kept = getattr(self, "_sun_served", None)
+        if kept is None or kept[0] != served_moment(self.clock.ship_time):
+            kept = self._sun_worked()
+        return {"bearing_deg": kept[1], "altitude_deg": kept[2]}
+
     def _tick_sun(self) -> None:
+        kept = getattr(self, "_sun_served", None)
+        if kept is None or kept[0] != served_moment(self.clock.ship_time):
+            self._sun_served = self._sun_worked()
         phase = self.daylight
         was = self._daylight
-        if phase == was:
-            return
-        self._daylight = phase
-        if was == DAY and phase != DAY:
-            self.record(Severity.NOTABLE, "sun.set", "Sunset.", data={"daylight": phase})
-        elif phase == DAY and was != DAY:
-            self.record(Severity.NOTABLE, "sun.rise", "Sunrise.", data={"daylight": phase})
+        # her colours by the hour (package 135, step 3; the lead's ruling 3, and nudge 244)
+        from freesail.world import signals as S
+
+        if phase != was:
+            self._daylight = phase
+            rising = None
+            if was == DAY and phase != DAY:
+                self.record(Severity.NOTABLE, "sun.set", "Sunset.", data={"daylight": phase})
+                rising = False
+            elif phase == DAY and was != DAY:
+                self.record(Severity.NOTABLE, "sun.rise", "Sunrise.", data={"daylight": phase})
+                rising = True
+            if rising is not None:
+                self._colours_hour(S.colours_by_the_hour(self, rising))
+        # those the sun left flying while she was at quarters, down once that is over
+        self._colours_hour(S.colours_after_quarters(self, phase))
+
+    def _colours_hour(self, words: str | None) -> None:
+        """The colours' line by the hour in the log, where the sun moved them."""
+        if words:
+            from freesail.world.signals import player_locker
+
+            state = player_locker(self).colours.state
+            self.record(Severity.ROUTINE, "colours.hour", words, data={"state": state})
 
     # -- the weather (spec M5 §2, §3, §5) ------------------------------------------
 
@@ -2137,6 +2316,8 @@ class World:
         (package 84, steps 4 and 6) the plan layer's (`crews.submit_far`: the far orders on
         her body, the acts that want no physics through the grammar, the rest refused)."""
         own = self.own
+        if self.fault is not None:
+            return fault_mod.refused(self, text, actor)  # a tick left part-way: no order
         if not self.is_followed and not getattr(own, "awake", True):
             from freesail.world.crews import submit_far
 
@@ -2520,11 +2701,34 @@ class World:
             self._tick_weather()
 
     def tick(self) -> None:
-        """Advance the world by one game second: the shared parts for the followed hull
-        (the clock, the world orders, the far bodies and the other hulls' ticks within them,
-        the ports' jobs, the seats' budgets), and the hull's own for whichever hull is
-        current (package 84, step 6: another hull's tick is this method run with her
-        current, from `Vessels.tick_crews`, in the order a crewed World's ran)."""
+        """Advance the world by one game second, whole or not at all (`core.fault`): where
+        the second raises, the clock is stopped for good, the second is out of the record,
+        and the error goes on up to whoever ran it; a stopped clock raises
+        `fault.ClockStopped`. Another hull's tick (package 84, step 6: this method run with
+        her current, from `Vessels.tick_crews`) is a part of the followed hull's second."""
+        if not self.is_followed:
+            self._second()
+            return
+        if self.fault is not None:
+            raise fault_mod.ClockStopped(fault_mod.player_words(self.fault))
+        kept, hulls = self.clock.tick, tuple(self.__dict__.get("hulls") or ())
+        try:
+            self._second()
+        except BaseException as e:  # an interrupt leaves the second as much undone
+            fault_mod.stopped(self, e, kept, hulls)
+            raise
+
+    def _refuse_if_stopped(self) -> None:
+        """A driver's line that moves the game's eye, refused in words (a `ValueError`) while
+        the clock is stopped by a fault."""
+        if self.fault is not None:
+            raise ValueError(fault_mod.player_words(self.fault))
+
+    def _second(self) -> None:
+        """One game second: the shared parts for the followed hull (the clock, the world
+        orders, the far bodies and the other hulls' ticks within them, the ports' jobs, the
+        seats' budgets), and the hull's own for whichever hull is current (package 84, step
+        6: another hull's, in the order a crewed World's ran)."""
         followed = self.is_followed
         if followed:
             self.clock.advance()
@@ -2601,6 +2805,11 @@ class World:
             from freesail.combat.action import tick_action
 
             tick_action(self)
+        # her signals' guns, fired by the game at their moments (package 135, step 4); a ship
+        # with none to fire them is told so once a signal, in words
+        from freesail.world.signals import fire_signal_guns
+
+        fire_signal_guns(self)
         if self.chart is not None:
             self._tick_chart()
         # the water in the ship (spec M7 §13; package 73), after the ground has struck and
@@ -2807,8 +3016,13 @@ class World:
         return out
 
     def _save(self) -> dict[str, Any]:
+        from freesail.api.sail_keys import salt_of
+
         return {
             "format": SAVE_FORMAT,
+            # the door's salt, of which each vessel's served key is made (carried fault 127,
+            # the lead's nudge 253): a replay serves the keys the play served
+            "sail_salt": salt_of(self),
             "engine": ENGINE_VERSION,
             # the build that wrote this save (package 37d): its name and the fingerprint
             # of its rules; a replay is promised only under the same fingerprint
@@ -2859,11 +3073,23 @@ class World:
             # journals, her book and her bindings, as the World's own are above; her log is
             # rebuilt by the replay as the World's is, and the checkpoint keeps it
             "hulls": self._hull_blocks(),
+            # the log of each other hull with no block (package 138, its third pass: a ship
+            # followed with no station aboard), for a load to check her replay's by
+            **({"hull_logs": logs} if (logs := self._hull_logs()) else {}),
             # the followed hull's far body kept at her truth (package 60, the design's §9.2):
             # a save without it is from before, and one of those played aboard another ship
             # than the first parts from its game as played when it is loaded here (the
             # loader says so, `replay.followed_body_words`)
             "followed_body": FOLLOWED_BODY,
+            # each station's reply kept with its place, which a replay gives it at (package
+            # 138: `harness.placed`); a save without it is from before, or of a game whose
+            # first part was, and a replay of it is by its stations' acts where it may be
+            **({"replies_placed": 1} if self.__dict__.get("replies_placed") else {}),
+            # the log at the save's tick, which a load checks its replay against, and the
+            # system the game was played on (package 138: a long day's last hours can sail
+            # otherwise on another system, and the loader says so where a replay parts)
+            **log_checks(self.log, self.clock.tick),
+            "system": system_stamp(),
         }
 
     def _agents_seated_on(self, hull_id: str) -> list[Any]:
@@ -2875,18 +3101,17 @@ class World:
 
         out = []
         for hull, h in harnesses_of(self):
+            if self.fault is not None and int(h.agent.stationed_tick or 0) > self.fault.kept:
+                continue  # seated within the second that is out of the record
             seated = getattr(h, "seated_on", None) or str(getattr(hull, "id", "") or "")
             if seated == str(hull_id):
                 out.append(h)
         return out
 
     def _hull_blocks(self) -> list[dict[str, Any]]:
-        own = self.__dict__.get("_own")
         out: list[dict[str, Any]] = []
-        for hid, hull in list((self.__dict__.get("hulls") or {}).items()):
-            if hull is own:
-                continue
-            agents = self._agents_seated_on(str(hid))
+        for hid, hull in _other_hulls(self):
+            agents = self._agents_seated_on(hid)
             journals = hull.__dict__.get("agent_journals") or {}
             if not agents and not journals:
                 continue
@@ -2894,13 +3119,34 @@ class World:
             stations = hull.__dict__.get("stations")
             out.append(
                 {
-                    "id": str(hid),
+                    "id": hid,
+                    # her name, for the loader to name her by where a replay does not make
+                    # her (package 138, its third pass)
+                    **({"name": n} if (n := _hull_ship_name(hull)) else {}),
                     "agents": [agent.save() for agent in agents],
                     "agent_journals": {name: j.save() for name, j in journals.items()},
                     "standing_orders": standing.book.save() if standing is not None else {},
                     "stations": stations.to_dict() if stations is not None else {},
+                    # package 138, as the World's
+                    **log_checks(hull.log, self.clock.tick),
                 }
             )
+        return out
+
+    def _hull_logs(self) -> list[dict[str, Any]]:
+        """The log checks of each hull the World holds apart from the game's first that
+        `_hull_blocks` writes no block for (package 138, its third pass)."""
+        out: list[dict[str, Any]] = []
+        for hid, hull in _other_hulls(self):
+            if self._agents_seated_on(hid):
+                continue
+            if hull.__dict__.get("agent_journals"):
+                continue
+            log = getattr(hull, "log", None)
+            if log is None:
+                continue  # an empty log too: her replay's lines are checked against none
+            named = {"name": n} if (n := _hull_ship_name(hull)) else {}
+            out.append({"id": hid, **named, **log_checks(log, self.clock.tick)})
         return out
 
     def _director_block(self) -> dict[str, Any]:

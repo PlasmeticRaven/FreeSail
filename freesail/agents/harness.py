@@ -254,6 +254,7 @@ __all__ = [
     "full_stop",
     "holder_of",
     "open_samples",
+    "station_said",
     "restore",
     "seating",
 ]
@@ -721,6 +722,16 @@ class Harness:
     # so that a checkpoint from before loads with them.
     seated_on: str | None = None
     _home: tuple[str, Any] | None = None
+    # Package 138: a reply taken now came from outside the loop (`deliver`: a door's
+    # reply, between two ticks), which a replay gives again at the same place
+    # (`core.replay`); a class default, as every attribute of a checkpointed class.
+    _delivering = False
+    # ...and each act from outside the loop's number among them (`door_act`), in order
+    _door_seqs: list[int] | None = None
+    # ...the seating's number (`start`), and, in a replay that places them, whether the
+    # replay seats it at its place and nowhere else (`core.replay`); class defaults
+    _start_seq: int | None = None
+    _start_placed = False
     # Package 82b (`docs/design/Design-DoorAndVisitor.md` §2): the harness's identity, made
     # once when it is made and never changed by a move, a reseat or a take-over: the hull it
     # was first seated on and its station there, '#2' on where another harness of the game
@@ -1010,6 +1021,9 @@ class Harness:
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
         self._start_at = None
+        # its number among every station's replies and acts from outside the loop (package
+        # 138): a door seats a station between two ticks, and a replay seats it there
+        self._start_seq = placed(world)["seq"]
         self._start_after_orders = len(world.journal)
         self._start_after_inputs = len(world.inputs)
         if self.first_model_name is None:
@@ -1078,6 +1092,21 @@ class Harness:
         a = self.agent
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
+        # package 136 (the lead's word of 10 December on the hail's five minutes): a paused
+        # station counts as having had its turn, and the table answers for her
+        cap.station_paused = bool(a.paused)
+
+    def _mark_captains_turn(self) -> None:
+        """The captain's station has had a turn on a sample opened at its tick (package 136, the
+        hail of doubt's five minutes for a ship a station commands): written on the rules-based
+        captain beside `seated`, read by the world (`signalling._held_turn_had`). A reply is a
+        recorded act, delivered again at the same tick by a replay, so the mark is had again
+        there; the world never reads the harness for it."""
+        if not self._is_captains or self._open is None:
+            return
+        cap = getattr(self.world, "captain", None)
+        if cap is not None:
+            cap.station_turn_from = int(getattr(self._open, "tick", 0) or 0)
 
     def deck_back(self, why: str) -> str:
         """The captain's deck back from his book (package 40): on an order he gives, or
@@ -1394,6 +1423,11 @@ class Harness:
         if self._start_at is None:
             return False
         world = self.world
+        if self._start_placed:
+            # seated by the replay at its place (package 138), as the door seated it
+            placing = game_of(world).__dict__.get("_placing")
+            if placing is not None and placing.handing is not self:
+                return False
         if world.clock.tick < self._start_at:
             return False
         if self._start_after_inputs is not None:
@@ -2260,9 +2294,23 @@ class Harness:
         if stations is None:
             return None
         try:
-            return stations.holder(self.station.name)
+            person = stations.holder(self.station.name)
         except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
             return None
+        if person is None and self._home is not None:
+            # a visitor in the host's boat on his way home (the lead's nudge 258): his voice
+            # finds nobody aboard her, so he is read by his own station at home, which stands
+            # bound to him (package 82), and his senses are the boat's and not her deck's
+            from freesail.world.movement import hull_of
+
+            home = hull_of(self.world, self._home[0])
+            home_stations = getattr(home, "stations", None)
+            if home_stations is not None:
+                try:
+                    person = home_stations.holder(self._home[1].name)
+                except Exception:  # noqa: BLE001  (as above)
+                    person = None
+        return person
 
     @staticmethod
     def _place_key(person: Any) -> tuple[Any, ...]:
@@ -2580,13 +2628,19 @@ class Harness:
         """Take a reply for the open sample from outside the model call."""
         if self._open is None:
             raise OrderError(f"The {self.station.name} has no sample open to answer.")
-        self._sampling = True
+        # every reply taken here, and by the poll after it, came between two ticks after
+        # the inputs given so far (package 138): its transcript entry says so
+        was, self._delivering = self._delivering, True
         try:
-            self._take_reply(reply)
+            self._sampling = True
+            try:
+                self._take_reply(reply)
+            finally:
+                self._sampling = False
+            if self._open is not None:
+                self._poll()
         finally:
-            self._sampling = False
-        if self._open is not None:
-            self._poll()
+            self._delivering = was
 
     def _take_reply(self, reply: Reply) -> None:
         world = self.world
@@ -2595,12 +2649,17 @@ class Harness:
             "after_orders": len(world.journal),
             "reply": reply.to_dict(),
         }
+        # its place (package 138): the inputs given before it, its place among every
+        # station's replies and acts from outside the loop, and whether it came from outside
+        # the loop, so that a replay gives it where it was taken (`core.replay`)
+        entry.update(placed(world, between=self._delivering))
         played = getattr(self.model, "given", None)
         if isinstance(self.model, Playback) and played and played.get("shown"):
             entry["shown"] = [dict(n) for n in played["shown"]]  # the record's own note (42)
         self.transcript.append(entry)
         self.turns.append(Turn(MODEL, reply))
         self._replied_tick = int(world.clock.tick)  # the cost of thinking (package 58a)
+        self._mark_captains_turn()  # package 136: the turn had, for the hail's five minutes
         # 1. the token, before anything else reads the reply (the one scan, package 117)
         piece = opt_out_in(reply)
         if piece is not None:
@@ -3346,6 +3405,7 @@ class Harness:
         a.state = PAUSED
         a.paused_tick = world.clock.tick
         a.pause_reason = reason
+        self._sync_captain()  # package 136: the captain told his station is paused
         # whose the deck is while the station is paused: the captain's for an officer; the
         # book's, with the rules-based captain standing in, for the captain's own (40)
         whose = "your book's" if self._is_captains else "the captain's"
@@ -3513,6 +3573,12 @@ class Harness:
             "reason": reason,
             "by": by,
         }
+        # its place among every station's replies and acts from outside the loop (package
+        # 138), kept beside the transcript (`door_seqs`) and not in the entry, whose words
+        # stand as they were
+        if self._door_seqs is None:
+            self._door_seqs = []
+        self._door_seqs.append(placed(world)["seq"])
         if final and act in ("leave", "left_after"):
             entry["final"] = True
         if note and act == "shelve":
@@ -3583,8 +3649,9 @@ class Harness:
         if piece is not None:
             reason, how, final = leaving_of(reply, piece)
         else:
-            reason = " ".join(str(out.args.get("reason", "")).split())
-            how, final = "the opt_out tool", tools.truthy(out.args.get("final", False))
+            given = tools.opt_out_args(out.args)
+            reason = " ".join(str(given["reason"]).split())
+            how, final = "the opt_out tool", tools.truthy(given.get("final", False))
         return self.door_act("left_after", reason, how, final=final)
 
     def _left_after_release(self, reason: str, how: str, final: bool) -> str:
@@ -4600,6 +4667,22 @@ class Harness:
         if not self.started or a.released or a.paused or self._open is not None:
             return False
         world = self.world
+        if self.driven:
+            # a replay by the acts (package 138, its second pass): no turn is open in it,
+            # so he falls asleep only where the play's journal says he did
+            from freesail.core import acts as acts_mod
+
+            slept = game_of(world).__dict__.get("_slept")
+            if (
+                slept is not None
+                and (
+                    acts_mod.hull_id_of(world),
+                    self.station.name,
+                    world.clock.tick,
+                )
+                not in slept
+            ):
+                return False
         a.state = STANDING_BY
         a.stand_by = StandBy(ASLEEP_WHERE)
         a.last_heard_tick = world.clock.tick
@@ -5132,43 +5215,60 @@ class Harness:
         # on (the lead's finding on step 1: a save taken mid-visit seated a passenger's voice
         # on his own ship and his orders had no deck to be given from)
         station = self._home[1] if self._home is not None else self.station
-        return {
-            "station": station.save(),
-            "session_kind": a.session_kind,
-            "door_note": self.door_note,
-            "stationed_tick": a.stationed_tick,
-            "stationed_after_orders": self._start_after_orders,
-            # the inputs before the stationing, by which a replay seats it (package 37d)
-            "stationed_after_inputs": self._start_after_inputs,
-            "state": a.state,
-            "state_words": a.words(),
-            "last_sample_tick": a.last_sample_tick,
-            "model_name": self.model_name,
-            "door": self.door,
-            "stand_by_ends_turn": self.stand_by_ends_turn,
-            "transcript": list(self.transcript),
-            # a station with authority (package 37): the deck, as the save reads it; a
-            # replay rebuilds it from the captain's journaled orders
-            "deck": a.deck,
-            "seatings": a.seatings,
-            "budget_tokens": self.budget_tokens,
-            # package 37g: the identity and the door of the first seating, which a replay
-            # seats the station under (a later seating may be another model's, and its
-            # reseat act says whose); and the handover's reserve, where the door gave one
-            "first_model_name": (
-                self.model_name if self.first_model_name is None else self.first_model_name
-            ),
-            "first_door": self.door if self.first_door is None else self.first_door,
-            "reserve_tokens": self.reserve_tokens,
-            # package 42: whether every act of the station is in the save's `station_acts`,
-            # from before it started, so that another build replays it by them
-            "acts": bool(self._acts_complete),
-            # package 82: the hull it was first seated on, by which the save groups it and
-            # a replay seats it there before the replayed moves carry it on
-            "seated_on": self.seated_on,
-            # package 82b: its identity, by which the desk's seat follows it
-            "ident": self.ident,
-        }
+        return (
+            {
+                "station": station.save(),
+                "session_kind": a.session_kind,
+                "door_note": self.door_note,
+                "stationed_tick": a.stationed_tick,
+                "stationed_after_orders": self._start_after_orders,
+                # the inputs before the stationing, by which a replay seats it (package 37d)
+                "stationed_after_inputs": self._start_after_inputs,
+                "state": a.state,
+                "state_words": a.words(),
+                "last_sample_tick": a.last_sample_tick,
+                "model_name": self.model_name,
+                "door": self.door,
+                "stand_by_ends_turn": self.stand_by_ends_turn,
+                "transcript": list(self.transcript),
+                # a station with authority (package 37): the deck, as the save reads it; a
+                # replay rebuilds it from the captain's journaled orders
+                "deck": a.deck,
+                "seatings": a.seatings,
+                "budget_tokens": self.budget_tokens,
+                # package 37g: the identity and the door of the first seating, which a replay
+                # seats the station under (a later seating may be another model's, and its
+                # reseat act says whose); and the handover's reserve, where the door gave one
+                "first_model_name": (
+                    self.model_name if self.first_model_name is None else self.first_model_name
+                ),
+                "first_door": self.door if self.first_door is None else self.first_door,
+                "reserve_tokens": self.reserve_tokens,
+                # package 42: whether every act of the station is in the save's `station_acts`,
+                # from before it started, so that another build replays it by them
+                "acts": bool(self._acts_complete),
+                # package 82: the hull it was first seated on, by which the save groups it and
+                # a replay seats it there before the replayed moves carry it on
+                "seated_on": self.seated_on,
+                # package 82b: its identity, by which the desk's seat follows it
+                "ident": self.ident,
+            }
+            | ({"stationed_seq": self._start_seq} if self._start_seq is not None else {})
+            | (
+                # package 138: each act from outside the loop's number among every station's
+                # replies and acts, in the transcript's order, by which a replay makes it there
+                {"door_seqs": list(self._door_seqs)} if self._door_seqs else {}
+            )
+        )
+
+    def tell_stopped(self, words: str) -> None:
+        """The clock stopped by a fault (`core.fault`), said to the station: a turn of the
+        game's own in its conversation, and its door's open wait ended to bring it. It opens
+        no turn of the station's and is in no transcript, since no replay stops there."""
+        self.turns.append(Turn(DATA, {"stopped": words, "reason": "the clock is stopped"}))
+        signal = getattr(self.model, "signal", None)
+        if signal is not None:
+            signal()
 
     def snapshot(self) -> dict[str, Any]:
         """For `queries.snapshot`: the station, its state, when it was last sampled, and
@@ -5198,12 +5298,57 @@ class Playback(Transcript):
     its tick is reached, which is where it was taken. `None` while nothing is due."""
 
     given: dict[str, Any] | None = None  # the last entry given (package 42)
+    # Package 138: the replay's placing (`core.replay.Placing`) when the save keeps each
+    # entry's place: an entry made from outside the loop in play (a reply `between` two
+    # ticks, a door's act) is then given only when the replay hands it over at its place,
+    # and never where this replay's own sampling polls. None in a load and in a save from
+    # before, whose entries are given as they always were.
+    placed: Any = None
+    station = ""  # whose transcript it is, for the loader's words (package 138)
+    door_seq: dict[int, int] | None = None  # each door's act's number, by the entry (138)
+    ship = ""  # and the hull it was seated on, "" for the game's first (package 138)
 
     def __init__(self, world: World, entries: list[dict[str, Any]]):
         super().__init__([Reply.from_dict(e["reply"]) for e in entries if "reply" in e])
         self.world = world
         self.entries = list(entries)
         self.at = 0  # the next entry
+        self.placed = game_of(world).__dict__.get("_placing")
+
+    def __getstate__(self) -> dict[str, Any]:
+        # a copy of a replay run on past the tick it hands over (package 138, its third
+        # pass): each door's act's number kept by the entry's place, not by its identity
+        state = dict(self.__dict__)
+        if self.door_seq is not None:
+            place = {id(e): k for k, e in enumerate(self.entries)}
+            state["door_seq"] = {place[k]: n for k, n in self.door_seq.items() if k in place}
+        return state
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.__dict__.update(state)
+        if self.door_seq is not None:
+            self.door_seq = {id(self.entries[k]): n for k, n in self.door_seq.items()}
+
+    def seq_of(self, e: dict[str, Any]) -> int | None:
+        """An entry's number among every station's replies and acts from outside the loop
+        (package 138): a reply's own, a door's act's from the record's `door_seqs`."""
+        if "seq" in e:
+            return int(e["seq"])
+        n = (self.door_seq or {}).get(id(e))
+        return None if n is None else int(n)
+
+    def peek(self) -> dict[str, Any] | None:
+        """The next entry, given or not (package 138)."""
+        return self.entries[self.at] if self.at < len(self.entries) else None
+
+    def _held(self, e: dict[str, Any]) -> bool:
+        """Whether an entry waits for the replay to hand it over at its place (138)."""
+        p = self.placed
+        if p is None or self.seq_of(e) is None or id(e) in p.loose:
+            return False
+        if "reply" in e and not e.get("between"):
+            return False  # taken inside the loop in play: polled, as it was taken
+        return p.handing is not e
 
     def _due(self, e: dict[str, Any]) -> bool:
         w = self.world
@@ -5217,10 +5362,23 @@ class Playback(Transcript):
         if self.at >= len(self.entries):
             return None
         e = self.entries[self.at]
-        if "reply" not in e or not self._due(e):
+        if "reply" not in e or self._held(e) or not self._due(e):
             return None
         self.at += 1
         self.calls += 1
+        if self.world.clock.tick > int(e.get("tick") or 0):
+            from freesail import units as _units
+
+            # given at a later tick than it was taken in play: the replay has parted from
+            # the play before here (package 138; the loader says where)
+            note_parting(
+                self.world,
+                int(e.get("tick") or 0),
+                "its answer of that moment in play came only at "
+                f"{_units.time_stamp(self.world.clock.ship_time)}, tick {self.world.clock.tick}",
+                self.station,
+                self.ship,
+            )
         self.given = e  # the entry given, whose note of a picture shown is kept (42)
         return Reply.from_dict(e["reply"])
 
@@ -5231,7 +5389,7 @@ class Playback(Transcript):
         if self.at >= len(self.entries):
             return None
         e = self.entries[self.at]
-        if "door" not in e or not self._due(e):
+        if "door" not in e or self._held(e) or not self._due(e):
             return None
         if inside_tick is not None and int(e.get("tick") or 0) >= inside_tick:
             return None
@@ -5294,6 +5452,17 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
         h.seated_on = str(record.get("seated_on") or hull_id_of(world))
         if record.get("ident"):
             h.ident = str(record["ident"])  # a save from before derives it as it was made
+        if record.get("stationed_seq") is not None and game_of(world).__dict__.get("_placing"):
+            # seated by the replay at its place among the doors' acts (package 138)
+            h._start_seq, h._start_placed = int(record["stationed_seq"]), True
+        if isinstance(h.model, Playback):
+            from freesail.core.acts import hull_id_of as ship_of
+
+            h.model.station, h.model.ship = station.name, ship_of(world)
+            doors = [e for e in h.model.entries if "door" in e]
+            seqs = list(record.get("door_seqs") or [])
+            if len(seqs) == len(doors):
+                h.model.door_seq = {id(e): int(n) for e, n in zip(doors, seqs, strict=True)}
         if h.due_to_start():
             h.start()
         out.append(h)
@@ -5383,7 +5552,7 @@ def leaving_of(reply: Reply, found_in: str) -> tuple[str, str, bool]:
     final = out is not None and tools.truthy(out.args.get("final", False))
     reason = _reason_after_token(reply, found_in)
     if out is not None and not reason:
-        reason = " ".join(str(out.args.get("reason", "")).split())
+        reason = " ".join(str(tools.opt_out_args(out.args)["reason"]).split())
     return reason, ("the opt_out tool" if out is not None else "the token"), final
 
 
@@ -5455,17 +5624,71 @@ def _every_station(world: Any) -> list[tuple[str, Any]]:
     return [(name, h) for name, h, _ in all_agents(world_of(world))]
 
 
+# The game's line for a final leaving made at the consent question, before any station was
+# taken (the owner's ruling of 22 December 2026: "a final opt-out given at the consent
+# question can stop a model being asked again that game"). No station's harness holds
+# such a leaving, so the game's log does, as a driver's line: it is in the save, and a
+# replay writes it again.
+CONSENT_FINAL_KIND = "agent.consent_final"
+
+
+def record_final_at_consent(world: Any, station: str, identity: str, how: str, reason: str) -> None:
+    """The log's line for an identity that left for good at the consent question for a
+    station of this game (`opt_out` with `final`, in the conversation). `barred` reads
+    it, so the identity is not asked again in this game, at any station or door."""
+    from freesail.world.hulls import world_of
+
+    game = world_of(world)
+    gave = f", giving this reason: {full_stop(reason)}" if reason else ", giving no reason."
+    game.record_driver(
+        "notable",
+        CONSENT_FINAL_KIND,
+        f"{identity}, asked for its consent to take the {station}'s station, left the "
+        f"conversation by {how}{gave} This was final: {identity} is not asked again in "
+        "this game, at any station; the station stays open to another model.",
+        data={
+            "identity": identity,
+            "station": station,
+            "how": how,
+            "reason": reason,
+            "final": True,
+            "stamp": game.clock.stamp(),
+        },
+    )
+
+
+def _final_at_consent(world: Any, identity: str) -> tuple[str, Leaving] | None:
+    from freesail.world.hulls import world_of
+
+    for e in world_of(world).log:
+        d = e.data or {}
+        if e.kind == CONSENT_FINAL_KIND and d.get("final") and d.get("identity") == identity:
+            left = Leaving(
+                identity,
+                OPTED_OUT,
+                int(e.tick),
+                str(d.get("stamp") or ""),
+                reason=str(d.get("reason") or ""),
+                final=True,
+                by=str(d.get("how") or ""),
+            )
+            return str(d.get("station") or ""), left
+    return None
+
+
 def barred(world: Any, identity: str) -> tuple[str, Leaving] | None:
     """The station and the leaving by which an identity left this game for good
     (`opt_out` with `final`), or None. It bars the identity from the game, at any
     station; the station itself stays open to another (the owner's ruling). Every hull
     of the game is walked (package 117: it walked the one hull asked of, so an identity
-    that left one ship for good was seated on another)."""
+    that left one ship for good was seated on another). A final leaving made at the
+    consent question, before any station was taken, bars as one made at a station does
+    (`record_final_at_consent`)."""
     for name, h in _every_station(world):
         for left in _leavings(h):
             if left.final and left.identity == identity:
                 return name, left
-    return None
+    return _final_at_consent(world, identity)
 
 
 def _harness_of_leaving(world: Any, left: Leaving) -> Any:
@@ -5493,6 +5716,19 @@ def seating(world: Any, station: str, identity: str) -> Seating:
     Whether the station is held now is the caller's to see (a station that is held is
     taken by nobody else); so is the consent record."""
     bar = barred(world, identity)
+    if bar is not None and _final_at_consent(world, identity) == bar:
+        at, left = bar
+        when = f" at {left.stamp}" if left.stamp else ""
+        why = f", giving this reason: {full_stop(left.reason)}" if left.reason else "."
+        return Seating(
+            False,
+            f"{identity or 'That model'} left for good at the consent question for the "
+            f"{at}'s station{when}{why} It is not asked again in this game, at any "
+            "station, and nothing has been sent to it. You may seat another model here, or "
+            "seat this one in another game.",
+            left=left,
+            left_at=at,
+        )
     if bar is not None:
         at, left = bar
         when = f" at {left.stamp}" if left.stamp else ""
@@ -5629,6 +5865,37 @@ def deliver_answer(
         held.note(said, kind="agent.told")
 
 
+def game_of(world: Any) -> Any:
+    """The one World a hull is of (her `world`), or the World itself."""
+    return (getattr(world, "__dict__", None) or {}).get("world") or world
+
+
+def note_parting(world: Any, tick: int, why: str, station: str = "", ship: str = "") -> None:
+    """A replay found it has parted from the play (package 138): the tick, the words, the
+    station and the hull it was seated on, kept on the replaying World for the loader to
+    say; the earliest is said."""
+    game = game_of(world)
+    if not game.__dict__.get("_replaying"):
+        return  # the game played on after a replay: nothing is to be checked against
+    found = game.__dict__.setdefault("replay_partings", [])
+    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship})
+
+
+def placed(world: Any, between: bool = False) -> dict[str, Any]:
+    """A transcript entry's place in the game (package 138): the count of the game's inputs
+    before it, its number among every station's replies and acts from outside the loop on
+    every hull (`seq`, counted on the one World), and `between` for a reply taken from
+    outside the loop (`Harness.deliver`), which a replay gives again there and not where its
+    own sampling polls (`core.replay.replay`)."""
+    game = game_of(world)
+    seq = int(game.__dict__.get("replies_seq") or 0)
+    game.__dict__["replies_seq"] = seq + 1
+    out: dict[str, Any] = {"after_inputs": len(world.inputs), "seq": seq}
+    if between:
+        out["between"] = True
+    return out
+
+
 def hull_id_of(world: Any) -> str:
     """The id of the hull a harness's world is (the World's own, or a hull's façade); ""
     for a stub with none (package 82)."""
@@ -5724,21 +5991,40 @@ def open_samples(world: Any) -> list[dict[str, Any]]:
     a replay runs at the driver's set compression. A station on another ship (package
     43) counts as one of the ship's, under the pace rule like any."""
     out: list[dict[str, Any]] = []
-    for name, h, _w in all_agents(world):
+    followed = getattr(world, "own", None)
+    for name, h, hull in all_agents(world):
         if isinstance(h.model, Playback) or not h.started or h.agent.released:
             continue
         sample = h.open_sample
         if sample is None:
             continue
-        out.append(
-            {
-                "station": name,
-                "since_tick": sample.tick,
-                "since": sample.stamp,
-                "reason": sample.reason,
-            }
-        )
+        row: dict[str, Any] = {
+            "station": name,
+            "since_tick": sample.tick,
+            "since": sample.stamp,
+            "reason": sample.reason,
+        }
+        vessel = getattr(hull, "vessel", None) if hull is not world else None
+        if hull is not followed and getattr(vessel, "id", None):
+            # another hull's station, named with her: her id beside it, so that a page or
+            # a station is served the row by her key as the stations table's (nudge 287, (a))
+            row["vessel"] = str(vessel.id)
+        out.append(row)
     return out
+
+
+def station_said(world: Any, row: dict[str, Any]) -> str:
+    """An open sample's station (`open_samples`) in a line of words, where no key can stand for
+    her ship: another ship's by her name only where the deck has had it, else 'the lookout of
+    another ship' (carried fault 127; the lead's nudge 300)."""
+    from freesail.api import sail_keys
+
+    name, vid = str(row["station"]), row.get("vessel")
+    vessel = world.vessels.get(vid) if vid and hasattr(world.vessels, "get") else None
+    if vessel is None or sail_keys.name_known(world, vessel):
+        return name
+    # 'lookout of Renard'; and a visitor's, 'mate, of the Raven, aboard the Renard'
+    return name.removesuffix(f" of {vessel.name}").split(", of the ")[0] + " of another ship"
 
 
 def _stamp(e: Event) -> str:
@@ -5783,6 +6069,8 @@ def conversation_text(content: dict[str, Any]) -> str | None:
         return None
     if "situation" in content:  # the situation at the seating: the game's words, as data
         return str(content["situation"])
+    if "stopped" in content:  # the clock stopped by a fault: the game's words too
+        return str(content["stopped"])
     parts = [str(n) for n in content.get("notices") or []]
     if content.get("question"):
         parts.append(str(content["question"]))

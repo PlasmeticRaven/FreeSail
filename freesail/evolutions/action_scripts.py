@@ -116,6 +116,11 @@ class ClearForActionScript(_QuartersScript):
         return None
 
     def phase_s(self, name: str) -> float:
+        if name == "boats" and _boats_all_astern(self.ship):
+            # her boats tow astern on their painters already: none is griped on the booms, so
+            # the boats' share takes no time (package 90, A4 with the tartane's file: the lead's
+            # nudge 44, point 3; old: the share given whatever the boats' place)
+            return 0.0
         if name in self.SHARES:
             return self.timing_value(f"{name}_s", self.SHARES[name] * clear_seconds(self.ship))
         return super().phase_s(name)
@@ -206,6 +211,17 @@ def _boats_cleared_words(ship: Ship, hoisted: str = "") -> str:
         return "The ship is clear."
     head = "; ".join(said)
     return f"{head[:1].upper()}{head[1:]}; the ship is clear."
+
+
+def _boats_all_astern(ship: Ship) -> bool:
+    """Whether every boat she has, none lost, tows astern now (a boat's `towed`, her place at run
+    time, the owner's B-1) and none is on the booms: then clearing for action has no boat to
+    secure. A ship with a boat on the booms, or with none, clears as she always did."""
+    boats = list(getattr(getattr(ship, "spec", None), "boats", None) or [])
+    lost = _lost_boat(ship) if boats else None
+    if lost is not None:
+        boats = [b for b in boats if b.id != lost.id]
+    return bool(boats) and all(getattr(b, "towed", False) for b in boats)
 
 
 def _names(boats: list[Any]) -> str:
@@ -402,6 +418,15 @@ class MakeSignalScript(PhasedScript):
         return {"words": str(self.params.get("words") or "the signal")}
 
 
+class AnswerPrivateScript(MakeSignalScript):
+    """The reply to the private signal (package 136; `data/evolutions/answer_private_signal.yaml`):
+    made as any signal is, a minute a hoist, but holding nothing of the ship, not even the ship
+    herself, so that it never waits behind a manoeuvre or another hoist, and wanting no hands of
+    the watch bill (its crew line is none): it goes up at once, whatever work the watch is at."""
+
+    holds_subject = False
+
+
 class HeaveMarkScript(PhasedScript):
     """Heave a cask overboard for a mark (practice and resupply, between packages 72 and
     73; `data/evolutions/heave_mark.yaml`): two hands at the quarter, an empty cask with a
@@ -451,5 +476,6 @@ ACTION_SCRIPTS: dict[str, type[PhasedScript]] = {
     "cast_loose_guns": CastLooseScript,
     "secure_guns": SecureGunsScript,
     "make_signal": MakeSignalScript,
+    "answer_private_signal": AnswerPrivateScript,
     "heave_mark": HeaveMarkScript,
 }

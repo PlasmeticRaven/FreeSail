@@ -43,7 +43,9 @@ def _probe(tmp_path, towed: bool = True) -> str:
     doc = tartane_probe_doc()
     if towed:
         doc["boats"][0]["towed"] = True
-    return str(write_ship(doc, tmp_path, "tartane-towed" if towed else "tartane"))
+    # written under a stem of its own: a probe named `tartane` binds the tartane's committed
+    # people file by its stem (`data/people/tartane.yaml`, package 90), and the probe is as filed
+    return str(write_ship(doc, tmp_path, "tartane-towed" if towed else "tartane-on-deck"))
 
 
 def _phases(w, until_home: int = 7200) -> list[tuple[int, str]]:
@@ -61,11 +63,19 @@ def _phases(w, until_home: int = 7200) -> list[tuple[int, str]]:
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
 def test_no_committed_file_tows_a_boat_so_no_ship_is_given_her_drag(path):
-    """The guard: a ship whose file tows no boat is never given `boat_in_tow`, at home or with
-    her boat away or lost, so nothing of the eighteen files moves by the tow's drag."""
+    """The guard: no committed file starts with her boat in tow (the owner's B-1: every ship's
+    boat starts aboard, the tartane's two files dropping `towed`), so none is given `boat_in_tow`,
+    at home or with her boat away or lost, and nothing of the files moves by the tow's drag.
+    Moved, old beside new: on the tartane's branch her two files towed their one boat on the
+    16-ft yawl's file and were given its drag at home
+    (`test_a_committed_file_is_given_her_boats_drag_only_where_it_tows_her`)."""
     ship = load_ship(path)
-    ship.extra = {}
-    for state in (BoatState(), BoatState(away=True, boat_id="boat"), BoatState(lost="stove")):
+    assert not any(b.towed for b in ship.spec.boats)
+    # her boat away or lost by her id, as the away state names her (old: the lost state named no
+    # boat, which no towing file could tell from her at home)
+    away, lost = BoatState(away=True, boat_id="boat"), BoatState(lost="stove", boat_id="boat")
+    for state in (BoatState(), away, lost):
+        ship.extra = {}
         B.keep_in_tow(ship, state)
         assert "boat_in_tow" not in ship.extra
 
@@ -334,14 +344,15 @@ def test_the_boats_evolutions_marks_are_glossed_in_the_words_the_game_fills_them
 # ---------------------------------------------------------------------------
 
 
-def test_a_boat_towed_faster_than_her_hull_speed_is_said_to_sheer_and_ship_water(tmp_path):
+def test_a_boat_towed_faster_than_her_hull_speed_is_said_to_sheer_about(tmp_path):
     """Nudge 60, item 8: an hour running at up to 11.75 kn, the yawl's hull speed 5.4, and no
     word; still "towing astern on her painter". Her drag past her hull speed is the wave term
     carried on beyond its ground (`physics.integrate.TOW_WAKE_FACTOR`'s note), not changed; the
     words say what a boat so towed does, once as she passes it (`boats.TOWED_TOO_FAST`), and the
     reading with them. Measured, seed 7, the probe running in 45 kn under her mainsail: said at
     6 s, once in the hour (her way at most 11.28 kn); the probe as filed, her boat on deck,
-    never."""
+    never. The words say she sheers about and not that she ships water: she takes none and never
+    swamps for it (fault 81's words, the trunk's note at b37b133a)."""
     sc = Scenario(
         wind_from_deg=0.0,
         wind_speed_kn=45.0,
@@ -359,11 +370,11 @@ def test_a_boat_towed_faster_than_her_hull_speed_is_said_to_sheer_and_ship_water
         said[towed] = [e for e in w.log.all()[n0:] if e.kind == "boat.towed_too_fast"]
         if towed:
             assert w.readings.words("boat") == (
-                "the boat towing astern on her painter, sheering about and shipping water"
+                "the boat towing astern on her painter, sheering about"
             )
     assert [e.text for e in said[True]] == [
-        "The boat towing too fast for her, sheering about astern on her painter and shipping "
-        "water; shorten sail to ease her."
+        "The boat towing too fast for her, sheering about astern on her painter; shorten sail to "
+        "ease her."
     ]
     hull = load_ship("data/ships/boat-yawl-16.yaml").hull
     assert said[True][0].data["knots"] > said[True][0].data["hull_speed_kn"]
@@ -639,9 +650,14 @@ def test_her_towed_boat_is_served_with_her_length_and_whether_she_is_in_tow_now(
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
 def test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting(path):
-    """The guard of the lead's nudge 88: no committed file tows a boat or has a whole lateen, so
-    none is served a boat in tow on her graph or her snapshot, nor `shifting` on a sail (the
-    proof byte for byte, at rest and through a tack, a wear and a box off, is the report's).
+    """The guard of the lead's nudge 88: no committed file starts with her boat in tow, so none is
+    served a boat in tow on her graph or her snapshot; and none is served `shifting` on a sail at
+    rest, the tartane's whole lateens set among them (the proof byte for byte, at rest and through
+    a tack, a wear and a box off, is the report's).
+
+    Moved, old beside new (the owner's B-1 of 2026-12-05: every ship starts with her boat aboard,
+    the tartane's two files dropping `towed`): old, on the tartane's branch, her two files towed
+    and were served her boat in tow (`SERVED_IN_TOW`, both ways); new, hers aboard as every ship's.
 
     Moved, old beside new (the owner's T-h of 2026-12-05; Design-Package90-Boat.md §2.5, item 1:
     every ship's boat served, and her place): old, none was served `boats` at all; new, every
@@ -726,19 +742,27 @@ def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_wor
 TOWED_BY = {
     "bilander": ("long_boat", "boat-launch-25", 6.7),
     "brig": ("launch", "boat-launch-25", 6.7),
+    "coastguard-tartane": ("boat", "boat-yawl-16", 5.4),  # her own yawl's file (package 90)
     "corvette-20": ("launch", "boat-launch-25", 6.7),
     "cutter": ("boat", "boat-yawl-16", 5.4),
     "frigate-36": ("launch", "boat-launch-31", 7.5),
     "hermaphrodite-brig": ("long_boat", "boat-launch-25", 6.7),
     "lugger": ("boat", "boat-yawl-16", 5.4),
     "merchant-brig": ("long_boat", "boat-launch-25", 6.7),
+    # package 90, the xebec's builder: her trader's yawl on its own file, as the tartane's
+    "merchant-xebec": ("boat", "boat-yawl-16", 5.4),
+    "polacre": ("long_boat", "boat-launch-25", 6.7),  # her 19-ft launch (package 90)
+    "polacre-of-war": ("long_boat", "boat-launch-25", 6.7),  # her 24-ft launch (package 90)
     "privateer-schooner": ("long_boat", "boat-launch-25", 6.7),
     "razee-44": ("launch", "boat-launch-31", 7.5),
     "seventy-four": ("launch", "boat-launch-31", 7.5),
     "sixty-four": ("launch", "boat-launch-31", 7.5),
     "smack": ("boat", "boat-yawl-16", 5.4),
+    "tartane": ("boat", "boat-yawl-16", 5.4),  # her own yawl's file (package 90)
     "three-decker": ("launch", "boat-launch-31", 7.5),
     "topsail-schooner": ("long_boat", "boat-launch-25", 6.7),
+    # package 90, the xebec's builder: the King's and the privateer's launch on its own file
+    "xebec": ("launch", "boat-launch-25", 6.7),
 }
 
 
@@ -750,7 +774,10 @@ def test_every_ship_starts_with_her_boat_aboard_and_is_towed_by_her_own_hull_or_
     25-ft launch's file). B-4: she is hoisted out and towed with up to that hull's hull speed,
     the speed past which `_towed_too_fast` says she sheers: 6.7 knots for the brig's launch, 7.5
     for the frigate's, 5.4 for the cutter's and the lugger's yawl (and her two files' boat, on
-    the same yawl's file)."""
+    the same yawl's file). The polacre's two (package 90, her builder): her 19-ft and 24-ft
+    launches on the 25-ft launch's file, 6.7 knots (old: no row of hers). The xebec's (package 90,
+    her builder): her launch on the 25-ft launch's own file, 6.7 knots, and her trader's yawl on
+    the yawl's, 5.4 (old: no rows)."""
     ship = load_ship(path)
     boat = B.errands_boat(ship)
     if path.stem not in TOWED_BY:
@@ -835,8 +862,8 @@ def test_the_two_orders_are_refused_in_words(tmp_path, monkeypatch):
     assert said(w, "hoist in the boat") == "The boat is aboard, griped on the booms."
     w.ship.dyn.u = units.knots_to_ms(6.0)
     assert said(w, "veer the boat astern") == (
-        "She has 6.0 knots of way on her; the boat towed at more than 5.4 sheers about and ships "
-        "water; shorten sail before she is hoisted out."
+        "She has 6.0 knots of way on her; the boat towed at more than 5.4 sheers about astern; "
+        "shorten sail before she is hoisted out."
     )
     w.ship.dyn.u = 0.0
     monkeypatch.setattr(w, "sea", short_sea)  # Carrick Road keeps no sea of its own

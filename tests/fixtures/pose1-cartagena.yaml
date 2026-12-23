@@ -1,0 +1,41 @@
+# The WebGL pilot's pose 1 off Cartagena (package 135's picture pairs and tests): the frigate heading
+# east under plain sail, the wind raised to sixteen knots, a French brig-sloop on her starboard beam.
+name: Off Cartagena, the brig in sight
+seed: 7
+start: 1805-06-14T17:30
+position: 37 31.8 N 0 59.1 W
+region: mediterranean-west
+nation: britain
+ports: [cartagena]
+ship:
+  file: data/ships/frigate-36.yaml
+  heading_deg: 90
+  speed_kn: 4
+wind:
+  gustiness: 0.2
+  variability: 0.2
+weather:
+  wind:
+    - {at: 1805-06-14T00:00, from_deg: 0, knots: 16, air_mass: neutral}
+  background:
+    {hpa: 1018, gradient_hpa_per_100km: 0.4, high_toward_deg: 200}
+  systems:
+    - name: a summer high
+      kind: high
+      radius_km: 900
+      track:
+        - {at: 1805-06-13T12:00, x_km: 300, y_km: -500, hpa: 1024}
+        - {at: 1805-06-15T12:00, x_km: 500, y_km: -600, hpa: 1022}
+  sky: {sky: clear, weather: fine, visibility: the horizon}
+  sea: true
+ships:
+  - {id: railleur, description: brig-sloop, name: Railleur, nation: france,
+     position: 37 31.65 N 0 59.05 W, goal: "cruising off Cartagena within 5 miles",
+     intent: "cruise for prizes off Cartagena within 5 miles", colours: shown}
+  - {id: two-brothers, description: merchant brig, name: Two Brothers, nation: britain,
+     position: 37 33.3 N 0 59.4 W, goal: "cruising off Cartagena within 5 miles", intent: "cruise off Cartagena within 5 miles",
+     colours: shown}
+
+orders:
+  - set plain sail
+  - beat to quarters

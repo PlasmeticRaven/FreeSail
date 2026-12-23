@@ -1034,6 +1034,21 @@ ROLE_BY_INTENT = {
     "seventy-four": ["kings-ship"] * 4 + _TAIL,
     "corvette": ["kings-ship"] * 4 + _TAIL,  # package 90, the Diana's row (old: no row)
     "three-decker": ["kings-ship"] * 4 + _TAIL,  # package 90, the Concepción's row (old: no row)
+    # package 90, the tartane's builder: her two rows, each a whole file's filed with its roles,
+    # sail by their first, a merchant's and the revenue's (Design-Ship-Tartane.md §8)
+    "tartane": ["merchant"] * 4 + _TAIL,
+    "guarda-costa tartane": ["revenue"] * 4 + _TAIL,
+    # package 90, the polacre's builder: her three rows, each a whole file's filed with its
+    # roles, sail by their first, a merchant's twice and a King's ship's (Pol-D §8)
+    "polacre": ["merchant"] * 4 + _TAIL,
+    "armed polacre": ["merchant"] * 4 + _TAIL,
+    "polacre of war": ["kings-ship"] * 4 + _TAIL,
+    # package 90, the xebec's builder: her three rows, a whole file's each filed with its roles,
+    # sail by their first, a King's ship's, a privateer's and a merchant's (Design-Ship-Xebec.md
+    # §9.1; old: no rows)
+    "xebec": ["kings-ship"] * 4 + _TAIL,
+    "privateer xebec": ["privateer"] * 4 + _TAIL,
+    "merchant xebec": ["merchant"] * 4 + _TAIL,
 }
 
 
@@ -1049,7 +1064,11 @@ def test_her_row_sails_by_her_first_role_and_no_other_row_moves():
     with its roles, sails by its first role as hers does: a merchant; and the 74's (B7), a King's
     ship (old: the bilander's and hers alone); and the Diana's (package 90), a King's ship, her row
     as the 74's at every intent's kind (old: no row); and the Concepción's (package 90) the same
-    (old: no row)."""
+    (old: no row); and package 90's tartane, a merchant, and the guarda-costa tartane, the
+    revenue's (old: no rows); and package 90's polacre and armed polacre, merchants, and the
+    polacre of war, a King's ship (old: no rows); and package 90's xebec, a King's ship, the
+    privateer xebec, a privateer, and the merchant xebec, a merchant, her two files' captains a
+    King's ship's and a merchant's (old: no rows)."""
     for key, roles in ROLE_BY_INTENT.items():
         got = []
         for kind, prizes, convoy in INTENT_KINDS:
@@ -1064,10 +1083,16 @@ def test_her_row_sails_by_her_first_role_and_no_other_row_moves():
         own[path.name] = brains.own_sub_type_role(world)
     assert {k: v for k, v in own.items() if v} == {
         "bilander.yaml": "merchant",
+        "coastguard-tartane.yaml": "revenue",
         "hermaphrodite-brig.yaml": "privateer",
         "seventy-four.yaml": "kings-ship",
+        "tartane.yaml": "merchant",
         "corvette-20.yaml": "kings-ship",
         "three-decker.yaml": "kings-ship",
+        "polacre.yaml": "merchant",  # package 90, the polacre's two files (old: none)
+        "polacre-of-war.yaml": "kings-ship",
+        "xebec.yaml": "kings-ship",  # package 90, the xebec's builder (old: no row)
+        "merchant-xebec.yaml": "merchant",  # and her trader's (old: no row)
     }
 
 

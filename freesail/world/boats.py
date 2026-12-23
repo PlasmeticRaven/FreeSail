@@ -696,9 +696,11 @@ def _mark_position(world: Any, hull: Any, mark: dict[str, Any]) -> tuple[Any, st
     hid = mark.get("hull")
     if hid:
         other = (getattr(world, "hulls", None) or {}).get(str(hid))
+        # the mark as her people named her (nudge 290), never her id
+        said = str(mark.get("name") or "")
         if other is not None and getattr(other, "position", None) is not None:
-            return other.position, hull_name_of(other)
-        return None, str(hid)
+            return other.position, said or _called_hull(world, hull, other)
+        return None, said or "the ship"
     port_id = mark.get("quay")
     if port_id:
         port = world.ports.ports.get(str(port_id)) if getattr(world, "ports", None) else None
@@ -708,9 +710,10 @@ def _mark_position(world: Any, hull: Any, mark: dict[str, Any]) -> tuple[Any, st
     vid = mark.get("vessel")
     if vid:
         v = world.vessels.get(str(vid)) if hasattr(world.vessels, "get") else None
+        said = str(mark.get("name") or "")
         if v is not None and not v.done:
-            return v.position, v.name
-        return None, str(vid)
+            return v.position, said or called(world, hull, v)
+        return None, said or "the sail"
     if "lat_deg" in mark:
         pos = Position(float(mark["lat_deg"]), float(mark["lon_deg"]))
         return pos, mark.get("name") or "the position"
@@ -757,6 +760,10 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     if oars is None:
         raise OrderError("She has no oars to pull with.")
     mark: dict[str, Any] = {"hull": str(target.id), "alongside": True}
+    # her people's words for her (nudge 290): another ship by a name they have had, else as
+    # their lookout makes her out
+    said = _called_hull(world, hull, target, words) if other is not None else hull_name_of(target)
+    mark["name"] = f"the {said.removeprefix('the ')}"
     if other is not None:
         mark["board"] = True
     oars.pulling_for = mark
@@ -769,27 +776,62 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
         # under the lug: the coxswain steers for her, the lug taken in as she is hoisted
         _steer(hull, _bearing_distance(hull, target)[0] or 0.0)
         return (
-            f"Making for the {hull_name_of(target)} under the lug, "
+            f"Making for {mark['name']} under the lug, "
             f"{distance_words(distance or 0.0)} off; {then}."
         )
     oars.out = True
     oars.manned = oars.number
     oars.stroke = 1.0
-    return f"Pulling for the {hull_name_of(target)}, {distance_words(distance or 0.0)} off; {then}."
+    return f"Pulling for {mark['name']}, {distance_words(distance or 0.0)} off; {then}."
+
+
+def other_ship_words(words: str) -> str:
+    """The words of `come alongside` that name another ship; "" for the boat's own ship."""
+    key = " ".join(str(words or "").split()).strip('"')
+    return "" if key.lower() in ("the ship", "ship", "her", "us", "our ship") else key
+
+
+def vessel_said(world: Any, words: str) -> Any:
+    """The vessel `come alongside` names: a sail in sight known by the name, else by
+    `orders.vessel_named`."""
+    from freesail.world.lookout import sail_known_as
+    from freesail.world.orders import vessel_named
+
+    v = sail_known_as(world, words)
+    return v if v is not None else vessel_named(_root(world), words)
 
 
 def _other_ship(world: Any, hull: Any, ship_hull: Any, words: str) -> Any:
     """The other ship `come alongside <her name>` names: her hull, None for the boat's own
     ship or no words; refused in words for a ship not on the sea."""
-    key = " ".join(str(words or "").split()).strip('"')
-    if not key or key.lower() in ("the ship", "ship", "her", "us", "our ship"):
+    key = other_ship_words(words)
+    if not key:
         return None
-    from freesail.world.orders import WorldOrderError, hull_named
+    from freesail.world.lookout import sail_known_as
+    from freesail.world.orders import WorldOrderError, hull_named, vessel_named
 
     root = _root(world)
+    known = sail_known_as(world, key)
     try:
-        other = hull_named(root, key)
+        other = hull_named(root, str(known.id) if known is not None else key)
     except WorldOrderError as e:
+        look = getattr(hull, "lookout", None)
+        if str(e).startswith("No ship named") and hasattr(look, "sail_refusal"):
+            # her people's lookout's words for a name nothing in sight answers to, the
+            # strangers listed as he makes them out (the lead's nudge 290: the owner's world
+            # order's refusal named every ship on the sea)
+            heading = float(getattr(hull.ship, "heading", 0.0) or 0.0)
+            raise OrderError(look.sail_refusal(key, heading, hull)) from None
+        # a ship found and no going aboard her (no captain of her own to keep a hull): said
+        # as her people name her, never in the owner's words that name her (my reader's
+        # finding 4: "Nancy has no captain of her own ..."); and it is the ship the order found,
+        # who may have given another's name, or one nobody on the sea has
+        found = known if known is not None else vessel_named(root, key)
+        if found is not None:
+            raise OrderError(
+                f"The {called(world, hull, found)} has no captain of her own to receive a "
+                "visitor; there is no going aboard her."
+            ) from None
         raise OrderError(str(e).rstrip(".") + ".") from None
     if other is root:
         other = root.players
@@ -947,14 +989,17 @@ _TOWED_HULLS: dict[str, Any] = {}
 # (`TOW_WAKE_FACTOR`'s note): the figure has no ground there, and the words say what a boat so
 # towed does, she having no other way in the game to show it. JUDGEMENT on the words and the
 # re-arming (memory, unverified: a boat towed fast sheers about on her painter and ships water
-# over her bow or quarter, and ships hoisted theirs in before making sail at sea).
+# over her bow or quarter, and ships hoisted theirs in before making sail at sea). The words say
+# she sheers about and not that she ships water: no towed boat here takes water or swamps for it,
+# and a line that said so told of a danger that never came (fault 81's words, the trunk's note at
+# b37b133a; before, "... sheering about astern on her painter and shipping water; ...").
 # (a key of `ship.extra` as `boat_in_tow` is, not a kind: a dotted name reads as a log's kind to
 # the reach's guard, `tests/test_knowledge.py`)
 TOWED_TOO_FAST = "boat_towed_too_fast"
 TOWED_TOO_FAST_REARM = 0.9
 TOWED_TOO_FAST_WORDS = (
-    "{boat} towing too fast for her, sheering about astern on her painter and shipping water; "
-    "shorten sail to ease her."
+    "{boat} towing too fast for her, sheering about astern on her painter; shorten sail to ease "
+    "her."
 )
 
 
@@ -1176,7 +1221,7 @@ def stand_in_file(boat: Any) -> str:
 def tow_limit_ms(boat: Any) -> float:
     """The most way (m/s) a boat may be hoisted out and towed astern with, unmanned (`veer the
     boat astern`, and clearing for action): her hull's own hull speed, past which
-    `_towed_too_fast` says she sheers about and ships water (the owner's B-4 of 2026-12-05, "up
+    `_towed_too_fast` says she sheers about (the owner's B-4 of 2026-12-05, "up
     to her towing speed"), the stand-in's for a boat with no file. 0 for no hull."""
     hull = _towed_hull(boat)
     return float(getattr(hull, "hull_speed", 0.0) or 0.0) if hull is not None else 0.0
@@ -1226,6 +1271,18 @@ def sternway_kn(ship: Any) -> float:
     return astern if astern >= STERNWAY_HOIST_OUT_KN else 0.0
 
 
+def _way_hers_to_come_to(ship: Any) -> bool:
+    """Whether she is coming to her anchor (`scripts.coming_to_anchor`): her way and her sternway
+    as she comes to are the come-to's, and the boat's work given meanwhile waits till she has
+    brought up (`_BoatPlaceScript.waits_yet`) and reads them then, so they refuse none of it at
+    the order (fault 81, the trunk's note at b37b133a: `hoist in the boat` given as she came to
+    was refused for her 4.1 knots, "heave to or shorten sail before the launch is hauled
+    alongside", which her coming to does, and a heave-to would cross)."""
+    from freesail.evolutions.scripts import coming_to_anchor  # local: scripts reads this module
+
+    return coming_to_anchor(ship)
+
+
 def veer_astern_refused(world: Any, ship: Any, dealings: Any) -> str:
     """The words refusing `veer the boat astern` (the owner's B-4 to B-6 of 2026-12-05), or "",
     as a clause: the order's reply makes it a sentence, and the work's `on_fail` reads it after
@@ -1238,7 +1295,7 @@ def veer_astern_refused(world: Any, ship: Any, dealings: Any) -> str:
     name = boat.name
     if getattr(boat, "towed", False):
         return f"{name} is towing astern on her painter already"
-    astern = sternway_kn(ship)
+    astern = 0.0 if _way_hers_to_come_to(ship) else sternway_kn(ship)
     if astern:
         return (
             f"she is making {astern:.1f} knots of sternway; {name} veered astern would ride up "
@@ -1246,11 +1303,11 @@ def veer_astern_refused(world: Any, ship: Any, dealings: Any) -> str:
         )
     way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
     limit = tow_limit_ms(boat)
-    if way > limit:
+    if way > limit and not _way_hers_to_come_to(ship):
         return (
             f"she has {units.ms_to_knots(way):.1f} knots of way on her; {name} towed at more "
-            f"than {units.ms_to_knots(limit):.1f} sheers about and ships water; shorten sail "
-            "before she is hoisted out"
+            f"than {units.ms_to_knots(limit):.1f} sheers about astern; shorten sail before she "
+            "is hoisted out"
         )
     sea = _sea_swamps(world, boat)
     if sea:
@@ -1270,7 +1327,7 @@ def hoist_in_refused(world: Any, ship: Any, dealings: Any) -> str:
     if not getattr(boat, "towed", False):
         return f"{name} is aboard, griped on the booms"
     way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
-    if way > HAUL_ALONGSIDE_WAY_MS:
+    if way > HAUL_ALONGSIDE_WAY_MS and not _way_hers_to_come_to(ship):
         return (
             f"she has {units.ms_to_knots(way):.1f} knots of way on her; heave to or shorten sail "
             f"before {name} is hauled alongside and hoisted in"
@@ -1279,6 +1336,18 @@ def hoist_in_refused(world: Any, ship: Any, dealings: Any) -> str:
     if sea:
         return f"too much sea to hoist {name} in ({sea}); she would be stove against the side"
     return ""
+
+
+def placed_already(ship: Any, dealings: Any, towed: bool) -> bool:
+    """Whether the errands' boat is the ship's to work (`_boat_gone`, stove counted for the tow
+    as `veer_astern_refused` counts it) and in the place an order names already: in tow
+    (`towed`), or griped on the booms. What was ordered is then done (`_BoatPlaceScript`'s
+    `done_already`: said as done in the runner's routine words, never as a failure; fault 81's
+    words, the trunk's note at b37b133a: a veer held while clearing for action towed her, and taken
+    up after, was said "Could not veer the boat astern: ... towing astern on her painter
+    already")."""
+    boat, gone = _boat_gone(ship, dealings, stove=towed)
+    return boat is not None and not gone and bool(getattr(boat, "towed", False)) == towed
 
 
 def put_in_tow(ship: Any) -> None:
@@ -1438,6 +1507,56 @@ def cut_adrift(world: Any, ship_hull: Any) -> str:
 
 def hull_name_of(hull: Any) -> str:
     return str(getattr(getattr(hull, "ship", None), "name", "") or getattr(hull, "id", "") or "")
+
+
+def called(world: Any, boat: Any, vessel: Any, said: str = "") -> str:
+    """How a deck's people (a boat's, or a ship's: `boat` is the deck) name another ship in
+    their words, without the article (the lead's nudge 290): the deck's own ship, or the ship
+    a boat is of, by her name; another by her name where the deck, or a boat's ship, has it
+    (`lookout.name_had`: a hail, the private signal, a consort's pendant); else as the deck's
+    lookout, or her ship's, makes her out ('merchant brig', 'brig', 'sail'), never by a name
+    nobody aboard has had nor by her id; a full-rigged ship is 'strange ship', for 'the ship' is
+    the deck's own. Where the order itself named her by her name (`said`,
+    its words: the game takes a ship's own name, package 95, and the door lets through only a
+    name had), her name."""
+    import re
+
+    from freesail.world.lookout import name_had
+
+    root = _root(world)
+    ship_hull = ship_of(root, boat)
+    vid = str(getattr(vessel, "id", "") or "")
+    name = str(getattr(vessel, "name", "") or "")
+    if str(getattr(boat, "id", "") or "") == vid:
+        return hull_name_of(boat).removeprefix("the ")
+    if ship_hull is not None and str(getattr(ship_hull, "id", "")) == vid:
+        return hull_name_of(ship_hull).removeprefix("the ")
+    bare = name.removeprefix("the ")
+    if said and bare and re.search(rf"(?<![\w]){re.escape(bare.lower())}(?![\w])", said.lower()):
+        return bare
+    decks = [h for h in (boat, ship_hull) if h is not None]
+    if name and any(name_had(h, vessel, str(getattr(h, "id", "") or "")) for h in decks):
+        return name.removeprefix("the ")
+    for h in decks:
+        look = getattr(h, "lookout", None)
+        level = look.made_out(vid) if hasattr(look, "made_out") else None
+        if level is None:
+            continue
+        what = str(getattr(vessel, "what", "") or "")
+        if level >= 3 and what:
+            made = what.split(",")[0].removeprefix("a ").removeprefix("an ").removeprefix("the ")
+        elif level >= 1 and getattr(vessel, "kind", ""):
+            made = str(vessel.kind).removeprefix("a ").removeprefix("an ")
+        else:
+            made = "sail"
+        return "strange ship" if made == "ship" else made
+    return "sail"
+
+
+def _called_hull(world: Any, boat: Any, hull: Any, said: str = "") -> str:
+    """`called` for another hull (her vessel's words), her name for a hull of no vessel."""
+    vessel = getattr(hull, "vessel", None)
+    return called(world, boat, vessel, said) if vessel is not None else hull_name_of(hull)
 
 
 def _root(world: Any) -> Any:

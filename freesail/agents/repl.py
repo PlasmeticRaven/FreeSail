@@ -35,7 +35,9 @@ back so the log is the same), applies the one reply read from `--reply` to the o
 sample, advances the World to the next sampling point (or `--max-ticks`), and writes
 the save and the next sample to the files. The exit code is 0 while the station is
 manned and 3 once it is released (the token, a stand-down), so a driving script knows
-when to stop. Nothing here talks to a model; the text on the streams is the whole door.
+when to stop, and 6 when a fault in the game has stopped its clock (`core.fault`): the save
+is of the last whole second, the words are in the sample, and the fault is written beside the
+save. Nothing here talks to a model; the text on the streams is the whole door.
 
 **Who is at the terminal** (package 28). Every run says: `--model-name <identity>` for a
 language model (the lead playing through the door is one), or `--human` for a person.
@@ -88,6 +90,7 @@ from freesail.agents.agent import (
 from freesail.agents.fake import Transcript
 from freesail.agents.model import MODEL, OPERATOR, Reply, ToolCall, Turn, opt_out_in
 from freesail.api import readings as R
+from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
 from freesail.core.world import Scenario, World
 
@@ -107,6 +110,7 @@ REPL_RUNTIME = "the REPL door of FreeSail's harness (text at a terminal, one rep
 # Exit codes of turn mode beyond 0 (manned) and 3 (released).
 EXIT_OWNER = 4  # the consent conversation waits for the owner's reply
 EXIT_NO_CONSENT = 5  # no yes on record: the run stops
+EXIT_STOPPED = 6  # a fault in the game stopped its clock, and the run with it
 LOADED_ASKS_FIRST = (
     "{lead} Call this door with --turn{again} and without --load, with a --save and a "
     "--sample of their own (not this game's), for {what}; once it is {done}, call again with "
@@ -157,6 +161,8 @@ def render_turn(turn: Turn) -> str:
     d = turn.content
     if "situation" in d:  # the brief's own data turn (package 117)
         return "== The situation at the seating (data from the game) ==\n" + str(d["situation"])
+    if "stopped" in d:  # the clock stopped by a fault (`core.fault`)
+        return "== The clock is stopped (from the game) ==\n" + str(d["stopped"])
     words = harness_mod.conversation_text(d)
     if words is not None:
         return f"== From the developer ({d.get('reason', '')}) ==\n{words}"
@@ -365,7 +371,12 @@ def replay_save(
         report = replay_mod.check_replay(data, path, replay_anyway)
     except replay_mod.ReplayRefused as refused:
         raise SystemExit("\n".join(refused.report.words)) from None
-    world = replay_mod.replay(data, ship_factory, road=report.road)
+    try:
+        world = replay_mod.replay(data, ship_factory, road=report.road)
+    except replay_mod.ReplayStopped as e:
+        raise SystemExit("\n".join(fault_mod.load_stopped(e.world, path, replay_anyway))) from None
+    # where the replay parted from the play, said here as at every load (package 138)
+    report.words += replay_mod.after_replay_words(data, report, world)
     if out is not None:
         for line in report.words:
             print(line, file=out, flush=True)
@@ -474,12 +485,16 @@ def run_interactive(
     if args.load:
         data = replay_mod.load_file(args.load)
         world = replay_save(data, args.load, getattr(args, "replay_anyway", False), out=out)
+        # the game's one rule is asked whether or not the station was ever held: a model
+        # that left for good at the consent question took no station, and is not asked
+        # again in that game (the owner's ruling of 22 December 2026)
+        rule = harness_mod.seating(world, station, identity)
+        if not rule.ok:
+            print(f"== {rule.why} ==", file=out, flush=True)
+            return EXIT_NO_CONSENT
         held = world.agents.get(station)
         if held is not None and held.agent.released:
-            again = harness_mod.seating(world, station, identity)
-            if not again.ok:
-                print(f"== {again.why} ==", file=out, flush=True)
-                return EXIT_NO_CONSENT
+            again = rule
     record = None
     if args.model_name:
         record = consent.ensure(
@@ -554,13 +569,38 @@ def run_interactive(
                 sleep(PAUSE_POLL_S)
             continue
         told_paused = False
-        world.tick()
+        if not _ticked(world, args.save):
+            break
+    if fault_mod.fault_of(world) is not None:
+        # said to the station as at every door, the game saved to its last whole second, and
+        # the run ended: there is nothing more for this door to do in it
+        model.show_new(h.turns)
+        replay_mod.save_to_file(world, args.save)
+        return EXIT_STOPPED
     if model.closed and not h.agent.released:
         h.stand_down("the terminal closed", by="the terminal")
     model.show_new(h.turns)
     if h.agent.released:
         print(f"== The station is released: {h.agent.released_reason}. ==", file=out, flush=True)
     return 3 if h.agent.released else 0
+
+
+def _ticked(world: World, save: str) -> bool:
+    """One tick run, or false where it raised: the World has stopped its clock
+    (`core.fault`), the station is told, and the fault is written beside the save and on this
+    door's own window, for whoever mends the game."""
+    try:
+        world.tick()
+    except Exception:  # noqa: BLE001  (the World keeps it whole)
+        fault = fault_mod.fault_of(world)
+        if fault is None:
+            raise
+        path = fault_mod.written(world, fault, Path(save).parent)
+        where = f"What went wrong is written in {path}." if path else fault.trace
+        print(f"FreeSail: the clock is stopped by a fault. {where}", file=sys.stderr, flush=True)
+        fault_mod.tell_stations(world)
+        return False
+    return True
 
 
 def _write_sample(args: argparse.Namespace, text: str) -> None:
@@ -600,6 +640,17 @@ def _consent_turn(args: argparse.Namespace) -> tuple[int | None, str, consent.Re
             if not kind and record is not None and record.proceeds:
                 return None, "", record
             if kind:
+                # the game's one rule first: a model that left this game for good is not
+                # sent to the question again, by --ask-again or otherwise
+                world = replay_save(
+                    replay_mod.load_file(args.load),
+                    args.load,
+                    getattr(args, "replay_anyway", False),
+                )
+                rule = harness_mod.seating(world, station_name(args.station), identity)
+                if not rule.ok:
+                    _write_sample(args, f"== {rule.why} ==")
+                    return EXIT_NO_CONSENT, "", None
                 drill = kind == consent.DRILL_KIND
                 if consent.check(identity, records_dir) is None and not args.ask_again:
                     lead = consent.gate(None, identity)[1]
@@ -806,8 +857,8 @@ def run_turn(args: argparse.Namespace, wall: Callable[[], float] | None = None) 
         and not h.agent.released
         and not h.agent.paused
         and ticks < args.max_ticks
+        and _ticked(world, args.save)
     ):
-        world.tick()
         ticks += 1
     if h.agent.paused:
         now = (wall or time.time)()
@@ -821,6 +872,9 @@ def run_turn(args: argparse.Namespace, wall: Callable[[], float] | None = None) 
     text = _since_last_reply(h.turns)
     if before:
         text = f"{before}\n\n{text}"
+    if fault_mod.fault_of(world) is not None:
+        _write_sample(args, text)  # its last turn is the game's word that the clock is stopped
+        return EXIT_STOPPED
     if h.agent.released:
         text += f"\n\n== The station is released: {h.agent.released_reason}. =="
         if args.load and heard_after:

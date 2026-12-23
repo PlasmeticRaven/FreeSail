@@ -1,0 +1,193 @@
+"""The cloud's two test workflows, read as written ("the checks trimmed", package 128, on the
+owner's word of 2026-12-17): which pushes start the push check and on which systems, the
+whole suite's Windows fast tier, and that the fast tier's job is defined once.
+
+What a workflow does on the runners cannot be run here; what is held here is what the files
+say: the filter a push is tried against, the condition the Windows job is started under
+(worked for each case by the workflow's own words, not copied), and the one definition both
+files call. The runs that showed them on the runners are named in the package's report."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import yaml
+
+WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+TRUNK = "claude/dreamy-darwin-d77nty"
+FAST_TIER = "./.github/workflows/fast-tier.yml"
+DOCUMENTS = ["docs/**", "**.md", ".gitignore", ".mcp.json"]
+
+
+def _workflow(name: str) -> dict:
+    doc = yaml.safe_load((WORKFLOWS / name).read_text(encoding="utf-8"))
+    # YAML reads the key `on` as the boolean true
+    doc["on"] = doc.pop(True) if True in doc else doc["on"]
+    return doc
+
+
+def _holds(condition: str, event: str, ref: str = "", **inputs: bool) -> bool:
+    """A job's `if:` worked for one event, by the expression's own words: `&&`, `||`, `!`,
+    `==`, `startsWith`, and the names `github.event_name`, `github.ref`, `inputs.<name>`
+    (an input not given at the event is empty, which is false)."""
+    words = " ".join(condition.split())
+    words = re.sub(r"inputs\.(\w+)", lambda m: repr(bool(inputs.get(m.group(1), False))), words)
+    words = words.replace("github.event_name", repr(event)).replace("github.ref", repr(ref))
+    words = words.replace("&&", " and ").replace("||", " or ")
+    words = re.sub(r"!(?!=)", " not ", words)
+    assert re.fullmatch(r"[\w\s'\"()/.,=-]+", words), words  # nothing else is in it
+    return bool(eval(words, {"__builtins__": {}}, {"startsWith": str.startswith}))  # noqa: S307
+
+
+def _matches(pattern: str, branch: str) -> bool:
+    """A branch against one of GitHub's filter patterns: `*` is any run of characters but
+    a `/`, `**` any run at all. (Python's `fnmatch` lets `*` cross a `/`, which GitHub
+    does not: `claude/trial-*` takes `claude/trial-3` and not `claude/trial-3/again`. The
+    lead's reader. No builder is to be given a branch named `claude/trial-<anything>`:
+    its pushes would start no check.)"""
+    as_regex = "".join(
+        ".*" if part == "**" else "[^/]*" if part == "*" else re.escape(part)
+        for part in re.split(r"(\*\*|\*)", pattern)
+    )
+    return re.fullmatch(as_regex, branch) is not None
+
+
+def _a_push_is_checked(branch: str) -> bool:
+    ignored = _workflow("ci.yml")["on"]["push"]["branches-ignore"]
+    return not any(_matches(pattern, branch) for pattern in ignored)
+
+
+def test_a_push_to_the_leads_scratch_branches_starts_no_check_and_every_other_branch_does():
+    push = _workflow("ci.yml")["on"]["push"]
+    assert push["branches-ignore"] == ["claude/trial", "claude/trial-*"]
+    assert "branches" not in push
+    for scratch in ("claude/trial", "claude/trial-3", "claude/trial-136-pass-2"):
+        assert not _a_push_is_checked(scratch), scratch
+    assert _matches("claude/trial-*", "claude/trial-5") and _matches("**", "a/b")
+    assert not _matches("claude/trial-*", "claude/trial-5/again")  # `*` crosses no slash
+    for checked in (
+        TRUNK,
+        "gates/5c",
+        "gates/m7/b",
+        "claude/pkg-128-step3",
+        "claude/pkg-128-checks",
+        "claude/trials-of-the-captain",  # a builder's branch that only begins alike
+        "main",
+    ):
+        assert _a_push_is_checked(checked), checked
+    # a pushed tag starts the check as it did: a filter on branches alone would stop it
+    assert push["tags"] == ["**"]
+    # documents alone start nothing, on a push or a pull request, as before
+    on = _workflow("ci.yml")["on"]
+    assert push["paths-ignore"] == DOCUMENTS and on["pull_request"]["paths-ignore"] == DOCUMENTS
+
+
+def test_linux_checks_every_push_and_windows_the_trunk_the_gates_a_pull_request_and_when_asked():
+    ci = _workflow("ci.yml")
+    jobs = ci["jobs"]
+    assert set(jobs) == {"linux", "windows"}
+    assert "if" not in jobs["linux"]  # Linux, whenever the workflow runs at all
+    windows = jobs["windows"]["if"]
+    heads = "refs/heads/"
+    # a builder's own push: Linux alone
+    for branch in ("claude/pkg-128-step3", "claude/pkg-128-checks", "claude/charts-147"):
+        assert not _holds(windows, "push", heads + branch), branch
+    # the trunk (a `claude/**` branch by its name), the gates, any other branch, a tag
+    for ref in (heads + TRUNK, heads + "gates/5c", heads + "main", "refs/tags/gate-5c"):
+        assert _holds(windows, "push", ref), ref
+    assert _holds(windows, "pull_request", "refs/pull/7/merge")
+    # by hand: Windows when its box is ticked, and not otherwise, whatever the branch
+    for ref in (heads + "claude/pkg-128-step3", heads + TRUNK):
+        assert _holds(windows, "workflow_dispatch", ref, windows=True)
+        assert not _holds(windows, "workflow_dispatch", ref)
+        assert not _holds(windows, "workflow_dispatch", ref, slow=True)
+    asked = ci["on"]["workflow_dispatch"]["inputs"]
+    assert asked["windows"] == {
+        "description": "Also run the shards on Windows",
+        "type": "boolean",
+        "default": False,
+    }
+    assert asked["slow"]["type"] == "boolean" and asked["slow"]["default"] is False
+    assert ci["concurrency"] == {"group": "checks-${{ github.ref }}", "cancel-in-progress": True}
+
+
+def test_the_fast_tier_is_one_job_called_by_both_workflows():
+    ci, whole = _workflow("ci.yml")["jobs"], _workflow("whole-suite.yml")["jobs"]
+    assert (
+        ci["linux"]["uses"] == ci["windows"]["uses"] == whole["windows-fast"]["uses"] == FAST_TIER
+    )
+    assert ci["linux"]["with"]["os"] == "ubuntu-latest" and ci["linux"]["with"]["lint"] is True
+    assert ci["windows"]["with"]["os"] == "windows-latest"
+    assert ci["windows"]["with"]["lint"] is False
+    assert whole["windows-fast"]["with"] == {"os": "windows-latest", "artifact": "junit-fast"}
+    fast = _workflow("fast-tier.yml")
+    assert set(fast["on"]) == {"workflow_call"}  # started by a call and by nothing else
+    (job,) = fast["jobs"].values()
+    assert job["strategy"] == {"fail-fast": False, "matrix": {"shard": [0, 1, 2]}}
+    assert job["runs-on"] == "${{ inputs.os }}"
+    assert job["env"] == {"PYTHONUTF8": "1", "FREESAIL_SHARD": "${{ matrix.shard }}/3"}
+    runs = [step.get("run", "") for step in job["steps"]]
+    (tests,) = [run for run in runs if "pytest" in run]
+    # the shard's whole line, flag for flag, for each system (the lead's reader: a flag
+    # dropped or added passed this test). On both: every core, a fixture's tests on one
+    # worker, the skips and failures named, a test past an hour ended, a worker that dies
+    # not replaced (package 128, step 3: it was Windows' alone), the junit file. On Windows
+    # besides: the hour kept by a thread. The whole suite only when asked.
+    assert " ".join(tests.split()) == (
+        "python -m pytest -n auto --dist loadgroup ${{ inputs.slow && '--slow' || '' }} "
+        "-rfEs --timeout 3600 --max-worker-restart 0 "
+        "${{ runner.os == 'Windows' && '--timeout-method thread' || '' }} "
+        "--junitxml junit-shard-${{ matrix.shard }}.xml"
+    )
+    names = [step.get("name", step.get("uses", step.get("run", ""))) for step in job["steps"]]
+    assert names == [
+        "actions/checkout@v4",
+        "actions/setup-python@v5",
+        'python -m pip install -e ".[dev,server]"',
+        "Lint (once, in the first shard of the system asked to)",
+        "The fast tier, this shard (the whole suite when asked for)",
+        "The shard's junit file",
+    ]
+    lint, test, junit = job["steps"][3], job["steps"][4], job["steps"][5]
+    assert lint["if"] == "inputs.lint && matrix.shard == 0"
+    assert lint["run"].split() == "python -m ruff check . python -m ruff format --check .".split()
+    assert "if" not in test  # the tests run in every shard, whatever came before
+    assert junit["if"] == "always()" and junit["uses"] == "actions/upload-artifact@v4"
+    assert junit["with"]["path"] == "junit-shard-${{ matrix.shard }}.xml"
+    assert junit["with"]["name"] == (
+        "${{ inputs.artifact }}-${{ inputs.os }}-shard-${{ matrix.shard }}"
+    )
+    assert not any("continue-on-error" in step for step in job["steps"])
+    assert "continue-on-error" not in job and "if" not in job
+    assert job["defaults"] == {"run": {"shell": "bash"}}
+    # and it is written nowhere else: no other workflow deals the suite in three
+    for other in WORKFLOWS.glob("*.yml"):
+        if other.name != "fast-tier.yml":
+            assert "matrix.shard }}/3" not in other.read_text(encoding="utf-8"), other.name
+
+
+def test_the_whole_suite_runs_the_windows_fast_tier_at_a_dispatch_unless_switched_off():
+    whole = _workflow("whole-suite.yml")
+    asked = whole["on"]["workflow_dispatch"]["inputs"]
+    assert asked["windows_fast"]["type"] == "boolean" and asked["windows_fast"]["default"] is True
+    condition = whole["jobs"]["windows-fast"]["if"]
+    assert _holds(condition, "workflow_dispatch", windows_fast=True)
+    assert not _holds(condition, "workflow_dispatch", windows_fast=False)
+    assert not _holds(condition, "schedule")  # the Saturday run is as it was
+    # with the slow shards on Windows too, they run both tiers there: the fast tier is
+    # not run a second time
+    assert not _holds(condition, "workflow_dispatch", windows_fast=True, windows=True)
+    assert not _holds(condition, "workflow_dispatch", windows_fast=False, windows=True)
+    # what was there is untouched: the slow shards' Windows switch, off by default, the
+    # schedule, and the six shards' systems by the event
+    assert asked["windows"]["type"] == "boolean" and asked["windows"]["default"] is False
+    assert whole["on"]["schedule"] == [{"cron": "41 2 * * 6"}]
+    slow = whole["jobs"]["slow"]
+    assert slow["strategy"]["matrix"]["shard"] == [0, 1, 2, 3, 4, 5]
+    assert slow["strategy"]["matrix"]["os"] == (
+        "${{ github.event_name == 'schedule' && fromJSON('[\"windows-latest\"]') || "
+        'inputs.windows && fromJSON(\'["ubuntu-24.04", "windows-latest"]\') || '
+        "fromJSON('[\"ubuntu-24.04\"]') }}"
+    )
+    assert "if" not in slow

@@ -153,6 +153,29 @@ def _quoted_name(text: str, after: str) -> tuple[str, str]:
     return name, rest[close + 1 :]
 
 
+def actions_said(text: str) -> list[str]:
+    """The orders a standing order's words give after 'then', as said and unread; [] for any
+    other sentence of the book, and for one that gives none (its own refusal's to say)."""
+    if recognises(text) != "standing order":
+        return []
+    sentence = " ".join(text.split())
+    try:
+        _name, rest = _quoted_name(sentence, "standing order")
+        _by, rest = _officer(rest)
+    except OrderError:
+        return []
+    m = re.search(r"\bthen\b", rest, re.I)
+    if m is None:
+        return []
+    return _divided(rest[m.end() :])
+
+
+def _divided(tail: str) -> list[str]:
+    """The orders after 'then', divided at the semicolons."""
+    parts = [p.strip(" .") for p in tail.split(";")]
+    return [" ".join(p.split()) for p in parts if p.strip()]
+
+
 def _officer(text: str) -> tuple[str, str]:
     """'by the master: ...' -> ('master', ' ...'); no officer -> ('captain', text)."""
     m = re.match(r"^\s*by\s+(?:the\s+|a\s+)?(?P<who>[A-Za-z'’ ]+?)\s*(?=:)", text)
@@ -273,8 +296,7 @@ def _parse_actions(
     a line of noise in every log)."""
     from freesail.orders import read_whole, stations
 
-    parts = [p.strip(" .") for p in tail.split(";")]
-    actions = [" ".join(p.split()) for p in parts if p.strip()]
+    actions = _divided(tail)
     if not actions:
         raise OrderError(f"Standing order '{name}' gives no order after 'then'.")
     absent = [r for r in R.REGISTRY if r.is_absent]

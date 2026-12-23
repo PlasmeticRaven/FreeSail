@@ -4,7 +4,7 @@ Every noun the parser accepts is a part of the ship, a group of parts, or an ali
 
 To go aboard, type `py -m freesail` in the game's folder (`python3 -m freesail` off Windows): the harbour opens in your browser on its first tab, **begin**. If you have not sailed her before, press *begin: A first passage*: it is chapter 7 of this book, the frigate in open water with a north wind, and the chapter goes with it line by line. Under it are the four lessons of chapter 18, in their order, each a button. A button starts its game and opens the ship, with the clock held until you say `go`.
 
-The harbour's other tabs are for when you know her. **game** lists every game by shelf (passages, trade, actions and squadrons, games with a director above them), says what the one chosen is before you start it, and asks three things: where you stand, aboard which ship, and how the clock runs; the rest is behind *more for this game*, and a saved game is taken up from a list. **scenario maker** is a scenario as a sheet of nine parts, each a line that says what is set until you open it: the day, your ship, the start, her papers and people, the weather, the other ships and their squadrons, the sea about her, the orders, the stations and the director; *prove it* loads it as the game would and says what the game would not read, and *save in my scenarios* keeps it as one of yours. **stations** shows who is where in the game in play and starts a model's door at a station (the harness's section 22). **settings** holds your own choices, each with a sentence of what it is. A game in play is ended from the harbour by *end the game*, under the game at the head of every tab; what has not been saved is lost only when you say so a second time. The console of the later chapters (`python -m freesail.ui.console ...`) is the same game at a terminal.
+The harbour's other tabs are for when you know her. **game** lists every game by shelf (passages, trade, actions and squadrons, games with a director above them), says what the one chosen is before you start it, and asks three things: where you stand, aboard which ship, and how the clock runs; the rest is behind *more for this game*, and a saved game is taken up from a list. **scenario maker** is a scenario as a sheet of nine parts, each a line that says what is set until you open it: the day, your ship, the start, her papers and people, the weather, the other ships and their squadrons, the sea about her, the orders, the stations and the director; *prove it* loads it as the game would and says what the game would not read, and *save in my scenarios* keeps it as one of yours. **stations** shows who is where in the game in play and starts a model's door at a station (the harness's section 22). **settings** holds your own choices, each with a sentence of what it is. **credits** names what the chart is built from and the game's notices, out of the way of play. A game in play is ended from the harbour by *end the game*, under the game at the head of every tab; what has not been saved is lost only when you say so a second time. The console of the later chapters (`python -m freesail.ui.console ...`) is the same game at a terminal.
 
 ## How names work
 
@@ -72,9 +72,11 @@ Set on the stays running forward from the masts (Falconer, *Stay*, *Jib*): the *
 
 ### Studding sails
 
-*Stuns'ls*: "light sails extended, in moderate and steady breezes, beyond the skirts of the principal sails, where they appear as wings upon the yard-arms" (Falconer, *Studding-sails*). Each is named for the mast section it belongs to and the side it is on: **fore lower**, **fore topmast**, **fore topgallant**, **main topmast** and **main topgallant** studding sails, starboard and larboard, ten in all. Each has its **studdingsail boom** on the yard beneath it. There are none on the mizzen.
+*Stuns'ls*: "light sails extended, in moderate and steady breezes, beyond the skirts of the principal sails, where they appear as wings upon the yard-arms" (Falconer, *Studding-sails*). Each is named for the mast section it belongs to and the side it is on: **fore lower**, **fore topmast**, **fore topgallant**, **main topmast** and **main topgallant** studding sails, starboard and larboard, ten in all. Each has its **studdingsail boom** on the yard beneath it. There are none on the mizzen. One is set when the sail on its yard is set and its boom is rigged out, so the booms go first (chapter 3).
 
-```orders frigate
+```orders frigate plain-sail
+brace the yards square
+rig out the studdingsails, both sides
 set the fore topmast studdingsail, starboard
 set the larboard fore topmast stuns'l
 set the main topgallant studdingsails
@@ -226,11 +228,13 @@ ease the main sheet a fathom
 ease the fore sheet, lee
 haul the weather topsail brace
 brace the yards square
-strike the topmast
 # rejected: set the spanker
 # rejected: set the fore topsail
 # rejected: set the studdingsails
 # rejected: brace the head yards square
+# or
+send down the topgallant mast
+strike the topmast
 ```
 
 The refusals name what she has instead: "There is no such part as the fore topsail in this ship; did you mean the foresail, the gaff topsail or the topsails?"
@@ -250,10 +254,11 @@ brail up the driver
 set the middle staysail
 set the main staysail
 set the main topgallant staysail
-set the fore topmast studdingsail, larboard
-square the after yards
-back the main topsail
 brace the fore and main yards square
+rig out the fore topmast studdingsail, larboard
+set the fore topmast studdingsail, larboard
+back the main topsail
+square the after yards
 haul the weather main brace
 send down the topgallant masts
 # rejected: set the mizzen topsail

@@ -22,9 +22,13 @@ module-scoped fixture of its own module is put in an `xdist_group` named for the
 `pyproject.toml`'s `addopts`) sends each group whole to one worker: each fixture is built
 once a run and every other test still spreads, one at a time.
 
-A test renamed or a new long test is not caught by the node ids: re-measure with
-`python -m pytest -n 4 --slow --durations=0` and bring `SLOW_TESTS` up to date when the
-fast tier grows slow.
+A name in these lists that no test bears any more, a test renamed or gone, is caught
+twice over: by `tests/test_conftest_lists.py`, which reads each against its file, and at
+the collection itself, which fails with the entry named when an entry names no test
+collected from a file it did collect, a parameter's id and a day's fixture that no test
+reads among them (package 128, step 3). A new long test is not caught by the node ids:
+re-measure with `python -m pytest -n 4 --slow --durations=0` and bring `SLOW_TESTS` up to
+date when the fast tier grows slow.
 
 **The shards and the order** (package 128, step 2). The groups are made first, and a
 shard (`FREESAIL_SHARD=i/n`, the cloud's runs) takes whole groups: the units (a group, or
@@ -57,6 +61,21 @@ SLOW_THRESHOLD_S = 5.0  # judgement: the fast tier in a few minutes on four load
 DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 98, step 1: the browser probe's plans, each a game served and played in Chromium
     "test_browser_probe.py": frozenset({"probe_browser"}),
+    # package 135, step 1: the WebGL view's page on a game served (Chromium and the game, 7 s),
+    # and the view's payload over the encounter and the Channel observed (11 to 14 s each)
+    "test_ship_gl.py": frozenset({"gl_game"}),
+    # package 135, step 3: the same page for the frame's tests (its own, by the same file's code)
+    "test_ship_gl_frame.py": frozenset({"gl_game"}),
+    # package 135, step 4: the same page for the rounds' and night signals' tests
+    "test_ship_gl_rounds.py": frozenset({"gl_game"}),
+    # package 135, step 5: the same page for the flags' check and the cloth's switch
+    "test_ship_gl_cloth.py": frozenset({"gl_game"}),
+    # package 135, step 6: the encounter served, its sails in sight drawn by the page
+    "test_ship_gl_ships.py": frozenset({"gl_game"}),
+    # package 135, the credits: the harbour served on Falmouth's world and opened in Chromium
+    # (6 s to build), its tab's two tests on it
+    "test_page_credits.py": frozenset({"charted"}),
+    "test_view_payload.py": frozenset({"sphere", "observer"}),
     "test_known_truths.py": frozenset(
         {
             "frigate_polar",
@@ -111,15 +130,168 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_studding.py": frozenset({"brought_up"}),
     "test_business.py": frozenset({"busy"}),  # package 43b: a region peopled, 8 to 11 s loaded
     "test_regatta.py": frozenset({"first_course_runs"}),  # package 44: truth 90, two passages
+    # package 144: the planted fake's two hours and a half (50 s loaded), and the beat's four
+    # and a half (42 s), each with the rules-based captain's or the report beside it
+    "test_trials_144.py": frozenset({"planted", "planted_report", "beat"}),
     # package 103a: the range's audit on the whole tree (41 s for the sampled sweep's four
     # whole worlds by the pure-Python YAML loader, 20 s by libyaml's)
     "test_range_audit.py": frozenset({"tree", "sampled"}),
+    # package 138: truth 7-900's two hours of the first action with three stations, played
+    # and loaded (48 s on four loaded cores)
+    "test_replies_placed.py": frozenset({"gate"}),
 }
 
 # The other tests at or over the threshold: the mean of two whole-suite runs at `-n 4`
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 185 (the lead's nudge 309): the frigate coming to an anchor in 30 kn till
+        # she drags (five seconds, built once a worker) and given each order the game names; a
+        # save with such an order in hand, loaded and replayed; truth 7-1023, two hours at anchor
+        # four ways (24 and 15 s); and nudge 322's, got under way from there, dragging (up to
+        # twelve seconds a ship) and in 12 kn not dragging (5 and 6 s), 2026-12-22
+        *(
+            "test_anchor.py::test_what_a_dragging_ship_is_told_to_do_is_begun_at_once"
+            f"[frigate-36-{order}]"
+            for order in ("veer cable", "back the anchor", "let go the small bower")
+        ),
+        "test_anchor.py::test_a_dragging_ship_that_gets_under_way_lets_no_anchor_go_after",
+        # carried fault 196: the frigate come to in 40 kn, her cable veered three ways (10 s)
+        "test_anchor.py::test_cable_veered_while_her_coming_to_runs_it_out_is_reckoned_from_what_she"
+        "_is_given",
+        *(
+            "test_anchor.py::test_a_ship_that_does_not_drag_is_not_kept_the_orders_of_one_that_does"
+            f"[{name}]"
+            for name in ("frigate-36", "lugger")
+        ),
+        # the lead's nudge 335: the frigate in 26 kn of gusts, her anchor held five minutes (9 s)
+        "test_anchor.py::test_an_order_she_was_told_to_give_is_begun_at_once_until_she_is_told_that"
+        "_it_holds_again",
+        "test_anchor.py::test_a_save_with_such_an_order_in_hand_loads_and_finishes_the_same",
+        "test_anchor.py::test_truth_7_1023_a_dragging_ship_is_helped_by_what_she_is_told_to_do",
+        # package 135, step 9: the lugger at anchor in the stream at Roscoff (23 s, her world's
+        # making the most of it)
+        "test_coast_in_sight.py::test_at_anchor_in_a_stream_she_goes_nowhere_while_it_runs_by_her",
+        # package 135, step 9 (nudge 334): every ship's file drawn as another ship's and as her
+        # own, figure by figure (8 s; four of them in the fast tier beside it)
+        "test_ships_in_sight.py::"
+        "test_a_ship_is_drawn_from_what_is_served_of_her_as_from_her_whole_file[every]",
+        # package 135, step 9 (nudge 334): one game sailed twice, watched and not (14 s, two
+        # worlds of crewed ships made)
+        "test_window_and_never_a_hand.py::"
+        "test_a_game_watched_throughout_is_the_game_nobody_looks_at[encounter]",
+        # package 135, step 9 (carried fault 205): a crewed ship's part of a tick raises (10 s,
+        # her world's making the most of it)
+        "test_clock_fault.py::test_a_tick_that_raises_in_another_ships_part_holds_the_whole_game",
+        # an action of seven minutes twice over, a copy of the game broken and saved at each of
+        # some thirty of its seconds (14 s beside four other runs)
+        "test_clock_fault.py::"
+        "test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it",
+        # the captive's scenario as shipped, begun and run to her striking (11 s)
+        "test_clock_fault.py::"
+        "test_a_station_let_go_a_deck_passed_and_a_directors_sample_are_on_the_list"
+        "[her ship strikes]",
+        # carried fault 127: every phrase of the vocabulary that is no verb of `orders.sails`,
+        # given in two seas alike but for the ships' names (42 s)
+        "test_sail_keys_orders.py::test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name",
+        "test_sail_keys_pairs.py::test_every_kind_of_ship_is_found_by_her_key_for_every_order",
+        "test_sail_keys_pairs.py::"
+        "test_the_ship_gone_aboard_and_the_boats_mark_are_named_as_the_deck_names_them",
+        "test_sail_keys_pairs.py::test_a_name_a_sail_in_sight_has_given_is_hers_in_the_words_typed",
+        # a prize taken in play, with a stranger who says the name is hers (5 to 16 s)
+        "test_sail_keys_ours.py::"
+        "test_our_prize_keeps_her_name_beside_a_stranger_who_says_it_is_hers[in company]",
+        "test_sail_keys_ours.py::"
+        "test_our_prize_is_scuttled_by_her_name_with_a_consort_of_it_nearer",
+        "test_sail_keys_ours.py::"
+        "test_the_guns_and_the_challenge_are_for_the_stranger_and_never_our_consort",
+        "test_sail_keys_orders.py::"
+        "test_the_serving_cannot_tell_a_true_id_from_a_nonsense_word[every verb]",
+        # and a boat's whole errand to a brig never spoken, her reading taken at every half
+        # minute of it (25 s)
+        "test_sail_keys_named.py::"
+        "test_the_boat_sent_to_a_brig_never_spoken_names_her_as_the_deck_makes_her_out",
+        # package 134, carried fault 135: the Fly where she lies in Carrick Road, sailed to
+        # her anchor in three winds and as test_ship_changed takes her up (10 to 11 s each)
+        *(
+            "test_captains.py::test_fault_135_a_brig_where_the_fly_lies_comes_to_an_anchor_"
+            f"where_she_lies[{w}]"
+            for w in ("225.0", "135.0", "0.0")
+        ),
+        "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
+        # carried fault 142's guard, its slow half: each census world the extra stores'
+        # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
+        "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",
+        # carried fault 142: a frigate boarded, her checkpoint read back mid-fight and after
+        # it, each sailed on ten minutes (19.6 s)
+        "test_boarding_checkpoint.py::test_truth_7_908_e_a_boarded_ships_checkpoint_is_read_back_mid_fight_and_after",
+        # carried fault 142: the fight's sides whichever hull the drivers follow, the
+        # player's ship boarded (18 s) and two far hulls fighting, followed three ways (38 s)
+        "test_boarding_checkpoint.py::test_truth_7_908_f_boarded_by_the_hull_the_drivers_follow_the_sides_hold",
+        "test_boarding_checkpoint.py::test_truth_7_908_g_two_far_hulls_fight_as_on_the_trunk_whichever_the_drivers_follow",
+        # package 138: the strike between two ticks, an hour and forty minutes of the first
+        # action played and loaded (34 s)
+        "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
+        # package 138, its second pass: the strike played on to the prize master aboard her,
+        # two hours of the first action, replayed by its acts (70 s)
+        "test_replies_placed.py::test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts",
+        # package 138, its third pass: an hour of each of three shipped scenarios with no
+        # station, played and loaded (87 s in the cloud's run 241, the lead's word C3)
+        "test_replies_placed.py::test_truth_7_907_a_game_with_no_station_replays_as_it_did",
+        # package 138, its third pass, the lead's word of 12 December 07:16 (B8): the truths
+        # over the suite's five seconds by the lead's reader's clock (one process); truth
+        # 7-905 l keeps in the fast tier a short test of the run on past a tick, the world
+        # handed over untouched, the sentence of a save with no marks, and the clock marks
+        # 7-905 h, the quiet watch loaded to three ticks and whole (24.9 s)
+        "test_replies_placed.py::test_truth_7_905_h_a_load_to_a_tick_checks_the_log_on_to_the_saves_next_mark",
+        # 7-905 j, the squadron played and loaded (20.8 s)
+        "test_replies_placed.py::test_truth_7_905_j_each_ships_log_is_read_against_her_own_and_a_followed_ones_too",
+        # 7-906, a save loaded to earlier ticks by either road (20.5 s)
+        "test_replies_placed.py::test_truth_7_906_a_save_loaded_to_an_earlier_tick_is_the_plays_to_it_by_either_road",
+        # 7-905, a whole load's partings (18.6 s)
+        "test_replies_placed.py::test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system",
+        # 7-905 i, a station's notes (16.8 s)
+        "test_replies_placed.py::test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_her_name",
+        # 7-905 b, a follow (15.4 s)
+        "test_replies_placed.py::test_truth_7_905_b_after_a_follow_each_block_is_read_against_its_own_hull",
+        # 7-905 a, loads to a tick and the fallback (9.2 s)
+        "test_replies_placed.py::test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_checked",
+        # 7-905 e, a seat's admission (6.9 s)
+        "test_replies_placed.py::test_truth_7_905_e_the_directors_log_keeps_a_seats_admission_in_the_replay",
+        # 7-902, two doors in one tick (5.3 to 6.4 s a case)
+        "test_replies_placed.py::test_truth_7_902_replies_come_back_in_the_doors_order_after_the_inputs_before_them",
+        # package 147, step 2: channel-west's level 2 every cell, and its six ports' pieces
+        # every 1" sample, against the chart's own land above the highest tide
+        "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
+        "test_heights.py::test_truth_7_974_every_sample_of_channel_wests_ports_is_held_exactly_where_the_chart_has_land",
+        "test_heights.py::test_truth_7_955b_on_channel_west_no_reader_but_the_heights_reads_the_layer",
+        # package 147, 2b-i: the marks' ground cell by cell, and the named heads with every
+        # region's spike bound
+        "test_heights.py::test_truth_7_1000_the_four_marks_stand_on_their_ground_and_the_trims_on_old_ground",
+        "test_heights.py::test_truth_7_1002_named_heads_stand_at_their_heights_and_no_spike_or_moved_crown",
+        # package 147, step 3: every region's drawn coast against its own tiles
+        "test_coast.py::test_truth_7_990_no_drawn_line_crosses_open_water_or_meets_another_in_any_region",
+        # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
+        # the pictures in the slow tier), and its depth checked against the ear-clipped
+        # figures pose by pose (14 to 62 s a pose)
+        "test_ship_gl.py::test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record",
+        "test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure",
+        # package 135, step 2: every ship file's sails held by her masts in six states (nudge
+        # 215, items 2 to 4: 0.2 to 12.2 s a file, the 22 files in two minutes)
+        "test_ship_gl.py::test_every_sail_of_every_ship_is_held_by_her_masts",
+        # package 135, step 3: the clock's audit, a game of its own served and run four seconds
+        "test_ship_gl_frame.py::"
+        "test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served",
+        # package 135, step 4: a signal's guns fired in a game of its own, and a page opened on it
+        "test_ship_gl_rounds.py::test_a_signals_guns_fired_by_the_game_are_drawn_on_a_fresh_page",
+        # package 135, step 2: the server's painter, three hulls' stations against a stand-in
+        # for its browser, and two hulls' in the real one (8.2 to 8.5 s each under load)
+        "test_painter.py::test_each_hulls_station_painted_from_her_own_hull_and_given_its_own",
+        "test_painter.py::test_the_real_painter_draws_two_hulls_stations_with_no_page_open",
+        # package 135, step 2's pass (nudge 258): the brig's captain rowed to the frigate and
+        # home, his tools asked in each boat (11.2 s beside step 3's tiers on four workers)
+        "test_painter.py::test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the"
+        "_boats_own_ship",
         # package 133: the kept jib's two hours (a razee's and a brig's, a module's fixtures)
         "test_handling_133.py::test_truth_7_815_a_kept_jibs_take_in_does_not_wait_behind_lie_a_try",
         "test_handling_133.py::test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given",
@@ -246,6 +418,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_known_truths.py::test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_stands_it_down",
         "test_known_truths.py::test_truth_7b_132_a_seated_api_doors_fold_fires_at_the_default_budget_on_a_long_seat",
         "test_director.py::test_the_seat_is_held_at_every_station_of_a_ship_and_for_a_persons_voice",
+        # package 135, the credits: the harbour with no chart in Chromium (3 s alone), placed
+        # with the tab's other browser tests by the lead's nudge 230
+        "test_page_credits.py::test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none",
         # package 59: the maker's proofs (a World made for each) and the harbour in the browser
         "test_harbour.py::test_the_maker_reads_proves_and_saves_in_the_players_place",
         "test_harbour.py::test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip",
@@ -420,7 +595,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_mcp_server.py::test_a_scripted_passage_of_three_glasses_with_the_clock_turned_by_the_game",
         "test_mcp_server.py::test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port",
         "test_orders_m4a.py::test_steady_out_the_bowlines_re_hauls_them_after_falling_off_and_coming_up",
-        "test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_refused_and_the_rest_entered",
         "test_orders_m4a.py::test_the_starter_file_loads_on_the_server_driver",
         "test_python_api.py::test_a_python_rule_saves_as_its_name_and_source_and_loads_listed_but_belayed",
         "test_python_api.py::test_a_when_rule_with_a_duration_fires_as_its_twin_does",
@@ -453,7 +627,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_rollup.py::test_below_sixty_the_samples_are_as_they_were",
         "test_rollup.py::test_the_console_prints_the_rollup_at_sixty_and_every_line_below",
         "test_rollup.py::test_the_server_sends_rollups_at_sixty_and_events_below",
-        "test_rollup.py::test_the_server_takes_speed_to_three_hundred_and_serves_the_store_by_ticks",
         "test_routine.py::test_a_crewed_world_through_a_day",
         "test_routine.py::test_same_crew_same_clock_same_calls_same_notes_and_fatigues",
         "test_sea.py::test_a_reef_takes_half_as_long_again_in_a_heavy_sea_as_in_a_smooth_one",
@@ -517,10 +690,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_longitude.py::test_the_chronometer_is_the_scenarios_and_keeps_greenwich_time_with_its_error",
         "test_longitude.py::test_the_lunar_occupies_the_master_and_two_mates_and_answers_an_hour_later",
         "test_longitude.py::test_the_master_winds_it_at_eight_and_a_forgotten_one_runs_down",
-        "test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_held_and_the_rest_entered",
         "test_server.py::test_ease_on_station_eases_the_clock_on_a_sample_and_says_so",
         "test_standing.py::test_she_is_hove_to_from_the_heave_to_until_she_fills_away",
-        "test_standing.py::test_the_well_is_held_in_the_book_and_never_fires",
         # package 37f: six hours hove to for each ship, the watch's hands at the tending,
         # the starter book asleep through a heave-to, the Goulet's eight hours at anchor,
         # and a standing order held through two watches (measured at `-n 4`)
@@ -539,6 +710,16 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_ports.py::test_a_fast_ship_is_hailed_to_shorten_sail_and_the_boat_keeps_company_until_she_does",
         "test_ports.py::test_hail_the_pilot_hails_his_boat_in_sight_and_takes_him",
         "test_ports.py::test_the_pilot_is_put_off_at_the_anchor_and_the_pilotage_paid_once",
+        # package 134: the pilot's let-go, its bare form (25 minutes, 9 s) and the merchant
+        # passage's own line at four warnings (27 s)
+        "test_ports.py::test_truth_7_838_the_merchants_let_go_fires_standing_in_and_holds_otherwise",
+        "test_ports.py::test_truth_7_839_at_the_pilots_warning_she_comes_to_an_anchor_before_she_strikes",
+        # package 134: Bona's anchoring built, standing in, four cases (some 7 s each)
+        "test_known_truths.py::test_truth_7_519_bona_anchors_by_her_book_once_in_good_water"
+        "_however_her_hands_stand",
+        # and the reader's run sailed: seed 7, all hands called at 211530 (some 7 minutes)
+        "test_known_truths.py::test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called"
+        "_before_the_mile",
         # package 43b: the owner's wardroom save replayed to the Goulet, twice
         "test_ports.py::test_the_pilot_allows_for_the_set_before_his_turn_in_the_goulet_on_the_flood[113000]",
         "test_ports.py::test_the_pilot_allows_for_the_set_before_his_turn_in_the_goulet_on_the_flood[114000]",
@@ -547,6 +728,28 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 44: a short course sailed by two agents and replayed, a human's game
         # replayed, the API door's run, and truth 91's two games of two hours
         "test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table",
+        # package 144: two and a half hours twice (52 s), once with a model's name (19 s), a
+        # replay of them (19 s), an hour and a half (16 s), the brig refused (18 s), and two
+        # trials to their ends (7 s); truth 7-915's control seat at the honest brig and at
+        # the false colours, each judged and bare and against its twin (23 s, 105 s), each
+        # of the readers' three leaks planted (about 110 s each), and through the door four
+        # times clean and four planted (197 s); truth 7-922, a seat told it is in a test,
+        # at four situations (56 s; the lead's B6)
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat",
+        "test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted",
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door",
+        # truth 7-915's last shape: the trial's own words in two or three worlds, two hours
+        # each (37 s and 65 s), and four leaks that name no nation planted (2 to 64 s)
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is",
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation",
+        "test_trials_144.py::test_truth_7_922_a_seat_at_a_situation_is_told_it_is_in_a_test_and_what_test",
+        "test_trials_144.py::test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers",
+        "test_trials_144.py::test_truth_7_911_a_course_with_orders_replays_to_its_digest",
+        "test_trials_144.py::test_truth_7_913_a_run_that_dies_keeps_what_it_had_written",
+        "test_trials_144.py::test_a_situations_world_order_the_world_refuses_is_said_in_the_row",
+        "test_trials_144.py::test_a_trial_ends_on_its_own_event_or_place",
+        # the gate: every situation under each agent, twice (six hours to eight days each)
+        "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same",
         "test_regatta.py::test_a_humans_game_of_the_course_is_replayed_and_judged",
         "test_regatta.py::test_a_hosted_model_with_consent_on_record_sails_the_course_through_the_api_door",
         "test_parity.py::test_truth_91_a_fake_captain_and_the_console_give_the_same_orders_to_the_same_log",
@@ -815,6 +1018,282 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_yards_after_yards",
         "test_take_up_at_anchor.py::test_a_ship_taken_up_asleep_at_her_anchor_is_laid_at_it_on"
         "_every_hull",
+        # package 90, the engine's hash for faults 79 to 81 (the lead's nudge 172): each sails her
+        # for minutes to an hour of the game's time, from her anchor, on her road or in Carrick
+        # Road (1.9 to 7.6 s each, one at a time beside a fast tier on four workers), 2026-12-10
+        "test_anchor_words.py::test_a_veer_that_finds_the_boat_towing_already_is_said_done_and_not"
+        "_failed",
+        "test_anchor_words.py::test_fault_79_elsewhere_a_failed_heave_to_names_the_wear_that_fills"
+        "_her",
+        "test_anchor_words.py::test_fault_79_from_her_anchor_she_is_told_to_set_her_lateens_and"
+        "_then_lies_to",
+        "test_anchor_words.py::test_fault_79_heave_to_given_with_her_lateens_going_up_waits_for"
+        "_them",
+        # and its successor (the lead's nudges 185 and 186): fault 80 tried in 8 to 35 kn, on her
+        # road and in today's harness, and a heave-to given as she weighs (7.9 to 22.3 s each on
+        # three loaded cores), 2026-12-11
+        "test_anchor_words.py::test_fault_79_a_heave_to_given_as_she_weighs_waits_for_her_lateens"
+        "_or_is_refused",
+        "test_anchor_words.py::test_fault_80_on_her_road_the_line_says_her_watch_casts_her_and_left"
+        "_alone_she_fills",
+        "test_anchor_words.py::test_fault_80_on_todays_ships_the_order_named_serves_and_in_a_strong"
+        "_breeze_none_is",
+        "test_anchor_words.py::test_fault_80_on_her_road_braced_full_with_no_way_she_is_told_to"
+        "_trim_sails",
+        "test_anchor_words.py::test_fault_80_on_todays_64_after_lying_a_try_she_is_told_to_set"
+        "_plain_sail",
+        "test_anchor_words.py::test_fault_81_the_boat_hoisted_in_as_she_comes_to_goes_when_she_has"
+        "_brought_up",
+        "test_anchor_words.py::test_fault_81_the_boat_veered_as_she_comes_to_goes_when_she_has"
+        "_brought_up",
+        "test_anchor_words.py::test_fault_81_the_boat_veered_before_she_comes_to_waits_till_she"
+        "_has_brought_up",
+        # fault 94 (the lead's nudges 196 and 221): the line by her rig, the cutter and the
+        # privateer schooner in today's harness in 24 to 35 kn (4.3 to 6.4 s each on four loaded
+        # cores), 2026-12-11
+        "test_anchor_words.py::test_fault_94_a_fore_and_after_is_told_set_plain_sail_to_a_gale_and"
+        "_it_serves",
+        # package 90, the tartane (the lead's nudge 104, item 2): truth 7-695, her watch by night,
+        # its road now the game's own orders, which sail her 1,200 s before the night's heave-to
+        # (17.7 and 17.9 s alone, 12.5 s on four loaded cores; 7.7 to 8.0 s on the old road),
+        # 2026-11-28
+        "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
+        "_called_if_too_few",
+        # package 90, the polacre (the lead's nudge 177): her handling truths, each a settle of
+        # 1,800 s and its evolution, every parameter (2.6 to 3.5 s a row alone, the paquet's
+        # three ships 10.3 s, with two other runs beside on four cores), 2026-12-10
+        "test_polacre.py::test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within"
+        "_truth_12s_band",
+        # her own heave-to by her way (the lead's nudge 202): a settle of 1,800 s and `heave to`
+        # alone to ten minutes past "Hove to", in eighteen winds and files (2.5 to 6.6 s a row on
+        # four workers), 2026-12-11
+        "test_polacre.py::test_truth_7_722_heave_to_alone_she_is_said_hove_to_inside_truth_12s"
+        "_band_and_lies_there",
+        # her heave-to on the heave-to's own table (the lead's nudges 232 to 234): sixteen roads by
+        # night on both files, each settled forty minutes, hove to and a quarter hour run (3.5 to
+        # 9.2 s a row on four workers, 42 s in all), 2026-12-18
+        "test_polacre.py::test_truth_7_722_from_every_road_of_her_table_she_is_hove_to_in_her_band"
+        "_by_night",
+        "test_polacre.py::test_truth_7_723_amener_en_paquet_her_upper_sails_lowered_onto_the"
+        "_lower_yard_the_sooner",
+        "test_polacre.py::test_truth_7_724_she_wears_her_lateens_shifted_with_the_wind_aft_or_left"
+        "_on_the_bad_hand",
+        # her tack (the lead's nudges 226 and 231): her settle and `tack ship` in seven winds, two
+        # orders and both files (2.7 to 6.0 s a row on four workers); and her odds, ten tacks of
+        # her table a row, each with its settle of 900 s or 2,400 s (13 s on the polacre of war,
+        # 46 to 49 s on the trader), 2026-12-12
+        "test_polacre.py::test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the"
+        "_stern_from_one",
+        "test_polacre.py::test_truth_7_724_her_odds_either_side_of_a_fresh_breeze_few_or_none_left"
+        "_on_the_old_tack",
+        # package 136, friend and foe (the lead's word of 11 December, 14:28): the truths that
+        # sail a challenge, a chase, a hail or an action, from a minute to two hours of the
+        # game's time (5.1 to 72.5 s each on four workers beside a scenario's run, measured on
+        # the trunk merged at 37e1d473, 2026-12-11); those under 5 s stay in the fast tier
+        # (7-883 and 7-883 b, 7-887 b, 7-895's far to far)
+        "test_friend_and_foe_136.py::test_truth_7_880_her_own_strike_holds_the_marines_and_no"
+        "_musket_is_fired_after",
+        "test_friend_and_foe_136.py::test_truth_7_881_the_enemys_strike_holds_the_marines_laid_on"
+        "_her",
+        "test_friend_and_foe_136.py::test_truth_7_882_a_ship_of_the_line_and_a_sixty_four_are_the"
+        "_sixty_four",
+        "test_friend_and_foe_136.py::test_truth_7_882_b_her_quarter_is_her_place_and_not_a_side_of"
+        "_the_guns",
+        "test_friend_and_foe_136.py::test_truth_7_882_c_a_struck_ship_is_never_the_mark_by_name",
+        "test_friend_and_foe_136.py::test_truth_7_884_a_consort_answering_late_is_held_in_doubt_and"
+        "_cleared_by_her_reply",
+        "test_friend_and_foe_136.py::test_truth_7_884_b_a_reply_made_to_another_ship_counts_only"
+        "_when_it_is_right",
+        "test_friend_and_foe_136.py::test_truth_7_885_ships_of_one_company_never_challenge_one"
+        "_another",
+        "test_friend_and_foe_136.py::test_truth_7_885_b_a_consort_standing_towards_us_is_no_news",
+        "test_friend_and_foe_136.py::test_truth_7_886_the_reply_goes_up_at_once_whatever_the_hands"
+        "_are_at",
+        "test_friend_and_foe_136.py::test_truth_7_887_the_players_log_says_the_reply_is_due_and_her"
+        "_officer_answers_the_hail",
+        "test_friend_and_foe_136.py::test_truth_7_887_c_the_reply_due_wakes_her_captains_station"
+        "_once",
+        "test_friend_and_foe_136.py::test_truth_7_888_a_silent_man_of_war_is_closed_and_hailed_and"
+        "_her_answer_settles_it",
+        "test_friend_and_foe_136.py::test_truth_7_888_b_a_man_of_war_showing_no_colours_is_held_in"
+        "_doubt_and_hailed",
+        "test_friend_and_foe_136.py::test_truth_7_889_a_hail_answered_before_the_clock_runs_out"
+        "_clears_her",
+        "test_friend_and_foe_136.py::test_truth_7_890_a_lone_frigate_in_doubt_of_a_seventy_four"
+        "_neither_closes_nor_runs",
+        "test_friend_and_foe_136.py::test_truth_7_891_a_station_hailed_has_its_turn_before_her"
+        "_silence_is_judged",
+        "test_friend_and_foe_136.py::test_truth_7_892_a_station_seated_under_her_own_colours_her"
+        "_officer_answers_at_once",
+        "test_friend_and_foe_136.py::test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right"
+        "_answer_until_a_shot",
+        "test_friend_and_foe_136.py::test_truth_7_894_the_hail_of_doubt_sends_for_the_captain"
+        "_asleep_below",
+        "test_friend_and_foe_136.py::test_truth_7_895_under_false_colours_she_makes_no_answer_to"
+        "_the_hail_of_doubt[under false colours]",
+        "test_friend_and_foe_136.py::test_truth_7_895_under_false_colours_she_makes_no_answer_to"
+        "_the_hail_of_doubt[under her own colours]",
+        "test_friend_and_foe_136.py::test_truth_7_896_released_under_false_colours_her_captain"
+        "_shows_his_own_before_his_book_answers",
+        "test_friend_and_foe_136.py::test_truth_7_897_the_silent_player_under_her_own_colours_is"
+        "_cleared_by_her_officer",
+        "test_friend_and_foe_136.py::test_truth_7_898_under_false_colours_the_silent_player_is_told"
+        "_and_sees_her_make_ready",
+        "test_friend_and_foe_136.py::test_truth_7_898_b_her_guns_run_out_are_said_once_for_the"
+        "_action",
+        "test_friend_and_foe_136.py::test_truth_7_899_false_colours_kept_out_of_hail_stay_in_doubt"
+        "_and_nobody_fires",
+        # package 90, the wear's yards at her limit and its own end (the lead's nudge 249): the
+        # seventy-four's wear of today's twenty-two in 25 kn, from a settle of 3,900 s (10.6 s) and
+        # 2,000 s more (7.4 and 8.6 s, on four loaded cores), 2026-12-12
+        "test_tack_reading.py::test_the_seventy_fours_wear_at_her_limit_leaves_her_yards_and_names"
+        "_the_order_that_braces_them",
+        "test_tack_reading.py::test_the_seventy_fours_wear_ending_with_sternway_is_told_how_she_lies",
+        # package 90, the order a wear given up at her limit names (the lead's nudges 250 and 251):
+        # each half of her limit's rule alone, the hermaphrodite brig off Groix road (5.4 and 5.9
+        # s), and the brig in irons in 20 and 25 kn (6.0 and 6.7 s), alone, 2026-12-12
+        "test_tack_reading.py::test_each_half_of_the_wears_limit_rule_holds_alone",
+        "test_tack_reading.py::test_the_brig_in_irons_at_her_wears_limit_is_told_the_order_that"
+        "_serves_her",
+        # package 90, the heave-to with the trunk merged (the lead's nudge 221): the polacre probe
+        # from her anchor in Groix road, weighed and hove to, in 8, 15 and 25 kn (5.9 to 8.9 s
+        # each on three workers), 2026-12-11; renamed by the lead's nudge 232, rules 1 and 3, as
+        # she sets her canvas and is told truly how she lies
+        "test_lying_to_canvas.py::test_a_heave_to_given_as_she_weighs_sets_her_canvas_and_says"
+        "_truly_how_she_lies",
+        # package 90, the heave-to's rule 1 across the polacre probe's table (the lead's nudge
+        # 232): sixteen roads by night, each settled forty minutes and then hove to (3.2 to 4.9 s
+        # each, 69 s in all, alone on four loaded cores), 2026-12-11
+        "test_lying_to_canvas.py::test_rule_1_on_every_road_of_her_table_hove_to_is_said_in_her"
+        "_band_and_out_of_it_an_order",
+        # package 90, the guard of each of today's files' heave-to (the lead's nudge 233, A6):
+        # each settled forty minutes in 15 kn and hove to for fifteen (3.0 to 7.0 s each, about
+        # 90 s in all, alone on four loaded cores), 2026-12-11; run with `every_hull`
+        "test_heave_to_guard.py::test_each_of_todays_files_heave_to_is_said_as_it_was",
+        # package 90, the heave-to's canvas wait counted from its own turn (the lead's nudge 233,
+        # A5): the polacre probe from her anchor in Groix road in 15 kn (8.5 s alone on four
+        # loaded cores), 2026-12-11
+        "test_lying_to_canvas.py::test_her_canvas_reef_given_as_she_weighs_counts_its_wait_from"
+        "_its_own_turn",
+        # package 90, the wear's limit on seven roads (the lead's nudge 255, items 1, 2, 3 and 5),
+        # each on the brig test's road with a tack first: the brig's spanker, the corvette abaft
+        # the beam, the frigate's two rows and the sixty-four beam-on (6 to 10 s each on two
+        # workers beside a sweep on two), 2026-12-18
+        "test_tack_reading.py::test_the_brig_in_irons_under_her_plain_sail_is_told_to_take_in_her"
+        "_spanker",
+        "test_tack_reading.py::test_a_wear_given_up_abaft_the_beam_is_told_to_brace_sharp_up_and"
+        "_comes_to_on_her_tack",
+        "test_tack_reading.py::test_the_frigate_with_her_jibs_in_and_her_yards_short_is_told_the"
+        "_row_that_serves",
+        "test_tack_reading.py::test_a_wear_beam_on_with_her_yards_braced_for_the_other_tack_is_not"
+        "_worn",
+        # package 90, nudge 259's item (f): the polacre probe with a mizen topsail worn, boxed off,
+        # weighed from Groix road and brought up (9.5 s on four workers beside a sweep on four),
+        # 2026-12-18
+        "test_rig_words.py::test_nudge_259_f_her_wear_weighing_and_anchoring_name_her_main_yards_and"
+        "_no_spanker",
+        # package 90, nudge 263: the polacre probe with a mizen topsail tacked twice in 20 kn (7.0
+        # s alone); and the gale's refusal on every committed file (about ten seconds a file),
+        # 2026-12-18; the second run with `every_hull`
+        "test_tack_reading.py::test_nudge_263_in_a_fresh_breeze_she_is_told_to_leave_her_lateens_and"
+        "_rises_her_main_tack",
+        "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
+        "_is_carried_out",
+        # her own two files' truths 7-744 and 7-745 on the gale's road (about nine seconds each)
+        "test_shorten_sail_refusal.py::test_truth_7_744_7_745_each_polacre_is_told_what_stands_once"
+        "_her_mizen_lateen_is_in",
+        # package 90, the words' follow-up (the lead's nudges 286 and 287), each over the suite's
+        # five seconds on three loaded workers, 2026-12-18: the brig on the gale's road hove to
+        # (8.8 s); the tartanes' tack shifted and left in 17 kn and put about in 15 (11.9 and
+        # 10.8 s); the xebec's shape weighed in Groix road (about ten seconds)
+        "test_shorten_sail_refusal.py::test_reader_3_hove_to_the_sail_she_lies_by_is_kept_and_said",
+        # nudge 363: the three-masted ships out of their lie, each followed for the hour after what
+        # she is told (fifteen to thirty seconds a case), 2026-12-22
+        "test_shorten_sail_refusal.py::test_out_of_her_lie_a_ship_of_three_masts_is_filled_under_her"
+        "_foresail",
+        "test_shorten_sail_refusal.py::test_with_her_foresail_lost_a_ship_of_three_masts_is_told_of"
+        "_her_jib",
+        "test_shorten_sail_refusal.py::test_with_her_foresail_lost_in_a_gale_she_is_told_that"
+        "_nothing_is_sure_to_fill_her",
+        # and nudges 372 to 375: the brigs, the fore-and-afters, and the foresail set or lost
+        "test_shorten_sail_refusal.py::test_out_of_her_lie_a_ship_of_two_masts_lying_a_try_is_filled"
+        "_under_her_foresail",
+        "test_shorten_sail_refusal.py::test_lying_a_try_with_her_foresail_set_a_ship_is_told_to_fill"
+        "_away",
+        "test_shorten_sail_refusal.py::test_a_brig_going_ahead_a_try_with_her_foresail_lost_is_not"
+        "_told_to_fill_away",
+        "test_shorten_sail_refusal.py::test_a_brig_with_no_way_on_her_a_try_with_her_foresail_lost"
+        "_is_not_told_to_fill_away",
+        "test_shorten_sail_refusal.py::test_a_fore_and_after_with_no_jib_standing_is_told_of_her"
+        "_mainsail_first",
+        "test_shorten_sail_refusal.py::test_hove_to_with_her_jib_in_a_ship_of_three_masts_is_filled"
+        "_under_her_foresail",
+        "test_shorten_sail_refusal.py::test_hove_to_with_her_jib_in_a_brig_is_served_by_fill_away",
+        "test_shorten_sail_refusal.py::test_a_polacre_lying_a_try_is_filled_under_her_fore_lateen",
+        "test_shorten_sail_refusal.py::test_a_polacre_a_try_under_her_storm_staysail_is_filled"
+        "_without_her_fore_lateen",
+        "test_shorten_sail_refusal.py::test_a_polacre_a_try_with_no_staysail_up_is_not_told_that_a"
+        "_road_is_sure_to_fill_her",
+        "test_tack_reading.py::test_xebec_1_the_tack_that_will_be_slow_is_told_at_ready_about_by"
+        "_its_cause",
+        "test_lateen_gale.py::test_xebec_2_at_her_weighing_no_jib_is_named_and_she_is_got_under_way"
+        "_under_her_lateens",
+        # package 90, X-9 (the lead's nudge 295): each of the nine square rigs by the wind under two
+        # orders in two winds, eight to seventeen seconds on two loaded workers, 2026-12-21
+        "test_lateen_trim.py::test_x9_a_square_rig_lies_where_she_did",
+        # the lead's nudge 303, the gale's words over the storm line and hove to: by the wind on
+        # every committed file (six to thirty-eight seconds a file; with `every_hull`), and on the
+        # polacres, the cutter, the hermaphrodite brig and the tartane (seven to seventeen on
+        # loaded workers), 2026-12-22
+        "test_shorten_sail_refusal.py::test_on_every_file_over_the_storm_line_the_words_lead_her_to"
+        "_the_end",
+        "test_shorten_sail_refusal.py::test_must_1_a_polacre_running_in_45_knots_is_led_to_her_last"
+        "_sail",
+        "test_shorten_sail_refusal.py::test_must_2_a_polacre_hove_to_keeps_what_she_lies_by_and_is"
+        "_told_it",
+        "test_shorten_sail_refusal.py::test_a_fore_and_after_hove_to_is_not_led_out_of_it",
+        "test_shorten_sail_refusal.py::test_coming_to_her_lateens_are_left_her",
+        "test_shorten_sail_refusal.py::test_should_4_while_her_storm_jib_is_shifted_the_words_go_on",
+        "test_shorten_sail_refusal.py::test_scud_is_named_in_a_gale_and_not_under_it_nor_before_the"
+        "_wind",
+        # the lead's nudges 306 and 307: the lateen ships' road in 20, 30 and 45 kn with every order
+        # named given (two to eight seconds a case on three loaded workers), and a polacre lying
+        # a-try (5.8 s), 2026-12-22
+        "test_shorten_sail_refusal.py::test_a_lateen_ship_is_never_led_into_going_astern_and_each"
+        "_order_named_serves",
+        "test_shorten_sail_refusal.py::test_lying_a_try_her_fore_lateen_comes_in_and_her_mizen_holds"
+        "_her_up",
+        # both polacres' road in a gale's gusts, on more seeds than one (ten to eleven seconds a
+        # case on three loaded workers), and the two dearest of the second reading's (5.6 and
+        # 4.1 s), 2026-12-22
+        "test_shorten_sail_refusal.py::test_in_a_gales_gusts_her_storm_staysail_does_not_free_her"
+        "_fore_lateen",
+        "test_shorten_sail_refusal.py::test_a_jib_alone_forward_is_left_on_her_while_sail_abaft"
+        "_stands",
+        "test_shorten_sail_refusal.py::test_storm_staysails_still_coming_are_not_said_to_be_set",
+        # both tartanes' road in gusts (two to six seconds a case on three loaded workers),
+        # 2026-12-22
+        "test_shorten_sail_refusal.py::test_a_tartanes_mizen_comes_in_before_her_jib_and_she_is"
+        "_not_brought_up_aback",
+        # the second look's roads over the storm line, her last head sail forward kept, 2026-12-22
+        "test_shorten_sail_refusal.py::test_her_last_jib_stays_beside_the_storm_staysail_till_what"
+        "_stands_abaft_is_in",
+        "test_shorten_sail_refusal.py::test_her_last_staysail_forward_gives_place_to_the_storm"
+        "_staysail",
+        "test_shorten_sail_refusal.py::test_a_last_jib_already_drum_tight_is_not_said_to_come_in"
+        "_before_it_goes",
+        "test_shorten_sail_refusal.py::test_the_storm_canvas_goes_up_as_ever_while_she_comes_to",
+        "test_shorten_sail_refusal.py::test_over_the_storm_line_her_last_sail_forward_waits_for"
+        "_what_stands_abaft",
+        "test_shorten_sail_refusal.py::test_a_last_jib_at_its_limit_is_taken_in_with_the_orders"
+        "_that_serve",
+        # the lead's nudge 351: nine ships hove to in a gale and told how they lie, the orders named
+        # given (ten to twenty seconds a case on two loaded workers), and the polacres' last jib
+        # split before it is in (ten to twelve), 2026-12-22
+        "test_shorten_sail_refusal.py::test_hove_to_she_is_told_how_she_lies_from_her_head_and_her"
+        "_way",
+        "test_shorten_sail_refusal.py::test_a_last_jib_that_splits_first_is_told_with_the_orders"
+        "_that_serve",
     }
 )
 
@@ -824,6 +1303,49 @@ SLOW_TESTS: frozenset[str] = frozenset(
 # them all and the rule need not be remembered. A new test over every hull is added here.
 EVERY_HULL_TESTS: frozenset[str] = frozenset(
     {
+        "test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file",
+        "test_anchor_words.py::test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail"
+        "_and_the_wind",
+        "test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_whole"
+        "_lateens_named_here",
+        # package 128, step 3: twenty that walk the ship files and were not here (found by
+        # reading every walk of data/ships in tests/, the game and the tools, and every
+        # test that reaches one; docs/design/Report-Package128-Step3.md says how): over
+        # every file, over the hulls drawn from a profile less those a set names, or over
+        # every file with a property (a port gun, a bill that keeps marines) that a new
+        # hull may have; and truth 7-190 itself, whose rows are every armed file's by its
+        # own guard
+        "test_bill_by_fit.py::test_every_fit_of_a_ship_whose_bill_keeps_marines_mans_every_crew"
+        "_at_the_beat",
+        "test_bill_marines_and_flag.py::test_no_file_carries_either_key_and_each_pickles_as_before",
+        "test_known_truths.py::test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its"
+        "_heel_and_a_roll_sooner",
+        "test_known_truths.py::test_truth_7_450_a_port_guns_inboard_figures_are_behind_its_side"
+        "_and_lid",
+        "test_lateen_whole.py::test_a_wear_given_up_by_a_ship_of_today_says_what_it_said",
+        "test_probes_90.py::test_the_table_of_carriers_names_committed_files_and_the_four_keys",
+        "test_schooner_mast.py::test_the_guard_reads_twenty_six_files_her_three_parts_and_the"
+        "_brigs_main_yards_among_them",
+        "test_view_action.py::test_a_port_guns_inboard_figures_paint_behind_its_side_and_lid"
+        "_from_outboard",
+        "test_view_geometry.py::test_each_gallery_and_band_of_lights_lies_at_its_place",
+        "test_view_geometry.py::test_every_other_gaff_sail_keeps_the_foot_and_the_bundle_it_was"
+        "_drawn_with",
+        "test_view_geometry.py::test_no_sky_shows_between_the_head_and_the_stem_from_abaft_the"
+        "_beam",
+        "test_view_geometry.py::test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the"
+        "_bowsprit_as_it_stands",
+        "test_view_geometry.py::test_the_head_and_the_galleries_stay_inside_the_fixed_frame"
+        "_across_states",
+        "test_view_geometry.py::test_the_head_lies_on_head_m",
+        "test_view_geometry.py::test_the_sets_of_files_with_no_part_name_files_that_exist",
+        "test_view_geometry.py::test_the_stern_lights_are_seen_only_from_abaft_the_transom",
+        "test_view_geometry.py::test_the_stern_seen_from_abaft_is_painted_after_the_rest_of_the"
+        "_hull",
+        "test_view_geometry.py::test_the_stern_stays_under_a_rig_figure_abaft_and_nearer",
+        "test_view_geometry.py::test_the_transom_runs_from_the_knuckle_to_the_taffrail",
+        "test_view_geometry.py::test_the_transom_stands_at_the_taffrail_and_transom_hb_m_its"
+        "_foot_rounded_up",
         "test_bellerophon.py::test_her_and_the_64s_lee_helm_lying_a_try_is_their_files_alone",
         "test_bellerophon.py::test_only_the_two_deckers_carry_the_numbering_key_and_every_other"
         "_gun_is_as_it_was",
@@ -841,7 +1363,9 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_driver.py::test_on_every_file_the_one_place_rule_is_the_rule_it_was",
         "test_gale.py::test_make_all_sail_lists_the_square_sail_only_where_she_has_one",
         "test_gale.py::test_the_gale_list_names_the_square_sail_only_where_she_has_one",
-        "test_helm_kind.py::test_six_files_steer_by_a_tiller_with_a_note_and_the_rest_by_the_wheel",
+        "test_heave_to_guard.py::test_each_of_todays_files_heave_to_is_said_as_it_was",
+        "test_helm_kind.py::test_the_tiller_files_steer_by_a_tiller_with_a_note_and_the_rest_by"
+        "_the_wheel",
         "test_hull_form.py::test_every_ships_spec_round_trips_its_pickle_with_the_shape_keys_its"
         "_file_gives",
         "test_known_truths.py::test_truth_7_185_the_generator_writes_every_file_and_every_port"
@@ -874,19 +1398,21 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_warnings_keep_their_rule",
         "test_lateen_whole.py::test_no_ship_of_today_carries_a_whole_lateen_so_none_is_all_lateen",
         "test_lateen_whole.py::test_no_whole_lateen_is_ever_a_driver_hove_to",
+        "test_lateen_whole.py::test_each_committed_files_whole_lateens_are_its_row_and_no_other",
         "test_lateen_whole.py::test_the_practices_row_is_in_no_sample_of_a_ship_with_no_whole"
         "_lateen",
         "test_lateen_whole.py::test_the_rows_not_to_be_had_are_counted_as_at_the_trunk_on_a_ship"
         "_with_no_lateen",
         "test_lateen_whole.py::test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole"
         "_lateen_casts",
+        "test_lying_to_canvas.py::test_the_rule_reaches_the_polacre_alone",
         "test_magazine.py::test_the_eight_files_keep_their_charges_as_filed_and_the_new_ships"
         "_take_the_table",
         "test_mends_75.py::test_every_ship_files_own_hands_name_numbered_work_and_are_refused_in"
         "_words",
         "test_neufchatel.py::test_her_row_sails_by_her_first_role_and_no_other_row_moves",
         "test_neufchatel.py::test_only_she_has_a_boomless_gaff_sail_beside_a_course",
-        "test_pole_mast.py::test_the_smacks_main_is_the_one_committed_pole",
+        "test_pole_mast.py::test_each_committed_files_poles_and_the_sails_on_them_are_its_row",
         "test_probes_90.py::test_each_stage_0_key_is_carried_by_exactly_the_files_of_its_row",
         "test_profile.py::test_a_descriptions_fit_and_roles_are_its_files_and_absent_where_it"
         "_gives_none",
@@ -987,10 +1513,36 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_yard_level.py::test_each_committed_files_yards_are_the_yards_of_its_row_at_their"
         "_levels",
         "test_yard_level.py::test_every_files_yard_levels_are_as_they_were_but_the_smacks_topsail",
-        "test_yard_level.py::test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of"
-        "_todays_files_does",
+        "test_yard_level.py::test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no"
+        "_other_sail_does",
         "test_yard_level.py::test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and"
         "_no_other",
+        # package 90, the tack read by her build (the lead's nudge 177, item 2): no committed file
+        # is read so on the trunk; her hash names hers (renamed, the lead's nudge 204: "..._and_for
+        # _no_committed_ship_file" before)
+        "test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_the_committed"
+        "_files_named",
+        # package 90, nudge 259's item (f): no committed file's head yards named by their mast
+        "test_rig_words.py::test_nudge_259_f_her_main_yards_behind_a_bare_lateen_fore_are_named_by"
+        "_their_mast",
+        # package 90, nudge 263: the gale's refusal and its order on every committed file
+        "test_shorten_sail_refusal.py::test_on_every_file_the_refusal_says_what_stands_and_its_order"
+        "_is_carried_out",
+        "test_shorten_sail_refusal.py::test_on_every_file_over_the_storm_line_the_words_lead_her_to"
+        "_the_end",
+        # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
+        # reaches the xebec's two of the committed ships, and each says what sweeps she carries
+        # (renamed with her files on the tree, her builder)
+        "test_lateen_gale.py::test_the_committed_ships_of_whole_lateens_with_no_reef_are_the_xebecs",
+        "test_lateen_gale.py::test_the_committed_files_the_rule_of_more_than_one_mast_reaches_are_the"
+        "_ones_named",
+        # package 90, X-9 (nudges 295 and 297): every file with no whole lateen close-hauled where
+        # she was, every square rig named, and the reef refused naming the shift that shortens
+        "test_lateen_trim.py::test_x9_no_ship_without_a_whole_lateen_has_another_point",
+        "test_lateen_trim.py::test_x9_the_square_rigged_files_are_the_ones_named",
+        "test_lateen_trim.py::test_297_on_every_file_a_sail_with_no_bands_names_a_shift_only_where_one"
+        "_serves",
+        "test_sweeps.py::test_every_committed_ship_says_what_sweeps_she_carries",
     }
 )
 
@@ -1184,10 +1736,125 @@ def _chosen_on_the_command_line(config: pytest.Config) -> bool:
     return bool(config.getoption("keyword")) or any("::" in str(a) for a in config.args)
 
 
+# ---------------------------------------------------------------------------
+# The lists above name tests that exist (package 128, step 3)
+# ---------------------------------------------------------------------------
+
+# An entry of `SLOW_TESTS`, `EVERY_HULL_TESTS` or `EVERY_SCENARIO_TESTS` that names no
+# test, or a fixture of `DAY_FIXTURES` that no test of its file reads, fails the
+# collection with the entry named. Before it a test renamed left its entry behind without
+# a word and ran in the other tier: four entries of `SLOW_TESTS` named nothing (two of
+# tests/test_orders_m4a.py and one each of tests/test_rollup.py and tests/test_standing.py,
+# their tests renamed when the well's order left the starter book and the server's speed
+# went to a thousand; the tests have run in the fast tier since, and the entries are gone).
+#
+# An entry is judged only against a file that gave tests to this collection, and only
+# when no test was named by its id and the run is not of the tests that failed last
+# (`--lf` cuts a file's tests down to those at its collection): a file collected is then
+# collected whole, whatever `-k`, `-m`, `--slow` or a shard leave out afterwards (this runs
+# before any of them), and a file not collected (a run of one file, a module skipped whole
+# for want of a package) says nothing of its entries either way.
+
+
+def _entries_that_name_nothing(config: pytest.Config, items: list[pytest.Item]) -> list[str]:
+    if any("::" in str(a) for a in config.args) or config.getoption("lf", False):
+        return []
+    by_file: dict[str, list[pytest.Item]] = {}
+    for item in items:
+        by_file.setdefault(item.path.name, []).append(item)
+    names = {item.nodeid.removeprefix("tests/") for item in items}
+    functions = {name.split("[", 1)[0] for name in names}
+    nothing = [
+        f"SLOW_TESTS: {entry}"
+        for entry in SLOW_TESTS
+        if entry.split("::", 1)[0] in by_file and entry not in names and entry not in functions
+    ]
+    for which, entries in (
+        ("EVERY_HULL_TESTS", EVERY_HULL_TESTS),
+        ("EVERY_SCENARIO_TESTS", EVERY_SCENARIO_TESTS),
+    ):
+        nothing += [
+            f"{which}: {entry}"
+            for entry in entries
+            if entry.split("::", 1)[0] in by_file and entry not in functions
+        ]
+    for file, fixtures in DAY_FIXTURES.items():
+        if file in by_file:
+            read = {name for item in by_file[file] for name in item.fixturenames}
+            nothing += [f"DAY_FIXTURES: {file}: {name}" for name in fixtures - read]
+    return sorted(nothing)
+
+
+def _names_nothing_words(nothing: list[str]) -> str:
+    return (
+        "tests/conftest.py: these entries of its lists name no test collected (a test "
+        "renamed or gone: mend the entry):\n  " + "\n  ".join(nothing)
+    )
+
+
+_NAMES_NOTHING = pytest.StashKey[list]()
+
+# The share of the collected tests with no row in the timing table above which the run
+# says so (a word, never a failure: an untimed test is dealt as a second and is never left
+# out, so a table that lags only unbalances the shards). At the step's start 167 of 11,000
+# had none, a share of one and a half in a hundred.
+UNTIMED_SHARE_SAID = 0.02
+
+_TIMINGS_WORD = pytest.StashKey[str]()
+
+
+def _the_timing_tables_word(config: pytest.Config, items: list[pytest.Item]) -> str:
+    """What is wrong with the timing table for this collection, in a line, or nothing: the
+    file missing, or, when the whole of tests/ was collected (no argument on the command
+    line names a part of it), rows for tests no longer collected or more than
+    `UNTIMED_SHARE_SAID` of the collected tests without a row."""
+    if not TIMINGS_PATH.exists():
+        return (
+            f"timing table: {TIMINGS_PATH.name} is missing: every test is dealt as a second, "
+            "the shards and the order by no measure (python tools/test_census.py timings)"
+        )
+    timings = _read_timings()
+    keys = {timing_key(item) for item in items}
+    words = []
+    whole = config.args_source == pytest.Config.ArgsSource.TESTPATHS
+    stale = sorted(set(timings) - keys) if whole else []
+    if stale:
+        rows = "row" if len(stale) == 1 else "rows"
+        words.append(f"{len(stale)} {rows} for tests no longer collected (the first: {stale[0]})")
+    untimed = [k for k in keys if k not in timings]
+    if whole and len(untimed) > UNTIMED_SHARE_SAID * len(keys):
+        words.append(
+            f"no row for {len(untimed)} of {len(keys)} tests collected, more than "
+            f"{UNTIMED_SHARE_SAID:.0%}"
+        )
+    if not words:
+        return ""
+    return (
+        f"timing table: {TIMINGS_PATH.name} has "
+        + " and ".join(words)
+        + "; refresh it: python tools/test_census.py timings"
+    )
+
+
 # First, so that the marks are in place before `-m` selects and before xdist's worker
 # writes the groups into the node ids.
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    nothing = _entries_that_name_nothing(config, items)
+    if nothing and hasattr(config, "workerinput"):
+        # an xdist worker cannot end the run in words (an error raised here reaches the
+        # controller as a difference between the workers' collections): it runs nothing
+        # and sends the entries back, and the controller says them and fails the run
+        config.workeroutput["freesail_names_nothing"] = nothing
+        config.hook.pytest_deselected(items=list(items))
+        items[:] = []
+        return
+    if nothing:
+        raise pytest.UsageError(_names_nothing_words(nothing))
+    word = _the_timing_tables_word(config, items)
+    config.stash[_TIMINGS_WORD] = word
+    if hasattr(config, "workerinput"):  # an xdist worker: the controller says it
+        config.workeroutput["freesail_timings_word"] = word
     for item in items:
         if _is_slow(item):
             item.add_marker(pytest.mark.slow)
@@ -1384,6 +2051,9 @@ class _GroupsOnTheirWorker:
 
 _GROUP_WORKERS = pytest.StashKey[dict]()
 _SUFFIX_MENDED = pytest.StashKey[int]()
+# the workers that went down without their report (crashed, or ended by a timeout): what
+# groups they ran, and whether whole, is not known
+_WORKERS_UNHEARD = pytest.StashKey[list]()
 
 
 @pytest.hookimpl(trylast=True)
@@ -1393,21 +2063,64 @@ def pytest_sessionstart(session: pytest.Session) -> None:
         config.pluginmanager.register(_GroupsOnTheirWorker(config), "freesail-groups-whole")
 
 
+def _groups_split(config: pytest.Config) -> list[str]:
+    workers: dict[str, set[str]] = config.stash.get(_GROUP_WORKERS, {})
+    return sorted(g for g, w in workers.items() if len(w) > 1)
+
+
 def pytest_terminal_summary(terminalreporter, exitstatus, config: pytest.Config) -> None:
-    """Under xdist with loadgroup, on the controller: the groups whole and split."""
-    if hasattr(config, "workerinput") or getattr(config.option, "dist", "no") != "loadgroup":
+    """Under xdist with loadgroup, on the controller: the groups whole and split, and the
+    workers not heard from, whose groups are counted as neither."""
+    if hasattr(config, "workerinput"):
+        return
+    _say_what_names_nothing(terminalreporter, config)
+    if getattr(config.option, "dist", "no") != "loadgroup":
         return
     workers: dict[str, set[str]] = config.stash.get(_GROUP_WORKERS, {})
-    if not workers and not config.stash.get(_SUFFIX_MENDED, 0):
+    unheard = sorted(config.stash.get(_WORKERS_UNHEARD, []))
+    if not workers and not config.stash.get(_SUFFIX_MENDED, 0) and not unheard:
         return
-    split = sorted(g for g, w in workers.items() if len(w) > 1)
+    split = _groups_split(config)
     named = ", ".join(split[:5]) + (f" and {len(split) - 5} more" if len(split) > 5 else "")
     terminalreporter.write_line(
         f"xdist groups: {len(workers) - len(split)} whole on one worker, {len(split)} split"
         + (f" ({named})" if split else "")
+        + (
+            f", unknown for {len(unheard)} worker{'' if len(unheard) == 1 else 's'} that "
+            f"went down without a report ({', '.join(unheard)})"
+            if unheard
+            else ""
+        )
         + f"; ids given their group's suffix by tests/conftest.py: "
         f"{config.stash.get(_SUFFIX_MENDED, 0)}"
     )
+    if split:
+        terminalreporter.write_line(
+            "xdist groups: a group split over workers builds its worlds again on each: the "
+            "run fails for it (tests/conftest.py, package 128, step 3)"
+        )
+
+
+def _say_what_names_nothing(terminalreporter, config: pytest.Config) -> None:
+    nothing = config.stash.get(_NAMES_NOTHING, [])
+    if nothing:
+        terminalreporter.write_line("ERROR: " + _names_nothing_words(nothing), red=True)
+
+
+# A split group fails the run (package 128, step 3; step 2 printed it and went on): a group
+# on two workers has had its module's worlds built twice, which is the fault that went
+# unseen from pytest 9.2.0's release to step 2. After xdist's own end of the session, by
+# which every worker's report is in.
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session: pytest.Session, exitstatus) -> None:
+    config = session.config
+    if hasattr(config, "workerinput"):
+        return
+    quiet = (pytest.ExitCode.OK, pytest.ExitCode.NO_TESTS_COLLECTED)
+    if config.stash.get(_NAMES_NOTHING, []) and session.exitstatus in quiet:
+        session.exitstatus = pytest.ExitCode.USAGE_ERROR  # never over an interrupt or an error
+    elif _groups_split(config) and session.exitstatus == pytest.ExitCode.OK:
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
 
 # Under xdist the controller collects nothing: the workers' count comes back with them.
@@ -1416,6 +2129,13 @@ def pytest_testnodedown(node, error) -> None:
     output = getattr(node, "workeroutput", None) or {}
     left_out = output.get("freesail_slow_left_out", 0)
     stash = node.config.stash
+    if output.get("freesail_names_nothing"):
+        stash[_NAMES_NOTHING] = output["freesail_names_nothing"]
+    if "freesail_timings_word" in output or "freesail_names_nothing" in output:
+        stash[_TIMINGS_WORD] = output.get("freesail_timings_word", "")
+    elif getattr(node.config.option, "dist", "no") == "loadgroup":
+        # no report at all: every worker writes the word at its collection
+        stash.setdefault(_WORKERS_UNHEARD, []).append(str(node.gateway.id))
     stash[_LEFT_OUT] = max(stash.get(_LEFT_OUT, 0), left_out)
     workers = stash.setdefault(_GROUP_WORKERS, {})
     for group in output.get("freesail_groups_ran", {}):
@@ -1426,12 +2146,18 @@ def pytest_testnodedown(node, error) -> None:
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
-    """The fast tier's last line, after pytest's own summary (on the controller only)."""
-    left_out = config.stash.get(_LEFT_OUT, 0)
-    if not left_out or hasattr(config, "workerinput"):
+    """The fast tier's last line, after pytest's own summary (on the controller only), and
+    the timing table's word where it has one."""
+    if hasattr(config, "workerinput"):
         return
     reporter = config.pluginmanager.get_plugin("terminalreporter")
     if reporter is None:
+        return
+    word = config.stash.get(_TIMINGS_WORD, "")
+    if word:
+        reporter.write_line(word)
+    left_out = config.stash.get(_LEFT_OUT, 0)
+    if not left_out:
         return
     tests = "test" if left_out == 1 else "tests"
     reporter.write_line(f"fast tier: {left_out} slow {tests} left out; {SLOW_HINT}")

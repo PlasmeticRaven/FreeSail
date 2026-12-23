@@ -19,6 +19,21 @@ place). The pilot's branch is never merged: this file alone is carried to the pa
 "(judgement)" marks every choice that is not a measure or a source. Every figure is measured on
 the chart as committed at 8cdae52 (the pilot's base) unless it says otherwise.
 
+## Ruled by the owner, 2026-12-11, later than the section below: judged heights
+
+Added by the chart session where it carries this file (package 147). The owner's words, asked by
+the lead: "No, a judged figure isn't necessarily part of the historical basis, and a modern,
+sourced figure can stand for it, as long as it reasonably would not have changed much, like the
+height of a fort."
+
+- **It overrides V-g38's item 1 below on rule 5.5 for judged heights.** A height from a period
+  source is kept against the model.
+- **A judged height, or one from memory,** may be replaced by the model's where the thing
+  reasonably would not have changed much since the period: a hill, a headland, an island's
+  summit, a fort's ground. Each is ruled in a line, old beside new.
+- **Where it may well have changed** (a town's skyline, a quarried or levelled hill, made ground,
+  a work since rebuilt), the judged height stays, marked judgement.
+
 ## Ruled by the owner, 2026-12-06 (Part F, V-g38): the historical chart is the basis
 
 Added on the package's branch by the coordinating session after this file was carried. It
@@ -33,18 +48,9 @@ logically."
    used, and the chart is never mended to fit the model.
    - **2.1, tier 1's bound 1 is reversed.** A cell the chart calls sea stays sea, whatever cliff
      the model stands there. The chart is not mended for it.
-   - **2.2, item 1:** a height from a period source that the model contradicts is kept. The
-     model's height there is not used. Still check the point's place, as written. Rule 5.5 is
-     settled: kept, for a sourced height.
-     - **A judged height is otherwise (the owner, 2026-12-11, through the lead's nudge 213).**
-       This supersedes the line's first reading, which kept a judged height too. The owner's
-       words: "No, a judged figure isn't necessarily part of the historical basis, and a modern,
-       sourced figure can stand for it, as long as it reasonably would not have changed much,
-       like the height of a fort."
-     - So a height a builder judged or wrote from memory may be replaced by the model's, old
-       beside new, where the thing reasonably would not have changed much.
-     - Where it may well have changed, the judged height stays, and the ground is shaped to read
-       logically.
+   - **2.2, item 1:** a height from a source, or a judged one, that the model contradicts is
+     kept. The model's height there is not used. Still check the point's place, as written. Rule
+     5.5 is settled: kept.
    - **2.2, item 7, and rule 5.6:** today's breakwaters, cranes, chimneys and buildings that the
      historical chart does not have are not used. They are taken out of the heights, not drawn.
 2. **A feature the chart has and the model lacks is filled by judgement, to read logically.**
@@ -577,3 +583,173 @@ own build tool, after its merge.
 4. **The ports:** `data/ports/<id>.yaml` (the anchorage, outer road, mooring and shore).
 5. **The model's documents,** read at the fetch: the bucket's readme; the registry's entry; ESA's
    licence of 21 February 2025.
+
+## 7. Where the coast ends, and the inland things of today seen from the sea
+
+**The coast, for hand work** (the lead's ruling of 2026-12-12, 06:23, on the chart session's
+measure; for every region unless a region's own worst case argues otherwise): the land within
+**5 km of navigable water** (the chart's level-2 depth over 2 m), any land within **300 m of
+any chart water** (a drying estuary's banks), and each port's 1″ piece whole. Works, features
+and findings are attended to only there. Inland, the model is taken as it gives it, at full
+detail, with no hand on it. Each region's report brings the same small table: the share of its
+land within 2, 3, 5, 8 and 10 km, the highest ground the line leaves out and from how far off
+it shows, the highest just beyond it, and its widest estuary.
+
+**Inland things of today seen from the sea.** Ground needs no entry: a moor's top is the land.
+A modern work of size on a skyline a sailor sees does: a spoil tip, a mast, a wind farm, a
+reservoir's dam. Each is left as the model has it (the inland is not worked on), and listed
+here for the owner to judge with the view in front of the eye, at the gate. Each with its
+place, its height in the model, how far in from navigable water, and from where it is seen
+(its top above the sea horizon from a 3 m eye).
+
+| Region | What | Place | The model | In from navigable water | Seen from |
+|---|---|---|---|---|---|
+| channel-west | The china-clay tips of the St Austell district (Hensbarrow Down and the tips about it), of the nineteenth and twentieth centuries on the moor's top | about 50.365 to 50.396 N, 4.81 to 4.91 W (the highest at 50.3829 N 4.8129 W) | to 364 m; the tips stand up to about 100 m over the ground about them | 6.8 to 12.5 km | St Austell Bay and the offing to about 25 to 39 nm |
+
+How the list is found, and its limit: the build's picture of the model beyond the line (the
+mass over the surface opened by a 450 m disk, over 25 m) finds the tips, and as readily every
+natural knoll of Devon and Cornwall. The model's shape cannot tell a tip from a hill. So an
+entry is made only where the place names a work (the clay district here). A mast or a wind
+turbine is too slender for the model's 30 m to show, and none is listed. An entry for another
+is welcome from any reader with the place.
+
+## 8. Before a figure is taken: the source's own terms (the owner, 22 December 2026)
+
+The owner, when three sources of the tides' figures were found to bar the reuse our record had assumed:
+"let's try and avoid such lapses in the future if they are to cause such issues." It is rule 7 of "What
+gates a merge" in `docs/gates/README.md`. For this work it means, in this order:
+
+1. **Ask first whether the open sources already in hand give it.** The twenty-two mean levels that began
+   this could have been worked from the tide constituents we already held under CC BY 4.0.
+2. **Read the terms where the source itself states them,** before the figure is copied: its own licence or
+   legal page, and the record of the very file or item. Not a summary, not memory, not what another site
+   says of it. A page that quotes someone else's table is not the source: the terms that bind are the
+   table's owner's.
+3. **Keep what was read:** the text, or a dated note of what binds, in `docs/references/licences/`, with the
+   page's address and the day.
+4. **Enter the source** in the builder's `SOURCES`, so the manifest, the credits and the allowed-licence
+   check have it, though not a byte was fetched by a tool. A figure copied by hand is a figure taken.
+5. **Say in the report** what the terms ask and how the use meets it.
+6. **Take an open-source or out-of-copyright source where one serves; otherwise cite the source and keep it.** No
+   source's terms stop a figure (the owner, 22 December 2026: "we will resolve the sources in question, but for
+   now, we release with them in. We will strive for open-source or out of copyright sources for future ones,
+   otherwise, we cite the source and keep it"). A source whose terms do not grant the use, or are unclear, goes on
+   the one list, in `docs/references/licences/shown-and-carried.md`, with what rests on it. A picture, a passage of
+   someone's words or a whole file from such a source is another thing: that goes to the lead first.
+7. **A figure is a judgement only when we judged it.** One read from a table is named by its table, whatever
+   its terms.
+
+For a period sheet two things are asked, not one: the work, which its age has freed, and the scan, which is
+somebody's and may not be. Facts are read from a scan; the image is not carried. The sheets read so far are
+in `docs/references/licences/scans-read.md`, and a new one gets its line there on the day it is read.
+
+## 9. What the western Channel taught: a region's order of work, and what it costs (package 147, 22 December 2026)
+
+The western Channel was the first region taken whole: its heights, its drowned ground, its sheets'
+soundings to the datum, its rivers. This is what to do otherwise at the next.
+
+### 9.1 The order
+
+1. **Name the waters first** (`tools/chart_waters.yaml`, the audit's check (j)). Each river, pool and
+   sound a ship may want, with the band its sheet gives. Measure it before any cell changes. A raise of
+   the land leaves every road and berth as deep as it was and can shut a river where no ship of the
+   game's goes: step 4 left fourteen of twenty-five shut, and every other check passed.
+2. **Find each sheet's datum before its depths.** A sounding is a depth under some low water. Collins
+   (1693) says low water of springs; Bellin's brasses are the Dépôt's 1.62 m at low water of springs, by
+   its practice; Tofiño says it on the plan. The step from that low water to the chart's lowest tide is
+   0.4 m at Cadiz and 1.3 m at Roscoff. Write it in the patch (`datum_above_chart_datum_m`) with how sure
+   it is.
+3. **Raise GEBCO's fill to the datum in the same step as the soundings,** never after. Unraised, it reads
+   metres too deep where the tide is great.
+4. **Cut each channel at its own soundings, piece by piece,** parted midway between them. One depth for a
+   whole channel, its least, was shoaler than the sheet over most of Aix's road and took two rates' berth
+   from them. `ways:` does this for a river.
+5. **Then look for ground later than the period that came up with the land:** every dock, base and quay in
+   the harbour, by the list of works. It goes back to water in the same step.
+6. **Then the drowned hills,** by `tools/marks_ground.py`: five metres and more over the highest tide needs
+   no sheet; lower ground does.
+7. **Then the marks.** Each named mark on its own ground, and its height there. Nine of the western
+   Channel's stood off theirs, by 80 m to 1.1 km.
+8. **Then the heights, and then the pins,** once each.
+
+Taken in that order it is one rebuild. We took it in four, and moved the same pinned days three times.
+
+### 9.2 The checks that found things, and those that did not
+
+- **A raise is checked by two questions no road or berth asks:** does every named water still join the
+  sea, and did later ground come up with it?
+- **Count what a harbour holds** (its cells of land, its separate waters) and draw its coast afresh. One
+  cell of dry land in the middle of Plymouth Sound passed every other test we had.
+- **Move a mark, and the days move.** A cross bearing takes the marks that cut best, so a mark moved 230 m
+  gives another fix, and the passage is another passage from that glass on. Expect every pinned day that
+  sees the mark to move, and move all a region's marks in one step.
+- **The slow tests are chosen by what they reach,** fixtures and helpers followed into other files, and a
+  test that lists a folder is taken whole. The first choice read each test's own file and passed over 84.
+- **Windows is pinned once,** from one whole run at the end. Its long days are its own.
+- **Sail the ship the claim is about.** I worked out the frigate's tide at Bas from the cutter's track, seven
+  metres. Sailed, she struck on eight tides out of eight: she is longer, the stream sets her, and the way she
+  can take crosses a higher sill. She wants nearly nine.
+- **A test may hold only while things are small.** 7-1000 read each cell's floor against every other
+  cell's, and broke when a body grew longer than one step of the tide.
+
+### 9.3 What a region costs
+
+What the western Channel took: 153 depth tiles, 75 height tiles (6.4 MB with Cartagena's), six ports at one
+second, five sheets read. A whole build of its ground, depths and heights takes five and a half minutes on
+four cores. The machine is not the cost. **The cost is the hand's: reading sheets, judging bodies, and
+answering for every pinned day that moves.** Seven long days and 29 shipped scenarios lie there. No other
+region has more than three scenarios, and the pinned long days are nearly all the Channel's.
+
+| region | land over the tide at 3 seconds | heights, about | harbour patches | drowned cells in them | shipped scenarios calling |
+|---|---|---|---|---|---|
+| channel-west (built) | 3.4 M | 4.1 MB, and 2.2 at one second | 5 | 103,564 | 29 |
+| channel-mid | 2.1 M | 2.5 MB | 6 | 26,872 | 3 |
+| channel-east | 6.6 M | 8.0 MB | 8 | 17,598 | 1 |
+| biscay-north | 3.5 M | 4.2 MB | 6 | 8,545 | 1 |
+| biscay-south | 4.8 M | 5.9 MB | 7 | 32,246 | 2 |
+| portugal | 3.6 M | 4.4 MB | 6 | 25,234 | 1 |
+| strait | 0.6 M | 0.7 MB | 4 | 25,980 | 3 |
+| madeira | 0.1 M | 0.1 MB | 2 | 148 | 2 |
+| azores | 0.3 M | 0.4 MB | 3 | 13,632 | 1 |
+| canaries | 1.0 M | 1.2 MB | 7 | 20,080 | 1 |
+| salvages | 0 | 0 | 0 | | |
+| mediterranean-west (Cartagena built) | 26.3 M | 32 MB | 4 | 13,752 | 1 |
+| balearics | 11.2 M | 14 MB | 4 | 30,945 | 3 |
+| gulf-of-lion | 7.8 M | 9.5 MB | 4 | 95,085 | 1 |
+| ligurian-sea | 4.7 M | 5.7 MB | 6 | 104,353 | 1 |
+| tyrrhenian | 11.4 M | 14 MB | 6 | 13,550 | |
+| catalan-coast | 2.7 M | 3.3 MB | 3 | 33,370 | 1 |
+| sardinian-sea | 2.8 M | 3.4 MB | 5 | 17,040 | 1 |
+| tunis-coast | 3.0 M | 3.6 MB | 5 | 37,242 | 1 |
+| sicily | 4.3 M | 5.2 MB | 20 | 166,387 | 1 |
+| morocco-larache | 0.5 M | 0.7 MB | 2 | 117 | 1 |
+| morocco-sallee | 8.2 M | 10 MB | 5 | 3,290 | 1 |
+| morocco-mogador | 0.9 M | 1.1 MB | 2 | 2,837 | 1 |
+| morocco-noun | 2.1 M | 2.6 MB | 0 | | |
+
+The heights' sizes are worked from the western Channel's 1.2 bytes a cell at three seconds; the inland of
+the Mediterranean's regions could be cut at the horizon's reach (section 7) and would shrink most. The
+one-second pieces about the ports come on top, about 0.4 MB a port.
+
+- **Cheap:** Madeira, the Azores, the Canaries, the Strait and Morocco. Little land, little drowned, no
+  tide to speak of in the Mediterranean's and small ones in the islands', few days moved.
+- **Dear by their ground:** Sicily, the Ligurian sea and the Gulf of Lion, with 20, 6 and 4 patches whose
+  heads the grid drowned. High ground needs no sheet, so it is the tool's work and a reader's, not a
+  search.
+- **Dear by their tide and their sheets:** the Channel's middle and east and the north of Biscay. Every
+  raise there is metres, every river's narrows can shut, and each port wants its sheet and its datum.
+- **Dear by size alone:** the western Mediterranean, the Balearics and the Tyrrhenian, until the inland is
+  cut.
+
+### 9.4 A rule proposed: no creek stands dry (for after the gate)
+
+In the western Channel's five patches about 180,000 cells of half a second that the land model has **under**
+the highest tide stand **over** it on the chart: GEBCO's half-kilometre land lying across creeks, slips and the
+edges of shores. None of the named waters is shut by it, but a small boat would find a creek filled in.
+- **The rule:** in a harbour's patch, a cell the model has under the highest tide, joined to the sea through
+  such cells, stands no higher than half the mean level (a way's bank): it dries, and the tide covers it.
+- **What it leaves alone:** the ground file's land, a patch's own polygons, and any cell deeper already.
+- **What it needs first:** the works and made ground set aside (a modern basin is not a creek), and the count
+  of each harbour's land and separate waters, old beside new.
+- **What it costs:** one more pass of `tools/marks_ground.py` and one rebuild. It moves no road, berth or track
+  known today; it would move what the lookout sees of low shores, so pinned days with them.

@@ -4,7 +4,7 @@ version = "0.0.1"
 description = "A ticked, text-first sailing simulation of a late-age-of-sail vessel of any rig."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 dependencies = [
     "pyyaml>=6.0",
     "numpy>=1.26",
@@ -13,15 +13,33 @@ dependencies = [
 
 [project.optional-dependencies]
 # The tests exercise both doors of the harness, so `dev` brings `agents` with it.
-# The pictures' test (tests/test_pictures.py, package 45) drives the pre-installed Chromium through
-# Playwright and decodes the PNGs with Pillow; it skips cleanly where either is missing. Never
-# `playwright install` on the build machine: the browser is at PLAYWRIGHT_BROWSERS_PATH.
+# The pictures' test (tests/test_pictures.py, package 45) decodes the PNGs with Pillow and skips
+# cleanly where it is missing; Playwright comes with `agents`. Never `playwright install` on the
+# build machine: the browser is at PLAYWRIGHT_BROWSERS_PATH.
 # pytest-timeout: the cloud's test jobs end a test that runs past an hour (`--timeout`; package
 # 128, step 2), where a test that waits for ever held its worker to the job's six hours.
 # pytest-xdist 3.8 is the first with `--no-loadscope-reorder`, which tests/conftest.py turns on
-# so that each worker runs its dearest tests first (package 128, step 2); an older one runs
-# every test still, by its own order.
-dev = ["pytest>=8.0", "pytest-xdist>=3.8", "pytest-timeout>=2.3", "ruff==0.15.8", "freesail[agents]", "playwright>=1.49", "pillow>=10"]
+# so that each worker runs its dearest tests first (package 128, step 2).
+# THE TEST TOOLS ARE PINNED (package 128, step 3; the lead, 2026-12-22), as ruff is: what
+# finds the tests, deals them to workers, runs them and judges them is changed by a commit
+# and never by a release. pytest-xdist 3.9.0 reached every cloud job between two runs of one
+# hash that day and changed how groups are dealt; only a test written the same day noticed.
+# The versions are those the cloud's green jobs installed on 2026-12-22, on Linux and on
+# Windows (docs/design/Report-Package128-Pins.md): pytest, its two plugins, execnet (the
+# road xdist deals tests to its workers by) and pluggy (which calls every hook, pytest's and
+# the conftest's, in its order). tests/test_pins.py holds each to its pin, and the running
+# environment to them. To bring an environment to the pins, the one command again:
+# python -m pip install -e ".[dev,server,agents]"
+dev = [
+    "pytest==9.2.0",
+    "pytest-xdist==3.9.0",
+    "pytest-timeout==2.4.0",
+    "execnet==2.1.2",
+    "pluggy==1.7.0",
+    "ruff==0.15.8",
+    "freesail[agents]",
+    "pillow>=10",
+]
 # opentelemetry-api is fastapi's own dependency, capped here on 2026-12-04: its 1.46.0, released
 # that day, makes the arguments of `get_logger` after the name keyword-only, and fastapi 0.165.1,
 # then the latest, passes them by position in its telemetry middleware, so every request to the
@@ -35,8 +53,10 @@ server = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "opentelemetry-api<1.46"]
 # tools/context_budget.py (package 28d); the Anthropic SDK for the API door (package 42;
 # its 1.x, streaming with the final message taken whole, and the thinking-binding
 # controls) and keyring, through which the door reads its key from the platform's
-# credential store.
-agents = ["mcp>=2.2,<3", "httpx>=0.27", "gguf>=0.16", "anthropic>=1.13,<2", "keyring>=25"]
+# credential store. Playwright drives the browser in which the server's painter draws a
+# station's chart and ship's view (package 135, step 2; freesail/ui/painter.py): Playwright's
+# own Chromium where it is installed, else the machine's Chrome or Edge.
+agents = ["mcp>=2.2,<3", "httpx>=0.27", "gguf>=0.16", "anthropic>=1.13,<2", "keyring>=25", "playwright>=1.49"]
 
 [build-system]
 requires = ["setuptools>=68"]

@@ -289,11 +289,18 @@ def test_truth_89_a_fake_captain_on_another_ship_keeps_her_through_the_doors_acr
         )
         assert any(e.actor == "the captain" and "royals" in e.text for e in crew.log)
         assert not any(e.actor == "the captain" and "royals" in e.text for e in w.log)
-        # the pace rule counts her station among the ship's
+        # the pace rule counts her station among the ship's; the page is served her station
+        # and its row by her key, the deck not having had her name (the lead's nudge 287,
+        # (a); was: "captain of X" in the pace's row, and a row with ship "X")
+        from freesail.api import sail_keys
+
+        her = sail_keys.key_of(w, b.id)
         state = http.get("/api/state").json()["driver"]
-        assert state["pace"]["open"] and "captain of X" in state["pace"]["open"][0]["station"]
+        assert state["pace"]["open"] and state["pace"]["open"][0]["station"] == f"captain of {her}"
         stations = http.get("/api/agents").json()["stations"]
-        assert any(d.get("ship") == "X" and d.get("shape") == "full" for d in stations)
+        row = [d for d in stations if d.get("vessel") == her]
+        assert len(row) == 1 and row[0]["ship"] == her and row[0]["shape"] == "full", stations
+        assert row[0]["station"] == f"captain of {her}" and "X" not in str(row), row
         # a stand-by, so that the sample closes and the game runs on
         http.post(
             "/api/agents/captain/reply",
@@ -730,6 +737,30 @@ def test_the_far_course_for_a_port_is_laid_by_the_tracks_and_ends_at_her_anchor(
     assert "the anchorage in the Sound" in e.text
     e = crew.submit("shape a course for the Lizard", actor="the captain")
     assert e.kind == "helm.set" and v.plan == [("to", v.plan[0][1], "the Lizard")]
+
+
+def test_fault_135_a_far_course_for_the_port_she_lies_in_comes_to_an_anchor_where_she_lies():
+    """Fault 135, the far order (the lead's ruling of 18 December, 22:34 UTC): a ship at far
+    detail lying in Carrick Road, where the Fly lies, ordered `shape a course for Falmouth`
+    is arrived there (`Planner.arrived`, by her figures from her ship file) and is laid the
+    anchorage alone, not the port's track from the sea whole. OLD (the trunk and f93bb29d):
+    `port_course` handed the planner no figures, and she was laid out past Pendennis Point to
+    49 52 N 5 06 W and back by the outer road."""
+    w = hove_to_world()
+    falmouth = w.ports.find("Falmouth")
+    v, crew = _held_far_cutter(w, "50 09.9 N 5 02.3 W")
+    e = crew.submit("shape a course for Falmouth", actor="the captain")
+    assert e.kind == "helm.set" and "by the tracks" in e.text and e.data["port"] == "falmouth"
+    assert v.plan[-1] == ("anchor", "falmouth"), v.plan
+    names = [leg[2] for leg in v.plan if len(leg) > 2]
+    assert names == ["Carrick Road"], v.plan
+    # no leg farther from the anchorage than she lies
+    here = bearing_and_distance(v.position, falmouth.anchorage.position)[1]
+    assert all(
+        bearing_and_distance(leg[1], falmouth.anchorage.position)[1] <= here
+        for leg in v.plan
+        if leg[0] == "to"
+    ), v.plan
 
 
 def test_a_held_stations_far_body_lies_to_at_the_plans_end_and_is_not_taken_off_the_sea():

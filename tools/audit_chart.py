@@ -36,9 +36,24 @@ but the arithmetic of what it reports. It changes nothing. The checks, by letter
 (g) **the marks**: a headland, town, light or other mark ashore standing in the water,
     a rock or shoal standing on the land, beyond the grid's reach of the shore
     (`MARK_REACH_CELLS`, a cable at the least), unless it stands on a rock or an island
-    the features give; and a light with no years.
+    the features give; and a light with no years. In a region whose land has been given its
+    heights (`heights` in the manifest), an island, a headland, a castle or another mark whose
+    source has it stand above the high water, with no ground above the highest tide within
+    that reach: it can be sailed over (the English Castle at Bas, the channel's leading mark,
+    was; package 147, the second reading of step 2b-ii).
 (h) **the scenarios**: each one's start inside its chart and on its water, and the ports
     it names present.
+(i) **the tiles** (package 147): every depth tile (the regions', the corridors' and the
+    world's) and every tile of the land's heights the manifest lists, read whole, on the disk
+    with the bytes and the SHA-256 the manifest records. The chart's load checks each heights
+    tile's presence and size, and a heights tile's first read its hash; of a depth tile it
+    checks nothing. This reads them all, at a gate.
+(j) **the waters joined** (package 147, step 2b-ii): every named water of
+    `tools/chart_waters.yaml`, a river, a pool or a sound, joined to the water outside it: the
+    least depth on the best way in, by the chart's own reader, within the band the list
+    gives it from its sheet. A raise of the land can leave every road, mark and track as
+    deep as it was and shut a river at its narrows, where no ship of the game's goes
+    (step 4's known faults); no other check asks it.
 
 **The ratchet** (`tools/audit_chart_known.yaml`): every finding of the first run listed by
 its key, with its place, its reason in a line and whose it is; `tests/test_chart_audit.py`
@@ -85,9 +100,14 @@ from freesail.world.weather import load_climatology  # noqa: E402
 
 # beside the tool and not under data/ (package 111's ruling 4, the chart session's tracks step;
 # old: data/charts/audit-known.yaml): the build's fingerprint hashes every file under data/
-# (`core/world.fingerprint_of`), so an edit of a list the game never reads changed the build
-# and made earlier saves another build's
+# but the chart's tiles and its heights' tiles (`core/world.fingerprint_of`), so an edit of a
+# list the game never reads changed the build and made earlier saves another build's
 KNOWN_PATH = ROOT / "tools" / "audit_chart_known.yaml"
+# the named waters of check (j); beside the tool, not under data/: the game never reads it, and
+# the build's fingerprint hashes every file there
+WATERS_PATH = ROOT / "tools" / "chart_waters.yaml"
+# the box a water's way is sought in, where the list gives none: so far past its two ends
+WATERS_PAD_DEG = 0.02
 PORTS_DIR = ROOT / "data" / "ports"
 SCENARIOS_DIR = ROOT / "data" / "scenarios"
 NATIONS_PATH = ROOT / "data" / "nations.yaml"
@@ -221,7 +241,7 @@ TILE_SPAN_DEG = 1536.0 / 3600.0
 # The positions a finding names (the worst first).
 WORST = 3
 
-LETTERS = "abcdefgh"
+LETTERS = "abcdefghij"
 
 
 @dataclass
@@ -577,21 +597,24 @@ def check_coast(audit: Audit, chart: Chart) -> None:
     lv2 = next((lv for lv in chart.levels if lv.level == 2), None)
     if lv2 is None:
         return
+    lv3 = next((lv for lv in chart.levels if lv.level == 3), None)
     import json
 
     ends: list[tuple[float, float, str]] = []
+    # a level-2 line may end where a harbour's level-3 line takes the coast on (package
+    # 147, step 3): every level's ends are met against, level 2's alone are reported
+    level2: list[bool] = []
     for region, path in zip(chart.regions, chart.coast_paths, strict=False):
         if not path.exists():
             continue
         doc = json.loads(path.read_text(encoding="utf-8"))
         for f in doc.get("features") or []:
-            if int((f.get("properties") or {}).get("level", 2)) != 2:
-                continue
             coords = f["geometry"]["coordinates"]
             if len(coords) < 2 or coords[0] == coords[-1]:
                 continue  # a ring closes on itself
             for lon, lat in (coords[0], coords[-1]):
                 ends.append((float(lat), float(lon), region))
+                level2.append(int((f.get("properties") or {}).get("level", 2)) == 2)
     if not ends:
         return
     cell = lv2.cell_sec / 3600.0
@@ -621,6 +644,8 @@ def check_coast(audit: Audit, chart: Chart) -> None:
             region_of_tile.setdefault(str(t["name"]), r)
     groups: dict[str, list[tuple[float, float, float]]] = defaultdict(list)
     for i in np.nonzero(~met)[0]:
+        if not level2[int(i)]:
+            continue
         lat, lon, region = ends[int(i)]
         about = [
             (lat + dy * 2 * cell, lon + dx * 2 * cell) for dy in (-1, 0, 1) for dx in (-1, 0, 1)
@@ -633,12 +658,30 @@ def check_coast(audit: Audit, chart: Chart) -> None:
             s, w = lv2.corner_of_cell(int(math.floor(row)), int(math.floor(col)))
             owners.add(region_of_tile.get(f"{s}_{w}", region))
         across = sorted(owners - {region})
-        key = f"b-coast:{region}" + (f"/{across[0]}" if across else "")
+        # an end at the edge of a harbour patch's level-3 tiles is keyed by the tile it abuts
+        # (package 147, step 3, the lead's list of 2026-12-18, should 6): a gap there is owned
+        # by its place, and a gap opened anywhere else in the region is a finding of its own
+        seam = sorted(
+            {
+                "{}_{}".format(
+                    *lv3.corner_of_cell(*(int(math.floor(x)) for x in lv3.global_cell(a, b)))
+                )
+                for a, b in about
+                if lv3 is not None and lv3.has(a, b)
+            }
+        )
+        key = (
+            f"b-coast:{region}"
+            + (f"/{across[0]}" if across else "")
+            + (f"@{seam[0]}" if seam else "")
+        )
         groups[key].append((0.0, lat, lon))
     for key, cells in sorted(groups.items()):
-        region = key.split(":", 1)[1].split("/")[0]
-        across = key.split("/")[1] if "/" in key else ""
+        region = key.split(":", 1)[1].split("/")[0].split("@")[0]
+        across = key.split("/")[1].split("@")[0] if "/" in key else ""
         where = f"across the seam with {across}" if across else f"within {region}'s tiles"
+        if "@" in key:
+            where += f", at the edge of the level-3 tile {key.split('@')[1]}"
         audit.add(
             Finding(
                 "b",
@@ -1254,9 +1297,53 @@ def _on_charted_ground(chart: Chart, f: Any, reach_m: float) -> bool:
     return False
 
 
-def check_marks(audit: Audit, chart: Chart, water: Water) -> None:
+def highest_ground(chart: Chart, pos: Position, reach_m: float) -> float:
+    """The highest ground within `reach_m` of a place, cell by cell of the finest level there."""
+    lv = finest_level(chart, pos.lat_deg, pos.lon_deg)
+    n = math.ceil(reach_m / lv.cell_m)
+    north = lv.cell_sec / 3600.0
+    best = -math.inf
+    for i in range(-n, n + 1):
+        for j in range(-2 * n, 2 * n + 1):
+            p = Position(pos.lat_deg + i * north, pos.lon_deg + j * north)
+            if bearing_and_distance(pos, p)[1] <= reach_m:
+                e = chart.elevation_at(p)
+                best = best if e is None else max(best, float(e))
+    return best
+
+
+def check_marks(audit: Audit, chart: Chart, water: Water, tide: T.Tide | None = None) -> None:
+    from freesail.world.regimes import tide_span
+
+    tide = tide or T.load_tide()
+    tried = 0
     for fid, f in sorted(chart.features.items()):
         region = chart.region_of.get(fid, "")
+        if (
+            f.kind in SHORE_MARK_KINDS | {"island"}
+            and (chart.region_specs.get(region) or {}).get("heights")
+            and (f.height_m or 0.0) > 0.0
+            and not any(w in f.name.lower() for w in AFLOAT_LIGHT_WORDS)
+        ):
+            lv = finest_level(chart, f.lat_deg, f.lon_deg)
+            reach = max(MARK_REACH_CELLS * lv.cell_m, MARK_REACH_LEAST_M)
+            top = tide_span(tide, f.position)[1]
+            tried += 1
+            if not f.is_ground and not _on_charted_ground(chart, f, reach):
+                held = highest_ground(chart, f.position, reach)
+                if held < top:
+                    audit.add(
+                        Finding(
+                            "g",
+                            f"g-drowned:{fid}",
+                            region,
+                            1,
+                            f"the {f.kind} {f.name}, above the high water by its source, has no "
+                            f"ground over {held:.1f} m within {reach:.0f} m, and the highest "
+                            f"tide is {top:.1f} m",
+                            [fmt(f.lat_deg, f.lon_deg)],
+                        )
+                    )
         if f.kind == "light" and (not f.lit or f.lit.get("from") is None):
             audit.add(
                 Finding(
@@ -1312,11 +1399,192 @@ def check_marks(audit: Audit, chart: Chart, water: Water) -> None:
                         [fmt(f.lat_deg, f.lon_deg)],
                     )
                 )
+    audit.info.append(f"(g) {tried} marks said to stand above the tide tried for their ground")
 
 
 # ---------------------------------------------------------------------------
 # (h) the scenarios
 # ---------------------------------------------------------------------------
+
+
+def _not_as_recorded(path: Path, label: str, record: dict[str, Any]) -> str | None:
+    """A tile's file against its manifest record, its bytes and SHA-256; None where they agree."""
+    import hashlib
+
+    if not path.exists():
+        return f"{label} not on the disk"
+    data = path.read_bytes()
+    if len(data) != int(record["bytes"]):
+        return f"{label} {len(data)} bytes, not {record['bytes']}"
+    if not record.get("sha256"):
+        return f"{label} with no SHA-256 recorded"
+    if hashlib.sha256(data).hexdigest() != str(record["sha256"]):
+        return f"{label} not its SHA-256"
+    return None
+
+
+def check_tiles(audit: Audit, manifest: dict[str, Any], charts_dir: Path = CHARTS_DIR) -> None:
+    """Every tile the manifest lists, read whole: on the disk, and its bytes and SHA-256 the
+    manifest's. The land's heights since package 147's step 4 (the lead's ruling of 2026-12-18,
+    23:07), and since its step 2b-ii the depth tiles of every region, the corridors' and the
+    world's, of which the chart's load checks nothing (two harbours' records of a tile they
+    share disagreed with the disk, and no test said so). One finding a region and kind, naming
+    the first tiles that differ."""
+    groups: list[tuple[str, str, str, Path, list[dict[str, Any]]]] = []
+    for region, spec in sorted((manifest.get("regions") or {}).items()):
+        for level, rows in sorted((spec.get("tiles") or {}).items()):
+            groups.append(("tiles", region, str(level), charts_dir / "tiles" / str(level), rows))
+        for key, rows in sorted(((spec.get("heights") or {}).get("tiles") or {}).items()):
+            groups.append(("heights", region, str(key), charts_dir / "heights" / str(key), rows))
+    for name, spec in sorted((manifest.get("corridors") or {}).items()):
+        folder = str(spec.get("folder") or f"tiles/{spec.get('level', 1)}")
+        groups.append(("tiles", name, folder, charts_dir / folder, spec.get("tiles") or []))
+    world = (manifest.get("world") or {}).get("tiles") or []
+    groups.append(("tiles", "the world", "0", charts_dir / "tiles" / "0", world))
+    read: dict[tuple[str, str], int] = {}
+    bad: dict[tuple[str, str], list[str]] = {}
+    for kind, name, label, folder, rows in groups:
+        for t in rows or []:
+            read[kind, name] = read.get((kind, name), 0) + 1
+            amiss = _not_as_recorded(folder / f"{t['name']}.npz", f"{label}/{t['name']}", t)
+            if amiss:
+                bad.setdefault((kind, name), []).append(amiss)
+    for (kind, name), n in read.items():
+        what = "heights tiles" if kind == "heights" else "depth tiles"
+        wrong = bad.get((kind, name)) or []
+        audit.info.append(f"(i) {name}: {n} {what} read whole, {len(wrong)} amiss")
+        if wrong:
+            audit.add(
+                Finding(
+                    "i",
+                    f"i-{kind}:{name}",
+                    name,
+                    len(wrong),
+                    f"{what} not as the manifest records them",
+                    wrong[:5],
+                )
+            )
+
+
+def best_way(
+    chart: Chart, a: Position, b: Position, box: dict[str, float]
+) -> tuple[float, Position, list[Position]] | None:
+    """(the least depth at the datum on the best way by water from `a` to `b` within `box`,
+    negative where the way dries; its place; the way): the way whose shoalest place is the
+    deepest there is. None where the chart answers nothing at an end, or no way lies in the
+    box. The way is sought from cell to cell, four ways, on the grid of the finest level that
+    holds both ends, each cell read by the chart's own reader at its centre; and the way found
+    is read again whole, from centre to centre, by the reader the game's own ships are judged
+    by (`Chart.least_depth_along`)."""
+    import heapq
+
+    level = next(
+        (
+            lv
+            for lv in chart.levels
+            if lv.has(a.lat_deg, a.lon_deg) and lv.has(b.lat_deg, b.lon_deg)
+        ),
+        None,
+    )
+    if level is None:
+        return None
+    cell = level.cell_sec / 3600.0
+    row0 = math.floor((box["south"] + 90.0) / cell)
+    col0 = math.floor((box["west"] + 180.0) / cell)
+    rows = math.ceil((box["north"] + 90.0) / cell) - row0
+    cols = math.ceil((box["east"] + 180.0) / cell) - col0
+
+    def centre(i: int, j: int) -> Position:
+        return Position((row0 + i + 0.5) * cell - 90.0, (col0 + j + 0.5) * cell - 180.0)
+
+    def cell_of(p: Position) -> tuple[int, int]:
+        return (
+            math.floor((p.lat_deg + 90.0) / cell) - row0,
+            math.floor((p.lon_deg + 180.0) / cell) - col0,
+        )
+
+    seen: dict[tuple[int, int], float] = {}
+
+    def ground(at: tuple[int, int]) -> float:
+        if at not in seen:
+            e = chart.elevation_at(centre(*at))
+            seen[at] = math.inf if e is None else float(e)
+        return seen[at]
+
+    start, end = cell_of(a), cell_of(b)
+    # from the inner end: a river's own water is little, and the search ends as it comes out
+    best = {start: ground(start)}
+    came: dict[tuple[int, int], tuple[int, int]] = {}
+    queue = [(best[start], start)]
+    while queue:
+        top, at = heapq.heappop(queue)
+        if at == end:
+            break
+        if top > best[at]:
+            continue
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            to = (at[0] + di, at[1] + dj)
+            if not (0 <= to[0] < rows and 0 <= to[1] < cols):
+                continue
+            higher = max(top, ground(to))
+            if math.isfinite(higher) and higher < best.get(to, math.inf):
+                best[to] = higher
+                came[to] = at
+                heapq.heappush(queue, (higher, to))
+    if end not in best or not math.isfinite(best[end]):
+        return None
+    way = [end]
+    while way[-1] != start:
+        way.append(came[way[-1]])
+    line = [centre(*at) for at in reversed(way)]
+    least, place = math.inf, line[0]
+    for p, q in zip(line, line[1:], strict=False):
+        got = chart.least_depth_along(p, q)
+        if got is not None and got[0] < least:
+            least, place = got
+    return float(least), place, line
+
+
+def load_waters(path: Path = WATERS_PATH) -> list[dict[str, Any]]:
+    """The named waters of check (j), each with its ends, its box and its band."""
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return list(doc.get("waters") or [])
+
+
+def water_way(chart: Chart, w: dict[str, Any]) -> tuple[float, Position, list[Position]] | None:
+    """The best way of one named water, in its box or in the box about its two ends."""
+    a, b = Position(*map(float, w["in"])), Position(*map(float, w["to"]))
+    pad = WATERS_PAD_DEG
+    box = w.get("within") or {
+        "south": min(a.lat_deg, b.lat_deg) - pad,
+        "north": max(a.lat_deg, b.lat_deg) + pad,
+        "west": min(a.lon_deg, b.lon_deg) - pad,
+        "east": max(a.lon_deg, b.lon_deg) + pad,
+    }
+    return best_way(chart, a, b, box)
+
+
+def check_waters(audit: Audit, chart: Chart, waters: list[dict[str, Any]] | None = None) -> None:
+    """(j) Each named water joined to the water outside it, its least depth on the best way in
+    its band."""
+    for w in load_waters() if waters is None else waters:
+        lo, hi = (float(v) for v in w["least_m"])
+        found = water_way(chart, w)
+        where = fmt(*map(float, w["in"]))
+        if found is None:
+            words, least = "no way to the water outside it", None
+        else:
+            least, place, _way = found
+            where = fmt(place.lat_deg, place.lon_deg)
+            held = f"{least:.1f} m" if least >= 0.0 else f"ground that dries {-least:.1f} m"
+            words = f"{held} on its best way in, where its sheet gives {lo:.1f} to {hi:.1f} m"
+            audit.info.append(f"(j) {w['name']}: {held} at {where}")
+        if least is None or not lo <= least <= hi:
+            audit.add(
+                Finding(
+                    "j", f"j-water:{w['id']}", str(w["region"]), 1, f"{w['name']}: {words}", [where]
+                )
+            )
 
 
 def check_scenarios(
@@ -1430,9 +1698,13 @@ def run(step: float = SAMPLED_STEP_DEG, letters: str = LETTERS) -> Audit:
     if "f" in letters:
         timed("f", check_ports, audit, chart, water)
     if "g" in letters:
-        timed("g", check_marks, audit, chart, water)
+        timed("g", check_marks, audit, chart, water, tide)
     if "h" in letters:
         timed("h", check_scenarios, audit)
+    if "i" in letters:
+        timed("i", check_tiles, audit, manifest)
+    if "j" in letters:
+        timed("j", check_waters, audit, chart)
     return audit
 
 
@@ -1497,7 +1769,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--full", action="store_true", help="the full sweep (the slow tier's grid)")
     ap.add_argument("--step", type=float, default=None, help="the grid in degrees")
-    ap.add_argument("--check", default=LETTERS, help="the checks by letter (abcdefgh)")
+    ap.add_argument("--check", default=LETTERS, help="the checks by letter (abcdefghij)")
     ap.add_argument(
         "--known", action="store_true", help="mark the findings the known list lacks with !"
     )

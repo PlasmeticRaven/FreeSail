@@ -192,16 +192,27 @@ def test_only_the_neufchatel_has_a_yard_or_a_square_sail_on_a_schooners_mast(pat
     assert [pid for pid in ship.parts if ship.on_schooner_mast(pid)] == named
 
 
-def test_the_guard_reads_twenty_files_her_three_parts_and_the_brigs_main_yards_among_them():
-    """The guard is not empty: the twenty files of the tree (the *Neufchatel*'s the sixteenth,
+def test_the_guard_reads_twenty_six_files_her_three_parts_and_the_brigs_main_yards_among_them():
+    """The guard is not empty: the twenty-six files of the tree (the *Neufchatel*'s the sixteenth,
     package 75, B2; the bilander's the seventeenth, B4, her main crossing her dry yard on its lower
     mast, so that the rule names none of hers; the 74's the eighteenth, B7, a ship's three masts;
     the Diana's the nineteenth, package 90, a ship's three masts, her mizen crossing its dry
-    crossjack; the Concepción's the twentieth, package 90, a ship's three masts as the 74's), her
-    three parts named, and the brig's main topsail, topgallant and royal yards, which a rule
-    without its lower-yard test would name. Old: nineteen files, the name saying nineteen
-    (eighteen before the Diana, seventeen before the 74)."""
-    assert len(SHIP_FILES) == 20
+    crossjack; the Concepción's the twentieth, package 90, a ship's three masts as the 74's; and
+    package 90's tartane and coastguard tartane, the twenty-first and twenty-second, her main her
+    one mast with yards, its topsail and tréou yards on its lower mast, so that the rule names
+    none of hers, as the tartane's probe classes as the cutter; and package 90's polacre and
+    polacre of war, the twenty-third and twenty-fourth, her main her foremost mast with yards and
+    her mizen a pole whose topsail yard is crossed on the lower mast itself, so that the rule
+    names none of hers: two masts with yards, square-rigged, Pol-D §5.4's fourth row; and the
+    xebec's two, the twenty-fifth and twenty-sixth, package 90, three lateen yards and no square
+    yard, so that the rule names none of hers), her three parts named, and the brig's main
+    topsail, topgallant and royal yards, which a rule without its lower-yard test would name. Old:
+    twenty-four files before the xebec's two, the name saying twenty-four (renamed with its entry
+    in `tests/conftest.py`'s `EVERY_HULL_TESTS`, the lead's nudge 286); twenty-two files with the
+    tartane's two, the name saying twenty-two; twenty files with the Concepción's, the name saying
+    twenty (twenty-one with the tartane's two, before the Concepción's); nineteen files, the name
+    saying nineteen (eighteen before the Diana, seventeen before the 74)."""
+    assert len(SHIP_FILES) == 26
     assert set(ON_A_SCHOONERS_MAST) <= {p.stem for p in SHIP_FILES}
     bilander = load_ship(ROOT / "data" / "ships" / "bilander.yaml")
     assert bilander.spars["main.crossjack.yard"].parent == "main.mast"
@@ -593,16 +604,17 @@ def test_only_the_neufchatel_swings_her_after_yards_short(path):
 
 
 @pytest.mark.parametrize(
-    ("build", "said"),
+    ("build", "kn", "said"),
     [
-        (schooner_with_main_topsail, "Main-topsail haul"),
-        (schooner_with_main_topgallant, "Main-topsail haul"),
-        (polacre_probe, None),
-        (schooner_with_fore_course, None),
+        (schooner_with_main_topsail, None, "Main-topsail haul"),
+        (schooner_with_main_topgallant, None, "Main-topsail haul"),
+        (polacre_probe, 16.9, "Rise main tack and sheet. Mainsail haul"),
+        (polacre_probe, 17.0, None),
+        (schooner_with_fore_course, None, None),
     ],
-    ids=["trial B", "main topgallant", "polacre", "trial A"],
+    ids=["trial B", "main topgallant", "polacre", "polacre in a fresh breeze", "trial A"],
 )
-def test_a_schooners_main_yards_are_hauled_by_main_topsail_haul(build, said):
+def test_a_schooners_main_yards_are_hauled_by_main_topsail_haul(build, kn, said, monkeypatch):
     """The lead's ruling 2 of 2026-11-06 (Luce 1884 p. 417): a schooner's main crosses no course,
     so her mainsail is never set and her after yards, the main topsail yard or the main
     topgallant's two, are hauled by "Main-topsail haul!"; the order names the haul of the after
@@ -610,10 +622,22 @@ def test_a_schooners_main_yards_are_hauled_by_main_topsail_haul(build, said):
     is kept fast at the haul and risen apart at "let go and haul" (the ruling's (2)(a), B3.4b:
     Luce pp. 421, 428, 446; the sailed tack below). Old beside new: "Rise tacks and sheets.
     Main-topsail haul" from ruling 2 to B3.4b, "Rise tacks and sheets. Mainsail haul." before
-    ruling 2. The polacre and trial A have no after yards and say nothing at the haul, as
-    before."""
+    ruling 2. Trial A has no after yards and says nothing at the haul, as before.
+
+    The polacre's tack reads her build at "ready about" (`TackScript._read_her_build`; the
+    lead's nudges 177, 200 and 204), with the wind her people feel made so here. Under a fresh
+    breeze her main's yards, abaft her bare foremast, are hauled with her after yards: "Rise main
+    tack and sheet. Mainsail haul". From a fresh breeze (`scripts.READING_TACK_KN`, 17 kn) they
+    are held aback as a ship's head yards are, and with no after yards she says nothing at the
+    haul, as on the trunk. Old beside new (the lead's nudge 209): before the reading she said
+    nothing at the haul in every wind; on the reading's hash `0d34916e`, which read her build
+    as the tack was built, she said "Rise main tack and sheet. Mainsail haul" in every wind,
+    and this test, which still said nothing, failed there undeclared."""
     ship = _under_plain_sail(build())
+    if kn is not None:
+        monkeypatch.setattr(scripts, "tack_wind_kn", lambda s: kn)
     tack = scripts.TackScript(ship, {}, EVOLUTIONS["tack"].timing)
+    tack._read_her_build()  # at "ready about"
     assert (tack._haul_words() if tack.after else None) == said
 
 
@@ -782,7 +806,10 @@ def test_only_the_neufchatel_of_the_fore_and_afters_has_a_course_reefed_by_the_g
     *Neufchatel*'s has no line of the after sail at any reef, her plain sail and her courses set
     (the schooners cross no course; the cutter's topsail has one reef band, so never a second;
     the smack's topsail yard is on her pole mast, no topsail of a topmast; the lugger's are set
-    flying; the boats have none). Hers reefs her fore course once from her topsails' first reef
+    flying; the boats have none; package 90's tartane and coastguard tartane cross no course, their
+    lateens in no "courses" group, Design-Ship-Tartane.md §4.4; nor package 90's xebec and
+    merchant xebec, Design-Ship-Xebec.md §4.2; old: the list without them). Hers
+    reefs her fore course once from her topsails' first reef
     on, and takes in nothing (`COURSE_REEFED_BY_THE_GALE`; her gale is her own tests'; her fore
     gaff sail taken in with it from B2b to B2c, when the owner's ruling for the lead moved it to
     lie a-try). The square-rigged files are `tests/test_gale.py`'s and the other files' as
@@ -808,12 +835,16 @@ def test_only_the_neufchatel_of_the_fore_and_afters_has_a_course_reefed_by_the_g
         "boat-launch-25",
         "boat-launch-31",
         "boat-yawl-16",
+        "coastguard-tartane",
         "cutter",
         "hermaphrodite-brig",
         "lugger",
+        "merchant-xebec",
         "privateer-schooner",
         "smack",
+        "tartane",
         "topsail-schooner",
+        "xebec",
     ]
 
 

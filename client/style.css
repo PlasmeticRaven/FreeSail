@@ -80,6 +80,8 @@ header .sep { display: inline-block; width: 10px; }
 #status { font-size: 12px; }
 #status.ok { color: var(--ink-soft); }
 #status.bad { color: var(--urgent); }
+.clock-fault { flex: none; padding: 6px 14px; color: var(--urgent); background: var(--panel); border-bottom: 1px solid var(--rule); line-height: 1.5; }
+.clock-fault[hidden] { display: none; }
 
 button {
   font: inherit;
@@ -173,6 +175,18 @@ main {
 .ship-view .sea { fill: var(--sea); }
 .ship-view .sea-line { stroke: var(--sea-line); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .ship-view .caption { fill: var(--ink-soft); font-family: inherit; }
+/* package 135 (step 1): the WebGL view's canvas laid over the SVG view, which draws the sky,
+   the sea and the action under it, and the caption in a band of its own above the view */
+#ship-panel { position: relative; }
+#ship-gl { position: absolute; display: block; }
+#ship-gl[hidden] { display: none; }
+.caption-band { flex: none; padding: 2px 8px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* step 1b: the panel's own notice where the WebGL view was asked for and cannot be drawn */
+.ship-notice { flex: none; padding: 2px 8px; color: var(--ink-soft); font-size: 12px; font-style: italic; line-height: 1.5; }
+/* package 135, step 3: the orbit's words, laid over the foot of the view so that the view keeps
+   its size when they go at the first move of its eye; the pointer passes through them */
+#ship-orbit-words { position: absolute; left: 0; bottom: 0; z-index: 1; pointer-events: none; background: var(--panel); opacity: 0.85; }
+#ship-orbit-words[hidden] { display: none; }
 
 .ship-view .hull { stroke: var(--hull-far); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ship-view .hull.side { fill: var(--hull); }
@@ -431,6 +445,8 @@ p.note { margin: 6px 12px; font-size: 12.5px; color: var(--ink-soft); }
 .door-pane.door-ended .door-words, .door-pane.door-stopped .door-words { color: var(--urgent); }
 .door-pane .door-out { margin: 0; padding: 6px 8px; height: 16em; overflow-y: auto; white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
 .door-pane .door-say { flex: 1; }
+.door-pane .command-line[hidden] { display: none; }
+.door-question { margin: 6px 8px; white-space: pre-wrap; }
 .door-pane.door-director { border-left: 3px solid var(--notable, #8a6d3b); } /* package 67: the director's seat's door */
 
 /* package 96b: the shelves; the sentence of the scenario chosen */
@@ -510,6 +526,11 @@ p.note { margin: 6px 12px; font-size: 12.5px; color: var(--ink-soft); }
 .harbour .guard-says { margin: 4px 12px 8px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); }
 .harbour .guard-says h3 { margin: 0 0 4px; font-size: 13px; }
 .harbour .guard-says p { margin: 2px 0 4px; font-size: 12.5px; color: var(--ink-soft); }
+/* the credits (nudge 230): the chart's sources as served, each line break kept */
+.harbour .credits { margin: 4px 12px 10px; max-width: 60em; }
+.harbour .credits h3 { margin: 10px 0 4px; font-size: 13px; }
+.harbour .credits p { margin: 2px 0 6px; font-size: 12.5px; line-height: 1.45; }
+.harbour .credits-words { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* the final list: a sentence for a control that has no label of its own */
 .harbour .says-row { display: block; margin: -2px 12px 6px; font-size: 11.5px; color: var(--ink-soft); }

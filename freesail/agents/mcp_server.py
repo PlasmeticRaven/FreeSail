@@ -87,6 +87,17 @@ count is one the model has not read.
 argument of every tool call, and `opt_out` is always listed. Out of turn too: the game
 looks for it in a call that comes when the floor is not the model's.
 
+**A way out never waits for a held call** (carried fault 169). A `say` or a `stand_by`
+holds the bridge while it waits for the next turn, for as long as the bridge waits (four
+hours at the most). A withdrawal (`opt_out`, or the token in any argument of any call)
+and, at a station, `stand_down` and `hand_over` sent beside it go to the game at once
+(`Bridge._way_out`)
+and are taken there as at any time, out of turn or as the reply of a turn that has just
+opened; the game settles it once, under its own lock, and the held call's next poll
+reads the station released and returns the ending, never "your turn is open". Every
+other call beside a held one is answered aside (the reads, a note, `shelve`) or waits
+its turn, as before.
+
 **The seating's key, and a game that has none for this door** (package 37g, items 1 and
 8). The game gives the door a key when it stations, and the `GameClient` sends it with
 every call; a call the game refuses for want of it (another door holds the station now)
@@ -229,6 +240,45 @@ RECONNECTED_WORDS = (
     "resource freesail://brief, should your conversation have lost it)."
 )
 
+# The length a tool's description is kept within at this bridge (package 148, the first
+# real seat's own finding: the `stand_by` tool's words reached the model cut off partway
+# through the list of events). A command-line agent's program cuts a tool's description
+# that is longer; the cut seen fell where 2,048 characters of the words sent end, which
+# is the length the program's own documentation gives. Counted in bytes, the stricter.
+DESCRIPTION_AT_MOST = 2048
+
+# Where the words of `stand_by` that do not fit are sent whole: under its one argument.
+STAND_BY_LISTED_WORDS = (
+    "every one listed under `until`, with what each of the weather's events means; the "
+    "library's topic 'tools' has this tool's words whole"
+)
+
+
+def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]]:
+    """A game's tool as this bridge sends it: its words and its arguments' schema. The
+    table's own (`tools.description_of`, `tools.parameters_schema`) wherever the words
+    fit in `DESCRIPTION_AT_MOST`. `stand_by`'s do not: its list of events and what the
+    weather's events mean go under its argument `until`, whole, and its description says
+    so; nothing of them is left out of what is sent."""
+    words, schema = tools.description_of(name, director=director), tools.parameters_schema(name)
+    if len(words.encode()) <= DESCRIPTION_AT_MOST or name != "stand_by":
+        return words, schema
+    events, weather = f"({tools.STAND_BY_EVENTS})", f"{tools.WEATHER_EVENT_WORDS} "
+    if words.count(events) != 1 or words.count(weather) != 1:
+        return words, schema  # the table's words have changed shape: sent as they are
+    short = words.replace(events, f"({STAND_BY_LISTED_WORDS})").replace(weather, "")
+    until = dict(schema["properties"]["until"])
+    until["description"] = (
+        f"{until['description']}. The events: {tools.STAND_BY_EVENTS}. {tools.WEATHER_EVENT_WORDS}"
+    )
+    schema = {**schema, "properties": {**schema["properties"], "until": until}}
+    return short, schema
+
+
+# A stand-by's sentence as a result gives it: while the wait is ahead, and once it is over
+STANDING_BY_WORDS, STAND_BY_AHEAD_WORDS = "Standing by until ", "; you will be sampled then."
+STOOD_BY_WORDS, STAND_BY_OVER_WORDS = "You stood by until ", "; that wait is over."
+
 SAY_DESCRIPTION = (
     "Write a note in your journal under your mark, or nothing (leave text out), and hand "
     "the floor back: the game runs on to your next turn and this returns it when it "
@@ -362,6 +412,19 @@ INSTRUCTIONS = (
     "anything else the harness has a brief for the model connected here: it is the result "
     "of the first tool call (any tool; that call is not run), the prompt 'brief', and the "
     "resource freesail://brief. A model with no consent on record is first asked whether it "
+    f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
+    "or the opt_out tool, leaves at once."
+)
+
+# The same words for a bridge the harbour started for a seat through a command-line agent
+# (package 148): there the brief is read with the tool `get_brief`, which that bridge
+# lists and no other does. A bridge a chat client started is told what it always was.
+LAUNCHED_INSTRUCTIONS = (
+    "FreeSail, a sailing game with a harness for language models. This server is a bridge "
+    "to a FreeSail game the owner is running in a browser window or a console. Before "
+    "anything else the harness has a brief for the model connected here. The get_brief "
+    "tool reads it. It is also available as the prompt 'brief' and the resource "
+    "freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
     "or the opt_out tool, leaves at once."
 )
@@ -506,10 +569,19 @@ class Bridge:
         slice_s: float = WAIT_SLICE_S,
         progress_every: float = PROGRESS_EVERY_S,
         cadence: str = "",
+        mcp_seat: int | None = None,
+        mcp_game: str = "",
+        harbour_mcp: str = "",
     ):
         self.game = game
         self.identity = identity
         self.cadence = cadence  # this seating's cadence, when the owner asked one (41)
+        self.mcp_seat = mcp_seat
+        self.mcp_game = mcp_game
+        self.harbour_mcp = harbour_mcp
+        # started by the harbour for one seat through a command-line agent (package 148):
+        # a director's seat by its number, or the player's own launch by its key
+        self.launched = mcp_seat is not None or bool(harbour_mcp)
         self.wait = max(0.0, min(float(wait), WAIT_CEILING_MAX_S))
         self.slice_s = float(slice_s)
         self.progress_every = float(progress_every)
@@ -529,6 +601,9 @@ class Bridge:
         # "still waiting" result has listed (package 58a): the next lists only the new
         self._listed: tuple[tuple[str, str], int] = (("", ""), 0)
         self.stopped_words = ""
+        # the game's word that a fault has stopped its clock (`core.fault`), once a result
+        # has carried it: the first ends a wait at once, and a wait begun after it is whole
+        self._clock_told = ""
         # the calls in flight and the results the client never received
         self._book = threading.Lock()
         self._next_id = 0
@@ -543,6 +618,11 @@ class Bridge:
         # the words put before the first result after a reconnection the game took for a
         # cut call (package 68, R-25): the brief is not sent again
         self._reconnected = ""
+        # the ways out sent beside a held call (`_way_out`; carried fault 169): how many
+        # have gone to the game, counted under a lock each holds while it is on its way,
+        # so that a held call about to answer lets one finish and then reads the game
+        self._out = threading.Lock()
+        self._outs = 0
 
     # -- the calls in flight ------------------------------------------------------------
 
@@ -634,6 +714,9 @@ class Bridge:
                 client=self.client_words(),
                 ask_again=self.ask_again,
                 cadence=self.cadence,
+                mcp_seat=self.mcp_seat,
+                mcp_game=self.mcp_game,
+                harbour_mcp=self.harbour_mcp,
             )
         except GameError as e:
             if e.status in (403, 409):
@@ -642,6 +725,10 @@ class Bridge:
                 self.tell_owner(f"FreeSail: {e.words}")
                 return self.stopped_words
             self.tell_owner(f"FreeSail: {e.words}")
+            if e.status == 425:
+                # reached, and not yet admitted by the harbour: the game's own words,
+                # and the next call asks for the station again
+                return e.words
             return f"The game could not be reached, so nothing was run. {e.words}"
         self.ask_again = False
         self.phase = str(a.get("phase"))
@@ -747,6 +834,12 @@ class Bridge:
             if aside is not None:
                 self._finished(call_id, name, aside, False)
                 return aside
+            # and a way out never waits for it (carried fault 169: a withdrawal sent
+            # beside a held stand-by was taken only when that wait returned)
+            out = self._way_out(name, args)
+            if out is not None:
+                self._finished(call_id, name, out, True)
+                return out
             self.lock.acquire()
         try:
             text, brought = self._call(name, args, client, call_id, progress)
@@ -779,6 +872,60 @@ class Bridge:
         if a.get("out_of_turn"):
             results = a.get("results") or []
             return _text(results[-1].get("result")) if results else str(a.get("words") or "")
+        return self._result(a)
+
+    def _way_out(self, name: str, args: dict[str, Any]) -> str | None:
+        """A way out called while another call holds the bridge: a withdrawal (`opt_out`,
+        or the token in any argument of any call) and, at a station, `stand_down` and
+        `hand_over` (the deck given back, which the game takes out of turn in the same
+        branch as a stand-down and says is "taken at once") go to the
+        game now, as the same reply the call would be in its turn of the lock, and the
+        game takes them as it takes any (out of turn at once; in a turn that has just
+        opened, as that turn's reply). The game settles it under its own lock, once: the
+        held call's next poll reads the station released and returns its ending answer.
+        The cursor is not moved and nothing of the bridge's is changed here, so the held
+        call reads every turn as before. None when the call is no way out, or there is
+        no seating to leave (the brief not read yet, for a stand-down: it comes first,
+        as for any call but a withdrawal)."""
+        raw = _raw_of(name, args)
+        args = {k: v for k, v in (args or {}).items() if v is not None}
+        reply = Reply(calls=(ToolCall(name, args),), raw=raw)
+        if name == "opt_out" or opt_out_in(reply) is not None:
+            if self.phase not in (CONSENT, STATION):
+                return None
+        elif name not in ("stand_down", "hand_over") or self.phase != STATION or not self.briefed:
+            return None
+        consenting = self.phase == CONSENT
+        with self._out:
+            self._outs += 1
+            try:
+                a = self.game.reply(reply, advance=False)
+            except GameError as e:
+                if e.status == 404:
+                    # the game holds no station for this door (it was restarted): the
+                    # held call's poll is answered the same way at once, and this call
+                    # takes its turn after it, where the leaving is settled as for any
+                    # call (nothing to leave, or the seating asked for again is left)
+                    return None
+                # any other refusal (another door holds the station now) is the held
+                # call's to settle, when its own poll is refused the same way
+                self.tell_owner(f"FreeSail: {e.words}")
+                return f"The game did not take the call: {e.words}"
+        if consenting and a.get("phase") == STOPPED:
+            # the conversation ended as left: told as the same withdrawal is in its turn
+            # of the lock (`_one`), the held call's to mark the bridge stopped. Only where
+            # the game says the seat is stopped: a withdrawal sent in the same moment as
+            # the consent answer may find the game past the conversation, the model
+            # seated, and then it is the station that was left and the game's words for
+            # that are the answer (the lead's reader of 8e59fc69: the bridge still
+            # believed it was in the conversation and answered with the yes and the
+            # brief, and nowhere that the station was released)
+            return self._outcome(a, stopped=True)
+        results = a.get("results") or []
+        if a.get("out_of_turn") and results:
+            return _text(results[-1].get("result"))
+        if a.get("out_of_turn") or a.get("released"):
+            return str(a.get("words") or "")
         return self._result(a)
 
     def _call(
@@ -817,6 +964,10 @@ class Bridge:
             if any(brought for _, _, brought, _ in lost):
                 return _lost_first(name, lost), True
             note = _lost_note(lost, self.wait if self.adapted_from is not None else None)
+        if self.launched and name == "get_brief" and not token:
+            self.briefed = True
+            self._shown = len(self.seen)
+            return self.brief_text() + note, True
         first = self._brief_first(name, token)
         if first is not None:
             self._shown = len(self.seen)
@@ -826,13 +977,19 @@ class Bridge:
                 unread = self._unread_turn(name)
                 if unread is not None:
                     return unread + note, True
-            if self.phase == STATION and name in ("say", "stand_by") and not token:
+            if self.harbour_mcp and name == "ask_owner" and not token:
+                text, brought = self._ask_owner(str(args.get("question") or ""), raw), True
+            elif self.phase == STATION and name in ("say", "stand_by") and not token:
                 text, brought = self._hand_back(name, args, raw, call_id, progress)
             else:
                 text, brought = self._one(Reply(calls=(ToolCall(name, args),), raw=raw)), True
         except GameError as e:
             self.tell_owner(f"FreeSail: {e.words}")
             if e.status == 404:
+                if self.launched:
+                    self.phase = STOPPED
+                    self.stopped_words = "The game no longer holds your assigned MCP seat."
+                    return self.stopped_words + note, True
                 # the game holds no station for this door (it was restarted): the bridge
                 # asks for its station again, and the brief comes first (package 37g)
                 return self._ask_again_for_the_station(name, token) + note, True
@@ -853,8 +1010,8 @@ class Bridge:
         restarted). The seating is forgotten and asked for again through the ordinary
         gate, the consent step included; the brief comes first, and the call is not run.
         A call that was leaving has nothing left to leave, and no station is asked for."""
+        self.phase = None  # first: no way out goes beside this with the key forgotten
         self.game.reset()
-        self.phase = None
         self.briefed = False
         self.seen = []
         self._shown = 0
@@ -927,6 +1084,38 @@ class Bridge:
         a = self.game.reply(reply)
         return a, self._take(a)
 
+    def _ask_owner(self, question: str, raw: str) -> str:
+        """A question to the owner in the consent conversation, sent as the model's prose,
+        and the owner's reply read back from the harbour (package 148; a seat the player
+        started). A call that carries the opt-out token never comes here: it goes to the
+        game whole, as every leaving does (`_call_seated`)."""
+        if self.phase != CONSENT:
+            return "This tool is for questions during the consent conversation."
+        outs = self._outs
+        if question.strip() and self.game.last.get("waiting") == "model":
+            self._send(Reply(text=question, raw=raw))
+        waiting = self.game.last.get("waiting") == "owner"
+        answer = self.game.turns(wait=min(self.wait, 25) if waiting else 0)
+        turns = self._take(answer)
+        with self._out:  # a way out on its way to the game is let arrive
+            left = self._outs != outs
+        if left and not answer.get("released"):
+            # as a held stand-by does (`_hand_back`): a withdrawal went to the game while
+            # this question was held, perhaps after its poll had read the owner's reply;
+            # the game is read once more, so that a conversation ended since is answered
+            # with its ending and the bridge marked stopped
+            answer = self.game.turns(wait=0)
+            turns += self._take(answer)
+        if answer.get("released"):
+            self.phase = STOPPED
+            self.stopped_words = str(answer.get("words") or "The consent conversation ended.")
+            return self.stopped_words
+        if turns:
+            return self._render(turns)
+        if answer.get("waiting") == "owner":
+            return "The owner has your question in the harbour. Call ask_owner again to wait."
+        return "There is no owner reply pending. Pass your question, or call answer when ready."
+
     def _one(self, reply: Reply) -> str:
         """A tool call as a reply: its result, and whatever the game sent with it (the
         consent answer's outcome and the station's brief after a yes)."""
@@ -981,7 +1170,7 @@ class Bridge:
                     parts.append(render_turn(t))
         return "\n\n".join(p for p in parts if p) or str(a.get("words") or "")
 
-    def _outcome(self, a: dict[str, Any]) -> str:
+    def _outcome(self, a: dict[str, Any], stopped: bool | None = None) -> str:
         """The consent answer's result: the tool's result, what the model is told, then
         the station's brief when a yes goes on to it, or why no station is offered."""
         turns = [turn_from_dict(x) for x in a.get("turns") or []]
@@ -999,7 +1188,7 @@ class Bridge:
                 parts += [str(n) for n in t.content.get("notices") or []]
         if brief_at is not None:
             parts.append(self._render(turns[brief_at:]))
-        elif self.phase == STOPPED:
+        elif self.phase == STOPPED if stopped is None else stopped:
             parts.append(
                 "No station is offered in this session: the consent record for these weights "
                 "is not a yes, and the owner has been told."
@@ -1020,6 +1209,7 @@ class Bridge:
         has the floor, the model's own word, or the same wait continued), then the wait
         for the next turn. The result's first line says whose turn it is."""
         mark = len(self.seen)
+        outs = self._outs
         if name == "say":
             text = " ".join(str(args.get("text") or "").split())
             a, new = self._send(Reply(text=text, raw=raw))
@@ -1056,7 +1246,7 @@ class Bridge:
             else:
                 # a stand-by taken ends the turn in the game, with no result (package 28c)
                 until = (a.get("interim") or {}).get("until") or args.get("until")
-                did = f"Standing by until {until}; you will be sampled then."
+                did = f"{STANDING_BY_WORDS}{until}{STAND_BY_AHEAD_WORDS}"
                 if a.get("floor") == "model":  # a game that still waits for the turn's end
                     a, more = self._send(Reply())
                     new += more
@@ -1076,12 +1266,26 @@ class Bridge:
         if a.get("released"):
             return f"{did}\n\n{a.get('words') or ''}".strip(), True
         got, a, waited = self._wait(call_id, progress)
+        with self._out:  # a way out on its way to the game is let arrive
+            left = self._outs != outs
+        if left and not a.get("released"):
+            # a way out went to the game while this call was held, perhaps after its
+            # last poll had read a turn: the game is read once more, so that a station
+            # released since is answered with the ending and not with that turn
+            a = self.game.turns(wait=0)
+            got += self._take(a)
+        if a.get("released"):
+            # the ending first: a turn that opened and was closed by the leaving (a way
+            # out taken beside this call) is shown as what came, and is not called open
+            parts = (did, self._render(got), str(a.get("words") or ""))
+            return "\n\n".join(p for p in parts if p), True
+        if a.get("stopped") and not a.get("released"):
+            # the clock stopped by a fault in the game: the words alone, and no turn to wait for
+            self._clock_told = str(a["stopped"])
+            return self._clock_told, True
         opened = [t for t in got if _is_sample(t)]
         if opened:
             return self._turn_open(opened, did), True
-        if a.get("released"):
-            shown = self._render(got)
-            return f"{did}\n\n{shown}\n\n{a.get('words') or ''}".strip(), True
         floor = "The game has the floor; the next sample follows when your turn opens."
         interim = a.get("interim")
         # the wait's notable lines already given by an earlier result of the same wait
@@ -1115,6 +1319,13 @@ class Bridge:
     def _turn_open(self, opened: list[Turn], did: str) -> str:
         first = opened[0].content
         line = f"Your turn is open: sample at {first.get('stamp')} ({first.get('reason')})."
+        # a stand-by's own sentence is read here after the wait it speaks of is over
+        # (package 148, the first real seat's finding: "you will be sampled then" under
+        # "Your turn is open" read as a contradiction): said in the tense that is true
+        if did.startswith(STANDING_BY_WORDS) and STAND_BY_AHEAD_WORDS in did:
+            did = STOOD_BY_WORDS + did[len(STANDING_BY_WORDS) :].replace(
+                STAND_BY_AHEAD_WORDS, STAND_BY_OVER_WORDS, 1
+            )
         body = self._render(opened)
         return f"{line}\n{did}\n\n{body}" if did else f"{line}\n\n{body}"
 
@@ -1139,6 +1350,8 @@ class Bridge:
                 new = self._take(a)
                 got += new
                 if a.get("released") or any(_is_sample(t) for t in new):
+                    break
+                if a.get("stopped") and a["stopped"] != self._clock_told:
                     break
                 now = time.monotonic()
                 if now >= deadline or self._is_cut(call_id):
@@ -1321,28 +1534,70 @@ class _Server(MCPServer):
         return CallToolResult(content=[TextContent(type="text", text=str(out))])
 
 
+def _game_tool_names(director: bool) -> Any:
+    return tools.tool_names(
+        pictures=True,  # the pictures this door carries (42)
+        director=director,  # its own tools, and the chart's words for it (50)
+    )
+
+
+def offered_names(*, launched: bool, harbour: bool, director: bool = False) -> list[str]:
+    """The names of every tool this bridge offers, in the order it lists them: the
+    game's own for the door, `say`, and for a seat a command-line agent's session was
+    started for, `get_brief` (`launched`) and `ask_owner` (`harbour`: the harbour started
+    it). The one list of them: `build` offers these and no other, and a door that reads
+    its program's own report of a session's tools judges them by it."""
+    offered = _game_tool_names(director)
+    names = [name for name in tools.TOOLS if name in offered] + ["say"]
+    if launched:
+        names.append("get_brief")
+    if harbour:
+        names.append("ask_owner")
+    return names
+
+
 def build_server(bridge: Bridge) -> MCPServer:
     """The MCP server over a bridge: package 27's tools with their own names and words,
     `say`, the library as resources (read from the game), the brief as a prompt and a
     resource, and `keep_watch`, a prompt for the owner to start a watch with."""
     director = bridge.game.name == "director"
-    offered = tools.tool_names(
-        pictures=True,  # the pictures this door carries (42)
-        director=director,  # its own tools, and the chart's words for it (50)
-    )
+    offered = _game_tool_names(director)
     mcp_tools = [
-        _tool(
-            bridge,
-            name,
-            tools.description_of(name, director=director),
-            tools.parameters_schema(name),
-            list(t.params),
-        )
+        _tool(bridge, name, *described(name, director=director), list(t.params))
         for name, t in tools.TOOLS.items()
         if name in offered
     ]
     mcp_tools.append(_tool(bridge, "say", SAY_DESCRIPTION, SAY_SCHEMA, ["text"]))
-    srv = _Server("freesail", instructions=INSTRUCTIONS, tools=mcp_tools)
+    if bridge.launched:
+        # a seat the harbour started through a command-line agent (package 148): its
+        # opening words name this tool as the way to the brief
+        mcp_tools.append(
+            _tool(
+                bridge,
+                "get_brief",
+                "Read the harness's brief for the station this session was started for: the "
+                "consent brief first where consent is not on record, else the station's "
+                "brief. Reading it asks the game for the station.",
+                {"type": "object", "properties": {}, "required": []},
+                [],
+            )
+        )
+    if bridge.harbour_mcp:
+        mcp_tools.append(
+            _tool(
+                bridge,
+                "ask_owner",
+                "Ask the FreeSail owner a question before deciding whether to take part. "
+                "Omit question to keep waiting for the owner's reply.",
+                {"type": "object", "properties": {"question": {"type": "string"}}},
+                ["question"],
+            )
+        )
+    srv = _Server(
+        "freesail",
+        instructions=LAUNCHED_INSTRUCTIONS if bridge.launched else INSTRUCTIONS,
+        tools=mcp_tools,
+    )
     srv.bridge = bridge
 
     @srv.resource(
@@ -1479,6 +1734,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--session", choices=("play", "test"), default="play")
     ap.add_argument("--ask-again", action="store_true", help="put the consent question again")
+    ap.add_argument("--mcp-seat", type=int, help=argparse.SUPPRESS)
+    ap.add_argument("--mcp-game", default="", help=argparse.SUPPRESS)
+    ap.add_argument("--harbour-mcp", default="", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
 
     game = GameClient(args.game, args.station, ship=args.ship)
@@ -1489,6 +1747,9 @@ def main(argv: list[str] | None = None) -> int:
         session_kind=args.session,
         ask_again=args.ask_again,
         cadence=args.cadence or "",
+        mcp_seat=args.mcp_seat,
+        mcp_game=args.mcp_game,
+        harbour_mcp=args.harbour_mcp,
     )
     server = build_server(bridge)
     _to_stderr(

@@ -531,6 +531,12 @@ class Port:
     # Each mark a feature by its id or a position pricked on the chart, in the directions'
     # words; a port without them is approached by its outer road and anchorage alone.
     tracks: dict[str, list[str]] = field(default_factory=dict)
+    # What a track's own data says of it (`track_notes`, package 147, step 4): by the
+    # track's name, the least depth at the chart's datum along it (`least_m`, which
+    # `tests/test_ports.py` holds to the chart's) and the tide it is sailed on, in words
+    # (`tide`: a tide-port's river; a passage for the tide only). Read by no planner yet
+    # (carried fault 149: the rules captains' reading of draught and tide, after the gate).
+    track_notes: dict[str, dict[str, Any]] = field(default_factory=dict)
     # The port's reach (package 45, Part B item 3c): at anchor within this many miles of
     # its roads or mooring she is in port and does her business by the boat (`reach_nm`
     # in the file; `IN_PORT_NM` by default: Falmouth's outer road and Carrick Road are
@@ -686,6 +692,39 @@ class UnreadableMark(ValueError):
     cannot read was skipped without a word, so a file described legs no ship sailed)."""
 
 
+TRACK_NOTE_KEYS = ("least_m", "tide")
+
+
+def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str, dict[str, Any]]:
+    """A port file's `track_notes` (package 147, step 4): by a track the file has, its
+    `least_m` (a number, the least depth at the chart's datum along it) and its `tide` (words);
+    a ValueError in words for a note of a track the file has not, or a key not these."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"{where}: 'track_notes' is not a mapping")
+    out: dict[str, dict[str, Any]] = {}
+    for which, note in raw.items():
+        which = str(which)
+        if which not in tracks:
+            raise ValueError(f"{where}: a track note for '{which}', a track the file has not")
+        if not isinstance(note, dict) or not note:
+            raise ValueError(f"{where}: the '{which}' track's note is not a mapping")
+        odd = sorted(str(k) for k in note if k not in TRACK_NOTE_KEYS)
+        if odd:
+            raise ValueError(
+                f"{where}: the '{which}' track's note has {', '.join(odd)}; a note says "
+                f"{' and '.join(TRACK_NOTE_KEYS)}"
+            )
+        entry: dict[str, Any] = {}
+        if "least_m" in note:
+            entry["least_m"] = float(note["least_m"])
+        if "tide" in note:
+            entry["tide"] = " ".join(str(note["tide"]).split())
+        out[which] = entry
+    return out
+
+
 def _check_track_marks(tracks: dict[str, list[str]], where: str) -> None:
     """Every mark of a port's tracks written as the planner reads it (`captains._mark`): a
     feature by its id or name, or a position in the dialect's one form. A mark that begins
@@ -783,6 +822,7 @@ def load_port(
     nations = _nations(doc.get("nation"), where)
     tracks = {str(k): [str(m) for m in (v or [])] for k, v in (doc.get("tracks") or {}).items()}
     _check_track_marks(tracks, where)
+    track_notes = _track_notes(doc.get("track_notes"), tracks, where)
     return Port(
         reach_nm=float(doc.get("reach_nm", IN_PORT_NM)),
         id=str(doc.get("id") or p.stem),
@@ -808,6 +848,7 @@ def load_port(
         news=[str(x) for x in (state.get("news") or [])],
         path=where,
         tracks=tracks,
+        track_notes=track_notes,
         state=port_state,
         blockade=blockade,
         places=tuple(dict(x) for x in (doc.get("places") or []) if isinstance(x, dict)),
@@ -1122,10 +1163,7 @@ class BoatState:
             return f"{self.boat_name} lost: {self.lost_words or self.lost}; a new one is the yard's"
         if not self.away:
             if towed and too_fast:
-                return (
-                    f"{self.boat_name} towing astern on her painter, sheering about and shipping "
-                    "water"
-                )
+                return f"{self.boat_name} towing astern on her painter, sheering about"
             if towed:
                 return f"{self.boat_name} towing astern on her painter"
             return f"{self.boat_name} at the booms"

@@ -12,14 +12,21 @@ begun as the harbour begins it (the server's `prepare_game`), run and checkpoint
 kept saves under `tests/fixtures/saves/`, and each played on with a station left in it
 taken again; a fight; a port, a ship in it and her business; the far world; the wardroom
 (`wardroom_world`: the stations seated as play seats them, the watcher, the player at a
-seat, a captain and an officer at work); a practice at the great guns (`practice_world`: a
-cask heaved over and engaged); and a boat away as a hull (`boat_world`: under oars, then
-under her lug). The list is written from a long census (`LIST_RUN_S`, two hours of each
-scenario, where the fishermen's gear is out and the people's needs have come due) and the
-kin of every class it meets (`kin`); truth 7-606 (`tests/test_known_truths.py`) takes the
-short one (`RUN_S`, ten minutes) and fails when any checkpoint of the game's own holds a
-name the list lacks, so that a new class in a checkpoint is added to the list on purpose
-and seen in the diff.
+seat, a captain and an officer at work); a practice at the great guns (`practice_world`:
+a cask heaved over and engaged); a boat away as a hull (`boat_world`: under oars, then
+under her lug); a shot hole plugged (`plugs_world`: the carpenter's store of plugs
+opened, package 138's carried fault 123); a boarding (`boarding_world`: a French
+frigate grappled and her deck boarded, the fight on, carried fault 142); and the everyday
+orders (`orders_world`: the well sounded, cleared for action, hove to and filled away,
+the colours struck, carried fault 142's guard); and a lateen ship kept full and by
+(`lateens_world`: her sheets hauled in for the helm, package 90, X-9), and one taken
+aback on a course and told so (`astern_world`, carried fault 188). The list is
+written from a long census (`LIST_RUN_S`, two hours of each scenario, where the
+fishermen's gear is out and the people's needs have come due) and the kin of every class
+it meets (`kin`); truth 7-606 (`tests/test_known_truths.py`) takes the short one
+(`RUN_S`, ten minutes) and fails when any checkpoint of the game's own holds a name the
+list lacks, so that a new class in a checkpoint is added to the list on purpose and seen
+in the diff.
 
 The census reads the game's own pickles with a recording loader; it never reads a
 checkpoint from elsewhere.
@@ -151,29 +158,49 @@ def jobs(run_s: int = LIST_RUN_S) -> list[tuple]:
         # ten minutes (an evolution under way) and the long run (what the hours bring)
         out += [("scenario", path.name, seconds) for seconds in sorted({RUN_S, run_s})]
     out += [("world", i) for i in range(len(WORLDS))]
-    out += [("wardroom",), ("practice",), ("boat",)]
+    out += [("wardroom",), ("practice",), ("boat",), ("plugs",), ("boarding",), ("orders",)]
+    out += [("lateens",), ("astern",)]
     return out
 
 
+def job_name(job: tuple) -> str:
+    """A census job's name, as the extra stores' register names the world it plays:
+    "scenario first-action.yaml 600", "world 0", "plugs", "kept a.json"."""
+    return " ".join(str(x) for x in job)
+
+
+def job_world(job: tuple):
+    """The world a census job checkpoints (a kept checkpoint read back; a kept save taken
+    up and played on; a scenario, a world or one of the made worlds played)."""
+    from freesail.core import replay
+
+    kind = job[0]
+    if kind == "fixture":
+        return replay.read_checkpoint(FIXTURES / job[1])[1]
+    if kind == "kept":
+        return kept_save_world(FIXTURES / job[1])
+    if kind == "scenario":
+        return scenario_world(SCENARIOS / job[1], job[2])
+    if kind == "world":
+        _what, name, run_s, orders = WORLDS[job[1]]
+        return scenario_world(SCENARIOS / name, run_s, orders)
+    return MADE[kind][1]()
+
+
 def run_job(job: tuple) -> tuple[str, set[tuple[str, str]]]:
+    from freesail.core import replay
+
     kind = job[0]
     if kind == "fixture":
         return f"the kept save {job[1]}", names_of_file(FIXTURES / job[1])
+    names = names_of_bytes(replay.checkpoint_bytes(job_world(job)))
     if kind == "kept":
-        return f"the kept save {job[1]}, played on", census_of_kept_save(FIXTURES / job[1])
+        return f"the kept save {job[1]}, played on", names
     if kind == "scenario":
-        return f"the scenario {job[1]} at {job[2]} s", census_of_scenario(
-            SCENARIOS / job[1], job[2]
-        )
+        return f"the scenario {job[1]} at {job[2]} s", names
     if kind == "world":
-        what, name, run_s, orders = WORLDS[job[1]]
-        return what, census_of_scenario(SCENARIOS / name, run_s, orders)
-    what, make = {
-        "wardroom": ("the wardroom", census_of_wardroom),
-        "practice": ("a practice at the great guns", census_of_practice),
-        "boat": ("a boat away", census_of_boat),
-    }[kind]
-    return what, make()
+        return WORLDS[job[1]][0], names
+    return MADE[kind][0], names
 
 
 def census(
@@ -196,6 +223,12 @@ def census(
 
 
 def census_of_kept_save(path: Path, run_s: int = 3600):
+    from freesail.core import replay
+
+    return names_of_bytes(replay.checkpoint_bytes(kept_save_world(path, run_s)))
+
+
+def kept_save_world(path: Path, run_s: int = 3600):
     """A kept save taken up as a player takes one up (from its checkpoint), a station left
     in it taken again by a model, played on for an hour and checkpointed again: a station's
     sample open, a model's transcript under way."""
@@ -208,7 +241,7 @@ def census_of_kept_save(path: Path, run_s: int = 3600):
         if getattr(h.agent, "released", False) and hasattr(h, "reseat"):
             h.reseat(Fake(["Aye."], loop=True), identity="the census", door="mcp", save=None)
     world.run(run_s)
-    return names_of_bytes(replay.checkpoint_bytes(world))
+    return world
 
 
 def practice_world():
@@ -254,6 +287,195 @@ def boat_world():
     return world
 
 
+def plugs_world():
+    """A frigate holed below her wale as a round shot holes her (`combat.hits`: the hole in
+    her damage keeper's list), and `plug the shot holes` given: the carpenter opens his
+    store of plugs (`ShotPlugs`, kept in the ship's `extra`) and plugs it; twenty-five
+    minutes in all (carried fault 123: the store was in no checkpoint of the census, and a
+    checkpoint of a ship that had plugged a hole could not be read)."""
+    from freesail.api.session import make_world
+    from freesail.combat.hits import damage_of, shot_diameter_m
+    from freesail.core.world import Scenario
+
+    world = make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario())
+    world.run(5)
+    damage_of(world.ship).holes.append(
+        {
+            "tick": world.clock.tick,
+            "side": "starboard",
+            "x_m": 1.0,
+            "z_m": -0.3,
+            "diameter_m": round(shot_diameter_m(12.0), 3),
+            "pounder": 12.0,
+        }
+    )
+    world.submit("plug the shot holes")
+    world.run(1500)
+    return world
+
+
+def boarding_world(rounds: int = 1):
+    """The frigate at quarters, a French frigate crewed ten metres off her starboard beam,
+    her company at quarters too (as `tests/test_fight.py` lays her alongside): grappled,
+    the small arms served out, and the boarders away on to her deck, `rounds` minutes of the
+    fight fought (one: the fight on, its `Fight` in both ships' `extra`; carried fault 142:
+    a checkpoint after a boarding could not be read back)."""
+    import math
+    from datetime import datetime
+
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+    from freesail.world import crews
+    from freesail.world.geo import destination
+    from freesail.world.ships import vessel_from_spec
+
+    world = make_world(
+        7,
+        str(ROOT / "data" / "ships" / "frigate-36.yaml"),
+        Scenario(
+            start_time=datetime(1805, 6, 12, 10, 0),
+            wind_from_deg=270.0,
+            wind_speed_kn=12.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 49.8, "lon_deg": -5.3},
+            region="channel-west",
+            ports=["falmouth", "plymouth", "brest"],
+            nation="britain",
+            ship_heading_deg=180.0,
+            ship_speed_kn=0.0,
+        ),
+    )
+    world.submit("beat to quarters")
+    world.run(5)
+    heading = math.degrees(float(world.ship.heading))
+    world.vessels.serial += 1
+    vessel = vessel_from_spec(
+        world,
+        {
+            "description": "frigate",
+            "name": "Medusa",
+            "nation": "france",
+            "position": destination(world.position, heading + 90.0, 10.0),
+            "goal": "bound for 48 30 N 5 18 W",
+            "intent": "bound for 48 30 N 5 18 W",
+        },
+        world.vessels.serial,
+    )
+    vessel.plan = [("lie_to", math.inf)]
+    vessel.sail_state = "lying to"
+    world.vessels.add(vessel)
+    enemy = crews.promote(world, vessel)
+    enemy.captain.state = "engaging"
+    enemy.ship.dyn.heading = float(world.ship.heading)
+    enemy.captain.aside = True
+    enemy.submit("beat to quarters")
+    world.submit("hold your fire")
+    world.run(65)
+    for order, then in (
+        ("engage her to starboard", 0),
+        ("grapple her", 0),
+        ("serve out the small arms", 400),
+        ("boarders away", 60 * rounds),
+    ):
+        world.submit(order)
+        world.run(then)
+    return world
+
+
+def orders_world():
+    """The frigate under her topsails in a working breeze, given the everyday orders whose
+    stores no other world of the census holds (carried fault 142's guard,
+    `freesail/core/extra_stores.py`): the well sounded, cleared for action, the watch
+    called, hove to and filled away, kept full and by, and the colours struck; three
+    quarters of an hour."""
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    world = make_world(
+        7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario(wind_speed_kn=14.0)
+    )
+    for order, then in (
+        ("set the topsails", 120),
+        ("sound the well", 120),
+        ("clear for action", 600),
+        ("call the watch", 60),
+        ("heave to", 600),
+        ("fill away", 600),
+        ("keep her full and by", 300),
+        ("strike the colours", 60),
+    ):
+        world.submit(order)
+        world.run(then)
+    return world
+
+
+def lateens_world():
+    """The tartane under plain sail in a working breeze, trimmed and then kept full and by, her
+    whole lateens' sheets hauled in for the helm by the watch (package 90, X-9): the memo of it
+    is no other world's of the census (carried fault 142's guard); fifty minutes."""
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    world = make_world(
+        7,
+        str(ROOT / "data" / "ships" / "tartane.yaml"),
+        Scenario(wind_speed_kn=12.0, ship_heading_deg=292.5, ship_speed_kn=5.0),
+    )
+    for order, then in (
+        ("call all hands", 1),
+        ("set plain sail", 1800),
+        ("trim sails", 300),
+        ("full and by", 900),
+    ):
+        world.submit(order)
+        world.run(then)
+    return world
+
+
+def astern_world():
+    """The tartane taken aback as her plain sail goes up on a course six points off, in a gusty
+    working breeze, and told she lies going astern (package 90, X-9; carried fault 188): the memo
+    of how long, and that she is told, is no other world's of the census; twelve minutes and a
+    half."""
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    world = make_world(
+        2,
+        str(ROOT / "data" / "ships" / "tartane.yaml"),
+        Scenario(
+            wind_speed_kn=12.0,
+            gustiness=0.3,
+            variability=0.3,
+            ship_heading_deg=292.5,
+            ship_speed_kn=5.0,
+        ),
+    )
+    for order in ("call all hands", "set plain sail"):
+        world.submit(order)
+    world.run(750)
+    return world
+
+
+def census_of_orders():
+    from freesail.core import replay
+
+    return names_of_bytes(replay.checkpoint_bytes(orders_world()))
+
+
+def census_of_boarding():
+    from freesail.core import replay
+
+    return names_of_bytes(replay.checkpoint_bytes(boarding_world()))
+
+
+def census_of_plugs():
+    from freesail.core import replay
+
+    return names_of_bytes(replay.checkpoint_bytes(plugs_world()))
+
+
 def census_of_boat():
     from freesail.core import replay
 
@@ -270,6 +492,19 @@ def census_of_wardroom():
     from freesail.core import replay
 
     return names_of_bytes(replay.checkpoint_bytes(wardroom_world()))
+
+
+# The made worlds of the census by their job's kind: (what it is, the world)
+MADE = {
+    "wardroom": ("the wardroom", wardroom_world),
+    "practice": ("a practice at the great guns", practice_world),
+    "boat": ("a boat away", boat_world),
+    "plugs": ("a shot hole plugged", plugs_world),
+    "boarding": ("a boarding", boarding_world),
+    "orders": ("the everyday orders", orders_world),
+    "lateens": ("a lateen ship kept full and by", lateens_world),
+    "astern": ("a lateen ship taken aback on her course", astern_world),
+}
 
 
 def kin(names: set[tuple[str, str]]) -> set[tuple[str, str]]:

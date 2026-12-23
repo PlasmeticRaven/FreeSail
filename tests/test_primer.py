@@ -1,11 +1,12 @@
-"""The Sailing Master's Primer (docs/primer/) shows only orders that parse.
+"""The Sailing Master's Primer (docs/primer/) shows only orders the ship carries out.
 
 Every fenced code block in the primer whose info string begins with
-``orders`` is a list of orders, one per line, run here through
-``freesail.orders.handle`` against the ship the fence names. The info
-string is::
+``orders`` is a list of orders, one per line, given here to the ship the
+fence names as the game makes her: her people aboard, the real evolutions,
+a steady wind, and each order worked to its end before the next is given.
+The info string is::
 
-    ```orders <ship> [<preset>] [<tack>]
+    ```orders <ship> [<preset>] [<tack>] [<place>]
 
 - ``<ship>`` is ``frigate`` (data/ships/frigate-36.yaml), ``schooner``
   (data/ships/topsail-schooner.yaml), ``cutter`` (data/ships/cutter.yaml) or
@@ -14,22 +15,34 @@ string is::
   default: nothing set, yards square), ``plain-sail`` (the ship file's
   ``plain sail`` group set, the yards braced sharp up and the fore-and-aft
   sheets trimmed to the wind at 40° apparent, as setting them does), ``all-sail``
-  (the ``all sail`` group set, studding sails and all) or ``reefed``
+  (the ``all sail`` group set, studding sails and all: their booms rigged out, the
+  yards square and the wind two points on her quarter) or ``reefed``
   (plain sail with one reef in every sail that has reef bands).
 - ``<tack>`` is ``starboard`` (the default) or ``larboard``: which side the
   wind is on, which is what ``weather`` and ``lee`` resolve against.
+- ``<place>`` is ``road``, off Falmouth in some twelve fathoms, for the
+  anchor's orders; without it she is ten miles south of the Lizard. Or it is the name
+  of a scenario of data/scenarios/, ``squadron`` or ``convoy-six``, for orders that
+  want other ships in company: the ship, the wind and the sail are then the
+  scenario's, and the fence says no more than the ship and the scenario.
 
 Inside a block:
 
 - a blank line, or a line beginning ``#`` that is not one of the forms
   below, is a comment and is ignored;
+- a line beginning ``# or`` begins the block again: the lines under it are
+  given to a ship made afresh, instead of those above it;
 - a line beginning ``# rejected:`` is an order the chapter says the ship
-  refuses; the test asserts that it raises ``OrderError``;
+  refuses; the test asserts that she does, and that no work begins by it, and that
+  it is an order at all: its verb known, and its part one that some ship has (what
+  a chapter shows to teach the words themselves is in ``TAUGHT_AS_NO_ORDER``);
+- a line beginning ``world:`` is the owner's order to the world, given as the
+  console gives it, and the test asserts that the world takes it;
 - a line whose first word is a console driver command (``tick``,
   ``state``, ``muster``, ``hold``, ``go``, ``time``, ``log``, ``save``, ``replay``,
   ``help``, ``quit``) is skipped: it goes to the console, not the ship;
 - any other line is an order the chapter says the ship accepts; the test
-  asserts that ``handle`` returns without raising.
+  asserts that she does, that the work of it does not fail, and that it is done.
 
 A block tagged ``orders-pending`` (same syntax) shows an order that a
 package still in flight will add, such as ``trim`` (package 13). It is
@@ -37,19 +50,19 @@ run the same way, but if any accepted line is refused because its verb is
 unknown, the block is skipped instead of failed; once the verb exists the
 block is checked in full, and the fence should then be retagged ``orders``.
 
-The evolution runner is stood in for by ``InstantRunner``, which records
-each start and applies the evolution's end state at once (a set sail is
-set, a braced yard is at its angle, a tack puts the wind on the other
-side), so that the orders of one block can build on each other as they
-would in the console. Runtime preconditions that only the real runner
-checks (way enough to stay, already hove to) are described in the prose,
-not asserted here.
+The tables of forms are another matter: each form is asked only whether it
+is understood, by a ship whose evolutions are stood in for by
+``InstantRunner``, which records each start and applies the evolution's end
+state at once. The blocks were run on it too until carried fault 227: it
+takes every order, and nineteen lines that the ship refuses were printed as
+taken.
 """
 
 from __future__ import annotations
 
 import math
 import re
+import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -101,17 +114,16 @@ CHAPTERS = [
     "10-the-reckoning.md",
     "11-the-starting-book.md",
     "12-the-longitude.md",  # package 33b
+    "13-the-tide-and-the-anchor.md",  # carried fault 227: sailed, its cables can be worked
     "14-the-port.md",  # package 35
     "15-other-sail.md",  # package 36
     "16-the-officer-of-the-watch.md",  # package 37
-    # 13 is left out: its `# rejected: heave short the kedge` is refused by the cable
-    # script's own check when the evolution starts (`scripts._worked`), which the
-    # instant runner does not make, anchor down or not; checking it would refuse the
-    # chapter's other anchor blocks, which work cables with none down (package 40b)
     "17-the-captain.md",  # package 40b: its block was never read
     "18-lessons.md",  # package 40b
+    "19-the-wardroom.md",  # carried fault 227
     "20-the-director.md",  # package 50: the world orders refused at the prompt
     "23-colours-and-signals.md",  # package 71: the colours, the signals, the lights
+    "24-the-squadron.md",  # carried fault 227: sailed in two scenarios, with ships in company
     "26-the-boat.md",  # package 82: the boat as a hull, the person aboard another ship
     "28-the-ships.md",  # package 75, Phase 5: the ships, the new hulls and the sub-types
 ]
@@ -124,6 +136,26 @@ DRIVER_COMMANDS = frozenset(
 PRIMER_TIME = datetime(1805, 6, 1, 10, 0)
 PRESETS = ("furled", "plain-sail", "all-sail", "reefed")
 TACKS = ("starboard", "larboard")
+PLACES = {
+    # ten miles south of the Lizard on the chart of the western Channel, so that chapter
+    # 10's navigation orders have a reckoning to keep and a mark in sight (package 33a)
+    "": {"lat_deg": 49.80, "lon_deg": -5.20},
+    # off Falmouth, eleven fathoms at the chart's datum and shoaling ahead of her
+    "road": {"lat_deg": 50.11, "lon_deg": -5.04},
+}
+# the scenarios a fence may name, for the orders that want other ships in company
+SCENARIOS = ("squadron", "convoy-six")
+# where the wind is, in degrees off her bow, for a preset that is not on a wind
+WIND_OFF_DEG = {"all-sail": 157.5}
+# what a chapter prints as refused to teach the words themselves: no ship knows the verb, or
+# has the part. Every other refusal is of an order she knows, for her state or her rig.
+TAUGHT_AS_NO_ORDER = {
+    "by and large",
+    "club haul",
+    "as you were",
+    "set the mizzen topgallant studdingsail",
+    'standing order "x": at sunset then set the royls',
+}
 
 FENCE = re.compile(r"^```(orders(?:-pending)?)\b([^\n]*)\n(.*?)^```", re.M | re.S)
 
@@ -239,8 +271,14 @@ def make_ship(which: str, preset: str, tack: str) -> Ship:
     sign = 1.0 if tack == "starboard" else -1.0
     ship.dyn.apparent_wind_angle = sign * math.radians(40.0)
     ship.dyn.apparent_wind_speed = 8.0
-    if preset == "furled":
-        return ship
+    if preset != "furled":
+        under_sail(ship, preset, sign)
+    return ship
+
+
+def under_sail(ship: Ship, preset: str, sign: float) -> None:
+    """The preset's sails set and trimmed to the wind she has, and her yards sharp up; under
+    all sail, square, with the studding sails' booms rigged out, as they are to set them."""
     group = "all sail" if preset == "all-sail" else "plain sail"
     for sail_id in ship.groups[group]:
         sail = ship.sails[sail_id]
@@ -251,12 +289,15 @@ def make_ship(which: str, preset: str, tack: str) -> Ship:
             set_sheet_angle(ship, sail, wanted_sheet_angle(sail.cls, ship.dyn.apparent_wind_angle))
     for yard in ship.spars.values():
         if yard.is_yard:
-            yard.brace_angle = sign * yard.brace_limit
+            yard.brace_angle = 0.0 if preset == "all-sail" else sign * yard.brace_limit
+    if preset == "all-sail":
+        for spar in ship.spars.values():
+            if spar.cls == "studdingsail_boom" and spar.id != "ringtail_boom":
+                spar.rigged_out = True
     if preset == "reefed":
         for sail in ship.sails.values():
             if sail.is_set and sail.reef_bands:
                 sail.reefs = 1
-    return ship
 
 
 # ---------------------------------------------------------------------------
@@ -273,26 +314,41 @@ class Block:
     preset: str
     tack: str
     lines: list[str]
+    place: str = ""
 
     @property
     def id(self) -> str:
         return f"{self.chapter}:{self.line}"
 
+    def runs(self) -> list[list[tuple[int, str]]]:
+        """The block's lines with their numbers in the chapter, parted at each `# or`."""
+        out: list[list[tuple[int, str]]] = [[]]
+        for n, raw in enumerate(self.lines, start=self.line + 1):
+            if re.match(r"#\s*or\b", raw.strip(), re.I):
+                out.append([])
+            else:
+                out[-1].append((n, raw))
+        return out
 
-def parse_info(info: str, where: str) -> tuple[str, str, str]:
+
+def parse_info(info: str, where: str) -> tuple[str, str, str, str]:
     words = info.split()
     if not words or words[0] not in SHIP_FILES:
         raise ValueError(f"{where}: an orders fence must name the ship: ```orders frigate")
     ship = words[0]
-    preset, tack = "furled", "starboard"
+    preset, tack, place = "furled", "starboard", ""
     for w in words[1:]:
         if w in PRESETS:
             preset = w
         elif w in TACKS:
             tack = w
+        elif w and (w in PLACES or w in SCENARIOS):
+            place = w
         else:
             raise ValueError(f"{where}: unknown word {w!r} in the fence (presets {PRESETS})")
-    return ship, preset, tack
+    if place in SCENARIOS and len(words) > 2:
+        raise ValueError(f"{where}: her sail and tack are the scenario's; say no more than {place}")
+    return ship, preset, tack, place
 
 
 def blocks_of(path: Path) -> list[Block]:
@@ -300,7 +356,7 @@ def blocks_of(path: Path) -> list[Block]:
     out: list[Block] = []
     for m in FENCE.finditer(text):
         line = text.count("\n", 0, m.start()) + 1
-        ship, preset, tack = parse_info(m.group(2), f"{path.name}:{line}")
+        ship, preset, tack, place = parse_info(m.group(2), f"{path.name}:{line}")
         out.append(
             Block(
                 chapter=path.name,
@@ -310,6 +366,7 @@ def blocks_of(path: Path) -> list[Block]:
                 preset=preset,
                 tack=tack,
                 lines=m.group(3).splitlines(),
+                place=place,
             )
         )
     return out
@@ -328,7 +385,7 @@ BLOCKS = all_blocks()
 
 
 def classify(line: str) -> tuple[str, str]:
-    """('accept' | 'reject' | 'skip', order text) for one line of a block."""
+    """('accept' | 'reject' | 'world' | 'skip', order text) for one line of a block."""
     s = line.strip()
     if not s:
         return "skip", ""
@@ -339,6 +396,8 @@ def classify(line: str) -> tuple[str, str]:
         return "skip", ""
     if s.split()[0].lower() in DRIVER_COMMANDS:
         return "skip", ""
+    if s.lower().startswith("world:"):
+        return "world", s[len("world:") :].strip()
     return "accept", s
 
 
@@ -387,31 +446,224 @@ def test_the_primer_shows_enough_orders():
     assert accepted >= 100
     assert rejected >= 10
     assert any(b.ship == "schooner" for b in BLOCKS)
+    refused = {t for b in BLOCKS for k, t in map(classify, b.lines) if k == "reject"}
+    assert TAUGHT_AS_NO_ORDER <= refused, "a line is listed that no chapter prints"
+
+
+# The wind the blocks are sailed in.
+WIND_KN = 15.0
+# An order's work is run to its end, or for an hour and a half of the ship's time: a
+# boarding or a chase has none in these waters.
+WORK_S = 5400
+# What the log calls work that was begun and let go: no work is in hand after it either.
+GIVEN_UP = {"evolution.belayed", "work.belayed"}
+# What it calls work that failed: an evolution's failure, and a tack that missed stays, the one
+# evolution whose failure has a kind of its own (`data/evolutions/tack.yaml`).
+FAILED = {"evolution.failed", "ship.fell_off"}
+
+
+def crewed_world(block: Block) -> World:
+    """The block's ship as the game makes her, with her people, her watches and the real
+    evolutions, under way at four knots in fifteen of steady wind six points off her bow
+    (on her quarter under all sail), and her sails as the fence's preset has them."""
+    from freesail.agents import Fake, Harness, SamplingPolicy
+    from freesail.agents.agent import officer
+    from freesail.api.session import make_world
+
+    if block.place in SCENARIOS:
+        return scenario_world(block)
+    sign = 1.0 if block.tack == "starboard" else -1.0
+    off = WIND_OFF_DEG.get(block.preset, 67.5)
+    # south from the Lizard, the sea all before her; in the road north, for the shoaler water
+    heading = 0.0 if block.place else 180.0
+    world = make_world(
+        7,
+        str(SHIP_FILES[block.ship]),
+        Scenario(
+            start_time=PRIMER_TIME,
+            position=dict(PLACES[block.place]),
+            region="channel-west",
+            wind_from_deg=(heading + sign * off) % 360.0,
+            wind_speed_kn=WIND_KN,
+            gustiness=0.0,
+            variability=0.0,
+            ship_heading_deg=heading,
+            ship_speed_kn=4.0,
+        ),
+    )
+    # the scripted officer of the watch, as `make_ship` has one (chapter 16)
+    Harness(
+        world,
+        officer(SamplingPolicy(lockstep=True), world=world),
+        Fake([]),
+        save=lambda w, why: None,
+    ).start()
+    ship = world.ship
+    if block.preset != "furled":
+        ship.dyn.apparent_wind_angle = sign * math.radians(WIND_OFF_DEG.get(block.preset, 55.0))
+        under_sail(ship, block.preset, sign)
+    world.run(10)  # she feels the wind before the first order
+    return world
+
+
+def scenario_world(block: Block) -> World:
+    """The scenario the fence names, begun as a driver begins it, her first orders done and
+    her standing orders belayed: what she does then is by the block's own lines."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(ROOT / "data" / "scenarios" / f"{block.place}.yaml")
+    assert sf.ship_file and (ROOT / sf.ship_file) == SHIP_FILES[block.ship], (
+        f"{block.id}: the ship of {block.place}.yaml is {sf.ship_file}, not the {block.ship}"
+    )
+    world = make_scenario_world(sf)
+    begin(world, sf)
+    work_out(world)
+    world.submit("belay all standing orders")
+    return world
+
+
+def work_out(world: World) -> int:
+    """Run her on until no work is in hand, for `WORK_S` at most: the seconds it took."""
+    world.run(2)
+    worked = 2
+    while world.ship.extra["evolutions"].work() and worked < WORK_S:
+        world.run(2)
+        worked += 2
+    return worked
+
+
+def no_order_at_all(text: str, answer: str) -> bool:
+    """Whether a refusal is of the words and not of the ship: a verb no ship knows, or a part
+    that none of the primer's ships has (the spanker is one, though the cutter has none).
+    **What this doesn't see:** an order she knows, said wrongly after its verb."""
+    if " is not an order" in answer:
+        return True
+    if "There is no such part as" not in answer:
+        return False
+    for name in SPECS:
+        try:
+            orders.handle(make_ship(name, "plain-sail", "starboard"), text)
+        except OrderError as e:
+            if "There is no such part as" in str(e):
+                continue
+        return False
+    return True
+
+
+def sail_block(block: Block) -> None:
+    """Give a block's lines to its ship; an AssertionError where she and the book differ."""
+    for run in block.runs():
+        world = crewed_world(block)
+        runner = world.ship.extra["evolutions"]
+        for n, raw in run:
+            kind, text = classify(raw)
+            if kind == "skip":
+                continue
+            where = f"{block.chapter}:{n} ({block.ship}, {block.preset}, {block.tack} tack)"
+            if kind == "world":
+                told = world.world_order(text)
+                assert told.data["result"] != "refused", (
+                    f"{where}: {text!r} was refused: {told.text}"
+                )
+                continue
+            in_hand = [i.inst_id for i in runner.work()]
+            said = len(world.log.all())
+            answer = world.submit(text)
+            refused = answer.kind == "order.rejected"
+            if kind == "reject":
+                assert refused, f"{where}: {text!r} is printed as refused, and she takes it"
+                begun = [i.inst_id for i in runner.work() if i.inst_id not in in_hand]
+                assert not begun, f"{where}: a refused order started something"
+                assert no_order_at_all(text, answer.text) == (text in TAUGHT_AS_NO_ORDER), (
+                    f"{where}: {text!r} is printed as an order she refuses, and it is no "
+                    f"order any ship knows (or is listed as none, and is one): {answer.text}"
+                )
+                continue
+            if refused and block.pending and "is not an order this ship" in answer.text:
+                pytest.skip(f"{where}: {text!r} waits on a verb not yet in the vocabulary")
+            assert not refused, f"{where}: {text!r} was refused: {answer.text}"
+            assert answer.text[0].isupper(), f"{where}: log line {answer.text!r}"
+            worked = work_out(world)
+            failed = [e.text for e in world.log.all()[said:] if e.kind in FAILED]
+            assert not failed, f"{where}: {text!r} was taken, and failed: {failed}"
+            given_up = [e.text for e in world.log.all()[said:] if e.kind in GIVEN_UP]
+            assert not given_up or text.startswith("belay"), (
+                f"{where}: {text!r} was taken, and its work given up: {given_up}"
+            )
+            waits = [e.text for e in world.log.all()[said:] if "ot hands enough" in e.text]
+            assert not runner.work(), (
+                f"{where}: {text!r} was taken, and is still in hand after {worked} s: {waits}"
+            )
 
 
 @pytest.mark.parametrize("block", BLOCKS, ids=[b.id for b in BLOCKS])
 def test_orders_block(block: Block):
-    ship = make_ship(block.ship, block.preset, block.tack)
-    runner: InstantRunner = ship.extra["evolutions"]
-    for n, raw in enumerate(block.lines, start=block.line + 1):
-        kind, text = classify(raw)
-        where = f"{block.chapter}:{n} ({block.ship}, {block.preset}, {block.tack} tack)"
-        if kind == "skip":
-            continue
-        if kind == "reject":
-            before = len(runner.started)
-            with pytest.raises(OrderError):
-                orders.handle(ship, text)
-            assert len(runner.started) == before, f"{where}: a refused order started something"
-            continue
-        try:
-            result_kind, log, _data = orders.handle(ship, text)
-        except OrderError as e:
-            if block.pending and "is not an order this ship understands" in str(e):
-                pytest.skip(f"{where}: {text!r} waits on a verb not yet in the vocabulary")
-            raise AssertionError(f"{where}: {text!r} was refused: {e}") from None
-        assert result_kind and log, where
-        assert log[0].isupper() and log.endswith("."), f"{where}: log line {log!r}"
+    """Each block of the primer, sailed as printed by a crewed ship (carried fault 227: a
+    model at a station learns the orders from these blocks)."""
+    sail_block(block)
+
+
+TOPMEN = "send the fore topmen aloft to loose the fore topsail"
+GIVES_UP = 'standing order "give up": every minute then belay all work'
+
+
+@pytest.mark.parametrize(
+    "ship,lines,words",
+    [
+        ("frigate", ["send down the topgallant masts", "strike the topmasts"], None),
+        ("frigate", ["strike the topmasts"], "was refused: .*Send down the topgallant masts first"),
+        ("frigate", ["# rejected: set the fore topsail"], "printed as refused, and she takes it"),
+        ("frigate", ["loose sails to dry", "loose the sails to dry"], "refused: .*no furled sail"),
+        ("frigate", ["loose sails to dry", "# or", "loose the sails to dry"], None),
+        ("frigate", ["loose sails to dry", "# Or", "loose the sails to dry"], None),
+        ("frigate", ["# rejected: frobnicate the binnacle"], "no order any ship knows"),
+        ("frigate", ["# rejected: set the frobnicator"], "no order any ship knows"),
+        ("cutter", ["# rejected: set the spanker", "# rejected: by and large"], None),
+        ("schooner", [TOPMEN], "still in hand after .*three hands for it"),
+        ("schooner", ["call all hands", TOPMEN], None),
+        ("schooner", ["call all hands", GIVES_UP, TOPMEN], "its work given up"),
+        ("frigate", ['world: squadron "the Channel squadron": join the Amazon'], "was refused"),
+    ],
+    ids=[
+        "as she does it",
+        "refused",
+        "taken",
+        "one after the other",
+        "one or the other",
+        "with a capital",
+        "no verb",
+        "no part",
+        "another ship's part, and words taught",
+        "never done",
+        "done with all hands",
+        "begun and given up",
+        "no squadron to join",
+    ],
+)
+def test_a_block_that_differs_from_the_ship_fails(ship: str, lines: list[str], words: str | None):
+    """The blocks' test has teeth: a line the ship refuses, printed as taken, fails, and so
+    does one she takes, printed as refused, or takes and never does or gives up, or a refusal
+    of words that are no order; and `# or` gives the lines under it afresh."""
+    block = Block("by hand", 0, False, ship, "furled", "starboard", lines)
+    if words is None:
+        sail_block(block)
+        return
+    with pytest.raises(AssertionError, match=words):
+        sail_block(block)
+
+
+@pytest.mark.parametrize("wind_kn,misses", [(15.0, False), (34.0, True)])
+def test_a_tack_that_misses_stays_fails_its_block(monkeypatch, wind_kn: float, misses: bool):
+    """Begun at four knots under plain sail, the frigate goes about in fifteen knots of wind and
+    misses stays in thirty-four. The order is taken both times and its work comes to an end, and
+    a missed tack is no `evolution.failed`: the block passed (the reader of 5d615747)."""
+    monkeypatch.setattr(sys.modules[__name__], "WIND_KN", wind_kn)
+    block = Block("by hand", 0, False, "frigate", "plain-sail", "starboard", ["tack ship"])
+    if not misses:
+        sail_block(block)
+        return
+    with pytest.raises(AssertionError, match="was taken, and failed: .*she fell off"):
+        sail_block(block)
 
 
 def test_a_rejected_line_that_parses_fails_the_test():
@@ -432,8 +684,13 @@ def test_presets_put_the_ship_in_the_state_the_chapters_assume():
     assert larboard.spars["main.yard"].brace_angle < 0
     reefed = make_ship("schooner", "reefed", "starboard")
     assert reefed.sails["main.sail"].reefs == 1 and reefed.sails["fore.topsail"].reefs == 1
+    # under all sail she is as a ship can be that has set it: the booms out, the yards square
     everything = make_ship("frigate", "all-sail", "starboard")
     assert everything.sails["fore.topmast.studdingsail.larboard"].is_set
+    booms = {s.id: s.rigged_out for s in everything.spars.values() if s.cls == "studdingsail_boom"}
+    # the ringtail is not set, and its boom is in
+    assert len(booms) > 1 and booms.pop("ringtail_boom") is False and all(booms.values())
+    assert everything.spars["fore.yard"].brace_angle == 0.0
 
 
 def test_instant_runner_applies_end_states():

@@ -52,8 +52,9 @@ from __future__ import annotations
 import functools
 import math
 import random
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -287,6 +288,59 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
         "rig": "a ship of the line",
         "what": "a seventy-four, a ship of the line, fourteen ports a tier",
     },
+    # package 90 (docs/design/Design-Ship-Tartane.md §8, §9): the Provençal tartane under her great
+    # lateen and square topsail, the trader; and the Spanish guarda-costa of the same hull in a
+    # file of her own (one class in two roles), made out armed and a King's by the glass. The
+    # tops make out a tartane at the rig's distance (her great lateen yard longer than her hull)
+    "tartane": {
+        "file": "data/ships/tartane.yaml",
+        "rig": "a tartane",
+        "what": "a tartane, a coaster under her great lateen, deep laden",
+    },
+    "guarda-costa tartane": {
+        "file": "data/ships/coastguard-tartane.yaml",
+        "rig": "a tartane",
+        "what": "a King's tartane, armed, a guarda-costa",
+    },
+    # package 90 (docs/design/Design-Ship-Xebec.md §9, §10): the Spanish navy's xebec under three
+    # lateens, the King's; her privateer's fit and role in the same file; and the merchant xebec of
+    # the same hull in a file of her own (one class in two files). The tops make out a xebec at the
+    # rig's distance (three masts, long lateen yards, the fore raked far forward)
+    "xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec of war, nine ports a side",
+    },
+    "privateer xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, pierced for guns, full of men",
+    },
+    "merchant xebec": {
+        "file": "data/ships/merchant-xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, deep laden",
+    },
+    # package 90 (docs/design/Design-Ship-Polacre.md §9): the polacre, the Mediterranean trader
+    # under a lateen fore, a square pole main and a lateen mizen, and the armed trader of her own
+    # file; the Spanish navy's polacre of war of the same hull in a file of her own (one class in
+    # two roles). The tops make out a polacre at the rig's distance by her pole masts with no tops
+    # and her raked lateen fore (JUDGEMENT on the words, Pol-D §9); the plain row first
+    "polacre": {
+        "file": "data/ships/polacre.yaml",
+        "rig": "a polacre",
+        "what": "a polacre, a Mediterranean trader, deep laden",
+    },
+    "armed polacre": {
+        "file": "data/ships/polacre.yaml",
+        "rig": "a polacre",
+        "what": "a polacre, an armed trader, three ports a side",
+    },
+    "polacre of war": {
+        "file": "data/ships/polacre-of-war.yaml",
+        "rig": "a polacre",
+        "what": "a polacre of war, five ports a side and chase guns in her bow",
+    },
     # package 90 (docs/design/Design-Ship-Diana.md §8): the corvette Diana, the Danish light
     # frigate of 1804 in the Spanish navy to 1832. The tops make out a ship at her rig's distance,
     # a frigate's class until made out (JUDGEMENT, held as designed by the lead's nudge 32: her
@@ -403,6 +457,48 @@ _DESCRIPTION_WORDS = {
     "a line-of-battle ship": "seventy-four",
     "line-of-battle ship": "seventy-four",
     "a line of battle ship": "seventy-four",
+    # package 90 (Design-Ship-Tartane.md §9): her rig's word, Falconer's and Steel's spelling
+    # ("tartan") and the Spanish ("tartana"); the guarda-costa's, and James's "garda-costa"
+    "a tartane": "tartane",
+    "tartane": "tartane",
+    "a tartan": "tartane",
+    "tartan": "tartane",
+    "a tartana": "tartane",
+    "tartana": "tartane",
+    "a guarda-costa": "guarda-costa tartane",
+    "guarda-costa": "guarda-costa tartane",
+    "a garda-costa": "guarda-costa tartane",
+    "garda-costa": "guarda-costa tartane",
+    "a guarda-costa tartane": "guarda-costa tartane",
+    "guarda-costa tartane": "guarda-costa tartane",
+    # package 90 (Design-Ship-Xebec.md §10): her rig's word and the period's spellings, the English
+    # "chebec" and "zebec" and the Spanish "jabeque"; her sub-types' by their roles
+    "a xebec": "xebec",
+    "xebec": "xebec",
+    "a chebec": "xebec",
+    "chebec": "xebec",
+    "a zebec": "xebec",
+    "zebec": "xebec",
+    "a jabeque": "xebec",
+    "jabeque": "xebec",
+    "a privateer xebec": "privateer xebec",
+    "privateer xebec": "privateer xebec",
+    "a merchant xebec": "merchant xebec",
+    "merchant xebec": "merchant xebec",
+    # package 90 (Design-Ship-Polacre.md §9): her rig's word, the Italian ("polacca"), the Spanish
+    # ("polacra") and James's "polacre-ship"; the armed trader's and the polacre of war's
+    "a polacre": "polacre",
+    "polacre": "polacre",
+    "a polacca": "polacre",
+    "polacca": "polacre",
+    "a polacra": "polacre",
+    "polacra": "polacre",
+    "a polacre-ship": "polacre",
+    "polacre-ship": "polacre",
+    "an armed polacre": "armed polacre",
+    "armed polacre": "armed polacre",
+    "a polacre of war": "polacre of war",
+    "polacre of war": "polacre of war",
     # package 90 (Design-Ship-Diana.md §8.2): the corvette's words and the ship-sloop's; never "a
     # sloop of war" (the brig-sloop's), "a light frigate" or "a frigate", which would rank her a
     # frigate made out
@@ -431,10 +527,16 @@ _DESCRIPTION_WORDS = {
 def description_key(words: str) -> str | None:
     """The description a scenario's words name ('a merchant brig', 'brig-sloop'); None
     for words that name none."""
-    key = " ".join(str(words).lower().replace("_", " ").split())
-    if key in DESCRIPTIONS:
-        return key
-    found = _DESCRIPTION_WORDS.get(key)
+    # a hyphen and a space alike, in the words and in the tables (the lead's nudge 263: "polacre
+    # ship" was no description where her file has "polacre-ship"; "brig sloop" likewise). So the
+    # last word after a hyphen names her below as the last word after a space does: "a
+    # fishing-smack" is a smack, and "a cutter-brig" a merchant brig, as "a cutter brig" was
+    key = " ".join(str(words).lower().replace("_", " ").replace("-", " ").split())
+    rows = {k.replace("-", " "): k for k in DESCRIPTIONS}
+    said = {k.replace("-", " "): v for k, v in _DESCRIPTION_WORDS.items()}
+    if key in rows:
+        return rows[key]
+    found = said.get(key)
     if found is not None:
         return found
     # the description's own words after what qualifies them (package 68; the cold review
@@ -445,10 +547,10 @@ def description_key(words: str) -> str | None:
     parts = key.removeprefix("a ").removeprefix("an ").removeprefix("the ").split()
     for n in range(len(parts), 0, -1):
         tail = " ".join(parts[-n:])
-        if tail in DESCRIPTIONS:
-            return tail
-        if tail in _DESCRIPTION_WORDS:
-            return _DESCRIPTION_WORDS[tail]
+        if tail in rows:
+            return rows[tail]
+        if tail in said:
+            return said[tail]
     return None
 
 
@@ -1559,7 +1661,7 @@ def port_course(world: Any, vessel: Any, port: Any, via: str = "") -> list[tuple
     chart has no track, in by the port's track from the sea to its road and its anchorage,
     the whole under the land guard (`land_crossing`); raises ValueError in words when a leg
     crosses the land, naming the way by marks."""
-    from freesail.world.brains import _plan_of_legs
+    from freesail.world.brains import _plan_of_legs, berth_figures_of
     from freesail.world.captains import Planner, read_intent
 
     here = vessel.position
@@ -1568,7 +1670,10 @@ def port_course(world: Any, vessel: Any, port: Any, via: str = "") -> list[tuple
     departing = lying.id if lying is not None and lying.id != port.id else ""
     words = f"bound for {port.name}" + (f" via {via}" if via else "")
     intent = read_intent(world, words)
-    legs = Planner(world).legs_for(intent, here, departing)
+    # her figures, so that a ship lying arrived in the port she is ordered for comes to an
+    # anchor where she lies and is not sent to sea and back (fault 135, the lead's ruling of
+    # 18 December, 22:34 UTC)
+    legs = Planner(world).legs_for(intent, here, departing, berth_figures_of(vessel))
     # the port she weighs from: its anchorage is where she lies, not a mark to anchor at
     # (Torbay's track to sea begins at Brixham road); and the plan ends at the first anchor
     # in the port she is bound for (a track whose road follows its anchorage)
@@ -1903,6 +2008,51 @@ def _seen_from_her_deck(world: Any, line: tuple[Any, ...]) -> bool:
     return True
 
 
+# ---------------------------------------------------------------------------
+# What a vessel answers to in a search by name, and what an asker has not had (carried fault
+# 127; the lead's nudge 300). The game reads a ship's own name and her id by design (package
+# 95). At a page's or a station's door an order is read once as the game reads it, and once with
+# the ids and names its deck has not had hidden from every such search: the two readings the
+# same, no sail is named by what the deck could not know, and the order is the game's
+# (`api.sail_keys.door_order`).
+# ---------------------------------------------------------------------------
+
+_NOT_HAD: ContextVar[Mapping[str, bool] | None] = ContextVar("names_not_had", default=None)
+
+
+@contextmanager
+def names_not_had(vessels: Mapping[str, bool]) -> Iterator[None]:
+    """While this stands (in this thread alone), each vessel whose id is a key of `vessels`
+    answers to her id in no search by name, and to her name only where her value says the asker
+    has had it."""
+    token = _NOT_HAD.set(vessels)
+    try:
+        yield
+    finally:
+        _NOT_HAD.reset(token)
+
+
+def id_hidden(vessel_id: str) -> bool:
+    """Whether a search by name passes over a vessel's id now (`names_not_had`)."""
+    hidden = _NOT_HAD.get()
+    return hidden is not None and vessel_id in hidden
+
+
+def name_hidden(vessel_id: str) -> bool:
+    """Whether a search by name passes over a vessel's name now (`names_not_had`)."""
+    hidden = _NOT_HAD.get()
+    return hidden is not None and hidden.get(vessel_id) is False
+
+
+def answers_to(vessel: Any, key: str) -> bool:
+    """Whether a vessel answers to `key` (lower case, the article off): her id or her name, the
+    article and the case disregarded; less what is hidden from the asker (`names_not_had`)."""
+    if key == vessel.id.lower() and not id_hidden(vessel.id):
+        return True
+    name = vessel.name.lower()
+    return key in (name, name.removeprefix("the ")) and not name_hidden(vessel.id)
+
+
 class Vessels:
     """The vessels of one World, ticked once a game minute (`World.tick`; a near-detail
     vessel every second), and what the lookout can see of them."""
@@ -1957,7 +2107,7 @@ class Vessels:
         """A vessel by her id or her name, the article and the case disregarded."""
         key = " ".join(str(words).lower().split()).removeprefix("the ")
         for v in self.vessels:
-            if key in (v.id.lower(), v.name.lower(), v.name.lower().removeprefix("the ")):
+            if answers_to(v, key):
                 return v
         return None
 
@@ -2460,12 +2610,12 @@ def _sound_of(v: Vessel, nm: float) -> str:
     """What is heard of a far vessel in fog at this distance (package 71): 'a bell' at
     anchor within the mile, 'a gun' under way in company within three, 'a drum' alone
     within the mile, while she keeps the fog signals; '' otherwise."""
-    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM
+    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM, gun_heard
 
     locker = getattr(v, "signals", None)
     if locker is None:
         return ""
-    fog_gun = any(h.book == "fog" and h.down is None for h in locker.flying)
+    fog_gun = any(h.book == "fog" and h.down is None and gun_heard(v, h) for h in locker.flying)
     if fog_gun and nm <= GUN_HEARD_NM:
         return "a gun"
     if not locker.fog_signals:

@@ -1073,8 +1073,15 @@ def _gusty_world(seed: int = 7) -> World:
     return World(seed=seed, scenario=Scenario())  # the default gusts: the seed matters
 
 
+# The door's salt for the lockstep runs: a game's salt is drawn at random, outside the rules'
+# random numbers, and kept in its save (carried fault 127; the lead's nudge 253), so it is an
+# input to a run as its seed is, and two runs given the same inputs are given the same salt
+LOCKSTEP_SALT = "0123456789abcdef0123456789abcdef"
+
+
 def _lockstep_run(seed: int, world_of=_gusty_world, ticks: int = 4 * A_GLASS_S) -> World:
     world = world_of(seed)
+    world.__dict__["sail_salt"] = LOCKSTEP_SALT
     h, fake, _ = stationed(world, DETERMINISM_SCRIPT)
     world.run(ticks)
     return world
@@ -1874,7 +1881,11 @@ def test_the_contents_says_what_each_topic_costs_measured_from_the_text_served()
     with package 57's on the royals set flying; 11,280 since package 85 cut the build's
     notes from the chapter; 11,330 since package 90's item 37 re-recorded the studding
     booms' scene in 15 knots; 11,480 since package 126 said who keeps the hands when the
-    last claimant lets them go) is the rule's."""
+    last claimant lets them go; 11,640 since package 90's xebec words said what `shorten
+    sail` takes in once nothing of its own is left, the lead's nudge 182; 11,660 since her
+    lateens are left her hove to, the lead's nudge 303; 11,750 since it says which sail is left
+    last and why, and what comes in lying a-try, the lead's nudge 307; 11,860 since its blocks
+    are sailed as printed and say what she refuses, carried fault 227) is the rule's."""
     world = frigate_world()
     contents = lib(world)
     assert tools.CHARS_PER_TOKEN == 4 and tools.tokens("abcde") == 2
@@ -1886,7 +1897,7 @@ def test_the_contents_says_what_each_topic_costs_measured_from_the_text_served()
         assert f"    primer {n}: {name}, {size} in " in contents
         assert whole.startswith(f"primer {n}: ") and f"the whole chapter: {size}." in whole
     three = (ROOT / "docs/primer/03-making-and-shortening-sail.md").read_text(encoding="utf-8")
-    assert tools.size_words(tools.tokens(three)) == "about 11,480 tokens"
+    assert tools.size_words(tools.tokens(three)) == "about 11,860 tokens"
     grammar = lib(world, topic="grammar", section="all").split("\n\n", 1)[1]
     # package 58a: a fourth part, the world orders (3 parts before)
     # six parts: the order language, the readings, the standing dialect, the voice, the
@@ -1919,7 +1930,9 @@ def test_the_contents_says_what_each_topic_costs_measured_from_the_text_served()
     # (A6: take_in_pole.yaml, furl_pole.yaml; 111 before them)
     # ... and package 90's boat veered astern and hoisted in (the owner's B-1 to B-7:
     # veer_boat_astern.yaml, hoist_in_boat.yaml; 113 before them)
-    assert "115 evolutions; the list about" in contents
+    # ... and package 136's reply to the private signal, run up at once
+    # (answer_private_signal.yaml; 115 before it)
+    assert "116 evolutions; the list about" in contents
     # the ship's papers are a topic beside the ship (package 35), listed with their handles;
     # practice and resupply (package 86's fold-in): the gunner's account the eleventh (10
     # before it; 73 added none)
@@ -1958,7 +1971,7 @@ def test_a_chapter_lists_its_sections_with_sizes_and_serves_one_by_a_word_or_its
     )
     # the primer itself: its introduction in sections, and the chapters with their sizes
     primer = lib(world, topic="primer")
-    assert "  primer 3: making and shortening sail, about 11,480 tokens" in primer
+    assert "  primer 3: making and shortening sail, about 11,860 tokens" in primer
     assert lib(world, topic="primer", section="where to start").startswith("## Where to start")
 
 
@@ -3059,9 +3072,15 @@ def test_a_paused_watcher_is_stood_down_by_ten_real_minutes_only_on_the_servers_
     assert clock["t"] - 5000.0 < harness_mod.WELFARE_UNATTENDED_REAL_S
     assert h.agent.paused and not h.agent.released and saves == []
     driver.running = False  # the clock stopped: the minutes run on
-    while not h.agent.released:
+    for _ in range(12_000):
+        if h.agent.released:
+            break
         owed = driver._tick_owed(owed, 0.1)
         clock["t"] += 0.1
+    else:
+        raise AssertionError(
+            "the paused watcher was not stood down in twenty minutes of the server's clock"
+        )
     assert 600.0 <= clock["t"] - 5000.0 <= 600.2
     assert saves and "nobody answered within ten minutes" in saves[-1]
     stopped = h.transcript[-1]

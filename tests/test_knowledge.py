@@ -88,15 +88,19 @@ def event(kind: str, text: str = "", **data: Any) -> Event:
 
 def code_kinds() -> set[str]:
     """Every dotted string literal in the code that is a kind of log line (the families
-    that are no kind, a file's or a part's name, left out: `knowledge.NOT_KINDS`)."""
+    that are no kind, a file's or a part's name, left out: `knowledge.NOT_KINDS`; and the
+    single names that are none, each by its exact name: `knowledge.NOT_KIND_NAMES`)."""
     pat = re.compile(r'"([a-z_]+\.[a-z_]+)"')
     kinds: set[str] = set()
     for p in (ROOT / "freesail").rglob("*.py"):
         for m in pat.finditer(p.read_text(encoding="utf-8")):
             k = m.group(1)
-            if k.endswith((".yaml", ".html", ".json", ".py", ".md")):
+            # a file's name, a tile's members among them (`heights_dm.npy`: package 147)
+            if k.endswith((".yaml", ".html", ".json", ".py", ".md", ".npy", ".npz")):
                 continue
             if k.split(".", 1)[0] in K.NOT_KINDS:
+                continue
+            if k in K.NOT_KIND_NAMES:  # one name and not its family
                 continue
             kinds.add(k)
     return kinds
@@ -112,6 +116,15 @@ def test_every_kind_the_code_writes_is_placed_or_falls_to_the_deck_by_design():
     assert unplaced == [], f"kinds with no reach, to be placed in knowledge.REACH: {unplaced}"
     assert K.DEFAULT_REACH == "deck"
     assert K.reach_of("newfamily.line") == "deck"
+    # a single name left out is one the code still writes, is placed nowhere, and takes
+    # no other name of its family out with it
+    text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "freesail").rglob("*.py"))
+    # the set itself is pinned: a name added to it hides a kind the code writes from this
+    # guard, so an addition is a change to this line, seen where the test is read
+    assert frozenset({"agents.enabled"}) == K.NOT_KIND_NAMES
+    for name in K.NOT_KIND_NAMES:
+        assert f'"{name}"' in text, f"{name} is left out of the guard and written nowhere"
+        assert name not in K.REACH and name.split(".", 1)[0] not in K.NOT_KINDS
     # the classes are the design's and no other
     assert set(K.REACH.values()) | set(K.FAMILIES.values()) <= {
         "aboard",
@@ -1218,7 +1231,7 @@ def test_the_browsers_log_and_snapshot_are_the_players_persons():
     from freesail.world import reports
 
     w = world_at()
-    d = Driver(w)
+    d = Driver(w, follow=True)  # the drivers' follow, out of play but for a trial (n287)
     k = d.snapshot()["knowledge"]
     assert k["place"] == "on the quarterdeck" and not k["everything"] and k["deck"]
     assert k["hidden"] == [] and k["words"] == ""

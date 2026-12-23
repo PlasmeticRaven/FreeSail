@@ -196,11 +196,14 @@ def test_truth_7_800_holds_whatever_ran_before_it_in_its_process(tmp_path):
     _truth_7_800(tmp_path)
 
 
-def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records():
+def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records(tmp_path):
     """Truth 7-801: the game's files a download ships are every file git tracks under
     freesail/, client/, data/ and docs/primer/ (every ship, scenario and chart, however
-    many there are), README.md and the consent brief; and not the owner's consent records,
-    the tests, the tools, the rest of the documents, nor any compiled file."""
+    many there are), README.md and the consent brief, and docs/references/licences/ (the lead's
+    nudge 241): the licence's text, or a note of what binds, of each source the chart's
+    manifest names, by the path it names it by, and the note of what binds of the one source
+    the credits tab names that is not in the manifest yet; and not the owner's consent
+    records, the tests, the tools, the rest of the documents, nor any compiled file."""
     files = bundle.game_files()
     assert files == sorted(set(files))
     tracked_ships = sorted(p.as_posix() for p in Path(ROOT, "data", "ships").glob("*.yaml"))
@@ -209,26 +212,107 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
     assert "freesail/__main__.py" in files and "client/harbour.html" in files
     assert "docs/agents/ConsentBrief.md" in files and "README.md" in files
     assert any(f.startswith("data/charts/tiles/") and f.endswith(".npz") for f in files)
+    # every licence text the chart's manifest and the tides name, by the path they name it by
+    named = re.findall(
+        r"docs/references/licences/[\w.-]+",
+        (ROOT / "data" / "charts" / "manifest.yaml").read_text(encoding="utf-8")
+        + (ROOT / "data" / "tides" / "constituents.yaml").read_text(encoding="utf-8"),
+    )
+    assert len(set(named)) >= 5
+    assert set(named) <= set(files)
+    # and the note of the terms of the tide figures' source, which no manifest names yet
+    assert "docs/references/licences/puertos-del-estado.md" in files
     for f in files:
-        assert f.split("/")[0] in ("freesail", "client", "data", "docs", "README.md"), f
+        assert f.split("/")[0] in ("freesail", "client", "data", "docs", "README.md", "LICENSE"), f
         assert not f.startswith(("docs/agents/consent/", "tests/", "tools/")), f
         assert "__pycache__" not in f and not f.endswith(".pyc")
         assert (
             not f.startswith("docs/")
-            or f.startswith("docs/primer/")
+            or f.startswith(("docs/primer/", "docs/references/licences/"))
             or f == ("docs/agents/ConsentBrief.md")
         )
+    # and the download's own word on its licences says where they are, the game's own among
+    # them (the lead's nudge 243)
+    bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
+    said = (tmp_path / "LICENCES.txt").read_text(encoding="utf-8")
+    assert "game/docs/references/licences/" in said
+    assert "under the PolyForm Noncommercial License 1.0.0." in said
+    assert "Its terms and its notice are the file LICENSE beside the game's README" in said
+    # it claims no more of the sources than is so (the lead's reader at the credits' gate,
+    # 21 December 2026: a source the tides use is in no manifest yet, and the notice said
+    # each was named there): the source is named in the notice itself, and on the credits tab
+    # (read with every run of white space as one space: the notice is wrapped by hand)
+    flat = " ".join(said.split())
+    assert "each is named, with its licence" not in flat
+    assert "each licence's own text" not in flat
+    assert "Puertos del Estado" in flat and "REDMAR" in flat
+    assert "not yet in that manifest" in flat
+    tab = " ".join((ROOT / "client" / "harbour.html").read_text(encoding="utf-8").split())
+    assert "Puertos del Estado" in tab and "REDMAR" in tab
+    assert "not yet in that manifest" in tab
+    assert "each licence's own text is kept" not in tab
+    # and neither claims a licence for that source that nobody has read it to have (the
+    # chart's builder read its terms on 22 December 2026 and found no open-data terms)
+    assert "open-data terms" not in flat and "open-data terms" not in tab
+    assert "no leave has been asked" in flat and "no leave has been asked" in tab
+    # what is to be done with those figures: they are cited and kept like every such source (the
+    # owner's ruling of 22 December 2026, the lead's nudge 357; old: they were to be replaced,
+    # wherever that could be done), and nothing is promised of them
+    for words in (flat, tab):
+        assert "restrict the reuse of its content and data" in words
+        assert "cited and kept, and Puertos del Estado is in that one list." in words
+        assert "replaced" not in words
+        assert "not yet decided" not in words
+    # nor does its opening say that source's licence goes with the game: only those of the
+    # sources named in the manifest do
+    assert "the tides' sources, which go with the game" not in flat
+    assert "the sources named in the chart's manifest, which go with the game" in flat
+
+
+# The text files of the game a download ships, read for what they say of its licence: the
+# rest are its tiles and other binary files
+TEXT_SUFFIXES = (".py", ".js", ".html", ".css", ".md", ".txt", ".yaml", ".yml", ".json", ".toml")
+
+
+def test_truth_7_801_the_games_own_licence_ships_and_nothing_of_the_game_says_mit(tmp_path):
+    """Truth 7-801, the game's own licence (the lead's nudges 242 and 243, by the owner's word):
+    FreeSail is offered under the PolyForm Noncommercial License 1.0.0, whose terms and notice
+    are the file LICENSE, and a download carries that file among the game's, beside the README.
+    No text of the game a download ships (the pages it serves among them), no start-here page or
+    launcher it carries at its top, and not its LICENCES.txt, says MIT. The libraries' own
+    notices, MIT among them, are their files copied whole into the download's licences/ at the
+    build (`dependency_licences`, and tools/bundle/licences/ for the Mac's Python): they are
+    the libraries' word of themselves, and this leaves them alone."""
+    files = bundle.game_files()
+    assert "LICENSE" in files and "README.md" in files
+    licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert "PolyForm Noncommercial License 1.0.0" in licence and "MIT" not in licence
+    texts = {f: ROOT / f for f in files if f == "LICENSE" or f.endswith(TEXT_SUFFIXES)}
+    tops = [p for p in (ROOT / "tools" / "bundle").iterdir() if p.is_file()]
+    assert len(tops) == 4  # the two launchers and the two start-here pages
+    texts |= {p.relative_to(ROOT).as_posix(): p for p in tops}
+    bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
+    texts["LICENCES.txt"] = tmp_path / "LICENCES.txt"
+    assert len(texts) > 500
+    says_mit = sorted(
+        name for name, path in texts.items() if re.search(r"\bMIT\b", path.read_text("utf-8"))
+    )
+    assert says_mit == []
 
 
 # What each lock file holds, by name: what `python tools/bundle.py lock` resolved from
 # pyproject.toml's base, server and agents extras, and nothing more, held by the count of
 # its names and the sha256 of them sorted, one a line. A change of a lock's set is a
 # declared change of this truth (the failure lists the names the lock now holds), never
-# one that passes unseen.
+# one that passes unseen. Package 135, step 2, declared: playwright joined the agents extra
+# (the server's painter drives a browser with it) and the locks were resolved again with
+# the same --exclude-newer 2026-11-13; greenlet==3.5.6 and playwright==1.65.1 joined each
+# lock and nothing else moved. Before: Windows (62, 1bc53ea5...b620), each Mac (60,
+# c367ec6d...c851).
 LOCKED_NAMES = {
-    "windows": (62, "1bc53ea529ef83b2d6451031de16e6ea08ae2243fdc6232823db5d224674b620"),
-    "arm64": (60, "c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851"),
-    "x86_64": (60, "c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851"),
+    "windows": (64, "2052bc1de4c61e3bcba7a1bb53a5715f1098639e5624b351f93ceb602fb39270"),
+    "arm64": (62, "081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92"),
+    "x86_64": (62, "081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92"),
 }
 
 
@@ -274,7 +358,7 @@ def test_truth_7_802_the_libraries_are_the_games_own_pinned_with_their_hashes():
     """Truth 7-802: each platform's lock file is nothing but requirements each pinned
     `name==version` with its sha256 hashes (no URL, no range, no option line, which pip
     would take under --require-hashes all the same); its names are exactly those resolved
-    for it (62 for Windows, 60 for each Mac: no library more, none less); and they hold every
+    for it (64 for Windows, 62 for each Mac: no library more, none less); and they hold every
     one pyproject.toml names in its base and its server and agents extras, and none that
     only its `dev` extra names. The refusal is proven on the lines it must refuse."""
     import tomllib
@@ -288,9 +372,9 @@ def test_truth_7_802_the_libraries_are_the_games_own_pinned_with_their_hashes():
     dev_only = names(project["optional-dependencies"]["dev"]) - wanted - {"freesail"}
     assert wanted >= names(project["dependencies"])
     assert {k: v[0] for k, v in LOCKED_NAMES.items()} == {
-        "windows": 62,
-        "arm64": 60,
-        "x86_64": 60,
+        "windows": 64,
+        "arm64": 62,
+        "x86_64": 62,
     }
     for which, name in bundle.LOCK_FILES.items():
         text = (bundle.LOCKS / name).read_text(encoding="utf-8")

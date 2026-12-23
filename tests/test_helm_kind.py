@@ -49,7 +49,8 @@ from freesail.ship.schema import HELM_KINDS
 
 ROOT = Path(__file__).resolve().parents[1]
 SHIP_FILES = sorted((ROOT / "data" / "ships").glob("*.yaml"))
-# The six files whose notes say tiller (the ground report's §3), and every other a wheel's
+# The six files whose notes say tiller (the ground report's §3), and the tartane's two (package
+# 90, her builder: her design's tiller; old: the six), and every other a wheel's
 TILLER_FILES = {
     "cutter",
     "lugger",
@@ -57,6 +58,8 @@ TILLER_FILES = {
     "topsail-schooner",
     "privateer-schooner",
     "hermaphrodite-brig",
+    "tartane",
+    "coastguard-tartane",
 }
 
 # Package 116's words for the wheel, each as its lines gave it before this step: kept exactly
@@ -151,7 +154,9 @@ def test_a_ship_with_no_hull_spec_is_given_the_wheels_words():
 
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
-def test_six_files_steer_by_a_tiller_with_a_note_and_the_rest_by_the_wheel(path):
+def test_the_tiller_files_steer_by_a_tiller_with_a_note_and_the_rest_by_the_wheel(path):
+    """The six of A3 and the tartane's two (package 90, her builder: Chapman's plate, her source;
+    old: the six, the name `test_six_files_steer_by_a_tiller_...`)."""
     text = path.read_text(encoding="utf-8")
     doc = yaml.safe_load(text)
     ship = load_ship(path)
@@ -169,7 +174,13 @@ def test_six_files_steer_by_a_tiller_with_a_note_and_the_rest_by_the_wheel(path)
         "  # JUDGEMENT: she steers by a tiller on deck"
     ), note
     # sourced: a book and its page or plate, or the rule's article, and its mark where it is one
-    sources = ("Chapelle 1930 p. 83", "Chapelle 1930 p. 136", "Holdsworth 1874", "Falconer 1780")
+    sources = (
+        "Chapelle 1930 p. 83",
+        "Chapelle 1930 p. 136",
+        "Holdsworth 1874",
+        "Falconer 1780",
+        "Chapman 1768 Pl. LXII",  # the tartane's (package 90; old: the four)
+    )
     assert any(src in note for src in sources), note
     assert ("Judgement." in note) or ("JUDGEMENT" in note) or ("Chapelle 1930 p. 83" in note)
     # the key is the hull's, after her existing keys and before her drawn lines
@@ -434,7 +445,9 @@ def test_the_primer_says_of_a_tiller_what_the_game_does():
     tiller a clause, and each says what the game does, run: chapter 25's row and its tackles
     and mend in the tiller's lines (the passage above runs them) and in the mend's half hour of
     its file; chapter 22's hit, the tiller's; chapter 2's conning words, taken on a tiller hull
-    in the frigate's words (chapter 2's block is the frigate's), the six it names the six."""
+    in the frigate's words (chapter 2's block is the frigate's), the eight it names the eight
+    (old: six; the two tartanes' files and the clause that names them joined together, the lead's
+    nudge 104)."""
     primer = ROOT / "docs" / "primer"
 
     def flat(name: str) -> str:
@@ -455,12 +468,16 @@ def test_the_primer_says_of_a_tiller_what_the_game_does():
     assert hit in ch22
     assert words["hit"].startswith("The tiller is shot away; the helm is lost until the relieving")
     ch2 = flat("02-the-wind-and-the-points-of-sail.md")
-    six = "the cutter, the lugger, the smack, the two schooners and the hermaphrodite brig"
-    assert f"(to the tiller, in the same words, in {six})" in ch2
+    eight = (
+        "the cutter, the lugger, the smack, the two schooners, the hermaphrodite brig and the two "
+        "tartanes"
+    )
+    assert f"(to the tiller, in the same words, in {eight})" in ch2
     assert TILLER_FILES == {"cutter", "lugger", "smack", "topsail-schooner",
-                            "privateer-schooner", "hermaphrodite-brig"}  # fmt: skip
+                            "privateer-schooner", "hermaphrodite-brig",
+                            "tartane", "coastguard-tartane"}  # fmt: skip
     said: dict[str, list[str]] = {}
-    for stem in ("frigate-36", "cutter"):
+    for stem in ("frigate-36", "cutter", "tartane"):
         w = make_world(7, f"data/ships/{stem}.yaml", Scenario())
         w.run(30)
         for order in CONNING:
@@ -470,8 +487,10 @@ def test_the_primer_says_of_a_tiller_what_the_game_does():
             said.setdefault(order, []).append(e.text.split(";", 1)[1].split(" (")[0])
             w.run(3)
     heading = {"steady", "steady as she goes", "meet her"}
-    assert all(a == b for o, (a, b) in said.items() if o not in heading), said
-    assert all(a.split(" N")[0] == b.split(" N")[0] for o, (a, b) in said.items()), said
+    # the frigate's words on each tiller hull taken (old: the cutter's alone; the tartane's
+    # beside it, her clause's)
+    assert all(len(set(v)) == 1 for o, v in said.items() if o not in heading), said
+    assert all(len({x.split(" N")[0] for x in v}) == 1 for v in said.values()), said
 
 
 @pytest.mark.parametrize("stem", ["cutter", "brig", "frigate-36"])

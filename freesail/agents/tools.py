@@ -1424,6 +1424,35 @@ def truthy(value: Any) -> bool:
     return str(value).strip().lower() in ("true", "yes", "1")
 
 
+def opt_out_args(args: Any) -> dict[str, Any]:
+    """The arguments of an `opt_out` call as the game takes them, whatever names the model
+    gave them: a withdrawal never hangs on an argument's name (the lead's ruling of 22
+    December 2026; a call with its reason under another name was told what the tool
+    takes and the station, or the consent conversation, stayed open until a second, right
+    call). The record says what the model gave and no more: what is under `reason` is
+    kept as text whatever it is (a number, a list), unless it is absent, null or blank;
+    where it is, the first words given under another name are kept with that name beside
+    them ("(given as `why`)"), since nothing says they were meant as a reason. `final` as
+    given, and from no other name: it is read from the tool's own setting and nothing
+    else."""
+    args = dict(args) if isinstance(args, dict) else {}
+    given = args.get("reason")
+    reason = "" if given is None else given if isinstance(given, str) else str(given)
+    if not reason.strip():
+        reason = next(
+            (
+                f"{v.strip()} (given as `{k}`)"
+                for k, v in args.items()
+                if k not in ("reason", "final") and isinstance(v, str) and v.strip()
+            ),
+            "",
+        )
+    out: dict[str, Any] = {"reason": reason}
+    if "final" in args:
+        out["final"] = args["final"]
+    return out
+
+
 def opt_out(world: World, station: str, reason: str = "", final: Any = False) -> str:
     last = truthy(final)
     _harness(world, station).leave(str(reason), how="the opt_out tool", final=last)
@@ -1448,16 +1477,32 @@ def shelve(world: World, station: str, book: str = "", note: str = "") -> str:
     return _harness(world, station).shelve(str(book or ""), str(note or ""))
 
 
-def _picture(world: World, view: str, facing: str = "", span: str = "") -> Any:
+def _picture(
+    world: World,
+    view: str,
+    facing: str = "",
+    span: str = "",
+    station: str = "",
+    afloat: bool = False,
+) -> Any:
     """A picture of a view (package 42, item 4): `{"picture": its note, "words": ...}`, which
     a door that carries images shows by the picture's id; where none can be had, the words
-    why and the readings the picture would have shown. `span` is the chart's (package 45)."""
+    why and the readings the picture would have shown. `span` is the chart's (package 45).
+    Drawn from the asking station's own hull, and kept under her and the station (package
+    135, step 2)."""
     from freesail.agents import pictures as P
 
     _, said = P.facing_of(facing) if view == P.SHIP else (None, "")
-    made = P.paint(world, view, facing if view == P.SHIP else "", span if view == P.CHART else "")
+    made = P.paint(
+        world,
+        view,
+        facing if view == P.SHIP else "",
+        span if view == P.CHART else "",
+        station=station,
+        afloat=afloat,
+    )
     keys = P.CHART_WORDS if view == P.CHART else P.SHIP_WORDS
-    every = readings_words(world)
+    every = {} if afloat else readings_words(world)  # in a boat no instrument (nudge 260)
     shown = {k: every[k] for k in keys if k in every}
     if isinstance(made, P.Picture):
         # the readings it shows beside it (package 98, step 4): a door that cannot show the
@@ -1481,10 +1526,15 @@ def chart(world: World, station: str, span: str = "") -> Any:
         key = P.span_of(span)
     except ValueError as e:
         return str(e)
-    words = knowledge.thing_elsewhere("chart", _senses_of(world, station))
+    senses = _senses_of(world, station)
+    words = knowledge.thing_elsewhere("chart", senses)
+    if words and knowledge.BOATS & senses.tokens and not senses.asleep:
+        # in a boat, on neither ship (the lead's nudges 258 and 260): nothing of a chart, and
+        # no readings, going or coming
+        return f"{words} It is kept aboard, and none is drawn in a boat."
     if words:
         return words
-    return _picture(world, "chart", span=key)
+    return _picture(world, "chart", span=key, station=station)
 
 
 def ship_view(world: World, station: str, facing: str = "") -> Any:
@@ -1497,10 +1547,13 @@ def ship_view(world: World, station: str, facing: str = "") -> Any:
         P.facing_of(facing)
     except ValueError as e:
         return str(e)
-    words = knowledge.thing_elsewhere("ship_view", _senses_of(world, station))
+    senses = _senses_of(world, station)
+    words = knowledge.thing_elsewhere("ship_view", senses)
     if words:
         return words
-    return _picture(world, P.SHIP, facing)
+    # from a boat (the lead's nudge 260): her as a man in her boat sees her, no instrument
+    afloat = bool(knowledge.BOATS & senses.tokens) and not senses.everything
+    return _picture(world, P.SHIP, facing, station=station, afloat=afloat)
 
 
 def own_reckoning_order(world: World, text: str) -> bool:
@@ -1832,27 +1885,27 @@ TOOLS: dict[str, Tool] = {
         ),
         Tool(
             "chart",
-            "The chart as a picture, the ship by her account at the centre: the coast, the "
-            "marks and the dangers, the track by account, the bearings, the soundings and "
-            "the player's pencil, with a scale bar. Drawn by the game's open browser page "
-            "at the span asked; with none open, the readings it would have shown, in words. "
+            "The chart as a picture, your ship by her account at the centre: the coast, the "
+            "marks and the dangers, her track by account, the bearings and the soundings, "
+            "with a scale bar. Drawn by the game from your own ship at the span asked; where "
+            "it cannot be drawn, the readings it would have shown, in words. "
             "A picture is a book that stays in your conversation until you put it back: "
             "journal what it showed, then shelve it with a note, and its line keeps the note "
             "and the time it was open; ask again for a fresh one.",
             {
                 "span": "string, optional: how much of the chart, centred on the account: "
                 "'harbour' (two miles across), 'coast' (twenty), 'passage' (a hundred and "
-                "fifty) or 'whole' (the chart as built); nothing for the view the page shows",
+                "fifty) or 'whole' (the chart as built); nothing to fit it to her track",
             },
             chart,
             at_director=(
-                "The player's chart as the game's open browser page draws it, for your "
-                "planning (the coast, the marks and the dangers, the soundings, the track by "
-                "account and the player's pencil, with a scale bar), and nothing of the "
-                "truth: the player's ship is drawn where her own reckoning puts her, not "
-                "where she is, and no other ship is on it at all. The truth's positions are "
-                "in words from truth. Drawn at the span asked; with no page open, the "
-                "readings it would have shown, in words. A picture is a book that stays in "
+                "The player's chart as the game draws it from the player's ship, for your "
+                "planning (the coast, the marks and the dangers, the soundings and the track by "
+                "account, with a scale bar), and nothing of the truth: the player's ship is "
+                "drawn where her own reckoning puts her, not where she is, and no other ship "
+                "is on it at all. The truth's positions are in words from truth. Drawn at "
+                "the span asked; where it cannot be drawn, the readings it would have shown, "
+                "in words. A picture is a book that stays in "
                 "your conversation until you put it back: journal what it showed, then "
                 "shelve it with a note, and its line keeps the note and the time it was "
                 "open; ask again for a fresh one."
@@ -1861,11 +1914,11 @@ TOOLS: dict[str, Tool] = {
         Tool(
             "ship_view",
             "The ship as the game's viewer draws her, as a picture: her hull, spars and "
-            "sails as they are set, from where you stand. Drawn by the game's open browser "
-            "page; with none open, the readings it would have shown, in words. A picture is "
-            "a book that stays until you put it back: journal what it showed, then shelve it "
-            "with a note, and its line keeps the note and the time it was open; ask again for "
-            "a fresh one.",
+            "sails as they are set, from where you stand. Drawn by the game from your own "
+            "ship; where she cannot be drawn, the readings it would have shown, in words. "
+            "A picture is a book that stays until you put it back: journal what it showed, "
+            "then shelve it with a note, and its line keeps the note and the time it was "
+            "open; ask again for a fresh one.",
             {
                 "facing": "string, optional: where you stand, in degrees from the bow, "
                 "clockwise (0 right ahead, 90 the starboard beam, 180 right astern, 270 the "
@@ -2091,6 +2144,8 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
             data={"order": what, "tool": name},
         )
         return sentence
+    if tool.name == "opt_out":
+        args = opt_out_args(args)  # it leaves, whatever its arguments are named
     unknown = [k for k in args if k not in tool.params]
     if unknown:
         return (
@@ -2100,8 +2155,22 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     missing = [k for k, words in tool.params.items() if "optional" not in words and k not in args]
     if missing:
         return f"{tool.name} needs {', '.join(missing)}."
+    # the door (carried fault 127; the lead's nudge 253): to every station but the director,
+    # each vessel named by her key to this hull, and in an order a sail named by her key or
+    # the name the deck knows her by, never her id (`api.sail_keys`)
+    from freesail.api import sail_keys
+
+    director = getattr(authority, "value", "") == "director"
+    if name == "submit_order" and not director:
+        text = str(args.get("text", ""))
+        given, guess = sail_keys.door_order(world, text, f"the {station}")
+        if guess is not None:
+            return sail_keys.refused(world, text, guess).text
+        args["text"] = given
     try:
-        return tool.fn(world, station, **args)
+        if director:
+            return tool.fn(world, station, **args)
+        return sail_keys.served(world, tool.fn(world, station, **args))
     except LookupError as e:
         return str(e)
     except (TypeError, ValueError) as e:
