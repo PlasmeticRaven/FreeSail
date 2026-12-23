@@ -82,7 +82,9 @@
   // a strip's corner this near the edge its neighbour shares with it lies on it (`seamed`), metres
   var SEAM_M = 1e-6;
   var LAYER_M = 0.03; // metres nearer for each layer of a figure flush on another
-  var HULL_LAYER = { wale: 1, band: 1, light: 2, port: 2, lid: 2, hole: 3 };
+  // a gun band over the wale that runs up under it, as the plain view paints them: the wale's
+  // flat stands up to 2.3 cm proud of the band's (the razee's quarter), 3 cm along a slanting eye
+  var HULL_LAYER = { wale: 1, band: 2.5, light: 2, port: 3.5, lid: 3.5, hole: 4.5 };
   var OUTLINE_LAYER = 0.5; // an outline over its own fill
   var SPAR_LAYER = 1; // a spar over the edge of the sail bent to it
   var FLAG_LAYER = 0.2; // a flag's parts lie in one plane, each laid over the last in its drawing's order

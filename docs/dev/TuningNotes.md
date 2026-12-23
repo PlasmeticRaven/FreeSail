@@ -50190,9 +50190,32 @@ its neighbours' corners, at the very same points.
   tester's smooth light (`&hull=smooth`) the shade also runs a little otherwise, and more evenly,
   over some hulls, the xebecs' most, the new corners having normals of their own.
 - **New truths,** in `tests/test_ship_gl_plates.py`: every plate has its neighbours' corners and
-  covers what its strip covers, every ship and both lights; the plates kept are the same strips' own; no
-  light comes through the four hulls that had the most. No pin moved.
+  covers what its strip covers, every ship and both lights; the plates kept are the same strips'
+  own; no light comes through the hulls that had the most. No pin moved.
 - **Planted, each caught:** no corner shared; the very same x asked for (two strips' reckonings of
   one station differ in the last digit); ear-clipped strips left out; wales and bands left out; one
   edge of three looked along; half of a cut triangle dropped; a cut edge's halves not looked along
   again; a corner taken off its line; one hand left; another hull's plates kept.
+
+## Package 135: her light band over her wale in the new view (2026-12-23)
+
+Found while the seams were measured. The new view laid a wale and a gun band one layer (3 cm)
+nearer than her side, both the same. Where a wale runs up under a band neither was over the other,
+and the wale showed through in streaks. The plain view paints the band over it. So does the new
+view now: the band 2.5 layers over her side, her ports and their lids 3.5 (they were 2), an open
+port's hole 4.5 (3). The half is measured: the wale's flat stands 2.3 cm proud of the band's under
+the razee's quarter, 3.0 cm along an eye at 50° to it, and a whole layer more is just too little.
+
+| Points within a gun band where her side or a wale showed through, six views | Old | New |
+|---|---|---|
+| cutter | 366 | 0 |
+| sixty-four | 272 | 0 |
+| razee | 150 | 0 |
+| coastguard's tartane (her side's own planks) | 132 | 0 |
+| the thirteen others with a band | 0 | 0 |
+
+- **New truth:** `test_her_light_band_is_painted_over_her_side_and_her_wales`, every ship with a
+  band.
+  `tests/test_ship_gl_ports.py`, which holds the ports over the band, passes unmoved.
+- **Left as found:** the last metre of the sixty-four's wale, where it sweeps up into her counter,
+  lies under her side's own strip in the new view.

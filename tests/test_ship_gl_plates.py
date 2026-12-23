@@ -1,4 +1,5 @@
-"""Carried fault 246, item 5: her side's plates meet, and no light comes through between them.
+"""Carried fault 246, item 5: her side's plates meet, and no light comes through between them; and
+her light band is painted over her side and her wales, as the plain view paints it.
 
 Her side is laid in strips from station to station, each cut at its own outline's heights. Along
 the seam two strips share, one had a corner where the other had a straight edge; rounded to the
@@ -21,6 +22,7 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not 
 from test_ship_gl import CLIENT, HARNESS, chromium, decode  # noqa: E402
 from test_ship_gl_depth import _state  # noqa: E402
 
+from freesail.api import queries  # noqa: E402
 from freesail.ship.loader import load_ship  # noqa: E402
 
 SHIPS = CLIENT.parent / "data" / "ships"
@@ -199,4 +201,86 @@ def test_no_light_comes_through_her_side(gl_harness, fname):
         holes = np.argwhere(~solid & (about >= 7))
         assert solid.mean() > 0.01, (fname, deg)  # she is there
         assert len(holes) == 0, (fname, deg, len(holes), holes[:5].tolist())
+    assert not gl_harness.errors
+
+
+# the figure shown at points across each strip of her gun bands on the side the eye sees,
+# projected as the view projects them: how many points, and where her own side or a wale of that
+# hand shows through at the strip's own place
+BANDS = """(d) => {
+  const P = window.Projection, G = window.ShipGL, cv = document.getElementById('gl');
+  const sk = P.buildSkeleton(d.graph, d.snap);
+  const mesh = G.meshOf(sk, {noLines: true}), out = {points: 0, band: 0, through: []};
+  // the strip's foot and head at x, as points of its outline
+  const across = (g, x) => {
+    const cut = [];
+    g.pts.forEach((a, i) => {
+      const b = g.pts[(i + 1) % g.pts.length], t = (x - a[0]) / (b[0] - a[0]);
+      if (t > 0 && t < 1) cut.push(a.map((v, k) => v + (b[k] - v) * t));
+    });
+    return cut.sort((p, q) => p[2] - q[2]);
+  };
+  d.facings.forEach((deg) => {
+    const f = deg * Math.PI / 180, eye = [-Math.cos(f), -Math.sin(f), 0];
+    G.render(cv, sk, f, 0, {mesh, pxRatio: 1, finish: true});
+    const ps = G.passes(cv), [x0, y0, w, h] = ps.box, s = Math.min(ps.width / w, ps.height / h);
+    const ox = (ps.width - w * s) / 2, oy = (ps.height - h * s) / 2;
+    const proj = P.makeProjector(f, 0);
+    sk.figures.forEach((g) => {
+      if (g.part !== 'band' || !/strip/.test(g.cls || '')) return;
+      const o = g.outward, n = Math.hypot(...o);
+      if (-(o[0] * eye[0] + o[1] * eye[1] + o[2] * eye[2]) < d.edge * n) return;  // turned away
+      const xs = g.pts.map(p => p[0]), lo = Math.min(...xs), hi = Math.max(...xs);
+      d.along.forEach((u) => {
+        const x = lo + (hi - lo) * u, cut = across(g, x);
+        if (cut.length < 2) return;
+        const in_x = (hi - lo) * Math.min(u, 1 - u) * Math.abs(Math.sin(f)) * s;
+        d.up.forEach((v) => {
+          // a pixel and a half and more within the strip's own edges, or the pixel may be another's
+          if (Math.min(in_x, (cut[1][2] - cut[0][2]) * Math.min(v, 1 - v) * s) < 1.5) return;
+          const q = proj(cut[0].map((c, k) => c + (cut[1][k] - c) * v));
+          const px = Math.floor((q.x - x0) * s + ox), py = Math.floor((q.y - y0) * s + oy);
+          const k = ((ps.height - 1 - py) * ps.width + px) * 4;
+          const num = ps.ids[k] + 256 * ps.ids[k + 1] + 65536 * ps.ids[k + 2];
+          const m = num > 0 ? sk.figures[num - 1] : null;
+          out.points += 1;
+          if (m && m.part === 'band') out.band += 1;
+          if (!m || m.side !== g.side || !/^(side|wale)$/.test(m.part)) return;
+          const at = m.pts.map(p => p[0]);
+          if (Math.min(...at) - 0.05 > x || Math.max(...at) + 0.05 < x) return;  // her bow
+          out.through.push([deg, m.part, +x.toFixed(2), +v.toFixed(2)]);
+        });
+      });
+    });
+  });
+  return out;
+}"""
+
+# every ship with ports but the corvette, whose guns fire over her rail (no band is drawn)
+BANDED = [
+    f
+    for f in FILES
+    if f != "corvette-20.yaml" and queries.ship_graph(load_ship(SHIPS / f)).get("ports")
+]
+
+
+@pytest.mark.parametrize("fname", BANDED)
+def test_her_light_band_is_painted_over_her_side_and_her_wales(gl_harness, fname):
+    """Every gun band on the side the eye sees, from both beams and off each bow and quarter, is
+    whole but for her ports, her guns and what stands before it: her side does not come through,
+    nor a wale that runs up under it (the cutter's, the razee's, the sixty-four's), as the plain
+    view paints them. Given one layer with the wale the two stood at one depth and showed in
+    streaks, and a layer over her side was less than her side stands proud of it in places."""
+    d = {
+        **_state(load_ship(SHIPS / fname), 70.0),
+        "facings": [90.0, 270.0, 50.0, 130.0, 230.0, 310.0],
+        "along": [k / 10 for k in range(1, 10)],
+        "up": [k / 10 for k in range(1, 10)],
+        "edge": 0.1,  # seen within 6 degrees of edge on it is not judged
+    }
+    got = gl_harness.evaluate(BANDS, d)
+    through = got.pop("through")
+    print(f"\n{fname}: {got}, through it {len(through)}: {through[:8]}")
+    assert got["points"] > 500 and got["band"] > 0.4 * got["points"], (fname, got)
+    assert not through, (fname, len(through), through[:8])
     assert not gl_harness.errors
