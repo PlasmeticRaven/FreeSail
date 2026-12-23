@@ -37,7 +37,7 @@ import yaml
 pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
 
-from own_page import PageClient  # noqa: E402
+from own_page import PAGE_OPEN_MS, PageClient, close_served  # noqa: E402
 
 from freesail import settings as S  # noqa: E402
 from freesail.core.world import Scenario, World  # noqa: E402
@@ -1214,8 +1214,7 @@ class Live:
         return {"x-freesail-page": self.port.app.state.guard.token, "origin": self.url}
 
     def close(self) -> None:
-        self.server.should_exit = True
-        self.thread.join(timeout=15)
+        close_served(self.server, self.thread, seconds=15)
 
 
 def _until(test: Any, seconds: float = 60.0) -> Any:
@@ -2267,7 +2266,7 @@ def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(
     # the game's page reads the game started
     pg.goto(live.url + "/")
     pg.wait_for_function(
-        "document.getElementById('status').textContent === 'connected'", timeout=30_000
+        "document.getElementById('status').textContent === 'connected'", timeout=PAGE_OPEN_MS
     )
     assert "schooner" in pg.inner_text("#ship-name")
     assert errors == []

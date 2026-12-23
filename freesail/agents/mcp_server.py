@@ -240,26 +240,43 @@ RECONNECTED_WORDS = (
     "resource freesail://brief, should your conversation have lost it)."
 )
 
-# The length a tool's description is kept within at this bridge (package 148, the first
-# real seat's own finding: the `stand_by` tool's words reached the model cut off partway
+# The lengths a tool's words are kept within at this bridge (package 148, the first real
+# seat's own finding: the `stand_by` tool's words reached the model cut off partway
 # through the list of events). A command-line agent's program cuts a tool's description
-# that is longer; the cut seen fell where 2,048 characters of the words sent end, which
-# is the length the program's own documentation gives. Counted in bytes, the stricter.
+# and a server's instructions that run past a limit, and the model sees only what is
+# before the cut: 4,096 characters by the program's documentation as read on 22 December
+# 2026, and 2,048 in its older versions. The description and the instructions are kept
+# to the older and stricter figure, so that an older program is served too. Whether an
+# argument's words are cut is not documented: they are kept to the newer figure, in
+# case they are. Counted in bytes, the stricter count.
 DESCRIPTION_AT_MOST = 2048
+ARGUMENT_AT_MOST = 4096
 
-# Where the words of `stand_by` that do not fit are sent whole: under its one argument.
+# Where the words of `stand_by` that do not fit its description are sent: the events
+# under its one argument, and what the weather's events mean in the server's
+# instructions (`STAND_BY_WEATHER_WORDS`).
 STAND_BY_LISTED_WORDS = (
-    "every one listed under `until`, with what each of the weather's events means; the "
-    "library's topic 'tools' has this tool's words whole"
+    "every one listed under `until`; what the weather's events mean is in this server's "
+    "instructions; the library's topic 'tools' has this tool's words whole"
+)
+STAND_BY_WEATHER_WORDS = f"For the stand_by tool: {tools.WEATHER_EVENT_WORDS}"
+# What a sample's log lines leave out, said once (package 148, the first real seat's
+# finding: the tools say an answer and a stand-by are written in the log, and the
+# samples' new log lines showed neither. Both are so: a station's own lines are in the
+# log and are not repeated to it, `Harness._build_sample`).
+OWN_LINES_WORDS = (
+    "A sample's new log lines leave out your own (what you said, answered and stood by "
+    "for): those are in the log, and are not repeated to you."
 )
 
 
 def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]]:
     """A game's tool as this bridge sends it: its words and its arguments' schema. The
     table's own (`tools.description_of`, `tools.parameters_schema`) wherever the words
-    fit in `DESCRIPTION_AT_MOST`. `stand_by`'s do not: its list of events and what the
-    weather's events mean go under its argument `until`, whole, and its description says
-    so; nothing of them is left out of what is sent."""
+    fit in `DESCRIPTION_AT_MOST`. `stand_by`'s do not: its list of events goes under its
+    argument `until`, every one, written without the marks round each so that the whole
+    fits in `ARGUMENT_AT_MOST`; what the weather's events mean is in the server's
+    instructions; and its description says where both are."""
     words, schema = tools.description_of(name, director=director), tools.parameters_schema(name)
     if len(words.encode()) <= DESCRIPTION_AT_MOST or name != "stand_by":
         return words, schema
@@ -267,9 +284,12 @@ def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]
     if words.count(events) != 1 or words.count(weather) != 1:
         return words, schema  # the table's words have changed shape: sent as they are
     short = words.replace(events, f"({STAND_BY_LISTED_WORDS})").replace(weather, "")
+    # the events one by one: no event's words hold a comma, so commas alone part them
+    names = tools.STAND_BY_EVENTS[1:-1].split("', '")
     until = dict(schema["properties"]["until"])
     until["description"] = (
-        f"{until['description']}. The events: {tools.STAND_BY_EVENTS}. {tools.WEATHER_EVENT_WORDS}"
+        f"{until['description']}. The events, each parted from the next by a comma: "
+        f"{', '.join(names)}."
     )
     schema = {**schema, "properties": {**schema["properties"], "until": until}}
     return short, schema
@@ -278,6 +298,82 @@ def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]
 # A stand-by's sentence as a result gives it: while the wait is ahead, and once it is over
 STANDING_BY_WORDS, STAND_BY_AHEAD_WORDS = "Standing by until ", "; you will be sampled then."
 STOOD_BY_WORDS, STAND_BY_OVER_WORDS = "You stood by until ", "; that wait is over."
+# the same wait asked for again while it went on (a client that cuts a call at a minute
+# makes its model do this every minute), and a turn waited for with no stand-by
+STANDING_ALREADY_WORDS = "You are standing by already, until "
+CONTINUES_WORDS = "; this call continues that wait."
+NOT_YET_WORDS = "Your turn has not come yet; this call continues the wait for it."
+WAITED_WORDS = "This call waited for your turn; that wait is over."
+
+
+# The first sample's readings where the situation at the seating, read just above it in
+# the same result, has given the same rows (package 148, the first real seat's finding:
+# the first sample repeated nearly every reading just given). Nothing is withheld, only
+# not said twice: the readings tool gives every row at any time.
+READINGS_HEAD = "Readings:"
+SAME_AS_SITUATION_WORDS = (
+    "Readings: {n} rows are as the situation above has just given them, and are not "
+    "repeated here (the readings tool gives every row){rest}"
+)
+SAILS_ROW_EACH, SAILS_ROW_ONE = "  sails, ", "  sails: "
+
+
+def not_twice(sample: str, situation: str) -> str:
+    """A sample as rendered, with the rows of its readings that the situation above it
+    gave in the same words left out and counted. Only a sample that carries every
+    reading is read this way (its readings open with `READINGS_HEAD` alone); a row that
+    differs, or that the situation does not hold, is given as it is."""
+    lines = sample.split("\n")
+    if READINGS_HEAD not in lines:
+        return sample
+    at = lines.index(READINGS_HEAD)
+    end = at + 1
+    while end < len(lines) and lines[end].startswith("  "):
+        end += 1
+    given = set(situation.split("\n"))
+    # the situation gives the sails a row each ("  sails, jib: furled") and a sample
+    # gives them in one ("  sails: jib furled; ..."): the same, where every sail is
+    sails = {
+        " ".join(row[len(SAILS_ROW_EACH) :].split(": ", 1))
+        for row in given
+        if row.startswith(SAILS_ROW_EACH)
+    }
+    rows = lines[at + 1 : end]
+    differ = [
+        row
+        for row in rows
+        if row not in given
+        and not (
+            row.startswith(SAILS_ROW_ONE)
+            and all(piece in sails for piece in row[len(SAILS_ROW_ONE) :].split("; "))
+        )
+    ]
+    same = len(rows) - len(differ)
+    if not same:
+        return sample
+    rest = "; the rows that differ:" if differ else "."
+    head = SAME_AS_SITUATION_WORDS.format(n=same, rest=rest)
+    return "\n".join([*lines[:at], head, *differ, *lines[end:]])
+
+
+def wait_over(did: str) -> str:
+    """What a held call did, said once its wait is over: under "Your turn is open", or
+    before the words that the station is released, a sentence that the model "will be
+    sampled then", or that the call "continues that wait", is no longer true (package
+    148: the first real seat's finding, and the door's reader's of the same sentence by
+    two more roads). Any other words are given as they are."""
+    if did.startswith(STANDING_BY_WORDS) and STAND_BY_AHEAD_WORDS in did:
+        return STOOD_BY_WORDS + did[len(STANDING_BY_WORDS) :].replace(
+            STAND_BY_AHEAD_WORDS, STAND_BY_OVER_WORDS, 1
+        )
+    if did.startswith(STANDING_ALREADY_WORDS) and CONTINUES_WORDS in did:
+        return STOOD_BY_WORDS + did[len(STANDING_ALREADY_WORDS) :].replace(
+            CONTINUES_WORDS, STAND_BY_OVER_WORDS, 1
+        )
+    if did.startswith(NOT_YET_WORDS):
+        return WAITED_WORDS + did[len(NOT_YET_WORDS) :]
+    return did
+
 
 SAY_DESCRIPTION = (
     "Write a note in your journal under your mark, or nothing (leave text out), and hand "
@@ -406,6 +502,16 @@ def _progress_words(interim: dict[str, Any] | None, waited: float) -> str:
     return words + "."
 
 
+# The last words of a consent answer's result where no station follows it
+NO_STATION_NOT_YES_WORDS = (
+    "No station is offered in this session: the consent record for these weights "
+    "is not a yes, and the owner has been told."
+)
+NO_STATION_AFTER_YES_WORDS = (
+    "No station is offered in this session, for the reason given above; your yes stands "
+    "on record, and the owner has been told."
+)
+
 INSTRUCTIONS = (
     "FreeSail, a sailing game with a harness for language models. This server is a bridge "
     "to a FreeSail game the owner is running in a browser window or a console. Before "
@@ -413,7 +519,7 @@ INSTRUCTIONS = (
     "of the first tool call (any tool; that call is not run), the prompt 'brief', and the "
     "resource freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    "or the opt_out tool, leaves at once."
+    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} {STAND_BY_WEATHER_WORDS}"
 )
 
 # The same words for a bridge the harbour started for a seat through a command-line agent
@@ -426,7 +532,7 @@ LAUNCHED_INSTRUCTIONS = (
     "tool reads it. It is also available as the prompt 'brief' and the resource "
     "freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    "or the opt_out tool, leaves at once."
+    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} {STAND_BY_WEATHER_WORDS}"
 )
 
 # What the owner may put in the chat to start a watch (the `keep_watch` prompt, which
@@ -781,12 +887,20 @@ class Bridge:
     @staticmethod
     def _render(turns: list[Turn]) -> str:
         parts: list[str] = []
+        situation = ""
         for t in turns:
             if t.role == MODEL:
                 continue
             if t.role == DATA and t.content.get("folded"):
                 parts.append(str(t.content["folded"]))
-            parts.append(render_turn(t))
+            words = render_turn(t)
+            if t.role == DATA and "situation" in t.content:
+                situation = words
+            elif situation and _is_sample(t):
+                # the first sample comes in the same result as the situation at the
+                # seating, which has just given every reading: they are not said twice
+                words, situation = not_twice(words, situation), ""
+            parts.append(words)
         return "\n\n".join(parts)
 
     def brief_prompt(self, client: tuple[str, str] | None = None) -> str:
@@ -940,11 +1054,29 @@ class Bridge:
         (a turn, a tool's result), which a cut-off call must not lose."""
         words = self.contact(client)
         if words:
-            return words, True
+            return self._for_good_after_stop(name, args) or words, True
         text, brought = self._call_seated(name, args, call_id, progress)
         if self._reconnected:
             text, self._reconnected = f"{self._reconnected}\n\n{text}", ""
         return text, brought
+
+    def _for_good_after_stop(self, name: str, args: dict[str, Any]) -> str | None:
+        """A leaving for good sent after this session's consent conversation has closed
+        with no station: passed on to the game, which keeps it (`remote.Desk`), where
+        until package 148 every call after the close was answered with the session's
+        last words and the game never heard it. The game's words for it; None for any
+        other call, and where the game holds no seat for this door to hear it at."""
+        if self.phase != STOPPED or name != "opt_out":
+            return None
+        raw = _raw_of(name, args)
+        args = {k: v for k, v in (args or {}).items() if v is not None}
+        if not tools.truthy(tools.opt_out_args(args).get("final", False)):
+            return None
+        try:
+            a = self.game.reply(Reply(calls=(ToolCall(name, args),), raw=raw), advance=False)
+        except GameError:
+            return None
+        return str(a.get("words") or "") or None
 
     def _call_seated(
         self,
@@ -1189,10 +1321,12 @@ class Bridge:
         if brief_at is not None:
             parts.append(self._render(turns[brief_at:]))
         elif self.phase == STOPPED if stopped is None else stopped:
-            parts.append(
-                "No station is offered in this session: the consent record for these weights "
-                "is not a yes, and the owner has been told."
-            )
+            # a yes that is on record and goes on to no station (the clock stopped by a
+            # fault in the moment of the question; the game's one rule refusing the seat)
+            # is not told that its record "is not a yes": the game's own words, above,
+            # have said why no station is taken
+            yes = bool((a.get("consent") or {}).get("proceeds"))
+            parts.append(NO_STATION_AFTER_YES_WORDS if yes else NO_STATION_NOT_YES_WORDS)
         return "\n\n".join(p for p in parts if p)
 
     # -- handing the floor back, and the wait -------------------------------------------
@@ -1264,7 +1398,7 @@ class Bridge:
         if opened:
             return self._turn_open(opened, did), True
         if a.get("released"):
-            return f"{did}\n\n{a.get('words') or ''}".strip(), True
+            return f"{wait_over(did)}\n\n{a.get('words') or ''}".strip(), True
         got, a, waited = self._wait(call_id, progress)
         with self._out:  # a way out on its way to the game is let arrive
             left = self._outs != outs
@@ -1277,7 +1411,7 @@ class Bridge:
         if a.get("released"):
             # the ending first: a turn that opened and was closed by the leaving (a way
             # out taken beside this call) is shown as what came, and is not called open
-            parts = (did, self._render(got), str(a.get("words") or ""))
+            parts = (wait_over(did), self._render(got), str(a.get("words") or ""))
             return "\n\n".join(p for p in parts if p), True
         if a.get("stopped") and not a.get("released"):
             # the clock stopped by a fault in the game: the words alone, and no turn to wait for
@@ -1313,19 +1447,13 @@ class Bridge:
             return str(a.get("words") or "")
         if interim.get("standing_by"):
             until = str(interim.get("until"))
-            return f"You are standing by already, until {until}; this call continues that wait."
-        return "Your turn has not come yet; this call continues the wait for it."
+            return f"{STANDING_ALREADY_WORDS}{until}{CONTINUES_WORDS}"
+        return NOT_YET_WORDS
 
     def _turn_open(self, opened: list[Turn], did: str) -> str:
         first = opened[0].content
         line = f"Your turn is open: sample at {first.get('stamp')} ({first.get('reason')})."
-        # a stand-by's own sentence is read here after the wait it speaks of is over
-        # (package 148, the first real seat's finding: "you will be sampled then" under
-        # "Your turn is open" read as a contradiction): said in the tense that is true
-        if did.startswith(STANDING_BY_WORDS) and STAND_BY_AHEAD_WORDS in did:
-            did = STOOD_BY_WORDS + did[len(STANDING_BY_WORDS) :].replace(
-                STAND_BY_AHEAD_WORDS, STAND_BY_OVER_WORDS, 1
-            )
+        did = wait_over(did)  # said in the tense that is true now the turn is open
         body = self._render(opened)
         return f"{line}\n{did}\n\n{body}" if did else f"{line}\n\n{body}"
 

@@ -35,16 +35,23 @@ the reader to look at hardest, with how the page asks it (`client/app.js`, from 
 - **One message the page trips on** no longer costs those that came with it.
 - `tools/browser_probe.py` listened on the page's socket; it now listens on its worker.
 
-## 4. The join with bf528fc7
+## 4. The join with bf528fc7, made
 
-**Tried in a throwaway tree, and two tests of bf528fc7 need a line each when the two meet.** Its
-no-frames test and its test of a page that does not open hook the page's own `WebSocket`, which this
-commit moves into the worker. As they stand after a join, the second fails and the first passes
-without its delay, holding nothing. With both hooked to the `Worker`'s messages both pass, and the
-old wait planted back fails as it did. I will take the trunk in and make that change here once
-bf528fc7 is on it, or hand over the few lines if it is merged first.
+**The trunk at a4f597bc is taken in here, and with it two of its new tests are changed.** Its
+no-frames test and its test of a page that does not open held the game's messages back at the page's
+own socket, which this branch moves into the worker. On the joined tree as it stood the second
+failed, and the first passed with nothing held back. Both now hold them back at the worker, and
+both pass. With the opening planted to look by frames alone, the first fails, as it should.
 
-## 5. What was run
+**So 2bac0093 is not to be merged by itself:** it turns that second test red. No file of the
+client's is changed by the merge. Run on the joined tree, none failed and none was skipped:
+
+| Tests | Passed |
+|---|---|
+| `test_page_present`, `test_ship_gl` and its files `_frame`, `_rounds`; the harbour, the page's keys and credits, the pictures, `test_browser_skips`, `test_workflows` | 209 |
+| `test_browser_probe` | 13 |
+
+## 5. What was run at 2bac0093
 
 Here, on Linux with four cores and Python 3.13, the slow tier with the browser; none failed and
 none was skipped:
