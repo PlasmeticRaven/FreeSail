@@ -2107,11 +2107,44 @@ def test_a_seated_officer_without_the_deck_sees_to_himself():
     for line in ("set the royals", "tack ship", "drop the anchor"):
         e = d.submit(line)
         assert e.kind == "agent.refused" and "has not the deck" in e.text, (line, e.kind, e.text)
-    # the one list, whoever holds the station
+    # the one list, whoever holds the station, each of its five kinds
+    his = s.station.name
     for line in ("how am I", "sleep", "go below", "draft a book", "say good morning"):
-        assert tools.off_watch_order(w, "officer", line), line
+        assert tools.off_watch_order(w, his, line), line
+    for line in ("work my reckoning", "my reckoning is 49 55 N 4 59 W"):
+        assert tools.off_watch_order(w, his, line), line
     for line in ("set the royals", "tack ship", "the officer may go below"):
-        assert not tools.off_watch_order(w, "officer", line), line
+        assert not tools.off_watch_order(w, his, line), line
+    assert w.submit("tell the officer to tack ship").kind == "agent.told"
+    assert tools.off_watch_order(w, his, "tack ship")
+    assert not tools.off_watch_order(w, his, "set the royals")
+
+
+@pytest.mark.parametrize("who", ["the player", "a model"])
+def test_another_stations_word_is_no_leave_to_work_the_ship(who):
+    """Carried fault 298, the code reader's of 23 December: the player at the officer's station
+    keeps what anyone tells him, to read, and the master's "set the royals" was taken for the
+    captain's leave to set them; a model there kept the captain's words alone. The captain's are
+    kept by themselves for both, and none is thrown away."""
+    w = world_at()
+    if who == "the player":
+        s = seat_player(w, "officer", door="browser")
+    else:
+        s = _officer_seated(w)
+    his = s.station.name
+    master = {"station": "sailing master", "words": "the sailing master", "place": "on deck"}
+    s.put_word("set the royals", speaker=master)
+    assert not tools.off_watch_order(w, his, "set the royals")
+    assert tools.judge(w, his, "set the royals")[2] != "the captain's word, told"
+    if who == "the player":
+        assert s.submit("set the royals").kind == "agent.refused"
+        assert any("the sailing master" in x.lower() for x in s.agent.told)  # his to read still
+    s.put_word("tack ship")
+    assert tools.off_watch_order(w, his, "tack ship")
+    assert s.agent.told[-1] == "tack ship" == s.agent.bidden[-1]
+    # a checkpoint from before they were kept apart has the one list, and it is read
+    s.agent.bidden = None
+    assert tools.off_watch_order(w, his, "tack ship")
 
 
 @pytest.mark.parametrize("deck", [False, True])

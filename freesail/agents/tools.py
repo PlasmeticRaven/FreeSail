@@ -1011,7 +1011,7 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
     if commands:
         # the command devolved on the station (decision 63): the captain's authority whole
         return text, "", COMMAND
-    if reports.told_covers(ship, getattr(agent, "told", ()), text, order, vocab):
+    if reports.told_covers(ship, reports.captains_words(agent), text, order, vocab):
         # an order the captain told the station to carry out is his word for it (decision
         # 63): never refused for what he was told to do
         return text, "", TOLD
@@ -1134,7 +1134,7 @@ def told_order(world: World, station: str, text: str) -> bool:
         if seat is None or seat.station.name != station:
             return False
         harness = seat
-    told = getattr(harness.agent, "told", None) or ()
+    told = reports.captains_words(harness.agent)
     if not told:
         return False
     try:
