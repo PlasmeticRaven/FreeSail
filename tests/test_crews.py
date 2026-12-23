@@ -89,6 +89,27 @@ def test_a_vessel_with_a_brain_within_the_range_is_promoted_and_demoted_beyond_i
     assert not w.vessels.to_dict()[0]["crewed"]
 
 
+def test_a_ship_crewed_where_the_trade_is_on_peoples_no_sea_of_her_own(monkeypatch):
+    """The owner's squadron of 22 December 2026: with `business: on`, the World a crewed
+    ship's hull is built under peopled the whole region again with traders, thrown away
+    with it, and seven ships crewed at once held the game for eighty seconds. Her lookout
+    hailed what he saw there besides: the Agamemnon's a cutter three leagues astern that
+    was never on the sea. The trade is the one World's: a ship crewed starts none."""
+    from freesail.world.business import Business
+
+    started: list[object] = []
+    was = Business.start
+    monkeypatch.setattr(Business, "start", lambda self: (started.append(self), was(self))[1])
+    w = world_at(49.5, -5.5, business="on")
+    assert started == [w.business]  # the world's own, once, as it was made
+    b = put(
+        w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth"
+    )
+    w.run(61)
+    assert b.detail == "crewed" and b.crew.shape == "full"
+    assert started == [w.business]
+
+
 def test_the_cap_holds_the_nearest_first_and_a_ship_in_dealings_before_a_nearer_one():
     w = hove_to_world()
     ships = []

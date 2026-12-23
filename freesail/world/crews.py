@@ -301,6 +301,9 @@ def _crew_scenario(parent: World, vessel: Any) -> Scenario:
         ports=[],
         ships=[],
         world_orders=[],
+        # the trade is the one World's: a World built with it on peoples the whole region with
+        # ships of its own, which are thrown away with it (ten seconds and more for each ship)
+        business=None,
         intent=str(vessel.intent_words or ""),
         books=[],
         fit=(getattr(vessel, "fit", "") or None),  # her own fit of guns, not the player's
@@ -813,6 +816,14 @@ def settings(world: Any) -> tuple[int, float, float]:
     cap = int(chosen.get("cap", CREWED_CAP))
     rng = float(chosen.get("range_nm", CREWED_NM))
     return cap, rng, rng + (CREWED_DEMOTE_NM - CREWED_NM)
+
+
+def most_at_full_detail(world: Any) -> int:
+    """The most other ships this world may keep at full detail at once: the cap in force and the
+    hulls a model holds over it (`HELD_OVER_CAP`), as `switch` counts them; none under a cap
+    of nought."""
+    cap, _range_nm, _demote_nm = settings(world)
+    return cap + HELD_OVER_CAP if cap > 0 else 0
 
 
 def stationed_always(world: Any) -> bool:

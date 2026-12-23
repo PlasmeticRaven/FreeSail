@@ -155,7 +155,8 @@
   // `FreeSailApp.flagsDrawn()` (below).
   //
   // Step 6, the ships in sight (the pilot's, carried): each sail in sight as the game serves her
-  // (`snap.ships`: the nearest four the lookout has in sight, each where she truly lies from her
+  // (`snap.ships`: the nearest the lookout has in sight, as many as the settings say or else as
+  // may be at full detail (`viewer_ships.most_served`), each where she truly lies from her
   // in her own axes, her heading and heel, under a key of her own and her name only as made out;
   // the lead's rules 1, 3 and 4), drawn from her own drawing (`/api/sail/<key>`, asked once while
   // she is in sight) by the skeleton's own code: her lines within SHIPS_LINES_M, her flags as
