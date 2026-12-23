@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 11:45 UTC (65eb5d3f and 2548043a are MERGED, trunk 7733e3d0; d866d3ab, 8ae65fbc and the tip 91668d57 are staged and with both readers, 8ae65fbc being the shared core; the code reader's whole verdict on the four is in, with a new should on 3cb5e8e6 ruled mended before the merge, carried fault 298: another station's word counts as the captain's for a player officer.) Nudge number: 455.
+Latest note: 2026-12-23, 14:38 UTC (both readers on carried fault 303's mend: ab8a8c49 no must; 0044a55d TWO musts, a consort's boat to her own name goes to the player's ship, and the first ship's name finds the player's once the player commands another; the visitor who says "go ashore" aboard another ship is asked for under 303 before the whole run; the `[replayed]` case tries nothing; carried faults 307 and 309; the one mending commit's new shape is taken, with what the report must say of it). Nudge number: 471.
