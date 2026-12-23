@@ -809,6 +809,14 @@ def settings(world: Any) -> tuple[int, float, float]:
     return cap, rng, rng + (CREWED_DEMOTE_NM - CREWED_NM)
 
 
+def most_at_full_detail(world: Any) -> int:
+    """The most other ships this world may keep at full detail at once: the cap in force and the
+    hulls a model holds over it (`HELD_OVER_CAP`), as `switch` counts them; none under a cap
+    of nought."""
+    cap, _range_nm, _demote_nm = settings(world)
+    return cap + HELD_OVER_CAP if cap > 0 else 0
+
+
 def stationed_always(world: Any) -> bool:
     """Whether the scenario (or a driver's flags) keeps a hull with a stationed person awake
     at all times (`crewed: {stationed: always}`; the owner's decision 3)."""
