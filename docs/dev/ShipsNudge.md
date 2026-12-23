@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 15:48 UTC (the officer's tip 4ac9d4d1 is staged on `claude/trial-2` at 4bbab65d with two readers, the local code reader and the door's cloud reader for the stations' side; carried fault 303's fourth commit is staged at 2867348f and both its readers told; three questions you may answer before the readers do; the two [xebec] cases are carried fault 251). Nudge number: 473.
+Latest note: 2026-12-23, 15:50 UTC (MERGED to the trunk at afedc35e: the officer's three 91668d57 and the owed words 038f1f4d, after the whole run; three musts now on the officer's tip 4ac9d4d1 from the code reader: "please belay that" and its like take nothing back, a newer order with "at once" ends nothing, an order after a plain leading word is no leave; two rulings: `square the yards` and "cease firing" are mended with them; wait for both readers' whole verdicts before naming). Nudge number: 474.
