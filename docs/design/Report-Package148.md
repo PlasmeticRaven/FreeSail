@@ -1402,3 +1402,15 @@ One commit on section 59's. `tests/conftest.py`: a list of five names and three 
 **The reader's second may, on section 56:** the client library's pointer file was opened in the person's configuration folder even where the client was given a key; the opening did not wait on there being none. That is what the reader tried in a pretend home folder, and it is why efb13d6a was worth its line.
 
 **Tests:** the inner test asks for no key from collection on; `test_the_keys_the_suite_puts_aside_are_every_name_the_api_door_reads`; the inner run's environment holds the made-up values. **Changed copies: two planted, two caught** (the keys left in the suite's environment; the token's name off the list).
+
+## 61. Carried fault 311: a test that looked for a stop before the stop was made (the lead's note of 23 December 2026, 16:10 UTC)
+
+One commit on section 60's: `tests/test_harbour.py` alone. No line of the game; `tend_seats` is not touched.
+
+**The fault.** `tests/test_harbour.py::test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_seat_goes` failed on the cloud on a slow runner, `assert [] == ['d1']`. The harbour stops a gone seat's door on a thread of its own, and the test looked for the stop on the line after the tending. **The cure is the test's:** the stand-in door's stop sets an event, and the test waits for that event within a bound (sixty seconds, a bound on a wait and never a time slept) before it looks. On my branch the look is in one place, not two.
+
+**What the test protects stays, and "once" is now asked in earnest.** After the wait the stops are exactly `["d1"]`; then the seats are tended again, whatever thread that tending started is waited out, and the stops are still exactly `["d1"]`.
+
+**Planted copies, by hand in a scratch tree:** the stand-in's stop made 0.3 seconds late: passes (and the test as it was, with the same late stop, fails as the cloud's did, word for word); a stop never made: fails, "the seat went and its door was never stopped"; a stop made twice: fails, `['d1', 'd1'] == ['d1']`.
+
+**The same shape elsewhere, as asked: what I found by reading.** In `tests/test_harbour.py`, no other assertion follows a stop made on a thread: the other tests of `_stop_seat_door` call it where they stand. In `tests/test_mcp_server.py`, the one test that tends seats with a stand-in stop asserts nothing about a stop after the tending (it asks only what was launched). In `tests/test_outside_door.py` the fixture has `off_the_clock` run where the test stands, "so that no test waits on a thread", and its looks at a door no longer running follow the harbour's own end of a game, which joins its stops. **One road I did not trace to its end:** a new game taken up stops a player's first-door sessions on threads (`_taken_up`); I found no test that looks at such a door on the next line, by searching, and did not read every test of that door for it.

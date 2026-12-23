@@ -3304,6 +3304,11 @@ def test_the_settings_say_the_models_they_can_call_and_the_seated_doors_fold():
         S.check_settings({"doors": {"api": {"seat_budget_tokens": "lots"}}})
 
 
+# The longest the test waits for a stop the harbour makes on a thread of its own: a bound
+# on a wait for an event, never a time slept
+STOP_WAIT_S = 60.0
+
+
 def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_seat_goes(
     tmp_path, monkeypatch
 ):
@@ -3331,6 +3336,11 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
     )
     started: list[dict[str, Any]] = []
     stopped: list[str] = []
+    # the harbour stops a seat's door on a thread of its own (a stopping door may take
+    # seconds, and the clock is not held for it): the test waits for the stop as an
+    # event, within a bound, and does not look for it on the line after the tending
+    # (carried fault 311: on a slow runner the look came first, and found nothing)
+    a_stop = threading.Event()
 
     class FakeDoor:
         def __init__(self, ident: str, argv: list[str]):
@@ -3340,6 +3350,7 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
         def stop(self) -> None:
             stopped.append(self.id)
             self.running = False
+            a_stop.set()
 
     def start_door(kind, station, ship="", *, seat="", seat_model="", by=""):
         argv = port.harbour.door_argv(kind, station, ship, seat_model=seat_model)
@@ -3391,6 +3402,14 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
             "Done"
         )
         port.harbour.tend_seats()
+        assert a_stop.wait(STOP_WAIT_S), "the seat went and its door was never stopped"
+        assert stopped == ["d1"]
+        # and once: a further tending starts no second stop. Whatever thread it started
+        # is waited out before the look, so that a second stop, if one were made, is seen
+        before = set(threading.enumerate())
+        port.harbour.tend_seats()
+        for thread in set(threading.enumerate()) - before:
+            thread.join(STOP_WAIT_S)
         assert stopped == ["d1"]
         # a door of the owner's own, from the page, carries no seat's flags and no mark
         assert "--budget-tokens" not in port.harbour.door_argv("api", "watcher")
