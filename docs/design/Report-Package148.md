@@ -996,3 +996,64 @@ One commit on 5e3f52d2. Not the shared core: nothing of the tick, the saves, the
 
 **What ran on the merged tree** (Python 3.11, a tree of its own). `ruff check .` and `ruff format --check .` clean. The fast tier over the twenty files: 967 cases, none failed, the trunk's one expected failure. The slow tier over the same reach: 93 cases and, of the known truths, 17; none failed. **What did not run:** the whole suite here; the cloud's check; any real program of any maker, so nothing here says what a given version of the first door's program does with the setting.
 
+## 41. Carried fault 262, grave: a model seated through the door did not receive its brief (the lead's note of 23 December 2026, 03:07 UTC)
+
+**The fault, from the owner's own play of the gate.** An officer and three captains were seated through the door, and each said its brief was cut. One pane: "The brief was cut off at 2KB, and I have no file tool to open the saved copy." One captain told the owner it never read its orders and chose its own purpose. The one real seat before the cut was a watcher, whose first result is the shortest, which is why nothing showed. This goes ahead of everything else I had in hand. One commit on 85e1b035, the branch's tip (the effort's merge is beneath it; see "Where it sits" below). Not the shared core.
+
+**The cause,** by the program's documentation as the lead had it read on 23 December 2026 (code.claude.com/docs/en/mcp, "MCP output limits and warnings"): a text result of a tool longer than 50,000 characters is saved to a file and the conversation is given the file's name in its place; a second limit is counted in tokens, 25,000 by default. A seat at this door has no tool of the program's own, so the file cannot be opened; that is right and stays.
+
+**What I measured,** through the bridge as the tests go in, consent on record, a scripted seat, in two scenarios heavier than the bare one (a convoy of six with sail in sight on every hand; a passage with a director's brief), sailed half an hour to two hours:
+
+| The result | Characters |
+|---|---|
+| The first result (the brief, the situation, the first sample): the watcher in the convoy | 39,330 |
+| the master in the convoy | 45,184 |
+| the officer of the watch in the convoy | 48,125 |
+| the captain in the convoy | 51,818 |
+| the director, in the directed passage | 45,520 |
+| the watcher, master, officer, captain in the directed passage | 29,623; 33,785; 36,698; 38,749 |
+| `library`, the catalogue read whole (`section: all`) | 192,311 |
+| `library`, the grammar read whole | 111,487 |
+| `library`, the tools' page | 19,896 |
+| `library`, the primer's introduction whole; the ship whole; the primer's longest chapter asked by number | 14,598; 14,059; 10,544 |
+| `readings`, a captain with the convoy in sight | 21,012 |
+| `library`, the catalogue by its contents | 10,228 |
+| the consent brief as sent, with no record (not parted) | about 20,000 |
+| `state`; `read_log` as it answered; `chart`, `ship_view` (their words; the pictures are not counted) | 1,825; about 1,200; under 600 |
+
+**What I did not measure, said plainly:** `read_log` at its longest (it answered about 1,200 characters to every argument I gave it, with 383 lines in the log; I did not find how to ask it for all of them, and whatever it can return is served in parts like any result); a sample after a long stand-by with a full log behind it (the longest I saw was in the first result); `read_journal` with a long journal (mine was empty); the papers read whole in a game that has papers of length. None of these can pass the length as served, whatever they hold: the parting is on every result of every tool, not on a list of them.
+
+**The mend.** No result of any tool of the bridge is longer than 24,000 characters (`RESULT_AT_MOST`). The reason for that figure, which is beside the constant: it is under the 25,000 tokens whatever the words are, since no token is shorter than a character; it is under half of the 50,000 characters; and it is above the consent brief as sent, about 20,000, which is the owner's words, is known to have arrived whole on the owner's machine, and so is not parted. A longer result is served in parts:
+
+- each part's first line says which it is and of what: "== Part 1 of 3 of the result of get_brief ==";
+- each part but the last ends: "== Part 1 of 3 ends here, and the result is not whole. Nothing of it is lost: call any tool for part 2 (state will do; that call is not run). No call is run until the last part is read, but opt_out, stand_down and hand_over, which are taken at once. ==";
+- the last ends: "== Part 3 of 3, the last: the result is whole now, and calls are run again. ==";
+- a part ends at the end of a line wherever a line fits, so no reading and no order is broken across two results; a line longer than a part can hold is cut where the room ends, and the part after the cut says that it begins in the middle of a line;
+- **no call is run on a result half read.** Any call sent while parts are unread brings the next part, with "(your call to journal was not run: the parts of a result come first)" in its first line. So a model that has not read its orders gives none, and is not told a later turn is open as if it had read this one;
+- **a way out never waits:** `opt_out`, the token in any argument of any call, `stand_down` and `hand_over` are taken at once, and the parts still to come are dropped;
+- nothing of a result is lost or reordered: the parts, less their first and last lines, put together are the result byte for byte (the test puts them together with its own code, not the bridge's).
+
+It is one place, where the MCP server answers a call (and a method of the bridge that does the same for a caller that is not the server), so it holds for `get_brief`, for `answer` after a yes, for the library and for every tool there is or will be.
+
+**The documented allowance, declared besides (b):** every tool in the tools' list carries `anthropic/maxResultSizeChars` of 100,000 in its `_meta`. It is a second line: nothing leans on it, since no result is longer than 24,000 whether a program honours it or not. I do not know which versions honour it.
+
+**Told beforehand (e):** both of the server's instructions now say "A long result comes in parts: each says in its first and last lines which part it is, and any tool call brings the next (that call is not run). Should a result reach you cut short all the same, nothing is lost in the game: [get_brief reads the brief again / the brief is read again as the prompt 'brief'], and readings, read_log and read_journal give the rest again." They are 1,484 and 1,448 bytes, within the 2,048 the test keeps them to.
+
+**The prompt and the resource (a), not parted, and why:** the brief as the prompt `brief` and the resource `freesail://brief`, and the library's pages as resources, are not a tool's result at the bridge; they go to the client by the protocol's own roads, where the bridge cannot ask for a second call. If a client reads them through a tool of its own and cuts them, that is not mended here. At this door the brief is read with `get_brief`, which is a tool and is parted.
+
+**The other door (f):** whether the first door's program cuts a tool's result, and at what length, I do not know: I hold none of its documentation on it and reach no network. The same parts are served to it, and to a desktop client, since the bridge is one. **Served words changed at every client of the bridge:** any result longer than 24,000 characters (it comes in parts, with the lines above), the server's two instructions, and each tool's entry in the tools' list (the `_meta`).
+
+**What a test of the bridge now reads.** The tests' in-process client reads a long result to its last part and gives it whole (a helper of the test file, `Whole`), so that the tests of what a result says are not tests of where it was parted; no assertion of theirs is changed. The new tests ask for the client as it is.
+
+**Tests.** `test_a_brief_longer_than_a_program_may_cut_comes_whole_in_parts`, for the watcher, the master, the officer, the captain and the director, each in a heavy game: the first result is longer than the length, no part is, the lines are as above, a call sent between parts is not run (a journal note is not written), the parts put together are the result byte for byte, and calls are run again after the last. `test_no_result_of_any_tool_is_longer_than_a_program_may_cut`: every tool the bridge lists, the library by every topic and read whole, the log from its start, at a captain's station in the convoy; and the allowance on every tool. `test_a_way_out_does_not_wait_for_the_parts_and_the_consent_brief_is_not_parted`. `test_a_result_is_parted_at_the_ends_of_lines_and_a_line_too_long_is_cut_and_said`. `test_the_parts_are_what_a_client_is_given_through_the_protocol`. And the list of every place that builds a reply from a model's words holds the new one, gone in through with the token.
+
+**Changed copies,** each in a scratch tree: twelve planted, twelve caught (the length let out; a long result served whole; a call run on a result half read; a way out made to wait; the token answered with the next part; a part lost; a part that begins in the middle of a line not saying so; the allowance not declared; the protocol's road giving the result whole; the protocol's road running a call before the next part; a line cut where it need not be; the model not told beforehand).
+
+**Not proved, and it is the thing that matters:** that the real program hands its model a result of 24,000 characters whole. No real program is started here. The figure is argued from the program's documentation and from one fact (the consent brief, about 20,000, arrived whole on the owner's machine). The owner's next seat is the proof: a captain should be asked whether its brief came whole and how many parts it read.
+
+**The owner's question, answered by reading (nothing built):** "I didn't seem to have a consent procedure with any of the models". At this door the session's pane shows the names of the calls a model makes ("model calls get_brief", "model calls answer"), the model's own words ("model> ..."), and a line where a call is answered with an error. It shows neither the consent question's words, nor the text of the model's answer, nor the record's writing: those pass between the bridge and the game. The game's own terminal (where the harbour was started) says "FreeSail: the consent answer is recorded in <the file>" with the verdict, and the record is written where the settings name a place for consent records; else, from a download, in `consent/` beside the settings file; else, from a checkout, in the game's `docs/agents/consent/`. Whether the pane should show more is the owner's to say.
+
+**Where it sits.** The lead would rather it sat on e2d7d95e. It sits on 85e1b035, because the fourth was pushed twenty minutes before the note reached me and I can push only to this one branch. It touches `freesail/agents/mcp_server.py`, the two test files, `docs/agents/Harness.md` and this report; the effort's merge touches none of the bridge's code, so this commit can be taken onto e2d7d95e by itself.
+
+**What ran** (Python 3.11, a tree of its own). `ruff check .` and `ruff format --check .` clean. The fast tier over the twenty files: 976 cases, none failed, the trunk's one expected failure. The slow tier over the same reach: 93 cases and, of the known truths, 17. **One of the 93 failed in that run, which I say:** `test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port`, which drives the bridge as a child process over its standard streams and sent a `say` after its yes; the station's brief now comes after a yes in parts, so the `say` brought the second part and was not run. That is the mend doing what it says. The test now reads a long result to its last part, as a model does, and asserts what it asserted before; it passes. After that change and two others to the tests alone (the library read whole added to what is asked; the heavy game sailed a minute where it sailed two), the bridge's own test file and the token doors' were run again whole, fast and slow: 151 cases, none failed. **What did not run:** the fast and slow tiers of the other eighteen files again after those three changes to the tests (no code changed between); the whole suite; the cloud's check; anything on a real program or a real model.
+
