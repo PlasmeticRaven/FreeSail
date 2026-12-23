@@ -189,13 +189,20 @@ def stopped(world: Any, error: BaseException, kept: int, held: Held) -> Fault:
     world.clock.tick = kept
     lines: list[str] = []
     try:
+        seated = [p for stations, _seat, _books in held[1].values() for p in stations]
+        named = {id(p[0]): str(p[0].station.name) for p in seated}  # as the second left them
         _put_back(world, *held)
         for hull in list((world.__dict__.get("hulls") or {}).values()):
             lines += [e.line() for e in _hull_struck(hull, kept)]
         _record_struck(world, kept)
-        for stations, _seat, _books in held[1].values():
-            for h, *_where, state in stations:
-                _left_again(h, kept, state)
+        for h, *_where, state in seated:
+            try:  # each by itself: no model's leaving is lost by the failure of another's
+                _left_again(h, kept, state, named[id(h)])
+            except Exception as again:  # noqa: BLE001
+                trace += (
+                    f"\nand the leaving of {h.model_name or 'the model'} at the {h.station.name}'s "
+                    f"station could not be made again:\n{_of(again)[1]}"
+                )
     except Exception as again:  # noqa: BLE001  (the first error is the one to be told)
         trace += f"\nand the second could not be taken out of the record:\n{_of(again)[1]}"
     fault = replace(
@@ -333,12 +340,15 @@ def _record_struck(world: Any, kept: int) -> None:
 Left = tuple[str, str, str, bool]
 
 
-def _own_leavings(h: Any, kept: int, state: dict[str, Any] | None) -> list[Left]:
+def _own_leavings(h: Any, kept: int, state: dict[str, Any] | None, named: str) -> list[Left]:
     """What a station's model left by in the broken second, by its own word: the token, `opt_out`,
-    or its own `stand_down` with its note. A station the game let go, or another stood down, is
-    not among them: that was the second's doing, and is undone with it."""
+    or its own `stand_down` with its note, which says it is the station's own (`named`, its
+    station's name as the second left it: a boat may have carried it to another ship first). A
+    station the game let go, or another stood down, is not among them, whatever reason was given:
+    that was the second's doing, and is undone with it."""
     from freesail.agents.agent import OPTED_OUT, STOOD_DOWN
 
+    itself = {f"the {n}: its own word" for n in (named, h.station.name)}
     out: list[Left] = []
     if h.conversation:
         return out
@@ -347,7 +357,7 @@ def _own_leavings(h: Any, kept: int, state: dict[str, Any] | None) -> list[Left]
             continue
         if left.how == OPTED_OUT:
             out.append(("leave", left.reason, left.by, bool(left.final)))
-        elif left.how == STOOD_DOWN and left.reason == f"stood down by {left.by}: its own word":
+        elif left.how == STOOD_DOWN and left.reason in {f"stood down by {x}" for x in itself}:
             last, note = h._left_note, ""
             if last is not None and last != (state or {}).get("_left_note"):
                 head, _, words = last[2].partition("): ")
@@ -356,7 +366,7 @@ def _own_leavings(h: Any, kept: int, state: dict[str, Any] | None) -> list[Left]
     return out
 
 
-def _left_again(h: Any, kept: int, state: dict[str, Any] | None) -> None:
+def _left_again(h: Any, kept: int, state: dict[str, Any] | None, named: str) -> None:
     """A model's own leaving in the broken second, made again as of the last whole one (carried
     fault 302): it is the model's word and none of the second's work, and a load of the stopped
     game had the station held again, and seated unasked whoever had left for good. The station is
@@ -365,7 +375,7 @@ def _left_again(h: Any, kept: int, state: dict[str, Any] | None) -> None:
     from freesail.agents.agent import STATIONED
     from freesail.core import acts
 
-    lefts = _own_leavings(h, kept, state)
+    lefts = _own_leavings(h, kept, state, named)
     if not lefts:
         return
     now, saver = acts.state_of(h), h.save_fn
