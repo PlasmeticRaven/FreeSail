@@ -2189,6 +2189,40 @@ def test_an_officer_off_watch_puts_a_glass_on_a_sail_from_where_she_is_to_be_see
     assert "glass aloft makes out" in without(asked[0])
 
 
+@pytest.mark.parametrize("who", ["sailing master", "passenger"])
+def test_a_master_or_a_passenger_has_the_glass_on_deck_and_not_below(who):
+    """Carried fault 295's wider half: the glass was every station's from anywhere, so that a
+    master at his berth was told what the brig in the offing did. It is had on deck, and below he
+    is told where a sight of her is to be had."""
+    from freesail.agents.agent import master, passenger
+    from tests.test_brains import put
+
+    w = world_at()
+    put(w, "brig", "britain", "49 50 N 5 9 W", "bound for Brest", name="Hope")
+    if who == "passenger":
+        w.stations.bind("passenger", w.people.find("the surgeon"))
+    made = {"sailing master": master, "passenger": passenger}[who](world=w)
+    h = Harness(w, made, Fake([reply("")], loop=True))
+    h.start()
+    w.run(130)
+    his = h.station.name
+
+    def glass() -> str:
+        return str(tools.call(w, his, "submit_order", {"text": "the glass on the sail"}))
+
+    if who == "passenger":  # the surgeon's place is below
+        tools.call(w, his, "submit_order", {"text": "come on deck"})
+        w.run(120)
+    assert h.senses().words() == "on the quarterdeck"
+    assert "glass aloft makes out" in glass()
+    said = str(tools.call(w, his, "submit_order", {"text": "go to the gunroom"}))
+    w.run(120)
+    assert h.senses().words() == "in the gunroom", said
+    said = glass()
+    assert f"to be had on deck or aloft, and the {his} is in the gunroom." in said, said
+    assert "makes out" not in said
+
+
 def test_a_captain_below_sends_a_glass_aloft_by_his_order_as_he_did():
     """The place is asked of whoever has not the deck: the captain at his table orders a glass
     aloft (`make her out`), which an officer below with no charge of her cannot."""
