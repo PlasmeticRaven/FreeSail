@@ -329,3 +329,63 @@ The brig was sunk by her own water's rule from my hand, which no save records; s
 ## Not checked
 
 The followed ship's orders, bindings and seat, which are the other reader's; Windows; a real browser; your local run and the cloud's. The owner's saves were not opened, and no agent program was started.
+
+# The fifth commit on top, 7535afa2 (and the slow marks, fe45c604)
+
+PASS WITH FINDINGS (no MUST; two SHOULDs)
+
+Read and run on the lead's stage 73387255. M3 and M4 are met. S4 is met for the load it was found in, and not for the one after.
+
+## M3: met (OBSERVED, both roads, this build's save and another's)
+
+- **My scene, X and Y:** played on aboard Y, saved and loaded. Y's station is held by the model that sat there, with its journal; the model that left her watch for good is barred, and its leaving is said to be the Y's; nothing is said of the X.
+- **X, Y, Z:** nothing of Y's is aboard the Z. The player is told that the Y was not there, and X's and Y's parts are both kept.
+
+## M4, carried fault 281: met (OBSERVED)
+
+I left for good at the question by the game's door, with the launch followed and then hoisted in, and with the X followed and then our own ship.
+
+- **Every station:** refused (409) at the watch, the watcher's and the captain's, on the plain request and at the owner's ask-again. Another model is asked as ever (200). So "not asked again in this game" is held for every station.
+- **Roads:** barred in play, by the checkpoint and by both replays, in this build's form and another's.
+- **Can the line be lost?** Not by any way I tried:
+  - A load to the tick of the "no", or later, has it. A load to the tick before has not, for it had not been said.
+  - Where the ship followed is not there in the replay, it is kept, and through two saves more.
+  - A second that breaks after it leaves it in place. One said after the clock is stopped is kept too.
+- **The list of inputs** is cut in one place only: the guard, for what is later than the last whole second (reading). The line names the model by its own name, so it cannot count for another (reading).
+- **The consent conversation** and `docs/agents/consent/` are not in the commit's diff.
+
+An older save has the same line in its inputs, by the way it was always written (INFERRED; none was tried).
+
+## SHOULD
+
+**S5. The admitted hole is real, and wider than admitted.** OBSERVED. Where a ship was done with before the save and is not in the replay, the next ship has her number, and by the acts' road she is given all that was the other's.
+
+- **What is put where:** Y's model is held at the Z's watch, with the journal it wrote aboard Y, and the leaving made aboard Y is said to be the Z's. The Z's own model is left out. The loader takes this road of itself for another build's save with a station held.
+- **What the player is told:** that the game parted, and that the Z "was not known for herself" and her station "is left empty". Nothing is said of the Y.
+- **It needs no earlier load:** with X and Y alone, X done with and then not there, X's model and journal went aboard Y by the acts' road. The loader took the transcripts' road for that save, and there nothing was misplaced.
+- **No leaving, consent or refusal goes to the wrong MODEL.** Whoever left for good is barred still, under its own name; only the ship is said wrong.
+
+Not a must by the lead's measure, since no model answers for another's word. But a model sits at the watch of a ship it never took. Least mend: keep a ship's number and name in the save as she is let go.
+
+**S6. The "no" of S4 is lost at the second load.** OBSERVED. By the acts' road the answer is now on her station, and by a checkpoint it stays. Saved again and replayed, by either road, the question is due once more. The answer was put on the station after the record was made, and is in no act. I forced the first load to the acts' road; by the road the loader chose, three loads in a row kept the "no". Least mend: keep the answered leaving on the game as well, or put the answer in the record.
+
+## The other reader's parts, where they touch a leaving
+
+`_less_those_there` drops a kept leaving only where a station has the same one, `final` and all, and the bar held in every probe. `names_of` takes the save's own ships first, which M3 rests on. `manned_anew` touches only what the replay notes of ships let go. I found nothing against them for the guard.
+
+## The slow marks, fe45c604
+
+- The ten exist by those names: `-m slow` collects exactly ten in the file, and they are the ten listed.
+- Without `--slow`: 48 pass and 10 are left out. With it, all 58 run.
+- Nothing else changes: 19 lines are added to the one list, none taken away. `tests/test_conftest_lists.py` passes.
+
+## What I ran
+
+Python 3.11.18, Linux.
+- `test_ship_not_there`, `test_conftest_lists`, `test_clock_fault`, slow ones in: 142 passed. The first without its slow ones: 48 passed.
+- 15 probes. Three of them failed at first by an import of mine and were run again.
+- Four plants, each failing the test that should hold it: the bar read from the followed ship's log; the old names kept; no name asked past the place; the answer not given.
+
+## Not checked
+
+The followed ship's words and counts, the launch's second trip and the first ship's name, which are the other reader's; an old save; Windows; a real browser; your twelve files. The owner's saves were not opened, and no agent program was started.
