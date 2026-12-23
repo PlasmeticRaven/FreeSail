@@ -2337,7 +2337,7 @@ class Harbour:
                     )
                     scratch = made = Path(tempfile.mkdtemp(prefix="freesail-seat-"))
                     more = {
-                        "watch": claude_cli.Watch(model),
+                        "watch": claude_cli.Watch(model, claude_cli.game_tools(station)),
                         "stdin_text": claude_cli.seat_words(launch),
                         "on_admit": functools.partial(desk.admit_harbour_mcp, launch),
                         "on_refuse": functools.partial(desk.close_harbour_mcp, launch),
