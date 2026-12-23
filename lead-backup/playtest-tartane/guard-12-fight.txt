@@ -1,0 +1,61 @@
+>> set plain sail   (order.accepted) Order: set plain sail.
+          0 world.start: Open water. Wind N, 12 knots, a moderate breeze. Heading E (90°).
+          1 evolution.started: Clear away the jib; man the halyards.
+          1 evolution.short_handed: Only nine hands to the topsail; the rest are setting the jib.
+          1 evolution.started: Hands aloft to loose the topsail.
+          1 evolution.waiting: Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+          1 evolution.waiting: Not hands enough on deck to set the mizen; the watch is setting the jib and the topsail.
+         97 sail.set: Set the jib.
+         97 evolution.short_handed: Only six hands to the mainsail; the rest are setting the topsail.
+         97 evolution.started: Hands to the mainsail sheet and tack.
+        135 evolution.step: Laid aloft and loosed the topsail.
+        204 evolution.step: Cast off the gaskets and cleared away the brails of the mainsail.
+        258 sail.set: Set the mainsail.
+        258 evolution.short_handed: Only six hands to the mizen; the rest are setting the topsail.
+        258 evolution.started: Hands to the mizen sheet and tack.
+        284 ship.lifting: Her sails lifting, the wind 74° on the larboard bow: keep her away, or she will be taken aback.
+        366 evolution.step: Cast off the gaskets and cleared away the brails of the mizen.
+        408 sail.set: Set the topsail.
+        412 ship.lifting: Her sails lifting, the wind 76° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+        420 sail.set: Set the mizen.
+    [head  90.0 off the wind  90.0 way  2.66 kn]
+>> trim sails   (sail.trimmed) Braced two yards to the wind, 75° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+        700 sail.trimmed: Braced two yards to the wind, 75° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+        701 evolution.short_handed: Only seven hands to the main treou yard; the rest are bracing the main topsail yard.
+        701 evolution.waiting: Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+        701 evolution.waiting: Not hands enough on deck to trim the mizen; the watch is bracing the main topsail yard and the main treou yard.
+        701 evolution.waiting: Not hands enough on deck to trim the jib; the watch is bracing the main topsail yard and the main treou yard.
+        729 evolution.started: Man the mainsail sheet.
+        733 yard.braced: Braced two yards to the wind; 58° to 64° from square.
+        733 evolution.started: Man the mizen sheet.
+        733 evolution.short_handed: Only three hands to the jib; the rest are trimming the mainsail and the mizen.
+        733 evolution.started: Man the jib sheet.
+        767 sail.trimmed: Trimmed the sheets of the mizen, the mainsail and the jib; 44° to 49° off the centreline.
+    [head  90.0 off the wind  90.0 way  4.08 kn]
+>> clear for action   (order.accepted) Order: clear for action.
+       1201 crew.all_hands: All hands! (to clear for action)
+       1201 evolution.started: Clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+       1290 crew.all_hands_up: All hands on deck.
+       1326 evolution.step: The bulkheads are down and the cabin furniture struck below.
+       1362 evolution.step: The galley fire is out.
+       1488 evolution.step: The decks wetted and sanded; the match tubs and the shot garlands filled.
+       1489 evolution.step: The boat towing astern on her painter; the ship is clear.
+       1597 quarters.beat: Quarters: eight gun crews manned, the trimmers 6, the helm 1, the powder 4.
+       1597 quarters.beat: 20 of the guns' hands at the work in hand, to go to their guns as it is done.
+       1597 ship.cleared: Cleared for action and beat to quarters. Quarters: eight gun crews manned, the trimmers 6, the helm 1, the powder 4. Nos. 1 guns: unmanned.
+    [head  90.0 off the wind  90.0 way  4.08 kn]
+>> beat to quarters   (order.rejected) Order not carried out ('beat to quarters'): The hands are at quarters already.
+    [head  90.0 off the wind  90.0 way  4.08 kn]
+>> run out the guns   (guns.run_out) So ordered already: run out as they are loaded. The guns are secured: none is loaded, run out or fired until they are cast loose; say 'cast loose the guns'.
+       2400 guns.run_out: So ordered already: run out as they are loaded. The guns are secured: none is loaded, run out or fired until they are cast loose; say 'cast loose the guns'.
+    [head  90.0 off the wind  90.0 way  4.08 kn]
+>> run out the larboard guns   (order.rejected) Order not carried out ('run out the larboard guns'): There is no such part as the guns in this ship. ('rig out' was understood.)
+    [head  90.0 off the wind  90.0 way  4.08 kn]
+>> fire the larboard guns   (order.rejected) Order not carried out ('fire the larboard guns'): Fire at what? No mark is engaged: say 'engage her to starboard' first.
+    [head  90.0 off the wind  90.0 way  4.08 kn]
+>> fire   (order.rejected) Order not carried out ('fire'): Fire which broadside? No side is engaged: say 'engage her to starboard' first, or 'fire the starboard broadside'.
+    [head  90.0 off the wind  90.0 way  4.08 kn]
+>> secure the guns   (order.accepted) Order: secure the guns.
+       3241 evolution.started: Secure the guns!
+       3384 guns.secured: The guns are secured (0 of them loaded); the hands under the watch bill again.
+    [head  90.0 off the wind  90.0 way  4.08 kn]

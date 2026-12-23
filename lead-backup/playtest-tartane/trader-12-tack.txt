@@ -1,0 +1,124 @@
+>> set plain sail   (order.accepted) Order: set plain sail.
+          0 world.start: Open water. Wind N, 12 knots, a moderate breeze. Heading E (90°).
+          1 evolution.short_handed: Only five hands to the jib; there are no more on deck.
+          1 evolution.started: Clear away the jib; man the halyards.
+          1 evolution.waiting: Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+          1 crew.all_hands: All hands! (to set the mainsail)
+          1 evolution.short_handed: Only two hands to the mainsail; the rest are setting the jib.
+          1 evolution.started: Hands to the mainsail sheet and tack.
+          1 evolution.waiting: Not hands enough on deck to set the mizen; the watch is setting the jib and the mainsail.
+          1 evolution.short_handed: Only four hands to the jib; the mate to the conn, all hands called.
+         90 crew.all_hands_up: All hands on deck.
+        129 sail.set: Set the jib.
+        146 evolution.step: Cast off the gaskets and cleared away the brails of the mainsail.
+        181 sail.set: Set the mainsail.
+        181 evolution.started: Hands aloft to loose the topsail.
+        181 evolution.short_handed: Only one hand to the mizen; the rest are setting the topsail.
+        181 evolution.started: Hands to the mizen sheet and tack.
+        213 ship.lifting: Her sails lifting, the wind 88° on the larboard bow: keep her away, or she will be taken aback.
+        264 evolution.step: Laid aloft and loosed the topsail.
+        431 sail.set: Set the topsail.
+        470 evolution.step: Cast off the gaskets and cleared away the brails of the mizen.
+        506 sail.set: Set the mizen.
+        506 crew.piped_down: Piped down; the starboard watch has the deck.
+    [head  91.7 off the wind  91.7 way  2.04 kn]
+>> trim sails   (sail.trimmed) Braced two yards to the wind, 80° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+        700 sail.trimmed: Braced two yards to the wind, 80° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+        701 evolution.short_handed: Only five hands to the main topsail yard; there are no more on deck.
+        701 evolution.waiting: Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+        701 evolution.waiting: Not hands enough on deck to trim the mainsail; the watch is bracing the main topsail yard.
+        701 evolution.waiting: Not hands enough on deck to trim the mizen; the watch is bracing the main topsail yard.
+        701 evolution.waiting: Not hands enough on deck to trim the jib; the watch is bracing the main topsail yard.
+        739 evolution.short_handed: Only five hands to the main treou yard; there are no more on deck.
+        778 yard.braced: Braced two yards to the wind; 50° from square.
+        778 evolution.short_handed: Only five hands to the mainsail; there are no more on deck.
+        778 evolution.started: Man the mainsail sheet.
+        814 evolution.short_handed: Only five hands to the mizen; there are no more on deck.
+        814 evolution.started: Man the mizen sheet.
+        837 evolution.started: Man the jib sheet.
+        852 sail.trimmed: Trimmed the sheets of the mainsail, the mizen and the jib; 40° to 47° off the centreline.
+    [head  90.0 off the wind  90.0 way  4.18 kn]
+>> steer 68   (helm.order) Helm ordered: steer ENE (68°).
+       1200 helm.order: Helm ordered: steer ENE (68°).
+       1215 ship.lifting: Her sails lifting, the wind 58° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+       1280 helm.steady: Steady on ENE (68°).
+    [head  67.9 off the wind  67.9 way  1.61 kn]
+>> trim sails   (sail.trimmed) Braced two yards to the wind, 59° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+       1500 sail.trimmed: Braced two yards to the wind, 59° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+       1501 evolution.short_handed: Only five hands to the main topsail yard; there are no more on deck.
+       1501 evolution.waiting: Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+       1501 evolution.waiting: Not hands enough on deck to trim the mainsail; the watch is bracing the main topsail yard.
+       1501 evolution.waiting: Not hands enough on deck to trim the mizen; the watch is bracing the main topsail yard.
+       1501 evolution.waiting: Not hands enough on deck to trim the jib; the watch is bracing the main topsail yard.
+       1539 evolution.short_handed: Only five hands to the main treou yard; there are no more on deck.
+       1579 yard.braced: Braced two yards to the wind; 58° to 64° from square.
+       1579 evolution.short_handed: Only five hands to the mainsail; there are no more on deck.
+       1579 evolution.started: Man the mainsail sheet.
+       1615 evolution.short_handed: Only five hands to the mizen; there are no more on deck.
+       1615 evolution.started: Man the mizen sheet.
+       1638 evolution.started: Man the jib sheet.
+       1653 sail.trimmed: Trimmed the sheets of the mainsail, the mizen and the jib; 22° to 29° off the centreline.
+    [head  68.0 off the wind  68.0 way  3.54 kn]
+>> tack ship   (order.accepted) Order: tack ship.
+       1901 crew.all_hands: All hands! (to tack ship)
+       1901 helm.order: Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the mainsail and the mizen to be shifted in stays.
+       1901 evolution.started: All hands about ship.
+       1944 evolution.step: Let go and haul. Draw jib; trim aft the head sheets.
+       1990 crew.all_hands_up: All hands on deck.
+       1997 evolution.step: Shift the mainsail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       2215 helm.steady: Steady on WNW (292°).
+       2313 evolution.step: Shifted the mainsail; it stands to leeward of the mast.
+       2313 evolution.step: Shift the mizen: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       2473 evolution.step: Shifted the mizen; it stands to leeward of the mast.
+       2473 ship.tacked: Tacked; braced up on the starboard tack, heading WNW (292°).
+       2473 crew.piped_down: Piped down; the starboard watch has the deck.
+    [head 292.5 off the wind  67.5 way  3.48 kn]
+>> trim sails   (sail.trimmed) Braced two yards to the wind, 51° on the starboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+       2800 sail.trimmed: Braced two yards to the wind, 51° on the starboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+       2801 evolution.short_handed: Only five hands to the main topsail yard; there are no more on deck.
+       2801 evolution.waiting: Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+       2801 evolution.waiting: Not hands enough on deck to trim the mainsail; the watch is bracing the main topsail yard.
+       2801 evolution.waiting: Not hands enough on deck to trim the mizen; the watch is bracing the main topsail yard.
+       2801 evolution.waiting: Not hands enough on deck to trim the jib; the watch is bracing the main topsail yard.
+       2840 evolution.short_handed: Only five hands to the main treou yard; there are no more on deck.
+       2880 yard.braced: Braced two yards to the wind; 58° to 64° from square.
+       2880 evolution.short_handed: Only five hands to the mainsail; there are no more on deck.
+       2880 evolution.started: Man the mainsail sheet.
+       2916 evolution.short_handed: Only five hands to the mizen; there are no more on deck.
+       2916 evolution.started: Man the mizen sheet.
+       2939 evolution.started: Man the jib sheet.
+       2954 sail.trimmed: Trimmed the sheets of the mainsail, the mizen and the jib; 23° to 26° off the centreline.
+    [head 292.5 off the wind  67.5 way  3.61 kn]
+>> tack ship and leave the lateens   (order.accepted) Order: tack ship and leave the lateens.
+       3201 crew.all_hands: All hands! (to tack ship)
+       3201 helm.order: Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the mainsail and the mizen left on their masts; the bouffette is not set and is let be.
+       3201 evolution.started: All hands about ship.
+       3243 evolution.step: Let go and haul. Draw jib; trim aft the head sheets; draw the lateens on their masts.
+       3290 crew.all_hands_up: All hands on deck.
+       3317 ship.tacked: Tacked; braced up on the larboard tack, heading ENE (68°), the lateens on their masts.
+       3317 crew.piped_down: Piped down; the starboard watch has the deck.
+       3402 helm.steady: Steady on ENE (68°).
+    [head  67.5 off the wind  67.5 way  3.25 kn]
+>> shift the mainsail   (order.accepted) Order: shift the mainsail.
+       4101 crew.all_hands: All hands! (to shift the mainsail)
+       4101 evolution.started: Shift the mainsail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       4190 crew.all_hands_up: All hands on deck.
+       4630 sail.dipped: Shifted the mainsail; it stands to leeward of the mast.
+       4630 crew.piped_down: Piped down; the starboard watch has the deck.
+    [head  67.5 off the wind  67.5 way  3.38 kn]
+>> trim sails   (sail.trimmed) Braced two yards to the wind, 51° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+       4800 sail.trimmed: Braced two yards to the wind, 51° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+       4801 evolution.short_handed: Only five hands to the main topsail yard; there are no more on deck.
+       4801 evolution.waiting: Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+       4801 evolution.waiting: Not hands enough on deck to trim the mainsail; the watch is bracing the main topsail yard.
+       4801 evolution.waiting: Not hands enough on deck to trim the mizen; the watch is bracing the main topsail yard.
+       4801 evolution.waiting: Not hands enough on deck to trim the jib; the watch is bracing the main topsail yard.
+       4840 evolution.short_handed: Only five hands to the main treou yard; there are no more on deck.
+       4880 yard.braced: Braced two yards to the wind; 58° to 64° from square.
+       4880 evolution.short_handed: Only five hands to the mainsail; there are no more on deck.
+       4880 evolution.started: Man the mainsail sheet.
+       4916 evolution.short_handed: Only five hands to the mizen; there are no more on deck.
+       4916 evolution.started: Man the mizen sheet.
+       4939 evolution.started: Man the jib sheet.
+       4954 sail.trimmed: Trimmed the sheets of the mainsail, the mizen and the jib; 23° to 26° off the centreline.
+    [head  67.5 off the wind  67.5 way  3.53 kn]
