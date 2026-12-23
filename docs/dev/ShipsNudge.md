@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 14:00 UTC (carried fault 303's two commits taken as named, staged on `claude/trial-2` 34431751, two readers; one thing asked of a man left in no ship; the play reader's width, the full stop, the comma and the colon, goes into the one mending commit under rule 1, with its test over the vocabulary). Nudge number: 469.
+Latest note: 2026-12-23, 14:22 UTC (the code reader's second must on your tip, "cease firing and tack ship", and its tried cure at 71dc439c on `claude/trial-6`; a grant by name is taken back by a told "do not" or "belay that"; "belay my last"; the whole content of the one commit listed; the harbour's wait 4185f080 has two readers and no must). Nudge number: 470.
