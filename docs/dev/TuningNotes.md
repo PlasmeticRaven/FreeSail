@@ -50149,21 +50149,23 @@ words not to part them.
 - **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
 - **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
 
-**What the captain told an officer is leave for what he told and no more (carried fault 296, 23 December; `world.reports.told_covers`): no pin known to move.** The captain's words were searched for the order's: "do not set the royals" held "set the royals", "she'll steer easier" held "steer E", and "the weather bowlines" held "eat". They are read in clauses now, whole word for whole word, or by the grammar as the same order with the same course and figures; what forbids strikes the rest of its sentence to a "but"; "I shall tack ship" is his own till he says "you" or "we"; and his newest word on a thing is the one that stands. No word lapses by time.
+**What the captain told an officer is leave for what he told and no more (carried faults 296 and 298, 23 December; `world/leave.py`): no pinned day moved.** The captain's words were searched for the order's at every asking: "do not set the royals" held "set the royals", "she'll steer easier" held "steer E", and "the weather bowlines" held "eat". They are read once now, as he speaks, for the game's own orders; what they give leave for or end is kept with the station (`AgentState.leaves`) and said in the log there and then ("The officer of the watch may set the royals, by the captain's word."; "The captain's word to set the royals is taken back."), and what the officer may do is asked of that. The module's head has its four rules. Nothing lapses by time.
 
-Counted over the kept playtests of this repository, by `told_covers` of each side on the words told an officer before each of his orders (41 saves, 892 such words, 2,199 orders):
+**Read more widely than the rules' words:** a course by its name ends another course, and yards braced another way end the bracing before, though neither is a pair of the vocabulary's `undoes`.
+
+Counted over the kept playtests of this repository, each game with her own ship, by the words told an officer before each of his orders (41 saves, 892 such words, 2,199 orders):
 
 | | orders |
 |---|---|
 | covered before | 337 |
-| covered before and after | 249 |
-| covered before and not after | 88 |
-| covered after and not before | 56 |
+| covered before and after | 211 |
+| covered before and not after | 126 |
+| covered after and not before | 162 |
 
-(As first built, in 40697cec: 248, 89 and 36. The six points of the lead's nudge 463 lose none of the 248.) The 88 are the most an officer could be refused by it and not the number who would be: a save does not say which of them had the deck or a general leave. Those that held the order's own words name another course ("steer NE by E ½ E", of `steer NE`), or are the captain's own doing ("I'll go below to rest"). The 56 are lists parted by commas or an "and", and orders said with their time or in other words of the same meaning, "steer west by south for now", "please trim" ("clew up the foresail and the topgallants"). The narrower rule tried first, that a clause begin with the order, kept 106 and lost 231, among them "have the hands clew up the topgallants and courses" and "we tack ship now".
+Of the 126, 52 are a person's own needs and moves (`eat`, `go below`), which want no leave; 41 are `sound the well`, out of "all is quiet and well"; 13 name another course ("steer NE by E ½ E", of `steer NE`); and 20 are read one by one: another order, words that name no order of the ship's ("the reefs"), a course the captain had since changed, or sails named with no verb ("Make more sail if you please, Mr Pearce, topmast staysails and topgallants"), four orders, which an officer who reads the words would hold himself bidden to. The 162 are orders in other words of the same meaning ("steer west by south for now", of `steer W by S`), parts of what was told (`set the main gaff topsail`, of "set the gaff topsail") and lists.
 
-**What is taken back, held or said since** (nudge 463): "belay that" and "as you were" end the newest word before them that holds an order. A later word ends an earlier of the same thing: her course by its name, by points or by the wind; heaving to and filling away; a sail or a yard by the same name. A helmsman's word of the moment ("check her") ends nothing, nor what follows an "if": in the kept wardroom test "check her and drop astern ... Keep SSW" had ended "steer SSW". The words "keep SSW" and "hold E" are not read as courses by the grammar, and end nothing.
+**Every order against itself.** The 1,980 phrases of the vocabulary's orders of the ship, told and forbidden in their own words: 1,976 read, none wrong (`tests/test_knowledge.py`, a quarter in the fast tier). A sweep of 6,508 orders the grammar reads, one for each verb, object and modifiers, 13 ways told and 11 taken back: taken back and still leave, none; told and refused, six, `steer` with no course said and five of `belay` with a list after it.
 
-**The grammar is asked only of a clause that begins with an order's words**, with what a captain asks by taken off ("please", "Mr Pearce", "you may"). Of 23,691 clauses of the kept games 1,572 are read by it and 3,948 pass the sieve; the 18 it missed differ by a hyphen or a mark alone, which it now reads past. Over the longest kept game's 133 words told, an order never told took 1.96 s to refuse at 40697cec and takes 0.63 s.
+**What it costs.** A word of the captain's takes some 12 ms to read, once. Over the longest kept game's 133 words told, an order never told took 1.96 s to refuse at 40697cec, at every asking.
 
 **The first ship's own case of carried fault 294:** on 80755670 her officer's leaving wrote a checkpoint that could not be read with no consort in the game, his harness holding a hull too; da224d45 mended that as well.

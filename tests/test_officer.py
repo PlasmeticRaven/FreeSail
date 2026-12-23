@@ -220,8 +220,8 @@ def test_you_have_the_deck_gives_it_and_i_have_the_deck_takes_it_and_no_more():
     refused = lines(world, "agent.refused")
     assert refused == [
         "The officer of the watch has not the deck: the captain gives it with 'you have the "
-        "deck'. Until then the officer of the watch gives the ship only what the captain has told "
-        "him to; ask for either with 'ask the captain ...'. 'set the royals' not carried out."
+        "deck', or this alone with 'you may set the royals'; ask him with 'ask the captain ...'. "
+        "'set the royals' not carried out."
     ]
     assert h.agent.words() == "stationed; the deck the captain's"
     # the reading before the deck
@@ -948,8 +948,7 @@ def test_hand_over_gives_the_deck_back_with_the_note_and_the_officer_stays():
     world.submit("I have the deck")
     assert tools_call(world, "hand_over", note="x") == (
         "The officer of the watch has not the deck: the captain gives it with 'you have the "
-        "deck'. Until then the officer of the watch gives the ship only what the captain has told "
-        "him to; ask for either with 'ask the captain ...'."
+        "deck'; ask him with 'ask the captain ...'."
     )
     # a watcher cannot hand over what it has not
     h2 = Harness(
@@ -2404,13 +2403,14 @@ def test_what_moved_out_of_the_consent_brief_is_in_the_briefs_of_the_stations():
         ),
         (
             "what the general authority keeps back, and how long a grant lasts",
-            ("keeps back", "a new destination", "general authority", "has force only"),
+            ("keeps back", "a new destination", "general authority", "with the deck or without"),
             {
                 "officer": (
                     f"his general authority to work the ship ('you may work the ship'), which "
                     f"keeps back {GENERAL_KEPT_BACK_WORDS}.",
                     "What he has allowed stands until he takes it back or the officer leaves "
-                    "the station, and has force only while the officer has the deck.",
+                    "the station: a named thing with the deck or without, his general authority "
+                    "only while the officer has the deck.",
                 )
             },
         ),
@@ -3550,11 +3550,15 @@ def test_a_named_grant_means_what_it_says_and_several_of_one_order_stand_togethe
         "The officer of the watch may not let go the small bower: the captain's word allows "
         "let go the best bower, and this is another anchor."
     )
-    # it stands through the deck going to and fro, and has force only with the deck
+    # it stands through the deck going to and fro, in force with the deck and without (old: only
+    # with it, and the officer told "you may" off watch was refused; the lead's nudge 468)
     world.submit("I have the deck")
     assert len(h.agent.grants) == 3
-    assert "(in force when he has the deck)" in world.submit("the officer of the watch").text
-    assert tools_call(world, "submit_order", text="shape a course for Falmouth").startswith(
+    assert "in force when he has the deck" not in world.submit("the officer of the watch").text
+    assert not tools_call(world, "submit_order", text="shape a course for Falmouth").startswith(
+        "The officer of the watch has not the deck"
+    )
+    assert tools_call(world, "submit_order", text="let go the small bower").startswith(
         "The officer of the watch has not the deck"
     )
     world.submit("you have the deck")
