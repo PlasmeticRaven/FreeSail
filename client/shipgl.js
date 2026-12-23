@@ -156,6 +156,10 @@
   var ORBIT_FOV = (40 * Math.PI) / 180, ORBIT_ZOOM = [0.15, 4];
   var ORBIT_LOW_M = 0.5, ORBIT_ABOVE = 0.25, ORBIT_STEEPEST = (85 * Math.PI) / 180;
   var ORBIT_NEAR_M = 0.05, ORBIT_NEAR_PART = 0.5;
+  // the view from her deck (a pilot): the naked eye's height of view, the glass's two powers (what a
+  // sea officer's telescope gave: judgement, a source is owed), the distance at which a stroke has
+  // the stylesheet's width (a pixel is a rope there), and the near plane by eye and by glass
+  var DECK_FOV = (45 * Math.PI) / 180, GLASS_POWERS = [8, 20], DECK_LINES_M = 20, DECK_NEAR_M = [0.3, 2];
   // the orbit's sea: the waves' slopes spread as the wind's speed (m/s), Cox and Munk's fit for a
   // clean sea (their mean square slope, 0.003 + 0.00512 U), which spreads the sun's glitter; and
   // the sun's half-width in the sky (radians), its disc's edge softened a quarter either way
@@ -1448,7 +1452,7 @@
     "uniform vec4 uNdc; uniform vec2 uDepth; uniform float uLayer; uniform vec2 uPx; uniform float uPxRatio;",
     "uniform float uPxPerM;",
     "uniform vec2 uTurn; uniform vec3 uAt; uniform float uEye; uniform float uCurve;",
-    "uniform vec3 uUp; uniform vec3 uFrom; uniform float uOrbit; uniform vec2 uClip;",
+    "uniform vec3 uUp; uniform vec3 uFrom; uniform float uOrbit; uniform vec2 uClip; uniform float uInside;",
     "vec3 heelP(vec3 p, float up) { float c = up > 0.5 ? 1.0 : uHeel.x; float s = up > 0.5 ? 0.0 : uHeel.y;",
     "  return vec3(p.x, p.y * c + p.z * s, -p.y * s + p.z * c); }",
     "vec3 turned(vec3 q) { return vec3(q.x * uTurn.x - q.y * uTurn.y, q.x * uTurn.y + q.y * uTurn.x, q.z); }",
@@ -1460,6 +1464,8 @@
     "    : (d - uDepth.x) / (uDepth.y - uDepth.x) * 2.0 - 1.0 - layer * uLayer;",
     "  return vec4(dot(q, uRight) * uNdc.x + uNdc.y * w, -dot(q, uUp) * uNdc.z + uNdc.w * w, z * w, w); }",
     "float culled(vec3 o, float up, vec3 q) { if (dot(o, o) == 0.0) return 0.0;",
+    // from her own deck her sides are seen from within, and none of her faces is let go
+    "  if (uInside > 0.5) return 0.0;",
     "  vec3 v = uOrbit > 0.5 ? normalize(-uEye * uToShip - q) : uToViewer;",
     "  return dot(normalize(turned(heelP(o, up > 1.5 ? 1.0 : 0.0))), v) <= 1e-9 ? 1.0 : 0.0; }",
   ].join("\n");
@@ -1507,7 +1513,12 @@
   // stroke was (step 3), its corners laid on the canvas after the eye's division
   var SEG_IN = "in vec2 aEnd; in vec3 aA; in vec3 aB; in float aWidth; in vec4 aCol; in vec3 aOut; in vec2 aUp; in float aSea; in float aLayer; in float aNum; in vec3 aDash;";
   var SEG_BODY = [
-    "  vec4 a = place(aA, aUp.x, aLayer); vec4 b = place(aB, aUp.y, aLayer);",
+    // in the orbit and from her deck a segment that passes behind the eye is cut at the near plane
+    "  vec3 cA = aA; vec3 cB = aB; if (uOrbit > 0.5) { float n = uClip.x * 1.01;",
+    "    float da = dot(world(aA, aUp.x) - uFrom, uToShip) + uEye, db = dot(world(aB, aUp.y) - uFrom, uToShip) + uEye;",
+    "    if (da < n && db > n) cA = mix(aA, aB, (n - da) / (db - da));",
+    "    else if (db < n && da > n) cB = mix(aB, aA, (n - db) / (da - db)); }",
+    "  vec4 a = place(cA, aUp.x, aLayer); vec4 b = place(cB, aUp.y, aLayer);",
     "  vec2 sa = a.xy / a.w; vec2 sb = b.xy / b.w;",
     "  vec2 dir = (sb - sa) * uPx; float len = length(dir);",
     "  dir = len > 1e-6 ? dir / len : vec2(1.0, 0.0); vec2 nrm = vec2(-dir.y, dir.x);",
@@ -1515,7 +1526,7 @@
     "  float half_w = 0.5 * aWidth * uPxRatio / (uEye > 0.0 ? at.w : 1.0);",
     "  vec2 off = nrm * aEnd.y * half_w + dir * (atB ? half_w : -half_w);",
     "  gl_Position = vec4((s + off / uPx) * at.w, at.z, at.w);",
-    "  vec3 q = world(atB ? aB : aA, up); vW = q; vH = q.z; vZ = dot(q, uToShip); vSea = aSea;",
+    "  vec3 q = world(atB ? cB : cA, up); vW = q; vH = q.z; vZ = dot(q, uToShip); vSea = aSea;",
     "  vCol = aCol; vCull = culled(aOut, up, q - uFrom); vNum = aNum + uNumShift;",
     "  vAlong = aDash.z * uPxPerM + (atB ? len + half_w : -half_w); vDash = aDash.xy * uPxRatio;",
   ].join("\n");
@@ -1542,11 +1553,13 @@
     COMMON,
     VARYINGS,
     "out float vAcross; out vec3 vSide; out vec3 vFront; flat out float vRad;",
+    "uniform float uThick;",
     "vec2 onCanvas(vec3 w) { vec3 q = w - uFrom; float d = dot(q, uToShip); float k = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
     "  return vec2(dot(q, uRight) * uNdc.x + uNdc.y * k, -dot(q, uUp) * uNdc.z + uNdc.w * k) / k * uPx; }",
     "void main() {",
     "  vHow = " + SOLID.toFixed(1) + ";",
-    SEG_BODY,
+    // from her deck a spar near the eye is as thick as it is, and never thinner than its stroke
+    SEG_BODY.replace("  vec2 off = nrm", "  if (uThick > 0.5) half_w = max(half_w, aRad * uNdc.x * uPx.x / at.w);\n  vec2 off = nrm"),
     "  vCull = 0.0;",
     "  vec3 wa = world(aA, aUp.x); vec3 wb = world(aB, aUp.y); vec3 d = wb - wa; float dl = length(d);",
     "  d = dl > 1e-6 ? d / dl : vec3(0.0, 0.0, 1.0); vec3 mid = 0.5 * (wa + wb);",
@@ -2483,7 +2496,7 @@
     var flashAt = [].concat.apply([], flashes.filter(function (f) { return !f.glowOnly; }).slice(0, MAX_FLASHES).map(function (f) { return [f.at[0], f.at[1], f.at[2], f.strength]; }));
     if (o) {
       // the orbit's lens: a metre across the view at the eye's distance from her middle
-      var fy = 1 / Math.tan(ORBIT_FOV / 2), fx = (fy * H) / W;
+      var fy = 1 / Math.tan(o.fov / 2), fx = (fy * H) / W;
       ndc = [fx / o.dist, 0, fy / o.dist, 0];
       right = o.R;
       toShip = o.F;
@@ -2501,6 +2514,8 @@
       gl.uniform3fv(gl.getUniformLocation(prog, "uUp"), up);
       gl.uniform3fv(gl.getUniformLocation(prog, "uFrom"), from);
       gl.uniform1f(gl.getUniformLocation(prog, "uOrbit"), o ? 1 : 0);
+      gl.uniform1f(gl.getUniformLocation(prog, "uInside"), o && o.deck && !ship ? 1 : 0);
+      gl.uniform1f(gl.getUniformLocation(prog, "uThick"), o && o.deck ? 1 : 0);
       gl.uniform2f(gl.getUniformLocation(prog, "uClip"), o ? o.clip[0] : 0, o ? o.clip[1] : 1);
       gl.uniform3fv(gl.getUniformLocation(prog, "uEyeW"), o ? o.eye : [0, 0, 0]);
       if (ship) {
@@ -2580,7 +2595,7 @@
       gl.uniform3fv(gl.getUniformLocation(os, "uF"), o.F);
       gl.uniform3fv(gl.getUniformLocation(os, "uR"), o.R);
       gl.uniform3fv(gl.getUniformLocation(os, "uU"), o.U);
-      gl.uniform2f(gl.getUniformLocation(os, "uTan"), (Math.tan(ORBIT_FOV / 2) * W) / H, Math.tan(ORBIT_FOV / 2));
+      gl.uniform2f(gl.getUniformLocation(os, "uTan"), (Math.tan(o.fov / 2) * W) / H, Math.tan(o.fov / 2));
       gl.uniform3fv(gl.getUniformLocation(os, "uSea"), view.sea.colour);
       gl.uniform3fv(gl.getUniformLocation(os, "uSky"), view.sea.sky);
       gl.uniform1f(gl.getUniformLocation(os, "uHazeM"), view.haze ? view.haze.metres : 1e9);
@@ -2598,7 +2613,7 @@
       if (wv) {
         gl.uniform4fv(gl.getUniformLocation(os, "uWave"), wv.w);
         gl.uniform1fv(gl.getUniformLocation(os, "uWavePh"), wv.ph);
-        gl.uniform1f(gl.getUniformLocation(os, "uPxAng"), (2 * Math.tan(ORBIT_FOV / 2)) / H);
+        gl.uniform1f(gl.getUniformLocation(os, "uPxAng"), (2 * Math.tan(o.fov / 2)) / H);
         gl.uniform1f(gl.getUniformLocation(os, "uWaveHigh"), wv.high);
         gl.uniform1f(gl.getUniformLocation(os, "uFoam"), smooth(WHITECAP_MS, WHITECAP_FULL_MS, view.wind));
         gl.uniform2f(gl.getUniformLocation(os, "uClipS"), o.clip[0], o.clip[1]);
@@ -3572,7 +3587,24 @@
       nearest = Math.min(nearest, dot([q[0] - eye[0], q[1] - eye[1], q[2] - eye[2]], F));
     });
     var near = Math.max(ORBIT_NEAR_M, ORBIT_NEAR_PART * nearest);
-    return { at: at, dist: dist, tilt: tilt, zoom: zoom, eye: eye, F: F, R: R, U: U, clip: [near, dist + Math.max(radius, reach) + 10] };
+    return { at: at, dist: dist, tilt: tilt, zoom: zoom, eye: eye, F: F, R: R, U: U, fov: ORBIT_FOV, clip: [near, dist + Math.max(radius, reach) + 10] };
+  }
+
+  /** The camera of the view from her deck (a pilot), in `orbitOf`'s shape: the eye at `o.at` in her
+   *  own axes, carried by her heel and her heave; looking `o.turn` clockwise from her bow and
+   *  `o.rise` above the level, the horizon held level as an eye holds it; `o.glass` 0 the naked
+   *  eye, 1 and 2 the glass's two powers. */
+  function deckOf(o, heel, heave, reach) {
+    var eye = heeled(o.at, Math.cos(heel || 0), Math.sin(heel || 0), 0);
+    eye = [eye[0], eye[1], eye[2] + (heave || 0)];
+    var turn = o.turn || 0, rise = Math.min(1.4, Math.max(-1.4, o.rise || 0));
+    var power = o.glass ? GLASS_POWERS[o.glass - 1] : 1, dist = DECK_LINES_M * power;
+    var F = [Math.cos(turn) * Math.cos(rise), Math.sin(turn) * Math.cos(rise), Math.sin(rise)];
+    var R = [-Math.sin(turn), Math.cos(turn), 0];
+    var U = [F[1] * R[2] - F[2] * R[1], F[2] * R[0] - F[0] * R[2], F[0] * R[1] - F[1] * R[0]];
+    if (U[2] < 0) U = scale3(U, -1);
+    var at = [eye[0] + dist * F[0], eye[1] + dist * F[1], eye[2] + dist * F[2]];
+    return { at: at, dist: dist, eye: eye, F: F, R: R, U: U, deck: true, power: power, fov: 2 * Math.atan(Math.tan(DECK_FOV / 2) / power), clip: [DECK_NEAR_M[o.glass ? 1 : 0], Math.max(reach, 100) + 100] };
   }
 
   // -- drawing -------------------------------------------------------------------------------
@@ -3708,7 +3740,7 @@
       v.span = [Math.min(v.span[0], d - p[3] - 1), Math.max(v.span[1], d + p[3] + 1)];
       reach = Math.max(reach, Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + p[3]);
     });
-    var orbit = opts.orbit ? orbitOf(skeleton, facing, heel, opts.orbit, reach) : null;
+    var orbit = opts.deck && !opts.mode ? deckOf(opts.deck, heel, opts.heave, reach) : opts.orbit ? orbitOf(skeleton, facing, heel, opts.orbit, reach) : null;
     // the scene's eye in the fixed view (step 6, the pilot's): in perspective from `opts.eye`
     // metres beyond her middle, nothing nearer it drawn
     v.eye = opts.eye && !orbit && !opts.mode ? opts.eye : 0;
@@ -3897,6 +3929,9 @@
     stateAt: stateAt,
     spanOf: spanOf,
     orbitOf: orbitOf,
+    deckOf: deckOf,
+    GLASS_POWERS: GLASS_POWERS,
+    DECK_FOV: DECK_FOV,
     ORBIT_FOV: ORBIT_FOV,
     ruledTriangles: ruledTriangles,
     nightShow: nightShow,
