@@ -1146,6 +1146,7 @@ def test_a_session_at_the_directors_station_is_judged_by_the_directors_own_tools
     "station, added, named",
     [
         ("watcher", "mcp__freesail__world_order", "world_order"),
+        ("watcher", "mcp__freesail__truth", "truth"),
         ("director", "mcp__freesail__run_shell", "run_shell"),
     ],
 )

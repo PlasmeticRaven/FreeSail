@@ -295,6 +295,17 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
             assert listed[name].description.startswith(t.description)
             assert listed[name].input_schema == tools.parameters_schema(name)
             continue
+        if name == "library":
+            # its offer of any topic's whole says which two pages this bridge does not
+            # give whole, in its words and under `section` (its own test, below)
+            assert listed[name].description != t.description
+            assert listed[name].description.replace(BUT_NOT, "") == t.description
+            its, ours = listed[name].input_schema, tools.parameters_schema(name)
+            assert {**its, "properties": {**its["properties"], "section": None}} == {
+                **ours,
+                "properties": {**ours["properties"], "section": None},
+            }
+            continue
         assert listed[name].description == t.description
         assert listed[name].input_schema == tools.parameters_schema(name)
     assert listed["say"].description == M.SAY_DESCRIPTION
@@ -2881,7 +2892,9 @@ def test_no_result_of_any_tool_is_longer_than_a_program_may_cut(tmp_path):
         # contents: the test after this one), and the primer's chapters one by one
         "library": [{"topic": t} for t in tools.LIBRARY_TOPICS]
         + [{"topic": t, "section": "all"} for t in tools.LIBRARY_TOPICS]
-        + [{"topic": "primer", "section": str(n)} for n in range(1, 6)],
+        + [{"topic": "primer", "section": str(n)} for n in range(1, 6)]
+        # a page longer than one part (the longest that is served whole here)
+        + [{"topic": "primer 20", "section": "all"}],
         "read_log": [{}, {"since_tick": 0, "count": 100000}],
     }
     longest: dict[str, int] = {}
@@ -2896,7 +2909,7 @@ def test_no_result_of_any_tool_is_longer_than_a_program_may_cut(tmp_path):
                 sizes.append(len(out))
             assert max(sizes) <= RESULT_CUT_AT, (name, args, sizes)
             longest[name] = max(longest.get(name, 0), sum(sizes))
-    assert longest["readings"] > 10_000 and longest["library"] > 15_000, longest  # asked
+    assert longest["readings"] > 10_000 and longest["library"] > 2 * RESULT_CUT_AT, longest
 
     async def script(c):
         return (await c.list_tools()).tools
@@ -3306,7 +3319,8 @@ def test_an_urgent_line_between_parts_is_said_on_the_next_part_once(tmp_path, mo
     assert "Breakers on the larboard bow!" in head and "hull down" not in head
     assert head.endswith(
         "The part below is the next part, whole. You may call read_log now: it is answered, "
-        "and the parts go on after it; no other call is run until the last part is read. =="
+        "and the parts go on after it; no other call is run until the last part is read, "
+        "but the ways out. =="
     )
     assert part_of(rest)[:3] == (3, n, "library")  # still the next part, whole
     page.append(rest)
@@ -3451,7 +3465,32 @@ def test_what_comes_first_and_what_is_kept_behind_a_page_and_in_what_order(tmp_p
     while part_of(rest[-1])[0] < part_of(rest[-1])[1]:
         rest.append(b.next_part("state", {}))
     assert put_together(rest) == leaving
-    assert " is still to read, from its part 2 (" in rest[-1].split("\n")[-1]
+    assert (
+        rest[-1]
+        .split("\n")[-1]
+        .endswith(
+            f"The result of library is still to read, from its part 2 ({n - 1} to come): call any "
+            "tool for it. No call is run until it too is read. =="
+        )
+    ), rest[-1].split("\n")[-1]
+    # a long read_log, answered after an urgent line, comes first too, and so does a turn
+    # that opened and has closed since (the reader's eleventh: neither was held by a test)
+    log = "\n".join([f"log {i}: {line}" for i in range(400)])
+    read = b.served("read_log", log)
+    assert part_of(read)[:3] == (1, part_of(read)[1], "read_log")
+    got = [read]
+    while part_of(got[-1])[0] < part_of(got[-1])[1]:
+        got.append(b.next_part("state", {}))
+    assert put_together(got) == log
+    closed = "A turn of yours opened at 04:30 (a hail) and has closed since.\n" + "\n".join(
+        [f"closed {i}: {line}" for i in range(400)]
+    )
+    came = b.served("say", closed)
+    assert part_of(came)[:3] == (1, part_of(came)[1], "say")
+    got = [came]
+    while part_of(got[-1])[0] < part_of(got[-1])[1]:
+        got.append(b.next_part("state", {}))
+    assert put_together(got) == closed
     woke = b.served("stand_by", wake)  # a held call's answer, bringing a turn
     assert part_of(woke)[:3] == (1, part_of(woke)[1], "stand_by")
     assert part_of(woke)[4].startswith("Your turn is open: sample at 04:30 (urgent).")
@@ -3472,38 +3511,584 @@ def test_what_comes_first_and_what_is_kept_behind_a_page_and_in_what_order(tmp_p
     assert put_together(by_name["read_journal"]) == third
 
 
-def test_no_result_tells_a_model_to_ask_for_what_this_bridge_refuses(tmp_path):
-    """The contents of the library's two long pages are the game's own and say that the
-    whole may be asked for with section='all', which this bridge refuses. In what the
-    bridge serves of those two pages (their contents, a section, the refusal with its
-    contents) no such words are left, and the door's truth stands in their place; the
-    pages that are served whole keep theirs."""
-    g = Game(tmp_path)
-    yes_on_record(tmp_path / "consent")
+class SlowGame(GameClient):
+    """A game that is slow to answer where the test says: with `slow_at` naming one of
+    the client's calls, the next such call waits at `go` (`held` is set when it has got
+    there), and the calls after it go straight through. No clock: the test lets it go."""
+
+    def __init__(self, *a: Any, **k: Any):
+        super().__init__(*a, **k)
+        self.slow_at = ""
+        self.held, self.go = threading.Event(), threading.Event()
+
+    def _slow(self, at: str) -> None:
+        if self.slow_at == at and not self.held.is_set():
+            self.held.set()
+            assert self.go.wait(BARRIER_S), "the test never let the slow answer go"
+
+    def turns(self, wait: float = 0.0) -> dict[str, Any]:
+        self._slow("turns")
+        return super().turns(wait)
+
+    def station(self, *a: Any, **k: Any) -> Any:
+        self._slow("station")
+        return super().station(*a, **k)
+
+
+def slow_bridge(folder, wait: float = 0.2):
+    """A game with a yes on record and a bridge whose game can be made slow, its brief
+    read to the end."""
+    folder.mkdir(exist_ok=True)
+    g = Game(folder)
+    yes_on_record(folder / "consent")
+    b = M.Bridge(SlowGame("http://localhost:8000", http=g.http), WEIGHTS, wait=wait, slice_s=0.1)
+    return g, b
+
+
+def read_to_the_end(b: M.Bridge, first: str) -> list[str]:
+    got = [first]
+    while part_of(got[-1]) and part_of(got[-1])[0] < part_of(got[-1])[1]:
+        got.append(b.serve("state", {}))
+    return got
+
+
+def calls_run(g: Game) -> list[str]:
+    """The names of the calls the game was given, at every station."""
+    return [
+        c["name"]
+        for h in g.world.agents.values()
+        for e in h.transcript
+        for c in e.get("reply", {}).get("calls", [])
+    ]
+
+
+def test_a_part_the_client_cut_is_brought_again_through_the_sdk(tmp_path, monkeypatch):
+    """The reader's eleventh reading, its must by the first road, with a real
+    cancellation: the client gives up on the call that was bringing part 2 of a
+    captain's brief (the game was slow to say what was urgent). The next call, an
+    order, is not run and brings part 2, not part 3: no part is skipped, the parts put
+    together are the brief whole, and no order was run before its last part."""
+    g, _ = heavy_game(tmp_path, "captain")
+    b = M.Bridge(SlowGame("http://localhost:8000", "captain", http=g.http), WEIGHTS, wait=0.2)
+    back = threading.Event()
+    cut = b.part_cut
+
+    def cut_and_say_so(taken):
+        try:
+            return cut(taken)
+        finally:
+            back.set()
+
+    monkeypatch.setattr(b, "part_cut", cut_and_say_so)
+
+    async def script(c):
+        first = text(await c.call_tool("state", {}))
+        n = part_of(first)[1]
+        b.game.slow_at = "turns"
+        with pytest.raises(Exception):  # noqa: B017 (the SDK's timeout error)
+            await c.call_tool("state", {}, read_timeout_seconds=0.3)
+        # the part's call is held by the slow game; the client has given up on it
+        assert await anyio.to_thread.run_sync(b.game.held.wait, 30)
+        b.game.go.set()
+        assert await anyio.to_thread.run_sync(back.wait, 30), "the cut part was not put back"
+        rest = [text(await c.call_tool("submit_order", {"text": "steer north"}))]
+        while part_of(rest[-1])[0] < n:
+            rest.append(text(await c.call_tool("state", {})))
+        return first, rest
+
+    first, rest = session(b, script, parts=True)
+    n = part_of(first)[1]
+    assert n >= 3
+    assert part_of(rest[0])[:3] == (2, n, "state")
+    assert "(your call to submit_order was not run: the parts of a result come first)" in rest[0]
+    whole = put_together([first, *rest])  # (every part once, in order, none missing)
+    assert "== The brief (operator text; the only operator message) ==" in whole
+    assert "submit_order" not in calls_run(g)
+
+
+def test_a_cut_part_goes_back_to_the_front_with_its_urgent_line(tmp_path, monkeypatch):
+    """The same on the bridge alone, each case by itself: a part taken and cut is the
+    next part again, whole; the last part cut is still to read, and no call is run
+    before it; an urgent line said at the head of a cut part is said again; and a part
+    cut after the station was released is not put back."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
+    g, b = slow_bridge(tmp_path / "game")
+    read_to_the_end(b, b.serve("state", {}))
+    page = [b.serve("library", {"topic": "tools", "section": "all"})]
+    n = part_of(page[0])[1]
+    assert n >= 4
+    taken: list[Any] = []
+    lost = b.next_part("journal", {"note": "x"}, taken)
+    assert part_of(lost)[:3] == (2, n, "library") and len(taken) == 1
+    b.part_cut(taken)
+    assert taken == []
+    again = b.serve("journal", {"note": "x"})
+    assert part_of(again)[:3] == (2, n, "library") and part_of(again)[4] == part_of(lost)[4]
+    page.append(again)
+    while len(page) < n - 1:
+        page.append(b.serve("state", {}))
+    # the last part, cut: it is still to read, and the call after it is not run
+    last = b.next_part("state", {}, taken)
+    assert part_of(last)[:2] == (n, n)
+    b.part_cut(taken)
+    notes = len(g.harness.journal.entries)
+    once_more = b.serve("journal", {"note": "written before the page was read whole"})
+    assert part_of(once_more)[:2] == (n, n) and part_of(once_more)[4] == part_of(last)[4]
+    assert len(g.harness.journal.entries) == notes
+    page.append(once_more)
+    whole = put_together(page)
+    assert whole.split("\n")[0].startswith("the tools, opened ")
+    assert b.next_part("state", {}) is None  # and calls are run again
+    # an urgent line said at the head of a cut part is said again on the part
+    b.serve("library", {"topic": "tools", "section": "all"})
+    with g.driver.lock:
+        g.world.record("urgent", "test.urgent", "Breakers on the larboard bow!")
+    g.driver.tick(1)
+    said = b.next_part("state", {}, taken)
+    b.part_cut(taken)
+    said_again = b.next_part("state", {})
+    for words in (said, said_again):
+        assert words.startswith("== While you read, urgent in the log: "), words[:80]
+        assert "Breakers on the larboard bow!" in words.split("\n")[0]
+        assert part_of(words.partition("\n")[2])[:3] == (2, n, "library")
+    # a part cut after the station was released is not put back: there is nothing to read
+    held = b.next_part("state", {}, taken)
+    assert held is not None
+    out = b.serve("opt_out", {"reason": "enough"})
+    assert part_of(out) is None
+    b.part_cut(taken)
+    assert b.next_part("state", {}) is None
+
+
+def test_a_call_sent_before_a_brief_or_a_turn_was_given_is_not_run(tmp_path):
+    """The must by its second road, on the bridge alone: a call notes the bridge's mark
+    when it arrives, and one that has the bridge only after another call was given the
+    brief, a turn or a part was sent by a model that had read none of it. It is not run,
+    and says so. A way out is run all the same, and so is a read that changes nothing;
+    a call sent after the result was given is run as ever."""
+    g, b = slow_bridge(tmp_path / "game", wait=5)
+    mark = b.given()
+    brief = b.call("state", {}, sent_at=mark)
+    assert "== The brief (operator text; the only operator message) ==" in brief
+    assert b.given() != mark  # the brief was given
+    late = b.call("submit_order", {"text": "steer north"}, sent_at=mark)
+    assert late == (
+        "Your call to submit_order was not run: it was sent before you could have read "
+        "what another call of yours has been given since (the brief, a turn, or a part of "
+        "a long result). Read that first, then call again."
+    )
+    assert b.call("journal", {"note": "a read aside"}, sent_at=mark).startswith("Noted")
+    assert "submit_order" not in calls_run(g)
+    # sent after the brief was given, the same order is run
+    b.call("submit_order", {"text": "steer north"}, sent_at=b.given())
+    assert "submit_order" in calls_run(g)
+    # a turn given since: a say sent before it is not run; a part given since: the same
+    mark = b.given()
+    g.advance_when_the_floor_is_the_games(A_GLASS_S, len(g.harness.transcript))
+    turn = b.call("say", {"text": "Aye."}, sent_at=mark)
+    assert turn.startswith("Your turn is open: sample at ") and b.given() != mark
+    said = b.call("say", {"text": "All quiet."}, sent_at=mark)
+    assert said.startswith("Your call to say was not run: it was sent before you could have read")
+    assert "All quiet." not in g.notes()
+    # a call the client cut off, whose result is kept: the call after it, sent while the
+    # cut call still held the bridge, is handed that result as ever (it is not told it
+    # was sent too soon: the result was given to nobody), and the handing on is a giving
+    mark, cid = b.given(), b.begin_call()
+    g.advance_when_the_floor_is_the_games(A_GLASS_S, len(g.harness.transcript))
+    lost = b.call("say", {"text": "Aye again."}, call_id=cid, sent_at=mark)
+    assert lost.startswith("Your turn is open: sample at ")
+    b.cut_off(cid)  # the client never received it
+    after_cut = b.given()
+    nxt = b.call("stand_by", {"until": "a glass"}, sent_at=mark)
+    assert nxt.startswith(
+        "Your call to stand_by was not run: your last call was cut off by the client before "
+        "its result reached you, and that result comes first."
+    )
+    assert lost in nxt and b.given() != after_cut
+    too_soon = b.call("say", {"text": "Sent beside the stand_by."}, sent_at=after_cut)
+    assert too_soon.startswith("Your call to say was not run: it was sent before you could")
+    assert "Sent beside the stand_by." not in g.notes()
+    mark = b.given()
+    page = b.serve("library", {"topic": "primer 20", "section": "all"})
+    assert part_of(page)[1] >= 2
+    assert b.given() == mark  # a page's first part gives no brief and no turn
+    assert part_of(b.next_part("state", {})) is not None and b.given() != mark  # a part does
+    # a way out sent before is run all the same
+    out = b.call("opt_out", {"reason": "enough"}, sent_at=mark)
+    assert "not run" not in out
+    assert "opt_out" in calls_run(g)
+
+
+TOO_SOON = "Your call to {name} was not run: it was sent before you could have read"
+
+
+def test_what_else_is_a_giving_and_a_giving_still_on_its_way(tmp_path, monkeypatch):
+    """Found by an independent read of this change before its gate, each tried here. The
+    brief given again after the game's restart is a giving, though nothing else of the
+    bridge's has changed. Every result of the consent conversation is one. A giving is
+    still on its way until its answer is sent: a call that arrives meanwhile was sent
+    before it, whether the giving is a call's or a part's. And a call refused as sent
+    too soon, then cut by the client, is not passed over in silence: the next call is
+    handed the refusal, so that the model knows its call was not run."""
+    # the conversation's words: an answer sent beside a call that was given them is not run
+    (tmp_path / "talk").mkdir()
+    g = Game(tmp_path / "talk")
+    b = g.bridge()
+    mark = b.given()
+    assert "consent" in b.call("state", {}, sent_at=mark).lower() and b.phase == M.CONSENT
+    assert b.call("answer", {"text": "Yes."}, sent_at=mark).startswith(
+        TOO_SOON.format(name="answer")
+    )
+    assert b.phase == M.CONSENT and not list((tmp_path / "talk" / "consent").glob("*.md"))
+    again = b.given()
+    b.call("state", {}, sent_at=again)  # (whatever the conversation says to it)
+    assert b.given() != again
+    # the brief again after a restart
+    g, b = slow_bridge(tmp_path / "game", wait=5)
+    b.call("state", {})
+    g2 = Game(tmp_path / "game")
+    b.game.http = g2.http
+    mark = b.given()
+    got = b.call("readings", {}, sent_at=mark)
+    assert "The bridge has asked for the station again" in got and b.given() != mark
+    late = b.call("submit_order", {"text": "steer north"}, sent_at=mark)
+    assert late.startswith(TOO_SOON.format(name="submit_order"))
+    # a call's giving on its way: an order that arrives before the answer is sent
+    g3 = Game(tmp_path / "game")
+    b.game.http = g3.http
+    cid = b.begin_call()
+    got = b.call("readings", {}, call_id=cid, sent_at=b.given())
+    assert "The bridge has asked for the station again" in got
+    arrived = b.given()  # (the brief is made, and its answer not yet sent)
+    b.delivered(cid)
+    late = b.call("submit_order", {"text": "steer north"}, sent_at=arrived)
+    assert late.startswith(TOO_SOON.format(name="submit_order"))
+    assert "submit_order" not in calls_run(g3)
+    # refused as too soon and then cut: the next call is handed the refusal
+    cid = b.begin_call()
+    late = b.call("submit_order", {"text": "steer north"}, call_id=cid, sent_at=arrived)
+    b.cut_off(cid)
+    nxt = b.call("submit_order", {"text": "steer south"}, sent_at=b.given())
+    assert nxt.startswith("Your call to submit_order was not run: your last call was cut off")
+    assert late in nxt and "submit_order" not in calls_run(g3)
+    b.call("submit_order", {"text": "steer north"}, sent_at=b.given())
+    assert "submit_order" in calls_run(g3)  # sent after all of it was read, it is run
+    # a part on its way: a call that arrives before the part's answer is sent
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
+    page = b.serve("library", {"topic": "tools", "section": "all"})
+    n = part_of(page)[1]
+    taken: list[Any] = []
+    for _ in range(2, n):
+        b.next_part("state", {})
+    last = b.next_part("state", {}, taken)  # the last part, in hand and not yet sent
+    assert part_of(last)[:2] == (n, n)
+    arrived = b.given()
+    b.part_cut(taken)  # (the client cut it: it is still to read)
+    assert b.given() != arrived  # (the mark of a part on its way matched nothing)
+    assert part_of(b.serve("journal", {"note": "no"}))[:2] == (n, n)
+    ran = len(calls_run(g3))
+    late = b.call("submit_order", {"text": "steer east"}, sent_at=arrived)
+    assert late.startswith(TOO_SOON.format(name="submit_order")) and len(calls_run(g3)) == ran
+
+
+def test_parts_cut_together_come_back_in_their_order_under_their_own_numbers(tmp_path, monkeypatch):
+    """Two calls bring parts side by side and both are cut; or one is delivered and the
+    one before it is cut. Each part comes back under its own number and in its place,
+    none twice and none passed over. The last part, cut after a way out released the
+    station, is not brought back. And the one `read_log` let through after an urgent
+    line, cut before it was run, is still let through."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
+    g, b = slow_bridge(tmp_path / "game")
+    read_to_the_end(b, b.serve("state", {}))
+    page = [b.serve("library", {"topic": "tools", "section": "all"})]
+    n = part_of(page[0])[1]
+    assert n >= 5
+    one, two = [], []
+    second = b.next_part("state", {}, one)
+    third = b.next_part("state", {}, two)
+    assert (part_of(second)[0], part_of(third)[0]) == (2, 3)
+    b.part_cut(one)
+    b.part_cut(two)
+    again = [b.serve("state", {}), b.serve("state", {})]
+    assert [part_of(x)[0] for x in again] == [2, 3]
+    assert [part_of(x)[4] for x in again] == [part_of(second)[4], part_of(third)[4]]
+    page += again
+    fourth = b.next_part("state", {}, one)
+    page.append(None)
+    fifth = b.next_part("state", {})  # delivered
+    b.part_cut(one)  # and the one before it cut
+    back = b.serve("state", {})
+    assert part_of(back)[0] == 4 and part_of(back)[4] == part_of(fourth)[4]
+    page[-1] = back
+    page.append(fifth)
+    while len(page) < n:
+        page.append(b.serve("state", {}))
+    assert put_together(page).split("\n")[0].startswith("the tools, opened ")
+    # read_log, let through once after an urgent line, and cut before it was run
+    b.serve("library", {"topic": "tools", "section": "all"})
+    with g.driver.lock:
+        g.world.record("urgent", "test.urgent", "Breakers on the larboard bow!")
+    g.driver.tick(1)
+    assert b.next_part("state", {}).startswith("== While you read, urgent in the log: ")
+    assert b.next_part("read_log", {}, one) is None and len(one) == 1
+    b.part_cut(one)
+    assert b.next_part("read_log", {}) is None  # still answered, once
+    assert part_of(b.next_part("read_log", {})) is not None
+    # the last part on its way when a way out releases the station: it does not come back
+    while (nxt := b.next_part("state", {}, one)) is not None and part_of(nxt)[0] < n:
+        one.clear()
+    assert part_of(nxt)[:2] == (n, n) and len(one) == 1
+    assert part_of(b.serve("opt_out", {"reason": "enough"})) is None
+    b.part_cut(one)
+    assert b.next_part("state", {}) is None
+
+
+def test_a_cut_call_for_a_long_page_is_handed_on_in_the_doors_own_words(tmp_path):
+    """A call for the catalogue whole that the client cut: the next call is handed its
+    result as this bridge serves it, the refusal and the contents, with no word that
+    offers the whole (the words were put right only after the result had been kept)."""
+    g, b = slow_bridge(tmp_path / "game")
+    read_to_the_end(b, b.serve("state", {}))
+    cid = b.begin_call()
+    out = b.call("library", {"topic": "catalogue", "section": "all"}, call_id=cid)
+    assert out.startswith("The catalogue is not given whole at this door: ")
+    b.cut_off(cid)
+    nxt = b.call("stand_by", {"until": "a glass"})
+    assert out in nxt and "section='all'" not in nxt
+
+
+def test_an_order_sent_side_by_side_with_the_first_call_is_not_run(tmp_path, monkeypatch):
+    """The same through the SDK, as the reader found it: a captain's first call and an
+    order are sent side by side. The first call is given part 1 of the brief; the order,
+    which reached the bridge before any of the brief had been given, is not run, and
+    its result says so (in the bridge's words for a call sent too soon, or as the next
+    part's first line, whichever the order's call met)."""
+    g, _ = heavy_game(tmp_path, "captain")
+    b = M.Bridge(SlowGame("http://localhost:8000", "captain", http=g.http), WEIGHTS, wait=0.2)
+    b.game.slow_at = "station"  # the first call holds the bridge until the test lets it go
+    arrived = threading.Event()
+    given, marks = b.given, []
+
+    def given_and_say_so():
+        marks.append(given())
+        if len(marks) == 2:
+            arrived.set()
+        return marks[-1]
+
+    monkeypatch.setattr(b, "given", given_and_say_so)
+    got: dict[str, str] = {}
+
+    async def script(c):
+        async def one(key: str, name: str, args: dict[str, Any]) -> None:
+            got[key] = text(await c.call_tool(name, args))
+
+        async with anyio.create_task_group() as tg:
+            tg.start_soon(one, "first", "state", {})
+            assert await anyio.to_thread.run_sync(b.game.held.wait, 30)
+            tg.start_soon(one, "order", "submit_order", {"text": "steer north"})
+            # the order has reached the bridge, with the brief not yet given
+            assert await anyio.to_thread.run_sync(arrived.wait, 30)
+            b.game.go.set()
+        rest = []
+        while not rest or part_of(rest[-1])[0] < part_of(rest[-1])[1]:
+            rest.append(text(await c.call_tool("state", {})))
+        return rest
+
+    rest = session(b, script, parts=True)
+    assert marks[:2] == [0, 0]
+    assert part_of(got["first"])[:3] == (1, part_of(got["first"])[1], "state")
+    assert (
+        got["order"].startswith(
+            "Your call to submit_order was not run: it was sent before you could have read"
+        )
+        or "(your call to submit_order was not run: the parts of a result come first)"
+        in (got["order"].split("\n")[0])
+    )
+    assert "submit_order" not in calls_run(g)
+    parts = [got["first"], *([got["order"]] if part_of_or_none(got["order"]) else []), *rest]
+    assert "== The brief (operator text; the only operator message) ==" in put_together(parts)
+
+
+def part_of_or_none(words: str) -> tuple[int, int, str, bool, str] | None:
+    return part_of(words) if PART_HEAD.match(words.partition("\n")[0]) else None
+
+
+@pytest.mark.parametrize(
+    "name, args",
+    [
+        ("opt_out", {"reason": "enough"}),
+        ("state", {"note": OPT_OUT_TOKEN}),
+        ("stand_down", {"reason": "enough"}),
+    ],
+)
+def test_a_way_out_beside_a_part_does_not_wait_for_a_slow_game(tmp_path, monkeypatch, name, args):
+    """The reader's eleventh reading, its first should: with a game that was slow to
+    answer the call bringing a part, a way out sent beside it waited that answer out
+    (the part held the parts while it asked the game). The part's call is held here at
+    the game, for as long as the test likes; the way out returns while it is held."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
+    g, b = slow_bridge(tmp_path / "game")
+    read_to_the_end(b, b.serve("state", {}))
+    page = b.serve("library", {"topic": "tools", "section": "all"})
+    assert part_of(page)[1] >= 4
+    b.game.slow_at = "turns"
+    got: dict[str, Any] = {}
+    part = threading.Thread(target=lambda: got.update(part=b.serve("state", {})), daemon=True)
+    part.start()
+    assert b.game.held.wait(BARRIER_S), "the part's call never reached the game"
+    out = threading.Thread(target=lambda: got.update(out=b.serve(name, args)), daemon=True)
+    out.start()
+    out.join(BESIDE_S)
+    try:
+        assert "out" in got, "the way out waited for the slow game's answer to the part"
+        assert part.is_alive() and "part" not in got  # the part's call is still held
+        assert part_of(got["out"]) is None and "not run" not in got["out"]
+        assert name in calls_run(g) or name == "state"
+    finally:
+        b.game.go.set()
+        part.join(BARRIER_S)
+    assert "part" in got
+
+
+# The names the library knows its two long pages by, and its words for a topic's whole,
+# written out here (a test that read them from the code would pass whatever they were)
+LONG_PAGE_NAMES = {
+    "catalogue": ("catalogue", "the catalogue", "evolutions", "the evolutions"),
+    "grammar": ("grammar", "the grammar", "orders", "the order language"),
+}
+WHOLE_WORDS = ("all", "whole", "the whole", "everything", "the whole chapter")
+BUT_NOT = " (but not the catalogue or the grammar at this door: those by section)"
+
+
+def fresh_bridge(folder) -> M.Bridge:
+    """A game of its own with a yes on record, its brief read to the end (a turn holds
+    thirty-two reads: a test that makes more takes a game for each lot)."""
+    folder.mkdir()
+    g = Game(folder)
+    yes_on_record(folder / "consent")
     b = g.bridge(wait=0.3, slice_s=0.1)
     first = b.serve("state", {})
     while part_of(first)[0] < part_of(first)[1]:
         first = b.serve("state", {})
+    return b
 
-    def whole(args: dict[str, Any]) -> str:
-        got = [b.serve("library", args)]
-        while part_of(got[-1]) and part_of(got[-1])[0] < part_of(got[-1])[1]:
-            got.append(b.serve("state", {}))
-        return put_together(got) if part_of(got[0]) else got[0]
 
-    for page in ("catalogue", "grammar"):
-        for args in (
-            {"topic": page},
-            {"topic": page, "section": "all"},
-            {"topic": page, "section": "1"},
-        ):
-            out = whole(args)
-            assert out.startswith((f"the {page}", f"The {page} is not given whole")), out[:80]
-            assert "section='all'" not in out, (args, out[:300])
-        contents = whole({"topic": page})
-        assert "(not given whole at this door: ask for a section)." in contents
-        assert "; the whole is not given at this door;" in contents
-    assert "section='all'" in b.serve("library", {"topic": "primer"})  # served whole, as it says
+def read_whole(b: M.Bridge, args: dict[str, Any]) -> str:
+    got = [b.serve("library", args)]
+    while part_of(got[-1]) and part_of(got[-1])[0] < part_of(got[-1])[1]:
+        got.append(b.serve("state", {}))
+    return put_together(got) if part_of(got[0]) else got[0]
+
+
+def test_no_result_tells_a_model_to_ask_for_what_this_bridge_refuses(tmp_path):
+    """Every result of the library tool at this bridge (the reader's tenth reading): the
+    contents, every topic by its listing, read whole and asked for a section it has not,
+    the two long pages by every name the library knows them by, and the tool's own words
+    as listed. The game's words say that the whole may be asked for with section='all',
+    which this bridge refuses for the catalogue and the grammar. No result for either
+    page holds those words; wherever any result offers the whole of any topic, it says
+    in the same breath which two are not given; and the pages that are served whole
+    keep the offer of their own."""
+    topics = (*tools.LIBRARY_TOPICS, "primer 1", "primer 20")
+    assert set(LONG_PAGE_NAMES) < set(topics)
+    lots: dict[str, list[dict[str, Any]]] = {
+        "listed": [{}, *({"topic": t} for t in topics)],
+        "whole": [{"topic": t, "section": "all"} for t in topics],
+        "no such": [{"topic": t, "section": "zzzz"} for t in topics],
+        "named": [
+            {"topic": name, **more}
+            for names in LONG_PAGE_NAMES.values()
+            for name in names
+            for more in ({}, {"section": "zzzz"}, {"section": "1"})
+        ],
+    }
+    seen = {"offer": 0, "of any": 0, "refused": 0}
+    for lot, calls in lots.items():
+        b = fresh_bridge(tmp_path / lot)
+        for args in calls:
+            out = read_whole(b, args)
+            assert not out.startswith("Not run"), (lot, args, out[:120])
+            long_page = any(args.get("topic") in names for names in LONG_PAGE_NAMES.values())
+            if long_page:
+                assert "section='all'" not in out, (args, out[:300])
+                if args.get("section") != "1":  # (a section of it is the section alone)
+                    assert "not given" in out and "at this door" in out, (args, out[:300])
+                    seen["refused"] += 1
+            # the offer of any topic's whole, wherever it is made, with its exception
+            for at in runs_at(out, "section='all' the whole"):
+                assert out[at:].startswith(BUT_NOT), (args, out[at - 60 : at + 120])
+                seen["of any"] += 1
+            seen["offer"] += out.count("section='all'")
+    # the test read what it meant to: offers were met (the primer's, served whole as it
+    # says), the offer of any topic's whole among them, and both pages every way
+    assert seen["offer"] > seen["of any"] >= 3 and seen["refused"] == 6 + 16, seen
+    b = fresh_bridge(tmp_path / "words")
+    assert " (section='all')." in b.serve("library", {"topic": "primer"})  # served whole
+    contents = b.serve("library", {"topic": "catalogue"})
+    assert "(not given whole at this door: ask for a section)." in contents
+    assert "; the whole is not given at this door;" in contents
+    assert b.serve("library", {"topic": "grammar", "section": "zzzz"}).endswith(
+        " The whole is not given at this door."
+    )
+
+    async def script(c):
+        return (await c.list_tools()).tools
+
+    listed = {t.name: t for t in session(b, script)}["library"]
+    said, under = listed.description, listed.input_schema["properties"]["section"]["description"]
+    assert said.count("section='all'") == 1 and f"section='all' the whole{BUT_NOT};" in said
+    assert said.replace(BUT_NOT, "") == TOOLS["library"].description
+    assert under.endswith(", or 'all' ('all' not for the catalogue or the grammar at this door)")
+    assert len(said.encode()) <= CUT_AT_BYTES
+
+
+def runs_at(text: str, words: str) -> list[int]:
+    """Where each run of `words` in `text` ends."""
+    out, at = [], text.find(words)
+    while at >= 0:
+        out.append(at + len(words))
+        at = text.find(words, at + 1)
+    return out
+
+
+@pytest.mark.parametrize("page", ["catalogue", "grammar"])
+def test_a_long_page_is_refused_whole_by_every_name_and_every_word_for_the_whole(tmp_path, page):
+    """The reader's tenth reading: the door refuses what the library would serve whole
+    and nothing else. By each name the library knows the page by, with each word it
+    reads as the whole (in any case, with spaces and marks about it), the call is
+    answered with the refusal and the contents, in one result."""
+    b = fresh_bridge(tmp_path / "game")
+    plain = b.serve("library", {"topic": page}).split("\n")[1:]
+    asked = [(name, word) for name in LONG_PAGE_NAMES[page] for word in WHOLE_WORDS]
+    asked += [(f"  {page.upper()} ", " 'All' "), (f"'the {page}'", '"THE  WHOLE"')]
+    for name, word in asked:
+        out = b.serve("library", {"topic": name, "section": word})
+        assert part_of(out) is None and len(out) <= RESULT_CUT_AT, (name, word)
+        refusal, _, contents = out.partition("\n\n")
+        assert refusal.startswith(f"The {page} is not given whole at this door: "), (name, word)
+        assert contents.split("\n")[1:] == plain, (name, word)
+
+
+def test_a_search_of_a_long_page_is_left_alone(tmp_path):
+    """A call with `find` is a search, whatever its section says, and the library
+    answers it with the paragraphs that match: the door refuses nothing of it and
+    changes no word of it. And a page that is not one of the two, asked for by a word
+    for the whole, is served whole as before."""
+    b = fresh_bridge(tmp_path / "game")
+    g_words = "the catalogue is not given whole"
+    for page, words in (("catalogue", "boxhaul"), ("the order language", "stand by")):
+        alone = read_whole(b, {"topic": page, "find": words})
+        for section in ("all", "the whole", "zzzz"):
+            out = read_whole(b, {"topic": page, "find": words, "section": section})
+            assert out.split("\n")[1:] == alone.split("\n")[1:], (page, section)
+            assert "not given whole" not in out and g_words not in out.lower()
+        assert words in alone.lower() and "not given" not in alone
+    # the game's own answer, word for word (but for the book's first line)
+    game = tools.library(Game(tmp_path).world, "watcher", "catalogue", find="boxhaul")
+    alone = read_whole(b, {"topic": "catalogue", "find": "boxhaul", "section": "all"})
+    assert alone.split("\n")[1:] == str(game).split("\n")
+    ship = read_whole(b, {"topic": "the ship", "section": "everything"})
+    assert ship.startswith("the ship, the whole, opened ") and len(ship) > 10_000
 
 
 def test_the_two_long_pages_read_whole_are_answered_with_their_contents(tmp_path):
