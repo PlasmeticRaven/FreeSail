@@ -3030,3 +3030,8 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - FOR THE OWNER (tell): come aboard safe within a mile; hove-to ships drew a mile apart in <30 min then boat refused; nobody visiting another ship says "go ashore" from her; 'you may work the ship' (general authority) only with the deck, leave by name stands off watch.
 - efb13d6a second reader: given to the chart's reader (cloud, free) as VERDICT-8, trig_01Fgg2fpQZRpE8yv9Qr7MB9x stamped 14:43, stage trial-3 46c802d3. ac31 no longer owed it.
 - Ships session's message ~14:39: the one commit built not named; wide run going; S4 + two small things follow.
+
+== 14:44 UTC 23 Dec ==
+- VERDICT-9b (view reader, 98768c68) on step 0's tests aabbd977: PASS, no must, no should, one may (a few cells whose middle alone is under the tide in the rivers' filling). Plants: trunk / ninth reading / now: first half of _covers gone 7, 2, 11; whole gone 11, 4, 12; second half gone 5, 2, 2; the reader's own (finer ground one cell off) 0, not tried, 4; nothing planted 53 pass. Marks' test fails on the trunk's chart at 6.2, 6.3, 7.8 m, passes on the shipped one. NOT YET RECORDED on the trunk: record with af7a's verdict (step 0's tools) when it comes.
+- aabbd977's push check 51352495034: still QUEUED at 14:43 (three linux shards waiting for runners). Step 0's whole run waits on: af7a no must + stage at 21aa347e (wtCh0b is at aabbd977; report commit alone above).
+- Fired 14:43: chart session (St Malo must), chart's reader (efb13d6a VERDICT-8).
