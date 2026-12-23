@@ -73,6 +73,10 @@ days were sailed again, old beside new: see "What moves in the days".
 - **7-1095 and b,** the fifteen marks stand from afar, and no land is seen from afar where a harbour has none.
 - **7-1096 and b,** the road holds three brasses at both of Bellin's soundings and where the lugger struck; the two marks stand
   on their own hills.
+- **7-1108,** the rule in its place in the build: the made region of 7-1088 built under the switch, and without it. The marks'
+  ground, given to the fine grid alone, stands from afar; so does a hill of a neighbour's patch over the edge; the river, the most of
+  no coarse cell over the land, runs at its depth; and off the patches no cell changes. (Its fixture's record of the neighbour's tile
+  carries its corner and its harbour now, as the manifest's do. No test that stood is changed.)
 - *Changed:* 7-1017 read each sheet's sounding in every coarse cell too. On a harbour's patch, where a region has the rule,
   those cells are 7-1094's; it reads every fine cell as before, and its plants are found.
 
@@ -181,6 +185,8 @@ Each in a scratch copy; nothing planted, every truth passes.
 | the coarse tiles as they were | 7-1095, eleven marks |
 | the far heights as they were, with their records in the manifest | 7-1095 and b |
 | the two marks as they were | 7-1096b, both |
+| *in the build itself:* the rivers cut before the rule; level 2 never given the harbours; a neighbour's patch not handed over (the tools' reader's three, which nothing found before) | 7-1108 |
+| the harbours handed over without the marks' ground; the cells taken not marked as written; the rule kept where a region has no switch; the switch not recorded | 7-1108 |
 
 *What they do not find:* a coarse tile whose distances to the shore alone are old, its ground being right; the build's own check of
 each tile against its record finds that.
@@ -228,6 +234,20 @@ of Brest as the page is given them from three kilometres. On the chart before th
 - **Older, and as before:** in ten coarse cells a river is cut where the fine grid has no such depth (the Cattewater, the Laira, off Sutton
   Pool, the Dart and one by St Mawes), seen from afar alone; and a 74 at Carrick Road's anchorage swings toward the St Mawes bank and lay
   aground 2.9 hours at a spring's low water.
+
+## What the tools' reader found (no must, one should, five mays)
+
+- *The should:* no test held the rule's place in the build. 7-1108 does, above.
+- **A tie takes neither side's height.** Where 18 of a coarse cell's 36 fine cells are land and 18 water, the median is the mean of the two
+  middle heights, which is neither; about 920 cells tie so between land and water at the datum. It is kept: at a shore of one to one
+  a height between the two is as true as either. The rule's own words are to say so, in the next commit that moves the build's
+  fingerprint, for they stand in the tool.
+- **Two small rocks in one coarse cell are counted together.** Left: of the nineteen kept today none is such a pair, and a cell that two
+  rocks fill by a quarter between them is as foul as if one did.
+- **3,239 coarse cells at the patches' edges are read by neither 7-1017 nor 7-1094:** they lie part on a patch. Left, and said: none
+  lies under a sheet's patch today.
+- **The two marks' own lines say "by the land model" and do not name it.** To be named in the same commit as the first.
+- **St Michael's Mount's mark lies 67 m from its top,** at 37.7 m of its 41.9. Left: it is on its own hill.
 
 ## On the trunk again
 
