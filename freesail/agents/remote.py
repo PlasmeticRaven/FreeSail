@@ -616,7 +616,9 @@ class Desk:
 
     def _default_save(self, world: Any, reason: str) -> str:
         from freesail.core import replay as replay_mod
+        from freesail.world.hulls import world_of
 
+        world = world_of(world)  # the game, whichever ship the station left: its name and all
         path = self.saves_dir / f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         written = str(replay_mod.save_to_file(world, path))
@@ -1083,7 +1085,9 @@ class Desk:
     def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
         def save(world: Any, reason: str) -> str:
             from freesail.core import replay as replay_mod
+            from freesail.world.hulls import world_of
 
+            world = world_of(world)  # the game, whichever ship the station left
             path = self.saves_dir / f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
             path.parent.mkdir(parents=True, exist_ok=True)
             written = str(replay_mod.save_to_file(world, path))

@@ -371,3 +371,40 @@ def test_a_boat_refused_beyond_the_pull_leaves_no_hull_made_for_nothing():
     assert e.kind == "order.rejected" and "beyond a boat's pull" in e.text, e.text
     assert far.crew is None and far.id not in w.hulls
     assert w.people.find("the master").aboard and not w.dealings.boat.away
+
+
+def test_the_save_written_when_a_model_leaves_a_consort_opens_in_a_new_process(tmp_path):
+    """Carried fault 294, from the owner's squadron game (23 December): the game writes a save when
+    a model leaves its station, handed the ship the station was in. Aboard a consort that was a
+    hull, the checkpoint's root a hull and the file named by her seed, and none of them opened. The
+    save is the game's whichever ship is asked for, and a process just started takes it up from its
+    checkpoint; so is any other of a hull, by the one road every save passes."""
+    import subprocess
+    import sys
+    import threading
+
+    from freesail.agents.remote import Desk
+    from freesail.core import replay
+
+    w, _b, hull = _brig_alongside()
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path / "saves")
+    desk.mark(w)
+    h = _seat(hull, lambda last, turns: Reply())
+    w.run(30)
+    h.stand_down("the test")
+    (left,) = (tmp_path / "saves").glob("*.json")
+    assert left.name == f"freesail-seed{w.seed}-tick{w.clock.tick}.json"
+    handed = replay.save_to_file(hull, tmp_path / "handed.json")
+    code = (
+        "import sys; from freesail.core.replay import load_report\n"
+        "for p in sys.argv[1:]:\n"
+        "    w, r = load_report(p); print(type(w).__name__, r.how, w.clock.tick, len(w.hulls))"
+    )
+    read = subprocess.run(
+        [sys.executable, "-c", code, str(left), str(handed)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    line = f"World checkpoint {w.clock.tick} {len(w.hulls)}"
+    assert read.stdout.splitlines() == [line, line], (read.stdout, read.stderr[-600:])
