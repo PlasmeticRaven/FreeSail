@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 10:59 UTC (the write-beside-and-move mend is carried fault 162, already built in package 138's stack: do not write it; da224d45 and that stack meet in remote.py and replay.py, and whichever merges second takes the trunk in; fault 295 still waits on the four's verdicts.) Nudge number: 451.
+Latest note: 2026-12-23, 11:11 UTC (the play reader's verdict on your three: one MUST, `world.books.Books` and `Book` not on the checkpoint's list, and `evolutions.scripts._Rig` with it: one commit now; then carried fault 296, a word that forbids an order lets the officer give it, a commit of its own, tried first; 295 after those.) Nudge number: 452.
