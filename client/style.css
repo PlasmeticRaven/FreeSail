@@ -281,6 +281,7 @@ main {
 .ship-view .sail.reefed { stroke-width: 1.2px; }
 
 .ship-view .line { stroke: var(--rope); stroke-width: 0.6px; opacity: 0.28; vector-effect: non-scaling-stroke; }
+.ship-view .line.stay { stroke-width: 1.3px; opacity: 0.9; }
 .ship-view .line.busy { stroke: var(--rope-busy); stroke-width: 1.4px; opacity: 1; }
 .ship-view .line.parted { stroke-dasharray: 2 2; opacity: 0.6; }
 
