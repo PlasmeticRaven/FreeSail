@@ -1586,6 +1586,17 @@ NO_DESKTOP_CONFIG = NO_SETTINGS_FILE.with_name("claude_desktop_config.json")
 # not there, so that no test opens the library's files in the person's configuration
 LIBRARYS_FOLDER = "ANTHROPIC_CONFIG_DIR"
 NO_LIBRARYS_FOLDER = NO_SETTINGS_FILE.with_name("the library's folder")
+# The names under which a person's machine may hold a key or a token that the API door,
+# or its client library built bare, would take: the door's own list of its keys' names
+# (`freesail.agents.api.OTHER_DOORS_KEY_ENV`; a test holds the two lists together) and
+# the library's name for a token. The suite is run under none of them.
+MACHINES_KEYS = (
+    "FREESAIL_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "FREESAIL_OPENROUTER_KEY",
+    "OPENROUTER_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+)
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -1600,6 +1611,9 @@ def pytest_configure(config: pytest.Config) -> None:
     os.environ[MACHINES_SETTINGS] = str(NO_SETTINGS_FILE)
     os.environ[DESKTOP_CONFIG] = str(NO_DESKTOP_CONFIG)
     os.environ[LIBRARYS_FOLDER] = str(NO_LIBRARYS_FOLDER)
+    # and no key or token of the person's own: a test that wants one sets one of its own
+    for name in MACHINES_KEYS:
+        os.environ.pop(name, None)
     config.stash[_LEFT_OUT] = 0
     # The units go to the workers in the order this file gives them (dearest first, under
     # `-n`): xdist's own reordering, by the number of tests in a unit, is turned off.

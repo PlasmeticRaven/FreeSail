@@ -585,6 +585,16 @@ DESKTOP_NAMED_AT_COLLECTION = os.environ.get("FREESAIL_DESKTOP_CONFIG")
 # (the variable by which the API door's client library is told its folder of profiles)
 LIBRARYS_FOLDER = "ANTHROPIC_CONFIG_DIR"
 LIBRARYS_FOLDER_AT_COLLECTION = os.environ.get(LIBRARYS_FOLDER)
+# The names under which a machine may hold a key or a token (written out here: the API
+# door's own list of its keys' names, and the client library's name for a token)
+MACHINES_KEYS = (
+    "FREESAIL_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "FREESAIL_OPENROUTER_KEY",
+    "OPENROUTER_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+)
+KEYS_AT_COLLECTION = sorted(name for name in MACHINES_KEYS if name in os.environ)
 
 
 def test_no_test_runs_under_a_settings_file_of_the_machines():
@@ -627,6 +637,21 @@ def test_no_test_runs_under_a_settings_file_of_the_machines():
     folder = os.environ.get(LIBRARYS_FOLDER)
     assert folder and folder == LIBRARYS_FOLDER_AT_COLLECTION
     assert Path(folder).parent == path.parent and not Path(folder).exists()
+    # and under no key or token of the machine's own, from collection on: the API door,
+    # or its client library built bare, would take one
+    assert KEYS_AT_COLLECTION == [] and not [n for n in MACHINES_KEYS if n in os.environ]
+
+
+def test_the_keys_the_suite_puts_aside_are_every_name_the_api_door_reads():
+    """The shared fixtures' list of the names is written out there; it holds every name
+    the API door reads a key from, so that a name added to the door's list and not put
+    aside by the suite fails here."""
+    import conftest
+
+    from freesail.agents import api
+
+    assert set(api.OTHER_DOORS_KEY_ENV) <= set(conftest.MACHINES_KEYS)
+    assert set(conftest.MACHINES_KEYS) == set(MACHINES_KEYS)
 
 
 def test_the_clients_own_file_is_the_platforms_whatever_the_variable_names(tmp_path):
@@ -687,6 +712,8 @@ def inner_environment(profile: Path) -> dict[str, str]:
         "FREESAIL_SETTINGS": str(profile),
         "FREESAIL_DESKTOP_CONFIG": str(desktop),
         LIBRARYS_FOLDER: str(profile.with_name("the machine's own profiles")),
+        # (made-up values, of no key's shape: the machine holds something under each)
+        **{name: "the machine's own, not a key" for name in MACHINES_KEYS},
     }
     return {**env, **theirs}
 
@@ -708,7 +735,13 @@ def test_the_inner_runs_environment_holds_nothing_of_this_runs_own(tmp_path, mon
     env = inner_environment(tmp_path / "settings.yaml")
     assert not [k for k in env if k.startswith("PYTEST_")]
     ours = sorted(k for k in env if k.startswith("FREESAIL_"))
-    assert ours == ["FREESAIL_DESKTOP_CONFIG", "FREESAIL_SETTINGS"]
+    assert ours == [
+        "FREESAIL_API_KEY",
+        "FREESAIL_DESKTOP_CONFIG",
+        "FREESAIL_OPENROUTER_KEY",
+        "FREESAIL_SETTINGS",
+    ]
+    assert all(env[name] == "the machine's own, not a key" for name in MACHINES_KEYS)
     assert env["FREESAIL_DESKTOP_CONFIG"] == str(tmp_path / "claude_desktop_config.json")
     assert env[LIBRARYS_FOLDER] == str(tmp_path / "the machine's own profiles")
     assert env["FREESAIL_SETTINGS"] == str(tmp_path / "settings.yaml")
