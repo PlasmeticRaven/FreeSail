@@ -1293,3 +1293,15 @@ One commit, on 28991482 (the lead set it on b2eab9f7; the desktop client's varia
 **Changed copies: four planted, two caught, and I say which are not.** Caught: a call that does not wait for earlier arrivals to have their try; a number given up that still holds the line. **Not caught:** calls that wait being given the bridge as their threads come to it, and a later arrival taking a free bridge past those waiting. In every case I could make, the gate alone puts the calls in order before they wait, and the lock wakes them in that order on this machine; the line behind the gate is there because a lock promises no order, and no test of mine can make it matter.
 
 **The whole fast tier, a second time, stopped by me.** Started alone at b2eab9f7, it had run 46 cases in 56 minutes, its dearest first, and would have been stopped at two hours again; I stopped it to give the gates their cores. Nothing failed among the 46. **It counts as not run, and I do not expect to be able to run it in this session.**
+
+## 52. The reader's twelfth reading, its two shoulds and its first may (the lead's note of 23 December 2026, 11:51 UTC)
+
+One commit on section 51's. `freesail/agents/mcp_server.py`, `tests/test_mcp_server.py`, a sentence of `docs/agents/Harness.md`. Not the shared core, not the tests' shared file.
+
+**S1. A refused call that was then cut was handed on headed "it was run".** The next call read "The result of your call to submit_order, cut off after 0 seconds; it was run" above the refusal's own "was not run". The head now leaves those words out wherever the kept result itself opens "Your call to <that tool> was not run": the refusal as sent too soon, and also the older results that say the same (the brief first, a turn first), which were headed wrongly in the same way. **Served words changed:** that head, in those cases.
+
+**S2. A test for each of the two mends that had none.** A call that fails with an error is no longer counted as on its way: `test_a_call_that_fails_is_no_longer_counted_as_on_its_way`, through the SDK, the step after the call made to fail once. **The reader inferred that without the line every later order is refused for the rest of the session: I tried it, and it is so:** with the line out, the order sent after the brief had been read again was refused as sent too soon. The unlisted call booked as cut has its test in 28991482 (section 50's addendum).
+
+**The may: "a read that changes nothing".** The calls let through when sent too soon are the tools the bridge answers aside, which are the reads and also `journal` and `shelve`, which write a note and put a book back. The code's words and the manual's now say so: "the calls that act on nothing (a read, a note for the journal, a book put back)". The other may (a client that gives up on a call and does not say so) is older and is left.
+
+**Changed copies: two planted, two caught** (a failed call left on its way; the head still saying "it was run").

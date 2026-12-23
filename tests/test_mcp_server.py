@@ -3664,7 +3664,7 @@ def test_a_call_sent_before_a_brief_or_a_turn_was_given_is_not_run(tmp_path):
     """The must by its second road, on the bridge alone: a call notes the bridge's mark
     when it arrives, and one that has the bridge only after another call was given the
     brief, a turn or a part was sent by a model that had read none of it. It is not run,
-    and says so. A way out is run all the same, and so is a read that changes nothing;
+    and says so. A way out is run all the same, and so is a call that acts on nothing;
     a call sent after the result was given is run as ever."""
     g, b = slow_bridge(tmp_path / "game", wait=5)
     mark = b.given()
@@ -3771,6 +3771,8 @@ def test_what_else_is_a_giving_and_a_giving_still_on_its_way(tmp_path, monkeypat
     nxt = b.call("submit_order", {"text": "steer south"}, sent_at=b.given())
     assert nxt.startswith("Your call to submit_order was not run: your last call was cut off")
     assert late in nxt and "submit_order" not in calls_run(g3)
+    assert "== The result of your call to submit_order, cut off after 0 seconds ==" in nxt
+    assert "it was run" not in nxt  # (the order was not: its own words say so)
     b.call("submit_order", {"text": "steer north"}, sent_at=b.given())
     assert "submit_order" in calls_run(g3)  # sent after all of it was read, it is run
     # a part on its way: a call that arrives before the part's answer is sent
@@ -3935,6 +3937,41 @@ def test_calls_that_wait_for_the_bridge_are_given_it_in_the_order_they_arrived(
         if c["name"] == "submit_order"
     ]
     assert orders == ["steer north", "steer south", "steer east"], (orders, got)
+
+
+def test_a_call_that_fails_is_no_longer_counted_as_on_its_way(tmp_path, monkeypatch):
+    """A call that gave the model something and then failed with an error before its
+    answer was made (here the pictures' step after the call, which the test makes
+    fail once) is no longer on its way: were it left so, the bridge's mark would match
+    nothing for the rest of the session and every later order would be refused as sent
+    too soon. Through the SDK: the first call fails after the brief was given; the
+    brief is asked for again and read; an order sent after that is run."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.2, slice_s=0.1)
+    with_pictures, failed = M._with_pictures, []
+
+    def fail_once(bridge, run):
+        out = with_pictures(bridge, run)
+        if not failed:
+            failed.append(out)
+            raise RuntimeError("the test's own failure, after the call was run")
+        return out
+
+    monkeypatch.setattr(M, "_with_pictures", fail_once)
+
+    async def script(c):
+        try:
+            first = text(await c.call_tool("state", {}))
+        except Exception as e:  # noqa: BLE001 (however the SDK tells of a tool's error)
+            first = str(e)
+        again = text(await c.call_tool("state", {}))
+        order = text(await c.call_tool("submit_order", {"text": "steer north"}))
+        return first, again, order
+
+    first, again, order = session(b, script)
+    assert len(failed) == 1 and "== The brief" in failed[0] and "== The brief" not in first
+    assert "not run" not in order and "submit_order" in given_to_the_game(g), (again[:200], order)
 
 
 def test_a_cut_call_to_a_tool_the_bridge_does_not_list_is_kept_for_the_next_call(

@@ -421,6 +421,7 @@ GATE_WAIT_S = 5.0
 # brief, a turn or a part: the model sent it having read none of that, and it is not run
 # (the door's reader, on 1ec4149a: an order sent side by side with the first call was run
 # on a brief of which the model had read nothing)
+NOT_RUN_WORDS = "Your call to {name} was not run"  # how every such result opens
 SENT_BEFORE_WORDS = (
     "Your call to {name} was not run: it was sent before you could have read what "
     "another call of yours has been given since (the brief, a turn, or a part of a long "
@@ -1000,8 +1001,9 @@ class Bridge:
     def _sent_before(self, name: str, args: dict[str, Any], sent_at: int | None) -> str | None:
         """The words for a call that has the bridge now and was sent before something
         was given (`given`), or None where it is to be run: nothing was given since, or
-        it is a way out (never held back), or a read that changes nothing whenever it
-        is made (the tools answered aside, and the brief asked for again)."""
+        it is a way out (never held back), or one of the calls that act on nothing whenever
+        they are made (the tools answered aside: the reads, a note for the journal and a
+        book put back; and the brief asked for again)."""
         from freesail.agents.remote import ASIDE_TOOLS
 
         if sent_at is None or sent_at == self._gave or self._is_way_out(name, args):
@@ -2138,9 +2140,12 @@ def _lost_first(name: str, lost: list[tuple[str, str, bool, float]]) -> str:
         "you still want to."
     ]
     for tool, text, _, after in lost:
+        # (a result that says its own call was not run is not headed "it was run": the
+        # door's reader, on 47dc0cea, of a call refused as sent too soon and then cut)
+        ran = "" if text.startswith(NOT_RUN_WORDS.format(name=tool)) else "; it was run"
         parts.append(
-            f"== The result of your call to {tool}, cut off after {_seconds_words(after)}; it "
-            f"was run ==\n{text}"
+            f"== The result of your call to {tool}, cut off after {_seconds_words(after)}{ran} "
+            f"==\n{text}"
         )
     return "\n\n".join(parts)
 
