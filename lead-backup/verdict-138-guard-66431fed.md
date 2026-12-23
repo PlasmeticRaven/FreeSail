@@ -205,3 +205,64 @@ Python 3.11.18, Linux, slow tests in.
 ## Not checked
 
 Your eight files and the cloud's run; Windows; a real browser; the player's seat coming home; a prize truly taken (I called the game's own function for the station's move); a leaving in a game whose ship the replay has not (1aac5c5b's own ground). No command-line agent program was started.
+
+# The third commit on top, ccf102e9: the guard's part
+
+FAIL (one MUST, in play and older than this commit; the guard's own part is sound)
+
+Read and run on the lead's stage 2ac7a325.
+
+## MUST
+
+**M2. A model still aboard when its ship goes can leave for good and be seated again.** OBSERVED, through the browser game's own door, for a brig that foundered and for the launch hoisted in on the clock, each let go in a whole second.
+
+The model held the watch aboard her. When she was let go the game did not release it, so the door still held its station. It then sent `opt_out` with `final`. The game answered "left the game: Enough, for good". Asked for our own ship's watch next, the game seated the same model at once, without a question.
+
+`keep_leavings` copies the leavings there are at the moment she goes. One made after that is written on a station no ship of the game has, and nothing keeps it. The same holds for a model stood down aboard her that withdraws for good after she is gone: it is told "you are not seated again in this game", and only its stand-down is kept.
+
+| | in play | by the checkpoint | by both replays |
+|---|---|---|---|
+| left before she went | barred | barred | barred |
+| left after she went | **seated** | **seated** | barred |
+
+Older than this commit (INFERRED), but it is the fault the commit says it mends. Least mend: where a leaving is written (`_release`, `_left_after_release`) and the station's ship is no longer among the game's, keep it on the game there too, by the same list.
+
+## 1. The leavings kept, and "once" (OBSERVED)
+
+- **Done with in a whole second** (a brig foundering, the launch hoisted in), the model gone before: kept in play, by the checkpoint and by both replays. One who left by its own word is asked again; a stranger is not touched.
+- **Lost in the second that breaks and put back:** her leavings are on her stations again and off the game's list. A leaving kept there from before stays. Nothing of the save is off the guard's list, and the save loads the same by both roads.
+- **A launch manned again:** she has the same id and name, and begins with no leavings. Hoisted in a second time, after a third model left her, the list holds three, each once.
+- A leaving is told apart by who left, when and how, never by a ship's name, so it cannot land on another ship of the same name (reading).
+
+## 2. The guard while no second breaks, and what `_put_back` restores
+
+Unchanged (reading). `given_back` runs only when a second has broken, after the ships are back, and touches the kept list alone. S3 and the player's seat stand as they were.
+
+## 3. The record-only line
+
+- **When its second breaks:** struck from the log and the inputs with the rest, the digest as before (OBSERVED, with such a line written in the broken second).
+- **Who sees it:** no station's sample or `read_log` (OBSERVED by the builder's test, which I ran). The browser's and the console's play logs leave out every line of such a kind, by the same rule (reading, not run in a browser).
+
+## 4. The mends taken out, each against the whole of `tests/test_ship_not_there.py`
+
+| Taken out | Fails |
+|---|---|
+| leavings kept as a ship goes | the leaving in play; the ship put back |
+| given back by the guard | the ship put back |
+| the kind record-only | the question put again, both forms |
+| "taken up aboard" for the first ship's boat only | that test, both forms |
+
+## MAY
+
+The key has no `final` in it. If one model left two stations in the same second, both by its own word and only one for good, giving back could drop the final one: shown on a made case, and I know of no road to it in play.
+
+## What I ran
+
+Python 3.11.18, Linux, slow tests in, two workers, none of my own runs overlapping.
+- `test_clock_fault`, `test_stopped_saves`, `test_ship_not_there`, `test_conftest_lists`: 111 passed.
+- Nine probes, two of them through the door. The door's needed several tries to get its consent record right, and one other was set up wrongly; only the mended runs count.
+- Four plants.
+
+## Not checked
+
+Your eight files and the cloud's run; Windows; a real browser; a model visiting aboard a lost ship that leaves afterwards (the same road by reading); the loader's words and the rest of `left_out.py`, which are the other reader's. No command-line agent program was started.
