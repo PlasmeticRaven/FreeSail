@@ -2305,6 +2305,12 @@ class Harbour:
                     launch = desk.reserve_harbour_mcp(station, ship, model, admitted=False)
                 except DeskError as e:
                     raise HarbourError(e.words, e.status) from None
+                # the station by the one name the desk bound the launch to, for the watch
+                # and for the bridge alike: a name that only resolves to a station (a
+                # person's, 'Mr Fox' brought aboard as director) was judged, and its
+                # bridge started, by the name as typed, and so by a ship's list of tools
+                # at the director's station (the door's reader, on 8fa45ef6)
+                station = desk.harbour_mcp_station(launch) or station
             try:
                 if kind == "codex":
                     if seat_number is not None and (why := self.codex_seat_refusal()):

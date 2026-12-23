@@ -1164,6 +1164,71 @@ def test_a_tool_of_another_station_or_of_none_still_refuses_the_seat(
     assert not s.admitted.is_set()
 
 
+def mr_fox_comes_aboard_as_director(world) -> None:
+    """The world orders that make a person and bind the director's station to him."""
+    said = director_mod.direct(world, 'person: make "Mr Fox", a pilot, aboard', by="the test")
+    assert said.startswith("Done: Mr Fox, pilot"), said
+    said = director_mod.direct(
+        world, 'person: "Mr Fox" comes aboard as director [reason: the test]', by="the test"
+    )
+    assert said.startswith("Done: the director's station bound to him"), said
+
+
+def test_a_name_that_resolves_to_the_directors_station_is_judged_as_the_director(started):
+    """The door's reader, on 8fa45ef6: after the world order that brings a person aboard
+    as director, a seat started for that person's name was judged by a ship's list,
+    admitted, given a ship's tools by its bridge and the director's brief by the desk.
+    The harbour now gives the watch and the bridge the one name the desk bound the
+    launch to: a first report of the director's own tools is admitted, the session's
+    pane and its bridge's command line name the director's station, and the consent
+    conversation comes first as at any seat."""
+    names = M.offered_names(launched=True, harbour=True, director=True)
+    s = started([first_report(tools=["mcp__freesail__" + name for name in names])])
+    director_mod.set_brief(s.g.world, "quiet-passage", source="the test")
+    mr_fox_comes_aboard_as_director(s.g.world)
+    r = s.start(station="Mr Fox")
+    assert r.status_code == 200, r.text
+    assert s.admitted.wait(LINE_WAIT_S), s.door().output()[0]
+    assert s.door().station == "director"
+    config = json.loads(value_after(s.seen()["argv"], "--mcp-config"))
+    assert "--station=director" in config["mcpServers"]["freesail"]["args"]
+    b = director_bridge(s.g, harbour_mcp=s.launch())
+    assert "consent" in b.call("get_brief", {}).lower() and b.phase == M.CONSENT
+
+
+def test_a_name_that_resolves_to_the_directors_station_is_refused_a_ships_tools(started):
+    """And the other way: the same seat reporting a ship's station's tools (`ship_view`
+    among them, which the director has not) is refused, where it was admitted."""
+    s = started([first_report(tools=sorted(claude_cli.game_tools("watcher")))])
+    director_mod.set_brief(s.g.world, "quiet-passage", source="the test")
+    mr_fox_comes_aboard_as_director(s.g.world)
+    assert s.start(station="Mr Fox").status_code == 200
+    (refused,) = [x for x in s.read_out() if x.startswith("== The seat is refused")]
+    assert "tools that are not the game's" in refused and "ship_view" in refused
+    assert not s.admitted.is_set()
+
+
+@pytest.mark.parametrize("tool", ["world_order", "truth"])
+def test_a_later_call_at_a_ships_station_for_a_directors_tool_ends_the_seat(tool):
+    """The watch judges every later call by the same list as the first report: a session
+    admitted at a ship's station that then calls one of the director's two tools is
+    refused (the reader's plant, which no test caught: the later call let out for
+    them). At the director's station the same call is the game's own."""
+    ships = claude_cli.Watch(MODEL, claude_cli.game_tools("watcher"))
+    ships.line(json.dumps(first_report(tools=sorted(claude_cli.game_tools("watcher")))))
+    assert ships.admitted and not ships.refusal
+    call = {"type": "tool_use", "name": f"mcp__freesail__{tool}", "input": {}}
+    ships.line(message(MODEL, call))
+    assert f"the model called a tool that is not the game's (mcp__freesail__{tool})" in (
+        ships.refusal
+    )
+    assert not ships.admitted
+    directors = claude_cli.Watch(MODEL, claude_cli.game_tools("director"))
+    directors.line(json.dumps(first_report(tools=sorted(claude_cli.game_tools("director")))))
+    assert directors.line(message(MODEL, call)) == [f"model calls {tool}"]
+    assert directors.admitted and not directors.refusal
+
+
 def test_a_session_is_given_nothing_of_the_game_before_the_harbour_has_admitted_it(started):
     """The program has started and has reported nothing yet (or the harbour has not read
     it): its bridge asks for the station and is told to wait, in the game's own words,

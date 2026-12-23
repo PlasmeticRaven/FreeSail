@@ -569,6 +569,14 @@ class Desk:
                 self._harbour_mcp_waiting.add(key)
             return key
 
+    def harbour_mcp_station(self, launch: str) -> str:
+        """The station a launch is bound to, by the name the ship binds it under: what
+        the name the player gave resolved to when the launch was reserved (a person's
+        name, a number). "" for a launch the desk does not hold."""
+        with self.lock:
+            entry = self._harbour_mcp.get(launch)
+            return str(entry[1]) if entry is not None else ""
+
     def check_seating(self, station: str, ship: str, model: str) -> None:
         """The game's one rule of seating (`harness.seating`) asked for a session about
         to be started for a station: refused in words where the model left this game for
