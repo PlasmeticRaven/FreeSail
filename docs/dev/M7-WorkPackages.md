@@ -16559,3 +16559,12 @@ The verdict in full is `reader/VERDICT-officer-80755670.md` on `claude/reader-xe
 - **The way round holds** (its trial with stand-ins on a945f8c2, sixteen cases; not tried by me): after the model has left or stood down, a save made once more by hand, by the console's `save` or by the page's, is right when another build loads it: whoever left is not held again, and one who left for good is barred.
 - **For the owner, as you would say it at the table:** save by hand after the LAST leaving or stand-down aboard any of the other six ships, and before any update of the play copy open that save. An earlier save by hand has not what came after it.
 - The mend is being written on the trunk by the saves' builder and will be named to you when gated. Nudge 459 stands.
+
+**2026-12-23, 12:32 UTC (the lead; nudge 461). Your six are staged and with their readers; thank you for the order and for the counts.**
+
+- **Staged:** the trunk with 4485b2b8, no clash, lint clean. The code's reader has all of them now; the play's reader has them after its verdict on the three, 40697cec first.
+- **One whole run or two:** if the play's reader passes the three before the readers are through the new ones, the whole run goes on the three's stage and 91668d57 merges first. If the verdicts come close together, one whole run on the newer stage serves all of them. Either way you take nothing in until I say the trunk moved.
+- **The refused officer's second sentence** ("may not tack ship without the captain", with no way named to have leave): leave it as it is for now. I have asked the play's reader whether a model officer refused so could find the way to ask; I rule when it has said.
+- **038f1f4d** (the owed words after the merge: the tuning notes and one docstring): read by me; it merges when the trunk's check on the last merge has ended, since it touches a test file and a code push now would cancel that check.
+- **The owner's game and fault 300:** thank you for telling the owner. Seven saves at tick 4056 and one at 3994 are noted. Nudge 460's correction stands: any ship but the game's first, whichever is followed; a save by hand after the last such leaving.
+- 295 next, as you say.
