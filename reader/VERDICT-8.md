@@ -236,3 +236,54 @@ The last is no gap: `test_ships_in_sight` asks for the nearest first, and this t
 
 - **Run clean:** `test_picture_gl` (14), all passed.
 - **Not checked:** the whole suite, Windows, a real card, the branch with the trunk taken in, and a real model's seat. The one-core figures are this machine held to one core, and not a real small machine.
+
+---
+
+# 62770663, a late picture costs that picture alone: PASS WITH FINDINGS. No must as I wrote it, three shoulds, two mays.
+
+Read alone against fcd250ba. OBSERVED unless I say otherwise.
+
+**My must is met: one late picture no longer ends them all.** But the harder half of the lead's rule is not: held to one core, with twelve pictured, a model still gets no picture at all, where with four it got every one. **I told the lead that either cure would do, and that was wrong.** This one ends the lasting refusal; it does not bring the pictures back on such a machine. The longer wait does. I hold that as a should, because it took one core, no card, the player's page drawing and twelve ships to show it, and two cores were enough for every picture to come. If the lead's rule is to be kept to the letter, it is a must, and that is the lead's to say.
+
+## The trial, as before
+
+No graphics card, the player's page open, fourteen in sight, a cap of 12, ten times, a second between asks:
+
+| Held to | Pictured | Came | Late | Refused at once |
+|---|---|---|---|---|
+| 1 core | 4 | **9 of 9**, 3.3 to 5.7 s | 0 | 0 |
+| 1 core | 12 | **0 of 9** | 8 | 1 |
+| 1 core, the wait at 30 s | 12 | **8 of 8**, 5.6 to 9.0 s | 0 | 0 |
+| 2 cores | 4 | 9 of 9, 1.5 to 2.8 s | 0 | 0 |
+| 2 cores | 12 | 6 of 6, 2.9 to 3.8 s | 0 | 0 |
+
+- **Do pictures come again?** Yes, once the machine is quicker. Three were late on one core; I let the other cores go, and the next six all came, in 2.2 to 2.7 s.
+- On one core each drawing takes 5.0 to 6.1 s in the page: just past the five seconds, every time.
+
+## The findings
+
+1. **SHOULD: a longer wait for the new view's picture.** Ten seconds would have brought all eight above (INFERRED from their times). Each late ask now holds the World's lock for its whole five seconds and gives nothing for it; the longer wait would cost about a second more and give the picture.
+2. **SHOULD: say it, or end it, when the page never answers.** See 2 below.
+3. **SHOULD: the new pace test is run nowhere in the cloud, and has almost none of the twelve in the frame.** See 5 below.
+4. **MAY:** ask whether the painter is still held before reading the snapshot, the drawings and the coast. A picture refused "at once" took 0.4 s with the lock held, on one core.
+5. **MAY:** with `slow` ticked, the fast tier leaves out only the budget by name, so the new pace test would run there beside the workers, and gate. By reading.
+
+## By name
+
+1. **What the model is told: true, and in plain words.** Late: "The picture was not drawn in 5 seconds; ask for it again in a little while". Refused: "The painter has not done with a picture that was asked before and came late; ask again in a little while". Both say to ask again. On the one-core machine that advice does not serve, for the reason above.
+2. **Can it be held for ever? Yes, and nothing ends it but the server's restart.** With a page that never returns, every ask for the 41 s I watched was refused, in the same words. They tell the model to ask again, for ever, and nobody is told that a restart is needed: the old words said so, the new ones do not, and the server's window says nothing. Past some time, a minute say, either start the browser anew or say the old words, on the window too.
+3. **Does "refused at once" lose pictures that came before?** Not that I could find. One of nine on one core was refused so, and before this commit it would have been refused too. The pictures are lost to the five seconds and not to this.
+4. **What waits with the World's lock held:** the late picture's own five seconds, as before, and now again at each new ask on a slow machine, where before the later ones were refused at once. Nothing queues behind the held page.
+5. **The pace test:**
+    - It is left out of the budget's step, as said: `-m pace` on `test_picture_gl.py` takes one test only.
+    - **It is run by no job of the cloud** (by reading). The shards leave pace tests out. The pace job installs `[dev,server]`, without Playwright, which is in `agents`, so there the whole file is skipped.
+    - **It measures twelve handed over and not twelve in the frame.** I took each ship out in turn and compared the pictures: at 90 and 135 degrees none of the twelve changes the picture, and at 270 one does. All twelve are drawn, but outside the frame or too small to see.
+    - Its twelve are all merchant brigs, a light case. With eight of such brigs plainly or faintly in the frame a picture took 1.05 s in the page; my mixed twelve, with frigates and seventy-fours, took 2.05 s.
+    - It passed three times of three here.
+
+## The tests
+
+- The page never let go: caught. The next queued behind the held page: caught.
+- The harbour's sentence is now true of both pictures.
+- **Run clean:** `test_painter` (10), and the pace test.
+- **Not checked:** the whole suite, Windows, a real card, a real small machine (mine was held to one core), the merge fcd250ba, and a real model's seat.
