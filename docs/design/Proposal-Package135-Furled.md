@@ -47,10 +47,10 @@ makes them all fuller or slimmer, if the owner wants more to see.
 
 ## 3. To settle in the building
 
-- **The spanker.** Luce brails it up and covers it along the gaff and down the mast. The view lays it
-  on the boom. I would keep it on the boom unless the lead says otherwise.
-- **The staysails' bundles stand a little off the mast,** where the ships' files put their tacks, and
-  the view draws no tops for them to lie in. The bundle can be led in to the mast.
+- **The spanker.** Luce brails it up and covers it along the gaff and down the mast. The view lays
+  it on the boom. I would keep it on the boom unless the lead says otherwise.
+- **The staysails' bundles stand a little off the mast,** where the ships' files put their tacks,
+  and the view draws no tops for them to lie in. The bundle can be led in to the mast.
 - **The plain view stays as it is.** Its strips are flat drawings. Only the places of the jibs and
   staysails might be changed there too, so that both views say the same.
 - **Sails in their gear,** hauled up and not yet furled, are not in this.
