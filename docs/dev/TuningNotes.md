@@ -41295,7 +41295,7 @@ How far a corner moves at most on the good hand (metres):
 
 The swing carries a corner abaft the mast up as it goes out, and one forward of it down. At 0.56 rad the main lug's peak is 0.08 m higher and its clew 0.11, and its throat 0.04 m lower and its tack 0.02.
 
-**On today's view (2026-12-23, carried fault 254; the trunk's drawing before beside this one).** The
+**On today's view (2026-12-23, carried fault 253; the trunk's drawing before beside this one).** The
 WebGL view came after V-l was built, so V-l was measured in it, over all 26 files: both tacks, five
 sheets from 0 to 1.3 rad, each lug on either hand, aback and not (1,040 poses).
 - **Two files move and 24 do not, to the last digit:** the lugger's lugs, lug topsails and

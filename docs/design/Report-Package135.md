@@ -1,4 +1,4 @@
-# Package 135, the lugs and the settee clear of their raked masts (carried fault 254; report)
+# Package 135, the lugs and the settee clear of their raked masts (carried fault 253's second half; report)
 
 The pilot's builder, 23 December 2026, for the lead. On the trunk at 2d45e2e1, on `pkg-135-lugs`,
 one commit and this report's words. It is the owner's ruling of 5 December (V-l, built on package
@@ -56,6 +56,8 @@ days, since no file of the game's own is changed. Carried fault 146 stands: trut
 ## 4. For its reader
 
 - **No reader's verdict on V-l is known to me.** Please read it as new.
+- **The first commit's message calls this carried fault 254,** by my mistake: it is the second half
+  of 253. The message is pushed and stands.
 - **Its joining:** the code and its tests went onto today's trunk with no conflict. The one conflict
   was in the notes, where the boat's passages came with it and were left out.
 - **A new browser test,** `test_a_lug_swings_with_its_sheet_and_hangs_clear_of_its_mast`. Ten plants
