@@ -40,7 +40,7 @@ With it, every one of those games loads as played, by both roads, with the leavi
 
 ## What you asked: what the put-back does to a save
 
-**How.** Ten random games of my own with two ships. The X's captain, officer and watcher are seated, stood down with and without a note, handed on and seated again; officers go by boat both ways; captains give orders. In the last second the X truly founders (eight games) or is done with (two), and that second breaks. I held the save beside the save of the second before, loaded both by two roads (transcripts and acts), then had every station still held aboard her leave (or, with none, those of ours), and saved and loaded again.
+**How.** Ten random games of my own with two ships. The X's captain, officer and watcher are seated, stood down with and without a note, handed on and seated again; officers go by boat both ways; captains give orders. In the last second the X truly founders (seven games) or is done with (three), and that second breaks. I held the save beside the save of the second before, loaded both by two roads (transcripts and acts), then had every station still held aboard her leave (or, with none, those of ours), and saved and loaded again.
 
 | the question | the answer, OBSERVED |
 |---|---|
