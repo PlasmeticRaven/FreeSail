@@ -344,3 +344,43 @@ def the_cutters_boat_ashore_and_back():
 
 def test_the_cutters_boat_pulls_ashore_at_falmouth_and_sails_back_under_her_lug():
     the_cutters_boat_ashore_and_back()
+
+
+def test_truth_7_998_a_boat_hoisted_in_at_once_is_no_hull_of_the_games(tmp_path):
+    """Carried fault 271: `come alongside` in the launch while she lies alongside hoists her in
+    between two seconds, by an order of her own. Her hull stayed among the game's, her station
+    in it. Twice over, so that the second launch is one manned after it."""
+    from freesail.agents import Harness, SamplingPolicy
+    from freesail.agents.agent import officer
+    from freesail.agents.fake import Fake
+    from freesail.agents.model import Reply
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+    from tests.test_crews import hove_to_world
+
+    w = hove_to_world()
+    w.run(30)
+    for _trip in range(2):
+        assert w.submit("go to the launch").kind != "order.rejected"
+        boat = w.own
+        assert boat.id == "the ship:launch" and w.hulls[boat.id] is boat
+        w.run(10)
+        h = Harness(
+            boat,
+            officer(SamplingPolicy.in_lockstep(60), world=boat),
+            Fake([lambda last, turns: Reply()], loop=True),
+        )
+        h.model_name, h.door = "the fake", "runner"
+        h.start()
+        w.run(5)
+        said = w.submit("come alongside")
+        assert "hoisted in" in said.text, said.text  # at once, and not pulled for
+        assert set(w.hulls) == {"the ship"} and w.own is w.first_hull
+        assert not any(v.id == boat.id and v.crew is not None for v in w.sea_vessels.vessels)
+        w.run(30)
+        assert set(w.hulls) == {"the ship"}
+    path = replay.save_to_file(w, tmp_path / "game.json", checkpoint=True)
+    again, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint" and set(again.hulls) == {"the ship"}
+    acts = replay.replay(replay.load_file(path), ship_factory, road=replay.BY_ACTS)
+    assert set(acts.hulls) == {"the ship"} and acts.log.digest() == w.log.digest()

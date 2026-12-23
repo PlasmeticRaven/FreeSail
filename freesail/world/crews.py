@@ -714,7 +714,9 @@ def release_done(world: World) -> None:
     from freesail.core import left_out
 
     first = world.__dict__.get("_own") if hasattr(world, "__dict__") else None
-    for v in world.vessels.vessels:
+    # the sea's vessels and not those in sight of the hull it is called for: a boat hoisted in at
+    # her own order is not in her own view, and stayed among the game's hulls (carried fault 271)
+    for v in world.sea_vessels.vessels:
         crew = v.crew
         if crew is None or not v.done:
             continue
