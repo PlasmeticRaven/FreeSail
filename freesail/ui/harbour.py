@@ -1988,6 +1988,7 @@ class Harbour:
                 "path": str(desktop),
                 "entries": present,
                 "clients_own": settings_mod.not_the_clients_own(desktop),
+                "place_by": self.desktop_place_by(s),
             },
             "url": self.game_url,
             # said on the page beside the door that is for the player's own play, where
@@ -2001,6 +2002,13 @@ class Harbour:
         s = s if s is not None else self.settings_or_defaults()[0]
         given = str((s.get("places") or {}).get("desktop_config") or "")
         return Path(given).expanduser() if given else settings_mod.desktop_config_path()
+
+    def desktop_place_by(self, s: dict[str, Any] | None = None) -> str:
+        """Whether the desktop client's file is named by the settings' place ("settings":
+        a player may have set it because their client's file is there, which the game
+        cannot know) or not (""): the page says less where it knows less."""
+        s = s if s is not None else self.settings_or_defaults()[0]
+        return "settings" if str((s.get("places") or {}).get("desktop_config") or "") else ""
 
     def desktop(self, stations: list[str], ship: str = "", write: bool = False) -> dict[str, Any]:
         """The desktop client's entries for the stations ticked, one each, and the client's
@@ -2031,6 +2039,7 @@ class Harbour:
             # the client's own file, where this is another: the client reads only its
             # own, and the page must not say that starting it again will serve
             "clients_own": settings_mod.not_the_clients_own(path),
+            "place_by": self.desktop_place_by(s),
             "entries": entries,
             "text": json.dumps(doc, indent=2, ensure_ascii=False) + "\n",
             "written": False,

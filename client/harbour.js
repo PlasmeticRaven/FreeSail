@@ -422,7 +422,7 @@
     clear(gd);
     if (!s.doors.length) li(gd, "none started from the harbour", "muted");
     s.doors.forEach(function (d) { li(gd, d.words, "door-" + d.state); });
-    $("d-desktop-path").textContent = s.desktop.path + (s.desktop.clients_own ? " (not the client's own file, which is " + s.desktop.clients_own + ")" : "");
+    $("d-desktop-path").textContent = s.desktop.path + (s.desktop.clients_own ? (s.desktop.place_by === "settings" ? " (the place the settings name; the client's own by default is " : " (not the client's own file, which is ") + s.desktop.clients_own + ")" : "");
     $("d-present").textContent = s.desktop.entries.length ? s.desktop.entries.join(", ") : "none";
     var cr = $("d-credential");
     clear(cr);
@@ -545,22 +545,25 @@
     return Array.prototype.map.call(document.querySelectorAll("#d-stations input:checked"), function (c) { return c.value; });
   }
 
-  // said wherever the entries' file is not the desktop client's own: the client reads
-  // only its own, whatever the settings or FREESAIL_DESKTOP_CONFIG name
-  function notTheClients(own) {
-    return "This is not where the desktop client keeps its file (" + own + "), and the client does not read it: the entries serve only if you copy them into the client's own file, or leave this place empty and the variable FREESAIL_DESKTOP_CONFIG unset and write them there.";
+  // said wherever the entries' file is not where the desktop client keeps its file by
+  // default. Named by FREESAIL_DESKTOP_CONFIG, the client does not read it, and the page
+  // says so. Named by the settings' place, the player may have set it because their
+  // client's file IS there, which the game cannot know: the page says only what it knows.
+  function notTheClients(r, written) {
+    if (r.place_by === "settings") return "This is not where the desktop client keeps its file unless you have moved it (by default " + r.clients_own + ")." + (written ? " If it is your client's file, quit the client fully and start it again; if it is not, the client does not read it." : "");
+    return "This is not where the desktop client keeps its file (" + r.clients_own + "), and the client does not read it: the entries serve only if you copy them into the client's own file, or leave this place empty and the variable FREESAIL_DESKTOP_CONFIG unset and write them there." + (written ? " Starting the client again will not bring these stations in." : "");
   }
 
   $("btn-desktop-show").addEventListener("click", function () {
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value }).then(function (r) {
-      show($("d-desktop-text"), (r.clients_own ? "The file " + r.path + " would read as below. " + notTheClients(r.clients_own) : "The client's file, " + r.path + ", would read:") + "\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes."));
+      show($("d-desktop-text"), (r.clients_own ? "The file " + r.path + " would read as below. " + notTheClients(r, false) : "The client's file, " + r.path + ", would read:") + "\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes."));
       $("btn-desktop-write").disabled = false;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });
   $("btn-desktop-write").addEventListener("click", function () {
     if (!window.confirm("Write these entries into the desktop client's file? The file as it is now is kept beside it (.bak).")) return;
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value, write: true }).then(function (r) {
-      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". " + (r.clients_own ? notTheClients(r.clients_own) + " Starting the client again will not bring these stations in." : "Quit the desktop client fully and start it again.") + "\n\n" + r.text);
+      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". " + (r.clients_own ? notTheClients(r, true) : "Quit the desktop client fully and start it again.") + "\n\n" + r.text);
       $("btn-desktop-write").disabled = true;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });
@@ -592,6 +595,12 @@
   // conversation is asked and not yet answered; a stopped seat (a consent declined, a door
   // stopped) is nobody's, and the station is the game's own again with its door offered.
   function stationOf(x) { return String(x.station || "").toLowerCase(); }
+  // a door is at a row's station as a seat is: by the station's name or its beginning (the
+  // desk names the officer's door "officer of the watch"; the row is "officer")
+  function doorAt(d, station, ship) {
+    var st = String(d.station || "").toLowerCase();
+    return (st === station || st.indexOf(station) === 0) && String(d.ship || "") === ship;
+  }
   function seatsAt(s, station, ship) {
     return s.stations.filter(function (x) {
       var st = stationOf(x);
@@ -604,7 +613,7 @@
     if (held) return held.holder === "the player" ? "you" : (held.holder || "a model") + (held.door ? " (" + held.door + ")" : "");
     var asked = at.filter(function (x) { return x.phase === "consent"; })[0];
     if (asked) return "asked, not yet answered (" + (asked.holder || "a model") + ")";
-    var door = s.doors.filter(function (d) { return d.state === "running" && d.station === station && String(d.ship || "") === ship; })[0];
+    var door = s.doors.filter(function (d) { return d.state === "running" && doorAt(d, station, ship); })[0];
     if (door) return "a door is asking (" + ({api: "the API door", local: "the local runner", codex: "Codex through MCP", claude: "Claude Code through MCP"}[door.door]) + ")";
     if (station === "captain" && !ship && s.game.seat.indexOf("captain's prompt") >= 0) return "you, at the prompt";
     return "the game's own";
@@ -631,7 +640,7 @@
       // the door asked for is in the state now (running, ended or stopped): no longer pending
       var parts = id.split("|");
       if (s.doors.some(function (d) { return d.id === pendingRows[id]; })) delete pendingRows[id];
-      else if (pendingRows[id] === true && s.doors.some(function (d) { return d.station === parts[0] && String(d.ship || "") === parts[1] && d.state === "running"; })) delete pendingRows[id];
+      else if (pendingRows[id] === true && s.doors.some(function (d) { return doorAt(d, parts[0], parts[1]) && d.state === "running"; })) delete pendingRows[id];
     });
     var key = JSON.stringify([g.games, g.started, g.title, g.seed, g.captains, plan, models, codexModel, claudeModel, s.stations, s.doors.map(function (d) { return [d.id, d.state]; }), g.seat, Object.keys(pendingRows)]);
     if (key === tableKey) return;

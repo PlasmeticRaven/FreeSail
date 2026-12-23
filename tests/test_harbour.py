@@ -1177,36 +1177,68 @@ def test_the_desktop_entries_are_shown_first_and_written_on_the_word(port, clien
     assert own != str(path)
     assert shown["clients_own"] == own == written["clients_own"]
     assert state["desktop"]["clients_own"] == own
+    # (named by the settings' place: the page then says only what the game knows)
+    assert shown["place_by"] == written["place_by"] == state["desktop"]["place_by"] == "settings"
 
 
 def test_the_page_does_not_say_to_restart_the_client_for_a_file_the_client_never_reads():
-    """The door's reader, on bca3207b: with the entries written to a file that is not
-    the desktop client's own, the page said "Quit the desktop client fully and start it
-    again", and no tools appeared. In the page's script that sentence is said only
-    where the file is the client's own; elsewhere the page says the client does not
-    read the file, names the client's own, and says starting it again will not serve.
-    The field's help says the same."""
+    """The door's reader, on bca3207b and then on c3af4e1e. With the entries written to
+    a file that the variable names, the page said "Quit the desktop client fully and
+    start it again", and no tools appeared: there it now says the client does not read
+    the file and that starting it again will not serve. For a place the settings name
+    it says only what the game knows: that it is not where the client keeps its file by
+    default, and that a restart serves if it is the player's client's file. Where the
+    file is the client's own, the old sentence. The field's help says the same."""
     script = (ROOT / "client" / "harbour.js").read_text(encoding="utf-8")
     (written,) = [line for line in script.splitlines() if '"Written to "' in line]
-    assert written.count("Quit the desktop client fully and start it again.") == 1
     assert (
-        '(r.clients_own ? notTheClients(r.clients_own) + " Starting the client again will '
-        'not bring these stations in." : "Quit the desktop client fully and start it again.")'
+        '(r.clients_own ? notTheClients(r, true) : "Quit the desktop client fully and start '
+        'it again.")'
     ) in written
-    assert (
-        '"This is not where the desktop client keeps its file (" + own + "), and the client '
-        "does not read it: the entries serve only if you copy them into the client's own "
-        "file, or leave this place empty and the variable FREESAIL_DESKTOP_CONFIG unset and "
-        'write them there."'
-    ) in script
-    (shown,) = [line for line in script.splitlines() if "would read" in line]
-    assert "r.clients_own ?" in shown and "notTheClients(r.clients_own)" in shown
+    (shown,) = [line for line in script.splitlines() if "would read as below" in line]
+    assert "r.clients_own ?" in shown and "notTheClients(r, false)" in shown
+    (by_settings,) = [x for x in script.splitlines() if 'r.place_by === "settings"' in x]
+    assert by_settings.strip() == (
+        'if (r.place_by === "settings") return "This is not where the desktop client keeps '
+        'its file unless you have moved it (by default " + r.clients_own + ")." + (written ? '
+        "\" If it is your client's file, quit the client fully and start it again; if it is "
+        'not, the client does not read it." : "");'
+    )
+    (by_variable,) = [x for x in script.splitlines() if "FREESAIL_DESKTOP_CONFIG unset" in x]
+    assert by_variable.strip() == (
+        'return "This is not where the desktop client keeps its file (" + r.clients_own + "), '
+        "and the client does not read it: the entries serve only if you copy them into the "
+        "client's own file, or leave this place empty and the variable "
+        'FREESAIL_DESKTOP_CONFIG unset and write them there." + (written ? " Starting the '
+        'client again will not bring these stations in." : "");'
+    )
     words = (ROOT / "client" / "harbour-words.js").read_text(encoding="utf-8")
     assert (
         "Empty: where the client keeps it, which is the only file the client reads (or, if "
         "the variable FREESAIL_DESKTOP_CONFIG is set, the file it names, which the client "
         "does not read)."
     ) in words
+
+
+def test_a_stations_row_knows_the_door_started_for_it_by_the_desks_name():
+    """The door's reader, on c87779c1: the door started for the officer's row is named
+    as the desk names the station, "officer of the watch", and the page looked for the
+    row's own word, so the row said "the game's own" and offered a second door while
+    one was starting. The page finds a row's door as it finds a row's seat: by the
+    station's name or its beginning, on the same ship."""
+    script = (ROOT / "client" / "harbour.js").read_text(encoding="utf-8")
+    assert (
+        "  function doorAt(d, station, ship) {\n"
+        '    var st = String(d.station || "").toLowerCase();\n'
+        '    return (st === station || st.indexOf(station) === 0) && String(d.ship || "") '
+        "=== ship;\n"
+        "  }\n"
+    ) in script
+    # both places that ask whether a row has a running door ask it so, and none by the
+    # station's whole name alone
+    assert script.count("doorAt(d, ") == 3 and "d.station === " not in script  # (and itself)
+    assert 'return d.state === "running" && doorAt(d, station, ship);' in script
+    assert 'return doorAt(d, parts[0], parts[1]) && d.state === "running";' in script
 
 
 def test_the_shortcut_is_shown_before_it_is_written(client):
