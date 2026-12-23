@@ -3012,3 +3012,8 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Trunk tip fb179a7d (docs only; record of 262/299). NEXT NUDGE 471. NEXT FREE FAULT 305.
 - 148: TIP 0454875c NAMED (efb13d6a, c3af4e1e named; 09a9ae87 + 8646a895 accounts asked again). Stage $S/wt148t = trunk 3e6be174 + 0454875c: head 7bb7e8b5, tree 1a89d0b7, lint clean; pushed claude/trial-3 46c802d3 (138's stage fb868af0 still reachable under it). Door's reader FIFTEENTH fired 14:27 (VERDICT-15). SECOND READER OWED on efb13d6a (conftest): suite reader ac31 when a local place frees. 148 answer trig_01VpAzXtYdAvpvRawPCPABCU stamped 14:28 TO FIRE.
 - Cloud readers out: journals' (138 V18), play reader (303), chart's reader (303 V7), view reader (9b then St Malo V10), door's reader (148 V15). Local: aefd, af7a, a30e.
+
+== 14:29 UTC 23 Dec ==
+- Trunk tip c975bf63 (docs only). NEW FAULTS 305 (74 aground at Carrick Road's anchorage; chart reader M4; placed with Mylor Point's step to say by a run which it is) and 306 (rivers cut in far grid alone; M3). NEXT FREE FAULT 307. NEXT NUDGE 471. TELL THE CHART SESSION of 305/306 at its next message (305: say by a run in Mylor's step whether the anchorage's place or her swing).
+- Chart (14:26): 21aa347e (report alone) above aabbd977; check 51352495034 still waiting; mays in the report; S1 Black Rock's mark = second commit above Mylor Point's step, source out of copyright sought (rule 7). SHUT BERTHS: no shipped scenario starts in or sends to one (recorded under 184). Walk's staging e39aa900 in its check. Dartmouth: 16 of 24 pinned days passed so far.
+- When aabbd977 is named green: re-stage at 21aa347e (new worktree), then whole run when 9b + af7a no must.
