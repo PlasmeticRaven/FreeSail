@@ -1252,7 +1252,6 @@ DEALINGS_NAMES: frozenset[str] = frozenset(
         "_muster_recruits",
         "_note_lay_in",
         "_passengers",
-        "_people_back",
         "_pilot_boards",
         "_pilot_leaves",
         "_put_off_at_anchor",
