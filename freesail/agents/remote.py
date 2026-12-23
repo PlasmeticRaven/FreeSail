@@ -625,7 +625,6 @@ class Desk:
         from freesail.core import replay as replay_mod
 
         path = self.saves_dir / replay_mod.save_name(world)
-        path.parent.mkdir(parents=True, exist_ok=True)
 
         def told(whole: Any) -> None:
             # the digest, so the owner can check a replay of the file against it (the
@@ -640,7 +639,7 @@ class Desk:
             if seat is not None and str(path) in seat.saves:
                 seat.saves.remove(str(path))
 
-        written = str(replay_mod.save_to_file(world, path, then=told, failed=failed))
+        written = str(replay_mod.save_to_file(world, path, then=told, failed=failed, folder=True))
         if seat is not None:
             seat.saves.append(written)
         return written

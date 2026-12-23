@@ -540,10 +540,12 @@ def test_a_save_asked_in_a_second_that_is_never_finished_is_of_the_last_whole_on
     assert again.log.digest() == w.log.digest()
 
 
+@pytest.mark.parametrize("why", ["no space left", "no folder can be made"])
 def test_a_disk_that_will_not_take_a_leaving_save_is_told_and_is_nothing_in_the_game(
-    tmp_path, monkeypatch
+    why, tmp_path, monkeypatch
 ):
-    """Nudge 456: a model leaves by its own reply and the save asked then cannot be written. The
+    """Nudges 456 and 459: a model leaves by its own reply and the save asked then cannot be
+    written, for want of space or because a file stands where its folder should be. The
     owner is told on the server's window, the seat keeps no name of a file that is not there, the
     clock goes on, and nothing of it is in the game: saved later, its replay is the same."""
     import threading
@@ -553,7 +555,9 @@ def test_a_disk_that_will_not_take_a_leaving_save_is_told_and_is_nothing_in_the_
 
     w, _b, hull = _brig_alongside()
     said: list[str] = []
-    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path / "saves", say=said.append)
+    (tmp_path / "a file").write_text("in the way", encoding="utf-8")
+    place = tmp_path / ("saves" if why == "no space left" else "a file/saves")
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=place, say=said.append)
     seat = SimpleNamespace(saves=["an earlier one"])
     asked: list[int] = []
 
@@ -570,12 +574,15 @@ def test_a_disk_that_will_not_take_a_leaving_save_is_told_and_is_nothing_in_the_
     def full(*_a, **_k):  # type: ignore[no-untyped-def]
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(replay, "_write_save", full)
+    if why == "no space left":
+        monkeypatch.setattr(replay, "_write_save", full)
     w.run(300)
     assert h.agent.released and w.fault is None
     assert seat.saves == ["an earlier one"]
-    assert [s for s in said if "could not be saved" in s and "No space left" in s] == said
+    assert len(said) == 1 and "could not be saved" in said[0], said
+    assert why != "no space left" or "No space left" in said[0]
     # asked between ticks it is the asker's to hear, as it was
+    monkeypatch.setattr(replay, "_write_save", full)
     with pytest.raises(OSError):
         replay.save_to_file(w, tmp_path / "now.json", failed=lambda e: None)
     monkeypatch.undo()
@@ -587,8 +594,8 @@ def test_a_disk_that_will_not_take_a_leaving_save_is_told_and_is_nothing_in_the_
 
 
 def _whole_game(w):
-    """Every ship's place, heading and log, what each of her stations has been asked and has
-    written, and the time."""
+    """Every ship's place, heading, reckoning and log, what each of her stations has been asked
+    and has written, and the time."""
     ships = {}
     for name, h in sorted(w.hulls.items()):
         p = h.position
@@ -596,7 +603,11 @@ def _whole_game(w):
             who: [a.agent.samples, a.agent.released, len(a.journal.entries), a.agent.word]
             for who, a in sorted(h.agents.items())
         }
-        ships[name] = [p.lat_deg, p.lon_deg, float(h.ship.heading), h.log.digest(), stations]
+        nav = getattr(h, "navigation", None)
+        by_account = nav.account_now() if nav is not None else None
+        account = [by_account.lat_deg, by_account.lon_deg] if by_account is not None else None
+        at = [p.lat_deg, p.lon_deg, float(h.ship.heading)]
+        ships[name] = [at, account, h.log.digest(), stations]
     return [w.clock.tick, ships]
 
 
