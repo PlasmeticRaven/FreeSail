@@ -38,6 +38,8 @@ pytest.importorskip("fastapi")
 pytest.importorskip("uvicorn")
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
 
+from own_page import close_served  # noqa: E402
+
 from freesail.api.queries import chart_block, reckoning_block  # noqa: E402
 from freesail.core.world import Scenario, World  # noqa: E402
 from freesail.ui.harbour import Harbour  # noqa: E402
@@ -97,8 +99,7 @@ def _served(world: Any, where: Path, started: bool) -> Iterator[str]:
     try:
         yield f"http://127.0.0.1:{port}/harbour"
     finally:
-        server.should_exit = True
-        thread.join(timeout=10)
+        close_served(server, thread)
         sock.close()
 
 

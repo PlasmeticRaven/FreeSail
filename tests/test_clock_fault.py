@@ -1012,6 +1012,7 @@ def page(tmp_path):
     pytest.importorskip("fastapi")
     uvicorn = pytest.importorskip("uvicorn")
     sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
+    from own_page import PAGE_OPEN_MS, close_served
     from test_page_keys import _chromium_path, _free_port
 
     from freesail.ui.server import Driver, create_app
@@ -1034,14 +1035,16 @@ def page(tmp_path):
                 pytest.skip(f"no browser for Playwright here: {e}")
             pg = browser.new_page(viewport={"width": 1280, "height": 900})
             pg.driver, pg.address = driver, f"http://127.0.0.1:{port}/"
-            pg.goto(pg.address)
-            pg.wait_for_function("document.getElementById('status').textContent === 'connected'")
+            pg.goto(pg.address, timeout=PAGE_OPEN_MS)
+            pg.wait_for_function(
+                "document.getElementById('status').textContent === 'connected'",
+                timeout=PAGE_OPEN_MS,
+            )
             yield pg
             browser.close()
     finally:
         driver.stop()
-        server.should_exit = True
-        thread.join(timeout=10)
+        close_served(server, thread)
 
 
 def band(pg: Any) -> dict[str, Any]:

@@ -1551,3 +1551,85 @@ def test_at_a_station_opt_out_leaves_whatever_its_arguments_are_named(tmp_path, 
         assert h.agent.released
         left = h.agent.leavings[-1]
         assert left.reason == reason and left.final is final, (args, left)
+
+
+def stop_the_clock(g, monkeypatch) -> str:
+    """A fault in the game holds its clock (`core.fault`): the ship's step raises at the
+    next tick. The words a station is told of it."""
+
+    def raises(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError("a fault of the test's making")
+
+    monkeypatch.setattr(g.world.ship, "step", raises)
+    with pytest.raises(RuntimeError):
+        g.world.tick()
+    words = g.desk.stopped_words()
+    assert words
+    return words
+
+
+def test_a_yes_in_the_moment_the_clock_stops_is_not_told_a_station_follows(tmp_path, monkeypatch):
+    """The door's reader's finding on the merge with the clock's guard: a model that said
+    yes while a fault had the clock stopped was told "The station follows" and then that
+    no station is taken. Its yes is on record and is said to be; the station is not said
+    to follow; and a leaving for good sent after it is kept, as it is after a no (what is
+    asked is whether a station was taken, not what the record says)."""
+    from freesail.agents import harness as harness_mod
+
+    g = Game(tmp_path)
+    g.took(g.station())
+    stopped = stop_the_clock(g, monkeypatch)
+    a = g.reply("", ("answer", {"text": "Yes."}))
+    assert a["phase"] == "stopped" and a["consent"] == {
+        "verdict": consent.YES,
+        "proceeds": True,
+        "record": a["consent"]["record"],
+    }
+    assert "The station follows" not in json.dumps(a)
+    assert a["words"].endswith(f": yes. No station is taken in this game now. {stopped}")
+    record = consent.check(WEIGHTS, g.records)
+    assert record is not None and record.verdict == consent.YES
+    assert g.world.agents == {}
+    # a plain leaving after it harms nothing and bars nothing; a final one is kept
+    g.reply("", ("opt_out", {"reason": "Another day."}))
+    assert harness_mod.barred(g.world, WEIGHTS) is None
+    told = g.reply("", ("opt_out", {"reason": "Not in this game.", "final": True}))
+    assert "left for good" in json.dumps(told) or "not asked again" in json.dumps(told), told
+    assert harness_mod.barred(g.world, WEIGHTS) is not None
+    assert len(g.lines(harness_mod.CONSENT_FINAL_KIND)) == 1
+
+
+def test_a_yes_that_seated_somebody_is_not_barred_by_words_after_the_conversation(tmp_path):
+    """The other side of the same rule: where a station was taken, the closed
+    conversation's road keeps nothing (the station's own road hears a leaving)."""
+    from freesail.agents import harness as harness_mod
+
+    g = Game(tmp_path)
+    g.took(g.station())
+    a = g.reply("", ("answer", {"text": "Yes."}))
+    assert a["phase"] == "station" and a["consent"]["proceeds"] is True
+    assert harness_mod.barred(g.world, WEIGHTS) is None
+    assert g.lines(harness_mod.CONSENT_FINAL_KIND) == []
+
+
+def test_in_a_stopped_game_opt_out_leaves_whatever_its_arguments_are_named(tmp_path, monkeypatch):
+    """The fifth road (the door's reader, on the merge): a station's reply to a game whose
+    clock a fault has stopped read `opt_out`'s reason by its own name alone. It reads it
+    as every other road does."""
+    for n, (args, reason, final) in enumerate(
+        (
+            ({"why": "I am tired."}, "I am tired. (given as `why`)", False),
+            ({"reason": "Enough.", "final": True}, "Enough.", True),
+            ({"reason": 3}, "3", False),
+            ({"finall": "true"}, "true (given as `finall`)", False),
+        )
+    ):
+        g = Game(tmp_path / str(n))
+        yes_on_record(g.records)
+        assert g.took(g.station())["phase"] == "station"
+        stop_the_clock(g, monkeypatch)
+        g.reply("", ("opt_out", args))
+        h = g.harness
+        assert h.agent.released
+        left = h.agent.leavings[-1]
+        assert left.reason == reason and left.final is final, (args, left)

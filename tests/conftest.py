@@ -286,6 +286,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served",
         # package 135, step 4: a signal's guns fired in a game of its own, and a page opened on it
         "test_ship_gl_rounds.py::test_a_signals_guns_fired_by_the_game_are_drawn_on_a_fresh_page",
+        # nudge 427: a served game of its own, stopped (8.6 s, 2026-12-23)
+        "test_pictures.py::test_a_served_game_is_stopped_only_once_its_pages_are_gone",
         # package 135, step 2: the server's painter, three hulls' stations against a stand-in
         # for its browser, and two hulls' in the real one (8.2 to 8.5 s each under load)
         "test_painter.py::test_each_hulls_station_painted_from_her_own_hull_and_given_its_own",
