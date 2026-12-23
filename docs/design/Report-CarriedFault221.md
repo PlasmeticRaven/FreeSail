@@ -41,7 +41,7 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 | 11 | 16:17 | 17:10, in 16 m | 17:28 | both at anchor |
 | 42 | 16:26 | 17:14, in 15 m | 17:45 | both at anchor |
 
-**Her eight hands do bring her to an anchor, at all three seeds.**
+**Her eight hands do bring her to an anchor, at all three seeds.** *It did not hold beyond the nine seeds of this section: see section 9.*
 
 **Six more seeds** (1 to 6), the same: let go between 16:07 and 16:42, at anchor in or by the outer road between 17:00 and 17:30, both ships at anchor and neither ever aground at midnight. At seed 3 she brought up farthest in, four cables beyond the road and to the westward of the rock, in 12 m.
 
@@ -93,11 +93,16 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 
 | Test | On the trunk |
 |---|---|
-| **Truth 7-1105:** `prize-home` as shipped to 20:00 at seeds 7, 11 and 42: never aground, at anchor in the outer road, the player told once (slow) | cast away at each |
+| **Truth 7-1105:** `prize-home` as shipped to 20:00 at seeds 7, 11, 42, 101, 31 and 9001: never aground, at anchor in the outer road, the player told once (slow) | cast away at each |
 | **Truth 7-1106:** a ship detached lays a passage of her own | stays in company, no plan |
 | What is said of a prize aground, and of her loss | "regained her station"; "A merchant brig", an enemy |
 | Only a prize is let go, and only off her port or with her leader gone in | no such rule |
 | The port's track is joined where she is, and ends in the road for a prize | no such rule |
+| The order to anchor does not wait for the lead (section 9) | it waits behind it |
+| A league from the road she is brought to an easy sail, by the wind or free | no such rule |
+| An order to her, once let go, does not send her back to sea | (7fbb8f06: the whole track) |
+| A prize let go who strikes is spoken of, and not before she is seen | (7fbb8f06: nothing said) |
+| A consort who is no prize, aground, is lost to the set as before | lost to it |
 
 ## 8. The third condition: the land close (a hash of its own, after the rest)
 
@@ -122,3 +127,31 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 **The 49 shipped scenarios,** six hours each: the same whole with the condition and without, 49 of 49, log for log and place for place.
 
 *The first build of it told the player another sentence, with the land for its reason.* Truth 7-1105 holds the words, so the sentence was put back; that truth is a slow test, and the push check does not run it.
+
+## 9. The road again: under easy sail, and an anchor that waits for no cast (the lead's rulings of 22 December, 17:19 and 18:05 UTC)
+
+The lead's reader sailed `prize-home` as shipped at fifteen seeds of its own. At two the prize still ran by the road and struck: at 101 on the Black Rock, and was lost; at 31 on the mud.
+
+**Why.** She had the order to anchor in the right place, half a mile short of the road by her account. But a cast of the lead was in hand, or was itself waiting its turn while seven men braced eight yards. `Come to an anchor` puts off the braces and the sheets by itself, and it waited for the lead. That took five and a half minutes at 101 and seven at 31, at six to seven and a half knots. Once the hands were free the anchor was gone in under five minutes.
+
+**What is new:**
+1. **A league from the road, by her account, she is brought to an easy sail, once** (`Captain._ease_in`, `EASY_SAIL_NM`): royals and topgallants off her, and with the wind abeam or abaft it her courses and staysails too, so that she comes in under topsails and jib. *By the wind she keeps her courses.* Without them, in a trial at 101, she could not lie her course.
+2. **The order to anchor puts off a cast in hand or waiting** (`Captain._put_off_the_lead`), and all hands are called to the anchor in the same second. **The lead goes on** until then, and after.
+
+Both are for a prize let go from her set, on her last leg to the road. No other ship is touched. *Tried and dropped:* keeping the hands from every small task in the last mile and a half. The stream set her past the road, her course not corrected for it.
+
+**The reader's other points, in the same hash:**
+- **An order to her does not send her back to sea.** That she was let go is remembered while she is bound for the same port, through a new intent, an order given over her captain's head, or `carry on` (`Captain._begin_again`).
+- **Let go in stays,** her course is shaped again when she is about.
+- **A prize let go who strikes is spoken of** until she is at an anchor (`Squadron._sent_in`), though her captor is then alone in his set. The line is kept until she can be seen, and not used up unseen.
+- **A consort who is no prize,** aground, is spoken of and then read as before. Beyond the flags' reach she is lost to the set in the same minute, as on the trunk.
+
+### Measured: `prize-home` as shipped, no order given, to midnight
+
+SEEDTABLE
+
+**The player's own Amazon** takes the ground at some seeds on both trees. She anchors within her swing of the Black Rock by a line of her captain's own book. That is carried fault 243, older than this, and is not mended here. AMAZONS
+
+FORTYNINE
+
+TRUTHS
