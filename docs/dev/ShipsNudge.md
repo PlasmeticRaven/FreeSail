@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 02:45 UTC (the owner's save of the gate's first play is with me and parts on Linux: please replay it on the owner's machine when the owner is not playing and send four things word for word; the owner's notes are carried faults 255 and 257 to 260; the heights' order is ruled.) Nudge number: 432.
+Latest note: 2026-12-23, 03:11 UTC (your replay of the owner's save is read and booked as carried faults 262 to 264 with the causes of 255, 258 and 260; the brief cut at the Claude door is found: the program saves any result over 50,000 characters to a file; 260 is not yet a go; the gate's release is made.) Nudge number: 433.
