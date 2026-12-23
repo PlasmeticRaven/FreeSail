@@ -389,14 +389,19 @@ def seat_words(harbour_mcp: str = "") -> str:
     return SEAT_PROMPT + (ASK_OWNER_WORDS if harbour_mcp else "")
 
 
-def game_tools() -> frozenset[str]:
-    """The names of the tools the game's own bridge offers a seat the harbour started,
-    as the program reports them (each with the server's prefix): the bridge's own list,
-    not a prefix, so that a tool of another server that took the game's name is not
-    counted as the game's."""
+def game_tools(station: str = "") -> frozenset[str]:
+    """The names of the tools the game's own bridge offers a seat the harbour started at
+    `station`, as the program reports them (each with the server's prefix): the bridge's
+    own list, not a prefix, so that a tool of another server that took the game's name is
+    not counted as the game's. The director's has tools no other station has (the truth and
+    the world's orders) and is without some of theirs: judged by a ship's list, every
+    session at the director's station was refused for the game's own tools (the owner, 23
+    December)."""
+    from freesail.agents.agent import DIRECTOR
     from freesail.agents.mcp_server import offered_names
 
-    return frozenset(TOOL_PREFIX + name for name in offered_names(launched=True, harbour=True))
+    names = offered_names(launched=True, harbour=True, director=station == DIRECTOR)
+    return frozenset(TOOL_PREFIX + name for name in names)
 
 
 # What may stand for an address or a long secret in words of the model's own, which the

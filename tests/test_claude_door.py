@@ -30,6 +30,7 @@ from test_outside_door import HOLDING, LINE_WAIT_S, OTHER_DOORS_KEYS, write_stub
 
 from freesail import settings as settings_mod  # noqa: E402
 from freesail.agents import claude_cli, codex, consent  # noqa: E402
+from freesail.agents import director as director_mod  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.remote import NOT_ADMITTED_WORDS, DeskError  # noqa: E402
 from freesail.ui import harbour as harbour_mod  # noqa: E402
@@ -828,6 +829,15 @@ def test_the_games_tools_are_the_bridges_own_list_of_names(tmp_path):
     plain = MS.session(g.bridge(MODEL), script)
     assert plain == M.offered_names(launched=False, harbour=False)
     assert "get_brief" not in plain and "ask_owner" not in plain
+    # and at the director's station what its bridge lists is what the watch is given for it: its
+    # own two tools among them, and none of what only a man aboard has
+    d = director_bridge(g, harbour_mcp="a-launch-key")
+    listed = MS.session(d, script)
+    assert claude_cli.game_tools("director") == {"mcp__freesail__" + name for name in listed}
+    assert {"world_order", "truth"} <= set(listed) and "ship_view" not in listed
+    for station in ("", "captain", "watcher"):
+        theirs = claude_cli.game_tools(station)
+        assert theirs == claude_cli.game_tools() and "mcp__freesail__truth" not in theirs
 
 
 @pytest.mark.parametrize("what", list(REFUSALS))
@@ -1109,6 +1119,48 @@ def test_a_session_whose_first_report_is_as_asked_is_admitted_and_only_then_give
     assert "Claude Code session at the watcher" in s.g.http.get("/api/harbour/state").text
     # a second session for the same station is refused while this one holds it
     assert s.start().status_code == 409
+
+
+def director_bridge(g, **kw: Any):
+    """A bridge asking for the director's station, as `--station director` starts one."""
+    client = MS.GameClient("http://localhost:8000", "director", http=g.http)
+    return M.Bridge(client, MODEL, wait=0, **kw)
+
+
+def test_a_session_at_the_directors_station_is_judged_by_the_directors_own_tools(started):
+    """The owner, 23 December: "the director seat is refused by the presence of the director
+    tools". Its first report names every tool its own bridge lists, `world_order` and `truth` among
+    them, and it is admitted and given the consent conversation."""
+    names = M.offered_names(launched=True, harbour=True, director=True)
+    s = started([first_report(tools=["mcp__freesail__" + name for name in names])])
+    director_mod.set_brief(s.g.world, "quiet-passage", source="the test")
+    assert s.start(station="Director").status_code == 200
+    assert s.admitted.wait(LINE_WAIT_S), s.door().output()[0]
+    lines, _ = s.door().output()
+    assert any(line.endswith("the seat is admitted to the game.") for line in lines)
+    b = director_bridge(s.g, harbour_mcp=s.launch())
+    assert "consent" in b.call("get_brief", {}).lower() and b.phase == M.CONSENT
+
+
+@pytest.mark.parametrize(
+    "station, added, named",
+    [
+        ("watcher", "mcp__freesail__world_order", "world_order"),
+        ("director", "mcp__freesail__run_shell", "run_shell"),
+    ],
+)
+def test_a_tool_of_another_station_or_of_none_still_refuses_the_seat(
+    started, station, added, named
+):
+    """The director's tools are the game's at the director's station alone, and no other tool is
+    let in there."""
+    tools = sorted(claude_cli.game_tools(station) | {added})
+    s = started([first_report(tools=tools)])
+    director_mod.set_brief(s.g.world, "quiet-passage", source="the test")
+    assert s.start(station=station).status_code == 200
+    (refused,) = [x for x in s.read_out() if x.startswith("== The seat is refused")]
+    assert "tools that are not the game's" in refused and named in refused
+    assert not s.admitted.is_set()
 
 
 def test_a_session_is_given_nothing_of_the_game_before_the_harbour_has_admitted_it(started):
