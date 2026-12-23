@@ -290,6 +290,32 @@ def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]
 # A stand-by's sentence as a result gives it: while the wait is ahead, and once it is over
 STANDING_BY_WORDS, STAND_BY_AHEAD_WORDS = "Standing by until ", "; you will be sampled then."
 STOOD_BY_WORDS, STAND_BY_OVER_WORDS = "You stood by until ", "; that wait is over."
+# the same wait asked for again while it went on (a client that cuts a call at a minute
+# makes its model do this every minute), and a turn waited for with no stand-by
+STANDING_ALREADY_WORDS = "You are standing by already, until "
+CONTINUES_WORDS = "; this call continues that wait."
+NOT_YET_WORDS = "Your turn has not come yet; this call continues the wait for it."
+WAITED_WORDS = "This call waited for your turn; that wait is over."
+
+
+def wait_over(did: str) -> str:
+    """What a held call did, said once its wait is over: under "Your turn is open", or
+    before the words that the station is released, a sentence that the model "will be
+    sampled then", or that the call "continues that wait", is no longer true (package
+    148: the first real seat's finding, and the door's reader's of the same sentence by
+    two more roads). Any other words are given as they are."""
+    if did.startswith(STANDING_BY_WORDS) and STAND_BY_AHEAD_WORDS in did:
+        return STOOD_BY_WORDS + did[len(STANDING_BY_WORDS) :].replace(
+            STAND_BY_AHEAD_WORDS, STAND_BY_OVER_WORDS, 1
+        )
+    if did.startswith(STANDING_ALREADY_WORDS) and CONTINUES_WORDS in did:
+        return STOOD_BY_WORDS + did[len(STANDING_ALREADY_WORDS) :].replace(
+            CONTINUES_WORDS, STAND_BY_OVER_WORDS, 1
+        )
+    if did.startswith(NOT_YET_WORDS):
+        return WAITED_WORDS + did[len(NOT_YET_WORDS) :]
+    return did
+
 
 SAY_DESCRIPTION = (
     "Write a note in your journal under your mark, or nothing (leave text out), and hand "
@@ -417,6 +443,16 @@ def _progress_words(interim: dict[str, Any] | None, waited: float) -> str:
             words += f"; {n} notable line{'s' if n != 1 else ''} since {interim.get('since')}"
     return words + "."
 
+
+# The last words of a consent answer's result where no station follows it
+NO_STATION_NOT_YES_WORDS = (
+    "No station is offered in this session: the consent record for these weights "
+    "is not a yes, and the owner has been told."
+)
+NO_STATION_AFTER_YES_WORDS = (
+    "No station is offered in this session, for the reason given above; your yes stands "
+    "on record, and the owner has been told."
+)
 
 INSTRUCTIONS = (
     "FreeSail, a sailing game with a harness for language models. This server is a bridge "
@@ -952,11 +988,29 @@ class Bridge:
         (a turn, a tool's result), which a cut-off call must not lose."""
         words = self.contact(client)
         if words:
-            return words, True
+            return self._for_good_after_stop(name, args) or words, True
         text, brought = self._call_seated(name, args, call_id, progress)
         if self._reconnected:
             text, self._reconnected = f"{self._reconnected}\n\n{text}", ""
         return text, brought
+
+    def _for_good_after_stop(self, name: str, args: dict[str, Any]) -> str | None:
+        """A leaving for good sent after this session's consent conversation has closed
+        with no station: passed on to the game, which keeps it (`remote.Desk`), where
+        until package 148 every call after the close was answered with the session's
+        last words and the game never heard it. The game's words for it; None for any
+        other call, and where the game holds no seat for this door to hear it at."""
+        if self.phase != STOPPED or name != "opt_out":
+            return None
+        raw = _raw_of(name, args)
+        args = {k: v for k, v in (args or {}).items() if v is not None}
+        if not tools.truthy(tools.opt_out_args(args).get("final", False)):
+            return None
+        try:
+            a = self.game.reply(Reply(calls=(ToolCall(name, args),), raw=raw), advance=False)
+        except GameError:
+            return None
+        return str(a.get("words") or "") or None
 
     def _call_seated(
         self,
@@ -1201,10 +1255,12 @@ class Bridge:
         if brief_at is not None:
             parts.append(self._render(turns[brief_at:]))
         elif self.phase == STOPPED if stopped is None else stopped:
-            parts.append(
-                "No station is offered in this session: the consent record for these weights "
-                "is not a yes, and the owner has been told."
-            )
+            # a yes that is on record and goes on to no station (the clock stopped by a
+            # fault in the moment of the question; the game's one rule refusing the seat)
+            # is not told that its record "is not a yes": the game's own words, above,
+            # have said why no station is taken
+            yes = bool((a.get("consent") or {}).get("proceeds"))
+            parts.append(NO_STATION_AFTER_YES_WORDS if yes else NO_STATION_NOT_YES_WORDS)
         return "\n\n".join(p for p in parts if p)
 
     # -- handing the floor back, and the wait -------------------------------------------
@@ -1276,7 +1332,7 @@ class Bridge:
         if opened:
             return self._turn_open(opened, did), True
         if a.get("released"):
-            return f"{did}\n\n{a.get('words') or ''}".strip(), True
+            return f"{wait_over(did)}\n\n{a.get('words') or ''}".strip(), True
         got, a, waited = self._wait(call_id, progress)
         with self._out:  # a way out on its way to the game is let arrive
             left = self._outs != outs
@@ -1289,7 +1345,7 @@ class Bridge:
         if a.get("released"):
             # the ending first: a turn that opened and was closed by the leaving (a way
             # out taken beside this call) is shown as what came, and is not called open
-            parts = (did, self._render(got), str(a.get("words") or ""))
+            parts = (wait_over(did), self._render(got), str(a.get("words") or ""))
             return "\n\n".join(p for p in parts if p), True
         if a.get("stopped") and not a.get("released"):
             # the clock stopped by a fault in the game: the words alone, and no turn to wait for
@@ -1325,19 +1381,13 @@ class Bridge:
             return str(a.get("words") or "")
         if interim.get("standing_by"):
             until = str(interim.get("until"))
-            return f"You are standing by already, until {until}; this call continues that wait."
-        return "Your turn has not come yet; this call continues the wait for it."
+            return f"{STANDING_ALREADY_WORDS}{until}{CONTINUES_WORDS}"
+        return NOT_YET_WORDS
 
     def _turn_open(self, opened: list[Turn], did: str) -> str:
         first = opened[0].content
         line = f"Your turn is open: sample at {first.get('stamp')} ({first.get('reason')})."
-        # a stand-by's own sentence is read here after the wait it speaks of is over
-        # (package 148, the first real seat's finding: "you will be sampled then" under
-        # "Your turn is open" read as a contradiction): said in the tense that is true
-        if did.startswith(STANDING_BY_WORDS) and STAND_BY_AHEAD_WORDS in did:
-            did = STOOD_BY_WORDS + did[len(STANDING_BY_WORDS) :].replace(
-                STAND_BY_AHEAD_WORDS, STAND_BY_OVER_WORDS, 1
-            )
+        did = wait_over(did)  # said in the tense that is true now the turn is open
         body = self._render(opened)
         return f"{line}\n{did}\n\n{body}" if did else f"{line}\n\n{body}"
 

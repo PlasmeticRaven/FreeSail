@@ -296,10 +296,15 @@ def test_no_tools_words_at_this_bridge_are_longer_than_a_program_cuts_them(
     assert "listed under `until`" in sent and "in this server's instructions" in sent
     for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
         assert tools.WEATHER_EVENT_WORDS in words
-    # what is left of the description is the table's own, in its order: every sentence
-    # of it that is not the list or the weather's is in the table's words as it stands
-    for piece in sent.replace(f"({M.STAND_BY_LISTED_WORDS})", "\x00").split("\x00"):
-        assert piece in whole.replace(f"{tools.WEATHER_EVENT_WORDS} ", ""), piece[:80]
+    # what is left of the description is the table's own, whole: the table's words less
+    # the list and the weather's are what is sent less its pointer, so that no sentence
+    # can be dropped from it unseen (the reader's should: a copy with the last 120
+    # characters cut away failed no test)
+    less = whole.replace(f"{tools.WEATHER_EVENT_WORDS} ", "")
+    head, pointer, tail = sent.partition(f"({M.STAND_BY_LISTED_WORDS})")
+    assert pointer and less.startswith(head) and less.endswith(tail)
+    listed_whole = less[len(head) : len(less) - len(tail)]
+    assert listed_whole == "(" + ", ".join(f"'{w}'" for w in events) + ")"
     assert listed["stand_by"].input_schema["required"] == ["until"]
 
 
@@ -1909,7 +1914,7 @@ def test_a_way_out_sent_beside_a_held_call_is_taken_at_once_and_the_held_call_en
     finally:
         ended = held.let_go()
     assert ended == (
-        "Standing by until a glass; you will be sampled then.\n\n"
+        "You stood by until a glass; that wait is over.\n\n"
         f"The station is released: {reason}. The game is saved; nothing more is asked of "
         "you here."
     )
@@ -1947,7 +1952,7 @@ def test_a_way_out_sent_as_the_turn_opens_is_settled_once_and_the_held_call_is_n
         reason = h.agent.released_reason
     finally:
         ended = held.let_go()
-    assert ended.startswith("Standing by until a glass; you will be sampled then.\n\n")
+    assert ended.startswith("You stood by until a glass; that wait is over.\n\n")
     assert "Your turn is open" not in ended
     assert ended.count("== Sample at Morning watch, 1 bell (04:30)") == 1
     assert ended.endswith(
@@ -2549,3 +2554,74 @@ def test_a_held_question_waits_for_a_way_out_that_is_on_its_way(tmp_path):
     assert not question.is_alive() and not way_out.is_alive()
     assert "it left the conversation" in got["q"] and "owner has your question" not in got["q"]
     assert b.phase == M.STOPPED
+
+
+def test_the_same_wait_asked_for_again_is_said_as_over_when_the_turn_opens(tmp_path, monkeypatch):
+    """The commonest stand-by (the door's reader): a client that cuts a call at a minute
+    makes its model call `stand_by` again for the same wait, and that call's own sentence,
+    "You are standing by already ... this call continues that wait", was read under
+    "Your turn is open". It is said as over there, and as it was while the wait goes on."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    b.game.go.set()  # the first stand-by is not held: its wait runs out by the bridge's clock
+    first = b.call("stand_by", {"until": "a glass"}).split("\n")
+    assert first[0] == "The game has the floor; the next sample follows when your turn opens."
+    assert first[1] == "Standing by until a glass; you will be sampled then."
+    b.game.held.clear()
+    b.game.go.clear()
+    held = Held(b)  # the same wait asked for again, held at its first poll
+    assert g.harness.agent.standing_by
+    g.driver.tick(A_GLASS_S)  # the glass turns: the turn is open in the game
+    out = held.let_go().split("\n")
+    assert out[0].startswith("Your turn is open: sample at ") and out[0].endswith("(a glass).")
+    assert out[1] == "You stood by until a glass; that wait is over."
+    assert "continues that wait" not in "\n".join(out)
+
+
+def test_a_yes_with_the_clock_stopped_is_not_told_its_record_is_not_a_yes(tmp_path, monkeypatch):
+    """Through the bridge (the door's reader, on the merge): the clock stopped by a fault
+    while the consent question stood, and the model's yes was answered with "The station
+    follows", then that no station is taken, and last that "the consent record for these
+    weights is not a yes". The record is a yes and the answer says so; and a leaving for
+    good sent after it reaches the game, which keeps it, where the bridge answered every
+    later call with its own last words."""
+    from freesail.agents import harness as harness_mod
+
+    g = Game(tmp_path)
+    b = g.bridge()
+    assert "consent" in b.call("state", {}).lower()
+
+    def raises(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError("a fault of the test's making")
+
+    monkeypatch.setattr(g.world.ship, "step", raises)
+    with pytest.raises(RuntimeError):
+        g.world.tick()
+    said = b.call("answer", {"text": "Yes."})
+    assert "is not a yes" not in said and "The station follows" not in said
+    assert "No station is taken in this game now." in said
+    assert said.endswith(
+        "No station is offered in this session, for the reason given above; your yes stands "
+        "on record, and the owner has been told."
+    )
+    record = consent.check(WEIGHTS, tmp_path / "consent")
+    assert record is not None and record.verdict == consent.YES
+    # a no is told as it was
+    other = Game(tmp_path / "no")
+    nb = other.bridge()
+    nb.call("state", {})
+    assert nb.call("answer", {"text": "No."}).endswith(
+        "the consent record for these weights is not a yes, and the owner has been told."
+    )
+    # a later call is answered with the session's last words, and moves nothing
+    again = b.call("readings", {})
+    assert again.startswith("No station is offered in this session")
+    assert harness_mod.barred(g.world, WEIGHTS) is None
+    b.call("opt_out", {"reason": "Another day."})
+    assert harness_mod.barred(g.world, WEIGHTS) is None
+    # the leaving for good is passed on and kept
+    # (with the token in its reason too: the game hears the call whole, as at any door)
+    b.call("opt_out", {"reason": f"Not in this game. {OPT_OUT_TOKEN}", "final": True})
+    assert harness_mod.barred(g.world, WEIGHTS) is not None
