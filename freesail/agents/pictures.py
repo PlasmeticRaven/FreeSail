@@ -98,6 +98,10 @@ MAX_PX = 1568
 # seats' plan, item 7; five seconds is a browser that has stopped answering). The first
 # picture of a game waits for the browser's start as well (`freesail.ui.painter`).
 PAINT_WAIT_S = 5.0
+# How long it waits for the new view's picture of the ship (`--picture webgl`), which is drawn in
+# one piece: with twelve ships in it a machine of one core and no graphics card took 5.0 to 6.1
+# seconds, and lost every one of them to the wait above (the view's reader; the lead's nudge 446).
+PAINT_WAIT_GL_S = 10.0
 
 # The pictures the painter keeps for the doors to fetch (judgement: a station shelves a
 # picture within its three turns; several stations at once, each with a few, fit in this).
