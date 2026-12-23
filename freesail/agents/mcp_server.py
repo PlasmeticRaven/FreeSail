@@ -278,6 +278,8 @@ def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]
     fits in `ARGUMENT_AT_MOST`; what the weather's events mean is in the server's
     instructions; and its description says where both are."""
     words, schema = tools.description_of(name, director=director), tools.parameters_schema(name)
+    if name == "read_log":
+        words += READ_LOG_PARTS_WORDS  # (a long read comes in parts: carried fault 262)
     if len(words.encode()) <= DESCRIPTION_AT_MOST or name != "stand_by":
         return words, schema
     events, weather = f"({tools.STAND_BY_EVENTS})", f"{tools.WEATHER_EVENT_WORDS} "
@@ -350,6 +352,19 @@ PART_KEPT = (
     "The result of {name} is ready and is kept whole, in {m} parts: the result of {first} "
     "is still being read ({left} of its parts to come), and its parts come first. Nothing "
     "of either is lost: call any tool for the next part (that call is not run)."
+)
+# The library's two long pages, which are not served whole through this bridge: asked
+# for with `section: all`, each is answered with its contents and told why.
+LONG_PAGES = ("catalogue", "grammar")
+PAGE_WHOLE_REFUSED = (
+    "The {page} is not given whole at this door: {how_long} to read. Its contents follow, "
+    "as if you had asked for the {page} with no section: ask for the section you want by "
+    "a word of its heading or its number."
+)
+# What `read_log`'s own words say more at this bridge
+READ_LOG_PARTS_WORDS = (
+    " At this door a long read comes in parts (the newest 200 lines of a busy log in two, "
+    "a thousand in ten): for less, ask for fewer with count, or begin later with since_tick."
 )
 # An urgent line that comes while parts are unread is said at the head of the next part,
 # once, in the log's own words (the lead's ruling of 23 December 2026: a false-alarm wake
@@ -1174,7 +1189,50 @@ class Bridge:
     ) -> str:
         """One tool call from the client, as one reply to the game. `call_id` (from
         `begin_call`) lets a cut-off call's result go to the next call; `progress` is
-        called while `say` or `stand_by` holds the call open."""
+        called while `say` or `stand_by` holds the call open. A page of the library too
+        long to be read whole here is answered with its contents (`_page_by_contents`)."""
+        asked, page, refusal = self._page_by_contents(name, args)
+        text = self._call_as_asked(name, asked, client, call_id=call_id, progress=progress)
+        # the refusal's words go with the page's contents, where the call was run and
+        # brought them (not with a brief or a turn that came first in its place)
+        return f"{refusal}\n\n{text}" if page and text.startswith(f"the {page}") else text
+
+    def _page_by_contents(self, name: str, args: dict[str, Any]) -> tuple[dict[str, Any], str, str]:
+        """A call for one of the library's two long pages read whole (`LONG_PAGES`, with
+        `section: all`), as the call it is answered with in its place, the page's name
+        and the words of the refusal: the same topic by its contents, which name its
+        sections. Any other call as it is, with no page and no words. The lead's ruling
+        of 23 December 2026: the catalogue whole is nine results long at this door and
+        the grammar five, true to the rule and a poor thing to read."""
+        if name != "library" or not isinstance(args, dict):
+            return args, "", ""
+        topic = " ".join(str(args.get("topic") or "").lower().split()).strip("'\"")
+        page = topic.removeprefix("the ")
+        section = " ".join(str(args.get("section") or "").lower().split()).strip("'\"")
+        if page not in LONG_PAGES or section != "all":
+            return args, "", ""
+        try:
+            whole = len(self.game.library(page, "all"))
+        except GameError:
+            whole = 0
+        results = -(-whole // (RESULT_AT_MOST - PART_LINES_ROOM))
+        how_long = (
+            f"it is about {round(whole, -3):,} characters, which would be {results} results"
+            if whole > RESULT_AT_MOST
+            else "it is many results long"
+        )
+        asked = {k: v for k, v in args.items() if k != "section"}
+        return asked, page, PAGE_WHOLE_REFUSED.format(page=page, how_long=how_long)
+
+    def _call_as_asked(
+        self,
+        name: str,
+        args: dict[str, Any],
+        client: tuple[str, str] | None = None,
+        *,
+        call_id: int | None = None,
+        progress: Progress | None = None,
+    ) -> str:
         if not self.lock.acquire(blocking=False):
             # another call holds the bridge (a say or a stand_by waiting for the next
             # turn, perhaps for long): a read-only tool is answered beside it rather than
