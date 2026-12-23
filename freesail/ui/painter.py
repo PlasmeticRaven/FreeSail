@@ -186,7 +186,7 @@ class Painter:
         asked: Any = None
         coast_fault = ""
         with world.as_hull(hull):
-            most = viewer_ships.SHIPS_PICTURED  # a bound of its own, not the page's setting
+            most = viewer_ships.most_pictured(world)  # the world's own, not the page's setting
             snap = queries.snapshot(world, most)
             if seat.station != DIRECTOR:
                 # each vessel by her key to this hull, as the doors serve every other answer

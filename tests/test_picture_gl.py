@@ -157,30 +157,42 @@ def test_the_model_is_shown_the_new_picture_only_where_the_server_is_told():
     assert b["coast"] == json.loads(json.dumps(viewer_coast.coast_view(w)))
 
 
-def test_a_models_picture_has_the_nearest_four_ships_whatever_the_page_draws():
-    """The lead's nudge 440: the page draws as many ships as the player sets, or as may be at full
-    detail; a picture given to a model keeps a bound of its own, the nearest four, since it has
-    1.5 s to be drawn in. Six ships in sight under a cap of twelve, and the player's setting at six:
-    the page is served six, and the painter is handed the nearest four and their drawings."""
+def test_a_models_picture_has_as_many_ships_as_may_be_at_full_detail_and_twelve_at_most():
+    """The owner's rule (V-g59): "match the amount of full-detail ships currently allowed, or 12,
+    whichever is lower". Fourteen ships in sight, and the player's own number at two and then at
+    fourteen: the page is served that many, and the painter is handed the nearest so many by the
+    cap in force, and their drawings, with the page's floor of four and never more than twelve."""
     from freesail.ui.server import Driver, create_app
+    from freesail.world import crews
 
     w = _world(12)
-    w.crewed_settings = {"cap": 12}
-    for i, cables in enumerate((14.0, 8.0, 20.0, 11.0, 17.0, 6.0)):
-        off = destination(w.position, 100.0 + 30.0 * i, cables * units.CABLE)
+    w.crewed_settings = {"cap": 0}
+    for i in range(14):
+        off = destination(w.position, 100.0 + 11.0 * i, (6.0 + (5 * i) % 14) * units.CABLE)
         where = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
         put(w, "merchant brig", "britain", where, CRUISE, name=f"Brig {i}")
     w.run(61)
     driver, kept = Driver(w), _Kept()
-    driver.ships_most = 6
     painter = create_app(driver, canvas=kept, picture="webgl").state.painter
-    page = [s["key"] for s in driver.snapshot()["ships"]]
-    assert len(page) == 6
-    pic = painter.paint_for(w, _seat(w), SHIP, "90", "now")
-    assert not isinstance(pic, str), pic
-    (asked,) = kept.asked
-    keys = [s["key"] for s in asked["snapshot"]["ships"]]
-    assert keys == page[:4] and sorted(asked["graphs"]) == sorted(keys)
+    for crewed, most in (
+        ({"cap": 0}, 4),
+        ({}, crews.CREWED_CAP + crews.HELD_OVER_CAP),
+        ({"cap": 8}, 8 + crews.HELD_OVER_CAP),
+        ({"cap": 12}, 12),
+        ({"cap": 40}, 12),
+    ):
+        w.crewed_settings = crewed
+        for page_most in (2, 14):
+            driver.ships_most = page_most
+            page = [s["key"] for s in driver.snapshot()["ships"]]
+            assert len(page) == page_most
+            pic = painter.paint_for(w, _seat(w), SHIP, "90", "now")
+            assert not isinstance(pic, str), pic
+            asked = kept.asked.pop()
+            keys = [s["key"] for s in asked["snapshot"]["ships"]]
+            assert len(keys) == most, crewed
+            assert keys[:page_most] == page[:most]
+            assert sorted(asked["graphs"]) == sorted(keys)
 
 
 def test_a_fault_in_the_coasts_reading_leaves_the_picture_and_never_raises(monkeypatch):
