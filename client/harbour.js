@@ -765,6 +765,7 @@
       door: "codex",
       station: $("t-codex-station").value.trim(),
       ship: $("t-codex-ship").value.trim(),
+      effort: $("t-codex-effort").value.trim(),
     }).then(paneFor).catch(function (e) {
       show($("t-codex-error"), e.message);
     }).finally(function () {
