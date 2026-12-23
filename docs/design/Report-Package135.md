@@ -1,8 +1,9 @@
 # Package 135, the lugs and the settee clear of their raked masts (carried fault 254; report)
 
-The pilot's builder, 23 December 2026, for the lead. On the trunk at 2d45e2e1, on
-`pkg-135-lugs`, one commit and this report's words: the owner's ruling of 5 December (V-l, built on package 90's branch at 69c257d0),
-brought onto today's view. The reports below this one stand where this one does not speak.
+The pilot's builder, 23 December 2026, for the lead. On the trunk at 2d45e2e1, on `pkg-135-lugs`,
+one commit and this report's words. It is the owner's ruling of 5 December (V-l, built on package
+90's branch at 69c257d0), brought onto today's view. The reports below this one stand where this one
+does not speak.
 
 ## In a line
 
