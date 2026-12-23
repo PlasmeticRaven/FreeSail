@@ -1170,6 +1170,43 @@ def test_the_desktop_entries_are_shown_first_and_written_on_the_word(port, clien
     assert state["desktop"]["entries"] == ["freesail-captain", "freesail-director"]
     none = client.post("/api/harbour/desktop", json={"stations": []})
     assert none.status_code == 400
+    # the file the settings name here is not the desktop client's own, which is the only
+    # one the client reads: the answers say so, each naming the client's own, so that
+    # the page does not tell a player to start the client again as if that would serve
+    own = str(S.clients_own_desktop_config())
+    assert own != str(path)
+    assert shown["clients_own"] == own == written["clients_own"]
+    assert state["desktop"]["clients_own"] == own
+
+
+def test_the_page_does_not_say_to_restart_the_client_for_a_file_the_client_never_reads():
+    """The door's reader, on bca3207b: with the entries written to a file that is not
+    the desktop client's own, the page said "Quit the desktop client fully and start it
+    again", and no tools appeared. In the page's script that sentence is said only
+    where the file is the client's own; elsewhere the page says the client does not
+    read the file, names the client's own, and says starting it again will not serve.
+    The field's help says the same."""
+    script = (ROOT / "client" / "harbour.js").read_text(encoding="utf-8")
+    (written,) = [line for line in script.splitlines() if '"Written to "' in line]
+    assert written.count("Quit the desktop client fully and start it again.") == 1
+    assert (
+        '(r.clients_own ? notTheClients(r.clients_own) + " Starting the client again will '
+        'not bring these stations in." : "Quit the desktop client fully and start it again.")'
+    ) in written
+    assert (
+        '"This is not where the desktop client keeps its file (" + own + "), and the client '
+        "does not read it: the entries serve only if you copy them into the client's own "
+        "file, or leave this place empty and the variable FREESAIL_DESKTOP_CONFIG unset and "
+        'write them there."'
+    ) in script
+    (shown,) = [line for line in script.splitlines() if "would read" in line]
+    assert "r.clients_own ?" in shown and "notTheClients(r.clients_own)" in shown
+    words = (ROOT / "client" / "harbour-words.js").read_text(encoding="utf-8")
+    assert (
+        "Empty: where the client keeps it, which is the only file the client reads (or, if "
+        "the variable FREESAIL_DESKTOP_CONFIG is set, the file it names, which the client "
+        "does not read)."
+    ) in words
 
 
 def test_the_shortcut_is_shown_before_it_is_written(client):

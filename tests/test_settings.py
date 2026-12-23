@@ -629,6 +629,39 @@ def test_no_test_runs_under_a_settings_file_of_the_machines():
     assert Path(folder).parent == path.parent and not Path(folder).exists()
 
 
+def test_the_clients_own_file_is_the_platforms_whatever_the_variable_names(tmp_path):
+    """The desktop client knows nothing of the game's variable: its own file is where the
+    platform keeps it, and a file named otherwise is told from it."""
+    named = {"FREESAIL_DESKTOP_CONFIG": str(tmp_path / "x.json")}
+    own = Path("/h/.config/Claude/claude_desktop_config.json")
+    assert S.clients_own_desktop_config("linux", named, Path("/h")) == own
+    assert S.clients_own_desktop_config("linux", {}, Path("/h")) == own
+    theirs = S.clients_own_desktop_config()
+    assert S.not_the_clients_own(tmp_path / "x.json") == str(theirs)
+    assert S.not_the_clients_own(theirs) == ""
+    assert S.not_the_clients_own(S.desktop_config_path()) == str(theirs)  # (the suite's)
+
+
+def test_a_clients_file_path_the_terminal_did_not_fill_in_is_said_as_that(tmp_path):
+    """The door's reader, on bca3207b: a variable written for another kind of terminal
+    stayed in the path as text; a folder of that name was made and the page said
+    "Written to". The entries are not written, nothing is made, and the refusal says
+    what happened, as the settings file's own path does."""
+    entries = {"freesail-captain": {"command": "py", "args": []}}
+    for odd, name in (
+        (str(tmp_path / "$env:APPDATA" / "Claude" / "c.json"), "$env:APPDATA"),
+        (str(tmp_path / "%APPDATA%" / "Claude" / "c.json"), "%APPDATA%"),
+    ):
+        with pytest.raises(S.SettingsError) as refused:
+            S.write_desktop_config(odd, entries)
+        said = str(refused.value)
+        assert f"The path of the client's file holds '{name}', a name the terminal did not" in said
+        assert "%NAME%" in said and "$env:NAME" in said
+    assert list(tmp_path.iterdir()) == []
+    plain = tmp_path / "100% mine $" / "c.json"
+    assert S.write_desktop_config(plain, entries) is None and plain.exists()
+
+
 def test_a_variable_names_the_desktop_clients_file_where_the_settings_name_none(tmp_path):
     """`FREESAIL_DESKTOP_CONFIG` names the desktop client's configuration file, as
     `FREESAIL_SETTINGS` names the settings file; unset or empty, the platform's place

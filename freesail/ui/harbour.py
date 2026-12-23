@@ -1984,7 +1984,11 @@ class Harbour:
             "saves": self.saves(),
             "settings": {"path": str(self.path), "error": error},
             "credential": settings_mod.credential_words(),
-            "desktop": {"path": str(desktop), "entries": present},
+            "desktop": {
+                "path": str(desktop),
+                "entries": present,
+                "clients_own": settings_mod.not_the_clients_own(desktop),
+            },
             "url": self.game_url,
             # said on the page beside the door that is for the player's own play, where
             # the game is served to other devices; "" otherwise
@@ -2024,6 +2028,9 @@ class Harbour:
 
         out: dict[str, Any] = {
             "path": str(path),
+            # the client's own file, where this is another: the client reads only its
+            # own, and the page must not say that starting it again will serve
+            "clients_own": settings_mod.not_the_clients_own(path),
             "entries": entries,
             "text": json.dumps(doc, indent=2, ensure_ascii=False) + "\n",
             "written": False,

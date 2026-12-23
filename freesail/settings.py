@@ -246,6 +246,24 @@ def desktop_config_path(
     return config_home(platform, environ, home) / "Claude" / "claude_desktop_config.json"
 
 
+def clients_own_desktop_config(
+    platform: str = sys.platform, environ: Mapping[str, str] | None = None, home: Path | None = None
+) -> Path:
+    """Where the desktop client itself keeps its configuration file, which is the only
+    place it reads: `desktop_config_path` without `FREESAIL_DESKTOP_CONFIG`, a variable
+    of the game's that the client knows nothing of."""
+    environ = os.environ if environ is None else environ
+    without = {k: v for k, v in environ.items() if k != DESKTOP_CONFIG_ENV}
+    return desktop_config_path(platform, without, home)
+
+
+def not_the_clients_own(path: str | Path) -> str:
+    """The client's own file's path where `path` is another file than that, else ""."""
+    own = clients_own_desktop_config()
+    here = os.path.normcase(os.path.abspath(Path(path).expanduser()))
+    return "" if here == os.path.normcase(os.path.abspath(own)) else str(own)
+
+
 def python_command(platform: str = sys.platform) -> str:
     """The command that starts Python in an entry another program runs: the launcher `py`
     on Windows, `python3` elsewhere."""
@@ -935,6 +953,16 @@ def write_desktop_config(path: str | Path, entries: Mapping[str, dict[str, Any]]
     was beside it (`.bak`) first. Returns the copy's path, or None for a new file. Refused
     inside the repository (an entry holds a model's name)."""
     p = Path(path)
+    unfilled = _UNFILLED.search(str(p))
+    if unfilled:
+        # (as for the settings file's own path, `save_settings`: a folder of that name
+        # was made and the page said "Written to")
+        raise SettingsError(
+            f"The path of the client's file holds '{unfilled.group(0)}', a name the terminal "
+            "did not fill in: it was written for another kind of terminal. In the Command "
+            "Prompt a variable is written %NAME%; in PowerShell, $env:NAME. Set it again in "
+            "the way of the window you are in, or leave it unset."
+        )
     if inside_repository(p):
         raise SettingsError(f"{p} is inside the game's folder; the client's file is not.")
     existing = p.read_text(encoding="utf-8") if p.exists() else None

@@ -4106,6 +4106,10 @@ def test_a_cut_call_to_a_tool_the_bridge_does_not_list_is_kept_for_the_next_call
         "its result reached you, and that result comes first."
     )
     assert "== The brief (operator text; the only operator message) ==" in nxt
+    # (the kept result whole, to its first sample: the reader's may, a result cut short
+    # after the brief's heading passed)
+    assert "== Sample at" in nxt
+    assert nxt.rstrip().endswith("(the readings tool gives every row).")
     assert "written with the brief unread" not in [e.text for e in g.harness.journal.entries]
 
 

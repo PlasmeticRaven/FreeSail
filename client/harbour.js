@@ -422,7 +422,7 @@
     clear(gd);
     if (!s.doors.length) li(gd, "none started from the harbour", "muted");
     s.doors.forEach(function (d) { li(gd, d.words, "door-" + d.state); });
-    $("d-desktop-path").textContent = s.desktop.path;
+    $("d-desktop-path").textContent = s.desktop.path + (s.desktop.clients_own ? " (not the client's own file, which is " + s.desktop.clients_own + ")" : "");
     $("d-present").textContent = s.desktop.entries.length ? s.desktop.entries.join(", ") : "none";
     var cr = $("d-credential");
     clear(cr);
@@ -545,16 +545,22 @@
     return Array.prototype.map.call(document.querySelectorAll("#d-stations input:checked"), function (c) { return c.value; });
   }
 
+  // said wherever the entries' file is not the desktop client's own: the client reads
+  // only its own, whatever the settings or FREESAIL_DESKTOP_CONFIG name
+  function notTheClients(own) {
+    return "This is not where the desktop client keeps its file (" + own + "), and the client does not read it: the entries serve only if you copy them into the client's own file, or leave this place empty and the variable FREESAIL_DESKTOP_CONFIG unset and write them there.";
+  }
+
   $("btn-desktop-show").addEventListener("click", function () {
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value }).then(function (r) {
-      show($("d-desktop-text"), "The client's file, " + r.path + ", would read:\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes."));
+      show($("d-desktop-text"), (r.clients_own ? "The file " + r.path + " would read as below. " + notTheClients(r.clients_own) : "The client's file, " + r.path + ", would read:") + "\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes."));
       $("btn-desktop-write").disabled = false;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });
   $("btn-desktop-write").addEventListener("click", function () {
     if (!window.confirm("Write these entries into the desktop client's file? The file as it is now is kept beside it (.bak).")) return;
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value, write: true }).then(function (r) {
-      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". Quit the desktop client fully and start it again.\n\n" + r.text);
+      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". " + (r.clients_own ? notTheClients(r.clients_own) + " Starting the client again will not bring these stations in." : "Quit the desktop client fully and start it again.") + "\n\n" + r.text);
       $("btn-desktop-write").disabled = true;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });
