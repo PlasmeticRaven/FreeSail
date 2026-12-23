@@ -176,6 +176,29 @@ Each in a scratch copy; nothing planted, every truth passes.
 *What they do not find:* a coarse tile whose distances to the shore alone are old, its ground being right; the build's own check of
 each tile against its record finds that.
 
+## Four tests of the view that stood on the old far ground
+
+`tests/test_coast_in_sight.py` was not in this step's first list of tests, and the cloud's check found four of its tests failing. Each
+had taken its case from the shipped chart, and the case was a fault that the rule puts right. Each now makes its case in a chart of its
+own, and asks the view the same question.
+
+| test | it stood on | it stands on | planted, and found by it |
+|---|---|---|---|
+| `test_ground_that_covers_is_drawn_by_the_tide_and_not_by_the_height_a_far_cell_holds`, `[clear of the centre]` | far heights of 6.1 to 6.2 m that the shipped layer held over ground that covers | 6.1 m put over such ground in the test's own chart, after asserting that the shipped layer holds none | the far cell keeps its height over ground that covers (`_covers` dropped, `freesail/api/viewer_coast.py`) |
+| the same, `[falmouth]` | the same, off Falmouth | the same | the same |
+| the same, `[plymouth]` | the same, off Plymouth | the same | the same |
+| `test_land_raised_in_the_finer_level_alone_is_never_open_sea` | an island raised at 50.3558 N 4.1535 W, water in the far grid; it is Drake's Island, and the far grid has it now, 20.5 m | an island raised in open water at 50.3450 N 4.1480 W | land read by the level's own cells alone (`_land_of_the_chart`) |
+
+## On the trunk again
+
+The trunk at 7733e3d0 was taken in (the crewing pause, and the ships in view): no file changed on both sides. Run here on the merged tree, with the
+slow tests: the files that joined, the view's and the ships' in WebGL, 295 passed and one failed; that one is the picture's time budget
+(`test_picture_gl`), which by its own words is run alone on a quiet machine and was run beside four other jobs; the cloud ran it
+alone on this tree, and it passed. Then six pinned days (the merchant's, truths 77 and 78, the intent's, the cruise's part of 77, and the owner's
+tender), 6 passed; and `test_chart`, `test_chart_tools`, `test_chart_waters`, `test_heights`, `test_ports`, `test_squadrons`, `test_business` and
+`test_replay`, 405 passed. The push check on 135e4704 is green: 12,455 passed, none failed. An earlier push of this step shows a failed
+"downloads" run: GitHub found no Apple-silicon Mac to try it on, and nothing of this step is in that.
+
 ## Not in it
 
 - **Dartmouth's berth**, above.
