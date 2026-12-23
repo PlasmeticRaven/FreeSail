@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 03:23 UTC (your page on 260: A, the sea drawn aboard any followed ship with nothing set on any ship, is a go for the view's builder beside 256; B, the sea unsteadying only the player's first ship, is carried fault 267 and the owner's word; the view's tests passed by both readers; Dartmouth's river is carried fault 266.) Nudge number: 434.
+Latest note: 2026-12-23, 04:00 UTC (the owner on 267: "Give all ships the sea"; package 150 is launched to build it, on its own branch; part A of 260 for the view stands as it was.) Nudge number: 435.
