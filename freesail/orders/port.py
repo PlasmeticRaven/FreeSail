@@ -229,8 +229,6 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
                 f"The {called(world, world, vessel, name)} has no captain of her own to receive "
                 "the boat; it is not sent."
             ) from None
-    if target is world:  # the World's first ship, whose id is "the ship"; the giver's own or not
-        target = getattr(world, "players", None) or world
     if target is world or target is getattr(world, "own", None):
         raise OrderError("The boat is sent to another ship, not to her own.")
     if not isinstance(target, type(getattr(world, "own", None))):

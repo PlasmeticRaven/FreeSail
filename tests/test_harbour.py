@@ -857,32 +857,6 @@ def _ended_while_a_page_asks(port) -> list[dict]:
     return seen
 
 
-def test_the_end_of_a_game_names_a_save_that_several_seats_left_once(
-    port, client, tmp_path, monkeypatch
-):
-    """Nudge 454: the stations of a squadron stood down in one second leave one game, and it is
-    one file; the end of the game says its name once, and another save's beside it."""
-    from types import SimpleNamespace
-
-    begun = client.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
-    assert begun.status_code == 200
-    h = client.app.state.harbour
-    seats = {k: SimpleNamespace(saves=["old.json"], released=True) for k in ("a", "b", "c")}
-    monkeypatch.setattr(h.driver.desk, "seats", dict(seats))
-    door = SimpleNamespace(id="d", running=True)
-    monkeypatch.setattr(h, "doors", {"d": door})
-
-    def stopped(_id: str) -> None:
-        door.running = False
-        for k, name in (("a", "one"), ("b", "one"), ("c", "another")):
-            seats[k].saves.append(str(tmp_path / f"{name}.json"))
-
-    monkeypatch.setattr(h, "stop_door", stopped)
-    ended = client.post("/api/harbour/end", json={"lose_unsaved": True})
-    assert ended.status_code == 200, ended.text
-    assert ended.json()["lines"][-1].endswith("was saved as one, another, among your saves.")
-
-
 def test_truth_7_771_a_page_that_asks_while_a_game_ends_finds_one_whole_game_or_none(port, client):
     """The lock's order of the start, held at the end (the harbour's lock first, then the
     driver's): asked at every line the end runs, the state is the whole game (started, its

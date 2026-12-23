@@ -403,7 +403,7 @@ def test_a_models_picture_with_twelve_ships_comes_well_within_the_tools_wait():
     on a machine that draws without a graphics card.
 
     It gates nothing and is measured beside nothing: under workers it is skipped, for the page's
-    clock runs on while they hold the cores (2.60 s under three workers on the lead's machine). No
+    clock runs on while they hold the cores (2.60 s against 2.05 alone, by the view's reader). No
     job of the cloud runs it as the workflows stand: the shards and the fast tier leave it out or
     skip it, and the pace job has no browser. By hand, on a quiet machine:
     `python -m pytest --slow -m pace tests/test_ship_gl_ships.py`."""

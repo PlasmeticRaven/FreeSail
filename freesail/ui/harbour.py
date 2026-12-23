@@ -1822,15 +1822,12 @@ class Harbour:
                     with contextlib.suppress(Exception):
                         self.stop_door(door.id)
             # the saves the stand-downs wrote, by the seats' own record of them (not by the
-            # saves place's names, which a save of the same name would hide), each once: those
-            # who leave in one second leave one game, and it is one file
-            written = list(
-                dict.fromkeys(
-                    Path(path).stem
-                    for seat in seats
-                    for path in (getattr(seat, "saves", []) or [])[before.get(id(seat), 0) :]
-                )
-            )
+            # saves place's names, which a save of the same name would hide)
+            written = [
+                Path(path).stem
+                for seat in seats
+                for path in (getattr(seat, "saves", []) or [])[before.get(id(seat), 0) :]
+            ]
         lines = ["The game is ended."]
         if written:
             lines.append(

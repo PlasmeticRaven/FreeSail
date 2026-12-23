@@ -184,7 +184,7 @@ def book_words(world: World) -> str:
 def agent_save_path(world: World) -> str:
     """Where an agent's harness saves the game on an opt-out or a stand-down (spec M4
     §11): the same name the server offers a download under, in the working directory."""
-    return replay_mod.save_name(world)
+    return f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
 
 
 def station_watcher(world: World, kind: str, out=None) -> Any:
@@ -204,18 +204,15 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
     model = fake_mod.narrator()
 
     def save(w: World, reason: str) -> str:
-        path = agent_save_path(w)
-
-        def told(whole: World) -> None:
-            if out is not None:
-                # the digest, so a replay of the file can be checked against it (`replay`)
-                print(
-                    f"Saved to {path} ({reason}); the log's digest is {whole.log.digest()[:16]}.",
-                    file=out,
-                    flush=True,
-                )
-
-        return str(replay_mod.save_to_file(w, path, then=told))
+        p = replay_mod.save_to_file(w, agent_save_path(w))
+        if out is not None:
+            # the digest, so a replay of the file can be checked against it (`replay`)
+            print(
+                f"Saved to {p} ({reason}); the log's digest is {w.log.digest()[:16]}.",
+                file=out,
+                flush=True,
+            )
+        return str(p)
 
     existing = world.agents.get("watcher")
     if existing is not None:

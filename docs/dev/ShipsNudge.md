@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 13:30 UTC (the tip f6335e53 is taken as named, staged and with both readers; a captain's plain yes does not count, the answer's result says so to the captain, a commit of its own after the merge; fault 301 is 189's). Nudge number: 465.
+Latest note: 2026-12-23, 14:00 UTC (carried fault 303's two commits taken as named, staged on `claude/trial-2` 34431751, two readers; one thing asked of a man left in no ship; the play reader's width, the full stop, the comma and the colon, goes into the one mending commit under rule 1, with its test over the vocabulary). Nudge number: 469.

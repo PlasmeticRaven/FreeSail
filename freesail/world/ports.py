@@ -1098,18 +1098,9 @@ def _port_state(
 # ---------------------------------------------------------------------------
 
 
-# `BoatState`'s fields of package 60's transfer (the company moved by the boat) and the ships her
-# people are of, left out of a checkpoint while empty.
-_TRANSFER_FIELDS = (
-    "hands",
-    "joining",
-    "loads",
-    "load_no",
-    "load_of",
-    "people_of",
-    "landing_of",
-    "fetching_of",
-)
+# `BoatState`'s fields of package 60's transfer (the company moved by the boat), left out of a
+# checkpoint while empty.
+_TRANSFER_FIELDS = ("hands", "joining", "loads", "load_no", "load_of")
 
 
 @dataclass
@@ -1150,14 +1141,6 @@ class BoatState:
     # many; plain class defaults, so a checkpoint from before loads
     hands: tuple[Any, ...] = ()
     joining: tuple[str, ...] = ()
-    # on an errand to another ship, the ship each of `people`, `landing` and `fetching` is of, in
-    # their order. An id is a man's post's, the same in every ship ("captain"): held by it alone, a
-    # boat sent for a visiting captain brought away the captain of the ship she was sent to, and of
-    # two boats out at once each set down the other's man (carried fault 303). Beside the ids and
-    # not in them, so that a build from before reads the lists as it did, and loses nobody
-    people_of: tuple[str, ...] = ()
-    landing_of: tuple[str, ...] = ()
-    fetching_of: tuple[str, ...] = ()
     loads: tuple[tuple[tuple[Any, ...], tuple[Any, ...]], ...] = ()
     load_no: int = 0
     load_of: int = 0
@@ -1171,12 +1154,6 @@ class BoatState:
             if not state.get(key):
                 state.pop(key, None)
         return state
-
-    def each(self, which: str) -> list[tuple[str, str | None]]:
-        """The persons of `people`, `landing` or `fetching`, each his id and the ship he is of;
-        None for the ship where the boat was not told it (a checkpoint from before)."""
-        ids, of = getattr(self, which), getattr(self, f"{which}_of")
-        return list(zip(ids, of if len(of) == len(ids) else (None,) * len(ids), strict=True))
 
     def words(self, towed: bool = False, too_fast: bool = False) -> str:
         """Her state in words; `towed`, a boat towed astern on her painter (package 90, A4),

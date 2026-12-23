@@ -129,8 +129,7 @@ def wardroom_world(run_s: int = 3600):
             return Reply()
         if orders:
             return Reply(calls=(call("submit_order", text=orders.pop(0)),))
-        # on a tripwire of the ship's own state as well, which the stand-by holds while it waits
-        return Reply(calls=(call("stand_by", until="eight bells or the wind over 60 knots"),))
+        return Reply(calls=(call("stand_by", until="eight bells"),))
 
     oh = Harness(world, officer(policy, world=world), Fake([keep_her], loop=True), save=None)
     oh.start()
@@ -160,7 +159,7 @@ def jobs(run_s: int = LIST_RUN_S) -> list[tuple]:
         out += [("scenario", path.name, seconds) for seconds in sorted({RUN_S, run_s})]
     out += [("world", i) for i in range(len(WORLDS))]
     out += [("wardroom",), ("practice",), ("boat",), ("plugs",), ("boarding",), ("orders",)]
-    out += [("lateens",), ("astern",), ("book",), ("spars",)]
+    out += [("lateens",), ("astern",)]
     return out
 
 
@@ -411,48 +410,6 @@ def orders_world():
     return world
 
 
-def book_world():
-    """The frigate's captain at his book: a sheet drafted, shown and posted (the play reader of
-    23 December: the World keeps its books from the first asking on, and no game of the census
-    had asked, so that every later save of such a game was refused as a checkpoint); a quarter of
-    an hour."""
-    from freesail.api.session import make_world
-    from freesail.core.world import Scenario
-
-    world = make_world(
-        7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario(wind_speed_kn=12.0)
-    )
-    for order in BOOK_ORDERS:
-        world.submit(order)
-        world.run(60)
-    world.run(600)
-    return world
-
-
-BOOK_ORDERS = (
-    'draft a book "night orders": standing order "well": every glass then sound the well',
-    'draft a book "the passage": We made the Lizard at noon.',
-    "the books",
-    'show the book "night orders"',
-    'post the book "night orders"',
-)
-
-
-def spars_world():
-    """The frigate sending down her topgallant yards, the hands at it when the checkpoint is
-    taken (the play reader of 23 December): the work holds the spars of the class it takes, which
-    no other work of the census does; five minutes."""
-    from freesail.api.session import make_world
-    from freesail.core.world import Scenario
-
-    world = make_world(
-        7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario(wind_speed_kn=12.0)
-    )
-    world.submit("send down the topgallant yards")
-    world.run(300)
-    return world
-
-
 def lateens_world():
     """The tartane under plain sail in a working breeze, trimmed and then kept full and by, her
     whole lateens' sheets hauled in for the helm by the watch (package 90, X-9): the memo of it
@@ -545,8 +502,6 @@ MADE = {
     "plugs": ("a shot hole plugged", plugs_world),
     "boarding": ("a boarding", boarding_world),
     "orders": ("the everyday orders", orders_world),
-    "book": ("a book drafted", book_world),
-    "spars": ("the topgallant yards coming down", spars_world),
     "lateens": ("a lateen ship kept full and by", lateens_world),
     "astern": ("a lateen ship taken aback on her course", astern_world),
 }
