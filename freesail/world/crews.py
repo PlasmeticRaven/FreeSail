@@ -65,6 +65,9 @@ __all__ = [
     "CREWED_CAP",
     "CREWED_DEMOTE_NM",
     "crewed_settings_of",
+    "give_crewed",
+    "ship_opened",
+    "set_crewed",
     "settings",
     "CREWED_FLOOR_TICKS_S",
     "CREWED_NM",
@@ -728,6 +731,20 @@ def release_done(world: World) -> None:
     world.sea_vessels.crewed_ids = _crew_ids(world)
 
 
+def ship_opened(world: World, words: str) -> tuple[Any, CrewedWorld]:
+    """`station_world` for a door outside the game (the desk's, the harbour's): where asking for
+    a station aboard makes her a hull, before any model has taken it, the making is an input of
+    the game at its place. A replay that made her only as the station was taken had her a body
+    of the plan's for those seconds, and parted there (carried fault 264, the owner's captains
+    seated from the harbour)."""
+    vessel = world.vessels.find(words)
+    was = vessel is not None and vessel.crew is not None
+    vessel, crew = station_world(world, words)
+    if not was:
+        world.inputs.append({"tick": world.clock.tick, "ship_opened": str(vessel.id)})
+    return vessel, crew
+
+
 def _dealing(world: World, vessel: Any) -> bool:
     return vessel.dealing_tick >= 0 and world.clock.tick - vessel.dealing_tick <= DEALING_S
 
@@ -793,6 +810,35 @@ def crewed_settings_of(raw: Any, where: str = "the scenario") -> dict[str, Any]:
             )
         out["stationed"] = word
     return out
+
+
+def set_crewed(world: Any, raw: Any, where: str = "the flags") -> None:
+    """The crewed budget a driver sets, from its flags or the harbour's settings, over the
+    scenario's: an input of the game at its place, since how many ships are crewed is what they
+    do (carried fault 264: it was in no save, and a game begun under another cap than the
+    machine's own was another game from its first minute when it was replayed)."""
+    chosen = crewed_settings_of(raw, where)
+    if chosen == (getattr(world, "crewed_settings", None) or {}):
+        return
+    give_crewed(world, {"tick": world.clock.tick, "crewed_settings": chosen})
+
+
+def crewed_at_the_start(world: Any) -> dict[str, Any]:
+    """The budget set before that was an input, which no input of the game says: a game begun
+    under an older build and taken up from its checkpoint has it so."""
+    given = [e for e in world.inputs if "crewed_settings" in e]
+    chosen = given[0].get("over") if given else getattr(world, "crewed_settings", None)
+    return dict(chosen or {})
+
+
+def give_crewed(world: Any, entry: dict[str, Any]) -> None:
+    """The input made, or given again by a replay; `over`, what it changed, where it is the
+    game's first and there was one."""
+    was = crewed_at_the_start(world)
+    if was and not any("crewed_settings" in e for e in world.inputs):
+        entry = {**entry, "over": was}
+    world.crewed_settings = dict(entry["crewed_settings"])
+    world.inputs.append(dict(entry))
 
 
 def settings(world: Any) -> tuple[int, float, float]:

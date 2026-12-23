@@ -260,6 +260,19 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 135, step 9 (carried fault 205): a crewed ship's part of a tick raises (10 s,
         # her world's making the most of it)
         "test_clock_fault.py::test_a_tick_that_raises_in_another_ships_part_holds_the_whole_game",
+        # carried fault 264: an encounter begun twice and replayed twice (12 s)
+        *(
+            "test_set_from_outside.py::test_truth_7_998_the_crewed_budget_a_driver_set_is_in_the_save"
+            f"[{flag}]"
+            for flag in ("--crewed-cap-1", "--crewed-range-2")
+        ),
+        *(
+            "test_set_from_outside.py::test_truth_7_998_a_ship_the_harbour_opened_before_her_seat_"
+            f"was_taken[{asks}]"
+            for asks in ("reserves", "asks the rule", "opens the door")
+        ),
+        "test_set_from_outside.py::test_truth_7_998_an_older_game_taken_up_from_its_checkpoint_"
+        "keeps_its_budget",
         # carried fault 249: a boat's whole errand sailed twice, the second time to the second
         # that breaks (12 to 42 s)
         *(
