@@ -244,6 +244,7 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
 # The length at which a command-line agent's program cuts a tool's description: written
 # here in the test's own figures, not read from the bridge's.
 CUT_AT_BYTES = 2048
+CUT_ARGUMENT_AT_BYTES = 4096
 
 
 @pytest.mark.parametrize("station", ["watcher", "director"])
@@ -256,8 +257,9 @@ def test_no_tools_words_at_this_bridge_are_longer_than_a_program_cuts_them(
     tool's description this bridge lists, for a station or the director, for a session
     the harbour started or another, is longer than the program's cut; nor are the
     server's own instructions. And nothing of `stand_by`'s words is lost by it: every
-    event the table's description names, and what the weather's events mean, is in what
-    is sent under its argument."""
+    event the table's description names is sent under its argument, within the length
+    an argument's words are kept to, and what the weather's events mean is in the
+    server's instructions."""
     g = Game(tmp_path)
     b = M.Bridge(GameClient("http://localhost:8000", station, http=g.http), WEIGHTS, wait=5.0)
     b.launched = b.harbour_mcp = launched
@@ -281,13 +283,28 @@ def test_no_tools_words_at_this_bridge_are_longer_than_a_program_cuts_them(
 
     events = [w for w, spec in R.EVENTS.items() if not spec.absent]
     assert len(events) > 100
-    for w in events:
-        assert f"'{w}'" in under, w
-    assert tools.WEATHER_EVENT_WORDS in under and "listed under `until`" in sent
-    # what is left of the description is the table's own, in its order: every sentence
-    # of it that is not the list or the weather's is in the table's words as it stands
-    for piece in sent.replace(f"({M.STAND_BY_LISTED_WORDS})", "\x00").split("\x00"):
-        assert piece in whole.replace(f"{tools.WEATHER_EVENT_WORDS} ", ""), piece[:80]
+    # every event, one by one and no other, under the argument: its words there are no
+    # longer than a program's newer cut either (whether a program cuts an argument's
+    # words is not documented; the reader's should of 22 December 2026). Each event is
+    # written bare, parted from the next by a comma, which no event's own words hold.
+    assert len(under.encode()) <= CUT_ARGUMENT_AT_BYTES, len(under.encode())
+    assert not any("," in w for w in events)
+    head, _, listed_events = under.partition("parted from the next by a comma: ")
+    assert head.startswith(TOOLS["stand_by"].params["until"])
+    assert listed_events.endswith(".") and listed_events[:-1].split(", ") == events
+    # what the weather's events mean is in the server's instructions, each of the two
+    assert "listed under `until`" in sent and "in this server's instructions" in sent
+    for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
+        assert tools.WEATHER_EVENT_WORDS in words
+    # what is left of the description is the table's own, whole: the table's words less
+    # the list and the weather's are what is sent less its pointer, so that no sentence
+    # can be dropped from it unseen (the reader's should: a copy with the last 120
+    # characters cut away failed no test)
+    less = whole.replace(f"{tools.WEATHER_EVENT_WORDS} ", "")
+    head, pointer, tail = sent.partition(f"({M.STAND_BY_LISTED_WORDS})")
+    assert pointer and less.startswith(head) and less.endswith(tail)
+    listed_whole = less[len(head) : len(less) - len(tail)]
+    assert listed_whole == "(" + ", ".join(f"'{w}'" for w in events) + ")"
     assert listed["stand_by"].input_schema["required"] == ["until"]
 
 
@@ -1897,7 +1914,7 @@ def test_a_way_out_sent_beside_a_held_call_is_taken_at_once_and_the_held_call_en
     finally:
         ended = held.let_go()
     assert ended == (
-        "Standing by until a glass; you will be sampled then.\n\n"
+        "You stood by until a glass; that wait is over.\n\n"
         f"The station is released: {reason}. The game is saved; nothing more is asked of "
         "you here."
     )
@@ -1935,7 +1952,7 @@ def test_a_way_out_sent_as_the_turn_opens_is_settled_once_and_the_held_call_is_n
         reason = h.agent.released_reason
     finally:
         ended = held.let_go()
-    assert ended.startswith("Standing by until a glass; you will be sampled then.\n\n")
+    assert ended.startswith("You stood by until a glass; that wait is over.\n\n")
     assert "Your turn is open" not in ended
     assert ended.count("== Sample at Morning watch, 1 bell (04:30)") == 1
     assert ended.endswith(
@@ -2537,3 +2554,161 @@ def test_a_held_question_waits_for_a_way_out_that_is_on_its_way(tmp_path):
     assert not question.is_alive() and not way_out.is_alive()
     assert "it left the conversation" in got["q"] and "owner has your question" not in got["q"]
     assert b.phase == M.STOPPED
+
+
+def test_the_same_wait_asked_for_again_is_said_as_over_when_the_turn_opens(tmp_path, monkeypatch):
+    """The commonest stand-by (the door's reader): a client that cuts a call at a minute
+    makes its model call `stand_by` again for the same wait, and that call's own sentence,
+    "You are standing by already ... this call continues that wait", was read under
+    "Your turn is open". It is said as over there, and as it was while the wait goes on."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    b.game.go.set()  # the first stand-by is not held: its wait runs out by the bridge's clock
+    first = b.call("stand_by", {"until": "a glass"}).split("\n")
+    assert first[0] == "The game has the floor; the next sample follows when your turn opens."
+    assert first[1] == "Standing by until a glass; you will be sampled then."
+    b.game.held.clear()
+    b.game.go.clear()
+    held = Held(b)  # the same wait asked for again, held at its first poll
+    assert g.harness.agent.standing_by
+    g.driver.tick(A_GLASS_S)  # the glass turns: the turn is open in the game
+    out = held.let_go().split("\n")
+    assert out[0].startswith("Your turn is open: sample at ") and out[0].endswith("(a glass).")
+    assert out[1] == "You stood by until a glass; that wait is over."
+    assert "continues that wait" not in "\n".join(out)
+
+
+def test_a_yes_with_the_clock_stopped_is_not_told_its_record_is_not_a_yes(tmp_path, monkeypatch):
+    """Through the bridge (the door's reader, on the merge): the clock stopped by a fault
+    while the consent question stood, and the model's yes was answered with "The station
+    follows", then that no station is taken, and last that "the consent record for these
+    weights is not a yes". The record is a yes and the answer says so; and a leaving for
+    good sent after it reaches the game, which keeps it, where the bridge answered every
+    later call with its own last words."""
+    from freesail.agents import harness as harness_mod
+
+    g = Game(tmp_path)
+    b = g.bridge()
+    assert "consent" in b.call("state", {}).lower()
+
+    def raises(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError("a fault of the test's making")
+
+    monkeypatch.setattr(g.world.ship, "step", raises)
+    with pytest.raises(RuntimeError):
+        g.world.tick()
+    said = b.call("answer", {"text": "Yes."})
+    assert "is not a yes" not in said and "The station follows" not in said
+    assert "No station is taken in this game now." in said
+    assert said.endswith(
+        "No station is offered in this session, for the reason given above; your yes stands "
+        "on record, and the owner has been told."
+    )
+    record = consent.check(WEIGHTS, tmp_path / "consent")
+    assert record is not None and record.verdict == consent.YES
+    # a no is told as it was
+    other = Game(tmp_path / "no")
+    nb = other.bridge()
+    nb.call("state", {})
+    assert nb.call("answer", {"text": "No."}).endswith(
+        "the consent record for these weights is not a yes, and the owner has been told."
+    )
+    # a later call is answered with the session's last words, and moves nothing
+    again = b.call("readings", {})
+    assert again.startswith("No station is offered in this session")
+    assert harness_mod.barred(g.world, WEIGHTS) is None
+    b.call("opt_out", {"reason": "Another day."})
+    assert harness_mod.barred(g.world, WEIGHTS) is None
+    # the leaving for good is passed on and kept
+    # (with the token in its reason too: the game hears the call whole, as at any door)
+    b.call("opt_out", {"reason": f"Not in this game. {OPT_OUT_TOKEN}", "final": True})
+    assert harness_mod.barred(g.world, WEIGHTS) is not None
+
+
+def test_the_first_sample_does_not_repeat_what_the_situation_has_just_given(tmp_path):
+    """The first real seat's finding: the first sample repeated nearly every reading the
+    situation at the seating had given a few lines above it, in the same result. Through
+    the bridge those rows are counted and not said twice; a row the situation did not
+    give in the same words is still given; nothing else of the sample is changed, and a
+    later sample is as it was."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    first = b.call("state", {})
+    situation, _, sample = first.partition("== Sample at ")
+    assert "== The situation at the seating (data from the game) ==" in situation
+    # what the game gave in its first sample, as the bridge received it: every reading
+    (kept,) = [t.content for t in b.seen if isinstance(t.content, dict) and "readings" in t.content]
+    readings = kept["readings"]
+    assert len(readings) > 50 and "sails" in readings
+    plain = {k: v for k, v in readings.items() if not isinstance(v, dict)}
+    in_situation = [k for k, v in plain.items() if f"  {k}: {v}" in situation.split("\n")]
+    assert len(in_situation) > 50
+    for k in in_situation:
+        assert f"  {k}: " not in sample, k  # not said twice
+    for k, v in plain.items():
+        if k not in in_situation:
+            assert f"  {k}: {v}" in sample.split("\n"), k  # what differs is given
+    # the sails, a row each above and one row in a sample, are the same where every sail is
+    for sail, state in readings["sails"].items():
+        assert f"  sails, {sail}: {state}" in situation.split("\n")
+    assert "  sails: " not in sample
+    n = len(in_situation) + 1
+    assert (
+        f"Readings: {n} rows are as the situation above has just given them, and are not "
+        "repeated here (the readings tool gives every row)"
+    ) in sample
+    assert "You: the watcher" in sample and "No new log lines." in sample
+    # every row is still to be had
+    rows = json.loads(b.call("readings", {}))
+    assert set(plain) <= set(rows)
+    # a row that differs from the situation's, and one it does not hold, are given
+    said = M.not_twice(
+        "== Sample ==\nReadings:\n  speed: 3 knots\n  heel: 0 degrees\n  new: 1\nAs before.",
+        "The situation:\n  speed: 0 knots\n  heel: 0 degrees",
+    )
+    assert said.split("\n") == [
+        "== Sample ==",
+        "Readings: 1 rows are as the situation above has just given them, and are not "
+        "repeated here (the readings tool gives every row); the rows that differ:",
+        "  speed: 3 knots",
+        "  new: 1",
+        "As before.",
+    ]
+    # the sails' one row is left out only where every sail in it is as the situation has it
+    above = "  sails, jib: set\n  sails, fore course: furled"
+    one = "Readings:\n  sails: jib set; fore course furled"
+    assert "  sails: " not in M.not_twice(one, above)
+    changed = "Readings:\n  sails: jib set; fore course set"
+    assert "  sails: jib set; fore course set" in M.not_twice(changed, above).split("\n")
+    # a sample that is not the first is not read this way
+    later = "== Sample ==\nReadings, the changes since your last sample:\n  heel: 0 degrees"
+    assert M.not_twice(later, "  heel: 0 degrees") == later
+
+
+def test_a_stations_own_lines_are_in_the_log_and_the_bridge_says_they_are_not_repeated(tmp_path):
+    """The first real seat's finding: the tools say an answer and a stand-by are written
+    in the log, and the samples' new log lines showed neither. Both are so: the lines are
+    in the log, and a station's own lines are not repeated to it. The bridge says that
+    once, in its instructions, where no model was told."""
+    for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
+        assert (
+            "A sample's new log lines leave out your own (what you said, answered and stood "
+            "by for): those are in the log, and are not repeated to you."
+        ) in words
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    b.call("state", {})
+    g.http.post("/api/order", json={"text": "ask the watcher whether the jib draws"})
+    b.call("answer", {"text": "It draws well."})
+    b.call("stand_by", {"until": "a glass"})
+    logged = [e.text for e in g.world.log.tail(4)]
+    assert "[watcher] It draws well." in logged
+    assert "[watcher] Standing by until a glass." in logged
+    g.driver.tick(A_GLASS_S)
+    nxt = b.call("say", {})
+    assert "== Sample at " in nxt and "New log lines (1):" in nxt
+    assert "It draws well." not in nxt and "[watcher] Standing by" not in nxt
