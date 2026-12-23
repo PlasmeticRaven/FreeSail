@@ -46,7 +46,7 @@ from enum import Enum
 from typing import Any
 
 from freesail.api import readings as R
-from freesail.core.events import STATION_ACTORS, Severity, station_actor
+from freesail.core.events import Severity, station_actor
 
 __all__ = [
     "A_GLASS_S",
@@ -1226,8 +1226,6 @@ class Station:
     outline: str = ""
 
     def __post_init__(self) -> None:
-        # the station's lines are kept as they are at any speed (package 29b)
-        STATION_ACTORS.add(station_actor(self.name))
         if self.name == DIRECTOR:
             # the director's lines are for the record only (spec M7b §6; package 50): no
             # station's sample and no play log carries them
