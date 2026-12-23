@@ -416,6 +416,9 @@ OTHER_SECONDS = {
 }
 
 
+ORDER = "say hold your course"  # what the captain below gives, a sample
+
+
 def _listed(path: str) -> list[str]:
     """The names of the list that a figure of a save falls under."""
     return [
@@ -452,14 +455,61 @@ def test_a_station_let_go_a_deck_passed_and_a_directors_sample_are_on_the_list(
     assert not any(h.agent.released for h in again.agents.values())
 
 
+@pytest.mark.parametrize("held", [False, True], ids=["no station aboard", "a station aboard"])
+def test_a_ship_done_with_in_the_broken_second_is_on_the_list(held, monkeypatch, tmp_path):
+    """Carried fault 249: a ship sunk or done with in the broken second is gone from the stopped
+    game's save. With no station held aboard her it loads as the second before; with one, her
+    replies are gone too, the replay parts, and the loader says so."""
+    from freesail.world import crews
+    from tests.test_crews import hove_to_world
+
+    w = hove_to_world()
+    w.world_order(  # an order, so that a replay makes her too
+        'ship: a merchant brig "X" of Britain at 49 30 N 5 29 W, bound for Falmouth, intent: '
+        "bound for Falmouth"
+    )
+    w.run(61)
+    vessel = next(v for v in w.vessels.vessels if v.crew is not None and v.crew is not w.own)
+    if held:
+        h = _held(vessel.crew, "captain", every=30)
+
+        def act(last: Any, turns: Any) -> Any:
+            return reply("Aye.") if "tool_results" in last else reply("", call("order", text=ORDER))
+
+        h.model = Fake([act], loop=True)
+        w.run(60)
+        assert any((e.get("reply") or {}).get("calls") for e in h.transcript)
+    digest, whole = w.log.digest(), World._second
+
+    def done_with(self: World) -> None:
+        whole(self)
+        if self.is_followed:
+            vessel.done = True
+            crews.release_done(self)  # as the game does of any ship done with
+
+    monkeypatch.setattr(World, "_second", done_with)
+    _before, apart = _second_worked_and_broken(w, monkeypatch)
+    monkeypatch.setattr(World, "_second", whole)
+    assert str(vessel.id) not in w.hulls
+    assert ("hulls" if held else "hull_logs") in apart
+    assert not [p for p in apart if not _listed(p)]
+    path = replay.save_to_file(w, tmp_path / "game.json")
+    again, report = replay.load_report(path, ship_factory)
+    assert again.clock.tick == w.fault.kept
+    parted = any("parted" in ln or "differ" in ln for ln in report.words)
+    assert parted is held, report.words
+    if not held:
+        assert again.log.digest() == digest
+
+
 def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
     monkeypatch, tmp_path
 ):
     """The save of a stopped game beside the same game's save a second earlier, field by field,
     at every second of an action that has a new kind of line, an order fired or a book changed
     on any ship, or a station's sample or its leaving, each worked to its end before it breaks:
-    what differs is `fault.OF_THE_BROKEN_SECOND`, no less and no more, but for what only the test
-    above has a second of. One in which an order fired loads, and runs as the game that never
+    what differs is `fault.OF_THE_BROKEN_SECOND`, no less and no more, but for what only the two
+    tests above have a second of. One in which an order fired loads, and runs as the game that never
     broke, her book with it."""
     clean, kinds, seconds = _first_action(), set(), set()
     books = [_books(clean)]
@@ -487,7 +537,7 @@ def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
             found |= apart
         w.tick()
     assert not [p for p in found if not _listed(p)]
-    elsewhere = {"stations", "agents[].deck", "director.budget"}
+    elsewhere = {"stations", "agents[].deck", "director.budget", "hulls", "hull_logs"}
     assert {n for p in found for n in _listed(p)} == {*fault_mod.OF_THE_BROKEN_SECOND} - elsewhere
 
     again = loaded(tmp_path / "game.json")
@@ -1106,7 +1156,11 @@ def test_the_console_says_it_and_takes_no_tick_and_no_order(monkeypatch, tmp_pat
         assert c.out.getvalue().count(words) == k, line
     assert not c.running and w.clock.tick == 10
     c.handle_line("save kept.json")
-    assert c.out.getvalue().rstrip().endswith(SAVED_WORDS)
+    assert (
+        c.out.getvalue()
+        .rstrip()
+        .endswith(f"{SAVED_WORDS} A stopped game has no checkpoint, so it will be slower to load.")
+    )
     assert loaded(tmp_path / "kept.json").clock.tick == 10
     assert not list(tmp_path.glob("*.ckpt"))
     # the console's own way back: the save run again, and the clock with it
