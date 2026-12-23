@@ -10,7 +10,10 @@ The model names here are placeholders; the credential store is the tests' own.
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path, PureWindowsPath
 
 import pytest
@@ -602,3 +605,93 @@ def test_a_settings_path_with_a_variable_the_terminal_did_not_fill_in_is_said_as
     # a path that merely holds a percent sign or a dollar is written as ever
     plain = tmp_path / "100% mine $" / "settings.yaml"
     assert S.save_settings(data, plain) == plain
+
+
+# What the machine's variable for its settings file held when this file was read in,
+# which is at collection, before any test or fixture of the run
+SETTINGS_NAMED_AT_COLLECTION = os.environ.get("FREESAIL_SETTINGS")
+
+
+def test_no_test_runs_under_a_settings_file_of_the_machines():
+    """Under the suite the machine's variable for its settings file names a file that is
+    not there and cannot be made, set by the shared fixtures before any test is
+    collected (the next test runs this one on a machine that names a profile of its
+    own): not the file the machine named, and not the person's own default file, which
+    no test opens. Read at its default the settings are the defaults, and a write at
+    the default is refused."""
+    named = os.environ.get("FREESAIL_SETTINGS")
+    assert named and named == SETTINGS_NAMED_AT_COLLECTION  # set by collection, not after
+    path = S.settings_path()
+    assert str(path) == named and path.name == "settings.yaml"
+    # no file of the machine's: under the tests' own folder, where the person's is not
+    tests = Path(__file__).resolve().parent
+    assert tests in path.parents
+    without = {k: v for k, v in os.environ.items() if k != "FREESAIL_SETTINGS"}
+    persons = S.settings_path(environ=without)
+    assert persons != path and tests not in persons.parents
+    # not there, and not to be made: a part of its path is a file
+    assert not path.exists() and any(p.is_file() for p in path.parents)
+    assert S.load_settings() == S.DEFAULTS
+    with pytest.raises(S.SettingsError, match="inside the game's folder"):
+        S.save_settings(S.load_settings())
+    assert not path.exists()
+
+
+def inner_environment(profile: Path) -> dict[str, str]:
+    """The environment of a suite started on a machine that names `profile` as its
+    settings file: this run's, less what is this run's own and not the machine's (the
+    shard it was dealt, which would deal the inner run's one test away; pytest's and
+    its workers' own variables), so that the inner run is the same wherever the outer
+    one is started."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "FREESAIL_"))}
+    return {**env, "FREESAIL_SETTINGS": str(profile)}
+
+
+def test_the_inner_runs_environment_holds_nothing_of_this_runs_own(tmp_path, monkeypatch):
+    """The second reader's finding: started in a shard, the outer run handed its shard
+    to the inner one, which then dealt its one test away and failed in five shards of
+    six. Whatever the outer run was given (a shard, a worker's own variables, options
+    for pytest), the inner run gets none of it, and the machine's profile alone."""
+    for name, value in (
+        ("FREESAIL_SHARD", "2/6"),
+        ("PYTEST_ADDOPTS", "-k nothing"),
+        ("PYTEST_XDIST_WORKER", "gw9"),
+        ("PYTEST_XDIST_WORKER_COUNT", "12"),
+        ("PYTEST_CURRENT_TEST", "a test"),
+    ):
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("PATH", os.environ.get("PATH", "") or "somewhere")
+    env = inner_environment(tmp_path / "settings.yaml")
+    assert not [k for k in env if k.startswith("PYTEST_")]
+    assert [k for k in env if k.startswith("FREESAIL_")] == ["FREESAIL_SETTINGS"]
+    assert env["FREESAIL_SETTINGS"] == str(tmp_path / "settings.yaml")
+    assert env["PATH"] == os.environ["PATH"]  # the machine's own is kept
+
+
+@pytest.mark.parametrize("workers", ["0", "2"])
+def test_the_suite_puts_the_machines_settings_variable_aside_before_any_test(tmp_path, workers):
+    """A machine whose own environment names a real profile (package 148: the one road
+    round the guard that only the shared fixtures can close). The suite, started there,
+    runs the test above with the machine's name gone before this file was read in, in
+    the one process and in workers, and nothing is read from or written beside the
+    profile it named."""
+    profile = tmp_path / "a real profile" / "settings.yaml"
+    # started in the game's own folder, as the suite is, so that the game read is this one
+    root = Path(__file__).resolve().parent.parent
+    inner = f"tests/{Path(__file__).name}::test_no_test_runs_under_a_settings_file_of_the_machines"
+    report = tmp_path / "ran.xml"
+    ran = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", workers]
+        + [f"--junitxml={report}", inner],
+        cwd=root,
+        env=inner_environment(profile),
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    assert ran.returncode == 0, ran.stdout[-2000:] + ran.stderr[-2000:]
+    # the one test was run, and passed (a run that collected nothing would also end well)
+    said = report.read_text(encoding="utf-8")
+    assert re.search(r'tests="1"', said) and re.search(r'failures="0"', said), said[:400]
+    assert 'errors="0"' in said and 'skipped="0"' in said
+    assert not profile.parent.exists()
