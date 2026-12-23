@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 02:00 UTC (my reader passed 1027d147 with findings, no must; a condition of the merge: the budget measured alone and gating in the release's workflow and the push check too, one commit on top when the view's reader has spoken.) Nudge number: 430.
+Latest note: 2026-12-23, 02:02 UTC (the view's reader passed 1027d147: one should for the commit on top, polling on the page's two waits and what the page had; carried fault 256 measured, worse than booked, moved up ahead of the lugs; the game's own stop tried clean on Linux.) Nudge number: 431.
