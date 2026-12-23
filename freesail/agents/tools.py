@@ -2252,9 +2252,9 @@ def book_of(name: str, args: dict[str, Any], result: Any) -> tuple[str, str] | N
             again = f"chart(span='{span}')" if span else "chart()"
             return f"the chart at {pic.get('stamp')} ({said}), {size}", again
         facing = str(pic.get("facing") or "abeam to leeward")
+        seen = "the view" if facing.startswith("from ") else "the ship's view from"
         return (
-            f"the {'view' if facing.startswith('from ') else "ship's view from"} "
-            f"{facing} at {pic.get('stamp')}, {size}",
+            f"{seen} {facing} at {pic.get('stamp')}, {size}",
             f"ship_view(facing='{args.get('facing') or 'leeward'}')",
         )
     if name == "truth" and isinstance(result, dict) and "refused" not in result:
