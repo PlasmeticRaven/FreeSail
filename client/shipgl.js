@@ -1453,12 +1453,18 @@
     "  return vec3(p.x, p.y * c + p.z * s, -p.y * s + p.z * c); }",
     "vec3 turned(vec3 q) { return vec3(q.x * uTurn.x - q.y * uTurn.y, q.x * uTurn.y + q.y * uTurn.x, q.z); }",
     "vec3 world(vec3 p, float up) { vec3 w = turned(heelP(p, up)) + uAt; w.z -= dot(w.xy, w.xy) * uCurve; return w; }",
-    "float onEye(float m) { m = max(m, 1e-4); return (uClip.y + uClip.x - 2.0 * uClip.x * uClip.y / m) / (uClip.y - uClip.x); }",
+    // the depth of a point `m` metres before the orbit's eye, times its `w` (m over uEye), nudged
+    // `by` metres nearer: a straight line in m through the eye and behind it, so that a face or a
+    // stroke that runs past the eye is cut at the near plane and not let go whole (carried fault
+    // 284). A point behind the eye is nudged none: a nudge held there would grow along the rest,
+    // and a yard would show through a sail a metre before it
+    "float onEye(float m, float by) { float n = uClip.x; float f = uClip.y; float k = m - by > n ? by / (m - by) : 0.0;",
+    "  return ((f + n) * m - 2.0 * n * f * (1.0 + k)) / ((f - n) * uEye); }",
     "vec4 place(vec3 p, float up, float layer) { vec3 q = world(p, up) - uFrom; float d = dot(q, uToShip);",
     "  float w = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
-    "  float z = uOrbit > 0.5 ? onEye(d + uEye - layer * " + LAYER_M.toFixed(2) + ")",
-    "    : (d - uDepth.x) / (uDepth.y - uDepth.x) * 2.0 - 1.0 - layer * uLayer;",
-    "  return vec4(dot(q, uRight) * uNdc.x + uNdc.y * w, -dot(q, uUp) * uNdc.z + uNdc.w * w, z * w, w); }",
+    "  float z = uOrbit > 0.5 ? onEye(d + uEye, layer * " + LAYER_M.toFixed(2) + ")",
+    "    : ((d - uDepth.x) / (uDepth.y - uDepth.x) * 2.0 - 1.0 - layer * uLayer) * w;",
+    "  return vec4(dot(q, uRight) * uNdc.x + uNdc.y * w, -dot(q, uUp) * uNdc.z + uNdc.w * w, z, w); }",
     "float culled(vec3 o, float up, vec3 q) { if (dot(o, o) == 0.0) return 0.0;",
     "  vec3 v = uOrbit > 0.5 ? normalize(-uEye * uToShip - q) : uToViewer;",
     "  return dot(normalize(turned(heelP(o, up > 1.5 ? 1.0 : 0.0))), v) <= 1e-9 ? 1.0 : 0.0; }",
