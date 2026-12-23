@@ -508,8 +508,8 @@ def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
     """The save of a stopped game beside the same game's save a second earlier, field by field,
     at every second of an action that has a new kind of line, an order fired or a book changed
     on any ship, or a station's sample or its leaving, each worked to its end before it breaks:
-    what differs is `fault.OF_THE_BROKEN_SECOND`, no less and no more, but for what only the test
-    above has a second of. One in which an order fired loads, and runs as the game that never
+    what differs is `fault.OF_THE_BROKEN_SECOND`, no less and no more, but for what only the two
+    tests above have a second of. One in which an order fired loads, and runs as the game that never
     broke, her book with it."""
     clean, kinds, seconds = _first_action(), set(), set()
     books = [_books(clean)]
@@ -537,7 +537,7 @@ def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
             found |= apart
         w.tick()
     assert not [p for p in found if not _listed(p)]
-    elsewhere = {"stations", "agents[].deck", "director.budget"}
+    elsewhere = {"stations", "agents[].deck", "director.budget", "hulls", "hull_logs"}
     assert {n for p in found for n in _listed(p)} == {*fault_mod.OF_THE_BROKEN_SECOND} - elsewhere
 
     again = loaded(tmp_path / "game.json")

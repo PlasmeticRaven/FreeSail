@@ -28,6 +28,12 @@ A ship sunk or done with in the second that breaks is gone from the stopped game
 - **New, `tests/test_stopped_saves.py`,** five under truth 7-998: what a stopped game's save is and says, at the function and at the page; an older build's game; a save made inside the second that breaks; and the nobody's journal.
 - **New in `tests/test_clock_fault.py`:** a ship done with in the broken second, with a station aboard and without; it fails without the two names.
 - **Changed in `tests/test_clock_fault.py`:** `test_the_console_says_it_and_takes_no_tick_and_no_order` held that the answer to a save ends with the guard's sentence. It holds that sentence and this package's after it.
+- **Changed too, the test that holds the guard's list to one action:** `hulls` and `hull_logs` are among the names another test has a second for (§5).
 
 ## 5. What ran
 
+Python 3.11.18 on Linux, slow tests in, on the merge 649e1e6f: the guard, the saves, the checkpoints, the replay, the journals, the stations, the world orders, the people, the doors, the server, the console and the harbour, 43 files: 1,411 passed, 1 expected failure, and one failed.
+
+The one was `test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it`, and my own work broke it: it holds that its action finds every name on the guard's list but those another test has a second for, and the two names of fault 249 are such. They are among its exceptions now, held by the new test of §3, and the file passes whole, slow tests in (77 passed with the lists' own test). Nothing else changed after the merge.
+
+Left out here: both tiers whole, the known truths, the pinned days, the evolutions, Windows. The whole run on both systems covers them.
