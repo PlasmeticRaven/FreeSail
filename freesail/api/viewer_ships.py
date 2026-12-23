@@ -6,8 +6,10 @@ seen is drawn where it truly lies from her, and nothing served pairs an identity
 (a ship's name not yet made out among them) with its true offset from her.
 
 What is served of each, the nearest first:
-- only the sails the lookout has in sight (`the strangers`), and of them the nearest
-  `SHIPS_SERVED`, the most the page draws (the pilot's page's `SHIPS_MAX`);
+- only the sails the lookout has in sight (`the strangers`), and of them the nearest so many
+  (`most_served`): the player's setting (`view.ships_most`), else as many as the world may keep
+  at full detail, and never fewer than the pilot page's four. The page draws every ship served,
+  so that this is the one limit (the owner, 2026-12-22; it was four here and four in the page);
 - where she truly lies from her, in her own axes: `at`, metres ahead and to starboard, and
   `range_m`; her heading less hers and her heel. A ship seen is seen (rule 1);
 - `key`, the key the doors serve her under everywhere else (`sail_keys.key_of`: her sighting by
@@ -52,7 +54,11 @@ from freesail.api import queries, sail_keys, viewer_flags, viewer_guns
 # Her roll as an eye with a watch has it, to the half second: to the hundredth it gave back the
 # stability her drawing leaves out (T = 2 pi k / sqrt(g GM), her beam being drawn).
 ROLL_TIMED_S = 0.5
-SHIPS_SERVED = 4  # the pilot page's SHIPS_MAX: the nearest four are drawn, and served
+SHIPS_LEAST = 4  # served with no number set, however low the cap (the pilot page's four)
+# The most drawn in a picture given to a model (`ui.painter`), whatever the player's setting and
+# the cap: the picture has 1.5 s to be drawn in (V-g28), and with twelve ships it took longer (the
+# lead's nudge 440). More is the owner's to choose.
+SHIPS_PICTURED = 4
 LINES_M = 1_500.0  # her lines within this (the pilot's distance, nudge 203)
 # her flags and hoists from the level at which the lookout has made out her colours, and at no
 # distance of the view's own (`Lookout.made_out`; the lead's nudge 365: within the pilot's 4,000 m
@@ -363,16 +369,27 @@ def _as_built(body: Any) -> Any:
     return dataclasses.replace(Particulars.of(body), gm_m=float(spec.gm_m))
 
 
-def ships(world: Any) -> list[dict[str, Any]]:
-    """The snapshot's `ships`: each sail in sight, the nearest `SHIPS_SERVED`, as above; none on
+def most_served(world: Any, most: int | None = None) -> int:
+    """The most ships served: `most` as it was set, else as many as this world may keep at full
+    detail (`crews.most_at_full_detail`), and then never fewer than `SHIPS_LEAST`."""
+    if most is not None:
+        return max(0, int(most))
+    from freesail.world.crews import most_at_full_detail
+
+    return max(SHIPS_LEAST, most_at_full_detail(world))
+
+
+def ships(world: Any, most: int | None = None) -> list[dict[str, Any]]:
+    """The snapshot's `ships`: each sail in sight, the nearest `most_served`, as above; none on
     the plane, for an observer with no hull followed, or with no lookout."""
     own_pos = getattr(world, "position", None)
     if own_pos is None or getattr(world, "is_observer", False):
         return []
     own_heading = _heading_rad(world)
     out: list[dict[str, Any]] = []
+    limit = most_served(world, most)
     for item, vessel in _in_sight(world):
-        if len(out) >= SHIPS_SERVED:
+        if len(out) >= limit:
             break
         hull = getattr(vessel, "crew", None)
         awake = hull is not None and getattr(hull, "awake", False)
@@ -453,12 +470,12 @@ def drawing(ship: Any) -> dict[str, Any]:
     return only(queries.ship_graph(ship), DRAWN)
 
 
-def graph_of(world: Any, key: str) -> dict[str, Any] | None:
+def graph_of(world: Any, key: str, most: int | None = None) -> dict[str, Any] | None:
     """Her drawing (`drawing`) by the key she is served under, only while she is among the sails
-    served; None for any other key, and where two of them answer to it."""
-    hers = [
-        v for _item, v in _in_sight(world)[:SHIPS_SERVED] if sail_keys.key_of(world, v.id) == key
-    ]
+    served (`most` as `ships` was given it); None for any other key, and where two of them answer
+    to it."""
+    near = _in_sight(world)[: most_served(world, most)]
+    hers = [v for _item, v in near if sail_keys.key_of(world, v.id) == key]
     if len(hers) != 1:
         return None
     hull = getattr(hers[0], "crew", None)
