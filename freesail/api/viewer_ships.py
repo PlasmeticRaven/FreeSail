@@ -55,6 +55,10 @@ from freesail.api import queries, sail_keys, viewer_flags, viewer_guns
 # stability her drawing leaves out (T = 2 pi k / sqrt(g GM), her beam being drawn).
 ROLL_TIMED_S = 0.5
 SHIPS_LEAST = 4  # served with no number set, however low the cap (the pilot page's four)
+# The most drawn in a picture given to a model (`ui.painter`), whatever the player's setting and
+# the cap: the picture has 1.5 s to be drawn in (V-g28), and with twelve ships it took longer (the
+# lead's nudge 440). More is the owner's to choose.
+SHIPS_PICTURED = 4
 LINES_M = 1_500.0  # her lines within this (the pilot's distance, nudge 203)
 # her flags and hoists from the level at which the lookout has made out her colours, and at no
 # distance of the view's own (`Lookout.made_out`; the lead's nudge 365: within the pilot's 4,000 m
