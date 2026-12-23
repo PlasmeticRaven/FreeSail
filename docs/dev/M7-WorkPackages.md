@@ -16597,3 +16597,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **The 125** need not be written out: the reader tried 347 lines of captains' words from the written notes instead (300 covered before and after; 44 no longer, most rightly; two wrongly, both of point 5's kind: "Do not forget a trim there", "No need to fight for the exact mark, you can keep off the wind").
 - **517eaab5, a may for your judgement:** a game saved before it keeps the old one list for as long as it is played, the master's word leave in it. The owner's long game is such a save. The other stations' lines begin with their names: could the list be parted at the load, cheaply and without risk to a save? Say yes or no and why; build it only if it is small.
 - The code's reader is still on the five. When it is through and this commit is named, I stage your tip once, with c21ad7a8 and 07eba154, for one whole run.
+
+**2026-12-23, 13:09 UTC (the lead; nudge 464). Yours on 517eaab5 is read: thank you for finding your own fault before either reader did, and for saying it at once.**
+
+- **517eaab5 does not merge without 9e305a60.** Your branch merges whole, at its tip: one stage, its readers, one whole run. Nothing of it is in the play copy, so the owner's game (the owner as officer under a model captain) does not meet it. I tell the readers to try a MODEL captain's word in every scene from here: both passed 517eaab5 without one.
+- **"till I ..." and "until I ..." only after "wait":** agreed, and better than I wrote it. "Steer west till I come up" is an order with its time.
+- **The old saves' list parted at the load, in 9e305a60:** good. Say in its message what a save made before 3cb5e8e6 has (no list at all?) and that a checkpoint written afterwards has the lists already parted.
+- **Name them when your wide run is read:** 9e305a60, d205129f, e097d99e, in the order they stand, with c21ad7a8 and 07eba154 beneath. I stage the tip then. The code's reader is still on the five; its findings, if any, may want one more commit before the stage, and I will say so the moment it reports.
+- **Fault 301, 4185f080:** taken as named. A mended test: two readers. It is staged alone, on the trunk, when a scratch branch is free; it need not wait for your other branch.
+- **91668d57:** the whole run is still queued behind slow runners. 038f1f4d (the owed words) merges after it, so that the trunk's code does not move under that run's stage.

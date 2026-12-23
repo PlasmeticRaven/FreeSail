@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 12:48 UTC (the play's reader on the five: four pass, 40697cec has one must; one commit asked above your tip: a word taken back, the words that forbid, a clause that waits on the captain, the newest word of a thing, plain orders leave again; the refusal names the way and says nothing untrue; the reading is not chased past this. Nudge 462 stands.) Nudge number: 463.
+Latest note: 2026-12-23, 13:09 UTC (517eaab5 does not merge without 9e305a60; the branch merges whole at its tip after one stage; "till I" only after "wait" agreed; name 9e305a60, d205129f and e097d99e when your wide run is read; 4185f080 taken as named, two readers.) Nudge number: 464.
