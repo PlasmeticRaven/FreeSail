@@ -221,8 +221,9 @@ def knowledge_block(world: World) -> dict[str, Any]:
     }
 
 
-def snapshot(world: World) -> dict[str, Any]:
-    """The state a view redraws from. SI units; see spec §9.4.
+def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
+    """The state a view redraws from. SI units; see spec §9.4. `ships_most` is the most ships in
+    sight served for the WebGL view, None for the world's own number (`viewer_ships.most_served`).
 
     The instrument values (the wind, the apparent wind, the heading, the speed, the
     leeway, the heel, the helm, the bell, each sail's state and every part's strain)
@@ -258,9 +259,9 @@ def snapshot(world: World) -> dict[str, Any]:
         # draw at that bearing and distance from the account; never her position
         "strangers": r["strangers"],
         # the ships in sight as the WebGL view draws them (package 135, step 6): the nearest
-        # four, each where she truly lies from her while she is seen, under a key of her own,
+        # so many, each where she truly lies from her while she is seen, under a key of her own,
         # her name only as made out (`viewer_ships`); none on the plane or for an observer
-        "ships": viewer_ships.ships(world),
+        "ships": viewer_ships.ships(world, ships_most),
         # the seaway as the WebGL view draws it (package 135, step 8): each wave by its phase at
         # her middle, modulo a turn, carried by her way through the water, and her motion's
         # served values (`viewer_sea`); never her way over the ground; None without the sea
