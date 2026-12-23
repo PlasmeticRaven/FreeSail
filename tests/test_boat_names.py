@@ -203,3 +203,20 @@ def test_a_boat_lost_gives_up_the_men_who_were_in_her_and_no_other_boats():
     assert hers.hull is None and w.dealings.boat.people == ["captain"]
     _run_until(w, lambda: not w.dealings.boat.away, 1.5)
     assert str(hers.hull) == str(lynx.id)
+
+
+def test_a_consorts_boat_goes_to_the_worlds_first_ship_by_her_name(monkeypatch):
+    """The owner's squadron game, 23 December: "send the boat to the San Josef" was refused aboard
+    two consorts ("not to her own"), and "to the three-decker" went. Where a deck has the first
+    ship's name for certain she is found by her id, which is "the ship", and that was read for the
+    giver's own. Aboard the first ship herself it is refused as it was."""
+    from freesail.world import lookout
+
+    w, (lynx, _swift), (hers, _his) = two_captains_visiting()
+    name, own = w.ship.name, lookout.name_sure
+    monkeypatch.setattr(lookout, "name_sure", lambda d, v, o: v.name == name or own(d, v, o))
+    e = lynx.submit(f"send the boat to the {name} for {hers.name}", actor=OFFICER)
+    assert lynx.dealings.boat.away and lynx.dealings.boat.to_hull == str(w.own.id), e.text
+    e = w.submit(f"send the boat to the {name} with the master")
+    assert e.kind == "order.rejected" and "not to her own" in e.text, e.text
+    assert not w.dealings.boat.away
