@@ -323,21 +323,25 @@ def _sync(world: Any) -> None:
 def saved(world: Any) -> list[dict[str, Any]]:
     """The acts as a save holds them: the list, and each station's state where it changed
     since it was last journaled (a save written in the middle of an act, as a stand-down's
-    is, holds the state it saves), without journaling them twice."""
+    is, holds the state it saves), without journaling them twice. Every ship's stations: one
+    that left a consort was in no act of the save made at its leaving, and a load by the acts
+    had it at her watch again, and one that had left for good barred from nothing (carried
+    fault 300)."""
     out = [dict(e) for e in (getattr(world, "station_acts", None) or [])]
-    for name, h, kind in _held(world):
-        last = getattr(h, "_acts_last", None) or {}
-        now = state_of(h)
-        changed = {k: v for k, v in now.items() if last.get(k, _MISSING) != v}
-        if changed:
-            out.append(
-                {
+    for hull in list((getattr(world, "hulls", None) or {}).values()) or [world]:
+        ship = hull_id_of(hull)
+        for name, h, kind in _held(hull):
+            last = getattr(h, "_acts_last", None) or {}
+            now = state_of(h)
+            changed = {k: v for k, v in now.items() if last.get(k, _MISSING) != v}
+            if changed:
+                entry = {
                     "tick": world.clock.tick,
                     "after_inputs": len(world.inputs),
                     "station": name,
                     kind: encode(changed),
                 }
-            )
+                out.append(entry | ({"ship": ship} if ship else {}))  # as `_entry` names her
     return out
 
 
