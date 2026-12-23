@@ -616,6 +616,9 @@ class World:
     # checkpoint from before.
     left_out: list[dict[str, Any]] | None = None
     leavings_kept: list[dict[str, Any]] | None = None
+    # ...and a record of each ship done with that something was done aboard of: her number, her
+    # name, and the tick she went. Her stations' record is to be kept in it (carried fault 249).
+    ships_gone: list[dict[str, Any]] | None = None
     # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
     # raised; None while every tick was whole. No save and no checkpoint holds one.
     fault: fault_mod.Fault | None = None
@@ -3149,6 +3152,7 @@ class World:
             # (`core.left_out`; package 138, carried fault 252)
             **({"left_out": [dict(b) for b in self.left_out]} if self.left_out else {}),
             **({"leavings_kept": kept} if (kept := self.leavings_kept) else {}),
+            **({"ships_gone": [dict(b) for b in self.ships_gone]} if self.ships_gone else {}),
             # the log of each other hull with no block (package 138, its third pass: a ship
             # followed with no station aboard), for a load to check her replay's by
             **({"hull_logs": logs} if (logs := self._hull_logs()) else {}),

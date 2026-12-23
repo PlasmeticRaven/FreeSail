@@ -311,8 +311,8 @@ def test_truth_7_998_a_leaving_is_kept_whatever_else_the_replay_lost(left_the_la
 
 def test_a_game_that_lost_nothing_keeps_nothing_beside_it(left_the_launch, tmp_path):
     w, _report = _loaded(left_the_launch, tmp_path)
-    assert w.left_out is None and w.leavings_kept is None
-    assert not {"left_out", "leavings_kept"} & set(w.save())
+    assert w.left_out is None and w.leavings_kept is None and w.ships_gone is None
+    assert not {"left_out", "leavings_kept", "ships_gone"} & set(w.save())
 
 
 # ---------------------------------------------------------------------------
@@ -463,13 +463,14 @@ def test_truth_7_998_a_ship_put_back_by_the_guard_has_her_leavings_once(monkeypa
         whole(self)
         if boat.id not in w.hulls:
             assert len(w.leavings_kept) == 2
+            assert [g["name"] for g in w.ships_gone] == ["the Amazon's launch"]
             raise ValueError("a fault of the test's")
 
     monkeypatch.setattr(World, "_second", breaks)
     with pytest.raises(ValueError, match="a fault of the test's"):
         w.run(600)
     assert w.fault is not None and boat.id in w.hulls
-    assert w.leavings_kept is None
+    assert w.leavings_kept is None and w.ships_gone is None
     left = [x.identity for _hull, h in harnesses_of(w) for x in leavings_on(h)]
     assert left == ["one who left", "another"]
     assert not seating(w, "officer of the watch", "another").ok
@@ -826,7 +827,8 @@ def test_truth_7_998_a_final_no_is_not_left_out_with_a_missing_ship(form, tmp_pa
 
 def test_truth_7_998_a_no_kept_on_the_game_is_kept_where_the_replay_has_the_ship(tmp_path):
     """The X let go by hand, so that a replay has her still. The question was put again, and
-    answered no, after she was gone: her station in the replay has the leaving, and the answer."""
+    answered no, after she was gone: her station in the replay has the leaving and not the answer,
+    which is kept beside it, by whatever road the game is loaded and however often."""
     w = hove_to_world()
     w.world_order(BRIG)
     w.run(61)
@@ -836,10 +838,12 @@ def test_truth_7_998_a_no_kept_on_the_game_is_kept_where_the_replay_has_the_ship
     w.run(61)
     assert set(w.hulls) == {"the ship"}
     seating(w, "captain", "one who left").left_harness.door_act("asked", "one who left", "a no")
-    got = replay.replay(json.loads(json.dumps(w.save())), ship_factory, road=replay.BY_ACTS)
-    assert "ship-1" in got.hulls and got.leavings_kept is None
-    rule = seating(got, "captain", "one who left")
-    assert not rule.ask_again and rule.left.asked == "a no"
+    got = w
+    for road in (replay.BY_ACTS, replay.BY_ACTS, replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        got = replay.replay(json.loads(json.dumps(got.save())), ship_factory, road=road)
+        assert "ship-1" in got.hulls
+        rule = seating(got, "captain", "one who left")
+        assert not rule.ask_again and rule.left.asked == "a no", road
 
 
 def _hoisted_in(w: Any, boat: Any) -> None:
@@ -977,6 +981,23 @@ def test_truth_7_998_the_players_own_orders_from_a_missing_launch_are_not_said_l
     assert any("steer north-west" in e.text for e in got.log)
 
 
+def test_orders_to_another_ship_followed_are_not_said_to_be_from_the_launch(tmp_path):
+    """The journals' reader's Y1: the launch manned, the X followed and an order given her."""
+    w = hove_to_world()
+    w.world_order(BRIG)
+    w.run(61)
+    w.submit("go to the launch")
+    boat = w.own
+    _seated(boat, officer(EVERY, world=boat), call("journal", note="In the launch."))
+    w.follow("X")
+    w.submit("take in the jib")
+    w.run(70)
+    d = _without(json.loads(json.dumps(w.save())), "this build's", "go to the launch")
+    _w, report = _loaded(d, tmp_path)
+    (said,) = [ln for ln in report.words if "was not there in the replay" in ln]
+    assert "the Amazon's launch" in said and "any order you gave" not in said, said
+
+
 def test_the_games_first_ship_is_herself_whatever_a_build_calls_her(tmp_path):
     """The journals' reader's: her name in the save another, and nothing of hers is left out."""
     w = hove_to_world()
@@ -993,6 +1014,167 @@ def test_the_games_first_ship_is_herself_whatever_a_build_calls_her(tmp_path):
     got, report = _loaded(d, tmp_path)
     assert not any("not there in the replay" in ln for ln in report.words), report.words
     assert any("spanker" in e.text for e in got.log if e.kind.startswith("order."))
+
+
+def _made(w: Any, *names: str) -> list[str]:
+    """Brigs made one after another, and the words that made them."""
+    said = [BRIG.replace('"X"', f'"{n}"').replace("5 29 W", f"5 {29 - 2 * i} W") for i, n in names]
+    for words in said:
+        w.world_order(words)
+    w.run(61)
+    return said
+
+
+def _done_with(w: Any, name: str) -> None:
+    w.vessels.find(name).done = True
+    w.run(61)
+    assert w.vessels.find(name) is None or w.vessels.find(name).done
+
+
+def _by_acts(d: dict[str, Any], written: bool = True) -> dict[str, Any]:
+    """Another build's; and (not `written`) from before ships done with were written down."""
+    d = d | {"build": dict(ANOTHER), "builds": [dict(ANOTHER)]}
+    if not written:
+        d.pop("ships_gone", None)
+    return d
+
+
+WRITTEN = pytest.mark.parametrize("written", [True, False], ids=["written down", "as before"])
+
+
+def _held_aboard_others(w: Any) -> list[str]:
+    return [
+        f"{name} of the {hull.ship.name}"
+        for hull in w.hulls.values()
+        if hull is not w.first_hull
+        for name, h in hull.agents.items()
+        if not h.agent.released
+    ]
+
+
+@WRITTEN
+def test_truth_7_998_an_officer_of_a_ship_gone_before_the_save_is_put_aboard_no_other(
+    written, tmp_path
+):
+    """The readers': the X, with an officer, done with by the time of the save; and the replay
+    has not made her, and the Y has her number. By the acts he was at the Y's watch."""
+    w = hove_to_world()
+    _seated(w, officer(EVERY, world=w), call("journal", note="At home."))
+    first, _second = _made(w, *enumerate(("X", "Y")))
+    x = w.vessels.find("X").crew
+    _leaves(w, x, officer(EVERY, world=x), "one who left", final=True)
+    x.agents["officer of the watch"].reseat(
+        Fake([Reply()], loop=True), identity="the X's officer", door="runner"
+    )
+    w.run(70)
+    _done_with(w, "X")
+    saved = _without(json.loads(json.dumps(w.save())), "this build's", first)
+    assert [(g["id"], g["name"]) for g in saved["ships_gone"]] == [("ship-1", "X")]
+    by_transcripts, _report = _loaded(saved, tmp_path, "own.json")
+    assert _held_aboard_others(by_transcripts) == []
+    assert not seating(by_transcripts, "captain", "one who left").ok
+    got, report = _loaded(_by_acts(saved, written), tmp_path)
+    assert report.road == replay.BY_ACTS and got.vessels.find("Y").id == "ship-1"
+    for n in range(3):
+        assert _held_aboard_others(got) == []
+        rule = seating(got, "captain", "one who left")
+        assert not rule.ok
+        assert rule.left_at == "officer of the watch of the X"
+        assert not got.agents["officer of the watch"].agent.released  # our own is at his post
+        said = [ln for ln in report.words if "was not there in the replay" in ln]
+        assert len(said) == (1 if n == 0 else 0), report.words
+        if n == 0:
+            assert ("the X was" if written else "a ship of the save was") in said[0]
+            assert "The officer of the watch's station aboard her is left empty" in said[0]
+            assert [b.get("name") for b in got.left_out] == ["X" if written else None]
+        got, report = _loaded(_by_acts(json.loads(json.dumps(got.save()))), tmp_path, f"{n}.json")
+
+
+@WRITTEN
+def test_truth_7_998_a_number_handed_on_twice_and_its_ship_gone_before_the_save(written, tmp_path):
+    """X, Y and Z: the first load has no X and the Y her number; played on aboard the Y, who is
+    done with; and the next has no Y, and the Z has it. The Z's name is another number's."""
+    w = hove_to_world()
+    _seated(w, officer(EVERY, world=w), call("journal", note="At home."))
+    x, y, _z = _made(w, *enumerate(("X", "Y", "Z")))
+    hull = w.vessels.find("X").crew
+    _leaves(w, hull, officer(EVERY, world=hull), "one who left", final=True)
+    w, _report = _loaded(_without(json.loads(json.dumps(w.save())), "this build's", x), tmp_path)
+    from freesail.world.crews import station_world
+
+    her = station_world(w, "Y")[1]
+    assert her.id == "ship-1"
+    _seated(her, officer(EVERY, world=her), call("journal", note="Aboard the Y."))
+    w.run(70)
+    _done_with(w, "Y")
+    saved = _without(json.loads(json.dumps(w.save())), "this build's", y)
+    by_transcripts, _report = _loaded(saved, tmp_path, "own.json")
+    assert _held_aboard_others(by_transcripts) == []
+    got, report = _loaded(_by_acts(saved, written), tmp_path, "again.json")
+    assert got.vessels.find("Z").id == "ship-1"
+    who = "the Y" if written else "a ship of the save"
+    assert any(f"{who} was not there" in ln for ln in report.words), report.words
+    for game in (by_transcripts, got):
+        assert _held_aboard_others(game) == []
+        rule = seating(game, "captain", "one who left")  # who left the X, and not the Y
+        assert not rule.ok and rule.left_at == "officer of the watch of the X"
+
+
+@pytest.mark.parametrize("to", [None, 180], ids=["the end", "a tick before"])
+def test_truth_7_998_where_no_name_tells_a_seat_is_left_empty_and_said(to, tmp_path):
+    """The X and the Y both done with by the time of a save from before such ships were written
+    down in it. The replay has the Y, by the X's
+    number, and nothing in the save says she is another: but the save has no such ship at its
+    end, and nobody was at her watch. Nobody is, and the player is told; and so ever after."""
+    w = hove_to_world()
+    _seated(w, officer(EVERY, world=w), call("journal", note="At home."))
+    first, _second = _made(w, *enumerate(("X", "Y")))
+    x = w.vessels.find("X").crew
+    _seated(x, officer(EVERY, world=x), call("journal", note="Aboard the X."))
+    w.run(200)
+    _done_with(w, "X")
+    _done_with(w, "Y")
+    d = _by_acts(_without(json.loads(json.dumps(w.save())), "another's", first), written=False)
+    got, report = _loaded(d, tmp_path, until_tick=to)
+    assert got.vessels.find("Y").id == "ship-1"
+    (said,) = [ln for ln in report.words if "could not be placed" in ln]
+    assert "the officer of the watch's station of a ship the save has no name for" in said
+    assert "is left empty" in said
+    for n in range(3):
+        assert _held_aboard_others(got) == [], n
+        assert not got.agents["officer of the watch"].agent.released
+        assert "Aboard the X." not in json.dumps(got.save()["hulls"])
+        got.run(5)
+        got, report = _loaded(_by_acts(json.loads(json.dumps(got.save()))), tmp_path, f"{n}.json")
+        assert not any("could not be placed" in ln for ln in report.words), report.words
+
+
+@WRITTEN
+@pytest.mark.parametrize("later", [False, True], ids=["both there", "the other made later"])
+def test_two_ships_of_one_name_and_the_one_with_an_officer_gone(later, written, tmp_path):
+    """What telling by the name costs. Two brigs named the X, the first with an officer who
+    speaks, and done with. With both on the sea when he is seated he is known to be hers. With
+    the second made after it she is taken for another, wrongly, where the save has not her name:
+    his part is left out and said. With her name in the save she is known."""
+    w = hove_to_world()
+    _seated(w, officer(EVERY, world=w), call("journal", note="At home."))
+    _made(w, (0, "X"), *([] if later else [(1, "X")]))
+    x = w.hulls["ship-1"]
+    _seated(x, officer(EVERY, world=x), call("submit_order", text="say all well"))
+    w.run(130)
+    x.vessel.done = True
+    w.run(61)
+    if later:
+        _made(w, (1, "X"))
+    assert "ship-1" not in w.hulls and w.hulls["ship-2"].ship.name == "X"
+    got, report = _loaded(_by_acts(json.loads(json.dumps(w.save())), written), tmp_path)
+    said = [ln for ln in report.words if "was not there in the replay" in ln]
+    spoke = [e for e in got.hulls["ship-1"].log if "all well" in e.text]
+    assert _held_aboard_others(got) == []
+    if later and not written:
+        assert len(said) == 1 and "a ship of the save was not there" in said[0] and not spoke
+    else:
+        assert not said and spoke
 
 
 def test_two_leavings_in_one_second_are_kept_apart_by_which_was_for_good():

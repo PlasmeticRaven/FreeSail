@@ -162,6 +162,25 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_ship_not_there.py::test_truth_7_998_a_no_kept_on_the_game_is_kept_where_the_replay_"
         "has_the_ship",
         "test_ship_not_there.py::test_the_games_first_ship_is_herself_whatever_a_build_calls_her",
+        *(
+            f"test_ship_not_there.py::test_truth_7_998_{t}[{w}]"
+            for t in (
+                "a_number_handed_on_twice_and_its_ship_gone_before_the_save",
+                "an_officer_of_a_ship_gone_before_the_save_is_put_aboard_no_other",
+            )
+            for w in ("written down", "as before")
+        ),
+        *(
+            "test_ship_not_there.py::test_truth_7_998_where_no_name_tells_a_seat_is_left_empty_"
+            f"and_said[{to}]"
+            for to in ("the end", "a tick before")
+        ),
+        *(
+            "test_ship_not_there.py::test_two_ships_of_one_name_and_the_one_with_an_officer_"
+            f"gone[{w}-{written}]"
+            for w in ("both there", "the other made later")
+            for written in ("written down", "as before")
+        ),
         # package 138, carried fault 162: truth 7-998's deaths, each a program of its own that
         # plays and saves twice (8 to 13 s each); the disk that fills stays in the fast tier
         *(

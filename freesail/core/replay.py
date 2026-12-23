@@ -1937,7 +1937,7 @@ def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, unt
     something was first to be done aboard her (`left_out.passed_over`), of the game to the tick
     it is handed over at: what the save has after that has not come about in it."""
     block = next((b for b in data.get("hulls") or [] if str(b.get("id") or "") == ship), {})
-    name = left_out.names_of(data).get(ship, "")
+    name = left_out.names_now(data).get(ship, "")
     seated = [
         str((r.get("station") or {}).get("name") or "")
         for r in block.get("agents") or []
@@ -1959,10 +1959,13 @@ def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, unt
     own = str(getattr(getattr(getattr(world, "own", None), "ship", None), "name", "") or "")
     first = getattr(world, "first_hull", None)
     boat = first is not None and ship.startswith(f"{first.id}:")
-    if boat and any(
-        "order" in e and not e.get("ship") and tick <= int(e.get("tick") or 0) <= until
-        for e in data.get("inputs") or []
-    ):
+    # (his orders after the first thing done aboard her: the one that manned her is before it)
+    began = min(
+        (int(a.get("after_inputs") or 0) for a in acts if int(a["tick"]) >= tick), default=0
+    )
+    after = [id(e) for e in (data.get("inputs") or [])[began:]]
+    his = left_out.inputs_aboard(data, left_out.FIRST, until)[0]
+    if boat and any("order" in e and "ship" not in e and id(e) in after for e in his):
         # the save does not say when the player was in a boat of his own (carried fault 279)
         said += (
             ", but for any order you gave from her yourself, which was given to "
@@ -2143,6 +2146,14 @@ def _parting_words(
             if (until < int(f["tick"]) or f.get("sure")) and int(f["tick"]) <= reach
             if f not in noted
         ]
+    for f in [f for f in noted if f["why"] == left_out.UNPLACED]:
+        noted.remove(f)  # no parting of itself: what is said of the game handed over
+        f["why"] = (
+            f"the {f['station']}'s station of a ship the save has no name for could not be placed, "
+            "and is left empty: she was gone by the time of the save, and what was done aboard her "
+            "may have been done aboard another in the replay"
+        )
+        gone.append(f)
     for f in [f for f in noted if f["why"] == left_out.NOT_THERE]:
         ship, t = str(f["ship"]), int(f["tick"])
         if any(ship == g["ship"] for g in gone):

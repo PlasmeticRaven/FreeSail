@@ -20,7 +20,6 @@ before) goes on without her: what was done aboard her, and the orders given her,
 
 from __future__ import annotations
 
-import dataclasses
 import math
 from typing import Any
 
@@ -36,16 +35,19 @@ __all__ = [
     "keep_on_the_game",
     "leavings_of",
     "manned_anew",
+    "names_now",
     "names_of",
     "passed_over",
 ]
 
 NOT_THERE = "a ship of the save is not there in the replay"  # the loader's words are longer
+UNPLACED = "a station of a ship the save has not at its end"  # and so are these
 LEFT = "_ships_left_out"  # on a replaying World: each ship's id, and how much is passed over
 LET_GO = "_ships_let_go"  # on a replaying World: the ids of those it had and is done with
 NAMED = "_ships_named"  # on a replaying World: each ship's id in the save, and her name there
 AWAY = "_followed_away"  # on a replaying World: the ship followed in play that is not there
 HAND = (LEFT, LET_GO, NAMED, AWAY)  # what a replay keeps so while it runs, and no save
+FIRST = "the ship"  # the game's first ship's number, who is followed from its start
 BLOCK = ("id", "name", "agents", "agent_journals", "standing_orders", "stations")
 
 
@@ -56,10 +58,16 @@ def begin(world: Any, data: dict[str, Any]) -> None:
         acts, inputs = left.get(str(b["id"]), (0, 0))
         left[str(b["id"])] = (max(acts, int(b["acts"])), max(inputs, int(b["inputs"])))
     world.__dict__[LEFT] = left
-    # one whose number an earlier load left out: past that, the number is the ship's who has it
-    # in the game played on, and hers alone is the name asked for
-    named, now = names_of(data), names_of({k: data.get(k) for k in ("hulls", "hull_logs")})
-    world.__dict__[NAMED] = {s: n for s, n in named.items() if s not in left} | now
+    world.__dict__[NAMED] = names_now(data)
+
+
+def names_now(data: dict[str, Any]) -> dict[str, str]:
+    """`names_of`, but that a number an earlier load left out is the ship's who has it in the
+    game played on, past that: hers alone is the name, and in a save from before ships done with
+    were written down there is none where she is gone."""
+    away = {str(b["id"]) for b in data.get("left_out") or []}
+    now = names_of({k: data.get(k) for k in ("hulls", "hull_logs", "ships_gone")})
+    return {s: n for s, n in names_of(data).items() if s not in away} | now
 
 
 def names_of(data: dict[str, Any]) -> dict[str, str]:
@@ -69,6 +77,7 @@ def names_of(data: dict[str, Any]) -> dict[str, str]:
     lines = [e.get("line") or {} for e in data.get("inputs") or []]
     followed = [ln.get("data") or {} for ln in lines if ln.get("kind") == "driver.follow"]
     parts = [b for k in ("hulls", "hull_logs") for b in data.get(k) or []]
+    parts += reversed(data.get("ships_gone") or [])
     parts += [*((data.get("scenario") or {}).get("ships") or []), *(data.get("left_out") or [])]
     for d in [*parts, *followed]:
         ship = str((d.get("id") or d.get("ship") or "") if isinstance(d, dict) else "")
@@ -93,8 +102,14 @@ def _is_her(world: Any, ship: str, hull: Any) -> bool:
     game's first ship is made with it, and is herself whatever a build calls her."""
     if hull is getattr(world, "first_hull", None) or hull is world:
         return True
-    named = (world.__dict__.get(NAMED) or {}).get(ship)
-    return not named or not _name(hull) or _name(hull) == named
+    names, name = world.__dict__.get(NAMED) or {}, _name(hull)
+    if names.get(ship) or not name:
+        return not name or name == names[ship]
+    # the save has no name for that number, she being done with by the time of it: not this
+    # one, whose name the save has under another number, unless there are two of that name
+    return all(
+        n != name or (s in world.hulls and _name(world.hulls[s]) == name) for s, n in names.items()
+    )
 
 
 def follows(world: Any, ship: str, tick: int, at: int) -> bool:
@@ -130,7 +145,7 @@ def inputs_aboard(data: dict[str, Any], ship: str, until: int) -> tuple[list[dic
     """The save's inputs to a tick that were a ship's, those given while she was followed among
     them, and whether she was followed then. What an earlier load left out under her number was
     another's."""
-    hers, followed = [], ""
+    hers, followed = [], FIRST
     before = max(
         (int(b["inputs"]) for b in data.get("left_out") or [] if b["id"] == ship), default=0
     )
@@ -188,7 +203,9 @@ def _block(data: dict[str, Any], ship: str, until: int) -> dict[str, Any]:
     """Her part of the save as far as the replay went, less the marks of her log: no log of this
     game is hers."""
     found = next((b for b in data.get("hulls") or [] if str(b.get("id") or "") == ship), {})
-    out = {"id": ship} | {k: found[k] for k in BLOCK if k in found}
+    name = names_now(data).get(ship)
+    out = {"id": ship} | ({"name": name} if name else {})
+    out |= {k: found[k] for k in BLOCK if k in found}
     out["agents"] = [
         {**r, "transcript": _to(r.get("transcript"), until)} for r in out.get("agents") or []
     ]
@@ -204,6 +221,11 @@ def end(world: Any, data: dict[str, Any], by_acts: bool) -> None:
         world.__dict__.pop(key, None)
     left = world.__dict__.pop(LEFT, None) or {}
     here = {s for s, (n, _i) in left.items() if n == math.inf}
+    for ship, station in _not_to_be_held(world, data, until) if by_acts else ():
+        here.add(ship)
+        world.__dict__.setdefault("replay_partings", []).append(
+            {"tick": until, "why": UNPLACED, "station": station, "ship": ship, "sure": False}
+        )
     record = world.station_acts
     if left and not by_acts and record is not None:
         # (a replay by the acts has put each in the record as it passed it over)
@@ -257,8 +279,21 @@ def keep_leavings(world: Any, hull: Any) -> None:
     game = world_of(world)
     if game.__dict__.get("_replaying"):
         game.__dict__.setdefault(LET_GO, set()).add(str(hull.id))
+    _write_down(game, hull)
     for name, h in (hull.__dict__.get("agents") or {}).items():
         keep_on_the_game(hull, str(name), leavings_on(h))
+
+
+def _write_down(game: Any, hull: Any) -> None:
+    """A ship done with, in the game's record (`World.ships_gone`, the save's `ships_gone`): she
+    has no other part of a save, and a load could tell her from no other ship by her number
+    alone. Only one that something was done aboard of, by a station or by an order to her."""
+    ship = str(hull.id)
+    if (hull.__dict__.get("agents") or {}) or any(
+        str(e.get("ship") or "") == ship for e in [*(game.station_acts or []), *game.inputs]
+    ):
+        gone = {"id": ship, "name": _name(hull), "gone": int(game.clock.tick)}
+        game.ships_gone = [*(game.ships_gone or []), gone]
 
 
 def keep_on_the_game(hull: Any, station: str, leavings: Any) -> None:
@@ -273,33 +308,59 @@ def keep_on_the_game(hull: Any, station: str, leavings: Any) -> None:
 
 
 def given_back(world: Any) -> None:
-    """The leavings kept on the game, less those a station has again."""
+    """A ship put back by the guard is not gone, and has her leavings again."""
+    if world.ships_gone:
+        world.ships_gone = [g for g in world.ships_gone if g["gone"] <= world.clock.tick] or None
     if world.leavings_kept:
         world.leavings_kept = _less_those_there(world, world.leavings_kept) or None
 
 
 def _less_those_there(world: Any, kept: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Of leavings kept on the game, those no station has. One that a station has is let go,
-    and what was answered to the question put again since is given to the station's, or the
-    question was put once more."""
+    """Of leavings kept on the game, those no station has, and those whose question was put again
+    and answered since where the station's has no answer: the answer is in no record of the
+    station's, and with the kept one let go the question was put once more, at the next load if
+    not at this. (Of the two the rule of seating reads the kept.)"""
     from freesail.agents.harness import harnesses_of, leavings_on
 
-    said = {_key_of(k["leaving"]): str(k["leaving"].get("asked") or "") for k in kept}
-    there: set[Key] = set()
-    for _hull, h in harnesses_of(world):
-        there |= {_key(x) for x in leavings_on(h)}
-        mine = h.agent.leavings
-        if any(said.get(_key(x)) and not x.asked for x in mine):
-            h.agent.leavings = tuple(
-                dataclasses.replace(x, asked=x.asked or said.get(_key(x), "")) for x in mine
-            )
-    return [k for k in kept if _key_of(k["leaving"]) not in there]
+    there = {_key(x): x.asked for _hull, h in harnesses_of(world) for x in leavings_on(h)}
+    return [
+        k
+        for k in kept
+        if (key := _key_of(k["leaving"])) not in there
+        or (k["leaving"].get("asked") and not there[key])
+    ]
 
 
 def _key_of(leaving: dict[str, Any]) -> Key:
     from freesail.agents.agent import Leaving
 
     return _key(Leaving(**leaving))
+
+
+def _not_to_be_held(world: Any, data: dict[str, Any], until: int) -> list[tuple[str, str]]:
+    """The stations of ships the save has not at its end, held in the replay all the same, let
+    go: (her number, the station). The save has a part for every ship with a station held; one
+    who has not was done with in play, and nobody was at her watch. Another ship has her number
+    here, or she outlived the play. A load to an earlier tick, which the save's end does not
+    speak for, lets them go where the log has parted by then."""
+    from freesail.core.replay import log_parting
+
+    first, end = world.first_hull, int(data["end_tick"])
+    if until < end and log_parting(data, first.log, until, until, end)[1] is None:
+        return []
+    known = {str(b.get("id") or "") for k in ("hulls", "hull_logs") for b in data.get(k) or []}
+    out = []
+    for ship, hull in world.hulls.items():
+        if hull is first or ship in known or ship.startswith(f"{first.id}:"):
+            continue
+        for name, h in list((hull.__dict__.get("agents") or {}).items()):
+            if h.agent.released or h._home is not None:  # (a visitor is his own ship's)
+                continue
+            h._release("the save has not her ship")
+            del hull.agents[name]
+            (hull.__dict__.get("agent_journals") or {}).pop(name, None)
+            out.append((ship, name))
+    return out
 
 
 def _leavings_not_there(world: Any, data: dict[str, Any], until: int) -> list[dict[str, Any]]:
