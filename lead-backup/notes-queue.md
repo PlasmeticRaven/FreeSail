@@ -2900,3 +2900,10 @@ TRIAL MERGE READY: /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-041
 - 148 (10:58): its whole fast tier on e8cb8719 NOT RUN (stopped at its 2 h limit). Three commits pushed above e8cb8719, NOT NAMED, do not stage: 8fa45ef6 (fault 289), 47dc0cea (bridge), 9c1e7296 (report). It names each when its gate ends.
 - 138 (11:01): third road's four things shown by hand (no answer needed): officer gone for good alone 15/15; with a second model at his station NEEDS A REPLAY CHANGE (two records one station); save growth +26% (110,345 on 417,349) in an 8 h fake game; proposed sentence for an older save.
 - In wtbackup: just `git add` then lanepush (do not `git commit` there; I did once at 11:07, harmless).
+
+== 23 Dec 11:14 UTC ==
+- PLAY READER's VERDICT on the officer's three (reader/VERDICT-officer-80755670.md @6eee828a; copy $S/VERDICT-officer-80755670-play.md): each PASS WITH FINDINGS; ONE MUST: world.books.Books + Book not on checkpoint list (+ S1 evolutions.scripts._Rig). NUDGE 452 PUSHED: one commit now (three admitted by the tool, census, truths, report.why fixed); then FAULT 296 (told_covers: a forbidding word lets the officer give the order) as its own commit, tried first; then 295 + small things. S3 = fault 167 (go to the launch, no way back): boats' package; OWNER TOLD not to go to the launch as officer. NEXT NUDGE 453. NEXT FAULT 297.
+- Code reader aefd told of these for context (11:13). Its verdict (four commits) and the play reader's on da224d45 still to come.
+- NO WHOLE RUN on the officer's stage until the must's commit is named, staged afresh and read.
+- off1-three.txt (test_knowledge, test_officer, test_captain --slow on wtOff1): 143 dots to 100%, no F, no count line (-qq), exit code not kept. off1-truths.txt started.
+- Trunk check 2489: W2 now ended success (to read); L0, L1 running. Ships fast tier: L0 running.
