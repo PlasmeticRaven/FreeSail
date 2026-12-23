@@ -3870,7 +3870,7 @@ def test_an_order_sent_before_a_stand_by_in_one_batch_is_run_first_every_time(tm
         folder.mkdir()
         g = Game(folder)
         yes_on_record(folder / "consent")
-        b = g.bridge(wait=0.2, slice_s=0.1)
+        b = g.bridge(wait=0.02, slice_s=0.02)
         got: dict[str, str] = {}
 
         async def script(c, got=got):
@@ -4041,6 +4041,28 @@ def test_a_call_that_fails_is_no_longer_counted_as_on_its_way(tmp_path, monkeypa
     first, again, order = session(b, script)
     assert len(failed) == 1 and "== The brief" in failed[0] and "== The brief" not in first
     assert "not run" not in order and "submit_order" in given_to_the_game(g), (again[:200], order)
+
+
+def test_a_number_never_given_up_does_not_hold_later_calls_for_ever(tmp_path, monkeypatch):
+    """The valve. A call's number that is never given up (its work never began, and
+    nothing said so) would hold every later call at the gate. A later call waits for it
+    no longer than the bridge's own limit, here made short, and then goes on and is run
+    as any call is; the model is told nothing of it, and the owner is told once."""
+    monkeypatch.setattr(M, "GATE_WAIT_S", 0.05)
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.2, slice_s=0.1)
+    b.call("state", {})
+    b.arrive()  # a number nobody gives up
+    for words in ("steer north", "steer south"):
+        out = b.call("submit_order", {"text": words}, ticket=b.arrive())
+        assert "not run" not in out and "turn at the bridge" not in out
+    assert given_to_the_game(g).count("submit_order") == 2
+    told = [line for line in b.told_owner if "turn at the bridge" in line]
+    assert told == [
+        "FreeSail: a call went on without an earlier one having had its turn at the bridge "
+        "within 0 seconds; calls sent together may have been taken out of their order."
+    ]
 
 
 def test_a_cut_call_to_a_tool_the_bridge_does_not_list_is_kept_for_the_next_call(

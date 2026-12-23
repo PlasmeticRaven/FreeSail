@@ -936,6 +936,7 @@ class Bridge:
         self._arrivals = 0
         self._at_gate: set[int] = set()
         self._in_line: list[int] = []
+        self._valve_told = False
         # set where a call gives the brief again with nothing else changed (a restart)
         self._gave_again = False
 
@@ -967,10 +968,22 @@ class Bridge:
 
     def _my_turn(self, ticket: int) -> None:
         """Wait until every call that arrived before this one has had its try at the
-        bridge, or `GATE_WAIT_S` at most."""
+        bridge, or `GATE_WAIT_S` at most. A call that goes on past that is told nothing
+        (it is run as any call is, and the order it lost is one it could not have been
+        promised); the owner is told, once in a session, since it should not happen: a
+        try is made before the game is asked anything, so the longest honest wait for
+        one is the time a worker thread takes to begin, which is thousandths of a
+        second and on a machine hard pressed some tenths."""
         with self._turn:
-            self._turn.wait_for(
+            in_order = self._turn.wait_for(
                 lambda: not any(t < ticket for t in self._at_gate), timeout=GATE_WAIT_S
+            )
+            told, self._valve_told = self._valve_told, self._valve_told or not in_order
+        if not in_order and not told:
+            self.tell_owner(
+                f"FreeSail: a call went on without an earlier one having had its turn at "
+                f"the bridge within {_seconds_words(GATE_WAIT_S)}; calls sent together may "
+                "have been taken out of their order."
             )
 
     def given(self) -> int:
