@@ -260,6 +260,14 @@ STAND_BY_LISTED_WORDS = (
     "instructions; the library's topic 'tools' has this tool's words whole"
 )
 STAND_BY_WEATHER_WORDS = f"For the stand_by tool: {tools.WEATHER_EVENT_WORDS}"
+# What a sample's log lines leave out, said once (package 148, the first real seat's
+# finding: the tools say an answer and a stand-by are written in the log, and the
+# samples' new log lines showed neither. Both are so: a station's own lines are in the
+# log and are not repeated to it, `Harness._build_sample`).
+OWN_LINES_WORDS = (
+    "A sample's new log lines leave out your own (what you said, answered and stood by "
+    "for): those are in the log, and are not repeated to you."
+)
 
 
 def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]]:
@@ -296,6 +304,56 @@ STANDING_ALREADY_WORDS = "You are standing by already, until "
 CONTINUES_WORDS = "; this call continues that wait."
 NOT_YET_WORDS = "Your turn has not come yet; this call continues the wait for it."
 WAITED_WORDS = "This call waited for your turn; that wait is over."
+
+
+# The first sample's readings where the situation at the seating, read just above it in
+# the same result, has given the same rows (package 148, the first real seat's finding:
+# the first sample repeated nearly every reading just given). Nothing is withheld, only
+# not said twice: the readings tool gives every row at any time.
+READINGS_HEAD = "Readings:"
+SAME_AS_SITUATION_WORDS = (
+    "Readings: {n} rows are as the situation above has just given them, and are not "
+    "repeated here (the readings tool gives every row){rest}"
+)
+SAILS_ROW_EACH, SAILS_ROW_ONE = "  sails, ", "  sails: "
+
+
+def not_twice(sample: str, situation: str) -> str:
+    """A sample as rendered, with the rows of its readings that the situation above it
+    gave in the same words left out and counted. Only a sample that carries every
+    reading is read this way (its readings open with `READINGS_HEAD` alone); a row that
+    differs, or that the situation does not hold, is given as it is."""
+    lines = sample.split("\n")
+    if READINGS_HEAD not in lines:
+        return sample
+    at = lines.index(READINGS_HEAD)
+    end = at + 1
+    while end < len(lines) and lines[end].startswith("  "):
+        end += 1
+    given = set(situation.split("\n"))
+    # the situation gives the sails a row each ("  sails, jib: furled") and a sample
+    # gives them in one ("  sails: jib furled; ..."): the same, where every sail is
+    sails = {
+        " ".join(row[len(SAILS_ROW_EACH) :].split(": ", 1))
+        for row in given
+        if row.startswith(SAILS_ROW_EACH)
+    }
+    rows = lines[at + 1 : end]
+    differ = [
+        row
+        for row in rows
+        if row not in given
+        and not (
+            row.startswith(SAILS_ROW_ONE)
+            and all(piece in sails for piece in row[len(SAILS_ROW_ONE) :].split("; "))
+        )
+    ]
+    same = len(rows) - len(differ)
+    if not same:
+        return sample
+    rest = "; the rows that differ:" if differ else "."
+    head = SAME_AS_SITUATION_WORDS.format(n=same, rest=rest)
+    return "\n".join([*lines[:at], head, *differ, *lines[end:]])
 
 
 def wait_over(did: str) -> str:
@@ -461,7 +519,7 @@ INSTRUCTIONS = (
     "of the first tool call (any tool; that call is not run), the prompt 'brief', and the "
     "resource freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    f"or the opt_out tool, leaves at once. {STAND_BY_WEATHER_WORDS}"
+    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} {STAND_BY_WEATHER_WORDS}"
 )
 
 # The same words for a bridge the harbour started for a seat through a command-line agent
@@ -474,7 +532,7 @@ LAUNCHED_INSTRUCTIONS = (
     "tool reads it. It is also available as the prompt 'brief' and the resource "
     "freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    f"or the opt_out tool, leaves at once. {STAND_BY_WEATHER_WORDS}"
+    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} {STAND_BY_WEATHER_WORDS}"
 )
 
 # What the owner may put in the chat to start a watch (the `keep_watch` prompt, which
@@ -829,12 +887,20 @@ class Bridge:
     @staticmethod
     def _render(turns: list[Turn]) -> str:
         parts: list[str] = []
+        situation = ""
         for t in turns:
             if t.role == MODEL:
                 continue
             if t.role == DATA and t.content.get("folded"):
                 parts.append(str(t.content["folded"]))
-            parts.append(render_turn(t))
+            words = render_turn(t)
+            if t.role == DATA and "situation" in t.content:
+                situation = words
+            elif situation and _is_sample(t):
+                # the first sample comes in the same result as the situation at the
+                # seating, which has just given every reading: they are not said twice
+                words, situation = not_twice(words, situation), ""
+            parts.append(words)
         return "\n\n".join(parts)
 
     def brief_prompt(self, client: tuple[str, str] | None = None) -> str:
