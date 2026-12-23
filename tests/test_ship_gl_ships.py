@@ -375,3 +375,41 @@ def test_each_ship_is_drawn_at_her_true_bearing_range_and_heading_from_her(gl_br
         assert not pg.errors
     finally:
         pg.close()
+
+
+@pytest.mark.pace
+def test_a_models_picture_with_twelve_ships_comes_well_within_the_tools_wait():
+    """The lead's limit (nudge 444): with as many ships in it as a model's picture may have (V-g59),
+    the median picture comes in half the time its tool waits for one. What it holds is that a
+    picture comes, not the owner's 1.5 seconds, which twelve ships pass on a machine that draws
+    without a graphics card. A pace test, gating nothing."""
+    import statistics
+    import time
+
+    from test_picture_gl import CRUISE, _drawn_or_skip, _paint, _world, destination, put
+
+    from freesail import units
+    from freesail.agents.pictures import PAINT_WAIT_S
+    from freesail.api.viewer_ships import SHIPS_PICTURED
+    from freesail.ui.painter import Painter
+
+    w = _world(12)
+    w.crewed_settings = {"cap": 0}
+    for i in range(SHIPS_PICTURED + 2):
+        off = destination(w.position, 100.0 + 11.0 * i, (6.0 + (5 * i) % 14) * units.CABLE)
+        where = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+        put(w, "merchant brig", "britain", where, CRUISE, name=f"Brig {i}")
+    w.run(61)
+    w.crewed_settings = {"cap": SHIPS_PICTURED}
+    painter = Painter(gl=True, wait_s=60.0)
+    try:
+        _paint(painter, w)  # started, the coast's blocks read
+        times = []
+        for facing in ("90", "135", "270"):
+            t0 = time.perf_counter()
+            _pic, rec = _paint(painter, w, facing)
+            times.append(time.perf_counter() - t0)
+            assert _drawn_or_skip(rec)["ships"] == SHIPS_PICTURED
+        assert statistics.median(times) <= PAINT_WAIT_S / 2, times
+    finally:
+        painter.close()
