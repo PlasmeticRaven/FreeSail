@@ -1932,15 +1932,20 @@ def _sea(world: Any) -> list[Any]:
     return list(getattr(getattr(world, "sea_vessels", None), "vessels", None) or [])
 
 
-def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, reach: int) -> str:
+def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, until: int) -> str:
     """What the loader says of a ship of the save's that was not there in the replay when
-    something was first to be done aboard her (`left_out.passed_over`)."""
+    something was first to be done aboard her (`left_out.passed_over`), of the game to the tick
+    it is handed over at: what the save has after that has not come about in it."""
     block = next((b for b in data.get("hulls") or [] if str(b.get("id") or "") == ship), {})
-    name = left_out.names_of(data).get(ship, "")
-    seated = [str((r.get("station") or {}).get("name") or "") for r in block.get("agents") or []]
-    given, followed = left_out.inputs_aboard(data, ship)
+    name = left_out.names_now(data).get(ship, "")
+    seated = [
+        str((r.get("station") or {}).get("name") or "")
+        for r in block.get("agents") or []
+        if int(r.get("stationed_tick") or 0) <= until
+    ]
+    given, followed = left_out.inputs_aboard(data, ship, until)
     acts = [a for a in data.get("station_acts") or [] if str(a.get("ship") or "") == ship]
-    hers = [e for e in [*acts, *given] if tick <= int(e.get("tick") or 0) <= reach]
+    hers = [e for e in [*acts, *given] if tick <= int(e.get("tick") or 0) <= until]
     seated += [str(e.get("station") or "") for e in hers if "seated" in e]
     n = sum("order" in e for e in hers)
     orders = f", {n} order{'' if n == 1 else 's'} among it" if n else ""
@@ -1952,6 +1957,20 @@ def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, rea
         f"was done aboard her from then is left out{orders}"
     )
     own = str(getattr(getattr(getattr(world, "own", None), "ship", None), "name", "") or "")
+    first = getattr(world, "first_hull", None)
+    boat = first is not None and ship.startswith(f"{first.id}:")
+    # (his orders after the first thing done aboard her: the one that manned her is before it)
+    began = min(
+        (int(a.get("after_inputs") or 0) for a in acts if int(a["tick"]) >= tick), default=0
+    )
+    after = [id(e) for e in (data.get("inputs") or [])[began:]]
+    his = left_out.inputs_aboard(data, left_out.FIRST, until)[0]
+    if boat and any("order" in e and "ship" not in e and id(e) in after for e in his):
+        # the save does not say when the player was in a boat of his own (carried fault 279)
+        said += (
+            ", but for any order you gave from her yourself, which was given to "
+            f"{_ship_name(world, '', first)} instead"
+        )
     if followed and own:
         said += f". You were following her, and are following {_the(own)} now"
     stations = [s for s in dict.fromkeys(seated) if s]
@@ -1964,17 +1983,16 @@ def _not_there_words(data: dict[str, Any], world: Any, ship: str, tick: int, rea
         said += f". The stations aboard her are left empty ({named})"
     # and where one gone down into a boat of the game's first ship may be taken up again: aboard
     # the ship herself. Another ship's station of the same name is not hers to give
-    mother = getattr(world, "first_hull", None)
-    if mother is None or not ship.startswith(f"{mother.id}:"):
+    if not boat:
         return said
-    ours, held = getattr(mother, "stations", None), getattr(mother, "agents", None) or {}
+    ours, held = getattr(first, "stations", None), getattr(first, "agents", None) or {}
     free = [
         s
         for s in stations
         if ours is not None and ours.aboard(s) and (s not in held or held[s].agent.released)
     ]
     if free:
-        own = _ship_name(world, "", mother)
+        own = _ship_name(world, "", first)
         which = "it" if len(stations) == 1 else " and ".join(f"the {s}'s" for s in free)
         said += f"; {which} may be taken up aboard {own}"
     return said
@@ -2128,12 +2146,24 @@ def _parting_words(
             if (until < int(f["tick"]) or f.get("sure")) and int(f["tick"]) <= reach
             if f not in noted
         ]
+    for f in [f for f in noted if f["why"] == left_out.UNPLACED]:
+        noted.remove(f)  # no parting of itself: what is said of the game handed over
+        name = left_out.names_now(data).get(str(f["ship"]), "")
+        f["why"] = (
+            f"the {f['station']}'s station of {_the(name)} is left empty: she was gone by the time "
+            "of the save"
+            if name
+            else f"the {f['station']}'s station of a ship the save has no name for could not be "
+            "placed, and is left empty: she was gone by the time of the save, and what was done "
+            "aboard her may have been done aboard another in the replay"
+        )
+        gone.append(f)
     for f in [f for f in noted if f["why"] == left_out.NOT_THERE]:
         ship, t = str(f["ship"]), int(f["tick"])
         if any(ship == g["ship"] for g in gone):
             noted.remove(f)  # by the copy that ran on, once more
             continue
-        f["why"] = _not_there_words(data, logs, ship, t, reach)
+        f["why"] = _not_there_words(data, world, ship, t, until)
         gone.append(f)
     notes = journal_notes(data, world, until)
     reached: list[tuple[int | None, str, Any]] = []

@@ -5757,15 +5757,20 @@ def record_final_at_consent(world: Any, station: str, identity: str, how: str, r
 
 
 def _final_at_consent(world: Any, identity: str) -> tuple[str, Leaving] | None:
+    """The final leaving an identity made at the consent question, by the driver's line of it
+    among the game's inputs: the line is in the log of the ship followed then, which another
+    followed, or the boat hoisted in, put out of reach."""
     from freesail.world.hulls import world_of
 
-    for e in world_of(world).log:
-        d = e.data or {}
-        if e.kind == CONSENT_FINAL_KIND and d.get("final") and d.get("identity") == identity:
+    for e in getattr(world_of(world), "inputs", None) or ():
+        line = e.get("line") or {}
+        d = line.get("data") or {}
+        final = line.get("kind") == CONSENT_FINAL_KIND and d.get("final")
+        if final and d.get("identity") == identity:
             left = Leaving(
                 identity,
                 OPTED_OUT,
-                int(e.tick),
+                int(e["tick"]),
                 str(d.get("stamp") or ""),
                 reason=str(d.get("reason") or ""),
                 final=True,

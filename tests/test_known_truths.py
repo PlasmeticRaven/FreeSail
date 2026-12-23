@@ -4643,7 +4643,10 @@ GATE_5C_MERCHANT_DIGEST = (
     # joined tree: step 9's day with its waits for hands and its two veers in the ships' words;
     # every other line and figure the same. a21b864fecdc4cfd on the ships' side, 40348b766468916d on
     # step 9
-    "0c86f0aabf9ab6f5"
+    # package 147, the small hash after 2b-ii (Brest's pilot told a ship of the line that the
+    # Penfeld is her berth, where she takes the ground): words alone, his, one line as he comes
+    # aboard at 96540; the other 3,156 lines, every tick and her end the same: was 0c86f0aabf9ab6f5
+    "3238f4ed0f59a9d2"
 )
 
 
@@ -5219,7 +5222,9 @@ GATE_6A_INTENT_DIGEST = (
     # joined tree: step 9's day with its waits for hands and its veer in the ships' words; every
     # other line and figure the same. 1aa44ec619c3f289 on the ships' side, d34689afb67f3817 on step
     # 9
-    "bcfb79de47bfac94"
+    # package 147, the small hash after 2b-ii: Brest's pilot's words as he comes aboard at 108480,
+    # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
+    "df452077bf7d1012"
 )
 
 
@@ -5524,7 +5529,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # joined tree: step 9's day with the merchant passage's waits and veers in the ships' words, as
     # GATE_5C_MERCHANT_DIGEST's; every other line and figure the same. 88a0a82aba8c2504 on the
     # ships' side, 69f73c6972b4d7e9 on step 9
-    "0254322926022acf"
+    # package 147, the small hash after 2b-ii: Brest's pilot's words at 96540, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
+    "5ab38507d792a633"
 )
 
 

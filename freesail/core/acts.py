@@ -665,9 +665,11 @@ def give(
     """One act again, as the replay reaches it. `build(world, seated)` makes a station from
     its `seated` entry on the world the act names (`harness.driven_station`); `old`, an
     older save's notes, and `at`, the act's place among its acts (`core.note_books`)."""
-    from freesail.core.left_out import passed_over
+    from freesail.core.left_out import manned_anew, passed_over
 
     station = str(entry.get("station") or "")
+    if "seated" in entry:
+        manned_anew(world, str(entry.get("ship") or ""))
     if passed_over(world, str(entry.get("ship") or ""), int(entry.get("tick") or 0), act=at):
         return
     world = act_target_of(world, entry)  # the hull the act is hers (package 84, step 8)
