@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 06:52 UTC (the view's tests are merged: take the trunk into the ships-in-view branch and the boat's branch; afb2d6a5 and cd5c355e are with the view's reader; 65eb5d3f passed by its code reader, no must; package 148's commit for the play copy is 62410851, not yet read by its reader.) Nudge number: 442.
+Latest note: 2026-12-23, 06:56 UTC (a correction to nudge 442: package 148's 62410851 has now been read and has one must, said for the owner's play copy; the crewing mend 65eb5d3f is passed by both readers and merges when run 311 is read; one sentence asked for the tuning notes.) Nudge number: 443.
