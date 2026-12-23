@@ -1275,3 +1275,5 @@ One commit on the bridge's. `freesail/settings.py`: `FREESAIL_DESKTOP_CONFIG` na
 **The audit hook** of section 48's sixth line is the general tool and was weighed: it is not built, by the lead's word.
 
 **What ran when this was committed.** `ruff check .` and `ruff format --check .` clean; `tests/test_settings.py` whole, none failed. **The gate (the twenty-five files, fast and slow) was running and had not ended;** the commit was pushed before it, for the reason given in section 49, and is named to the lead only when the gate has ended. Its figures are added below then.
+
+**The one mend of section 49 that no test held, held now** (the lead's word of 11:31 UTC): `tests/test_mcp_server.py::test_a_cut_call_to_a_tool_the_bridge_does_not_list_is_kept_for_the_next_call`, through the SDK with a real cancellation: the first call, to a name the bridge does not list, is cut while the game is slow; the next call is not run and is handed the brief. Changed copy: the booking of the cut taken out; caught. A test alone, in a commit of its own on section 50's.
