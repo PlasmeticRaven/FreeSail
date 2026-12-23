@@ -691,11 +691,11 @@ def test_truth_7_1090_a_feature_answers_to_its_other_names_and_never_to_anothers
 
 def test_truth_7_1090b_a_block_whose_other_name_is_anothers_is_refused(bc, tmp_path):
     """The chart gives such a name to the other feature without a word, and an order would go there.
-    The block's check says it, of its own region and of another; a name of the feature's own is let
-    by."""
+    The block's check says it, of its own region and of another, and whichever of the two features
+    is the block's; a name of the feature's own is let by."""
 
-    def f(fid, name, also=()):
-        return {"id": fid, "name": name, "modern": "", "also": list(also)}
+    def f(fid, name, also=(), modern=""):
+        return {"id": fid, "name": name, "modern": modern, "also": list(also)}
 
     here = [
         f("castle", "the Castle", ["the Old Fort", "the Beacon", "Castle"]),
@@ -705,10 +705,40 @@ def test_truth_7_1090b_a_block_whose_other_name_is_anothers_is_refused(bc, tmp_p
     assert bc.names_taken("a", {"a": here, "b": there}) == [
         "castle's 'the Old Fort' (fort)",
         "castle's 'the Beacon' (beacon-rock)",
+        "beacon-rock's, of b, 'The Beacon' (castle)",
     ]
     assert bc.names_taken("a", {"a": here[:1]}) == []
+    # by a modern name too; and from the other side, where the block's feature has the name and
+    # another region's goes by it
+    today = [f("fort-hill", "a hill", modern="Old Fort")]
+    assert bc.names_taken("a", {"a": here[:1], "b": today}) == [
+        "castle's 'the Old Fort' (fort-hill)"
+    ]
+    assert bc.names_taken("b", {"a": here[:1], "b": today}) == [
+        "castle's, of a, 'the Old Fort' (fort-hill)"
+    ]
+    # two others' clash is theirs, and does not stop this block
+    assert bc.names_taken("c", {"a": here[:1], "b": today, "c": [f("x", "an isle")]}) == []
     features = yaml.safe_load((CHARTS / "features" / f"{CW}.yaml").read_text(encoding="utf-8"))
     mine = copy.deepcopy(features["features"])
     next(x for x in mine if x["id"] == "looe-island")["also"] = ["the Mewstone"]
     with pytest.raises(SystemExit, match="another feature's: looe-island's 'the Mewstone'"):
         bc.Build(tmp_path, True, []).check_region(CW, mine, [], others={})
+
+    # and by the block's check itself, with a region beside it whose features it must gather
+    def refused(ours: list[dict], theirs: list[dict], match: str) -> None:
+        beside = tmp_path / "beside.yaml"
+        beside.write_text(yaml.safe_dump({"features": theirs}), encoding="utf-8")
+        with pytest.raises(SystemExit, match=match):
+            bc.Build(tmp_path, True, []).check_region(
+                CW, ours, [], others={"beside": {"features": str(beside)}}
+            )
+
+    mine = copy.deepcopy(features["features"])
+    next(x for x in mine if x["id"] == "looe-island")["also"] = ["a made name"]
+    refused(mine, [f("isle", "A Made Name")], "looe-island's 'a made name' .isle.")
+    refused(
+        copy.deepcopy(features["features"]),
+        [f("isle", "an isle", ["Looe Island"])],
+        "isle's, of beside, 'Looe Island' .looe-island.",
+    )

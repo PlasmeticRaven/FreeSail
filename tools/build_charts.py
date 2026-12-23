@@ -1899,9 +1899,10 @@ def sealed(record: dict[str, Any], path: Path) -> dict[str, Any]:
 
 
 def names_taken(region: str, every: dict[str, list[dict[str, Any]]]) -> list[str]:
-    """The other names (`also`) of a region's features that another feature has, of any region: by
-    its id, its name, its modern name or an `also` of its own, matched as an order's is
-    (`Chart.find_feature`). The chart would give such a name to the other without a word."""
+    """The other names (`also`) that two features share, one of them the region's: a feature's of
+    this region that another has, of any region, by its id, its name, its modern name or an `also`
+    of its own; and a feature's of another region that one of this region's has. Matched as an
+    order's is (`Chart.find_feature`), which would give the name to one without a word."""
     from freesail.world.chart import _name_key
 
     owners: dict[str, set[tuple[str, str]]] = {}
@@ -1917,11 +1918,16 @@ def names_taken(region: str, every: dict[str, list[dict[str, Any]]]) -> list[str
                 if word:
                     owners.setdefault(_name_key(str(word)), set()).add((where, f["id"]))
     out = []
-    for f in every.get(region) or []:
-        for word in f.get("also") or []:
-            others = owners.get(_name_key(str(word)), set()) - {(region, f["id"])}
-            if others:
-                out.append(f"{f['id']}'s '{word}' ({', '.join(fid for _, fid in sorted(others))})")
+    for where, features in every.items():
+        for f in features:
+            for word in f.get("also") or []:
+                others = owners.get(_name_key(str(word)), set()) - {(where, f["id"])}
+                if where != region:
+                    others = {o for o in others if o[0] == region}
+                if others:
+                    whose = ", ".join(fid for _, fid in sorted(others))
+                    of = "" if where == region else f", of {where},"
+                    out.append(f"{f['id']}'s{of} '{word}' ({whose})")
     return out
 
 
@@ -3163,7 +3169,10 @@ class Build:
         if taken:
             failures.append(f"other names (`also`) that are another feature's: {', '.join(taken)}")
         named = sum(len(f.get("also") or []) for f in features)
-        self.log(f"  other names (`also`) no other feature's: {named - len(taken)} of {named}")
+        self.log(
+            f"  other names (`also`): {named} in this block, "
+            f"{'none shared' if not taken else str(len(taken)) + ' SHARED'} with another feature"
+        )
         # 4. the sources in the references' form
         odd = [
             f["id"]
