@@ -2995,3 +2995,8 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 302 open half: builder's facts recorded; (b) NOT built until owner says whether a leaving for good holds at a moment loaded to before it. QUESTION FOR THE OWNER (new): put in the next update. Asked 138 one more reading (non-final leaving: is the question put again after a load to before).
 - Local readers running: aefd (officer tip; second verdict file to come), af7a (chart step 0 tools), a30e (138 guard). ac31 FREE.
 - Cloud readers out: journals' (138, V18), play reader (303), chart's reader (303, V7), view reader (St Malo, V10), door's reader (189). Five.
+
+== 14:20 UTC 23 Dec ==
+- CHART STEP 0: tests-only commit aabbd977 on claude/charts-harbours (above b19a84af), PUSHED, its check 51352495034 waiting for a runner; builder "names it when green". viewer_coast.py changed in comments/docstrings alone (checked by ast). NEW STAGE $S/wtCh0b = trunk 08051164 + aabbd977: head 5a886f06, tree e8dfdd0b, lint clean. View reader told (trig_01DFHasKuP4qJiRJD1KZspgx stamped 14:21, TO FIRE): VERDICT-9b before St Malo. Tools reader af7a still on wtCh0 (1bb84705). Whole run on step 0 when: aabbd977 named green + 9b no must + af7a no must.
+- Owner asked at 14:09 (new question): should a model that left for good stay barred when its save is loaded to a moment before it left? + 297's two sentences still waiting.
+- Runs at 14:19: 313 four passed, ten running; 314 one passed, one running, twelve queued.
