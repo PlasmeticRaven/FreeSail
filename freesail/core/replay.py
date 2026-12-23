@@ -96,6 +96,7 @@ def save_to_file(
     path: str | Path,
     checkpoint: bool = True,
     then: Callable[[World], None] | None = None,
+    failed: Callable[[OSError], None] | None = None,
 ) -> Path:
     """Write the save (the journal, the definition) and, beside it, the checkpoint (the
     shortcut); a checkpoint that cannot be taken (a rule holding something that will not
@@ -109,21 +110,33 @@ def save_to_file(
     Asked in the middle of a second, by a model that leaves by its own reply, it is written when
     the second is whole (`World.when_whole`): a consort's part of it is played within the
     followed ship's, and a checkpoint taken there would be of half a second. `then` is called
-    with the World once it is written, for the words of it."""
+    with the World once it is written, for the words of it. A disk that will not take it is raised
+    to the caller, who is still there to hear it, where it is written at once; at the second's
+    end it is `failed` that is told, and nothing of it is in the game: a log that knew of a disk
+    would not be the log its own replay writes."""
     from freesail.world.hulls import world_of
 
     world = world_of(world)
     path = Path(path)
 
+    heard = True  # whether the caller is still here
+
     def write() -> None:
         d = world.__dict__
         followed = (d.get("hulls") or {}).get(d.get("followed")) or d.get("_own")
         with world.as_hull(followed) if followed is not None else contextlib.nullcontext():
-            _write_save(world, path, checkpoint)
+            try:
+                _write_save(world, path, checkpoint)
+            except OSError as e:
+                if heard or failed is None:
+                    raise
+                failed(e)
+                return
             if then is not None:
                 then(world)
 
     world.when_whole(write)
+    heard = False
     return path
 
 

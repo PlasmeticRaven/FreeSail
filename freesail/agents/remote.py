@@ -617,9 +617,11 @@ class Desk:
     def _default_save(self, world: Any, reason: str) -> str:
         return self._save_the_game(world, reason)
 
-    def _save_the_game(self, world: Any, reason: str) -> str:
+    def _save_the_game(self, world: Any, reason: str, seat: Seat | None = None) -> str:
         """The game saved under its own name, whichever ship the station that asks is of, and the
-        owner told once it is written; its path."""
+        owner told once it is written; its path, which is kept with the seat's (`Seat.saves`, for
+        the words at the game's end). Where the disk will not take it the owner is told on the
+        server's window and the path is let go: at the end no file is named that is not there."""
         from freesail.core import replay as replay_mod
 
         path = self.saves_dir / replay_mod.save_name(world)
@@ -633,7 +635,15 @@ class Desk:
                 f"{whole.log.digest()[:16]}."
             )
 
-        return str(replay_mod.save_to_file(world, path, then=told))
+        def failed(e: OSError) -> None:
+            self.say(f"FreeSail: the game could not be saved to {path} ({reason}): {e}.")
+            if seat is not None and str(path) in seat.saves:
+                seat.saves.remove(str(path))
+
+        written = str(replay_mod.save_to_file(world, path, then=told, failed=failed))
+        if seat is not None:
+            seat.saves.append(written)
+        return written
 
     # -- stationing ------------------------------------------------------------------
 
@@ -1091,9 +1101,7 @@ class Desk:
 
     def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
         def save(world: Any, reason: str) -> str:
-            written = self._save_the_game(world, reason)
-            seat.saves.append(written)
-            return written
+            return self._save_the_game(world, reason, seat)
 
         return save
 
