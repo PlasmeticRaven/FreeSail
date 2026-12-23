@@ -284,6 +284,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served",
         # package 135, step 4: a signal's guns fired in a game of its own, and a page opened on it
         "test_ship_gl_rounds.py::test_a_signals_guns_fired_by_the_game_are_drawn_on_a_fresh_page",
+        # nudge 427: a served game of its own, stopped (8.6 s, 2026-12-23)
+        "test_pictures.py::test_a_served_game_is_stopped_only_once_its_pages_are_gone",
         # package 135, step 2: the server's painter, three hulls' stations against a stand-in
         # for its browser, and two hulls' in the real one (8.2 to 8.5 s each under load)
         "test_painter.py::test_each_hulls_station_painted_from_her_own_hull_and_given_its_own",
@@ -1568,7 +1570,25 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
+# The variable by which a machine names its own settings file (`freesail.settings`), and
+# what the suite sets it to: a file that is not there and cannot be made, being under
+# this file (which is no folder) and inside the repository. Read there, the settings are
+# the defaults; a write there is refused in words (`save_settings`: inside the game's
+# folder).
+MACHINES_SETTINGS = "FREESAIL_SETTINGS"
+NO_SETTINGS_FILE = Path(__file__).resolve() / "no settings file" / "settings.yaml"
+
+
 def pytest_configure(config: pytest.Config) -> None:
+    # The suite is never run under a settings file of the machine's (package 148): not
+    # the one its environment names, and not the person's own default file either, which
+    # a harbour a test leaves at its default would read were the variable only taken
+    # out (the programs it names among them; the code cannot tell the machine's variable
+    # from a test's). It is set here to a file that is not there, in this process and in
+    # each worker (which runs this too), before any test is collected, so that no test
+    # and nothing a test starts inherits the machine's; a test that wants a settings
+    # file names it itself.
+    os.environ[MACHINES_SETTINGS] = str(NO_SETTINGS_FILE)
     config.stash[_LEFT_OUT] = 0
     # The units go to the workers in the order this file gives them (dearest first, under
     # `-n`): xdist's own reordering, by the number of tests in a unit, is turned off.

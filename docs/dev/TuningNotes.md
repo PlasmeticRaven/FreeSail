@@ -47496,6 +47496,18 @@ plugin, so that it failed as on the cloud. On the trunk the bridge's test then f
 check's words: "No station is offered in this session: The station of the watcher is held by
 made-up-model-7, through the API door". With the mend it passed, and the teardown raised nothing.
 
+**Since the lead's nudge 444 (23 December) a late picture costs that picture alone.** The page held
+past the tool's wait is no longer taken for dead until the server is started again: a picture asked
+while it is held is refused at once (`BUSY_WORDS`), and the next after it is let go is drawn. The
+three times below stand as they are; where they say "the wedged words", the test now has the late
+words for the first and the busy words for the second, and two pictures more after the page's three
+seconds. A page still held a minute after its
+picture was asked (`HELD_S`, 60 s, judgement: ten times the longest a picture was seen to take on one
+core) is said to have stopped, in words that ask for the server to be started again, once on the
+server's window as well (nudge 446). The new view's picture is waited for ten seconds
+(`PAINT_WAIT_GL_S`): on one core with no graphics card twelve ships took 5.0 to 6.1 s, and none came
+within five (the view's reader).
+
 **The wedged page's three times** (`test_a_painters_page_that_never_answers_...`). Over its own
 time each old bound measured up to 60 ms at load 17 to 18 on the trunk. Each is now a claim with
 a margin far past that:
@@ -49929,6 +49941,85 @@ and by the loop.
 
 What the old window caught and the new does not: a sun more than three behind the last served in the
 live run and in neither of the other two, as where the game's snapshots came late to a sound view.
+
+**Three tests that read the machine and not the page (nudge 427).** Test-only; no pin moved.
+
+*The picture's budget.* The owner's limit for a model's picture, 1.5 s in the page, stands, and so
+does the median of three. The time is the page's own clock's, which runs on while other programs
+hold the cores. So the test is now a pace test, left out of the shards, and the whole suite's
+workflow runs it alone on its first shard's machine, on both systems, once the shard's workers have
+ended. There it gates, and a skip fails it. The medians of the first three pictures, ms:
+
+| Where | Median of three |
+|---|---|
+| this machine (four cores, Linux), quiet, five runs | 831, 834, 901, 894, 954 |
+| the same, beside four busy programs, three runs | 1,436, 1,348, 1,364 |
+| the same, beside four busy programs, an earlier run | 1,955 |
+| the cloud's run 301, a Linux shard beside its other workers | **1,679, failed** |
+| planted: 0.8 s more spent in the page, quiet | **1,735, caught** |
+
+*The page's opening.* `open_page` waited 30 s for each part of it, and in run 301 one page had not
+drawn her in that time. It now waits 120 s, and where a page does not open the failure says what the
+page had: its status and notice, whether the game's first message had come and been read, and its
+errors. **What held that page is not found.** Beside twelve busy programs on four cores the pages
+opened in 2.3 to 4.3 s; beside 28 the failed test passed twice of twice; and with each answer of the
+server's late or refused she was still drawn. So the longer wait may not be the cure, and if it
+comes again the words will say more.
+
+*The server's stopping.* A page closed and its server stopped the next moment raised InvalidState in
+the server's thread: uvicorn sends each page still on its list a close, and refuses to where the
+page's own close is answered but its line is not yet down. The tests' games now wait, 10 s at most,
+until no page is on that list, and then stop the server (`own_page.close_served`).
+
+| The page's close answered, the line put down 0.3 s late | Stopped at once | Once the pages are gone |
+|---|---|---|
+| InvalidState raised | **6 of 6** | 0 of 6 |
+
+*The guard on skipped browser tests.* It counts every test file that names the browser's tool, and a
+comment of mine in `tests/test_downloads.py` named it. That file's three launcher cases skip on
+Windows, so three of the Windows shards ended red with no test failed (runs 297, 299, 300 and 301).
+The comment is reworded, and the guard's own test holds that the file is not counted.
+
+**The budget measured wherever it was, and the opening's likely cause (nudges 430 and 431, on both
+readers' findings).** Test-only; no pin moved.
+
+*Where the budget is measured.* Made a pace test, it had left the push check and the release with no
+word said. Did it truly measure there? The push check of a945f8c2 on the trunk (run 51209031074)
+says so in its own results: it ran and passed on Linux (9.5 s with its painter's start) and on
+Windows (10.2 s). In those same jobs the page's tests skipped, naming Playwright's browser as
+missing. So the painter had drawn it with the browser the runner came with, Chrome or Edge; the log
+does not say which. The release keeps no such file and prints no skip, so of its runs I cannot tell.
+
+| Where it is measured | Before nudge 427 | At 1027d147 | Now |
+|---|---|---|---|
+| the whole suite's shards | beside the workers | alone, gating | alone, gating |
+| the push check, Linux, and Windows where it runs | beside the workers | not | alone, gating |
+| the whole suite's Windows fast tier | beside the workers | not | alone, gating |
+| the release | beside the workers, not proved | not | alone, gating |
+
+Each is the same step on its first shard's machine, once the shard has ended, with the browser
+installed after the shard, so that what the shard runs and skips is as it was. A hand's dispatch of
+the push check with `slow` ticked leaves this one test out of its shards by name, where it was
+timed beside the workers. The workflows' test holds the step in all three files. Planted in each:
+the step gone, or never run; a shell of its own with `+e`; a failure let by, two ways; the skips'
+line gone; no browser. All 21 fail it, the shell's now too.
+
+*The page's opening.* The view's reader found a road that fits run 301. Playwright looks at once and
+then in each animation frame, and the page draws her without one. Where the browser gives no frames,
+a page not yet drawn at the first look is drawn and never seen to be. Both waits now look every
+tenth of a second. With the frames taken away and the game's first message handled 1.5 s late, the
+page opens; looked at the old way it failed 3 times of 3. **That run 301's browser gave no frames is
+not proved.** The failure now names the step that held, and says whether she is drawn, whether
+frames come, what the page asked and was not answered, and whether the game answers another who
+asks:
+
+> the page ?view=webgl was not connected in 9 s: it had {'status': 'connected', ... 'drawn': True,
+> 'frames': False}; 1 messages came by its socket; not answered: []; its errors: []; the game, asked
+> by another: 200 in 0.0 s
+
+An opening longer than 30 s is said in the run's warnings, since the longer wait would pass it in
+silence. A page whose script never returns mostly holds its test till the run's own limit, as it did
+before.
 
 ### The chart's step 2b-ii taken in: the pinned days sailed again (2026-12-22)
 

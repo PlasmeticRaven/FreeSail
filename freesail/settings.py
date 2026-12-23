@@ -62,8 +62,61 @@ VIEW_PARTS = (
     "coast",
     "seaway",
 )
+# The most ships in sight the view draws, the nearest first: a whole number, or None (left empty)
+# for as many as the game may keep at full detail (`viewer_ships.most_served`; the owner,
+# 2026-12-22). It is the server's to go by, and no part of the table the page is served.
+SHIPS_MOST = "ships_most"
 # The hull's two lights (nudge 205): the pilot's flat light by default, until the owner chooses.
 HULL_LIGHTS = ("flat", "smooth")
+
+# The reasoning effort a command-line agent's session is started with where the owner has
+# chosen none (the owner's note of 19 December 2026: medium, and not whatever the program
+# does when told nothing), and the word that asks for exactly that: nothing said of effort,
+# the program's own. An effort is one plain word of the program's own (`codex_effort`).
+DEFAULT_CODEX_EFFORT = "medium"
+CODEX_EFFORT_UNSET = "unset"
+_EFFORT_WORD = re.compile(r"[a-z][a-z0-9_-]{0,31}")
+
+
+# The same for the other command-line agent's door (carried fault 157: the effort for each
+# door). Its program takes a level by name and no other word, by its documentation as read
+# for the project on 23 December 2026 (code.claude.com/docs/en/model-config): low, medium,
+# high, xhigh, max. A sixth word of the program's turns on a setting besides the effort,
+# and is not offered. `unset` says nothing of effort, and the program's own default for
+# the model stands, which is not one figure: it differs by model.
+CLAUDE_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+DEFAULT_CLAUDE_EFFORT = "medium"
+CLAUDE_EFFORT_UNSET = "unset"
+
+
+def claude_effort(value: Any, *, default: str = DEFAULT_CLAUDE_EFFORT) -> str:
+    """An effort as the Claude Code door carries it: text, its ends stripped, in small
+    letters; empty is `default`; anything but one of the program's five levels, or
+    `unset`, is refused in words."""
+    if not isinstance(value, str):
+        raise SettingsError("The Claude Code door's effort must be text.")
+    word = value.strip().lower() or default
+    if word not in (*CLAUDE_EFFORTS, CLAUDE_EFFORT_UNSET):
+        raise SettingsError(
+            "The Claude Code door's effort is one of the program's own levels "
+            f"({', '.join(CLAUDE_EFFORTS)}); '{CLAUDE_EFFORT_UNSET}' leaves it to the program."
+        )
+    return word
+
+
+def codex_effort(value: Any, *, default: str = DEFAULT_CODEX_EFFORT) -> str:
+    """An effort as the door carries it: text, its ends stripped, in small letters; empty
+    is `default`; anything but one plain word is refused in words."""
+    if not isinstance(value, str):
+        raise SettingsError("The Codex effort must be text.")
+    word = value.strip().lower() or default
+    if word and not _EFFORT_WORD.fullmatch(word):
+        raise SettingsError(
+            "The Codex effort is one plain word, as the program knows it (medium, high); "
+            f"'{CODEX_EFFORT_UNSET}' leaves it to the program."
+        )
+    return word
+
 
 DEFAULTS: dict[str, Any] = {
     "server": {"host": "127.0.0.1", "port": 8000, "open_browser": True},
@@ -95,12 +148,16 @@ DEFAULTS: dict[str, Any] = {
             "seat_budget_tokens": "",
         },
         "local": {"endpoint": "http://127.0.0.1:8080", "model": "", "flags": []},
-        "codex": {"model": "", "executable": ""},
+        "codex": {"model": "", "executable": "", "effort": DEFAULT_CODEX_EFFORT},
         # the second command-line agent's door (`agents/claude_cli.py`): the model's exact
         # name as its program knows it, and the program's full path where it is not found
-        "claude": {"model": "", "executable": ""},
+        "claude": {"model": "", "executable": "", "effort": DEFAULT_CLAUDE_EFFORT},
     },
-    "view": {**{part: True for part in VIEW_PARTS}, "hull_light": HULL_LIGHTS[0]},
+    "view": {
+        **{part: True for part in VIEW_PARTS},
+        "hull_light": HULL_LIGHTS[0],
+        SHIPS_MOST: None,  # None: as many as may be at full detail
+    },
 }
 
 HEAD = """\
@@ -446,6 +503,12 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         if not isinstance(value, str):
             raise SettingsError(f"The Claude Code door's {name} must be text.")
         out["doors"]["claude"][name] = value.strip()
+    out["doors"]["codex"]["effort"] = codex_effort(
+        out["doors"]["codex"].get("effort", DEFAULT_CODEX_EFFORT)
+    )
+    out["doors"]["claude"]["effort"] = claude_effort(
+        out["doors"]["claude"].get("effort", DEFAULT_CLAUDE_EFFORT)
+    )
     api = out["doors"].get("api") or {}
     try:
         callable_models(out)
@@ -462,11 +525,11 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         except ValueError as e:
             raise SettingsError(str(e)) from None
     view = out["view"]
-    unknown_parts = [k for k in view if k not in VIEW_PARTS and k != "hull_light"]
+    unknown_parts = [k for k in view if k not in VIEW_PARTS and k not in ("hull_light", SHIPS_MOST)]
     if unknown_parts:
         raise SettingsError(
             f"The view has no part {', '.join(map(str, unknown_parts))}; its parts, as the file "
-            f"names them: {', '.join(VIEW_PARTS)}, and hull_light."
+            f"names them: {', '.join(VIEW_PARTS)}, hull_light and {SHIPS_MOST}."
         )
     for part in VIEW_PARTS:
         if not isinstance(view[part], bool):
@@ -476,6 +539,7 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         raise SettingsError(
             f"The hull's light is {' or '.join(HULL_LIGHTS)}, not '{view['hull_light']}'."
         )
+    view[SHIPS_MOST] = _ships_most(view[SHIPS_MOST])
     for name in ("saves", "scenarios"):
         place = str(out["places"].get(name) or "")
         if place and inside_repository(place):
@@ -484,6 +548,23 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
                 "where the repository never holds what you make."
             )
     return out
+
+
+def _ships_most(value: Any) -> int | None:
+    """The most ships in sight the view draws: a whole number, nought or more, or None for as
+    many as may be at full detail; anything else refused in words."""
+    if value is None or value == "":
+        return None
+    try:
+        most = None if isinstance(value, bool) or float(value) != int(value) else int(value)
+    except (TypeError, ValueError, OverflowError):
+        most = None
+    if most is None or most < 0:
+        raise SettingsError(
+            f"The most ships the view draws is a whole number, not '{value}'; leave it empty for "
+            "as many as are sailed at full detail."
+        )
+    return most
 
 
 def view_table(settings: Mapping[str, Any]) -> dict[str, Any]:
