@@ -1570,7 +1570,30 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
+# The variable by which a machine names its own settings file (`freesail.settings`), and
+# what the suite sets it to: a file that is not there and cannot be made, being under
+# this file (which is no folder) and inside the repository. Read there, the settings are
+# the defaults; a write there is refused in words (`save_settings`: inside the game's
+# folder).
+MACHINES_SETTINGS = "FREESAIL_SETTINGS"
+NO_SETTINGS_FILE = Path(__file__).resolve() / "no settings file" / "settings.yaml"
+# The same for the desktop client's configuration file, which a harbour left at its
+# default would else look for in the person's own place (`settings.desktop_config_path`)
+DESKTOP_CONFIG = "FREESAIL_DESKTOP_CONFIG"
+NO_DESKTOP_CONFIG = NO_SETTINGS_FILE.with_name("claude_desktop_config.json")
+
+
 def pytest_configure(config: pytest.Config) -> None:
+    # The suite is never run under a settings file of the machine's (package 148): not
+    # the one its environment names, and not the person's own default file either, which
+    # a harbour a test leaves at its default would read were the variable only taken
+    # out (the programs it names among them; the code cannot tell the machine's variable
+    # from a test's). It is set here to a file that is not there, in this process and in
+    # each worker (which runs this too), before any test is collected, so that no test
+    # and nothing a test starts inherits the machine's; a test that wants a settings
+    # file names it itself.
+    os.environ[MACHINES_SETTINGS] = str(NO_SETTINGS_FILE)
+    os.environ[DESKTOP_CONFIG] = str(NO_DESKTOP_CONFIG)
     config.stash[_LEFT_OUT] = 0
     # The units go to the workers in the order this file gives them (dearest first, under
     # `-n`): xdist's own reordering, by the number of tests in a unit, is turned off.
