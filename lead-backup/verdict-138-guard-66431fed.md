@@ -65,3 +65,68 @@ Ships were lost by the game's own `release_done`, called at the second's end, no
 ## Not checked
 
 Journals, `replay.py` and `remote.py` beyond what the guard uses; other test files; Windows; a browser; a true sinking; a fault in a long game.
+
+# The commit on top, c7318ac8
+
+PASS
+
+Read on the lead's stage 5b5f19e8. M1, S1 and S2 above are answered. No MUST and no SHOULD.
+
+## 1. Is the promise true now? Yes, in every case tried (OBSERVED)
+
+| Ship lost in the broken second | Cases |
+|---|---|
+| the brig, marked done (the builder's test) | nobody held aboard; her captain, silent orders; the same stood down before; our officer aboard her; her people aboard us |
+| the brig, truly foundering by her own water's rule | the first four of those, and once let go by the game's own release on the minute |
+| our own manned launch | swamped; hoisted in |
+
+In each, the stopped game's save differs from the save of the second before in nothing off the guard's list (in my seven, in nothing at all). It loads to the same lines, digest and heading for every ship, the same stations, and no word of a parting. In my seven the replay by the stations' acts agrees too.
+
+The player's sentence, `Harness.md` and `fault.py` are true as they stand. The old exception and the two names are gone.
+
+## 2. The hull put back
+
+- **Ticked:** no. Two more ticks raised `ClockStopped`; the fault and the tick stayed the same (OBSERVED). A second fault cannot reach `_put_back`, for the clock refuses first (reading).
+- **Released twice:** no. Letting go has already parted her from her vessel, so a second call to the release passed her by and she stayed (OBSERVED).
+- **Drawn:** the page's snapshot with the mend and without it is the same but for the sails' random keys. The driver's snapshot and drawing raise nothing (OBSERVED).
+- **A station leaving after the stop:** her captain, and our officer aboard her, stood down by the door. The next save loads with each released, the note in the journal and the line in her log, and nothing parted (OBSERVED). Being among the hulls again, they are also reached by the word that the clock is stopped (INFERRED from the list it is sent by).
+- **The checkpoint:** none was written (OBSERVED).
+- **The followed ship:** one that founders is not marked done, so she is not let go of and the mend is not needed (OBSERVED once).
+
+## 3. The line in `World.tick`
+
+Nothing changes while no second breaks: the copy is only read, and only on a fault. The game's own dict, its order and its hulls are untouched (reading). Cost with two hulls: about 110 billionths of a second a tick, against about 100 before (OBSERVED).
+
+On a fault, the same dict is emptied and refilled, not replaced, so every holder of it sees her. The order is as before the second, with any ship made in it last (OBSERVED for the order).
+
+## 4. The five-case test
+
+Each case does what it says. The captain's two orders are asserted given, and they move her with no prose; the officer is asserted to be in her and not in ours; the visitors are asserted aboard us.
+
+- `_put_back` removed: all five fail. The officer's case names both `agents` and `hulls`.
+- She is put back only after the logs are struck: her captain's case fails.
+- She is put back out of her place: all five fail.
+
+The list's test is the trunk's again but for a word of its description, so its catch is the trunk's.
+
+## 5. `tests/conftest.py`
+
+Whole. All five new entries name real cases. The lists' own test passes, but checks only a test's name and not its case. The check at collection does read the case: I planted a wrong one and it was refused when the file was collected.
+
+All 72 of the guard's earlier test ids are still there; 77 now.
+
+## MAY
+
+- The first paragraph of `fault.py` has one short line left from the rewording.
+- No test holds a station's leaving from a ship put back, nor a boat lost in the broken second. Both work by my probes.
+
+## What I ran
+
+Python 3.11.18, Linux, slow tests in, at most two workers.
+- `test_clock_fault`, `test_stopped_saves`, `test_conftest_lists`: 85 passed.
+- Nine probes that count: seven losses, the page with and without the mend, the cost. My first run of the losses was wrongly built (the foundering came before the second had begun, and the leaving by a road no door takes); I mended the probes and ran them again. A tenth, of the followed ship, stopped at its own check, which is how I know she is not let go.
+- Three plants in the mend and one in the slow list, as above.
+
+## Not checked
+
+Your six files' run and the cloud's; Windows; a real browser; two ships lost in one second; a reader on another thread at the moment the dict is refilled; 249 (b), which is not in this commit. No command-line agent program was started.
