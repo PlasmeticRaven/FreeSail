@@ -1,4 +1,4 @@
-c21ad7a8 PASS; 07eba154 PASS WITH FINDINGS; d205129f PASS; 9e305a60 PASS; e097d99e PASS WITH FINDINGS (three MUSTs): what the captain takes back is no longer leave, for every kind of captain, but the mend now refuses some plain orders, and an officer sent to ask the captain can be told "you may tack ship" and still be refused.
+c21ad7a8 PASS; 07eba154 PASS WITH FINDINGS; d205129f PASS; 9e305a60 PASS; e097d99e PASS WITH FINDINGS (three MUSTs of mine, and the code reader's): what the captain takes back is no longer leave, for every kind of captain, but the mend now refuses some plain orders, and an officer sent to ask the captain can be told "you may tack ship" and still be refused.
 
 Read and played at 110b8fa9 (`claude/trial-2`), beside f68eb9ff and the trunk at 964960c8. f6335e53 is the tuning notes alone. Python 3.11.18, Linux. The models were scripted stand-ins. "Tried" is what I ran; "read" is not. "Off watch" is without the deck.
 
@@ -114,6 +114,31 @@ Tried. The officer is refused, asks `ask the captain may I tack ship?`, and trie
 - I made two on the trunk's build at 964960c8 (this clone has no tag `gate-m8a`): the player's officer and a model's, told `set the topsails`, `set the jib`, then `do not set the jib`; a model captain told each to set the courses and a model master to set the royals. The model officer had used its leave. The player's was refused it there, as that build does.
 - **Loaded on the stage, from the checkpoint.** The topsails: done, for both. The jib and the royals: refused. The courses, the model captain's word: done for the player's officer, refused to the model's, whose old list never held it.
 - **Saved and loaded again:** the same. A new word (`tell the officer to weigh`) is leave, and the royals are refused still.
+
+## Added at 13:51: where a told order is parted from itself
+
+The code's reader found the must (an order with its own "and"). I passed it over at 40697cec. This is its width.
+
+**The other words at which it parts: the comma, the full stop and the colon.** Tried at 110b8fa9, told by each kind of captain (the player to the player's officer, the rules to a model's, a model to both). Before 40697cec every one of these was leave for itself.
+
+| Parted at | Told word for word, and refused |
+|---|---|
+| "and" | `full and by`; `come up a point and a half`; `set the topsails and courses`; `send down the topgallant and royal yards`; `take in the fore and main topgallants` |
+| a full stop **within a number or a name** | **`steer 280.5`**; `bear away 1.5 points`; `veer 20.5 fathoms`; `shape a course for 48 20.1 N 4 36.9 W`; `take a bearing of St. Anthony Head`; by the function, `fire No. 8 starboard gun` |
+| a comma | `reef the topsails, one reef`; `marines, fire at will`; by the function, `take cross bearings of Black Head, St Anthony` |
+| "then" | `transfer two hands to the Fly, then muster`: the only one met |
+| a colon | by the function, `call the captain: land close ahead` |
+
+- **The full stop is the one to mend with the "and".** A course by degrees and tenths, and a position by minutes and tenths, are how the game itself gives them.
+- **Kept though forbidden.** At the comma too: `set the studdingsails, both sides`, then "I forbid you to set the studdingsails, both sides", is still leave (tried, each kind of captain).
+- **It does not part** at "to", "with", "by", "of", "for", a hyphen, an apostrophe, a fraction ("NE by E 1/2 E"), or a ship's name of two words. `Give chase to the Royal George`, `steer W by S` and `set the main-topmast staysail` are leave, and are refused once forbidden.
+
+**How I looked.** I gave the function every order phrase of the vocabulary, bare and with likely objects (5,824 orders), and those met in the tests, the primer and the scenarios: 6,503 in all. Each was told as it stands, then forbidden, then taken back.
+- 1,252 are not leave for themselves. 1,216 hold an "and"; most of those are my own objects ("the Lizard and the Manacles"). Of the rest, 12 part at a comma, 7 at a full stop, 3 at a colon, and one at "then"; the other 13 are `belay that` and its like, rightly.
+- **In the game's own phrases:** 69 of the vocabulary's orders hold an "and". 33 are refused though told, and 20 others are kept though forbidden.
+- An officer would plainly be told: `full and by`, `up anchor and make sail`, `weigh and make sail`, `cat and fish the best bower`, `back and fill`, `serve out pikes and cutlasses`, `send down the topgallant and royal yards`, all refused; and `fill and stand on`, `trim the sheets and yards`, `set up the shrouds and backstays`, `keep her full and by`, kept after one or both of the two ways of forbidding.
+- `belay that` took back every one of the 6,503.
+- **A test that would hold it:** each order phrase of the vocabulary, told and asked word for word, is leave; and is none once "do not" is said of it.
 
 ## Tests
 
