@@ -1113,19 +1113,23 @@ FAR_SHAPE_REFUSAL = (
 )
 
 
+class NotOnTheSea(ValueError):
+    """A ship asked for by a station that is not there, or has nobody to be seated for."""
+
+
 def station_world(parent: World, words: str) -> tuple[Any, CrewedWorld]:
     """The World a station on another ship is seated in (`--station captain --ship <id>`):
     the vessel by her id or her name, her crewed World (promoted when she is within the
     range, else made in the far shape, where it mirrors the far body for the station's
     readings until the promotion brings the full surface back beneath the same station).
-    Refused in words (ValueError) for a ship not on the sea or one without a captain of
+    Refused in words (`NotOnTheSea`) for a ship not on the sea or one without a captain of
     her own (no intent: give her one with `ship "<name>": intent <words>`)."""
     vessel = parent.vessels.find(words)
     if vessel is None or vessel.done:
         names = ", ".join(v.name for v in parent.vessels.active() if v.description) or "none"
-        raise ValueError(f"No ship named {words!r} is on the sea; the sail: {names}.")
+        raise NotOnTheSea(f"No ship named {words!r} is on the sea; the sail: {names}.")
     if vessel.brain is None:
-        raise ValueError(
+        raise NotOnTheSea(
             f"{vessel.name} has no captain of her own to be seated for: give her an intent "
             f"first (the world order 'ship \"{vessel.name}\": intent <the intent>')."
         )
