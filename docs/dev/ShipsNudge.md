@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 11:14 UTC (a MUST on da224d45 from the code reader: a model that leaves a consort by its own reply, inside the tick, still writes a checkpoint that is refused, the World's seed and log then being the consort's; a commit of its own, with that test; do not offer da224d45 for the play copy as the whole cure. Nudge 452's two commits stand as asked.) Nudge number: 453.
+Latest note: 2026-12-23, 11:31 UTC (A CAUTION for the must on da224d45: making the followed ship current while the save is written gives a checkpoint that opens and is quietly another game, the save being taken mid-second; the mend is the save written when the second is finished, tested by sailing on alike; the name the game's whichever ship is followed. Nudges 452 and 453 stand.) Nudge number: 454.
