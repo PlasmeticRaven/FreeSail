@@ -3896,6 +3896,8 @@
     herAt: herAt,
     stateAt: stateAt,
     spanOf: spanOf,
+    orbitOf: orbitOf,
+    ORBIT_FOV: ORBIT_FOV,
     ruledTriangles: ruledTriangles,
     nightShow: nightShow,
     ROCKET_S: ROCKET_RISE_S + ROCKET_BURST_S,
