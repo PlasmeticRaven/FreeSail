@@ -12,9 +12,11 @@ browser's clock, the console's, a terminal's, a tool's. It keeps the fault (`Wor
 (`refused`). The broken second is **taken out of the record**: the clock goes back to the last
 whole second, and what the broken one had written goes from the logs, the journal, the inputs,
 the world orders, the stations' acts, transcripts and journals, so that a save of the stopped
-game loads, and runs, as the game of the second before. What a station does after (it may
-always leave) is of that second too, and is kept. The world's own state is what the broken
-second left, and no checkpoint is made of it (`replay.write_checkpoint`).
+game loads, and runs, as the game of the second before. A ship sunk or done with in that second,
+which the game had let go of, is in the record again with all that was hers (`_put_back`;
+carried fault 249). What a station does after (it may always leave) is of that second too, and
+is kept. The world's own state is what
+the broken second left, and no checkpoint is made of it (`replay.write_checkpoint`).
 
 Two things of the broken second do reach the disk, and are left there:
 
@@ -93,7 +95,8 @@ class Fault:
     """What stopped the clock. `kept` is the last whole tick, where the record ends; `tick`
     the one that failed, the same where the world is whole (`part_way` false: a driver's own
     fault between two ticks). `hulls` are the ids of the hulls there were before the broken
-    tick, and `lines` what it had written in the logs, taken out of them."""
+    tick, and `lines` what it had written in the logs, taken out of them; `asks`, whether a save
+    of the stopped game loads only by a replay asked for (an older build's game)."""
 
     tick: int
     kept: int
@@ -103,6 +106,7 @@ class Fault:
     part_way: bool = True
     hulls: tuple[str, ...] = ()
     lines: tuple[str, ...] = ()
+    asks: bool = False
 
 
 def error_words(fault: Fault) -> str:
@@ -142,25 +146,58 @@ def _of(error: BaseException) -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 
 
-def stopped(world: Any, error: BaseException, kept: int, hulls: tuple[str, ...]) -> Fault:
+def stopped(world: Any, error: BaseException, kept: int, hulls: dict[str, Any]) -> Fault:
     """The World's tick raised: the clock stopped, and the broken second out of the record.
-    `kept` is the tick the clock stood at before it and `hulls` the ids of the hulls then. The
+    `kept` is the tick the clock stood at before it and `hulls` the hulls by id then. The
     fault is on the World before anything else is done, so that it ticks no more whatever
     comes of the rest."""
     head, trace = _of(error)
     tick = world.clock.tick
-    world.__dict__["fault"] = Fault(tick, kept, "", head, trace, hulls=hulls)
+    world.__dict__["fault"] = Fault(tick, kept, "", head, trace, hulls=tuple(hulls))
     world.clock.tick = kept
     lines: list[str] = []
     try:
+        _put_back(world, hulls)
         for hull in list((world.__dict__.get("hulls") or {}).values()):
             lines += [e.line() for e in _hull_struck(hull, kept)]
         _record_struck(world, kept)
     except Exception as again:  # noqa: BLE001  (the first error is the one to be told)
         trace += f"\nand the second could not be taken out of the record:\n{_of(again)[1]}"
-    fault = replace(world.__dict__["fault"], when=_when(world), trace=trace, lines=tuple(lines))
+    fault = replace(
+        world.__dict__["fault"],
+        when=_when(world),
+        trace=trace,
+        lines=tuple(lines),
+        asks=_asks(world),
+    )
     world.__dict__["fault"] = fault
     return fault
+
+
+def _put_back(world: Any, hulls: dict[str, Any]) -> None:
+    """The ships the broken second sank or was done with (`crews.release_done`), among the
+    game's hulls again and in their places: her log, her stations' replies, a visitor's aboard
+    her and her own people's elsewhere are the record's to the second before, and a save without
+    them was another game's that did not always say so. Her body is as the second left it."""
+    now = world.__dict__.get("hulls")
+    if now is None or all(hid in now for hid in hulls):
+        return
+    made = {hid: hull for hid, hull in now.items() if hid not in hulls}
+    now.clear()
+    now.update({**hulls, **made})
+
+
+def _asks(world: Any) -> bool:
+    """Whether this build would replay the game's save only when asked, as its loader judges it:
+    never so of a game no other build had a part in."""
+    from freesail.core import replay
+
+    try:
+        if all(replay.same_build(b) for b in world.played_under or ()):
+            return False
+        return not replay.replays_unasked(world.save())
+    except Exception:  # noqa: BLE001  (a world too far gone to tell: the save says it, if there is one)
+        return False
 
 
 def _hull_struck(hull: Any, kept: int) -> list[Any]:
@@ -168,6 +205,10 @@ def _hull_struck(hull: Any, kept: int) -> list[Any]:
     journals, taken out; the log's lines handed back."""
     own = getattr(hull, "__dict__", {})
     for h in list((own.get("agents") or {}).values()):
+        # the journal it writes in, which is in no list where another has its station since
+        journal = getattr(h, "journal", None)
+        if journal is not None:
+            journal.entries[:] = [e for e in journal.entries if e.tick <= kept]
         transcript = getattr(h, "transcript", None)
         if transcript is None:
             continue
@@ -236,11 +277,17 @@ def player_words(fault: Fault, where: str = "") -> str:
             "The clock is held, by a fault in the game and nothing you did, between two "
             f"seconds at {fault.when}. The game is whole, and 'go' runs it on.{noted}"
         )
+    keeps = (
+        # over its older save it is refused (`replay.save_and_say`), having no checkpoint
+        "'save NAME', under a new name, keeps the game as it stood before it, and the save "
+        "loads only by a replay you ask for."
+        if fault.asks
+        else "'save NAME' keeps the game as it stood before it, and the save loads as any other."
+    )
     return (
         "The clock is stopped, by a fault in the game and nothing you did: the second after "
         f"{fault.when} could not be finished, and the game cannot go on from it. That second "
-        "is out of the record, and no order is taken. 'save NAME' keeps the game as it stood "
-        f"before it, and the save loads as any other.{noted}"
+        f"is out of the record, and no order is taken. {keeps}{noted}"
     )
 
 

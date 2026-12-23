@@ -452,6 +452,118 @@ def test_a_station_let_go_a_deck_passed_and_a_directors_sample_are_on_the_list(
     assert not any(h.agent.released for h in again.agents.values())
 
 
+def _orders(*texts: str) -> Any:
+    """A model that gives one order a turn, and says nothing."""
+    left = list(texts)
+
+    def act(last: Any, turns: Any) -> Any:
+        if "tool_results" in last or not left:
+            return reply("")
+        return reply("", call("submit_order", text=left.pop(0)))
+
+    return act
+
+
+def _brig_commanded(w: World, brig: Any) -> Harness:
+    h = _held(brig, "captain", every=30)
+    h.model = Fake([_orders("steer south", "take in the jib")], loop=True)
+    w.run(60)
+    assert sum(len((e.get("reply") or {}).get("calls") or ()) for e in h.transcript) == 2
+    return h
+
+
+def _nobody_aboard(w: World, brig: Any) -> None:
+    w.run(60)
+
+
+def _her_captain_aboard(w: World, brig: Any) -> None:
+    _brig_commanded(w, brig)
+
+
+def _her_captain_stood_down(w: World, brig: Any) -> None:
+    _brig_commanded(w, brig).door_act("stand_down", "the driver stopped", "the door")
+    w.run(30)
+
+
+def _our_officer_aboard(w: World, brig: Any) -> None:
+    h = _held(w, "second officer", every=30)
+    him = w.stations.holder("second officer")
+    e = w.submit(f"send the boat to the X with {him.name}")
+    assert e.kind != "order.rejected", e.text
+    for _ in range(60):
+        w.run(30)
+        if him.hull == brig.id:
+            break
+    assert h in brig.agents.values() and h not in w.agents.values()
+    h.model = Fake([_orders("say all well aboard her", "say all well still")], loop=True)
+    w.run(60)
+
+
+def _her_people_aboard_us(w: World, brig: Any) -> None:
+    assert [n for n in w.agents if n.endswith("of the x, aboard the amazon")]
+
+
+LOST = {
+    "nobody held aboard": _nobody_aboard,
+    "her captain": _her_captain_aboard,
+    "her captain, stood down": _her_captain_stood_down,
+    "our officer aboard her": _our_officer_aboard,
+    "her people aboard us": _her_people_aboard_us,
+}
+
+
+@pytest.mark.parametrize("who", LOST)
+def test_a_ship_done_with_in_the_broken_second_is_in_the_save_as_before_it(
+    who, monkeypatch, tmp_path
+):
+    """Carried fault 249: a ship sunk or done with in the broken second went from the stopped
+    game's save with all that was hers, and the save loaded as another game: by her captain's
+    silent order, with not a word (the lead's reader's must). She is in it as before, whoever was
+    aboard her or of her: the load has her log and every station's replies, second for second."""
+    from freesail.world import crews
+    from tests.test_between_hulls import _brig_alongside
+    from tests.test_replies_placed import two_visitors
+
+    if who == "her people aboard us":
+        w, vessel = two_visitors()
+        brig = vessel.crew
+    else:
+        w, vessel, brig = _brig_alongside()
+    LOST[who](w, brig)
+    before = {hid: (len(h.log), h.log.digest(), h.ship.heading) for hid, h in w.hulls.items()}
+    held = {(hid, n) for hid, h in w.hulls.items() for n, a in h.agents.items() if a.agent.state}
+    open_ = {
+        (hid, n) for hid, h in w.hulls.items() for n, a in h.agents.items() if not a.agent.released
+    }
+    whole = World._second
+
+    def done_with(self: World) -> None:
+        whole(self)
+        if self.is_followed:
+            vessel.done = True
+            crews.release_done(self)  # as the game does of any ship done with
+            assert str(vessel.id) not in self.hulls
+
+    monkeypatch.setattr(World, "_second", done_with)
+    _before, apart = _second_worked_and_broken(w, monkeypatch)
+    monkeypatch.setattr(World, "_second", whole)
+    assert not [p for p in apart if not _listed(p)], apart
+    assert list(w.hulls) == list(before)
+    path = replay.save_to_file(w, tmp_path / "game.json")
+    again, report = replay.load_report(path, ship_factory)
+    assert again.clock.tick == w.fault.kept
+    got = {hid: (len(h.log), h.log.digest(), h.ship.heading) for hid, h in again.hulls.items()}
+    assert got == before, report.words
+    assert open_ == {
+        (hid, n)
+        for hid, h in again.hulls.items()
+        for n, a in h.agents.items()
+        if not a.agent.released
+    }
+    assert held == {(hid, n) for hid, h in again.hulls.items() for n in h.agents}
+    assert not any("parted" in ln or "differ" in ln for ln in report.words), report.words
+
+
 def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
     monkeypatch, tmp_path
 ):
@@ -459,7 +571,7 @@ def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
     at every second of an action that has a new kind of line, an order fired or a book changed
     on any ship, or a station's sample or its leaving, each worked to its end before it breaks:
     what differs is `fault.OF_THE_BROKEN_SECOND`, no less and no more, but for what only the test
-    above has a second of. One in which an order fired loads, and runs as the game that never
+    of other seconds has one of. One in which an order fired loads, and runs as the game that never
     broke, her book with it."""
     clean, kinds, seconds = _first_action(), set(), set()
     books = [_books(clean)]
@@ -1106,7 +1218,11 @@ def test_the_console_says_it_and_takes_no_tick_and_no_order(monkeypatch, tmp_pat
         assert c.out.getvalue().count(words) == k, line
     assert not c.running and w.clock.tick == 10
     c.handle_line("save kept.json")
-    assert c.out.getvalue().rstrip().endswith(SAVED_WORDS)
+    assert (
+        c.out.getvalue()
+        .rstrip()
+        .endswith(f"{SAVED_WORDS} A stopped game has no checkpoint, so it will be slower to load.")
+    )
     assert loaded(tmp_path / "kept.json").clock.tick == 10
     assert not list(tmp_path.glob("*.ckpt"))
     # the console's own way back: the save run again, and the clock with it
