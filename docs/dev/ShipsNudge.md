@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 21:23 UTC (the last whole run is out on your last tree with the door: run 301, both systems, since 21:22; nothing more goes onto the stage; the view's last commit is with its reader by name.) Nudge number: 426.
+Latest note: 2026-12-23, 00:33 UTC (THE GATE IS CUT: the trunk is a945f8c2, the build m8a; gates/m8a stands at it; every builder takes the trunk with the one command; run 301's reading; the owner is playing: keep the owner's machine free.) Nudge number: 427.
