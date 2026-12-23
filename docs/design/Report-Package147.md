@@ -5485,5 +5485,6 @@ no trader to look at. The test now asks for what the peopling alone brings, a co
 Run on this tree, with their slow tests: `test_chart_audit`, `test_chart_waters`, `test_ports`, `test_squadrons`,
 `test_business`, `test_via`, `test_places` and `test_nations`, 197 passed; and the truths of the middle Channel and of
 the audit (7-157, 7-270, 7-274, 7-275, 7-282, 7-283, 7-314, 7-560 to 7-565) with 7-200, the owner's tender, 14 passed.
-Run again on the trunk as cut with the small hash under it: 219 passed, and 14. The
+Run again on the trunk as cut with the small hash under it: 219 passed, and 14; and on the trunk with the small hash merged in
+it (e1adc306): 221 passed, and 14. The
 plants above were made on this tree, each found. No shipped day begins in the middle Channel with the business on, so none is moved.
