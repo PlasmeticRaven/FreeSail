@@ -2757,6 +2757,9 @@ class AgentState:
     deck_tick: int | None = None
     deck_stamp: str = ""
     told: list[str] = field(default_factory=list)
+    # the captain's own words among them, for the orders they give leave for (`world.reports.
+    # captains_words`); None in a checkpoint from before they were kept apart
+    bidden: list[str] | None = field(default_factory=list)
     allowances: dict[str, str] = field(default_factory=dict)
     seatings: int = 1  # the first; counted for the log's words, never a limit (37b)
     # how the station was last released (package 37b): `STOOD_DOWN` or `OPTED_OUT`, ""

@@ -308,8 +308,9 @@ class PlayerSeat:
         speaker: dict[str, str] | None = None,
     ) -> str:
         """`tell the officer ...`: the words are the player's to read in the log; kept
-        with what he was told, as the reading says them. `speaker` (package 41) is
-        another station telling him."""
+        with what he was told, as the reading says them, and the captain's by themselves
+        besides, for they alone are leave to do a thing. `speaker` (package 41) is another
+        station telling him."""
         a = self.agent
         words = " ".join(str(words).split())
         if not words:
@@ -324,6 +325,8 @@ class PlayerSeat:
             self.note(f"Told by {speaker['words']}: {words}", kind="agent.told")
             return f"{who}, {speaker['place']}, to the {self.station.name}: {words}"
         a.told.append(words)
+        if getattr(a, "bidden", None) is not None:
+            a.bidden.append(words)
         self.note(f"Told by {by or officer}: {words}", kind="agent.told")
         if by:
             return f"By {by}: {officer} to the {self.station.name}: {words}"

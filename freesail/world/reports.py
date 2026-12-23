@@ -928,6 +928,15 @@ def _norm(text: str) -> str:
     return " ".join(text.split())
 
 
+def captains_words(agent: Any) -> list[str]:
+    """What the captain told a station, his words alone: the player at a station keeps what
+    anyone tells him with them, to read (`AgentState.told`), and a master's word or a lookout's
+    question is no leave to work the ship (carried fault 298). A checkpoint from before they were
+    kept apart has the one list."""
+    kept = getattr(agent, "bidden", None)
+    return list(kept if kept is not None else getattr(agent, "told", None) or ())
+
+
 def told_covers(ship: Any, told: Any, text: str, order: Any = None, vocab: Any = None) -> bool:
     """Whether an order of a station's is one the captain told it to carry out: the told
     words hold the order's words (after a leading 'to'), or a clause of them parses to the
