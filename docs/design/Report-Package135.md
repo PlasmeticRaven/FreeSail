@@ -1,4 +1,4 @@
-# Package 135, the lugs and the settee clear of their raked masts (carried fault 253's second half; report)
+# Package 135, the lugs and the settee clear of their raked masts (carried fault 253; report)
 
 The pilot's builder, 23 December 2026, for the lead. On the trunk at 2d45e2e1, on `pkg-135-lugs`,
 one commit and this report's words. It is the owner's ruling of 5 December (V-l, built on package
