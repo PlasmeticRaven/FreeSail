@@ -513,7 +513,7 @@ def test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_
 
     from freesail.agents import mcp_server as M
     from freesail.agents.remote import GameClient
-    from tests.test_mcp_server import WEIGHTS, Whole
+    from tests.test_mcp_server import WEIGHTS
     from tests.test_pictures import chromium_path
 
     try:
@@ -553,10 +553,7 @@ def test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_
                 mode="legacy",
                 client_info=Implementation(name="t", version="0"),
                 cache=None,
-            ) as client:
-                # (the first result comes in parts, being longer than one result may
-                # be: read to its last, as a model reads it; carried fault 262)
-                c = Whole(client)
+            ) as c:
                 await c.call_tool("readings", {})
                 for name, args in (("chart", {"span": "harbour"}), ("ship_view", {})):
                     result = await c.call_tool(name, args)
