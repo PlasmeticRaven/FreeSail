@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 21:23 UTC (the last whole run is out on your last tree with the door: run 301, both systems, since 21:22; nothing more goes onto the stage; the view's last commit is with its reader by name.) Nudge number: 426.
+Latest note: 2026-12-23, 05:30 UTC (65eb5d3f and 7b9e1395 are staged together under one whole run, readers out on each; who measures the page's cost: the view's reader in the cloud and you on the owner's machine when it is free; the play copy's next commit is sent when named.) Nudge number: 439.
