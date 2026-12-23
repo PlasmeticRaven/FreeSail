@@ -1577,6 +1577,10 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 # folder).
 MACHINES_SETTINGS = "FREESAIL_SETTINGS"
 NO_SETTINGS_FILE = Path(__file__).resolve() / "no settings file" / "settings.yaml"
+# The same for the desktop client's configuration file, which a harbour left at its
+# default would else look for in the person's own place (`settings.desktop_config_path`)
+DESKTOP_CONFIG = "FREESAIL_DESKTOP_CONFIG"
+NO_DESKTOP_CONFIG = NO_SETTINGS_FILE.with_name("claude_desktop_config.json")
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -1589,6 +1593,7 @@ def pytest_configure(config: pytest.Config) -> None:
     # and nothing a test starts inherits the machine's; a test that wants a settings
     # file names it itself.
     os.environ[MACHINES_SETTINGS] = str(NO_SETTINGS_FILE)
+    os.environ[DESKTOP_CONFIG] = str(NO_DESKTOP_CONFIG)
     config.stash[_LEFT_OUT] = 0
     # The units go to the workers in the order this file gives them (dearest first, under
     # `-n`): xdist's own reordering, by the number of tests in a unit, is turned off.

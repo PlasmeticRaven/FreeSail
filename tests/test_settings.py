@@ -581,6 +581,7 @@ def test_a_settings_path_with_a_variable_the_terminal_did_not_fill_in_is_said_as
 # What the machine's variable for its settings file held when this file was read in,
 # which is at collection, before any test or fixture of the run
 SETTINGS_NAMED_AT_COLLECTION = os.environ.get("FREESAIL_SETTINGS")
+DESKTOP_NAMED_AT_COLLECTION = os.environ.get("FREESAIL_DESKTOP_CONFIG")
 
 
 def test_no_test_runs_under_a_settings_file_of_the_machines():
@@ -606,6 +607,31 @@ def test_no_test_runs_under_a_settings_file_of_the_machines():
     with pytest.raises(S.SettingsError, match="inside the game's folder"):
         S.save_settings(S.load_settings())
     assert not path.exists()
+    # and the same of the desktop client's configuration file: under the suite a harbour
+    # left at its default looks for it beside that file, where there is none, and not in
+    # the person's own place
+    named = os.environ.get("FREESAIL_DESKTOP_CONFIG")
+    assert named and named == DESKTOP_NAMED_AT_COLLECTION
+    desktop = S.desktop_config_path()
+    assert str(desktop) == named and desktop.name == "claude_desktop_config.json"
+    assert desktop.parent == path.parent and not desktop.exists()
+    theirs = S.desktop_config_path(
+        environ={k: v for k, v in os.environ.items() if k != "FREESAIL_DESKTOP_CONFIG"}
+    )
+    assert theirs != desktop and tests not in theirs.parents
+
+
+def test_a_variable_names_the_desktop_clients_file_where_the_settings_name_none(tmp_path):
+    """`FREESAIL_DESKTOP_CONFIG` names the desktop client's configuration file, as
+    `FREESAIL_SETTINGS` names the settings file; unset or empty, the platform's place
+    as before; and a place the settings name comes before either (the harbour's rule)."""
+    named = tmp_path / "another" / "claude_desktop_config.json"
+    assert S.desktop_config_path("linux", {"FREESAIL_DESKTOP_CONFIG": str(named)}) == named
+    assert S.desktop_config_path("win32", {"FREESAIL_DESKTOP_CONFIG": str(named)}) == named
+    for environ in ({}, {"FREESAIL_DESKTOP_CONFIG": ""}):
+        assert S.desktop_config_path("linux", environ, Path("/h")) == Path(
+            "/h/.config/Claude/claude_desktop_config.json"
+        )
 
 
 def inner_environment(profile: Path) -> dict[str, str]:
@@ -615,7 +641,8 @@ def inner_environment(profile: Path) -> dict[str, str]:
     its workers' own variables), so that the inner run is the same wherever the outer
     one is started."""
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "FREESAIL_"))}
-    return {**env, "FREESAIL_SETTINGS": str(profile)}
+    desktop = profile.with_name("claude_desktop_config.json")
+    return {**env, "FREESAIL_SETTINGS": str(profile), "FREESAIL_DESKTOP_CONFIG": str(desktop)}
 
 
 def test_the_inner_runs_environment_holds_nothing_of_this_runs_own(tmp_path, monkeypatch):
@@ -634,7 +661,9 @@ def test_the_inner_runs_environment_holds_nothing_of_this_runs_own(tmp_path, mon
     monkeypatch.setenv("PATH", os.environ.get("PATH", "") or "somewhere")
     env = inner_environment(tmp_path / "settings.yaml")
     assert not [k for k in env if k.startswith("PYTEST_")]
-    assert [k for k in env if k.startswith("FREESAIL_")] == ["FREESAIL_SETTINGS"]
+    ours = sorted(k for k in env if k.startswith("FREESAIL_"))
+    assert ours == ["FREESAIL_DESKTOP_CONFIG", "FREESAIL_SETTINGS"]
+    assert env["FREESAIL_DESKTOP_CONFIG"] == str(tmp_path / "claude_desktop_config.json")
     assert env["FREESAIL_SETTINGS"] == str(tmp_path / "settings.yaml")
     assert env["PATH"] == os.environ["PATH"]  # the machine's own is kept
 

@@ -40,6 +40,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SETTINGS_ENV = "FREESAIL_SETTINGS"
 SETTINGS_NAME = "settings.yaml"
+# The variable that names the desktop client's configuration file where the settings name
+# none (as `FREESAIL_SETTINGS` names the settings file: the tests', a second profile)
+DESKTOP_CONFIG_ENV = "FREESAIL_DESKTOP_CONFIG"
 
 # The doors the harbour knows (docs/agents/Harness.md): the desktop client's MCP bridge,
 # the API door, the local runner and a command-line agent's session (the key `codex`,
@@ -234,7 +237,12 @@ def desktop_config_path(
 ) -> Path:
     """The desktop client's configuration file, where its MCP servers are listed
     (docs/agents/Harness.md, section 3): `%APPDATA%\\Claude\\claude_desktop_config.json`
-    on Windows, the same name under the platform's place elsewhere."""
+    on Windows, the same name under the platform's place elsewhere;
+    `FREESAIL_DESKTOP_CONFIG` names another file, when it is set."""
+    environ = os.environ if environ is None else environ
+    named = environ.get(DESKTOP_CONFIG_ENV)
+    if named:
+        return Path(named).expanduser()
     return config_home(platform, environ, home) / "Claude" / "claude_desktop_config.json"
 
 
