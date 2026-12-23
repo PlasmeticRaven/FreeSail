@@ -12,7 +12,6 @@ The identities are made up; the consent records and saves go to a temporary dire
 from __future__ import annotations
 
 import json
-import re
 import socket
 import sys
 import threading
@@ -197,73 +196,14 @@ def text(result: Any) -> str:
     return "\n".join(c.text for c in result.content if getattr(c, "text", None) is not None)
 
 
-# A long result's part, as the bridge heads and ends it (carried fault 262): read here by
-# the tests' own pattern, not by the bridge's code
-PART_HEAD = re.compile(
-    r"^== Part (\d+) of (\d+) of the result of (\S+?)"
-    r"(; it begins in the middle of a line)?( \(your call to \S+ was not run: .*\))? ==$"
-)
-
-
-def part_of(words: str) -> tuple[int, int, str, bool, str] | None:
-    """A part of a long result: which, of how many, of which tool's, whether it begins in
-    the middle of a line, and its body (less its first and last lines). None for a result
-    that is whole."""
-    head, _, rest = words.partition("\n")
-    m = PART_HEAD.match(head)
-    if m is None:
-        return None
-    body, _, last = rest.rpartition("\n")
-    assert last.startswith(f"== Part {m[1]} of {m[2]}"), last
-    return int(m[1]), int(m[2]), m[3], bool(m[4]), body
-
-
-def put_together(parts: list[str]) -> str:
-    """The parts of one result, in the order they came, as the result whole."""
-    whole = ""
-    for i, words in enumerate(parts):
-        got = part_of(words)
-        assert got is not None and got[:2] == (i + 1, len(parts)), words[:120]
-        whole += ("" if i == 0 or got[3] else "\n") + got[4]
-    return whole
-
-
-class Whole:
-    """The in-process client, reading a long result to its last part as a model does: a
-    result that came in parts is given whole, as it was before the bridge parted it, so
-    that a test of what a result says is not a test of where it was parted. The parts
-    themselves are the business of the tests that ask for the client as it is."""
-
-    def __init__(self, client: Any):
-        self._client = client
-
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self._client, name)
-
-    async def call_tool(self, name: str, args: dict[str, Any] | None = None, **kw: Any) -> Any:
-        result = await self._client.call_tool(name, args or {}, **kw)
-        words = [c for c in result.content if getattr(c, "text", None) is not None]
-        if len(words) != 1 or part_of(words[0].text) is None:
-            return result
-        parts = [words[0].text]
-        while part_of(parts[-1])[0] < part_of(parts[-1])[1]:  # type: ignore[index]
-            more = await self._client.call_tool("state", {})
-            parts.append(text(more))
-            assert len(parts) <= 40
-        words[0].text = put_together(parts)
-        return result
-
-
-def session(b: M.Bridge, script, parts: bool = False):
-    """Run `script(client)` against the bridge's server in-process; return its value. The
-    client reads a long result to its last part and gives it whole (`Whole`); with
-    `parts`, the client as it is."""
+def session(b: M.Bridge, script):
+    """Run `script(client)` against the bridge's server in-process; return its value."""
     server = M.build_server(b)
     out: dict[str, Any] = {}
 
     async def main() -> None:
         async with Client(server, mode="legacy", client_info=CLIENT, cache=None) as client:
-            out["value"] = await script(client if parts else Whole(client))
+            out["value"] = await script(client)
 
     anyio.run(main)
     return out["value"]
@@ -1509,10 +1449,7 @@ def test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port(tmp_path):
             time.sleep(0.05)
 
     async def main() -> None:
-        async with Client(params, client_info=CLIENT) as client:
-            # (the station's brief after the yes is longer than one result may be, and
-            # comes in parts: read to the last, as a model reads it; carried fault 262)
-            c = Whole(client)
+        async with Client(params, client_info=CLIENT) as c:
             got["tools"] = [t.name for t in (await c.list_tools()).tools]
             got["first"] = text(await c.call_tool("readings", {}))
             got["yes"] = text(await c.call_tool("answer", {"text": "Yes."}))
@@ -2775,204 +2712,3 @@ def test_a_stations_own_lines_are_in_the_log_and_the_bridge_says_they_are_not_re
     nxt = b.call("say", {})
     assert "== Sample at " in nxt and "New log lines (1):" in nxt
     assert "It draws well." not in nxt and "[watcher] Standing by" not in nxt
-
-
-# ---------------------------------------------------------------------------
-# No result longer than a program may cut it (carried fault 262)
-# ---------------------------------------------------------------------------
-
-# The length the bridge keeps every result within, in the test's own figure: under the
-# 25,000 tokens and the 50,000 characters at which a command-line agent's program cuts a
-# tool's result or files it away, whatever the words are.
-RESULT_CUT_AT = 24_000
-HEAVY = {
-    "watcher": "data/scenarios/convoy-six.yaml",
-    "master": "data/scenarios/convoy-six.yaml",
-    "officer": "data/scenarios/convoy-six.yaml",
-    "captain": "data/scenarios/convoy-six.yaml",
-    "director": "data/scenarios/directed-passage.yaml",
-}
-
-
-def heavy_game(tmp_path, station: str, ticks: int = 60) -> tuple[Game, M.Bridge]:
-    """A game heavier than the bare one (a convoy of six with sail in sight on every hand
-    and orders given; for the director, a passage with a director's brief), sailed long
-    enough to have a log, with a bridge for the station and its consent on record."""
-    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
-
-    sf = load_scenario(str(ROOT / HEAVY[station]))
-    w = make_scenario_world(sf)
-    begin(w, sf)
-    for _ in range(ticks):
-        w.tick()
-    g = Game(tmp_path, world=w)
-    consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
-        tmp_path / "consent"
-    )
-    client = GameClient("http://localhost:8000", station, http=g.http)
-    return g, M.Bridge(client, WEIGHTS, wait=0.2, slice_s=0.1)
-
-
-@pytest.mark.parametrize("station", list(HEAVY))
-def test_a_brief_longer_than_a_program_may_cut_comes_whole_in_parts(tmp_path, station):
-    """Carried fault 262, the owner's own play of the gate: every model seated through a
-    command-line agent as an officer or a captain said its brief had reached it cut off,
-    and one chose its own purpose for want of its orders. For every station and the
-    director, in a game heavier than the bare one, the first result (the brief, the
-    situation, the first sample) is longer than a program may cut; it is served in parts
-    none of which is, each saying which it is and how the next is had; the parts put
-    together are the result whole, byte for byte; and no call is run on a result half
-    read."""
-    g, b = heavy_game(tmp_path, station)
-    whole = b.call("state", {})  # the result as the bridge made it, before it is parted
-    assert len(whole) > RESULT_CUT_AT, len(whole)
-    assert "== The brief (operator text; the only operator message) ==" in whole
-    parts = [b.served("state", whole)]
-    assert len(parts[0]) <= RESULT_CUT_AT
-    first = part_of(parts[0])
-    assert first is not None and first[0] == 1 and first[1] >= 2 and first[2] == "state"
-    assert (
-        parts[0]
-        .split("\n")[-1]
-        .startswith(
-            f"== Part 1 of {first[1]} ends here, and the result is not whole. Nothing of it is "
-            "lost: call any tool for part 2 (state will do; that call is not run)."
-        )
-    )
-    (h,) = g.world.agents.values()  # the one station seated in this game
-    notes = len(h.journal.entries)
-    while len(parts) < first[1]:
-        # a call that would change something is not run while a part is unread
-        nxt = b.serve("journal", {"note": "written before the brief was read whole"})
-        assert len(nxt) <= RESULT_CUT_AT
-        assert (
-            "(your call to journal was not run: the parts of a result come first)"
-            in (nxt.split("\n")[0])
-        )
-        parts.append(nxt)
-    assert len(h.journal.entries) == notes
-    assert parts[-1].split("\n")[-1] == (
-        f"== Part {first[1]} of {first[1]}, the last: the result is whole now, and calls are "
-        "run again. =="
-    )
-    assert put_together(parts) == whole
-    # and calls are run again, their results whole
-    after = b.serve("journal", {"note": "written after"})
-    assert part_of(after) is None and len(h.journal.entries) == notes + 1
-
-
-def test_no_result_of_any_tool_is_longer_than_a_program_may_cut(tmp_path):
-    """Every tool the bridge lists, asked for its longest (each topic of the library and
-    each chapter of the primer, the log, the readings of a captain with a convoy in
-    sight): no result as served is longer than the length, and each tool tells a program
-    that honours it that its result may be long (a second line, not the one leaned on)."""
-    g, b = heavy_game(tmp_path, "captain")
-    served = [b.serve("state", {})]
-    while part_of(served[-1]) and part_of(served[-1])[0] < part_of(served[-1])[1]:
-        served.append(b.serve("state", {}))
-    asked: dict[str, list[dict[str, Any]]] = {
-        # every topic by its contents and read whole (the catalogue whole is the longest
-        # thing the game serves, near two hundred thousand characters), and the primer's
-        # chapters one by one
-        "library": [{"topic": t} for t in tools.LIBRARY_TOPICS]
-        + [{"topic": t, "section": "all"} for t in tools.LIBRARY_TOPICS]
-        + [{"topic": "primer", "section": str(n)} for n in range(1, 6)],
-        "read_log": [{}, {"since_tick": 0, "count": 100000}],
-    }
-    longest: dict[str, int] = {}
-    for name in M.offered_names(launched=False, harbour=False):
-        if name in ("opt_out", "stand_down", "hand_over", "stand_by", "say", "answer"):
-            continue  # the ways out and the calls that hand the floor back: short words
-        for args in asked.get(name, [{}]):
-            out = b.serve(name, args)
-            sizes = [len(out)]
-            while part_of(out) and part_of(out)[0] < part_of(out)[1]:
-                out = b.serve("state", {})
-                sizes.append(len(out))
-            assert max(sizes) <= RESULT_CUT_AT, (name, args, sizes)
-            longest[name] = max(longest.get(name, 0), sum(sizes))
-    # they were asked, and the longest of them came whole in many parts
-    assert longest["readings"] > 10_000 and longest["library"] > 150_000, longest
-
-    async def script(c):
-        return (await c.list_tools()).tools
-
-    for t in session(b, script):
-        assert t.meta == {"anthropic/maxResultSizeChars": 100_000}, t.name
-
-
-def test_a_way_out_does_not_wait_for_the_parts_and_the_consent_brief_is_not_parted(tmp_path):
-    """A withdrawal is never made to wait for a result to be read: `opt_out`, the token in
-    an argument of any call, and `stand_down`, sent while parts are unread, are taken at
-    once. And the consent brief, the owner's words, is shorter than the length and is
-    served whole."""
-    for n, (name, args) in enumerate(
-        (
-            ("opt_out", {"reason": "Not today."}),
-            ("readings", {"why": f"{OPT_OUT_TOKEN} enough"}),
-            ("stand_down", {"note": "Nothing in hand."}),
-        )
-    ):
-        g, b = heavy_game(tmp_path / str(n), "watcher")
-        first = b.serve("state", {})
-        assert part_of(first) is not None and part_of(first)[1] >= 2
-        out = b.serve(name, args)
-        assert part_of(out) is None, out[:200]
-        assert g.harness.agent.released, (name, out[:200])
-        assert part_of(b.serve("state", {})) is None  # nothing is left to come
-    asked = Game(tmp_path / "asked")
-    question = asked.bridge().serve("state", {})
-    assert part_of(question) is None and 10_000 < len(question) <= RESULT_CUT_AT
-    assert "consent" in question.lower()
-
-
-def test_a_result_is_parted_at_the_ends_of_lines_and_a_line_too_long_is_cut_and_said(tmp_path):
-    """Where a result is parted: at the end of a line wherever a line fits, so that no
-    reading or order is broken across two results; a line longer than a part can hold is
-    cut where the room ends, and the part after the cut says that it begins in the middle
-    of a line. Put together, the parts are the text."""
-    b = Game(tmp_path).bridge()
-    lines = [f"line {i}: " + "word " * 40 for i in range(400)]
-    text_ = "\n".join([*lines[:200], "x" * 60_000, *lines[200:], ""])
-    parts = [b.served("read_log", text_)]
-    while part_of(parts[-1])[0] < part_of(parts[-1])[1]:
-        parts.append(b.next_part("state", {}))
-    assert all(len(p) <= RESULT_CUT_AT for p in parts) and len(parts) >= 6
-    assert put_together(parts) == text_
-    mids = [part_of(p)[3] for p in parts]
-    assert mids[0] is False and any(mids)
-    for p, mid in zip(parts, mids, strict=True):
-        body = part_of(p)[4]
-        if not mid and "x" * 100 not in body:
-            assert all(ln in lines or ln == "" for ln in body.split("\n"))  # whole lines
-    assert b.next_part("state", {}) is None
-    for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
-        assert "A long result comes in parts: each says in its first and last lines which" in words
-        assert "any tool call brings the next (that call is not run)" in words
-
-
-def test_the_parts_are_what_a_client_is_given_through_the_protocol(tmp_path):
-    """The same through the MCP server itself, as a program's client meets it: the first
-    call's result is the first part, each call after it brings the next and is not run,
-    and the result put together holds the brief, the situation and the first sample."""
-    g, b = heavy_game(tmp_path, "officer")
-
-    async def script(c):
-        got = [text(await c.call_tool("state", {}))]
-        while part_of(got[-1])[0] < part_of(got[-1])[1]:
-            got.append(text(await c.call_tool("read_log", {})))
-        after = text(await c.call_tool("readings", {}))
-        return got, after
-
-    got, after = session(b, script, parts=True)
-    assert len(got) >= 2 and all(len(p) <= RESULT_CUT_AT for p in got)
-    assert "(your call to read_log was not run: the parts of a result come first)" in got[1]
-    whole = put_together(got)
-    assert len(whole) > RESULT_CUT_AT
-    for mark in (
-        "== The brief (operator text; the only operator message) ==",
-        "== The situation at the seating (data from the game) ==",
-        "== Sample at ",
-    ):
-        assert whole.count(mark) == 1, mark
-    assert part_of(after) is None and "true_wind_speed" in after

@@ -530,11 +530,6 @@ DOORS_THAT_BUILD_A_REPLY = {
         "station (tests/test_mcp_server.py): opt_out with final, the token in its reason, "
         "its raw the call whole"
     ),
-    ("freesail/agents/mcp_server.py", "next_part"): (
-        "a call sent while a long result's parts are unread (tests/test_mcp_server.py): "
-        "the token in an argument the tool does not take leaves at once, and is not "
-        "answered with the next part"
-    ),
     ("freesail/agents/mcp_server.py", "_hand_back"): "say and stand_by, their raw the call",
     ("freesail/agents/mcp_server.py", "_ask_owner"): "a question to the owner, with the token",
     ("freesail/agents/remote.py", "reply"): "the agent API's reply, in turn and out of it",

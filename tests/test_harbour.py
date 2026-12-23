@@ -3545,9 +3545,14 @@ def test_in_the_browser_the_views_parts_are_set_in_the_settings_and_read_back(br
     pg.uncheck('[data-set="view.shadows"]')
     pg.uncheck('[data-set="view.coast"]')
     pg.select_option('[data-set="view.hull_light"]', "smooth")
+    # the most ships drawn (the owner, 2026-12-22): empty until set, then the driver's at once
+    assert pg.input_value('[data-set="view.ships_most"]') == ""
+    assert port.harbour.driver.ships_most is None
+    pg.fill('[data-set="view.ships_most"]', "7")
     pg.click("#btn-settings-save")
     pg.wait_for_function("document.getElementById('st-words').textContent.startsWith('Kept')")
     view = port.harbour.settings()["view"]
+    assert view["ships_most"] == 7 == port.harbour.driver.ships_most
     assert [p for p in S.VIEW_PARTS if not view[p]] == ["shadows", "coast"]
     assert view["hull_light"] == "smooth"
     served = pg.evaluate("() => fetch('/api/harbour/view').then(r => r.json())")
@@ -3567,6 +3572,7 @@ def test_in_the_browser_the_views_parts_are_set_in_the_settings_and_read_back(br
     assert not pg.is_checked('[data-set="view.shadows"]')
     assert pg.is_checked('[data-set="view.light"]')
     assert pg.input_value('[data-set="view.hull_light"]') == "smooth"
+    assert pg.input_value('[data-set="view.ships_most"]') == "7"
     assert pg.inner_text("#st-refusal").startswith("This build does not know view.rain, ")
     assert not errors
 
