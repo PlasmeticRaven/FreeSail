@@ -186,7 +186,8 @@ class Painter:
         asked: Any = None
         coast_fault = ""
         with world.as_hull(hull):
-            snap = queries.snapshot(world)
+            most = viewer_ships.SHIPS_PICTURED  # a bound of its own, not the page's setting
+            snap = queries.snapshot(world, most)
             if seat.station != DIRECTOR:
                 # each vessel by her key to this hull, as the doors serve every other answer
                 # (carried fault 127, `api.sail_keys`): the page draws what it is handed, so no
@@ -197,7 +198,7 @@ class Painter:
                 # what the WebGL picture draws besides her, read here with her snapshot (step 9):
                 # each ship in sight's drawing by her key, and where the coast is read from
                 for s in snap.get("ships") or []:
-                    g = viewer_ships.graph_of(world, s.get("key", ""))
+                    g = viewer_ships.graph_of(world, s.get("key", ""), most)
                     if g is not None:
                         graphs[s["key"]] = g
                 asked = viewer_coast.what_is_asked(world)

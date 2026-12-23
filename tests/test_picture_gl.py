@@ -157,6 +157,32 @@ def test_the_model_is_shown_the_new_picture_only_where_the_server_is_told():
     assert b["coast"] == json.loads(json.dumps(viewer_coast.coast_view(w)))
 
 
+def test_a_models_picture_has_the_nearest_four_ships_whatever_the_page_draws():
+    """The lead's nudge 440: the page draws as many ships as the player sets, or as may be at full
+    detail; a picture given to a model keeps a bound of its own, the nearest four, since it has
+    1.5 s to be drawn in. Six ships in sight under a cap of twelve, and the player's setting at six:
+    the page is served six, and the painter is handed the nearest four and their drawings."""
+    from freesail.ui.server import Driver, create_app
+
+    w = _world(12)
+    w.crewed_settings = {"cap": 12}
+    for i, cables in enumerate((14.0, 8.0, 20.0, 11.0, 17.0, 6.0)):
+        off = destination(w.position, 100.0 + 30.0 * i, cables * units.CABLE)
+        where = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+        put(w, "merchant brig", "britain", where, CRUISE, name=f"Brig {i}")
+    w.run(61)
+    driver, kept = Driver(w), _Kept()
+    driver.ships_most = 6
+    painter = create_app(driver, canvas=kept, picture="webgl").state.painter
+    page = [s["key"] for s in driver.snapshot()["ships"]]
+    assert len(page) == 6
+    pic = painter.paint_for(w, _seat(w), SHIP, "90", "now")
+    assert not isinstance(pic, str), pic
+    (asked,) = kept.asked
+    keys = [s["key"] for s in asked["snapshot"]["ships"]]
+    assert keys == page[:4] and sorted(asked["graphs"]) == sorted(keys)
+
+
 def test_a_fault_in_the_coasts_reading_leaves_the_picture_and_never_raises(monkeypatch):
     """The lead's nudge 294: "No ask of a page's may be able to end the clock." A seat the driver
     keeps samples within the clock's tick, and its picture reads the coast there: whatever fault
