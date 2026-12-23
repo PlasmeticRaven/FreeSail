@@ -375,7 +375,12 @@ def not_shown(value: dict[str, Any], why: str) -> dict[str, Any]:
     if pic.get("view") == CHART:
         what = f"the chart ({SPAN_WORDS.get(str(pic.get('span') or ''), 'fitted to her track')})"
     else:
-        what = f"the ship seen from {pic.get('facing') or 'abeam'}"
+        facing = str(pic.get("facing") or "abeam")
+        what = (
+            f"what is seen {facing}"
+            if facing.startswith("from ")
+            else f"the ship seen from {facing}"
+        )
     stamp = f" at {pic['stamp']}" if pic.get("stamp") else ""
     return {
         "words": f"A picture of {what}{stamp} was drawn, but it is not shown to you: {why}. "
