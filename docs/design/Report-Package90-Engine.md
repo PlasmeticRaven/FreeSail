@@ -7204,4 +7204,12 @@ What that reader passed, as the ship session gave it: the thirteen figures and t
 | the browser plans | before the must | 13 passed |
 | chosen tests of ten files, the known truths among them | before the must | 271 passed, 1 expected failure, 2 failed: the naval cruise twice |
 
-**What fails on this branch and why it is left:** the merchant's day off the privateer and the lee shore off Ushant (one line more each; the join sets both pins), and the naval cruise in two tests (three lines more here, none on the join). Not run by me: the slow tier whole, and Windows.
+**What failed on this branch, up to `8678940e`, and why it was left:** the merchant's day off the privateer and the lee shore off Ushant (one line more each; the join sets both pins), and the naval cruise in two tests (three lines more here, none on the join). Not run by me: the slow tier whole, and Windows.
+
+**X-9 is on the trunk, in the gate `m8a`** (`a945f8c2`; nudge 427). Both readers passed it with no must, the long passage's pin by name. In whole run 301 every test of the engine passed on both systems, as the lead read it; the long passage's figure on Windows, 1, which I had from before X-9 only, stands with it. The comment beside that pin in `test_trials_144.py` still says it is not sailed there since; it goes with the next commit of code.
+
+**What X-9 also moves, found by its second reader and not by me:** the shipped scenario `prize-home`. The prize puts about with the wind abaft her beam and is luffed up first. She now takes the ground on mud at 31,364 s and is still aground at twelve hours, where before she went down at 37,646 s. No pin moves, and the other nineteen shipped scenarios meet no such tack. It is on the gate's page and in carried fault 221. I had not sailed the shipped scenarios old beside new, and should have.
+
+**The trunk (`1ab24fd5`) is merged into this branch,** which then differs from it by this report alone, and my environment is brought to the pinned test tools: pytest 9.1.1 → 9.2.0, pytest-xdist 3.8.0 → 3.9.0, pytest-timeout 2.4.0 new, no other library moved. All my runs in the table above were with the older two. Run again on the merged tree with the pinned ones, slow tests with them: `test_orders.py`, `test_in_world.py`, `test_lateen_trim.py`, `test_tartane.py`, `test_replies_placed.py`, 1,070 passed; `test_pins.py`, 3 passed; lint and format clean.
+
+**Booked for after the gate, none of it begun:** X-9's S1 to S4 and the words' one should, carried fault 245.
