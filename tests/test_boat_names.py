@@ -302,3 +302,50 @@ def test_a_boat_whose_list_has_the_wrong_ship_leaves_nobody_in_no_ship():
     lynx.dealings.boat.people_of = ("a ship that is gone",)
     _run_until(w, lambda: not lynx.dealings.boat.away and not swift.dealings.boat.away, 1.5)
     assert _where(w) == [(h.ship.name, str(h.id)) for h in (w.own, lynx, swift)]
+
+
+def _visiting_at_carrick_road():
+    """The frigate at anchor in Carrick Road with another frigate's captain aboard her."""
+    from tests.test_ports import CARRICK_ROAD, at_anchor_in
+
+    w = at_anchor_in(CARRICK_ROAD, cargo={"purse_pounds": 10.0})
+    w.world_order('ship: a frigate "Lynx" of Britain at 49 45 N 5 0 W, bound for Brest')
+    w.world_order('ship "Lynx": intent bound for Brest')
+    K.station_world(w, "Lynx")
+    visitor = w.vessels.find("Lynx").crew.people.captain
+    M.put_aboard(w, visitor, w.own, "quarterdeck")
+    return w, visitor
+
+
+def test_a_visitors_boat_refused_leaves_him_and_the_hosts_captain_where_they_were(monkeypatch):
+    """The boat ordered for a visitor and refused by the hands put "the captain" back on deck: the
+    host's own, from his cabin. Each is where he was."""
+    from freesail.orders.errors import OrderError
+
+    w, visitor = _visiting_at_carrick_road()
+    w.submit("go to the cabin")
+    w.run(60)
+    mine = w.people.captain
+    assert mine.where == "cabin"
+
+    def busy(*_a, **_k):  # type: ignore[no-untyped-def]
+        raise OrderError("The hands are at quarters.")
+
+    monkeypatch.setattr(w.ship.extra["evolutions"], "start", busy)
+    with pytest.raises(OrderError, match="at quarters"):
+        M.go_ashore(w, visitor)
+    assert (mine.where, str(mine.hull)) == ("cabin", str(w.own.id))
+    assert (visitor.where, str(visitor.hull)) == ("quarterdeck", str(w.own.id))
+    assert not w.dealings.boat.away
+
+
+def test_no_man_is_landed_for_a_visitor_who_is_not_to_be_found():
+    """A list whose visitor is of a ship the world has no more: her own man of the same post is not
+    taken off her deck for him."""
+    w, visitor = _visiting_at_carrick_road()
+    M.go_ashore(w, visitor)
+    boat = w.dealings.boat
+    boat.people_of = boat.landing_of = ("a ship that is gone",)
+    _run_until(w, lambda: not w.dealings.boat.away, 3.0)
+    mine = w.people.captain
+    assert str(mine.hull) == str(w.own.id) and mine.where != "shore"
