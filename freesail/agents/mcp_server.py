@@ -240,26 +240,35 @@ RECONNECTED_WORDS = (
     "resource freesail://brief, should your conversation have lost it)."
 )
 
-# The length a tool's description is kept within at this bridge (package 148, the first
-# real seat's own finding: the `stand_by` tool's words reached the model cut off partway
+# The lengths a tool's words are kept within at this bridge (package 148, the first real
+# seat's own finding: the `stand_by` tool's words reached the model cut off partway
 # through the list of events). A command-line agent's program cuts a tool's description
-# that is longer; the cut seen fell where 2,048 characters of the words sent end, which
-# is the length the program's own documentation gives. Counted in bytes, the stricter.
+# and a server's instructions that run past a limit, and the model sees only what is
+# before the cut: 4,096 characters by the program's documentation as read on 22 December
+# 2026, and 2,048 in its older versions. The description and the instructions are kept
+# to the older and stricter figure, so that an older program is served too. Whether an
+# argument's words are cut is not documented: they are kept to the newer figure, in
+# case they are. Counted in bytes, the stricter count.
 DESCRIPTION_AT_MOST = 2048
+ARGUMENT_AT_MOST = 4096
 
-# Where the words of `stand_by` that do not fit are sent whole: under its one argument.
+# Where the words of `stand_by` that do not fit its description are sent: the events
+# under its one argument, and what the weather's events mean in the server's
+# instructions (`STAND_BY_WEATHER_WORDS`).
 STAND_BY_LISTED_WORDS = (
-    "every one listed under `until`, with what each of the weather's events means; the "
-    "library's topic 'tools' has this tool's words whole"
+    "every one listed under `until`; what the weather's events mean is in this server's "
+    "instructions; the library's topic 'tools' has this tool's words whole"
 )
+STAND_BY_WEATHER_WORDS = f"For the stand_by tool: {tools.WEATHER_EVENT_WORDS}"
 
 
 def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]]:
     """A game's tool as this bridge sends it: its words and its arguments' schema. The
     table's own (`tools.description_of`, `tools.parameters_schema`) wherever the words
-    fit in `DESCRIPTION_AT_MOST`. `stand_by`'s do not: its list of events and what the
-    weather's events mean go under its argument `until`, whole, and its description says
-    so; nothing of them is left out of what is sent."""
+    fit in `DESCRIPTION_AT_MOST`. `stand_by`'s do not: its list of events goes under its
+    argument `until`, every one, written without the marks round each so that the whole
+    fits in `ARGUMENT_AT_MOST`; what the weather's events mean is in the server's
+    instructions; and its description says where both are."""
     words, schema = tools.description_of(name, director=director), tools.parameters_schema(name)
     if len(words.encode()) <= DESCRIPTION_AT_MOST or name != "stand_by":
         return words, schema
@@ -267,9 +276,12 @@ def described(name: str, *, director: bool = False) -> tuple[str, dict[str, Any]
     if words.count(events) != 1 or words.count(weather) != 1:
         return words, schema  # the table's words have changed shape: sent as they are
     short = words.replace(events, f"({STAND_BY_LISTED_WORDS})").replace(weather, "")
+    # the events one by one: no event's words hold a comma, so commas alone part them
+    names = tools.STAND_BY_EVENTS[1:-1].split("', '")
     until = dict(schema["properties"]["until"])
     until["description"] = (
-        f"{until['description']}. The events: {tools.STAND_BY_EVENTS}. {tools.WEATHER_EVENT_WORDS}"
+        f"{until['description']}. The events, each parted from the next by a comma: "
+        f"{', '.join(names)}."
     )
     schema = {**schema, "properties": {**schema["properties"], "until": until}}
     return short, schema
@@ -413,7 +425,7 @@ INSTRUCTIONS = (
     "of the first tool call (any tool; that call is not run), the prompt 'brief', and the "
     "resource freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    "or the opt_out tool, leaves at once."
+    f"or the opt_out tool, leaves at once. {STAND_BY_WEATHER_WORDS}"
 )
 
 # The same words for a bridge the harbour started for a seat through a command-line agent
@@ -426,7 +438,7 @@ LAUNCHED_INSTRUCTIONS = (
     "tool reads it. It is also available as the prompt 'brief' and the resource "
     "freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    "or the opt_out tool, leaves at once."
+    f"or the opt_out tool, leaves at once. {STAND_BY_WEATHER_WORDS}"
 )
 
 # What the owner may put in the chat to start a watch (the `keep_watch` prompt, which

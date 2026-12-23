@@ -244,6 +244,7 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
 # The length at which a command-line agent's program cuts a tool's description: written
 # here in the test's own figures, not read from the bridge's.
 CUT_AT_BYTES = 2048
+CUT_ARGUMENT_AT_BYTES = 4096
 
 
 @pytest.mark.parametrize("station", ["watcher", "director"])
@@ -256,8 +257,9 @@ def test_no_tools_words_at_this_bridge_are_longer_than_a_program_cuts_them(
     tool's description this bridge lists, for a station or the director, for a session
     the harbour started or another, is longer than the program's cut; nor are the
     server's own instructions. And nothing of `stand_by`'s words is lost by it: every
-    event the table's description names, and what the weather's events mean, is in what
-    is sent under its argument."""
+    event the table's description names is sent under its argument, within the length
+    an argument's words are kept to, and what the weather's events mean is in the
+    server's instructions."""
     g = Game(tmp_path)
     b = M.Bridge(GameClient("http://localhost:8000", station, http=g.http), WEIGHTS, wait=5.0)
     b.launched = b.harbour_mcp = launched
@@ -281,9 +283,19 @@ def test_no_tools_words_at_this_bridge_are_longer_than_a_program_cuts_them(
 
     events = [w for w, spec in R.EVENTS.items() if not spec.absent]
     assert len(events) > 100
-    for w in events:
-        assert f"'{w}'" in under, w
-    assert tools.WEATHER_EVENT_WORDS in under and "listed under `until`" in sent
+    # every event, one by one and no other, under the argument: its words there are no
+    # longer than a program's newer cut either (whether a program cuts an argument's
+    # words is not documented; the reader's should of 22 December 2026). Each event is
+    # written bare, parted from the next by a comma, which no event's own words hold.
+    assert len(under.encode()) <= CUT_ARGUMENT_AT_BYTES, len(under.encode())
+    assert not any("," in w for w in events)
+    head, _, listed_events = under.partition("parted from the next by a comma: ")
+    assert head.startswith(TOOLS["stand_by"].params["until"])
+    assert listed_events.endswith(".") and listed_events[:-1].split(", ") == events
+    # what the weather's events mean is in the server's instructions, each of the two
+    assert "listed under `until`" in sent and "in this server's instructions" in sent
+    for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
+        assert tools.WEATHER_EVENT_WORDS in words
     # what is left of the description is the table's own, in its order: every sentence
     # of it that is not the list or the weather's is in the table's words as it stands
     for piece in sent.replace(f"({M.STAND_BY_LISTED_WORDS})", "\x00").split("\x00"):

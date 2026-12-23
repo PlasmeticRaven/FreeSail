@@ -883,3 +883,21 @@ What this section says above of the length of the cut was from my memory and is 
 
 The bridge's bound and the test's stay at 2,048 by the lead's word, the older and stricter figure, so that a player on an older program is served too. **A comment in the code is not yet true to this:** the comment above `DESCRIPTION_AT_MOST` in `freesail/agents/mcp_server.py` says 2,048 is the length the documentation gives; it is the older of two. It is words in a comment and no behaviour, and is left for the next commit that touches code.
 
+## 37. After the gate: the words under `until` below the length a program may cut them (the lead's note of 23 December 2026, 00:36 UTC; the reader's fourth should of its sixth reading)
+
+The gate `m8a` was cut with the door in it (the trunk at a945f8c2; the door's merge dad5a8ed went on by its hash). This is the first of the things booked for after it, a commit of its own on the branch at a945f8c2.
+
+**The fault.** The words the bridge sent under `stand_by`'s argument `until` were 4,856 characters. The program cuts a description at 4,096; whether it cuts an argument's words is not documented. If it does, everything from "possession taken" on, and all of what the weather's events mean, would not reach the model.
+
+**The mend.** The words under `until` are 4,014 bytes, every one of the 216 events among them and no other. Two things made the room. Each event is written bare, with a comma between it and the next, where it had a mark on each side: no event's words hold a comma (a test asks that), so the list reads the same. And what the weather's events mean (447 characters) is moved out of the argument into the server's instructions, under "For the stand_by tool:", which are 1,014 and 992 bytes, within the 2,048 the test keeps them to; the description says where both are. The tools' table is unchanged, so the other doors send what they sent.
+
+**Served words changed,** at every client of the bridge: `stand_by`'s description (the words in its brackets), the words under `until`, and both of the server's instructions, which are longer by the weather's sentence.
+
+**The margin is thin, and I say so:** 82 bytes. A few more events and the argument is over 4,096 again; the test then fails with the length, and the list must be parted another way (a page of the library named in the description is the next road). The length an argument's words may be is still not known from the program's documentation; the next real seat should be asked for the last event it can read.
+
+**The comment above `DESCRIPTION_AT_MOST`,** which section 36 named as untrue, is mended in this commit: it gives both figures and the date they were read.
+
+**The test.** `test_no_tools_words_at_this_bridge_are_longer_than_a_program_cuts_them` now also asks that the words under `until` are no longer than 4,096 bytes (the test's own figure), that the events listed there are exactly the registry's, in order, and that the weather's words are in both instructions. **Changed copies,** each in a scratch tree: the events under `until` with their marks again (over the cut); one event lost from under `until`; the weather's words in neither instructions. Three, each caught.
+
+**What ran** (Python 3.11, a tree of its own). `ruff check .` and `ruff format --check .` clean. The fast tier over the nineteen files: 887 cases, none failed, the trunk's one expected failure. The slow tier over the same reach: 90 cases and, of the known truths, 17; none failed. **What did not run:** the whole suite here; the cloud's check, which I dispatch only on the lead's word; anything on a real program or a real model.
+
